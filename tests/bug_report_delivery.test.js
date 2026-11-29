@@ -40,6 +40,20 @@ function expectPrivate(response) {
   expect(response.headers.get('Referrer-Policy')).toBe('no-referrer');
 }
 
+// 2026-11-27 (Item 3.4): /submitBug now accepts strictly allowlisted choices-only bug_report_v2 payloads.
+const validV2 = (over = {}) => ({
+  schema: 'bug_report_v2',
+  category: 'click',
+  area: 'reading',
+  build: 'web',
+  browser_family: 'chrome',
+  device_kind: 'computer',
+  url_path: '/app/',
+  error_count: 1,
+  error_codes: ['js:runtime'],
+  ...over,
+});
+
 describe('private bug-report delivery and receipts', () => {
   it('acknowledges a receipt only after the report has been stored', async () => {
     const kv = fakeKv();
@@ -47,7 +61,7 @@ describe('private bug-report delivery and receipts', () => {
     const storageGate = new Promise(resolve => { release = resolve; });
     kv.put.mockImplementation(async (name, value) => { await storageGate; kv.store.set(name, value); });
     let settled = false;
-    const pending = post({ what: 'Synthetic delivery check', steps: 'Test only' }, envFor(kv)).then(response => { settled = true; return response; });
+    const pending = post(validV2(), envFor(kv)).then(response => { settled = true; return response; });
     await vi.waitFor(() => expect(kv.put).toHaveBeenCalledOnce());
     expect(settled).toBe(false);
     release();
@@ -57,7 +71,7 @@ describe('private bug-report delivery and receipts', () => {
     const receipt = await response.json();
     expect(receipt).toMatchObject({ ok: true, pii_findings_count: 0 });
     expect(receipt.id).toMatch(/^bug:\d{13}:[a-f0-9]{8}$/);
-    expect(JSON.parse(kv.store.get(receipt.id))).toMatchObject({ kind: 'bug_report', what: 'Synthetic delivery check', steps: 'Test only' });
+    expect(JSON.parse(kv.store.get(receipt.id))).toMatchObject({ kind: 'bug_report', category: 'click', area: 'reading' });
     const inbox = await (await get('/bugs', envFor(kv))).json();
     expect(inbox.reports[0].id).toBe(receipt.id);
   });
@@ -65,7 +79,7 @@ describe('private bug-report delivery and receipts', () => {
   it('returns no receipt or storage internals when a write fails', async () => {
     const kv = fakeKv();
     kv.put.mockRejectedValue(new Error('sensitive-provider-diagnostic'));
-    const response = await post({ what: 'Synthetic report' }, envFor(kv));
+    const response = await post(validV2({ category: 'audio' }), envFor(kv));
     expect(response.status).toBe(502);
     expectPrivate(response);
     const result = await response.json();
@@ -238,19 +252,13 @@ describe('developer inbox shell', () => {
   });
 });
 
-// The server-side scan flags possible PII for review. It used to store up to three
-// matched values per type, a second copy of exactly what it flagged (2026-10-28).
-describe('server-side PII scan findings', () => {
-  it('records the type and count without the matched text', async () => {
+// 2026-11-27 (Item 3.4): free-text payloads (and any PII inside them) are now refused with HTTP 422
+// and nothing is stored in KV.
+describe('server-side free-text and PII refusal', () => {
+  it('refuses legacy free-text payloads with 422 and stores nothing', async () => {
     const kv = fakeKv();
     const response = await post({ what: 'Write to pat.lee@school.example about SSN 123-45-6789.', steps: 'Opened the quiz.' }, envFor(kv));
-    expect(response.status).toBe(201);
-    const stored = JSON.parse([...kv.store.values()].at(-1));
-    const findings = stored.pii_scan.findings;
-    expect(findings.map(f => f.type)).toEqual(expect.arrayContaining(['email', 'SSN']));
-    for (const f of findings) expect(Object.keys(f).sort()).toEqual(['count', 'type']);
-    const scan = JSON.stringify(stored.pii_scan);
-    expect(scan).not.toContain('pat.lee');
-    expect(scan).not.toContain('123-45-6789');
+    expect(response.status).toBe(422);
+    expect(kv.store.size).toBe(0);
   });
 });

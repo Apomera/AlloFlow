@@ -25,11 +25,12 @@ describe('Document Builder UI accessibility refinements', () => {
 
   it('implements roving tabindex for each Word Art radio group', () => {
     expect(source.match(/onKeyDown=\{handleRadioGroupKeyDown\}/g)?.length).toBeGreaterThanOrEqual(5);
-    expect(source).toContain('tabIndex={i === 0 ? 0 : -1}');
-    expect(source).toContain("tabIndex={s === 'L' ? 0 : -1}");
-    expect(source).toContain("tabIndex={a === 'center' ? 0 : -1}");
-    expect(source).toContain('b.tabIndex = -1');
-    expect(source).toContain('e.currentTarget.tabIndex = 0');
+    expect(source).toContain('tabIndex={wordArtPreset === key ? 0 : -1}');
+    expect(source).toContain('tabIndex={wordArtSize === s ? 0 : -1}');
+    expect(source).toContain('tabIndex={wordArtAlign === a ? 0 : -1}');
+    expect(source).toContain('onClick={() => setWordArtPreset(key)}');
+    expect(source).toContain('onClick={() => setWordArtSize(s)}');
+    expect(source).toContain('onClick={() => setWordArtAlign(a)}');
   });
 
   it('announces word-count progress programmatically', () => {

@@ -197,6 +197,15 @@ function _coldSafeJsonParse(raw) {
     return {};
   }
 }
+const COLD_PATH_SURFACES_A11Y_CSS_ID = 'allo-cold-path-surfaces-a11y-css';
+function _ensureColdPathSurfacesA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(COLD_PATH_SURFACES_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = COLD_PATH_SURFACES_A11Y_CSS_ID;
+  style.textContent = ['[data-cold-path-surface="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }', '[data-cold-path-surface="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-cold-path-surface="true"] [role="dialog"], [data-cold-path-surface="true"][role="complementary"], [data-cold-path-surface="true"][role="region"] { border: 2px solid CanvasText !important; }', '  [data-cold-path-surface="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-cold-path-surface="true"], [data-cold-path-surface="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
+  document.head.appendChild(style);
+}
 function _isColdAiSecretsLocked() {
   if (typeof window === 'undefined') return false;
   if (window.__alloAiSecretsLocked === true || window.__alloStudentAiDisabled === true || window.__alloQrStudentMode === true || window._alloQrBlocked === true || window.__alloOfflineOnly === true) return true;
@@ -211,6 +220,7 @@ function _isColdAiSecretsLocked() {
 function _useColdSurfaceDialogLock(dialogRef, isOpen) {
   React.useEffect(() => {
     if (!isOpen) return;
+    _ensureColdPathSurfacesA11yCss();
     const prevFocus = typeof document !== 'undefined' ? document.activeElement : null;
     const lockState = typeof window !== 'undefined' ? window.__alloScrollLockState = window.__alloScrollLockState || {
       count: 0,
@@ -249,7 +259,7 @@ function _useColdSurfaceDialogLock(dialogRef, isOpen) {
       } catch (_) {}
     }, 0);
     const onKeyDown = e => {
-      if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !dialogRef || !dialogRef.current) return;
+      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !dialogRef || !dialogRef.current) return;
       const focusables = Array.from(dialogRef.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')).filter(n => {
         if (n.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
         if (typeof getComputedStyle === 'function') {
@@ -382,6 +392,7 @@ function AiBackendSettingsView(props) {
   }, []);
   _useColdSurfaceDialogLock(resolvedModalRef, true);
   return /*#__PURE__*/React.createElement("div", {
+    "data-cold-path-surface": "true",
     role: "presentation",
     onKeyDown: e => {
       if (e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
@@ -481,26 +492,30 @@ function AiBackendSettingsView(props) {
     className: "min-h-11 bg-white text-violet-700 border-2 border-violet-200 px-4 py-2 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors motion-reduce:transition-none motion-reduce:transform-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "\uD83D\uDDC2\uFE0F "), t('canvas_settings.device_storage_btn2') || 'Open saved work')), /*#__PURE__*/React.createElement("div", {
-    className: "border-t border-slate-100 pt-4"
-  }, /*#__PURE__*/React.createElement("h3", {
-    className: "block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
-  }, t('canvas_settings.diagnostics_label') || 'Diagnostics & Logs'), /*#__PURE__*/React.createElement("p", {
-    className: "text-xs text-slate-700 mb-2"
-  }, t('canvas_settings.diagnostics_hint') || 'View captured errors and the read-aloud (text-to-speech) activity trace — useful when audio stalls without a visible error.'), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    onClick: () => {
-      if (typeof window === 'undefined' || typeof window.__alloOpenDiagnosticsLog !== 'function') return;
-      let hasErrors = false;
-      try {
-        hasErrors = (window.AlloModules?.ErrorReporter?.getBuffer?.() || []).length > 0;
-      } catch (e) {}
-      window.__alloOpenDiagnosticsLog(hasErrors ? 'errors' : 'tts');
-    },
-    className: "min-h-11 bg-white text-violet-700 border-2 border-violet-200 px-4 py-2 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors motion-reduce:transition-none motion-reduce:transform-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1"
-  }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "\uD83E\uDE7A "), t('canvas_settings.diagnostics_btn') || 'Open error & read-aloud log')), /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDDC2\uFE0F "), t('canvas_settings.device_storage_btn2') || 'Open saved work')), (() => {
+    const repCheck = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.ErrorReporter;
+    if (repCheck && typeof repCheck.canReport === 'function' && !repCheck.canReport()) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      className: "border-t border-slate-100 pt-4"
+    }, /*#__PURE__*/React.createElement("h3", {
+      className: "block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+    }, t('canvas_settings.diagnostics_label') || 'Diagnostics & Logs'), /*#__PURE__*/React.createElement("p", {
+      className: "text-xs text-slate-700 mb-2"
+    }, t('canvas_settings.diagnostics_hint') || 'View captured errors and the read-aloud (text-to-speech) activity trace — useful when audio stalls without a visible error.'), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: () => {
+        if (typeof window === 'undefined' || typeof window.__alloOpenDiagnosticsLog !== 'function') return;
+        let hasErrors = false;
+        try {
+          hasErrors = (window.AlloModules?.ErrorReporter?.getBuffer?.() || []).length > 0;
+        } catch (e) {}
+        window.__alloOpenDiagnosticsLog(hasErrors ? 'errors' : 'tts');
+      },
+      className: "min-h-11 bg-white text-violet-700 border-2 border-violet-200 px-4 py-2 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors motion-reduce:transition-none motion-reduce:transform-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1"
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "\uD83E\uDE7A "), t('canvas_settings.diagnostics_btn') || 'Open error & read-aloud log'));
+  })(), /*#__PURE__*/React.createElement("div", {
     className: "flex justify-end pt-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -530,6 +545,7 @@ function LmsAuditBannerView(props) {
   const [fetchingUrl, setFetchingUrl] = React.useState('');
   const mountedRef = React.useRef(true);
   React.useEffect(() => {
+    _ensureColdPathSurfacesA11yCss();
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -554,6 +570,7 @@ function LmsAuditBannerView(props) {
     if (typeof setLmsAuditUrls === 'function') setLmsAuditUrls([]);
   };
   return /*#__PURE__*/React.createElement("div", {
+    "data-cold-path-surface": "true",
     role: "region",
     "aria-label": t('lms.audit_banner_aria') || 'LMS document queue',
     className: "bg-gradient-to-r from-green-700 to-emerald-700 text-white px-4 py-3 z-[500]"
@@ -804,9 +821,12 @@ function ReadThisPagePanelView(props) {
   const [readingSelection, setReadingSelection] = React.useState(false);
   const mountedRef = React.useRef(true);
   const selectionSpeechTokenRef = React.useRef(0);
-  React.useEffect(() => () => {
-    mountedRef.current = false;
-    selectionSpeechTokenRef.current += 1;
+  React.useEffect(() => {
+    _ensureColdPathSurfacesA11yCss();
+    return () => {
+      mountedRef.current = false;
+      selectionSpeechTokenRef.current += 1;
+    };
   }, []);
   const rawItems = typeof getReadableContent === 'function' ? getReadableContent() : [];
   const items = Array.isArray(rawItems) ? rawItems : [];
@@ -883,6 +903,10 @@ function ReadThisPagePanelView(props) {
     }
     if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
       try {
+        if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) {
+          done();
+          return;
+        }
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(selected);
         u.rate = Math.max(0.5, Math.min(2, rate));
@@ -906,6 +930,7 @@ function ReadThisPagePanelView(props) {
   };
   const secondaryTextColor = theme === 'contrast' ? '#fbbf24' : '#cbd5e1';
   return /*#__PURE__*/React.createElement("div", {
+    "data-cold-path-surface": "true",
     className: "fixed top-16 right-4 z-[45] w-[min(360px,calc(100vw-2rem))] max-h-[calc(100vh-5rem)] flex flex-col rounded-2xl shadow-2xl border-s-4 border-purple-500 overflow-hidden animate-in motion-reduce:animate-none slide-in-from-right-5 duration-300",
     style: {
       background: theme === 'contrast' ? '#000' : '#0f172a',

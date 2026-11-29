@@ -298,7 +298,7 @@ describe('1. Interactive Word Sounds & Symbol Runner giveaway fixes', () => {
     const smBtns = [...sm.root.querySelectorAll('ul.choices button')];
     expect(smBtns.map((b) => b.getAttribute('aria-label'))).toEqual(['Picture 1', 'Picture 2']);
     smBtns[1].click();
-    const firstSlot = sm.root.querySelector('ul.slots button');
+    const firstSlot = sm.root.querySelector('ol.slots button');
     expect(firstSlot.getAttribute('aria-label')).toBe('Slot 1: Picture 2. Tap to take it out.');
     sm.handle.reveal(true);
     expect(smBtns.map((b) => b.getAttribute('aria-label'))).toEqual(['Picture of dog', 'Picture of cat']);

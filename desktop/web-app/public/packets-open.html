@@ -41,7 +41,7 @@
     <ul>
       <li>The file you choose is read in this browser. It is not uploaded.</li>
       <li>The file runs in a closed frame on this page. It cannot read or change anything else this site keeps in this browser.</li>
-      <li>To keep a student's place, this page keeps it in this browser's storage for this site, on this device only. Forget the places, below, removes them.</li>
+      <li>To keep a student's place, this page keeps it in this browser's storage for this site, on this device only. If you turn on Keep this file on this device or Keep my scores on this device, those files and score summaries stay in this browser on this device only and are never sent anywhere. Forget everything on this device removes all of them.</li>
       <li>A file made in the AlloFlow app with a class mailbox can send its results to that mailbox (script.google.com) when the student presses Send. Files made on this site have no mailbox. Nothing else here connects anywhere.</li>
       <li>This page loads eight files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-open.css</code>), four scripts (<code>packets-page.js</code>, <code>packets_verify_core.js</code>, <code>packets_handoff.js</code>, <code>packets-open.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
@@ -82,7 +82,9 @@
       <p class="found-go"><button type="button" class="btn btn-primary" id="start">Start</button></p>
       <p class="found-more">
         <button type="button" class="btn btn-text btn-small" id="another">Choose another file</button>
+        <button type="button" class="btn btn-text btn-small" id="keep-on-device" aria-pressed="false">Keep this file on this device</button>
       </p>
+      <p id="shelf-said" class="hint" role="status"></p>
       <p class="found-teacher" id="found-teacher" hidden>
         <button type="button" class="btn btn-text btn-small" id="change" aria-describedby="change-hint">Change this file</button>
         <span class="hint" id="change-hint">For teachers: open it in the page that made it.</span>
@@ -91,6 +93,31 @@
         <p id="change-line"></p>
         <p><a class="btn btn-small" id="change-link" href="packets.html">Open the maker</a></p>
       </div>
+    </section>
+
+    <section id="shelf-section" class="open-shelf" aria-labelledby="shelf-title" hidden>
+      <h2 id="shelf-title">Files on this device</h2>
+      <p class="hint" id="shelf-meta"></p>
+      <ul id="shelf-list" class="shelf-list"></ul>
+    </section>
+
+    <section id="progress-section" class="open-progress" aria-labelledby="progress-title">
+      <h2 id="progress-title">My progress</h2>
+      <p class="progress-toggle">
+        <label for="progress-opt-in">
+          <input type="checkbox" id="progress-opt-in" aria-label="Keep my scores on this device">
+          <span>Keep my scores on this device (off by default)</span>
+        </label>
+      </p>
+      <p id="progress-warn" class="note" hidden>Your scores are kept in this browser on this device only. Nothing is sent. Anyone who uses this device can see them. On a shared device, press Forget me when you finish.</p>
+      <p id="progress-persist-note" class="hint" hidden></p>
+      <div class="progress-actions">
+        <button type="button" class="btn btn-small" id="save-progress" hidden>Save my progress</button>
+        <button type="button" class="btn btn-small" id="load-progress">Load progress</button>
+        <input type="file" id="progress-file" accept=".json,application/json" aria-label="Choose a saved progress file" hidden>
+      </div>
+      <p id="progress-said" class="hint" role="status"></p>
+      <div id="progress-list" class="progress-list"></div>
     </section>
 
     <section class="open-how" aria-labelledby="how-title">

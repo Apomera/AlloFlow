@@ -44,10 +44,10 @@ describe('the student file on a phone', () => {
     for (const line of lines) if (line.includes('data-step') || line.includes(':has(>.choice:nth-child(4))')) expect(isPhoneLine(line), line.slice(0, 80)).toBe(true);
   });
 
-  it('while a screen shows its own heading, the title is one small line and the tools button sits beside the heading', () => {
+  it('while a screen shows its own heading, the title is one small line and the tools bar stays compact without negative-margin jump', () => {
     expect(phone).toContain('[data-step] h1{font-size:1rem;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}');
-    expect(phone).toContain('[data-step] #app>h2:first-child{display:flex;align-items:center;min-height:48px;margin:0 0 8px;padding-inline-end:64px}');
-    expect(phone).toContain('[data-step] .lt-bar{margin:-56px 0 8px}');
+    expect(phone).toContain('[data-step] #app>h2:first-child{margin:0 0 6px}');
+    expect(phone).toContain('[data-step] .lt-bar{min-height:48px;margin:0 0 8px;flex-wrap:nowrap;justify-content:flex-end}');
     // Only on phones: outside the phone blocks nothing is keyed on data-step.
     const rest = styleOf(CHECK).split(/\r?\n/).filter((line) => !isPhoneLine(line)).join(' ');
     expect(rest).not.toContain('data-step');

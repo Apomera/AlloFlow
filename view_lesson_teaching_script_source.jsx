@@ -194,8 +194,12 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
     const content = (draft ? [draftLabel, draftHint, ''] : []).concat(exportSegments.map(segment => segment.spokenText)).join('\n\n');
     try {
       if (kind === 'copy') {
-        if (typeof navigator.clipboard?.writeText !== 'function') throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
-        await navigator.clipboard.writeText(content);
+        let copied = false;
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') copied = !!(await window.alloCopyText(content));
+        if (!copied) {
+          if (typeof navigator.clipboard?.writeText !== 'function') throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
+          await navigator.clipboard.writeText(content);
+        }
         if (alive.current) setStatus(tr('spoken_copied', 'Spoken directions copied.'));
         return;
       }
@@ -1045,8 +1049,12 @@ function LessonTeachingScriptPanel(props) {
       const text = draft ? draftText() : runtime.toPlainText(exportVersion);
       if (typeof text !== 'string' || !text.trim()) throw new Error(tr('export_incomplete', 'This script could not be exported because its saved data or draft is incomplete. Review the script fields and try again.'));
       if (kind === 'copy') {
-        if (typeof navigator.clipboard?.writeText !== 'function') throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
-        await navigator.clipboard.writeText(text);
+        let copied = false;
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') copied = !!(await window.alloCopyText(text));
+        if (!copied) {
+          if (typeof navigator.clipboard?.writeText !== 'function') throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
+          await navigator.clipboard.writeText(text);
+        }
         if (mounted.current) setNotice(tr('copied', 'Script text copied.'));
       } else if (kind === 'print') {
         const popup = window.open('', '_blank', 'width=850,height=800');

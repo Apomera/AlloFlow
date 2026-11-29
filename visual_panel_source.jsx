@@ -2502,7 +2502,7 @@ Return ONLY valid JSON:
                                     value={refineInput}
                                     onChange={(e) => setRefineInput(e.target.value)}
                                     placeholder={_alloW2T("visual_panel.ui.describe_changes_for_panel", "Describe changes for Panel {v1}...", { v1: panelIdx + 1 })}
-                                    onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleRefineSubmit(panelIdx); }}
+                                    onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) handleRefineSubmit(panelIdx); else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setRefiningPanelIdx(null); } }}
                                     autoFocus
                                     aria-label={_alloW2T("visual_panel.ui.describe_changes_for_panel_2", "Describe changes for Panel {v1}", { v1: panelIdx + 1 })}
                                     style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid #c7d2fe', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
@@ -2531,7 +2531,7 @@ Return ONLY valid JSON:
                                         value={animateInput}
                                         onChange={(e) => setAnimateInput(e.target.value)}
                                         placeholder={t('common.animate_input_placeholder') || 'What should animate? e.g. "cell divides" or "water cycles"'}
-                                        onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleAnimateSubmit(panelIdx); }}
+                                        onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) handleAnimateSubmit(panelIdx); }}
                                         autoFocus
                                         aria-label={(() => { const _v = t('common.animate_input_aria'); return (_v && !/\$\{/.test(_v)) ? _v : `Motion description for Panel ${panelIdx + 1}`; })()}
                                         style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid #c7d2fe', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
@@ -2678,7 +2678,7 @@ Return ONLY valid JSON:
                                             placeholder={regenFrame.frameIdx === 0
                                                 ? (t('common.regen_anchor_placeholder') || 'What should change in the anchor? e.g. "make it nighttime"')
                                                 : (() => { const _v = t('common.regen_frame_placeholder'); return (_v && !/\$\{/.test(_v)) ? _v : `What should change in frame ${regenFrame.frameIdx + 1}? (blank = re-roll with default motion)`; })()}
-                                            onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleRegenFrameSubmit(); }}
+                                            onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) handleRegenFrameSubmit(); }}
                                             autoFocus
                                             aria-label={(() => { const _v = t('common.regen_frame_aria'); return (_v && !/\$\{/.test(_v)) ? _v : `Describe motion for frame ${regenFrame.frameIdx + 1}`; })()}
                                             style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid #c7d2fe', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}

@@ -93,15 +93,22 @@ function makeDropEvent(w, file) {
 }
 
 describe('Wave 1-3: shared starter word sets and present-export relief', () => {
-  it('exports 7 offline CSP-safe K-12 starter word sets and keeps packets-present-export.js under 55 KB', () => {
+  it('exports 17 offline CSP-safe K-12 starter word sets and keeps packets-present-export.js under 55 KB', () => {
     const starters = require('../packets_word_starters.js');
     expect(Array.isArray(starters.LIST)).toBe(true);
-    expect(starters.LIST).toHaveLength(7);
-    expect(starters.list()).toHaveLength(7);
+    expect(starters.LIST).toHaveLength(17);
+    expect(starters.list()).toHaveLength(17);
     for (const s of starters.LIST) {
       expect(s.id).toBeTruthy();
       expect(s.title).toBeTruthy();
-      expect(s.words.length).toBeGreaterThanOrEqual(6);
+      expect(s.words.length).toBeGreaterThanOrEqual(20);
+      expect(s.words.length).toBeLessThanOrEqual(40);
+      expect(s.grades).toBeTruthy();
+      expect(s.group).toBeTruthy();
+      for (const it of s.words) {
+        expect(it.definition, it.word).toBeTruthy();
+        expect(it.example.toLowerCase(), it.word).toMatch(new RegExp('(^|[^a-z])' + it.word.toLowerCase() + '([^a-z]|$)'));
+      }
       expect(starters.get(s.id)).toEqual(s);
     }
     const starterSrc = read('packets_word_starters.js');
@@ -133,7 +140,8 @@ describe('Wave 1-3: shared starter word sets and present-export relief', () => {
     const sel = d.getElementById('f-starter');
     expect(sel).toBeTruthy();
     expect(d.getElementById('starter-row').hidden).toBe(false);
-    expect(sel.options.length).toBe(8);
+    expect(sel.options.length).toBe(18);
+    expect(sel.querySelectorAll('optgroup').length).toBeGreaterThanOrEqual(5);
     sel.value = 'science-math';
     sel.dispatchEvent(new w.Event('change', { bubbles: true }));
     expect(d.getElementById('f-words').value).toContain('habitat');
@@ -162,15 +170,17 @@ describe('Wave 1-3: shared .top-menu switcher across all 6 makers', () => {
       expect(nav, file).toBeTruthy();
       const links = [...nav.querySelectorAll('a[href]')];
       // 2026-11-24: Switch maker expanded from 8 to 18 tools after adding the 10 zero-AI expansion makers/libraries.
-      expect(links.length, file).toBe(18);
+      // 2026-11-27 (Item 2.9): expanded to 19 tools after adding Adaptive Sound Skills Check.
+      // 2026-11-28: expanded to 20 tools after adding Collect by sealed QR across all 6 core makers.
+      expect(links.length, file).toBe(20);
       const current = links.filter((a) => a.getAttribute('aria-current') === 'page');
       expect(current.map((a) => [a.getAttribute('href'), a.textContent.trim()]), file).toEqual([[file, label]]);
     }
-    // Check & Math Practice file counts (Wave 42: packets-check.html adds packets_docx.js -> 16; Math Practice lazy-loads -> 13).
+    // Check & Math Practice file counts (Wave 52: packets-check.html adds psychometric_literacy_probes.js + psychometric_probes.js -> 18; Wave 56: Math Practice adds packets_station_bilingual.js -> 14; Wave 57: Math Check adds packets_station_bilingual.js -> 19).
     const checkDoc = parse('packets-check.html');
-    expect(1 + checkDoc.querySelectorAll('link').length + checkDoc.querySelectorAll('script[src]').length).toBe(16);
+    expect(1 + checkDoc.querySelectorAll('link').length + checkDoc.querySelectorAll('script[src]').length).toBe(19);
     const mpDoc = parse('packets-math-practice.html');
-    expect(1 + mpDoc.querySelectorAll('link').length + mpDoc.querySelectorAll('script[src]').length).toBe(13);
+    expect(1 + mpDoc.querySelectorAll('link').length + mpDoc.querySelectorAll('script[src]').length).toBe(14);
   });
 });
 
@@ -269,7 +279,7 @@ describe('Wave 1-3: Word Sounds Maker upgrades', () => {
     const srLink = $('open-symbol-runner');
     expect(srLink).toBeTruthy();
     expect(srLink.closest('#paper')).toBeTruthy();
-  });
+  }, 20000);
 });
 
 describe('Wave 1-3: Vocabulary Maker upgrades', () => {

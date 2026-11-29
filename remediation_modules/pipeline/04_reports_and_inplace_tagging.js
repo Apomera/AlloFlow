@@ -7330,8 +7330,8 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     printBanner.innerHTML = `<div role="status" aria-live="polite" aria-atomic="true" aria-label="Accessible document ready. Use Control P or Command P, then Save as PDF, for a print-style copy. For the tagged PDF, use AlloFlow's Download Tagged PDF button, and check its report before sharing." style="background:#2563eb;color:white;padding:12px 20px;font-family:system-ui;display:flex;align-items:center;justify-content:between;gap:12px;position:sticky;top:0;z-index:9999">
       <span style="font-weight:bold"><span aria-hidden="true">♿ </span>Accessible Document Ready</span>
       <span style="font-size:13px;opacity:0.9">Use <strong>Ctrl+P</strong> (or ⌘+P on Mac) → <strong>Save as PDF</strong> for a print-style copy · tag preservation depends on your browser — AlloFlow's <strong>Download Tagged PDF</strong> gives you the tagged copy; check its report before sharing</span>
-      <button onclick="document.getElementById('print-banner').remove();window.print()" aria-label="Save as PDF" style="margin-left:auto;background:white;color:#2563eb;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px"><span aria-hidden="true">📥 </span>Save as PDF</button>
-      <button onclick="document.getElementById('print-banner').remove()" aria-label="Dismiss this banner" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.3);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px"><span aria-hidden="true">✕</span></button>
+      <button type="button" onclick="document.getElementById('print-banner').remove();window.print()" aria-label="Save as PDF" style="margin-left:auto;background:white;color:#2563eb;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px"><span aria-hidden="true">📥 </span>Save as PDF</button>
+      <button type="button" onclick="document.getElementById('print-banner').remove()" aria-label="Dismiss this banner" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.3);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px"><span aria-hidden="true">✕</span></button>
     </div>`;
     printWindow.document.body.insertBefore(printBanner, printWindow.document.body.firstChild);
     // Add print CSS: hide the banner + LOGICAL TEXT DISTRIBUTION across pages
@@ -7592,7 +7592,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       if (!idoc || !idoc.body || !idoc.defaultView || idoc.getElementById('allo-img-resize-style')) return;
       const st = idoc.createElement('style');
       st.id = 'allo-img-resize-style';
-      st.textContent = '.allo-resize-handle{position:absolute;width:14px;height:14px;background:#4f46e5;border:2px solid #fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:nwse-resize;z-index:9999;touch-action:none}.allo-resize-handle:focus{outline:3px solid #fbbf24;outline-offset:1px}.allo-resize-badge{position:absolute;background:#1e293b;color:#fff;font:700 11px system-ui;padding:2px 8px;border-radius:6px;z-index:9999;pointer-events:none}';
+      st.textContent = '.allo-resize-handle{position:absolute;width:14px;height:14px;background:#4f46e5;border:2px solid #fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:nwse-resize;z-index:9999;touch-action:none}.allo-resize-handle:focus,.allo-resize-handle:focus-visible{outline:3px solid #fbbf24;outline-offset:1px}.allo-resize-badge{position:absolute;background:#1e293b;color:#fff;font:700 11px system-ui;padding:2px 8px;border-radius:6px;z-index:9999;pointer-events:none}@media (forced-colors:active){.allo-resize-handle:focus,.allo-resize-handle:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}';
       idoc.head.appendChild(st);
       let handle = null, badge = null, target = null, drag = null;
       const clear = () => { try { if (handle) handle.remove(); if (badge) badge.remove(); } catch (_) {} handle = badge = target = drag = null; };
@@ -7745,10 +7745,20 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
         const chips = [['Row 1 is the header', 'header_row'], ['First column is the header', 'header_col'], ['Merge the top row into one cell', 'merge_row'], ['Unmerge a merged cell', 'unmerge'], ['Add a caption…', 'caption'], ['This is layout, not data', 'layout']];
         chips.forEach((pair) => {
           const c = idoc.createElement('button'); c.type = 'button'; c.className = 'allo-tr-chip'; c.textContent = pair[0];
-          c.onclick = (e) => {
+          c.onclick = async (e) => {
             e.preventDefault(); e.stopPropagation();
             let arg = null;
-            if (pair[1] === 'caption') { try { arg = (w.prompt && w.prompt(_alloW2T("doc_pipeline.ui.caption_text_for_this_table", "Caption text for this table:"))) || ''; } catch (_) { arg = ''; } if (!arg) return; }
+            if (pair[1] === 'caption') {
+              const _capPrompt = _alloW2T("doc_pipeline.ui.caption_text_for_this_table", "Caption text for this table:");
+              try {
+                if (typeof window !== 'undefined' && window.AlloFlowUX && typeof window.AlloFlowUX.prompt === 'function') {
+                  arg = (await window.AlloFlowUX.prompt(_capPrompt, '', { title: _alloW2T("doc_pipeline.ui.add_table_caption", "Add table caption"), maxLength: 300 })) || '';
+                } else {
+                  arg = (w.prompt && w.prompt(_capPrompt)) || '';
+                }
+              } catch (_) { arg = ''; }
+              if (!arg || !pop || !pop.isConnected || !_cur || !_cur.isConnected) return;
+            }
             if (_snapshot == null) _snapshot = _cur.outerHTML; // snapshot the ORIGINAL once
             const res = applyOp(_cur, pair[1], arg, _snapshot);
             if (res.newTable) { _cur.replaceWith(res.newTable); _cur = res.newTable; }

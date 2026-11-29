@@ -51,7 +51,9 @@ describe('district evaluation portal launcher', () => {
     const source = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
     expect(source).toContain("const ALLO_EVALUATION_PORTAL_URL_KEY = 'allo_evaluation_portal_url_v1'");
     expect(source).toContain("window.open(portalUrl, '_blank', 'noopener,noreferrer')");
-    expect(source).toContain("if (!_isDesktopBundledApp) addToast('The district portal was blocked.");
+    // 2026-11-27: handleOpenPrincipalEvaluationFromSettings localized its pop-up blocked toast via __alloT.
+    expect(source).toContain('if (!_isDesktopBundledApp) addToast(');
+    expect(source).toContain("'The district portal was blocked. Allow pop-ups for AlloFlow and try again.'");
     expect(source).toContain("if (toolId === 'evaluation') { handleOpenPrincipalEvaluationFromSettings(); }");
     const match = source.match(/const normalizeAlloEvaluationPortalUrl = \(value\) => \{([\s\S]*?)\n\};/);
     expect(match).toBeTruthy();
@@ -111,7 +113,11 @@ describe('district evaluation portal launcher', () => {
     expect(open).toHaveBeenCalledOnce();
     act(() => button(container, 'Update connection').click());
     expect(save).toHaveBeenCalledWith(url);
+    // 2026-11-27: Disconnect now requires an explicit inline "Confirm disconnect" step.
     act(() => button(container, 'Disconnect').click());
+    expect(button(container, 'Confirm disconnect')).toBeTruthy();
+    expect(save).not.toHaveBeenCalledWith('');
+    act(() => button(container, 'Confirm disconnect').click());
     expect(save).toHaveBeenCalledWith('');
   });
 

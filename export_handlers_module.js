@@ -374,7 +374,7 @@ function _alloE2T(key, fallback, params) {
     dismiss.style.cssText = opts.dismissStyle || 'min-height:44px;padding:8px 12px;border:2px solid #0369a1;border-radius:8px;background:#fff;color:#0c4a6e;font:inherit;cursor:pointer;';
     const onEsc = (e) => {
       if (!panel.isConnected) { try { document.removeEventListener('keydown', onEsc, true); } catch (_) {} return; }
-      if (e.isComposing || e.keyCode === 229) return;
+      if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape') { e.preventDefault(); cleanup(); }
     };
     const cleanup = () => {
@@ -564,7 +564,7 @@ function _alloE2T(key, fallback, params) {
       const disabled = canEmbed ? '' : 'disabled aria-disabled="true" ';
       const mutedStyle = canEmbed ? '' : 'opacity:.62;';
       box.innerHTML =
-        '<style>[data-allo-read-aloud-modal] button:focus-visible,[data-allo-read-aloud-modal] input:focus-visible{outline:3px solid #0369a1;outline-offset:2px;}</style>' +
+        '<style>[data-allo-read-aloud-modal] button,[data-allo-read-aloud-modal] input,[data-allo-read-aloud-modal] label,[data-allo-read-aloud-modal] a{touch-action:manipulation;}[data-allo-read-aloud-modal] button:focus-visible,[data-allo-read-aloud-modal] input:focus-visible{outline:3px solid #0369a1;outline-offset:2px;}@media (forced-colors: active){[data-allo-read-aloud-modal] button:focus-visible,[data-allo-read-aloud-modal] input:focus-visible{outline:3px solid Highlight;outline-offset:2px;}}@media (prefers-reduced-motion: reduce){[data-allo-read-aloud-modal],[data-allo-read-aloud-modal] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}</style>' +
         '<h2 id="allo-read-aloud-modal-title" style="margin:0 0 8px;font-size:1.2rem;color:#0f172a;">Add read-aloud audio?</h2>' +
         '<p id="allo-read-aloud-modal-desc" style="margin:0 0 6px;font-size:0.92rem;color:#334155;line-height:1.5;">Use the selected voice to add offline audio to the downloaded HTML. Standard audio is the lean default; structured audio adds screen-reader-style cues for headings, lists, tables, and images.</p>' +
         '<p style="margin:0 0 16px;font-size:0.8rem;color:#475569;line-height:1.45;">To keep downloads smaller, both audio versions are only included when you choose that option.</p>' +
@@ -595,7 +595,7 @@ function _alloE2T(key, fallback, params) {
           try { document.removeEventListener('keydown', onKeyDown, true); } catch (_) {}
           return;
         }
-        if (e.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'Escape') {
           e.preventDefault();
           if (typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -2721,7 +2721,8 @@ function _alloE2T(key, fallback, params) {
       close(true);
     });
     overlay.addEventListener('keydown', function(ev) {
-      if (ev.key === 'Escape' && !(ev.isComposing || ev.keyCode === 229)) {
+      if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape') {
         ev.preventDefault();
         ev.stopPropagation();
         close(true);
@@ -2820,7 +2821,7 @@ function _alloE2T(key, fallback, params) {
       if (!doc || !doc.head || !doc.body) return;
       const style = doc.createElement('style');
       style.id = 'a11y-inspect-styles';
-      style.textContent = '\n        .a11y-inspect-badge { position:absolute; z-index:9999; font-size:10px; font-weight:800; font-family:monospace; padding:2px 6px; border-radius:4px; pointer-events:auto; line-height:1.3; max-width:280px; word-wrap:break-word; box-shadow:0 2px 6px rgba(0,0,0,0.2); cursor:default; }\n        .a11y-inspect-badge[role="button"] { cursor:pointer; }\n        .a11y-inspect-badge[role="button"]:focus-visible { outline:3px solid #ffffff; outline-offset:2px; box-shadow:0 0 0 5px #1e293b; }\n        .a11y-inspect-badge:hover { opacity:1 !important; z-index:10000; box-shadow:0 4px 12px rgba(0,0,0,0.3); }\n        .a11y-badge-heading { background:#7c3aed; color:#fff; }\n        .a11y-badge-img { background:#dc2626; color:#fff; }\n        .a11y-badge-aria { background:#0891b2; color:#fff; }\n        .a11y-badge-role { background:#059669; color:#fff; }\n        .a11y-badge-table { background:#d97706; color:#fff; }\n        .a11y-badge-input { background:#e11d48; color:#fff; }\n        .a11y-badge-link { background:#2563eb; color:#fff; }\n        .a11y-badge-lang { background:#4f46e5; color:#fff; }\n        .a11y-badge-landmark { background:#166534; color:#fff; }\n        .a11y-inspect-outline { outline:3px solid; outline-offset:2px; position:relative; }\n        .a11y-inspect-outline-heading { outline-color:#7c3aed; }\n        .a11y-inspect-outline-img { outline-color:#dc2626; }\n        .a11y-inspect-outline-aria { outline-color:#0891b2; }\n        .a11y-inspect-outline-role { outline-color:#059669; }\n        .a11y-inspect-outline-table { outline-color:#d97706; }\n        .a11y-inspect-outline-input { outline-color:#e11d48; }\n        .a11y-inspect-outline-landmark { outline-color:#166534; }\n      ';
+      style.textContent = '\n        .a11y-inspect-badge { position:absolute; z-index:9999; font-size:10px; font-weight:800; font-family:monospace; padding:2px 6px; border-radius:4px; pointer-events:auto; line-height:1.3; max-width:280px; word-wrap:break-word; box-shadow:0 2px 6px rgba(0,0,0,0.2); cursor:default; }\n        .a11y-inspect-badge[role="button"] { cursor:pointer; touch-action:manipulation; }\n        .a11y-inspect-badge[role="button"]:focus-visible { outline:3px solid #ffffff; outline-offset:2px; box-shadow:0 0 0 5px #1e293b; }\n        @media (forced-colors: active) { .a11y-inspect-badge[role="button"]:focus-visible { outline:3px solid Highlight; outline-offset:2px; } }\n        @media (prefers-reduced-motion: reduce) { .a11y-inspect-badge { animation-duration:0.01ms !important; transition-duration:0.01ms !important; } }\n        .a11y-inspect-badge:hover { opacity:1 !important; z-index:10000; box-shadow:0 4px 12px rgba(0,0,0,0.3); }\n        .a11y-badge-heading { background:#7c3aed; color:#fff; }\n        .a11y-badge-img { background:#dc2626; color:#fff; }\n        .a11y-badge-aria { background:#0891b2; color:#fff; }\n        .a11y-badge-role { background:#059669; color:#fff; }\n        .a11y-badge-table { background:#d97706; color:#fff; }\n        .a11y-badge-input { background:#e11d48; color:#fff; }\n        .a11y-badge-link { background:#2563eb; color:#fff; }\n        .a11y-badge-lang { background:#4f46e5; color:#fff; }\n        .a11y-badge-landmark { background:#166534; color:#fff; }\n        .a11y-inspect-outline { outline:3px solid; outline-offset:2px; position:relative; }\n        .a11y-inspect-outline-heading { outline-color:#7c3aed; }\n        .a11y-inspect-outline-img { outline-color:#dc2626; }\n        .a11y-inspect-outline-aria { outline-color:#0891b2; }\n        .a11y-inspect-outline-role { outline-color:#059669; }\n        .a11y-inspect-outline-table { outline-color:#d97706; }\n        .a11y-inspect-outline-input { outline-color:#e11d48; }\n        .a11y-inspect-outline-landmark { outline-color:#166534; }\n      ';
       doc.head.appendChild(style);
       const badge = function(el, cls, text, attrName) {
         const tag = String(el.tagName || '').toUpperCase();
@@ -2863,7 +2864,7 @@ function _alloE2T(key, fallback, params) {
             });
           };
           b.addEventListener('click', activate);
-          b.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activate(ev); } });
+          b.addEventListener('keydown', function(ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activate(ev); } });
         }
         if (isFormOrVoid) {
           if (typeof el.insertAdjacentElement === 'function') {
@@ -2915,7 +2916,7 @@ function _alloE2T(key, fallback, params) {
           });
         };
         b.addEventListener('click', editAlt);
-        b.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); editAlt(ev); } });
+        b.addEventListener('keydown', function(ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); editAlt(ev); } });
         const wrapper = doc.createElement('span');
         wrapper.setAttribute('data-allo-a11y-img-wrap', '1');
         wrapper.style.cssText = 'position:relative;display:inline-block;';
@@ -5411,7 +5412,32 @@ function _alloE2T(key, fallback, params) {
           return ['• ' + (meta && meta.name ? meta.name : tool.id), typeof tool.rationale === 'string' ? tool.rationale : '', typeof tool.suggestedActivity === 'string' ? tool.suggestedActivity : ''].filter(Boolean).join('\n');
         }).join('\n'));
       }
-      await navigator.clipboard.writeText(lines.join('\n').trim() + '\n');
+      const clipPayload = lines.join('\n').trim() + '\n';
+      let copied = false;
+      try {
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+          copied = !!(await window.alloCopyText(clipPayload));
+        }
+        if (!copied && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(clipPayload);
+          copied = true;
+        }
+      } catch (_) { copied = false; }
+      if (!copied && typeof document !== 'undefined' && document.body) {
+        let ta = null;
+        try {
+          ta = document.createElement('textarea');
+          ta.value = clipPayload;
+          ta.readOnly = true;
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = !!document.execCommand('copy');
+        } catch (_) { copied = false; }
+        finally { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); }
+      }
+      if (!copied) throw new Error('Clipboard unavailable');
       if (addToast) addToast(tr('toasts.copied_to_clipboard', 'Copied to clipboard.'), 'success');
       return true;
     } catch (err) {

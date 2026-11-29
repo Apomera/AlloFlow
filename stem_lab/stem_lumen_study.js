@@ -902,7 +902,7 @@
                 className: 'px-2 py-1 rounded-full bg-cyan-100 text-cyan-900 text-xs font-bold hover:bg-cyan-200',
                 onClick: function () {
                   openEvidenceViewer(id);
-                  try { var el = document.getElementById('lumen-evidence-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+                  try { var el = document.getElementById('lumen-evidence-' + id); if (el) el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); } catch (_) {}
                 }
               }, (sourceById[node && node.sourceId] || {}).title || 'Evidence', ' · ', (node && node.locatorLabel) || id);
             })));

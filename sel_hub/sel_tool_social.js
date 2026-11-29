@@ -1175,7 +1175,8 @@ window.SelHub = window.SelHub || {
 
       // ── Badges Panel ──
       if (showBadgesPanel) {
-        return h('div', { style: { minHeight: '100%' } },
+        return h('div', { 'data-sel-social': 'true', style: { minHeight: '100%' } },
+        h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-social], [data-sel-social] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
           tabBar,
           (d._lastTier >= 3 && window.SelHub && window.SelHub.renderCrisisResources) ? window.SelHub.renderCrisisResources(h, band) : null,
           badgePopup,
@@ -2373,7 +2374,8 @@ window.SelHub = window.SelHub || {
       // ══════════════════════════════════════════════════════════
       // ── Final Render ──
       // ══════════════════════════════════════════════════════════
-      return h('div', { style: { minHeight: '100%' } },
+      return h('div', { 'data-sel-social': 'true', style: { minHeight: '100%' } },
+        h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-social], [data-sel-social] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('social', h, ctx) : null),
         tabBar,
         (d._lastTier >= 3 && window.SelHub && window.SelHub.renderCrisisResources) && window.SelHub.renderCrisisResources(h, band),

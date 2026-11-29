@@ -9,7 +9,16 @@ if (window.AlloModules.FullPackRunView) return;
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (full-pack-run).
+function _ensureFullPackRunA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-full-pack-run-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-full-pack-run-a11y-css';
+  style.textContent = '[data-full-pack-run="true"] :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}' + '[data-full-pack-run="true"] :where(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors:active){[data-full-pack-run="true"] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}[data-full-pack-run="true"]{border:1px solid CanvasText!important}}' + '@media (prefers-reduced-motion:reduce){[data-full-pack-run="true"],[data-full-pack-run="true"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+  document.head.appendChild(style);
+}
 function FullPackRunView(props) {
+  _ensureFullPackRunA11yCss();
   const {
     AlertTriangle,
     ArrowDown,
@@ -136,6 +145,7 @@ function FullPackRunView(props) {
     return false;
   };
   return /*#__PURE__*/React.createElement(PackContainer, {
+    "data-full-pack-run": "true",
     style: {
       display: !guidedMode || guidedActiveSteps?.[guidedStep]?.id === 'package-deliver' || guidedActiveSteps?.[guidedStep]?.id === '_final' && isRunActive ? undefined : 'none'
     },
@@ -1063,7 +1073,7 @@ function FullPackRunView(props) {
       "data-testid": "full-pack-toggle-completed",
       "aria-pressed": !showCompletedFullPackRows,
       onClick: () => setShowCompletedFullPackRows(value => !value),
-      className: "inline-flex min-h-11 items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
+      className: `inline-flex min-h-11 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 ${!showCompletedFullPackRows ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50'}`
     }, showCompletedFullPackRows ? /*#__PURE__*/React.createElement(EyeOff, {
       size: 12,
       "aria-hidden": "true"

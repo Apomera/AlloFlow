@@ -14,9 +14,12 @@
 <link rel="stylesheet" href="packets-check-print.css">
 <script src="packets-page.js" defer></script>
 <script src="psychometric_math_probes.js" defer></script>
+<script src="psychometric_literacy_probes.js" defer></script>
+<script src="psychometric_probes.js" defer></script>
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packet_check_builder.js" defer></script>
 <script src="packets_check_directions.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
 <script src="packets_reopen.js" defer></script>
 <script src="packets_handoff.js" defer></script>
@@ -38,6 +41,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html" aria-current="page">Math Check</a>
@@ -45,9 +50,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -58,6 +63,7 @@
         <a href="packets-compile.html">Compile Activity</a>
         <a href="packets-present-export.html">Present &amp; print</a>
         <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -73,7 +79,7 @@
       <li>Nothing is generated when you make a file or when a student uses it. The ready checks are fixed sets of problems, and the answers to your own problems are worked out by plain arithmetic.</li>
       <li>The file is put together in this browser tab. Your choices, the problems you type and the teacher code are not sent anywhere. The page's scripts ask the network for nothing, and the rule below tells the browser to refuse them if they tried.</li>
       <li>There are no cookies and nothing to sign in to.</li>
-      <li>This page loads <span id="file-count">sixteen</span> files, all from this site: the page itself, three stylesheets (one is only for printing), eleven scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page's source. It loads no fonts, no trackers and nothing from another site. Try it opens this site's preview page in a new tab.</li>
+      <li>This page loads <span id="file-count">nineteen</span> files, all from this site: the page itself, three stylesheets (one is only for printing), fourteen scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page's source. It loads no fonts, no trackers and nothing from another site. Try it opens this site's preview page in a new tab.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
       <li>On this device the page keeps your last choices. It never keeps the teacher code or a student's code name. The button that removes your choices is under About this page, at the bottom.</li>
       <li>Open a file I made reads a check you saved before, on this device only. Nothing in it is run.</li>
@@ -103,6 +109,7 @@
   <div class="wrap wrap-narrow">
     <h1>Make a math check</h1>
     <p class="scope" id="what-a-check-is">A check to see how a student is doing. It is not for a grade and it is not a standardized test.</p>
+    <p class="standards-tag">Practices CCSS K.CC (Quantity Discrimination), 1.OA.C.6 (within 10), 2.OA.B.2 (fluently within 20 by the end of grade 2), and 3.OA.C.7 (multiply and divide within 100 by the end of grade 3).</p>
 
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
@@ -128,7 +135,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the problem sets, about 1 MB.</p>
+      <p class="count-line" role="status">Getting the problem sets, about 2 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -218,9 +225,13 @@
           <legend>Time limit</legend>
           <p class="hint" id="time-hint">With a clock, the score is digits correct per minute. With no clock, the score is the number of problems correct.</p>
           <div class="radios" id="times"></div>
+          <p id="own-length-warn" class="note" role="status" hidden></p>
         </fieldset>
         <div class="block">
           <label class="radio"><input type="checkbox" id="f-skip" checked> <span>Students may skip a problem</span></label>
+        </div>
+        <div class="block">
+          <label class="radio"><input type="checkbox" id="f-remainders"> <span>Allow division with remainders (answer is the whole-number part)</span></label>
         </div>
       </div>
 
@@ -279,14 +290,15 @@
         <a class="btn push" id="try" href="packets-try.html" target="_blank" rel="noopener" hidden>Try it <span class="sr-only">(opens in a new tab)</span></a>
         <button type="button" class="btn" id="print" aria-describedby="print-note" hidden>Print a paper copy</button>
         <button type="button" class="btn" id="download-docx" hidden>Download Word (.docx)</button>
+        <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         <button type="button" class="btn btn-primary" id="save" hidden>Save the file</button>
         <p class="actions-note" id="print-note" hidden>For a student with no device: the same problems in the same order, on paper. The answers and how to score them are on a teacher page, on a sheet of its own.</p>
       </div>
 
       <details class="batch" id="check-docx-options" hidden>
-        <summary>Word (.docx) print options</summary>
+        <summary>Print and Word (.docx) options</summary>
         <div class="batch-body">
-          <p class="hint">Choose print size and answer key options for Download Word (.docx).</p>
+          <p class="hint">Choose print size, page size, and answer key options for Print a paper copy and Download Word (.docx).</p>
           <div class="starter-row">
             <label for="f-docx-density">Print size</label>
             <select id="f-docx-density">
@@ -295,9 +307,36 @@
               <option value="compact">Compact</option>
             </select>
           </div>
+          <div class="starter-row">
+            <label for="f-docx-page-size">Page size</label>
+            <select id="f-docx-page-size">
+              <option value="letter" selected>US Letter</option>
+              <option value="a4">A4</option>
+            </select>
+          </div>
+          <div class="starter-row">
+            <label for="f-math-print-font">Print font</label>
+            <select id="f-math-print-font">
+              <option value="arial" selected>Arial (Default)</option>
+              <option value="lexend">Lexend</option>
+              <option value="atkinson">Atkinson Hyperlegible</option>
+              <option value="opendyslexic">OpenDyslexic</option>
+              <option value="andika">Andika</option>
+            </select>
+          </div>
           <p class="row">
             <label class="radio"><input type="checkbox" id="f-docx-key" checked> Include teacher answer key</label>
           </p>
+        </div>
+      </details>
+
+      <details class="batch" id="station-mode-fold">
+        <summary>Shared-device Station Mode</summary>
+        <div class="batch-body">
+          <p class="row">
+            <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared-Device Station Mode</span></label>
+          </p>
+          <span class="hint" id="station-mode-hint">Lets up to 15 students take turns on one shared tablet or computer. Clears the screen between students and holds a sealed deck in tab memory only, never in browser storage.</span>
         </div>
       </details>
 
@@ -343,6 +382,120 @@
         </div>
       </details>
     </section>
+
+    <details class="batch" id="literacy-cbm-sheets">
+      <summary>Literacy CBM Examiner Sheets (Paper — NWF, LNF, RAN, ORF)</summary>
+      <div class="batch-body">
+        <p class="hint">Build a monochrome, print-ready Student Stimulus Page and Teacher Examiner Scoring Sheet with 60s timer cues, line-by-line cumulative counts (WCPM, CLS, LPM), and running-record miscue tally boxes, then export a scored JSON file for <a href="packets-results.html">Add up results</a>.</p>
+        <div class="starter-row">
+          <label for="f-lit-kind">Measure</label>
+          <select id="f-lit-kind">
+            <option value="NWF" selected>Nonsense Word Fluency (NWF)</option>
+            <option value="LNF">Letter Naming Fluency (LNF)</option>
+            <option value="RAN">Rapid Automatized Naming (RAN)</option>
+            <option value="ORF">Oral Reading Fluency (ORF)</option>
+          </select>
+          <label for="f-lit-grade">Grade</label>
+          <select id="f-lit-grade"></select>
+          <label for="f-lit-form">Version</label>
+          <select id="f-lit-form"></select>
+          <label for="f-lit-page-size">Page size</label>
+          <select id="f-lit-page-size">
+            <option value="letter" selected>US Letter</option>
+            <option value="a4">A4</option>
+          </select>
+          <label for="f-lit-font">Print font</label>
+          <select id="f-lit-font">
+            <option value="arial" selected>Arial (Default)</option>
+            <option value="lexend">Lexend</option>
+            <option value="atkinson">Atkinson Hyperlegible</option>
+            <option value="opendyslexic">OpenDyslexic</option>
+            <option value="andika">Andika</option>
+          </select>
+        </div>
+        <p id="lit-cbm-info" class="result-sub" role="status"></p>
+        <p class="row batch-row">
+          <button type="button" class="btn" id="lit-cbm-download">Download printable examiner sheet (.html)</button>
+          <button type="button" class="btn" id="lit-cbm-download-docx" hidden>Download Examiner Sheet (.docx)</button>
+        </p>
+        <details class="more" id="lit-cbm-live-panel">
+          <summary><span class="more-name">Live Examiner Tap-to-Score Companion (On-Screen Timer)</span></summary>
+          <div class="more-body">
+            <div class="quick" id="lit-cbm-timer-bar">
+              <p id="lit-cbm-timer-display" class="result-line" role="timer" aria-live="off">01:00</p>
+              <p id="lit-cbm-timer-hint" class="hint">Start the 60-second timer when the student begins. Click any missed item, or use Set Last Item (or right-click) to record the last item reached.</p>
+              <div class="ws-ie-toolbar">
+                <button type="button" class="btn btn-small btn-primary" id="lit-cbm-timer-start">Start</button>
+                <button type="button" class="btn btn-small" id="lit-cbm-timer-pause" disabled>Pause</button>
+                <button type="button" class="btn btn-small" id="lit-cbm-timer-reset">Reset</button>
+                <button type="button" class="btn btn-small" id="lit-cbm-timer-stop-mark">Stop &amp; Mark Last Item</button>
+                <button type="button" class="btn btn-small" id="lit-cbm-undo" disabled>Undo last tap</button>
+                <label class="radio"><input type="checkbox" id="f-lit-mute"> <span>Mute timer chime</span></label>
+              </div>
+              <p id="lit-cbm-timer-alert" class="note note-problem" role="alert" aria-live="assertive" hidden></p>
+              <p id="lit-cbm-hesitation" class="hint" role="status" aria-live="polite" hidden></p>
+            </div>
+            <div class="ws-ie-toolbar" id="lit-cbm-mode-bar" role="group" aria-label="Tap scoring mode"></div>
+            <div id="lit-cbm-live-grid" class="block" role="group" aria-label="Interactive examiner stimulus items"></div>
+            <p id="lit-cbm-live-summary" class="note" role="status"></p>
+          </div>
+        </details>
+        <div class="block">
+          <h3>Record paper score and export for Add up results</h3>
+          <div class="group-fields">
+            <div class="field">
+              <label for="f-lit-learner">Student code name</label>
+              <input type="text" id="f-lit-learner" maxlength="40" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="f-lit-examiner">Examiner (optional)</label>
+              <input type="text" id="f-lit-examiner" maxlength="60" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="f-lit-date">Session date (optional)</label>
+              <input type="date" id="f-lit-date">
+            </div>
+            <div class="field">
+              <label for="f-lit-attempted">Total attempted</label>
+              <input type="number" id="f-lit-attempted" min="0" max="500" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="f-lit-errors">Total errors</label>
+              <input type="number" id="f-lit-errors" min="0" max="500" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="f-lit-seconds">Elapsed seconds</label>
+              <input type="number" id="f-lit-seconds" min="1" max="600" step="1" value="60">
+            </div>
+            <div class="field">
+              <label for="f-lit-sub">Substitutions</label>
+              <input type="number" id="f-lit-sub" min="0" max="200" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="f-lit-om">Omissions</label>
+              <input type="number" id="f-lit-om" min="0" max="200" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="f-lit-ins">Insertions</label>
+              <input type="number" id="f-lit-ins" min="0" max="200" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="f-lit-sc">Self-corrections</label>
+              <input type="number" id="f-lit-sc" min="0" max="200" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="f-lit-told">Told (3s hesitation)</label>
+              <input type="number" id="f-lit-told" min="0" max="200" step="1" value="0">
+            </div>
+          </div>
+          <p id="lit-cbm-score-preview" class="result-sub" role="status"></p>
+          <p class="row batch-row">
+            <button type="button" class="btn" id="lit-cbm-export-json">Export Scored Result (.json)</button>
+          </p>
+          <p id="lit-cbm-problem" class="actions-note" role="alert"></p>
+        </div>
+      </div>
+    </details>
 
     <details class="about" id="about-page">
       <summary>About this page</summary>

@@ -29,6 +29,7 @@ module.exports = {
     orthography_correct: 'Yes! That is how to spell {word}.',
     orthography_missed: 'This is how to spell it: {word}. Listen.',
     orthography_answer: 'The word is spelled: {word}',
+    orthography_letters_correct: '{count}/{total} letters correct',
   },
   prepare: function (w, env) {
     var word = String(env.word || '').trim();
@@ -96,8 +97,37 @@ module.exports = {
           submit();
         },
       } });
+    var diffRow = ctx.el('div', { class: 'slots', 'data-ortho-diff': '', 'aria-hidden': 'true', dir: 'ltr', hidden: true });
+    var diffCount = ctx.el('p', { class: 'muted', 'data-ortho-count': '', role: 'status', 'aria-live': 'polite', hidden: true });
+    var paintDiff = function () {
+      var shownDiff = typeof ctx.attempts === 'function' && ctx.attempts() > 0 && !ctx.check;
+      var typed = String(input.value || '').trim().toLowerCase();
+      var wantOwn = own(target);
+      var gotOwn = own(typed);
+      if (!shownDiff || !gotOwn) {
+        diffRow.hidden = true;
+        diffCount.hidden = true;
+        return;
+      }
+      diffRow.textContent = '';
+      var rightCount = 0;
+      var len = Math.max(wantOwn.length, gotOwn.length);
+      for (var i = 0; i < len; i++) {
+        var ch = gotOwn[i] || '_';
+        var ok = !!gotOwn[i] && gotOwn[i] === wantOwn[i];
+        if (ok) rightCount++;
+        var cell = ctx.el('span', { class: 'slot', 'data-ortho-match': ok ? 'ok' : 'warn',
+          style: 'min-width:clamp(34px,10vw,50px);min-height:clamp(42px,11vw,54px);border-style:' + (gotOwn[i] ? 'solid' : 'dashed') + ';border-color:' + (ok ? 'var(--ok)' : 'var(--warn)') + ';background:' + (ok ? 'var(--ok-bg)' : 'var(--warn-bg)') + ';color:' + (ok ? 'var(--ok)' : 'var(--warn)'),
+          text: ch });
+        diffRow.appendChild(cell);
+      }
+      diffRow.hidden = false;
+      diffCount.textContent = ctx.fmt(ctx.L.orthography_letters_correct || '{count}/{total} letters correct', { count: rightCount, total: wantOwn.length || target.length });
+      diffCount.hidden = false;
+    };
     var syncCheck = function () {
       if (check) check.setAttribute('aria-disabled', ctx.isDone() || !String(input.value || '').trim() ? 'true' : 'false');
+      paintDiff();
     };
     var edit = function (value) {
       if (ctx.isDone()) return;
@@ -118,6 +148,7 @@ module.exports = {
         correctText: ctx.fmt(ctx.L.orthography_correct, { word: written }),
         missedText: ctx.fmt(ctx.L.orthography_missed, { word: written }),
       });
+      paintDiff();
       // On a retry the spelling stays in the box to be fixed, as in the app.
     };
     var letters = Array.isArray(item.letterBank) && item.letterBank.length
@@ -136,11 +167,13 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: ctx.L.hear_question }),
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: ctx.L.hear_word }),
-      ctx.el('button', { type: 'button', on: { click: function () { ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.5); } }, text: ctx.L.orthography_slow || 'Hear it slowly' }),
+      ctx.el('button', { type: 'button', on: { click: function () { ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.75); } }, text: ctx.L.orthography_slow || 'Hear it slowly' }),
     ]));
+    ctx.root.appendChild(diffRow);
+    ctx.root.appendChild(diffCount);
     ctx.root.appendChild(ctx.el('label', { for: inputId, text: ctx.L.orthography_input }));
     ctx.root.appendChild(input);
-    ctx.root.appendChild(ctx.el('div', { class: 'row', role: 'group', 'aria-label': ctx.L.orthography_tiles, style: 'flex-wrap:wrap;margin:8px 0;gap:4px' }, tiles));
+    ctx.root.appendChild(ctx.el('div', { role: 'group', 'aria-label': ctx.L.orthography_tiles, style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));margin:8px 0;gap:4px' }, tiles));
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:8px;gap:6px' }, [back, clear, check]));
     ctx.root.appendChild(answerLine);
     syncCheck();

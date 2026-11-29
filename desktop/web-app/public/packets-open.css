@@ -31,6 +31,19 @@
 .open-how .plain-list li { margin-top: 0.4rem; }
 .open-forget { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1rem; }
 
+.open-shelf, .open-progress { margin-top: 1.5rem; padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.open-shelf h2, .open-progress h2 { font-size: 1.2rem; margin: 0 0 0.4rem; }
+.shelf-list, .progress-rows { list-style: none; margin: 0.65rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.shelf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
+.shelf-info { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.shelf-actions, .progress-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.progress-toggle label { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+.progress-toggle input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+.progress-group { margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.progress-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.progress-group-head h3 { margin: 0; font-size: 1rem; }
+.progress-row { padding: 0.5rem 0.65rem; border: 1px solid var(--line); border-radius: 8px; font-size: 0.9375rem; }
+
 /* The running file: the whole screen, a small bar on top */
 body.is-running { overflow: hidden; }
 .run { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--surface); }

@@ -109,6 +109,7 @@
   :focus-visible { outline: 3px solid #facc15 !important; outline-offset: 2px; }
   :root[data-theme="light"] :focus-visible { outline-color: #1d4ed8 !important; }
   button, a, input, select, textarea, summary { scroll-margin-top: 72px; }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 9999; background: #1e293b; color: #f8fafc; padding: 8px 14px; border-radius: 8px; border: 2px solid #facc15; font-weight: 700; text-decoration: none; }
   .skip-link:focus { inset-inline-start: 8px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; }
   @media (forced-colors: active) {
@@ -123,7 +124,7 @@
     button, input, select, textarea, a { forced-color-adjust: auto; }
     .skip-link:focus, :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
   }
-  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; animation-iteration-count: 1 !important; } }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { height: 100%; }
@@ -2162,7 +2163,7 @@
   document.getElementById('surveyCopyBtn').addEventListener('click', copySurvey);
   document.getElementById('surveyPasteBtn').addEventListener('click', pasteSurvey);
   // Enter in a survey field adds the answer (the form is not a <form>, so no page reload).
-  surveyFields.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') { e.preventDefault(); addSurveyAnswer(); } });
+  surveyFields.addEventListener('keydown', function (e) { if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return; if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') { e.preventDefault(); addSurveyAnswer(); } });
 
   if (window.location.hostname === 'data-lab.test') {
     // Real-browser probe seam (only on the test host name).

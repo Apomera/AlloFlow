@@ -2,6 +2,7 @@
    "Make one for each student" in step 3. Colors come from packets.css. No address, no font, no image. */
 
 .reopen { margin: 0.25rem 0 1rem; }
+.standards-tag { margin: 0.35rem 0 0.85rem; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
 .reopen-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.5rem; }
 .reopen-row .btn-text { padding-left: 0; font-weight: 600; }
 .reopen-row .hint { flex: 1 1 16rem; }
@@ -184,6 +185,9 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 .ws-ie-dist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
 .ws-ie-dist-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.2rem 0.25rem 0.2rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--accent-soft); max-width: 100%; min-width: 0; }
 .ws-ie-dist-chip.ws-ie-dist-editable { padding-left: 0.25rem; background: var(--surface); }
+.ws-ie-dist-chip.ws-ie-correct-chip { background: var(--note); border-style: dashed; padding: 0.35rem 0.65rem; }
+.ws-ie-dist-select { min-height: 2.75rem; padding: 0.3rem 0.5rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 0.9375rem; font-weight: 600; max-width: 11rem; }
+.ws-ie-rm-choice, .ws-ie-add-choice { min-height: 2.75rem; padding: 0.35rem 0.65rem; margin: 0; }
 .ws-ie-dist-val { font-size: 0.9375rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .ws-ie-dist-input { width: 5.5rem; max-width: 100%; min-height: 2.75rem; padding: 0.35rem 0.55rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 0.9375rem; font-weight: 600; }
 .ws-ie-dist-input.ws-ie-dist-letter { width: 3.25rem; text-align: center; }

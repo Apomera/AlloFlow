@@ -582,9 +582,9 @@ describe('Wave 9 Track A: Multi-page Crawl, Focus/RSVP (Intl.Segmenter), Chunk, 
       expect(stored).not.toContain('blob:');
       expect(stored).not.toContain('clip-');
 
-      // Unmount cleans up per-page pagehide listeners (only tab-level cache revoker + current page remain).
+      // Unmount cleans up per-page pagehide listeners (tab-level stopScan + cache revoker + current page = 3; re-pinned 2026-11-26 Wave K for Wave 59 Switch auto-scan pagehide listener).
       expect(pagehideRemoves).toBeGreaterThanOrEqual(2);
-      expect(pagehideAdds - pagehideRemoves).toBeLessThanOrEqual(2);
+      expect(pagehideAdds - pagehideRemoves).toBeLessThanOrEqual(3);
     } finally { w.close(); }
   }, 60000);
 

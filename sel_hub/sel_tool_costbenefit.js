@@ -606,7 +606,8 @@
       else if (view === 'about') body = renderAbout();
       else body = renderGrid();
 
-      return h('div', { style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Cost-Benefit Grid' },
+      return h('div', { 'data-sel-costbenefit': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Cost-Benefit Grid' },
+        h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-costbenefit], [data-sel-costbenefit] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),
         d._crisisTier >= 3

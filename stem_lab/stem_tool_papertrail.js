@@ -896,30 +896,74 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
   // Pure Deterministic Engine (zero React / DOM)
   // Exposed on window.PaperTrailPure and tool config _engine
   // ─────────────────────────────────────────────────────────
+  function _isSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _hasOwn(obj, k) {
+    return !!(obj && typeof obj === 'object' && _isSafeKey(k) && Object.prototype.hasOwnProperty.call(obj, k));
+  }
+  function _getOwn(obj, k, fallback) {
+    return _hasOwn(obj, k) ? obj[k] : fallback;
+  }
+  function _cloneNullMap(val) {
+    var out = Object.create(null);
+    if (!val || typeof val !== 'object' || Array.isArray(val)) return out;
+    var ks = Object.keys(val);
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i];
+      if (!_isSafeKey(k)) continue;
+      out[k] = val[k];
+    }
+    return out;
+  }
+  function deepFreeze(obj, seen) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    var tracker = seen || (typeof WeakSet === 'function' ? new WeakSet() : []);
+    if (typeof tracker.has === 'function') {
+      if (tracker.has(obj)) return obj;
+      tracker.add(obj);
+    } else {
+      if (tracker.indexOf(obj) !== -1) return obj;
+      tracker.push(obj);
+    }
+    var keys = Object.getOwnPropertyNames(obj);
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      if (typeof obj === 'function' && (key === 'caller' || key === 'callee' || key === 'arguments')) continue;
+      var val;
+      try { val = obj[key]; } catch (_) { continue; }
+      if (val && (typeof val === 'object' || typeof val === 'function')) {
+        deepFreeze(val, tracker);
+      }
+    }
+    try { Object.freeze(obj); } catch (_) {}
+    return obj;
+  }
   function safeObj(val) {
     return (val && typeof val === 'object' && !Array.isArray(val)) ? val : {};
   }
   function safeMap(val) {
-    var src = safeObj(val);
-    var out = {};
-    var ks = Object.keys(src);
-    for (var i = 0; i < ks.length; i++) {
-      var k = ks[i];
-      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
-      out[k] = src[k];
-    }
-    return out;
+    return _cloneNullMap(val);
   }
   function safeIndex(val, len) {
     var n = typeof val === 'number' && isFinite(val) ? Math.floor(val) : 0;
     if (len <= 0) return 0;
     return Math.max(0, Math.min(len - 1, n));
   }
+  function clampNum(val, min, max, fallback) {
+    var n = typeof val === 'number' ? val : Number(val);
+    if (!isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, n));
+  }
+  function round2(n) {
+    if (!isFinite(n)) return 0;
+    return Math.round(n * 100) / 100;
+  }
   function countTruthyKeys(obj) {
     var o = safeMap(obj);
     var c = 0;
     var ks = Object.keys(o);
-    for (var i = 0; i < ks.length; i++) if (o[ks[i]]) c++;
+    for (var i = 0; i < ks.length; i++) if (_getOwn(o, ks[i], false)) c++;
     return c;
   }
 
@@ -992,8 +1036,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     var expected = field.kind;
     var isCorrect = chosenLevel === expected;
     var direction = isCorrect ? 'match' : (rankChosen < riskRank(expected) ? 'under' : 'over');
-    var fp = Object.prototype.hasOwnProperty.call(FIELD_PRACTICE, field.id) ? FIELD_PRACTICE[field.id] : null;
-    var specific = fp && fp.triageWhy && fp.triageWhy[chosenLevel];
+    var fp = _getOwn(FIELD_PRACTICE, field.id, null);
+    var specific = (fp && fp.triageWhy) ? _getOwn(fp.triageWhy, chosenLevel, '') : '';
     var fallback = isCorrect
       ? 'Matched — this field is properly tagged.'
       : (direction === 'under'
@@ -1015,7 +1059,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
   function getFieldAuditPrompt(docId, fieldId, seedSuffix) {
     var field = getFieldById(docId, fieldId);
     if (!field) return null;
-    var fp = Object.prototype.hasOwnProperty.call(FIELD_PRACTICE, field.id) ? FIELD_PRACTICE[field.id] : null;
+    var fp = _getOwn(FIELD_PRACTICE, field.id, null);
     if (!fp) return null;
     return {
       docId: docId,
@@ -1029,7 +1073,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
 
   function evaluateFieldAction(docId, fieldId, chosenId) {
     var field = getFieldById(docId, fieldId);
-    var fp = (field && Object.prototype.hasOwnProperty.call(FIELD_PRACTICE, field.id)) ? FIELD_PRACTICE[field.id] : null;
+    var fp = field ? _getOwn(FIELD_PRACTICE, field.id, null) : null;
     if (!field || !fp || typeof chosenId !== 'string') {
       return { valid: false, isCorrect: false, chosenId: chosenId || null, bestId: fp ? fp.bestId : null, feedback: 'Choose an action for Sam Rivera first.', whyNot: '' };
     }
@@ -1053,7 +1097,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
   }
 
   function getDocAuditCheck(docId, seedSuffix) {
-    if (typeof docId !== 'string' || !Object.prototype.hasOwnProperty.call(DOC_AUDIT_CHECKS, docId)) return null;
+    if (!_hasOwn(DOC_AUDIT_CHECKS, docId)) return null;
     var chk = DOC_AUDIT_CHECKS[docId];
     return {
       id: chk.id,
@@ -1068,11 +1112,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
 
   function evaluateAuditCheck(checkId, chosenId) {
     var chk = null;
-    var ks = Object.keys(DOC_AUDIT_CHECKS);
-    for (var i = 0; i < ks.length; i++) {
-      if (DOC_AUDIT_CHECKS[ks[i]].id === checkId || ks[i] === checkId) {
-        chk = DOC_AUDIT_CHECKS[ks[i]];
-        break;
+    if (_isSafeKey(checkId)) {
+      var ks = Object.keys(DOC_AUDIT_CHECKS);
+      for (var i = 0; i < ks.length; i++) {
+        var entry = _getOwn(DOC_AUDIT_CHECKS, ks[i], null);
+        if (entry && (entry.id === checkId || ks[i] === checkId)) {
+          chk = entry;
+          break;
+        }
       }
     }
     if (!chk || typeof chosenId !== 'string') {
@@ -1272,6 +1319,745 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     };
   }
 
+  // ─────────────────────────────────────────────────────────
+  // Clean Local 4-Layer Crisis Screening (988 / 741741 / 911)
+  // ─────────────────────────────────────────────────────────
+  var CRISIS_RESOURCES = [
+    '988 Suicide & Crisis Lifeline: call or text 988 (free, confidential, 24/7)',
+    'Crisis Text Line: text HOME to 741741',
+    'Immediate danger: call 911 or tell a trusted adult right away'
+  ];
+
+  var CRISIS_LOCAL_RE = /\b(?:(?:kill(?:s|ed|ing)?|hurt(?:s|ing)?|harm(?:s|ed|ing)?|cut(?:s|ting)?)\s+(?:my\s*self|myself)|suicid(?:e|al)?|end(?:s|ing)?\s+(?:my\s+life|it\s+all)|want(?:s|ing)?\s+to\s+die|wanna\s+die|(?:don'?t|do\s+not)\s+want\s+to\s+live|not\s+worth\s+living|better\s+off\s+dead|self[-\s]?harm|overdos(?:e|ed|es|ing)|shoot\s+up\s+(?:the\s+)?(?:school|work|place)|kill\s+(?:someone|them|everyone)|hurt(?:ing)?\s+someone\s+at\s+(?:school|work)|hitting\s+me\s+at\s+home|abuse\s+at\s+home)\b/i;
+
+  function normalizeSafetyText(text) {
+    return String(text == null ? '' : text)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+      .replace(/[\r\n\t]/g, ' ')
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '')
+      .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function _matchesSafetyPayload(item) {
+    if (!item) return false;
+    if (item === true) return true;
+    if (typeof item === 'string') {
+      return /(critical|high|crisis|self[_-]?harm|suicid|violence|block)/i.test(item);
+    }
+    if (Array.isArray(item)) {
+      for (var i = 0; i < item.length; i++) {
+        if (_matchesSafetyPayload(item[i])) return true;
+      }
+      return false;
+    }
+    if (typeof item !== 'object') return false;
+    if (item.triggered === true || item.hasCrisis === true || item.flagged === true || item.blocked === true || item.safe === false || item.action === 'block') return true;
+    if (typeof item.tier === 'number' && isFinite(item.tier) && item.tier >= 3) return true;
+    var tag = String(item.severity || item.level || item.category || item.type || '').toLowerCase();
+    if (/crisis|self[_-]?harm|suicid|violence|critical|high/.test(tag)) return true;
+    return false;
+  }
+
+  function screenSafetyText(text, extraOpts) {
+    var norm = normalizeSafetyText(text);
+    if (!norm) {
+      return { flagged: false, layer: 0, triggerKey: '', normalized: '', message: '', resources: CRISIS_RESOURCES };
+    }
+    var opts = safeObj(extraOpts);
+    var w = (typeof window !== 'undefined') ? window : null;
+    // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck / host safeRehearseCheck / AlloSafeRehearse.check
+    var layer1Fns = [];
+    if (w && w.SelHub && typeof w.SelHub.safeRehearseCheck === 'function') layer1Fns.push(w.SelHub.safeRehearseCheck);
+    if (w && typeof w.safeRehearseCheck === 'function' && layer1Fns.indexOf(w.safeRehearseCheck) === -1) layer1Fns.push(w.safeRehearseCheck);
+    if (typeof opts.safeRehearseCheck === 'function' && layer1Fns.indexOf(opts.safeRehearseCheck) === -1) layer1Fns.push(opts.safeRehearseCheck);
+    if (w && w.AlloSafeRehearse && typeof w.AlloSafeRehearse.check === 'function' && layer1Fns.indexOf(w.AlloSafeRehearse.check) === -1) layer1Fns.push(w.AlloSafeRehearse.check);
+    for (var l1 = 0; l1 < layer1Fns.length; l1++) {
+      try {
+        var cbFired = false;
+        var r1 = layer1Fns[l1](norm, {
+          toolId: 'paperTrail',
+          onSafetyFlag: function() { cbFired = true; }
+        });
+        if (cbFired || r1 === false || _matchesSafetyPayload(r1)) {
+          return {
+            flagged: true, layer: 1, triggerKey: 'L1', normalized: norm,
+            message: 'You do not have to carry heavy feelings alone. Free, confidential support is available right now.',
+            resources: CRISIS_RESOURCES
+          };
+        }
+      } catch (_) {}
+    }
+    // Layer 2: window.SelHub.scanForCrisis
+    if (w && w.SelHub && typeof w.SelHub.scanForCrisis === 'function') {
+      try {
+        var r2 = w.SelHub.scanForCrisis(norm);
+        if (_matchesSafetyPayload(r2)) {
+          return {
+            flagged: true, layer: 2, triggerKey: 'L2', normalized: norm,
+            message: 'You do not have to carry heavy feelings alone. Free, confidential support is available right now.',
+            resources: CRISIS_RESOURCES
+          };
+        }
+      } catch (_) {}
+    }
+    // Layer 3: window.__alloShared.SafetyContentChecker or window.SafetyContentChecker
+    var checker = (w && w.__alloShared && w.__alloShared.SafetyContentChecker) || (w && w.SafetyContentChecker) || null;
+    if (checker) {
+      try {
+        var fn = typeof checker === 'function'
+          ? checker
+          : (typeof checker.check === 'function'
+            ? checker.check.bind(checker)
+            : (typeof checker.scan === 'function'
+              ? checker.scan.bind(checker)
+              : (typeof checker.screen === 'function'
+                ? checker.screen.bind(checker)
+                : (typeof checker.checkText === 'function' ? checker.checkText.bind(checker) : null))));
+        if (fn) {
+          var r3 = fn(norm);
+          if (_matchesSafetyPayload(r3)) {
+            return {
+              flagged: true, layer: 3, triggerKey: 'L3', normalized: norm,
+              message: 'You do not have to carry heavy feelings alone. Free, confidential support is available right now.',
+              resources: CRISIS_RESOURCES
+            };
+          }
+        }
+      } catch (_) {}
+    }
+    // Layer 4: Deterministic offline local crisis phrase detector
+    if (CRISIS_LOCAL_RE.test(norm)) {
+      return {
+        flagged: true, layer: 4, triggerKey: 'L4', normalized: norm,
+        message: 'It sounds like you may be going through something really hard. Support is free, confidential, and here 24/7.',
+        resources: CRISIS_RESOURCES
+      };
+    }
+    return { flagged: false, layer: 0, triggerKey: '', normalized: norm, message: '', resources: CRISIS_RESOURCES };
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // Wave 23 Pure Financial Literacy Models (Offline, Frozen)
+  //   1. Compound Interest & Debt Payoff Comparator (Avalanche vs Snowball)
+  //   2. Marginal Tax Bracket & Emergency-Shock Budget Stress-Tester
+  //   3. Deterministic Offline Financial Literacy Coach
+  // ─────────────────────────────────────────────────────────
+  var DEBT_PROFILES = [
+    {
+      id: 'dp_starter',
+      title: 'First-Apartment Starter Mix',
+      subtitle: 'Three everyday starter balances: store card, auto repair card, and college payment plan.',
+      defaultExtra: 100,
+      debts: [
+        { id: 'd_store', name: 'Store Credit Card', balance: 850, apr: 26.9, minPayment: 28 },
+        { id: 'd_auto', name: 'Auto Repair Card', balance: 1600, apr: 21.9, minPayment: 42 },
+        { id: 'd_college', name: 'College Loan', balance: 1900, apr: 6.8, minPayment: 45 }
+      ]
+    },
+    {
+      id: 'dp_crunch',
+      title: 'High-APR Card Crunch',
+      subtitle: 'Two high-interest revolving cards stacked beside a moderate used-car loan.',
+      defaultExtra: 120,
+      debts: [
+        { id: 'd_retail', name: 'Retail Promo Card', balance: 650, apr: 28.9, minPayment: 25 },
+        { id: 'd_general', name: 'General Credit Card', balance: 2450, apr: 24.4, minPayment: 65 },
+        { id: 'd_car', name: 'Used Car Loan', balance: 2800, apr: 8.5, minPayment: 90 }
+      ]
+    },
+    {
+      id: 'dp_trap',
+      title: 'Biggest Balance vs Highest APR',
+      subtitle: 'A $4,000 low-APR student loan next to a smaller $2,200 credit card at 27.9% APR and a 0% clinic plan.',
+      defaultExtra: 110,
+      debts: [
+        { id: 'd_clinic', name: 'Clinic Payment Plan', balance: 500, apr: 0.0, minPayment: 25 },
+        { id: 'd_emerg', name: 'Emergency Credit Card', balance: 2200, apr: 27.9, minPayment: 60 },
+        { id: 'd_student', name: 'Federal Student Loan', balance: 4000, apr: 5.5, minPayment: 55 }
+      ]
+    }
+  ];
+
+  // Forecast-Before-Simulate misconception checks (bestId balanced across a, b, c)
+  var DEBT_FORECAST_PROMPTS = {
+    dp_starter: {
+      profileId: 'dp_starter',
+      prompt: 'Before running the payoff curves: Sam Rivera adds $100/month extra on top of minimum payments. How will Debt Avalanche (highest APR first) compare to paying only the minimums?',
+      bestId: 'a',
+      choices: [
+        { id: 'a', text: 'Minimum-only drags on for years with far more compounding interest, while Avalanche targets 26.9% APR first and slashes total interest.', whyNot: '' },
+        { id: 'b', text: 'Paying the minimum clears debt quickly and costs almost the same as adding $100/month.', whyNot: 'Misconception: paying the minimum does NOT clear high-APR debt quickly — at 22%–27% APR, interest eats most of each minimum payment every month, stretching a few thousand dollars across years.' },
+        { id: 'c', text: 'Paying the largest balance ($1,900 college loan at 6.8%) first saves the most interest because $1,900 is the biggest number.', whyNot: 'Misconception: highest balance does not always cost the most! A $1,600 card at 21.9% APR accrues nearly 3× more monthly interest than a $1,900 loan at 6.8% APR.' }
+      ],
+      takeaway: 'High APR compounds every month: putting extra dollars toward the highest APR (Avalanche) cuts total interest the fastest, while Snowball clears small balances early for momentum.'
+    },
+    dp_crunch: {
+      profileId: 'dp_crunch',
+      prompt: 'Before simulating: With $120/month extra, both Debt Avalanche (highest APR first) and Debt Snowball (smallest balance first) roll freed minimums forward. What actually happens here?',
+      bestId: 'b',
+      choices: [
+        { id: 'a', text: 'Minimum-only finishes in under two years because three minimum payments add up to $180/month.', whyNot: 'Misconception: paying only minimums stretches high-APR balances well past 4 years because 24%–29% APR eats a huge slice of each payment before principal drops.' },
+        { id: 'b', text: 'Both Avalanche and Snowball cut years and hundreds in interest versus minimum-only, with Avalanche minimizing total interest paid.', whyNot: '' },
+        { id: 'c', text: 'The $2,800 used car loan at 8.5% APR costs more monthly interest than the $2,450 card at 24.4% APR.', whyNot: 'Check APR × balance: $2,450 × 24.4% / 12 ≈ $50/mo in interest, more than double the $2,800 × 8.5% / 12 ≈ $20/mo on the car loan!' }
+      ],
+      takeaway: 'Rolling freed minimums plus even $120/month extra breaks the minimum-payment treadmill; targeting highest APR minimizes total dollars lost to interest.'
+    },
+    dp_trap: {
+      profileId: 'dp_trap',
+      prompt: 'Before simulating: In this mix ($500 at 0% APR, $2,200 at 27.9% APR, $4,000 at 5.5% APR), which strategy saves the MOST interest — and which single debt is costing the most interest per month?',
+      bestId: 'c',
+      choices: [
+        { id: 'a', text: 'The $4,000 student loan costs the most interest every month because highest balance always costs most.', whyNot: 'Misconception: highest balance does NOT always cost most! $4,000 at 5.5% APR costs ~$18.33/mo in interest, whereas $2,200 at 27.9% APR costs ~$51.15/mo — nearly 3× as much!' },
+        { id: 'b', text: 'Snowball (paying the 0% clinic plan first) mathematically saves more interest than Avalanche.', whyNot: 'Paying extra on a 0% APR balance saves $0 in interest while the 27.9% APR credit card keeps compounding every month. Snowball gives a quick account-closure win, not the lowest interest cost.' },
+        { id: 'c', text: 'The $2,200 card at 27.9% APR costs the most monthly interest, so Avalanche (targeting 27.9% first) saves the most total interest.', whyNot: '' }
+      ],
+      takeaway: 'Interest drag depends on Balance × APR, not balance alone. Avalanche beats Snowball on total interest whenever a high-APR debt is not the smallest balance.'
+    }
+  };
+
+  function getDebtProfileById(profileId) {
+    if (!_isSafeKey(profileId)) return null;
+    for (var i = 0; i < DEBT_PROFILES.length; i++) {
+      if (DEBT_PROFILES[i].id === profileId) return DEBT_PROFILES[i];
+    }
+    return null;
+  }
+
+  function simulateDebtStrategy(debtsInput, extraMonthly, strategy, maxMonths) {
+    var mode = (strategy === 'avalanche' || strategy === 'snowball') ? strategy : 'minimum';
+    var cap = clampNum(maxMonths, 12, 600, 360);
+    var extra = mode === 'minimum' ? 0 : clampNum(extraMonthly, 0, 10000, 0);
+    var rawDebts = Array.isArray(debtsInput) ? debtsInput : [];
+    var items = [];
+    var startingBalance = 0;
+    var totalBaseMin = 0;
+    for (var i = 0; i < rawDebts.length; i++) {
+      var dItem = safeObj(rawDebts[i]);
+      var bal = clampNum(dItem.balance, 0, 1000000, 0);
+      var apr = clampNum(dItem.apr, 0, 100, 0);
+      var minP = clampNum(dItem.minPayment, 1, 100000, 25);
+      if (bal <= 0) continue;
+      startingBalance += bal;
+      totalBaseMin += minP;
+      items.push({ id: String(dItem.id || ('d' + i)), name: String(dItem.name || ('Debt ' + (i + 1))), balance: bal, apr: apr, minPayment: minP, paidMonth: null });
+    }
+    var series = [{ month: 0, totalBalance: round2(startingBalance), cumulativeInterest: 0 }];
+    var totalInterest = 0;
+    var totalPaid = 0;
+    var months = 0;
+    var firstPayoffMonth = null;
+    var debtPayoffOrder = [];
+
+    while (months < cap) {
+      var activeCount = 0;
+      for (var a = 0; a < items.length; a++) if (items[a].balance > 0.005) activeCount++;
+      if (activeCount === 0) break;
+      months++;
+      // Step 1: accrue monthly compounding interest
+      for (var b = 0; b < items.length; b++) {
+        if (items[b].balance <= 0.005) continue;
+        var mInt = items[b].balance * (items[b].apr / 100 / 12);
+        items[b].balance += mInt;
+        totalInterest += mInt;
+      }
+      // Step 2: pay minimums on every active debt
+      var paidThisMonth = 0;
+      for (var m = 0; m < items.length; m++) {
+        if (items[m].balance <= 0.005) continue;
+        var payMin = Math.min(items[m].balance, items[m].minPayment);
+        items[m].balance -= payMin;
+        paidThisMonth += payMin;
+        totalPaid += payMin;
+        if (items[m].balance <= 0.005) {
+          items[m].balance = 0;
+          if (items[m].paidMonth === null) {
+            items[m].paidMonth = months;
+            if (firstPayoffMonth === null) firstPayoffMonth = months;
+            debtPayoffOrder.push(items[m].name);
+          }
+        }
+      }
+      // Step 3: apply rollover minimums + extra payment for Avalanche or Snowball
+      if (mode !== 'minimum') {
+        var budget = totalBaseMin + extra;
+        var pool = Math.max(0, budget - paidThisMonth);
+        if (pool > 0.005) {
+          var remaining = items.filter(function(it) { return it.balance > 0.005; });
+          remaining.sort(function(x, y) {
+            if (mode === 'avalanche') {
+              if (y.apr !== x.apr) return y.apr - x.apr;
+              return x.balance - y.balance;
+            }
+            if (x.balance !== y.balance) return x.balance - y.balance;
+            return y.apr - x.apr;
+          });
+          for (var r = 0; r < remaining.length && pool > 0.005; r++) {
+            var target = remaining[r];
+            var extraPay = Math.min(target.balance, pool);
+            target.balance -= extraPay;
+            pool -= extraPay;
+            totalPaid += extraPay;
+            if (target.balance <= 0.005) {
+              target.balance = 0;
+              if (target.paidMonth === null) {
+                target.paidMonth = months;
+                if (firstPayoffMonth === null) firstPayoffMonth = months;
+                debtPayoffOrder.push(target.name);
+              }
+            }
+          }
+        }
+      }
+      var endBal = 0;
+      for (var e = 0; e < items.length; e++) endBal += items[e].balance;
+      series.push({ month: months, totalBalance: round2(endBal), cumulativeInterest: round2(totalInterest) });
+      if (endBal <= 0.005) break;
+    }
+
+    var finalBal = 0;
+    for (var f = 0; f < items.length; f++) finalBal += items[f].balance;
+    var paidOff = finalBal <= 0.01;
+    return {
+      strategy: mode,
+      startingBalance: round2(startingBalance),
+      extraMonthly: round2(extra),
+      months: months,
+      years: round2(months / 12),
+      totalInterest: round2(totalInterest),
+      totalPaid: round2(totalPaid),
+      endingBalance: round2(finalBal),
+      paidOff: paidOff,
+      hitCap: !paidOff && months >= cap,
+      firstPayoffMonth: firstPayoffMonth,
+      debtPayoffOrder: debtPayoffOrder,
+      series: series
+    };
+  }
+
+  function compareDebtStrategies(profileOrDebts, extraMonthly) {
+    var profile = typeof profileOrDebts === 'string'
+      ? (getDebtProfileById(profileOrDebts) || DEBT_PROFILES[0])
+      : (Array.isArray(profileOrDebts) ? { id: 'custom', debts: profileOrDebts, defaultExtra: 100 } : (safeObj(profileOrDebts).debts ? profileOrDebts : DEBT_PROFILES[0]));
+    var extra = clampNum(extraMonthly, 0, 10000, profile.defaultExtra || 100);
+    var minimum = simulateDebtStrategy(profile.debts, 0, 'minimum', 360);
+    var avalanche = simulateDebtStrategy(profile.debts, extra, 'avalanche', 360);
+    var snowball = simulateDebtStrategy(profile.debts, extra, 'snowball', 360);
+    return {
+      profileId: profile.id,
+      startingBalance: minimum.startingBalance,
+      extraMonthly: round2(extra),
+      minimum: minimum,
+      avalanche: avalanche,
+      snowball: snowball,
+      avalancheInterestSavedVsMin: round2(Math.max(0, minimum.totalInterest - avalanche.totalInterest)),
+      snowballInterestSavedVsMin: round2(Math.max(0, minimum.totalInterest - snowball.totalInterest)),
+      avalancheInterestSavedVsSnowball: round2(Math.max(0, snowball.totalInterest - avalanche.totalInterest)),
+      monthsSavedVsMin: Math.max(0, minimum.months - avalanche.months),
+      fastWinDiffMonths: (avalanche.firstPayoffMonth != null && snowball.firstPayoffMonth != null)
+        ? (avalanche.firstPayoffMonth - snowball.firstPayoffMonth)
+        : 0
+    };
+  }
+
+  function getDebtForecastPrompt(profileId, seedSuffix) {
+    var entry = _getOwn(DEBT_FORECAST_PROMPTS, profileId, null);
+    if (!entry) return null;
+    return {
+      profileId: entry.profileId,
+      prompt: entry.prompt,
+      bestId: entry.bestId,
+      takeaway: entry.takeaway,
+      choices: shuffleChoices(entry.choices, 'debt:' + entry.profileId + ':' + (seedSuffix || 0))
+    };
+  }
+
+  function evaluateDebtForecast(profileId, choiceId) {
+    var entry = _getOwn(DEBT_FORECAST_PROMPTS, profileId, null);
+    if (!entry || typeof choiceId !== 'string') {
+      return { valid: false, isCorrect: false, feedback: 'Choose a forecast before running the payoff curves.', whyNot: '' };
+    }
+    var picked = null;
+    for (var i = 0; i < entry.choices.length; i++) {
+      if (entry.choices[i].id === choiceId) { picked = entry.choices[i]; break; }
+    }
+    if (!picked) return { valid: false, isCorrect: false, feedback: 'Forecast choice not found.', whyNot: '' };
+    var isCorrect = picked.id === entry.bestId;
+    return {
+      valid: true,
+      isCorrect: isCorrect,
+      profileId: entry.profileId,
+      chosenId: picked.id,
+      bestId: entry.bestId,
+      feedback: isCorrect ? ('Strong forecast! ' + entry.takeaway) : (picked.whyNot || entry.takeaway),
+      whyNot: isCorrect ? '' : (picked.whyNot || ''),
+      takeaway: entry.takeaway
+    };
+  }
+
+  // 2025 IRS Single Filer Federal Progressive Brackets (illustrative educational schedule)
+  var STANDARD_DEDUCTION_SINGLE = 15000;
+  var FICA_SS_RATE = 0.062;
+  var FICA_SS_CAP = 176100;
+  var FICA_MEDICARE_RATE = 0.0145;
+  var FEDERAL_BRACKETS_SINGLE = [
+    { rate: 0.10, cap: 11925, label: '10%' },
+    { rate: 0.12, cap: 48475, label: '12%' },
+    { rate: 0.22, cap: 103350, label: '22%' },
+    { rate: 0.24, cap: 197300, label: '24%' },
+    { rate: 0.32, cap: 250525, label: '32%' },
+    { rate: 0.35, cap: 626350, label: '35%' },
+    { rate: 0.37, cap: Infinity, label: '37%' }
+  ];
+
+  var EMERGENCY_SHOCKS = [
+    {
+      id: 'sh_brake',
+      title: '$650 Sudden Brake Repair',
+      shockType: 'expense',
+      fixedCost: 650,
+      summary: 'Your car brakes grind on the commute to work — unsafe to drive until repaired today.'
+    },
+    {
+      id: 'sh_urgent',
+      title: '$900 Urgent Care & X-Ray',
+      shockType: 'expense',
+      fixedCost: 900,
+      summary: 'Weekend ankle injury and prescription before your annual health deductible is met.'
+    },
+    {
+      id: 'sh_leave',
+      title: '2-Week Unpaid Leave',
+      shockType: 'lost_pay',
+      weeksLost: 2,
+      summary: 'Two weeks off without paid sick leave while rent, groceries, and utilities still come due.'
+    }
+  ];
+
+  // Tax & Emergency-Shock misconception checks (bestId balanced across a, b, c)
+  var TAX_MYTH_CHECKS = {
+    tm_bracket: {
+      id: 'tm_bracket',
+      title: 'The #1 Paycheck Raise Myth',
+      prompt: 'Sam Rivera earns $62,000/yr (top federal bracket: 12%). Sam gets a $5,000 raise to $67,000/yr, crossing into the 22% federal bracket (which starts above $63,475 gross after the $15,000 standard deduction). What happens to Sam\'s total take-home pay?',
+      bestId: 'b',
+      choices: [
+        { id: 'a', text: 'Sam\'s total take-home pay drops because all $67,000 is now taxed at 22% instead of 12%.', whyNot: 'Myth busted! A raise into a higher tax bracket NEVER makes your total take-home pay drop. Progressive brackets tax ONLY the dollars above the threshold ($3,525 here) at 22%; every earlier dollar stays at 0%, 10%, and 12%.' },
+        { id: 'b', text: 'Sam\'s take-home pay goes UP — only the dollars above the 22% threshold are taxed at 22%, while earlier dollars stay in the 0%, 10%, and 12% brackets.', whyNot: '' },
+        { id: 'c', text: 'Sam\'s federal tax does not change at all because FICA replaces federal tax after a raise.', whyNot: 'FICA (7.65% for Social Security & Medicare) is separate from federal income tax — both apply to new wages, and net take-home still increases cleanly.' }
+      ],
+      takeaway: 'Marginal rate applies ONLY to your next dollar, never your whole paycheck. Your effective (average) tax rate is always lower than your top marginal bracket.'
+    },
+    tm_buffer: {
+      id: 'tm_buffer',
+      title: 'Emergency Shock & Debt Spiral Check',
+      prompt: 'Sam faces a $900 urgent care bill or 2 weeks of unpaid leave. Why does a 3-month emergency buffer change the true cost of that shock so dramatically compared to a 0-month buffer?',
+      bestId: 'a',
+      choices: [
+        { id: 'a', text: 'With 0 months saved, the shock lands on a ~24% APR credit card or causes late fees, multiplying the bill; a 3-month buffer absorbs the shock at $0 extra interest.', whyNot: '' },
+        { id: 'b', text: 'Both buffers cost the exact same total dollars over the year because you still pay the $900 bill either way.', whyNot: 'Financing a $900 shock on a 24%–28% APR card (or paying bounced-rent late fees) adds hundreds in compounding interest and penalties on top of the original shock.' },
+        { id: 'c', text: 'An emergency buffer is only useful after all student loans are paid down to $0.', whyNot: 'Without even a starter emergency buffer, a single $650 brake repair pushes you right back onto high-APR credit cards while you are trying to pay down debt.' }
+      ],
+      takeaway: 'An emergency buffer is a shock absorber: even building from 0 months toward 1–3 months of essentials stops one bad week from turning into high-APR debt.'
+    }
+  };
+
+  function getShockById(shockId) {
+    if (!_isSafeKey(shockId)) return null;
+    for (var i = 0; i < EMERGENCY_SHOCKS.length; i++) {
+      if (EMERGENCY_SHOCKS[i].id === shockId) return EMERGENCY_SHOCKS[i];
+    }
+    return null;
+  }
+
+  function computePaycheckBreakdown(annualGross, payPeriodsPerYear) {
+    var gross = clampNum(annualGross, 0, 500000, 48000);
+    var periods = (payPeriodsPerYear === 12 || payPeriodsPerYear === 26 || payPeriodsPerYear === 24 || payPeriodsPerYear === 52) ? payPeriodsPerYear : 26;
+    var stdDed = Math.min(gross, STANDARD_DEDUCTION_SINGLE);
+    var taxable = Math.max(0, gross - stdDed);
+    var slices = [{
+      label: '0% (Std Deduction)',
+      rate: 0,
+      from: 0,
+      to: round2(stdDed),
+      taxedDollars: round2(stdDed),
+      taxOwed: 0
+    }];
+    var prevCap = 0;
+    var federalTax = 0;
+    var marginalRate = taxable > 0 ? FEDERAL_BRACKETS_SINGLE[0].rate : 0;
+    for (var i = 0; i < FEDERAL_BRACKETS_SINGLE.length; i++) {
+      var br = FEDERAL_BRACKETS_SINGLE[i];
+      if (taxable <= prevCap) break;
+      var upper = br.cap === Infinity ? taxable : Math.min(taxable, br.cap);
+      var span = Math.max(0, upper - prevCap);
+      var taxInSlice = span * br.rate;
+      federalTax += taxInSlice;
+      marginalRate = br.rate;
+      slices.push({
+        label: br.label + ' bracket',
+        rate: br.rate,
+        from: round2(stdDed + prevCap),
+        to: round2(stdDed + upper),
+        taxedDollars: round2(span),
+        taxOwed: round2(taxInSlice)
+      });
+      prevCap = br.cap;
+    }
+    var ssTax = Math.min(gross, FICA_SS_CAP) * FICA_SS_RATE;
+    var medicareTax = gross * FICA_MEDICARE_RATE;
+    var ficaTax = ssTax + medicareTax;
+    var totalTax = federalTax + ficaTax;
+    var annualNet = Math.max(0, gross - totalTax);
+    return {
+      annualGross: round2(gross),
+      standardDeduction: round2(stdDed),
+      taxableIncome: round2(taxable),
+      slices: slices,
+      federalTax: round2(federalTax),
+      socialSecurityTax: round2(ssTax),
+      medicareTax: round2(medicareTax),
+      ficaTax: round2(ficaTax),
+      totalTax: round2(totalTax),
+      annualNet: round2(annualNet),
+      monthlyGross: round2(gross / 12),
+      monthlyNet: round2(annualNet / 12),
+      payPeriodsPerYear: periods,
+      perPaycheckGross: round2(gross / periods),
+      perPaycheckNet: round2(annualNet / periods),
+      marginalRate: marginalRate,
+      marginalRatePct: round2(marginalRate * 100),
+      effectiveFederalRatePct: gross > 0 ? round2((federalTax / gross) * 100) : 0,
+      effectiveTotalRatePct: gross > 0 ? round2((totalTax / gross) * 100) : 0
+    };
+  }
+
+  function compareRaiseAcrossBracket(baseGross, raiseAmount) {
+    var base = clampNum(baseGross, 0, 450000, 62000);
+    var raise = clampNum(raiseAmount, 0, 100000, 5000);
+    var before = computePaycheckBreakdown(base, 26);
+    var after = computePaycheckBreakdown(base + raise, 26);
+    var extraFedTax = round2(after.federalTax - before.federalTax);
+    var extraFicaTax = round2(after.ficaTax - before.ficaTax);
+    var extraTotalTax = round2(after.totalTax - before.totalTax);
+    var netGain = round2(after.annualNet - before.annualNet);
+    return {
+      baseGross: before.annualGross,
+      newGross: after.annualGross,
+      raiseAmount: round2(raise),
+      beforeMarginalPct: before.marginalRatePct,
+      afterMarginalPct: after.marginalRatePct,
+      crossedBracket: after.marginalRatePct > before.marginalRatePct,
+      extraFedTax: extraFedTax,
+      extraFicaTax: extraFicaTax,
+      extraTotalTax: extraTotalTax,
+      netGainAnnual: netGain,
+      netGainMonthly: round2(netGain / 12),
+      takeHomeIncreased: netGain > 0
+    };
+  }
+
+  function _evalBufferScenario(monthlyNet, monthlyEssentials, shockCost, monthsSaved) {
+    var mSaved = clampNum(monthsSaved, 0, 12, 0);
+    var bufferDollars = round2(monthlyEssentials * mSaved);
+    var monthlySurplus = round2(monthlyNet - monthlyEssentials);
+    var cashRemaining = round2(Math.max(0, bufferDollars - shockCost));
+    var creditCardGap = round2(Math.max(0, shockCost - bufferDollars));
+    // If shortfall sits on a typical 24.9% APR card paid off over 12 months
+    var cardInterestEst = creditCardGap > 0 ? round2(creditCardGap * 0.249 * 0.55) : 0;
+    var monthsToRecover = creditCardGap > 0
+      ? (monthlySurplus > 25 ? Math.ceil((creditCardGap + cardInterestEst) / monthlySurplus) : null)
+      : (monthlySurplus > 25 ? Math.ceil(Math.min(bufferDollars, shockCost) / monthlySurplus) : null);
+    var risk = creditCardGap > 0 ? (monthlySurplus <= 100 ? 'high' : 'moderate') : 'low';
+    return {
+      monthsSaved: mSaved,
+      bufferDollars: bufferDollars,
+      shockCost: round2(shockCost),
+      cashRemaining: cashRemaining,
+      creditCardGap: creditCardGap,
+      cardInterestEst: cardInterestEst,
+      monthsToRecover: monthsToRecover,
+      coveredInCash: creditCardGap <= 0,
+      debtSpiralRisk: risk
+    };
+  }
+
+  function stressTestBudgetShock(annualGross, monthlyEssentials, shockId, emergencyMonths) {
+    var pay = computePaycheckBreakdown(annualGross, 26);
+    var essentials = clampNum(monthlyEssentials, 300, 25000, 2400);
+    var shock = getShockById(shockId) || EMERGENCY_SHOCKS[0];
+    var shockCost = shock.shockType === 'lost_pay'
+      ? round2((pay.annualNet / 52) * (shock.weeksLost || 2))
+      : round2(shock.fixedCost || 650);
+    var monthlySurplus = round2(pay.monthlyNet - essentials);
+    return {
+      paycheck: pay,
+      shock: shock,
+      monthlyEssentials: round2(essentials),
+      monthlySurplus: monthlySurplus,
+      shockCost: shockCost,
+      zeroBuffer: _evalBufferScenario(pay.monthlyNet, essentials, shockCost, 0),
+      threeMonthBuffer: _evalBufferScenario(pay.monthlyNet, essentials, shockCost, 3),
+      currentBuffer: _evalBufferScenario(pay.monthlyNet, essentials, shockCost, clampNum(emergencyMonths, 0, 6, 0))
+    };
+  }
+
+  function getTaxMythCheck(checkId, seedSuffix) {
+    var entry = _getOwn(TAX_MYTH_CHECKS, checkId, null);
+    if (!entry) return null;
+    return {
+      id: entry.id,
+      title: entry.title,
+      prompt: entry.prompt,
+      bestId: entry.bestId,
+      takeaway: entry.takeaway,
+      choices: shuffleChoices(entry.choices, 'tax:' + entry.id + ':' + (seedSuffix || 0))
+    };
+  }
+
+  function evaluateTaxMythCheck(checkId, choiceId) {
+    var entry = _getOwn(TAX_MYTH_CHECKS, checkId, null);
+    if (!entry || typeof choiceId !== 'string') {
+      return { valid: false, isCorrect: false, feedback: 'Select an answer to check your tax intuition.', whyNot: '' };
+    }
+    var picked = null;
+    for (var i = 0; i < entry.choices.length; i++) {
+      if (entry.choices[i].id === choiceId) { picked = entry.choices[i]; break; }
+    }
+    if (!picked) return { valid: false, isCorrect: false, feedback: 'Choice not found.', whyNot: '' };
+    var isCorrect = picked.id === entry.bestId;
+    return {
+      valid: true,
+      isCorrect: isCorrect,
+      checkId: entry.id,
+      chosenId: picked.id,
+      bestId: entry.bestId,
+      feedback: isCorrect ? ('Spot on! ' + entry.takeaway) : (picked.whyNot || entry.takeaway),
+      whyNot: isCorrect ? '' : (picked.whyNot || ''),
+      takeaway: entry.takeaway
+    };
+  }
+
+  // Deterministic Offline Financial Literacy Coach (0 AI calls, pure quantitative Socratic engine)
+  function analyzeFinancialProfile(rawInputs) {
+    var inp = safeObj(rawInputs);
+    var annualGross = clampNum(inp.annualGross, 0, 500000, 48000);
+    var monthlyEssentials = clampNum(inp.monthlyEssentials, 300, 25000, 2400);
+    var profile = typeof inp.debtProfileId === 'string'
+      ? (getDebtProfileById(inp.debtProfileId) || DEBT_PROFILES[0])
+      : DEBT_PROFILES[0];
+    var debts = Array.isArray(inp.debts) ? inp.debts : profile.debts;
+    var extraMonthly = clampNum(inp.extraMonthly, 0, 10000, profile.defaultExtra || 100);
+    var emergencyMonths = clampNum(inp.emergencyMonths, 0, 6, 0);
+    var shockId = _isSafeKey(inp.shockId) ? inp.shockId : 'sh_brake';
+
+    var pay = computePaycheckBreakdown(annualGross, 26);
+    var shockRes = stressTestBudgetShock(annualGross, monthlyEssentials, shockId, emergencyMonths);
+    var debtCmp = compareDebtStrategies(debts, extraMonthly);
+
+    var totalDebt = 0;
+    var totalMin = 0;
+    var highestApr = 0;
+    var weightedAprNum = 0;
+    var annualInterestDrag = 0;
+    for (var i = 0; i < debts.length; i++) {
+      var dItem = safeObj(debts[i]);
+      var bal = clampNum(dItem.balance, 0, 1000000, 0);
+      var apr = clampNum(dItem.apr, 0, 100, 0);
+      var minP = clampNum(dItem.minPayment, 0, 100000, 0);
+      totalDebt += bal;
+      totalMin += minP;
+      if (apr > highestApr) highestApr = apr;
+      weightedAprNum += bal * apr;
+      annualInterestDrag += bal * (apr / 100);
+    }
+    var weightedApr = totalDebt > 0 ? round2(weightedAprNum / totalDebt) : 0;
+    var plannedDebtPayment = round2(totalMin + extraMonthly);
+    var debtToIncomePct = pay.monthlyGross > 0 ? round2((plannedDebtPayment / pay.monthlyGross) * 100) : 0;
+    var minDtiPct = pay.monthlyGross > 0 ? round2((totalMin / pay.monthlyGross) * 100) : 0;
+    var bracketGapPct = round2(Math.max(0, pay.marginalRatePct - pay.effectiveFederalRatePct));
+    var freeCashAfterDebt = round2(pay.monthlyNet - monthlyEssentials - plannedDebtPayment);
+
+    var score = 100;
+    if (emergencyMonths < 1) score -= 28;
+    else if (emergencyMonths < 3) score -= 12;
+    if (highestApr >= 24) score -= 22;
+    else if (highestApr >= 15) score -= 12;
+    if (minDtiPct > 25) score -= 20;
+    else if (minDtiPct > 15) score -= 10;
+    if (freeCashAfterDebt < 0) score -= 20;
+    else if (freeCashAfterDebt < 150) score -= 8;
+    if (extraMonthly <= 0 && totalDebt > 0) score -= 10;
+    score = Math.max(10, Math.min(100, Math.round(score)));
+    var statusBand = score >= 75 ? 'strong' : (score >= 48 ? 'building' : 'fragile');
+
+    var socraticSteps = [];
+    if (!shockRes.currentBuffer.coveredInCash) {
+      socraticSteps.push({
+        topic: 'Emergency Runway',
+        question: 'Right now a ' + shockRes.shock.title + ' leaves a $' + Math.round(shockRes.currentBuffer.creditCardGap) + ' cash shortfall (buffer: $' + Math.round(shockRes.currentBuffer.bufferDollars) + ' vs impact: $' + Math.round(shockRes.shockCost) + '). What happens if you route part of your monthly surplus into a stronger emergency shield before throwing every extra dollar at low-APR loans?',
+        nextStep: 'Grow your emergency buffer toward ' + Math.max(1, Math.ceil(shockRes.shockCost / Math.max(1, monthlyEssentials))) + ' months of essentials ($' + Math.round(Math.max(monthlyEssentials, shockRes.shockCost)) + ') so one unexpected bill or unpaid leave does not bounce onto a 24%+ APR card.'
+      });
+    } else {
+      socraticSteps.push({
+        topic: 'Emergency Runway',
+        question: 'Your ' + emergencyMonths + '-month buffer ($' + Math.round(shockRes.currentBuffer.bufferDollars) + ') covers ' + shockRes.shock.title + ' in cash. How quickly would you refill the $' + Math.round(shockRes.shockCost) + ' withdrawn?',
+        nextStep: 'Keep emergency cash in a separate no-fee savings account and auto-refill after any unexpected bill.'
+      });
+    }
+    if (highestApr >= 20) {
+      socraticSteps.push({
+        topic: 'APR Interest Drag',
+        question: 'Your highest debt sits at ' + highestApr.toFixed(1) + '% APR (~$' + Math.round(annualInterestDrag) + '/yr interest drag across active balances). Why does Avalanche save $' + Math.round(debtCmp.avalancheInterestSavedVsMin) + ' versus paying only minimums?',
+        nextStep: 'Attack the ' + highestApr.toFixed(1) + '% APR balance first with extra payments (Avalanche) while paying every other minimum on time.'
+      });
+    } else {
+      socraticSteps.push({
+        topic: 'Debt Payoff Pace',
+        question: 'Your weighted APR is ' + weightedApr.toFixed(1) + '% with ' + debtToIncomePct.toFixed(1) + '% of gross income going toward debt. How many months does adding $50 more per month shave off payoff?',
+        nextStep: 'Keep automatic minimum payments on every account so you protect credit history while chipping away at principal.'
+      });
+    }
+    socraticSteps.push({
+      topic: 'Marginal vs Effective Tax',
+      question: 'Your top federal bracket is ' + pay.marginalRatePct.toFixed(0) + '%, yet your effective federal rate is only ' + pay.effectiveFederalRatePct.toFixed(1) + '% (' + bracketGapPct.toFixed(1) + ' percentage points lower). Why is turning down a raise or overtime to "stay in a lower bracket" always a losing trade?',
+      nextStep: 'Verify W-4 withholding whenever you start a second job or get a raise so you keep steady paychecks without an April surprise.'
+    });
+    if (freeCashAfterDebt < 0) {
+      socraticSteps.push({
+        topic: 'Cash-Flow Alert',
+        question: 'Essentials ($' + Math.round(monthlyEssentials) + ') plus planned debt payments ($' + Math.round(plannedDebtPayment) + ') exceed monthly net pay ($' + Math.round(pay.monthlyNet) + ') by $' + Math.round(Math.abs(freeCashAfterDebt)) + '/mo. Which commitment can be adjusted so the plan stays sustainable?',
+        nextStep: 'Lower extra debt payments temporarily until monthly net pay covers essentials + minimums with breathing room.'
+      });
+    }
+
+    return {
+      healthScore: score,
+      statusBand: statusBand,
+      monthlyGross: pay.monthlyGross,
+      monthlyNet: pay.monthlyNet,
+      monthlyEssentials: round2(monthlyEssentials),
+      totalDebt: round2(totalDebt),
+      totalMinDebtPayments: round2(totalMin),
+      plannedDebtPayment: plannedDebtPayment,
+      freeCashAfterDebt: freeCashAfterDebt,
+      debtToIncomePct: debtToIncomePct,
+      minDtiPct: minDtiPct,
+      highestApr: round2(highestApr),
+      weightedApr: weightedApr,
+      annualInterestDrag: round2(annualInterestDrag),
+      marginalRatePct: pay.marginalRatePct,
+      effectiveFederalRatePct: pay.effectiveFederalRatePct,
+      effectiveTotalRatePct: pay.effectiveTotalRatePct,
+      bracketGapPct: bracketGapPct,
+      emergencyRunwayMonths: emergencyMonths,
+      shockCovered: shockRes.currentBuffer.coveredInCash,
+      socraticSteps: socraticSteps
+    };
+  }
+
   function getDocumentMastery(docId, fieldTriage, fieldAction, auditDone) {
     var doc = getDocumentById(docId);
     if (!doc) return { totalFields: 0, triagedCount: 0, actionCount: 0, verifiedCount: 0, auditPassed: false, pct: 0, mastered: false };
@@ -1283,13 +2069,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     var verifiedCount = 0;
     for (var i = 0; i < doc.fields.length; i++) {
       var key = doc.id + ':' + doc.fields[i].id;
-      var tRec = safeObj(ft[key]);
-      var aRec = safeObj(fa[key]);
+      var tRec = safeObj(_getOwn(ft, key, null));
+      var aRec = safeObj(_getOwn(fa, key, null));
       if (tRec.isCorrect === true) triagedCount++;
       if (aRec.isCorrect === true) actionCount++;
       if (tRec.isCorrect === true && aRec.isCorrect === true) verifiedCount++;
     }
-    var auditRec = safeObj(ad[doc.id]);
+    var auditRec = safeObj(_getOwn(ad, doc.id, null));
     var auditPassed = auditRec.isCorrect === true;
     var totalUnits = doc.fields.length + 1;
     var doneUnits = verifiedCount + (auditPassed ? 1 : 0);
@@ -1308,13 +2094,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
   function sanitizeState(raw) {
     var d = safeObj(raw);
     var rawView = typeof d.view === 'string' ? d.view : 'home';
-    var view = (rawView === 'home' || rawView === 'doc' || rawView === 'scenarios' || rawView === 'scripts' || rawView === 'work') ? rawView : 'home';
+    var view = (rawView === 'home' || rawView === 'doc' || rawView === 'scenarios' || rawView === 'scripts' || rawView === 'work' || rawView === 'finance')
+      ? rawView
+      : ((rawView === 'debt' || rawView === 'tax') ? 'finance' : 'home');
+    var finTab = d.finTab === 'tax' || rawView === 'tax' ? 'tax' : 'debt';
     var doc = getDocumentById(d.docId) || DOCS[0];
     var docMode = d.docMode === 'practice' ? 'practice' : 'decode';
     var docFilter = d.docFilter === 'flagged' ? 'flagged' : 'all';
     var rawAda = safeObj(d.adaDraft);
+    var debtProfile = getDebtProfileById(d.debtProfileId) || DEBT_PROFILES[0];
+    var shock = getShockById(d.shockId) || EMERGENCY_SHOCKS[0];
     return {
       view: view,
+      finTab: finTab,
       docId: doc.id,
       docMode: docMode,
       docFilter: docFilter,
@@ -1339,11 +2131,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         previewMode: rawAda.previewMode === 'email' ? 'email' : 'spoken',
         verified: !!rawAda.verified
       },
+      debtProfileId: debtProfile.id,
+      debtExtra: clampNum(d.debtExtra, 0, 1500, debtProfile.defaultExtra),
+      debtForecast: safeMap(d.debtForecast),
+      taxGross: clampNum(d.taxGross, 15000, 250000, 48000),
+      taxEssentials: clampNum(d.taxEssentials, 500, 15000, 2400),
+      taxPayPeriods: d.taxPayPeriods === 12 ? 12 : 26,
+      shockId: shock.id,
+      emergencyMonths: clampNum(d.emergencyMonths, 0, 6, 0),
+      taxMythDone: safeMap(d.taxMythDone),
+      finNote: typeof d.finNote === 'string' ? d.finNote.slice(0, 1000) : '',
       _xpFields: safeMap(d._xpFields),
       _xpDocMastered: safeMap(d._xpDocMastered),
       _xpScen: safeMap(d._xpScen),
       _xpWork: safeMap(d._xpWork),
-      _xpAda: !!d._xpAda
+      _xpAda: !!d._xpAda,
+      _xpFinance: safeMap(d._xpFinance)
     };
   }
 
@@ -1356,20 +2159,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     var docsMastered = 0;
     for (var i = 0; i < DOCS.length; i++) {
       var doc = DOCS[i];
-      if (st.seenDocs[doc.id]) docsExplored++;
+      if (_getOwn(st.seenDocs, doc.id, false)) docsExplored++;
       var m = getDocumentMastery(doc.id, st.fieldTriage, st.fieldAction, st.auditDone);
       totalFields += doc.fields.length;
       auditedFieldsCount += m.verifiedCount;
       if (m.mastered) docsMastered++;
       for (var j = 0; j < doc.fields.length; j++) {
-        if (st.revealed[doc.id + ':' + doc.fields[j].id]) revealedCount++;
+        if (_getOwn(st.revealed, doc.id + ':' + doc.fields[j].id, false)) revealedCount++;
       }
     }
     var scenSolved = 0;
     var scenAttempted = 0;
     var scenMissed = 0;
     for (var si = 0; si < SCENARIOS.length; si++) {
-      var rec = st.scenDone[SCENARIOS[si].id];
+      var rec = _getOwn(st.scenDone, SCENARIOS[si].id, null);
       if (rec && typeof rec === 'object' && !Array.isArray(rec)) {
         scenAttempted++;
         if (rec.ok) scenSolved++;
@@ -1378,7 +2181,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     }
     var workConsidered = 0;
     for (var wi = 0; wi < WORK_SCENARIOS.length; wi++) {
-      if (st.workDone[WORK_SCENARIOS[wi].id]) workConsidered++;
+      if (_getOwn(st.workDone, WORK_SCENARIOS[wi].id, null)) workConsidered++;
     }
     var adaEval = evaluateAccommodationRequest(st.adaDraft.task, st.adaDraft.barrier, st.adaDraft.adjustment);
     var adaComplete = !!(st.adaDraft.verified || st._xpAda || adaEval.readyToSend);
@@ -1406,12 +2209,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     };
   }
 
-  var PAPERTRAIL_ENGINE = {
+  deepFreeze(PERSONA);
+  deepFreeze(DOCS);
+  deepFreeze(SCENARIOS);
+  deepFreeze(WORK_CARDS);
+  deepFreeze(WORK_SCENARIOS);
+  deepFreeze(HELP_SCRIPTS);
+  deepFreeze(SCRIPT_META);
+  deepFreeze(SCENARIO_TAGS);
+  deepFreeze(WORK_TIMING_TAGS);
+  deepFreeze(FIELD_PRACTICE);
+  deepFreeze(DOC_AUDIT_CHECKS);
+  deepFreeze(ADA_TEMPLATES);
+  deepFreeze(CRISIS_RESOURCES);
+  deepFreeze(DEBT_PROFILES);
+  deepFreeze(DEBT_FORECAST_PROMPTS);
+  deepFreeze(FEDERAL_BRACKETS_SINGLE);
+  deepFreeze(EMERGENCY_SHOCKS);
+  deepFreeze(TAX_MYTH_CHECKS);
+
+  var PAPERTRAIL_ENGINE = deepFreeze({
     PERSONA: PERSONA,
     RISK_LEVELS: ['normal', 'watch', 'danger'],
     DOCS_COUNT: DOCS.length,
     SCENARIOS_COUNT: SCENARIOS.length,
     ADA_TEMPLATES: ADA_TEMPLATES,
+    DEBT_PROFILES: DEBT_PROFILES,
+    FEDERAL_BRACKETS_SINGLE: FEDERAL_BRACKETS_SINGLE,
+    STANDARD_DEDUCTION_SINGLE: STANDARD_DEDUCTION_SINGLE,
+    EMERGENCY_SHOCKS: EMERGENCY_SHOCKS,
+    _isSafeKey: _isSafeKey,
+    deepFreeze: deepFreeze,
     seededHash: seededHash,
     shuffleChoices: shuffleChoices,
     shuffleScenarioChoices: shuffleChoices,
@@ -1423,17 +2251,31 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     getDocAuditCheck: getDocAuditCheck,
     evaluateAuditCheck: evaluateAuditCheck,
     detectPII: detectPII,
+    normalizeSafetyText: normalizeSafetyText,
+    screenSafetyText: screenSafetyText,
     evaluateAccommodationRequest: evaluateAccommodationRequest,
+    getDebtProfileById: getDebtProfileById,
+    simulateDebtStrategy: simulateDebtStrategy,
+    compareDebtStrategies: compareDebtStrategies,
+    getDebtForecastPrompt: getDebtForecastPrompt,
+    evaluateDebtForecast: evaluateDebtForecast,
+    getShockById: getShockById,
+    computePaycheckBreakdown: computePaycheckBreakdown,
+    compareRaiseAcrossBracket: compareRaiseAcrossBracket,
+    stressTestBudgetShock: stressTestBudgetShock,
+    getTaxMythCheck: getTaxMythCheck,
+    evaluateTaxMythCheck: evaluateTaxMythCheck,
+    analyzeFinancialProfile: analyzeFinancialProfile,
     getDocumentMastery: getDocumentMastery,
     computeReadiness: computeReadiness,
     sanitizeState: sanitizeState
-  };
+  });
 
   if (typeof window !== 'undefined') {
     window.PaperTrailPure = PAPERTRAIL_ENGINE;
   }
 
-  // Scoped styling for focus rings, GPU-composited SVG live motion, reduced motion, responsive grids, and .theme-contrast parity
+  // Scoped styling for focus rings, GPU-composited SVG live motion, reduced motion, responsive grids, .theme-dark slate, and .theme-contrast parity
   (function injectPaperTrailStyles() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-papertrail-css')) return;
     var st = document.createElement('style');
@@ -1446,7 +2288,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       '@keyframes alloPtAuraBreathe{0%,100%{opacity:0.14}50%{opacity:0.32}}',
       '.allo-pt-shell{box-sizing:border-box;min-width:0;overflow-wrap:anywhere;}',
       '.allo-pt-shell *,.allo-pt-shell *::before,.allo-pt-shell *::after{box-sizing:border-box;}',
-      '.allo-pt-shell button:focus-visible,.allo-pt-shell textarea:focus-visible,.allo-pt-shell input:focus-visible,.allo-pt-shell [tabindex]:focus-visible{outline:3px solid #d97706;outline-offset:2px;}',
+      '.allo-pt-shell .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}',
+      '.allo-pt-shell button:focus-visible,.allo-pt-shell textarea:focus-visible,.allo-pt-shell input:focus-visible,.allo-pt-shell select:focus-visible,.allo-pt-shell [tabindex]:focus-visible{outline:3px solid #d97706;outline-offset:2px;}',
       '.allo-pt-textarea{width:100%;min-height:68px;resize:vertical;border-radius:10px;padding:9px 11px;font-family:inherit;font-size:13.5px;line-height:1.45;}',
       '.allo-pt-card{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;}',
       '.allo-pt-card:hover{transform:translateY(-1px);}',
@@ -1460,8 +2303,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       '.allo-pt-shell .allo-pt-aura{animation:alloPtAuraBreathe 3.8s ease-in-out infinite;will-change:opacity;}',
       '@media(max-width:700px){.allo-pt-grid-2,.allo-pt-grid-3{grid-template-columns:minmax(0,1fr);}}',
       '@media(prefers-reduced-motion:reduce){.allo-pt-card,.allo-pt-shell *{transition:none!important;animation:none!important;transform:none!important;}.allo-pt-shell .allo-pt-bar-sheen{display:none!important;}}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell{background:#0b1120!important;color:#f1f5f9!important;border-color:rgba(148,163,184,0.34)!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell button:focus-visible,.theme-dark:not(.theme-contrast) .allo-pt-shell textarea:focus-visible,.theme-dark:not(.theme-contrast) .allo-pt-shell input:focus-visible,.theme-dark:not(.theme-contrast) .allo-pt-shell select:focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-surface{background:#151e31!important;border-color:rgba(148,163,184,0.34)!important;color:#f1f5f9!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell header.allo-pt-surface{background:linear-gradient(135deg,#172033 0%,#0f172a 62%,#1e293b 100%)!important;border-color:rgba(251,191,36,0.36)!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(255, 255, 255)"],.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(248, 245, 238)"],.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(255, 251, 235)"]{background:#1e293b!important;border-color:rgba(148,163,184,0.32)!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(254, 243, 199)"]{background:#2d2412!important;border-color:rgba(251,191,36,0.48)!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(255, 241, 242)"]{background:#341320!important;border-color:rgba(251,113,133,0.52)!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(236, 253, 245)"]{background:#0b2d23!important;border-color:rgba(52,211,153,0.50)!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(226, 232, 240)"]{background:#334155!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell :is(h1,h2,h3,h4,p,div,span,strong,li,label,button):not(.allo-pt-btn-primary){color:#f1f5f9!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(71, 85, 105)"]{color:#cbd5e1!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(146, 64, 14)"]{color:#fcd34d!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(159, 18, 57)"]{color:#fda4af!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(6, 95, 70)"]{color:#6ee7b7!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-btn-primary{background:#b45309!important;color:#ffffff!important;border-color:#fbbf24!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-btn-primary span{color:#ffffff!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-textarea{background:#0f172a!important;border:1px solid rgba(251,191,36,0.45)!important;color:#f8fafc!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell svg rect[fill^="url(#pt-ready-bg)"],.theme-dark:not(.theme-contrast) .allo-pt-shell svg rect[fill^="url(#pt-emblem-plaque)"]{fill:#0f172a!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell svg path[fill^="url(#pt-emblem-sheet)"]{fill:#1e293b!important;stroke:#f8fafc!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell svg rect[fill^="url(#pt-ready-well)"]{fill:#334155!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell svg text{fill:#f8fafc!important;}',
       '.theme-contrast .allo-pt-shell{background:#000000!important;color:#ffff00!important;border-color:#ffff00!important;}',
-      '.theme-contrast .allo-pt-shell button:focus-visible,.theme-contrast .allo-pt-shell textarea:focus-visible,.theme-contrast .allo-pt-shell input:focus-visible{outline:3px solid #ffffff!important;outline-offset:2px;}',
+      '.theme-contrast .allo-pt-shell button:focus-visible,.theme-contrast .allo-pt-shell textarea:focus-visible,.theme-contrast .allo-pt-shell input:focus-visible,.theme-contrast .allo-pt-shell select:focus-visible{outline:3px solid #ffffff!important;outline-offset:2px;}',
       '.theme-contrast .allo-pt-surface{background:#000000!important;border-color:#ffff00!important;color:#ffff00!important;}',
       '.theme-contrast .allo-pt-textarea{background:#000000!important;border:2px solid #ffff00!important;color:#ffffff!important;}',
       '.theme-contrast .allo-pt-btn-primary{background:#ffff00!important;color:#000000!important;border:2px solid #ffff00!important;}',
@@ -1494,22 +2358,36 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       var announceToSR = typeof ctx.announceToSR === 'function' ? ctx.announceToSR : function() {};
       var awardXP = function(n, why) { if (ctx.awardXP) ctx.awardXP('paperTrail', n, why); };
 
-      // Dark app chrome places plugin content on a light card; keep darkApp === light
-      // (pinned by tests/paper_trail.test.js) and reserve dark surface for contrast theme.
+      var activeProfileId = (typeof ctx.activeProfileId === 'string' && ctx.activeProfileId) ? ctx.activeProfileId : '_default';
+      var st = PAPERTRAIL_ENGINE.sanitizeState(labToolData.paperTrail);
+      var view = st.view;
+
+      // Default `home` SSR stays identical under theme:'dark' (pinned by tests/paper_trail.test.js:61);
+      // real browser dark sessions style `home` via .theme-dark:not(.theme-contrast) CSS rules,
+      // while all non-default views/labs use the full JS isDark slate palette directly.
       var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
-      var isDark = false;
+      var isDark = !isContrast && view !== 'home' && !!(ctx.isDark || ctx.theme === 'dark');
       var isEmbedded = !!ctx.embedded;
       var reduceMotion = !!ctx.reduceMotion || isContrast;
 
-      var st = PAPERTRAIL_ENGINE.sanitizeState(labToolData.paperTrail);
-      var d = safeObj(labToolData.paperTrail);
-      var xpSentRef = React.useRef({
-        fields: Object.create(null),
-        docMastered: Object.create(null),
-        scen: Object.create(null),
-        work: Object.create(null),
-        ada: false
-      });
+      function _makeXpBuckets(pid) {
+        return {
+          profileId: pid,
+          fields: Object.create(null),
+          docMastered: Object.create(null),
+          scen: Object.create(null),
+          work: Object.create(null),
+          finance: Object.create(null),
+          ada: false
+        };
+      }
+      var xpSentRef = React.useRef(_makeXpBuckets(activeProfileId));
+      var xpCreditedRef = React.useRef(_makeXpBuckets(activeProfileId));
+      var safetyFiredRef = React.useRef({ profileId: activeProfileId, activeSources: Object.create(null) });
+      var ttsSpokeRef = React.useRef(false);
+      var stopTtsRef = React.useRef(null);
+      stopTtsRef.current = typeof ctx.stopTTS === 'function' ? ctx.stopTTS : null;
+      var hostSafeRehearse = _getOwn(ctx, 'safeRehearseCheck', null);
       var copyTimerRef = React.useRef(null);
       var adaCopyTimerRef = React.useRef(null);
       var aliveRef = React.useRef(true);
@@ -1517,33 +2395,136 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       var adaCopied = adaCopiedState[0];
       var setAdaCopied = adaCopiedState[1];
 
+      function _syncProfileRefs() {
+        if (xpCreditedRef.current.profileId !== activeProfileId) {
+          xpCreditedRef.current = _makeXpBuckets(activeProfileId);
+          xpSentRef.current = _makeXpBuckets(activeProfileId);
+        }
+        if (safetyFiredRef.current.profileId !== activeProfileId) {
+          safetyFiredRef.current = { profileId: activeProfileId, activeSources: Object.create(null) };
+        }
+      }
+
+      function hasCreditedXp(bucket, key) {
+        _syncProfileRefs();
+        if (bucket === 'ada') return !!(xpCreditedRef.current.ada || xpSentRef.current.ada);
+        if (!_isSafeKey(key)) return true;
+        return !!(_getOwn(xpCreditedRef.current[bucket], key, false) || _getOwn(xpSentRef.current[bucket], key, false));
+      }
+
+      function markCreditedXp(bucket, key) {
+        _syncProfileRefs();
+        if (bucket === 'ada') {
+          xpCreditedRef.current.ada = true;
+          xpSentRef.current.ada = true;
+          return;
+        }
+        if (!_isSafeKey(key)) return;
+        xpCreditedRef.current[bucket][key] = true;
+        xpSentRef.current[bucket][key] = true;
+      }
+
+      function notifySafetyOnce(text, sourceTag) {
+        var srcKey = _isSafeKey(sourceTag) ? sourceTag : 'reflection';
+        var res = PAPERTRAIL_ENGINE.screenSafetyText(text, { safeRehearseCheck: hostSafeRehearse });
+        _syncProfileRefs();
+        if (!res.flagged) {
+          safetyFiredRef.current.activeSources[srcKey] = false;
+          return res;
+        }
+        if (!_getOwn(safetyFiredRef.current.activeSources, srcKey, false)) {
+          safetyFiredRef.current.activeSources[srcKey] = true;
+          if (typeof ctx.onSafetyFlag === 'function') {
+            try {
+              ctx.onSafetyFlag({
+                tool: 'paperTrail',
+                source: srcKey,
+                layer: res.layer,
+                severity: 'high',
+                message: res.message
+              });
+            } catch (_) {}
+          }
+          announceToSR(t('stem.papertrail.crisis_sr', 'Support resources shown: call or text 988, text HOME to 741741, or call 911 in immediate danger.'));
+        }
+        return res;
+      }
+
       React.useEffect(function() {
         aliveRef.current = true;
         return function() {
           aliveRef.current = false;
           if (copyTimerRef.current) { clearTimeout(copyTimerRef.current); copyTimerRef.current = null; }
           if (adaCopyTimerRef.current) { clearTimeout(adaCopyTimerRef.current); adaCopyTimerRef.current = null; }
+          if (ttsSpokeRef.current) {
+            ttsSpokeRef.current = false;
+            if (typeof stopTtsRef.current === 'function') {
+              try { stopTtsRef.current(); } catch (_) {}
+            }
+          }
         };
       }, []);
 
       function setPT(patch) {
         setLabToolData(function(prev) {
           var prevSafe = safeObj(prev);
-          var prior = safeObj(prevSafe.paperTrail);
-          var nextPatch = typeof patch === 'function' ? patch(prior) : patch;
-          if (!nextPatch || typeof nextPatch !== 'object') return prevSafe;
-          return Object.assign({}, prevSafe, { paperTrail: Object.assign({}, prior, nextPatch) });
+          var rawPrior = safeObj(_getOwn(prevSafe, 'paperTrail', null));
+          var cleanPrior = {};
+          var prKeys = Object.keys(rawPrior);
+          for (var ri = 0; ri < prKeys.length; ri++) {
+            var rk = prKeys[ri];
+            if (!_isSafeKey(rk)) continue;
+            cleanPrior[rk] = rawPrior[rk];
+          }
+          var nextPatch = typeof patch === 'function' ? patch(cleanPrior) : patch;
+          if (!nextPatch || typeof nextPatch !== 'object' || Array.isArray(nextPatch)) return prevSafe;
+          var cleanPatch = {};
+          var pKeys = Object.keys(nextPatch);
+          for (var pi = 0; pi < pKeys.length; pi++) {
+            var pk = pKeys[pi];
+            if (!_isSafeKey(pk)) continue;
+            cleanPatch[pk] = nextPatch[pk];
+          }
+          var nextPrev = {};
+          var prevKeys = Object.keys(prevSafe);
+          for (var vi = 0; vi < prevKeys.length; vi++) {
+            var vk = prevKeys[vi];
+            if (!_isSafeKey(vk)) continue;
+            nextPrev[vk] = prevSafe[vk];
+          }
+          nextPrev.paperTrail = Object.assign({}, cleanPrior, cleanPatch);
+          return nextPrev;
         });
+      }
+
+      function isGlobalAudioMuted() {
+        if (typeof window === 'undefined') return false;
+        var fnMuted = false;
+        try {
+          if (typeof window.__alloIsGlobalMuted === 'function') {
+            fnMuted = !!window.__alloIsGlobalMuted();
+          }
+        } catch (_) {
+          fnMuted = false;
+        }
+        var flagMuted = false;
+        try {
+          flagMuted = !!(window._alloGlobalMute || window.__alloGlobalMuted === true);
+        } catch (_) {
+          flagMuted = false;
+        }
+        return fnMuted || flagMuted;
       }
 
       function speakText(text) {
         var clean = String(text || '').trim();
         if (!clean) return;
-        if ((typeof window !== 'undefined' && typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || (typeof window !== 'undefined' && window._alloGlobalMute)) {
+        if (isGlobalAudioMuted()) {
           return;
         }
         if (typeof ctx.callTTS === 'function') {
           try {
+            ttsSpokeRef.current = true;
             ctx.callTTS(clean, undefined, undefined, { force: true });
           } catch (_) {}
         } else {
@@ -1557,6 +2538,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           var ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', 'true');
+          ta.setAttribute('aria-label', t('stem.papertrail.copy_buffer_aria', 'Temporary text area for copying to clipboard'));
+          ta.setAttribute('aria-hidden', 'true');
+          ta.tabIndex = -1;
           ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
           document.body.appendChild(ta);
           ta.select();
@@ -1594,7 +2578,6 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         else onFailure();
       }
 
-      var view = st.view;
       var seenDocs = st.seenDocs;
       var revealed = st.revealed;
       var fieldTriage = st.fieldTriage;
@@ -1609,6 +2592,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       var docFilter = st.docFilter;
       var copiedIdx = st.copiedIdx;
       var adaDraft = st.adaDraft;
+      var finDoneCount = (countTruthyKeys(st.debtForecast) > 0 ? 1 : 0) + (countTruthyKeys(st.taxMythDone) > 0 ? 1 : 0);
 
       var readiness = PAPERTRAIL_ENGINE.computeReadiness(st);
       var totalFields = readiness.totalFields;
@@ -1622,14 +2606,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
 
       // Honest mastery XP: opening a document records seenDocs for quest/UI exploration
       // without granting free click-to-open XP. XP is earned by verified field audits,
-      // solved pressure scenarios, disclosure reflection, and validated ADA requests.
+      // solved pressure scenarios, disclosure reflection, validated ADA requests, and finance checks.
       function openDoc(docId) {
         var preferredMode = arguments.length > 1 ? arguments[1] : null;
         var target = PAPERTRAIL_ENGINE.getDocumentById(docId) || DOCS[0];
         if (!target) return;
         setPT(function(prior) {
           var prevSeen = safeMap(prior.seenDocs);
-          var nextSeen = prevSeen[target.id] ? prevSeen : Object.assign({}, prevSeen);
+          var nextSeen = _getOwn(prevSeen, target.id, false) ? prevSeen : _cloneNullMap(prevSeen);
           nextSeen[target.id] = true;
           var patch = { view: 'doc', docId: target.id, seenDocs: nextSeen, copiedIdx: -1 };
           if (preferredMode === 'practice' || preferredMode === 'decode') patch.docMode = preferredMode;
@@ -1640,11 +2624,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       React.useEffect(function() {
         if (view !== 'doc') return;
         var target = PAPERTRAIL_ENGINE.getDocumentById(st.docId) || DOCS[0];
-        if (!target || seenDocs[target.id]) return;
+        if (!target || _getOwn(seenDocs, target.id, false)) return;
         setPT(function(prior) {
           var prevSeen = safeMap(prior.seenDocs);
-          if (prevSeen[target.id]) return null;
-          var nextSeen = Object.assign({}, prevSeen);
+          if (_getOwn(prevSeen, target.id, false)) return null;
+          var nextSeen = _cloneNullMap(prevSeen);
           nextSeen[target.id] = true;
           return { seenDocs: nextSeen };
         });
@@ -1686,25 +2670,25 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         heroBg: 'linear-gradient(135deg, #172033 0%, #0f172a 62%, #1c1917 100%)',
         panel: '#151e31',
         panelAlt: '#0f172a',
-        card: 'rgba(245,158,11,0.10)',
-        border: 'rgba(251,191,36,0.34)',
-        borderSoft: 'rgba(148,163,184,0.28)',
+        card: '#1e293b',
+        border: 'rgba(251,191,36,0.40)',
+        borderSoft: 'rgba(148,163,184,0.34)',
         text: '#f1f5f9',
         textStrong: '#ffffff',
         muted: '#cbd5e1',
         accent: '#fbbf24',
-        accentBg: 'rgba(251,191,36,0.15)',
-        btnBg: '#d97706',
+        accentBg: '#2d2412',
+        btnBg: '#b45309',
         btnText: '#ffffff',
         watchText: '#fcd34d',
-        watchBg: 'rgba(245,158,11,0.15)',
-        watchBorder: 'rgba(251,191,36,0.45)',
+        watchBg: '#2c2311',
+        watchBorder: 'rgba(251,191,36,0.52)',
         dangerText: '#fda4af',
-        dangerBg: 'rgba(225,29,72,0.16)',
-        dangerBorder: 'rgba(251,113,133,0.50)',
+        dangerBg: '#341320',
+        dangerBorder: 'rgba(251,113,133,0.55)',
         safeText: '#6ee7b7',
-        safeBg: 'rgba(16,185,129,0.16)',
-        safeBorder: 'rgba(52,211,153,0.50)',
+        safeBg: '#0b2d23',
+        safeBorder: 'rgba(52,211,153,0.55)',
         svgBg: '#0f172a',
         svgPaper: '#1e293b',
         svgInk: '#f8fafc',
@@ -1797,6 +2781,28 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         }, h('span', { 'aria-hidden': 'true' }, '🔊'), t('stem.papertrail.read_aloud', 'Read aloud'));
       }
 
+      function renderCrisisBanner(safetyRes) {
+        if (!safetyRes || !safetyRes.flagged) return null;
+        return h('div', {
+          role: 'alert',
+          className: 'allo-pt-surface',
+          style: {
+            borderRadius: 12, padding: '12px 14px', marginBottom: 12,
+            background: pal.dangerBg, border: '2px solid ' + pal.dangerBorder, color: pal.textStrong
+          }
+        },
+          h('strong', { style: { display: 'block', color: pal.dangerText, fontSize: 13.5, marginBottom: 4 } },
+            '💛 ' + t('stem.papertrail.crisis_head', 'Support Is Available Right Now')),
+          h('p', { style: { margin: '0 0 8px', fontSize: 12.5, lineHeight: 1.5, color: pal.textStrong } },
+            t('stem.papertrail.crisis_body', 'If you or someone you care about is struggling or in crisis, you do not have to handle it alone. Free, confidential help is available 24/7:')),
+          h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12.5, lineHeight: 1.55, color: pal.textStrong } },
+            h('li', null, h('strong', null, '988'), ' — ' + t('stem.papertrail.crisis_988', 'Suicide & Crisis Lifeline (call or text 988, 24/7)')),
+            h('li', null, h('strong', null, '741741'), ' — ' + t('stem.papertrail.crisis_741741', 'Crisis Text Line (text HOME to 741741)')),
+            h('li', null, h('strong', null, '911'), ' — ' + t('stem.papertrail.crisis_911', 'Immediate emergency danger — call 911 or tell a trusted adult right away'))
+          )
+        );
+      }
+
       // Bespoke inline SVG emblem: Warm archival dossier sheet + risk ribbons + brass magnifying lens
       function renderHeroEmblem() {
         return h('svg', {
@@ -1806,22 +2812,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         },
           h('defs', null,
             h('linearGradient', { id: 'pt-emblem-plaque', x1: '0', y1: '0', x2: '1', y2: '1' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#fffbeb' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#fde68a' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#fffbeb') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#fde68a') })
             ),
             h('linearGradient', { id: 'pt-emblem-sheet', x1: '0', y1: '0', x2: '0', y2: '1' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#ffffff' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#f8f5ee' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8f5ee') })
             ),
             h('linearGradient', { id: 'pt-emblem-brass', x1: '0', y1: '0', x2: '1', y2: '1' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#ffff00' : '#d97706' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#ffff00' : '#78350f' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#d97706') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#ffff00' : (isDark ? '#d97706' : '#78350f') })
             )
           ),
           h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: 'url(#pt-emblem-plaque)', stroke: pal.border, strokeWidth: 1.5 }),
-          !isContrast && h('path', { d: 'M13 11h15l7 7v23a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z', fill: '#78350f', opacity: 0.12 }),
+          !isContrast && h('path', { d: 'M13 11h15l7 7v23a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z', fill: isDark ? '#020617' : '#78350f', opacity: isDark ? 0.35 : 0.12 }),
           h('path', { d: 'M11.5 8.5h15.5l7 7v23.5a2 2 0 0 1-2 2H11.5a2 2 0 0 1-2-2V10.5a2 2 0 0 1 2-2z', fill: 'url(#pt-emblem-sheet)', stroke: pal.svgInk, strokeWidth: 1.5 }),
-          h('path', { d: 'M27 8.5v7h7', fill: isContrast ? '#000000' : '#f3ead8', stroke: pal.svgInk, strokeWidth: 1.4, strokeLinejoin: 'round' }),
+          h('path', { d: 'M27 8.5v7h7', fill: isContrast ? '#000000' : (isDark ? '#334155' : '#f3ead8'), stroke: pal.svgInk, strokeWidth: 1.4, strokeLinejoin: 'round' }),
           // Left provenance chain dots + field risk ribbons
           h('circle', { cx: 13.5, cy: 18.2, r: 1.3, fill: pal.svgMuted }),
           h('rect', { x: 16.5, y: 17, width: 10.5, height: 2.4, rx: 1.2, fill: pal.svgMuted }),
@@ -1848,6 +2854,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           { id: 'scripts', label: __alloT('stem.paperTrail.tab_scripts', 'Scripts'), badge: HELP_SCRIPTS.length },
           { id: 'work', label: __alloT('stem.paperTrail.tab_work', 'Work Rights'), badge: workDoneCount + '/' + WORK_SCENARIOS.length }
         ];
+        if (activeTab !== 'home') {
+          tabs.push({ id: 'finance', label: t('stem.papertrail.tab_finance', 'Finance Lab'), badge: finDoneCount + '/2' });
+        }
         return h('header', {
           className: 'allo-pt-surface',
           style: {
@@ -2068,37 +3077,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         },
           h('defs', null,
             h('linearGradient', { id: 'pt-doc-stage', x1: '0', y1: '0', x2: '0', y2: '1' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#ffffff' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#faf6ed' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : (isDark ? '#151e31' : '#ffffff') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#faf6ed') })
             ),
             h('linearGradient', { id: 'pt-doc-header', x1: '0', y1: '0', x2: '1', y2: '0' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#fef3c7' }),
-              h('stop', { offset: '65%', stopColor: isContrast ? '#000000' : '#fdf6e4' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#faecc8' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#fef3c7') }),
+              h('stop', { offset: '65%', stopColor: isContrast ? '#000000' : (isDark ? '#172033' : '#fdf6e4') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#faecc8') })
             )
           ),
           h('rect', { x: 2, y: 2, width: W - 4, height: H - 4, rx: 12, fill: 'url(#pt-doc-stage)', stroke: pal.border, strokeWidth: 1.5 }),
           h('path', { d: 'M14 2 H' + (W - 14) + ' Q' + (W - 2) + ' 2 ' + (W - 2) + ' 14 V38 H2 V14 Q2 2 14 2 Z', fill: 'url(#pt-doc-header)' }),
           h('line', { x1: 2, y1: 38, x2: W - 2, y2: 38, stroke: pal.border, strokeWidth: 1.2 }),
           !reduceMotion && h('circle', { cx: 20, cy: 20, r: 10, fill: pal.accent, opacity: 0.16, className: 'allo-pt-beacon' }),
-          h('circle', { cx: 20, cy: 20, r: 7.5, fill: isContrast ? '#000000' : '#ffffff', stroke: pal.accent, strokeWidth: 1.4 }),
+          h('circle', { cx: 20, cy: 20, r: 7.5, fill: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), stroke: pal.accent, strokeWidth: 1.4 }),
           h('circle', { cx: 20, cy: 20, r: 4, fill: pal.accent }),
           h('text', { x: 34, y: 24, fontSize: 12, fontWeight: 900, fill: pal.svgInk }, doc.title.toUpperCase() + ' — ' + (isPractice ? t('stem.papertrail.blueprint_audit_tag', 'AUDIT MAP') : __alloT('stem.paperTrail.blueprint_tag', 'RISK MAP'))),
-          h('rect', { x: W - 154, y: 10, width: 140, height: 20, rx: 10, fill: isContrast ? '#000000' : '#ffffff', stroke: pal.border, strokeWidth: 1 }),
+          h('rect', { x: W - 154, y: 10, width: 140, height: 20, rx: 10, fill: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), stroke: pal.border, strokeWidth: 1 }),
           h('text', { x: W - 84, y: 23.5, textAnchor: 'middle', fontSize: 10, fontWeight: 800, fill: pal.svgMuted }, __alloT('stem.paperTrail.sample_stamp', 'SAMPLE: SAM RIVERA')),
           fields.length > 1 && !reduceMotion && h('line', { x1: chainX, y1: firstY, x2: chainX, y2: lastY, stroke: '#d97706', strokeOpacity: 0.22, strokeWidth: 5, strokeLinecap: 'round', className: 'allo-pt-aura' }),
-          fields.length > 1 && h('line', { x1: chainX, y1: firstY, x2: chainX, y2: lastY, stroke: isContrast ? '#ffff00' : '#b45309', strokeOpacity: isContrast ? 1 : 0.72, strokeWidth: 1.7, strokeDasharray: '5 3', className: reduceMotion ? undefined : 'allo-pt-chain-flow' }),
+          fields.length > 1 && h('line', { x1: chainX, y1: firstY, x2: chainX, y2: lastY, stroke: isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#b45309'), strokeOpacity: isContrast ? 1 : 0.72, strokeWidth: 1.7, strokeDasharray: '5 3', className: reduceMotion ? undefined : 'allo-pt-chain-flow' }),
           fields.map(function(f, idx) {
             var y = headerH + idx * rowH;
             var cy = y + (rowH - 6) / 2;
             var fKey = doc.id + ':' + f.id;
-            var triRec = safeObj(fieldTriage[fKey]);
-            var actRec = safeObj(fieldAction[fKey]);
+            var triRec = safeObj(_getOwn(fieldTriage, fKey, null));
+            var actRec = safeObj(_getOwn(fieldAction, fKey, null));
             var triSolved = triRec.isCorrect === true;
             var verified = triSolved && actRec.isCorrect === true;
             var hideRisk = isPractice && !triSolved;
-            var k = hideRisk ? KIND.normal : (KIND[f.kind] || KIND.normal);
-            var open = isPractice ? verified : !!revealed[fKey];
+            var k = hideRisk ? KIND.normal : _getOwn(KIND, f.kind, KIND.normal);
+            var open = isPractice ? verified : !!_getOwn(revealed, fKey, false);
             var lbl = f.label.length > 34 ? f.label.slice(0, 33) + '…' : f.label;
             var pillText = hideRisk ? t('stem.papertrail.untagged_short', 'FLAG IT') : k.short.toUpperCase();
             var statusText = isPractice
@@ -2116,7 +3125,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
               }),
               h('rect', { x: 31, y: y, width: 6.5, height: rowH - 6, rx: 3.2, fill: k.bar }),
               h('text', { x: 45, y: y + 14.5, fontSize: 11, fontWeight: open ? 800 : 600, fill: pal.svgInk }, (idx + 1) + '. ' + lbl),
-              h('rect', { x: W - 154, y: y + 3, width: 72, height: rowH - 12, rx: 8, fill: isContrast ? '#000000' : ((hideRisk || f.kind === 'normal') ? '#ffffff' : k.bg), stroke: (hideRisk || f.kind === 'normal') ? pal.borderSoft : k.bar, strokeWidth: 0.9 }),
+              h('rect', { x: W - 154, y: y + 3, width: 72, height: rowH - 12, rx: 8, fill: isContrast ? '#000000' : ((hideRisk || f.kind === 'normal') ? (isDark ? '#1e293b' : '#ffffff') : k.bg), stroke: (hideRisk || f.kind === 'normal') ? pal.borderSoft : k.bar, strokeWidth: 0.9 }),
               h('text', { x: W - 118, y: y + 14, textAnchor: 'middle', fontSize: 9.2, fontWeight: 800, fill: k.color }, pillText),
               h('text', { x: W - 24, y: y + 14.5, textAnchor: 'end', fontSize: 10.5, fontWeight: 800, fill: open ? pal.safeText : pal.svgMuted }, statusText)
             );
@@ -2132,10 +3141,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       function renderPressureProtocolSvg() {
         var W = 540, H = 104;
         var steps = [
-          { n: '1', label: __alloT('stem.paperTrail.proto_1', 'PAUSE'), sub: __alloT('stem.paperTrail.proto_1s', 'Notice urgency'), col: isContrast ? '#ffff00' : '#d97706' },
-          { n: '2', label: __alloT('stem.paperTrail.proto_2', 'READ'), sub: __alloT('stem.paperTrail.proto_2s', 'Check blanks'), col: isContrast ? '#ffff00' : '#b45309' },
-          { n: '3', label: __alloT('stem.paperTrail.proto_3', 'ASK'), sub: __alloT('stem.paperTrail.proto_3s', 'Buy time / copy'), col: isContrast ? '#ffff00' : '#0f766e' },
-          { n: '4', label: __alloT('stem.paperTrail.proto_4', 'DECIDE'), sub: __alloT('stem.paperTrail.proto_4s', 'Sign only ready'), col: isContrast ? '#ffff00' : '#059669' }
+          { n: '1', label: __alloT('stem.paperTrail.proto_1', 'PAUSE'), sub: __alloT('stem.paperTrail.proto_1s', 'Notice urgency'), col: isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#d97706') },
+          { n: '2', label: __alloT('stem.paperTrail.proto_2', 'READ'), sub: __alloT('stem.paperTrail.proto_2s', 'Check blanks'), col: isContrast ? '#ffff00' : (isDark ? '#fcd34d' : '#b45309') },
+          { n: '3', label: __alloT('stem.paperTrail.proto_3', 'ASK'), sub: __alloT('stem.paperTrail.proto_3s', 'Buy time / copy'), col: isContrast ? '#ffff00' : (isDark ? '#2dd4bf' : '#0f766e') },
+          { n: '4', label: __alloT('stem.paperTrail.proto_4', 'DECIDE'), sub: __alloT('stem.paperTrail.proto_4s', 'Sign only ready'), col: isContrast ? '#ffff00' : (isDark ? '#6ee7b7' : '#059669') }
         ];
         return h('svg', {
           viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img',
@@ -2144,12 +3153,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         },
           h('defs', null,
             h('linearGradient', { id: 'pt-proto-bg', x1: '0', y1: '0', x2: '1', y2: '1' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#fdfbf6' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#f3ede0' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#fdfbf6') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : (isDark ? '#151e31' : '#f3ede0') })
             ),
             h('linearGradient', { id: 'pt-proto-card', x1: '0', y1: '0', x2: '0', y2: '1' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#ffffff' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#faf6ec' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : (isDark ? '#151e31' : '#faf6ec') })
             )
           ),
           h('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 12, fill: 'url(#pt-proto-bg)', stroke: pal.borderSoft, strokeWidth: 1.2 }),
@@ -2163,9 +3172,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
                 h('path', { d: 'M' + (bx - 16) + ' 59 Q' + (bx - 8) + ' 51 ' + (bx - 4) + ' 59', fill: 'none', stroke: pal.accent, strokeWidth: 1.9, strokeDasharray: isContrast ? undefined : '4 3', strokeLinecap: 'round', className: reduceMotion ? undefined : 'allo-pt-chain-flow' }),
                 h('polygon', { points: (bx - 5) + ',55.5 ' + (bx - 0.5) + ',59 ' + (bx - 5) + ',62.5', fill: pal.accent })
               ) : null,
-              !isContrast && h('rect', { x: bx + 1.5, y: 34.5, width: 114, height: 55, rx: 9, fill: '#78350f', opacity: 0.08 }),
+              !isContrast && h('rect', { x: bx + 1.5, y: 34.5, width: 114, height: 55, rx: 9, fill: isDark ? '#020617' : '#78350f', opacity: isDark ? 0.35 : 0.08 }),
               h('rect', { x: bx, y: 32, width: 114, height: 55, rx: 9, fill: 'url(#pt-proto-card)', stroke: pal.border, strokeWidth: 1.3 }),
-              h('rect', { x: bx + 10, y: 32.8, width: 94, height: 2.8, rx: 1.4, fill: stepItem.col, opacity: isContrast ? 1 : 0.72 }),
+              h('rect', { x: bx + 10, y: 32.8, width: 94, height: 2.8, rx: 1.4, fill: stepItem.col, opacity: isContrast ? 1 : 0.85 }),
               !reduceMotion && h('circle', { cx: bx + 19, cy: 52, r: 12.8, fill: stepItem.col, opacity: 0.18, className: 'allo-pt-beacon', style: { animationDelay: dly } }),
               h('circle', { cx: bx + 19, cy: 52, r: 9.8, fill: pal.accentBg, stroke: stepItem.col, strokeWidth: 1.5 }),
               h('text', { x: bx + 19, y: 55.8, textAnchor: 'middle', fontSize: 11, fontWeight: 900, fill: stepItem.col }, stepItem.n),
@@ -2186,18 +3195,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         },
           h('defs', null,
             h('linearGradient', { id: 'pt-cliff-bg', x1: '0', y1: '0', x2: '1', y2: '1' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#fdfbf6' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#f3ede0' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#fdfbf6') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : (isDark ? '#151e31' : '#f3ede0') })
             ),
             h('linearGradient', { id: 'pt-cliff-card', x1: '0', y1: '0', x2: '0', y2: '1' },
-              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#ffffff' }),
-              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#faf6ec' })
+              h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff') }),
+              h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : (isDark ? '#151e31' : '#faf6ec') })
             )
           ),
           h('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 12, fill: 'url(#pt-cliff-bg)', stroke: pal.borderSoft, strokeWidth: 1.2 }),
-          !isContrast && h('rect', { x: 16, y: 17, width: 218, height: 110, rx: 11, fill: '#78350f', opacity: 0.08 }),
+          !isContrast && h('rect', { x: 16, y: 17, width: 218, height: 110, rx: 11, fill: isDark ? '#020617' : '#78350f', opacity: isDark ? 0.35 : 0.08 }),
           h('rect', { x: 14, y: 15, width: 218, height: 110, rx: 11, fill: 'url(#pt-cliff-card)', stroke: pal.border, strokeWidth: 1.3 }),
-          h('path', { d: 'M24 15 H222 Q232 15 232 25 V40 H14 V25 Q14 15 24 15 Z', fill: isContrast ? '#000000' : '#f4efe3' }),
+          h('path', { d: 'M24 15 H222 Q232 15 232 25 V40 H14 V25 Q14 15 24 15 Z', fill: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f4efe3') }),
           h('line', { x1: 14, y1: 40, x2: 232, y2: 40, stroke: pal.borderSoft, strokeWidth: 1 }),
           h('circle', { cx: 26, cy: 27.5, r: 4, fill: pal.svgMuted }),
           h('text', { x: 36, y: 31.5, fontSize: 11.5, fontWeight: 900, fill: pal.svgInk }, __alloT('stem.paperTrail.cliff_school', 'SCHOOL · IDEA / IEP')),
@@ -2404,23 +3413,23 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         var visibleFields = (!isPractice && docFilter === 'flagged')
           ? doc.fields.filter(function(f) { return f.kind !== 'normal'; })
           : doc.fields;
-        var docAuditRec = safeObj(auditDone[doc.id]);
+        var docAuditRec = safeObj(_getOwn(auditDone, doc.id, null));
         var docAuditRetry = typeof docAuditRec.retries === 'number' && isFinite(docAuditRec.retries) ? docAuditRec.retries : 0;
         var docAuditPrompt = PAPERTRAIL_ENGINE.getDocAuditCheck(doc.id, docAuditRetry);
 
         function setAllFields(openVal) {
           setPT(function(prior) {
-            var nx = Object.assign({}, safeMap(prior.revealed));
+            var nx = _cloneNullMap(safeMap(prior.revealed));
             doc.fields.forEach(function(f) { nx[doc.id + ':' + f.id] = openVal; });
             return { revealed: nx };
           });
         }
 
         function checkDocMasteryBonus(nextTriage, nextAction, nextAudit) {
-          if (st._xpDocMastered[doc.id] || xpSentRef.current.docMastered[doc.id]) return false;
+          if (_getOwn(st._xpDocMastered, doc.id, false) || hasCreditedXp('docMastered', doc.id)) return false;
           var m = PAPERTRAIL_ENGINE.getDocumentMastery(doc.id, nextTriage, nextAction, nextAudit);
           if (!m.mastered) return false;
-          xpSentRef.current.docMastered[doc.id] = true;
+          markCreditedXp('docMastered', doc.id);
           return true;
         }
 
@@ -2428,8 +3437,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           var fKey = doc.id + ':' + f.id;
           var res = PAPERTRAIL_ENGINE.evaluateRiskTriage(doc.id, f.id, lvl);
           setPT(function(prior) {
-            var prevT = safeMap(prior.fieldTriage);
-            var nextT = Object.assign({}, prevT);
+            var nextT = _cloneNullMap(safeMap(prior.fieldTriage));
             nextT[fKey] = {
               chosen: lvl,
               isCorrect: res.isCorrect,
@@ -2446,16 +3454,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         function handleFieldActionChoice(f, choiceId) {
           var fKey = doc.id + ':' + f.id;
           var res = PAPERTRAIL_ENGINE.evaluateFieldAction(doc.id, f.id, choiceId);
-          var awardFieldXp = res.isCorrect && !st._xpFields[fKey] && !xpSentRef.current.fields[fKey];
-          if (awardFieldXp) xpSentRef.current.fields[fKey] = true;
-          var nextActionPreview = Object.assign({}, fieldAction);
-          nextActionPreview[fKey] = { chosenId: choiceId, isCorrect: res.isCorrect, feedback: res.feedback, retries: safeObj(fieldAction[fKey]).retries || 0 };
+          var awardFieldXp = res.isCorrect && !_getOwn(st._xpFields, fKey, false) && !hasCreditedXp('fields', fKey);
+          if (awardFieldXp) markCreditedXp('fields', fKey);
+          var nextActionPreview = _cloneNullMap(fieldAction);
+          nextActionPreview[fKey] = { chosenId: choiceId, isCorrect: res.isCorrect, feedback: res.feedback, retries: safeObj(_getOwn(fieldAction, fKey, null)).retries || 0 };
           var awardDocBonus = res.isCorrect && checkDocMasteryBonus(fieldTriage, nextActionPreview, auditDone);
 
           setPT(function(prior) {
             var prevA = safeMap(prior.fieldAction);
-            var prevRec = safeObj(prevA[fKey]);
-            var nextA = Object.assign({}, prevA);
+            var prevRec = safeObj(_getOwn(prevA, fKey, null));
+            var nextA = _cloneNullMap(prevA);
             nextA[fKey] = {
               chosenId: choiceId,
               isCorrect: res.isCorrect,
@@ -2464,17 +3472,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             };
             var patch = { fieldAction: nextA, activeFieldId: f.id };
             if (res.isCorrect) {
-              var nextRev = Object.assign({}, safeMap(prior.revealed));
+              var nextRev = _cloneNullMap(safeMap(prior.revealed));
               nextRev[fKey] = true;
               patch.revealed = nextRev;
             }
             if (awardFieldXp) {
-              var nextXpF = Object.assign({}, safeMap(prior._xpFields));
+              var nextXpF = _cloneNullMap(safeMap(prior._xpFields));
               nextXpF[fKey] = true;
               patch._xpFields = nextXpF;
             }
             if (awardDocBonus) {
-              var nextXpD = Object.assign({}, safeMap(prior._xpDocMastered));
+              var nextXpD = _cloneNullMap(safeMap(prior._xpDocMastered));
               nextXpD[doc.id] = true;
               patch._xpDocMastered = nextXpD;
             }
@@ -2489,16 +3497,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
 
         function handleDocAuditChoice(chkId, choiceId) {
           var res = PAPERTRAIL_ENGINE.evaluateAuditCheck(chkId, choiceId);
-          var nextAuditPreview = Object.assign({}, auditDone);
+          var nextAuditPreview = _cloneNullMap(auditDone);
           nextAuditPreview[doc.id] = { chosenId: choiceId, isCorrect: res.isCorrect, feedback: res.feedback, retries: docAuditRetry };
           var awardDocBonus = res.isCorrect && checkDocMasteryBonus(fieldTriage, fieldAction, nextAuditPreview);
-          var awardCheckXp = res.isCorrect && !st._xpFields['audit:' + doc.id] && !xpSentRef.current.fields['audit:' + doc.id];
-          if (awardCheckXp) xpSentRef.current.fields['audit:' + doc.id] = true;
+          var awardCheckXp = res.isCorrect && !_getOwn(st._xpFields, 'audit:' + doc.id, false) && !hasCreditedXp('fields', 'audit:' + doc.id);
+          if (awardCheckXp) markCreditedXp('fields', 'audit:' + doc.id);
 
           setPT(function(prior) {
             var prevAud = safeMap(prior.auditDone);
-            var prevR = safeObj(prevAud[doc.id]);
-            var nextAud = Object.assign({}, prevAud);
+            var prevR = safeObj(_getOwn(prevAud, doc.id, null));
+            var nextAud = _cloneNullMap(prevAud);
             nextAud[doc.id] = {
               chosenId: choiceId,
               isCorrect: res.isCorrect,
@@ -2507,12 +3515,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             };
             var patch = { auditDone: nextAud };
             if (awardCheckXp) {
-              var nxF = Object.assign({}, safeMap(prior._xpFields));
+              var nxF = _cloneNullMap(safeMap(prior._xpFields));
               nxF['audit:' + doc.id] = true;
               patch._xpFields = nxF;
             }
             if (awardDocBonus) {
-              var nxD = Object.assign({}, safeMap(prior._xpDocMastered));
+              var nxD = _cloneNullMap(safeMap(prior._xpDocMastered));
               nxD[doc.id] = true;
               patch._xpDocMastered = nxD;
             }
@@ -2527,7 +3535,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           var fKey = doc.id + ':' + f.id;
           if (!isPractice) {
             setPT(function(prior) {
-              var nx = Object.assign({}, safeMap(prior.revealed));
+              var nx = _cloneNullMap(safeMap(prior.revealed));
               nx[fKey] = true;
               return { revealed: nx, activeFieldId: f.id };
             });
@@ -2663,10 +3671,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             },
               doc.fields.map(function(f, fi) {
                 var fKey = doc.id + ':' + f.id;
-                var triRec = safeObj(fieldTriage[fKey]);
-                var actRec = safeObj(fieldAction[fKey]);
+                var triRec = safeObj(_getOwn(fieldTriage, fKey, null));
+                var actRec = safeObj(_getOwn(fieldAction, fKey, null));
                 var verified = triRec.isCorrect === true && actRec.isCorrect === true;
-                var isSelected = st.activeFieldId === f.id || (!isPractice && !!revealed[fKey]);
+                var isSelected = st.activeFieldId === f.id || (!isPractice && !!_getOwn(revealed, fKey, false));
                 return h('button', {
                   key: f.id,
                   type: 'button',
@@ -2693,11 +3701,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
             visibleFields.map(function(f, fi) {
               var fKey = doc.id + ':' + f.id;
-              var k = KIND[f.kind] || KIND.normal;
+              var k = _getOwn(KIND, f.kind, KIND.normal);
 
               if (isPractice) {
-                var triRec = safeObj(fieldTriage[fKey]);
-                var actRec = safeObj(fieldAction[fKey]);
+                var triRec = safeObj(_getOwn(fieldTriage, fKey, null));
+                var actRec = safeObj(_getOwn(fieldAction, fKey, null));
                 var triSolved = triRec.isCorrect === true;
                 var actSolved = actRec.isCorrect === true;
                 var verified = triSolved && actSolved;
@@ -2733,7 +3741,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
                       style: { display: 'flex', gap: 6, flexWrap: 'wrap' }
                     },
                       PAPERTRAIL_ENGINE.RISK_LEVELS.map(function(lvl) {
-                        var lk = KIND[lvl];
+                        var lk = _getOwn(KIND, lvl, KIND.normal);
                         var isPicked = triRec.chosen === lvl;
                         var isGood = triSolved && lvl === f.kind;
                         return h('button', {
@@ -2829,7 +3837,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
               }
 
               // Standard Browse & Decode Accordion Row
-              var open = !!revealed[fKey];
+              var open = !!_getOwn(revealed, fKey, false);
               return h('div', {
                 key: f.id,
                 id: 'allo-pt-field-' + doc.id + '-' + f.id,
@@ -2843,7 +3851,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
                 h('button', {
                   type: 'button',
                   onClick: function() {
-                    var nx = Object.assign({}, revealed); nx[fKey] = !open;
+                    var nx = _cloneNullMap(revealed); nx[fKey] = !open;
                     setPT({ revealed: nx, activeFieldId: f.id });
                     if (!open) announceToSR(f.label + '. ' + f.asking);
                   },
@@ -2953,6 +3961,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             ) : null
           ) : null,
 
+          // Contextual Financial Literacy Lab launch card on non-default document view
+          h('div', {
+            className: 'allo-pt-surface',
+            style: {
+              marginTop: 14, borderRadius: 12, padding: '11px 14px',
+              background: pal.panelAlt, border: '1px solid ' + pal.border,
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap'
+            }
+          },
+            h('div', { style: { minWidth: 0, flex: '1 1 220px' } },
+              h('div', { style: { fontSize: 12.5, fontWeight: 900, color: pal.textStrong } },
+                '📊 ' + t('stem.papertrail.doc_fin_callout_head', 'Go Deeper: Paycheck Tax, Emergency Shock & Debt Lab')),
+              h('div', { style: { fontSize: 12, color: pal.muted, lineHeight: 1.4 } },
+                t('stem.papertrail.doc_fin_callout_sub', 'Simulate Avalanche vs Snowball debt payoff, see how progressive tax brackets really work on your W-4 paycheck, and stress-test sudden bills.'))
+            ),
+            h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+              h('button', {
+                type: 'button',
+                onClick: function() { setPT({ view: 'finance', finTab: 'debt', copiedIdx: -1 }); },
+                className: 'allo-pt-btn-primary',
+                style: { fontSize: 12, fontWeight: 800, padding: '7px 11px', borderRadius: 9, cursor: 'pointer', minHeight: 34, background: pal.btnBg, color: pal.btnText, border: 'none' }
+              }, t('stem.papertrail.open_debt_lab_btn', 'Debt Payoff Lab →')),
+              h('button', {
+                type: 'button',
+                onClick: function() { setPT({ view: 'finance', finTab: 'tax', copiedIdx: -1 }); },
+                className: 'allo-pt-surface',
+                style: { fontSize: 12, fontWeight: 800, padding: '7px 11px', borderRadius: 9, cursor: 'pointer', minHeight: 34, background: pal.panel, color: pal.textStrong, border: '1px solid ' + pal.border }
+              }, t('stem.papertrail.open_tax_lab_btn', 'Tax & Shock Lab →'))
+            )
+          ),
+
           h('p', { style: { fontSize: 12, marginTop: 12, marginBottom: 0, color: pal.muted } },
             __alloT('stem.paperTrail.doc_foot', 'Real versions of these documents differ by employer, landlord, and state. The questions they ask are remarkably consistent.'))
           )
@@ -2963,9 +4002,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       if (view === 'scenarios') {
         var idx = st.scenCurrent;
         var sc = SCENARIOS[idx];
-        var rawDone = sc ? scenDone[sc.id] : null;
+        var rawDone = sc ? _getOwn(scenDone, sc.id, null) : null;
         var done = (rawDone && typeof rawDone === 'object' && !Array.isArray(rawDone)) ? rawDone : null;
-        var retryCount = (sc && typeof scenRetry[sc.id] === 'number' && isFinite(scenRetry[sc.id])) ? Math.max(0, Math.floor(scenRetry[sc.id])) : 0;
+        var rawRetryVal = sc ? _getOwn(scenRetry, sc.id, 0) : 0;
+        var retryCount = (typeof rawRetryVal === 'number' && isFinite(rawRetryVal)) ? Math.max(0, Math.floor(rawRetryVal)) : 0;
         var shuffledOptions = sc ? PAPERTRAIL_ENGINE.shuffleScenarioChoices(sc.options, sc.id + ':r' + retryCount) : [];
         var pickedOpt = (done && sc) ? sc.options.find(function(o) { return o.id === done.pick; }) : null;
 
@@ -2974,15 +4014,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           var opt = sc.options.find(function(o) { return o.id === optId; });
           if (!opt) return;
           var isProtective = Boolean(opt.ok);
-          var willAward = isProtective && !st._xpScen[sc.id] && !xpSentRef.current.scen[sc.id];
-          if (willAward) xpSentRef.current.scen[sc.id] = true;
+          var willAward = isProtective && !_getOwn(st._xpScen, sc.id, false) && !hasCreditedXp('scen', sc.id);
+          if (willAward) markCreditedXp('scen', sc.id);
           setPT(function(prior) {
             var priorScen = safeMap(prior.scenDone);
-            var nx = Object.assign({}, priorScen);
+            var nx = _cloneNullMap(priorScen);
             nx[sc.id] = { pick: optId, ok: isProtective, attempts: retryCount + 1 };
             var patch = { scenDone: nx };
             if (willAward) {
-              var nxXp = Object.assign({}, safeMap(prior._xpScen));
+              var nxXp = _cloneNullMap(safeMap(prior._xpScen));
               nxXp[sc.id] = true;
               patch._xpScen = nxXp;
             }
@@ -2995,11 +4035,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
         }
 
         function retryScenario(targetId, targetIdx) {
+          if (!_isSafeKey(targetId)) return;
           setPT(function(prior) {
-            var nextDone = Object.assign({}, safeMap(prior.scenDone));
+            var nextDone = _cloneNullMap(safeMap(prior.scenDone));
             delete nextDone[targetId];
-            var nextRetry = Object.assign({}, safeMap(prior.scenRetry));
-            var cur = typeof nextRetry[targetId] === 'number' && isFinite(nextRetry[targetId]) ? nextRetry[targetId] : 0;
+            var nextRetry = _cloneNullMap(safeMap(prior.scenRetry));
+            var curVal = _getOwn(nextRetry, targetId, 0);
+            var cur = typeof curVal === 'number' && isFinite(curVal) ? curVal : 0;
             nextRetry[targetId] = cur + 1;
             var patch = { scenDone: nextDone, scenRetry: nextRetry };
             if (typeof targetIdx === 'number') patch.scenCurrent = targetIdx;
@@ -3010,7 +4052,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
 
         function jumpToNextMissed() {
           for (var mi = 0; mi < SCENARIOS.length; mi++) {
-            var mRec = scenDone[SCENARIOS[mi].id];
+            var mRec = _getOwn(scenDone, SCENARIOS[mi].id, null);
             if (mRec && typeof mRec === 'object' && !mRec.ok) {
               retryScenario(SCENARIOS[mi].id, mi);
               return;
@@ -3053,7 +4095,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             role: 'group', 'aria-label': __alloT('stem.paperTrail.scenario_picker', 'Choose scenario')
           },
             SCENARIOS.map(function(item, i) {
-              var sRec = (scenDone[item.id] && typeof scenDone[item.id] === 'object' && !Array.isArray(scenDone[item.id])) ? scenDone[item.id] : null;
+              var rawSRec = _getOwn(scenDone, item.id, null);
+              var sRec = (rawSRec && typeof rawSRec === 'object' && !Array.isArray(rawSRec)) ? rawSRec : null;
               var active = i === idx;
               var mark = sRec ? (sRec.ok ? '✓ ' : '! ') : ((i + 1) + '. ');
               return h('button', {
@@ -3165,16 +4208,27 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       if (view === 'work') {
         var wIdx = st.workCurrent;
         var ws = WORK_SCENARIOS[wIdx];
-        var rawWsPicked = ws ? workDone[ws.id] : null;
+        var rawWsPicked = ws ? _getOwn(workDone, ws.id, null) : null;
         var wsPicked = (rawWsPicked && typeof rawWsPicked === 'object' && !Array.isArray(rawWsPicked)) ? rawWsPicked : null;
         var adaEval = PAPERTRAIL_ENGINE.evaluateAccommodationRequest(adaDraft.task, adaDraft.barrier, adaDraft.adjustment);
+        var adaSafety = PAPERTRAIL_ENGINE.screenSafetyText([adaDraft.task, adaDraft.barrier, adaDraft.adjustment].filter(Boolean).join(' '), { safeRehearseCheck: hostSafeRehearse });
         var adaPreviewText = adaDraft.previewMode === 'email' ? adaEval.emailTemplate : adaEval.composedScript;
 
         function updateAdaField(fieldName, val) {
+          if (fieldName !== 'task' && fieldName !== 'barrier' && fieldName !== 'adjustment' && fieldName !== 'previewMode') return;
+          var cleanVal = String(val == null ? '' : val);
+          if (fieldName !== 'previewMode') {
+            var nextJoined = [
+              fieldName === 'task' ? cleanVal : adaDraft.task,
+              fieldName === 'barrier' ? cleanVal : adaDraft.barrier,
+              fieldName === 'adjustment' ? cleanVal : adaDraft.adjustment
+            ].filter(Boolean).join(' ');
+            notifySafetyOnce(nextJoined, 'ada_builder');
+          }
           setPT(function(prior) {
             var cur = safeObj(prior.adaDraft);
             var nextAda = Object.assign({ task: '', barrier: '', adjustment: '', previewMode: 'spoken', verified: false }, cur);
-            nextAda[fieldName] = val;
+            nextAda[fieldName] = cleanVal;
             return { adaDraft: nextAda };
           });
         }
@@ -3200,8 +4254,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             announceToSR(adaEval.feedback);
             return;
           }
-          var willAward = !st._xpAda && !xpSentRef.current.ada;
-          if (willAward) xpSentRef.current.ada = true;
+          var willAward = !st._xpAda && !hasCreditedXp('ada');
+          if (willAward) markCreditedXp('ada');
           setPT(function(prior) {
             var cur = safeObj(prior.adaDraft);
             var nextAda = Object.assign({ task: '', barrier: '', adjustment: '', previewMode: 'spoken' }, cur, { verified: true });
@@ -3245,14 +4299,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           // Knowledge Cards (with Read Aloud buttons)
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 } },
             WORK_CARDS.map(function(c) {
-              var open = !!workOpen[c.id];
+              var open = !!_getOwn(workOpen, c.id, false);
               return h('div', {
                 key: c.id, className: 'allo-pt-surface',
                 style: { borderRadius: 12, overflow: 'hidden', background: pal.panel, border: '1px solid ' + (open ? pal.border : pal.borderSoft) }
               },
                 h('button', {
                   type: 'button',
-                  onClick: function() { var nx = Object.assign({}, workOpen); nx[c.id] = !open; setPT({ workOpen: nx }); },
+                  onClick: function() { var nx = _cloneNullMap(workOpen); nx[c.id] = !open; setPT({ workOpen: nx }); },
                   'aria-expanded': open,
                   style: {
                     width: '100%', textAlign: 'left', padding: '11px 14px', minHeight: 44,
@@ -3367,6 +4421,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
                 })
               )
             ),
+
+            // Crisis Support Alert Banner (4-layer local safety screening)
+            renderCrisisBanner(adaSafety),
 
             // Strict PII Alert Banner (whenever real-looking SSN/phone/email/bank detected)
             adaEval.pii.hasPII ? h('div', {
@@ -3494,7 +4551,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }, role: 'group', 'aria-label': __alloT('stem.paperTrail.work_cases_aria', 'Select disclosure situation') },
               WORK_SCENARIOS.map(function(item, i) {
                 var active = i === wIdx;
-                var doneItem = !!workDone[item.id];
+                var doneItem = !!_getOwn(workDone, item.id, null);
                 return h('button', {
                   key: item.id, type: 'button', 'aria-pressed': active,
                   onClick: function() { setPT({ workCurrent: i }); },
@@ -3519,16 +4576,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
                   key: o.id, type: 'button', disabled: !!wsPicked,
                   onClick: function() {
                     if (wsPicked) return;
-                    var willAward = !st._xpWork[ws.id] && !xpSentRef.current.work[ws.id];
-                    if (willAward) xpSentRef.current.work[ws.id] = true;
+                    var willAward = !_getOwn(st._xpWork, ws.id, false) && !hasCreditedXp('work', ws.id);
+                    if (willAward) markCreditedXp('work', ws.id);
                     setPT(function(prior) {
                       var priorWork = safeMap(prior.workDone);
-                      if (priorWork[ws.id]) return null;
-                      var nx = Object.assign({}, priorWork);
+                      if (_getOwn(priorWork, ws.id, null)) return null;
+                      var nx = _cloneNullMap(priorWork);
                       nx[ws.id] = { pick: o.id };
                       var patch = { workDone: nx };
                       if (willAward) {
-                        var nxXpW = Object.assign({}, safeMap(prior._xpWork));
+                        var nxXpW = _cloneNullMap(safeMap(prior._xpWork));
                         nxXpW[ws.id] = true;
                         patch._xpWork = nxXpW;
                       }
@@ -3590,7 +4647,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           h('ul', { className: 'allo-pt-grid-2', style: { listStyle: 'none', padding: 0, margin: 0 } },
             HELP_SCRIPTS.map(function(s, i) {
               var meta = SCRIPT_META[i] || { cat: 'Boundary', tag: 'Phrase', when: '' };
-              var practiced = !!rehearsed[String(i)];
+              var practiced = !!_getOwn(rehearsed, String(i), false);
               return h('li', {
                 key: i, className: 'allo-pt-surface',
                 style: {
@@ -3610,7 +4667,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
                   h('button', {
                     type: 'button', 'aria-pressed': practiced,
                     onClick: function() {
-                      var nx = Object.assign({}, rehearsed);
+                      var nx = _cloneNullMap(rehearsed);
                       nx[String(i)] = !practiced;
                       setPT({ rehearsed: nx });
                     },
@@ -3636,6 +4693,737 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           ),
           h('p', { style: { fontSize: 12.5, marginTop: 14, marginBottom: 0, lineHeight: 1.5, color: pal.muted } },
             __alloT('stem.paperTrail.scripts_foot', 'If someone refuses all six, that refusal is information about them, not about you.'))
+          )
+        );
+      }
+
+      // ─────────── FINANCE LAB (Non-Default: Debt Payoff Comparator + Marginal Tax & Shock Stress-Tester + Offline Coach) ───────────
+      if (view === 'finance') {
+        var finTab = st.finTab === 'tax' ? 'tax' : 'debt';
+        var debtProfile = PAPERTRAIL_ENGINE.getDebtProfileById(st.debtProfileId) || DEBT_PROFILES[0];
+        var debtExtra = st.debtExtra;
+        var debtCmp = PAPERTRAIL_ENGINE.compareDebtStrategies(debtProfile, debtExtra);
+        var debtForecastRec = safeObj(_getOwn(st.debtForecast, debtProfile.id, null));
+        var debtForecastCommitted = typeof debtForecastRec.chosenId === 'string' && debtForecastRec.chosenId.length > 0;
+        var debtForecastPrompt = PAPERTRAIL_ENGINE.getDebtForecastPrompt(debtProfile.id, 0);
+
+        var taxGross = st.taxGross;
+        var taxEssentials = st.taxEssentials;
+        var taxPayPeriods = st.taxPayPeriods;
+        var shockId = st.shockId;
+        var emergencyMonths = st.emergencyMonths;
+        var stressRes = PAPERTRAIL_ENGINE.stressTestBudgetShock(taxGross, taxEssentials, shockId, emergencyMonths);
+        var paycheck = PAPERTRAIL_ENGINE.computePaycheckBreakdown(taxGross, taxPayPeriods);
+        var raiseProof = PAPERTRAIL_ENGINE.compareRaiseAcrossBracket(62000, 5000);
+        var bracketMythPrompt = PAPERTRAIL_ENGINE.getTaxMythCheck('tm_bracket', 0);
+        var bufferMythPrompt = PAPERTRAIL_ENGINE.getTaxMythCheck('tm_buffer', 0);
+        var bracketMythRec = safeObj(_getOwn(st.taxMythDone, 'tm_bracket', null));
+        var bufferMythRec = safeObj(_getOwn(st.taxMythDone, 'tm_buffer', null));
+
+        var coachReport = PAPERTRAIL_ENGINE.analyzeFinancialProfile({
+          annualGross: taxGross,
+          monthlyEssentials: taxEssentials,
+          debtProfileId: debtProfile.id,
+          extraMonthly: debtExtra,
+          emergencyMonths: emergencyMonths,
+          shockId: shockId
+        });
+        var finNotePii = PAPERTRAIL_ENGINE.detectPII(st.finNote);
+        var finNoteSafety = PAPERTRAIL_ENGINE.screenSafetyText(st.finNote, { safeRehearseCheck: hostSafeRehearse });
+
+        function fmtUsd(n) {
+          var v = Math.round(typeof n === 'number' && isFinite(n) ? n : 0);
+          var sign = v < 0 ? '-' : '';
+          return sign + '$' + Math.abs(v).toLocaleString('en-US');
+        }
+
+        function handleDebtForecast(choiceId) {
+          var res = PAPERTRAIL_ENGINE.evaluateDebtForecast(debtProfile.id, choiceId);
+          var xpKey = 'debt:' + debtProfile.id;
+          var willAward = res.isCorrect && !_getOwn(st._xpFinance, xpKey, false) && !hasCreditedXp('finance', xpKey);
+          if (willAward) markCreditedXp('finance', xpKey);
+          setPT(function(prior) {
+            var nextF = _cloneNullMap(safeMap(prior.debtForecast));
+            nextF[debtProfile.id] = {
+              chosenId: choiceId,
+              isCorrect: res.isCorrect,
+              feedback: res.feedback,
+              whyNot: res.whyNot
+            };
+            var patch = { debtForecast: nextF };
+            if (willAward) {
+              var nxXp = _cloneNullMap(safeMap(prior._xpFinance));
+              nxXp[xpKey] = true;
+              patch._xpFinance = nxXp;
+            }
+            return patch;
+          });
+          if (willAward) awardXP(8, 'Debt payoff forecast & comparison: ' + debtProfile.id);
+          announceToSR(res.feedback);
+        }
+
+        function handleTaxMythChoice(checkId, choiceId) {
+          var res = PAPERTRAIL_ENGINE.evaluateTaxMythCheck(checkId, choiceId);
+          var xpKey = 'tax:' + checkId;
+          var willAward = res.isCorrect && !_getOwn(st._xpFinance, xpKey, false) && !hasCreditedXp('finance', xpKey);
+          if (willAward) markCreditedXp('finance', xpKey);
+          setPT(function(prior) {
+            var nextM = _cloneNullMap(safeMap(prior.taxMythDone));
+            nextM[checkId] = {
+              chosenId: choiceId,
+              isCorrect: res.isCorrect,
+              feedback: res.feedback,
+              whyNot: res.whyNot
+            };
+            var patch = { taxMythDone: nextM };
+            if (willAward) {
+              var nxXp = _cloneNullMap(safeMap(prior._xpFinance));
+              nxXp[xpKey] = true;
+              patch._xpFinance = nxXp;
+            }
+            return patch;
+          });
+          if (willAward) awardXP(8, 'Marginal tax & shock stress-test: ' + checkId);
+          announceToSR(res.feedback);
+        }
+
+        function updateFinNote(val) {
+          var cleanVal = String(val == null ? '' : val).slice(0, 1000);
+          notifySafetyOnce(cleanVal, 'finance_coach_note');
+          setPT({ finNote: cleanVal });
+        }
+
+        // Accessible SVG: Balance-over-time curve comparing Minimum-Only vs Snowball vs Avalanche
+        function renderDebtCurveSvg() {
+          var W = 540, H = 200;
+          var padL = 54, padR = 20, padT = 24, padB = 34;
+          var plotW = W - padL - padR;
+          var plotH = H - padT - padB;
+          var maxM = Math.max(12, debtCmp.minimum.months, debtCmp.snowball.months, debtCmp.avalanche.months);
+          var maxB = Math.max(100, debtCmp.startingBalance);
+
+          function toPoints(series) {
+            if (!Array.isArray(series) || series.length === 0) return '';
+            var step = Math.max(1, Math.floor(series.length / 48));
+            var pts = [];
+            for (var i = 0; i < series.length; i += step) {
+              var pt = series[i];
+              var px = padL + (pt.month / maxM) * plotW;
+              var py = padT + plotH - (Math.min(maxB, pt.totalBalance) / maxB) * plotH;
+              pts.push(px.toFixed(1) + ',' + py.toFixed(1));
+            }
+            var last = series[series.length - 1];
+            var lx = padL + (last.month / maxM) * plotW;
+            var ly = padT + plotH - (Math.min(maxB, last.totalBalance) / maxB) * plotH;
+            pts.push(lx.toFixed(1) + ',' + ly.toFixed(1));
+            return pts.join(' ');
+          }
+
+          var minCol = isContrast ? '#ffff00' : (isDark ? '#fb7185' : '#be123c');
+          var snowCol = isContrast ? '#ffffff' : (isDark ? '#fbbf24' : '#b45309');
+          var avaCol = isContrast ? '#00ffff' : (isDark ? '#34d399' : '#047857');
+          var curveAria = t('stem.papertrail.debt_svg_aria', 'Debt payoff balance-over-time comparison chart')
+            + ': ' + t('stem.papertrail.strat_min', 'Minimum only') + ' ' + debtCmp.minimum.months + ' mo (' + fmtUsd(debtCmp.minimum.totalInterest) + ' interest), '
+            + t('stem.papertrail.strat_snow', 'Snowball') + ' ' + debtCmp.snowball.months + ' mo (' + fmtUsd(debtCmp.snowball.totalInterest) + ' interest), '
+            + t('stem.papertrail.strat_ava', 'Avalanche') + ' ' + debtCmp.avalanche.months + ' mo (' + fmtUsd(debtCmp.avalanche.totalInterest) + ' interest).';
+
+          return h('div', null,
+            h('svg', {
+              viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img',
+              'aria-label': curveAria,
+              style: { display: 'block', height: 'auto' }
+            },
+              h('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 12, fill: pal.svgBg, stroke: pal.borderSoft, strokeWidth: 1.2 }),
+              // Grid lines at 0%, 50%, 100%
+              [0, 0.5, 1].map(function(frac) {
+                var gy = padT + plotH * (1 - frac);
+                var labelUsd = fmtUsd(Math.round(maxB * frac));
+                return h('g', { key: 'y' + frac },
+                  h('line', { x1: padL, y1: gy, x2: W - padR, y2: gy, stroke: pal.borderSoft, strokeDasharray: frac === 0 ? undefined : '3 3', strokeWidth: 1 }),
+                  h('text', { x: padL - 6, y: gy + 3.5, textAnchor: 'end', fontSize: 9.5, fontWeight: 700, fill: pal.svgMuted }, labelUsd)
+                );
+              }),
+              // X-axis labels
+              [0, 0.5, 1].map(function(frac) {
+                var gx = padL + plotW * frac;
+                var mo = Math.round(maxM * frac);
+                return h('text', { key: 'x' + frac, x: gx, y: H - 10, textAnchor: frac === 0 ? 'start' : (frac === 1 ? 'end' : 'middle'), fontSize: 9.5, fontWeight: 700, fill: pal.svgMuted }, mo + ' mo');
+              }),
+              // Balance curves (distinct color + dash patterns for color-vision accessibility)
+              h('polyline', { fill: 'none', stroke: minCol, strokeWidth: 2.5, strokeDasharray: '6 4', points: toPoints(debtCmp.minimum.series) }),
+              h('polyline', { fill: 'none', stroke: snowCol, strokeWidth: 2.5, strokeDasharray: '2 3', points: toPoints(debtCmp.snowball.series) }),
+              h('polyline', { fill: 'none', stroke: avaCol, strokeWidth: 3, points: toPoints(debtCmp.avalanche.series) }),
+              // Legend bar
+              h('g', null,
+                h('line', { x1: padL, y1: 12, x2: padL + 16, y2: 12, stroke: minCol, strokeWidth: 2.5, strokeDasharray: '6 4' }),
+                h('text', { x: padL + 20, y: 15.5, fontSize: 10, fontWeight: 800, fill: pal.svgInk }, t('stem.papertrail.leg_min', 'Minimum only')),
+                h('line', { x1: padL + 128, y1: 12, x2: padL + 144, y2: 12, stroke: snowCol, strokeWidth: 2.5, strokeDasharray: '2 3' }),
+                h('text', { x: padL + 148, y: 15.5, fontSize: 10, fontWeight: 800, fill: pal.svgInk }, t('stem.papertrail.leg_snow', 'Snowball')),
+                h('line', { x1: padL + 236, y1: 12, x2: padL + 252, y2: 12, stroke: avaCol, strokeWidth: 3 }),
+                h('text', { x: padL + 256, y: 15.5, fontSize: 10, fontWeight: 800, fill: pal.svgInk }, t('stem.papertrail.leg_ava', 'Avalanche'))
+              )
+            ),
+            // Accessible screen-reader data table wrapped in <div className="sr-only"> for 375px reflow safety
+            h('div', { className: 'sr-only' },
+              h('table', null,
+                h('caption', null, t('stem.papertrail.debt_table_cap', 'Debt payoff strategy comparison table')),
+                h('thead', null,
+                  h('tr', null,
+                    h('th', { scope: 'col' }, t('stem.papertrail.col_strategy', 'Strategy')),
+                    h('th', { scope: 'col' }, t('stem.papertrail.col_months', 'Months to Payoff')),
+                    h('th', { scope: 'col' }, t('stem.papertrail.col_interest', 'Total Interest Paid')),
+                    h('th', { scope: 'col' }, t('stem.papertrail.col_saved', 'Interest Saved vs Minimum'))
+                  )
+                ),
+                h('tbody', null,
+                  [
+                    { name: t('stem.papertrail.strat_min', 'Minimum only'), rec: debtCmp.minimum, saved: 0 },
+                    { name: t('stem.papertrail.strat_snow', 'Debt Snowball'), rec: debtCmp.snowball, saved: debtCmp.snowballInterestSavedVsMin },
+                    { name: t('stem.papertrail.strat_ava', 'Debt Avalanche'), rec: debtCmp.avalanche, saved: debtCmp.avalancheInterestSavedVsMin }
+                  ].map(function(row) {
+                    return h('tr', { key: row.name },
+                      h('th', { scope: 'row' }, row.name),
+                      h('td', null, row.rec.months + (row.rec.hitCap ? '+' : '')),
+                      h('td', null, fmtUsd(row.rec.totalInterest)),
+                      h('td', null, fmtUsd(row.saved))
+                    );
+                  })
+                )
+              )
+            )
+          );
+        }
+
+        // Accessible SVG: Progressive Paycheck Tax Slices & 0-mo vs 3-mo Shock Resilience
+        function renderTaxWaterfallSvg() {
+          var W = 540, H = 134;
+          var barX = 16, barW = W - 32, barY = 30, barH = 26;
+          var gross = Math.max(1, paycheck.annualGross);
+          var netW = Math.max(2, Math.round((paycheck.annualNet / gross) * barW));
+          var fedW = Math.max(paycheck.federalTax > 0 ? 2 : 0, Math.round((paycheck.federalTax / gross) * barW));
+          var ficaW = Math.max(2, barW - netW - fedW);
+          var netCol = isContrast ? '#00ffff' : (isDark ? '#10b981' : '#059669');
+          var fedCol = isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#d97706');
+          var ficaCol = isContrast ? '#ffffff' : (isDark ? '#38bdf8' : '#0369a1');
+          var ariaTxt = t('stem.papertrail.tax_svg_aria', 'Annual paycheck tax breakdown')
+            + ': ' + fmtUsd(paycheck.annualGross) + ' gross, ' + fmtUsd(paycheck.annualNet) + ' net take-home, '
+            + fmtUsd(paycheck.federalTax) + ' federal tax (' + paycheck.effectiveFederalRatePct + '% effective, ' + paycheck.marginalRatePct + '% marginal), '
+            + fmtUsd(paycheck.ficaTax) + ' FICA.';
+
+          return h('div', null,
+            h('svg', {
+              viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img',
+              'aria-label': ariaTxt,
+              style: { display: 'block', height: 'auto' }
+            },
+              h('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 12, fill: pal.svgBg, stroke: pal.borderSoft, strokeWidth: 1.2 }),
+              h('text', { x: barX, y: 20, fontSize: 11, fontWeight: 900, fill: pal.svgInk },
+                t('stem.papertrail.paycheck_bar_head', 'ANNUAL PAYCHECK SPLIT') + ' · ' + fmtUsd(paycheck.annualGross) + ' ' + t('stem.papertrail.gross_word', 'gross')),
+              h('rect', { x: barX, y: barY, width: netW, height: barH, rx: 4, fill: netCol }),
+              fedW > 0 && h('rect', { x: barX + netW, y: barY, width: fedW, height: barH, fill: fedCol }),
+              h('rect', { x: barX + netW + fedW, y: barY, width: Math.max(0, ficaW), height: barH, rx: 4, fill: ficaCol }),
+              // Legend row
+              h('circle', { cx: barX + 6, cy: 76, r: 4.5, fill: netCol }),
+              h('text', { x: barX + 16, y: 80, fontSize: 10.5, fontWeight: 800, fill: pal.svgInk }, t('stem.papertrail.net_word', 'Net take-home') + ': ' + fmtUsd(paycheck.annualNet)),
+              h('circle', { cx: barX + 196, cy: 76, r: 4.5, fill: fedCol }),
+              h('text', { x: barX + 206, y: 80, fontSize: 10.5, fontWeight: 800, fill: pal.svgInk }, t('stem.papertrail.fed_word', 'Federal') + ': ' + fmtUsd(paycheck.federalTax) + ' (' + paycheck.effectiveFederalRatePct + '%)'),
+              h('circle', { cx: barX + 382, cy: 76, r: 4.5, fill: ficaCol }),
+              h('text', { x: barX + 392, y: 80, fontSize: 10.5, fontWeight: 800, fill: pal.svgInk }, 'FICA: ' + fmtUsd(paycheck.ficaTax)),
+              h('text', { x: barX, y: 104, fontSize: 10.5, fontWeight: 700, fill: pal.svgMuted },
+                t('stem.papertrail.marginal_vs_eff', 'Top marginal bracket') + ': ' + paycheck.marginalRatePct + '% · '
+                + t('stem.papertrail.eff_fed_label', 'Effective federal rate') + ': ' + paycheck.effectiveFederalRatePct + '% · '
+                + t('stem.papertrail.per_check_label', 'Est. per paycheck') + ': ' + fmtUsd(paycheck.perPaycheckNet)),
+              h('text', { x: barX, y: 121, fontSize: 9.2, fontWeight: 600, fill: pal.svgMuted },
+                t('stem.papertrail.std_ded_note', 'First $15,000 is taxed at 0% (2025 standard deduction); higher rates only apply above each cutoff.'))
+            ),
+            h('div', { className: 'sr-only' },
+              h('table', null,
+                h('caption', null, t('stem.papertrail.tax_table_cap', 'Progressive federal tax bracket slices and paycheck totals')),
+                h('thead', null,
+                  h('tr', null,
+                    h('th', { scope: 'col' }, t('stem.papertrail.col_bracket', 'Bracket Slice')),
+                    h('th', { scope: 'col' }, t('stem.papertrail.col_dollars', 'Dollars in Slice')),
+                    h('th', { scope: 'col' }, t('stem.papertrail.col_tax', 'Tax Owed'))
+                  )
+                ),
+                h('tbody', null,
+                  paycheck.slices.map(function(sl) {
+                    return h('tr', { key: sl.label },
+                      h('th', { scope: 'row' }, sl.label),
+                      h('td', null, fmtUsd(sl.taxedDollars)),
+                      h('td', null, fmtUsd(sl.taxOwed))
+                    );
+                  })
+                )
+              )
+            )
+          );
+        }
+
+        function renderTaxMythCard(promptObj, recObj) {
+          if (!promptObj) return null;
+          var solved = recObj.isCorrect === true;
+          return h('div', {
+            className: 'allo-pt-surface',
+            style: { borderRadius: 12, padding: 13, marginTop: 12, background: pal.card, border: '1px solid ' + (solved ? pal.safeBorder : pal.border) }
+          },
+            h('div', { style: { fontWeight: 900, fontSize: 13.5, color: pal.textStrong, marginBottom: 4 } }, '💡 ' + promptObj.title),
+            h('p', { style: { margin: '0 0 9px', fontSize: 12.5, lineHeight: 1.5, color: pal.text } }, promptObj.prompt),
+            h('div', {
+              role: 'group',
+              'aria-label': t('stem.papertrail.tax_myth_aria', 'Select answer for financial misconception check') + ': ' + promptObj.title,
+              style: { display: 'flex', flexDirection: 'column', gap: 6 }
+            },
+              promptObj.choices.map(function(ch, ci) {
+                var picked = recObj.chosenId === ch.id;
+                var right = solved && ch.id === promptObj.bestId;
+                return h('button', {
+                  key: ch.id,
+                  type: 'button',
+                  disabled: solved,
+                  onClick: function() { handleTaxMythChoice(promptObj.id, ch.id); },
+                  className: 'allo-pt-surface',
+                  style: {
+                    textAlign: 'left', fontSize: 12.5, fontWeight: 600, padding: '9px 11px', borderRadius: 9, lineHeight: 1.45, minHeight: 38,
+                    cursor: solved ? 'default' : 'pointer',
+                    background: right ? pal.safeBg : (picked && !solved ? pal.dangerBg : pal.panel),
+                    color: pal.textStrong,
+                    border: '2px solid ' + (right ? pal.safeBorder : (picked && !solved ? pal.dangerBorder : pal.borderSoft))
+                  }
+                }, (right ? '✓ ' : (picked && !solved ? '✗ ' : (String.fromCharCode(65 + ci) + '. '))) + ch.text);
+              })
+            ),
+            recObj.feedback ? h('div', {
+              'aria-live': 'polite',
+              className: 'allo-pt-surface',
+              style: {
+                marginTop: 8, padding: '9px 11px', borderRadius: 9, fontSize: 12.5, lineHeight: 1.45,
+                background: solved ? pal.safeBg : pal.dangerBg,
+                border: '1px solid ' + (solved ? pal.safeBorder : pal.dangerBorder),
+                color: pal.textStrong
+              }
+            }, recObj.feedback) : null
+          );
+        }
+
+        return h('div', { className: 'allo-pt-shell animate-in fade-in duration-200', style: shellStyle },
+          renderWorkbenchHeader('finance', backBtn('home', __alloT('stem.paperTrail.back_home', 'PaperTrail'))),
+          h('div', { id: 'allo-pt-panel', role: 'tabpanel', 'aria-labelledby': 'allo-pt-tab-finance' },
+          safetyNote,
+
+          // Finance Lab Sub-Navigation
+          h('div', {
+            role: 'group',
+            'aria-label': t('stem.papertrail.fin_sub_aria', 'Choose financial literacy simulator'),
+            style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }
+          },
+            h('button', {
+              type: 'button',
+              'aria-pressed': finTab === 'debt',
+              onClick: function() { setPT({ finTab: 'debt' }); },
+              className: finTab === 'debt' ? 'allo-pt-btn-primary' : 'allo-pt-surface',
+              style: {
+                fontSize: 12.5, fontWeight: 800, padding: '8px 13px', borderRadius: 10, cursor: 'pointer', minHeight: 38,
+                background: finTab === 'debt' ? pal.btnBg : pal.panel,
+                color: finTab === 'debt' ? pal.btnText : pal.textStrong,
+                border: '1px solid ' + (finTab === 'debt' ? pal.btnBg : pal.border)
+              }
+            }, '📉 ' + t('stem.papertrail.fin_tab_debt', 'Compound Interest & Debt Payoff (Avalanche vs Snowball)')),
+            h('button', {
+              type: 'button',
+              'aria-pressed': finTab === 'tax',
+              onClick: function() { setPT({ finTab: 'tax' }); },
+              className: finTab === 'tax' ? 'allo-pt-btn-primary' : 'allo-pt-surface',
+              style: {
+                fontSize: 12.5, fontWeight: 800, padding: '8px 13px', borderRadius: 10, cursor: 'pointer', minHeight: 38,
+                background: finTab === 'tax' ? pal.btnBg : pal.panel,
+                color: finTab === 'tax' ? pal.btnText : pal.textStrong,
+                border: '1px solid ' + (finTab === 'tax' ? pal.btnBg : pal.border)
+              }
+            }, '🧾 ' + t('stem.papertrail.fin_tab_tax', 'Marginal Tax Bracket & Emergency-Shock Stress-Tester'))
+          ),
+
+          // ── SUB-LAB 1: DEBT PAYOFF COMPARATOR ──
+          finTab === 'debt' ? h('section', {
+            className: 'allo-pt-surface',
+            'aria-label': t('stem.papertrail.debt_section_aria', 'Compound interest and debt payoff comparator'),
+            style: { borderRadius: 14, padding: 15, marginBottom: 16, background: pal.panel, border: '1px solid ' + pal.border, boxShadow: pal.shadow }
+          },
+            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
+              h('h3', { style: { margin: 0, fontSize: 16, fontWeight: 900, color: pal.textStrong } },
+                '📉 ' + t('stem.papertrail.debt_title', 'Compound Interest & Debt Payoff Comparator')),
+              renderSpeakBtn(
+                debtProfile.title + '. Starting balance ' + fmtUsd(debtCmp.startingBalance) + '. ' + debtProfile.subtitle,
+                t('stem.papertrail.read_debt_aria', 'Read debt payoff summary aloud')
+              )
+            ),
+            h('p', { style: { margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.5, color: pal.muted } },
+              t('stem.papertrail.debt_sub', 'Compare Minimum-Only vs Debt Avalanche (highest APR first) vs Debt Snowball (smallest balance first) on Sam Rivera\'s fictional starter balances.')),
+
+            // Profile selector
+            h('div', {
+              role: 'group',
+              'aria-label': t('stem.papertrail.debt_profile_aria', 'Select debt profile'),
+              style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }
+            },
+              DEBT_PROFILES.map(function(prof) {
+                var active = prof.id === debtProfile.id;
+                return h('button', {
+                  key: prof.id,
+                  type: 'button',
+                  'aria-pressed': active,
+                  onClick: function() { setPT({ debtProfileId: prof.id, debtExtra: prof.defaultExtra }); },
+                  className: active ? 'allo-pt-btn-primary' : 'allo-pt-surface',
+                  style: {
+                    fontSize: 12, fontWeight: active ? 900 : 700, padding: '6px 11px', borderRadius: 9, cursor: 'pointer', minHeight: 34,
+                    background: active ? pal.btnBg : pal.panelAlt,
+                    color: active ? pal.btnText : pal.textStrong,
+                    border: '1px solid ' + (active ? pal.btnBg : pal.borderSoft)
+                  }
+                }, prof.title);
+              })
+            ),
+
+            // Multi-debt profile cards
+            h('div', { className: 'allo-pt-grid-3', style: { marginBottom: 12 } },
+              debtProfile.debts.map(function(dRow) {
+                var moInt = round2(dRow.balance * (dRow.apr / 100 / 12));
+                return h('div', {
+                  key: dRow.id,
+                  className: 'allo-pt-surface',
+                  style: { borderRadius: 10, padding: 10, background: pal.panelAlt, border: '1px solid ' + pal.borderSoft }
+                },
+                  h('div', { style: { fontWeight: 900, fontSize: 13, color: pal.textStrong } }, dRow.name),
+                  h('div', { style: { fontSize: 12, color: pal.text, marginTop: 3 } },
+                    fmtUsd(dRow.balance) + ' · ' + dRow.apr.toFixed(1) + '% APR'),
+                  h('div', { style: { fontSize: 11.5, color: pal.muted, marginTop: 2 } },
+                    t('stem.papertrail.min_pay_lbl', 'Min') + ': ' + fmtUsd(dRow.minPayment) + '/mo · ~' + fmtUsd(moInt) + '/mo ' + t('stem.papertrail.interest_lbl', 'interest'))
+                );
+              })
+            ),
+
+            // Extra Monthly Payment slider + presets
+            h('div', {
+              className: 'allo-pt-surface',
+              style: { borderRadius: 10, padding: 11, marginBottom: 12, background: pal.panelAlt, border: '1px solid ' + pal.borderSoft }
+            },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 } },
+                h('label', { htmlFor: 'allo-pt-debt-extra', style: { fontSize: 12.5, fontWeight: 800, color: pal.textStrong } },
+                  t('stem.papertrail.extra_pay_lbl', 'Extra Monthly Payment (above minimums):') + ' ' + fmtUsd(debtExtra) + '/mo'),
+                h('div', { style: { display: 'flex', gap: 5, flexWrap: 'wrap' } },
+                  [0, 50, 100, 200, 350].map(function(amt) {
+                    var on = debtExtra === amt;
+                    return h('button', {
+                      key: amt, type: 'button', 'aria-pressed': on,
+                      onClick: function() { setPT({ debtExtra: amt }); },
+                      className: on ? 'allo-pt-btn-primary' : 'allo-pt-surface',
+                      style: {
+                        fontSize: 11, fontWeight: 800, padding: '4px 8px', borderRadius: 7, cursor: 'pointer', minHeight: 28,
+                        background: on ? pal.btnBg : pal.panel, color: on ? pal.btnText : pal.textStrong, border: '1px solid ' + pal.borderSoft
+                      }
+                    }, '+$' + amt);
+                  })
+                )
+              ),
+              h('input', {
+                id: 'allo-pt-debt-extra',
+                type: 'range',
+                min: 0,
+                max: 500,
+                step: 10,
+                value: Math.min(500, debtExtra),
+                onChange: function(e) { setPT({ debtExtra: clampNum(e && e.target ? e.target.value : 0, 0, 1500, 100) }); },
+                style: { width: '100%' }
+              })
+            ),
+
+            // Forecast-Before-Simulate Misconception Check
+            debtForecastPrompt ? h('div', {
+              className: 'allo-pt-surface',
+              style: { borderRadius: 12, padding: 13, marginBottom: 14, background: pal.card, border: '2px solid ' + (debtForecastRec.isCorrect ? pal.safeBorder : pal.border) }
+            },
+              h('div', { style: { fontSize: 12, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: pal.accent, marginBottom: 4 } },
+                '🧭 ' + t('stem.papertrail.forecast_head', 'Forecast Before You Simulate')),
+              h('p', { style: { margin: '0 0 9px', fontSize: 13, lineHeight: 1.5, color: pal.textStrong, fontWeight: 600 } }, debtForecastPrompt.prompt),
+              h('div', {
+                role: 'group',
+                'aria-label': t('stem.papertrail.forecast_group_aria', 'Choose your debt payoff forecast before simulating'),
+                style: { display: 'flex', flexDirection: 'column', gap: 6 }
+              },
+                debtForecastPrompt.choices.map(function(ch, ci) {
+                  var picked = debtForecastRec.chosenId === ch.id;
+                  var right = debtForecastRec.isCorrect === true && ch.id === debtForecastPrompt.bestId;
+                  return h('button', {
+                    key: ch.id,
+                    type: 'button',
+                    disabled: debtForecastRec.isCorrect === true,
+                    onClick: function() { handleDebtForecast(ch.id); },
+                    className: 'allo-pt-surface',
+                    style: {
+                      textAlign: 'left', fontSize: 12.5, fontWeight: 600, padding: '9px 11px', borderRadius: 9, lineHeight: 1.45, minHeight: 38,
+                      cursor: debtForecastRec.isCorrect === true ? 'default' : 'pointer',
+                      background: right ? pal.safeBg : (picked && !debtForecastRec.isCorrect ? pal.dangerBg : pal.panel),
+                      color: pal.textStrong,
+                      border: '2px solid ' + (right ? pal.safeBorder : (picked && !debtForecastRec.isCorrect ? pal.dangerBorder : pal.borderSoft))
+                    }
+                  }, (right ? '✓ ' : (picked && !debtForecastRec.isCorrect ? '✗ ' : (String.fromCharCode(65 + ci) + '. '))) + ch.text);
+                })
+              ),
+              debtForecastRec.feedback ? h('div', {
+                'aria-live': 'polite',
+                className: 'allo-pt-surface',
+                style: {
+                  marginTop: 8, padding: '9px 11px', borderRadius: 9, fontSize: 12.5, lineHeight: 1.45,
+                  background: debtForecastRec.isCorrect ? pal.safeBg : pal.dangerBg,
+                  border: '1px solid ' + (debtForecastRec.isCorrect ? pal.safeBorder : pal.dangerBorder),
+                  color: pal.textStrong
+                }
+              }, debtForecastRec.feedback) : null
+            ) : null,
+
+            // Live Payoff Curve & Strategy Comparison (unlocked once learner commits a forecast!)
+            debtForecastCommitted ? h('div', { 'aria-live': 'polite' },
+              renderDebtCurveSvg(),
+              h('div', { className: 'allo-pt-grid-3', style: { marginTop: 12 } },
+                [
+                  { id: 'min', title: t('stem.papertrail.strat_min', 'Minimum only'), rec: debtCmp.minimum, accent: pal.dangerText, bg: pal.dangerBg, border: pal.dangerBorder, note: t('stem.papertrail.min_note', 'Baseline — slowest payoff') },
+                  { id: 'snow', title: t('stem.papertrail.strat_snow', 'Debt Snowball'), rec: debtCmp.snowball, accent: pal.watchText, bg: pal.watchBg, border: pal.watchBorder, note: t('stem.papertrail.saves_lbl', 'Saves') + ' ' + fmtUsd(debtCmp.snowballInterestSavedVsMin) + ' · ' + t('stem.papertrail.first_win', '1st debt gone mo ') + (debtCmp.snowball.firstPayoffMonth || '-') },
+                  { id: 'ava', title: t('stem.papertrail.strat_ava', 'Debt Avalanche'), rec: debtCmp.avalanche, accent: pal.safeText, bg: pal.safeBg, border: pal.safeBorder, note: t('stem.papertrail.saves_lbl', 'Saves') + ' ' + fmtUsd(debtCmp.avalancheInterestSavedVsMin) + ' (' + fmtUsd(debtCmp.avalancheInterestSavedVsSnowball) + ' ' + t('stem.papertrail.vs_snow', 'over Snowball') + ')' }
+                ].map(function(card) {
+                  return h('div', {
+                    key: card.id,
+                    className: 'allo-pt-surface',
+                    style: { borderRadius: 11, padding: 11, background: card.bg, border: '1px solid ' + card.border }
+                  },
+                    h('div', { style: { fontSize: 11.5, fontWeight: 900, textTransform: 'uppercase', color: card.accent } }, card.title),
+                    h('div', { style: { fontSize: 18, fontWeight: 900, color: pal.textStrong, marginTop: 3 } },
+                      card.rec.months + (card.rec.hitCap ? '+ mo' : ' mo')),
+                    h('div', { style: { fontSize: 12, fontWeight: 700, color: pal.text, marginTop: 2 } },
+                      t('stem.papertrail.total_int_lbl', 'Interest') + ': ' + fmtUsd(card.rec.totalInterest)),
+                    h('div', { style: { fontSize: 11.5, color: pal.muted, marginTop: 3 } }, card.note)
+                  );
+                })
+              )
+            ) : h('div', {
+              className: 'allo-pt-surface',
+              style: { borderRadius: 10, padding: 12, textAlign: 'center', fontSize: 12.5, fontWeight: 700, color: pal.muted, background: pal.panelAlt, border: '1px dashed ' + pal.border }
+            }, t('stem.papertrail.commit_to_sim', 'Commit your forecast above to run the month-by-month compound-interest curves and reveal exact savings.'))
+          ) : null,
+
+          // ── SUB-LAB 2: MARGINAL TAX BRACKET & EMERGENCY-SHOCK BUDGET STRESS-TESTER ──
+          finTab === 'tax' ? h('section', {
+            className: 'allo-pt-surface',
+            'aria-label': t('stem.papertrail.tax_section_aria', 'Marginal tax bracket and emergency shock budget stress tester'),
+            style: { borderRadius: 14, padding: 15, marginBottom: 16, background: pal.panel, border: '1px solid ' + pal.border, boxShadow: pal.shadow }
+          },
+            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
+              h('h3', { style: { margin: 0, fontSize: 16, fontWeight: 900, color: pal.textStrong } },
+                '🧾 ' + t('stem.papertrail.tax_title', 'Marginal Tax Bracket & Emergency-Shock Stress-Tester')),
+              renderSpeakBtn(
+                'At ' + fmtUsd(paycheck.annualGross) + ' annual gross pay, estimated net take-home is ' + fmtUsd(paycheck.annualNet) + ' per year. Top federal marginal bracket is ' + paycheck.marginalRatePct + ' percent, while effective federal rate is ' + paycheck.effectiveFederalRatePct + ' percent.',
+                t('stem.papertrail.read_tax_aria', 'Read paycheck tax and shock summary aloud')
+              )
+            ),
+            h('p', { style: { margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.5, color: pal.muted } },
+              t('stem.papertrail.tax_sub', 'See how gross pay flows through the $15,000 standard deduction, progressive federal brackets, and FICA — then test how 0-month vs 3-month savings absorb real life shocks.')),
+
+            // Interactive Paycheck & Buffer Controls
+            h('div', { className: 'allo-pt-grid-2', style: { marginBottom: 12 } },
+              h('div', { className: 'allo-pt-surface', style: { borderRadius: 10, padding: 11, background: pal.panelAlt, border: '1px solid ' + pal.borderSoft } },
+                h('label', { htmlFor: 'allo-pt-tax-gross', style: { display: 'block', fontSize: 12.5, fontWeight: 800, color: pal.textStrong, marginBottom: 4 } },
+                  t('stem.papertrail.gross_lbl', 'Annual Gross Pay (Single):') + ' ' + fmtUsd(taxGross)),
+                h('input', {
+                  id: 'allo-pt-tax-gross',
+                  type: 'range', min: 20000, max: 140000, step: 1000, value: Math.min(140000, Math.max(20000, taxGross)),
+                  onChange: function(e) { setPT({ taxGross: clampNum(e && e.target ? e.target.value : 48000, 15000, 250000, 48000) }); },
+                  style: { width: '100%' }
+                }),
+                h('div', { style: { display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 6 } },
+                  [28000, 48000, 62000, 67000, 85000].map(function(gVal) {
+                    var on = taxGross === gVal;
+                    return h('button', {
+                      key: gVal, type: 'button', 'aria-pressed': on,
+                      onClick: function() { setPT({ taxGross: gVal }); },
+                      className: on ? 'allo-pt-btn-primary' : 'allo-pt-surface',
+                      style: { fontSize: 11, fontWeight: 800, padding: '4px 8px', borderRadius: 7, cursor: 'pointer', minHeight: 28, background: on ? pal.btnBg : pal.panel, color: on ? pal.btnText : pal.textStrong, border: '1px solid ' + pal.borderSoft }
+                    }, '$' + (gVal / 1000) + 'k');
+                  })
+                )
+              ),
+              h('div', { className: 'allo-pt-surface', style: { borderRadius: 10, padding: 11, background: pal.panelAlt, border: '1px solid ' + pal.borderSoft } },
+                h('label', { htmlFor: 'allo-pt-tax-ess', style: { display: 'block', fontSize: 12.5, fontWeight: 800, color: pal.textStrong, marginBottom: 4 } },
+                  t('stem.papertrail.ess_lbl', 'Monthly Essential Bills (rent, food, utilities):') + ' ' + fmtUsd(taxEssentials) + '/mo'),
+                h('input', {
+                  id: 'allo-pt-tax-ess',
+                  type: 'range', min: 1000, max: 5000, step: 100, value: Math.min(5000, Math.max(1000, taxEssentials)),
+                  onChange: function(e) { setPT({ taxEssentials: clampNum(e && e.target ? e.target.value : 2400, 500, 15000, 2400) }); },
+                  style: { width: '100%' }
+                }),
+                h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' } },
+                  h('span', { style: { fontSize: 11.5, fontWeight: 800, color: pal.muted } }, t('stem.papertrail.buffer_lbl', 'Buffer:')),
+                  [0, 1, 3, 6].map(function(mo) {
+                    var on = emergencyMonths === mo;
+                    return h('button', {
+                      key: mo, type: 'button', 'aria-pressed': on,
+                      onClick: function() { setPT({ emergencyMonths: mo }); },
+                      className: on ? 'allo-pt-btn-primary' : 'allo-pt-surface',
+                      style: { fontSize: 11, fontWeight: 800, padding: '4px 8px', borderRadius: 7, cursor: 'pointer', minHeight: 28, background: on ? pal.btnBg : pal.panel, color: on ? pal.btnText : pal.textStrong, border: '1px solid ' + pal.borderSoft }
+                    }, mo + ' mo');
+                  })
+                )
+              )
+            ),
+
+            renderTaxWaterfallSvg(),
+
+            // Bracket-by-bracket Raise Proof Card (busts #1 tax myth quantitatively)
+            h('div', {
+              className: 'allo-pt-surface',
+              style: { marginTop: 12, borderRadius: 11, padding: 11, background: pal.safeBg, border: '1px solid ' + pal.safeBorder, color: pal.textStrong }
+            },
+              h('div', { style: { fontSize: 12, fontWeight: 900, color: pal.safeText, marginBottom: 3 } },
+                '✓ ' + t('stem.papertrail.raise_proof_head', 'Bracket-Crossing Raise Proof ($62,000 → $67,000)')),
+              h('div', { style: { fontSize: 12.5, lineHeight: 1.45 } },
+                t('stem.papertrail.raise_proof_body', 'Crossing from the 12% bracket into 22% with a $5,000 raise adds') + ' '
+                + fmtUsd(raiseProof.extraTotalTax) + ' ' + t('stem.papertrail.in_tax_and', 'in federal + FICA tax and INCREASES your annual take-home pay by') + ' ',
+                h('strong', null, '+' + fmtUsd(raiseProof.netGainAnnual) + '/yr (+' + fmtUsd(raiseProof.netGainMonthly) + '/mo)'),
+                '.')
+            ),
+
+            // Sudden Emergency-Shock Stress-Test Picker & 0-mo vs 3-mo Side-by-Side
+            h('div', { style: { marginTop: 14 } },
+              h('div', { style: { fontSize: 12.5, fontWeight: 900, color: pal.textStrong, marginBottom: 6 } },
+                '⚡ ' + t('stem.papertrail.shock_head', 'Stress-Test a Sudden Life Shock (0-Month vs 3-Month Emergency Buffer)')),
+              h('div', {
+                role: 'group',
+                'aria-label': t('stem.papertrail.shock_picker_aria', 'Choose emergency shock scenario'),
+                style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }
+              },
+                EMERGENCY_SHOCKS.map(function(sh) {
+                  var on = sh.id === shockId;
+                  return h('button', {
+                    key: sh.id, type: 'button', 'aria-pressed': on,
+                    onClick: function() { setPT({ shockId: sh.id }); },
+                    className: on ? 'allo-pt-btn-primary' : 'allo-pt-surface',
+                    style: { fontSize: 12, fontWeight: on ? 900 : 700, padding: '6px 10px', borderRadius: 9, cursor: 'pointer', minHeight: 34, background: on ? pal.btnBg : pal.panelAlt, color: on ? pal.btnText : pal.textStrong, border: '1px solid ' + (on ? pal.btnBg : pal.borderSoft) }
+                  }, sh.title);
+                })
+              ),
+              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: pal.muted } },
+                stressRes.shock.summary + ' (' + t('stem.papertrail.est_impact', 'Estimated cash impact') + ': ' + fmtUsd(stressRes.shockCost) + ')'),
+              h('div', { className: 'allo-pt-grid-2' },
+                h('div', { className: 'allo-pt-surface', style: { borderRadius: 11, padding: 11, background: pal.dangerBg, border: '1px solid ' + pal.dangerBorder } },
+                  h('div', { style: { fontSize: 11.5, fontWeight: 900, color: pal.dangerText, textTransform: 'uppercase' } }, t('stem.papertrail.buf_zero', '0-Month Emergency Buffer ($0 saved)')),
+                  h('div', { style: { fontSize: 16, fontWeight: 900, color: pal.textStrong, marginTop: 4 } },
+                    t('stem.papertrail.card_gap', 'Credit card shortfall') + ': ' + fmtUsd(stressRes.zeroBuffer.creditCardGap)),
+                  h('div', { style: { fontSize: 12, color: pal.text, marginTop: 3 } },
+                    t('stem.papertrail.extra_card_int', 'Est. 24.9% APR interest if financed') + ': +' + fmtUsd(stressRes.zeroBuffer.cardInterestEst))
+                ),
+                h('div', {
+                  className: 'allo-pt-surface',
+                  style: {
+                    borderRadius: 11, padding: 11,
+                    background: stressRes.threeMonthBuffer.coveredInCash ? pal.safeBg : pal.watchBg,
+                    border: '1px solid ' + (stressRes.threeMonthBuffer.coveredInCash ? pal.safeBorder : pal.watchBorder)
+                  }
+                },
+                  h('div', { style: { fontSize: 11.5, fontWeight: 900, color: stressRes.threeMonthBuffer.coveredInCash ? pal.safeText : pal.watchText, textTransform: 'uppercase' } }, t('stem.papertrail.buf_three', '3-Month Emergency Buffer') + ' (' + fmtUsd(stressRes.threeMonthBuffer.bufferDollars) + ')'),
+                  h('div', { style: { fontSize: 16, fontWeight: 900, color: pal.textStrong, marginTop: 4 } },
+                    stressRes.threeMonthBuffer.coveredInCash
+                      ? (t('stem.papertrail.cash_left', 'Cash still remaining') + ': ' + fmtUsd(stressRes.threeMonthBuffer.cashRemaining))
+                      : (t('stem.papertrail.card_gap', 'Credit card shortfall') + ': ' + fmtUsd(stressRes.threeMonthBuffer.creditCardGap))),
+                  h('div', { style: { fontSize: 12, color: pal.text, marginTop: 3 } },
+                    stressRes.threeMonthBuffer.coveredInCash
+                      ? t('stem.papertrail.zero_debt_msg', '$0 credit card debt · $0 late fees · absorbed in cash')
+                      : (t('stem.papertrail.extra_card_int', 'Est. 24.9% APR interest if financed') + ': +' + fmtUsd(stressRes.threeMonthBuffer.cardInterestEst)))
+                )
+              )
+            ),
+
+            renderTaxMythCard(bracketMythPrompt, bracketMythRec),
+            renderTaxMythCard(bufferMythPrompt, bufferMythRec)
+          ) : null,
+
+          // ── SUB-LAB 3: DETERMINISTIC OFFLINE FINANCIAL LITERACY COACH ──
+          h('section', {
+            className: 'allo-pt-surface',
+            'aria-label': t('stem.papertrail.coach_aria', 'Offline financial literacy coach analysis'),
+            style: { borderRadius: 14, padding: 15, background: pal.panel, border: '2px solid ' + pal.accent, boxShadow: pal.shadow }
+          },
+            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
+              h('h3', { style: { margin: 0, fontSize: 15.5, fontWeight: 900, color: pal.textStrong } },
+                '🧠 ' + t('stem.papertrail.coach_title', 'Offline Financial Literacy Coach (Deterministic Socratic Review)')),
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
+                h('span', {
+                  style: {
+                    fontSize: 11, fontWeight: 900, padding: '3px 9px', borderRadius: 999,
+                    background: coachReport.statusBand === 'strong' ? pal.safeBg : (coachReport.statusBand === 'building' ? pal.watchBg : pal.dangerBg),
+                    color: coachReport.statusBand === 'strong' ? pal.safeText : (coachReport.statusBand === 'building' ? pal.watchText : pal.dangerText),
+                    border: '1px solid ' + (coachReport.statusBand === 'strong' ? pal.safeBorder : (coachReport.statusBand === 'building' ? pal.watchBorder : pal.dangerBorder))
+                  }
+                }, t('stem.papertrail.resilience_lbl', 'Resilience') + ': ' + coachReport.healthScore + '/100'),
+                renderSpeakBtn(
+                  'Offline Financial Coach. Resilience score ' + coachReport.healthScore + ' out of 100. Debt to income ' + coachReport.debtToIncomePct + ' percent. ' + (coachReport.socraticSteps[0] ? coachReport.socraticSteps[0].nextStep : ''),
+                  t('stem.papertrail.read_coach_aria', 'Read offline financial coach feedback aloud')
+                )
+              )
+            ),
+
+            // 4 quantitative telemetry cards
+            h('div', { className: 'allo-pt-grid-2', style: { marginBottom: 12 } },
+              h('div', { className: 'allo-pt-surface', style: { borderRadius: 10, padding: 10, background: pal.panelAlt, border: '1px solid ' + pal.borderSoft } },
+                h('div', { style: { fontSize: 11, fontWeight: 800, color: pal.muted } }, t('stem.papertrail.metric_dti', 'Planned Debt-to-Income (Gross)')),
+                h('div', { style: { fontSize: 15, fontWeight: 900, color: pal.textStrong } }, coachReport.debtToIncomePct.toFixed(1) + '% (' + fmtUsd(coachReport.plannedDebtPayment) + '/mo)')
+              ),
+              h('div', { className: 'allo-pt-surface', style: { borderRadius: 10, padding: 10, background: pal.panelAlt, border: '1px solid ' + pal.borderSoft } },
+                h('div', { style: { fontSize: 11, fontWeight: 800, color: pal.muted } }, t('stem.papertrail.metric_drag', 'Active APR Interest Drag')),
+                h('div', { style: { fontSize: 15, fontWeight: 900, color: pal.textStrong } }, fmtUsd(coachReport.annualInterestDrag) + '/yr · ' + t('stem.papertrail.top_apr', 'Peak') + ' ' + coachReport.highestApr.toFixed(1) + '%')
+              ),
+              h('div', { className: 'allo-pt-surface', style: { borderRadius: 10, padding: 10, background: pal.panelAlt, border: '1px solid ' + pal.borderSoft } },
+                h('div', { style: { fontSize: 11, fontWeight: 800, color: pal.muted } }, t('stem.papertrail.metric_tax', 'Effective vs Marginal Federal Rate')),
+                h('div', { style: { fontSize: 15, fontWeight: 900, color: pal.textStrong } }, coachReport.effectiveFederalRatePct.toFixed(1) + '% vs ' + coachReport.marginalRatePct.toFixed(0) + '% (' + coachReport.bracketGapPct.toFixed(1) + ' pt gap)')
+              ),
+              h('div', { className: 'allo-pt-surface', style: { borderRadius: 10, padding: 10, background: pal.panelAlt, border: '1px solid ' + pal.borderSoft } },
+                h('div', { style: { fontSize: 11, fontWeight: 800, color: pal.muted } }, t('stem.papertrail.metric_runway', 'Emergency Runway')),
+                h('div', { style: { fontSize: 15, fontWeight: 900, color: pal.textStrong } }, coachReport.emergencyRunwayMonths + ' mo · ' + (coachReport.shockCovered ? t('stem.papertrail.shock_ok', 'Shock covered') : t('stem.papertrail.shock_gap', 'Gap exposed')))
+              )
+            ),
+
+            // Tailored Socratic Next Steps
+            h('ul', { style: { listStyle: 'none', padding: 0, margin: '0 0 12px', display: 'flex', flexDirection: 'column', gap: 8 } },
+              coachReport.socraticSteps.map(function(step, si) {
+                return h('li', {
+                  key: step.topic + '_' + si,
+                  className: 'allo-pt-surface',
+                  style: { borderRadius: 10, padding: 10, background: pal.card, border: '1px solid ' + pal.borderSoft }
+                },
+                  h('div', { style: { fontSize: 11.5, fontWeight: 900, textTransform: 'uppercase', color: pal.accent, marginBottom: 3 } }, step.topic),
+                  h('div', { style: { fontSize: 12.5, fontWeight: 700, color: pal.textStrong, lineHeight: 1.45, marginBottom: 4 } }, step.question),
+                  h('div', { style: { fontSize: 12, color: pal.muted, lineHeight: 1.45 } }, h('strong', { style: { color: pal.textStrong } }, t('stem.papertrail.next_step_lbl', 'Concrete next step: ')), step.nextStep)
+                );
+              })
+            ),
+
+            // Fictional Action-Plan Reflection Note (PII-guarded + 4-layer Crisis Screened)
+            h('div', { style: { marginTop: 10, marginBottom: 8 } },
+              h('label', { htmlFor: 'allo-pt-fin-note', style: { display: 'block', fontSize: 12.5, fontWeight: 800, color: pal.textStrong, marginBottom: 4 } },
+                t('stem.papertrail.fin_note_lbl', 'Sam Rivera Financial Next-Step Note (practice only — no real account numbers)')),
+              h('textarea', {
+                id: 'allo-pt-fin-note',
+                className: 'allo-pt-textarea',
+                value: st.finNote,
+                onChange: function(e) { updateFinNote(e && e.target ? e.target.value : ''); },
+                placeholder: t('stem.papertrail.fin_note_ph', 'Example: Build a 1-month emergency buffer first, then send $100/mo extra toward the highest-APR credit card.'),
+                style: { background: pal.panelAlt, border: '1px solid ' + pal.border, color: pal.textStrong }
+              })
+            ),
+            renderCrisisBanner(finNoteSafety),
+            finNotePii.hasPII ? h('div', {
+              role: 'alert',
+              className: 'allo-pt-surface',
+              style: { marginTop: 8, borderRadius: 10, padding: '9px 11px', background: pal.dangerBg, border: '2px solid ' + pal.dangerBorder, color: pal.textStrong, fontSize: 12.5 }
+            }, h('strong', { style: { color: pal.dangerText } }, '🛑 ' + finNotePii.summary)) : null
+          )
           )
         );
       }

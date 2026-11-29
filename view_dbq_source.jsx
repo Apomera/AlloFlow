@@ -403,6 +403,7 @@ function DbqView(props) {
         }
         u.rate = window.__alloPlaybackRate || 1;
         u.volume = Number.isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
+        if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) { finished(); return; }
         u.onend = finished;
         u.onerror = finished;
         window.speechSynthesis.speak(u);
@@ -882,6 +883,7 @@ function DbqView(props) {
                     }
                     u.rate = window.__alloPlaybackRate || 1;
                     u.volume = Number.isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
+                    if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) { finished(); return; }
                     u.onend = finished;
                     u.onerror = finished;
                     window.speechSynthesis.speak(u);

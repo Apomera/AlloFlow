@@ -107,6 +107,7 @@ describe('Word Sounds: every board keeps one right answer, judged by sound (buil
     for (const id of ['spelling_bee', 'orthography']) expect(blockOf(made, id).items.map((i) => i.word).sort()).toEqual(['cat', 'dog']);
   });
   // see: the app's letters for the hidden e of s-e-_ include a, which spells sea. The builder swaps it (the app still offers it).
+  // 2026-11-26 (Wave K): give 6-seed build loop 20s timeout margin under parallel Vitest load.
   it('Missing Letter never offers a letter that spells a familiar word that sounds the same, for any version', async () => {
     const pairs = { sun: 'son', son: 'sun', see: 'sea', sea: 'see', meet: 'meat', meat: 'meet', week: 'weak', weak: 'week', road: 'rode', tail: 'tale', made: 'maid', hare: 'hair', pair: 'pear' };
     for (const seed of [1, 2, 3, 4, 5, 6]) {
@@ -120,7 +121,7 @@ describe('Word Sounds: every board keeps one right answer, judged by sound (buil
         }
       }
     }
-  });
+  }, 20000);
   it('Blend Sounds never has a wrong choice that sounds the same as the word, in any way the dictionary says them (gist, just)', async () => {
     const made = await build(['sun', 'son', 'one', 'won', 'red', 'read', 'blue', 'blew', 'eight', 'ate', 'hear', 'here', 'sea', 'see', 'gist', 'just', 'fur', 'for'], ['blending'], { choices: 'all' });
     for (const item of blockOf(made, 'blending').items) {

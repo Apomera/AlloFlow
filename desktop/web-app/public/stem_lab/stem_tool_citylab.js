@@ -11228,7 +11228,7 @@
                           type: 'button',
                           'aria-pressed': onL ? 'true' : 'false',
                           onClick: function () { chooseLens(lid); },
-                          className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-colors',
+                          className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-colors motion-reduce:transition-none',
                           style: {
                             minHeight: '44px',
                             background: onL ? (onDark ? '#facc15' : '#1f5eb0') : panelBg,

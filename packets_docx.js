@@ -25,8 +25,36 @@
 
   var PAGE_W = 12240; // 8.5 in (US Letter) in twips
   var PAGE_H = 15840; // 11 in in twips
+  var PAGE_SIZES = {
+    letter: { name: 'letter', width: 12240, height: 15840 },
+    a4: { name: 'a4', width: 11906, height: 16838 }
+  };
+  var FONT_FAMILIES = {
+    arial: 'Arial',
+    lexend: 'Lexend',
+    atkinson: 'Atkinson Hyperlegible',
+    'atkinson hyperlegible': 'Atkinson Hyperlegible',
+    'atkinson-hyperlegible': 'Atkinson Hyperlegible',
+    opendyslexic: 'OpenDyslexic',
+    'open dyslexic': 'OpenDyslexic',
+    'open-dyslexic': 'OpenDyslexic',
+    verdana: 'Verdana',
+    andika: 'Andika'
+  };
   var KEY_NOTICE = 'For the teacher \u2014 keep apart from the student copy';
   var FRIENDLY_SOUND = { oo_short: 'short oo', dh: 'th (this)', zh: 'zh', schwa: 'uh' };
+  var WS_NO_SYLLABLES = { missing_letter: 1, word_scramble: 1, letter_tracing: 1, mapping: 1, syllable_counting: 1 };
+  var WS_READ_ALOUD_ACTS = {
+    counting: 1,
+    isolation: 1,
+    segmentation: 1,
+    syllable_counting: 1,
+    blending: 1,
+    syllable_blending: 1,
+    orthography: 1,
+    spelling_bee: 1,
+    mapping: 1
+  };
 
   // Density profiles: font sizes in half-points (20 = 10pt, 22 = 11pt, 27 = 13.5pt), spacing in twips.
   var DENSITY = {
@@ -103,6 +131,133 @@
     if (key === 'compact' || key === 'tight') return DENSITY.compact;
     if (key === 'primary' || key === 'large' || key === 'k1') return DENSITY.primary;
     return DENSITY.standard;
+  }
+
+  function resolvePageSize(model, opts) {
+    var raw = (opts && opts.pageSize != null) ? opts.pageSize : (model && model.pageSize != null ? model.pageSize : 'letter');
+    var key = String(raw == null ? 'letter' : raw).trim().toLowerCase();
+    if (key === 'a4') return PAGE_SIZES.a4;
+    return PAGE_SIZES.letter;
+  }
+
+  function resolveFontFamily(model, opts) {
+    var raw = (opts && (opts.fontFamily || opts.font)) || (model && (model.fontFamily || model.font)) || 'Arial';
+    var clean = String(raw == null ? 'Arial' : raw).trim();
+    if (!clean) return 'Arial';
+    var key = clean.toLowerCase().replace(/\s+/g, ' ');
+    if (Object.prototype.hasOwnProperty.call(FONT_FAMILIES, key)) return FONT_FAMILIES[key];
+    if (/^[A-Za-z0-9][A-Za-z0-9 \-]{0,47}$/.test(clean)) return clean;
+    return 'Arial';
+  }
+
+  function extractImageUri(val) {
+    if (!val) return '';
+    if (typeof val === 'string') return val.trim();
+    if (typeof val === 'object') {
+      var cand = val.uri || val.pictureUri || val.imgUri || val.dataUri || val.src || '';
+      return typeof cand === 'string' ? cand.trim() : '';
+    }
+    return '';
+  }
+
+  function lookupSyllables(word, syllablesSrc) {
+    var src = syllablesSrc || (root && root.AlloModules && root.AlloModules.SyllableTableEn) || null;
+    if (!src) return null;
+    var w = String(word || '');
+    var lower = w.toLowerCase();
+    var found = null;
+    try {
+      if (typeof src === 'function') found = src(lower);
+      else if (typeof src.lookup === 'function') found = src.lookup(lower);
+      else if (typeof src === 'object' && Object.prototype.hasOwnProperty.call(src, lower)) found = src[lower];
+    } catch (_) { found = null; }
+    if (!found) return null;
+    if (typeof found === 'string') {
+      var splitStr = found.split('\u00b7').filter(Boolean);
+      if (splitStr.length >= 2 && splitStr.join('').toLowerCase() === lower) {
+        var outStr = [];
+        var posStr = 0;
+        for (var si = 0; si < splitStr.length; si++) {
+          outStr.push(w.slice(posStr, posStr + splitStr[si].length));
+          posStr += splitStr[si].length;
+        }
+        return outStr;
+      }
+      return null;
+    }
+    var parts = Array.isArray(found) ? found : (!found.check && Array.isArray(found.parts) ? found.parts : null);
+    if (!parts || parts.length < 2 || parts.join('').length !== w.length) return null;
+    var out = [];
+    var pos = 0;
+    for (var i = 0; i < parts.length; i++) {
+      out.push(w.slice(pos, pos + parts[i].length));
+      pos += parts[i].length;
+    }
+    return out;
+  }
+
+  function formatSyllableText(text, enabled, syllablesSrc, formatWordFn, lang) {
+    var str = String(text == null ? '' : text);
+    if (!enabled || !str) return str;
+    if (typeof formatWordFn === 'function') {
+      try {
+        var formatted = formatWordFn(str);
+        if (typeof formatted === 'string') return formatted;
+      } catch (_) {}
+    }
+    var cleanLang = String(lang || 'en').trim().toLowerCase();
+    if (cleanLang === 'es' && root && root.AlloPacketReadAlong
+      && typeof root.AlloPacketReadAlong.syllableText === 'function'
+      && typeof root.AlloPacketReadAlong.syllabifySpanish === 'function') {
+      try {
+        var esOut = root.AlloPacketReadAlong.syllableText(str, root.AlloPacketReadAlong.syllabifySpanish, { spanish: true });
+        if (esOut) return esOut;
+      } catch (_) {}
+    }
+    var src = syllablesSrc || (root && root.AlloModules && root.AlloModules.SyllableTableEn) || null;
+    if (!src) return str;
+    return str.replace(/[A-Za-z]+/g, function (tok) {
+      var parts = tok.length >= 4 ? lookupSyllables(tok, src) : null;
+      return (parts && parts.length > 1) ? parts.join('\u00b7') : tok;
+    });
+  }
+
+  function boldStartRunsXml(text, runOpt, enabled) {
+    var str = String(text == null ? '' : text);
+    var baseOpt = runOpt || {};
+    if (!enabled || !str) return [rXml(str, baseOpt)];
+    var re = /[A-Za-z\u00C0-\u024F\u00b7]+/g;
+    var m;
+    var last = 0;
+    var runs = [];
+    while ((m = re.exec(str))) {
+      if (m.index > last) {
+        runs.push(rXml(str.slice(last, m.index), baseOpt));
+      }
+      var tok = m[0];
+      var plainLen = tok.replace(/\u00b7/g, '').length;
+      if (plainLen < 2) {
+        runs.push(rXml(tok, baseOpt));
+      } else {
+        var targetLetters = plainLen <= 3 ? Math.max(1, plainLen - 1) : Math.ceil(plainLen * 0.45);
+        var seen = 0;
+        var cutIdx = 0;
+        for (var ci = 0; ci < tok.length; ci++) {
+          if (tok.charAt(ci) !== '\u00b7') seen++;
+          cutIdx = ci + 1;
+          if (seen >= targetLetters) break;
+        }
+        runs.push(rXml(tok.slice(0, cutIdx), Object.assign({}, baseOpt, { bold: true })));
+        if (cutIdx < tok.length) {
+          runs.push(rXml(tok.slice(cutIdx), Object.assign({}, baseOpt, { bold: false })));
+        }
+      }
+      last = m.index + tok.length;
+    }
+    if (last < str.length) {
+      runs.push(rXml(str.slice(last), baseOpt));
+    }
+    return runs.length ? runs : [rXml(str, baseOpt)];
   }
 
   function resolveZipLib(opts) {
@@ -564,6 +719,110 @@
     return out.join('');
   }
 
+  function resolveSelfReflection(model, opts) {
+    if (opts && opts.selfReflection !== undefined) return opts.selfReflection === true;
+    if (model && model.selfReflection !== undefined) return model.selfReflection === true;
+    return false;
+  }
+
+  // Optional CAST UDL Guideline 9 monochrome self-reflection footer box.
+  function buildSelfReflectionFooterXml(d, contentW) {
+    var prof = d || DENSITY.standard;
+    var width = contentW || (PAGE_W - prof.margin * 2);
+    var paras = [
+      pXml([rXml('How did this feel?', { bold: true, sz: prof.headingHp - 2, color: '000000' })], {
+        before: 15,
+        after: 50,
+        keepNext: true
+      }),
+      pXml([
+        rXml('[ ] Felt confident    [ ] Needed a little help    [ ] Want more practice', { bold: true, sz: prof.bodyHp, color: '000000' })
+      ], {
+        before: 20,
+        after: 65,
+        keepLines: true
+      }),
+      pXml([
+        rXml('One thing I noticed or want to ask: ________________________________________', { sz: prof.bodyHp, color: '000000' })
+      ], {
+        before: 20,
+        after: 20,
+        keepLines: true
+      })
+    ];
+    return pXml('', { before: 80, after: 20 }) + shadedBoxXml(paras, width, prof, {
+      shade: 'F5F5F5',
+      borderSz: 10,
+      padV: prof.cellPadV + 15,
+      padH: prof.cellPadH + 25,
+      cantSplit: true
+    });
+  }
+
+  var BILINGUAL_DIRECTIONS_COPY = {
+    frayer: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Para cada palabra, escribe la definici\u00f3n con tus propias palabras, anota caracter\u00edsticas o haz un dibujo, y escribe ejemplos y no ejemplos.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Pour chaque mot, \u00e9cris la d\u00e9finition avec tes propres mots, ajoute des caract\u00e9ristiques ou un dessin, puis donne des exemples et des contre-exemples.' },
+      zh: { heading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u8bf7\u4e3a\u6bcf\u4e2a\u8bcd\u8bed\u7528\u81ea\u5df1\u7684\u8bdd\u5199\u51fa\u91ca\u4e49\u3001\u5199\u51fa\u7279\u5f81\u6216\u753b\u56fe\uff0c\u5e76\u5199\u51fa\u4f8b\u5b50\u548c\u53cd\u4f8b\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0644\u0643\u0644 \u0643\u0644\u0645\u0629\u060c \u0627\u0643\u062a\u0628 \u0627\u0644\u062a\u0639\u0631\u064a\u0641 \u0628\u0643\u0644\u0645\u0627\u062a\u0643 \u0627\u0644\u062e\u0627\u0635\u0629\u060c \u0648\u0627\u0630\u0643\u0631 \u0627\u0644\u062e\u0635\u0627\u0626\u0635 \u0623\u0648 \u0627\u0631\u0633\u0645 \u0635\u0648\u0631\u0629\u060c \u062b\u0645 \u0627\u0643\u062a\u0628 \u0623\u0645\u062b\u0644\u0629 \u0648\u063a\u064a\u0631 \u0623\u0645\u062b\u0644\u0629.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'V\u1edbi m\u1ed7i t\u1eeb, h\u00e3y vi\u1ebft \u0111\u1ecbnh ngh\u0129a b\u1eb1ng l\u1eddi c\u1ee7a em, ghi \u0111\u1eb7c \u0111i\u1ec3m ho\u1eb7c v\u1ebd h\u00ecnh, r\u1ed3i vi\u1ebft v\u00ed d\u1ee5 v\u00e0 ph\u1ea3n v\u00ed d\u1ee5.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Para cada palavra, escreva a defini\u00e7\u00e3o com suas pr\u00f3prias palavras, anote caracter\u00edsticas ou fa\u00e7a um desenho, e escreva exemplos e n\u00e3o exemplos.' }
+    },
+    cornell: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa la columna izquierda para palabras clave y preguntas, la derecha para tus notas y evidencia del texto, y escribe un resumen corto al final.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Utilise la colonne de gauche pour les mots cl\u00e9s et questions, la colonne de droite pour tes notes et preuves du texte, puis \u00e9cris un court r\u00e9sum\u00e9 en bas.' },
+      zh: { heading: '\u7b14\u8bb0\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u5de6\u680f\u5199\u5173\u952e\u8bcd\u548c\u95ee\u9898\uff0c\u53f3\u680f\u5199\u7b14\u8bb0\u548c\u6587\u672c\u8bc1\u636e\uff0c\u6700\u540e\u5728\u5e95\u90e8\u5199\u4e00\u6bb5\u7b80\u77ed\u603b\u7ed3\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0639\u0645\u0648\u062f \u0627\u0644\u0623\u064a\u0633\u0631 \u0644\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0627\u062d\u064a\u0629 \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629\u060c \u0648\u0627\u0644\u0639\u0645\u0648\u062f \u0627\u0644\u0623\u064a\u0645\u0646 \u0644\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0648\u0627\u0644\u0623\u062f\u0644\u0629 \u0645\u0646 \u0627\u0644\u0646\u0635\u060c \u062b\u0645 \u0627\u0643\u062a\u0628 \u0645\u0644\u062e\u0635\u064b\u0627 \u0642\u0635\u064a\u0631\u064b\u0627 \u0641\u064a \u0627\u0644\u0623\u0633\u0641\u0644.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'D\u00f9ng c\u1ed9t b\u00ean tr\u00e1i cho t\u1eeb kh\u00f3a v\u00e0 c\u00e2u h\u1ecfi, c\u1ed9t b\u00ean ph\u1ea3i cho ghi ch\u00fa v\u00e0 b\u1eb1ng ch\u1ee9ng t\u1eeb b\u00e0i \u0111\u1ecdc, v\u00e0 vi\u1ebft t\u00f3m t\u1eaft ng\u1eafn \u1edf ph\u00eda d\u01b0\u1edbi.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Use a coluna da esquerda para palavras-chave e perguntas, a da direita para anota\u00e7\u00f5es e evid\u00eancias do texto, e escreva um resumo curto no final.' }
+    },
+    cer: {
+      es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Anota tus datos y observaciones en la tabla. Luego escribe una afirmaci\u00f3n clara, ap\u00f3yala con evidencia num\u00e9rica y explica tu razonamiento.' },
+      fr: { heading: 'Consignes (Fran\u00e7ais)', text: 'Note tes donn\u00e9es et observations dans le tableau. R\u00e9dige ensuite une affirmation claire, cite tes preuves et explique ton raisonnement.' },
+      zh: { heading: '\u5b9e\u9a8c\u62a5\u544a\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', text: '\u5728\u8868\u683c\u4e2d\u8bb0\u5f55\u5b9e\u9a8c\u6570\u636e\u548c\u89c2\u5bdf\u7ed3\u679c\uff0c\u7136\u540e\u5199\u51fa\u89c2\u70b9\u3001\u6570\u636e\u8bc1\u636e\u548c\u63a8\u7406\u89e3\u91ca\u3002' },
+      ar: { headingEn: 'Directions (Arabic)', heading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', text: '\u0633\u062c\u0644 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0641\u064a \u0627\u0644\u062c\u062f\u0648\u0644\u060c \u062b\u0645 \u0627\u0643\u062a\u0628 \u0627\u062f\u0639\u0627\u0621\u064b \u0648\u0627\u0636\u062d\u064b\u0627 \u0648\u0627\u062f\u0639\u0645\u0647 \u0628\u0627\u0644\u0623\u062f\u0644\u0629 \u0648\u0627\u0634\u0631\u062d \u0627\u0644\u062a\u0639\u0644\u064a\u0644.' },
+      vi: { heading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', text: 'Ghi l\u1ea1i d\u1eef li\u1ec7u v\u00e0 quan s\u00e1t v\u00e0o b\u1ea3ng. Sau \u0111\u00f3 vi\u1ebft nh\u1eadn \u0111\u1ecbnh r\u00f5 r\u00e0ng, n\u00eau b\u1eb1ng ch\u1ee9ng s\u1ed1 li\u1ec7u v\u00e0 gi\u1ea3i th\u00edch l\u00fd do.' },
+      pt: { heading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', text: 'Registre seus dados e observa\u00e7\u00f5es na tabela. Depois escreva uma afirma\u00e7\u00e3o clara, apresente as evid\u00eancias e explique seu racioc\u00ednio.' }
+    }
+  };
+
+  function resolveBilingualLang(model, opts) {
+    var raw = (opts && opts.bilingualLang !== undefined)
+      ? opts.bilingualLang
+      : ((model && model.bilingualLang !== undefined)
+        ? model.bilingualLang
+        : ((model && Array.isArray(model.homeLanguages) && model.homeLanguages[0]) || ''));
+    var code = String(raw == null ? '' : raw).trim().toLowerCase().split(/[-_]/)[0];
+    return (code === 'es' || code === 'fr' || code === 'zh' || code === 'ar' || code === 'vi' || code === 'pt') ? code : '';
+  }
+
+  function buildBilingualDirectionsBoxXml(langCode, kind, d, contentW) {
+    var bank = BILINGUAL_DIRECTIONS_COPY[kind] || BILINGUAL_DIRECTIONS_COPY.frayer;
+    if (!langCode || !Object.prototype.hasOwnProperty.call(bank, langCode)) return '';
+    var copy = bank[langCode];
+    var rtl = isRtlLang(langCode);
+    var align = rtl ? 'right' : 'left';
+    var paras = [];
+    if (rtl && copy.headingEn) {
+      paras.push(pXml([
+        rXml(copy.headingEn, { bold: true, sz: Math.max(16, d.smallHp - 1), color: '333333' })
+      ], { before: 10, after: 15, align: 'left', keepNext: true }));
+    }
+    paras.push(pXml([
+      rXml(copy.heading, { bold: true, sz: d.bodyHp, color: '000000', rtl: rtl })
+    ], { before: rtl ? 0 : 15, after: 30, bidi: rtl, align: align, keepNext: true }));
+    paras.push(pXml([
+      rXml(copy.text, { sz: d.smallHp, color: '222222', rtl: rtl })
+    ], { before: 10, after: 15, bidi: rtl, align: align, keepLines: true }));
+    return pXml('', { before: 40, after: 15 }) + shadedBoxXml(paras, contentW, d, {
+      shade: 'F5F5F5',
+      borderSz: 8,
+      padV: d.cellPadV + 10,
+      padH: d.cellPadH + 20,
+      cantSplit: true
+    });
+  }
+
   function answerKeyXml(headingText, keySections, d, contentW) {
     if (!keySections || !keySections.length) return '';
     var out = [];
@@ -604,14 +863,30 @@
     return out.join('');
   }
 
-  function soundBoxesTableXml(count, d, contentW) {
-    var n = Math.max(1, Math.min(12, Math.floor(Number(count) || 3)));
-    var boxW = Math.min(d.boxWidth, Math.floor((contentW - 400) / n));
+  function soundBoxesTableXml(count, d, contentW, spans) {
+    var cleanSpans = null;
+    if (Array.isArray(spans) && spans.length) {
+      cleanSpans = spans.slice(0, 12).map(function (s) {
+        return Math.max(1, Math.min(4, Math.floor(Number(s) || 1)));
+      });
+    }
     var widths = [];
     var cells = [];
-    for (var i = 0; i < n; i++) {
-      widths.push(boxW);
-      cells.push(cellXml(pXml('', { before: 0, after: 0, align: 'center' }), boxW, { vAlign: 'center', padV: 40, padH: 40 }));
+    if (cleanSpans && cleanSpans.length) {
+      var totalUnits = cleanSpans.reduce(function (a, b) { return a + b; }, 0);
+      var unitW = Math.min(d.boxWidth, Math.floor((contentW - 400) / Math.max(1, totalUnits)));
+      for (var si = 0; si < cleanSpans.length; si++) {
+        var w = Math.max(240, Math.round(unitW * cleanSpans[si]));
+        widths.push(w);
+        cells.push(cellXml(pXml('', { before: 0, after: 0, align: 'center' }), w, { vAlign: 'center', padV: 40, padH: 40 }));
+      }
+    } else {
+      var n = Math.max(1, Math.min(12, Math.floor(Number(count) || 3)));
+      var boxW = Math.min(d.boxWidth, Math.floor((contentW - 400) / n));
+      for (var i = 0; i < n; i++) {
+        widths.push(boxW);
+        cells.push(cellXml(pXml('', { before: 0, after: 0, align: 'center' }), boxW, { vAlign: 'center', padV: 40, padH: 40 }));
+      }
     }
     return tableXml(widths, [rowXml(cells, { cantSplit: true, height: d.boxHeight, hRule: 'atLeast' })], {
       borders: 'w:val="single" w:sz="12" w:space="0" w:color="000000"',
@@ -644,13 +919,14 @@
   // ---------------------------------------------------------------------------
   // OOXML Package Assembly (5 parts -> AlloPacketZip)
   // ---------------------------------------------------------------------------
-  function buildStylesXml(d) {
+  function buildStylesXml(d, fontFamily) {
+    var fn = xmlEsc(fontFamily || 'Arial');
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
       + '<w:styles xmlns:w="' + NS_W + '">\n'
       + '  <w:docDefaults>\n'
       + '    <w:rPrDefault>\n'
       + '      <w:rPr>\n'
-      + '        <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>\n'
+      + '        <w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + fn + '"/>\n'
       + '        <w:color w:val="000000"/>\n'
       + '        <w:sz w:val="' + d.bodyHp + '"/>\n'
       + '        <w:szCs w:val="' + d.bodyHp + '"/>\n'
@@ -666,7 +942,7 @@
       + '    <w:name w:val="Normal"/>\n'
       + '    <w:qFormat/>\n'
       + '    <w:pPr><w:spacing w:after="' + d.paraAfter + '" w:line="' + d.lineTw + '" w:lineRule="auto"/></w:pPr>\n'
-      + '    <w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="000000"/><w:sz w:val="' + d.bodyHp + '"/><w:szCs w:val="' + d.bodyHp + '"/></w:rPr>\n'
+      + '    <w:rPr><w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + fn + '"/><w:color w:val="000000"/><w:sz w:val="' + d.bodyHp + '"/><w:szCs w:val="' + d.bodyHp + '"/></w:rPr>\n'
       + '  </w:style>\n'
       + '  <w:style w:type="paragraph" w:styleId="Title">\n'
       + '    <w:name w:val="Title"/>\n'
@@ -1024,12 +1300,32 @@
         cloned.choices = cloned.choices.map(function (ch) {
           if (!ch || typeof ch !== 'object') return ch;
           var cClone = Object.assign({}, ch);
-          if (typeof cClone.pictureUri === 'string' && isSvgDataUri(cClone.pictureUri)) {
-            queueRaster(cClone.pictureUri, function (pngUri) {
-              cClone.pictureUri = pngUri;
-            });
-          }
+          URI_KEYS.forEach(function (k) {
+            if (typeof cClone[k] === 'string' && isSvgDataUri(cClone[k])) {
+              var cWord = String(cClone.text || cClone.word || cClone.label || '').toLowerCase();
+              queueRaster(cClone[k], function (pngUri) {
+                cClone[k] = pngUri;
+                if (cWord) wordUriMap[cWord] = pngUri;
+              });
+            }
+          });
           return cClone;
+        });
+      }
+      if (Array.isArray(cloned.chips)) {
+        cloned.chips = cloned.chips.map(function (ch) {
+          if (!ch || typeof ch !== 'object') return ch;
+          var chClone = Object.assign({}, ch);
+          URI_KEYS.forEach(function (k) {
+            if (typeof chClone[k] === 'string' && isSvgDataUri(chClone[k])) {
+              var chWord = String(chClone.text || chClone.word || chClone.label || '').toLowerCase();
+              queueRaster(chClone[k], function (pngUri) {
+                chClone[k] = pngUri;
+                if (chWord) wordUriMap[chWord] = pngUri;
+              });
+            }
+          });
+          return chClone;
         });
       }
       return cloned;
@@ -1052,6 +1348,18 @@
     }
     if (Array.isArray(out.items)) {
       out.items = out.items.map(function (it) { return cloneAndQueueObj(it); });
+    }
+    if (Array.isArray(out.pool)) {
+      out.pool = out.pool.map(function (it) { return cloneAndQueueObj(it); });
+    }
+    if (Array.isArray(out.symbols)) {
+      out.symbols = out.symbols.map(function (it) { return cloneAndQueueObj(it); });
+    }
+    if (Array.isArray(out.ranItems)) {
+      out.ranItems = out.ranItems.map(function (it) { return cloneAndQueueObj(it); });
+    }
+    if (Array.isArray(out.words)) {
+      out.words = out.words.map(function (it) { return cloneAndQueueObj(it, it && it.word); });
     }
     if (out.images && typeof out.images === 'object') {
       if (Array.isArray(out.images)) {
@@ -1089,8 +1397,31 @@
             var iClone = Object.assign({}, it);
             if (!iClone.pictureUri && typeof model.pictureFor === 'function' && iClone.word) {
               var fromFn = '';
-              try { fromFn = model.pictureFor(iClone.word); } catch (_) { fromFn = ''; }
-              if (typeof fromFn === 'string' && fromFn) iClone.pictureUri = fromFn;
+              try { fromFn = extractImageUri(model.pictureFor(iClone.word)); } catch (_) { fromFn = ''; }
+              if (fromFn) iClone.pictureUri = fromFn;
+            }
+            if (typeof model.pictureFor === 'function') {
+              var queueWord = function (w) {
+                var cleanW = String(w || '').trim();
+                var lowW = cleanW.toLowerCase();
+                if (!cleanW || Object.prototype.hasOwnProperty.call(wordUriMap, lowW)) return;
+                var wUri = '';
+                try { wUri = extractImageUri(model.pictureFor(cleanW)); } catch (_) { wUri = ''; }
+                if (wUri && isSvgDataUri(wUri)) {
+                  queueRaster(wUri, function (pngUri) { wordUriMap[lowW] = pngUri; });
+                } else if (wUri && isRasterDataUri(wUri)) {
+                  wordUriMap[lowW] = wUri;
+                }
+              };
+              if (sec.activity === 'rhyming' && Array.isArray(iClone.choices)) {
+                iClone.choices.forEach(function (c) { queueWord(choiceText(c)); });
+              } else if (sec.activity === 'sound_sort' && Array.isArray(iClone.chips)) {
+                iClone.chips.forEach(function (c) { queueWord(choiceText(c)); });
+              } else if (sec.activity === 'sentence_match') {
+                (Array.isArray(iClone.choices) ? iClone.choices : []).forEach(function (c) { queueWord(choiceText(c)); });
+                (Array.isArray(iClone.sequence) ? iClone.sequence : []).forEach(function (c) { queueWord(choiceText(c)); });
+                (Array.isArray(iClone.extras) ? iClone.extras : []).forEach(function (c) { queueWord(choiceText(c)); });
+              }
             }
             return cloneAndQueueObj(iClone, iClone.word);
           });
@@ -1161,28 +1492,31 @@
       + '</Relationships>\n';
   }
 
-  function buildDocumentXml(bodyXml, marginTw) {
+  function buildDocumentXml(bodyXml, marginTw, pageSize) {
     var m = Math.round(marginTw || 1008);
+    var pg = pageSize && pageSize.width && pageSize.height ? pageSize : PAGE_SIZES.letter;
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
       + '<w:document xmlns:w="' + NS_W + '" xmlns:r="' + NS_R + '" xmlns:wp="' + NS_WP + '" xmlns:a="' + NS_A + '" xmlns:pic="' + NS_PIC + '">\n'
       + '  <w:body>\n'
       + bodyXml + '\n'
       + '    <w:sectPr>\n'
-      + '      <w:pgSz w:w="' + PAGE_W + '" w:h="' + PAGE_H + '"/>\n'
+      + '      <w:pgSz w:w="' + Math.round(pg.width) + '" w:h="' + Math.round(pg.height) + '"/>\n'
       + '      <w:pgMar w:top="' + m + '" w:right="' + m + '" w:bottom="' + m + '" w:left="' + m + '" w:header="720" w:footer="720" w:gutter="0"/>\n'
       + '    </w:sectPr>\n'
       + '  </w:body>\n'
       + '</w:document>\n';
   }
 
-  function packageDocx(bodyXml, d, filename, opts, imgReg) {
+  function packageDocx(bodyXml, d, filename, opts, imgReg, pageCfg) {
     var zipLib = resolveZipLib(opts);
     var zip = zipLib.create();
+    var pg = (pageCfg && pageCfg.pageSize) || resolvePageSize(null, opts);
+    var fontFamily = (pageCfg && pageCfg.fontFamily) || resolveFontFamily(null, opts);
     zip.add('[Content_Types].xml', buildContentTypesXml(imgReg));
     zip.add('_rels/.rels', buildPackageRelsXml());
     zip.add('word/_rels/document.xml.rels', buildDocumentRelsXml(imgReg));
-    zip.add('word/styles.xml', buildStylesXml(d));
-    zip.add('word/document.xml', buildDocumentXml(bodyXml, d.margin));
+    zip.add('word/styles.xml', buildStylesXml(d, fontFamily));
+    zip.add('word/document.xml', buildDocumentXml(bodyXml, d.margin, pg));
     if (imgReg) {
       imgReg.list().forEach(function (im) {
         zip.add(im.zipPath, im.bytes);
@@ -1308,14 +1642,49 @@
     if (act === 'decoding') return word;
     if (act === 'read_sentence') return String(it.answer || word) + ' \u2014 "' + String(it.before || '') + String(it.answer || word) + String(it.after || '') + '"';
     if (act === 'read_passage') return String(it.answer || word) + ' (Fluency reading check)';
+    if (act === 'sentence_match') {
+      var smSent = String(it.sentence || it.prompt || (it.item && it.item.sentence) || word);
+      var smSeq = Array.isArray(it.sequence) && it.sequence.length
+        ? it.sequence.map(function (w, i) { return (i + 1) + '. ' + choiceText(w); }).join(', ')
+        : String(it.answer || '');
+      return smSent + (smSeq ? ' \u2014 Order: ' + smSeq : '');
+    }
     return String(it.answer || word || it.prompt || '');
+  }
+
+  function wsReadAloudLine(act, it) {
+    var word = String((it && it.word) || '');
+    if (act === 'blending') {
+      var bSounds = Array.isArray(it.sounds) && it.sounds.length
+        ? it.sounds.map(function (s) { return soundLabel(choiceText(s)); }).join(' \u00b7 ')
+        : word;
+      return 'Say sounds: ' + bSounds + (word ? '  (word: ' + word + ')' : '');
+    }
+    if (act === 'syllable_blending') {
+      var sbParts = Array.isArray(it.syllables) && it.syllables.length
+        ? it.syllables.map(choiceText).join(' \u00b7 ')
+        : word;
+      return 'Say parts: ' + sbParts + (word ? '  (word: ' + word + ')' : '');
+    }
+    if (act === 'isolation') {
+      return 'Say word: "' + word + '" (ask for ' + String(it.positionName || 'target') + ' sound)';
+    }
+    if (act === 'orthography' || act === 'spelling_bee') {
+      return 'Read aloud for spelling: "' + word + '"';
+    }
+    if (act === 'mapping') {
+      return 'Say word for sound boxes: "' + word + '"';
+    }
+    return 'Say word: "' + word + '"';
   }
 
   function buildWordSoundsDocx(model, opts) {
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = resolveDensity(o.density || m.density);
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || m.title || 'Word Sounds Activity Worksheet').trim() || 'Word Sounds Activity Worksheet';
     var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var headerFields = o.headerFields || m.headerFields || {};
@@ -1326,25 +1695,60 @@
     var showListeningWords = o.showListeningWords !== undefined ? !!o.showListeningWords
       : (o.listeningWords !== undefined ? !!o.listeningWords
         : (m.showListeningWords !== undefined ? !!m.showListeningWords : false));
+    var teacherReadAloud = o.teacherReadAloud !== undefined ? !!o.teacherReadAloud
+      : (m.teacherReadAloud !== undefined ? !!m.teacherReadAloud : true);
+    var formatWordFn = typeof o.formatWord === 'function' ? o.formatWord
+      : (typeof m.formatWord === 'function' ? m.formatWord : null);
+    var syllablesExplicit = o.syllablesOn !== undefined ? !!o.syllablesOn
+      : (o.showSyllables !== undefined ? !!o.showSyllables
+        : (o.syllables !== undefined ? !!o.syllables
+          : (m.syllablesOn !== undefined ? !!m.syllablesOn
+            : (m.showSyllables !== undefined ? !!m.showSyllables
+              : (m.syllables !== undefined ? !!m.syllables : undefined)))));
+    var syllablesOn = syllablesExplicit !== undefined ? syllablesExplicit : !!formatWordFn;
+    var syllablesSrc = o.syllablesSrc || o.syllableLookup || o.syllablesTable
+      || m.syllablesSrc || m.syllableLookup || m.syllablesTable
+      || (root && root.AlloModules && root.AlloModules.SyllableTableEn) || null;
+    var fmtWord = function (txt, allowSyl) {
+      return formatSyllableText(txt, syllablesOn && allowSyl !== false, syllablesSrc, formatWordFn, 'en');
+    };
+    var picturesEnabled = o.picturesOn !== undefined ? !!o.picturesOn
+      : (m.picturesOn !== undefined ? !!m.picturesOn : true);
     var hiddenSections = o.hiddenSections || m.hiddenSections || null;
     var sectionOverrides = o.sectionOverrides || m.sectionOverrides || null;
     var rawSections = Array.isArray(m.sections) ? m.sections : [];
     var imgReg = createImageRegistry();
+    var attemptedPictureInput = false;
 
-    function resolveWsItemImage(it) {
-      if (!it || typeof it !== 'object') return '';
-      var direct = it.pictureUri || it.imgUri || it.uri || '';
-      if (direct && typeof direct === 'string') return direct;
-      if (typeof m.pictureFor === 'function' && it.word) {
+    function resolveWsWordImage(word) {
+      if (!picturesEnabled || !word) return '';
+      var wStr = String(word).trim();
+      if (!wStr) return '';
+      if (typeof m.pictureFor === 'function') {
+        attemptedPictureInput = true;
         try {
-          var fromFn = m.pictureFor(it.word);
-          if (fromFn && typeof fromFn === 'string') return fromFn;
+          var fromFn = extractImageUri(m.pictureFor(wStr));
+          if (fromFn) return fromFn;
         } catch (_) {}
       }
-      if (m.images && typeof m.images === 'object' && !Array.isArray(m.images) && it.word) {
-        var fromMap = m.images[it.word] || m.images[String(it.word).toLowerCase()];
-        if (fromMap && typeof fromMap === 'string') return fromMap;
+      if (m.images && typeof m.images === 'object' && !Array.isArray(m.images)) {
+        var fromMap = extractImageUri(m.images[wStr] || m.images[wStr.toLowerCase()]);
+        if (fromMap) {
+          attemptedPictureInput = true;
+          return fromMap;
+        }
       }
+      return '';
+    }
+
+    function resolveWsItemImage(it) {
+      if (!picturesEnabled || !it || typeof it !== 'object') return '';
+      var direct = extractImageUri(it.pictureUri || it.imgUri || it.uri || it.picture);
+      if (direct) {
+        attemptedPictureInput = true;
+        return direct;
+      }
+      if (it.word) return resolveWsWordImage(it.word);
       return '';
     }
 
@@ -1357,6 +1761,7 @@
     body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
 
     var keySections = [];
+    var readAloudSections = [];
     var renderedAnySection = false;
 
     rawSections.forEach(function (sec, sIdx) {
@@ -1367,21 +1772,45 @@
       if (!visibleItems.length && !(act === 'sound_sort' && Array.isArray(sec.boards) && sec.boards.length)) return;
 
       renderedAnySection = true;
+      var allowSyl = !WS_NO_SYLLABLES[act];
       var secLabel = overrideHeading(sectionOverrides, [act, sec.id, String(sIdx)], String(sec.label || act.replace(/_/g, ' ')));
       var secDir = overrideDirections(sectionOverrides, [act, sec.id, String(sIdx)], String(sec.directions || ''));
       body.push(sectionHeadXml(secLabel, secDir, d, false));
 
       if (act === 'sound_sort') {
+        var chipPicByWord = Object.create(null);
+        visibleItems.forEach(function (it) {
+          (Array.isArray(it.chips) ? it.chips : []).forEach(function (ch) {
+            if (ch && typeof ch === 'object') {
+              var cTxt = choiceText(ch).trim();
+              var cUri = extractImageUri(ch.pictureUri || ch.imgUri || ch.uri || ch.picture);
+              if (cTxt && cUri) {
+                attemptedPictureInput = true;
+                chipPicByWord[cTxt.toLowerCase()] = cUri;
+              }
+            }
+          });
+        });
         var boards = Array.isArray(sec.boards) && sec.boards.length ? sec.boards : buildSoundSortBoardsFromItems(visibleItems);
         var sortKeyLines = [];
         boards.forEach(function (b) {
           var bankWords = Array.isArray(b.bank) ? b.bank : [];
           if (bankWords.length) {
+            var bankRuns = [rXml('Word Bank:  ', { bold: true, sz: d.bodyHp })];
+            bankWords.forEach(function (bw, bwi) {
+              if (bwi > 0) bankRuns.push(rXml('   \u2022   ', { bold: true, sz: d.bodyHp }));
+              var bwStr = choiceText(bw);
+              var bwObjUri = (bw && typeof bw === 'object') ? extractImageUri(bw.pictureUri || bw.imgUri || bw.uri || bw.picture) : '';
+              var bwUri = bwObjUri || chipPicByWord[bwStr.toLowerCase()] || (b.bankPictures && extractImageUri(b.bankPictures[bwStr] || b.bankPictures[bwStr.toLowerCase()])) || resolveWsWordImage(bwStr);
+              var bwDraw = (picturesEnabled && bwUri) ? imgReg.addImage(bwUri, 0.35, 0.35, bwStr) : null;
+              if (bwDraw) {
+                bankRuns.push(drawingRunXml(bwDraw));
+                bankRuns.push(rXml(' ', { sz: d.bodyHp }));
+              }
+              bankRuns.push(rXml(fmtWord(bwStr, true), { bold: true, sz: d.bodyHp }));
+            });
             body.push(shadedBoxXml(
-              pXml([
-                rXml('Word Bank:  ', { bold: true, sz: d.bodyHp }),
-                rXml(bankWords.join('   \u2022   '), { bold: true, sz: d.bodyHp })
-              ], { before: 20, after: 20 }),
+              pXml(bankRuns, { before: 20, after: 20 }),
               contentW,
               d,
               { shade: 'F3F4F6', borderSz: 8 }
@@ -1420,12 +1849,14 @@
       }
 
       var secKeyLines = [];
+      var secReadAloudLines = [];
+      var isReadAloudSec = !!WS_READ_ALOUD_ACTS[act];
       visibleItems.forEach(function (it, idx) {
         var n = idx + 1;
         var numRun = rXml(n + '.  ', { bold: true, sz: d.bodyHp });
         var isListeningAct = act === 'counting' || act === 'isolation' || act === 'segmentation'
           || act === 'syllable_counting' || act === 'blending' || act === 'syllable_blending';
-        var hideItemPic = act === 'blending' || act === 'syllable_blending' || act === 'decoding';
+        var hideItemPic = act === 'blending' || act === 'syllable_blending' || act === 'decoding' || act === 'sentence_match';
         var wsPicUri = hideItemPic ? '' : resolveWsItemImage(it);
         var isNeutralAlt = act === 'orthography' || act === 'spelling_bee'
           || act === 'mapping' || act === 'missing_letter' || act === 'word_scramble'
@@ -1438,12 +1869,14 @@
         var cpPrefix = cp ? [rXml(cp + '  ', { sz: d.bodyHp, color: '222222' })] : [];
 
         if (act === 'mapping') {
+          var boxSpans = Array.isArray(it.spans) && it.spans.length ? it.spans
+            : (Array.isArray(it.chipSpans) && it.chipSpans.length ? it.chipSpans : null);
           var boxCount = Number(it.soundCount) || (Array.isArray(it.phonemes) && it.phonemes.length) || String(it.word || '').length || 3;
           var mapLeadText = cp || (itemDraw ? 'Say the word and write each sound in a box:' : 'Listen to your teacher: write each sound in a box.');
           body.push(pXml(wsLead(numRun, itemDraw, [
             rXml(mapLeadText, { sz: d.bodyHp, color: '222222' })
           ]), { before: d.itemBefore, after: 50, keepNext: true }));
-          body.push(soundBoxesTableXml(boxCount, d, contentW));
+          body.push(soundBoxesTableXml(boxCount, d, contentW, boxSpans));
           if (hintsOn && Array.isArray(it.bank) && it.bank.length) {
             body.push(pXml([
               rXml('Letter bank:  ', { bold: true, sz: d.smallHp }),
@@ -1475,7 +1908,7 @@
         } else if (act === 'counting') {
           var vals = Array.isArray(it.values) && it.values.length ? it.values : ['1', '2', '3', '4', '5', '6'];
           var ctRuns = showListeningWords
-            ? cpPrefix.concat([rXml(String(it.word || ''), { bold: true, sz: d.wordHp })])
+            ? cpPrefix.concat([rXml(fmtWord(String(it.word || ''), allowSyl), { bold: true, sz: d.wordHp })])
             : cpPrefix.concat([rXml('Listen to your teacher:', { italic: true, sz: d.bodyHp, color: '222222' })]);
           body.push(pXml(wsLead(numRun, itemDraw, ctRuns), { before: d.itemBefore, after: 50, keepNext: true }));
           body.push(pXml([
@@ -1489,7 +1922,7 @@
             : (showListeningWords
               ? [
                   rXml('What is the ' + String(it.positionName || 'target') + ' sound in ', { sz: d.bodyHp }),
-                  rXml(String(it.word || ''), { bold: true, sz: d.wordHp }),
+                  rXml(fmtWord(String(it.word || ''), allowSyl), { bold: true, sz: d.wordHp }),
                   rXml('?', { sz: d.bodyHp })
                 ]
               : [
@@ -1507,7 +1940,7 @@
           var circles = [];
           for (var ci = 0; ci < slotN; ci++) circles.push('\u25CB');
           var segLead = showListeningWords
-            ? rXml(String(it.word || '') + '    ', { bold: true, sz: d.wordHp })
+            ? rXml(fmtWord(String(it.word || ''), allowSyl) + '    ', { bold: true, sz: d.wordHp })
             : rXml('Listen to your teacher:    ', { italic: true, sz: d.bodyHp, color: '222222' });
           body.push(pXml(wsLead(numRun, itemDraw, cpPrefix.concat([
             segLead,
@@ -1530,7 +1963,7 @@
           if (Array.isArray(it.choices) && it.choices.length) {
             body.push(pXml([
               rXml('Choices:  ', { bold: true, sz: d.smallHp }),
-              rXml(it.choices.map(function (c) { return '( ' + choiceText(c) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
+              rXml(it.choices.map(function (c) { return '( ' + fmtWord(choiceText(c), allowSyl) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
             ], { before: 20, after: d.itemAfter, indentLeft: 320, keepLines: true }));
           }
         } else if (act === 'rhyming') {
@@ -1538,13 +1971,25 @@
             ? [rXml(cp, { bold: true, sz: d.bodyHp })]
             : [
                 rXml('Circle the word that rhymes with ', { sz: d.bodyHp }),
-                rXml(String(it.word || ''), { bold: true, sz: d.wordHp }),
+                rXml(fmtWord(String(it.word || ''), allowSyl), { bold: true, sz: d.wordHp }),
                 rXml(':', { sz: d.bodyHp })
               ]), { before: d.itemBefore, after: 50, keepNext: true }));
           if (Array.isArray(it.choices) && it.choices.length) {
-            body.push(pXml([
-              rXml(it.choices.map(function (c) { return '( ' + choiceText(c) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
-            ], { before: 20, after: d.itemAfter, indentLeft: 320, keepLines: true }));
+            var rhRuns = [];
+            it.choices.forEach(function (c, rci) {
+              if (rci > 0) rhRuns.push(rXml('    ', { sz: d.bodyHp }));
+              var cText = choiceText(c);
+              var cObjUri = (c && typeof c === 'object') ? extractImageUri(c.pictureUri || c.imgUri || c.uri || c.picture) : '';
+              if (cObjUri) attemptedPictureInput = true;
+              var cUri = cObjUri || resolveWsWordImage(cText);
+              var cDraw = (picturesEnabled && cUri) ? imgReg.addImage(cUri, 0.4, 0.4, cText) : null;
+              if (cDraw) {
+                rhRuns.push(drawingRunXml(cDraw));
+                rhRuns.push(rXml(' ', { sz: d.bodyHp }));
+              }
+              rhRuns.push(rXml('( ' + fmtWord(cText, allowSyl) + ' )', { bold: true, sz: d.bodyHp }));
+            });
+            body.push(pXml(rhRuns, { before: 20, after: d.itemAfter, indentLeft: 320, keepLines: true }));
           }
         } else if (act === 'word_families') {
           var rime = String(it.rime || '');
@@ -1553,12 +1998,12 @@
             : [
                 rXml('Word family: ', { sz: d.bodyHp }),
                 rXml('-' + rime, { bold: true, sz: d.wordHp }),
-                rXml(it.word ? '  (like ' + it.word + ')' : '', { sz: d.bodyHp })
+                rXml(it.word ? '  (like ' + fmtWord(it.word, allowSyl) + ')' : '', { sz: d.bodyHp })
               ]), { before: d.itemBefore, after: 50, keepNext: true }));
           if (Array.isArray(it.chips) && it.chips.length) {
             body.push(pXml([
               rXml('Circle family words:  ', { bold: true, sz: d.smallHp }),
-              rXml(it.chips.map(function (c) { return '( ' + choiceText(c) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
+              rXml(it.chips.map(function (c) { return '( ' + fmtWord(choiceText(c), allowSyl) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
             ], { before: 20, after: 60, indentLeft: 320, keepLines: true }));
           }
           body.push(pXml([
@@ -1636,7 +2081,11 @@
           var scRuns = showListeningWords
             ? cpPrefix.concat([rXml(String(it.word || ''), { bold: true, sz: d.wordHp })])
             : cpPrefix.concat([rXml('Listen to your teacher:', { italic: true, sz: d.bodyHp, color: '222222' })]);
-          body.push(pXml(wsLead(numRun, itemDraw, scRuns), { before: d.itemBefore, after: 50, keepNext: true }));
+          body.push(pXml(wsLead(numRun, itemDraw, scRuns), { before: d.itemBefore, after: 35, keepNext: true }));
+          body.push(pXml([
+            rXml('Scoops:  ', { bold: true, sz: d.smallHp, color: '444444' }),
+            rXml('\u25E1    \u25E1    \u25E1', { sz: d.wordHp, color: '333333' })
+          ], { before: 10, after: 25, indentLeft: 320, keepNext: true }));
           body.push(pXml([
             rXml('Syllables:  ', { bold: true, sz: d.smallHp }),
             rXml(sVals.map(function (v) { return '( ' + choiceText(v) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
@@ -1651,7 +2100,7 @@
           if (Array.isArray(it.choices) && it.choices.length) {
             body.push(pXml([
               rXml('Choices:  ', { bold: true, sz: d.smallHp }),
-              rXml(it.choices.map(function (c) { return '( ' + choiceText(c) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
+              rXml(it.choices.map(function (c) { return '( ' + fmtWord(choiceText(c), allowSyl) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
             ], { before: 20, after: d.itemAfter, indentLeft: 320, keepLines: true }));
           }
         } else if (act === 'manipulation') {
@@ -1660,18 +2109,18 @@
           if (Array.isArray(it.choices) && it.choices.length) {
             body.push(pXml([
               rXml('Choices:  ', { bold: true, sz: d.smallHp }),
-              rXml(it.choices.map(function (c) { return '( ' + choiceText(c) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
+              rXml(it.choices.map(function (c) { return '( ' + fmtWord(choiceText(c), allowSyl) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
             ], { before: 20, after: d.itemAfter, indentLeft: 320, keepLines: true }));
           }
         } else if (act === 'decoding') {
           body.push(pXml(wsLead(numRun, null, cpPrefix.concat([
-            rXml(String(it.word || ''), { bold: true, sz: d.wordHp }),
+            rXml(fmtWord(String(it.word || ''), allowSyl), { bold: true, sz: d.wordHp }),
             rXml('      \u2610 Read aloud     \u2610 Read smoothly', { sz: d.smallHp })
           ])), { before: d.itemBefore, after: d.itemAfter, keepLines: true }));
           if (Array.isArray(it.choices) && it.choices.length) {
             var decChoiceDraws = [];
             it.choices.forEach(function (c) {
-              var cUri = c && typeof c === 'object' ? (c.pictureUri || c.imgUri || c.uri || '') : '';
+              var cUri = c && typeof c === 'object' ? extractImageUri(c.pictureUri || c.imgUri || c.uri) : '';
               if (cUri && isRasterDataUri(cUri)) {
                 var cd = imgReg.addImage(cUri, 0.5, 0.5, 'Picture choice');
                 if (cd) decChoiceDraws.push(cd);
@@ -1687,24 +2136,25 @@
             }
           }
         } else if (act === 'read_sentence') {
-          body.push(pXml(wsLead(numRun, itemDraw, cpPrefix.concat([
-            rXml(String(it.before || '') + '______________' + String(it.after || ''), { sz: d.bodyHp })
-          ])), { before: d.itemBefore, after: 40, keepNext: true }));
+          var rsRuns = (it.customPromptNoBlank || (!it.before && !it.after && cp))
+            ? [rXml(fmtWord(cp || String(it.before || ''), allowSyl), { sz: d.bodyHp })]
+            : [rXml(fmtWord(String(it.before || ''), allowSyl) + '______________' + fmtWord(String(it.after || ''), allowSyl), { sz: d.bodyHp })];
+          body.push(pXml(wsLead(numRun, itemDraw, rsRuns), { before: d.itemBefore, after: 40, keepNext: true }));
           var rsOpts = Array.isArray(it.options) ? it.options : (Array.isArray(it.choices) ? it.choices : []);
           if (rsOpts.length) {
             body.push(pXml([
               rXml('Choices:  ', { bold: true, sz: d.smallHp }),
-              rXml(rsOpts.map(function (c) { return '( ' + choiceText(c) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
+              rXml(rsOpts.map(function (c) { return '( ' + fmtWord(choiceText(c), allowSyl) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
             ], { before: 20, after: 40, indentLeft: 320, keepLines: true }));
           }
           body.push(pXml([rXml('\u2610 Read the completed sentence aloud', { sz: d.smallHp })], { before: 0, after: d.itemAfter, indentLeft: 320 }));
         } else if (act === 'read_passage') {
           var rpParas = (Array.isArray(it.lines) ? it.lines : []).map(function (ln) {
             var lineText = typeof ln === 'string'
-              ? ln
+              ? fmtWord(ln, allowSyl)
               : ((ln && (ln.before != null || ln.after != null))
-                ? String(ln.before || '') + '______________' + String(ln.after || '')
-                : String((ln && ln.text) || ''));
+                ? fmtWord(String(ln.before || ''), allowSyl) + '______________' + fmtWord(String(ln.after || ''), allowSyl)
+                : fmtWord(String((ln && ln.text) || ''), allowSyl));
             return pXml([rXml(lineText, { sz: d.bodyHp })], { before: 20, after: 50 });
           });
           body.push(pXml(wsLead(numRun, itemDraw, [rXml(cp || 'Read the story:', { bold: true, sz: d.bodyHp })]), { before: d.itemBefore, after: 40, keepNext: true }));
@@ -1713,46 +2163,115 @@
           var rpOpts = Array.isArray(it.options) ? it.options : [];
           if (rpOpts.length) {
             body.push(pXml([
-              rXml(rpOpts.map(function (c) { return '( ' + choiceText(c) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
+              rXml(rpOpts.map(function (c) { return '( ' + fmtWord(choiceText(c), allowSyl) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
             ], { before: 20, after: d.itemAfter, indentLeft: 180 }));
           } else {
             body.push(writingLineXml(d, { dashedTop: true, indentLeft: 180, after: d.itemAfter }));
           }
+        } else if (act === 'sentence_match') {
+          var smPrompt = cp || String(it.sentence || it.prompt || (it.item && it.item.sentence) || it.word || '');
+          body.push(pXml(wsLead(numRun, null, [rXml(fmtWord(smPrompt, allowSyl), { bold: true, sz: d.bodyHp + 1 })]), {
+            before: d.itemBefore,
+            after: 50,
+            keepNext: true
+          }));
+          var smRawChoices = Array.isArray(it.choices) && it.choices.length
+            ? it.choices
+            : (Array.isArray(it.tiles) && it.tiles.length
+              ? it.tiles
+              : deterministicMix((Array.isArray(it.sequence) ? it.sequence : []).concat(Array.isArray(it.extras) ? it.extras : [])));
+          if (smRawChoices.length) {
+            var smCols = Math.min(4, Math.max(2, smRawChoices.length));
+            var smWidths = equalColWidths(contentW - 240, smCols);
+            var smRows = [];
+            for (var smStart = 0; smStart < smRawChoices.length; smStart += smCols) {
+              var smCells = [];
+              for (var smC = 0; smC < smCols; smC++) {
+                var smIdx = smStart + smC;
+                if (smIdx >= smRawChoices.length) {
+                  smCells.push(cellXml(pXml('', { before: 0, after: 0 }), smWidths[smC], { padV: 40, padH: 50 }));
+                  continue;
+                }
+                var smCh = smRawChoices[smIdx];
+                var smLbl = choiceText(smCh);
+                var smObjUri = (smCh && typeof smCh === 'object') ? extractImageUri(smCh.pictureUri || smCh.imgUri || smCh.uri || smCh.picture) : '';
+                if (smObjUri) attemptedPictureInput = true;
+                var smUri = smObjUri || resolveWsWordImage(smLbl);
+                var smDraw = (picturesEnabled && smUri) ? imgReg.addImage(smUri, 0.6, 0.6, smLbl || ('Choice ' + (smIdx + 1))) : null;
+                var smParas = [];
+                if (smDraw) smParas.push(pXml([drawingRunXml(smDraw)], { before: 15, after: 25, align: 'center' }));
+                if (smLbl) smParas.push(pXml([rXml(fmtWord(smLbl, allowSyl), { bold: true, sz: d.bodyHp })], { before: 10, after: 25, align: 'center' }));
+                smParas.push(pXml([rXml('[ ___ ]', { bold: true, sz: d.smallHp, color: '333333' })], { before: 10, after: 15, align: 'center' }));
+                smCells.push(cellXml(smParas, smWidths[smC], { vAlign: 'center', padV: 50, padH: 50 }));
+              }
+              smRows.push(rowXml(smCells, { cantSplit: true }));
+            }
+            body.push(tableXml(smWidths, smRows, {
+              borders: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+              padV: 50,
+              padH: 50
+            }));
+            body.push(pXml('', { before: 0, after: d.itemAfter }));
+          } else {
+            var seqLen = Math.max(1, Math.min(6, (Array.isArray(it.sequence) && it.sequence.length) || 3));
+            body.push(soundBoxesTableXml(seqLen, d, contentW));
+            body.push(pXml('', { before: 0, after: d.itemAfter }));
+          }
         } else {
           var fallbackText = cp || String(it.prompt || it.word || '');
-          body.push(pXml(wsLead(numRun, itemDraw, [rXml(fallbackText, { bold: !it.prompt && !cp, sz: (it.prompt || cp) ? d.bodyHp : d.wordHp })]), { before: d.itemBefore, after: 40, keepNext: true }));
+          body.push(pXml(wsLead(numRun, itemDraw, [rXml(fmtWord(fallbackText, allowSyl), { bold: !it.prompt && !cp, sz: (it.prompt || cp) ? d.bodyHp : d.wordHp })]), { before: d.itemBefore, after: 40, keepNext: true }));
           var fbChoices = Array.isArray(it.choices) ? it.choices : (Array.isArray(it.options) ? it.options : []);
           if (fbChoices.length) {
             body.push(pXml([
-              rXml(fbChoices.map(function (c) { return '( ' + choiceText(c) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
+              rXml(fbChoices.map(function (c) { return '( ' + fmtWord(choiceText(c), allowSyl) + ' )'; }).join('    '), { bold: true, sz: d.bodyHp })
             ], { before: 20, after: 50, indentLeft: 320 }));
           }
           body.push(writingLineXml(d, { dashedTop: true, indentLeft: 320, after: d.itemAfter }));
         }
 
         secKeyLines.push(wsKeyLine(act, it));
+        if (isReadAloudSec) secReadAloudLines.push(wsReadAloudLine(act, it));
       });
 
       keySections.push({ heading: secLabel, lines: secKeyLines });
+      if (secReadAloudLines.length) {
+        readAloudSections.push({ heading: secLabel, lines: secReadAloudLines });
+      }
     });
 
     if (!renderedAnySection) {
       body.push(pXml([rXml('No worksheet items are available yet.', { italic: true, sz: d.bodyHp })], { before: 140, after: 120 }));
     }
 
-    body.push(creditsFooterXml(resolveCredits(m, o), d));
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
+
+    var embeddedImgCount = imgReg.list().length;
+    var suppressPhantomCredits = embeddedImgCount === 0 && (
+      o.onlyEmbeddedCredits === true
+      || m.onlyEmbeddedCredits === true
+      || !picturesEnabled
+      || attemptedPictureInput
+      || (typeof m.computeCredits === 'function' && o.credits === undefined && m.credits === undefined)
+    );
+    if (!suppressPhantomCredits) {
+      body.push(creditsFooterXml(resolveCredits(m, o), d));
+    }
     if (answerKeyOn && keySections.length) {
       body.push(answerKeyXml('Teacher Answer Key & Read-Aloud List', keySections, d, contentW));
+    } else if (!answerKeyOn && !showListeningWords && teacherReadAloud && readAloudSections.length) {
+      body.push(answerKeyXml('Teacher Read-Aloud Script', readAloudSections, d, contentW));
     }
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'word-sounds') + '-worksheet');
-    return packageDocx(body.join('\n'), d, filename, o, imgReg);
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
   // 2. Vocabulary Practice Worksheet (.docx)
   // ---------------------------------------------------------------------------
-  function buildMatchingTableXml(words, defs, d, contentW, isRtl) {
+  function buildMatchingTableXml(words, defs, d, contentW, isRtl, fmtWord) {
     var leftW = Math.round(contentW * 0.42);
     var rightW = contentW - leftW;
     var maxRows = Math.max(words.length, defs.length);
@@ -1760,11 +2279,13 @@
     for (var i = 0; i < maxRows; i++) {
       var wItem = words[i];
       var dItem = defs[i];
+      var wText = wItem ? String(wItem.word || '') : '';
+      if (wText && typeof fmtWord === 'function') wText = fmtWord(wText);
       var leftP = wItem
         ? pXml([
             rXml(String(wItem.num != null ? wItem.num : (i + 1)) + '.  ', { bold: true, sz: d.bodyHp, rtl: isRtl }),
             rXml('_____  ', { sz: d.bodyHp }),
-            rXml(String(wItem.word || ''), { bold: true, sz: d.bodyHp + 2, rtl: isRtl })
+            rXml(wText, { bold: true, sz: d.bodyHp + 2, rtl: isRtl })
           ], { before: 40, after: 50, bidi: isRtl, align: isRtl ? 'right' : 'left' })
         : pXml('', { before: 0, after: 0 });
       var rightP = dItem
@@ -1797,7 +2318,9 @@
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = resolveDensity(o.density || m.density);
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || m.title || 'Vocabulary Practice Worksheet').trim() || 'Vocabulary Practice Worksheet';
     var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var headerFields = o.headerFields || m.headerFields || {};
@@ -1805,6 +2328,21 @@
       : (m.wordBankOn !== undefined ? !!m.wordBankOn : true);
     var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
       : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
+    var formatWordFn = typeof o.formatWord === 'function' ? o.formatWord
+      : (typeof m.formatWord === 'function' ? m.formatWord : null);
+    var syllablesExplicit = o.syllablesOn !== undefined ? !!o.syllablesOn
+      : (o.showSyllables !== undefined ? !!o.showSyllables
+        : (o.syllables !== undefined ? !!o.syllables
+          : (m.syllablesOn !== undefined ? !!m.syllablesOn
+            : (m.showSyllables !== undefined ? !!m.showSyllables
+              : (m.syllables !== undefined ? !!m.syllables : undefined)))));
+    var syllablesOn = syllablesExplicit !== undefined ? syllablesExplicit : !!formatWordFn;
+    var syllablesSrc = o.syllablesSrc || o.syllableLookup || o.syllablesTable
+      || m.syllablesSrc || m.syllableLookup || m.syllablesTable
+      || (root && root.AlloModules && root.AlloModules.SyllableTableEn) || null;
+    var fmtVocab = function (txt) {
+      return formatSyllableText(txt, syllablesOn, syllablesSrc, formatWordFn, 'en');
+    };
     var hiddenParts = o.hiddenParts || m.hiddenParts || null;
     var sectionOverrides = o.sectionOverrides || m.sectionOverrides || null;
 
@@ -1825,7 +2363,7 @@
       body.push(shadedBoxXml(
         pXml([
           rXml('Word Bank:  ', { bold: true, sz: d.bodyHp }),
-          rXml(wordBank.join('   \u2022   '), { bold: true, sz: d.bodyHp })
+          rXml(wordBank.map(fmtVocab).join('   \u2022   '), { bold: true, sz: d.bodyHp })
         ], { before: 25, after: 25 }),
         contentW,
         d,
@@ -1843,7 +2381,7 @@
         var p1Head = overrideHeading(sectionOverrides, ['matching', 'part1'], 'Part 1 \u2014 Match the Word to Its Meaning');
         var p1Dir = overrideDirections(sectionOverrides, ['matching', 'part1'], 'Write the letter of the matching meaning on the line next to each word.');
         body.push(sectionHeadXml(p1Head, p1Dir, d, false));
-        body.push(buildMatchingTableXml(matchWords, matchDefs, d, contentW, false));
+        body.push(buildMatchingTableXml(matchWords, matchDefs, d, contentW, false, fmtVocab));
         keySections.push({
           heading: p1Head,
           lines: matchWords.map(function (it) {
@@ -1858,7 +2396,7 @@
         entries.forEach(function (e, idx) {
           body.push(pXml([
             rXml((idx + 1) + '.  ', { bold: true, sz: d.bodyHp }),
-            rXml(String(e.word || ''), { bold: true, sz: d.wordHp - 2 })
+            rXml(fmtVocab(String(e.word || '')), { bold: true, sz: d.wordHp - 2 })
           ], { before: d.itemBefore, after: 30, keepNext: true }));
           body.push(writingLineXml(d, { dashedTop: true, indentLeft: 320, after: d.itemAfter }));
         });
@@ -1969,13 +2507,16 @@
       body.push(pXml([rXml('No vocabulary words are available yet.', { italic: true, sz: d.bodyHp })], { before: 140, after: 120 }));
     }
 
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
     body.push(creditsFooterXml(resolveCredits(m, o), d));
     if (answerKeyOn && keySections.length) {
       body.push(answerKeyXml('Teacher Answer Key', keySections, d, contentW));
     }
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'vocabulary') + '-worksheet');
-    return packageDocx(body.join('\n'), d, filename, o, imgReg);
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -2018,7 +2559,9 @@
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = resolveDensity(o.density || m.density);
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || m.title || 'Read-Along Worksheet').trim() || 'Read-Along Worksheet';
     var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var headerFields = o.headerFields || m.headerFields || {};
@@ -2026,6 +2569,25 @@
     var isRtl = Boolean(o.isRtl !== undefined ? o.isRtl : (m.isRtl !== undefined ? m.isRtl : isRtlLang(lang)));
     var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
       : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
+    var showSupports = o.showSupports !== undefined ? !!o.showSupports
+      : (o.supports !== undefined ? !!o.supports : (m.showSupports !== undefined ? !!m.showSupports : true));
+    var formatWordFn = typeof o.formatWord === 'function' ? o.formatWord
+      : (typeof m.formatWord === 'function' ? m.formatWord : null);
+    var showSyllablesExplicit = o.syllablesOn !== undefined ? !!o.syllablesOn
+      : (o.showSyllables !== undefined ? !!o.showSyllables
+        : (o.syllables !== undefined ? !!o.syllables
+          : (m.syllablesOn !== undefined ? !!m.syllablesOn
+            : (m.showSyllables !== undefined ? !!m.showSyllables
+              : (m.syllables !== undefined ? !!m.syllables : undefined)))));
+    var showSyllables = showSyllablesExplicit !== undefined ? showSyllablesExplicit : !!formatWordFn;
+    var syllablesSrc = o.syllablesSrc || o.syllableLookup || o.syllablesTable
+      || m.syllablesSrc || m.syllableLookup || m.syllablesTable
+      || (root && root.AlloModules && root.AlloModules.SyllableTableEn) || null;
+    var boldStartOn = o.boldStart !== undefined ? !!o.boldStart
+      : (o.showBold !== undefined ? !!o.showBold
+        : (o.bold !== undefined ? !!o.bold
+          : (m.boldStart !== undefined ? !!m.boldStart
+            : (m.showBold !== undefined ? !!m.showBold : !!m.bold))));
     var hiddenParts = o.hiddenParts || m.hiddenParts || null;
     var sectionOverrides = o.sectionOverrides || m.sectionOverrides || null;
 
@@ -2050,13 +2612,18 @@
     // Part 1 — Read the Passage
     if (!isPartHidden(hiddenParts, ['passage', 'part1'])) {
       var p1Head = overrideHeading(sectionOverrides, ['passage', 'part1'], 'Part 1 \u2014 Read the Passage');
-      var p1Dir = overrideDirections(sectionOverrides, ['passage', 'part1'], String(m.passageDirections || 'Read the passage carefully.'));
+      var defaultP1Dir = (showSyllables && boldStartOn)
+        ? 'Longer words are shown with syllable dots and bold word starts.'
+        : (showSyllables ? 'Longer words are shown with syllable dots.'
+          : (boldStartOn ? 'Word starts are bolded to guide reading.' : 'Read the passage carefully.'));
+      var p1Dir = overrideDirections(sectionOverrides, ['passage', 'part1'], String(m.passageDirections || defaultP1Dir));
       body.push(sectionHeadXml(p1Head, p1Dir, d, isRtl));
 
       var passageXml = paragraphs.length
         ? paragraphs.map(function (pg) {
+            var formattedText = formatSyllableText(pg.text, showSyllables, syllablesSrc, formatWordFn, lang);
             if (pg.heading) {
-              return pXml([rXml(pg.text, { bold: true, sz: d.headingHp - 2, rtl: isRtl })], {
+              return pXml([rXml(formattedText, { bold: true, sz: d.headingHp - 2, rtl: isRtl })], {
                 before: 100,
                 after: 50,
                 bidi: isRtl,
@@ -2064,7 +2631,8 @@
                 keepNext: true
               });
             }
-            return pXml([rXml(pg.text, { sz: d.bodyHp + 2, rtl: isRtl })], {
+            var bodyRuns = boldStartRunsXml(formattedText, { sz: d.bodyHp + 2, rtl: isRtl }, boldStartOn);
+            return pXml(bodyRuns, {
               before: 40,
               after: d.paraAfter + 40,
               line: Math.round(d.lineTw * 1.25),
@@ -2084,7 +2652,7 @@
     }
 
     // Part 2 — Reading Notes & Visual Supports
-    if (!isPartHidden(hiddenParts, ['supports', 'notes', 'part2']) && customSupports.length) {
+    if (showSupports && !isPartHidden(hiddenParts, ['supports', 'notes', 'part2']) && customSupports.length) {
       var p2Head = overrideHeading(sectionOverrides, ['supports', 'notes', 'part2'], 'Part 2 \u2014 Reading Notes & Visual Supports');
       var p2Dir = overrideDirections(sectionOverrides, ['supports', 'notes', 'part2'], 'Use these notes to help you understand the passage.');
       body.push(sectionHeadXml(p2Head, p2Dir, d, isRtl));
@@ -2166,7 +2734,17 @@
             rXml(prompt, { bold: true, sz: d.bodyHp, rtl: isRtl })
           ], { before: d.itemBefore + 30, after: 50, bidi: isRtl, align: rtlAlign, keepNext: true }));
 
-          var isMc = q.kind === 'mc' && Array.isArray(q.choices) && q.choices.length > 0;
+          var DOCX_SKILL_NAMES = {
+            main_idea: 'Main idea', key_detail: 'Key detail', sequence: 'Sequence',
+            vocabulary_in_context: 'Vocabulary in context', inference: 'Inference', authors_purpose: "Author's purpose"
+          };
+          var qKeyBits = [];
+          if (q.skill && DOCX_SKILL_NAMES[q.skill]) qKeyBits.push(DOCX_SKILL_NAMES[q.skill]);
+          if (Array.isArray(q.evidence) && q.evidence.length) qKeyBits.push('Evidence: Sentence ' + q.evidence.map(function (ev) { return Number(ev) + 1; }).join(', '));
+          var qKeySuffix = qKeyBits.length ? (' [' + qKeyBits.join(' \u00b7 ') + ']') : '';
+
+          var isMc = (q.kind === 'mc' || q.kind === 'tf') && Array.isArray(q.choices) && q.choices.length > 0;
+          var isOrder = q.kind === 'order' && Array.isArray(q.events) && q.events.length >= 3;
           if (isMc) {
             var ansIdx = (typeof q.answer === 'number' && q.answer >= 0 && q.answer < q.choices.length) ? q.answer : 0;
             q.choices.forEach(function (choice, ci) {
@@ -2185,7 +2763,24 @@
                 keepLines: true
               }));
             });
-            qKeyLines.push(prompt + ' \u2014 ' + letterLabel(ansIdx) + '. ' + choiceText(q.choices[ansIdx]));
+            qKeyLines.push(prompt + ' \u2014 ' + letterLabel(ansIdx) + '. ' + choiceText(q.choices[ansIdx]) + qKeySuffix);
+          } else if (isOrder) {
+            var initOrd = q.events.length === 3 ? [1, 2, 0] : [2, 0, 3, 1];
+            initOrd.forEach(function (evIdx, oi) {
+              body.push(pXml([
+                rXml('_____  ', { bold: true, sz: d.bodyHp }),
+                rXml(String(q.events[evIdx] || ''), { sz: d.bodyHp, rtl: isRtl })
+              ], {
+                before: 25,
+                after: oi === initOrd.length - 1 ? d.itemAfter : 30,
+                indentLeft: isRtl ? 0 : 420,
+                indentRight: isRtl ? 420 : 0,
+                bidi: isRtl,
+                align: rtlAlign,
+                keepLines: true
+              }));
+            });
+            qKeyLines.push(prompt + ' \u2014 ' + q.events.map(function (ev, ei) { return (ei + 1) + '. ' + ev; }).join(' \u2192 ') + qKeySuffix);
           } else {
             var openLines = Math.max(2, Math.min(6, Number(q.writeLines) || 2));
             for (var li = 0; li < openLines; li++) {
@@ -2195,7 +2790,7 @@
                 after: li === openLines - 1 ? d.itemAfter : 50
               }));
             }
-            qKeyLines.push(prompt + ' \u2014 Open response (answers will vary)');
+            qKeyLines.push(prompt + ' \u2014 Open response (answers will vary)' + qKeySuffix);
           }
         });
         keySections.push({ heading: p4Head, lines: qKeyLines });
@@ -2209,13 +2804,16 @@
       }
     }
 
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
     body.push(creditsFooterXml(resolveCredits(m, o), d));
     if (answerKeyOn && keySections.length) {
       body.push(answerKeyXml('Teacher Answer Key', keySections, d, contentW));
     }
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'read-along') + '-worksheet');
-    return packageDocx(body.join('\n'), d, filename, o, imgReg);
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -2234,7 +2832,9 @@
       cellPadH: 80,
       margin: 792
     });
-    var contentW = PAGE_W - (d.margin * 2); // 10656 twips
+    var pageSize = resolvePageSize(p, o);
+    var fontFamily = resolveFontFamily(p, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || p.title || 'Worksheet').trim() || 'Worksheet';
 
     var condParts = [];
@@ -2466,7 +3066,7 @@
     }));
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'scoring-sheet') + '-scoring-sheet');
-    return packageDocx(body.join('\n'), d, filename, o);
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -2634,7 +3234,9 @@
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = resolveDensity(o.density || m.density);
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || m.title || 'Math Practice Worksheet').trim() || 'Math Practice Worksheet';
     var baseSubtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var hf = (o.headerFields || m.headerFields) && typeof (o.headerFields || m.headerFields) === 'object'
@@ -2829,6 +3431,9 @@
       }));
     }
 
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
     body.push(creditsFooterXml(resolveCredits(m, o), d));
 
     // Teacher Answer Key table on new page
@@ -2905,7 +3510,7 @@
     }
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'math') + '-math-worksheet');
-    return packageDocx(body.join('\n'), d, filename, o, imgReg);
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -3032,7 +3637,9 @@
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = resolveDensity(o.density || m.density);
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || m.title || 'Reading Maze Worksheet').trim() || 'Reading Maze Worksheet';
     var baseSubtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var formLabel = String(o.formLabel != null ? o.formLabel : (m.formLabel != null ? m.formLabel : (m.form || ''))).trim();
@@ -3139,6 +3746,9 @@
       cantSplit: false
     }));
 
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
     body.push(creditsFooterXml(resolveCredits(m, o), d));
 
     // Teacher Answer Key & CBM-Maze Scoring Sheet
@@ -3232,7 +3842,7 @@
     }
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'maze') + '-maze-worksheet');
-    return packageDocx(body.join('\n'), d, filename, o);
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -3548,7 +4158,9 @@
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = resolveDensity(o.density || m.density);
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var rawAct = String(o.activity || m.activity || 'choice_board').trim().toLowerCase();
     var activity = (rawAct === 'concept_sort' || rawAct === 'sequence_order' || rawAct === 'tiered_writing' || rawAct === 'choice_board')
       ? rawAct
@@ -3690,6 +4302,9 @@
       appendTieredWritingXml(body, m, d, contentW, false);
     }
 
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
     body.push(creditsFooterXml(resolveCredits(m, o), d));
 
     if (answerKeyOn && keyRows.length) {
@@ -3729,7 +4344,7 @@
 
     var actSlug = slug(activity, 'activity');
     var filename = ensureDocxFilename(o.filename, slug(title, 'activity') + '-' + actSlug + '-worksheet');
-    return packageDocx(body.join('\n'), d, filename, o);
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -3775,9 +4390,144 @@
     return '';
   }
 
+  var FAMILY_SUMMARY_COPY = {
+    es: {
+      heading: 'Family Summary / Resumen para la familia',
+      aboutLabel: 'Qu\u00e9 muestra este resumen: ',
+      aboutText: 'Muestra pr\u00e1ctica reciente en clase y comprobaciones breves. Es una foto del momento para guiar el apoyo, no una calificaci\u00f3n ni una etiqueta.',
+      celebrateLabel: 'C\u00f3mo celebrar el esfuerzo en casa: ',
+      celebrateText: 'Elogie el intento, la paciencia y cada paso constante hacia adelante.',
+      ideasLabel: 'Dos ideas sencillas de 5 minutos sin pantalla en casa:',
+      ideas: [
+        'Leer o conversar juntos durante 5 minutos: turnarse para leer en voz alta o comentar qu\u00e9 pas\u00f3 en la historia.',
+        'Practicar con calma 2 o 3 palabras o operaciones dif\u00edciles en papel o tarjetas, manteni\u00e9ndolo breve y positivo.'
+      ]
+    },
+    fr: {
+      heading: 'Family Summary / R\u00e9sum\u00e9 pour la famille',
+      aboutLabel: 'Ce que montre ce r\u00e9sum\u00e9 : ',
+      aboutText: 'Il pr\u00e9sente les exercices r\u00e9cents en classe et de courtes v\u00e9rifications. C\u2019est un aper\u00e7u pour guider le soutien, pas une note ni une \u00e9tiquette.',
+      celebrateLabel: 'Comment encourager les efforts \u00e0 la maison : ',
+      celebrateText: 'F\u00e9licitez la pers\u00e9v\u00e9rance, les essais et chaque petit progr\u00e8s r\u00e9gulier.',
+      ideasLabel: 'Deux id\u00e9es simples de 5 minutes sans \u00e9cran \u00e0 la maison :',
+      ideas: [
+        'Lire ou discuter ensemble pendant 5 minutes : lire \u00e0 tour de r\u00f4le \u00e0 voix haute ou parler de ce qui s\u2019est pass\u00e9.',
+        'Revoir calmement 2 ou 3 mots ou calculs difficiles sur papier ou sur des cartes, de fa\u00e7on courte et encourageante.'
+      ]
+    },
+    zh: {
+      heading: 'Family Summary / \u5bb6\u5ead\u6458\u8981',
+      aboutLabel: '\u8fd9\u4efd\u6458\u8981\u8bf4\u660e\u4ec0\u4e48\uff1a',
+      aboutText: '\u672c\u6458\u8981\u8bb0\u5f55\u4e86\u5b69\u5b50\u8fd1\u671f\u7684\u8bfe\u5802\u7ec3\u4e60\u548c\u7b80\u77ed\u6d4b\u9a8c\uff0c\u53ea\u662f\u7528\u4e8e\u6307\u5bfc\u5b66\u4e60\u652f\u6301\u7684\u9636\u6bb5\u6027\u53c2\u8003\uff0c\u4e0d\u662f\u6210\u7ee9\u5355\u6216\u6807\u7b7e\u3002',
+      celebrateLabel: '\u5728\u5bb6\u5982\u4f55\u9f13\u52b1\u5b69\u5b50\u7684\u52aa\u529b\uff1a',
+      celebrateText: '\u591a\u80af\u5b9a\u5b69\u5b50\u613f\u610f\u5c1d\u8bd5\u3001\u8ba4\u771f\u575a\u6301\u4ee5\u53ca\u7a33\u6b65\u524d\u8fdb\u7684\u6bcf\u4e00\u70b9\u8fdb\u6b65\u3002',
+      ideasLabel: '\u4e24\u4e2a\u7b80\u5355\u3001\u65e0\u5c4f\u5e55\u76845\u5206\u949f\u5bb6\u5ead\u7ec3\u4e60\u5efa\u8bae\uff1a',
+      ideas: [
+        '\u4e00\u8d77\u9605\u8bfb\u6216\u4ea4\u6d415\u5206\u949f\uff1a\u8f6e\u6d41\u5927\u58f0\u6717\u8bfb\uff0c\u804a\u4e00\u804a\u56fe\u753b\u5185\u5bb9\uff0c\u6216\u8005\u8bf4\u8bf4\u6545\u4e8b\u91cc\u53d1\u751f\u4e86\u4ec0\u4e48\u3002',
+        '\u7528\u7eb8\u6216\u5c0f\u5361\u7247\u5e73\u548c\u5730\u7ec3\u4e602\u52303\u4e2a\u5bb9\u6613\u51fa\u9519\u7684\u8bcd\u8bed\u6216\u7b97\u5f0f\uff0c\u4fdd\u6301\u7b80\u77ed\u548c\u8f7b\u677e\u9f13\u52b1\u3002'
+      ]
+    },
+    ar: {
+      headingEn: 'Family Summary',
+      heading: '\u0645\u0644\u062e\u0635 \u0644\u0644\u0639\u0627\u0626\u0644\u0629',
+      aboutLabel: '\u0645\u0627\u0630\u0627 \u064a\u0648\u0636\u062d \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635: ',
+      aboutText: '\u064a\u0639\u0631\u0636 \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u062e\u0635 \u0627\u0644\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0627\u0644\u0635\u0641\u064a\u0629 \u0627\u0644\u0623\u062e\u064a\u0631\u0629 \u0648\u0627\u0644\u0641\u062d\u0648\u0635\u0627\u062a \u0627\u0644\u0633\u0631\u064a\u0639\u0629. \u0648\u0647\u0648 \u0644\u0642\u0637\u0629 \u0644\u0644\u0645\u0633\u0627\u0639\u062f\u0629 \u0641\u064a \u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a\u060c \u0648\u0644\u064a\u0633 \u062f\u0631\u062c\u0629 \u0623\u0648 \u062a\u0635\u0646\u064a\u0641\u064b\u0627 \u0644\u0644\u0637\u0627\u0644\u0628.',
+      celebrateLabel: '\u0643\u064a\u0641 \u062a\u0634\u062c\u0639\u0648\u0646 \u0627\u0644\u062c\u0647\u062f \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644: ',
+      celebrateText: '\u0627\u0645\u062f\u062d\u0648\u0627 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0648\u0627\u0644\u0627\u062c\u062a\u0647\u0627\u062f \u0648\u0627\u0644\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062b\u0627\u0628\u062a\u0629 \u0644\u0644\u0623\u0645\u0627\u0645 \u0641\u064a \u0643\u0644 \u0645\u0631\u0629.',
+      ideasLabel: '\u0641\u0643\u0631\u062a\u0627\u0646 \u0628\u0633\u064a\u0637\u062a\u0627\u0646 \u0644\u0645\u062f\u0629 5 \u062f\u0642\u0627\u0626\u0642 \u0628\u062f\u0648\u0646 \u0634\u0627\u0634\u0627\u062a \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644:',
+      ideas: [
+        '\u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0623\u0648 \u0627\u0644\u062a\u062d\u062f\u062b \u0645\u0639\u064b\u0627 \u0644\u0645\u062f\u0629 5 \u062f\u0642\u0627\u0626\u0642: \u062a\u0628\u0627\u062f\u0644\u0648\u0627 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0628\u0635\u0648\u062a \u0645\u0633\u0645\u0648\u0639 \u0623\u0648 \u062a\u062d\u062f\u062b\u0648\u0627 \u0639\u0645\u0627 \u062d\u062f\u062b \u0641\u064a \u0627\u0644\u0642\u0635\u0629.',
+        '\u0627\u0644\u062a\u062f\u0631\u0628 \u0628\u0647\u062f\u0648\u0621 \u0639\u0644\u0649 \u0643\u0644\u0645\u062a\u064a\u0646 \u0623\u0648 \u062b\u0644\u0627\u062b \u0643\u0644\u0645\u0627\u062a \u0623\u0648 \u0645\u0633\u0627\u0626\u0644 \u062d\u0633\u0627\u0628\u064a\u0629 \u0635\u0639\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0648\u0631\u0642 \u0623\u0648 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a\u060c \u0645\u0639 \u0625\u0628\u0642\u0627\u0621 \u0627\u0644\u0648\u0642\u062a \u0642\u0635\u064a\u0631\u064b\u0627 \u0648\u0645\u0634\u062c\u0639\u064b\u0627.'
+      ]
+    },
+    vi: {
+      heading: 'Family Summary / T\u00f3m t\u1eaft d\u00e0nh cho gia \u0111\u00ecnh',
+      aboutLabel: 'B\u1ea3n t\u00f3m t\u1eaft n\u00e0y cho bi\u1ebft \u0111i\u1ec1u g\u00ec: ',
+      aboutText: 'B\u1ea3n n\u00e0y ghi l\u1ea1i c\u00e1c b\u00e0i luy\u1ec7n t\u1eadp g\u1ea7n \u0111\u00e2y tr\u00ean l\u1edbp v\u00e0 c\u00e1c b\u00e0i ki\u1ec3m tra ng\u1eafn. \u0110\u00e2y l\u00e0 g\u00f3c nh\u00ecn h\u1ed7 tr\u1ee3 vi\u1ec7c h\u1ecdc, kh\u00f4ng ph\u1ea3i \u0111i\u1ec3m s\u1ed1 hay s\u1ef1 \u0111\u00e1nh gi\u00e1 g\u1eafn nh\u00e3n.',
+      celebrateLabel: 'C\u00e1ch kh\u00edch l\u1ec7 n\u1ed7 l\u1ef1c t\u1ea1i nh\u00e0: ',
+      celebrateText: 'H\u00e3y khen ng\u1ee3i s\u1ef1 c\u1ed1 g\u1eafng, ki\u00ean tr\u00ec v\u00e0 t\u1eebng b\u01b0\u1edbc ti\u1ebfn v\u1eefng v\u00e0ng c\u1ee7a em.',
+      ideasLabel: 'Hai g\u1ee3i \u00fd \u0111\u01a1n gi\u1ea3n 5 ph\u00fat kh\u00f4ng d\u00f9ng m\u00e0n h\u00ecnh t\u1ea1i nh\u00e0:',
+      ideas: [
+        '\u0110\u1ecdc s\u00e1ch ho\u1eb7c tr\u00f2 chuy\u1ec7n c\u00f9ng nhau 5 ph\u00fat: thay phi\u00ean \u0111\u1ecdc to ho\u1eb7c k\u1ec3 l\u1ea1i \u0111i\u1ec1u g\u00ec \u0111\u00e3 x\u1ea3y ra trong c\u00e2u chuy\u1ec7n.',
+        'Luy\u1ec7n t\u1eadp nh\u1eb9 nh\u00e0ng 2 ho\u1eb7c 3 t\u1eeb hay ph\u00e9p t\u00ednh c\u00f2n nh\u1ea7m tr\u00ean gi\u1ea5y ho\u1eb7c th\u1ebb ch\u1eef, gi\u1eef kh\u00f4ng kh\u00ed ng\u1eafn g\u1ecdn v\u00e0 kh\u00edch l\u1ec7.'
+      ]
+    },
+    pt: {
+      heading: 'Family Summary / Resumo para a fam\u00edlia',
+      aboutLabel: 'O que este resumo mostra: ',
+      aboutText: 'Mostra pr\u00e1ticas recentes em sala de aula e verifica\u00e7\u00f5es r\u00e1pidas. \u00c9 um retrato do momento para orientar o apoio, n\u00e3o uma nota nem um r\u00f3tulo.',
+      celebrateLabel: 'Como celebrar o esfor\u00e7o em casa: ',
+      celebrateText: 'Elogie a dedica\u00e7\u00e3o, as tentativas e cada passo constante para a frente.',
+      ideasLabel: 'Duas ideias simples de 5 minutos sem telas em casa:',
+      ideas: [
+        'Ler ou conversar juntos por 5 minutos: revezem a leitura em voz alta ou comentem o que aconteceu na hist\u00f3ria.',
+        'Praticar com calma 2 ou 3 palavras ou contas mais dif\u00edceis no papel ou em cart\u00f5es, mantendo o momento curto e acolhedor.'
+      ]
+    }
+  };
+
+  function resolveFamilyLang(model, opts) {
+    var raw = (opts && (opts.familyLang || opts.bilingualLang))
+      || (model && (model.familyLang || model.bilingualLang))
+      || '';
+    var code = String(raw == null ? '' : raw).trim().toLowerCase().split(/[-_]/)[0];
+    return Object.prototype.hasOwnProperty.call(FAMILY_SUMMARY_COPY, code) ? code : '';
+  }
+
+  function buildFamilySummaryCalloutXml(langCode, d, contentW) {
+    if (!langCode || !Object.prototype.hasOwnProperty.call(FAMILY_SUMMARY_COPY, langCode)) return '';
+    var copy = FAMILY_SUMMARY_COPY[langCode];
+    var rtl = isRtlLang(langCode);
+    var align = rtl ? 'right' : 'left';
+    var paras = [];
+
+    if (rtl && copy.headingEn) {
+      paras.push(pXml([
+        rXml(copy.headingEn, { bold: true, sz: Math.max(18, d.smallHp), color: '333333' })
+      ], { before: 10, after: 15, align: 'left', keepNext: true }));
+    }
+    paras.push(pXml([
+      rXml(copy.heading, { bold: true, sz: d.headingHp - 2, color: '000000', rtl: rtl })
+    ], { before: rtl ? 0 : 15, after: 45, bidi: rtl, align: align, keepNext: true }));
+
+    paras.push(pXml([
+      rXml(copy.aboutLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl }),
+      rXml(copy.aboutText, { sz: d.smallHp, color: '222222', rtl: rtl })
+    ], { before: 15, after: 35, bidi: rtl, align: align, keepLines: true }));
+
+    paras.push(pXml([
+      rXml(copy.celebrateLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl }),
+      rXml(copy.celebrateText, { sz: d.smallHp, color: '222222', rtl: rtl })
+    ], { before: 10, after: 35, bidi: rtl, align: align, keepLines: true }));
+
+    paras.push(pXml([
+      rXml(copy.ideasLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl })
+    ], { before: 15, after: 20, bidi: rtl, align: align, keepNext: true }));
+
+    (Array.isArray(copy.ideas) ? copy.ideas : []).forEach(function (idea) {
+      var pOpt = rtl
+        ? { before: 8, after: 22, bidi: true, align: 'right', indentRight: 220, hanging: 160, keepLines: true }
+        : { before: 8, after: 22, indentLeft: 220, hanging: 160, keepLines: true };
+      paras.push(pXml([
+        rXml('\u2022  ' + idea, { sz: d.smallHp, color: '222222', rtl: rtl })
+      ], pOpt));
+    });
+
+    return shadedBoxXml(paras, contentW, d, {
+      shade: 'F5F5F5',
+      borderSz: 10,
+      padV: d.cellPadV + 15,
+      padH: d.cellPadH + 25,
+      cantSplit: true
+    }) + pXml('', { before: 40, after: 20 });
+  }
+
   function buildSingleStudentConferenceDocx(m, o) {
     var d = resolveDensity(o.density || m.density || 'standard');
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var familyLang = resolveFamilyLang(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var generatedDate = String(o.generatedDate || m.generatedDate || formatTodayIso()).trim();
     var conferenceDate = String(o.conferenceDate || m.conferenceDate || generatedDate).trim();
     var teacherName = String(o.teacher || m.teacher || m.examiner || '').trim();
@@ -3871,6 +4621,11 @@
       padH: 35
     }));
     body.push(pXml('', { before: 50, after: 20 }));
+
+    // Optional Curated Offline Bilingual Family Conference Summary Callout
+    if (familyLang) {
+      body.push(buildFamilySummaryCalloutXml(familyLang, d, contentW));
+    }
 
     // Student Overview Summary Box
     var stats = ['Activities Completed: ' + (sum.files != null ? sum.files : rows.length)];
@@ -4054,6 +4809,22 @@
       });
     }
 
+    // IEP-Ready RTI / Math / Maze Diagnostics (when present)
+    var singleAim = Array.isArray(m.aimlineRules) && m.aimlineRules.length
+      ? m.aimlineRules
+      : (Array.isArray(primaryFocus.aimlineRules) ? primaryFocus.aimlineRules : []);
+    if (singleAim.length) {
+      body.push(buildAimlineRulesXml(singleAim, d, contentW, true));
+    }
+    var singleMath = m.mathFluency || m.mathAnalysis || primaryFocus.mathFluency || primaryFocus.mathAnalysis || null;
+    if (singleMath) {
+      body.push(buildMathFluencyXml(singleMath, d, contentW));
+    }
+    var singleMaze = collectMazeCeilings(m.mazeCeilings || primaryFocus.mazeCeilings, rows);
+    if (singleMaze.length) {
+      body.push(buildMazeCeilingsXml(singleMaze, d, contentW));
+    }
+
     // Parent / Teacher Notes
     if (notesPrompt) {
       body.push(sectionHeadXml('Parent / Teacher Notes', 'Family feedback, questions, celebrations, and agreed next steps.', d, false));
@@ -4065,7 +4836,337 @@
 
     body.push(creditsFooterXml(resolveCredits(m, o), d));
     var filename = ensureDocxFilename(o.filename, slug(studentName, 'student') + '-conference-handout');
-    return packageDocx(body.join('\n'), d, filename, o);
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  var RTI_ALERT_DISPLAY = {
+    ok: 'On pace',
+    warning: 'Review pace',
+    critical: 'Consider adjustment',
+    insufficient: 'More scores needed'
+  };
+
+  function rtiAlertText(alert) {
+    var k = String(alert || '').trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(RTI_ALERT_DISPLAY, k) ? RTI_ALERT_DISPLAY[k] : (k || 'Not evaluated');
+  }
+
+  function formatRuleCell(ruleObj) {
+    if (!ruleObj || typeof ruleObj !== 'object') return '\u2014';
+    var status = rtiAlertText(ruleObj.alert);
+    var detail = String(ruleObj.detail || '').trim();
+    return detail ? (status + ' (' + detail + ')') : status;
+  }
+
+  function buildAimlineRulesXml(entries, d, contentW, singleStudent) {
+    var list = (Array.isArray(entries) ? entries : []).filter(function (item) {
+      return item && typeof item === 'object' && (item.rules || item.four_point || item.median_3 || item.trend_line);
+    });
+    if (!list.length) return '';
+    var out = [];
+    out.push(sectionHeadXml(
+      'RTI Aimline Decision Rules',
+      'Decision aid, not a determination \u2014 review alongside student work, attendance, and instructional fidelity.',
+      d,
+      false
+    ));
+
+    var colWidths = singleStudent
+      ? [Math.round(contentW * 0.25), Math.round(contentW * 0.25), Math.round(contentW * 0.25), contentW - Math.round(contentW * 0.25) * 3]
+      : [Math.round(contentW * 0.14), Math.round(contentW * 0.20), Math.round(contentW * 0.22), Math.round(contentW * 0.22), contentW - Math.round(contentW * 0.14) - Math.round(contentW * 0.20) - Math.round(contentW * 0.22) * 2];
+    var headers = singleStudent
+      ? ['Measure & Goal', '4-Point Rule', 'Median of 3', 'OLS Trend-Line ROI']
+      : ['Student', 'Measure & Goal', '4-Point Rule', 'Median of 3', 'OLS Trend-Line ROI'];
+
+    var rowsXml = [
+      rowXml(headers.map(function (h, ci) {
+        return cellXml(
+          pXml([rXml(h, { bold: true, sz: d.smallHp })], { before: 15, after: 15 }),
+          colWidths[ci],
+          { shade: 'EFEFEF', vAlign: 'center', padV: 45, padH: 70 }
+        );
+      }), { cantSplit: true, header: true })
+    ];
+
+    list.forEach(function (entry) {
+      var rules = entry.rules && typeof entry.rules === 'object' ? entry.rules : entry;
+      var learner = String(entry.learner || entry.student || '').trim() || 'Student';
+      var measure = String(entry.measure || entry.series || 'Progress Measure').trim();
+      var goalStr = entry.goalText
+        ? String(entry.goalText).trim()
+        : (rules.goal != null ? ('Goal: ' + rules.goal + (rules.targetDate ? (' by ' + rules.targetDate) : '')) : '');
+      var measParas = [pXml([rXml(measure, { bold: true, sz: d.smallHp })], { before: 15, after: goalStr ? 10 : 15 })];
+      if (goalStr) {
+        measParas.push(pXml([rXml(goalStr, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '333333' })], { before: 0, after: 15 }));
+      }
+      var cFour = formatRuleCell(rules.four_point);
+      var cMed = formatRuleCell(rules.median_3);
+      var cTrend = formatRuleCell(rules.trend_line);
+
+      var cells = [];
+      if (!singleStudent) {
+        cells.push(cellXml(pXml([rXml(learner, { bold: true, sz: d.smallHp })], { before: 15, after: 15 }), colWidths[0], { padV: 45, padH: 70 }));
+      }
+      var off = singleStudent ? 0 : 1;
+      cells.push(cellXml(measParas, colWidths[off], { padV: 45, padH: 70 }));
+      cells.push(cellXml(pXml([rXml(cFour, { sz: Math.max(16, d.smallHp - 1) })], { before: 15, after: 15 }), colWidths[off + 1], { padV: 45, padH: 70 }));
+      cells.push(cellXml(pXml([rXml(cMed, { sz: Math.max(16, d.smallHp - 1) })], { before: 15, after: 15 }), colWidths[off + 2], { padV: 45, padH: 70 }));
+      cells.push(cellXml(pXml([rXml(cTrend, { sz: Math.max(16, d.smallHp - 1) })], { before: 15, after: 15 }), colWidths[off + 3], { padV: 45, padH: 70 }));
+      rowsXml.push(rowXml(cells, { cantSplit: true }));
+    });
+
+    out.push(tableXml(colWidths, rowsXml, {
+      borders: 'w:val="single" w:sz="6" w:space="0" w:color="000000"',
+      padV: 45,
+      padH: 70
+    }));
+    out.push(pXml([
+      rXml('Note: ', { bold: true, sz: Math.max(16, d.smallHp - 1), color: '333333' }),
+      rXml('Decision aid, not a determination. Aimline decision rules flag patterns for team discussion only.', { italic: true, sz: Math.max(16, d.smallHp - 1), color: '333333' })
+    ], { before: 45, after: 60 }));
+    return out.join('');
+  }
+
+  function buildMtssMovementXml(mtssData, d, contentW) {
+    if (!mtssData || typeof mtssData !== 'object') return '';
+    var students = Array.isArray(mtssData.students) ? mtssData.students : [];
+    var multiStudents = students.filter(function (st) {
+      return st && typeof st === 'object' && (
+        (st.firstWindowTier != null && st.latestWindowTier != null)
+        || (st.movement && st.movement !== 'single_window')
+      );
+    });
+    var ms = mtssData.movementSummary && typeof mtssData.movementSummary === 'object'
+      ? mtssData.movementSummary
+      : {
+          improved: multiStudents.filter(function (s) { return s.movement === 'less_intensive' || s.movement === 'improved'; }).length,
+          steady: multiStudents.filter(function (s) { return s.movement === 'same' || s.movement === 'steady'; }).length,
+          intensified: multiStudents.filter(function (s) { return s.movement === 'more_intensive' || s.movement === 'intensified'; }).length,
+          singleWindow: students.length - multiStudents.length,
+          multiWindow: multiStudents.length
+        };
+    if (!(ms.multiWindow > 0 || multiStudents.length > 0)) return '';
+
+    var out = [];
+    out.push(sectionHeadXml(
+      'Window-over-Window MTSS Tier Movement',
+      'Local group tier movement from first recorded screening window to latest window (discussion aid, not a diagnostic placement).',
+      d,
+      false
+    ));
+
+    var sumBits = [
+      'Improved (less intensive): ' + (Number(ms.improved) || 0),
+      'Steady: ' + (Number(ms.steady) || 0),
+      'Intensified (more intensive): ' + (Number(ms.intensified) || 0)
+    ];
+    if (Number(ms.singleWindow) > 0) sumBits.push('Single-window only: ' + Number(ms.singleWindow));
+    out.push(shadedBoxXml(
+      [pXml([rXml(sumBits.join('    \u00b7    '), { bold: true, sz: d.smallHp, color: '000000' })], { before: 15, after: 15 })],
+      contentW,
+      d,
+      { shade: 'F3F4F6', borderSz: 8, padV: 55, padH: 90 }
+    ));
+    out.push(pXml('', { before: 40, after: 10 }));
+
+    if (multiStudents.length) {
+      var w1 = Math.round(contentW * 0.22);
+      var w2 = Math.round(contentW * 0.18);
+      var w3 = Math.round(contentW * 0.18);
+      var w4 = Math.round(contentW * 0.18);
+      var w5 = contentW - w1 - w2 - w3 - w4;
+      var colWidths = [w1, w2, w3, w4, w5];
+      var heads = ['Student', 'First Window', 'Latest Window', 'Movement', 'Next Focus'];
+      var tRows = [
+        rowXml(heads.map(function (h, ci) {
+          return cellXml(
+            pXml([rXml(h, { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: (ci >= 1 && ci <= 3) ? 'center' : 'left' }),
+            colWidths[ci],
+            { shade: 'EFEFEF', vAlign: 'center', padV: 45, padH: 65 }
+          );
+        }), { cantSplit: true, header: true })
+      ];
+
+      multiStudents.forEach(function (st) {
+        var code = String(st.studentCode || st.learner || st.name || 'Student').trim();
+        var firstTxt = (st.firstWindowTier != null ? ('Tier ' + st.firstWindowTier) : '\u2014')
+          + (st.firstWindowDate ? (' (' + st.firstWindowDate + ')') : '');
+        var latestTxt = (st.latestWindowTier != null ? ('Tier ' + st.latestWindowTier) : '\u2014')
+          + (st.latestWindowDate ? (' (' + st.latestWindowDate + ')') : '');
+        var moveRaw = String(st.movement || '').toLowerCase();
+        var moveTxt = (moveRaw === 'less_intensive' || moveRaw === 'improved') ? 'Improved'
+          : ((moveRaw === 'more_intensive' || moveRaw === 'intensified') ? 'Intensified' : 'Steady');
+        var focusTxt = Array.isArray(st.nextFocus) && st.nextFocus.length
+          ? st.nextFocus.slice(0, 2).join(', ')
+          : (Array.isArray(st.reasons) && st.reasons.length ? String(st.reasons[0]) : '\u2014');
+
+        tRows.push(rowXml([
+          cellXml(pXml([rXml(code, { bold: true, sz: d.smallHp })], { before: 15, after: 15 }), colWidths[0], { padV: 45, padH: 65 }),
+          cellXml(pXml([rXml(firstTxt, { sz: Math.max(16, d.smallHp - 1) })], { before: 15, after: 15, align: 'center' }), colWidths[1], { padV: 45, padH: 50 }),
+          cellXml(pXml([rXml(latestTxt, { sz: Math.max(16, d.smallHp - 1) })], { before: 15, after: 15, align: 'center' }), colWidths[2], { padV: 45, padH: 50 }),
+          cellXml(pXml([rXml(moveTxt, { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), colWidths[3], { padV: 45, padH: 50 }),
+          cellXml(pXml([rXml(focusTxt, { sz: Math.max(16, d.smallHp - 1) })], { before: 15, after: 15 }), colWidths[4], { padV: 45, padH: 65 })
+        ], { cantSplit: true }));
+      });
+
+      out.push(tableXml(colWidths, tRows, {
+        borders: 'w:val="single" w:sz="6" w:space="0" w:color="000000"',
+        padV: 45,
+        padH: 65
+      }));
+    }
+    return out.join('');
+  }
+
+  function buildMathFluencyXml(mathData, d, contentW) {
+    if (!mathData || typeof mathData !== 'object') return '';
+    var hasData = !!(mathData.hasMathChecks || Number(mathData.totalAttempted) > 0 || Number(mathData.skips) > 0
+      || (Array.isArray(mathData.slowAccurateFacts) && mathData.slowAccurateFacts.length)
+      || (Array.isArray(mathData.inaccurateFacts) && mathData.inaccurateFacts.length));
+    if (!hasData) return '';
+
+    var out = [];
+    out.push(sectionHeadXml(
+      'Math Fluency Error Taxonomy & Automaticity (>6000ms)',
+      'Operation-level errors, skip-rate caution, and accurate-but-slow facts (>6000ms) to guide targeted fact practice.',
+      d,
+      false
+    ));
+
+    var opErr = mathData.opErrors && typeof mathData.opErrors === 'object' ? mathData.opErrors : {};
+    var opAtt = mathData.opAttempted && typeof mathData.opAttempted === 'object' ? mathData.opAttempted : {};
+    var ops = [
+      ['Addition', Number(opErr.add) || 0, Number(opAtt.add) || 0],
+      ['Subtraction', Number(opErr.sub) || 0, Number(opAtt.sub) || 0],
+      ['Multiplication', Number(opErr.mul) || 0, Number(opAtt.mul) || 0],
+      ['Division', Number(opErr.div) || 0, Number(opAtt.div) || 0]
+    ];
+    var colW = equalColWidths(contentW, 4);
+    var opRows = [
+      rowXml(ops.map(function (row, ci) {
+        return cellXml(
+          pXml([rXml(row[0], { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }),
+          colW[ci],
+          { shade: 'EFEFEF', vAlign: 'center', padV: 40, padH: 50 }
+        );
+      }), { cantSplit: true, header: true }),
+      rowXml(ops.map(function (row, ci) {
+        var txt = row[1] + (row[1] === 1 ? ' error' : ' errors') + (row[2] > 0 ? (' / ' + row[2] + ' tried') : '');
+        return cellXml(
+          pXml([rXml(txt, { sz: d.smallHp })], { before: 15, after: 15, align: 'center' }),
+          colW[ci],
+          { vAlign: 'center', padV: 45, padH: 50 }
+        );
+      }), { cantSplit: true })
+    ];
+    out.push(tableXml(colW, opRows, {
+      borders: 'w:val="single" w:sz="6" w:space="0" w:color="000000"',
+      padV: 40,
+      padH: 50
+    }));
+
+    var detailParas = [];
+    var q = mathData.quadrants && typeof mathData.quadrants === 'object' ? mathData.quadrants : null;
+    if (q) {
+      detailParas.push(pXml([
+        rXml('Response Breakdown:  ', { bold: true, sz: d.smallHp }),
+        rXml('Fluent (<=6s): ' + (Number(q.accurateFluent) || 0)
+          + '  \u00b7  Accurate but Slow (>6000ms): ' + (Number(q.accurateSlow) || 0)
+          + '  \u00b7  Inaccurate: ' + (Number(q.inaccurate) || 0)
+          + '  \u00b7  Skipped: ' + (Number(q.skipped) || 0), { sz: d.smallHp })
+      ], { before: 20, after: 25 }));
+    }
+    var skips = Number(mathData.skips) || 0;
+    if (mathData.skipFrustration || skips > 3) {
+      var skipMsg = String(mathData.skipFlagMessage || (skips + ' problems skipped \u2014 may indicate frustration or uncertainty')).trim();
+      detailParas.push(pXml([
+        rXml('Skip-Rate Caution:  ', { bold: true, sz: d.smallHp }),
+        rXml(skipMsg, { sz: d.smallHp })
+      ], { before: 15, after: 25 }));
+    }
+    var slowFacts = Array.isArray(mathData.slowAccurateFacts) ? mathData.slowAccurateFacts : [];
+    if (slowFacts.length) {
+      var slowStr = slowFacts.slice(0, 12).map(function (f) {
+        if (typeof f === 'string') return f;
+        var secs = Number(f.timeMs) > 0 ? (' (' + (Number(f.timeMs) / 1000).toFixed(1) + 's)') : '';
+        return String(f.text || f.key || '') + secs;
+      }).filter(Boolean).join(', ');
+      detailParas.push(pXml([
+        rXml('Accurate but Slow (>6000ms \u2014 build automaticity):  ', { bold: true, sz: d.smallHp }),
+        rXml(slowStr, { sz: d.smallHp })
+      ], { before: 15, after: 25 }));
+    }
+    var pracFacts = Array.isArray(mathData.practiceFacts) ? mathData.practiceFacts : [];
+    if (pracFacts.length) {
+      detailParas.push(pXml([
+        rXml('Targeted Fact Practice Queue:  ', { bold: true, sz: d.smallHp }),
+        rXml(pracFacts.slice(0, 12).join(', '), { sz: d.smallHp })
+      ], { before: 15, after: 20 }));
+    }
+    if (detailParas.length) {
+      out.push(pXml('', { before: 30, after: 10 }));
+      out.push(shadedBoxXml(detailParas, contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90 }));
+    }
+    return out.join('');
+  }
+
+  function collectMazeCeilings(explicitList, rows) {
+    var out = [];
+    var seen = Object.create(null);
+    var pushOne = function (entry) {
+      if (!entry || typeof entry !== 'object') return;
+      var learner = String(entry.learner || entry.student || '').trim();
+      var title = String(entry.title || entry.probe || 'CBM-Maze Reading').trim();
+      var date = String(entry.date || '').trim();
+      var ceilingItem = entry.ceilingItem != null ? Number(entry.ceilingItem) : (entry.mazeCeiling && entry.mazeCeiling.ceilingItem != null ? Number(entry.mazeCeiling.ceilingItem) : null);
+      var key = [learner, title, date, ceilingItem].join('|');
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push({
+        learner: learner,
+        title: title,
+        date: date,
+        ceilingItem: Number.isFinite(ceilingItem) ? ceilingItem : null,
+        note: String(entry.note || '3 consecutive errors on CBM-Maze items \u2014 consider reviewing reading level or discontinuing; the score is as counted.').trim()
+      });
+    };
+    (Array.isArray(explicitList) ? explicitList : []).forEach(pushOne);
+    (Array.isArray(rows) ? rows : []).forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      var hasFlag = (Array.isArray(r.flags) && r.flags.indexOf('three_consecutive_errors') >= 0)
+        || !!(r.mazeCeiling && (r.mazeCeiling.reached || r.mazeCeiling.ceilingItem != null))
+        || r.ceilingItem != null;
+      if (hasFlag) {
+        pushOne({
+          learner: r.learner || r.student || r.name || '',
+          title: r.title || r.activity || 'CBM-Maze Reading',
+          date: r.date || '',
+          ceilingItem: r.ceilingItem != null ? r.ceilingItem : (r.mazeCeiling ? r.mazeCeiling.ceilingItem : null)
+        });
+      }
+    });
+    return out;
+  }
+
+  function buildMazeCeilingsXml(ceilings, d, contentW) {
+    if (!Array.isArray(ceilings) || !ceilings.length) return '';
+    var out = [];
+    out.push(sectionHeadXml(
+      'CBM-Maze 3-Error Ceiling Cautions',
+      'Discontinue caution note only; scores remain as counted.',
+      d,
+      false
+    ));
+    var paras = ceilings.map(function (c) {
+      var head = (c.learner ? (c.learner + ' \u2014 ') : '') + c.title + (c.date ? (' (' + c.date + ')') : '');
+      var itemTxt = c.ceilingItem != null ? ('Reached at item ' + c.ceilingItem + ' (three_consecutive_errors). ') : '3 consecutive errors flagged (three_consecutive_errors). ';
+      return pXml([
+        rXml('\u2022  ' + head + ': ', { bold: true, sz: d.smallHp }),
+        rXml(itemTxt + c.note, { sz: d.smallHp })
+      ], { before: 15, after: 25, indentLeft: 220, hanging: 160 });
+    });
+    out.push(shadedBoxXml(paras, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 55, padH: 90 }));
+    return out.join('');
   }
 
   function buildProgressReportDocx(model, opts) {
@@ -4075,7 +5176,10 @@
       return buildSingleStudentConferenceDocx(m, o);
     }
     var d = resolveDensity(o.density || m.density || 'compact');
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var familyLang = resolveFamilyLang(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || m.title || 'Class & Student Progress Report').trim() || 'Class & Student Progress Report';
     var generatedDate = String(o.generatedDate || m.generatedDate || formatTodayIso()).trim();
     var dateRangeStr = String(m.dateRange || (m.summary && m.summary.dateRange) || '').trim();
@@ -4141,6 +5245,11 @@
       after: 120,
       borders: { bottom: 'w:val="single" w:sz="12" w:space="4" w:color="000000"' }
     }));
+
+    // Optional Curated Offline Bilingual Family Conference Summary Callout
+    if (familyLang) {
+      body.push(buildFamilySummaryCalloutXml(familyLang, d, contentW));
+    }
 
     // Class Overview Summary Box
     var overviewStats = [
@@ -4318,6 +5427,30 @@
           ], { before: 15, after: 20 }));
         }
 
+        if (sf.windowMovement && sf.windowMovement.firstWindowTier != null && sf.windowMovement.latestWindowTier != null) {
+          var wm = sf.windowMovement;
+          var wmWord = wm.movement === 'less_intensive' ? 'improved' : (wm.movement === 'more_intensive' ? 'intensified' : 'steady');
+          cardParas.push(pXml([
+            rXml('MTSS Tier Movement:  ', { bold: true, sz: d.smallHp }),
+            rXml('Tier ' + wm.firstWindowTier + ' \u2192 Tier ' + wm.latestWindowTier + ' (' + wmWord + ')', { sz: d.smallHp })
+          ], { before: 15, after: 20 }));
+        }
+
+        if (Array.isArray(sf.aimlineRules) && sf.aimlineRules.length) {
+          sf.aimlineRules.forEach(function (ar) {
+            var rr = ar && ar.rules ? ar.rules : ar;
+            if (!rr || (!rr.four_point && !rr.median_3 && !rr.trend_line)) return;
+            var parts = [];
+            if (rr.four_point) parts.push('4-Point: ' + rtiAlertText(rr.four_point.alert));
+            if (rr.median_3) parts.push('Median of 3: ' + rtiAlertText(rr.median_3.alert));
+            if (rr.trend_line) parts.push('OLS Trend-Line ROI: ' + rtiAlertText(rr.trend_line.alert));
+            cardParas.push(pXml([
+              rXml('RTI Aimline (' + (ar.measure || 'Goal') + '):  ', { bold: true, sz: d.smallHp }),
+              rXml(parts.join(' \u00b7 ') + ' (Decision aid, not a determination)', { sz: d.smallHp })
+            ], { before: 15, after: 20 }));
+          });
+        }
+
         body.push(shadedBoxXml(cardParas, contentW, d, {
           shade: 'FFFFFF',
           borderSz: 8,
@@ -4327,6 +5460,37 @@
         }));
         body.push(pXml('', { before: 35, after: 20 }));
       });
+    }
+
+    // IEP-Ready RTI Aimline Decision Rules Table
+    var reportAimlines = Array.isArray(m.aimlineRules) ? m.aimlineRules.slice() : [];
+    if (!reportAimlines.length && studentFocus.length) {
+      studentFocus.forEach(function (sf) {
+        (Array.isArray(sf.aimlineRules) ? sf.aimlineRules : []).forEach(function (ar) {
+          reportAimlines.push(Object.assign({ learner: sf.learner || sf.student || sf.name || '' }, ar));
+        });
+      });
+    }
+    if (reportAimlines.length) {
+      body.push(buildAimlineRulesXml(reportAimlines, d, contentW, false));
+    }
+
+    // Window-over-Window MTSS Tier Movement Table
+    var mtssData = m.mtssMovement || m.mtssTriage || null;
+    if (mtssData) {
+      body.push(buildMtssMovementXml(mtssData, d, contentW));
+    }
+
+    // Math Fluency Error Taxonomy & Automaticity (>6000ms)
+    var mathData = m.mathFluency || m.mathAnalysis || null;
+    if (mathData) {
+      body.push(buildMathFluencyXml(mathData, d, contentW));
+    }
+
+    // CBM-Maze 3-Error Ceiling Cautions
+    var mazeCeilings = collectMazeCeilings(m.mazeCeilings, rows);
+    if (mazeCeilings.length) {
+      body.push(buildMazeCeilingsXml(mazeCeilings, d, contentW));
     }
 
     // Teacher Conference Notes Lines
@@ -4341,7 +5505,7 @@
     body.push(creditsFooterXml(resolveCredits(m, o), d));
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'class') + '-progress-report');
-    return packageDocx(body.join('\n'), d, filename, o);
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -4417,7 +5581,9 @@
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = Object.assign({}, resolveDensity(o.density || m.density || 'standard'), { margin: 720 });
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || m.title || 'AAC Communication Board').trim() || 'AAC Communication Board';
     var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var cols = Math.max(1, Math.min(8, Math.floor(Number(o.columns != null ? o.columns : m.columns) || 4)));
@@ -4535,7 +5701,7 @@
 
     body.push(creditsFooterXml(resolveCredits(m, o), d));
     var filename = ensureDocxFilename(o.filename, slug(title, 'aac') + '-aac-board');
-    return packageDocx(body.join('\n'), d, filename, o, imgReg);
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -4568,7 +5734,9 @@
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = resolveDensity(o.density || m.density || 'standard');
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var title = String(o.title || m.title || 'Printable Handout').trim() || 'Printable Handout';
     var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '')).trim();
     var headerFields = o.headerFields || m.headerFields || {};
@@ -4967,7 +6135,7 @@
 
     var fallbackBase = slug(title, m.kind ? slug(m.kind, 'handout') : 'handout') + '-handout';
     var filename = ensureDocxFilename(o.filename, fallbackBase);
-    return packageDocx(body.join('\n'), d, filename, o, imgReg);
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -4977,7 +6145,9 @@
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     var d = Object.assign({}, DENSITY.standard, { margin: 720 });
-    var contentW = PAGE_W - (d.margin * 2);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
     var imgReg = createImageRegistry();
 
     var title = String(o.title || m.title || 'Word Cards').trim() || 'Word Cards';
@@ -5103,7 +6273,1303 @@
 
     body.push(creditsFooterXml(resolveCredits(m, o), d));
     var filename = ensureDocxFilename(o.filename, slug(title, 'word-cards') + '-word-cards');
-    return packageDocx(body.join('\n'), d, filename, o, imgReg);
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 10c. Symbol Runner Practice Pack (.docx) — 5x8 RAN Grid + Flashcards/CCC + Teacher Key
+  // ---------------------------------------------------------------------------
+  function formatSrSymbolPrompt(it) {
+    if (!it) return '';
+    if (typeof it === 'string' || typeof it === 'number') return String(it);
+    if (it.dots > 0) {
+      var dotCount = Math.max(1, Math.min(12, Math.floor(Number(it.dots) || 1)));
+      var dotsStr = new Array(dotCount + 1).join('\u25CF ');
+      if (it.category === 'quantity_stroop' && it.display) {
+        return dotsStr.trim() + ' [' + String(it.display) + ']';
+      }
+      return dotsStr.trim();
+    }
+    if (it.category === 'size_stroop' && it.sizePair) {
+      return String(it.sizePair.left || '') + ' | ' + String(it.sizePair.right || '');
+    }
+    if (it.category === 'color_stroop') {
+      return (it.stroopShape ? String(it.stroopShape) + ' ' : '') + String(it.stroopWord || it.display || '');
+    }
+    return String(it.display != null ? it.display : (it.answer != null ? it.answer : ''));
+  }
+
+  function buildSymbolRunnerDocx(model, opts) {
+    var m = model && typeof model === 'object' ? model : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var d = resolveDensity(o.density || m.density || 'standard');
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
+    var title = String(o.title || m.title || 'Symbol Runner Practice').trim() || 'Symbol Runner Practice';
+    var modeLabel = String(o.modeLabel || m.modeLabel || m.modeName || m.mode || '').trim();
+    var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || modeLabel || '')).trim();
+    var ruleText = String(o.directions || o.rule || m.directions || m.rule || 'Name across each row from left to right as accurately and smoothly as you can.').trim();
+    var headerFields = o.headerFields || m.headerFields || {};
+    var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
+      : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
+
+    var variant = String(o.variant || m.variant || 'all').trim().toLowerCase();
+    var includeRan = o.includeRan !== undefined ? !!o.includeRan
+      : (m.includeRan !== undefined ? !!m.includeRan : (variant === 'all' || variant === 'ran'));
+    var includeFlashcards = o.includeFlashcards !== undefined ? !!o.includeFlashcards
+      : (m.includeFlashcards !== undefined ? !!m.includeFlashcards : (variant === 'all' || variant === 'flashcards'));
+    var includeCcc = o.includeCcc !== undefined ? !!o.includeCcc
+      : (m.includeCcc !== undefined ? !!m.includeCcc : (variant === 'all' || variant === 'ccc'));
+
+    var rawPool = Array.isArray(m.items) && m.items.length ? m.items
+      : (Array.isArray(m.pool) && m.pool.length ? m.pool
+        : (Array.isArray(m.symbols) ? m.symbols : []));
+    var normItem = function (entry) {
+      if (typeof entry === 'string' || typeof entry === 'number') {
+        var s = String(entry).trim();
+        return s ? { display: s, answer: s, promptRule: '', pictureUri: '' } : null;
+      }
+      if (!entry || typeof entry !== 'object') return null;
+      var disp = String(entry.display != null ? entry.display : (entry.symbol != null ? entry.symbol : (entry.answer != null ? entry.answer : ''))).trim();
+      var ans = String(entry.answer != null ? entry.answer : disp).trim();
+      if (!disp && !ans && !(Number(entry.dots) > 0)) return null;
+      return Object.assign({}, entry, {
+        display: disp || ans,
+        answer: ans || disp,
+        promptRule: String(entry.promptRule || entry.rule || '').trim(),
+        pictureUri: extractImageUri(entry.pictureUri || entry.imgUri || entry.uri || entry.picture)
+      });
+    };
+
+    var uniquePool = [];
+    var seenKeys = Object.create(null);
+    rawPool.forEach(function (entry) {
+      var ni = normItem(entry);
+      if (!ni) return;
+      var k = ni.display + '||' + ni.answer + '||' + String(ni.dots || 0);
+      if (seenKeys[k]) return;
+      seenKeys[k] = true;
+      uniquePool.push(ni);
+    });
+
+    var ranItems = [];
+    if (Array.isArray(m.ranItems) && m.ranItems.length) {
+      ranItems = m.ranItems.map(normItem).filter(Boolean).slice(0, 40);
+    } else if (uniquePool.length) {
+      for (var ri = 0; ri < 40; ri++) {
+        ranItems.push(uniquePool[ri % uniquePool.length]);
+      }
+    }
+    if (!uniquePool.length && ranItems.length) {
+      ranItems.forEach(function (ni) {
+        var k = ni.display + '||' + ni.answer + '||' + String(ni.dots || 0);
+        if (!seenKeys[k]) {
+          seenKeys[k] = true;
+          uniquePool.push(ni);
+        }
+      });
+    }
+
+    var imgReg = createImageRegistry();
+    var body = [];
+    var hasRenderedPart = false;
+
+    // 1. 5x8 Rapid Naming (RAN) Grid
+    if (includeRan) {
+      hasRenderedPart = true;
+      body.push(buildWorksheetHeaderXml(title + ' \u2014 5\u00d78 Naming Grid', subtitle, headerFields, d, contentW, false));
+      body.push(pXml([
+        rXml('Seconds used (max 60 s): ', { bold: true, sz: d.smallHp }),
+        rXml('____________      ', { sz: d.smallHp }),
+        rXml('Directions: ', { bold: true, sz: d.smallHp }),
+        rXml(ruleText, { italic: true, sz: d.smallHp, color: '222222' })
+      ], { before: 80, after: 100, keepNext: true }));
+
+      if (ranItems.length) {
+        var ranCols = 8;
+        var ranRowsCount = Math.max(1, Math.min(5, Math.ceil(ranItems.length / ranCols)));
+        var ranWidths = equalColWidths(contentW, ranCols);
+        var ranRows = [];
+        for (var r = 0; r < ranRowsCount; r++) {
+          var rowCells = [];
+          for (var c = 0; c < ranCols; c++) {
+            var idx = r * ranCols + c;
+            var cellItem = idx < ranItems.length ? ranItems[idx] : null;
+            if (!cellItem) {
+              rowCells.push(cellXml(pXml('', { before: 0, after: 0 }), ranWidths[c], { vAlign: 'center', padV: 45, padH: 35 }));
+              continue;
+            }
+            var symText = formatSrSymbolPrompt(cellItem);
+            var symHp = symText.length > 6 ? Math.max(18, d.bodyHp) : (symText.length > 3 ? Math.max(22, d.wordHp - 2) : Math.max(28, d.wordHp + 6));
+            var symRuns;
+            if (cellItem.category === 'flanker' && symText.length >= 3) {
+              var mid = cellItem.flankerCenter != null ? Number(cellItem.flankerCenter) : Math.floor(symText.length / 2);
+              symRuns = [];
+              for (var fi = 0; fi < symText.length; fi++) {
+                symRuns.push(rXml(symText.charAt(fi), { bold: true, underline: fi === mid, sz: symHp, color: '000000' }));
+              }
+            } else {
+              symRuns = [rXml(symText, { bold: true, sz: symHp, color: '000000' })];
+            }
+            rowCells.push(cellXml([
+              pXml([rXml(String(idx + 1), { sz: 14, color: '666666' })], { before: 0, after: 15, align: 'left' }),
+              pXml(symRuns, { before: 10, after: 30, align: 'center' })
+            ], ranWidths[c], { vAlign: 'center', padV: 40, padH: 35 }));
+          }
+          ranRows.push(rowXml(rowCells, { cantSplit: true, height: 1020, hRule: 'atLeast' }));
+        }
+        body.push(tableXml(ranWidths, ranRows, {
+          borders: 'w:val="single" w:sz="10" w:space="0" w:color="000000"',
+          padV: 40,
+          padH: 35
+        }));
+      } else {
+        body.push(pXml([rXml('No symbols are available yet.', { italic: true, sz: d.bodyHp })], { before: 80, after: 80 }));
+      }
+    }
+
+    // 2. Cut-and-Fold Flashcards Table
+    if (includeFlashcards && uniquePool.length) {
+      if (hasRenderedPart) body.push(pageBreakXml());
+      hasRenderedPart = true;
+      body.push(sectionHeadXml(title + ' \u2014 Cut-and-Fold Flashcards', 'Cut across each row, fold along the center dashed line, and tape or glue front to back.', d, false));
+      var fcWidths = equalColWidths(contentW, 2);
+      var fcRows = [
+        rowXml([
+          cellXml(pXml([rXml('Front (Prompt)', { bold: true, sz: d.smallHp })], { before: 20, after: 20, align: 'center' }), fcWidths[0], { shade: 'EFEFEF', padV: 50, padH: 80 }),
+          cellXml(pXml([rXml('Back (Answer & Cue)', { bold: true, sz: d.smallHp })], { before: 20, after: 20, align: 'center' }), fcWidths[1], { shade: 'EFEFEF', padV: 50, padH: 80 })
+        ], { cantSplit: true, header: true })
+      ];
+      uniquePool.forEach(function (it) {
+        var frontTxt = formatSrSymbolPrompt(it);
+        var picDraw = it.pictureUri ? imgReg.addImage(it.pictureUri, 0.55, 0.55, it.answer || frontTxt) : null;
+        var backRuns = [];
+        if (picDraw) {
+          backRuns.push(drawingRunXml(picDraw));
+          backRuns.push(rXml('   ', { sz: d.bodyHp }));
+        }
+        backRuns.push(rXml(String(it.answer || ''), { bold: true, sz: d.wordHp, color: '000000' }));
+        var backParas = [pXml(backRuns, { before: 20, after: it.promptRule ? 25 : 20, align: 'center' })];
+        if (it.promptRule) {
+          backParas.push(pXml([rXml(it.promptRule, { italic: true, sz: d.smallHp, color: '333333' })], { before: 0, after: 15, align: 'center' }));
+        }
+        fcRows.push(rowXml([
+          cellXml(
+            pXml([rXml(frontTxt, { bold: true, sz: frontTxt.length > 6 ? d.wordHp : d.wordHp + 10, color: '000000' })], { before: 30, after: 30, align: 'center' }),
+            fcWidths[0],
+            {
+              vAlign: 'center',
+              padV: 80,
+              padH: 80,
+              borders: { right: 'w:val="dashed" w:sz="10" w:space="0" w:color="444444"' }
+            }
+          ),
+          cellXml(backParas, fcWidths[1], { vAlign: 'center', padV: 80, padH: 80 })
+        ], { cantSplit: true, height: 1120, hRule: 'atLeast' }));
+      });
+      body.push(tableXml(fcWidths, fcRows, {
+        borders: 'w:val="single" w:sz="10" w:space="0" w:color="000000"',
+        padV: 70,
+        padH: 80
+      }));
+    }
+
+    // 3. Cover, Copy, Compare (CCC) Practice Table
+    if (includeCcc && uniquePool.length) {
+      if (hasRenderedPart) body.push(pageBreakXml());
+      hasRenderedPart = true;
+      body.push(sectionHeadXml(
+        title + ' \u2014 Cover, Copy, Compare Sheet',
+        '1) Look at and say the item aloud. 2) Fold or cover column 1 and write from memory in column 2. 3) Uncover to check, then write once more in column 3.',
+        d,
+        false
+      ));
+      var cccItems = uniquePool.slice(0, 20);
+      var wNum = 600;
+      var wStudy = Math.round((contentW - wNum) * 0.34);
+      var wWrite = Math.floor((contentW - wNum - wStudy) / 2);
+      var wRetry = contentW - wNum - wStudy - wWrite;
+      var cccWidths = [wNum, wStudy, wWrite, wRetry];
+      var cccRows = [
+        rowXml([
+          cellXml(pXml([rXml('#', { bold: true, sz: d.smallHp })], { before: 20, after: 20, align: 'center' }), cccWidths[0], { shade: 'EFEFEF', padV: 50, padH: 50 }),
+          cellXml(pXml([rXml('1. Look & Say (Fold to Cover)', { bold: true, sz: d.smallHp })], { before: 20, after: 20 }), cccWidths[1], { shade: 'EFEFEF', padV: 50, padH: 80 }),
+          cellXml(pXml([rXml('2. Cover & Write', { bold: true, sz: d.smallHp })], { before: 20, after: 20 }), cccWidths[2], { shade: 'EFEFEF', padV: 50, padH: 80 }),
+          cellXml(pXml([rXml('3. Check & Write Again', { bold: true, sz: d.smallHp })], { before: 20, after: 20 }), cccWidths[3], { shade: 'EFEFEF', padV: 50, padH: 80 })
+        ], { cantSplit: true, header: true })
+      ];
+      cccItems.forEach(function (it, idx) {
+        var promptTxt = formatSrSymbolPrompt(it);
+        var modelTxt = (promptTxt && promptTxt !== it.answer) ? (promptTxt + '  \u2192  ' + it.answer) : it.answer;
+        var cccPic = it.pictureUri ? imgReg.addImage(it.pictureUri, 0.38, 0.38, it.answer || promptTxt) : null;
+        var studyRuns = [];
+        if (cccPic) {
+          studyRuns.push(drawingRunXml(cccPic));
+          studyRuns.push(rXml('  ', { sz: d.bodyHp }));
+        }
+        studyRuns.push(rXml(modelTxt, { bold: true, sz: d.bodyHp + 2 }));
+        cccRows.push(rowXml([
+          cellXml(pXml([rXml(String(idx + 1), { bold: true, sz: d.smallHp })], { before: 20, after: 20, align: 'center' }), cccWidths[0], { vAlign: 'center', padV: 55, padH: 40 }),
+          cellXml(pXml(studyRuns, { before: 20, after: 20 }), cccWidths[1], {
+            vAlign: 'center',
+            padV: 55,
+            padH: 80,
+            borders: { right: 'w:val="dashed" w:sz="10" w:space="0" w:color="444444"' }
+          }),
+          cellXml(writingLineXml(d, { height: 220, after: 20 }), cccWidths[2], { vAlign: 'bottom', padV: 55, padH: 80 }),
+          cellXml(writingLineXml(d, { height: 220, after: 20 }), cccWidths[3], { vAlign: 'bottom', padV: 55, padH: 80 })
+        ], { cantSplit: true, height: 640, hRule: 'atLeast' }));
+      });
+      body.push(tableXml(cccWidths, cccRows, {
+        borders: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+        padV: 55,
+        padH: 80
+      }));
+    }
+
+    body.push(creditsFooterXml(resolveCredits(m, o), d));
+
+    // 4. Teacher Answer Key & 60-Second Scoring Key
+    if (answerKeyOn && (ranItems.length || uniquePool.length)) {
+      body.push(pageBreakXml());
+      body.push(shadedBoxXml(
+        pXml([rXml(KEY_NOTICE, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: 20 }),
+        contentW,
+        d,
+        { shade: 'F0F0F0', borderSz: 12, padV: 70, padH: 120 }
+      ));
+      body.push(pXml([rXml(title + ' \u2014 Teacher Key & 60-Second Scoring Record', { bold: true, sz: d.titleHp - 4, color: '000000' })], {
+        style: 'Heading1',
+        before: 160,
+        after: 80,
+        keepNext: true
+      }));
+
+      if (includeRan && ranItems.length) {
+        body.push(pXml([rXml('5\u00d78 Rapid Naming Grid Key (1\u2013' + ranItems.length + ')', { bold: true, sz: d.headingHp - 2 })], {
+          style: 'Heading2',
+          before: 100,
+          after: 50,
+          keepNext: true
+        }));
+        var keyStr = ranItems.map(function (it, idx) {
+          return (idx + 1) + '. ' + String(it.answer || '');
+        }).join('    ');
+        body.push(shadedBoxXml([
+          pXml([rXml(keyStr, { sz: d.smallHp, color: '000000' })], { before: 20, after: 50, line: Math.round(d.lineTw * 1.2) }),
+          pXml([rXml('Row 1 (1\u20138): \u2610    Row 2 (9\u201316): \u2610    Row 3 (17\u201324): \u2610    Row 4 (25\u201332): \u2610    Row 5 (33\u201340): \u2610', { sz: d.smallHp })], { before: 20, after: 40 }),
+          pXml([rXml('Total Named (0\u201340): ________      Errors: ________      Self-Corrections: ________      Items Correct / 60 s: ________', { bold: true, sz: d.smallHp })], { before: 20, after: 20 })
+        ], contentW, d, { shade: 'FAFAFA', borderSz: 8, padV: 65, padH: 100 }));
+        body.push(pXml('', { before: 40, after: 40 }));
+      }
+
+      if (uniquePool.length) {
+        body.push(pXml([rXml('Symbol Set Answer Key', { bold: true, sz: d.headingHp - 2 })], {
+          style: 'Heading2',
+          before: 100,
+          after: 50,
+          keepNext: true
+        }));
+        var kNum = 680;
+        var kPrompt = Math.round((contentW - kNum) * 0.34);
+        var kAns = Math.round((contentW - kNum) * 0.28);
+        var kRule = contentW - kNum - kPrompt - kAns;
+        var kWidths = [kNum, kPrompt, kAns, kRule];
+        var kRows = [
+          rowXml(['#', 'Prompt', 'Answer', 'Rule / Note'].map(function (txt, ci) {
+            return cellXml(
+              pXml([rXml(txt, { bold: true, sz: d.smallHp })], { before: 20, after: 20, align: ci === 0 ? 'center' : 'left' }),
+              kWidths[ci],
+              { shade: 'EFEFEF', padV: 50, padH: 70 }
+            );
+          }), { cantSplit: true, header: true })
+        ];
+        uniquePool.forEach(function (it, idx) {
+          kRows.push(rowXml([
+            cellXml(pXml([rXml(String(idx + 1), { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), kWidths[0], { padV: 45, padH: 45 }),
+            cellXml(pXml([rXml(formatSrSymbolPrompt(it), { bold: true, sz: d.smallHp })], { before: 15, after: 15 }), kWidths[1], { padV: 45, padH: 70 }),
+            cellXml(pXml([rXml(String(it.answer || ''), { sz: d.smallHp })], { before: 15, after: 15 }), kWidths[2], { padV: 45, padH: 70 }),
+            cellXml(pXml([rXml(it.promptRule || modeLabel || '\u2014', { sz: d.smallHp, color: '333333' })], { before: 15, after: 15 }), kWidths[3], { padV: 45, padH: 70 })
+          ], { cantSplit: true }));
+        });
+        body.push(tableXml(kWidths, kRows, {
+          borders: 'w:val="single" w:sz="6" w:space="0" w:color="000000"',
+          padV: 45,
+          padH: 70
+        }));
+      }
+    }
+
+    var filename = ensureDocxFilename(o.filename, slug(title, 'symbol-runner') + '-symbol-runner');
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 10d. Unit Playlist Student Passport & Stage Checklist (.docx)
+  // ---------------------------------------------------------------------------
+  function buildPlaylistPassportDocx(model, opts) {
+    var m = model && typeof model === 'object' ? model : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var d = resolveDensity(o.density || m.density || 'standard');
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
+    var baseTitle = String(o.title || m.title || 'Unit Learning Playlist').trim() || 'Unit Learning Playlist';
+    var title = /passport/i.test(baseTitle) ? baseTitle : (baseTitle + ' \u2014 Unit Passport');
+    var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || 'Student station tracker & stage checklist')).trim();
+    var headerFields = o.headerFields || m.headerFields || {};
+    var stages = (Array.isArray(m.stages) ? m.stages : []).filter(function (st) {
+      return st && typeof st === 'object';
+    });
+    var homeLanguages = Array.isArray(m.homeLanguages) ? m.homeLanguages.filter(Boolean) : [];
+    var adaptiveScaffold = !!m.adaptiveScaffold;
+    var stationMode = !!m.stationMode;
+
+    var body = [];
+    body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+
+    var introParts = [
+      String(o.directions || m.directions || 'Complete each stage in order and check off your progress as you go.').trim()
+    ];
+    if (homeLanguages.length) {
+      introParts.push('Home-language directions available in file: ' + homeLanguages.join(', ') + '.');
+    }
+    if (adaptiveScaffold) {
+      introParts.push('Step-by-step hints and stretch challenges are turned on.');
+    }
+    if (stationMode) {
+      introParts.push('Station Mode is enabled (reset between students on shared devices).');
+    }
+    body.push(pXml('', { before: 40, after: 20 }));
+    body.push(shadedBoxXml(
+      pXml([rXml(introParts.join(' '), { italic: true, sz: d.dirHp, color: '222222' })], { before: 15, after: 15 }),
+      contentW,
+      d,
+      { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 100 }
+    ));
+
+    body.push(sectionHeadXml('Unit Stages & Progress Checklist', 'Check each box as you start, finish, and review feedback for every stage.', d, false));
+
+    if (!stages.length) {
+      body.push(pXml([rXml('No unit stages are selected yet.', { italic: true, sz: d.bodyHp })], { before: 80, after: 80 }));
+    } else {
+      var badgeW = 1320;
+      var detailW = contentW - badgeW;
+      var stageRows = [
+        rowXml([
+          cellXml(pXml([rXml('Stage', { bold: true, sz: d.smallHp })], { before: 20, after: 20, align: 'center' }), badgeW, { shade: 'EFEFEF', vAlign: 'center', padV: 55, padH: 60 }),
+          cellXml(pXml([rXml('Activity, Domain, Checkboxes & Notes', { bold: true, sz: d.smallHp })], { before: 20, after: 20 }), detailW, { shade: 'EFEFEF', vAlign: 'center', padV: 55, padH: 90 })
+        ], { cantSplit: true, header: true })
+      ];
+
+      stages.forEach(function (st, idx) {
+        var stageNum = idx + 1;
+        var stLabel = String(st.label || st.title || st.activity || ('Stage ' + stageNum)).trim();
+        var stDomain = String(st.domain || '').trim();
+        var itemCnt = Number(st.itemCount) || 0;
+        var metaBits = [];
+        if (stDomain) metaBits.push(stDomain);
+        if (itemCnt > 0) metaBits.push(itemCnt + (itemCnt === 1 ? ' item' : ' items'));
+        var stSummary = String(st.summary || st.description || '').trim();
+        var stNote = String(st.notes || st.note || '').trim();
+
+        var badgeParas = [
+          pXml([rXml('STAGE ' + stageNum, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: stDomain ? 20 : 15, align: 'center' })
+        ];
+        if (stDomain) {
+          badgeParas.push(pXml([rXml(stDomain, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '333333' })], { before: 0, after: 15, align: 'center' }));
+        }
+
+        var detailParas = [
+          pXml([
+            rXml(stLabel, { bold: true, sz: d.bodyHp + 2, color: '000000' }),
+            metaBits.length ? rXml('   (' + metaBits.join(' \u00b7 ') + ')', { sz: d.smallHp, color: '444444' }) : ''
+          ].filter(Boolean), { before: 15, after: 35 })
+        ];
+        if (stSummary) {
+          detailParas.push(pXml([rXml(stSummary, { italic: true, sz: d.smallHp, color: '333333' })], { before: 0, after: 35 }));
+        }
+        detailParas.push(pXml([
+          rXml('\u2610 Started      \u2610 Finished stage      \u2610 Checked feedback', { bold: true, sz: d.smallHp, color: '000000' })
+        ], { before: 15, after: 45 }));
+        detailParas.push(pXml([
+          rXml('My quick note or question: ', { bold: true, sz: Math.max(16, d.smallHp - 1), color: '333333' }),
+          rXml(stNote || '__________________________________________________', { sz: Math.max(16, d.smallHp - 1), color: '444444' })
+        ], { before: 10, after: 20 }));
+
+        stageRows.push(rowXml([
+          cellXml(badgeParas, badgeW, { shade: 'F5F5F5', vAlign: 'center', padV: 75, padH: 60 }),
+          cellXml(detailParas, detailW, { vAlign: 'top', padV: 75, padH: 100 })
+        ], { cantSplit: true }));
+      });
+
+      body.push(tableXml([badgeW, detailW], stageRows, {
+        borders: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+        padV: 70,
+        padH: 85
+      }));
+    }
+
+    // Final Unit Completion & Reflection Box
+    body.push(pXml('', { before: 70, after: 20 }));
+    var finishParas = [
+      pXml([rXml('Unit Completion & Reflection', { bold: true, sz: d.headingHp - 2, color: '000000' })], { before: 15, after: 45, keepNext: true }),
+      pXml([rXml('\u2610  All ' + stages.length + (stages.length === 1 ? ' stage' : ' stages') + ' completed and final work saved.', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 55 }),
+      pXml([rXml('One support that helped me during this unit:', { bold: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 20 }),
+      writingLineXml(d, { height: 280, after: 25 })
+    ];
+    body.push(shadedBoxXml(finishParas, contentW, d, {
+      shade: 'FAFAFA',
+      borderSz: 10,
+      padV: 75,
+      padH: 110,
+      cantSplit: true
+    }));
+
+    body.push(creditsFooterXml(resolveCredits(m, o), d));
+    var filename = ensureDocxFilename(o.filename, slug(baseTitle, 'unit-playlist') + '-unit-passport');
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 10b. Literacy CBM 2-Page Examiner Sheet (.docx) — NWF, LNF, RAN, ORF
+  // ---------------------------------------------------------------------------
+  function buildLiteracyCbmDocx(model, opts) {
+    var m = model && typeof model === 'object' ? model : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var fd = m.formData && typeof m.formData === 'object' ? m.formData : {};
+    var kind = String(m.kind || fd.kind || 'ORF').trim().toUpperCase();
+    if (kind !== 'NWF' && kind !== 'LNF' && kind !== 'RAN' && kind !== 'ORF') kind = 'ORF';
+
+    var d = resolveDensity(o.density || m.density || 'compact');
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
+
+    var defaultNames = {
+      NWF: 'Nonsense Word Fluency (NWF)',
+      LNF: 'Letter Naming Fluency (LNF)',
+      RAN: 'Rapid Automatized Naming (RAN)',
+      ORF: 'Oral Reading Fluency (ORF)'
+    };
+    var defaultUnits = {
+      NWF: 'CLS/min',
+      LNF: 'LPM',
+      RAN: 'Seconds (50 items)',
+      ORF: 'WCPM'
+    };
+    var measureName = String(fd.name || defaultNames[kind] || kind).trim();
+    var grade = String(m.grade || fd.grade || fd.passageGrade || '').trim();
+    var formCode = String(m.form || fd.form || 'A').trim();
+    var unitLabel = String(fd.unitLabel || defaultUnits[kind] || 'Score').trim();
+    var learnerLabel = String(m.learner || '').trim();
+    var examinerLabel = String(m.examiner || '').trim();
+    var dateLabel = String(m.date || '').trim();
+
+    var lines = Array.isArray(fd.lines) && fd.lines.length
+      ? fd.lines
+      : (Array.isArray(m.lines) ? m.lines : []);
+    if (!lines.length && Array.isArray(fd.items) && fd.items.length) {
+      var perRowFallback = kind === 'LNF' ? 10 : (kind === 'ORF' ? 12 : 5);
+      var runCum = 0;
+      for (var fi = 0; fi < fd.items.length; fi += perRowFallback) {
+        var slice = fd.items.slice(fi, fi + perRowFallback).map(function (it) {
+          return typeof it === 'string' ? it : String((it && (it.label || it.word || it.letter || it.value)) || '');
+        });
+        runCum += kind === 'NWF'
+          ? slice.reduce(function (acc, w) { return acc + Math.max(1, w.length); }, 0)
+          : slice.length;
+        lines.push({
+          lineNum: Math.floor(fi / perRowFallback) + 1,
+          items: slice,
+          rowCount: slice.length,
+          cumulative: runCum
+        });
+      }
+    }
+
+    var totalCount = Number(fd.totalCount) || (lines.length ? Number(lines[lines.length - 1].cumulative) || 0 : 0);
+    var studentTitle = kind === 'ORF'
+      ? String(fd.title || m.title || (measureName + ' \u2014 Form ' + formCode)).trim()
+      : String(fd.title || (measureName + ' \u2014 Form ' + formCode)).trim();
+    var studentDirections = String(fd.studentDirections || (
+      kind === 'ORF'
+        ? 'Read this passage aloud at your normal reading pace until the teacher says stop.'
+        : (kind === 'RAN'
+          ? 'Name each item across each row from left to right as fast and accurately as you can.'
+          : (kind === 'LNF'
+            ? 'Say the name of each letter across each row from left to right until the teacher says stop.'
+            : 'Read the sounds or whole make-believe words across each row from left to right until the teacher says stop.'))
+    )).trim();
+    var examinerDirections = String(fd.examinerDirections || (
+      kind === 'RAN'
+        ? 'Complete the untimed practice row first. Start the stopwatch on the first item and record total completion seconds for all 50 items.'
+        : 'Start the 60-second timer when the student says the first item. Slash errors, provide the word/item after a 3-second hesitation, and mark a bracket ] after the last item read at 60 seconds.'
+    )).trim();
+
+    var body = [];
+
+    // =========================================================================
+    // PAGE 1 — STUDENT STIMULUS SHEET (zero cumulative counts or examiner cues)
+    // =========================================================================
+    body.push(pXml([
+      rXml(studentTitle, { bold: true, sz: 34, color: '000000' })
+    ], { style: 'Title', before: 0, after: 40, keepNext: true }));
+    body.push(pXml([
+      rXml('Student Copy  \u00b7  Form ' + formCode + (grade ? ('  \u00b7  Grade ' + grade) : ''), { bold: true, sz: 20, color: '333333' })
+    ], { before: 0, after: 70, keepNext: true }));
+
+    var sfLeft = Math.round(contentW * 0.62);
+    var sfRight = contentW - sfLeft;
+    body.push(tableXml([sfLeft, sfRight], [
+      rowXml([
+        cellXml(pXml([
+          rXml('Student / Code: ', { bold: true, sz: 20 }),
+          rXml(learnerLabel || '__________________________', { sz: 20 })
+        ], { before: 15, after: 25 }), sfLeft, { padV: 35, padH: 35 }),
+        cellXml(pXml([
+          rXml('Date: ', { bold: true, sz: 20 }),
+          rXml(dateLabel || '________________', { sz: 20 })
+        ], { before: 15, after: 25 }), sfRight, { padV: 35, padH: 35 })
+      ], { cantSplit: true })
+    ], {
+      borders: {
+        top: 'none',
+        left: 'none',
+        right: 'none',
+        bottom: 'w:val="single" w:sz="12" w:space="0" w:color="000000"',
+        insideH: 'none',
+        insideV: 'none'
+      },
+      padV: 30,
+      padH: 35
+    }));
+
+    body.push(pXml([
+      rXml('Directions: ', { bold: true, sz: 20 }),
+      rXml(studentDirections, { sz: 20 })
+    ], { before: 90, after: 110 }));
+
+    if (kind === 'ORF') {
+      var passageText = lines.map(function (ln) {
+        return (Array.isArray(ln.items) ? ln.items : []).join(' ');
+      }).filter(Boolean).join(' ');
+      if (passageText) {
+        body.push(pXml([
+          rXml(passageText, { sz: 28, color: '000000' })
+        ], { before: 60, after: 120, line: 420 }));
+      }
+    } else {
+      if (kind === 'RAN' && Array.isArray(fd.practiceItems) && fd.practiceItems.length) {
+        var pracCols = fd.practiceItems.slice(0, 5);
+        var pracW = equalColWidths(contentW, pracCols.length);
+        body.push(pXml([
+          rXml('Practice Row (not timed)', { bold: true, sz: 19, color: '000000' })
+        ], { before: 30, after: 35, keepNext: true }));
+        body.push(tableXml(pracW, [
+          rowXml(pracCols.map(function (it, pi) {
+            return cellXml(
+              pXml([rXml(String(it), { bold: true, sz: 30 })], { before: 40, after: 40, align: 'center' }),
+              pracW[pi],
+              { vAlign: 'center', padV: 60, padH: 40 }
+            );
+          }), { cantSplit: true, height: 520, hRule: 'atLeast' })
+        ], {
+          borders: 'w:val="dashed" w:sz="10" w:space="0" w:color="000000"',
+          padV: 50,
+          padH: 40
+        }));
+        body.push(pXml('', { before: 60, after: 20 }));
+      }
+
+      var stimCols = kind === 'LNF' ? 10 : 5;
+      var stimWidths = equalColWidths(contentW, stimCols);
+      var stimSz = kind === 'LNF' ? 32 : (kind === 'NWF' ? 34 : 30);
+      var stimRowH = kind === 'LNF' ? 500 : 560;
+      var stimRows = lines.map(function (ln) {
+        var rowItems = Array.isArray(ln.items) ? ln.items : [];
+        var cells = [];
+        for (var c = 0; c < stimCols; c++) {
+          var val = c < rowItems.length ? String(rowItems[c]) : '';
+          cells.push(cellXml(
+            pXml([rXml(val, { bold: true, sz: stimSz, color: '000000' })], { before: 25, after: 25, align: 'center' }),
+            stimWidths[c],
+            { vAlign: 'center', padV: 50, padH: 30 }
+          ));
+        }
+        return rowXml(cells, { cantSplit: true, height: stimRowH, hRule: 'atLeast' });
+      });
+      if (stimRows.length) {
+        body.push(tableXml(stimWidths, stimRows, {
+          borders: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+          padV: 45,
+          padH: 30
+        }));
+      }
+    }
+
+    // =========================================================================
+    // PAGE BREAK -> PAGE 2 — TEACHER EXAMINER SCORING SHEET
+    // =========================================================================
+    body.push(pageBreakXml());
+
+    body.push(shadedBoxXml(
+      [pXml([rXml('For the examiner only \u2014 keep away from the student', { bold: true, sz: 20, color: '000000' })], { before: 15, after: 15 })],
+      contentW,
+      d,
+      { shade: 'F2F2F2', borderSz: 10, padV: 55, padH: 90 }
+    ));
+
+    var gradeText = grade === 'hilo-6-12' ? 'Grades 6-12, easier reading' : (grade ? ('Grade ' + grade) : '');
+    var examinerTitle = 'Examiner Scoring Sheet: ' + measureName + ' (' + (gradeText ? (gradeText + ' \u00b7 ') : '') + 'Form ' + formCode + ')';
+    body.push(pXml([rXml(examinerTitle, { bold: true, sz: 28, color: '000000' })], {
+      style: 'Heading1',
+      before: 100,
+      after: 50,
+      keepNext: true
+    }));
+
+    var eh1 = Math.round(contentW * 0.36);
+    var eh2 = Math.round(contentW * 0.36);
+    var eh3 = contentW - eh1 - eh2;
+    body.push(tableXml([eh1, eh2, eh3], [
+      rowXml([
+        cellXml(pXml([rXml('Student: ', { bold: true, sz: 18 }), rXml(learnerLabel || '________________', { sz: 18 })], { before: 15, after: 15 }), eh1, { padV: 30, padH: 40 }),
+        cellXml(pXml([rXml('Examiner: ', { bold: true, sz: 18 }), rXml(examinerLabel || '________________', { sz: 18 })], { before: 15, after: 15 }), eh2, { padV: 30, padH: 40 }),
+        cellXml(pXml([rXml('Date: ', { bold: true, sz: 18 }), rXml(dateLabel || '____________', { sz: 18 })], { before: 15, after: 15 }), eh3, { padV: 30, padH: 40 })
+      ], { cantSplit: true })
+    ], {
+      borders: 'w:val="single" w:sz="6" w:space="0" w:color="000000"',
+      padV: 30,
+      padH: 40
+    }));
+
+    var timerBanner = fd.timeLimitS || kind !== 'RAN'
+      ? '60-second timer  \u00b7  3-second hesitation rule  \u00b7  Early-finish proration (>=20s): round(correct x 60 / seconds)'
+      : 'Untimed stopwatch  \u00b7  Record total completion seconds for all 50 items  \u00b7  3-second hesitation rule';
+    body.push(pXml([rXml(timerBanner, { bold: true, sz: 18, color: '000000' })], { before: 70, after: 25 }));
+    body.push(pXml([rXml('Administration: ', { bold: true, sz: 18 }), rXml(examinerDirections, { sz: 18, color: '222222' })], { before: 10, after: 65 }));
+
+    // Line-by-Line Examiner Scoring Table with Cumulative Counts
+    var cumHeading = kind === 'NWF' ? 'Cum. CLS' : (kind === 'LNF' ? 'Cum. LPM' : (kind === 'ORF' ? 'Cum. Words' : 'Cum. Items'));
+    var exW1 = 760;
+    var exW3 = 1320;
+    var exW2 = contentW - exW1 - exW3;
+    var exRows = [
+      rowXml([
+        cellXml(pXml([rXml('Line', { bold: true, sz: 18 })], { before: 15, after: 15, align: 'center' }), exW1, { shade: 'EFEFEF', vAlign: 'center', padV: 40, padH: 40 }),
+        cellXml(pXml([rXml('Stimulus (mark errors / miscues directly on sheet)', { bold: true, sz: 18 })], { before: 15, after: 15 }), exW2, { shade: 'EFEFEF', vAlign: 'center', padV: 40, padH: 60 }),
+        cellXml(pXml([rXml(cumHeading, { bold: true, sz: 18 })], { before: 15, after: 15, align: 'right' }), exW3, { shade: 'EFEFEF', vAlign: 'center', padV: 40, padH: 50 })
+      ], { cantSplit: true, header: true })
+    ];
+    lines.forEach(function (ln, li) {
+      var lNum = ln.lineNum != null ? ln.lineNum : (li + 1);
+      var itemText = (Array.isArray(ln.items) ? ln.items : []).join(kind === 'ORF' ? ' ' : '   ');
+      var cumVal = ln.cumulative != null ? String(ln.cumulative) : '';
+      exRows.push(rowXml([
+        cellXml(pXml([rXml('L' + lNum, { bold: true, sz: 18 })], { before: 15, after: 15, align: 'center' }), exW1, { vAlign: 'center', padV: 40, padH: 35 }),
+        cellXml(pXml([rXml(itemText, { sz: kind === 'ORF' ? 20 : 21, bold: kind !== 'ORF' })], { before: 15, after: 15, line: kind === 'ORF' ? 300 : 260 }), exW2, { vAlign: 'center', padV: 40, padH: 65 }),
+        cellXml(pXml([rXml(cumVal, { bold: true, sz: 19 })], { before: 15, after: 15, align: 'right' }), exW3, { vAlign: 'center', padV: 40, padH: 50 })
+      ], { cantSplit: true }));
+    });
+    body.push(tableXml([exW1, exW2, exW3], exRows, {
+      borders: 'w:val="single" w:sz="6" w:space="0" w:color="000000"',
+      padV: 35,
+      padH: 50
+    }));
+
+    // Running-Record Miscue Tally Box (Sub / Om / Ins / Told / SC)
+    body.push(pXml([
+      rXml('Running-Record Miscue Tally:  ', { bold: true, sz: 18 }),
+      rXml('Sub = Substitution  \u00b7  Om = Omission  \u00b7  Ins = Insertion  \u00b7  Told = Told (3s)  \u00b7  SC = Self-Correction (not an error)', { sz: 17, color: '333333' })
+    ], { before: 80, after: 35, keepNext: true }));
+    var mW = equalColWidths(contentW, 5);
+    var miscueLabels = ['Sub', 'Om', 'Ins', 'Told', 'SC'];
+    body.push(tableXml(mW, [
+      rowXml(miscueLabels.map(function (lbl, mi) {
+        return cellXml(
+          [
+            pXml([rXml(lbl, { bold: true, sz: 18 })], { before: 10, after: 25, align: 'center' }),
+            pXml([rXml('______', { sz: 18, color: '444444' })], { before: 10, after: 15, align: 'center' })
+          ],
+          mW[mi],
+          { vAlign: 'center', padV: 40, padH: 40 }
+        );
+      }), { cantSplit: true, height: 500, hRule: 'atLeast' })
+    ], {
+      borders: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+      padV: 40,
+      padH: 40
+    }));
+
+    // Score Summary Box
+    body.push(pXml([rXml('Score Summary', { bold: true, sz: 20, color: '000000' })], { before: 85, after: 35, keepNext: true }));
+    var scW = equalColWidths(contentW, 4);
+    var scoreMetricLbl = kind === 'ORF' ? 'WCPM' : (kind === 'NWF' ? 'CLS / min' : (kind === 'LNF' ? 'LPM' : 'Seconds'));
+    body.push(tableXml(scW, [
+      rowXml([
+        cellXml(pXml([rXml('Attempted: ', { bold: true, sz: 18 }), rXml('______', { sz: 18 })], { before: 15, after: 15 }), scW[0], { padV: 45, padH: 50 }),
+        cellXml(pXml([rXml('Errors: ', { bold: true, sz: 18 }), rXml('______', { sz: 18 })], { before: 15, after: 15 }), scW[1], { padV: 45, padH: 50 }),
+        cellXml(pXml([rXml(scoreMetricLbl + ': ', { bold: true, sz: 18 }), rXml('______', { sz: 18 })], { before: 15, after: 15 }), scW[2], { padV: 45, padH: 50 }),
+        cellXml(pXml([rXml('Accuracy %: ', { bold: true, sz: 18 }), rXml('_____%', { sz: 18 })], { before: 15, after: 15 }), scW[3], { padV: 45, padH: 50 })
+      ], { cantSplit: true })
+    ], {
+      borders: 'w:val="single" w:sz="10" w:space="0" w:color="000000"',
+      padV: 45,
+      padH: 50
+    }));
+
+    var formulaText = kind === 'NWF'
+      ? ('CLS/min = Correct Letter Sounds in 60s (max ' + totalCount + ' CLS). Also note WWR (Whole Words Read).')
+      : (kind === 'LNF'
+        ? ('LPM = Letters Attempted - Errors in 60s (max ' + totalCount + ' letters).')
+        : (kind === 'ORF'
+          ? ('WCPM = Words Attempted - Errors in 60s (max ' + totalCount + ' words). Accuracy % = round(WCPM / Attempted x 100).')
+          : 'RAN Score = Total Completion Seconds for all 50 items (lower seconds = faster automaticity). Record errors separately.'));
+    body.push(pXml([rXml(formulaText, { italic: true, sz: 17, color: '333333' })], { before: 35, after: 55 }));
+
+    // Hasbrouck & Tindal 50th pct Instructional Reference (when present on formData)
+    var ref = fd.instructionalReference && typeof fd.instructionalReference === 'object' ? fd.instructionalReference : null;
+    if (ref && ref.wcpm) {
+      var refLine = String(ref.displayText || (
+        'Hasbrouck & Tindal (2017) 50th pct (Grade ' + (ref.grade || grade) + ' ' + (ref.season || '') + '): ~' + ref.wcpm + ' WCPM'
+      )).trim();
+      body.push(shadedBoxXml([
+        pXml([
+          rXml('Instructional reference \u2014 not a screening cutoff:  ', { bold: true, sz: 18, color: '000000' }),
+          rXml(refLine, { sz: 18, color: '222222' })
+        ], { before: 15, after: 15 })
+      ], contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 45, padH: 85 }));
+    }
+
+    // Optional ORF Comprehension Check
+    if (kind === 'ORF' && Array.isArray(fd.questions) && fd.questions.length) {
+      body.push(pXml([rXml('Quick Comprehension Check (optional, untimed)', { bold: true, sz: 19 })], { before: 80, after: 30, keepNext: true }));
+      fd.questions.forEach(function (q, qi) {
+        if (!q) return;
+        body.push(pXml([
+          rXml((qi + 1) + '. ' + String(q.question || '') + '  ', { sz: 18 }),
+          q.answer ? rXml('[Key: ' + String(q.answer) + ']', { bold: true, sz: 18, color: '333333' }) : ''
+        ].filter(Boolean), { before: 15, after: 20, indentLeft: 240, hanging: 240 }));
+      });
+    }
+
+    body.push(creditsFooterXml(resolveCredits(m, o), d));
+    var baseSlug = slug(kind + '-grade-' + (grade || 'k') + '-form-' + formCode, 'literacy-cbm');
+    var filename = ensureDocxFilename(o.filename, baseSlug + '-examiner-sheet');
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 10e. 4-Quadrant Vocabulary Frayer Model (.docx)
+  // ---------------------------------------------------------------------------
+  function buildVocabFrayerDocx(model, opts) {
+    var m = model && typeof model === 'object' ? model : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var d = resolveDensity(o.density || m.density || 'compact');
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var bilingualLang = resolveBilingualLang(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
+    var rawTitle = String(o.title || m.title || 'Vocabulary Frayer Models').trim() || 'Vocabulary Frayer Models';
+    var title = /frayer/i.test(rawTitle) ? rawTitle : (rawTitle + ' \u2014 Frayer Models');
+    var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || '4-Quadrant Vocabulary Graphic Organizer')).trim();
+    var headerFields = o.headerFields || m.headerFields || {};
+
+    var rawWords = Array.isArray(m.words) ? m.words
+      : (Array.isArray(m.entries) ? m.entries : (Array.isArray(o.words) ? o.words : []));
+    var words = [];
+    rawWords.forEach(function (entry) {
+      if (typeof entry === 'string') {
+        var sw = entry.replace(/\s+/g, ' ').trim();
+        if (sw) words.push({ word: sw, definition: '', example: '', characteristics: '', nonExamples: '', pictureUri: '' });
+        return;
+      }
+      if (!entry || typeof entry !== 'object') return;
+      var w = String(entry.word || entry.term || entry.label || '').replace(/\s+/g, ' ').trim();
+      if (!w) return;
+      words.push({
+        word: w,
+        definition: String(entry.definition || entry.meaning || entry.def || '').replace(/\s+/g, ' ').trim(),
+        example: String(entry.example || entry.examples || '').replace(/\s+/g, ' ').trim(),
+        characteristics: String(entry.characteristics || '').replace(/\s+/g, ' ').trim(),
+        nonExamples: String(entry.nonExamples || entry.nonExample || '').replace(/\s+/g, ' ').trim(),
+        pictureUri: extractImageUri(entry.pictureUri || entry.picture || entry.imgUri || entry.uri || '')
+      });
+    });
+
+    var imgReg = createImageRegistry();
+    var body = [];
+    var pages = [];
+    for (var i = 0; i < words.length; i += 2) {
+      pages.push(words.slice(i, i + 2));
+    }
+
+    var makeQuadLines = function (count) {
+      var lines = [];
+      for (var li = 0; li < count; li++) {
+        lines.push(writingLineXml(d, { height: 240, after: 35 }));
+      }
+      return lines;
+    };
+
+    var colWidths = equalColWidths(contentW, 2);
+
+    var buildFrayerCardXml = function (entry) {
+      var defParas = [
+        pXml([rXml('Definition', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: 45, keepNext: true })
+      ];
+      if (entry.definition) {
+        defParas.push(pXml([rXml(entry.definition, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 50 }));
+        defParas = defParas.concat(makeQuadLines(1));
+      } else {
+        defParas = defParas.concat(makeQuadLines(3));
+      }
+
+      var charParas = [
+        pXml([rXml('Characteristics / Picture', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: 45, keepNext: true })
+      ];
+      var picDraw = entry.pictureUri ? imgReg.addImage(entry.pictureUri, 0.85, 0.85, entry.word) : null;
+      if (picDraw) {
+        charParas.push(pXml([drawingRunXml(picDraw)], { before: 15, after: 35, align: 'center' }));
+        charParas = charParas.concat(makeQuadLines(1));
+      } else if (entry.characteristics) {
+        charParas.push(pXml([rXml(entry.characteristics, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 50 }));
+        charParas = charParas.concat(makeQuadLines(1));
+      } else {
+        charParas = charParas.concat(makeQuadLines(3));
+      }
+
+      var exParas = [
+        pXml([rXml('Examples', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: 45, keepNext: true })
+      ];
+      if (entry.example) {
+        exParas.push(pXml([rXml(entry.example, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 50 }));
+        exParas = exParas.concat(makeQuadLines(1));
+      } else {
+        exParas = exParas.concat(makeQuadLines(3));
+      }
+
+      var nonExParas = [
+        pXml([rXml('Non-Examples', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: 45, keepNext: true })
+      ];
+      if (entry.nonExamples) {
+        nonExParas.push(pXml([rXml(entry.nonExamples, { sz: d.bodyHp, color: '222222' })], { before: 10, after: 50 }));
+        nonExParas = nonExParas.concat(makeQuadLines(1));
+      } else {
+        nonExParas = nonExParas.concat(makeQuadLines(3));
+      }
+
+      var rows = [
+        rowXml([
+          cellXml(
+            pXml([
+              rXml('Target Word:  ', { bold: true, sz: d.smallHp, color: '333333' }),
+              rXml(entry.word, { bold: true, sz: d.wordHp + 4, color: '000000' })
+            ], { before: 25, after: 25, align: 'center' }),
+            contentW,
+            { span: 2, shade: 'EFEFEF', vAlign: 'center', padV: 60, padH: 90 }
+          )
+        ], { cantSplit: true, header: true }),
+        rowXml([
+          cellXml(defParas, colWidths[0], { vAlign: 'top', padV: 70, padH: 95 }),
+          cellXml(charParas, colWidths[1], { vAlign: 'top', padV: 70, padH: 95 })
+        ], { cantSplit: true, height: 1450, hRule: 'atLeast' }),
+        rowXml([
+          cellXml(exParas, colWidths[0], { vAlign: 'top', padV: 70, padH: 95 }),
+          cellXml(nonExParas, colWidths[1], { vAlign: 'top', padV: 70, padH: 95 })
+        ], { cantSplit: true, height: 1450, hRule: 'atLeast' })
+      ];
+
+      return tableXml(colWidths, rows, {
+        borders: 'w:val="single" w:sz="10" w:space="0" w:color="000000"',
+        padV: 65,
+        padH: 90
+      });
+    };
+
+    if (!pages.length) {
+      body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+      if (bilingualLang) {
+        body.push(buildBilingualDirectionsBoxXml(bilingualLang, 'frayer', d, contentW));
+      }
+      body.push(pXml([rXml('No vocabulary words are available yet.', { italic: true, sz: d.bodyHp })], { before: 140, after: 120 }));
+    } else {
+      pages.forEach(function (pair, pIdx) {
+        if (pIdx === 0) {
+          body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+          if (bilingualLang) {
+            body.push(buildBilingualDirectionsBoxXml(bilingualLang, 'frayer', d, contentW));
+          }
+        } else {
+          body.push(pageBreakXml());
+          body.push(pXml([
+            rXml(title + '   \u00b7   Page ' + (pIdx + 1) + ' of ' + pages.length, { bold: true, sz: d.smallHp, color: '333333' })
+          ], {
+            before: 0,
+            after: 80,
+            borders: { bottom: 'w:val="single" w:sz="6" w:space="3" w:color="000000"' },
+            keepNext: true
+          }));
+        }
+        pair.forEach(function (entry, cIdx) {
+          body.push(pXml('', { before: cIdx === 0 ? 60 : 120, after: 15 }));
+          body.push(buildFrayerCardXml(entry));
+        });
+      });
+    }
+
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
+    body.push(creditsFooterXml(resolveCredits(m, o), d));
+
+    var filename = ensureDocxFilename(o.filename, slug(rawTitle, 'vocabulary') + '-frayer-models');
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 10f. Cornell Notes & Reading Response (.docx)
+  // ---------------------------------------------------------------------------
+  var DEFAULT_CORNELL_PROMPTS = [
+    'The main idea of this passage is...',
+    'One detail from the text that supports this is...',
+    'A question I still have is...'
+  ];
+
+  function buildCornellNotesDocx(model, opts) {
+    var m = model && typeof model === 'object' ? model : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var d = resolveDensity(o.density || m.density || 'compact');
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var bilingualLang = resolveBilingualLang(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
+    var rawTitle = String(o.title || m.title || 'Reading Passage').trim() || 'Reading Passage';
+    var title = /cornell/i.test(rawTitle) ? rawTitle : (rawTitle + ' \u2014 Cornell Notes & Reading Response');
+    var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || 'Cornell Notes & Academic Reading Response')).trim();
+    var headerFields = o.headerFields || m.headerFields || {};
+
+    var vocabWords = [];
+    var seenVocab = Object.create(null);
+    var pushVocab = function (w, meaning) {
+      var word = String(w || '').replace(/\s+/g, ' ').trim();
+      var def = String(meaning || '').replace(/\s+/g, ' ').trim();
+      if (!word) return;
+      var k = word.toLowerCase();
+      if (seenVocab[k] || vocabWords.length >= 10) return;
+      seenVocab[k] = true;
+      vocabWords.push({ word: word, meaning: def });
+    };
+    var rawVocab = m.vocabWords !== undefined ? m.vocabWords : o.vocabWords;
+    if (Array.isArray(rawVocab)) {
+      rawVocab.forEach(function (item) {
+        if (typeof item === 'string') pushVocab(item, '');
+        else if (item && typeof item === 'object') {
+          pushVocab(item.word || item.term || item.w || item.quote, item.meaning || item.definition || item.def || item.d || item.text);
+        }
+      });
+    } else if (rawVocab && typeof rawVocab === 'object') {
+      Object.keys(rawVocab).sort().forEach(function (k) {
+        var entry = rawVocab[k];
+        if (typeof entry === 'string') pushVocab(k, entry);
+        else if (entry && typeof entry === 'object') {
+          pushVocab(entry.word || entry.w || k, entry.meaning || entry.definition || entry.def || entry.d);
+        }
+      });
+    }
+
+    var rawPrompts = Array.isArray(m.prompts) && m.prompts.length
+      ? m.prompts
+      : (Array.isArray(o.prompts) && o.prompts.length ? o.prompts : DEFAULT_CORNELL_PROMPTS);
+    var prompts = rawPrompts.map(function (p) {
+      return String(p == null ? '' : p).replace(/\s+/g, ' ').trim();
+    }).filter(Boolean).slice(0, 8);
+    if (!prompts.length) prompts = DEFAULT_CORNELL_PROMPTS.slice();
+
+    var body = [];
+    body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+    if (bilingualLang) {
+      body.push(buildBilingualDirectionsBoxXml(bilingualLang, 'cornell', d, contentW));
+    }
+
+    // 1. 2-Column Cornell Notes Table
+    body.push(sectionHeadXml(
+      'Cornell Notes',
+      'Write key words, cues, and questions on the left; record notes and text evidence on the right.',
+      d,
+      false
+    ));
+    var cueW = Math.round(contentW * 0.35);
+    var notesW = contentW - cueW;
+    var cornellRows = [
+      rowXml([
+        cellXml(pXml([rXml('Cues & Key Words', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: 20 }), cueW, { shade: 'EFEFEF', vAlign: 'center', padV: 55, padH: 85 }),
+        cellXml(pXml([rXml('Notes & Text Evidence', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: 20 }), notesW, { shade: 'EFEFEF', vAlign: 'center', padV: 55, padH: 85 })
+      ], { cantSplit: true, header: true })
+    ];
+
+    var rowCount = Math.max(5, Math.min(10, vocabWords.length + 2));
+    for (var i = 0; i < rowCount; i++) {
+      var vw = vocabWords[i] || null;
+      var cueParas = [];
+      if (vw) {
+        cueParas.push(pXml([rXml(vw.word, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: vw.meaning ? 20 : 35 }));
+        if (vw.meaning) {
+          cueParas.push(pXml([rXml(vw.meaning, { italic: true, sz: d.smallHp, color: '333333' })], { before: 0, after: 25 }));
+        } else {
+          cueParas.push(writingLineXml(d, { height: 220, after: 25 }));
+        }
+      } else {
+        cueParas.push(writingLineXml(d, { height: 220, after: 25 }));
+        cueParas.push(writingLineXml(d, { height: 220, after: 25 }));
+      }
+      var notesParas = [
+        writingLineXml(d, { height: 220, after: 25 }),
+        writingLineXml(d, { height: 220, after: 25 }),
+        writingLineXml(d, { height: 220, after: 20 })
+      ];
+      cornellRows.push(rowXml([
+        cellXml(cueParas, cueW, {
+          vAlign: 'top',
+          padV: 55,
+          padH: 85,
+          borders: { right: 'w:val="single" w:sz="12" w:space="0" w:color="000000"' }
+        }),
+        cellXml(notesParas, notesW, { vAlign: 'top', padV: 55, padH: 85 })
+      ], { cantSplit: true }));
+    }
+    body.push(tableXml([cueW, notesW], cornellRows, {
+      borders: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+      padV: 55,
+      padH: 85
+    }));
+
+    // 2. Academic Sentence Frames
+    body.push(sectionHeadXml(
+      'Academic Sentence Frames',
+      'Use these sentence frames to share key ideas, text evidence, and questions.',
+      d,
+      false
+    ));
+    var frameParas = [];
+    prompts.forEach(function (promptText, idx) {
+      frameParas.push(pXml([rXml(promptText, { bold: true, sz: d.bodyHp, color: '000000' })], {
+        before: idx === 0 ? 15 : 65,
+        after: 25,
+        keepNext: true
+      }));
+      frameParas.push(writingLineXml(d, { height: 240, after: 30 }));
+      frameParas.push(writingLineXml(d, { height: 240, after: 20 }));
+    });
+    body.push(shadedBoxXml(frameParas, contentW, d, {
+      shade: 'FFFFFF',
+      borderSz: 8,
+      padV: d.cellPadV + 10,
+      padH: d.cellPadH + 20,
+      cantSplit: false
+    }));
+
+    // 3. Summary Box
+    body.push(pXml('', { before: 80, after: 15 }));
+    var summaryParas = [
+      pXml([rXml('Summary Box', { bold: true, sz: d.headingHp - 2, color: '000000' })], { before: 15, after: 25, keepNext: true }),
+      pXml([rXml('Summarize the passage in your own words (2 to 3 complete sentences).', { italic: true, sz: d.smallHp, color: '333333' })], { before: 0, after: 35, keepNext: true }),
+      writingLineXml(d, { height: 250, after: 35 }),
+      writingLineXml(d, { height: 250, after: 35 }),
+      writingLineXml(d, { height: 250, after: 20 })
+    ];
+    body.push(shadedBoxXml(summaryParas, contentW, d, {
+      shade: 'FAFAFA',
+      borderSz: 12,
+      padV: d.cellPadV + 15,
+      padH: d.cellPadH + 25,
+      cantSplit: true
+    }));
+
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
+    body.push(creditsFooterXml(resolveCredits(m, o), d));
+
+    var filename = ensureDocxFilename(o.filename, slug(rawTitle, 'cornell-notes') + '-cornell-notes');
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 10g. CER (Claim-Evidence-Reasoning) STEM Lab Report (.docx)
+  // ---------------------------------------------------------------------------
+  function buildCerLabReportDocx(model, opts) {
+    var m = model && typeof model === 'object' ? model : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var d = resolveDensity(o.density || m.density || 'compact');
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var bilingualLang = resolveBilingualLang(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
+
+    var rawAct = String(o.activity || m.activity || 'stem_lab').trim().toLowerCase();
+    var actDefaults;
+    if (rawAct === 'stem_circuit' || rawAct === 'circuit') {
+      actDefaults = {
+        label: 'Simple Circuit Lab',
+        question: 'How do switch positions and circuit layout affect bulb brightness, total resistance, and current?',
+        columns: ['Trial', 'Switches Closed', 'Bulbs Lit', 'Total R (ohms)', 'Current I (A)'],
+        rows: [
+          ['1. All open', '', '', '', ''],
+          ['2. One closed', '', '', '', ''],
+          ['3. All closed', '', '', '', ''],
+          ['4. Extra trial', '', '', '', '']
+        ]
+      };
+    } else if (rawAct === 'stem_data_explorer' || rawAct === 'data' || rawAct === 'data_explorer') {
+      actDefaults = {
+        label: 'Data & Graph Explorer',
+        question: 'What pattern or difference do the measurements show across groups in this dataset?',
+        columns: ['Group / Condition', 'Count', 'Min / Max', 'Median / Mean', 'Observation'],
+        rows: [
+          ['Group 1', '', '', '', ''],
+          ['Group 2', '', '', '', ''],
+          ['Group 3', '', '', '', ''],
+          ['Group 4', '', '', '', '']
+        ]
+      };
+    } else if (rawAct === 'stem_geometry_grid' || rawAct === 'geometry' || rawAct === 'geometry_grid') {
+      actDefaults = {
+        label: 'Geometry Lab',
+        question: 'How do dimensions, side lengths, or angle measures change area, perimeter, or angle classification?',
+        columns: ['Task / Shape', 'Dimensions or Angle', 'Area (sq units)', 'Perimeter (units)', 'Observation'],
+        rows: [
+          ['1.', '', '', '', ''],
+          ['2.', '', '', '', ''],
+          ['3.', '', '', '', ''],
+          ['4.', '', '', '', '']
+        ]
+      };
+    } else {
+      actDefaults = {
+        label: 'STEM Investigation',
+        question: 'What pattern or relationship can we observe and explain from this investigation?',
+        columns: ['Trial / Group', 'Measurement 1', 'Measurement 2', 'Observation'],
+        rows: [
+          ['1.', '', '', ''],
+          ['2.', '', '', ''],
+          ['3.', '', '', ''],
+          ['4.', '', '', '']
+        ]
+      };
+    }
+
+    var rawTitle = String(o.title || m.title || 'CER Lab Report').trim() || 'CER Lab Report';
+    var title = /cer/i.test(rawTitle) ? rawTitle : (rawTitle + ' \u2014 CER Lab Report');
+    var activityLabel = String(o.activityLabel || m.activityLabel || actDefaults.label).trim();
+    var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || ('CER Lab Report \u2014 ' + activityLabel))).trim();
+    var headerFields = o.headerFields || m.headerFields || {};
+    var scenario = String(o.scenario != null ? o.scenario : (m.scenario || '')).replace(/\s+/g, ' ').trim();
+    var question = String(o.investigationQuestion || m.investigationQuestion || actDefaults.question).replace(/\s+/g, ' ').trim();
+    var dataCols = Array.isArray(m.dataColumns) && m.dataColumns.length
+      ? m.dataColumns.map(function (c) { return String(c || '').trim(); }).filter(Boolean)
+      : actDefaults.columns;
+    var dataRows = Array.isArray(m.dataRows) && m.dataRows.length ? m.dataRows : actDefaults.rows;
+
+    var body = [];
+    body.push(buildWorksheetHeaderXml(title, subtitle, headerFields, d, contentW, false));
+    if (bilingualLang) {
+      body.push(buildBilingualDirectionsBoxXml(bilingualLang, 'cer', d, contentW));
+    }
+
+    if (scenario) {
+      body.push(pXml('', { before: 40, after: 10 }));
+      body.push(shadedBoxXml(
+        pXml([
+          rXml('Lab Context: ', { bold: true, sz: d.bodyHp, color: '000000' }),
+          rXml(scenario, { sz: d.bodyHp, color: '222222' })
+        ], { before: 15, after: 15 }),
+        contentW,
+        d,
+        { shade: 'FAFAFA', borderSz: 8, padV: 55, padH: 90, cantSplit: true }
+      ));
+    }
+
+    // 1. Investigation Question & Prediction
+    body.push(sectionHeadXml('1. Investigation Question & Prediction', '', d, false));
+    body.push(shadedBoxXml([
+      pXml([rXml(question, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 40, keepNext: true }),
+      pXml([rXml('Prediction starter: "I predict that __________________ will happen because __________________."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }),
+      writingLineXml(d, { height: 240, after: 30 }),
+      writingLineXml(d, { height: 240, after: 15 })
+    ], contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
+
+    // 2. Data & Observations Table
+    body.push(sectionHeadXml(
+      '2. Data & Observations',
+      'Record what you measure, count, or observe. Include exact numbers and units.',
+      d,
+      false
+    ));
+    var colW = equalColWidths(contentW, dataCols.length);
+    var obsRows = [
+      rowXml(dataCols.map(function (colName, ci) {
+        return cellXml(
+          pXml([rXml(colName, { bold: true, sz: d.smallHp, color: '000000' })], { before: 20, after: 20 }),
+          colW[ci],
+          { shade: 'EFEFEF', vAlign: 'center', padV: 45, padH: 60 }
+        );
+      }), { cantSplit: true, header: true })
+    ];
+    dataRows.forEach(function (rowVals) {
+      var arr = Array.isArray(rowVals) ? rowVals : [];
+      var cells = [];
+      for (var ci = 0; ci < dataCols.length; ci++) {
+        var cellTxt = ci < arr.length ? String(arr[ci] == null ? '' : arr[ci]).trim() : '';
+        cells.push(cellXml(
+          pXml(cellTxt ? [rXml(cellTxt, { sz: d.smallHp, color: '000000' })] : '', { before: 15, after: 15 }),
+          colW[ci],
+          { vAlign: 'center', padV: 45, padH: 60 }
+        ));
+      }
+      obsRows.push(rowXml(cells, { cantSplit: true, height: 420, hRule: 'atLeast' }));
+    });
+    body.push(tableXml(colW, obsRows, {
+      borders: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+      padV: 45,
+      padH: 60
+    }));
+
+    // 3. Claim
+    body.push(sectionHeadXml('3. Claim', 'Write one clear sentence answering the investigation question.', d, false));
+    body.push(shadedBoxXml([
+      pXml([rXml('Sentence starter: "Based on our investigation, I claim that..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }),
+      writingLineXml(d, { height: 240, after: 30 }),
+      writingLineXml(d, { height: 240, after: 15 })
+    ], contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
+
+    // 4. Evidence
+    body.push(sectionHeadXml('4. Evidence', 'Cite specific numbers, measurements, units, or observations from your data table.', d, false));
+    body.push(shadedBoxXml([
+      pXml([rXml('Sentence starter: "My data shows that..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }),
+      writingLineXml(d, { height: 240, after: 30 }),
+      writingLineXml(d, { height: 240, after: 30 }),
+      writingLineXml(d, { height: 240, after: 15 })
+    ], contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
+
+    // 5. Reasoning
+    body.push(sectionHeadXml('5. Reasoning', 'Explain the science or math rule that connects your evidence to your claim.', d, false));
+    body.push(shadedBoxXml([
+      pXml([rXml('Sentence starter: "This evidence supports my claim because..."', { italic: true, sz: d.smallHp, color: '222222' })], { before: 10, after: 30, keepNext: true }),
+      writingLineXml(d, { height: 240, after: 30 }),
+      writingLineXml(d, { height: 240, after: 30 }),
+      writingLineXml(d, { height: 240, after: 15 })
+    ], contentW, d, { shade: 'FFFFFF', borderSz: 8, padV: 55, padH: 90, cantSplit: true }));
+
+    if (resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
+    body.push(creditsFooterXml(resolveCredits(m, o), d));
+
+    var filename = ensureDocxFilename(o.filename, slug(rawTitle, 'stem-lab') + '-cer-lab-report');
+    return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
   // ---------------------------------------------------------------------------
@@ -5153,6 +7619,12 @@
     buildAacBoardDocx: buildAacBoardDocx,
     buildGeneralHandoutDocx: buildGeneralHandoutDocx,
     buildWordCardsDocx: buildWordCardsDocx,
+    buildSymbolRunnerDocx: buildSymbolRunnerDocx,
+    buildPlaylistPassportDocx: buildPlaylistPassportDocx,
+    buildLiteracyCbmDocx: buildLiteracyCbmDocx,
+    buildVocabFrayerDocx: buildVocabFrayerDocx,
+    buildCornellNotesDocx: buildCornellNotesDocx,
+    buildCerLabReportDocx: buildCerLabReportDocx,
     downloadDocx: downloadDocx
   };
 

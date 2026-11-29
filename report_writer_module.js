@@ -2994,6 +2994,7 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
         reportSections = {},
         rtiTrendSeries = null,
         isDemo = false,
+        watermarkText = '',
         locale = 'en',
         scoreEntries = [],
         referencesConsulted = []
@@ -3020,7 +3021,7 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
             return sectionHtml;
         }).join('') + ((trendBlock && !trendInjected) ? trendBlock : '');
         const signature = '<footer><div class="signature-line"><p><strong>Clinician Signature:</strong> _____________________________ &nbsp; <strong>Date:</strong> ______________ &nbsp; <strong>License #:</strong> ______________</p><p class="document-note">Generated with AlloFlow Report Writer (AI-Assisted Draft) - Requires clinician review, approval, and signature before distribution.</p></div></footer>';
-        const demoWatermark = isDemo ? '<div aria-hidden="true" class="demo-watermark">DEMO</div>' : '';
+        const demoWatermark = (isDemo || watermarkText) ? '<div aria-hidden="true" class="demo-watermark">' + escapeHtml(watermarkText || 'DEMO') + '</div>' : '';
         return '<!doctype html><html lang="' + safeLocale + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:;"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + safeTitle + '</title><style>'
             + 'html{color-scheme:light}*{box-sizing:border-box}body{font-family:Georgia,serif;max-width:800px;margin:40px auto;padding:20px;line-height:1.6;color:#333;background:#fff;overflow-wrap:anywhere}'
             + 'h1{font-size:18pt;text-align:center;margin-bottom:4px}h2{font-size:14pt;color:#1e40af;border-bottom:1px solid #94a3b8;padding-bottom:4px;margin-top:24px}p{font-size:11pt;text-align:left}.report-meta{text-align:center;color:#4b5563}'
@@ -3045,7 +3046,48 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
     const RW_MAX_JSON_CHARS = 2_000_000;
     const RW_MAX_DISCREPANCY_JSON_CHARS = 1_000_000;
     const rwWorkspaceApi = () => window.AlloModules && window.AlloModules.SensitiveWorkspace;
+    const RW_PRACTICE_SESSION_BRAND = Symbol('report-writer-practice-ephemeral');
+    const createPracticeWorkspaceSession = () => {
+        const memStorage = new Map();
+        const memSession = new Map();
+        const makeFacade = (map) => ({
+            getItem: (k) => (map.has(String(k)) ? map.get(String(k)) : null),
+            setItem: (k, v) => { map.set(String(k), String(v)); },
+            removeItem: (k) => { map.delete(String(k)); },
+            clear: () => { map.clear(); },
+            key: (i) => Array.from(map.keys())[i] ?? null,
+            get length() { return map.size; }
+        });
+        const session = {
+            feature: 'report-writer',
+            ephemeralPractice: true,
+            storage: makeFacade(memStorage),
+            sessionStorage: makeFacade(memSession),
+            captureEpoch: () => 1,
+            isCurrent: (epoch) => epoch === 1,
+            assertCurrent: (epoch) => {
+                if (epoch !== 1) {
+                    const err = new Error('Practice session ended.');
+                    err.name = 'AbortError';
+                    throw err;
+                }
+            },
+            registerFlush: () => () => {},
+            flush: async () => {},
+            consumeTransfer: () => null,
+            assertCanExport: () => {},
+            assertCanTransmit: () => {},
+            createRequestControls: () => ({ beforeRequest: () => {}, signal: undefined })
+        };
+        session[RW_PRACTICE_SESSION_BRAND] = true;
+        return Object.freeze(session);
+    };
+    const isPracticeSession = (session) => Boolean(session && session[RW_PRACTICE_SESSION_BRAND] === true);
     const rwAssertWorkspace = (session, epoch) => {
+        if (isPracticeSession(session)) {
+            if (epoch !== undefined) session.assertCurrent(epoch);
+            return session;
+        }
         const api = rwWorkspaceApi();
         if (!api || typeof api.isSession !== 'function' || !api.isSession(session, 'report-writer')) {
             const error = new Error('Unlock the protected clinical workspace before using Report Writer.');
@@ -3388,7 +3430,10 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
         };
     };
 
-    const ReportWriterPanel = ({ studentName, abcEntries, observationSessions, aiAnalysis, studentProfile, longitudinalData, dashboardData, callGemini: rawCallGemini, t, addToast: rawAddToast, workStateRef, sensitiveWorkspace }) => {
+    const ReportWriterPanel = ({ studentName, abcEntries, observationSessions, aiAnalysis, studentProfile, longitudinalData, dashboardData, callGemini: rawCallGemini, t, addToast: rawAddToast, workStateRef, sensitiveWorkspace, practiceMode = false, initialPracticeCase = 'adhd_combined', onExitPractice = null }) => {
+        const isPractice = Boolean(practiceMode && isPracticeSession(sensitiveWorkspace));
+        const [activePracticeCase, setActivePracticeCase] = useState(initialPracticeCase || 'adhd_combined');
+        const practiceBootedRef = useRef(false);
         const secureStorageRef = useRef(null);
         if (!secureStorageRef.current) secureStorageRef.current = rwAssertWorkspace(sensitiveWorkspace).storage;
         const secureStorage = secureStorageRef.current;
@@ -3405,7 +3450,7 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
             { num: 2, label: __alloT('report_writer.step_background_history', 'Background & History'), icon: '📋' },
             { num: 3, label: __alloT('report_writer.step_clinical_observations', 'Clinical Observations'), icon: '🔎' },
             { num: 4, label: __alloT('report_writer.step_assessment_scores', 'Assessment Scores'), icon: '📊' },
-            { num: 5, label: __alloT('report_writer.step_fact_chunk_review', 'Fact Chunk Review'), icon: '🔒' },
+            { num: 5, label: __alloT('report_writer.step_fact_chunk_review', 'Confirm the facts'), icon: '🔒' },
             { num: 6, label: __alloT('report_writer.step_diagnostic_hypotheses', 'Diagnostic Hypotheses'), icon: '🔬' },
             { num: 7, label: __alloT('report_writer.step_report_blueprint', 'Report Blueprint'), icon: '📐' },
             { num: 8, label: __alloT('report_writer.step_generate_report', 'Generate Report'), icon: '✍️' },
@@ -3431,6 +3476,14 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
         const [customScore, setCustomScore] = useState('');
         const [customScoreType, setCustomScoreType] = useState('');
         const [scoreDetailId, setScoreDetailId] = useState(null);
+        const [editingScoreId, setEditingScoreId] = useState(null);
+        const [editingScoreValue, setEditingScoreValue] = useState('');
+        const [editingChunkId, setEditingChunkId] = useState(null);
+        const [editingChunkField, setEditingChunkField] = useState('');
+        const [editingChunkValue, setEditingChunkValue] = useState('');
+        const [showProvenanceDetails, setShowProvenanceDetails] = useState(false);
+        const [realStudentName, setRealStudentName] = useState('');
+        const jsonFileInputRef = useRef(null);
         const [refImporting, setRefImporting] = useState(false);
         // Step 2: Background
         const [bgSections, setBgSections] = useState(createEmptyBackground);
@@ -3581,6 +3634,8 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
         // Assessment Center RTI export (→ IEP-Ready Packet). Mirrors the DA pair.
         const [rtiExportPayload, setRtiExportPayload] = useState(null);
         const [rtiIngestDismissed, setRtiIngestDismissed] = useState(false);
+        const [blExportPayload, setBlExportPayload] = useState(null);
+        const [blIngestDismissed, setBlIngestDismissed] = useState(false);
         const [rtiTrendSeries, setRtiTrendSeries] = useState(null); // for the print trendline SVG
         // Phase 3a: Missing state declarations
         const [manualStudentName, setManualStudentName] = useState(studentName || '');
@@ -3604,11 +3659,16 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
         const confirmationPreviousFocusRef = useRef(null);
         const reducedMotion = useReducedMotion();
         const effectiveStudentName = (manualStudentName || studentName || '').trim();
+        const reportDisplayName = (realStudentName || effectiveStudentName || '').trim();
+        const redactionStudentName = (realStudentName || effectiveStudentName || '').trim();
+        const redactionPeople = (realStudentName && effectiveStudentName && realStudentName.trim().toLowerCase() !== effectiveStudentName.trim().toLowerCase())
+            ? [...(reportPeople || []), { id: '__rw_code_name', name: effectiveStudentName, role: 'Student' }]
+            : reportPeople;
         const [sensitivePromptReview, setSensitivePromptReview] = useState(null);
         const sensitivePromptGateRef = useRef(null);
         const sensitivePromptApiRef = useRef(null);
         const sensitivePromptScopeRef = useRef({ key: null, provider: rawCallGemini, generation: 0, mounted: true });
-        const sensitivePromptCaseKey = JSON.stringify([studentName || '', selectedStudentId, effectiveStudentName]);
+        const sensitivePromptCaseKey = JSON.stringify([studentName || '', selectedStudentId, effectiveStudentName, realStudentName || '']);
         if (sensitivePromptScopeRef.current.key !== sensitivePromptCaseKey
             || sensitivePromptScopeRef.current.provider !== rawCallGemini) {
             sensitivePromptScopeRef.current.key = sensitivePromptCaseKey;
@@ -3673,13 +3733,13 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
                 }
                 return sensitivePromptGateRef.current;
             },
-            getOptions: () => ({ studentName: effectiveStudentName, people: reportPeople }),
+            getOptions: () => ({ studentName: redactionStudentName, people: redactionPeople }),
             isCurrent: () => sensitivePromptScopeRef.current.mounted
                 && sensitivePromptScopeRef.current.generation === sensitivePromptGeneration
                 && sensitivePromptScopeRef.current.provider === rawCallGemini
         });
         const SensitivePromptReview = _redactionApi() && _redactionApi().SensitivePromptReview;
-        const aiCaseDocs = effectiveStudentName ? caseDocuments.filter(d => d.allowAI) : [];
+        const aiCaseDocs = redactionStudentName ? caseDocuments.filter(d => d.allowAI) : [];
         // Records the local verifier may match a prior score against (never sent).
         const caseRecords = caseDocuments.map(d => ({ title: d.title, text: d.text }));
         useEffect(() => () => rwClearCaseIndex(), []);
@@ -3799,6 +3859,7 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
         const buildReportSnapshot = useCallback(() => ({
             schemaVersion: RW_SCHEMA_VERSION,
             reportTitle,
+            realStudentName: isPractice ? '' : realStudentName,
             manualStudentName: effectiveStudentName,
             selectedStudentId,
             studentAge,
@@ -3827,13 +3888,13 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
             isDemoLoaded,
             bgExtractedHash,
             savedAt: new Date().toISOString()
-        }), [reportTitle, effectiveStudentName, selectedStudentId, studentAge, studentGrade, selectedAssessment, scoreEntries, bgSections, clinicalObs, factChunks, reportSections, accuracyResults, hypotheses, selectedHypotheses, differentialResults, blueprint, styleProfile, reportType, reportGenPasses, sectionEvidenceMap, reportPeople, rtiTrendSeries, translatedReport, translationLang, isDemoLoaded, bgExtractedHash]);
+        }), [reportTitle, isPractice, realStudentName, effectiveStudentName, selectedStudentId, studentAge, studentGrade, selectedAssessment, scoreEntries, bgSections, clinicalObs, factChunks, reportSections, accuracyResults, hypotheses, selectedHypotheses, differentialResults, blueprint, styleProfile, reportType, reportGenPasses, sectionEvidenceMap, reportPeople, rtiTrendSeries, translatedReport, translationLang, isDemoLoaded, bgExtractedHash]);
         const workspaceFlushRef = useRef(null);
         workspaceFlushRef.current = async ({ reason, forLock } = {}) => {
             if (forLock || reason === 'close') abortSensitiveWork();
             if (reason === 'backup' && hasTemporarySources) {
                 const backupEpoch = sensitiveWorkspace.captureEpoch();
-                const backupConfirmMsg = 'This encrypted backup includes saved Report Writer records. Temporary source documents, paste previews and uncommitted imports are excluded and will remain open here. Preserve those materials separately. Continue with a saved-records backup?';
+                const backupConfirmMsg = __alloT('report_writer.backup_exclude_temp_confirm', 'This encrypted backup includes saved Report Writer records. Temporary source documents, paste previews and uncommitted imports are excluded and will remain open here. Preserve those materials separately. Continue with a saved-records backup?');
                 const confirmed = (typeof window !== 'undefined' && window.AlloFlowUX && typeof window.AlloFlowUX.confirm === 'function')
                     ? await window.AlloFlowUX.confirm(backupConfirmMsg, { title: __alloT("report_writer.ui.back_up_saved_records", "Back up saved records?"), confirmText: __alloT("report_writer.ui.continue_backup", "Continue backup"), cancelText: __alloT("report_writer.cancel", "Cancel"), tone: 'warning' }).catch(() => false)
                     : (typeof window.confirm === 'function' && window.confirm(backupConfirmMsg));
@@ -3957,13 +4018,14 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
             resetCaseState({ clearStoredDraft: false, silent: true });
             applyDemoCase(caseKey);
         });
-        const applyDemoCase = (caseKey) => {
+        const applyDemoCase = (caseKey, options = {}) => {
             const demo = DEMO_CASES[caseKey];
             if (!demo) return;
             setReportTitle(demo.reportTitle);
             setStudentAge(demo.studentAge);
             setStudentGrade(demo.studentGrade);
-            setManualStudentName('[DEMO STUDENT]');
+            setRealStudentName('');
+            setManualStudentName(isPractice ? '[PRACTICE: SAMPLE CASE]' : '[DEMO STUDENT]');
             setBgSections(demo.bgSections);
             setClinicalObs(demo.clinicalObs);
             // Build score entries
@@ -3978,8 +4040,21 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
             setReportSections({});
             setAccuracyResults([]);
             setIsDemoLoaded(true);
-            if (addToast) addToast(rwFmt(__alloT('report_writer.toast_demo_case_loaded_demo_data_not', 'Demo case "{label}" loaded — [DEMO DATA, NOT A REAL STUDENT]'), { label: demo.label }), 'success');
+            if (!options.silent && addToast) addToast(rwFmt(__alloT('report_writer.toast_demo_case_loaded_demo_data_not', 'Demo case "{label}" loaded — [DEMO DATA, NOT A REAL STUDENT]'), { label: demo.label }), 'success');
         };
+        const switchPracticeCase = (caseKey) => {
+            if (!isPractice || !DEMO_CASES[caseKey]) return;
+            resetCaseState({ clearStoredDraft: false, silent: true });
+            applyDemoCase(caseKey, { silent: true });
+            setActivePracticeCase(caseKey);
+        };
+        useEffect(() => {
+            if (!isPractice || practiceBootedRef.current) return;
+            practiceBootedRef.current = true;
+            const startKey = DEMO_CASES[initialPracticeCase] ? initialPracticeCase : 'adhd_combined';
+            applyDemoCase(startKey, { silent: true });
+            setActivePracticeCase(startKey);
+        }, [isPractice, initialPracticeCase]);
 
         // ── AI-Powered Demo Data Generator ──
         const generateAIDemoCase = () => confirmThen(hasReportContent, replaceCaseRequest(), runAIDemoCase);
@@ -4132,10 +4207,18 @@ Return ONLY the adapted text, no commentary.`;
         };
         const copyTranslatedReport = () => {
             if (!allowReadableExport('clipboard')) return;
-            const translatedDraft = `UNREVIEWED AI-ASSISTED TRANSLATION — CLINICAL AND LANGUAGE REVIEW REQUIRED\nLanguage: ${translationLang}\n\n${translatedReport.replace(/\[Student\]/g, () => effectiveStudentName || '[Student]')}`;
-            navigator.clipboard.writeText(translatedDraft).then(() => {
-                if (addToast) addToast(t('toasts.translated_report_copied'), 'success');
-            }).catch(() => { if (addToast) addToast(__alloT('report_writer.toast_could_not_copy_the_translated_draft', 'Could not copy the translated draft.'), 'error'); });
+            const translatedDraft = `UNREVIEWED AI-ASSISTED TRANSLATION — CLINICAL AND LANGUAGE REVIEW REQUIRED\nLanguage: ${translationLang}\n\n${translatedReport.replace(/\[Student\]/g, () => reportDisplayName)}`;
+            const onTranslatedCopied = () => { if (addToast) addToast(t('toasts.translated_report_copied'), 'success'); };
+            const onTranslatedCopyFail = () => { if (addToast) addToast(__alloT('report_writer.toast_could_not_copy_the_translated_draft', 'Could not copy the translated draft.'), 'error'); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+                Promise.resolve(window.alloCopyText(translatedDraft)).then((ok) => {
+                    if (ok) { onTranslatedCopied(); return; }
+                    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(translatedDraft).then(onTranslatedCopied).catch(onTranslatedCopyFail);
+                    else onTranslatedCopyFail();
+                }).catch(onTranslatedCopyFail);
+            } else {
+                navigator.clipboard.writeText(translatedDraft).then(onTranslatedCopied).catch(onTranslatedCopyFail);
+            }
         };
 
         const OBS_TAB_META = [
@@ -4253,6 +4336,59 @@ Return ONLY the adapted text, no commentary.`;
             }
         }, [sensitiveWorkspace, renderEpoch]);
 
+        // ── BehaviorLens BIP handoff detection (BehaviorLens → Report Writer) ──
+        useEffect(() => {
+            const check = () => {
+                if (!workspaceIsCurrent()) return;
+                const payload = sensitiveWorkspace.consumeTransfer('behavior-lens');
+                if (payload) {
+                    setBlExportPayload(payload);
+                    setBlIngestDismissed(false);
+                }
+            };
+            check();
+            const handler = () => check();
+            if (typeof window !== 'undefined') {
+                window.addEventListener('alloflow:sensitive-workspace-status', handler);
+                return () => {
+                    try { window.removeEventListener('alloflow:sensitive-workspace-status', handler); } catch (e) { /* ignore */ }
+                };
+            }
+        }, [sensitiveWorkspace, renderEpoch]);
+
+        const ingestBlExport = () => {
+            if (!blExportPayload) return;
+            const incomingChunks = (blExportPayload.factChunks || []).map(c => ({
+                ...c,
+                id: c.id || uid(),
+                origin: 'ingested',
+                verified: true,
+                immutable: false
+            }));
+            setFactChunks(prev => [...prev, ...incomingChunks]);
+            const sectionName = blExportPayload.targetSectionName || 'Behavioral Assessment & Support Plan';
+            const sectionText = blExportPayload.prePopulatedSection || '';
+            if (sectionText) {
+                replaceSections({ [sectionName]: sectionText }, 'imported');
+            }
+            setBlueprint(prev => {
+                const idx = prev.findIndex(s => s.name === sectionName);
+                if (idx === -1) {
+                    return [...prev, { id: uid(), name: sectionName, notes: __alloT('report_writer.bl_section_auto_added', 'Auto-added from BehaviorLens plan handoff'), enabled: true }];
+                }
+                if (prev[idx].enabled) return prev;
+                const next = prev.slice();
+                next[idx] = { ...next[idx], enabled: true };
+                return next;
+            });
+            setBlExportPayload(null);
+            setBlIngestDismissed(false);
+            if (addToast) addToast(rwFmt(__alloT('report_writer.toast_ingested_bl_plan', 'Ingested {count} BehaviorLens fact chunks + behavior section draft'), { count: incomingChunks.length }), 'success');
+        };
+        const dismissBlExport = () => {
+            setBlIngestDismissed(true);
+        };
+
         // ── Phase D — Ingest action ──
         // Pulls DA fact chunks into factChunks (auto-verified since they're
         // structured + clinician-controlled), pre-populates the
@@ -4342,6 +4478,7 @@ Return ONLY the adapted text, no commentary.`;
             if (clearStoredDraft) safeRemoveItem(DRAFT_KEY);
             setCurrentStep(1);
             setReportTitle('Psychoeducational Evaluation Report');
+            setRealStudentName('');
             setManualStudentName(studentName || '');
             setSelectedStudentId('');
             setStudentAge('');
@@ -4414,6 +4551,7 @@ Return ONLY the adapted text, no commentary.`;
             const data = validateReportPayload(raw);
             resetCaseState({ clearStoredDraft, silent: true });
             setReportTitle(data.reportTitle || 'Psychoeducational Evaluation Report');
+            setRealStudentName(typeof data.realStudentName === 'string' ? data.realStudentName : '');
             setManualStudentName(data.manualStudentName || studentName || '');
             setSelectedStudentId(data.selectedStudentId || '');
             setStudentAge(data.studentAge || '');
@@ -4539,8 +4677,8 @@ Return ONLY the adapted text, no commentary.`;
         // redaction; empty by default, so behaviour without it is just the
         // student name plus structured identifiers.
         const scrubPII = (text) => scrubIdentifiers(text, {
-            studentName: effectiveStudentName,
-            people: reportPeople
+            studentName: redactionStudentName,
+            people: redactionPeople
         });
 
         // ── Step 1: Add score entry ──
@@ -4591,6 +4729,33 @@ Return ONLY the adapted text, no commentary.`;
         };
         const removeScoreEntry = (id) => setScoreEntries(prev => prev.filter(s => s.id !== id));
         const updateScoreEntry = (id, patch) => setScoreEntries(prev => prev.map(s => (s.id === id ? { ...s, ...patch } : s)));
+        const commitEditedScore = (entry) => {
+            const raw = String(editingScoreValue ?? '').trim();
+            const num = parseFloat(raw);
+            if (!Number.isFinite(num)) {
+                if (addToast) addToast(__alloT('report_writer.toast_enter_a_valid_number_score', 'Enter a valid numeric score.'), 'error');
+                return false;
+            }
+            const problem = rwScoreEntryProblem(num, entry.scoreType, entry.assessment, entry.subtest);
+            if (problem && problem.level === 'error') {
+                if (addToast) addToast(problem.message, 'error');
+                return false;
+            }
+            if (problem && addToast) addToast(problem.message, 'info');
+            const classification = classifyDisplayScore(num, entry.scoreType, entry.assessment, entry.subtest, entry.descriptorScale);
+            const nextPatch = {
+                score: num,
+                classification: classification.label,
+                classColor: classification.color
+            };
+            if (entry.percentileSource !== 'manual') {
+                nextPatch.percentile = rwDisplayPercentile(num, entry.scoreType, entry.assessment, entry.subtest);
+            }
+            updateScoreEntry(entry.id, nextPatch);
+            setEditingScoreId(null);
+            setEditingScoreValue('');
+            return true;
+        };
         // Add a reference from a file through Lumen's document reader. Its own
         // refusals (a scanned PDF with no text layer, an over-long file) are
         // shown as they are, since they tell the clinician what to do next.
@@ -4928,12 +5093,70 @@ Extract 5-20 key facts. Be precise and factual.`;
             }
             return { chunks: bgChunks, windows: bgExtractWindows, failures: bgExtractFailures };
         };
+        const buildDevNormForChunk = (c) => {
+            const age = parseFloat(studentAge);
+            if (c.type !== 'score' || !age) return null;
+            const display = classifyDisplayScore(Number(c.value), c.scoreType, c.source, c.field, c.descriptorScale);
+            const preset = ASSESSMENT_PRESETS[c.source];
+            // Not where HIGH is the concern: a LOW GARS-3 Autism Index means autism is unlikely.
+            const isLowStandardConcern = !display.unclassified && display.direction !== 'high' && normalizeReportScoreType(c.scoreType) === 'standard' && (!preset || preset.mean === 100) && Number(c.value) < 85;
+            const isConcern = display.color === 'red' || display.color === 'orange' || isLowStandardConcern;
+            if (isConcern) {
+                return { type: 'deficit', label: display.label, color: display.color === 'orange' ? 'orange' : 'red', explanation: rwFmt(__alloT('report_writer.devnorm_review', 'Score of {value} ({label}) warrants clinician review for a {age}-year-old using the selected measure\'s score direction and metric'), { value: c.value, label: display.label, age }) };
+            }
+            return { type: 'appropriate', label: 'Within Expected Range', color: 'green', explanation: rwFmt(__alloT('report_writer.devnorm_expected', 'Score of {value} ({label}) is within the expected range for a {age}-year-old'), { value: c.value, label: display.label, age }) };
+        };
+        const makeAutoVerifiedScoreChunk = (entry, existingId) => {
+            const base = rwScoreChunkFrom(entry, existingId || uid());
+            return {
+                ...base,
+                verified: true,
+                immutable: true,
+                verifiedAt: new Date().toISOString(),
+                autoVerifiedScore: true,
+                devNormResult: buildDevNormForChunk(base)
+            };
+        };
+        const findSourceSentence = (chunk) => {
+            if (!chunk || chunk.type === 'score') return '';
+            if (chunk.sourceSentence && String(chunk.sourceSentence).trim()) return String(chunk.sourceSentence).trim();
+            const texts = [];
+            const srcLower = String(chunk.source || '').toLowerCase();
+            Object.entries(bgSections || {}).forEach(([k, v]) => {
+                if (typeof v === 'string' && v.trim()) {
+                    if (srcLower && (k.toLowerCase().includes(srcLower) || srcLower.includes(k.toLowerCase()))) texts.unshift(v);
+                    else texts.push(v);
+                }
+            });
+            Object.entries(clinicalObs || {}).forEach(([k, v]) => {
+                const txt = v && typeof v.text === 'string' ? v.text : '';
+                if (txt.trim()) {
+                    const label = String((v && v.source) || k).toLowerCase();
+                    if (srcLower && (label.includes(srcLower) || srcLower.includes(label))) texts.unshift(txt);
+                    else texts.push(txt);
+                }
+            });
+            const words = String(chunk.value || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4);
+            if (!words.length || !texts.length) return '';
+            let best = '';
+            let bestScore = 0;
+            for (const block of texts) {
+                const sentences = block.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length >= 12);
+                for (const sentence of sentences) {
+                    const low = sentence.toLowerCase();
+                    let hits = 0;
+                    for (const w of words) if (low.includes(w)) hits++;
+                    if (hits > bestScore) { bestScore = hits; best = sentence; }
+                }
+            }
+            return bestScore > 0 ? best.slice(0, 260) : '';
+        };
         // ── Step 3: Extract fact chunks ──
         const extractFactChunks = async () => {
             setExtracting(true);
             try {
-                // Build fact chunks from score entries (deterministic, no AI needed)
-                const scoreChunks = scoreEntries.map(s => rwScoreChunkFrom(s, uid()));
+                // Build fact chunks from score entries (deterministic; entered/imported scores count as verified)
+                const scoreChunks = scoreEntries.map(s => makeAutoVerifiedScoreChunk(s));
                 // Build background fact chunks via AI
                 const allBgText = rwBackgroundSourceText(bgSections, clinicalObs);
                 const { chunks: bgChunks, windows: bgExtractWindows } = await extractBackgroundChunks(allBgText);
@@ -5001,8 +5224,8 @@ Extract 5-20 key facts. Be precise and factual.`;
             const removed = new Set(stale.removed.map(c => c.id));
             const changed = new Map(stale.changed.map(x => [x.chunk.id, x.entry]));
             setFactChunks(prev => [
-                ...prev.filter(c => !removed.has(c.id)).map(c => (changed.has(c.id) ? rwScoreChunkFrom(changed.get(c.id), c.id) : c)),
-                ...stale.added.map(e => rwScoreChunkFrom(e, uid())),
+                ...prev.filter(c => !removed.has(c.id)).map(c => (changed.has(c.id) ? makeAutoVerifiedScoreChunk(changed.get(c.id), c.id) : c)),
+                ...stale.added.map(e => makeAutoVerifiedScoreChunk(e)),
             ]);
             if (addToast) addToast(rwFmt(__alloT('report_writer.toast_score_facts_updated', 'Updated {count} score fact(s). Verify them again below.'), { count: stale.count }), 'success');
         };
@@ -5010,26 +5233,26 @@ Extract 5-20 key facts. Be precise and factual.`;
             h('span', null, rwFmt(__alloT('report_writer.stale_score_facts', '{count} score fact(s) no longer match Step 4 (changed, added or removed after the facts were extracted), so the report would be written from the old ones.'), { count: staleFacts.count })),
             h('button', { type: 'button', onClick: refreshScoreFacts, className: 'px-2 py-0.5 bg-amber-700 text-white rounded hover:bg-amber-800' }, __alloT('report_writer.update_score_facts', 'Update score facts')));
         const verifyChunk = (chunkId) => {
-            const age = parseFloat(studentAge);
             setFactChunks(prev => prev.map(c => {
                 if (c.id !== chunkId) return c;
-                let devNormResult = null;
-                if (c.type === 'score' && age) {
-                    const display = classifyDisplayScore(Number(c.value), c.scoreType, c.source, c.field, c.descriptorScale);
-                    const preset = ASSESSMENT_PRESETS[c.source];
-                    // Not where HIGH is the concern: a LOW GARS-3 Autism Index means autism is unlikely.
-                    const isLowStandardConcern = !display.unclassified && display.direction !== 'high' && normalizeReportScoreType(c.scoreType) === 'standard' && (!preset || preset.mean === 100) && Number(c.value) < 85;
-                    const isConcern = display.color === 'red' || display.color === 'orange' || isLowStandardConcern;
-                    if (isConcern) {
-                        devNormResult = { type: 'deficit', label: display.label, color: display.color === 'orange' ? 'orange' : 'red', explanation: rwFmt(__alloT('report_writer.devnorm_review', 'Score of {value} ({label}) warrants clinician review for a {age}-year-old using the selected measure\'s score direction and metric'), { value: c.value, label: display.label, age }) };
-                    } else {
-                        devNormResult = { type: 'appropriate', label: 'Within Expected Range', color: 'green', explanation: rwFmt(__alloT('report_writer.devnorm_expected', 'Score of {value} ({label}) is within the expected range for a {age}-year-old'), { value: c.value, label: display.label, age }) };
-                    }
-                }
-                return { ...c, verified: true, immutable: true, verifiedAt: new Date().toISOString(), devNormResult };
+                return { ...c, verified: true, immutable: true, verifiedAt: new Date().toISOString(), devNormResult: buildDevNormForChunk(c) };
             }));
         };
-        const verifyAllChunks = () => factChunks.filter(c => !c.verified).forEach(c => verifyChunk(c.id));
+        const saveEditedChunk = (chunkId) => {
+            const nextVal = String(editingChunkValue || '').trim();
+            if (!nextVal) return;
+            const nextField = String(editingChunkField || '').trim();
+            setFactChunks(prev => prev.map(c => {
+                if (c.id !== chunkId) return c;
+                const updated = { ...c, field: nextField || c.field, value: nextVal, editedByClinician: true, verified: true, immutable: true, verifiedAt: new Date().toISOString() };
+                updated.devNormResult = buildDevNormForChunk(updated);
+                return updated;
+            }));
+            setEditingChunkId(null);
+            setEditingChunkField('');
+            setEditingChunkValue('');
+        };
+        const verifyAllScoreChunks = () => factChunks.filter(c => !c.verified && c.type === 'score').forEach(c => verifyChunk(c.id));
         const rejectChunk = (chunkId) => setFactChunks(prev => prev.filter(c => c.id !== chunkId));
 
         // ── Step 4: Differential Analysis ──
@@ -6273,7 +6496,7 @@ Return ONLY valid JSON:
             || Object.values(reportSections || {}).some(v => String(v || '').trim())
             || Object.values(bgSections || {}).some(v => String(v || '').trim())
             || Object.values(clinicalObs || {}).some(o => String((o && typeof o === 'object' ? o.text : o) || '').trim())
-            || !!((effectiveStudentName && effectiveStudentName !== String(studentName || '').trim()) || studentAge || studentGrade || referenceLibrary.length || styleProfile.trim());
+            || !!((effectiveStudentName && effectiveStudentName !== String(studentName || '').trim()) || String(realStudentName || '').trim() || studentAge || studentGrade || referenceLibrary.length || styleProfile.trim());
         const hasOtherTemporarySources = caseDocuments.length > 0 || !!reportPaste.trim() || !!reportPastePreview
             || !!newCaseTitle.trim() || !!newCaseText.trim() || !!newRefName.trim() || !!newRefText.trim()
             || !!discrepancyReport;
@@ -6322,21 +6545,48 @@ Return ONLY valid JSON:
         };
         // The incoming JSON is protected while pending, but is not earlier
         // report work that importing that very JSON would overwrite.
-        const importJSON = () => confirmThen(hasOtherTemporarySources || (hasReportContent && !persistLocally && savedSnapshot !== snapshotText), replaceCaseRequest(), importJSONNow);
-        const importJSONNow = () => {
+        const importJSON = () => confirmThen(hasOtherTemporarySources || (hasReportContent && !persistLocally && savedSnapshot !== snapshotText), replaceCaseRequest(), () => importJSONNow());
+        const importJSONNow = (overrideText) => {
             try {
-                if (importText.length > RW_MAX_JSON_CHARS) throw new Error('Report JSON exceeds the 2 MB limit');
-                const data = JSON.parse(importText);
+                const raw = typeof overrideText === 'string' ? overrideText : importText;
+                if (raw.length > RW_MAX_JSON_CHARS) throw new Error('Report JSON exceeds the 2 MB limit');
+                const data = JSON.parse(raw);
                 applyReportSnapshot(data);
                 setImportText('');
             } catch (error) { if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: error.message }), 'error'); }
+        };
+        const importJSONFile = (file) => {
+            if (!file) return;
+            if (typeof file.size === 'number' && file.size > RW_MAX_JSON_CHARS) {
+                if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: 'Report JSON exceeds the 2 MB limit' }), 'error');
+                return;
+            }
+            const handleText = (rawText) => {
+                confirmThen(
+                    hasOtherTemporarySources || (hasReportContent && !persistLocally && savedSnapshot !== snapshotText),
+                    replaceCaseRequest(),
+                    () => importJSONNow(String(rawText || ''))
+                );
+            };
+            if (typeof file.text === 'function') {
+                file.text().then(handleText).catch(err => {
+                    if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: err?.message || 'Could not read file' }), 'error');
+                });
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => handleText(reader.result);
+            reader.onerror = () => {
+                if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: 'Could not read file' }), 'error');
+            };
+            reader.readAsText(file);
         };
         const copyFullReport = () => {
             if (!requireFormalExportReady()) return;
             if (!allowReadableExport('clipboard')) return;
             const draftNotice = `${'═'.repeat(50)}\nCONFIDENTIAL DRAFT — AI-ASSISTED DOCUMENT\nThis report requires review and approval by the\nlicensed school psychologist before use in\neducational decision-making.\n${'═'.repeat(50)}\n\n`;
-            const header = `${reportTitle}\nStudent: ${effectiveStudentName || '[Student]'}\nAge: ${studentAge || 'N/A'} | Grade: ${studentGrade || 'N/A'}\nDate: ${new Date().toLocaleDateString()}\n${'─'.repeat(50)}\n\n`;
-            const body = Object.entries(exportSections).map(([k, v]) => `${k.toUpperCase()}\n\n${v.replace(/\[Student\]/g, () => effectiveStudentName || '[Student]')}`).join('\n\n' + '─'.repeat(50) + '\n\n');
+            const header = `${reportTitle}\nStudent: ${reportDisplayName}\nAge: ${studentAge || 'N/A'} | Grade: ${studentGrade || 'N/A'}\nDate: ${new Date().toLocaleDateString()}\n${'─'.repeat(50)}\n\n`;
+            const body = Object.entries(exportSections).map(([k, v]) => `${k.toUpperCase()}\n\n${v.replace(/\[Student\]/g, () => reportDisplayName)}`).join('\n\n' + '─'.repeat(50) + '\n\n');
             const footer = `\n\n${'─'.repeat(50)}\nClinician Signature: _______________ Date: ________ License #: ________\nGenerated with AlloFlow Report Writer (AI-Assisted Draft)\n`;
             const scoreTable = rwScoreTableText(scoreEntries);
             const refs = rwReferencesConsultedText(rwReferencesConsulted(sectionEvidenceMap));
@@ -6451,11 +6701,17 @@ Return ONLY valid JSON:
                 if (addToast) addToast(__alloT('report_writer.toast_no_audit_findings_yet_run_the', 'No audit findings yet — run the accuracy check first.'), 'info');
                 return;
             }
-            navigator.clipboard.writeText(summary).then(() => {
-                if (addToast) addToast(__alloT('report_writer.toast_audit_summary_copied_to_clipboard', 'Audit summary copied to clipboard'), 'success');
-            }).catch(() => {
-                if (addToast) addToast(__alloT('report_writer.toast_could_not_copy_paste_from_the', 'Could not copy — paste from the textarea below.'), 'error');
-            });
+            const onAuditCopied = () => { if (addToast) addToast(__alloT('report_writer.toast_audit_summary_copied_to_clipboard', 'Audit summary copied to clipboard'), 'success'); };
+            const onAuditCopyFail = () => { if (addToast) addToast(__alloT('report_writer.toast_could_not_copy_paste_from_the', 'Could not copy — paste from the textarea below.'), 'error'); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+                Promise.resolve(window.alloCopyText(summary)).then((ok) => {
+                    if (ok) { onAuditCopied(); return; }
+                    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(summary).then(onAuditCopied).catch(onAuditCopyFail);
+                    else onAuditCopyFail();
+                }).catch(onAuditCopyFail);
+            } else {
+                navigator.clipboard.writeText(summary).then(onAuditCopied).catch(onAuditCopyFail);
+            }
         };
 
         const printReport = () => {
@@ -6490,16 +6746,17 @@ Return ONLY valid JSON:
         };
         const printHtmlArgs = () => ({
                 reportTitle,
-                studentName: effectiveStudentName || '[Student]',
+                studentName: reportDisplayName,
                 studentAge: studentAge || 'N/A',
                 studentGrade: studentGrade || 'N/A',
                 reportSections: exportSections,
                 rtiTrendSeries,
                 scoreEntries,
                 referencesConsulted: rwReferencesConsulted(sectionEvidenceMap),
-                isDemo: isDemoLoaded || reportTitle?.toLowerCase().includes('demo')
+                isDemo: isPractice || isDemoLoaded || reportTitle?.toLowerCase().includes('demo')
                     || effectiveStudentName?.toLowerCase().includes('demo')
                     || effectiveStudentName?.toLowerCase().includes('fictional'),
+                watermarkText: isPractice ? 'PRACTICE: SAMPLE CASE' : '',
                 locale: 'en'
             });
 
@@ -6567,7 +6824,7 @@ Return ONLY valid JSON:
                 h('p', null, __alloT("report_writer.ui.temporary_source_documents_paste_previews_an", "Temporary source documents, paste previews and uncommitted imports are not included in saved-records backups. Preserve them separately or explicitly discard them before locking.")),
                 h('button', { type: 'button', className: 'mt-2 rounded border border-amber-700 px-3 py-1', onClick: () => setConfirmationRequest({
                     title: __alloT("report_writer.ui.discard_temporary_source_materials", "Discard temporary source materials?"),
-                    message: 'This clears case document originals, score paste previews, uncommitted imports and the discrepancy file. Entered scores, the report draft and saved records remain.',
+                    message: __alloT("report_writer.ui.discard_temporary_source_materials_message", "This clears case document originals, score paste previews, uncommitted imports and the discrepancy file. Entered scores, the report draft and saved records remain."),
                     confirmLabel: __alloT("report_writer.ui.discard_temporary_sources", "Discard temporary sources"), onConfirm: discardTemporarySources
                 }) }, __alloT("report_writer.ui.review_and_discard_temporary_sources", "Review and discard temporary sources"))
             ),
@@ -6663,6 +6920,37 @@ Return ONLY valid JSON:
                     )
                 )
             ) : null,
+            // ── BehaviorLens BIP handoff banner ──
+            blExportPayload && !blIngestDismissed ? h('div', {
+                className: 'rounded-2xl p-4 border border-indigo-300 bg-gradient-to-r from-indigo-50 to-purple-50',
+                role: 'region',
+                'data-rw-behaviorlens-handoff': true,
+                'aria-label': __alloT('report_writer.aria_behaviorlens_plan_available', 'BehaviorLens plan available')
+            },
+                h('div', { className: 'flex items-start gap-3' },
+                    h('div', { 'aria-hidden': 'true', className: 'text-2xl flex-shrink-0' }, '📑'),
+                    h('div', { className: 'flex-1 min-w-0' },
+                        h('div', { className: 'text-sm font-bold text-indigo-900 mb-1' },
+                            __alloT('report_writer.behaviorlens_plan_ready_to_ingest', 'BehaviorLens support plan ready to ingest')),
+                        h('div', { className: 'text-xs text-indigo-800 leading-relaxed' },
+                            rwFmt(__alloT('report_writer.fact_chunks', '{count} fact chunks'), { count: blExportPayload.factChunks ? blExportPayload.factChunks.length : 0 })),
+                        h('div', { className: 'text-xs text-indigo-700 italic mt-1' },
+                            __alloT('report_writer.ingest_bl_plan_desc', 'Ingest adds structured BehaviorLens facts and pre-drafts a de-identified "Behavioral Assessment & Support Plan" section in this report.'))
+                    ),
+                    h('div', { className: 'flex flex-col gap-2 flex-shrink-0' },
+                        h('button', { type: 'button',
+                            onClick: ingestBlExport,
+                            className: 'px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold transition-colors',
+                            'aria-label': __alloT('report_writer.aria_ingest_bl_plan', 'Ingest BehaviorLens plan into this report')
+                        }, (__alloT('report_writer.ingest', 'Ingest') + ' →')),
+                        h('button', { type: 'button',
+                            onClick: dismissBlExport,
+                            className: 'px-3 py-1 border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-bold transition-colors',
+                            'aria-label': __alloT('report_writer.aria_dismiss_for_now', 'Dismiss for now')
+                        }, __alloT('report_writer.dismiss', 'Dismiss'))
+                    )
+                )
+            ) : null,
             // ── DA launch CTA — shown when no payload is queued. ──
             // Lets the clinician open Dynamic Assessment Studio directly from
             // Report Writer when they realize they need DA data. Triggers the
@@ -6683,7 +6971,51 @@ Return ONLY valid JSON:
                 }, (__alloT('report_writer.run_a_probe', 'Run a probe') + ' →'))
             ) : null,
             // Header
-            h('div', { className: 'bg-gradient-to-r from-violet-50 to-indigo-50 rounded-2xl p-5 border border-violet-200' },
+            h('div', { className: 'bg-gradient-to-r from-violet-50 to-indigo-50 rounded-2xl p-5 border border-violet-200 relative', 'data-rw-practice-mode': isPractice ? 'true' : undefined },
+                isPractice && h('div', {
+                    'aria-hidden': 'true',
+                    'data-rw-practice-watermark': 'true',
+                    className: 'pointer-events-none select-none fixed inset-0 z-[10000] flex items-center justify-center overflow-hidden'
+                },
+                    h('span', {
+                        className: 'text-3xl sm:text-5xl font-black uppercase tracking-widest text-amber-800/10 -rotate-24 whitespace-nowrap'
+                    }, __alloT('report_writer.practice_badge', 'Practice: sample case'))
+                ),
+                isPractice && h('div', {
+                    'data-rw-practice-banner': 'true',
+                    role: 'region',
+                    'aria-label': __alloT('report_writer.practice_badge', 'Practice: sample case'),
+                    className: 'mb-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 space-y-2'
+                },
+                    h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                        h('div', { className: 'flex flex-wrap items-center gap-2' },
+                            h('span', { className: 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-xs font-extrabold uppercase tracking-wide' }, __alloT('report_writer.practice_badge', 'Practice: sample case')),
+                            h('span', { className: 'text-xs text-amber-950 font-medium' }, __alloT('report_writer.practice_banner_note', 'Synthetic data only. Nothing is saved after this tab closes, and the protected workspace is never touched. AI is optional.'))
+                        ),
+                        typeof onExitPractice === 'function' && h('button', {
+                            type: 'button',
+                            'data-rw-leave-practice': 'true',
+                            onClick: onExitPractice,
+                            className: 'min-h-9 px-3 py-1.5 rounded-lg border border-amber-700 bg-white text-xs font-bold text-amber-950 hover:bg-amber-100'
+                        }, __alloT('report_writer.practice_leave_btn', 'Leave Practice Mode'))
+                    ),
+                    h('div', { className: 'flex flex-wrap items-center gap-2' },
+                        h('button', {
+                            type: 'button',
+                            'data-rw-practice-case': 'adhd_combined',
+                            'aria-pressed': activePracticeCase === 'adhd_combined' ? 'true' : 'false',
+                            onClick: () => switchPracticeCase('adhd_combined'),
+                            className: `min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${activePracticeCase === 'adhd_combined' ? 'bg-amber-700 text-white border-amber-800' : 'bg-white text-amber-950 border-amber-400 hover:bg-amber-100'}`
+                        }, __alloT('report_writer.practice_case_adhd', 'Case A: ADHD-Combined')),
+                        h('button', {
+                            type: 'button',
+                            'data-rw-practice-case': 'sld_reading',
+                            'aria-pressed': activePracticeCase === 'sld_reading' ? 'true' : 'false',
+                            onClick: () => switchPracticeCase('sld_reading'),
+                            className: `min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${activePracticeCase === 'sld_reading' ? 'bg-amber-700 text-white border-amber-800' : 'bg-white text-amber-950 border-amber-400 hover:bg-amber-100'}`
+                        }, __alloT('report_writer.practice_case_sld', 'Case B: SLD-Reading'))
+                    )
+                ),
                 h('div', { className: 'flex items-center justify-between mb-3' },
                     h('div', { className: 'flex items-center gap-3' },
                         h('span', { className: 'text-2xl' }, '📝'),
@@ -6694,12 +7026,16 @@ Return ONLY valid JSON:
                     ),
                     h('div', { className: 'flex items-center gap-2' },
                         h('label', { className: 'text-xs text-slate-600' }, __alloT('report_writer.age', 'Age:')),
-                        h('input', { type: 'number', className: 'w-12 text-xs border rounded px-1.5 py-0.5 text-center', placeholder: __alloT('report_writer.placeholder_yrs', 'yrs'), 'aria-label': __alloT('report_writer.aria_student_age', 'Student age'), value: studentAge, onChange: e => setStudentAge(e.target.value), min: 1, max: 22 }),
+                        h('input', { type: 'number', className: 'w-12 text-xs border rounded px-1.5 py-0.5 text-center', placeholder: __alloT('report_writer.placeholder_yrs', 'yrs'), 'aria-label': __alloT('report_writer.aria_student_age', 'Student age'), value: studentAge, readOnly: isPractice, disabled: isPractice, onChange: e => { if (!isPractice) setStudentAge(e.target.value); }, min: 1, max: 22 }),
                         h('label', { className: 'text-xs text-slate-600 ms-2' }, __alloT('report_writer.grade', 'Grade:')),
-                        h('input', { type: 'text', className: 'w-12 text-xs border rounded px-1.5 py-0.5 text-center', placeholder: __alloT('report_writer.placeholder_e_g_3', 'e.g. 3'), 'aria-label': __alloT('report_writer.aria_student_grade', 'Student grade'), value: studentGrade, onChange: e => setStudentGrade(e.target.value) })
+                        h('input', { type: 'text', className: 'w-12 text-xs border rounded px-1.5 py-0.5 text-center', placeholder: __alloT('report_writer.placeholder_e_g_3', 'e.g. 3'), 'aria-label': __alloT('report_writer.aria_student_grade', 'Student grade'), value: studentGrade, readOnly: isPractice, disabled: isPractice, onChange: e => { if (!isPractice) setStudentGrade(e.target.value); } })
                     )
                 ),
                 // Step indicator
+                h('div', { className: 'flex items-center justify-between mb-1.5', 'data-rw-step-progress': 'true' },
+                    h('span', { className: 'text-xs font-bold text-violet-900' }, rwFmt(__alloT('report_writer.step_x_of_y', 'Step {current} of {total}'), { current: currentStep, total: STEPS.length })),
+                    h('span', { className: 'text-xs font-medium text-violet-700' }, (STEPS.find(st => st.num === currentStep) || {}).label || '')
+                ),
                 h('nav', { className: 'flex items-center gap-1 overflow-x-auto pb-1', 'aria-label': __alloT('report_writer.aria_report_writer_steps', 'Report Writer steps') },
                     STEPS.map((s, i) => {
                         const blocked = stepBlockedReason(s.num);
@@ -6726,10 +7062,11 @@ Return ONLY valid JSON:
             // ═══ STEP 1: Student Selection ═══
             currentStep === 1 && h('div', { className: 'bg-white rounded-xl p-4 border border-slate-400 space-y-4' },
                 h('h3', { tabIndex: -1, 'data-rw-step-heading': 'true', className: 'text-sm font-bold text-slate-800 flex items-center gap-2' }, ('👤 ' + __alloT('report_writer.student_selection', 'Student Selection'))),
-                h('p', { className: 'text-xs text-slate-600' }, __alloT('report_writer.use_a_privacy_safe_student_code', 'Use a privacy-safe student code name. Do not enter a real name or direct identifier; roster labels must already be pseudonymized.')),
+                h('p', { className: 'text-xs text-slate-600' }, __alloT('report_writer.use_a_privacy_safe_student_code', 'Enter the student\'s real name here. It stays encrypted on this device, is stripped before anything is sent to AI, and is restored in your final report. You can also set an optional code name.')),
                 isDemoLoaded && h('div', { className: 'px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-700 font-medium' }, ('⚠️ ' + __alloT('report_writer.demo_data_loaded_this_is_fictional', 'DEMO DATA LOADED — This is fictional test data, not a real student.'))),
+                isPractice && h('div', { className: 'px-3 py-2 bg-amber-50 border border-amber-300 rounded-lg text-xs text-amber-900 font-medium' }, __alloT('report_writer.practice_locked_student_note', 'Student details are locked to the built-in sample case in Practice Mode. Do not enter real student information.')),
                 // Student dropdown from dashboard data
-                (dashboardData && dashboardData.length > 0) ? h('div', { className: 'space-y-2' },
+                (!isPractice && dashboardData && dashboardData.length > 0) ? h('div', { className: 'space-y-2' },
                     h('label', { className: 'text-xs font-medium text-slate-600 block' }, __alloT('report_writer.select_from_class_roster', 'Select from Class Roster:')),
                     h('select', {
                         className: 'w-full text-xs border rounded-lg px-3 py-2 bg-white',
@@ -6754,18 +7091,22 @@ Return ONLY valid JSON:
                     h('div', { className: 'text-xs text-slate-600' }, __alloT('report_writer.or_enter_manually_below', 'Or enter manually below'))
                 ) : null,
                 // Manual entry
-                h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3' },
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3' },
                     h('div', null,
-                        h('label', { className: 'text-xs font-medium text-slate-600 block mb-1' }, __alloT('report_writer.student_code_name', 'Student Code Name')),
-                        h('input', { type: 'text', className: 'w-full text-xs border rounded-lg px-3 py-2', placeholder: __alloT('report_writer.placeholder_e_g_student_a', 'e.g., Student A'), 'aria-label': __alloT('report_writer.aria_student_code_name', 'Student code name'), value: manualStudentName, onChange: e => setManualStudentName(e.target.value) })
+                        h('label', { htmlFor: 'rw-real-student-name', className: 'text-xs font-medium text-slate-600 block mb-1' }, __alloT('report_writer.student_real_name', 'Student Name')),
+                        h('input', { id: 'rw-real-student-name', type: 'text', className: 'w-full text-xs border rounded-lg px-3 py-2', placeholder: __alloT('report_writer.placeholder_student_real_name', 'e.g., Maya Alvarez'), 'aria-label': __alloT('report_writer.aria_student_real_name', 'Student real name'), value: realStudentName, readOnly: isPractice, disabled: isPractice, onChange: e => { if (!isPractice) setRealStudentName(e.target.value); } })
+                    ),
+                    h('div', null,
+                        h('label', { className: 'text-xs font-medium text-slate-600 block mb-1' }, __alloT('report_writer.student_code_name', 'Code Name (optional)')),
+                        h('input', { type: 'text', className: 'w-full text-xs border rounded-lg px-3 py-2', placeholder: __alloT('report_writer.placeholder_e_g_student_a', 'e.g., Student A'), 'aria-label': __alloT('report_writer.aria_student_code_name', 'Student code name'), value: manualStudentName, readOnly: isPractice, disabled: isPractice, onChange: e => { if (!isPractice) setManualStudentName(e.target.value); } })
                     ),
                     h('div', null,
                         h('label', { className: 'text-xs font-medium text-slate-600 block mb-1' }, __alloT('report_writer.age_2', 'Age')),
-                        h('input', { type: 'number', className: 'w-full text-xs border rounded-lg px-3 py-2', placeholder: __alloT('report_writer.placeholder_years', 'Years'), 'aria-label': __alloT('report_writer.aria_student_age_in_years', 'Student age in years'), value: studentAge, onChange: e => setStudentAge(e.target.value), min: 1, max: 22 })
+                        h('input', { type: 'number', className: 'w-full text-xs border rounded-lg px-3 py-2', placeholder: __alloT('report_writer.placeholder_years', 'Years'), 'aria-label': __alloT('report_writer.aria_student_age_in_years', 'Student age in years'), value: studentAge, readOnly: isPractice, disabled: isPractice, onChange: e => { if (!isPractice) setStudentAge(e.target.value); }, min: 1, max: 22 })
                     ),
                     h('div', null,
                         h('label', { className: 'text-xs font-medium text-slate-600 block mb-1' }, __alloT('report_writer.grade_2', 'Grade')),
-                        h('input', { type: 'text', className: 'w-full text-xs border rounded-lg px-3 py-2', placeholder: __alloT('report_writer.placeholder_e_g_3rd', 'e.g., 3rd'), 'aria-label': __alloT('report_writer.aria_student_grade_level', 'Student grade level'), value: studentGrade, onChange: e => setStudentGrade(e.target.value) })
+                        h('input', { type: 'text', className: 'w-full text-xs border rounded-lg px-3 py-2', placeholder: __alloT('report_writer.placeholder_e_g_3rd', 'e.g., 3rd'), 'aria-label': __alloT('report_writer.aria_student_grade_level', 'Student grade level'), value: studentGrade, readOnly: isPractice, disabled: isPractice, onChange: e => { if (!isPractice) setStudentGrade(e.target.value); } })
                     )
                 ),
                 // Demo data
@@ -6775,10 +7116,10 @@ Return ONLY valid JSON:
                         h('p', { className: 'text-xs text-amber-600' }, __alloT('report_writer.load_fictional_clinical_data_to_test', 'Load fictional clinical data to test the full report pipeline. All data is clearly marked as demo.')),
                         Object.entries(DEMO_CASES).map(([key, demo]) =>
                             h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_load_demo_case_named', 'Load demo case: {name}'), { name: demo.label }), key, className: 'w-full text-start px-3 py-2 bg-white rounded-lg border border-amber-600 hover:bg-amber-50 text-xs transition-colors',
-                                onClick: () => loadDemoCase(key)
+                                onClick: () => (isPractice ? switchPracticeCase(key) : loadDemoCase(key))
                             }, h('span', { className: 'font-medium text-slate-800' }, demo.label))
                         ),
-                        h('div', { className: 'border-t border-amber-200 pt-2 mt-1' },
+                        !isPractice && h('div', { className: 'border-t border-amber-200 pt-2 mt-1' },
                             h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_generate_ai_demo_case', 'Generate AI demo case'), className: `w-full text-start px-3 py-2 rounded-lg border text-xs transition-colors flex items-center gap-2 ${generatingDemo ? 'bg-violet-100 border-violet-600 cursor-wait' : 'bg-violet-50 border-violet-600 hover:bg-violet-100'}`,
                                 onClick: generateAIDemoCase,
                                 disabled: generatingDemo
@@ -6800,7 +7141,7 @@ Return ONLY valid JSON:
                 h('h3', { tabIndex: -1, 'data-rw-step-heading': 'true', className: 'text-sm font-bold text-slate-800 flex items-center gap-2' }, ('🔍 ' + __alloT('report_writer.clinical_observations', 'Clinical Observations'))),
                 h('p', { className: 'text-xs text-slate-600' }, __alloT('report_writer.enter_clinical_observations_interview_notes_and', 'Enter clinical observations, interview notes, and collateral information. Each source is tracked for fact attribution.')),
                 // BehaviorLens import
-                (abcEntries?.length > 0 || observationSessions?.length > 0) && h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_import_from_behaviorlens', 'Import from BehaviorLens'), className: 'px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-lg border border-indigo-600 hover:bg-indigo-100 transition-colors',
+                (!isPractice && (abcEntries?.length > 0 || observationSessions?.length > 0)) && h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_import_from_behaviorlens', 'Import from BehaviorLens'), className: 'px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-lg border border-indigo-600 hover:bg-indigo-100 transition-colors',
                     onClick: () => {
                         let obsText = clinicalObs.behavioral.text || '';
                         if (abcEntries && abcEntries.length > 0) {
@@ -7023,11 +7364,35 @@ Return ONLY valid JSON:
                             return h('div', { key: s.id, className: 'space-y-1' },
                                 h('div', { className: `flex flex-wrap items-center justify-between gap-x-2 px-3 py-1.5 rounded-lg text-xs ${cBg(s.classColor)} border ${cBorder(s.classColor)}` },
                                     h('span', { id: 'rw-score-name-' + s.id, className: 'font-medium text-slate-800 flex-1' }, `${s.assessment} — ${s.subtest}` + (normalizeReportScoreType(s.scoreType) === 'scaled_score' ? (' ' + __alloT('report_writer.scaled', '(scaled)')) : '')),
-                                    h('span', { className: `font-bold ${cText(s.classColor)}` }, `${s.score}`),
+                                    editingScoreId === s.id
+                                        ? h('div', { className: 'flex items-center gap-1' },
+                                            h('input', {
+                                                type: 'number',
+                                                'data-rw-edit-score-input': 'true',
+                                                'aria-label': __alloT('report_writer.aria_edit_score_value', 'Edited score value'),
+                                                className: 'w-20 text-xs border rounded px-1.5 py-0.5 text-center bg-white',
+                                                value: editingScoreValue,
+                                                onChange: e => setEditingScoreValue(e.target.value),
+                                                onKeyDown: e => {
+                                                    if (e.key === 'Enter') { e.preventDefault(); commitEditedScore(s); }
+                                                    if (e.key === 'Escape') { e.preventDefault(); setEditingScoreId(null); setEditingScoreValue(''); }
+                                                }
+                                            }),
+                                            h('button', { type: 'button', 'data-rw-save-score': s.id, className: 'px-2 py-0.5 bg-emerald-700 text-white text-xs rounded hover:bg-emerald-800', onClick: () => commitEditedScore(s) }, __alloT('report_writer.save', 'Save')),
+                                            h('button', { type: 'button', className: 'px-2 py-0.5 bg-slate-200 text-slate-700 text-xs rounded hover:bg-slate-300', onClick: () => { setEditingScoreId(null); setEditingScoreValue(''); } }, __alloT('report_writer.cancel', 'Cancel'))
+                                        )
+                                        : h('span', { className: `font-bold ${cText(s.classColor)}` }, `${s.score}`),
                                     h('span', { className: `px-2 py-0.5 rounded-full text-xs ${cBadge(s.classColor)}` }, s.classification),
                                     s.percentile != null && s.percentile !== '' && h('span', { className: 'text-slate-600' }, rwFmt(__alloT('report_writer.ile', '{percentile}%ile{value}'), { percentile: s.percentile, value: s.percentileSource === 'manual' ? (' ' + __alloT('report_writer.report', '(report)')) : '' })),
                                     rwHasCI(s) && h('span', { className: 'text-slate-600' }, rwFmt(__alloT('report_writer.ci', '{value}% CI {ciLow}–{ciHigh}'), { value: s.ciLevel || 95, ciLow: s.ciLow, ciHigh: s.ciHigh })),
                                     rwHasPrior(s) && h('span', { className: 'text-slate-600' }, rwFmt(__alloT('report_writer.prior_badge', 'prior {prior}'), { prior: rwPriorText(s) })),
+                                    editingScoreId !== s.id && h('button', {
+                                        type: 'button',
+                                        'data-rw-edit-score': s.id,
+                                        'aria-label': rwFmt(__alloT('report_writer.aria_edit_score_entry_named', 'Edit score: {name}'), { name: s.assessment + ' — ' + s.subtest }),
+                                        className: 'text-xs text-slate-700 underline hover:text-slate-900',
+                                        onClick: () => { setEditingScoreId(s.id); setEditingScoreValue(String(s.score)); }
+                                    }, __alloT('report_writer.edit', 'Edit')),
                                     h('button', {
                                         type: 'button', 'aria-expanded': open, 'aria-controls': 'rw-score-details-' + s.id,
                                         id: 'rw-score-detail-btn-' + s.id, 'aria-labelledby': 'rw-score-detail-btn-' + s.id + ' rw-score-name-' + s.id,
@@ -7107,7 +7472,7 @@ Return ONLY valid JSON:
                     const obsAll = Object.values(clinicalObs || {}).map(v => (v && v.text) || '').filter(t => t.trim()).join('\n\n');
                     const combined = (bgAll + '\n\n' + obsAll).trim();
                     if (!combined) return null;
-                    const scan = analyzeRedaction(combined, { studentName: effectiveStudentName, people: reportPeople });
+                    const scan = analyzeRedaction(combined, { studentName: redactionStudentName, people: redactionPeople });
                     const tone = scan.needsAttention ? 'bg-amber-50 border-amber-300' : 'bg-emerald-50 border-emerald-200';
                     return h('div', { className: 'rounded-lg p-3 border ' + tone, role: 'status', 'data-redaction-disclosure': scan.needsAttention ? 'attention' : 'clean' },
                         h('p', { className: 'text-xs font-bold text-slate-800 mb-1' },
@@ -7184,9 +7549,9 @@ Return ONLY valid JSON:
                     h('summary', { className: 'text-xs font-medium text-teal-800 px-3 py-2 cursor-pointer hover:bg-teal-100 rounded-t-lg' }, ('📁 ' + __alloT('report_writer.case_documents_title', 'Case Documents (prior evaluations, IEPs)'))),
                     h('div', { className: 'px-3 pb-3 space-y-2' },
                         h('p', { className: 'text-xs text-teal-900' }, __alloT('report_writer.case_documents_privacy', 'Kept for this session only: case documents are not saved with the report or stored on this device. Nothing from them reaches the AI until you turn a document on, and then only passages with the student name, listed people, emails, phone numbers, IDs, addresses and dates redacted. Scores in them are used to check prior scores the report cites.')),
-                        !effectiveStudentName && caseDocuments.length > 0 && h('p', { className: 'text-xs font-medium text-amber-900', role: 'status' }, __alloT('report_writer.case_documents_need_name', 'Set the student name in Step 1 before using a case document with the AI, so it can be redacted.')),
+                        !redactionStudentName && caseDocuments.length > 0 && h('p', { className: 'text-xs font-medium text-amber-900', role: 'status' }, __alloT('report_writer.case_documents_need_name', 'Set the student name in Step 1 before using a case document with the AI, so it can be redacted.')),
                         caseDocuments.map(doc => {
-                            const scan = analyzeRedaction(doc.text, { studentName: effectiveStudentName, people: reportPeople });
+                            const scan = analyzeRedaction(doc.text, { studentName: redactionStudentName, people: redactionPeople });
                             const aiId = 'rw-case-ai-' + doc.id;
                             const titleId = 'rw-case-title-' + doc.id;
                             return h('div', { key: doc.id, className: 'px-2 py-1.5 bg-white rounded border border-slate-400 text-xs space-y-1' },
@@ -7200,7 +7565,7 @@ Return ONLY valid JSON:
                                     scan.riskyNameParts.length > 0 ? (rwFmt(__alloT('report_writer.not_redacted', 'Not redacted: {value}.'), { value: scan.riskyNameParts.join(', ') }) + ' ') : '',
                                     scan.unlistedTitledNames.length > 0 ? rwFmt(__alloT('report_writer.other_people_named', 'Other people named: {value}.'), { value: scan.unlistedTitledNames.join(', ') }) : ''),
                                 h('div', { className: 'flex items-center gap-2' },
-                                    h('input', { type: 'checkbox', id: aiId, checked: !!doc.allowAI && !!effectiveStudentName, disabled: !effectiveStudentName,
+                                    h('input', { type: 'checkbox', id: aiId, checked: !!doc.allowAI && !!redactionStudentName, disabled: !redactionStudentName,
                                         onChange: e => { const on = e.target.checked; setCaseDocuments(prev => prev.map(d => (d.id === doc.id ? { ...d, allowAI: on } : d))); } }),
                                     h('label', { htmlFor: aiId, className: 'text-slate-700' }, __alloT('report_writer.case_use_with_ai', 'Use redacted passages with the AI'))
                                 ),
@@ -7277,21 +7642,26 @@ Return ONLY valid JSON:
                     h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_next_clinical_observations', 'Next: Clinical Observations'), className: 'px-4 py-2 bg-violet-600 text-white text-xs font-medium rounded-lg hover:bg-violet-700', onClick: () => setCurrentStep(3) }, (__alloT('report_writer.next_clinical_observations', 'Next: Clinical Observations') + ' →'))
                 )
             ),
-            // ═══ STEP 5: Fact Chunk Review ═══
+            // ═══ STEP 5: Confirm the facts ═══
             currentStep === 5 && h('div', { className: 'bg-white rounded-xl p-4 border border-slate-400 space-y-3' },
-                h('h3', { tabIndex: -1, 'data-rw-step-heading': 'true', className: 'text-sm font-bold text-slate-800 flex items-center gap-2' }, ('🔒 ' + __alloT('report_writer.fact_chunk_review', 'Fact Chunk Review'))),
+                h('h3', { tabIndex: -1, 'data-rw-step-heading': 'true', className: 'text-sm font-bold text-slate-800 flex items-center gap-2' }, ('🔒 ' + __alloT('report_writer.fact_chunk_review', 'Confirm the facts'))),
                 staleFactsNotice(),
                 backgroundStaleNotice(),
-                h('p', { className: 'text-xs text-slate-600' }, __alloT('report_writer.verify_each_fact_verified_chunks_become', 'Verify each fact. Verified chunks become immutable and serve as ground truth for the report.')),
+                h('p', { className: 'text-xs text-slate-600' }, __alloT('report_writer.verify_each_fact_verified_chunks_become', 'Entered scores are confirmed automatically. Review each AI-extracted fact against its source sentence before locking it.')),
                 // Stats bar
-                h('div', { className: 'flex items-center gap-3 bg-slate-50 rounded-lg p-2' },
-                    h('span', { className: 'text-xs font-medium text-slate-600' }, rwFmt(__alloT('report_writer.total', '{totalChunks} total'), { totalChunks })),
-                    h('span', { className: 'text-xs font-medium text-green-600' }, ('✅ ' + rwFmt(__alloT('report_writer.verified', '{verifiedCount} verified'), { verifiedCount }))),
-                    h('span', { className: 'text-xs font-medium text-slate-600' }, ('⏳ ' + rwFmt(__alloT('report_writer.pending', '{value} pending'), { value: totalChunks - verifiedCount }))),
-                    deficitCount > 0 && h('span', { className: 'text-xs font-medium text-red-600' }, ('⚠️ ' + rwFmt(__alloT('report_writer.deficits', '{deficitCount} deficits'), { deficitCount }))),
-                    totalChunks > 0 && verifiedCount < totalChunks && h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_verify_all_fact_chunks', 'Verify all fact chunks'), className: 'ms-auto text-xs px-2 py-0.5 bg-green-700 text-white rounded-full hover:bg-green-700', onClick: verifyAllChunks
-                    }, ('✅ ' + __alloT('report_writer.verify_all', 'Verify All')))
-                ),
+                (() => {
+                    const unverifiedScoreCount = factChunks.filter(c => !c.verified && c.type === 'score').length;
+                    const unverifiedAiCount = factChunks.filter(c => !c.verified && c.type !== 'score').length;
+                    return h('div', { className: 'flex flex-wrap items-center gap-3 bg-slate-50 rounded-lg p-2' },
+                        h('span', { className: 'text-xs font-medium text-slate-600' }, rwFmt(__alloT('report_writer.total', '{totalChunks} total'), { totalChunks })),
+                        h('span', { className: 'text-xs font-medium text-green-600' }, ('✅ ' + rwFmt(__alloT('report_writer.verified', '{verifiedCount} verified'), { verifiedCount }))),
+                        h('span', { className: 'text-xs font-medium text-slate-600' }, ('⏳ ' + rwFmt(__alloT('report_writer.pending', '{value} pending'), { value: totalChunks - verifiedCount }))),
+                        deficitCount > 0 && h('span', { className: 'text-xs font-medium text-red-600' }, ('⚠️ ' + rwFmt(__alloT('report_writer.deficits', '{deficitCount} deficits'), { deficitCount }))),
+                        unverifiedScoreCount > 0 && h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_verify_all_fact_chunks', 'Verify all fact chunks'), className: 'ms-auto text-xs px-2 py-0.5 bg-green-700 text-white rounded-full hover:bg-green-700', onClick: verifyAllScoreChunks
+                        }, ('✅ ' + __alloT('report_writer.confirm_all_scores', 'Confirm all scores'))),
+                        unverifiedScoreCount === 0 && unverifiedAiCount > 0 && h('span', { 'data-rw-ai-fact-review-hint': 'true', className: 'ms-auto text-xs font-medium text-amber-800' }, __alloT('report_writer.review_ai_facts_individually', 'Review each AI-extracted fact below'))
+                    );
+                })(),
                 extracting && h('div', { className: 'text-center py-6' },
                     h('div', { className: 'inline-block motion-reduce:animate-none w-6 h-6 border-2 border-violet-300 border-t-violet-600 rounded-full' + (reducedMotion ? '' : ' animate-spin') }),
                     h('p', { className: 'text-xs text-slate-600 mt-2' }, __alloT('report_writer.extracting_fact_chunks', 'Extracting fact chunks...'))
@@ -7302,26 +7672,56 @@ Return ONLY valid JSON:
                         h('p', { className: 'text-sm' }, __alloT('report_writer.no_fact_chunks_yet', 'No fact chunks yet')),
                         h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_extract_facts', 'Extract facts'), className: 'mt-2 px-3 py-1.5 bg-violet-600 text-white text-xs rounded-lg', onClick: extractFactChunks }, ('🔍 ' + __alloT('report_writer.extract_facts', 'Extract Facts')))
                     ),
-                    factChunks.map(chunk =>
-                        h('div', { key: chunk.id, className: `rounded-lg p-3 border transition-all ${chunk.verified ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'}` },
+                    factChunks.map(chunk => {
+                        const sourceSentence = chunk.type !== 'score' ? findSourceSentence(chunk) : '';
+                        const isEditingThis = editingChunkId === chunk.id;
+                        return h('div', { key: chunk.id, className: `rounded-lg p-3 border transition-all ${chunk.verified ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'}` },
                             h('div', { className: 'flex items-start justify-between gap-2' },
-                                h('div', { className: 'flex-1' },
-                                    h('div', { className: 'flex items-center gap-2 mb-1' },
+                                h('div', { className: 'flex-1 space-y-1' },
+                                    h('div', { className: 'flex flex-wrap items-center gap-2 mb-1' },
                                         h('span', { className: `text-xs px-1.5 py-0.5 rounded-full font-medium ${chunk.type === 'score' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}` }, chunk.type),
                                         h('span', { className: 'text-xs text-slate-600' }, chunk.source),
-                                        chunk.verified && h('span', { className: 'text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-bold' }, ('🔒 ' + __alloT('report_writer.immutable', 'Immutable'))),
+                                        chunk.verified && h('span', { className: 'text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-bold' }, ('🔒 ' + __alloT('report_writer.immutable', 'Locked'))),
                                         chunk.devNormResult && h('span', { className: `text-xs px-1.5 py-0.5 rounded-full font-medium ${cBadge(chunk.devNormResult.color)}` }, chunk.devNormResult.label)
                                     ),
-                                    h('p', { className: 'text-xs font-medium text-slate-800' }, `${chunk.field}: ${chunk.type === 'score' ? chunk.value + ' (' + chunk.classification + ')' : chunk.value}`),
+                                    isEditingThis
+                                        ? h('div', { className: 'space-y-1.5 pt-1' },
+                                            h('input', {
+                                                type: 'text',
+                                                'data-rw-edit-chunk-field': 'true',
+                                                'aria-label': __alloT('report_writer.aria_edit_fact_label', 'Fact label'),
+                                                className: 'w-full text-xs border rounded px-2 py-1 bg-white',
+                                                value: editingChunkField,
+                                                onChange: e => setEditingChunkField(e.target.value)
+                                            }),
+                                            h('textarea', {
+                                                rows: 2,
+                                                'data-rw-edit-chunk-value': 'true',
+                                                'aria-label': __alloT('report_writer.aria_edit_fact_text', 'Fact statement'),
+                                                className: 'w-full text-xs border rounded px-2 py-1 bg-white',
+                                                value: editingChunkValue,
+                                                onChange: e => setEditingChunkValue(e.target.value)
+                                            }),
+                                            h('div', { className: 'flex items-center gap-1.5' },
+                                                h('button', { type: 'button', 'data-rw-save-chunk': chunk.id, className: 'px-2.5 py-1 bg-emerald-700 text-white text-xs rounded hover:bg-emerald-800', onClick: () => saveEditedChunk(chunk.id) }, __alloT('report_writer.save_and_lock', 'Save & Lock')),
+                                                h('button', { type: 'button', className: 'px-2.5 py-1 bg-slate-200 text-slate-700 text-xs rounded hover:bg-slate-300', onClick: () => { setEditingChunkId(null); setEditingChunkField(''); setEditingChunkValue(''); } }, __alloT('report_writer.cancel', 'Cancel'))
+                                            )
+                                        )
+                                        : h('p', { className: 'text-xs font-medium text-slate-800' }, `${chunk.field}: ${chunk.type === 'score' ? chunk.value + ' (' + chunk.classification + ')' : chunk.value}`),
+                                    sourceSentence && h('p', { 'data-rw-fact-source': 'true', className: 'text-xs text-slate-600 bg-white/80 border border-slate-200 rounded px-2 py-1 italic' },
+                                        h('span', { className: 'not-italic font-semibold text-slate-700' }, __alloT('report_writer.source_sentence_label', 'Source sentence:') + ' '),
+                                        sourceSentence
+                                    ),
                                     chunk.devNormResult?.explanation && h('p', { className: `text-xs mt-0.5 ${cText(chunk.devNormResult.color)}` }, chunk.devNormResult.explanation)
                                 ),
-                                !chunk.verified && h('div', { className: 'flex items-center gap-1' },
+                                !chunk.verified && !isEditingThis && h('div', { className: 'flex items-center gap-1' },
+                                    chunk.type !== 'score' && h('button', { type: 'button', 'data-rw-edit-chunk': chunk.id, 'aria-label': __alloT('report_writer.aria_edit_fact_chunk', 'Edit this fact'), className: 'px-2 py-1 bg-slate-100 text-slate-700 border border-slate-300 text-xs rounded hover:bg-slate-200', onClick: () => { setEditingChunkId(chunk.id); setEditingChunkField(chunk.field || ''); setEditingChunkValue(String(chunk.value ?? '')); }, title: __alloT('report_writer.edit', 'Edit') }, __alloT('report_writer.edit', 'Edit')),
                                     h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_verify_and_lock_this_fact_chunk', 'Verify and lock this fact chunk'), className: 'px-2 py-1 bg-green-700 text-white text-xs rounded hover:bg-green-700', onClick: () => verifyChunk(chunk.id), title: __alloT('report_writer.title_verify_lock', 'Verify & Lock') }, '✅'),
                                     h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_reject_fact_chunk', 'Reject fact chunk'), className: 'px-2 py-1 bg-red-100 text-red-700 text-xs rounded hover:bg-red-200', onClick: () => rejectChunk(chunk.id), title: __alloT('report_writer.title_reject', 'Reject') }, '✕')
                                 )
                             )
-                        )
-                    )
+                        );
+                    })
                 ),
                 h('div', { className: 'flex justify-between pt-2' },
                     h('button', { type: 'button', className: 'px-4 py-2 bg-slate-100 text-slate-600 text-xs rounded-lg hover:bg-slate-200', onClick: () => setCurrentStep(4) }, ('← ' + __alloT('report_writer.scores', 'Scores'))),
@@ -7450,7 +7850,26 @@ Return ONLY valid JSON:
                                     }, '\u25BC')
                                 ),
                                 h('input', { type: 'checkbox', 'aria-label': rwFmt(__alloT('report_writer.aria_enable_section', 'Enable section: {name}'), { name: section.name }), checked: section.enabled, onChange: e => { const nw = [...blueprint]; nw[idx] = { ...nw[idx], enabled: e.target.checked }; setBlueprint(nw); } }),
-                                h('span', { className: 'text-xs font-medium text-slate-800 flex-1' }, (idx + 1) + '. ' + section.name),
+                                h('span', { className: 'text-xs font-semibold text-slate-500 shrink-0' }, (idx + 1) + '.'),
+                                h('input', {
+                                    type: 'text',
+                                    'data-rw-section-name-input': 'true',
+                                    className: 'flex-1 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded px-2 py-0.5',
+                                    'aria-label': rwFmt(__alloT('report_writer.aria_section_title', 'Section {num} title'), { num: idx + 1 }),
+                                    value: section.name,
+                                    onChange: e => {
+                                        const oldName = section.name;
+                                        const newName = e.target.value;
+                                        setBlueprint(prev => prev.map((s, i) => i === idx ? { ...s, name: newName } : s));
+                                        if (oldName && newName && oldName !== newName && Object.prototype.hasOwnProperty.call(reportSectionsRef.current || {}, oldName) && !Object.prototype.hasOwnProperty.call(reportSectionsRef.current || {}, newName)) {
+                                            const migrated = { ...(reportSectionsRef.current || {}) };
+                                            migrated[newName] = migrated[oldName];
+                                            delete migrated[oldName];
+                                            reportSectionsRef.current = migrated;
+                                            setReportSections(migrated);
+                                        }
+                                    }
+                                }),
                                 h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_report_section_named', 'Remove report section: {name}'), { name: section.name }), className: 'text-red-600 hover:text-red-600 text-xs', onClick: () => confirmThen(!!(String(section.notes || '').trim() || String(reportSections[section.name] || '').trim()), {
                                     title: rwFmt(__alloT('report_writer.confirm_remove_section_title', 'Remove "{name}"?'), { name: section.name }),
                                     message: __alloT('report_writer.confirm_remove_section_message', 'The section and its notes are removed from the blueprint; text already written for it is no longer part of the report.'),
@@ -7506,12 +7925,12 @@ Return ONLY valid JSON:
                         h('input', { type: 'text', className: 'w-full text-xs border rounded-lg px-3 py-1.5', 'aria-label': __alloT('report_writer.aria_report_title', 'Report title'), value: reportTitle, onChange: e => setReportTitle(e.target.value) })
                     ),
                     h('div', { className: 'shrink-0 text-center' },
-                        h('label', { className: 'text-xs font-bold text-slate-600 uppercase block mb-0.5' }, rwFmt(__alloT('report_writer.quality_x', 'Quality: {reportGenPasses}x'), { reportGenPasses })),
+                        h('label', { className: 'text-xs font-bold text-slate-600 uppercase block mb-0.5' }, rwFmt(__alloT('report_writer.quality_x', 'Drafts to compare: {reportGenPasses}'), { reportGenPasses })),
                         h('input', { type: 'range', min: 1, max: 5, value: reportGenPasses, onChange: e => setReportGenPasses(parseInt(e.target.value)),
                             className: 'w-16', 'aria-label': __alloT('report_writer.aria_generation_passes_per_section', 'Generation passes per section'),
-                            'aria-valuetext': reportGenPasses === 1 ? __alloT('report_writer.title_fast_1_pass', 'Fast (1 pass)') : reportGenPasses <= 3 ? rwFmt(__alloT('report_writer.title_balanced_passes', 'Balanced ({reportGenPasses} passes)'), { reportGenPasses }) : rwFmt(__alloT('report_writer.title_research_grade_passes', 'Research-grade ({reportGenPasses} passes)'), { reportGenPasses }),
-                            title: reportGenPasses === 1 ? __alloT('report_writer.title_fast_1_pass', 'Fast (1 pass)') : reportGenPasses <= 3 ? rwFmt(__alloT('report_writer.title_balanced_passes', 'Balanced ({reportGenPasses} passes)'), { reportGenPasses }) : rwFmt(__alloT('report_writer.title_research_grade_passes', 'Research-grade ({reportGenPasses} passes)'), { reportGenPasses }) }),
-                        h('div', { className: 'text-xs text-slate-600' }, reportGenPasses === 1 ? __alloT('report_writer.fast', 'Fast') : reportGenPasses <= 3 ? __alloT('report_writer.balanced', 'Balanced') : __alloT('report_writer.research', 'Research'))
+                            'aria-valuetext': reportGenPasses === 1 ? __alloT('report_writer.title_fast_1_pass', 'Fast (1 pass)') : reportGenPasses <= 3 ? rwFmt(__alloT('report_writer.title_balanced_passes', 'Balanced ({reportGenPasses} passes)'), { reportGenPasses }) : rwFmt(__alloT('report_writer.title_research_grade_passes', 'Thorough ({reportGenPasses} passes)'), { reportGenPasses }),
+                            title: reportGenPasses === 1 ? __alloT('report_writer.title_fast_1_pass', 'Fast (1 pass)') : reportGenPasses <= 3 ? rwFmt(__alloT('report_writer.title_balanced_passes', 'Balanced ({reportGenPasses} passes)'), { reportGenPasses }) : rwFmt(__alloT('report_writer.title_research_grade_passes', 'Thorough ({reportGenPasses} passes)'), { reportGenPasses }) }),
+                        h('div', { className: 'text-xs text-slate-600' }, reportGenPasses === 1 ? __alloT('report_writer.fast', 'Fast') : reportGenPasses <= 3 ? __alloT('report_writer.balanced', 'Balanced') : __alloT('report_writer.research', 'Thorough'))
                     ),
                     h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_generate_report', 'Generate report'), className: `px-4 py-2 text-xs font-medium rounded-lg transition-colors ${generating ? 'bg-slate-300 text-slate-600 cursor-not-allowed' : 'bg-violet-600 text-white hover:bg-violet-700'}`,
                         disabled: sectionsBusy, 'aria-busy': generating, onClick: generateReport
@@ -7560,7 +7979,7 @@ Return ONLY valid JSON:
                     h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
                         h('div', { className: 'flex items-center gap-2 text-xs' },
                             h('span', { className: 'text-sm' }, '🔍'),
-                            h('span', { className: 'font-bold text-slate-700' }, __alloT('report_writer.psycheck_verification', 'psycheck verification')),
+                            h('span', { className: 'font-bold text-slate-700' }, __alloT('report_writer.psycheck_verification', 'Score and wording check')),
                             discrepancyReport
                                 ? h('span', { className: 'text-xs text-slate-600' },
                                     rwFmt(__alloT('report_writer.discrepancy_ies_verified_omitted', '{value} discrepancy(ies), {value2} verified, {value3} omitted'), { value: Array.isArray(discrepancyReport.discrepancies) ? discrepancyReport.discrepancies.length : 0, value2: Array.isArray(discrepancyReport.verified) ? discrepancyReport.verified.length : 0, value3: Array.isArray(discrepancyReport.omitted_scores) ? discrepancyReport.omitted_scores.length : 0 }))
@@ -7588,7 +8007,7 @@ Return ONLY valid JSON:
                                         : __alloT('report_writer.title_run_psycheck_verification_on_the_current', 'Run psycheck verification on the current report (no file roundtrip)'),
                                     disabled: verifyDisabled,
                                     onClick: verifyWithPsycheck
-                                }, ('✓ ' + __alloT('report_writer.verify_with_psycheck', 'Verify with psycheck')));
+                                }, ('✓ ' + __alloT('report_writer.verify_with_psycheck', 'Run score and wording check')));
                             })(),
                             // Architecture C: import external JSON
                             // A label around a display:none input was not in the tab
@@ -7745,7 +8164,7 @@ Return ONLY valid JSON:
                                     h('div', { className: 'text-xs font-bold mb-1 ' + (
                                         discrepanciesBySection[section].some(d => d.kind === 'subtest_attribution')
                                             ? 'text-red-800' : 'text-amber-800') },
-                                        ('🔍 ' + rwFmt(__alloT('report_writer.psycheck_flagged_issue_s_in_this', 'psycheck flagged {count} issue(s) in this section'), { count: discrepanciesBySection[section].length }))),
+                                        ('🔍 ' + rwFmt(__alloT('report_writer.psycheck_flagged_issue_s_in_this', 'Score and wording check flagged {count} issue(s) in this section'), { count: discrepanciesBySection[section].length }))),
                                     h('ul', { className: 'space-y-1 text-xs text-slate-800' },
                                         discrepanciesBySection[section].map((d, i) =>
                                             h('li', { key: i, className: 'leading-snug' },
@@ -7799,7 +8218,7 @@ Return ONLY valid JSON:
                                     )
                                 )
                                 : h('div', { className: 'text-xs text-slate-700 leading-relaxed whitespace-pre-wrap' },
-                                    text.replace(/\[Student\]/g, () => effectiveStudentName || '[Student]')
+                                    text.replace(/\[Student\]/g, () => reportDisplayName)
                                 ),
                             // Evidence chips
                             (sectionEvidenceMap[section] || []).length > 0 && h('div', { className: 'flex flex-wrap gap-1 mt-2 pt-1 border-t border-slate-100' },
@@ -7830,7 +8249,7 @@ Return ONLY valid JSON:
             // ═══ STEP 9: Accuracy Dashboard ═══
             currentStep === 9 && h('div', { className: 'bg-white rounded-xl p-4 border border-slate-400 space-y-3' },
                 h('h3', { tabIndex: -1, 'data-rw-step-heading': 'true', className: 'text-sm font-bold text-slate-800 flex items-center gap-2' }, ('🎯 ' + __alloT('report_writer.accuracy_dashboard', 'Accuracy Dashboard'))),
-                h('p', { className: 'text-xs text-slate-600' }, __alloT('report_writer.full_coverage_dual_pass_verification_checks', 'Full-coverage dual-pass verification checks every report section against immutable fact chunks. Empty or unparseable responses are treated as inconclusive.')),
+                h('p', { className: 'text-xs text-slate-600' }, __alloT('report_writer.full_coverage_dual_pass_verification_checks', 'Checks every report section against your locked facts and entered scores. Empty or unreadable replies are treated as inconclusive.')),
                 checking ? h('div', { className: 'text-center py-8', role: 'status', 'aria-live': 'polite' },
                     h('div', { className: 'inline-block motion-reduce:animate-none w-8 h-8 border-2 border-violet-300 border-t-violet-600 rounded-full' + (reducedMotion ? '' : ' animate-spin') }),
                     h('p', { className: 'text-xs text-slate-600 mt-3' }, genProgress || __alloT('report_writer.running_accuracy_audit_against_fact_chunks', 'Running accuracy audit against fact chunks...')),
@@ -7868,6 +8287,12 @@ Return ONLY valid JSON:
                         // Phase 4c: standalone audit-summary copy, available right here on the dashboard
                         // so the clinician can share findings with a supervisor without leaving the page.
                         accuracyResults.length > 0 && h('button', { type: 'button',
+                            'data-rw-how-checked-toggle': 'true',
+                            'aria-expanded': showProvenanceDetails ? 'true' : 'false',
+                            className: 'px-3 py-1 bg-slate-200 text-slate-700 text-xs rounded-lg hover:bg-slate-300',
+                            onClick: () => setShowProvenanceDetails(v => !v)
+                        }, __alloT('report_writer.how_this_was_checked', 'How this was checked')),
+                        accuracyResults.length > 0 && h('button', { type: 'button',
                             'aria-label': __alloT('report_writer.aria_copy_audit_summary', 'Copy audit summary'),
                             title: __alloT('report_writer.title_copy_a_text_summary_of_all', 'Copy a text summary of all findings grouped by provenance (Python / LLM passes)'),
                             className: 'px-3 py-1 bg-fuchsia-100 text-fuchsia-700 text-xs rounded-lg hover:bg-fuchsia-200',
@@ -7883,13 +8308,13 @@ Return ONLY valid JSON:
                                     h('p', { className: 'font-medium text-slate-800 break-words' }, r.claim),
                                     h('p', { className: 'text-slate-600 mt-0.5' }, r.explanation || ''),
                                     r.confidence && h('span', { className: 'inline-block mt-0.5 text-xs px-1.5 py-0.5 rounded-full ' + (r.confidence === 'high' ? 'bg-green-100 text-green-700' : r.confidence === 'needs-review' ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-600') }, r.confidence === 'high' ? __alloT('report_writer.high_confidence', 'High Confidence') : r.confidence === 'needs-review' ? __alloT('report_writer.needs_review', 'Needs Review') : __alloT('report_writer.medium', 'Medium')),
-                                    // Phase 4: Provenance chip — distinguishes Python (deterministic) from
-                                    // LLM-A/B (semantic). Tells the clinician at-a-glance how the finding was reached.
+                                    // Non-AI in-app fallback note stays visible when relevant; technical provenance chips are tucked behind "How this was checked".
                                     (function() {
                                         const src = r.auditSource || '';
-                                        const chip = (label, cls, title) => h('span', { title, className: 'inline-block mt-0.5 ms-1 text-xs px-1.5 py-0.5 rounded-full ' + cls }, label);
-                                        if (src === 'python')                   return chip('🐍 Python',      'bg-fuchsia-100 text-fuchsia-700', 'Deterministic check — score classification, math, or fact-chunk lookup');
+                                        const chip = (label, cls, title) => h('span', { 'data-rw-provenance-chip': src, title, className: 'inline-block mt-0.5 ms-1 text-xs px-1.5 py-0.5 rounded-full ' + cls }, label);
                                         if (src === 'in-app')                   return chip('📅 In-app check', 'bg-fuchsia-100 text-fuchsia-700', 'Not AI: a date interval or cited source checked in the app');
+                                        if (!showProvenanceDetails) return null;
+                                        if (src === 'python')                   return chip('🐍 Python',      'bg-fuchsia-100 text-fuchsia-700', 'Deterministic check — score classification, math, or fact-chunk lookup');
                                         if (src === 'self-healed')              return chip('✨ Self-healed', 'bg-emerald-100 text-emerald-700', 'Was flagged as a contradiction; fixed by an automated regeneration pass');
                                         if (src === 'dual-pass-agree')          return chip('🤝 Dual-Pass',   'bg-indigo-100 text-indigo-700',   'Both LLM audit passes (Claim Verifier + Contradiction Hunter) agreed');
                                         if (src === 'dual-pass-disagree')       return chip('⚠️ LLM Conflict', 'bg-rose-100 text-rose-700', 'The two LLM audit passes disagreed — review carefully');
@@ -8057,10 +8482,24 @@ Return ONLY valid JSON:
                         h('span', { className: 'text-lg' }, '🖨️'),
                         h('span', { className: 'text-xs font-medium text-blue-700' }, __alloT('report_writer.print_pdf', 'Print / PDF'))
                     ),
-                    h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_load_report_json', 'Load report JSON'), className: 'flex flex-col items-center gap-1 px-3 py-3 bg-emerald-50 border border-emerald-600 rounded-lg hover:bg-emerald-100 transition-colors', onClick: () => document.getElementById('rw-import-area')?.focus() },
+                    !isPractice && h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_load_report_json', 'Load report JSON'), className: 'flex flex-col items-center gap-1 px-3 py-3 bg-emerald-50 border border-emerald-600 rounded-lg hover:bg-emerald-100 transition-colors', onClick: () => { if (jsonFileInputRef.current) jsonFileInputRef.current.click(); else document.getElementById('rw-import-area')?.focus(); } },
                         h('span', { className: 'text-lg' }, '📂'),
                         h('span', { className: 'text-xs font-medium text-emerald-700' }, __alloT('report_writer.load_json', 'Load JSON'))
-                    )
+                    ),
+                    !isPractice && h('input', {
+                        ref: jsonFileInputRef,
+                        id: 'rw-json-file-input',
+                        type: 'file',
+                        accept: '.json,application/json',
+                        className: 'hidden',
+                        tabIndex: -1,
+                        'aria-hidden': 'true',
+                        onChange: e => {
+                            const file = e.target.files && e.target.files[0];
+                            if (file) importJSONFile(file);
+                            e.target.value = '';
+                        }
+                    })
                 ),
                 // ── Report Translation ──
                 Object.keys(reportSections).length > 0 && h('details', { className: 'mt-3 bg-sky-50 rounded-lg border border-sky-200' },
@@ -8089,7 +8528,7 @@ Return ONLY valid JSON:
                     )
                 ),
                 // Import area
-                h('div', { className: 'mt-2' },
+                !isPractice && h('div', { className: 'mt-2' },
                     h('label', { htmlFor: 'rw-import-area', className: 'text-xs font-medium text-slate-600 block mb-1' }, __alloT('report_writer.import_json_paste_previously_exported_data', 'Import JSON (paste previously exported data):')),
                     h('textarea', {
                         id: 'rw-import-area', className: 'w-full text-xs border rounded-lg px-3 py-2 font-mono resize-none h-20',
@@ -8099,7 +8538,9 @@ Return ONLY valid JSON:
                     importText.trim() && h('button', { type: 'button', 'aria-label': ('📂 ' + __alloT('report_writer.aria_import_data', 'Import Data')), className: 'mt-1 px-3 py-1 bg-emerald-700 text-white text-xs rounded-lg hover:bg-emerald-700', onClick: importJSON }, ('📂 ' + __alloT('report_writer.import_data', 'Import Data')))
                 ),
                 // ── Saved Reports Gallery ──
-                h('div', { className: 'mt-3 bg-violet-50 rounded-lg border border-violet-200 p-3 space-y-2' },
+                isPractice
+                    ? h('div', { className: 'mt-3 bg-amber-50 rounded-lg border border-amber-300 p-3 text-xs text-amber-950 font-medium' }, __alloT('report_writer.practice_no_save_note', 'Practice Mode keeps everything in memory only. Nothing is written to browser storage or the protected workspace.'))
+                    : h('div', { className: 'mt-3 bg-violet-50 rounded-lg border border-violet-200 p-3 space-y-2' },
                     h('h4', { className: 'text-xs font-bold text-violet-800 flex items-center gap-1' }, ('📚 ' + __alloT('report_writer.saved_reports', 'Saved Reports'))),
                     h('div', { className: 'rounded-lg border border-violet-200 bg-white p-2 space-y-1' },
                         h('label', { className: 'flex items-center gap-2 text-xs font-medium text-slate-700' },
@@ -8153,12 +8594,12 @@ Return ONLY valid JSON:
                     h('summary', { className: 'text-xs font-medium text-slate-700 px-3 py-2 cursor-pointer hover:bg-slate-100 rounded-lg' }, ('📄 ' + __alloT('report_writer.preview_full_report', 'Preview Full Report'))),
                     h('div', { className: 'px-4 py-3 space-y-3 max-h-[400px] overflow-y-auto' },
                         h('h2', { className: 'text-sm font-bold text-center text-slate-800' }, reportTitle),
-                        h('p', { className: 'text-xs text-center text-slate-600' }, __alloT("report_writer.ui.student_age_grade_date", "Student: {v1} | Age: {v2} | Grade: {v3} | Date: {v4}", { v1: effectiveStudentName || '[Student]', v2: studentAge || 'N/A', v3: studentGrade || 'N/A', v4: new Date().toLocaleDateString() })),
+                        h('p', { className: 'text-xs text-center text-slate-600' }, __alloT("report_writer.ui.student_age_grade_date", "Student: {v1} | Age: {v2} | Grade: {v3} | Date: {v4}", { v1: reportDisplayName, v2: studentAge || 'N/A', v3: studentGrade || 'N/A', v4: new Date().toLocaleDateString() })),
                         h('hr', { className: 'border-slate-200' }),
                         Object.entries(exportSections).map(([section, text]) =>
                             h('div', { key: section },
                                 h('h3', { className: 'text-xs font-bold text-indigo-700 mb-1' }, section),
-                                h('p', { className: 'text-xs text-slate-700 leading-relaxed whitespace-pre-wrap' }, text.replace(/\[Student\]/g, () => effectiveStudentName || '[Student]'))
+                                h('p', { className: 'text-xs text-slate-700 leading-relaxed whitespace-pre-wrap' }, text.replace(/\[Student\]/g, () => reportDisplayName))
                             )
                         )
                     )
@@ -8217,7 +8658,10 @@ Return ONLY valid JSON:
         behaviorLensData,
         longitudinalData,
         dashboardData,
-        sensitiveWorkspace
+        sensitiveWorkspace,
+        practiceMode = false,
+        initialPracticeCase = 'adhd_combined',
+        onExitPractice = null
     }) => {
         const dialogRef = useRef(null);
         const closeButtonRef = useRef(null);
@@ -8242,7 +8686,7 @@ Return ONLY valid JSON:
         const keepWorkingRef = useRef(null);
         const requestClose = () => {
             const work = workStateRef.current || {};
-            if (work.unsaved) setCloseAsk({ caseDocuments: !!work.caseDocuments, persisted: !!work.persisted });
+            if (!practiceMode && work.unsaved) setCloseAsk({ caseDocuments: !!work.caseDocuments, persisted: !!work.persisted });
             else closeDialog();
         };
         useEffect(() => {
@@ -8338,8 +8782,9 @@ Return ONLY valid JSON:
                 'aria-labelledby': 'rw-dialog-title',
                 tabIndex: -1,
                 onKeyDown: handleDialogKeyDown,
-                className: 'bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 relative'
+                className: 'rw-readable text-sm bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 relative'
             },
+                h('style', null, '.rw-readable .text-xs{font-size:0.875rem;line-height:1.35rem}'),
                 h('h1', { id: 'rw-dialog-title', className: 'sr-only' }, __alloT('report_writer.report_writer', 'Report Writer')),
                 h('button', { ref: closeButtonRef, type: 'button', 'aria-label': (typeof t === 'function' && t('toasts.close_report_writer')) || __alloT('report_writer.aria_close_report_writer', 'Close report writer'), className: 'absolute top-4 right-4 text-slate-600 hover:text-slate-600 text-xl', onClick: requestClose
                 }, '✕'),
@@ -8355,10 +8800,31 @@ Return ONLY valid JSON:
                     t,
                     addToast,
                     workStateRef,
-                    sensitiveWorkspace
+                    sensitiveWorkspace,
+                    practiceMode,
+                    initialPracticeCase,
+                    onExitPractice
                 })
             )
         );
+    };
+
+    const ReportWriterPracticeHost = ({ onClose, callGemini, t, addToast, initialPracticeCase = 'adhd_combined', onExitPractice }) => {
+        const practiceSession = useMemo(() => createPracticeWorkspaceSession(), []);
+        return h(ReportWriterInternal, {
+            onClose,
+            callGemini,
+            addToast,
+            t,
+            studentNickname: '',
+            behaviorLensData: null,
+            longitudinalData: null,
+            dashboardData: [],
+            sensitiveWorkspace: practiceSession,
+            practiceMode: true,
+            initialPracticeCase,
+            onExitPractice
+        });
     };
 
     // This outer component never reads clinical props or mounts their hooks
@@ -8367,9 +8833,11 @@ Return ONLY valid JSON:
         const [, refreshRegistry] = useState(0);
         const [attempt, setAttempt] = useState(0);
         const [loadFailed, setLoadFailed] = useState(false);
+        const [practiceOpen, setPracticeOpen] = useState(() => Boolean(props && props.initialMode === 'practice'));
         const api = rwWorkspaceApi();
         const ready = api && typeof api.Boundary === 'function' && typeof api.isSession === 'function';
         useEffect(() => {
+            if (practiceOpen) return undefined;
             let live = true;
             const changed = () => { if (live) refreshRegistry(value => value + 1); };
             window.addEventListener('alloflow:module-registry-changed', changed);
@@ -8385,9 +8853,25 @@ Return ONLY valid JSON:
                 } else setLoadFailed(true);
             }
             return () => { live = false; window.removeEventListener('alloflow:module-registry-changed', changed); };
-        }, [attempt, ready]);
+        }, [attempt, ready, practiceOpen]);
+        if (practiceOpen) {
+            return h(ReportWriterPracticeHost, {
+                onClose: props && props.onClose,
+                callGemini: props && props.callGemini,
+                t: props && props.t,
+                addToast: props && props.addToast,
+                initialPracticeCase: (props && props.initialPracticeCase) || 'adhd_combined',
+                onExitPractice: () => setPracticeOpen(false)
+            });
+        }
         if (ready) return h(api.Boundary, {
             React, feature: 'report-writer', onClose: props.onClose,
+            practiceDoor: {
+                title: __alloT('report_writer.practice_door_title', 'Just learning or practicing?'),
+                description: __alloT('report_writer.practice_door_desc', 'Try the built-in ADHD-Combined or SLD-Reading sample case with no password, recovery key, or backup. Nothing is saved after you close this tab.'),
+                buttonLabel: __alloT('report_writer.practice_door_btn', 'Open Practice Mode (Sample Cases)'),
+                onOpen: () => setPracticeOpen(true)
+            },
             children: session => h(ReportWriterInternal, { ...props, sensitiveWorkspace: session })
         });
         return h('div', { className: 'fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4' },
@@ -8395,10 +8879,12 @@ Return ONLY valid JSON:
                 h('h1', { id: 'rw-protected-title', className: 'text-lg font-bold' }, __alloT("report_writer.ui.protected_report_writer", "Protected Report Writer")),
                 h('p', { role: 'status' }, loadFailed ? __alloT("report_writer.ui.the_protected_workspace_could_not_load", "The protected workspace could not load. Clinical records remain closed.") : __alloT("report_writer.ui.loading_the_protected_clinical_workspace_cli", "Loading the protected clinical workspace. Clinical records remain closed.")),
                 h('button', { type: 'button', autoFocus: true, onClick: () => setAttempt(value => value + 1) }, __alloT("report_writer.ui.retry_protected_workspace", "Retry protected workspace")),
+                h('button', { type: 'button', onClick: () => setPracticeOpen(true) }, __alloT('report_writer.practice_door_btn', 'Open Practice Mode (Sample Cases)')),
                 h('button', { type: 'button', onClick: props.onClose }, __alloT("report_writer.ui.close", "Close"))
             )
         );
     };
+    window.AlloModules.ReportWriterPractice = props => h(window.AlloModules.ReportWriter, { ...(props || {}), initialMode: 'practice' });
 
     debugLog("ReportWriter module registered ✅");
 })();

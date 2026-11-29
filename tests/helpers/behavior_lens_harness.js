@@ -202,10 +202,13 @@ installAmbientGlobals();
   new Function(readFileSync(resolve(process.cwd(), 'identifier_redaction_module.js'), 'utf8'))();
   const workspaceSrc = readFileSync(resolve(process.cwd(), 'behavior_lens_workspace_module.js'), 'utf8');
   const src = readFileSync(resolve(process.cwd(), 'behavior_lens_module.js'), 'utf8');
+  const learningSrc = readFileSync(resolve(process.cwd(), 'behavior_lens_learning_module.js'), 'utf8');
   // eslint-disable-next-line no-new-func
   new Function(workspaceSrc)();
   // eslint-disable-next-line no-new-func
   new Function(src)();
+  // eslint-disable-next-line no-new-func
+  new Function(learningSrc)();
 
   _BehaviorLens = window.AlloModules.BehaviorLens;
   if (typeof _BehaviorLens !== 'function') {

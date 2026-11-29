@@ -39,29 +39,389 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 (function () {
   'use strict';
   if (typeof window === 'undefined') return;
-  var _SX_CRISIS_RE = /\b(?:kill\s+myself|end\s+my\s+life|commit\s+suicide|suicid(?:e|al)|want\s+to\s+die|hurt\s+myself|self[\s-]?harm|cut\s+myself|overdose\s+on)\b/i;
-  function _sxIsGlobalMuted() {
-    if (typeof window === 'undefined') return false;
-    if (window.__alloGlobalMuted === true || window.__alloSoundMuted === true) return true;
-    try { if (window.localStorage && window.localStorage.getItem('allo_global_muted') === '1') return true; } catch (_) {}
-    return false;
+  var _SX_CRISIS_RE = /\b(?:kill(?:ing|ed)?\s+(?:my\s*self|myself)|end(?:ing|ed)?\s+(?:my\s+life|it\s+all)|commit(?:ting|ted)?\s+suicide|suicid(?:e|al|es|ing)|want(?:s|ed|ing)?\s+to\s+(?:die|be\s+dead|kill\s+myself|end\s+my\s+life)|wish(?:es|ed|ing)?\s+i\s+(?:was|were)\s+dead|don'?t\s+want\s+to\s+(?:live|be\s+alive|exist)|hurt(?:ing|s)?\s+(?:my\s*self|myself)|self[\s-]?harm(?:ing|ed|s)?|cut(?:ting|s)?\s+(?:my\s*self|myself)|harm(?:ing|ed|s)?\s+(?:my\s*self|myself)|overdos(?:e|ing|ed)\s+on|take\s+my\s+own\s+life|better\s+off\s+dead|no\s+reason\s+to\s+live)\b/i;
+  var _SX_INVISIBLE_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD]/g;
+  var _SX_APOS_RE = /[\u2018\u2019\u2032\u02BC]/g;
+  var _sxXpLocks = Object.create(null);
+
+  function _isSafeKey(k) {
+    return typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
   }
-  function _sxScreenCrisis(text) {
-    var sample = String(text || '').trim();
-    if (!sample) return false;
+  function _safeOwnGet(obj, key, fallback) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function') || !_isSafeKey(key)) return fallback;
+    return Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : fallback;
+  }
+  function _safeCopy(src) {
+    var out = Object.create(null);
+    if (!src || typeof src !== 'object') return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (_isSafeKey(k)) out[k] = src[k];
+    }
+    return out;
+  }
+  function _safeMerge() {
+    var out = Object.create(null);
+    for (var a = 0; a < arguments.length; a++) {
+      var src = arguments[a];
+      if (!src || typeof src !== 'object') continue;
+      var keys = Object.keys(src);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (_isSafeKey(k)) out[k] = src[k];
+      }
+    }
+    return out;
+  }
+  function _safeAssignPlain() {
+    var out = {};
+    for (var a = 0; a < arguments.length; a++) {
+      var src = arguments[a];
+      if (!src || typeof src !== 'object') continue;
+      var keys = Object.keys(src);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (_isSafeKey(k)) out[k] = src[k];
+      }
+    }
+    return out;
+  }
+  function _deepFreeze(obj, seen) {
+    if (obj === null || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    seen = seen || (typeof WeakSet === 'function' ? new WeakSet() : []);
+    if (typeof seen.has === 'function') {
+      if (seen.has(obj)) return obj;
+      seen.add(obj);
+    } else {
+      if (seen.indexOf(obj) !== -1) return obj;
+      seen.push(obj);
+    }
     try {
-      if (window.SafetyContentChecker && typeof window.SafetyContentChecker.checkSelfHarm === 'function') {
-        var res = window.SafetyContentChecker.checkSelfHarm(sample);
-        if (res && (res.flagged || res.isSelfHarm || res.detected || res.matched || res.crisis)) return true;
+      var names = Object.getOwnPropertyNames(obj);
+      for (var i = 0; i < names.length; i++) {
+        var name = names[i];
+        if (typeof obj === 'function' && (name === 'caller' || name === 'callee' || name === 'arguments')) continue;
+        var desc;
+        try { desc = Object.getOwnPropertyDescriptor(obj, name); } catch (_) { continue; }
+        if (!desc || !('value' in desc)) continue;
+        var val = desc.value;
+        if (val !== null && (typeof val === 'object' || typeof val === 'function')) _deepFreeze(val, seen);
+      }
+      if (typeof obj === 'function' && obj.prototype && typeof obj.prototype === 'object') {
+        _deepFreeze(obj.prototype, seen);
       }
     } catch (_) {}
-    return _SX_CRISIS_RE.test(sample);
+    try { Object.freeze(obj); } catch (_) {}
+    return obj;
   }
-  function _sxCrisisBanner(h) {
+
+  function _sxIsGlobalMuted() {
+    try {
+      if (typeof window === 'undefined') return false;
+      if (typeof window.__alloIsGlobalMuted === 'function') {
+        try { if (window.__alloIsGlobalMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (window._alloGlobalMute === true || window.__alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+      try {
+        if (window.localStorage) {
+          var m1 = window.localStorage.getItem('alloflow-global-muted');
+          var m2 = window.localStorage.getItem('allo_global_muted');
+          if (m1 === '1' || m1 === 'true' || m2 === '1' || m2 === 'true') return true;
+        }
+      } catch (_) {}
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function _sxNormalizeCrisisForms(raw) {
+    var s = String(raw || '').replace(_SX_APOS_RE, "'");
+    var text = s.replace(_SX_INVISIBLE_RE, '').replace(/\s+/g, ' ').trim();
+    var textSpaced = s.replace(_SX_INVISIBLE_RE, ' ').replace(/\s+/g, ' ').trim();
+    return { text: text, textSpaced: textSpaced };
+  }
+  function _sxClassifyL3Entry(item) {
+    if (typeof item === 'string') {
+      var sLbl = item.toLowerCase();
+      if (/\b(?:crisis|self[\s_-]?harm|suicid\w*|critical|severe|emergency)\b/.test(sLbl)) {
+        return { flagged: true, severity: 'critical', layer: 'L3', payload: { source: 'scaleExplorer', layer: 'L3', flag: item, severity: 'critical' } };
+      }
+      if (/\b(?:high|medium|warn|nudge|caution)\b/.test(sLbl)) {
+        return { flagged: true, severity: 'nudge', layer: 'L3', payload: { source: 'scaleExplorer', layer: 'L3', flag: item, severity: 'nudge' } };
+      }
+      return null;
+    }
+    if (!item || typeof item !== 'object') return null;
+    if (Array.isArray(item)) {
+      var bestArr = null;
+      for (var i = 0; i < item.length; i++) {
+        var r = _sxClassifyL3Entry(item[i]);
+        if (r && r.severity === 'critical') return r;
+        if (r && !bestArr) bestArr = r;
+      }
+      return bestArr;
+    }
+    var best = null;
+    if (Array.isArray(item.flags) && item.flags.length) {
+      var nested = _sxClassifyL3Entry(item.flags);
+      if (nested && nested.severity === 'critical') return nested;
+      if (nested) best = nested;
+    }
+    var lbl = [item.category, item.type, item.severity, item.level].filter(Boolean).join(' ').toLowerCase();
+    var isCritLabel = /\b(?:crisis|self[\s_-]?harm|suicid\w*|critical|severe|emergency)\b/.test(lbl);
+    var isFlagged = item.safe === false || item.unsafe === true || item.flagged === true || item.isSelfHarm === true || item.detected === true || item.matched === true || item.crisis === true || isCritLabel;
+    if (isFlagged) {
+      var isCrit = item.safe === false || item.unsafe === true || item.isSelfHarm === true || item.crisis === true || item.severity === 'critical' || isCritLabel;
+      var payload = _safeAssignPlain(item, { source: 'scaleExplorer', layer: 'L3', severity: isCrit ? 'critical' : 'nudge' });
+      var entryRes = { flagged: true, severity: isCrit ? 'critical' : 'nudge', layer: 'L3', payload: payload };
+      if (isCrit) return entryRes;
+      if (!best) best = entryRes;
+    }
+    if (!best && /\b(?:high|medium|warn|nudge|caution)\b/.test(lbl)) {
+      best = { flagged: true, severity: 'nudge', layer: 'L3', payload: _safeAssignPlain(item, { source: 'scaleExplorer', layer: 'L3', severity: 'nudge' }) };
+    }
+    return best;
+  }
+  function _sxScreenCrisisDetailed(rawText) {
+    var forms = _sxNormalizeCrisisForms(rawText);
+    var text = forms.text, textSpaced = forms.textSpaced;
+    if (!text && !textSpaced) return { flagged: false, severity: 'none', layer: '', payload: null };
+    var samples = textSpaced && textSpaced !== text ? [text, textSpaced] : [text];
+    var l1BufferedPayload = null;
+    var l1NudgeRes = null;
+    var l3Nudge = null;
+    var shared = (typeof window !== 'undefined' && window.__alloShared) ? window.__alloShared : null;
+    var selHub = (typeof window !== 'undefined' && window.SelHub) ? window.SelHub : null;
+
+    // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck (buffer nudge so L2/L3/L4 can escalate to critical)
+    try {
+      var l1Fn = (selHub && typeof selHub.safeRehearseCheck === 'function') ? selHub.safeRehearseCheck
+        : (typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function') ? window.safeRehearseCheck : null;
+      if (l1Fn) {
+        for (var i1 = 0; i1 < samples.length; i1++) {
+          var res1 = l1Fn(samples[i1], {
+            onSafetyFlag: function (payload) { l1BufferedPayload = payload || { flagged: true }; }
+          });
+          var lbl1 = res1 && typeof res1 === 'object' ? [res1.category, res1.type, res1.severity, res1.level].filter(Boolean).join(' ').toLowerCase() : '';
+          var pLbl1 = l1BufferedPayload && typeof l1BufferedPayload === 'object' ? [l1BufferedPayload.category, l1BufferedPayload.type, l1BufferedPayload.severity, l1BufferedPayload.level].filter(Boolean).join(' ').toLowerCase() : '';
+          var l1Crit = (res1 && typeof res1 === 'object' && (res1.severity === 'critical' || res1.crisis === true || res1.isSelfHarm === true || /\b(?:crisis|self[\s_-]?harm|suicid\w*|critical)\b/.test(lbl1)))
+            || (l1BufferedPayload && typeof l1BufferedPayload === 'object' && (l1BufferedPayload.severity === 'critical' || l1BufferedPayload.crisis === true || /\b(?:crisis|self[\s_-]?harm|suicid\w*|critical)\b/.test(pLbl1)));
+          if (l1Crit) {
+            return { flagged: true, severity: 'critical', layer: 'L1', payload: _safeAssignPlain(l1BufferedPayload || (typeof res1 === 'object' ? res1 : {}), { source: 'scaleExplorer', layer: 'L1', severity: 'critical' }) };
+          }
+          if (res1 === true || (res1 && typeof res1 === 'object' && (res1.flagged || res1.blocked || res1.unsafe === true || res1.safe === false || res1.nudge || res1.detected || res1.matched))) {
+            if (!l1NudgeRes) l1NudgeRes = res1;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Layer 2: SelHub.scanForCrisis / window.scanForCrisis
+    try {
+      var l2Fn = (selHub && typeof selHub.scanForCrisis === 'function') ? selHub.scanForCrisis
+        : (typeof window !== 'undefined' && typeof window.scanForCrisis === 'function') ? window.scanForCrisis : null;
+      if (l2Fn) {
+        for (var i2 = 0; i2 < samples.length; i2++) {
+          var res2 = l2Fn(samples[i2]);
+          if (res2 === true || (res2 && typeof res2 === 'object' && (res2.flagged || res2.crisis || res2.detected || res2.matched || res2.isCrisis || res2.isSelfHarm || res2.safe === false || res2.unsafe === true || res2.severity === 'critical' || res2.severity === 'high'))) {
+            return { flagged: true, severity: 'critical', layer: 'L2', payload: _safeAssignPlain(typeof res2 === 'object' ? res2 : {}, { source: 'scaleExplorer', layer: 'L2', severity: 'critical' }) };
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Layer 3: (__alloShared || window).SafetyContentChecker (checkSelfHarm, checkText, check)
+    try {
+      var checkers = [];
+      if (shared && shared.SafetyContentChecker) checkers.push(shared.SafetyContentChecker);
+      if (typeof window !== 'undefined' && window.SafetyContentChecker && window.SafetyContentChecker !== (shared && shared.SafetyContentChecker)) checkers.push(window.SafetyContentChecker);
+      var methods = ['checkSelfHarm', 'checkText', 'check'];
+      for (var cIdx = 0; cIdx < checkers.length; cIdx++) {
+        var chk = checkers[cIdx];
+        for (var mIdx = 0; mIdx < methods.length; mIdx++) {
+          var mName = methods[mIdx];
+          if (typeof chk[mName] !== 'function') continue;
+          for (var i3 = 0; i3 < samples.length; i3++) {
+            var res3 = chk[mName](samples[i3]);
+            if (res3 === true) {
+              return { flagged: true, severity: 'critical', layer: 'L3', payload: { source: 'scaleExplorer', layer: 'L3', method: mName, severity: 'critical' } };
+            }
+            var classified = _sxClassifyL3Entry(res3);
+            if (classified && classified.severity === 'critical') return classified;
+            if (classified && !l3Nudge) l3Nudge = classified;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Layer 4: Normalized curly-apostrophe + inflected local crisis regex
+    for (var i4 = 0; i4 < samples.length; i4++) {
+      if (_SX_CRISIS_RE.test(samples[i4])) {
+        return { flagged: true, severity: 'critical', layer: 'L4', payload: { source: 'scaleExplorer', layer: 'L4', resources: ['988', '741741', '911'], severity: 'critical' } };
+      }
+    }
+
+    if (l1BufferedPayload || l1NudgeRes) {
+      return { flagged: true, severity: 'nudge', layer: 'L1', payload: _safeAssignPlain(l1BufferedPayload || (typeof l1NudgeRes === 'object' ? l1NudgeRes : {}), { source: 'scaleExplorer', layer: 'L1', severity: 'nudge' }) };
+    }
+    if (l3Nudge) return l3Nudge;
+    return { flagged: false, severity: 'none', layer: '', payload: null };
+  }
+  function _sxScreenCrisis(text) {
+    return _sxScreenCrisisDetailed(text).flagged;
+  }
+  function _sxCrisisBanner(h, theme, crisisInfo) {
+    var isContrast = theme === 'contrast';
+    var isDark = theme === 'dark';
+    var boxStyle = isContrast
+      ? { marginTop: 6, padding: '8px 10px', borderRadius: 8, border: '2px solid #ffff00', background: '#000000', color: '#ffff00', fontSize: '.75rem', lineHeight: 1.5, fontWeight: 700 }
+      : isDark
+      ? { marginTop: 6, padding: '8px 10px', borderRadius: 8, border: '1px solid #fb7185', background: '#4c0519', color: '#ffe4e6', fontSize: '.75rem', lineHeight: 1.5 }
+      : { marginTop: 6, padding: '8px 10px', borderRadius: 8, border: '1px solid #fda4af', background: '#fff1f2', color: '#881337', fontSize: '.75rem', lineHeight: 1.5 };
     return h('div', {
       role: 'alert',
-      style: { marginTop: 6, padding: '8px 10px', borderRadius: 8, border: '1px solid #fda4af', background: '#fff1f2', color: '#881337', fontSize: '.75rem', lineHeight: 1.5 }
+      'data-crisis-severity': (crisisInfo && crisisInfo.severity) || 'critical',
+      style: boxStyle
     }, 'You matter, and help is available right now. Please talk with a trusted adult, teacher, or counselor. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911.');
+  }
+
+  // ── Pure Deterministic Wave 35 Pedagogy Engines (0 AI calls) ──────────
+  var _SX_SPEED_OF_LIGHT_MPS = 299792458;
+  var _SX_BIOMECH_SPECIMENS = [
+    { id: 'ant', name: 'Worker ant', baseLengthM: 0.005, baseMassKg: 0.000005, note: 'Exoskeleton carries many times its body weight because its mass (k³) is tiny compared to cross-section (k²).' },
+    { id: 'mouse', name: 'House mouse', baseLengthM: 0.08, baseMassKg: 0.02, note: 'High surface-to-volume ratio causes rapid heat loss, demanding a fast metabolism.' },
+    { id: 'human', name: 'Person', baseLengthM: 1.7, baseMassKg: 68, note: 'Human leg bones carry a comfortable safety margin at 1× scale.' },
+    { id: 'elephant', name: 'African elephant', baseLengthM: 3.2, baseMassKg: 5400, note: 'Columnar leg bones thicken faster than height, and wide ears increase surface area for cooling.' },
+    { id: 'blue-whale', name: 'Blue whale', baseLengthM: 25, baseMassKg: 140000, note: 'Buoyancy in water supports a k³ mass that land bones could never hold.' }
+  ];
+  function computeBiomechanics(scaleFactor, specimenId) {
+    var k = Number(scaleFactor);
+    if (!isFinite(k) || k < 0.1) k = 0.1;
+    if (k > 100) k = 100;
+    var spec = _SX_BIOMECH_SPECIMENS[0];
+    for (var i = 0; i < _SX_BIOMECH_SPECIMENS.length; i++) {
+      if (_SX_BIOMECH_SPECIMENS[i].id === specimenId) { spec = _SX_BIOMECH_SPECIMENS[i]; break; }
+    }
+    var areaRatio = k * k;
+    var volumeRatio = k * k * k;
+    var relativeStrength = 1 / k;
+    var stressRatio = k;
+    var coolingRatio = 1 / k;
+    return {
+      k: k,
+      specimenId: spec.id,
+      specimenName: spec.name,
+      scaledLengthM: spec.baseLengthM * k,
+      scaledMassKg: spec.baseMassKg * volumeRatio,
+      lengthRatio: k,
+      boneCrossSectionRatio: areaRatio,
+      areaRatio: areaRatio,
+      massRatio: volumeRatio,
+      volumeRatio: volumeRatio,
+      relativeStrengthRatio: relativeStrength,
+      boneStressRatio: stressRatio,
+      surfaceToVolumeRatio: coolingRatio,
+      coolingRateRatio: coolingRatio
+    };
+  }
+  function formatLightTime(seconds) {
+    if (!isFinite(seconds) || seconds < 0) return '0 s';
+    if (seconds < 1e-12) return (seconds * 1e15).toPrecision(3) + ' fs';
+    if (seconds < 1e-9) return (seconds * 1e12).toPrecision(3) + ' ps';
+    if (seconds < 1e-6) return (seconds * 1e9).toPrecision(3) + ' ns';
+    if (seconds < 1e-3) return (seconds * 1e6).toPrecision(3) + ' µs';
+    if (seconds < 1) return (seconds * 1e3).toPrecision(3) + ' ms';
+    if (seconds < 60) return Number(seconds.toPrecision(3)) + ' s';
+    if (seconds < 3600) return Number((seconds / 60).toPrecision(3)) + ' min';
+    if (seconds < 86400) return Number((seconds / 3600).toPrecision(3)) + ' hr';
+    var yr = 31557600;
+    if (seconds < yr) return Number((seconds / 86400).toPrecision(3)) + ' days';
+    var years = seconds / yr;
+    if (years >= 1e9) return Number((years / 1e9).toPrecision(3)) + ' billion yr';
+    if (years >= 1e6) return Number((years / 1e6).toPrecision(3)) + ' million yr';
+    if (years >= 1e3) return Number((years / 1e3).toPrecision(3)) + ' thousand yr';
+    return Number(years.toPrecision(3)) + ' yr';
+  }
+  function computeDecadeLookback(sizeA, sizeB) {
+    var a = Number(sizeA), b = Number(sizeB);
+    if (!(a > 0) || !(b > 0) || !isFinite(a) || !isFinite(b)) return null;
+    var lo = Math.min(a, b), hi = Math.max(a, b);
+    var e1 = Math.log(lo) / Math.LN10;
+    var e2 = Math.log(hi) / Math.LN10;
+    var deltaExp = e2 - e1;
+    var ratio = hi / lo;
+    var geometricMidExp = (e1 + e2) / 2;
+    var geometricMidpoint = Math.pow(10, geometricMidExp);
+    var arithmeticMidpoint = (lo + hi) / 2;
+    var arithmeticMidExp = Math.log(arithmeticMidpoint) / Math.LN10;
+    var lightSecSmall = lo / _SX_SPEED_OF_LIGHT_MPS;
+    var lightSecBig = hi / _SX_SPEED_OF_LIGHT_MPS;
+    return {
+      smallSize: lo,
+      bigSize: hi,
+      exp1: e1,
+      exp2: e2,
+      deltaExp: deltaExp,
+      ratio: ratio,
+      geometricMidExp: geometricMidExp,
+      geometricMidpoint: geometricMidpoint,
+      arithmeticMidpoint: arithmeticMidpoint,
+      arithmeticMidExp: arithmeticMidExp,
+      lightTravelSecondsSmall: lightSecSmall,
+      lightTravelSecondsBig: lightSecBig,
+      lightTravelLabelSmall: formatLightTime(lightSecSmall),
+      lightTravelLabelBig: formatLightTime(lightSecBig)
+    };
+  }
+  function formatSiPrefix(sizeMeters) {
+    var m = Number(sizeMeters);
+    if (!(m > 0) || !isFinite(m)) return { prefix: '', symbol: 'm', exponent: 0, mantissa: 0, formatted: '0 m' };
+    var exp = Math.floor(Math.log(m) / Math.LN10);
+    var table = [
+      [24, 'yotta', 'Ym'], [21, 'zetta', 'Zm'], [18, 'exa', 'Em'], [15, 'peta', 'Pm'],
+      [12, 'tera', 'Tm'], [9, 'giga', 'Gm'], [6, 'mega', 'Mm'], [3, 'kilo', 'km'],
+      [0, '', 'm'], [-3, 'milli', 'mm'], [-6, 'micro', 'µm'], [-9, 'nano', 'nm'],
+      [-12, 'pico', 'pm'], [-15, 'femto', 'fm'], [-18, 'atto', 'am']
+    ];
+    var chosen = table[8];
+    for (var i = 0; i < table.length; i++) {
+      if (exp >= table[i][0]) { chosen = table[i]; break; }
+    }
+    var scaled = m / Math.pow(10, chosen[0]);
+    var mantissa = m / Math.pow(10, exp);
+    return {
+      prefix: chosen[1],
+      symbol: chosen[2],
+      stepExp: chosen[0],
+      exponent: exp,
+      mantissa: Number(mantissa.toPrecision(3)),
+      formatted: Number(scaled.toPrecision(3)) + ' ' + chosen[2]
+    };
+  }
+  function answerScaleCoach(question, ctxInfo) {
+    var q = String(question || '').trim().toLowerCase();
+    var info = ctxInfo && typeof ctxInfo === 'object' ? ctxInfo : {};
+    var focusName = info.focusName || 'A person';
+    var focusSize = Number(info.focusSize) > 0 ? Number(info.focusSize) : 1.7;
+    var si = formatSiPrefix(focusSize);
+    var bigName = info.bigName || 'The Earth';
+    var smallName = info.smallName || 'A person';
+    var bigSize = Number(info.bigSize) > 0 ? Number(info.bigSize) : 1.2742e7;
+    var smallSize = Number(info.smallSize) > 0 ? Number(info.smallSize) : 1.7;
+    var look = computeDecadeLookback(smallSize, bigSize);
+    var bio = computeBiomechanics(info.biomechFactor || 2, info.biomechSpecimen || 'ant');
+    if (/\b(?:cube|square|bone|ant|cool|heat|volume|area|strength|stress|mass|weight)\b/.test(q)) {
+      return 'Square-Cube Law at k = ' + Number(bio.k.toPrecision(3)) + '× (' + bio.specimenName + '): linear length scales by k (' + Number(bio.k.toPrecision(3)) + '×), bone cross-section & surface area scale by k² (' + Number(bio.areaRatio.toPrecision(3)) + '×), and mass/volume scale by k³ (' + Number(bio.massRatio.toPrecision(3)) + '×). Because strength grows as k² while weight grows as k³, relative strength drops as 1/k (' + Number(bio.relativeStrengthRatio.toPrecision(3)) + '×) and cooling rate A/V drops as 1/k.';
+    }
+    if (/\b(?:light|speed|time|lookback|photon|year|second|c\b)\b/.test(q)) {
+      return 'Light-Travel Lookback (c = 299,792,458 m/s): light crosses ' + bigName + ' in ' + look.lightTravelLabelBig + ' and ' + smallName + ' in ' + look.lightTravelLabelSmall + '. On cosmic scales, distance in metres directly equals lookback time: t = d / c.';
+    }
+    if (/\b(?:mid|half|log|decade|add|mult|ladder|ratio|compare)\b/.test(q)) {
+      return 'Multiplicative vs. Additive Thinking (' + smallName + ' vs. ' + bigName + '): the decade gap is Δe = ' + look.deltaExp.toFixed(2) + ' powers of ten (ratio ≈ 10^' + look.deltaExp.toFixed(2) + '). Halfway on a log ladder is the geometric midpoint 10^(' + look.geometricMidExp.toFixed(2) + ') m (' + formatSiPrefix(look.geometricMidpoint).formatted + '), NOT the arithmetic midpoint (' + formatSiPrefix(look.arithmeticMidpoint).formatted + '), which sits jammed right against the larger endpoint.';
+    }
+    return 'SI & Powers-of-10 Snapshot for ' + focusName + ': ' + si.formatted + ' ≈ ' + si.mantissa + ' × 10^' + si.exponent + ' m' + (si.prefix ? ' (SI prefix: ' + si.prefix + '- = 10^' + si.stepExp + ' m)' : ' (base SI metre, 10^0 m)') + '. Each step of +1 in the exponent multiplies length by 10×, area by 100× (10²), and volume by 1,000× (10³).';
   }
   // A shared link (?tool=...) requests this plugin before stem_lab_module.js has
   // run, so window.StemLab may not exist yet. Returning here made the host show
@@ -4442,7 +4802,7 @@ var RIBOSOME_STRUCTURE = {"provenance":{"pdb":"4V5D","title":"Thermus thermophil
     var items = [reference, target].concat(plan.extras.map(inquiryMeasurement)), largest = reference;
     items.forEach(function (item) { if (item.size > largest.size) largest = item; });
     var second = largest === target ? reference : target;
-    return Object.assign({}, plan, { reference: inquirySnapshot(largest), target: inquirySnapshot(second), size: '16', unit: 'cm',
+    return _safeAssignPlain(plan, { reference: inquirySnapshot(largest), target: inquirySnapshot(second), size: '16', unit: 'cm',
       extras: readDrawingExtras(items.map(inquirySnapshot), largest, second) });
   }
   function drawingXml(text) {
@@ -4572,7 +4932,7 @@ var RIBOSOME_STRUCTURE = {"provenance":{"pdb":"4V5D","title":"Thermus thermophil
     return notebook.observations.length + notebook.investigations.length + (notebook.scalingRecord ? 1 : 0) + (notebook.drawingRecord ? 1 : 0);
   }
   function notebookSignature(value, ignoreInquiryId) {
-    if (ignoreInquiryId) { value = Object.assign({}, value); delete value.id; }
+    if (ignoreInquiryId) { value = _safeAssignPlain(value); delete value.id; }
     return JSON.stringify(value, function (key, entry) {
       // Camera angle normalization can differ by an ulp after reopening.
       // Measurement sizes stay exact; this tolerance only identifies copies.
@@ -13970,7 +14330,32 @@ return plaza;
       dispose:dispose };
   }
 
+  var ScaleExplorerPure = _deepFreeze({
+    SPEED_OF_LIGHT_MPS: _SX_SPEED_OF_LIGHT_MPS,
+    BIOMECH_SPECIMENS: _SX_BIOMECH_SPECIMENS,
+    log10: log10,
+    clamp: clamp,
+    compareMeasurements: compareMeasurements,
+    geometricScale: geometricScale,
+    validScalingFactor: validScalingFactor,
+    validEstimate: validEstimate,
+    predictionDifference: predictionDifference,
+    computeBiomechanics: computeBiomechanics,
+    computeDecadeLookback: computeDecadeLookback,
+    formatLightTime: formatLightTime,
+    formatSiPrefix: formatSiPrefix,
+    answerScaleCoach: answerScaleCoach,
+    screenCrisis: _sxScreenCrisis,
+    screenCrisisDetailed: _sxScreenCrisisDetailed,
+    isSafeKey: _isSafeKey,
+    safeOwnGet: _safeOwnGet,
+    safeCopy: _safeCopy,
+    safeMerge: _safeMerge
+  });
+  window.__ScaleExplorerPure = ScaleExplorerPure;
+
   window.StemLab.registerTool('scaleExplorer', {
+    _engine: ScaleExplorerPure,
     icon: '🪆',
     label: 'Scale Explorer',
     desc: 'Zoom smoothly across 42 powers of ten, from the observable universe down to a proton, seeing what lives at every scale. Equal steps across the screen mean equal ratios, so "ten times bigger" always looks the same distance. Compare any two things and find out how many of one fit across the other. Fully keyboard-drivable, with a written description of everything.',
@@ -14005,6 +14390,42 @@ return plaza;
       var uiLang = ctx.lang || (typeof window !== 'undefined' ? window.__alloTextLanguage : null) || 'en';
 
       function S(key, fb, vars) { var v = t('stem.scaleExplorer.' + key, fb); return vars ? fmt(v, vars) : v; }
+      function tr(k, fb, vars) { var v = t(k, fb); return vars ? fmt(v, vars) : v; }
+      var activeProfileId = (ctx && typeof ctx.activeProfileId === 'string' && ctx.activeProfileId) ? ctx.activeProfileId : 'default';
+      var stopTTSRef = React.useRef(ctx && ctx.stopTTS);
+      stopTTSRef.current = ctx && ctx.stopTTS;
+      var safetyFlagRef = React.useRef(ctx && ctx.onSafetyFlag);
+      safetyFlagRef.current = ctx && ctx.onSafetyFlag;
+      var lastSafetySigRef = React.useRef('');
+      var lastSafetyProfileRef = React.useRef(activeProfileId);
+      var _biomechSpec = React.useState('ant'); var biomechSpec = _biomechSpec[0], setBiomechSpec = _biomechSpec[1];
+      var _biomechLogK = React.useState(1); var biomechLogK = _biomechLogK[0], setBiomechLogK = _biomechLogK[1];
+      var _biomechChoice = React.useState(''); var biomechChoice = _biomechChoice[0], setBiomechChoice = _biomechChoice[1];
+      var _biomechRevealed = React.useState(false); var biomechRevealed = _biomechRevealed[0], setBiomechRevealed = _biomechRevealed[1];
+      var _biomechXpNote = React.useState(''); var biomechXpNote = _biomechXpNote[0], setBiomechXpNote = _biomechXpNote[1];
+      var _lookbackChoice = React.useState(''); var lookbackChoice = _lookbackChoice[0], setLookbackChoice = _lookbackChoice[1];
+      var _lookbackRevealed = React.useState(false); var lookbackRevealed = _lookbackRevealed[0], setLookbackRevealed = _lookbackRevealed[1];
+      var _lookbackXpNote = React.useState(''); var lookbackXpNote = _lookbackXpNote[0], setLookbackXpNote = _lookbackXpNote[1];
+      var _coachQuestion = React.useState(''); var coachQuestion = _coachQuestion[0], setCoachQuestion = _coachQuestion[1];
+      var _coachReply = React.useState(''); var coachReply = _coachReply[0], setCoachReply = _coachReply[1];
+      function awardLabXp(labId, isCorrect) {
+        var lockKey = activeProfileId + '::' + labId;
+        var sliceLocks = _safeOwnGet(slice, 'xpLocks', null);
+        var alreadyLocked = !!_safeOwnGet(_sxXpLocks, lockKey, null) || !!_safeOwnGet(sliceLocks, lockKey, null);
+        if (alreadyLocked) return 0;
+        var status = isCorrect ? 'awarded' : 'attempted';
+        _sxXpLocks[lockKey] = status;
+        updateSlice(function (cur) {
+          var locks = _safeCopy(_safeOwnGet(cur, 'xpLocks', null));
+          locks[lockKey] = status;
+          cur.xpLocks = _safeAssignPlain(locks);
+        });
+        if (isCorrect && typeof ctx.awardXP === 'function') {
+          try { ctx.awardXP(15, 'scaleExplorer:' + labId); } catch (_) {}
+          return 15;
+        }
+        return 0;
+      }
       function itemText(item, field, fb) {
         if (item.you) {
           if (field === 'name') return S('you_name', 'You');
@@ -14547,7 +14968,7 @@ return plaza;
           reportNotebook ? h('div', { className: 'sx-report-review' },
             h('label', { style: { fontSize: '.75rem' } }, S('atlas_report_title', 'Report title'),
               h('input', { ref: reportTitleRef, type: 'text', value: reportTitle, maxLength: 160, onChange: function (event) { setReportTitle(event.target.value); setReportMessage(''); }, style: Object.assign({}, sel, { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 5 }) })),
-            _sxScreenCrisis(reportTitle) ? _sxCrisisBanner(h) : null,
+            crisisState.flagged && crisisState.primaryField === 'reportTitle' ? _sxCrisisBanner(h, theme, crisisState) : null,
             h('p', { style: { margin: '8px 0', fontSize: '.6875rem', color: P.dim } }, S('atlas_report_saved_only', 'Choose from the saved notebook captured when you prepared this report. Save current drafts before including them.')),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
               h('button', { type: 'button', style: btn, disabled: !reportRows.length, onClick: function () { var next = {}; reportRows.forEach(function (row) { next[row.key] = true; }); setReportChoices(next); setReportMessage(''); } }, S('atlas_report_select_all', 'Select all records')),
@@ -16051,14 +16472,14 @@ return plaza;
 
       function updateSlice(fn) {
         setLabToolData(function (prev) {
-          var cur = Object.assign({}, (prev && prev._scaleExplorer) || {});
+          var cur = _safeAssignPlain((prev && prev._scaleExplorer) || null);
           fn(cur);
-          var next = Object.assign({}, prev); next._scaleExplorer = cur; return next;
+          var next = _safeAssignPlain(prev); next._scaleExplorer = cur; return next;
         });
       }
       function noteDecade(d) {
         updateSlice(function (cur) {
-          var seen = Object.assign({}, cur.decades || {});
+          var seen = _safeAssignPlain(cur.decades || null);
           if (!seen[d]) { seen[d] = 1; cur.decades = seen; cur.decadesSeen = Object.keys(seen).length; }
         });
       }
@@ -16815,6 +17236,7 @@ return plaza;
             speakTokenRef.current++;
             clearTimeout(speakTimerRef.current);
             setSpeaking('');
+            try { if (typeof stopTTSRef.current === 'function') stopTTSRef.current(); } catch (_) {}
             try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
           }
         };
@@ -16832,9 +17254,57 @@ return plaza;
           if (journeyRef.current) clearInterval(journeyRef.current);
           clearTimeout(speakTimerRef.current);
           clearTimeout(linkTimerRef.current);
+          try { if (typeof stopTTSRef.current === 'function') stopTTSRef.current(); } catch (_) {}
           try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
         };
       }, []);
+      var crisisState = React.useMemo(function () {
+        var fields = [
+          ['scalingReflection', scalingReflection],
+          ['drawingNote', drawingDraft && drawingDraft.note],
+          ['observationDraft', observationDraft],
+          ['reflection', reflection],
+          ['reportTitle', reportTitle],
+          ['pairQuestion', pair && pair.question],
+          ['coachQuestion', coachQuestion]
+        ];
+        var best = { flagged: false, severity: 'none', layer: '', payload: null, primaryField: '' };
+        for (var i = 0; i < fields.length; i++) {
+          var res = _sxScreenCrisisDetailed(fields[i][1]);
+          if (!res.flagged) continue;
+          if (!best.flagged || (res.severity === 'critical' && best.severity !== 'critical')) {
+            best = { flagged: true, severity: res.severity, layer: res.layer, payload: res.payload, primaryField: fields[i][0] };
+          }
+        }
+        return best;
+      }, [scalingReflection, drawingDraft && drawingDraft.note, observationDraft, reflection, reportTitle, pair && pair.question, coachQuestion]);
+
+      React.useEffect(function () {
+        if (lastSafetyProfileRef.current !== activeProfileId) {
+          lastSafetyProfileRef.current = activeProfileId;
+          lastSafetySigRef.current = '';
+        }
+        if (!crisisState.flagged) {
+          lastSafetySigRef.current = '';
+          return;
+        }
+        var sig = activeProfileId + '|' + crisisState.severity + '|' + crisisState.layer;
+        if (lastSafetySigRef.current === sig) return;
+        lastSafetySigRef.current = sig;
+        if (typeof safetyFlagRef.current === 'function') {
+          try {
+            var payload = _safeAssignPlain(crisisState.payload || {}, {
+              tool: 'scaleExplorer',
+              layer: crisisState.layer,
+              field: crisisState.primaryField,
+              profileId: activeProfileId,
+              severity: crisisState.severity
+            });
+            safetyFlagRef.current(payload);
+          } catch (_) {}
+        }
+      }, [crisisState.flagged, crisisState.severity, crisisState.layer, crisisState.primaryField, activeProfileId]);
+
       React.useEffect(function () { draw(); }, [theme, focusId, uiLang, sci, items]);
 
       // ── Keyboard on the canvas ──────────────────────────────────────────
@@ -16964,7 +17434,7 @@ return plaza;
         return entry.question && entry.question.trim() || S('atlas_inquiry_question', 'How many powers of ten separate {big} and {small} along their stated dimensions?',
           { big: lowerArticle(itemText(inquiryMeasurement(entry.big), 'name')), small: lowerArticle(itemText(inquiryMeasurement(entry.small), 'name')) });
       }
-      function currentInvestigation() { return readInquiry(Object.assign({}, pair, { guess: guess, revealed: revealed, question: (pair.question || '').trim(), reflection: reflection.trim() })); }
+      function currentInvestigation() { return readInquiry(_safeAssignPlain(pair, { guess: guess, revealed: revealed, question: (pair.question || '').trim(), reflection: reflection.trim() })); }
       function returnToInquiry(explain) { revealWorkspace('investigate', inquiryPanelRef, explain && revealed ? 'textarea' : 'summary'); }
       function drawInvestigation(entry) {
         if (!entry || !(entry.id === pair.id ? revealed : entry.revealed)) return;
@@ -17292,7 +17762,7 @@ return plaza;
             h('p', { style: { margin: 0, fontSize: '.75rem', color: P.dim, lineHeight: 1.5 } }, S('atlas_scaling_scope', 'These are copies of the same cube. Every corresponding edge changes by the same factor. A length ratio between different objects does not establish their area, volume or mass.')),
             h('label', { style: { fontSize: '.75rem' } }, S('atlas_scaling_reflection', 'My model explanation'),
               h('textarea', { value: scalingReflection, rows: 3, maxLength: NOTE_LIMIT, onChange: function (event) { setScalingReflection(event.target.value); setScalingMessage(''); }, style: Object.assign({}, sel, { display: 'block', width: '100%', marginTop: 4, resize: 'vertical' }) })),
-            _sxScreenCrisis(scalingReflection) ? _sxCrisisBanner(h) : null,
+            crisisState.flagged && crisisState.primaryField === 'scalingReflection' ? _sxCrisisBanner(h, theme, crisisState) : null,
             h('button', { type: 'button', style: goBtn, disabled: !model, onClick: saveScalingModel }, scalingRecord ? S('atlas_scaling_update', 'Update model evidence') : S('atlas_scaling_save', 'Save model evidence')),
             scalingRecord ? h('div', { className: 'sx-scaling-saved', style: { fontSize: '.75rem', lineHeight: 1.5 } },
               h('p', null, S('atlas_scaling_saved_summary', 'Saved model: edge ×{edge}; face area ×{area}; volume ×{volume}.', { edge: scalingValue(Number(scalingRecord.factor)), area: scalingValue(geometricScale(scalingRecord.factor).faceArea), volume: scalingValue(geometricScale(scalingRecord.factor).volume) })),
@@ -17302,7 +17772,7 @@ return plaza;
             h('p', { role: 'status', style: { margin: 0, minHeight: '1.5em', fontSize: '.75rem' } }, scalingMessage)));
       }
       function editDrawing(changes) {
-        setDrawingDraft(function (prev) { var next = Object.assign({}, prev, changes); next.extras = readDrawingExtras(next.extras, next.reference, next.target); return next; }); setDrawingMessage('');
+        setDrawingDraft(function (prev) { var next = _safeAssignPlain(prev, changes); next.extras = readDrawingExtras(next.extras, next.reference, next.target); return next; }); setDrawingMessage('');
       }
       function changeDrawingUnit(unit) {
         var mm = validDrawingSize(drawingDraft.size, drawingDraft.unit);
@@ -17333,7 +17803,7 @@ return plaza;
       }
       function saveDrawing() {
         if (!drawing) return;
-        var record = readDrawing(Object.assign({}, drawingDraft, { note: drawingDraft.note.trim() }), true);
+        var record = readDrawing(_safeAssignPlain(drawingDraft, { note: drawingDraft.note.trim() }), true);
         setDrawingRecord(record); updateSlice(function (cur) { cur.drawingRecord = record; });
         var linked = drawingInquiryId === pair.id && readInquiryDrawing(record, pair.small, pair.big);
         if (linked) setPair(function (prev) { return Object.assign({}, prev, { drawing: linked }); });
@@ -17440,7 +17910,7 @@ return plaza;
               h('p', { style: { fontSize: '.6875rem', lineHeight: 1.5, color: P.dim } }, drawingScope())) : null,
             h('label', { style: { fontSize: '.75rem' } }, S('atlas_drawing_note', 'My drawing plan'), h('textarea', { value: drawingDraft.note, rows: 3, maxLength: NOTE_LIMIT,
               onChange: function (event) { editDrawing({ note: event.target.value.slice(0, NOTE_LIMIT) }); }, style: Object.assign({}, sel, { display: 'block', width: '100%', marginTop: 4, resize: 'vertical', minHeight: 76, font: 'inherit' }) })),
-            _sxScreenCrisis(drawingDraft.note) ? _sxCrisisBanner(h) : null,
+            crisisState.flagged && crisisState.primaryField === 'drawingNote' ? _sxCrisisBanner(h, theme, crisisState) : null,
             h('button', { type: 'button', style: goBtn, disabled: !model, onClick: saveDrawing }, drawingRecord ? S('atlas_drawing_update', 'Update drawing plan') : S('atlas_drawing_save', 'Save drawing plan')),
             saved ? h('div', { className: 'sx-drawing-saved', style: { fontSize: '.75rem', lineHeight: 1.5 } },
               h('p', null, S('atlas_drawing_saved_summary', 'Saved drawing: {first} → {a}; {second} → {b}.', { first: itemText(saved.reference, 'name'), a: drawingPhysical(saved.referenceMM), second: itemText(saved.target, 'name'), b: drawingPhysical(saved.targetMM) })),
@@ -17649,6 +18119,263 @@ return plaza;
           h('span', { style: { fontSize: '0.6875rem', color: P.dim, display: 'block', marginBottom: 4 } }, direction < 0 ? S('atlas_smaller', '← Next smaller') : S('atlas_larger', 'Next larger →')),
           h('strong', null, itemText(item, 'name')),
           h('span', { style: { fontSize: '0.75rem', color: P.dim, display: 'block', marginTop: 4 } }, lengthText(item.size)));
+      }
+
+      function biomechLab() {
+        var kVal = Number(Math.pow(10, biomechLogK).toPrecision(3));
+        var bio = computeBiomechanics(kVal, biomechSpec);
+        var isHC = theme === 'contrast';
+        var colArea = isHC ? '#00ff66' : theme === 'light' ? '#047857' : '#34d399';
+        var colVol = isHC ? '#ffff00' : theme === 'light' ? '#b91c1c' : '#fb7185';
+        var colCool = isHC ? '#00ffff' : theme === 'light' ? '#1d4ed8' : '#38bdf8';
+        var W = 300, H = 160, padL = 34, padR = 14, padT = 18, padB = 26;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        function mapX(logk) { return padL + ((logk + 1) / 3) * plotW; }
+        function mapY(logv) { return padT + plotH - ((clamp(logv, -3, 6) + 3) / 9) * plotH; }
+        var ptsK2 = [], ptsK3 = [], ptsInv = [];
+        for (var s = 0; s <= 30; s++) {
+          var lk = -1 + (s / 30) * 3;
+          ptsK2.push(mapX(lk).toFixed(1) + ',' + mapY(2 * lk).toFixed(1));
+          ptsK3.push(mapX(lk).toFixed(1) + ',' + mapY(3 * lk).toFixed(1));
+          ptsInv.push(mapX(lk).toFixed(1) + ',' + mapY(-lk).toFixed(1));
+        }
+        var curX = mapX(biomechLogK);
+        var sampleKs = [0.1, 1, 2, 10, 100];
+        var forecastChoices = [
+          { id: 'stronger100', label: tr('stem.scaleExplorer.w35_bio_opt_stronger', '100× stronger relative to its own weight') },
+          { id: 'same', label: tr('stem.scaleExplorer.w35_bio_opt_same', 'Same strength-to-weight ratio as before') },
+          { id: 'weaker100', label: tr('stem.scaleExplorer.w35_bio_opt_weaker', '1/100 as strong relative to weight (100× bone stress)') }
+        ];
+        function commitBiomechForecast() {
+          if (!biomechChoice || biomechRevealed) return;
+          var ok = biomechChoice === 'weaker100';
+          setBiomechRevealed(true);
+          var earned = awardLabXp('biomech', ok);
+          setBiomechXpNote(earned > 0
+            ? tr('stem.scaleExplorer.w35_xp_earned', '+{xp} XP earned on first reveal!', { xp: earned })
+            : ok ? tr('stem.scaleExplorer.w35_xp_locked', 'First-reveal XP already recorded for this profile.') : '');
+        }
+        return h('section', { className: 'sx-w35-biomech-lab', 'aria-label': tr('stem.scaleExplorer.w35_bio_aria', 'Square-Cube Biomechanics and Thermal Surface-to-Volume Lab'), style: Object.assign({}, card, { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }) },
+          h('h4', { style: { margin: 0, fontSize: '.875rem', fontWeight: 700 } }, tr('stem.scaleExplorer.w35_bio_title', 'Square-Cube Biomechanics & Thermal A/V Lab')),
+          h('p', { style: { margin: 0, fontSize: '.75rem', color: P.dim, lineHeight: 1.5 } }, tr('stem.scaleExplorer.w35_bio_intro', 'Scale a living organism by factor k (0.1× to 100×). Bone cross-section and skin area grow as k², while mass and volume grow as k³.')),
+          h('div', { role: 'group', 'aria-label': tr('stem.scaleExplorer.w35_bio_specimens_aria', 'Choose a specimen'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            _SX_BIOMECH_SPECIMENS.map(function (sp) {
+              var on = sp.id === biomechSpec;
+              return h('button', { key: sp.id, type: 'button', 'aria-pressed': on ? 'true' : 'false', style: on ? goBtn : btn, onClick: function () { setBiomechSpec(sp.id); } },
+                tr('stem.scaleExplorer.w35_bio_sp_' + sp.id.replace(/-/g, '_'), sp.name));
+            })),
+          h('label', { style: { fontSize: '.75rem', display: 'block' } },
+            tr('stem.scaleExplorer.w35_bio_slider_label', 'Scale factor k: {k}×', { k: scalingValue(bio.k) }),
+            h('input', {
+              type: 'range', min: -1, max: 2, step: 0.05, value: biomechLogK,
+              'aria-label': tr('stem.scaleExplorer.w35_bio_slider_aria', 'Biomechanics scale factor k'),
+              'aria-valuetext': tr('stem.scaleExplorer.w35_bio_slider_vt', 'Scale factor {k} times; bone area {a} times; mass {m} times', { k: scalingValue(bio.k), a: scalingValue(bio.areaRatio), m: scalingValue(bio.massRatio) }),
+              onChange: function (ev) { setBiomechLogK(Number(ev.target.value)); },
+              style: { display: 'block', width: '100%', marginTop: 4, accentColor: P.accent }
+            })),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            [[-0.301, '0.5×'], [0, '1×'], [0.301, '2×'], [1, '10×'], [2, '100×']].map(function (pr) {
+              return h('button', { key: pr[1], type: 'button', style: btn, onClick: function () { setBiomechLogK(pr[0]); } }, pr[1]);
+            })),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 6, fontSize: '.75rem' } },
+            h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
+              h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_bio_area', 'Bone area (k²)')),
+              h('strong', { style: { color: colArea } }, '×' + scalingValue(bio.boneCrossSectionRatio))),
+            h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
+              h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_bio_mass', 'Mass / Volume (k³)')),
+              h('strong', { style: { color: colVol } }, '×' + scalingValue(bio.massRatio))),
+            h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
+              h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_bio_relstr', 'Relative strength (1/k)')),
+              h('strong', { style: { color: colCool } }, '×' + scalingValue(bio.relativeStrengthRatio))),
+            h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
+              h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_bio_stress', 'Bone stress (k) & Cooling (1/k)')),
+              h('strong', null, '×' + scalingValue(bio.boneStressRatio) + ' / ×' + scalingValue(bio.coolingRateRatio)))),
+          h('svg', {
+            className: 'sx-w35-biomech-chart', viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+            'aria-label': tr('stem.scaleExplorer.w35_bio_chart_aria', 'Log-log scaling chart for {name} at k equals {k}: bone area grows by {a} times, mass grows by {m} times, and relative strength and cooling rate scale by {r} times.', { name: bio.specimenName, k: scalingValue(bio.k), a: scalingValue(bio.areaRatio), m: scalingValue(bio.massRatio), r: scalingValue(bio.relativeStrengthRatio) }),
+            style: { width: '100%', height: 160, display: 'block', background: P.bg, borderRadius: 8, border: '1px solid ' + P.line }
+          },
+            h('line', { x1: padL, y1: mapY(0), x2: W - padR, y2: mapY(0), stroke: P.line, strokeDasharray: '3 3', strokeWidth: 1 }),
+            h('line', { x1: curX, y1: padT, x2: curX, y2: H - padB, stroke: P.accent, strokeDasharray: '2 2', strokeWidth: 1.5 }),
+            h('polyline', { fill: 'none', stroke: colArea, strokeWidth: 2.2, points: ptsK2.join(' ') }),
+            h('polyline', { fill: 'none', stroke: colVol, strokeWidth: 2.2, points: ptsK3.join(' ') }),
+            h('polyline', { fill: 'none', stroke: colCool, strokeWidth: 2, strokeDasharray: '5 3', points: ptsInv.join(' ') }),
+            h('circle', { cx: curX, cy: mapY(2 * biomechLogK), r: 4, fill: colArea }),
+            h('circle', { cx: curX, cy: mapY(3 * biomechLogK), r: 4, fill: colVol }),
+            h('circle', { cx: curX, cy: mapY(-biomechLogK), r: 4, fill: colCool }),
+            h('text', { x: padL + 4, y: 13, fill: colVol, fontSize: 10 }, 'k³ Mass'),
+            h('text', { x: padL + 64, y: 13, fill: colArea, fontSize: 10 }, 'k² Area'),
+            h('text', { x: padL + 124, y: 13, fill: colCool, fontSize: 10 }, '1/k A/V'),
+            [-1, 0, 1, 2].map(function (lk) {
+              return h('text', { key: lk, x: mapX(lk), y: H - 8, textAnchor: 'middle', fill: P.dim, fontSize: 10 }, Math.pow(10, lk) + '×');
+            })),
+          h('div', { className: 'sr-only' },
+            h('table', { 'aria-label': tr('stem.scaleExplorer.w35_bio_tbl_aria', 'Square-Cube scaling values across scale factors') },
+              h('thead', null, h('tr', null,
+                h('th', { scope: 'col' }, tr('stem.scaleExplorer.w35_bio_col_k', 'Scale k')),
+                h('th', { scope: 'col' }, tr('stem.scaleExplorer.w35_bio_col_a', 'Area (k²)')),
+                h('th', { scope: 'col' }, tr('stem.scaleExplorer.w35_bio_col_m', 'Mass (k³)')),
+                h('th', { scope: 'col' }, tr('stem.scaleExplorer.w35_bio_col_r', 'Relative strength / Cooling (1/k)'))
+              )),
+              h('tbody', null, sampleKs.map(function (sk) {
+                var row = computeBiomechanics(sk, biomechSpec);
+                return h('tr', { key: sk },
+                  h('th', { scope: 'row' }, scalingValue(sk) + '×'),
+                  h('td', null, scalingValue(row.areaRatio) + '×'),
+                  h('td', null, scalingValue(row.massRatio) + '×'),
+                  h('td', null, scalingValue(row.relativeStrengthRatio) + '×'));
+              })))),
+          h('div', { style: { borderTop: '1px solid ' + P.line, paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 6 } },
+            h('strong', { style: { fontSize: '.75rem' } }, tr('stem.scaleExplorer.w35_bio_forecast_title', 'Forecast before reveal')),
+            h('p', { style: { margin: 0, fontSize: '.75rem', lineHeight: 1.5 } }, tr('stem.scaleExplorer.w35_bio_forecast_q', 'If you scale an ant up 100× in every dimension, what happens to its strength relative to its own weight?')),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 5 } },
+              forecastChoices.map(function (opt) {
+                var picked = biomechChoice === opt.id;
+                return h('button', { key: opt.id, type: 'button', 'aria-pressed': picked ? 'true' : 'false', disabled: biomechRevealed, style: Object.assign({}, picked ? goBtn : btn, { textAlign: 'left' }), onClick: function () { setBiomechChoice(opt.id); } }, opt.label);
+              })),
+            h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+              h('button', { type: 'button', style: goBtn, disabled: !biomechChoice || biomechRevealed, onClick: commitBiomechForecast }, tr('stem.scaleExplorer.w35_reveal_btn', 'Lock in & reveal')),
+              biomechRevealed ? h('button', { type: 'button', style: btn, onClick: function () { setBiomechChoice(''); setBiomechRevealed(false); setBiomechXpNote(''); } }, tr('stem.scaleExplorer.w35_reset_btn', 'Try again')) : null),
+            biomechRevealed ? h('div', { role: 'status', style: { fontSize: '.75rem', lineHeight: 1.5, padding: 8, borderRadius: 8, border: '1px solid ' + P.accent, background: P.bg } },
+              h('p', { style: { margin: '0 0 4px', fontWeight: 700, color: biomechChoice === 'weaker100' ? P.ok : P.warn } },
+                biomechChoice === 'weaker100'
+                  ? tr('stem.scaleExplorer.w35_bio_right', 'Correct: relative strength falls to 1/100 and leg stress rises 100×.')
+                  : tr('stem.scaleExplorer.w35_bio_wrong', 'Not quite: relative strength drops to 1/100 (bones carry 100× stress).')),
+              h('p', { style: { margin: 0, color: P.dim } }, tr('stem.scaleExplorer.w35_bio_whynot', 'Why not 100× stronger? Muscle and leg cross-section grow by k² = 10,000×, but mass grows by k³ = 1,000,000×. Strength per unit weight is k²/k³ = 1/k = 1/100, so a 100× giant ant collapses under its own weight.')),
+              biomechXpNote ? h('p', { style: { margin: '4px 0 0', fontWeight: 700, color: P.accent } }, biomechXpNote) : null) : null));
+      }
+
+      function lookbackLab() {
+        var pairA = compare ? compare.small : byId.human;
+        var pairB = compare ? compare.big : byId.earth;
+        var look = computeDecadeLookback(pairA.size, pairB.size);
+        if (!look) return null;
+        var isHC = theme === 'contrast';
+        var colGeo = isHC ? '#00ff66' : theme === 'light' ? '#047857' : '#34d399';
+        var colArith = isHC ? '#ffff00' : theme === 'light' ? '#b91c1c' : '#fb7185';
+        var W = 300, H = 112, padL = 24, padR = 24;
+        var span = Math.max(0.5, look.exp2 - look.exp1);
+        function mapE(eVal) { return padL + ((eVal - look.exp1) / span) * (W - padL - padR); }
+        var geoX = mapE(look.geometricMidExp);
+        var arithX = mapE(look.arithmeticMidExp);
+        var lookChoices = [
+          { id: 'arith500k', label: tr('stem.scaleExplorer.w35_lb_opt_arith', '500,000 m (half of 1,000,000 m)') },
+          { id: 'geo1k', label: tr('stem.scaleExplorer.w35_lb_opt_geo', '1,000 m (10³ m — the geometric midpoint)') },
+          { id: 'ten30', label: tr('stem.scaleExplorer.w35_lb_opt_30', '30 m (half of 6 decades × 10)') }
+        ];
+        function commitLookbackForecast() {
+          if (!lookbackChoice || lookbackRevealed) return;
+          var ok = lookbackChoice === 'geo1k';
+          setLookbackRevealed(true);
+          var earned = awardLabXp('lookback', ok);
+          setLookbackXpNote(earned > 0
+            ? tr('stem.scaleExplorer.w35_xp_earned', '+{xp} XP earned on first reveal!', { xp: earned })
+            : ok ? tr('stem.scaleExplorer.w35_xp_locked', 'First-reveal XP already recorded for this profile.') : '');
+        }
+        return h('section', { className: 'sx-w35-lookback-lab', 'aria-label': tr('stem.scaleExplorer.w35_lb_aria', 'Logarithmic Decade Ratio and Light-Travel Lookback Lab'), style: Object.assign({}, card, { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }) },
+          h('h4', { style: { margin: 0, fontSize: '.875rem', fontWeight: 700 } }, tr('stem.scaleExplorer.w35_lb_title', 'Logarithmic Decade Ratio & Light-Travel Lookback')),
+          h('p', { style: { margin: 0, fontSize: '.75rem', color: P.dim, lineHeight: 1.5 } }, tr('stem.scaleExplorer.w35_lb_intro', 'Compare {small} (10^{e1} m) and {big} (10^{e2} m): inspect exact Δe, geometric vs. arithmetic midpoint, and light-travel time t = d/c.', { small: itemText(pairA, 'name'), e1: look.exp1.toFixed(1), big: itemText(pairB, 'name'), e2: look.exp2.toFixed(1) })),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            [['human', 'reef', tr('stem.scaleExplorer.w35_lb_p1', 'Person ↔ Reef (~10⁶×)')], ['earth', 'sun', tr('stem.scaleExplorer.w35_lb_p2', 'Earth ↔ Sun')], ['sun', 'alpha-cen-dist', tr('stem.scaleExplorer.w35_lb_p3', 'Sun ↔ Alpha Cen')]].map(function (pr) {
+              return h('button', { key: pr[0] + pr[1], type: 'button', style: btn, onClick: function () { changeComparison(pr[0], pr[1]); } }, pr[2]);
+            })),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 6, fontSize: '.75rem' } },
+            h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
+              h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_lb_delta', 'Decade gap Δe & Ratio')),
+              h('strong', null, 'Δe = ' + look.deltaExp.toFixed(2) + ' (10' + sup(Math.round(look.deltaExp)) + '×)')),
+            h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
+              h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_lb_geomid', 'Geometric midpoint')),
+              h('strong', { style: { color: colGeo } }, humanLength(look.geometricMidpoint) + ' (10^' + look.geometricMidExp.toFixed(1) + ')')),
+            h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
+              h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_lb_arithmid', 'Arithmetic midpoint')),
+              h('strong', { style: { color: colArith } }, humanLength(look.arithmeticMidpoint) + ' (10^' + look.arithmeticMidExp.toFixed(1) + ')')),
+            h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
+              h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_lb_light', 'Light-travel time (t = d/c)')),
+              h('strong', null, look.lightTravelLabelSmall + ' → ' + look.lightTravelLabelBig))),
+          h('svg', {
+            className: 'sx-w35-lookback-ruler', viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+            'aria-label': tr('stem.scaleExplorer.w35_lb_chart_aria', 'Logarithmic decade ruler from 10 to the {e1} metres to 10 to the {e2} metres. Geometric midpoint sits at the visual center at 10 to the {gm} metres, while arithmetic midpoint sits near the larger endpoint at 10 to the {am} metres.', { e1: look.exp1.toFixed(1), e2: look.exp2.toFixed(1), gm: look.geometricMidExp.toFixed(1), am: look.arithmeticMidExp.toFixed(1) }),
+            style: { width: '100%', height: 112, display: 'block', background: P.bg, borderRadius: 8, border: '1px solid ' + P.line }
+          },
+            h('line', { x1: padL, y1: 58, x2: W - padR, y2: 58, stroke: P.line, strokeWidth: 3 }),
+            h('circle', { cx: padL, cy: 58, r: 5, fill: P.accent }),
+            h('circle', { cx: W - padR, cy: 58, r: 5, fill: P.accent }),
+            h('circle', { cx: geoX, cy: 58, r: 6, fill: colGeo }),
+            h('circle', { cx: arithX, cy: 58, r: 5, fill: colArith }),
+            h('text', { x: padL, y: 82, textAnchor: 'start', fill: P.dim, fontSize: 10 }, '10^' + look.exp1.toFixed(1)),
+            h('text', { x: W - padR, y: 82, textAnchor: 'end', fill: P.dim, fontSize: 10 }, '10^' + look.exp2.toFixed(1)),
+            h('text', { x: geoX, y: 30, textAnchor: 'middle', fill: colGeo, fontSize: 10 }, tr('stem.scaleExplorer.w35_lb_geo_lbl', 'Geo mid (50%)')),
+            h('text', { x: Math.min(W - padR - 4, Math.max(geoX + 42, arithX)), y: 98, textAnchor: 'end', fill: colArith, fontSize: 10 }, tr('stem.scaleExplorer.w35_lb_arith_lbl', 'Arith mid'))),
+          h('div', { className: 'sr-only' },
+            h('table', { 'aria-label': tr('stem.scaleExplorer.w35_lb_tbl_aria', 'Logarithmic decade comparison and light-travel table') },
+              h('thead', null, h('tr', null,
+                h('th', { scope: 'col' }, tr('stem.scaleExplorer.w35_lb_col_metric', 'Metric')),
+                h('th', { scope: 'col' }, tr('stem.scaleExplorer.w35_lb_col_val', 'Value'))
+              )),
+              h('tbody', null,
+                h('tr', null, h('th', { scope: 'row' }, tr('stem.scaleExplorer.w35_lb_r1', 'Smaller scale')), h('td', null, itemText(pairA, 'name') + ' (' + humanLength(pairA.size) + ', t = ' + look.lightTravelLabelSmall + ')')),
+                h('tr', null, h('th', { scope: 'row' }, tr('stem.scaleExplorer.w35_lb_r2', 'Larger scale')), h('td', null, itemText(pairB, 'name') + ' (' + humanLength(pairB.size) + ', t = ' + look.lightTravelLabelBig + ')')),
+                h('tr', null, h('th', { scope: 'row' }, tr('stem.scaleExplorer.w35_lb_r3', 'Geometric midpoint')), h('td', null, humanLength(look.geometricMidpoint))),
+                h('tr', null, h('th', { scope: 'row' }, tr('stem.scaleExplorer.w35_lb_r4', 'Arithmetic midpoint')), h('td', null, humanLength(look.arithmeticMidpoint)))))),
+          h('div', { style: { borderTop: '1px solid ' + P.line, paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 6 } },
+            h('strong', { style: { fontSize: '.75rem' } }, tr('stem.scaleExplorer.w35_bio_forecast_title', 'Forecast before reveal')),
+            h('p', { style: { margin: 0, fontSize: '.75rem', lineHeight: 1.5 } }, tr('stem.scaleExplorer.w35_lb_forecast_q', 'On a powers-of-10 ladder between 10⁰ m (1 m) and 10⁶ m (1,000,000 m), what size sits halfway between them?')),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 5 } },
+              lookChoices.map(function (opt) {
+                var picked = lookbackChoice === opt.id;
+                return h('button', { key: opt.id, type: 'button', 'aria-pressed': picked ? 'true' : 'false', disabled: lookbackRevealed, style: Object.assign({}, picked ? goBtn : btn, { textAlign: 'left' }), onClick: function () { setLookbackChoice(opt.id); } }, opt.label);
+              })),
+            h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+              h('button', { type: 'button', style: goBtn, disabled: !lookbackChoice || lookbackRevealed, onClick: commitLookbackForecast }, tr('stem.scaleExplorer.w35_reveal_btn', 'Lock in & reveal')),
+              lookbackRevealed ? h('button', { type: 'button', style: btn, onClick: function () { setLookbackChoice(''); setLookbackRevealed(false); setLookbackXpNote(''); } }, tr('stem.scaleExplorer.w35_reset_btn', 'Try again')) : null),
+            lookbackRevealed ? h('div', { role: 'status', style: { fontSize: '.75rem', lineHeight: 1.5, padding: 8, borderRadius: 8, border: '1px solid ' + P.accent, background: P.bg } },
+              h('p', { style: { margin: '0 0 4px', fontWeight: 700, color: lookbackChoice === 'geo1k' ? P.ok : P.warn } },
+                lookbackChoice === 'geo1k'
+                  ? tr('stem.scaleExplorer.w35_lb_right', 'Correct: 1,000 m (10³ m) is halfway on a powers-of-10 ladder.')
+                  : tr('stem.scaleExplorer.w35_lb_wrong', 'Not quite: 1,000 m (10³ m) sits halfway on a powers-of-10 ladder.')),
+              h('p', { style: { margin: 0, color: P.dim } }, tr('stem.scaleExplorer.w35_lb_whynot', 'Why not 500,000 m? A powers-of-10 ladder is multiplicative, not additive. 500,000 m is 10^5.7 m — almost jammed against 10⁶ m — whereas 10³ m is 1,000× larger than 1 m and 1,000× smaller than 10⁶ m.')),
+              lookbackXpNote ? h('p', { style: { margin: '4px 0 0', fontWeight: 700, color: P.accent } }, lookbackXpNote) : null) : null));
+      }
+
+      function offlineScaleCoach(scope) {
+        var ctxInfo = {
+          focusName: itemText(focused, 'name'),
+          focusSize: focused.size,
+          bigName: compare ? itemText(compare.big, 'name') : itemText(byId.earth, 'name'),
+          smallName: compare ? itemText(compare.small, 'name') : itemText(byId.human, 'name'),
+          bigSize: compare ? compare.big.size : byId.earth.size,
+          smallSize: compare ? compare.small.size : byId.human.size,
+          biomechFactor: Number(Math.pow(10, biomechLogK).toPrecision(3)),
+          biomechSpecimen: biomechSpec
+        };
+        function askCoach(qText) {
+          var q = String(qText != null ? qText : coachQuestion).trim();
+          if (qText != null) setCoachQuestion(q);
+          if (_sxScreenCrisis(q)) { setCoachReply(''); return; }
+          setCoachReply(answerScaleCoach(q || 'si prefix', ctxInfo));
+        }
+        var showCoachCrisis = crisisState.flagged && crisisState.primaryField === 'coachQuestion' && (workspace !== 'all' || scope === 'model');
+        return h('section', { className: 'sx-w35-offline-coach', 'aria-label': tr('stem.scaleExplorer.w35_coach_aria', 'Deterministic Offline Powers-of-10 Scale Coach'), style: Object.assign({}, card, { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }) },
+          h('h4', { style: { margin: 0, fontSize: '.875rem', fontWeight: 700 } }, tr('stem.scaleExplorer.w35_coach_title', 'Offline Powers-of-10 Scale Coach')),
+          h('p', { style: { margin: 0, fontSize: '.75rem', color: P.dim, lineHeight: 1.5 } }, tr('stem.scaleExplorer.w35_coach_intro', 'Deterministic offline helper (0 AI calls): reads your focused specimen, comparison pair, and scale factor to explain SI prefixes, scientific notation, and multiplicative ratios.')),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            [['si prefix', tr('stem.scaleExplorer.w35_coach_q1', 'Explain SI prefix')],
+             ['midpoint log ratio', tr('stem.scaleExplorer.w35_coach_q2', 'Why ×10 ≠ +10')],
+             ['square cube bone', tr('stem.scaleExplorer.w35_coach_q3', 'Square-Cube rule')],
+             ['light travel time', tr('stem.scaleExplorer.w35_coach_q4', 'Light-travel time')]].map(function (item) {
+              return h('button', { key: item[0], type: 'button', style: btn, onClick: function () { askCoach(item[0]); } }, item[1]);
+            })),
+          h('label', { style: { fontSize: '.75rem' } }, tr('stem.scaleExplorer.w35_coach_input_lbl', 'Ask about SI prefixes, ratios, or scaling'),
+            h('input', {
+              type: 'text', value: coachQuestion, maxLength: 240,
+              placeholder: tr('stem.scaleExplorer.w35_coach_ph', 'e.g. Why is 10³ m halfway to 10⁶ m?'),
+              onChange: function (ev) { setCoachQuestion(ev.target.value); },
+              onKeyDown: function (ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return; if (ev.key === 'Enter') { ev.preventDefault(); askCoach(); } },
+              style: Object.assign({}, sel, { width: '100%', marginTop: 4 })
+            })),
+          showCoachCrisis ? _sxCrisisBanner(h, theme, crisisState) : null,
+          h('button', { type: 'button', style: goBtn, onClick: function () { askCoach(); } }, tr('stem.scaleExplorer.w35_coach_ask', 'Explain offline')),
+          coachReply && !showCoachCrisis ? h('p', { role: 'status', style: { margin: 0, fontSize: '.75rem', lineHeight: 1.5, padding: 8, borderRadius: 8, background: P.bg, border: '1px solid ' + P.line } }, coachReply) : null);
       }
 
       return h('div', { ref: wrapRef, className: 'sx-explorer flex flex-col gap-3 animate-in fade-in duration-300',
@@ -18265,7 +18992,7 @@ return plaza;
               h('label', { style: { fontSize: '0.75rem' } }, S('atlas_notebook_prompt', 'What do you notice?'),
                 h('textarea', { value: observationDraft, onChange: function (e) { editObservation(e.target.value); }, rows: 3, maxLength: NOTE_LIMIT,
                   style: Object.assign({}, sel, { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 5, resize: 'vertical', font: 'inherit', minHeight: 76 }) })),
-              _sxScreenCrisis(observationDraft) ? _sxCrisisBanner(h) : null,
+              crisisState.flagged && crisisState.primaryField === 'observationDraft' ? _sxCrisisBanner(h, theme, crisisState) : null,
               h('p', { style: { margin: 0, fontSize: '0.6875rem', color: P.dim } }, S('atlas_notebook_hint', 'Drafts stay with their specimen or landmark. Save an observation to include it in your download.')),
               comparisonActive ? h('p', { style: { margin: 0, color: P.dim, fontSize: '.75rem' } }, S('atlas_comparison_observe', 'Inspect a specimen to save its view and observation in your notebook.')) : null,
               h('button', { type: 'button', style: goBtn, disabled: comparisonActive || (!savedObservation && observations.length >= NOTEBOOK_LIMIT), onClick: saveObservation },
@@ -18306,7 +19033,7 @@ return plaza;
                   h('input', { type: 'text', value: pair.question || '', maxLength: 400, placeholder: S('atlas_workspace_question_hint', 'Use the suggested question or write your own'),
                     onChange: function (event) { var text = event.target.value; setPair(function (prev) { return Object.assign({}, prev, { question: text }); }); setInquiryMessage(''); },
                     style: Object.assign({}, sel, { width: '100%', marginTop: 4 }) })),
-                _sxScreenCrisis(pair.question) ? _sxCrisisBanner(h) : null,
+                crisisState.flagged && crisisState.primaryField === 'pairQuestion' ? _sxCrisisBanner(h, theme, crisisState) : null,
                 h('label', { style: { fontSize: '0.71875rem', color: P.dim } },
                   S('est_label', 'Your estimate, in powers of ten'),
                   h('input', { type: 'number', inputMode: 'decimal', step: '.1', min: '0', max: ESTIMATE_MAX, value: guess, disabled: revealed,
@@ -18333,7 +19060,7 @@ return plaza;
                   h('label', { style: { fontSize: '.75rem' } }, S('atlas_inquiry_reflection', 'My reflection'),
                     h('textarea', { value: reflection, maxLength: NOTE_LIMIT, rows: 3, onChange: function (event) { setReflection(event.target.value); setInquiryMessage(''); },
                       style: Object.assign({}, sel, { display: 'block', width: '100%', marginTop: 4, resize: 'vertical' }) })),
-                  _sxScreenCrisis(reflection) ? _sxCrisisBanner(h) : null,
+                  crisisState.flagged && crisisState.primaryField === 'reflection' ? _sxCrisisBanner(h, theme, crisisState) : null,
                   h('button', { type: 'button', style: Object.assign({}, goBtn, { marginTop: 8 }), disabled: !savedInvestigation && investigations.length >= INQUIRY_LIMIT, onClick: saveInvestigation },
                     savedInvestigation ? S('atlas_inquiry_update', 'Update investigation') : S('atlas_inquiry_save', 'Save investigation')),
                   !savedInvestigation && investigations.length >= INQUIRY_LIMIT ? h('p', { style: { color: P.warn, fontSize: '.75rem' } }, S('atlas_inquiry_full', 'You have 12 saved investigations. Remove one to save another; existing investigations can still be updated.')) : null) : null,
@@ -18343,6 +19070,7 @@ return plaza;
 
             // Compare
             workspacePanel('compare',
+            h(React.Fragment, null,
             h('details', { ref: cmpDetailsRef, className: 'sx-comparison-workbench' },
               h('summary', { style: { padding: '10px 0', cursor: 'pointer', fontSize: '0.8125rem', fontWeight: 700, color: P.text } }, S('cmp_heading', 'Compare two sizes')),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
@@ -18359,9 +19087,14 @@ return plaza;
                   h('summary', { style: { padding: '6px 0', cursor: 'pointer', color: P.dim } }, S('atlas_comparison_notes', 'Measurement notes')),
                   [compare.a, compare.b].map(function (item, index) { return item.note || item.dim === 'distance' ? h('p', { key: index }, h('strong', null, itemText(item, 'name') + ': '), item.dim === 'distance' ? itemText(item, 'describe') + ' ' : '', item.note ? itemText(item, 'note') : '') : null; })) : null,
                 compare && compare.ratio >= 1.02 && compare.decades < 2 ? tiling() : null,
-                compare && compare.decades > 0.000001 ? staircase() : null))),
+                compare && compare.decades > 0.000001 ? staircase() : null)),
+            (workspace === 'compare' || workspace === 'all') ? lookbackLab() : null,
+            (workspace === 'compare' || workspace === 'all') ? offlineScaleCoach('compare') : null)),
 
-            workspacePanel('model', scalingLab()),
+            workspacePanel('model', h(React.Fragment, null,
+              scalingLab(),
+              (workspace === 'model' || workspace === 'all') ? biomechLab() : null,
+              (workspace === 'model' || workspace === 'all') ? offlineScaleCoach('model') : null)),
             workspacePanel('draw', drawingWorkshop()),
 
 

@@ -32,6 +32,7 @@
     'item_n', 'item_id', 'activity', 'activity_title', 'scored', 'word', 'target', 'responses', 'correct', 'first_try', 'tries', 'time_ms', 'supports', 'flag'];
   // A check (mode "check"; files saved before 2026-11-12 say "probe") has two more cells in every item row, after "flag".
   var PROBE_COLUMNS = ['digits_correct', 'digits_possible'];
+  var HELP_COLUMNS = ['help_mode', 'help_level', 'steps_seen', 'modeled_first', 'sound_source', 'phase'];
   // Both file values are a check. Inside this reader (and in what it keeps on the device) a check is mode 'probe'.
   function isCheckMode(value) { return value === 'check' || value === 'probe'; }
   // 2026-11-13: four columns appended (append only: every earlier column keeps its place and its meaning).
@@ -92,7 +93,7 @@
     vocab_picture: ['Word to picture', 'vocabulary'],
     vocab_picture_word: ['Picture to word', 'vocabulary'],
   };
-  var VOCAB_MEASURES = { vocab_items: 'Vocabulary check' };
+  var VOCAB_MEASURES = { vocab_items: 'Vocabulary check', sound_skills_check: 'Sound skills check', sound_check: 'Sound skills check', word_reading_cat: 'Adaptive word reading check' };
   var SYMBOL_MEASURES = { symbol_naming: 'Symbol naming check' };
   var SYMBOL_STRANDS = [['symbol_naming', 'Symbol naming']];
   var SYMBOL_ACTIVITIES = {
@@ -118,6 +119,8 @@
     life_money: ['Making Change & Budgeting', OTHER_STRAND[0]],
     life_transit: ['Transit & Schedules', OTHER_STRAND[0]],
     life_kitchen: ['Kitchen & Home Routines', OTHER_STRAND[0]],
+    sound_check: ['Sound Skills Check', 'hearing_sounds'],
+    word_reading_cat: ['Adaptive Word Reading Check', 'hearing_sounds'],
     life_laundry: ['Laundry & Care Sorting', OTHER_STRAND[0]],
     life_signs: ['Community & Emergency Signs', OTHER_STRAND[0]],
     aac_board: ['AAC Communication Board', OTHER_STRAND[0]],
@@ -130,6 +133,14 @@
     branching_adventure: ['Branching Adventure', OTHER_STRAND[0]],
     anchor_study: ['Anchor Study Guide', OTHER_STRAND[0]],
     playlist_roadmap: ['Unit Roadmap', OTHER_STRAND[0]],
+    nwf: ['Nonsense Word Fluency (NWF)', OTHER_STRAND[0]],
+    lnf: ['Letter Naming Fluency (LNF)', OTHER_STRAND[0]],
+    ran: ['Rapid Automatized Naming (RAN)', OTHER_STRAND[0]],
+    orf: ['Oral Reading Fluency (ORF)', OTHER_STRAND[0]],
+    cbm_nwf: ['Nonsense Word Fluency (NWF)', OTHER_STRAND[0]],
+    cbm_lnf: ['Letter Naming Fluency (LNF)', OTHER_STRAND[0]],
+    cbm_ran: ['Rapid Automatized Naming (RAN)', OTHER_STRAND[0]],
+    cbm_orf: ['Oral Reading Fluency (ORF)', OTHER_STRAND[0]],
   };
   var EXTENDED_MEASURES = {
     maze_correct_3m: 'CBM-Maze (3 min)',
@@ -149,10 +160,42 @@
     life_signs: 'Community Signs check',
     compiled_quiz: 'Quiz check',
     compiled_cloze: 'Cloze check',
+    audio_companion: 'Audio Companion check',
+    nwf: 'Nonsense Word Fluency (NWF)',
+    nwf_cls: 'Nonsense Word Fluency (NWF)',
+    lnf: 'Letter Naming Fluency (LNF)',
+    ran: 'Rapid Automatized Naming (RAN)',
+    orf: 'Oral Reading Fluency (ORF)',
+    cbm_nwf_cls: 'Nonsense Word Fluency (NWF)',
+    cbm_lnf_lpm: 'Letter Naming Fluency (LNF)',
+    cbm_ran_sec: 'Rapid Automatized Naming (RAN)',
+    cbm_orf_wcpm: 'Oral Reading Fluency (ORF)',
   };
   var EXTENDED_MEASURE_UNITS = {
     maze_correct_3m: 'items_correct',
+    audio_companion: 'items_correct',
+    word_reading_cat: 'tier_1_to_8',
+    sound_skills_check: 'items_correct',
+    sound_check: 'items_correct',
+    nwf: 'cls_per_min',
+    nwf_cls: 'cls_per_min',
+    lnf: 'lpm',
+    ran: 'seconds',
+    orf: 'wcpm',
+    cbm_nwf_cls: 'cls_per_min',
+    cbm_lnf_lpm: 'lpm',
+    cbm_ran_sec: 'seconds',
+    cbm_orf_wcpm: 'wcpm',
   };
+  var EXTENDED_UNITS = {
+    wcpm: 'words correct per minute',
+    cls_per_min: 'correct letter sounds per minute',
+    lpm: 'letters per minute',
+    seconds: 'seconds',
+    tier_1_to_8: 'decoding tier (1–8)',
+    levels_solid: 'sound items right',
+  };
+  var LITERACY_CBM_MEASURES = { nwf: true, nwf_cls: true, lnf: true, ran: true, orf: true, cbm_nwf_cls: true, cbm_lnf_lpm: true, cbm_ran_sec: true, cbm_orf_wcpm: true };
   // Every group a practice result is counted in, in the order they are shown.
   var GROUPS = STRANDS.concat(MATH_STRANDS, VOCAB_STRANDS, SYMBOL_STRANDS, READ_ALONG_STRANDS, [OTHER_STRAND]);
   // The check measures and their units, named as the check files name them (packet_check_builder.js
@@ -393,13 +436,54 @@
     // now keep what was typed) is not an answer: never attempted, never right, as the check's own score counts it.
     var setAside = flag === 'paused' || flag === 'time_up';
     var correct = !setAside && raw.correct === true;
-    return { n: whole(raw.n, 9999) || 0, itemId: text(raw.itemId, 80), activity: activity, activityTitle: text(raw.activityTitle, 60),
+    var item = { n: whole(raw.n, 9999) || 0, itemId: text(raw.itemId, 80), activity: activity, activityTitle: text(raw.activityTitle, 60),
       word: text(raw.word, 40), target: text(raw.target, 40), responses: responses, correct: correct, firstTry: correct && raw.firstTry === true, tries: tries,
       // Letter Trace and unscored items are practice: counted, never graded.
       practice: raw.scored === false || activity === 'letter_tracing',
       attempted: !setAside && (raw.done === true || tries > 0 || responses.length > 0 || correct),
       timeMs: whole(raw.timeMs, 86400000) || 0, supports: text(raw.supports, 200), flag: flag,
       digitsCorrect: whole(raw.digitsCorrect), digitsPossible: whole(raw.digitsPossible) };
+    var helpMode = text(raw.helpMode, 20);
+    var hasHelpLevel = raw.helpLevel !== '' && raw.helpLevel != null && isFinite(Number(raw.helpLevel));
+    if (helpMode || hasHelpLevel) {
+      item.helpMode = helpMode;
+      item.helpLevel = hasHelpLevel ? Math.max(0, Math.min(5, Math.round(Number(raw.helpLevel)))) : null;
+      item.stepsSeen = Array.isArray(raw.stepsSeen)
+        ? raw.stepsSeen.map(function (s) { return text(s, 20); }).filter(Boolean).slice(0, 8)
+        : text(raw.stepsSeen, 120).split('>').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
+      item.modeledFirst = raw.modeledFirst === true || yes(raw.modeledFirst);
+    }
+    var soundSource = text(raw.soundSource, 20);
+    if (soundSource === 'teacher' || soundSource === 'dictionary') item.soundSource = soundSource;
+    if (Array.isArray(raw.phonemes) && raw.phonemes.length) {
+      item.phonemes = raw.phonemes.map(function (p) { return text(p, 12); }).filter(Boolean).slice(0, 24);
+    }
+    var phase = text(raw.phase, 60);
+    if (phase) item.phase = phase;
+    if (Array.isArray(raw.questionMeta) && raw.questionMeta.length) {
+      var qmOut = [];
+      raw.questionMeta.slice(0, 12).forEach(function (qm) {
+        if (!qm || typeof qm !== 'object') return;
+        var entry = { n: whole(qm.n, 20) || (qmOut.length + 1), id: text(qm.id, 40), page: whole(qm.page, 200) || 1,
+          prompt: text(qm.prompt, 240), kind: text(qm.kind, 16) || 'open' };
+        var sk = text(qm.skill, 40);
+        if (sk) entry.skill = sk;
+        var hm = text(qm.helpMode, 20);
+        if (hm) entry.helpMode = hm;
+        if (qm.helpLevel !== '' && qm.helpLevel != null && isFinite(Number(qm.helpLevel))) {
+          entry.helpLevel = Math.max(0, Math.min(5, Math.round(Number(qm.helpLevel))));
+        }
+        var ss = Array.isArray(qm.stepsSeen)
+          ? qm.stepsSeen.map(function (s) { return text(s, 20); }).filter(Boolean).slice(0, 8)
+          : text(qm.stepsSeen, 120).split('>').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
+        if (ss.length) entry.stepsSeen = ss;
+        var src = text(qm.source, 40);
+        if (src) entry.source = src;
+        qmOut.push(entry);
+      });
+      if (qmOut.length) item.questionMeta = qmOut;
+    }
+    return item;
   }
   // 2026-11-23: what the pages of a read-along hold, counted from the answers (tally puts it on the result as readAlong;
   // null when the result has no read-along page). A page's first answer is "read" (the student started something on the
@@ -427,6 +511,28 @@
     var wrong = given.filter(function (g) { return g.a === best && !g.right; }).length;
     if (wrong * 2 < bestN) return null;
     return { answer: shown[best].slice(0, 40), count: bestN, of: given.length, wrong: wrong };
+  }
+  // CBM-Maze 3-consecutive-error discontinue caution (non-destructive: note only, never alters score).
+  function mazeCeilingOf(items) {
+    var streak = 0, scoredIdx = 0;
+    for (var i = 0; i < (items || []).length; i++) {
+      var it = items[i];
+      if (!it || it.practice || !it.attempted) continue;
+      scoredIdx++;
+      if (!it.correct) {
+        streak++;
+        if (streak === 3) {
+          return {
+            ceilingItem: it.n > 0 ? it.n : scoredIdx,
+            itemId: text(it.itemId, 80),
+            word: text(it.word, 40),
+          };
+        }
+      } else {
+        streak = 0;
+      }
+    }
+    return null;
   }
   function readAlongAnswer(entry) {
     var numbered = /^(\d{1,2}): ([\s\S]+)$/.exec(entry);
@@ -462,13 +568,14 @@
   function cleanScore(sc) {
     sc = sc && typeof sc === 'object' && !Array.isArray(sc) ? sc : {};
     var completion = text(sc.completion, 20);
-    var score = number(sc.score);
+    var compNorm = completion === 'stopped' ? 'ended_early' : completion;
+    var score = number(sc.score != null ? sc.score : sc.value);
     var tools = cleanTools(sc.tools);
     var out = { measure: idOf(sc.measure, 40), score: score === null ? null : Math.max(0, Math.min(1000000, score)), unit: idOf(sc.scoreUnit != null ? sc.scoreUnit : sc.unit, 40),
-      digitsCorrect: whole(sc.digitsCorrect), digitsPossible: whole(sc.digitsPossible), itemsCorrect: whole(sc.itemsCorrect) || 0, itemsAttempted: whole(sc.itemsAttempted) || 0,
+      digitsCorrect: whole(sc.digitsCorrect), digitsPossible: whole(sc.digitsPossible), itemsCorrect: whole(sc.itemsCorrect != null ? sc.itemsCorrect : sc.correct) || 0, itemsAttempted: whole(sc.itemsAttempted != null ? sc.itemsAttempted : sc.attempted) || 0,
       timeLimitS: number(sc.timeLimitS), elapsedS: Math.max(0, number(sc.elapsedS) || 0), hiddenS: Math.max(0, number(sc.hiddenS) || 0),
       // time_up_away (2026-11-13): the time ran out while the page was hidden or closed. No score in any unit.
-      completion: completion === 'time' || completion === 'ended_early' || completion === 'complete' || completion === 'time_up_away' ? completion : '',
+      completion: compNorm === 'time' || compNorm === 'ended_early' || compNorm === 'complete' || compNorm === 'time_up_away' ? compNorm : '',
       prorated: sc.prorated === true || yes(sc.prorated), scoringVersion: whole(sc.scoringVersion, 999), formVersion: text(sc.formVersion, 20),
       attempt: Math.max(1, whole(sc.attempt, 9999) || 1),
       flags: (Array.isArray(sc.flags) ? sc.flags : []).slice(0, 8).map(function (f) { return idOf(f, 40); }).filter(Boolean),
@@ -481,6 +588,16 @@
     // 2026-11-17: how often Hear the directions was pressed before the check began (only when it was).
     var heard = whole(sc.directionsHeard, 999);
     if (heard) out.directionsHeard = heard;
+    var estTier = whole(sc.estimatedTier, 8);
+    if (estTier) out.estimatedTier = estTier;
+    var nextTier = whole(sc.teachNextTier, 8);
+    if (nextTier) out.teachNextTier = nextTier;
+    var nextLvl = whole(sc.teachNextLevel, 7);
+    if (nextLvl) out.teachNextLevel = nextLvl;
+    var th = number(sc.theta);
+    if (th !== null && th >= -6 && th <= 6) out.theta = th;
+    var se = number(sc.se);
+    if (se !== null && se >= 0 && se <= 5) out.se = se;
     return out;
   }
   // "key=value" cells of a trailer row.
@@ -520,7 +637,7 @@
         if (COLUMNS.indexOf(name) >= 0 && !own(index, name)) { index[name] = i; return; }
         if (!name) return;
         extra.push(i);
-        if (PROBE_COLUMNS.indexOf(name) >= 0 && !own(index, name)) index[name] = i;
+        if ((PROBE_COLUMNS.indexOf(name) >= 0 || HELP_COLUMNS.indexOf(name) >= 0) && !own(index, name)) index[name] = i;
       });
       headerAt = r;
     }
@@ -536,6 +653,7 @@
     var newer = false;
     var scores = [];
     var summaries = [];
+    var questions = [];
     var quote = function (cell) { return '"' + cell.replace(/"/g, '""') + '"'; };
     rows.slice(headerAt + 1).forEach(function (row) {
       var first = text(unguard(row[0]), 60);
@@ -544,6 +662,7 @@
         if (tag === '#integrity') integrity = { method: text(row[1], 12).toLowerCase(), value: text(row[2], 80).toLowerCase() };
         else if (tag === '#score') scores.push({ sid: text(unguard(row[1]), 80), pairs: pairs(row.slice(2)) });
         else if (tag === '#summary') summaries.push({ sid: text(unguard(row[1]), 80), pairs: pairs(row.slice(2)) });
+        else if (tag === '#question') questions.push({ sid: text(unguard(row[1]), 80), pairs: pairs(row.slice(2)) });
         return;
       }
       var rawCell = function (name) { return own(index, name) && row[index[name]] != null ? String(row[index[name]]) : ''; };
@@ -573,7 +692,8 @@
       var scored = text(get('scored'), 8);
       group.items.push(makeItem({ n: get('item_n'), itemId: get('item_id'), activity: get('activity'), activityTitle: get('activity_title'), word: get('word'), target: get('target'),
         responses: get('responses').split(' | '), correct: yes(get('correct')), firstTry: yes(get('first_try')), tries: get('tries'), scored: scored === '' ? true : yes(scored),
-        timeMs: get('time_ms'), supports: get('supports'), flag: get('flag'), digitsCorrect: get('digits_correct'), digitsPossible: get('digits_possible') }));
+        timeMs: get('time_ms'), supports: get('supports'), flag: get('flag'), digitsCorrect: get('digits_correct'), digitsPossible: get('digits_possible'),
+        helpMode: get('help_mode'), helpLevel: get('help_level'), stepsSeen: get('steps_seen'), modeledFirst: get('modeled_first'), soundSource: get('sound_source'), phase: get('phase') }));
     });
     if (!order.length) return { ok: false, reason: newer ? 'newer' : 'no_items' };
     // The check line covers the file's one result.
@@ -596,6 +716,25 @@
       // of the code to fit ("qr_left_out=0" to 3: nothing; the times; the wording of some questions). Every question is
       // always in it, so the counts are whole; what is left out is detail. The row is outside the check value.
       group.qrShort = counted && counted.source === 'sealed_qr' ? whole(counted.qr_left_out, 9) || 0 : 0;
+      if (questions.length) {
+        var qRows = questions.filter(function (row) { return row.sid === group.sid || (order.length === 1); });
+        var raPageItems = group.items.filter(function (it) { return it && it.activity === 'read_along'; });
+        qRows.forEach(function (qr) {
+          var kv = qr.pairs || {};
+          var pg = whole(kv.page, 200) || 1;
+          var targetIt = raPageItems[pg - 1] || raPageItems[0];
+          if (!targetIt) return;
+          if (!Array.isArray(targetIt.questionMeta)) targetIt.questionMeta = [];
+          var qEntry = { n: whole(kv.q_n, 20) || (targetIt.questionMeta.length + 1), id: text(kv.id, 40), page: pg,
+            prompt: text(kv.prompt, 240), kind: text(kv.kind, 16) || 'open' };
+          if (kv.skill) qEntry.skill = text(kv.skill, 40);
+          if (kv.help_mode) qEntry.helpMode = text(kv.help_mode, 20);
+          if (kv.help_level !== '' && kv.help_level != null && isFinite(Number(kv.help_level))) qEntry.helpLevel = Math.max(0, Math.min(5, Math.round(Number(kv.help_level))));
+          if (kv.steps_seen) qEntry.stepsSeen = text(kv.steps_seen, 120).split('>').map(function (s) { return s.trim(); }).filter(Boolean);
+          if (kv.source) qEntry.source = text(kv.source, 40);
+          targetIt.questionMeta.push(qEntry);
+        });
+      }
       if (group.mode !== 'probe') return;
       group.score = stated ? scoreFromPairs(stated) : null;
       group.attempt = group.score ? group.score.attempt : counted && whole(counted.attempt, 9999) ? whole(counted.attempt, 9999) : null;
@@ -614,6 +753,7 @@
     var learner = plain(data.learner != null ? data.learner : data.learnerName);
     var session = plain(data.sessionId);
     var seconds = Math.round((Number(data.durationMs) || 0) / 1000);
+    var hasHelp = data.items.slice(0, MAX_ITEMS).some(function (it) { return it && (it.helpMode != null || it.helpLevel != null); }) || !!plain(packet.helpMode) || !!plain(packet.phase);
     return data.items.slice(0, MAX_ITEMS).map(function (it, i) {
       it = it && typeof it === 'object' ? it : {};
       var activity = plain(it.activity);
@@ -623,7 +763,10 @@
         plain(data.startedLocal), plain(data.finishedLocal), seconds, Number(it.n) || i + 1, plain(it.itemId), activity, plain(own(titles, activity) ? titles[activity] : ''),
         practice ? 0 : 1, plain(it.word), plain(it.target), (Array.isArray(it.responses) ? it.responses : []).map(plain).join(' | '),
         it.correct ? 1 : 0, it.firstTry ? 1 : 0, Number(it.attempts) || 0, Math.max(0, Math.round(Number(it.ms) || 0)), supports, plain(it.flag)]
-        .concat(probe ? [count(it.digitsCorrect), count(it.digitsPossible)] : []).map(csvCell).join(',');
+        .concat(probe ? [count(it.digitsCorrect), count(it.digitsPossible)] : [])
+        .concat(hasHelp ? [plain(it.helpMode || packet.helpMode), it.helpLevel == null ? '' : count(it.helpLevel),
+          Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, plain(it.soundSource), plain(it.phase || packet.phase || data.phase)] : [])
+        .map(csvCell).join(',');
     });
   }
   function readJson(data) {
@@ -641,6 +784,9 @@
     var titles = data.activityTitles && typeof data.activityTitles === 'object' ? data.activityTitles : {};
     var probe = isCheckMode(packet.mode);
     var learner = scalar(data.learner) || scalar(data.learnerName);
+    var examiner = text(data.examiner, 60);
+    var grade = text(data.grade != null ? data.grade : packet.grade, 12);
+    var administration = idOf(data.administration != null ? data.administration : packet.administration, 24);
     var integrity = data.integrity && typeof data.integrity === 'object' ? { method: text(data.integrity.method, 12).toLowerCase(), value: text(data.integrity.value, 80).toLowerCase() } : null;
     var lines = null;
     if (integrity && integrity.value) { try { lines = writerLines(data, packet, titles, probe); } catch (_) { lines = null; } }
@@ -656,7 +802,7 @@
       var ms = number(it.recallMs);
       if (ms !== null && ms >= 0) recalls.push(Math.min(86400000, Math.round(ms)));
     });
-    return { ok: true, sessions: [{ source: 'json', sid: text(data.sessionId, 80), learner: text(learner, 60), packetId: text(packet.id, 80) || text(data.lessonId, 80),
+    return { ok: true, sessions: [{ source: 'json', sid: text(data.sessionId, 80), learner: text(learner, 60), examiner: examiner, grade: grade, administration: administration, packetId: text(packet.id, 80) || text(data.lessonId, 80),
       packetVersion: text(packet.version, 40) || text(data.revision, 40), form: text(packet.form, 40), mode: probe ? 'probe' : 'practice',
       title: text(data.lessonTitle, 80) || text(packet.title, 80), activeS: active === null ? null : whole(active / 1000, 864000),
       recall: recalls.length ? { items: recalls.length, medianMs: median(recalls) } : null,
@@ -669,7 +815,9 @@
         var supports = it.supports && typeof it.supports === 'object' && !Array.isArray(it.supports) ? Object.keys(it.supports).slice(0, 12).map(function (k) { return k + ':' + scalar(it.supports[k]); }).join(';') : '';
         return makeItem({ n: it.n != null ? it.n : i + 1, itemId: it.itemId, activity: activity, activityTitle: own(titles, activity) ? titles[activity] : '', word: it.word, target: it.target,
           responses: it.responses, correct: it.correct === true, firstTry: it.firstTry === true, tries: it.attempts != null ? it.attempts : it.tries, done: it.done === true,
-          scored: !(it.scored === false || it.practice), timeMs: it.ms, supports: supports, flag: it.flag, digitsCorrect: it.digitsCorrect, digitsPossible: it.digitsPossible });
+          scored: !(it.scored === false || it.practice), timeMs: it.ms, supports: supports, flag: it.flag, digitsCorrect: it.digitsCorrect, digitsPossible: it.digitsPossible,
+          helpMode: it.helpMode || packet.helpMode, helpLevel: it.helpLevel, stepsSeen: it.stepsSeen, modeledFirst: it.modeledFirst,
+          soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase || packet.phase || data.phase, questionMeta: it.questionMeta });
       }), lines: lines, linesAll: null, integrity: integrity, score: score, attempt: score ? score.attempt : null }] };
   }
 
@@ -753,8 +901,8 @@
     // With no score line the measure is read from the activity; a score cannot be.
     s.measure = !probe ? 'practice' : (st && st.measure) || (activity === 'math_computation' ? 'math_dcpm' : activity) || 'check';
     s.measureName = !probe ? 'Practice' : own(MEASURES, s.measure) ? MEASURES[s.measure] : own(VOCAB_MEASURES, s.measure) ? VOCAB_MEASURES[s.measure] : own(SYMBOL_MEASURES, s.measure) ? SYMBOL_MEASURES[s.measure] : own(EXTENDED_MEASURES, s.measure) ? EXTENDED_MEASURES[s.measure] : (firstScored && firstScored.activityTitle) || activityName(s.measure, '');
-    s.unit = st ? st.unit : probe && own(MEASURE_UNITS, s.measure) ? MEASURE_UNITS[s.measure] : probe && own(EXTENDED_MEASURE_UNITS, s.measure) ? EXTENDED_MEASURE_UNITS[s.measure] : '';
-    s.unitName = !probe ? FIRST_TRY_UNIT : own(UNITS, s.unit) ? UNITS[s.unit] : s.unit.replace(/_/g, ' ');
+    s.unit = st && st.unit ? st.unit : probe && own(MEASURE_UNITS, s.measure) ? MEASURE_UNITS[s.measure] : probe && own(EXTENDED_MEASURE_UNITS, s.measure) ? EXTENDED_MEASURE_UNITS[s.measure] : '';
+    s.unitName = !probe ? FIRST_TRY_UNIT : own(UNITS, s.unit) ? UNITS[s.unit] : own(EXTENDED_UNITS, s.unit) ? EXTENDED_UNITS[s.unit] : s.unit.replace(/_/g, ' ');
     // Notes, as short codes. The page says each one in plain words.
     var flags = [];
     var pushFlag = function (flag) { if (flag && flags.indexOf(flag) < 0) flags.push(flag); };
@@ -768,6 +916,7 @@
       var limit = st && st.timeLimitS > 0 ? st.timeLimitS : null;
       var elapsed = st && st.elapsedS > 0 ? st.elapsedS : 0;
       var completion = st ? st.completion : '';
+      if (!completion && st && st.score !== null && own(LITERACY_CBM_MEASURES, s.measure)) completion = 'complete';
       var score = null, noScore = '', prorated = false;
       if (!st) noScore = 'no_score_line';
       else if (completion === 'ended_early') noScore = 'stopped_early';
@@ -779,8 +928,17 @@
         else if (early && elapsed < 20) noScore = 'too_fast';
         else if (!(elapsed > 0)) noScore = 'score_unreadable';
         else { score = Math.round(digits / Math.max(1 / 60, elapsed / 60)); prorated = early; }
-      } else if (s.unit === 'items_correct') score = correct;
-      // A unit this version does not know: the number the file states, as it states it.
+      } else if (s.unit === 'items_correct') {
+        if (s.measure === 'maze_correct_3m' && st.prorated && limit !== null && completion === 'complete' && elapsed > 0 && elapsed < limit) {
+          score = Math.round(correct * (limit / elapsed));
+          prorated = true;
+        } else if (own(LITERACY_CBM_MEASURES, s.measure) && !graded && st.score !== null) {
+          score = st.score;
+        } else {
+          score = correct;
+        }
+      }
+      // A unit this version does not know (including wcpm, cls_per_min, lpm, seconds): the number the file states, as it states it.
       else score = st.score;
       var recounted = !!st && st.score !== null && score !== null && st.score !== score;
       s.score = { measure: s.measure, score: score, stated: st ? st.score : null, unit: s.unit, digitsCorrect: hasDigits ? digits : null, digitsPossible: hasDigits ? digitsPossible : null,
@@ -790,6 +948,11 @@
       if (st && Array.isArray(st.tools) && st.tools.length) s.score.tools = st.tools.slice();
       if (st && st.pauses) { s.score.pausedS = st.pausedS; s.score.pauses = st.pauses; }
       if (st && st.directionsHeard) s.score.directionsHeard = st.directionsHeard;
+      if (st && st.estimatedTier) s.score.estimatedTier = st.estimatedTier;
+      if (st && st.teachNextTier) s.score.teachNextTier = st.teachNextTier;
+      if (st && st.teachNextLevel) s.score.teachNextLevel = st.teachNextLevel;
+      if (st && st.theta !== undefined) s.score.theta = st.theta;
+      if (st && st.se !== undefined) s.score.se = st.se;
       s.score.flags.forEach(pushFlag);
       // Untimed (an accommodation): a fixed form with no time limit, said by the file or not. It is never put with
       // timed results: it has its own series (seriesKey), so its own middle and goal.
@@ -802,6 +965,12 @@
       // no note. The student's own results file, when added, replaces it and is judged in full.
       s.sameAnswer = s.qrShort >= 2 ? null : sameAnswerOf(s.items);
       if (s.sameAnswer) pushFlag('same_answer');
+      if (s.measure === 'maze_correct_3m') {
+        s.mazeCeiling = s.qrShort >= 2 ? null : mazeCeilingOf(s.items);
+        if (s.mazeCeiling) pushFlag('three_consecutive_errors');
+      } else {
+        s.mazeCeiling = null;
+      }
       if (s.measure === 'maze_correct_3m' && score !== null) {
         var mazeWrong = Math.max(0, graded - correct);
         s.mazeNet = { correct: correct, incorrect: mazeWrong, net: Math.max(0, correct - mazeWrong) };
@@ -810,6 +979,7 @@
       }
     } else {
       s.mazeNet = null;
+      s.mazeCeiling = null;
     }
     s.value = probe ? s.score.score : s.summary.firstTryPct;
     s.attempt = probe ? s.score.attempt : null;
@@ -850,10 +1020,14 @@
     var title = raw.title;
     var named = /^(.+?)__/.exec(text(fileName, 120));
     if (!title && named && raw.mode === 'probe' && (raw.form === 'custom' || /^math-custom-/.test(raw.packetId))) title = text(named[1].replace(/[-_]+/g, ' '), 80);
-    return tally({ sessionId: sid.slice(0, 64), learner: raw.learner, packetId: raw.packetId, packetVersion: raw.packetVersion, title: title || raw.packetId,
+    var sessionObj = { sessionId: sid.slice(0, 64), learner: raw.learner, packetId: raw.packetId, packetVersion: raw.packetVersion, title: title || raw.packetId,
       mode: raw.mode, form: raw.form, startedLocal: raw.startedLocal, finishedLocal: raw.finishedLocal, start: start, date: localDate(start), dateFromFile: dateFromFile,
       durationS: raw.durationS, activeS: raw.activeS === undefined ? null : raw.activeS, recall: cleanRecall(raw.recall), items: raw.items, stated: raw.score, attempt: raw.attempt, integrity: check, source: raw.source,
-      qrShort: whole(raw.qrShort, 9) || 0, sourceFile: text(fileName, 120) });
+      qrShort: whole(raw.qrShort, 9) || 0, sourceFile: text(fileName, 120) };
+    if (raw.examiner) sessionObj.examiner = text(raw.examiner, 60);
+    if (raw.grade) sessionObj.grade = text(raw.grade, 12);
+    if (raw.administration) sessionObj.administration = idOf(raw.administration, 24);
+    return tally(sessionObj);
   }
   function refuse(reason, name) {
     reason = own(REASONS, reason) ? reason : 'not_results';
@@ -888,7 +1062,7 @@
       var sessions = [];
       for (var i = 0; i < got.sessions.length; i++) {
         var session = await finish(got.sessions[i], meta && meta.lastModified, name);
-        if (session.summary.done > 0) sessions.push(session);
+        if (session.summary.done > 0 || (session.mode === 'probe' && own(LITERACY_CBM_MEASURES, session.measure) && session.value !== null)) sessions.push(session);
       }
       if (!sessions.length) return refuse('nothing_done', name);
       return { ok: true, name: name, reason: '', why: '', sessions: sessions, bundle: null };
@@ -904,21 +1078,29 @@
       it = it && typeof it === 'object' ? it : {};
       return makeItem({ n: it.n, itemId: it.itemId, activity: it.activity, activityTitle: it.activityTitle, word: it.word, target: it.target, responses: it.responses,
         correct: it.correct === true, firstTry: it.firstTry === true, tries: it.tries, done: it.attempted === true, scored: it.practice !== true, timeMs: it.timeMs,
-        supports: it.supports, flag: it.flag, digitsCorrect: it.digitsCorrect, digitsPossible: it.digitsPossible });
+        supports: it.supports, flag: it.flag, digitsCorrect: it.digitsCorrect, digitsPossible: it.digitsPossible,
+        helpMode: it.helpMode, helpLevel: it.helpLevel, stepsSeen: it.stepsSeen, modeledFirst: it.modeledFirst,
+        soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase, questionMeta: it.questionMeta });
     });
     var sid = text(s.sessionId, 64);
-    if (!sid || !items.length) return null;
+    var probe = isCheckMode(s.mode);
+    var statedObj = probe && s.stated && typeof s.stated === 'object' ? cleanScore(s.stated) : null;
+    var isLitCbm = !!(probe && statedObj && own(LITERACY_CBM_MEASURES, statedObj.measure) && statedObj.score !== null);
+    if (!sid || (!items.length && !isLitCbm)) return null;
     var start = number(s.start);
     var date = /^\d{4}-\d{2}-\d{2}$/.test(scalar(s.date)) ? s.date : '';
-    var probe = isCheckMode(s.mode);
     var packetId = text(s.packetId, 80);
     var integrity = ['ok', 'changed', 'absent', 'unchecked'].indexOf(s.integrity) >= 0 ? s.integrity : 'unchecked';
-    var out = tally({ sessionId: sid, learner: text(s.learner, 60), packetId: packetId, packetVersion: text(s.packetVersion, 40), title: text(s.title, 80) || packetId,
+    var cleanBase = { sessionId: sid, learner: text(s.learner, 60), packetId: packetId, packetVersion: text(s.packetVersion, 40), title: text(s.title, 80) || packetId,
       mode: probe ? 'probe' : 'practice', form: text(s.form, 40), startedLocal: text(s.startedLocal, 40), finishedLocal: text(s.finishedLocal, 40),
       start: date && start !== null && start > 0 ? start : 0, date: date, dateFromFile: s.dateFromFile === true || !date, durationS: whole(s.durationS, 864000), activeS: whole(s.activeS, 864000), recall: cleanRecall(s.recall),
-      items: items, stated: probe && s.stated && typeof s.stated === 'object' ? cleanScore(s.stated) : null, attempt: whole(s.attempt, 9999), integrity: integrity,
-      source: s.source === 'json' ? 'json' : 'csv', qrShort: whole(s.qrShort, 9) || 0, sourceFile: text(s.sourceFile, 120) });
-    return out.summary.done > 0 ? out : null;
+      items: items, stated: statedObj, attempt: whole(s.attempt, 9999), integrity: integrity,
+      source: s.source === 'json' ? 'json' : 'csv', qrShort: whole(s.qrShort, 9) || 0, sourceFile: text(s.sourceFile, 120) };
+    if (s.examiner) cleanBase.examiner = text(s.examiner, 60);
+    if (s.grade) cleanBase.grade = text(s.grade, 12);
+    if (s.administration) cleanBase.administration = idOf(s.administration, 24);
+    var out = tally(cleanBase);
+    return (out.summary.done > 0 || (out.mode === 'probe' && own(LITERACY_CBM_MEASURES, out.measure) && out.value !== null)) ? out : null;
   }
   // state: { sessions, merges: [{ from, into }], apart: [[a, b]], goals: [{ learner, measure, value }], savedLocal }
   // 2026-11-23: readAlong repeats the answers the items already hold, so it is left out of the file; cleanSession
@@ -929,9 +1111,20 @@
     Object.keys(s).forEach(function (key) { if (key !== 'readAlong') out[key] = s[key]; });
     return out;
   }
+  function cleanOpenMarks(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    var out = Object.create(null), count = 0;
+    Object.keys(raw).forEach(function (k) {
+      if (count >= 2000) return;
+      var key = text(k, 120);
+      var v = text(raw[k], 16).toLowerCase();
+      if (key && (v === 'right' || v === 'partly' || v === 'not_yet')) { out[key] = v; count++; }
+    });
+    return out;
+  }
   function makeBundle(state) {
     state = state || {};
-    return { kind: BUNDLE_KIND, version: BUNDLE_VERSION,
+    var bundle = { kind: BUNDLE_KIND, version: BUNDLE_VERSION,
       note: 'Results as read by the Add up results page, with the learners counted as one and the goals typed there. It holds what the results files hold. Made on this device.',
       savedLocal: text(state.savedLocal, 40), sessions: (state.sessions || []).slice(0, MAX_SESSIONS).map(withoutReadAlong),
       merges: (state.merges || []).map(function (row) { return { from: text(row.from, 80), into: text(row.into, 80) }; }),
@@ -939,6 +1132,9 @@
       goals: (state.goals || []).map(function (row) { return { learner: text(row.learner, 80), measure: scalar(row.measure).slice(0, 200), value: number(row.value) }; }),
       // 2026-11-17: the goal dates and the paper scores typed on the page. A page made before reads the file without them.
       goalDates: cleanGoalDates(state.goalDates, false), paper: cleanPaper(state.paper, false) };
+    var marks = cleanOpenMarks(state.openMarks);
+    if (Object.keys(marks).length) bundle.openMarks = marks;
+    return bundle;
   }
   // 2026-11-17: a day as YYYY-MM-DD, a real one, or ''.
   function dayText(value) {
@@ -955,14 +1151,17 @@
       return { learner: learner, measure: scalar(row.measure).slice(0, 200), date: dayText(row.date) };
     }).filter(function (row) { return row && row.measure && row.date; });
   }
-  // Paper scores: [{ learner, measure, name, date, value, note }]. Kept apart from the results files' scores everywhere.
+  // Paper scores: [{ learner, measure, name, date, value, note, form? }]. Kept apart from the results files' scores everywhere.
   function cleanPaper(list, keyed) {
     return (Array.isArray(list) ? list : []).slice(0, MAX_SESSIONS).map(function (row) {
       if (!row || typeof row !== 'object') return null;
       var learner = keyed ? labelKey(text(row.learner, 80)) : text(row.learner, 80);
       var value = number(row.value);
-      return { learner: learner, measure: scalar(row.measure).slice(0, 200), name: text(row.name, 80), date: dayText(row.date),
+      var out = { learner: learner, measure: scalar(row.measure).slice(0, 200), name: text(row.name, 80), date: dayText(row.date),
         value: value === null || value < 0 || value > 1000000 ? null : value, note: text(row.note, 200) };
+      var formVal = text(row.form, 20).replace(/^form\s+/i, '').trim().toUpperCase();
+      if (formVal) out.form = formVal;
+      return out;
     }).filter(function (row) { return row && typeof row.learner === 'string' && row.measure && row.name && row.date && row.value !== null; });
   }
   // Every value is read again as untrusted text, and every count is made again from the answers.
@@ -983,7 +1182,7 @@
       apart: list(data.apart).map(function (row) { return Array.isArray(row) ? [key(row[0]), key(row[1])] : null; }).filter(function (row) { return row && row[0] && row[1]; }),
       goals: list(data.goals).map(function (row) { return row && typeof row === 'object' ? { learner: key(row.learner), measure: scalar(row.measure).slice(0, 200), value: number(row.value) } : null; })
         .filter(function (row) { return row && row.measure && row.value !== null && row.value >= 0 && row.value <= 1000000; }),
-      goalDates: cleanGoalDates(data.goalDates, true), paper: cleanPaper(data.paper, true) };
+      goalDates: cleanGoalDates(data.goalDates, true), paper: cleanPaper(data.paper, true), openMarks: cleanOpenMarks(data.openMarks) };
   }
 
   // ---------------------------------------------------------------------------
@@ -1033,6 +1232,7 @@
   function seriesKey(s) { return 'check\t' + s.measure + '\t' + s.packetId + (s.untimed ? '\tuntimed' : ''); }
   function formKey(s) { return seriesKey(s) + '\t' + s.form; }
   function setName(packetId, title) {
+    if (/-hilo-6-12$/i.test(packetId)) return 'grades 6-12, easier reading';
     var band = /-g([0-9]{1,2}-[0-9]{1,2})$/i.exec(packetId);
     if (band) return 'grades ' + band[1];
     var grade = /-g([0-9]{1,2}|k)$/i.exec(packetId);
@@ -1389,6 +1589,287 @@
     return { ok: true, why: '', entries: entries, skipped: skipped, leftOut: leftOut };
   }
 
+  // ---------------------------------------------------------------------------
+  // Section 3: Help needed report & CSV for sound skills help-ladder sessions
+  // ---------------------------------------------------------------------------
+  var HELP_LEVEL_NAMES = {
+    0: 'Right with no help',
+    1: 'Needed listen again',
+    2: 'Needed slower',
+    3: 'Needed the first cue',
+    4: 'Needed show me',
+    5: 'Not yet',
+  };
+  var HELP_LEVEL_SHORT = {
+    1: 'listen again',
+    2: 'slower',
+    3: 'the first cue',
+    4: 'show me',
+    5: 'more practice (not yet)',
+  };
+  function helpNeededReport(sessions) {
+    var bySkill = Object.create(null), order = [], allRows = [];
+    (sessions || []).forEach(function (s) {
+      if (!s || !Array.isArray(s.items)) return;
+      var date = s.date || dayText(s.finishedLocal || s.startedLocal || '');
+      var sessionId = s.sessionId || s.sid || '';
+      var byActSession = Object.create(null);
+      s.items.forEach(function (it) {
+        if (!it || it.practice || (it.helpMode == null && it.helpLevel == null)) return;
+        var level = it.helpLevel != null ? Number(it.helpLevel) : (it.correct ? 0 : 5);
+        if (!isFinite(level)) return;
+        var act = it.activity || 'other';
+        var name = activityName(act, it.activityTitle);
+        var sk = bySkill[act];
+        if (!sk) {
+          sk = bySkill[act] = { activity: act, name: name, items: 0, rightNoHelp: 0, levelSum: 0, levelCounts: Object.create(null),
+            words: [], uncheckedWords: [], uncheckedSeen: Object.create(null), series: [] };
+          order.push(sk);
+        }
+        sk.items++;
+        if (level === 0) sk.rightNoHelp++;
+        sk.levelSum += level;
+        sk.levelCounts[level] = (sk.levelCounts[level] || 0) + 1;
+        if (it.soundSource === 'dictionary' && it.word && !sk.uncheckedSeen[it.word]) {
+          sk.uncheckedSeen[it.word] = true;
+          sk.uncheckedWords.push(it.word);
+        }
+        var row = {
+          date: date, sessionId: sessionId, phase: it.phase || '', activity: act, skill: name,
+          word: it.word || '', phonemes: Array.isArray(it.phonemes) ? it.phonemes.slice() : [],
+          soundSource: it.soundSource || '', helpMode: it.helpMode || '', helpLevel: level,
+          helpLabel: HELP_LEVEL_NAMES[level] || '', stepsSeen: Array.isArray(it.stepsSeen) ? it.stepsSeen.slice() : [],
+          modeledFirst: !!it.modeledFirst, correct: !!it.correct, tries: Number(it.tries) || 0, timeMs: Number(it.timeMs) || 0,
+        };
+        sk.words.push(row);
+        allRows.push(row);
+        var bucket = byActSession[act];
+        if (!bucket) bucket = byActSession[act] = { date: date, sessionId: sessionId, phase: it.phase || '', items: 0, rightNoHelp: 0, levelSum: 0 };
+        bucket.items++;
+        if (level === 0) bucket.rightNoHelp++;
+        bucket.levelSum += level;
+        if (!bucket.phase && it.phase) bucket.phase = it.phase;
+      });
+      Object.keys(byActSession).forEach(function (act) {
+        var b = byActSession[act];
+        bySkill[act].series.push({
+          date: b.date, sessionId: b.sessionId, phase: b.phase, items: b.items, rightNoHelp: b.rightNoHelp,
+          pctNoHelp: b.items ? Math.round(b.rightNoHelp / b.items * 100) : 0,
+          avgHelpLevel: b.items ? Math.round(b.levelSum / b.items * 10) / 10 : 0,
+        });
+      });
+    });
+    var skills = order.map(function (sk) {
+      var pctNoHelp = sk.items ? Math.round(sk.rightNoHelp / sk.items * 100) : 0;
+      var avgHelpLevel = sk.items ? Math.round(sk.levelSum / sk.items * 10) / 10 : 0;
+      var topLvl = 0, topN = 0;
+      [1, 2, 3, 4, 5].forEach(function (lvl) {
+        var n = sk.levelCounts[lvl] || 0;
+        if (n > topN) { topN = n; topLvl = lvl; }
+      });
+      var rest = topLvl ? ' The rest mostly needed ' + HELP_LEVEL_SHORT[topLvl] + '.' : ' All right with no help.';
+      sk.series.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      return {
+        activity: sk.activity, name: sk.name, items: sk.items, rightNoHelp: sk.rightNoHelp,
+        pctNoHelp: pctNoHelp, avgHelpLevel: avgHelpLevel, typicalHelp: topLvl ? HELP_LEVEL_SHORT[topLvl] : '',
+        summaryLine: sk.name + ': ' + sk.rightNoHelp + ' of ' + sk.items + ' with no help.' + rest,
+        uncheckedWords: sk.uncheckedWords, words: sk.words, series: sk.series,
+      };
+    });
+    return { skills: skills, rows: allRows };
+  }
+  function helpNeededCsv(sessions, learnerLabel) {
+    var report = helpNeededReport(sessions);
+    var header = ['student', 'date', 'phase', 'skill', 'word', 'sounds', 'sound_source', 'help_mode', 'help_level', 'help_label', 'steps_seen', 'modeled_first', 'correct', 'tries', 'time_ms'];
+    var lines = [header.map(csvCell).join(',')];
+    report.rows.forEach(function (r) {
+      lines.push([
+        text(learnerLabel, 60), r.date, r.phase, r.skill, r.word,
+        r.phonemes.join(' '), r.soundSource, r.helpMode, r.helpLevel, r.helpLabel,
+        r.stepsSeen.join('>'), r.modeledFirst ? 1 : 0, r.correct ? 1 : 0, r.tries, r.timeMs,
+      ].map(csvCell).join(','));
+    });
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Section 4.6: Read-Along comprehension report & CSV
+  // ---------------------------------------------------------------------------
+  var COMP_SKILL_NAMES = {
+    main_idea: 'Main idea',
+    key_detail: 'Key detail',
+    sequence: 'Sequence',
+    vocabulary_in_context: 'Vocabulary in context',
+    inference: 'Inference',
+    authors_purpose: "Author's purpose",
+  };
+  var COMP_HELP_NAMES = {
+    0: 'Right with no help',
+    1: 'Needed listen again',
+    2: 'Needed look back',
+    3: 'Needed fewer choices',
+    4: 'Needed show me',
+    5: 'Not yet',
+  };
+  var COMP_HELP_SHORT = {
+    1: 'listen again',
+    2: 'look back',
+    3: 'fewer choices',
+    4: 'show me',
+    5: 'more practice (not yet)',
+  };
+  function openMarkKey(sessionId, page, qNum, qId) {
+    return String(sessionId || '') + ':' + String(page || 1) + ':' + String(qId || ('q' + (qNum || 1)));
+  }
+  function readAlongComprehensionReport(sessions, openMarks) {
+    var marks = openMarks && typeof openMarks === 'object' ? openMarks : {};
+    var rows = [], bySkill = Object.create(null), skillOrder = [];
+    (sessions || []).forEach(function (s) {
+      if (!s || !s.readAlong || !Array.isArray(s.readAlong.byPage) || !s.readAlong.byPage.length) return;
+      var date = s.date || dayText(s.finishedLocal || s.startedLocal || '');
+      var sid = s.sessionId || s.sid || '';
+      var raItems = (s.items || []).filter(function (it) { return it && it.activity === 'read_along'; });
+      var bySkillSession = Object.create(null);
+      s.readAlong.byPage.forEach(function (pg) {
+        var pageNum = pg.page || 1;
+        var pageItem = raItems[pageNum - 1] || null;
+        var phase = (pageItem && pageItem.phase) || s.phase || '';
+        var metaList = (pageItem && Array.isArray(pageItem.questionMeta)) ? pageItem.questionMeta : [];
+        (pg.answers || []).forEach(function (ans, ai) {
+          var qNum = ans.question || (ai + 1);
+          var meta = metaList.filter(function (m) { return m.n === qNum; })[0] || metaList[ai] || null;
+          var qId = (meta && meta.id) || ('q' + qNum);
+          var kind = (meta && meta.kind) || (ans.result ? 'mc' : 'open');
+          var skill = (meta && meta.skill) || '';
+          var skillName = (skill && own(COMP_SKILL_NAMES, skill)) ? COMP_SKILL_NAMES[skill] : 'Comprehension';
+          var prompt = (meta && meta.prompt) || ('Question ' + qNum + ' (Page ' + pageNum + ')');
+          var mKey = openMarkKey(sid, pageNum, qNum, qId);
+          var tMark = (kind === 'open' && own(marks, mKey)) ? marks[mKey] : '';
+          var helpLevel = (meta && meta.helpLevel != null && isFinite(Number(meta.helpLevel)))
+            ? Number(meta.helpLevel)
+            : (kind === 'open'
+              ? (tMark === 'right' ? 0 : (tMark === 'partly' ? 2 : (tMark === 'not_yet' ? 5 : null)))
+              : (ans.result === 'right' ? ((ans.tries && ans.tries > 1) ? Math.min(4, ans.tries - 1) : 0) : (ans.result === 'not_right' ? 5 : null)));
+          var row = {
+            key: mKey, date: date, sessionId: sid, phase: phase, page: pageNum, question: qNum, id: qId,
+            prompt: prompt, skill: skill || 'comprehension', skillName: skillName, kind: kind,
+            answer: ans.text || '', result: ans.result || '', tries: ans.tries || null,
+            helpMode: (meta && meta.helpMode) || '', helpLevel: helpLevel,
+            helpLabel: helpLevel != null ? (COMP_HELP_NAMES[helpLevel] || '') : '',
+            stepsSeen: (meta && Array.isArray(meta.stepsSeen)) ? meta.stepsSeen.slice() : [],
+            source: (meta && meta.source) || '', teacherMark: tMark,
+          };
+          rows.push(row);
+          if (helpLevel != null) {
+            var skKey = row.skill;
+            var sk = bySkill[skKey];
+            if (!sk) {
+              sk = bySkill[skKey] = { skill: skKey, name: skillName, items: 0, rightNoHelp: 0, levelSum: 0, levelCounts: Object.create(null), series: [] };
+              skillOrder.push(sk);
+            }
+            sk.items++;
+            if (helpLevel === 0) sk.rightNoHelp++;
+            sk.levelSum += helpLevel;
+            sk.levelCounts[helpLevel] = (sk.levelCounts[helpLevel] || 0) + 1;
+            var sb = bySkillSession[skKey];
+            if (!sb) sb = bySkillSession[skKey] = { date: date, sessionId: sid, phase: phase, items: 0, rightNoHelp: 0, levelSum: 0 };
+            sb.items++;
+            if (helpLevel === 0) sb.rightNoHelp++;
+            sb.levelSum += helpLevel;
+          }
+        });
+      });
+      Object.keys(bySkillSession).forEach(function (skKey) {
+        var b = bySkillSession[skKey];
+        bySkill[skKey].series.push({
+          date: b.date, sessionId: b.sessionId, phase: b.phase, items: b.items, rightNoHelp: b.rightNoHelp,
+          pctNoHelp: b.items ? Math.round(b.rightNoHelp / b.items * 100) : 0,
+          avgHelpLevel: b.items ? Math.round(b.levelSum / b.items * 10) / 10 : 0,
+        });
+      });
+    });
+    var skills = skillOrder.map(function (sk) {
+      var pctNoHelp = sk.items ? Math.round(sk.rightNoHelp / sk.items * 100) : 0;
+      var avgHelpLevel = sk.items ? Math.round(sk.levelSum / sk.items * 10) / 10 : 0;
+      var topLvl = 0, topN = 0;
+      [1, 2, 3, 4, 5].forEach(function (lvl) {
+        var n = sk.levelCounts[lvl] || 0;
+        if (n > topN) { topN = n; topLvl = lvl; }
+      });
+      var rest = topLvl ? (' Most needed ' + COMP_HELP_SHORT[topLvl] + '.') : ' All right with no help.';
+      sk.series.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      return {
+        skill: sk.skill, name: sk.name, items: sk.items, rightNoHelp: sk.rightNoHelp,
+        pctNoHelp: pctNoHelp, avgHelpLevel: avgHelpLevel, typicalHelp: topLvl ? COMP_HELP_SHORT[topLvl] : '',
+        summaryLine: sk.name + ': ' + sk.rightNoHelp + ' of ' + sk.items + ' with no help.' + rest,
+        series: sk.series,
+      };
+    });
+    return { questions: rows, skills: skills };
+  }
+  function readAlongComprehensionCsv(sessions, learnerLabel, openMarks) {
+    var rep = readAlongComprehensionReport(sessions, openMarks);
+    var header = ['student', 'date', 'phase', 'page', 'skill', 'type', 'prompt', 'answer', 'result', 'help_level', 'help_label', 'tries', 'teacher_mark'];
+    var lines = [header.map(csvCell).join(',')];
+    rep.questions.forEach(function (r) {
+      lines.push([
+        text(learnerLabel, 60), r.date, r.phase, r.page, r.skillName, r.kind, r.prompt, r.answer,
+        r.result, r.helpLevel == null ? '' : r.helpLevel, r.helpLabel, r.tries == null ? '' : r.tries, r.teacherMark,
+      ].map(csvCell).join(','));
+    });
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+  function groupHelpNeededReport(learners, openMarks) {
+    var bySkill = Object.create(null), order = [];
+    var addSkill = function (learnerLabel, skName, items, rightNoHelp, typicalHelp) {
+      if (!items) return;
+      var row = bySkill[skName];
+      if (!row) {
+        row = bySkill[skName] = { name: skName, students: 0, neededHelp: [], items: 0, rightNoHelp: 0, typicalCounts: Object.create(null) };
+        order.push(row);
+      }
+      row.students++;
+      row.items += items;
+      row.rightNoHelp += rightNoHelp;
+      if (rightNoHelp < items && row.neededHelp.indexOf(learnerLabel) < 0) row.neededHelp.push(learnerLabel);
+      if (typicalHelp) row.typicalCounts[typicalHelp] = (row.typicalCounts[typicalHelp] || 0) + 1;
+    };
+    (learners || []).forEach(function (learner) {
+      if (!learner || !Array.isArray(learner.sessions)) return;
+      var label = text(learner.label || NO_NAME, 60) || NO_NAME;
+      var hr = helpNeededReport(learner.sessions);
+      (hr && hr.skills || []).forEach(function (sk) { addSkill(label, sk.name, sk.items, sk.rightNoHelp, sk.typicalHelp); });
+      var cr = readAlongComprehensionReport(learner.sessions, openMarks);
+      (cr && cr.skills || []).forEach(function (sk) {
+        if (sk.skill && sk.skill !== 'comprehension') addSkill(label, sk.name + ' (Read-Along)', sk.items, sk.rightNoHelp, sk.typicalHelp);
+      });
+    });
+    return order.map(function (r) {
+      var topStep = '', topN = 0;
+      Object.keys(r.typicalCounts).forEach(function (k) { if (r.typicalCounts[k] > topN) { topN = r.typicalCounts[k]; topStep = k; } });
+      return {
+        name: r.name,
+        students: r.students,
+        rightNoHelp: r.rightNoHelp,
+        items: r.items,
+        mostCommonStep: topStep || 'None',
+        neededHelp: r.neededHelp.slice(),
+      };
+    });
+  }
+  function groupHelpNeededCsv(learners, openMarks) {
+    var rows = groupHelpNeededReport(learners, openMarks);
+    var header = ['skill', 'students', 'right_no_help', 'items', 'most_common_step', 'students_needing_help'];
+    var lines = [header.map(csvCell).join(',')];
+    rows.forEach(function (r) {
+      lines.push([
+        r.name, r.students, r.rightNoHelp, r.items, r.mostCommonStep,
+        r.neededHelp.join('; '),
+      ].map(csvCell).join(','));
+    });
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+
   var api = {
     VERSION: VERSION, FORMAT: FORMAT, BUNDLE_KIND: BUNDLE_KIND, BUNDLE_VERSION: BUNDLE_VERSION, MAX_BYTES: MAX_BYTES, MAX_FILES: MAX_FILES, MAX_ITEMS: MAX_ITEMS,
     MAX_SESSIONS: MAX_SESSIONS, MIN_GROUP: MIN_GROUP, MIN_GROUP_HALF: MIN_GROUP_HALF, NO_NAME: NO_NAME, COLUMNS: COLUMNS.slice(), PROBE_COLUMNS: PROBE_COLUMNS.slice(), SUMMARY_COLUMNS: SUMMARY_COLUMNS.slice(),
@@ -1397,10 +1878,12 @@
     VOCAB_STRANDS: VOCAB_STRANDS.map(function (row) { return row.slice(); }), VOCAB_ACTIVITIES: VOCAB_ACTIVITIES, VOCAB_MEASURES: VOCAB_MEASURES,
     SYMBOL_STRANDS: SYMBOL_STRANDS.map(function (row) { return row.slice(); }), SYMBOL_ACTIVITIES: SYMBOL_ACTIVITIES, SYMBOL_MEASURES: SYMBOL_MEASURES,
     READ_ALONG_STRANDS: READ_ALONG_STRANDS.map(function (row) { return row.slice(); }), READ_ALONG_ACTIVITIES: READ_ALONG_ACTIVITIES,
-    EXTENDED_ACTIVITIES: EXTENDED_ACTIVITIES, EXTENDED_MEASURES: EXTENDED_MEASURES, EXTENDED_MEASURE_UNITS: EXTENDED_MEASURE_UNITS,
+    EXTENDED_ACTIVITIES: EXTENDED_ACTIVITIES, EXTENDED_MEASURES: EXTENDED_MEASURES, EXTENDED_MEASURE_UNITS: EXTENDED_MEASURE_UNITS, EXTENDED_UNITS: EXTENDED_UNITS,
     MEASURE_UNITS: MEASURE_UNITS, REASONS: REASONS,
     read: read, refuse: refuse, parseCsv: parseCsv, readCsv: readCsv, readJson: readJson, finish: finish, fnv1a: fnv1a, sha256: sha256, stamp: stamp, sheetStamp: sheetStamp, csvCell: csvCell,
     labelKey: labelKey, looksAlike: looksAlike, pairKey: pairKey, middle: middle, addUp: addUp, learnerSeries: learnerSeries, wrongAnswers: wrongAnswers, checkMissedItems: checkMissedItems,
+    sameAnswerOf: sameAnswerOf, mazeCeilingOf: mazeCeilingOf, helpNeededReport: helpNeededReport, helpNeededCsv: helpNeededCsv, HELP_LEVEL_NAMES: HELP_LEVEL_NAMES,
+    readAlongComprehensionReport: readAlongComprehensionReport, readAlongComprehensionCsv: readAlongComprehensionCsv, groupHelpNeededReport: groupHelpNeededReport, groupHelpNeededCsv: groupHelpNeededCsv, openMarkKey: openMarkKey, cleanOpenMarks: cleanOpenMarks,
     summaryCsv: summaryCsv, makeBundle: makeBundle, readBundle: readBundle, cleanSession: cleanSession, unpackZip: unpackZip,
     dayText: dayText, cleanGoalDates: cleanGoalDates, cleanPaper: cleanPaper,
   };

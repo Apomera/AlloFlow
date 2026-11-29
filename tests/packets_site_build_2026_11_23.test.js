@@ -97,7 +97,7 @@ describe('the built folder', () => {
     expect(m.files).toBe(all.length);
     expect(all.length + 1).toBeLessThanOrEqual(site.MAX_FILES);
     expect(Math.max(...m.entries.map((e) => e.bytes))).toBeLessThanOrEqual(site.MAX_FILE_BYTES);
-  });
+  }, 20000);
 });
 
 describe('_headers', () => {

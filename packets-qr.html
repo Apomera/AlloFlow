@@ -33,6 +33,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -40,9 +42,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -74,7 +76,7 @@
       <li>Nothing is sent. This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.</li>
       <li>Reading a QR code happens in this tab. Where the browser has no QR reader of its own (Chrome and Edge on Windows, Safari on an iPad or iPhone, Firefox), the page uses jsQR, an open-source QR reader (Apache-2.0) kept on this site.</li>
       <li>The camera is never turned on unless you press <strong>Start camera</strong>. Video stays in memory in this tab and stops as soon as you press <strong>Stop camera</strong> or leave this page.</li>
-      <li>Nothing is kept in browser storage after you close this tab. If you press <strong>Open in Add up results</strong>, the results pass through this site's storage in this browser and are removed when <strong>Add up results</strong> reads them. If that page never opens, the copy stays in this browser until the next time a file is handed over.</li>
+      <li>Scanned student results stay in this tab only and are cleared when you close it. Your reusable browser Class Key is kept in this browser's local storage (IndexedDB) so you can turn on <strong>Show QR code at end</strong> in any maker without pasting keys; press <strong>Forget browser class key</strong> to remove it at any time. If you press <strong>Open in Add up results</strong>, the results pass through this site's storage in this browser and are removed when <strong>Add up results</strong> reads them. If that page never opens, the copy stays in this browser until the next time a file is handed over.</li>
       <li>Use a school-managed computer or tablet when collecting student results, and store any saved private key file in your private school folder.</li>
       <li>This page runs without AI. There are no cookies and nothing to sign in to.</li>
       <li>This page loads eleven files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-qr.css</code>), seven scripts (<code>packets-page.js</code>, <code>packets_qr_crypto.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_zip.js</code>, <code>packets_handoff.js</code>, <code>vendor/jsqr-1.4.0.js</code>, <code>packets-qr.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
@@ -90,19 +92,19 @@
 <main id="main" tabindex="-1" class="qr-page">
   <div class="wrap wrap-narrow">
     <h1>Collect by sealed QR</h1>
-    <p class="qr-lead">Collect results at your desk without students handing in files. At the end of a file the student shows a QR code. It is locked, so that only your key can read it.</p>
+    <p class="qr-lead">Collect results at your desk without students handing in files. Turn on <strong>Show QR code at end</strong> when making any file — this browser keeps your class key automatically, so you can open this page and scan right away.</p>
     <p class="note qr-device-note"><strong>School-managed devices only:</strong> Scan and hold student results on a school-managed laptop or tablet, not a personal phone. Each QR code is locked data (not a web link) and stays inside this tab.</p>
 
     <div class="qr-demo-bar">
       <button type="button" class="btn btn-text" id="demo-start">Try with sample sealed QRs</button>
-      <span class="hint">Makes a sample key and a real QR code for made-up students, so you can try unlocking, a wrong key and a changed code.</span>
+      <span class="hint">Makes a sample key and a real QR code for made-up students, so you can try scanning, unlocking, a wrong key and a changed code.</span>
     </div>
 
     <section id="demo-panel" class="qr-demo-card" aria-labelledby="demo-title" hidden>
       <div class="qr-demo-head">
         <div>
           <h2 id="demo-title">Sample sealed QR (made-up students)</h2>
-          <p class="hint">Point a phone camera at this QR code to see for yourself: it shows only scrambled text that starts with <code>AFQR1:</code>, never a web link and never a student name.</p>
+          <p class="hint">Built-in iPhone and Android cameras often ignore non-link QR codes because this code holds locked data starting with <code>AFQR1:</code>, never a web link and never a student name. To test real scanning, press <strong>Start camera</strong> below from another screen, or save this sample QR image and open it with <strong>Scan QR photo</strong>.</p>
         </div>
         <button type="button" class="btn btn-small" id="demo-close">Hide sample</button>
       </div>
@@ -115,6 +117,7 @@
           <p>These 3 sample results (BlueHeron7, OakLeaf4 and RiverStone2) were just locked in your browser with the sample key:</p>
           <div class="qr-actions">
             <button type="button" class="btn btn-primary" id="demo-unlock">Unlock all 3 sample codes</button>
+            <button type="button" class="btn" id="demo-download-png">Download sample QR (.png)</button>
             <button type="button" class="btn" id="demo-wrong-key">Try a wrong teacher key</button>
             <button type="button" class="btn" id="demo-tamper">Try a code with one letter changed</button>
           </div>
@@ -178,6 +181,7 @@
           <button type="button" class="btn btn-primary" id="save-key">Save private key (.json)</button>
           <button type="button" class="btn" id="load-key-again">Load another key</button>
           <button type="button" class="btn" id="clear-key">Clear key from tab</button>
+          <button type="button" class="btn" id="forget-browser-key" hidden>Forget key in this browser</button>
         </div>
         <p id="key-save-hint" class="hint">Save the private key file in your private teacher folder if you plan to scan results later or in a new tab. Closing this tab clears the key from memory.</p>
       </div>

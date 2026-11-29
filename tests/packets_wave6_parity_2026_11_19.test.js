@@ -334,7 +334,7 @@ describe('Item #4 — Picture the Sentence per-slot retry feedback hold + early 
     const tileOrder = f.lesson.blocks[0].items[0].tiles.map((t) => t.text);
     const tileIdx = (w) => tileOrder.indexOf(w);
     const tile = (w) => [...f.d.querySelectorAll('#app ul.choices button')][tileIdx(w)];
-    const slots = () => [...f.d.querySelectorAll('#app ul.slots button')];
+    const slots = () => [...f.d.querySelectorAll('#app ol.slots button')];
 
     // Before answering, tiles carry neutral numbered labels (no word giveaway).
     expect(tile('cat').getAttribute('aria-label')).toBe('Picture ' + (tileIdx('cat') + 1));
@@ -364,20 +364,24 @@ describe('Item #4 — Picture the Sentence per-slot retry feedback hold + early 
     expect(slots()[0].getAttribute('aria-label')).toContain('cat');
   });
 
-  it('clears retry marks automatically after the brief hold timer', async () => {
+  it('keeps retry marks persistent without a 1250ms auto-clear timer until learner clears or interacts', async () => {
     const f = openFile(makeSentenceFile(), { captureWaits: true });
     f.start();
     await wait(20);
     const tileOrder = f.lesson.blocks[0].items[0].tiles.map((t) => t.text);
     const tile = (w) => [...f.d.querySelectorAll('#app ul.choices button')][tileOrder.indexOf(w)];
-    const slots = () => [...f.d.querySelectorAll('#app ul.slots button')];
+    const slots = () => [...f.d.querySelectorAll('#app ol.slots button')];
     f.waits.length = 0;
     tile('sun').click();
     tile('dog').click();
     expect(slots()[0].getAttribute('data-retry-mark')).toBe('warn');
     expect(slots()[1].getAttribute('data-retry-mark')).toBe('ok');
-    expect(f.waits.some((ms) => ms >= 1100 && ms <= 1400)).toBe(true);
-    await wait(1350);
+    expect(f.waits.some((ms) => ms >= 1100 && ms <= 1400)).toBe(false);
+    await wait(50);
+    // Persistent retry marks stay visible until learner clears or taps again.
+    expect(slots()[0].getAttribute('data-retry-mark')).toBe('warn');
+    expect(slots()[1].getAttribute('data-retry-mark')).toBe('ok');
+    f.d.querySelector('#app [data-sm-clear]').click();
     expect(slots()[0].getAttribute('data-retry-mark')).toBeNull();
     expect(slots()[0].getAttribute('aria-label')).toContain('empty');
   });

@@ -4711,7 +4711,11 @@
             return false;
           }
         };
-        if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        if (window.StemLab && typeof window.StemLab.writeClipboard === 'function') {
+          Promise.resolve(window.StemLab.writeClipboard(url)).then(function () { finish(true); }, function () { finish(fallbackCopy()); });
+        } else if (typeof window.alloCopyText === 'function') {
+          Promise.resolve(window.alloCopyText(url)).then(function (ok) { finish(ok !== false ? true : fallbackCopy()); }, function () { finish(fallbackCopy()); });
+        } else if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           navigator.clipboard.writeText(url).then(function () { finish(true); }).catch(function () { finish(fallbackCopy()); });
         } else {
           finish(fallbackCopy());
@@ -5295,7 +5299,7 @@
         setTimeout(function() {
           var root = _stemDialogRef.current;
           var contentArea = root ? root.querySelector('[data-stem-scroll-region]') : null;
-          if (contentArea) contentArea.scrollTo({ top: 0, behavior: 'smooth' });
+          if (contentArea) contentArea.scrollTo({ top: 0, behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
         }, 50);
         if (typeof announceToSR === 'function') announceToSR('Opening ' + (label || _formatStemToolId(id)));
       }
@@ -7978,13 +7982,18 @@
                             report += '\n';
                           });
                           report += '\nStation: ' + _activeStation.name + ' | Tools: ' + _activeStation.tools.join(', ');
-                          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                            Promise.resolve(navigator.clipboard.writeText(report)).then(function() {
-                              if (addToast) addToast('\uD83D\uDCCB Report copied to clipboard!', 'success');
-                            }, function() {
-                              if (addToast) addToast('Could not copy to clipboard.', 'error');
-                            });
-                          }
+                          var _copyReportPromise = (window.StemLab && typeof window.StemLab.writeClipboard === 'function')
+                            ? Promise.resolve(window.StemLab.writeClipboard(report))
+                            : (typeof window.alloCopyText === 'function'
+                              ? Promise.resolve(window.alloCopyText(report)).then(function(ok) { if (ok === false) throw new Error('copy-failed'); })
+                              : (navigator.clipboard && typeof navigator.clipboard.writeText === 'function'
+                                ? Promise.resolve(navigator.clipboard.writeText(report))
+                                : Promise.reject(new Error('clipboard-unavailable'))));
+                          _copyReportPromise.then(function() {
+                            if (addToast) addToast('\uD83D\uDCCB Report copied to clipboard!', 'success');
+                          }, function() {
+                            if (addToast) addToast('Could not copy to clipboard.', 'error');
+                          });
                         },
                         className: "text-xs text-green-700 hover:text-green-900 underline font-bold"
                       }, "\uD83D\uDCCB Copy Report"),

@@ -85,6 +85,39 @@ function getStudentJoinThemeStyles(themeContext = {}) {
   };
 }
 
+const _STUDENT_JOIN_PANEL_A11Y_CSS = `
+[data-student-join-panel="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-student-join-panel="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-student-join-panel="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-student-join-panel="true"],
+  [data-student-join-panel="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+function _ensureStudentJoinPanelA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-student-join-panel-a11y-css')) return;
+  const s = document.createElement('style');
+  s.id = 'allo-student-join-panel-a11y-css';
+  s.textContent = _STUDENT_JOIN_PANEL_A11Y_CSS;
+  document.head.appendChild(s);
+}
+
 function StudentJoinPanel({
   appId,
   handleSetIsJoinPanelExpandedToFalse,
@@ -117,6 +150,7 @@ function StudentJoinPanel({
   const collapsedBtnRef = React.useRef(null);
   const prevExpandedRef = React.useRef(isJoinPanelExpanded);
   React.useEffect(() => {
+    _ensureStudentJoinPanelA11yCss();
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
   }, []);
@@ -168,6 +202,7 @@ function StudentJoinPanel({
 
   return (
     <div
+      data-student-join-panel="true"
       className={cx(styles.panel, 'rounded-3xl shadow-xl mb-4 shrink-0 animate-in slide-in-from-left-4 motion-reduce:animate-none duration-500 overflow-hidden transition-all motion-reduce:transition-none', isJoinPanelExpanded ? 'p-6' : 'p-2')}
       role="region"
       aria-labelledby={isJoinPanelExpanded ? titleId : collapsedTitleId}
@@ -211,8 +246,8 @@ function StudentJoinPanel({
                 value={joinCodeInput}
                 onChange={(e) => setJoinCodeInput(normalizeJoinCode(e.target.value))}
                 onKeyDown={(e) => {
-                  if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
-                  if (e.key === 'Enter' && canJoin) {
+                  if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                  if (e.key === 'Enter' && !e.shiftKey && canJoin) {
                     e.preventDefault();
                     triggerJoin();
                   } else if (e.key === 'Escape') {
@@ -235,7 +270,7 @@ function StudentJoinPanel({
                   title={tx('session.clear_code', 'Clear join code')}
                   className={cx('absolute right-1.5 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-base font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}
                 >
-                  ×
+                  <span aria-hidden="true">×</span>
                 </button>
               )}
             </div>

@@ -1405,6 +1405,49 @@ window.SelHub = window.SelHub || {
       // RENDER
       // ═══════════════════════════════════════
 
+      var _rcBuildSummary = function() {
+        var agreements = Array.isArray(d.customAgreements) ? d.customAgreements : [];
+        var reflections = Array.isArray(d.reflections) ? d.reflections : [];
+        var lines = [
+          'Restorative Circle — Session Summary',
+          'Current tab: ' + tab + (selectedCircleType ? (' | Circle type: ' + selectedCircleType) : ''),
+          'Custom agreements: ' + agreements.length + ' | Reflections: ' + reflections.length
+        ];
+        if (d.circleNotes && String(d.circleNotes).trim()) lines.push('', 'NOTES:', String(d.circleNotes).trim());
+        return lines.join('\n');
+      };
+      var _rcToast = typeof addToast === 'function' ? addToast : function() {};
+      var _rcSpeak = function() {
+        var clean = _rcBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _rcToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _rcCopy = function() {
+        var body = _rcBuildSummary();
+        var okFn = function() { _rcToast('Circle summary copied to clipboard', 'success'); announceRC('Circle summary copied to clipboard.'); };
+        var errFn = function() { _rcToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _rcDownload = function() {
+        try {
+          var blob = new Blob([_rcBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-restorative-circle.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          _rcToast('Downloaded sel-restorative-circle.txt', 'success'); announceRC('Circle summary downloaded.');
+        } catch (_) { _rcToast('Could not download file', 'warning'); }
+      };
+      var _rcUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _rcBd('#475569'), background: _rcBg('#1e293b'), color: _rcFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+
       return h('div', { 'data-sel-tool-shell': 'restorativeCircle', className: 'selh-restorative space-y-4 animate-in fade-in duration-200' },
           h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap' } }, (typeof d._srMsg === 'string' ? d._srMsg : '')),
 
@@ -1422,6 +1465,11 @@ window.SelHub = window.SelHub || {
         ),
 
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('restorativeCircle', h, ctx) : null),
+        h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export Restorative Circle summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' } },
+          h('button', { type: 'button', onClick: _rcSpeak, style: _rcUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _rcCopy, style: _rcUdlBtn }, '📋 Copy summary'),
+          h('button', { type: 'button', onClick: _rcDownload, style: _rcUdlBtn }, '⬇ Download .txt')
+        ),
         (rcTs && tab !== 'rehearse') ? rcTs.renderJump({ onOpen: function() { updMulti({ tab: 'rehearse', spId: '', rcRpRole: '' }); } }) : null,
         // ── Tab Navigation ──
         h('div', { role: 'tablist', 'aria-label': 'Restorative Circle tabs', className: 'flex flex-wrap gap-1 bg-amber-50 rounded-xl p-1 border border-amber-200' },

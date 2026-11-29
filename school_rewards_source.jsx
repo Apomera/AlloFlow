@@ -593,13 +593,13 @@ function srMarkHandedOff(ids, fileId, now) {
   const handoff = srReadHandoff();
   Object.keys(handoff.ids).forEach((id) => { if (!(Number(handoff.ids[id]) > now - SR_HANDOFF_KEEP_MS)) delete handoff.ids[id]; });
   ids.forEach((id) => { handoff.ids[id] = now; });
-  localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: { fileId, ids: ids.slice(), at: now } }));
+  try { localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: { fileId, ids: ids.slice(), at: now } })); } catch (_) {}
 }
 function srUndoLastHandoff() {
   const handoff = srReadHandoff();
   if (!handoff.last) return 0;
   handoff.last.ids.forEach((id) => { delete handoff.ids[id]; });
-  localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: null }));
+  try { localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: null })); } catch (_) {}
   return handoff.last.ids.length;
 }
 

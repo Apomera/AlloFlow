@@ -8214,6 +8214,14 @@ function projectStudentGuideData(data, mode) {
           .alloflow-anno-confirm-cancel { background: #ffffff; color: #1e293b; border: 1px solid #64748b; }
           .alloflow-anno-confirm-delete { background: #b91c1c; color: #ffffff; border: 1px solid #991b1b; }
           .alloflow-anno-confirm-btn:focus-visible { outline: 3px solid #4338ca; outline-offset: 3px; }
+          button, a, summary, input, select, textarea, label, .alloflow-rt-btn, .alloflow-anno-pill, .alloflow-anno-item-body, .alloflow-anno-confirm-btn { touch-action: manipulation; }
+          @media (forced-colors: active) {
+            .alloflow-anno-sb, .alloflow-note-popover, .alloflow-anno-confirm { border: 2px solid CanvasText !important; }
+            :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+          }
           @media print { .alloflow-anno-sb, .alloflow-anno-confirm-backdrop, .alloflow-export-notice { display: none !important; } }
 
           /* ─── Sidebar dark/sepia/HC overrides ─── */
@@ -9205,7 +9213,7 @@ function projectStudentGuideData(data, mode) {
                   resolve(value);
                 }
                 function onKeyDown(event) {
-                  if (event.isComposing || event.keyCode === 229) return;
+                  if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                   if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(null); return; }
                   if (event.key !== 'Tab') return;
                   var focusable = Array.prototype.slice.call(dialog.querySelectorAll('button:not([disabled]), input:not([disabled])'));
@@ -10489,6 +10497,7 @@ function projectStudentGuideData(data, mode) {
               } catch (e) {}
             }
             document.addEventListener('keydown', function (e) {
+              if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
               if (e.key === 'Escape' && notePopoverEl) {
                 e.preventDefault();
                 closeNotePopover(true);
@@ -11388,7 +11397,7 @@ function projectStudentGuideData(data, mode) {
                 // scrollable host like the in-app version).
                 var hostRect = targetHost.getBoundingClientRect();
                 var targetY = hostRect.top + window.scrollY + fy - window.innerHeight * 0.30;
-                try { window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' }); }
+                try { window.scrollTo({ top: Math.max(0, targetY), behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); }
                 catch (e) { window.scrollTo(0, Math.max(0, targetY)); }
               }
               try {
@@ -11538,7 +11547,7 @@ function projectStudentGuideData(data, mode) {
                   resolve(accepted === true);
                 }
                 function onKeyDown(event) {
-                  if (event.isComposing || event.keyCode === 229) return;
+                  if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                   if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(false); return; }
                   if (event.key !== 'Tab') return;
                   if (!dialog.contains(document.activeElement)) { event.preventDefault(); (event.shiftKey ? confirm : cancel).focus(); return; }
@@ -12126,6 +12135,7 @@ function projectStudentGuideData(data, mode) {
                         }
                     });
                     document.addEventListener('keydown', function(e) {
+                        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                         if (e.key !== 'Enter' && e.key !== ' ') return;
                         var el = e.target;
                         var cornellCell = el && el.closest && el.closest('.alloflow-cornell-table.alloflow-cornell-folded td.alloflow-note-cell');
@@ -13064,6 +13074,7 @@ function projectStudentGuideData(data, mode) {
                             };
                             s.addEventListener('click', pick);
                             s.addEventListener('keydown', function(e) {
+                                if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
                             });
                         };
@@ -13317,6 +13328,7 @@ function projectStudentGuideData(data, mode) {
                         } else {
                             s.addEventListener('click', toggle);
                             s.addEventListener('keydown', function(e) {
+                                if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
                             });
                         }
@@ -13424,7 +13436,7 @@ function projectStudentGuideData(data, mode) {
                     if (saveJumpBtn && targetSave) {
                         saveJumpBtn.hidden = false;
                         saveJumpBtn.addEventListener('click', function () {
-                            try { targetSave.scrollIntoView({ behavior: 'smooth', block: 'center' }); targetSave.focus(); } catch (e) { targetSave.focus(); }
+                            try { targetSave.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); targetSave.focus(); } catch (e) { targetSave.focus(); }
                         });
                     }
                     var studentWraps = Array.prototype.slice.call(document.querySelectorAll('#main-export-content .alloflow-resource-wrap')).filter(function (w) { return !w.closest('.teacher-view'); });
@@ -13499,7 +13511,7 @@ function projectStudentGuideData(data, mode) {
                             var foundIdx = studentWraps.findIndex(function (w) { return w.getAttribute('data-alloflow-resource-id') === targetId; });
                             if (stepOn && foundIdx >= 0) applyStep(true, foundIdx);
                             var targetEl = document.getElementById(targetId) || (foundIdx >= 0 ? studentWraps[foundIdx] : null);
-                            if (targetEl) { try { targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { targetEl.scrollIntoView(); } }
+                            if (targetEl) { try { targetEl.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); } catch (e) { targetEl.scrollIntoView(); } }
                         });
                     }
                     var _printSavedHud = null;
@@ -13578,6 +13590,7 @@ function projectStudentGuideData(data, mode) {
                         if (termPopover && !termPopover.hidden && (!e.target || !termPopover.contains(e.target))) closePopover(false);
                     });
                     document.addEventListener('keydown', function (e) {
+                        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                         if (e.key === 'Escape' && termPopover && !termPopover.hidden) { e.preventDefault(); closePopover(true); }
                     });
                 })();

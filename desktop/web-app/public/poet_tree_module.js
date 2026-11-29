@@ -2324,7 +2324,18 @@ if (typeof window === 'undefined') return;
     }, [onCallGemini, rhymeQuery]);
 
     var copyRhyme = useCallback(function (word) {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        Promise.resolve(window.alloCopyText(word)).then(function (ok) {
+          if (ok !== false) {
+            addToast && addToast('"' + word + _alloF2T("poet_tree.ui.copied_to_clipboard", "\" copied to clipboard."), 'success');
+            announcePT('Copied ' + word + ' to clipboard.');
+          } else {
+            addToast && addToast(tr('Copy failed — long-press the word instead.'), 'info');
+          }
+        }, function () {
+          addToast && addToast(tr('Copy failed — long-press the word instead.'), 'info');
+        });
+      } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         Promise.resolve(navigator.clipboard.writeText(word)).then(function () {
           addToast && addToast('"' + word + _alloF2T("poet_tree.ui.copied_to_clipboard", "\" copied to clipboard."), 'success');
           announcePT('Copied ' + word + ' to clipboard.');
@@ -4311,7 +4322,7 @@ if (typeof window === 'undefined') return;
                     'aria-label': tr('Replace your poem with this rewrite'),
                     style: { padding: '6px 14px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, fontSize: '12px', cursor: 'pointer' }
                   }, '✓ Replace mine'),
-                  e('button', { type: 'button', onClick: function () { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(rewriteResult.poem)).then(function () { addToast && addToast(tr('Rewrite copied to clipboard.'), 'success'); }, function () {}); } },
+                  e('button', { type: 'button', onClick: function () { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(rewriteResult.poem)).then(function (ok) { if (ok !== false) addToast && addToast(tr('Rewrite copied to clipboard.'), 'success'); }, function () {}); } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(rewriteResult.poem)).then(function () { addToast && addToast(tr('Rewrite copied to clipboard.'), 'success'); }, function () {}); } },
                     'aria-label': tr('Copy rewrite to clipboard'),
                     style: { padding: '6px 14px', background: '#fff', color: '#581c87', border: '1px solid #c4b5fd', borderRadius: '6px', fontWeight: 700, fontSize: '12px', cursor: 'pointer' }
                   }, '📋 Copy'),
@@ -4423,7 +4434,7 @@ if (typeof window === 'undefined') return;
                   ),
                   dailyPrompt && e('div', { role: 'region', 'aria-live': 'polite', style: { background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', color: '#78350f', fontFamily: 'Georgia, serif', fontStyle: 'italic', lineHeight: 1.5 } },
                     '"' + dailyPrompt + '"',
-                    e('button', { type: 'button', onClick: function () { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(dailyPrompt)).then(function () { addToast && addToast(tr('Prompt copied.'), 'success'); }, function () {}); } },
+                    e('button', { type: 'button', onClick: function () { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(dailyPrompt)).then(function (ok) { if (ok !== false) addToast && addToast(tr('Prompt copied.'), 'success'); }, function () {}); } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(dailyPrompt)).then(function () { addToast && addToast(tr('Prompt copied.'), 'success'); }, function () {}); } },
                       'aria-label': tr('Copy prompt to clipboard'),
                       style: { marginLeft: '8px', padding: '2px 8px', background: 'transparent', border: '1px solid #fcd34d', color: '#78350f', borderRadius: '4px', fontSize: '10px', fontWeight: 700, cursor: 'pointer', verticalAlign: 'middle' }
                     }, '📋 copy')

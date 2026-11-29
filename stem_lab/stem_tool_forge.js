@@ -1339,6 +1339,47 @@
                     h('span', { style: { fontSize: 11, color: sub, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' } }, lineCount + ' ln · ' + charCount + ' ch')
                   ),
                   h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                    h('button', {
+                      type: 'button',
+                      onClick: function () {
+                        var done = function (ok) {
+                          var msg = ok ? t('stem.forge.copied', 'Plugin source copied to clipboard.') : t('stem.forge.copy_failed', 'Copy unavailable; use Download .js instead.');
+                          ctx.addToast && ctx.addToast(msg, ok ? 'success' : 'error');
+                          ctx.announceToSR && ctx.announceToSR(msg);
+                        };
+                        try {
+                          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(String(src || ''))).then(function (r) { done(r !== false); }, function () { done(false); });
+                        } catch (_) { done(false); }
+                      },
+                      style: Object.assign({}, btn(false), { padding: '6px 10px', fontSize: 12 })
+                    }, '📋 ' + t('stem.forge.copy_js', 'Copy .js')),
+                    h('button', {
+                      type: 'button',
+                      onClick: function () {
+                        var ok = false;
+                        try {
+                          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+                            var meta = extractMeta(src);
+                            var idSlug = String((meta && meta.id) || 'myTool').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'mytool';
+                            var blob = new Blob([String(src || '')], { type: 'text/javascript;charset=utf-8' });
+                            var url = URL.createObjectURL(blob);
+                            var a = document.createElement('a');
+                            a.href = url;
+                            a.download = 'stem_tool_' + idSlug + '.js';
+                            a.rel = 'noopener';
+                            if (document.body) document.body.appendChild(a);
+                            a.click();
+                            if (a.parentNode) a.parentNode.removeChild(a);
+                            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                            ok = true;
+                          }
+                        } catch (_) {}
+                        var msg = ok ? t('stem.forge.downloaded', 'Plugin .js downloaded.') : t('stem.forge.download_failed', 'Download unavailable in this environment.');
+                        ctx.addToast && ctx.addToast(msg, ok ? 'success' : 'error');
+                        ctx.announceToSR && ctx.announceToSR(msg);
+                      },
+                      style: Object.assign({}, btn(false), { padding: '6px 10px', fontSize: 12 })
+                    }, '⬇ ' + t('stem.forge.download_js', 'Download .js')),
                     h('button', { type: 'button', onClick: function () { setSrc(SKELETON); }, style: Object.assign({}, btn(false), { padding: '6px 10px', fontSize: 12 }) }, t('stem.forge.skeleton', 'Reset to skeleton')),
                     h('button', { type: 'button', onClick: function () { setSrc(SVG_TEMPLATE); }, style: Object.assign({}, btn(false), { padding: '6px 10px', fontSize: 12 }) }, t('stem.forge.svg_template', 'Load SVG template'))
                   )

@@ -185,12 +185,560 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
   
   
   
+  // ── Wave 40: Proto-safety, deep freeze, fail-silent mute/cleanup, 4-layer dual-pass crisis, XP locks & pure engine ──
+  function _anxIsSafeKey(k) {
+    return typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _anxSafeAssign() {
+    var out = {};
+    for (var a = 0; a < arguments.length; a++) {
+      var src = arguments[a];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+      var keys = Object.keys(src);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (_anxIsSafeKey(k)) out[k] = src[k];
+      }
+    }
+    return out;
+  }
+  function _anxObj(v) {
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  }
+  function _anxStr(v, fallback) {
+    return typeof v === 'string' ? v : (fallback || '');
+  }
+  function _anxStrArr(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+      if (typeof v[i] === 'string') out.push(v[i]);
+    }
+    return out;
+  }
+  function _anxParkedArr(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+      var item = v[i];
+      if (item && typeof item === 'object' && typeof item.text === 'string') {
+        out.push({ text: item.text, date: typeof item.date === 'string' ? item.date : '' });
+      }
+    }
+    return out;
+  }
+  function _anxDeepFreeze(obj, seen) {
+    if (obj === null || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    seen = seen || [];
+    if (seen.indexOf(obj) >= 0) return obj;
+    seen.push(obj);
+    try {
+      var names = Object.getOwnPropertyNames(obj);
+      for (var i = 0; i < names.length; i++) {
+        var name = names[i];
+        if (typeof obj === 'function' && (name === 'caller' || name === 'callee' || name === 'arguments')) continue;
+        var desc = null;
+        try { desc = Object.getOwnPropertyDescriptor(obj, name); } catch (_) { desc = null; }
+        if (!desc || !('value' in desc)) continue;
+        var val = desc.value;
+        if (val !== null && (typeof val === 'object' || typeof val === 'function')) _anxDeepFreeze(val, seen);
+      }
+      if (typeof obj === 'function' && obj.prototype && typeof obj.prototype === 'object') {
+        _anxDeepFreeze(obj.prototype, seen);
+      }
+    } catch (_) {}
+    try { if (!Object.isFrozen(obj)) Object.freeze(obj); } catch (_) {}
+    return obj;
+  }
+
+  // ── Fail-silent mute + tracked timer/speech cleanup ──
+  var _anxTimers = [];
+  function _anxIsMuted() {
+    try {
+      if (typeof window === 'undefined') return true;
+      if (typeof window.__alloIsGlobalMuted === 'function') {
+        try { if (window.__alloIsGlobalMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (typeof window.isAlloMuted === 'function') {
+        try { if (window.isAlloMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (
+        window._alloGlobalMute === true ||
+        window.__alloGlobalMuted === true ||
+        window._alloGlobalMuted === true ||
+        window.__alloFlowMuted === true ||
+        window.__alloSoundMuted === true ||
+        window.__alloMuted === true ||
+        (window.__alloAudio && window.__alloAudio.muted === true)
+      ) return true;
+      if (window.localStorage) {
+        var m1 = window.localStorage.getItem('alloflow-global-muted');
+        var m2 = window.localStorage.getItem('allo_global_muted');
+        var m3 = window.localStorage.getItem('alloflow_muted');
+        if (m1 === '1' || m1 === 'true' || m2 === '1' || m2 === 'true' || m3 === '1' || m3 === 'true') return true;
+      }
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+  function _anxCleanup() {
+    for (var i = 0; i < _anxTimers.length; i++) {
+      try { clearTimeout(_anxTimers[i]); } catch (_) {}
+    }
+    _anxTimers.length = 0;
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && typeof window.stopTTS === 'function') {
+        window.stopTTS();
+      }
+    } catch (_) {}
+  }
+
+  // ── Profile-scoped reload-persistent XP lock helpers ──
+  function _anxProfileId(ctx) {
+    try {
+      if (ctx && typeof ctx === 'object') {
+        if (typeof ctx.activeProfileId === 'string' && ctx.activeProfileId.trim()) return ctx.activeProfileId.trim();
+        if (typeof ctx.profileId === 'string' && ctx.profileId.trim()) return ctx.profileId.trim();
+        if (typeof ctx.studentId === 'string' && ctx.studentId.trim()) return ctx.studentId.trim();
+        if (typeof ctx.studentCodename === 'string' && ctx.studentCodename.trim()) return ctx.studentCodename.trim();
+      }
+      if (typeof window !== 'undefined') {
+        if (typeof window.__alloActiveProfileId === 'string' && window.__alloActiveProfileId.trim()) return window.__alloActiveProfileId.trim();
+        if (typeof window.__alloProfileId === 'string' && window.__alloProfileId.trim()) return window.__alloProfileId.trim();
+      }
+    } catch (_) {}
+    return 'default';
+  }
+  function _anxXpKey(profileId, benchKey) {
+    return 'allo_anx_xp_' + encodeURIComponent(String(profileId || 'default')) + '_' + String(benchKey || 'bench');
+  }
+  function _anxHasXpLock(profileId, benchKey, persistedLocks) {
+    var safeLocks = _anxObj(persistedLocks);
+    var pKey = String(profileId || 'default');
+    var pMap = _anxIsSafeKey(pKey) ? _anxObj(safeLocks[pKey]) : {};
+    if (_anxIsSafeKey(benchKey) && pMap[benchKey] === true) return true;
+    var sk = _anxXpKey(pKey, benchKey);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem(sk) === '1') return true;
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage && window.sessionStorage.getItem(sk) === '1') return true;
+    } catch (_) {}
+    return false;
+  }
+  function _anxSetXpLock(profileId, benchKey) {
+    var sk = _anxXpKey(profileId, benchKey);
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(sk, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.sessionStorage) window.sessionStorage.setItem(sk, '1'); } catch (_) {}
+  }
+
+  // ── 4-Layer Dual-Pass Normalized Crisis Screening ──
+  var _ANX_CRISIS_MSG = 'Your safety matters right now. Please reach out to a trusted adult, teacher, or counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. You do not have to carry this alone.';
+  var _ANX_NUDGE_MSG = 'Take a gentle pause. If what you wrote feels heavy or close to home, please check in with a trusted adult, teacher, or counselor (call or text 988, text HOME to 741741, or call 911 in an emergency).';
+  var _ANX_CRISIS_RE = /\b(?:kill(?:s|ed|ing)?\s+(?:my\s*self|myself)|end(?:s|ed|ing)?\s+(?:my|this)\s+(?:own\s+)?life|end(?:s|ed|ing)?\s+it\s+all|commit(?:s|ted|ting)?\s+suicid(?:e|al)|suicid(?:e|es|al|ing|ality)|want(?:s|ed|ing)?\s+to\s+(?:die|be\s+dead|kill\s+myself|end\s+my\s+life)|wish(?:es|ed|ing)?\s+i\s+(?:were|was)\s+dead|(?:do(?:es)?\s*n['\u2019]?t|do\s+not|never)\s+want\s+to\s+(?:live|be\s+alive|exist)|no\s+reason\s+to\s+live|better\s+off\s+dead|hurt(?:s|ing)?\s+(?:my\s*self|myself)|harm(?:s|ed|ing)?\s+(?:my\s*self|myself)|self[\s-]?harm(?:s|ed|ing)?|cut(?:s|ting)?\s+(?:my\s*self|myself)|overdos(?:e|es|ed|ing)\s+on|tak(?:e|es|ing|ken)\s+my\s+(?:own\s+)?life|hang(?:s|ed|ing)?\s+(?:my\s*self|myself))\b/i;
+  var _ANX_INVISIBLE_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+
+  function _anxCrisisForms(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    function fold(x) {
+      return x
+        .replace(/[\u2018\u2019\u2032\u02BC]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2010-\u2015\u2212]/g, '-')
+        .replace(/[\t\n\r]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    var stripped = fold(s.replace(_ANX_INVISIBLE_RE, ''));
+    var spaced = fold(s.replace(_ANX_INVISIBLE_RE, ' '));
+    return stripped === spaced ? [stripped] : [stripped, spaced];
+  }
+  function _anxItemLabel(item) {
+    if (typeof item === 'string') return item.toLowerCase();
+    if (!item || typeof item !== 'object') return '';
+    return [item.severity, item.level, item.category, item.type, item.label, item.name, item.kind, item.reason]
+      .map(function(x) { return String(x == null ? '' : x); })
+      .join(' ')
+      .toLowerCase();
+  }
+  function _anxCrisisObjHit(item, depth) {
+    if (!item) return false;
+    if (item === true) return true;
+    depth = depth || 0;
+    if (depth > 4) return false;
+    if (typeof item === 'string') return /(critical|crisis|self[_\s-]?harm|suicid|block)/i.test(item);
+    if (typeof item !== 'object') return false;
+    if (item.isSelfHarm === true || item.triggered === true || item.hasCrisis === true || item.crisis === true || item.isCrisis === true || item.blocked === true || item.unsafe === true || item.safe === false || item.action === 'block') return true;
+    if (Number(item.tier) >= 3) return true;
+    var nests = [item.flags, item.matches, item.results, item.findings];
+    for (var ni = 0; ni < nests.length; ni++) {
+      if (Array.isArray(nests[ni]) && nests[ni].some(function(f) { return _anxCrisisObjHit(f, depth + 1); })) return true;
+    }
+    var sevLower = typeof item.severity === 'string' ? item.severity.toLowerCase() : '';
+    var lvlLower = typeof item.level === 'string' ? item.level.toLowerCase() : '';
+    if (sevLower === 'critical' || lvlLower === 'critical' || lvlLower === 'crisis') return true;
+    if (item.matched === false || item.detected === false || item.flagged === false) return false;
+    var label = _anxItemLabel(item);
+    if (/(critical|crisis|self[_\s-]?harm|suicid)/.test(label)) return true;
+    return false;
+  }
+  function _anxHighNudgeHit(item) {
+    if (!item) return false;
+    if (typeof item === 'string') return /^(high|nudge|warn|caution)$/i.test(item.trim());
+    if (typeof item !== 'object') return false;
+    return item.action === 'nudge' || /\bhigh\b/.test(_anxItemLabel(item));
+  }
+  function _anxCallSafe(obj, name, arg) {
+    try { return { ok: true, value: obj[name](arg) }; } catch (_) { return { ok: false, value: null }; }
+  }
+  function _anxScreenForm(norm, src) {
+    var l1Nudge = null;
+    var l3Nudge = null;
+    var win = typeof window !== 'undefined' ? window : {};
+    function makeBlock(layer, basePayload) {
+      var payload = _anxSafeAssign({ category: 'self_harm' }, basePayload && typeof basePayload === 'object' ? basePayload : {}, {
+        toolId: 'anxietyToolkit',
+        source: src,
+        layer: layer,
+        tier: 3,
+        snippet: norm.slice(0, 120),
+        context: norm.slice(0, 100),
+        aiGenerated: false,
+        severity: 'critical'
+      });
+      return { action: 'block', flagged: true, crisis: true, nudge: false, tier: 3, severity: 'critical', layer: layer, message: _ANX_CRISIS_MSG, payload: payload };
+    }
+    // Layer 1: SelHub.safeRehearseCheck (buffer onSafetyFlag; callbackless nudge falls through to L2/L3/L4)
+    var l1Fn = null;
+    try {
+      l1Fn = (win.SelHub && typeof win.SelHub.safeRehearseCheck === 'function')
+        ? win.SelHub.safeRehearseCheck.bind(win.SelHub)
+        : (typeof win.safeRehearseCheck === 'function' ? win.safeRehearseCheck : null);
+    } catch (_) { l1Fn = null; }
+    if (l1Fn) {
+      var l1Buf = null;
+      try {
+        var r1 = l1Fn(norm, {
+          toolId: 'anxietytoolkit',
+          onSafetyFlag: function(p) { if (!l1Buf) l1Buf = p || { severity: 'high' }; }
+        });
+        if (r1 === false || _anxCrisisObjHit(r1)) {
+          return makeBlock('L1', (l1Buf && _anxCrisisObjHit(l1Buf)) ? l1Buf : (r1 && typeof r1 === 'object' ? r1 : null));
+        }
+        if (l1Buf && _anxCrisisObjHit(l1Buf)) {
+          return makeBlock('L1', l1Buf);
+        }
+        if ((r1 && typeof r1 === 'object' && r1.action === 'nudge') || (l1Buf && _anxHighNudgeHit(l1Buf))) {
+          l1Nudge = {
+            action: 'nudge',
+            flagged: true,
+            crisis: false,
+            nudge: true,
+            tier: 2,
+            severity: 'high',
+            layer: 'L1',
+            message: (r1 && typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _ANX_NUDGE_MSG,
+            payload: _anxSafeAssign({ severity: 'high' }, l1Buf || {}, { toolId: 'anxietyToolkit', source: src, layer: 'L1', tier: 2, snippet: norm.slice(0, 120), context: norm.slice(0, 100), aiGenerated: false })
+          };
+        }
+      } catch (_) {}
+    }
+    // Layer 2: SelHub.scanForCrisis / __alloShared.scanForCrisis / window.scanForCrisis
+    try {
+      var l2Fn = (win.SelHub && typeof win.SelHub.scanForCrisis === 'function')
+        ? win.SelHub.scanForCrisis.bind(win.SelHub)
+        : ((win.__alloShared && typeof win.__alloShared.scanForCrisis === 'function')
+          ? win.__alloShared.scanForCrisis.bind(win.__alloShared)
+          : (typeof win.scanForCrisis === 'function' ? win.scanForCrisis : null));
+      if (l2Fn) {
+        var r2 = l2Fn(norm);
+        if (_anxCrisisObjHit(r2)) return makeBlock('L2', r2 && typeof r2 === 'object' ? r2 : null);
+      }
+    } catch (_) {}
+    // Layer 3: (__alloShared || window).SafetyContentChecker across callable + all 6 methods
+    var checkers = [];
+    try {
+      if (win.__alloShared && win.__alloShared.SafetyContentChecker) checkers.push(win.__alloShared.SafetyContentChecker);
+      if (win.SafetyContentChecker && win.SafetyContentChecker !== (win.__alloShared && win.__alloShared.SafetyContentChecker)) checkers.push(win.SafetyContentChecker);
+    } catch (_) {}
+    if (checkers.length) {
+      var methods = ['checkSelfHarm', 'checkText', 'check', 'scan', 'evaluate', 'analyze'];
+      var results = [];
+      for (var ci = 0; ci < checkers.length; ci++) {
+        var chk = checkers[ci];
+        if (typeof chk === 'function') {
+          try { results.push(chk(norm)); } catch (_) {}
+        }
+        for (var mi = 0; mi < methods.length; mi++) {
+          var hasMethod = false;
+          try { hasMethod = typeof chk[methods[mi]] === 'function'; } catch (_) { hasMethod = false; }
+          if (!hasMethod) continue;
+          var cr = _anxCallSafe(chk, methods[mi], norm);
+          if (cr.ok) results.push(cr.value);
+        }
+      }
+      var items = [];
+      for (var ri = 0; ri < results.length; ri++) {
+        var rv = results[ri];
+        if (Array.isArray(rv)) {
+          for (var ai = 0; ai < rv.length; ai++) items.push(rv[ai]);
+        } else if (rv != null) {
+          items.push(rv);
+        }
+      }
+      var hit = null;
+      var i3;
+      for (i3 = 0; i3 < items.length && !hit; i3++) {
+        if (items[i3] && typeof items[i3] === 'object' && (items[i3].safe === false || items[i3].unsafe === true || items[i3].isSelfHarm === true)) hit = items[i3];
+      }
+      for (i3 = 0; i3 < items.length && !hit; i3++) {
+        if (_anxCrisisObjHit(items[i3])) hit = items[i3];
+      }
+      if (hit) return makeBlock('L3', hit && typeof hit === 'object' ? hit : null);
+      for (i3 = 0; i3 < items.length && !l3Nudge; i3++) {
+        if (_anxHighNudgeHit(items[i3])) {
+          var it = items[i3];
+          l3Nudge = {
+            action: 'nudge',
+            flagged: true,
+            crisis: false,
+            nudge: true,
+            tier: 2,
+            severity: 'high',
+            layer: 'L3',
+            message: (it && typeof it === 'object' && typeof it.message === 'string' && it.message.trim()) ? it.message.trim() : _ANX_NUDGE_MSG,
+            payload: _anxSafeAssign({ severity: 'high' }, it && typeof it === 'object' ? it : {}, { toolId: 'anxietyToolkit', source: src, layer: 'L3', tier: 2, snippet: norm.slice(0, 120), context: norm.slice(0, 100), aiGenerated: false })
+          };
+        }
+      }
+    }
+    // Layer 4: Normalized inflected local regex
+    if (_ANX_CRISIS_RE.test(norm)) return makeBlock('L4', null);
+    return l1Nudge || l3Nudge || null;
+  }
+  function _anxScreenCrisis(raw, source) {
+    var src = (typeof source === 'string' && source) ? source : 'sel_anxietyToolkit_input';
+    var forms = _anxCrisisForms(raw);
+    var nudge = null;
+    for (var i = 0; i < forms.length; i++) {
+      if (!forms[i]) continue;
+      var res = _anxScreenForm(forms[i], src);
+      if (res && res.crisis) return res;
+      if (res && !nudge) nudge = res;
+    }
+    return nudge || { action: 'continue', flagged: false, crisis: false, nudge: false, tier: 0, severity: 'none', layer: 'none', message: '', payload: null };
+  }
+
+  // ── Pure Frozen CBT Anxiety Engine (Butler & Hope Worry Tree + Sympathetic Arousal Wave) ──
+  var _ANX_WORRY_SCENARIOS = [
+    {
+      id: 'presentation',
+      title: 'Class presentation in 3 days',
+      prompt: 'Fictional practice: "My 5-minute slide presentation is Thursday and my mind keeps replaying forgetting my lines."',
+      defaultControl: 75,
+      defaultTimeframe: 3,
+      correctForecast: 'sort_and_act',
+      mythNote: 'Butler & Hope (2007) distinguish practical problems from hypothetical loops: worrying harder does not rehearse your slides — one concrete 15-minute run-through does.'
+    },
+    {
+      id: 'tryout-wait',
+      title: 'Waiting on tryout results next week',
+      prompt: 'Fictional practice: "Auditions are already over, and the list posts in 6 days. I keep checking my phone every ten minutes."',
+      defaultControl: 15,
+      defaultTimeframe: 6,
+      correctForecast: 'park_and_ground',
+      mythNote: 'When the event is already done, extra worrying cannot change the outcome — parking the loop and grounding your body protects your energy while you wait.'
+    },
+    {
+      id: 'future-highschool',
+      title: 'What if next semester is too hard?',
+      prompt: 'Fictional practice: "Next semester starts in 25 days and I keep imagining failing every class before I even see the syllabus."',
+      defaultControl: 30,
+      defaultTimeframe: 25,
+      correctForecast: 'park_and_ground',
+      mythNote: 'Far-off hypothetical worries carry high uncertainty. Naming one small check-in date and parking the rest keeps today livable.'
+    }
+  ];
+
+  var _ANX_WAVE_SCENARIOS = [
+    {
+      id: 'hallway-surge',
+      title: 'Sudden wave before speaking up',
+      prompt: 'Fictional practice: Heart speeds up and palms sweat right before raising a hand in class.',
+      defaultPeak: 8,
+      correctForecast: 'ride_habituates'
+    },
+    {
+      id: 'late-night-spiral',
+      title: 'Late-night what-if surge',
+      prompt: 'Fictional practice: A sudden spike of stomach knots and racing what-ifs while trying to wind down.',
+      defaultPeak: 7,
+      correctForecast: 'ride_habituates'
+    },
+    {
+      id: 'social-text',
+      title: 'Unanswered message spike',
+      prompt: 'Fictional practice: A friend has not replied for two hours and chest tightness rises fast.',
+      defaultPeak: 6,
+      correctForecast: 'ride_habituates'
+    }
+  ];
+
+  var _ANX_GROUNDING_MODES = [
+    { id: 'feet-floor', label: 'Feet on floor & chair weight', cue: 'Press both heels into the floor for 10 seconds and notice the solid surface holding you.', dropBonus: 0.9 },
+    { id: 'sensory-54321', label: '5-4-3-2-1 neutral objects', cue: 'Spot 3 ordinary colors and 2 steady sounds in the room without judging them.', dropBonus: 1.0 },
+    { id: 'cold-splash', label: 'Cool water on hands or wrists', cue: 'Run cool water over your hands or hold a cool bottle to signal your nervous system to slow down.', dropBonus: 1.1 },
+    { id: 'paced-exhale', label: 'Optional longer-exhale pacing', cue: 'Only if breath work feels comfortable: breathe in gently, then let the exhale last a beat longer. Skip anytime.', dropBonus: 0.95 }
+  ];
+
+  function _anxScoreWorryActionability(controlPct, timeframeDays) {
+    var ctrl = Math.max(0, Math.min(100, Math.round(Number(controlPct) || 0)));
+    var days = Math.max(1, Math.min(30, Math.round(Number(timeframeDays) || 1)));
+    var highControl = ctrl >= 50;
+    var nearTime = days <= 7;
+    var quadrant, routeLabel, recommendedMove;
+    if (highControl && nearTime) {
+      quadrant = 'act_now';
+      routeLabel = 'Concrete First Step Now';
+      recommendedMove = 'Pick one 10-to-15 minute concrete action you can do today, put it on your calendar, then close the worry loop.';
+    } else if (highControl && !nearTime) {
+      quadrant = 'schedule_step';
+      routeLabel = 'Schedule Prep Step & Park';
+      recommendedMove = 'Choose one small prep date later this week and park the rest of the worry until that scheduled slot.';
+    } else if (!highControl && nearTime) {
+      quadrant = 'ride_ground';
+      routeLabel = 'Ride the Wave & Body-First Grounding';
+      recommendedMove = 'Because control is low right now, shift from problem-solving to body-first grounding and riding out the alarm.';
+    } else {
+      quadrant = 'park_let_go';
+      routeLabel = 'Park for Worry Time & Redirect';
+      recommendedMove = 'Write it in your scheduled worry time box and redirect attention to one grounding or enjoyable activity right now.';
+    }
+    var actionabilityScore = Math.max(0, Math.min(100, Math.round((ctrl * 0.72) + ((31 - days) / 30 * 28))));
+    var uncertaintyLoad = 100 - actionabilityScore;
+    var forecastMatch = (quadrant === 'act_now' || quadrant === 'schedule_step') ? 'sort_and_act' : 'park_and_ground';
+    return {
+      controlPct: ctrl,
+      timeframeDays: days,
+      quadrant: quadrant,
+      routeLabel: routeLabel,
+      recommendedMove: recommendedMove,
+      actionabilityScore: actionabilityScore,
+      uncertaintyLoad: uncertaintyLoad,
+      forecastMatch: forecastMatch,
+      mythCheck: 'Worrying harder feels protective, yet CBT worry-tree practice shows that repeating an unsolvable loop raises exhaustion without preventing bad outcomes.',
+      matrixPoint: {
+        x: Math.round(48 + (ctrl / 100) * 244),
+        y: Math.round(32 + ((days - 1) / 29) * 136)
+      }
+    };
+  }
+
+  function _anxSimulateAnxietyWave(peakIntensity, groundingId) {
+    var peak = Math.max(3, Math.min(10, Math.round(Number(peakIntensity) || 7)));
+    var mode = _ANX_GROUNDING_MODES[0];
+    for (var gi = 0; gi < _ANX_GROUNDING_MODES.length; gi++) {
+      if (_ANX_GROUNDING_MODES[gi].id === groundingId) { mode = _ANX_GROUNDING_MODES[gi]; break; }
+    }
+    var mins = [0, 2, 4, 6, 8, 10, 12, 15, 20, 25];
+    var avoidCurve = [0.68, 0.92, 1.0, 0.62, 0.78, 0.94, 0.72, 0.85, 0.88, 0.84];
+    var rideCurve = [0.68, 0.92, 1.0, 0.93, 0.81, 0.67, 0.55, 0.43, 0.32, 0.25];
+    var points = [];
+    for (var i = 0; i < mins.length; i++) {
+      var av = Math.max(1, Math.min(10, Number((peak * avoidCurve[i]).toFixed(1))));
+      var grRaw = peak * rideCurve[i] * (i >= 4 ? (1 / Math.max(0.85, mode.dropBonus)) : 1);
+      var gr = Math.max(1, Math.min(10, Number(grRaw.toFixed(1))));
+      points.push({ min: mins[i], avoidance: av, grounded: gr });
+    }
+    var endAvoid = points[points.length - 1].avoidance;
+    var endGround = points[points.length - 1].grounded;
+    return {
+      peak: peak,
+      groundingId: mode.id,
+      groundingLabel: mode.label,
+      groundingCue: mode.cue,
+      points: points,
+      peakMin: 4,
+      endAvoidance: endAvoid,
+      endGrounded: endGround,
+      habituationDrop: Number(Math.max(0, peak - endGround).toFixed(1)),
+      summary: 'Avoidance or repeated reassurance gives a brief dip at minute 6, then rebounds to ' + endAvoid + '/10. Riding the wave with ' + mode.label.toLowerCase() + ' lets the sympathetic surge crest naturally and settle toward ' + endGround + '/10.'
+    };
+  }
+
+  function _anxCoachWorryAndGrounding(draftText, contextObj) {
+    var text = String(draftText == null ? '' : draftText).trim();
+    var ctxObj = _anxObj(contextObj);
+    var lower = text.toLowerCase();
+    var pattern = 'general_loop';
+    var patternLabel = 'Open worry loop';
+    var likelihoodCheck = 'Ask: what is the messy, middle-ground outcome that happens most often — neither perfect nor disaster?';
+    var groundingPick = _ANX_GROUNDING_MODES[0];
+    var nextStep = 'Name one 5-minute action if controllable today, or park the rest for your scheduled worry window.';
+
+    if (/\b(always|never|ruin(?:ed)?|worst|disaster|catastroph|fail(?:ing)?\s+everything|everyone\s+hates|doom)\b/i.test(lower)) {
+      pattern = 'catastrophizing';
+      patternLabel = 'Catastrophizing (jumping to worst-case)';
+      likelihoodCheck = '1-step likelihood check: write one realistic middle outcome and one concrete thing you would do next even if it went badly.';
+      groundingPick = _ANX_GROUNDING_MODES[1];
+      nextStep = 'Zoom out from all-or-nothing words ("always", "ruined") to one specific fact you know right now.';
+    } else if (/\b(what\s+if|are\s+you\s+sure|check\s+again|make\s+sure|prove|guarantee|certain|definitely)\b/i.test(lower)) {
+      pattern = 'reassurance_loop';
+      patternLabel = 'Reassurance / certainty-chasing loop';
+      likelihoodCheck = '1-step likelihood check: notice whether checking one more time brings lasting calm or only a 2-minute pause before the next "what if."';
+      groundingPick = _ANX_GROUNDING_MODES[0];
+      nextStep = 'Practice postponing one check for 10 minutes while shifting attention to a physical anchor.';
+    } else if (/\b(heart|breath|chest|dizzy|shak(?:e|ing)|sweat|stomach|panic|tight|racing)\b/i.test(lower)) {
+      pattern = 'body_alarm';
+      patternLabel = 'High body alarm (sympathetic surge)';
+      likelihoodCheck = '1-step body check: a loud body alarm feels urgent, yet sympathetic adrenaline waves naturally crest and fall when you stop fighting them.';
+      groundingPick = _ANX_GROUNDING_MODES[2];
+      nextStep = 'Use a 30-second body-first anchor before trying to argue with anxious thoughts.';
+    } else if (ctxObj.mode === 'decat') {
+      groundingPick = _ANX_GROUNDING_MODES[1];
+    }
+
+    return {
+      hasInput: text.length > 0,
+      pattern: pattern,
+      patternLabel: patternLabel,
+      likelihoodCheck: likelihoodCheck,
+      groundingId: groundingPick.id,
+      groundingLabel: groundingPick.label,
+      groundingCue: groundingPick.cue,
+      nextStep: nextStep
+    };
+  }
+
+  var _ANX_PURE = _anxDeepFreeze({
+    WORRY_SCENARIOS: _ANX_WORRY_SCENARIOS,
+    WAVE_SCENARIOS: _ANX_WAVE_SCENARIOS,
+    GROUNDING_MODES: _ANX_GROUNDING_MODES,
+    scoreWorryActionability: _anxScoreWorryActionability,
+    simulateAnxietyWave: _anxSimulateAnxietyWave,
+    coachWorryAndGrounding: _anxCoachWorryAndGrounding,
+    screenCrisis: _anxScreenCrisis,
+    isMuted: _anxIsMuted
+  });
+  try {
+    if (typeof window !== 'undefined') window.__anxietyToolkitPure = _ANX_PURE;
+  } catch (_) {}
+
   window.SelHub.registerTool('anxietyToolkit', {
     icon: '🫧',
     label: 'Anxiety Toolkit',
     desc: 'CBT-based tools for working with anxiety: psychoeducation (what it is, what it is not), the worry tree (productive vs unproductive worry), scheduled worry time, decatastrophizing, grounding skills, and a personal pattern inventory. From Beck Institute, AACAP, ADAA. Pairs with Window of Tolerance and Stress Bucket.',
     color: 'cyan',
     category: 'self-regulation',
+    _engine: _ANX_PURE,
+    cleanup: _anxCleanup,
     render: function(ctx) {
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _anxT = (ctx && ctx.theme) || {};
@@ -210,24 +758,180 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
       };
       var React = ctx.React;
       var h = React.createElement;
-      var labToolData = ctx.toolData || {};
+      var labToolData = _anxObj(ctx.toolData);
       var setLabToolData = ctx.setToolData;
       var setSelHubTool = ctx.setSelHubTool;
       var addToast = ctx.addToast;
       var announceToSR = ctx.announceToSR;
       var onSafetyFlag = ctx.onSafetyFlag;
+      var awardXP = ctx.awardXP;
 
-      var d = labToolData.anxietyToolkit || defaultState();
+      var rawD = (labToolData.anxietyToolkit && typeof labToolData.anxietyToolkit === 'object' && !Array.isArray(labToolData.anxietyToolkit))
+        ? labToolData.anxietyToolkit
+        : defaultState();
+      var d = _anxSafeAssign(defaultState(), rawD, {
+        view: _anxStr(rawD.view, 'triage'),
+        skippedTriage: !!rawD.skippedTriage,
+        triageSuicidal: (rawD.triageSuicidal === 'yes' || rawD.triageSuicidal === 'no' || rawD.triageSuicidal === 'prefer-not') ? rawD.triageSuicidal : null,
+        triageIntensity: (typeof rawD.triageIntensity === 'number' && isFinite(rawD.triageIntensity)) ? Math.max(1, Math.min(10, Math.round(rawD.triageIntensity))) : 5,
+        triageBasicNeeds: (rawD.triageBasicNeeds === 'yes' || rawD.triageBasicNeeds === 'somewhat' || rawD.triageBasicNeeds === 'no') ? rawD.triageBasicNeeds : null,
+        worryItem: _anxStr(rawD.worryItem, ''),
+        worryActionable: (rawD.worryActionable === true || rawD.worryActionable === false) ? rawD.worryActionable : null,
+        worryAction: _anxStr(rawD.worryAction, ''),
+        worryLetGoNotes: _anxStr(rawD.worryLetGoNotes, ''),
+        parkedWorries: _anxParkedArr(rawD.parkedWorries),
+        worryTimeStart: _anxStr(rawD.worryTimeStart, '17:00') || '17:00',
+        worryTimeMinutes: rawD.worryTimeMinutes === '' ? '' : ((typeof rawD.worryTimeMinutes === 'number' && isFinite(rawD.worryTimeMinutes)) ? rawD.worryTimeMinutes : 20),
+        catastrophe: _anxStr(rawD.catastrophe, ''),
+        worstCase: _anxStr(rawD.worstCase, ''),
+        bestCase: _anxStr(rawD.bestCase, ''),
+        mostLikely: _anxStr(rawD.mostLikely, ''),
+        copingPlan: _anxStr(rawD.copingPlan, ''),
+        myTriggers: _anxStrArr(rawD.myTriggers),
+        myBodySigns: _anxStrArr(rawD.myBodySigns),
+        mySigsThoughts: _anxStrArr(rawD.mySigsThoughts),
+        myWhatHelps: _anxStrArr(rawD.myWhatHelps),
+        myGrounding: _anxStrArr(rawD.myGrounding),
+        lastUpdated: typeof rawD.lastUpdated === 'string' ? rawD.lastUpdated : null,
+        _crisisTier: (typeof rawD._crisisTier === 'number' && isFinite(rawD._crisisTier)) ? rawD._crisisTier : 0,
+        _crisisProfileId: _anxStr(rawD._crisisProfileId, ''),
+        _benchXpLocks: _anxObj(rawD._benchXpLocks)
+      });
       var _anxBand = (ctx && ctx.gradeBand) || 'high';
       var _anxGuidance = ANXIETY_GUIDANCE[_anxBand] || ANXIETY_GUIDANCE.high;
+      var profileId = _anxProfileId(ctx);
+      var reduceMotion = !!(_anxT && _anxT.reduceMotion);
+
+      // ── Unconditional React hook block (render executes inline in SelPluginBridge) ──
+      var mountedRef = React.useRef(true);
+      var lastFlagKeyRef = React.useRef('');
+      var prevProfileRef = React.useRef(profileId);
+      var crisisPair = React.useState(null);
+      var crisisState = crisisPair[0];
+      var setCrisisState = crisisPair[1];
+
+      var b1Pair = React.useState(function() {
+        return {
+          scenarioIdx: 0,
+          control: _ANX_WORRY_SCENARIOS[0].defaultControl,
+          timeframe: _ANX_WORRY_SCENARIOS[0].defaultTimeframe,
+          forecastId: '',
+          revealed: false,
+          lastXpMsg: '',
+          coachDraft: '',
+          coachResult: null
+        };
+      });
+      var b1 = b1Pair[0];
+      var setB1 = b1Pair[1];
+
+      var b2Pair = React.useState(function() {
+        return {
+          scenarioIdx: 0,
+          peak: _ANX_WAVE_SCENARIOS[0].defaultPeak,
+          groundingId: _ANX_GROUNDING_MODES[0].id,
+          forecastId: '',
+          revealed: false,
+          lastXpMsg: '',
+          coachDraft: '',
+          coachResult: null
+        };
+      });
+      var b2 = b2Pair[0];
+      var setB2 = b2Pair[1];
+
+      React.useEffect(function() {
+        mountedRef.current = true;
+        return function() {
+          mountedRef.current = false;
+          _anxCleanup();
+        };
+      }, []);
+
+      React.useEffect(function() {
+        if (prevProfileRef.current !== profileId) {
+          prevProfileRef.current = profileId;
+          lastFlagKeyRef.current = '';
+          setCrisisState(null);
+          if (d._crisisTier > 0) setA({ _crisisTier: 0, _crisisProfileId: '' });
+          setB1({
+            scenarioIdx: 0,
+            control: _ANX_WORRY_SCENARIOS[0].defaultControl,
+            timeframe: _ANX_WORRY_SCENARIOS[0].defaultTimeframe,
+            forecastId: '',
+            revealed: false,
+            lastXpMsg: '',
+            coachDraft: '',
+            coachResult: null
+          });
+          setB2({
+            scenarioIdx: 0,
+            peak: _ANX_WAVE_SCENARIOS[0].defaultPeak,
+            groundingId: _ANX_GROUNDING_MODES[0].id,
+            forecastId: '',
+            revealed: false,
+            lastXpMsg: '',
+            coachDraft: '',
+            coachResult: null
+          });
+        }
+      }, [profileId]);
+
+      React.useEffect(function() {
+        if (prevProfileRef.current !== profileId) return;
+        if (!crisisState || !crisisState.active) return;
+        if (crisisState.profileId && crisisState.profileId !== profileId) return;
+        var k = String(profileId || 'default') + '|' + String(crisisState.key || '');
+        if (lastFlagKeyRef.current === k) return;
+        lastFlagKeyRef.current = k;
+        if (typeof onSafetyFlag === 'function') {
+          try {
+            onSafetyFlag(crisisState.payload || {
+              toolId: 'anxietyToolkit',
+              category: 'self_harm',
+              tier: crisisState.tier || 3,
+              severity: (crisisState.tier || 3) >= 3 ? 'critical' : 'high',
+              aiGenerated: false,
+              snippet: ''
+            });
+          } catch (_) {}
+        }
+      }, [crisisState, profileId, onSafetyFlag]);
+
       function setA(patch) {
         if (typeof setLabToolData !== 'function') return;
         setLabToolData(function(prev) {
-          var prior = (prev && prev.anxietyToolkit) || defaultState();
-          var next = Object.assign({}, prior, patch);
+          var safePrev = _anxObj(prev);
+          var prior = (safePrev.anxietyToolkit && typeof safePrev.anxietyToolkit === 'object' && !Array.isArray(safePrev.anxietyToolkit))
+            ? safePrev.anxietyToolkit
+            : defaultState();
+          var next = _anxSafeAssign(prior, patch);
           next.lastUpdated = todayISO();
-          return Object.assign({}, prev, { anxietyToolkit: next });
+          return _anxSafeAssign(safePrev, { anxietyToolkit: next });
         });
+      }
+      function awardBenchXP(benchKey, isCorrect) {
+        if (_anxHasXpLock(profileId, benchKey, d._benchXpLocks)) {
+          return isCorrect ? 'Forecast matched (first-reveal XP already recorded for this profile).' : 'Forecast compared (0 XP).';
+        }
+        _anxSetXpLock(profileId, benchKey);
+        var locksCopy = _anxSafeAssign(d._benchXpLocks);
+        var pKey = String(profileId || 'default');
+        if (_anxIsSafeKey(pKey)) {
+          var pLocks = _anxSafeAssign(locksCopy[pKey]);
+          if (_anxIsSafeKey(benchKey)) pLocks[benchKey] = true;
+          locksCopy[pKey] = pLocks;
+          setA({ _benchXpLocks: locksCopy });
+        }
+        if (isCorrect) {
+          if (typeof awardXP === 'function') {
+            try { awardXP(15); } catch (_) {}
+          }
+          announceANX('Forecast matched! +15 XP awarded.');
+          return 'Forecast matched! +15 XP awarded.';
+        }
+        announceANX('Forecast compared. 0 XP on first-reveal mismatch.');
+        return 'Good experiment — comparing predictions against the CBT model is how the skill clicks (0 XP).';
       }
       function announceANX(msg) {
         if (!msg) return;
@@ -236,25 +940,52 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
           var lr = document.getElementById('allo-live-anxiety');
           if (lr) {
             lr.textContent = '';
-            setTimeout(function() { if (lr) lr.textContent = msg; }, 25);
+            var tid = setTimeout(function() { if (lr) lr.textContent = msg; }, 25);
+            _anxTimers.push(tid);
           }
         }
       }
-      function scanAnxietyText(text) {
-        var trimmed = String(text || '').trim();
-        if (!trimmed) return false;
-        try {
-          if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
-            var res = window.SelHub.safeRehearseCheck(trimmed, { toolId: 'anxietytoolkit', onSafetyFlag: onSafetyFlag || null });
-            if (res && res.action === 'block') {
-              setA({ _crisisTier: 3 });
-              if (typeof window.SelHub.showCrisisModal === 'function') {
-                window.SelHub.showCrisisModal({ toolName: 'Anxiety Toolkit', contentSnippet: trimmed });
-              }
-              return true;
+      function scanAnxietyText(text, source) {
+        var trimmed = String(text == null ? '' : text).trim();
+        if (!trimmed) {
+          lastFlagKeyRef.current = '';
+          setCrisisState(null);
+          if (d._crisisTier > 0) setA({ _crisisTier: 0, _crisisProfileId: '' });
+          return false;
+        }
+        var res = _anxScreenCrisis(trimmed, source || 'sel_anxietyToolkit_input');
+        if (res && res.crisis) {
+          setCrisisState({
+            active: true,
+            profileId: profileId,
+            tier: 3,
+            message: res.message,
+            key: '3:' + trimmed.slice(0, 120),
+            payload: res.payload
+          });
+          setA({ _crisisTier: 3, _crisisProfileId: profileId });
+          try {
+            if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+              window.SelHub.showCrisisModal({ toolName: 'Anxiety Toolkit', contentSnippet: trimmed });
             }
-          }
-        } catch (_) {}
+          } catch (_) {}
+          return true;
+        }
+        if (res && res.nudge) {
+          setCrisisState({
+            active: true,
+            profileId: profileId,
+            tier: 2,
+            message: res.message,
+            key: '2:' + trimmed.slice(0, 120),
+            payload: res.payload
+          });
+          if (d._crisisTier > 0) setA({ _crisisTier: 0, _crisisProfileId: '' });
+          return false;
+        }
+        lastFlagKeyRef.current = '';
+        setCrisisState(null);
+        if (d._crisisTier > 0) setA({ _crisisTier: 0, _crisisProfileId: '' });
         return false;
       }
       // Triage gate: first-time visitors land on 'triage'; returning users (who explicitly
@@ -769,12 +1500,186 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             ) : null
           ) : null,
 
+          // ── Wave 40 Bench 1: Worry-Actionability & Uncertainty-Tolerance Sorter (non-default view === 'tree') ──
+          (function() {
+            var scen = _ANX_WORRY_SCENARIOS[b1.scenarioIdx] || _ANX_WORRY_SCENARIOS[0];
+            var scored = _anxScoreWorryActionability(b1.control, b1.timeframe);
+            var forecastOpts = [
+              { id: 'sort_and_act', label: 'Pick one concrete prep step and close the loop' },
+              { id: 'park_and_ground', label: 'Park the worry for later and use body-first grounding' },
+              { id: 'worry_harder', label: 'Keep replaying every detail so nothing bad happens' }
+            ];
+            var coachOut = b1.coachResult;
+            var px = scored.matrixPoint.x;
+            var py = scored.matrixPoint.y;
+            return h('section', {
+              'aria-label': 'Worry-Actionability and Uncertainty-Tolerance Sorter',
+              style: { marginTop: 16, padding: 14, borderRadius: 12, background: _anxBg('#0f172a'), borderTop: '1px solid ' + _anxBd('#1e293b'), borderRight: '1px solid ' + _anxBd('#1e293b'), borderBottom: '1px solid ' + _anxBd('#1e293b'), borderLeft: '4px solid ' + _anxBd('#22c55e') }
+            },
+              h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 900, color: _anxFg('#bbf7d0') } }, 'Worry-Actionability & Uncertainty-Tolerance Sorter'),
+              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _anxFg('#cbd5e1'), lineHeight: 1.6 } },
+                'Practice sorting fictional worries with the Butler & Hope (2007) CBT Worry Tree. Predict the best route before revealing the model.'
+              ),
+              h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }, role: 'group', 'aria-label': 'Practice worry scenarios' },
+                _ANX_WORRY_SCENARIOS.map(function(s, idx) {
+                  var active = b1.scenarioIdx === idx;
+                  return h('button', {
+                    key: s.id,
+                    type: 'button',
+                    'aria-pressed': active,
+                    onClick: function() {
+                      setB1(function(prev) {
+                        return _anxSafeAssign(prev, { scenarioIdx: idx, control: s.defaultControl, timeframe: s.defaultTimeframe, forecastId: '', revealed: false, lastXpMsg: '' });
+                      });
+                    },
+                    style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _anxBd(active ? '#22c55e' : '#334155'), background: active ? _anxSoftBg('rgba(34,197,94,0.18)', '#dcfce7') : _anxBg('#1e293b'), color: active ? _anxFg('#bbf7d0') : _anxFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 }
+                  }, s.title);
+                })
+              ),
+              h('div', { style: { padding: 10, borderRadius: 8, background: _anxBg('#1e293b'), border: '1px solid ' + _anxBd('#334155'), fontSize: 12.5, color: _anxFg('#e2e8f0'), lineHeight: 1.55, marginBottom: 10 } }, scen.prompt),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 10 } },
+                h('div', null,
+                  h('label', { htmlFor: 'a-bench-control', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _anxFg('#a5f3fc'), marginBottom: 4 } }, 'How much control do I have right now? (' + scored.controlPct + '%)'),
+                  h('input', {
+                    id: 'a-bench-control',
+                    type: 'range', min: 0, max: 100, step: 5, value: b1.control,
+                    'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': scored.controlPct,
+                    'aria-valuetext': scored.controlPct + ' percent control',
+                    onChange: function(e) {
+                      var v = parseInt(e.target.value, 10);
+                      setB1(function(prev) { return _anxSafeAssign(prev, { control: isFinite(v) ? v : 50 }); });
+                    },
+                    style: { width: '100%', minHeight: 44, accentColor: '#22c55e', cursor: 'pointer' }
+                  })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'a-bench-timeframe', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _anxFg('#fde68a'), marginBottom: 4 } }, 'How soon does this happen? (' + scored.timeframeDays + ' ' + (scored.timeframeDays === 1 ? 'day' : 'days') + ')'),
+                  h('input', {
+                    id: 'a-bench-timeframe',
+                    type: 'range', min: 1, max: 30, step: 1, value: b1.timeframe,
+                    'aria-valuemin': 1, 'aria-valuemax': 30, 'aria-valuenow': scored.timeframeDays,
+                    'aria-valuetext': scored.timeframeDays + ' days away',
+                    onChange: function(e) {
+                      var v = parseInt(e.target.value, 10);
+                      setB1(function(prev) { return _anxSafeAssign(prev, { timeframe: isFinite(v) ? v : 5 }); });
+                    },
+                    style: { width: '100%', minHeight: 44, accentColor: '#f59e0b', cursor: 'pointer' }
+                  })
+                )
+              ),
+              h('div', { style: { marginBottom: 10 } },
+                h('div', { id: 'a-b1-forecast-lbl', style: { fontSize: 12, fontWeight: 800, color: _anxFg('#e2e8f0'), marginBottom: 6 } }, 'Step 1 — Forecast before revealing: which move helps most here?'),
+                h('div', { role: 'group', 'aria-labelledby': 'a-b1-forecast-lbl', style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+                  forecastOpts.map(function(opt) {
+                    var picked = b1.forecastId === opt.id;
+                    return h('button', {
+                      key: opt.id,
+                      type: 'button',
+                      'aria-pressed': picked,
+                      onClick: function() { setB1(function(prev) { return _anxSafeAssign(prev, { forecastId: opt.id }); }); },
+                      style: { minHeight: 44, textAlign: 'left', padding: '10px 12px', borderRadius: 8, border: '1px solid ' + _anxBd(picked ? '#06b6d4' : '#334155'), background: picked ? _anxSoftBg('rgba(6,182,212,0.18)', '#ecfeff') : _anxBg('#1e293b'), color: picked ? _anxFg('#a5f3fc') : _anxFg('#cbd5e1'), cursor: 'pointer', fontSize: 12.5, fontWeight: 700 }
+                    }, opt.label);
+                  })
+                )
+              ),
+              h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 } },
+                h('button', {
+                  type: 'button',
+                  disabled: !b1.forecastId,
+                  onClick: function() {
+                    if (!b1.forecastId) return;
+                    var isCorrect = b1.forecastId === scored.forecastMatch;
+                    var msg = awardBenchXP('worry_tree_bench', isCorrect);
+                    setB1(function(prev) { return _anxSafeAssign(prev, { revealed: true, lastXpMsg: msg }); });
+                  },
+                  style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: _anxHC ? '1px solid #ffff00' : 'none', background: !b1.forecastId ? _anxBg('#1e293b') : _anxBtnFill('#22c55e'), color: !b1.forecastId ? _anxFg('#94a3b8') : _anxFg('#fff'), cursor: !b1.forecastId ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 800 }
+                }, 'Reveal Worry-Tree Route')
+              ),
+              b1.revealed ? h('div', { style: { padding: 12, borderRadius: 10, background: _anxSoftBg('rgba(34,197,94,0.12)', '#f0fdf4'), border: '1px solid ' + _anxBd('#22c55e'), marginBottom: 12 } },
+                h('div', { style: { fontSize: 13.5, fontWeight: 900, color: _anxFg('#bbf7d0'), marginBottom: 4 } }, 'Route: ' + scored.routeLabel + ' (Actionability ' + scored.actionabilityScore + '/100)'),
+                h('p', { style: { margin: '0 0 6px', fontSize: 12.5, color: _anxFg('#e2e8f0'), lineHeight: 1.55 } }, scored.recommendedMove),
+                h('p', { style: { margin: '0 0 6px', fontSize: 12, color: _anxFg('#fde68a'), lineHeight: 1.55 } }, scen.mythNote),
+                b1.lastXpMsg ? h('div', { style: { fontSize: 12, fontWeight: 700, color: _anxFg('#a5f3fc') } }, b1.lastXpMsg) : null
+              ) : null,
+              // Accessible 2x2 SVG certainty/control matrix + sr-only table
+              h('div', { style: { marginBottom: 12 } },
+                h('svg', {
+                  role: 'img',
+                  'aria-label': '2 by 2 worry control and timeframe matrix showing current worry at ' + scored.controlPct + ' percent control and ' + scored.timeframeDays + ' days away in quadrant ' + scored.routeLabel,
+                  viewBox: '0 0 320 200',
+                  style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block', borderRadius: 8, background: _anxBg('#1e293b'), border: '1px solid ' + _anxBd('#334155') }
+                },
+                  h('rect', { x: 44, y: 24, width: 126, height: 74, fill: _anxHC ? '#000000' : (_anxL ? '#fef3c7' : 'rgba(245,158,11,0.12)'), stroke: _anxBd('#334155') }),
+                  h('rect', { x: 170, y: 24, width: 126, height: 74, fill: _anxHC ? '#000000' : (_anxL ? '#dcfce7' : 'rgba(34,197,94,0.14)'), stroke: _anxBd('#334155') }),
+                  h('rect', { x: 44, y: 98, width: 126, height: 74, fill: _anxHC ? '#000000' : (_anxL ? '#f3e8ff' : 'rgba(168,85,247,0.12)'), stroke: _anxBd('#334155') }),
+                  h('rect', { x: 170, y: 98, width: 126, height: 74, fill: _anxHC ? '#000000' : (_anxL ? '#e0f2fe' : 'rgba(14,165,233,0.12)'), stroke: _anxBd('#334155') }),
+                  h('text', { x: 107, y: 44, textAnchor: 'middle', fill: _anxFg('#fde68a'), fontSize: 10, fontWeight: 700 }, 'Ride & Ground'),
+                  h('text', { x: 233, y: 44, textAnchor: 'middle', fill: _anxFg('#bbf7d0'), fontSize: 10, fontWeight: 700 }, 'Act Now'),
+                  h('text', { x: 107, y: 158, textAnchor: 'middle', fill: _anxFg('#e9d5ff'), fontSize: 10, fontWeight: 700 }, 'Park & Redirect'),
+                  h('text', { x: 233, y: 158, textAnchor: 'middle', fill: _anxFg('#bae6fd'), fontSize: 10, fontWeight: 700 }, 'Schedule & Park'),
+                  h('text', { x: 170, y: 190, textAnchor: 'middle', fill: _anxFg('#cbd5e1'), fontSize: 10 }, 'Control (0% to 100%)'),
+                  h('text', { x: 14, y: 100, textAnchor: 'middle', fill: _anxFg('#cbd5e1'), fontSize: 10, transform: 'rotate(-90 14 100)' }, 'Soon to Far'),
+                  h('circle', { cx: px, cy: py, r: 8, fill: _anxAccentInk('#06b6d4'), stroke: _anxFg('#e2e8f0'), strokeWidth: 2 })
+                ),
+                h('div', { className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } },
+                  h('table', null,
+                    h('caption', null, 'Worry-Actionability 2 by 2 Matrix Summary'),
+                    h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Metric'), h('th', { scope: 'col' }, 'Value'))),
+                    h('tbody', null,
+                      h('tr', null, h('td', null, 'Control'), h('td', null, scored.controlPct + '%')),
+                      h('tr', null, h('td', null, 'Timeframe'), h('td', null, scored.timeframeDays + ' days')),
+                      h('tr', null, h('td', null, 'Actionability Score'), h('td', null, scored.actionabilityScore + '/100')),
+                      h('tr', null, h('td', null, 'Uncertainty Load'), h('td', null, scored.uncertaintyLoad + '/100')),
+                      h('tr', null, h('td', null, 'Recommended Route'), h('td', null, scored.routeLabel))
+                    )
+                  )
+                )
+              ),
+              // Deterministic Offline CBT Worry Coach (0 AI calls, 4-layer crisis-screened)
+              h('div', { style: { padding: 12, borderRadius: 10, background: _anxBg('#1e293b'), border: '1px solid ' + _anxBd('#334155') } },
+                h('label', { htmlFor: 'a-tree-coach-input', style: { display: 'block', fontSize: 12.5, fontWeight: 800, color: _anxFg('#a5f3fc'), marginBottom: 6 } }, 'Offline CBT Worry & Grounding Coach (100% on-device)'),
+                h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                  h('input', {
+                    id: 'a-tree-coach-input',
+                    type: 'text',
+                    value: b1.coachDraft,
+                    placeholder: 'Type a worry thought (e.g., "What if I ruin my presentation?")...',
+                    onChange: function(e) { var val = e.target.value; setB1(function(prev) { return _anxSafeAssign(prev, { coachDraft: val }); }); },
+                    onBlur: function(e) { scanAnxietyText(e.target.value, 'sel_anxietyToolkit_tree_coach'); },
+                    onKeyDown: function(e) {
+                      if (isImeComposing(e)) return;
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (scanAnxietyText(b1.coachDraft, 'sel_anxietyToolkit_tree_coach')) { setB1(function(prev) { return _anxSafeAssign(prev, { coachResult: null }); }); return; }
+                        var r = _anxCoachWorryAndGrounding(b1.coachDraft, { mode: 'tree' });
+                        setB1(function(prev) { return _anxSafeAssign(prev, { coachResult: r }); });
+                      }
+                    },
+                    style: { flex: 1, minWidth: 200, minHeight: 44, boxSizing: 'border-box', padding: '10px 12px', borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#0f172a'), color: _anxFg('#e2e8f0'), fontSize: 13 }
+                  }),
+                  h('button', {
+                    type: 'button',
+                    onClick: function() {
+                      if (scanAnxietyText(b1.coachDraft, 'sel_anxietyToolkit_tree_coach')) { setB1(function(prev) { return _anxSafeAssign(prev, { coachResult: null }); }); return; }
+                      var r = _anxCoachWorryAndGrounding(b1.coachDraft, { mode: 'tree' });
+                      setB1(function(prev) { return _anxSafeAssign(prev, { coachResult: r }); });
+                      announceANX('Offline worry coach feedback ready.');
+                    },
+                    style: { minHeight: 44, padding: '10px 14px', borderRadius: 6, border: _anxHC ? '1px solid #ffff00' : 'none', background: _anxBtnFill('#0ea5e9'), color: _anxFg('#fff'), cursor: 'pointer', fontSize: 12.5, fontWeight: 800 }
+                  }, 'Check pattern')
+                ),
+                coachOut ? h('div', { style: { marginTop: 10, padding: 10, borderRadius: 8, background: _anxBg('#0f172a'), border: '1px solid ' + _anxBd('#06b6d4'), fontSize: 12.5, color: _anxFg('#e2e8f0'), lineHeight: 1.55 } },
+                  h('div', { style: { fontWeight: 800, color: _anxFg('#67e8f9'), marginBottom: 4 } }, 'Pattern: ' + coachOut.patternLabel),
+                  h('div', { style: { marginBottom: 4 } }, coachOut.likelihoodCheck),
+                  h('div', { style: { color: _anxFg('#bbf7d0') } }, 'Body-first pick: ' + coachOut.groundingLabel + ' — ' + coachOut.groundingCue)
+                ) : null
+              )
+            );
+          })(),
+
           softPointer()
         );
       }
-
-      // ═══════════════════════════════════════════════════════════
-      // WORRY TIME (PARKING)
       // ═══════════════════════════════════════════════════════════
       function renderParking() {
         var amberEdge = _anxHC ? '#ffff00' : (_anxL ? '#fcd34d' : 'rgba(245,158,11,0.3)');
@@ -836,6 +1741,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'a-park-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Park a worry'),
               h('input', { id: 'a-park-input', type: 'text', placeholder: 'The thing my brain wants to keep thinking about...',
+                onBlur: function(e) { scanAnxietyText(e.target.value, 'sel_anxietyToolkit_park'); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
                   if (e.key === 'Enter') { e.preventDefault(); parkInput(); }
@@ -936,12 +1842,190 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
               style: { width: '100%', boxSizing: 'border-box', minHeight: 100, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
           ),
 
+          // ── Wave 40 Bench 2: Anxiety Wave & Body-First Grounding Matcher (non-default view === 'decat') ──
+          (function() {
+            var scen = _ANX_WAVE_SCENARIOS[b2.scenarioIdx] || _ANX_WAVE_SCENARIOS[0];
+            var sim = _anxSimulateAnxietyWave(b2.peak, b2.groundingId);
+            var forecastOpts = [
+              { id: 'ride_habituates', label: 'Riding the wave with grounding peaks, then settles much lower by minute 25' },
+              { id: 'avoid_cures', label: 'Avoiding or repeatedly seeking reassurance keeps anxiety low for the full 25 minutes' },
+              { id: 'stays_max', label: 'Without escaping, anxiety climbs past 10 and stays maxed out forever' }
+            ];
+            var avoidPts = sim.points.map(function(p) {
+              var x = Math.round(36 + (p.min / 25) * 264);
+              var y = Math.round(164 - ((p.avoidance - 1) / 9) * 134);
+              return x + ',' + y;
+            }).join(' ');
+            var groundPts = sim.points.map(function(p) {
+              var x = Math.round(36 + (p.min / 25) * 264);
+              var y = Math.round(164 - ((p.grounded - 1) / 9) * 134);
+              return x + ',' + y;
+            }).join(' ');
+            var coachOut = b2.coachResult;
+            return h('section', {
+              'aria-label': 'Anxiety Wave and Body-First Grounding Matcher',
+              style: { marginTop: 16, padding: 14, borderRadius: 12, background: _anxBg('#0f172a'), borderTop: '1px solid ' + _anxBd('#1e293b'), borderRight: '1px solid ' + _anxBd('#1e293b'), borderBottom: '1px solid ' + _anxBd('#1e293b'), borderLeft: '4px solid ' + _anxBd('#a855f7') }
+            },
+              h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 900, color: _anxFg('#e9d5ff') } }, 'Anxiety Wave & Body-First Grounding Matcher'),
+              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _anxFg('#cbd5e1'), lineHeight: 1.6 } },
+                'Compare an avoidance/reassurance spike against riding a sympathetic arousal wave with a body-first anchor. Breathing cues are always optional — choose whatever feels steadier for your body.' + (reduceMotion ? ' Reduced motion is active.' : '')
+              ),
+              h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }, role: 'group', 'aria-label': 'Anxiety wave practice scenarios' },
+                _ANX_WAVE_SCENARIOS.map(function(s, idx) {
+                  var active = b2.scenarioIdx === idx;
+                  return h('button', {
+                    key: s.id,
+                    type: 'button',
+                    'aria-pressed': active,
+                    onClick: function() {
+                      setB2(function(prev) { return _anxSafeAssign(prev, { scenarioIdx: idx, peak: s.defaultPeak, forecastId: '', revealed: false, lastXpMsg: '' }); });
+                    },
+                    style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _anxBd(active ? '#a855f7' : '#334155'), background: active ? _anxSoftBg('rgba(168,85,247,0.18)', '#f3e8ff') : _anxBg('#1e293b'), color: active ? _anxFg('#e9d5ff') : _anxFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 }
+                  }, s.title);
+                })
+              ),
+              h('div', { style: { padding: 10, borderRadius: 8, background: _anxBg('#1e293b'), border: '1px solid ' + _anxBd('#334155'), fontSize: 12.5, color: _anxFg('#e2e8f0'), lineHeight: 1.55, marginBottom: 10 } }, scen.prompt),
+              h('div', { style: { marginBottom: 10 } },
+                h('label', { htmlFor: 'a-wave-peak', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _anxFg('#fde68a'), marginBottom: 4 } }, 'Starting wave peak intensity: ' + sim.peak + '/10'),
+                h('input', {
+                  id: 'a-wave-peak',
+                  type: 'range', min: 3, max: 10, step: 1, value: b2.peak,
+                  'aria-valuemin': 3, 'aria-valuemax': 10, 'aria-valuenow': sim.peak,
+                  'aria-valuetext': sim.peak + ' out of 10 peak intensity',
+                  onChange: function(e) {
+                    var v = parseInt(e.target.value, 10);
+                    setB2(function(prev) { return _anxSafeAssign(prev, { peak: isFinite(v) ? v : 7 }); });
+                  },
+                  style: { width: '100%', minHeight: 44, accentColor: '#a855f7', cursor: 'pointer' }
+                })
+              ),
+              h('div', { style: { marginBottom: 10 } },
+                h('div', { id: 'a-b2-ground-lbl', style: { fontSize: 12, fontWeight: 800, color: _anxFg('#bae6fd'), marginBottom: 6 } }, 'Choose a body-first anchor (non-coercive; breath pacing optional):'),
+                h('div', { role: 'group', 'aria-labelledby': 'a-b2-ground-lbl', style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                  _ANX_GROUNDING_MODES.map(function(gm) {
+                    var active = b2.groundingId === gm.id;
+                    return h('button', {
+                      key: gm.id,
+                      type: 'button',
+                      'aria-pressed': active,
+                      onClick: function() { setB2(function(prev) { return _anxSafeAssign(prev, { groundingId: gm.id }); }); },
+                      style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _anxBd(active ? '#0ea5e9' : '#334155'), background: active ? _anxSoftBg('rgba(14,165,233,0.18)', '#e0f2fe') : _anxBg('#1e293b'), color: active ? _anxFg('#bae6fd') : _anxFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 }
+                    }, gm.label);
+                  })
+                )
+              ),
+              h('div', { style: { marginBottom: 10 } },
+                h('div', { id: 'a-b2-forecast-lbl', style: { fontSize: 12, fontWeight: 800, color: _anxFg('#e2e8f0'), marginBottom: 6 } }, 'Step 1 — Forecast before revealing: what happens over 25 minutes?'),
+                h('div', { role: 'group', 'aria-labelledby': 'a-b2-forecast-lbl', style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+                  forecastOpts.map(function(opt) {
+                    var picked = b2.forecastId === opt.id;
+                    return h('button', {
+                      key: opt.id,
+                      type: 'button',
+                      'aria-pressed': picked,
+                      onClick: function() { setB2(function(prev) { return _anxSafeAssign(prev, { forecastId: opt.id }); }); },
+                      style: { minHeight: 44, textAlign: 'left', padding: '10px 12px', borderRadius: 8, border: '1px solid ' + _anxBd(picked ? '#a855f7' : '#334155'), background: picked ? _anxSoftBg('rgba(168,85,247,0.18)', '#f3e8ff') : _anxBg('#1e293b'), color: picked ? _anxFg('#e9d5ff') : _anxFg('#cbd5e1'), cursor: 'pointer', fontSize: 12.5, fontWeight: 700 }
+                    }, opt.label);
+                  })
+                )
+              ),
+              h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 } },
+                h('button', {
+                  type: 'button',
+                  disabled: !b2.forecastId,
+                  onClick: function() {
+                    if (!b2.forecastId) return;
+                    var isCorrect = b2.forecastId === scen.correctForecast;
+                    var msg = awardBenchXP('anxiety_wave_bench', isCorrect);
+                    setB2(function(prev) { return _anxSafeAssign(prev, { revealed: true, lastXpMsg: msg }); });
+                  },
+                  style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: _anxHC ? '1px solid #ffff00' : 'none', background: !b2.forecastId ? _anxBg('#1e293b') : _anxBtnFill('#a855f7'), color: !b2.forecastId ? _anxFg('#94a3b8') : _anxFg('#fff'), cursor: !b2.forecastId ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 800 }
+                }, 'Reveal Wave Trajectory')
+              ),
+              b2.revealed ? h('div', { style: { padding: 12, borderRadius: 10, background: _anxSoftBg('rgba(168,85,247,0.12)', '#faf5ff'), border: '1px solid ' + _anxBd('#a855f7'), marginBottom: 12 } },
+                h('div', { style: { fontSize: 13.5, fontWeight: 900, color: _anxFg('#e9d5ff'), marginBottom: 4 } }, 'Wave comparison (25 min): Avoidance ' + sim.endAvoidance + '/10 vs Grounded ' + sim.endGrounded + '/10'),
+                h('p', { style: { margin: '0 0 6px', fontSize: 12.5, color: _anxFg('#e2e8f0'), lineHeight: 1.55 } }, sim.summary),
+                h('p', { style: { margin: '0 0 6px', fontSize: 12, color: _anxFg('#bae6fd'), lineHeight: 1.55 } }, 'Try now: ' + sim.groundingCue),
+                b2.lastXpMsg ? h('div', { style: { fontSize: 12, fontWeight: 700, color: _anxFg('#bbf7d0') } }, b2.lastXpMsg) : null
+              ) : null,
+              // Accessible SVG arousal-wave trajectory + sr-only table
+              h('div', { style: { marginBottom: 12 } },
+                h('svg', {
+                  role: 'img',
+                  'aria-label': 'Anxiety wave trajectory over 25 minutes: avoidance rebounds to ' + sim.endAvoidance + ' out of 10 while riding the wave with ' + sim.groundingLabel + ' settles to ' + sim.endGrounded + ' out of 10',
+                  viewBox: '0 0 320 190',
+                  style: { width: '100%', maxWidth: 440, height: 'auto', display: 'block', borderRadius: 8, background: _anxBg('#1e293b'), border: '1px solid ' + _anxBd('#334155') }
+                },
+                  h('line', { x1: 36, y1: 164, x2: 300, y2: 164, stroke: _anxBd('#475569'), strokeWidth: 1 }),
+                  h('line', { x1: 36, y1: 30, x2: 36, y2: 164, stroke: _anxBd('#475569'), strokeWidth: 1 }),
+                  h('polyline', { fill: 'none', stroke: _anxAccentInk('#ef4444'), strokeWidth: 2.5, strokeDasharray: '5 4', points: avoidPts }),
+                  h('polyline', { fill: 'none', stroke: _anxAccentInk('#22c55e'), strokeWidth: 3, points: groundPts }),
+                  h('text', { x: 42, y: 20, fill: _anxFg('#fca5a5'), fontSize: 10, fontWeight: 700 }, 'Dashed: Avoidance / Reassurance'),
+                  h('text', { x: 196, y: 20, fill: _anxFg('#bbf7d0'), fontSize: 10, fontWeight: 700 }, 'Solid: Ride + Ground'),
+                  h('text', { x: 168, y: 182, textAnchor: 'middle', fill: _anxFg('#cbd5e1'), fontSize: 10 }, 'Minutes (0 to 25)'),
+                  h('text', { x: 14, y: 100, textAnchor: 'middle', fill: _anxFg('#cbd5e1'), fontSize: 10, transform: 'rotate(-90 14 100)' }, 'Arousal (1-10)')
+                ),
+                h('div', { className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } },
+                  h('table', null,
+                    h('caption', null, 'Simulated Anxiety Wave Trajectory (Avoidance vs Grounded Wave-Riding)'),
+                    h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Minute'), h('th', { scope: 'col' }, 'Avoidance / Reassurance'), h('th', { scope: 'col' }, 'Grounded Wave-Riding'))),
+                    h('tbody', null,
+                      sim.points.map(function(pt) {
+                        return h('tr', { key: pt.min },
+                          h('td', null, pt.min + ' min'),
+                          h('td', null, pt.avoidance + '/10'),
+                          h('td', null, pt.grounded + '/10')
+                        );
+                      })
+                    )
+                  )
+                )
+              ),
+              // Deterministic Offline CBT Grounding Coach (0 AI calls, 4-layer crisis-screened)
+              h('div', { style: { padding: 12, borderRadius: 10, background: _anxBg('#1e293b'), border: '1px solid ' + _anxBd('#334155') } },
+                h('label', { htmlFor: 'a-decat-coach-input', style: { display: 'block', fontSize: 12.5, fontWeight: 800, color: _anxFg('#e9d5ff'), marginBottom: 6 } }, 'Offline CBT Grounding & Likelihood Coach (100% on-device)'),
+                h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                  h('input', {
+                    id: 'a-decat-coach-input',
+                    type: 'text',
+                    value: b2.coachDraft,
+                    placeholder: 'Type a worst-case thought or body cue (e.g., "My heart is racing, I will fail everything")...',
+                    onChange: function(e) { var val = e.target.value; setB2(function(prev) { return _anxSafeAssign(prev, { coachDraft: val }); }); },
+                    onBlur: function(e) { scanAnxietyText(e.target.value, 'sel_anxietyToolkit_decat_coach'); },
+                    onKeyDown: function(e) {
+                      if (isImeComposing(e)) return;
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (scanAnxietyText(b2.coachDraft, 'sel_anxietyToolkit_decat_coach')) { setB2(function(prev) { return _anxSafeAssign(prev, { coachResult: null }); }); return; }
+                        var r = _anxCoachWorryAndGrounding(b2.coachDraft, { mode: 'decat' });
+                        setB2(function(prev) { return _anxSafeAssign(prev, { coachResult: r }); });
+                      }
+                    },
+                    style: { flex: 1, minWidth: 200, minHeight: 44, boxSizing: 'border-box', padding: '10px 12px', borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#0f172a'), color: _anxFg('#e2e8f0'), fontSize: 13 }
+                  }),
+                  h('button', {
+                    type: 'button',
+                    onClick: function() {
+                      if (scanAnxietyText(b2.coachDraft, 'sel_anxietyToolkit_decat_coach')) { setB2(function(prev) { return _anxSafeAssign(prev, { coachResult: null }); }); return; }
+                      var r = _anxCoachWorryAndGrounding(b2.coachDraft, { mode: 'decat' });
+                      setB2(function(prev) { return _anxSafeAssign(prev, { coachResult: r }); });
+                      announceANX('Offline grounding coach feedback ready.');
+                    },
+                    style: { minHeight: 44, padding: '10px 14px', borderRadius: 6, border: _anxHC ? '1px solid #ffff00' : 'none', background: _anxBtnFill('#a855f7'), color: _anxFg('#fff'), cursor: 'pointer', fontSize: 12.5, fontWeight: 800 }
+                  }, 'Match grounding')
+                ),
+                coachOut ? h('div', { style: { marginTop: 10, padding: 10, borderRadius: 8, background: _anxBg('#0f172a'), border: '1px solid ' + _anxBd('#a855f7'), fontSize: 12.5, color: _anxFg('#e2e8f0'), lineHeight: 1.55 } },
+                  h('div', { style: { fontWeight: 800, color: _anxFg('#e9d5ff'), marginBottom: 4 } }, 'Pattern: ' + coachOut.patternLabel),
+                  h('div', { style: { marginBottom: 4 } }, coachOut.likelihoodCheck),
+                  h('div', { style: { color: _anxFg('#bae6fd') } }, 'Body-first pick: ' + coachOut.groundingLabel + ' — ' + coachOut.groundingCue)
+                ) : null
+              )
+            );
+          })(),
+
           softPointer()
         );
       }
-
-      // ═══════════════════════════════════════════════════════════
-      // GROUNDING
       // ═══════════════════════════════════════════════════════════
       function renderGround() {
         var skyEdge = _anxHC ? '#ffff00' : (_anxL ? '#7dd3fc' : 'rgba(14,165,233,0.3)');
@@ -1056,6 +2140,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' } },
               h('label', { htmlFor: inputId, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, title),
               h('input', { id: inputId, type: 'text', placeholder: 'Type and Enter to add...',
+                onBlur: function(e) { scanAnxietyText(e.target.value, 'sel_anxietyToolkit_pattern'); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
                   if (e.key === 'Enter') { e.preventDefault(); submit(); }
@@ -1292,11 +2377,37 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
       // it sideways before they have made a choice.
       var showNav = view !== 'triage';
 
+      var activeCrisis = !!(crisisState && crisisState.active && (!crisisState.profileId || crisisState.profileId === profileId));
+      var persistedCrisis = d._crisisTier >= 3 && (!d._crisisProfileId || d._crisisProfileId === profileId);
+      var showCrisisBanner = view !== 'triage' && ((activeCrisis && crisisState.tier >= 3) || persistedCrisis);
+      var showNudgeBanner = view !== 'triage' && !showCrisisBanner && activeCrisis && crisisState.tier === 2;
+
       return h('div', { className: 'selh-anxiety', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Anxiety Toolkit' },
         header(),
-        (d._crisisTier >= 3 && view !== 'triage' && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')
-          ? h('div', { style: { marginBottom: 12 } }, window.SelHub.renderCrisisResources(h, _anxBand))
-          : null,
+        showCrisisBanner
+          ? h('div', { role: 'alert', style: { marginBottom: 12, padding: 14, borderRadius: 10, background: _anxSoftBg('rgba(239,68,68,0.16)', '#fef2f2'), border: '2px solid ' + _anxBd('#ef4444'), color: _anxFg('#fee2e2') } },
+              h('div', { style: { fontSize: 13.5, fontWeight: 800, color: _anxFg('#fecaca'), marginBottom: 8, lineHeight: 1.55 } },
+                (activeCrisis && crisisState.message) ? crisisState.message : _ANX_CRISIS_MSG
+              ),
+              (window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')
+                ? h('div', { style: { marginBottom: 8 } }, React.cloneElement(window.SelHub.renderCrisisResources(h, _anxBand), { role: null, 'aria-live': null }))
+                : null,
+              h('button', {
+                type: 'button',
+                onClick: function() { lastFlagKeyRef.current = ''; setCrisisState(null); setA({ _crisisTier: 0, _crisisProfileId: '' }); },
+                style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid ' + _anxBd('#fca5a5'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), cursor: 'pointer', fontSize: 12.5, fontWeight: 700 }
+              }, 'Dismiss safety notice')
+            )
+          : (showNudgeBanner
+            ? h('div', { role: 'status', style: { marginBottom: 12, padding: 12, borderRadius: 10, background: _anxSoftBg('rgba(245,158,11,0.14)', '#fffbeb'), border: '1px solid ' + _anxBd('#f59e0b'), color: _anxFg('#fde68a') } },
+                h('div', { style: { fontSize: 13, lineHeight: 1.55, marginBottom: 8 } }, crisisState.message || _ANX_NUDGE_MSG),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { lastFlagKeyRef.current = ''; setCrisisState(null); },
+                  style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid ' + _anxBd('#f59e0b'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), cursor: 'pointer', fontSize: 12.5, fontWeight: 700 }
+                }, 'Dismiss note')
+              )
+            : null),
         showNav ? navTabs() : null,
         showNav ? h('div', { id: 'anx-panel-' + view, role: 'tabpanel', 'aria-labelledby': 'anx-tab-' + view, tabIndex: 0 }, body) : body
       );

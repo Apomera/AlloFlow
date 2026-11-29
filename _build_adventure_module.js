@@ -122,14 +122,14 @@ const outputCode = `/**
   window.__adventureModuleLoaded = true;
 
   // WCAG 2.2 AA: accessibility support shared by all Adventure overlays.
-  if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById('adv-a11y-css')) {
+  if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && typeof document.createElement === 'function' && !document.getElementById('adv-a11y-css')) {
     var advA11yStyle = document.createElement('style');
     advA11yStyle.id = 'adv-a11y-css';
     advA11yStyle.textContent = [
-      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
       ':where([role="dialog"], [role="alertdialog"], [aria-labelledby="adventure-audio-dialog-title"], [aria-labelledby="adventure-cast-lobby-title"]) :where(button, input, select, textarea, a, [role="button"], [role="tab"]) { touch-action: manipulation; }',
       ':where([role="dialog"], [role="alertdialog"], [aria-labelledby="adventure-audio-dialog-title"], [aria-labelledby="adventure-cast-lobby-title"]) :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
-      '@media (forced-colors: active) { :where([role="dialog"], [role="alertdialog"], [aria-labelledby="adventure-audio-dialog-title"], [aria-labelledby="adventure-cast-lobby-title"]) :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }'
+      '@media (forced-colors: active) { :where([role="dialog"], [role="alertdialog"]) { border: 1px solid CanvasText !important; } :where([role="dialog"], [role="alertdialog"], [aria-labelledby="adventure-audio-dialog-title"], [aria-labelledby="adventure-cast-lobby-title"]) :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }'
     ].join(' ');
     document.head.appendChild(advA11yStyle);
   }

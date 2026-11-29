@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Make focus, calm-down, and UDL reflection toolkits</title>
-<meta name="description" content="Make private First-Then checklists, visual focus timers, calm-down strategy cards, and UDL reflection toolkits in three steps. Built in your browser without AI. No accounts.">
+<meta name="description" content="Make private First-Then checklists, Step-by-Step Task Breakdown checklists, visual focus timers, calm-down strategy cards, and UDL reflection toolkits in three steps. Built in your browser without AI. No accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-make.css">
@@ -36,6 +36,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -43,9 +45,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -78,7 +80,7 @@
     </ul>
     <p id="can-title">A toolkit file can:</p>
     <ul aria-labelledby="can-title">
-      <li>Run First-Then checklists, visual focus timers, calm-down strategy cards, and UDL reflection prompts offline in one file, with a printable visual First-Then schedule strip.</li>
+      <li>Run First-Then checklists, Step-by-Step Task Breakdown checklists, visual focus timers, calm-down strategy cards, and UDL reflection prompts offline in one file, with printable desk strips and checklists.</li>
       <li>Keep private check-in feelings and personal reflection notes strictly on the student's screen unless the student explicitly checks the opt-in share box before saving.</li>
       <li>Offer optional home-language directions, reading tools, shared-device station mode, and non-scored completion summaries.</li>
     </ul>
@@ -98,7 +100,7 @@
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
     <h1>Make focus, calm-down, and UDL reflection toolkits</h1>
-    <p class="scope">Create private, non-scored First-Then checklists, visual focus timers, calm-down cards, and UDL reflection toolkits that run offline in one file.</p>
+    <p class="scope">Create private, non-scored First-Then checklists, Step-by-Step Task Breakdown checklists, visual focus timers, calm-down cards, and UDL reflection toolkits that run offline in one file.</p>
 
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
@@ -124,7 +126,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 1.3 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 1.5 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -142,8 +144,8 @@
       <h2 id="step-1-title" tabindex="-1">Choose a starter toolkit</h2>
 
       <div class="block">
-        <h3>Start from a ready-made routine</h3>
-        <p class="hint">Every toolkit is non-scored and keeps personal reflection notes private by default unless the student opts in to share.</p>
+        <h3>Start from a ready-made routine or Quick Board</h3>
+        <p class="hint">Every toolkit is non-scored and keeps personal reflection notes private by default unless the student opts in to share. Includes Symbol Studio Quick Boards for Body Check / Interoception and Calming Corner Choices.</p>
         <div id="starter-list" class="starter-grid"></div>
       </div>
 
@@ -154,6 +156,11 @@
             <input type="radio" name="activity" value="sel_first_then">
             <span class="choice-name">Visual First-Then &amp; Multi-Step Task Checklist</span>
             <span class="choice-line">Clear First and Then schedule board paired with checkable task steps, live progress bar, and a printable desk strip.</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="activity" value="sel_task_chunks">
+            <span class="choice-name">Step-by-Step Task Breakdown (Chunk It Checklist)</span>
+            <span class="choice-line">Break assignments into timed chunks with a Current Step Only single-focus toggle, built-in step timer, and calm micro-milestone feedback.</span>
           </label>
           <label class="choice">
             <input type="radio" name="activity" value="sel_focus_timer">
@@ -196,6 +203,7 @@
           <legend>Choose tools to include</legend>
           <div class="pill-list" id="mixed-tools">
             <label class="pill"><input type="checkbox" value="sel_first_then" checked> <span class="pill-name">First-Then &amp; Checklist</span></label>
+            <label class="pill"><input type="checkbox" value="sel_task_chunks"> <span class="pill-name">Task Breakdown (Chunk It)</span></label>
             <label class="pill"><input type="checkbox" value="sel_focus_timer" checked> <span class="pill-name">Visual Focus Timer</span></label>
             <label class="pill"><input type="checkbox" value="sel_calm_toolkit" checked> <span class="pill-name">Calm-Down Strategy Cards</span></label>
             <label class="pill"><input type="checkbox" value="sel_udl_reflect" checked> <span class="pill-name">UDL Reflection &amp; Goal Check</span></label>
@@ -221,6 +229,27 @@
           <textarea id="f-ft-steps" rows="5" spellcheck="true"></textarea>
         </div>
         <div class="print-preview" id="ft-print-preview" aria-label="Printable First-Then strip preview"></div>
+      </div>
+
+      <div id="ed-chunks" class="editor-panel" hidden>
+        <h3>Step-by-Step Task Breakdown (Chunk It) settings</h3>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-ck-title">Assignment or task headline</label>
+            <input type="text" id="f-ck-title" maxlength="100" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-ck-prompt">Student directions</label>
+            <input type="text" id="f-ck-prompt" maxlength="200" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label class="radio"><input type="checkbox" id="f-ck-focus-default"> <span>Start with Current Step Only single-focus mode turned on</span></label>
+        </div>
+        <div class="field">
+          <label for="f-ck-steps">Task chunks (1 to 10 lines, one step per line: <code>Step text | optional minutes</code>, for example <code>Read directions | 2 min</code>)</label>
+          <textarea id="f-ck-steps" rows="6" spellcheck="true"></textarea>
+        </div>
       </div>
 
       <div id="ed-timer" class="editor-panel" hidden>
@@ -361,10 +390,31 @@
       <details class="paper-sel-fold no-print" id="paper-sel-fold">
         <summary>Print desk strip &amp; toolkit sheet</summary>
         <div class="paper-sel-controls">
-          <p class="hint">Print a clean black-and-white desk First-Then strip, task checklist, quiet break card, or reflection sheet directly from this page for laminating or paper backup.</p>
+          <p class="hint">Print a clean black-and-white desk First-Then strip, task checklist, quiet break card, calming menu, or reflection sheet directly from this page for laminating or paper backup.</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-ws-font">Print font</label>
+              <select id="f-ws-font">
+                <option value="arial" selected>Arial (Default)</option>
+                <option value="lexend">Lexend</option>
+                <option value="atkinson">Atkinson Hyperlegible</option>
+                <option value="opendyslexic">OpenDyslexic</option>
+                <option value="andika">Andika (SIL)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-ws-page-size">Page size</label>
+              <select id="f-ws-page-size">
+                <option value="letter" selected>US Letter</option>
+                <option value="a4">A4</option>
+              </select>
+            </div>
+          </div>
           <p class="row">
             <button type="button" class="btn btn-small" id="print-paper-sel">Print desk strip</button>
+            <button type="button" class="btn btn-small" id="download-print-html" hidden>Download printable sheet (.html)</button>
             <button type="button" class="btn btn-small" id="download-docx" hidden>Download Word (.docx)</button>
+            <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
           </p>
         </div>
       </details>

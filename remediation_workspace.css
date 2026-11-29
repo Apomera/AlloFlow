@@ -41,6 +41,7 @@
 .pdf-workspace .pdf-workspace-batch-status span { font-weight:400; }
 .pdf-workspace .pdf-workspace-batch-queue { max-height:320px; }
 .pdf-workspace .pdf-workspace-header :focus-visible, .pdf-workspace .pdf-workspace-sources :focus-visible, .pdf-workspace .pdf-workspace-manual :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }
+.pdf-workspace :where(button, a, summary, input, select, textarea, label) { touch-action:manipulation; }
 .pdf-workspace button:disabled { cursor:not-allowed; }
 @media(max-width:600px) {
  .allo-docsuite.pdf-workspace { padding:0; }

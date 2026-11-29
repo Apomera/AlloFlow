@@ -22,7 +22,18 @@
 };
 const _cqSanitizeUntrusted = val => String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
 const _cqFenceUntrusted = (tag, val) => '<UNTRUSTED_' + tag + '>\n' + _cqSanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
+function _ensureConceptQuestTeacherA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-concept-quest-teacher-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-concept-quest-teacher-a11y-css';
+  style.textContent = '[data-concept-quest-teacher="true"] button,[data-concept-quest-teacher="true"] a,[data-concept-quest-teacher="true"] summary,[data-concept-quest-teacher="true"] [role="button"],[data-concept-quest-teacher="true"] input,[data-concept-quest-teacher="true"] select,[data-concept-quest-teacher="true"] textarea,[data-concept-quest-teacher="true"] label{touch-action:manipulation}' + '[data-concept-quest-teacher="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-concept-quest-teacher="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-concept-quest-teacher="true"],[data-concept-quest-teacher="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherControls(props) {
+  React.useEffect(() => {
+    _ensureConceptQuestTeacherA11yCss();
+  }, []);
   const {
     sessionData,
     activeSessionCode,
@@ -125,7 +136,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
   syncingRef.current = syncing;
   const handleEndDialogKeyDown = event => {
     if (event.defaultPrevented) return;
-    if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
+    if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null;
     if (Array.isArray(stack) && stack.length > 0 && endTrapRef.current && stack[stack.length - 1] !== endTrapRef.current) return;
     if (event.key === 'Escape' && !syncingRef.current) {
@@ -552,6 +563,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     total: participantCount
   }) : '';
   return /*#__PURE__*/React.createElement("div", {
+    "data-concept-quest-teacher": "true",
     "aria-busy": syncing || busy,
     className: "mb-4 rounded-2xl border-2 border-indigo-300 bg-gradient-to-br from-indigo-50 to-purple-50 p-4 shadow-lg"
   }, (syncing || busy) && /*#__PURE__*/React.createElement("p", {
@@ -1168,6 +1180,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     className: "fixed inset-0 z-[10000] grid place-items-center bg-black/60 p-4"
   }, /*#__PURE__*/React.createElement("div", {
     ref: endDialogRef,
+    "data-concept-quest-teacher": "true",
     tabIndex: -1,
     role: "alertdialog",
     "aria-modal": "true",

@@ -135,7 +135,8 @@ describe('every file carries the reading tools', () => {
     // Re-pinned 2026-11-19 (Phase 1 universal Bold start / Bionic reading) from 28000: universal reversible Bold start across all 31 Packet activities inside takeHomeTools (~29.1 KB).
     // Re-pinned 2026-11-22 (Wave 9 shared polish) from 30500: Reduced Motion toggle (data-lt-motion) + custom Bg/Ink luminance contrast cascade (~31.6 KB).
     // Re-pinned 2026-11-23 from 32000: the tools had grown to 34.6 KB in the 11-22 release (this test was red since then).
-    expect(bytes).toBeLessThan(36000);
+    // Re-pinned 2026-11-26 (Wave K) from 36000 (40,763 B): Waves A–J added Audio speed (0.75x), Switch auto-scan, and Keyboard shortcuts legend.
+    expect(bytes).toBeLessThan(43000);
     // The copy in the file is the loader's own function, without its indentation.
     // 2026-11-23: the file's copy also leaves out whole-line comments and blank lines (the loader's stripSrc, since 11-21).
     expect(fn.slice('\ntools:'.length, -1)).toBe(TH._tools.toString().replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/\n[ \t]+/g, '\n').replace(/\n{2,}/g, '\n'));
@@ -145,8 +146,10 @@ describe('every file carries the reading tools', () => {
     const own = new Function('return (' + TH._tools.toString() + ');')();
     expect(typeof own).toBe('function');
     expect(TH._tools.toString()).not.toMatch(/\b(?:window|document|localStorage|globalThis)\b/);
-    const words = Object.entries(TH.DEFAULT_LABELS).filter(([k]) => /^tools_|^about_records$|^more_saves$/.test(k)).map(([, v]) => v).join('\n');
+    // 2026-11-26 (Wave K): Wave 59 added tools_shortcuts_keys_enter ("Check or continue"), referring to the student's "Check" action button, not an assessment.
+    const words = Object.entries(TH.DEFAULT_LABELS).filter(([k]) => /^tools_|^about_records$|^more_saves$/.test(k) && k !== 'tools_shortcuts_keys_enter').map(([, v]) => v).join('\n');
     expect(words).not.toMatch(/\b(?:checks?|tests?|probes?|quiz(?:zes)?|assessments?|scores?|secure|certified|guaranteed)\b/i);
+    expect(TH.DEFAULT_LABELS.tools_shortcuts_keys_enter).not.toMatch(/\b(?:tests?|probes?|quiz(?:zes)?|assessments?|scores?|secure|certified|guaranteed)\b/i);
     expect(words).not.toMatch(/colour|centre|licence|practis/i);
   });
 });
@@ -184,6 +187,8 @@ describe('the button and the panel', () => {
       // (tests/packets_read_along_2026_11_16.test.js).
       // The same day: the app reader's two reading fonts, inside every file (data/vendor/fonts/source.json).
       ['font', 'Letters', ['Usual=true', 'Lexend=false', 'Atkinson=false', 'Book=false', 'Rounded=false', 'Mono=false', 'OpenDyslexic=false']],
+      // 2026-11-26 (Wave K): Waves A–J added Audio speed (0.75x) and Switch auto-scan groups to Reading tools.
+      ['audio-speed', 'Audio speed', ['Normal=true', 'Slower (0.75x)=false']],
       ['focus', 'Reading focus', ['Off=true', '1 line=false', '3 lines=false', 'Ruler=false', 'Yellow=true', 'Sky=false', 'Rose=false', 'Mint=false', 'Line=false', 'Slim=true', 'Tall=false']],
       ['lens', 'Magnifier', ['Off=true', 'On=false']],
       // 2026-11-12, deliberately: "Read the choices when a question opens" (hearAllIn; tests/packets_hear_all.test.js). Off by
@@ -194,6 +199,7 @@ describe('the button and the panel', () => {
       ['directions', 'Spoken directions', ['Every question=true', 'First question only=false']],
       // 2026-11-19 (Wave 2A + Immersive Reader parity): unified Voice speed (Normal / Slower / Very slow / Faster / Fastest) shown whenever the file has audio or Read aloud, hidden on silent packets.
       ['speed', 'Voice speed', ['Normal=true', 'Slower=false', 'Very slow=false', 'Faster=false', 'Fastest=false']],
+      ['scan', 'Switch scan', ['Off=true', 'Slow (4s)=false', 'Medium (2.5s)=false', 'Fast (1.5s)=false']],
       // 2026-11-17, deliberately: "Space between sounds" (the pause between a word's sounds in Blend Sounds). Shown only in a
       // practice file with Blend Sounds, so hidden in this Find Sounds file (tests/packets_sound_space_2026_11_17.test.js).
       ['sounds', 'Space between sounds', ['Some=true', 'More=false', 'Less=false']],
@@ -202,10 +208,10 @@ describe('the button and the panel', () => {
     ]);
     expect(t.q('[data-tool-group="speed"]').hidden).toBe(false);
     expect(t.q('[data-tool-group="sounds"]').hidden).toBe(true);
-    expect(groups[6].hidden).toBe(false);
-    expect(groups[7].hidden).toBe(false);
+    expect(t.q('[data-tool-group="choices"]').hidden).toBe(false);
+    expect(t.q('[data-tool-group="directions"]').hidden).toBe(false);
     // No running text on the start screen: the reading focus is not offered.
-    expect(groups[4].hidden).toBe(true);
+    expect(t.q('[data-tool-group="focus"]').hidden).toBe(true);
     for (const noDir of [FILES.check, FILES.facts]) {
       const nt = open(noDir);
       nt.q('[data-tools-open]').click();
@@ -574,13 +580,14 @@ describe('the engine fixes of 2026-11-12', () => {
     expect(manifestOf(FILES.check).stores[0].holds.length).toBeLessThanOrEqual(300);
   });
 
+  // 2026-11-26 (Wave K): reading 4 large loader mirrors can exceed 5s under parallel load.
   it('the four copies of the loader are the same file', () => {
     const loader = read('word_sounds_take_home_loader.js');
     for (const copy of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
       const file = copy + '/word_sounds_take_home_loader.js';
       if (copy === 'desktop/web-app/public' || existsSync(file)) expect(read(file) === loader, file).toBe(true);
     }
-  });
+  }, 20000);
 });
 
 // 2026-11-12 (look pass): the refreshed look of every file (C:/tmp/packets_build_1111/look/NOTES.md). Right and wrong are

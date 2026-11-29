@@ -4080,7 +4080,7 @@ window.StemLab = window.StemLab || {
       function focusLaunchControls() {
         var launchZone = document.getElementById('throwlab-launch-controls');
         if (!launchZone) return;
-        if (typeof launchZone.scrollIntoView === 'function') launchZone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof launchZone.scrollIntoView === 'function') launchZone.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
         if (typeof launchZone.focus === 'function') launchZone.focus({ preventScroll: true });
         tlAnnounce(__alloT('stem.throwlab.sr_launch_controls_call_the_outcome_review_the_fair', 'Launch controls. Call the outcome, review the fair-test check, then launch.'));
       }
@@ -7435,7 +7435,7 @@ window.StemLab = window.StemLab || {
               metric(__alloT('stem.throwlab.success_rate', 'Success rate'), successPct + '%', madeLabel + ' / ' + __alloT('stem.throwlab.throws', 'throws'), successPct >= 50 ? '#22c55e' : '#38bdf8'),
               metric(__alloT('stem.throwlab.gravity', 'Gravity'), gp.label, windText, '#a78bfa')
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: focusLaunchControls,
               'aria-controls': 'throwlab-launch-controls',
               'data-tl-focusable': 'true',
@@ -7488,7 +7488,7 @@ window.StemLab = window.StemLab || {
               h('h2', { id: 'tl-scenario-intro-title',
                 style: { flex: 1, margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--allo-stem-text, #f1f5f9)' } },
                 scenarioIntro.label),
-              h('button', {
+              h('button', { type: 'button',
                 ref: scenarioCloseRef,
                 onClick: function() { closeScenarioIntro(false); },
                 'aria-label': __alloT('stem.throwlab.close_scenario_intro', 'Close scenario intro'),
@@ -7520,7 +7520,7 @@ window.StemLab = window.StemLab || {
             ),
             // Buttons
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 } },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { closeScenarioIntro(true); throwPitch(); },
                 'data-tl-focusable': 'true',
                 style: { flex: '1 1 200px', padding: '10px 14px', borderRadius: 8,
@@ -7528,7 +7528,7 @@ window.StemLab = window.StemLab || {
                          color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer',
                          boxShadow: '0 4px 12px rgba(239,68,68,0.3)' }
               }, __alloT('stem.throwlab.run_it_now', '🎯 Run it now')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { closeScenarioIntro(false); },
                 'data-tl-focusable': 'true',
                 style: { flex: '1 1 160px', padding: '10px 14px', borderRadius: 8,
@@ -7571,7 +7571,7 @@ window.StemLab = window.StemLab || {
             }
           },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 240px', flexWrap: 'wrap' } },
-              ArrowLeft && h('button', {
+              ArrowLeft && h('button', { type: 'button',
                 onClick: function() { setStemLabTool && setStemLabTool(null); },
                 'data-tl-focusable': 'true',
                 'aria-label': __alloT('stem.throwlab.back_to_stem_lab', 'Back to STEAM Lab'),
@@ -7611,7 +7611,7 @@ window.StemLab = window.StemLab || {
           modeIds.map(function(mid) {
             var mm = MODES[mid];
             var sel = d.mode === mid;
-            return h('button', {
+            return h('button', { type: 'button',
               key: mid,
               id: 'throwlab-mode-tab-' + mid,
               className: 'throwlab-mode-tab',
@@ -7747,7 +7747,7 @@ window.StemLab = window.StemLab || {
               style: { width: '100%', maxWidth: 640, height: 'auto', borderRadius: 12, border: '1px solid rgba(148,163,184,0.26)', background: 'var(--allo-stem-canvas, #0f172a)', boxShadow: 'inset 0 0 44px rgba(14,165,233,0.07)' }
             }),
             // Fullscreen toggle (top-right of canvas wrapper)
-            h('button', {
+            h('button', { type: 'button',
               'aria-label': isWorkspaceFullscreen
                 ? __alloT('stem.throwlab.exit_fullscreen_workspace', 'Exit fullscreen for the Throw Lab workspace')
                 : __alloT('stem.throwlab.enter_fullscreen_workspace', 'Enter fullscreen for the Throw Lab workspace'),
@@ -7843,7 +7843,7 @@ window.StemLab = window.StemLab || {
             // Throw / Shoot button. While the replay runs it becomes "skip to the result": the
             // student is never locked out, and skipping is the reveal (the verdict, the sounds
             // and the XP all arrive at that moment, never before).
-            h('button', {
+            h('button', { type: 'button',
               onClick: throwPitch,
               'aria-label': d.replayActive ? (tlInFlight ? 'Skip the replay and show the result' : 'End the replay') : launchActionLabel(),
               'data-tl-focusable': 'true',
@@ -8321,7 +8321,7 @@ window.StemLab = window.StemLab || {
                           : isGolf ? d.golfClub === pt.id
                           : isVolleyball ? d.serveType === pt.id
                           : d.shotType === pt.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: pt.id,
                     onClick: function() {
                       if (isPitching) applyPitchPreset(pt.id);
@@ -8411,7 +8411,7 @@ window.StemLab = window.StemLab || {
                         style: { background: rowBg }
                       },
                         h('th', { scope: 'row', style: { padding: 2, textAlign: 'left', borderBottom: '1px solid rgba(51,65,85,0.55)' } },
-                          h('button', {
+                          h('button', { type: 'button',
                             onClick: function() {
                               if (isPitching) applyPitchPreset(pt.id);
                               else if (isFreeKick) applyKickPreset(pt.id);
@@ -8486,7 +8486,7 @@ window.StemLab = window.StemLab || {
                 style: { display: 'flex', gap: 4, marginBottom: 8, flexWrap: 'wrap' } },
                 WIND_PRESETS.map(function(wp) {
                   var sel = (d.windMph || 0) === wp.mph && (d.windDirDeg || 0) === wp.dirDeg;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: 'wp-' + wp.id,
                     onClick: function() {
                       setLabToolData(function(prev) {
@@ -8561,12 +8561,12 @@ window.StemLab = window.StemLab || {
                   })
                 ),
                 React.createElement('div', { className: 'flex gap-2 items-center flex-wrap' },
-                  React.createElement('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ a: iq.angle, v: iq.velocity, s: iq.spin, r: range.toFixed(1), st: state }]).slice(-8) }); }, className: 'px-3 py-1 rounded bg-slate-700 text-[0.6875rem] font-bold text-slate-200 border border-slate-600' }, __alloT('stem.throwlab.log', '📋 Log')),
-                  React.createElement('button', { onClick: function() { setIQ({ angle: 45, velocity: 30, spin: 0, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-3 py-1 rounded bg-transparent text-[0.6875rem] font-semibold text-slate-300 border border-slate-600' }, __alloT('stem.throwlab.reset', '↺ Reset'))
+                  React.createElement('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ a: iq.angle, v: iq.velocity, s: iq.spin, r: range.toFixed(1), st: state }]).slice(-8) }); }, className: 'px-3 py-1 rounded bg-slate-700 text-[0.6875rem] font-bold text-slate-200 border border-slate-600' }, __alloT('stem.throwlab.log', '📋 Log')),
+                  React.createElement('button', { type: 'button', onClick: function() { setIQ({ angle: 45, velocity: 30, spin: 0, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-3 py-1 rounded bg-transparent text-[0.6875rem] font-semibold text-slate-300 border border-slate-600' }, __alloT('stem.throwlab.reset', '↺ Reset'))
                 ),
                 React.createElement('textarea', { 'aria-label': __alloT('stem.throwlab.hypothesis_label', 'Hypothesis about the throw trajectory'), value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, placeholder: __alloT('stem.throwlab.hypothesis_why_is_45_special_what_abou', 'Hypothesis: Why is 45° special? What about with spin?'),
                   className: 'w-full text-[0.6875rem] bg-slate-900 text-slate-100 border border-slate-500 rounded p-1 font-mono', rows: 2 }),
-                !iq.stuckRevealed && React.createElement('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-3 py-1 rounded bg-amber-700/30 text-[0.6875rem] font-bold text-amber-300 border border-amber-700' }, __alloT('stem.throwlab.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
+                !iq.stuckRevealed && React.createElement('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-3 py-1 rounded bg-amber-700/30 text-[0.6875rem] font-bold text-amber-300 border border-amber-700' }, __alloT('stem.throwlab.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
                 iq.stuckRevealed && React.createElement('div', { className: 'p-2 rounded bg-amber-900/20 border border-amber-700 text-[0.6875rem] text-slate-200' },
                   React.createElement('ul', { className: 'list-disc pl-4 space-y-0.5' },
                     React.createElement('li', null, __alloT('stem.throwlab.real_quarterbacks_throw_at_lower_angle', 'Real quarterbacks throw at lower angles. Why?')),
@@ -8605,7 +8605,7 @@ window.StemLab = window.StemLab || {
               var atCap = refList.length >= MAX_REFERENCES;
               return h('div', { style: { marginTop: 8 } },
                 h('div', { style: { display: 'flex', gap: 6 } },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: saveReference,
                     'aria-label': atCap
                       ? 'Save current throw as reference (oldest will be replaced; ' + MAX_REFERENCES + ' max)'
@@ -8620,7 +8620,7 @@ window.StemLab = window.StemLab || {
                   }, refList.length === 0 ? '📌 Save as reference'
                      : atCap ? '📌 Replace oldest (' + refList.length + '/' + MAX_REFERENCES + ')'
                      : '📌 Save reference (' + refList.length + '/' + MAX_REFERENCES + ')'),
-                  refList.length ? h('button', {
+                  refList.length ? h('button', { type: 'button',
                     onClick: clearReference,
                     'aria-label': __alloT('stem.throwlab.clear_all_saved_reference_trajectories', 'Clear all saved reference trajectories'),
                     'data-tl-focusable': 'true',
@@ -8678,7 +8678,7 @@ window.StemLab = window.StemLab || {
                         ),
                         h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, (ref.label || 'reference') + ((ref.result && !ref.result.modelVersion) ? ' · saved before the physics update' : ''))
                       ),
-                      h('button', {
+                      h('button', { type: 'button',
                         onClick: (function(i) { return function() { removeReferenceAt(i); }; })(idx),
                         'aria-label': 'Remove reference ' + (idx + 1) + ': ' + (ref.label || ''),
                         'data-tl-focusable': 'true',
@@ -8701,7 +8701,7 @@ window.StemLab = window.StemLab || {
                 style: { display: 'flex', gap: 4, marginBottom: 6, flexWrap: 'wrap' } },
                 COACH_PERSONAS.map(function(p) {
                   var sel = (d.coachPersona || 'analyst') === p.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: 'coachp-' + p.id,
                     onClick: function() {
                       upd('coachPersona', p.id);
@@ -8720,7 +8720,7 @@ window.StemLab = window.StemLab || {
                   }, p.icon + ' ' + p.label);
                 })
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: askCoach,
                 disabled: !!d.coachLoading,
                 'aria-busy': !!d.coachLoading,
@@ -8908,7 +8908,7 @@ window.StemLab = window.StemLab || {
             style: { display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }
           },
             SCENARIOS.map(function(sc) {
-              return h('button', {
+              return h('button', { type: 'button',
                 key: 'sc-' + sc.id,
                 onClick: function() { applyScenario(sc.id); },
                 'aria-label': sc.label + ' scenario: ' + sc.teach,
@@ -8928,7 +8928,7 @@ window.StemLab = window.StemLab || {
                   key: 'csc-' + sc.id,
                   style: { display: 'inline-flex', alignItems: 'stretch', borderRadius: 6, overflow: 'hidden' }
                 },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { applyScenario(sc.id); },
                     'aria-label': sc.label + ' (custom): ' + (sc.teach || ''),
                     'data-tl-focusable': 'true',
@@ -8941,7 +8941,7 @@ window.StemLab = window.StemLab || {
                       color: '#a78bfa', fontSize: 11, fontWeight: 600
                     }
                   }, sc.icon + ' ' + sc.label),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { deleteCustomScenario(sc.id); },
                     'aria-label': 'Delete custom scenario: ' + sc.label,
                     'data-tl-focusable': 'true',
@@ -8957,7 +8957,7 @@ window.StemLab = window.StemLab || {
               })
             ).concat([
               // Quick-Play — random scenario, one click
-              h('button', {
+              h('button', { type: 'button',
                 key: 'sc-random',
                 onClick: runRandomScenario,
                 'aria-label': __alloT('stem.throwlab.run_a_random_scenario_go_straight_to_t', 'Run a random scenario — go straight to throwing without reading setup'),
@@ -8970,7 +8970,7 @@ window.StemLab = window.StemLab || {
                 }
               }, __alloT('stem.throwlab.run_something_cool', '🎲 Run something cool')),
               // Save current as scenario
-              h('button', {
+              h('button', { type: 'button',
                 key: 'sc-save',
                 onClick: saveCustomScenario,
                 'aria-label': __alloT('stem.throwlab.save_current_setup_as_a_custom_scenari', 'Save current setup as a custom scenario'),
@@ -8982,7 +8982,7 @@ window.StemLab = window.StemLab || {
                   color: '#a78bfa', fontSize: 11, fontWeight: 700
                 }
               }, __alloT('stem.throwlab.save_current', '⭐ Save current')),
-              h('button', {
+              h('button', { type: 'button',
                 key: 'sc-print',
                 onClick: printThrowLabActivitySheet,
                 'aria-label': __alloT('stem.throwlab.print_activity_sheet_for_all_scenarios', 'Print activity sheet for all scenarios'),
@@ -8994,7 +8994,7 @@ window.StemLab = window.StemLab || {
                   color: '#fbbf24', fontSize: 11, fontWeight: 700, marginLeft: 4
                 }
               }, __alloT('stem.throwlab.print_activity_sheet', '📄 Print activity sheet')),
-              h('button', {
+              h('button', { type: 'button',
                 key: 'sc-card',
                 onClick: exportTradingCard,
                 'aria-label': __alloT('stem.throwlab.export_your_last_throw_as_a_printable_', 'Export your last throw as a printable trading card'),
@@ -9023,7 +9023,7 @@ window.StemLab = window.StemLab || {
           var bg = done ? 'rgba(34,197,94,0.15)' : loaded ? 'rgba(251,191,36,0.18)' : 'rgba(167,139,250,0.10)';
           var border = done ? '#22c55e' : loaded ? '#fbbf24' : '#a78bfa';
           var label = done ? '✅ Today\'s Challenge complete!' : loaded ? '🎯 In progress: ' + daily.label : '🌟 Today\'s Challenge: ' + daily.label;
-          return h('button', {
+          return h('button', { type: 'button',
             onClick: function() {
               if (done) {
                 tlAnnounce(__alloT('stem.throwlab.sr_daily_challenge_already_complete_come_back_tomorr', 'Daily Challenge already complete. Come back tomorrow for a new one.'));
@@ -9143,7 +9143,7 @@ window.StemLab = window.StemLab || {
                   '🎬 Scenario: ' + active.label),
                 h('div', null, active.teach)
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { upd('activeScenarioId', null); },
                 'aria-label': __alloT('stem.throwlab.dismiss_scenario_briefing', 'Dismiss scenario briefing'),
                 'data-tl-focusable': 'true',
@@ -9190,7 +9190,7 @@ window.StemLab = window.StemLab || {
             { tier: 4, label: __alloT('stem.throwlab.hall_of_fame', '🏆 Hall of Fame'), sub: 'Full physics + formulas' }
           ].map(function(opt) {
             var sel = (d.scaffoldTier || 3) === opt.tier;
-            return h('button', {
+            return h('button', { type: 'button',
               key: 'tier' + opt.tier,
               onClick: function() {
                 setLabToolData(function(prev) {
@@ -9225,7 +9225,7 @@ window.StemLab = window.StemLab || {
           h('span', { style: { color: 'var(--allo-stem-text, #cbd5e1)' } }, 'Gravity:'),
           GRAVITY_PRESETS.map(function(gp) {
             var sel = (d.gravityId || 'earth') === gp.id;
-            return h('button', {
+            return h('button', { type: 'button',
               key: 'g-' + gp.id,
               onClick: function() {
                 upd('gravityId', gp.id);
@@ -9261,7 +9261,7 @@ window.StemLab = window.StemLab || {
           var stats = drillStatsWithDefaults(d.drillCallStats);
           if (!d.drillActive) {
             return h('div', { style: { marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() {
                   // Reset drill state on start
                   setLabToolData(function(prev) {
@@ -9298,7 +9298,7 @@ window.StemLab = window.StemLab || {
             h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 6, flexWrap: 'wrap' } },
               h('h3', { id: 'tl-drill-heading', style: { margin: 0, fontSize: 12, color: '#10b981', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700 } },
                 allDone ? '🏆 Drill complete · ' + modeDrills.label : '🎯 ' + modeDrills.label + ' · Task ' + (taskIdx + 1) + ' of ' + modeDrills.tasks.length),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() {
                   setLabToolData(function(prev) {
                     return Object.assign({}, prev, { throwlab: Object.assign({}, prev.throwlab, {

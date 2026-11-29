@@ -169,6 +169,8 @@ function probeControls(selector) {
   document.querySelectorAll(selector).forEach((el) => {
     if (el.tagName === 'INPUT' && el.type === 'radio' && !el.checked && document.querySelector('input[type=radio][name="' + el.name + '"]:checked')) return; // a radio group is one tab stop
     if (el.tagName === 'INPUT' && el.type === 'radio' && !el.checked && [...document.querySelectorAll('input[type=radio][name="' + el.name + '"]')][0] !== el) return;
+    // 2026-11-27: WAI-ARIA APG roving-tabindex tablist is one tab stop (ArrowLeft/ArrowRight moves between tabs).
+    if (el.getAttribute('role') === 'tab' && el.getAttribute('tabindex') === '-1' && el.closest('[role="tablist"]') && el.closest('[role="tablist"]').querySelector('[role="tab"][aria-selected="true"]')) return;
     // An input the page keeps off screen and opens with its own button (input type=file hidden) does not count.
     if (!visible(el) && !(el.tagName === 'INPUT' && !el.disabled && /^(radio|checkbox)$/.test(el.type) && el.closest('label') && visible(el.closest('label')))) return;
     el.setAttribute('data-a11y-n', String(++n));
@@ -410,8 +412,15 @@ async function pickFirst(page, container) {
 const file = {
   start: async (page, name = 'Robin4') => {
     await page.waitForSelector('#app h2', { timeout: 8000 });
-    const input = page.locator('#learner-name');
-    if (await input.count()) await input.fill(name);
+    const adj = page.locator('#learner-adj');
+    const ani = page.locator('#learner-animal');
+    if (await adj.count() && await ani.count()) {
+      await adj.selectOption({ index: 1 });
+      await ani.selectOption({ index: 1 });
+    } else {
+      const input = page.locator('#learner-name');
+      if (await input.count() && await input.isVisible()) await input.fill(name);
+    }
     await page.locator('#app button.primary').first().click();
     await wait(page, 350);
   },
@@ -452,6 +461,16 @@ function siteStates() {
   const make2 = async (p) => { await make1(p); await pickFirst(p, '#strands'); await p.click('#next-1'); await p.waitForSelector('#step-2:not([hidden])', { timeout: 8000 }); };
   site('make: step 2', '/packets-make.html', make2);
   site('make: step 2, word list open', '/packets-make.html', async (p) => { await make2(p); await p.evaluate(() => document.querySelectorAll('#step-2 details:not([hidden])').forEach((d) => { d.open = true; })); });
+  site('make: step 2, phoneme bank open', '/packets-make.html', async (p) => {
+    await make2(p);
+    await p.waitForSelector('#pick-chips button.chip-edit', { timeout: 8000 });
+    await p.locator('#pick-chips button.chip-edit').first().click();
+    await p.waitForSelector('[data-wp="change-sounds"]:not([disabled])', { timeout: 8000 });
+    await p.locator('[data-wp="change-sounds"]').first().click();
+    await p.waitForSelector('[data-wp="add-sound-toggle"]', { timeout: 8000 });
+    await p.locator('[data-wp="add-sound-toggle"]').first().click();
+    await p.waitForSelector('[data-wp="phoneme-bank"]:not([hidden])', { timeout: 8000 });
+  }, true);
   const make3 = async (p) => { await make2(p); await wait(p, 600); await p.click('#next-2'); await p.waitForSelector('#step-3:not([hidden])', { timeout: 8000 }); await p.waitForSelector('#save:not([hidden])', { timeout: 60000 }); };
   site('make: step 3, file ready', '/packets-make.html', make3);
   site('make: step 3, options open', '/packets-make.html', async (p) => { await make3(p); await p.evaluate(() => document.querySelectorAll('#step-3 details:not([hidden]), #about-page').forEach((d) => { d.open = true; })); }, true);
@@ -516,10 +535,10 @@ function siteStates() {
   site('read along: empty', '/packets-read-along.html', ra1);
   const ra2 = async (p) => { await ra1(p); await p.fill('#f-title', 'The kite'); await p.fill('#f-text', 'The kite sailed over the trees. Mia looked for it all afternoon.'); await p.waitForSelector('#save:not([hidden])', { timeout: 15000 }); await wait(p, 300); };
   site('read along: passage entered, silent ready', '/packets-read-along.html', ra2);
-  site('read along: options open', '/packets-read-along.html', async (p) => { await ra2(p); await p.evaluate(() => document.querySelectorAll('details:not([hidden])').forEach((d) => { d.open = true; })); }, true);
+  site('read along: options open', '/packets-read-along.html', async (p) => { await ra2(p); await p.evaluate(() => document.querySelectorAll('main details:not([hidden]), footer details:not([hidden]), #about-page').forEach((d) => { d.open = true; })); }, true);
   // Present & print word cards
   site('present export: start', '/packets-present-export.html', async (p) => { await p.waitForSelector('#pe-word-source', { timeout: 15000 }); await wait(p, 300); });
-  site('present export: options open', '/packets-present-export.html', async (p) => { await p.waitForSelector('#pe-word-source', { timeout: 15000 }); await p.evaluate(() => document.querySelectorAll('details:not([hidden])').forEach((d) => { d.open = true; })); }, true);
+  site('present export: options open', '/packets-present-export.html', async (p) => { await p.waitForSelector('#pe-word-source', { timeout: 15000 }); await p.evaluate(() => document.querySelectorAll('main details:not([hidden]), footer details:not([hidden]), #about-page').forEach((d) => { d.open = true; })); }, true);
   // Voice recorder / studio
   site('voice: empty', '/packets-voice.html', async (p) => { await p.waitForSelector('#f-words', { timeout: 15000 }); });
   site('voice: words entered', '/packets-voice.html', async (p) => { await p.waitForSelector('#f-words', { timeout: 15000 }); await p.fill('#f-words', 'cat, habitat, sun'); await wait(p, 400); }, true);
@@ -579,6 +598,13 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   site('playlist: step 1', '/packets-playlist.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); }, true);
   site('packs: pathways open', '/packets-packs.html', async (p) => { await p.waitForSelector('#packs-grid .pack-card', { timeout: 15000 }); await p.click('#scope-pathways > summary'); await wait(p, 150); }, true);
   site('compile: sample compiled', '/packets-compile.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); const s = p.locator('[data-sample]').first(); if (await s.count()) { await s.click(); await wait(p, 250); } }, true);
+  // 2026-11-27 (Item 2.9): Adaptive Sound Skills Check and How sound skills grow guide (Light + Dark).
+  site('sound check: setup', '/packets-sound-check.html', async (p) => { await p.waitForSelector('#sc-begin', { timeout: 15000 }); }, true);
+  site('sound check: active question', '/packets-sound-check.html', async (p) => { await p.waitForSelector('#sc-begin', { timeout: 15000 }); await p.click('#sc-begin'); await p.waitForSelector('#sc-run:not([hidden])', { timeout: 8000 }); }, true);
+  site('sound skills guide: main', '/packets-sound-skills-guide.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
+  // 2026-11-28: Adaptive Word Reading Check (CAT) (Light + Dark).
+  site('cat: setup', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); }, true);
+  site('cat: active question', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); await p.click('#cat-begin'); await p.waitForSelector('#cat-run:not([hidden])', { timeout: 8000 }); }, true);
   return S;
 }
 
@@ -602,8 +628,17 @@ function fileStates(gen) {
       await p.waitForSelector('#app h2', { timeout: 8000 });
       // 2026-11-17: the name box no longer fills itself from the kept place, and Start with no name asks for one first:
       // without a name here, every state below showed that question instead of the screen it is named for.
+      const adj = p.locator('#learner-adj');
+      const ani = p.locator('#learner-animal');
       const who = p.locator('#learner-name');
-      if (await who.count() && !(await who.inputValue())) await who.fill('Robin4');
+      if (await adj.count() && await ani.count()) {
+        if (!(await who.count() && await who.inputValue())) {
+          await adj.selectOption({ index: 1 });
+          await ani.selectOption({ index: 1 });
+        }
+      } else if (await who.count() && await who.isVisible() && !(await who.inputValue())) {
+        await who.fill('Robin4');
+      }
       await p.locator('#app button.primary').first().click();
       await wait(p, 350);
     };

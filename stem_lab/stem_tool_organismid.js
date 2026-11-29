@@ -400,6 +400,29 @@
     ['photo', '📷', 'Photo ID']
   ];
 
+  function stopOidSpeech() {
+    try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+  }
+
+  function speakOidText(ctx, text) {
+    if (!text) return;
+    stopOidSpeech();
+    if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+      if (ctx && typeof ctx.announceToSR === 'function') ctx.announceToSR(text);
+      return;
+    }
+    try {
+      if (ctx && typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+      if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+        return;
+      }
+    } catch (_) {}
+    if (ctx && typeof ctx.announceToSR === 'function') ctx.announceToSR(text);
+  }
+
   function renderOrganismId(ctx) {
     var React = ctx.React || window.React;
     if (!React || !React.createElement) return null;
@@ -1088,10 +1111,24 @@
         h('p', { className: 'oid-detail-rank', style: { color: C.muted } },
           (RANK_LABEL[node.rank] || node.rank) + (node.common ? ' · ' + node.common : '')),
         renderSpecimenPlate(node),
-        h('button', { id: 'oid-show-in-tree', type: 'button', className: 'oid-show-in-tree',
-          onClick: showSelectedBranch,
-          style: { background: C.raised, borderColor: C.controlBorder, color: C.text }
-        }, __alloT('stem.organismid.show_in_tree', 'Go to this branch')),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, margin: '0 0 12px' } },
+          h('button', { id: 'oid-show-in-tree', type: 'button', className: 'oid-show-in-tree',
+            onClick: showSelectedBranch,
+            style: { background: C.raised, borderColor: C.controlBorder, color: C.text, margin: 0 }
+          }, __alloT('stem.organismid.show_in_tree', 'Go to this branch')),
+          h('button', { type: 'button', className: 'oid-show-in-tree',
+            onClick: function () {
+              var parts = [
+                node.name + ', ' + (RANK_LABEL[node.rank] || node.rank) + (node.common ? ', ' + node.common : '') + '.',
+                node.tier ? ('Hazard tier: ' + node.tier + ', ' + TIER_LABEL[node.tier] + '.') : '',
+                node.rule ? ('Blanket rule: ' + node.rule + '.') : '',
+                node.note || ''
+              ].filter(Boolean).join(' ');
+              speakOidText(ctx, parts);
+            },
+            style: { background: C.raised, borderColor: C.controlBorder, color: C.text, margin: 0 }
+          }, '🔊 ' + __alloT('stem.organismid.listen_detail', 'Listen'))
+        ),
 
         node.tier ? h('p', { className: 'oid-detail-tier' },
           h('span', { className: 'oid-badge', style: { color: color, borderColor: color } }, node.tier),
@@ -1372,7 +1409,12 @@
             OBSERVATION_EXAMPLES.map(function(e){return h('option',{key:e.id,value:e.id},e.name);})),
           h('div', { className: 'oid-example-preview', style: { background: C.raised, borderColor: C.border } },
             renderExampleSpecimenSvg(example.id),
-            h('p', { id: 'oid-observation-example-evidence', 'data-example-evidence': true, style: { margin: 0, flex: '1 1 220px', minWidth: 0 } }, example.evidence)
+            h('div', { style: { flex: '1 1 220px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' } },
+              h('p', { id: 'oid-observation-example-evidence', 'data-example-evidence': true, style: { margin: 0 } }, example.evidence),
+              action('🔊 ' + __alloT('stem.organismid.listen_example', 'Listen to description'), function () {
+                speakOidText(ctx, example.name + '. ' + example.evidence);
+              })
+            )
           ),
           example.id==='field'?h('label',null,'Observation title',h('input',{type:'text',maxLength:100,value:d.observationSubject||'',style:inputStyle,onChange:function(e){patchState({observationSubject:e.target.value});}})):null,
           renderDichotomousKeySvg(route, example),
@@ -1425,6 +1467,15 @@
           h('p',{id:'oid-journal-summary'},journal.length+'/60 entries. '+(journal.length>=60?'Journal full. Export a copy and remove an entry to make room.':'Saving a revision adds an entry and keeps the earlier observation.')),
           h('p',null,'Revisit an entry to refine your evidence. Earlier observations remain beside their revisions. Save the AlloFlow project to retain this journal between sessions.'),
           action('Export observation journal',function(){exportObservations(journal,'taxonomy-observations.md');},!journal.length),
+          action('📋 ' + __alloT('stem.organismid.copy_journal', 'Copy observation journal'),function(){
+            var md=observationMarkdown(journal);
+            var done=function(ok){
+              patchState({observationNotice:ok?'Observation journal copied to clipboard.':'Copy unavailable; use Export observation journal instead.'});
+            };
+            try{
+              Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(md)).then(function(r){done(r!==false);},function(){done(false);});
+            }catch(_){done(false);}
+          },!journal.length),
           d.observationRemoved && action('Export removed observation',function(){exportObservations([d.observationRemoved.row],'taxonomy-removed-observation.md');}),
           d.observationRemoved && action('Undo observation removal',function(){
             if(journal.length>=60){patchState({observationNotice:'The journal has 60 entries. Export the removed observation to keep a separate copy; another removal will replace this undo.'});focusObservation('oid-observation-notice');return;}

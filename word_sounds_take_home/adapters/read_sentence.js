@@ -68,6 +68,7 @@ module.exports = {
     read_sentence_blank: 'blank',
     read_sentence_hear_instructions: 'Hear the instructions',
     read_sentence_hear_sentence: 'Hear the sentence',
+    read_sentence_syllable_dots: 'Syllable dots (\u00b7)',
     read_sentence_choose: 'Choose {word}',
     read_sentence_correct: 'Yes! That word finishes the sentence.',
     read_sentence_missed: 'The word {word} finishes the sentence.',
@@ -104,9 +105,29 @@ module.exports = {
   render: function (item, ctx) {
     // The key prepare() uses (2026-11-13): spaces or an accent written two ways are one choice.
     var norm = function (s) { var t = String(s == null ? '' : s); try { t = t.normalize('NFC'); } catch (_) {} return t.toLowerCase().trim().replace(/\s+/g, ' '); };
+    var doc = ctx.root.ownerDocument;
     var picture = ctx.image(item.picture);
+    var sylOn = false;
+    var chunkWord = function (w) {
+      if (w.length < 5) return w;
+      return w.replace(/([aeiouy]+)([^aeiouy\s]+)([aeiouy])/gi, function (m, v1, cons, v2) {
+        if (cons.length === 1) return v1 + '\u00b7' + cons + v2;
+        return v1 + cons.slice(0, 1) + '\u00b7' + cons.slice(1) + v2;
+      });
+    };
+    var chunkText = function (s) { return String(s || '').replace(/[A-Za-z]{5,}/g, chunkWord); };
     var blank = ctx.el('span', { style: 'display:inline-block;min-width:4.5em;border-bottom:3px dashed var(--muted);text-align:center' }, [
       ctx.el('span', { 'aria-hidden': 'true', text: '\u00a0' }), ctx.el('span', { class: 'sr', text: ctx.L.read_sentence_blank })]);
+    var beforeNode = doc.createTextNode(item.before || '');
+    var afterNode = doc.createTextNode(item.after || '');
+    var sylBtn = ctx.el('button', { type: 'button', 'data-syllable-dots': '', 'aria-pressed': 'false', on: { click: function () {
+      sylOn = !sylOn;
+      sylBtn.setAttribute('aria-pressed', sylOn ? 'true' : 'false');
+      beforeNode.nodeValue = sylOn ? chunkText(item.before || '') : (item.before || '');
+      afterNode.nodeValue = sylOn ? chunkText(item.after || '') : (item.after || '');
+      if (ctx.isDone()) blank.textContent = sylOn ? chunkText(item.answer) : item.answer;
+      if (sylOn) ctx.support('syllableDots');
+    } }, text: ctx.L.read_sentence_syllable_dots || 'Syllable dots (\u00b7)' });
     var after = ctx.el('div', { class: 'row' });
     var picEl = picture ? ctx.el('img', { class: 'picture', src: picture, alt: 'Picture clue' }) : null;
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: ctx.L.read_sentence_prompt }));
@@ -114,9 +135,10 @@ module.exports = {
     if (picEl) ctx.root.appendChild(picEl);
     // data-read: running text, where the shell's reading focus can go.
     // dir: an English sentence keeps its full stop on the right in a right-to-left page.
-    ctx.root.appendChild(ctx.el('p', { class: 'letters', lang: 'en', dir: 'ltr', style: 'font-size:clamp(1.25rem,5vw,1.8rem);white-space:pre-wrap;overflow-wrap:anywhere', 'data-read': '' }, [item.before, blank, item.after]));
+    ctx.root.appendChild(ctx.el('p', { class: 'letters', lang: 'en', dir: 'ltr', style: 'font-size:clamp(1.25rem,5vw,1.8rem);white-space:pre-wrap;overflow-wrap:anywhere', 'data-read': '' }, [beforeNode, blank, afterNode]));
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.prompt); } }, text: ctx.L.read_sentence_hear_instructions }),
+      sylBtn,
     ]));
     var cards = [];
     var list = ctx.el('ul', { class: 'choices' });
@@ -126,7 +148,13 @@ module.exports = {
         on: { click: function () {
           if (ctx.isDone() || choose.getAttribute('aria-disabled') === 'true') return;
           var outcome = ctx.answer(option, right, { correctText: ctx.L.read_sentence_correct, missedText: ctx.fmt(ctx.L.read_sentence_missed, { word: item.target }) });
-          if (outcome !== 'correct') { box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true'); }
+          if (outcome !== 'correct') {
+            box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && !ctx.noFocus) {
+              var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
+              if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
+            }
+          }
         } } }, [ctx.el('span', { class: 'letters', lang: 'en', text: option })]);
       var box = ctx.el('li', { class: 'choice' }, [choose]);
       cards.push({ box: box, choose: choose, right: right });
@@ -134,14 +162,33 @@ module.exports = {
     });
     ctx.root.appendChild(list);
     ctx.root.appendChild(after);
+    if (typeof ctx.keys === 'function') {
+      ctx.keys(function (key) {
+        if (ctx.isDone()) return false;
+        var k = String(key == null ? '' : key);
+        if (/^[1-9]$/.test(k)) {
+          var hit = cards[Number(k) - 1];
+          if (!hit || !hit.choose || hit.choose.disabled || hit.choose.getAttribute('aria-disabled') === 'true') return false;
+          hit.choose.click();
+          return true;
+        }
+        return false;
+      });
+    }
     return {
+      // R key: replay revealed sentence after isDone(), otherwise replay instructions.
+      replay: function () {
+        if (ctx.isDone() && item.sentenceAudio) { ctx.support('sentenceReadBacks'); ctx.play(item.sentenceAudio); return; }
+        if (!item.prompt) return false;
+        ctx.play(item.prompt);
+      },
       // After a right answer, once the praise is over, the sentence is read back by itself (the app's payoff). The
       // button below stays to hear it again.
       payoff: function () { if (item.sentenceAudio) ctx.play(item.sentenceAudio); },
       reveal: function () {
         if (picEl) picEl.setAttribute('alt', ctx.fmt(ctx.L.read_sentence_picture_clue, { word: item.target }));
         // The blank fills with the word as written in the sentence.
-        blank.textContent = item.answer;
+        blank.textContent = sylOn ? chunkText(item.answer) : item.answer;
         blank.style.borderBottomStyle = 'solid';
         blank.style.color = 'var(--ok)';
         cards.forEach(function (c) {

@@ -9640,7 +9640,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
                       '.print-btn { padding: 8px 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }' +
                       '@media print { .print-btn { display: none; } body { margin: 0; padding: 16px; } }' +
                     '</style></head><body>' +
-                    '<button class="print-btn" onclick="window.print()">🖨️ Print this packet</button>' +
+                    '<button type="button" class="print-btn" onclick="window.print()">🖨️ Print this packet</button>' +
                     '<h1>🧱 Upstander Workshop Packet</h1>' +
                     '<div class="meta">Generated ' + dateStr + ' &middot; Brought by the student. Read at the student\'s invitation.</div>' +
                     (pledgeSaved
@@ -9850,7 +9850,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
             ),
             h('div', { style: { display: 'flex', gap: '8px' } },
               h('input', { type: 'text', 'aria-label': 'Share your experience', value: coachInput, onChange: function(ev) { upd('coachInput', ev.target.value); },
-                onKeyDown: function(ev) { if (ev.key === 'Enter' && coachInput.trim() && !coachLoad && _upAiOn) sendSafeMessage(coachInput.trim()); },
+                onKeyDown: function(ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return; if (ev.key === 'Enter' && coachInput.trim() && !coachLoad && _upAiOn) sendSafeMessage(coachInput.trim()); },
                 disabled: coachLoad || !_upAiOn,
                 placeholder: coachLoad ? 'Listening...' : 'Share what happened or how you feel...',
                 style: { background: _upC('#fff'), color: _upC('#0f172a'), flex: 1, border: '2px solid #bfdbfe', borderRadius: '10px', padding: '10px 14px', fontSize: '14px', fontFamily: 'inherit', boxSizing: 'border-box' }
@@ -10933,7 +10933,50 @@ var EXTENDED_REFLECTION_PROMPTS = [
         }
       }
       var content = rolesContent || movesContent || pracContent || cycleContent || pledgeContent || coachContent || refContent;
-      return h('div', { className: 'us-root', style: { display: 'flex', flexDirection: 'column', height: '100%' } }, (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('upstander', h, ctx) : null), tabBar, (upTs && activeTab !== 'practice') ? upTs.renderJump({ onOpen: function() { upd({ activeTab: 'practice', spId: '' }); } }) : null, h('div', { style: { flex: 1, overflow: 'auto' } }, content));
+      var _upBuildSummary = function() {
+        var pledges = Array.isArray(d.pledges) ? d.pledges : [];
+        var completed = Array.isArray(d.completedScenarios) ? d.completedScenarios : [];
+        var lines = [
+          'Upstander Studio — Summary & Pledge',
+          'Current tab: ' + activeTab + ' | Scenarios practiced: ' + completed.length + ' | Pledges saved: ' + pledges.length
+        ];
+        if (d.pledgeText && String(d.pledgeText).trim()) lines.push('', 'MY PLEDGE:', String(d.pledgeText).trim());
+        if (d.spDraft && String(d.spDraft).trim()) lines.push('', 'REFLECTION:', String(d.spDraft).trim());
+        return lines.join('\n');
+      };
+      var _upToast = typeof addToast === 'function' ? addToast : function() {};
+      var _upAnn = typeof announceToSR === 'function' ? announceToSR : function() {};
+      var _upSpeak = function() {
+        var clean = _upBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _upToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _upCopy = function() {
+        var body = _upBuildSummary();
+        var okFn = function() { _upToast('Upstander summary copied to clipboard', 'success'); _upAnn('Upstander summary copied to clipboard.'); };
+        var errFn = function() { _upToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _upDownload = function() {
+        try {
+          var blob = new Blob([_upBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-upstander-summary.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          _upToast('Downloaded sel-upstander-summary.txt', 'success'); _upAnn('Upstander summary downloaded.');
+        } catch (_) { _upToast('Could not download file', 'warning'); }
+      };
+      var _upUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _upC('#cbd5e1'), background: _upC('#ffffff'), color: _upC('#0f172a'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+      return h('div', { className: 'us-root', style: { display: 'flex', flexDirection: 'column', height: '100%' } }, (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('upstander', h, ctx) : null), tabBar, h('div', { role: 'group', 'aria-label': 'Read aloud and export Upstander summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', padding: '6px 12px 0' } }, h('button', { type: 'button', onClick: _upSpeak, style: _upUdlBtn }, '🔊 Listen'), h('button', { type: 'button', onClick: _upCopy, style: _upUdlBtn }, '📋 Copy summary'), h('button', { type: 'button', onClick: _upDownload, style: _upUdlBtn }, '⬇ Download .txt')), (upTs && activeTab !== 'practice') ? upTs.renderJump({ onOpen: function() { upd({ activeTab: 'practice', spId: '' }); } }) : null, h('div', { style: { flex: 1, overflow: 'auto' } }, content));
     }
   });
 })();

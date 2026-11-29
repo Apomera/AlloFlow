@@ -127,6 +127,15 @@ function EvaluationPortalQr(props) { if (props && typeof props.t === 'function')
     };
     var input = null;
     try {
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        Promise.resolve(window.alloCopyText(url)).then(function(ok) {
+          if (ok) { notify(true); return; }
+          if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+            Promise.resolve(navigator.clipboard.writeText(url)).then(function() { notify(true); }, function() { notify(false); });
+          } else notify(false);
+        }, function() { notify(false); });
+        return;
+      }
       if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
         Promise.resolve(navigator.clipboard.writeText(url)).then(function() { notify(true); }, function() { notify(false); });
         return;
@@ -187,10 +196,25 @@ function ProjectSettingsDisclosure(props) { if (props && typeof props.t === 'fun
   );
 }
 
+function _ensureProjectSettingsA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-project-settings-a11y-css')) return;
+  var style = document.createElement('style');
+  style.id = 'allo-project-settings-a11y-css';
+  style.textContent = [
+    '[data-project-settings="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-project-settings="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-project-settings="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-project-settings="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-project-settings="true"], [data-project-settings="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function ProjectSettingsDialogFocusManager(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   var onCloseRef = React.useRef(props.onClose);
   onCloseRef.current = props.onClose;
   React.useEffect(function() {
+    _ensureProjectSettingsA11yCss();
     if (typeof document === 'undefined' || typeof window === 'undefined') return undefined;
     var root = document.getElementById(props.dialogId);
     if (!root) return undefined;
@@ -261,7 +285,7 @@ function ProjectSettingsDialogFocusManager(props) { if (props && typeof props.t 
         onCloseRef.current();
         return;
       }
-      if (event.key !== 'Tab') return;
+      if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return;
       var focusableElements = getFocusableElements();
       if (!focusableElements.length) {
         event.preventDefault();
@@ -710,6 +734,7 @@ function ProjectSettingsView(props) { if (props && typeof props.t === 'function'
   return (
     <div
       role="presentation"
+      data-project-settings="true"
       className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6"
       onMouseDown={(event) => { if (event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse(); }}
     >
@@ -1057,6 +1082,10 @@ function ProjectSettingsView(props) { if (props && typeof props.t === 'function'
             </div>
           </details>}
 
+          {(() => {
+            var repCheck = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.ErrorReporter;
+            if (repCheck && typeof repCheck.canReport === 'function' && !repCheck.canReport()) return null;
+            return (
           <button
             type="button"
             onClick={() => {
@@ -1076,7 +1105,7 @@ function ProjectSettingsView(props) { if (props && typeof props.t === 'function'
                 } else if (qrStudentModeActive || window.__alloOfflineOnly === true) {
                   notifyWarning(_alloS2T("project_settings.ui.external_feedback_links_are_disabled_in", "External feedback links are disabled in this classroom or offline configuration."));
                 } else {
-                  window.open('https://docs.google.com/forms/d/e/1FAIpQLSd9dJexeOjd6fvFio9V0Jd45FDpuL7cSQNnm-BLmqyTwrPrhg/viewform', '_blank', 'noopener,noreferrer');
+                  window.open('packets-feedback.html#from-app', '_blank', 'noopener,noreferrer');
                 }
               } catch (error) {
                 console.warn('[Settings] Report-a-problem button failed:', error);
@@ -1087,6 +1116,8 @@ function ProjectSettingsView(props) { if (props && typeof props.t === 'function'
             <CircleHelp size={14} aria-hidden="true"/>
             {tx('project_settings.feedback', 'Report a problem or send feedback')}
           </button>
+            );
+          })()}
         </div>
 
         <footer className="flex flex-none items-center justify-between gap-4 border-t border-slate-200 bg-slate-50 px-5 py-3 sm:px-6">

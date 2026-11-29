@@ -49,7 +49,9 @@ async function fixture(route = 'inline-vision') {
   const file = { type: 'video/mp4' }, owner = { mounted: true, generation: 1, file, contexts: new Set() };
   const mediaOwnerRef = { current: owner };
   const capture = new Function('mediaOwnerRef', 'blRequireProtectedSession', bodies.capture + '\nreturn captureMediaOperation;')(mediaOwnerRef, () => workspace);
-  const transport = new Function('React', bodies.transport + '\nreturn useProtectedBehaviorLensTransport;')({ useMemo: fn => fn() });
+  // 2026-11-27: useProtectedBehaviorLensTransport calls blAiUsable(kind, provider) (2 args).
+  const blAiUsable = (_kind, fn) => typeof fn === 'function' && fn._alloQrBlocked !== true;
+  const transport = new Function('React', 'blAiUsable', bodies.transport + '\nreturn useProtectedBehaviorLensTransport;')({ useMemo: fn => fn() }, blAiUsable);
   const reviewGate = deferred(), dispatchGate = deferred(), resultGate = deferred();
   const reviewEntered = deferred(), providerEntered = deferred(), dispatched = deferred();
   const nativeAttempt = vi.fn();

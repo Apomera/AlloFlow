@@ -349,6 +349,26 @@ function AdminHubDriveBackup({ tt, addToast }) {
   );
 }
 
+const ADMIN_HUB_A11Y_CSS_ID = 'allo-admin-hub-a11y-css';
+function _ensureAdminHubA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(ADMIN_HUB_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = ADMIN_HUB_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-admin-hub="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-admin-hub="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-admin-hub="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-admin-hub="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-admin-hub="true"], [data-admin-hub="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function AdminHubPanel(props) {
   const { onClose, t, openTool = (() => {}), addToast = (() => {}), onOpenSchoolRewards } = props;
   const tt = React.useCallback((key, fallback) => {
@@ -391,6 +411,7 @@ function AdminHubPanel(props) {
   React.useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || typeof document === 'undefined') return undefined;
+    _ensureAdminHubA11yCss();
     const previousFocus = document.activeElement;
     const trapStack = window.__alloFocusTrapStack || (window.__alloFocusTrapStack = []);
     const trap = { root: dialog };
@@ -445,7 +466,7 @@ function AdminHubPanel(props) {
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
-      if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229) return;
+      if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -577,6 +598,7 @@ function AdminHubPanel(props) {
   const backdropDownRef = React.useRef(false);
   return (
     <div
+      data-admin-hub="true"
       className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-3 sm:p-4"
       style={{ zIndex: 260 }}
       role="presentation"
@@ -618,7 +640,7 @@ function AdminHubPanel(props) {
               onCompositionEnd={() => { toolQueryComposingRef.current = false; }}
               onChange={(e) => setToolQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (toolQueryComposingRef.current || e.isComposing || e.keyCode === 229) return;
+                if (toolQueryComposingRef.current || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                 if (e.key === 'Escape' && toolQuery) {
                   e.preventDefault();
                   e.stopPropagation();

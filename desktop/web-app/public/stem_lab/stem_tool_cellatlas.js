@@ -1270,18 +1270,17 @@
       }
 
       function copyPacketText(report, statusField) {
-        var writer = (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.writeClipboard === 'function')
-          ? window.StemLab.writeClipboard
-          : ((typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function')
-            ? function (value) { return navigator.clipboard.writeText(value); }
-            : null);
-        if (!writer) {
+        var hasClipboard = (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.writeClipboard === 'function')
+          || (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function');
+        if (!hasClipboard) {
           var unavail = {};
           unavail[statusField] = 'unavailable';
           patch(unavail);
           return;
         }
-        Promise.resolve().then(function () { return writer(report); }).then(function () {
+        Promise.resolve().then(function () {
+          return (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(report);
+        }).then(function () {
           var ok = {};
           ok[statusField] = 'copied';
           patch(ok);

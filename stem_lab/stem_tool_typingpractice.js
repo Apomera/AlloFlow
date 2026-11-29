@@ -8121,7 +8121,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
                 THEME_OPTIONS.map(function(opt) {
                   var isActive = (state.theme || 'default') === opt.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: 'tpqs-' + opt.id,
                     className: 'tp-theme-quick-choice',
                     onClick: function() { upd('theme', opt.id); },
@@ -8172,7 +8172,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // ── 🌈 Festival mode toggle ──
                 // Opt-in celebration layer. The default style follows the
                 // active theme; Maximum Festival remains available in Settings.
-                h('button', {
+                h('button', { type: 'button',
                   className: 'tp-fest-toggle',
                   style: state.festivalMode && (state.festivalIntensity || 'themed') === 'themed'
                     ? { background: 'linear-gradient(90deg, ' + palette.accent + ', ' + palette.success + ')', animation: 'none' }
@@ -8573,7 +8573,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               },
                 h('span', { style: { flex: '1 1 260px' } }, body),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() {
                     go('settings');
                     // Scroll to profile+backup after state updates render
@@ -8678,7 +8678,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('span', null, __alloT('stem.typingpractice.set_a_goal_for_today', '☀️ Set a goal for today?')),
                 [1, 3, 5].map(function(n) {
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: 'dgp-' + n,
                     onClick: function() {
                       upd('dailyGoal', { targetSessions: n, targetWpm: null, date: new Date().toISOString() });
@@ -8696,7 +8696,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   }, n + ' session' + (n === 1 ? '' : 's'));
                 }),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { go('settings'); },
                   style: {
                     padding: '4px 10px',
@@ -9050,7 +9050,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '2px', lineHeight: '1.4' } },
                     done ? 'You already did this drill today. Try it again or pick another from the menu.' : __alloT('stem.typingpractice.' + (pick) + '_description', drill.description))
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { startDrill(drill.id); },
                   style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '12px', padding: '8px 16px' })
                 }, done ? '↻ Retry' : '▶ Start')
@@ -9159,7 +9159,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '2px', fontVariantNumeric: 'tabular-nums' } },
                     typingPracticeMetricDisplay(last).value + ' ' + typingPracticeMetricDisplay(last).unit + ' · ' + last.accuracy + '% acc')
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { startDrill(last.drillId); },
                   style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '12px', padding: '8px 16px' })
                 }, __alloT('stem.typingpractice.continue', '▶ Continue'))
@@ -9250,11 +9250,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     className: 'tp-coach-actions',
                     style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }
                   },
-                    recDrill ? h('button', {
+                    recDrill ? h('button', { type: 'button',
                       onClick: function() { startDrill(recDrill.id, rec.lessonId ? { lessonId: rec.lessonId } : null); },
                       style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px' })
                     }, startLabel) : null,
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() {
                         var library = document.getElementById('tp-drill-library');
                         if (recDrill) setDrillFilter('recommended');
@@ -9345,7 +9345,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     { id: 'favorites', label: 'Favorites', hidden: (state.favoriteDrills || []).length === 0 }
                   ].filter(function(item) { return !item.hidden; }).map(function(item) {
                     var active = drillFilter === item.id;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: 'drill-filter-' + item.id,
                       'data-drill-filter': item.id,
                       onClick: function() { setDrillFilter(item.id); },
@@ -9451,7 +9451,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 },
                   h('div', { style: { fontSize: '16px', fontWeight: 700, color: palette.text, marginBottom: '5px' } }, 'No drills match yet'),
                   h('div', { style: { fontSize: '12px', color: palette.textMute, lineHeight: '1.5', marginBottom: '12px' } }, 'Try a broader category or clear the search. Your progress and favorites are unchanged.'),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() {
                       setDrillQuery('');
                       setDrillFilter('all');
@@ -10251,7 +10251,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { fontSize: '12px', fontWeight: 700, color: palette.accent, marginBottom: '4px', letterSpacing: '0.02em' } }, title),
                   h('div', { style: { fontSize: '12px', color: palette.textDim, lineHeight: '1.55', marginBottom: '10px' } }, body),
                   h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() {
                         // Enable the accommodation + mark the hint dismissed
                         // so it doesn't re-nag even if toggled off later.
@@ -10263,7 +10263,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       },
                       style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '11px', padding: '6px 12px' })
                     }, enableLabel),
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() {
                         var newHints = Object.assign({}, hints);
                         newHints[hintKey] = true;
@@ -11954,7 +11954,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, __alloT('stem.typingpractice.warmup_not_saving', '🤸 warmup · not saving')) : null,
               // Pause / Resume button. Disability-aware: paused time doesn't
               // count against WPM, and keystrokes are ignored while paused.
-              startTime ? h('button', {
+              startTime ? h('button', { type: 'button',
                 onClick: togglePause,
                 'aria-pressed': paused ? 'true' : 'false',
                 'aria-controls': 'tp-typing-capture',
@@ -12124,7 +12124,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { id: 'tp-reading-time-copy', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4' } },
                   'Take a moment to read through. Typing starts in ' + sightReadLeft + ' second' + (sightReadLeft === 1 ? '' : 's') + '.')
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { setSightReadLeft(0); },
                 style: Object.assign({}, secondaryBtnStyle(palette), {
                   marginLeft: 'auto', fontSize: '11px', padding: '6px 12px'
@@ -13532,20 +13532,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   !imgLoading ? h('div', {
                     style: { display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }
                   },
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() { generateVisualForSession(drillText, mode, false); },
                       style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '11px', padding: '6px 12px' })
                     }, existing && existingMatchesSession ? '↻ New image' : '✨ Generate image'),
 
                     // Refine only available when we have a prior image AND the hub offers the edit API
-                    (ctx.callGeminiImageEdit && existing && existing.base64) ? h('button', {
+                    (ctx.callGeminiImageEdit && existing && existing.base64) ? h('button', { type: 'button',
                       onClick: function() { generateVisualForSession(drillText, mode, true); },
                       style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '6px 12px' }),
                       title: __alloT('stem.typingpractice.refine_the_last_image_using_image_to_i', 'Refine the last image using image-to-image instead of starting from scratch')
                     }, __alloT('stem.typingpractice.refine', '🎨 Refine')) : null,
 
                     // Download — students should be able to save their work
-                    (existing && existing.base64) ? h('button', {
+                    (existing && existing.base64) ? h('button', { type: 'button',
                       onClick: function() {
                         try {
                           var a = document.createElement('a');
@@ -13584,7 +13584,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         style: { display: 'flex', gap: '6px', flexWrap: 'wrap' }
                       },
                         gallery.map(function(g, i) {
-                          return h('button', {
+                          return h('button', { type: 'button',
                             key: 'gal-' + i,
                             onClick: function() {
                               upd('lastGeneratedImage', g);
@@ -13700,7 +13700,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     recDrill.icon + ' ' + recDrill.name + ' — ',
                     h('span', { style: { fontStyle: 'italic' } }, analysis.recommendedDrill.reason)
                   ),
-                  h('button', {
+                  h('button', { type: 'button',
                     // Same lock check and routing as the menu (startDrill).
                     onClick: function() { startDrill(recId); },
                     style: Object.assign({}, secondaryBtnStyle(palette), {
@@ -13726,7 +13726,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   type: 'button',
                   onClick: function() { go('progress'); },
                   style: primaryBtnStyle(palette)
-                }, __alloT('stem.typingpractice.see_benchmark_progress', 'See benchmark progress')) : h('button', {
+                }, __alloT('stem.typingpractice.see_benchmark_progress', 'See benchmark progress')) : h('button', { type: 'button',
                   onClick: function() { beginPreparedDrill({ view: 'drill', currentDrill: s.drillId }); },
                   'aria-label': 'Retry ' + s.drillName + ' with the same text',
                   style: primaryBtnStyle(palette),
@@ -13737,14 +13737,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 s.lessonId ? (function() {
                   var nl = typingPracticeStateNextLesson(state);
                   if (nl && nl.id !== s.lessonId) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       onClick: function() { startDrill('lesson', { lessonId: nl.id }); },
                       style: secondaryBtnStyle(palette)
                     }, __alloT('stem.typingpractice.lesson_next_button', 'Next lesson:') + ' ' + typingPracticeLessonName(nl));
                   }
                   var tierId = TYPING_PRACTICE_TIER_IDS[Math.max(0, Math.floor(Number(state.masteryLevel) || 0))];
                   if (!nl && tierId && DRILLS[tierId]) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       onClick: function() { startDrill(tierId); },
                       style: secondaryBtnStyle(palette)
                     }, __alloT('stem.typingpractice.lesson_tier_check_button', 'Tier check') + ': ' + DRILLS[tierId].name);
@@ -13768,7 +13768,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   else if (tm === 'oceanic')   label = '🌊 Retry the slips';
                   else if (tm === 'neutral')   label = 'Practice missed keys';
                   else                         label = '🎯 Practice the tricky keys';
-                  return h('button', {
+                  return h('button', { type: 'button',
                     onClick: function() {
                       updMulti({
                         view: 'drill-intro',
@@ -13788,7 +13788,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // the latest session, rewinds lifetime totals + mastery advance
                 // + personal-best if it was set by this session. Only visible
                 // for the most-recent session to keep the fix surgical.
-                (state.sessions && state.sessions.length > 0 && state.sessions[state.sessions.length - 1].date === s.date) ? h('button', {
+                (state.sessions && state.sessions.length > 0 && state.sessions[state.sessions.length - 1].date === s.date) ? h('button', { type: 'button',
                   onClick: async function() {
                     if (!(await askTypingPracticeConfirmation('Session results, notes, and error history from this run will be removed. Baseline, personal-best, goal, and mastery records will be recalculated. This cannot be undone.', {
                       title: 'Discard this session?', confirmText: 'Discard session'
@@ -13808,7 +13808,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, __alloT('stem.typingpractice.discard_this_session', '🗑 Discard this session')) : null,
                 // Structured drills (not AI passages): let the student shuffle
                 // to a different sample if they want variety instead of retry.
-                (s.drillId !== 'passage' && !s.probe) ? h('button', {
+                (s.drillId !== 'passage' && !s.probe) ? h('button', { type: 'button',
                   onClick: function() {
                     beginPreparedDrill({
                       view: 'drill',
@@ -13821,11 +13821,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, __alloT('stem.typingpractice.different_sample', '🔀 Different sample')) : null,
                 // For AI passages: offer generating a fresh passage instead of
                 // re-drilling the same cached text.
-                s.drillId === 'passage' ? h('button', {
+                s.drillId === 'passage' ? h('button', { type: 'button',
                   onClick: function() { updMulti({ view: 'passage-setup', currentDrill: 'passage' }); },
                   style: secondaryBtnStyle(palette)
                 }, __alloT('stem.typingpractice.new_passage', '✨ New passage')) : null,
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { go('menu'); },
                   style: secondaryBtnStyle(palette)
                 }, __alloT('stem.typingpractice.menu', 'Menu'))
@@ -14342,7 +14342,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })()),
               h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_quick_accommodation_presets', 'Quick accommodation presets'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                 ACC_PRESETS.map(function(preset) {
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: 'preset-' + preset.id,
                     onClick: function() {
                       upd('accommodations', Object.assign({}, acc, preset.apply));
@@ -17012,7 +17012,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     (function() {
                       var recDrill = DRILLS[analysis.recommendedDrill.id];
                       var recUnlocked = !recDrill.locked || state.masteryLevel >= recDrill.tier;
-                      return h('button', {
+                      return h('button', { type: 'button',
                         disabled: !recUnlocked,
                         onClick: function() { if (recUnlocked) startDrill(analysis.recommendedDrill.id); },
                         style: Object.assign({}, primaryBtnStyle(palette), {
@@ -17947,7 +17947,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           (isDone && done[lesson.id].accuracy ? ' · ' + done[lesson.id].accuracy + '% ' + __alloT('stem.typingpractice.lesson_accuracy_word', 'accuracy') : '') +
                           (state.lessonBests[lesson.id] ? ' · ' + __alloT('stem.typingpractice.lesson_best_word', 'best') + ' ' + state.lessonBests[lesson.id].wpm + ' WPM / ' + state.lessonBests[lesson.id].accuracy + '%' : ''))
                       ),
-                      tierOpen ? h('button', {
+                      tierOpen ? h('button', { type: 'button',
                         onClick: function() { startDrill('lesson', { lessonId: lesson.id }); },
                         'aria-label': (isDone ? __alloT('stem.typingpractice.lesson_practice_again', 'Practice again') : __alloT('stem.typingpractice.lesson_start', 'Start lesson')) + ': ' + nameText,
                         style: Object.assign({}, isNext ? primaryBtnStyle(palette) : secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '14px' })
@@ -17959,7 +17959,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontSize: '12px', color: palette.textMute, flex: '1 1 220px' } },
                     tierCleared ? __alloT('stem.typingpractice.lesson_tier_check_done', 'Tier check passed. You can still practise it any time.')
                       : __alloT('stem.typingpractice.lesson_tier_check_note', 'Tier check: 3 of your last 5 runs meeting both goals, on at least 2 different texts.')),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { startDrill(tierId); },
                     'aria-label': __alloT('stem.typingpractice.lesson_tier_check_button', 'Tier check') + ': ' + tierDrill.name,
                     style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '14px' })
@@ -18615,7 +18615,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     { key: 'vs-bot', label: __alloT('stem.typingpractice.vs_bot', '🤖 vs Bot'), blurb: 'Race an NPC. Build a 4-clear combo to open the attack picker — pick 1 of 3 hard words to send to the bot. Bot sends back automatically.' }
                   ].map(function(m) {
                     var active = (state.battle.mode || 'solo') === m.key;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: 'mode-' + m.key,
                       onClick: function() { updMulti({ battle: Object.assign({}, state.battle, { mode: m.key }) }); },
                       'aria-pressed': active ? 'true' : 'false',
@@ -18642,7 +18642,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 Object.keys(BATTLE_BOTS).map(function(key) {
                   var b2 = BATTLE_BOTS[key];
                   var active = (state.battle.botSpeed || 'medium') === key;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: 'botSpeed-' + key,
                     onClick: function() { updMulti({ battle: Object.assign({}, state.battle, { botSpeed: key }) }); },
                     'aria-pressed': active ? 'true' : 'false',
@@ -18668,7 +18668,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 Object.keys(BATTLE_DIFFICULTY).map(function(key) {
                   var d2 = BATTLE_DIFFICULTY[key];
                   var active = diff === key;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: 'diff-' + key,
                     onClick: function() { updMulti({ battle: Object.assign({}, state.battle, { difficulty: key }) }); },
                     'aria-pressed': active ? 'true' : 'false',
@@ -18717,7 +18717,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.textMute, fontWeight: 800 } }, pbBot.ties), ' ties')
               );
             })(),
-            h('button', {
+            h('button', { type: 'button',
               onClick: startBattle,
               style: Object.assign({}, primaryBtnStyle(palette), {
                 width: '100%', padding: '14px 20px', fontSize: 15, fontWeight: 800,
@@ -18763,7 +18763,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 } },
                 MASCOT_BIOS.map(function(m) {
                   var isActive = (state.theme || 'default') === m.theme;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: 'cast-' + m.theme,
                     onClick: function() { upd('theme', m.theme); },
                     'aria-pressed': isActive ? 'true' : 'false',
@@ -19361,17 +19361,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             // Actions
             h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' } },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: startBattle,
                 style: Object.assign({}, primaryBtnStyle(palette), {
                   background: palette.accent, borderColor: palette.accent, color: palette.onAccent || '#0f172a', fontSize: 13, padding: '10px 18px'
                 })
               }, __alloT('stem.typingpractice.try_again', '↻ Try again')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { updMulti({ battle: Object.assign({}, state.battle, { view: 'menu' }) }); },
                 style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: 13, padding: '10px 18px' })
               }, __alloT('stem.typingpractice.battle_menu', 'Battle menu')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { go('menu'); },
                 style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: 13, padding: '10px 18px' })
               }, __alloT('stem.typingpractice.main_menu', 'Main menu'))
@@ -19435,7 +19435,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var currentX = 20 + (iq.targetWpm / 100) * 280;
             var currentY = 130 - (iq.accFloor - 70) * 4;
             return h('div', { style: { padding: 20, maxWidth: 900, margin: '0 auto' } },
-              h('button', { onClick: function() { go('menu'); }, style: { padding: '6px 12px', background: '#e0f2fe', color: '#0369a1', border: '1px solid #93c5fd', borderRadius: 6, fontSize: 11, cursor: 'pointer', marginBottom: 12 } }, __alloT('stem.typingpractice.menu_2', '← Menu')),
+              h('button', { type: 'button', onClick: function() { go('menu'); }, style: { padding: '6px 12px', background: '#e0f2fe', color: '#0369a1', border: '1px solid #93c5fd', borderRadius: 6, fontSize: 11, cursor: 'pointer', marginBottom: 12 } }, __alloT('stem.typingpractice.menu_2', '← Menu')),
               h('div', { style: { padding: 16, background: '#fff', border: '1px solid #cbd5e1', borderRadius: 12 } },
                 h('h3', { style: { fontSize: 16, fontWeight: 800, color: '#0c4a6e', margin: '0 0 6px 0' } }, __alloT('stem.typingpractice.wpm_accuracy_tradeoff_discovery', '⚡ WPM-accuracy tradeoff discovery')),
                 h('p', { style: { fontSize: 12, color: '#475569', marginBottom: 12 } },
@@ -19514,8 +19514,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 } },
-                  h('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ w: iq.targetWpm, a: iq.accFloor, ep: iq.errPenalty, m: iq.momentum, sl: iq.sessionLen, st: state5 }]).slice(-8) }); }, style: { padding: '4px 10px', background: '#e2e8f0', color: '#475569', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, __alloT('stem.typingpractice.log', '📋 Log')),
-                  h('button', { onClick: function() { setIQ({ targetWpm: 40, accFloor: 92, errPenalty: 5, momentum: 50, sessionLen: 60, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { padding: '4px 10px', background: '#fff', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 11, cursor: 'pointer' } }, __alloT('stem.typingpractice.reset', '↺ Reset'))
+                  h('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ w: iq.targetWpm, a: iq.accFloor, ep: iq.errPenalty, m: iq.momentum, sl: iq.sessionLen, st: state5 }]).slice(-8) }); }, style: { padding: '4px 10px', background: '#e2e8f0', color: '#475569', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, __alloT('stem.typingpractice.log', '📋 Log')),
+                  h('button', { type: 'button', onClick: function() { setIQ({ targetWpm: 40, accFloor: 92, errPenalty: 5, momentum: 50, sessionLen: 60, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { padding: '4px 10px', background: '#fff', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 11, cursor: 'pointer' } }, __alloT('stem.typingpractice.reset', '↺ Reset'))
                 ),
                 (iq.log || []).length > 0 && h('table', { style: { fontSize: 12, width: '100%', borderCollapse: 'collapse', color: '#475569', marginBottom: 10 } },
                   h('caption', { className: 'sr-only' }, 'Logged typing target experiments'),
@@ -19533,7 +19533,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('textarea', { 'aria-label': __alloTPT('stem.typingpractice.a11y_typing_target_hypothesis', 'Typing target hypothesis'), value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, placeholder: __alloT('stem.typingpractice.hypothesis_free_text_what_is_your_sust', 'Hypothesis (free text): What is your sustainable target? How does accuracy floor change effective WPM?'),
                   style: { width: '100%', minHeight: 60, padding: 6, border: '1px solid #cbd5e1', borderRadius: 4, fontSize: 12, fontFamily: 'monospace', marginBottom: 10 }, rows: 3 }),
-                !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '4px 10px', background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', borderRadius: 4, fontSize: 11, fontWeight: 'bold', cursor: 'pointer', marginBottom: 10 } }, __alloT('stem.typingpractice.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
+                !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '4px 10px', background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d', borderRadius: 4, fontSize: 11, fontWeight: 'bold', cursor: 'pointer', marginBottom: 10 } }, __alloT('stem.typingpractice.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
                 iq.stuckRevealed && h('div', { style: { padding: 10, background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 4, fontSize: 11, color: '#475569', marginBottom: 10 } },
                   h('ul', { style: { margin: 0, paddingLeft: 18 } },
                     h('li', null, __alloT('stem.typingpractice.set_wpm_80_accuracy_98_realistic_compa', 'Set WPM=80, accuracy=98. Realistic? Compare to your zone marker.')),
@@ -22089,7 +22089,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         '  button { position: fixed; top: 8pt; right: 8pt; padding: 6pt 12pt; font: 12pt sans-serif; cursor: pointer; }',
         '</style>',
         '</head><body>',
-        '<button onclick="window.print()">🖨 Print now</button>',
+        '<button type="button" onclick="window.print()">🖨 Print now</button>',
         '<main>',
         bodyHtml,
         '<p class="meta">Generated by AlloFlow Typing Practice · ' + typingPracticeHtmlEscape(new Date().toLocaleString()) + '</p>',
@@ -23180,7 +23180,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       role: 'listitem',
       style: { position: 'relative' }
     },
-      h('button', {
+      h('button', { type: 'button',
       className: unlocked ? 'tp-drill-card' : undefined,
       onClick: unlocked ? function() { startDrill(drill.id); } : null,
       disabled: !unlocked,
@@ -23379,7 +23379,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function renderNavButton(label, onClick, palette, disabled) {
     var React = window.React;
     var h = React.createElement;
-    return h('button', {
+    return h('button', { type: 'button',
       onClick: disabled ? null : onClick,
       disabled: disabled,
       style: {
@@ -23400,7 +23400,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function renderBackButton(onClick, palette) {
     var React = window.React;
     var h = React.createElement;
-    return h('button', {
+    return h('button', { type: 'button',
       onClick: onClick,
       'aria-label': __alloTPT('stem.typingpractice.a11y_back_to_menu', 'Back to menu'),
       style: {

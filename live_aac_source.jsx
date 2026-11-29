@@ -1135,6 +1135,26 @@ const _alloUseMailboxImageDelivery = ({ resource, enabled, sessionKey, assignmen
 
 const _alloAacFallbackLangCtx = typeof React !== 'undefined' && typeof React.createContext === 'function' ? React.createContext(null) : null;
 
+const LIVE_AAC_A11Y_CSS_ID = 'allo-live-aac-a11y-css';
+function _ensureLiveAacA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(LIVE_AAC_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = LIVE_AAC_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-live-aac="true"][role="dialog"] > div { border: 2px solid CanvasText !important; }',
+    '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-live-aac="true"], [data-live-aac="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const portable = payload && payload.package;
   const pages = portable && Array.isArray(portable.pages) ? portable.pages : [];
@@ -1233,6 +1253,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
   const keyboardStateRef = useRef({ activateCell, interactiveCells, scanIndex, scanning, pageCount: pages.length, direction });
   keyboardStateRef.current = { activateCell, interactiveCells, scanIndex, scanning, pageCount: pages.length, direction };
   useEffect(() => {
+    _ensureLiveAacA11yCss();
     const dialog = dialogRef.current;
     const stack = typeof window !== 'undefined'
       ? (window.__alloFocusTrapStack = window.__alloFocusTrapStack || [])
@@ -1280,10 +1301,10 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target.isContentEditable);
     };
     const handleKey = (event) => {
-      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
+      if (event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || !isTopTrap()) return;
       const currentDialog = dialogRef.current;
       const kb = keyboardStateRef.current;
-      if (event.key === 'Tab') {
+      if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         const focusable = currentDialog
           ? Array.from(currentDialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'))
               .filter((el) => {
@@ -1312,7 +1333,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
         return;
       }
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onDismissRef.current === 'function') onDismissRef.current();
@@ -1384,6 +1405,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof 
   };
   return (
     <div
+      data-live-aac='true'
       role='dialog'
       aria-modal='true'
       aria-label={tr('live_aac.board_from_teacher', 'AAC Board from Teacher')}
@@ -1532,10 +1554,11 @@ const MailboxImageDeliveryMonitor = ({ resource, enabled, sessionKey, assignment
         publish(1);
         return () => { cancelled = true; clearTimeout(timer); };
     }, [enabled, state.key, state.status, completed, state.total, state.omitted, revisionReceipts]);
+    useEffect(() => { _ensureLiveAacA11yCss(); }, []);
     if (!enabled || (!receiveError && (state.status === 'idle' || state.status === 'ready'))) return null;
     const failed = receiveError || state.status === 'failed';
     const failure = _alloMailboxImageFailure(state);
-    return <div className="no-print" style={{ position: 'fixed', bottom: 92, left: 12, zIndex: 145, width: 'min(430px, calc(100vw - 24px))', boxSizing: 'border-box', padding: 12, borderRadius: 10, border: '1px solid ' + (failed ? '#be123c' : '#0369a1'), background: failed ? '#fff1f2' : '#f0f9ff', color: failed ? '#881337' : '#075985', fontSize: 14 }}>
+    return <div data-live-aac="true" className="no-print" style={{ position: 'fixed', bottom: 92, left: 12, zIndex: 145, width: 'min(430px, calc(100vw - 24px))', boxSizing: 'border-box', padding: 12, borderRadius: 10, border: '1px solid ' + (failed ? '#be123c' : '#0369a1'), background: failed ? '#fff1f2' : '#f0f9ff', color: failed ? '#881337' : '#075985', fontSize: 14 }}>
         <span role={failed ? 'alert' : 'status'} aria-live="polite">{receiveError ? _alloW2DT("live_aac.ui.a_class_resource_could_not_be", "A class resource could not be opened. Retry to download it again.")
             : failed ? failure.text
                 : (_alloW2DT("live_aac.ui.loading_class_images", "Loading class images:") + " ") + state.ready + ' of ' + state.total + '.'}</span>
@@ -1570,7 +1593,7 @@ const MailboxImageStatusFeedback = ({ entry, status, onRetry }) => {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const pendingRef = useRef(null);
-    useEffect(() => () => { pendingRef.current = null; }, []);
+    useEffect(() => { _ensureLiveAacA11yCss(); return () => { pendingRef.current = null; }; }, []);
     const retry = async () => {
         // React state may not have rendered between two activation events.
         if (pendingRef.current || !status.retry) return;
@@ -1586,7 +1609,7 @@ const MailboxImageStatusFeedback = ({ entry, status, onRetry }) => {
             }
         }
     };
-    return <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, fontSize: 12, color: status.status === 'ready' ? '#166534' : status.status === 'failed' ? '#9f1239' : '#075985' }}>
+    return <span data-live-aac="true" style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, fontSize: 12, color: status.status === 'ready' ? '#166534' : status.status === 'failed' ? '#9f1239' : '#075985' }}>
         <span>{status.label}</span>
         {status.retry && <button type="button" disabled={busy} aria-label={(_alloW2DT("live_aac.ui.retry_images_for", "Retry images for") + " ") + (entry?.name || _alloW2DT("live_aac.ui.student", "student"))} onClick={retry} style={{ minHeight: 44, padding: '4px 8px', background: 'white', color: '#075985', border: '1px solid #0369a1', borderRadius: 6, fontWeight: 700 }}>{busy ? _alloW2DT("live_aac.ui.resending_images", "Resending images…") : _alloW2DT("live_aac.ui.retry_images", "Retry images")}</button>}
         {error && <span role="alert">{error}</span>}

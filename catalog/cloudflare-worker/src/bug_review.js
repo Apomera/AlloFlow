@@ -5,7 +5,8 @@ export const BUG_RECEIPT_PATTERN = /^bug:\d{13}:[a-z0-9]{1,32}$/;
 const STATUSES = new Set(['new', 'investigating', 'resolved']);
 const NOTE_LIMIT = 2000;
 const BODY_LIMIT = 16384;
-const REVIEW_RETENTION_SECONDS = 30 * 24 * 60 * 60;
+// 2026-11-27 (Item 3.4): match 14-day bug report retention.
+const REVIEW_RETENTION_SECONDS = 14 * 24 * 60 * 60;
 const eventPrefix = receipt => `bug-review:${receipt}:`;
 const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const has = (value, key) => Object.prototype.hasOwnProperty.call(value, key);

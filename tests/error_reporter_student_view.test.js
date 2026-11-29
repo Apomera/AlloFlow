@@ -47,42 +47,38 @@ describe('student view', () => {
     expect(badgeShown(w)).toBe(false);
   });
 
-  it('opens only the report form, with no captured text and no diagnostic tabs', () => {
+  // 2026-11-27 (Item 3.4): problem reporter is hidden in student/independent/Launch Pad views (canReport() === false).
+  it('blocks opening the panel in student view so no captured text or report UI is shown', () => {
     const w = boot({ studentView: true });
     w.console.error(PRIVATE, { stack: 'at saveAnswer (lesson.js:12)' });
+    expect(w.AlloModules.ErrorReporter.canReport()).toBe(false);
     w.AlloModules.ErrorReporter.openPanel('errors');
-    const dialog = panel(w);
-    expect(dialog.getAttribute('aria-label')).toBe('Report a problem');
-    expect(dialog.querySelector('[data-aer-student-report]')).not.toBeNull();
-    expect(dialog.textContent).toContain('Report a problem');
-    for (const id of ['aer-tab-errors', 'aer-tab-tts', 'aer-tab-session', 'aer-tab-search', 'aer-tab-compat', 'aer-filter', 'aer-clear', 'aer-copy', 'aer-warns']) {
-      expect(el(w, id), id).toBeNull();
-    }
-    for (const leak of ['Jordan', 'grandmother', 'Elm Street', 'saveAnswer']) expect(dialog.textContent.includes(leak), leak).toBe(false);
-    expect(el(w, 'aer-description')).not.toBeNull();
-    expect(el(w, 'aer-category')).not.toBeNull();
-    expect(dialog.textContent).toContain('Do not include names or other personal details');
+    expect(panel(w)).toBeNull();
   });
 
-  it('keeps diagnostic deep links on the report form too', () => {
+  it('blocks diagnostic deep links in student view too', () => {
     const w = boot({ studentView: true });
     w.AlloModules.ErrorReporter.openReadAloudLog();
-    expect(panel(w).querySelector('[data-aer-student-report]')).not.toBeNull();
+    expect(panel(w)).toBeNull();
     expect(el(w, 'aer-tab-tts')).toBeNull();
   });
 
-  it('still lets a student send a report, carrying technical facts only', async () => {
-    const w = boot({ studentView: true });
+  it('sends strictly choices-only v2 JSON in educator view with zero free-text boxes and zero student leaks', async () => {
+    const w = boot({ studentView: false, teacher: true });
     w.console.error(PRIVATE);
     w.AlloModules.ErrorReporter.openPanel('errors');
-    el(w, 'aer-description').value = 'The quiz froze when I pressed submit';
-    el(w, 'aer-description').dispatchEvent(new w.Event('input', { bubbles: true }));
+    expect(el(w, 'aer-description')).toBeNull();
+    expect(el(w, 'aer-category')).not.toBeNull();
+    el(w, 'aer-category').value = 'blank';
+    el(w, 'aer-category').dispatchEvent(new w.Event('change', { bubbles: true }));
     for (let i = 0; i < 3 && !el(w, 'aer-review-confirm').checked; i++) el(w, 'aer-review-confirm').click();
     expect(el(w, 'aer-send').disabled).toBe(false);
     el(w, 'aer-send').click();
     await flush();
     const sent = w.fetch.mock.calls.at(-1)[1].body;
-    expect(sent).toContain('The quiz froze when I pressed submit');
+    const parsed = JSON.parse(sent);
+    expect(parsed.schema).toBe('bug_report_v2');
+    expect(parsed.category).toBe('blank');
     for (const leak of ['Jordan', 'grandmother', 'Elm Street']) expect(sent.includes(leak), leak).toBe(false);
   });
 
@@ -98,15 +94,14 @@ describe('student view', () => {
     expect(badgeShown(w)).toBe(true);
   });
 
-  it('switches an open diagnostics panel to the report form when the view changes', () => {
+  it('closes an open diagnostics panel immediately when switching to student view', () => {
     const w = boot({ studentView: false, teacher: true });
     w.console.error(PRIVATE);
     w.AlloModules.ErrorReporter.openPanel('errors');
     expect(panel(w).textContent).toContain('Jordan');
     w.__alloStudentView = true;
     w.AlloModules.ErrorReporter.refreshView();
-    expect(panel(w).querySelector('[data-aer-student-report]')).not.toBeNull();
-    expect(panel(w).textContent.includes('Jordan')).toBe(false);
+    expect(panel(w)).toBeNull();
   });
 });
 
@@ -120,10 +115,10 @@ describe('teacher and family views keep full diagnostics', () => {
     expect(panel(w).textContent).toContain('Visible failure for the teacher');
   });
 
-  it('keeps the existing behavior when an older host never sets the flag', () => {
+  it('fails closed (hides badge) when posture is not educator', () => {
     const w = boot();
-    w.console.error('Failure under an older host');
-    expect(badgeShown(w)).toBe(true);
+    w.console.error('Failure under unknown posture');
+    expect(badgeShown(w)).toBe(false);
   });
 });
 

@@ -7,6 +7,19 @@ var useRef = React.useRef;
 var useMemo = React.useMemo;
 var useCallback = React.useCallback;
 var Fragment = React.Fragment;
+function _ensurePhaseKInlineA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-phase-k-inline-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-phase-k-inline-a11y-css";
+  style.textContent = [
+    '[data-phase-k-resource-link="true"] { touch-action: manipulation; }',
+    '[data-phase-k-resource-link="true"]:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-phase-k-resource-link="true"]:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-phase-k-resource-link="true"] { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join("\n");
+  document.head.appendChild(style);
+}
 const _alloStudentFileId = (nickname, adopt) => {
   const valid = (v) => typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v);
   let h = 5381;
@@ -260,6 +273,10 @@ const _pkStartBrowserSpeech = (text, options = {}) => {
         }
         if (!started) {
           started = true;
+          if (typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) {
+            finish("end");
+            return Promise.resolve();
+          }
           window.speechSynthesis.speak(utterance);
         }
         return Promise.resolve();
@@ -2423,11 +2440,14 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
     }
     const resourceMatch = part.match(/^\[(.*?)\]\(resource:(.*?)\)$/);
     if (resourceMatch) {
+      _ensurePhaseKInlineA11yCss();
       const label = resourceMatch[1];
       const resourceId = resourceMatch[2];
       return /* @__PURE__ */ React.createElement(
         "button",
         {
+          type: "button",
+          "data-phase-k-resource-link": "true",
           "aria-label": t("common.open_in_new_tab"),
           key: pIdx,
           onClick: (e) => {
@@ -2443,7 +2463,7 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
           className: "text-indigo-600 font-bold hover:underline bg-indigo-50 px-1.5 py-0.5 rounded cursor-pointer inline-flex items-center gap-1 align-baseline border border-indigo-200 mx-1 text-xs transition-colors motion-reduce:transition-none hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
           title: t("common.click_to_open")
         },
-        /* @__PURE__ */ React.createElement(ExternalLink, { size: 10 }),
+        /* @__PURE__ */ React.createElement(ExternalLink, { size: 10, "aria-hidden": "true" }),
         " ",
         label
       );
@@ -2454,10 +2474,13 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
         const label = match[1];
         const url = match[2];
         if (url.startsWith("resource:")) {
+          _ensurePhaseKInlineA11yCss();
           const resourceId = url.split(":")[1];
           return /* @__PURE__ */ React.createElement(
             "button",
             {
+              type: "button",
+              "data-phase-k-resource-link": "true",
               "aria-label": t("common.open_in_new_tab"),
               key: pIdx,
               onClick: (e) => {
@@ -2473,7 +2496,7 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
               className: "text-indigo-600 font-bold hover:underline bg-indigo-50 px-1.5 py-0.5 rounded cursor-pointer inline-flex items-center gap-1 align-baseline border border-indigo-200 mx-1 text-xs transition-colors motion-reduce:transition-none hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
               title: t("common.click_to_open")
             },
-            /* @__PURE__ */ React.createElement(ExternalLink, { size: 10 }),
+            /* @__PURE__ */ React.createElement(ExternalLink, { size: 10, "aria-hidden": "true" }),
             " ",
             label
           );

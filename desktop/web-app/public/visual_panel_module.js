@@ -10,7 +10,7 @@
   'use strict';
   if (typeof window === 'undefined') return;
   // WCAG 2.2 AA: Accessibility CSS
-  if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById("visual-panel-a11y")) { var _s = document.createElement("style"); _s.id = "visual-panel-a11y"; _s.textContent = "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } } .visual-panel-grid :where(button, input, select, textarea, a, [role='button']), .visual-panel-actions button, .visual-grid-controls button, .visual-label button { touch-action: manipulation; } .visual-label:focus-visible, .visual-label input:focus-visible, .visual-label button:focus-visible, .visual-panel-actions button:focus-visible, .visual-grid-controls button:focus-visible, .visual-panel-add-label-target:focus-visible { outline: 3px solid #1d4ed8 !important; outline-offset: 2px !important; } .label-delete-btn { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; } @media (forced-colors: active) { .visual-label:focus-visible, .visual-label input:focus-visible, .visual-label button:focus-visible, .visual-panel-actions button:focus-visible, .visual-grid-controls button:focus-visible, .visual-panel-add-label-target:focus-visible { outline-color: Highlight !important; } }"; document.head.appendChild(_s); }
+  if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && typeof document.createElement === 'function' && !document.getElementById("visual-panel-a11y")) { var _s = document.createElement("style"); _s.id = "visual-panel-a11y"; _s.textContent = "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } } .visual-panel-grid :where(button, input, select, textarea, a, [role='button']), .visual-panel-actions button, .visual-grid-controls button, .visual-label button { touch-action: manipulation; } .visual-label:focus-visible, .visual-label input:focus-visible, .visual-label button:focus-visible, .visual-panel-actions button:focus-visible, .visual-grid-controls button:focus-visible, .visual-panel-add-label-target:focus-visible { outline: 3px solid #1d4ed8 !important; outline-offset: 2px !important; } .label-delete-btn { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; } @media (forced-colors: active) { .visual-panel-grid [role='dialog'], [role='dialog'][aria-modal='true'] { border: 1px solid CanvasText !important; } .visual-label:focus-visible, .visual-label input:focus-visible, .visual-label button:focus-visible, .visual-panel-actions button:focus-visible, .visual-grid-controls button:focus-visible, .visual-panel-add-label-target:focus-visible { outline-color: Highlight !important; } }"; document.head.appendChild(_s); }
 
   // ── Duplicate-load guard ──
   if (window.__visualPanelModuleLoaded) {
@@ -2674,7 +2674,12 @@ Return ONLY valid JSON:
       placeholder: _alloW2T("visual_panel.ui.describe_changes_for_panel", "Describe changes for Panel {v1}...", { v1: panelIdx + 1 }),
       onKeyDown: (e) => {
         if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key === "Enter") handleRefineSubmit(panelIdx);
+        if (e.key === "Enter" && !e.shiftKey) handleRefineSubmit(panelIdx);
+        else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          setRefiningPanelIdx(null);
+        }
       },
       autoFocus: true,
       "aria-label": _alloW2T("visual_panel.ui.describe_changes_for_panel_2", "Describe changes for Panel {v1}", { v1: panelIdx + 1 }),
@@ -2706,7 +2711,7 @@ Return ONLY valid JSON:
       placeholder: t("common.animate_input_placeholder") || 'What should animate? e.g. "cell divides" or "water cycles"',
       onKeyDown: (e) => {
         if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key === "Enter") handleAnimateSubmit(panelIdx);
+        if (e.key === "Enter" && !e.shiftKey) handleAnimateSubmit(panelIdx);
       },
       autoFocus: true,
       "aria-label": (() => {
@@ -2850,7 +2855,7 @@ Return ONLY valid JSON:
       })(),
       onKeyDown: (e) => {
         if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key === "Enter") handleRegenFrameSubmit();
+        if (e.key === "Enter" && !e.shiftKey) handleRegenFrameSubmit();
       },
       autoFocus: true,
       "aria-label": (() => {

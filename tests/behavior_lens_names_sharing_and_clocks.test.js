@@ -51,8 +51,8 @@ describe('no generated names', () => {
     expect(/\b[A-Z] [A-Z] [A-Z]\b/.test(m[1])).toBe(true);
   });
   it('preference items are read by their names', () => {
-    expect(src).toContain("mswoRemaining.map(item => h('button', { key: item,");
-    expect(src).toContain("currentPair.map(item => h('button', { key: item,");
+    expect(src).toMatch(/mswoRemaining\.map\(item => h\('button', \{\s*(?:type: 'button',\s*)?key: item,/);
+    expect(src).toMatch(/currentPair\.map\(item => h\('button', \{\s*(?:type: 'button',\s*)?key: item,/);
   });
 });
 

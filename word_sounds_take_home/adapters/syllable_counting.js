@@ -94,11 +94,21 @@ module.exports = {
     var busy = false;
     var token = 0;
     var countText = function (n) { return n === 1 ? ctx.L.syllable_counting_count_one : ctx.fmt(ctx.L.syllable_counting_count_other, { n: n }); };
-    var shown = ctx.el('p', { 'aria-hidden': 'true', style: 'font-size:3rem;font-weight:800;margin:8px 0;text-align:center', text: '0' });
+    var shown = ctx.el('p', { 'aria-hidden': 'true', style: 'font-size:3rem;font-weight:800;margin:8px 0 4px;text-align:center', text: '0' });
+    var pips = ctx.el('div', { 'data-clap-pips': '', 'aria-hidden': 'true', style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:24px;margin:0 0 8px' });
     var status = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var canSubmit = function () { return !ctx.isDone() && taps > 0 && delivered && !busy; };
+    var paintPips = function (count) {
+      pips.textContent = '';
+      var showN = Math.min(count, 12);
+      for (var pi = 0; pi < showN; pi++) {
+        pips.appendChild(ctx.el('span', { style: 'font-size:1.35rem;line-height:1;color:var(--accent)', text: '\u25cf' }));
+      }
+      if (count > 12) pips.appendChild(ctx.el('span', { style: 'font-weight:700;color:var(--accent)', text: '+' + (count - 12) }));
+    };
     var update = function () {
       shown.textContent = String(taps);
+      paintPips(taps);
       var text = ctx.fmt(taps === 1 ? ctx.L.syllable_counting_taps_one : ctx.L.syllable_counting_taps_other, { count: taps }) + ' ' +
         (busy ? ctx.L.syllable_counting_wait_audio : !delivered ? ctx.L.syllable_counting_wait_word
           : taps > 0 ? ctx.L.syllable_counting_ready : ctx.L.syllable_counting_tap_each);
@@ -128,12 +138,12 @@ module.exports = {
     var undo = ctx.el('button', { type: 'button', on: { click: function () {
       if (ctx.isDone() || taps === 0) return;
       taps--; update();
-      if (taps === 0) { try { tap.focus(); } catch (_) {} }
+      if (taps === 0) { try { tap.focus({ preventScroll: true }); } catch (_) { try { tap.focus(); } catch (_) {} } }
     } }, text: ctx.L.syllable_counting_undo });
     var reset = ctx.el('button', { type: 'button', on: { click: function () {
       if (ctx.isDone()) return;
       taps = 0; update();
-      try { tap.focus(); } catch (_) {}
+      try { tap.focus({ preventScroll: true }); } catch (_) { try { tap.focus(); } catch (_) {} }
     } }, text: ctx.L.syllable_counting_reset });
     var submit = ctx.el('button', { type: 'button', class: 'primary', on: { click: function () {
       if (!canSubmit()) { if (!ctx.isDone()) ctx.announce(status.textContent); return; }
@@ -142,12 +152,11 @@ module.exports = {
         correctText: ctx.fmt(ctx.L.syllable_counting_correct, { word: item.word, count: countText(item.count) }),
         missedText: ctx.fmt(ctx.L.syllable_counting_missed, { word: item.word, count: countText(item.count) }),
       });
-      // Every submission starts a new attempt: taps reset and the word must be
-      // heard again before the next submission.
+      // On retry, keep delivered = true so the learner can immediately re-clap and Check without getting trapped.
       attempt++;
       taps = 0;
-      delivered = false;
-      if (outcome === 'retry') { update(); try { tap.focus(); } catch (_) {} }
+      if (outcome !== 'retry') delivered = false;
+      if (outcome === 'retry') { update(); if (!ctx.noFocus) { try { tap.focus({ preventScroll: true }); } catch (_) { try { tap.focus(); } catch (_) {} } } }
     } }, text: ctx.L.syllable_counting_submit });
     if (typeof ctx.keys === 'function') {
       ctx.keys(function (key) {
@@ -181,6 +190,7 @@ module.exports = {
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); hear([item.wordAudio], true); } }, text: ctx.L.hear_word }),
     ]));
     ctx.root.appendChild(shown);
+    ctx.root.appendChild(pips);
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [tap]));
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-top:12px' }, [undo, reset]));
     ctx.root.appendChild(status);
@@ -188,12 +198,14 @@ module.exports = {
     update();
     if (!ctx.isDone()) hear(ctx.skipDirections ? [item.wordAudio] : [item.promptAudio, item.wordAudio], true);
     return {
+      stop: function () { token++; busy = false; },
       replay: function () { if (!ctx.isDone()) hear([item.promptAudio, item.wordAudio], true); },
       reveal: function () {
         token++;
         busy = false;
         [tap, undo, reset, submit].forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
         shown.textContent = String(item.count);
+        paintPips(item.count);
         status.textContent = ctx.fmt(ctx.L.syllable_counting_answer, { word: item.word, count: countText(item.count) });
       },
     };

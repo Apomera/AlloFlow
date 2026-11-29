@@ -2306,18 +2306,32 @@ function ExecutiveSummary(p) {
   };
   var handleCopyAdminSummary = function () {
     var summary = buildAdminSummaryText();
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(summary).then(function () {
-        if (!mountedRef.current) return;
-        setCopyStatus(atr('summary_copied', 'Admin summary copied.'));
-        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = setTimeout(function () {
-          copyTimerRef.current = null;
-          if (mountedRef.current) setCopyStatus('');
-        }, 2500);
-      }).catch(function () {
-        if (mountedRef.current) setCopyStatus(atr('summary_copy_failed', 'Could not copy summary.'));
-      });
+    var onCopied = function () {
+      if (!mountedRef.current) return;
+      setCopyStatus(atr('summary_copied', 'Admin summary copied.'));
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(function () {
+        copyTimerRef.current = null;
+        if (mountedRef.current) setCopyStatus('');
+      }, 2500);
+    };
+    var onCopyFail = function () {
+      if (mountedRef.current) setCopyStatus(atr('summary_copy_failed', 'Could not copy summary.'));
+    };
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(summary)).then(function (ok) {
+        if (ok) {
+          onCopied();
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(summary).then(onCopied).catch(onCopyFail);
+        } else {
+          onCopyFail();
+        }
+      }).catch(onCopyFail);
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(summary).then(onCopied).catch(onCopyFail);
     } else if (mountedRef.current) {
       setCopyStatus(atr('summary_copy_failed', 'Could not copy summary.'));
     }
@@ -3210,6 +3224,14 @@ function AuditFreshnessNotice(p) {
     "data-audit-rerun-scope": rerun.kind
   }, scopeNote)));
 }
+function _ensureAlignmentReportA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-alignment-report-a11y-css')) return;
+  var style = document.createElement('style');
+  style.id = 'allo-alignment-report-a11y-css';
+  style.textContent = ['.curriculum-audit-report :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '.curriculum-audit-report :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) { .curriculum-audit-report :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { .curriculum-audit-report, .curriculum-audit-report * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
+  document.head.appendChild(style);
+}
 function AlignmentReportView(props) {
   if (props && typeof props.t === 'function') _alloW2PropT = props.t;
   props = props && typeof props === 'object' ? props : {};
@@ -3217,6 +3239,7 @@ function AlignmentReportView(props) {
   var setAiPolicyTick = _aiPolicyTick[1];
   if (typeof React !== 'undefined' && typeof React.useEffect === 'function') {
     React.useEffect(function () {
+      _ensureAlignmentReportA11yCss();
       if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
       var bump = function () {
         setAiPolicyTick(function (n) {

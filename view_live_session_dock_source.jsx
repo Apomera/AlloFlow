@@ -14,7 +14,21 @@ function _alloW2T(key, fallback, params) {
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (live-session-dock).
+function _ensureLiveSessionDockA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-live-session-dock-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-live-session-dock-a11y-css';
+  style.textContent =
+    '[data-live-session-dock="true"] button,[data-live-session-dock="true"] a,[data-live-session-dock="true"] summary,[data-live-session-dock="true"] [role="button"],[data-live-session-dock="true"] input,[data-live-session-dock="true"] select,[data-live-session-dock="true"] textarea,[data-live-session-dock="true"] label{touch-action:manipulation}' +
+    '[data-live-session-dock="true"] :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-live-session-dock="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-live-session-dock="true"],[data-live-session-dock="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 function LiveSessionDockView(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
+  React.useEffect(() => { _ensureLiveSessionDockA11yCss(); }, []);
   const { ALLOHAVEN_CLASSROOM_REWARD_REASONS, ALLOHAVEN_RECOGNITION_CAPS, CLASS_GOAL_TEMPLATES, LIVE_SIGNAL_FRESH_MS, TEACHER_ONLY_TYPES, _alloMbBridgeActive, _alloStudentSafeResources, activeSessionAppId, activeSessionCode, activeSignals, activeUnitId, activeView, addToast, adventureState, broadcastInteractiveOrganizer, checklistMarks, classGoalDraft, classifyLiveRosterPresence, clearSignal, dockCardStyle, dockGroupLabel, dockNow, evaluateClassGoalProgress, formatTime, generatedContent, getAlloHavenSessionRecognitionTokens, getDefaultTitle, getFilteredHistory, getIconForType, getWordSoundsPortableAudioCoverage, handleAwardClassGoal, handleAwardIndependentGoal, handleRecognizeStudent, handleRecognizeStudents, handleReleaseStudentResources, handleRestoreView, handleSetGroupResource, handleSetIsZenModeToTrue, handleSetShowGroupModalToTrue, handleSetShowStudyTimerModalToTrue, handleSetStudentResource, handleSetStudentsResource, handleUpdateHavenRecognitionConfig, havenConfigBusy, havenRecognitionConfig, havenRewardAmount, havenRewardBusy, havenRewardDraftsRef, havenRewardReasonId, havenRewardReceipt, history, interactiveOrganizerRetrying, interactiveOrganizerSync, isStudyTimerRunning, launchPreparedLiveInteraction, liveActivitySnapshots, liveAudioStatusNow, liveDockPanelRef, liveOrganizer, liveOrganizerSummary, livePresenterCuesByResourceId, liveSessionQaEnabled, normalizeClassGoal, normalizeClassGoals, normalizeLiveOrganizerProgress, openChecklistGoalId, openLiveActivityDashboard, recentHavenRecognition, resolveClassGoalTeamUids, resolveLiveStudentResourceTarget, resolveWordSoundsAudioDeliveryState, retryInteractiveOrganizerStudents, retryableLiveOrganizerUids, retryMailboxImagesForStudent, mailboxImageVersion, rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId, setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit, setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft, t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession } = props;
   const [showOrganizerReview, setShowOrganizerReview] = React.useState(false);
   const [confirmStopOrganizer, setConfirmStopOrganizer] = React.useState(false);
@@ -99,6 +113,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
         return;
       }
       if (event.key !== 'Tab') return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       const focusable = getFocusable();
       if (focusable.length === 0) {
         event.preventDefault();
@@ -163,7 +178,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
     return evidence;
   };
   return (
-<div ref={resolvedDockRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('live_dock.title') || 'Live Dashboard'} style={{width:'min(1180px, calc(100vw - 2rem))',maxHeight:'calc(100dvh - 2rem)',boxSizing:'border-box',overflowY:'auto',background:'white',borderRadius:16,border:'1px solid #cbd5e1',boxShadow:'0 24px 72px rgba(15,23,42,0.42)',padding:'1.1rem'}}>
+<div ref={resolvedDockRef} data-live-session-dock="true" tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('live_dock.title') || 'Live Dashboard'} style={{width:'min(1180px, calc(100vw - 2rem))',maxHeight:'calc(100dvh - 2rem)',boxSizing:'border-box',overflowY:'auto',background:'white',borderRadius:16,border:'1px solid #cbd5e1',boxShadow:'0 24px 72px rgba(15,23,42,0.42)',padding:'1.1rem'}}>
                 <div style={{position:'sticky',top:'-1.1rem',zIndex:4,display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,margin:'-1.1rem -1.1rem 0.7rem',padding:'0.9rem 1.1rem',background:'rgba(255,255,255,0.97)',borderBottom:'1px solid #e2e8f0',borderRadius:'16px 16px 0 0'}}>
                   <div style={{fontWeight:800,color:'#0f172a',fontSize:'0.95rem'}}>{t('live_dock.title') || 'Live Dashboard'}</div>
                   <div style={{display:'flex',alignItems:'center',gap:8}}>
@@ -201,7 +216,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                     const syncAtMs = Number(lastSync?.at);
                     const ageSec = lastSync && Number.isFinite(syncAtMs) ? Math.max(0, Math.round((Date.now() - syncAtMs) / 1000)) : null;
                     return (
-                      <button type="button" onClick={() => { try { if (window.__alloOpenDiagnosticsLog) window.__alloOpenDiagnosticsLog('session'); } catch (e) {} }}
+                      <button type="button" onClick={() => { try { var rep = window.AlloModules && window.AlloModules.ErrorReporter; if (rep && typeof rep.canReport === 'function' && !rep.canReport()) return; if (window.__alloOpenDiagnosticsLog) window.__alloOpenDiagnosticsLog('session'); } catch (e) {} }}
                         aria-label={t('live_dock.health_aria') || 'Session health — open the session log'}
                         style={{display:'flex',alignItems:'center',gap:6,width:'100%',textAlign:'left',padding:'0.4rem 0.55rem',marginBottom:6,borderRadius:8,cursor:'pointer',fontSize:'0.72rem',fontWeight:700,fontFamily:'inherit',border:'1px solid ' + (problemIsCurrent ? '#fecaca' : lastSync ? '#bbf7d0' : '#cbd5e1'),background:problemIsCurrent ? '#fef2f2' : lastSync ? '#f0fdf4' : '#f8fafc',color:problemIsCurrent ? '#991b1b' : lastSync ? '#166534' : '#475569'}}>
                         <span aria-hidden="true">{problemIsCurrent ? '⚠️' : lastSync ? '🟢' : '○'}</span>
@@ -214,7 +229,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                   } catch (e) { return null; }
                 })()}
                 {props.organizerReflectionRequest && <section className="my-3">
-                  <button type="button" aria-expanded={showOrganizerReview} onClick={() => setShowOrganizerReview(value => !value)} className="min-h-11 rounded-lg border border-indigo-600 bg-white px-4 font-bold text-indigo-800">{reviewLabel}</button>
+                  <button type="button" aria-expanded={showOrganizerReview} onClick={() => setShowOrganizerReview(value => !value)} className={`min-h-11 rounded-lg border px-4 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${showOrganizerReview ? 'border-indigo-700 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-indigo-600 bg-white text-indigo-800 hover:bg-indigo-50'}`}>{reviewLabel}</button>
                   {showOrganizerReview && (reviewApi?.OrganizerReviewPanel ? React.createElement(reviewApi.OrganizerReviewPanel, { key: activeSessionCode, request: props.organizerReflectionRequest, sessionCode: activeSessionCode, t }) : <p role="status">{reviewApi?.organizerReviewText?.(t, 'loading', 'Loading reflections…') || _alloW2T("live_dock.ui.loading_reflections", "Loading reflections…")}</p>)}
                 </section>}
                 {liveOrganizer && (() => {

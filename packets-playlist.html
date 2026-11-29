@@ -43,6 +43,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -50,9 +52,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -268,8 +270,29 @@
         <summary>Print student unit passport &amp; stage checklist</summary>
         <div class="paper-pl-controls">
           <p class="hint">Print a clean 1-page station tracker and stage checklist with no grade label for student folders or center rotations.</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-ws-font">Print font</label>
+              <select id="f-ws-font">
+                <option value="arial" selected>Arial (Default)</option>
+                <option value="lexend">Lexend</option>
+                <option value="atkinson">Atkinson Hyperlegible</option>
+                <option value="opendyslexic">OpenDyslexic</option>
+                <option value="andika">Andika (SIL)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-ws-page-size">Page size</label>
+              <select id="f-ws-page-size">
+                <option value="letter" selected>US Letter</option>
+                <option value="a4">A4</option>
+              </select>
+            </div>
+          </div>
           <p class="row">
             <button type="button" class="btn btn-small" id="print-paper-pl">Print unit passport</button>
+            <button type="button" class="btn btn-small" id="download-docx">Download Word (.docx)</button>
+            <button type="button" class="btn btn-small" id="download-bundle">Download classroom bundle (.zip)</button>
           </p>
         </div>
       </details>

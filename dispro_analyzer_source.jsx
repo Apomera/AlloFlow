@@ -533,7 +533,21 @@ function DisproResults({ analysis, result, tt }) {
   );
 }
 
+function _ensureDisproAnalyzerA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-dispro-analyzer-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-dispro-analyzer-a11y-css';
+  style.textContent =
+    '[data-dispro-analyzer="true"] button,[data-dispro-analyzer="true"] a,[data-dispro-analyzer="true"] summary,[data-dispro-analyzer="true"] [role="tab"],[data-dispro-analyzer="true"] [role="button"],[data-dispro-analyzer="true"] input,[data-dispro-analyzer="true"] select,[data-dispro-analyzer="true"] textarea{touch-action:manipulation}' +
+    '[data-dispro-analyzer="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-dispro-analyzer="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-dispro-analyzer="true"],[data-dispro-analyzer="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 function DisproAnalyzerPanel(props) {
+  React.useEffect(() => { _ensureDisproAnalyzerA11yCss(); }, []);
   const { onClose, t, addToast = (() => {}) } = props;
   const tt = React.useCallback((key, fallback) => {
     if (typeof t === 'function') {
@@ -642,7 +656,7 @@ function DisproAnalyzerPanel(props) {
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
-      if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229) return;
+      if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -801,7 +815,16 @@ function DisproAnalyzerPanel(props) {
       } catch (_) {}
       addToast(tt('dispro.copy_failed', 'Could not copy automatically — use Export results (CSV) instead.'), 'warning');
     };
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(payload)).then((ok) => {
+        if (ok) { markCopied(); return; }
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }, fallbackCopy);
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
     } else {
       fallbackCopy();
@@ -827,7 +850,7 @@ function DisproAnalyzerPanel(props) {
       onMouseDown={(e) => { backdropDownRef.current = (e.target === e.currentTarget); }}
       onClick={(e) => { const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && e.target === e.currentTarget) onClose(); }}
     >
-      <div ref={dialogRef} tabIndex={-1} data-help-key="dispro_panel" className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="dispro-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} data-dispro-analyzer="true" tabIndex={-1} data-help-key="dispro_panel" className="allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500" style={{ maxHeight: '92vh' }} role="dialog" aria-modal="true" aria-labelledby="dispro-title" onClick={(e) => e.stopPropagation()}>
         {/* Solid, not /95: the host dark theme restyles bg-slate-50 only, so a translucent header stayed light under light text. */}
         <div className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl">
           <div className="flex items-center justify-between gap-2">
@@ -844,7 +867,7 @@ function DisproAnalyzerPanel(props) {
                 onClick={() => { setTab(tb.id); if (tb.id !== 'saved') setViewId(null); }}
                 onKeyDown={(e) => {
                   // Full ARIA tabs contract (arrow keys + roving tabindex).
-                  if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return;
+                  if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                   let next = null;
                   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
                   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
@@ -1073,7 +1096,7 @@ function DisproAnalyzerPanel(props) {
                     value={savedQuery}
                     onChange={(e) => setSavedQuery(e.target.value)}
                     onKeyDown={(e) => {
-                      if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return;
+                      if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                       if (e.key === 'Escape' && savedQuery) { e.preventDefault(); e.stopPropagation(); setSavedQuery(''); }
                     }}
                     aria-label={tt('dispro.saved_search_aria', 'Filter saved analyses by title or outcome')}

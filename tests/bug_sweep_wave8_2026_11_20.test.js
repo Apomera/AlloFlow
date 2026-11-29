@@ -163,14 +163,16 @@ describe('Bug Sweep Wave 8 (2026-11-20) — 57 Fixes Regression Suite', () => {
       expect(blankedSentence('El árbol es muy alto.', 'árbol')).toBe('El _______ es muy alto.');
       expect(blankedSentence('Tomamos café por la mañana.', 'café')).toBe('Tomamos _______ por la mañana.');
 
-      // #11 Runtime test of safeHtmlImg allowing https:// and rejecting dangerous SVG tags
-      const imgStart = mediaSrc.indexOf('function safeHtmlImg(');
+      // #11 Runtime test of safeHtmlImg rejecting remote https:// and dangerous SVG tags while preserving embedded PNG data URIs
+      const imgStart = mediaSrc.indexOf('function isSafeStaticSvg(');
       const imgEnd = mediaSrc.indexOf('function rawPictureLookup(', imgStart);
       expect(imgStart).toBeGreaterThan(-1);
       expect(imgEnd).toBeGreaterThan(imgStart);
       const imgSrc = mediaSrc.slice(imgStart, imgEnd);
       const safeHtmlImg = new Function(imgSrc + '\nreturn safeHtmlImg;')();
-      expect(safeHtmlImg('https://example.org/symbols/apple.png')).toBe('https://example.org/symbols/apple.png');
+      expect(safeHtmlImg('https://example.org/symbols/apple.png')).toBe('');
+      const samplePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      expect(safeHtmlImg(samplePng)).toBe(samplePng);
       expect(safeHtmlImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg><iframe src="https://evil.example"/></svg>'))).toBe('');
       expect(safeHtmlImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<!DOCTYPE svg><svg></svg>'))).toBe('');
       expect(src).toContain("img.crossOrigin = 'anonymous'");

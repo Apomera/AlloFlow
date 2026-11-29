@@ -61,8 +61,14 @@ const STUDENT_SAVE_ANIMATION_CSS = `
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
 }
 .student-save-history-pulse { animation: student-save-history-pulse 2s infinite; }
+[data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
+[data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+@media (forced-colors: active) {
+  [data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   .student-save-history-pulse { animation: none; }
+  [data-student-save-adventure="true"], [data-student-save-adventure="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 `;
 
@@ -273,6 +279,7 @@ function StudentSaveAdventurePanel({
     <>
       <style>{STUDENT_SAVE_ANIMATION_CSS}</style>
       <section
+        data-student-save-adventure="true"
         className={cx(styles.savePanel, 'rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in slide-in-from-left-4 motion-reduce:animate-none shadow-lg')}
         aria-labelledby={saveTitleId}
       >
@@ -322,7 +329,7 @@ function StudentSaveAdventurePanel({
         </div>
       </section>
       {adventureAvailable && (
-      <section className={cx(styles.adventurePanel, 'rounded-3xl shadow-lg overflow-hidden shrink-0 mb-4')} aria-labelledby={adventureTitleId}>
+      <section data-student-save-adventure="true" className={cx(styles.adventurePanel, 'rounded-3xl shadow-lg overflow-hidden shrink-0 mb-4')} aria-labelledby={adventureTitleId}>
         <div className={cx(styles.adventureHeader, 'p-3 flex justify-between items-center')}>
           <div id={adventureTitleId} className={cx('text-sm font-bold flex items-center gap-2', styles.adventureTitle)}>
             <MapIcon size={16} aria-hidden="true" /> {tr('adventure.title', 'Adventure')}

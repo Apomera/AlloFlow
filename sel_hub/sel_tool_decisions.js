@@ -2993,10 +2993,63 @@
           )
         : null;
 
+      var _decBuildSummary = function() {
+        var hist = Array.isArray(d.history) ? d.history : [];
+        var lines = [
+          'Decision Lab — Responsible Decision-Making Summary',
+          'Current tab: ' + activeTab + ' | Logged reflections & runs: ' + hist.length
+        ];
+        if (d.decisionQuestion && String(d.decisionQuestion).trim()) lines.push('Current question: ' + String(d.decisionQuestion).trim());
+        if (hist.length) {
+          lines.push('', 'RECENT DECISIONS:');
+          hist.slice(-5).reverse().forEach(function(item) {
+            var txt = typeof item === 'string' ? item : (item && (item.question || item.summary || item.type) || '');
+            if (txt) lines.push('- ' + String(txt).trim());
+          });
+        }
+        return lines.join('\n');
+      };
+      var _decToast = (ctx && typeof ctx.addToast === 'function') ? ctx.addToast : function() {};
+      var _decAnn = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+      var _decSpeak = function() {
+        var clean = _decBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _decToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _decCopy = function() {
+        var body = _decBuildSummary();
+        var okFn = function() { _decToast('Decision summary copied to clipboard', 'success'); _decAnn('Decision summary copied to clipboard.'); };
+        var errFn = function() { _decToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _decDownload = function() {
+        try {
+          var blob = new Blob([_decBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-decisions-summary.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          _decToast('Downloaded sel-decisions-summary.txt', 'success'); _decAnn('Decision summary downloaded.');
+        } catch (_) { _decToast('Could not download file', 'warning'); }
+      };
+      var _decUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _decBd('#475569'), background: _decBg('#1e293b'), color: _decFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { 'data-sel-tool-shell': 'decisions', style: { display: 'flex', flexDirection: 'column', height: '100%' } },
         (window.SelHubStandards && typeof window.SelHubStandards.render === 'function' ? window.SelHubStandards.render('decisions', h, ctx) : null),
         tabBar,
         heroBand,
+        h('div', { role: 'group', 'aria-label': 'Read aloud and export Decision Lab summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+          h('button', { type: 'button', onClick: _decSpeak, style: _decUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _decCopy, style: _decUdlBtn }, '📋 Copy summary'),
+          h('button', { type: 'button', onClick: _decDownload, style: _decUdlBtn }, '⬇ Download .txt')
+        ),
         fallbackCrisisBanner,
         badgePopup,
         h('div', { id: 'dec-panel-' + activeTab, role: 'tabpanel', 'aria-labelledby': 'dec-tab-' + activeTab, style: { flex: 1, overflow: 'auto' } }, content)

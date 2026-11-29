@@ -1128,7 +1128,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
           ),
           h('button', { type: 'button',
             onClick: reset,
-            className: 'px-2 py-1.5 text-xs font-bold rounded focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (isDark ? 'transition-colors bg-slate-800 text-slate-200 hover:bg-slate-700' : 'transition-colors bg-emerald-200 text-emerald-900 hover:bg-emerald-300')
+            className: 'px-2 py-1.5 text-xs font-bold rounded focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (isDark ? 'transition-colors motion-reduce:transition-none bg-slate-800 text-slate-200 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none bg-emerald-200 text-emerald-900 hover:bg-emerald-300')
           }, __alloT('stem.platetectonics.epi_reset_control', '↻ Reset stations and epicenter')),
           // Saves THIS figure, not whichever canvas happens to be biggest.
           //
@@ -6873,7 +6873,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
                 onClick: function() {
                   chooseBoundaryView(o[0] === '3d');
                 },
-                style: { minHeight: 44 }, className: 'flex-1 min-h-10 px-2 py-1.5 text-sm rounded transition-colors focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-orange-700 text-white font-bold' : (isDark ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-orange-50 text-orange-800 hover:bg-orange-100'))
+                style: { minHeight: 44 }, className: 'flex-1 min-h-10 px-2 py-1.5 text-sm rounded transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-orange-700 text-white font-bold' : (isDark ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-orange-50 text-orange-800 hover:bg-orange-100'))
               }, o[1]);
             })
           ),
@@ -7322,7 +7322,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
                 reset();
                 if (typeof announceToSR === 'function') announceToSR(__alloT('stem.platetectonics.sim_sr_switched_boundary', 'Switched boundary type to {type}').replace('{type}', b.name));
               },
-              className: 'w-full px-2 py-2 mb-2 text-sm text-left rounded-lg border transition-colors focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (s.mode === k ? 'text-white' : (isDark ? 'bg-slate-800 text-slate-100 hover:bg-slate-700' : 'bg-orange-50 text-orange-900 hover:bg-orange-100')),
+              className: 'w-full px-2 py-2 mb-2 text-sm text-left rounded-lg border transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (s.mode === k ? 'text-white' : (isDark ? 'bg-slate-800 text-slate-100 hover:bg-slate-700' : 'bg-orange-50 text-orange-900 hover:bg-orange-100')),
               style: { background: s.mode === k ? { convergent: '#b91c1c', divergent: '#0369a1', transform: '#92400e' }[k] : undefined,
                 borderColor: s.mode === k ? 'transparent' : (isDark ? '#64748b' : '#94a3b8'), minHeight: 44, minWidth: 0,
                 display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, overflowWrap: 'anywhere' }
@@ -7390,7 +7390,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
             type: 'button', 'data-pt-model-reset': 'true', 'aria-describedby': 'pt-model-reset-help',
             style: { minHeight: 44, minWidth: 0, overflowWrap: 'anywhere' },
             title: __alloT('stem.platetectonics.sim_reset_sample_title', 'Reset this run and clear the saved checked slab sample'),
-            className: 'min-h-10 px-2 py-1.5 text-sm font-bold rounded focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (isDark ? 'transition-colors bg-slate-800 text-slate-200 hover:bg-slate-700' : 'transition-colors bg-orange-200 text-orange-900 hover:bg-orange-300')
+            className: 'min-h-10 px-2 py-1.5 text-sm font-bold rounded focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (isDark ? 'transition-colors motion-reduce:transition-none bg-slate-800 text-slate-200 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none bg-orange-200 text-orange-900 hover:bg-orange-300')
           }, h('span', { 'aria-hidden': 'true' }, '↻ '), __alloT('stem.platetectonics.sim_reset_run', 'Reset run')),
           h('p', { id: 'pt-model-reset-help', 'data-pt-model-reset-help': 'true', 'aria-live': 'off', style: { gridColumn: '1 / -1', minWidth: 0, overflowWrap: 'anywhere' }, className: 'text-sm leading-relaxed ' + (isDark ? 'text-slate-300' : 'text-slate-700') },
             __alloT('stem.platetectonics.sim_reset_sample_title', 'Reset this run and clear the saved checked slab sample')),
@@ -17517,7 +17517,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                 els.push(React.createElement("div", { key: "top", className: "flex flex-wrap items-center gap-2 w-full mb-3 justify-center" },
                   React.createElement("button", { type: 'button',
                     onClick: function() { setCat(null); upd({ _ptPicked: false }); },
-                    className: "px-3 py-1 rounded-lg text-xs font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (atHub ? "bg-red-700 text-white" : (isDark ? "transition-colors bg-slate-900 text-red-400 hover:bg-slate-800 border border-slate-700" : "transition-colors bg-slate-100 text-red-700 hover:bg-red-50 border border-red-300"))
+                    className: "px-3 py-1 rounded-lg text-xs font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (atHub ? "bg-red-700 text-white" : (isDark ? "transition-colors motion-reduce:transition-none bg-slate-900 text-red-400 hover:bg-slate-800 border border-slate-700" : "transition-colors motion-reduce:transition-none bg-slate-100 text-red-700 hover:bg-red-50 border border-red-300"))
                   }, __alloT('stem.platetectonics.hub', "🏠 Hub")),
                   activeCat && !atHub && React.createElement("span", { className: "text-xs text-slate-400" }, "/"),
                   activeCat && !atHub && React.createElement("span", { className: "px-2 py-1 rounded-lg text-xs font-bold bg-slate-50 text-red-700 border border-red-200" }, activeCat.icon + " " + activeCat.label),
@@ -17551,7 +17551,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                             key: m,
                             type: 'button', 'data-pt-search-result': m,
                             onClick: function() { setTab(m, true); },
-                            className: "transition-colors px-2 py-1 rounded text-xs font-bold hover:bg-red-50 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-slate-900 border border-slate-700 text-slate-200 hover:text-red-400 hover:border-red-500" : "transition-colors bg-white border border-slate-300 text-slate-700 hover:border-red-500")
+                            className: "transition-colors motion-reduce:transition-none px-2 py-1 rounded text-xs font-bold hover:bg-red-50 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-slate-900 border border-slate-700 text-slate-200 hover:text-red-400 hover:border-red-500" : "transition-colors motion-reduce:transition-none bg-white border border-slate-300 text-slate-700 hover:border-red-500")
                           }, PT_TAB_LABELS[m] || m);
                         })
                   ));
@@ -17627,7 +17627,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                               announceToSR(__alloT('stem.platetectonics.sr_moved_to_simulator', 'Moved to the Plate Boundary Simulator. Pick a boundary type on the right to compare what each one builds.'));
                             }
                           },
-                          className: 'text-left p-2.5 rounded-xl border transition-colors focus:ring-2 focus:ring-yellow-500 focus:outline-none',
+                          className: 'text-left p-2.5 rounded-xl border transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none',
                           style: {
                             background: isDark ? '#0c0a09' : '#ffffff',
                             borderColor: isDark ? '#44403c' : '#fed7aa'
@@ -17669,7 +17669,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                         key: c.id,
                         type: 'button', 'data-pt-category': c.id,
                         onClick: function() { setTab(c.tabs[0], true); },
-                        className: "text-left p-3 rounded-xl transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + // OPAQUE. At /60 the card composited against the tool's own light surface and
+                        className: "text-left p-3 rounded-xl transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + // OPAQUE. At /60 the card composited against the tool's own light surface and
                         // painted mid-grey (measured rgb(100,108,116)), which put every one of these
                         // 300-level category inks between 2.6 and 2.8 to 1 — on the landing screen,
                         // for all eight cards. The translucency was written for a dark surface that
@@ -17718,7 +17718,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                         className: "min-h-10 px-3 py-2 rounded-lg text-xs font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none " +
                           (isActive
                             ? "bg-" + activeCat.color + "-700 text-white"
-                            : (isDark ? "transition-colors bg-slate-900 text-slate-400 hover:bg-slate-800" : "transition-colors bg-slate-100 text-slate-600 hover:bg-" + activeCat.color + "-50"))
+                            : (isDark ? "transition-colors motion-reduce:transition-none bg-slate-900 text-slate-400 hover:bg-slate-800" : "transition-colors motion-reduce:transition-none bg-slate-100 text-slate-600 hover:bg-" + activeCat.color + "-50"))
                       }, PT_TAB_LABELS[m] || m);
                     })
                   ));
@@ -17760,7 +17760,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
               ),
               React.createElement("div", { className: "w-full rounded-full h-2.5 bg-orange-100/50", style: { boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)' } },
                 React.createElement("div", {
-                  className: "bg-gradient-to-r from-orange-500 to-red-500 h-2.5 rounded-full transition-all duration-500",
+                  className: "bg-gradient-to-r from-orange-500 to-red-500 h-2.5 rounded-full transition-all motion-reduce:transition-none duration-500",
                   style: { width: Math.min(100, ((Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length / CHALLENGES.length) * 100) + '%', boxShadow: '0 0 8px rgba(249,115,22,0.4)' }
                 })
               ),
@@ -17769,7 +17769,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                   var done = (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).indexOf(ch.id) !== -1;
                   return React.createElement("div", {
                     key: ch.id, title: ch.name + ': ' + ch.desc + ' (' + ch.rp + ' RP)',
-                    className: "text-center cursor-default transition-all " + (done ? 'drop-shadow-md' : 'opacity-25 grayscale'),
+                    className: "text-center cursor-default transition-all motion-reduce:transition-none " + (done ? 'drop-shadow-md' : 'opacity-25 grayscale'),
                     style: { fontSize: '18px' }
                   }, ch.icon);
                 })
@@ -18231,7 +18231,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                             : __alloT('stem.platetectonics.sr_switched_volcano_2d', 'Switched to the 2D simulation.'));
                         }
                       },
-                      className: "min-h-10 px-3 py-2 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (active ? "bg-red-600 text-white" : (isDark ? "bg-slate-900 text-red-300 border border-slate-700 hover:bg-slate-800" : "bg-white text-red-700 border border-red-200 hover:bg-red-50"))
+                      className: "min-h-10 px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (active ? "bg-red-600 text-white" : (isDark ? "bg-slate-900 text-red-300 border border-slate-700 hover:bg-slate-800" : "bg-white text-red-700 border border-red-200 hover:bg-red-50"))
                     }, o[1]);
                   })
                 ),
@@ -18355,7 +18355,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                                 .replace('{gas}', ptMagmaText(t2).gas.toLowerCase()).replace('{landform}', ptMagmaText(t2).landform.toLowerCase()));
                             }
                           },
-                          className: "min-h-10 px-3 py-2 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (ptErupting ? ' opacity-70 cursor-not-allowed ' : '') + (on ? "bg-orange-700 text-white" : (isDark ? "bg-slate-900 text-orange-300 border border-slate-700 hover:bg-slate-800" : "bg-white text-orange-800 border border-orange-200 hover:bg-orange-50"))
+                          className: "min-h-10 px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (ptErupting ? ' opacity-70 cursor-not-allowed ' : '') + (on ? "bg-orange-700 text-white" : (isDark ? "bg-slate-900 text-orange-300 border border-slate-700 hover:bg-slate-800" : "bg-white text-orange-800 border border-orange-200 hover:bg-orange-50"))
                         }, ptMagmaText(t2).label);
                       })
                     ),
@@ -18466,7 +18466,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
                   onClick: function() { upd({ showLabels: !showLabels }); },
 
-                  className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (showLabels ? "bg-red-600 text-white" : (isDark ? "bg-slate-900 text-red-400 border border-slate-700 hover:bg-slate-800" : "bg-white text-red-700 border border-red-200 hover:bg-red-50"))
+                  className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (showLabels ? "bg-red-600 text-white" : (isDark ? "bg-slate-900 text-red-400 border border-slate-700 hover:bg-slate-800" : "bg-white text-red-700 border border-red-200 hover:bg-red-50"))
 
                 }, __alloT('stem.platetectonics.labels_2', "\uD83C\uDFF7 Labels")),
 
@@ -18474,7 +18474,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
                   onClick: function() { upd({ showConvection: !showConvection }); },
 
-                  className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (showConvection ? "bg-red-600 text-white" : (isDark ? "bg-slate-900 text-red-400 border border-slate-700 hover:bg-slate-800" : "bg-white text-red-700 border border-red-200 hover:bg-red-50"))
+                  className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (showConvection ? "bg-red-600 text-white" : (isDark ? "bg-slate-900 text-red-400 border border-slate-700 hover:bg-slate-800" : "bg-white text-red-700 border border-red-200 hover:bg-red-50"))
 
                 }, __alloT('stem.platetectonics.currents_2', "\uD83C\uDF00 Currents")),
 
@@ -18487,7 +18487,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                   style: ptErupting
                     ? { boxShadow: '0 0 12px rgba(255,100,0,0.2)' }
                     : { animation: 'pulse 2s infinite', boxShadow: '0 0 12px rgba(255,100,0,0.4)' }
-                }, eruptBtnProps("px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md focus:ring-2 focus:ring-yellow-500 focus:outline-none bg-gradient-to-r from-orange-700 to-red-600 text-white hover:from-orange-700 hover:to-red-700")),
+                }, eruptBtnProps("px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none shadow-md focus:ring-2 focus:ring-yellow-500 focus:outline-none bg-gradient-to-r from-orange-700 to-red-600 text-white hover:from-orange-700 hover:to-red-700")),
                   ptErupting
                     ? __alloT('stem.platetectonics.erupting', 'Erupting...')
                     : __alloT('stem.platetectonics.erupt', "\uD83C\uDF0B Erupt!"))
@@ -18525,7 +18525,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                     ),
                     React.createElement("button", { type: 'button',
                       onClick: function() { upd({ aiCoachOpen: true }); },
-                      className: "transition-colors px-3 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white hover:bg-purple-700 focus:ring-2 focus:ring-yellow-500 focus:outline-none"
+                      className: "transition-colors motion-reduce:transition-none px-3 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white hover:bg-purple-700 focus:ring-2 focus:ring-yellow-500 focus:outline-none"
                     }, __alloT('stem.platetectonics.ai_open', "Open AI coach"))
                   );
                 }
@@ -18632,7 +18632,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                           onClick: function () { upd({ aiLevel: L.id }); },
                           "aria-label": __alloT('stem.platetectonics.aria_reading_level', 'Reading level: {level}').replace('{level}', L.label) + (active ? __alloT('stem.platetectonics.aria_selected_suffix', ' (selected)') : ""),
                           "aria-pressed": active,
-                          className: "px-2 py-0.5 rounded text-[12px] font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (active ? 'bg-purple-600 text-white' : (isDark ? 'transition-colors bg-slate-900 text-purple-300 border border-purple-800 hover:bg-slate-800' : 'transition-colors bg-white text-purple-700 border border-purple-200 hover:bg-purple-100'))
+                          className: "px-2 py-0.5 rounded text-[12px] font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (active ? 'bg-purple-600 text-white' : (isDark ? 'transition-colors motion-reduce:transition-none bg-slate-900 text-purple-300 border border-purple-800 hover:bg-slate-800' : 'transition-colors motion-reduce:transition-none bg-white text-purple-700 border border-purple-200 hover:bg-purple-100'))
                         }, L.label);
                       })
                     ),
@@ -18640,11 +18640,11 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                       onClick: explain,
                       disabled: aiLoading,
                       "aria-label": __alloT('stem.platetectonics.aria_generate_at_level', 'Generate AI explanation at {level} level').replace('{level}', ((LEVELS.find(function (L) { return L.id === aiLevel; }) || {}).label || 'Grade 5')),
-                      className: "transition-colors px-3 py-1 rounded-lg text-[12px] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 focus:ring-2 focus:ring-yellow-500 focus:outline-none"
+                      className: "transition-colors motion-reduce:transition-none px-3 py-1 rounded-lg text-[12px] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 focus:ring-2 focus:ring-yellow-500 focus:outline-none"
                     }, aiLoading ? '\u23F3 Thinking...' : (aiText ? '\uD83D\uDD04 Re-explain' : '\uD83E\uDDE0 Explain')),
                     React.createElement("button", { type: 'button',
                       onClick: function() { upd({ aiCoachOpen: false }); },
-                      className: "transition-colors px-2 py-1 rounded-lg text-[12px] font-bold " + (isDark ? "bg-slate-900 text-purple-300 border border-purple-900 hover:bg-slate-800" : "bg-white text-purple-700 border border-purple-200 hover:bg-purple-100"),
+                      className: "transition-colors motion-reduce:transition-none px-2 py-1 rounded-lg text-[12px] font-bold " + (isDark ? "bg-slate-900 text-purple-300 border border-purple-900 hover:bg-slate-800" : "bg-white text-purple-700 border border-purple-200 hover:bg-purple-100"),
                       "aria-label": __alloT('stem.platetectonics.aria_close_tutor', "Close AI tectonics tutor")
                     }, "Close")
                   ),
@@ -18783,7 +18783,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
                     var isActive = eqMagnitude >= d2.lo && eqMagnitude < d2.hi;
 
-                    return React.createElement("div", { key: d2.range, 'data-pt-damage-tier': d2.range, 'data-pt-damage-active': String(isActive), className: "p-3 rounded-xl border-2 text-center transition-all " + (isActive ? "shadow-lg" : ""), style: { borderColor: isActive ? d2.color : (isDark ? '#475569' : '#cbd5e1'), background: isActive ? d2.color + '20' : (isDark ? '#0f172a' : 'white'), color: isDark ? '#e2e8f0' : undefined } },
+                    return React.createElement("div", { key: d2.range, 'data-pt-damage-tier': d2.range, 'data-pt-damage-active': String(isActive), className: "p-3 rounded-xl border-2 text-center transition-all motion-reduce:transition-none " + (isActive ? "shadow-lg" : ""), style: { borderColor: isActive ? d2.color : (isDark ? '#475569' : '#cbd5e1'), background: isActive ? d2.color + '20' : (isDark ? '#0f172a' : 'white'), color: isDark ? '#e2e8f0' : undefined } },
 
                       React.createElement("div", { className: "text-sm font-black", style: { color: isDark ? (d2.inkDark || d2.color) : (d2.ink || d2.color) } }, d2.label),
                       isActive && React.createElement('div', { className: 'mt-1 text-xs font-bold', style: { color: isDark ? d2.inkDark : d2.ink } }, __alloT('stem.platetectonics.damage_current_magnitude', 'Current magnitude'))
@@ -18903,7 +18903,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                           upd({ timelapsePlaying: false });
                         }
                       },
-                      className: 'min-h-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md focus:ring-2 focus:ring-yellow-500 focus:outline-none ' +
+                      className: 'min-h-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none shadow-md focus:ring-2 focus:ring-yellow-500 focus:outline-none ' +
                         (timelapsePlaying ? 'bg-red-600 text-white' : 'bg-gradient-to-r from-orange-700 to-red-600 text-white')
                     }, timelapsePlaying ? __alloT('stem.platetectonics.era_playback_pause', '\u23F8 Pause') : timelineEra >= ERAS_COUNT - 1 ? __alloT('stem.platetectonics.era_playback_replay', '\u21BB Replay eras') : __alloT('stem.platetectonics.era_playback_start', '\u25B6 Time-Lapse')),
 
@@ -19115,7 +19115,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                         });
                         if (typeof canvasNarrate === 'function') { canvasNarrate('plateTectonics', 'era_select', { first: era.name + ' era, ' + era.mya + '. ' + era.keyEvent, repeat: era.name + ', ' + era.mya + '.', terse: era.name + '.' }, { debounce: 500 }); }
                       },
-                      className: 'p-2 rounded-xl text-center transition-all ' + (isActive ? 'ring-2 ring-red-500 shadow-lg scale-105' : 'hover:shadow-md hover:scale-102'),
+                      className: 'p-2 rounded-xl text-center transition-all motion-reduce:transition-none ' + (isActive ? 'ring-2 ring-red-500 shadow-lg scale-105' : 'hover:shadow-md hover:scale-102'),
                       style: { background: isActive ? 'linear-gradient(135deg, #fecaca, #fca5a5)' : 'white', border: '2px solid ' + (isActive ? '#ef4444' : '#fecaca') }
                     },
                       React.createElement('div', { className: 'text-lg' }, era.icon || '\uD83C\uDF0D'),
@@ -19915,7 +19915,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
                       },
 
-                      className: "p-3 rounded-xl text-sm font-bold border-2 transition-all text-left focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "border-slate-800 bg-slate-900 hover:bg-slate-800 hover:border-red-500 text-slate-200" : "border-red-200 bg-white hover:bg-red-50 hover:border-red-400 text-slate-700")
+                      className: "p-3 rounded-xl text-sm font-bold border-2 transition-all motion-reduce:transition-none text-left focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "border-slate-800 bg-slate-900 hover:bg-slate-800 hover:border-red-500 text-slate-200" : "border-red-200 bg-white hover:bg-red-50 hover:border-red-400 text-slate-700")
 
                     }, String.fromCharCode(65 + oi) + ". " + opt);
 
@@ -19937,7 +19937,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
                         key: oi,
 
-                        className: "p-3 rounded-xl text-sm font-bold border-2 transition-all text-left " + (isCorrect ? "border-emerald-400 bg-emerald-50 text-emerald-700" : wasSelected ? "border-red-400 bg-red-50 text-red-700" : "border-slate-200 bg-white text-slate-600")
+                        className: "p-3 rounded-xl text-sm font-bold border-2 transition-all motion-reduce:transition-none text-left " + (isCorrect ? "border-emerald-400 bg-emerald-50 text-emerald-700" : wasSelected ? "border-red-400 bg-red-50 text-red-700" : "border-slate-200 bg-white text-slate-600")
 
                       }, (isCorrect ? "✅ " : wasSelected ? "❌ " : "") + String.fromCharCode(65 + oi) + ". " + opt);
 
@@ -19978,7 +19978,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                               setTimeout(checkChallenges, 50);
                             }
                           },
-                          className: "px-2 py-0.5 rounded bg-orange-100 hover:bg-orange-200 text-orange-800 text-[12px] font-bold transition-all"
+                          className: "px-2 py-0.5 rounded bg-orange-100 hover:bg-orange-200 text-orange-800 text-[12px] font-bold transition-all motion-reduce:transition-none"
                         }, __alloT('stem.platetectonics.study_term_5_rp', "Study Term (+5 RP)"))
                       ),
                       lookedUp && React.createElement("div", { className: "text-xs text-slate-600 mt-1" },
@@ -20009,7 +20009,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                         });
                       },
 
-                      className: "px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-lg hover:bg-red-700 transition-all"
+                      className: "px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-lg hover:bg-red-700 transition-all motion-reduce:transition-none"
 
                     }, __alloT('stem.platetectonics.next_question_2', "Next Question ➔"))
 
@@ -20060,7 +20060,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                           return Object.assign(patch, { quizBand: null, quizIdx: 0, quizScore: 0, quizAnswer: null, quizMissed: [] });
                         });
                       },
-                      className: "px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all"
+                      className: "px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none"
                     }, __alloT('stem.platetectonics.quiz_run_again_n', 'Run the quiz again')))
 
                 )
@@ -20081,7 +20081,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                   ),
                   React.createElement("button", { type: 'button', "aria-label": __alloT('stem.platetectonics.start_a_myth', "Start a tectonics myth"),
                     onClick: ptStartMyth,
-                    className: "px-3 py-1 rounded-lg text-[12px] font-bold transition-all bg-violet-600 text-white hover:bg-violet-700 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                    className: "px-3 py-1 rounded-lg text-[12px] font-bold transition-all motion-reduce:transition-none bg-violet-600 text-white hover:bg-violet-700 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
                   }, m ? "🔄 New Myth" : "▶ Start")
                 ),
                 m && React.createElement("div", { className: "space-y-2" },
@@ -20092,7 +20092,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                       return React.createElement("button", { type: 'button', key: String(val),
                         "aria-label": __alloT('stem.platetectonics.aria_answer_value', 'Answer {value}').replace('{value}', val ? __alloT('stem.platetectonics.sr_word_true', 'true') : __alloT('stem.platetectonics.sr_word_false', 'false')),
                         onClick: function() { ptAnswerMyth(val); },
-                        className: "p-3 rounded-xl text-sm font-bold border-2 transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "border-violet-900/50 bg-slate-900 text-slate-200 hover:border-violet-500" : "border-violet-200 bg-white text-slate-700 hover:border-violet-400 hover:bg-violet-50")
+                        className: "p-3 rounded-xl text-sm font-bold border-2 transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "border-violet-900/50 bg-slate-900 text-slate-200 hover:border-violet-500" : "border-violet-200 bg-white text-slate-700 hover:border-violet-400 hover:bg-violet-50")
                       }, val ? '✅ True' : '❌ False');
                     })
                   ),
@@ -20127,7 +20127,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                   return { showEdu: open, ptEducationExplored: !!cur.ptEducationExplored || open };
                 }); },
 
-                className: "w-full p-4 rounded-2xl border-2 text-left transition-all hover:shadow-md flex items-center gap-3 " + (isDark ? "border-slate-700" : "border-red-200"),
+                className: "w-full p-4 rounded-2xl border-2 text-left transition-all motion-reduce:transition-none hover:shadow-md flex items-center gap-3 " + (isDark ? "border-slate-700" : "border-red-200"),
 
                 style: { background: isDark ? '#0f172a' : (showEdu ? 'linear-gradient(135deg, #fef2f2, #fee2e2)' : 'white') }
 
@@ -20251,7 +20251,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                     var n = tier === 'all' ? PLATE_DB.length : PLATE_DB.filter(function (pl) { return pl.tier === tier; }).length;
                     return React.createElement('button', { type: 'button', key: tier, onClick: function() { upd({ _plateTier: tier }); },
                       'aria-pressed': active ? 'true' : 'false', 'data-pt-tier-chip': tier, 'data-pt-tier-count': String(n),
-                      className: 'px-3 py-1 rounded-lg font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-red-700 text-white' : (isDark ? 'transition-colors bg-slate-900 text-red-400 border border-slate-700 hover:bg-slate-800' : 'transition-colors bg-white text-red-700 border border-red-300 hover:bg-red-50')) },
+                      className: 'px-3 py-1 rounded-lg font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-red-700 text-white' : (isDark ? 'transition-colors motion-reduce:transition-none bg-slate-900 text-red-400 border border-slate-700 hover:bg-slate-800' : 'transition-colors motion-reduce:transition-none bg-white text-red-700 border border-red-300 hover:bg-red-50')) },
                       (tier === 'all' ? 'All Plates' : tier.charAt(0).toUpperCase() + tier.slice(1)) + ' (' + n + ')');
                   })
                 ),
@@ -20276,7 +20276,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                     return React.createElement('button', { key: p.id, type: 'button',
                       'aria-pressed': plateOn ? 'true' : 'false', 'data-pt-plate-card': p.name,
                       onClick: function() { upd({ selectedPlate: plateOn ? null : p.name }); },
-                      className: 'text-left p-3 rounded-lg border transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (isDark ? 'bg-slate-950 hover:border-red-500 hover:bg-slate-900 text-slate-300 ' : 'bg-white hover:border-red-500 hover:bg-red-50 text-slate-700 ') + (plateOn ? 'border-2 border-red-600' : (isDark ? 'border border-slate-800' : 'border border-red-200')) },
+                      className: 'text-left p-3 rounded-lg border transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (isDark ? 'bg-slate-950 hover:border-red-500 hover:bg-slate-900 text-slate-300 ' : 'bg-white hover:border-red-500 hover:bg-red-50 text-slate-700 ') + (plateOn ? 'border-2 border-red-600' : (isDark ? 'border border-slate-800' : 'border border-red-200')) },
                       React.createElement('div', { className: 'font-bold text-sm ' + (isDark ? 'text-red-300' : 'text-red-800') }, p.name),
                       React.createElement('div', { className: 'text-[12px] italic ' + (isDark ? 'text-slate-300' : 'text-slate-600') }, p.tier + ' / ' + p.type),
                       // All 102 rows store area as a STRING that already carries its
@@ -20302,7 +20302,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                 React.createElement('div', { className: 'flex flex-wrap gap-2 text-xs mb-3' },
                   ['all', 'transform', 'convergent', 'normal', 'thrust', 'divergent'].map(function(ft) {
                     var active = (d._faultType || 'all') === ft;
-                    return React.createElement('button', { type: 'button', key: ft, onClick: function() { upd({ _faultType: ft }); }, className: 'px-3 py-1 rounded-lg font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-amber-700 text-white' : (isDark ? 'transition-colors bg-slate-900 text-amber-400 border border-slate-700 hover:bg-slate-800' : 'transition-colors bg-white text-amber-700 border border-amber-300 hover:bg-amber-50')) }, ft);
+                    return React.createElement('button', { type: 'button', key: ft, onClick: function() { upd({ _faultType: ft }); }, className: 'px-3 py-1 rounded-lg font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-amber-700 text-white' : (isDark ? 'transition-colors motion-reduce:transition-none bg-slate-900 text-amber-400 border border-slate-700 hover:bg-slate-800' : 'transition-colors motion-reduce:transition-none bg-white text-amber-700 border border-amber-300 hover:bg-amber-50')) }, ft);
                   })
                 ),
                 React.createElement('div', { className: 'space-y-1' },
@@ -20331,7 +20331,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                 React.createElement('div', { className: 'flex gap-2 text-xs mb-3' },
                   [['year', 'Year'], ['deaths', 'Deaths'], ['mag', 'Magnitude']].map(function(sm) {
                     var active = (d._tsunamiSort || 'year') === sm[0];
-                    return React.createElement('button', { type: 'button', key: sm[0], onClick: function() { upd({ _tsunamiSort: sm[0] }); }, className: 'px-3 py-1 rounded-lg font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-blue-700 text-white' : (isDark ? 'transition-colors bg-slate-900 text-blue-400 border border-slate-700 hover:bg-slate-800' : 'transition-colors bg-white text-blue-700 border border-blue-300 hover:bg-blue-50')) }, 'Sort: ' + sm[1]);
+                    return React.createElement('button', { type: 'button', key: sm[0], onClick: function() { upd({ _tsunamiSort: sm[0] }); }, className: 'px-3 py-1 rounded-lg font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-blue-700 text-white' : (isDark ? 'transition-colors motion-reduce:transition-none bg-slate-900 text-blue-400 border border-slate-700 hover:bg-slate-800' : 'transition-colors motion-reduce:transition-none bg-white text-blue-700 border border-blue-300 hover:bg-blue-50')) }, 'Sort: ' + sm[1]);
                   })
                 ),
                 React.createElement('div', { className: 'space-y-1' },
@@ -20391,7 +20391,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                 React.createElement('div', { className: 'flex flex-wrap gap-2 text-xs mb-3' },
                   ['all', 'igneous', 'sedimentary', 'metamorphic'].map(function(g) {
                     var active = (d._rockGroup || 'all') === g;
-                    return React.createElement('button', { type: 'button', key: g, onClick: function() { upd({ _rockGroup: g }); }, className: 'px-3 py-1 rounded-lg font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-stone-700 text-white' : (isDark ? 'transition-colors bg-slate-900 text-stone-300 border border-slate-700 hover:bg-slate-800' : 'transition-colors bg-white text-stone-700 border border-stone-300 hover:bg-stone-50')) }, g);
+                    return React.createElement('button', { type: 'button', key: g, onClick: function() { upd({ _rockGroup: g }); }, className: 'px-3 py-1 rounded-lg font-bold focus:ring-2 focus:ring-yellow-500 focus:outline-none ' + (active ? 'bg-stone-700 text-white' : (isDark ? 'transition-colors motion-reduce:transition-none bg-slate-900 text-stone-300 border border-slate-700 hover:bg-slate-800' : 'transition-colors motion-reduce:transition-none bg-white text-stone-700 border border-stone-300 hover:bg-stone-50')) }, g);
                   })
                 ),
                 React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
@@ -34511,7 +34511,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
                 onClick: function() { ptSaveForceBeforeExit(); setStemLabTool(null); },
 
-                className: "px-6 py-2.5 text-sm font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "text-red-400 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl" : "text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl")
+                className: "px-6 py-2.5 text-sm font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "text-red-400 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl" : "text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl")
 
               }, __alloT('stem.platetectonics.back_to_tools_2', "\u2190 Back to Tools"))
 

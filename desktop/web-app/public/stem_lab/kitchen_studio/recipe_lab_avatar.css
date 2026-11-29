@@ -344,3 +344,4 @@ body.avatar-page{margin:0;background:radial-gradient(ellipse at top left,#fff9e9
  .avatar-kitchen #avatarHandle:focus-visible,.avatar-kitchen .avatar-scene-choice:focus-visible{outline-color:Highlight}
  .avatar-kitchen #avatarHandle:focus-visible,.avatar-kitchen #avatarScene .avatar-scene-choice:focus-visible .avatar-choice-ring{stroke:CanvasText}
 }
+:where(button,a,summary,input,select,textarea,label){touch-action:manipulation}

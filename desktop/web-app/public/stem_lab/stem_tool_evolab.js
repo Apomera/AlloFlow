@@ -6978,14 +6978,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button',
               onClick: function() { setView('menu'); upd('view', 'menu'); },
               'aria-label': t('stem.evolab.back_to_evolab_menu', 'Back to EvoLab menu'),
-              className: 'min-h-[44px] px-3.5 py-2 rounded-lg bg-black/25 hover:bg-black/40 border border-white/20 font-bold text-sm transition-colors'
+              className: 'min-h-[44px] px-3.5 py-2 rounded-lg bg-black/25 hover:bg-black/40 border border-white/20 font-bold text-sm transition-colors motion-reduce:transition-none'
             }, t('stem.evolab.menu', '← Menu')),
             h('span', { className: 'text-3xl', 'aria-hidden': 'true' }, props.icon),
             h('h1', { className: 'text-xl font-black flex-1 min-w-0' }, props.title),
             d.evoCapstone && d.evoCapstone.scenarioId && view !== 'capstone' && h('button', { type: 'button',
               onClick: function() { goto('capstone'); },
               'aria-label': t('stem.evolab.return_to_capstone_project', 'Return to your in-progress Capstone Project'),
-              className: 'min-h-[44px] px-3.5 py-2 rounded-lg bg-amber-300 text-amber-950 hover:bg-amber-200 font-bold text-sm transition-colors shadow'
+              className: 'min-h-[44px] px-3.5 py-2 rounded-lg bg-amber-300 text-amber-950 hover:bg-amber-200 font-bold text-sm transition-colors motion-reduce:transition-none shadow'
             }, t('stem.evolab.return_to_project', '🎓 Return to project'))
           ),
           mission && h('aside', {
@@ -7049,7 +7049,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 captureCapstoneRun(props.moduleId, props.getSnapshot());
               },
               'aria-label': __alloFill(__alloT('stem.evolab.a11y_capture_this_run_in_the_capstone_evidence_noteb', 'Capture this {value1} run in the Capstone evidence notebook'), { value1: props.moduleLabel }),
-              className: 'flex-shrink-0 rounded-xl px-5 py-3 text-sm font-black shadow transition-colors ' + (props.ready && !alreadyCaptured ? 'bg-amber-700 text-white hover:bg-amber-800 focus:outline-none focus:ring-4 focus:ring-amber-300' : 'cursor-not-allowed bg-slate-200 text-slate-600')
+              className: 'flex-shrink-0 rounded-xl px-5 py-3 text-sm font-black shadow transition-colors motion-reduce:transition-none ' + (props.ready && !alreadyCaptured ? 'bg-amber-700 text-white hover:bg-amber-800 focus:outline-none focus:ring-4 focus:ring-amber-300' : 'cursor-not-allowed bg-slate-200 text-slate-600')
             }, alreadyCaptured ? '✓ Captured' : props.ready ? '📸 Capture this run' : 'Run required')
           )
         );
@@ -7096,7 +7096,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       function TeacherNotes(props) {
         return h('details', { className: 'evolab-teacher-notes bg-amber-50 border-2 border-amber-300 rounded-xl p-4' },
           h('summary', {
-            className: 'transition-colors cursor-pointer text-sm font-bold text-amber-900 hover:text-amber-700 select-none flex items-center justify-between gap-3',
+            className: 'transition-colors motion-reduce:transition-none cursor-pointer text-sm font-bold text-amber-900 hover:text-amber-700 select-none flex items-center justify-between gap-3',
             'aria-label': t('stem.evolab.teacher_notes_discussion_questions_sta', 'Teacher Notes — discussion questions, standards alignment, and extension activities')
           },
             h('span', null, t('stem.evolab.teacher_notes_click_to_expand', '🍎 Teacher Notes — click to expand'))
@@ -7108,7 +7108,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               type: 'button',
               'aria-label': t('stem.evolab.print_this_module_page_includes_teache', 'Print this module page (includes Teacher Notes)'),
               onClick: function() { try { window.print(); } catch (_) {} },
-              className: 'transition-colors text-xs font-semibold normal-case px-2 py-1 rounded bg-white border border-amber-600 hover:bg-amber-100 text-amber-900'
+              className: 'transition-colors motion-reduce:transition-none text-xs font-semibold normal-case px-2 py-1 rounded bg-white border border-amber-600 hover:bg-amber-100 text-amber-900'
             }, t('stem.evolab.print', '🖨️ Print'))
           ),
           h('div', { className: 'mt-3 space-y-3 text-sm' },
@@ -7168,7 +7168,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           },
           'aria-label': label,
           title: label,
-          className: 'evolab-no-print inline-flex flex-shrink-0 items-center justify-center rounded-full w-8 h-8 text-base transition-colors focus:outline-none focus:ring-2 ' + tone + (props.className ? ' ' + props.className : '')
+          className: 'evolab-no-print inline-flex flex-shrink-0 items-center justify-center rounded-full w-8 h-8 text-base transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 ' + tone + (props.className ? ' ' + props.className : '')
         }, '🔊');
       }
 
@@ -7958,7 +7958,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { role: 'group', 'aria-labelledby': groupId + '-q', className: 'space-y-2' },
             options.map(function(o) {
               var isPicked = picked === o.id;
-              var cls = 'block w-full text-left rounded-lg border-2 p-2.5 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400 ';
+              var cls = 'block w-full text-left rounded-lg border-2 p-2.5 text-sm transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-emerald-400 ';
               if (solved && o.correct) cls += 'bg-emerald-50 border-emerald-500 text-emerald-900';
               else if (isPicked && !o.correct) cls += 'bg-rose-50 border-rose-400 text-rose-900';
               else cls += 'bg-slate-50 border-slate-200 text-slate-800 hover:border-slate-400 hover:bg-white';
@@ -8266,7 +8266,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             key: c.id,
             onClick: function() { goto(c.id); },
             'aria-label': c.title + (done ? ' ' + __alloT('stem.evolab.a11y_state_completed', '(completed)') : visited ? ' ' + __alloT('stem.evolab.a11y_state_explored', '(explored, not yet completed)') : ''),
-            className: 'relative text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all border-2 ' + (done ? 'border-emerald-600' : visited ? 'border-slate-400' : 'border-slate-200') + ' hover:border-slate-400 overflow-hidden group focus:outline-none focus:ring-4 ' + c.ring
+            className: 'relative text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all motion-reduce:transition-none border-2 ' + (done ? 'border-emerald-600' : visited ? 'border-slate-400' : 'border-slate-200') + ' hover:border-slate-400 overflow-hidden group focus:outline-none focus:ring-4 ' + c.ring
           },
             done && h('span', {
               'aria-hidden': true,
@@ -8307,7 +8307,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             key: c.id,
             onClick: function() { goto(c.id); },
             'aria-label': __alloFill(__alloT('stem.evolab.a11y_open_card', 'Open {value1}'), { value1: c.title }) + (done ? ' ' + __alloT('stem.evolab.a11y_state_completed', '(completed)') : visited ? ' ' + __alloT('stem.evolab.a11y_state_explored_short', '(explored)') : ''),
-            className: 'text-left rounded-xl border bg-white/95 p-4 shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-4 ' + c.ring + ' ' + (done ? 'border-emerald-500' : visited ? 'border-slate-300' : 'border-white/70 hover:border-slate-300')
+            className: 'text-left rounded-xl border bg-white/95 p-4 shadow-sm hover:shadow-md transition-all motion-reduce:transition-none focus:outline-none focus:ring-4 ' + c.ring + ' ' + (done ? 'border-emerald-500' : visited ? 'border-slate-300' : 'border-white/70 hover:border-slate-300')
           },
             h('div', { className: 'flex items-start gap-3' },
               h('div', { className: 'w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-black text-sm flex-shrink-0' }, idx + 1),
@@ -8456,7 +8456,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     key: track.id,
                     onClick: function() { upd('evoMenuTrack', track.id); announce(__alloFill(__alloT('stem.evolab.sr_evolab_path_selected', 'EvoLab path selected: {value1}'), { value1: track.label })); },
                     'aria-pressed': active,
-                    className: 'text-left rounded-xl border p-3 transition-all focus:outline-none focus:ring-4 focus:ring-emerald-300 ' + (active ? 'border-white bg-white text-slate-900 shadow-lg' : 'border-white/15 bg-white/10 text-white hover:bg-white/15')
+                    className: 'text-left rounded-xl border p-3 transition-all motion-reduce:transition-none focus:outline-none focus:ring-4 focus:ring-emerald-300 ' + (active ? 'border-white bg-white text-slate-900 shadow-lg' : 'border-white/15 bg-white/10 text-white hover:bg-white/15')
                   },
                     h('div', { className: 'text-xs font-black uppercase tracking-wider ' + (active ? 'text-emerald-700' : 'text-emerald-100') }, track.label),
                     h('div', { className: 'mt-1 text-sm font-black leading-tight' }, track.title),
@@ -8493,7 +8493,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('span', null, activeTrackVisited + ' of ' + activeTrack.modules.length + ' completed')
                 ),
                 h('div', { className: 'mt-2 h-2 overflow-hidden rounded-full bg-white/10', 'aria-hidden': true },
-                  h('div', { className: 'h-full rounded-full bg-emerald-300 transition-all', style: { width: activeTrackPct + '%' } })
+                  h('div', { className: 'h-full rounded-full bg-emerald-300 transition-all motion-reduce:transition-none', style: { width: activeTrackPct + '%' } })
                 )
               ),
               h('div', { className: 'grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-3' },
@@ -8570,7 +8570,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex items-center gap-3' },
               h('div', { className: 'flex-shrink-0 w-32 h-3 bg-slate-200 rounded-full overflow-hidden', 'aria-hidden': true },
                 h('div', {
-                  className: 'h-full ' + (allDone ? 'bg-emerald-500' : 'bg-teal-500') + ' transition-all',
+                  className: 'h-full ' + (allDone ? 'bg-emerald-500' : 'bg-teal-500') + ' transition-all motion-reduce:transition-none',
                   style: { width: Math.round((completedCount / totalCount) * 100) + '%' }
                 })
               ),
@@ -8636,7 +8636,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button',
               onClick: function() { setView('classSnapshot'); upd('view', 'classSnapshot'); },
               'aria-label': t('stem.evolab.a11y_class_snapshot_card', 'Class Snapshot — paste student journals to see completion, prediction hit rates, misconceptions, and field notes'),
-              className: 'text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all border-2 border-amber-300 hover:border-amber-500 overflow-hidden focus:outline-none focus:ring-4 ring-amber-500/40'
+              className: 'text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all motion-reduce:transition-none border-2 border-amber-300 hover:border-amber-500 overflow-hidden focus:outline-none focus:ring-4 ring-amber-500/40'
             },
               h('div', { className: 'bg-gradient-to-br from-amber-700 to-orange-700 p-5 text-white' },
                 h('div', { className: 'flex items-start justify-between mb-2' },
@@ -8654,7 +8654,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button',
               onClick: function() { setView('curriculumGuide'); upd('view', 'curriculumGuide'); },
               'aria-label': t('stem.evolab.5_day_curriculum_guide_sequenced_unit_', '5-Day Curriculum Guide — sequenced unit plan with warm-ups, labs, discussions, and exit tickets'),
-              className: 'text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all border-2 border-amber-300 hover:border-amber-500 overflow-hidden focus:outline-none focus:ring-4 ring-amber-500/40'
+              className: 'text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all motion-reduce:transition-none border-2 border-amber-300 hover:border-amber-500 overflow-hidden focus:outline-none focus:ring-4 ring-amber-500/40'
             },
               h('div', { className: 'bg-gradient-to-br from-amber-700 to-orange-700 p-5 text-white' },
                 h('div', { className: 'flex items-start justify-between mb-2' },
@@ -8672,7 +8672,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button',
               onClick: function() { setView('moduleMap'); upd('view', 'moduleMap'); },
               'aria-label': t('stem.evolab.module_map_visual_flowchart_of_how_all', 'Module Map — visual flowchart of how all modules connect by conceptual scale'),
-              className: 'text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all border-2 border-amber-300 hover:border-amber-500 overflow-hidden focus:outline-none focus:ring-4 ring-amber-500/40'
+              className: 'text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all motion-reduce:transition-none border-2 border-amber-300 hover:border-amber-500 overflow-hidden focus:outline-none focus:ring-4 ring-amber-500/40'
             },
               h('div', { className: 'bg-gradient-to-br from-amber-700 to-orange-700 p-5 text-white' },
                 h('div', { className: 'flex items-start justify-between mb-2' },
@@ -8690,7 +8690,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button',
               onClick: function() { setView('standardsCrosswalk'); upd('view', 'standardsCrosswalk'); },
               'aria-label': t('stem.evolab.standards_crosswalk_find_a_module_that', 'Standards Crosswalk — find a module that addresses a specific NGSS standard'),
-              className: 'text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all border-2 border-amber-300 hover:border-amber-500 overflow-hidden focus:outline-none focus:ring-4 ring-amber-500/40'
+              className: 'text-left bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all motion-reduce:transition-none border-2 border-amber-300 hover:border-amber-500 overflow-hidden focus:outline-none focus:ring-4 ring-amber-500/40'
             },
               h('div', { className: 'bg-gradient-to-br from-amber-700 to-orange-700 p-5 text-white' },
                 h('div', { className: 'flex items-start justify-between mb-2' },
@@ -9743,7 +9743,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               return h('div', { key: i, className: 'flex-1 flex flex-col items-center justify-end h-full' },
                 h('div', { className: 'text-[0.625rem] font-bold text-slate-700 mb-1' }, (b.freq * 100).toFixed(1) + '%'),
                 h('div', {
-                  className: 'w-full rounded-t-lg transition-all',
+                  className: 'w-full rounded-t-lg transition-all motion-reduce:transition-none',
                   style: { height: pctH + '%', backgroundColor: b.color },
                   'aria-label': __alloFill(__alloT('stem.evolab.a11y_genotype_bar', '{value1} ({value2}): {value3} percent'), { value1: b.label, value2: b.desc, value3: (b.freq * 100).toFixed(1) })
                 }),
@@ -9883,16 +9883,16 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: stepGeneration,
                 'aria-label': t('stem.evolab.advance_one_generation_applying_any_ac', 'Advance one generation, applying any active selection, mutation, or migration forces'),
-                className: 'px-6 py-3 rounded-xl font-bold bg-cyan-700 hover:bg-cyan-800 text-white shadow-lg transition-colors'
+                className: 'px-6 py-3 rounded-xl font-bold bg-cyan-700 hover:bg-cyan-800 text-white shadow-lg transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.step_1_generation', '⏭ Step 1 Generation')),
               h('button', { type: 'button',
                 onClick: function() { stepGeneration(10); },
                 'aria-label': t('stem.evolab.advance_ten_generations', 'Advance ten generations'),
-                className: 'px-6 py-3 rounded-xl font-bold bg-cyan-700 hover:bg-cyan-800 text-white shadow-lg transition-colors'
+                className: 'px-6 py-3 rounded-xl font-bold bg-cyan-700 hover:bg-cyan-800 text-white shadow-lg transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.step_10', '⏭⏭ Step 10')),
               h('button', { type: 'button',
                 onClick: reset,
-                className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors'
+                className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.reset', '↺ Reset'))
             ),
             renderInbreeding(),
@@ -10469,7 +10469,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       onClick: function() { setPopSize(n); },
                       'aria-pressed': popSize === n,
                       'aria-label': __alloFill(__alloT('stem.evolab.a11y_set_population_size_to', 'Set population size to {value1}'), { value1: n }),
-                      className: 'py-2 rounded-lg font-bold text-sm transition-colors ' + (popSize === n ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')
+                      className: 'py-2 rounded-lg font-bold text-sm transition-colors motion-reduce:transition-none ' + (popSize === n ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')
                     }, 'N = ' + n);
                   })
                 ),
@@ -10530,7 +10530,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               h('button', {
                 type: 'button', onClick: function() { setBottleneck(!bottleneck); }, 'aria-pressed': bottleneck,
-                className: 'px-4 py-2 rounded-lg font-bold ' + (bottleneck ? 'transition-colors bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors bg-slate-200 hover:bg-slate-300 text-slate-700')
+                className: 'px-4 py-2 rounded-lg font-bold ' + (bottleneck ? 'transition-colors motion-reduce:transition-none bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-200 hover:bg-slate-300 text-slate-700')
               }, bottleneck ? '✓ ' + t('stem.evolab.bottleneck_enabled', 'Bottleneck on') : t('stem.evolab.bottleneck_disabled', 'Bottleneck off'))
             ),
             renderNe(),
@@ -10561,11 +10561,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex gap-3 justify-center' },
               h('button', { type: 'button',
                 onClick: runMany,
-                className: 'px-6 py-3 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-lg transition-colors'
+                className: 'px-6 py-3 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-lg transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.run_5_lineages', '🎲 Run 5 Lineages')),
               h('button', { type: 'button',
                 onClick: function() { setTrials([]); setRunId(0); setLastRunMeta(null); },
-                className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors'
+                className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.clear', '↺ Clear'))
             ),
             h(DataTable, { title: t('stem.evolab.dt_drift_title', 'Allele frequency of each lineage by generation'), heading: 'text-rose-800', rows: (function() { var n = trials.reduce(function(m, tr) { return Math.max(m, tr.length); }, 0); var out = []; for (var g = 0; g < n; g++) { var row = { gen: g }; trials.forEach(function(tr, i) { row['l' + (i + 1)] = tr[g]; }); out.push(row); } return out; })(), columns: [{ key: 'gen', label: t('stem.evolab.col_generation', 'Generation') }].concat([1, 2, 3, 4, 5].map(function(i) { return { key: 'l' + i, label: t('stem.evolab.col_lineage', 'Lineage') + ' ' + i, digits: 3 }; })) }),
@@ -11390,7 +11390,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     onClick: function() { setPresetId(id); },
                     'aria-pressed': presetId === id,
                     'aria-label': __alloFill(__alloT('stem.evolab.a11y_select_preset', 'Select preset: {value1}'), { value1: p.label }),
-                    className: 'p-2 rounded-lg text-xs font-bold border-2 transition-colors text-left ' + (presetId === id ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-700 hover:border-slate-300')
+                    className: 'p-2 rounded-lg text-xs font-bold border-2 transition-colors motion-reduce:transition-none text-left ' + (presetId === id ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-700 hover:border-slate-300')
                   }, p.label);
                 })
               )
@@ -11453,21 +11453,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: function() { stepGeneration(); },
                 disabled: autoRun,
-                className: 'px-5 py-3 rounded-xl font-bold bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-300 text-white shadow-lg transition-colors'
+                className: 'px-5 py-3 rounded-xl font-bold bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-300 text-white shadow-lg transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.step_1_generation_2', '⏭ Step 1 Generation')),
               h('button', { type: 'button',
                 onClick: function() { for (var i = 0; i < 10; i++) stepGeneration(i < 9); },
                 disabled: autoRun,
-                className: 'px-5 py-3 rounded-xl font-bold bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-300 text-white shadow-lg transition-colors'
+                className: 'px-5 py-3 rounded-xl font-bold bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-300 text-white shadow-lg transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.step_10_2', '⏭⏭ Step 10')),
               h('button', { type: 'button',
                 onClick: function() { setAutoRun(!autoRun); },
                 'aria-pressed': autoRun,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg transition-colors ' + (autoRun ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-cyan-700 hover:bg-cyan-800 text-white')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg transition-colors motion-reduce:transition-none ' + (autoRun ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-cyan-700 hover:bg-cyan-800 text-white')
               }, autoRun ? '⏸ Stop Auto-Run' : '▶ Auto-Run'),
               h('button', { type: 'button',
                 onClick: function() { initPopulation(); },
-                className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors'
+                className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.reset_population', '↺ Reset Population'))
             ),
             h(CapstoneCapture, {
@@ -12018,21 +12018,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap gap-3 justify-center' },
               h('button', { type: 'button',
                 onClick: function() { stepYear(false); },
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow-lg'
               }, t('stem.evolab.run_1_year', '⏭ Run 1 Year')),
               h('button', { type: 'button',
                 onClick: function() { for (var yi = 0; yi < 5; yi++) stepYear(yi < 4); },
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow-lg'
               }, t('stem.evolab.run_5_years', '⏭⏭ Run 5 Years')),
               h('button', { type: 'button',
                 onClick: function() { if (!drought) setElNino(false); setDrought(!drought); },
                 'aria-pressed': drought,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (drought ? 'transition-colors bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors bg-cyan-700 hover:bg-cyan-800 text-white')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (drought ? 'transition-colors motion-reduce:transition-none bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-cyan-700 hover:bg-cyan-800 text-white')
               }, drought ? '🌵 Drought ON' : '🌧️ Trigger Drought'),
               h('button', { type: 'button',
                 onClick: function() { if (!elNino) setDrought(false); setElNino(!elNino); },
                 'aria-pressed': elNino,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (elNino ? 'transition-colors bg-sky-700 hover:bg-sky-800 text-white' : 'transition-colors bg-sky-100 hover:bg-sky-200 text-sky-900')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (elNino ? 'transition-colors motion-reduce:transition-none bg-sky-700 hover:bg-sky-800 text-white' : 'transition-colors motion-reduce:transition-none bg-sky-100 hover:bg-sky-200 text-sky-900')
               }, elNino ? '🌊 ' + t('stem.evolab.el_nino_on', 'El Niño ON') : '🌊 ' + t('stem.evolab.el_nino_aftermath', 'El Niño aftermath')),
               h('button', { type: 'button',
                 onClick: function() { setShowGrant(!showGrant); },
@@ -12041,7 +12041,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               }, showGrant ? '📊 Grant Data ON' : '📊 Show Real Grant Data'),
               h('button', { type: 'button',
                 onClick: initPopulation,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.reset_2', '↺ Reset'))
             ),
             showGrant && h('div', { className: 'text-xs text-slate-700 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2' }, '📚 ' + GRANT_SOURCE),
@@ -12645,7 +12645,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   type: 'button',
                   onClick: function() { setShowHints(!showHints); },
                   'aria-pressed': showHints,
-                  className: 'text-xs font-bold px-3 py-1 rounded-full ' + (showHints ? 'bg-violet-600 text-white' : 'transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200')
+                  className: 'text-xs font-bold px-3 py-1 rounded-full ' + (showHints ? 'bg-violet-600 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-700 hover:bg-slate-200')
                 }, showHints ? '✓ ' + t('stem.evolab.trait_checklist_on', 'Trait checklist ON') : '💡 ' + t('stem.evolab.show_trait_checklist', 'Show trait checklist'))
               ),
               h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2' },
@@ -12655,7 +12655,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var isWrong = checked && assigned && assigned !== o.tip;
                   var isSel = selectedOrg === o.id;
                   var bg = isCorrect ? 'bg-emerald-50 border-emerald-400' : isWrong ? 'bg-rose-50 border-rose-400' : isSel ? 'bg-violet-50 border-violet-500' : assigned ? 'bg-slate-50 border-slate-300' : 'bg-white border-slate-200';
-                  return h('div', { key: o.id, className: 'rounded-lg border-2 transition-colors ' + bg },
+                  return h('div', { key: o.id, className: 'rounded-lg border-2 transition-colors motion-reduce:transition-none ' + bg },
                     h('button', {
                       type: 'button',
                       onClick: function() { setSelectedOrg(isSel ? null : o.id); },
@@ -12687,11 +12687,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: runCheck,
                 disabled: !allAssigned,
-                className: 'px-6 py-3 rounded-xl font-bold shadow-lg transition-colors ' + (allAssigned ? 'bg-violet-600 hover:bg-violet-700 text-white' : 'bg-slate-300 text-slate-700 cursor-not-allowed')
+                className: 'px-6 py-3 rounded-xl font-bold shadow-lg transition-colors motion-reduce:transition-none ' + (allAssigned ? 'bg-violet-600 hover:bg-violet-700 text-white' : 'bg-slate-300 text-slate-700 cursor-not-allowed')
               }, allAssigned ? '✓ ' + t('stem.evolab.grade_my_tree', 'Grade My Tree') : '⏳ ' + __alloFill(t('stem.evolab.place_all_n_first', 'Place all {value1} first'), { value1: ORGANISMS.length })),
               (checked || Object.keys(assignments).length > 0) && h('button', { type: 'button',
                 onClick: resetAll,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.try_again', '↺ Start Over'))
             ),
             checked && h('div', { 'aria-live': 'polite', className: 'rounded-2xl p-4 text-white shadow-lg ' + (pctCorrect >= 80 ? 'bg-gradient-to-br from-emerald-700 to-teal-700' : 'bg-gradient-to-br from-amber-600 to-orange-700') },
@@ -12731,7 +12731,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             // look up jargon without leaving the lab. Native <details> = keyboard-
             // and screen-reader-accessible by default.
             h('details', { className: 'evolab-glossary bg-white border border-slate-300 rounded-xl p-4' },
-              h('summary', { className: 'transition-colors cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-violet-700' }, t('stem.evolab.glossary_click_to_expand', '📚 Glossary — click to expand')),
+              h('summary', { className: 'transition-colors motion-reduce:transition-none cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-violet-700' }, t('stem.evolab.glossary_click_to_expand', '📚 Glossary — click to expand')),
               h('dl', { className: 'mt-3 space-y-3 text-sm' },
                 h('div', null,
                   h('dt', { className: 'font-bold text-slate-800' }, t('stem.evolab.clade', 'Clade')),
@@ -13133,7 +13133,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   key: b.id,
                   onClick: function() { selectBone(b.id); },
                   'aria-pressed': isSel,
-                  className: 'px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-colors ' + (isSel ? 'text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-50'),
+                  className: 'px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-colors motion-reduce:transition-none ' + (isSel ? 'text-white shadow' : 'bg-white text-slate-700 hover:bg-slate-50'),
                   style: isSel ? { backgroundColor: b.color, borderColor: b.color } : { borderColor: b.color }
                 }, b.label);
               })
@@ -13558,7 +13558,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               // Progress bar
               h('div', { className: 'h-2 bg-white/20 rounded-full overflow-hidden' },
-                h('div', { className: 'h-full bg-white transition-all', style: { width: pctDone + '%' } })
+                h('div', { className: 'h-full bg-white transition-all motion-reduce:transition-none', style: { width: pctDone + '%' } })
               )
             ),
             // Question card
@@ -13585,7 +13585,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     onClick: function() { pickChoice(c.id); },
                     disabled: showResult,
                     'aria-label': c.label + (showResult ? (correct ? ' ' + __alloT('stem.evolab.a11y_choice_correct', '(correct answer)') : picked ? ' ' + __alloT('stem.evolab.a11y_choice_incorrect', '(your incorrect answer)') : '') : ''),
-                    className: 'block w-full text-left p-3 rounded-lg border-2 transition-colors ' + (showResult ? 'cursor-default' : 'hover:bg-slate-100 cursor-pointer'),
+                    className: 'block w-full text-left p-3 rounded-lg border-2 transition-colors motion-reduce:transition-none ' + (showResult ? 'cursor-default' : 'hover:bg-slate-100 cursor-pointer'),
                     style: { background: bg, borderColor: border }
                   }, c.label);
                 })
@@ -13611,7 +13611,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: goPrev,
                 disabled: navPos <= 0,
-                className: 'px-4 py-2 rounded-lg font-bold text-sm ' + (navPos <= 0 ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'transition-colors bg-slate-200 hover:bg-slate-300 text-slate-700')
+                className: 'px-4 py-2 rounded-lg font-bold text-sm ' + (navPos <= 0 ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-slate-200 hover:bg-slate-300 text-slate-700')
               }, t('stem.evolab.previous', '← Previous')),
               h('div', { className: 'text-sm text-slate-600' },
                 reviewMode
@@ -13621,7 +13621,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: goNext,
                 disabled: navPos >= navIndices.length - 1,
-                className: 'px-4 py-2 rounded-lg font-bold text-sm ' + (navPos >= navIndices.length - 1 ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'transition-colors bg-slate-700 hover:bg-slate-800 text-white')
+                className: 'px-4 py-2 rounded-lg font-bold text-sm ' + (navPos >= navIndices.length - 1 ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-slate-700 hover:bg-slate-800 text-white')
               }, t('stem.evolab.next', 'Next →'))
             ),
             // Final summary (when all done) — offers Review-Missed if anything was wrong.
@@ -13638,11 +13638,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 missedIndices.length > 0 && h('button', { type: 'button',
                   onClick: startReviewMode,
                   'aria-label': __alloFill(__alloT('stem.evolab.a11y_review_and_retry_the_missed_questions_only', 'Review and retry the {value1} missed questions only'), { value1: missedIndices.length }),
-                  className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-amber-400 text-amber-900 hover:bg-amber-300 shadow'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-amber-400 text-amber-900 hover:bg-amber-300 shadow'
                 }, '🔍 Review ' + missedIndices.length + ' Missed'),
                 h('button', { type: 'button',
                   onClick: function() { setAnswers({}); setIdx(0); setReveal(false); setReviewMode(false); },
-                  className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-white text-emerald-700 hover:bg-emerald-50'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-white text-emerald-700 hover:bg-emerald-50'
                 }, '↻ Restart All ' + ROUND_COUNT)
               )
             ),
@@ -14287,32 +14287,32 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: stepOne,
                 disabled: autoRun,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-fuchsia-600 hover:bg-fuchsia-700 disabled:bg-fuchsia-300 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-fuchsia-600 hover:bg-fuchsia-700 disabled:bg-fuchsia-300 text-white shadow-lg'
               }, t('stem.evolab.step_1_tick', '⏭ Step 1 Tick')),
               h('button', { type: 'button',
                 onClick: function() { for (var i = 0; i < 10; i++) stepOne(); },
                 disabled: autoRun,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-fuchsia-700 hover:bg-fuchsia-800 disabled:bg-fuchsia-800 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-fuchsia-700 hover:bg-fuchsia-800 disabled:bg-fuchsia-800 text-white shadow-lg'
               }, t('stem.evolab.step_10_3', '⏭⏭ Step 10')),
               h('button', { type: 'button',
                 onClick: function() { setAutoRun(!autoRun); },
                 'aria-pressed': autoRun,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (autoRun ? 'transition-colors bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors bg-cyan-700 hover:bg-cyan-800 text-white')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (autoRun ? 'transition-colors motion-reduce:transition-none bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-cyan-700 hover:bg-cyan-800 text-white')
               }, autoRun ? '⏸ Stop Auto-Run' : '▶ Auto-Run'),
               h('button', { type: 'button',
                 onClick: function() { if (schedule !== 'manual') chooseSchedule('manual'); setAntibiotic(!antibiotic); },
                 'aria-pressed': antibiotic,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (antibiotic ? 'transition-colors bg-pink-700 hover:bg-pink-800 text-white' : 'transition-colors bg-pink-200 hover:bg-pink-300 text-pink-900')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (antibiotic ? 'transition-colors motion-reduce:transition-none bg-pink-700 hover:bg-pink-800 text-white' : 'transition-colors motion-reduce:transition-none bg-pink-200 hover:bg-pink-300 text-pink-900')
               }, antibiotic ? '💊 Antibiotic ON' : '💊 Apply Antibiotic'),
               h('button', { type: 'button',
                 onClick: function() { if (schedule !== 'manual') chooseSchedule('manual'); setDrugB(!drugB); },
                 'aria-pressed': drugB,
                 'aria-label': drugB ? t('stem.evolab.aria_drug_b_on', 'Drug B on; press to switch it off') : t('stem.evolab.aria_drug_b_off', 'Apply drug B, a second antibiotic with its own resistance'),
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (drugB ? 'transition-colors bg-blue-700 hover:bg-blue-800 text-white' : 'transition-colors bg-blue-100 hover:bg-blue-200 text-blue-900')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (drugB ? 'transition-colors motion-reduce:transition-none bg-blue-700 hover:bg-blue-800 text-white' : 'transition-colors motion-reduce:transition-none bg-blue-100 hover:bg-blue-200 text-blue-900')
               }, drugB ? '🧪 Drug B ON' : '🧪 Add Drug B'),
               h('button', { type: 'button',
                 onClick: initPopulation,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.reset_dish', '↺ Reset Dish'))
             ),
             // Sliders
@@ -14370,7 +14370,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   return h('button', {
                     key: id, type: 'button', 'aria-pressed': active,
                     onClick: function() { chooseSchedule(id); },
-                    className: 'p-2 rounded-lg text-xs font-bold border-2 text-left transition-colors ' + (active ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-900' : 'border-slate-200 text-slate-700 hover:border-slate-400')
+                    className: 'p-2 rounded-lg text-xs font-bold border-2 text-left transition-colors motion-reduce:transition-none ' + (active ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-900' : 'border-slate-200 text-slate-700 hover:border-slate-400')
                   }, SCHEDULES[id].label);
                 })
               ),
@@ -15067,21 +15067,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: function() { stepGeneration(false); },
                 disabled: autoRun,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white shadow-lg'
               }, t('stem.evolab.step_1_generation_3', '⏭ Step 1 Generation')),
               h('button', { type: 'button',
                 onClick: function() { for (var i = 0; i < 10; i++) stepGeneration(true); },
                 disabled: autoRun,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white shadow-lg'
               }, t('stem.evolab.step_10_4', '⏭⏭ Step 10')),
               h('button', { type: 'button',
                 onClick: function() { setAutoRun(!autoRun); },
                 'aria-pressed': autoRun,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (autoRun ? 'transition-colors bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors bg-cyan-700 hover:bg-cyan-800 text-white')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (autoRun ? 'transition-colors motion-reduce:transition-none bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-cyan-700 hover:bg-cyan-800 text-white')
               }, autoRun ? '⏸ Stop Auto-Run' : '▶ Auto-Run'),
               h('button', { type: 'button',
                 onClick: initPopulations,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.reset_3', '↺ Reset'))
             ),
             // Try-this experiments
@@ -15683,7 +15683,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: function() { setCostEnabled(!costEnabled); },
                 'aria-pressed': costEnabled,
-                className: 'px-4 py-2 rounded-lg font-bold ' + (costEnabled ? 'transition-colors bg-emerald-700 hover:bg-emerald-800 text-white' : 'transition-colors bg-slate-200 hover:bg-slate-300 text-slate-700')
+                className: 'px-4 py-2 rounded-lg font-bold ' + (costEnabled ? 'transition-colors motion-reduce:transition-none bg-emerald-700 hover:bg-emerald-800 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-200 hover:bg-slate-300 text-slate-700')
               }, costEnabled ? '✓ Cost Enabled' : 'Cost Disabled')
             ),
             // Controls
@@ -15691,21 +15691,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: function() { stepGeneration(false); },
                 disabled: autoRun,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white shadow-lg'
               }, t('stem.evolab.step_1_generation_4', '⏭ Step 1 Generation')),
               h('button', { type: 'button',
                 onClick: function() { for (var i = 0; i < 10; i++) stepGeneration(true); },
                 disabled: autoRun,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white shadow-lg'
               }, t('stem.evolab.step_10_5', '⏭⏭ Step 10')),
               h('button', { type: 'button',
                 onClick: function() { setAutoRun(!autoRun); },
                 'aria-pressed': autoRun,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (autoRun ? 'transition-colors bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors bg-cyan-700 hover:bg-cyan-800 text-white')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (autoRun ? 'transition-colors motion-reduce:transition-none bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-cyan-700 hover:bg-cyan-800 text-white')
               }, autoRun ? '⏸ Stop Auto-Run' : '▶ Auto-Run'),
               h('button', { type: 'button',
                 onClick: initPopulations,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.reset_4', '↺ Reset'))
             ),
             // Predator crash event
@@ -15723,7 +15723,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 type: 'button',
                 onClick: function() { var preyNow = preyRef.current; var sumP = 0; for (var i = 0; i < preyNow.length; i++) sumP += preyNow[i].speed; var c = { start: generation, until: generation + CRASH_GENERATIONS, preyMeanBefore: preyNow.length ? sumP / preyNow.length : 0 }; crashRef.current = c; setCrash(c); announce(__alloFill(__alloT('stem.evolab.sr_crash_started', 'Predator crash: no hunting for {value1} generations.'), { value1: CRASH_GENERATIONS })); },
                 disabled: !!(crash && crash.until > 0),
-                className: 'px-4 py-2 rounded-lg font-bold transition-colors ' + (crash && crash.until > 0 ? 'bg-slate-200 text-slate-600 cursor-not-allowed' : 'bg-sky-700 hover:bg-sky-800 text-white')
+                className: 'px-4 py-2 rounded-lg font-bold transition-colors motion-reduce:transition-none ' + (crash && crash.until > 0 ? 'bg-slate-200 text-slate-600 cursor-not-allowed' : 'bg-sky-700 hover:bg-sky-800 text-white')
               }, crash && crash.until > 0 ? '⏳ ' + t('stem.evolab.crash_in_progress', 'Crash in progress') : '🦦 ' + t('stem.evolab.start_predator_crash', 'Start a predator crash'))
             ),
             h(CapstoneCapture, {
@@ -16083,7 +16083,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     onClick: function() { openEntry(entry.id, isOpen); },
                     'aria-expanded': isOpen,
                     'aria-label': entry.year + ': ' + entry.name + ' — ' + entry.headline + (isOpen ? ' ' + __alloT('stem.evolab.a11y_state_expanded', '(expanded)') : ' ' + __alloT('stem.evolab.a11y_state_collapsed', '(click to expand)')),
-                    className: 'w-full text-left bg-white rounded-xl shadow border-2 ' + (isOpen ? 'border-stone-500' : 'transition-colors border-slate-200 hover:border-stone-300') + ' p-4 transition-colors'
+                    className: 'w-full text-left bg-white rounded-xl shadow border-2 ' + (isOpen ? 'border-stone-500' : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-stone-300') + ' p-4 transition-colors motion-reduce:transition-none'
                   },
                     h('div', { className: 'flex items-start justify-between gap-3 mb-1' },
                       h('div', null,
@@ -16753,7 +16753,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('button', { type: 'button',
                   onClick: startTrial,
                   disabled: !!(trial && trial.status === 'running'),
-                  className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-orange-700 hover:bg-orange-800 disabled:bg-orange-300 text-white shadow-lg'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-orange-700 hover:bg-orange-800 disabled:bg-orange-300 text-white shadow-lg'
                 }, trial && trial.status === 'running' ? '⏳ ' + t('stem.evolab.trial_running', 'Trial running…') : '▶ ' + t('stem.evolab.run_warming_trial', 'Run warming trial (resets, 0.50 → 0.90)')),
                 trial && h('div', {
                   role: 'status',
@@ -16796,7 +16796,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   : t('stem.evolab.rescue_off_desc', 'OFF: the population must adapt from its own variation. Turn on to see whether gene flow from an already-adapted neighbour rescues a rate that went extinct.'))),
               h('button', {
                 type: 'button', onClick: function() { setRescue(!rescue); }, 'aria-pressed': rescue, disabled: !!(trial && trial.status === 'running'),
-                className: 'px-4 py-2 rounded-lg font-bold disabled:opacity-50 ' + (rescue ? 'transition-colors bg-sky-700 hover:bg-sky-800 text-white' : 'transition-colors bg-slate-200 hover:bg-slate-300 text-slate-800')
+                className: 'px-4 py-2 rounded-lg font-bold disabled:opacity-50 ' + (rescue ? 'transition-colors motion-reduce:transition-none bg-sky-700 hover:bg-sky-800 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-200 hover:bg-slate-300 text-slate-800')
               }, rescue ? '✓ ' + t('stem.evolab.migrants_on', 'Migrants on') : t('stem.evolab.migrants_off', 'Migrants off'))
             ),
             renderAcclimation(),
@@ -16816,17 +16816,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: function() { stepGeneration(); },
                 disabled: autoRun || extinct,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-orange-700 hover:bg-orange-800 disabled:bg-orange-300 text-white shadow-lg'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-orange-700 hover:bg-orange-800 disabled:bg-orange-300 text-white shadow-lg'
               }, t('stem.evolab.step_1_generation_5', '⏭ Step 1 Generation')),
               h('button', { type: 'button',
                 onClick: function() { setAutoRun(!autoRun); },
                 disabled: extinct,
                 'aria-pressed': autoRun,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (autoRun ? 'transition-colors bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors bg-cyan-700 hover:bg-cyan-800 disabled:bg-cyan-800 text-white')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (autoRun ? 'transition-colors motion-reduce:transition-none bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-cyan-700 hover:bg-cyan-800 disabled:bg-cyan-800 text-white')
               }, autoRun ? '⏸ Stop Auto-Run' : '▶ Auto-Run'),
               h('button', { type: 'button',
                 onClick: initPopulation,
-                className: 'transition-colors px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, extinct ? '↺ Restart (after extinction)' : '↺ Reset')
             ),
             // History chart
@@ -17176,7 +17176,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             'aria-label': eaten
               ? __alloFill(__alloT('stem.evolab.a11y_male_taken_by_predator', 'Male with showiness {value1}, taken by a predator before mating. Not available.'), { value1: s.toFixed(2) })
               : __alloFill(__alloT('stem.evolab.a11y_bird_choose', 'Bird with showiness {value1}{value2}. Click to choose this mate.'), { value1: s.toFixed(2), value2: selected ? ' ' + __alloT('stem.evolab.a11y_your_last_pick', '(your last pick)') : '' }),
-            className: 'relative rounded-2xl border-4 ' + (selected ? 'border-fuchsia-500 ring-4 ring-fuchsia-200' : eaten ? 'border-slate-300' : 'transition-colors border-slate-200 hover:border-slate-400') + ' bg-gradient-to-b from-sky-50 to-emerald-50 transition-all ' + (canPick ? 'cursor-pointer hover:scale-105' : eaten ? 'opacity-45 grayscale cursor-not-allowed' : 'opacity-80'),
+            className: 'relative rounded-2xl border-4 ' + (selected ? 'border-fuchsia-500 ring-4 ring-fuchsia-200' : eaten ? 'border-slate-300' : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-slate-400') + ' bg-gradient-to-b from-sky-50 to-emerald-50 transition-all motion-reduce:transition-none ' + (canPick ? 'cursor-pointer hover:scale-105' : eaten ? 'opacity-45 grayscale cursor-not-allowed' : 'opacity-80'),
             style: { padding: '4px' }
           },
             h('svg', {
@@ -17378,14 +17378,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: function() { setPredatorCost(!predatorCost); },
                 'aria-pressed': predatorCost,
-                className: 'px-4 py-2 rounded-lg font-bold ' + (predatorCost ? 'transition-colors bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors bg-slate-200 hover:bg-slate-300 text-slate-700')
+                className: 'px-4 py-2 rounded-lg font-bold ' + (predatorCost ? 'transition-colors motion-reduce:transition-none bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-200 hover:bg-slate-300 text-slate-700')
               }, predatorCost ? '✓ Cost Enabled' : 'Cost Disabled')
             ),
             // Phase controls
             phase === 'intro' && h('div', { className: 'flex justify-center' },
               h('button', { type: 'button',
                 onClick: startSelection,
-                className: 'transition-colors px-7 py-3 rounded-xl font-bold bg-pink-600 hover:bg-pink-700 text-white shadow-lg text-lg'
+                className: 'transition-colors motion-reduce:transition-none px-7 py-3 rounded-xl font-bold bg-pink-600 hover:bg-pink-700 text-white shadow-lg text-lg'
               }, t('stem.evolab.start_choosing', '▶ Start Choosing'))
             ),
             phase === 'done' && h('div', { className: 'bg-gradient-to-br from-fuchsia-600 to-pink-700 rounded-2xl p-5 text-white shadow-lg' },
@@ -17402,7 +17402,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   ),
                   h('button', { type: 'button',
                     onClick: initPopulation,
-                    className: 'transition-colors mt-3 px-5 py-2 rounded-lg font-bold bg-white text-pink-700 hover:bg-pink-50'
+                    className: 'transition-colors motion-reduce:transition-none mt-3 px-5 py-2 rounded-lg font-bold bg-white text-pink-700 hover:bg-pink-50'
                   }, t('stem.evolab.run_again', '↻ Run Again'))
                 )
               )
@@ -17410,18 +17410,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             phase !== 'intro' && h('div', { className: 'flex justify-center' },
               h('button', { type: 'button',
                 onClick: fastForward,
-                className: 'transition-colors px-5 py-2.5 rounded-xl font-bold bg-cyan-700 hover:bg-cyan-800 text-white shadow',
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-xl font-bold bg-cyan-700 hover:bg-cyan-800 text-white shadow',
                 'aria-label': __alloFill(__alloT('stem.evolab.a11y_fast_forward_rounds', 'Fast-forward {value1} rounds with every female choosing by her inherited preference'), { value1: FAST_FORWARD_ROUNDS })
               }, '⏩ ' + __alloFill(__alloT('stem.evolab.fast_forward_rounds', 'Fast-forward {value1} rounds (females choose by preference)'), { value1: FAST_FORWARD_ROUNDS }))
             ),
             phase === 'choosing' && h('div', { className: 'flex justify-center gap-3' },
               h('button', { type: 'button',
                 onClick: endEarly,
-                className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-amber-200 hover:bg-amber-300 text-amber-900'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-amber-200 hover:bg-amber-300 text-amber-900'
               }, t('stem.evolab.end_selection', '⏹️ End Selection')),
               h('button', { type: 'button',
                 onClick: initPopulation,
-                className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.restart', '↺ Restart'))
             ),
             h(CapstoneCapture, {
@@ -18212,7 +18212,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     onClick: function() { changeEnvironment(id); },
                     'aria-pressed': envId === id,
                     'aria-label': __alloFill(__alloT('stem.evolab.a11y_set_environment_to', 'Set environment to {value1}'), { value1: e2.label }),
-                    className: 'p-2 rounded-lg text-sm font-bold border-2 transition-colors text-left ' + (envId === id ? 'border-lime-500 bg-lime-50 text-lime-800' : 'border-slate-200 text-slate-700 hover:border-slate-300')
+                    className: 'p-2 rounded-lg text-sm font-bold border-2 transition-colors motion-reduce:transition-none text-left ' + (envId === id ? 'border-lime-500 bg-lime-50 text-lime-800' : 'border-slate-200 text-slate-700 hover:border-slate-300')
                   }, e2.label);
                 })
               ),
@@ -18224,17 +18224,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             phase === 'intro' && h('div', { className: 'flex justify-center' },
               h('button', { type: 'button',
                 onClick: startHunt,
-                className: 'transition-colors px-7 py-3 rounded-xl font-bold bg-lime-700 hover:bg-lime-800 text-white shadow-lg text-lg'
+                className: 'transition-colors motion-reduce:transition-none px-7 py-3 rounded-xl font-bold bg-lime-700 hover:bg-lime-800 text-white shadow-lg text-lg'
               }, t('stem.evolab.start_hunting', '▶ Start Hunting'))
             ),
             phase === 'hunting' && h('div', { className: 'flex justify-center gap-3' },
               h('button', { type: 'button',
                 onClick: function() { setPhase('done'); finishHunt(round, roundTimes, mean); },
-                className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-amber-200 hover:bg-amber-300 text-amber-900'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-amber-200 hover:bg-amber-300 text-amber-900'
               }, t('stem.evolab.end_hunt', '⏹️ End Hunt')),
               h('button', { type: 'button',
                 onClick: initPopulation,
-                className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.restart_2', '↺ Restart'))
             ),
             phase === 'done' && h('div', { className: 'bg-gradient-to-br from-emerald-700 to-teal-700 rounded-2xl p-5 text-white shadow-lg' },
@@ -18251,7 +18251,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('div', { className: 'mt-3 flex flex-wrap gap-2' },
                     h('button', { type: 'button',
                       onClick: initPopulation,
-                      className: 'transition-colors px-5 py-2 rounded-lg font-bold bg-white text-emerald-700 hover:bg-emerald-50'
+                      className: 'transition-colors motion-reduce:transition-none px-5 py-2 rounded-lg font-bold bg-white text-emerald-700 hover:bg-emerald-50'
                     }, t('stem.evolab.hunt_again', '↻ Hunt Again')),
                     h('button', { type: 'button', onClick: function() { saveRun('A'); }, className: 'px-4 py-2 rounded-lg font-bold bg-sky-100 text-sky-900 hover:bg-sky-200' }, savedRuns.A ? t('stem.evolab.replace_run_a', 'Replace Run A') : t('stem.evolab.save_as_run_a', 'Save as Run A')),
                     h('button', { type: 'button', onClick: function() { saveRun('B'); }, className: 'px-4 py-2 rounded-lg font-bold bg-violet-100 text-violet-900 hover:bg-violet-200' }, savedRuns.B ? t('stem.evolab.replace_run_b', 'Replace Run B') : t('stem.evolab.save_as_run_b', 'Save as Run B'))
@@ -18447,7 +18447,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         if (sIdx < 0) {
           return h('div', { className: 'p-6 max-w-3xl mx-auto' },
-            h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); }, className: 'transition-colors mb-4 text-sm font-bold text-slate-700 hover:text-slate-900' }, t('stem.evolab.back_to_evolab_menu_2', '← Back to EvoLab menu')),
+            h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); }, className: 'transition-colors motion-reduce:transition-none mb-4 text-sm font-bold text-slate-700 hover:text-slate-900' }, t('stem.evolab.back_to_evolab_menu_2', '← Back to EvoLab menu')),
             h('h1', { className: 'text-3xl font-black text-amber-700 mb-2' }, t('stem.evolab.selection_sleuth_2', '🕵️ Selection Sleuth')),
             h('p', { className: 'text-sm text-slate-700 leading-relaxed mb-4' },
               t('stem.evolab.10_vignettes_for_each_identify_which_o', '10 vignettes. For each, identify which of six mechanisms is driving the evolutionary change. After picking, a coaching block names what makes this mechanism more likely than the others (and what would have to be different to make a different mechanism the right answer).')
@@ -18468,7 +18468,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             h('button', { type: 'button',
               onClick: startSl,
-              className: 'transition-colors w-full px-5 py-3 rounded-xl bg-amber-700 text-white font-bold hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-400'
+              className: 'transition-colors motion-reduce:transition-none w-full px-5 py-3 rounded-xl bg-amber-700 text-white font-bold hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-400'
             }, t('stem.evolab.start_vignette_1_of_10', '🕵️ Start — vignette 1 of 10'))
           );
         }
@@ -18481,7 +18481,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var pickedMech = sPick ? MECHANISMS.filter(function(m) { return m.id === sPick; })[0] : null;
 
         return h('div', { className: 'p-6 max-w-3xl mx-auto' },
-          h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); }, className: 'transition-colors mb-4 text-sm font-bold text-slate-700 hover:text-slate-900' }, t('stem.evolab.back_to_evolab_menu_3', '← Back to EvoLab menu')),
+          h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); }, className: 'transition-colors motion-reduce:transition-none mb-4 text-sm font-bold text-slate-700 hover:text-slate-900' }, t('stem.evolab.back_to_evolab_menu_3', '← Back to EvoLab menu')),
           h('h1', { className: 'text-3xl font-black text-amber-700 mb-2' }, t('stem.evolab.selection_sleuth_3', '🕵️ Selection Sleuth')),
           // Score header
           h('div', { className: 'flex flex-wrap gap-3 items-center text-xs text-slate-600 mb-4' },
@@ -18562,12 +18562,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   ),
                   h('button', { type: 'button',
                     onClick: function() { upd('evoSlIdx', -1); upd('evoSlShown', []); upd('evoSlScore', 0); upd('evoSlRounds', 0); upd('evoSlStreak', 0); },
-                    className: 'transition-colors mt-3 px-4 py-1.5 rounded-lg bg-amber-700 text-white font-bold text-xs hover:bg-amber-800'
+                    className: 'transition-colors motion-reduce:transition-none mt-3 px-4 py-1.5 rounded-lg bg-amber-700 text-white font-bold text-xs hover:bg-amber-800'
                   }, t('stem.evolab.restart_3', '🔄 Restart'))
                 )
               : h('button', { type: 'button',
                   onClick: startSl,
-                  className: 'transition-colors px-4 py-2 rounded-lg bg-amber-700 text-white font-bold text-sm hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-400'
+                  className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg bg-amber-700 text-white font-bold text-sm hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-400'
                 }, t('stem.evolab.next_vignette', '➡️ Next vignette'))
           )
         );
@@ -18663,7 +18663,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         if (hsIdx < 0) {
           return h('div', { className: 'p-6 max-w-3xl mx-auto' },
-            h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); }, className: 'transition-colors mb-4 text-sm font-bold text-slate-700 hover:text-slate-900' }, t('stem.evolab.back_to_evolab_menu_4', '← Back to EvoLab menu')),
+            h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); }, className: 'transition-colors motion-reduce:transition-none mb-4 text-sm font-bold text-slate-700 hover:text-slate-900' }, t('stem.evolab.back_to_evolab_menu_4', '← Back to EvoLab menu')),
             h('h1', { className: 'text-3xl font-black text-cyan-700 mb-2' }, t('stem.evolab.homology_vs_analogy_2', '🦴 Homology vs Analogy')),
             h('p', { className: 'text-sm text-slate-700 leading-relaxed mb-4' },
               t('stem.evolab.10_pairs_of_structures_for_each_decide', '10 pairs of structures. For each, decide: HOMOLOGOUS (shared evolutionary origin — same ancestral structure even if function differs) or ANALOGOUS (same function but independently evolved — convergent evolution). The single most important inferential reflex for reading evolutionary trees.')
@@ -18684,7 +18684,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             h('button', { type: 'button',
               onClick: startHs,
-              className: 'transition-colors w-full px-5 py-3 rounded-xl bg-cyan-700 text-white font-bold hover:bg-cyan-800 focus:outline-none focus:ring-2 ring-cyan-400'
+              className: 'transition-colors motion-reduce:transition-none w-full px-5 py-3 rounded-xl bg-cyan-700 text-white font-bold hover:bg-cyan-800 focus:outline-none focus:ring-2 ring-cyan-400'
             }, t('stem.evolab.start_pair_1_of_10', '🦴 Start — pair 1 of 10'))
           );
         }
@@ -18697,7 +18697,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var pickedType = hsPick ? TYPES.filter(function(t) { return t.id === hsPick; })[0] : null;
 
         return h('div', { className: 'p-6 max-w-3xl mx-auto' },
-          h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); }, className: 'transition-colors mb-4 text-sm font-bold text-slate-700 hover:text-slate-900' }, t('stem.evolab.back_to_evolab_menu_5', '← Back to EvoLab menu')),
+          h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); }, className: 'transition-colors motion-reduce:transition-none mb-4 text-sm font-bold text-slate-700 hover:text-slate-900' }, t('stem.evolab.back_to_evolab_menu_5', '← Back to EvoLab menu')),
           h('h1', { className: 'text-3xl font-black text-cyan-700 mb-2' }, t('stem.evolab.homology_vs_analogy_3', '🦴 Homology vs Analogy')),
           h('div', { className: 'flex flex-wrap gap-3 items-center text-xs text-slate-600 mb-4' },
             h('span', null, t('stem.evolab.pair', 'Pair '), h('strong', { className: 'text-slate-800' }, hsShown.length)),
@@ -18773,12 +18773,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   ),
                   h('button', { type: 'button',
                     onClick: function() { upd('hsIdx', -1); upd('hsShown', []); upd('hsScore', 0); upd('hsRounds', 0); upd('hsStreak', 0); },
-                    className: 'transition-colors mt-3 px-4 py-1.5 rounded-lg bg-cyan-700 text-white font-bold text-xs hover:bg-cyan-800'
+                    className: 'transition-colors motion-reduce:transition-none mt-3 px-4 py-1.5 rounded-lg bg-cyan-700 text-white font-bold text-xs hover:bg-cyan-800'
                   }, t('stem.evolab.restart_4', '🔄 Restart'))
                 )
               : h('button', { type: 'button',
                   onClick: startHs,
-                  className: 'transition-colors px-4 py-2 rounded-lg bg-cyan-700 text-white font-bold text-sm hover:bg-cyan-800 focus:outline-none focus:ring-2 ring-cyan-400'
+                  className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg bg-cyan-700 text-white font-bold text-sm hover:bg-cyan-800 focus:outline-none focus:ring-2 ring-cyan-400'
                 }, t('stem.evolab.next_pair', '➡️ Next pair'))
           )
         );
@@ -19422,7 +19422,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 type: 'button',
                 onClick: clearCapturedRuns,
                 'aria-label': __alloT('stem.evolab.a11y_clear_all_saved_run_snapshots', 'Clear all saved run snapshots'),
-                className: 'rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-800 transition-colors hover:bg-rose-50'
+                className: 'rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-800 transition-colors motion-reduce:transition-none hover:bg-rose-50'
               }, 'Clear all')
             ),
             h('div', {
@@ -19467,7 +19467,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           type: 'button',
                           onClick: function() { removeCapturedRun(run.id); },
                           'aria-label': __alloFill(__alloT('stem.evolab.a11y_remove_run_snapshot', 'Remove run {value1} snapshot'), { value1: (index + 1) }),
-                          className: 'rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-slate-700 transition-colors hover:border-rose-400 hover:text-rose-800'
+                          className: 'rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:border-rose-400 hover:text-rose-800'
                         }, 'Remove')
                       )
                     );
@@ -19509,7 +19509,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   },
                   'aria-pressed': selected,
                   'aria-label': __alloFill(__alloT('stem.evolab.a11y_pick_scenario', 'Pick scenario: {value1}'), { value1: s.title }),
-                  className: 'text-left rounded-xl border-2 ' + (selected ? 'border-emerald-500 ring-4 ring-emerald-200' : 'transition-colors border-slate-200 hover:border-slate-400') + ' bg-white overflow-hidden transition-all'
+                  className: 'text-left rounded-xl border-2 ' + (selected ? 'border-emerald-500 ring-4 ring-emerald-200' : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-slate-400') + ' bg-white overflow-hidden transition-all motion-reduce:transition-none'
                 },
                   h('div', { className: 'bg-gradient-to-br ' + s.color + ' p-4 text-white' },
                     h('div', { className: 'flex items-center gap-3 mb-1' },
@@ -19688,7 +19688,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 },
                 'aria-label': __alloFill(__alloT('stem.evolab.a11y_open_to_run_the_simulation', 'Open {value1} to run the simulation'), { value1: scenario.moduleLabel }),
                 'aria-describedby': !trialPlanReady ? 'evo-trial-plan-required' : undefined,
-                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (trialPlanReady ? 'transition-colors bg-emerald-700 hover:bg-emerald-800 text-white' : 'cursor-not-allowed bg-slate-200 text-slate-700')
+                className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (trialPlanReady ? 'transition-colors motion-reduce:transition-none bg-emerald-700 hover:bg-emerald-800 text-white' : 'cursor-not-allowed bg-slate-200 text-slate-700')
               }, capturedRuns.length === 0 ? '→ Open ' + scenario.moduleLabel + ' — Run 1 of ' + displayedTrialTarget : capturedRuns.length < displayedTrialTarget ? '→ Run the comparison' : '→ Open another trial'),
               !trialPlanReady && h('p', { id: 'evo-trial-plan-required', className: 'mt-2 text-sm font-bold text-rose-800' }, 'Finish the two comparison levels before opening the simulator.')
             ),
@@ -19744,7 +19744,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 onClick: function() { setStep(3); },
                 disabled: !canAdvance(),
                 'aria-label': t('stem.evolab.i_ve_run_the_simulation_advance_to_the', 'I\'ve run the simulation; advance to the reflection step'),
-                className: 'px-5 py-2.5 rounded-lg font-bold ' + (canAdvance() ? 'transition-colors bg-cyan-700 hover:bg-cyan-800 text-white' : 'bg-slate-200 text-slate-700 cursor-not-allowed')
+                className: 'px-5 py-2.5 rounded-lg font-bold ' + (canAdvance() ? 'transition-colors motion-reduce:transition-none bg-cyan-700 hover:bg-cyan-800 text-white' : 'bg-slate-200 text-slate-700 cursor-not-allowed')
               }, canAdvance() ? t('stem.evolab.evidence_recorded_continue', '✓ Evidence recorded — continue') : (scenario.module && hasExplicitRuns && capturedRuns.length === 0 ? 'Capture at least one simulator run' : t('stem.evolab.record_required_evidence', 'Record starting conditions + outcome')))
             )
           );
@@ -19789,7 +19789,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     type: 'button',
                     onClick: function() { setEvidenceVerdict(option.value); },
                     'aria-pressed': selected,
-                    className: 'rounded-xl border-2 p-3 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-300 ' + (selected ? 'border-emerald-700 bg-white shadow' : 'border-emerald-200 bg-white/70 hover:border-emerald-500')
+                    className: 'rounded-xl border-2 p-3 text-left transition-all motion-reduce:transition-none focus:outline-none focus:ring-4 focus:ring-emerald-300 ' + (selected ? 'border-emerald-700 bg-white shadow' : 'border-emerald-200 bg-white/70 hover:border-emerald-500')
                   },
                     h('div', { className: 'font-black text-slate-900' }, (selected ? '✓ ' : '') + option.label),
                     h('div', { className: 'mt-1 text-xs leading-relaxed text-slate-600' }, option.detail)
@@ -19807,7 +19807,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('span', null, completedPieces + ' of 4 pieces complete')
               ),
               h('div', { className: 'mt-2 h-2 overflow-hidden rounded-full bg-slate-200', 'aria-hidden': true },
-                h('div', { className: 'h-full rounded-full bg-emerald-600 transition-all', style: { width: explanationPct + '%' } })
+                h('div', { className: 'h-full rounded-full bg-emerald-600 transition-all motion-reduce:transition-none', style: { width: explanationPct + '%' } })
               ),
               h('div', { className: 'mt-2 text-[0.6875rem] text-slate-600' }, 'Verdict + Compare + Explain + Apply')
             ),
@@ -19938,11 +19938,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap gap-2 justify-center evolab-no-print' },
               h('button', { type: 'button',
                 onClick: function() { try { window.print(); } catch (_) {} },
-                className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow'
               }, t('stem.evolab.print_this_report', '🖨️ Print This Report')),
               h('button', { type: 'button',
                 onClick: resetAll,
-                className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.start_a_new_project', '↻ Start a New Project'))
             )
           );
@@ -19992,7 +19992,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: function() { if (step > 0) setStep(step - 1); },
                 disabled: step === 0,
-                className: 'px-5 py-2.5 rounded-lg font-bold ' + (step === 0 ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'transition-colors bg-slate-200 hover:bg-slate-300 text-slate-700')
+                className: 'px-5 py-2.5 rounded-lg font-bold ' + (step === 0 ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-slate-200 hover:bg-slate-300 text-slate-700')
               }, t('stem.evolab.back', '← Back')),
               h('button', { type: 'button',
                 onClick: function() {
@@ -20000,7 +20000,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 },
                 disabled: !canAdvance(),
                 'aria-label': step === 3 ? __alloT('stem.evolab.a11y_generate_report', 'Generate the final report') : __alloT('stem.evolab.a11y_advance_step', 'Advance to the next step'),
-                className: 'px-5 py-2.5 rounded-lg font-bold ' + (canAdvance() ? 'transition-colors bg-emerald-700 hover:bg-emerald-800 text-white shadow' : 'bg-slate-200 text-slate-700 cursor-not-allowed')
+                className: 'px-5 py-2.5 rounded-lg font-bold ' + (canAdvance() ? 'transition-colors motion-reduce:transition-none bg-emerald-700 hover:bg-emerald-800 text-white shadow' : 'bg-slate-200 text-slate-700 cursor-not-allowed')
               }, step === 3 ? '🎓 Generate Report →' : 'Continue →')
             ),
             // Teacher Notes
@@ -20135,7 +20135,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         key: m.id,
                         onClick: function() { goto(m.id); },
                         'aria-label': __alloFill(__alloT('stem.evolab.a11y_open_module', 'Open {value1} module'), { value1: m.name }),
-                        className: 'flex items-center gap-2 p-3 bg-white border-2 border-slate-200 hover:border-slate-400 rounded-lg transition-colors text-left'
+                        className: 'flex items-center gap-2 p-3 bg-white border-2 border-slate-200 hover:border-slate-400 rounded-lg transition-colors motion-reduce:transition-none text-left'
                       },
                         h('span', { className: 'text-2xl' }, m.icon),
                         h('span', { className: 'text-sm font-bold text-slate-800' }, m.name)
@@ -20324,7 +20324,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               h('div', { className: 'divide-y divide-slate-200' },
                 STANDARDS.map(function(s) {
-                  return h('div', { key: s.id, className: 'transition-colors p-3 hover:bg-slate-50' },
+                  return h('div', { key: s.id, className: 'transition-colors motion-reduce:transition-none p-3 hover:bg-slate-50' },
                     h('div', { className: 'flex items-center gap-3 mb-1' },
                       h('span', { className: 'inline-block px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-mono text-xs font-bold' }, s.id),
                       h('span', { className: 'text-sm font-bold text-slate-800' }, s.title)
@@ -20338,7 +20338,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           key: mid,
                           onClick: function() { goto(mid); },
                           'aria-label': __alloFill(__alloT('stem.evolab.a11y_open_covers', 'Open {value1} (covers {value2})'), { value1: mod.name, value2: s.id }),
-                          className: 'inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 hover:border-emerald-500 text-xs text-emerald-900 font-bold transition-colors'
+                          className: 'inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 hover:border-emerald-500 text-xs text-emerald-900 font-bold transition-colors motion-reduce:transition-none'
                         },
                           h('span', null, mod.icon),
                           h('span', null, mod.name)
@@ -20359,12 +20359,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var mod = moduleNames[mid];
                   var matching = STANDARDS.filter(function(s) { return s.modules.indexOf(mid) !== -1; });
                   if (matching.length === 0) return null;
-                  return h('div', { key: mid, className: 'transition-colors p-3 hover:bg-slate-50' },
+                  return h('div', { key: mid, className: 'transition-colors motion-reduce:transition-none p-3 hover:bg-slate-50' },
                     h('div', { className: 'flex items-center justify-between gap-3 mb-2' },
                       h('button', { type: 'button',
                         onClick: function() { goto(mid); },
                         'aria-label': __alloFill(__alloT('stem.evolab.a11y_open_module', 'Open {value1} module'), { value1: mod.name }),
-                        className: 'transition-colors flex items-center gap-2 text-sm font-bold text-slate-800 hover:text-violet-700'
+                        className: 'transition-colors motion-reduce:transition-none flex items-center gap-2 text-sm font-bold text-slate-800 hover:text-violet-700'
                       },
                         h('span', { className: 'text-xl' }, mod.icon),
                         h('span', null, mod.name),
@@ -20532,7 +20532,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     return h('div', { key: i, className: 'flex items-center justify-between gap-2 p-2 bg-slate-50 rounded' },
                       h('button', { type: 'button',
                         onClick: function() { goto(m.id); },
-                        className: 'transition-colors text-left font-semibold text-slate-800 hover:text-violet-700 underline-offset-2 hover:underline'
+                        className: 'transition-colors motion-reduce:transition-none text-left font-semibold text-slate-800 hover:text-violet-700 underline-offset-2 hover:underline'
                       }, '→ ' + m.label),
                       h('span', { className: 'text-xs text-slate-600 font-mono' }, m.minutes + ' min')
                     );
@@ -20592,7 +20592,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('button', { type: 'button',
                 onClick: function() { try { window.print(); } catch (_) {} },
                 'aria-label': t('stem.evolab.print_this_curriculum_guide_for_offlin', 'Print this curriculum guide for offline use'),
-                className: 'transition-colors px-5 py-2.5 rounded-lg font-bold bg-white border-2 border-amber-400 text-amber-800 hover:bg-amber-50 shadow'
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg font-bold bg-white border-2 border-amber-400 text-amber-800 hover:bg-amber-50 shadow'
               }, t('stem.evolab.print_this_guide', '🖨️ Print This Guide'))
             ),
             // Days

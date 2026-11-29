@@ -13,6 +13,41 @@
   var React = window.React;
   if (!React) { console.error('[XPModal] React not found on window'); return; }
 
+const _XP_MODAL_A11Y_CSS = `
+[data-xp-modal="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-xp-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-xp-modal="true"] .allo-docsuite {
+    border: 1px solid CanvasText !important;
+  }
+  [data-xp-modal="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-xp-modal="true"],
+  [data-xp-modal="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+function _ensureXpModalA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-xp-modal-a11y-css")) return;
+  const s = document.createElement("style");
+  s.id = "allo-xp-modal-a11y-css";
+  s.textContent = _XP_MODAL_A11Y_CSS;
+  document.head.appendChild(s);
+}
 function XPModal({
   currentLevelXP,
   globalLevel,
@@ -62,6 +97,7 @@ function XPModal({
   React.useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return void 0;
+    _ensureXpModalA11yCss();
     const previousFocus = document.activeElement;
     const isolatedSiblings = [];
     let branch = dialog.parentElement || dialog;
@@ -113,6 +149,7 @@ function XPModal({
       if (!dialog.isConnected || event.defaultPrevented) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -171,6 +208,7 @@ function XPModal({
   return /* @__PURE__ */ React.createElement(
     "div",
     {
+      "data-xp-modal": "true",
       className: "fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none",
       onMouseDown: (e) => {
         backdropMouseDownRef.current = e.target === e.currentTarget;

@@ -50,3 +50,5 @@
 
 .lab-nav{flex-wrap:wrap}.lab-nav .investigation-nav{display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:700}.lab-nav .investigation-nav:focus-visible{outline:3px solid var(--green);outline-offset:3px}@media(forced-colors:active){.lab-nav .investigation-nav{background:ButtonFace;color:ButtonText;border-color:ButtonText}.lab-nav .investigation-nav:focus-visible{outline-color:Highlight}}
 @media(prefers-reduced-motion:reduce){body,body *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){body,body *{animation-iteration-count:1!important}}
+:where(button,a,summary,input,select,textarea,label){touch-action:manipulation}

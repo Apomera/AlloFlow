@@ -197,4 +197,18 @@ describe('role-first launch pathways', () => {
     expect(b.props.setHasSelectedMode).toHaveBeenCalledWith(true);
     expect(b.props.setGuidedMode).toHaveBeenCalledWith(true);
   });
+
+  it('offers compact links to Packets and the Lesson Library in a new tab without adding extra cards', () => {
+    for (const opts of [{}, { onChooseRole: undefined }]) {
+      const b = mount(opts);
+      const nav = b.query('nav.lp-extra-links');
+      expect(nav).not.toBeNull();
+      const links = [...nav.querySelectorAll('a.lp-extra-link')];
+      expect(links.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')])).toEqual([
+        ['Quick practice files (no account)', 'https://alloflow.dev/packets.html', '_blank', 'noopener noreferrer'],
+        ['Ready-made lessons', 'https://alloflow.dev/packs', '_blank', 'noopener noreferrer'],
+      ]);
+      expect(b.host.querySelectorAll('.lp-card')).toHaveLength(4);
+    }
+  });
 });

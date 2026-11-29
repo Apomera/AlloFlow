@@ -174,6 +174,8 @@ nav.toc a:hover{border-bottom-color:var(--accent);}
 .rtools-status{font:600 12px/1.3 ui-sans-serif,system-ui,sans-serif;color:var(--accent-ink);}
 .rtools :focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
 @media (prefers-reduced-motion:reduce){.listen{transition:none;}}
+:where(button,a,summary,input,select,textarea,label){touch-action:manipulation;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}
 #rtools-ruler{position:fixed;left:0;width:100%;height:2.4em;
   background:rgba(250,204,21,.16);border-top:2px solid rgba(250,204,21,.65);
   border-bottom:2px solid rgba(250,204,21,.65);pointer-events:none;z-index:49;display:none;}
@@ -219,6 +221,7 @@ html:root[data-allo-theme="easyread"]{color-scheme:light;--bg:#faf8ef;--panel:#f
 }
 .skip-link{position:absolute;inset-inline-start:8px;top:8px;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;z-index:9999;background:#1e293b;color:#f8fafc;padding:8px 14px;border-radius:8px;border:2px solid #facc15;font-weight:700;text-decoration:none;}
 .skip-link:focus,.skip-link:focus-visible{width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;pointer-events:auto;}
+@media (forced-colors:active){body,.rtools,nav.toc,figure,.banner,.good,.doc{background:Canvas;color:CanvasText;border-color:CanvasText;}a{color:LinkText;}button,.rtools-toggle,.rtools-panel button,.listen{background:ButtonFace;color:ButtonText;border:1px solid ButtonText;}.rtools-panel button[aria-pressed="true"],.listen[aria-pressed="true"]{background:Highlight;color:HighlightText;border-color:Highlight;}:focus-visible,.skip-link:focus,.skip-link:focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important;}}
 </style>
 </head>
 <body>
@@ -1177,6 +1180,7 @@ does not permit AI in evaluation, leave it off and everything else works unchang
   });
   panel.addEventListener('keydown', function (e) {
     if (e.isComposing || e.keyCode === 229) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape' && !panel.hasAttribute('hidden')) {
       e.preventDefault();
       panel.setAttribute('hidden', '');
@@ -1204,6 +1208,7 @@ does not permit AI in evaluation, leave it off and everything else works unchang
     moveRuler(rect.top + rect.height / 2 - ruler.offsetHeight / 2);
   });
   on('rt-ruler', 'keydown', function (e) {
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     if (!prefs.ruler) { prefs.ruler = true; save(); apply(); }

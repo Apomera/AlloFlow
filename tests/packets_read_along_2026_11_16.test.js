@@ -258,7 +258,7 @@ describe('the page says what it is, and shares the voice instead of copying it',
     expect(ENGINE).toContain("'packets_audio_kit.js'");
     expect(read('packets_audio_kit.js')).toContain("'lame.min.js'");
     const doc = new JSDOM(HTML).window.document;
-    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'syllable_table_en.js', 'packets_voice_engine.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-read-along.js']);
+    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'syllable_table_en.js', 'packets_voice_engine.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets-read-along.js']);
     // 2026-11-23: no count (it said sixteen and listed 17, and the reading supports load more): the files are named.
     expect(doc.querySelector('details.proof').textContent).toContain('This page loads its files from this site: the page itself, five stylesheets');
     expect(doc.querySelector('header .top-link').textContent).toBe('All Packets pages');
@@ -286,14 +286,14 @@ describe('the page says what it is, and shares the voice instead of copying it',
     // The front door points to it, in the note that sets the two voice pages apart, and still says its own page runs without AI.
     const door = new JSDOM(read('packets.html')).window.document;
     // 2026-11-23 (owner, front-door review): the note and the link are in the closed fold "More things to make", in the block
-    // set apart for the two voice pages; the read-along is linked once now (it was linked in the note and again in a card).
-    const links = [...door.querySelectorAll('a[href="packets-read-along.html"]')];
-    expect(links.map((a) => a.textContent)).toEqual(['Make a read-along']);
-    const note = links[0].closest('details#more .door-voice');
+    // set apart for the two voice pages. 2026-11-27 (Item 2.2): front door also links Read-Along from its Reading task card.
+    const voiceLinks = [...door.querySelectorAll('details#more .door-voice a[href="packets-read-along.html"]')];
+    expect(voiceLinks.map((a) => a.textContent)).toEqual(['Make a read-along']);
+    const note = voiceLinks[0].closest('details#more .door-voice');
     expect(note.querySelector('h3').textContent).toBe('With optional computer voice (AI, runs on this device)');
     expect(note.textContent).toContain('Two optional pages use a computer voice that runs on your device');
     expect(note.textContent).toContain('They are the only pages that work differently, and each says how at its top.');
-    expect(links[0].closest('li').textContent).toContain('reads it aloud with each sentence highlighted');
+    expect(voiceLinks[0].closest('li').textContent).toContain('reads it aloud with each sentence highlighted');
     expect(read('packets.html')).toContain('This page runs without AI.');
     // American wording on a teacher's page: "highlighted", as the other pages' spelling rule asks.
     expect(/\bmarked\b|\bmarking\b|practis|colour|licence/i.test(HTML)).toBe(false);
@@ -615,8 +615,10 @@ describe('the reading tools in a read-along file', () => {
       await until(() => d.querySelector('[data-read-along-play]'), 'page 1');
       expect(d.querySelector('[data-read-along-syllables]')).toBeNull();
       // The tools that mean something on a page of running text with recordings are offered; question-only tools are not.
+      // 2026-11-26 (Wave 50): audio-speed (Slower 0.75x) added to shared Reading tools for audio-enabled packets.
+      // 2026-11-26 (Wave 59 / Wave H): scan (Switch scan) added to shared Reading tools.
       const shown = [...d.querySelectorAll('[data-tool-group]')].filter((g) => !g.hidden).map((g) => g.getAttribute('data-tool-group'));
-      expect(shown).toEqual(['size', 'colors', 'spacing', 'font', 'focus', 'lens', 'speed', 'bold', 'motion']);
+      expect(shown).toEqual(['size', 'colors', 'spacing', 'font', 'audio-speed', 'focus', 'lens', 'speed', 'scan', 'bold', 'motion']);
       d.querySelector('[data-tools-open]').click();
       d.querySelector('[data-tool="font-1"]').click();
       expect(d.documentElement.getAttribute('data-lt-font')).toBe('1');
@@ -656,9 +658,11 @@ describe('the reading tools in a read-along file', () => {
       // Re-pinned 2026-11-19 (Immersive Reader parity Waves 4-8) from 200000: offline Focus Mode, Crawl, Chunk pace/moods, POS, Word meanings, Tap Sounds/Speak (~207 KB).
       // Re-pinned 2026-11-22 (Show my teacher) from 225000: collapsed deskside conferencing fold on practice end screen (~229.3 KB).
       // Re-pinned 2026-11-22 (Wave 9 multi-page continuity) from 235000: multi-page Crawl/Focus/Chunk/Play continuity, Intl.Segmenter, Jump/Bookmark, full-passage print, Reduced Motion (~252 KB).
-      expect(html.length).// Re-pinned 2026-11-23 from 260000 (264,266 B): kept check answers, read or played, time that adds up, device voice that arrives late
-    // or is missing for the language, and 24 always-visible words made into labels.
-    toBeLessThan(268000);
+      // Re-pinned 2026-11-23 from 260000 (264,266 B): kept check answers, read or played, time that adds up, device voice that arrives late
+      // or is missing for the language, and 24 always-visible words made into labels.
+      // Re-pinned 2026-11-26 (Waves 50-56, 278,416 B): audio-speed, check read-aloud integrity, Station Mode, Bilingual Bridge.
+      // Re-pinned 2026-11-27 (Help ladder Sec 2 + Sec 4 comprehension ladder, 309,126 B): fixed help ladder + TF/Order/evidence questions.
+      expect(html.length).toBeLessThan(325000);
     } finally { page.dom.window.close(); }
   }, 120000);
 });

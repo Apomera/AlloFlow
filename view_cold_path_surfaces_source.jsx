@@ -20,6 +20,26 @@ function _coldSafeJsonParse(raw) {
   } catch (_) { return {}; }
 }
 
+const COLD_PATH_SURFACES_A11Y_CSS_ID = 'allo-cold-path-surfaces-a11y-css';
+function _ensureColdPathSurfacesA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(COLD_PATH_SURFACES_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = COLD_PATH_SURFACES_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-cold-path-surface="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }',
+    '[data-cold-path-surface="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-cold-path-surface="true"] [role="dialog"], [data-cold-path-surface="true"][role="complementary"], [data-cold-path-surface="true"][role="region"] { border: 2px solid CanvasText !important; }',
+    '  [data-cold-path-surface="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-cold-path-surface="true"], [data-cold-path-surface="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function _isColdAiSecretsLocked() {
   if (typeof window === 'undefined') return false;
   if (window.__alloAiSecretsLocked === true || window.__alloStudentAiDisabled === true || window.__alloQrStudentMode === true || window._alloQrBlocked === true || window.__alloOfflineOnly === true) return true;
@@ -33,6 +53,7 @@ function _isColdAiSecretsLocked() {
 function _useColdSurfaceDialogLock(dialogRef, isOpen) {
   React.useEffect(() => {
     if (!isOpen) return;
+    _ensureColdPathSurfacesA11yCss();
     const prevFocus = typeof document !== 'undefined' ? document.activeElement : null;
     const lockState = typeof window !== 'undefined'
       ? (window.__alloScrollLockState = window.__alloScrollLockState || { count: 0, prev: '' })
@@ -64,7 +85,7 @@ function _useColdSurfaceDialogLock(dialogRef, isOpen) {
       try { target.focus(); } catch (_) {}
     }, 0);
     const onKeyDown = (e) => {
-      if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !dialogRef || !dialogRef.current) return;
+      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !dialogRef || !dialogRef.current) return;
       const focusables = Array.from(dialogRef.current.querySelectorAll(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
       )).filter((n) => {
@@ -157,7 +178,7 @@ function AiBackendSettingsView(props) { if (props && typeof props.t === 'functio
   }, []);
   _useColdSurfaceDialogLock(resolvedModalRef, true);
   return (
-<div role="presentation" onKeyDown={(e) => { if (e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { e.preventDefault(); setShowAIBackendModal(false); } }} className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300" onMouseDown={(e) => { backdropDownRef.current = e.target === e.currentTarget; }} onClick={(e) => { if (backdropDownRef.current && e.target === e.currentTarget) setShowAIBackendModal(false); backdropDownRef.current = false; }}>
+<div data-cold-path-surface="true" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { e.preventDefault(); setShowAIBackendModal(false); } }} className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300" onMouseDown={(e) => { backdropDownRef.current = e.target === e.currentTarget; }} onClick={(e) => { if (backdropDownRef.current && e.target === e.currentTarget) setShowAIBackendModal(false); backdropDownRef.current = false; }}>
           <div ref={resolvedModalRef} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-canvas-title" onClick={e => e.stopPropagation()}>
             <button type="button" onClick={() => setShowAIBackendModal(false)} className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1 z-10" aria-label={t('common.close') || "Close"}><X size={20} aria-hidden="true"/></button>
             <div className="flex items-center gap-2 mb-5 text-violet-900 pr-12">
@@ -222,6 +243,10 @@ function AiBackendSettingsView(props) { if (props && typeof props.t === 'functio
                     Error Reporter — the red badge only appears AFTER an error is
                     captured, but a stuck read-aloud rarely throws. Opens straight
                     to the read-aloud/TTS trace tab when no errors are buffered. */}
+                {(() => {
+                  const repCheck = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.ErrorReporter;
+                  if (repCheck && typeof repCheck.canReport === 'function' && !repCheck.canReport()) return null;
+                  return (
                 <div className="border-t border-slate-100 pt-4">
                     <h3 className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">{t('canvas_settings.diagnostics_label') || 'Diagnostics & Logs'}</h3>
                     <p className="text-xs text-slate-700 mb-2">{t('canvas_settings.diagnostics_hint') || 'View captured errors and the read-aloud (text-to-speech) activity trace — useful when audio stalls without a visible error.'}</p>
@@ -237,6 +262,8 @@ function AiBackendSettingsView(props) { if (props && typeof props.t === 'functio
                         <span aria-hidden="true">🩺 </span>{t('canvas_settings.diagnostics_btn') || 'Open error & read-aloud log'}
                     </button>
                 </div>
+                  );
+                })()}
                 <div className="flex justify-end pt-2">
                     <button type="button"
                         onClick={() => setShowAIBackendModal(false)}
@@ -258,6 +285,7 @@ function LmsAuditBannerView(props) { if (props && typeof props.t === 'function')
   const [fetchingUrl, setFetchingUrl] = React.useState('');
   const mountedRef = React.useRef(true);
   React.useEffect(() => {
+    _ensureColdPathSurfacesA11yCss();
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -274,7 +302,7 @@ function LmsAuditBannerView(props) { if (props && typeof props.t === 'function')
     if (typeof setLmsAuditUrls === 'function') setLmsAuditUrls([]);
   };
   return (
-<div role="region" aria-label={t('lms.audit_banner_aria') || 'LMS document queue'} className="bg-gradient-to-r from-green-700 to-emerald-700 text-white px-4 py-3 z-[500]">
+<div data-cold-path-surface="true" role="region" aria-label={t('lms.audit_banner_aria') || 'LMS document queue'} className="bg-gradient-to-r from-green-700 to-emerald-700 text-white px-4 py-3 z-[500]">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="font-bold text-sm"><span aria-hidden="true">♿ </span>{t(safeLmsUrls.length === 1 ? 'lms.queued_one' : 'lms.queued_other', { count: safeLmsUrls.length }) || `${safeLmsUrls.length} document${safeLmsUrls.length !== 1 ? 's' : ''} queued from LMS`}</span>
             <button type="button" onClick={handleDismiss} className="min-h-11 bg-white/20 hover:bg-white/30 px-3 py-2 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-emerald-800">{t('lms.dismiss_button') || 'Dismiss'}</button>
@@ -431,9 +459,12 @@ function ReadThisPagePanelView(props) { if (props && typeof props.t === 'functio
           const [readingSelection, setReadingSelection] = React.useState(false);
           const mountedRef = React.useRef(true);
           const selectionSpeechTokenRef = React.useRef(0);
-          React.useEffect(() => () => {
-              mountedRef.current = false;
-              selectionSpeechTokenRef.current += 1;
+          React.useEffect(() => {
+              _ensureColdPathSurfacesA11yCss();
+              return () => {
+                  mountedRef.current = false;
+                  selectionSpeechTokenRef.current += 1;
+              };
           }, []);
           const rawItems = typeof getReadableContent === 'function' ? getReadableContent() : [];
           const items = Array.isArray(rawItems) ? rawItems : [];
@@ -483,6 +514,7 @@ function ReadThisPagePanelView(props) { if (props && typeof props.t === 'functio
               }
               if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
                   try {
+                      if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) { done(); return; }
                       window.speechSynthesis.cancel();
                       const u = new window.SpeechSynthesisUtterance(selected);
                       u.rate = Math.max(0.5, Math.min(2, rate));
@@ -506,7 +538,7 @@ function ReadThisPagePanelView(props) { if (props && typeof props.t === 'functio
           };
           const secondaryTextColor = theme === 'contrast' ? '#fbbf24' : '#cbd5e1';
           return (
-              <div className="fixed top-16 right-4 z-[45] w-[min(360px,calc(100vw-2rem))] max-h-[calc(100vh-5rem)] flex flex-col rounded-2xl shadow-2xl border-s-4 border-purple-500 overflow-hidden animate-in motion-reduce:animate-none slide-in-from-right-5 duration-300"
+              <div data-cold-path-surface="true" className="fixed top-16 right-4 z-[45] w-[min(360px,calc(100vw-2rem))] max-h-[calc(100vh-5rem)] flex flex-col rounded-2xl shadow-2xl border-s-4 border-purple-500 overflow-hidden animate-in motion-reduce:animate-none slide-in-from-right-5 duration-300"
                   style={{ background: theme === 'contrast' ? '#000' : '#0f172a', color: theme === 'contrast' ? '#fbbf24' : '#e2e8f0', fontFamily: 'ui-monospace, monospace', fontSize: '12px' }}
                   ref={rtpPanelRef} tabIndex={-1} aria-busy={rtpPlaybackState === 'reading' || readingSelection}
                   role="complementary" aria-label={t('read_this_page.panel_aria') || 'Read This Page panel'}

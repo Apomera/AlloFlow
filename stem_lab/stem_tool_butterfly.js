@@ -14,7 +14,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   function isButterflyGlobalMuted(){
     var fnMuted=false;
     try{if(typeof window!=='undefined'&&typeof window.__alloIsGlobalMuted==='function')fnMuted=!!window.__alloIsGlobalMuted();}catch(_){fnMuted=false;}
-    return fnMuted||!!(typeof window!=='undefined'&&window._alloGlobalMute);
+    return fnMuted||!!(typeof window!=='undefined'&&(window._alloGlobalMute||window.__alloGlobalMuted===true));
   }
   function isSafeKey(k){return typeof k==='string'&&k.length>0&&k.length<=64&&/^[a-z0-9:_-]+$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype';}
   function cleanXpLedger(value){

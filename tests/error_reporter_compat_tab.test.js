@@ -28,6 +28,8 @@ let nextPopup = null;
 let clipboardWrites = [];
 
 beforeAll(() => {
+  // 2026-11-27 (Item 3.4): diagnostics panel is educator-only (fails closed in student/unknown views).
+  window.__alloPendingCoachPosture = 'educator';
   window.__alloBuildStamp = { hash: 'abc1234', surface: 'canvas', at: Date.now() };
   window.open = (...args) => { opened.push(args); return nextPopup; };
   Object.defineProperty(window.navigator, 'clipboard', {
@@ -122,17 +124,18 @@ describe('error reporter Compatibility tab', () => {
     expect(copied.checks.find((c) => c.id === 'popup-link').status).toBe('ok');
   });
 
-  it('adds check names and outcomes to the student-safe bug report', async () => {
+  it('adds check names and outcomes to the local copied diagnostics log (2026-11-27 Item 3.4)', async () => {
     nextPopup = fakePopup({ linked: false });
     document.getElementById('aer-compat-run').click();
     await settle();
     document.getElementById('aer-tab-errors').click();
-    const refresh = document.getElementById('aer-refresh-report');
-    if (refresh) refresh.click();
-    const what = document.getElementById('aer-report-what').value;
-    expect(what).toContain('-- Compatibility check');
-    expect(what).toContain('host: Gemini Canvas');
-    expect(what).toContain('popup-link: no');
-    expect(what).not.toContain('no link back'); // outcomes only, no detail text
+    clipboardWrites = [];
+    document.getElementById('aer-copy').click();
+    await Promise.resolve();
+    const copied = clipboardWrites[0] || '';
+    expect(copied).toContain('-- Compatibility check');
+    expect(copied).toContain('host: Gemini Canvas');
+    expect(copied).toContain('popup-link: no');
+    expect(copied).not.toContain('no link back'); // outcomes only, no detail text
   });
 });

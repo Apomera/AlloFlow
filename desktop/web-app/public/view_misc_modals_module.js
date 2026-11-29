@@ -799,8 +799,19 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
     /* @__PURE__ */ React.createElement("button", { type: "submit", disabled, className: `px-3 py-1.5 rounded-lg text-xs font-bold ${styles.secondaryButton}` }, tx("chat_guide.apply_fields", "Apply details"))
   );
 }
+function _ensureMiscModalsA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-misc-modals-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-misc-modals-a11y-css";
+  style.textContent = '[data-misc-modal="true"] button,[data-misc-modal="true"] a,[data-misc-modal="true"] summary,[data-misc-modal="true"] [role="menuitem"],[data-misc-modal="true"] [role="button"],[data-misc-modal="true"] input,[data-misc-modal="true"] select,[data-misc-modal="true"] textarea{touch-action:manipulation}[data-misc-modal="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){[data-misc-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-misc-modal="true"],[data-misc-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function UDLGuideModal(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureMiscModalsA11yCss();
+  }, []);
   const [chatMenuOpen, setChatMenuOpen] = React.useState(false);
   const [voicePaused, setVoicePaused] = React.useState(false);
   const chatMenuRef = React.useRef(null);
@@ -1033,7 +1044,7 @@ function UDLGuideModal(props) {
     const previousFocus = typeof document !== "undefined" ? document.activeElement : null;
     const onKey = (ev) => {
       if (ev.key !== "Escape") return;
-      if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229) return;
+      if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.defaultPrevented) return;
       if (Array.isArray(window.__alloFocusTrapStack) && window.__alloFocusTrapStack.length > 0) return;
       const root = guideRef.current;
@@ -1107,6 +1118,7 @@ function UDLGuideModal(props) {
         ref: guideRef,
         role: "dialog",
         "aria-labelledby": "udl-guide-title-collapsed",
+        "data-misc-modal": "true",
         style: { zIndex: showStemLab ? 10490 : void 0, bottom: "calc(1rem + var(--alloflow-host-corner-clear, 0px))" },
         className: `allo-docsuite fixed z-[100] right-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`
       },
@@ -1138,6 +1150,7 @@ function UDLGuideModal(props) {
       ref: guideRef,
       role: "dialog",
       "aria-labelledby": "udl-guide-title",
+      "data-misc-modal": "true",
       style: { zIndex: showStemLab ? 10490 : void 0, maxWidth: isUDLGuideExpanded ? void 0 : "calc(100vw - 2rem)", bottom: "calc(1rem + var(--alloflow-host-corner-clear, 0px))" },
       className: `allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-hidden transition-all ${isUDLGuideExpanded ? "inset-4 top-24" : "top-24 right-4 w-96"} ${isSpotlightMode ? "opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto" : "opacity-100"} ${chatStyles.container}`
     },
@@ -1216,6 +1229,7 @@ function UDLGuideModal(props) {
         role: "menu",
         ref: chatMenuRef,
         onKeyDown: (ev) => {
+          if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
           if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp" && ev.key !== "Home" && ev.key !== "End") return;
           ev.preventDefault();
           const items = Array.from(ev.currentTarget.querySelectorAll('[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])'));
@@ -2219,6 +2233,9 @@ function AIBackendModal(props) {
 }
 function AIBackendModalBody(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureMiscModalsA11yCss();
+  }, []);
   const {
     _isCanvasEnv,
     ai,
@@ -2837,7 +2854,7 @@ function AIBackendModalBody(props) {
         value: keyLockCode,
         onChange: (e) => setKeyLockCode(e.target.value),
         onKeyDown: (e) => {
-          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "Enter" && !keyLockBusy && keyLockCode) {
             e.preventDefault();
             save();
@@ -2847,7 +2864,7 @@ function AIBackendModalBody(props) {
       }
     ), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: keyLockBusy || !keyLockCode, onClick: save, className: "min-h-11 rounded-xl bg-amber-800 px-3 py-2 text-xs font-bold text-white hover:bg-amber-900 disabled:opacity-60" }, t("ai_backend.key_lock_save_btn") || "Save and lock key")), !configured && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs leading-relaxed text-amber-900" }, t("ai_backend.key_lock_create_hint") || "You will also use this code to enter teacher mode on this device. If you forget it, you can remove the saved key and enter it again."), keyLockMessage && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-2 text-xs font-bold text-amber-950" }, keyLockMessage));
   };
-  const renderApiKeyField = (labelText, hintText) => /* @__PURE__ */ React.createElement("div", null, !isStudentAiSetup && renderTeacherKeyTermsNotice(), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, labelText || t("ai_backend.api_key_label") || "API Key", " ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-slate-600" }, hintText || t("ai_backend.api_key_hint") || "(cloud providers only)")), /* @__PURE__ */ React.createElement(
+  const renderApiKeyField = (labelText, hintText) => /* @__PURE__ */ React.createElement("div", null, !isStudentAiSetup && renderTeacherKeyTermsNotice(), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, labelText || t("ai_backend.api_key_label") || "API Key", " ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-slate-600" }, hintText || t("ai_backend.api_key_hint") || "(cloud providers only)")), /* @__PURE__ */ React.createElement("p", { "data-personal-key-notice": true, className: "mb-2 text-xs leading-relaxed text-slate-700" }, t("ai_backend.personal_key_notice") || "Your key is for your own use. Students should use AI through your school's Gemini, with your district's approval."), /* @__PURE__ */ React.createElement(
     "input",
     {
       "data-help-key": "ai_backend_api_key_input",
@@ -3073,7 +3090,7 @@ function AIBackendModalBody(props) {
           if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
         }
       },
-      /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-blocked": "true", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowAIBackendModal(false), className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-4 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, t("ai_backend.student_blocked_title") || "AI settings are managed by your teacher")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("ai_backend.student_blocked_body") || "AI settings and API keys are turned off for this student session. You can continue using all offline and teacher-prepared learning activities."))
+      /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-blocked": "true", "data-misc-modal": "true", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowAIBackendModal(false), className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-4 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, t("ai_backend.student_blocked_title") || "AI settings are managed by your teacher")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("ai_backend.student_blocked_body") || "AI settings and API keys are turned off for this student session. You can continue using all offline and teacher-prepared learning activities."))
     );
   }
   const initialKeyLockStatus = keyLockStatus();
@@ -3094,7 +3111,7 @@ function AIBackendModalBody(props) {
           if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
         }
       },
-      /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-setup": "false", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowAIBackendModal(false), className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-4 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, t("ai_backend.key_lock_locked_title") || "Saved AI key is locked")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("ai_backend.key_lock_locked_body") || "Enter your educator access code to use or change the AI key saved on this device."), /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-key-unlock-code", className: "mt-4 block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("ai_backend.key_lock_code_label") || "Educator access code"), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-setup": "false", "data-misc-modal": "true", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowAIBackendModal(false), className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-4 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, t("ai_backend.key_lock_locked_title") || "Saved AI key is locked")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("ai_backend.key_lock_locked_body") || "Enter your educator access code to use or change the AI key saved on this device."), /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-key-unlock-code", className: "mt-4 block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("ai_backend.key_lock_code_label") || "Educator access code"), /* @__PURE__ */ React.createElement(
         "input",
         {
           id: "ai-backend-key-unlock-code",
@@ -3103,7 +3120,7 @@ function AIBackendModalBody(props) {
           value: keyLockCode,
           onChange: (e) => setKeyLockCode(e.target.value),
           onKeyDown: (e) => {
-            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Enter" && !keyLockBusy && keyLockCode) {
               e.preventDefault();
               unlock();
@@ -3159,7 +3176,7 @@ function AIBackendModalBody(props) {
         if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-setup": isStudentAiSetup ? "true" : "false", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, isStudentAiSetup && /* @__PURE__ */ React.createElement("style", null, `
+    /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-setup": isStudentAiSetup ? "true" : "false", "data-misc-modal": "true", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, isStudentAiSetup && /* @__PURE__ */ React.createElement("style", null, `
               [data-student-ai-setup="true"] #ai-backend-engine-strip,
               [data-student-ai-setup="true"] #ai-backend-sdturbo-strip,
               [data-student-ai-setup="true"] div:has(> #ai-backend-wolfram),
@@ -3522,25 +3539,29 @@ function AIBackendModalBody(props) {
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50C} "),
       t("canvas_settings.device_storage_btn") || "Manage device storage"
-    )), /* @__PURE__ */ React.createElement("div", { id: "ai-backend-diagnostics-section", className: "border-t border-slate-100 pt-4" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("canvas_settings.diagnostics_label") || "Diagnostics & Logs"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mb-2" }, t("canvas_settings.diagnostics_hint") || "View captured errors and the read-aloud (text-to-speech) activity trace \u2014 useful when audio stalls without a visible error."), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => {
-          if (typeof window.__alloOpenDiagnosticsLog !== "function") return;
-          let hasErrors = false;
-          try {
-            hasErrors = (window.AlloModules.ErrorReporter.getBuffer() || []).length > 0;
-          } catch (e) {
-          }
-          if (typeof setShowAIBackendModal === "function") setShowAIBackendModal(false);
-          window.__alloOpenDiagnosticsLog(hasErrors ? "errors" : "tts");
+    )), (() => {
+      var repCheck = typeof window !== "undefined" && window.AlloModules && window.AlloModules.ErrorReporter;
+      if (repCheck && typeof repCheck.canReport === "function" && !repCheck.canReport()) return null;
+      return /* @__PURE__ */ React.createElement("div", { id: "ai-backend-diagnostics-section", className: "border-t border-slate-100 pt-4" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("canvas_settings.diagnostics_label") || "Diagnostics & Logs"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mb-2" }, t("canvas_settings.diagnostics_hint") || "View captured errors and the read-aloud (text-to-speech) activity trace \u2014 useful when audio stalls without a visible error."), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            if (typeof window.__alloOpenDiagnosticsLog !== "function") return;
+            let hasErrors = false;
+            try {
+              hasErrors = (window.AlloModules.ErrorReporter.getBuffer() || []).length > 0;
+            } catch (e) {
+            }
+            if (typeof setShowAIBackendModal === "function") setShowAIBackendModal(false);
+            window.__alloOpenDiagnosticsLog(hasErrors ? "errors" : "tts");
+          },
+          className: "min-h-11 bg-white text-violet-800 border-2 border-violet-200 px-4 py-2 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2"
         },
-        className: "min-h-11 bg-white text-violet-800 border-2 border-violet-200 px-4 py-2 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2"
-      },
-      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1FA7A} "),
-      t("canvas_settings.diagnostics_btn") || "Open error & read-aloud log"
-    )), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-3 rounded-xl border border-slate-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", { className: "text-slate-800" }, _alloS2T("misc_modals.ui.active", "Active:")), " ", (() => {
+        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1FA7A} "),
+        t("canvas_settings.diagnostics_btn") || "Open error & read-aloud log"
+      ));
+    })(), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-3 rounded-xl border border-slate-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", { className: "text-slate-800" }, _alloS2T("misc_modals.ui.active", "Active:")), " ", (() => {
       try {
         const c = readAIBackendConfig();
         return c.backend ? c.backend.charAt(0).toUpperCase() + c.backend.slice(1) + (c.baseUrl ? " \u2192 " + c.baseUrl : "") : "Gemini (default)";

@@ -253,15 +253,37 @@
     var two = s.slice(0, 2);
     return MULBERRY_LANG3[two] || 'eng';
   }
-  // Search Mulberry by keyword → [{id, label, svgUrl}]. Fallback-safe: [] on any
-  // failure (offline, API change) so the caller degrades to AI generation.
+  // Search Mulberry by keyword → [{id, label, svgUrl}]. Checks AlloFlow's offline SymbolBank
+  // (Mulberry + OpenMoji CC BY-SA 4.0) first so symbol search works with zero network and inside
+  // the School Box desktop app, then optionally appends Global Symbols API matches when online.
   function searchMulberrySymbols(query, lang) {
-    if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) return Promise.resolve([]);
     var q = String(query == null ? '' : query).trim();
     if (!q) return Promise.resolve([]);
+    var existingBank = (typeof window !== 'undefined' && (window.AlloModules && window.AlloModules.SymbolBank || window.AlloSymbolBank)) || null;
+    var bankPromise = existingBank
+      ? Promise.resolve(existingBank)
+      : (typeof window !== 'undefined' && typeof window.__alloEnsureSymbolBank === 'function'
+          ? Promise.resolve(window.__alloEnsureSymbolBank()).catch(function () { return null; })
+          : Promise.resolve(null));
+    var localPromise = bankPromise.then(function (bank) {
+      if (!bank || typeof bank.searchAsync !== 'function') return [];
+      return bank.searchAsync(q, { limit: 24 }).then(function (hits) {
+        return (hits || []).filter(function (h) { return h && h.dataUri; }).map(function (h) {
+          return {
+            id: h.id || ('offline:' + h.file),
+            label: h.label || h.word || q,
+            svgUrl: h.dataUri,
+            offline: true,
+            set: h.set || 'mulberry',
+            attribution: h.credit || MULBERRY_ATTRIBUTION,
+          };
+        });
+      }).catch(function () { return []; });
+    });
+    if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) return localPromise;
     var url = 'https://globalsymbols.com/api/v1/labels/search?query=' + encodeURIComponent(q)
       + '&symbolset=mulberry&language=' + mulberryLangCode(lang) + '&language_iso_format=639-3&limit=30';
-    return promiseWithTimeout(fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { return r.ok ? r.json() : []; }), 15000, 'Symbol search timed out').then(function (rows) {
+    var remotePromise = promiseWithTimeout(fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { return r.ok ? r.json() : []; }), 15000, 'Symbol search timed out').then(function (rows) {
       if (!Array.isArray(rows)) return [];
       var seen = {};
       return rows.map(function (row) {
@@ -272,13 +294,29 @@
         return { id: (pic && pic.id) || (row && row.id) || img, label: (row && row.text) || q, svgUrl: img };
       }).filter(Boolean);
     }).catch(function () { return []; });
+    return Promise.all([localPromise, remotePromise]).then(function (pair) {
+      var local = pair[0] || [];
+      var remote = pair[1] || [];
+      if (!local.length) return remote;
+      var seenLabels = Object.create(null);
+      local.forEach(function (item) { seenLabels[String(item.label || '').toLowerCase()] = true; });
+      return local.concat(remote.filter(function (item) {
+        var lbl = String(item.label || '').toLowerCase();
+        return !seenLabels[lbl];
+      })).slice(0, 36);
+    });
   }
   // Fetch an SVG (CORS `*`) → sanitized data: URI so the board stays portable + offline-
-  // safe and embeds in .obf/.obz exports. Fails closed (null) if download/sanitization fails.
+  // safe and embeds in .obf/.obz exports. Accepts already-sanitized offline SymbolBank data URIs directly.
   function fetchSymbolAsDataUri(url) {
+    var raw = String(url || '').trim();
+    if (/^data:image\/svg\+xml/i.test(raw)) {
+      var safeLocal = typeof portablePackImage === 'function' ? portablePackImage(raw) : raw;
+      return Promise.resolve(safeLocal || null);
+    }
     if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) return Promise.resolve('');
-    if (!/^https:\/\//i.test(String(url || ''))) return Promise.resolve(null);
-    return promiseWithTimeout(fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { return r.ok ? r.blob() : null; }), 15000, 'Symbol download timed out').then(function (blob) {
+    if (!/^https:\/\//i.test(raw)) return Promise.resolve(null);
+    return promiseWithTimeout(fetch(raw, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { return r.ok ? r.blob() : null; }), 15000, 'Symbol download timed out').then(function (blob) {
       if (!blob || blob.size > 512000) return null; // fail closed on oversize
       return new Promise(function (resolve) {
         var fr = new FileReader();

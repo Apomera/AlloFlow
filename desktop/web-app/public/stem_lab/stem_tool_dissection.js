@@ -11616,7 +11616,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
               reportCopyOutcome(failureMessage, 'caution');
             }
             try {
-              if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+              if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) {
                 reportCopyFailure();
                 return false;
               }
@@ -28133,13 +28133,13 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                   // ── View toggle ──
                   React.createElement("button", { type: "button", tabIndex: !d.toolbarToolsOpen ? 0 : -1, "aria-label": d.quizMode ? __alloT('stem.dissection.a11y_accessibility_options', 'Accessibility options') : __alloT('stem.dissection.a11y_view_and_accessibility_options', 'View and accessibility options'), "aria-expanded": !!d.toolbarViewOpen, "aria-controls": d.toolbarViewOpen ? "diss-view-tools" : undefined,
                     onClick: function () { upd('toolbarViewOpen', !d.toolbarViewOpen); upd('toolbarToolsOpen', false); upd('toolbarStudyOpen', false); },
-                    className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.toolbarViewOpen ? 'bg-blue-600 text-white shadow-md' : 'transition-colors bg-white text-slate-600 border border-slate-400 hover:bg-blue-50 active:scale-[0.97]')
+                    className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (d.toolbarViewOpen ? 'bg-blue-600 text-white shadow-md' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 border border-slate-400 hover:bg-blue-50 active:scale-[0.97]')
                   }, (d.quizMode ? '\u267F Accessibility ' : '\uD83D\uDC41 View & access ') + (d.toolbarViewOpen ? '\u25B2' : '\u25BC')),
 
                   // ── Tools toggle ──
                   !d.quizMode && React.createElement("button", { type: "button", tabIndex: d.toolbarToolsOpen ? 0 : -1, "aria-label": __alloT('stem.dissection.a11y_lab_tool_options', 'Lab tool options'), "aria-expanded": !!d.toolbarToolsOpen, "aria-controls": d.toolbarToolsOpen ? "diss-lab-tools" : undefined,
                     onClick: function () { upd('toolbarToolsOpen', !d.toolbarToolsOpen); upd('toolbarViewOpen', false); upd('toolbarStudyOpen', false); },
-                    className: "diss-advanced-only flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.toolbarToolsOpen ? 'bg-emerald-700 text-white shadow-md' : 'transition-colors bg-white text-slate-600 border border-slate-400 hover:bg-emerald-50 active:scale-[0.97]')
+                    className: "diss-advanced-only flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (d.toolbarToolsOpen ? 'bg-emerald-700 text-white shadow-md' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 border border-slate-400 hover:bg-emerald-50 active:scale-[0.97]')
                   }, '\uD83D\uDEE0 Tools ' + (d.toolbarToolsOpen ? '\u25B2' : '\u25BC')),
 
                   // ── Study toggle ──
@@ -28190,13 +28190,13 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
               React.createElement("section", { className: "diss-view-group", "data-diss-view-group": "accessibility", role: "group", "aria-label": __alloT('stem.dissection.view_group_accessibility', 'Accessibility') },
                 React.createElement("h4", { className: "diss-view-group__title" }, __alloT('stem.dissection.view_group_accessibility', 'Accessibility')),
                 React.createElement("div", { className: "diss-view-control-grid" },
-                  React.createElement("button", { type: "button", disabled: !!d.quizMode, "aria-label": d.quizMode ? __alloT('stem.dissection.a11y_organ_name_labels_hidden_during_assessment', 'Organ name labels hidden during assessment') : __alloT('stem.dissection.a11y_toggle_organ_name_labels', 'Toggle organ name labels'), "aria-pressed": !d.quizMode && d.labelMode !== 'hidden', onClick: function () { upd('labelMode', d.labelMode === 'hidden' ? 'show' : 'hidden'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (!d.quizMode && d.labelMode !== 'hidden' ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, '\uD83C\uDFF7 Labels ' + (!d.quizMode && d.labelMode !== 'hidden' ? 'on' : 'off')),
-                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_high_contrast_mode', 'Toggle high contrast mode'), "aria-pressed": highContrastEnabled, onClick: function () { setAccessibilityPreference('highContrast', !highContrastEnabled, 'High contrast'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (highContrastEnabled ? 'bg-yellow-500 text-black' : 'bg-white text-blue-700 border border-blue-200') }, '\u2600 High contrast ' + (highContrastEnabled ? 'on' : 'off')),
-                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_additional_reduced_motion_operating_syst', 'Toggle additional reduced motion; operating system reduced motion settings are always honored'), "aria-pressed": reducedMotionEnabled, onClick: function () { setAccessibilityPreference('reducedMotion', !reducedMotionEnabled, 'Reduced motion'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (reducedMotionEnabled ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, reducedMotionEnabled ? '\u23F8 Reduced motion on' : '\u25B6 Reduced motion off'),
-                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_larger_interface_text', 'Toggle larger interface text'), "aria-pressed": largeTextEnabled, onClick: function () { setAccessibilityPreference('largeText', !largeTextEnabled, 'Larger interface text'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (largeTextEnabled ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, largeTextEnabled ? 'A+ Larger text on' : 'A Larger text off'),
-                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_simplified_step_instructions', 'Toggle simplified step instructions'), "aria-pressed": simplifiedInstructions, onClick: function () { setAccessibilityPreference('simplifiedInstructions', !simplifiedInstructions, 'Simplified instructions'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (simplifiedInstructions ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, simplifiedInstructions ? 'Simple steps on' : 'Simple steps off'),
-                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_dissection_sound_effects', 'Toggle dissection sound effects'), "aria-pressed": d.soundEnabled !== false, onClick: function () { var enabled = d.soundEnabled === false; try { window.__alloDissectionSoundEnabled = enabled; } catch (e) {} upd('soundEnabled', enabled); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (d.soundEnabled !== false ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, d.soundEnabled !== false ? '\uD83D\uDD0A Sound on' : '\uD83D\uDD07 Sound off'),
-                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_tactile_instrument_feedback', 'Toggle tactile instrument feedback'), "aria-pressed": d.tactileFeedback !== false, onClick: function () { upd('tactileFeedback', d.tactileFeedback === false); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (d.tactileFeedback !== false ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, d.tactileFeedback !== false ? '\u223F Tactile on' : '\u223F Tactile off')
+                  React.createElement("button", { type: "button", disabled: !!d.quizMode, "aria-label": d.quizMode ? __alloT('stem.dissection.a11y_organ_name_labels_hidden_during_assessment', 'Organ name labels hidden during assessment') : __alloT('stem.dissection.a11y_toggle_organ_name_labels', 'Toggle organ name labels'), "aria-pressed": !d.quizMode && d.labelMode !== 'hidden', onClick: function () { upd('labelMode', d.labelMode === 'hidden' ? 'show' : 'hidden'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (!d.quizMode && d.labelMode !== 'hidden' ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, '\uD83C\uDFF7 Labels ' + (!d.quizMode && d.labelMode !== 'hidden' ? 'on' : 'off')),
+                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_high_contrast_mode', 'Toggle high contrast mode'), "aria-pressed": highContrastEnabled, onClick: function () { setAccessibilityPreference('highContrast', !highContrastEnabled, 'High contrast'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (highContrastEnabled ? 'bg-yellow-500 text-black' : 'bg-white text-blue-700 border border-blue-200') }, '\u2600 High contrast ' + (highContrastEnabled ? 'on' : 'off')),
+                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_additional_reduced_motion_operating_syst', 'Toggle additional reduced motion; operating system reduced motion settings are always honored'), "aria-pressed": reducedMotionEnabled, onClick: function () { setAccessibilityPreference('reducedMotion', !reducedMotionEnabled, 'Reduced motion'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (reducedMotionEnabled ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, reducedMotionEnabled ? '\u23F8 Reduced motion on' : '\u25B6 Reduced motion off'),
+                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_larger_interface_text', 'Toggle larger interface text'), "aria-pressed": largeTextEnabled, onClick: function () { setAccessibilityPreference('largeText', !largeTextEnabled, 'Larger interface text'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (largeTextEnabled ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, largeTextEnabled ? 'A+ Larger text on' : 'A Larger text off'),
+                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_simplified_step_instructions', 'Toggle simplified step instructions'), "aria-pressed": simplifiedInstructions, onClick: function () { setAccessibilityPreference('simplifiedInstructions', !simplifiedInstructions, 'Simplified instructions'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (simplifiedInstructions ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, simplifiedInstructions ? 'Simple steps on' : 'Simple steps off'),
+                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_dissection_sound_effects', 'Toggle dissection sound effects'), "aria-pressed": d.soundEnabled !== false, onClick: function () { var enabled = d.soundEnabled === false; try { window.__alloDissectionSoundEnabled = enabled; } catch (e) {} upd('soundEnabled', enabled); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.soundEnabled !== false ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, d.soundEnabled !== false ? '\uD83D\uDD0A Sound on' : '\uD83D\uDD07 Sound off'),
+                  React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_tactile_instrument_feedback', 'Toggle tactile instrument feedback'), "aria-pressed": d.tactileFeedback !== false, onClick: function () { upd('tactileFeedback', d.tactileFeedback === false); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.tactileFeedback !== false ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, d.tactileFeedback !== false ? '\u223F Tactile on' : '\u223F Tactile off')
                 )
               ),
               React.createElement("section",
@@ -28256,11 +28256,11 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                 React.createElement("div", { className: "diss-lab-tool-actions" }, React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_ruler', 'Ruler'), "aria-pressed": !!d.rulerMode,
                 onClick: function () { setObservationPointMode(d.rulerMode ? null : 'measure'); },
                 title: 'Ruler' + ' — Measure distances on the specimen',
-                className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (d.rulerMode ? 'bg-emerald-700 text-white' : 'transition-colors bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.97]')
+                className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.rulerMode ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.97]')
               }, '\uD83D\uDCCF ' + 'Ruler'), React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_annotate', 'Annotate'), "aria-pressed": !!d.annotateMode,
                 onClick: function () { setObservationPointMode(d.annotateMode ? null : 'annotate'); },
                 title: 'Annotate' + ' — Draw annotations on the canvas',
-                className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (d.annotateMode ? 'bg-emerald-700 text-white' : 'transition-colors bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.97]')
+                className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.annotateMode ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.97]')
               }, '\u270F ' + 'Annotate'), React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_clear_annotations', 'Clear annotations'), disabled: !(d.annotations || []).length,
                 onClick: clearObservationMarks,
                 title: 'Clear annotations \u2014 Remove annotation marks from the current specimen',
@@ -28282,7 +28282,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                 "data-evidence-capture": true,
                 onClick: captureVisualEvidence,
                 title: visualEvidence.length > evidenceFrameLimit ? 'Evidence notebook over capture capacity — download or remove frames to make room' : (visualEvidence.length >= evidenceFrameLimit ? 'Evidence notebook full — download or remove a frame first' : 'Capture evidence — Save a lightweight frame in the specimen notebook'),
-                className: "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all active:scale-[0.97]"
+                className: "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none active:scale-[0.97]"
               }, visualEvidence.length >= evidenceFrameLimit ? 'Evidence full · manage notebook' : 'Capture evidence'), React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_download_full_canvas_png', 'Download full canvas PNG'), "data-canvas-download": true,
                   onClick: function () {
                     var sourceCanvas = null;
@@ -28375,11 +28375,11 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
               }, '3D eye study'), React.createElement("p", { id: "diss-study-eye-help" }, 'Explore the eye schematic from different viewpoints.')), React.createElement("div", { className: "diss-study-activity", "data-study-activity": "flashcards" }, React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_flashcard', 'Flashcard'), "aria-describedby": "diss-study-flashcard-help", "aria-pressed": !!d.flashcardMode,
                 onClick: function () { if (d.flashcardMode) updMany({ flashcardMode: false, _flashcardPractice: null }); else openFlashcardPractice(); },
                 title: 'Flashcard' + ' — Review organs with flip cards',
-                className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (d.flashcardMode ? 'bg-violet-600 text-white' : 'transition-colors bg-white text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-[0.97]')
+                className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.flashcardMode ? 'bg-violet-600 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-[0.97]')
               }, 'Flashcard'), React.createElement("p", { id: "diss-study-flashcard-help" }, 'Recall functions, reveal the reference answer, and mark cards to review.')), React.createElement("div", { className: "diss-study-activity", "data-study-activity": "compare" }, React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_compare', 'Compare'), "aria-describedby": "diss-study-compare-help", "aria-pressed": !!d.compareMode,
                 onClick: function () { if (d.compareMode) upd('compareMode', false); else { closeTimedPractical(); upd('eyeStudyMode', false); upd('guidedMode', false); upd('quizMode', false); upd('flashcardMode', false); upd('compareMode', true); } },
                 title: 'Compare' + ' — Compare organs across specimens',
-                className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (d.compareMode ? 'bg-cyan-700 text-white' : 'transition-colors bg-white text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-[0.97]')
+                className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.compareMode ? 'bg-cyan-700 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-[0.97]')
               }, 'Compare'), React.createElement("p", { id: "diss-study-compare-help" }, sel ? (dissectionComparisonGroup(specimen, sel.id) ? 'Compare ' + sel.name + ' across reference specimens.' : 'No cross-specimen comparison is mapped for ' + sel.name + '. Select another structure to compare.') : 'Choose a structure to see whether reference comparisons are available.')))
               ),
               React.createElement("section", { className: "diss-study-tool-group diss-advanced-only", "data-study-tools-group": "practical", role: "group", "aria-labelledby": "diss-study-practical-heading" },
@@ -28408,7 +28408,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                   } else closeTimedPractical();
                 },
                 title: 'Practical — timed identification with a specimen hotspot and accessible answer choices',
-                className: "diss-advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold transition-all " + (d.practicalMode ? 'bg-red-600 text-white' + (!reducedMotionEnabled ? ' motion-safe:animate-pulse' : '') : 'transition-colors bg-white text-orange-700 border border-orange-200 hover:bg-orange-100 active:scale-[0.97]')
+                className: "diss-advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.practicalMode ? 'bg-red-600 text-white' + (!reducedMotionEnabled ? ' motion-safe:animate-pulse' : '') : 'transition-colors motion-reduce:transition-none bg-white text-orange-700 border border-orange-200 hover:bg-orange-100 active:scale-[0.97]')
               }, d.practicalMode ? 'End timed practical' : 'Start 2-minute timed practical'),
                 d.practicalMode && React.createElement("output", { id: "diss-practical-time-status", className: "diss-study-time", role: "timer", "aria-live": "off", "aria-atomic": "true" }, 'Timed practical: ' + formatAccessibleDuration(d.practicalTimer || 0))
               )
@@ -28861,12 +28861,12 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                   React.createElement("div", { className: "diss-camera-controls__zoom-group", role: "group", "aria-label": __alloT('stem.dissection.a11y_specimen_zoom_controls', 'Specimen zoom controls') },
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_zoom_out_canvas', 'Zoom out canvas'),
                     onClick: function (e) { adjustCanvasZoomFromControl(e, -0.25); },
-                    className: "transition-colors px-2 py-0.5 rounded text-xs font-bold bg-white border border-slate-400 hover:bg-slate-50 active:scale-[0.97]"
+                    className: "transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-xs font-bold bg-white border border-slate-400 hover:bg-slate-50 active:scale-[0.97]"
                   }, '\u2796 Zoom out'),
                   React.createElement("output", { className: "diss-camera-controls__zoom font-mono", "aria-label": __alloT('stem.dissection.a11y_specimen_zoom', 'Specimen zoom'), "aria-live": "off" }, Math.round((d.canvasZoom || 1) * 100) + '%'),
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_zoom_in_canvas', 'Zoom in canvas'),
                     onClick: function (e) { adjustCanvasZoomFromControl(e, 0.25); },
-                    className: "transition-colors px-2 py-0.5 rounded text-xs font-bold bg-white border border-slate-400 hover:bg-slate-50 active:scale-[0.97]"
+                    className: "transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-xs font-bold bg-white border border-slate-400 hover:bg-slate-50 active:scale-[0.97]"
                   }, '\u2795 Zoom in')
                   ),
                   (d.canvasZoom || 1) > 1.01 ? React.createElement("div", { className: "diss-pan-controls", role: "group", "aria-label": __alloT('stem.dissection.a11y_move_the_zoomed_specimen_without_dragging', 'Move the zoomed specimen without dragging') },
@@ -28878,13 +28878,13 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                   ) : null,
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_reset_specimen_view', 'Reset specimen view to 100%'),
                     onClick: function (e) { resetCanvasView(e); },
-                    className: "transition-colors px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200 active:scale-[0.97]"
+                    className: "transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200 active:scale-[0.97]"
                   }, '\u21BA Reset specimen view to 100%'),
                   sel ? React.createElement("button", {
                     type: "button",
                     "aria-label": "Frame selected structure " + sel.name,
                     onClick: frameSelectedStructure,
-                    className: "transition-colors px-2 py-0.5 rounded text-xs font-bold bg-teal-100 text-teal-800 border border-teal-300 hover:bg-teal-200 active:scale-[0.97]"
+                    className: "transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-xs font-bold bg-teal-100 text-teal-800 border border-teal-300 hover:bg-teal-200 active:scale-[0.97]"
                   }, '\u25CE Frame ' + sel.name) : null
                 ),
 
@@ -29976,7 +29976,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
 
                         },
 
-                        className: "transition-colors w-10 h-10 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200 flex items-center justify-center active:scale-[0.97] disabled:opacity-35"
+                        className: "transition-colors motion-reduce:transition-none w-10 h-10 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200 flex items-center justify-center active:scale-[0.97] disabled:opacity-35"
 
                       }, '\u25C0'),
 
@@ -29989,7 +29989,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
 
                         },
 
-                        className: "transition-colors w-10 h-10 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200 flex items-center justify-center active:scale-[0.97] disabled:opacity-35"
+                        className: "transition-colors motion-reduce:transition-none w-10 h-10 rounded-lg bg-slate-100 text-slate-700 text-xs hover:bg-slate-200 flex items-center justify-center active:scale-[0.97] disabled:opacity-35"
 
                       }, '▶'),
                       React.createElement("button", {
@@ -30000,7 +30000,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                           upd('selectedOrgan', null);
                           focusStructureDirectoryItem(closingOrganId);
                         },
-                        className: "transition-colors w-10 h-10 rounded-lg bg-slate-100 text-slate-700 text-sm hover:bg-slate-200 flex items-center justify-center active:scale-[0.97]"
+                        className: "transition-colors motion-reduce:transition-none w-10 h-10 rounded-lg bg-slate-100 text-slate-700 text-sm hover:bg-slate-200 flex items-center justify-center active:scale-[0.97]"
                       }, '✕')
                     )
                   ),
@@ -30312,7 +30312,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
 
                       "aria-label": "Copy " + sel.name + " information to clipboard",
 
-                      className: "transition-colors px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-[0.97]"
 
                     }, '\uD83D\uDCCB ' + 'Copy')
 
@@ -30432,7 +30432,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         title: directoryVisible ? (isExplored ? 'Explored' : 'Visible and ready to inspect') : (isExplored ? 'Review previously recorded evidence; no new exploration credit.' : 'Not currently visible. Activate for a recovery cue.'),
                         onClick: function () { chooseOrganFromDirectory(org); },
 
-                        className: "diss-directory-item " + ("w-full min-h-11 text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-50 transition-all flex items-center gap-2 active:scale-[0.99] " + (!directoryVisible ? 'bg-slate-50 text-slate-500 opacity-75 ' : '') + (d.selectedOrgan === org.id ? 'bg-amber-50 border border-amber-200 font-bold text-amber-800' : 'text-slate-700'))
+                        className: "diss-directory-item " + ("w-full min-h-11 text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-50 transition-all motion-reduce:transition-none flex items-center gap-2 active:scale-[0.99] " + (!directoryVisible ? 'bg-slate-50 text-slate-500 opacity-75 ' : '') + (d.selectedOrgan === org.id ? 'bg-amber-50 border border-amber-200 font-bold text-amber-800' : 'text-slate-700'))
 
                       },
 
@@ -30519,7 +30519,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         onClick: function () { submitQuizAnswer(opt.id); },
 
 
-                        className: "min-h-11 px-3 py-2 rounded-lg text-xs font-bold border transition-all " + (isCorrect ? 'border-green-400 bg-green-50 text-green-700' : isWrong ? 'border-red-400 bg-red-50 text-red-700' : fb ? 'border-slate-200 bg-slate-50 text-slate-600' : 'diss-quiz-option transition-colors border-amber-600 bg-white text-slate-800')
+                        className: "min-h-11 px-3 py-2 rounded-lg text-xs font-bold border transition-all motion-reduce:transition-none " + (isCorrect ? 'border-green-400 bg-green-50 text-green-700' : isWrong ? 'border-red-400 bg-red-50 text-red-700' : fb ? 'border-slate-200 bg-slate-50 text-slate-600' : 'diss-quiz-option transition-colors motion-reduce:transition-none border-amber-600 bg-white text-slate-800')
 
                       }, opt.name);
 
@@ -30563,7 +30563,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                       else updMany({ quizIdx: (d.quizIdx || 0) + 1, quizFeedback: null, quizExplanation: null, quizRetry: null, selectedOrgan: null, hoveredOrgan: null });
                     },
 
-                    className: "transition-colors w-full min-h-11 mt-2 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 active:scale-[0.97]"
+                    className: "transition-colors motion-reduce:transition-none w-full min-h-11 mt-2 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 active:scale-[0.97]"
 
                   }, (!d.practicalMode && (Number(d.quizTotal) || 0) >= quizSessionLimit ? 'View assessment summary' : 'Next Question') + ' \u2192'),
 
@@ -30708,7 +30708,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
 
                   React.createElement("div", { className: "w-full h-2 bg-blue-100 rounded-full overflow-hidden" },
 
-                    React.createElement("div", { role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": progressPct, "aria-label": "Observation: structures viewed " + exploredCount + " of " + totalOrgansInSpecimen, className: "h-full rounded-full transition-all duration-500 " + (progressPct >= 100 ? 'bg-green-700' : 'bg-blue-500'), style: { width: progressPct + '%' } })
+                    React.createElement("div", { role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": progressPct, "aria-label": "Observation: structures viewed " + exploredCount + " of " + totalOrgansInSpecimen, className: "h-full rounded-full transition-all motion-reduce:transition-none duration-500 " + (progressPct >= 100 ? 'bg-green-700' : 'bg-blue-500'), style: { width: progressPct + '%' } })
 
                   ),
 

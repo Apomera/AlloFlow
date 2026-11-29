@@ -4576,7 +4576,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
               ECON_TABS.map(function (tab) {
 
-                return React.createElement('button', {
+                return React.createElement('button', { type: 'button',
 
                   key: tab.id,
 
@@ -4601,7 +4601,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     econSelectTab(tab.id, false);
                   },
 
-                  className: 'flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ' +
+                  className: 'flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
 
                     (econTab === tab.id ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-600 hover:text-slate-700')
 
@@ -4831,15 +4831,15 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                 React.createElement('div', { className: 'flex items-center gap-2' },
 
-                  econGlossaryList.length > 0 && React.createElement('button', {
+                  econGlossaryList.length > 0 && React.createElement('button', { type: 'button',
                     onClick: function () {
                       var glossaryText = econGlossaryList.map(function (g) { return g.concept + ' \u2014 ' + g.explanation; }).join('\n');
-                      try { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(value) : Promise.reject(new Error('Clipboard unavailable')); })(glossaryText)).then(function () { if (addToast) addToast(t('stem.economicslab.glossary_copied', 'Glossary copied \u2014 paste it into your notes'), 'success'); }, function () { if (addToast) addToast('Copy failed', 'error'); }); } catch (e) { if (addToast) addToast('Copy failed', 'error'); }
+                      try { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(glossaryText)).then(function () { if (addToast) addToast(t('stem.economicslab.glossary_copied', 'Glossary copied \u2014 paste it into your notes'), 'success'); }, function () { if (addToast) addToast('Copy failed', 'error'); }); } catch (e) { if (addToast) addToast('Copy failed', 'error'); }
                     },
                     className: 'text-[0.6875rem] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200 font-bold'
                   }, t('stem.economicslab.copy_glossary', '\uD83D\uDCCB Copy')),
 
-                  React.createElement('button', { onClick: function () { upd('showGlossary', false); }, className: 'text-violet-400 hover:text-violet-600 text-xs', 'aria-label': t('stem.economicslab.close_glossary', 'Close glossary') }, '\u2715')
+                  React.createElement('button', { type: 'button', onClick: function () { upd('showGlossary', false); }, className: 'text-violet-400 hover:text-violet-600 text-xs', 'aria-label': t('stem.economicslab.close_glossary', 'Close glossary') }, '\u2715')
 
                 )
 
@@ -4905,7 +4905,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                             if (isCorrect) addXP(20, 'Economics Quiz: Correct answer!');
                             if (announceToSR) announceToSR(isCorrect ? t('stem.economicslab.quiz_sr_correct', 'Correct.') : t('stem.economicslab.quiz_sr_wrong', 'Not quite. Read the explanation.'));
                           },
-                          className: 'w-full text-left p-3 rounded-xl border-2 text-xs transition-all ' +
+                          className: 'w-full text-left p-3 rounded-xl border-2 text-xs transition-all motion-reduce:transition-none ' +
                             (isAnswered && isCorrect ? 'border-green-400 bg-green-50 text-green-800' :
                               isAnswered && isSelected && !isCorrect ? 'border-red-400 bg-red-50 text-red-800' :
                                 isAnswered ? 'border-slate-400 bg-white text-slate-600' :
@@ -4952,7 +4952,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       }).catch(function () { upd('quizLoading', false); if (addToast) addToast(t('stem.economicslab.quiz_failed_offline_hint', 'Quiz generation failed — try the Challenge scenarios in the reference shelf (they work offline)'), 'error'); });
                     },
                     disabled: econBusy(d.quizLoading),
-                    className: 'py-3 px-8 rounded-xl text-sm font-bold transition-all ' + (econBusy(d.quizLoading) ? 'bg-slate-300 text-slate-600' : 'bg-rose-700 text-white hover:shadow-lg')
+                    className: 'py-3 px-8 rounded-xl text-sm font-bold transition-all motion-reduce:transition-none ' + (econBusy(d.quizLoading) ? 'bg-slate-300 text-slate-600' : 'bg-rose-700 text-white hover:shadow-lg')
                   }, econBusy(d.quizLoading) ? '⏳ Generating...' : '🎲 Generate Quiz Question')
                 );
               })()
@@ -5082,7 +5082,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   inquiry: ['Why do economists disagree so much?', 'What is stagflation?', 'Do tax cuts pay for themselves?', 'What would flip this model\'s signs?']
                 })[econTab] || ['What is inflation?', 'How do interest rates work?', 'What causes a recession?', 'What is GDP?']).map(function (q) {
 
-                  return React.createElement('button', {
+                  return React.createElement('button', { type: 'button',
 
                     key: q,
 
@@ -5129,7 +5129,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       var cls = !answered ? 'border-rose-100 bg-white hover:border-rose-400 cursor-pointer' :
                         isRight ? 'border-green-400 bg-green-50' :
                         isSelected && !isRight ? 'border-red-400 bg-red-50' : 'border-slate-200 bg-white opacity-40';
-                      return React.createElement('button', { key: oi,
+                      return React.createElement('button', { type: 'button', key: oi,
                         onClick: function() {
                           if (answered) return;
                           upd('econScenarioAnswer', oi);
@@ -5147,7 +5147,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                             if (announceToSR) announceToSR('Incorrect. Read the explanation below.');
                           }
                         },
-                        className: 'w-full text-left p-2.5 rounded-xl border-2 text-xs transition-all ' + cls,
+                        className: 'w-full text-left p-2.5 rounded-xl border-2 text-xs transition-all motion-reduce:transition-none ' + cls,
                         disabled: answered
                       },
                         React.createElement('span', { className: 'font-bold mr-1 ' + (answered && isRight ? 'text-green-800' : answered && isSelected ? 'text-red-700' : 'text-slate-400') }, (answered && isRight ? '✅ ' : answered && isSelected ? '❌ ' : '') + String.fromCharCode(65 + oi) + '.'),
@@ -5165,7 +5165,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     React.createElement('div', { className: 'rounded-xl p-2 text-[0.6875rem] bg-indigo-50 border border-indigo-200 text-indigo-700' },
                       '\uD83D\uDCDA Concept: ' + sc.concept
                     ),
-                    React.createElement('button', {
+                    React.createElement('button', { type: 'button',
                       onClick: function() {
                         upd('econScenarioIdx', (econScenarioIdx + 1) % ECON_SCENARIOS.length);
                         upd('econScenarioAnswer', -1);
@@ -5181,7 +5181,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showEconTimeline && React.createElement('div', { className: 'bg-gradient-to-r from-slate-50 to-zinc-50 rounded-xl p-4 border border-slate-400 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-slate-800' }, t('stem.economicslab.economic_history_timeline', '\uD83D\uDCC5 Economic History Timeline')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showEconTimeline ? 'true' : 'false', 'aria-label': (d.showEconTimeline ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_timeline', 'the economic timeline'),
                     onClick: function() { upd('showEconTimeline', !(d.showEconTimeline)); },
                   className: 'text-[0.6875rem] text-slate-600 hover:text-slate-700 font-bold'
@@ -5199,7 +5199,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       className: 'relative cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400'
                     },
                       React.createElement('div', { className: 'absolute -left-[23px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white bg-slate-400' }),
-                      React.createElement('div', { className: 'rounded-xl p-2.5 border transition-all ' + (isActive ? 'border-slate-400 bg-white shadow-md' : 'border-slate-100 bg-slate-50 hover:bg-white') },
+                      React.createElement('div', { className: 'rounded-xl p-2.5 border transition-all motion-reduce:transition-none ' + (isActive ? 'border-slate-400 bg-white shadow-md' : 'border-slate-100 bg-slate-50 hover:bg-white') },
                         React.createElement('div', { className: 'flex items-center gap-1.5' },
                           React.createElement('span', { className: 'text-lg' }, ev.icon),
                           React.createElement('span', { className: 'text-[0.6875rem] font-black text-amber-600 font-mono' }, ev.year),
@@ -5226,7 +5226,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showEconQuickRef && React.createElement('div', { className: 'bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-4 border border-amber-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-amber-800' }, t('stem.economicslab.quick_reference_cards', '\uD83D\uDCCB Quick Reference Cards')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showEconQuickRef ? 'true' : 'false', 'aria-label': (d.showEconQuickRef ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_quickref', 'the quick reference'),
                     onClick: function() { upd('showEconQuickRef', !(d.showEconQuickRef)); },
                   style: { color: ecoInk('#b45309') }, className: 'text-[0.6875rem] text-amber-700 hover:text-amber-800 font-bold'
@@ -5235,7 +5235,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
               d.showEconQuickRef && React.createElement('div', { className: 'grid grid-cols-2 gap-2' },
                 ECON_QUICK_REF.map(function(card, ci) {
                   return React.createElement('div', { key: ci,
-                    className: 'rounded-xl p-2.5 border bg-white hover:shadow-sm transition-all hover:scale-[1.01]',
+                    className: 'rounded-xl p-2.5 border bg-white hover:shadow-sm transition-all motion-reduce:transition-none hover:scale-[1.01]',
                     style: { borderColor: card.color + '40' }
                   },
                     React.createElement('div', { className: 'flex items-center gap-1 mb-1' },
@@ -5253,7 +5253,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showInflationCalc && React.createElement('div', { className: 'bg-gradient-to-r from-red-50 to-orange-50 rounded-xl p-4 border border-red-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-red-800' }, t('stem.economicslab.inflation_calculator', '\uD83D\uDCB2 Inflation Calculator')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showInflationCalc ? 'true' : 'false', 'aria-label': (d.showInflationCalc ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_inflation', 'the inflation calculator'),
                     onClick: function() { upd('showInflationCalc', !(d.showInflationCalc)); },
                   className: 'text-[0.6875rem] text-red-700 hover:text-red-700 font-bold'
@@ -5306,7 +5306,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showBizCycle && React.createElement('div', { className: 'bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-green-800' }, t('stem.economicslab.business_cycle', '\uD83D\uDD04 Business Cycle')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showBizCycle ? 'true' : 'false', 'aria-label': (d.showBizCycle ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_cycle', 'the business cycle'),
                     onClick: function() { upd('showBizCycle', !(d.showBizCycle)); },
                   style: { color: ecoInk('#15803d') }, className: 'text-[0.6875rem] text-green-700 hover:text-green-900 font-bold'
@@ -5319,9 +5319,9 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   BUSINESS_CYCLE_PHASES.map(function(phase, pi) {
                     var isActive = (d.bizCycleIdx || 0) === pi;
                     return React.createElement('div', { key: pi, className: 'flex items-center' },
-                      React.createElement('button', {
+                      React.createElement('button', { type: 'button',
                         onClick: function() { upd('bizCycleIdx', pi); },
-                        className: 'flex flex-col items-center px-3 py-2 rounded-xl border-2 transition-all ' + (isActive ? 'scale-110 shadow-lg' : 'hover:scale-105'),
+                        className: 'flex flex-col items-center px-3 py-2 rounded-xl border-2 transition-all motion-reduce:transition-none ' + (isActive ? 'scale-110 shadow-lg' : 'hover:scale-105'),
                         style: { borderColor: isActive ? phase.color : phase.color + '40', background: isActive ? phase.color + '15' : '#fff' }
                       },
                         React.createElement('span', { className: 'text-xl' }, phase.icon),
@@ -5365,7 +5365,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showCompoundCalc && React.createElement('div', { className: 'bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl p-4 border border-emerald-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-emerald-800' }, t('stem.economicslab.compound_interest_calculator', '\uD83D\uDCCA Compound Interest Calculator')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showCompoundCalc ? 'true' : 'false', 'aria-label': (d.showCompoundCalc ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_compound', 'the compound interest calculator'),
                     onClick: function() { upd('showCompoundCalc', !(d.showCompoundCalc)); },
                   className: 'text-[0.6875rem] text-emerald-700 hover:text-emerald-700 font-bold'
@@ -5415,7 +5415,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showBudgetRules && React.createElement('div', { className: 'bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-blue-800' }, t('stem.economicslab.budget_rules', '\uD83D\uDCB0 Budget Rules')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showBudgetRules ? 'true' : 'false', 'aria-label': (d.showBudgetRules ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_budget', 'the budget rules'),
                     onClick: function() { upd('showBudgetRules', !(d.showBudgetRules)); },
                   className: 'text-[0.6875rem] text-blue-700 hover:text-blue-900 font-bold'
@@ -5426,7 +5426,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   var isActive = (d.budgetRuleIdx || 0) === ri;
                   return React.createElement('div', { key: ri,
                     onClick: function() { upd('budgetRuleIdx', ri); },
-                        className: 'cursor-pointer rounded-xl p-3 border-2 transition-all focus:outline-none focus:ring-2 focus:ring-blue-400 ' + (isActive ? 'border-blue-400 bg-blue-50' : 'border-slate-200 bg-white hover:border-blue-300')
+                        className: 'cursor-pointer rounded-xl p-3 border-2 transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-blue-400 ' + (isActive ? 'border-blue-400 bg-blue-50' : 'border-slate-200 bg-white hover:border-blue-300')
                   },
                     React.createElement('div', { className: 'flex items-center gap-2 mb-1 rounded focus:outline-none focus:ring-2 focus:ring-blue-400', role: 'button', tabIndex: 0, 'aria-expanded': isActive ? 'true' : 'false', onKeyDown: function(e) { if (!_econKeyEventIgnored(e) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); upd('budgetRuleIdx', ri); } } },
                       React.createElement('span', { className: 'text-lg' }, rule.icon),
@@ -5469,7 +5469,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showEconSchools && React.createElement('div', { className: 'bg-gradient-to-r from-purple-50 to-fuchsia-50 rounded-xl p-4 border border-purple-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-purple-800' }, t('stem.economicslab.schools_of_economic_thought', '\uD83C\uDFDB\uFE0F Schools of Economic Thought')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showEconSchools ? 'true' : 'false', 'aria-label': (d.showEconSchools ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_schools', 'the schools of thought'),
                     onClick: function() { upd('showEconSchools', !(d.showEconSchools)); },
                   className: 'text-[0.6875rem] text-purple-700 hover:text-purple-900 font-bold'
@@ -5491,7 +5491,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     return React.createElement('div', { key: si },
                       React.createElement('div', {
                         role: 'button', tabIndex: 0, 'aria-expanded': isActive ? 'true' : 'false',
-                        className: 'grid grid-cols-4 cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-purple-400 ' + (isActive ? '' : 'hover:bg-purple-50') + (si % 2 === 0 ? ' bg-white' : ' bg-slate-50'),
+                        className: 'grid grid-cols-4 cursor-pointer transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ' + (isActive ? '' : 'hover:bg-purple-50') + (si % 2 === 0 ? ' bg-white' : ' bg-slate-50'),
                         onClick: function() { upd('econSchoolIdx', isActive ? null : si); },
                         onKeyDown: function(e) { if (!_econKeyEventIgnored(e) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); upd('econSchoolIdx', isActive ? null : si); } },
                         style: isActive ? { background: school.color + '10', borderLeft: '3px solid ' + school.color } : {}
@@ -5525,7 +5525,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showConceptLib && React.createElement('div', { className: 'bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl p-4 border border-indigo-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-indigo-800' }, '\uD83D\uDCDA Economics Concept Library (' + ECON_CONCEPTS.length + ')'),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showConceptLib ? 'true' : 'false', 'aria-label': (d.showConceptLib ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_concepts', 'the concept library'),
                     onClick: function() { upd('showConceptLib', !(d.showConceptLib)); },
                   className: 'text-[0.6875rem] text-indigo-700 hover:text-indigo-900 font-bold'
@@ -5535,9 +5535,9 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 // Category filter
                 React.createElement('div', { className: 'flex gap-1 mb-3 flex-wrap' },
                   ['all', 'fundamentals', 'micro', 'macro', 'finance', 'trade'].map(function(cat) {
-                    return React.createElement('button', { key: cat,
+                    return React.createElement('button', { type: 'button', key: cat,
                       onClick: function() { upd('econConceptFilter', cat); },
-                      className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-bold transition-all ' +
+                      className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                         ((d.econConceptFilter || 'all') === cat ? 'bg-indigo-600 text-white' : 'bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-100')
                     }, cat.charAt(0).toUpperCase() + cat.slice(1));
                   })
@@ -5547,7 +5547,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     var isActive = d.econConceptId === concept.id;
                     return React.createElement('div', { key: ci,
                       onClick: function() { upd('econConceptId', isActive ? null : concept.id); },
-                          className: 'cursor-pointer rounded-xl p-2.5 border-2 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ' + (isActive ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300')
+                          className: 'cursor-pointer rounded-xl p-2.5 border-2 transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-400 ' + (isActive ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300')
                     },
                       React.createElement('div', { className: 'flex items-center gap-1.5 mb-1 rounded focus:outline-none focus:ring-2 focus:ring-indigo-400', role: 'button', tabIndex: 0, 'aria-expanded': isActive ? 'true' : 'false', onKeyDown: function(e) { if (!_econKeyEventIgnored(e) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); upd('econConceptId', isActive ? null : concept.id); } } },
                         React.createElement('span', { className: 'text-lg' }, concept.icon),
@@ -5569,7 +5569,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showMarketStructures && React.createElement('div', { className: 'bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-4 border border-emerald-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-emerald-800' }, t('stem.economicslab.market_structures', '\uD83C\uDFEA Market Structures')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showMarketStructures ? 'true' : 'false', 'aria-label': (d.showMarketStructures ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_markets', 'the market structures'),
                     onClick: function() { upd('showMarketStructures', !(d.showMarketStructures)); },
                   className: 'text-[0.6875rem] text-emerald-700 hover:text-emerald-700 font-bold'
@@ -5597,7 +5597,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     var isActive = d.marketStructIdx === mi;
                     return React.createElement('div', { key: mi,
                       onClick: function() { upd('marketStructIdx', isActive ? null : mi); },
-                          className: 'cursor-pointer rounded-xl p-3 border-2 transition-all focus:outline-none focus:ring-2 focus:ring-slate-400 ' + (isActive ? 'scale-[1.02] shadow-md' : 'hover:scale-[1.01]'),
+                          className: 'cursor-pointer rounded-xl p-3 border-2 transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-slate-400 ' + (isActive ? 'scale-[1.02] shadow-md' : 'hover:scale-[1.01]'),
                       style: { borderColor: isActive ? ms.color : ms.color + '40', background: isActive ? ms.color + '08' : '#fff' }
                     },
                       React.createElement('div', { className: 'flex items-center gap-1 mb-1 rounded focus:outline-none focus:ring-2 focus:ring-slate-400', role: 'button', tabIndex: 0, 'aria-expanded': isActive ? 'true' : 'false', onKeyDown: function(e) { if (!_econKeyEventIgnored(e) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); upd('marketStructIdx', isActive ? null : mi); } } },
@@ -5629,7 +5629,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showGdpBreakdown && React.createElement('div', { className: 'bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl p-4 border border-amber-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-amber-800' }, t('stem.economicslab.gdp_c_i_g_x_m', '\uD83C\uDFDB\uFE0F GDP = C + I + G + (X\u2212M)')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showGdpBreakdown ? 'true' : 'false', 'aria-label': (d.showGdpBreakdown ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_gdp', 'the GDP breakdown'),
                     onClick: function() { upd('showGdpBreakdown', !(d.showGdpBreakdown)); },
                   style: { color: ecoInk('#b45309') }, className: 'text-[0.6875rem] text-amber-700 hover:text-amber-800 font-bold'
@@ -5644,7 +5644,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     return React.createElement('div', { key: comp.id, className: 'flex-1 flex flex-col items-center' },
                       React.createElement('div', { className: 'text-[0.6875rem] font-bold mb-0.5', style: { color: ecoInk(comp.color) } }, (comp.pct > 0 ? '' : '') + comp.pct + '%'),
                       React.createElement('div', {
-                        className: 'w-full rounded-t-lg transition-all',
+                        className: 'w-full rounded-t-lg transition-all motion-reduce:transition-none',
                         style: { background: comp.color, height: barH + '%', minHeight: 8, opacity: 0.8 }
                       }),
                       React.createElement('div', { className: 'text-[0.6875rem] font-bold text-slate-600 mt-1' }, comp.id),
@@ -5676,7 +5676,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showEconomists && React.createElement('div', { className: 'bg-gradient-to-r from-violet-50 to-purple-50 rounded-xl p-4 border border-violet-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-violet-800' }, t('stem.economicslab.famous_economists', '\uD83C\uDF93 Famous Economists')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showEconomists ? 'true' : 'false', 'aria-label': (d.showEconomists ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_people', 'the famous economists'),
                     onClick: function() { upd('showEconomists', !(d.showEconomists)); },
                   className: 'text-[0.6875rem] text-violet-700 hover:text-violet-900 font-bold'
@@ -5687,7 +5687,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   var isActive = d.economistIdx === ei;
                   return React.createElement('div', { key: ei,
                     onClick: function() { upd('economistIdx', isActive ? null : ei); },
-                        className: 'cursor-pointer rounded-xl p-2.5 border-2 transition-all focus:outline-none focus:ring-2 focus:ring-violet-400 ' + (isActive ? 'border-violet-400 bg-violet-50' : 'border-slate-200 bg-white hover:border-violet-300')
+                        className: 'cursor-pointer rounded-xl p-2.5 border-2 transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-violet-400 ' + (isActive ? 'border-violet-400 bg-violet-50' : 'border-slate-200 bg-white hover:border-violet-300')
                   },
                     React.createElement('div', { className: 'flex items-center gap-2 rounded focus:outline-none focus:ring-2 focus:ring-violet-400', role: 'button', tabIndex: 0, 'aria-expanded': isActive ? 'true' : 'false', onKeyDown: function(e) { if (!_econKeyEventIgnored(e) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); upd('economistIdx', isActive ? null : ei); } } },
                       React.createElement('span', { className: 'text-xl' }, econ.icon),
@@ -5719,7 +5719,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
             d.showIndicators && React.createElement('div', { className: 'bg-gradient-to-r from-cyan-50 to-sky-50 rounded-xl p-4 border border-cyan-200 mb-4' },
               React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                 React.createElement('h4', { className: 'text-sm font-bold text-cyan-800' }, '\uD83D\uDCCA Key Economic Indicators (' + ECONOMIC_INDICATORS.length + ')'),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-expanded': d.showIndicators ? 'true' : 'false', 'aria-label': (d.showIndicators ? t('stem.economicslab.ref_hide', 'Hide') : t('stem.economicslab.ref_show', 'Show')) + ' ' + t('stem.economicslab.ref_name_indicators', 'the economic indicators'),
                     onClick: function() { upd('showIndicators', !(d.showIndicators)); },
                   className: 'text-[0.6875rem] text-cyan-700 hover:text-cyan-900 font-bold'
@@ -6179,7 +6179,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
               ),
 
-              React.createElement('button', {
+              React.createElement('button', { type: 'button',
                 onClick: function () { upd('sdDemandShift', 0); upd('sdSupplyShift', 0); upd('sdPriceFloor', 0); upd('sdPriceCeiling', 0); upd('sdTax', 0); upd('sdProbe', null); upd('sdDemSlope', 0.8); upd('sdSupSlope', 0.8); updMany({ sdExt: 0, sdShowRevenue: false, sdMonopoly: false }); if (announceToSR) announceToSR('Supply and demand graph reset to defaults.'); },
                 className: 'mt-3 mb-2 w-full py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-400'
               }, t('stem.economicslab.reset_graph', '♻ Reset Graph')),
@@ -6267,7 +6267,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 var ready = !!curve && (!needD || dDir) && (!needS || sDir) && !!pGuess && !!qGuess;
                 var setDet = function (patch) { upd('sdDet', Object.assign({}, det, { caseId: cs.id, idx: idx }, patch)); };
                 var choice = function (key, label, on, onClick, disabled) {
-                  return React.createElement('button', { key: key, type: 'button', 'aria-pressed': on ? 'true' : 'false', disabled: !!disabled, onClick: onClick, className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all ' + (on ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-700 border-slate-300 hover:border-teal-500') }, label);
+                  return React.createElement('button', { key: key, type: 'button', 'aria-pressed': on ? 'true' : 'false', disabled: !!disabled, onClick: onClick, className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' + (on ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-700 border-slate-300 hover:border-teal-500') }, label);
                 };
                 var dirRow = function (which, val, setKey) {
                   return React.createElement('div', { className: 'flex items-center gap-1 flex-wrap', role: 'group', 'aria-label': which + ' ' + t('stem.economicslab.det_direction', 'direction') },
@@ -6476,7 +6476,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       }).catch(function () { fromDeck(); if (addToast) addToast(t('stem.economicslab.scenario_fallback', 'AI scenario failed, so here is one from the built-in deck.'), 'info'); });
                     },
                     disabled: econBusy(d.sdLoading),
-                    className: 'w-full py-3 rounded-xl text-xs font-bold transition-all ' + (econBusy(d.sdLoading) ? 'bg-slate-300 text-slate-600' : 'bg-violet-700 text-white hover:shadow-lg')
+                    className: 'w-full py-3 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none ' + (econBusy(d.sdLoading) ? 'bg-slate-300 text-slate-600' : 'bg-violet-700 text-white hover:shadow-lg')
                   }, econBusy(d.sdLoading) ? '⏳ Generating...' : '🎲 Generate Random Scenario'));
               })()
 
@@ -6637,7 +6637,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                         econStr(pfEvent.lesson, 400)))),
                   React.createElement('div', { className: 'grid gap-2' },
                     pfEvent.choices.map(function (choice, ci) {
-                      return React.createElement('button', { key: ci, type: 'button', onClick: function () { pfChoose(choice); }, className: 'w-full text-left p-3 rounded-xl border-2 border-indigo-100 hover:border-indigo-400 bg-white hover:bg-indigo-50 transition-all text-xs group' },
+                      return React.createElement('button', { key: ci, type: 'button', onClick: function () { pfChoose(choice); }, className: 'w-full text-left p-3 rounded-xl border-2 border-indigo-100 hover:border-indigo-400 bg-white hover:bg-indigo-50 transition-all motion-reduce:transition-none text-xs group' },
                         React.createElement('div', { className: 'font-bold text-slate-700 group-hover:text-indigo-700' }, econStr(choice.label, 120)),
                         React.createElement('div', { className: 'mt-0.5 flex gap-3 flex-wrap text-[0.6875rem]' },
                           pfEffectChips(pfEvent.source === 'deck' ? choice.effect : E.sanitizeAiLifeEffect(choice.effect)).map(function (c, k) { return React.createElement('span', { key: k, className: c.cls }, c.text); })));
@@ -6658,7 +6658,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   type: 'button',
                   onClick: pfNextYear,
                   disabled: econBusy(d.pfLoading),
-                  className: 'w-full py-4 rounded-2xl text-sm font-bold shadow-lg transition-all ' + (econBusy(d.pfLoading) ? 'bg-slate-300 text-slate-600' : 'bg-indigo-700 text-white hover:bg-indigo-800 hover:shadow-xl')
+                  className: 'w-full py-4 rounded-2xl text-sm font-bold shadow-lg transition-all motion-reduce:transition-none ' + (econBusy(d.pfLoading) ? 'bg-slate-300 text-slate-600' : 'bg-indigo-700 text-white hover:bg-indigo-800 hover:shadow-xl')
                 }, econBusy(d.pfLoading) ? '⏳ ' + t('stem.economicslab.generating_event', 'Generating life event...') : '✨ ' + t('stem.economicslab.next_year', 'Next Year') + ' (' + t('stem.economicslab.age_label', 'age') + ' ' + (pfAge + 1) + ')')),
 
                 // Stats bar
@@ -6789,7 +6789,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                           updMany({ pfHousing: sw.patch.housing, pfCash: sw.patch.cash, pfEquity: sw.patch.equity });
                           if (sw.sold > 0 && addToast) addToast(t('stem.economicslab.sold_home', 'You sold your home: equity after 6% selling costs =') + ' ' + econFmt(sw.sold), 'info');
                         },
-                        className: 'flex-1 p-2 rounded-lg text-center transition-all border-2 ' + (pfLife.housing === hh.id ? 'border-orange-400 bg-orange-100' : 'border-slate-200 bg-white hover:border-orange-600')
+                        className: 'flex-1 p-2 rounded-lg text-center transition-all motion-reduce:transition-none border-2 ' + (pfLife.housing === hh.id ? 'border-orange-400 bg-orange-100' : 'border-slate-200 bg-white hover:border-orange-600')
                       },
                         React.createElement('div', { className: 'text-[0.6875rem] font-bold text-slate-700' }, hh.label),
                         React.createElement('div', { className: 'text-[0.6875rem] text-slate-600' }, hh.desc),
@@ -6818,7 +6818,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       return React.createElement('button', {
                         key: type, type: 'button', 'aria-pressed': pfLife.investType === short ? 'true' : 'false',
                         onClick: function () { upd('pfInvestType', short); },
-                        className: 'flex-1 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all ' + (pfLife.investType === short ? 'bg-green-700 text-white shadow-sm' : 'bg-white text-slate-600 border border-green-200 hover:border-green-400')
+                        className: 'flex-1 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (pfLife.investType === short ? 'bg-green-700 text-white shadow-sm' : 'bg-white text-slate-600 border border-green-200 hover:border-green-400')
                       }, type);
                     })),
                   pfLife.investPct > 0 && !pfLife.investType && React.createElement('div', { className: 'mt-2 text-[0.6875rem] text-amber-800' }, t('stem.economicslab.pick_invest_type', 'Pick a mix above. Until you do, new money is invested Balanced (60/40).')),
@@ -7044,7 +7044,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       return React.createElement('button', {
                         key: c.ticker, type: 'button', 'aria-pressed': c === co ? 'true' : 'false',
                         onClick: function () { upd('smSelected', ci); },
-                        className: 'flex-1 py-2 px-2 rounded-lg text-xs font-bold transition-all border-2 ' + (c === co ? 'text-white shadow-md' : 'bg-slate-50 text-slate-700 border-slate-200'),
+                        className: 'flex-1 py-2 px-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border-2 ' + (c === co ? 'text-white shadow-md' : 'bg-slate-50 text-slate-700 border-slate-200'),
                         style: c === co ? { background: ecoBarBg(typeof c.color === 'string' ? c.color : '#3b82f6'), borderColor: ecoBarBg(typeof c.color === 'string' ? c.color : '#3b82f6') } : {}
                       }, c.ticker + ' $' + c.price.toFixed(0) + ' ' + (up ? '▲' : '▼'));
                     })),
@@ -7222,7 +7222,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                 var ivCard = function (openKey, title, content) {
                   return React.createElement('div', { className: 'mt-2 bg-slate-50 rounded-xl border border-slate-400 p-3' },
-                    React.createElement('button', {
+                    React.createElement('button', { type: 'button',
                       onClick: function () { upd(openKey, !d[openKey]); },
                       'aria-expanded': !!d[openKey],
                       className: 'w-full flex items-center justify-between text-left text-sm font-bold text-slate-800 bg-transparent border-0 p-0'
@@ -7261,7 +7261,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       React.createElement('div', { className: 'flex gap-1 flex-wrap' },
                         qq.opts.map(function (op, oi) {
                           var sel = d['paQ' + qi] === oi;
-                          return React.createElement('button', {
+                          return React.createElement('button', { type: 'button',
                             key: 'pao' + oi,
                             'aria-pressed': sel,
                             onClick: function () {
@@ -7273,14 +7273,14 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                                 if (addToast) addToast('🧭 ' + t('stem.economicslab.iv_profile_unlocked', 'Investor profile unlocked!'), 'success');
                               }
                             },
-                            className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all ' + (sel ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-300')
+                            className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' + (sel ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-300')
                           }, op);
                         })));
                   }),
                   paDone && React.createElement('div', { className: 'bg-indigo-50 border border-indigo-200 rounded-lg p-2 mb-2 text-[0.6875rem] text-indigo-800' },
                     React.createElement('span', { className: 'font-bold' }, t('stem.economicslab.iv_pa_suggested', 'Suggested mix') + ': ' + paProfile.name + ' — '),
                     paProfile.stocks + '% ' + t('stem.economicslab.iv_stocks', 'stocks') + ' / ' + paProfile.bonds + '% ' + t('stem.economicslab.iv_bonds', 'bonds') + ' / ' + (100 - paProfile.stocks - paProfile.bonds) + '% ' + t('stem.economicslab.iv_cash', 'cash'),
-                    React.createElement('button', {
+                    React.createElement('button', { type: 'button',
                       onClick: function () { upd('paStocks', paProfile.stocks); upd('paBonds', paProfile.bonds); },
                       className: 'ml-2 px-2 py-0.5 rounded bg-indigo-600 text-white text-[0.625rem] font-bold border-0'
                     }, t('stem.economicslab.iv_pa_apply', 'Apply'))),
@@ -7442,11 +7442,11 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     React.createElement('div', { className: 'flex gap-1 mb-2', role: 'group', 'aria-label': t('stem.economicslab.iv_mc_mode_aria', 'Simulation mode') },
                       [{ id: 'grow', label: t('stem.economicslab.iv_mc_mode_grow', '🌱 Growing') }, { id: 'retire', label: t('stem.economicslab.iv_mc_mode_retire', '🏖️ Retiring') }].map(function (mm) {
                         var msel = mcMode === mm.id;
-                        return React.createElement('button', {
+                        return React.createElement('button', { type: 'button',
                           key: mm.id,
                           'aria-pressed': msel,
                           onClick: function () { upd('mcMode', mm.id); },
-                          className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition-all ' + (msel ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-600 border-slate-300')
+                          className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' + (msel ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-600 border-slate-300')
                         }, mm.label);
                       })),
                     React.createElement('div', { className: 'grid grid-cols-2 gap-2 mb-2 items-center' },
@@ -7459,7 +7459,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                             React.createElement('input', { type: 'range', min: 0, max: 5000, step: 250, value: mcContrib, 'aria-label': t('stem.economicslab.iv_mc_contrib_aria', 'Yearly contribution'), onChange: function (e) { upd('mcContrib', +e.target.value); }, className: 'w-full' })),
                       React.createElement('label', { className: 'text-[0.6875rem] text-slate-600 font-bold' }, t('stem.economicslab.iv_mc_fee', 'Fund fee') + ': ' + mcFee.toFixed(2) + '%/yr',
                         React.createElement('input', { type: 'range', min: 0, max: 1.5, step: 0.05, value: mcFee, 'aria-label': t('stem.economicslab.iv_mc_fee_aria', 'Yearly fund fee percent'), onChange: function (e) { upd('mcFee', +e.target.value); }, className: 'w-full' })),
-                      React.createElement('button', {
+                      React.createElement('button', { type: 'button',
                         onClick: function () { upd('mcSeed', (d.mcSeed || 1) + 1); if (announceToSR) announceToSR(t('stem.economicslab.iv_mc_rerolled', 'New simulation run generated.')); },
                         className: 'px-3 py-2 rounded-xl text-xs font-bold bg-purple-100 text-purple-700 border border-purple-200'
                       }, t('stem.economicslab.iv_mc_reroll', '🎲 Re-roll 200 futures'))),
@@ -7570,7 +7570,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     E.BIZ_TEMPLATES.map(function (tpl) {
                       return React.createElement('button', {
                         key: tpl.id, type: 'button', onClick: function () { launch(tpl); },
-                        className: 'text-left p-3 rounded-xl border-2 border-amber-200 bg-white hover:border-amber-500 hover:bg-amber-50 transition-all'
+                        className: 'text-left p-3 rounded-xl border-2 border-amber-200 bg-white hover:border-amber-500 hover:bg-amber-50 transition-all motion-reduce:transition-none'
                       },
                         React.createElement('div', { className: 'flex items-center gap-2' },
                           React.createElement('span', { className: 'text-2xl', 'aria-hidden': 'true' }, tpl.emoji),
@@ -7818,12 +7818,12 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                         econStr(ev.lesson, 400)))),
                   React.createElement('div', { className: 'grid gap-2' },
                     evChoices.map(function (c, ci) {
-                      return React.createElement('button', { key: ci, type: 'button', onClick: function () { chooseEvent(c); }, className: 'w-full text-left p-3 rounded-xl border-2 border-purple-100 hover:border-purple-400 bg-white hover:bg-purple-50 transition-all text-xs' },
+                      return React.createElement('button', { key: ci, type: 'button', onClick: function () { chooseEvent(c); }, className: 'w-full text-left p-3 rounded-xl border-2 border-purple-100 hover:border-purple-400 bg-white hover:bg-purple-50 transition-all motion-reduce:transition-none text-xs' },
                         React.createElement('div', { className: 'font-bold text-slate-700' }, econStr(c.label, 120)),
                         React.createElement('div', { className: 'mt-0.5 flex gap-3 flex-wrap text-[0.6875rem]' }, bizChips(effOf(c)).map(function (ch, k) { return React.createElement('span', { key: k, className: ch.cls }, ch.text); })));
                     }))
                 ) : React.createElement('div', { className: 'flex gap-2 mb-3' },
-                  React.createElement('button', { type: 'button', onClick: function () { runDays(1); }, className: 'flex-1 py-4 rounded-2xl text-sm font-bold shadow-lg transition-all bg-purple-700 text-white hover:bg-purple-800' }, '☀️ ' + t('stem.economicslab.open_for_business', 'Open for Business!') + ' (Day ' + enDay + ')'),
+                  React.createElement('button', { type: 'button', onClick: function () { runDays(1); }, className: 'flex-1 py-4 rounded-2xl text-sm font-bold shadow-lg transition-all motion-reduce:transition-none bg-purple-700 text-white hover:bg-purple-800' }, '☀️ ' + t('stem.economicslab.open_for_business', 'Open for Business!') + ' (Day ' + enDay + ')'),
                   React.createElement('button', { type: 'button', onClick: function () { runDays(5); }, className: 'py-4 px-4 rounded-2xl text-xs font-bold bg-purple-100 text-purple-900 border border-purple-300' }, t('stem.economicslab.run_5_days', '⏩ Run 5 days'))),
 
                 econAI && React.createElement('div', { className: 'flex items-center gap-2 flex-wrap mb-3', role: 'group', 'aria-label': t('stem.economicslab.biz_event_source', 'Where business events come from') },
@@ -8025,7 +8025,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                             updMany({ macroGDP: s0.gdp, macroInflation: s0.inf, macroUnemployment: s0.unemp, macroInterest: s0.rate, macroTrade: s0.trade, macroYear: s0.year, macroHistory: [], macroReport: null, macroSpend: 0, macroTax: 0, macroGoal: null, macroAutopilot: false, macroMission: { id: m.id, results: [] } });
                             if (announceToSR) announceToSR(t('stem.economicslab.mission_started', 'Mission started:') + ' ' + (txt.title || m.id) + '. ' + (txt.brief || ''));
                           },
-                          className: 'text-left p-2 rounded-lg border bg-white hover:border-indigo-400 transition-all ' + (won ? 'border-green-300' : 'border-indigo-100')
+                          className: 'text-left p-2 rounded-lg border bg-white hover:border-indigo-400 transition-all motion-reduce:transition-none ' + (won ? 'border-green-300' : 'border-indigo-100')
                         },
                           React.createElement('div', { className: 'text-xs font-bold text-slate-800' }, (won ? '✅ ' : '') + m.icon + ' ' + (txt.title || m.id)),
                           React.createElement('div', { className: 'text-[0.6875rem] text-slate-600' }, txt.brief || ''));
@@ -8116,9 +8116,9 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       t('stem.economicslab.deficit_note', '\uD83D\uDCDA Spending more while taxing less = deficit spending. It stimulates now, but the debt is a claim on future taxpayers.'))
                   )
                 ),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   onClick: advanceYear,
-                  className: 'w-full py-4 rounded-2xl text-sm font-bold shadow-lg mb-3 transition-all bg-red-700 text-white hover:bg-red-800 hover:shadow-xl'
+                  className: 'w-full py-4 rounded-2xl text-sm font-bold shadow-lg mb-3 transition-all motion-reduce:transition-none bg-red-700 text-white hover:bg-red-800 hover:shadow-xl'
                 }, t('stem.economicslab.advance_year', '\uD83D\uDCC5 Advance One Year (') + macroYear + ' \u2192 ' + (macroYear + 1) + ')'),
                 d.macroReport && typeof d.macroReport === 'object' && React.createElement('div', { className: 'bg-gradient-to-br from-slate-50 to-zinc-50 rounded-xl p-4 border border-slate-400 mb-3', role: 'status' },
                   React.createElement('h4', { className: 'text-sm font-bold text-slate-800 mb-2' }, t('stem.economicslab.year_report', '\uD83D\uDCCB Year ') + econStr(d.macroReport.year, 6) + t('stem.economicslab.year_report_2', ' in Review')),
@@ -8132,7 +8132,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                       return React.createElement('p', { key: li2, className: 'text-[0.6875rem] text-slate-600 leading-relaxed m-0' }, econStr(ln, 400));
                     }))
                 ),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   onClick: function () { updMany({ macroGDP: 2.1, macroInflation: 3.2, macroInterest: 5.25, macroUnemployment: 3.8, macroTrade: -0.5, macroYear: 2025, macroHistory: [], macroReport: null, macroSpend: 0, macroTax: 0, macroMission: null }); if (addToast) addToast(t('stem.economicslab.economy_reset', '\u267B Economy reset to 2025 baseline'), 'info'); },
                   className: 'w-full py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-400 mb-2'
                 }, t('stem.economicslab.reset_economy', '\u267B Reset Economy')),
@@ -8386,18 +8386,18 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   )
                 ),
                 React.createElement('div', { className: 'flex gap-2 mb-2' },
-                  React.createElement('button', { onClick: function() {
+                  React.createElement('button', { type: 'button', onClick: function() {
                     var t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     setIQ({ log: iq.log.concat([{ t: t, tx: iq.taxCut, sp: iq.govSpend, r: iq.rateChange, tr: iq.tariff, gdp: dGDP.toFixed(2), inf: dInflation.toFixed(2), state: sm.label }]) });
                   }, className: 'flex-1 px-2 py-1 rounded text-[0.625rem] font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, t('stem.economicslab.log_this_policy_mix', '\uD83D\uDCCB Log this policy mix')),
-                  React.createElement('button', { onClick: function() { setIQ({ taxCut: 0, govSpend: 0, rateChange: 0, tariff: 0 }); }, className: 'px-2 py-1 rounded text-[0.625rem]', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.economicslab.reset', 'Reset'))
+                  React.createElement('button', { type: 'button', onClick: function() { setIQ({ taxCut: 0, govSpend: 0, rateChange: 0, tariff: 0 }); }, className: 'px-2 py-1 rounded text-[0.625rem]', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.economicslab.reset', 'Reset'))
                 ),
                 iq.log.length > 0 && React.createElement('div', { className: 'p-1.5 rounded text-[0.5625rem] font-mono mb-2', style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
                   iq.log.slice(-5).map(function(e, i) { return React.createElement('div', { key: i }, e.t + '  ' + e.state + ' \u00B7 tx' + e.tx + ' sp' + e.sp + ' r' + e.r + ' tar' + e.tr + ' \u2192 gdp' + e.gdp + ' inf' + e.inf); })
                 ),
                 React.createElement('label', { htmlFor: 'econ-iq-hypothesis', className: 'block text-[0.625rem] font-bold opacity-85 mb-1' }, t('stem.economicslab.your_hypothesis_which_lever_has_the_mo', 'Your hypothesis (which lever has the most disagreement among economists in real life? Why?)')),
                 React.createElement('textarea', { id: 'econ-iq-hypothesis', value: iq.hypothesis, onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, rows: 2, placeholder: t('stem.economicslab.e_g_tariffs_hit_prices_fast_but_the_gd', 'e.g., tariffs hit prices fast but the GDP effect depends on retaliation...'), className: 'w-full p-1.5 rounded text-[0.625rem] mb-2', style: { background: '#0a0a1a', border: '1px solid ' + sm.border, color: '#e8f0f5', resize: 'vertical' } }),
-                !iq.stuckRevealed && React.createElement('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded text-[0.625rem] font-bold mb-2', style: { background: '#0a0a1a', color: sm.color, border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.economicslab.i_m_stuck_show_open_questions', "\uD83E\uDD14 I'm stuck \u2014 show open questions")),
+                !iq.stuckRevealed && React.createElement('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded text-[0.625rem] font-bold mb-2', style: { background: '#0a0a1a', color: sm.color, border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.economicslab.i_m_stuck_show_open_questions', "\uD83E\uDD14 I'm stuck \u2014 show open questions")),
                 iq.stuckRevealed && React.createElement('div', { className: 'p-2 rounded text-[0.625rem] mb-2', style: { background: '#0a0a1a', border: '1px dashed ' + sm.border, lineHeight: 1.5 } },
                   React.createElement('div', { className: 'font-bold mb-1', style: { color: ecoInk(sm.color) } }, t('stem.economicslab.open_questions_no_answer_key', 'Open questions (no answer key)')),
                   React.createElement('ul', { className: 'pl-4 m-0' },

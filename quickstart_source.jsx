@@ -1005,7 +1005,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
           if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
           scrollTimerRef.current = setTimeout(() => {
               scrollTimerRef.current = null;
-              if (mountedRef.current && standardsListRef.current) standardsListRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              if (mountedRef.current && standardsListRef.current) standardsListRef.current.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
           }, 100);
       } catch (e) {
           if (!mountedRef.current || !wizardOpenRef.current || epoch !== goalEpochRef.current) return;

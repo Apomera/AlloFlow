@@ -30,6 +30,7 @@
 <script src="packet_vocab_builder.js" defer></script>
 <script src="packets-print-cards.js" defer></script>
 <script src="packets_word_starters.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
 <script src="packets-vocab.js" defer></script>
 </head>
 <body>
@@ -46,6 +47,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html" aria-current="page">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -53,9 +56,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -66,6 +69,7 @@
         <a href="packets-compile.html">Compile Activity</a>
         <a href="packets-present-export.html">Present &amp; print</a>
         <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -110,6 +114,7 @@
   <div class="wrap wrap-narrow">
     <h1>Make vocabulary practice</h1>
     <p class="scope">Questions about what the words of a unit mean. Practice with feedback, or a short check.</p>
+    <p class="standards-tag">Practices CCSS L.4–L.6 (vocabulary acquisition and use by grade).</p>
 
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
@@ -260,7 +265,7 @@
           <span class="hint" id="diagrams-hint">Adds built-in diagrams for science, math, geography and reading words when the everyday picture set has none.</span>
         </div>
         <div class="block">
-          <p class="hint" id="custom-pic-hint">Add or replace a picture for any word in your list with an image from this device (PNG, JPEG, GIF, WebP or SVG — resized on this device). Pictures are shared with My words on this device.</p>
+          <p class="hint" id="custom-pic-hint">Add, draw, crop, or replace a picture for any word in your list on this device (PNG, JPEG, GIF, WebP or SVG — resized on this device). Pictures are shared with My words on this device.</p>
           <input type="file" id="f-custom-pic" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden aria-label="Choose a picture from this device">
           <p id="custom-pic-said" class="hint" role="status"></p>
           <div id="custom-pic-rows" class="v-rows"></div>
@@ -306,6 +311,10 @@
           </div>
           <span class="hint" id="code-line" role="status"></span>
         </div>
+        <div class="block">
+          <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint"> <span>Allow Read Aloud accommodation in Check mode</span></label>
+          <span class="hint" id="check-read-aloud-hint">Off by default in Check mode. Turn this on when a student's plan calls for spoken questions and choices; the file logs this accommodation in its results.</span>
+        </div>
       </div>
 
       <details class="more" id="more">
@@ -338,6 +347,9 @@
         <p class="row paper-row">
           <button type="button" class="btn btn-small" id="print-cards" hidden>Print word cards</button>
           <button type="button" class="btn btn-small" id="print-worksheet" hidden>Print vocabulary worksheet</button>
+          <button type="button" class="btn btn-small" id="print-frayer" hidden>Frayer Model sheets (.html)</button>
+          <button type="button" class="btn btn-small" id="download-frayer-docx" hidden>Frayer Model (.docx)</button>
+          <button type="button" class="btn btn-small" id="print-flashcards" hidden>2-sided study flashcards (.html)</button>
           <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
           <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
           <a class="btn btn-small" id="open-present-export" href="packets-present-export.html#from-vocab" target="_blank" rel="noopener">Present &amp; print word cards <span class="sr-only">(opens in a new tab)</span></a>
@@ -345,6 +357,17 @@
         </p>
         <p class="hint" id="bundle-hint">The classroom bundle (.zip) packages the interactive file, scaffolded, independent, and answer-key worksheets (HTML and editable Word .docx), cut-out word cards (.docx), and the offline audio player when recordings are ready.</p>
       </div>
+
+      <details class="batch" id="station-bilingual-fold">
+        <summary>Shared-device Station Mode &amp; home-language bridge</summary>
+        <div class="batch-body">
+          <div class="block">
+            <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared-Device Station Mode</span></label>
+            <span class="hint" id="station-mode-hint">15-student encrypted QR deck for shared classroom iPads/Chromebooks — clears between students with zero browser storage.</span>
+          </div>
+          <div class="block" id="bilingual-langs"></div>
+        </div>
+      </details>
 
       <details class="batch" id="batch">
         <summary>Put student code names in the file</summary>

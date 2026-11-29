@@ -18,7 +18,9 @@ const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src '
 // 2026-11-14 (T1/makers2): packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added for reopen & batch .zip.
 // 2026-11-17: packets_check_directions.js added: the recordings of the directions of the two checks for the youngest students.
 // 2026-11-25 (Wave 42): packets_docx.js added for offline Word (.docx) export while preserving packets-check.js's zero-script-injection invariant.
-const SCRIPTS = ['packets-page.js', 'psychometric_math_probes.js', 'word_sounds_take_home_loader.js', 'packet_check_builder.js', 'packets_check_directions.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_docx.js', 'packets-check.js'];
+// 2026-11-26 (Wave 52): psychometric_literacy_probes.js and psychometric_probes.js added for printable Literacy CBM Examiner Sheets (NWF, LNF, RAN, ORF).
+// 2026-11-26 (Wave 57): packets_station_bilingual.js added for Shared-Device Station Mode on Math Check.
+const SCRIPTS = ['packets-page.js', 'psychometric_math_probes.js', 'psychometric_literacy_probes.js', 'psychometric_probes.js', 'word_sounds_take_home_loader.js', 'packet_check_builder.js', 'packets_check_directions.js', 'packets_station_bilingual.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_docx.js', 'packets-check.js'];
 // Said on every page that makes or shows a check, word for word.
 const WHAT_A_CHECK_IS = 'A check to see how a student is doing. It is not for a grade and it is not a standardized test.';
 const PROOF_LINE = 'This page runs without AI. No account. Nothing you choose leaves your device.';
@@ -145,25 +147,27 @@ describe('the page as files', () => {
     expect(read(PAGE)).not.toMatch(/shared\.css|site\.js|lucide|fonts\.g|unpkg|promo/i);
     const source = read(SCRIPT);
     expect(source).not.toMatch(/fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\beval\s*\(|new\s+Function|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|\bcaches\b|indexedDB|sessionStorage/);
-    // 2026-11-14 (T1/makers2): takeHanded() reads location.hash === '#open-file' and clears only that hash via replaceState;
+    // 2026-11-14 (T1/makers2) & 2026-11-28: takeHanded() reads location.hash for '#open-file' or '#import-draft' and clears only that hash via replaceState;
     // nothing typed can end up in a link or in the history.
     const addrLines = source.split('\n').filter((l) => !l.trim().startsWith('//') && /\blocation\b|\bhistory\b|pushState|replaceState|searchParams/.test(l));
     expect(addrLines).toEqual([
-      "    if (!reopenKit || !handoff || typeof handoff.take !== 'function' || window.location.hash !== handoff.HASH) return;",
+      "    var hash = window.location.hash;",
       "    try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}",
     ]);
     // It makes nothing that loads: the only elements it creates are text, the choices, the Preview Restore button (2026-11-19 Wave 4B), the sheets of the paper copy, and
     // the link that hands over the file.
     const made = new Set([...source.matchAll(/\b(?:el|createElement)\('(\w+)'/g)].map((m) => m[1]));
-    expect([...made].sort()).toEqual(['a', 'button', 'dd', 'dt', 'input', 'label', 'li', 'ol', 'p', 'section', 'span']);
+    expect([...made].sort()).toEqual(['a', 'button', 'dd', 'dt', 'input', 'label', 'li', 'ol', 'option', 'p', 'section', 'span']);
     expect(source.match(/createElement\(/g)).toHaveLength(2);
     expect(source).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\.src\s*=|setAttribute\('(?:src|action|srcset)'/);
     // 2026-11-19 (Wave 2B): sets href only for the preview page blob (initial build + instant 1-line code-name patch) and the reopen-page link to another maker on this site.
     expect(source.match(/setAttribute\('href'[^)]*\)/g)).toEqual(["setAttribute('href', TRY_PAGE + '#' + fileUrl)", "setAttribute('href', TRY_PAGE + '#' + fileUrl)", "setAttribute('href', page.href)"]);
     expect(source.match(/\.href\s*=[^;]*;/g)).toEqual(['.href = url;']);
-    // The one thing it keeps is one key in this browser.
+    // The one thing it keeps is one key in this browser; it may also read shared UDL defaults (read-only).
     expect(source.match(/localStorage\.\w+\([^)]*/g)).toEqual(['localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, check: state.check, grades: state.grades, version: state.version,\n        problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip }',
-      "localStorage.getItem(STORE_KEY", 'localStorage.removeItem(STORE_KEY']);
+      'localStorage.getItem(SHARED_UDL_KEY',
+      'localStorage.getItem(STORE_KEY', 'localStorage.removeItem(STORE_KEY']);
+    expect(source).not.toMatch(/localStorage\.(?:setItem|removeItem)\(\s*SHARED_UDL_KEY\b/);
     expect(source).toContain("var STORE_KEY = '" + KEY + "';");
     // The problem sets come from the globals the app's own file sets, under the names the builder asks for.
     const bankScript = read('psychometric_math_probes.js');
@@ -290,7 +294,7 @@ describe('the page as files', () => {
   it('shows three steps on one page, the proof line above them, and one quiet closed block about the page', () => {
     const doc = parse(PAGE);
     const main = doc.querySelector('main .wrap');
-    expect([...main.children].filter((node) => node.matches('section, details')).map((node) => node.id)).toEqual(['step-1', 'step-2', 'step-3', 'about-page']);
+    expect([...main.children].filter((node) => node.matches('section, details')).map((node) => node.id)).toEqual(['step-1', 'step-2', 'step-3', 'literacy-cbm-sheets', 'about-page']);
     expect([...doc.querySelectorAll('.step-tab')].map((tab) => squash(tab.textContent))).toEqual(['1Step 1: Which check', '2Step 2: Grade and version', '3Step 3: Make the file']);
     expect([...doc.querySelectorAll('section.sheet h2')].map((heading) => heading.textContent)).toEqual(['Which check', 'Grade and version', 'Make the file']);
     expect(main.lastElementChild.id).toBe('about-page');
@@ -354,22 +358,27 @@ describe('the page as files', () => {
     const files = new Set([PAGE, ...[...doc.querySelectorAll('link[href], script[src]')].map((node) => node.getAttribute('href') || node.getAttribute('src'))]);
     // 2026-11-17: 15 with packets_check_directions.js.
     // 2026-11-25 (Wave 42): 16 with packets_docx.js for offline Word (.docx) export.
-    expect(files.size).toBe(16);
+    // 2026-11-26 (Wave 52): 18 with psychometric_literacy_probes.js and psychometric_probes.js for printable Literacy CBM Examiner Sheets.
+    // 2026-11-26 (Wave 57): 19 with packets_station_bilingual.js for Shared-Device Station Mode.
+    expect(files.size).toBe(19);
     expect(doc.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(3);
-    expect(squash(doc.querySelector('details.proof').textContent)).toContain('This page loads sixteen files, all from this site: the page itself, three stylesheets (one is only for printing), eleven scripts and the icon in the browser tab.');
+    expect(squash(doc.querySelector('details.proof').textContent)).toContain('This page loads nineteen files, all from this site: the page itself, three stylesheets (one is only for printing), fourteen scripts and the icon in the browser tab.');
     const megabytes = SCRIPTS.reduce((sum, file) => sum + statSync(file).size, 0) / 1e6;
     // Re-pinned 2026-11-12 from about 0.5 MB: the loader carries Hear all and the two picture activities of vocabulary files.
     // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 1 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 2 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
     // Re-pinned 2026-11-21: preview-only nav token bridge (+7.3 KB) on top of prior loader/builder growth (~1.32 MB).
     // Re-pinned 2026-11-22 (Show my teacher): deskside conferencing fold + coded check focus box (~1.39 MB).
     // Re-pinned 2026-11-25 (Wave 42) from 1.52: packets_docx.js (+163 KB) added statically for offline .docx export (~1.71 MB across 11 scripts).
-    expect(megabytes).toBeLessThan(1.80);
+    // Re-pinned 2026-11-26 (Wave 52): +psychometric_literacy_probes.js (12 KB), psychometric_probes.js (59 KB), and Wave A/B loader/docx growth (~1.94 MB across 13 scripts).
+    // Re-pinned 2026-11-26 (Wave 53/54): +CBM Live Examiner Scorer and Literacy CBM 2-page / RTI MTSS DOCX builders (~2.05 MB across 13 scripts, still "about 2 MB").
+    // Re-pinned 2026-11-27 (Help Ladder Sections 1-4 + Read-Along comprehension ladder + timed-check ceiling notice): ~2.31 MB across 14 scripts.
+    expect(megabytes).toBeLessThan(2.45);
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),
@@ -390,7 +399,9 @@ describe('the page as files', () => {
     // 2026-11-19 (Waves 5-7): ~212 KB / ~304 KB after player parity/a11y upgrades.
     // 2026-11-21: ~221 KB / ~311 KB after preview-only nav capability (+5.8 KB).
     // 2026-11-22 (Show my teacher): ~229 KB / ~319 KB after deskside conferencing fold + coded check focus box.
-    sizes.forEach((bytes, i) => expect(Math.abs(bytes - (i < 15 ? 295000 : 200000)), i + ': ' + bytes + ' bytes').toBeLessThan(35000));
+    // 2026-11-26 (Wave A/52): ~247 KB / ~334 KB after shared local-only readAloud & check accommodation logging in loader.
+    // 2026-11-27 (Help Ladder Sections 2-4): ~267 KB / ~357 KB after help-ladder runtime and theme-aware CSS in loader.
+    sizes.forEach((bytes, i) => expect(Math.abs(bytes - (i < 15 ? 295000 : 200000)), i + ': ' + bytes + ' bytes').toBeLessThan(75000));
   });
 });
 
@@ -674,7 +685,9 @@ describe('a ready check, from the choice to a file that runs', () => {
       // 2026-11-19 (Waves 5-7): ~212 KB / ~304 KB after player parity/a11y upgrades.
       // 2026-11-21: ~221 KB / ~311 KB after preview-only nav capability (+5.8 KB).
       // 2026-11-22 (Show my teacher): ~229 KB / ~319 KB after deskside conferencing fold + coded check focus box.
-      expect(Math.abs(bytes - (id === 'quantity_discrimination' || id === 'missing_number' ? 295000 : 200000))).toBeLessThan(35000);
+      // 2026-11-26 (Wave A/52): ~247 KB / ~334 KB after shared local-only readAloud & check accommodation logging in loader.
+      // 2026-11-27 (Help Ladder Sections 2-4): ~267 KB / ~357 KB after help-ladder runtime and theme-aware CSS in loader.
+      expect(Math.abs(bytes - (id === 'quantity_discrimination' || id === 'missing_number' ? 295000 : 200000))).toBeLessThan(75000);
       const size = Math.round(bytes / 1000) + ' KB';
       const time = minutes(data.timeLimit).replace(/^./, (c) => c.toUpperCase());
       // What there is to answer has the check's own word: "questions" for Quantity Discrimination, "problems" for the others.
@@ -859,14 +872,14 @@ describe('my own problems', () => {
     page.dom.window.close();
   });
 
-  it('a division has to come out even, however it is written', async () => {
+  it('a division has to come out even by default, however it is written (until #f-remainders is checked)', async () => {
     const page = openPage();
     const divide = String.fromCharCode(0xF7);
     await page.own('8/2, 7/2');
-    expect(page.typed()).toEqual([[true, '8 ' + divide + ' 2', 'Ready. The answer is 4.'], [false, '7/2', '7 ' + divide + ' 2 has a remainder. Use a division that comes out even.']]);
-    // The builder's sentence also names a choice this page does not offer; the page leaves that part out.
+    expect(page.$('f-remainders').checked).toBe(false);
+    expect(page.typed()).toEqual([[true, '8 ' + divide + ' 2', 'Ready. The answer is 4.'], [false, '7/2', '7 ' + divide + ' 2 has a remainder. Use a division that comes out even, or allow remainders.']]);
     expect(() => PC.lessonFromMathProblems({ problems: PC.parseProblems('7/2') })).toThrow('Problem 1: 7 ' + divide + ' 2 has a remainder. Use a division that comes out even, or allow remainders.');
-    expect(read(SCRIPT)).not.toContain('allowRemainders');
+    expect(read(SCRIPT)).toContain('allowRemainders: false');
     page.$('next-2').click();
     expect(page.seen('step-2')).toBe(true);
     expect(page.$('step-2-problem').textContent).toBe('1 problem cannot be used. Change it or take it out to go on.');
@@ -875,7 +888,7 @@ describe('my own problems', () => {
     for (const typed of ['7 / 2 = 3', '7 ' + divide + ' 2 = 3', '7:2']) {
       page.set('f-problems', typed);
       await page.until(() => page.typed().length === 1 && page.typed()[0][1] === typed, typed);
-      expect(page.typed()[0], typed).toEqual([false, typed, '7 ' + divide + ' 2 has a remainder. Use a division that comes out even.']);
+      expect(page.typed()[0], typed).toEqual([false, typed, '7 ' + divide + ' 2 has a remainder. Use a division that comes out even, or allow remainders.']);
       page.$('next-2').click();
       expect(page.seen('step-2') && page.files.length === 0, typed).toBe(true);
     }
@@ -1278,14 +1291,17 @@ describe('the paper copy', () => {
     expect(paper.querySelector('.paper-keep').textContent).toBe('For the teacher. Keep this page away from the student.');
     // 2026-11-14 (T1/makers2): paper copy uses "Practice. These do not count." and step 3 now holds title, code name and batch .zip inputs.
     expect([...paper.querySelectorAll('h3')].map((node) => node.textContent)).toEqual(['Practice. These do not count.', 'Start when your teacher says.', 'How to give it', 'How to score it: the same way the file does', 'Answers']);
-    // Paper copy + Word (.docx) export buttons beside saving the file (Wave 42 adds #download-docx).
+    // Paper copy + Word (.docx) export + classroom bundle (.zip) buttons beside saving the file (Wave 42 adds #download-docx; Wave 57 adds #download-bundle).
     const actions = doc.getElementById('save').parentNode;
-    expect([...actions.querySelectorAll('button, a')].map((node) => node.id)).toEqual(['back-3', 'try', 'print', 'download-docx', 'save']);
+    expect([...actions.querySelectorAll('button, a')].map((node) => node.id)).toEqual(['back-3', 'try', 'print', 'download-docx', 'download-bundle', 'save']);
     const button = doc.getElementById('print');
     expect([button.textContent, button.className, button.hidden, button.getAttribute('aria-describedby')]).toEqual(['Print a paper copy', 'btn', true, 'print-note']);
     expect(doc.getElementById('print-note').textContent).toBe('For a student with no device: the same problems in the same order, on paper. The answers and how to score them are on a teacher page, on a sheet of its own.');
     // 2026-11-25 (Wave 45): #check-docx-options adds #f-docx-density and #f-docx-key inside step-3.
-    expect([...doc.getElementById('step-3').querySelectorAll('input, select, textarea')].map((n) => n.id)).toEqual(['f-title', 'f-docx-density', 'f-docx-key', 'f-batch-names', 'batch-file', 'f-batch-rotate']);
+    // 2026-11-26 (Wave 51): #f-docx-page-size added for Letter/A4 browser print and .docx parity.
+    // 2026-11-26 (Wave 55): #f-math-print-font added for browser print and .docx font parity.
+    // 2026-11-26 (Wave 57): #f-station-mode added inside #station-mode-fold for Shared-Device Station Mode.
+    expect([...doc.getElementById('step-3').querySelectorAll('input, select, textarea')].map((n) => n.id)).toEqual(['f-title', 'f-docx-density', 'f-docx-page-size', 'f-math-print-font', 'f-docx-key', 'f-station-mode', 'f-batch-names', 'batch-file', 'f-batch-rotate']);
 
     // Everything in the print stylesheet is for print: the screen is untouched.
     const css = read(PRINT_CSS);

@@ -259,6 +259,8 @@ Highlights include the **Growth Mindset Workshop** (Brain Science, Reframe Engin
 
 ## 🔐 Privacy & FERPA-Aligned Deployment
 
+**AlloFlow doesn't keep student work or records on its servers.** Optional teacher feedback and choices-only technical problem reports go to AlloFlow's private intake worker with 14-day expiry; community lesson/translation/PD/plugin submissions stage privately for review. See [docs/DATA_PRIVACY_POSTURE.md](./docs/DATA_PRIVACY_POSTURE.md).
+
 AlloFlow is designed so schools can keep student data inside the browser, teacher device, or school-controlled infrastructure. Cloud use is explicit and deployment-dependent.
 
 | Principle | Implementation |
@@ -418,7 +420,7 @@ Contributions are welcome — especially new STEM/SEL tools, accessibility impro
 
 ## 📄 License & Credits
 
-**AGPL v3** — free and open source under a strong copyleft license, supporting educational technology as a public good.
+**AGPL v3 (`AGPL-3.0-or-later`)** — free and open source under a strong copyleft license, supporting educational technology as a public good. See [LICENSE](./LICENSE) for the verbatim GNU AGPL v3 text and [NOTICE.md](./NOTICE.md) for the project copyright and SPDX notice.
 
 © 2026 Aaron Pomeranz, PsyD
 

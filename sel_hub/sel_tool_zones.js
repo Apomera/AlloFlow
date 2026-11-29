@@ -33974,7 +33974,8 @@ var CULTURAL_ZONE_ADAPTATIONS = [
         s.textContent = [
           '@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }',
           '@keyframes scaleIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }',
-          '@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }'
+          '@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }',
+          '@media (prefers-reduced-motion: reduce) { [data-sel-zones], [data-sel-zones] *, .sel-zones-root, .sel-zones-root * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'
         ].join('\n');
         document.head.appendChild(s);
         return function() { var el = document.getElementById('sel-zones-keyframes'); if (el) el.remove(); };
@@ -36718,11 +36719,69 @@ if (activeTab === 'parent') {
 
       // ── Final Render ──
       // ══════════════════════════════════════════════════════════
-      return h('div', { style: { minHeight: '100%', background: hc ? '#000000' : undefined } },
+      var _znBuildSummary = function() {
+        var logs = Array.isArray(d.checkInLog) ? d.checkInLog : [];
+        var lines = [
+          'Zones of Regulation — My Summary',
+          'Current tab: ' + activeTab + (d.selectedZone ? (' | Selected zone: ' + d.selectedZone) : ''),
+          'Saved check-ins: ' + logs.length
+        ];
+        if (d.checkInNote && String(d.checkInNote).trim()) lines.push('Current note: ' + String(d.checkInNote).trim());
+        if (logs.length) {
+          lines.push('', 'RECENT CHECK-INS:');
+          logs.slice(-8).reverse().forEach(function(item) {
+            var when = item.timestamp ? new Date(item.timestamp).toLocaleDateString() : '';
+            lines.push('- ' + (when ? (when + ': ') : '') + (item.zone || 'zone') + (item.intensity != null ? (' (intensity ' + item.intensity + ')') : '') + (item.note ? (' — ' + String(item.note).trim()) : ''));
+          });
+        }
+        return lines.join('\n');
+      };
+      var _znSpeak = function() {
+        var clean = _znBuildSummary().replace(/\s+/g, ' ').trim();
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            addToast('Audio is muted in top bar', 'info');
+            return;
+          }
+        } catch (_) {}
+        if (typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _znCopy = function() {
+        var body = _znBuildSummary();
+        var okFn = function() { addToast('Zones summary copied to clipboard', 'success'); announceToSR('Zones summary copied to clipboard.'); };
+        var errFn = function() { addToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _znDownload = function() {
+        try {
+          var blob = new Blob([_znBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-zones-summary.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          addToast('Downloaded sel-zones-summary.txt', 'success');
+          announceToSR('Zones summary downloaded.');
+        } catch (_) { addToast('Could not download file', 'warning'); }
+      };
+      var _znUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _zoBd('#475569'), background: _zoBg('#1e293b'), color: _zoFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+      return h('div', { 'data-sel-zones': 'true', style: { minHeight: '100%', background: hc ? '#000000' : undefined } },
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('zones', h, ctx) : null),
         reCheckBanner,
         tabBar,
         heroBand,
+        h('div', { role: 'group', 'aria-label': 'Read aloud and export summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+          h('button', { type: 'button', onClick: _znSpeak, style: _znUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _znCopy, style: _znUdlBtn }, '📋 Copy summary'),
+          h('button', { type: 'button', onClick: _znDownload, style: _znUdlBtn }, '⬇ Download .txt')
+        ),
         h('div', { id: 'zones-tab-panel', role: 'tabpanel', 'aria-labelledby': 'zones-tab-' + activeTab },
           zoneCommandPanel(),
           badgePopup,

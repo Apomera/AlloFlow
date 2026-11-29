@@ -3690,6 +3690,7 @@ const PhonemeVoicePackEditor = ({ onClose, t, focusKey }) => {
     const keepSeq = !!(opts && opts.keepSeq);
     stopPreviewPlayback(!keepSeq);
     if (!src) return null;
+    if (typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted)) return null;
     try {
       const a = new Audio(src);
       audioElRef.current = a;
@@ -5547,6 +5548,10 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
     }
   };
   const preview = async (indices, original = false) => {
+    if (typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute))) {
+      setStatus(tr("word_sounds.app_sound_muted", "App sound is muted. Unmute sound to hear recordings."));
+      return;
+    }
     ownPlayback();
     const token = epoch.current;
     setBusy(true);
@@ -5829,6 +5834,10 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
     if (wordSoundsSyllableEditorPlayback?.owner === audioRef) wordSoundsSyllableEditorPlayback = null;
   }, [word, language]);
   const hearWord = async () => {
+    if (typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute))) {
+      setNotice(tr("word_sounds.app_sound_muted", "App sound is muted. Unmute sound to hear recordings."));
+      return;
+    }
     wordSoundsSyllableEditorPlayback?.stop();
     const epoch = ++previewEpoch.current;
     const contextKey = draftKey;
@@ -7418,7 +7427,7 @@ const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, c
     setTimeout(() => {
       const list = setupDialogRef.current?.querySelector("[data-ws-lesson-activities]");
       if (list) {
-        if (typeof list.scrollIntoView === "function") list.scrollIntoView({ block: "start", behavior: "smooth" });
+        if (typeof list.scrollIntoView === "function") list.scrollIntoView({ block: "start", behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         list.querySelector('input[type="checkbox"]')?.focus();
       }
     }, 0);
@@ -7428,7 +7437,7 @@ const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, c
     setTimeout(() => {
       const box = setupDialogRef.current?.querySelector("[data-ws-my-words]");
       if (box) {
-        box.scrollIntoView({ block: "center", behavior: "smooth" });
+        box.scrollIntoView({ block: "center", behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         box.focus();
       }
     }, 0);

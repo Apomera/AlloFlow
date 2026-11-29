@@ -4615,7 +4615,8 @@ function vsPcmToWav(pcmBytes, sampleRate) {
             txRespond({ ok: false, copied: !!copied, message: copied ? 'Transcript copied. Paste it into AlloFlow Source to generate supports.' : 'Transcript ready, but AlloFlow has no transcript receiver in this view.' });
           };
           try {
-            if (navigator.clipboard && navigator.clipboard.writeText && txText) navigator.clipboard.writeText(txText).then(function () { txDone(true); }, function () { txDone(false); });
+            if (txText && typeof window !== 'undefined' && typeof window.alloCopyText === 'function') Promise.resolve(window.alloCopyText(txText)).then(function (ok) { txDone(ok !== false); }, function () { txDone(false); });
+            else if (navigator.clipboard && navigator.clipboard.writeText && txText) navigator.clipboard.writeText(txText).then(function () { txDone(true); }, function () { txDone(false); });
             else txDone(false);
           } catch (_) { txDone(false); }
         }
@@ -5076,7 +5077,8 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       var text = JSON.stringify(ref, null, 2);
       var done = function () { addToast(T('video_studio.ref_copied', 'Pack reference copied — paste it wherever the resource lives. The video bytes stay in the downloaded file.'), 'success'); };
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); }
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(done, done); }
+        else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); }
         else {
           var previous = document.activeElement;
           var ta = document.createElement('textarea');
@@ -5226,6 +5228,14 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         return;
       }
       try {
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+          Promise.resolve(window.alloCopyText(resource.text || '')).then(function (ok) {
+            addToast(ok !== false ? T('video_studio.transcript_copied', 'Transcript copied. Paste it into AlloFlow Source to generate supports.') : T('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), ok !== false ? 'success' : 'error');
+          }, function () {
+            addToast(T('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
+          });
+          return;
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(resource.text || '').then(function () {
             addToast(T('video_studio.transcript_copied', 'Transcript copied. Paste it into AlloFlow Source to generate supports.'), 'success');

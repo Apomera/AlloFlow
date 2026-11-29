@@ -776,8 +776,8 @@ describe('Wave 4 Specialized Adapters', () => {
       lesson: PC.lessonFromMathProblems({ title: 'Facts', problems: PC.parseProblems('7+8,12-5,9+6'), timeLimitS: 120 }),
       loader,
     }).html;
-    expect(Buffer.byteLength(mcHtml, 'utf8')).// Re-pinned 2026-11-23 from 225000 (already 225,764 B before today, 229,607 B after the read-along and start-screen fixes).
-      toBeLessThan(232000);
+    // Re-pinned 2026-11-26 (Wave K) from 232000 (248,346 B): Waves A–J added Switch auto-scan, Audio speed (0.75x), Keyboard shortcuts, and Read Aloud to the shared packet shell.
+    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(258000);
     expect(MP.lessonFromMathPractice({ loader, mode: 'ccc', factSet: 'mul-7' }).blocks[0].activity).toBe('math_ccc');
   });
 });

@@ -108,6 +108,25 @@ function directionsResultShape(shape, x, y, radius) {
   }
 }
 
+const DIRECTIONS_RESULT_A11Y_CSS_ID = 'allo-directions-result-a11y-css';
+function _ensureDirectionsResultA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(DIRECTIONS_RESULT_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = DIRECTIONS_RESULT_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-directions-result="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }',
+    '[data-directions-result="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-directions-result="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-directions-result="true"], [data-directions-result="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function DirectionsResultView({
   t,
   title,
@@ -279,6 +298,7 @@ function DirectionsResultView({
   };
   if (typeof React.useEffect === 'function') {
     React.useEffect(() => {
+      _ensureDirectionsResultA11yCss();
       mountedRef.current = true;
       return () => {
         mountedRef.current = false;
@@ -358,7 +378,7 @@ function DirectionsResultView({
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-4">
+    <div data-directions-result="true" className="max-w-2xl mx-auto p-4">
       <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-5">
         <div className="flex items-center gap-2 mb-3 flex-wrap">
           <ClipboardList size={20} className="text-amber-600" aria-hidden="true" />
@@ -614,6 +634,7 @@ function DirectionsResultView({
                 aria-valuenow={doneCount}
                 aria-valuemin={0}
                 aria-valuemax={goalTotal}
+                aria-valuetext={`${doneCount} of ${goalTotal} (${goalProgressPct}%)`}
                 className="mb-3 h-2 w-full overflow-hidden rounded-full bg-slate-200"
               >
                 <div

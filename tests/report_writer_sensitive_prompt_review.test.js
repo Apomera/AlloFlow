@@ -275,7 +275,9 @@ describe('Report Writer panel integration', () => {
   });
 
   it('creates the gate lazily and clears a pending request when a new report uses the same code name', async () => {
-    const createGate = vi.spyOn(redaction, 'createSensitivePromptGate');
+    // 2026-11-27: IdentifierRedaction is Object.freeze()'d; wrap the module export instead of vi.spyOn on a frozen property.
+    const createGate = vi.fn((...args) => redaction.createSensitivePromptGate(...args));
+    window.AlloModules.IdentifierRedaction = { ...redaction, createSensitivePromptGate: createGate };
     const ui = await mount();
     expect(createGate).not.toHaveBeenCalled();
     await ui.request();

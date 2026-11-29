@@ -232,7 +232,10 @@
       React.useEffect(function () {
         function onMsg(ev) { if (_onMsgRef.current) _onMsgRef.current(ev); }
         window.addEventListener('message', onMsg);
-        return function () { window.removeEventListener('message', onMsg); };
+        return function () {
+          window.removeEventListener('message', onMsg);
+          stopSimSpeech();
+        };
       }, []);
 
       function openShelf(overrideSlug) {
@@ -260,6 +263,69 @@
         if (typeof setStemLabTool !== 'function') return;
         setStemLabTool(null);
         if (announceToSR) announceToSR(t('stem.simShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
+      }
+
+      function stopSimSpeech() {
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      function speakSimText(text) {
+        if (!text) return;
+        stopSimSpeech();
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          if (announceToSR) announceToSR(text);
+          return;
+        }
+        try {
+          if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+            return;
+          }
+        } catch (_) {}
+        if (announceToSR) announceToSR(text);
+      }
+      function buildShelfSummary() {
+        return [
+          'Sim Shelf — Inquiry Session Summary',
+          'Selected starter: ' + selectedStarter.label + ' (' + selectedStarter.domain + ', ' + selectedStarter.grades + ')',
+          'Inquiry cue: ' + selectedStarter.cue,
+          'Progress: Opened ' + openedCount + ' | Predicted ' + predictedCount + ' | Debriefed ' + debriefCount,
+          'Protocol: 1. Predict first -> 2. Explore simulation -> 3. Explain & compare with your prediction.'
+        ].join('\n') + '\n';
+      }
+      function copyShelfSummary() {
+        var text = buildShelfSummary();
+        var done = function (ok) {
+          var msg = ok ? t('stem.simShelf.summary_copied', 'Inquiry summary copied to clipboard.') : t('stem.simShelf.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
+          if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+          if (announceToSR) announceToSR(msg);
+        };
+        try {
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function (r) { done(r !== false); }, function () { done(false); });
+        } catch (_) { done(false); }
+      }
+      function downloadShelfSummary() {
+        var ok = false;
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+            var blob = new Blob([buildShelfSummary()], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'sim-shelf-summary.txt';
+            a.rel = 'noopener';
+            if (document.body) document.body.appendChild(a);
+            a.click();
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+            ok = true;
+          }
+        } catch (_) {}
+        var msg = ok ? t('stem.simShelf.summary_downloaded', 'Inquiry summary downloaded.') : t('stem.simShelf.summary_download_failed', 'Download unavailable in this browser.');
+        if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+        if (announceToSR) announceToSR(msg);
       }
 
       // Theme palette — WCAG 2.2 AA (>=4.5:1 text, >=3:1 controls) in Light, Dark, High-Contrast
@@ -542,12 +608,20 @@
                 }, item.label);
               })
             ),
-            h('p', {
-              className: 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed',
+            h('div', {
+              className: 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed flex flex-wrap items-center justify-between gap-2',
               style: { backgroundColor: pal.subBg, color: pal.ink, border: '1px solid ' + pal.subBorder }
             },
-              h('strong', { style: { color: pal.accentText } }, selectedStarter.label + ': '),
-              selectedStarter.cue
+              h('p', { className: 'm-0 flex-1 min-w-[200px]' },
+                h('strong', { style: { color: pal.accentText } }, selectedStarter.label + ': '),
+                selectedStarter.cue
+              ),
+              h('button', {
+                type: 'button',
+                onClick: function () { speakSimText(selectedStarter.label + ', ' + selectedStarter.domain + ', ' + selectedStarter.grades + '. ' + selectedStarter.cue); },
+                className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none shrink-0',
+                style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
+              }, '🔊 ' + t('stem.simShelf.listen_cue', 'Listen'))
             )
           ),
 
@@ -582,6 +656,20 @@
                 style: { width: 9, height: 9, borderRadius: '50%', backgroundColor: statusMeta.dot, flexShrink: 0, display: 'inline-block' }
               }),
               h('span', null, statusMeta.text)
+            ),
+            h('div', { className: 'flex flex-wrap gap-2' },
+              h('button', {
+                type: 'button',
+                onClick: copyShelfSummary,
+                className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none',
+                style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
+              }, '📋 ' + t('stem.simShelf.copy_summary', 'Copy summary')),
+              h('button', {
+                type: 'button',
+                onClick: downloadShelfSummary,
+                className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none',
+                style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
+              }, '⬇ ' + t('stem.simShelf.download_summary', 'Download .txt'))
             )
           ),
 

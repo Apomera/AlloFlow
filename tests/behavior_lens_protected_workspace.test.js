@@ -231,7 +231,7 @@ describe('BehaviorLens protected operation adapters', () => {
   });
 
   it('requires approved AI, preserves arguments, and rejects results from a previous epoch', async () => {
-    const start = source.indexOf('    function useProtectedBehaviorLensTransport(');
+    const start = source.indexOf('    function blAiUsable(');
     const end = source.indexOf('    function getBehaviorLensWorkspaceRuntime()', start);
     const useTransport = new Function('React', source.slice(start, end) + '\nreturn useProtectedBehaviorLensTransport;')({ useMemo: factory => factory() });
     protection.unlock();

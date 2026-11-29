@@ -14782,7 +14782,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       var pick = pickable[Math.floor(Math.random() * pickable.length)];
                       openHubSection(pick.id);
                     },
-                    className: 'px-4 py-2 rounded-lg text-sm font-bold bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 transition-all',
+                    className: 'px-4 py-2 rounded-lg text-sm font-bold bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 transition-all motion-reduce:transition-none',
                     style: { minHeight: '44px' },
                     'aria-label': __alloT('stem.raptorhunt.jump_to_a_random_section', 'Jump to a random section')
                   }, __alloT('stem.raptorhunt.surprise_me_random_section', '🎰 Surprise me — random section'))
@@ -14831,9 +14831,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Quick CTA cards
           h('div', { className: 'rh-quick-grid' },
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { openHubSection('hunt'); },
-              className: 'rh-quick-card rh-quick-card-primary text-left p-4 rounded-xl bg-gradient-to-br from-red-900/40 to-orange-900/40 border border-red-700/40 hover:border-red-500/70 transition-all',
+              className: 'rh-quick-card rh-quick-card-primary text-left p-4 rounded-xl bg-gradient-to-br from-red-900/40 to-orange-900/40 border border-red-700/40 hover:border-red-500/70 transition-all motion-reduce:transition-none',
               'aria-label': __alloT('stem.raptorhunt.launch_3d_hunt_simulator', 'Launch 3D Hunt Simulator')
             },
               h('span', { className: 'rh-quick-number', 'aria-hidden': 'true' }, '01'),
@@ -14842,9 +14842,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'text-xs text-red-100/80 mt-1 pr-6' }, __alloT('stem.raptorhunt.third_person_3d_stoop_sim_wasd_to_fly_', 'Third-person 3D stoop sim. WASD to fly, Shift to dive, Space to pull up, F to strike. Species-specific physics.')),
               h('span', { className: 'rh-quick-arrow', 'aria-hidden': 'true' }, '→')
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { openHubSection('roster'); },
-              className: 'rh-quick-card text-left p-4 rounded-xl bg-gradient-to-br from-amber-900/40 to-yellow-900/40 border border-amber-700/40 hover:border-amber-500/70 transition-all',
+              className: 'rh-quick-card text-left p-4 rounded-xl bg-gradient-to-br from-amber-900/40 to-yellow-900/40 border border-amber-700/40 hover:border-amber-500/70 transition-all motion-reduce:transition-none',
               'aria-label': __alloT('stem.raptorhunt.browse_species_roster', 'Browse Species Roster')
             },
               h('span', { className: 'rh-quick-number', 'aria-hidden': 'true' }, '02'),
@@ -14853,9 +14853,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'text-xs text-amber-100/80 mt-1 pr-6' }, 'Compare ' + speciesCount + ' species by mass, talon force, vision, habitat, and hunting style.'),
               h('span', { className: 'rh-quick-arrow', 'aria-hidden': 'true' }, '→')
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { openHubSection('talons'); },
-              className: 'rh-quick-card text-left p-4 rounded-xl bg-gradient-to-br from-orange-900/40 to-red-900/40 border border-orange-700/40 hover:border-orange-500/70 transition-all',
+              className: 'rh-quick-card text-left p-4 rounded-xl bg-gradient-to-br from-orange-900/40 to-red-900/40 border border-orange-700/40 hover:border-orange-500/70 transition-all motion-reduce:transition-none',
               'aria-label': __alloT('stem.raptorhunt.talon_mechanics_2', 'Talon Mechanics')
             },
               h('span', { className: 'rh-quick-number', 'aria-hidden': 'true' }, '03'),
@@ -14879,10 +14879,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 { id: 'fieldid', icon: '🔍', label: __alloT('stem.raptorhunt.field_id_2', 'Field ID') },
                 { id: 'resources', icon: '📚', label: __alloT('stem.raptorhunt.resources_2', 'Resources') }
               ].map(function(t) {
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   onClick: function() { openHubSection(t.id); },
-                  className: 'text-left p-3 rounded-lg bg-slate-800/50 border border-slate-700/50 hover:bg-slate-700/50 hover:border-amber-600/40 transition-all active:scale-[0.97]',
+                  className: 'text-left p-3 rounded-lg bg-slate-800/50 border border-slate-700/50 hover:bg-slate-700/50 hover:border-amber-600/40 transition-all motion-reduce:transition-none active:scale-[0.97]',
                   'aria-label': t.label
                 },
                   h('div', { className: 'text-xl mb-1' }, t.icon),
@@ -14926,12 +14926,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { className: 'text-sm text-amber-100/90 leading-relaxed mb-3' }, todayChallenge.prompt),
                   // Action buttons
                   !revealed && h('div', { className: 'flex gap-2 flex-wrap' },
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() { setRH({ challengeRevealed: daySeed }); rhAnnounce(__alloT('stem.raptorhunt.sr_answer_revealed', 'Answer revealed')); },
-                      className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-700 text-amber-100 hover:bg-purple-600 active:scale-[0.97]',
+                      className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-700 text-amber-100 hover:bg-purple-600 active:scale-[0.97]',
                       'aria-label': __alloT('stem.raptorhunt.show_answer', 'Show answer')
                     }, __alloT('stem.raptorhunt.show_answer_2', '👁 Show Answer')),
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() {
                         setRH(function(cur) {
                           var visited = Object.assign({}, cur.visited || {});
@@ -14947,7 +14947,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   revealed && h('div', { className: 'bg-emerald-900/30 border border-emerald-700/40 rounded-lg p-3' },
                     h('div', { className: 'text-xs font-bold text-emerald-300 mb-1' }, __alloT('stem.raptorhunt.answer', '✓ Answer')),
                     h('div', { className: 'text-xs text-emerald-100/90 leading-relaxed mb-2' }, todayChallenge.answer),
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() {
                         setRH(function(cur) {
                           var visited = Object.assign({}, cur.visited || {});
@@ -14955,7 +14955,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           return Object.assign({}, cur, { activeSection: todayChallenge.jumpTo, visited: visited });
                         });
                       },
-                      className: 'transition-colors text-xs text-cyan-300 hover:text-cyan-200 underline',
+                      className: 'transition-colors motion-reduce:transition-none text-xs text-cyan-300 hover:text-cyan-200 underline',
                       'aria-label': __alloT('stem.raptorhunt.jump_to_relevant_section_2', 'Jump to relevant section')
                     }, __alloT('stem.raptorhunt.read_more_in_the_relevant_section', '↗ Read more in the relevant section'))
                   )
@@ -14986,7 +14986,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 unique.map(function(sid) {
                   var sec = SECTIONS.filter(function(x) { return x.id === sid; })[0];
                   if (!sec) return null;
-                  return h('button', { key: sid,
+                  return h('button', { type: 'button', key: sid,
                     onClick: function() {
                       setRH(function(cur) {
                         var visited = Object.assign({}, cur.visited || {});
@@ -14997,7 +14997,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         return Object.assign({}, cur, { activeSection: sid, visited: visited, recentlyViewed: newRecent });
                       });
                     },
-                    className: 'transition-colors px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 hover:bg-slate-700 border border-slate-700 active:scale-[0.97]',
+                    className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 hover:bg-slate-700 border border-slate-700 active:scale-[0.97]',
                     'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_jump_back_to', 'Jump back to {value1}'), { value1: sec.label })}, sec.icon + ' ' + sec.label);
                 })
               )
@@ -15151,7 +15151,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         var sec = SECTIONS.filter(function(x) { return x.id === sid; })[0];
                         if (!sec) return null;
                         var seen = (visited[sid] || 0) > 0;
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: sid,
                           onClick: function() {
                             setRH(function(cur) {
@@ -15161,9 +15161,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             });
                           },
                           'aria-label': (seen ? __alloFill(__alloT('stem.raptorhunt.a11y_go_to_visited', 'Go to {label} (visited)'), { label: sec.label }) : __alloFill(__alloT('stem.raptorhunt.a11y_go_to_not_yet_visited', 'Go to {label} (not yet visited)'), { label: sec.label })),
-                          className: 'flex items-center gap-1 px-2 py-1 rounded text-xs transition-all ' + (seen
-                            ? 'transition-colors bg-emerald-900/40 text-emerald-200 border border-emerald-700/50 hover:bg-emerald-800/50 active:scale-[0.97]'
-                            : 'transition-colors bg-slate-800/60 text-slate-300 border border-slate-700 hover:bg-slate-700/60 hover:text-slate-200 active:scale-[0.97]')
+                          className: 'flex items-center gap-1 px-2 py-1 rounded text-xs transition-all motion-reduce:transition-none ' + (seen
+                            ? 'transition-colors motion-reduce:transition-none bg-emerald-900/40 text-emerald-200 border border-emerald-700/50 hover:bg-emerald-800/50 active:scale-[0.97]'
+                            : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-slate-300 border border-slate-700 hover:bg-slate-700/60 hover:text-slate-200 active:scale-[0.97]')
                         },
                           h('span', null, seen ? '✓' : '○'),
                           h('span', null, sec.icon),
@@ -15176,7 +15176,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               // Reset link
               visitedCount > 0 && h('div', { className: 'text-right mt-2' },
-                h('button', {
+                h('button', { type: 'button',
                   // Fails CLOSED: with no dialog service the visit history is
                   // kept. There is no toast channel in this tool, so rhAnnounce
                   // (the live region, line 134) carries the explanation rather
@@ -15194,7 +15194,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     } catch (e) { rhAnnounce(unavailable); return; }
                     if (ok) { setRH({ visited: {} }); rhAnnounce(__alloT('stem.raptorhunt.sr_visit_history_reset', 'Visit history reset.')); }
                   },
-                  className: 'transition-colors text-xs text-slate-500 hover:text-amber-300 italic underline',
+                  className: 'transition-colors motion-reduce:transition-none text-xs text-slate-500 hover:text-amber-300 italic underline',
                   'aria-label': __alloT('stem.raptorhunt.reset_visit_history', 'Reset visit history')
                 }, __alloT('stem.raptorhunt.reset_progress', 'Reset progress'))
               )
@@ -15255,7 +15255,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var active = rosterSort === key;
           var arrow = active ? (rosterDir === 'asc' ? ' ↑' : ' ↓') : '';
           return h('th', {
-            className: 'pb-2 px-2 text-left cursor-pointer ' + (active ? 'text-amber-300 font-bold' : 'transition-colors text-slate-400 hover:text-slate-200'),
+            className: 'pb-2 px-2 text-left cursor-pointer ' + (active ? 'text-amber-300 font-bold' : 'transition-colors motion-reduce:transition-none text-slate-400 hover:text-slate-200'),
             scope: 'col',
             'aria-sort': active ? (rosterDir === 'asc' ? 'ascending' : 'descending') : 'none',
             'aria-label': (active ? (rosterDir === 'asc' ? __alloFill(__alloT('stem.raptorhunt.a11y_sorted_ascending', '{label} (sorted ascending)'), { label: label }) : __alloFill(__alloT('stem.raptorhunt.a11y_sorted_descending', '{label} (sorted descending)'), { label: label })) : label + '')
@@ -15273,12 +15273,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ['cards', 'table', 'duel'].map(function(v) {
                 var active = rosterView === v;
                 var labels = { cards: '🎴 Cards', table: '📊 Compare', duel: '🆚 Duel' };
-                return h('button', {
+                return h('button', { type: 'button',
                   key: v,
                   onClick: function() { setRosterView(v); },
-                  className: 'px-3 py-1 rounded text-xs font-bold transition-all ' + (active
+                  className: 'px-3 py-1 rounded text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                     ? 'bg-gradient-to-r from-amber-700 to-orange-700 text-white'
-                    : 'transition-colors text-slate-300 hover:text-amber-200'),
+                    : 'transition-colors motion-reduce:transition-none text-slate-300 hover:text-amber-200'),
                   'aria-label': v === 'cards' ? __alloT('stem.raptorhunt.a11y_show_as_cards', 'Show as cards') : v === 'table' ? __alloT('stem.raptorhunt.a11y_show_as_comparison_table', 'Show as comparison table') : __alloT('stem.raptorhunt.a11y_2_species_side_by_side_duel', '2-species side-by-side duel'),
                   'aria-pressed': active
                 }, labels[v]);
@@ -15403,14 +15403,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })(),
               // Activate buttons
               h('div', { className: 'flex gap-2 justify-center' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { setRH({ selectedSpecies: duelA }); rhAnnounce(spA.name + ' selected for Hunt Sim'); },
-                  className: 'transition-colors px-4 py-2 rounded-lg text-xs font-bold bg-slate-700 text-amber-300 hover:bg-slate-600 active:scale-[0.97]',
+                  className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg text-xs font-bold bg-slate-700 text-amber-300 hover:bg-slate-600 active:scale-[0.97]',
                   'aria-label': __alloT('stem.raptorhunt.select_a_for_hunt_sim', 'Select A for Hunt Sim')
                 }, '→ Use ' + spA.name + ' in Hunt Sim'),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { setRH({ selectedSpecies: duelB }); rhAnnounce(spB.name + ' selected for Hunt Sim'); },
-                  className: 'transition-colors px-4 py-2 rounded-lg text-xs font-bold bg-slate-700 text-orange-200 hover:bg-slate-600 active:scale-[0.97]',
+                  className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg text-xs font-bold bg-slate-700 text-orange-200 hover:bg-slate-600 active:scale-[0.97]',
                   'aria-label': __alloT('stem.raptorhunt.select_b_for_hunt_sim', 'Select B for Hunt Sim')
                 }, '→ Use ' + spB.name + ' in Hunt Sim')
               )
@@ -15443,7 +15443,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     return h('tr', {
                       key: s.id,
                       onClick: function() { setRH({ selectedSpecies: s.id }); rhAnnounce(s.name + ' selected'); },
-                      className: 'transition-colors border-b border-slate-800/50 cursor-pointer hover:bg-slate-800/40  active:scale-[0.97]' + (isActive ? 'bg-amber-900/20 ring-1 ring-amber-500/50' : ''),
+                      className: 'transition-colors motion-reduce:transition-none border-b border-slate-800/50 cursor-pointer hover:bg-slate-800/40  active:scale-[0.97]' + (isActive ? 'bg-amber-900/20 ring-1 ring-amber-500/50' : ''),
                       'aria-label': (isActive ? __alloFill(__alloT('stem.raptorhunt.a11y_select_currently_active', 'Select {name} (currently active)'), { name: s.name }) : __alloFill(__alloT('stem.raptorhunt.a11y_select_2', 'Select {name}'), { name: s.name }))
                     },
                       h('td', { className: 'py-1.5 px-2' },
@@ -15475,9 +15475,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 onClick: function() { setRH({ selectedSpecies: s.id }); rhAnnounce(s.name + ' selected'); },
                 type: 'button',
                 'aria-pressed': isActive,
-                className: 'rh-roster-specimen text-left p-4 rounded-xl border transition-all ' + (isActive
+                className: 'rh-roster-specimen text-left p-4 rounded-xl border transition-all motion-reduce:transition-none ' + (isActive
                   ? 'bg-gradient-to-br from-amber-800/50 to-orange-800/50 border-amber-400/70 ring-2 ring-amber-400/50'
-                  : 'transition-colors bg-slate-800/50 border-slate-700/50 hover:bg-slate-700/50 hover:border-amber-600/40 active:scale-[0.97]'),
+                  : 'transition-colors motion-reduce:transition-none bg-slate-800/50 border-slate-700/50 hover:bg-slate-700/50 hover:border-amber-600/40 active:scale-[0.97]'),
                 'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_select', 'Select {value1}'), { value1: s.name })},
                 h('span', { className: 'rh-roster-specimen-art', 'aria-hidden': 'true' }, raptorFieldArtwork(s, 'roster-' + s.id, false, false)),
                 h('div', { className: 'rh-roster-specimen-body' }, h('div', { className: 'flex items-start gap-3' },
@@ -15605,11 +15605,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             h('div', { className: 'flex flex-wrap gap-2 pt-2' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { setRH({ activeSection: 'hunt' }); },
-                className: 'px-4 py-2 rounded-lg text-sm font-bold bg-gradient-to-r from-red-600 to-orange-700 text-white hover:from-red-700 hover:to-orange-700 transition-all',
+                className: 'px-4 py-2 rounded-lg text-sm font-bold bg-gradient-to-r from-red-600 to-orange-700 text-white hover:from-red-700 hover:to-orange-700 transition-all motion-reduce:transition-none',
                 'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_hunt_as', 'Hunt as {value1}'), { value1: sp.name })}, '🎯 Hunt as ' + sp.name + ' →'),
-              encFindBySim(sp.id) && h('button', { type: 'button', onClick: function() { setRH({ activeSection: 'species20', encId: encFindBySim(sp.id).id }); }, className: 'px-4 py-2 rounded-lg text-sm font-bold bg-slate-700 text-white hover:bg-slate-600 border border-slate-500 transition-all' }, __alloT('stem.raptorhunt.enc_open_entry_r', '📚 Read the encyclopedia entry →'))
+              encFindBySim(sp.id) && h('button', { type: 'button', onClick: function() { setRH({ activeSection: 'species20', encId: encFindBySim(sp.id).id }); }, className: 'px-4 py-2 rounded-lg text-sm font-bold bg-slate-700 text-white hover:bg-slate-600 border border-slate-500 transition-all motion-reduce:transition-none' }, __alloT('stem.raptorhunt.enc_open_entry_r', '📚 Read the encyclopedia entry →'))
             )
           ),
 
@@ -15717,7 +15717,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'bg-cyan-900/20 border border-cyan-700/40 rounded p-3 text-xs text-cyan-100/90' },
                 h('span', { className: 'font-bold text-cyan-300' }, __alloT('stem.raptorhunt.hear_them_yourself', '🦻 Hear them yourself: ')),
                 __alloT('stem.raptorhunt.cornell_lab_s', 'Cornell Lab\'s '),
-                h('a', { href: 'https://www.macaulaylibrary.org/', target: '_blank', rel: 'noopener noreferrer', className: 'transition-colors text-cyan-300 underline hover:text-cyan-200' }, __alloT('stem.raptorhunt.macaulay_library', 'Macaulay Library')),
+                h('a', { href: 'https://www.macaulaylibrary.org/', target: '_blank', rel: 'noopener noreferrer', className: 'transition-colors motion-reduce:transition-none text-cyan-300 underline hover:text-cyan-200' }, __alloT('stem.raptorhunt.macaulay_library', 'Macaulay Library')),
                 __alloT('stem.raptorhunt.has_free_audio_for_every_species_searc', ' has free audio for every species. Search by species name. Free to use for educational + non-commercial purposes.')
               )
             );
@@ -17049,7 +17049,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Progress bar
               h('div', { className: 'bg-slate-800 rounded-full h-2 overflow-hidden mb-3' },
                 h('div', {
-                  className: 'bg-gradient-to-r from-amber-500 to-orange-500 h-full transition-all',
+                  className: 'bg-gradient-to-r from-amber-500 to-orange-500 h-full transition-all motion-reduce:transition-none',
                   style: { width: ((earnedCount / achievements.length) * 100) + '%' },
                   role: 'progressbar',
                   'aria-valuenow': earnedCount, 'aria-valuemin': 0, 'aria-valuemax': achievements.length
@@ -30950,13 +30950,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }),
               h('div', { className: 'text-xs text-slate-500' }, __alloT('stem.raptorhunt.tucked_frontal_area_hint', 'Tucked frontal area, not wing area. Peregrine ≈ 0.007 m² · golden eagle ≈ 0.04 m²'))
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() {
                 // Preserve the source mass and illustrative 6%-of-wing-area preset.
                 // Five decimals cover every supplied area without native range snapping.
                 setRH({ stoopSimVars: { mass: sp.massKg, cd: 0.18, area: Number((sp.wingAreaSqM * 0.06).toFixed(5)), altitudeM: 600 } });
               },
-              className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-amber-300 hover:bg-slate-600 active:scale-[0.97]',
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-amber-300 hover:bg-slate-600 active:scale-[0.97]',
               'aria-label': __alloT('stem.raptorhunt.load_active_species_presets', 'Load active species presets')
             }, '↺ Load ' + sp.name + ' presets')
           ),
@@ -31523,7 +31523,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // correctly refused to guess. Its call sites (12576+) are all inside
           // h('thead', ...), so these are column headers.
           // A real button inside the header: a th with onClick could not be reached by Tab or Enter.
-          return h('th', { scope: 'col', 'aria-sort': active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none', className: 'pb-2 px-2 text-left ' + (active ? 'text-amber-300 font-bold' : 'transition-colors text-slate-400 hover:text-slate-200') },
+          return h('th', { scope: 'col', 'aria-sort': active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none', className: 'pb-2 px-2 text-left ' + (active ? 'text-amber-300 font-bold' : 'transition-colors motion-reduce:transition-none text-slate-400 hover:text-slate-200') },
             h('button', { type: 'button', 'data-rh-status-sort': key, onClick: function() { setStatusSort(key); }, className: 'cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300', style: { background: 'none', border: 0, padding: 0, margin: 0, font: 'inherit', color: 'inherit', textAlign: 'left' } }, label + arrow));
         }
         function iucnColor(code) {
@@ -32009,7 +32009,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     onMouseEnter: function() { setHover(f.id); }, onMouseLeave: function() { setHover(null); },
                     onFocus: function() { setHover(f.id); }, onBlur: function() { setHover(null); },
                     onClick: function() { togglePin(f.id); },
-                    className: 'inline-flex items-center gap-2 min-h-9 px-3 rounded-full border text-xs font-bold transition-colors ' + (on ? 'bg-slate-800 border-cyan-400 text-white' : 'bg-slate-900/70 border-slate-600 text-slate-200 hover:border-slate-400')
+                    className: 'inline-flex items-center gap-2 min-h-9 px-3 rounded-full border text-xs font-bold transition-colors motion-reduce:transition-none ' + (on ? 'bg-slate-800 border-cyan-400 text-white' : 'bg-slate-900/70 border-slate-600 text-slate-200 hover:border-slate-400')
                   },
                     h('span', { 'aria-hidden': 'true', style: { display: 'inline-block', width: 18, height: 4, borderRadius: 2, background: COLORS[f.id] || '#e2e8f0' } }),
                     f.name);
@@ -32114,12 +32114,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'flex gap-1 flex-wrap' },
                 regions.map(function(r) {
                   var active = atlasView === r;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: r,
                     onClick: function() { setAtlasView(r); },
-                    className: 'px-2 py-0.5 rounded text-xs font-bold transition-all ' + (active
+                    className: 'px-2 py-0.5 rounded text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                       ? 'bg-cyan-700 text-white'
-                      : 'transition-colors bg-slate-800 text-cyan-200 hover:bg-slate-700 active:scale-[0.97]'),
+                      : 'transition-colors motion-reduce:transition-none bg-slate-800 text-cyan-200 hover:bg-slate-700 active:scale-[0.97]'),
                     'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_filter', '{r} filter'), { r: r })
                   }, r === 'all' ? '🌎 All' : r);
                 })
@@ -32387,12 +32387,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   { id: 'all', label: __alloT('stem.raptorhunt.all_18', 'All questions'), desc: __alloT('stem.raptorhunt.full_quiz', 'Full quiz'), count: QUIZ_QUESTIONS.length }
                 ].map(function(d) {
                   var active = quizState.difficulty === d.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: d.id,
                     onClick: function() { setQuiz({ difficulty: d.id }); },
-                    className: 'p-3 rounded-lg border transition-all text-left ' + (active
+                    className: 'p-3 rounded-lg border transition-all motion-reduce:transition-none text-left ' + (active
                       ? 'bg-amber-700/50 border-amber-400 ring-2 ring-amber-400/40'
-                      : 'transition-colors bg-slate-800/50 border-slate-700/50 hover:border-amber-600/40'),
+                      : 'transition-colors motion-reduce:transition-none bg-slate-800/50 border-slate-700/50 hover:border-amber-600/40'),
                     'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_questions', '{label} · {count} questions'), { label: d.label, count: d.count })
                   },
                     h('div', { className: 'text-sm font-bold text-amber-200' }, d.label + ' (' + d.count + ')'),
@@ -32433,7 +32433,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'text-sm text-indigo-200' },
                   '📌 ', h('span', { className: 'font-bold text-indigo-300' }, quizState.missedIds.length), __alloT('stem.raptorhunt.question_s_flagged_as_missed_from_your', ' question(s) flagged as missed from your last run.')
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() {
                     setQuiz({ started: true, missedReviewMode: true, ix: 0, score: 0, selected: -1, answered: false });
                     rhAnnounce(__alloFill(__alloT('stem.raptorhunt.sr_reviewing_missed_questions', 'Reviewing {value1} missed questions'), { value1: quizState.missedIds.length }));
@@ -32444,9 +32444,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Start button
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { setQuiz({ started: true, missedReviewMode: false, ix: 0, score: 0, selected: -1, answered: false }); rhAnnounce(__alloFill(__alloT('stem.raptorhunt.sr_quiz_started_questions', 'Quiz started · {value1} questions'), { value1: total })); },
-              className: 'w-full px-5 py-4 rounded-xl text-base font-bold bg-gradient-to-r from-amber-700 to-orange-700 text-white shadow-lg hover:from-amber-700 hover:to-orange-700 transition-all',
+              className: 'w-full px-5 py-4 rounded-xl text-base font-bold bg-gradient-to-r from-amber-700 to-orange-700 text-white shadow-lg hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none',
               'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_start_quiz_with_questions', 'Start quiz with {value1} questions'), { value1: total })}, '▶ Start ' + total + '-question quiz')
           );
         }
@@ -32466,31 +32466,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'text-base text-' + verdict.color + '-100/90 italic' }, verdict.txt)
             ),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() {
                   var newBest = Math.max(quizState.bestScore, quizState.score);
                   var newRuns = quizState.completedRuns + 1;
                   setQuiz({ started: false, missedReviewMode: false, ix: 0, score: 0, selected: -1, answered: false, bestScore: newBest, completedRuns: newRuns });
                 },
-                className: 'px-4 py-3 rounded-lg text-sm font-bold bg-slate-700 text-amber-300 hover:bg-slate-600 transition-all active:scale-[0.97]',
+                className: 'px-4 py-3 rounded-lg text-sm font-bold bg-slate-700 text-amber-300 hover:bg-slate-600 transition-all motion-reduce:transition-none active:scale-[0.97]',
                 'aria-label': __alloT('stem.raptorhunt.back_to_quiz_menu', 'Back to quiz menu')
               }, __alloT('stem.raptorhunt.quiz_menu', '↶ Quiz Menu')),
               // ── NEW v0.11: Review missed questions button ──
-              (quizState.missedIds && quizState.missedIds.length > 0) ? h('button', {
+              (quizState.missedIds && quizState.missedIds.length > 0) ? h('button', { type: 'button',
                 onClick: function() {
                   var newBest = Math.max(quizState.bestScore, quizState.score);
                   var newRuns = quizState.completedRuns + 1;
                   setQuiz({ started: true, missedReviewMode: true, ix: 0, score: 0, selected: -1, answered: false, bestScore: newBest, completedRuns: newRuns });
                 },
-                className: 'px-4 py-3 rounded-lg text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 transition-all',
+                className: 'px-4 py-3 rounded-lg text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 transition-all motion-reduce:transition-none',
                 'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_review_missed_questions_only', 'Review {value1} missed questions only'), { value1: quizState.missedIds.length })}, '🎯 Review ' + quizState.missedIds.length + ' Missed') : null,
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() {
                   var newBest = Math.max(quizState.bestScore, quizState.score);
                   var newRuns = quizState.completedRuns + 1;
                   setQuiz({ started: true, missedReviewMode: false, ix: 0, score: 0, selected: -1, answered: false, bestScore: newBest, completedRuns: newRuns });
                 },
-                className: 'px-4 py-3 rounded-lg text-sm font-bold bg-gradient-to-r from-amber-700 to-orange-700 text-white hover:from-amber-700 hover:to-orange-700 transition-all',
+                className: 'px-4 py-3 rounded-lg text-sm font-bold bg-gradient-to-r from-amber-700 to-orange-700 text-white hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none',
                 'aria-label': __alloT('stem.raptorhunt.try_again', 'Try again')
               }, __alloT('stem.raptorhunt.try_again_2', '🔁 Try Again'))
             )
@@ -32512,7 +32512,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Progress bar
           h('div', { className: 'bg-slate-800 rounded-full h-2 overflow-hidden' },
             h('div', {
-              className: 'bg-gradient-to-r from-amber-500 to-orange-500 h-full transition-all',
+              className: 'bg-gradient-to-r from-amber-500 to-orange-500 h-full transition-all motion-reduce:transition-none',
               style: { width: ((quizState.ix / total) * 100) + '%' },
               role: 'progressbar',
               'aria-valuenow': quizState.ix, 'aria-valuemin': 0, 'aria-valuemax': total
@@ -32528,15 +32528,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var selected = quizState.selected === i;
               var correctOpt = i === question.correctIdx;
               var showResult = quizState.answered;
-              var btnClass = 'p-3 rounded-lg text-left text-sm transition-all border-2 ';
+              var btnClass = 'p-3 rounded-lg text-left text-sm transition-all motion-reduce:transition-none border-2 ';
               if (showResult) {
                 if (correctOpt) btnClass += 'bg-emerald-900/40 border-emerald-500 text-emerald-100';
                 else if (selected) btnClass += 'bg-red-900/40 border-red-500 text-red-100';
                 else btnClass += 'bg-slate-800/50 border-slate-700 text-slate-400';
               } else {
-                btnClass += selected ? 'bg-amber-900/40 border-amber-400 text-amber-100' : 'transition-colors bg-slate-800/50 border-slate-700 text-slate-200 hover:border-amber-600/60';
+                btnClass += selected ? 'bg-amber-900/40 border-amber-400 text-amber-100' : 'transition-colors motion-reduce:transition-none bg-slate-800/50 border-slate-700 text-slate-200 hover:border-amber-600/60';
               }
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { if (!quizState.answered) setQuiz({ selected: i }); },
                 disabled: quizState.answered,
@@ -32551,7 +32551,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           // Action / feedback
-          !quizState.answered && h('button', {
+          !quizState.answered && h('button', { type: 'button',
             onClick: function() {
               if (quizState.selected < 0) return;
               var nowCorrect = quizState.selected === question.correctIdx;
@@ -32577,7 +32577,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (nowCorrect && ctx.awardXP) ctx.awardXP('raptorHuntQuiz', question.difficulty === 'hard' ? 5 : question.difficulty === 'medium' ? 3 : 2, 'Raptor Hunt quiz: ' + question.difficulty);
             },
             disabled: quizState.selected < 0,
-            className: 'w-full px-4 py-3 rounded-lg text-sm font-bold transition-all ' + (quizState.selected < 0
+            className: 'w-full px-4 py-3 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none ' + (quizState.selected < 0
               ? 'bg-slate-700 text-slate-200 cursor-not-allowed'
               : 'bg-gradient-to-r from-amber-700 to-orange-700 text-white hover:from-amber-700 hover:to-orange-700'),
             'aria-label': __alloT('stem.raptorhunt.submit_answer', 'Submit answer')
@@ -32590,11 +32590,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('div', { className: 'text-xs text-slate-200 leading-relaxed' }, question.explanation)
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() {
                 setQuiz({ ix: quizState.ix + 1, selected: -1, answered: false });
               },
-              className: 'w-full px-4 py-3 rounded-lg text-sm font-bold bg-gradient-to-r from-amber-700 to-orange-700 text-white hover:from-amber-700 hover:to-orange-700 transition-all',
+              className: 'w-full px-4 py-3 rounded-lg text-sm font-bold bg-gradient-to-r from-amber-700 to-orange-700 text-white hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none',
               'aria-label': quizState.ix + 1 >= total ? __alloT('stem.raptorhunt.a11y_see_final_results', 'See final results') : __alloT('stem.raptorhunt.a11y_next_question', 'Next question')
             }, quizState.ix + 1 >= total ? '🏁 See Results →' : '➡ Next Question')
           )
@@ -32716,9 +32716,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'text-xs text-orange-100/90 mb-3 leading-relaxed' }, __alloT('stem.raptorhunt.generate_a_virtual_pellet_then_click_e', 'Generate a virtual pellet, then click each bone to identify the prey species. Each pellet contains 1-4 prey animals from your local rodent + bird population. Use the signature clues to pick the right species.')),
 
               !pd.started ? h('div', { className: 'text-center py-4' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: startDx,
-                  className: 'px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-700 to-red-600 text-white hover:from-orange-700 hover:to-red-700 transition-all',
+                  className: 'px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-700 to-red-600 text-white hover:from-orange-700 hover:to-red-700 transition-all motion-reduce:transition-none',
                   'aria-label': __alloT('stem.raptorhunt.generate_virtual_pellet', 'Generate virtual pellet')
                 }, __alloT('stem.raptorhunt.generate_virtual_pellet_2', '🦉 Generate Virtual Pellet'))
               ) : h('div', { className: 'space-y-3' },
@@ -32730,7 +32730,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   (pd.bones || []).map(function(b, i) {
                     var idr = pd.identified[b.uid];
                     var bg = idr ? (idr.correct ? 'bg-emerald-500' : 'bg-red-500') : 'bg-amber-400';
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: b.uid,
                       onClick: function() {
                         if (idr) return; // already done
@@ -32740,7 +32740,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       },
                       disabled: !!idr,
                       'aria-label': (idr ? __alloFill(__alloT('stem.raptorhunt.a11y_bone_fragment_identified_as', 'Bone fragment {value1} — identified as {preyName}'), { value1: i + 1, preyName: idr.preyName }) : __alloFill(__alloT('stem.raptorhunt.a11y_bone_fragment_click_to_identify', 'Bone fragment {value1} — click to identify'), { value1: i + 1 })),
-                      className: 'absolute w-8 h-8 rounded-full ' + bg + ' shadow-lg transform hover:scale-110 transition-all flex items-center justify-center text-xs font-bold text-stone-900 border-2 border-stone-900',
+                      className: 'absolute w-8 h-8 rounded-full ' + bg + ' shadow-lg transform hover:scale-110 transition-all motion-reduce:transition-none flex items-center justify-center text-xs font-bold text-stone-900 border-2 border-stone-900',
                       style: { left: b.x + '%', top: b.y + '%', transform: 'translate(-50%, -50%)' }
                     }, idr ? (idr.correct ? '✓' : '✗') : '🦴');
                   })
@@ -32767,10 +32767,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         // Map back to id
                         var matchingPrey = preyTypes.filter(function(p) { return p.name === opt; })[0];
                         var guessId = matchingPrey ? matchingPrey.id : opt;
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: oi,
                           onClick: function() { identifyBone(activeBone, guessId); setPD({ activeBone: null }); },
-                          className: 'px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 hover:bg-amber-900/40 hover:text-amber-100 transition-all border border-slate-700 active:scale-[0.97]',
+                          className: 'px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 hover:bg-amber-900/40 hover:text-amber-100 transition-all motion-reduce:transition-none border border-slate-700 active:scale-[0.97]',
                           'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_identify_as', 'Identify as {value1}'), { value1: opt })}, opt);
                       })
                     )
@@ -32811,14 +32811,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
                 // Reset button
                 h('div', { className: 'flex gap-2 justify-center pt-2' },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: startDx,
-                    className: 'transition-colors px-4 py-2 rounded-lg text-xs font-bold bg-slate-700 text-amber-300 hover:bg-slate-600 active:scale-[0.97]',
+                    className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg text-xs font-bold bg-slate-700 text-amber-300 hover:bg-slate-600 active:scale-[0.97]',
                     'aria-label': __alloT('stem.raptorhunt.generate_another_pellet', 'Generate another pellet')
                   }, __alloT('stem.raptorhunt.new_pellet', '🔁 New Pellet')),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { setPD({ started: false, bones: null, identified: {}, complete: false, activeBone: null }); },
-                    className: 'transition-colors px-4 py-2 rounded-lg text-xs font-bold bg-slate-700 text-slate-300 hover:bg-slate-600 active:scale-[0.97]',
+                    className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg text-xs font-bold bg-slate-700 text-slate-300 hover:bg-slate-600 active:scale-[0.97]',
                     'aria-label': __alloT('stem.raptorhunt.close_dissection', 'Close dissection')
                   }, __alloT('stem.raptorhunt.close', '✕ Close'))
                 )
@@ -32846,11 +32846,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // External resource
           h('div', { className: 'bg-slate-900/40 border border-slate-700/40 rounded-xl p-3 text-xs' },
             h('div', { className: 'font-bold text-amber-300 mb-1' }, __alloT('stem.raptorhunt.free_interactive_dichotomous_keys', '🔗 Free interactive dichotomous keys')),
-            h('a', { href: 'https://www.kidwings.com/owl-pellets/virtual-pellet/', target: '_blank', rel: 'noopener noreferrer', className: 'transition-colors text-cyan-300 hover:text-cyan-200 underline' }, __alloT('stem.raptorhunt.kidwings_virtual_pellet_free_online_di', 'KidWings Virtual Pellet (free online dissection)')),
+            h('a', { href: 'https://www.kidwings.com/owl-pellets/virtual-pellet/', target: '_blank', rel: 'noopener noreferrer', className: 'transition-colors motion-reduce:transition-none text-cyan-300 hover:text-cyan-200 underline' }, __alloT('stem.raptorhunt.kidwings_virtual_pellet_free_online_di', 'KidWings Virtual Pellet (free online dissection)')),
             ' · ',
-            h('a', { href: 'https://www.pellet.com/', target: '_blank', rel: 'noopener noreferrer', className: 'transition-colors text-cyan-300 hover:text-cyan-200 underline' }, __alloT('stem.raptorhunt.pellet_com_sterilized_supplies', 'Pellet.com (sterilized supplies)')),
+            h('a', { href: 'https://www.pellet.com/', target: '_blank', rel: 'noopener noreferrer', className: 'transition-colors motion-reduce:transition-none text-cyan-300 hover:text-cyan-200 underline' }, __alloT('stem.raptorhunt.pellet_com_sterilized_supplies', 'Pellet.com (sterilized supplies)')),
             ' · ',
-            h('a', { href: 'https://www.carolina.com/owl-pellets/10288.pr', target: '_blank', rel: 'noopener noreferrer', className: 'transition-colors text-cyan-300 hover:text-cyan-200 underline' }, __alloT('stem.raptorhunt.carolina_biological', 'Carolina Biological'))
+            h('a', { href: 'https://www.carolina.com/owl-pellets/10288.pr', target: '_blank', rel: 'noopener noreferrer', className: 'transition-colors motion-reduce:transition-none text-cyan-300 hover:text-cyan-200 underline' }, __alloT('stem.raptorhunt.carolina_biological', 'Carolina Biological'))
           )
         );
       }
@@ -33082,12 +33082,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'flex gap-1 bg-slate-900/60 rounded-lg p-1' },
                 ['explore', 'quiz'].map(function(m) {
                   var active = anatomyMode === m;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: m,
                     onClick: function() { setAnatomyMode(m); },
-                    className: 'px-3 py-1 rounded text-xs font-bold transition-all ' + (active
+                    className: 'px-3 py-1 rounded text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                       ? 'bg-gradient-to-r from-amber-700 to-orange-700 text-white'
-                      : 'transition-colors text-amber-200 hover:text-amber-100'),
+                      : 'transition-colors motion-reduce:transition-none text-amber-200 hover:text-amber-100'),
                     'aria-label': m === 'explore' ? __alloT('stem.raptorhunt.a11y_explore_mode', 'Explore mode') : __alloT('stem.raptorhunt.a11y_quiz_mode', 'Quiz mode'),
                     'aria-pressed': active
                   }, m === 'explore' ? '👁 Explore' : '🎯 Quiz');
@@ -33106,10 +33106,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               quizOptions && quizOptions.map(function(optId) {
                 var optPart = ANATOMY.parts.filter(function(p) { return p.id === optId; })[0];
                 if (!optPart) return null;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: optId,
                   onClick: function() { submitGuess(optId); },
-                  className: 'px-3 py-2 rounded-lg text-xs font-bold bg-slate-800/50 text-amber-200 hover:bg-amber-900/40 hover:text-amber-100 border border-slate-700 transition-all active:scale-[0.97]',
+                  className: 'px-3 py-2 rounded-lg text-xs font-bold bg-slate-800/50 text-amber-200 hover:bg-amber-900/40 hover:text-amber-100 border border-slate-700 transition-all motion-reduce:transition-none active:scale-[0.97]',
                   'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_guess', 'Guess {value1}'), { value1: optPart.label })}, optPart.label);
               })
             ) : h('div', { className: 'space-y-2' },
@@ -33120,7 +33120,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('div', { className: 'text-xs text-slate-200 leading-relaxed' }, quizResult.desc)
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: nextQuiz,
                 className: 'w-full px-4 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-700 to-orange-700 text-white hover:from-amber-700 hover:to-orange-700',
                 'aria-label': __alloT('stem.raptorhunt.next_anatomy_question', 'Next anatomy question')
@@ -33247,7 +33247,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       key: p.id, type: 'button', 'aria-pressed': selectedId === p.id, 'data-anatomy-list-item': p.id,
                       onMouseEnter: function() { setHover(p.id); }, onMouseLeave: function() { setHover(null); },
                       onClick: function() { selectPart(p.id); },
-                      className: 'flex items-center gap-2 py-1 px-2 rounded-lg text-left text-xs font-semibold border transition-colors ' + (on ? 'bg-amber-900/50 border-amber-500 text-amber-100' : 'bg-slate-900/40 border-slate-700/60 text-slate-200 hover:border-amber-700')
+                      className: 'flex items-center gap-2 py-1 px-2 rounded-lg text-left text-xs font-semibold border transition-colors motion-reduce:transition-none ' + (on ? 'bg-amber-900/50 border-amber-500 text-amber-100' : 'bg-slate-900/40 border-slate-700/60 text-slate-200 hover:border-amber-700')
                     },
                       h('span', { 'aria-hidden': 'true', className: 'flex-none inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-black ' + (on ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-amber-200 border border-amber-600/70') }, String(i + 1)),
                       h('span', null, p.label));
@@ -33420,12 +33420,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'flex flex-wrap gap-2' },
                 compareTypes.map(function(c) {
                   var active = compareKey === c.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: c.id,
                     onClick: function() { setCompareKey(c.id); },
-                    className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' + (active
+                    className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                       ? 'bg-gradient-to-r from-amber-700 to-orange-700 text-white'
-                      : 'transition-colors bg-slate-800 text-amber-200 hover:bg-slate-700 border border-slate-700 active:scale-[0.97]'),
+                      : 'transition-colors motion-reduce:transition-none bg-slate-800 text-amber-200 hover:bg-slate-700 border border-slate-700 active:scale-[0.97]'),
                     'aria-label': c.label + ': ' + c.desc,
                     'aria-pressed': active
                   }, c.label);
@@ -34076,12 +34076,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'flex gap-1 bg-slate-900/60 rounded-lg p-1' },
                 [{ id: 'design', label: __alloT('stem.raptorhunt.design', '🎚 Design') }, { id: 'franken', label: __alloT('stem.raptorhunt.frankenraptor', '🧬 Frankenraptor') }].map(function(m) {
                   var active = predictorMode === m.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: m.id,
                     onClick: function() { setPredictorMode(m.id); },
-                    className: 'px-3 py-1 rounded text-xs font-bold transition-all ' + (active
+                    className: 'px-3 py-1 rounded text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                       ? 'bg-gradient-to-r from-amber-700 to-orange-700 text-white'
-                      : 'transition-colors text-cyan-200 hover:text-cyan-100'),
+                      : 'transition-colors motion-reduce:transition-none text-cyan-200 hover:text-cyan-100'),
                     'aria-label': m.id === 'design' ? __alloT('stem.raptorhunt.a11y_design_from_sliders', 'Design from sliders') : __alloT('stem.raptorhunt.a11y_frankenraptor_blend_2_species', 'Frankenraptor: blend 2 species'),
                     'aria-pressed': active
                   }, m.label);
@@ -34227,9 +34227,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 { label: __alloT('stem.raptorhunt.harpy_eagle_2', 'Harpy Eagle'), mass: 7.5, wingspan: 2.05, wingArea: 0.75 },
                 { label: 'Owl', mass: 1.45, wingspan: 1.4, wingArea: 0.40 }
               ].map(function(p) {
-                return h('button', { key: p.label,
+                return h('button', { type: 'button', key: p.label,
                   onClick: function() { setPR({ mass: p.mass, wingspan: p.wingspan, wingArea: p.wingArea }); rhAnnounce(__alloFill(__alloT('stem.raptorhunt.sr_loaded_dimensions', 'Loaded {value1} dimensions'), { value1: p.label })); },
-                  className: 'transition-colors px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 hover:bg-slate-700 hover:text-amber-100 active:scale-[0.97]',
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 hover:bg-slate-700 hover:text-amber-100 active:scale-[0.97]',
                   'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_load_dimensions', 'Load {value1} dimensions'), { value1: p.label })}, p.label);
               })
             )
@@ -34399,9 +34399,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 id: 'rh-rehab-tab-' + t.id, type: 'button', tabIndex: active ? 0 : -1,
                 onClick: function() { setRehabTab(t.id); },
                 onKeyDown: function(event) { rhReferenceTabKeyDown(event, function(index) { setRehabTab(tabs[index].id); }); },
-                className: 'px-3 py-1.5 rounded text-xs font-bold transition-all ' + (active
+                className: 'px-3 py-1.5 rounded text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                   ? 'bg-emerald-700 text-white'
-                  : 'transition-colors text-emerald-200 hover:text-emerald-100'),
+                  : 'transition-colors motion-reduce:transition-none text-emerald-200 hover:text-emerald-100'),
                 role: 'tab',
                 'aria-controls': 'rh-rehab-content',
                 'aria-selected': active
@@ -34484,12 +34484,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1' },
             regions.map(function(r) {
               var active = stateFilter === r.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: r.id,
                 onClick: function() { setStateFilter(r.id); },
                 className: 'px-3 py-1 rounded text-xs font-bold ' + (active
                   ? 'bg-emerald-700 text-white'
-                  : 'transition-colors text-emerald-200 hover:text-emerald-100'),
+                  : 'transition-colors motion-reduce:transition-none text-emerald-200 hover:text-emerald-100'),
                 'aria-pressed': active
               }, r.label);
             })
@@ -34550,7 +34550,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 onClick: function() { setEra(e.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-amber-700 text-white'
-                  : 'transition-colors text-amber-200 hover:text-amber-100'),
+                  : 'transition-colors motion-reduce:transition-none text-amber-200 hover:text-amber-100'),
                 'aria-pressed': active
               }, e.label + ' (' + count + ')');
             })
@@ -34593,12 +34593,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             TRACKING_TECH.methods.map(function(m, i) {
               var selected = trackingMethod === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setMethod(i); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (selected
                   ? 'bg-cyan-700 text-white'
-                  : 'transition-colors bg-slate-800/60 text-cyan-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                  : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-cyan-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': selected
               }, m.name.replace(/\s*\(.*\)/, ''));
             })
@@ -34668,12 +34668,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             FOLKLORE_BY_CULTURE.cultures.map(function(c, i) {
               var selected = cultureIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setCulture(i); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (selected
                   ? 'bg-purple-600 text-white'
-                  : 'transition-colors bg-slate-800/60 text-purple-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                  : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-purple-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': selected
               }, c.culture.replace(/\s*\(.*\)/, '').slice(0, 24));
             })
@@ -34729,12 +34729,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'tablist' },
             tabs.map(function(t) {
               var active = photoTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setPhotoTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-slate-600 text-white'
-                  : 'transition-colors text-slate-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-slate-200 hover:text-white'),
                 role: 'tab',
                 'aria-selected': active
               }, t.label);
@@ -34768,10 +34768,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex flex-wrap gap-1' },
               PHOTOGRAPHY_GUIDE.speciesGuides.map(function(s, i) {
                 var sel = photoSpecies === i;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: i,
                   onClick: function() { setPhotoSpecies(i); },
-                  className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-cyan-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 active:scale-[0.97]'),
+                  className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-cyan-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 active:scale-[0.97]'),
                   'aria-pressed': sel
                 }, s.species);
               })
@@ -34823,12 +34823,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             species.map(function(s, i) {
               var active = camFilter === s;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setCamFilter(s); },
                 className: 'px-3 py-1 rounded text-xs ' + (active
                   ? 'bg-blue-600 text-white font-bold'
-                  : 'transition-colors bg-slate-800/60 text-blue-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                  : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-blue-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': active
               }, s === 'all' ? 'All Cams' : s);
             })
@@ -35888,12 +35888,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'tablist' },
             tabs.map(function(t) {
               var active = urbanTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setUrbanTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-zinc-600 text-white'
-                  : 'transition-colors text-zinc-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-zinc-200 hover:text-white'),
                 role: 'tab',
                 'aria-selected': active
               }, t.label);
@@ -35903,10 +35903,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex flex-wrap gap-1' },
               URBAN_RAPTORS.species.map(function(s, i) {
                 var sel = urbanSpeciesIdx === i;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: i,
                   onClick: function() { setUrbanSp(i); },
-                  className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-zinc-600 text-white font-bold' : 'transition-colors bg-slate-800/60 text-zinc-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                  className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-zinc-600 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-zinc-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                   'aria-pressed': sel
                 }, s.name);
               })
@@ -36019,12 +36019,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'group', 'aria-label': __alloT('stem.raptorhunt.climate_reference_topics', 'Climate reference topics') },
             tabs.map(function(t) {
               var active = climateTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setClimateTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-orange-700 text-white'
-                  : 'transition-colors text-orange-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-orange-200 hover:text-white'),
                 'aria-pressed': active
               }, t.label);
             })
@@ -36404,12 +36404,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'group', 'aria-label': __alloT('stem.raptorhunt.eco_community_topics', 'Ecology topics') },
             tabs.map(function(t) {
               var active = ecoTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setEcoTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-green-700 text-white'
-                  : 'transition-colors text-green-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-green-200 hover:text-white'),
                 'aria-pressed': active
               }, t.label);
             })
@@ -36464,12 +36464,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'tablist' },
             tabs.map(function(t) {
               var active = evoTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setEvoTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-violet-600 text-white'
-                  : 'transition-colors text-violet-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-violet-200 hover:text-white'),
                 role: 'tab',
                 'aria-selected': active
               }, t.label);
@@ -36558,12 +36558,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'tablist' },
             tabs.map(function(t) {
               var active = fnTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setFnTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-emerald-700 text-white'
-                  : 'transition-colors text-emerald-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-emerald-200 hover:text-white'),
                 role: 'tab',
                 'aria-selected': active
               }, t.label);
@@ -36640,12 +36640,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'tablist' },
             tabs.map(function(t) {
               var active = pelletTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setPelletTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-amber-700 text-white'
-                  : 'transition-colors text-amber-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-amber-200 hover:text-white'),
                 role: 'tab',
                 'aria-selected': active
               }, t.label);
@@ -36733,10 +36733,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             GEAR_GUIDE.categories.map(function(c, i) {
               var sel = gearCatIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setGearCat(i); },
-                className: 'px-3 py-1.5 rounded text-xs ' + (sel ? 'bg-cyan-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-cyan-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1.5 rounded text-xs ' + (sel ? 'bg-cyan-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-cyan-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, c.category);
             })
@@ -36791,10 +36791,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             CAREERS.careers.map(function(career, i) {
               var sel = careerIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setCareerIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-yellow-800 text-white font-bold' : 'transition-colors bg-slate-800/60 text-yellow-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-yellow-800 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-yellow-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, career.title);
             })
@@ -36870,12 +36870,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'tablist' },
             tabs.map(function(t) {
               var active = fcTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setFcTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-orange-700 text-white'
-                  : 'transition-colors text-orange-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-orange-200 hover:text-white'),
                 role: 'tab',
                 'aria-selected': active
               }, t.label);
@@ -36885,10 +36885,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex flex-wrap gap-1' },
               FALCONRY_CURRICULUM.levels.map(function(l, i) {
                 var sel = levelIdx === i;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: i,
                   onClick: function() { setLevel(i); },
-                  className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-orange-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-orange-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                  className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-orange-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-orange-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                   'aria-pressed': sel
                 }, l.level);
               })
@@ -37659,12 +37659,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1 bg-slate-900/60 rounded-lg p-1', role: 'group', 'aria-label': __alloT('stem.raptorhunt.quant_population_topics', 'Population topics') },
             tabs.map(function(t) {
               var active = demoTab === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 onClick: function() { setDemoTab(t.id); },
                 className: 'px-3 py-1.5 rounded text-xs font-bold ' + (active
                   ? 'bg-teal-700 text-white'
-                  : 'transition-colors text-teal-200 hover:text-white'),
+                  : 'transition-colors motion-reduce:transition-none text-teal-200 hover:text-white'),
                 'aria-pressed': active
               }, t.label);
             })
@@ -38086,10 +38086,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             LESSON_PLANS.plans.map(function(p, i) {
               var sel = lessonIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setLessonIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-blue-600 text-white font-bold' : 'transition-colors bg-slate-800/60 text-blue-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-blue-600 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-blue-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, p.title);
             })
@@ -38532,10 +38532,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             REGIONAL_GUIDES.regions.map(function(reg, i) {
               var sel = regionIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setRegionIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-amber-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-amber-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-amber-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-amber-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, reg.name.split(' (')[0]);
             })
@@ -39871,10 +39871,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             FIELD_SCENARIOS.scenarios.map(function(sc, i) {
               var sel = scIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setScIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-green-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-green-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-green-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-green-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, '#' + (i + 1));
             })
@@ -39892,10 +39892,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             !revealed && h('div', { className: 'space-y-2' },
               s.options.map(function(opt, i) {
                 var letter = opt.charAt(0);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: i,
                   onClick: function() { pickChoice(letter); },
-                  className: 'transition-colors w-full text-left px-3 py-2 bg-slate-900/40 hover:bg-slate-800/60 border border-slate-700/40 rounded-lg text-sm text-slate-100 active:scale-[0.97]',
+                  className: 'transition-colors motion-reduce:transition-none w-full text-left px-3 py-2 bg-slate-900/40 hover:bg-slate-800/60 border border-slate-700/40 rounded-lg text-sm text-slate-100 active:scale-[0.97]',
                   'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_choose', 'Choose {value1}'), { value1: opt })}, opt);
               })
             ),
@@ -39912,9 +39912,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'text-xs font-bold text-purple-300 mb-1' }, __alloT('stem.raptorhunt.learnings', '💡 Learnings')),
                 h('div', { className: 'text-sm text-purple-100/90 italic leading-relaxed' }, s.learnings)
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { setRH({ scenarioRevealed: false, scenarioChoice: null }); },
-                className: 'transition-colors text-xs text-green-300 hover:text-green-200',
+                className: 'transition-colors motion-reduce:transition-none text-xs text-green-300 hover:text-green-200',
                 'aria-label': __alloT('stem.raptorhunt.reset_scenario', 'Reset scenario')
               }, __alloT('stem.raptorhunt.try_again_3', '↺ Try again'))
             )
@@ -42247,10 +42247,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             RESCUE_TREE.scenarios.map(function(sc, i) {
               var sel = rescueIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setRescueIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-red-600 text-white font-bold' : 'transition-colors bg-slate-800/60 text-red-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-red-600 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-red-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, '#' + (i + 1));
             })
@@ -42999,10 +42999,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             DATA_TABLES.tables.map(function(table, i) {
               var sel = tableIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setTableIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-slate-600 text-white font-bold' : 'transition-colors bg-slate-800/60 text-slate-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-slate-600 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-slate-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, '📊 ' + table.title.split(' ')[0]);
             })
@@ -43093,10 +43093,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             AUDIO_GUIDE.species.map(function(sp, i) {
               var sel = agIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setAgIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-pink-600 text-white font-bold' : 'transition-colors bg-slate-800/60 text-pink-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-pink-600 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-pink-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, sp.species);
             })
@@ -43183,9 +43183,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             FAQ.questions.map(function(qa, i) {
               var open = qaOpen[i];
               return h('div', { key: i, className: 'bg-slate-800/40 border border-violet-700/30 rounded-lg overflow-hidden' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { toggleQA(i); },
-                  className: 'transition-colors w-full text-left p-3 hover:bg-slate-700/40 flex items-start gap-2 active:scale-[0.97]',
+                  className: 'transition-colors motion-reduce:transition-none w-full text-left p-3 hover:bg-slate-700/40 flex items-start gap-2 active:scale-[0.97]',
                   'aria-expanded': open,
                   'aria-label': qa.q
                 },
@@ -43748,10 +43748,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             FIELD_MEDITATIONS.meditations.map(function(med, i) {
               var sel = medIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setMedIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-indigo-600 text-white font-bold' : 'transition-colors bg-slate-800/60 text-indigo-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-indigo-600 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-indigo-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, '#' + med.number);
             })
@@ -43784,10 +43784,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             HABITAT_COOKBOOK.projects.map(function(pr, i) {
               var sel = projIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setProjIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-lime-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-lime-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-lime-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-lime-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, pr.name);
             })
@@ -43852,10 +43852,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             ages.map(function(a) {
               var sel = ageFilter === a.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: a.id,
                 onClick: function() { setAgeFilter(a.id); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-rose-600 text-white font-bold' : 'transition-colors bg-slate-800/60 text-rose-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-rose-600 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-rose-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, a.label);
             })
@@ -43895,10 +43895,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             READING_LEVELS.samples.map(function(sm, i) {
               var sel = rlIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setRlIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-cyan-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-cyan-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-cyan-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-cyan-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, sm.topic);
             })
@@ -43946,10 +43946,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             cats.map(function(c) {
               var sel = qbCat === c;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: c,
                 onClick: function() { setQbCat(c); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-amber-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-amber-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-amber-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-amber-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, c);
             })
@@ -43992,10 +43992,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             statuses.map(function(s) {
               var sel = iucnFilter === s;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: s,
                 onClick: function() { setIucnFilter(s); },
-                className: 'px-3 py-1 rounded text-xs font-mono ' + (sel ? 'bg-rose-600 text-white font-bold' : 'transition-colors bg-slate-800/60 text-rose-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs font-mono ' + (sel ? 'bg-rose-600 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-rose-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, s === 'all' ? 'All' : s + ' (' + statusLabels[s] + ')');
             })
@@ -44518,10 +44518,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex flex-wrap gap-1' },
             HERO_BIOGRAPHIES.biographies.map(function(bio, i) {
               var sel = bioIdx === i;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { setBioIdx(i); },
-                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-amber-700 text-white font-bold' : 'transition-colors bg-slate-800/60 text-amber-200 hover:bg-slate-700/60 active:scale-[0.97]'),
+                className: 'px-3 py-1 rounded text-xs ' + (sel ? 'bg-amber-700 text-white font-bold' : 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-amber-200 hover:bg-slate-700/60 active:scale-[0.97]'),
                 'aria-pressed': sel
               }, bio.name.split(' (')[0].split(' ').slice(0,2).join(' '));
             })
@@ -44844,12 +44844,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'flex gap-1 bg-slate-900/60 rounded-lg p-1' },
                 [{ id: 'list', label: __alloT('stem.raptorhunt.list', '📋 List') }, { id: 'flashcards', label: __alloT('stem.raptorhunt.flashcards', '🎴 Flashcards') }].map(function(m) {
                   var active = glossMode === m.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: m.id,
                     onClick: function() { setGlossMode(m.id); },
-                    className: 'px-3 py-1 rounded text-xs font-bold transition-all ' + (active
+                    className: 'px-3 py-1 rounded text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                       ? 'bg-gradient-to-r from-amber-700 to-orange-700 text-white'
-                      : 'transition-colors text-amber-200 hover:text-amber-100'),
+                      : 'transition-colors motion-reduce:transition-none text-amber-200 hover:text-amber-100'),
                     'aria-label': m.id === 'list' ? __alloT('stem.raptorhunt.a11y_list_view', 'List view') : __alloT('stem.raptorhunt.a11y_flashcards_view', 'Flashcards view'),
                     'aria-pressed': active
                   }, m.label);
@@ -44879,17 +44879,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ' · ',
                   h('span', { className: 'text-cyan-300' }, reviewedCount + ' reviewed this session')
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { setFC({ knownIds: {}, reviewedIds: {} }); rhAnnounce(__alloT('stem.raptorhunt.sr_flashcard_progress_reset', 'Flashcard progress reset')); },
-                  className: 'transition-colors text-xs text-slate-500 hover:text-amber-300 italic',
+                  className: 'transition-colors motion-reduce:transition-none text-xs text-slate-500 hover:text-amber-300 italic',
                   'aria-label': __alloT('stem.raptorhunt.reset_flashcard_progress', 'Reset flashcard progress')
                 }, __alloT('stem.raptorhunt.reset', '↺ Reset'))
               ),
               // Flashcard
               h('div', { className: 'relative', style: { minHeight: '240px', perspective: '1000px' } },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { setFC({ flipped: !fc.flipped }); },
-                  className: 'w-full text-left p-6 rounded-2xl shadow-xl cursor-pointer transition-all transform hover:scale-[1.01]  hover:shadow-md hover:-translate-y-0.5' + (fc.flipped
+                  className: 'w-full text-left p-6 rounded-2xl shadow-xl cursor-pointer transition-all motion-reduce:transition-none transform hover:scale-[1.01]  hover:shadow-md hover:-translate-y-0.5' + (fc.flipped
                     ? 'bg-gradient-to-br from-emerald-900/60 to-teal-900/60 border-2 border-emerald-500'
                     : 'bg-gradient-to-br from-amber-900/60 to-orange-900/60 border-2 border-amber-500'),
                   style: { minHeight: '240px' },
@@ -44909,7 +44909,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               // Action buttons (only show after flipping)
               fc.flipped && h('div', { className: 'grid grid-cols-3 gap-2' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() {
                     var newKnown = Object.assign({}, fc.knownIds);
                     var newReviewed = Object.assign({}, fc.reviewedIds);
@@ -44918,20 +44918,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     setFC({ knownIds: newKnown, reviewedIds: newReviewed, deckIdx: fc.deckIdx + 1, flipped: false });
                     rhAnnounce("Marked: didn't know. Next card.");
                   },
-                  className: 'transition-colors px-3 py-2 rounded-lg text-xs font-bold bg-red-900/40 text-red-200 hover:bg-red-800/50 border border-red-700/40 active:scale-[0.97]',
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-xs font-bold bg-red-900/40 text-red-200 hover:bg-red-800/50 border border-red-700/40 active:scale-[0.97]',
                   'aria-label': __alloT('stem.raptorhunt.didn_t_know', "Didn't know")
                 }, __alloT('stem.raptorhunt.didn_t_know_2', "✗ Didn't Know")),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() {
                     var newReviewed = Object.assign({}, fc.reviewedIds);
                     newReviewed[card.term] = (newReviewed[card.term] || 0) + 1;
                     setFC({ reviewedIds: newReviewed, deckIdx: fc.deckIdx + 1, flipped: false });
                     rhAnnounce(__alloT('stem.raptorhunt.sr_marked_still_learning_next_card', 'Marked: still learning. Next card.'));
                   },
-                  className: 'transition-colors px-3 py-2 rounded-lg text-xs font-bold bg-amber-900/40 text-amber-200 hover:bg-amber-800/50 border border-amber-700/40 active:scale-[0.97]',
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-xs font-bold bg-amber-900/40 text-amber-200 hover:bg-amber-800/50 border border-amber-700/40 active:scale-[0.97]',
                   'aria-label': __alloT('stem.raptorhunt.still_learning', 'Still learning')
                 }, __alloT('stem.raptorhunt.still_learning_2', '? Still Learning')),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() {
                     var newKnown = Object.assign({}, fc.knownIds);
                     var newReviewed = Object.assign({}, fc.reviewedIds);
@@ -44941,14 +44941,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     rhAnnounce(__alloT('stem.raptorhunt.sr_marked_as_known_next_card', 'Marked as known. Next card.'));
                     if (ctx.awardXP) ctx.awardXP(1, 'Glossary flashcard: known');
                   },
-                  className: 'transition-colors px-3 py-2 rounded-lg text-xs font-bold bg-emerald-900/40 text-emerald-200 hover:bg-emerald-800/50 border border-emerald-700/40 active:scale-[0.97]',
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-xs font-bold bg-emerald-900/40 text-emerald-200 hover:bg-emerald-800/50 border border-emerald-700/40 active:scale-[0.97]',
                   'aria-label': __alloT('stem.raptorhunt.mark_as_known', 'Mark as known')
                 }, __alloT('stem.raptorhunt.knew_it', '✓ Knew It'))
               ),
               // Skip button (always)
-              !fc.flipped && h('button', {
+              !fc.flipped && h('button', { type: 'button',
                 onClick: function() { setFC({ deckIdx: fc.deckIdx + 1, flipped: false }); rhAnnounce(__alloT('stem.raptorhunt.sr_skipped_to_next_card', 'Skipped to next card')); },
-                className: 'transition-colors w-full px-3 py-2 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 active:scale-[0.97]',
+                className: 'transition-colors motion-reduce:transition-none w-full px-3 py-2 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 active:scale-[0.97]',
                 'aria-label': __alloT('stem.raptorhunt.skip_card', 'Skip card')
               }, __alloT('stem.raptorhunt.skip_next_card', '➡ Skip — next card')),
               // Help
@@ -44975,12 +44975,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             categories.map(function(c) {
               var active = glossCategory === c.id;
               var count = c.id === 'all' ? glossTerms.length : (catCounts[c.id] || 0);
-              return h('button', {
+              return h('button', { type: 'button',
                 key: c.id,
                 onClick: function() { setCat(c.id); },
-                className: 'px-3 py-1 rounded-full text-xs font-bold transition-all ' + (active
+                className: 'px-3 py-1 rounded-full text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                   ? 'bg-gradient-to-r from-amber-700 to-orange-700 text-white shadow-md'
-                  : 'transition-colors bg-slate-800 text-amber-200 hover:bg-slate-700 border border-slate-700 active:scale-[0.97]'),
+                  : 'transition-colors motion-reduce:transition-none bg-slate-800 text-amber-200 hover:bg-slate-700 border border-slate-700 active:scale-[0.97]'),
                 'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_filter_terms', '{label} filter ({count} terms)'), { label: c.label, count: count }),
                 'aria-pressed': active
               }, c.label + ' (' + count + ')');
@@ -45170,12 +45170,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex flex-wrap gap-2' },
               regions.map(function(r) {
                 var active = region === r.id;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: r.id,
                   onClick: function() { setRegion(r.id); },
-                  className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' + (active
+                  className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                     ? 'bg-gradient-to-r from-amber-700 to-orange-700 text-white shadow-md'
-                    : 'transition-colors bg-slate-800 text-amber-200 hover:bg-slate-700 border border-slate-700 active:scale-[0.97]'),
+                    : 'transition-colors motion-reduce:transition-none bg-slate-800 text-amber-200 hover:bg-slate-700 border border-slate-700 active:scale-[0.97]'),
                   'aria-label': r.label + ': ' + r.desc,
                   'aria-pressed': active
                 }, r.label);
@@ -45190,7 +45190,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
               regionalForCurrent.map(function(r, i) {
                 return h('a', { key: i, href: r.url, target: '_blank', rel: 'noopener noreferrer',
-                  className: 'block bg-cyan-900/20 border border-cyan-700/40 hover:border-cyan-500/70 hover:bg-cyan-800/30 rounded-lg p-3 transition-all active:scale-[0.97]',
+                  className: 'block bg-cyan-900/20 border border-cyan-700/40 hover:border-cyan-500/70 hover:bg-cyan-800/30 rounded-lg p-3 transition-all motion-reduce:transition-none active:scale-[0.97]',
                   'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_opens_in_new_tab', '{name} — opens in new tab'), { name: r.name })
                 },
                   h('div', { className: 'text-sm font-bold text-cyan-300 mb-1' }, r.name + ' ↗'),
@@ -45206,7 +45206,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               RESOURCES.map(function(r, i) {
                 return h('a', { key: i, href: r.url, target: '_blank', rel: 'noopener noreferrer',
-                  className: 'block bg-slate-800/40 border border-slate-700/50 hover:border-amber-600/60 hover:bg-slate-700/40 rounded-lg p-3 transition-all active:scale-[0.97]',
+                  className: 'block bg-slate-800/40 border border-slate-700/50 hover:border-amber-600/60 hover:bg-slate-700/40 rounded-lg p-3 transition-all motion-reduce:transition-none active:scale-[0.97]',
                   'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_opens_in_new_tab', '{name} — opens in new tab'), { name: r.name })
                 },
                   h('div', { className: 'text-sm font-bold text-amber-300 mb-1' }, r.name + ' ↗'),
@@ -45475,7 +45475,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('div', { key: p.id, className: 'bg-slate-800/40 rounded-lg p-3' },
                     h('div', { className: 'text-xs uppercase tracking-wider text-emerald-300 font-bold mb-1' }, p.topic),
                     h('div', { className: 'text-xs text-slate-200 leading-relaxed mb-2' }, p.problem),
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() { toggleProblem(p.id); },
                       className: 'px-3 py-1 rounded text-xs font-bold ' + (shown ? 'bg-slate-700 text-slate-300' : 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white'),
                       'aria-label': shown ? __alloT('stem.raptorhunt.hide_solution', 'Hide solution') : __alloT('stem.raptorhunt.a11y_show_solution', 'Show solution')
@@ -45822,7 +45822,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'flex items-center justify-between gap-2 mb-2' },
                 h('div', { className: 'text-slate-400 italic' }, __alloT('stem.raptorhunt.primary_scientific_sources_cited_throu', 'Primary scientific sources cited throughout Raptor Hunt. Click any DOI or journal link to read the full paper.')),
                 // ── NEW v0.21: BibTeX export button ──
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() {
                     var bibtex = [
                       '@article{tucker1998,\n  author = {Tucker, Vance A.},\n  title = {Curved flight paths and sideways vision in peregrine falcons (Falco peregrinus)},\n  journal = {Journal of Experimental Biology},\n  volume = {201},\n  number = {3},\n  pages = {403--414},\n  year = {1998}\n}',
@@ -45858,7 +45858,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       rhAnnounce(__alloT('stem.raptorhunt.sr_bibtex_bibliography_downloaded_as_bib_file', 'BibTeX bibliography downloaded as .bib file'));
                     };
                     try {
-                      Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(value) : Promise.reject(new Error('Clipboard unavailable')); })(bibtex)).then(function() {
+                      Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(bibtex)).then(function() {
                         rhAnnounce(__alloT('stem.raptorhunt.sr_bibtex_bibliography_copied_to_clipboard', 'BibTeX bibliography copied to clipboard'));
                         if (ctx.awardXP) ctx.awardXP(2, 'Bibliography export');
                       }, downloadBib);
@@ -46044,13 +46044,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // Top bar: hub button + search + breadcrumb
           elements.push(h('nav', { 'aria-label': __alloT('stem.raptorhunt.explore_by_topic', 'Explore by topic'), key: 'topbar', className: 'rh-nav-topbar flex flex-wrap items-center gap-2 mb-2' },
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() {
                 setRH(function(cur) { return Object.assign({}, cur, { activeSection: 'hub', activeCategory: null, sectionSearch: '' }); });
                 rhAnnounce(__alloT('stem.raptorhunt.sr_raptor_hunt_hub', 'Raptor Hunt Hub'));
               },
               'aria-label': __alloT('stem.raptorhunt.go_to_hub', 'Go to Hub'),
-              className: 'rh-nav-home px-3 py-1.5 rounded-lg text-xs font-bold ' + (atHub ? 'bg-amber-700 text-white' : 'transition-colors bg-slate-800 text-amber-200 hover:bg-slate-700 active:scale-[0.97]')
+              className: 'rh-nav-home px-3 py-1.5 rounded-lg text-xs font-bold ' + (atHub ? 'bg-amber-700 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-800 text-amber-200 hover:bg-slate-700 active:scale-[0.97]')
             }, __alloT('stem.raptorhunt.hub', '🏠 Hub')),
             activeInvestigation && h('button', {
               type: 'button', className: 'rh-inquiry-button', 'data-inquiry-shortcut': true,
@@ -46109,7 +46109,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               searchResults.length === 0
                 ? h('span', { className: 'rh-search-empty' }, __alloT('stem.raptorhunt.no_sections_match_try_a_different_keyw', 'No sections match. Try a different keyword.'))
                 : searchResults.map(function(s) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: s.id,
                       onClick: function(event) { goSection(s.id, event); },
                       className: 'rh-search-result'

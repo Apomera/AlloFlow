@@ -662,6 +662,28 @@
     root.appendChild(revealBox);
     paint();
 
+    if (typeof ctx.keys === 'function') {
+      ctx.keys(function (key) {
+        if (locked || !selectedId) return false;
+        if (key === 'Escape') {
+          var prevId = selectedId;
+          selectedId = '';
+          paint();
+          focusCardControl(prevId, 'btn');
+          ctx.announce('Selection cleared.');
+          return true;
+        }
+        if (/^[1-4]$/.test(String(key))) {
+          var catIdx = Number(key) - 1;
+          if (catIdx >= 0 && catIdx < categories.length) {
+            assignCard(selectedId, categories[catIdx].id, 'btn');
+            return true;
+          }
+        }
+        return false;
+      });
+    }
+
     return {
       reveal: function (correctOrAnswer) {
         locked = true;
@@ -1069,6 +1091,23 @@
     };
 
     // Level 1 panel: Full Sentence Frames + Word Bank
+    var insertIntoBlank = function (target, word) {
+      var cur = String(target.value || '');
+      if (!cur.trim()) {
+        target.value = word;
+        return;
+      }
+      var s = typeof target.selectionStart === 'number' ? target.selectionStart : cur.length;
+      var e = typeof target.selectionEnd === 'number' ? target.selectionEnd : cur.length;
+      var before = cur.slice(0, s);
+      var after = cur.slice(e);
+      var lead = before && !/\s$/.test(before) ? ' ' : '';
+      var trail = after && !/^\s/.test(after) ? ' ' : '';
+      var ins = lead + word + trail;
+      target.value = before + ins + after;
+      var caret = before.length + ins.length;
+      try { target.setSelectionRange(caret, caret); } catch (_) {}
+    };
     var framesPanel = el('div', { class: 'tw-panel', 'data-tw-panel': 'frames' });
     var bankWrap = null;
     if (wordBank.length) {
@@ -1090,7 +1129,7 @@
                 }
                 if (!target && blankInputs.length) target = blankInputs[0];
                 if (target) {
-                  target.value = w;
+                  insertIntoBlank(target, w);
                   warnedShort = false;
                   if (ctx.support) ctx.support('word_bank_tap');
                   updateCount();
@@ -1281,7 +1320,7 @@
           }
           var checksDone = Object.keys(checkedBoxes).filter(function (k) { return checkedBoxes[k]; }).length;
           var prefix = levelTagOf(activeLevel) + ' ' + wc + 'w' + (checklist.length ? ' c' + checksDone + '/' + checklist.length : '') + ': ';
-          var resp = (prefix + text).slice(0, 80);
+          var resp = (prefix + text).slice(0, 600);
           var outcome = ctx.check
             ? ctx.answer(resp)
             : ctx.answer(resp, true, { correctText: L.tw_done_note || 'Writing saved in your session results.' });
@@ -1375,6 +1414,7 @@
         click: function () {
           if (done) return;
           if (ctx.support) ctx.support('modality_switch');
+          if (typeof ctx.keys === 'function') ctx.keys(null);
           chosen = null;
           subHandle = null;
           stageEl.textContent = '';
@@ -1400,7 +1440,7 @@
             modalityLogged[path.kind] = true;
             ctx.support('modality_' + path.kind);
           }
-          var tagged = ('mod:' + path.kind + ' | ' + String(resp == null ? '' : resp)).slice(0, 80);
+          var tagged = ('mod:' + path.kind + ' | ' + String(resp == null ? '' : resp)).slice(0, 600);
           var out = ctx.check ? ctx.answer(tagged) : ctx.answer(tagged, isCorrect, opts);
           if (out === 'correct' || out === 'missed' || out === 'recorded') {
             done = true;
@@ -1411,9 +1451,45 @@
       });
     };
 
+    var appendSubHint = function (subItem, subCtx, showLbl, hideLbl) {
+      if (subCtx.check || !subItem || !subItem.hint) return;
+      var hintVisible = false;
+      var hintBox = el('p', { class: 'sw-hint', hidden: true, 'data-cb-hint': '', text: subItem.hint });
+      var hintBtn = el('button', {
+        type: 'button',
+        class: 'sw-btn-sm',
+        'data-cb-hint-btn': '',
+        'aria-expanded': 'false',
+        on: {
+          click: function () {
+            hintVisible = !hintVisible;
+            hintBox.hidden = !hintVisible;
+            hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
+            hintBtn.textContent = hintVisible ? (hideLbl || 'Hide hint') : (showLbl || 'Show hint');
+            if (hintVisible && subCtx.support) subCtx.support('hint_shown');
+          },
+        },
+        text: showLbl || 'Show hint',
+      });
+      subCtx.root.appendChild(el('div', { class: 'row sw-tools-row' }, [hintBtn]));
+      subCtx.root.appendChild(hintBox);
+    };
+
+    var parsePathKey = function (rawKey, kind) {
+      if (typeof rawKey !== 'string' || !rawKey.trim()) return null;
+      if (rawKey.trim().charAt(0) === '{') {
+        try {
+          var parsed = JSON.parse(rawKey);
+          if (parsed && typeof parsed === 'object' && Object.prototype.hasOwnProperty.call(parsed, kind)) return parsed[kind];
+        } catch (_) {}
+      }
+      return rawKey;
+    };
+
     var runConceptSortPath = function (subItem, subCtx) {
       var cats = Array.isArray(subItem.categories) ? subItem.categories : [];
       var cards = Array.isArray(subItem.cards) ? subItem.cards : [];
+      var isSubCheck = !!subCtx.check;
       var placed = Object.create(null);
       var grades = Object.create(null);
       var selectedId = '';
@@ -1442,14 +1518,22 @@
       };
       var assign = function (cid, gid, prefer) {
         if (locked || !cardById[cid]) return;
-        if (gid && catById[gid]) { placed[cid] = gid; delete grades[cid]; selectedId = ''; }
-        else { delete placed[cid]; delete grades[cid]; }
+        if (gid && catById[gid]) {
+          placed[cid] = gid;
+          delete grades[cid];
+          selectedId = '';
+          if (subCtx.announce) subCtx.announce(cardById[cid].text + ' placed in ' + catById[gid].label + '.');
+        } else {
+          delete placed[cid];
+          delete grades[cid];
+          if (subCtx.announce) subCtx.announce(cardById[cid].text + ' returned to unsorted cards.');
+        }
         paint();
         focusCard(cid, prefer || 'btn');
       };
       var cardNode = function (card, inBin) {
         var isSel = selectedId === card.id;
-        var gr = grades[card.id] || '';
+        var gr = isSubCheck ? '' : (grades[card.id] || '');
         var sel = el('select', {
           class: 'cs-select',
           'data-cs-select': card.id,
@@ -1472,9 +1556,9 @@
             'data-cs-card-btn': card.id,
             'aria-pressed': isSel ? 'true' : 'false',
             disabled: locked,
-            on: { click: function () { if (!locked) { selectedId = isSel ? '' : card.id; paint(); focusCard(card.id, 'btn'); } } },
+            on: { click: function () { if (!locked) { selectedId = isSel ? '' : card.id; paint(); focusCard(card.id, 'btn'); if (selectedId && subCtx.announce) subCtx.announce(fmt(L.cs_selected_note || 'Selected {card}. Choose a category.', { card: card.text })); } } },
           }, [makeIcon(card.icon), el('span', { class: 'cs-card-body' }, [el('span', { class: 'cs-card-text', text: card.text }), card.detail ? el('span', { class: 'cs-card-detail', text: card.detail }) : null])]),
-          gr ? el('span', { class: 'sw-badge ' + (gr === 'right' ? 'is-right' : 'is-wrong'), text: gr === 'right' ? (L.cs_badge_right || 'Matches') : (L.cs_badge_wrong || 'Try another group') }) : null,
+          gr ? el('span', { class: 'sw-badge ' + (gr === 'right' ? 'is-right' : 'is-wrong'), 'data-cs-grade': gr, text: gr === 'right' ? (L.cs_badge_right || 'Matches') : (L.cs_badge_wrong || 'Try another group') }) : null,
           el('div', { class: 'cs-card-controls' }, [sel, inBin && !locked ? el('button', { type: 'button', class: 'sw-btn-sm cs-remove', on: { click: function () { assign(card.id, '', 'btn'); } }, text: L.cs_remove || 'Move back' }) : null]),
         ]);
       };
@@ -1519,6 +1603,14 @@
             if (locked) return;
             var left = cards.filter(function (c) { return !placed[c.id]; }).length;
             if (left > 0) { var m = fmt(L.cs_unsorted || 'Place {left} more card(s).', { left: left }); if (subCtx.feedback) subCtx.feedback(m); subCtx.announce(m); return; }
+            if (isSubCheck) {
+              var sortedCards = cards.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+              var canonical = sortedCards.map(function (c) { return c.id + '=' + placed[c.id]; }).join(';');
+              var cRes = subCtx.answer(canonical);
+              if (cRes === 'correct' || cRes === 'missed' || cRes === 'recorded') { locked = true; chk.disabled = true; }
+              paint();
+              return;
+            }
             var right = 0, misses = [];
             cards.forEach(function (c) {
               if (placed[c.id] === c.category) { right++; grades[c.id] = 'right'; }
@@ -1537,18 +1629,53 @@
         text: L.cs_check || 'Check my sort',
       });
       subCtx.root.appendChild(el('p', { class: 'sw-prompt', text: subItem.prompt || '' }));
+      appendSubHint(subItem, subCtx, L.cs_hint_show, L.cs_hint_hide);
       subCtx.root.appendChild(tray);
       subCtx.root.appendChild(bins);
       subCtx.root.appendChild(el('div', { class: 'row sw-actions' }, [chk]));
       subCtx.root.appendChild(revealBox);
       paint();
+      if (typeof subCtx.keys === 'function') {
+        subCtx.keys(function (key) {
+          if (locked || !selectedId) return false;
+          if (key === 'Escape') {
+            var prev = selectedId;
+            selectedId = '';
+            paint();
+            focusCard(prev, 'btn');
+            if (subCtx.announce) subCtx.announce('Selection cleared.');
+            return true;
+          }
+          if (/^[1-4]$/.test(String(key))) {
+            var idx = Number(key) - 1;
+            if (idx >= 0 && idx < cats.length) {
+              assign(selectedId, cats[idx].id, 'btn');
+              return true;
+            }
+          }
+          return false;
+        });
+      }
       return {
         reveal: function (ok) {
           locked = true; chk.disabled = true;
           if (ok !== true) {
+            var keyMap = Object.create(null);
+            var keyStr = parsePathKey(ok, 'concept_sort');
+            if (typeof keyStr === 'string' && keyStr.indexOf('=') >= 0) {
+              keyStr.split(';').forEach(function (pair) {
+                var parts = pair.split('=');
+                if (parts.length === 2) keyMap[parts[0]] = parts[1];
+              });
+            } else {
+              cards.forEach(function (c) { if (c.category) keyMap[c.id] = c.category; });
+            }
             revealBox.textContent = '';
             revealBox.appendChild(el('h3', { class: 'sw-h3', text: L.cs_revealed || 'Here is where each card belongs.' }));
-            revealBox.appendChild(el('ul', { class: 'sw-reveal-list' }, cards.map(function (c) { return el('li', { text: c.text + ' — ' + (catById[c.category] ? catById[c.category].label : c.category) }); })));
+            revealBox.appendChild(el('ul', { class: 'sw-reveal-list' }, cards.map(function (c) {
+              var gid = keyMap[c.id] || '';
+              return el('li', { text: c.text + ' — ' + (catById[gid] ? catById[gid].label : gid) });
+            })));
             revealBox.hidden = false;
           }
           paint();
@@ -1558,8 +1685,9 @@
 
     var runSequencePath = function (subItem, subCtx) {
       var rawSteps = Array.isArray(subItem.steps) ? subItem.steps.slice() : [];
+      var isSubCheck = !!subCtx.check;
       var cur = rawSteps.slice();
-      if (cur.length > 1) {
+      if (!isSubCheck && cur.length > 1) {
         var h = 2166136261 >>> 0, s = String(subItem.id || item.id || 'sq');
         for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
         var st = h || 1;
@@ -1591,20 +1719,21 @@
         cur.splice(to, 0, moved);
         grades = Object.create(null);
         paint();
+        if (subCtx.announce) subCtx.announce((moved.label || moved.text) + ' moved to position ' + (to + 1) + ' of ' + cur.length + '.');
         focusSeq(moved.id, prefer || 'slot');
       };
       var paint = function () {
         listEl.textContent = '';
         cur.forEach(function (step, idx) {
-          var gr = grades[step.id] || '';
+          var gr = isSubCheck ? '' : (grades[step.id] || '');
           var sel = el('select', { class: 'sq-slot', 'data-sq-slot': step.id, 'aria-label': (L.sq_slot_label || 'Position') + ' ' + (step.label || step.text), disabled: locked, on: { change: function () { move(idx, Number(sel.value), 'slot'); } } }, cur.map(function (_, p) { return el('option', { value: String(p), text: '#' + (p + 1) }); }));
           sel.value = String(idx);
           listEl.appendChild(el('li', { class: 'sq-row' + (gr === 'right' ? ' is-right' : gr === 'wrong' ? ' is-wrong' : ''), 'data-sq-step': step.id }, [
             el('span', { class: 'sq-num', 'aria-hidden': 'true', text: String(idx + 1) }),
-            el('div', { class: 'sq-body' }, [step.label ? el('strong', { class: 'sq-label', text: step.label }) : null, el('span', { class: 'sq-text', text: step.text }), gr ? el('span', { class: 'sw-badge ' + (gr === 'right' ? 'is-right' : 'is-wrong'), text: gr === 'right' ? (L.sq_badge_right || 'In place') : (L.sq_badge_wrong || 'Check position') }) : null]),
+            el('div', { class: 'sq-body' }, [step.label ? el('strong', { class: 'sq-label', text: step.label }) : null, el('span', { class: 'sq-text', text: step.text }), gr ? el('span', { class: 'sw-badge ' + (gr === 'right' ? 'is-right' : 'is-wrong'), 'data-sq-grade': gr, text: gr === 'right' ? (L.sq_badge_right || 'In place') : (L.sq_badge_wrong || 'Check position') }) : null]),
             el('div', { class: 'sq-controls' }, [
-              el('button', { type: 'button', class: 'sw-btn-sm', 'data-sq-up': step.id, disabled: locked || idx === 0, on: { click: function () { move(idx, idx - 1, 'up'); } }, text: L.sq_up || 'Up' }),
-              el('button', { type: 'button', class: 'sw-btn-sm', 'data-sq-down': step.id, disabled: locked || idx === cur.length - 1, on: { click: function () { move(idx, idx + 1, 'down'); } }, text: L.sq_down || 'Down' }),
+              el('button', { type: 'button', class: 'sw-btn-sm', 'data-sq-up': step.id, disabled: locked || idx === 0, 'aria-label': 'Move ' + (step.label || step.text) + ' up', on: { click: function () { move(idx, idx - 1, 'up'); } }, text: L.sq_up || 'Up' }),
+              el('button', { type: 'button', class: 'sw-btn-sm', 'data-sq-down': step.id, disabled: locked || idx === cur.length - 1, 'aria-label': 'Move ' + (step.label || step.text) + ' down', on: { click: function () { move(idx, idx + 1, 'down'); } }, text: L.sq_down || 'Down' }),
               sel,
             ]),
           ]));
@@ -1617,6 +1746,13 @@
         on: {
           click: function () {
             if (locked) return;
+            if (isSubCheck) {
+              var idsStr = cur.map(function (st) { return st.id; }).join(',');
+              var cRes = subCtx.answer(idsStr);
+              if (cRes === 'correct' || cRes === 'missed' || cRes === 'recorded') { locked = true; chk.disabled = true; }
+              paint();
+              return;
+            }
             var right = 0;
             cur.forEach(function (st, idx) { if (Number(st.order) === idx) { right++; grades[st.id] = 'right'; } else grades[st.id] = 'wrong'; });
             var ok = right === cur.length;
@@ -1632,6 +1768,7 @@
         text: L.sq_check || 'Check order',
       });
       subCtx.root.appendChild(el('p', { class: 'sw-prompt', text: subItem.prompt || '' }));
+      appendSubHint(subItem, subCtx, L.sq_hint_show, L.sq_hint_hide);
       subCtx.root.appendChild(listEl);
       subCtx.root.appendChild(el('div', { class: 'row sw-actions' }, [chk]));
       subCtx.root.appendChild(revealBox);
@@ -1640,9 +1777,18 @@
         reveal: function (ok) {
           locked = true; chk.disabled = true;
           if (ok !== true) {
+            var ordered = [];
+            var keyStr = parsePathKey(ok, 'sequence_order');
+            if (typeof keyStr === 'string' && keyStr.indexOf(',') >= 0) {
+              var byId = Object.create(null);
+              rawSteps.forEach(function (s) { byId[s.id] = s; });
+              keyStr.split(',').forEach(function (id) { if (byId[id]) ordered.push(byId[id]); });
+            } else {
+              ordered = rawSteps.slice().sort(function (a, b) { return Number(a.order) - Number(b.order); });
+            }
             revealBox.textContent = '';
             revealBox.appendChild(el('h3', { class: 'sw-h3', text: L.sq_answer_heading || 'Order from first to last' }));
-            revealBox.appendChild(el('ol', { class: 'sw-reveal-list' }, rawSteps.slice().sort(function (a, b) { return Number(a.order) - Number(b.order); }).map(function (s) { return el('li', { text: (s.label ? s.label + ': ' : '') + s.text }); })));
+            revealBox.appendChild(el('ol', { class: 'sw-reveal-list' }, ordered.map(function (s) { return el('li', { text: (s.label ? s.label + ': ' : '') + s.text }); })));
             revealBox.hidden = false;
           }
           paint();
@@ -1653,6 +1799,7 @@
     var runClozePath = function (subItem, subCtx) {
       var qs = Array.isArray(subItem.questions) ? subItem.questions : [];
       var bank = Array.isArray(subItem.wordBank) ? subItem.wordBank : [];
+      var isSubCheck = !!subCtx.check;
       var inputs = [];
       var badges = [];
       var lastInput = null;
@@ -1660,6 +1807,7 @@
       var revealBox = el('div', { class: 'sw-reveal', hidden: true, 'data-cz-reveal': '' });
 
       subCtx.root.appendChild(el('p', { class: 'sw-prompt', text: subItem.prompt || 'Fill in each blank.' }));
+      appendSubHint(subItem, subCtx, L.cb_cloze_hint_show, L.cb_cloze_hint_hide);
       if (bank.length) {
         subCtx.root.appendChild(el('div', { class: 'tw-bank', 'data-cz-bank': '' }, [
           el('p', { class: 'sw-label', text: L.cb_cloze_word_bank || 'Word bank (tap a word to insert it)' }),
@@ -1715,6 +1863,14 @@
             if (locked) return;
             var empty = inputs.some(function (i) { return !String(i.value || '').trim(); });
             if (empty) { var m = L.cb_cloze_empty || 'Fill in every blank before checking.'; if (subCtx.feedback) subCtx.feedback(m); subCtx.announce(m); return; }
+            if (isSubCheck) {
+              var vals = inputs.map(function (i) { return String(i.value || '').replace(/\s+/g, ' ').trim().toLowerCase(); });
+              var cRes = subCtx.answer(JSON.stringify(vals));
+              if (cRes === 'correct' || cRes === 'missed' || cRes === 'recorded') {
+                locked = true; chk.disabled = true; inputs.forEach(function (i) { i.readOnly = true; });
+              }
+              return;
+            }
             var right = 0, misses = [];
             qs.forEach(function (q, qi) {
               var val = String(inputs[qi].value || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -1744,10 +1900,12 @@
         reveal: function (ok) {
           locked = true; chk.disabled = true; inputs.forEach(function (i) { i.readOnly = true; });
           if (ok !== true) {
+            var keyArr = parsePathKey(ok, 'cloze_short');
             revealBox.textContent = '';
             revealBox.appendChild(el('h3', { class: 'sw-h3', text: L.cb_cloze_revealed || 'Here are the completed answers.' }));
-            revealBox.appendChild(el('ol', { class: 'sw-reveal-list' }, qs.map(function (q) {
-              return el('li', { text: String(q.text || '').replace(/(?:_{2,}|\[\s*blank\s*\])/i, (q.answers && q.answers[0]) || '') });
+            revealBox.appendChild(el('ol', { class: 'sw-reveal-list' }, qs.map(function (q, qi) {
+              var ans = (Array.isArray(keyArr) && Array.isArray(keyArr[qi]) && keyArr[qi][0]) || (q.answers && q.answers[0]) || '';
+              return el('li', { text: String(q.text || '').replace(/(?:_{2,}|\[\s*blank\s*\])/i, ans) });
             })));
             revealBox.hidden = false;
           }
@@ -1764,6 +1922,20 @@
       var level = subItem.defaultLevel === 'starters' || subItem.defaultLevel === 'independent' ? subItem.defaultLevel : 'frames';
       var locked = false, warned = false, lastBlank = null, blanks = [], segs = [], checked = Object.create(null);
 
+      var insertWord = function (target, word) {
+        var cur = String(target.value || '');
+        if (!cur.trim()) { target.value = word; return; }
+        var s = typeof target.selectionStart === 'number' ? target.selectionStart : cur.length;
+        var e = typeof target.selectionEnd === 'number' ? target.selectionEnd : cur.length;
+        var before = cur.slice(0, s);
+        var after = cur.slice(e);
+        var lead = before && !/\s$/.test(before) ? ' ' : '';
+        var trail = after && !/^\s/.test(after) ? ' ' : '';
+        var ins = lead + word + trail;
+        target.value = before + ins + after;
+        var caret = before.length + ins.length;
+        try { target.setSelectionRange(caret, caret); } catch (_) {}
+      };
       var wordsOf = function (t) { var c = String(t || '').replace(/\s+/g, ' ').trim(); return c ? c.split(' ').length : 0; };
       var editor = el('textarea', { class: 'tw-editor', rows: '6', 'data-tw-editor': '', 'aria-label': L.tw_editor_label || 'Your response', on: { input: function () { warned = false; update(); } } });
       var assembledOf = function () {
@@ -1796,7 +1968,7 @@
             return el('button', { type: 'button', class: 'sw-chip', 'data-tw-bank-word': w, on: { click: function () {
               if (locked) return;
               var t = lastBlank || blanks.filter(function (b) { return !String(b.value || '').trim(); })[0] || blanks[0];
-              if (t) { t.value = w; if (subCtx.support) subCtx.support('word_bank_tap'); update(); t.focus(); }
+              if (t) { insertWord(t, w); if (subCtx.support) subCtx.support('word_bank_tap'); update(); t.focus(); }
             } }, text: w });
           })),
         ]));
@@ -1862,11 +2034,22 @@
           click: function () {
             if (locked) return;
             var txt = textNow(), wc = wordsOf(txt);
-            if (!wc) { if (subCtx.feedback) subCtx.feedback(L.tw_empty_warn || 'Write a response first.'); return; }
-            if (wc < minW && !warned && !subCtx.check) { warned = true; if (subCtx.feedback) subCtx.feedback(fmt(L.tw_short_warn || 'Goal: {goal} words.', { count: wc, goal: minW })); return; }
+            if (!wc) {
+              var emptyMsg = L.tw_empty_warn || 'Write a response first.';
+              if (subCtx.feedback) subCtx.feedback(emptyMsg);
+              if (subCtx.announce) subCtx.announce(emptyMsg);
+              return;
+            }
+            if (wc < minW && !warned && !subCtx.check) {
+              warned = true;
+              var shortMsg = fmt(L.tw_short_warn || 'Goal: {goal} words.', { count: wc, goal: minW });
+              if (subCtx.feedback) subCtx.feedback(shortMsg);
+              if (subCtx.announce) subCtx.announce(shortMsg);
+              return;
+            }
             if (subCtx.support) subCtx.support(level === 'frames' ? 'scaffold_frames' : level === 'starters' ? 'scaffold_starters' : 'scaffold_independent');
             var tag = level === 'frames' ? 'L1' : level === 'starters' ? 'L2' : 'L3';
-            var res = subCtx.answer(tag + ' ' + wc + 'w: ' + txt, true, { correctText: L.tw_done_note || 'Writing saved.' });
+            var res = subCtx.answer((tag + ' ' + wc + 'w: ' + txt).slice(0, 560), true, { correctText: L.tw_done_note || 'Writing saved.' });
             if (res === 'correct' || res === 'missed' || res === 'recorded') {
               locked = true; subBtn.disabled = true; editor.readOnly = true; blanks.forEach(function (b) { b.readOnly = true; });
             }
@@ -1944,7 +2127,55 @@
 
   function scoreChoiceBoard(item, answer, response) {
     var got = String(response == null ? '' : response).trim();
-    return { correct: got.length > 0 && got.indexOf('mod:') === 0, digitsCorrect: null, digitsPossible: null };
+    var sep = got.indexOf(' | ');
+    if (got.indexOf('mod:') !== 0 || sep < 5) {
+      return { correct: false, digitsCorrect: null, digitsPossible: null };
+    }
+    var kind = got.slice(4, sep).trim();
+    var payload = got.slice(sep + 3).trim();
+    var keyMap = null;
+    if (typeof answer === 'string' && answer.trim().charAt(0) === '{') {
+      try {
+        keyMap = JSON.parse(answer);
+      } catch (_) {
+        keyMap = null;
+      }
+    } else if (answer && typeof answer === 'object' && !Array.isArray(answer)) {
+      keyMap = answer;
+    }
+    if (!keyMap || typeof keyMap !== 'object' || Array.isArray(keyMap) || !Object.prototype.hasOwnProperty.call(keyMap, kind)) {
+      return { correct: false, digitsCorrect: null, digitsPossible: null };
+    }
+    var expected = keyMap[kind];
+    var isRight = false;
+    if (kind === 'concept_sort' || kind === 'sequence_order') {
+      isRight = typeof expected === 'string' && expected.length > 0 && payload === expected;
+    } else if (kind === 'cloze_short') {
+      if (Array.isArray(expected) && expected.length > 0) {
+        var given = null;
+        try {
+          given = JSON.parse(payload);
+        } catch (_) {
+          given = null;
+        }
+        if (Array.isArray(given) && given.length === expected.length) {
+          isRight = expected.every(function (acceptedList, idx) {
+            var val = String(given[idx] == null ? '' : given[idx]).replace(/\s+/g, ' ').trim().toLowerCase();
+            if (!val) return false;
+            var list = Array.isArray(acceptedList) ? acceptedList : [acceptedList];
+            return list.some(function (a) {
+              return String(a == null ? '' : a).replace(/\s+/g, ' ').trim().toLowerCase() === val;
+            });
+          });
+        }
+      }
+    } else if (kind === 'tiered_writing') {
+      if (expected === 'written') {
+        var body = payload.replace(/^L[123](?:\([^)]*\))?\s+\d+w(?:\s+c\d+\/\d+)?:\s*/i, '').trim();
+        isRight = body.length > 0;
+      }
+    }
+    return { correct: isRight, digitsCorrect: null, digitsPossible: null };
   }
 
   // ---------------------------------------------------------------------------
@@ -2004,8 +2235,81 @@
     if (norm.pathways.length < 2) {
       return { item: null, missing: ['at least 2 pathways'] };
     }
+    var checkKey = {};
+    var strippedPathways = norm.pathways.map(function (p) {
+      var d = p.data || {};
+      if (p.kind === 'concept_sort') {
+        var sortedCards = (d.cards || []).slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+        checkKey.concept_sort = sortedCards.map(function (c) { return c.id + '=' + c.category; }).join(';');
+        return {
+          id: p.id,
+          kind: p.kind,
+          title: p.title,
+          summary: p.summary,
+          data: {
+            id: d.id,
+            word: d.word,
+            prompt: d.prompt,
+            categories: d.categories || [],
+            cards: (d.cards || []).map(function (c) {
+              return { id: c.id, text: c.text, detail: c.detail, icon: c.icon };
+            }),
+          },
+        };
+      }
+      if (p.kind === 'sequence_order') {
+        var orderedSteps = (d.steps || []).slice();
+        checkKey.sequence_order = orderedSteps.map(function (s) { return s.id; }).join(',');
+        var shuffled = deterministicShuffle(orderedSteps, String(d.id || norm.id || 'sq')).map(function (s) {
+          return { id: s.id, label: s.label, text: s.text };
+        });
+        return {
+          id: p.id,
+          kind: p.kind,
+          title: p.title,
+          summary: p.summary,
+          data: {
+            id: d.id,
+            word: d.word,
+            prompt: d.prompt,
+            steps: shuffled,
+          },
+        };
+      }
+      if (p.kind === 'cloze_short') {
+        var qs = (d.questions || []).slice();
+        checkKey.cloze_short = qs.map(function (q) {
+          return (q.answers || []).map(function (a) { return String(a || '').replace(/\s+/g, ' ').trim().toLowerCase(); });
+        });
+        return {
+          id: p.id,
+          kind: p.kind,
+          title: p.title,
+          summary: p.summary,
+          data: {
+            prompt: d.prompt,
+            wordBank: Array.isArray(d.wordBank) ? d.wordBank.slice() : [],
+            questions: qs.map(function (q) {
+              return { id: q.id, text: q.text };
+            }),
+          },
+        };
+      }
+      if (p.kind === 'tiered_writing') {
+        checkKey.tiered_writing = 'written';
+        return {
+          id: p.id,
+          kind: p.kind,
+          title: p.title,
+          summary: p.summary,
+          data: Object.assign({}, d),
+        };
+      }
+      return p;
+    });
     return {
-      item: Object.assign({}, norm, { answer: 'choice_board' }),
+      item: Object.assign({}, norm, { pathways: strippedPathways, answer: JSON.stringify(checkKey) }),
+      checkKey: checkKey,
     };
   }
 

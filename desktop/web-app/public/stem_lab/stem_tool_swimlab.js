@@ -546,6 +546,73 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
         Object.keys(map || {}).forEach(function(k) { out = out.split('{' + k + '}').join(String(map[k])); });
         return out;
       }
+      function speakSwimText(text) {
+        if (!text) return;
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          if (typeof ctx.announceToSR === 'function') ctx.announceToSR(text);
+          return;
+        }
+        try {
+          if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+            return;
+          }
+        } catch (_) {}
+        if (typeof ctx.announceToSR === 'function') ctx.announceToSR(text);
+      }
+      function buildSwimSummary() {
+        var visitedNames = Object.keys(modulesVisited).filter(function(k) { return modulesVisited[k]; }).map(function(k) { return MODULE_LABELS[k] || k; });
+        var quizKeys = Object.keys(quizResults).filter(function(k) { return quizResults[k] && typeof quizResults[k].pct === 'number'; });
+        var labsPassedCount = LAB_ORDER.filter(function(id) { return !!(labStatus && labStatus[id] && labStatus[id].passed); }).length;
+        var lines = [
+          'Swim Lab — Water Safety & Physics Study Summary',
+          'Modules explored: ' + visitedNames.length + (visitedNames.length ? ' (' + visitedNames.join(', ') + ')' : ''),
+          'Practice labs passed: ' + labsPassedCount + '/' + LAB_ORDER.length,
+          'Quizzes completed: ' + quizKeys.length + ' | Badges earned: ' + Object.keys(badges).length
+        ];
+        quizKeys.forEach(function(k) {
+          var qr = quizResults[k];
+          lines.push('- ' + (MODULE_LABELS[k] || k) + ' quiz: ' + qr.correct + '/' + qr.total + ' (' + qr.pct + '%)');
+        });
+        lines.push('', 'Educational reference only — find a certified Water Safety Instructor for in-water training.');
+        return lines.join('\n') + '\n';
+      }
+      function copySwimSummary() {
+        var text = buildSwimSummary();
+        var done = function(ok) {
+          var msg = ok ? __alloT('stem.swimlab.summary_copied', 'Study summary copied to clipboard.') : __alloT('stem.swimlab.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
+          addToast(msg, ok ? 'success' : 'error');
+          if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+        };
+        try {
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function(r) { done(r !== false); }, function() { done(false); });
+        } catch (_) { done(false); }
+      }
+      function downloadSwimSummary() {
+        var ok = false;
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+            var blob = new Blob([buildSwimSummary()], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'swim-lab-summary.txt';
+            a.rel = 'noopener';
+            if (document.body) document.body.appendChild(a);
+            a.click();
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+            ok = true;
+          }
+        } catch (_) {}
+        var msg = ok ? __alloT('stem.swimlab.summary_downloaded', 'Study summary downloaded.') : __alloT('stem.swimlab.summary_download_failed', 'Download unavailable in this browser.');
+        addToast(msg, ok ? 'success' : 'error');
+        if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+      }
       // A saved file is input: a non-object or a bad idx crashed the cumulative quiz.
       var bigQuizState = (d.bigQuizState && _isPlainObj(d.bigQuizState) && Number.isInteger(d.bigQuizState.idx) && d.bigQuizState.idx >= 0)
         ? Object.assign({ score: 0, answered: false, lastChoice: null, picks: {} }, d.bigQuizState, {
@@ -1156,6 +1223,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             __alloT('stem.swimlab.whoever_saves_a_single_soul_scripture__2', '"Whoever saves a single soul, scripture considers it as if they saved an entire world."'),
             h('br'),
             h('span', { style: { fontSize: 12, fontStyle: 'normal' } }, __alloT('stem.swimlab.mishnah_sanhedrin_4_5_pirkei_avot_2', '- Mishnah Sanhedrin 4:5 (Pirkei Avot)'))),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -1227,7 +1297,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
         var localState = (raw && raw.k === key) ? raw.v : null;
         var revealed = !!localState;
         return h('div', { key: key, style: { background: T.cardAlt, border: '1px solid ' + T.border, borderRadius: 10, padding: 14, marginBottom: 10 } },
-          h('div', { style: { fontSize: 12, color: T.dim, fontWeight: 700, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🎭 Scenario ' + (idx + 1)),
+          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 6 } },
+            h('div', { style: { fontSize: 12, color: T.dim, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🎭 Scenario ' + (idx + 1)),
+            h('button', { type: 'button', onClick: function() { speakSwimText(revealed ? (scenario.prompt + ' ' + scenario.explain) : scenario.prompt); }, style: btn({ padding: '6px 10px', fontSize: 12 }) }, '🔊 ' + __alloT('stem.swimlab.listen', 'Listen'))),
           h('p', { style: { margin: '0 0 12px', color: T.text, fontSize: 13, lineHeight: 1.55 } }, scenario.prompt),
           !revealed && h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
             scenario.choices.map(function(c, ci) {
@@ -1288,7 +1360,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
         var q = questions[qIdx];
         var answered = results[qIdx] !== undefined;
         return h('div', { style: { background: T.card, border: '1px solid ' + T.border, borderRadius: 12, padding: 14, marginTop: 12 } },
-          h('div', { style: { fontSize: 12, color: T.dim, marginBottom: 6 } }, 'Mini-quiz · ' + (qIdx + 1) + ' / ' + questions.length),
+          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 6 } },
+            h('div', { style: { fontSize: 12, color: T.dim } }, 'Mini-quiz · ' + (qIdx + 1) + ' / ' + questions.length),
+            h('button', { type: 'button', onClick: function() { speakSwimText(q.q); }, style: btn({ padding: '6px 10px', fontSize: 12 }) }, '🔊 ' + __alloT('stem.swimlab.listen', 'Listen'))),
           h('p', { style: { margin: '0 0 10px', color: T.text, fontSize: 14, fontWeight: 600 } }, q.q),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
             swOptionOrder('mq-' + modId + '-' + qIdx, q.opts.length).map(function(oi) {
@@ -1974,6 +2048,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.maglischo_swimming_fastest_modern_stro', 'Maglischo, "Swimming Fastest" (modern stroke physics)') }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.howSwimming),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -2078,6 +2155,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.aap_policy_statement_prevention_of_dro', 'AAP Policy Statement: Prevention of Drowning (2019, reaffirmed)'), url: 'https://publications.aap.org/pediatrics/article/143/5/e20190850/76998' }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.coldShock),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -2241,6 +2321,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.cdc_drowning_prevention_2', 'CDC: Drowning prevention'), url: 'https://www.cdc.gov/drowning' }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.ripCurrents),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -2376,6 +2459,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.us_lifesaving_association_usla', 'US Lifesaving Association (USLA)'), url: 'https://www.usla.org' }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.reachThrow),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -2488,6 +2574,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.safe_kids_worldwide_life_jacket_safety', 'Safe Kids Worldwide — Life Jacket Safety'), url: 'https://www.safekids.org/safetytips/field_risks/water-safety' }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.pfd),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -2617,6 +2706,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.cold_water_boot_camp_mario_vittone_2', 'Cold Water Boot Camp (Mario Vittone)'), url: 'https://coldwaterbootcamp.com' }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.iceSafety),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -2709,6 +2801,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.cold_water_boot_camp', 'Cold Water Boot Camp'), url: 'https://coldwaterbootcamp.com' }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.hypothermia),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -2802,6 +2897,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.cdc_drowning_prevention_3', 'CDC — Drowning Prevention'), url: 'https://www.cdc.gov/drowning' }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.drainEntrap),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -2913,6 +3011,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             { label: __alloT('stem.swimlab.usa_swimming_foundation_make_a_splash_', 'USA Swimming Foundation — Make a Splash (scholarships)'), url: 'https://www.usaswimming.org/foundation/make-a-splash' }
           ]),
           h(stableType('TeacherNotes', TeacherNotes), TEACHER_NOTES.autismWater),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -3116,6 +3217,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
                 st.idx + 1 < CUMULATIVE_QUESTIONS.length ? 'Next →' : 'See results')
             )
           ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -3279,6 +3383,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
               );
             })
           ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -3355,6 +3462,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
               )
             );
           }),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter()
         );
       }
@@ -3407,6 +3517,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
               onClick: function() { upd('view', meta.module); markVisited(meta.module); wsAnnounce(__alloT('stem.swimlab.sr_opening_module', 'Opening the reading module')); },
               style: { background: 'none', border: 'none', padding: '10px 0', minHeight: 44, color: T.accentHi, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', font: 'inherit' }
             }, __alloT('stem.swimlab.lab_read_module', 'Read the module: ') + (MODULE_LABELS[meta.module] || meta.module))),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center', justifyContent: 'center' } },
+            h('button', { type: 'button', onClick: copySwimSummary, style: btn({ fontSize: 13 }) }, '📋 ' + __alloT('stem.swimlab.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadSwimSummary, style: btn({ fontSize: 13 }) }, '⬇ ' + __alloT('stem.swimlab.download_summary', 'Download .txt'))),
           disclaimerFooter());
       }
 

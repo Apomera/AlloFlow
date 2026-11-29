@@ -1758,7 +1758,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       '[data-stem-tool-shell="cephalopodLab"] :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a), .cl-hero-deck :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
       '[data-stem-tool-shell="cephalopodLab"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, .cl-hero-deck :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2.5px solid #c4b5fd; outline-offset: 2px; }',
       '@media (forced-colors: active) { [data-stem-tool-shell="cephalopodLab"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, .cl-hero-deck :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-      '@media (prefers-reduced-motion: reduce) { [data-stem-tool-shell="cephalopodLab"] *, .cl-hero-deck * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }'
+      '@media (prefers-reduced-motion: reduce) { [data-stem-tool-shell="cephalopodLab"] *, .cl-hero-deck * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -11997,14 +11997,14 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('section',{'data-cl-dive-guide':'strategy',style:{borderLeft:'3px solid #72dfbd',padding:'4px 12px',margin:'12px 0'}},
               h('h3',{style:{fontSize:14,margin:'0 0 5px'}},'Playing as '+diveSetup.species.name),
               h('p',{style:{fontSize:13,lineHeight:1.65,margin:0}},clHuntSpeciesStrategy(diveSetup.species.id))),
-            threeLoaded?h('button',{onClick:function(){setCL(function(prior){return clHuntStartState(prior,false);});},style:{padding:'12px 18px',borderRadius:9,border:0,background:'#72dfbd',color:'#102b35',fontWeight:800,cursor:'pointer',maxWidth:'100%',whiteSpace:'normal'}},'Start '+diveSetup.label.toLowerCase()+' · '+diveSetup.species.name):null):null,
+            threeLoaded?h('button',{ type: 'button',onClick:function(){setCL(function(prior){return clHuntStartState(prior,false);});},style:{padding:'12px 18px',borderRadius:9,border:0,background:'#72dfbd',color:'#102b35',fontWeight:800,cursor:'pointer',maxWidth:'100%',whiteSpace:'normal'}},'Start '+diveSetup.label.toLowerCase()+' · '+diveSetup.species.name):null):null,
           !active && d.huntLastRun ? h('div',{style:cardStyle()},
             h('h3',{style:subheaderStyle()},d.huntLastRun.missionComplete?'Reef mission complete':'Last dive'),
             h('p',null,d.huntLastRun.species+' · '+d.huntLastRun.seconds+'s · score '+d.huntLastRun.score+' · seed '+d.huntLastRun.seed),
             h('p',null,'Crabs '+d.huntLastRun.stats.crabs+' · clams '+d.huntLastRun.stats.clams+' · fish '+d.huntLastRun.stats.fish+(d.huntLastRun.stats.marineSnow?' · marine snow '+d.huntLastRun.stats.marineSnow:'')),
             h('ol',null,(d.huntLastRun.events||[]).slice(-8).map(function(e,i){return h('li',{key:i,style:{fontSize:12,margin:'5px 0'}},Math.floor(e.at/1000)+'s · '+e.text);})),
             h('p',{style:{fontSize:12,opacity:0.8}},['reefMission','free','observe'].indexOf(d.huntLastRun.mode)>=0?'Recorded mode: '+clHuntDiveSetup({huntSpeciesId:d.huntLastRun.speciesId,huntMode:d.huntLastRun.mode}).label+'. Replay restores this mode, species and seed.':'This older dive did not record its mode. Replay uses the selected mode above, with its recorded species and seed.'),
-            h('button',{onClick:function(){setCL(function(prior){return clHuntStartState(prior,true);});}},'Replay this world')):null,
+            h('button',{ type: 'button',onClick:function(){setCL(function(prior){return clHuntStartState(prior,true);});}},'Replay this world')):null,
           // Run stats card
           (function() {
             var pearlSt = (function() {
@@ -12055,7 +12055,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
 
           // Three.js loader (only visible until loaded)
           !active && !threeLoaded && !threeError ? h('div', { style: { textAlign: 'center', marginBottom: 16 } },
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() {
                 setCL({ _threeLoading: true });
                 ensureThreeJSCL(
@@ -12080,7 +12080,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 SIM_SPECIES.map(function(sp) {
                   var cardSetup=clHuntDiveSetup({huntSpeciesId:sp.id,huntMode:d.huntMode});
                   var rec=clHuntLeaderboardRecord(lb,sp.id,cardSetup.mode),older=clHuntLegacyRecord(legacy,sp.id);
-                return h('button', { key: sp.id,
+                return h('button', { type: 'button', key: sp.id,
                   onClick: function() {
                     setCL({
                       hunt3DActive: true,
@@ -12238,7 +12238,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           !active && threeError ? h('div', { style: { textAlign: 'center', marginBottom: 16 } },
             h('div', { style: { color: '#fca5a5', fontSize: 12, padding: '12px 18px', background: 'rgba(220,38,38,0.15)', borderRadius: 8, border: '1px solid rgba(220,38,38,0.3)', display: 'inline-block' } },
               h('div', null, __alloT('stem.cephalopodlab.3d_engine_webgl_failed_to_load_or_init', '⚠ 3D engine / WebGL failed to load or initialize. WebGL might be disabled or unsupported.')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { setCL({ _threeError: false, _threeLoaded: false, _threeLoading: false }); },
                 style: { marginTop: '8px', padding: '6px 12px', background: '#b91c1c', color: '#fff', border: 'none', borderRadius: 6, fontSize: 11, fontWeight: 'bold', cursor: 'pointer' }
               }, __alloT('stem.cephalopodlab.retry', 'Retry'))
@@ -12287,7 +12287,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 }
               }, __alloT('stem.cephalopodlab.3d_hunt_canvas_fallback', 'Interactive 3D octopus hunt. Use WASD to crawl, A and D to rotate, Space to jet, I for ink defense, and G to grab shelters.'))),
             h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', marginTop: 14, flexWrap: 'wrap' } },
-              h('button', { onClick: function() { var c=huntCanvasRef.current; if(c && c._clFinishRun) c._clFinishRun('surfaced',true); else { setCL({ hunt3DActive: false }); clAnnounce(__alloT('stem.cephalopodlab.sr_surfaced_ready_to_dive_again', 'Surfaced. Ready to dive again.')); } },
+              h('button', { type: 'button', onClick: function() { var c=huntCanvasRef.current; if(c && c._clFinishRun) c._clFinishRun('surfaced',true); else { setCL({ hunt3DActive: false }); clAnnounce(__alloT('stem.cephalopodlab.sr_surfaced_ready_to_dive_again', 'Surfaced. Ready to dive again.')); } },
                 style: { padding: '10px 20px', background: 'transparent', color: '#c7d2fe',
                   border: '1px solid rgba(167,139,250,0.4)', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer' } },
                 __alloT('stem.cephalopodlab.end_run_surface', '◀ End run + surface'))),
@@ -18303,7 +18303,7 @@ function createCLHuntFish(T,index){
           }
         }
         function onKeyDown(e){
-          if(!e||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+          if(!e||e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
           if(e.code==='KeyF'){if(!e.repeat)toggleInspection();e.preventDefault();return;}
           if(inspection.active)return;
           if(e.key==='?'){e.preventDefault();if(!e.repeat)openSettings();return;}
@@ -18635,7 +18635,7 @@ function createCLHuntFish(T,index){
         statsOverlay.style.cssText = 'position:absolute;inset:0;background:rgba(5,12,24,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Inter,system-ui,sans-serif;padding:24px;text-align:center;backdrop-filter:blur(4px);';
         statsOverlay.style.zIndex='11';statsOverlay.style.overflow='auto';statsOverlay.style.justifyContent='start';statsOverlay.setAttribute('role','dialog');statsOverlay.setAttribute('aria-modal','true');statsOverlay.setAttribute('aria-label','End of dive');canvasEl.parentElement.appendChild(statsOverlay);
         statsOverlay.onkeydown=function(e){
-          if(!e||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+          if(!e||e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
           if(e.key==='Escape'){e.preventDefault();e.stopPropagation();var pick=statsOverlay.querySelector('#cl-pick-species');if(pick)pick.click();return;}
           if(e.key==='Tab'){var nodes=statsOverlay.querySelectorAll('button:not([disabled])');if(!nodes.length)return;var first=nodes[0],last=nodes[nodes.length-1],title=statsOverlay.querySelector('#cl-dive-results-title');if(e.shiftKey&&(document.activeElement===first||document.activeElement===title)){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
         };
@@ -18708,8 +18708,8 @@ function createCLHuntFish(T,index){
             '</div>' +
             '<div style="font-size:12px;line-height:1.6;max-width:560px;margin-bottom:10px">' + diveSetup.description + '</div>' +
             '<div style="display:flex;gap:10px;margin-top:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center">' +
-              '<button id="cl-dive-again" style="padding:10px 22px;background:#22c55e;color:#0f1419;border:none;border-radius:8px;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(34,197,94,0.4)">▶ Dive again as ' + species.name + '</button>' +
-              '<button id="cl-pick-species" style="padding:10px 22px;background:transparent;color:#c7d2fe;border:1px solid rgba(167,139,250,0.4);border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">◀ Pick different species</button>' +
+              '<button type="button" id="cl-dive-again" style="padding:10px 22px;background:#22c55e;color:#0f1419;border:none;border-radius:8px;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(34,197,94,0.4)">▶ Dive again as ' + species.name + '</button>' +
+              '<button type="button" id="cl-pick-species" style="padding:10px 22px;background:transparent;color:#c7d2fe;border:1px solid rgba(167,139,250,0.4);border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">◀ Pick different species</button>' +
             '</div>' +
             '<div style="font-size:11px;color:#94a3b8;font-style:italic;max-width:520px;line-height:1.5;margin-top:8px">Dive again restarts this run with the same octopus. Pick different species returns to the launch screen.</div>';
           statsOverlay.style.pointerEvents = 'auto';   // re-enable for buttons
@@ -18965,7 +18965,7 @@ function createCLHuntFish(T,index){
           function down(e){if(gameState.paused||gameState.gameOver)return;e.preventDefault();if(e.pointerId!=null){canvasEl.focus();b._clPointer=e.pointerId;b.setPointerCapture(e.pointerId);}keys[code]=true;if(code==='KeyE')clickRequested=true;if(code==='KeyI')inkRequested=true;}
           function up(){keys[code]=false;var pointer=b._clPointer;b._clPointer=null;if(pointer!=null&&b.hasPointerCapture&&b.hasPointerCapture(pointer))try{b.releasePointerCapture(pointer);}catch(e){}}
           b.onpointerdown=down;b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up;
-          b.onblur=up;b.onkeydown=function(e){if(!e||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if((e.key===' '||e.key==='Enter')&&!e.repeat)down(e);};b.onkeyup=up;
+          b.onblur=up;b.onkeydown=function(e){if(!e||e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if((e.key===' '||e.key==='Enter')&&!e.repeat)down(e);};b.onkeyup=up;
           return b;
         }
         holdButton('Forward','KeyW',pad,'2');holdButton('Left','KeyA',pad,'1');holdButton('Back','KeyS',pad,'2');holdButton('Right','KeyD',pad,'3');
@@ -19026,7 +19026,7 @@ function createCLHuntFish(T,index){
           scheduleHuntLayout();
         }
         mobileToolsPanel.onkeydown=function(e){
-          if(!e||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+          if(!e||e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
           if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMobileTools(true);return;}
           if(e.key==='Tab'){var nodes=mobileToolsPanel.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]');if(!nodes.length)return;var first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
         };
@@ -19065,7 +19065,7 @@ function createCLHuntFish(T,index){
         var settingsWasPaused=false;
         function openSettings(){if(gameState.gameOver)return;if(!settingsPanel.hidden){guideTitle.focus();return;}updateHuntHelp();settingsWasPaused=gameState.paused;setPaused(true);guideIntro.textContent=species.name+' · '+(settingsWasPaused?'The dive was already paused and will stay paused when you return.':'Dive paused while this guide is open. Return to dive when ready.');settingsPanel.hidden=false;settingsContent.scrollTop=0;guideTitle.focus();}
         function closeSettings(){if(settingsPanel.hidden)return;settingsPanel.hidden=true;clearInput();setPaused(settingsWasPaused);canvasEl.focus();}
-        settingsPanel.onkeydown=function(e){if(!e||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSettings();return;}if(e.key==='Tab'){var nodes=settingsPanel.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])');if(!nodes.length)return;var first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===guideTitle)){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
+        settingsPanel.onkeydown=function(e){if(!e||e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSettings();return;}if(e.key==='Tab'){var nodes=settingsPanel.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])');if(!nodes.length)return;var first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===guideTitle)){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
         function cycleCamera(){gameState.cameraMode=((gameState.cameraMode||0)+1)%4;var names=['Follow','Side','Tactical','Hunt'];viewButton.textContent='View · '+names[gameState.cameraMode];viewButton.title=names[gameState.cameraMode]+' view. V or View cycles Follow, Side, Tactical and Hunt.';if(!inspection.active&&(gameState.paused||gameState.cameraMode===3)){updateDiveCamera(0,true);if(targetHalo.visible)targetHalo.quaternion.copy(camera.quaternion);}clAnnounce(names[gameState.cameraMode]+' view');canvasEl.focus();}
         // Inspection freezes the simulation, including hunger, cooldowns and predator movement.
         inspectionPanel=document.createElement('div');inspectionPanel.className='cl-inspection';inspectionPanel.hidden=true;inspectionPanel.setAttribute('role','region');inspectionPanel.setAttribute('aria-label','Specimen inspection');stage.appendChild(inspectionPanel);
@@ -19172,7 +19172,7 @@ function createCLHuntFish(T,index){
           camera.updateProjectionMatrix();stage.classList.toggle('cl-inspecting',inspection.active);inspectionPanel.hidden=!inspection.active;scheduleHuntLayout();if(inspection.active)frameInspection(true);if(targetHalo){var inspectionTarget=gameState.pendingStrike?gameState.pendingStrike.target:selectedPrey;targetHalo.visible=!inspection.active&&!!inspectionTarget&&inspectionTarget.userData.alive&&capabilities.diet!=='detritus';if(targetHalo.visible){targetHalo.position.copy(inspectionTarget.position);targetHalo.position.y+=0.06;}}canvasEl.focus();clAnnounce(inspection.active?'Inspection. Dive paused. Drag or use orbit controls to examine '+species.name+'. Escape returns.':inspection.wasPaused?'Inspection closed. Dive remains paused.':'Inspection closed. Dive resumed.');
         }
         function inspectKey(e){
-          if(!inspection.active||!e||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+          if(!inspection.active||!e||e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
           if(e.code==='Escape'||e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleInspection();return;}
           if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Equal','Minus','NumpadAdd','NumpadSubtract'].indexOf(e.code)<0)return;
           e.preventDefault();e.stopPropagation();
@@ -21771,7 +21771,7 @@ function createCLHuntFish(T,index){
                 var groupColor = s.group === 'octopus' ? '#a78bfa' : s.group === 'squid' ? '#38bdf8' : s.group === 'cuttlefish' ? '#fbbf24' : '#86efac';
                 var predatorList = PREDATORS.filter(function(p) { return p.threatens.indexOf(s.id) !== -1; });
                 if (predatorList.length === 0) return null; // skip species with no listed predators
-                return h('button', { key: s.id,
+                return h('button', { type: 'button', key: s.id,
                   onClick: function() { setCL({ evasionSpeciesId: s.id, evasionPhase: 'plan', evasionPredatorId: null, evasionTacticId: null, evasionReactionMs: 0 }); awardXP(2, 'evasionSpecies:' + s.id); clAnnounce('Selected ' + s.name); },
                   style: { padding: '12px 14px', textAlign: 'left',
                     background: 'rgba(15,23,42,0.6)', color: '#fde68a',
@@ -21806,7 +21806,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 } },
               threats.map(function(p) {
                 var active = d.evasionPredatorId === p.id;
-                return h('button', { key: p.id,
+                return h('button', { type: 'button', key: p.id,
                   onClick: function() { setCL({ evasionPredatorId: p.id }); awardXP(1, 'evasionPred:' + p.id); },
                   'aria-pressed': active ? 'true' : 'false',
                   style: { padding: '10px 12px', textAlign: 'left',
@@ -21828,7 +21828,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 } },
               availableTactics.map(function(t) {
                 var active = d.evasionTacticId === t.id;
-                return h('button', { key: t.id,
+                return h('button', { type: 'button', key: t.id,
                   onClick: function() { setCL({ evasionTacticId: t.id }); awardXP(1, 'evasionTac:' + t.id); },
                   'aria-pressed': active ? 'true' : 'false',
                   style: { padding: '10px 12px', textAlign: 'left',
@@ -21845,7 +21845,7 @@ function createCLHuntFish(T,index){
               }))),
 
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' } },
-            h('button', { onClick: function() { if (canProceed) setCL({ _evasionArmed: false, _evasionShowGo: false, _evasionArmToken: null, evasionPhase: 'execute', evasionReactionMs: 0 }); },
+            h('button', { type: 'button', onClick: function() { if (canProceed) setCL({ _evasionArmed: false, _evasionShowGo: false, _evasionArmToken: null, evasionPhase: 'execute', evasionReactionMs: 0 }); },
               disabled: !canProceed,
               style: { padding: '12px 26px',
                 background: canProceed ? '#a78bfa' : 'rgba(100,116,139,0.3)',
@@ -21853,7 +21853,7 @@ function createCLHuntFish(T,index){
                 border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 800,
                 cursor: canProceed ? 'pointer' : 'not-allowed' } },
               __alloT('stem.cephalopodlab.execute_escape', '→ Execute escape')),
-            h('button', { onClick: function() { setCL({ evasionPhase: 'lobby' }); },
+            h('button', { type: 'button', onClick: function() { setCL({ evasionPhase: 'lobby' }); },
               style: { padding: '12px 18px', background: 'transparent', color: 'var(--allo-stem-text, #cbd5e1)',
                 border: '1px solid rgba(100,116,139,0.5)', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' } },
               __alloT('stem.cephalopodlab.pick_different_species', '← Pick different species')))
@@ -22101,11 +22101,11 @@ function createCLHuntFish(T,index){
               }))),
 
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' } },
-            h('button', { onClick: function() { setCL({ evasionPhase: 'lobby', evasionResult: null, evasionReactionMs: 0 }); awardXP(2, 'evasionReplay'); },
+            h('button', { type: 'button', onClick: function() { setCL({ evasionPhase: 'lobby', evasionResult: null, evasionReactionMs: 0 }); awardXP(2, 'evasionReplay'); },
               style: { padding: '12px 24px', background: '#a78bfa', color: '#1c1410',
                 border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 800, cursor: 'pointer' } },
               __alloT('stem.cephalopodlab.try_another_encounter', '🔁 Try another encounter')),
-            h('button', { onClick: function() { setSection('hunt'); awardXP(1, 'section:hunt'); },
+            h('button', { type: 'button', onClick: function() { setSection('hunt'); awardXP(1, 'section:hunt'); },
               style: { padding: '12px 24px', background: 'transparent', color: '#c7d2fe',
                 border: '1px solid rgba(167,139,250,0.4)', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer' } },
               __alloT('stem.cephalopodlab.switch_to_hunter_sim', '🎯 Switch to Hunter Sim')))
@@ -22435,7 +22435,7 @@ function createCLHuntFish(T,index){
               REALISTIC.map(function(s) {
                 var groupColor = s.group === 'octopus' ? '#a78bfa' : s.group === 'squid' ? '#38bdf8' : s.group === 'cuttlefish' ? '#fbbf24' : '#86efac';
                 var b = bests[s.id];
-                return h('button', { key: s.id,
+                return h('button', { type: 'button', key: s.id,
                   onClick: function() { startDay(s.id); },
                   style: { padding: '12px 14px', textAlign: 'left',
                     background: 'rgba(15,23,42,0.6)', color: '#fde68a',
@@ -22539,7 +22539,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { fontSize: 13, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7, marginBottom: 14 } }, enc.detail),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
               availOptions.map(function(opt) {
-                return h('button', { key: opt.id,
+                return h('button', { type: 'button', key: opt.id,
                   onClick: function() { chooseDayOption(opt.id); },
                   style: { padding: '12px 16px', textAlign: 'left',
                     background: 'rgba(15,23,42,0.6)', color: '#fde68a',
@@ -22631,11 +22631,11 @@ function createCLHuntFish(T,index){
               }))) : null,
 
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' } },
-            h('button', { onClick: function() { startDay(d.daySpeciesId); },
+            h('button', { type: 'button', onClick: function() { startDay(d.daySpeciesId); },
               style: { padding: '12px 26px', background: '#a78bfa', color: '#1c1410',
                 border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 800, cursor: 'pointer' } },
               __alloT('stem.cephalopodlab.day_again', '🔁 Another day as ') + sp.name),
-            h('button', { onClick: function() { setCL({ dayActive: false, dayEnded: null }); },
+            h('button', { type: 'button', onClick: function() { setCL({ dayActive: false, dayEnded: null }); },
               style: { padding: '12px 24px', background: 'transparent', color: '#c7d2fe',
                 border: '1px solid rgba(167,139,250,0.4)', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer' } },
               __alloT('stem.cephalopodlab.pick_a_different_species', '🐙 Pick a different species')))
@@ -22868,7 +22868,7 @@ function createCLHuntFish(T,index){
               Object.keys(SCENES).map(function(sid) {
                 var s = SCENES[sid];
                 var active = scene === sid;
-                return h('button', { key: sid,
+                return h('button', { type: 'button', key: sid,
                   onClick: function() { setCL({ camoScene: sid }); awardXP(1, 'camoScene:' + sid); },
                   'aria-pressed': active ? 'true' : 'false',
                   style: { padding: '10px 14px',
@@ -22924,7 +22924,7 @@ function createCLHuntFish(T,index){
                 ['uniform', 'mottled', 'disruptive', 'deimatic'].map(function(p) {
                   var active = pattern === p;
                   var labels = { uniform: 'Uniform', mottled: 'Mottled', disruptive: 'Disruptive (stripes)', deimatic: 'Deimatic (startle)' };
-                  return h('button', { key: p,
+                  return h('button', { type: 'button', key: p,
                     onClick: function() { setCL(camoPatchWithBest({ camoPattern: p })); },
                     'aria-pressed': active ? 'true' : 'false',
                     style: { padding: '6px 12px',
@@ -23139,7 +23139,7 @@ function createCLHuntFish(T,index){
             style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 } },
             SUBS.map(function(s, si) {
               var active = view === s.id;
-              return h('button', { key: s.id, id: 'cephalopod-biolux-tab-' + s.id, role: 'tab',
+              return h('button', { type: 'button', key: s.id, id: 'cephalopod-biolux-tab-' + s.id, role: 'tab',
                 'aria-selected': active ? 'true' : 'false', 'aria-controls': active ? 'cephalopod-biolux-panel-' + s.id : undefined,
                 tabIndex: active ? 0 : -1, onKeyDown: function(e) { bioluxTabKeyDown(e, si); },
                 onClick: function() { setCL({ bioluxView: s.id }); awardXP(1, 'bioluxView:' + s.id); },
@@ -23211,7 +23211,7 @@ function createCLHuntFish(T,index){
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 } },
                 PHOTOPHORES.map(function(p) {
                   var active = p.id === (d.bioluxPhotophoreId || 'simple');
-                  return h('button', { key: p.id,
+                  return h('button', { type: 'button', key: p.id,
                     onClick: function() { setCL({ bioluxPhotophoreId: p.id }); awardXP(1, 'bioluxPhoto:' + p.id); },
                     'aria-pressed': active ? 'true' : 'false',
                     style: { padding: '10px 12px', textAlign: 'left',
@@ -23631,7 +23631,7 @@ function createCLHuntFish(T,index){
           onStatus: function(n) { setCL({ anat3dStatus: n }); }
         });
         function anat3dBtn(label, glyph, fn) {
-          return h('button', { key: label, 'aria-label': label, onClick: fn, disabled: anat3d !== 'ready',
+          return h('button', { type: 'button', key: label, 'aria-label': label, onClick: fn, disabled: anat3d !== 'ready',
             style: { padding: '6px 10px', minWidth: 34, fontSize: 12, borderRadius: 6, cursor: 'pointer',
               background: 'rgba(15,23,42,0.6)', color: '#cbd5e1',
               border: '1px solid rgba(100,116,139,0.35)', opacity: anat3d === 'ready' ? 1 : 0.45 } }, glyph);
@@ -23803,7 +23803,7 @@ function createCLHuntFish(T,index){
                     __alloT('stem.cephalopodlab.body_plan_picker', 'Body plan')),
                   ANAT_BODIES.map(function(b) {
                     var on = b.id === anatBodyId;
-                    return h('button', { key: b.id,
+                    return h('button', { type: 'button', key: b.id,
                       onClick: function() { setCL({ anatBody: b.id }); clAnnounce(b.label + '. ' + b.note); },
                       'aria-pressed': on ? 'true' : 'false',
                       style: { padding: '6px 11px', fontSize: 11.5, fontWeight: 700, borderRadius: 6, cursor: 'pointer',
@@ -23818,14 +23818,14 @@ function createCLHuntFish(T,index){
                   h('div', { style: { marginTop: 3, color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 10 } },
                     __alloT('stem.cephalopodlab.same_organs_note', 'The organs do not change between these three — two gills, three hearts, one brain ring. Only the body around them does.'))),
                 anat3d !== 'failed' && h('div', { style: { display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' } },
-                  h('button', { onClick: function() { setCL({ anatXray: !anatXray }); clAnnounce(anatXray ? 'Skin view' : 'X-ray view'); },
+                  h('button', { type: 'button', onClick: function() { setCL({ anatXray: !anatXray }); clAnnounce(anatXray ? 'Skin view' : 'X-ray view'); },
                     'aria-pressed': anatXray ? 'true' : 'false',
                     style: { padding: '6px 11px', fontSize: 11.5, fontWeight: 700, borderRadius: 6, cursor: 'pointer',
                       background: anatXray ? 'rgba(99,102,241,0.35)' : 'rgba(15,23,42,0.6)',
                       color: anatXray ? '#c7d2fe' : '#cbd5e1',
                       border: '1px solid ' + (anatXray ? 'rgba(167,139,250,0.6)' : 'rgba(100,116,139,0.35)') } },
                     anatXray ? __alloT('stem.cephalopodlab.xray_on', '👁️ X-ray: organs visible') : __alloT('stem.cephalopodlab.xray_off', '🐙 Skin view')),
-                  h('button', { onClick: function() { setCL({ anatLabels: !d.anatLabels }); },
+                  h('button', { type: 'button', onClick: function() { setCL({ anatLabels: !d.anatLabels }); },
                     'aria-pressed': d.anatLabels ? 'true' : 'false',
                     style: { padding: '6px 11px', fontSize: 11.5, fontWeight: 700, borderRadius: 6, cursor: 'pointer',
                       background: d.anatLabels ? 'rgba(99,102,241,0.35)' : 'rgba(15,23,42,0.6)',
@@ -23855,7 +23855,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 6 } },
               ANATOMY.map(function(a) {
                 var active = a.id === highlightedId;
-                return h('button', { key: a.id,
+                return h('button', { type: 'button', key: a.id,
                   onClick: function() { setCL({ anatomyRegion: a.id }); awardXP(1, 'anatomy:' + a.id); },
                   'aria-pressed': active ? 'true' : 'false',
                   style: { padding: '8px 10px', textAlign: 'left',
@@ -24042,7 +24042,7 @@ function createCLHuntFish(T,index){
             style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 } },
             SUBS.map(function(s) {
               var active = view === s.id;
-              return h('button', { key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
+              return h('button', { type: 'button', key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
                 onClick: function() { setCL({ timeView: s.id }); awardXP(1, 'timeView:' + s.id); },
                 style: { padding: '8px 12px',
                   background: active ? 'rgba(99,102,241,0.3)' : 'rgba(15,23,42,0.5)',
@@ -24111,7 +24111,7 @@ function createCLHuntFish(T,index){
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 6 } },
                 ERAS.map(function(eraE) {
                   var active = eraE.id === d.timeEraId;
-                  return h('button', { key: eraE.id,
+                  return h('button', { type: 'button', key: eraE.id,
                     onClick: function() { setCL({ timeEraId: eraE.id }); awardXP(1, 'timeEra:' + eraE.id); },
                     'aria-pressed': active ? 'true' : 'false',
                     style: { padding: '8px 10px', textAlign: 'left',
@@ -24135,7 +24135,7 @@ function createCLHuntFish(T,index){
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 } },
                 FOSSILS.map(function(f) {
                   var active = f.id === d.timeFossilId;
-                  return h('button', { key: f.id,
+                  return h('button', { type: 'button', key: f.id,
                     onClick: function() { setCL({ timeFossilId: f.id }); awardXP(1, 'timeFossil:' + f.id); },
                     'aria-pressed': active ? 'true' : 'false',
                     style: { padding: '10px 12px', textAlign: 'left',
@@ -24417,7 +24417,7 @@ function createCLHuntFish(T,index){
               Object.keys(JET_SPECIES).map(function(sid) {
                 var jsp = JET_SPECIES[sid];
                 var active = speciesId === sid;
-                return h('button', { key: sid,
+                return h('button', { type: 'button', key: sid,
                   onClick: function() {
                     setCL({ jetSpeciesId: sid, jetMantleVolume: jsp.mantleVolume, jetContractionKPa: jsp.contractionKPa, jetSiphonDiameter: jsp.siphonDiameter });
                     awardXP(1, 'jetSpecies:' + sid);
@@ -24742,7 +24742,7 @@ function createCLHuntFish(T,index){
               Object.keys(CASES).map(function(cid) {
                 var c2 = CASES[cid];
                 var active = caseId === cid;
-                return h('button', { key: cid,
+                return h('button', { type: 'button', key: cid,
                   onClick: function() { setCL({ intelSelectedCase: cid }); awardXP(1, 'intelCase:' + cid); clAnnounce('Selected ' + c2.name); },
                   'aria-pressed': active ? 'true' : 'false',
                   style: { padding: '10px 12px', textAlign: 'left',
@@ -24864,7 +24864,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 } },
               METHODS.map(function(m) {
                 var active = m.id === (d.methodsSelected || 'ymaze');
-                return h('button', { key: m.id,
+                return h('button', { type: 'button', key: m.id,
                   onClick: function() { setCL({ methodsSelected: m.id }); awardXP(1, 'method:' + m.id); clAnnounce('Selected ' + m.name); },
                   'aria-pressed': active ? 'true' : 'false',
                   style: { padding: '10px 12px', textAlign: 'left',
@@ -25058,7 +25058,7 @@ function createCLHuntFish(T,index){
             style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 } },
             SUBS.map(function(s) {
               var active = view === s.id;
-              return h('button', { key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
+              return h('button', { type: 'button', key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
                 onClick: function() { setCL({ compView: s.id }); awardXP(1, 'compView:' + s.id); },
                 style: { padding: '8px 12px',
                   background: active ? 'rgba(99,102,241,0.3)' : 'rgba(15,23,42,0.5)',
@@ -25121,7 +25121,7 @@ function createCLHuntFish(T,index){
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 } },
                 ANIMALS.map(function(a) {
                   var active = a.id === (d.compAnimal || 'cephalopod');
-                  return h('button', { key: a.id,
+                  return h('button', { type: 'button', key: a.id,
                     onClick: function() { setCL({ compAnimal: a.id }); awardXP(1, 'compAnimal:' + a.id); },
                     'aria-pressed': active ? 'true' : 'false',
                     style: { padding: '10px 12px', textAlign: 'left',
@@ -25174,7 +25174,7 @@ function createCLHuntFish(T,index){
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 } },
                 DIMENSIONS.map(function(dim) {
                   var active = dim.id === (d.compDimension || 'tooluse');
-                  return h('button', { key: dim.id,
+                  return h('button', { type: 'button', key: dim.id,
                     onClick: function() { setCL({ compDimension: dim.id }); awardXP(1, 'compDim:' + dim.id); },
                     'aria-pressed': active ? 'true' : 'false',
                     style: { padding: '10px 12px', textAlign: 'left',
@@ -25270,7 +25270,7 @@ function createCLHuntFish(T,index){
             style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 } },
             SUBS.map(function(s) {
               var active = sub === s.id;
-              return h('button', { key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
+              return h('button', { type: 'button', key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
                 onClick: function() { setCL({ conservationSection: s.id }); awardXP(1, 'conservation:' + s.id); },
                 style: { padding: '8px 12px',
                   background: active ? 'rgba(99,102,241,0.3)' : 'rgba(15,23,42,0.5)',
@@ -25538,7 +25538,7 @@ function createCLHuntFish(T,index){
             style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 } },
             SUBS.map(function(s) {
               var active = view === s.id;
-              return h('button', { key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
+              return h('button', { type: 'button', key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
                 onClick: function() { setCL({ cultureView: s.id }); awardXP(1, 'culture:' + s.id); },
                 style: { padding: '8px 12px',
                   background: active ? 'rgba(99,102,241,0.3)' : 'rgba(15,23,42,0.5)',
@@ -25723,7 +25723,7 @@ function createCLHuntFish(T,index){
             style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 } },
             SUBS.map(function(s) {
               var active = view === s.id;
-              return h('button', { key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
+              return h('button', { type: 'button', key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
                 onClick: function() { setCL({ fieldDayView: s.id }); awardXP(1, 'fieldDayView:' + s.id); },
                 style: { padding: '8px 12px',
                   background: active ? 'rgba(99,102,241,0.3)' : 'rgba(15,23,42,0.5)',
@@ -25741,7 +25741,7 @@ function createCLHuntFish(T,index){
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 } },
                 REGIONS.map(function(r) {
                   var active = r.id === (d.fieldDayRegion || 'pnw');
-                  return h('button', { key: r.id,
+                  return h('button', { type: 'button', key: r.id,
                     onClick: function() { setCL({ fieldDayRegion: r.id }); awardXP(1, 'fieldDayReg:' + r.id); },
                     'aria-pressed': active ? 'true' : 'false',
                     style: { padding: '10px 12px', textAlign: 'left',
@@ -26071,7 +26071,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4 } },
               Object.keys(SUBSTRATES).map(function(k) {
                 var active = st.substrate === k;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: k,
                   onClick: function() { setCH({ substrate: k }); },
                   'aria-pressed': active,
@@ -26100,8 +26100,8 @@ function createCLHuntFish(T,index){
           ),
           // Log + reset
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 } },
-            h('button', { onClick: logObs, style: { padding: '5px 10px', borderRadius: 7, background: 'rgba(15,23,42,0.7)', fontSize: 11, fontWeight: 700, color: '#e2e8f0', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer', fontFamily: 'inherit' } }, __alloT('stem.cephalopodlab.log_observation', '📋 Log observation')),
-            h('button', { onClick: function() { setCH({ substrate: 'sand', brightness: 50, hue: 50, coarseness: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { padding: '5px 10px', borderRadius: 7, background: 'transparent', fontSize: 11, fontWeight: 700, color: '#cbd5e1', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer', fontFamily: 'inherit' } }, __alloT('stem.cephalopodlab.reset', '↺ Reset')),
+            h('button', { type: 'button', onClick: logObs, style: { padding: '5px 10px', borderRadius: 7, background: 'rgba(15,23,42,0.7)', fontSize: 11, fontWeight: 700, color: '#e2e8f0', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer', fontFamily: 'inherit' } }, __alloT('stem.cephalopodlab.log_observation', '📋 Log observation')),
+            h('button', { type: 'button', onClick: function() { setCH({ substrate: 'sand', brightness: 50, hue: 50, coarseness: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { padding: '5px 10px', borderRadius: 7, background: 'transparent', fontSize: 11, fontWeight: 700, color: '#cbd5e1', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer', fontFamily: 'inherit' } }, __alloT('stem.cephalopodlab.reset', '↺ Reset')),
             (st.log || []).length > 0 && h('span', { style: { fontSize: 10, color: '#94a3b8', fontStyle: 'italic' } }, (st.log || []).length + __alloT('stem.cephalopodlab.ch_obs_logged', ' observations logged'))
           ),
           // Observation log table
@@ -26140,7 +26140,7 @@ function createCLHuntFish(T,index){
           ),
           // Opt-in open questions
           h('div', { style: { marginBottom: 12 } },
-            !st.stuckRevealed && h('button', {
+            !st.stuckRevealed && h('button', { type: 'button',
               onClick: function() { setCH({ stuckRevealed: true }); },
               style: { padding: '5px 10px', borderRadius: 7, background: 'rgba(251,191,36,0.14)', fontSize: 11, fontWeight: 800, color: '#fde68a', border: '1px solid rgba(251,191,36,0.55)', cursor: 'pointer', fontFamily: 'inherit' }
             }, __alloT('stem.cephalopodlab.i_m_stuck_show_me_questions_to_think_a', '🤔 I\'m stuck — show me questions to think about (no answers)')),
@@ -26231,7 +26231,7 @@ function createCLHuntFish(T,index){
                 'Related: ',
                 entry.related.map(function(r, i) {
                   return h('span', { key: r },
-                    GLOSSARY_NGSS[r] ? h('button', {
+                    GLOSSARY_NGSS[r] ? h('button', { type: 'button',
                       onClick: function() { setCL({ glossarySearch: GLOSSARY_NGSS[r].term }); },
                       style: { background: 'transparent', border: 'none', color: '#a78bfa', cursor: 'pointer', textDecoration: 'underline', padding: 0, fontSize: 11, marginRight: 6 },
                       'aria-label': clT('stem.cephalopodlab.aria_jump_glossary', 'Jump to glossary entry: {term}').replace('{term}', function() { return GLOSSARY_NGSS[r].term; }),
@@ -26266,7 +26266,7 @@ function createCLHuntFish(T,index){
         var lesson = lessonId ? LESSON_PLANS[lessonId] : null;
         if (lesson) {
           return h('div', null,
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { setCL({ educatorLesson: null }); },
               style: { background: 'transparent', color: '#a78bfa', border: '1px solid rgba(167,139,250,0.4)', borderRadius: 6, padding: '6px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 700, marginBottom: 12 },
               'aria-label': __alloT('stem.cephalopodlab.back_to_lesson_list', 'Back to lesson list'),
@@ -26356,7 +26356,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
               lessonIds.map(function(id) {
                 var l = LESSON_PLANS[id];
-                return h('button', {
+                return h('button', { type: 'button',
                   key: id,
                   onClick: function() { setCL({ educatorLesson: id }); },
                   style: { textAlign: 'left', background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(167,139,250,0.25)', borderRadius: 10, padding: 14, color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 6 },
@@ -27262,7 +27262,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', fontWeight: 700 } }, 'Category:'),
             categories.map(function(c) {
               var active = filterCat === c;
-              return h('button', { key: c,
+              return h('button', { type: 'button', key: c,
                 'aria-pressed': active,
                 onClick: function() { setCL({ factsCat: c }); },
                 style: { padding: '4px 10px', fontSize: 11, borderRadius: 9999, border: '1px solid ' + (active ? '#a78bfa' : 'rgba(167,139,250,0.25)'), background: active ? 'rgba(167,139,250,0.18)' : 'transparent', color: active ? '#c7d2fe' : '#94a3b8', cursor: 'pointer', fontWeight: 700 },
@@ -27691,7 +27691,7 @@ function createCLHuntFish(T,index){
         if (selectedId && SPECIES_DEEP_DIVES[selectedId]) {
           var sp = SPECIES_DEEP_DIVES[selectedId];
           return h('div', null,
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { setCL({ deepDiveId: null }); },
               style: { background: 'transparent', color: '#a78bfa', border: '1px solid rgba(167,139,250,0.4)', borderRadius: 6, padding: '6px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 700, marginBottom: 12 },
             }, __alloT('stem.cephalopodlab.back_to_species_list', '◀ Back to species list')),
@@ -27729,7 +27729,7 @@ function createCLHuntFish(T,index){
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
             ids.map(function(id) {
               var sp = SPECIES_DEEP_DIVES[id];
-              return h('button', { key: id,
+              return h('button', { type: 'button', key: id,
                 onClick: function() { setCL({ deepDiveId: id }); },
                 style: { textAlign: 'left', background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(167,139,250,0.25)', borderRadius: 10, padding: 14, color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer' },
               },
@@ -28600,7 +28600,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', fontWeight: 700 } }, __alloT('stem.cephalopodlab.grade_level', 'Grade level:')),
             ['All'].concat(grades).map(function(g) {
               var active = filterGrade === g;
-              return h('button', { key: g,
+              return h('button', { type: 'button', key: g,
                 'aria-pressed': active,
                 onClick: function() { setCL({ vocabGrade: g }); },
                 style: { padding: '4px 10px', fontSize: 11, borderRadius: 9999, border: '1px solid ' + (active ? '#a78bfa' : 'rgba(167,139,250,0.25)'), background: active ? 'rgba(167,139,250,0.18)' : 'transparent', color: active ? '#c7d2fe' : '#94a3b8', cursor: 'pointer', fontWeight: 700 },
@@ -28853,7 +28853,7 @@ function createCLHuntFish(T,index){
             h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', fontWeight: 700 } }, 'Category:'),
             ['All'].concat(cats).map(function(c) {
               var active = filter === c;
-              return h('button', { key: c, 'aria-pressed': active, onClick: function() { setCL({ faqCat: c }); },
+              return h('button', { type: 'button', key: c, 'aria-pressed': active, onClick: function() { setCL({ faqCat: c }); },
                 style: { padding: '4px 10px', fontSize: 11, borderRadius: 9999, border: '1px solid ' + (active ? '#a78bfa' : 'rgba(167,139,250,0.25)'), background: active ? 'rgba(167,139,250,0.18)' : 'transparent', color: active ? '#c7d2fe' : '#94a3b8', cursor: 'pointer', fontWeight: 700 },
               }, c);
             })
@@ -28941,7 +28941,7 @@ function createCLHuntFish(T,index){
           var t = DEEP_DIVE_TOPICS.find(function(dt) { return dt.id === selectedId; });
           if (t) {
             return h('div', null,
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { setCL({ deepDiveTopicId: null }); },
                 style: { background: 'transparent', color: '#a78bfa', border: '1px solid rgba(167,139,250,0.4)', borderRadius: 6, padding: '6px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 700, marginBottom: 12 },
               }, __alloT('stem.cephalopodlab.back_to_topics', '◀ Back to topics')),
@@ -28955,7 +28955,7 @@ function createCLHuntFish(T,index){
             __alloT('stem.cephalopodlab.hdr_long_form_expository_essays_on_cep', 'Long-form expository essays on cephalopod biology — chromatophore mechanics, intelligence, climate, sentience, more. Each is a ~500-word standalone read suitable for AP Bio or independent study.')),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 10 } },
             DEEP_DIVE_TOPICS.map(function(t) {
-              return h('button', { key: t.id,
+              return h('button', { type: 'button', key: t.id,
                 onClick: function() { setCL({ deepDiveTopicId: t.id }); },
                 style: { textAlign: 'left', background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(167,139,250,0.25)', borderRadius: 10, padding: 14, color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer' },
               },
@@ -29548,7 +29548,7 @@ function createCLHuntFish(T,index){
             style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 } },
             SUBS.map(function(s) {
               var active = sub === s.id;
-              return h('button', { key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
+              return h('button', { type: 'button', key: s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
                 onClick: function() { setCL({ resourcesSub: s.id }); awardXP(1, 'resources:' + s.id); },
                 style: { padding: '8px 12px',
                   background: active ? 'rgba(99,102,241,0.3)' : 'rgba(15,23,42,0.5)',

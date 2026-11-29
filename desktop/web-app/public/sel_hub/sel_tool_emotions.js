@@ -22241,10 +22241,71 @@ if (activeTab === 'color') {
 
       // ── Final Render ──
       // ══════════════════════════════════════════════════════════
+      var _emoBuildSummary = function() {
+        var entries = Array.isArray(d.journalEntries) ? d.journalEntries : (Array.isArray(d.journal) ? d.journal : []);
+        var checkins = Array.isArray(d.checkinHistory) ? d.checkinHistory : [];
+        var lines = [
+          'Emotions Explorer — Journal & Summary',
+          'Current tab: ' + (d.activeTab || 'wheel') + (d.checkinFeeling ? (' | Current feeling: ' + _feelWord(d.checkinFeeling)) : ''),
+          'Saved journal entries: ' + entries.length + ' | Check-ins: ' + checkins.length
+        ];
+        if (entries.length) {
+          lines.push('', 'RECENT JOURNAL ENTRIES:');
+          entries.slice(-6).reverse().forEach(function(ent) {
+            var txt = typeof ent === 'string' ? ent : (ent && (ent.text || ent.entry || ent.note) || '');
+            var feel = ent && ent.feeling ? (' [' + _feelWord(ent.feeling) + ']') : '';
+            if (txt) lines.push('-' + feel + ' ' + String(txt).trim());
+          });
+        }
+        return lines.join('\n');
+      };
+      var _emoToast = typeof ctx.addToast === 'function' ? ctx.addToast : function() {};
+      var _emoAnn = typeof ctx.announceToSR === 'function' ? ctx.announceToSR : function() {};
+      var _emoSpeak = function() {
+        var clean = _emoBuildSummary().replace(/\s+/g, ' ').trim();
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            _emoToast('Audio is muted in top bar', 'info');
+            return;
+          }
+        } catch (_) {}
+        if (typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _emoCopy = function() {
+        var body = _emoBuildSummary();
+        var okFn = function() { _emoToast('Emotions journal copied to clipboard', 'success'); _emoAnn('Emotions journal copied to clipboard.'); };
+        var errFn = function() { _emoToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _emoDownload = function() {
+        try {
+          var blob = new Blob([_emoBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-emotions-journal.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          _emoToast('Downloaded sel-emotions-journal.txt', 'success');
+          _emoAnn('Emotions journal downloaded.');
+        } catch (_) { _emoToast('Could not download file', 'warning'); }
+      };
+      var _emoUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + P.border, background: P.card, color: P.text, fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { style: { minHeight: '100%' } },
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('emotions', h, ctx) : null),
         tabBar,
         heroBand,
+        h('div', { role: 'group', 'aria-label': 'Read aloud and export journal', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+          h('button', { type: 'button', onClick: _emoSpeak, style: _emoUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _emoCopy, style: _emoUdlBtn }, '📋 Copy journal'),
+          h('button', { type: 'button', onClick: _emoDownload, style: _emoUdlBtn }, '⬇ Download .txt')
+        ),
         badgePopup,
         wheelContent,
         checkinContent,

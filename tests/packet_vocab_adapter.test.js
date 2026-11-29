@@ -268,9 +268,10 @@ describe('a practice file', () => {
     // Re-pinned 2026-11-17 from 175000: the review fixes in every file (about +7 KB).
     // Re-pinned 2026-11-17 (later that day) from 182000: the practice end screen for a young student (about +1.7 KB; about 178 KB). The page says "about 180 KB".
     // Re-pinned 2026-11-22 (Show my teacher) from 186000: Waves 1-6 + collapsed "Show my teacher" deskside conferencing fold (~190.5 KB).
-    expect(Buffer.byteLength(made.html)).toBeLessThan(195000);
-    // Every file carries the reading tools.
-    expect(made.html).toContain('\ntools:function takeHomeTools(o) {\n');
+    // Re-pinned 2026-11-27 (Waves 63-64 + Item 2.1): Word Sounds shell UI polish + Go deeper end-screen box (~218.5 KB).
+    expect(Buffer.byteLength(made.html)).toBeLessThan(230000);
+    // Every file carries the reading tools (2026-11-27: allow compacted function header whitespace).
+    expect(made.html).toMatch(/\ntools:function takeHomeTools\(o\)\s*\{\n/);
   });
 
   it('says where its meanings come from, with each license and its deed, and that the teacher may have changed them', () => {

@@ -47,6 +47,7 @@ module.exports = {
     read_passage_blank: 'blank',
     read_passage_hear_instructions: 'Hear the instructions',
     read_passage_hear_story: 'Hear the story',
+    read_passage_syllable_dots: 'Syllable dots (\u00b7)',
     read_passage_choose: 'Choose {word}',
     read_passage_correct: 'Yes! That word finishes the story.',
     read_passage_missed: 'The word {word} finishes the story.',
@@ -123,21 +124,44 @@ module.exports = {
       else { doc.removeEventListener('click', onDocStop, true); doc.removeEventListener('keydown', onDocKey, true); }
     };
     var halt = function () { run++; watchStop(false); mark(-1); };
+    var sylOn = false;
+    var chunkWord = function (w) {
+      if (w.length < 5) return w;
+      return w.replace(/([aeiouy]+)([^aeiouy\s]+)([aeiouy])/gi, function (m, v1, cons, v2) {
+        if (cons.length === 1) return v1 + '\u00b7' + cons + v2;
+        return v1 + cons.slice(0, 1) + '\u00b7' + cons.slice(1) + v2;
+      });
+    };
+    var chunkText = function (s) { return String(s || '').replace(/[A-Za-z]{5,}/g, chunkWord); };
+    var textSlots = [];
     // data-read: running text, where the shell's reading focus can go.
     var storyBox = ctx.el('div', { role: 'group', 'aria-label': ctx.L.read_passage_story, class: 'letters', lang: 'en', dir: 'ltr', 'data-read': '',
       style: 'font-size:clamp(1.2rem,4.5vw,1.6rem);border:1px solid var(--line);border-radius:14px;padding:12px clamp(12px,3.5vw,16px);margin:12px 0;overflow-wrap:anywhere' });
     item.lines.forEach(function (line) {
       var node;
-      if (line.text != null) node = ctx.el('p', { style: 'margin:6px 0;padding:2px 6px;border-radius:8px', text: line.text });
-      else {
+      if (line.text != null) {
+        var tn = doc.createTextNode(line.text);
+        textSlots.push({ node: tn, raw: line.text });
+        node = ctx.el('p', { style: 'margin:6px 0;padding:2px 6px;border-radius:8px' }, [tn]);
+      } else {
         var blank = ctx.el('span', { style: 'display:inline-block;min-width:4.5em;border-bottom:3px dashed var(--muted);text-align:center' }, [
           ctx.el('span', { 'aria-hidden': 'true', text: '\u00a0' }), ctx.el('span', { class: 'sr', text: ctx.L.read_passage_blank })]);
         blanks.push({ node: blank, answer: line.answer });
-        node = ctx.el('p', { style: 'margin:6px 0;padding:2px 6px;border-radius:8px;white-space:pre-wrap' }, [line.before, blank, line.after]);
+        var tb = doc.createTextNode(line.before || '');
+        var ta = doc.createTextNode(line.after || '');
+        textSlots.push({ node: tb, raw: line.before || '' }, { node: ta, raw: line.after || '' });
+        node = ctx.el('p', { style: 'margin:6px 0;padding:2px 6px;border-radius:8px;white-space:pre-wrap' }, [tb, blank, ta]);
       }
       lineNodes.push(node);
       storyBox.appendChild(node);
     });
+    var sylBtn = ctx.el('button', { type: 'button', 'data-syllable-dots': '', 'aria-pressed': 'false', on: { click: function () {
+      sylOn = !sylOn;
+      sylBtn.setAttribute('aria-pressed', sylOn ? 'true' : 'false');
+      textSlots.forEach(function (s) { s.node.nodeValue = sylOn ? chunkText(s.raw) : s.raw; });
+      if (ctx.isDone()) blanks.forEach(function (b) { b.node.textContent = sylOn ? chunkText(b.answer) : b.answer; });
+      if (sylOn) ctx.support('syllableDots');
+    } }, text: ctx.L.read_passage_syllable_dots || 'Syllable dots (\u00b7)' });
     var after = ctx.el('div', { class: 'row' });
     var picEl = picture ? ctx.el('img', { class: 'picture', src: picture, alt: 'Picture clue' }) : null;
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: ctx.L.read_passage_prompt }));
@@ -146,6 +170,7 @@ module.exports = {
     ctx.root.appendChild(storyBox);
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { halt(); ctx.support('questionReplays'); ctx.play(item.prompt); } }, text: ctx.L.read_passage_hear_instructions }),
+      sylBtn,
     ]));
     var cards = [];
     var list = ctx.el('ul', { class: 'choices' });
@@ -155,7 +180,13 @@ module.exports = {
         on: { click: function () {
           if (ctx.isDone() || choose.getAttribute('aria-disabled') === 'true') return;
           var outcome = ctx.answer(option, right, { correctText: ctx.L.read_passage_correct, missedText: ctx.fmt(ctx.L.read_passage_missed, { word: item.target }) });
-          if (outcome !== 'correct') { box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true'); }
+          if (outcome !== 'correct') {
+            box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && !ctx.noFocus) {
+              var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
+              if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
+            }
+          }
         } } }, [ctx.el('span', { class: 'letters', lang: 'en', text: option })]);
       var box = ctx.el('li', { class: 'choice' }, [choose]);
       cards.push({ box: box, choose: choose, right: right });
@@ -197,9 +228,10 @@ module.exports = {
     }
     return {
       stop: halt,
-      // The R key: clear any read-back line highlight and replay the instructions.
+      // The R key: replay revealed story after isDone(), otherwise replay the instructions.
       replay: function () {
         halt();
+        if (ctx.isDone() && item.readBack && item.readBack.length) { readBack(false); return; }
         if (!item.prompt) return false;
         ctx.play(item.prompt);
       },
@@ -209,7 +241,7 @@ module.exports = {
         if (picEl) picEl.setAttribute('alt', ctx.fmt(ctx.L.read_passage_picture_clue, { word: item.target }));
         // Every blank fills with the word as written in its sentence.
         blanks.forEach(function (b) {
-          b.node.textContent = b.answer;
+          b.node.textContent = sylOn ? chunkText(b.answer) : b.answer;
           b.node.style.borderBottomStyle = 'solid';
           b.node.style.color = 'var(--ok)';
         });

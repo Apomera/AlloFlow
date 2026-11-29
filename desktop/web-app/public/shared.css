@@ -1070,3 +1070,7 @@ textarea:focus-visible,
         display: none !important;
     }
 }
+
+:where(button, a, summary, input, select, textarea, label) {
+    touch-action: manipulation;
+}

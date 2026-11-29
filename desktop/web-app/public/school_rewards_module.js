@@ -621,7 +621,10 @@ function srMarkHandedOff(ids, fileId, now) {
   ids.forEach((id) => {
     handoff.ids[id] = now;
   });
-  localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: { fileId, ids: ids.slice(), at: now } }));
+  try {
+    localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: { fileId, ids: ids.slice(), at: now } }));
+  } catch (_) {
+  }
 }
 function srUndoLastHandoff() {
   const handoff = srReadHandoff();
@@ -629,7 +632,10 @@ function srUndoLastHandoff() {
   handoff.last.ids.forEach((id) => {
     delete handoff.ids[id];
   });
-  localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: null }));
+  try {
+    localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: null }));
+  } catch (_) {
+  }
   return handoff.last.ids.length;
 }
 function SrRecognitionWorksheet({ recognition, tt, addToast }) {

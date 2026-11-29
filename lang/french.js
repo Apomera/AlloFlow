@@ -33822,7 +33822,7 @@
       "plate_tectonics": "Tectonique des plaques"
     },
     "playlab": {
-      "play_catalog": "Play Catalog"
+      "play_catalog": "Catalogue de jeux"
     },
     "raptorhunt": {
       "raptor_hunt_predator_physics_biology": "Chasse des rapaces : physique et biologie des prédateurs"
@@ -33837,7 +33837,7 @@
       "school_behavior_toolkit": "Boîte à outils comportement scolaire"
     },
     "throwlab": {
-      "pitch_locker": "Pitch Locker"
+      "pitch_locker": "Casier de lancers"
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "Labo Calcul de trajectoires"
@@ -33873,6 +33873,15 @@
       "finish": "Compris !",
       "replay": "Conseils",
       "replay_aria": "Afficher le tutoriel"
+    },
+    "listen": {
+      "button": "Écouter",
+      "hint": "Écouter : cliquez ou touchez un texte dans un outil pour l'entendre. Alt+R lit la sélection ou l'élément actif. Appuyez de nouveau sur Alt+R ou sur Échap pour arrêter.",
+      "no_voice": "Aucune voix disponible pour cette langue sur cet appareil",
+      "sr_note": "Vous utilisez un lecteur d'écran ? Laissez Écouter désactivé."
+    },
+    "narration": {
+      "tool_voice_title": "Cet outil lit à haute voix par défaut — cliquez pour couper la narration"
     }
   },
   "a11y_lab": {

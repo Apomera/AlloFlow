@@ -526,6 +526,52 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
       var prepFollowUp = prepFollowUpState[0], setPrepFollowUp = prepFollowUpState[1];
       var prepStatusState = React.useState('');
       var prepStatus = prepStatusState[0], setPrepStatus = prepStatusState[1];
+      var speakingIdState = React.useState('');
+      var speakingId = speakingIdState[0], setSpeakingId = speakingIdState[1];
+      React.useEffect(function() {
+        return function() {
+          try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        };
+      }, []);
+      function toggleEligSpeak(id, text) {
+        var stopping = speakingId === id;
+        try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        if (stopping) {
+          setSpeakingId('');
+          announceToSR(__alloT('stem.elig.speech_stopped', 'Read aloud stopped.'));
+          return;
+        }
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          setSpeakingId('');
+          announceToSR(__alloT('stem.elig.audio_muted', 'Audio is muted.'));
+          return;
+        }
+        var clear = function() { setSpeakingId(function(curId) { return curId === id ? '' : curId; }); };
+        setSpeakingId(id);
+        try {
+          if (typeof ctx.handleSpeak === 'function') {
+            var res = ctx.handleSpeak(text, 'elig:' + id);
+            if (res && typeof res.then === 'function') res.then(clear, clear);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            var pRes = window.AlloSpeechPlayer.speak(text, { onEnd: clear });
+            if (pRes && typeof pRes.then === 'function') pRes.then(clear, clear);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+            var utt = new window.SpeechSynthesisUtterance(text);
+            utt.onend = clear;
+            utt.onerror = clear;
+            window.speechSynthesis.speak(utt);
+            return;
+          }
+        } catch (_) {}
+        announceToSR(text);
+        clear();
+      }
       React.useEffect(function() {
         if (_idea) return;
         var cancelled = false;
@@ -545,7 +591,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
           var target = document.getElementById(targetId);
           if (target) {
             lastFocusedSectionRef.current = targetId;
-            try { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (_) { try { target.scrollIntoView(); } catch (__) {} }
+            try { target.scrollIntoView({ block: 'start', behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); } catch (_) { try { target.scrollIntoView(); } catch (__) {} }
             if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
             try { target.focus({ preventScroll: true }); } catch (_) { try { target.focus(); } catch (__) {} }
             return;
@@ -608,7 +654,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
           if (typeof ctx.onBack === 'function') ctx.onBack();
           else if (typeof setStemLabTool === 'function') setStemLabTool(null);
         },
-        className: 'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+        className: 'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
         style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 },
         'aria-label': backAria
       }, '<- ' + homeLabel);
@@ -830,6 +876,25 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
         var opened = printMeetingPrepText(prepText);
         if (!opened) finishPrepAction('Print is unavailable in this view.', 'error', focusTarget);
       }
+      function downloadPrepGuide(event) {
+        var focusTarget = event && event.currentTarget;
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+            var blob = new Blob([prepText], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = 'meeting-preparation-guide.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            finishPrepAction('Meeting-preparation guide downloaded (.txt).', 'success', focusTarget);
+            return;
+          }
+        } catch (_) {}
+        finishPrepAction('Download is unavailable in this view.', 'error', focusTarget);
+      }
       function prepFieldset(legend, items, selected, setter, prefix) {
         return h('fieldset', { className: 'rounded-xl p-3', style: { background: pal.panel, border: '1px solid ' + pal.border } },
           h('legend', { className: 'px-1 text-xs font-black', style: { color: pal.accent } }, legend),
@@ -895,14 +960,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
                 type: 'button',
                 'aria-pressed': isBrief,
                 onClick: function() { chooseGuideMode('brief'); },
-                className: 'min-h-11 rounded-xl px-3.5 py-2 text-xs font-black border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                className: 'min-h-11 rounded-xl px-3.5 py-2 text-xs font-black border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
                 style: isBrief ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 } : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }
               }, 'Quick Brief'),
               h('button', {
                 type: 'button',
                 'aria-pressed': !isBrief,
                 onClick: function() { chooseGuideMode('detailed'); },
-                className: 'min-h-11 rounded-xl px-3.5 py-2 text-xs font-black border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                className: 'min-h-11 rounded-xl px-3.5 py-2 text-xs font-black border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
                 style: !isBrief ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 } : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }
               }, 'Detailed Guide')
             )
@@ -924,7 +989,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
             return h('a', {
               key: link[0],
               href: link[0],
-              className: 'inline-flex items-center min-h-11 rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors',
+              className: 'inline-flex items-center min-h-11 rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors motion-reduce:transition-none',
               style: { background: pal.panel, borderColor: pal.border, color: pal.accent, minHeight: 44 }
             }, link[1]);
           })
@@ -1094,6 +1159,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
               style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 },
               title: prepCount ? 'Open the print dialog; choose Save as PDF if preferred' : 'Select at least one prompt first'
             }, 'Print / PDF'),
+            h('button', {
+              type: 'button',
+              'data-elig-export': 'download',
+              disabled: prepCount === 0,
+              onClick: downloadPrepGuide,
+              className: 'min-h-11 rounded-xl px-4 py-2 text-xs font-black border transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed',
+              style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 },
+              title: prepCount ? 'Download the selected generic prompts as a text file' : 'Select at least one prompt first'
+            }, 'Download .txt'),
             h('p', { className: 'text-xs', style: { color: pal.muted } }, prepCount ? 'Only the selected generic prompts are exported.' : 'Select at least one prompt to copy or print.')
           ),
           h('p', { className: 'min-h-5 mt-2 text-xs font-bold', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { color: pal.accent } }, prepStatus)
@@ -1116,7 +1190,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
                     type: 'button',
                     onClick: function() { setDE({ openCat: open ? null : c.n }); },
                     'aria-expanded': open,
-                    className: 'w-full text-left rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors',
+                    className: 'w-full text-left rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors motion-reduce:transition-none',
                     style: open
                       ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
                       : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }
@@ -1152,7 +1226,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
             h('span', { className: 'text-[0.6875rem] font-bold rounded-full px-2.5 py-0.5', style: { background: pal.panel, border: '1px solid ' + pal.border, color: pal.accent } }, (cur + 1) + ' / ' + SCENARIOS.length)),
           h('p', { className: 'text-xs mb-3', style: { color: pal.muted } },
             __alloT('stem.elig.cases_sub', 'Select every question you would carry into the team discussion, then reveal a suggested starting set. There is no eligibility score, and the suggestions are not exhaustive.')),
-          sc ? h('div', { className: 'rounded-xl p-3.5 mb-3 text-sm leading-relaxed', style: { background: pal.panel, border: '1px solid ' + pal.border } }, sc.text) : null,
+          sc ? h('div', { className: 'rounded-xl p-3.5 mb-3 text-sm leading-relaxed flex items-start justify-between gap-2', style: { background: pal.panel, border: '1px solid ' + pal.border } },
+            h('span', null, sc.text),
+            h('button', {
+              type: 'button',
+              'data-elig-speak': sc.id,
+              'aria-pressed': speakingId === sc.id,
+              onClick: function() { toggleEligSpeak(sc.id, sc.text + (scDone ? ' ' + sc.why : '')); },
+              className: 'shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none',
+              style: speakingId === sc.id
+                ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
+                : { background: pal.card, color: pal.text, borderColor: pal.border, minHeight: 44 }
+            }, speakingId === sc.id ? ('⏹ ' + __alloT('stem.elig.stop_btn', 'Stop')) : ('🔊 ' + __alloT('stem.elig.listen_btn', 'Listen')))
+          ) : null,
           sc ? h('div', { className: 'flex flex-col gap-2 mb-3', role: 'group', 'aria-label': __alloT('stem.elig.pick', 'Select questions that remain open') },
             QUESTIONS.map(function(q) {
               var picked = !!currentPicks[q.id];

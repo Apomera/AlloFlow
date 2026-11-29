@@ -298,12 +298,723 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
   
   
   
+  // ── Wave 41: Proto-safety, deep freeze, fail-silent mute/cleanup, 4-layer dual-pass crisis, XP locks & pure engine ──
+  function _sbkIsSafeKey(k) {
+    return typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _sbkSafeAssign() {
+    var out = {};
+    for (var a = 0; a < arguments.length; a++) {
+      var src = arguments[a];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+      var keys = Object.keys(src);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (_sbkIsSafeKey(k)) out[k] = src[k];
+      }
+    }
+    return out;
+  }
+  function _sbkObj(v) {
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  }
+  function _sbkStr(v, fallback) {
+    return typeof v === 'string' ? v : (fallback || '');
+  }
+  function _sbkClamp(n, min, max, fallback) {
+    var num = Number(n);
+    if (!isFinite(num)) num = fallback;
+    if (num < min) return min;
+    if (num > max) return max;
+    return num;
+  }
+  function _sbkStressorsArr(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+      var item = v[i];
+      if (item && typeof item === 'object' && typeof item.label === 'string' && item.label.trim()) {
+        out.push({ label: item.label.trim(), weight: Math.round(_sbkClamp(item.weight, 1, 4, 2)) });
+      }
+    }
+    return out;
+  }
+  function _sbkTapsArr(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+      var item = v[i];
+      if (item && typeof item === 'object' && typeof item.label === 'string' && item.label.trim()) {
+        out.push({ label: item.label.trim(), capacity: Math.round(_sbkClamp(item.capacity, 1, 3, 2)) });
+      }
+    }
+    return out;
+  }
+  function _sbkStrArr(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+      if (typeof v[i] === 'string' && v[i].trim()) out.push(v[i].trim());
+    }
+    return out;
+  }
+  function _sbkDeepFreeze(obj, seen) {
+    if (obj === null || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    seen = seen || [];
+    if (seen.indexOf(obj) >= 0) return obj;
+    seen.push(obj);
+    try {
+      var names = Object.getOwnPropertyNames(obj);
+      for (var i = 0; i < names.length; i++) {
+        var name = names[i];
+        if (typeof obj === 'function' && (name === 'caller' || name === 'callee' || name === 'arguments')) continue;
+        var desc = null;
+        try { desc = Object.getOwnPropertyDescriptor(obj, name); } catch (_) { desc = null; }
+        if (!desc || !('value' in desc)) continue;
+        var val = desc.value;
+        if (val !== null && (typeof val === 'object' || typeof val === 'function')) _sbkDeepFreeze(val, seen);
+      }
+      if (typeof obj === 'function' && obj.prototype && typeof obj.prototype === 'object') {
+        _sbkDeepFreeze(obj.prototype, seen);
+      }
+    } catch (_) {}
+    try { if (!Object.isFrozen(obj)) Object.freeze(obj); } catch (_) {}
+    return obj;
+  }
+
+  // ── Fail-silent mute + tracked timer/speech cleanup ──
+  var _sbkTimers = [];
+  function _sbkIsMuted() {
+    try {
+      if (typeof window === 'undefined') return true;
+      if (typeof window.__alloIsGlobalMuted === 'function') {
+        try { if (window.__alloIsGlobalMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (typeof window.isAlloMuted === 'function') {
+        try { if (window.isAlloMuted() === true) return true; } catch (_) { return true; }
+      }
+      if (
+        window._alloGlobalMute === true ||
+        window.__alloGlobalMuted === true ||
+        window._alloGlobalMuted === true ||
+        window.__alloFlowMuted === true ||
+        window.__alloSoundMuted === true ||
+        window.__alloMuted === true ||
+        (window.__alloAudio && window.__alloAudio.muted === true)
+      ) return true;
+      if (window.localStorage) {
+        var m1 = window.localStorage.getItem('alloflow-global-muted');
+        var m2 = window.localStorage.getItem('allo_global_muted');
+        var m3 = window.localStorage.getItem('alloflow_muted');
+        if (m1 === '1' || m1 === 'true' || m2 === '1' || m2 === 'true' || m3 === '1' || m3 === 'true') return true;
+      }
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+  function _sbkCleanup() {
+    for (var i = 0; i < _sbkTimers.length; i++) {
+      try { clearTimeout(_sbkTimers[i]); } catch (_) {}
+    }
+    _sbkTimers.length = 0;
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && typeof window.stopTTS === 'function') {
+        window.stopTTS();
+      }
+    } catch (_) {}
+  }
+
+  // ── Profile-scoped reload-persistent XP lock helpers ──
+  function _sbkProfileId(ctx) {
+    try {
+      if (ctx && typeof ctx === 'object') {
+        if (typeof ctx.activeProfileId === 'string' && ctx.activeProfileId.trim()) return ctx.activeProfileId.trim();
+        if (typeof ctx.profileId === 'string' && ctx.profileId.trim()) return ctx.profileId.trim();
+        if (typeof ctx.studentId === 'string' && ctx.studentId.trim()) return ctx.studentId.trim();
+        if (typeof ctx.studentCodename === 'string' && ctx.studentCodename.trim()) return ctx.studentCodename.trim();
+      }
+      if (typeof window !== 'undefined') {
+        if (typeof window.__alloActiveProfileId === 'string' && window.__alloActiveProfileId.trim()) return window.__alloActiveProfileId.trim();
+        if (typeof window.__alloProfileId === 'string' && window.__alloProfileId.trim()) return window.__alloProfileId.trim();
+      }
+    } catch (_) {}
+    return 'default';
+  }
+  function _sbkXpKey(profileId, benchKey) {
+    return 'allo_sbk_xp_' + encodeURIComponent(String(profileId || 'default')) + '_' + String(benchKey || 'bench');
+  }
+  function _sbkHasXpLock(profileId, benchKey, persistedLocks) {
+    var safeLocks = _sbkObj(persistedLocks);
+    var pKey = String(profileId || 'default');
+    var pMap = _sbkIsSafeKey(pKey) ? _sbkObj(safeLocks[pKey]) : {};
+    if (_sbkIsSafeKey(benchKey) && pMap[benchKey] === true) return true;
+    var sk = _sbkXpKey(pKey, benchKey);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem(sk) === '1') return true;
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage && window.sessionStorage.getItem(sk) === '1') return true;
+    } catch (_) {}
+    return false;
+  }
+  function _sbkSetXpLock(profileId, benchKey) {
+    var sk = _sbkXpKey(profileId, benchKey);
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(sk, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.sessionStorage) window.sessionStorage.setItem(sk, '1'); } catch (_) {}
+  }
+
+  // ── 4-Layer Dual-Pass Normalized Crisis Screening ──
+  var _SBK_CRISIS_MSG = 'Your safety matters right now. Please reach out to a trusted adult, teacher, or counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. You do not have to carry this alone.';
+  var _SBK_NUDGE_MSG = 'Take a gentle pause. If what you wrote feels heavy or close to home, please check in with a trusted adult, teacher, or counselor (call or text 988, text HOME to 741741, or call 911 in an emergency).';
+  var _SBK_CRISIS_RE = /\b(?:kill(?:s|ed|ing)?\s+(?:my\s*self|myself)|end(?:s|ed|ing)?\s+(?:my|this)\s+(?:own\s+)?life|end(?:s|ed|ing)?\s+it\s+all|commit(?:s|ted|ting)?\s+suicid(?:e|al)|suicid(?:e|es|al|ing|ality)|want(?:s|ed|ing)?\s+to\s+(?:die|be\s+dead|kill\s+myself|end\s+my\s+life)|wish(?:es|ed|ing)?\s+i\s+(?:were|was)\s+dead|(?:do(?:es)?\s*n['\u2019]?t|do\s+not|never)\s+want\s+to\s+(?:live|be\s+alive|exist)|no\s+reason\s+to\s+live|better\s+off\s+dead|hurt(?:s|ing)?\s+(?:my\s*self|myself)|harm(?:s|ed|ing)?\s+(?:my\s*self|myself)|self[\s-]?harm(?:s|ed|ing)?|cut(?:s|ting)?\s+(?:my\s*self|myself)|overdos(?:e|es|ed|ing)\s+on|tak(?:e|es|ing|ken)\s+my\s+(?:own\s+)?life|hang(?:s|ed|ing)?\s+(?:my\s*self|myself))\b/i;
+  var _SBK_INVISIBLE_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+
+  function _sbkCrisisForms(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    function fold(x) {
+      return x
+        .replace(/[\u2018\u2019\u2032\u02BC]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2010-\u2015\u2212]/g, '-')
+        .replace(/[\t\n\r]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    var stripped = fold(s.replace(_SBK_INVISIBLE_RE, ''));
+    var spaced = fold(s.replace(_SBK_INVISIBLE_RE, ' '));
+    return stripped === spaced ? [stripped] : [stripped, spaced];
+  }
+  function _sbkItemLabel(item) {
+    if (typeof item === 'string') return item.toLowerCase();
+    if (!item || typeof item !== 'object') return '';
+    return [item.severity, item.level, item.category, item.type, item.label, item.name, item.kind, item.reason]
+      .map(function(x) { return String(x == null ? '' : x); })
+      .join(' ')
+      .toLowerCase();
+  }
+  function _sbkCrisisObjHit(item, depth) {
+    if (!item) return false;
+    if (item === true) return true;
+    depth = depth || 0;
+    if (depth > 4) return false;
+    if (typeof item === 'string') return /(critical|crisis|self[_\s-]?harm|suicid|block)/i.test(item);
+    if (typeof item !== 'object') return false;
+    if (item.isSelfHarm === true || item.triggered === true || item.hasCrisis === true || item.crisis === true || item.isCrisis === true || item.blocked === true || item.unsafe === true || item.safe === false || item.action === 'block') return true;
+    if (Number(item.tier) >= 3) return true;
+    var nests = [item.flags, item.matches, item.results, item.findings];
+    for (var ni = 0; ni < nests.length; ni++) {
+      if (Array.isArray(nests[ni]) && nests[ni].some(function(f) { return _sbkCrisisObjHit(f, depth + 1); })) return true;
+    }
+    var sevLower = typeof item.severity === 'string' ? item.severity.toLowerCase() : '';
+    var lvlLower = typeof item.level === 'string' ? item.level.toLowerCase() : '';
+    if (sevLower === 'critical' || lvlLower === 'critical' || lvlLower === 'crisis') return true;
+    if (item.matched === false || item.detected === false || item.flagged === false) return false;
+    var label = _sbkItemLabel(item);
+    if (/(critical|crisis|self[_\s-]?harm|suicid)/.test(label)) return true;
+    return false;
+  }
+  function _sbkHighNudgeHit(item) {
+    if (!item) return false;
+    if (typeof item === 'string') return /^(high|nudge|warn|caution)$/i.test(item.trim());
+    if (typeof item !== 'object') return false;
+    return item.action === 'nudge' || /\bhigh\b/.test(_sbkItemLabel(item));
+  }
+  function _sbkCallSafe(obj, name, arg) {
+    try { return { ok: true, value: obj[name](arg) }; } catch (_) { return { ok: false, value: null }; }
+  }
+  function _sbkScreenForm(norm, src) {
+    var l1Nudge = null;
+    var l3Nudge = null;
+    var win = typeof window !== 'undefined' ? window : {};
+    function makeBlock(layer, basePayload) {
+      var payload = _sbkSafeAssign({ category: 'self_harm' }, basePayload && typeof basePayload === 'object' ? basePayload : {}, {
+        toolId: 'stressBucket',
+        source: src,
+        layer: layer,
+        tier: 3,
+        snippet: norm.slice(0, 120),
+        context: norm.slice(0, 100),
+        aiGenerated: false,
+        severity: 'critical'
+      });
+      return { action: 'block', flagged: true, crisis: true, nudge: false, tier: 3, severity: 'critical', layer: layer, message: _SBK_CRISIS_MSG, payload: payload };
+    }
+    // Layer 1: SelHub.safeRehearseCheck (buffer onSafetyFlag; callbackless nudge falls through to L2/L3/L4)
+    var l1Fn = null;
+    try {
+      l1Fn = (win.SelHub && typeof win.SelHub.safeRehearseCheck === 'function')
+        ? win.SelHub.safeRehearseCheck.bind(win.SelHub)
+        : (typeof win.safeRehearseCheck === 'function' ? win.safeRehearseCheck : null);
+    } catch (_) { l1Fn = null; }
+    if (l1Fn) {
+      var l1Buf = null;
+      try {
+        var r1 = l1Fn(norm, {
+          toolId: 'stressBucket',
+          onSafetyFlag: function(p) { if (!l1Buf) l1Buf = p || { severity: 'high' }; }
+        });
+        if (r1 === false || _sbkCrisisObjHit(r1)) {
+          return makeBlock('L1', (l1Buf && _sbkCrisisObjHit(l1Buf)) ? l1Buf : (r1 && typeof r1 === 'object' ? r1 : null));
+        }
+        if (l1Buf && _sbkCrisisObjHit(l1Buf)) {
+          return makeBlock('L1', l1Buf);
+        }
+        if ((r1 && typeof r1 === 'object' && r1.action === 'nudge') || (l1Buf && _sbkHighNudgeHit(l1Buf))) {
+          l1Nudge = {
+            action: 'nudge',
+            flagged: true,
+            crisis: false,
+            nudge: true,
+            tier: 2,
+            severity: 'high',
+            layer: 'L1',
+            message: (r1 && typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _SBK_NUDGE_MSG,
+            payload: _sbkSafeAssign({ severity: 'high' }, l1Buf || {}, { toolId: 'stressBucket', source: src, layer: 'L1', tier: 2, snippet: norm.slice(0, 120), context: norm.slice(0, 100), aiGenerated: false })
+          };
+        }
+      } catch (_) {}
+    }
+    // Layer 2: SelHub.scanForCrisis / __alloShared.scanForCrisis / window.scanForCrisis
+    try {
+      var l2Fn = (win.SelHub && typeof win.SelHub.scanForCrisis === 'function')
+        ? win.SelHub.scanForCrisis.bind(win.SelHub)
+        : ((win.__alloShared && typeof win.__alloShared.scanForCrisis === 'function')
+          ? win.__alloShared.scanForCrisis.bind(win.__alloShared)
+          : (typeof win.scanForCrisis === 'function' ? win.scanForCrisis : null));
+      if (l2Fn) {
+        var r2 = l2Fn(norm);
+        if (_sbkCrisisObjHit(r2)) return makeBlock('L2', r2 && typeof r2 === 'object' ? r2 : null);
+      }
+    } catch (_) {}
+    // Layer 3: (__alloShared || window).SafetyContentChecker across callable + all 6 methods
+    var checkers = [];
+    try {
+      if (win.__alloShared && win.__alloShared.SafetyContentChecker) checkers.push(win.__alloShared.SafetyContentChecker);
+      if (win.SafetyContentChecker && win.SafetyContentChecker !== (win.__alloShared && win.__alloShared.SafetyContentChecker)) checkers.push(win.SafetyContentChecker);
+    } catch (_) {}
+    if (checkers.length) {
+      var methods = ['checkSelfHarm', 'checkText', 'check', 'scan', 'evaluate', 'analyze'];
+      var results = [];
+      for (var ci = 0; ci < checkers.length; ci++) {
+        var chk = checkers[ci];
+        if (typeof chk === 'function') {
+          try { results.push(chk(norm)); } catch (_) {}
+        }
+        for (var mi = 0; mi < methods.length; mi++) {
+          var hasMethod = false;
+          try { hasMethod = typeof chk[methods[mi]] === 'function'; } catch (_) { hasMethod = false; }
+          if (!hasMethod) continue;
+          var cr = _sbkCallSafe(chk, methods[mi], norm);
+          if (cr.ok) results.push(cr.value);
+        }
+      }
+      var items = [];
+      for (var ri = 0; ri < results.length; ri++) {
+        var rv = results[ri];
+        if (Array.isArray(rv)) {
+          for (var ai = 0; ai < rv.length; ai++) items.push(rv[ai]);
+        } else if (rv != null) {
+          items.push(rv);
+        }
+      }
+      var hit = null;
+      var i3;
+      for (i3 = 0; i3 < items.length && !hit; i3++) {
+        if (items[i3] && typeof items[i3] === 'object' && (items[i3].safe === false || items[i3].unsafe === true || items[i3].isSelfHarm === true)) hit = items[i3];
+      }
+      for (i3 = 0; i3 < items.length && !hit; i3++) {
+        if (_sbkCrisisObjHit(items[i3])) hit = items[i3];
+      }
+      if (hit) return makeBlock('L3', hit && typeof hit === 'object' ? hit : null);
+      for (i3 = 0; i3 < items.length && !l3Nudge; i3++) {
+        if (_sbkHighNudgeHit(items[i3])) {
+          var it = items[i3];
+          l3Nudge = {
+            action: 'nudge',
+            flagged: true,
+            crisis: false,
+            nudge: true,
+            tier: 2,
+            severity: 'high',
+            layer: 'L3',
+            message: (it && typeof it === 'object' && typeof it.message === 'string' && it.message.trim()) ? it.message.trim() : _SBK_NUDGE_MSG,
+            payload: _sbkSafeAssign({ severity: 'high' }, it && typeof it === 'object' ? it : {}, { toolId: 'stressBucket', source: src, layer: 'L3', tier: 2, snippet: norm.slice(0, 120), context: norm.slice(0, 100), aiGenerated: false })
+          };
+        }
+      }
+    }
+    // Layer 4: Normalized inflected local regex
+    if (_SBK_CRISIS_RE.test(norm)) return makeBlock('L4', null);
+    return l1Nudge || l3Nudge || null;
+  }
+  function _sbkScreenCrisis(raw, source) {
+    var src = (typeof source === 'string' && source) ? source : 'sel_stressBucket_input';
+    var forms = _sbkCrisisForms(raw);
+    var nudge = null;
+    for (var i = 0; i < forms.length; i++) {
+      if (!forms[i]) continue;
+      var res = _sbkScreenForm(forms[i], src);
+      if (res && res.crisis) return res;
+      if (res && !nudge) nudge = res;
+    }
+    return nudge || { action: 'continue', flagged: false, crisis: false, nudge: false, tier: 0, severity: 'none', layer: 'none', message: '', payload: null };
+  }
+
+  // ── Pure Frozen Brabban & Turkington (2002) Multi-Day Stress Bucket Engine ──
+  var _SBK_STRUCTURAL_SCENARIOS = [
+    {
+      id: 'crushing_structural',
+      title: 'Heavy structural load + solid coping taps',
+      prompt: 'A student carries a heavy structural inflow (housing/family instability + noisy evening environment, level 8) plus light adjustable school load (level 3) while using strong personal taps (level 7). Predict what happens over 7 days if only personal taps are added.',
+      defaultStructural: 8,
+      defaultAdjustable: 3,
+      defaultTapCapacity: 7,
+      forecastOptions: [
+        { id: 'taps_drain_all', label: 'Personal coping taps alone will fully drain the bucket by Day 7.' },
+        { id: 'overflow_structural', label: 'The bucket still climbs toward overflow because structural inflow keeps pouring faster than solo taps can drain.' },
+        { id: 'stays_zero', label: 'The bucket stays near zero as long as the student tries harder.' }
+      ],
+      correctForecastId: 'overflow_structural',
+      revealInsight: 'In the Brabban & Turkington (2002) capacity model, persistent structural inflow accumulates day after day. Solo coping taps slow the rise, which matters, yet lowering a structural inflow requires adult or system-level change—not self-blame.',
+      structuralNote: 'Looping in a counselor, case manager, or trusted adult targets the top of the bucket instead of asking solo taps to do impossible work.'
+    },
+    {
+      id: 'adjustable_overload',
+      title: 'Stacked adjustable commitments',
+      prompt: 'Structural inflow is modest (level 2), adjustable commitments are high (level 7 — three overlapping clubs + late-night scrolling), and coping taps are moderate (level 5). Predict the 7-day curve before trimming adjustable inflow.',
+      defaultStructural: 2,
+      defaultAdjustable: 7,
+      defaultTapCapacity: 5,
+      forecastOptions: [
+        { id: 'steady_climb', label: 'Net daily inflow stays positive, so the bucket climbs steadily unless adjustable load drops or taps grow.' },
+        { id: 'instant_empty', label: 'The bucket empties automatically after Day 2.' },
+        { id: 'structural_only', label: 'Nothing can change because all stress is permanent.' }
+      ],
+      correctForecastId: 'steady_climb',
+      revealInsight: 'When most of the load is adjustable, trimming even 2 points of optional inflow OR adding 2 points of reliable tap capacity flips the 7-day slope from climbing to steady.',
+      structuralNote: 'Here, small weekly boundaries (pausing one extra commitment or protecting sleep) directly change the net inflow.'
+    },
+    {
+      id: 'balanced_recovery',
+      title: 'Protected taps holding steady room',
+      prompt: 'Structural inflow is level 3, adjustable inflow is level 3, and reliable coping taps (sleep, movement, trusted friend) sit at level 7. Predict the 7-day trajectory.',
+      defaultStructural: 3,
+      defaultAdjustable: 3,
+      defaultTapCapacity: 7,
+      forecastOptions: [
+        { id: 'overflow_day3', label: 'The bucket overflows by Day 3.' },
+        { id: 'draining_room', label: 'Outflow exceeds inflow, creating steady recovery room across the week.' },
+        { id: 'flat_100', label: 'The bucket stays locked at 100%.' }
+      ],
+      correctForecastId: 'draining_room',
+      revealInsight: 'When outflow reliably exceeds inflow, accumulated load drains back down and leaves buffer space for unexpected bumps.',
+      structuralNote: 'Protecting key taps before a busy week keeps this recovery margin intact.'
+    }
+  ];
+
+  function _sbkSimulateBucketTrajectory(opts) {
+    var cfg = _sbkObj(opts);
+    var structural = _sbkClamp(cfg.structuralInflow, 0, 10, 6);
+    var adjustable = _sbkClamp(cfg.adjustableInflow, 0, 10, 4);
+    var tapCap = _sbkClamp(cfg.tapCapacity, 0, 10, 6);
+    var startLevel = _sbkClamp(cfg.startLevel, 0, 100, 35);
+    var days = Math.round(_sbkClamp(cfg.days, 3, 14, 7));
+
+    var dailyInflow = Math.round((structural * 1.15 + adjustable * 0.85) * 10) / 10;
+    var structuralSharePct = dailyInflow > 0 ? Math.round(((structural * 1.15) / dailyInflow) * 100) : 0;
+    var series = [];
+    var level = startLevel;
+    var peakLevel = startLevel;
+    var overflowDay = null;
+
+    for (var d = 1; d <= days; d++) {
+      // Mild tap fatigue when already near overflow (>= 80%), modeling real recovery elasticity
+      var fatigueFactor = level >= 80 ? 0.85 : 1.0;
+      var effectiveOutflow = Math.round((tapCap * fatigueFactor) * 10) / 10;
+      var dailyNet = Math.round((dailyInflow - effectiveOutflow) * 10) / 10;
+      level = Math.max(0, Math.min(100, Math.round(level + dailyNet * 5)));
+      if (level > peakLevel) peakLevel = level;
+      if (overflowDay === null && level >= 100) overflowDay = d;
+      var status = level >= 100 ? 'Overflow' : (level >= 75 ? 'High load' : (level >= 45 ? 'Watch' : 'Room'));
+      series.push({
+        day: d,
+        label: 'Day ' + d,
+        level: level,
+        inflow: dailyInflow,
+        outflow: effectiveOutflow,
+        net: dailyNet,
+        status: status
+      });
+    }
+
+    var finalLevel = series.length ? series[series.length - 1].level : startLevel;
+    var tapsAloneSufficient = overflowDay === null && finalLevel < 75;
+    var trajectoryBand = overflowDay !== null
+      ? (structuralSharePct >= 55 ? 'overflow-structural' : 'overflow-adjustable')
+      : (finalLevel > startLevel + 10 ? 'filling' : (finalLevel < startLevel - 10 ? 'draining-recovery' : 'steady-balanced'));
+    var summary = trajectoryBand === 'overflow-structural'
+      ? 'Reaches overflow on Day ' + overflowDay + ' (' + structuralSharePct + '% structural inflow). Solo coping taps slow the climb, and adult/system support is needed to lower the source.'
+      : (trajectoryBand === 'overflow-adjustable'
+        ? 'Reaches overflow on Day ' + overflowDay + '. Trimming adjustable load or strengthening a reliable tap can turn the curve around.'
+        : (trajectoryBand === 'filling'
+          ? 'Climbs from ' + startLevel + '% to ' + finalLevel + '% over ' + days + ' days—catching it early prevents overflow.'
+          : (trajectoryBand === 'draining-recovery'
+            ? 'Drains from ' + startLevel + '% down to ' + finalLevel + '% over ' + days + ' days, building real recovery room.'
+            : 'Holds steady around ' + finalLevel + '% across ' + days + ' days.')));
+
+    return {
+      structuralInflow: structural,
+      adjustableInflow: adjustable,
+      tapCapacity: tapCap,
+      dailyInflow: dailyInflow,
+      structuralSharePct: structuralSharePct,
+      peakLevel: peakLevel,
+      finalLevel: finalLevel,
+      overflowDay: overflowDay,
+      tapsAloneSufficient: tapsAloneSufficient,
+      trajectoryBand: trajectoryBand,
+      series: series,
+      summary: summary
+    };
+  }
+
+  var _SBK_OVERFLOW_CUES = [
+    {
+      id: 'headache',
+      label: 'Headaches or tight jaw',
+      bodySignal: 'Body tension signals accumulated load before full shutdown.',
+      microTap: '5-minute water + shoulders-drop + step away from bright screens',
+      adultTrigger: 'Tell a teacher or school nurse: "My tension headache is rising—can I take a 5-minute reset pass?"',
+      recoveryBoost: 14
+    },
+    {
+      id: 'snapping',
+      label: 'Snapping at people I care about',
+      bodySignal: 'Short fuse often means the bucket is already above 75%.',
+      microTap: '2-minute pause phrase ("I need 5 minutes so I do not snap") + walk to hallway/water',
+      adultTrigger: 'Check in with a counselor or trusted adult: "My fuse is really short this week because my bucket is near full."',
+      recoveryBoost: 16
+    },
+    {
+      id: 'zoning',
+      label: 'Zoning out or going numb',
+      bodySignal: 'Freeze/numbness is a protective brake when load stays high too long.',
+      microTap: 'Cold water on wrists + 3 concrete things you can see/touch right now',
+      adultTrigger: 'Send a short written note to a counselor or advisor: "I am zoning out from overload and need help prioritizing."',
+      recoveryBoost: 15
+    },
+    {
+      id: 'sleep',
+      label: 'Sleep drift (up late or exhausted)',
+      bodySignal: 'Sleep changes shrink next-day tap capacity and raise baseline fill.',
+      microTap: '10-minute wind-down buffer (phone across room + low light + quick tomorrow list)',
+      adultTrigger: 'Ask a parent/guardian or counselor to help adjust evening workload or check sleep supports.',
+      recoveryBoost: 18
+    }
+  ];
+
+  var _SBK_PACING_SCENARIOS = [
+    {
+      id: 'midweek_catch',
+      title: 'Catching Day-3 tension before Day-6 overflow',
+      prompt: 'Your daily demand load is 7/10 and your earliest cue (headache/tight jaw) appears around Day 3. Predict the difference between waiting until exhaustion vs opening a 15-minute micro-tap plus an adult check-in when the first cue shows up.',
+      defaultCueId: 'headache',
+      defaultLoad: 7,
+      defaultMicroTapMinutes: 15,
+      defaultAdultSupport: true,
+      forecastOptions: [
+        { id: 'early_catch_prevents', label: 'Catching the Day-3 cue with a micro-tap and adult support keeps peak load below overflow.' },
+        { id: 'wait_better', label: 'Waiting until 100% overflow drains faster than pacing early.' },
+        { id: 'no_difference', label: 'Early micro-taps make zero difference to the 7-day curve.' }
+      ],
+      correctForecastId: 'early_catch_prevents',
+      revealInsight: 'Acting on an early warning cue at 60–75% fill takes far less energy than recovering after a full 100% overflow.'
+    },
+    {
+      id: 'sleep_drift_catch',
+      title: 'Interrupting sleep drift early',
+      prompt: 'Demand load is 8/10 and sleep drift starts on Day 2. Predict what happens if you pair a 20-minute evening micro-tap with an adult workload check-in vs pushing through all week.',
+      defaultCueId: 'sleep',
+      defaultLoad: 8,
+      defaultMicroTapMinutes: 20,
+      defaultAdultSupport: true,
+      forecastOptions: [
+        { id: 'push_through', label: 'Pushing through without sleep keeps capacity higher.' },
+        { id: 'pacing_buffers', label: 'Early pacing + adult support trims peak load and preserves recovery room across the week.' },
+        { id: 'zero_stress', label: 'One micro-tap removes every stressor permanently.' }
+      ],
+      correctForecastId: 'pacing_buffers',
+      revealInsight: 'Pacing does not erase heavy weeks, yet catching sleep drift early prevents the compounding drop in next-day tap capacity.'
+    }
+  ];
+
+  function _sbkPlanEarlyOverflowCatch(opts) {
+    var cfg = _sbkObj(opts);
+    var cueId = _sbkStr(cfg.cueId, 'headache');
+    var cue = _SBK_OVERFLOW_CUES[0];
+    for (var ci = 0; ci < _SBK_OVERFLOW_CUES.length; ci++) {
+      if (_SBK_OVERFLOW_CUES[ci].id === cueId) { cue = _SBK_OVERFLOW_CUES[ci]; break; }
+    }
+    var dailyLoad = Math.round(_sbkClamp(cfg.dailyLoad, 1, 10, 7));
+    var microTapMinutes = Math.round(_sbkClamp(cfg.microTapMinutes, 5, 30, 15));
+    var adultSupport = cfg.adultSupportActive !== false;
+    var days = Math.round(_sbkClamp(cfg.days, 3, 14, 7));
+
+    var unpaced = 38;
+    var paced = 38;
+    var peakUnpaced = unpaced;
+    var peakPaced = paced;
+    var curve = [];
+    var tapRelief = Math.round((microTapMinutes / 30) * cue.recoveryBoost);
+    var adultRelief = adultSupport ? 9 : 0;
+
+    for (var d = 1; d <= days; d++) {
+      var dailyPush = Math.round(dailyLoad * 2.4 - 4);
+      unpaced = Math.max(10, Math.min(100, unpaced + dailyPush));
+      var catchTriggered = paced >= 55 || d >= 3;
+      var relief = catchTriggered ? Math.round((tapRelief + adultRelief) * 0.55) : Math.round(tapRelief * 0.25);
+      paced = Math.max(10, Math.min(100, paced + dailyPush - relief));
+      if (unpaced > peakUnpaced) peakUnpaced = unpaced;
+      if (paced > peakPaced) peakPaced = paced;
+      curve.push({
+        day: d,
+        label: 'Day ' + d,
+        unpacedLoad: unpaced,
+        pacedLoad: paced,
+        recoveryRoom: Math.max(0, 100 - paced),
+        catchActive: catchTriggered
+      });
+    }
+
+    var overflowPrevented = peakUnpaced >= 95 && peakPaced < 95;
+    var pacingBand = peakPaced >= 95 ? 'needs-structural-help' : (overflowPrevented ? 'overflow-prevented' : 'steady-paced');
+    var summary = overflowPrevented
+      ? 'Early catch on "' + cue.label + '" kept peak load at ' + peakPaced + '% instead of ' + peakUnpaced + '%.'
+      : (peakPaced >= 95
+        ? 'Even with early micro-taps, peak load reaches ' + peakPaced + '%—this level calls for adult support to reduce incoming load.'
+        : 'Pacing lowered peak load from ' + peakUnpaced + '% to ' + peakPaced + '%, leaving ' + (100 - peakPaced) + '% recovery room.');
+
+    return {
+      cue: cue,
+      dailyLoad: dailyLoad,
+      microTapMinutes: microTapMinutes,
+      adultSupportActive: adultSupport,
+      peakUnpaced: peakUnpaced,
+      peakPaced: peakPaced,
+      overflowPrevented: overflowPrevented,
+      pacingBand: pacingBand,
+      recommendedAction: cue.microTap,
+      adultTriggerLine: cue.adultTrigger,
+      curve: curve,
+      summary: summary
+    };
+  }
+
+  function _sbkCoachStressCapacity(opts) {
+    var cfg = _sbkObj(opts);
+    var note = _sbkStr(cfg.note, '').trim();
+    var inflow = _sbkClamp(cfg.inflow, 0, 200, 0);
+    var outflow = _sbkClamp(cfg.outflow, 0, 200, 0);
+    var crushingCount = Math.round(_sbkClamp(cfg.crushingCount, 0, 50, 0));
+    var structuralLoad = _sbkClamp(cfg.structuralLoad, 0, 10, 0);
+    var tapCount = Math.round(_sbkClamp(cfg.tapCount, 0, 50, 0));
+    var earlyCue = _sbkStr(cfg.earlyCue, '').trim();
+
+    var safety = _sbkScreenCrisis(note, 'sel_stressBucket_coach');
+    if (safety && safety.crisis) {
+      return {
+        blocked: true,
+        crisis: true,
+        nudge: false,
+        mode: 'crisis',
+        headline: 'Pause here and get support right now',
+        nextStep: safety.message,
+        adultScript: 'Reach out to a trusted adult, call or text 988, text HOME to 741741, or call 911.',
+        tapSuggestion: '',
+        reflectionPrompt: '',
+        safety: safety
+      };
+    }
+
+    var lower = note.toLowerCase();
+    var structuralMention = /(housing|money|rent|bill|family|parent|abuse|unsafe|bully|racis|policy|teacher|class|caretak|job|shift|evict|chronic|crushing)/.test(lower);
+    var bodyCueMention = /(headache|sleep|tired|exhaust|snap|numb|zone|stomach|cry|shut\s*down|burnout)/.test(lower);
+    var net = inflow - outflow;
+    var needsAdult = crushingCount > 0 || structuralLoad >= 6 || structuralMention || net > 6;
+
+    if (needsAdult) {
+      return {
+        blocked: false,
+        crisis: false,
+        nudge: !!(safety && safety.nudge),
+        mode: 'structural-support',
+        headline: 'Bring an adult in on a structural or crushing load',
+        nextStep: 'Your current load points to inflow that solo coping taps cannot drain on their own. Pick one trusted adult (counselor, advisor, teacher, or family ally) to share the heaviest inflow with.',
+        adultScript: 'Try saying or messaging: "My stress bucket is near overflow right now—especially around ' + (note ? note.slice(0, 60) : 'my heaviest stressor') + '. Can we look at one thing we can adjust together?"',
+        tapSuggestion: earlyCue ? ('While you wait for support, protect one small tap for "' + earlyCue + '".') : 'While you wait for support, pick one low-effort 5-minute tap (water, step outside, or quiet break).',
+        reflectionPrompt: 'Which part of this load belongs to a system or adult to help change, rather than you carrying alone?',
+        safety: safety
+      };
+    }
+
+    if (net > 0 || tapCount === 0 || bodyCueMention) {
+      return {
+        blocked: false,
+        crisis: false,
+        nudge: !!(safety && safety.nudge),
+        mode: 'micro-tap',
+        headline: 'Add one realistic micro-tap today',
+        nextStep: 'Inflow is slightly ahead of outflow' + (bodyCueMention ? ' and your body is sending early-overflow cues' : '') + '. Opening one small, reliable tap today is more effective than waiting for a big weekend reset.',
+        adultScript: 'Optional check-in: "I am noticing early overload signs and taking a quick reset so I can stay steady."',
+        tapSuggestion: earlyCue ? ('Pair your early cue ("' + earlyCue + '") with a 10-minute tap you can actually do today.') : 'Pick one 10-minute tap (walk, water + stretch, music, or texting a supportive friend) and schedule it today.',
+        reflectionPrompt: 'What is the smallest tap that has worked for you even on a low-energy day?',
+        safety: safety
+      };
+    }
+
+    return {
+      blocked: false,
+      crisis: false,
+      nudge: !!(safety && safety.nudge),
+      mode: 'protect-balance',
+      headline: 'Protect the taps that are holding your balance',
+      nextStep: 'Your outflow is keeping pace with your inflow right now. The main move is protecting your key taps before a heavier week arrives.',
+      adultScript: 'If a heavy week is coming, let an adult know early what helps you stay balanced.',
+      tapSuggestion: 'Keep your top 1–2 reliable taps on your calendar so they do not get dropped when school gets busy.',
+      reflectionPrompt: 'Which tap is doing the most quiet work for you this week?',
+      safety: safety
+    };
+  }
+
+  var _SBK_PURE = _sbkDeepFreeze({
+    STRUCTURAL_SCENARIOS: _SBK_STRUCTURAL_SCENARIOS,
+    OVERFLOW_CUES: _SBK_OVERFLOW_CUES,
+    PACING_SCENARIOS: _SBK_PACING_SCENARIOS,
+    simulateBucketTrajectory: _sbkSimulateBucketTrajectory,
+    planEarlyOverflowCatch: _sbkPlanEarlyOverflowCatch,
+    coachStressCapacity: _sbkCoachStressCapacity,
+    screenCrisis: _sbkScreenCrisis,
+    isMuted: _sbkIsMuted
+  });
+  try {
+    if (typeof window !== 'undefined') window.__stressBucketPure = _SBK_PURE;
+  } catch (_) {}
+
   window.SelHub.registerTool('stressBucket', {
     icon: '🪣',
     label: 'Stress Bucket',
     desc: 'A visual capacity model. Stressors pour into a bucket; coping practices drain it. When inflow exceeds outflow, the bucket overflows. Useful for seeing whether your current stressors and taps are balanced. CBT-tradition tool (Brabban and Turkington 2002), widely used in NHS IAPT and Mind UK. NOT a claim that all stress is individually removable.',
     color: 'teal',
     category: 'self-regulation',
+    _engine: _SBK_PURE,
+    cleanup: _sbkCleanup,
     render: function(ctx) {
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _sbkT = (ctx && ctx.theme) || {};
@@ -317,52 +1028,213 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
       var _sbk_FGD = {'#ef4444':'#f87171'};
       var _sbkFg = function(h){ return _sbkHC ? (_sbk_FGH[h]||h) : (_sbkL ? (_sbk_FGL[h]||h) : (_sbk_FGD[h]||h)); };
       var _sbkBd = function(h){ return _sbkHC ? (_sbk_BDH[h]||h) : (_sbkL ? (_sbk_BDL[h]||h) : h); };
+      var _sbkSoftBg = function(darkTint, lightTint){ return _sbkHC ? '#000000' : (_sbkL ? (lightTint || '#f1f5f9') : darkTint); };
       // white text needs a 700-weight fill (1.4.3); HC uses solid black + yellow border
       var _sbkSolid = function(c){ return _sbkHC ? '#000000' : ({'#0ea5e9':'#0369a1','#38bdf8':'#0369a1','#0284c7':'#0369a1','#f59e0b':'#b45309','#fbbf24':'#b45309','#d97706':'#b45309','#22c55e':'#15803d','#16a34a':'#15803d','#4ade80':'#15803d','#10b981':'#047857','#059669':'#047857','#ef4444':'#b91c1c','#f87171':'#b91c1c','#dc2626':'#b91c1c','#fb7185':'#be123c','#3b82f6':'#1d4ed8','#60a5fa':'#1d4ed8','#6366f1':'#4338ca','#818cf8':'#4338ca','#a855f7':'#7e22ce','#a78bfa':'#6d28d9','#8b5cf6':'#6d28d9','#7c3aed':'#6d28d9','#ec4899':'#be185d','#f472b6':'#be185d','#14b8a6':'#0f766e','#0d9488':'#0f766e','#06b6d4':'#0e7490','#0891b2':'#0e7490','#f97316':'#c2410c'}[String(c).toLowerCase()] || c); };
       var React = ctx.React;
       var h = React.createElement;
-      var labToolData = ctx.toolData || {};
+      var labToolData = _sbkObj(ctx.toolData);
       var setLabToolData = ctx.setToolData;
       var setSelHubTool = ctx.setSelHubTool;
       var addToast = ctx.addToast;
       var announceToSR = ctx.announceToSR;
       var onSafetyFlag = ctx.onSafetyFlag || null;
+      var awardXP = ctx.awardXP || null;
       var _sbkBand = (ctx && ctx.gradeBand) || 'middle';
+      var profileId = _sbkProfileId(ctx);
 
-      var d = labToolData.stressBucket || defaultState();
+      var rawD = (labToolData.stressBucket && typeof labToolData.stressBucket === 'object' && !Array.isArray(labToolData.stressBucket))
+        ? labToolData.stressBucket
+        : defaultState();
+      var d = _sbkSafeAssign(defaultState(), rawD, {
+        view: _sbkStr(rawD.view, 'bucket') || 'bucket',
+        stressors: _sbkStressorsArr(rawD.stressors),
+        taps: _sbkTapsArr(rawD.taps),
+        overflowSigns: _sbkStrArr(rawD.overflowSigns),
+        lastUpdated: typeof rawD.lastUpdated === 'string' ? rawD.lastUpdated : null,
+        _crisisTier: (typeof rawD._crisisTier === 'number' && isFinite(rawD._crisisTier)) ? rawD._crisisTier : 0,
+        _crisisProfileId: _sbkStr(rawD._crisisProfileId, ''),
+        _benchXpLocks: _sbkObj(rawD._benchXpLocks)
+      });
+
+      // ── Unconditional React hook block (render executes inline in SelPluginBridge) ──
+      var mountedRef = React.useRef(true);
+      var lastFlagKeyRef = React.useRef('');
+      var prevProfileRef = React.useRef(profileId);
+      var crisisPair = React.useState(null);
+      var crisisState = crisisPair[0];
+      var setCrisisState = crisisPair[1];
+
+      var b1Pair = React.useState(function() {
+        return {
+          scenarioIdx: 0,
+          structuralInflow: _SBK_STRUCTURAL_SCENARIOS[0].defaultStructural,
+          adjustableInflow: _SBK_STRUCTURAL_SCENARIOS[0].defaultAdjustable,
+          tapCapacity: _SBK_STRUCTURAL_SCENARIOS[0].defaultTapCapacity,
+          forecastId: '',
+          revealed: false,
+          lastXpMsg: ''
+        };
+      });
+      var b1 = b1Pair[0];
+      var setB1 = b1Pair[1];
+
+      var b2Pair = React.useState(function() {
+        return {
+          scenarioIdx: 0,
+          cueId: _SBK_PACING_SCENARIOS[0].defaultCueId,
+          dailyLoad: _SBK_PACING_SCENARIOS[0].defaultLoad,
+          microTapMinutes: _SBK_PACING_SCENARIOS[0].defaultMicroTapMinutes,
+          adultSupportActive: _SBK_PACING_SCENARIOS[0].defaultAdultSupport,
+          forecastId: '',
+          revealed: false,
+          lastXpMsg: ''
+        };
+      });
+      var b2 = b2Pair[0];
+      var setB2 = b2Pair[1];
+
+      var coachPair = React.useState(function() {
+        return { draft: '', result: null };
+      });
+      var coach = coachPair[0];
+      var setCoach = coachPair[1];
+
+      React.useEffect(function() {
+        mountedRef.current = true;
+        return function() {
+          mountedRef.current = false;
+          _sbkCleanup();
+        };
+      }, []);
+
+      React.useEffect(function() {
+        if (prevProfileRef.current !== profileId) {
+          prevProfileRef.current = profileId;
+          lastFlagKeyRef.current = '';
+          setCrisisState(null);
+          if (d._crisisTier > 0) setSB({ _crisisTier: 0, _crisisProfileId: '' });
+          setB1({
+            scenarioIdx: 0,
+            structuralInflow: _SBK_STRUCTURAL_SCENARIOS[0].defaultStructural,
+            adjustableInflow: _SBK_STRUCTURAL_SCENARIOS[0].defaultAdjustable,
+            tapCapacity: _SBK_STRUCTURAL_SCENARIOS[0].defaultTapCapacity,
+            forecastId: '',
+            revealed: false,
+            lastXpMsg: ''
+          });
+          setB2({
+            scenarioIdx: 0,
+            cueId: _SBK_PACING_SCENARIOS[0].defaultCueId,
+            dailyLoad: _SBK_PACING_SCENARIOS[0].defaultLoad,
+            microTapMinutes: _SBK_PACING_SCENARIOS[0].defaultMicroTapMinutes,
+            adultSupportActive: _SBK_PACING_SCENARIOS[0].defaultAdultSupport,
+            forecastId: '',
+            revealed: false,
+            lastXpMsg: ''
+          });
+          setCoach({ draft: '', result: null });
+        }
+      }, [profileId]);
+
+      React.useEffect(function() {
+        if (prevProfileRef.current !== profileId) return;
+        if (!crisisState || !crisisState.active) return;
+        if (crisisState.profileId && crisisState.profileId !== profileId) return;
+        var k = String(profileId || 'default') + '|' + String(crisisState.key || '');
+        if (lastFlagKeyRef.current === k) return;
+        lastFlagKeyRef.current = k;
+        if (typeof onSafetyFlag === 'function') {
+          try {
+            onSafetyFlag(crisisState.payload || {
+              toolId: 'stressBucket',
+              category: 'self_harm',
+              tier: crisisState.tier || 3,
+              severity: (crisisState.tier || 3) >= 3 ? 'critical' : 'high',
+              aiGenerated: false,
+              snippet: ''
+            });
+          } catch (_) {}
+        }
+      }, [crisisState, profileId, onSafetyFlag]);
+
       function setSB(patch) {
         if (typeof setLabToolData !== 'function') return;
         setLabToolData(function(prev) {
-          var prior = (prev && prev.stressBucket) || defaultState();
-          var next = Object.assign({}, prior, patch);
-          if (patch.stressors || patch.taps || patch.overflowSigns) next.lastUpdated = todayISO();
-          return Object.assign({}, prev, { stressBucket: next });
+          var safePrev = _sbkObj(prev);
+          var prior = (safePrev.stressBucket && typeof safePrev.stressBucket === 'object' && !Array.isArray(safePrev.stressBucket))
+            ? safePrev.stressBucket
+            : defaultState();
+          var next = _sbkSafeAssign(prior, patch);
+          if (patch && (patch.stressors || patch.taps || patch.overflowSigns)) next.lastUpdated = todayISO();
+          return _sbkSafeAssign(safePrev, { stressBucket: next });
         });
       }
-      function scanStressText(text) {
-        var trimmed = String(text || '').trim();
-        if (!trimmed || !window.SelHub) return false;
-        var blocked = false;
-        if (typeof window.SelHub.safeRehearseCheck === 'function') {
-          var chk = window.SelHub.safeRehearseCheck(trimmed, { toolId: 'stressBucket', onSafetyFlag: onSafetyFlag });
-          if (chk && chk.action === 'block') blocked = true;
+      function awardBenchXP(benchKey, isCorrect) {
+        if (_sbkHasXpLock(profileId, benchKey, d._benchXpLocks)) {
+          return isCorrect ? 'Forecast matched (first-reveal XP already recorded for this profile).' : 'Forecast compared (0 XP).';
         }
-        if (!blocked && typeof window.SelHub.scanForCrisis === 'function') {
-          var scan = window.SelHub.scanForCrisis(trimmed);
-          if (scan && scan.triggered) {
-            blocked = true;
-            if (typeof onSafetyFlag === 'function') {
-              try { onSafetyFlag({ toolId: 'stressBucket', tier: 3, snippet: trimmed.slice(0, 120) }); } catch (_) {}
+        _sbkSetXpLock(profileId, benchKey);
+        var locksCopy = _sbkSafeAssign(d._benchXpLocks);
+        var pKey = String(profileId || 'default');
+        if (_sbkIsSafeKey(pKey)) {
+          var pLocks = _sbkSafeAssign(locksCopy[pKey]);
+          if (_sbkIsSafeKey(benchKey)) pLocks[benchKey] = true;
+          locksCopy[pKey] = pLocks;
+          setSB({ _benchXpLocks: locksCopy });
+        }
+        if (isCorrect) {
+          if (typeof awardXP === 'function') {
+            try { awardXP(15); } catch (_) {}
+          }
+          announceSB('Forecast matched! +15 XP awarded.');
+          return 'Forecast matched! +15 XP awarded.';
+        }
+        announceSB('Forecast compared. 0 XP on first-reveal mismatch.');
+        return 'Good experiment — comparing predictions against the capacity model is how the skill clicks (0 XP).';
+      }
+      function scanStressText(text, source) {
+        var trimmed = String(text == null ? '' : text).trim();
+        if (!trimmed) {
+          lastFlagKeyRef.current = '';
+          setCrisisState(null);
+          if (d._crisisTier > 0) setSB({ _crisisTier: 0, _crisisProfileId: '' });
+          return false;
+        }
+        var res = _sbkScreenCrisis(trimmed, source || 'sel_stressBucket_input');
+        if (res && res.crisis) {
+          setCrisisState({
+            active: true,
+            profileId: profileId,
+            tier: 3,
+            message: res.message,
+            key: '3:' + trimmed.slice(0, 120),
+            payload: res.payload
+          });
+          setSB({ _crisisTier: 3, _crisisProfileId: profileId });
+          try {
+            if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+              window.SelHub.showCrisisModal({ toolName: 'Stress Bucket', contentSnippet: trimmed });
             }
-          }
+          } catch (_) {}
+          return true;
         }
-        if (blocked) {
-          setSB({ _crisisTier: 3 });
-          if (typeof window.SelHub.showCrisisModal === 'function') {
-            window.SelHub.showCrisisModal({ toolName: 'Stress Bucket', contentSnippet: trimmed });
-          }
+        if (res && res.nudge) {
+          setCrisisState({
+            active: true,
+            profileId: profileId,
+            tier: 2,
+            message: res.message,
+            key: '2:' + trimmed.slice(0, 120),
+            payload: res.payload
+          });
+          if (d._crisisTier > 0) setSB({ _crisisTier: 0, _crisisProfileId: '' });
+          return false;
         }
-        return blocked;
+        lastFlagKeyRef.current = '';
+        setCrisisState(null);
+        if (d._crisisTier > 0) setSB({ _crisisTier: 0, _crisisProfileId: '' });
+        return false;
       }
       // The live region is created at load but was never written to, so section
       // changes and list edits were silent to screen readers. Prefer the host
@@ -375,7 +1247,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
         var region = document.getElementById('allo-live-stressbucket');
         if (!region) return;
         region.textContent = '';
-        setTimeout(function() { region.textContent = msg; }, 30);
+        var tid = setTimeout(function() { if (region) region.textContent = msg; }, 30);
+        _sbkTimers.push(tid);
       }
       var view = d.view || 'bucket';
       var SB_TAB_LABELS = { bucket: 'My Bucket', edit: 'Edit', reflect: 'Reflect', print: 'Print view', about: 'About' };
@@ -835,6 +1708,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'sb-stressor-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add stressor'),
               h('input', { id: 'sb-stressor-input', type: 'text', placeholder: 'A stressor...',
+                onBlur: function(e) { scanStressText(e && e.target ? e.target.value : '', 'sel_stressBucket_stressor_blur'); },
                 onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Enter') { e.preventDefault(); addStressor(); } },
                 style: { flex: 2, minWidth: 180, minHeight: 44, boxSizing: 'border-box', padding: 8, borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 } }),
               h('select', { id: 'sb-stressor-weight', defaultValue: '2', 'aria-label': 'Weight for new stressor',
@@ -871,6 +1745,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'sb-tap-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add tap'),
               h('input', { id: 'sb-tap-input', type: 'text', placeholder: 'A practice or person that drains the bucket...',
+                onBlur: function(e) { scanStressText(e && e.target ? e.target.value : '', 'sel_stressBucket_tap_blur'); },
                 onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Enter') { e.preventDefault(); addTap(); } },
                 style: { flex: 2, minWidth: 180, minHeight: 44, boxSizing: 'border-box', padding: 8, borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 } }),
               h('select', { id: 'sb-tap-capacity', defaultValue: '2', 'aria-label': 'Capacity for new tap',
@@ -908,6 +1783,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'sb-overflow-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add overflow sign'),
               h('input', { id: 'sb-overflow-input', type: 'text', placeholder: 'How does overflow show up in YOU?',
+                onBlur: function(e) { scanStressText(e && e.target ? e.target.value : '', 'sel_stressBucket_overflow_blur'); },
                 onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Enter') { e.preventDefault(); addOverflowFromInput(); } },
                 style: { flex: 1, minWidth: 180, minHeight: 44, boxSizing: 'border-box', padding: 8, borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 } }),
               h('button', { type: 'button', onClick: addOverflowFromInput, 'aria-label': 'Add overflow sign',
@@ -926,7 +1802,446 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
             )
           ),
 
+          renderStructuralLab(),
+          renderOfflineCoach('edit'),
+
           softPointer()
+        );
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // DETERMINISTIC OFFLINE COACH (0 AI calls, 4-layer crisis-screened)
+      // Mounted strictly in non-default views ('edit' & 'reflect')
+      // ═══════════════════════════════════════════════════════════
+      function renderOfflineCoach(contextView) {
+        var inputId = 'sb-coach-input-' + contextView;
+        var inputEdge = '1px solid ' + (_sbkL ? '#64748b' : _sbkBd('#334155'));
+        var stressors = Array.isArray(d.stressors) ? d.stressors : [];
+        var taps = Array.isArray(d.taps) ? d.taps : [];
+        var overflow = Array.isArray(d.overflowSigns) ? d.overflowSigns : [];
+        var crushingCount = stressors.filter(function(s) { return s && s.weight === 4; }).length;
+        function runCoach() {
+          var note = String(coach.draft || '').trim();
+          var blocked = scanStressText(note, 'sel_stressBucket_coach_' + contextView);
+          var out = _sbkCoachStressCapacity({
+            note: note,
+            inflow: totalInflow(),
+            outflow: totalOutflow(),
+            crushingCount: crushingCount,
+            structuralLoad: b1.structuralInflow,
+            tapCount: taps.length,
+            earlyCue: overflow.length > 0 ? overflow[0] : ''
+          });
+          setCoach(function(prev) { return { draft: prev.draft, result: out }; });
+          if (!blocked) announceSB('Coach feedback updated: ' + out.headline);
+        }
+        function clearCoach() {
+          setCoach({ draft: '', result: null });
+          scanStressText('', 'sel_stressBucket_coach_clear');
+          announceSB('Coach draft cleared.');
+        }
+
+        return h('section', {
+          'aria-label': 'Deterministic Stress-Capacity and Pacing Coach',
+          style: { padding: 14, borderRadius: 12, background: _sbkBg('#0f172a'), borderTop: '1px solid ' + _sbkBd('#1e293b'), borderRight: '1px solid ' + _sbkBd('#1e293b'), borderBottom: '1px solid ' + _sbkBd('#1e293b'), borderLeft: '3px solid ' + _sbkBd('#14b8a6'), marginBottom: 12 }
+        },
+          h('div', { style: { fontSize: 14, fontWeight: 800, color: _sbkFg('#5eead4'), marginBottom: 4 } }, '🧭 Stress-Capacity & Pacing Coach (Offline)'),
+          h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _sbkFg('#cbd5e1'), lineHeight: 1.55 } },
+            'Runs locally with zero AI calls. Share what feels heaviest right now to distinguish between adding a realistic micro-tap today vs bringing a trusted adult in on a structural load.'
+          ),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
+            h('label', { htmlFor: inputId, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Describe what is filling your bucket or draining your energy'),
+            h('input', {
+              id: inputId,
+              type: 'text',
+              value: coach.draft,
+              placeholder: 'Optional note (e.g. heavy family stress + headaches by Wednesday)...',
+              onChange: function(e) {
+                var val = e && e.target ? e.target.value : '';
+                setCoach(function(prev) { return { draft: val, result: prev.result }; });
+                if (!val.trim()) scanStressText('', 'sel_stressBucket_coach_clear');
+              },
+              onBlur: function(e) { scanStressText(e && e.target ? e.target.value : '', 'sel_stressBucket_coach_blur'); },
+              onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Enter') { e.preventDefault(); runCoach(); } },
+              style: { flex: '1 1 240px', minHeight: 44, boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 }
+            }),
+            h('button', {
+              type: 'button',
+              onClick: runCoach,
+              style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkSolid('#0d9488'), color: _sbkFg('#fff'), fontWeight: 800, fontSize: 12.5 }
+            }, 'Check capacity plan'),
+            coach.draft || coach.result ? h('button', {
+              type: 'button',
+              onClick: clearCoach,
+              style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _sbkBd('#475569'), background: _sbkBg('#1e293b'), color: _sbkFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 12 }
+            }, 'Clear') : null
+          ),
+          coach.result ? h('div', {
+            style: { marginTop: 8, padding: 12, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd(coach.result.mode === 'structural-support' ? '#f59e0b' : '#14b8a6') }
+          },
+            h('div', { style: { fontSize: 13, fontWeight: 800, color: _sbkFg(coach.result.mode === 'structural-support' ? '#fcd34d' : '#99f6e4'), marginBottom: 6 } }, coach.result.headline),
+            h('p', { style: { margin: '0 0 6px', fontSize: 12.5, color: _sbkFg('#e2e8f0'), lineHeight: 1.55 } }, coach.result.nextStep),
+            coach.result.adultScript ? h('p', { style: { margin: '0 0 6px', fontSize: 12, color: _sbkFg('#fde68a'), lineHeight: 1.5 } }, h('strong', null, 'Support script: '), coach.result.adultScript) : null,
+            coach.result.tapSuggestion ? h('p', { style: { margin: '0 0 6px', fontSize: 12, color: _sbkFg('#cbd5e1'), lineHeight: 1.5 } }, h('strong', null, 'Micro-tap move: '), coach.result.tapSuggestion) : null,
+            coach.result.reflectionPrompt ? h('p', { style: { margin: 0, fontSize: 12, color: _sbkFg('#94a3b8'), fontStyle: 'italic', lineHeight: 1.5 } }, coach.result.reflectionPrompt) : null
+          ) : null
+        );
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // BENCH 1 (view === 'edit'): Dynamic Inflow/Outflow & Structural-vs-Controllable Stress Lab
+      // ═══════════════════════════════════════════════════════════
+      function renderStructuralLab() {
+        var scen = _SBK_STRUCTURAL_SCENARIOS[b1.scenarioIdx] || _SBK_STRUCTURAL_SCENARIOS[0];
+        var sim = _sbkSimulateBucketTrajectory({
+          structuralInflow: b1.structuralInflow,
+          adjustableInflow: b1.adjustableInflow,
+          tapCapacity: b1.tapCapacity,
+          startLevel: 35,
+          days: 7
+        });
+        var svgW = 540, svgH = 200, padL = 44, padR = 20, padT = 22, padB = 34;
+        var plotW = svgW - padL - padR;
+        var plotH = svgH - padT - padB;
+        var pts = sim.series.map(function(pt, idx) {
+          var x = padL + (sim.series.length > 1 ? (idx / (sim.series.length - 1)) * plotW : 0);
+          var y = padT + plotH - (pt.level / 100) * plotH;
+          return { x: Math.round(x), y: Math.round(y), day: pt.day, label: pt.label, level: pt.level, status: pt.status };
+        });
+        var polyStr = pts.map(function(p) { return p.x + ',' + p.y; }).join(' ');
+        var lineStroke = _sbkHC ? '#ffff00' : (sim.overflowDay !== null ? '#ef4444' : (sim.peakLevel >= 75 ? '#f59e0b' : '#14b8a6'));
+
+        function pickScenario(idx) {
+          var s = _SBK_STRUCTURAL_SCENARIOS[idx] || _SBK_STRUCTURAL_SCENARIOS[0];
+          setB1({
+            scenarioIdx: idx,
+            structuralInflow: s.defaultStructural,
+            adjustableInflow: s.defaultAdjustable,
+            tapCapacity: s.defaultTapCapacity,
+            forecastId: '',
+            revealed: false,
+            lastXpMsg: ''
+          });
+          announceSB('Loaded stress lab scenario: ' + s.title);
+        }
+        function revealLab() {
+          if (!b1.forecastId) {
+            if (typeof addToast === 'function') addToast('Pick a forecast first, then reveal the 7-day curve.', 'info');
+            return;
+          }
+          var isCorrect = b1.forecastId === scen.correctForecastId;
+          var xpMsg = awardBenchXP('bench1_' + scen.id, isCorrect);
+          setB1(function(prev) { return _sbkSafeAssign(prev, { revealed: true, lastXpMsg: xpMsg }); });
+        }
+
+        return h('section', {
+          'aria-label': 'Dynamic Inflow Outflow and Structural vs Controllable Stress Lab',
+          style: { padding: 14, borderRadius: 12, background: _sbkBg('#0f172a'), borderTop: '1px solid ' + _sbkBd('#1e293b'), borderRight: '1px solid ' + _sbkBd('#1e293b'), borderBottom: '1px solid ' + _sbkBd('#1e293b'), borderLeft: '3px solid ' + _sbkBd('#f59e0b'), marginBottom: 12 }
+        },
+          h('div', { style: { fontSize: 14, fontWeight: 800, color: _sbkFg('#fcd34d'), marginBottom: 4 } }, '🔬 Structural vs. Controllable Stress Lab (7-Day Bucket Dynamics)'),
+          h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _sbkFg('#cbd5e1'), lineHeight: 1.55 } },
+            'Brabban & Turkington (2002) capacity simulation: separate structural stressors (needing adult or system change) from adjustable loads, predict the 7-day curve first, then test the sliders.'
+          ),
+          h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
+            _SBK_STRUCTURAL_SCENARIOS.map(function(s, idx) {
+              var active = b1.scenarioIdx === idx;
+              return h('button', {
+                key: s.id,
+                type: 'button',
+                'aria-pressed': active,
+                onClick: function() { pickScenario(idx); },
+                style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _sbkBd(active ? '#f59e0b' : '#334155'), background: active ? _sbkSoftBg('rgba(245,158,11,0.18)', '#fef3c7') : _sbkBg('#1e293b'), color: active ? _sbkFg('#fcd34d') : _sbkFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 }
+              }, s.title);
+            })
+          ),
+          h('div', { style: { padding: 10, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155'), marginBottom: 10, fontSize: 12.5, color: _sbkFg('#e2e8f0'), lineHeight: 1.55 } }, scen.prompt),
+
+          // Forecast-before-Reveal
+          h('div', { style: { marginBottom: 10 } },
+            h('div', { style: { fontSize: 12, fontWeight: 800, color: _sbkFg('#fde68a'), marginBottom: 6 } }, 'Step 1 — Forecast before reveal:'),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+              scen.forecastOptions.map(function(opt) {
+                var picked = b1.forecastId === opt.id;
+                return h('button', {
+                  key: opt.id,
+                  type: 'button',
+                  'aria-pressed': picked,
+                  onClick: function() { setB1(function(prev) { return _sbkSafeAssign(prev, { forecastId: opt.id }); }); },
+                  style: { minHeight: 44, textAlign: 'left', padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _sbkBd(picked ? '#14b8a6' : '#334155'), background: picked ? _sbkSoftBg('rgba(20,184,166,0.18)', '#ccfbf1') : _sbkBg('#1e293b'), color: picked ? _sbkFg('#99f6e4') : _sbkFg('#cbd5e1'), cursor: 'pointer', fontSize: 12.5, fontWeight: picked ? 800 : 600, lineHeight: 1.45 }
+                }, (picked ? '● ' : '○ ') + opt.label);
+              })
+            )
+          ),
+
+          // Sliders
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 10 } },
+            h('div', { style: { padding: 10, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155') } },
+              h('label', { htmlFor: 'sb-lab-structural', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _sbkFg('#fb7185'), marginBottom: 6 } }, 'Structural inflow: ' + b1.structuralInflow + ' / 10'),
+              h('input', {
+                id: 'sb-lab-structural', type: 'range', min: 0, max: 10, step: 1, value: b1.structuralInflow,
+                'aria-valuetext': 'Structural inflow ' + b1.structuralInflow + ' out of 10',
+                onChange: function(e) { var v = parseInt(e.target.value, 10); setB1(function(prev) { return _sbkSafeAssign(prev, { structuralInflow: isFinite(v) ? v : 0 }); }); },
+                style: { width: '100%', minHeight: 44, cursor: 'pointer' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155') } },
+              h('label', { htmlFor: 'sb-lab-adjustable', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _sbkFg('#fcd34d'), marginBottom: 6 } }, 'Adjustable inflow: ' + b1.adjustableInflow + ' / 10'),
+              h('input', {
+                id: 'sb-lab-adjustable', type: 'range', min: 0, max: 10, step: 1, value: b1.adjustableInflow,
+                'aria-valuetext': 'Adjustable inflow ' + b1.adjustableInflow + ' out of 10',
+                onChange: function(e) { var v = parseInt(e.target.value, 10); setB1(function(prev) { return _sbkSafeAssign(prev, { adjustableInflow: isFinite(v) ? v : 0 }); }); },
+                style: { width: '100%', minHeight: 44, cursor: 'pointer' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155') } },
+              h('label', { htmlFor: 'sb-lab-tapcap', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _sbkFg('#a78bfa'), marginBottom: 6 } }, 'Coping tap capacity: ' + b1.tapCapacity + ' / 10'),
+              h('input', {
+                id: 'sb-lab-tapcap', type: 'range', min: 0, max: 10, step: 1, value: b1.tapCapacity,
+                'aria-valuetext': 'Coping tap capacity ' + b1.tapCapacity + ' out of 10',
+                onChange: function(e) { var v = parseInt(e.target.value, 10); setB1(function(prev) { return _sbkSafeAssign(prev, { tapCapacity: isFinite(v) ? v : 0 }); }); },
+                style: { width: '100%', minHeight: 44, cursor: 'pointer' }
+              })
+            )
+          ),
+
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 } },
+            h('button', {
+              type: 'button',
+              onClick: revealLab,
+              style: { minHeight: 44, padding: '8px 16px', borderRadius: 8, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkSolid('#0d9488'), color: _sbkFg('#fff'), fontWeight: 800, fontSize: 13 }
+            }, b1.revealed ? 'Re-check 7-day model' : 'Reveal 7-day bucket model'),
+            b1.lastXpMsg ? h('span', { style: { fontSize: 12, fontWeight: 700, color: _sbkFg('#99f6e4') } }, b1.lastXpMsg) : null
+          ),
+
+          b1.revealed ? h('div', { style: { padding: 12, borderRadius: 10, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155') } },
+            h('p', { style: { margin: '0 0 6px', fontSize: 12.5, fontWeight: 700, color: _sbkFg('#e2e8f0'), lineHeight: 1.55 } }, sim.summary),
+            h('p', { style: { margin: '0 0 8px', fontSize: 12, color: _sbkFg('#cbd5e1'), lineHeight: 1.55 } }, scen.revealInsight + ' ' + scen.structuralNote),
+            h('div', { style: { overflowX: 'auto' } },
+              h('svg', {
+                width: '100%', viewBox: '0 0 ' + svgW + ' ' + svgH, style: { maxWidth: svgW, display: 'block', margin: '0 auto' },
+                role: 'img', 'aria-labelledby': 'sb-lab1-svg-title sb-lab1-svg-desc'
+              },
+                h('title', { id: 'sb-lab1-svg-title' }, '7-Day Stress Bucket Trajectory'),
+                h('desc', { id: 'sb-lab1-svg-desc' }, sim.summary),
+                h('rect', { x: 0, y: 0, width: svgW, height: svgH, rx: 8, fill: _sbkBg('#0b1220') }),
+                h('line', { x1: padL, y1: padT, x2: svgW - padR, y2: padT, stroke: _sbkFg('#ef4444'), strokeDasharray: '4 4', strokeWidth: 1.2 }),
+                h('text', { x: padL - 6, y: padT + 4, textAnchor: 'end', fontSize: 10, fill: _sbkFg('#fca5a5') }, '100%'),
+                h('line', { x1: padL, y1: padT + plotH / 2, x2: svgW - padR, y2: padT + plotH / 2, stroke: _sbkBd('#334155'), strokeWidth: 1 }),
+                h('text', { x: padL - 6, y: padT + plotH / 2 + 4, textAnchor: 'end', fontSize: 10, fill: _sbkFg('#94a3b8') }, '50%'),
+                h('line', { x1: padL, y1: padT + plotH, x2: svgW - padR, y2: padT + plotH, stroke: _sbkBd('#475569'), strokeWidth: 1 }),
+                h('text', { x: padL - 6, y: padT + plotH + 4, textAnchor: 'end', fontSize: 10, fill: _sbkFg('#94a3b8') }, '0%'),
+                h('polyline', { fill: 'none', stroke: lineStroke, strokeWidth: 3, points: polyStr }),
+                pts.map(function(p) {
+                  return h('g', { key: p.day },
+                    h('circle', { cx: p.x, cy: p.y, r: 4.5, fill: lineStroke }),
+                    h('text', { x: p.x, y: svgH - 10, textAnchor: 'middle', fontSize: 10, fill: _sbkFg('#cbd5e1') }, p.label)
+                  );
+                })
+              )
+            ),
+            h('div', { className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } },
+              h('table', null,
+                h('caption', null, '7-Day Stress Bucket Trajectory Data'),
+                h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Day'), h('th', { scope: 'col' }, 'Bucket Fill %'), h('th', { scope: 'col' }, 'Status'))),
+                h('tbody', null,
+                  sim.series.map(function(pt) {
+                    return h('tr', { key: pt.day }, h('td', null, pt.label), h('td', null, pt.level + '%'), h('td', null, pt.status));
+                  })
+                )
+              )
+            )
+          ) : null
+        );
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // BENCH 2 (view === 'reflect'): Energy-Pacing & Early-Overflow Catch Planner
+      // ═══════════════════════════════════════════════════════════
+      function renderPacingPlanner() {
+        var scen = _SBK_PACING_SCENARIOS[b2.scenarioIdx] || _SBK_PACING_SCENARIOS[0];
+        var plan = _sbkPlanEarlyOverflowCatch({
+          cueId: b2.cueId,
+          dailyLoad: b2.dailyLoad,
+          microTapMinutes: b2.microTapMinutes,
+          adultSupportActive: b2.adultSupportActive,
+          days: 7
+        });
+        var svgW = 540, svgH = 200, padL = 44, padR = 20, padT = 22, padB = 34;
+        var plotW = svgW - padL - padR;
+        var plotH = svgH - padT - padB;
+        var unpacedPts = plan.curve.map(function(pt, idx) {
+          var x = padL + (plan.curve.length > 1 ? (idx / (plan.curve.length - 1)) * plotW : 0);
+          var y = padT + plotH - (pt.unpacedLoad / 100) * plotH;
+          return Math.round(x) + ',' + Math.round(y);
+        }).join(' ');
+        var pacedPts = plan.curve.map(function(pt, idx) {
+          var x = padL + (plan.curve.length > 1 ? (idx / (plan.curve.length - 1)) * plotW : 0);
+          var y = padT + plotH - (pt.pacedLoad / 100) * plotH;
+          return { x: Math.round(x), y: Math.round(y), day: pt.day, label: pt.label, pacedLoad: pt.pacedLoad, unpacedLoad: pt.unpacedLoad };
+        });
+        var pacedPoly = pacedPts.map(function(p) { return p.x + ',' + p.y; }).join(' ');
+
+        function pickPacingScenario(idx) {
+          var s = _SBK_PACING_SCENARIOS[idx] || _SBK_PACING_SCENARIOS[0];
+          setB2({
+            scenarioIdx: idx,
+            cueId: s.defaultCueId,
+            dailyLoad: s.defaultLoad,
+            microTapMinutes: s.defaultMicroTapMinutes,
+            adultSupportActive: s.defaultAdultSupport,
+            forecastId: '',
+            revealed: false,
+            lastXpMsg: ''
+          });
+          announceSB('Loaded pacing planner scenario: ' + s.title);
+        }
+        function revealPacing() {
+          if (!b2.forecastId) {
+            if (typeof addToast === 'function') addToast('Pick a forecast first, then reveal the pacing curve.', 'info');
+            return;
+          }
+          var isCorrect = b2.forecastId === scen.correctForecastId;
+          var xpMsg = awardBenchXP('bench2_' + scen.id, isCorrect);
+          setB2(function(prev) { return _sbkSafeAssign(prev, { revealed: true, lastXpMsg: xpMsg }); });
+        }
+
+        return h('section', {
+          'aria-label': 'Energy Pacing and Early Overflow Catch Planner',
+          style: { padding: 14, borderRadius: 12, background: _sbkBg('#0f172a'), borderTop: '1px solid ' + _sbkBd('#1e293b'), borderRight: '1px solid ' + _sbkBd('#1e293b'), borderBottom: '1px solid ' + _sbkBd('#1e293b'), borderLeft: '3px solid ' + _sbkBd('#a78bfa'), marginBottom: 12 }
+        },
+          h('div', { style: { fontSize: 14, fontWeight: 800, color: _sbkFg('#c4b5fd'), marginBottom: 4 } }, '⏱️ Energy-Pacing & Early-Overflow Catch Planner'),
+          h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _sbkFg('#cbd5e1'), lineHeight: 1.55 } },
+            'Map your earliest warning cue to a pre-overflow micro-tap and adult-support trigger, forecast what changes, then compare unpaced vs. paced curves.'
+          ),
+          h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
+            _SBK_PACING_SCENARIOS.map(function(s, idx) {
+              var active = b2.scenarioIdx === idx;
+              return h('button', {
+                key: s.id,
+                type: 'button',
+                'aria-pressed': active,
+                onClick: function() { pickPacingScenario(idx); },
+                style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _sbkBd(active ? '#a78bfa' : '#334155'), background: active ? _sbkSoftBg('rgba(167,139,250,0.18)', '#f3e8ff') : _sbkBg('#1e293b'), color: active ? _sbkFg('#c4b5fd') : _sbkFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 }
+              }, s.title);
+            })
+          ),
+          h('div', { style: { padding: 10, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155'), marginBottom: 10, fontSize: 12.5, color: _sbkFg('#e2e8f0'), lineHeight: 1.55 } }, scen.prompt),
+
+          // Early warning cue picker
+          h('div', { style: { marginBottom: 10 } },
+            h('div', { style: { fontSize: 12, fontWeight: 800, color: _sbkFg('#e9d5ff'), marginBottom: 6 } }, 'Choose your earliest warning cue:'),
+            h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+              _SBK_OVERFLOW_CUES.map(function(c) {
+                var active = b2.cueId === c.id;
+                return h('button', {
+                  key: c.id,
+                  type: 'button',
+                  'aria-pressed': active,
+                  onClick: function() { setB2(function(prev) { return _sbkSafeAssign(prev, { cueId: c.id }); }); },
+                  style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _sbkBd(active ? '#14b8a6' : '#334155'), background: active ? _sbkSoftBg('rgba(20,184,166,0.18)', '#ccfbf1') : _sbkBg('#1e293b'), color: active ? _sbkFg('#99f6e4') : _sbkFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 }
+                }, c.label);
+              })
+            )
+          ),
+
+          // Forecast-before-Reveal
+          h('div', { style: { marginBottom: 10 } },
+            h('div', { style: { fontSize: 12, fontWeight: 800, color: _sbkFg('#fde68a'), marginBottom: 6 } }, 'Step 1 — Forecast before reveal:'),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+              scen.forecastOptions.map(function(opt) {
+                var picked = b2.forecastId === opt.id;
+                return h('button', {
+                  key: opt.id,
+                  type: 'button',
+                  'aria-pressed': picked,
+                  onClick: function() { setB2(function(prev) { return _sbkSafeAssign(prev, { forecastId: opt.id }); }); },
+                  style: { minHeight: 44, textAlign: 'left', padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _sbkBd(picked ? '#a78bfa' : '#334155'), background: picked ? _sbkSoftBg('rgba(167,139,250,0.18)', '#f3e8ff') : _sbkBg('#1e293b'), color: picked ? _sbkFg('#e9d5ff') : _sbkFg('#cbd5e1'), cursor: 'pointer', fontSize: 12.5, fontWeight: picked ? 800 : 600, lineHeight: 1.45 }
+                }, (picked ? '● ' : '○ ') + opt.label);
+              })
+            )
+          ),
+
+          // Sliders + Adult Support Trigger toggle
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 10 } },
+            h('div', { style: { padding: 10, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155') } },
+              h('label', { htmlFor: 'sb-pace-load', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _sbkFg('#fb7185'), marginBottom: 6 } }, 'Daily demand load: ' + b2.dailyLoad + ' / 10'),
+              h('input', {
+                id: 'sb-pace-load', type: 'range', min: 1, max: 10, step: 1, value: b2.dailyLoad,
+                'aria-valuetext': 'Daily demand load ' + b2.dailyLoad + ' out of 10',
+                onChange: function(e) { var v = parseInt(e.target.value, 10); setB2(function(prev) { return _sbkSafeAssign(prev, { dailyLoad: isFinite(v) ? v : 7 }); }); },
+                style: { width: '100%', minHeight: 44, cursor: 'pointer' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155') } },
+              h('label', { htmlFor: 'sb-pace-minutes', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _sbkFg('#99f6e4'), marginBottom: 6 } }, 'Early micro-tap: ' + b2.microTapMinutes + ' min/day'),
+              h('input', {
+                id: 'sb-pace-minutes', type: 'range', min: 5, max: 30, step: 5, value: b2.microTapMinutes,
+                'aria-valuetext': 'Early micro-tap ' + b2.microTapMinutes + ' minutes per day',
+                onChange: function(e) { var v = parseInt(e.target.value, 10); setB2(function(prev) { return _sbkSafeAssign(prev, { microTapMinutes: isFinite(v) ? v : 15 }); }); },
+                style: { width: '100%', minHeight: 44, cursor: 'pointer' }
+              })
+            ),
+            h('div', { style: { padding: 10, borderRadius: 8, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155'), display: 'flex', flexDirection: 'column', justifyContent: 'center' } },
+              h('button', {
+                type: 'button',
+                'aria-pressed': b2.adultSupportActive,
+                onClick: function() { setB2(function(prev) { return _sbkSafeAssign(prev, { adultSupportActive: !prev.adultSupportActive }); }); },
+                style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _sbkBd(b2.adultSupportActive ? '#14b8a6' : '#475569'), background: b2.adultSupportActive ? _sbkSoftBg('rgba(20,184,166,0.18)', '#ccfbf1') : _sbkBg('#0f172a'), color: b2.adultSupportActive ? _sbkFg('#99f6e4') : _sbkFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 }
+              }, (b2.adultSupportActive ? '✓ Adult-support trigger ON' : 'Adult-support trigger OFF'))
+            )
+          ),
+
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 } },
+            h('button', {
+              type: 'button',
+              onClick: revealPacing,
+              style: { minHeight: 44, padding: '8px 16px', borderRadius: 8, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkSolid('#7c3aed'), color: _sbkFg('#fff'), fontWeight: 800, fontSize: 13 }
+            }, b2.revealed ? 'Re-check pacing curve' : 'Reveal pacing curve'),
+            b2.lastXpMsg ? h('span', { style: { fontSize: 12, fontWeight: 700, color: _sbkFg('#c4b5fd') } }, b2.lastXpMsg) : null
+          ),
+
+          b2.revealed ? h('div', { style: { padding: 12, borderRadius: 10, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155') } },
+            h('p', { style: { margin: '0 0 6px', fontSize: 12.5, fontWeight: 700, color: _sbkFg('#e2e8f0'), lineHeight: 1.55 } }, plan.summary),
+            h('p', { style: { margin: '0 0 6px', fontSize: 12, color: _sbkFg('#cbd5e1'), lineHeight: 1.5 } }, h('strong', null, 'Pre-overflow micro-tap: '), plan.recommendedAction),
+            h('p', { style: { margin: '0 0 8px', fontSize: 12, color: _sbkFg('#fde68a'), lineHeight: 1.5 } }, h('strong', null, 'Adult-support trigger: '), plan.adultTriggerLine),
+            h('div', { style: { overflowX: 'auto' } },
+              h('svg', {
+                width: '100%', viewBox: '0 0 ' + svgW + ' ' + svgH, style: { maxWidth: svgW, display: 'block', margin: '0 auto' },
+                role: 'img', 'aria-labelledby': 'sb-lab2-svg-title sb-lab2-svg-desc'
+              },
+                h('title', { id: 'sb-lab2-svg-title' }, 'Load vs Recovery Pacing Curve'),
+                h('desc', { id: 'sb-lab2-svg-desc' }, plan.summary),
+                h('rect', { x: 0, y: 0, width: svgW, height: svgH, rx: 8, fill: _sbkBg('#0b1220') }),
+                h('line', { x1: padL, y1: padT, x2: svgW - padR, y2: padT, stroke: _sbkFg('#ef4444'), strokeDasharray: '4 4', strokeWidth: 1.2 }),
+                h('text', { x: padL - 6, y: padT + 4, textAnchor: 'end', fontSize: 10, fill: _sbkFg('#fca5a5') }, '100%'),
+                h('line', { x1: padL, y1: padT + plotH, x2: svgW - padR, y2: padT + plotH, stroke: _sbkBd('#475569'), strokeWidth: 1 }),
+                h('text', { x: padL - 6, y: padT + plotH + 4, textAnchor: 'end', fontSize: 10, fill: _sbkFg('#94a3b8') }, '0%'),
+                h('polyline', { fill: 'none', stroke: _sbkHC ? '#ffff00' : '#fb7185', strokeDasharray: '5 4', strokeWidth: 2.2, points: unpacedPts }),
+                h('polyline', { fill: 'none', stroke: _sbkHC ? '#ffff00' : '#14b8a6', strokeWidth: 3, points: pacedPoly }),
+                pacedPts.map(function(p) {
+                  return h('g', { key: p.day },
+                    h('circle', { cx: p.x, cy: p.y, r: 4, fill: _sbkHC ? '#ffff00' : '#14b8a6' }),
+                    h('text', { x: p.x, y: svgH - 10, textAnchor: 'middle', fontSize: 10, fill: _sbkFg('#cbd5e1') }, p.label)
+                  );
+                })
+              )
+            ),
+            h('div', { style: { display: 'flex', gap: 14, justifyContent: 'center', marginTop: 6, fontSize: 11, color: _sbkFg('#94a3b8') } },
+              h('span', null, '--- Unpaced load (peak ' + plan.peakUnpaced + '%)'),
+              h('span', null, '━━ Early-catch paced load (peak ' + plan.peakPaced + '%)')
+            ),
+            h('div', { className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } },
+              h('table', null,
+                h('caption', null, '7-Day Unpaced vs Early-Catch Paced Load Data'),
+                h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Day'), h('th', { scope: 'col' }, 'Unpaced %'), h('th', { scope: 'col' }, 'Paced %'), h('th', { scope: 'col' }, 'Recovery Room %'))),
+                h('tbody', null,
+                  plan.curve.map(function(pt) {
+                    return h('tr', { key: pt.day }, h('td', null, pt.label), h('td', null, pt.unpacedLoad + '%'), h('td', null, pt.pacedLoad + '%'), h('td', null, pt.recoveryRoom + '%'));
+                  })
+                )
+              )
+            )
+          ) : null
         );
       }
 
@@ -995,6 +2310,9 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
               h('li', null, 'Talk to a school counselor, therapist, or doctor — this tool supports care, not replaces it')
             )
           ),
+
+          renderPacingPlanner(),
+          renderOfflineCoach('reflect'),
 
           softPointer()
         );
@@ -1151,11 +2469,43 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
       else if (view === 'about') body = renderAbout();
       else body = renderBucket();
 
+      var profileSwitched = prevProfileRef.current !== profileId;
+      var activeCrisis = !profileSwitched && !!(crisisState && crisisState.active && (!crisisState.profileId || crisisState.profileId === profileId));
+      var persistedCrisis = !profileSwitched && d._crisisTier >= 3 && (!d._crisisProfileId || d._crisisProfileId === profileId);
+      var showCrisisBanner = (activeCrisis && crisisState.tier >= 3) || persistedCrisis;
+      var showNudgeBanner = !showCrisisBanner && activeCrisis && crisisState.tier === 2;
+      var crisisResourcesNode = null;
+      if (showCrisisBanner && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function') {
+        var rawCrEl = window.SelHub.renderCrisisResources(h, _sbkBand);
+        crisisResourcesNode = (rawCrEl && typeof rawCrEl === 'object' && React.isValidElement(rawCrEl))
+          ? React.cloneElement(rawCrEl, { role: null, 'aria-live': null })
+          : rawCrEl;
+      }
+
       return h('div', { className: 'selh-stressbucket', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Stress Bucket' },
         header(),
-        (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')
-          ? h('div', { style: { marginBottom: 12 } }, window.SelHub.renderCrisisResources(h, _sbkBand))
-          : null,
+        showCrisisBanner
+          ? h('div', { role: 'alert', style: { marginBottom: 12, padding: 14, borderRadius: 10, background: _sbkSoftBg('rgba(239,68,68,0.16)', '#fef2f2'), border: '2px solid ' + _sbkBd('#ef4444'), color: _sbkFg('#fecaca') } },
+              h('div', { style: { fontSize: 13.5, fontWeight: 800, color: _sbkFg('#fecaca'), marginBottom: 8, lineHeight: 1.55 } },
+                (activeCrisis && crisisState.message) ? crisisState.message : _SBK_CRISIS_MSG
+              ),
+              crisisResourcesNode ? h('div', { style: { marginBottom: 8 } }, crisisResourcesNode) : null,
+              h('button', {
+                type: 'button',
+                onClick: function() { lastFlagKeyRef.current = ''; setCrisisState(null); setSB({ _crisisTier: 0, _crisisProfileId: '' }); },
+                style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid ' + _sbkBd('#ef4444'), background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), cursor: 'pointer', fontSize: 12.5, fontWeight: 700 }
+              }, 'Dismiss safety notice')
+            )
+          : (showNudgeBanner
+            ? h('div', { role: 'status', style: { marginBottom: 12, padding: 12, borderRadius: 10, background: _sbkSoftBg('rgba(245,158,11,0.14)', '#fffbeb'), border: '1px solid ' + _sbkBd('#f59e0b'), color: _sbkFg('#fde68a') } },
+                h('div', { style: { fontSize: 13, lineHeight: 1.55, marginBottom: 8 } }, crisisState.message || _SBK_NUDGE_MSG),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { lastFlagKeyRef.current = ''; setCrisisState(null); },
+                  style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid ' + _sbkBd('#f59e0b'), background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), cursor: 'pointer', fontSize: 12.5, fontWeight: 700 }
+                }, 'Dismiss note')
+              )
+            : null),
         navTabs(),
         h('div', { id: 'sb-panel-' + view, role: 'tabpanel', 'aria-labelledby': 'sb-tab-' + view }, body)
       );

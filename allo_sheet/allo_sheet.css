@@ -90,6 +90,10 @@ a {
   border-radius: 0.55rem;
 }
 
+:where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+
 button {
   min-height: 44px;
   padding: 0.65rem 1rem;

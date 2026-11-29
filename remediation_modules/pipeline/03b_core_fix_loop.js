@@ -6683,7 +6683,7 @@ window.__pdfCropImage = function(imgId) {
     try { if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus(); } catch (e) {}
   }
   function onKeyDown(e) {
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDialog(); return; }
     if (e.key !== 'Tab') return;
     var focusable = [xInput, yInput, widthInput, heightInput, cancelBtn, applyBtn];

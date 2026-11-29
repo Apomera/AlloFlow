@@ -123,6 +123,7 @@ module.exports = {
     // 2026-11-25 (Wave 39): stroke-by-stroke coaching, directionality tips, Show how model, and missed-spot cues.
     letter_tracing_demo: 'Show how',
     letter_tracing_demo_playing: 'Watch how to trace the letter {letter}.',
+    letter_tracing_trace_step: 'Trace next stroke',
     letter_tracing_stroke_of: 'Stroke {n} of {total}',
     letter_tracing_stroke_ok: 'Nice stroke {n}! Now start at green dot {next}.',
     letter_tracing_stroke_start_n: 'For stroke {n}, start at green dot {n}.',
@@ -474,6 +475,10 @@ module.exports = {
     var updateUndo = function () {
       if (!undo) return;
       var has = strokes.length > 0 && !ctx.isDone();
+      if (strokes.length === 0 && doc && doc.activeElement === undo && !ctx.noFocus) {
+        var targetFocus = (done && !done.hidden && done.getAttribute('aria-disabled') !== 'true') ? done : clear;
+        if (targetFocus && typeof targetFocus.focus === 'function') { try { targetFocus.focus(); } catch (_) {} }
+      }
       undo.hidden = strokes.length === 0;
       undo.disabled = !has;
       undo.setAttribute('aria-disabled', has ? 'false' : 'true');
@@ -690,7 +695,24 @@ module.exports = {
       ctx.support('lowercaseSkipped');
       ctx.practice('traced', L.letter_tracing_traced);
     } }, text: L.letter_tracing_skip_lowercase });
-    var demoBtn = ctx.el('button', { type: 'button', 'data-trace-demo': '', on: { click: playDemo }, text: L.letter_tracing_demo || 'Show how' });
+    var demoBtn = ctx.el('button', { type: 'button', 'data-trace-demo': '', 'data-ws-hint': 'true', on: { click: playDemo }, text: L.letter_tracing_demo || 'Show how' });
+    var traceStep = function () {
+      if (ctx.isDone() || !shape || !shape.strokes.length) return;
+      stopDemo();
+      missedHighlight = null;
+      var nextIdx = strokes.length;
+      if (nextIdx >= shape.strokes.length) { done.click(); return; }
+      var st = shape.strokes[nextIdx];
+      var pts = st.pts.map(function (q) { return { x: q[0], y: q[1] }; });
+      if (st.dot && pts.length === 1) pts.push({ x: pts[0].x + 0.5, y: pts[0].y + 0.5 });
+      strokes.push(pts);
+      line(pts[0], pts[0]);
+      for (var si = 1; si < pts.length; si++) line(pts[si - 1], pts[si]);
+      coachStroke(pts, nextIdx);
+      updateUndo();
+      drawGuide();
+    };
+    var stepBtn = ctx.el('button', { type: 'button', 'data-trace-step': '', on: { click: traceStep }, text: L.letter_tracing_trace_step || 'Trace next stroke' });
     var showPart = function () {
       stopDemo();
       missedHighlight = null;
@@ -706,6 +728,7 @@ module.exports = {
       how.textContent = !shape ? '' : shape.strokes.length > 1 ? L.letter_tracing_how_more : L.letter_tracing_how_one;
       how.hidden = !shape;
       demoBtn.hidden = !shape;
+      stepBtn.hidden = !shape;
       skipLower.hidden = !(at > 0 && part.kind === 'lowercase');
       // 2026-11-18: on the lowercase part only its own skip shows: "Skip (not traced)" there marked the capital, traced
       // already, as not traced (the app hides it too).
@@ -760,10 +783,22 @@ module.exports = {
     ctx.root.appendChild(how);
     ctx.root.appendChild(wrap);
     ctx.root.appendChild(note);
-    ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:6px;gap:8px' }, [done, undo, clear, skipLower, skip]));
+    ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:4px;gap:6px' }, [done, stepBtn, undo, clear, skipLower, skip]));
+    if (typeof ctx.keys === 'function') {
+      ctx.keys(function (key) {
+        if (ctx.isDone()) return false;
+        var k = String(key == null ? '' : key).toLowerCase();
+        if (k === 'd') { if (!demoBtn.hidden) { demoBtn.click(); return true; } return false; }
+        if (k === 'u' || k === 'backspace') { if (strokes.length > 0 && !undo.hidden) { undo.click(); return true; } return false; }
+        if (k === 'c') { clear.click(); return true; }
+        if (k === 'n') { if (!stepBtn.hidden) { stepBtn.click(); return true; } return false; }
+        return false;
+      });
+    }
     showPart();
     return {
-      reveal: function () { stopDemo(); [done, undo, clear, skipLower, skip, demoBtn].forEach(function (b) { b.setAttribute('aria-disabled', 'true'); }); if (undo) undo.disabled = true; },
+      stop: stopDemo,
+      reveal: function () { stopDemo(); [done, stepBtn, undo, clear, skipLower, skip, demoBtn].forEach(function (b) { b.setAttribute('aria-disabled', 'true'); }); if (undo) undo.disabled = true; },
     };
   },
 };

@@ -4859,7 +4859,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 React.createElement("div", { className: "w-full h-2 bg-slate-200 rounded-full overflow-hidden" },
 
-                  React.createElement("div", { className: "h-full rounded-full transition-all duration-500", style: { width: Math.round(value) + '%', background: 'linear-gradient(to right, ' + c.light + ', ' + c.dark + ')' } })
+                  React.createElement("div", { className: "h-full rounded-full transition-all motion-reduce:transition-none duration-500", style: { width: Math.round(value) + '%', background: 'linear-gradient(to right, ' + c.light + ', ' + c.dark + ')' } })
 
                 )
 
@@ -6873,20 +6873,20 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'font-bold text-sm' }, 'Microscope: ' + plant.emoji + ' ' + plant.label),
                     h('div', { className: 'text-[0.6875rem] text-indigo-300' }, 'Plot ' + (idx + 1) + ' · ' + growthPct + '% grown · ' + Math.round(cell.health) + '% health'),
                     h('div', { className: 'mt-0.5 text-[0.625rem] text-slate-400' }, __alloT('stem.companionplanting.zoom_into_the_invisible_world_beneath_', 'Zoom into the invisible world beneath the garden')))),
-                h('button', { onClick: function() { cgUpd({ microscopeCell: null }); if (cg.playView === 'garden' || (!cg.playView && !cgFocusMode)) cgFocusPlayControl('[data-play-focus]'); }, className: 'transition-colors px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-bold' }, cgRelationshipLens && cgRelationshipFocus === idx ? '← Back to Focused Plot' : __alloT('stem.companionplanting.back_to_garden', '← Back to Garden'))),
+                h('button', { type: 'button', onClick: function() { cgUpd({ microscopeCell: null }); if (cg.playView === 'garden' || (!cg.playView && !cgFocusMode)) cgFocusPlayControl('[data-play-focus]'); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-bold' }, cgRelationshipLens && cgRelationshipFocus === idx ? '← Back to Focused Plot' : __alloT('stem.companionplanting.back_to_garden', '← Back to Garden'))),
 
               // Layer tabs — ARIA tablist with keyboard navigation
               h('div', { className: 'flex gap-1', role: 'tablist', 'aria-label': __alloT('stem.companionplanting.microscope_science_layers', 'Microscope science layers') },
                 layers.map(function(layer, li) {
                   var active = cgMicroscopeLayer === layer.id;
-                  return h('button', { key: layer.id, role: 'tab', 'aria-selected': active ? 'true' : 'false', tabIndex: active ? 0 : -1,
+                  return h('button', { type: 'button', key: layer.id, role: 'tab', 'aria-selected': active ? 'true' : 'false', tabIndex: active ? 0 : -1,
                     'aria-label': layer.label + ' microscope layer',
                     onClick: function() { cgUpd({ microscopeLayer: layer.id }); },
                     onKeyDown: function(ev) {
                       if (ev.key === 'ArrowRight') { ev.preventDefault(); cgUpd({ microscopeLayer: layers[(li + 1) % layers.length].id }); }
                       else if (ev.key === 'ArrowLeft') { ev.preventDefault(); cgUpd({ microscopeLayer: layers[(li - 1 + layers.length) % layers.length].id }); }
                     },
-                    className: 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' + (active ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
+                    className: 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (active ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
                   }, h('span', { 'aria-hidden': 'true' }, layer.emoji), layer.label);
                 })),
 
@@ -7303,14 +7303,14 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                             h('span', { className: 'text-green-400' }, __alloT('stem.companionplanting.photosynthesis_rate', '☀️ Photosynthesis rate')),
                             h('span', { className: 'text-green-300 font-mono' }, photoRate + '%')),
                           h('div', { className: 'h-2 bg-slate-700 rounded-full overflow-hidden' },
-                            h('div', { style: { width: photoRate + '%' }, className: 'h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all' }))),
+                            h('div', { style: { width: photoRate + '%' }, className: 'h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all motion-reduce:transition-none' }))),
                         // Respiration bar
                         h('div', null,
                           h('div', { className: 'flex justify-between text-[0.6875rem] mb-0.5' },
                             h('span', { className: 'text-orange-400' }, __alloT('stem.companionplanting.respiration_rate', '🔥 Respiration rate')),
                             h('span', { className: 'text-orange-300 font-mono' }, respRate + '%')),
                           h('div', { className: 'h-2 bg-slate-700 rounded-full overflow-hidden' },
-                            h('div', { style: { width: respRate + '%' }, className: 'h-full bg-gradient-to-r from-orange-500 to-red-400 rounded-full transition-all' }))),
+                            h('div', { style: { width: respRate + '%' }, className: 'h-full bg-gradient-to-r from-orange-500 to-red-400 rounded-full transition-all motion-reduce:transition-none' }))),
                         // Net carbon
                         h('div', { className: 'text-center text-[0.6875rem] font-bold ' + (netCarbon > 0 ? 'text-green-400' : 'text-red-400') },
                           'Net carbon: ' + (netCarbon > 0 ? '+' + netCarbon + '% → Growth!' : netCarbon + '% → Using stored energy')),
@@ -7325,7 +7325,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                             h('span', { className: 'text-blue-400' }, __alloT('stem.companionplanting.transpiration_water_loss_through_leave', '💨 Transpiration (water loss through leaves)')),
                             h('span', { className: 'text-blue-300 font-mono' }, transpRate + '%')),
                           h('div', { className: 'h-2 bg-slate-700 rounded-full overflow-hidden' },
-                            h('div', { style: { width: transpRate + '%' }, className: 'h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full transition-all' }))),
+                            h('div', { style: { width: transpRate + '%' }, className: 'h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full transition-all motion-reduce:transition-none' }))),
                         h('p', { className: 'text-[0.6875rem] text-slate-600' }, 'Water evaporates from leaf stomata, pulling more water up from roots (transpiration stream). ' + (transpRate > 60 ? 'High transpiration — soil drying quickly!' : 'Moderate transpiration — soil moisture is stable.')));
                     })()))),
 
@@ -8333,26 +8333,26 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 comparisonModeActive && h('div', { className: 'flex flex-wrap items-center gap-2 border-b border-violet-100 bg-violet-50 px-3 py-2.5', 'data-comparison-planting-mode': true, role: 'status', 'aria-live': 'polite' },
                   h('span', { className: 'flex h-9 w-9 items-center justify-center rounded-xl bg-violet-700 text-lg text-white', 'aria-hidden': true }, '\u2696\uFE0F'),
                   h('div', { className: 'min-w-[190px] flex-1' }, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-violet-700' }, 'Fair-test setup'), h('div', { className: 'text-[0.625rem] font-black text-slate-900' }, 'Place ' + inquiryClaimPlant.label + ' in a second plot'), h('p', { className: 'mt-0.5 text-[0.5625rem] leading-relaxed text-slate-600' }, 'Same crop, different neighborhood. This creates a matched comparison for Plot ' + (cgPlantingClaim.plot + 1) + '.')),
-                  h('button', { onClick: function() { cgUpd({ comparisonRequest: null, selectedPlant: null, plantingTarget: null, placementPreview: null }); }, className: 'min-h-[34px] rounded-lg border border-violet-200 bg-white px-2.5 py-1 text-[0.5625rem] font-black text-violet-800 hover:bg-violet-100' }, 'Cancel comparison')
+                  h('button', { type: 'button', onClick: function() { cgUpd({ comparisonRequest: null, selectedPlant: null, plantingTarget: null, placementPreview: null }); }, className: 'min-h-[34px] rounded-lg border border-violet-200 bg-white px-2.5 py-1 text-[0.5625rem] font-black text-violet-800 hover:bg-violet-100' }, 'Cancel comparison')
                 ),
                 activePlantingTarget === null && h('div', { className: 'flex flex-wrap items-center gap-3 p-3', role: 'status', 'aria-live': 'polite' },
                   selectedDockPlant ? h('span', { className: 'flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-2xl ring-1 ring-emerald-200', 'aria-hidden': true }, selectedDockPlant.emoji) : h('span', { className: 'flex h-11 w-11 items-center justify-center rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50 text-xl text-emerald-700', 'aria-hidden': true }, '＋'),
                   h('div', { className: 'min-w-[180px] flex-1' }, h('div', { className: 'text-[0.6875rem] font-black text-slate-900' }, selectedDockPlant ? 'Now choose an open plot' : 'Choose an open plot to begin'), h('div', { className: 'mt-0.5 text-[0.5625rem] leading-relaxed text-slate-600' }, selectedDockPlant ? 'Open plots preview ' + selectedDockPlant.label + ' before placement. The crop stays selected for efficient repeat planting.' : 'Both the isometric garden and the true 4×4 map support plot-first planting. Nothing is planted until you choose a crop.')),
-                  selectedDockPlant && h('button', { onClick: function() { cgUpd({ selectedPlant: null, plantingTarget: null, placementPreview: null, comparisonRequest: null }); }, className: 'min-h-[36px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[0.5625rem] font-black text-slate-700 hover:bg-slate-50' }, comparisonModeActive ? 'Cancel comparison' : 'Cancel crop'),
+                  selectedDockPlant && h('button', { type: 'button', onClick: function() { cgUpd({ selectedPlant: null, plantingTarget: null, placementPreview: null, comparisonRequest: null }); }, className: 'min-h-[36px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[0.5625rem] font-black text-slate-700 hover:bg-slate-50' }, comparisonModeActive ? 'Cancel comparison' : 'Cancel crop'),
                   !selectedDockPlant && lastPlacedPlant && h('div', { className: 'flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[0.5625rem] text-emerald-900', 'data-planting-last-placement': true },
                     h('span', { className: 'min-w-[190px] flex-1' }, h('span', { className: 'font-black' }, 'Latest: '), lastPlacedPlant.emoji + ' ' + lastPlacedPlant.label + ' planted in Plot ' + (cgLastPlacement.plot + 1) + '. Relationship Lens focused automatically.'),
-                    h('button', { onClick: cgRepeatLastCrop, className: 'min-h-[34px] rounded-lg bg-emerald-700 px-2.5 py-1 text-[0.5625rem] font-black text-white hover:bg-emerald-800', 'data-repeat-last-crop': true }, 'Plant another'),
-                    canUndoLastPlacement && h('button', { onClick: cgUndoLastPlacement, className: 'min-h-[34px] rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[0.5625rem] font-black text-emerald-800 hover:bg-emerald-100', 'data-undo-last-placement': true }, '\u21A9 Undo')
+                    h('button', { type: 'button', onClick: cgRepeatLastCrop, className: 'min-h-[34px] rounded-lg bg-emerald-700 px-2.5 py-1 text-[0.5625rem] font-black text-white hover:bg-emerald-800', 'data-repeat-last-crop': true }, 'Plant another'),
+                    canUndoLastPlacement && h('button', { type: 'button', onClick: cgUndoLastPlacement, className: 'min-h-[34px] rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[0.5625rem] font-black text-emerald-800 hover:bg-emerald-100', 'data-undo-last-placement': true }, '\u21A9 Undo')
                   )
                 ),
                 activePlantingTarget !== null && h('div', { className: 'p-3', 'data-planting-target': activePlantingTarget + 1 },
                   h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
                     h('div', { className: 'flex flex-wrap items-center gap-2' }, h('span', { className: 'rounded-full bg-emerald-100 px-2 py-1 text-[0.5625rem] font-black text-emerald-800' }, 'Plot ' + (activePlantingTarget + 1) + ' selected'), plantingNeighborPlants.length ? h('span', { className: 'text-[0.5625rem] text-slate-600' }, plantingNeighborPlants.length + ' planted neighbor' + (plantingNeighborPlants.length === 1 ? '' : 's') + ': ' + plantingNeighborPlants.map(function(entry) { return entry.plant.emoji + ' ' + entry.plant.label; }).join(', ')) : h('span', { className: 'text-[0.5625rem] text-slate-600' }, 'No planted neighbors yet — every crop starts neutral here.')),
-                    h('button', { onClick: function() { if (activePlacementPreview) cgCancelPlacementPreview('plot'); else cgUpd({ plantingTarget: null }); }, className: 'min-h-[34px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[0.5625rem] font-black text-slate-600 hover:bg-slate-50', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_cancel_plot_planting_target', 'Cancel Plot {value1} planting target'), { value1: (activePlantingTarget + 1) })}, 'Choose another plot')
+                    h('button', { type: 'button', onClick: function() { if (activePlacementPreview) cgCancelPlacementPreview('plot'); else cgUpd({ plantingTarget: null }); }, className: 'min-h-[34px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[0.5625rem] font-black text-slate-600 hover:bg-slate-50', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_cancel_plot_planting_target', 'Cancel Plot {value1} planting target'), { value1: (activePlantingTarget + 1) })}, 'Choose another plot')
                   ),
                   h('div', { className: 'mt-2 flex gap-1.5 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_filter_in_garden_plant_choices', 'Filter in-garden plant choices') }, filterOptions.map(function(filter) {
                     var active = filter.id === cgPlantingDockFilter;
-                    return h('button', { key: filter.id, onClick: function() { cgUpd({ plantingDockFilter: filter.id }); }, 'aria-pressed': active, className: 'min-h-[34px] whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.5625rem] font-black ' + (active ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50') }, filter.icon + ' ' + filter.label);
+                    return h('button', { type: 'button', key: filter.id, onClick: function() { cgUpd({ plantingDockFilter: filter.id }); }, 'aria-pressed': active, className: 'min-h-[34px] whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.5625rem] font-black ' + (active ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50') }, filter.icon + ' ' + filter.label);
                   })),
                   activePreviewModel && h('section', { className: 'mt-3 overflow-hidden rounded-2xl border-2 border-indigo-400 bg-white shadow-lg', 'data-placement-preview': activePlacementPreview.plantId, 'data-preview-plot': activePlacementPreview.plot + 1, role: 'region', 'aria-labelledby': 'placement-preview-title-' + surface, 'aria-live': 'polite' },
                     h('div', { className: 'cp-preview-head bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 p-3 text-white' },
@@ -8393,10 +8393,10 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           h('div',{className:'cp-preview-pair-list',role:'list','aria-label':__alloT('stem.companionplanting.more_neighboring_relationships','More neighboring relationships')},previewPairLinks.slice(2).map(previewPairCard))),
                         h('p',{className:'cp-preview-pairs-note'},'Pair effects come from this simulation’s companion model. Season, soil, and biodiversity also affect growth.')),
                       h('div', { className: 'mt-3 flex flex-wrap items-center gap-2' },
-                        h('button', { onClick: cgConfirmPlacementPreview, disabled: cgBudget < activePreviewModel.seedCost, className: 'min-h-[44px] rounded-xl bg-emerald-700 px-4 py-2 text-[0.625rem] font-black text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50', 'data-confirm-placement-preview': true }, cgBudget < activePreviewModel.seedCost ? 'Need $' + activePreviewModel.seedCost.toFixed(2) : 'Plant for $' + activePreviewModel.seedCost.toFixed(2)),
-                        h('button', { onClick: function() { cgCancelPlacementPreview('plant'); }, className: 'min-h-[44px] rounded-xl border border-indigo-300 bg-white px-3 py-2 text-[0.625rem] font-black text-indigo-800 hover:bg-indigo-100', 'data-preview-try-another': true }, 'Try another plant'),
-                        h('button', { onClick: function() { cgCancelPlacementPreview('plot'); }, className: 'min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-[0.625rem] font-black text-slate-700 hover:bg-slate-100', 'data-preview-change-plot': true }, 'Change plot'),
-                        surface === 'simulation' && h('button', { onClick: function() { var canvas=window.__cgCanvasEl; if(canvas){canvas._hoverCell=-1;if(canvas._cgRequestDraw)canvas._cgRequestDraw();}cgFocusPlayControl('canvas[aria-describedby="community-plot-help"]'); }, className: 'min-h-[44px] rounded-xl border border-indigo-200 bg-white px-3 py-2 text-[0.625rem] font-black text-indigo-800 hover:bg-indigo-50', 'data-preview-show-garden': true }, 'See in garden ↑'),
+                        h('button', { type: 'button', onClick: cgConfirmPlacementPreview, disabled: cgBudget < activePreviewModel.seedCost, className: 'min-h-[44px] rounded-xl bg-emerald-700 px-4 py-2 text-[0.625rem] font-black text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50', 'data-confirm-placement-preview': true }, cgBudget < activePreviewModel.seedCost ? 'Need $' + activePreviewModel.seedCost.toFixed(2) : 'Plant for $' + activePreviewModel.seedCost.toFixed(2)),
+                        h('button', { type: 'button', onClick: function() { cgCancelPlacementPreview('plant'); }, className: 'min-h-[44px] rounded-xl border border-indigo-300 bg-white px-3 py-2 text-[0.625rem] font-black text-indigo-800 hover:bg-indigo-100', 'data-preview-try-another': true }, 'Try another plant'),
+                        h('button', { type: 'button', onClick: function() { cgCancelPlacementPreview('plot'); }, className: 'min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-[0.625rem] font-black text-slate-700 hover:bg-slate-100', 'data-preview-change-plot': true }, 'Change plot'),
+                        surface === 'simulation' && h('button', { type: 'button', onClick: function() { var canvas=window.__cgCanvasEl; if(canvas){canvas._hoverCell=-1;if(canvas._cgRequestDraw)canvas._cgRequestDraw();}cgFocusPlayControl('canvas[aria-describedby="community-plot-help"]'); }, className: 'min-h-[44px] rounded-xl border border-indigo-200 bg-white px-3 py-2 text-[0.625rem] font-black text-indigo-800 hover:bg-indigo-50', 'data-preview-show-garden': true }, 'See in garden ↑'),
                         h('span', { className: 'ml-auto text-[0.5rem] font-bold text-slate-600' }, 'Model estimate \u00b7 confirm to commit')
                       )
                     )
@@ -8413,7 +8413,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'flex flex-wrap items-start justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-violet-600' }, 'Optional prediction'), h('h5', { id: 'planting-prediction-title-' + surface, className: 'text-[0.625rem] font-black text-slate-900' }, 'What should this placement improve after one day?')), h('span', { className: 'rounded-full bg-white px-2 py-1 text-[0.5rem] font-black text-violet-700' }, cgPlantingPrediction ? 'Your question selected' : 'A question will be inferred')),
                     h('div', { className: 'mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_a_planting_prediction', 'Choose a planting prediction') }, CG_PLANTING_INQUIRY_OPTIONS.map(function(option) {
                       var selectedPrediction = cgPlantingPrediction === option.id;
-                      return h('button', { key: option.id, onClick: function() { cgUpd({ plantingPrediction: selectedPrediction ? null : option.id }); }, 'aria-pressed': selectedPrediction, className: 'min-h-[42px] rounded-lg border px-2 py-1.5 text-left text-[0.5625rem] font-black transition-all ' + (selectedPrediction ? 'border-violet-700 bg-violet-700 text-white shadow-sm' : 'border-violet-100 bg-white text-slate-700 hover:border-violet-400') }, h('span', { className: 'mr-1', 'aria-hidden': true }, option.icon), option.label);
+                      return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ plantingPrediction: selectedPrediction ? null : option.id }); }, 'aria-pressed': selectedPrediction, className: 'min-h-[42px] rounded-lg border px-2 py-1.5 text-left text-[0.5625rem] font-black transition-all motion-reduce:transition-none ' + (selectedPrediction ? 'border-violet-700 bg-violet-700 text-white shadow-sm' : 'border-violet-100 bg-white text-slate-700 hover:border-violet-400') }, h('span', { className: 'mr-1', 'aria-hidden': true }, option.icon), option.label);
                     })),
                     h('p', { className: 'mt-1.5 text-[0.5rem] leading-relaxed text-violet-700' }, dockPredictionMeta.question)
                   ),
@@ -9394,7 +9394,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             ].join('\n');
             function cgCopyProgressSummary() {
               var message = 'Progress summary copied to the clipboard.';
-              if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+              if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) {
                 cgUpd({ progressExportStatus: 'manual', showProgressSummary: true, skipProgressCheckpoint: true });
                 if (typeof announceToSR === 'function') announceToSR(__alloT('stem.companionplanting.sr_clipboard_access_is_unavailable_use_the_evidence', 'Clipboard access is unavailable. Use the evidence portfolio text for manual copying.'));
                 return;
@@ -9453,7 +9453,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               if (typeof announceToSR === 'function') announceToSR(message);
             }
             function cgCopyEvidencePortfolio() {
-              if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+              if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) {
                 cgSetEvidencePortfolioStatus('manual', 'Clipboard access is unavailable. The portfolio text is open for manual copying.');
                 return;
               }
@@ -9482,7 +9482,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 cgSetEvidencePortfolioStatus('print-unavailable', 'Print view is unavailable in this environment.');
                 return;
               }
-              var printWindow = window.open('', '_blank');
+              var printWindow = window.open('', '_blank'); if (printWindow) { try { printWindow.opener = null; } catch (_) {} }
               if (!printWindow) {
                 cgSetEvidencePortfolioStatus('print-unavailable', 'The browser blocked the print view. Allow pop-ups, then try again.');
                 if (addToast) addToast('Print view was blocked by the browser.', 'warning');
@@ -10011,8 +10011,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     }),
                     _cgScreenCrisis(cgReflectionResponse) ? _cgCrisisBanner(h) : null),
                   h('div', { className: 'flex gap-2' },
-                    h('button', { onClick: cgSubmitReflection, disabled: !cgReflectionResponse.trim(), className: 'transition-colors px-4 py-2 bg-violet-600 text-white rounded-lg text-sm font-bold hover:bg-violet-700 disabled:opacity-40' }, __alloT('stem.companionplanting.save_to_journal', '📝 Save to Journal')),
-                    h('button', { onClick: function() { cgUpd({ activeReflection: null }); }, className: 'transition-colors px-3 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm font-bold hover:bg-slate-200' }, __alloT('stem.companionplanting.skip', 'Skip'))));
+                    h('button', { type: 'button', onClick: cgSubmitReflection, disabled: !cgReflectionResponse.trim(), className: 'transition-colors motion-reduce:transition-none px-4 py-2 bg-violet-600 text-white rounded-lg text-sm font-bold hover:bg-violet-700 disabled:opacity-40' }, __alloT('stem.companionplanting.save_to_journal', '📝 Save to Journal')),
+                    h('button', { type: 'button', onClick: function() { cgUpd({ activeReflection: null }); }, className: 'transition-colors px-3 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm font-bold hover:bg-slate-200' }, __alloT('stem.companionplanting.skip', 'Skip'))));
               })(),
               // ── Event popup ──
               h('section', { className: 'overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-lg', 'data-community-coach': true, 'aria-label': __alloT('stem.companionplanting.a11y_community_garden_coach', 'Community garden coach') },
@@ -10029,7 +10029,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 cgLastFeedback && h('div', { className: 'flex items-start gap-3 border-t border-emerald-100 bg-emerald-50 px-4 py-3', role: 'status', 'aria-live': 'polite', 'data-community-feedback': true },
                   h('span', { className: 'text-xl', 'aria-hidden': true }, cgLastFeedback.icon),
                   h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-xs font-black text-emerald-900' }, cgLastFeedback.title), h('div', { className: 'mt-0.5 text-[0.6875rem] leading-relaxed text-emerald-800' }, cgLastFeedback.detail)),
-                  h('button', { onClick: function() { cgUpd({ lastFeedback: null }); }, className: 'rounded p-1 text-emerald-700 hover:bg-emerald-100', 'aria-label': __alloT('stem.companionplanting.a11y_dismiss_garden_feedback', 'Dismiss garden feedback') }, '\u2715')
+                  h('button', { type: 'button', onClick: function() { cgUpd({ lastFeedback: null }); }, className: 'rounded p-1 text-emerald-700 hover:bg-emerald-100', 'aria-label': __alloT('stem.companionplanting.a11y_dismiss_garden_feedback', 'Dismiss garden feedback') }, '\u2715')
                 )
               ),
 
@@ -10073,7 +10073,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     gardenJourneyPrevious && h('a', { href: gardenJourneyPrevious.href, onClick: function() { cgChooseWorkspaceStage(gardenJourneyPrevious.id, true); }, className: 'inline-flex min-h-[44px] items-center rounded-lg border border-indigo-200 bg-white px-3 py-2 text-[0.625rem] font-black text-indigo-900 hover:bg-indigo-50', 'data-workspace-previous': gardenJourneyPrevious.id, 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_previous_stage', 'Previous stage: {value1}'), { value1: gardenJourneyPrevious.label })}, '\u2190 Previous'),
                     h('a', { href: gardenJourneyCurrent.href, onClick: function() { cgChooseWorkspaceStage(gardenJourneyCurrent.id, cgFocusMode); }, className: 'inline-flex min-h-[44px] items-center rounded-lg bg-indigo-700 px-3 py-2 text-[0.625rem] font-black text-white hover:bg-indigo-800 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-400', 'data-journey-resume': gardenJourneyCurrent.id }, 'Open task'),
                     gardenJourneyNext && h('a', { href: gardenJourneyNext.href, onClick: function() { cgChooseWorkspaceStage(gardenJourneyNext.id, true); }, className: 'inline-flex min-h-[44px] items-center rounded-lg border border-indigo-200 bg-white px-3 py-2 text-[0.625rem] font-black text-indigo-900 hover:bg-indigo-50', 'data-workspace-next': gardenJourneyNext.id, 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_next_stage', 'Next stage: {value1}'), { value1: gardenJourneyNext.label })}, 'Next \u2192'),
-                    h('button', { onClick: function() { cgUpd({ focusMode: !cgFocusMode }); }, 'aria-pressed': cgFocusMode, className: 'min-h-[44px] rounded-lg px-3 py-2 text-[0.625rem] font-black ' + (cgFocusMode ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'), 'data-workspace-compact-toggle': true }, cgFocusMode ? 'Compact workspace: On' : 'Compact workspace: Off'),
+                    h('button', { type: 'button', onClick: function() { cgUpd({ focusMode: !cgFocusMode }); }, 'aria-pressed': cgFocusMode, className: 'min-h-[44px] rounded-lg px-3 py-2 text-[0.625rem] font-black ' + (cgFocusMode ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'), 'data-workspace-compact-toggle': true }, cgFocusMode ? 'Compact workspace: On' : 'Compact workspace: Off'),
                     !gardenJourneyUsingSuggested && h('a', { href: gardenJourneySuggested.href, onClick: function() { cgChooseWorkspaceStage(gardenJourneySuggested.id, true); }, className: 'inline-flex min-h-[44px] items-center rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[0.625rem] font-black text-amber-950 hover:bg-amber-100', 'data-workspace-return-suggested': gardenJourneySuggested.id }, 'Go to recommended')
                   )
                 ),
@@ -10111,10 +10111,10 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     )
                   ),
                   h('div', { className: 'flex flex-wrap items-center gap-2', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_community_garden_display_controls', 'Community Garden display controls'), 'data-community-display-controls': true },
-                    h('button', { onClick: function() { cgUpd({ readableMode: !cgReadableMode }); }, 'aria-pressed': cgReadableMode, 'aria-label': cgReadableMode ? __alloT('stem.companionplanting.a11y_turn_readable_text_scale_off', 'Turn readable text scale off') : __alloT('stem.companionplanting.a11y_turn_readable_text_scale_on', 'Turn readable text scale on'), className: 'min-h-[44px] rounded-xl border px-3 py-2 text-xs font-black shadow-sm ' + (cgReadableMode ? 'border-amber-200 bg-amber-200 text-amber-950 hover:bg-amber-100' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'), 'data-community-readable-toggle': true }, cgReadableMode ? 'Readable text: On' : 'Readable text: Off'),
-                    h('button', { onClick: function() { cgUpd({ contrastMode: !cgContrastMode }); }, 'aria-pressed': cgContrastMode, 'aria-label': cgContrastMode ? __alloT('stem.companionplanting.a11y_turn_contrast_boost_off', 'Turn contrast boost off') : __alloT('stem.companionplanting.a11y_turn_contrast_boost_on', 'Turn contrast boost on'), className: 'min-h-[44px] rounded-xl border px-3 py-2 text-xs font-black shadow-sm ' + (cgContrastMode ? 'border-lime-200 bg-lime-200 text-lime-950 hover:bg-lime-100' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'), 'data-community-contrast-toggle': true }, cgContrastMode ? 'Contrast: On' : 'Contrast: Off'),
-                    h('button', { onClick: function() { cgUpd({ reducedMotion: !cgReducedMotion }); }, 'aria-pressed': cgReducedMotion, 'aria-label': cgReducedMotion ? __alloT('stem.companionplanting.a11y_use_full_interface_motion', 'Use full interface motion') : __alloT('stem.companionplanting.a11y_reduce_interface_motion', 'Reduce interface motion'), className: 'min-h-[44px] rounded-xl border px-3 py-2 text-xs font-black shadow-sm ' + (cgReducedMotion ? 'border-violet-200 bg-violet-200 text-violet-950 hover:bg-violet-100' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'), 'data-community-motion-toggle': true }, cgReducedMotion ? 'Motion: Reduced' : 'Motion: Full'),
-                    h('button', { onClick: function() { cgUpd({ focusMode: !cgFocusMode }); }, 'aria-pressed': cgFocusMode, 'aria-expanded': cgFocusMode, 'aria-controls': 'community-focus-guide-body', className: 'min-h-[44px] rounded-xl px-4 py-2 text-sm font-black shadow-sm ' + (cgFocusMode ? 'border border-white/20 bg-white/10 text-white hover:bg-white/20' : 'bg-sky-200 text-sky-950 hover:bg-sky-100'), 'data-community-focus-toggle': true }, cgFocusMode ? 'Show all tools' : 'Focus on this stage')
+                    h('button', { type: 'button', onClick: function() { cgUpd({ readableMode: !cgReadableMode }); }, 'aria-pressed': cgReadableMode, 'aria-label': cgReadableMode ? __alloT('stem.companionplanting.a11y_turn_readable_text_scale_off', 'Turn readable text scale off') : __alloT('stem.companionplanting.a11y_turn_readable_text_scale_on', 'Turn readable text scale on'), className: 'min-h-[44px] rounded-xl border px-3 py-2 text-xs font-black shadow-sm ' + (cgReadableMode ? 'border-amber-200 bg-amber-200 text-amber-950 hover:bg-amber-100' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'), 'data-community-readable-toggle': true }, cgReadableMode ? 'Readable text: On' : 'Readable text: Off'),
+                    h('button', { type: 'button', onClick: function() { cgUpd({ contrastMode: !cgContrastMode }); }, 'aria-pressed': cgContrastMode, 'aria-label': cgContrastMode ? __alloT('stem.companionplanting.a11y_turn_contrast_boost_off', 'Turn contrast boost off') : __alloT('stem.companionplanting.a11y_turn_contrast_boost_on', 'Turn contrast boost on'), className: 'min-h-[44px] rounded-xl border px-3 py-2 text-xs font-black shadow-sm ' + (cgContrastMode ? 'border-lime-200 bg-lime-200 text-lime-950 hover:bg-lime-100' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'), 'data-community-contrast-toggle': true }, cgContrastMode ? 'Contrast: On' : 'Contrast: Off'),
+                    h('button', { type: 'button', onClick: function() { cgUpd({ reducedMotion: !cgReducedMotion }); }, 'aria-pressed': cgReducedMotion, 'aria-label': cgReducedMotion ? __alloT('stem.companionplanting.a11y_use_full_interface_motion', 'Use full interface motion') : __alloT('stem.companionplanting.a11y_reduce_interface_motion', 'Reduce interface motion'), className: 'min-h-[44px] rounded-xl border px-3 py-2 text-xs font-black shadow-sm ' + (cgReducedMotion ? 'border-violet-200 bg-violet-200 text-violet-950 hover:bg-violet-100' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'), 'data-community-motion-toggle': true }, cgReducedMotion ? 'Motion: Reduced' : 'Motion: Full'),
+                    h('button', { type: 'button', onClick: function() { cgUpd({ focusMode: !cgFocusMode }); }, 'aria-pressed': cgFocusMode, 'aria-expanded': cgFocusMode, 'aria-controls': 'community-focus-guide-body', className: 'min-h-[44px] rounded-xl px-4 py-2 text-sm font-black shadow-sm ' + (cgFocusMode ? 'border border-white/20 bg-white/10 text-white hover:bg-white/20' : 'bg-sky-200 text-sky-950 hover:bg-sky-100'), 'data-community-focus-toggle': true }, cgFocusMode ? 'Show all tools' : 'Focus on this stage')
                   )
                 ),
                 cgFocusMode && h('div', { id: 'community-focus-guide-body', className: 'border-t border-white/10 p-3 sm:p-4', 'data-community-focus-guide-body': gardenJourneyCurrent.id },
@@ -10123,7 +10123,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   })),
                   h('div', { className: 'mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200/20 bg-sky-200/10 p-3', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, 'data-focus-mode-status': gardenJourneyCurrent.id },
                     h('p', { className: 'min-w-0 flex-1 text-xs leading-relaxed text-sky-100' }, h('strong', { className: 'text-white' }, 'Focused view is on. '), 'Stage-mismatched learning panels are hidden, but their data is preserved. The coach, journey, collaboration tools, and learning compass stay visible.'),
-                    h('button', { onClick: function() { cgUpd({ focusMode: false }); }, className: 'min-h-[44px] rounded-lg bg-white px-3 py-2 text-xs font-black text-sky-950 hover:bg-sky-50' }, 'Restore every panel')
+                    h('button', { type: 'button', onClick: function() { cgUpd({ focusMode: false }); }, className: 'min-h-[44px] rounded-lg bg-white px-3 py-2 text-xs font-black text-sky-950 hover:bg-sky-50' }, 'Restore every panel')
                   )
                 )
               ),
@@ -10140,7 +10140,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   ),
                   h('div', { className: 'flex flex-wrap items-center gap-2' },
                     h('span', { className: 'rounded-full border border-cyan-200/30 bg-cyan-200/10 px-3 py-2 text-xs font-black text-cyan-100', 'data-facilitator-stage': gardenJourneyCurrent.id }, 'Stage ' + gardenJourneyCurrent.number + ' \u00B7 ' + gardenJourneyCurrent.label),
-                    h('button', { onClick: function() { cgUpd({ showFacilitatorGuide: !cgShowFacilitatorGuide }); }, 'aria-expanded': cgShowFacilitatorGuide, 'aria-controls': 'community-facilitator-guide-body', className: 'rounded-lg border border-white/20 bg-white px-3 py-2 text-xs font-black text-cyan-950 hover:bg-cyan-50', 'data-facilitator-toggle': true }, cgShowFacilitatorGuide ? 'Hide guide' : 'Show stage guide')
+                    h('button', { type: 'button', onClick: function() { cgUpd({ showFacilitatorGuide: !cgShowFacilitatorGuide }); }, 'aria-expanded': cgShowFacilitatorGuide, 'aria-controls': 'community-facilitator-guide-body', className: 'rounded-lg border border-white/20 bg-white px-3 py-2 text-xs font-black text-cyan-950 hover:bg-cyan-50', 'data-facilitator-toggle': true }, cgShowFacilitatorGuide ? 'Hide guide' : 'Show stage guide')
                   )
                 ),
                 cgShowFacilitatorGuide && h('div', { id: 'community-facilitator-guide-body', className: 'border-t border-white/10 p-3 sm:p-4', 'data-facilitator-guide-body': gardenJourneyCurrent.id },
@@ -10186,7 +10186,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'grid grid-cols-2 gap-2', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_a_garden_crew_role', 'Choose a garden crew role') }, gardenCrewRoles.map(function(role) {
                       var selected = role.id === selectedCrewRole.id;
                       var contribution = crewStageContributions.filter(function(item) { return item.role.id === role.id; })[0];
-                      return h('button', { key: role.id, onClick: function() { cgUpd({ crewRole: role.id, lastFeedback: { icon: role.icon, title: role.label + ' selected', detail: 'Your huddle mission now emphasizes ' + role.focus.toLowerCase() + '.', tone: 'info' } }); }, 'data-crew-role': role.id, 'data-crew-role-contributed': contribution.complete, 'aria-pressed': selected, className: 'min-h-[96px] rounded-xl border p-3 text-left transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ' + (selected ? 'border-white bg-white text-slate-950 ring-2 ring-violet-300' : contribution.complete ? 'border-emerald-300/60 bg-emerald-300/10 text-white hover:bg-emerald-300/15' : 'border-white/10 bg-white/5 text-white hover:border-violet-300/50 hover:bg-white/10') },
+                      return h('button', { type: 'button', key: role.id, onClick: function() { cgUpd({ crewRole: role.id, lastFeedback: { icon: role.icon, title: role.label + ' selected', detail: 'Your huddle mission now emphasizes ' + role.focus.toLowerCase() + '.', tone: 'info' } }); }, 'data-crew-role': role.id, 'data-crew-role-contributed': contribution.complete, 'aria-pressed': selected, className: 'min-h-[96px] rounded-xl border p-3 text-left transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ' + (selected ? 'border-white bg-white text-slate-950 ring-2 ring-violet-300' : contribution.complete ? 'border-emerald-300/60 bg-emerald-300/10 text-white hover:bg-emerald-300/15' : 'border-white/10 bg-white/5 text-white hover:border-violet-300/50 hover:bg-white/10') },
                         h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'flex h-9 w-9 items-center justify-center rounded-xl text-lg', style: { background: role.tint, color: role.ink }, 'aria-hidden': true }, role.icon), h('span', { className: 'rounded-full px-2 py-1 text-[0.5625rem] font-black ' + (selected ? 'bg-violet-100 text-violet-800' : contribution.complete ? 'bg-emerald-400/20 text-emerald-100' : 'bg-white/10 text-violet-100') }, contribution.complete ? '\u2713 PINNED' : selected ? 'YOUR ROLE' : 'CHOOSE')),
                         h('div', { className: 'mt-2 text-[0.625rem] font-black' }, role.label),
                         h('div', { className: 'mt-0.5 text-[0.5625rem] opacity-70' }, role.focus)
@@ -10215,7 +10215,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     ),
                     h('div', { className: 'flex flex-wrap items-center gap-2 border-t border-slate-100 p-3' },
                       h('a', { href: gardenJourneyCurrent.href, className: 'inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-violet-700 px-3 py-2 text-center text-[0.625rem] font-black text-white hover:bg-violet-800 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-violet-700', 'data-crew-open-stage': gardenJourneyCurrent.id }, 'Open ' + gardenJourneyCurrent.label),
-                      h('button', { onClick: function() { cgUpd({ crewRole: nextCrewRole.id, lastFeedback: { icon: '\uD83D\uDD04', title: __alloT('stem.companionplanting.a11y_crew_role_rotated', 'Crew role rotated'), detail: nextCrewRole.label + ' now leads the huddle.', tone: 'success' } }); }, className: 'min-h-[44px] rounded-lg border border-slate-500 bg-white px-3 py-2 text-[0.625rem] font-black text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-violet-700', 'data-crew-role-rotate': nextCrewRole.id }, 'Rotate role')
+                      h('button', { type: 'button', onClick: function() { cgUpd({ crewRole: nextCrewRole.id, lastFeedback: { icon: '\uD83D\uDD04', title: __alloT('stem.companionplanting.a11y_crew_role_rotated', 'Crew role rotated'), detail: nextCrewRole.label + ' now leads the huddle.', tone: 'success' } }); }, className: 'min-h-[44px] rounded-lg border border-slate-500 bg-white px-3 py-2 text-[0.625rem] font-black text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-violet-700', 'data-crew-role-rotate': nextCrewRole.id }, 'Rotate role')
                     )
                   )
                 ),
@@ -10236,7 +10236,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               h('section', { id: 'community-learning-compass', tabIndex: -1, className: 'scroll-mt-4 overflow-hidden focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-600 rounded-2xl border border-sky-200 bg-gradient-to-br from-white via-sky-50 to-violet-50 shadow-sm', 'data-community-learning-compass': true, 'aria-labelledby': 'community-learning-compass-title' },
                 h('div', { className: 'flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4' },
                   h('div', { className: 'flex items-start gap-3' }, h('span', { className: 'flex h-10 w-10 items-center justify-center rounded-xl bg-sky-700 text-xl text-white shadow-sm', 'aria-hidden': true }, '\uD83E\uDDED'), h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-[0.16em] text-sky-700' }, 'Learning compass'), h('h3', { id: 'community-learning-compass-title', className: 'text-sm font-black text-slate-900' }, 'Design, test, and explain a garden relationship'), h('p', { className: 'mt-0.5 text-[0.625rem] text-slate-600' }, 'I can use simulation evidence to explain why a planting choice may help, conflict, or need revision.'))),
-                  h('button', { onClick: function() { cgUpd({ showLearningCompass: !cgShowLearningCompass }); }, 'aria-expanded': cgShowLearningCompass, className: 'min-h-[44px] rounded-lg border border-sky-300 bg-white px-3 py-2 text-[0.5625rem] font-black text-sky-900 hover:bg-sky-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-600' }, cgShowLearningCompass ? 'Hide learning supports' : 'Show learning supports')
+                  h('button', { type: 'button', onClick: function() { cgUpd({ showLearningCompass: !cgShowLearningCompass }); }, 'aria-expanded': cgShowLearningCompass, className: 'min-h-[44px] rounded-lg border border-sky-300 bg-white px-3 py-2 text-[0.5625rem] font-black text-sky-900 hover:bg-sky-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-600' }, cgShowLearningCompass ? 'Hide learning supports' : 'Show learning supports')
                 ),
                 h('div', { className: 'grid grid-cols-2 gap-2 border-t border-sky-100 bg-white/70 p-3 sm:grid-cols-4', 'data-learning-cycle': true },
                   learningStages.map(function(stage, index) { return h('div', { key: stage.id, className: 'relative rounded-xl border p-2.5 ' + (stage.complete ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'), 'data-learning-stage': stage.id, 'data-learning-stage-status': stage.complete ? 'complete' : 'next' },
@@ -10281,7 +10281,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   }))
                 ),
                 cgLastDayReport.plotChanges && cgLastDayReport.plotChanges.length > 0 && h('div', { className: 'px-3 pb-3' },
-                  h('button', { onClick: function() { cgUpd({ showDayReplay: !cgShowDayReplay }); }, 'aria-expanded': cgShowDayReplay, 'aria-controls': 'community-day-replay-grid', className: 'flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-violet-300/25 bg-violet-300/10 px-3 py-2 text-left hover:bg-violet-300/15', 'data-community-day-replay-toggle': true },
+                  h('button', { type: 'button', onClick: function() { cgUpd({ showDayReplay: !cgShowDayReplay }); }, 'aria-expanded': cgShowDayReplay, 'aria-controls': 'community-day-replay-grid', className: 'flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-violet-300/25 bg-violet-300/10 px-3 py-2 text-left hover:bg-violet-300/15', 'data-community-day-replay-toggle': true },
                     h('span', null, h('span', { className: 'block text-[0.625rem] font-black text-white' }, '\u23EF\uFE0F Plot-by-plot Day Change replay'), h('span', { className: 'mt-0.5 block text-[0.5625rem] text-indigo-200' }, 'Compare the same 4\u00D74 positions before and after the simulation.')),
                     h('span', { className: 'shrink-0 rounded-full bg-white/10 px-2 py-1 text-[0.5625rem] font-black text-indigo-100' }, cgShowDayReplay ? 'Hide replay' : 'Show replay')
                   ),
@@ -10342,14 +10342,14 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'rounded-xl border p-3 ' + (!inquiryEvidenceReady ? 'border-amber-300/30 bg-amber-300/10' : inquirySupported ? 'border-emerald-300/30 bg-emerald-300/10' : 'border-sky-300/30 bg-sky-300/10'), 'data-inquiry-evidence-status': !inquiryEvidenceReady ? 'waiting' : inquirySupported ? 'supported' : 'mixed', role: 'status', 'aria-live': 'polite' },
                       h('div', { className: 'flex items-center justify-between gap-2' }, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide ' + (!inquiryEvidenceReady ? 'text-amber-200' : inquirySupported ? 'text-emerald-200' : 'text-sky-200') }, !inquiryEvidenceReady ? 'Evidence needed' : inquirySupported ? 'Prediction supported so far' : 'Evidence is mixed so far'), inquiryEvidenceReady && h('span', { className: 'rounded-full bg-white/10 px-2 py-1 text-[0.5rem] font-black text-white' }, inquiryBefore + ' \u2192 ' + inquiryAfter)),
                       h('p', { className: 'mt-1 text-[0.625rem] leading-relaxed text-white' }, inquiryEvidenceStatement),
-                      !inquiryEvidenceReady && h('button', { onClick: cgPhase === 'plan' ? cgStartGrowing : cgAdvanceDay, className: 'mt-2 min-h-[38px] rounded-lg bg-amber-300 px-3 py-1.5 text-[0.5625rem] font-black text-amber-950 hover:bg-amber-200' }, cgPhase === 'plan' ? 'Start the growing season' : 'Advance one day')
+                      !inquiryEvidenceReady && h('button', { type: 'button', onClick: cgPhase === 'plan' ? cgStartGrowing : cgAdvanceDay, className: 'mt-2 min-h-[38px] rounded-lg bg-amber-300 px-3 py-1.5 text-[0.5625rem] font-black text-amber-950 hover:bg-amber-200' }, cgPhase === 'plan' ? 'Start the growing season' : 'Advance one day')
                     )
                   ),
                   h('div', { className: 'rounded-xl border border-white/10 bg-white/10 p-3' },
                     h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-fuchsia-200' }, 'Reasoning scaffold'), h('h4', { className: 'text-[0.6875rem] font-black text-white' }, 'What is the most careful explanation?')), h('span', { className: 'rounded-full bg-white/10 px-2 py-1 text-[0.5rem] font-black text-white/70' }, 'Choose one; revision is scientific thinking')),
                     h('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_an_evidence_reasoning_frame', 'Choose an evidence reasoning frame') }, inquiryReasoningOptions.map(function(reasoning) {
                       var selectedReasoning = cgInquiryReasoning === reasoning.id;
-                      return h('button', { key: reasoning.id, onClick: function() { cgUpd({ inquiryReasoning: selectedReasoning ? null : reasoning.id }); }, 'aria-pressed': selectedReasoning, disabled: !inquiryEvidenceReady, className: 'min-h-[70px] rounded-xl border p-2.5 text-left transition-all disabled:cursor-not-allowed disabled:opacity-40 ' + (selectedReasoning ? 'border-lime-300 bg-lime-300 text-lime-950 shadow-sm' : 'border-white/10 bg-black/15 text-white hover:border-fuchsia-300/50 hover:bg-white/10') },
+                      return h('button', { type: 'button', key: reasoning.id, onClick: function() { cgUpd({ inquiryReasoning: selectedReasoning ? null : reasoning.id }); }, 'aria-pressed': selectedReasoning, disabled: !inquiryEvidenceReady, className: 'min-h-[70px] rounded-xl border p-2.5 text-left transition-all disabled:cursor-not-allowed disabled:opacity-40 ' + (selectedReasoning ? 'border-lime-300 bg-lime-300 text-lime-950 shadow-sm' : 'border-white/10 bg-black/15 text-white hover:border-fuchsia-300/50 hover:bg-white/10') },
                         h('div', { className: 'text-base', 'aria-hidden': true }, reasoning.icon),
                         h('div', { className: 'mt-1 text-[0.5625rem] font-black leading-snug' }, reasoning.label)
                       );
@@ -10359,8 +10359,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('p', { className: 'mt-1 text-[0.5625rem] leading-relaxed text-white' }, h('strong', { className: 'text-lime-200' }, 'Claim: '), 'I predicted ' + inquiryPredictionMeta.label.toLowerCase() + '. ', h('strong', { className: 'text-lime-200' }, 'Evidence: '), inquiryEvidenceStatement + ' ', h('strong', { className: 'text-lime-200' }, 'Reasoning: '), selectedInquiryReasoning.text)
                     ),
                     h('div', { className: 'mt-3 flex flex-wrap gap-2' },
-                      h('button', { onClick: function() { cgUpd({ relationshipLens: true, relationshipFocus: cgPlantingClaim.plot, gardenOverlay: cgPlantingClaim.predictionId === 'pests' ? 'pests' : cgPlantingClaim.predictionId === 'health' ? 'health' : cgPlantingClaim.predictionId === 'soil' ? 'nitrogen' : 'growth' }); }, className: 'min-h-[38px] rounded-lg bg-fuchsia-200 px-3 py-1.5 text-[0.5625rem] font-black text-fuchsia-950 hover:bg-fuchsia-100' }, 'Show this evidence on the map'),
-                      h('button', { onClick: function() { cgUpd({ phase: 'plan', plantingTarget: null, selectedPlant: null, relationshipLens: true, relationshipFocus: cgPlantingClaim.plot, lastFeedback: { icon: '\u270F\uFE0F', title: __alloT('stem.companionplanting.a11y_revision_mode', 'Revision mode'), detail: 'Plot ' + (cgPlantingClaim.plot + 1) + ' is focused. Compare its neighbors, then clear or redesign only if the evidence supports a change.', tone: 'info' } }); }, className: 'min-h-[38px] rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-[0.5625rem] font-black text-white hover:bg-white/20' }, 'Revise the design')
+                      h('button', { type: 'button', onClick: function() { cgUpd({ relationshipLens: true, relationshipFocus: cgPlantingClaim.plot, gardenOverlay: cgPlantingClaim.predictionId === 'pests' ? 'pests' : cgPlantingClaim.predictionId === 'health' ? 'health' : cgPlantingClaim.predictionId === 'soil' ? 'nitrogen' : 'growth' }); }, className: 'min-h-[38px] rounded-lg bg-fuchsia-200 px-3 py-1.5 text-[0.5625rem] font-black text-fuchsia-950 hover:bg-fuchsia-100' }, 'Show this evidence on the map'),
+                      h('button', { type: 'button', onClick: function() { cgUpd({ phase: 'plan', plantingTarget: null, selectedPlant: null, relationshipLens: true, relationshipFocus: cgPlantingClaim.plot, lastFeedback: { icon: '\u270F\uFE0F', title: __alloT('stem.companionplanting.a11y_revision_mode', 'Revision mode'), detail: 'Plot ' + (cgPlantingClaim.plot + 1) + ' is focused. Compare its neighbors, then clear or redesign only if the evidence supports a change.', tone: 'info' } }); }, className: 'min-h-[38px] rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-[0.5625rem] font-black text-white hover:bg-white/20' }, 'Revise the design')
                     )
                   )
                 ),
@@ -10391,8 +10391,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('span', { className: 'text-xl', 'aria-hidden': true }, inquiryComparisonPending ? '\u23F3' : '\u2696\uFE0F'),
                     h('div', { className: 'min-w-[190px] flex-1' }, h('div', { className: 'text-[0.5625rem] font-black text-white' }, inquiryComparisonPending ? 'Comparison Plot ' + (cgPlantingClaim.comparisonPlot + 1) + ' is ready' : 'Add a fair comparison'), h('p', { className: 'mt-0.5 text-[0.5625rem] leading-relaxed text-amber-100' }, inquiryComparisonPending ? 'Advance one day so both plots experience the same simulated conditions.' : 'Plant the same crop in a different plot, then compare how the two neighborhoods respond.')),
                     inquiryComparisonPending
-                      ? h('button', { onClick: cgPhase === 'plan' ? cgStartGrowing : cgAdvanceDay, className: 'min-h-[38px] rounded-lg bg-amber-300 px-3 py-1.5 text-[0.5625rem] font-black text-amber-950 hover:bg-amber-200' }, cgPhase === 'plan' ? 'Start the growing season' : 'Advance one day')
-                      : h('button', { onClick: function() { cgUpd({ phase: 'plan', selectedPlant: cgPlantingClaim.plantId, plantingTarget: null, plantingDockFilter: 'all', comparisonRequest: { claimPlot: cgPlantingClaim.plot, plantId: cgPlantingClaim.plantId }, relationshipLens: true, relationshipFocus: cgPlantingClaim.plot, lastFeedback: { icon: '\u2696\uFE0F', title: __alloT('stem.companionplanting.a11y_comparison_crop_selected', 'Comparison crop selected'), detail: 'Choose any open plot for the same crop. A different neighborhood creates the clearest comparison.', tone: 'info' } }); }, className: 'min-h-[38px] rounded-lg bg-amber-300 px-3 py-1.5 text-[0.5625rem] font-black text-amber-950 hover:bg-amber-200', 'data-add-comparison-plot': true }, 'Plant a comparison crop')
+                      ? h('button', { type: 'button', onClick: cgPhase === 'plan' ? cgStartGrowing : cgAdvanceDay, className: 'min-h-[38px] rounded-lg bg-amber-300 px-3 py-1.5 text-[0.5625rem] font-black text-amber-950 hover:bg-amber-200' }, cgPhase === 'plan' ? 'Start the growing season' : 'Advance one day')
+                      : h('button', { type: 'button', onClick: function() { cgUpd({ phase: 'plan', selectedPlant: cgPlantingClaim.plantId, plantingTarget: null, plantingDockFilter: 'all', comparisonRequest: { claimPlot: cgPlantingClaim.plot, plantId: cgPlantingClaim.plantId }, relationshipLens: true, relationshipFocus: cgPlantingClaim.plot, lastFeedback: { icon: '\u2696\uFE0F', title: __alloT('stem.companionplanting.a11y_comparison_crop_selected', 'Comparison crop selected'), detail: 'Choose any open plot for the same crop. A different neighborhood creates the clearest comparison.', tone: 'info' } }); }, className: 'min-h-[38px] rounded-lg bg-amber-300 px-3 py-1.5 text-[0.5625rem] font-black text-amber-950 hover:bg-amber-200', 'data-add-comparison-plot': true }, 'Plant a comparison crop')
                   ),
                   cgPlantingClaim.predictionId === 'soil' && h('div', { className: 'mt-3 rounded-xl border border-sky-300/25 bg-sky-300/10 p-3 text-[0.5625rem] leading-relaxed text-sky-100', 'data-inquiry-garden-baseline': true }, h('strong', { className: 'text-white' }, 'Garden-wide measure: '), 'Nitrogen is shared across all plots, so a second plot is not an independent control. Repeat the observation across days or compare a redesigned garden in a later season.'),
                   inquiryObservationsForClaim.length > 0 && h('div', { className: 'mt-3 rounded-xl border border-white/10 bg-white/5 p-3', 'data-inquiry-observation-trend': true },
@@ -10430,7 +10430,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-cyan-200' }, 'Confidence calibration'), h('h5', { className: 'text-[0.625rem] font-black text-white' }, 'How strongly should you state the conclusion?')), h('span', { className: 'rounded-full bg-white/10 px-2 py-1 text-[0.5rem] font-black text-white/70' }, 'Recommended: ' + inquiryConfidenceOptions.filter(function(option) { return option.id === inquiryRecommendedConfidence; })[0].label)),
                       h('div', { className: 'mt-2 grid grid-cols-3 gap-1.5', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_conclusion_confidence', 'Choose conclusion confidence') }, inquiryConfidenceOptions.map(function(option) {
                         var selected = cgInquiryConfidence === option.id;
-                        return h('button', { key: option.id, onClick: function() { cgUpd({ inquiryConfidence: selected ? null : option.id }); }, 'aria-pressed': selected, 'data-inquiry-confidence': option.id, className: 'min-h-[68px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-cyan-200 bg-cyan-200 text-cyan-950' : 'border-white/10 bg-black/15 text-white hover:border-cyan-300/50') },
+                        return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ inquiryConfidence: selected ? null : option.id }); }, 'aria-pressed': selected, 'data-inquiry-confidence': option.id, className: 'min-h-[68px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-cyan-200 bg-cyan-200 text-cyan-950' : 'border-white/10 bg-black/15 text-white hover:border-cyan-300/50') },
                           h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { className: 'text-base', 'aria-hidden': true }, option.icon), option.id === inquiryRecommendedConfidence && h('span', { className: 'rounded-full bg-white/70 px-1.5 py-0.5 text-[0.4375rem] font-black text-cyan-900' }, 'FIT')),
                           h('div', { className: 'mt-1 text-[0.5625rem] font-black' }, option.label),
                           h('div', { className: 'mt-0.5 text-[0.5rem] leading-snug opacity-80' }, option.detail)
@@ -10442,7 +10442,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('h5', { className: 'text-[0.625rem] font-black text-white' }, 'What would make your explanation stronger?'),
                       h('div', { className: 'mt-2 grid grid-cols-2 gap-1.5', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_the_next_investigation_step', 'Choose the next investigation step') }, inquiryNextStepOptions.map(function(option) {
                         var selected = cgInquiryNextStep === option.id;
-                        return h('button', { key: option.id, onClick: function() { cgUpd({ inquiryNextStep: selected ? null : option.id }); }, 'aria-pressed': selected, 'data-inquiry-next-step': option.id, className: 'min-h-[68px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-fuchsia-200 bg-fuchsia-200 text-fuchsia-950' : 'border-white/10 bg-black/15 text-white hover:border-fuchsia-300/50') },
+                        return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ inquiryNextStep: selected ? null : option.id }); }, 'aria-pressed': selected, 'data-inquiry-next-step': option.id, className: 'min-h-[68px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-fuchsia-200 bg-fuchsia-200 text-fuchsia-950' : 'border-white/10 bg-black/15 text-white hover:border-fuchsia-300/50') },
                           h('div', { className: 'text-base', 'aria-hidden': true }, option.icon),
                           h('div', { className: 'mt-1 text-[0.5625rem] font-black' }, option.label),
                           h('div', { className: 'mt-0.5 text-[0.5rem] leading-snug opacity-80' }, option.detail)
@@ -10457,7 +10457,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     ),
                     h('div', { className: 'grid grid-cols-3 gap-1.5 p-3', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_an_audience_for_the_investigation_explan', 'Choose an audience for the investigation explanation') }, inquiryAudienceOptions.map(function(option) {
                       var selected = selectedInquiryAudience.id === option.id;
-                      return h('button', { key: option.id, onClick: function() { cgUpd({ inquiryAudience: option.id }); }, 'aria-pressed': selected, 'data-inquiry-audience': option.id, className: 'min-h-[76px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-amber-200 bg-amber-200 text-amber-950 shadow-sm' : 'border-white/10 bg-black/15 text-white hover:border-amber-300/50') },
+                      return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ inquiryAudience: option.id }); }, 'aria-pressed': selected, 'data-inquiry-audience': option.id, className: 'min-h-[76px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-amber-200 bg-amber-200 text-amber-950 shadow-sm' : 'border-white/10 bg-black/15 text-white hover:border-amber-300/50') },
                         h('div', { className: 'text-lg', 'aria-hidden': true }, option.icon),
                         h('div', { className: 'mt-1 text-[0.5625rem] font-black' }, option.label),
                         h('div', { className: 'mt-0.5 text-[0.5rem] leading-snug opacity-80' }, option.purpose)
@@ -10483,7 +10483,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   ),
                   h('div', { className: 'mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-black/15 p-3' },
                     h('div', { className: 'min-w-[200px] flex-1' }, h('div', { className: 'text-[0.5625rem] font-black text-white' }, inquirySynthesisReady ? (existingInquiryRecord ? 'Ready to update this investigation' : 'Ready to save this investigation') : 'Complete the highlighted synthesis choices'), h('p', { className: 'mt-0.5 text-[0.5rem] leading-relaxed text-fuchsia-100' }, inquirySynthesisReady ? 'Your notebook will preserve the claim, evidence quality, conclusion, confidence, and next test.' : 'Evidence, reasoning, confidence, and a next step are all required.')),
-                    h('button', { onClick: cgSaveInquiryConclusion, disabled: !inquirySynthesisReady, className: 'min-h-[40px] rounded-lg bg-lime-300 px-4 py-2 text-[0.5625rem] font-black text-lime-950 hover:bg-lime-200 disabled:cursor-not-allowed disabled:opacity-40', 'data-save-inquiry-conclusion': true, 'data-conclusion-readiness': inquirySynthesisReady ? 'ready' : 'incomplete' }, existingInquiryRecord ? 'Update notebook entry' : 'Save conclusion to notebook')
+                    h('button', { type: 'button', onClick: cgSaveInquiryConclusion, disabled: !inquirySynthesisReady, className: 'min-h-[40px] rounded-lg bg-lime-300 px-4 py-2 text-[0.5625rem] font-black text-lime-950 hover:bg-lime-200 disabled:cursor-not-allowed disabled:opacity-40', 'data-save-inquiry-conclusion': true, 'data-conclusion-readiness': inquirySynthesisReady ? 'ready' : 'incomplete' }, existingInquiryRecord ? 'Update notebook entry' : 'Save conclusion to notebook')
                   )
                 ),
                 h('p', { className: 'border-t border-white/10 bg-black/10 px-4 py-2 text-[0.5rem] leading-relaxed text-fuchsia-100' }, 'Interpretation guardrail: a supported prediction is not proof of a single cause. Stronger investigations repeat the test, compare layouts, and hold care conditions as steady as possible.')
@@ -10562,7 +10562,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('div', { className: 'mt-1 text-sm font-black text-white' }, cgRivalTestPlan.label),
                       h('p', { className: 'mt-1 text-xs leading-relaxed text-orange-100' }, cgRivalTestPlan.test)
                     ),
-                    h('button', { onClick: function() { cgUpd({ rivalTestPlan: null, lastFeedback: { icon: '\u21A9\uFE0F', title: __alloT('stem.companionplanting.a11y_rival_test_plan_cleared', 'Rival test plan cleared'), detail: 'The launchpad has returned to the next step saved in the investigation notebook.', tone: 'info' } }); }, className: 'min-h-[44px] rounded-lg border border-orange-200/30 bg-white/10 px-3 py-2 text-xs font-black text-white hover:bg-white/20', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_clear_pre_registered_test_plan', 'Clear pre-registered {value1} test plan'), { value1: cgRivalTestPlan.label }), 'data-clear-rival-plan': true }, 'Use saved plan instead')
+                    h('button', { type: 'button', onClick: function() { cgUpd({ rivalTestPlan: null, lastFeedback: { icon: '\u21A9\uFE0F', title: __alloT('stem.companionplanting.a11y_rival_test_plan_cleared', 'Rival test plan cleared'), detail: 'The launchpad has returned to the next step saved in the investigation notebook.', tone: 'info' } }); }, className: 'min-h-[44px] rounded-lg border border-orange-200/30 bg-white/10 px-3 py-2 text-xs font-black text-white hover:bg-white/20', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_clear_pre_registered_test_plan', 'Clear pre-registered {value1} test plan'), { value1: cgRivalTestPlan.label }), 'data-clear-rival-plan': true }, 'Use saved plan instead')
                   ),
                   h('div', { className: 'mt-3 grid gap-2 md:grid-cols-3', 'data-trial-plan-cards': true },
                     [
@@ -10776,7 +10776,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               cgInquiryHistory.length > 0 && h('section', { id: 'community-inquiry-notebook', tabIndex: -1, className: 'scroll-mt-4 overflow-hidden focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-600 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-emerald-50 shadow-sm', 'data-community-inquiry-notebook': true, 'data-focus-stages': 'explain transfer', 'aria-labelledby': 'community-inquiry-notebook-title' },
                 h('div', { className: 'flex flex-wrap items-start justify-between gap-3 border-b border-amber-100 p-3 sm:p-4' },
                   h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-[0.16em] text-amber-700' }, 'Persistent learning record'), h('h3', { id: 'community-inquiry-notebook-title', className: 'text-sm font-black text-slate-900' }, 'Garden Science Notebook'), h('p', { className: 'mt-0.5 text-[0.625rem] text-slate-600' }, 'Saved investigations remain here when you redesign the plots, so evidence can accumulate across trials.')),
-                  h('button', { onClick: function() { cgUpd({ showInquiryNotebook: !cgShowInquiryNotebook }); }, 'aria-expanded': cgShowInquiryNotebook, className: 'min-h-[38px] rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-[0.5625rem] font-black text-amber-900 hover:bg-amber-50' }, cgShowInquiryNotebook ? 'Show latest two' : 'Show all ' + cgInquiryHistory.length)
+                  h('button', { type: 'button', onClick: function() { cgUpd({ showInquiryNotebook: !cgShowInquiryNotebook }); }, 'aria-expanded': cgShowInquiryNotebook, className: 'min-h-[38px] rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-[0.5625rem] font-black text-amber-900 hover:bg-amber-50' }, cgShowInquiryNotebook ? 'Show latest two' : 'Show all ' + cgInquiryHistory.length)
                 ),
                 h('div', { className: 'grid grid-cols-3 gap-2 border-b border-amber-100 bg-white/70 p-3' },
                   h('div', { className: 'rounded-xl border border-amber-100 bg-white p-2 text-center' }, h('div', { className: 'text-lg font-black text-amber-900' }, cgInquiryHistory.length), h('div', { className: 'text-[0.5rem] font-black uppercase text-slate-600' }, 'Saved trials')),
@@ -10868,9 +10868,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('textarea', { id: 'community-evidence-portfolio-text', value: cgEvidencePortfolioText, readOnly: true, rows: 16, onFocus: function(event) { if (event.target && event.target.select) event.target.select(); }, 'aria-describedby': 'community-evidence-portfolio-text-help', className: 'mt-2 w-full rounded-xl border border-slate-500 bg-white p-3 font-mono text-xs leading-relaxed text-slate-900 focus:border-violet-600 focus:ring-2 focus:ring-violet-200', 'data-portfolio-text': true })
                 ),
                 h('div', { className: 'flex flex-wrap items-center gap-2 border-t border-violet-100 bg-violet-50/70 p-3 sm:px-4', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_evidence_portfolio_actions', 'Evidence portfolio actions'), 'data-portfolio-actions': true },
-                  h('button', { onClick: function() { cgUpd({ showEvidencePortfolio: !cgShowEvidencePortfolio, evidencePortfolioStatus: '' }); }, 'aria-expanded': cgShowEvidencePortfolio, 'aria-controls': 'community-evidence-portfolio-preview', className: 'min-h-[44px] rounded-xl border border-violet-300 bg-white px-3 py-2 text-xs font-black text-violet-900 hover:bg-violet-100', 'data-portfolio-action': 'preview' }, cgShowEvidencePortfolio ? 'Close portfolio preview' : 'Preview full portfolio'),
-                  h('button', { onClick: cgCopyEvidencePortfolio, className: 'min-h-[44px] rounded-xl bg-violet-700 px-3 py-2 text-xs font-black text-white shadow-sm hover:bg-violet-800', 'data-portfolio-action': 'copy' }, '\uD83D\uDCCB Copy accessible text'),
-                  h('button', { onClick: cgPrintEvidencePortfolio, className: 'min-h-[44px] rounded-xl bg-emerald-700 px-3 py-2 text-xs font-black text-white shadow-sm hover:bg-emerald-800', 'data-portfolio-action': 'print', 'aria-label': __alloT('stem.companionplanting.a11y_open_print_ready_evidence_portfolio', 'Open print-ready evidence portfolio') }, '\uD83D\uDDA8 Print or save as PDF'),
+                  h('button', { type: 'button', onClick: function() { cgUpd({ showEvidencePortfolio: !cgShowEvidencePortfolio, evidencePortfolioStatus: '' }); }, 'aria-expanded': cgShowEvidencePortfolio, 'aria-controls': 'community-evidence-portfolio-preview', className: 'min-h-[44px] rounded-xl border border-violet-300 bg-white px-3 py-2 text-xs font-black text-violet-900 hover:bg-violet-100', 'data-portfolio-action': 'preview' }, cgShowEvidencePortfolio ? 'Close portfolio preview' : 'Preview full portfolio'),
+                  h('button', { type: 'button', onClick: cgCopyEvidencePortfolio, className: 'min-h-[44px] rounded-xl bg-violet-700 px-3 py-2 text-xs font-black text-white shadow-sm hover:bg-violet-800', 'data-portfolio-action': 'copy' }, '\uD83D\uDCCB Copy accessible text'),
+                  h('button', { type: 'button', onClick: cgPrintEvidencePortfolio, className: 'min-h-[44px] rounded-xl bg-emerald-700 px-3 py-2 text-xs font-black text-white shadow-sm hover:bg-emerald-800', 'data-portfolio-action': 'print', 'aria-label': __alloT('stem.companionplanting.a11y_open_print_ready_evidence_portfolio', 'Open print-ready evidence portfolio') }, '\uD83D\uDDA8 Print or save as PDF'),
                   cgEvidencePortfolioStatus && h('p', { className: 'min-w-[220px] flex-1 text-xs font-bold text-slate-700', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, 'data-portfolio-status': cgEvidencePortfolioStatus }, ({ copied: 'Portfolio copied. Review it before sharing.', manual: 'Portfolio text is open for manual copying.', 'print-opened': 'Print-ready portfolio opened in a new window.', 'print-unavailable': 'Print view is unavailable or blocked.' }[cgEvidencePortfolioStatus] || 'Portfolio action updated.'))
                 ),
                 h('p', { className: 'border-t border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950', role: 'note', 'data-portfolio-model-boundary': true }, h('strong', null, 'Model boundary: '), 'The portfolio records what happened in this simulation. It does not prove causation or guarantee that a real garden will respond the same way.')
@@ -10889,7 +10889,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-teal-200' }, 'Where will this design go?'),
                     h('div', { className: 'mt-2 grid grid-cols-3 gap-1.5', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_a_real_garden_context', 'Choose a real garden context') }, fieldContextOptions.map(function(option) {
                       var selected = selectedFieldContext.id === option.id;
-                      return h('button', { key: option.id, onClick: function() { cgUpd({ fieldContext: option.id, fieldChecklist: {} }); }, 'aria-pressed': selected, 'data-field-context': option.id, className: 'min-h-[72px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-teal-200 bg-teal-200 text-teal-950' : 'border-white/10 bg-black/15 text-white hover:border-teal-300/50') }, h('div', { className: 'text-lg', 'aria-hidden': true }, option.icon), h('div', { className: 'mt-1 text-[0.5625rem] font-black' }, option.label));
+                      return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ fieldContext: option.id, fieldChecklist: {} }); }, 'aria-pressed': selected, 'data-field-context': option.id, className: 'min-h-[72px] rounded-xl border p-2 text-left transition-all motion-reduce:transition-none ' + (selected ? 'border-teal-200 bg-teal-200 text-teal-950' : 'border-white/10 bg-black/15 text-white hover:border-teal-300/50') }, h('div', { className: 'text-lg', 'aria-hidden': true }, option.icon), h('div', { className: 'mt-1 text-[0.5625rem] font-black' }, option.label));
                     })),
                     h('p', { className: 'mt-2 rounded-lg border border-teal-300/20 bg-teal-300/10 p-2 text-[0.5625rem] leading-relaxed text-teal-100' }, selectedFieldContext.guidance)
                   ),
@@ -10897,7 +10897,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-lime-200' }, 'What matters most?'),
                     h('div', { className: 'mt-2 grid grid-cols-2 gap-1.5', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_a_field_plan_priority', 'Choose a field plan priority') }, fieldPriorityOptions.map(function(option) {
                       var selected = selectedFieldPriority.id === option.id;
-                      return h('button', { key: option.id, onClick: function() { cgUpd({ fieldPriority: option.id }); }, 'aria-pressed': selected, 'data-field-priority': option.id, className: 'min-h-[58px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-lime-200 bg-lime-200 text-lime-950' : 'border-white/10 bg-black/15 text-white hover:border-lime-300/50') }, h('span', { className: 'mr-1', 'aria-hidden': true }, option.icon), h('span', { className: 'text-[0.5625rem] font-black' }, option.label), h('span', { className: 'mt-0.5 block text-[0.5rem] leading-snug opacity-75' }, option.detail));
+                      return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ fieldPriority: option.id }); }, 'aria-pressed': selected, 'data-field-priority': option.id, className: 'min-h-[58px] rounded-xl border p-2 text-left transition-all ' + (selected ? 'border-lime-200 bg-lime-200 text-lime-950' : 'border-white/10 bg-black/15 text-white hover:border-lime-300/50') }, h('span', { className: 'mr-1', 'aria-hidden': true }, option.icon), h('span', { className: 'text-[0.5625rem] font-black' }, option.label), h('span', { className: 'mt-0.5 block text-[0.5rem] leading-snug opacity-75' }, option.detail));
                     }))
                   )
                 ),
@@ -10934,10 +10934,10 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   )
                 ),
                 h('div', { className: 'border-t border-white/10 bg-black/10 p-3', 'data-field-planting-sequence': true },
-                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-teal-200' }, 'Planting-day sequence'), h('h4', { className: 'text-[0.6875rem] font-black text-white' }, fieldChecklistComplete + '/4 steps checked')), fieldChecklistComplete > 0 && h('button', { onClick: function() { cgUpd({ fieldChecklist: {} }); }, className: 'min-h-[34px] rounded-lg border border-white/10 bg-white/10 px-2.5 py-1 text-[0.5rem] font-black text-white hover:bg-white/20' }, 'Reset checklist')),
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-teal-200' }, 'Planting-day sequence'), h('h4', { className: 'text-[0.6875rem] font-black text-white' }, fieldChecklistComplete + '/4 steps checked')), fieldChecklistComplete > 0 && h('button', { type: 'button', onClick: function() { cgUpd({ fieldChecklist: {} }); }, className: 'min-h-[34px] rounded-lg border border-white/10 bg-white/10 px-2.5 py-1 text-[0.5rem] font-black text-white hover:bg-white/20' }, 'Reset checklist')),
                   h('div', { className: 'mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4' }, fieldSequence.map(function(step) {
                     var complete = !!cgFieldChecklist[step.id];
-                    return h('button', { key: step.id, onClick: function() { var nextChecklist = Object.assign({}, cgFieldChecklist); nextChecklist[step.id] = !complete; cgUpd({ fieldChecklist: nextChecklist }); }, 'aria-pressed': complete, 'data-field-step': step.id, className: 'min-h-[116px] rounded-xl border p-3 text-left transition-all ' + (complete ? 'border-lime-300 bg-lime-300 text-lime-950' : 'border-white/10 bg-white/5 text-white hover:border-teal-300/50') },
+                    return h('button', { type: 'button', key: step.id, onClick: function() { var nextChecklist = Object.assign({}, cgFieldChecklist); nextChecklist[step.id] = !complete; cgUpd({ fieldChecklist: nextChecklist }); }, 'aria-pressed': complete, 'data-field-step': step.id, className: 'min-h-[116px] rounded-xl border p-3 text-left transition-all ' + (complete ? 'border-lime-300 bg-lime-300 text-lime-950' : 'border-white/10 bg-white/5 text-white hover:border-teal-300/50') },
                       h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'flex h-7 w-7 items-center justify-center rounded-full text-[0.625rem] font-black ' + (complete ? 'bg-lime-950 text-lime-200' : 'bg-teal-200 text-teal-950') }, complete ? '\u2713' : step.number), h('span', { className: 'text-[0.5rem] font-black uppercase opacity-60' }, complete ? 'Checked' : 'Tap when done')),
                       h('div', { className: 'mt-2 text-[0.625rem] font-black' }, step.title),
                       h('div', { className: 'mt-1 text-[0.5rem] leading-relaxed opacity-80' }, step.detail)
@@ -10948,8 +10948,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('span', { className: 'text-xl', 'aria-hidden': true }, '\uD83E\uDDED'),
                   h('div', { className: 'min-w-[210px] flex-1' }, h('div', { className: 'text-[0.5625rem] font-black text-amber-100' }, 'Treat the simulation as a planning hypothesis'), h('p', { className: 'mt-0.5 text-[0.5rem] leading-relaxed text-amber-100/80' }, 'Before planting, verify mature spacing, local season timing, sun exposure, soil tests, allergies, and school or community-garden rules. Companion relationships vary with cultivar and care.')),
                   h('div', { className: 'flex flex-wrap gap-2' },
-                    h('button', { onClick: function() { cgUpd({ phase: 'plan', plantFilter: selectedFieldPriority.filter, lastFeedback: { icon: selectedFieldPriority.icon, title: selectedFieldPriority.label + ' priority active', detail: 'The Seed Shelf now matches this field-plan priority. Refine the 4\u00D74 design before planting outside.', tone: 'info' } }); }, className: 'min-h-[38px] rounded-lg bg-teal-200 px-3 py-1.5 text-[0.5625rem] font-black text-teal-950 hover:bg-teal-100' }, 'Tune simulation for this priority'),
-                    firstOpenFieldPlot >= 0 && h('button', { onClick: function() { cgUpd({ phase: 'plan', plantingTarget: firstOpenFieldPlot, selectedPlant: null, relationshipFocus: null, lastFeedback: { icon: '\uD83E\uDEB4', title: __alloT('stem.companionplanting.a11y_next_open_plot_focused', 'Next open plot focused'), detail: 'Plot ' + (firstOpenFieldPlot + 1) + ' is selected. Choose a crop from the in-garden Planting Dock.', tone: 'info' } }); }, className: 'min-h-[38px] rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-[0.5625rem] font-black text-white hover:bg-white/20' }, 'Refine next open plot')
+                    h('button', { type: 'button', onClick: function() { cgUpd({ phase: 'plan', plantFilter: selectedFieldPriority.filter, lastFeedback: { icon: selectedFieldPriority.icon, title: selectedFieldPriority.label + ' priority active', detail: 'The Seed Shelf now matches this field-plan priority. Refine the 4\u00D74 design before planting outside.', tone: 'info' } }); }, className: 'min-h-[38px] rounded-lg bg-teal-200 px-3 py-1.5 text-[0.5625rem] font-black text-teal-950 hover:bg-teal-100' }, 'Tune simulation for this priority'),
+                    firstOpenFieldPlot >= 0 && h('button', { type: 'button', onClick: function() { cgUpd({ phase: 'plan', plantingTarget: firstOpenFieldPlot, selectedPlant: null, relationshipFocus: null, lastFeedback: { icon: '\uD83E\uDEB4', title: __alloT('stem.companionplanting.a11y_next_open_plot_focused', 'Next open plot focused'), detail: 'Plot ' + (firstOpenFieldPlot + 1) + ' is selected. Choose a crop from the in-garden Planting Dock.', tone: 'info' } }); }, className: 'min-h-[38px] rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-[0.5625rem] font-black text-white hover:bg-white/20' }, 'Refine next open plot')
                   )
                 )
               ),
@@ -10963,7 +10963,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'flex items-center gap-2' }, h('span', { className: 'flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg shadow-sm', 'aria-hidden': true }, voice.icon), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-xs font-black text-slate-900' }, voice.name), h('div', { className: 'text-[0.5625rem] font-bold uppercase tracking-wide text-slate-500' }, voice.role)), h('span', { className: 'rounded-full px-2 py-1 text-[0.5625rem] font-black ' + (voice.complete ? 'bg-emerald-700 text-white' : 'bg-orange-100 text-orange-800') }, voice.complete ? 'Request met' : voice.progress + '/' + voice.target)),
                   h('p', { className: 'mt-2 flex-1 text-[0.6875rem] leading-relaxed text-slate-700' }, '\u201C' + voice.message + '\u201D'),
                   h('div', { className: 'mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100', role: 'progressbar', 'aria-label': voice.name + ' request progress', 'aria-valuemin': 0, 'aria-valuemax': voice.target, 'aria-valuenow': voice.progress }, h('div', { className: 'h-full rounded-full ' + (voice.complete ? 'bg-emerald-600' : 'bg-orange-600'), style: { width: Math.round(voice.progress / voice.target * 100) + '%' } })),
-                  !voice.complete && h('button', { onClick: voice.onClick, className: 'mt-2 self-start rounded-lg bg-orange-100 px-2.5 py-1.5 text-[0.625rem] font-black text-orange-900 hover:bg-orange-200' }, voice.action)
+                  !voice.complete && h('button', { type: 'button', onClick: voice.onClick, className: 'mt-2 self-start rounded-lg bg-orange-100 px-2.5 py-1.5 text-[0.625rem] font-black text-orange-900 hover:bg-orange-200' }, voice.action)
                 ); }))
               ),
 
@@ -10972,22 +10972,22 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-cyan-700' }, 'Decision preview'), h('h3', { id: 'community-forecast-title', className: 'text-sm font-black text-slate-900' }, 'Tomorrow in the Garden'), h('div', { className: 'mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3' },
                     [{ label: 'Moisture', value: forecastMoisture + '%', sub: '-' + forecastMoistureLoss.toFixed(1) + '% expected' }, { label: 'Growth', value: forecastGrowth, sub: ['Spring','Summer','Autumn','Winter'][cgSeason] + ' conditions' }, { label: 'Pest risk', value: forecastPestRisk, sub: cgBeneficialPop >= 10 ? 'Beneficial insects active' : 'Watch crop health' }].map(function(item) { return h('div', { key: item.label, className: 'rounded-xl border border-white bg-white p-2 shadow-sm' }, h('div', { className: 'text-[0.625rem] font-black uppercase text-slate-600' }, item.label), h('div', { className: 'mt-0.5 text-[0.6875rem] font-black text-slate-800' }, item.value), h('div', { className: 'mt-0.5 text-[0.625rem] leading-snug text-slate-600' }, item.sub)); })
                   )),
-                  h('div', { className: 'flex items-center gap-3 rounded-xl border border-cyan-100 bg-white p-3 lg:max-w-[300px]' }, h('span', { className: 'text-xl', 'aria-hidden': true }, forecastAdvice.icon), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-[0.5625rem] font-black uppercase text-cyan-700' }, 'Before advancing'), h('div', { className: 'mt-0.5 text-[0.6875rem] leading-relaxed text-slate-700' }, forecastAdvice.text)), h('button', { onClick: forecastAdvice.onClick, className: 'shrink-0 rounded-lg bg-cyan-700 px-2 py-1.5 text-[0.625rem] font-black text-white hover:bg-cyan-800' }, forecastAdvice.action))
+                  h('div', { className: 'flex items-center gap-3 rounded-xl border border-cyan-100 bg-white p-3 lg:max-w-[300px]' }, h('span', { className: 'text-xl', 'aria-hidden': true }, forecastAdvice.icon), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-[0.5625rem] font-black uppercase text-cyan-700' }, 'Before advancing'), h('div', { className: 'mt-0.5 text-[0.6875rem] leading-relaxed text-slate-700' }, forecastAdvice.text)), h('button', { type: 'button', onClick: forecastAdvice.onClick, className: 'shrink-0 rounded-lg bg-cyan-700 px-2 py-1.5 text-[0.625rem] font-black text-white hover:bg-cyan-800' }, forecastAdvice.action))
                 ),
                 h('div', { className: 'mt-3 rounded-xl border border-cyan-200 bg-white/80 p-3', 'data-community-prediction': true, 'aria-labelledby': 'community-prediction-title' },
                   h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-cyan-700' }, 'Think like a scientist'), h('h4', { id: 'community-prediction-title', className: 'text-xs font-black text-slate-900' }, 'What do you predict will happen next?')), cgDayPrediction && h('span', { className: 'rounded-full bg-cyan-100 px-2 py-1 text-[0.5625rem] font-black text-cyan-800', role: 'status' }, 'Prediction locked for next day')),
-                  h('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-4' }, predictionOptions.map(function(option) { var selected = cgDayPrediction && cgDayPrediction.id === option.id; return h('button', { key: option.id, onClick: function() { cgUpd({ dayPrediction: { id: option.id, label: option.label } }); }, 'aria-pressed': !!selected, className: 'flex items-center gap-2 rounded-xl border px-3 py-2 min-h-[48px] text-left text-[0.6875rem] font-black leading-snug transition-all ' + (selected ? 'border-cyan-800 bg-cyan-700 text-white shadow-sm' : 'border-cyan-100 bg-white text-slate-700 hover:border-cyan-400 hover:bg-cyan-50') }, h('span', { className: 'text-base', 'aria-hidden': true }, option.icon), h('span', null, option.label)); }))
+                  h('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-4' }, predictionOptions.map(function(option) { var selected = cgDayPrediction && cgDayPrediction.id === option.id; return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ dayPrediction: { id: option.id, label: option.label } }); }, 'aria-pressed': !!selected, className: 'flex items-center gap-2 rounded-xl border px-3 py-2 min-h-[48px] text-left text-[0.6875rem] font-black leading-snug transition-all ' + (selected ? 'border-cyan-800 bg-cyan-700 text-white shadow-sm' : 'border-cyan-100 bg-white text-slate-700 hover:border-cyan-400 hover:bg-cyan-50') }, h('span', { className: 'text-base', 'aria-hidden': true }, option.icon), h('span', null, option.label)); }))
                 )
               ),
 
               plantedCells > 0 && h('section', { className: 'rounded-2xl border border-emerald-200 bg-gradient-to-br from-white to-emerald-50 p-3 shadow-sm sm:p-4', 'data-community-season-goals': true, 'data-focus-stages': 'observe', 'aria-labelledby': 'season-goals-title' },
                 h('div', { className: 'flex flex-wrap items-center justify-between gap-3' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-emerald-700' }, 'Season challenge'), h('h3', { id: 'season-goals-title', className: 'text-sm font-black text-slate-900' }, seasonGoalProgress === 100 ? 'Season ecosystem goals complete!' : 'Build a thriving garden'), h('p', { className: 'mt-0.5 text-[0.6875rem] text-slate-600' }, 'Complete all five goals through thoughtful garden design and care.')), h('div', { className: 'text-right' }, h('div', { className: 'text-xl font-black text-emerald-700' }, seasonGoalProgress + '%'), h('div', { className: 'text-[0.5625rem] font-bold text-slate-600' }, seasonGoals.filter(function(goal) { return goal.value >= goal.target; }).length + '/5 complete'))),
                 h('div', { className: 'mt-3 h-2 overflow-hidden rounded-full bg-emerald-100', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_season_ecosystem_goals_progress', 'Season ecosystem goals progress'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': seasonGoalProgress }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all', style: { width: seasonGoalProgress + '%' } })),
-                h('div', { className: 'mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5' }, seasonGoals.map(function(goal) { var complete = goal.value >= goal.target; return h('div', { key: goal.id, className: 'rounded-xl border p-2 ' + (complete ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white') }, h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { className: 'text-lg', 'aria-hidden': true }, goal.icon), h('span', { className: 'rounded-full px-1.5 py-0.5 text-[0.5625rem] font-black ' + (complete ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600') }, complete ? 'Done' : goal.value + '/' + goal.target)), h('div', { className: 'mt-1 text-[0.6875rem] font-black leading-snug text-slate-800' }, goal.label), h('div', { className: 'mt-1 text-[0.625rem] leading-relaxed text-slate-600' }, goal.tip), !complete && h('button', { onClick: goal.onClick, className: 'mt-2 min-h-[36px] rounded-lg bg-emerald-100 px-2.5 py-1.5 text-[0.625rem] font-black text-emerald-800 hover:bg-emerald-200' }, goal.action)); }))
+                h('div', { className: 'mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5' }, seasonGoals.map(function(goal) { var complete = goal.value >= goal.target; return h('div', { key: goal.id, className: 'rounded-xl border p-2 ' + (complete ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white') }, h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { className: 'text-lg', 'aria-hidden': true }, goal.icon), h('span', { className: 'rounded-full px-1.5 py-0.5 text-[0.5625rem] font-black ' + (complete ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600') }, complete ? 'Done' : goal.value + '/' + goal.target)), h('div', { className: 'mt-1 text-[0.6875rem] font-black leading-snug text-slate-800' }, goal.label), h('div', { className: 'mt-1 text-[0.625rem] leading-relaxed text-slate-600' }, goal.tip), !complete && h('button', { type: 'button', onClick: goal.onClick, className: 'mt-2 min-h-[36px] rounded-lg bg-emerald-100 px-2.5 py-1.5 text-[0.625rem] font-black text-emerald-800 hover:bg-emerald-200' }, goal.action)); }))
               ),
 
               cgEventLog.length > 0 && h('section', { className: 'rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-white p-3', 'data-community-activity-log': true, 'data-focus-stages': 'observe', 'aria-labelledby': 'community-activity-title' },
-                h('div', { className: 'flex items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-violet-600' }, 'Garden story'), h('h3', { id: 'community-activity-title', className: 'text-sm font-black text-slate-900' }, 'Recent activity')), h('button', { onClick: function() { cgUpd({ showActivityLog: !cg.showActivityLog }); }, 'aria-expanded': !!cg.showActivityLog, className: 'rounded-lg border border-violet-200 bg-white px-2 py-1 text-[0.625rem] font-black text-violet-700' }, cg.showActivityLog ? 'Show less' : 'View timeline')),
+                h('div', { className: 'flex items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-violet-600' }, 'Garden story'), h('h3', { id: 'community-activity-title', className: 'text-sm font-black text-slate-900' }, 'Recent activity')), h('button', { type: 'button', onClick: function() { cgUpd({ showActivityLog: !cg.showActivityLog }); }, 'aria-expanded': !!cg.showActivityLog, className: 'rounded-lg border border-violet-200 bg-white px-2 py-1 text-[0.625rem] font-black text-violet-700' }, cg.showActivityLog ? 'Show less' : 'View timeline')),
                 h('div', { className: 'mt-3 grid gap-2 ' + (cg.showActivityLog ? 'sm:grid-cols-2' : 'sm:grid-cols-3') }, cgEventLog.slice().reverse().slice(0, cg.showActivityLog ? 8 : 3).map(function(entry, entryIndex) { return h('div', { key: (entry.ts || entryIndex) + '-' + entryIndex, className: 'flex items-start gap-2 rounded-xl border border-white bg-white p-2 shadow-sm' }, h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-50 text-sm', 'aria-hidden': true }, entry.icon || '\uD83C\uDF31'), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'truncate text-[0.6875rem] font-black text-slate-800' }, entry.title || 'Garden update'), h('span', { className: 'shrink-0 text-[0.5625rem] font-bold text-violet-500' }, 'Day ' + ((entry.day || 0) % 30 + 1))), h('div', { className: 'mt-0.5 text-[0.5625rem] leading-relaxed text-slate-600' }, entry.detail || 'The garden changed.'))); }))
               ),
 
@@ -10995,7 +10995,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 h('div', { className: 'mb-2 flex items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-slate-600' }, 'Live feedback'), h('h3', { id: 'garden-pulse-title', className: 'text-sm font-black text-slate-900' }, 'Garden Pulse')), h('span', { className: 'rounded-full px-2 py-1 text-[0.625rem] font-black ' + (gardenPulse.some(function(item) { return item.level === 0; }) ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700') }, gardenPulse.some(function(item) { return item.level === 0; }) ? 'Action needed' : 'On track')),
                 gardenPulse.length ? h('div', { className: 'grid gap-2 sm:grid-cols-2' }, gardenPulse.slice(0, 4).map(function(item) {
                   var palette = { red: 'border-red-200 bg-red-50 text-red-800', blue: 'border-blue-200 bg-blue-50 text-blue-800', amber: 'border-amber-200 bg-amber-50 text-amber-800', purple: 'border-purple-200 bg-purple-50 text-purple-800', yellow: 'border-yellow-200 bg-yellow-50 text-yellow-900', green: 'border-emerald-200 bg-emerald-50 text-emerald-800' };
-                  return h('div', { key: item.id, className: 'flex items-start gap-2 rounded-xl border p-3 ' + (palette[item.tone] || palette.green) }, h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-sm font-black shadow-sm', 'aria-hidden': true }, item.icon), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-xs font-black' }, item.title), h('p', { className: 'mt-0.5 text-[0.6875rem] leading-relaxed opacity-80' }, item.why)), item.action && h('button', { onClick: item.onClick, className: 'shrink-0 rounded-lg bg-white px-2 py-1 text-[0.625rem] font-black shadow-sm hover:shadow' }, item.action));
+                  return h('div', { key: item.id, className: 'flex items-start gap-2 rounded-xl border p-3 ' + (palette[item.tone] || palette.green) }, h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-sm font-black shadow-sm', 'aria-hidden': true }, item.icon), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-xs font-black' }, item.title), h('p', { className: 'mt-0.5 text-[0.6875rem] leading-relaxed opacity-80' }, item.why)), item.action && h('button', { type: 'button', onClick: item.onClick, className: 'shrink-0 rounded-lg bg-white px-2 py-1 text-[0.625rem] font-black shadow-sm hover:shadow' }, item.action));
                 })) : h('div', { className: 'rounded-xl bg-emerald-50 p-3 text-xs font-bold text-emerald-800' }, 'All systems are stable. Advance a day and observe what changes.')
               ),
 
@@ -11016,7 +11016,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'bg-white rounded-lg p-3 text-xs text-slate-700 border ' + borderClass },
                     h('strong', null, __alloT('stem.companionplanting.science', '🔬 Science: ')), cgActiveEvent.lesson),
                   cgActiveEvent.model && h('p', { className: 'rounded-lg border border-slate-200 bg-white p-3 text-xs font-semibold text-slate-700', 'data-event-model-note': true }, cgActiveEvent.model),
-                  h('button', { onClick: cgDismissEvent, className: btnClass }, btnText));
+                  h('button', { type: 'button', onClick: cgDismissEvent, className: btnClass }, btnText));
               })(),
 
               // ── Status bar ──
@@ -11062,7 +11062,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'flex gap-1.5 overflow-x-auto pb-2', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_filter_seasonal_succession_view', 'Filter seasonal succession view') },
                     successionFilterOptions.map(function(option) {
                       var active = cgSuccessionFilter === option.id;
-                      return h('button', { key: option.id, onClick: function() { cgUpd({ successionFilter: option.id }); }, 'aria-pressed': active, className: 'min-h-[38px] whitespace-nowrap rounded-full border px-3 py-1.5 text-[0.625rem] font-black transition-all ' + (active ? 'border-teal-200 bg-teal-200 text-teal-950 shadow-sm' : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/10'), 'data-succession-filter-option': option.id }, h('span', { 'aria-hidden': true }, option.icon + ' '), option.label + ' · ' + option.count);
+                      return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ successionFilter: option.id }); }, 'aria-pressed': active, className: 'min-h-[38px] whitespace-nowrap rounded-full border px-3 py-1.5 text-[0.625rem] font-black transition-all ' + (active ? 'border-teal-200 bg-teal-200 text-teal-950 shadow-sm' : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/10'), 'data-succession-filter-option': option.id }, h('span', { 'aria-hidden': true }, option.icon + ' '), option.label + ' · ' + option.count);
                     })
                   ),
                   h('div', { className: 'mt-1 overflow-x-auto rounded-xl border border-white/10 bg-black/15', role: 'region', tabIndex: 0, 'aria-label': __alloT('stem.companionplanting.a11y_projected_crop_harvest_timeline', 'Projected crop harvest timeline') },
@@ -11080,7 +11080,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           var trailWidth = entry.rollsOver ? Math.max(0, 99 - currentYearPosition) : Math.max(0, entry.targetPosition - currentYearPosition);
                           var status = entry.atRisk ? 'risk' : entry.readyCount ? 'ready' : entry.rollsOver ? 'next-year' : 'growing';
                           return h('div', { key: entry.plantId, className: 'grid grid-cols-[190px_minmax(0,1fr)] items-center gap-3 py-2.5', role: 'listitem', 'data-succession-plant': entry.plantId, 'data-succession-status': status },
-                            h('button', { onClick: function() { cgUpd({ successionFocus: entry.plantId }); }, 'aria-pressed': focusedSuccessionEntry && focusedSuccessionEntry.plantId === entry.plantId, className: 'group flex min-h-[44px] items-center gap-2 rounded-xl p-1.5 text-left transition-all hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-teal-200' },
+                            h('button', { type: 'button', onClick: function() { cgUpd({ successionFocus: entry.plantId }); }, 'aria-pressed': focusedSuccessionEntry && focusedSuccessionEntry.plantId === entry.plantId, className: 'group flex min-h-[44px] items-center gap-2 rounded-xl p-1.5 text-left transition-all hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-teal-200' },
                               h('span', { className: 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl ring-1 ring-white/10', 'aria-hidden': true }, entry.plant.emoji),
                               h('span', { className: 'min-w-0' }, h('span', { className: 'block truncate text-[0.6875rem] font-black text-white' }, entry.plant.label + (entry.plots > 1 ? ' ×' + entry.plots : '')), h('span', { className: 'mt-0.5 block text-[0.5625rem] ' + (entry.atRisk ? 'text-amber-200' : entry.readyCount ? 'text-lime-200' : 'text-white/55') }, entry.stage + ' · ' + entry.progress + '%'))
                             ),
@@ -11117,7 +11117,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                         : focusedSuccessionEntry.rollsOver ? 'This perennial can continue across the year boundary. Its next projected harvest window is ' + successionSeasons[focusedSuccessionEntry.harvestSeasonIndex].name + ' day ' + focusedSuccessionEntry.harvestSeasonDay + ' next year.'
                         : 'At the current growth rate, its earliest projected harvest is ' + successionSeasons[focusedSuccessionEntry.harvestSeasonIndex].name + ' day ' + focusedSuccessionEntry.harvestSeasonDay + '. Health is averaging ' + focusedSuccessionEntry.averageHealth + '%.'
                       ),
-                      h('button', { onClick: function() { cgUpd({ gardenOverlay: 'growth', relationshipFocus: focusedSuccessionEntry.firstIndex, lastFeedback: { icon: '\uD83C\uDF31', title: focusedSuccessionEntry.plant.label + ' highlighted', detail: 'The plot map now shows the growth overlay so you can compare this crop with every planted plot.', tone: 'info' } }); }, className: 'mt-2 min-h-[36px] w-full rounded-lg bg-teal-200 px-3 py-1.5 text-[0.625rem] font-black text-teal-950 hover:bg-teal-100' }, 'Show growth overlay')
+                      h('button', { type: 'button', onClick: function() { cgUpd({ gardenOverlay: 'growth', relationshipFocus: focusedSuccessionEntry.firstIndex, lastFeedback: { icon: '\uD83C\uDF31', title: focusedSuccessionEntry.plant.label + ' highlighted', detail: 'The plot map now shows the growth overlay so you can compare this crop with every planted plot.', tone: 'info' } }); }, className: 'mt-2 min-h-[36px] w-full rounded-lg bg-teal-200 px-3 py-1.5 text-[0.625rem] font-black text-teal-950 hover:bg-teal-100' }, 'Show growth overlay')
                     )
                   )
                 )
@@ -11185,7 +11185,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               cgPhase === 'plan' && plantedCells === 0 && h('section', { className: 'rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-4', 'data-community-starter-plans': true, 'data-focus-stages': 'design', 'aria-labelledby': 'starter-plans-title' },
                 h('div', { className: 'mb-3 flex flex-wrap items-end justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.16em] text-indigo-600' }, 'Quick start'), h('h3', { id: 'starter-plans-title', className: 'mt-1 text-base font-black text-slate-900' }, 'Choose a garden story'), h('p', { className: 'mt-1 text-xs text-slate-600' }, 'Start with a purposeful layout, then inspect, revise, and make it your own.')), h('span', { className: 'rounded-full bg-white px-2 py-1 text-[0.625rem] font-bold text-slate-600 shadow-sm' }, 'Optional')),
                 h('div', { className: 'grid gap-2 sm:grid-cols-2 lg:grid-cols-4' }, starterPlans.map(function(plan) {
-                  return h('button', { key: plan.id, onClick: function() { cgApplyStarterPlan(plan); }, className: 'group rounded-xl border border-white bg-white p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md' },
+                  return h('button', { type: 'button', key: plan.id, onClick: function() { cgApplyStarterPlan(plan); }, className: 'group rounded-xl border border-white bg-white p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md' },
                     h('div', { className: 'flex items-start justify-between gap-2' }, h('span', { className: 'text-2xl', 'aria-hidden': true }, plan.icon), h('span', { className: 'rounded-full bg-indigo-50 px-2 py-0.5 text-[0.5625rem] font-black uppercase text-indigo-700' }, plan.tag)),
                     h('div', { className: 'mt-2 text-sm font-black text-slate-900' }, plan.title),
                     h('div', { className: 'mt-1 text-[0.6875rem] leading-relaxed text-slate-600' }, plan.desc),
@@ -11197,16 +11197,16 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               cgPhase === 'plan' && h('section', { className: 'overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-lime-50 shadow-sm', 'data-community-seed-shelf': true, 'data-focus-stages': 'design', 'aria-labelledby': 'community-seed-shelf-title' },
                 h('div', { className: 'flex flex-wrap items-start justify-between gap-3 border-b border-emerald-100 p-3 sm:p-4' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.16em] text-emerald-700' }, 'Planning palette'), h('h3', { id: 'community-seed-shelf-title', className: 'text-base font-black text-slate-900' }, 'Seed Shelf'), h('p', { className: 'mt-0.5 text-[0.6875rem] text-slate-600' }, 'Choose a crop first, or choose an open plot and use the in-garden Planting Dock.')), h('span', { id: 'community-seed-results-status', className: 'rounded-full bg-white px-2.5 py-1 text-[0.625rem] font-black text-emerald-900 shadow-sm', role: 'status', 'aria-live': 'polite', 'aria-atomic': true }, filteredPlantKeys.length + ' choice' + (filteredPlantKeys.length === 1 ? '' : 's'))),
                 h('div', { className: 'grid gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_280px]' },
-                  h('div', { className: 'flex gap-1.5 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_filter_plant_catalog', 'Filter plant catalog') }, filterOptions.map(function(filter) { var active = cgPlantFilter === filter.id; return h('button', { key: filter.id, onClick: function() { cgUpd({ plantFilter: filter.id }); }, 'aria-pressed': active, 'aria-controls': 'community-seed-results', className: 'min-h-[40px] whitespace-nowrap rounded-full border px-3 py-1.5 text-[0.6875rem] font-bold transition-all ' + (active ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm' : 'border-emerald-200 bg-white text-emerald-800 hover:border-emerald-400 hover:bg-emerald-50') }, h('span', { 'aria-hidden': true }, filter.icon + ' '), filter.label); })),
+                  h('div', { className: 'flex gap-1.5 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_filter_plant_catalog', 'Filter plant catalog') }, filterOptions.map(function(filter) { var active = cgPlantFilter === filter.id; return h('button', { type: 'button', key: filter.id, onClick: function() { cgUpd({ plantFilter: filter.id }); }, 'aria-pressed': active, 'aria-controls': 'community-seed-results', className: 'min-h-[40px] whitespace-nowrap rounded-full border px-3 py-1.5 text-[0.6875rem] font-bold transition-all ' + (active ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm' : 'border-emerald-200 bg-white text-emerald-800 hover:border-emerald-400 hover:bg-emerald-50') }, h('span', { 'aria-hidden': true }, filter.icon + ' '), filter.label); })),
                   h('label', { className: 'relative block' }, h('span', { className: 'sr-only' }, 'Search plant catalog'), h('span', { id: 'community-seed-search-help', className: 'sr-only' }, 'Search results update automatically and the number of choices is announced.'), h('span', { className: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm', 'aria-hidden': true }, '\uD83D\uDD0E'), h('input', { type: 'search', value: cgPlantSearch, onChange: function(event) { cgUpd({ plantSearch: event.target.value }); }, placeholder: __alloT('stem.companionplanting.search_plants_families_or_traits','Search plants, families, or traits'), 'aria-label': __alloT('stem.companionplanting.a11y_search_plant_catalog', 'Search plant catalog'), 'aria-describedby': 'community-seed-search-help community-seed-results-status', 'aria-controls': 'community-seed-results', className: 'min-h-[44px] w-full rounded-xl border border-emerald-600 bg-white py-2 pl-9 pr-3 text-xs text-slate-800 outline-none transition-all placeholder:text-slate-600 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100' }))
                 ),
-                cgSelectedPlant && CG_PLANTS[cgSelectedPlant] && h('div', { className: 'mx-3 mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-700 p-3 text-white shadow-md sm:mx-4 sm:mb-4', role: 'status', 'aria-live': 'polite', 'data-community-selected-plant': true }, h('span', { className: 'flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-2xl', 'aria-hidden': true }, CG_PLANTS[cgSelectedPlant].emoji), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-emerald-100' }, cgPlacementPreview ? 'Review before planting' : 'Ready to place'), h('div', { className: 'text-sm font-black' }, CG_PLANTS[cgSelectedPlant].label), h('div', { className: 'text-[0.625rem] text-emerald-100' }, cgPlacementPreview ? 'Preview staged in Plot ' + (cgPlacementPreview.plot + 1) + '. Review the predicted changes in the Planting Dock before confirming.' : 'Choose any open plot in either garden view. Open plots preview this crop before placement.')), h('button', { onClick: function() { cgUpd({ selectedPlant: null, plantingTarget: null, placementPreview: null }); }, className: 'rounded-lg bg-white/10 px-2.5 py-1.5 text-[0.625rem] font-black text-white ring-1 ring-white/20 hover:bg-white/20', 'aria-label': __alloT('stem.companionplanting.a11y_cancel_selected_plant', 'Cancel selected plant') }, 'Cancel')),
+                cgSelectedPlant && CG_PLANTS[cgSelectedPlant] && h('div', { className: 'mx-3 mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-700 p-3 text-white shadow-md sm:mx-4 sm:mb-4', role: 'status', 'aria-live': 'polite', 'data-community-selected-plant': true }, h('span', { className: 'flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-2xl', 'aria-hidden': true }, CG_PLANTS[cgSelectedPlant].emoji), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-emerald-100' }, cgPlacementPreview ? 'Review before planting' : 'Ready to place'), h('div', { className: 'text-sm font-black' }, CG_PLANTS[cgSelectedPlant].label), h('div', { className: 'text-[0.625rem] text-emerald-100' }, cgPlacementPreview ? 'Preview staged in Plot ' + (cgPlacementPreview.plot + 1) + '. Review the predicted changes in the Planting Dock before confirming.' : 'Choose any open plot in either garden view. Open plots preview this crop before placement.')), h('button', { type: 'button', onClick: function() { cgUpd({ selectedPlant: null, plantingTarget: null, placementPreview: null }); }, className: 'rounded-lg bg-white/10 px-2.5 py-1.5 text-[0.625rem] font-black text-white ring-1 ring-white/20 hover:bg-white/20', 'aria-label': __alloT('stem.companionplanting.a11y_cancel_selected_plant', 'Cancel selected plant') }, 'Cancel')),
                 h('div', { role: 'group', id: 'community-seed-results', className: 'grid grid-cols-2 gap-2 px-3 pb-3 sm:grid-cols-3 sm:px-4 sm:pb-4 lg:grid-cols-4 xl:grid-cols-6', 'aria-label': __alloT('stem.companionplanting.a11y_plant_catalog_results', 'Plant catalog results') },
                   filteredPlantKeys.map(function(key) {
                     var p = CG_PLANTS[key];
                     var selected = cgSelectedPlant === key;
                     var miniProfile = cgPlantProfile(key, p);
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: key,
                       onClick: function() { cgUpd({ selectedPlant: selected ? null : key }); },
                       'aria-label': p.label + (selected ? ' (selected)' : '') + ': ' + p.desc + '. ' + p.days + ' days to harvest. Water: ' + p.water + '/3. Sun: ' + p.sun + '/3.' + (p.nEffect > 0 ? ' Fixes nitrogen.' : p.nEffect < 0 ? ' Heavy feeder.' : '') + (p.pollinator ? ' Attracts pollinators.' : '') + (p.needsPoll ? ' Needs pollinators.' : ''),
@@ -11215,7 +11215,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       className: 'group flex min-h-[68px] items-center gap-2 rounded-xl border p-2.5 text-left transition-all ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white shadow-md ring-2 ring-emerald-300' : 'border-emerald-100 bg-white text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md')
                     }, h('span', { className: 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-xl', style: selected ? { background: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.24)' } : { background: miniProfile.color + '12', borderColor: miniProfile.color + '35' }, 'aria-hidden': 'true' }, p.emoji), h('span', { className: 'min-w-0' }, h('span', { className: 'block truncate text-[0.6875rem] font-black' }, p.label), h('span', { className: 'mt-0.5 block truncate text-[0.5625rem] ' + (selected ? 'text-emerald-100' : 'text-slate-600') }, miniProfile.harvestPart + ' · ' + p.days + ' days')));
                   })),
-                filteredPlantKeys.length === 0 && h('div', { className: 'mx-3 mb-3 rounded-xl border border-dashed border-emerald-300 bg-white p-6 text-center sm:mx-4 sm:mb-4', role: 'status', 'aria-live': 'polite', 'aria-atomic': true }, h('div', { className: 'text-2xl', 'aria-hidden': true }, '\uD83C\uDF31'), h('div', { className: 'mt-2 text-sm font-black text-slate-800' }, 'No plants match this search'), h('div', { className: 'mt-1 text-[0.6875rem] text-slate-600' }, 'Try a different word or choose another category.'), h('button', { onClick: function() { cgUpd({ plantSearch: '', plantFilter: 'all' }); }, className: 'mt-3 rounded-lg bg-emerald-100 px-3 py-2 text-[0.625rem] font-black text-emerald-800 hover:bg-emerald-200' }, 'Show all plants')),
+                filteredPlantKeys.length === 0 && h('div', { className: 'mx-3 mb-3 rounded-xl border border-dashed border-emerald-300 bg-white p-6 text-center sm:mx-4 sm:mb-4', role: 'status', 'aria-live': 'polite', 'aria-atomic': true }, h('div', { className: 'text-2xl', 'aria-hidden': true }, '\uD83C\uDF31'), h('div', { className: 'mt-2 text-sm font-black text-slate-800' }, 'No plants match this search'), h('div', { className: 'mt-1 text-[0.6875rem] text-slate-600' }, 'Try a different word or choose another category.'), h('button', { type: 'button', onClick: function() { cgUpd({ plantSearch: '', plantFilter: 'all' }); }, className: 'mt-3 rounded-lg bg-emerald-100 px-3 py-2 text-[0.625rem] font-black text-emerald-800 hover:bg-emerald-200' }, 'Show all plants')),
                 // Selected plant field guide
                 cgSelectedPlant && CG_PLANTS[cgSelectedPlant] && (function() {
                   var sp = CG_PLANTS[cgSelectedPlant];
@@ -11348,7 +11348,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 ),
                 h('div', { className: 'grid gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.2fr)]' },
                   h('div', { className: 'rounded-2xl border border-amber-200 bg-white/75 p-3' },
-                    h('div', { className: 'flex items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-amber-700' }, latestHarvestBatch ? 'Latest basket' : readyCells ? 'Ready to gather' : 'Waiting basket'), h('div', { className: 'text-[0.6875rem] font-black text-slate-900' }, latestHarvestBatch ? latestHarvestBatch.season + ' · Day ' + ((latestHarvestBatch.day % 30) + 1) : readyCells ? 'Mature crops in the garden' : 'Nothing collected yet')), readyCells > 0 && h('button', { onClick: cgHarvest, className: 'min-h-[38px] rounded-lg bg-amber-700 px-3 py-1.5 text-[0.5625rem] font-black text-white shadow-sm hover:bg-amber-800' }, '\uD83C\uDF3E Harvest ' + readyCells)),
+                    h('div', { className: 'flex items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-amber-700' }, latestHarvestBatch ? 'Latest basket' : readyCells ? 'Ready to gather' : 'Waiting basket'), h('div', { className: 'text-[0.6875rem] font-black text-slate-900' }, latestHarvestBatch ? latestHarvestBatch.season + ' · Day ' + ((latestHarvestBatch.day % 30) + 1) : readyCells ? 'Mature crops in the garden' : 'Nothing collected yet')), readyCells > 0 && h('button', { type: 'button', onClick: cgHarvest, className: 'min-h-[38px] rounded-lg bg-amber-700 px-3 py-1.5 text-[0.5625rem] font-black text-white shadow-sm hover:bg-amber-800' }, '\uD83C\uDF3E Harvest ' + readyCells)),
                     h('div', { className: 'relative mt-3 h-36 overflow-hidden rounded-xl bg-gradient-to-b from-sky-700 via-yellow-800 to-amber-800', role: 'img', 'aria-label': harvestBasketItems.length ? 'Harvest basket containing ' + harvestBasketItems.map(function(item) { return item.count + ' ' + item.label; }).join(', ') : 'Empty harvest basket waiting for mature crops', 'data-harvest-basket': true },
                       h('div', { className: 'absolute inset-x-[16%] bottom-3 h-20 rounded-b-[42px] rounded-t-xl border-4 border-amber-800/70 shadow-lg', style: { backgroundColor: '#d97706', backgroundImage: 'repeating-linear-gradient(90deg,transparent 0,transparent 12px,rgba(120,53,15,.25) 12px,rgba(120,53,15,.25) 16px),repeating-linear-gradient(0deg,transparent 0,transparent 10px,rgba(254,243,199,.28) 10px,rgba(254,243,199,.28) 13px)' }, 'aria-hidden': true }),
                       h('div', { className: 'absolute bottom-[72px] left-1/2 h-11 w-[58%] -translate-x-1/2 rounded-t-full border-[5px] border-b-0 border-amber-800/70', 'aria-hidden': true }),
@@ -11553,7 +11553,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 }
               }),
                 // Maximize / minimize toggle overlay button
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { cgUpd({ maximized: !cgMaximized }); },
                   title: cgMaximized ? __alloT('stem.companionplanting.a11y_exit_maximized_view', 'Exit maximized view') : __alloT('stem.companionplanting.a11y_maximize_garden_view', 'Maximize garden view'),
                   'aria-label': cgMaximized ? __alloT('stem.companionplanting.a11y_exit_maximized_garden_view', 'Exit maximized garden view') : __alloT('stem.companionplanting.a11y_maximize_garden_view', 'Maximize garden view'),
@@ -11572,8 +11572,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               plantedCells > 0 && h('section', { className: 'overflow-hidden rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-3', 'data-community-visitors': true, 'data-focus-stages': 'observe transfer', 'aria-labelledby': 'garden-visitors-title' },
                 h('div', { className: 'flex flex-wrap items-center gap-3' },
                   h('div', { className: 'mr-auto' }, h('div', { className: 'flex items-center gap-2' }, h('span', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-sky-600' }, 'Living ecosystem'), h('span', { className: 'rounded-full bg-sky-100 px-2 py-0.5 text-[0.5625rem] font-black text-sky-700' }, cgObservedVisitors.length + '/5 observed')), h('h3', { id: 'garden-visitors-title', className: 'text-sm font-black text-slate-900' }, gardenVisitors.length ? 'Wildlife has discovered your garden' : 'Invite wildlife into the garden'), h('p', { className: 'mt-0.5 text-[0.6875rem] text-slate-600' }, gardenVisitors.length ? 'Record each visitor once to build your field notes.' : 'Add flowers, sunflowers, compost, or a bee hotel to unlock ecosystem visitors.')),
-                  gardenVisitors.slice(0, 5).map(function(visitor) { var recorded = cgObservedVisitors.indexOf(visitor.id) !== -1; return h('div', { key: visitor.name, className: 'flex items-center gap-2 rounded-xl border bg-white px-3 py-2 shadow-sm ' + (recorded ? 'border-emerald-300' : 'border-white'), title: visitor.reason }, h('span', { className: 'text-xl', 'aria-hidden': true }, visitor.icon), h('div', null, h('div', { className: 'text-[0.6875rem] font-black text-slate-800' }, visitor.name), h('div', { className: 'text-[0.5625rem] text-slate-500' }, visitor.reason)), h('button', { onClick: function() { cgRecordVisitor(visitor); }, disabled: recorded, className: 'ml-1 rounded-full px-2 py-1 text-[0.5625rem] font-black ' + (recorded ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-700 text-white hover:bg-sky-800'), 'aria-label': (recorded ? 'Recorded ' : 'Record observation of ') + visitor.name }, recorded ? 'Recorded' : 'Record')); }),
-                  h('button', { onClick: function() { cgUpd({ showWildlifeGuide: !cg.showWildlifeGuide }); }, 'aria-expanded': !!cg.showWildlifeGuide, className: 'rounded-xl border border-sky-200 bg-white px-3 py-2 text-[0.625rem] font-black text-sky-700 shadow-sm hover:bg-sky-50' }, cg.showWildlifeGuide ? 'Hide field guide' : 'Open field guide')
+                  gardenVisitors.slice(0, 5).map(function(visitor) { var recorded = cgObservedVisitors.indexOf(visitor.id) !== -1; return h('div', { key: visitor.name, className: 'flex items-center gap-2 rounded-xl border bg-white px-3 py-2 shadow-sm ' + (recorded ? 'border-emerald-300' : 'border-white'), title: visitor.reason }, h('span', { className: 'text-xl', 'aria-hidden': true }, visitor.icon), h('div', null, h('div', { className: 'text-[0.6875rem] font-black text-slate-800' }, visitor.name), h('div', { className: 'text-[0.5625rem] text-slate-500' }, visitor.reason)), h('button', { type: 'button', onClick: function() { cgRecordVisitor(visitor); }, disabled: recorded, className: 'ml-1 rounded-full px-2 py-1 text-[0.5625rem] font-black ' + (recorded ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-700 text-white hover:bg-sky-800'), 'aria-label': (recorded ? 'Recorded ' : 'Record observation of ') + visitor.name }, recorded ? 'Recorded' : 'Record')); }),
+                  h('button', { type: 'button', onClick: function() { cgUpd({ showWildlifeGuide: !cg.showWildlifeGuide }); }, 'aria-expanded': !!cg.showWildlifeGuide, className: 'rounded-xl border border-sky-200 bg-white px-3 py-2 text-[0.625rem] font-black text-sky-700 shadow-sm hover:bg-sky-50' }, cg.showWildlifeGuide ? 'Hide field guide' : 'Open field guide')
                 ),
                 cgObservedVisitors.length === wildlifeCatalog.length && h('div', { className: 'mt-3 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-100 to-yellow-50 p-3 text-center', role: 'status' }, h('div', { className: 'text-lg', 'aria-hidden': true }, '\uD83C\uDFC6'), h('div', { className: 'text-sm font-black text-amber-900' }, 'Wildlife Steward collection complete!'), h('div', { className: 'text-[0.6875rem] text-amber-800' }, 'Your garden supports life above and below the soil.')),
                 cg.showWildlifeGuide && h('div', { className: 'mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5', 'data-community-wildlife-guide': true }, wildlifeCatalog.map(function(entry) {
@@ -11601,7 +11601,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   ),
                   h('div', { className: 'min-w-[180px] rounded-xl border border-white/15 bg-white/10 p-3', 'data-garden-layer-score': gardenLayerScore },
                     h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'text-[0.5625rem] font-black uppercase text-emerald-200' }, 'Space-sharing signal'), h('span', { className: 'text-lg font-black text-lime-300' }, gardenLayerScore + '%')),
-                    h('div', { className: 'mt-1.5 h-2 overflow-hidden rounded-full bg-black/30', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_garden_space_sharing_score', 'Garden space-sharing score'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': gardenLayerScore }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-lime-300 to-emerald-300 transition-all', style: { width: gardenLayerScore + '%' } })),
+                    h('div', { className: 'mt-1.5 h-2 overflow-hidden rounded-full bg-black/30', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_garden_space_sharing_score', 'Garden space-sharing score'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': gardenLayerScore }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-lime-300 to-emerald-300 transition-all motion-reduce:transition-none', style: { width: gardenLayerScore + '%' } })),
                     h('div', { className: 'mt-1 text-[0.5625rem] text-emerald-100' }, activeGardenLayers + '/5 layers active · ' + rootFormCount + ' root form' + (rootFormCount === 1 ? '' : 's'))
                   )
                 ),
@@ -11624,7 +11624,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           ),
                           h('div', { className: 'flex min-w-0 flex-1 flex-wrap items-center gap-1.5' },
                             visibleMembers.length ? visibleMembers.map(function(entry) {
-                              return h('button', { key: layer.id + '-' + entry.index, onClick: function() { cgUpd({ relationshipLens: true, relationshipFocus: entry.index }); }, className: 'group flex min-h-[36px] items-center gap-1.5 rounded-full border border-white bg-white/85 px-2 py-1 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-white', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_focus_in_plot_from_the', 'Focus {value1} in plot {value2} from the {value3}'), { value1: entry.plant.label, value2: (entry.index + 1), value3: layer.label.toLowerCase() })},
+                              return h('button', { type: 'button', key: layer.id + '-' + entry.index, onClick: function() { cgUpd({ relationshipLens: true, relationshipFocus: entry.index }); }, className: 'group flex min-h-[36px] items-center gap-1.5 rounded-full border border-white bg-white/85 px-2 py-1 text-left shadow-sm transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-white', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_focus_in_plot_from_the', 'Focus {value1} in plot {value2} from the {value3}'), { value1: entry.plant.label, value2: (entry.index + 1), value3: layer.label.toLowerCase() })},
                                 h('span', { className: 'text-sm', 'aria-hidden': true }, entry.plant.emoji),
                                 h('span', null, h('span', { className: 'block text-[0.5625rem] font-black leading-none text-slate-800' }, entry.plant.label), h('span', { className: 'mt-0.5 block text-[0.5rem] leading-none text-slate-600' }, layer.id === 'roots' ? entry.profile.roots : 'Plot ' + (entry.index + 1)))
                               );
@@ -11647,7 +11647,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     ),
                     gardenStructures.length > 0 && h('div', { className: 'rounded-xl border border-amber-300/20 bg-amber-300/10 p-3', 'data-garden-layer-structures': true },
                       h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-amber-200' }, 'Garden infrastructure'),
-                      h('div', { className: 'mt-2 flex flex-wrap gap-1.5' }, gardenStructures.map(function(entry) { return h('button', { key: entry.index, onClick: function() { cgUpd({ relationshipLens: true, relationshipFocus: entry.index }); }, className: 'rounded-full border border-amber-200/20 bg-white/10 px-2 py-1 text-[0.5625rem] font-black text-white hover:bg-white/20', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_focus_structure_in_plot', 'Focus {value1} structure in plot {value2}'), { value1: entry.plant.label, value2: (entry.index + 1) })}, entry.plant.emoji + ' ' + entry.plant.label); }))
+                      h('div', { className: 'mt-2 flex flex-wrap gap-1.5' }, gardenStructures.map(function(entry) { return h('button', { type: 'button', key: entry.index, onClick: function() { cgUpd({ relationshipLens: true, relationshipFocus: entry.index }); }, className: 'rounded-full border border-amber-200/20 bg-white/10 px-2 py-1 text-[0.5625rem] font-black text-white hover:bg-white/20', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_focus_structure_in_plot', 'Focus {value1} structure in plot {value2}'), { value1: entry.plant.label, value2: (entry.index + 1) })}, entry.plant.emoji + ' ' + entry.plant.label); }))
                     ),
                     h('p', { className: 'rounded-xl border border-white/10 bg-black/15 p-3 text-[0.5625rem] leading-relaxed text-emerald-100' }, 'Layering is a design clue, not a guarantee. Plant spacing, local climate, soil, and crop timing still determine whether neighbors thrive.')
                   )
@@ -11691,7 +11691,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'flex flex-wrap items-center gap-2 text-[0.625rem] font-bold' },
                     h('span', { className: 'rounded-full bg-emerald-100 px-2 py-1 text-emerald-800' }, plantedCells + ' planted'),
                     h('span', { className: 'rounded-full bg-yellow-100 px-2 py-1 text-yellow-800' }, readyCells + ' ready'),
-                    h('button', { onClick: function() { cgUpd({ relationshipLens: !cgRelationshipLens, relationshipFocus: relationshipFocusIndex >= 0 ? relationshipFocusIndex : null }); }, 'aria-pressed': cgRelationshipLens, className: 'min-h-[36px] rounded-full border px-3 py-1 font-black transition-all ' + (cgRelationshipLens ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:border-indigo-400') }, h('span', { 'aria-hidden': true }, '↗ '), cgRelationshipLens ? 'Relationship Lens on' : 'Show relationships'))
+                    h('button', { type: 'button', onClick: function() { cgUpd({ relationshipLens: !cgRelationshipLens, relationshipFocus: relationshipFocusIndex >= 0 ? relationshipFocusIndex : null }); }, 'aria-pressed': cgRelationshipLens, className: 'min-h-[36px] rounded-full border px-3 py-1 font-black transition-all motion-reduce:transition-none ' + (cgRelationshipLens ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:border-indigo-400') }, h('span', { 'aria-hidden': true }, '↗ '), cgRelationshipLens ? 'Relationship Lens on' : 'Show relationships'))
                 ),
                 h('div', { id: 'community-garden-map', tabIndex: -1, className: 'scroll-mt-4 relative overflow-hidden focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-700 rounded-2xl border border-sky-200 p-2.5 sm:p-3', style: { background: seasonMeta.canvas }, 'data-community-garden-canvas': true, 'data-garden-season-atmosphere': seasonMeta.name.toLowerCase() },
                   renderPlantingDock('map'),
@@ -11718,7 +11718,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'overflow-x-auto p-2', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_a_garden_systems_heatmap', 'Choose a garden systems heatmap') },
                       h('div', { className: 'flex min-w-max gap-1.5' }, gardenOverlayOptions.map(function(option) {
                         var active = option.id === cgGardenOverlay;
-                        return h('button', { key: option.id, onClick: function() { cgUpd({ gardenOverlay: option.id }); }, 'aria-pressed': active, className: 'min-h-[38px] rounded-lg border px-2.5 py-1.5 text-[0.5625rem] font-black transition-all ' + (active ? 'border-teal-700 bg-teal-700 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'), 'data-garden-overlay-option': option.id }, h('span', { className: 'mr-1', 'aria-hidden': true }, option.icon), option.label);
+                        return h('button', { type: 'button', key: option.id, onClick: function() { cgUpd({ gardenOverlay: option.id }); }, 'aria-pressed': active, className: 'min-h-[38px] rounded-lg border px-2.5 py-1.5 text-[0.5625rem] font-black transition-all motion-reduce:transition-none ' + (active ? 'border-teal-700 bg-teal-700 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'), 'data-garden-overlay-option': option.id }, h('span', { className: 'mr-1', 'aria-hidden': true }, option.icon), option.label);
                       }))
                     ),
                     cgGardenOverlay !== 'none' && h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-3 py-2', 'data-garden-overlay-explanation': cgGardenOverlay },
@@ -11768,7 +11768,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('div', { className: 'flex min-w-max gap-1.5' }, CG_RELATIONSHIP_PATHWAYS.map(function(pathway) {
                         var selected = pathway.id === cgRelationshipFilter;
                         var pathwayCount = pathway.id === 'all' ? totalMapLinks : (relationshipPathwayCounts[pathway.id] || 0);
-                        return h('button', { key: pathway.id, onClick: function() { cgUpd({ relationshipFilter: pathway.id }); }, 'aria-pressed': selected, className: 'min-h-[40px] rounded-lg border px-2.5 py-1.5 text-left transition-all ' + (selected ? 'border-indigo-700 bg-indigo-700 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 hover:bg-indigo-50'), 'data-relationship-pathway-option': pathway.id },
+                        return h('button', { type: 'button', key: pathway.id, onClick: function() { cgUpd({ relationshipFilter: pathway.id }); }, 'aria-pressed': selected, className: 'min-h-[40px] rounded-lg border px-2.5 py-1.5 text-left transition-all motion-reduce:transition-none ' + (selected ? 'border-indigo-700 bg-indigo-700 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 hover:bg-indigo-50'), 'data-relationship-pathway-option': pathway.id },
                           h('span', { className: 'block text-[0.5625rem] font-black' }, h('span', { className: 'mr-1', 'aria-hidden': true }, pathway.icon), pathway.shortLabel),
                           h('span', { className: 'mt-0.5 block text-[0.5rem]' }, pathwayCount + ' link' + (pathwayCount === 1 ? '' : 's'))
                         );
@@ -11834,7 +11834,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           edge.pathwayMeta = cgRelationshipPathwayMeta(edge.pathway);
                           return edge;
                         }).filter(function(edge) { return cgRelationshipFilter === 'all' || edge.pathway === cgRelationshipFilter; }) : [];
-                        return h('button', { key: idx, id: 'community-plot-control-' + idx, tabIndex: cgKeyboardPlot === idx ? 0 : -1, 'aria-label': plotLabel, 'aria-describedby': 'community-plot-keyboard-help', 'aria-disabled': !canChooseTarget && !canInspect ? true : undefined, 'aria-keyshortcuts': 'ArrowUp ArrowDown ArrowLeft ArrowRight Home End Control+Home Control+End', onFocus: function() { if (cgKeyboardPlot !== idx) cgUpd({ keyboardPlot: idx }); }, onKeyDown: function(event) { cgHandleGardenPlotKeyDown(event, idx); }, onClick: function() { if (canPlant) { cgStagePlacementPreview(idx, cgSelectedPlant, 'map'); } else if (canChooseTarget) { cgSelectPlantingTarget(idx); } else if (canInspect && cgRelationshipLens) { cgUpd({ plantingTarget: null, placementPreview: null, relationshipFocus: idx }); } else if (canInspect) { cgUpd({ plantingTarget: null, placementPreview: null, microscopeCell: idx, microscopeLayer: 'roots' }); } }, 'data-roving-plot': idx, 'data-plot-tab-stop': cgKeyboardPlot === idx ? 'true' : 'false', 'data-plot-row': plotRow, 'data-plot-column': plotColumn, 'data-placement-preview-target': isPlacementPreviewTarget ? 'true' : undefined, 'data-preview-neighbor': previewNeighborLink ? (previewNeighborLink.relationship.bonus > 0 ? 'helpful' : 'conflict') : undefined, className: 'relative min-h-[170px] rounded-xl border p-2 text-left transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:min-h-[164px] ' + (plotReady ? 'border-yellow-400 bg-yellow-50 ring-1 ring-yellow-200 hover:-translate-y-0.5' : plotActiveStructure ? 'border-teal-300 bg-teal-50 hover:border-teal-400' : plotNeedsCare || plotBonus < 0 ? 'border-rose-300 bg-rose-50 hover:border-rose-400' : plotPlant && plotBonus > 0 ? 'border-emerald-300 bg-emerald-50 hover:border-emerald-400' : plotPlant ? 'border-sky-200 bg-sky-50 hover:border-sky-400' : canChooseTarget ? 'border-dashed border-emerald-400 bg-white hover:-translate-y-0.5 hover:bg-emerald-50' : 'border-dashed border-slate-400 bg-slate-50 text-slate-600') + (isPlacementPreviewTarget ? ' z-20 ring-4 ring-indigo-500 ring-offset-2' : isPlantingTarget ? ' z-20 ring-4 ring-lime-300 ring-offset-2' : '') + (previewNeighborLink ? (previewNeighborLink.relationship.bonus > 0 ? ' ring-4 ring-emerald-300 ring-offset-2' : ' ring-4 ring-rose-300 ring-offset-2') : '') + (isRelationshipFocus ? ' z-20 ring-2 ring-indigo-500 ring-offset-2' : '') },
+                        return h('button', { type: 'button', key: idx, id: 'community-plot-control-' + idx, tabIndex: cgKeyboardPlot === idx ? 0 : -1, 'aria-label': plotLabel, 'aria-describedby': 'community-plot-keyboard-help', 'aria-disabled': !canChooseTarget && !canInspect ? true : undefined, 'aria-keyshortcuts': 'ArrowUp ArrowDown ArrowLeft ArrowRight Home End Control+Home Control+End', onFocus: function() { if (cgKeyboardPlot !== idx) cgUpd({ keyboardPlot: idx }); }, onKeyDown: function(event) { cgHandleGardenPlotKeyDown(event, idx); }, onClick: function() { if (canPlant) { cgStagePlacementPreview(idx, cgSelectedPlant, 'map'); } else if (canChooseTarget) { cgSelectPlantingTarget(idx); } else if (canInspect && cgRelationshipLens) { cgUpd({ plantingTarget: null, placementPreview: null, relationshipFocus: idx }); } else if (canInspect) { cgUpd({ plantingTarget: null, placementPreview: null, microscopeCell: idx, microscopeLayer: 'roots' }); } }, 'data-roving-plot': idx, 'data-plot-tab-stop': cgKeyboardPlot === idx ? 'true' : 'false', 'data-plot-row': plotRow, 'data-plot-column': plotColumn, 'data-placement-preview-target': isPlacementPreviewTarget ? 'true' : undefined, 'data-preview-neighbor': previewNeighborLink ? (previewNeighborLink.relationship.bonus > 0 ? 'helpful' : 'conflict') : undefined, className: 'relative min-h-[170px] rounded-xl border p-2 text-left transition-all motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:min-h-[164px] ' + (plotReady ? 'border-yellow-400 bg-yellow-50 ring-1 ring-yellow-200 hover:-translate-y-0.5' : plotActiveStructure ? 'border-teal-300 bg-teal-50 hover:border-teal-400' : plotNeedsCare || plotBonus < 0 ? 'border-rose-300 bg-rose-50 hover:border-rose-400' : plotPlant && plotBonus > 0 ? 'border-emerald-300 bg-emerald-50 hover:border-emerald-400' : plotPlant ? 'border-sky-200 bg-sky-50 hover:border-sky-400' : canChooseTarget ? 'border-dashed border-emerald-400 bg-white hover:-translate-y-0.5 hover:bg-emerald-50' : 'border-dashed border-slate-400 bg-slate-50 text-slate-600') + (isPlacementPreviewTarget ? ' z-20 ring-4 ring-indigo-500 ring-offset-2' : isPlantingTarget ? ' z-20 ring-4 ring-lime-300 ring-offset-2' : '') + (previewNeighborLink ? (previewNeighborLink.relationship.bonus > 0 ? ' ring-4 ring-emerald-300 ring-offset-2' : ' ring-4 ring-rose-300 ring-offset-2') : '') + (isRelationshipFocus ? ' z-20 ring-2 ring-indigo-500 ring-offset-2' : '') },
                           cgRelationshipLens && edgeLinks.map(function(edge) { return h('span', { key: edge.id, className: 'pointer-events-none absolute z-30 rounded-full shadow-sm ' + edge.className + ' ' + (cgRelationshipFilter === 'all' ? (edge.relationship.bonus > 0 ? 'bg-emerald-500' : 'bg-rose-500') : edge.pathwayMeta.lineClass), 'aria-hidden': true, 'data-relationship-edge': edge.id, 'data-relationship-kind': edge.relationship.bonus > 0 ? 'helpful' : 'conflict', 'data-relationship-pathway': edge.pathway }); }),
                           previewNeighborLink && h('span', { className: 'pointer-events-none absolute left-1/2 top-9 z-40 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-1 text-[0.5rem] font-black text-white shadow-md ' + (previewNeighborLink.relationship.bonus > 0 ? 'bg-emerald-700' : 'bg-rose-700'), 'aria-hidden': true }, previewNeighborLink.relationship.bonus > 0 ? '\u2713 HELPFUL +' + previewNeighborLink.relationship.bonus : '\u26A0 CONFLICT ' + previewNeighborLink.relationship.bonus),
                           h('div', { className: 'flex items-start justify-between gap-1' },
@@ -11849,7 +11849,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           h('div', { className: 'mt-1.5 flex items-center justify-between gap-1' },
                             h('div', { className: 'min-w-0 truncate text-[0.6875rem] font-black ' + (plotPlant ? 'text-slate-800' : isPlacementPreviewTarget ? 'text-indigo-800' : 'text-slate-600') }, plotPlant ? plotPlant.emoji + ' ' + plotPlant.label : isPlacementPreviewTarget ? 'Preview: ' + activePreviewModel.plant.label : canPlant ? 'Preview ' + CG_PLANTS[cgSelectedPlant].label : isPlantingTarget ? 'Choose crop above' : 'Choose this plot'),
                             plotPlant && h('span', { className: 'text-[0.5625rem] font-bold text-slate-600' }, plotGrowth + '%')),
-                          plotPlant && h('div', { className: 'mt-1 h-1.5 overflow-hidden rounded-full bg-white shadow-inner', role: 'progressbar', 'aria-label': plotPlant.label + ' growth', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': plotGrowth }, h('div', { className: 'h-full rounded-full transition-all ' + (plotReady ? 'bg-yellow-700' : plotNeedsCare ? 'bg-rose-500' : 'bg-emerald-700'), style: { width: plotGrowth + '%' } })),
+                          plotPlant && h('div', { className: 'mt-1 h-1.5 overflow-hidden rounded-full bg-white shadow-inner', role: 'progressbar', 'aria-label': plotPlant.label + ' growth', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': plotGrowth }, h('div', { className: 'h-full rounded-full transition-all motion-reduce:transition-none ' + (plotReady ? 'bg-yellow-700' : plotNeedsCare ? 'bg-rose-500' : 'bg-emerald-700'), style: { width: plotGrowth + '%' } })),
                           plotPlant && h('div', { className: 'mt-1 flex items-center justify-between text-[0.5rem] font-bold' },
                             h('span', { className: plotNeedsCare ? 'text-rose-700' : 'text-slate-600' }, '♥ ' + Math.round(cell.health) + '% health'),
                             h('span', { className: plotBonus > 0 ? 'text-emerald-700' : plotBonus < 0 ? 'text-rose-700' : 'text-slate-600' }, plotBonus > 0 ? '✦ +' + plotBonus + ' ally' : plotBonus < 0 ? '⚠ ' + plotBonus + ' conflict' : 'No pair effect')),
@@ -11866,15 +11866,15 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                         h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-[0.14em] text-indigo-600' }, 'Focused relationship neighborhood'), h('h4', { id: 'relationship-lens-title', className: 'text-sm font-black text-slate-900' }, CG_PLANTS[focusedRelationshipCell.plantId].emoji + ' ' + CG_PLANTS[focusedRelationshipCell.plantId].label + ' · Plot ' + (relationshipFocusIndex + 1))),
                         h('div', { className: 'flex flex-wrap items-center gap-2' },
                           h('span', { className: 'rounded-full bg-indigo-50 px-2 py-1 text-[0.5625rem] font-black text-indigo-700' }, focusedRelationships.length + ' of ' + allFocusedRelationships.length + ' link' + (allFocusedRelationships.length === 1 ? '' : 's') + ' visible'),
-                          h('button', { onClick: function() { cgUpd({ microscopeCell: relationshipFocusIndex, microscopeLayer: 'roots' }); }, className: 'min-h-[36px] rounded-lg bg-slate-900 px-3 py-1.5 text-[0.5625rem] font-black text-white shadow-sm hover:bg-slate-700', 'data-focused-plant-inspect': true, 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_inspect_roots_and_soil_for_in_plot', 'Inspect roots and soil for {value1} in plot {value2}'), { value1: CG_PLANTS[focusedRelationshipCell.plantId].label, value2: (relationshipFocusIndex + 1) })}, '\uD83D\uDD2C Inspect roots & soil'),
-                          cgPhase === 'plan' && h('button', { onClick: function() { cgRemoveCell(relationshipFocusIndex); }, className: 'min-h-[36px] rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[0.5625rem] font-black text-rose-700 hover:bg-rose-100', 'data-clear-focused-plot': true, 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_clear_from_plot', 'Clear {value1} from plot {value2}'), { value1: CG_PLANTS[focusedRelationshipCell.plantId].label, value2: (relationshipFocusIndex + 1) })}, '\u21A9 Clear this plot')
+                          h('button', { type: 'button', onClick: function() { cgUpd({ microscopeCell: relationshipFocusIndex, microscopeLayer: 'roots' }); }, className: 'min-h-[36px] rounded-lg bg-slate-900 px-3 py-1.5 text-[0.5625rem] font-black text-white shadow-sm hover:bg-slate-700', 'data-focused-plant-inspect': true, 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_inspect_roots_and_soil_for_in_plot', 'Inspect roots and soil for {value1} in plot {value2}'), { value1: CG_PLANTS[focusedRelationshipCell.plantId].label, value2: (relationshipFocusIndex + 1) })}, '\uD83D\uDD2C Inspect roots & soil'),
+                          cgPhase === 'plan' && h('button', { type: 'button', onClick: function() { cgRemoveCell(relationshipFocusIndex); }, className: 'min-h-[36px] rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[0.5625rem] font-black text-rose-700 hover:bg-rose-100', 'data-clear-focused-plot': true, 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_clear_from_plot', 'Clear {value1} from plot {value2}'), { value1: CG_PLANTS[focusedRelationshipCell.plantId].label, value2: (relationshipFocusIndex + 1) })}, '\u21A9 Clear this plot')
                         )),
                       focusedRelationships.length ? h('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2' }, focusedRelationships.map(function(link) {
                         var neighborPlant = CG_PLANTS[link.plantId];
                         var helpful = link.relationship.bonus > 0;
                         var pathwayId = cgRelationshipPathway(link.relationship);
                         var pathwayMeta = cgRelationshipPathwayMeta(pathwayId);
-                        return h('button', { key: link.direction.label + '-' + link.index, onClick: function() { cgUpd({ relationshipFocus: link.index }); }, className: 'rounded-xl border p-2.5 text-left transition-all hover:-translate-y-0.5 ' + (helpful ? 'border-emerald-200 bg-emerald-50 hover:border-emerald-400' : 'border-rose-200 bg-rose-50 hover:border-rose-400'), 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_focus_in_plot_pathway', 'Focus {value1} in plot {value2}. Pathway: {value3}'), { value1: (neighborPlant ? neighborPlant.label : link.plantId), value2: (link.index + 1), value3: pathwayMeta.label }), 'data-focused-relationship-pathway': pathwayId },
+                        return h('button', { type: 'button', key: link.direction.label + '-' + link.index, onClick: function() { cgUpd({ relationshipFocus: link.index }); }, className: 'rounded-xl border p-2.5 text-left transition-all motion-reduce:transition-none hover:-translate-y-0.5 ' + (helpful ? 'border-emerald-200 bg-emerald-50 hover:border-emerald-400' : 'border-rose-200 bg-rose-50 hover:border-rose-400'), 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_focus_in_plot_pathway', 'Focus {value1} in plot {value2}. Pathway: {value3}'), { value1: (neighborPlant ? neighborPlant.label : link.plantId), value2: (link.index + 1), value3: pathwayMeta.label }), 'data-focused-relationship-pathway': pathwayId },
                           h('div', { className: 'flex items-center justify-between gap-2' },
                             h('div', { className: 'text-[0.6875rem] font-black text-slate-900' }, h('span', { className: 'mr-1 text-base', 'aria-hidden': true }, link.direction.arrow), neighborPlant ? neighborPlant.emoji + ' ' + neighborPlant.label : link.plantId),
                             h('div', { className: 'flex flex-wrap items-center justify-end gap-1' }, h('span', { className: 'rounded-full px-2 py-0.5 text-[0.5rem] font-black ' + pathwayMeta.badgeClass }, pathwayMeta.icon + ' ' + pathwayMeta.shortLabel), h('span', { className: 'rounded-full px-2 py-0.5 text-[0.5rem] font-black ' + (helpful ? 'bg-emerald-700 text-white' : 'bg-rose-600 text-white') }, helpful ? 'HELPFUL +' + link.relationship.bonus : 'CONFLICT ' + link.relationship.bonus))),
@@ -11962,14 +11962,14 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 h('div', { className: 'grid grid-cols-2 gap-2' },
                   CG_CHALLENGES.map(function(ch) {
                     var completed = cgCompletedChallenges.indexOf(ch.id) !== -1;
-                    return h('button', { key: ch.id, disabled: completed,
+                    return h('button', { type: 'button', key: ch.id, disabled: completed,
                       onClick: function() {
                         var patch = { activeChallenge: ch.id };
                         if (ch.setup) { Object.keys(ch.setup).forEach(function(k) { patch[k] = ch.setup[k]; }); }
                         cgUpd(patch);
                         if (addToast) addToast('🎯 Challenge started: ' + ch.title, 'info');
                       },
-                      className: 'text-left p-2 rounded-lg border transition-all ' + (completed ? 'bg-emerald-50 border-emerald-600 opacity-60' : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-sm')
+                      className: 'text-left p-2 rounded-lg border transition-all motion-reduce:transition-none ' + (completed ? 'bg-emerald-50 border-emerald-600 opacity-60' : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-sm')
                     },
                       h('div', { className: 'flex items-center gap-1.5' },
                         h('span', null, ch.emoji),
@@ -12002,21 +12002,21 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'flex-1' },
                       h('div', { className: 'text-xs font-bold text-indigo-800' }, '🎯 ' + ch.title + (isComplete ? ' — ✅ COMPLETE!' : '')),
                       h('div', { className: 'text-[0.6875rem] text-indigo-600' }, ch.goal)),
-                    h('button', { onClick: function() { cgUpd({ activeChallenge: null }); }, className: 'transition-colors text-xs text-slate-200 hover:text-slate-600', 'aria-label': __alloT('stem.companionplanting.close_challenge', 'Close challenge') }, '✕')),
+                    h('button', { type: 'button', onClick: function() { cgUpd({ activeChallenge: null }); }, className: 'transition-colors motion-reduce:transition-none text-xs text-slate-200 hover:text-slate-600', 'aria-label': __alloT('stem.companionplanting.close_challenge', 'Close challenge') }, '✕')),
                   !isComplete && h('div', { className: 'text-[0.6875rem] text-amber-700 bg-amber-50 rounded-lg p-2 mt-1' }, '💡 Hint: ' + ch.hint));
               })(),
 
               // ── Action buttons ──
               cgPhase === 'plan' && h('section', { id: 'community-plan-readiness', className: 'scroll-mt-4 overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg', 'data-community-actions': true, 'data-community-plan-readiness': true, 'data-focus-stages': 'design', 'aria-labelledby': 'community-plan-readiness-title' },
                 h('div', { className: 'flex flex-wrap items-start justify-between gap-3 border-b border-white/10 p-4' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.16em] text-lime-200' }, 'Before the season'), h('h3', { id: 'community-plan-readiness-title', className: 'text-base font-black' }, 'Garden Blueprint Check'), h('p', { className: 'mt-0.5 text-[0.6875rem] text-emerald-100' }, 'Use these signals as guidance, not requirements.')), h('div', { className: 'text-right' }, h('div', { className: 'text-2xl font-black text-lime-200' }, planReadinessProgress + '%'), h('div', { className: 'text-[0.5625rem] font-bold uppercase tracking-wide text-emerald-100' }, planReadinessProgress >= 100 ? 'Ready to thrive' : plantedCells ? 'Ready to improve' : 'Start planting'))),
-                h('div', { className: 'px-4 pt-3' }, h('div', { className: 'h-2 overflow-hidden rounded-full bg-black/25', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_garden_blueprint_readiness', 'Garden blueprint readiness'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': planReadinessProgress }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-lime-300 to-emerald-300 transition-all', style: { width: planReadinessProgress + '%' } }))),
+                h('div', { className: 'px-4 pt-3' }, h('div', { className: 'h-2 overflow-hidden rounded-full bg-black/25', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_garden_blueprint_readiness', 'Garden blueprint readiness'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': planReadinessProgress }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-lime-300 to-emerald-300 transition-all motion-reduce:transition-none', style: { width: planReadinessProgress + '%' } }))),
                 h('div', { className: 'grid grid-cols-2 gap-2 p-4 lg:grid-cols-4' }, planReadinessItems.map(function(item) { var complete = item.value >= item.target; return h('div', { key: item.id, className: 'rounded-xl border p-3 ' + (complete ? 'border-lime-300/30 bg-lime-300/10' : 'border-white/10 bg-white/10') }, h('div', { className: 'flex items-start justify-between gap-2' }, h('span', { className: 'text-lg', 'aria-hidden': true }, item.icon), h('span', { className: 'rounded-full px-2 py-0.5 text-[0.5625rem] font-black ' + (complete ? 'bg-lime-300 text-emerald-950' : 'bg-white/10 text-white') }, complete ? 'Done' : item.display)), h('div', { className: 'mt-1 text-[0.6875rem] font-black' }, item.label), h('div', { className: 'mt-0.5 text-[0.5625rem] leading-snug text-emerald-100' }, item.note)); })),
                 h('div', { className: 'm-4 mt-0 grid gap-3 rounded-xl border border-white/10 bg-black/15 p-3 md:grid-cols-[minmax(0,1fr)_auto]' },
                   h('div', { className: 'flex items-start gap-2' }, h('span', { className: 'text-lg', 'aria-hidden': true }, planReadinessProgress >= 100 ? '\u2728' : '\uD83D\uDCA1'), h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-lime-200' }, planReadinessProgress >= 100 ? 'Blueprint ready' : 'Best next move'), h('p', { className: 'mt-0.5 text-[0.6875rem] leading-relaxed text-white' }, planNextSuggestion))),
                   h('div', { className: 'flex flex-wrap items-center gap-2' },
-                    h('button', { onClick: cgStartGrowing, disabled: plantedCells === 0, className: 'min-h-[44px] rounded-xl px-4 py-2 text-sm font-black transition-all ' + (plantedCells ? 'bg-lime-300 text-emerald-950 shadow-sm hover:-translate-y-0.5 hover:bg-lime-200' : 'cursor-not-allowed bg-white/10 text-white/40') }, plantedCells ? 'Start Growing - ' + plantedCells + ' plots' : 'Plant a crop to begin'),
-                    !cg.confirmClear && h('button', { onClick: function() { cgUpd({ confirmClear: true }); }, disabled: plantedCells === 0, className: 'min-h-[44px] rounded-xl bg-white/10 px-3 py-2 text-[0.6875rem] font-black text-white ring-1 ring-white/15 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40' }, 'Clear garden'),
-                    cg.confirmClear && h('div', { className: 'flex flex-wrap items-center gap-2 rounded-xl border border-rose-300/30 bg-rose-400/15 p-2' }, h('span', { className: 'px-1 text-[0.625rem] font-bold text-rose-100' }, 'Remove all plots?'), h('button', { onClick: function() { cgUpd({ progressReset: true, experimentBench: null, experimentHistory: [], experimentStatus: '', showExperimentBench: false, grid: cgGrid.map(function() { return { plantId: null, growthDay: 0, health: 100, watered: false, pests: 0 }; }), day: 0, score: 0, nitrogen: 50, phosphorus: 40, potassium: 45, pH: 6.5, organicMatter: 3.0, moisture: 60, budget: 50.00, revenue: 0, expenses: 0, pestPop: 0, beneficialPop: 5, year: 1, totalHarvested: 0, phase: 'plan', selectedPlant: null, plantingTarget: null, placementPreview: null, plantingPrediction: null, comparisonRequest: null, plantingClaim: null, inquiryReasoning: null, inquiryConfidence: null, inquiryNextStep: null, inquiryObservations: [], inquiryHistory: [], journal: [], seenReflections: {}, observedVisitors: [], achievements: [], seasonHistory: [], harvestBatches: [], lastHarvestBatch: null, fieldChecklist: {}, lastPlacement: null, relationshipFocus: null, activeChallenge: null, confirmClear: false, soilHistory: [], lastDayReport: null, lastCareAction: null, eventLog: [], progressTrail: [], resumeCheckpoint: null, resumeAcknowledged: false, progressExportStatus: '', showProgressSummary: false, lastFeedback: { icon: '\u21BA', title: __alloT('stem.companionplanting.a11y_garden_cleared', 'Garden cleared'), detail: 'All 16 plots are ready for a new plan.', tone: 'info' } }); }, className: 'rounded-lg bg-rose-600 px-2.5 py-1.5 text-[0.625rem] font-black text-white' }, 'Yes, clear'), h('button', { onClick: function() { cgUpd({ confirmClear: false }); }, className: 'rounded-lg bg-white px-2.5 py-1.5 text-[0.625rem] font-black text-slate-700' }, 'Cancel'))
+                    h('button', { type: 'button', onClick: cgStartGrowing, disabled: plantedCells === 0, className: 'min-h-[44px] rounded-xl px-4 py-2 text-sm font-black transition-all motion-reduce:transition-none ' + (plantedCells ? 'bg-lime-300 text-emerald-950 shadow-sm hover:-translate-y-0.5 hover:bg-lime-200' : 'cursor-not-allowed bg-white/10 text-white/40') }, plantedCells ? 'Start Growing - ' + plantedCells + ' plots' : 'Plant a crop to begin'),
+                    !cg.confirmClear && h('button', { type: 'button', onClick: function() { cgUpd({ confirmClear: true }); }, disabled: plantedCells === 0, className: 'min-h-[44px] rounded-xl bg-white/10 px-3 py-2 text-[0.6875rem] font-black text-white ring-1 ring-white/15 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40' }, 'Clear garden'),
+                    cg.confirmClear && h('div', { className: 'flex flex-wrap items-center gap-2 rounded-xl border border-rose-300/30 bg-rose-400/15 p-2' }, h('span', { className: 'px-1 text-[0.625rem] font-bold text-rose-100' }, 'Remove all plots?'), h('button', { type: 'button', onClick: function() { cgUpd({ progressReset: true, experimentBench: null, experimentHistory: [], experimentStatus: '', showExperimentBench: false, grid: cgGrid.map(function() { return { plantId: null, growthDay: 0, health: 100, watered: false, pests: 0 }; }), day: 0, score: 0, nitrogen: 50, phosphorus: 40, potassium: 45, pH: 6.5, organicMatter: 3.0, moisture: 60, budget: 50.00, revenue: 0, expenses: 0, pestPop: 0, beneficialPop: 5, year: 1, totalHarvested: 0, phase: 'plan', selectedPlant: null, plantingTarget: null, placementPreview: null, plantingPrediction: null, comparisonRequest: null, plantingClaim: null, inquiryReasoning: null, inquiryConfidence: null, inquiryNextStep: null, inquiryObservations: [], inquiryHistory: [], journal: [], seenReflections: {}, observedVisitors: [], achievements: [], seasonHistory: [], harvestBatches: [], lastHarvestBatch: null, fieldChecklist: {}, lastPlacement: null, relationshipFocus: null, activeChallenge: null, confirmClear: false, soilHistory: [], lastDayReport: null, lastCareAction: null, eventLog: [], progressTrail: [], resumeCheckpoint: null, resumeAcknowledged: false, progressExportStatus: '', showProgressSummary: false, lastFeedback: { icon: '\u21BA', title: __alloT('stem.companionplanting.a11y_garden_cleared', 'Garden cleared'), detail: 'All 16 plots are ready for a new plan.', tone: 'info' } }); }, className: 'rounded-lg bg-rose-600 px-2.5 py-1.5 text-[0.625rem] font-black text-white' }, 'Yes, clear'), h('button', { type: 'button', onClick: function() { cgUpd({ confirmClear: false }); }, className: 'rounded-lg bg-white px-2.5 py-1.5 text-[0.625rem] font-black text-slate-700' }, 'Cancel'))
                   )
                 )
               ),
@@ -12024,17 +12024,17 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               cgPhase === 'grow' && h('section', { id: 'community-care-controls', className: 'scroll-mt-4 overflow-hidden rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-emerald-50 shadow-md', 'data-community-actions': true, 'data-focus-stages': 'observe', 'aria-labelledby': 'community-care-title' },
                 h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 p-3 sm:p-4' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-sky-700' }, 'Care control deck'), h('h3', { id: 'community-care-title', className: 'text-sm font-black text-slate-900' }, "Choose the garden's next move"), h('div', { className: 'mt-0.5 text-[0.6875rem] text-slate-600' }, 'Act once, then compare the forecast with the day report.')), h('span', { className: 'rounded-full px-2.5 py-1.5 text-[0.625rem] font-black ' + (readyCells ? 'bg-yellow-300 text-yellow-950' : gardenPulse.some(function(item) { return item.level === 0; }) ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700') }, readyCells ? readyCells + ' ready to harvest' : gardenPulse.some(function(item) { return item.level === 0; }) ? 'Care needed' : 'Garden stable')),
                 h('div', { className: 'grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-6 sm:p-4' },
-                  h('button', { onClick: cgOpenDayBriefing, 'aria-expanded': cgShowAdvanceReview, 'aria-controls': 'community-day-briefing', className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl bg-sky-700 px-3 py-2 text-left text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-sky-800 hover:shadow-md', 'data-community-open-day-briefing': true }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\u23ED\uFE0F'), h('span', { className: 'text-xs font-black' }, 'Review Next Day'), h('span', { className: 'text-xs text-sky-100' }, 'Simulate change safely')),
-                  h('button', { onClick: cgWater, disabled: cgMoisture >= 90, title: cgMoisture >= 90 ? __alloT('stem.companionplanting.a11y_soil_is_already_saturated', 'Soil is already saturated') : __alloT('stem.companionplanting.a11y_increase_moisture_by_25_percent', 'Increase moisture by 25 percent'), className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-all ' + (cgMoisture >= 90 ? 'cursor-not-allowed border-slate-400 bg-slate-100 text-slate-600' : cgMoisture < 30 ? 'border-blue-600 bg-blue-600 text-white ring-2 ring-blue-200' : 'border-blue-200 bg-blue-50 text-blue-800 hover:-translate-y-0.5 hover:border-blue-400') }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83D\uDCA7'), h('span', { className: 'text-xs font-black' }, 'Water'), h('span', { className: 'text-[0.5625rem]' }, Math.round(cgMoisture) + '% moisture')),
-                  h('button', { onClick: cgWeed, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-left text-green-800 transition-all hover:-translate-y-0.5 hover:border-green-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83E\uDDF9'), h('span', { className: 'text-xs font-black' }, 'Weed'), h('span', { className: 'text-[0.5625rem]' }, Math.round(cgPestPop) + ' pest pressure')),
-                  h('button', { onClick: function() { cgStageSoilTrial('compost'); }, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-amber-800 transition-all hover:-translate-y-0.5 hover:border-amber-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\u267B\uFE0F'), h('span', { className: 'text-xs font-black' }, 'Preview compost'), h('span', { className: 'text-[0.5625rem]' }, 'Predict soil change')),
-                  h('button', { onClick: cgHarvest, disabled: readyCells === 0, 'aria-label': readyCells ? 'Harvest ' + readyCells + ' ready crops' : 'No crops ready to harvest', className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-all ' + (readyCells ? 'border-yellow-400 bg-yellow-300 text-yellow-950 ring-2 ring-yellow-100 hover:-translate-y-0.5 hover:bg-yellow-200' : 'cursor-not-allowed border-slate-400 bg-slate-100 text-slate-600') }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83C\uDF3E'), h('span', { className: 'text-xs font-black' }, readyCells ? 'Harvest ' + readyCells : 'Harvest'), h('span', { className: 'text-[0.5625rem]' }, readyCells ? 'Collect crops' : 'Nothing ready')),
-                  h('button', { onClick: function() { cgUpd({ phase: 'plan', showAdvanceReview: false, lastFeedback: { icon: '\u270F', title: __alloT('stem.companionplanting.a11y_planning_mode', 'Planning mode'), detail: 'Select a crop to add it, or clear a planted plot before redesigning.', tone: 'info' } }); }, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-slate-700 transition-all hover:-translate-y-0.5 hover:border-slate-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\u270F\uFE0F'), h('span', { className: 'text-xs font-black' }, 'Edit Garden'), h('span', { className: 'text-xs opacity-75' }, 'Move or add plants'))
+                  h('button', { type: 'button', onClick: cgOpenDayBriefing, 'aria-expanded': cgShowAdvanceReview, 'aria-controls': 'community-day-briefing', className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl bg-sky-700 px-3 py-2 text-left text-white shadow-sm transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:bg-sky-800 hover:shadow-md', 'data-community-open-day-briefing': true }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\u23ED\uFE0F'), h('span', { className: 'text-xs font-black' }, 'Review Next Day'), h('span', { className: 'text-xs text-sky-100' }, 'Simulate change safely')),
+                  h('button', { type: 'button', onClick: cgWater, disabled: cgMoisture >= 90, title: cgMoisture >= 90 ? __alloT('stem.companionplanting.a11y_soil_is_already_saturated', 'Soil is already saturated') : __alloT('stem.companionplanting.a11y_increase_moisture_by_25_percent', 'Increase moisture by 25 percent'), className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-all motion-reduce:transition-none ' + (cgMoisture >= 90 ? 'cursor-not-allowed border-slate-400 bg-slate-100 text-slate-600' : cgMoisture < 30 ? 'border-blue-600 bg-blue-600 text-white ring-2 ring-blue-200' : 'border-blue-200 bg-blue-50 text-blue-800 hover:-translate-y-0.5 hover:border-blue-400') }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83D\uDCA7'), h('span', { className: 'text-xs font-black' }, 'Water'), h('span', { className: 'text-[0.5625rem]' }, Math.round(cgMoisture) + '% moisture')),
+                  h('button', { type: 'button', onClick: cgWeed, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-left text-green-800 transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:border-green-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83E\uDDF9'), h('span', { className: 'text-xs font-black' }, 'Weed'), h('span', { className: 'text-[0.5625rem]' }, Math.round(cgPestPop) + ' pest pressure')),
+                  h('button', { type: 'button', onClick: function() { cgStageSoilTrial('compost'); }, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-amber-800 transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:border-amber-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\u267B\uFE0F'), h('span', { className: 'text-xs font-black' }, 'Preview compost'), h('span', { className: 'text-[0.5625rem]' }, 'Predict soil change')),
+                  h('button', { type: 'button', onClick: cgHarvest, disabled: readyCells === 0, 'aria-label': readyCells ? 'Harvest ' + readyCells + ' ready crops' : 'No crops ready to harvest', className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-all motion-reduce:transition-none ' + (readyCells ? 'border-yellow-400 bg-yellow-300 text-yellow-950 ring-2 ring-yellow-100 hover:-translate-y-0.5 hover:bg-yellow-200' : 'cursor-not-allowed border-slate-400 bg-slate-100 text-slate-600') }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83C\uDF3E'), h('span', { className: 'text-xs font-black' }, readyCells ? 'Harvest ' + readyCells : 'Harvest'), h('span', { className: 'text-[0.5625rem]' }, readyCells ? 'Collect crops' : 'Nothing ready')),
+                  h('button', { type: 'button', onClick: function() { cgUpd({ phase: 'plan', showAdvanceReview: false, lastFeedback: { icon: '\u270F', title: __alloT('stem.companionplanting.a11y_planning_mode', 'Planning mode'), detail: 'Select a crop to add it, or clear a planted plot before redesigning.', tone: 'info' } }); }, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-slate-700 transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:border-slate-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\u270F\uFE0F'), h('span', { className: 'text-xs font-black' }, 'Edit Garden'), h('span', { className: 'text-xs opacity-75' }, 'Move or add plants'))
                 ),
                 cgShowAdvanceReview && h('div', { id: 'community-day-briefing', tabIndex: -1, role: 'region', 'aria-labelledby': 'community-day-briefing-title', className: 'mx-3 mb-3 overflow-hidden rounded-2xl border border-sky-300 bg-slate-950 text-white shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:mx-4 sm:mb-4', 'data-community-day-briefing': true },
                   h('div', { className: 'flex flex-wrap items-start justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-sky-950 to-cyan-950 p-4' },
                     h('div', { className: 'flex items-start gap-3' }, h('span', { className: 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-200 text-xl text-sky-950', 'aria-hidden': true }, '\uD83D\uDD0E'), h('div', null, h('div', { className: 'text-xs font-black uppercase tracking-[0.14em] text-sky-200' }, 'Day Change Briefing'), h('h4', { id: 'community-day-briefing-title', className: 'text-base font-black text-white' }, 'Review the decision before the simulation changes'), h('p', { className: 'mt-1 text-xs leading-relaxed text-sky-100' }, dayBriefingFromLabel + ' \u2192 ' + dayBriefingToLabel + ' \u00B7 Confirm what you did, what you expect, and what evidence to watch.'))),
-                    h('button', { onClick: function() { cgUpd({ showAdvanceReview: false }); }, className: 'min-h-[44px] rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-black text-white hover:bg-white/20', 'aria-label': __alloT('stem.companionplanting.a11y_close_day_change_briefing', 'Close Day Change Briefing') }, 'Close')
+                    h('button', { type: 'button', onClick: function() { cgUpd({ showAdvanceReview: false }); }, className: 'min-h-[44px] rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-black text-white hover:bg-white/20', 'aria-label': __alloT('stem.companionplanting.a11y_close_day_change_briefing', 'Close Day Change Briefing') }, 'Close')
                   ),
                   h('div', { className: 'grid gap-2 p-3 md:grid-cols-3 sm:p-4' },
                     h('article', { className: 'rounded-xl border border-emerald-300/25 bg-emerald-300/10 p-3', 'data-day-briefing-step': 'decision' }, h('div', { className: 'flex items-center gap-2' }, h('span', { className: 'flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-200 text-base text-emerald-950', 'aria-hidden': true }, dayBriefingDecision.icon), h('div', null, h('div', { className: 'text-xs font-black uppercase tracking-wide text-emerald-200' }, '1 \u00B7 Decision'), h('div', { className: 'text-sm font-black text-white' }, dayBriefingDecision.label))), h('p', { className: 'mt-2 text-xs leading-relaxed text-emerald-100' }, dayBriefingDecision.effect)),
@@ -12045,8 +12045,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'min-w-0 flex-1', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, 'data-day-briefing-readiness': cgDayPrediction ? 'ready' : 'recommended' }, h('div', { className: 'text-xs font-black text-white' }, cgDayPrediction ? '\u2713 Ready to compare prediction and evidence' : 'Ready for an open observation'), h('p', { className: 'mt-1 text-xs leading-relaxed text-sky-100' }, 'The simulation will apply seasonal conditions, soil, moisture, plant neighbors, pests, and your selected care action.')),
                     h('div', { className: 'flex flex-wrap items-center gap-2' },
                       !cgDayPrediction && h('a', { href: '#community-prediction', className: 'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-black text-white hover:bg-white/20', 'data-day-briefing-add-prediction': true }, 'Choose a prediction'),
-                      h('button', { onClick: function() { cgUpd({ showAdvanceReview: false }); }, className: 'min-h-[44px] rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-black text-white hover:bg-white/20' }, 'Back to care'),
-                      h('button', { onClick: cgAdvanceDay, className: 'min-h-[44px] rounded-lg bg-sky-200 px-4 py-2 text-sm font-black text-sky-950 shadow-sm hover:bg-sky-100', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_run_simulation', 'Run {value1} simulation'), { value1: dayBriefingToLabel }), 'data-community-run-day': true }, 'Run ' + dayBriefingToLabel)
+                      h('button', { type: 'button', onClick: function() { cgUpd({ showAdvanceReview: false }); }, className: 'min-h-[44px] rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-black text-white hover:bg-white/20' }, 'Back to care'),
+                      h('button', { type: 'button', onClick: cgAdvanceDay, className: 'min-h-[44px] rounded-lg bg-sky-200 px-4 py-2 text-sm font-black text-sky-950 shadow-sm hover:bg-sky-100', 'aria-label': __alloFill(__alloT('stem.companionplanting.a11y_run_simulation', 'Run {value1} simulation'), { value1: dayBriefingToLabel }), 'data-community-run-day': true }, 'Run ' + dayBriefingToLabel)
                     )
                   )
                 )
@@ -12067,7 +12067,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       return h('div', { key: r.label, className: 'flex items-center gap-1.5', title: r.tip + ': ' + Math.round(r.val) + '/100' },
                         h('span', { className: 'text-xs font-bold w-3', style: { color: cpReadableInk(r.color) } }, r.label),
                         h('div', { className: 'h-2.5 flex-1 overflow-hidden rounded-full bg-white shadow-inner', role: 'progressbar', 'aria-label': r.tip + ' level', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(r.val) },
-                          h('div', { style: { width: Math.round(r.val) + '%', backgroundColor: r.val < 15 ? '#ef4444' : r.color }, className: 'h-full rounded-full transition-all' })
+                          h('div', { style: { width: Math.round(r.val) + '%', backgroundColor: r.val < 15 ? '#ef4444' : r.color }, className: 'h-full rounded-full transition-all motion-reduce:transition-none' })
                         ),
                         h('span', { className: 'text-xs text-slate-600 w-6 text-right' }, Math.round(r.val))
                       );
@@ -12079,8 +12079,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   ),
                   // Soil actions
                   h('div', { className: 'mt-3 grid grid-cols-2 gap-2' },
-                    h('button', { onClick: function() { cgStageSoilTrial('lime'); }, title: __alloT('stem.companionplanting.add_lime_to_raise_ph_0_50', 'Preview lime effect before applying (+$0.50)'), 'aria-label': __alloT('stem.companionplanting.add_lime_to_raise_ph_0_50', 'Preview lime effect before applying (+$0.50)'), className: 'min-h-[40px] rounded-lg bg-amber-100 px-2 py-2 text-xs font-black text-amber-800 transition-colors hover:bg-amber-200' }, __alloT('stem.companionplanting.lime', 'Preview lime')),
-                    h('button', { onClick: function() { cgStageSoilTrial('sulfur'); }, title: __alloT('stem.companionplanting.add_sulfur_to_lower_ph_0_50', 'Preview sulfur effect before applying (+$0.50)'), 'aria-label': __alloT('stem.companionplanting.add_sulfur_to_lower_ph_0_50', 'Preview sulfur effect before applying (+$0.50)'), className: 'min-h-[40px] rounded-lg bg-yellow-100 px-2 py-2 text-xs font-black text-yellow-800 transition-colors hover:bg-yellow-200' }, __alloT('stem.companionplanting.sulfur', 'Preview sulfur'))
+                    h('button', { type: 'button', onClick: function() { cgStageSoilTrial('lime'); }, title: __alloT('stem.companionplanting.add_lime_to_raise_ph_0_50', 'Preview lime effect before applying (+$0.50)'), 'aria-label': __alloT('stem.companionplanting.add_lime_to_raise_ph_0_50', 'Preview lime effect before applying (+$0.50)'), className: 'min-h-[40px] rounded-lg bg-amber-100 px-2 py-2 text-xs font-black text-amber-800 transition-colors motion-reduce:transition-none hover:bg-amber-200' }, __alloT('stem.companionplanting.lime', 'Preview lime')),
+                    h('button', { type: 'button', onClick: function() { cgStageSoilTrial('sulfur'); }, title: __alloT('stem.companionplanting.add_sulfur_to_lower_ph_0_50', 'Preview sulfur effect before applying (+$0.50)'), 'aria-label': __alloT('stem.companionplanting.add_sulfur_to_lower_ph_0_50', 'Preview sulfur effect before applying (+$0.50)'), className: 'min-h-[40px] rounded-lg bg-yellow-100 px-2 py-2 text-xs font-black text-yellow-800 transition-colors motion-reduce:transition-none hover:bg-yellow-200' }, __alloT('stem.companionplanting.sulfur', 'Preview sulfur'))
                   )
                 ),
                 // Economics + Pest Panel
@@ -12104,17 +12104,17 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('span', { className: 'text-green-600' }, '\uD83D\uDC1E Beneficials: ' + Math.round(cgBeneficialPop))
                     ),
                     h('div', { className: 'mt-2 grid grid-cols-2 gap-2' },
-                      h('div', { className: 'h-2 overflow-hidden rounded-full bg-white shadow-inner', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_pest_pressure_level', 'Pest pressure level'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.min(100, Math.round(cgPestPop)) }, h('div', { className: 'h-full rounded-full bg-red-500 transition-all', style: { width: Math.min(100, cgPestPop) + '%' } })),
-                      h('div', { className: 'h-2 overflow-hidden rounded-full bg-white shadow-inner', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_beneficial_insect_level', 'Beneficial insect level'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.min(100, Math.round(cgBeneficialPop)) }, h('div', { className: 'h-full rounded-full bg-emerald-700 transition-all', style: { width: Math.min(100, cgBeneficialPop) + '%' } }))
+                      h('div', { className: 'h-2 overflow-hidden rounded-full bg-white shadow-inner', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_pest_pressure_level', 'Pest pressure level'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.min(100, Math.round(cgPestPop)) }, h('div', { className: 'h-full rounded-full bg-red-500 transition-all motion-reduce:transition-none', style: { width: Math.min(100, cgPestPop) + '%' } })),
+                      h('div', { className: 'h-2 overflow-hidden rounded-full bg-white shadow-inner', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_beneficial_insect_level', 'Beneficial insect level'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.min(100, Math.round(cgBeneficialPop)) }, h('div', { className: 'h-full rounded-full bg-emerald-700 transition-all motion-reduce:transition-none', style: { width: Math.min(100, cgBeneficialPop) + '%' } }))
                     ),
                     // IPM action buttons
                     h('div', { className: 'mt-3 grid grid-cols-2 gap-2' },
-                      h('button', { onClick: function() { cgIPMAction('ladybugs'); }, title: __alloT('stem.companionplanting.release_ladybugs_1_50', 'Release ladybugs ($1.50)'), 'aria-label': __alloT('stem.companionplanting.release_ladybugs_1_50', 'Release ladybugs ($1.50)'), 'aria-expanded': !!cg.ladybugPredictOpen, className: 'min-h-[44px] rounded-lg bg-red-100 px-2 py-2 text-xs font-black text-red-800 transition-colors hover:bg-red-200' }, __alloT('stem.companionplanting.ladybugs', '\uD83D\uDC1E Ladybugs')),
-                      h('button', { onClick: function() { cgIPMAction('neem'); }, title: __alloT('stem.companionplanting.neem_spray_1_00', 'Neem spray ($1.00)'), 'aria-label': __alloT('stem.companionplanting.neem_spray_1_00', 'Neem spray ($1.00)'), className: 'min-h-[44px] rounded-lg bg-orange-100 px-2 py-2 text-xs font-black text-orange-800 transition-colors hover:bg-orange-200' }, __alloT('stem.companionplanting.neem', '\uD83C\uDF3F Neem')),
-                      h('button', { onClick: function() { cgIPMAction('handpick'); }, title: __alloT('stem.companionplanting.hand_pick_pests_free', 'Hand-pick pests (free)'), 'aria-label': __alloT('stem.companionplanting.hand_pick_pests_free', 'Hand-pick pests (free)'), className: 'min-h-[44px] rounded-lg bg-yellow-100 px-2 py-2 text-xs font-black text-yellow-800 transition-colors hover:bg-yellow-200' }, __alloT('stem.companionplanting.pick', '\u270B Pick')),
+                      h('button', { type: 'button', onClick: function() { cgIPMAction('ladybugs'); }, title: __alloT('stem.companionplanting.release_ladybugs_1_50', 'Release ladybugs ($1.50)'), 'aria-label': __alloT('stem.companionplanting.release_ladybugs_1_50', 'Release ladybugs ($1.50)'), 'aria-expanded': !!cg.ladybugPredictOpen, className: 'min-h-[44px] rounded-lg bg-red-100 px-2 py-2 text-xs font-black text-red-800 transition-colors motion-reduce:transition-none hover:bg-red-200' }, __alloT('stem.companionplanting.ladybugs', '\uD83D\uDC1E Ladybugs')),
+                      h('button', { type: 'button', onClick: function() { cgIPMAction('neem'); }, title: __alloT('stem.companionplanting.neem_spray_1_00', 'Neem spray ($1.00)'), 'aria-label': __alloT('stem.companionplanting.neem_spray_1_00', 'Neem spray ($1.00)'), className: 'min-h-[44px] rounded-lg bg-orange-100 px-2 py-2 text-xs font-black text-orange-800 transition-colors motion-reduce:transition-none hover:bg-orange-200' }, __alloT('stem.companionplanting.neem', '\uD83C\uDF3F Neem')),
+                      h('button', { type: 'button', onClick: function() { cgIPMAction('handpick'); }, title: __alloT('stem.companionplanting.hand_pick_pests_free', 'Hand-pick pests (free)'), 'aria-label': __alloT('stem.companionplanting.hand_pick_pests_free', 'Hand-pick pests (free)'), className: 'min-h-[44px] rounded-lg bg-yellow-100 px-2 py-2 text-xs font-black text-yellow-800 transition-colors motion-reduce:transition-none hover:bg-yellow-200' }, __alloT('stem.companionplanting.pick', '\u270B Pick')),
                       cgRowCovers
-                        ? h('button', { onClick: function() { cgIPMAction('rowcovers'); }, title: __alloT('stem.companionplanting.remove_row_covers_free', 'Remove row covers (free)'), 'aria-label': __alloT('stem.companionplanting.remove_row_covers_free', 'Remove row covers (free)'), 'aria-pressed': true, 'data-row-covers-on': true, className: 'min-h-[44px] rounded-lg bg-blue-700 px-2 py-2 text-xs font-black text-white transition-colors hover:bg-blue-800' }, __alloT('stem.companionplanting.covers_off', '\uD83E\uDDF5 Covers off'))
-                        : h('button', { onClick: function() { cgIPMAction('rowcovers'); }, title: __alloT('stem.companionplanting.row_covers_2_00', 'Row covers ($2.00)'), 'aria-label': __alloT('stem.companionplanting.row_covers_2_00', 'Row covers ($2.00)'), className: 'min-h-[44px] rounded-lg bg-blue-100 px-2 py-2 text-xs font-black text-blue-700 transition-colors hover:bg-blue-200' }, __alloT('stem.companionplanting.covers', '\uD83E\uDDF5 Covers'))
+                        ? h('button', { type: 'button', onClick: function() { cgIPMAction('rowcovers'); }, title: __alloT('stem.companionplanting.remove_row_covers_free', 'Remove row covers (free)'), 'aria-label': __alloT('stem.companionplanting.remove_row_covers_free', 'Remove row covers (free)'), 'aria-pressed': true, 'data-row-covers-on': true, className: 'min-h-[44px] rounded-lg bg-blue-700 px-2 py-2 text-xs font-black text-white transition-colors motion-reduce:transition-none hover:bg-blue-800' }, __alloT('stem.companionplanting.covers_off', '\uD83E\uDDF5 Covers off'))
+                        : h('button', { type: 'button', onClick: function() { cgIPMAction('rowcovers'); }, title: __alloT('stem.companionplanting.row_covers_2_00', 'Row covers ($2.00)'), 'aria-label': __alloT('stem.companionplanting.row_covers_2_00', 'Row covers ($2.00)'), className: 'min-h-[44px] rounded-lg bg-blue-100 px-2 py-2 text-xs font-black text-blue-700 transition-colors motion-reduce:transition-none hover:bg-blue-200' }, __alloT('stem.companionplanting.covers', '\uD83E\uDDF5 Covers'))
                     ),
                     // Predict first (round 5): choices come from companionLadybugPredictionOptions; positions rotate.
                     cg.ladybugPredictOpen && (function() {
@@ -12123,9 +12123,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       return h('div', { className: 'mt-3 rounded-lg border-2 border-red-300 bg-white p-2.5 text-xs leading-relaxed text-slate-800', role: 'group', 'aria-labelledby': 'cp-ladybug-predict-q', 'data-ladybug-predict': true },
                         h('p', { id: 'cp-ladybug-predict-q', className: 'font-black text-red-900' }, __alloFill(__alloT('stem.companionplanting.ladybug_predict_q', 'Predict first: after this release, {value1} helper units of bought lady beetles are in your garden. How many will still be here tomorrow?'), { value1: total })),
                         h('div', { className: 'mt-2 grid grid-cols-2 gap-2' }, options.map(function(opt) {
-                          return h('button', { key: opt.id, onClick: function() { cgIPMAction('ladybugs', opt); }, 'data-ladybug-predict-choice': opt.id, 'aria-label': __alloFill(__alloT('stem.companionplanting.ladybug_predict_choice', 'Predict {value1} still here tomorrow, then release ($1.50)'), { value1: opt.value }), className: 'min-h-[44px] rounded-lg border border-red-200 bg-red-50 px-2 py-2 text-sm font-black text-red-900 transition-colors hover:bg-red-100' }, String(opt.value));
+                          return h('button', { type: 'button', key: opt.id, onClick: function() { cgIPMAction('ladybugs', opt); }, 'data-ladybug-predict-choice': opt.id, 'aria-label': __alloFill(__alloT('stem.companionplanting.ladybug_predict_choice', 'Predict {value1} still here tomorrow, then release ($1.50)'), { value1: opt.value }), className: 'min-h-[44px] rounded-lg border border-red-200 bg-red-50 px-2 py-2 text-sm font-black text-red-900 transition-colors motion-reduce:transition-none hover:bg-red-100' }, String(opt.value));
                         })),
-                        h('button', { onClick: function() { cgUpd({ ladybugPredictOpen: false }); }, 'data-ladybug-predict-cancel': true, className: 'mt-2 min-h-[44px] rounded-lg px-3 text-xs font-bold text-slate-700 underline hover:text-slate-900' }, __alloT('stem.companionplanting.ladybug_predict_cancel', 'Not now'))
+                        h('button', { type: 'button', onClick: function() { cgUpd({ ladybugPredictOpen: false }); }, 'data-ladybug-predict-cancel': true, className: 'mt-2 min-h-[44px] rounded-lg px-3 text-xs font-bold text-slate-700 underline hover:text-slate-900' }, __alloT('stem.companionplanting.ladybug_predict_cancel', 'Not now'))
                       );
                     })(),
                     // Neem / hand-pick result for today, with the model guess named as one.
@@ -12161,13 +12161,13 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'p-3 sm:p-4' },
                     h('div', { className: 'grid grid-cols-2 gap-2 sm:grid-cols-5', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_a_soil_chemistry_pathway', 'Choose a soil chemistry pathway') }, soilChemistryPathways.map(function(pathway) {
                       var selectedSoilPathway = pathway.id === activeSoilChemistryPathway.id;
-                      return h('button', { key: pathway.id, onClick: function() { cgUpd({ soilDiagramFocus: pathway.id }); }, 'aria-pressed': selectedSoilPathway, className: 'min-h-[52px] rounded-xl border px-2 py-2 text-left transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ' + (selectedSoilPathway ? pathway.activeClass + ' shadow-md' : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-teal-400 hover:bg-teal-50'), 'data-soil-pathway': pathway.id }, h('span', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'text-sm font-black' }, pathway.symbol), h('span', { className: 'text-xs font-black' }, pathway.value)), h('span', { className: 'mt-0.5 block text-xs font-bold ' + (selectedSoilPathway ? 'text-white' : 'text-slate-600') }, pathway.label));
+                      return h('button', { type: 'button', key: pathway.id, onClick: function() { cgUpd({ soilDiagramFocus: pathway.id }); }, 'aria-pressed': selectedSoilPathway, className: 'min-h-[52px] rounded-xl border px-2 py-2 text-left transition-all motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ' + (selectedSoilPathway ? pathway.activeClass + ' shadow-md' : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-teal-400 hover:bg-teal-50'), 'data-soil-pathway': pathway.id }, h('span', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'text-sm font-black' }, pathway.symbol), h('span', { className: 'text-xs font-black' }, pathway.value)), h('span', { className: 'mt-0.5 block text-xs font-bold ' + (selectedSoilPathway ? 'text-white' : 'text-slate-600') }, pathway.label));
                     })),
                     h('div', { className: 'mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50 p-2', 'data-soil-diagram-view-controls': true },
                       h('div', null, h('div', { className: 'text-xs font-black uppercase tracking-wide text-teal-800' }, 'Choose how to see the system'), h('p', { className: 'text-xs text-teal-950' }, cgSoilDiagramView === 'pathway' ? 'Follow cause and effect from input to plant.' : 'Locate storage, movement, uptake, and loss by soil depth.')),
                       h('div', { className: 'grid grid-cols-2 gap-1 rounded-lg bg-white p-1 shadow-sm', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_soil_chemistry_diagram_view', 'Soil chemistry diagram view') },
-                        h('button', { onClick: function() { cgUpd({ soilDiagramView: 'pathway' }); }, 'aria-pressed': cgSoilDiagramView === 'pathway', className: 'min-h-[44px] rounded-md px-3 py-2 text-xs font-black ' + (cgSoilDiagramView === 'pathway' ? 'bg-teal-700 text-white' : 'text-teal-900 hover:bg-teal-50'), 'data-soil-diagram-view': 'pathway' }, '\u2192 Process pathway'),
-                        h('button', { onClick: function() { cgUpd({ soilDiagramView: 'profile' }); }, 'aria-pressed': cgSoilDiagramView === 'profile', className: 'min-h-[44px] rounded-md px-3 py-2 text-xs font-black ' + (cgSoilDiagramView === 'profile' ? 'bg-teal-700 text-white' : 'text-teal-900 hover:bg-teal-50'), 'data-soil-diagram-view': 'profile' }, '\u2193 Soil cross-section')
+                        h('button', { type: 'button', onClick: function() { cgUpd({ soilDiagramView: 'pathway' }); }, 'aria-pressed': cgSoilDiagramView === 'pathway', className: 'min-h-[44px] rounded-md px-3 py-2 text-xs font-black ' + (cgSoilDiagramView === 'pathway' ? 'bg-teal-700 text-white' : 'text-teal-900 hover:bg-teal-50'), 'data-soil-diagram-view': 'pathway' }, '\u2192 Process pathway'),
+                        h('button', { type: 'button', onClick: function() { cgUpd({ soilDiagramView: 'profile' }); }, 'aria-pressed': cgSoilDiagramView === 'profile', className: 'min-h-[44px] rounded-md px-3 py-2 text-xs font-black ' + (cgSoilDiagramView === 'profile' ? 'bg-teal-700 text-white' : 'text-teal-900 hover:bg-teal-50'), 'data-soil-diagram-view': 'profile' }, '\u2193 Soil cross-section')
                       )
                     ),
                     h('div', { className: 'mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3', 'data-soil-ph-gate': soilPHOutsideRange > 0 ? 'lockout-risk' : 'within-range' },
@@ -12196,7 +12196,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('div', { className: 'p-3' },
                         h('div', { className: 'grid gap-2 sm:grid-cols-3', role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_choose_an_amendment_to_test', 'Choose an amendment to test') }, soilTrialOptions.map(function(option) {
                           var selectedTrial = activeSoilTrial && activeSoilTrial.id === option.id;
-                          return h('button', { key: option.id, onClick: function() { cgStageSoilTrial(option.id); }, 'aria-pressed': !!selectedTrial, className: 'min-h-[64px] rounded-xl border p-2.5 text-left transition-all focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ' + (selectedTrial ? 'border-indigo-700 bg-indigo-700 text-white shadow-md' : 'border-indigo-200 bg-white text-slate-800 hover:border-indigo-500 hover:bg-indigo-50'), 'data-soil-trial-option': option.id },
+                          return h('button', { type: 'button', key: option.id, onClick: function() { cgStageSoilTrial(option.id); }, 'aria-pressed': !!selectedTrial, className: 'min-h-[64px] rounded-xl border p-2.5 text-left transition-all motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ' + (selectedTrial ? 'border-indigo-700 bg-indigo-700 text-white shadow-md' : 'border-indigo-200 bg-white text-slate-800 hover:border-indigo-500 hover:bg-indigo-50'), 'data-soil-trial-option': option.id },
                             h('span', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'text-xs font-black' }, option.icon + ' ' + option.label), h('span', { className: 'text-xs font-black' }, option.cost ? '$' + option.cost.toFixed(2) : 'No cost')),
                             h('span', { className: 'mt-1 block text-xs leading-relaxed ' + (selectedTrial ? 'text-indigo-100' : 'text-slate-600') }, option.mechanism)
                           );
@@ -12210,7 +12210,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                               { id: 'improves', label: 'Improves', icon: '\u2197' },
                               { id: 'same', label: 'About the same', icon: '\u2192' },
                               { id: 'worsens', label: 'Worsens', icon: '\u2198' }
-                            ].map(function(prediction) { var selectedPrediction = cgSoilTrialPrediction === prediction.id; return h('button', { key: prediction.id, disabled: !!cgSoilTrialPrediction && !selectedPrediction, onClick: function() {
+                            ].map(function(prediction) { var selectedPrediction = cgSoilTrialPrediction === prediction.id; return h('button', { type: 'button', key: prediction.id, disabled: !!cgSoilTrialPrediction && !selectedPrediction, onClick: function() {
                               // The first prediction for a preview is locked in; Cancel preview starts over. XP once per amendment type, only when it matched the model.
                               if (cgSoilTrialPrediction) return;
                               var trialXp = cg.soilTrialXp && typeof cg.soilTrialXp === 'object' ? cg.soilTrialXp : {};
@@ -12233,7 +12233,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           ),
                           h('div', { className: 'mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-white p-3' },
                             h('div', { className: 'min-w-[220px] flex-1' }, h('div', { className: 'text-xs font-black uppercase tracking-wide text-indigo-700' }, '3 \u00B7 Decide'), h('p', { className: 'mt-0.5 text-xs leading-relaxed text-slate-600' }, cgSoilTrialPrediction ? 'Apply the amendment to commit these modeled changes, or cancel and test another idea.' : 'Make a prediction before the amendment can be applied.')),
-                            h('div', { className: 'flex flex-wrap gap-2' }, h('button', { onClick: function() { cgUpd({ soilTrial: null, soilTrialPrediction: null }); }, className: 'min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-50', 'data-cancel-soil-trial': true }, 'Cancel preview'), h('button', { onClick: cgApplySoilTrial, disabled: !cgSoilTrialPrediction || cgBudget < activeSoilTrial.cost, className: 'min-h-[44px] rounded-lg px-4 py-2 text-xs font-black ' + (!cgSoilTrialPrediction || cgBudget < activeSoilTrial.cost ? 'cursor-not-allowed bg-slate-200 text-slate-700' : 'bg-indigo-700 text-white hover:bg-indigo-800'), 'data-apply-soil-trial': activeSoilTrial.id }, cgBudget < activeSoilTrial.cost ? 'Need $' + activeSoilTrial.cost.toFixed(2) : 'Apply ' + activeSoilTrial.label))
+                            h('div', { className: 'flex flex-wrap gap-2' }, h('button', { type: 'button', onClick: function() { cgUpd({ soilTrial: null, soilTrialPrediction: null }); }, className: 'min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-50', 'data-cancel-soil-trial': true }, 'Cancel preview'), h('button', { type: 'button', onClick: cgApplySoilTrial, disabled: !cgSoilTrialPrediction || cgBudget < activeSoilTrial.cost, className: 'min-h-[44px] rounded-lg px-4 py-2 text-xs font-black ' + (!cgSoilTrialPrediction || cgBudget < activeSoilTrial.cost ? 'cursor-not-allowed bg-slate-200 text-slate-700' : 'bg-indigo-700 text-white hover:bg-indigo-800'), 'data-apply-soil-trial': activeSoilTrial.id }, cgBudget < activeSoilTrial.cost ? 'Need $' + activeSoilTrial.cost.toFixed(2) : 'Apply ' + activeSoilTrial.label))
                           )
                         )
                       )
@@ -12437,10 +12437,10 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               h('div', { className: 'flex items-center gap-2' },
                 h('div', { className: 'bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-1.5 text-[0.6875rem] font-bold text-indigo-700' },
                   '\uD83D\uDCC5 Year ' + cgYear + ' \u2022 ' + ['Spring', 'Summer', 'Autumn', 'Winter'][cgSeason] + ' \u2022 Day ' + (cgDay % 30 + 1)),
-                callGemini && h('button', {
+                callGemini && h('button', { type: 'button',
                   onClick: cgAskAdvisor,
                   disabled: cgAdvisorCooldown > 0,
-                  className: 'flex-1 px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all ' + (cgAdvisorCooldown > 0 ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-600')
+                  className: 'flex-1 px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (cgAdvisorCooldown > 0 ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-600')
                 }, cgAdvisorCooldown > 0 ? '\uD83E\uDDD1\u200D\uD83C\uDF3E Advisor (wait ' + cgAdvisorCooldown + ' days)' : '\uD83E\uDDD1\u200D\uD83C\uDF3E Ask Garden Advisor')
               ),
 
@@ -12448,7 +12448,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               cgAdvisorResponse && h('div', { className: 'bg-emerald-50 rounded-xl border border-emerald-200 p-3', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, 'data-community-advisor-response': true },
                 h('div', { className: 'flex items-center gap-2 mb-1' },
                   h('span', { className: 'text-[0.6875rem] font-bold text-emerald-700' }, __alloT('stem.companionplanting.garden_advisor', '\uD83E\uDDD1\u200D\uD83C\uDF3E Garden Advisor')),
-                  h('button', { onClick: function() { cgUpd({ advisorResponse: null }); }, className: 'transition-colors ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-[0.6875rem] text-slate-600 hover:bg-white hover:text-slate-900', 'aria-label': __alloT('stem.companionplanting.a11y_dismiss_garden_advisor_response', 'Dismiss garden advisor response') }, '\u2715')
+                  h('button', { type: 'button', onClick: function() { cgUpd({ advisorResponse: null }); }, className: 'transition-colors motion-reduce:transition-none ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-[0.6875rem] text-slate-600 hover:bg-white hover:text-slate-900', 'aria-label': __alloT('stem.companionplanting.a11y_dismiss_garden_advisor_response', 'Dismiss garden advisor response') }, '\u2715')
                 ),
                 h('p', { className: 'text-[0.6875rem] text-slate-600 leading-relaxed whitespace-pre-line' }, cgAdvisorResponse)
               ),
@@ -12457,10 +12457,10 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               h('section', { className: 'overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50 shadow-sm', 'data-community-garden-passport': true, 'data-focus-stages': 'explore', 'aria-labelledby': 'community-passport-title' },
                 h('div', { className: 'flex flex-wrap items-start justify-between gap-3 border-b border-amber-100 p-3 sm:p-4' },
                   h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.16em] text-amber-700' }, 'Long-term progress'), h('h3', { id: 'community-passport-title', className: 'text-base font-black text-slate-900' }, 'Garden Passport'), h('p', { className: 'mt-0.5 text-[0.6875rem] text-slate-600' }, 'Collect stamps by growing, observing, and caring across seasons.')),
-                  h('div', { className: 'flex items-center gap-2' }, h('div', { className: 'rounded-xl bg-white px-3 py-2 text-center shadow-sm' }, h('div', { className: 'text-lg font-black text-amber-800' }, earnedAchievementCount + '/' + CG_ACHIEVEMENTS.length), h('div', { className: 'text-[0.5625rem] font-bold uppercase text-slate-600' }, 'stamps earned')), h('button', { onClick: function() { cgUpd({ showAllAchievements: !cg.showAllAchievements }); }, 'aria-expanded': !!cg.showAllAchievements, className: 'min-h-[40px] rounded-xl border border-amber-200 bg-white px-3 py-2 text-[0.625rem] font-black text-amber-800 shadow-sm hover:bg-amber-50' }, cg.showAllAchievements ? 'Show fewer' : 'Show all ' + CG_ACHIEVEMENTS.length))
+                  h('div', { className: 'flex items-center gap-2' }, h('div', { className: 'rounded-xl bg-white px-3 py-2 text-center shadow-sm' }, h('div', { className: 'text-lg font-black text-amber-800' }, earnedAchievementCount + '/' + CG_ACHIEVEMENTS.length), h('div', { className: 'text-[0.5625rem] font-bold uppercase text-slate-600' }, 'stamps earned')), h('button', { type: 'button', onClick: function() { cgUpd({ showAllAchievements: !cg.showAllAchievements }); }, 'aria-expanded': !!cg.showAllAchievements, className: 'min-h-[40px] rounded-xl border border-amber-200 bg-white px-3 py-2 text-[0.625rem] font-black text-amber-800 shadow-sm hover:bg-amber-50' }, cg.showAllAchievements ? 'Show fewer' : 'Show all ' + CG_ACHIEVEMENTS.length))
                 ),
-                h('div', { className: 'px-3 pt-3 sm:px-4' }, h('div', { className: 'mb-1 flex justify-between text-[0.5625rem] font-bold uppercase tracking-wide text-slate-600' }, h('span', null, 'Passport progress'), h('span', null, achievementProgress + '%')), h('div', { className: 'h-2 overflow-hidden rounded-full bg-amber-100', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_garden_passport_progress', 'Garden passport progress'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': achievementProgress }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all', style: { width: achievementProgress + '%' } }))),
-                h('div', { className: 'grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 sm:p-4 lg:grid-cols-6' }, visibleAchievementCards.map(function(card) { var ach = card.achievement; return h('article', { key: ach.id, 'data-achievement-status': card.earned ? 'earned' : 'locked', className: 'relative flex min-h-[132px] flex-col rounded-xl border p-3 text-center transition-all ' + (card.earned ? 'border-amber-300 bg-gradient-to-br from-yellow-100 to-amber-100 shadow-md' : 'border-slate-200 bg-white') },
+                h('div', { className: 'px-3 pt-3 sm:px-4' }, h('div', { className: 'mb-1 flex justify-between text-[0.5625rem] font-bold uppercase tracking-wide text-slate-600' }, h('span', null, 'Passport progress'), h('span', null, achievementProgress + '%')), h('div', { className: 'h-2 overflow-hidden rounded-full bg-amber-100', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_garden_passport_progress', 'Garden passport progress'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': achievementProgress }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all motion-reduce:transition-none', style: { width: achievementProgress + '%' } }))),
+                h('div', { className: 'grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 sm:p-4 lg:grid-cols-6' }, visibleAchievementCards.map(function(card) { var ach = card.achievement; return h('article', { key: ach.id, 'data-achievement-status': card.earned ? 'earned' : 'locked', className: 'relative flex min-h-[132px] flex-col rounded-xl border p-3 text-center transition-all motion-reduce:transition-none ' + (card.earned ? 'border-amber-300 bg-gradient-to-br from-yellow-100 to-amber-100 shadow-md' : 'border-slate-200 bg-white') },
                   h('span', { className: 'absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-[0.5rem] font-black ' + (card.earned ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600') }, card.earned ? 'Earned' : 'Locked'),
                   h('span', { className: 'mx-auto flex h-11 w-11 items-center justify-center rounded-full text-2xl ' + (card.earned ? 'bg-white shadow-sm' : 'bg-slate-100 grayscale opacity-45'), 'aria-hidden': true }, ach.emoji),
                   h('div', { className: 'mt-2 text-[0.6875rem] font-black leading-snug ' + (card.earned ? 'text-amber-950' : 'text-slate-700') }, ach.label),
@@ -12514,7 +12514,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               React.createElement('div', { className: 'cp-hero-deck' },
                 React.createElement('div', { className: 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between' },
                   React.createElement('div', { className: 'flex items-center gap-3 min-w-0' },
-                    React.createElement('button', { onClick: function () { setStemLabTool(null); }, className: 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors focus:ring-2 focus:ring-emerald-300 focus:outline-none', 'aria-label': __alloT('stem.companionplanting.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: 'text-emerald-100' })),
+                    React.createElement('button', { type: 'button', onClick: function () { setStemLabTool(null); }, className: 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-emerald-300 focus:outline-none', 'aria-label': __alloT('stem.companionplanting.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: 'text-emerald-100' })),
                     renderAgroEmblem(),
                     React.createElement('div', { className: 'min-w-0' },
                       React.createElement('div', { className: 'flex flex-wrap items-center gap-2' },
@@ -12523,8 +12523,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       ),
                       React.createElement('p', { className: 'text-xs text-emerald-100' }, __alloT('stem.companionplanting.plan_plant_and_manage_a_diverse_garden', 'Plan, plant, and manage a diverse garden ecosystem')))),
                   React.createElement('div', { className: 'grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto' },
-                    React.createElement('button', { onClick: function() { upd('gardenMode', 'sisters'); }, className: 'min-h-[44px] transition-colors px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 hover:bg-emerald-50' }, __alloT('stem.companionplanting.three_sisters_2', '🌽 Three Sisters')),
-                    React.createElement('button', { className: 'min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 text-white border border-emerald-300/40' }, __alloT('stem.companionplanting.community_garden', '🏡 Community Garden')))),
+                    React.createElement('button', { type: 'button', onClick: function() { upd('gardenMode', 'sisters'); }, className: 'min-h-[44px] transition-colors motion-reduce:transition-none px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 hover:bg-emerald-50' }, __alloT('stem.companionplanting.three_sisters_2', '🌽 Three Sisters')),
+                    React.createElement('button', { type: 'button', className: 'min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 text-white border border-emerald-300/40' }, __alloT('stem.companionplanting.community_garden', '🏡 Community Garden')))),
                 React.createElement('div', { className: 'cp-telemetry-strip' },
                   React.createElement('span', { className: 'cp-telemetry-pill' }, '\uD83C\uDF31 ' + __alloT('stem.companionplanting.telemetry_plots', 'Planted Plots: ') + cgPlantedCount + ' / 16'),
                   React.createElement('span', { className: 'cp-telemetry-pill' }, '\uD83C\uDF24\uFE0F ' + __alloT('stem.companionplanting.telemetry_season', 'Season: ') + (cg.season || 'Spring')),
@@ -12550,11 +12550,11 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 React.createElement("div", { className: "flex items-center gap-3 min-w-0" },
 
-                  React.createElement("button", {
+                  React.createElement("button", { type: 'button',
 
                     onClick: function () { setStemLabTool(null); },
 
-                    className: "min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors focus:ring-2 focus:ring-emerald-300 focus:outline-none", "aria-label": __alloT('stem.companionplanting.back_to_tools_2', "Back to tools")
+                    className: "min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-emerald-300 focus:outline-none", "aria-label": __alloT('stem.companionplanting.back_to_tools_2', "Back to tools")
 
                   }, React.createElement(ArrowLeft, { size: 18, className: "text-emerald-100" })),
 
@@ -12575,12 +12575,12 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 React.createElement("div", { className: "grid grid-cols-2 gap-2 w-full sm:flex sm:flex-wrap sm:w-auto sm:items-center" },
 
-                  React.createElement("button", {
+                  React.createElement("button", { type: 'button',
                     onClick: function () { upd('gardenMode', 'community'); },
-                    className: "min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all bg-emerald-100 text-emerald-900 hover:bg-emerald-200 border border-emerald-600"
+                    className: "min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all motion-reduce:transition-none bg-emerald-100 text-emerald-900 hover:bg-emerald-200 border border-emerald-600"
                   }, __alloT('stem.companionplanting.community_garden_2', "🏡 Community Garden")),
 
-                  React.createElement("button", {
+                  React.createElement("button", { type: 'button',
                     onClick: function () {
                       upd('gardenMode', 'community');
                       cgUpd({ playView: 'workshop' });
@@ -12591,29 +12591,29 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     "data-experiment-entry": true
                   }, __alloT('stem.companionplanting.experiment_entry', 'Experiment bench')),
 
-                  React.createElement("button", {
+                  React.createElement("button", { type: 'button',
 
                     onClick: function () { upd('gardenWorkspace', 'reference'); upd('showCulture', !showCulture); },
 
-                    className: "min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all " + (showCulture ? 'bg-amber-100 text-amber-900 border border-amber-600' : 'bg-slate-100 text-slate-800 hover:bg-amber-50'),
+                    className: "min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all motion-reduce:transition-none " + (showCulture ? 'bg-amber-100 text-amber-900 border border-amber-600' : 'bg-slate-100 text-slate-800 hover:bg-amber-50'),
 
                     title: __alloT('stem.companionplanting.cultural_context', "Cultural context")
 
                   }, __alloT('stem.companionplanting.origins', "📜 Origins")),
 
-                  React.createElement("button", { "aria-label": __alloT('stem.companionplanting.compare', "Compare"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.compare', "Compare"),
 
                     onClick: function () { upd('gardenWorkspace', 'operate'); upd('compareMode', !compareMode); },
 
-                    className: "min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all " + (compareMode ? 'bg-blue-100 text-blue-900 border border-blue-600' : 'bg-slate-100 text-slate-800 hover:bg-blue-50')
+                    className: "min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all motion-reduce:transition-none " + (compareMode ? 'bg-blue-100 text-blue-900 border border-blue-600' : 'bg-slate-100 text-slate-800 hover:bg-blue-50')
 
                   }, __alloT('stem.companionplanting.compare_2', "🔬 Compare")),
 
-                  React.createElement("button", { "aria-label": __alloT('stem.companionplanting.soil_science', "Soil Science"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.soil_science', "Soil Science"),
 
                     onClick: function () { upd('gardenWorkspace', 'operate'); upd('showSoilDetail', !showSoilDetail); },
 
-                    className: "min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all " + (showSoilDetail ? 'bg-emerald-100 text-emerald-900 border border-emerald-600' : 'bg-slate-100 text-slate-800 hover:bg-emerald-50')
+                    className: "min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all motion-reduce:transition-none " + (showSoilDetail ? 'bg-emerald-100 text-emerald-900 border border-emerald-600' : 'bg-slate-100 text-slate-800 hover:bg-emerald-50')
 
                   }, __alloT('stem.companionplanting.soil_science_2', "🧪 Soil Science"))
 
@@ -12685,7 +12685,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 React.createElement("div", null,
                   React.createElement("div", { className: "mb-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-lime-200" }, "Interactive ecology mission"),
                   React.createElement("div", { className: "flex items-end justify-between gap-3" }, React.createElement("h4", { className: "text-xl font-black" }, phase === 'plant' ? "Build the living system" : phase === 'grow' ? "Steward the ecosystem" : "Gather evidence & harvest"), React.createElement("span", { className: "text-xs font-black text-lime-200" }, gardenProgress + "%")),
-                  React.createElement("div", { className: "mt-3 h-2 overflow-hidden rounded-full bg-black/25", role: "progressbar", "aria-label": __alloT('stem.companionplanting.a11y_season_mission_progress', 'Season mission progress'), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": gardenProgress }, React.createElement("div", { className: "h-full rounded-full bg-gradient-to-r from-lime-300 to-emerald-300 transition-all", style: { width: gardenProgress + "%" } })),
+                  React.createElement("div", { className: "mt-3 h-2 overflow-hidden rounded-full bg-black/25", role: "progressbar", "aria-label": __alloT('stem.companionplanting.a11y_season_mission_progress', 'Season mission progress'), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": gardenProgress }, React.createElement("div", { className: "h-full rounded-full bg-gradient-to-r from-lime-300 to-emerald-300 transition-all motion-reduce:transition-none", style: { width: gardenProgress + "%" } })),
                   React.createElement("div", { className: "mt-3 flex items-center gap-2" }, missionSteps.map(function(step,index){ return React.createElement("div", { key: step.label, className: "flex min-w-0 flex-1 items-center gap-1.5 text-[0.625rem] font-bold " + (step.active ? "text-white" : step.complete ? "text-lime-200" : "text-emerald-200/80") }, React.createElement("span", { className: "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border " + (step.complete ? "border-lime-300 bg-lime-300 text-emerald-950" : step.active ? "border-white bg-white/15" : "border-white/20"), "aria-hidden": true }, step.complete ? "\u2713" : index + 1), React.createElement("span", { className: "truncate" }, step.label)); }))
                 ),
                 React.createElement("div", { className: "relative rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm md:min-w-[230px]" }, React.createElement("div", { className: "text-[0.625rem] font-black uppercase tracking-wider text-emerald-200" }, "Recommended next"), React.createElement("div", { className: "mt-1 text-sm font-black" }, nextGardenMove), React.createElement("div", { className: "mt-1 text-[0.6875rem] text-emerald-100" }, seasonName + " | Day " + dayInSeason + " of 30"))
@@ -12737,14 +12737,14 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                         { key: 'beansPlanted', name: 'Beans', role: 'Nitrogen fixer', active: beansPlanted, color: '#166534' },
                         { key: 'squashPlanted', name: 'Squash', role: 'Living mulch', active: squashPlanted, color: '#9a3412' }
                       ].map(function(sister) {
-                        return React.createElement("button", {
+                        return React.createElement("button", { type: 'button',
                           key: sister.name,
                           onClick: function() {
                             if (phase !== 'plant') return;
                             upd(sister.key, !sister.active);
                           },
                           disabled: phase !== 'plant',
-                          className: "rounded-lg border p-3 text-left transition-all " + (sister.active ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200 hover:border-emerald-300') + (phase !== 'plant' ? ' cursor-default' : '')
+                          className: "rounded-lg border p-3 text-left transition-all motion-reduce:transition-none " + (sister.active ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200 hover:border-emerald-300') + (phase !== 'plant' ? ' cursor-default' : '')
                         },
                           React.createElement("div", { className: "flex items-center justify-between gap-2" },
                             React.createElement("span", { className: "text-sm font-black", style: { color: cpReadableInk(sister.color) } }, sister.name),
@@ -12773,12 +12773,12 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   React.createElement("div", { className: "grid grid-cols-2 gap-2 lg:grid-cols-1", role: "tablist", "aria-label": __alloT('stem.companionplanting.a11y_garden_workspaces', 'Garden workspaces'), "data-companion-workspaces": true },
                     workspaceTabs.map(function(tab) {
                       var active = gardenWorkspace === tab.id;
-                      return React.createElement("button", {
+                      return React.createElement("button", { type: 'button',
                         key: tab.id,
                         role: "tab",
                         "aria-selected": active,
                         onClick: function() { upd('gardenWorkspace', tab.id); },
-                        className: "rounded-lg border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm " + (active ? 'text-slate-900 shadow-sm ring-1 ring-white' : 'text-slate-700'),
+                        className: "rounded-lg border p-3 text-left transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-sm " + (active ? 'text-slate-900 shadow-sm ring-1 ring-white' : 'text-slate-700'),
                         style: { borderColor: active ? tab.accent : tab.border, background: active ? tab.soft : '#ffffff' }
                       },
                         React.createElement("div", { className: "flex items-center justify-between gap-2" },
@@ -12829,10 +12829,10 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   ),
                   React.createElement("div", { className: "grid gap-2 sm:grid-cols-3 lg:grid-cols-1" },
                     activeWorkspaceActions.map(function(action) {
-                      return React.createElement("button", {
+                      return React.createElement("button", { type: 'button',
                         key: action.label,
                         onClick: action.onClick,
-                        className: "min-w-0 rounded-lg border bg-white p-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm",
+                        className: "min-w-0 rounded-lg border bg-white p-2.5 text-left transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-sm",
                         style: { borderColor: activeWorkspace.border }
                       },
                         React.createElement("div", { className: "truncate text-xs font-black text-slate-900" }, action.label),
@@ -12878,15 +12878,15 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 React.createElement("span", { className: "text-[0.6875rem] font-bold text-amber-600" }, __alloT('stem.companionplanting.learn_more', "Learn more:")),
 
-                React.createElement("a", { href: "https://www.haudenosauneeconfederacy.com/", target: "_blank", rel: "noopener noreferrer", className: "inline-flex items-center min-h-[44px] min-w-[44px] px-2 rounded-lg transition-colors text-xs text-amber-700 underline hover:text-amber-900" }, __alloT('stem.companionplanting.haudenosaunee_confederacy', "Haudenosaunee Confederacy")),
+                React.createElement("a", { href: "https://www.haudenosauneeconfederacy.com/", target: "_blank", rel: "noopener noreferrer", className: "inline-flex items-center min-h-[44px] min-w-[44px] px-2 rounded-lg transition-colors motion-reduce:transition-none text-xs text-amber-700 underline hover:text-amber-900" }, __alloT('stem.companionplanting.haudenosaunee_confederacy', "Haudenosaunee Confederacy")),
 
                 React.createElement("span", { className: "text-[0.6875rem] text-amber-400" }, "•"),
 
-                React.createElement("a", { href: "https://americanindian.si.edu/", target: "_blank", rel: "noopener noreferrer", className: "inline-flex items-center min-h-[44px] min-w-[44px] px-2 rounded-lg transition-colors text-xs text-amber-700 underline hover:text-amber-900" }, __alloT('stem.companionplanting.smithsonian_nmai', "Smithsonian NMAI")),
+                React.createElement("a", { href: "https://americanindian.si.edu/", target: "_blank", rel: "noopener noreferrer", className: "inline-flex items-center min-h-[44px] min-w-[44px] px-2 rounded-lg transition-colors motion-reduce:transition-none text-xs text-amber-700 underline hover:text-amber-900" }, __alloT('stem.companionplanting.smithsonian_nmai', "Smithsonian NMAI")),
 
                 React.createElement("span", { className: "text-[0.6875rem] text-amber-400" }, "•"),
 
-                React.createElement("a", { href: "https://www.usda.gov/media/blog/2021/11/02/three-sisters-and-more-indigenous-food-systems", target: "_blank", rel: "noopener noreferrer", className: "inline-flex items-center min-h-[44px] min-w-[44px] px-2 rounded-lg transition-colors text-xs text-amber-700 underline hover:text-amber-900" }, __alloT('stem.companionplanting.usda_three_sisters', "USDA: Three Sisters"))
+                React.createElement("a", { href: "https://www.usda.gov/media/blog/2021/11/02/three-sisters-and-more-indigenous-food-systems", target: "_blank", rel: "noopener noreferrer", className: "inline-flex items-center min-h-[44px] min-w-[44px] px-2 rounded-lg transition-colors motion-reduce:transition-none text-xs text-amber-700 underline hover:text-amber-900" }, __alloT('stem.companionplanting.usda_three_sisters', "USDA: Three Sisters"))
 
               )
 
@@ -13046,9 +13046,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 React.createElement("h4", { className: "text-sm font-bold text-indigo-900 flex items-center gap-2" }, eventPopup.emoji + ' ' + eventPopup.title),
 
-                React.createElement("button", { onClick: function () { upd('eventPopup', null); },
+                React.createElement("button", { type: 'button', onClick: function () { upd('eventPopup', null); },
 
-                  className: "transition-colors text-indigo-400 hover:text-indigo-700 text-lg font-bold"
+                  className: "transition-colors motion-reduce:transition-none text-indigo-400 hover:text-indigo-700 text-lg font-bold"
 
                 }, "✕")
 
@@ -13078,7 +13078,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                   React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase px-1" }, "Plant:"),
 
-                  React.createElement("button", { "aria-label": __alloT('stem.companionplanting.corn_3', "Corn"), "aria-pressed": !!cornPlanted,
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.corn_3', "Corn"), "aria-pressed": !!cornPlanted,
 
                     onClick: function () {
 
@@ -13092,11 +13092,11 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     },
 
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (cornPlanted ? 'bg-yellow-100 text-yellow-800 border border-yellow-600' : 'bg-slate-50 text-slate-600 hover:bg-yellow-50 border border-slate-400')
+                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (cornPlanted ? 'bg-yellow-100 text-yellow-800 border border-yellow-600' : 'bg-slate-50 text-slate-600 hover:bg-yellow-50 border border-slate-400')
 
                   }, "🌽 Corn" + (cornPlanted ? ' ✓' : '')),
 
-                  React.createElement("button", { "aria-label": __alloT('stem.companionplanting.beans_3', "Beans"), "aria-pressed": !!beansPlanted,
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.beans_3', "Beans"), "aria-pressed": !!beansPlanted,
 
                     onClick: function () {
 
@@ -13110,11 +13110,11 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     },
 
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (beansPlanted ? 'bg-green-100 text-green-800 border border-green-600' : 'bg-slate-50 text-slate-600 hover:bg-green-50 border border-slate-400')
+                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (beansPlanted ? 'bg-green-100 text-green-800 border border-green-600' : 'bg-slate-50 text-slate-600 hover:bg-green-50 border border-slate-400')
 
                   }, "🫘 Beans" + (beansPlanted ? ' ✓' : '')),
 
-                  React.createElement("button", { "aria-label": __alloT('stem.companionplanting.squash_3', "Squash"), "aria-pressed": !!squashPlanted,
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.squash_3', "Squash"), "aria-pressed": !!squashPlanted,
 
                     onClick: function () {
 
@@ -13128,17 +13128,17 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     },
 
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (squashPlanted ? 'bg-orange-100 text-orange-800 border border-orange-600' : 'bg-slate-50 text-slate-600 hover:bg-orange-50 border border-slate-400')
+                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (squashPlanted ? 'bg-orange-100 text-orange-800 border border-orange-600' : 'bg-slate-50 text-slate-600 hover:bg-orange-50 border border-slate-400')
 
                   }, "🎃 Squash" + (squashPlanted ? ' ✓' : ''))
 
                 ),
 
-                allPlanted && React.createElement("button", { "aria-label": __alloT('stem.companionplanting.a11y_grow', 'Grow!'),
+                allPlanted && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.a11y_grow', 'Grow!'),
 
                   onClick: function () { upd('phase', 'grow'); },
 
-                  className: "px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-700 to-green-700 text-white shadow-lg shadow-emerald-200 hover:from-emerald-700 hover:to-green-700 transition-all flex items-center gap-1.5"
+                  className: "px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-700 to-green-700 text-white shadow-lg shadow-emerald-200 hover:from-emerald-700 hover:to-green-700 transition-all motion-reduce:transition-none flex items-center gap-1.5"
 
                 }, __alloT('stem.companionplanting.grow', "▶ Grow!")),
 
@@ -13166,11 +13166,11 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     [1, 2, 5].map(function (s) {
 
-                      return React.createElement("button", { key: s,
+                      return React.createElement("button", { type: 'button', key: s,
 
                         onClick: function () { upd('growSpeed', s); },
 
-                        className: "px-2 py-0.5 rounded text-[0.6875rem] font-bold transition-all " + (growSpeed === s ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50')
+                        className: "px-2 py-0.5 rounded text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (growSpeed === s ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50')
 
                       }, s + '×');
 
@@ -13206,7 +13206,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     var pct = onCooldown ? Math.min(100, Math.round(((cd - day) / 5) * 100)) : 0;
 
-                    return React.createElement("button", { "aria-label": action.label + " garden action",
+                    return React.createElement("button", { type: 'button', "aria-label": action.label + " garden action",
 
                       key: action.id,
 
@@ -13256,7 +13256,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                       },
 
-                      className: "relative px-3 py-2 rounded-xl text-xs font-bold transition-all border " + (
+                      className: "relative px-3 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none border " + (
 
                         onCooldown
 
@@ -13306,7 +13306,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                       React.createElement("div", { className: "w-full h-2 bg-slate-200 rounded-full overflow-hidden" },
 
-                        React.createElement("div", { className: "h-full rounded-full transition-all duration-700", style: { width: Math.round(syn.val) + '%', background: 'linear-gradient(to right, ' + c.light + ', ' + c.dark + ')' } })
+                        React.createElement("div", { className: "h-full rounded-full transition-all motion-reduce:transition-none duration-700", style: { width: Math.round(syn.val) + '%', background: 'linear-gradient(to right, ' + c.light + ', ' + c.dark + ')' } })
 
                       ),
 
@@ -13380,7 +13380,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                         React.createElement("div", { className: "w-full h-2.5 rounded-full overflow-hidden", style: { background: crop.bgColor } },
 
-                          React.createElement("div", { className: "h-full rounded-full transition-all duration-700", style: { width: (crop.planted ? Math.round(pct) : 0) + '%', background: crop.color } })
+                          React.createElement("div", { className: "h-full rounded-full transition-all motion-reduce:transition-none duration-700", style: { width: (crop.planted ? Math.round(pct) : 0) + '%', background: crop.color } })
 
                         )
 
@@ -13438,7 +13438,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 ),
 
-                React.createElement("button", { "aria-label": __alloT('stem.companionplanting.harvest_and_start_next_season', "Harvest and start next season"),
+                React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.harvest_and_start_next_season', "Harvest and start next season"),
 
                   onClick: function () {
 
@@ -13484,7 +13484,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                   },
 
-                  className: "w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-700 to-yellow-700 text-white shadow-lg shadow-amber-200 hover:from-amber-700 hover:to-yellow-700 transition-all"
+                  className: "w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-700 to-yellow-700 text-white shadow-lg shadow-amber-200 hover:from-amber-700 hover:to-yellow-700 transition-all motion-reduce:transition-none"
 
                 }, __alloT('stem.companionplanting.harvest_start_next_season', "🌾 Harvest & Start Next Season →"))
 
@@ -13500,19 +13500,19 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
               React.createElement("div", { className: "flex-1" }),
 
-              React.createElement("button", { "aria-label": __alloT('stem.companionplanting.quiz', "Quiz"),
+              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.quiz', "Quiz"),
 
                 onClick: function () { upd('quizActive', !quizActive); upd('quizAnswer', ''); upd('quizFeedback', ''); },
 
-                className: "px-4 py-2 rounded-xl text-xs font-bold transition-all " + (quizActive ? 'bg-indigo-600 text-white shadow-lg' : 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100')
+                className: "px-4 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + (quizActive ? 'bg-indigo-600 text-white shadow-lg' : 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100')
 
               }, __alloT('stem.companionplanting.quiz_2', "🧠 Quiz")),
 
-              React.createElement("button", { "aria-label": __alloT('stem.companionplanting.science_2', "Science"),
+              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.science_2', "Science"),
 
                 onClick: function () { upd('showSciencePanel', !showSciencePanel); },
 
-                className: "px-4 py-2 rounded-xl text-xs font-bold transition-all " + (showSciencePanel ? 'bg-emerald-700 text-white shadow-lg' : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100')
+                className: "px-4 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + (showSciencePanel ? 'bg-emerald-700 text-white shadow-lg' : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100')
 
               }, __alloT('stem.companionplanting.science_3', "\uD83D\uDCDA Science"))
 
@@ -13664,7 +13664,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                   var showResult = quizAnswer !== '';
 
-                  return React.createElement("button", { "aria-label": __alloFill(__alloT('stem.companionplanting.a11y_select_answer', 'Select answer: {value1}'), { value1: opt }),
+                  return React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.companionplanting.a11y_select_answer', 'Select answer: {value1}'), { value1: opt }),
 
                     key: opt,
 
@@ -13696,7 +13696,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     },
 
-                    className: "px-4 py-2 rounded-xl text-xs font-bold transition-all border " + (
+                    className: "px-4 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none border " + (
 
                       showResult && isCorrect ? 'bg-green-100 text-green-800 border-green-400' :
 
@@ -13714,9 +13714,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
               quizFeedback && React.createElement("div", { className: "text-xs leading-relaxed p-3 rounded-lg " + (quizAnswer === currentQuiz.correct ? 'bg-green-100 text-green-800' : 'bg-red-50 text-red-700') }, quizFeedback),
 
-              quizFeedback && React.createElement("button", { onClick: function () { upd('quizQ', (quizQ + 1)); upd('quizAnswer', ''); upd('quizFeedback', ''); },
+              quizFeedback && React.createElement("button", { type: 'button', onClick: function () { upd('quizQ', (quizQ + 1)); upd('quizAnswer', ''); upd('quizFeedback', ''); },
 
-                className: "px-4 py-2 text-xs font-bold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all"
+                className: "px-4 py-2 text-xs font-bold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all motion-reduce:transition-none"
 
               }, quizQ + 1 < quizzes.length ? "Next Question →" : "🔄 Restart Quiz"),
 
@@ -13738,8 +13738,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-green-800" }, __alloT('stem.companionplanting.sustainable_farming_industrial_vs_rege', "\u2696\uFE0F Sustainable Farming: Industrial vs Regenerative")),
-                React.createElement("button", { onClick: function() { upd('showFarmCompare', !d.showFarmCompare); }, 'aria-expanded': !!d.showFarmCompare,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-green-700 hover:text-green-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showFarmCompare', !d.showFarmCompare); }, 'aria-expanded': !!d.showFarmCompare,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-green-700 hover:text-green-800 font-bold"
                 }, d.showFarmCompare ? 'Hide' : 'Compare \u2192')
               ),
               d.showFarmCompare && React.createElement("div", null,
@@ -13748,9 +13748,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 React.createElement("div", { className: "flex gap-1 mb-3" },
                   FARMING_SYSTEMS.map(function(sys) {
                     var isActive = (d.farmSystemIdx || 'industrial') === sys.id;
-                    return React.createElement("button", { key: sys.id,
+                    return React.createElement("button", { type: 'button', key: sys.id,
                       onClick: function() { upd('farmSystemIdx', sys.id); },
-                      className: "flex-1 py-2 px-2 rounded-xl border-2 text-center transition-all " + (isActive ? 'scale-105 shadow-md' : 'hover:scale-[1.02]'),
+                      className: "flex-1 py-2 px-2 rounded-xl border-2 text-center transition-all motion-reduce:transition-none " + (isActive ? 'scale-105 shadow-md' : 'hover:scale-[1.02]'),
                       style: { borderColor: isActive ? sys.color : sys.color + '30', background: isActive ? sys.color + '10' : '#fff' }
                     },
                       React.createElement("div", { className: "text-xl" }, sys.icon),
@@ -13809,8 +13809,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-blue-800" }, __alloT('stem.companionplanting.food_miles_does_local_matter', "\uD83D\uDE9A Food Miles: Does Local Matter?")),
-                React.createElement("button", { onClick: function() { upd('showFoodMiles', !d.showFoodMiles); }, 'aria-expanded': !!d.showFoodMiles,
-                  className: "min-h-[44px] px-2 transition-colors text-[0.75rem] text-blue-700 hover:text-blue-900 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showFoodMiles', !d.showFoodMiles); }, 'aria-expanded': !!d.showFoodMiles,
+                  className: "min-h-[44px] px-2 transition-colors motion-reduce:transition-none text-[0.75rem] text-blue-700 hover:text-blue-900 font-bold"
                 }, d.showFoodMiles ? 'Hide' : 'Predict \u2192')
               ),
               d.showFoodMiles && (function() {
@@ -13821,7 +13821,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   React.createElement("div", { role: 'group', 'aria-labelledby': 'cp-food-miles-question', className: "flex flex-wrap gap-2 mb-2" },
                     FOOD_MILES_PREDICTIONS.map(function(option) {
                       var chosen = pick && pick.id === option.id;
-                      return React.createElement("button", { key: option.id, 'data-food-miles-choice': option.id, 'aria-pressed': chosen, disabled: !!pick,
+                      return React.createElement("button", { type: 'button', key: option.id, 'data-food-miles-choice': option.id, 'aria-pressed': chosen, disabled: !!pick,
                         onClick: function() {
                           // XP only for the first prediction, and only when it matches the cited evidence ("Predict again" cannot farm it).
                           var patch = { foodMilesPrediction: option.id };
@@ -13840,7 +13840,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     React.createElement("p", null, pick.why),
                     React.createElement("p", { className: "mt-1" }, __alloT('stem.companionplanting.food_miles_air_note', "Very little food flies by airplane, but flying puts out about 50 times more carbon than a ship for the same load. Fragile foods like berries and green beans are the ones most often flown.")),
                     React.createElement("p", { className: "mt-1" }, __alloT('stem.companionplanting.food_miles_garden_note', "So why grow food? Fresh taste, and learning how food really grows.")),
-                    React.createElement("button", { onClick: function() { upd('foodMilesPrediction', null); }, className: "mt-2 min-h-[44px] rounded-lg border border-current px-3 text-[0.75rem] font-bold" }, __alloT('stem.companionplanting.food_miles_try_again', "Predict again"))
+                    React.createElement("button", { type: 'button', onClick: function() { upd('foodMilesPrediction', null); }, className: "mt-2 min-h-[44px] rounded-lg border border-current px-3 text-[0.75rem] font-bold" }, __alloT('stem.companionplanting.food_miles_try_again', "Predict again"))
                   ),
                   React.createElement("div", { className: "mt-2 grid grid-cols-2 gap-1" },
                     FOOD_MILES.map(function(food, fi) {
@@ -13862,8 +13862,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-cyan-800" }, __alloT('stem.companionplanting.water_footprint_of_food', "\uD83D\uDCA7 Water Footprint of Food")),
-                React.createElement("button", { onClick: function() { upd('showWaterFoot', !d.showWaterFoot); }, 'aria-expanded': !!d.showWaterFoot,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-cyan-700 hover:text-cyan-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showWaterFoot', !d.showWaterFoot); }, 'aria-expanded': !!d.showWaterFoot,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-cyan-700 hover:text-cyan-800 font-bold"
                 }, d.showWaterFoot ? 'Hide' : 'View \u2192')
               ),
               d.showWaterFoot && React.createElement("div", null,
@@ -13876,7 +13876,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       React.createElement("span", { className: "text-sm w-5 text-center" }, crop.icon),
                       React.createElement("span", { className: "text-[0.6875rem] w-20 font-bold text-slate-600 truncate" }, crop.crop),
                       React.createElement("div", { className: "flex-1 h-3 rounded-full bg-slate-100 overflow-hidden" },
-                        React.createElement("div", { className: "h-full rounded-full transition-all", style: { width: pct + '%', background: crop.color } })
+                        React.createElement("div", { className: "h-full rounded-full transition-all motion-reduce:transition-none", style: { width: pct + '%', background: crop.color } })
                       ),
                       React.createElement("span", { className: "text-[0.75rem] font-bold w-28 shrink-0 text-right whitespace-nowrap", style: { color: cpReadableInk(crop.color) } }, crop.gallons.toLocaleString() + ' gal/' + crop.unit.split(' ')[1])
                     );
@@ -13893,8 +13893,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-violet-800" }, __alloT('stem.companionplanting.12_permaculture_principles', "\uD83C\uDF00 12 Permaculture Principles")),
-                React.createElement("button", { onClick: function() { upd('showPermaculture', !d.showPermaculture); }, 'aria-expanded': !!d.showPermaculture,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-violet-600 hover:text-violet-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showPermaculture', !d.showPermaculture); }, 'aria-expanded': !!d.showPermaculture,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-violet-600 hover:text-violet-800 font-bold"
                 }, d.showPermaculture ? 'Hide' : 'Explore \u2192')
               ),
               d.showPermaculture && React.createElement("div", { className: "grid grid-cols-3 gap-1.5 max-h-64 overflow-y-auto" },
@@ -13902,7 +13902,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   var isActive = d.permIdx === pi;
                   return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },  key: pi,
                     onClick: function() { upd('permIdx', isActive ? null : pi); },
-                    className: "cursor-pointer rounded-xl p-2 border transition-all text-center " + (isActive ? 'bg-violet-100 border-violet-400 col-span-3' : 'bg-white border-violet-100 hover:border-violet-300')
+                    className: "cursor-pointer rounded-xl p-2 border transition-all motion-reduce:transition-none text-center " + (isActive ? 'bg-violet-100 border-violet-400 col-span-3' : 'bg-white border-violet-100 hover:border-violet-300')
                   },
                     React.createElement("div", { className: "text-lg" }, p.icon),
                     React.createElement("div", { className: "text-[0.6875rem] font-black text-violet-700" }, '#' + p.num + ' ' + p.name),
@@ -13921,8 +13921,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-emerald-800" }, __alloT('stem.companionplanting.regenerative_practices', "\uD83C\uDF31 Regenerative Practices")),
-                React.createElement("button", { onClick: function() { upd('showRegen', !d.showRegen); }, 'aria-expanded': !!d.showRegen,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-emerald-700 hover:text-emerald-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showRegen', !d.showRegen); }, 'aria-expanded': !!d.showRegen,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-emerald-700 hover:text-emerald-800 font-bold"
                 }, d.showRegen ? 'Hide' : 'Learn \u2192')
               ),
               d.showRegen && React.createElement("div", { className: "space-y-1.5 max-h-56 overflow-y-auto" },
@@ -13931,7 +13931,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   var diffColor = practice.difficulty === 'Easy' ? 'bg-green-100 text-green-700' : practice.difficulty === 'Medium' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700';
                   return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },  key: pi,
                     onClick: function() { upd('regenIdx', isActive ? null : pi); },
-                    className: "cursor-pointer rounded-xl p-2 border transition-all " + (isActive ? 'bg-emerald-50 border-emerald-300 shadow-sm' : 'bg-white border-emerald-100 hover:border-emerald-300')
+                    className: "cursor-pointer rounded-xl p-2 border transition-all motion-reduce:transition-none " + (isActive ? 'bg-emerald-50 border-emerald-300 shadow-sm' : 'bg-white border-emerald-100 hover:border-emerald-300')
                   },
                     React.createElement("div", { className: "flex items-center gap-1.5" },
                       React.createElement("span", { className: "text-lg" }, practice.icon),
@@ -13972,10 +13972,10 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     sc.options.map(function(opt, oi) {
                       var isSelected = gardenScenarioAnswer === oi;
                       var isRight = oi === sc.correct;
-                      var cls = !answered ? 'transition-colors border-rose-100 bg-white hover:border-rose-400 cursor-pointer' :
+                      var cls = !answered ? 'transition-colors motion-reduce:transition-none border-rose-100 bg-white hover:border-rose-400 cursor-pointer' :
                         isRight ? 'border-green-400 bg-green-50' :
                         isSelected && !isRight ? 'border-red-400 bg-red-50' : 'border-slate-200 bg-white opacity-40';
-                      return React.createElement("button", { key: oi,
+                      return React.createElement("button", { type: 'button', key: oi,
                         onClick: function() {
                           if (answered) return;
                           upd('gardenScenarioAnswer', oi);
@@ -13991,7 +13991,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                             if (addToast) addToast('\u274C Read the explanation!', 'info');
                           }
                         },
-                        className: "w-full text-left p-2.5 rounded-xl border-2 text-xs transition-all " + cls,
+                        className: "w-full text-left p-2.5 rounded-xl border-2 text-xs transition-all motion-reduce:transition-none " + cls,
                         disabled: answered
                       },
                         React.createElement("span", { className: "font-bold mr-1 " + (answered && isRight ? 'text-green-600' : answered && isSelected ? 'text-red-500' : 'text-slate-700') }, String.fromCharCode(65 + oi) + '.'),
@@ -14006,7 +14006,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     React.createElement("div", { className: "rounded-xl p-2 text-[0.6875rem] bg-indigo-50 border border-indigo-200 text-indigo-700" },
                       '\uD83D\uDCDA Concept: ' + sc.concept
                     ),
-                    React.createElement("button", { "aria-label": __alloT('stem.companionplanting.next_scenario', "Next Scenario"),
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.next_scenario', "Next Scenario"),
                       onClick: function() {
                         upd('gardenScenarioIdx', (gardenScenarioIdx + 1) % GARDEN_SCENARIOS.length);
                         upd('gardenScenarioAnswer', -1);
@@ -14028,9 +14028,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   React.createElement("div", { className: "text-[0.6875rem] font-bold text-indigo-700 uppercase tracking-wider" }, __alloT('stem.companionplanting.did_you_know', 'Did You Know?')),
                   React.createElement("div", { className: "text-[0.6875rem] text-indigo-800 leading-relaxed" }, GARDEN_FACTS[factIdx % GARDEN_FACTS.length])
                 ),
-                React.createElement("button", { "aria-label": __alloT('stem.companionplanting.next', "Next"),
+                React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.next', "Next"),
                   onClick: function() { upd('factIdx', (factIdx + 1) % GARDEN_FACTS.length); },
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-indigo-700 hover:text-indigo-800 font-bold"
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-indigo-700 hover:text-indigo-800 font-bold"
                 }, __alloT('stem.companionplanting.next_2', 'Next \u2192'))
               )
             ),
@@ -14041,14 +14041,14 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-teal-800" }, __alloT('stem.companionplanting.quick_reference_cards', "\uD83D\uDCCB Quick Reference Cards")),
-                React.createElement("button", { onClick: function() { upd('showGardenRef', !d.showGardenRef); }, 'aria-expanded': !!d.showGardenRef,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-teal-700 hover:text-teal-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showGardenRef', !d.showGardenRef); }, 'aria-expanded': !!d.showGardenRef,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-teal-700 hover:text-teal-800 font-bold"
                 }, d.showGardenRef ? 'Hide' : 'View \u2192')
               ),
               d.showGardenRef && React.createElement("div", { className: "grid grid-cols-2 gap-2" },
                 GARDEN_QUICK_REF.map(function(card, ci) {
                   return React.createElement("div", { key: ci,
-                    className: "rounded-xl p-2.5 border bg-white hover:shadow-sm transition-all hover:scale-[1.01]",
+                    className: "rounded-xl p-2.5 border bg-white hover:shadow-sm transition-all motion-reduce:transition-none hover:scale-[1.01]",
                     style: { borderColor: card.color + '40' }
                   },
                     React.createElement("div", { className: "flex items-center gap-1 mb-1" },
@@ -14068,8 +14068,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-blue-800" }, __alloT('stem.companionplanting.the_nitrogen_cycle', "\u267B\uFE0F The Nitrogen Cycle")),
-                React.createElement("button", { onClick: function() { upd('showNitrogen', !d.showNitrogen); }, 'aria-expanded': !!d.showNitrogen,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-blue-600 hover:text-blue-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showNitrogen', !d.showNitrogen); }, 'aria-expanded': !!d.showNitrogen,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-blue-600 hover:text-blue-800 font-bold"
                 }, d.showNitrogen ? 'Hide' : 'Explore \u2192')
               ),
               d.showNitrogen && React.createElement("div", null,
@@ -14078,8 +14078,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   NITROGEN_CYCLE.map(function(step, si) {
                     var isActive = (d.nitroCycleIdx || 0) === si;
                     return React.createElement("div", { key: si, className: "flex items-center" },
-                      React.createElement("button", { onClick: function() { upd('nitroCycleIdx', si); },
-                        className: "flex flex-col items-center px-2 py-1.5 rounded-xl border-2 transition-all " + (isActive ? 'scale-110 shadow-md' : 'hover:scale-105'),
+                      React.createElement("button", { type: 'button', onClick: function() { upd('nitroCycleIdx', si); },
+                        className: "flex flex-col items-center px-2 py-1.5 rounded-xl border-2 transition-all motion-reduce:transition-none " + (isActive ? 'scale-110 shadow-md' : 'hover:scale-105'),
                         style: { borderColor: isActive ? step.color : step.color + '30', background: isActive ? step.color + '10' : '#fff' }
                       },
                         React.createElement("span", { className: "text-lg" }, step.icon),
@@ -14106,9 +14106,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-amber-800" }, __alloT('stem.companionplanting.composting_guide', "\u267B\uFE0F Composting Guide")),
-                React.createElement("button", {
+                React.createElement("button", { type: 'button',
                   onClick: function() { upd('showCompost', !d.showCompost); }, 'aria-expanded': !!d.showCompost,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-amber-800 hover:text-amber-900 font-bold"
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-amber-800 hover:text-amber-900 font-bold"
                 }, d.showCompost ? 'Hide' : 'Learn \u2192')
               ),
               d.showCompost && React.createElement("div", null,
@@ -14144,8 +14144,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-emerald-800" }, __alloT('stem.companionplanting.seasonal_planting_calendar', "\uD83D\uDCC5 Seasonal Planting Calendar")),
-                React.createElement("button", { onClick: function() { upd('showCalendar', !d.showCalendar); }, 'aria-expanded': !!d.showCalendar,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-emerald-700 hover:text-emerald-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showCalendar', !d.showCalendar); }, 'aria-expanded': !!d.showCalendar,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-emerald-700 hover:text-emerald-800 font-bold"
                 }, d.showCalendar ? 'Hide' : 'Plan \u2192')
               ),
               d.showCalendar && React.createElement("div", { className: "space-y-1.5" },
@@ -14155,7 +14155,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   var isActive = d.calendarIdx === si;
                   return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },  key: si,
                     onClick: function() { upd('calendarIdx', isActive ? null : si); },
-                    className: "cursor-pointer rounded-xl p-2 border transition-all " + (isActive ? 'bg-emerald-50 border-emerald-300 shadow-sm' : 'bg-white border-emerald-100 hover:border-emerald-300')
+                    className: "cursor-pointer rounded-xl p-2 border transition-all motion-reduce:transition-none " + (isActive ? 'bg-emerald-50 border-emerald-300 shadow-sm' : 'bg-white border-emerald-100 hover:border-emerald-300')
                   },
                     React.createElement("div", { className: "flex items-center gap-2" },
                       React.createElement("span", { className: "text-lg" }, season.icon),
@@ -14182,8 +14182,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-purple-800" }, __alloT('stem.companionplanting.soil_ph_plant_preferences', "\u2696\uFE0F Soil pH & Plant Preferences")),
-                React.createElement("button", { onClick: function() { upd('showPH', !d.showPH); }, 'aria-expanded': !!d.showPH,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-purple-600 hover:text-purple-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showPH', !d.showPH); }, 'aria-expanded': !!d.showPH,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-purple-600 hover:text-purple-800 font-bold"
                 }, d.showPH ? 'Hide' : 'View \u2192')
               ),
               d.showPH && React.createElement("div", null,
@@ -14238,8 +14238,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-green-800" }, "\uD83C\uDF31 Companion Planting Guide (" + COMPANION_PAIRS.length + " pairs)"),
-                React.createElement("button", { onClick: function() { upd('showPairs', !d.showPairs); }, 'aria-expanded': !!d.showPairs,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-green-700 hover:text-green-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showPairs', !d.showPairs); }, 'aria-expanded': !!d.showPairs,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-green-700 hover:text-green-800 font-bold"
                 }, d.showPairs ? 'Hide' : 'Explore \u2192')
               ),
               d.showPairs && (function() {
@@ -14260,12 +14260,12 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   // Filter + mode
                   React.createElement("div", { className: "flex flex-wrap gap-1 mb-2" },
                     ['all', 'friend', 'enemy'].map(function(f) {
-                      return React.createElement("button", { key: f, 'aria-pressed': (d.pairFilter || 'all') === f,
+                      return React.createElement("button", { type: 'button', key: f, 'aria-pressed': (d.pairFilter || 'all') === f,
                         onClick: function() { upd('pairFilter', f); },
                         className: "min-h-[44px] px-3 rounded-full text-[0.75rem] font-bold " + ((d.pairFilter || 'all') === f ? 'bg-green-700 text-white' : 'bg-white text-green-800 border border-green-300')
                       }, f === 'all' ? 'All' : f === 'friend' ? '\u2705 Friends' : '\u274C Enemies');
                     }),
-                    React.createElement("button", { 'aria-pressed': guessMode, 'data-pair-guess-mode': true,
+                    React.createElement("button", { type: 'button', 'aria-pressed': guessMode, 'data-pair-guess-mode': true,
                       onClick: function() { upd('pairGuessMode', !guessMode); },
                       className: "min-h-[44px] px-3 rounded-full text-[0.75rem] font-bold ml-auto " + (guessMode ? 'bg-indigo-700 text-white' : 'bg-white text-indigo-800 border border-indigo-300')
                     }, guessMode ? '\uD83D\uDCD6 Show all' : '\uD83E\uDD14 Guess the evidence')
@@ -14287,7 +14287,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                         ),
                         hidden ? React.createElement("div", { role: 'group', 'aria-label': 'Guess the evidence for ' + pair.plant1 + ' and ' + pair.plant2, className: "mt-1 flex flex-wrap gap-1" },
                           ['tested', 'mixed', 'tradition'].map(function(level) {
-                            return React.createElement("button", { key: level, 'data-pair-guess': level,
+                            return React.createElement("button", { type: 'button', key: level, 'data-pair-guess': level,
                               onClick: function() {
                                 if (guesses[key]) return; // one saved guess per pair
                                 var next = Object.assign({}, guesses); next[key] = level; upd('pairGuesses', next);
@@ -14303,7 +14303,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                             guess && React.createElement("span", { className: "text-[0.75rem] font-bold " + (guess === pair.evidence ? 'text-emerald-800' : 'text-rose-800') }, guess === pair.evidence ? '\u2713 Your guess was right' : '\u2717 You guessed ' + EVIDENCE_META[guess].label)
                           ),
                           React.createElement("div", { className: "text-[0.75rem] text-slate-700 mt-0.5" }, pair.benefit),
-                          React.createElement("button", { 'aria-expanded': isActive, onClick: function() { upd('pairIdx', isActive ? null : key); }, className: "mt-1 min-h-[44px] text-[0.75rem] font-bold text-indigo-800 underline" }, isActive ? 'Hide the science' : 'Why? Show the science'),
+                          React.createElement("button", { type: 'button', 'aria-expanded': isActive, onClick: function() { upd('pairIdx', isActive ? null : key); }, className: "mt-1 min-h-[44px] text-[0.75rem] font-bold text-indigo-800 underline" }, isActive ? 'Hide the science' : 'Why? Show the science'),
                           isActive && React.createElement("div", { className: "mt-1 text-[0.75rem] text-indigo-900 bg-indigo-50 rounded p-1 border border-indigo-100" },
                             "\uD83D\uDD2C " + pair.science + ' ' + meta.blurb
                           )
@@ -14321,8 +14321,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-violet-800" }, __alloT('stem.companionplanting.plant_families_crop_rotation', "\uD83C\uDF3E Plant Families & Crop Rotation")),
-                React.createElement("button", { onClick: function() { upd('showFamilies', !d.showFamilies); }, 'aria-expanded': !!d.showFamilies,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-violet-600 hover:text-violet-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showFamilies', !d.showFamilies); }, 'aria-expanded': !!d.showFamilies,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-violet-600 hover:text-violet-800 font-bold"
                 }, d.showFamilies ? 'Hide' : 'Learn \u2192')
               ),
               d.showFamilies && React.createElement("div", { className: "space-y-1.5 max-h-56 overflow-y-auto" },
@@ -14332,7 +14332,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   var isActive = d.familyIdx === fi;
                   return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },  key: fi,
                     onClick: function() { upd('familyIdx', isActive ? null : fi); },
-                    className: "cursor-pointer rounded-xl p-2 border transition-all " + (isActive ? 'bg-white shadow-sm' : 'bg-violet-50/50 hover:bg-white'),
+                    className: "cursor-pointer rounded-xl p-2 border transition-all motion-reduce:transition-none " + (isActive ? 'bg-white shadow-sm' : 'bg-violet-50/50 hover:bg-white'),
                     style: { borderColor: isActive ? fam.color : fam.color + '30' }
                   },
                     React.createElement("div", { className: "flex items-center gap-1.5" },
@@ -14355,8 +14355,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-amber-800" }, __alloT('stem.companionplanting.soil_types_guide', "\uD83E\uDEA8 Soil Types Guide")),
-                React.createElement("button", { onClick: function() { upd('showSoilTypes', !d.showSoilTypes); }, 'aria-expanded': !!d.showSoilTypes,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-amber-800 hover:text-amber-900 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showSoilTypes', !d.showSoilTypes); }, 'aria-expanded': !!d.showSoilTypes,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-amber-800 hover:text-amber-900 font-bold"
                 }, d.showSoilTypes ? 'Hide' : 'Explore \u2192')
               ),
               d.showSoilTypes && React.createElement("div", { className: "grid grid-cols-3 gap-1.5" },
@@ -14364,7 +14364,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   var isActive = d.soilTypeIdx === si;
                   return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },  key: si,
                     onClick: function() { upd('soilTypeIdx', isActive ? null : si); },
-                    className: "cursor-pointer rounded-xl p-2 border-2 text-center transition-all " + (isActive ? 'scale-[1.03] shadow-md' : 'hover:scale-[1.01]'),
+                    className: "cursor-pointer rounded-xl p-2 border-2 text-center transition-all motion-reduce:transition-none " + (isActive ? 'scale-[1.03] shadow-md' : 'hover:scale-[1.01]'),
                     style: { borderColor: isActive ? soil.color : soil.color + '30', background: isActive ? soil.color + '10' : '#fff' }
                   },
                     React.createElement("div", { className: "text-xl mb-0.5" }, soil.icon),
@@ -14387,8 +14387,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             },
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-sm font-bold text-red-800" }, __alloT('stem.companionplanting.garden_pests_allies', "\uD83D\uDC1E Garden Pests & Allies")),
-                React.createElement("button", { onClick: function() { upd('showPests', !d.showPests); }, 'aria-expanded': !!d.showPests,
-                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors text-xs text-red-700 hover:text-red-800 font-bold"
+                React.createElement("button", { type: 'button', onClick: function() { upd('showPests', !d.showPests); }, 'aria-expanded': !!d.showPests,
+                  className: "min-h-[44px] min-w-[44px] px-3 rounded-lg transition-colors motion-reduce:transition-none text-xs text-red-700 hover:text-red-800 font-bold"
                 }, d.showPests ? 'Hide' : 'Identify \u2192')
               ),
               d.showPests && React.createElement("div", null,
@@ -14414,7 +14414,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           upd('pestIdx', isActive ? null : pi);
                           if (!isActive && card) setTimeout(function() { try { var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (card.isConnected && card.scrollIntoView) card.scrollIntoView({ block: 'nearest', behavior: rm ? 'auto' : 'smooth' }); } catch (e) {} }, 60);
                         },
-                        className: "cursor-pointer rounded-lg p-2 border transition-all " + (isActive ? 'bg-red-50 border-red-300' : 'bg-white border-red-100 hover:border-red-300')
+                        className: "cursor-pointer rounded-lg p-2 border transition-all motion-reduce:transition-none " + (isActive ? 'bg-red-50 border-red-300' : 'bg-white border-red-100 hover:border-red-300')
                       },
                         React.createElement("div", { className: "flex items-center gap-1.5" },
                           React.createElement("span", { className: "text-lg" }, pest.icon),
@@ -14432,7 +14432,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   React.createElement("div", { className: "grid grid-cols-2 gap-1.5" },
                     BENEFICIAL_INSECTS.map(function(bug, bi) {
                       return React.createElement("div", { key: bi,
-                        className: "rounded-xl p-2 border bg-white hover:shadow-sm transition-all",
+                        className: "rounded-xl p-2 border bg-white hover:shadow-sm transition-all motion-reduce:transition-none",
                         style: { borderColor: bug.color + '40' }
                       },
                         React.createElement("div", { className: "flex items-center gap-1 mb-0.5" },
@@ -14452,7 +14452,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
             // ── Snapshot button ──
 
-            React.createElement("button", { "aria-label": __alloT('stem.companionplanting.snapshot', "Snapshot"),
+            React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.snapshot', "Snapshot"),
 
               onClick: function () {
 
@@ -14462,7 +14462,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
               },
 
-              className: "ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-emerald-700 to-green-700 rounded-full hover:from-emerald-700 hover:to-green-700 shadow-md hover:shadow-lg transition-all"
+              className: "ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-emerald-700 to-green-700 rounded-full hover:from-emerald-700 hover:to-green-700 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none"
 
             }, __alloT('stem.companionplanting.snapshot_2', "📸 Snapshot")),
 
@@ -14504,13 +14504,13 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   })
                 ),
                 h('div', { className: 'flex gap-2 items-center flex-wrap' },
-                  h('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ c: iq.cornDensity, b: iq.beanDensity, sq: iq.squashDensity, st: state }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-300' }, __alloT('stem.companionplanting.log', '📋 Log')),
-                  h('button', { onClick: function() { setIQ({ cornDensity: 50, beanDensity: 30, squashDensity: 20, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-300' }, __alloT('stem.companionplanting.reset', '↺ Reset'))
+                  h('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ c: iq.cornDensity, b: iq.beanDensity, sq: iq.squashDensity, st: state }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-300' }, __alloT('stem.companionplanting.log', '📋 Log')),
+                  h('button', { type: 'button', onClick: function() { setIQ({ cornDensity: 50, beanDensity: 30, squashDensity: 20, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-300' }, __alloT('stem.companionplanting.reset', '↺ Reset'))
                 ),
                 h('textarea', { 'aria-label': __alloT('stem.companionplanting.hypothesis_input', 'Three Sisters ratio hypothesis'), value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, placeholder: __alloT('stem.companionplanting.hypothesis_what_ratio_makes_the_three_', 'Hypothesis: What ratio makes the Three Sisters mutually beneficial?'),
                   className: 'w-full text-[0.75rem] border border-slate-300 rounded p-2 font-mono leading-snug', rows: 3 }),
                 _cgScreenCrisis(iq.hypothesis) ? _cgCrisisBanner(h) : null,
-                !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, __alloT('stem.companionplanting.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
+                !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, __alloT('stem.companionplanting.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
                 iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-50 border border-amber-200 text-[0.6875rem] text-slate-700 leading-relaxed' },
                   h('ul', { className: 'list-disc pl-5 space-y-1' },
                     h('li', null, __alloT('stem.companionplanting.haudenosaunee_traditional_ratios_rough', 'Haudenosaunee traditional ratios: roughly equal. Investigate why.')),

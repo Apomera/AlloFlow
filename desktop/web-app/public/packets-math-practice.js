@@ -218,11 +218,200 @@
     }
     return svgPartWhole('Show your thinking');
   }
+  var SVG_XMLNS = 'http:' + '/' + '/www.w3.org/2000/svg';
+  var WS_DENSITY = {
+    compact: {
+      name: 'compact',
+      pageMargin: '9mm',
+      bodyPad: '9mm',
+      metaSize: '11.5px',
+      titleSize: '17px',
+      dirSize: '11.5px',
+      itemSize: '13.5px',
+      stackSize: '17px',
+      stackAnsH: '18px',
+      cardTopSize: '15px',
+      gridGap: '8px 12px',
+      scaffoldGap: '8px',
+      itemPad: '5px 4px',
+      cardPad: '7px',
+      workMinH: '26px',
+      akSize: '12px'
+    },
+    standard: {
+      name: 'standard',
+      pageMargin: '12mm',
+      bodyPad: '12mm',
+      metaSize: '13px',
+      titleSize: '20px',
+      dirSize: '13px',
+      itemSize: '16px',
+      stackSize: '21px',
+      stackAnsH: '26px',
+      cardTopSize: '17px',
+      gridGap: '12px 18px',
+      scaffoldGap: '12px',
+      itemPad: '8px 6px',
+      cardPad: '10px',
+      workMinH: '36px',
+      akSize: '14px'
+    },
+    primary: {
+      name: 'primary',
+      pageMargin: '14mm',
+      bodyPad: '14mm',
+      metaSize: '15px',
+      titleSize: '24px',
+      dirSize: '15px',
+      itemSize: '21px',
+      stackSize: '27px',
+      stackAnsH: '36px',
+      cardTopSize: '21px',
+      gridGap: '16px 20px',
+      scaffoldGap: '14px',
+      itemPad: '12px 8px',
+      cardPad: '13px',
+      workMinH: '52px',
+      akSize: '15px'
+    }
+  };
+  var WS_FONT_STACKS = {
+    arial: { key: 'arial', docxName: 'Arial', stack: 'Arial, Helvetica, sans-serif', letterSpacing: '0', wordSpacing: 'normal', lineHeight: '1.4' },
+    lexend: { key: 'lexend', docxName: 'Lexend', stack: "'Lexend', 'Atkinson Hyperlegible', Verdana, Arial, sans-serif", letterSpacing: '0.02em', wordSpacing: '0.04em', lineHeight: '1.5' },
+    atkinson: { key: 'atkinson', docxName: 'Atkinson Hyperlegible', stack: "'Atkinson Hyperlegible', 'Lexend', Verdana, Arial, sans-serif", letterSpacing: '0.02em', wordSpacing: '0.04em', lineHeight: '1.5' },
+    opendyslexic: { key: 'opendyslexic', docxName: 'OpenDyslexic', stack: "'OpenDyslexic', 'Comic Sans MS', Verdana, sans-serif", letterSpacing: '0.04em', wordSpacing: '0.12em', lineHeight: '1.55' }
+  };
+  function resolveWsDensity(raw) {
+    var key = String(raw == null ? 'standard' : raw).trim().toLowerCase();
+    if (key === 'compact' || key === 'tight') return WS_DENSITY.compact;
+    if (key === 'primary' || key === 'large' || key === 'k1') return WS_DENSITY.primary;
+    return WS_DENSITY.standard;
+  }
+  function resolveWsFont(raw) {
+    var val = String(raw == null ? '' : raw).trim();
+    if (!val) return WS_FONT_STACKS.arial;
+    var lower = val.toLowerCase();
+    if (lower === 'arial' || lower === 'default' || lower === 'standard') return WS_FONT_STACKS.arial;
+    if (lower === 'lexend' || lower === 'easy-read' || lower === 'easyread') return WS_FONT_STACKS.lexend;
+    if (lower === 'atkinson' || lower === 'atkinson hyperlegible') return WS_FONT_STACKS.atkinson;
+    if (lower === 'opendyslexic' || lower === 'dyslexic' || lower === 'comic') return WS_FONT_STACKS.opendyslexic;
+    var safe = val.replace(/[{}<>;\r\n]/g, '').trim();
+    if (!safe) return WS_FONT_STACKS.arial;
+    var isDys = /opendyslexic|comic/i.test(safe);
+    var isEasy = /lexend|atkinson/i.test(safe);
+    return {
+      key: isDys ? 'opendyslexic' : (isEasy ? 'lexend' : 'custom'),
+      docxName: isDys ? 'OpenDyslexic' : (/atkinson/i.test(safe) ? 'Atkinson Hyperlegible' : (isEasy ? 'Lexend' : safe.split(',')[0].replace(/['"]/g, '').trim() || 'Arial')),
+      stack: safe,
+      letterSpacing: isDys ? '0.04em' : (isEasy ? '0.02em' : '0'),
+      wordSpacing: isDys ? '0.12em' : (isEasy ? '0.04em' : 'normal'),
+      lineHeight: isDys ? '1.55' : (isEasy ? '1.5' : '1.4')
+    };
+  }
+  function resolveWsForm(raw) {
+    var f = String(raw == null ? 'A' : raw).trim().toUpperCase();
+    return (f === 'B' || f === 'C') ? f : 'A';
+  }
+  function resolveWsPageSize(raw) {
+    var p = String(raw == null ? 'letter' : raw).trim().toLowerCase();
+    return p === 'a4' ? 'a4' : 'letter';
+  }
+  function hashSeed32(text) {
+    var h = 2166136261 >>> 0;
+    var s = String(text || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul ? Math.imul(h, 16777619) : ((h * 16777619) >>> 0);
+    }
+    return (h >>> 0) || 1;
+  }
+  function seededNext(stateObj) {
+    stateObj.v = (stateObj.v + 0x6D2B79F5) >>> 0;
+    var t = stateObj.v;
+    t = Math.imul ? Math.imul(t ^ (t >>> 15), t | 1) : (((t ^ (t >>> 15)) * (t | 1)) >>> 0);
+    t ^= t + (Math.imul ? Math.imul(t ^ (t >>> 7), t | 61) : (((t ^ (t >>> 7)) * (t | 61)) >>> 0));
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function seededShuffle(items, seedStr) {
+    var out = items.slice();
+    var st = { v: hashSeed32(seedStr) };
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(seededNext(st) * (i + 1));
+      var tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+  function sameOrder(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function shuffleFactsForForm(items, formRaw, seedBase) {
+    var list = Array.isArray(items) ? items.slice() : [];
+    var form = resolveWsForm(formRaw);
+    if (form === 'A' || list.length < 2) return list;
+    var base = String(seedBase || 'math-worksheet');
+    var formB = seededShuffle(list, base + '|form:B');
+    if (sameOrder(formB, list)) formB = list.slice(1).concat(list.slice(0, 1));
+    if (form === 'B') return formB;
+    var formC = seededShuffle(list, base + '|form:C');
+    if (sameOrder(formC, list) || sameOrder(formC, formB)) {
+      formC = list.slice().reverse();
+      if (sameOrder(formC, list) || sameOrder(formC, formB)) {
+        formC = formB.slice(1).concat(formB.slice(0, 1));
+      }
+    }
+    return formC;
+  }
+  function strategyAidSvgDataUri(item) {
+    if (!item) return '';
+    var svg = strategyAidFor(item);
+    if (!svg) return '';
+    if (svg.indexOf('xmlns=') < 0) {
+      svg = svg.replace('<svg ', '<svg xmlns="' + SVG_XMLNS + '" ');
+    }
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function renderVerticalStackHtml(item) {
+    var sym = opSymbol(item.op);
+    return '<div class="ws-stack" aria-label="' + escHtml(item.expr) + '">' +
+      '<span class="ws-stack-a">' + escHtml(item.a) + '</span>' +
+      '<span class="ws-stack-op">' + escHtml(sym) + '</span>' +
+      '<span class="ws-stack-b">' + escHtml(item.b) + '</span>' +
+      '<span class="ws-stack-ans" aria-label="blank"></span>' +
+      '</div>';
+  }
+  function isStackableFact(item) {
+    return !!(item && !item.hasEquals && item.a !== null && item.b !== null && item.op);
+  }
+  function wsSelfReflectionHtml(enabled) {
+    if (!enabled) return '';
+    return '<aside class="ws-self-reflect" data-self-reflection="true" aria-label="Student self-reflection">'
+      + '<p class="ws-self-reflect-head">How did this feel?</p>'
+      + '<div class="ws-self-reflect-checks">'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Felt confident</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Needed a little help</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Want more practice</span>'
+      + '</div>'
+      + '<p class="ws-self-reflect-prompt">One thing I noticed or want to ask:</p>'
+      + '<div class="ws-self-reflect-line" aria-label="writing line"></div>'
+      + '</aside>';
+  }
   function buildMathWorksheetHtml(options) {
     var opts = options && typeof options === 'object' ? options : {};
     var title = String(opts.title || 'Math Fact Practice').trim() || 'Math Fact Practice';
     var scaffolded = !!opts.scaffolded;
+    var layoutRaw = String(opts.layout || 'horizontal').trim().toLowerCase();
+    var layout = (layoutRaw === 'vertical' || layoutRaw === 'stacked') ? 'vertical' : 'horizontal';
+    var den = resolveWsDensity(opts.density);
+    var font = resolveWsFont(opts.fontFamily != null ? opts.fontFamily : opts.font);
+    var pageSize = resolveWsPageSize(opts.pageSize);
+    var hasExplicitForm = opts.form != null && String(opts.form).trim() !== '';
+    var form = resolveWsForm(opts.form);
     var includeAnswerKey = opts.includeAnswerKey !== false;
+    var selfReflection = !!opts.selfReflection;
     var directions = opts.directions != null ? String(opts.directions).trim()
       : (scaffolded ? 'Use the visual model and workspace to solve each fact.' : 'Write the answer for each math fact.');
     var rawFacts = Array.isArray(opts.facts) ? opts.facts : [];
@@ -231,44 +420,77 @@
       var norm = normalizeWorksheetFact(rawFacts[i]);
       if (norm) items.push(norm);
     }
-    var cols = opts.columns === 2 || opts.columns === 3 ? opts.columns : (items.length >= 15 ? 3 : 2);
+    var formSeed = opts.seed != null && String(opts.seed).trim() ? String(opts.seed).trim() : title;
+    items = shuffleFactsForForm(items, form, formSeed);
+    var cols;
+    if (opts.columns === 1 || opts.columns === 2 || opts.columns === 3 || opts.columns === 4) {
+      cols = opts.columns;
+    } else if (layout === 'vertical') {
+      cols = den.name === 'primary' ? 3 : 4;
+    } else if (den.name === 'primary') {
+      cols = 2;
+    } else if (den.name === 'compact') {
+      cols = items.length >= 12 ? 4 : 3;
+    } else {
+      cols = items.length >= 15 ? 3 : 2;
+    }
+    var pageRule = '@page { size: ' + (pageSize === 'a4' ? 'A4 portrait' : 'letter portrait') + '; margin: ' + den.pageMargin + '; }';
     var css = [
-      '@page { margin: 12mm; }',
+      pageRule,
       '* { box-sizing: border-box; }',
-      'body { margin: 0; padding: 12mm; font-family: Arial, Helvetica, sans-serif; color: #000000; background: #ffffff; line-height: 1.4; }',
+      'body { margin: 0; padding: ' + den.bodyPad + '; font-family: ' + font.stack + '; letter-spacing: ' + font.letterSpacing + '; word-spacing: ' + font.wordSpacing + '; color: #000000; background: #ffffff; line-height: ' + font.lineHeight + '; }',
       'header.ws-head { border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
-      '.ws-meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px; font-size: 13px; }',
+      '.ws-meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 8px; font-size: ' + den.metaSize + '; }',
       '.ws-field { flex: 1; display: flex; align-items: flex-end; gap: 6px; }',
       '.ws-field-date { max-width: 180px; }',
       '.ws-line { flex: 1; border-bottom: 1px solid #000000; height: 14px; }',
-      'h1.ws-title { margin: 0 0 4px; font-size: 20px; color: #000000; }',
-      'p.ws-directions { margin: 0; font-size: 13px; color: #000000; }',
-      '.ws-grid { display: grid; grid-template-columns: repeat(' + cols + ', 1fr); gap: 12px 18px; margin-top: 14px; }',
-      '.ws-item { display: flex; align-items: baseline; gap: 6px; padding: 8px 6px; border-bottom: 1px solid #808080; font-size: 16px; break-inside: avoid; }',
+      '.ws-form-badge { display: inline-block; padding: 2px 8px; border: 1.5px solid #000000; font-weight: 700; font-size: ' + den.metaSize + '; white-space: nowrap; }',
+      'h1.ws-title { margin: 0 0 4px; font-size: ' + den.titleSize + '; color: #000000; }',
+      'p.ws-directions { margin: 0; font-size: ' + den.dirSize + '; color: #000000; }',
+      '.ws-grid { display: grid; grid-template-columns: repeat(' + cols + ', 1fr); gap: ' + den.gridGap + '; margin-top: 14px; }',
+      '.ws-item { display: flex; align-items: baseline; gap: 6px; padding: ' + den.itemPad + '; border-bottom: 1px solid #808080; font-size: ' + den.itemSize + '; break-inside: avoid; font-variant-numeric: tabular-nums lining-nums; }',
+      '.ws-item-vertical { flex-direction: column; align-items: center; border: 1px solid #808080; padding: ' + den.cardPad + '; }',
+      '.ws-item-vertical .ws-num { align-self: flex-start; font-size: ' + den.metaSize + '; }',
+      '.ws-stack { display: inline-grid; grid-template-columns: auto auto; font-size: ' + den.stackSize + '; font-weight: 700; line-height: 1.15; margin: 4px auto 2px; font-variant-numeric: tabular-nums lining-nums; }',
+      '.ws-stack-a { grid-column: 2; text-align: right; padding-left: 6px; }',
+      '.ws-stack-op { grid-column: 1; padding-right: 8px; border-bottom: 2px solid #000000; }',
+      '.ws-stack-b { grid-column: 2; text-align: right; padding-left: 6px; border-bottom: 2px solid #000000; }',
+      '.ws-stack-ans { grid-column: 1 / -1; height: ' + den.stackAnsH + '; }',
       '.ws-num { font-weight: 700; min-width: 24px; color: #000000; }',
       '.ws-expr { font-weight: 600; color: #000000; }',
       '.ws-blank { display: inline-block; min-width: 44px; border-bottom: 1.5px solid #000000; margin-left: 4px; }',
-      '.ws-scaffold-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }',
-      '.ws-card { border: 1.5px solid #000000; padding: 10px; background: #ffffff; break-inside: avoid; }',
-      '.ws-card-top { display: flex; align-items: baseline; gap: 6px; font-size: 17px; font-weight: 700; margin-bottom: 8px; }',
+      '.ws-scaffold-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: ' + den.scaffoldGap + '; margin-top: 12px; }',
+      '.ws-card { border: 1.5px solid #000000; padding: ' + den.cardPad + '; background: #ffffff; break-inside: avoid; }',
+      '.ws-card-top { display: flex; align-items: baseline; gap: 6px; font-size: ' + den.cardTopSize + '; font-weight: 700; margin-bottom: 8px; }',
+      '.ws-card-top-vertical { flex-direction: column; align-items: center; }',
+      '.ws-card-top-vertical .ws-num { align-self: flex-start; font-size: ' + den.metaSize + '; }',
       '.ws-aid { margin: 6px 0 8px; }',
       '.aid-svg { display: block; max-width: 100%; height: auto; }',
-      '.ws-work { min-height: 36px; border: 1px dashed #808080; padding: 4px 6px; font-size: 11px; color: #808080; }',
+      '.ws-work { min-height: ' + den.workMinH + '; border: 1px dashed #808080; padding: 4px 6px; font-size: 11px; color: #808080; }',
       'section.answer-key { break-before: page; page-break-before: always; padding-top: 4px; }',
       '.ak-head { border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 12px; }',
       '.ak-head h2 { margin: 0 0 4px; font-size: 18px; color: #000000; }',
       '.ak-note { margin: 0; font-size: 12px; color: #808080; }',
       '.ak-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; list-style: none; margin: 0; padding: 0; }',
-      '.ak-grid li { padding: 4px 0; border-bottom: 1px solid #808080; font-size: 14px; }',
+      '.ak-grid li { padding: 4px 0; border-bottom: 1px solid #808080; font-size: ' + den.akSize + '; }',
       '.ak-n { font-weight: 700; margin-right: 6px; }',
       '.ak-a { font-weight: 700; }',
+      '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
+      '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #000000; margin-bottom: 8px; }',
+      '.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }',
+      '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
+      '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
+    var showFormBadge = hasExplicitForm || form !== 'A';
+    var formTag = showFormBadge ? (' <span class="ws-form-badge">Form ' + escHtml(form) + '</span>') : '';
     var body = [];
-    body.push('<main class="ws-sheet" data-mode="' + (scaffolded ? 'scaffolded' : 'independent') + '">');
+    body.push('<main class="ws-sheet" data-mode="' + (scaffolded ? 'scaffolded' : 'independent') + '" data-layout="' + layout + '" data-density="' + den.name + '" data-font="' + escHtml(font.key) + '" data-page-size="' + pageSize + '" data-form="' + escHtml(form) + '">');
     body.push('<header class="ws-head">');
-    body.push('<div class="ws-meta"><div class="ws-field"><span>Name:</span><span class="ws-line"></span></div><div class="ws-field ws-field-date"><span>Date:</span><span class="ws-line"></span></div></div>');
+    body.push('<div class="ws-meta"><div class="ws-field"><span>Name:</span><span class="ws-line"></span></div><div class="ws-field ws-field-date"><span>Date:</span><span class="ws-line"></span></div>' + formTag + '</div>');
     body.push('<h1 class="ws-title">' + escHtml(title) + '</h1>');
     if (directions) body.push('<p class="ws-directions">' + escHtml(directions) + '</p>');
     body.push('</header>');
@@ -277,28 +499,39 @@
       body.push('<div class="ws-scaffold-list">');
       for (var s = 0; s < items.length; s++) {
         var it = items[s];
-        var promptHtml = it.hasEquals ? escHtml(it.expr) : (escHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+        var stackCard = layout === 'vertical' && isStackableFact(it);
         body.push('<article class="ws-card">');
-        body.push('<div class="ws-card-top"><span class="ws-num">' + (s + 1) + '.</span><span class="ws-expr">' + promptHtml + '</span></div>');
+        if (stackCard) {
+          body.push('<div class="ws-card-top ws-card-top-vertical"><span class="ws-num">' + (s + 1) + '.</span>' + renderVerticalStackHtml(it) + '</div>');
+        } else {
+          var promptHtml = it.hasEquals ? escHtml(it.expr) : (escHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+          body.push('<div class="ws-card-top"><span class="ws-num">' + (s + 1) + '.</span><span class="ws-expr">' + promptHtml + '</span></div>');
+        }
         body.push('<div class="ws-aid">' + strategyAidFor(it) + '</div>');
         body.push('<div class="ws-work">Workspace</div>');
         body.push('</article>');
       }
       body.push('</div>');
     } else {
-      body.push('<div class="ws-grid">');
+      body.push('<div class="ws-grid' + (layout === 'vertical' ? ' ws-grid-vertical' : '') + '">');
       for (var k = 0; k < items.length; k++) {
         var item = items[k];
-        var lineHtml = item.hasEquals ? escHtml(item.expr) : (escHtml(item.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
-        body.push('<div class="ws-item"><span class="ws-num">' + (k + 1) + '.</span><span class="ws-expr">' + lineHtml + '</span></div>');
+        if (layout === 'vertical' && isStackableFact(item)) {
+          body.push('<div class="ws-item ws-item-vertical"><span class="ws-num">' + (k + 1) + '.</span>' + renderVerticalStackHtml(item) + '</div>');
+        } else {
+          var lineHtml = item.hasEquals ? escHtml(item.expr) : (escHtml(item.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+          body.push('<div class="ws-item"><span class="ws-num">' + (k + 1) + '.</span><span class="ws-expr">' + lineHtml + '</span></div>');
+        }
       }
       body.push('</div>');
     }
+    if (selfReflection) body.push(wsSelfReflectionHtml(true));
     body.push('</main>');
 
     if (includeAnswerKey) {
+      var akSuffix = showFormBadge ? (' (Form ' + escHtml(form) + ')') : '';
       body.push('<section class="answer-key" aria-label="Teacher Answer Key">');
-      body.push('<div class="ak-head"><h2>' + escHtml(title) + ' &mdash; Teacher Answer Key</h2><p class="ak-note">Teacher copy. Keep separate from student sheets.</p></div>');
+      body.push('<div class="ak-head"><h2>' + escHtml(title) + akSuffix + ' &mdash; Teacher Answer Key</h2><p class="ak-note">Teacher copy. Keep separate from student sheets.</p></div>');
       body.push('<ol class="ak-grid">');
       for (var j = 0; j < items.length; j++) {
         var ak = items[j];
@@ -313,9 +546,14 @@
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
-      '<title>' + escHtml(title) + '</title>\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
+      '<title>' + escHtml(title) + (showFormBadge ? (' — Form ' + escHtml(form)) : '') + '</title>\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
-  window.AlloMathWorksheet = { buildMathWorksheetHtml: buildMathWorksheetHtml };
+  window.AlloMathWorksheet = {
+    buildMathWorksheetHtml: buildMathWorksheetHtml,
+    strategyAidFor: strategyAidFor,
+    strategyAidSvgDataUri: strategyAidSvgDataUri,
+    shuffleFactsForForm: shuffleFactsForForm
+  };
 
   var doc = document;
   var $ = function (id) { return doc.getElementById(id); };
@@ -350,7 +588,79 @@
 
   // title (2026-11-13): the file's title, empty for the builder's own. learner: a student's code name for the file. It is
   // not kept: the next file is often for someone else.
-  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '' }; }
+  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], wsReflection: false }; }
+  function cleanHomeLanguages(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (c) {
+      var code = String(c || '').trim().toLowerCase();
+      if (/^[a-z]{2,8}$/.test(code) && out.indexOf(code) < 0) out.push(code);
+    });
+    return out;
+  }
+  var FALLBACK_BI_LANGS = [
+    { code: 'es', label: 'Spanish (Espa\u00f1ol)' },
+    { code: 'fr', label: 'French (Fran\u00e7ais)' },
+    { code: 'zh', label: 'Chinese (\u4e2d\u6587)' },
+    { code: 'ar', label: 'Arabic (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)' },
+    { code: 'vi', label: 'Vietnamese (Ti\u1ebfng Vi\u1ec7t)' },
+    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' }
+  ];
+  function syncStationBilingualUi() {
+    var box = $('f-station-mode');
+    if (box) {
+      box.checked = !!(state && state.stationMode);
+      if (box.parentNode) box.parentNode.classList.toggle('is-on', box.checked);
+    }
+    var host = $('bilingual-langs');
+    if (!host) return;
+    var selected = cleanHomeLanguages(state && state.homeLanguages);
+    Array.prototype.forEach.call(host.querySelectorAll('input[type="checkbox"]'), function (cb) {
+      cb.checked = selected.indexOf(String(cb.value || '').toLowerCase()) >= 0;
+      if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
+    });
+  }
+  function mountStationBilingualUi() {
+    var host = $('bilingual-langs');
+    if (!host) return;
+    host.textContent = '';
+    var onBiChange = function (langs) {
+      state.homeLanguages = cleanHomeLanguages(langs);
+      remember();
+      if (step === 3) makeSoon(30);
+    };
+    var sb = window.AlloPacketStationBilingual;
+    if (sb && typeof sb.createBilingualPickerControl === 'function') {
+      var picker = sb.createBilingualPickerControl(doc, {
+        selected: cleanHomeLanguages(state && state.homeLanguages),
+        onChange: onBiChange
+      });
+      host.appendChild(picker && picker.node ? picker.node : picker);
+    } else {
+      var fs = el('fieldset', 'block');
+      fs.appendChild(el('legend', '', 'Optional home-language bridge (curated offline directions)'));
+      var row = el('div', 'radios');
+      FALLBACK_BI_LANGS.forEach(function (lang) {
+        var lbl = el('label', 'radio');
+        var cb = doc.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = lang.code;
+        cb.checked = state && Array.isArray(state.homeLanguages) && state.homeLanguages.indexOf(lang.code) >= 0;
+        cb.addEventListener('change', function () {
+          var chosen = [];
+          Array.prototype.forEach.call(row.querySelectorAll('input[type="checkbox"]'), function (c) {
+            if (c.checked) chosen.push(c.value);
+          });
+          onBiChange(chosen);
+        });
+        lbl.appendChild(cb);
+        lbl.appendChild(doc.createTextNode(' ' + lang.label));
+        row.appendChild(lbl);
+      });
+      fs.appendChild(row);
+      host.appendChild(fs);
+    }
+    syncStationBilingualUi();
+  }
   function setsOf(kind) { return builder.FAMILIES.filter(function (set) { return set.op === kind; }); }
   function setRow(id) {
     for (var i = 0; i < builder.FAMILIES.length; i++) if (builder.FAMILIES[i].id === id) return builder.FAMILIES[i];
@@ -363,8 +673,57 @@
   // ---------------------------------------------------------------------------
   function remember() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), wsReflection: !!state.wsReflection }));
     } catch (_) { /* a browser that cannot keep them still works */ }
+  }
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  var hadSavedMakerState = false;
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
+    try {
+      if (!window.localStorage || typeof window.localStorage.getItem !== 'function') return empty;
+      var raw = window.localStorage.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var frmRaw = typeof parsed.form === 'string' ? parsed.form.trim().toLowerCase() : '';
+      var frm = frmRaw === 'a' ? 'A' : (frmRaw === 'b' ? 'B' : (frmRaw === 'c' ? 'C' : (frmRaw === 'mix' ? 'mix' : '')));
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        form: frm,
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : ''
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function pickSelectOption(sel, preferred, fallbackVal) {
+    if (!sel || !sel.options) return;
+    var want = String(preferred || '');
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === want) { sel.value = want; return; }
+    }
+    if (fallbackVal) {
+      for (var j = 0; j < sel.options.length; j++) {
+        if (sel.options[j].value === fallbackVal) { sel.value = fallbackVal; return; }
+      }
+    }
+  }
+  function applySharedUdlPrintControls() {
+    if (hadSavedMakerState) return;
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) {
+      var fontFallback = (udl.fontFamily === 'atkinson' || udl.fontFamily === 'andika') ? 'lexend' : '';
+      pickSelectOption($('f-ws-font'), udl.fontFamily, fontFallback);
+    }
+    if (udl.pageSize) pickSelectOption($('f-ws-page-size'), udl.pageSize);
+    if (udl.form === 'A' || udl.form === 'B' || udl.form === 'C') pickSelectOption($('f-ws-form'), udl.form);
   }
   function recall() {
     var fresh = defaults(), saved = null;
@@ -373,7 +732,13 @@
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       });
     } catch (_) { saved = null; }
-    if (!saved || saved.v !== 1) return fresh;
+    if (!saved || saved.v !== 1) {
+      hadSavedMakerState = false;
+      var udl = readSharedUdlDefaults();
+      if (udl.bilingualLang) fresh.homeLanguages = [udl.bilingualLang];
+      return fresh;
+    }
+    hadSavedMakerState = true;
     if (KINDS.indexOf(saved.kind) >= 0) fresh.kind = saved.kind;
     OPS.forEach(function (kind) {
       var id = saved.sets && typeof saved.sets === 'object' && has(saved.sets, kind) ? saved.sets[kind] : '';
@@ -384,6 +749,9 @@
     if (typeof saved.title === 'string') fresh.title = saved.title.slice(0, 80);
     if (METHOD_IDS.indexOf(saved.method) >= 0) fresh.method = saved.method;
     fresh.recallFirst = !!saved.recallFirst;
+    fresh.stationMode = saved.stationMode === true;
+    fresh.wsReflection = saved.wsReflection === true;
+    if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
     if (saved.known && typeof saved.known === 'object' && !Array.isArray(saved.known)) {
       Object.keys(saved.known).forEach(function (source) {
         var keys = saved.known[source];
@@ -700,7 +1068,15 @@
       var input = Object.assign({ loader: loader }, spec.input);
       if (spec.edited && !state.title && pick.set) input.title = titleFallback();
       lesson = builder.lessonFromMathPractice(input);
-      result = builder.buildMathPracticePacket({ lesson: lesson, loader: loader, title: state.title });
+      var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
+      var pktOpts = { lesson: lesson, loader: activeLoader, title: state.title };
+      if (state.stationMode) pktOpts.stationMode = true;
+      var homeLangs = cleanHomeLanguages(state.homeLanguages);
+      if (homeLangs.length) pktOpts.homeLanguages = homeLangs;
+      if ((pktOpts.stationMode || pktOpts.homeLanguages) && window.AlloPacketStationBilingual) {
+        pktOpts.stationBilingual = window.AlloPacketStationBilingual;
+      }
+      result = builder.buildMathPracticePacket(pktOpts);
     } catch (error) {
       var msg = 'The file could not be put together (' + (said(error) || 'no reason was given') + '). Your choices are still here.';
       if (run === buildRun) problem(msg);
@@ -709,6 +1085,7 @@
     if (run === buildRun) drawResult(result, pick, plan, lesson, spec.edited);
     return Promise.resolve(built && built.html ? { html: built.html, url: fileUrl } : { html: null, said: 'Could not update the file.' });
   }
+  var autoQrCtrl = null;
   function describePreview(lesson) {
     var out = [], blocks = lesson && Array.isArray(lesson.blocks) ? lesson.blocks : [];
     blocks.forEach(function (block) {
@@ -913,6 +1290,28 @@
     });
     table.appendChild(tbody);
     sheet.appendChild(table);
+    var refBoxNow = $('f-ws-reflection');
+    if (refBoxNow ? !!refBoxNow.checked : !!(state && state.wsReflection)) {
+      var refAside = el('aside', 'ws-self-reflect');
+      refAside.setAttribute('data-self-reflection', 'true');
+      refAside.setAttribute('aria-label', 'Student self-reflection');
+      refAside.appendChild(el('p', 'ws-self-reflect-head', 'How did this feel?'));
+      var refChecks = el('div', 'ws-self-reflect-checks');
+      ['Felt confident', 'Needed a little help', 'Want more practice'].forEach(function (lbl) {
+        var ci = el('span', 'ws-check-item');
+        var cb = el('span', 'ws-checkbox');
+        cb.setAttribute('aria-hidden', 'true');
+        ci.appendChild(cb);
+        ci.appendChild(doc.createTextNode(' ' + lbl));
+        refChecks.appendChild(ci);
+      });
+      refAside.appendChild(refChecks);
+      refAside.appendChild(el('p', 'ws-self-reflect-prompt', 'One thing I noticed or want to ask:'));
+      var refLine = el('div', 'ws-self-reflect-line');
+      refLine.setAttribute('aria-label', 'writing line');
+      refAside.appendChild(refLine);
+      sheet.appendChild(refAside);
+    }
     host.appendChild(sheet);
 
     var teacher = el('section', 'paper-teacher');
@@ -1033,170 +1432,125 @@
     var sup = $('f-ws-support') ? $('f-ws-support').value : 'scaffolded';
     var lay = $('f-ws-layout') ? $('f-ws-layout').value : 'horizontal';
     var den = $('f-ws-density') ? $('f-ws-density').value : 'standard';
+    var fnt = $('f-ws-font') ? $('f-ws-font').value : 'arial';
+    var ps = $('f-ws-page-size') ? $('f-ws-page-size').value : 'letter';
+    var frm = $('f-ws-form') ? $('f-ws-form').value : 'A';
     var keyBox = $('f-ws-key');
+    var refBox = $('f-ws-reflection');
     return {
       scaffolded: sup !== 'independent',
       layout: lay === 'vertical' ? 'vertical' : 'horizontal',
       density: (den === 'primary' || den === 'compact') ? den : 'standard',
+      fontFamily: fnt || 'arial',
+      pageSize: ps === 'a4' ? 'a4' : 'letter',
+      form: resolveWsForm(frm),
       includeAnswerKey: keyBox ? !!keyBox.checked : true,
+      selfReflection: refBox ? !!refBox.checked : !!(state && state.wsReflection),
     };
   }
-  function renderMathAidPng(item) {
-    if (!item || !doc || typeof doc.createElement !== 'function') return '';
+  function renderMathAidPng(item, winRef, docRef) {
+    var norm = item && item.expr ? item : normalizeWorksheetFact(item);
+    var svgUri = norm ? strategyAidSvgDataUri(norm) : '';
+    if (!svgUri) return Promise.resolve('');
+    var w = winRef || window;
+    var d = docRef || doc;
+    var docxHelper = (w && w.AlloPacketDocx && typeof w.AlloPacketDocx.rasterizeSvgDataUri === 'function')
+      ? w.AlloPacketDocx
+      : ((w && w.AlloPacketsDocx && typeof w.AlloPacketsDocx.rasterizeSvgDataUri === 'function') ? w.AlloPacketsDocx : null);
+    if (docxHelper) {
+      return Promise.resolve().then(function () {
+        return docxHelper.rasterizeSvgDataUri(svgUri, w, d, { maxW: 440, maxH: 220 });
+      }).then(function (uri) {
+        return typeof uri === 'string' && uri ? uri : svgUri;
+      }, function () {
+        return svgUri;
+      });
+    }
+    if (!w || !d || typeof w.Image !== 'function' || typeof d.createElement !== 'function') {
+      return Promise.resolve(svgUri);
+    }
     var canvas = null, ctx = null;
     try {
-      if (window.navigator && /jsdom/i.test(String(window.navigator.userAgent || ''))) return '';
-      canvas = doc.createElement('canvas');
-      if (!canvas || typeof canvas.getContext !== 'function' || typeof canvas.toDataURL !== 'function') return '';
+      canvas = d.createElement('canvas');
+      if (!canvas || typeof canvas.getContext !== 'function' || typeof canvas.toDataURL !== 'function') {
+        return Promise.resolve(svgUri);
+      }
+      if (w.navigator && /jsdom/i.test(String(w.navigator.userAgent || ''))
+        && w.HTMLCanvasElement && canvas instanceof w.HTMLCanvasElement
+        && canvas.getContext === w.HTMLCanvasElement.prototype.getContext) {
+        return Promise.resolve(svgUri);
+      }
       ctx = canvas.getContext('2d');
-      if (!ctx) return '';
-    } catch (_) { return ''; }
-
-    var scale = 2;
-    function setup(w, h) {
-      canvas.width = Math.round(w * scale);
-      canvas.height = Math.round(h * scale);
-      ctx.save();
-      ctx.scale(scale, scale);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
+      if (!ctx || typeof ctx.drawImage !== 'function') return Promise.resolve(svgUri);
+    } catch (_) {
+      return Promise.resolve(svgUri);
     }
-    function finish() {
-      ctx.restore();
+    return new Promise(function (resolve) {
+      var settled = false;
+      var timer = null;
+      function done(val) {
+        if (settled) return;
+        settled = true;
+        if (timer != null && typeof w.clearTimeout === 'function') {
+          try { w.clearTimeout(timer); } catch (_) {}
+        }
+        resolve(val);
+      }
+      if (typeof w.setTimeout === 'function') {
+        timer = w.setTimeout(function () { done(svgUri); }, 1500);
+      }
       try {
-        var uri = canvas.toDataURL('image/png');
-        return typeof uri === 'string' && uri.indexOf('data:image/png;base64,') === 0 ? uri : '';
-      } catch (_) { return ''; }
-    }
-    function drawPartWhole(label) {
-      setup(160, 44);
-      ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.3;
-      ctx.strokeRect(4, 4, 152, 18);
-      ctx.strokeStyle = '#808080'; ctx.lineWidth = 1;
-      ctx.strokeRect(4, 24, 74, 16);
-      ctx.strokeRect(82, 24, 74, 16);
-      ctx.fillStyle = '#000000'; ctx.font = 'bold 9px Arial, Helvetica, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(label || 'Show your thinking'), 80, 13);
-      return finish();
-    }
-    function drawTenFrame(a, b) {
-      var total = a + b, frames = total > 10 ? 2 : 1, cell = 18, pad = 4, gap = 10, fw = cell * 5;
-      var w = pad * 2 + frames * fw + (frames - 1) * gap, h = pad * 2 + cell * 2;
-      setup(w, h);
-      var idx = 0;
-      for (var f = 0; f < frames; f++) {
-        var ox = pad + f * (fw + gap);
-        ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.3;
-        ctx.strokeRect(ox, pad, fw, cell * 2);
-        for (var r = 0; r < 2; r++) {
-          for (var c = 0; c < 5; c++) {
-            var cx = ox + c * cell, cy = pad + r * cell;
-            ctx.strokeStyle = '#808080'; ctx.lineWidth = 0.8;
-            ctx.strokeRect(cx, cy, cell, cell);
-            if (idx < a) {
-              ctx.beginPath(); ctx.arc(cx + cell / 2, cy + cell / 2, 5.5, 0, Math.PI * 2);
-              ctx.fillStyle = '#000000'; ctx.fill();
-            } else if (idx < total) {
-              ctx.beginPath(); ctx.arc(cx + cell / 2, cy + cell / 2, 5.2, 0, Math.PI * 2);
-              ctx.fillStyle = '#ffffff'; ctx.fill();
-              ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.6; ctx.stroke();
+        var img = new w.Image();
+        img.onload = function () {
+          try {
+            var nw = Number(img.naturalWidth) || Number(img.width) || 180;
+            var nh = Number(img.naturalHeight) || Number(img.height) || 44;
+            var scale = Math.min(2, 440 / Math.max(1, nw), 220 / Math.max(1, nh));
+            var cw = Math.max(1, Math.round(nw * scale));
+            var ch = Math.max(1, Math.round(nh * scale));
+            canvas.width = cw;
+            canvas.height = ch;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var png = canvas.toDataURL('image/png');
+            if (typeof png === 'string' && png.indexOf('data:image/png;base64,') === 0) {
+              done(png);
+              return;
             }
-            idx++;
-          }
-        }
+          } catch (_) {}
+          done(svgUri);
+        };
+        img.onerror = function () { done(svgUri); };
+        img.src = svgUri;
+      } catch (_) {
+        done(svgUri);
       }
-      return finish();
-    }
-    function drawNumberLine(a, b, isSub) {
-      var maxVal = isSub ? Math.max(10, a <= 20 ? 20 : a) : Math.max(10, a + b <= 20 ? 20 : a + b);
-      var w = 220, h = 46, x0 = 12, x1 = w - 12, yLine = 31;
-      var cue = 'Start at ' + a + ', jump ' + (isSub ? MINUS : '+') + b + (isSub ? ' \u2190' : ' \u2192');
-      setup(w, h);
-      ctx.font = '8.5px Arial, Helvetica, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000000';
-      ctx.fillText(cue, w / 2, 11);
-      ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(x0, yLine); ctx.lineTo(x1, yLine); ctx.stroke();
-      if (maxVal <= 20) {
-        var step = (x1 - x0) / maxVal;
-        for (var n = 0; n <= maxVal; n++) {
-          var tx = x0 + n * step, tall = n % 5 === 0 ? 5 : 3;
-          ctx.lineWidth = n % 5 === 0 ? 1.2 : 0.8;
-          ctx.beginPath(); ctx.moveTo(tx, yLine - tall); ctx.lineTo(tx, yLine + tall); ctx.stroke();
-          if (n % 5 === 0) ctx.fillText(String(n), tx, h - 2);
-        }
-        var sx = x0 + Math.max(0, Math.min(maxVal, a)) * step;
-        ctx.beginPath(); ctx.arc(sx, yLine, 3.2, 0, Math.PI * 2); ctx.fill();
-        if (b > 0) {
-          var dir = isSub ? -1 : 1;
-          var ax1 = Math.max(x0 + 4, Math.min(x1 - 4, sx + dir * 18));
-          ctx.strokeStyle = '#666666'; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(sx, yLine - 9); ctx.lineTo(ax1, yLine - 9); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(ax1 - dir * 3.5, yLine - 12); ctx.lineTo(ax1, yLine - 9); ctx.lineTo(ax1 - dir * 3.5, yLine - 6); ctx.stroke();
-        }
-      } else {
-        var pStart = isSub ? x1 - 24 : x0 + 24;
-        ctx.beginPath(); ctx.arc(pStart, yLine, 3.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillText(String(a), pStart, h - 2);
-        if (b > 0) {
-          var oDir = isSub ? -1 : 1, oEnd = pStart + oDir * 30;
-          ctx.strokeStyle = '#666666'; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(pStart, yLine - 9); ctx.lineTo(oEnd, yLine - 9); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(oEnd - oDir * 3.5, yLine - 12); ctx.lineTo(oEnd, yLine - 9); ctx.lineTo(oEnd - oDir * 3.5, yLine - 6); ctx.stroke();
-        }
-      }
-      return finish();
-    }
-    function drawArrayGrid(rows, cols) {
-      var rCount = Math.min(rows, 10), cCount = Math.min(cols, 10), step = 11, pad = 10;
-      var w = pad * 2 + cCount * step, h = pad * 2 + rCount * step;
-      setup(w, h);
-      ctx.save(); ctx.strokeStyle = '#808080'; ctx.lineWidth = 1;
-      if (typeof ctx.setLineDash === 'function') ctx.setLineDash([2, 2]);
-      ctx.strokeRect(pad - 3, pad - 3, cCount * step + 6, rCount * step + 6);
-      ctx.restore();
-      ctx.fillStyle = '#000000';
-      for (var r = 0; r < rCount; r++) {
-        for (var c = 0; c < cCount; c++) {
-          ctx.beginPath(); ctx.arc(pad + c * step + step / 2, pad + r * step + step / 2, 3.2, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      return finish();
-    }
-    function drawEqualGroups(total, groups) {
-      var gShow = Math.max(1, Math.min(groups, 10));
-      var boxW = 20, boxH = 22, gap = 4, pad = 4;
-      var rowW = gShow * boxW + Math.max(0, gShow - 1) * gap;
-      var w = Math.max(150, pad * 2 + rowW), h = pad * 2 + boxH + 13;
-      var startX = (w - rowW) / 2;
-      setup(w, h);
-      ctx.fillStyle = '#000000'; ctx.font = '8.5px Arial, Helvetica, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('Share ' + total + ' into ' + groups + ' equal groups', w / 2, 11);
-      for (var g = 0; g < gShow; g++) {
-        var bx = startX + g * (boxW + gap);
-        ctx.strokeStyle = '#000000'; ctx.lineWidth = 1;
-        ctx.strokeRect(bx, 15, boxW, boxH);
-      }
-      return finish();
-    }
-
-    if (item.hasEquals || item.a === null || item.b === null || !item.op) return drawPartWhole('Show your thinking');
-    if (item.op === 'add') return (item.a >= 0 && item.b >= 0 && item.a <= 10 && item.b <= 10 && item.a + item.b <= 20) ? drawTenFrame(item.a, item.b) : drawNumberLine(item.a, item.b, false);
-    if (item.op === 'sub') return drawNumberLine(item.a, item.b, true);
-    if (item.op === 'mul') return (item.a >= 1 && item.a <= 10 && item.b >= 1 && item.b <= 10) ? drawArrayGrid(item.a, item.b) : drawPartWhole(item.a + ' groups of ' + item.b);
-    if (item.op === 'div') return (item.b >= 1 && item.b <= 10 && item.a >= 0 && item.a <= 100 && item.a % item.b === 0) ? drawEqualGroups(item.a, item.b) : drawPartWhole(item.a + ' split by ' + item.b);
-    return drawPartWhole('Show your thinking');
+    });
   }
+  window.AlloMathWorksheet.renderMathAidPng = renderMathAidPng;
   function worksheetFactsWithAids(rawFacts, withAids) {
     return (Array.isArray(rawFacts) ? rawFacts : []).map(function (f) {
       var clone = Object.assign({}, f);
       if (withAids) {
         var norm = normalizeWorksheetFact(clone);
         if (norm) {
-          clone.aidUri = renderMathAidPng(norm);
+          clone.aidUri = strategyAidSvgDataUri(norm);
           clone.aidLabel = 'Visual model for ' + norm.expr;
         }
       }
       return clone;
+    });
+  }
+  function prepareMathAidsFallback(model) {
+    if (!model || !Array.isArray(model.facts)) return Promise.resolve(model);
+    return Promise.all(model.facts.map(function (fact) {
+      if (!fact || !fact.aidUri || fact.aidUri.indexOf('data:image/svg+xml') !== 0) return Promise.resolve(fact);
+      return renderMathAidPng(fact, window, doc).then(function (uri) {
+        return Object.assign({}, fact, { aidUri: uri });
+      });
+    })).then(function (facts) {
+      return Object.assign({}, model, { facts: facts });
     });
   }
   function downloadWorksheet() {
@@ -1206,7 +1560,13 @@
       title: built.title,
       facts: worksheetFactsFromBuilt(),
       scaffolded: opts.scaffolded,
+      layout: opts.layout,
+      density: opts.density,
+      fontFamily: opts.fontFamily,
+      pageSize: opts.pageSize,
+      form: opts.form,
       includeAnswerKey: opts.includeAnswerKey,
+      selfReflection: opts.selfReflection,
     });
     var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
     downloadBlobWithRevoke(new Blob([html], { type: 'text/html' }), slug + '-math-worksheet.html');
@@ -1220,25 +1580,32 @@
       if (btn) { btn.disabled = false; btn.textContent = prevText || 'Download Word (.docx)'; }
     };
     var opts = mathWorksheetOpts();
+    var orderedFacts = shuffleFactsForForm(worksheetFactsFromBuilt(), opts.form, built.title);
     Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
       var zipMod = mods[0], docxMod = mods[1];
       var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
       var model = {
         title: built.title,
+        subtitle: opts.form !== 'A' ? ('Form ' + opts.form) : '',
         directions: opts.scaffolded
           ? 'Use the visual model and workspace to solve each math fact.'
           : 'Write the answer to each math fact.',
         layout: opts.layout,
         density: opts.density,
+        pageSize: opts.pageSize,
+        fontFamily: resolveWsFont(opts.fontFamily).docxName,
         scaffolded: opts.scaffolded,
-        facts: worksheetFactsWithAids(worksheetFactsFromBuilt(), opts.scaffolded),
+        facts: worksheetFactsWithAids(orderedFacts, opts.scaffolded),
         answerKeyOn: opts.includeAnswerKey,
+        selfReflection: opts.selfReflection,
       };
-      var prep = opts.scaffolded && typeof docxMod.prepareImagesAsync === 'function'
-        ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(model, window, doc); }).then(function (p) { return p || model; }, function () { return model; })
+      var prep = opts.scaffolded
+        ? (typeof docxMod.prepareImagesAsync === 'function'
+          ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(model, window, doc); }).then(function (p) { return p || model; }, function () { return prepareMathAidsFallback(model); })
+          : prepareMathAidsFallback(model))
         : Promise.resolve(model);
       return prep.then(function (prepared) {
-        var result = docxMod.buildMathWorksheetDocx(prepared, { zip: zipMod, filename: slug + '-math-worksheet.docx' });
+        var result = docxMod.buildMathWorksheetDocx(prepared, { zip: zipMod, filename: slug + '-math-worksheet.docx', selfReflection: opts.selfReflection });
         var ok = docxMod.downloadDocx(result, window, doc);
         restore();
         if (!ok) {
@@ -1264,14 +1631,25 @@
       if (btn) { btn.disabled = false; btn.textContent = prevText || 'Download classroom bundle (.zip)'; }
     };
     var opts = mathWorksheetOpts();
-    var facts = worksheetFactsFromBuilt();
+    var rawFacts = worksheetFactsFromBuilt();
+    var orderedFacts = shuffleFactsForForm(rawFacts, opts.form, built.title);
     var finishZip = function (docxEntries) {
       try {
         var zip = window.AlloPacketZip.create();
         var encoder = new TextEncoder();
-        var wsScaffolded = buildMathWorksheetHtml({ title: built.title, facts: facts, scaffolded: true, includeAnswerKey: false });
-        var wsIndependent = buildMathWorksheetHtml({ title: built.title, facts: facts, scaffolded: false, includeAnswerKey: false });
-        var wsAnswerKey = buildMathWorksheetHtml({ title: built.title, facts: facts, scaffolded: false, includeAnswerKey: true });
+        var sharedHtmlOpts = {
+          title: built.title,
+          facts: rawFacts,
+          layout: opts.layout,
+          density: opts.density,
+          fontFamily: opts.fontFamily,
+          pageSize: opts.pageSize,
+          form: opts.form,
+          selfReflection: opts.selfReflection,
+        };
+        var wsScaffolded = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: true, includeAnswerKey: false }));
+        var wsIndependent = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: false }));
+        var wsAnswerKey = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: true }));
         zip.add('01-Interactive-Math-Practice.html', encoder.encode(built.html));
         zip.add('02-Worksheet-Scaffolded.html', encoder.encode(wsScaffolded));
         zip.add('03-Worksheet-Independent.html', encoder.encode(wsIndependent));
@@ -1291,28 +1669,36 @@
     ensureDocx().then(function (docxMod) {
       var scaffModel = {
         title: built.title,
+        subtitle: opts.form !== 'A' ? ('Form ' + opts.form) : '',
         directions: 'Use the visual model and workspace to solve each math fact.',
         layout: opts.layout,
         density: opts.density,
+        pageSize: opts.pageSize,
+        fontFamily: resolveWsFont(opts.fontFamily).docxName,
         scaffolded: true,
-        facts: worksheetFactsWithAids(facts, true),
+        facts: worksheetFactsWithAids(orderedFacts, true),
         answerKeyOn: opts.includeAnswerKey,
+        selfReflection: opts.selfReflection,
       };
       var indepModel = {
         title: built.title,
+        subtitle: opts.form !== 'A' ? ('Form ' + opts.form) : '',
         directions: 'Write the answer to each math fact.',
         layout: opts.layout,
         density: opts.density,
+        pageSize: opts.pageSize,
+        fontFamily: resolveWsFont(opts.fontFamily).docxName,
         scaffolded: false,
-        facts: facts,
+        facts: orderedFacts,
         answerKeyOn: opts.includeAnswerKey,
+        selfReflection: opts.selfReflection,
       };
       var prep = typeof docxMod.prepareImagesAsync === 'function'
-        ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(scaffModel, window, doc); }).then(function (p) { return p || scaffModel; }, function () { return scaffModel; })
-        : Promise.resolve(scaffModel);
+        ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(scaffModel, window, doc); }).then(function (p) { return p || scaffModel; }, function () { return prepareMathAidsFallback(scaffModel); })
+        : prepareMathAidsFallback(scaffModel);
       return prep.then(function (preparedScaff) {
-        var d1 = docxMod.buildMathWorksheetDocx(preparedScaff, { zip: window.AlloPacketZip, filename: '05-Worksheet-Scaffolded.docx' });
-        var d2 = docxMod.buildMathWorksheetDocx(indepModel, { zip: window.AlloPacketZip, filename: '06-Worksheet-Independent.docx' });
+        var d1 = docxMod.buildMathWorksheetDocx(preparedScaff, { zip: window.AlloPacketZip, filename: '05-Worksheet-Scaffolded.docx', selfReflection: opts.selfReflection });
+        var d2 = docxMod.buildMathWorksheetDocx(indepModel, { zip: window.AlloPacketZip, filename: '06-Worksheet-Independent.docx', selfReflection: opts.selfReflection });
         finishZip([
           { name: '05-Worksheet-Scaffolded.docx', bytes: d1.bytes },
           { name: '06-Worksheet-Independent.docx', bytes: d2.bytes },
@@ -1608,7 +1994,7 @@
     show('reopen-note', true);
     $('reopen-note').focus();
   }
-  function applyReopen(result, name, bytes, recallFirst) {
+  function applyReopen(result, name, bytes, recallFirst, extraReopen) {
     if (!result.ok) {
       var handoff = window.AlloPacketHandoff;
       var pageHref = result.page ? result.page.href : '';
@@ -1635,6 +2021,9 @@
     fresh.kind = got.kind;
     fresh.method = got.method;
     fresh.recallFirst = !!recallFirst;
+    if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
+    if (extraReopen && Array.isArray(extraReopen.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(extraReopen.homeLanguages);
+    if ((fresh.stationMode || fresh.homeLanguages.length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
     if (got.kind === OWN) {
       fresh.facts = got.facts;
       if (got.method === 'rehearsal') fresh.known[OWN] = got.known.slice();
@@ -1661,14 +2050,23 @@
     if (!reopenKit) return;
     var rawBytes = bytes || (typeof TextEncoder === 'function' ? new TextEncoder().encode(String(text || '')).buffer : null);
     var recallFirst = false;
+    var extraReopen = { stationMode: false, homeLanguages: [] };
     try {
       var parts = window.AlloPacketVerify && typeof window.AlloPacketVerify.readParts === 'function' ? window.AlloPacketVerify.readParts(text) : null;
       var block = parts && parts.lesson && Array.isArray(parts.lesson.blocks) ? parts.lesson.blocks[0] : null;
       if (block && Array.isArray(block.items) && block.items.length) {
         recallFirst = block.items.every(function (it) { return it && it.study === false; });
       }
+      if (parts && ((parts.lesson && parts.lesson.stationMode === true) || (parts.manifest && parts.manifest.stationMode === true))) {
+        extraReopen.stationMode = true;
+      }
+      var bi = parts && parts.lesson && parts.lesson.bilingual;
+      if (bi && typeof bi === 'object') {
+        var langs = Array.isArray(bi.languages) ? bi.languages : (Array.isArray(bi.langs) ? bi.langs : (Array.isArray(bi.codes) ? bi.codes : (bi.packs && typeof bi.packs === 'object' ? Object.keys(bi.packs) : [])));
+        extraReopen.homeLanguages = cleanHomeLanguages(langs);
+      }
     } catch (_) { recallFirst = false; }
-    applyReopen(reopenKit.readMath(text, { verify: window.AlloPacketVerify, builder: builder, codeName: builder.codeName }), String(name || 'the file').slice(0, 120), rawBytes, recallFirst);
+    applyReopen(reopenKit.readMath(text, { verify: window.AlloPacketVerify, builder: builder, codeName: builder.codeName }), String(name || 'the file').slice(0, 120), rawBytes, recallFirst, extraReopen);
   }
   function openReopenFile(file) {
     if (!file) return;
@@ -1914,7 +2312,7 @@
     doc.title = (name ? name + ': ' : '') + 'Make math fact practice, step ' + step + ' of 3';
     if (step === 1) drawStep1();
     if (step === 2) { drawStep2(); setText('step-2-problem', stop); }
-    if (step === 3) { drawTitle(); syncCodeName(); drawBatch(); makeSoon(30); }
+    if (step === 3) { drawTitle(); syncCodeName(); syncStationBilingualUi(); if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection; drawBatch(); makeSoon(30); }
     if (!quiet && !stayed) {
       var heading = $('step-' + step + '-title');
       if (heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
@@ -1958,6 +2356,13 @@
       });
     }
     $('f-title').addEventListener('input', function () { state.title = this.value.slice(0, 80); remember(); if (step === 3) makeSoon(400); });
+    if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () {
+      state.stationMode = this.checked;
+      if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
+      remember();
+      if (step === 3) makeSoon(30);
+    });
+    mountStationBilingualUi();
     $('f-batch-names').addEventListener('input', function () { setText('batch-problem', ''); applySingleCodeName(); drawBatch(); });
     $('batch-make').addEventListener('click', saveBatchZip);
     if ($('batch-load') && $('batch-file')) {
@@ -1969,6 +2374,11 @@
       });
     }
     if ($('print')) $('print').addEventListener('click', printPaper);
+    if ($('f-ws-reflection')) $('f-ws-reflection').addEventListener('change', function () {
+      state.wsReflection = !!this.checked;
+      remember();
+      if (built && built.plan) { try { drawPaper({ lesson: built.lesson }, built.plan); } catch (_) {} }
+    });
     if ($('download-worksheet')) $('download-worksheet').addEventListener('click', downloadWorksheet);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadDocx);
     if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadBundle);
@@ -1983,6 +2393,8 @@
       $('f-facts').value = '';
       $('f-title').value = '';
       if ($('f-batch-names')) $('f-batch-names').value = '';
+      if ($('f-ws-reflection')) $('f-ws-reflection').checked = false;
+      syncStationBilingualUi();
       show('rehearse-note', false);
       show('reopen-note', false);
       reopenPending = null;
@@ -2010,7 +2422,14 @@
     // "Open a file I made" and one file for each student are extras: without their scripts the page works as before.
     var kit = window.AlloPacketReopen;
     reopenKit = kit && typeof kit.readMath === 'function' && window.AlloPacketVerify && typeof window.AlloPacketVerify.readParts === 'function' && typeof FileReader === 'function' ? kit : null;
+    if ($('batch') && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountStep3AutoQrToggle === 'function') {
+      autoQrCtrl = window.AlloPacketHandoff.mountStep3AutoQrToggle($('batch'), {
+        onChange: function () { if (step === 3) makeSoon(0); },
+      });
+    }
     wire();
+    applySharedUdlPrintControls();
+    if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     renderPresets('');
     if (reopenKit) wireReopen();
     show('reopen', !!reopenKit);

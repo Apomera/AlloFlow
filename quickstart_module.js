@@ -1278,7 +1278,7 @@ const QuickStartWizard = React.memo(({
       scrollTimerRef.current = setTimeout(() => {
         scrollTimerRef.current = null;
         if (mountedRef.current && standardsListRef.current) standardsListRef.current.scrollIntoView({
-          behavior: 'smooth',
+          behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
           block: 'center'
         });
       }, 100);

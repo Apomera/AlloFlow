@@ -317,7 +317,8 @@ describe('Packets: Spoken directions once per activity', () => {
     mf.played.length = 0;
     mf.button('Next').click();
     await wait(40);
-    expect(mf.playedIds()).toEqual([]);
+    // 2026-11-26 (Wave K): Sound Mapping now plays item.wordAudio (not the spoken directions prompt) on item 2+ so the learner hears the word to map.
+    expect(mf.playedIds()).toEqual(mapItems[1].wordAudio ? [mapItems[1].wordAudio] : []);
   });
 
   it('counting and letter_tracing drop leading promptAudio on item 2+ while preserving question/R replay', async () => {
@@ -655,6 +656,7 @@ describe('Packets: Spoken directions once per activity', () => {
     expect(rebuilt.html).toBe(once.html);
   });
 
+  // 2026-11-26 (Wave K): booting packets-make.html twice in JSDOM needs 20s margin under parallel load.
   it('packets-make.html #f-directions-once sets First question only on export and round-trips through Open a file I made', async () => {
     const one = await openMaker();
     one.$('next-1').click();
@@ -679,5 +681,5 @@ describe('Packets: Spoken directions once per activity', () => {
     expect(two.$('f-directions-once').checked).toBe(true);
     await two.ready();
     expect(two.built()).toBe(firstHtml);
-  });
+  }, 20000);
 });

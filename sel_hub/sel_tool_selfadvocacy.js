@@ -4907,12 +4907,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
 
           anyContent && h('div', { className: 'flex flex-wrap gap-2 pt-2 no-print' },
             h('button', {
+              type: 'button',
               onClick: function() { window.print && window.print(); },
               className: 'flex-1 py-2 rounded-lg bg-zinc-600 text-white text-sm font-bold hover:bg-zinc-500'
             }, '\uD83D\uDDA8 Print packet'),
-            h('a', {
-              href: 'javascript:void(0)',
-              onClick: function(e) { e.preventDefault(); window.print && window.print(); },
+            h('button', {
+              type: 'button',
+              onClick: function() { window.print && window.print(); },
               className: 'py-2 px-4 rounded-lg bg-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-600 inline-flex items-center'
             }, 'Save as PDF (browser print dialog → Save as PDF)')
           ),
@@ -5106,6 +5107,47 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
       else if (activeTab === 'data') body = renderData();
       else body = renderMenu();
 
+      var _saBuildSummary = function() {
+        var strengths = Array.isArray(d.strengths) ? d.strengths : [];
+        var supports = Array.isArray(d.supports) ? d.supports : (Array.isArray(d.accommodations) ? d.accommodations : []);
+        var lines = [
+          'Self-Advocacy Studio — Summary',
+          'Current tab: ' + activeTab + ' | Strengths noted: ' + strengths.length + ' | Supports selected: ' + supports.length
+        ];
+        if (strengths.length) lines.push('Strengths: ' + strengths.map(function(s) { return typeof s === 'string' ? s : (s && (s.label || s.text || s.name) || ''); }).filter(Boolean).join(', '));
+        if (supports.length) lines.push('Supports: ' + supports.map(function(s) { return typeof s === 'string' ? s : (s && (s.label || s.text || s.name) || ''); }).filter(Boolean).join(', '));
+        return lines.join('\n');
+      };
+      var _saAnn = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+      var _saSpeak = function() {
+        var clean = _saBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloMuted || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { addToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _saCopy = function() {
+        var body = _saBuildSummary();
+        var okFn = function() { addToast('Self-advocacy summary copied to clipboard', 'success'); _saAnn('Self-advocacy summary copied to clipboard.'); };
+        var errFn = function() { addToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _saDownload = function() {
+        try {
+          var blob = new Blob([_saBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-selfadvocacy-summary.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          addToast('Downloaded sel-selfadvocacy-summary.txt', 'success'); _saAnn('Self-advocacy summary downloaded.');
+        } catch (_) { addToast('Could not download file', 'warning'); }
+      };
       return h('div', { className: 'selfadv-tool bg-slate-900 min-h-screen text-slate-100' },
         // Skip link for keyboard users (WCAG 2.4.1)
         h('a', {
@@ -5119,6 +5161,11 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
         }, 'Skip to main content'),
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('selfAdvocacy', h, ctx) : null),
         renderTabs(),
+        h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export Self-Advocacy summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', padding: '8px 16px 0' } },
+          h('button', { type: 'button', onClick: _saSpeak, className: 'px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-slate-100 text-xs font-bold' }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _saCopy, className: 'px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-slate-100 text-xs font-bold' }, '📋 Copy summary'),
+          h('button', { type: 'button', onClick: _saDownload, className: 'px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-slate-100 text-xs font-bold' }, '⬇ Download .txt')
+        ),
         (saTs && activeTab !== 'practice') ? saTs.renderJump({ onOpen: function() { upd({ activeTab: 'practice', spId: '' }); } }) : null,
         h('main', {
           id: 'selfadv-main-content',

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Make offline AAC communication board packets</title>
@@ -20,6 +20,9 @@
 <script src="packets_verify_core.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_zip.js" defer></script>
+<script src="word_sounds_symbols_en.js" defer></script>
+<script src="reading_symbols_ext_en.js" defer></script>
+<script src="symbol_bank.js" defer></script>
 <script src="packets-aac.js" defer></script>
 </head>
 <body>
@@ -36,6 +39,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -43,9 +48,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html" aria-current="page">AAC Boards</a>
@@ -68,10 +73,10 @@
   </summary>
   <div class="wrap wrap-narrow proof-body">
     <ul>
-      <li>Nothing is generated when you make a board or when a learner uses it. Every button, spoken phrase, Fitzgerald-key color, and row-column scan order comes directly from your choices.</li>
+      <li>Nothing is generated when you make a board or when a student uses it. Every button, spoken phrase, Fitzgerald-key color, and row-column scan order comes directly from your choices.</li>
       <li>The file is assembled in this browser tab. Words, uploaded pictures, and uploaded voice clips stay on this device and are not sent anywhere. The page scripts ask the network for nothing, and the browser enforces the rule below.</li>
       <li>There are no cookies and nothing to sign in to.</li>
-      <li>This page loads <span id="file-count">fourteen</span> files, all from this site: the page itself, three stylesheets, nine scripts, and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page source. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
+      <li>This page loads <span id="file-count">seventeen</span> files, all from this site: the page itself, three stylesheets, twelve scripts, and the icon in the browser tab. When you use Find a symbol, it loads symbol files from this same site only. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
       <li>On this device the page keeps your last text board draft so you can return to it. Student code names are never kept. The button that removes your choices is under About this page, at the bottom.</li>
       <li>Open a file I made reads an AAC board file you saved before, on this device only. Nothing in it is run.</li>
@@ -124,7 +129,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 1.3 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 1.5 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -142,8 +147,8 @@
       <h2 id="step-1-title" tabindex="-1">Choose a starter communication board and layout</h2>
 
       <div class="block">
-        <h3>Start from a curated AAC board</h3>
-        <p class="hint">Each board uses Fitzgerald-key word roles (pronouns, verbs, nouns, describing words, social words, and questions) and can be edited button by button in Step 2.</p>
+        <h3>Start from a curated AAC board or Quick Board</h3>
+        <p class="hint">Choose a Fitzgerald-key Core &amp; Fringe board or a Symbol Studio Quick Board (Token Economy, Sensory Needs, or Communication Repair). Every button can be edited in Step 2.</p>
         <div id="starter-list" class="template-grid"></div>
       </div>
 
@@ -283,13 +288,23 @@
               <input type="text" id="t-lang" maxlength="12" autocomplete="off" placeholder="Leave blank for board language">
             </div>
             <div class="field">
-              <span class="field-heading" id="t-img-lbl">Optional picture upload (PNG, JPEG, WebP, GIF, up to 400 KB)</span>
+              <span class="field-heading" id="t-img-lbl">Optional picture or symbol (upload PNG, JPEG, WebP, GIF, or pick from the offline symbol bank)</span>
               <div class="file-pick-row">
                 <button type="button" class="btn btn-small" id="t-img-pick" aria-describedby="t-img-lbl t-img-status">Choose picture</button>
+                <button type="button" class="btn btn-small" id="t-sym-find" aria-expanded="false" aria-controls="t-sym-panel">Find a symbol</button>
                 <button type="button" class="btn btn-text btn-small" id="t-img-clear" hidden>Remove picture</button>
               </div>
               <input type="file" id="t-img-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Optional picture upload (PNG, JPEG, WebP, GIF, up to 400 KB)">
               <p id="t-img-status" class="hint"></p>
+              <div id="t-sym-panel" class="aac-sym-panel" hidden>
+                <div class="aac-sym-search-row">
+                  <label for="t-sym-query" class="sr-only">Search offline symbols</label>
+                  <input type="search" id="t-sym-query" placeholder="Type a word (e.g., water, eat, help, happy)" autocomplete="off">
+                  <button type="button" class="btn btn-small" id="t-sym-go">Search</button>
+                </div>
+                <p id="t-sym-status" class="hint" role="status"></p>
+                <div id="t-sym-results" class="aac-sym-grid" role="group" aria-label="Symbol search results"></div>
+              </div>
             </div>
           </div>
           <div class="field-row">
@@ -325,6 +340,42 @@
         </div>
       </details>
 
+      <details class="more" id="token-strip-fold">
+        <summary>
+          <span class="more-name">Interactive Token / Star Strip</span>
+          <span class="more-now" id="token-strip-now">Off</span>
+        </summary>
+        <div class="more-body">
+          <div class="field">
+            <label class="radio"><input type="checkbox" id="f-token-board"> <span>Show an interactive offline star strip alongside the sentence strip</span></label>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-token-total">Number of stars (2 to 10)</label>
+              <select id="f-token-total">
+                <option value="2">2 stars</option>
+                <option value="3">3 stars</option>
+                <option value="4">4 stars</option>
+                <option value="5" selected>5 stars</option>
+                <option value="6">6 stars</option>
+                <option value="7">7 stars</option>
+                <option value="8">8 stars</option>
+                <option value="9">9 stars</option>
+                <option value="10">10 stars</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-token-prompt">Token strip prompt</label>
+              <input type="text" id="f-token-prompt" maxlength="120" autocomplete="off" value="I am working for...">
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-token-reward">Optional starting reward label</label>
+            <input type="text" id="f-token-reward" maxlength="60" autocomplete="off" placeholder="Leave blank so learner picks a reward tile">
+          </div>
+        </div>
+      </details>
+
       <details class="more" id="more-supports">
         <summary>
           <span class="more-name">Home-language family directions, Station Mode &amp; Sealed QR</span>
@@ -341,7 +392,7 @@
             <textarea id="f-glossary" rows="3" spellcheck="false"></textarea>
           </div>
           <div class="field">
-            <label class="radio"><input type="checkbox" id="f-station-mode"> <span>Enable Station Mode (shared-device reset between learners)</span></label>
+            <label class="radio"><input type="checkbox" id="f-station-mode"> <span>Enable Station Mode (shared-device reset between students)</span></label>
           </div>
           <div class="field">
             <label for="f-qr-key">Optional Sealed QR public key (<code>AFPK1...</code>)</label>
@@ -387,10 +438,35 @@
         <input type="text" id="f-title" maxlength="80" autocomplete="off" aria-describedby="title-hint">
       </div>
 
+      <fieldset class="block no-print" id="print-options">
+        <legend>Print &amp; Word (.docx) layout options</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-ws-font">Print font</label>
+            <select id="f-ws-font">
+              <option value="arial" selected>Arial (Default)</option>
+              <option value="lexend">Lexend</option>
+              <option value="atkinson">Atkinson Hyperlegible</option>
+              <option value="opendyslexic">OpenDyslexic</option>
+              <option value="andika">Andika (SIL)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-ws-page-size">Page size</label>
+            <select id="f-ws-page-size">
+              <option value="letter" selected>US Letter</option>
+              <option value="a4">A4</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
       <div class="actions actions-file">
         <button type="button" class="btn" id="back-3">Back</button>
         <button type="button" class="btn" id="print-board" hidden>Print paper backup</button>
+        <button type="button" class="btn" id="download-print-html" hidden>Download printable sheet (.html)</button>
         <button type="button" class="btn" id="download-docx" hidden>Download Word (.docx)</button>
+        <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         <a class="btn push" id="try" href="packets-try.html" target="_blank" rel="noopener" hidden>Try it <span class="sr-only">(opens in a new tab)</span></a>
         <button type="button" class="btn btn-primary" id="save" hidden>Save the file</button>
       </div>
@@ -416,9 +492,9 @@
       </section>
 
       <details class="batch" id="batch">
-        <summary>Put learner initials or code names in the file</summary>
+        <summary>Put student initials or code names in the file</summary>
         <div class="batch-body">
-          <p class="hint">Type 1 code name to put it into the file above, or 2 to 40 (one per line) to save one board file per learner in a .zip.</p>
+          <p class="hint">Type 1 code name to put it into the file above, or 2 to 40 (one per line) to save one board file per student in a .zip.</p>
           <div class="field">
             <label for="f-batch-names">Code names or initials, one on each line</label>
             <span class="hint" id="batch-names-hint">Use code names or initials only, never full names. At most 40 at a time.</span>
@@ -437,7 +513,7 @@
       <summary>About this page</summary>
       <div class="about-body">
         <h2 id="keeps-title">What this page keeps</h2>
-        <p>Your last text board layout, folders, and button labels are kept in this browser so you can return to them. Learner code names are never kept. Nothing is sent anywhere.</p>
+        <p>Your last text board layout, folders, and button labels are kept in this browser so you can return to them. Student code names are never kept. Nothing is sent anywhere.</p>
         <p class="row">
           <button type="button" class="btn btn-small" id="forget">Forget my choices</button>
           <span id="forget-said" role="status"></span>

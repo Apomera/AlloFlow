@@ -3756,7 +3756,7 @@
       }
       function tabButton(id, label, icon) {
         var selected = view === id;
-        return h('button', { type: 'button', role: 'tab', id: 'wheel-fire-tab-' + id, 'aria-controls': selected ? 'wheel-fire-panel-' + id : undefined, 'aria-selected': selected, tabIndex: selected ? 0 : -1, onClick: function () { setView(id); }, onKeyDown: function (event) { handleTabKey(event, id); }, className: 'min-h-[42px] px-3 py-2 rounded-xl text-xs font-extrabold border transition-colors ' + (selected ? 'bg-amber-700 text-white border-amber-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50') }, icon + ' ' + label);
+        return h('button', { type: 'button', role: 'tab', id: 'wheel-fire-tab-' + id, 'aria-controls': selected ? 'wheel-fire-panel-' + id : undefined, 'aria-selected': selected, tabIndex: selected ? 0 : -1, onClick: function () { setView(id); }, onKeyDown: function (event) { handleTabKey(event, id); }, className: 'min-h-[42px] px-3 py-2 rounded-xl text-xs font-extrabold border transition-colors motion-reduce:transition-none ' + (selected ? 'bg-amber-700 text-white border-amber-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50') }, icon + ' ' + label);
       }
       function experienceModeControl() {
         var modes = [

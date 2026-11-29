@@ -98,6 +98,14 @@ var _uimRenderSafeExplanation = function(text) {
   });
 };
 var UI_MODAL_A11Y_STYLES = `
+  [data-allo-ui-modal] button,
+  [data-allo-ui-modal] a,
+  [data-allo-ui-modal] input,
+  [data-allo-ui-modal] select,
+  [data-allo-ui-modal] textarea,
+  [data-allo-ui-modal] [role="button"] {
+    touch-action: manipulation;
+  }
   [data-allo-ui-modal]:is(button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])):focus-visible,
   [data-allo-ui-modal] :is(button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 3px solid #0f172a !important;
@@ -107,7 +115,7 @@ var UI_MODAL_A11Y_STYLES = `
   @media (forced-colors: active) {
     [data-allo-ui-modal]:is(button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])):focus-visible,
     [data-allo-ui-modal] :is(button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])):focus-visible {
-      outline: 3px solid CanvasText !important;
+      outline: 3px solid Highlight !important;
       box-shadow: none !important;
     }
   }

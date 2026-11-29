@@ -3179,6 +3179,7 @@ var wsActivityExampleText = function (id) {
             const keepSeq = !!(opts && opts.keepSeq);
             stopPreviewPlayback(!keepSeq);
             if (!src) return null;
+            if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted))) return null;
             try { const a = new Audio(src); audioElRef.current = a; a.play().catch(() => {}); return a; } catch (e) { return null; }
         };
         React.useEffect(() => () => {
@@ -4764,6 +4765,10 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
     finally { if (current()) { setBusy(false); setOperation(null); } }
   };
   const preview = async (indices, original = false) => {
+    if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute))) {
+      setStatus(tr('word_sounds.app_sound_muted', 'App sound is muted. Unmute sound to hear recordings.'));
+      return;
+    }
     ownPlayback(); const token = epoch.current; setBusy(true); setStatus(tr('word_sounds.syllable_rec_playing', 'Playing recordings…')); setOperation('preview');
     const context = libraryContext.current;
     const current = () => live.current && epoch.current === token && libraryContext.current === context;
@@ -4966,6 +4971,10 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
             if (wordSoundsSyllableEditorPlayback?.owner === audioRef) wordSoundsSyllableEditorPlayback = null;
         }, [word, language]);
         const hearWord = async () => {
+            if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute))) {
+                setNotice(tr('word_sounds.app_sound_muted', 'App sound is muted. Unmute sound to hear recordings.'));
+                return;
+            }
             wordSoundsSyllableEditorPlayback?.stop();
             const epoch = ++previewEpoch.current;
             const contextKey = draftKey;
@@ -6428,8 +6437,8 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
         }, [aiSyllableWantedKey, wordSoundsLanguage]);
         const startBlocked = !isProcessing && (selectedIndices.size === 0 || lessonPlanEmpty || assessmentSkipped);
         const startDisabled = startBlocked || isProcessing;
-        const jumpToLessonActivities = () => { setPlanEditorOpen(true); setTimeout(() => { const list = setupDialogRef.current?.querySelector('[data-ws-lesson-activities]'); if (list) { if (typeof list.scrollIntoView === 'function') list.scrollIntoView({ block: 'start', behavior: 'smooth' }); list.querySelector('input[type="checkbox"]')?.focus(); } }, 0); };
-        const jumpToMyWords = () => { setIncludeCustom(true); setTimeout(() => { const box = setupDialogRef.current?.querySelector('[data-ws-my-words]'); if (box) { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); box.focus(); } }, 0); };
+        const jumpToLessonActivities = () => { setPlanEditorOpen(true); setTimeout(() => { const list = setupDialogRef.current?.querySelector('[data-ws-lesson-activities]'); if (list) { if (typeof list.scrollIntoView === 'function') list.scrollIntoView({ block: 'start', behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); list.querySelector('input[type="checkbox"]')?.focus(); } }, 0); };
+        const jumpToMyWords = () => { setIncludeCustom(true); setTimeout(() => { const box = setupDialogRef.current?.querySelector('[data-ws-my-words]'); if (box) { box.scrollIntoView({ block: 'center', behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); box.focus(); } }, 0); };
         const openSyllablePlan = activity => setSyllablePlanOpen(previous => previous[activity] ? previous : { ...previous, [activity]: true });
         // The one line a syllable activity shows at setup.
         const syllablePlanSkipText = plan => {

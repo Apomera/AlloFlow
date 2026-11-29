@@ -8932,6 +8932,9 @@
     function copyTextToClipboard(text) {
       if (!daCanExport("clipboard")) return;
       try {
+        if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+          return Promise.resolve(window.alloCopyText(text)).then(function (ok) { if (ok !== false) addToast("Copied to clipboard."); });
+        }
         if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
           return navigator.clipboard.writeText(text).then(function () { addToast("Copied to clipboard."); });
         }

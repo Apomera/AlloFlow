@@ -1123,6 +1123,7 @@ function HeaderBar(props) {
   const readingThemeOrder = normalizedReadingThemeFavorites.concat(readingThemeBaseOrder.filter(id => !normalizedReadingThemeFavorites.includes(id)));
   const selectedReadingThemeIsFavorite = normalizedReadingThemeFavorites.includes(readingTheme);
   const handleReadingThemeKeyDown = (event, currentTheme) => {
+    if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key;
     if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(key)) return;
     event.preventDefault();
@@ -1205,6 +1206,7 @@ function HeaderBar(props) {
       if (engineStatusRef.current && !engineStatusRef.current.contains(event.target)) setShowEngineStatus(false);
     };
     const onKeyDown = (event) => {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') setShowEngineStatus(false);
     };
     document.addEventListener('pointerdown', onPointerDown);
@@ -1448,7 +1450,43 @@ function HeaderBar(props) {
             .allo-reading-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
             .allo-reading-theme-grid .allo-reading-theme-swatch > span:last-child { overflow: visible !important; text-overflow: clip !important; white-space: normal !important; }
           }
-          @media (prefers-reduced-motion: reduce) { .allo-premium-header, .allo-premium-header * { transition-duration: .01ms !important; } }
+          .allo-premium-header :where(button, a, summary, input, select, textarea, label),
+          .allo-header-settings-dialog :where(button, a, summary, input, select, textarea, label),
+          [aria-labelledby="header-documents-dialog-title"] :where(button, a, summary, input, select, textarea, label),
+          [data-live-status-dialog="true"] :where(button, a, summary, input, select, textarea, label),
+          [aria-labelledby="header-join-session-title"] :where(button, a, summary, input, select, textarea, label),
+          [aria-labelledby="header-setup-options-title"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
+          .allo-header-settings-dialog :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+          [aria-labelledby="header-documents-dialog-title"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+          [data-live-status-dialog="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+          [aria-labelledby="header-join-session-title"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+          [aria-labelledby="header-setup-options-title"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+          @media (forced-colors: active) {
+            .allo-header-settings-dialog,
+            [aria-labelledby="header-documents-dialog-title"],
+            [data-live-status-dialog="true"],
+            [aria-labelledby="header-join-session-title"],
+            [aria-labelledby="header-setup-options-title"] { border: 1px solid CanvasText !important; }
+            .allo-premium-header :focus-visible,
+            .allo-header-settings-dialog :focus-visible,
+            [aria-labelledby="header-documents-dialog-title"] :focus-visible,
+            [data-live-status-dialog="true"] :focus-visible,
+            [aria-labelledby="header-join-session-title"] :focus-visible,
+            [aria-labelledby="header-setup-options-title"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .allo-premium-header, .allo-premium-header *,
+            .allo-header-settings-dialog, .allo-header-settings-dialog *,
+            [aria-labelledby="header-documents-dialog-title"], [aria-labelledby="header-documents-dialog-title"] *,
+            [data-live-status-dialog="true"], [data-live-status-dialog="true"] *,
+            [aria-labelledby="header-join-session-title"], [aria-labelledby="header-join-session-title"] *,
+            [aria-labelledby="header-setup-options-title"], [aria-labelledby="header-setup-options-title"] * {
+              animation-duration: .01ms !important;
+              animation-iteration-count: 1 !important;
+              transition-duration: .01ms !important;
+              scroll-behavior: auto !important;
+            }
+          }
         `}</style>
         <div className="w-full max-w-[1600px] mx-auto relative">
           <div className={headerCollapsed ? 'allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0' : 'allo-expanded-shell'}>
@@ -2595,7 +2633,7 @@ function HeaderBar(props) {
                                     <div ref={_textSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-text-settings-title" className={`allo-header-settings-dialog fixed top-28 right-20 w-72 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
                                         <div className="space-y-5">
                                             <div className={`flex justify-between items-center border-b ${_skin.divider} pb-2`}>
-                                                <h4 id="header-text-settings-title" className="font-bold text-sm">{t('settings.text.header')}</h4>
+                                                <h2 id="header-text-settings-title" className="font-bold text-sm">{t('settings.text.header')}</h2>
                                                 <div className="flex items-center gap-2">
                                                     <button type="button" onClick={resetFontSize} data-help-key="header_settings_text_reset" className={`text-xs font-bold flex items-center gap-1 ${_skin.action}`}><RefreshCw size={10}/> {t('header.reset_size_spacing') || 'Reset size & spacing'}</button>
                                                     <button type="button" onClick={handleSetShowTextSettingsToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close text settings'}>&times;</button>
@@ -2705,6 +2743,7 @@ function HeaderBar(props) {
                                                     <input id="header-text-font-size"
                                                         type="range" min="10" max="48" step="1"
                                                         value={sliderFontSize}
+                                                        aria-valuetext={`${sliderFontSize}px`}
                                                         onChange={(e) => setSliderFontSize(parseInt(e.target.value))}
                                                         className="flex-grow h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                                                     />
@@ -2719,6 +2758,7 @@ function HeaderBar(props) {
                                                 <input id="header-text-line-height"
                                                     type="range" min="1.0" max="2.5" step="0.1"
                                                     value={lineHeight}
+                                                    aria-valuetext={`${lineHeight}x`}
                                                     onChange={(e) => setLineHeight(parseFloat(e.target.value))}
                                                     data-help-key="header_settings_text_line_height"
                                                     className="w-full h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
@@ -2732,6 +2772,7 @@ function HeaderBar(props) {
                                                 <input id="header-text-letter-spacing"
                                                     type="range" min="0" max="0.2" step="0.01"
                                                     value={letterSpacing}
+                                                    aria-valuetext={`${letterSpacing}em`}
                                                     onChange={(e) => setLetterSpacing(parseFloat(e.target.value))}
                                                     data-help-key="header_settings_text_spacing"
                                                     className="w-full h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
@@ -2845,7 +2886,7 @@ function HeaderBar(props) {
                                     <div ref={_voiceSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-voice-settings-title" className={`allo-header-settings-dialog fixed top-28 right-4 w-64 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
                                         <div className="space-y-3">
                                             <div className={`flex justify-between items-center border-b ${_skin.divider} pb-2`}>
-                                                <h4 id="header-voice-settings-title" className="font-bold text-sm">{t('settings.voice.label')}</h4>
+                                                <h2 id="header-voice-settings-title" className="font-bold text-sm">{t('settings.voice.label')}</h2>
                                                 <button type="button" onClick={handleSetShowVoiceSettingsToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close voice and audio settings'}>&times;</button>
                                             </div>
                                             <div className={`rounded-lg border p-2 ${_skin.surface}`}>
@@ -3116,6 +3157,7 @@ function HeaderBar(props) {
                                                             max="2"
                                                             step="0.1"
                                                             value={voiceSpeed}
+                                                            aria-valuetext={`${voiceSpeed}x`}
                                                             onChange={(e) => setVoiceSpeed(parseFloat(e.target.value))}
                                                             data-help-key="header_settings_voice_speed"
                                                             className="w-full accent-indigo-600 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer"
@@ -3129,6 +3171,7 @@ function HeaderBar(props) {
                                                             max="1"
                                                             step="0.1"
                                                             value={Number.isFinite(Number(voiceVolume)) ? voiceVolume : 1}
+                                                            aria-valuetext={`${Math.round((Number.isFinite(Number(voiceVolume)) ? Number(voiceVolume) : 1) * 100)}%`}
                                                             onChange={(e) => setVoiceVolume(parseFloat(e.target.value))}
                                                             data-help-key="header_settings_voice_volume"
                                                             className="w-full accent-indigo-600 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer"

@@ -3250,6 +3250,7 @@ function ConceptQuestSolo({
         return;
       }
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) return;
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(clean);
         u.onend = () => {

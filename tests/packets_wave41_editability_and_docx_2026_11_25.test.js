@@ -561,9 +561,9 @@ describe('Wave 41B: Read-Along Interactive Worksheet Preview, Customizer, RTL .d
     opened.push(w);
     const { downloads } = attachBrowserMocks(w, 'ra');
 
-    // Exact 15 initial head assets + proof disclosure for packets_docx.js
+    // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js to packets-read-along.html (15 -> 16 initial head assets).
     const headAssets = [...d.querySelectorAll('link[rel="stylesheet"][href], script[src]')];
-    expect(headAssets).toHaveLength(15);
+    expect(headAssets).toHaveLength(16);
     expect(d.querySelector('details.proof').textContent).toContain('packets_docx.js');
 
     for (const src of [

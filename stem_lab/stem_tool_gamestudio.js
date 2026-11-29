@@ -2058,7 +2058,7 @@ window.StemLab = window.StemLab || {
                 onClick: function() { goGsTab(tab.id); },
                 onKeyDown: onGsTabKey,
                 style: { flex: '1 1 auto', minHeight: '44px' },
-                className: 'py-2 px-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ' +
+                className: 'py-2 px-2.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none whitespace-nowrap cursor-pointer ' +
                   (isActive ? 'bg-white text-rose-900 shadow-sm border border-rose-700 ring-1 ring-rose-700' : 'text-rose-800 hover:text-rose-950 hover:bg-rose-100 border border-rose-500')
               }, tab.icon + ' ' + tab.label);
             })
@@ -2177,7 +2177,7 @@ window.StemLab = window.StemLab || {
                   return h('button', { key: st.name, type: 'button',
                     onClick: function() { setTiles(Object.assign({}, st.tiles), { extra: { projectName: st.name, gameType: st.type, gridW: 16, gridH: 12 } }); if (addToast) addToast('🎮 Loaded "' + st.name + '"!', 'success'); },
                     style: { minHeight: '44px' },
-                    className: 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-900 border border-rose-500 hover:border-rose-600 hover:bg-rose-100 transition-colors cursor-pointer'
+                    className: 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-900 border border-rose-500 hover:border-rose-600 hover:bg-rose-100 transition-colors motion-reduce:transition-none cursor-pointer'
                   }, st.icon + ' ' + st.name);
                 })
               ),
@@ -2251,7 +2251,7 @@ window.StemLab = window.StemLab || {
                     )
                   ),
                   // AI Map Gen
-                  callGemini && h('button', { onClick: function() {
+                  callGemini && h('button', { type: 'button', onClick: function() {
                       if (aiPrompt && String(aiPrompt).trim()) {
                         var _gsChecker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
                         var _gsFlags = null;
@@ -2283,7 +2283,7 @@ window.StemLab = window.StemLab || {
                     disabled: aiLoading,
                     'aria-busy': aiLoading,
                     'aria-label': aiLoading ? __alloT('stem.gamestudio.a11y_generating_game_asset', 'Generating game asset') : __alloT('stem.gamestudio.a11y_ai_generate_game_asset', 'AI generate game asset'),
-                    className: 'px-3 py-1.5 text-xs font-bold text-white rounded-lg transition-all ' +
+                    className: 'px-3 py-1.5 text-xs font-bold text-white rounded-lg transition-all motion-reduce:transition-none ' +
                       (aiLoading ? 'bg-gray-500' : 'bg-gradient-to-r from-purple-700 to-pink-700 hover:from-purple-800 hover:to-pink-800 shadow-sm')
                   }, aiLoading ? '⏳ Generating...' : '✨ AI Generate')
                 ),
@@ -2310,11 +2310,11 @@ window.StemLab = window.StemLab || {
                 ),
                 h('div', { className: 'flex gap-1 ml-auto' },
                   [{ id: 'brush', icon: '✏️', label: __alloT('stem.gamestudio.map_tool_brush', 'Map tool: Brush') }, { id: 'fill', icon: '🪣', label: __alloT('stem.gamestudio.map_tool_fill', 'Map tool: Fill') }, { id: 'eraser', icon: '🧹', label: __alloT('stem.gamestudio.map_tool_eraser', 'Map tool: Eraser') }, { id: 'eyedropper', icon: '💧', label: __alloT('stem.gamestudio.map_tool_eyedropper', 'Map tool: Pick a tile from the map') }].map(function(bt) {
-                    return h('button', { key: bt.id,
+                    return h('button', { type: 'button', key: bt.id,
                       'aria-pressed': brushTool === bt.id,
                       onClick: function() { upd({ brushTool: bt.id }); },
                       style: tool44,
-                      className: 'px-2.5 py-1.5 rounded-lg text-sm border transition-all cursor-pointer ' + (brushTool === bt.id ? 'bg-rose-100 border-rose-600 shadow-inner' : 'border-slate-500 hover:bg-rose-50'),
+                      className: 'px-2.5 py-1.5 rounded-lg text-sm border transition-all motion-reduce:transition-none cursor-pointer ' + (brushTool === bt.id ? 'bg-rose-100 border-rose-600 shadow-inner' : 'border-slate-500 hover:bg-rose-50'),
                       'aria-label': bt.label,
                       title: bt.label
                     }, bt.icon);
@@ -2323,11 +2323,11 @@ window.StemLab = window.StemLab || {
               ),
               h('div', { className: 'flex flex-wrap gap-1.5' },
                 TILE_PALETTE.map(function(t) {
-                  return h('button', { key: t.id,
+                  return h('button', { type: 'button', key: t.id,
                     'aria-label': t.label,
                     'aria-pressed': selectedTile === t.id,
                     onClick: function() { upd({ selectedTile: t.id, brushTool: 'brush' }); },
-                    className: 'relative rounded-lg border-2 flex items-center justify-center text-base transition-all cursor-pointer ' +
+                    className: 'relative rounded-lg border-2 flex items-center justify-center text-base transition-all motion-reduce:transition-none cursor-pointer ' +
                       (selectedTile === t.id ? 'border-rose-700 ring-2 ring-rose-300 shadow-sm scale-105' : 'border-slate-500 hover:border-rose-600'),
                     style: { background: t.color, width: '44px', height: '44px' },
                     title: t.label + ': ' + tileRule(t.id)
@@ -2493,16 +2493,16 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'text-xs font-bold text-rose-700 mb-2' }, __alloT('stem.gamestudio.sprite_presets', 'Sprite Presets')),
               h('div', { className: 'flex flex-wrap gap-2' },
                 SPRITE_PRESETS.map(function(sp) {
-                  return h('button', { key: sp.id,
+                  return h('button', { type: 'button', key: sp.id,
                     'aria-pressed': activeSprite === sp.id,
                     onClick: function() { setSpritePixels(Object.assign({}, sp.pixels), { extra: { activeSprite: sp.id, spriteColor: sp.color } }); },
-                    className: 'px-3 py-2 rounded-lg border-2 text-xs font-bold transition-all ' +
+                    className: 'px-3 py-2 rounded-lg border-2 text-xs font-bold transition-all motion-reduce:transition-none ' +
                       (activeSprite === sp.id ? 'border-rose-600 bg-rose-50 shadow-md' : 'border-slate-500 hover:border-rose-600')
                   }, '\uD83C\uDFA8 ' + sp.name);
                 }),
-                h('button', { 'aria-label': __alloT('stem.gamestudio.aria_new_sprite', 'New sprite'),
+                h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.aria_new_sprite', 'New sprite'),
                   onClick: function() { setSpritePixels({}, { extra: { activeSprite: 'custom_' + Date.now(), spriteColor: '#e74c3c' } }); },
-                  className: 'px-3 py-2 rounded-lg border-2 border-dashed border-rose-600 text-xs font-bold text-rose-700 hover:bg-rose-50 transition-all'
+                  className: 'px-3 py-2 rounded-lg border-2 border-dashed border-rose-600 text-xs font-bold text-rose-700 hover:bg-rose-50 transition-all motion-reduce:transition-none'
                 }, __alloT('stem.gamestudio.new', '\u2795 New'))
               )
             ),
@@ -2611,11 +2611,11 @@ window.StemLab = window.StemLab || {
                   h('input', { 'aria-label': __alloT('stem.gamestudio.color', 'Color'), type: 'color', value: spriteColor, onChange: function(e) { upd({ spriteColor: e.target.value }); }, className: 'w-full h-8 rounded cursor-pointer border border-slate-500' }),
                   h('div', { className: 'flex gap-1 mt-2 flex-wrap' },
                     ['#e74c3c','#f39c12','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#ecf0f1','#34495e','#000000','#ffffff','#e67e22'].map(function(c) {
-                      return h('button', { 'aria-label': __alloT('stem.gamestudio.aria_sprite_color', 'Sprite color: {name}').split('{name}').join(({ '#e74c3c': __alloT('stem.gamestudio.swatch_red', 'Red'), '#f39c12': __alloT('stem.gamestudio.swatch_orange', 'Orange'), '#f1c40f': __alloT('stem.gamestudio.swatch_yellow', 'Yellow'), '#2ecc71': __alloT('stem.gamestudio.swatch_green', 'Green'), '#3498db': __alloT('stem.gamestudio.swatch_blue', 'Blue'), '#9b59b6': __alloT('stem.gamestudio.swatch_purple', 'Purple'), '#1abc9c': __alloT('stem.gamestudio.swatch_teal', 'Teal'), '#ecf0f1': __alloT('stem.gamestudio.swatch_light_gray', 'Light gray'), '#34495e': __alloT('stem.gamestudio.swatch_dark_slate', 'Dark slate'), '#000000': __alloT('stem.gamestudio.swatch_black', 'Black'), '#ffffff': __alloT('stem.gamestudio.swatch_white', 'White'), '#e67e22': __alloT('stem.gamestudio.swatch_dark_orange', 'Dark orange') })[c] || c),
+                      return h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.aria_sprite_color', 'Sprite color: {name}').split('{name}').join(({ '#e74c3c': __alloT('stem.gamestudio.swatch_red', 'Red'), '#f39c12': __alloT('stem.gamestudio.swatch_orange', 'Orange'), '#f1c40f': __alloT('stem.gamestudio.swatch_yellow', 'Yellow'), '#2ecc71': __alloT('stem.gamestudio.swatch_green', 'Green'), '#3498db': __alloT('stem.gamestudio.swatch_blue', 'Blue'), '#9b59b6': __alloT('stem.gamestudio.swatch_purple', 'Purple'), '#1abc9c': __alloT('stem.gamestudio.swatch_teal', 'Teal'), '#ecf0f1': __alloT('stem.gamestudio.swatch_light_gray', 'Light gray'), '#34495e': __alloT('stem.gamestudio.swatch_dark_slate', 'Dark slate'), '#000000': __alloT('stem.gamestudio.swatch_black', 'Black'), '#ffffff': __alloT('stem.gamestudio.swatch_white', 'White'), '#e67e22': __alloT('stem.gamestudio.swatch_dark_orange', 'Dark orange') })[c] || c),
                         key: c,
                         'aria-pressed': spriteColor === c,
                         onClick: function() { upd({ spriteColor: c }); },
-                        className: 'w-7 h-7 rounded border-2 transition-all relative ' + (spriteColor === c ? 'border-rose-700 ring-2 ring-rose-300 scale-110' : 'border-slate-500'),
+                        className: 'w-7 h-7 rounded border-2 transition-all motion-reduce:transition-none relative ' + (spriteColor === c ? 'border-rose-700 ring-2 ring-rose-300 scale-110' : 'border-slate-500'),
                         style: { background: c }
                       },
                         // The color also sits on a child: the high-contrast theme paints every button black
@@ -2629,12 +2629,12 @@ window.StemLab = window.StemLab || {
                   h('div', { className: 'text-xs font-bold text-rose-700 mb-2' }, __alloT('stem.gamestudio.tools', 'Tools')),
                   h('div', { className: 'flex gap-1' },
                     [{ id: 'draw', icon: '\u270F\uFE0F' }, { id: 'erase', icon: '\uD83E\uDDF9' }, { id: 'fill', icon: '\uD83E\uDEA3' }].map(function(t) {
-                      return h('button', { 'aria-label': t.id === 'erase' ? __alloT('stem.gamestudio.aria_sprite_tool_erase', 'Sprite tool: Erase') : t.id === 'fill' ? __alloT('stem.gamestudio.aria_sprite_tool_fill', 'Sprite tool: Fill') : __alloT('stem.gamestudio.aria_sprite_tool_draw', 'Sprite tool: Draw'),
+                      return h('button', { type: 'button', 'aria-label': t.id === 'erase' ? __alloT('stem.gamestudio.aria_sprite_tool_erase', 'Sprite tool: Erase') : t.id === 'fill' ? __alloT('stem.gamestudio.aria_sprite_tool_fill', 'Sprite tool: Fill') : __alloT('stem.gamestudio.aria_sprite_tool_draw', 'Sprite tool: Draw'),
                         key: t.id,
                         'aria-pressed': spriteTool === t.id,
                         onClick: function() { upd({ spriteTool: t.id }); },
                         style: { minHeight: 44 },
-                        className: 'flex-1 py-1.5 rounded text-sm transition-all border ' + (spriteTool === t.id ? 'bg-rose-200 border-rose-600 shadow-inner font-bold' : 'border-slate-500 hover:bg-rose-50')
+                        className: 'flex-1 py-1.5 rounded text-sm transition-all motion-reduce:transition-none border ' + (spriteTool === t.id ? 'bg-rose-200 border-rose-600 shadow-inner font-bold' : 'border-slate-500 hover:bg-rose-50')
                       }, t.icon);
                     })
                   ),
@@ -2653,7 +2653,7 @@ window.StemLab = window.StemLab || {
                 callImagen && h('div', { className: 'p-3 rounded-xl border border-purple-200 bg-purple-50 space-y-2' },
                   h('div', { className: 'text-xs font-bold text-purple-700' }, __alloT('stem.gamestudio.ai_sprite_tools', '\uD83E\uDD16 AI Sprite Tools')),
                   h('input', { type: 'text', value: aiPrompt, onChange: function(e) { upd({ aiPrompt: e.target.value }); }, placeholder: __alloT('stem.gamestudio.a_fire_breathing_dragon', 'a fire-breathing dragon...'), 'aria-label': __alloT('stem.gamestudio.ai_sprite_generation_prompt', 'AI sprite generation prompt'), className: 'w-full text-xs border border-purple-600 rounded-lg px-2 py-1.5' }),
-                  h('button', { onClick: function() {
+                  h('button', { type: 'button', onClick: function() {
                       if (!aiPrompt.trim()) return;
                       setAiLoading(true);
                       callImagen('Pixel art game sprite 16x16: ' + aiPrompt + '. Simple, clear, colorful, white background.', 256)
@@ -2678,14 +2678,14 @@ window.StemLab = window.StemLab || {
                         }).catch(function(e) { setAiLoading(false); upd({ aiResult: '\u274C ' + e.message }); });
                     },
                     disabled: aiLoading,
-                    className: 'w-full px-3 py-1.5 text-xs font-bold text-white rounded-lg transition-all ' +
+                    className: 'w-full px-3 py-1.5 text-xs font-bold text-white rounded-lg transition-all motion-reduce:transition-none ' +
                       (aiLoading ? 'bg-slate-600' : 'bg-gradient-to-r from-purple-700 to-pink-700 hover:from-purple-800 hover:to-pink-800')
                   }, aiLoading ? '\u23F3 Generating...' : '\u2728 AI Generate Sprite')
                 ),
                 // Clear
-                h('button', { 'aria-label': __alloT('stem.gamestudio.clear_canvas', 'Clear Canvas'),
+                h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.clear_canvas', 'Clear Canvas'),
                   onClick: function() { if (Object.keys(spritePixels).length) setSpritePixels({}); },
-                  className: 'w-full py-1.5 text-xs font-bold text-rose-700 border border-rose-600 rounded-lg hover:bg-rose-50 transition-all'
+                  className: 'w-full py-1.5 text-xs font-bold text-rose-700 border border-rose-600 rounded-lg hover:bg-rose-50 transition-all motion-reduce:transition-none'
                 }, __alloT('stem.gamestudio.clear_canvas_2', '\uD83D\uDDD1\uFE0F Clear Canvas'))
               )
             ),
@@ -2763,10 +2763,10 @@ window.StemLab = window.StemLab || {
               ['player','enemy','npc','treasure'].map(function(sid) {
                 var sprEvents = events[sid] || [];
                 var icons = { player: '\uD83E\uDDD1', enemy: '\uD83D\uDC7E', npc: '\uD83E\uDDD9', treasure: '\uD83D\uDC8E' };
-                return h('button', { key: sid,
+                return h('button', { type: 'button', key: sid,
                   'aria-pressed': evSprite === sid,
                   onClick: function() { upd({ eventSprite: sid }); },
-                  className: 'px-3 py-1.5 rounded-lg border-2 text-xs font-bold transition-all ' +
+                  className: 'px-3 py-1.5 rounded-lg border-2 text-xs font-bold transition-all motion-reduce:transition-none ' +
                     (evSprite === sid ? 'border-rose-600 bg-rose-100 text-rose-950 shadow-md' : 'border-slate-500 bg-white text-slate-900 hover:border-rose-600')
                 }, (icons[sid] || '') + ' ' + sid.charAt(0).toUpperCase() + sid.slice(1) + ' (' + sprEvents.length + ')');
               })
@@ -2862,12 +2862,12 @@ window.StemLab = window.StemLab || {
                           className: 'text-xs border border-rose-600 rounded px-1.5 py-1'
                         }, h('option', { value: '' }, '\u2014'), act.params.map(function(p) { return h('option', { key: p, value: p }, p); }));
                       })(),
-                      h('button', { 'aria-label': __alloT('stem.gamestudio.aria_remove_rule', 'Remove rule {n}').split('{n}').join(String(ri + 1)),
+                      h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.aria_remove_rule', 'Remove rule {n}').split('{n}').join(String(ri + 1)),
                         onClick: function() {
                           var ne = Object.assign({}, events); var arr = (ne[evSprite] || []).slice();
                           arr.splice(ri, 1); ne[evSprite] = arr; upd({ events: ne });
                         },
-                        className: 'ml-auto text-rose-700 hover:text-red-700 transition-colors text-sm font-bold'
+                        className: 'ml-auto text-rose-700 hover:text-red-700 transition-colors motion-reduce:transition-none text-sm font-bold'
                       }, '\u2715')
                     ),
                     (function() {
@@ -2880,14 +2880,14 @@ window.StemLab = window.StemLab || {
                     advancedCode && h('pre', { className: 'mt-2 p-2 rounded-lg bg-slate-900 text-green-400 text-[0.6875rem] font-mono overflow-x-auto' }, genCode(rule))
                   );
                 }),
-                sprEvents.length < 8 && h('button', { 'aria-label': __alloT('stem.gamestudio.aria_add_rule', 'Add Rule ({n} of 8 used)').split('{n}').join(String(sprEvents.length)),
+                sprEvents.length < 8 && h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.aria_add_rule', 'Add Rule ({n} of 8 used)').split('{n}').join(String(sprEvents.length)),
                   onClick: function() {
                     var ne = Object.assign({}, events); var arr = (ne[evSprite] || []).slice();
                     // A new rule starts as one that visibly changes the game, so a first try shows cause and effect.
                     arr.push(({ player: { trigger: 'onCollide', param: 'coin', action: 'loseLife', actionParam: '' }, enemy: { trigger: 'onStart', param: '', action: 'move', actionParam: 'toward-player' }, npc: { trigger: 'onTalk', param: '', action: 'collect', actionParam: '+key' }, treasure: { trigger: 'onCollide', param: '', action: 'winGame', actionParam: '' } })[evSprite]);
                     ne[evSprite] = arr; upd({ events: ne });
                   },
-                  className: 'w-full py-2 rounded-xl border-2 border-dashed border-rose-600 text-xs font-bold text-rose-700 hover:bg-rose-50 transition-all'
+                  className: 'w-full py-2 rounded-xl border-2 border-dashed border-rose-600 text-xs font-bold text-rose-700 hover:bg-rose-50 transition-all motion-reduce:transition-none'
                 }, '\u2795 Add Rule (' + sprEvents.length + '/8)'),
                 h('button', { type: 'button', onClick: function() { startGame({ tab: 'play' }); }, style: { minHeight: '44px' },
                   className: 'w-full py-2 rounded-xl text-xs font-black text-white bg-green-700 hover:bg-green-800' }, '\u25b6\ufe0f ' + __alloT('stem.gamestudio.try_rules', 'Try these rules: play the level'))
@@ -2925,7 +2925,7 @@ window.StemLab = window.StemLab || {
             var dpadBtn = function(label, input, glyph) {
               return h('button', { type: 'button', 'aria-label': label, onClick: function() { processMove(input); },
                 style: { minWidth: '56px', minHeight: '56px' },
-                className: 'rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xl font-bold text-center active:scale-95 transition-all select-none' }, glyph);
+                className: 'rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xl font-bold text-center active:scale-95 transition-all motion-reduce:transition-none select-none' }, glyph);
             };
             var sideView = view ? view.grav : gameType === 'platformer';
             return h('div', { className: 'space-y-3' },
@@ -3082,11 +3082,11 @@ window.StemLab = window.StemLab || {
             // Controls
             h('div', { className: 'flex gap-2 justify-center flex-wrap items-center' },
               isPlaying && h('button', { type: 'button', onClick: stopGame, style: { minHeight: '44px' },
-                className: 'px-4 py-2 rounded-xl text-xs font-bold text-white transition-all shadow-md bg-red-700 hover:bg-red-800'
+                className: 'px-4 py-2 rounded-xl text-xs font-bold text-white transition-all motion-reduce:transition-none shadow-md bg-red-700 hover:bg-red-800'
               }, '⏹ Stop'),
               // Puzzles can get stuck (a crate in a corner): start over without leaving Play.
               isPlaying && !ended && h('button', { type: 'button', onClick: function() { startGame(); }, style: { minHeight: '44px' },
-                className: 'px-4 py-2 rounded-xl text-xs font-bold text-white transition-all shadow-md bg-blue-700 hover:bg-blue-800'
+                className: 'px-4 py-2 rounded-xl text-xs font-bold text-white transition-all motion-reduce:transition-none shadow-md bg-blue-700 hover:bg-blue-800'
               }, '🔄 ' + __alloT('stem.gamestudio.restart', 'Restart')),
               h('button', { type: 'button', onClick: function() { stopGame(); upd({ tab: 'map' }); }, style: { minHeight: '44px' },
                 className: 'px-4 py-2 rounded-xl text-xs font-bold text-rose-900 bg-white border border-rose-600 hover:bg-rose-50' }, '✏️ ' + __alloT('stem.gamestudio.edit_map', 'Edit the map'))
@@ -3109,7 +3109,7 @@ window.StemLab = window.StemLab || {
 
             // AI Playtest Advisor
             callGemini && h('div', { className: 'p-3 rounded-xl border border-purple-200 bg-purple-50' },
-              h('button', { onClick: function() {
+              h('button', { type: 'button', onClick: function() {
                   setAiLoading(true);
                   upd({ aiResult: null });
                   var st = JSON.stringify({ gridW: gridW, gridH: gridH, gameType: gameType, tiles: tiles, events: events });
@@ -3118,7 +3118,7 @@ window.StemLab = window.StemLab || {
                     .catch(function() { setAiLoading(false); upd({ aiResult: '❌ AI error' }); });
                 },
                 disabled: aiLoading,
-                className: 'w-full px-3 py-2 text-xs font-bold text-white rounded-lg transition-all ' +
+                className: 'w-full px-3 py-2 text-xs font-bold text-white rounded-lg transition-all motion-reduce:transition-none ' +
                   (aiLoading ? 'bg-slate-600' : 'bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800')
               }, aiLoading ? '⏳ Analyzing...' : '🧠 AI Review My Game'),
               aiResult && aiResult.indexOf('🧠') === 0 && h('div', {
@@ -3171,7 +3171,7 @@ window.StemLab = window.StemLab || {
               // Progress bar
               h('div', { className: 'h-2.5 rounded-full bg-indigo-200 overflow-hidden' },
                 h('div', {
-                  className: 'h-full rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all',
+                  className: 'h-full rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all motion-reduce:transition-none',
                   style: { width: (Object.keys(learnCompleted).length / LESSONS.length * 100) + '%' }
                 })
               )
@@ -3184,9 +3184,9 @@ window.StemLab = window.StemLab || {
               var isComplete = learnCompleted[lesson.id];
               return h('div', { className: 'space-y-4' },
                 // Back + title
-                h('button', { 'aria-label': __alloT('stem.gamestudio.back_to_lessons', 'Back to lessons'),
+                h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.back_to_lessons', 'Back to lessons'),
                   onClick: function() { upd({ activeLesson: null, learnAnswer: null, learnShowResult: false }); },
-                  className: 'text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors'
+                  className: 'text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors motion-reduce:transition-none'
                 }, __alloT('stem.gamestudio.back_to_lessons_2', '\u2190 Back to lessons')),
 
                 h('div', { className: 'p-4 rounded-xl border border-indigo-200 bg-white' },
@@ -3215,13 +3215,13 @@ window.StemLab = window.StemLab || {
                       var isSelected = learnAnswer === oi;
                       var isCorrect = oi === lesson.quiz.correct;
                       var showResult = learnShowResult;
-                      var btnClass = 'w-full p-3 rounded-lg text-left text-xs font-bold transition-all border-2 ';
+                      var btnClass = 'w-full p-3 rounded-lg text-left text-xs font-bold transition-all motion-reduce:transition-none border-2 ';
                       // A wrong pick is marked, but the right option is never lit up: the student tries again.
                       if (showResult && isSelected && isCorrect) btnClass += 'border-green-700 bg-green-100 text-green-800';
                       else if (showResult && isSelected && !isCorrect) btnClass += 'border-red-600 bg-red-50 text-red-700';
                       else if (isSelected) btnClass += 'border-indigo-600 bg-indigo-100 text-indigo-800';
                       else btnClass += 'border-slate-500 bg-white hover:border-indigo-600 hover:bg-indigo-50 text-slate-700';
-                      return h('button', { key: oi,
+                      return h('button', { type: 'button', key: oi,
                         'aria-pressed': isSelected,
                         onClick: function() {
                           if (learnShowResult) return;
@@ -3233,7 +3233,7 @@ window.StemLab = window.StemLab || {
                   ),
 
                   // Submit / result
-                  !learnShowResult && learnAnswer !== null && h('button', { 'aria-label': __alloT('stem.gamestudio.check_answer', 'Check Answer'),
+                  !learnShowResult && learnAnswer !== null && h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.check_answer', 'Check Answer'),
                     onClick: function() {
                       var correct = learnAnswer === lesson.quiz.correct;
                       var missed = Object.assign({}, _gs.learnMissed || {});
@@ -3250,7 +3250,7 @@ window.StemLab = window.StemLab || {
                         } else if (addToast) addToast('\uD83C\uDF93 ' + __alloT('stem.gamestudio.lesson_done_noxp', 'Lesson complete! (XP is for a first-try answer.)'), 'success');
                       }
                     },
-                    className: 'mt-3 w-full py-2 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-all'
+                    className: 'mt-3 w-full py-2 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-all motion-reduce:transition-none'
                   }, __alloT('stem.gamestudio.check_answer_2', 'Check Answer')),
 
                   learnShowResult && h('div', { role: 'status',
@@ -3269,9 +3269,9 @@ window.StemLab = window.StemLab || {
                 learnShowResult && learnAnswer === lesson.quiz.correct && (function() {
                   var idx = LESSONS.findIndex(function(l) { return l.id === activeLesson; });
                   if (idx < LESSONS.length - 1) {
-                    return h('button', { 'aria-label': __alloT('stem.gamestudio.aria_next_lesson', 'Next Lesson: {title}').split('{title}').join(LESSONS[idx + 1].title),
+                    return h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.aria_next_lesson', 'Next Lesson: {title}').split('{title}').join(LESSONS[idx + 1].title),
                       onClick: function() { upd({ activeLesson: LESSONS[idx + 1].id, learnAnswer: null, learnShowResult: false }); },
-                      className: 'w-full py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-600 hover:to-purple-600 transition-all'
+                      className: 'w-full py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-600 hover:to-purple-600 transition-all motion-reduce:transition-none'
                     }, 'Next Lesson: ' + LESSONS[idx + 1].icon + ' ' + LESSONS[idx + 1].title + ' \u2192');
                   }
                   return h('div', { className: 'text-center text-xs font-bold text-indigo-600 p-3' }, __alloT('stem.gamestudio.you_ve_completed_all_lessons_now_apply', '\uD83C\uDF89 You\'ve completed all lessons! Now apply what you\'ve learned in the Challenges tab.'));
@@ -3283,9 +3283,9 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
               LESSONS.map(function(lesson, li) {
                 var isComplete = learnCompleted[lesson.id];
-                return h('button', { key: lesson.id,
+                return h('button', { type: 'button', key: lesson.id,
                   onClick: function() { upd({ activeLesson: lesson.id, learnAnswer: null, learnShowResult: false }); },
-                  className: 'p-4 rounded-xl border-2 text-left transition-all hover:shadow-md ' +
+                  className: 'p-4 rounded-xl border-2 text-left transition-all motion-reduce:transition-none hover:shadow-md ' +
                     (isComplete ? 'border-green-600 bg-green-50' : 'border-indigo-500 bg-white hover:border-indigo-700')
                 },
                   h('div', { className: 'flex items-start gap-3' },
@@ -3326,7 +3326,7 @@ window.StemLab = window.StemLab || {
               ),
               h('div', { className: 'mt-3 h-2.5 rounded-full bg-amber-200 overflow-hidden' },
                 h('div', {
-                  className: 'h-full rounded-full bg-gradient-to-r from-amber-600 to-orange-600 transition-all',
+                  className: 'h-full rounded-full bg-gradient-to-r from-amber-600 to-orange-600 transition-all motion-reduce:transition-none',
                   style: { width: (Object.keys(challengeCompleted).length / CHALLENGES.length * 100) + '%' }
                 })
               )
@@ -3341,7 +3341,7 @@ window.StemLab = window.StemLab || {
               var allPassed = results.every(function(r) { return r.passed; });
               return h('div', {
                 key: ch.id,
-                className: 'p-4 rounded-xl border-2 transition-all ' +
+                className: 'p-4 rounded-xl border-2 transition-all motion-reduce:transition-none ' +
                   (isComplete ? 'border-green-300 bg-green-50' : 'border-amber-200 bg-white')
               },
                 h('div', { className: 'flex items-start gap-3 mb-3' },
@@ -3379,7 +3379,7 @@ window.StemLab = window.StemLab || {
                 ),
 
                 // Complete button
-                !isComplete && allPassed && h('button', { 'aria-label': __alloT('stem.gamestudio.aria_claim_xp', 'Claim {n} XP').split('{n}').join(String(ch.xp)),
+                !isComplete && allPassed && h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.aria_claim_xp', 'Claim {n} XP').split('{n}').join(String(ch.xp)),
                   onClick: function() {
                     var cc = Object.assign({}, challengeCompleted);
                     cc[ch.id] = true;
@@ -3387,7 +3387,7 @@ window.StemLab = window.StemLab || {
                     if (typeof awardStemXP === 'function') awardStemXP('gameStudio', ch.xp, 'challenge: ' + ch.title);
                     if (addToast) addToast('\uD83C\uDFC6 Challenge complete! +' + ch.xp + ' XP', 'success');
                   },
-                  className: 'w-full py-2 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-700 hover:to-orange-700 shadow-md transition-all'
+                  className: 'w-full py-2 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-700 hover:to-orange-700 shadow-md transition-all motion-reduce:transition-none'
                 }, '\uD83C\uDFC6 Claim ' + ch.xp + ' XP!'),
 
                 // Already complete badge
@@ -3422,7 +3422,7 @@ window.StemLab = window.StemLab || {
 
             // Export / Import / Share
             h('div', { className: 'grid grid-cols-3 gap-3' },
-              h('button', { onClick: function() {
+              h('button', { type: 'button', onClick: function() {
                   var gd = { version: 2, name: projectName, gridW: gridW, gridH: gridH, gameType: gameType, tiles: tiles, sprites: sprites, events: events, spritePixels: spritePixels, looks: looks };
                   var blob = new Blob([JSON.stringify(gd, null, 2)], { type: 'application/json' });
                   var url = URL.createObjectURL(blob);
@@ -3433,12 +3433,12 @@ window.StemLab = window.StemLab || {
                   // Once only: exporting again is not new learning.
                   if (!_gs.exportedOnce) { if (typeof awardStemXP === 'function') awardStemXP('gameStudio', 5, 'export game'); upd({ exportedOnce: true }); }
                 },
-                className: 'p-3 rounded-xl border-2 border-rose-600 bg-rose-50 hover:bg-rose-100 text-center transition-all hover:shadow-md'
+                className: 'p-3 rounded-xl border-2 border-rose-600 bg-rose-50 hover:bg-rose-100 text-center transition-all motion-reduce:transition-none hover:shadow-md'
               },
                 h('div', { className: 'text-2xl mb-1' }, '\uD83D\uDCE4'),
                 h('div', { className: 'text-xs font-bold text-rose-700' }, __alloT('stem.gamestudio.export', 'Export'))
               ),
-              h('button', { onClick: function() {
+              h('button', { type: 'button', onClick: function() {
                   var inp = document.createElement('input');
                   inp.type = 'file'; inp.accept = '.allogame,.json';
                   inp.onchange = function(e) {
@@ -3469,21 +3469,25 @@ window.StemLab = window.StemLab || {
                   };
                   inp.click();
                 },
-                className: 'p-3 rounded-xl border-2 border-rose-600 bg-rose-50 hover:bg-rose-100 text-center transition-all hover:shadow-md'
+                className: 'p-3 rounded-xl border-2 border-rose-600 bg-rose-50 hover:bg-rose-100 text-center transition-all motion-reduce:transition-none hover:shadow-md'
               },
                 h('div', { className: 'text-2xl mb-1' }, '\uD83D\uDCE5'),
                 h('div', { className: 'text-xs font-bold text-rose-700' }, __alloT('stem.gamestudio.import', 'Import'))
               ),
-              h('button', { onClick: function() {
+              h('button', { type: 'button', onClick: function() {
                   var gd = { version: 2, name: projectName, gridW: gridW, gridH: gridH, gameType: gameType, tiles: tiles, sprites: sprites, events: events, looks: looks };
                   var code = btoa(unescape(encodeURIComponent(JSON.stringify(gd))));
-                  Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(value) : Promise.reject(new Error('Clipboard unavailable')); })(code)).then(function() {
-                    if (addToast) addToast('\uD83D\uDCCB Share code copied!', 'success');
-                  }, function() {
+                  try {
+                    Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(code)).then(function() {
+                      if (addToast) addToast('\uD83D\uDCCB Share code copied!', 'success');
+                    }, function() {
+                      if (addToast) addToast('Copy failed', 'error');
+                    });
+                  } catch (e) {
                     if (addToast) addToast('Copy failed', 'error');
-                  });
+                  }
                 },
-                className: 'p-3 rounded-xl border-2 border-rose-600 bg-rose-50 hover:bg-rose-100 text-center transition-all hover:shadow-md'
+                className: 'p-3 rounded-xl border-2 border-rose-600 bg-rose-50 hover:bg-rose-100 text-center transition-all motion-reduce:transition-none hover:shadow-md'
               },
                 h('div', { className: 'text-2xl mb-1' }, '\uD83D\uDCCB'),
                 h('div', { className: 'text-xs font-bold text-rose-700' }, __alloT('stem.gamestudio.share_code', 'Share Code'))
@@ -3500,7 +3504,7 @@ window.StemLab = window.StemLab || {
                   id: 'gs-share-import',
                   className: 'flex-1 text-xs border border-rose-600 rounded-lg px-2 py-1.5'
                 }),
-                h('button', { 'aria-label': __alloT('stem.gamestudio.load', 'Load'),
+                h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.load', 'Load'),
                   onClick: function() {
                     var el = document.getElementById('gs-share-import');
                     if (!el || !el.value.trim()) return;
@@ -3524,7 +3528,7 @@ window.StemLab = window.StemLab || {
                       if (addToast) addToast('\uD83D\uDCE5 Game loaded!', 'success');
                     } catch(err) { if (addToast) addToast('\u274C Invalid share code', 'error'); }
                   },
-                  className: 'px-3 py-1.5 text-xs font-bold text-white bg-rose-700 hover:bg-rose-600 rounded-lg transition-all'
+                  className: 'px-3 py-1.5 text-xs font-bold text-white bg-rose-700 hover:bg-rose-600 rounded-lg transition-all motion-reduce:transition-none'
                 }, __alloT('stem.gamestudio.load_2', 'Load'))
               )
             ),
@@ -3534,13 +3538,13 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'text-xs font-bold text-rose-700 mb-2' }, __alloT('stem.gamestudio.starter_projects', '\uD83C\uDFAE Starter Projects')),
               h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' },
                 STARTERS.map(function(starter) {
-                  return h('button', { key: starter.name,
+                  return h('button', { type: 'button', key: starter.name,
                     onClick: function() {
                       _gsPlayRef.current = null;
                       setTiles(Object.assign({}, starter.tiles), { extra: { projectName: starter.name, gameType: starter.type, gridW: 16, gridH: 12, tab: 'map', isPlaying: false, playWorld: null } });
                       if (addToast) addToast('\uD83C\uDFAE Loaded "' + starter.name + '"!', 'success');
                     },
-                    className: 'p-3 rounded-xl border-2 border-rose-600 hover:border-rose-400 bg-rose-50 hover:bg-rose-100 text-left transition-all hover:shadow-md'
+                    className: 'p-3 rounded-xl border-2 border-rose-600 hover:border-rose-400 bg-rose-50 hover:bg-rose-100 text-left transition-all motion-reduce:transition-none hover:shadow-md'
                   },
                     h('div', { className: 'text-2xl mb-1' }, starter.icon),
                     h('div', { className: 'text-xs font-bold text-rose-800' }, starter.name),
@@ -3740,8 +3744,8 @@ window.StemLab = window.StemLab || {
                 ),
                 // Log + reset
                 h('div', { className: 'flex gap-2 items-center flex-wrap' },
-                  h('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ e: iq.enemies, p: iq.patrolSpeed, h: iq.hazards, c: iq.coins, hp: iq.health, d: diffScore.toFixed(2), st: state }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-500' }, __alloT('stem.gamestudio.log', '📋 Log')),
-                  h('button', { onClick: function() { setIQ({ enemies: 5, patrolSpeed: 50, hazards: 30, coins: 50, health: 100, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-500' }, __alloT('stem.gamestudio.reset', '↺ Reset')),
+                  h('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ e: iq.enemies, p: iq.patrolSpeed, h: iq.hazards, c: iq.coins, hp: iq.health, d: diffScore.toFixed(2), st: state }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-500' }, __alloT('stem.gamestudio.log', '📋 Log')),
+                  h('button', { type: 'button', onClick: function() { setIQ({ enemies: 5, patrolSpeed: 50, hazards: 30, coins: 50, health: 100, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-500' }, __alloT('stem.gamestudio.reset', '↺ Reset')),
                   (iq.log || []).length > 0 && h('span', { className: 'text-[0.625rem] text-slate-500 italic' }, (iq.log || []).length + ' logged')
                 ),
                 // Log table
@@ -3765,7 +3769,7 @@ window.StemLab = window.StemLab || {
                 h('textarea', { 'aria-label': __alloT('stem.gamestudio.hypothesis_input', 'Difficulty curve hypothesis'), value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, placeholder: __alloT('stem.gamestudio.hypothesis_free_text_no_right_answer_w', 'Hypothesis (free text — no right answer): Which slider has the biggest effect on difficulty? Does the curve change shape, or just height?'),
                   className: 'w-full text-[0.75rem] border border-slate-500 rounded p-2 font-mono leading-snug', rows: 3 }),
                 // Opt-in stuck prompts
-                !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-600' }, __alloT('stem.gamestudio.stuck_show_open_prompts_no_answers', '🤔 Stuck — show open prompts (no answers)')),
+                !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-600' }, __alloT('stem.gamestudio.stuck_show_open_prompts_no_answers', '🤔 Stuck — show open prompts (no answers)')),
                 iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-50 border border-amber-200 text-[0.6875rem] text-slate-700 leading-relaxed' },
                   h('div', { className: 'font-bold text-amber-900 mb-1' }, __alloT('stem.gamestudio.open_prompts_investigate_by_manipulati', 'Open prompts — investigate by manipulating:')),
                   h('ul', { className: 'list-disc pl-5 space-y-1' },
@@ -3794,9 +3798,9 @@ window.StemLab = window.StemLab || {
 
           // ---- BACK BUTTON ----
           h('div', { className: 'mt-6 text-center' },
-            h('button', { 'aria-label': __alloT('stem.gamestudio.back_to_tools', 'Back to Tools'),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.back_to_tools', 'Back to Tools'),
               onClick: function() { setStemLabTool(null); },
-              className: 'px-6 py-2.5 text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-600 rounded-xl transition-all'
+              className: 'px-6 py-2.5 text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-600 rounded-xl transition-all motion-reduce:transition-none'
             }, __alloT('stem.gamestudio.back_to_tools_2', '\u2190 Back to Tools'))
           )
         );

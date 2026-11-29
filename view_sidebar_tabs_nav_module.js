@@ -11,6 +11,38 @@
   var React = window.React;
   if (!React) { console.error('[SidebarTabsNav] React not found on window'); return; }
 
+const _SIDEBAR_TABS_NAV_A11Y_CSS = `
+[data-sidebar-tabs-nav="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-sidebar-tabs-nav="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-sidebar-tabs-nav="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sidebar-tabs-nav="true"],
+  [data-sidebar-tabs-nav="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+function _ensureSidebarTabsNavA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-sidebar-tabs-nav-a11y-css")) return;
+  const s = document.createElement("style");
+  s.id = "allo-sidebar-tabs-nav-a11y-css";
+  s.textContent = _SIDEBAR_TABS_NAV_A11Y_CSS;
+  document.head.appendChild(s);
+}
 function SidebarTabsNav({
   activeSidebarTab,
   handleSetActiveSidebarTabToCreate,
@@ -34,6 +66,9 @@ function SidebarTabsNav({
   const historyLabel = !isTeacherMode || isIndependentMode ? translatedLabel("sidebar.my_resources_tab", "My Resources") : isParentMode ? translatedLabel("sidebar.materials_tab", "Materials") : translatedLabel("sidebar.class_materials_tab", "Class & Materials");
   const createTabRef = React.useRef(null);
   const historyTabRef = React.useRef(null);
+  React.useEffect(() => {
+    _ensureSidebarTabsNavA11yCss();
+  }, []);
   const isComposingEvent = (event) => Boolean(
     event && (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229)
   );
@@ -43,7 +78,7 @@ function SidebarTabsNav({
   };
   const hasUnreadHistoryCue = Boolean(isHistoryPulsing && activeSidebarTab !== "history");
   const newItemCueText = hasUnreadHistoryCue ? `${translatedLabel("sidebar.new_item_available_prefix", "New saved item available in")} ${historyLabel}` : "";
-  return /* @__PURE__ */ React.createElement("div", { className: "mb-4 shrink-0" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-sidebar-tabs-nav": "true", className: "mb-4 shrink-0" }, /* @__PURE__ */ React.createElement(
     "div",
     {
       "aria-label": translatedLabel("common.content_tabs", "Content tabs"),
@@ -65,7 +100,7 @@ function SidebarTabsNav({
           if (typeof handleSetActiveSidebarTabToCreate === "function") handleSetActiveSidebarTabToCreate();
         },
         onKeyDown: (event) => {
-          if (isComposingEvent(event)) return;
+          if (isComposingEvent(event) || event.altKey || event.ctrlKey || event.metaKey) return;
           if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "End") focusSiblingTab(event, historyTabRef);
           else if (event.key === "Home") focusSiblingTab(event, createTabRef);
         },
@@ -92,7 +127,7 @@ function SidebarTabsNav({
           if (typeof setIsHistoryPulsing === "function") setIsHistoryPulsing(false);
         },
         onKeyDown: (event) => {
-          if (isComposingEvent(event)) return;
+          if (isComposingEvent(event) || event.altKey || event.ctrlKey || event.metaKey) return;
           if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "Home") focusSiblingTab(event, createTabRef);
           else if (event.key === "End") focusSiblingTab(event, historyTabRef);
         },

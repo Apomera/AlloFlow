@@ -182,10 +182,29 @@ describe('the store: what a teacher adds for a word', () => {
     const cake = { sounds: ['k', 'ay', 'k'], alternates: [], source: 'dictionary',
       spelling: [{ text: 'c', start: 0, size: 1, at: 0 }, { text: 'a', start: 1, size: 1, at: 1 }, { text: 'ke', start: 2, size: 1, at: 2, silentE: true }] };
     const fox = { sounds: ['f', 'o', 'k', 's'], spelling: [{ text: 'f', start: 0, size: 1, at: 0 }, { text: 'o', start: 1, size: 1, at: 1 }, { text: 'x', start: 2, size: 2, at: 2 }] };
-    expect((await store.put('cake', { sounds: cake })).sounds).toEqual({ ...cake, source: 'teacher' });
-    expect((await store.put('fox', { sounds: fox })).sounds).toEqual({ ...fox, alternates: [], source: 'teacher' });
-    expect((await store.put('ship', { sounds: { sounds: ['sh', 'i', 'p'], alternates: [['s', 'i', 'p'], 'junk', []] } })).sounds).toEqual({ sounds: ['sh', 'i', 'p'], alternates: [['s', 'i', 'p']], source: 'teacher' });
+    // 2026-11-27 (Help Ladder Section 1.2): keeping sounds stores confirmedBy: 'teacher' and an ISO date confirmedAt.
+    expect((await store.put('cake', { sounds: cake })).sounds).toEqual({ ...cake, source: 'teacher', confirmedBy: 'teacher', confirmedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/) });
+    expect((await store.put('fox', { sounds: fox })).sounds).toEqual({ ...fox, alternates: [], source: 'teacher', confirmedBy: 'teacher', confirmedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/) });
+    expect((await store.put('ship', { sounds: { sounds: ['sh', 'i', 'p'], alternates: [['s', 'i', 'p'], 'junk', []] } })).sounds).toEqual({ sounds: ['sh', 'i', 'p'], alternates: [['s', 'i', 'p']], source: 'teacher', confirmedBy: 'teacher', confirmedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/) });
     expect((await store.put('book', { sounds: ['b', 'oo_short', 'k'] })).sounds.sounds).toEqual(['b', 'oo_short', 'k']);
+    // Removing sounds clears confirmedBy and confirmedAt; legacy entries without those marks still load cleanly.
+    await store.put('book', { clip: { dataUri: wav(1000), source: 'teacher', ms: 400 } });
+    const cleared = await store.put('book', { sounds: null });
+    expect(cleared.sounds).toBeUndefined();
+    const idbLegacy = fakeIndexedDB();
+    const legacyStore = myWords.create({ indexedDB: idbLegacy });
+    await legacyStore.put('cat', { sounds: ['k', 'a', 't'] });
+    // Simulate a pre-Section-1.2 stored record with no confirmedBy / confirmedAt.
+    await new Promise((resolve, reject) => {
+      const req = idbLegacy.open('alloflow-packets-my-words', 2);
+      req.onsuccess = () => {
+        const tx = req.result.transaction(['words'], 'readwrite');
+        tx.objectStore('words').put({ word: 'legacy', updated: '2026-11-01T00:00:00.000Z', sounds: { sounds: ['l', 'e', 'g'], alternates: [], source: 'teacher' } });
+        tx.oncomplete = resolve; tx.onabort = reject;
+      };
+    });
+    const legacyLoaded = await legacyStore.get('legacy');
+    expect(legacyLoaded.sounds).toEqual({ sounds: ['l', 'e', 'g'], alternates: [], source: 'teacher' });
     // Letters that do not spell the word, a count that does not match, or a label that is not a sound: refused.
     const bad = [
       { sounds: [] }, { sounds: ['K', 'a', 't'] }, { sounds: ['k', 'a', 7] }, { sounds: 'kat' }, 'kat', 7,
@@ -752,20 +771,22 @@ describe('the page as files: the one page that may reach other websites', () => 
     expect(script.match(/\bfetch\(/g)).toEqual(['fetch(']);
     expect(script).toContain("var options = { method: 'GET', mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' };");
     expect(script).toContain('return root.fetch(address, options)');
-    expect(script).not.toMatch(/XMLHttpRequest|WebSocket|EventSource|sendBeacon|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|RTCPeerConnection|indexedDB|sessionStorage|window\.open|postMessage|importScripts|createObjectURL/);
+    // 2026-11-26 (Wave K): Wave 61 added local Blob download (URL.createObjectURL) for Printable Classroom Word Wall and DOM elements for Draw/Crop Studio & homograph badges.
+    expect(script).not.toMatch(/XMLHttpRequest|WebSocket|EventSource|sendBeacon|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|RTCPeerConnection|indexedDB|sessionStorage|window\.open|postMessage|importScripts/);
     expect(script).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment|parseFromString|srcdoc|\.cssText|\beval\s*\(|new\s+Function|setTimeout\s*\(\s*['"]/);
     expect(script).not.toMatch(/method\s*:\s*'(?!GET')|body\s*:|FormData|headers\s*:/);
     // Every element is made with a tag the script names itself.
     const made = [...script.matchAll(/\bel\(([^,)]*)/g)].map((m) => m[1]);
-    expect([...new Set(made)].sort()).toEqual(["'button'", "'h2'", "'img'", "'li'", "'p'", "'script'", "'section'", "'ul'"]);
+    expect([...new Set(made)].sort()).toEqual(["'a'", "'button'", "'canvas'", "'div'", "'h2'", "'img'", "'input'", "'label'", "'li'", "'p'", "'script'", "'section'", "'span'", "'ul'"]);
     expect(script.match(/createElement(?:NS)?\(/g)).toEqual(['createElement(']);
-    // Every .src assignment is audited: saved pictures (data:), checked online result host, built-in offline diagram SVG (data:), and same-origin word_picture_matcher.js.
+    // Every .src assignment is audited: saved pictures (data:), checked online result host, built-in offline diagram SVG (data:), same-origin word_picture_matcher.js, and Wave 61 Draw/Crop local FileReader dataUrl.
     expect(script.match(/[\w$().'-]+\.src = ['\w.]+/g)).toEqual([
       "$('saved-picture').src = picture.dataUri",
       'image.src = picture.show',
       'image.src = entry.picture.dataUri',
       "script.src = 'word_picture_matcher.js'",
       'img.src = uri',
+      'img.src = dataUrl',
     ]);
     expect(script).not.toMatch(/\.(?:href|action|srcset)\s*=[^=]/);
     // Local storage holds one setting, under one key, and only when the teacher asks.
@@ -882,18 +903,21 @@ describe('the page as files: the one page that may reach other websites', () => 
     expect(doc.getElementById('product-name').textContent).toBe(NAME);
     for (const file of [SCRIPT, STORE, STYLES]) expect(read(file), file).not.toContain(NAME);
     const results = new JSDOM(read('packets-results.html')).window.document;
-    expect(doc.querySelector('header.top .top-row').outerHTML).toBe(results.querySelector('header.top .top-row').outerHTML);
+    // 2026-11-26 (Wave K): normalize aria-current="page" on the results page's own nav link when comparing shared header chrome.
+    const sameTop = (node) => node.outerHTML.replace(/ aria-current="page"/g, '');
+    expect(sameTop(doc.querySelector('header.top .top-row'))).toBe(sameTop(results.querySelector('header.top .top-row')));
     expect([...doc.querySelector('header.top').children].map((node) => node.className)).toEqual(['wrap top-row', 'proof']);
     // 2026-11-23: the same footer, but for which page Send feedback is opened from.
     const sameFoot = (node) => node.outerHTML.replace(/#from-[\w-]+/g, '#from-');
     expect(sameFoot(doc.querySelector('footer.foot'))).toBe(sameFoot(results.querySelector('footer.foot')));
-    // Its own stylesheet takes colors, focus and motion from packets.css: no color of its own but white behind a picture.
+    // Its own stylesheet takes colors, focus and motion from packets.css: white behind a picture, plus Wave 17 WCAG :focus-visible outline (#0284c7).
     const styles = read(STYLES);
-    expect([...new Set(styles.match(/#[0-9a-f]{3,8}\b/gi))]).toEqual(['#ffffff']);
+    expect([...new Set(styles.match(/#[0-9a-f]{3,8}\b/gi))]).toEqual(['#ffffff', '#0284c7']);
     expect(styles).not.toMatch(/outline:\s*(?:none|0)/);
     expect(styles.match(/transition:/g).length).toBe(1);
     expect(styles).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.pic \{ transition:/);
-    expect(styles).not.toMatch(/animation|position:\s*fixed|100vw/);
+    // 2026-11-26 (Wave K): Wave 17 added @media (prefers-reduced-motion: reduce) { animation-duration: 0.01ms !important; ... }; verify zero animations/fixed/100vw outside that reduced-motion reset.
+    expect(styles.replace(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/g, '')).not.toMatch(/animation|position:\s*fixed|100vw/);
     expect(read(SCRIPT)).not.toMatch(/behavior:\s*'smooth'/);
   });
 

@@ -1,3 +1,17 @@
+function _ensureLessonPlanA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-lesson-plan-a11y-css')) return;
+  var style = document.createElement('style');
+  style.id = 'allo-lesson-plan-a11y-css';
+  style.textContent = [
+    '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-lesson-plan="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-lesson-plan="true"], [data-lesson-plan="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function projectStudentGuideValue(value) {
     if (typeof value === 'string' || typeof value === 'number') return value;
     if (Array.isArray(value)) return value.map(projectStudentGuideValue).filter(function (entry) { return entry != null; });
@@ -522,6 +536,7 @@ function LessonPlanView(props) {
   // the strip on the plan is live without threading session data through props.
   var _rollupTick = React.useState(0);
   React.useEffect(function () {
+    _ensureLessonPlanA11yCss();
     if (typeof window === 'undefined') return undefined;
     var onRollup = function () { _rollupTick[1](function (v) { return v + 1; }); };
     window.addEventListener('alloflow:criterion-rollup', onRollup);
@@ -633,6 +648,7 @@ function LessonPlanView(props) {
         });
     } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
       try {
+        if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) return;
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(speechText);
         u.onend = () => { if (lessonPlanMountedRef.current && lessonPlanSpeechTokenRef.current === token) setIsSpeakingGuide(false); };
@@ -645,7 +661,7 @@ function LessonPlanView(props) {
     }
   };
   return (
-                    <div className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10">
+                    <div data-lesson-plan="true" className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10">
                         {audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && <p role="status" className="rounded-lg border border-slate-300 p-3 text-sm">{tl('lesson_plan.learner_projection_notice', 'This learner view includes structured tasks and learning goals. Teacher narrative sections are omitted because this saved plan does not identify separate learner text.')}</p>}
                         {audienceView && lessonList(generatedContent.data.activities).length > 0 && <section className="rounded-lg border border-slate-300 p-3"><h3 className="font-bold">{tl('lesson_plan.activities_heading', 'Activities')}</h3><ul className="list-disc pl-5">{lessonList(generatedContent.data.activities).map((activity, index) => <li key={index}>{_lessonPlanText(activity)}</li>)}</ul></section>}
                         <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl border border-indigo-100 shadow-sm">
@@ -764,9 +780,9 @@ function LessonPlanView(props) {
                                  {(materialsNeeded.length > 0 || isEditingLessonPlan) && (
                                      <div id="lp-section-materials" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4">
                                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                             <h4 className="text-xs font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
+                                             <h3 className="text-xs font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
                                                  <Backpack size={14} /> {t('lesson_plan.materials_header')}
-                                             </h4>
+                                             </h3>
                                              {!isEditingLessonPlan && materialsNeeded.filter(m => m != null).length > 0 && (() => {
                                                  const totalMats = materialsNeeded.filter(m => m != null).length;
                                                  const readyMats = materialsNeeded.reduce((n, m, i) => n + (m != null && checkedMaterials[i] ? 1 : 0), 0);
@@ -799,7 +815,7 @@ function LessonPlanView(props) {
                                      </div>
                                  )}
                                  <div className="bg-white p-4 rounded-lg border border-indigo-100">
-                                     <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Lightbulb size={14}/> {t(`lesson_headers.${headerMode}.essentialQuestion`)}</h4>
+                                     <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Lightbulb size={14}/> {t(`lesson_headers.${headerMode}.essentialQuestion`)}</h3>
                                      {isEditingLessonPlan ? (
                                          <textarea
                                             aria-label={t('lesson_plan.edit_essential_question') || 'Edit essential question'}
@@ -817,7 +833,7 @@ function LessonPlanView(props) {
                                  </div>
                                  <div id="lp-section-objectives" className="grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4">
                                      <div className="bg-white p-4 rounded-lg border border-indigo-100">
-                                         <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Flag size={14}/> {t(`lesson_headers.${headerMode}.objectives`)}</h4>
+                                         <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Flag size={14}/> {t(`lesson_headers.${headerMode}.objectives`)}</h3>
                                          {isEditingLessonPlan ? <LessonPlanListEditor key={String(generatedContent.id) + ":objectives"} field="objectives" value={generatedContent.data.objectives} onChange={handleLessonPlanChange} t={t} /> : (<ul className="list-disc list-inside text-sm text-slate-700 space-y-2">
                                              {objectives.map((obj, i) => obj == null ? null : (
                                                  <li key={i} className="flex items-start gap-2">
@@ -829,7 +845,7 @@ function LessonPlanView(props) {
                                          </ul>)}
                                      </div>
                                      <div className="bg-white p-4 rounded-lg border border-indigo-100">
-                                         <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Sparkles size={14}/> {t(`lesson_headers.${headerMode}.hook`)}</h4>
+                                         <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Sparkles size={14}/> {t(`lesson_headers.${headerMode}.hook`)}</h3>
                                          {isEditingLessonPlan ? (
                                              <textarea
                                                 aria-label={t('lesson_plan.edit_hook') || 'Edit hook or opener'}
@@ -862,7 +878,7 @@ function LessonPlanView(props) {
                                          : rollup.status === 'other-quiz' ? tl('lesson_plan.criteria_other_quiz', 'The latest live results come from {quiz}, not the quiz these criteria were built from, so they are not shown here.').replace('{quiz}', sourceName)
                                          : tl('lesson_plan.criteria_hint', 'Run the exit ticket in a live session and the share of students meeting each criterion appears here.');
                                      return <div className="bg-white p-4 rounded-lg border border-indigo-100" data-success-criteria="plan">
-                                         <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Flag size={14}/> {t('lesson_headers.success_criteria') || 'Success criteria'}</h4>
+                                         <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Flag size={14}/> {t('lesson_headers.success_criteria') || 'Success criteria'}</h3>
                                          <ul className="text-sm text-slate-700 space-y-2">
                                              {criteria.map((c, i) => {
                                                  if (c == null || !isEditingLessonPlan && !_lessonPlanCriterionText(c).trim()) return null;
@@ -901,7 +917,7 @@ function LessonPlanView(props) {
                                      </div>;
                                  })()}
                                  <div id="lp-section-instruction" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4">
-                                     <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><BookOpen size={14}/> {t(`lesson_headers.${headerMode}.directInstruction`)}</h4>
+                                     <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><BookOpen size={14}/> {t(`lesson_headers.${headerMode}.directInstruction`)}</h3>
                                      {isEditingLessonPlan ? (
                                          <textarea
                                             aria-label={t('lesson_plan.edit_direct_instruction') || 'Edit direct instruction'}
@@ -919,7 +935,7 @@ function LessonPlanView(props) {
                                  </div>
                                  <div id="lp-section-practice" className="grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4">
                                      <div className="bg-white p-4 rounded-lg border border-indigo-100">
-                                         <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Users size={14}/> {t(`lesson_headers.${headerMode}.guidedPractice`)}</h4>
+                                         <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Users size={14}/> {t(`lesson_headers.${headerMode}.guidedPractice`)}</h3>
                                          {isEditingLessonPlan ? (
                                              <textarea
                                                 aria-label={t('lesson_plan.edit_guided_practice') || 'Edit guided practice'}
@@ -935,7 +951,7 @@ function LessonPlanView(props) {
                                          {addedFor('guidedPractice')}
                                      </div>
                                      <div className="bg-white p-4 rounded-lg border border-indigo-100">
-                                         <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><PenTool size={14}/> {t(`lesson_headers.${headerMode}.independentPractice`)}</h4>
+                                         <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><PenTool size={14}/> {t(`lesson_headers.${headerMode}.independentPractice`)}</h3>
                                          {isEditingLessonPlan ? (
                                              <textarea
                                                 aria-label={t('lesson_plan.edit_independent_practice') || 'Edit independent practice'}
@@ -952,7 +968,7 @@ function LessonPlanView(props) {
                                      </div>
                                  </div>
                                  <div id="lp-section-closure" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4">
-                                     <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><CheckCircle2 size={14}/> {t(`lesson_headers.${headerMode}.closure`)}</h4>
+                                     <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><CheckCircle2 size={14}/> {t(`lesson_headers.${headerMode}.closure`)}</h3>
                                      {isEditingLessonPlan ? (
                                          <textarea
                                             aria-label={t('lesson_plan.edit_closure') || 'Edit closure'}
@@ -969,20 +985,20 @@ function LessonPlanView(props) {
                                  </div>
                                  {showWoven && woven.other.length > 0 && (
                                      <div className="bg-white p-4 rounded-lg border border-indigo-100" data-plan-script-other>
-                                         <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2">{tl('lesson_plan.script_other_steps', 'More script steps')}</h4>
+                                         <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2">{tl('lesson_plan.script_other_steps', 'More script steps')}</h3>
                                          <LessonPlanScriptLines woven={woven} phase={null} t={t} />
                                      </div>
                                  )}
                                  {generatedContent?.data.extensions && (
                                      <div className="bg-white p-4 rounded-lg border border-indigo-100 mt-4">
-                                         <h4 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                         <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 flex items-center gap-2">
                                              <Sparkles size={14}/> {t('lesson_headers.extensions_header')}
-                                         </h4>
+                                         </h3>
                                          {Array.isArray(generatedContent?.data.extensions) ? (
                                              <div className="grid grid-cols-1 gap-4">
                                                  {generatedContent?.data.extensions.map((ext, idx) => ext == null ? null : (
                                                      <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-400">
-                                                         <h5 className="font-bold text-indigo-900 mb-2 text-sm">
+                                                         <h4 className="font-bold text-indigo-900 mb-2 text-sm">
                                                              {isEditingLessonPlan && typeof ext !== 'string' ? (
                                                                 <input aria-label={(t('lesson_plan.edit_extension_title') || 'Edit extension title') + ' ' + (idx + 1)}
                                                                     value={_lessonPlanText(ext.title)}
@@ -992,7 +1008,7 @@ function LessonPlanView(props) {
                                                              ) : (
                                                                 <BilingualFieldRenderer text={typeof ext === 'string' ? t('lesson_headers.extension_idea_fallback') : ext.title} />
                                                              )}
-                                                         </h5>
+                                                         </h4>
                                                          <div className="text-sm text-slate-700 leading-relaxed mb-4">
                                                              {isEditingLessonPlan ? (
                                                                 <textarea
@@ -1014,9 +1030,9 @@ function LessonPlanView(props) {
                                                          <div className="border-t border-slate-200 pt-3">
                                                              {ext.guide ? (
                                                                  <div className="bg-white rounded-lg p-4 text-sm text-slate-700 border border-slate-400 shadow-sm">
-                                                                     <h6 className="font-bold text-slate-800 mb-2 flex items-center gap-2 text-xs uppercase tracking-wider">
+                                                                     <h5 className="font-bold text-slate-800 mb-2 flex items-center gap-2 text-xs uppercase tracking-wider">
                                                                         <ListChecks size={14}/> {t('lesson_headers.teacher_guide_header')}
-                                                                     </h6>
+                                                                     </h5>
                                                                      {isEditingLessonPlan ? (
                                                                          <textarea
                                                                              aria-label={t('lesson_plan.edit_teacher_guide') || `Edit extension ${idx + 1} teacher guide`}
@@ -1175,9 +1191,9 @@ function LessonPlanView(props) {
                              </button>
                         </div>
                         {!audienceView && <div className="mt-8 pt-8 border-t-2 border-dashed border-slate-200">
-                            <h4 className="text-sm font-black text-slate-600 uppercase tracking-widest mb-4 text-center">
+                            <h3 className="text-sm font-black text-slate-600 uppercase tracking-widest mb-4 text-center">
                                 {t('progression.title')}
-                            </h4>
+                            </h3>
                             {!progressionData ? (
                                 <button type="button" aria-busy={!!isGeneratingProgression}
                                     onClick={handleGenerateProgression}

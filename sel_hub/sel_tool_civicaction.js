@@ -1058,6 +1058,56 @@ window.SelHub = window.SelHub || {
         ),
 
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('civicAction', h, ctx) : null),
+        (function() {
+          var buildCivicText = function() {
+            var lines = [
+              'Civic Action Lab — Plan & Summary',
+              'Current tab: ' + tab + (selectedIssue ? (' | Issue: ' + selectedIssue) : '') + ' | Badges: ' + earnedBadges.length
+            ];
+            if (plannerData && typeof plannerData === 'object') {
+              Object.keys(plannerData).forEach(function(k) {
+                if (typeof plannerData[k] === 'string' && plannerData[k].trim()) lines.push('- ' + k + ': ' + plannerData[k].trim());
+              });
+            }
+            if (actionPlan && typeof actionPlan === 'string' && actionPlan.trim()) lines.push('', 'ACTION PLAN:', actionPlan.trim());
+            return lines.join('\n');
+          };
+          var speakCivic = function() {
+            var clean = buildCivicText().replace(/\s+/g, ' ').trim();
+            try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { if (typeof addToast === 'function') addToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+            if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+            try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+          };
+          var copyCivic = function() {
+            var body = buildCivicText();
+            var okFn = function() { if (typeof addToast === 'function') addToast('Civic action summary copied to clipboard', 'success'); if (announceToSR) announceToSR('Civic action summary copied to clipboard.'); };
+            var errFn = function() { if (typeof addToast === 'function') addToast('Copy failed — try Download .txt', 'warning'); };
+            if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+          };
+          var downloadCivic = function() {
+            try {
+              var blob = new Blob([buildCivicText()], { type: 'text/plain;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var link = document.createElement('a');
+              link.href = url; link.download = 'sel-civic-action-plan.txt';
+              document.body.appendChild(link); link.click(); document.body.removeChild(link);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+              if (typeof addToast === 'function') addToast('Downloaded sel-civic-action-plan.txt', 'success');
+              if (announceToSR) announceToSR('Civic action plan downloaded.');
+            } catch (_) { if (typeof addToast === 'function') addToast('Could not download file', 'warning'); }
+          };
+          return h('div', { className: 'no-print flex flex-wrap justify-end gap-2', role: 'group', 'aria-label': 'Read aloud and export Civic Action summary' },
+            h('button', { type: 'button', onClick: speakCivic, className: 'px-3 py-1.5 rounded-lg border border-teal-300 bg-white text-teal-900 text-xs font-bold cursor-pointer' }, '🔊 Listen'),
+            h('button', { type: 'button', onClick: copyCivic, className: 'px-3 py-1.5 rounded-lg border border-teal-300 bg-white text-teal-900 text-xs font-bold cursor-pointer' }, '📋 Copy summary'),
+            h('button', { type: 'button', onClick: downloadCivic, className: 'px-3 py-1.5 rounded-lg border border-teal-300 bg-white text-teal-900 text-xs font-bold cursor-pointer' }, '⬇ Download .txt')
+          );
+        })(),
         // ── Tab Navigation ──
         h('div', { role: 'tablist', 'aria-label': 'Civic Action sections', className: 'flex gap-1 bg-teal-50 rounded-xl p-1 border border-teal-200 overflow-x-auto' },
           TABS.map(function(t, ti) {

@@ -9,8 +9,8 @@
 (function() {
   'use strict';
   if (typeof window === 'undefined') return;
-  // WCAG 2.1 AA: Accessibility CSS
-  if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById("teacher-module-a11y")) { var _s = document.createElement("style"); _s.id = "teacher-module-a11y"; _s.textContent = "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } } :where([role=\"dialog\"], [role=\"alertdialog\"], [role=\"tablist\"], [data-help-key*=\"dashboard\"], [data-help-key*=\"roster\"], [data-help-key*=\"escape_room\"]) :where(button, input, select, textarea, a, [role=\"tab\"], [role=\"button\"]) { touch-action: manipulation; } :where([role=\"dialog\"], [role=\"alertdialog\"], [role=\"tablist\"], [data-help-key*=\"dashboard\"], [data-help-key*=\"roster\"], [data-help-key*=\"escape_room\"]) :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } @media (forced-colors: active) { :where([role=\"dialog\"], [role=\"alertdialog\"], [role=\"tablist\"], [data-help-key*=\"dashboard\"], [data-help-key*=\"roster\"], [data-help-key*=\"escape_room\"]) :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }"; document.head.appendChild(_s); }
+  // WCAG 2.2 AA: Accessibility CSS
+  if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && typeof document.createElement === 'function' && !document.getElementById("teacher-module-a11y")) { var _s = document.createElement("style"); _s.id = "teacher-module-a11y"; _s.textContent = "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } } :where([role=\"dialog\"], [role=\"alertdialog\"], [role=\"tablist\"], [data-help-key*=\"dashboard\"], [data-help-key*=\"roster\"], [data-help-key*=\"escape_room\"]) :where(button, input, select, textarea, a, [role=\"tab\"], [role=\"button\"]) { touch-action: manipulation; } :where([role=\"dialog\"], [role=\"alertdialog\"], [role=\"tablist\"], [data-help-key*=\"dashboard\"], [data-help-key*=\"roster\"], [data-help-key*=\"escape_room\"]) :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } @media (forced-colors: active) { :where([role=\"dialog\"], [role=\"alertdialog\"]) { border: 1px solid CanvasText !important; } :where([role=\"dialog\"], [role=\"alertdialog\"], [role=\"tablist\"], [data-help-key*=\"dashboard\"], [data-help-key*=\"roster\"], [data-help-key*=\"escape_room\"]) :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }"; document.head.appendChild(_s); }
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {
     if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-teacher')) return;
@@ -2937,7 +2937,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
       "aria-labelledby": "offline-submission-dialog-title",
       "aria-describedby": "offline-submission-dialog-description",
       onKeyDown: (event) => {
-        if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           closeSubmissionDialog();
@@ -3687,7 +3687,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
       "aria-modal": "true",
       "aria-labelledby": "escape-room-puzzle-question",
       onKeyDown: (event) => {
-        if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           closePuzzleDialog();
@@ -3945,7 +3945,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
       "aria-labelledby": "escape-room-paused-title",
       "aria-describedby": "escape-room-paused-description",
       onKeyDown: (event) => {
-        if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Tab") {
           event.preventDefault();
           pauseDialogRef.current?.focus();
@@ -4181,7 +4181,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
       "aria-labelledby": "escape-room-end-game-title",
       "aria-describedby": "escape-room-end-game-description",
       onKeyDown: (event) => {
-        if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           closeEndGameDialog();

@@ -93,6 +93,7 @@
   :root[data-theme="contrast"] button.go { background: var(--accent2); color: #000; }
   :focus-visible { outline: 3px solid #facc15 !important; outline-offset: 2px; }
   :root[data-theme="light"] :focus-visible { outline-color: #1d4ed8 !important; }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 9999; min-height: 44px; display: inline-flex; align-items: center; background: #1e293b; color: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 2px solid #facc15; font-weight: 700; text-decoration: none; }
   .skip-link:focus { inset-inline-start: 8px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; }
   @media (forced-colors: active) {
@@ -119,7 +120,7 @@
   /* Manual builder drawer */
   .drawer { position: fixed; top: 0; right: 0; height: 100%; width: 340px; max-width: 88vw; background: var(--panel); border-left: 1px solid var(--line); transform: translateX(100%); visibility: hidden; transition: transform 0.2s, visibility 0s linear 0.2s; z-index: 50; display: flex; flex-direction: column; overflow-y: auto; }
   .drawer.open { transform: translateX(0); visibility: visible; transition: transform 0.2s; }
-  @media (prefers-reduced-motion: reduce) { .drawer, .drawer.open { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .drawer, .drawer.open { transition: none; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
   .drawer h2 { font-size: 13px; margin: 0; padding: 12px 14px 4px; color: var(--text); }
   .drawer .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 10px; }
   .drawer .drawer-close { background: var(--panel2); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px; min-width: 44px; min-height: 44px; font-size: 16px; font-weight: 700; cursor: pointer; }
@@ -454,6 +455,7 @@
   // the header toggle, so this and the close button are the mouse-free ways out
   document.addEventListener('keydown', function (ev) {
     if (ev.isComposing || ev.keyCode === 229) return;
+    if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === 'Escape' && drawer.classList.contains('open')) { ev.preventDefault(); setDrawer(false); }
     else if (ev.key === 'Tab' && drawer.classList.contains('open')) {
       var focusables = Array.prototype.slice.call(drawer.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
@@ -467,7 +469,8 @@
     var inp = document.getElementById(id);
     if (inp) inp.addEventListener('keydown', function (ev) {
       if (ev.isComposing || ev.keyCode === 229) return;
-      if (ev.key === 'Enter') { ev.preventDefault(); addEventBtn.click(); }
+      if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); addEventBtn.click(); }
     });
   });
   addEventBtn.addEventListener('click', function () {

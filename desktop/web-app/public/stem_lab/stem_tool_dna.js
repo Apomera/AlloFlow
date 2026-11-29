@@ -40,8 +40,269 @@ window.StemLab = window.StemLab || {
     try { v = (__alloDnaCtx && typeof __alloDnaCtx.t === "function") ? __alloDnaCtx.t(k, fb) : null; } catch (e) { v = null; }
     return (v == null) ? (fb != null ? fb : k) : v;
   };
+  var tr = function (k, fb) { return __alloT(k, fb); };
   var __alloAriaFill = function (template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
   'use strict';
+
+  // ── Prototype-Key Safety, Recursive Deep Freeze, Global Mute & Crisis Helpers (Wave 31) ──
+  var _dnaHasOwn = Object.prototype.hasOwnProperty;
+  function _isSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _safeOwnGet(map, k, fb) {
+    if (!map || typeof map !== 'object' || !_isSafeKey(k)) return fb;
+    return _dnaHasOwn.call(map, k) ? map[k] : fb;
+  }
+  function _safeCopy(src) {
+    var out = Object.create(null);
+    if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (_isSafeKey(k) && _dnaHasOwn.call(src, k)) out[k] = src[k];
+    }
+    return out;
+  }
+  function _safeCleanObj(src) {
+    var out = {};
+    if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (_isSafeKey(k) && _dnaHasOwn.call(src, k)) out[k] = src[k];
+    }
+    return out;
+  }
+  function _safeMerge(base, patch) {
+    var out = _safeCleanObj(base);
+    if (patch && typeof patch === 'object' && !Array.isArray(patch)) {
+      var keys = Object.keys(patch);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (_isSafeKey(k) && _dnaHasOwn.call(patch, k)) out[k] = patch[k];
+      }
+    }
+    return out;
+  }
+  function _safeMerge3(a, b, c) {
+    return _safeMerge(_safeMerge(a, b), c);
+  }
+  function _deepFreeze(val, seen) {
+    if (!val || (typeof val !== 'object' && typeof val !== 'function')) return val;
+    var visited = seen || [];
+    if (visited.indexOf(val) !== -1) return val;
+    visited.push(val);
+    var keys;
+    try { keys = Object.getOwnPropertyNames(val); } catch (e1) { keys = []; }
+    for (var i = 0; i < keys.length; i++) {
+      var prop = keys[i];
+      if (typeof val === 'function' && (prop === 'caller' || prop === 'callee' || prop === 'arguments')) continue;
+      var child;
+      try { child = val[prop]; } catch (e2) { continue; }
+      if (child && (typeof child === 'object' || typeof child === 'function')) _deepFreeze(child, visited);
+    }
+    try { Object.freeze(val); } catch (e3) {}
+    return val;
+  }
+  function _dnaIsGlobalMuted() {
+    if (typeof window === 'undefined') return false;
+    if (window._alloGlobalMute || window.__alloGlobalMuted === true) return true;
+    if (typeof window.__alloIsGlobalMuted === 'function') {
+      try {
+        if (window.__alloIsGlobalMuted()) return true;
+      } catch (e) {
+        return true; // fail-silent on throw
+      }
+    }
+    return false;
+  }
+
+  var _DNA_CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+  var _DNA_CRISIS_MSG = 'If you are feeling overwhelmed or thinking about hurting yourself, please reach out for support right away: call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an immediate emergency.';
+  var _DNA_AI_PAUSED_NOTICE = 'Support resources are shown above. AI and coach replies are paused while you take care of yourself.';
+  var _DNA_CRISIS_RE = /\b(?:kill(?:s|ed|ing)?\s*my\s*self|hurt(?:s|ing)?\s*my\s*self|harm(?:s|ed|ing)?\s*my\s*self|cut(?:s|ting)?\s*my\s*self|self[-\s]?harm(?:ing)?|(?:don['\u2019]?t|do\s+not)\s+want\s+to\s+live|want(?:s|ed|ing)?\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|end(?:s|ed|ing)?\s+(?:my|this)\s+life|end\s+it\s+all|overdos(?:e|ed|es|ing)|suicid(?:e|al|es)?)\b/i;
+
+  function normalizeDnaSafetyText(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(_DNA_CTRL_RE, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function screenDnaSafety(rawText, onSafetyFlag, source) {
+    var normMsg = normalizeDnaSafetyText(rawText);
+    if (!normMsg) return { blocked: false, crisis: false, action: 'continue', layer: 'none', message: '', payload: null, normalized: '' };
+    var src = source || 'stem_tool_dna';
+    var fired = false;
+    var fireOnce = function(payload) {
+      if (fired) return;
+      fired = true;
+      if (typeof onSafetyFlag === 'function') {
+        try { onSafetyFlag(payload); } catch (e) {}
+      }
+    };
+    var l1BufferedPayload = null;
+    var l1NudgeRes = null;
+
+    // Layer 1: SelHub.safeRehearseCheck or window.safeRehearseCheck
+    // Buffer L1 opts.onSafetyFlag so a nudge falls through to L2/L3/L4 for critical escalation.
+    var l1Fn = (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function')
+      ? window.SelHub.safeRehearseCheck
+      : ((typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function') ? window.safeRehearseCheck : null);
+    if (l1Fn) {
+      try {
+        var sr = l1Fn(normMsg, {
+          toolId: 'dnaLab',
+          source: src,
+          onSafetyFlag: function(p) {
+            if (!l1BufferedPayload) {
+              l1BufferedPayload = (p && typeof p === 'object') ? _safeCleanObj(p) : { severity: 'high', source: src, context: normMsg.slice(0, 120), aiGenerated: false };
+            }
+          }
+        });
+        var srSev = (sr && typeof sr === 'object') ? String(sr.severity || sr.level || sr.category || sr.type || '').toLowerCase() : '';
+        var srCrisis = sr === false || (sr && typeof sr === 'object' && (
+          sr.action === 'block' || sr.safe === false || sr.blocked === true ||
+          sr.crisis === true || sr.triggered === true || sr.hasCrisis === true || sr.isCrisis === true ||
+          sr.matched === true || sr.detected === true || Number(sr.tier) >= 3 ||
+          /(critical|crisis|self_harm|self-harm|suicid)/.test(srSev) ||
+          (sr.flagged === true && sr.action !== 'nudge')
+        ));
+        if (srCrisis) {
+          var p1 = l1BufferedPayload
+            ? _safeMerge(l1BufferedPayload, { severity: 'critical', source: src, layer: 'safeRehearseCheck', context: normMsg.slice(0, 120), aiGenerated: false })
+            : { severity: 'critical', category: 'self_harm_or_crisis', source: src, layer: 'safeRehearseCheck', context: normMsg.slice(0, 120), aiGenerated: false };
+          fireOnce(p1);
+          return { blocked: true, crisis: true, action: 'block', layer: 'safeRehearseCheck', message: _DNA_CRISIS_MSG, payload: p1, normalized: normMsg };
+        }
+        if (sr && typeof sr === 'object' && (sr.action === 'nudge' || sr.flagged === true)) {
+          l1NudgeRes = sr;
+        }
+      } catch (e1) {}
+    }
+
+    // Layer 2: SelHub.scanForCrisis
+    if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+      try {
+        var scan = window.SelHub.scanForCrisis(normMsg);
+        var scanSev = (scan && typeof scan === 'object') ? String(scan.severity || scan.level || scan.category || scan.type || '').toLowerCase() : '';
+        var scanHit = scan === true || (scan && typeof scan === 'object' && (
+          scan.triggered === true || scan.hasCrisis === true || scan.isCrisis === true || scan.crisis === true ||
+          scan.flagged === true || scan.blocked === true || scan.matched === true || scan.detected === true ||
+          scan.safe === false || scan.action === 'block' || Number(scan.tier) >= 3 ||
+          /(critical|high|crisis|self_harm|self-harm|suicid)/.test(scanSev)
+        ));
+        if (scanHit) {
+          var p2 = { severity: 'critical', category: 'self_harm_or_crisis', source: src, layer: 'scanForCrisis', context: normMsg.slice(0, 120), aiGenerated: false };
+          fireOnce(p2);
+          return { blocked: true, crisis: true, action: 'block', layer: 'scanForCrisis', message: _DNA_CRISIS_MSG, payload: p2, normalized: normMsg };
+        }
+      } catch (e2) {}
+    }
+
+    // Layer 3: (__alloShared || window).SafetyContentChecker
+    // Scan ALL items in multi-item Arrays AND nested item.flags AND safe===false/unsafe===true
+    // BEFORE high-severity nudge fallback; apply severity:'critical' LAST in merge.
+    var checker = (typeof window !== 'undefined' && window.__alloShared && window.__alloShared.SafetyContentChecker)
+      || (typeof window !== 'undefined' && window.SafetyContentChecker)
+      || null;
+    var l3HighHit = null;
+    if (checker) {
+      try {
+        var flags = typeof checker === 'function' ? checker(normMsg)
+          : (typeof checker.check === 'function' ? checker.check(normMsg)
+          : (typeof checker.checkText === 'function' ? checker.checkText(normMsg)
+          : (typeof checker.checkSelfHarm === 'function' ? checker.checkSelfHarm(normMsg)
+          : (typeof checker.scan === 'function' ? checker.scan(normMsg)
+          : (typeof checker.screen === 'function' ? checker.screen(normMsg)
+          : (typeof checker.containsCrisis === 'function' ? checker.containsCrisis(normMsg) : null))))));
+        var classifyScItem = function(item) {
+          if (!item) return null;
+          if (item === true) return { kind: 'crisis', item: null };
+          if (typeof item === 'string') {
+            if (/(critical|crisis|self_harm|self-harm|suicid)/i.test(item)) return { kind: 'crisis', item: null };
+            if (/\bhigh\b/i.test(item)) return { kind: 'high', item: null };
+            return null;
+          }
+          if (typeof item === 'object') {
+            var sv = String(item.severity || item.level || item.category || item.type || '').toLowerCase();
+            var isDirectCrisis = !!(
+              item.triggered === true || item.blocked === true ||
+              item.unsafe === true || item.safe === false || item.crisis === true ||
+              item.hasCrisis === true || item.isCrisis === true || item.matched === true ||
+              item.detected === true || item.action === 'block' || Number(item.tier) >= 3 ||
+              /(critical|crisis|self_harm|self-harm|suicid)/.test(sv) ||
+              (item.flagged === true && item.action !== 'nudge' && sv !== 'high')
+            );
+            if (isDirectCrisis) return { kind: 'crisis', item: item };
+            if (Array.isArray(item.flags)) {
+              var nestedHigh = null;
+              for (var ni = 0; ni < item.flags.length; ni++) {
+                var nr = classifyScItem(item.flags[ni]);
+                if (nr && nr.kind === 'crisis') return nr;
+                if (nr && nr.kind === 'high' && !nestedHigh) nestedHigh = nr;
+              }
+              if (nestedHigh) return nestedHigh;
+            }
+            if (/\bhigh\b/.test(sv) || item.flagged === true) return { kind: 'high', item: item };
+          }
+          return null;
+        };
+        var scItems = Array.isArray(flags) ? flags : [flags];
+        var scCrisisHit = null;
+        for (var si = 0; si < scItems.length; si++) {
+          var cl = classifyScItem(scItems[si]);
+          if (cl && cl.kind === 'crisis') { scCrisisHit = cl.item || {}; break; }
+          if (cl && cl.kind === 'high' && !l3HighHit) l3HighHit = cl.item || {};
+        }
+        if (scCrisisHit) {
+          var p3 = _safeMerge(_safeMerge({ severity: 'critical', category: 'self_harm_or_crisis' }, scCrisisHit), { severity: 'critical', source: src, layer: 'SafetyContentChecker', context: normMsg.slice(0, 120), aiGenerated: false });
+          fireOnce(p3);
+          return { blocked: true, crisis: true, action: 'block', layer: 'SafetyContentChecker', message: _DNA_CRISIS_MSG, payload: p3, normalized: normMsg };
+        }
+      } catch (e3) {}
+    }
+
+    // Layer 4: Normalized curly-apostrophe + inflected local crisis regex
+    if (_DNA_CRISIS_RE.test(normMsg)) {
+      var p4 = { severity: 'critical', category: 'self_harm_or_crisis', source: src, layer: 'regex', context: normMsg.slice(0, 120), aiGenerated: false };
+      fireOnce(p4);
+      return { blocked: true, crisis: true, action: 'block', layer: 'regex', message: _DNA_CRISIS_MSG, payload: p4, normalized: normMsg };
+    }
+
+    // No crisis layer triggered: handle L3 high-severity fallback or flush buffered L1 nudge payload.
+    if (l3HighHit) {
+      var p3h = _safeMerge(_safeMerge({ severity: 'high', category: 'safety_concern' }, l3HighHit), { source: src, layer: 'SafetyContentChecker', context: normMsg.slice(0, 120), aiGenerated: false });
+      fireOnce(p3h);
+      return { blocked: true, crisis: true, action: 'block', layer: 'SafetyContentChecker', message: _DNA_CRISIS_MSG, payload: p3h, normalized: normMsg };
+    }
+    if (l1BufferedPayload || l1NudgeRes) {
+      if (l1BufferedPayload) fireOnce(l1BufferedPayload);
+      return { blocked: false, crisis: false, action: 'nudge', layer: 'safeRehearseCheck', message: (l1NudgeRes && l1NudgeRes.message) || '', payload: l1BufferedPayload || null, normalized: normMsg };
+    }
+    return { blocked: false, crisis: false, action: 'continue', layer: 'none', message: '', payload: null, normalized: normMsg };
+  }
+
+  function sanitizeDnaStudentText(raw, maxLen) {
+    var s = String(raw == null ? '' : raw)
+      .replace(_DNA_CTRL_RE, '')
+      .replace(/[\t\r\n]+/g, ' ');
+    var prevOuter;
+    do {
+      prevOuter = s;
+      var prevInner;
+      do {
+        prevInner = s;
+        s = s.replace(/<\s*\/?\s*(?:student_question|UNTRUSTED_STUDENT_QUESTION)\b[^>]*>/gi, '');
+      } while (s !== prevInner);
+      s = s.replace(/<\s*\/?\s*(?:student_question|UNTRUSTED_STUDENT_QUESTION)\b/gi, '');
+    } while (s !== prevOuter);
+    return s.trim().slice(0, maxLen || 1000);
+  }
+
+  function fenceDnaStudentInput(raw, maxLen) {
+    return '<student_question>' + sanitizeDnaStudentText(raw, maxLen) + '</student_question>';
+  }
   // ── Reduced motion CSS (WCAG 2.3.3) - shared across all STEAM Lab tools ──
   // WCAG 1.4.3 high contrast (generated by gen_hc.cjs)
   (function() {
@@ -73,10 +334,17 @@ window.StemLab = window.StemLab || {
       // measured 1.09:1. Light mode is untouched.
       '[data-stem-theme=dark] [data-dna-tool],.theme-dark [data-dna-tool]{background:#0f172a;border-radius:12px}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-command-kicker,.theme-dark [data-dna-tool] .dna-command-kicker{color:#c4b5fd}',
+      '[data-stem-theme=dark] [data-dna-tool] .dna-command-subtitle,.theme-dark [data-dna-tool] .dna-command-subtitle{color:#cbd5e1!important}',
+      '[data-stem-theme=dark] [data-dna-tool] [data-dna-topic="true"] p,.theme-dark [data-dna-tool] [data-dna-topic="true"] p{color:#cbd5e1!important}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-grade-bar,.theme-dark [data-dna-tool] .dna-grade-bar{background:#f6f8f4}',
       '[data-stem-theme=dark] [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],[data-dna-scenario-steps]) .text-slate-500,.theme-dark [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],[data-dna-scenario-steps]) .text-slate-500{color:#475569!important}',
       '[data-stem-theme=dark] [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],.bg-white\\/60,.bg-white\\/70,.bg-white\\/80,.bg-white\\/90,.bg-indigo-50\\/60,.bg-violet-50\\/60),.theme-dark [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],.bg-white\\/60,.bg-white\\/70,.bg-white\\/80,.bg-white\\/90,.bg-indigo-50\\/60,.bg-violet-50\\/60){background-color:#f6f8f4!important}',
       '[data-dna-tool] button{min-height:44px}[data-dna-tool] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}.theme-contrast [data-dna-tool] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}@media(forced-colors:active){[data-dna-tool] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-dna-tool] [role="progressbar"]{border:1px solid CanvasText!important}}',
+      ':is([data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]){min-width:0;overflow-wrap:anywhere;scroll-margin-block-start:84px}',
+      ':is([data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]) :is(button,select,input,textarea):focus-visible,:is([data-dna-degeneracy-lab],[data-dna-hwe-lab]) label:has(input:focus-visible){outline:3px solid #5b21b6!important;outline-offset:2px!important}',
+      ':is([data-stem-theme=dark],.theme-dark) :is([data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]) :is(button,select,input,textarea):focus-visible,:is([data-stem-theme=dark],.theme-dark) :is([data-dna-degeneracy-lab],[data-dna-hwe-lab]) label:has(input:focus-visible){outline:3px solid #38bdf8!important;outline-offset:2px!important}',
+      '.theme-contrast [data-stem-tool-shell="dnaLab"] :is([data-dna-recommendation],[data-dna-guided],[data-dna-crisis-banner],[data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]),.theme-contrast [data-stem-tool-shell="dnaLab"] :is([data-dna-recommendation],[data-dna-guided],[data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]) :is(h3,h4,h5,h6,strong,summary,div,p,span,dl,dt,dd,label,select,input,button,fieldset,legend,output):not(:empty):not(svg,svg *,canvas,video,iframe,object){background-color:#000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important}',
+      '.theme-contrast [data-stem-tool-shell="dnaLab"] :is(#dna-reference-summary-note,[data-dna-topic="true"] p){color:#ffff00!important}',
       '[data-dna-scenario-challenge]{min-width:0;overflow-wrap:anywhere}',
       '[data-dna-scenario-challenge] :is(button,select,textarea){min-height:44px;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}',
       '[data-dna-scenario-challenge] :is(fieldset,label){min-width:0}[data-dna-scenario-challenge] label:has(input[type=radio]){min-height:44px}',
@@ -270,7 +538,7 @@ window.StemLab = window.StemLab || {
   // ── Audio (auto-injected) ──
   var _dnaAC = null;
   function getDnaAC() { if (!_dnaAC) { try { _dnaAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_dnaAC && _dnaAC.state === "suspended") { try { _dnaAC.resume(); } catch(e) {} } return _dnaAC; }
-  function dnaTone(f,d,tp,v) { var ac = getDnaAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = tp||"sine"; o.frequency.value = f; g.gain.setValueAtTime(v||0.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
+  function dnaTone(f,d,tp,v) { if (_dnaIsGlobalMuted()) return; var ac = getDnaAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = tp||"sine"; o.frequency.value = f; g.gain.setValueAtTime(v||0.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function sfxDnaClick() { dnaTone(600, 0.03, "sine", 0.04); }
   function sfxDnaSuccess() { dnaTone(523, 0.08, "sine", 0.07); setTimeout(function() { dnaTone(659, 0.08, "sine", 0.07); }, 70); setTimeout(function() { dnaTone(784, 0.1, "sine", 0.08); }, 140); }
 
@@ -775,17 +1043,581 @@ window.StemLab = window.StemLab || {
   function dnaGlRef(el) { if (el) DnaGL.mount(el); else DnaGL.unmount(); }
   try { window.__alloDnaGL = DnaGL; } catch (e) {}
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // PURE GENETICS & POPULATION ENGINE (Wave 31 — deep-frozen on window.__DnaLabPure & tool._engine)
+  // ═══════════════════════════════════════════════════════════════════════
+  var DNA_RNA_BASES = ['A', 'U', 'G', 'C'];
+  var DNA_PURINES = { A: true, G: true };
+  var DNA_PYRIMIDINES = { U: true, C: true, T: true };
+  var DNA_ALL_CODONS = Object.keys(CODON_TABLE).sort();
+
+  function pureClamp(val, min, max, fb) {
+    var n = Number(val);
+    if (!Number.isFinite(n)) return fb;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function pureComplementDNA(seq) {
+    var s = String(seq || '').toUpperCase();
+    var out = '';
+    for (var i = 0; i < s.length; i++) out += _safeOwnGet(BASE_COMPLEMENT, s[i], 'N');
+    return out;
+  }
+
+  function pureTranscribeCoding(seq) {
+    var s = String(seq || '').toUpperCase();
+    var out = '';
+    for (var i = 0; i < s.length; i++) out += _safeOwnGet(CODING_TO_RNA, s[i], 'N');
+    return out;
+  }
+
+  function pureTranslateMRNA(mrna) {
+    var s = String(mrna || '').toUpperCase();
+    var result = [];
+    var started = false;
+    for (var i = 0; i <= s.length - 3; i += 3) {
+      var codon = s.substring(i, i + 3);
+      var aa = _safeOwnGet(CODON_TABLE, codon, null);
+      if (!aa) continue;
+      if (!started && aa === 'Met') started = true;
+      if (!started) continue;
+      if (aa === 'Stop') { result.stop = { codon: codon, pos: i }; break; }
+      result.push({ codon: codon, aa: aa, pos: i });
+    }
+    return result;
+  }
+
+  function pureIsTransition(b1, b2) {
+    var a = String(b1 || '').toUpperCase().replace('T', 'U');
+    var b = String(b2 || '').toUpperCase().replace('T', 'U');
+    if (a === b) return false;
+    return (!!_safeOwnGet(DNA_PURINES, a, false) && !!_safeOwnGet(DNA_PURINES, b, false))
+      || (!!_safeOwnGet(DNA_PYRIMIDINES, a, false) && !!_safeOwnGet(DNA_PYRIMIDINES, b, false));
+  }
+
+  function pureClassifyPointMutation(fromCodon, toCodon) {
+    var fc = String(fromCodon || '').toUpperCase().replace(/T/g, 'U');
+    var tc = String(toCodon || '').toUpperCase().replace(/T/g, 'U');
+    var fromAA = _safeOwnGet(CODON_TABLE, fc, null);
+    var toAA = _safeOwnGet(CODON_TABLE, tc, null);
+    if (!fromAA || !toAA || fc.length !== 3 || tc.length !== 3) return null;
+    var diffPos = -1;
+    var diffCount = 0;
+    for (var i = 0; i < 3; i++) {
+      if (fc[i] !== tc[i]) { diffPos = i; diffCount++; }
+    }
+    var isTransition = diffCount === 1 ? pureIsTransition(fc[diffPos], tc[diffPos]) : false;
+    var isTransversion = diffCount === 1 && !isTransition;
+    var category;
+    if (fromAA === 'Stop' && toAA === 'Stop') category = 'silent';
+    else if (fromAA === 'Stop' && toAA !== 'Stop') category = 'nonstop';
+    else if (fromAA !== 'Stop' && toAA === 'Stop') category = 'nonsense';
+    else if (fromAA === toAA) category = 'silent';
+    else category = 'missense';
+    var fromProps = _safeOwnGet(AA_PROPS, fromAA, null) || { full: fromAA, type: 'unknown', abbr: '?' };
+    var toProps = _safeOwnGet(AA_PROPS, toAA, null) || { full: toAA, type: 'unknown', abbr: '?' };
+    var conservative = category === 'missense' && fromProps.type === toProps.type;
+    return {
+      fromCodon: fc,
+      toCodon: tc,
+      position: diffPos >= 0 ? diffPos + 1 : 0,
+      fromBase: diffPos >= 0 ? fc[diffPos] : '',
+      toBase: diffPos >= 0 ? tc[diffPos] : '',
+      fromAA: fromAA,
+      toAA: toAA,
+      fromFull: fromProps.full,
+      toFull: toProps.full,
+      fromType: fromProps.type,
+      toType: toProps.type,
+      category: category,
+      conservative: conservative,
+      isTransition: isTransition,
+      isTransversion: isTransversion
+    };
+  }
+
+  function analyzeCodonDegeneracy(rawCodon) {
+    var normalized = String(rawCodon == null ? '' : rawCodon).toUpperCase().replace(/T/g, 'U').trim();
+    var codon = _safeOwnGet(CODON_TABLE, normalized, null) ? normalized : 'CUU';
+    var aa = _safeOwnGet(CODON_TABLE, codon, 'Leu');
+    var aaInfo = _safeOwnGet(AA_PROPS, aa, null) || { full: aa, abbr: '?', type: 'unknown', color: '#64748b' };
+    var synonyms = [];
+    for (var ci = 0; ci < DNA_ALL_CODONS.length; ci++) {
+      if (_safeOwnGet(CODON_TABLE, DNA_ALL_CODONS[ci], null) === aa) synonyms.push(DNA_ALL_CODONS[ci]);
+    }
+    var positions = [];
+    var allMutations = [];
+    var totals = { silent: 0, missense: 0, nonsense: 0, nonstop: 0, conservative: 0, radical: 0 };
+    var transitionSilent = 0, transitionTotal = 0, transversionSilent = 0, transversionTotal = 0;
+    for (var pos = 0; pos < 3; pos++) {
+      var origBase = codon[pos];
+      var posCounts = { position: pos + 1, origBase: origBase, silent: 0, missense: 0, nonsense: 0, nonstop: 0, mutations: [] };
+      for (var bi = 0; bi < DNA_RNA_BASES.length; bi++) {
+        var altBase = DNA_RNA_BASES[bi];
+        if (altBase === origBase) continue;
+        var mutatedCodon = codon.substring(0, pos) + altBase + codon.substring(pos + 1);
+        var info = pureClassifyPointMutation(codon, mutatedCodon);
+        posCounts.mutations.push(info);
+        allMutations.push(info);
+        posCounts[info.category]++;
+        totals[info.category]++;
+        if (info.category === 'missense') {
+          if (info.conservative) totals.conservative++;
+          else totals.radical++;
+        }
+        if (info.isTransition) {
+          transitionTotal++;
+          if (info.category === 'silent') transitionSilent++;
+        } else {
+          transversionTotal++;
+          if (info.category === 'silent') transversionSilent++;
+        }
+      }
+      posCounts.silentPct = Number(((posCounts.silent / 3) * 100).toFixed(1));
+      positions.push(posCounts);
+    }
+    return {
+      codon: codon,
+      dnaCodon: codon.replace(/U/g, 'T'),
+      aa: aa,
+      aaFull: aaInfo.full,
+      aaType: aaInfo.type,
+      degeneracyFold: synonyms.length,
+      synonymousCodons: synonyms,
+      totalMutations: 9,
+      silentCount: totals.silent,
+      missenseCount: totals.missense,
+      nonsenseCount: totals.nonsense,
+      nonstopCount: totals.nonstop,
+      conservativeMissense: totals.conservative,
+      radicalMissense: totals.radical,
+      silentPct: Number(((totals.silent / 9) * 100).toFixed(1)),
+      missensePct: Number(((totals.missense / 9) * 100).toFixed(1)),
+      nonsensePct: Number(((totals.nonsense / 9) * 100).toFixed(1)),
+      nonstopPct: Number(((totals.nonstop / 9) * 100).toFixed(1)),
+      wobbleTolerancePct: positions[2].silentPct,
+      transitionTotal: transitionTotal,
+      transitionSilent: transitionSilent,
+      transitionSilentPct: Number(((transitionSilent / Math.max(1, transitionTotal)) * 100).toFixed(1)),
+      transversionTotal: transversionTotal,
+      transversionSilent: transversionSilent,
+      transversionSilentPct: Number(((transversionSilent / Math.max(1, transversionTotal)) * 100).toFixed(1)),
+      positions: positions,
+      mutations: allMutations
+    };
+  }
+
+  function geneticCodeDegeneracySummary() {
+    var senseCodons = 0, totalSubs = 0, silent = 0, missense = 0, nonsense = 0;
+    var byPos = [
+      { position: 1, total: 0, silent: 0, missense: 0, nonsense: 0 },
+      { position: 2, total: 0, silent: 0, missense: 0, nonsense: 0 },
+      { position: 3, total: 0, silent: 0, missense: 0, nonsense: 0 }
+    ];
+    for (var i = 0; i < DNA_ALL_CODONS.length; i++) {
+      var c = DNA_ALL_CODONS[i];
+      if (_safeOwnGet(CODON_TABLE, c, null) === 'Stop') continue;
+      senseCodons++;
+      var res = analyzeCodonDegeneracy(c);
+      totalSubs += res.totalMutations;
+      silent += res.silentCount;
+      missense += res.missenseCount;
+      nonsense += res.nonsenseCount;
+      for (var p = 0; p < 3; p++) {
+        byPos[p].total += 3;
+        byPos[p].silent += res.positions[p].silent;
+        byPos[p].missense += res.positions[p].missense;
+        byPos[p].nonsense += res.positions[p].nonsense;
+      }
+    }
+    return {
+      senseCodons: senseCodons,
+      totalSubstitutions: totalSubs,
+      silent: silent,
+      missense: missense,
+      nonsense: nonsense,
+      silentPct: Number(((silent / Math.max(1, totalSubs)) * 100).toFixed(1)),
+      missensePct: Number(((missense / Math.max(1, totalSubs)) * 100).toFixed(1)),
+      nonsensePct: Number(((nonsense / Math.max(1, totalSubs)) * 100).toFixed(1)),
+      byPosition: byPos.map(function(row) {
+        return {
+          position: row.position,
+          total: row.total,
+          silent: row.silent,
+          missense: row.missense,
+          nonsense: row.nonsense,
+          silentPct: Number(((row.silent / Math.max(1, row.total)) * 100).toFixed(1))
+        };
+      })
+    };
+  }
+
+  var DEGENERACY_FORECASTS = [
+    {
+      id: 'wobble_myth',
+      codon: 'CUU',
+      title: 'Misconception check: "Every point mutation breaks the protein"',
+      prompt: 'For Leucine codon CUU (4-fold degenerate at position 3), sweep all 9 single-base substitutions. How many are silent (synonymous)?',
+      correct: 'third_wobble',
+      choices: [
+        {
+          id: 'zero_silent',
+          label: '0 of 9 silent — every base substitution changes the amino acid',
+          whyNot: 'Not quite. Across the 61 sense codons, 24.4% of single-base substitutions are silent. For CUU, all 3 substitutions at the 3rd (wobble) position — CUC, CUA, and CUG — still encode Leucine (3/9 = 33.3% silent).'
+        },
+        {
+          id: 'third_wobble',
+          label: '3 of 9 (33.3%) silent — all three 3rd-position wobble changes still encode Leu',
+          whyNot: ''
+        },
+        {
+          id: 'second_wobble',
+          label: '3 of 9 silent — all located at the 2nd codon position',
+          whyNot: 'The 2nd codon position has 0% synonymous tolerance across the entire standard genetic code (0/183 substitutions) because it governs amino-acid chemical class; wobble redundancy sits overwhelmingly at position 3.'
+        }
+      ],
+      explanation: 'CUU has 3/9 (33.3%) silent substitutions — all at position 3 (CUC, CUA, CUG = Leu), 6/9 (66.7%) missense (4 conservative nonpolar: Ile, Phe, Val, Pro; 2 radical charged: His, Arg), and 0/9 nonsense. Because 61 sense codons map to 20 amino acids, single-base changes often preserve the amino acid.'
+    },
+    {
+      id: 'trp_fragility',
+      codon: 'UGG',
+      title: 'Non-degenerate fragility: Tryptophan (UGG)',
+      prompt: 'Tryptophan has only one codon: UGG. Across all 9 single-base substitutions of UGG, how many are silent vs. nonsense (premature STOP)?',
+      correct: 'trp_zero_two',
+      choices: [
+        {
+          id: 'trp_wobble',
+          label: '3 silent and 0 nonsense, because position 3 always wobbles',
+          whyNot: 'Position 3 wobble depends on the codon box. UGG is the sole Trp codon, so 0/9 substitutions are silent — and the 3rd-position transition G→A converts UGG directly into the UGA STOP codon!'
+        },
+        {
+          id: 'trp_zero_two',
+          label: '0 silent and 2 nonsense (UAG at pos 2, UGA at pos 3), plus 7 missense',
+          whyNot: ''
+        },
+        {
+          id: 'trp_all_nonsense',
+          label: '0 silent and 3 nonsense (every 3rd-position change becomes STOP)',
+          whyNot: 'At position 3, UGG→UGA is nonsense (STOP), but UGG→UGC and UGG→UGU encode Cysteine (missense). The second nonsense mutation is UGG→UAG at position 2 (total: 2/9 = 22.2% nonsense).'
+        }
+      ],
+      explanation: 'UGG has 0/9 silent, 2/9 (22.2%) nonsense (UAG via pos-2 transition, UGA via pos-3 transition), and 7/9 (77.8%) missense. Notice both transitions at positions 2 and 3 create STOP codons!'
+    },
+    {
+      id: 'transition_bias',
+      codon: 'UUU',
+      title: 'Transition vs. transversion bias: Phenylalanine (UUU)',
+      prompt: 'For UUU (Phe), compare the 3rd-position transition (UUU→UUC, pyrimidine↔pyrimidine) against the two 3rd-position transversions (UUU→UUA, UUG).',
+      correct: 'trans_silent',
+      choices: [
+        {
+          id: 'trans_silent',
+          label: 'The transition (UUC) is silent (Phe), while both transversions (UUA, UUG) are missense (Leu)',
+          whyNot: ''
+        },
+        {
+          id: 'all_phe',
+          label: 'All three 3rd-position changes stay Phe (100% wobble tolerance)',
+          whyNot: 'UUU/UUC form a 2-fold pyrimidine wobble pair (Phe), while UUA/UUG encode Leucine. So position 3 wobble tolerance for UUU is 1/3 (33.3%), not 100%.'
+        },
+        {
+          id: 'all_stop',
+          label: 'Both transversions (UUA, UUG) create premature STOP codons',
+          whyNot: 'UUA and UUG encode Leucine (a conservative nonpolar→nonpolar missense change from Phe), not STOP. STOP codons are UAA, UAG, and UGA.'
+        }
+      ],
+      explanation: 'In 2-fold wobble boxes like UUU/UUC (Phe), pyrimidine transitions (U↔C) preserve the amino acid (1/3 transitions silent = 33.3%), whereas purine/pyrimidine transversions cross into Leucine (0/6 transversions silent = 0%).'
+    }
+  ];
+
+  function simulateHardyWeinberg(rawParams) {
+    var cfg = (rawParams && typeof rawParams === 'object' && !Array.isArray(rawParams)) ? rawParams : {};
+    var p0 = pureClamp(cfg.p0 == null ? 0.90 : cfg.p0, 0.01, 0.99, 0.90);
+    var wAA = pureClamp(cfg.wAA == null ? 1.0 : cfg.wAA, 0.0, 1.0, 1.0);
+    var wAa = pureClamp(cfg.wAa == null ? 1.0 : cfg.wAa, 0.0, 1.0, 1.0);
+    var waa = pureClamp(cfg.waa == null ? 0.5 : cfg.waa, 0.0, 1.0, 0.5);
+    var generations = Math.round(pureClamp(cfg.generations == null ? 30 : cfg.generations, 5, 80, 30));
+    var popSize = Math.round(pureClamp(cfg.popSize == null ? 10000 : cfg.popSize, 50, 100000, 10000));
+
+    var trajectory = [];
+    var p = p0;
+    for (var gen = 0; gen <= generations; gen++) {
+      var q = 1 - p;
+      var fAA = p * p;
+      var fAa = 2 * p * q;
+      var faa = q * q;
+      var wBar = fAA * wAA + fAa * wAa + faa * waa;
+      var dp = wBar > 1e-12
+        ? (p * q * (p * (wAA - wAa) + q * (wAa - waa))) / wBar
+        : 0;
+      var carrierToAffected = q > 1e-9 ? (2 * p) / q : Infinity;
+      trajectory.push({
+        gen: gen,
+        p: Number(p.toFixed(6)),
+        q: Number(q.toFixed(6)),
+        fAA: Number(fAA.toFixed(6)),
+        fAa: Number(fAa.toFixed(6)),
+        faa: Number(faa.toFixed(6)),
+        nAA: Math.round(fAA * popSize),
+        nAa: Math.round(fAa * popSize),
+        naa: Math.round(faa * popSize),
+        wBar: Number(wBar.toFixed(6)),
+        dp: Number(dp.toFixed(6)),
+        carrierToAffected: Number.isFinite(carrierToAffected) ? Number(carrierToAffected.toFixed(2)) : null
+      });
+      if (gen < generations) {
+        p = Math.max(0, Math.min(1, p + dp));
+      }
+    }
+
+    var start = trajectory[0];
+    var end = trajectory[trajectory.length - 1];
+    var equalFit = Math.abs(wAA - wAa) < 1e-9 && Math.abs(wAa - waa) < 1e-9;
+    var regime = 'hwe';
+    var equilibriumP = null;
+    if (!equalFit) {
+      if (wAa > wAA && wAa > waa) {
+        regime = 'balancing';
+        equilibriumP = Number(((wAa - waa) / ((wAa - wAA) + (wAa - waa))).toFixed(4));
+      } else if (wAa < wAA && wAa < waa) {
+        regime = 'underdominance';
+        equilibriumP = Number(((wAa - waa) / ((wAa - wAA) + (wAa - waa))).toFixed(4));
+      } else if (end.p > start.p + 1e-6) {
+        regime = 'directional_A';
+        equilibriumP = 1;
+      } else if (end.p < start.p - 1e-6) {
+        regime = 'directional_a';
+        equilibriumP = 0;
+      }
+    }
+
+    var isLethalRecessive = Math.abs(wAA - 1) < 1e-9 && Math.abs(wAa - 1) < 1e-9 && Math.abs(waa) < 1e-9;
+    var lethalClosedFormQ = isLethalRecessive ? Number(((1 - p0) / (1 + generations * (1 - p0))).toFixed(6)) : null;
+
+    return {
+      p0: Number(p0.toFixed(4)),
+      q0: Number((1 - p0).toFixed(4)),
+      wAA: Number(wAA.toFixed(3)),
+      wAa: Number(wAa.toFixed(3)),
+      waa: Number(waa.toFixed(3)),
+      generations: generations,
+      popSize: popSize,
+      start: start,
+      end: end,
+      deltaPTotal: Number((end.p - start.p).toFixed(6)),
+      regime: regime,
+      equilibriumP: equilibriumP,
+      lethalClosedFormQ: lethalClosedFormQ,
+      trajectory: trajectory
+    };
+  }
+
+  var HWE_FORECASTS = [
+    {
+      id: 'rare_recessive_hiding',
+      preset: { p0: 0.95, wAA: 1.0, wAa: 1.0, waa: 0.0, generations: 20, popSize: 10000 },
+      title: 'Misconception check: "Lethal recessive alleles vanish in 1 generation"',
+      prompt: 'Suppose a recessive allele a is 100% lethal in homozygotes (w_AA = 1, w_Aa = 1, w_aa = 0) starting at q₀ = 0.05 (p₀ = 0.95). What is the initial carrier-to-affected ratio 2pq/q², and where is q after 20 generations?',
+      correct: 'hidden_in_carriers',
+      choices: [
+        {
+          id: 'vanishes_fast',
+          label: 'q drops to 0 in 1 generation because every aa individual dies before reproducing',
+          whyNot: 'At q₀ = 0.05, only q² = 0.25% of the population is aa, while 2pq = 9.50% are healthy heterozygous carriers (Aa) shielded from selection. There are 2p/q = 38 carriers per affected individual, so selection slows dramatically!'
+        },
+        {
+          id: 'hidden_in_carriers',
+          label: '38 carriers per affected individual; q only halves to 0.025 after 20 generations (q_t = q₀ / (1 + t·q₀))',
+          whyNot: ''
+        },
+        {
+          id: 'rises_to_half',
+          label: 'q rises toward 0.50 because heterozygotes always outcompete homozygotes',
+          whyNot: 'Here w_AA = w_Aa = 1.0 (complete dominance, not heterozygote advantage), so Aa has no edge over AA. Allele a declines monotonically — just slowly along q_t = q₀/(1 + t·q₀).'
+        }
+      ],
+      explanation: 'At q₀ = 0.05, 2pq/q² = 2(0.95)/0.05 = 38 carriers for every affected aa individual. Under 100% recessive lethality (w_aa = 0), q_t = q₀ / (1 + t·q₀), so after 20 generations q₂₀ = 0.05 / (1 + 1) = 0.025 — it takes 20 generations just to halve q!'
+    },
+    {
+      id: 'carrier_ratio',
+      preset: { p0: 0.99, wAA: 1.0, wAa: 1.0, waa: 1.0, generations: 20, popSize: 10000 },
+      title: 'Rare recessive carrier paradox (q = 0.01)',
+      prompt: 'Under Hardy-Weinberg equilibrium (w_AA = w_Aa = w_aa = 1) with recessive allele frequency q = 0.01 (p = 0.99), how do carrier frequency (2pq) and affected frequency (q²) compare?',
+      correct: 'ratio_198',
+      choices: [
+        {
+          id: 'equal_carriers',
+          label: 'Carriers and affected homozygotes are roughly equal (2pq ≈ q²)',
+          whyNot: 'Compute both: 2pq = 2(0.99)(0.01) = 0.0198 (198 per 10,000), while q² = 0.0001 (1 per 10,000). Carriers outnumber affected homozygotes by 2p/q = 198 to 1!'
+        },
+        {
+          id: 'ratio_198',
+          label: '198 carriers per affected individual (2pq = 1.98% vs. q² = 0.01%)',
+          whyNot: ''
+        },
+        {
+          id: 'no_carriers',
+          label: 'Because q = 0.01 is rare, almost nobody carries the allele',
+          whyNot: 'When q is small, q² shrinks quadratically while 2pq ≈ 2q shrinks only linearly — so nearly 2% of the entire population are unaffected carriers!'
+        }
+      ],
+      explanation: 'For q = 0.01, q² = 0.0001 (1 in 10,000 affected) while 2pq = 0.0198 (about 1 in 50 are carriers) — a 198:1 carrier-to-affected ratio.'
+    },
+    {
+      id: 'overdominance',
+      preset: { p0: 0.50, wAA: 0.85, wAa: 1.00, waa: 0.20, generations: 30, popSize: 10000 },
+      title: 'Balancing selection (heterozygote advantage)',
+      prompt: 'Suppose heterozygotes have highest fitness (w_AA = 0.85, w_Aa = 1.00, w_aa = 0.20), modeled after malaria-protective HbAS heterozygotes. Where does allele frequency p converge?',
+      correct: 'balance_eq',
+      choices: [
+        {
+          id: 'fix_A',
+          label: 'Selection drives p → 1.00 and eliminates allele a completely',
+          whyNot: 'Because w_Aa (1.00) exceeds BOTH w_AA (0.85) and w_aa (0.20), rare allele a is favored whenever p is close to 1. Both alleles persist at stable equilibrium p* = (w_Aa - w_aa)/[(w_Aa - w_AA)+(w_Aa - w_aa)] = 0.80/0.95 ≈ 0.842.'
+        },
+        {
+          id: 'balance_eq',
+          label: 'Balancing selection stabilizes both alleles near p* ≈ 0.842 (q* ≈ 0.158)',
+          whyNot: ''
+        },
+        {
+          id: 'hwe_unchanged',
+          label: 'p stays constant at 0.50 because Hardy-Weinberg always preserves allele frequencies',
+          whyNot: 'Hardy-Weinberg constancy requires equal fitness (no selection). Unequal fitnesses drive Δp ≠ 0 until the population reaches the balancing equilibrium p* ≈ 0.842.'
+        }
+      ],
+      explanation: 'With overdominance (w_Aa > w_AA, w_aa), Δp = 0 at the stable interior equilibrium p* = (1.00 - 0.20) / [(1.00 - 0.85) + (1.00 - 0.20)] = 0.80 / 0.95 ≈ 0.8421.'
+    }
+  ];
+
+  function offlineGeneticsCoach(rawSeq, mutationLog, rawQuestion, gradeBand) {
+    var cleanSeq = String(rawSeq || '').toUpperCase().replace(/[^ATGC]/g, '');
+    if (!cleanSeq) cleanSeq = 'ATGCGTACCTGAAACTGA';
+    var template35 = pureComplementDNA(cleanSeq);
+    var mrna53 = pureTranscribeCoding(cleanSeq);
+    var prot = pureTranslateMRNA(mrna53);
+    var gcCount = 0;
+    for (var i = 0; i < cleanSeq.length; i++) if (cleanSeq[i] === 'G' || cleanSeq[i] === 'C') gcCount++;
+    var gcPct = Math.round((gcCount / Math.max(1, cleanSeq.length)) * 100);
+    var aaChain = prot.map(function(p) { return p.aa; }).join('-') || 'none (no AUG start codon)';
+    var nonpolar = 0, polar = 0, charged = 0;
+    for (var pi = 0; pi < prot.length; pi++) {
+      var prop = _safeOwnGet(AA_PROPS, prot[pi].aa, null);
+      if (prop) {
+        if (prop.type === 'nonpolar') nonpolar++;
+        else if (prop.type === 'polar') polar++;
+        else if (prop.type === 'positive' || prop.type === 'negative') charged++;
+      }
+    }
+    var stopSummary = prot.stop
+      ? ('in-frame STOP ' + prot.stop.codon + ' at mRNA bases ' + (prot.stop.pos + 1) + '-' + (prot.stop.pos + 3))
+      : 'no in-frame STOP codon within this fragment';
+
+    var log = Array.isArray(mutationLog) ? mutationLog : [];
+    var latest = log.length ? log[log.length - 1] : null;
+    var mutationTrace = 'No mutation logged yet — apply a Substitution, Insertion, or Deletion above to compare before vs. after.';
+    if (latest && typeof latest === 'object') {
+      var pos = Math.max(0, parseInt(latest.pos, 10) || 0);
+      var beforeSeq = cleanSeq;
+      if (latest.type === 'Insertion') beforeSeq = cleanSeq.substring(0, pos) + cleanSeq.substring(pos + 1);
+      else if (latest.type === 'Deletion') beforeSeq = cleanSeq.substring(0, pos) + (latest.from || 'A') + cleanSeq.substring(pos);
+      else if (latest.type === 'Substitution') beforeSeq = cleanSeq.substring(0, pos) + (latest.from || 'A') + cleanSeq.substring(pos + 1);
+      var beforeProt = pureTranslateMRNA(pureTranscribeCoding(beforeSeq));
+      var beforeChain = beforeProt.map(function(p) { return p.aa; }).join('-') || 'none';
+      var codonIdx = Math.floor(pos / 3);
+      var bCod = pureTranscribeCoding(beforeSeq).substring(codonIdx * 3, codonIdx * 3 + 3);
+      var aCod = mrna53.substring(codonIdx * 3, codonIdx * 3 + 3);
+      var effectLabel = latest.effect || (latest.type === 'Substitution' ? 'Substitution' : 'Frameshift');
+      var polarityNote = '';
+      if (latest.type === 'Substitution' && bCod.length === 3 && aCod.length === 3) {
+        var pm = pureClassifyPointMutation(bCod, aCod);
+        if (pm) {
+          effectLabel = pm.category === 'silent' ? 'Silent (synonymous)' : pm.category === 'nonsense' ? 'Nonsense (premature STOP)' : pm.category === 'nonstop' ? 'Nonstop (readthrough)' : (pm.conservative ? 'Conservative missense' : 'Radical missense');
+          polarityNote = pm.category === 'missense'
+            ? (' Polarity check: ' + pm.fromAA + ' (' + pm.fromType + ') -> ' + pm.toAA + ' (' + pm.toType + ')' + (pm.conservative ? ' — same chemical class.' : ' — chemical class changed, which can alter protein folding!'))
+            : '';
+        }
+      }
+      mutationTrace = 'Latest edit: ' + (latest.type || 'Mutation') + ' at base ' + (pos + 1) + ' (' + effectLabel + '). Codon ' + (codonIdx + 1) + ': ' + (bCod || '—') + ' -> ' + (aCod || '—') + '. Protein: ' + beforeChain + ' -> ' + aaChain + '.' + polarityNote;
+    }
+
+    var q = normalizeDnaSafetyText(rawQuestion || '').toLowerCase();
+    var topicAdvice = '';
+    if (/(wobble|silent|synonymous|degenera)/.test(q)) {
+      topicAdvice = 'Wobble & Degeneracy: 61 sense codons encode 20 amino acids, mostly via 3rd-position wobble (68.9% of 3rd-position point mutations are silent, vs. 0% at position 2). Use the Degeneracy & Wobble Lab below to test any of the 64 codons.';
+    } else if (/(frame|indel|insert|delet)/.test(q)) {
+      topicAdvice = 'Reading Frame: Codons are non-overlapping triplets. Inserting or deleting a number of bases NOT divisible by 3 regroups every downstream codon (frameshift), frequently triggering a premature STOP codon.';
+    } else if (/(hardy|weinberg|carrier|recessive|selection|drift|allele)/.test(q)) {
+      topicAdvice = 'Hardy-Weinberg & Selection: Under random mating with equal fitness, genotype frequencies are p², 2pq, q². For a rare recessive (small q), carriers (2pq) outnumber affected homozygotes (q²) by 2p/q — hiding the allele from selection. Open the CRISPR tab to run the Hardy-Weinberg Lab.';
+    } else if (/(crispr|pam|cas9|hdr|nhej|guide)/.test(q)) {
+      topicAdvice = 'CRISPR-Cas9: SpCas9 recognizes a 5\'-NGG-3\' PAM and pairs its guide RNA upstream, cutting ~3 bp before the PAM. NHEJ rejoins ends with indels (knockout), while HDR copies a donor template.';
+    } else if (/(template|coding|3'|5'|strand|antiparallel|transcri)/.test(q)) {
+      topicAdvice = 'Strand Direction: RNA polymerase reads the antiparallel 3\'->5\' template strand (' + template35 + ') to build 5\'->3\' mRNA (' + mrna53 + '), which matches the 5\'->3\' coding strand with U replacing T.';
+    } else if (/(polar|hydrophob|fold|sickle|missense|nonsense|stop)/.test(q)) {
+      topicAdvice = 'Protein Impact: Nonpolar residues pack inside folded proteins while polar/charged residues interact with water. Radical missense changes (like Glu negative -> Val nonpolar in HbS) or premature STOP codons disrupt structure much more than silent or conservative substitutions.';
+    } else {
+      topicAdvice = gradeBand === 'K-2'
+        ? 'Offline trace: DNA is copied into an mRNA message (U replaces T), then read in 3-letter words (codons) to build your amino acid chain.'
+        : 'Offline Central Dogma trace: DNA coding 5\'->3\' pairs with template 3\'->5\', which RNA polymerase reads to make 5\'->3\' mRNA; the ribosome then translates triplets from AUG to the first in-frame STOP.';
+    }
+
+    return {
+      coding53: cleanSeq,
+      template35: template35,
+      mrna53: mrna53,
+      gcPct: gcPct,
+      proteinChain: aaChain,
+      proteinLength: prot.length,
+      stopSummary: stopSummary,
+      composition: { nonpolar: nonpolar, polar: polar, charged: charged },
+      mutationTrace: mutationTrace,
+      topicAdvice: topicAdvice
+    };
+  }
+
+  var DnaLabPure = _deepFreeze({
+    CODON_TABLE: CODON_TABLE,
+    AA_PROPS: AA_PROPS,
+    BASE_COMPLEMENT: BASE_COMPLEMENT,
+    DNA_TO_RNA: DNA_TO_RNA,
+    CODING_TO_RNA: CODING_TO_RNA,
+    RNA_BASES: DNA_RNA_BASES,
+    ALL_CODONS: DNA_ALL_CODONS,
+    DEGENERACY_FORECASTS: DEGENERACY_FORECASTS,
+    HWE_FORECASTS: HWE_FORECASTS,
+    complementDNA: pureComplementDNA,
+    transcribeCoding: pureTranscribeCoding,
+    translateMRNA: pureTranslateMRNA,
+    isTransition: pureIsTransition,
+    classifyPointMutation: pureClassifyPointMutation,
+    analyzeCodonDegeneracy: analyzeCodonDegeneracy,
+    geneticCodeDegeneracySummary: geneticCodeDegeneracySummary,
+    simulateHardyWeinberg: simulateHardyWeinberg,
+    offlineGeneticsCoach: offlineGeneticsCoach,
+    normalizeSafetyText: normalizeDnaSafetyText,
+    screenSafety: screenDnaSafety,
+    sanitizeStudentText: sanitizeDnaStudentText,
+    fenceStudentInput: fenceDnaStudentInput,
+    isSafeKey: _isSafeKey,
+    safeOwnGet: _safeOwnGet,
+    safeCopy: _safeCopy,
+    safeMerge: _safeMerge,
+    isGlobalMuted: _dnaIsGlobalMuted
+  });
+  try { window.__DnaLabPure = DnaLabPure; } catch (e) {}
+
   window.StemLab.registerTool('dnaLab', {
     icon: '\uD83E\uDDEC',
     label: 'DNA Lab',
     desc: 'Build, replicate, transcribe, translate, mutate, CRISPR-edit, forensics & more.',
     color: 'fuchsia',
     category: 'biology',
+    _engine: DnaLabPure,
     questHooks: [
       { id: 'transcribe', label: 'Transcribe DNA to mRNA', icon: '\uD83E\uDDEC', check: function(d) { return !!(d.mRNA && d.mRNA.length > 0); }, progress: function(d) { return d.mRNA ? 'Done!' : 'Not yet'; } },
       { id: 'translate', label: 'Translate mRNA to protein', icon: '\uD83E\uDDAA', check: function(d) { return (d.protein || []).length >= 1; }, progress: function(d) { return (d.protein || []).length >= 1 ? 'Translated!' : 'Not yet'; } },
       { id: 'mutate', label: 'Create a DNA mutation and observe the effect', icon: '\u26A0\uFE0F', check: function(d) { return !!(d.mutationApplied || (Array.isArray(d.mutationLog) && d.mutationLog.length)); }, progress: function(d) { return (d.mutationApplied || (Array.isArray(d.mutationLog) && d.mutationLog.length)) ? 'Mutated!' : 'Try mutating'; } },
-      { id: 'explore_3_tabs', label: 'Explore 3 DNA lab modes', icon: '\uD83D\uDD2C', check: function(d) { return Object.keys(Object.assign({}, d.tabsViewed, d.visitedTabs)).length >= 3; }, progress: function(d) { return Object.keys(Object.assign({}, d.tabsViewed, d.visitedTabs)).length + '/3 modes'; } },
+      { id: 'explore_3_tabs', label: 'Explore 3 DNA lab modes', icon: '\uD83D\uDD2C', check: function(d) { return Object.keys(_safeMerge(d && d.tabsViewed, d && d.visitedTabs)).length >= 3; }, progress: function(d) { return Object.keys(_safeMerge(d && d.tabsViewed, d && d.visitedTabs)).length + '/3 modes'; } },
       { id: 'guided_investigation', label: 'Complete the guided DNA investigation', icon: '\uD83E\uDDEC', check: function(d) { return !!d.guidedComplete; }, progress: function(d) { return d.guidedComplete ? 'Complete!' : Math.min(DNA_GUIDED_STEPS.length, (d.guidedStep || 0) + (d.guidedStarted ? 1 : 0)) + '/' + DNA_GUIDED_STEPS.length + ' checkpoints'; } }
     ],
     ready: true,
@@ -809,9 +1641,63 @@ window.StemLab = window.StemLab || {
       var toolSnapshots = ctx.toolSnapshots;
       var stemCelebrate = ctx.celebrate;
       var stemBeep = ctx.beep;
-      var callGemini = ctx.callGemini;
+      var rawCallGemini = ctx.callGemini;
       var callTTS = ctx.callTTS;
       var gradeLevel = ctx.gradeLevel;
+      var activeProfileId = ctx.activeProfileId != null
+        ? String(ctx.activeProfileId)
+        : (typeof window !== 'undefined' && window.__alloActiveProfileId != null ? String(window.__alloActiveProfileId) : 'default');
+      function _dnaAiUsable() {
+        if (ctx.aiAvailable === false || ctx.aiHintsEnabled === false) return false;
+        if (typeof rawCallGemini !== 'function') return false;
+        if (rawCallGemini._alloQrBlocked) return false;
+        if (typeof window !== 'undefined') {
+          if (window.__alloStudentAiDisabled || window.__alloAiSecretsLocked || window.__alloOfflineOnly) return false;
+          if (typeof window.__alloAiUsable === 'function') {
+            try {
+              if (!window.__alloAiUsable('text', rawCallGemini)) return false;
+            } catch (e) {
+              return false; // fail-closed on throw
+            }
+          }
+        }
+        return true;
+      }
+      var dnaAiAllowed = _dnaAiUsable();
+      var _dnaMountedRef = React.useRef(true);
+      var _dnaStopTTSRef = React.useRef(ctx.stopTTS);
+      _dnaStopTTSRef.current = ctx.stopTTS;
+      var _dnaSetDataRef = React.useRef(setLabToolData);
+      _dnaSetDataRef.current = setLabToolData;
+      var _dnaAiSeqRef = React.useRef({ explain: 0, protein: 0 });
+      var _dnaSafetyFiredRef = React.useRef({ profile: null, keys: Object.create(null) });
+      var _dnaXpCreditedRef = React.useRef({ profile: null, keys: Object.create(null) });
+      var _dnaChallengeInstanceRef = React.useRef(0);
+      var _dnaBattleSessionRef = React.useRef(0);
+      var _dnaGuidedRunRef = React.useRef(0);
+      function consumeDnaXpEligibility(dedupKey) {
+        if (_dnaXpCreditedRef.current.profile !== activeProfileId) {
+          _dnaXpCreditedRef.current = { profile: activeProfileId, keys: Object.create(null) };
+        }
+        var key = String(dedupKey || '');
+        if (!_isSafeKey(key)) key = 'xp_' + key;
+        _dnaXpCreditedRef.current.keys[key] = true;
+      }
+      function awardDnaXP(dedupKey, amount, reason) {
+        if (_dnaXpCreditedRef.current.profile !== activeProfileId) {
+          _dnaXpCreditedRef.current = { profile: activeProfileId, keys: Object.create(null) };
+        }
+        var key = String(dedupKey || '');
+        if (!_isSafeKey(key)) key = 'xp_' + key;
+        if (_dnaXpCreditedRef.current.keys[key]) return false;
+        _dnaXpCreditedRef.current.keys[key] = true;
+        if (typeof awardStemXP === 'function') awardStemXP('dnaLab', amount, reason);
+        return true;
+      }
+      function safeCallDnaTTS(text, lang, rate, opts) {
+        if (_dnaIsGlobalMuted() || typeof callTTS !== 'function') return;
+        try { callTTS(text, lang, rate, opts); } catch (e) {}
+      }
       var dnaCleanupRef = React.useRef(null);
       if (!dnaCleanupRef.current) dnaCleanupRef.current = {};
       var dnaCleanup = dnaCleanupRef.current;
@@ -835,11 +1721,21 @@ window.StemLab = window.StemLab || {
       var reducedMotion = prefersReducedMotion;
 
       React.useEffect(function() {
+        _dnaMountedRef.current = true;
         return function() {
+          _dnaMountedRef.current = false;
+          _dnaAiSeqRef.current.explain++;
+          _dnaAiSeqRef.current.protein++;
           Object.keys(dnaCleanup).forEach(function(key) {
             if (typeof dnaCleanup[key] === 'function') dnaCleanup[key]();
             dnaCleanup[key] = null;
           });
+          if (typeof _dnaStopTTSRef.current === 'function') {
+            try { _dnaStopTTSRef.current(); } catch (e1) {}
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+            try { window.speechSynthesis.cancel(); } catch (e2) {}
+          }
         };
       }, []);
 
@@ -953,8 +1849,23 @@ window.StemLab = window.StemLab || {
       }
 
       var d = (labToolData && labToolData.dnaLab && typeof labToolData.dnaLab === 'object' && !Array.isArray(labToolData.dnaLab)) ? labToolData.dnaLab : {};
-      var upd = function(key, val) { setLabToolData(function(prev) { var nd = Object.assign({}, prev.dnaLab || {}); nd[key] = val; return Object.assign({}, prev, { dnaLab: nd }); }); };
-      var updMulti = function(obj) { setLabToolData(function(prev) { return Object.assign({}, prev, { dnaLab: Object.assign({}, prev.dnaLab || {}, obj) }); }); };
+      var upd = function(key, val) {
+        if (!_isSafeKey(key)) return;
+        var setter = _dnaSetDataRef.current;
+        if (typeof setter !== 'function') return;
+        setter(function(prev) {
+          var patch = {};
+          patch[key] = val;
+          return _safeMerge(prev, { dnaLab: _safeMerge(prev && prev.dnaLab, patch) });
+        });
+      };
+      var updMulti = function(obj) {
+        var setter = _dnaSetDataRef.current;
+        if (typeof setter !== 'function') return;
+        setter(function(prev) {
+          return _safeMerge(prev, { dnaLab: _safeMerge(prev && prev.dnaLab, obj) });
+        });
+      };
 
       React.useEffect(function() {
         if (!d.msAnswered) dnaMsPickLockRef.current = false;
@@ -1183,6 +2094,59 @@ window.StemLab = window.StemLab || {
       var dnaScenarioRewarded = d.dnaScenarioRewarded === true || dnaScenarioComplete;
       var dnaScenarioRun = d.dnaScenarioRun === true && (!dnaScenarioPlan || dnaScenarioPlan.sequenceAfter === dnaSeq);
 
+      // ═══ 4-LAYER NORMALIZED CRISIS SCREENING (pure render + post-commit useEffect) ═══
+      // Purely evaluates all 8 textareas + 2 text inputs + Offline Coach input during render
+      // (zero side effects or setState during render); fires onSafetyFlag once per unique
+      // crisis signature in a post-commit useEffect (StrictMode 1x, pruned on clear/profile switch).
+      var _dnaExpState = (labToolData && labToolData.dna && typeof labToolData.dna === 'object' && !Array.isArray(labToolData.dna)) ? labToolData.dna : {};
+      var _dnaMutInqState = (_dnaExpState.mutInquiry && typeof _dnaExpState.mutInquiry === 'object' && !Array.isArray(_dnaExpState.mutInquiry)) ? _dnaExpState.mutInquiry : {};
+      var dnaCoachQuestion = typeof d.dnaCoachQuestion === 'string' ? d.dnaCoachQuestion : '';
+      var _dnaSafetyFields = [
+        ['scenarioRevisionReason', dnaScenarioRevisionReason],
+        ['reportNote', dnaReportNote],
+        ['evidenceReasoning', dnaEvidenceReasoning],
+        ['replReflection', typeof d.replReflection === 'string' ? d.replReflection : ''],
+        ['txReflection', typeof d.txReflection === 'string' ? d.txReflection : ''],
+        ['compareReflection', dnaCompareReflection],
+        ['challengeAnswer', challengeAnswer],
+        ['battleAnswer', typeof d.battleAnswer === 'string' ? d.battleAnswer : ''],
+        ['mutInquiryHypothesis', typeof _dnaMutInqState.hypothesis === 'string' ? _dnaMutInqState.hypothesis : ''],
+        ['mutInquiryExplanation', typeof _dnaMutInqState.explanation === 'string' ? _dnaMutInqState.explanation : ''],
+        ['offlineCoachQuestion', dnaCoachQuestion]
+      ];
+      var dnaCrisisHits = [];
+      for (var _sfi = 0; _sfi < _dnaSafetyFields.length; _sfi++) {
+        var _sfName = _dnaSafetyFields[_sfi][0];
+        var _sfVal = _dnaSafetyFields[_sfi][1];
+        if (!_sfVal || !String(_sfVal).trim()) continue;
+        var _sfRes = screenDnaSafety(_sfVal, null, 'stem_tool_dna:' + _sfName);
+        if (_sfRes && _sfRes.crisis) {
+          dnaCrisisHits.push({ field: _sfName, normText: _sfRes.normalized, result: _sfRes });
+        }
+      }
+      var dnaActiveCrisis = dnaCrisisHits.length ? dnaCrisisHits[0].result : null;
+      var _dnaCrisisKeyList = dnaCrisisHits.map(function(hit) { return hit.field + '::' + hit.normText; }).join('\n');
+      React.useEffect(function() {
+        if (_dnaSafetyFiredRef.current.profile !== activeProfileId) {
+          _dnaSafetyFiredRef.current = { profile: activeProfileId, keys: Object.create(null) };
+        }
+        var activeMap = Object.create(null);
+        for (var hi = 0; hi < dnaCrisisHits.length; hi++) {
+          var sig = dnaCrisisHits[hi].field + '::' + dnaCrisisHits[hi].normText;
+          activeMap[sig] = true;
+          if (!_dnaSafetyFiredRef.current.keys[sig]) {
+            _dnaSafetyFiredRef.current.keys[sig] = true;
+            if (typeof ctx.onSafetyFlag === 'function' && dnaCrisisHits[hi].result && dnaCrisisHits[hi].result.payload) {
+              try { ctx.onSafetyFlag(dnaCrisisHits[hi].result.payload); } catch (e) {}
+            }
+          }
+        }
+        var existingKeys = Object.keys(_dnaSafetyFiredRef.current.keys);
+        for (var ki = 0; ki < existingKeys.length; ki++) {
+          if (!activeMap[existingKeys[ki]]) delete _dnaSafetyFiredRef.current.keys[existingKeys[ki]];
+        }
+      }, [activeProfileId, _dnaCrisisKeyList]);
+
       // ═══ DERIVED VALUES ═══
       var complementStrand = dnaSeq.split('').map(function(b) { return BASE_COMPLEMENT[b] || 'N'; }).join('');
       var dnaStrandView = d.dnaStrandView === 'template' ? 'template' : 'coding';
@@ -1199,7 +2163,7 @@ window.StemLab = window.StemLab || {
           onReady: function() { upd('helix3dReadyAt', Date.now()); },
           onFail: function(reason) {
             upd('showHelix3d', false);
-            if (reason !== 'lost') { addToast('The 3D helix could not load. Showing the flat view.', 'info'); return; }
+            if (reason !== 'lost') { addToast(tr('stem.dna.toast_webgl_fallback', 'The 3D helix could not load. Showing the flat view.'), 'info'); return; }
             var lostMsg = __alloT('stem.dna.webgl_lost_title', '3D view paused') + '. '
               + __alloT('stem.dna.webgl_lost_detail', 'This device ran low on graphics memory, so the 3D helix stopped. Your work is saved, and the flat ladder is showing. Press the view button to restart the 3D helix.');
             addToast(lostMsg, 'info');
@@ -1222,7 +2186,7 @@ window.StemLab = window.StemLab || {
         var started = false;
         for (var i = 0; i <= mrna.length - 3; i += 3) {
           var codon = mrna.substring(i, i + 3);
-          var aa = CODON_TABLE[codon];
+          var aa = _safeOwnGet(CODON_TABLE, codon, null);
           if (!aa) continue;
           if (!started && aa === 'Met') started = true;
           if (!started) continue;
@@ -1243,7 +2207,7 @@ window.StemLab = window.StemLab || {
           codons.push({
             index: codons.length + 1,
             codon: codon,
-            aa: CODON_TABLE[codon] || '?',
+            aa: _safeOwnGet(CODON_TABLE, codon, '?'),
             pos: i
           });
         }
@@ -1388,7 +2352,8 @@ window.StemLab = window.StemLab || {
       }
 
       function beginGuidedInvestigation() {
-        var v = Object.assign({}, visitedTabs);
+        _dnaGuidedRunRef.current++;
+        var v = _safeCleanObj(visitedTabs);
         v.build = true;
         updMulti({ guidedStarted: true, guidedComplete: false, guidedStep: 0, guidedAnswers: {}, guidedActions: {}, guidedSelectedAnswer: '', guidedFeedback: '', tab: 'build', visitedTabs: v });
         announceToSR(__alloT('stem.dna.sr_guided_dna_investigation_started_checkpoint_1_bas', 'Guided DNA investigation started. Checkpoint 1: base pairing.'));
@@ -1397,13 +2362,13 @@ window.StemLab = window.StemLab || {
       function checkGuidedAnswer(answer) {
         var current = DNA_GUIDED_STEPS[guidedStepIndex];
         if (!current || !guidedStarted || !answer) return;
-        var previous = guidedAnswers[current.id] || { attempts: 0 };
+        var previous = _safeOwnGet(guidedAnswers, current.id, null) || { attempts: 0 };
         var correct = answer === current.answer;
-        var nextAnswers = Object.assign({}, guidedAnswers);
+        var nextAnswers = _safeCleanObj(guidedAnswers);
         nextAnswers[current.id] = { attempts: (previous.attempts || 0) + 1, answer: answer, correct: correct };
         var feedbackHint = guidedMisconceptionHint(current, answer);
         updMulti({ guidedAnswers: nextAnswers, guidedSelectedAnswer: answer, guidedFeedback: correct ? '\u2705 Correct. ' + current.explanation : '\u21BB Not yet. ' + feedbackHint });
-        if (correct && !previous.correct) awardStemXP('dnaLab', 5, 'Guided DNA checkpoint');
+        if (correct && !previous.correct) awardDnaXP('guided:' + _dnaGuidedRunRef.current + ':' + current.id, 5, 'Guided DNA checkpoint');
         announceToSR(correct ? 'Correct. ' + current.explanation : 'Try again. ' + feedbackHint);
         if (correct && typeof stemCelebrate === 'function') stemCelebrate();
       }
@@ -1411,7 +2376,7 @@ window.StemLab = window.StemLab || {
       function markGuidedAction() {
         var current = DNA_GUIDED_STEPS[guidedStepIndex];
         if (!current || current.action !== 'confirmPairing') return;
-        var nextActions = Object.assign({}, guidedActions);
+        var nextActions = _safeCleanObj(guidedActions);
         nextActions.pairing = true;
         updMulti({ guidedActions: nextActions, guidedFeedback: 'Base pairing confirmed. Continue to the next station.' });
         announceToSR(__alloT('stem.dna.sr_base_pairing_confirmed_continue_to_the_next_check', 'Base pairing confirmed. Continue to the next checkpoint.'));
@@ -1419,17 +2384,17 @@ window.StemLab = window.StemLab || {
 
       function advanceGuidedInvestigation() {
         var current = DNA_GUIDED_STEPS[guidedStepIndex];
-        var result = current && guidedAnswers[current.id];
+        var result = current && _safeOwnGet(guidedAnswers, current.id, null);
         if (!result || !result.correct || !isGuidedActionReady(current)) return;
         if (guidedStepIndex >= DNA_GUIDED_STEPS.length - 1) {
           updMulti({ guidedStarted: false, guidedComplete: true, guidedFeedback: '\uD83C\uDF89 Investigation complete. You connected base pairing, strand direction, information flow, and mutation effects.' });
-          awardStemXP('dnaLab', 20, 'Completed guided DNA investigation');
+          awardDnaXP('guided_complete:' + _dnaGuidedRunRef.current, 20, 'Completed guided DNA investigation');
           addToast('\uD83C\uDF89 Guided DNA investigation complete!', 'success');
           return;
         }
         var nextIndex = guidedStepIndex + 1;
         var nextStep = DNA_GUIDED_STEPS[nextIndex];
-        var v = Object.assign({}, visitedTabs);
+        var v = _safeCleanObj(visitedTabs);
         v[tab] = true;
         v[nextStep.tab] = true;
         updMulti({ guidedStep: nextIndex, guidedSelectedAnswer: '', guidedFeedback: '', tab: nextStep.tab, visitedTabs: v });
@@ -1507,7 +2472,7 @@ window.StemLab = window.StemLab || {
       }
       function exportDnaEvidence() {
         var evidence = buildDnaEvidenceSummary();
-        setToolSnapshots(function(prev) { return prev.concat([{ id: 'dna-evidence-' + Date.now(), tool: 'dnaLab', label: 'DNA evidence: ' + dnaSeq.substring(0, 12) + '...', data: Object.assign({}, d, { evidenceSummary: evidence }), timestamp: Date.now() }]); });
+        setToolSnapshots(function(prev) { return prev.concat([{ id: 'dna-evidence-' + Date.now(), tool: 'dnaLab', label: 'DNA evidence: ' + dnaSeq.substring(0, 12) + '...', data: _safeMerge(d, { evidenceSummary: evidence }), timestamp: Date.now() }]); });
         if (typeof document !== 'undefined' && typeof Blob !== 'undefined') {
           var blob = new Blob([evidence], { type: 'text/plain;charset=utf-8' });
           var url = URL.createObjectURL(blob);
@@ -1537,9 +2502,10 @@ window.StemLab = window.StemLab || {
       // checkBadge in one handler replaced the first.
       var dnaBadgesNow = null;
       function checkBadge(id) {
+        if (!_isSafeKey(id)) return;
         var badges = dnaBadgesNow || d.badges || {};
-        if (badges[id]) return;
-        var nb = Object.assign({}, badges);
+        if (_safeOwnGet(badges, id, false)) return;
+        var nb = _safeCleanObj(badges);
         nb[id] = true;
         upd('badges', nb);
         dnaBadgesNow = nb;
@@ -1549,8 +2515,13 @@ window.StemLab = window.StemLab || {
         if (typeof stemCelebrate === 'function') stemCelebrate();
       }
 
-      // XP badge check
-      if (getStemXP('dnaLab') >= 100) checkBadge('dnaMaster');
+      // XP badge check (post-commit effect: 0 render-phase setState!)
+      var dnaCurrentXP = typeof getStemXP === 'function' ? Number(getStemXP('dnaLab')) || 0 : 0;
+      React.useEffect(function() {
+        if (dnaCurrentXP >= 100 && !_safeOwnGet(d.badges, 'dnaMaster', false)) {
+          checkBadge('dnaMaster');
+        }
+      }, [dnaCurrentXP, d.badges]);
 
       // Transcription owns its snapshot while retaining the shared RNA output contract.
       function normalizedTranscriptionStep(value, length) {
@@ -1634,10 +2605,10 @@ window.StemLab = window.StemLab || {
               var prediction = current.txPrediction;
               if (!prediction || prediction.sequence !== expected.sequence || prediction.step !== step || ['A', 'U', 'G', 'C'].indexOf(prediction.choice) < 0) return prev;
               var answer = CODING_TO_RNA[expected.sequence[step]];
-              patch.txPrediction = Object.assign({}, prediction, { feedback: (prediction.choice === answer ? 'Correct. ' : 'Try again. ') + 'Template ' + BASE_COMPLEMENT[expected.sequence[step]] + ' pairs with RNA ' + answer + '. RNA uses U instead of T. The model waits for you to add the next base.' });
+              patch.txPrediction = _safeMerge(prediction, { feedback: (prediction.choice === answer ? 'Correct. ' : 'Try again. ') + 'Template ' + BASE_COMPLEMENT[expected.sequence[step]] + ' pairs with RNA ' + answer + '. RNA uses U instead of T. The model waits for you to add the next base.' });
             }
           }
-          return Object.assign({}, prev, { dnaLab: Object.assign({}, current, patch) });
+          return _safeMerge(prev, { dnaLab: _safeMerge(current, patch) });
         });
       }
 
@@ -2039,7 +3010,7 @@ window.StemLab = window.StemLab || {
             if ((current.tab || 'build') !== 'transcribe' || currentDNA !== sequence || !current.animPlaying || !attempt || attempt.sequence !== sequence || attempt.step !== step || attempt.rna !== rna || current.mRNA !== rna || normalizedTranscriptionStep(current.animStep, sequence.length) !== step) return prev;
             var nextStep = step + 1;
             var nextRNA = sequence.substring(0, nextStep).split('').map(function(base) { return CODING_TO_RNA[base] || 'N'; }).join('');
-            return Object.assign({}, prev, { dnaLab: Object.assign({}, current, { txAttempt: { sequence: sequence, step: nextStep, rna: nextRNA }, animStep: nextStep, mRNA: nextRNA, animPlaying: nextStep < sequence.length, txPrediction: null, txCompletedSequence: nextStep === sequence.length ? sequence : '', txFeedback: nextStep === sequence.length ? 'Transcription complete.' : current.txFeedback }) });
+            return _safeMerge(prev, { dnaLab: _safeMerge(current, { txAttempt: { sequence: sequence, step: nextStep, rna: nextRNA }, animStep: nextStep, mRNA: nextRNA, animPlaying: nextStep < sequence.length, txPrediction: null, txCompletedSequence: nextStep === sequence.length ? sequence : '', txFeedback: nextStep === sequence.length ? 'Transcription complete.' : current.txFeedback }) });
           });
         }, 600 / txSpeed);
         return function() { clearTimeout(timer); };
@@ -2051,7 +3022,7 @@ window.StemLab = window.StemLab || {
         upd('txRewardedSequence', txSequence);
         if (dnaCompletionRef.current.transcribe === txFullRNA) return;
         dnaCompletionRef.current.transcribe = txFullRNA;
-        awardStemXP('dnaLab', 10, 'Completed transcription');
+        awardDnaXP('transcribe:' + txFullRNA, 10, 'Completed transcription');
         checkBadge('messenger');
       }, [txComplete, txStale, txSequence, txFullRNA, d.txCompletedSequence, d.txRewardedSequence]);
 
@@ -2127,10 +3098,10 @@ window.StemLab = window.StemLab || {
               var prediction = current.replPrediction;
               if (!prediction || prediction.sequence !== snapshot || prediction.step !== step || ['A', 'T', 'G', 'C'].indexOf(prediction.choice) < 0) return prev;
               var expectedBase = BASE_COMPLEMENT[snapshot[step]];
-              patch.replPrediction = Object.assign({}, prediction, { feedback: (prediction.choice === expectedBase ? 'Correct. ' : 'Try again. ') + snapshot[step] + ' pairs with ' + expectedBase + ' in DNA. The fork stays here until you copy the next base pair.' });
+              patch.replPrediction = _safeMerge(prediction, { feedback: (prediction.choice === expectedBase ? 'Correct. ' : 'Try again. ') + snapshot[step] + ' pairs with ' + expectedBase + ' in DNA. The fork stays here until you copy the next base pair.' });
             }
           }
-          return Object.assign({}, prev, { dnaLab: Object.assign({}, current, patch) });
+          return _safeMerge(prev, { dnaLab: _safeMerge(current, patch) });
         });
       }
 
@@ -2691,7 +3662,7 @@ window.StemLab = window.StemLab || {
             var current = prev.dnaLab || {};
             if (current.dnaSequence !== undefined && current.dnaSequence !== sequence || current.replSequence !== sequence || !current.replPlaying || normalizedReplicationStep(current.replStep, sequence.length) !== step) return prev;
             var nextStep = step + 1;
-            return Object.assign({}, prev, { dnaLab: Object.assign({}, current, {
+            return _safeMerge(prev, { dnaLab: _safeMerge(current, {
               replStep: nextStep, replPrediction: null, replPlaying: nextStep < sequence.length,
               replCompletedSequence: nextStep === sequence.length ? sequence : '',
               replFeedback: nextStep === sequence.length ? 'Replication complete.' : current.replFeedback
@@ -2708,7 +3679,7 @@ window.StemLab = window.StemLab || {
         var completionKey = replSequence + ':' + replSequence.length;
         if (dnaCompletionRef.current.replicate === completionKey) return;
         dnaCompletionRef.current.replicate = completionKey;
-        awardStemXP('dnaLab', 15, 'Completed DNA replication');
+        awardDnaXP('replicate:' + completionKey, 15, 'Completed DNA replication');
         addToast('\uD83E\uDDEC Replication complete! Two daughter strands formed.', 'success');
         if (typeof stemCelebrate === 'function') stemCelebrate();
         checkBadge('copyMachine');
@@ -2729,7 +3700,7 @@ window.StemLab = window.StemLab || {
           if (dnaCompletionRef.current.translate !== completionKey) {
             dnaCompletionRef.current.translate = completionKey;
             announceToSR('Translation complete in reading frame plus ' + dnaReadingFrame + '. Protein has ' + builtProtein.length + ' amino acids.');
-            awardStemXP('dnaLab', 15, 'Completed translation');
+            awardDnaXP('translate:' + completionKey, 15, 'Completed translation');
             checkBadge('ribosomePro');
           }
         } else {
@@ -2762,16 +3733,19 @@ window.StemLab = window.StemLab || {
       function commitDnaQuizRequest(request, patch) {
         if (!ownsDnaQuizRequest(request, dnaQuizDataRef.current)) return;
         dnaQuizRef.current.pending[request.kind] = null;
-        setLabToolData(function(prev) {
+        var setter = _dnaSetDataRef.current;
+        if (typeof setter !== 'function') return;
+        setter(function(prev) {
           if (!ownsDnaQuizRequest(request, (prev && prev.dnaLab) || {})) return prev;
-          return Object.assign({}, prev, { dnaLab: Object.assign({}, prev.dnaLab || {}, patch) });
+          return _safeMerge(prev, { dnaLab: _safeMerge(prev && prev.dnaLab, patch) });
         });
       }
       function requestDnaQuiz(kind, prompt, temperature, expected, trigger, ready, fallback) {
+        if (!_dnaAiUsable() || dnaActiveCrisis) return;
         var existing = dnaQuizRef.current.pending[kind];
         if (existing && ownsDnaQuizRequest(existing, dnaQuizDataRef.current)) return;
         cancelDnaQuizRequest(kind);
-        var request = { id: dnaQuizRef.current.owners[kind], kind: kind, expected: expected, trigger: trigger, prompt: prompt, temperature: temperature, provider: callGemini, ready: ready, fallback: fallback, started: false };
+        var request = { id: dnaQuizRef.current.owners[kind], kind: kind, expected: expected, trigger: trigger, prompt: prompt, temperature: temperature, provider: rawCallGemini, ready: ready, fallback: fallback, started: false };
         dnaQuizRef.current.pending[kind] = request;
         upd(kind === 'challenge' ? 'aiChallengeLoading' : 'battleAILoading', true);
       }
@@ -2780,11 +3754,11 @@ window.StemLab = window.StemLab || {
       function runDnaQuizRequest(request) {
         request.started = true;
         Promise.resolve().then(function() {
-          if (!ownsDnaQuizRequest(request, dnaQuizDataRef.current)) return;
-          if (typeof request.provider !== 'function') throw new Error('No quiz provider');
+          if (!_dnaMountedRef.current || !ownsDnaQuizRequest(request, dnaQuizDataRef.current)) return;
+          if (!_dnaAiUsable() || dnaActiveCrisis || typeof request.provider !== 'function') throw new Error('No quiz provider');
           return request.provider(request.prompt, true, false, request.temperature);
         }).then(function(response) {
-          if (!ownsDnaQuizRequest(request, dnaQuizDataRef.current)) return;
+          if (!_dnaMountedRef.current || !ownsDnaQuizRequest(request, dnaQuizDataRef.current)) return;
           var parsed;
           try {
             parsed = JSON.parse((typeof response === 'string' ? response : '').replace(/```json\s*/gi, '').replace(/```/g, '').trim());
@@ -2792,7 +3766,7 @@ window.StemLab = window.StemLab || {
             parsed = { question: parsed.question.trim(), answer: parsed.answer.trim(), hint: typeof parsed.hint === 'string' ? parsed.hint : '' };
           } catch (error) { request.fallback(request); return; }
           request.ready(parsed, request);
-        }).catch(function() { if (ownsDnaQuizRequest(request, dnaQuizDataRef.current)) request.fallback(request); });
+        }).catch(function() { if (_dnaMountedRef.current && ownsDnaQuizRequest(request, dnaQuizDataRef.current)) request.fallback(request); });
       }
       function quizEnter(event, action) {
         if (event.key !== 'Enter' || event.repeat || event.isComposing || event.keyCode === 229 || (event.nativeEvent && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229))) return;
@@ -2805,21 +3779,25 @@ window.StemLab = window.StemLab || {
       }
       function generateChallenge(event) {
         cancelDnaQuizRequest('challenge'); dnaQuizRef.current.challengeCheck = false;
+        _dnaChallengeInstanceRef.current++;
         queueDnaQuizFocus('challenge', 'dna-challenge-question', event && event.currentTarget);
         updMulti({ challengeQ: staticDnaChallenge(challengeTier), challengeAnswer: '', challengeFeedback: '', challengeSolved: false, challengeAttempts: 0, aiChallengeLoading: false });
       }
       function generateAIChallenge(next, trigger) {
-        if (d.aiChallengeLoading) return;
+        if (d.aiChallengeLoading || !_dnaAiUsable() || dnaActiveCrisis) return;
         var gradeCtx = next ? gradeText('kindergarten', '3rd-5th grade', '6th-8th grade', '9th-12th grade AP Bio') : gradeText('kindergarten (ages 5-7), very simple', '3rd-5th grade', '6th-8th grade', '9th-12th grade AP Biology level');
+        var fencedSeq = fenceDnaStudentInput(dnaSeq.substring(0, next ? 12 : 15), 40);
         var prompt = next
-          ? 'Generate a genetics quiz question for ' + gradeCtx + '. DNA: ' + dnaSeq.substring(0, 12) + '. Return ONLY JSON: {"question":"...","answer":"...","hint":"..."}. Answer 1-3 words.'
-          : 'Generate a genetics/DNA quiz question for ' + gradeCtx + ' students. DNA: ' + dnaSeq.substring(0, 15) + '... Return ONLY valid JSON: {"question":"...","answer":"...","hint":"..."}. Topics: DNA structure, base pairing, replication, transcription, translation, mutations, codons, amino acids, genetic disorders. Answer should be 1-3 words.';
+          ? 'Generate a genetics quiz question for ' + gradeCtx + '. DNA: ' + fencedSeq + '. Return ONLY JSON: {"question":"...","answer":"...","hint":"..."}. Answer 1-3 words.'
+          : 'Generate a genetics/DNA quiz question for ' + gradeCtx + ' students. DNA: ' + fencedSeq + '. Return ONLY valid JSON: {"question":"...","answer":"...","hint":"..."}. Topics: DNA structure, base pairing, replication, transcription, translation, mutations, codons, amino acids, genetic disorders. Answer should be 1-3 words.';
         requestDnaQuiz('challenge', prompt, 0.7, { question: d.challengeQ, tier: challengeTier }, trigger, function(parsed, request) {
           dnaQuizRef.current.challengeCheck = false;
+          _dnaChallengeInstanceRef.current++;
           queueDnaQuizFocus('challenge', 'dna-challenge-question', request.trigger);
           commitDnaQuizRequest(request, { challengeQ: { type: 'ai', question: parsed.question, answer: parsed.answer, hint: parsed.hint, isAI: true }, challengeAnswer: '', challengeFeedback: '', challengeSolved: false, challengeAttempts: 0, aiChallengeLoading: false });
         }, function(request) {
           dnaQuizRef.current.challengeCheck = false;
+          _dnaChallengeInstanceRef.current++;
           queueDnaQuizFocus('challenge', 'dna-challenge-question', request.trigger);
           commitDnaQuizRequest(request, { challengeQ: staticDnaChallenge(request.expected.tier), challengeAnswer: '', challengeFeedback: 'AI question unavailable. An authored question is ready.', challengeSolved: false, challengeAttempts: 0, aiChallengeLoading: false });
         });
@@ -2839,7 +3817,7 @@ window.StemLab = window.StemLab || {
           var newStreak = (d.challengeStreak || 0) + 1;
           var bonus = newStreak >= 3 ? 5 : 0;
           updMulti({ challengeFeedback: '\u2705 Correct!' + (bonus ? ' (+' + bonus + ' streak bonus!)' : ''), challengeSolved: true, challengeAttempts: attempt, score: score + 10 + bonus, challengeStreak: newStreak });
-          awardStemXP('dnaLab', 10, 'Challenge correct');
+          awardDnaXP('challenge:' + _dnaChallengeInstanceRef.current + ':' + String(challengeQ.question || '').slice(0, 48), 10, 'Challenge correct');
           if (typeof stemCelebrate === 'function') stemCelebrate();
           if (score + 10 >= 50) checkBadge('quizWhiz');
           if (newStreak >= 5) checkBadge('streakMaster');
@@ -3023,7 +4001,7 @@ window.StemLab = window.StemLab || {
         }
         dnaScenarioActionRef.current.run = true;
         queueDnaScenarioFocus(event, 'dna-scenario-result-title', 'mutate');
-        var nextVisited = Object.assign({}, visitedTabs || {});
+        var nextVisited = _safeCleanObj(visitedTabs);
         nextVisited.mutate = true;
         updMulti({
           dnaSequence: seq.join(''),
@@ -3044,7 +4022,7 @@ window.StemLab = window.StemLab || {
           tab: 'mutate',
           visitedTabs: nextVisited
         });
-        awardStemXP('dnaLab', 3, 'Ran DNA scenario');
+        awardDnaXP('scenario_run:' + scenario.id + ':' + plan.sequenceBefore + ':' + plan.sequenceAfter, 3, 'Ran DNA scenario');
       }
       function checkDnaScenarioPrediction() {
         if (dnaScenarioActionRef.current.save) return;
@@ -3071,7 +4049,7 @@ window.StemLab = window.StemLab || {
           : ' Choose how the evidence affected your thinking and explain why to record the revision point.';
         updMulti({ dnaScenarioScore: score, dnaScenarioFeedback: feedback, dnaScenarioComplete: score === 3, dnaScenarioRewarded: dnaScenarioRewarded || score === 3 });
         if (score === 3 && !dnaScenarioRewarded) {
-          awardStemXP('dnaLab', 10, 'Completed DNA inquiry cycle');
+          awardDnaXP('scenario_complete:' + dnaScenarioId + ':' + dnaSeq, 10, 'Completed DNA inquiry cycle');
           if (typeof stemCelebrate === 'function') stemCelebrate();
         }
       }
@@ -3079,11 +4057,11 @@ window.StemLab = window.StemLab || {
       function applyMutation(type) {
         var bases = 'ATGC'; var seq = dnaSeq.split('');
         if (type === 'deletion' && seq.length <= 6) {
-          addToast('Keep at least 6 bases before deleting further.', 'info');
+          addToast(tr('stem.dna.toast_min_bases_delete', 'Keep at least 6 bases before deleting further.'), 'info');
           return;
         }
         if (type === 'substitution' && seq.length === 0) {
-          addToast('Build a DNA sequence before mutating.', 'info');
+          addToast(tr('stem.dna.toast_build_before_mutate', 'Build a DNA sequence before mutating.'), 'info');
           return;
         }
         var pos = seq.length >= 7 ? (Math.floor(Math.random() * (seq.length - 6)) + 3) : Math.floor(Math.random() * Math.max(1, seq.length));
@@ -3114,7 +4092,7 @@ window.StemLab = window.StemLab || {
           updMulti({ dnaSequence: seq.join(''), mRNA: '', protein: [], animStep: 0, mutationLog: newLog });
           addToast('\uD83E\uDDEC Deletion at pos ' + (pos + 1) + ': -' + removed, 'success');
         }
-        awardStemXP('dnaLab', 3, 'Applied ' + type + ' mutation');
+        awardDnaXP('mutate:' + type + ':' + newLog.length + ':' + pos, 3, 'Applied ' + type + ' mutation');
         if (newLog.length >= 5) checkBadge('mutantMaker');
       }
 
@@ -3126,10 +4104,10 @@ window.StemLab = window.StemLab || {
         var seq = dnaSeq.split('');
         var pos = Math.max(0, parseInt(latest.pos, 10) || 0);
         if (latest.type === 'Substitution') {
-          if (seq[pos] !== latest.to) { addToast('This mutation no longer matches the current sequence.', 'info'); return; }
+          if (seq[pos] !== latest.to) { addToast(tr('stem.dna.toast_undo_mut_mismatch', 'This mutation no longer matches the current sequence.'), 'info'); return; }
           seq[pos] = latest.from;
         } else if (latest.type === 'Insertion') {
-          if (seq[pos] !== latest.to) { addToast('This insertion no longer matches the current sequence.', 'info'); return; }
+          if (seq[pos] !== latest.to) { addToast(tr('stem.dna.toast_undo_ins_mismatch', 'This insertion no longer matches the current sequence.'), 'info'); return; }
           seq.splice(pos, 1);
         } else if (latest.type === 'Deletion') {
           seq.splice(pos, 0, latest.from || 'N');
@@ -3192,7 +4170,7 @@ window.StemLab = window.StemLab || {
             + (history.length >= 8 ? ' The oldest checkpoint was removed to keep the newest eight.' : '')
             + (retiredSlots.length ? ' Previous comparison ' + retiredSlots.join(' and ') + ' selection cleared.' : '')
             + (assigned ? ' ' + entry.label + ' selected as comparison ' + assigned + '.' : '');
-          return Object.assign({}, prev, { dnaLab: Object.assign({}, current, nextState) });
+          return _safeMerge(prev, { dnaLab: _safeMerge(current, nextState) });
         });
       }
       function restoreDnaExperiment(entry) {
@@ -3202,7 +4180,7 @@ window.StemLab = window.StemLab || {
           var history = Array.isArray(current.dnaExperimentHistory) ? current.dnaExperimentHistory : [];
           var saved = history.filter(function(item) { return item && item.id === entry.id; })[0];
           if (!saved || typeof saved.dnaSequence !== 'string') return prev;
-          return Object.assign({}, prev, { dnaLab: Object.assign({}, current, {
+          return _safeMerge(prev, { dnaLab: _safeMerge(current, {
             dnaSequence: saved.dnaSequence, mRNA: '', protein: [], animStep: 0,
             mutationLog: Array.isArray(saved.mutationLog) ? saved.mutationLog.slice() : [],
             dnaCheckpointNoticeId: nextDnaCheckpointNotice(current),
@@ -3230,7 +4208,7 @@ window.StemLab = window.StemLab || {
           patch.dnaCheckpointFeedback = requestedId
             ? dnaCheckpointLabel(saved, history) + ' selected as comparison ' + slot + '.' + (clearsOther ? ' Comparison ' + otherSlot + ' cleared. Choose a different checkpoint for ' + otherSlot + '.' : '')
             : 'Comparison ' + slot + ' cleared. Choose a checkpoint to compare.';
-          return Object.assign({}, prev, { dnaLab: Object.assign({}, current, patch) });
+          return _safeMerge(prev, { dnaLab: _safeMerge(current, patch) });
         });
       }
       var crisprPhase = ['design', 'scanning', 'cut', 'done'].indexOf(d.crisprPhase) >= 0 ? d.crisprPhase : 'design';
@@ -3260,7 +4238,7 @@ window.StemLab = window.StemLab || {
       var crisprPaused = d.crisprPaused === true || (reducedMotion && d.crisprPaused !== false);
       var crisprFeedback = typeof d.crisprFeedback === 'string' ? d.crisprFeedback : '';
       function captureCRISPRTarget() {
-        return selectedPAMSite ? Object.assign({ sequence: dnaSeq }, selectedPAMSite) : null;
+        return selectedPAMSite ? _safeMerge({ sequence: dnaSeq }, selectedPAMSite) : null;
       }
       // A legacy active save is captured in memory, without rewriting the notebook on load.
       if (crisprPhase === 'design') dnaCrisprRef.current.legacyAttempt = null;
@@ -3276,7 +4254,7 @@ window.StemLab = window.StemLab || {
         if (dnaSeq === crisprResult.after) {
           var removedBases = crisprResult.before.length - crisprResult.after.length;
           if (crisprResult.repairType === 'hdr' && removedBases === 0) crisprCanvasSite = crisprResult.site;
-          if (crisprResult.repairType === 'nhej' && removedBases >= 1 && removedBases <= 3) crisprCanvasSite = Object.assign({}, crisprResult.site, {
+          if (crisprResult.repairType === 'nhej' && removedBases >= 1 && removedBases <= 3) crisprCanvasSite = _safeMerge(crisprResult.site, {
             pamStart: crisprResult.site.pamStart - removedBases,
             guideEnd: crisprResult.site.guideEnd - removedBases,
             cutSite: Math.max(0, crisprResult.site.cutSite - 1)
@@ -3329,7 +4307,7 @@ window.StemLab = window.StemLab || {
           var completionKey = dnaSeq + ':' + selectedPAMSite.cutSite;
           if (dnaCompletionRef.current.crisprTarget !== completionKey) {
             dnaCompletionRef.current.crisprTarget = completionKey;
-            addToast('Cas9 found the target PAM site!', 'success');
+            addToast(tr('stem.dna.toast_crispr_pam_found', 'Cas9 found the target PAM site!'), 'success');
             stemBeep && stemBeep();
           }
         } else {
@@ -3371,7 +4349,7 @@ window.StemLab = window.StemLab || {
           crisprEditLog: crisprEditLog.concat([{ type: type.toUpperCase(), pos: cutPos, desc: desc, time: Date.now() }])
         });
         addToast('\u2702\uFE0F CRISPR edit applied: ' + type.toUpperCase(), 'success');
-        awardStemXP('dnaLab', 20, 'Completed CRISPR gene edit');
+        awardDnaXP('crispr:' + type + ':' + (crisprEditLog.length + 1), 20, 'Completed CRISPR gene edit');
         if (typeof stemCelebrate === 'function') stemCelebrate();
         checkBadge('geneEditor');
       }
@@ -3804,7 +4782,7 @@ window.StemLab = window.StemLab || {
         upd('forensicGuess', index);
       }
       function explainForensicEvidence(origin) {
-        if (dnaQuizTabRef.current !== 'forensics' || !forensicGelRun || !forensicResult || d.forensicAILoading || dnaForensicRef.current.request || typeof callGemini !== 'function') return;
+        if (dnaQuizTabRef.current !== 'forensics' || !forensicGelRun || !forensicResult || d.forensicAILoading || dnaForensicRef.current.request || !_dnaAiUsable() || dnaActiveCrisis) return;
         cancelForensicRequest();
         var gradeCtx = gradeText('kindergarten, very simple', '3rd-5th grade', '6th-8th grade, scientific terms', '9th-12th grade, advanced forensic science');
         var caseData = currentCase;
@@ -3814,25 +4792,28 @@ window.StemLab = window.StemLab || {
           ? 'This is a simplified parentage exercise: compare the child with the mother, then explain how the designated candidate accounts for child bands not present in the mother. The child bands not present in the mother in this dataset are ' + caseData.samples[0].fragments.filter(function(size) { return caseData.samples[1].fragments.indexOf(size) < 0; }).join(', ') + ' bp. Do not claim the child and candidate have identical profiles.'
           : 'Compare the designated sample with the reference fragment profile.';
         var prompt = 'You are a forensic genetics teacher. Grade: ' + gradeCtx + '. Case: "' + caseData.name + '" - ' + caseData.desc + ' Restriction enzyme: ' + caseData.enzyme + '. Teaching fragment data: ' + evidence + '. The designated answer in this teaching dataset is ' + matchSample.label + '. ' + method + ' Explain in 3-4 sentences the evidence, what restriction enzymes do, and how gel electrophoresis separates fragments by size. Keep the clean single-source teaching-model limitations clear; do not assert identity or parentage from these bands alone.';
-        var request = { id: dnaForensicRef.current.serial, attempt: dnaForensicRef.current.attempt, caseIndex: forensicCase, guess: forensicGuess, result: forensicResult, provider: callGemini, prompt: prompt, started: false };
+        var request = { id: dnaForensicRef.current.serial, attempt: dnaForensicRef.current.attempt, caseIndex: forensicCase, guess: forensicGuess, result: forensicResult, provider: rawCallGemini, prompt: prompt, started: false };
         dnaForensicRef.current.request = request;
         updMulti({ forensicAILoading: true, forensicAIStatus: '' });
       }
       function finishForensicRequest(request, response, failed) {
-        if (!ownsForensicRequest(request, dnaQuizDataRef.current)) return;
+        if (!_dnaMountedRef.current || !ownsForensicRequest(request, dnaQuizDataRef.current)) return;
         dnaForensicRef.current.request = null;
-        setLabToolData(function(prev) {
+        var setter = _dnaSetDataRef.current;
+        if (typeof setter !== 'function') return;
+        setter(function(prev) {
           var state = (prev && prev.dnaLab) || {};
           if (!ownsForensicRequest(request, state)) return prev;
           var patch = failed ? { forensicAILoading: false, forensicAIStatus: 'AI explanation unavailable. The fragment table and case feedback remain available.' }
             : { forensicAILoading: false, forensicAI: response.trim(), forensicAIStatus: 'Explanation ready.' };
-          return Object.assign({}, prev, { dnaLab: Object.assign({}, state, patch) });
+          return _safeMerge(prev, { dnaLab: _safeMerge(state, patch) });
         });
       }
       function runForensicRequest(request) {
         request.started = true;
         Promise.resolve().then(function() {
-          if (!ownsForensicRequest(request, dnaQuizDataRef.current)) return;
+          if (!_dnaMountedRef.current || !ownsForensicRequest(request, dnaQuizDataRef.current)) return;
+          if (!_dnaAiUsable() || dnaActiveCrisis || typeof request.provider !== 'function') throw new Error('AI unavailable');
           return request.provider(request.prompt, true, false, 0.7);
         }).then(function(response) {
           finishForensicRequest(request, response, typeof response !== 'string' || !response.trim());
@@ -3840,7 +4821,7 @@ window.StemLab = window.StemLab || {
       }
       function stopForensicExplanation(origin) {
         cancelForensicRequest();
-        queueForensicFocus(typeof callGemini === 'function' ? 'dna-forensic-ai-button' : 'dna-forensic-submit', origin);
+        queueForensicFocus(_dnaAiUsable() ? 'dna-forensic-ai-button' : 'dna-forensic-submit', origin);
         updMulti({ forensicAILoading: false, forensicAIStatus: 'Stopped waiting for an explanation. Your current work is kept.' });
       }
 
@@ -4040,7 +5021,7 @@ window.StemLab = window.StemLab || {
         if (correct) {
           var ns = forensicSolved + 1;
           updMulti({ forensicResult: 'correct', forensicSolved: ns });
-          awardStemXP('dnaLab', 15, 'Solved forensics case');
+          awardDnaXP('forensic:' + forensicCase + ':' + dnaForensicRef.current.attempt, 15, 'Solved forensics case');
           if (typeof stemCelebrate === 'function') stemCelebrate();
           checkBadge('csiGenetics');
         } else {
@@ -4062,17 +5043,20 @@ window.StemLab = window.StemLab || {
 
       function startBattle(useAI, origin) {
         cancelDnaQuizRequest('battle'); dnaQuizRef.current.battleAttack = false;
+        _dnaBattleSessionRef.current++;
+        var allowAI = !!useAI && _dnaAiUsable() && !dnaActiveCrisis;
         var order = [];
         for (var i = 0; i < BATTLE_QS.length; i++) order.push(i);
         for (var i = order.length - 1; i > 0; i--) {
           var j = Math.floor(Math.random() * (i + 1));
           var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
         }
-        updMulti({ battleRound: 0, battlePlayerHP: 100, battleEnemyHP: 100, battleOrder: order, battleAnswer: '', battleFeedback: '', battleDone: false, battleWon: false, battleUseAI: !!useAI, battleAIQ: null, battleAILoading: false, battleReadyNotice: '' });
-        if (useAI) generateBattleAIQ(0, order, origin);
+        updMulti({ battleRound: 0, battlePlayerHP: 100, battleEnemyHP: 100, battleOrder: order, battleAnswer: '', battleFeedback: '', battleDone: false, battleWon: false, battleUseAI: allowAI, battleAIQ: null, battleAILoading: false, battleReadyNotice: '' });
+        if (allowAI) generateBattleAIQ(0, order, origin);
         queueDnaQuizFocus('battle', 'dna-battle-question', origin);
       }
       function generateBattleAIQ(round, order, trigger) {
+        if (!_dnaAiUsable() || dnaActiveCrisis) return;
         var gradeCtx = gradeText('kindergarten (ages 5-7), very simple', '3rd-5th grade', '6th-8th grade', '9th-12th grade AP Biology');
         var prompt = 'Generate a genetics/DNA battle quiz question (round ' + (round + 1) + '/10) for ' + gradeCtx + ' students. Make it exciting and varied. Topics: DNA structure, replication, transcription, translation, mutations, codons, amino acids, CRISPR, genetic disorders, proteins. Return ONLY valid JSON: {"question":"...","answer":"...","hint":"..."}. Answer should be 1-3 words.';
         requestDnaQuiz('battle', prompt, 0.8, { order: order, round: round }, trigger, function(parsed, request) {
@@ -4107,7 +5091,7 @@ window.StemLab = window.StemLab || {
           var dmg = 12 + Math.floor(Math.random() * 8);
           newEHP = Math.max(0, newEHP - dmg);
           fb = '\u2705 Correct! Dealt ' + dmg + ' damage!';
-          awardStemXP('dnaLab', 5, 'Battle correct');
+          awardDnaXP('battle:' + _dnaBattleSessionRef.current + ':r' + battleRound, 5, 'Battle correct');
           if (typeof stemBeep === 'function') stemBeep();
         } else {
           var dmg2 = 10 + Math.floor(Math.random() * 8);
@@ -4123,7 +5107,7 @@ window.StemLab = window.StemLab || {
         if (!done && battleUseAI) generateBattleAIQ(nextRound, battleOrder, origin);
         if (done && won) {
           checkBadge('geneWarrior');
-          awardStemXP('dnaLab', 25, 'Won Gene Defense battle');
+          awardDnaXP('battle:' + _dnaBattleSessionRef.current + ':win', 25, 'Won Gene Defense battle');
           if (typeof stemCelebrate === 'function') stemCelebrate();
         }
       }
@@ -4315,7 +5299,7 @@ window.StemLab = window.StemLab || {
           dnaEvidenceFeedback: '',
           dnaReportOpen: true
         });
-        addToast('Codon ' + dnaImpactSelectedCodon.index + ' added to your evidence report.', 'success');
+        addToast(__alloAriaFill(tr('stem.dna.toast_codon_evidence_added', 'Codon {index} added to your evidence report.'), { index: dnaImpactSelectedCodon.index }), 'success');
       }
       function useSelectedDnaFrameAsEvidence(event) {
         queueDnaEvidenceFocus(event);
@@ -4327,7 +5311,7 @@ window.StemLab = window.StemLab || {
           dnaEvidenceFeedback: '',
           dnaReportOpen: true
         });
-        addToast('Reading frame +' + dnaSelectedReadingFrame.frame + ' added to your evidence report.', 'success');
+        addToast(__alloAriaFill(tr('stem.dna.toast_frame_evidence_added', 'Reading frame +{frame} added to your evidence report.'), { frame: dnaSelectedReadingFrame.frame }), 'success');
       }
       function refreshSelectedDnaEvidence() {
         if (!dnaEvidenceHasSnapshot || !dnaEvidenceCitationStale || !dnaEvidenceRefreshAvailable) return;
@@ -4695,7 +5679,7 @@ window.StemLab = window.StemLab || {
               var isSelected = !!(selectedRow && row.index === selectedRow.index);
               var rowLabel = 'Codon ' + row.index + '. ' + stateLabel + '. mRNA ' + row.beforeCodon + ' to ' + row.afterCodon + '. Amino acid ' + row.beforeAA + ' to ' + row.afterAA + (isFirstImpact ? '. Impact begins here.' : '.');
               return h("li", { key: row.index, className: "w-28 shrink-0", "data-state": row.changed ? "changed" : "same", "data-selected": isSelected ? "true" : "false" },
-                h("button", { type: "button", onClick: function() { upd('dnaImpactCodonIndex', row.index); announceToSR('Codon ' + row.index + ' spotlight selected.'); }, className: "h-full w-full rounded-lg border p-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500 " + (isSelected ? "border-sky-500 bg-sky-50 ring-2 ring-sky-200" : row.changed ? "border-amber-300 bg-amber-50" : "border-emerald-200 bg-emerald-50"), "aria-pressed": isSelected, "aria-label": rowLabel },
+                h("button", { type: "button", onClick: function() { upd('dnaImpactCodonIndex', row.index); announceToSR('Codon ' + row.index + ' spotlight selected.'); }, className: "h-full w-full rounded-lg border p-2 text-left transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-sky-500 " + (isSelected ? "border-sky-500 bg-sky-50 ring-2 ring-sky-200" : row.changed ? "border-amber-300 bg-amber-50" : "border-emerald-200 bg-emerald-50"), "aria-pressed": isSelected, "aria-label": rowLabel },
                   h("div", { className: "flex items-center justify-between gap-1" },
                     h("span", { className: "grid h-5 w-5 place-items-center rounded-full bg-white text-[0.5625rem] font-black text-slate-700", "aria-hidden": "true" }, String(row.index)),
                     h("span", { className: "rounded-full px-1.5 py-0.5 text-[0.5rem] font-black uppercase tracking-wide " + (row.changed ? "bg-amber-200 text-amber-900" : "bg-emerald-200 text-emerald-900") }, stateLabel)
@@ -5062,8 +6046,9 @@ window.StemLab = window.StemLab || {
         announceToSR(nextFocus ? 'Guided essentials view enabled. Showing the core DNA workflow.' : 'Explore view enabled. Showing all DNA Lab tools.');
       }
       function switchDnaTab(nextTab) {
-        var v = Object.assign({}, visitedTabs);
-        v[tab] = true;
+        if (!_isSafeKey(nextTab)) return;
+        var v = _safeCleanObj(visitedTabs);
+        if (_isSafeKey(tab)) v[tab] = true;
         v[nextTab] = true;
         updMulti({ tab: nextTab, visitedTabs: v });
         if (Object.keys(v).length >= SUBTOOLS.length) checkBadge('explorer');
@@ -5149,6 +6134,14 @@ window.StemLab = window.StemLab || {
       }
       var __dnaMainView = h("div", { className: "space-y-3 max-w-7xl mx-auto animate-in fade-in duration-200", "data-dna-tool": true, "data-dna-active-tab": tab },
 
+        dnaActiveCrisis && h("div", {
+          role: "alert",
+          "aria-live": "assertive",
+          "aria-atomic": "true",
+          "data-dna-crisis-banner": "true",
+          className: "rounded-xl border-2 border-red-700 bg-red-50 p-3 text-xs font-bold leading-relaxed text-red-900 shadow-sm"
+        }, dnaActiveCrisis.message || _DNA_CRISIS_MSG),
+
         // ═══ COMMAND HEADER ═══
         h("div", { className: "dna-command-header" },
           h("button", { type: "button", onClick: function() { setStemLabTool(null); announceToSR(__alloT('stem.dna.sr_returned_to_tool_grid', 'Returned to tool grid')); }, className: "dna-back-button", 'aria-label': t('stem.dna.back_to_tools', 'Back to tools') },
@@ -5208,7 +6201,7 @@ window.StemLab = window.StemLab || {
           ),
           h("span", { className: "dna-live-status" }, h("i", { "aria-hidden": "true" }), "Sequence ready"),
             h("span", { className: "dna-xp-chip", 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_of_100_experience_points', '{value} of 100 experience points'), { value: getStemXP('dnaLab') }) }, "\u2B50 " + getStemXP('dnaLab') + "/100"),
-            h("button", { type: "button", onClick: function() { setToolSnapshots(function(prev) { return prev.concat([{ id: 'dna-' + Date.now(), tool: 'dnaLab', label: 'DNA: ' + dnaSeq.substring(0, 12) + '...', data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "dna-snapshot-button", 'aria-label': t('stem.dna.snapshot', 'Save DNA snapshot') }, t('stem.dna.snapshot', "\uD83D\uDCF8 Snapshot"))
+            h("button", { type: "button", onClick: function() { setToolSnapshots(function(prev) { return prev.concat([{ id: 'dna-' + Date.now(), tool: 'dnaLab', label: 'DNA: ' + dnaSeq.substring(0, 12) + '...', data: _safeCleanObj(d), timestamp: Date.now() }]); }); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "dna-snapshot-button", 'aria-label': t('stem.dna.snapshot', 'Save DNA snapshot') }, t('stem.dna.snapshot', "\uD83D\uDCF8 Snapshot"))
           )
         ),
 
@@ -5636,7 +6629,7 @@ window.StemLab = window.StemLab || {
             battle:     { accent: '#dc2626', soft: 'rgba(220,38,38,0.10)',  icon: '\u2694\uFE0F',  title: t('stem.dna.codon_battle', 'Codon battle'),                 hint: t('stem.dna.speed_translation_duel_decode_codons_f', 'Speed-translation duel. Decode codons fast against a timer. Tests whether the genetic code is in your head, not just your reference card.') },
             learn:      { accent: '#64748b', soft: 'rgba(100,116,139,0.10)', icon: '\uD83D\uDCDA', title: t('stem.dna.reference_glossary', 'Reference + glossary'),         hint: t('stem.dna.codon_table_base_pairing_rules_key_ter', 'Codon table, base-pairing rules, key terms (ORF, intron, exon, promoter, repressor) - the cheat sheet you keep coming back to.') }
           };
-          var meta = TAB_META[tab] || TAB_META.build;
+          var meta = _safeOwnGet(TAB_META, tab, null) || TAB_META.build;
           var metaInkDark = ({ '#a855f7': '#c4b5fd', '#8b5cf6': '#c4b5fd', '#64748b': '#94a3b8', '#dc2626': '#fca5a5', '#ef4444': '#fca5a5', '#3b82f6': '#93c5fd', '#0ea5e9': '#7dd3fc', '#06b6d4': '#67e8f9', '#22c55e': '#86efac', '#f59e0b': '#fcd34d', '#fbbf24': '#fde68a' })[meta.accent] || meta.accent;
           // ★ Contrast counts as dark here: this ink lands on the host ground,
           // which is black in that theme, where the light partners ran ~2.8:1.
@@ -5689,14 +6682,14 @@ window.StemLab = window.StemLab || {
                     ? 'Switched to the flat ladder view.'
                     : 'Switched to the 3D double helix. Turn it to see the major and minor grooves.');
                 },
-                className: "px-3 py-1 text-[0.6875rem] font-bold rounded-lg border transition-colors " + (dnaShowGl ? "border-violet-400 bg-violet-600 text-white" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50")
+                className: "px-3 py-1 text-[0.6875rem] font-bold rounded-lg border transition-colors motion-reduce:transition-none " + (dnaShowGl ? "border-violet-400 bg-violet-600 text-white" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50")
               }, dnaShowGl ? '\u{1F9EC} 3D helix' : '≡ Flat ladder'),
               dnaShowGl && [['Turn left', { rotY: dnaRot.rotY - 25 }], ['Turn right', { rotY: dnaRot.rotY + 25 }],
                             ['Tilt up', { rotX: Math.max(-88, dnaRot.rotX - 12) }], ['Tilt down', { rotX: Math.min(88, dnaRot.rotX + 12) }]]
                 .map(function(b, i) {
                   return h("button", {
                     key: i, type: 'button', 'aria-label': b[0],
-                    onClick: function() { upd('helix3dRot', Object.assign({}, dnaRot, b[1])); },
+                    onClick: function() { upd('helix3dRot', _safeMerge(dnaRot, b[1])); },
                     className: "w-7 h-7 text-[0.6875rem] rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
                   }, ['◀', '▶', '▲', '▼'][i]);
                 })
@@ -5748,7 +6741,7 @@ window.StemLab = window.StemLab || {
                   h("button", { type: 'button', onClick: function() { setDnaStrandView('template'); }, 'aria-pressed': dnaStrandView === 'template', className: "rounded-md border px-2 py-1 text-[0.625rem] font-bold " + (dnaStrandView === 'template' ? 'border-violet-600 bg-violet-600 text-white' : 'border-slate-300 bg-white text-slate-600') }, "Template 3' -> 5'")
                 )
               ),              h("div", { className: "dna-preset-picker" },
-                h("button", { type: "button", onClick: function() { updMulti({ dnaSequence: randomDNA(21), mRNA: '', protein: [], animStep: 0 }); announceToSR(__alloT('stem.dna.sr_random_sequence', 'Random sequence')); }, className: "transition-colors px-3 py-2 text-[0.6875rem] font-bold bg-violet-50 text-violet-700 rounded-lg hover:bg-violet-100 active:scale-[0.97]" }, t('stem.dna.random', "\uD83C\uDFB2 Random")),
+                h("button", { type: "button", onClick: function() { updMulti({ dnaSequence: randomDNA(21), mRNA: '', protein: [], animStep: 0 }); announceToSR(__alloT('stem.dna.sr_random_sequence', 'Random sequence')); }, className: "transition-colors motion-reduce:transition-none px-3 py-2 text-[0.6875rem] font-bold bg-violet-50 text-violet-700 rounded-lg hover:bg-violet-100 active:scale-[0.97]" }, t('stem.dna.random', "\uD83C\uDFB2 Random")),
                 h("label", null,
                   h("span", { className: "sr-only" }, "Example DNA sequence"),
                   h("select", { defaultValue: "", 'aria-label': __alloT('stem.dna.a11y_load_an_example_dna_sequence', 'Load an example DNA sequence'), onChange: function(event) {
@@ -5770,7 +6763,7 @@ window.StemLab = window.StemLab || {
             h("div", { className: "flex flex-wrap gap-1", role: "group", "data-dna-sequence": true, 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_editable', 'Editable {strandLabel}'), { strandLabel: strandLabel }) },
               strandSequence.split('').map(function(base, idx) {
                 return h("button", { type: "button", key: idx, onClick: function() { cycleDisplayedBase(idx); },
-                  className: "min-w-11 min-h-11 rounded-lg font-mono font-bold text-white text-sm hover:scale-110 transition-all", style: { background: BASE_COLORS[base], color: BASE_TEXT_COLORS[base] || '#ffffff' }, 'aria-label': (dnaStrandView === 'template' ? __alloAriaFill(__alloT('stem.dna.a11y_base_on_template_strand', 'Base {value1}: {base} on template strand'), { value1: idx + 1, base: base }) : __alloAriaFill(__alloT('stem.dna.a11y_base_on_coding_strand', 'Base {value1}: {base} on coding strand'), { value1: idx + 1, base: base }))
+                  className: "min-w-11 min-h-11 rounded-lg font-mono font-bold text-white text-sm hover:scale-110 transition-all motion-reduce:transition-none", style: { background: BASE_COLORS[base], color: BASE_TEXT_COLORS[base] || '#ffffff' }, 'aria-label': (dnaStrandView === 'template' ? __alloAriaFill(__alloT('stem.dna.a11y_base_on_template_strand', 'Base {value1}: {base} on template strand'), { value1: idx + 1, base: base }) : __alloAriaFill(__alloT('stem.dna.a11y_base_on_coding_strand', 'Base {value1}: {base} on coding strand'), { value1: idx + 1, base: base }))
                 }, base);
               })
             ),
@@ -5944,7 +6937,7 @@ window.StemLab = window.StemLab || {
               dnaReadingFrames.map(function(frame) {
                 var isSelected = frame.frame === dnaSelectedReadingFrame.frame;
                 var statusTone = frame.status === 'complete' ? "bg-emerald-100 text-emerald-800" : frame.status === 'open' ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700";
-                return h("button", { key: frame.frame, type: "button", role: "radio", "aria-checked": isSelected, tabIndex: isSelected ? 0 : -1, onKeyDown: navigateDnaRadio, onClick: function() { selectDnaReadingFrame(frame.frame); }, className: "relative min-w-[210px] flex-1 snap-start overflow-hidden rounded-xl border p-3 pt-4 text-left shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 md:min-w-0 " + (isSelected ? "border-indigo-500 bg-white ring-2 ring-indigo-100" : "border-slate-200 bg-white/80 hover:border-indigo-300 hover:shadow-md"), "data-dna-reading-frame": frame.frame, "data-frame-status": frame.status, "data-frame-selected": isSelected ? "true" : "false" },
+                return h("button", { key: frame.frame, type: "button", role: "radio", "aria-checked": isSelected, tabIndex: isSelected ? 0 : -1, onKeyDown: navigateDnaRadio, onClick: function() { selectDnaReadingFrame(frame.frame); }, className: "relative min-w-[210px] flex-1 snap-start overflow-hidden rounded-xl border p-3 pt-4 text-left shadow-sm transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-500 md:min-w-0 " + (isSelected ? "border-indigo-500 bg-white ring-2 ring-indigo-100" : "border-slate-200 bg-white/80 hover:border-indigo-300 hover:shadow-md"), "data-dna-reading-frame": frame.frame, "data-frame-status": frame.status, "data-frame-selected": isSelected ? "true" : "false" },
                   h("span", { className: "absolute inset-x-0 top-0 h-1 " + (frame.status === 'complete' ? "bg-emerald-500" : frame.status === 'open' ? "bg-amber-500" : "bg-slate-300"), "aria-hidden": "true" }),
                   h("div", { className: "flex items-center justify-between gap-2" },
                     h("span", { className: "text-[0.75rem] font-black text-slate-900" }, "Frame +" + frame.frame),
@@ -6065,7 +7058,7 @@ window.StemLab = window.StemLab || {
               t('stem.dna.ribosome_translation_simulator', 'Ribosome Translation Simulator')
             ),
             h("div", { className: "flex items-center gap-3 mt-4" },
-              h("button", { type: "button", onClick: function() { if (transPlaying) updMulti({ transPlaying: false }); else if (dnaSelectedReadingFrame.startIndex >= 0) { updMulti({ transStep: 0, builtProtein: [], transPlaying: true, protein: [] }); } }, disabled: dnaSelectedReadingFrame.startIndex < 0, className: "px-4 py-2 text-sm font-bold rounded-xl disabled:cursor-not-allowed disabled:opacity-45 " + (transPlaying ? "bg-amber-700 text-white" : "transition-colors bg-emerald-700 text-white hover:bg-emerald-700 active:scale-[0.97]") }, transPlaying ? "\u23F8 Pause" : dnaSelectedReadingFrame.startIndex >= 0 ? "\u25B6 Translate frame +" + dnaSelectedReadingFrame.frame : "No AUG in frame +" + dnaSelectedReadingFrame.frame),
+              h("button", { type: "button", onClick: function() { if (transPlaying) updMulti({ transPlaying: false }); else if (dnaSelectedReadingFrame.startIndex >= 0) { updMulti({ transStep: 0, builtProtein: [], transPlaying: true, protein: [] }); } }, disabled: dnaSelectedReadingFrame.startIndex < 0, className: "px-4 py-2 text-sm font-bold rounded-xl disabled:cursor-not-allowed disabled:opacity-45 " + (transPlaying ? "bg-amber-700 text-white" : "transition-colors motion-reduce:transition-none bg-emerald-700 text-white hover:bg-emerald-700 active:scale-[0.97]") }, transPlaying ? "\u23F8 Pause" : dnaSelectedReadingFrame.startIndex >= 0 ? "\u25B6 Translate frame +" + dnaSelectedReadingFrame.frame : "No AUG in frame +" + dnaSelectedReadingFrame.frame),
               h("button", { type: "button", onClick: function() { updMulti({ transStep: 0, builtProtein: [], transPlaying: false }); }, className: "px-3 py-2 text-sm font-bold bg-slate-200 text-slate-700 rounded-xl" }, t('stem.dna.reset_3', "\u21BA Reset"))
             )
           )
@@ -6090,12 +7083,12 @@ window.StemLab = window.StemLab || {
               )
             ),
             h("div", { className: "flex gap-2 flex-wrap" },
-              h("button", { type: "button", onClick: function() { applyMutation('substitution'); }, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 shadow-md transition-all active:scale-[0.97]" }, t('stem.dna.substitution', "\uD83D\uDD04 Substitution")),
-              h("button", { type: "button", onClick: function() { applyMutation('insertion'); }, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-md transition-all active:scale-[0.97]" }, t('stem.dna.insertion', "\u2795 Insertion")),
-              h("button", { type: "button", onClick: function() { applyMutation('deletion'); }, disabled: dnaSeq.length <= 6, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-red-700 text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-40 shadow-md transition-all active:scale-[0.97]" }, t('stem.dna.deletion', "\u2796 Deletion")),
-              h("button", { type: "button", onClick: function() { updMulti({ dnaSequence: 'ATGCGTACCTGAAACTGA', mRNA: '', protein: [], animStep: 0, mutationLog: [] }); addToast('\u21BA Reset to original', 'success'); }, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all active:scale-[0.97]" }, t('stem.dna.reset_4', "\u21BA Reset")),
-              h("button", { type: "button", onClick: undoLatestMutation, disabled: !(d.mutationLog && d.mutationLog.length), className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-700 text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 transition-all active:scale-[0.97]" }, "Undo last"),
-              h("button", { type: "button", id: "dna-save-experiment", "data-dna-checkpoint-controls": true, "aria-describedby": "dna-checkpoint-save-help", onClick: saveDnaExperiment, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all active:scale-[0.97]" }, "Save experiment")
+              h("button", { type: "button", onClick: function() { applyMutation('substitution'); }, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 shadow-md transition-all motion-reduce:transition-none active:scale-[0.97]" }, t('stem.dna.substitution', "\uD83D\uDD04 Substitution")),
+              h("button", { type: "button", onClick: function() { applyMutation('insertion'); }, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-md transition-all motion-reduce:transition-none active:scale-[0.97]" }, t('stem.dna.insertion', "\u2795 Insertion")),
+              h("button", { type: "button", onClick: function() { applyMutation('deletion'); }, disabled: dnaSeq.length <= 6, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-red-700 text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-40 shadow-md transition-all motion-reduce:transition-none active:scale-[0.97]" }, t('stem.dna.deletion', "\u2796 Deletion")),
+              h("button", { type: "button", onClick: function() { updMulti({ dnaSequence: 'ATGCGTACCTGAAACTGA', mRNA: '', protein: [], animStep: 0, mutationLog: [] }); addToast('\u21BA Reset to original', 'success'); }, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all motion-reduce:transition-none active:scale-[0.97]" }, t('stem.dna.reset_4', "\u21BA Reset")),
+              h("button", { type: "button", onClick: undoLatestMutation, disabled: !(d.mutationLog && d.mutationLog.length), className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-700 text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 transition-all motion-reduce:transition-none active:scale-[0.97]" }, "Undo last"),
+              h("button", { type: "button", id: "dna-save-experiment", "data-dna-checkpoint-controls": true, "aria-describedby": "dna-checkpoint-save-help", onClick: saveDnaExperiment, className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all motion-reduce:transition-none active:scale-[0.97]" }, "Save experiment")
             ),
             h("div", { "data-dna-checkpoint-controls": true, className: "rounded-lg border border-amber-600 bg-white p-3 text-xs text-slate-700" },
               h("p", { id: "dna-checkpoint-save-help", className: "m-0" }, "Save experiment keeps a sequence checkpoint and its recorded edits. The newest eight checkpoints are kept; saving a ninth removes the oldest. Your comparison reflection is kept."),
@@ -6226,7 +7219,7 @@ window.StemLab = window.StemLab || {
                 var fingerprintLabel = entryLabel + ' sequence fingerprint: ' + (checkpoint.sequence ? checkpoint.sequence.split('').join(' ') : 'empty sequence') + '.';
                 var cardLabel = entryLabel + '. ' + checkpoint.length + ' base pairs, ' + checkpoint.gcPercent + ' percent GC, ' + checkpoint.proteinLength + ' amino acids, ' + checkpoint.mutationCount + ' recorded edits. Latest effect ' + checkpoint.latestEffect + (isA ? '. Selected as comparison A' : '') + (isB ? '. Selected as comparison B' : '') + '.';
                 return h("li", { key: entry.id, className: "shrink-0 snap-start", "data-dna-experiment-card": true, "data-checkpoint-id": entry.id, "data-comparison-slot": slotState, "data-latest-effect": checkpoint.latestEffect.toLowerCase().replace(/\s+/g, '-'), "data-checkpoint-length": String(checkpoint.length), "data-checkpoint-gc": String(checkpoint.gcPercent), "data-checkpoint-protein": String(checkpoint.proteinLength), "data-checkpoint-mutations": String(checkpoint.mutationCount) },
-                  h("article", { className: "flex h-full min-h-[18rem] flex-col rounded-xl border bg-white p-3 shadow-sm transition-colors " + (isA ? "border-indigo-400 ring-2 ring-indigo-100" : isB ? "border-fuchsia-400 ring-2 ring-fuchsia-100" : "border-amber-200"), "aria-label": cardLabel },
+                  h("article", { className: "flex h-full min-h-[18rem] flex-col rounded-xl border bg-white p-3 shadow-sm transition-colors motion-reduce:transition-none " + (isA ? "border-indigo-400 ring-2 ring-indigo-100" : isB ? "border-fuchsia-400 ring-2 ring-fuchsia-100" : "border-amber-200"), "aria-label": cardLabel },
                     h("div", { className: "flex items-start justify-between gap-2" },
                       h("div", null,
                         h("div", { className: "text-[0.5625rem] font-black uppercase tracking-[0.14em] text-amber-700" }, "Checkpoint"),
@@ -6367,26 +7360,379 @@ window.StemLab = window.StemLab || {
                 )
               : h("p", { className: "mt-3 mb-0 rounded-lg border border-dashed border-indigo-200 bg-white/70 p-3 text-[0.6875rem] text-slate-600" }, "Choose two different saved experiments to open the side-by-side comparison.")
           ),
-          callGemini && h("div", { className: "mt-2" },
-            h("button", { type: "button", onClick: function() {
+          (dnaAiAllowed || d.aiExplain) && h("div", { className: "mt-2" },
+            dnaAiAllowed && h("button", { type: "button", onClick: function() {
               if (d.aiExplainLoading) return;
-              upd('aiExplainLoading', true); upd('aiExplain', '');
+              if (!_dnaAiUsable()) return;
+              if (dnaActiveCrisis) {
+                updMulti({ aiExplain: _DNA_AI_PAUSED_NOTICE, aiExplainLoading: false });
+                return;
+              }
+              var seqId = ++_dnaAiSeqRef.current.explain;
+              updMulti({ aiExplainLoading: true, aiExplain: '' });
               var gradeCtx = gradeText('kindergarten (ages 5-7), very simple words', '3rd-5th grade (ages 8-10)', '6th-8th grade (ages 11-13), use scientific terms', '9th-12th grade (ages 14-18), use advanced biology terminology');
               var mutLog = (Array.isArray(d.mutationLog) ? d.mutationLog : []).slice(-3).map(function(m) { return m.type + (m.from ? ' ' + m.from : '') + (m.to ? '\u2192' + m.to : '') + ' at pos ' + (m.pos + 1); }).join('; ');
+              var fencedDetails = fenceDnaStudentInput('DNA sequence: ' + dnaSeq + '. Protein: ' + fullProtein.map(function(p) { return p.aa; }).join('-') + '. Recent mutations: ' + (mutLog || 'none') + '.', 600);
               var prompt = 'You are a genetics teacher. Grade level: ' + gradeCtx + '. ' +
-                'DNA sequence: ' + dnaSeq + '. Protein: ' + fullProtein.map(function(p) { return p.aa; }).join('-') + '. ' +
-                'Recent mutations: ' + (mutLog || 'none') + '. ' +
+                'Student lab data: ' + fencedDetails + ' ' +
                 'Explain in 3-4 sentences what this DNA codes for, how the mutations affected the protein, and whether the changes would be harmful/neutral/beneficial. Be engaging and educational.';
-              callGemini(prompt, true, false, 0.7).then(function(resp) {
-                upd('aiExplain', typeof resp === 'string' ? resp : 'Could not generate explanation.');
-                upd('aiExplainLoading', false);
-              }).catch(function() { upd('aiExplain', 'AI explanation unavailable.'); upd('aiExplainLoading', false); });
-            }, disabled: d.aiExplainLoading, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.aiExplainLoading ? 'bg-purple-700 text-white cursor-wait' : 'bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white hover:from-purple-600 hover:to-fuchsia-600 shadow-md') }, d.aiExplainLoading ? '\u23F3 Analyzing...' : '\u2728 AI: Explain This DNA'),
+              var invoked = false;
+              Promise.resolve().then(function() {
+                if (!_dnaMountedRef.current || _dnaAiSeqRef.current.explain !== seqId) return;
+                if (!_dnaAiUsable() || dnaActiveCrisis) {
+                  updMulti({ aiExplain: dnaActiveCrisis ? _DNA_AI_PAUSED_NOTICE : 'AI explanation unavailable.', aiExplainLoading: false });
+                  return;
+                }
+                invoked = true;
+                return rawCallGemini(prompt, true, false, 0.7);
+              }).then(function(resp) {
+                if (!invoked || !_dnaMountedRef.current || _dnaAiSeqRef.current.explain !== seqId) return;
+                updMulti({ aiExplain: typeof resp === 'string' && resp.trim() ? resp : 'Could not generate explanation.', aiExplainLoading: false });
+              }).catch(function() {
+                if (!_dnaMountedRef.current || _dnaAiSeqRef.current.explain !== seqId) return;
+                updMulti({ aiExplain: 'AI explanation unavailable.', aiExplainLoading: false });
+              });
+            }, disabled: d.aiExplainLoading, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (d.aiExplainLoading ? 'bg-purple-700 text-white cursor-wait' : 'bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white hover:from-purple-600 hover:to-fuchsia-600 shadow-md') }, d.aiExplainLoading ? '\u23F3 Analyzing...' : '\u2728 AI: Explain This DNA'),
             d.aiExplain && h("div", { className: "mt-2 p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900 leading-relaxed" },
               h("span", { className: "text-[0.6875rem] font-bold text-purple-600 uppercase tracking-wider block mb-1" }, t('stem.dna.ai_analysis', "\uD83E\uDDE0 AI Analysis")),
               d.aiExplain
             )
-          )
+          ),
+
+          // ═══ WAVE 31 LAB 1: GENETIC CODE DEGENERACY & WOBBLE TOLERANCE LAB (non-default mutate tab) ═══
+          (function() {
+            var degCodon = _safeOwnGet(CODON_TABLE, typeof d.degCodon === 'string' ? d.degCodon : '', null) ? d.degCodon : 'CUU';
+            var degIndex = Math.max(0, DNA_ALL_CODONS.indexOf(degCodon));
+            var degAnalysis = analyzeCodonDegeneracy(degCodon);
+            var codeSummary = geneticCodeDegeneracySummary();
+            var degForecastId = typeof d.degForecastId === 'string' ? d.degForecastId : DEGENERACY_FORECASTS[0].id;
+            var activeDegForecast = DEGENERACY_FORECASTS.filter(function(f) { return f.id === degForecastId; })[0] || DEGENERACY_FORECASTS[0];
+            var degForecastMap = (d.degForecasts && typeof d.degForecasts === 'object' && !Array.isArray(d.degForecasts)) ? d.degForecasts : {};
+            var activeDegRec = _safeOwnGet(degForecastMap, activeDegForecast.id, null) || { pick: '', revealed: false };
+            var degPickedChoice = activeDegForecast.choices.filter(function(ch) { return ch.id === activeDegRec.pick; })[0] || null;
+            var degCorrect = !!activeDegRec.revealed && activeDegRec.pick === activeDegForecast.correct;
+            var degPresets = [
+              { codon: 'CUU', label: 'CUU (Leu · 6-fold)' },
+              { codon: 'UUU', label: 'UUU (Phe · 2-fold)' },
+              { codon: 'UGG', label: 'UGG (Trp · 1-fold)' },
+              { codon: 'AUG', label: 'AUG (Met · Start)' },
+              { codon: 'CGU', label: 'CGU (Arg · 6-fold)' },
+              { codon: 'UAA', label: 'UAA (Stop)' }
+            ];
+            function setDegForecastState(fid, patch) {
+              if (!_isSafeKey(fid)) return;
+              var cur = _safeOwnGet(degForecastMap, fid, null) || { pick: '', revealed: false };
+              var nextMap = _safeCleanObj(degForecastMap);
+              nextMap[fid] = _safeMerge(cur, patch);
+              upd('degForecasts', nextMap);
+            }
+            function commitDegForecast() {
+              if (!activeDegRec.pick || activeDegRec.revealed) return;
+              var isRight = activeDegRec.pick === activeDegForecast.correct;
+              var xpKey = 'degeneracy_forecast:' + activeDegForecast.id;
+              var prevAttempts = (activeDegRec.attemptedByProfile && typeof activeDegRec.attemptedByProfile === 'object' && !Array.isArray(activeDegRec.attemptedByProfile)) ? activeDegRec.attemptedByProfile : {};
+              var profKey = _isSafeKey(activeProfileId) ? activeProfileId : ('p_' + activeProfileId);
+              var alreadyAttempted = !!_safeOwnGet(prevAttempts, profKey, false);
+              var nextAttempts = _safeCleanObj(prevAttempts);
+              nextAttempts[profKey] = true;
+              var credited = false;
+              if (isRight && !alreadyAttempted) {
+                credited = awardDnaXP(xpKey, 15, 'Genetic code degeneracy forecast');
+                if (typeof stemCelebrate === 'function') stemCelebrate();
+              } else {
+                consumeDnaXpEligibility(xpKey);
+              }
+              setDegForecastState(activeDegForecast.id, { revealed: true, xpAwardedOnReveal: credited, attemptedByProfile: nextAttempts });
+            }
+            var degSvgAria = __alloAriaFill(
+              tr('stem.dna.deg_svg_aria', 'Codon {codon} ({aa}) point-mutation impact matrix: {silent} of 9 silent, {missense} missense, {nonsense} nonsense, {nonstop} nonstop. Position 3 wobble tolerance {wobble} percent.'),
+              {
+                codon: degAnalysis.codon,
+                aa: degAnalysis.aa,
+                silent: degAnalysis.silentCount,
+                missense: degAnalysis.missenseCount,
+                nonsense: degAnalysis.nonsenseCount,
+                nonstop: degAnalysis.nonstopCount,
+                wobble: degAnalysis.wobbleTolerancePct
+              }
+            );
+            var catColor = { silent: '#10b981', missense: '#f59e0b', nonsense: '#ef4444', nonstop: '#06b6d4' };
+            var catSym = { silent: 'S', missense: 'M', nonsense: '*', nonstop: 'R' };
+            return h('section', {
+              'data-dna-degeneracy-lab': 'true',
+              role: 'region',
+              'aria-labelledby': 'dna-degeneracy-heading',
+              className: 'rounded-xl border-2 border-emerald-300 bg-white p-4 shadow-sm space-y-3'
+            },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-emerald-800' }, tr('stem.dna.deg_kicker', 'Genetic code mathematics')),
+                  h('h4', { id: 'dna-degeneracy-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.deg_heading', 'Genetic Code Degeneracy & Wobble Tolerance Lab')),
+                  h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.deg_intro', 'Pick any of the 64 mRNA codons to sweep all 9 single-base point mutations. Compare synonymous wobble tolerance across positions 1, 2, and 3, plus transition versus transversion bias.'))
+                ),
+                h('span', { className: 'rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900' }, degAnalysis.codon + ' → ' + degAnalysis.aa + ' (' + degAnalysis.degeneracyFold + '-fold)')
+              ),
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.deg_presets_aria', 'Representative codon presets') },
+                degPresets.map(function(pr) {
+                  var active = pr.codon === degAnalysis.codon;
+                  return h('button', {
+                    key: pr.codon,
+                    type: 'button',
+                    'aria-pressed': active,
+                    onClick: function() { upd('degCodon', pr.codon); },
+                    className: 'rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none ' + (active ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-emerald-50')
+                  }, pr.label);
+                })
+              ),
+              h('div', { className: 'grid gap-3 sm:grid-cols-2' },
+                h('div', null,
+                  h('label', { htmlFor: 'dna-degeneracy-codon-select', className: 'block text-xs font-bold text-slate-800 mb-1' }, tr('stem.dna.deg_select_label', 'Choose any mRNA codon (64 total)')),
+                  h('select', {
+                    id: 'dna-degeneracy-codon-select',
+                    value: degAnalysis.codon,
+                    onChange: function(e) { upd('degCodon', e.target.value); },
+                    className: 'w-full min-h-[44px] rounded-lg border border-slate-500 bg-white px-2.5 py-2 text-xs font-mono font-bold text-slate-900'
+                  },
+                    DNA_ALL_CODONS.map(function(c) {
+                      var aaCode = _safeOwnGet(CODON_TABLE, c, '?');
+                      return h('option', { key: c, value: c }, c + ' — ' + aaCode + ' (' + ((_safeOwnGet(AA_PROPS, aaCode, null) || {}).full || aaCode) + ')');
+                    })
+                  )
+                ),
+                h('div', null,
+                  h('div', { className: 'flex items-baseline justify-between gap-2 mb-1' },
+                    h('label', { htmlFor: 'dna-degeneracy-codon-range', className: 'text-xs font-bold text-slate-800' }, tr('stem.dna.deg_range_label', 'Sweep codon table index')),
+                    h('output', { htmlFor: 'dna-degeneracy-codon-range', 'aria-live': 'off', className: 'font-mono text-xs font-black text-emerald-800' }, '#' + (degIndex + 1) + '/64 · ' + degAnalysis.codon)
+                  ),
+                  h('input', {
+                    id: 'dna-degeneracy-codon-range',
+                    type: 'range',
+                    min: 0,
+                    max: DNA_ALL_CODONS.length - 1,
+                    step: 1,
+                    value: degIndex,
+                    'aria-valuetext': __alloAriaFill(
+                      tr('stem.dna.deg_range_vt', 'Codon {codon} ({aa}), {silent} of 9 substitutions silent, position 3 wobble tolerance {wobble} percent'),
+                      { codon: degAnalysis.codon, aa: degAnalysis.aa, silent: degAnalysis.silentCount, wobble: degAnalysis.wobbleTolerancePct }
+                    ),
+                    onChange: function(e) {
+                      var idx = Math.max(0, Math.min(DNA_ALL_CODONS.length - 1, parseInt(e.target.value, 10) || 0));
+                      upd('degCodon', DNA_ALL_CODONS[idx]);
+                    },
+                    className: 'w-full min-h-[44px] accent-emerald-700 cursor-pointer'
+                  })
+                )
+              ),
+              h('dl', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
+                [
+                  { label: tr('stem.dna.deg_metric_silent', 'Synonymous (Silent)'), val: degAnalysis.silentCount + '/9 (' + degAnalysis.silentPct + '%)', sub: tr('stem.dna.deg_code_avg', 'Code avg: ') + codeSummary.silentPct + '%', tone: 'border-emerald-300 bg-emerald-50 text-emerald-900' },
+                  { label: tr('stem.dna.deg_metric_missense', 'Missense'), val: degAnalysis.missenseCount + '/9 (' + degAnalysis.missensePct + '%)', sub: degAnalysis.conservativeMissense + ' conservative · ' + degAnalysis.radicalMissense + ' radical', tone: 'border-amber-300 bg-amber-50 text-amber-900' },
+                  { label: degAnalysis.aa === 'Stop' ? tr('stem.dna.deg_metric_nonstop', 'Nonstop (Readthrough)') : tr('stem.dna.deg_metric_nonsense', 'Nonsense (Premature Stop)'), val: (degAnalysis.aa === 'Stop' ? degAnalysis.nonstopCount : degAnalysis.nonsenseCount) + '/9 (' + (degAnalysis.aa === 'Stop' ? degAnalysis.nonstopPct : degAnalysis.nonsensePct) + '%)', sub: tr('stem.dna.deg_syn_codons', 'Codons: ') + degAnalysis.synonymousCodons.join(', '), tone: 'border-rose-300 bg-rose-50 text-rose-900' },
+                  { label: tr('stem.dna.deg_metric_titv', 'Transition vs Transversion'), val: 'Ti ' + degAnalysis.transitionSilent + '/3 (' + degAnalysis.transitionSilentPct + '%)', sub: 'Tv ' + degAnalysis.transversionSilent + '/6 (' + degAnalysis.transversionSilentPct + '%) silent · Pos 3: ' + degAnalysis.wobbleTolerancePct + '%', tone: 'border-indigo-300 bg-indigo-50 text-indigo-900' }
+                ].map(function(card) {
+                  return h('div', { key: card.label, className: 'rounded-lg border p-2.5 ' + card.tone },
+                    h('dt', { className: 'text-[0.625rem] font-black uppercase tracking-wide' }, card.label),
+                    h('dd', { className: 'm-0 mt-1 font-mono text-xs font-black' }, card.val),
+                    h('dd', { className: 'm-0 mt-0.5 text-[0.625rem] font-medium' }, card.sub)
+                  );
+                })
+              ),
+              h('div', { className: 'rounded-xl border border-slate-800 bg-slate-950 p-3' },
+                h('svg', {
+                  viewBox: '0 0 380 185',
+                  width: '100%',
+                  role: 'img',
+                  'aria-label': degSvgAria,
+                  className: 'block w-full h-auto'
+                },
+                  h('rect', { x: 0, y: 0, width: 380, height: 185, rx: 8, fill: '#0f172a' }),
+                  h('text', { x: 14, y: 20, fill: '#e2e8f0', fontSize: 11, fontWeight: 800 }, 'Single-Base Point Mutation Matrix: ' + degAnalysis.codon + ' (' + degAnalysis.aaFull + ')'),
+                  h('text', { x: 14, y: 34, fill: '#94a3b8', fontSize: 9 }, 'S = Silent (green) · M = Missense (amber) · * = Nonsense (red) · R = Nonstop (cyan)'),
+                  degAnalysis.positions.map(function(posRow, pIdx) {
+                    var rowY = 48 + pIdx * 42;
+                    return h('g', { key: 'pos-' + posRow.position },
+                      h('text', { x: 14, y: rowY + 18, fill: '#cbd5e1', fontSize: 10, fontWeight: 700 }, 'Pos ' + posRow.position + ' (' + posRow.origBase + ')'),
+                      posRow.mutations.map(function(m, mIdx) {
+                        var cellX = 82 + mIdx * 78;
+                        var fillCol = _safeOwnGet(catColor, m.category, '#64748b');
+                        var sym = _safeOwnGet(catSym, m.category, '?');
+                        return h('g', { key: m.toCodon },
+                          h('rect', { x: cellX, y: rowY, width: 72, height: 32, rx: 6, fill: '#1e293b', stroke: fillCol, strokeWidth: 1.8 }),
+                          h('rect', { x: cellX + 4, y: rowY + 5, width: 14, height: 14, rx: 3, fill: fillCol }),
+                          h('text', { x: cellX + 11, y: rowY + 15, fill: '#0f172a', fontSize: 9, fontWeight: 900, textAnchor: 'middle' }, sym),
+                          h('text', { x: cellX + 23, y: rowY + 14, fill: '#f8fafc', fontSize: 9, fontWeight: 800, fontFamily: 'monospace' }, m.toCodon),
+                          h('text', { x: cellX + 23, y: rowY + 26, fill: '#cbd5e1', fontSize: 8 }, m.toAA + ' · ' + (m.isTransition ? 'Ti' : 'Tv'))
+                        );
+                      }),
+                      h('rect', { x: 320, y: rowY + 9, width: 48, height: 14, rx: 4, fill: '#1e293b', stroke: '#334155', strokeWidth: 1 }),
+                      h('rect', { x: 320, y: rowY + 9, width: Math.round(48 * (posRow.silent / 3)), height: 14, rx: 4, fill: '#10b981' }),
+                      h('text', { x: 344, y: rowY + 19, fill: '#f8fafc', fontSize: 8, fontWeight: 800, textAnchor: 'middle' }, posRow.silent + '/3 S')
+                    );
+                  }),
+                  h('text', { x: 14, y: 178, fill: '#94a3b8', fontSize: 8.5 }, 'Whole-code sense baseline: Pos 1 = ' + codeSummary.byPosition[0].silentPct + '% silent · Pos 2 = ' + codeSummary.byPosition[1].silentPct + '% silent · Pos 3 = ' + codeSummary.byPosition[2].silentPct + '% silent')
+                ),
+                h('div', { className: 'sr-only' },
+                  h('table', null,
+                    h('caption', null, 'All 9 single-base substitutions of mRNA codon ' + degAnalysis.codon + ' (' + degAnalysis.aaFull + ')'),
+                    h('thead', null,
+                      h('tr', null,
+                        h('th', { scope: 'col' }, 'Position'),
+                        h('th', { scope: 'col' }, 'Substitution'),
+                        h('th', { scope: 'col' }, 'Class'),
+                        h('th', { scope: 'col' }, 'Mutated codon'),
+                        h('th', { scope: 'col' }, 'Resulting amino acid'),
+                        h('th', { scope: 'col' }, 'Effect')
+                      )
+                    ),
+                    h('tbody', null,
+                      degAnalysis.mutations.map(function(m) {
+                        return h('tr', { key: m.toCodon + '-' + m.position },
+                          h('td', null, String(m.position)),
+                          h('td', null, m.fromBase + ' to ' + m.toBase),
+                          h('td', null, m.isTransition ? 'Transition' : 'Transversion'),
+                          h('td', null, m.toCodon),
+                          h('td', null, m.toAA + ' (' + m.toFull + ')'),
+                          h('td', null, m.category + (m.category === 'missense' ? (m.conservative ? ' conservative' : ' radical') : ''))
+                        );
+                      })
+                    )
+                  )
+                )
+              ),
+              h('div', { 'data-dna-degeneracy-forecast': 'true', className: 'rounded-xl border border-violet-300 bg-violet-50/70 p-3 space-y-2.5' },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('h5', { className: 'text-xs font-black text-violet-950 m-0' }, tr('stem.dna.deg_forecast_title', 'Forecast-before-Reveal: Wobble & Point-Mutation Reality Check')),
+                  h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': tr('stem.dna.deg_forecast_cases_aria', 'Degeneracy forecast scenarios') },
+                    DEGENERACY_FORECASTS.map(function(f, idx) {
+                      var selected = f.id === activeDegForecast.id;
+                      return h('button', {
+                        key: f.id,
+                        type: 'button',
+                        'aria-pressed': selected,
+                        onClick: function() { updMulti({ degForecastId: f.id, degCodon: f.codon }); },
+                        className: 'rounded-md border px-2 py-1 text-[0.6875rem] font-bold ' + (selected ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-violet-900 hover:bg-violet-100')
+                      }, 'Case ' + (idx + 1) + ' (' + f.codon + ')');
+                    })
+                  )
+                ),
+                h('fieldset', { disabled: !!activeDegRec.revealed, className: 'space-y-2' },
+                  h('legend', { className: 'text-xs font-bold text-slate-900 mb-1' }, activeDegForecast.title),
+                  h('p', { className: 'text-xs text-slate-700 m-0 leading-relaxed' }, activeDegForecast.prompt),
+                  h('div', { className: 'space-y-1.5 mt-2' },
+                    activeDegForecast.choices.map(function(ch) {
+                      var checked = activeDegRec.pick === ch.id;
+                      return h('label', {
+                        key: ch.id,
+                        className: 'flex items-start gap-2 rounded-lg border p-2.5 text-xs cursor-pointer ' + (checked ? 'border-violet-700 bg-white font-bold text-slate-900' : 'border-slate-300 bg-white/80 text-slate-800')
+                      },
+                        h('input', {
+                          type: 'radio',
+                          name: 'dna-deg-forecast-' + activeDegForecast.id,
+                          value: ch.id,
+                          checked: checked,
+                          disabled: !!activeDegRec.revealed,
+                          onChange: function() { setDegForecastState(activeDegForecast.id, { pick: ch.id }); },
+                          className: 'mt-0.5 accent-violet-700'
+                        }),
+                        h('span', null, ch.label)
+                      );
+                    })
+                  )
+                ),
+                h('div', { className: 'flex flex-wrap items-center gap-2' },
+                  h('button', {
+                    id: 'dna-deg-forecast-reveal',
+                    type: 'button',
+                    disabled: !activeDegRec.pick || !!activeDegRec.revealed,
+                    onClick: commitDegForecast,
+                    className: 'rounded-lg px-3 py-2 text-xs font-black ' + (!activeDegRec.pick || !!activeDegRec.revealed ? 'border border-slate-400 bg-slate-200 text-slate-700 cursor-not-allowed' : 'bg-violet-700 text-white hover:bg-violet-800')
+                  }, activeDegRec.revealed ? tr('stem.dna.forecast_revealed', 'Forecast revealed') : tr('stem.dna.forecast_commit', 'Commit forecast & reveal (+15 XP if right)')),
+                  activeDegRec.revealed && h('button', {
+                    id: 'dna-deg-forecast-retry',
+                    type: 'button',
+                    onClick: function() { setDegForecastState(activeDegForecast.id, { pick: '', revealed: false, xpAwardedOnReveal: false }); },
+                    className: 'rounded-lg border border-slate-500 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100'
+                  }, tr('stem.dna.forecast_reset', 'Reset this case'))
+                ),
+                activeDegRec.revealed && h('div', {
+                  role: 'status',
+                  'aria-live': 'polite',
+                  'aria-atomic': 'true',
+                  className: 'rounded-lg border p-3 text-xs leading-relaxed ' + (degCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-950' : 'border-amber-500 bg-amber-50 text-amber-950')
+                },
+                  h('p', { className: 'font-black m-0 mb-1' }, degCorrect ? (activeDegRec.xpAwardedOnReveal ? 'Exact match (+15 XP credited once).' : 'Exact match (practice retry — 0 XP after prior reveal).') : 'Not quite — 0 XP for this forecast, and here is why:'),
+                  !degCorrect && degPickedChoice && degPickedChoice.whyNot && h('p', { className: 'm-0 mb-1.5 font-bold' }, 'Why not your choice: ' + degPickedChoice.whyNot),
+                  h('p', { className: 'm-0' }, activeDegForecast.explanation)
+                )
+              )
+            );
+          })(),
+
+          // ═══ WAVE 31 LAB 3: DETERMINISTIC OFFLINE GENETICS COACH (non-default mutate tab) ═══
+          (function() {
+            var coachResult = offlineGeneticsCoach(dnaSeq, d.mutationLog, dnaCoachQuestion, gradeBand);
+            var coachTopics = [
+              { label: 'Wobble & silent', q: 'Why are some point mutations silent due to wobble degeneracy?' },
+              { label: 'Frameshift indels', q: 'How does a frameshift insertion or deletion alter downstream codons?' },
+              { label: 'Strand 3\'→5\'', q: 'How do coding, template 3\' to 5\', and mRNA strands relate?' },
+              { label: 'Polarity & folding', q: 'How does amino acid polarity affect protein folding and sickle cell?' }
+            ];
+            return h('section', {
+              'data-dna-offline-coach': 'true',
+              role: 'region',
+              'aria-labelledby': 'dna-offline-coach-heading',
+              className: 'rounded-xl border-2 border-sky-300 bg-white p-4 shadow-sm space-y-3'
+            },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-sky-800' }, tr('stem.dna.coach_kicker', 'Deterministic offline trace · no AI required')),
+                  h('h4', { id: 'dna-offline-coach-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.coach_heading', 'Offline Genetics Coach'))
+                ),
+                h('span', { className: 'rounded-full border border-sky-300 bg-sky-50 px-2.5 py-1 text-[0.6875rem] font-black text-sky-900' }, coachResult.coding53.length + ' bp · ' + coachResult.gcPct + '% GC · ' + coachResult.proteinLength + ' aa')
+              ),
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.coach_topics_aria', 'Offline genetics coach quick topics') },
+                coachTopics.map(function(tp) {
+                  return h('button', {
+                    key: tp.label,
+                    type: 'button',
+                    onClick: function() { upd('dnaCoachQuestion', tp.q); },
+                    className: 'rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-sky-900 hover:bg-sky-100'
+                  }, tp.label);
+                })
+              ),
+              h('div', { className: 'space-y-1.5' },
+                h('label', { htmlFor: 'dna-offline-coach-input', className: 'block text-xs font-bold text-slate-800' }, tr('stem.dna.coach_input_label', 'Ask about your live DNA sequence, mutation, or genetics concept')),
+                h('p', { id: 'dna-offline-coach-help', className: 'text-[0.6875rem] text-slate-600 m-0' }, tr('stem.dna.coach_input_help', 'Runs deterministically offline from your active DNA sequence and mutation history.')),
+                h('div', { className: 'flex flex-wrap gap-2' },
+                  h('input', {
+                    id: 'dna-offline-coach-input',
+                    type: 'text',
+                    value: dnaCoachQuestion,
+                    'aria-describedby': 'dna-offline-coach-help',
+                    placeholder: tr('stem.dna.coach_input_placeholder', 'e.g., Why did this substitution stay silent or shift polarity?'),
+                    onChange: function(e) { upd('dnaCoachQuestion', e.target.value); },
+                    className: 'flex-1 min-w-[200px] min-h-[44px] rounded-lg border border-slate-500 bg-white px-3 py-2 text-xs text-slate-900'
+                  }),
+                  dnaCoachQuestion && h('button', {
+                    id: 'dna-offline-coach-clear',
+                    type: 'button',
+                    onClick: function() { upd('dnaCoachQuestion', ''); },
+                    className: 'rounded-lg border border-slate-500 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-200'
+                  }, tr('stem.dna.coach_clear', 'Clear'))
+                )
+              ),
+              dnaActiveCrisis
+                ? h('p', { 'data-dna-coach-paused': 'true', className: 'rounded-lg border border-slate-300 bg-slate-50 p-3 text-xs font-bold text-slate-800 m-0' }, _DNA_AI_PAUSED_NOTICE)
+                : h('div', { 'data-dna-coach-output': 'true', className: 'rounded-lg border border-sky-200 bg-sky-50/60 p-3 space-y-1.5 text-xs text-slate-800 leading-relaxed' },
+                    h('p', { className: 'm-0 font-mono text-[0.6875rem] break-all' }, h('strong', null, 'Coding 5\'→3\': '), coachResult.coding53),
+                    h('p', { className: 'm-0 font-mono text-[0.6875rem] break-all' }, h('strong', null, 'Template 3\'→5\': '), coachResult.template35),
+                    h('p', { className: 'm-0 font-mono text-[0.6875rem] break-all' }, h('strong', null, 'mRNA 5\'→3\': '), coachResult.mrna53),
+                    h('p', { className: 'm-0' }, h('strong', null, 'Translated protein: '), coachResult.proteinChain + ' (' + coachResult.stopSummary + '; ' + coachResult.composition.nonpolar + ' nonpolar, ' + coachResult.composition.polar + ' polar, ' + coachResult.composition.charged + ' charged).'),
+                    h('p', { className: 'm-0 font-bold text-slate-900' }, coachResult.mutationTrace),
+                    h('p', { className: 'm-0 text-sky-950' }, coachResult.topicAdvice)
+                  )
+            );
+          })()
         ),
 
         // ═══════════════════════════════════════════
@@ -6475,11 +7821,11 @@ window.StemLab = window.StemLab || {
                 h("div", { className: "flex gap-1 flex-wrap", role: "group", "aria-labelledby": "dna-crispr-pam-label" },
                   pamSites.map(function(site, idx) {
                     return h("button", { type: "button", key: idx, 'data-dna-crispr-pam': idx, 'aria-describedby': 'dna-crispr-target-readout', 'aria-pressed': activePAM === idx, onClick: function() { upd('crisprTargetPAM', idx); },
-                      className: "px-2 py-1 text-[0.6875rem] font-bold rounded-lg transition-all " + (activePAM === idx ? 'bg-violet-600 text-white shadow-md' : 'transition-colors bg-slate-100 text-slate-600 hover:bg-violet-50 active:scale-[0.97]')
+                      className: "px-2 py-1 text-[0.6875rem] font-bold rounded-lg transition-all motion-reduce:transition-none " + (activePAM === idx ? 'bg-violet-600 text-white shadow-md' : 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-600 hover:bg-violet-50 active:scale-[0.97]')
                     }, 'Pos ' + (site.pamStart + 1) + ' (' + dnaSeq.substring(site.pamStart, site.pamStart + 3) + ')');
                   })
                 ),
-                h("button", { id: "dna-crispr-deploy", type: "button", "aria-describedby": "dna-crispr-description dna-crispr-target-readout", onClick: startCRISPRScan, disabled: !selectedPAMSite, className: "mt-2 px-4 py-2 text-sm font-bold rounded-xl transition-all " + (selectedPAMSite ? 'transition-colors bg-violet-600 text-white hover:bg-violet-700 shadow-md active:scale-[0.97]' : 'bg-slate-500 text-white cursor-not-allowed') }, t('stem.dna.deploy_cas9', '\uD83D\uDE80 Deploy Cas9'))
+                h("button", { id: "dna-crispr-deploy", type: "button", "aria-describedby": "dna-crispr-description dna-crispr-target-readout", onClick: startCRISPRScan, disabled: !selectedPAMSite, className: "mt-2 px-4 py-2 text-sm font-bold rounded-xl transition-all motion-reduce:transition-none " + (selectedPAMSite ? 'transition-colors motion-reduce:transition-none bg-violet-600 text-white hover:bg-violet-700 shadow-md active:scale-[0.97]' : 'bg-slate-500 text-white cursor-not-allowed') }, t('stem.dna.deploy_cas9', '\uD83D\uDE80 Deploy Cas9'))
               )
             ),
 
@@ -6517,12 +7863,12 @@ window.StemLab = window.StemLab || {
                 })
               ),
               h("div", { className: "grid grid-cols-1 gap-2 sm:grid-cols-2" },
-                h("button", { type: "button", id: 'dna-crispr-nhej', onClick: function(event) { applyCRISPRRepair('nhej', event); }, className: "p-3 rounded-xl border-2 border-amber-600 bg-amber-50 hover:bg-amber-100 transition-all text-left active:scale-[0.97]" },
+                h("button", { type: "button", id: 'dna-crispr-nhej', onClick: function(event) { applyCRISPRRepair('nhej', event); }, className: "p-3 rounded-xl border-2 border-amber-600 bg-amber-50 hover:bg-amber-100 transition-all motion-reduce:transition-none text-left active:scale-[0.97]" },
                   h("p", { className: "text-xs font-bold text-amber-700" }, t('stem.dna.nhej', '\uD83D\uDD27 NHEJ')),
                   h("p", { className: "text-[0.6875rem] text-amber-800 mt-0.5" }, t('stem.dna.non_homologous_end_joining', 'Non-Homologous End Joining')),
                   h("p", { className: "text-[0.6875rem] text-slate-600 mt-1" }, gradeText('Quick fix - might make mistakes!', 'Often rejoins the break with small insertions or deletions; this model applies a deletion.', 'Often produces a distribution of indels and is commonly used in knockout experiments; this model shows one deletion outcome.', 'Often produces a distribution of indels and is commonly used in knockout experiments; this model shows one deletion outcome.'))
                 ),
-                h("button", { type: "button", id: 'dna-crispr-hdr', onClick: function(event) { applyCRISPRRepair('hdr', event); }, className: "p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-all text-left active:scale-[0.97]" },
+                h("button", { type: "button", id: 'dna-crispr-hdr', onClick: function(event) { applyCRISPRRepair('hdr', event); }, className: "p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-all motion-reduce:transition-none text-left active:scale-[0.97]" },
                   h("p", { className: "text-xs font-bold text-emerald-700" }, t('stem.dna.hdr', '\uD83E\uDDEC HDR')),
                   h("p", { className: "text-[0.6875rem] text-emerald-800 mt-0.5" }, t('stem.dna.homology_directed_repair', 'Homology-Directed Repair')),
                   h("p", { className: "text-[0.6875rem] text-slate-600 mt-1" }, gradeText('Careful fix - uses a template!', 'Template-directed editing can copy a supplied donor sequence; this model substitutes the selected base.', 'A donor template can support a desired knock-in, but repair efficiency and byproducts vary.', 'A donor template can support a desired change, but on-target byproducts and efficiency must be measured.'))
@@ -6533,7 +7879,7 @@ window.StemLab = window.StemLab || {
             // Done phase
             crisprPhase === 'done' && h("div", { className: "space-y-2" },
               h("p", { className: "text-xs font-bold text-emerald-800" }, '\u2705 Edit model complete. Repair: ' + (crisprRepairType === 'nhej' ? 'NHEJ' : 'HDR')),
-              h("button", { type: "button", id: 'dna-crispr-new-edit', onClick: restartCRISPRDesign, className: "transition-colors px-4 py-2 text-sm font-bold bg-violet-600 text-white rounded-xl hover:bg-violet-700 active:scale-[0.97]" }, t('stem.dna.new_edit', '\u21BA New Edit'))
+              h("button", { type: "button", id: 'dna-crispr-new-edit', onClick: restartCRISPRDesign, className: "transition-colors motion-reduce:transition-none px-4 py-2 text-sm font-bold bg-violet-600 text-white rounded-xl hover:bg-violet-700 active:scale-[0.97]" }, t('stem.dna.new_edit', '\u21BA New Edit'))
             ),
 
             // Edit history
@@ -6549,7 +7895,7 @@ window.StemLab = window.StemLab || {
           ),
 
           h("details", { className: "bg-white rounded-xl border border-slate-400 overflow-hidden" },
-            h("summary", { className: "transition-colors px-4 py-3 text-sm font-bold text-slate-700 cursor-pointer hover:bg-slate-50 active:scale-[0.97]" }, t('stem.dna.crispr_quick_reference', '\uD83D\uDCDA CRISPR Quick Reference')),
+            h("summary", { className: "transition-colors motion-reduce:transition-none px-4 py-3 text-sm font-bold text-slate-700 cursor-pointer hover:bg-slate-50 active:scale-[0.97]" }, t('stem.dna.crispr_quick_reference', '\uD83D\uDCDA CRISPR Quick Reference')),
             h("div", { className: "p-3 text-[0.6875rem] text-slate-600 space-y-2" },
               h("div", null,
                 h("p", { className: "font-bold text-slate-700" }, t('stem.dna.what_is_crispr', 'What is CRISPR?')),
@@ -6568,7 +7914,357 @@ window.StemLab = window.StemLab || {
                 h("p", null, t('stem.dna.gene_therapy_sickle_cell_casgevy_cance', 'Gene therapy (sickle cell \u2192 CASGEVY\u2122), cancer immunotherapy, crop engineering, disease models.'))
               )
             )
-          )
+          ),
+
+          // ═══ WAVE 31 LAB 2: HARDY-WEINBERG EQUILIBRIUM & SELECTION-DRIFT LAB (non-default crispr tab) ═══
+          (function() {
+            var hweParams = {
+              p0: d.hweP0 == null ? 0.90 : d.hweP0,
+              wAA: d.hweWAA == null ? 1.0 : d.hweWAA,
+              wAa: d.hweWAa == null ? 1.0 : d.hweWAa,
+              waa: d.hweWaa == null ? 0.5 : d.hweWaa,
+              generations: d.hweGens == null ? 30 : d.hweGens,
+              popSize: 10000
+            };
+            var hwe = simulateHardyWeinberg(hweParams);
+            var hweForecastId = typeof d.hweForecastId === 'string' ? d.hweForecastId : HWE_FORECASTS[0].id;
+            var activeHweForecast = HWE_FORECASTS.filter(function(f) { return f.id === hweForecastId; })[0] || HWE_FORECASTS[0];
+            var hweForecastMap = (d.hweForecasts && typeof d.hweForecasts === 'object' && !Array.isArray(d.hweForecasts)) ? d.hweForecasts : {};
+            var activeHweRec = _safeOwnGet(hweForecastMap, activeHweForecast.id, null) || { pick: '', revealed: false };
+            var hwePickedChoice = activeHweForecast.choices.filter(function(ch) { return ch.id === activeHweRec.pick; })[0] || null;
+            var hweCorrect = !!activeHweRec.revealed && activeHweRec.pick === activeHweForecast.correct;
+            var hwePresets = [
+              { id: 'hwe_eq', label: 'HWE Neutral (w=1/1/1)', p0: 0.70, wAA: 1.0, wAa: 1.0, waa: 1.0, gens: 30 },
+              { id: 'lethal_rec', label: 'Lethal Recessive (q₀=0.05)', p0: 0.95, wAA: 1.0, wAa: 1.0, waa: 0.0, gens: 20 },
+              { id: 'rare_carrier', label: 'Rare Carrier (q₀=0.01)', p0: 0.99, wAA: 1.0, wAa: 1.0, waa: 1.0, gens: 20 },
+              { id: 'sickle_bal', label: 'Heterozygote Advantage', p0: 0.50, wAA: 0.85, wAa: 1.0, waa: 0.20, gens: 30 },
+              { id: 'partial_sel', label: 'Partial Selection (w_aa=0.5)', p0: 0.90, wAA: 1.0, wAa: 1.0, waa: 0.50, gens: 30 }
+            ];
+            function setHweForecastState(fid, patch) {
+              if (!_isSafeKey(fid)) return;
+              var cur = _safeOwnGet(hweForecastMap, fid, null) || { pick: '', revealed: false };
+              var nextMap = _safeCleanObj(hweForecastMap);
+              nextMap[fid] = _safeMerge(cur, patch);
+              upd('hweForecasts', nextMap);
+            }
+            function commitHweForecast() {
+              if (!activeHweRec.pick || activeHweRec.revealed) return;
+              var isRight = activeHweRec.pick === activeHweForecast.correct;
+              var xpKey = 'hwe_forecast:' + activeHweForecast.id;
+              var prevAttempts = (activeHweRec.attemptedByProfile && typeof activeHweRec.attemptedByProfile === 'object' && !Array.isArray(activeHweRec.attemptedByProfile)) ? activeHweRec.attemptedByProfile : {};
+              var profKey = _isSafeKey(activeProfileId) ? activeProfileId : ('p_' + activeProfileId);
+              var alreadyAttempted = !!_safeOwnGet(prevAttempts, profKey, false);
+              var nextAttempts = _safeCleanObj(prevAttempts);
+              nextAttempts[profKey] = true;
+              var credited = false;
+              if (isRight && !alreadyAttempted) {
+                credited = awardDnaXP(xpKey, 15, 'Hardy-Weinberg selection forecast');
+                if (typeof stemCelebrate === 'function') stemCelebrate();
+              } else {
+                consumeDnaXpEligibility(xpKey);
+              }
+              setHweForecastState(activeHweForecast.id, { revealed: true, xpAwardedOnReveal: credited, attemptedByProfile: nextAttempts });
+            }
+            var regimeLabelMap = {
+              hwe: tr('stem.dna.hwe_regime_eq', 'Hardy-Weinberg Equilibrium (Δp = 0)'),
+              balancing: tr('stem.dna.hwe_regime_bal', 'Balancing selection (overdominance)'),
+              underdominance: tr('stem.dna.hwe_regime_under', 'Unstable threshold (underdominance)'),
+              directional_A: tr('stem.dna.hwe_regime_dirA', 'Directional selection favoring A'),
+              directional_a: tr('stem.dna.hwe_regime_dira', 'Directional selection favoring a')
+            };
+            var regimeLabel = _safeOwnGet(regimeLabelMap, hwe.regime, 'Selection dynamics');
+            var chartLeft = 40, chartRight = 356, chartTop = 24, chartBottom = 148;
+            var chartW = chartRight - chartLeft, chartH = chartBottom - chartTop;
+            function gx(gen) { return chartLeft + (gen / Math.max(1, hwe.generations)) * chartW; }
+            function gy(freq) { return chartBottom - Math.max(0, Math.min(1, freq)) * chartH; }
+            var pPoints = hwe.trajectory.map(function(pt) { return gx(pt.gen).toFixed(1) + ',' + gy(pt.p).toFixed(1); }).join(' ');
+            var qPoints = hwe.trajectory.map(function(pt) { return gx(pt.gen).toFixed(1) + ',' + gy(pt.q).toFixed(1); }).join(' ');
+            var cPoints = hwe.trajectory.map(function(pt) { return gx(pt.gen).toFixed(1) + ',' + gy(pt.fAa).toFixed(1); }).join(' ');
+            var sampleIndices = [0, Math.round(hwe.generations * 0.25), Math.round(hwe.generations * 0.5), Math.round(hwe.generations * 0.75), hwe.generations];
+            var uniqueSamples = [];
+            for (var si = 0; si < sampleIndices.length; si++) {
+              if (uniqueSamples.indexOf(sampleIndices[si]) < 0 && hwe.trajectory[sampleIndices[si]]) uniqueSamples.push(sampleIndices[si]);
+            }
+            var hweSvgAria = __alloAriaFill(
+              tr('stem.dna.hwe_svg_aria', 'Hardy-Weinberg allele frequency trajectory over {gens} generations: p starts at {p0} and ends at {pEnd}; q starts at {q0} and ends at {qEnd}; initial carrier-to-affected ratio {ratio} to 1.'),
+              {
+                gens: hwe.generations,
+                p0: hwe.start.p.toFixed(3),
+                pEnd: hwe.end.p.toFixed(3),
+                q0: hwe.start.q.toFixed(3),
+                qEnd: hwe.end.q.toFixed(3),
+                ratio: hwe.start.carrierToAffected != null ? String(hwe.start.carrierToAffected) : tr('stem.dna.hwe_infinite', 'infinite')
+              }
+            );
+            return h('section', {
+              'data-dna-hwe-lab': 'true',
+              role: 'region',
+              'aria-labelledby': 'dna-hwe-heading',
+              className: 'rounded-xl border-2 border-indigo-300 bg-white p-4 shadow-sm space-y-3'
+            },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-indigo-800' }, tr('stem.dna.hwe_kicker', 'Population genetics & allele trajectories')),
+                  h('h4', { id: 'dna-hwe-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.hwe_heading', 'Hardy-Weinberg Equilibrium & Selection-Drift Lab')),
+                  h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.hwe_intro', 'Explore genotype counts (p², 2pq, q²), rare-recessive carrier shielding (2pq/q² = 2p/q), and deterministic multi-generation selection Δp = pq[p(w_AA−w_Aa) + q(w_Aa−w_aa)] / w̄.'))
+                ),
+                h('span', { className: 'rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[0.6875rem] font-black text-indigo-900' }, regimeLabel)
+              ),
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.hwe_presets_aria', 'Population genetics scenario presets') },
+                hwePresets.map(function(pr) {
+                  return h('button', {
+                    key: pr.id,
+                    type: 'button',
+                    onClick: function() { updMulti({ hweP0: pr.p0, hweWAA: pr.wAA, hweWAa: pr.wAa, hweWaa: pr.waa, hweGens: pr.gens }); },
+                    className: 'rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100'
+                  }, pr.label);
+                })
+              ),
+              h('div', { className: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' },
+                h('div', null,
+                  h('div', { className: 'flex items-baseline justify-between gap-2' },
+                    h('label', { htmlFor: 'dna-hwe-p0', className: 'text-xs font-bold text-slate-800' }, tr('stem.dna.hwe_p0_label', 'Initial allele A frequency (p₀)')),
+                    h('output', { htmlFor: 'dna-hwe-p0', 'aria-live': 'off', className: 'font-mono text-xs font-black text-indigo-800' }, 'p₀=' + hwe.p0.toFixed(2) + ' · q₀=' + hwe.q0.toFixed(2))
+                  ),
+                  h('input', {
+                    id: 'dna-hwe-p0',
+                    type: 'range',
+                    min: 0.01,
+                    max: 0.99,
+                    step: 0.01,
+                    value: hwe.p0,
+                    'aria-valuetext': __alloAriaFill(
+                      tr('stem.dna.hwe_p0_vt', 'Dominant allele frequency {p0}, recessive frequency {q0}, carrier to affected ratio {ratio} to 1'),
+                      { p0: hwe.p0.toFixed(2), q0: hwe.q0.toFixed(2), ratio: hwe.start.carrierToAffected != null ? String(hwe.start.carrierToAffected) : tr('stem.dna.hwe_infinite', 'infinite') }
+                    ),
+                    onChange: function(e) { upd('hweP0', parseFloat(e.target.value)); },
+                    className: 'w-full min-h-[44px] accent-indigo-700 cursor-pointer'
+                  })
+                ),
+                h('div', null,
+                  h('div', { className: 'flex items-baseline justify-between gap-2' },
+                    h('label', { htmlFor: 'dna-hwe-wAA', className: 'text-xs font-bold text-slate-800' }, tr('stem.dna.hwe_wAA_label', 'Fitness w_AA (dominant homozygote)')),
+                    h('output', { htmlFor: 'dna-hwe-wAA', 'aria-live': 'off', className: 'font-mono text-xs font-black text-indigo-800' }, hwe.wAA.toFixed(2))
+                  ),
+                  h('input', {
+                    id: 'dna-hwe-wAA',
+                    type: 'range',
+                    min: 0,
+                    max: 1,
+                    step: 0.05,
+                    value: hwe.wAA,
+                    'aria-valuetext': __alloAriaFill(tr('stem.dna.hwe_wAA_vt', 'Fitness of AA genotype {val} out of 1.00'), { val: hwe.wAA.toFixed(2) }),
+                    onChange: function(e) { upd('hweWAA', parseFloat(e.target.value)); },
+                    className: 'w-full min-h-[44px] accent-indigo-700 cursor-pointer'
+                  })
+                ),
+                h('div', null,
+                  h('div', { className: 'flex items-baseline justify-between gap-2' },
+                    h('label', { htmlFor: 'dna-hwe-wAa', className: 'text-xs font-bold text-slate-800' }, tr('stem.dna.hwe_wAa_label', 'Fitness w_Aa (heterozygote carrier)')),
+                    h('output', { htmlFor: 'dna-hwe-wAa', 'aria-live': 'off', className: 'font-mono text-xs font-black text-indigo-800' }, hwe.wAa.toFixed(2))
+                  ),
+                  h('input', {
+                    id: 'dna-hwe-wAa',
+                    type: 'range',
+                    min: 0,
+                    max: 1,
+                    step: 0.05,
+                    value: hwe.wAa,
+                    'aria-valuetext': __alloAriaFill(tr('stem.dna.hwe_wAa_vt', 'Fitness of Aa heterozygote carrier {val} out of 1.00'), { val: hwe.wAa.toFixed(2) }),
+                    onChange: function(e) { upd('hweWAa', parseFloat(e.target.value)); },
+                    className: 'w-full min-h-[44px] accent-indigo-700 cursor-pointer'
+                  })
+                ),
+                h('div', null,
+                  h('div', { className: 'flex items-baseline justify-between gap-2' },
+                    h('label', { htmlFor: 'dna-hwe-waa', className: 'text-xs font-bold text-slate-800' }, tr('stem.dna.hwe_waa_label', 'Fitness w_aa (recessive homozygote)')),
+                    h('output', { htmlFor: 'dna-hwe-waa', 'aria-live': 'off', className: 'font-mono text-xs font-black text-indigo-800' }, hwe.waa.toFixed(2))
+                  ),
+                  h('input', {
+                    id: 'dna-hwe-waa',
+                    type: 'range',
+                    min: 0,
+                    max: 1,
+                    step: 0.05,
+                    value: hwe.waa,
+                    'aria-valuetext': __alloAriaFill(tr('stem.dna.hwe_waa_vt', 'Fitness of aa recessive homozygote {val} out of 1.00'), { val: hwe.waa.toFixed(2) }),
+                    onChange: function(e) { upd('hweWaa', parseFloat(e.target.value)); },
+                    className: 'w-full min-h-[44px] accent-indigo-700 cursor-pointer'
+                  })
+                ),
+                h('div', null,
+                  h('div', { className: 'flex items-baseline justify-between gap-2' },
+                    h('label', { htmlFor: 'dna-hwe-gens', className: 'text-xs font-bold text-slate-800' }, tr('stem.dna.hwe_gens_label', 'Simulated generations')),
+                    h('output', { htmlFor: 'dna-hwe-gens', 'aria-live': 'off', className: 'font-mono text-xs font-black text-indigo-800' }, hwe.generations + ' gen')
+                  ),
+                  h('input', {
+                    id: 'dna-hwe-gens',
+                    type: 'range',
+                    min: 5,
+                    max: 80,
+                    step: 5,
+                    value: hwe.generations,
+                    'aria-valuetext': __alloAriaFill(tr('stem.dna.hwe_gens_vt', '{gens} generations simulated, final allele frequency p equals {pEnd}'), { gens: hwe.generations, pEnd: hwe.end.p.toFixed(3) }),
+                    onChange: function(e) { upd('hweGens', parseInt(e.target.value, 10)); },
+                    className: 'w-full min-h-[44px] accent-indigo-700 cursor-pointer'
+                  })
+                )
+              ),
+              h('dl', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
+                [
+                  { label: 'Gen 0 Genotypes (N=10,000)', val: 'AA ' + hwe.start.nAA + ' · Aa ' + hwe.start.nAa + ' · aa ' + hwe.start.naa, sub: 'p²=' + (hwe.start.fAA * 100).toFixed(2) + '% · 2pq=' + (hwe.start.fAa * 100).toFixed(2) + '% · q²=' + (hwe.start.faa * 100).toFixed(2) + '%', tone: 'border-slate-300 bg-slate-50 text-slate-900' },
+                  { label: 'Carrier : Affected (2pq/q²)', val: (hwe.start.carrierToAffected != null ? hwe.start.carrierToAffected + ' : 1' : '∞'), sub: '2p/q = ' + (hwe.start.carrierToAffected != null ? hwe.start.carrierToAffected : '∞') + ' carriers per aa', tone: 'border-indigo-300 bg-indigo-50 text-indigo-950' },
+                  { label: 'Gen 0 Step (Δp₀ & w̄₀)', val: 'Δp₀ = ' + (hwe.start.dp >= 0 ? '+' : '') + hwe.start.dp.toFixed(4), sub: 'Mean fitness w̄₀ = ' + hwe.start.wBar.toFixed(4), tone: 'border-amber-300 bg-amber-50 text-amber-950' },
+                  { label: 'After ' + hwe.generations + ' Generations', val: 'p=' + hwe.end.p.toFixed(4) + ' · q=' + hwe.end.q.toFixed(4), sub: hwe.lethalClosedFormQ != null ? ('Exact q_t=q₀/(1+t·q₀) = ' + hwe.lethalClosedFormQ.toFixed(4)) : (hwe.equilibriumP != null && hwe.regime === 'balancing' ? ('Equilibrium p* = ' + hwe.equilibriumP.toFixed(3)) : ('Total Δp = ' + (hwe.deltaPTotal >= 0 ? '+' : '') + hwe.deltaPTotal.toFixed(4))), tone: 'border-emerald-300 bg-emerald-50 text-emerald-950' }
+                ].map(function(card) {
+                  return h('div', { key: card.label, className: 'rounded-lg border p-2.5 ' + card.tone },
+                    h('dt', { className: 'text-[0.625rem] font-black uppercase tracking-wide' }, card.label),
+                    h('dd', { className: 'm-0 mt-1 font-mono text-xs font-black' }, card.val),
+                    h('dd', { className: 'm-0 mt-0.5 text-[0.625rem] font-medium' }, card.sub)
+                  );
+                })
+              ),
+              h('div', { className: 'rounded-xl border border-slate-800 bg-slate-950 p-3' },
+                h('svg', {
+                  viewBox: '0 0 380 185',
+                  width: '100%',
+                  role: 'img',
+                  'aria-label': hweSvgAria,
+                  className: 'block w-full h-auto'
+                },
+                  h('rect', { x: 0, y: 0, width: 380, height: 185, rx: 8, fill: '#0f172a' }),
+                  h('text', { x: 40, y: 16, fill: '#e2e8f0', fontSize: 10.5, fontWeight: 800 }, 'Allele & Carrier Trajectories (0 → ' + hwe.generations + ' generations)'),
+                  [0, 0.25, 0.5, 0.75, 1.0].map(function(tick) {
+                    var yPos = gy(tick);
+                    return h('g', { key: 'yt-' + tick },
+                      h('line', { x1: chartLeft, y1: yPos, x2: chartRight, y2: yPos, stroke: '#1e293b', strokeWidth: 1 }),
+                      h('text', { x: chartLeft - 6, y: yPos + 3, fill: '#94a3b8', fontSize: 8.5, textAnchor: 'end' }, tick.toFixed(2))
+                    );
+                  }),
+                  h('line', { x1: chartLeft, y1: chartBottom, x2: chartRight, y2: chartBottom, stroke: '#64748b', strokeWidth: 1.2 }),
+                  h('line', { x1: chartLeft, y1: chartTop, x2: chartLeft, y2: chartBottom, stroke: '#64748b', strokeWidth: 1.2 }),
+                  hwe.regime === 'balancing' && hwe.equilibriumP != null && h('line', { x1: chartLeft, y1: gy(hwe.equilibriumP), x2: chartRight, y2: gy(hwe.equilibriumP), stroke: '#fbbf24', strokeWidth: 1.2, strokeDasharray: '4 3' }),
+                  h('polyline', { fill: 'none', stroke: '#34d399', strokeWidth: 2.2, points: pPoints }),
+                  h('polyline', { fill: 'none', stroke: '#fb7185', strokeWidth: 2.2, points: qPoints }),
+                  h('polyline', { fill: 'none', stroke: '#818cf8', strokeWidth: 1.8, strokeDasharray: '4 3', points: cPoints }),
+                  h('circle', { cx: gx(hwe.generations), cy: gy(hwe.end.p), r: 3.5, fill: '#34d399' }),
+                  h('circle', { cx: gx(hwe.generations), cy: gy(hwe.end.q), r: 3.5, fill: '#fb7185' }),
+                  h('text', { x: chartLeft, y: 162, fill: '#94a3b8', fontSize: 8.5 }, 'Gen 0'),
+                  h('text', { x: (chartLeft + chartRight) / 2, y: 162, fill: '#94a3b8', fontSize: 8.5, textAnchor: 'middle' }, 'Gen ' + Math.round(hwe.generations / 2)),
+                  h('text', { x: chartRight, y: 162, fill: '#94a3b8', fontSize: 8.5, textAnchor: 'end' }, 'Gen ' + hwe.generations),
+                  h('text', { x: 40, y: 178, fill: '#34d399', fontSize: 8.5, fontWeight: 700 }, '— p (A)'),
+                  h('text', { x: 105, y: 178, fill: '#fb7185', fontSize: 8.5, fontWeight: 700 }, '— q (a)'),
+                  h('text', { x: 170, y: 178, fill: '#818cf8', fontSize: 8.5, fontWeight: 700 }, '-- 2pq (Carriers Aa)'),
+                  hwe.regime === 'balancing' && hwe.equilibriumP != null && h('text', { x: 286, y: 178, fill: '#fbbf24', fontSize: 8.5, fontWeight: 700 }, '··· p*=' + hwe.equilibriumP.toFixed(2))
+                ),
+                h('div', { className: 'sr-only' },
+                  h('table', null,
+                    h('caption', null, 'Hardy-Weinberg and selection trajectory table over ' + hwe.generations + ' generations'),
+                    h('thead', null,
+                      h('tr', null,
+                        h('th', { scope: 'col' }, 'Generation'),
+                        h('th', { scope: 'col' }, 'p (A)'),
+                        h('th', { scope: 'col' }, 'q (a)'),
+                        h('th', { scope: 'col' }, 'AA (p²)'),
+                        h('th', { scope: 'col' }, 'Carriers Aa (2pq)'),
+                        h('th', { scope: 'col' }, 'Affected aa (q²)'),
+                        h('th', { scope: 'col' }, 'Delta p')
+                      )
+                    ),
+                    h('tbody', null,
+                      uniqueSamples.map(function(idx) {
+                        var pt = hwe.trajectory[idx];
+                        return h('tr', { key: 'hwe-row-' + pt.gen },
+                          h('td', null, String(pt.gen)),
+                          h('td', null, pt.p.toFixed(4)),
+                          h('td', null, pt.q.toFixed(4)),
+                          h('td', null, (pt.fAA * 100).toFixed(2) + '%'),
+                          h('td', null, (pt.fAa * 100).toFixed(2) + '%'),
+                          h('td', null, (pt.faa * 100).toFixed(2) + '%'),
+                          h('td', null, pt.dp.toFixed(5))
+                        );
+                      })
+                    )
+                  )
+                )
+              ),
+              h('div', { 'data-dna-hwe-forecast': 'true', className: 'rounded-xl border border-indigo-300 bg-indigo-50/70 p-3 space-y-2.5' },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('h5', { className: 'text-xs font-black text-indigo-950 m-0' }, tr('stem.dna.hwe_forecast_title', 'Forecast-before-Reveal: Selection & Rare-Recessive Carrier Check')),
+                  h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': tr('stem.dna.hwe_forecast_cases_aria', 'Hardy-Weinberg forecast scenarios') },
+                    HWE_FORECASTS.map(function(f, idx) {
+                      var selected = f.id === activeHweForecast.id;
+                      return h('button', {
+                        key: f.id,
+                        type: 'button',
+                        'aria-pressed': selected,
+                        onClick: function() {
+                          updMulti({
+                            hweForecastId: f.id,
+                            hweP0: f.preset.p0,
+                            hweWAA: f.preset.wAA,
+                            hweWAa: f.preset.wAa,
+                            hweWaa: f.preset.waa,
+                            hweGens: f.preset.generations
+                          });
+                        },
+                        className: 'rounded-md border px-2 py-1 text-[0.6875rem] font-bold ' + (selected ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-300 bg-white text-indigo-900 hover:bg-indigo-100')
+                      }, 'Scenario ' + (idx + 1));
+                    })
+                  )
+                ),
+                h('fieldset', { disabled: !!activeHweRec.revealed, className: 'space-y-2' },
+                  h('legend', { className: 'text-xs font-bold text-slate-900 mb-1' }, activeHweForecast.title),
+                  h('p', { className: 'text-xs text-slate-700 m-0 leading-relaxed' }, activeHweForecast.prompt),
+                  h('div', { className: 'space-y-1.5 mt-2' },
+                    activeHweForecast.choices.map(function(ch) {
+                      var checked = activeHweRec.pick === ch.id;
+                      return h('label', {
+                        key: ch.id,
+                        className: 'flex items-start gap-2 rounded-lg border p-2.5 text-xs cursor-pointer ' + (checked ? 'border-indigo-700 bg-white font-bold text-slate-900' : 'border-slate-300 bg-white/80 text-slate-800')
+                      },
+                        h('input', {
+                          type: 'radio',
+                          name: 'dna-hwe-forecast-' + activeHweForecast.id,
+                          value: ch.id,
+                          checked: checked,
+                          disabled: !!activeHweRec.revealed,
+                          onChange: function() { setHweForecastState(activeHweForecast.id, { pick: ch.id }); },
+                          className: 'mt-0.5 accent-indigo-700'
+                        }),
+                        h('span', null, ch.label)
+                      );
+                    })
+                  )
+                ),
+                h('div', { className: 'flex flex-wrap items-center gap-2' },
+                  h('button', {
+                    id: 'dna-hwe-forecast-reveal',
+                    type: 'button',
+                    disabled: !activeHweRec.pick || !!activeHweRec.revealed,
+                    onClick: commitHweForecast,
+                    className: 'rounded-lg px-3 py-2 text-xs font-black ' + (!activeHweRec.pick || !!activeHweRec.revealed ? 'border border-slate-400 bg-slate-200 text-slate-700 cursor-not-allowed' : 'bg-indigo-700 text-white hover:bg-indigo-800')
+                  }, activeHweRec.revealed ? tr('stem.dna.forecast_revealed', 'Forecast revealed') : tr('stem.dna.forecast_commit', 'Commit forecast & reveal (+15 XP if right)')),
+                  activeHweRec.revealed && h('button', {
+                    id: 'dna-hwe-forecast-retry',
+                    type: 'button',
+                    onClick: function() { setHweForecastState(activeHweForecast.id, { pick: '', revealed: false, xpAwardedOnReveal: false }); },
+                    className: 'rounded-lg border border-slate-500 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100'
+                  }, tr('stem.dna.forecast_reset', 'Reset this case'))
+                ),
+                activeHweRec.revealed && h('div', {
+                  role: 'status',
+                  'aria-live': 'polite',
+                  'aria-atomic': 'true',
+                  className: 'rounded-lg border p-3 text-xs leading-relaxed ' + (hweCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-950' : 'border-amber-500 bg-amber-50 text-amber-950')
+                },
+                  h('p', { className: 'font-black m-0 mb-1' }, hweCorrect ? (activeHweRec.xpAwardedOnReveal ? 'Exact match (+15 XP credited once).' : 'Exact match (practice retry — 0 XP after prior reveal).') : 'Not quite — 0 XP for this forecast, and here is why:'),
+                  !hweCorrect && hwePickedChoice && hwePickedChoice.whyNot && h('p', { className: 'm-0 mb-1.5 font-bold' }, 'Why not your choice: ' + hwePickedChoice.whyNot),
+                  h('p', { className: 'm-0' }, activeHweForecast.explanation)
+                )
+              )
+            );
+          })()
         ),
 
         // ═══════════════════════════════════════════
@@ -6585,7 +8281,7 @@ window.StemLab = window.StemLab || {
             fullProtein.length > 0 ? h("div", { className: "space-y-3" },
               h("div", { className: "flex flex-wrap gap-1.5 p-3 bg-gradient-to-br from-slate-50 to-indigo-50 rounded-xl border border-slate-100" },
                 fullProtein.map(function(p, idx) { var pr = AA_PROPS[p.aa] || { color: '#888', full: p.aa, abbr: '?', type: '?' };
-                  return h("div", { key: idx, className: "flex flex-col items-center gap-0.5 p-1.5 rounded-lg min-w-[44px] hover:scale-105 transition-transform cursor-default", title: pr.full + ' (' + p.codon + ') - ' + pr.type },
+                  return h("div", { key: idx, className: "flex flex-col items-center gap-0.5 p-1.5 rounded-lg min-w-[44px] hover:scale-105 transition-transform motion-reduce:transition-none cursor-default", title: pr.full + ' (' + p.codon + ') - ' + pr.type },
                     h("span", { className: "w-7 h-7 rounded-full flex items-center justify-center text-[0.6875rem] font-black text-white shadow-sm", style: { background: pr.color } }, pr.abbr),
                     h("span", { className: "text-[0.6875rem] font-bold text-slate-600" }, p.aa),
                     h("span", { className: "text-[0.6875rem] text-slate-600 font-mono" }, p.codon),
@@ -6621,15 +8317,37 @@ window.StemLab = window.StemLab || {
               h("div", { className: "flex gap-3 text-[0.6875rem] text-slate-600 pt-2 border-t flex-wrap" },
                 [{ t: 'nonpolar', c: '#f59e0b', l: 'Nonpolar' }, { t: 'polar', c: '#3b82f6', l: 'Polar' }, { t: 'positive', c: '#ef4444', l: 'Positive (+)' }, { t: 'negative', c: '#a855f7', l: 'Negative (\u2212)' }].map(function(lg) { return h("span", { key: lg.t, className: "flex items-center gap-1" }, h("span", { className: "w-3 h-3 rounded-full", style: { background: lg.c } }), lg.l); })
               ),
-              callGemini && h("div", { className: "pt-2 border-t border-slate-100" },
-                h("button", { type: "button", onClick: function() {
+              (dnaAiAllowed || d.aiProtein) && h("div", { className: "pt-2 border-t border-slate-100" },
+                dnaAiAllowed && h("button", { type: "button", onClick: function() {
                   if (d.aiProteinLoading) return;
+                  if (!_dnaAiUsable()) return;
+                  if (dnaActiveCrisis) {
+                    updMulti({ aiProtein: _DNA_AI_PAUSED_NOTICE, aiProteinLoading: false });
+                    return;
+                  }
+                  var seqId = ++_dnaAiSeqRef.current.protein;
                   upd('aiProteinLoading', true);
                   var gradeCtx = gradeText('kindergarten, very simple', '3rd-5th grade', '6th-8th grade, scientific terms', '9th-12th grade, advanced biochemistry');
                   var seq = fullProtein.filter(function(p) { return p.aa !== 'Stop'; }).map(function(p) { return p.aa; }).join('-');
-                  var prompt = 'You are a biochemistry teacher. Grade: ' + gradeCtx + '. Protein sequence: ' + seq + '. Amino acid count: ' + fullProtein.length + '. Analyze this protein in 3-4 sentences: predict likely function, cellular location, and any notable patterns. Be educational and engaging.';
-                  callGemini(prompt, true, false, 0.7).then(function(r) { updMulti({ aiProtein: typeof r === 'string' ? r : 'Analysis unavailable.', aiProteinLoading: false }); checkBadge('proteinSci'); }).catch(function() { updMulti({ aiProtein: 'AI unavailable.', aiProteinLoading: false }); });
-                }, disabled: d.aiProteinLoading, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.aiProteinLoading ? 'bg-purple-700 text-white cursor-wait' : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-600 shadow-md') }, d.aiProteinLoading ? '\u23F3 Analyzing...' : '\u2728 AI: Analyze Protein'),
+                  var prompt = 'You are a biochemistry teacher. Grade: ' + gradeCtx + '. Protein sequence: ' + fenceDnaStudentInput(seq, 400) + '. Amino acid count: ' + fullProtein.length + '. Analyze this protein in 3-4 sentences: predict likely function, cellular location, and any notable patterns. Be educational and engaging.';
+                  var invoked = false;
+                  Promise.resolve().then(function() {
+                    if (!_dnaMountedRef.current || _dnaAiSeqRef.current.protein !== seqId) return;
+                    if (!_dnaAiUsable() || dnaActiveCrisis) {
+                      updMulti({ aiProtein: dnaActiveCrisis ? _DNA_AI_PAUSED_NOTICE : 'AI unavailable.', aiProteinLoading: false });
+                      return;
+                    }
+                    invoked = true;
+                    return rawCallGemini(prompt, true, false, 0.7);
+                  }).then(function(r) {
+                    if (!invoked || !_dnaMountedRef.current || _dnaAiSeqRef.current.protein !== seqId) return;
+                    updMulti({ aiProtein: typeof r === 'string' && r.trim() ? r : 'Analysis unavailable.', aiProteinLoading: false });
+                    checkBadge('proteinSci');
+                  }).catch(function() {
+                    if (!_dnaMountedRef.current || _dnaAiSeqRef.current.protein !== seqId) return;
+                    updMulti({ aiProtein: 'AI unavailable.', aiProteinLoading: false });
+                  });
+                }, disabled: d.aiProteinLoading, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (d.aiProteinLoading ? 'bg-purple-700 text-white cursor-wait' : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-600 shadow-md') }, d.aiProteinLoading ? '\u23F3 Analyzing...' : '\u2728 AI: Analyze Protein'),
                 d.aiProtein && h("div", { className: "mt-2 p-3 bg-indigo-50 rounded-xl border border-indigo-200 text-xs text-indigo-900 leading-relaxed" },
                   h("span", { className: "text-[0.6875rem] font-bold text-indigo-600 uppercase tracking-wider block mb-1" }, t('stem.dna.protein_analysis', '\uD83E\uDDE0 Protein Analysis')),
                   d.aiProtein
@@ -6638,7 +8356,7 @@ window.StemLab = window.StemLab || {
             ) : h("div", { className: "text-center py-8 text-slate-200" }, h("div", { className: "text-4xl mb-2" }, "\uD83E\uDDEA"), h("p", null, t('stem.dna.run_transcription_and_translation_firs', "Run Transcription and Translation first!")))
           ),
           h("details", { className: "bg-white rounded-xl border border-slate-400 overflow-hidden" },
-            h("summary", { className: "transition-colors px-4 py-3 text-sm font-bold text-slate-700 cursor-pointer hover:bg-slate-50 active:scale-[0.97]" }, t('stem.dna.genetic_disorders_reference', '\uD83E\uDDA0 Genetic Disorders Reference')),
+            h("summary", { className: "transition-colors motion-reduce:transition-none px-4 py-3 text-sm font-bold text-slate-700 cursor-pointer hover:bg-slate-50 active:scale-[0.97]" }, t('stem.dna.genetic_disorders_reference', '\uD83E\uDDA0 Genetic Disorders Reference')),
             h("div", { className: "p-3 space-y-2 max-h-60 overflow-y-auto", tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.dna.a11y_genetic_disorders_reference_list', 'Genetic disorders reference list') },
               GENETIC_DISORDERS.map(function(dis) {
                 return h("div", { key: dis.name, className: "p-2 bg-slate-50 rounded-lg" },
@@ -6752,7 +8470,7 @@ window.StemLab = window.StemLab || {
                   id: 'dna-ms-toggle', type: 'button', 'aria-expanded': msOpen,
                   'aria-controls': msOpen ? 'dna-ms-panel' : undefined,
                   onClick: function() { upd('msOpen', !msOpen); },
-                  className: "transition-colors px-3 py-1 rounded-lg bg-violet-200 text-violet-800 text-[0.6875rem] font-bold hover:bg-violet-300 active:scale-[0.97]"
+                  className: "transition-colors motion-reduce:transition-none px-3 py-1 rounded-lg bg-violet-200 text-violet-800 text-[0.6875rem] font-bold hover:bg-violet-300 active:scale-[0.97]"
                 }, msOpen ? 'Hide \u25B4' : 'Play \u2192')
               ),
               msOpen && h("div", { id: "dna-ms-panel" }, msIdx < 0
@@ -6761,7 +8479,7 @@ window.StemLab = window.StemLab || {
                       t('stem.dna.10_mutation_vignettes_each_shows_a_sho', '10 mutation vignettes. Each shows a short before/after DNA sequence with the change highlighted. Pick the effect type - silent, missense, nonsense, frameshift, or in-frame indel. Coaching after each pick names what makes this effect more likely than the others.')),
                     h("button", {
                       id: 'dna-ms-start', type: 'button', onClick: startMs,
-                      className: "transition-colors px-4 py-2 rounded-lg bg-violet-600 text-white text-[0.6875rem] font-bold hover:bg-violet-700 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg bg-violet-600 text-white text-[0.6875rem] font-bold hover:bg-violet-700 active:scale-[0.97]"
                     }, t('stem.dna.start_vignette_1_of_10', '\uD83D\uDD75\uFE0F Start - vignette 1 of 10'))
                   )
                 : (function() {
@@ -6794,30 +8512,30 @@ window.StemLab = window.StemLab || {
                         )
                       ),
                       h("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2", "data-dna-ms-answers": true, role: 'group', 'aria-label': t('stem.dna.pick_the_mutation_effect_type', 'Pick the mutation effect type') },
-                        MS_TYPES.map(function(t) {
-                          var picked = msAnswered && msPick === t.id;
-                          var isRight = msAnswered && t.id === v.correct;
+                        MS_TYPES.map(function(mt) {
+                          var picked = msAnswered && msPick === mt.id;
+                          var isRight = msAnswered && mt.id === v.correct;
                           var bg, border, color;
                           if (msAnswered) {
                             if (isRight) { bg = '#ecfdf5'; border = '#22c55e'; color = '#166534'; }
                             else if (picked) { bg = '#fef2f2'; border = '#ef4444'; color = '#991b1b'; }
                             else { bg = '#f8fafc'; border = '#cbd5e1'; color = '#64748b'; }
                           } else {
-                            bg = t.color + '15'; border = msLabelInk[t.id]; color = '#1e293b';
+                            bg = mt.color + '15'; border = msLabelInk[mt.id]; color = '#1e293b';
                           }
                           return h('button', {
-                            key: t.id, type: 'button', 'data-dna-ms-answer': t.id,
-                            'aria-labelledby': 'dna-ms-label-' + t.id,
-                            'aria-describedby': 'dna-ms-definition-' + t.id + (msAnswered ? ' dna-ms-feedback' : ''),
+                            key: mt.id, type: 'button', 'data-dna-ms-answer': mt.id,
+                            'aria-labelledby': 'dna-ms-label-' + mt.id,
+                            'aria-describedby': 'dna-ms-definition-' + mt.id + (msAnswered ? ' dna-ms-feedback' : ''),
                             'aria-disabled': msAnswered,
-                            onClick: function() { pickMs(t.id); },
+                            onClick: function() { pickMs(mt.id); },
                             style: { padding: '10px 10px', borderRadius: 8, background: bg, color: color, border: '2px solid ' + border, cursor: msAnswered ? 'default' : 'pointer', textAlign: 'left', fontSize: 11, fontWeight: 700, transition: 'all 0.15s', minHeight: 64 }
                           },
                             h('div', { style: { display: 'flex', alignItems: 'center', gap: 5, marginBottom: 3 } },
-                              h('span', { style: { fontSize: 14 }, 'aria-hidden': 'true' }, t.icon),
-                              h('span', { id: 'dna-ms-label-' + t.id, style: { color: msAnswered ? color : msLabelInk[t.id], fontSize: 12, fontWeight: 800 } }, t.label)
+                              h('span', { style: { fontSize: 14 }, 'aria-hidden': 'true' }, mt.icon),
+                              h('span', { id: 'dna-ms-label-' + mt.id, style: { color: msAnswered ? color : msLabelInk[mt.id], fontSize: 12, fontWeight: 800 } }, mt.label)
                             ),
-                            h('div', { id: 'dna-ms-definition-' + t.id, style: { fontSize: 10, fontWeight: 500, lineHeight: 1.4, color: msAnswered ? color : '#475569' } }, t.def),
+                            h('div', { id: 'dna-ms-definition-' + mt.id, style: { fontSize: 10, fontWeight: 500, lineHeight: 1.4, color: msAnswered ? color : '#475569' } }, mt.def),
                             msAnswered && (picked || isRight) && h('div', { className: 'mt-1 text-[0.625rem] font-black' },
                               picked && isRight ? 'Your answer - correct' : picked ? 'Your answer' : 'Correct answer')
                           );
@@ -6847,12 +8565,12 @@ window.StemLab = window.StemLab || {
                               ),
                               h("button", {
                                 type: 'button', onClick: function() { dnaMsFocusRef.current = 'dna-ms-start'; upd('msIdx', -1); upd('msShown', []); upd('msScore', 0); upd('msRounds', 0); upd('msStreak', 0); },
-                                className: "transition-colors mt-2 px-3 py-1.5 rounded bg-violet-600 text-white text-[0.6875rem] font-bold hover:bg-violet-700 active:scale-[0.97]"
+                                className: "transition-colors motion-reduce:transition-none mt-2 px-3 py-1.5 rounded bg-violet-600 text-white text-[0.6875rem] font-bold hover:bg-violet-700 active:scale-[0.97]"
                               }, t('stem.dna.restart', '\uD83D\uDD04 Restart'))
                             )
                           : h("button", {
                               type: 'button', onClick: startMs,
-                              className: "transition-colors px-3 py-1.5 rounded bg-violet-600 text-white text-[0.6875rem] font-bold hover:bg-violet-700 active:scale-[0.97]"
+                              className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded bg-violet-600 text-white text-[0.6875rem] font-bold hover:bg-violet-700 active:scale-[0.97]"
                             }, t('stem.dna.next_vignette', '\u27A1\uFE0F Next vignette'))
                       )
                     );
@@ -6939,8 +8657,8 @@ window.StemLab = window.StemLab || {
                   ? (forensicCase === 1 ? 'Correct for this teaching dataset: the selected candidate accounts for the child bands absent from the mother. Real parentage testing uses validated markers and statistical interpretation.' : '\u2705 Correct for this teaching dataset: the selected fragment pattern matches the reference. A real report would also quantify the statistical weight and consider other evidence.')
                   : (forensicCase === 1 ? 'Compare the child bands with the mother first, then look for a candidate whose bands account for the remaining child bands.' : '\u274c Incorrect. Compare the band positions more carefully - matching samples have identical fragment sizes.')),
                 h('button', { id: 'dna-forensic-next', type: 'button', onClick: function(event) { resetForensicCase((forensicCase + 1) % FORENSIC_CASES.length, event.currentTarget, true); }, className: 'px-3 py-1.5 text-xs font-bold bg-white text-slate-700 rounded-lg border border-slate-500' }, t('stem.dna.next_case', '\u21BB Next Case')),
-                (callGemini || d.forensicAILoading || (typeof d.forensicAI === 'string' && d.forensicAI) || (typeof d.forensicAIStatus === 'string' && d.forensicAIStatus)) && h('div', null,
-                  h('button', { id: 'dna-forensic-ai-button', type: 'button', 'aria-disabled': !!d.forensicAILoading || typeof callGemini !== 'function', onClick: function(event) { explainForensicEvidence(event.currentTarget); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-cyan-700 to-blue-600 text-white shadow-md' }, t('stem.dna.ai_explain_evidence', '\u2728 AI: Explain the Evidence'))
+                (dnaAiAllowed || d.forensicAILoading || (typeof d.forensicAI === 'string' && d.forensicAI) || (typeof d.forensicAIStatus === 'string' && d.forensicAIStatus)) && h('div', null,
+                  h('button', { id: 'dna-forensic-ai-button', type: 'button', 'aria-disabled': !!d.forensicAILoading || !dnaAiAllowed, onClick: function(event) { explainForensicEvidence(event.currentTarget); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-cyan-700 to-blue-600 text-white shadow-md' }, t('stem.dna.ai_explain_evidence', '\u2728 AI: Explain the Evidence'))
                 )
               )
             ),
@@ -6980,7 +8698,7 @@ window.StemLab = window.StemLab || {
                 h('p', { className: 'text-xs text-slate-600 mb-3' }, t('stem.dna.test_your_genetics_knowledge', 'Test your genetics knowledge!')),
                 h('div', { className: 'flex gap-2 justify-center flex-wrap' },
                   h('button', { id: 'dna-challenge-start', type: 'button', onClick: generateChallenge, className: 'px-5 py-2.5 text-sm font-bold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-xl shadow-lg' }, t('stem.dna.start_challenge', '\uD83C\uDFAF Start Challenge')),
-                  callGemini && h('button', { id: 'dna-challenge-ai-start', type: 'button', 'aria-disabled': !!d.aiChallengeLoading, onClick: function(e) { generateAIChallenge(false, e.currentTarget); }, className: 'px-5 py-2.5 text-sm font-bold rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white' }, t('stem.dna.ai_challenge', '\u2728 AI Challenge'))
+                  dnaAiAllowed && h('button', { id: 'dna-challenge-ai-start', type: 'button', 'aria-disabled': !!d.aiChallengeLoading, onClick: function(e) { generateAIChallenge(false, e.currentTarget); }, className: 'px-5 py-2.5 text-sm font-bold rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white' }, t('stem.dna.ai_challenge', '\u2728 AI Challenge'))
                 )
               ) : h('div', { className: 'space-y-3' },
                 challengeQ.isAI && h('span', { className: 'px-1.5 py-0.5 bg-purple-100 text-purple-800 text-[0.6875rem] font-bold rounded-full' }, t('stem.dna.ai_generated', '\uD83E\uDDE0 AI-GENERATED')),
@@ -6994,7 +8712,7 @@ window.StemLab = window.StemLab || {
                   h('button', { id: 'dna-challenge-check', type: 'button', onClick: checkChallenge, 'aria-disabled': challengeSolved || !!d.aiChallengeLoading || !challengeAnswer.trim(), className: 'px-4 py-2 text-sm font-bold bg-violet-600 text-white rounded-xl' }, t('stem.dna.check', '\u2713 Check')),
                   h('button', { id: 'dna-challenge-hint', type: 'button', 'aria-disabled': !!d.aiChallengeLoading, onClick: function() { if (!d.aiChallengeLoading) updMulti({ challengeFeedback: '\uD83D\uDCA1 ' + (challengeQ.hint || 'No hint available'), challengeSolved: challengeSolved }); }, className: 'px-4 py-2 text-sm font-bold bg-amber-50 text-amber-800 rounded-xl' }, t('stem.dna.hint', '\uD83D\uDCA1 Hint')),
                   h('button', { id: 'dna-challenge-next', type: 'button', onClick: generateChallenge, className: 'px-3 py-2 text-sm font-bold bg-slate-100 text-slate-700 rounded-xl' }, t('stem.dna.next', '\u21BB Next')),
-                  callGemini && h('button', { id: 'dna-challenge-ai-next', type: 'button', 'aria-disabled': !!d.aiChallengeLoading, onClick: function(e) { generateAIChallenge(true, e.currentTarget); }, className: 'px-3 py-2 text-sm font-bold rounded-xl bg-purple-50 text-purple-800' }, t('stem.dna.ai_next', '\u2728 AI Next'))
+                  dnaAiAllowed && h('button', { id: 'dna-challenge-ai-next', type: 'button', 'aria-disabled': !!d.aiChallengeLoading, onClick: function(e) { generateAIChallenge(true, e.currentTarget); }, className: 'px-3 py-2 text-sm font-bold rounded-xl bg-purple-50 text-purple-800' }, t('stem.dna.ai_next', '\u2728 AI Next'))
                 )
               )
             ),
@@ -7003,7 +8721,7 @@ window.StemLab = window.StemLab || {
             d.aiChallengeLoading && h('button', { id: 'dna-challenge-ai-stop', type: 'button', onClick: function(e) { stopChallengeAI(e.currentTarget); }, className: 'px-3 py-2 rounded-lg border border-slate-500 bg-white text-slate-800 text-sm font-bold' }, 'Stop waiting')
           ),
           h("details", { className: "bg-white rounded-xl border border-slate-400 overflow-hidden" },
-            h("summary", { className: "transition-colors px-4 py-3 text-sm font-bold text-slate-700 cursor-pointer hover:bg-slate-50 active:scale-[0.97]" }, t('stem.dna.codon_reference_table', "\uD83D\uDCD6 Codon Reference Table")),
+            h("summary", { className: "transition-colors motion-reduce:transition-none px-4 py-3 text-sm font-bold text-slate-700 cursor-pointer hover:bg-slate-50 active:scale-[0.97]" }, t('stem.dna.codon_reference_table', "\uD83D\uDCD6 Codon Reference Table")),
             h("div", { className: "p-3 grid grid-cols-4 gap-1 text-[0.6875rem] font-mono max-h-60 overflow-y-auto", 'data-dna-challenge-reference': true, tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.dna.a11y_codon_reference_table', 'Codon reference table') },
               Object.keys(CODON_TABLE).sort().map(function(c2) { var aa2 = CODON_TABLE[c2]; var pr2 = AA_PROPS[aa2] || { color: '#888' }; return h("div", { key: c2, className: "flex items-center gap-1 px-1.5 py-0.5 rounded", style: { background: pr2.color + '15' } }, h("span", { style: { color: ({ '#f59e0b': '#b45309', '#ef4444': '#b91c1c', '#3b82f6': '#1d4ed8', '#22c55e': '#15803d', '#a855f7': '#7e22ce', '#888': '#525252' })[pr2.color] || pr2.color }, className: "font-bold" }, c2), h("span", { className: "text-slate-700" }, "\u2192 " + aa2)); })
             )
@@ -7033,7 +8751,7 @@ window.StemLab = window.StemLab || {
                 return h('div', { key: health.id, className: 'flex items-center gap-2' },
                   h('span', { className: 'text-xs font-bold w-20 shrink-0 ' + health.ink, 'aria-hidden': true }, health.label),
                   h('div', { role: 'meter', 'data-dna-battle-health': health.id, 'aria-label': health.name, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': value, 'aria-valuetext': __alloAriaFill(__alloT('stem.dna.a11y_health_points_out_of_100', '{value} health points out of 100'), { value: value }), className: 'flex-1 min-w-0 bg-slate-100 rounded-full h-6 relative overflow-hidden' },
-                    h('div', { className: 'bg-gradient-to-r h-full rounded-full transition-all duration-500 ' + health.tone, style: { width: value + '%' }, 'aria-hidden': true }),
+                    h('div', { className: 'bg-gradient-to-r h-full rounded-full transition-all motion-reduce:transition-none duration-500 ' + health.tone, style: { width: value + '%' }, 'aria-hidden': true }),
                     h('span', { 'data-dna-battle-health-text': health.id, className: 'absolute inset-0 flex items-center justify-center text-[0.6875rem] font-bold text-slate-900', 'aria-hidden': true }, value + ' HP')
                   )
                 );
@@ -7044,7 +8762,7 @@ window.StemLab = window.StemLab || {
                 h('div', { className: 'text-4xl mb-2', 'aria-hidden': true }, '\u2694\uFE0F'),
                 h('div', { className: 'flex gap-2 justify-center flex-wrap' },
                   h('button', { id: 'dna-battle-start', type: 'button', onClick: function(e) { startBattle(false, e.currentTarget); }, className: 'px-6 py-3 text-sm font-bold bg-gradient-to-r from-red-600 to-orange-700 text-white rounded-xl shadow-lg' }, t('stem.dna.start_battle', '\u2694\uFE0F Start Battle')),
-                  callGemini && h('button', { id: 'dna-battle-ai-start', type: 'button', onClick: function(e) { startBattle(true, e.currentTarget); }, className: 'px-6 py-3 text-sm font-bold bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl' }, t('stem.dna.ai_battle', '\u2728 AI Battle'))
+                  dnaAiAllowed && h('button', { id: 'dna-battle-ai-start', type: 'button', onClick: function(e) { startBattle(true, e.currentTarget); }, className: 'px-6 py-3 text-sm font-bold bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl' }, t('stem.dna.ai_battle', '\u2728 AI Battle'))
                 )
               ) : battleDone ? h('div', { className: 'text-center py-6 space-y-3' },
                 h('div', { className: 'text-4xl', 'aria-hidden': true }, battleWon ? '\uD83C\uDFC6' : '\uD83D\uDC80'),
@@ -7052,7 +8770,7 @@ window.StemLab = window.StemLab || {
                 h('p', { id: 'dna-battle-result-summary', className: 'text-xs text-slate-700' }, 'Your HP: ' + battlePlayerHP + ' | Virus HP: ' + battleEnemyHP),
                 h('div', { className: 'flex gap-2 justify-center flex-wrap mt-2' },
                   h('button', { id: 'dna-battle-rematch', type: 'button', onClick: function(e) { startBattle(false, e.currentTarget); }, className: 'px-4 py-2 text-sm font-bold bg-red-600 text-white rounded-xl' }, t('stem.dna.play_again', '\u21BA Play Again')),
-                  callGemini && h('button', { id: 'dna-battle-ai-rematch', type: 'button', onClick: function(e) { startBattle(true, e.currentTarget); }, className: 'px-4 py-2 text-sm font-bold bg-purple-600 text-white rounded-xl' }, t('stem.dna.ai_rematch', '\u2728 AI Rematch'))
+                  dnaAiAllowed && h('button', { id: 'dna-battle-ai-rematch', type: 'button', onClick: function(e) { startBattle(true, e.currentTarget); }, className: 'px-4 py-2 text-sm font-bold bg-purple-600 text-white rounded-xl' }, t('stem.dna.ai_rematch', '\u2728 AI Rematch'))
                 )
               ) : h('div', { className: 'space-y-3' },
                 d.battleAILoading && h('div', { className: 'text-2xl' + (reducedMotion ? '' : ' animate-pulse'), 'aria-hidden': true }, '\uD83E\uDDE0'),
@@ -7094,8 +8812,8 @@ window.StemLab = window.StemLab || {
               h("div", { className: "space-y-3 border-t border-slate-200 p-4" },
                 h("p", { className: "text-xs leading-relaxed text-slate-600" }, content),
                 h("div", { className: "flex flex-wrap gap-2 border-t border-slate-100 pt-2" },
-                  h("button", { type: "button", onClick: function() { updMulti({ tab: topic.tryIt }); announceToSR('Switched to ' + topic.tryIt); }, className: "rounded-lg bg-violet-50 px-3 py-1.5 text-[0.6875rem] font-bold text-violet-700 transition-all hover:bg-violet-100 active:scale-[0.97]" }, t('stem.dna.try_it', '\uD83D\uDD2C Try It')),
-                  callTTS && h("button", { type: "button", onClick: function() { callTTS(content, undefined, undefined, { force: true }); }, className: "rounded-lg bg-blue-50 px-3 py-1.5 text-[0.6875rem] font-bold text-blue-700 transition-all hover:bg-blue-100 active:scale-[0.97]" }, t('stem.dna.read_aloud', '\uD83D\uDD0A Read Aloud'))
+                  h("button", { type: "button", onClick: function() { updMulti({ tab: topic.tryIt }); announceToSR('Switched to ' + topic.tryIt); }, className: "rounded-lg bg-violet-50 px-3 py-1.5 text-[0.6875rem] font-bold text-violet-700 transition-all motion-reduce:transition-none hover:bg-violet-100 active:scale-[0.97]" }, t('stem.dna.try_it', '\uD83D\uDD2C Try It')),
+                  callTTS && h("button", { type: "button", onClick: function() { safeCallDnaTTS(content, undefined, undefined, { force: true }); }, className: "rounded-lg bg-blue-50 px-3 py-1.5 text-[0.6875rem] font-bold text-blue-700 transition-all hover:bg-blue-100 motion-reduce:transition-none active:scale-[0.97]" }, t('stem.dna.read_aloud', '\uD83D\uDD0A Read Aloud'))
                 )
               )
             );
@@ -7112,9 +8830,11 @@ window.StemLab = window.StemLab || {
       var d2 = (labToolData && labToolData.dna && typeof labToolData.dna === 'object' && !Array.isArray(labToolData.dna)) ? labToolData.dna : {};
       var expSection = d2.expSection || null;
       function setExp(patch) {
-        setLabToolData(function(prev) {
+        var setter = _dnaSetDataRef.current;
+        if (typeof setter !== 'function') return;
+        setter(function(prev) {
           var prior = (prev && prev.dna) || {};
-          return Object.assign({}, prev, { dna: Object.assign({}, prior, patch) });
+          return _safeMerge(prev, { dna: _safeMerge(prior, patch) });
         });
       }
 
@@ -7373,7 +9093,7 @@ window.StemLab = window.StemLab || {
           ),
           expSection && h('button', {
             id: 'dna-reference-close', type: 'button', onClick: closeReferenceSection,
-            className: 'transition-colors px-3 py-1 rounded-md text-xs font-bold bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-100 active:scale-[0.97]'
+            className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded-md text-xs font-bold bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-100 active:scale-[0.97]'
           }, t('stem.dna.close_section', '✕ Close section'))
         );
       }
@@ -7589,13 +9309,13 @@ window.StemLab = window.StemLab || {
         return h('div', { className: 'rounded-xl bg-white border border-slate-200 p-4 shadow-sm' },
           h('h4', { className: 'text-sm font-black text-slate-800 mb-2' }, t('stem.dna.biotech_tools_2', '🔬 Biotech tools')),
           h('div', { className: 'space-y-1.5' },
-            BIOTECH_TOOLS.map(function(t, i) {
+            BIOTECH_TOOLS.map(function(bt, i) {
               return h('div', { key: 't'+i, className: 'p-2.5 rounded-lg bg-slate-50 border border-slate-200' },
                 h('div', { className: 'flex items-baseline gap-2 mb-1 flex-wrap' },
-                  h('span', { className: 'text-[0.75rem] font-black text-slate-800' }, t.name),
-                  h('span', { className: 'text-[0.625rem] font-bold ml-auto px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 italic' }, t.invented)
+                  h('span', { className: 'text-[0.75rem] font-black text-slate-800' }, bt.name),
+                  h('span', { className: 'text-[0.625rem] font-bold ml-auto px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 italic' }, bt.invented)
                 ),
-                h('div', { className: 'text-[0.6875rem] text-slate-700 leading-relaxed' }, t.desc)
+                h('div', { className: 'text-[0.6875rem] text-slate-700 leading-relaxed' }, bt.desc)
               );
             })
           )
@@ -7689,25 +9409,29 @@ window.StemLab = window.StemLab || {
       function renderTraceTraitSection() {
         var state = d2.traceTrait || { puzzles: {}, score: 0 };
         function puzzleState(puzzle, puzzles) {
-          var saved = (puzzles || {})[puzzle.id] || {};
-          return Object.assign({ pick: null, revealed: false }, saved, {
+          var saved = _safeOwnGet(puzzles, puzzle.id, null) || {};
+          return _safeMerge3({ pick: null, revealed: false }, saved, {
             ranking: Array.isArray(saved.ranking) ? saved.ranking : puzzle.explanations.map(function(e) { return e.id; })
           });
         }
         // Derive defaults without writing during render. Each explicit action
         // reads fresh saved state so edits to another family cannot be overwritten.
         function updatePuzzle(puzzle, change) {
-          setLabToolData(function(prev) {
+          var setter = _dnaSetDataRef.current;
+          if (typeof setter !== 'function') return;
+          setter(function(prev) {
             var prior = (prev && prev.dna) || {};
             var latest = prior.traceTrait || { puzzles: {}, score: 0 };
             var current = puzzleState(puzzle, latest.puzzles);
             var patch = change(current, latest);
             if (!patch) return prev;
-            var next = Object.assign({}, latest, {
-              puzzles: Object.assign({}, latest.puzzles || {}, { [puzzle.id]: Object.assign({}, current, patch.puzzle) })
+            var puzzlePatch = {};
+            if (_isSafeKey(puzzle.id)) puzzlePatch[puzzle.id] = _safeMerge(current, patch.puzzle);
+            var next = _safeMerge(latest, {
+              puzzles: _safeMerge(latest.puzzles, puzzlePatch)
             });
             if (patch.score !== undefined) next.score = patch.score;
-            return Object.assign({}, prev, { dna: Object.assign({}, prior, { traceTrait: next }) });
+            return _safeMerge(prev, { dna: _safeMerge(prior, { traceTrait: next }) });
           });
         }
         function reorderExplanations(puzzle, explanationId, direction) {
@@ -7763,7 +9487,7 @@ window.StemLab = window.StemLab || {
                       updatePuzzle(puzzle, function(current) { return current.revealed ? null : { puzzle: { pick: opt.id } }; });
                     },
                     'aria-pressed': picked ? 'true' : 'false',
-                    className: 'px-2 py-1 rounded text-[0.6875rem] font-bold border transition-colors ' + bg
+                    className: 'px-2 py-1 rounded text-[0.6875rem] font-bold border transition-colors motion-reduce:transition-none ' + bg
                   }, h('span', null, opt.label),
                     picked && h('span', { className: 'block text-[0.625rem] font-black' }, st.revealed && correct ? 'Your choice — correct pattern' : 'Your choice'),
                     st.revealed && correct && !picked && h('span', { className: 'block text-[0.625rem] font-black' }, 'Correct pattern')
@@ -8210,7 +9934,7 @@ window.StemLab = window.StemLab || {
         // Defaults are a read-only view of older saved inquiries. Deliberate actions
         // merge against the latest store so independent drafts and observations survive.
         function readIQ(saved) {
-          return Object.assign({ mutRate: 1e-7, popSize: 1e6, generations: 100, selection: 0, hypothesis: '', stuckRevealed: false, understood: false, explanation: '', log: [] }, saved || {});
+          return _safeMerge({ mutRate: 1e-7, popSize: 1e6, generations: 100, selection: 0, hypothesis: '', stuckRevealed: false, understood: false, explanation: '', log: [] }, saved);
         }
         function analyzeIQ(iq) {
         // expected number of beneficial mutations: μ * N * G * f_beneficial (≈1%)
@@ -8244,11 +9968,13 @@ window.StemLab = window.StemLab || {
         }
         var iq = readIQ(d2.mutInquiry);
         function setIQ(patch) {
-          setLabToolData(function(prev) {
+          var setter = _dnaSetDataRef.current;
+          if (typeof setter !== 'function') return;
+          setter(function(prev) {
             var prior = (prev && prev.dna) || {};
             var current = readIQ(prior.mutInquiry);
             var change = typeof patch === 'function' ? patch(current) : patch;
-            return Object.assign({}, prev, { dna: Object.assign({}, prior, { mutInquiry: Object.assign({}, current, change) }) });
+            return _safeMerge(prev, { dna: _safeMerge(prior, { mutInquiry: _safeMerge(current, change) }) });
           });
         }
         function setKey(k, v) { var p = {}; p[k] = v; setIQ(p); }

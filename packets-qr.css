@@ -61,9 +61,9 @@
   align-items: start;
 }
 
-@media (min-width: 44rem) {
+@media (min-width: 48rem) {
   .qr-demo-grid {
-    grid-template-columns: 15rem 1fr;
+    grid-template-columns: 23rem 1fr;
   }
 }
 
@@ -77,7 +77,7 @@
 
 .qr-demo-frame {
   display: inline-block;
-  padding: 0.5rem;
+  padding: 0.75rem;
   background: #ffffff;
   border: 1px solid #d5dbe3;
   border-radius: 10px;
@@ -86,11 +86,15 @@
 
 .qr-demo-frame .qr-img {
   display: block;
-  width: min(210px, 100%);
+  width: min(360px, 100%);
   height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   forced-color-adjust: none;
+}
+.qr-cam-box.is-hit .qr-video {
+  outline: 4px solid var(--ok, #16a34a);
+  outline-offset: 2px;
 }
 
 .qr-demo-controls {

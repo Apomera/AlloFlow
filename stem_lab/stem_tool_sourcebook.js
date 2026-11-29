@@ -10112,7 +10112,7 @@
         return h('button', Object.assign({
           type: 'button', onClick: onClick,
           'aria-pressed': selected ? 'true' : 'false',
-          className: 'px-3 py-2 rounded-full text-xs font-black border transition-colors ' + (selected ? 'bg-[#183b32] text-white border-[#183b32]' : 'bg-white text-[#38564d] border-[#a9bdb5] hover:border-[#315f52]')
+          className: 'px-3 py-2 rounded-full text-xs font-black border transition-colors motion-reduce:transition-none ' + (selected ? 'bg-[#183b32] text-white border-[#183b32]' : 'bg-white text-[#38564d] border-[#a9bdb5] hover:border-[#315f52]')
         }, extra || {}), label);
       }
 
@@ -10290,7 +10290,7 @@
         var providerInfo = providerPresentation(item.provider);
         return h('article', {
           key: item.id, 'data-sourcebook-result-card': item.id, 'data-sourcebook-active': active.id === item.id ? 'true' : 'false',
-          className: 'group relative overflow-hidden rounded-2xl border bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg ' + (checked ? 'border-amber-500 ring-2 ring-amber-200' : (comparing ? 'border-sky-500 ring-2 ring-sky-200' : (active.id === item.id ? 'border-[#2f6b59] ring-2 ring-[#aad3c5]' : 'border-[#cad6d0]')))
+          className: 'group relative overflow-hidden rounded-2xl border bg-white shadow-sm transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-lg ' + (checked ? 'border-amber-500 ring-2 ring-amber-200' : (comparing ? 'border-sky-500 ring-2 ring-sky-200' : (active.id === item.id ? 'border-[#2f6b59] ring-2 ring-[#aad3c5]' : 'border-[#cad6d0]')))
         }, showingCollection && h('label', {
           className: 'absolute left-3 top-3 z-10 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl border border-[#9cada6] bg-white/95 px-3 text-[0.6875rem] font-black text-[#29483f] shadow-sm'
         },
@@ -11637,7 +11637,7 @@
                             'aria-label': __alloTf('stem.sourcebook.aria_inspect_planned_as', 'Inspect {title} planned as {role}', { title: roleItem.title, role: group.label }),
                             'data-sourcebook-role-asset': roleItem.id
                           },
-                            h('img', { src: roleItem.imageUrl, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', className: 'h-full w-full object-cover transition-transform group-hover:scale-105' }),
+                            h('img', { src: roleItem.imageUrl, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', className: 'h-full w-full object-cover transition-transform motion-reduce:transition-none group-hover:scale-105' }),
                             h('span', { className: 'absolute bottom-1 right-1 grid h-5 min-w-5 place-items-center rounded-full border border-white/70 bg-[#183b32]/90 px-1 text-[0.5625rem] font-black text-white', 'aria-hidden': 'true' }, providerPresentation(roleItem.provider).mark)
                           );
                         }),

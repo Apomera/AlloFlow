@@ -201,8 +201,9 @@
   .task-button.done { box-shadow: 0 7px 16px rgba(74,222,128,.10); }
   .scene-help { backdrop-filter: blur(10px); box-shadow: 0 10px 24px rgba(0,0,0,.22); }
   .reflection-panel, .replay-panel { box-shadow: 0 10px 24px rgba(0,0,0,.12); }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   }
   .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; z-index: 10000; }
   .skip-link:focus { position: fixed; inset-inline-start: 8px; top: 8px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; min-height: 44px; display: inline-flex; align-items: center; padding: 10px 18px; background: #0f172a; color: #f8fafc; font: 700 14px system-ui, sans-serif; border-radius: 8px; outline: 3px solid #facc15; text-decoration: none; }
@@ -210,6 +211,7 @@
     :root, :root[data-theme] { --transit-bg: Canvas; --transit-panel: Canvas; --transit-panel-2: Canvas; --transit-line: CanvasText; --transit-text: CanvasText; --transit-muted: CanvasText; --transit-accent: LinkText; --transit-good: CanvasText; --transit-warn: CanvasText; --transit-danger: CanvasText; }
     html, body, .transit-header, .transit-header p, .header-mark, .scene-panel, .scene-help, .coach-panel, .progress-line, .prompt, .feedback, .scenario-panel, .reflection-panel, .replay-panel, .scene-fallback, .skip-link:focus { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; box-shadow: none !important; }
     button, select, textarea, a { forced-color-adjust: auto; }
+    button[aria-pressed="true"] { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }
     :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
   }
 </style>
@@ -712,7 +714,7 @@
     reflectionFeedback.textContent = state.reflectionDraft ? 'Draft ready. Save when it says what you would do first.' : 'Reflection is optional.';
   });
   reflectionInput.addEventListener('keydown', function (e) {
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.altKey) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); saveReflection(); }
   });
   saveReflectionButton.addEventListener('click', saveReflection);

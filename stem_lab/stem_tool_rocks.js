@@ -6057,7 +6057,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       } catch (e) { opts.setState({ exportStatus: 'manual' }); say(tr('manual', 'Automatic copying is unavailable. Select the notebook text below and copy it.')); }
       finally { if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
     };
-    var buttonClass = 'min-h-[44px] px-3 py-2 rounded-lg border text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800';
+    var buttonClass = 'min-h-[44px] px-3 py-2 rounded-lg border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800';
     var cardStyle = { background: '#fff', color: '#1e293b', border: '1px solid #cbd5e1', borderRadius: 14, padding: 16, minWidth: 0 };
     var progress = tr('progress', 'Cases supported') + ': ' + completeCount + ' / ' + cases.length;
     return h('section', { 'data-rk-fieldwork': true, 'aria-labelledby': 'rk-field-title', style: { background: '#f8fafc', color: '#1e293b', border: '1px solid #cbd5e1', borderRadius: 18, padding: 16 } },
@@ -9679,13 +9679,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
             React.createElement("div", { className: "rk-shell-header flex flex-wrap items-center gap-2 sm:gap-3 mb-3", "data-rocks-header": "responsive" },
 
-              React.createElement("button", { onClick: function () { setStemLabTool(null); }, className: "transition-colors grid h-11 w-11 shrink-0 place-items-center hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools'), "data-rocks-header-action": "back" }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
+              React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools'), "data-rocks-header-action": "back" }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
 
               React.createElement("h3", { className: "rk-brand min-w-0 flex-1 text-lg font-bold text-slate-800 tracking-tight leading-tight" + onHostInk },
                 React.createElement('span', { className: 'rk-brand-mark', 'aria-hidden': true }, rkActivityIcon(h, 'rocks', 28)),
                 __alloT('stem.rocks.rocks_minerals_explorer', "Rocks & Minerals Explorer")),
 
-              React.createElement("button", { onClick: function () { setStemLabTool('geologyExplorer'); }, title: __alloT('stem.rocks.open_3d_voxel_cross_section', 'Open the 3D voxel cross-section of the crust'), 'aria-label': __alloT('stem.rocks.explore_in_3d', 'Explore in 3D') + '. ' + __alloT('stem.rocks.open_geology_explorer_3d', 'Open Geology Explorer \u2014 3D voxel cross-section'), className: "transition-colors active:scale-[0.97] min-h-[44px] text-[0.6875rem] font-bold px-2.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100", "data-rocks-header-action": "geology-3d" }, "\u26F0\uFE0F " + __alloT('stem.rocks.explore_in_3d', "Explore in 3D") + " \u2192"),
+              React.createElement("button", { type: 'button', onClick: function () { setStemLabTool('geologyExplorer'); }, title: __alloT('stem.rocks.open_3d_voxel_cross_section', 'Open the 3D voxel cross-section of the crust'), 'aria-label': __alloT('stem.rocks.explore_in_3d', 'Explore in 3D') + '. ' + __alloT('stem.rocks.open_geology_explorer_3d', 'Open Geology Explorer \u2014 3D voxel cross-section'), className: "transition-colors motion-reduce:transition-none active:scale-[0.97] min-h-[44px] text-[0.6875rem] font-bold px-2.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100", "data-rocks-header-action": "geology-3d" }, "\u26F0\uFE0F " + __alloT('stem.rocks.explore_in_3d', "Explore in 3D") + " \u2192"),
 
               h(RkActivityNavigation, {
                 react: React, mode: mode, label: __alloT('stem.rocks.activity_navigation', 'Rocks and minerals activities'),
@@ -9799,7 +9799,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               ),
               React.createElement("div", { className: "rk-progress-track w-full rounded-full h-2.5 bg-orange-100", 'aria-hidden': true },
                 React.createElement("div", {
-                  className: "bg-gradient-to-r from-amber-500 to-orange-500 h-2.5 rounded-full transition-all duration-500",
+                  className: "bg-gradient-to-r from-amber-500 to-orange-500 h-2.5 rounded-full transition-all motion-reduce:transition-none duration-500",
                   style: { width: Math.min(100, ((Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length / ROCKS_CHALLENGES.length) * 100) + "%", boxShadow: "0 0 8px rgba(245,158,11,0.4)" }
                 })
               )),
@@ -10263,11 +10263,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 ['all', 'igneous', 'sedimentary', 'metamorphic'].map(function (t) {
 
-                  return React.createElement("button", { key: t, 'aria-pressed': (d.selectedType || null) === (t === 'all' ? null : t), onClick: function () { upd("selectedType", t === 'all' ? null : t); },
+                  return React.createElement("button", { type: 'button', key: t, 'aria-pressed': (d.selectedType || null) === (t === 'all' ? null : t), onClick: function () { upd("selectedType", t === 'all' ? null : t); },
 
-                    className: "px-3 py-1 rounded-full text-xs font-bold transition-all " +
+                    className: "px-3 py-1 rounded-full text-xs font-bold transition-all motion-reduce:transition-none " +
 
-                      ((d.selectedType || null) === (t === 'all' ? null : t) ? 'text-white shadow-md' : 'transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-[0.97]'),
+                      ((d.selectedType || null) === (t === 'all' ? null : t) ? 'text-white shadow-md' : 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-[0.97]'),
 
                     style: (d.selectedType || null) === (t === 'all' ? null : t) ? { background: t === 'all' ? '#475569' : ROCK_TYPES[t]?.ink || '#475569' } : {}
 
@@ -10328,7 +10328,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   const rt = ROCK_TYPES[rock.type];
 
                                     var tileOn = d.selectedRock === rock.id, tileGot = !!rkCollection[rock.id];
-                  return React.createElement("button", { key: rock.id, id:'rk-rock-tile-' + rock.id, onClick: function () { upd("selectedRock", d.selectedRock === rock.id ? null : rock.id); upd("selectedMineral", null); if (d.selectedRock !== rock.id) rkRevealSoon('[data-rk-rock-card]'); },
+                  return React.createElement("button", { type: 'button', key: rock.id, id:'rk-rock-tile-' + rock.id, onClick: function () { upd("selectedRock", d.selectedRock === rock.id ? null : rock.id); upd("selectedMineral", null); if (d.selectedRock !== rock.id) rkRevealSoon('[data-rk-rock-card]'); },
 
                     // The tile used to be the rock-TYPE emoji, so all 20 rocks
                     // showed one of three pictures. The swatch draws this
@@ -10336,7 +10336,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     "aria-label": __alloFill(__alloT('stem.rocks.a11y_grid_tile_rock', '{label} {texture}. {type} rock — {gloss}'), { label: rock.label, texture: rkTextureName(rock.texture,rock.id), type: rt.label, gloss: rkGloss(rock.texture, rock.id) }) + (tileGot ? '. ' + __alloT('stem.rocks.grid_collected', 'In your collection.') : ''),
                     "aria-pressed": tileOn, "data-rk-grid-tile": rock.id,
 
-                    className: "relative p-2 rounded-xl text-center border-2 transition-all hover:scale-105 " + (tileOn ? 'shadow-lg' : 'border-slate-200'),
+                    className: "relative p-2 rounded-xl text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 " + (tileOn ? 'shadow-lg' : 'border-slate-200'),
 
                     style: Object.assign({ background: '#ffffff', borderTopWidth: 3, borderTopColor: rt.color, '--rk-specimen-tint':rt.color + '10', '--rk-specimen-ink':rt.ink }, tileOn ? { borderInlineColor: rt.color, borderBottomColor: rt.color, boxShadow: '0 0 0 3px ' + rt.color + '40' } : {})
 
@@ -10530,7 +10530,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       return React.createElement("div", {
 
-                        key: i, className: "flex-1 rounded-sm transition-all", style: {
+                        key: i, className: "flex-1 rounded-sm transition-all motion-reduce:transition-none", style: {
 
                           height: (8 + i * 3) + 'px',
 
@@ -10627,7 +10627,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               key: opt[2], type: "button",
                               "aria-pressed": on,
                               onClick: function () { setTS({ xpl: opt[0] }); sfxRockClick(); },
-                              className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-black border transition-colors " +
+                              className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-black border transition-colors motion-reduce:transition-none " +
                                 (on ? "bg-slate-800 border-slate-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:bg-slate-100")
                             }, opt[1]);
                           })
@@ -11052,7 +11052,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               : __alloT('stem.rocks.cooling_count_live', 'Crystals started so far: ') + coolCounts.born),
                         React.createElement("button", {
                           type: "button", disabled: isAnimActive, onClick: startCooling,
-                          className: "transition-colors mt-2 w-full min-h-11 px-4 py-2.5 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-lg text-sm shadow-sm disabled:opacity-50 active:scale-[0.99]"
+                          className: "transition-colors motion-reduce:transition-none mt-2 w-full min-h-11 px-4 py-2.5 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-lg text-sm shadow-sm disabled:opacity-50 active:scale-[0.99]"
                         }, isAnimActive
                           ? __alloT('stem.rocks.cooling_ellipsis', "Cooling...")
                           : "⚡ " + (animProgress >= 100
@@ -11071,7 +11071,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               key: s.id, type: "button", disabled: isAnimActive,
                               "aria-pressed": selected,
                               onClick: function() { updMulti({ coolingSpeed: s.id, coolingProgress: 0, coolingAnimActive: false }); sfxRockClick(); },
-                              className: "min-h-[48px] px-2.5 py-2 rounded-lg text-xs font-bold text-center border transition-all disabled:opacity-50 " + (s.id === 'porphyritic' ? "col-span-2 sm:col-span-4 lg:col-span-2 " : "") +
+                              className: "min-h-[48px] px-2.5 py-2 rounded-lg text-xs font-bold text-center border transition-all motion-reduce:transition-none disabled:opacity-50 " + (s.id === 'porphyritic' ? "col-span-2 sm:col-span-4 lg:col-span-2 " : "") +
                                 (selected ? "bg-amber-100 border-amber-500 text-amber-900 shadow-sm" : "bg-slate-50 border-slate-200 text-slate-700 hover:border-amber-300 hover:bg-amber-50")
                             }, s.label);
                           })
@@ -11674,7 +11674,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("div", { className: "rounded-xl border border-slate-300 bg-white p-2 mb-2" },
                       rkFizzSvg(React.createElement, specimen, active, done, fizzes, __alloT)),
                     React.createElement("div", { className: "flex items-center gap-3" },
-                      React.createElement("button", {
+                      React.createElement("button", { type: 'button',
                         disabled: active,
                         onClick: function () {
                           updMulti(Object.assign(rkLabReset(), { fizzAnimActive: true, fizzResult: null }));
@@ -11687,7 +11687,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           }, 250);
                           setTimeout(function () { updMulti({ fizzAnimActive: false, fizzResult: fizzes ? 'fizz' : 'none' }); }, 1200);
                         },
-                        className: "px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-lg text-xs transition-all shadow-sm disabled:opacity-50 active:scale-[0.97]"
+                        className: "px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-lg text-xs transition-all motion-reduce:transition-none shadow-sm disabled:opacity-50 active:scale-[0.97]"
                       }, active ? "🫧 " + __alloT('stem.rocks.dropping_acid', "Dropping Acid...") : "🧪 " + __alloT('stem.rocks.drop_hcl_acid', "Drop HCl Acid"))
                     ),
                     done && React.createElement("div", { className: "mt-2 rounded-lg p-2 " + (fizzes ? "bg-sky-50 border border-sky-200" : "bg-slate-50 border border-slate-200") },
@@ -11717,10 +11717,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       onKeyDown: function(e) { if (e.key === 'Enter') askPetrologist(); },
                       className: "flex-1 px-3 py-1 text-xs border rounded-lg focus:ring-1 focus:ring-amber-500 focus:border-amber-500 outline-none"
                     }),
-                    React.createElement("button", {
+                    React.createElement("button", { type: 'button',
                       disabled: d.aiLoading,
                       onClick: askPetrologist,
-                      className: "px-3 py-1 bg-amber-700 text-white rounded-lg text-xs font-bold hover:bg-amber-800 transition-all disabled:opacity-50 active:scale-[0.97]"
+                      className: "px-3 py-1 bg-amber-700 text-white rounded-lg text-xs font-bold hover:bg-amber-800 transition-all motion-reduce:transition-none disabled:opacity-50 active:scale-[0.97]"
                     }, d.aiLoading ? __alloT('stem.rocks.thinking_ellipsis', "Thinking...") : __alloT('stem.rocks.ask_button', "Ask"))
                   ),
                   d.aiAnswer && React.createElement("div", { className: "mt-2 p-2.5 bg-slate-50 border rounded-lg animate-in slide-in-from-top-1" },
@@ -11852,7 +11852,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("button", {
                       type: "button",
                       onClick: startVisualId,
-                      className: "px-4 py-1.5 bg-sky-800 hover:bg-sky-900 text-white font-bold text-xs rounded-full transition-colors active:scale-[0.97]"
+                      className: "px-4 py-1.5 bg-sky-800 hover:bg-sky-900 text-white font-bold text-xs rounded-full transition-colors motion-reduce:transition-none active:scale-[0.97]"
                     }, "▶ " + __alloT('stem.rocks.visual_id_start', "Start drill"))
                   ),
 
@@ -11884,7 +11884,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               disabled: vid.answered,
                               onClick: function () { answerVisualId(oid); },
                               "aria-label": opt.label,
-                              className: "px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold border-2 transition-colors text-left " + cls
+                              className: "px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold border-2 transition-colors motion-reduce:transition-none text-left " + cls
                             }, opt.label);
                           })
                         )
@@ -11932,7 +11932,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         React.createElement("button", {
                           type: "button",
                           onClick: startVisualId,
-                          className: "px-3 py-1 bg-sky-800 hover:bg-sky-900 text-white font-bold text-[0.6875rem] rounded-lg transition-colors active:scale-[0.97]"
+                          className: "px-3 py-1 bg-sky-800 hover:bg-sky-900 text-white font-bold text-[0.6875rem] rounded-lg transition-colors motion-reduce:transition-none active:scale-[0.97]"
                         }, "↻ " + __alloT('stem.rocks.visual_id_next', "Next specimen")),
                         // A wrong pick is where the method helps most: key the
                         // same specimen out step by step.
@@ -11940,7 +11940,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           type: "button", "data-rk-drill-to-key": vid.rockId,
                           onClick: function () {
                             upd('rkKey', { target: vid.rockId, path: [], tests: {}, scored: false, from: 'drill' });
-                            try { var el = document.getElementById('rk-key-panel'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+                            try { var el = document.getElementById('rk-key-panel'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); } catch (e) {}
                           },
                           className: "px-3 py-1 bg-white border border-amber-400 text-amber-900 hover:bg-amber-50 font-bold text-[0.6875rem] rounded-lg"
                         }, "🗝️ " + __alloT('stem.rocks.drill_key_it', "Key this specimen out, step by step")))
@@ -12178,7 +12178,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                                     rkMineralCatalogue.matches.map(function (mineral) {
                     var mOn = d.selectedMineral === mineral.id;
                     var mTint = /^#[0-9a-fA-F]{6}$/.test(mineral.color || '') ? mineral.color : '#cbd5e1';
-                    return React.createElement("button", { key: mineral.id, id:'rk-mineral-tile-' + mineral.id, onClick: function () { upd("selectedMineral", d.selectedMineral === mineral.id ? null : mineral.id); upd("selectedRock", null); if (d.selectedMineral !== mineral.id) rkRevealSoon('[data-rk-mineral-hero]'); },
+                    return React.createElement("button", { type: 'button', key: mineral.id, id:'rk-mineral-tile-' + mineral.id, onClick: function () { upd("selectedMineral", d.selectedMineral === mineral.id ? null : mineral.id); upd("selectedRock", null); if (d.selectedMineral !== mineral.id) rkRevealSoon('[data-rk-mineral-hero]'); },
                       // Was a flat colour dot, which showed nothing about the two
                       // properties a mineral key actually leads with. The swatch
                       // draws the crystal habit as the outline and the lustre as
@@ -12188,7 +12188,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       // The mineral's own colour along the top, its hardness in
                       // the corner and its lustre under the name: the three
                       // things a mineral key asks first, readable at a glance.
-                      className: "relative p-2 rounded-xl text-center border-2 transition-all hover:scale-105 " + (mOn ? 'shadow-lg' : 'border-slate-200'),
+                      className: "relative p-2 rounded-xl text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 " + (mOn ? 'shadow-lg' : 'border-slate-200'),
                       style: Object.assign({ background: '#ffffff', borderTopWidth: 3, borderTopColor: mTint, '--rk-specimen-tint':mTint + '16' }, mOn ? { borderInlineColor: '#8b5cf6', borderBottomColor: '#8b5cf6', boxShadow: '0 0 0 3px rgba(139,92,246,0.25)' } : {})
                     },
                       React.createElement("div", { className: "rk-specimen-art" }, rkMineralSwatch(React.createElement, mineral, 60)),
@@ -12421,7 +12421,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       return React.createElement("div", {
 
-                        key: i, className: "flex-1 rounded-sm transition-all", style: {
+                        key: i, className: "flex-1 rounded-sm transition-all motion-reduce:transition-none", style: {
 
                           height: (8 + i * 3) + 'px',
 
@@ -12474,14 +12474,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       { id: 'diamond_scribe', label: '💎 ' + __alloT('stem.rocks.tool_diamond_scribe', 'Diamond Scribe'), h: 10.0 }
                     ].map(function(tool) {
                       var isSelected = d.scratchTool === tool.id;
-                      return React.createElement("button", {
+                      return React.createElement("button", { type: 'button',
                         key: tool.id,
                         onClick: function() {
                           updMulti({ scratchTool: tool.id, scratchResult: null, scratchAnimProgress: 0 });
                           sfxRockClick();
                         },
-                        className: "p-1.5 rounded-lg border-2 text-[0.625rem] font-bold text-center transition-all " +
-                          (isSelected ? "bg-violet-100 border-violet-500 text-violet-800" : "transition-colors bg-slate-50 border-slate-200 text-slate-600 hover:border-violet-200")
+                        className: "p-1.5 rounded-lg border-2 text-[0.625rem] font-bold text-center transition-all motion-reduce:transition-none " +
+                          (isSelected ? "bg-violet-100 border-violet-500 text-violet-800" : "transition-colors motion-reduce:transition-none bg-slate-50 border-slate-200 text-slate-600 hover:border-violet-200")
                       },
                         React.createElement("div", null, tool.label),
                         React.createElement("div", { className: "text-[0.625rem] text-slate-600 font-mono mt-0.5" }, "H: " + tool.h)
@@ -12535,9 +12535,9 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         // The old condition was `animProgress === 0`, so once a run
                         // finished at 100 the button disappeared and the only way to
                         // retest was to re-pick a tool. Show it whenever idle.
-                        React.createElement("button", { 'data-rk-mineral-test':'scratch','aria-disabled':animProgress > 0 && animProgress < 100,
+                        React.createElement("button", { type: 'button', 'data-rk-mineral-test':'scratch','aria-disabled':animProgress > 0 && animProgress < 100,
                           onClick: function () { if (!(animProgress > 0 && animProgress < 100)) runTest(); },
-                          className: "min-h-[44px] px-3 py-1 bg-violet-700 hover:bg-violet-800 text-white rounded-lg text-[0.625rem] font-bold transition-colors shadow-sm active:scale-[0.97] shrink-0"
+                          className: "min-h-[44px] px-3 py-1 bg-violet-700 hover:bg-violet-800 text-white rounded-lg text-[0.625rem] font-bold transition-colors motion-reduce:transition-none shadow-sm active:scale-[0.97] shrink-0"
                         }, animProgress > 0 && animProgress < 100 ? __alloT('stem.rocks.test_running','Testing…') : (animProgress >= 100 ? "↻ " + __alloT('stem.rocks.run_scratch_again', "Test again") : "⚡ " + __alloT('stem.rocks.run_scratch_test', "Run Scratch Test")))
                       ),
                       // Watch the tool travel, see whether it cuts a groove or just
@@ -12548,7 +12548,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       ),
                       animProgress > 0 && animProgress < 100 && React.createElement("div", { className: "w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mb-2" },
                         React.createElement("div", {
-                          className: "bg-violet-700 h-full transition-all duration-75",
+                          className: "bg-violet-700 h-full transition-all motion-reduce:transition-none duration-75",
                           style: { width: animProgress + '%' }
                         })
                       ),
@@ -12657,7 +12657,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       ].map(function (btn) {
                         return React.createElement("button", {
                           key: btn[1], type: "button", onClick: btn[2], "aria-label": btn[1], title: btn[1],
-                          className: "px-2.5 py-1 rounded-lg text-xs font-black border border-slate-400 bg-white text-slate-800 hover:bg-slate-100 transition-colors active:scale-[0.97]"
+                          className: "px-2.5 py-1 rounded-lg text-xs font-black border border-slate-400 bg-white text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none active:scale-[0.97]"
                         }, btn[0]);
                       })
                     ),
@@ -12726,7 +12726,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     rkStreakPlateSvg(React.createElement, selMineral, !!(rkLabFresh && d.streakResult), __alloT)
                   ),
                   React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
-                    React.createElement("button", {
+                    React.createElement("button", { type: 'button',
                       'data-rk-mineral-test':'streak','aria-disabled':!!d.streakAnimActive,
                       onClick: function() {
                         if (d.streakAnimActive) return;
@@ -12739,7 +12739,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           updMulti({ streakAnimActive: false, streakResult: res });
                         }, 800);
                       },
-                      className: "px-3 py-1.5 bg-violet-700 hover:bg-violet-800 text-white font-bold rounded-lg text-xs transition-colors shadow-sm disabled:opacity-50 active:scale-[0.97]"
+                      className: "px-3 py-1.5 bg-violet-700 hover:bg-violet-800 text-white font-bold rounded-lg text-xs transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 active:scale-[0.97]"
                     }, d.streakAnimActive ? "✏️ " + __alloT('stem.rocks.scratching_plate', "Scratching plate...") : "🍽️ " + __alloT('stem.rocks.perform_streak_test', "Perform Streak Test")),
                     React.createElement("span", { role:'status','aria-live':'polite','aria-atomic':true,'data-rk-mineral-result':'streak',className: "text-xs font-bold text-slate-800" }, rkLabFresh && d.streakResult || ''),
                     rkLabFresh && d.streakResult && selMineral.streak && !rkStreakPlateTooHard(selMineral) && !selMineral.streak.includes('None') &&
@@ -12766,7 +12766,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         rkFizzSvg(React.createElement, selMineral, rkLabFresh && !!d.fizzAnimActive, rkLabFresh && !!d.fizzResult, isCarb, __alloT)
                       ),
                       React.createElement("div", { className: "flex items-center gap-3" },
-                        React.createElement("button", {
+                        React.createElement("button", { type: 'button',
                           'data-rk-mineral-test':'acid','aria-disabled':!!d.fizzAnimActive,
                           onClick: function() {
                             if (d.fizzAnimActive) return;
@@ -12792,7 +12792,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               updMulti({ fizzAnimActive: false, fizzResult: res });
                             }, 1200);
                           },
-                          className: "px-3 py-1.5 bg-violet-700 hover:bg-violet-800 text-white font-bold rounded-lg text-xs transition-colors shadow-sm disabled:opacity-50 active:scale-[0.97]"
+                          className: "px-3 py-1.5 bg-violet-700 hover:bg-violet-800 text-white font-bold rounded-lg text-xs transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 active:scale-[0.97]"
                         }, d.fizzAnimActive ? "🫧 " + __alloT('stem.rocks.dropping_acid', "Dropping Acid...") : "🧪 " + __alloT('stem.rocks.drop_hcl_acid', "Drop HCl Acid")),
                         d.fizzAnimActive && React.createElement("div", { className: "flex items-center gap-1 animate-pulse motion-reduce:animate-none" },
                           React.createElement("span", { className: "text-lg", "aria-hidden": true }, "🫧"),
@@ -12825,10 +12825,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       onKeyDown: function(e) { if (e.key === 'Enter') askPetrologist(); },
                       className: "flex-1 px-3 py-1 text-xs border rounded-lg focus:ring-1 focus:ring-amber-500 focus:border-amber-500 outline-none"
                     }),
-                    React.createElement("button", {
+                    React.createElement("button", { type: 'button',
                       disabled: d.aiLoading,
                       onClick: askPetrologist,
-                      className: "px-3 py-1 bg-amber-700 text-white rounded-lg text-xs font-bold hover:bg-amber-800 transition-all disabled:opacity-50 active:scale-[0.97]"
+                      className: "px-3 py-1 bg-amber-700 text-white rounded-lg text-xs font-bold hover:bg-amber-800 transition-all motion-reduce:transition-none disabled:opacity-50 active:scale-[0.97]"
                     }, d.aiLoading ? __alloT('stem.rocks.thinking_ellipsis', "Thinking...") : __alloT('stem.rocks.ask_button', "Ask"))
                   ),
                   d.aiAnswer && React.createElement("div", { className: "mt-2 p-2.5 bg-slate-50 border rounded-lg animate-in slide-in-from-top-1" },
@@ -13173,7 +13173,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   React.createElement("p", { className: "text-xs text-slate-600" }, __alloT('stem.rocks.ready_to_test', "Ready to test your rock knowledge?")),
 
-                  React.createElement("button", {
+                  React.createElement("button", { type: 'button',
 
                     onClick: startMystery,
 
@@ -13212,13 +13212,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     }),
 
-                    cluesShown < clues.length && !myst.solved && !myst.revealed && React.createElement("button", {
+                    cluesShown < clues.length && !myst.solved && !myst.revealed && React.createElement("button", { type: 'button',
 
                       onClick: revealNextClue,
 
                       "aria-label": __alloT('stem.rocks.reveal_next_clue', "Reveal next clue"),
 
-                      className: "transition-colors mt-1 px-3 py-1 text-[0.6875rem] font-bold bg-amber-100 text-amber-800 rounded-lg hover:bg-amber-200 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none mt-1 px-3 py-1 text-[0.6875rem] font-bold bg-amber-100 text-amber-800 rounded-lg hover:bg-amber-200 active:scale-[0.97]"
 
                     }, "+ " + __alloT('stem.rocks.reveal_next_clue', "Reveal next clue"))
 
@@ -13254,13 +13254,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       )
                     ),
 
-                    React.createElement("button", {
+                    React.createElement("button", { type: 'button',
 
                       onClick: startMystery,
 
                       "aria-label": __alloT('stem.rocks.new_mystery', "New Mystery") + '. ' + __alloT('stem.rocks.start_new_mystery_aria', "Start a new Mystery Rock challenge"),
 
-                      className: "transition-colors mt-2 px-3 py-1 text-[0.6875rem] font-bold bg-amber-700 text-white rounded-lg hover:bg-amber-800 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none mt-2 px-3 py-1 text-[0.6875rem] font-bold bg-amber-700 text-white rounded-lg hover:bg-amber-800 active:scale-[0.97]"
 
                     }, "🎲 " + __alloT('stem.rocks.new_mystery', "New Mystery"))
 
@@ -13299,7 +13299,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             const wasWrong = mystIsWrong(rock.id);
                             const crossed = !wasWrong && mystOut.indexOf(rock.id) !== -1;
                             return React.createElement("div", { key: rock.id, className: "rk-mystery-option" },
-                              React.createElement("button", {
+                              React.createElement("button", { type: 'button',
                               key: rock.id,
                               onClick: function (event) { guess(rock.id, event); },
                               disabled: wasWrong ? true : undefined,
@@ -13313,7 +13313,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                                                         // Same tile as the Rocks grid, so the catalogue looks the
                               // same wherever a student meets it.
                               "data-rk-mystery-tile": rock.id,
-                              className: "w-full h-full p-2 rounded-xl text-center border-2 transition-all " + (wasWrong ? "border-red-600 cursor-not-allowed" : crossed ? "border-slate-200 hover:border-amber-400" : "border-slate-200 hover:border-amber-400"),
+                              className: "w-full h-full p-2 rounded-xl text-center border-2 transition-all motion-reduce:transition-none " + (wasWrong ? "border-red-600 cursor-not-allowed" : crossed ? "border-slate-200 hover:border-amber-400" : "border-slate-200 hover:border-amber-400"),
                               style: { background: wasWrong ? '#fef2f2' : crossed ? '#f1f5f9' : '#ffffff', borderTopWidth: 5, borderTopColor: wasWrong ? '#dc2626' : crossed ? '#cbd5e1' : ROCK_TYPES[rock.type].color }
                             },
                               React.createElement("div", { className: "flex justify-center mb-1 rounded-lg py-1", "data-rk-mystery-picture": true, style: { opacity: crossed ? 0.35 : 1, filter: crossed ? 'grayscale(1)' : undefined, background: 'radial-gradient(circle at 50% 42%, ' + ROCK_TYPES[rock.type].color + '26 0%, ' + ROCK_TYPES[rock.type].color + '0d 45%, rgba(255,255,255,0) 72%)' } }, rkRockSwatch(React.createElement, rock, 96)),
@@ -13333,13 +13333,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         )
                       );
                     }),
-                    React.createElement("button", {
+                    React.createElement("button", { type: 'button',
 
                       onClick: giveUp,
 
                       "aria-label": __alloT('stem.rocks.give_up_show_answer', "Give up · show answer") + '. ' + __alloT('stem.rocks.give_up_aria', "Give up and reveal the answer"),
 
-                      className: "transition-colors px-3 py-1 text-[0.6875rem] font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none px-3 py-1 text-[0.6875rem] font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 active:scale-[0.97]"
 
                     }, "🤷 " + __alloT('stem.rocks.give_up_show_answer', "Give up · show answer"))
 
@@ -13976,7 +13976,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       className: "list-none cursor-pointer min-h-[44px] flex flex-wrap items-center justify-between gap-2 rounded-lg px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
                     },
                       React.createElement("span", { className: "inline-flex items-center gap-2 text-[0.875rem] font-black text-violet-900" },
-                        React.createElement("span", { "aria-hidden": true, className: "group-open:rotate-90 transition-transform" }, '▶'),
+                        React.createElement("span", { "aria-hidden": true, className: "group-open:rotate-90 transition-transform motion-reduce:transition-none" }, '▶'),
                         __alloT('stem.rocks.wb_review_all_matches', 'Review all measured matches')
                       ),
                       React.createElement("span", { className: matchCountClass }, matchCount)
@@ -14277,7 +14277,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         key: group.id, type: "button", "aria-pressed": chosen, "data-wb-prediction-outcome": group.id, "data-wb-prediction-branch-size": group.remainingCount,
                         "aria-label": __alloT('stem.rocks.wb_predict_aria_start', 'Predict ') + group.label + '. ' + __alloT('stem.rocks.wb_branch_would_leave', 'Would leave ') + group.remainingCount + (group.remainingCount === 1 ? __alloT('stem.rocks.wb_forecast_candidate_one', ' candidate') : __alloT('stem.rocks.wb_forecast_candidate_many', ' candidates')) + '.',
                         onClick: function () { updWb({ predictionTool: wbNext.tool, predictionValue: group.id }); wbSay(__alloT('stem.rocks.wb_prediction_saved_sr', 'Prediction saved: ') + group.label + '. ' + __alloT('stem.rocks.wb_predict_aria_mid', 'This branch would leave ') + group.remainingCount + (group.remainingCount === 1 ? __alloT('stem.rocks.wb_forecast_candidate_one', ' candidate') : __alloT('stem.rocks.wb_forecast_candidate_many', ' candidates')) + '. ' + __alloT('stem.rocks.wb_prediction_saved_sr2', 'Run the recommended test and compare the observation.')); },
-                        className: "rounded-xl border px-3 py-2.5 min-h-[48px] text-left text-[0.875rem] font-black transition-all " + (chosen ? "bg-violet-100 border-violet-500 text-violet-900 ring-2 ring-violet-200" : "bg-white border-slate-300 text-slate-800 hover:border-violet-400 hover:bg-violet-50")
+                        className: "rounded-xl border px-3 py-2.5 min-h-[48px] text-left text-[0.875rem] font-black transition-all motion-reduce:transition-none " + (chosen ? "bg-violet-100 border-violet-500 text-violet-900 ring-2 ring-violet-200" : "bg-white border-slate-300 text-slate-800 hover:border-violet-400 hover:bg-violet-50")
                       },
                         React.createElement("span", { className: "block" }, (chosen ? '✓ ' : '') + group.label),
                         React.createElement("span", { className: "block mt-1 text-[0.875rem] font-semibold text-slate-600" }, __alloT('stem.rocks.wb_branch_would_leave', 'Would leave ') + group.remainingCount + (group.remainingCount === 1 ? __alloT('stem.rocks.wb_forecast_candidate_one', ' candidate') : __alloT('stem.rocks.wb_forecast_candidate_many', ' candidates')))
@@ -14455,7 +14455,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("span", { className: "block text-[0.875rem] sm:text-[0.875rem] text-slate-600 mt-0.5" }, __alloT('stem.rocks.wb_guide_summary', 'Six quick definitions, diagnostic uses, and common mix-ups.'))
                     ),
                     React.createElement("span", { className: "hidden sm:inline rounded-full border border-violet-200 bg-white px-2.5 py-1 text-[0.875rem] font-black text-violet-900 shrink-0" }, __alloT('stem.rocks.wb_guide_optional', 'Optional help')),
-                    React.createElement("span", { className: "text-violet-800 text-lg font-black transition-transform group-open:rotate-180 shrink-0", "aria-hidden": "true" }, '⌄')
+                    React.createElement("span", { className: "text-violet-800 text-lg font-black transition-transform motion-reduce:transition-none group-open:rotate-180 shrink-0", "aria-hidden": "true" }, '⌄')
                   ),
                   React.createElement("div", { className: "border-t border-violet-200 bg-white p-3 sm:p-4" },
                     React.createElement("div", { className: "flex flex-wrap items-end justify-between gap-2 mb-3" },
@@ -14632,7 +14632,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       return React.createElement("button", {
                         key: row.id, type: "button", "aria-pressed": chosen, "data-wb-cer-evidence": row.id, "data-wb-cer-evidence-state": chosen ? 'chosen' : 'available', "data-wb-cer-context": evidenceContext,
                         onClick: function () { wbToggleClaimEvidence(row.id, row.label); },
-                        className: "rounded-xl border p-2.5 min-h-[66px] text-left transition-all " + (chosen ? "bg-violet-100 border-violet-500 ring-2 ring-violet-200 text-violet-900" : "bg-slate-50 border-slate-300 text-slate-800 hover:border-violet-400")
+                        className: "rounded-xl border p-2.5 min-h-[66px] text-left transition-all motion-reduce:transition-none " + (chosen ? "bg-violet-100 border-violet-500 ring-2 ring-violet-200 text-violet-900" : "bg-slate-50 border-slate-300 text-slate-800 hover:border-violet-400")
                       },
                         React.createElement("span", { className: "flex items-center justify-between gap-2" },
                           React.createElement("span", { className: "text-[0.875rem] font-black" }, (chosen ? '✓ ' : '') + row.label),
@@ -14650,7 +14650,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       return React.createElement("button", {
                         key: option.id, type: "button", "aria-pressed": chosen, "data-wb-cer-reasoning": option.id,
                         onClick: function () { updWb({ claimReasoning: option.id }); wbSay(__alloT('stem.rocks.wb_reason_selected_sr', 'Reasoning selected: ') + option.label + '.'); },
-                        className: "rounded-xl border p-2.5 min-h-[72px] text-left transition-all " + (chosen ? "bg-violet-100 border-violet-500 ring-2 ring-violet-200 text-violet-900" : "bg-slate-50 border-slate-300 text-slate-800 hover:border-violet-400")
+                        className: "rounded-xl border p-2.5 min-h-[72px] text-left transition-all motion-reduce:transition-none " + (chosen ? "bg-violet-100 border-violet-500 ring-2 ring-violet-200 text-violet-900" : "bg-slate-50 border-slate-300 text-slate-800 hover:border-violet-400")
                       },
                         React.createElement("span", { className: "block text-[0.875rem] font-black" }, (chosen ? '✓ ' : '') + option.label),
                         React.createElement("span", { className: "block text-[0.875rem] mt-1 leading-snug text-slate-700" }, option.detail)
@@ -14666,7 +14666,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         return React.createElement("button", {
                           key: option.id, type: "button", "aria-pressed": chosen, "data-wb-cer-confidence": option.id,
                           onClick: function () { updWb({ claimConfidence: option.id }); wbSay(__alloT('stem.rocks.wb_conf_selected_sr', 'Confidence recorded: ') + option.label + '.'); },
-                          className: "rounded-lg border px-2 py-2 min-h-[46px] text-[0.875rem] font-black transition-all " + (chosen ? "bg-amber-100 border-amber-400 text-amber-900" : "bg-slate-50 border-slate-300 text-slate-700 hover:border-amber-400")
+                          className: "rounded-lg border px-2 py-2 min-h-[46px] text-[0.875rem] font-black transition-all motion-reduce:transition-none " + (chosen ? "bg-amber-100 border-amber-400 text-amber-900" : "bg-slate-50 border-slate-300 text-slate-700 hover:border-amber-400")
                         }, option.label);
                       }))
                     ),
@@ -15246,7 +15246,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     choices.map(function (c) {
                       return React.createElement("button", {
                         key: c.id, type: "button", "data-wb-observe-choice": c.id, "aria-disabled": wbBusy,
-                        className: "rounded-xl border border-slate-300 bg-white px-2.5 py-2.5 min-h-[48px] text-left hover:border-sky-500 hover:bg-sky-100 transition-all flex items-center gap-2.5",
+                        className: "rounded-xl border border-slate-300 bg-white px-2.5 py-2.5 min-h-[48px] text-left hover:border-sky-500 hover:bg-sky-100 transition-all motion-reduce:transition-none flex items-center gap-2.5",
                         onClick: function (e) { if (wbBusy) { if (e && e.preventDefault) e.preventDefault(); return; } wbRecordObservation(c.id, c.label); }
                       },
                         c.tile ? React.createElement("span", { className: "shrink-0 rounded-lg overflow-hidden", "data-wb-luster-reference": c.id }, c.tile) : null,
@@ -15301,7 +15301,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   onClick: function (e) { if (unavailable) { if (e && e.preventDefault) e.preventDefault(); return; } opts.onClick(); },
                   "aria-label": opts.label + (opts.meta ? '. ' + opts.meta : '') + (opts.result ? '. ' + opts.result : '') + '. ' + (wbNext.tool === opts.key && !opts.done ? __alloT('stem.rocks.wb_recommended_aria', 'Recommended next test. ') : '') + opts.aria, title: opts.aria,
                   "data-wb-tool": opts.key,
-                  className: "px-2.5 py-2.5 rounded-xl text-left border transition-all min-h-[52px] flex flex-col justify-center " + (opts.done ? doneTone + " cursor-default" : wbBusy ? "bg-white border-slate-300 text-slate-700 cursor-wait opacity-65" : (wbNext.tool === opts.key ? "bg-amber-50 border-amber-400 text-slate-800 ring-2 ring-amber-200 hover:bg-amber-100 rk-wb-nudge" : "bg-white border-slate-300 text-slate-800 hover:border-amber-400 hover:-translate-y-0.5 hover:shadow-md"))
+                  className: "px-2.5 py-2.5 rounded-xl text-left border transition-all motion-reduce:transition-none min-h-[52px] flex flex-col justify-center " + (opts.done ? doneTone + " cursor-default" : wbBusy ? "bg-white border-slate-300 text-slate-700 cursor-wait opacity-65" : (wbNext.tool === opts.key ? "bg-amber-50 border-amber-400 text-slate-800 ring-2 ring-amber-200 hover:bg-amber-100 rk-wb-nudge" : "bg-white border-slate-300 text-slate-800 hover:border-amber-400 hover:-translate-y-0.5 hover:shadow-md"))
                 },
                   React.createElement("span", { className: "text-[0.875rem] font-black leading-tight" }, (opts.done ? '✓ ' : '') + opts.label),
                   opts.meta ? React.createElement("span", { className: "text-[0.875rem] font-semibold text-slate-600 mt-1 leading-tight" }, opts.meta) : null,
@@ -15443,7 +15443,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   ),
                   React.createElement("p", { className: "text-[0.875rem] text-amber-900 mt-1.5" }, (wb.pool || 'standard') === 'challenge' ? __alloT('stem.rocks.wb_pool_challenge_help', 'Adds diamond, garnet, olivine, sulfur, corundum, topaz, graphite and the two copper carbonates. Several are harder than the streak plate, and three of them fizz, so neither test finishes the job alone.') : __alloT('stem.rocks.wb_pool_standard_help', 'Twelve common minerals with clearly different signatures.')),
                   React.createElement("div", null,
-                    React.createElement("button", { className: "mt-4 px-5 py-3 rounded-xl bg-amber-700 text-white font-black shadow-md hover:bg-amber-800 hover:-translate-y-0.5 transition-all min-h-[48px]", onClick: wbDraw }, __alloT('stem.rocks.wb_open', '🪨 Put a specimen on the bench'))
+                    React.createElement("button", { type: 'button', className: "mt-4 px-5 py-3 rounded-xl bg-amber-700 text-white font-black shadow-md hover:bg-amber-800 hover:-translate-y-0.5 transition-all motion-reduce:transition-none min-h-[48px]", onClick: wbDraw }, __alloT('stem.rocks.wb_open', '🪨 Put a specimen on the bench'))
                   )
                 ) : React.createElement(React.Fragment, null,
                   // A compact investigation map stays visible as the state
@@ -15596,7 +15596,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           React.createElement("span", { className: "font-semibold text-amber-800" }, ((wb.order || []).length - wbRemaining) + ' ' + __alloT('stem.rocks.wb_eliminated', 'eliminated'))
                         ),
                         React.createElement("div", { className: "h-2 rounded-full bg-amber-200 mt-1.5 overflow-hidden", role: "progressbar", "aria-label": __alloT('stem.rocks.wb_elimination_progress', 'Candidate elimination progress'), "aria-valuemin": 0, "aria-valuemax": (wb.order || []).length, "aria-valuenow": (wb.order || []).length - wbRemaining, "aria-valuetext": ((wb.order || []).length - wbRemaining) + ' ' + __alloT('stem.rocks.wb_eliminated', 'eliminated') + '; ' + wbRemaining + ' ' + __alloT('stem.rocks.wb_still_fit', 'still fit') + '.' },
-                          React.createElement("div", { className: "h-full rounded-full transition-all " + (wbRemaining === 0 && !wb.solvedId ? "bg-rose-500" : "bg-emerald-600"), style: { width: (((wb.order || []).length ? (((wb.order || []).length - wbRemaining) / wb.order.length) : 0) * 100) + '%' } })
+                          React.createElement("div", { className: "h-full rounded-full transition-all motion-reduce:transition-none " + (wbRemaining === 0 && !wb.solvedId ? "bg-rose-500" : "bg-emerald-600"), style: { width: (((wb.order || []).length ? (((wb.order || []).length - wbRemaining) / wb.order.length) : 0) * 100) + '%' } })
                         ),
                         React.createElement("button", { type: "button", className: "mt-3 rounded-lg border border-amber-300 bg-white/80 px-2.5 py-1.5 min-h-[40px] text-[0.875rem] font-black text-amber-900 hover:bg-white", "data-wb-pool-toggle": (wb.pool || 'standard'), "aria-pressed": (wb.pool || 'standard') === 'challenge', onClick: function () { var next = (wb.pool || 'standard') === 'challenge' ? 'standard' : 'challenge'; updWb({ pool: next }); wbSay((next === 'challenge' ? __alloT('stem.rocks.wb_pool_next_challenge_sr', 'Challenge set selected for the next unknown: ') : __alloT('stem.rocks.wb_pool_next_standard_sr', 'Standard set selected for the next unknown: ')) + (next === 'challenge' ? WB_POOL_CHALLENGE.length : WB_POOL.length) + ' ' + __alloT('stem.rocks.wb_pool_candidates_sr', 'candidates.')); } }, ((wb.pool || 'standard') === 'challenge' ? '★ ' + __alloT('stem.rocks.wb_pool_on', 'Challenge set on') : '☆ ' + __alloT('stem.rocks.wb_pool_off', 'Challenge set off')) + ' · ' + __alloT('stem.rocks.wb_pool_next', 'applies to the next unknown')),
                         React.createElement("p", { className: "text-[0.875rem] text-amber-900 mt-3 italic" }, __alloT('stem.rocks.wb_reasoning_prompt', 'Reasoning check: why did the most diagnostic observation separate more candidates than surface color would?')),
@@ -15632,7 +15632,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             key: view.id, type: "button", "aria-pressed": active, "data-wb-candidate-filter": view.id,
                             disabled: wbBusy || (view.id === 'setaside' && view.count === 0),
                             onClick: function () { updWb({ candidateView: view.id, reviewId: null }); wbSay(view.label + ': ' + view.count + __alloT('stem.rocks.wb_cards_shown_sr', ' candidate cards shown.')); },
-                            className: "rounded-lg border px-2 py-2 min-h-[44px] text-[0.875rem] sm:text-[0.875rem] font-black transition-colors disabled:opacity-50 " + (active ? "bg-violet-700 border-violet-700 text-white" : "bg-slate-50 border-slate-200 text-slate-700 hover:border-violet-300 hover:bg-violet-50")
+                            className: "rounded-lg border px-2 py-2 min-h-[44px] text-[0.875rem] sm:text-[0.875rem] font-black transition-colors motion-reduce:transition-none disabled:opacity-50 " + (active ? "bg-violet-700 border-violet-700 text-white" : "bg-slate-50 border-slate-200 text-slate-700 hover:border-violet-300 hover:bg-violet-50")
                           }, view.label + ' · ' + view.count);
                         })
                       ),
@@ -15676,8 +15676,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           )
                         ),
                         React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 shrink-0" },
-                          wbDebriefRival ? React.createElement("button", { className: "w-full sm:w-auto px-4 py-2.5 rounded-xl border-2 border-emerald-700 bg-white hover:bg-emerald-100 text-emerald-900 font-black min-h-[44px]", onClick: function () { wbDraw(wbDebriefRival.id); }, "data-wb-next-lookalike": wbDebriefRival.id, "aria-label": __alloT('stem.rocks.wb_next_lookalike', 'Try its look-alike: ') + wbDebriefRival.label }, '🕵️ ' + __alloT('stem.rocks.wb_next_lookalike', 'Try its look-alike: ') + wbDebriefRival.label) : null,
-                          React.createElement("button", { className: "w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black min-h-[44px]", onClick: function () { wbDraw(); }, "data-wb-next-specimen": "true" }, __alloT('stem.rocks.wb_next', '🔄 Next specimen'))
+                          wbDebriefRival ? React.createElement("button", { type: 'button', className: "w-full sm:w-auto px-4 py-2.5 rounded-xl border-2 border-emerald-700 bg-white hover:bg-emerald-100 text-emerald-900 font-black min-h-[44px]", onClick: function () { wbDraw(wbDebriefRival.id); }, "data-wb-next-lookalike": wbDebriefRival.id, "aria-label": __alloT('stem.rocks.wb_next_lookalike', 'Try its look-alike: ') + wbDebriefRival.label }, '🕵️ ' + __alloT('stem.rocks.wb_next_lookalike', 'Try its look-alike: ') + wbDebriefRival.label) : null,
+                          React.createElement("button", { type: 'button', className: "w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black min-h-[44px]", onClick: function () { wbDraw(); }, "data-wb-next-specimen": "true" }, __alloT('stem.rocks.wb_next', '🔄 Next specimen'))
                         )
                       ),
                       React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 text-left" },
@@ -15737,7 +15737,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         var cardFacts = facts.length ? facts.slice(0, 3).map(function (fact) { return fact.text; }).join('. ') : __alloT('stem.rocks.wb_no_measured_facts', 'Run a test to compare properties');
                         return React.createElement("button", {
                           key: id, type: "button", "aria-disabled": wbBusy ? true : undefined, "aria-pressed": (out || wrong) ? undefined : selected, "aria-expanded": (out || wrong) ? reviewing : undefined, "aria-controls": reviewing ? "wb-setaside-inspector" : undefined, "data-wb-candidate": id, "data-wb-candidate-state": out ? 'eliminated' : (wrong ? 'rejected' : (selected ? 'selected' : 'viable')), "data-wb-reviewing": reviewing ? 'true' : 'false',
-                          className: "rounded-xl border min-w-0 min-h-[94px] p-2.5 text-left transition-all flex gap-2.5 items-start overflow-hidden " + (wbBusy ? "cursor-wait opacity-65 transform-none " : "") + (out ? (reviewing ? "bg-slate-50 border-slate-600 text-slate-900 ring-2 ring-slate-300 shadow-md" : "bg-slate-100 border-slate-300 text-slate-700 hover:border-slate-500 hover:bg-slate-50") : wrong ? (reviewing ? "bg-rose-50 border-rose-600 text-rose-900 ring-2 ring-rose-200 shadow-md" : "bg-rose-50 border-rose-300 text-rose-900 hover:border-rose-500") : selected ? "bg-violet-50 border-violet-500 text-violet-900 ring-2 ring-violet-200 shadow-md" : "bg-white border-slate-300 text-slate-900 hover:border-violet-500 hover:-translate-y-0.5 hover:shadow-md"),
+                          className: "rounded-xl border min-w-0 min-h-[94px] p-2.5 text-left transition-all motion-reduce:transition-none flex gap-2.5 items-start overflow-hidden " + (wbBusy ? "cursor-wait opacity-65 transform-none " : "") + (out ? (reviewing ? "bg-slate-50 border-slate-600 text-slate-900 ring-2 ring-slate-300 shadow-md" : "bg-slate-100 border-slate-300 text-slate-700 hover:border-slate-500 hover:bg-slate-50") : wrong ? (reviewing ? "bg-rose-50 border-rose-600 text-rose-900 ring-2 ring-rose-200 shadow-md" : "bg-rose-50 border-rose-300 text-rose-900 hover:border-rose-500") : selected ? "bg-violet-50 border-violet-500 text-violet-900 ring-2 ring-violet-200 shadow-md" : "bg-white border-slate-300 text-slate-900 hover:border-violet-500 hover:-translate-y-0.5 hover:shadow-md"),
                           "aria-label": m.label + '. ' + cardStatus + '. ' + cardFacts,
                           title: (out ? __alloT('stem.rocks.wb_out_aria', 'Review why this candidate was set aside: ') : wrong ? __alloT('stem.rocks.wb_rejected_aria', 'Review unresolved evidence for the rejected claim: ') : selected ? __alloT('stem.rocks.wb_selected_aria', 'Selected for your claim: ') : __alloT('stem.rocks.wb_select_aria', 'Select as a possible claim: ')) + m.label + (mismatch ? '. ' + __alloT('stem.rocks.wb_mismatch_aria', 'Does not match the ') + mismatch + __alloT('stem.rocks.wb_mismatch_aria_end', ' observation.') : ''),
                           onClick: function () {
@@ -15780,7 +15780,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           ),
                           React.createElement("div", { className: "sm:text-right shrink-0" },
                             React.createElement("p", { className: "text-[0.875rem] font-black mb-1.5 " + (wbCerReady && wbClaimSupport.id === 'strong' ? "text-emerald-800" : wbCerReady && wbClaimSupport.id === 'good' ? "text-violet-800" : "text-amber-800") }, wbCerStatusText),
-                            React.createElement("button", { type: "button", disabled: wbBusy || !wbSelected || !wbCerReady, onClick: wbSubmitClaim, className: "rounded-xl px-4 py-2.5 min-h-[44px] font-black text-[0.875rem] transition-all " + (wbSelected && wbCerReady && !wbBusy ? "bg-violet-700 text-white hover:bg-violet-800 shadow-sm" : "bg-slate-200 text-slate-600 cursor-not-allowed"), "aria-describedby": "wb-claim-readiness" }, __alloT('stem.rocks.wb_submit_claim', 'Submit evidence-based claim'))
+                            React.createElement("button", { type: "button", disabled: wbBusy || !wbSelected || !wbCerReady, onClick: wbSubmitClaim, className: "rounded-xl px-4 py-2.5 min-h-[44px] font-black text-[0.875rem] transition-all motion-reduce:transition-none " + (wbSelected && wbCerReady && !wbBusy ? "bg-violet-700 text-white hover:bg-violet-800 shadow-sm" : "bg-slate-200 text-slate-600 cursor-not-allowed"), "aria-describedby": "wb-claim-readiness" }, __alloT('stem.rocks.wb_submit_claim', 'Submit evidence-based claim'))
                           )
                         ),
                         wbRenderCerBuilder(),
@@ -15937,7 +15937,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 quizQ.options.map(function (opt, i) {
                   const shortcut = (i + 1).toString();
                   const isChosen = d.quizFeedback && d.quizFeedback.chosenIdx === i;
-                  return React.createElement("button", { "aria-label": __alloT('stem.rocks.answer_label', "Answer ") + shortcut + ": " + opt + (isChosen ? '. ' + __alloT('stem.rocks.quiz_your_answer','Your answer') : '') + (d.quizFeedback && opt === quizQ.a ? '. ' + __alloT('stem.rocks.quiz_correct_answer','Correct answer') : ''), 'aria-disabled':!!d.quizFeedback, 'data-rk-quiz-answer-result':d.quizFeedback&&opt===quizQ.a?'correct':isChosen?'chosen':d.quizFeedback?'locked':'open',
+                  return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.rocks.answer_label', "Answer ") + shortcut + ": " + opt + (isChosen ? '. ' + __alloT('stem.rocks.quiz_your_answer','Your answer') : '') + (d.quizFeedback && opt === quizQ.a ? '. ' + __alloT('stem.rocks.quiz_correct_answer','Correct answer') : ''), 'aria-disabled':!!d.quizFeedback, 'data-rk-quiz-answer-result':d.quizFeedback&&opt===quizQ.a?'correct':isChosen?'chosen':d.quizFeedback?'locked':'open',
                     key: opt, onClick: function () {
                       if (d.quizFeedback) return;
                       const correct = opt === quizQ.a;
@@ -15958,8 +15958,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       } else {
                         sfxRockCrack();
                       }
-                    }, className: "rk-quiz-option px-3 py-2 text-xs font-bold rounded-lg border-2 transition-all hover:scale-[1.02] flex items-center gap-2 " +
-                      (d.quizFeedback ? (opt === quizQ.a ? "border-green-400 bg-green-50 text-green-700" : isChosen ? "border-red-400 bg-red-50 text-red-700" : "border-slate-200 bg-white text-slate-600") : "transition-colors border-amber-200 bg-white text-slate-700 hover:border-amber-400")
+                    }, className: "rk-quiz-option px-3 py-2 text-xs font-bold rounded-lg border-2 transition-all motion-reduce:transition-none hover:scale-[1.02] flex items-center gap-2 " +
+                      (d.quizFeedback ? (opt === quizQ.a ? "border-green-400 bg-green-50 text-green-700" : isChosen ? "border-red-400 bg-red-50 text-red-700" : "border-slate-200 bg-white text-slate-600") : "transition-colors motion-reduce:transition-none border-amber-200 bg-white text-slate-700 hover:border-amber-400")
                   },
                     React.createElement("span", { className: "rk-quiz-answer-number", "aria-hidden": "true" }, __alloT('stem.rocks.answer_label', 'Answer ') + shortcut + ': '),
                     React.createElement('span', { className:'rk-quiz-answer-content' },
@@ -15984,7 +15984,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("p", { className: "text-xs font-bold text-amber-800" }, "🔍 " + __alloT('stem.rocks.concept_focus_label', "Concept Focus: ") + rkVocabTerm(__alloT, concept)),
                       React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mt-0.5 leading-relaxed" }, definition)
                     ),
-                    React.createElement("button", { 'data-rk-quiz-study':true,'aria-disabled':studied,
+                    React.createElement("button", { type: 'button', 'data-rk-quiz-study':true,'aria-disabled':studied,
                       onClick: function() {
                         if (studied) return;
                         var list = d.vocabLookedUp || [];
@@ -15996,15 +15996,15 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         var nextState = Object.assign({}, d, { vocabLookedUp: newList });
                         setTimeout(function() { checkRocksChallenges(nextState); }, 50);
                       },
-                      className: "px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-lg text-[0.625rem] shrink-0 self-start sm:self-center transition-all hover:scale-105 active:scale-[0.97]"
+                      className: "px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-lg text-[0.625rem] shrink-0 self-start sm:self-center transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]"
                     }, studied ? '✓ ' + __alloT('stem.rocks.quiz_term_studied','Term studied') : "📖 " + __alloT('stem.rocks.study_term', "Study Term (+5 RP)"))
                   );
                 })(),
                 React.createElement("div", { className: "flex justify-end" },
-                  React.createElement("button", {
+                  React.createElement("button", { type: 'button',
                     onClick: function () {
                       rkQuizNext();
-                    }, className: "px-4 py-1.5 bg-amber-700 text-white rounded-lg text-xs font-bold hover:bg-amber-800 transition-all active:scale-[0.97]"
+                    }, className: "px-4 py-1.5 bg-amber-700 text-white rounded-lg text-xs font-bold hover:bg-amber-800 transition-all motion-reduce:transition-none active:scale-[0.97]"
                   }, (d.quizIdx || 0) + 1 >= QUIZ_BANK.length ? '🏁 ' + __alloT('stem.rocks.quiz_see_results', "See your results") + " (N)" : __alloT('stem.rocks.next_question', "Next Question") + " \u2192 (N)")
                 )
               )
@@ -16361,8 +16361,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   })
                 ),
                 h('div', { className: 'flex gap-2 items-center flex-wrap' },
-                  h('button', { 'data-wx-log-action':true,onClick: function() { setIQ({ log: wxLog.concat([{ t: swing, rm: rainMm, p: rainPH, rk: wxRock, st: state }]).slice(-8) }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_trial_saved','Trial saved.') + ' ' + sm.label + '. ' + Math.min(8,wxLog.length + 1) + ' ' + __alloT('stem.rocks.weath_log_title','Logged trials')); }, className: 'px-2 py-1 min-h-[44px] rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-300' }, '\ud83d\udccb ' + __alloT('stem.rocks.weath_log', 'Log')),
-                  h('button', { onClick: function() { setIQ({ tempSwing: 20, rainMm: 1200, rainfall: null, pH: 5.6, rock: 'granite', log: [], modelOn: false, hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_reset_notice','Weathering settings, trials, and explanations reset.')); }, className: 'px-2 py-1 min-h-[44px] rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-300' }, '\u21ba ' + __alloT('stem.rocks.weath_reset', 'Reset'))
+                  h('button', { type: 'button', 'data-wx-log-action':true,onClick: function() { setIQ({ log: wxLog.concat([{ t: swing, rm: rainMm, p: rainPH, rk: wxRock, st: state }]).slice(-8) }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_trial_saved','Trial saved.') + ' ' + sm.label + '. ' + Math.min(8,wxLog.length + 1) + ' ' + __alloT('stem.rocks.weath_log_title','Logged trials')); }, className: 'px-2 py-1 min-h-[44px] rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-300' }, '\ud83d\udccb ' + __alloT('stem.rocks.weath_log', 'Log')),
+                  h('button', { type: 'button', onClick: function() { setIQ({ tempSwing: 20, rainMm: 1200, rainfall: null, pH: 5.6, rock: 'granite', log: [], modelOn: false, hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_reset_notice','Weathering settings, trials, and explanations reset.')); }, className: 'px-2 py-1 min-h-[44px] rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-300' }, '\u21ba ' + __alloT('stem.rocks.weath_reset', 'Reset'))
                 ),
                 // The Log button has always written iq.log — and nothing has ever
                 // rendered it. Clicking it stored a trial and showed the student
@@ -16408,7 +16408,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 ),
                 h('textarea', { value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, 'aria-label': __alloT('stem.rocks.hypothesis_input', 'Weathering climate hypothesis'), placeholder: __alloT('stem.rocks.weath_hypothesis_placeholder', 'Hypothesis: What climate produces chemical vs physical dominance?'),
                   className: 'w-full text-[0.75rem] border border-slate-300 rounded p-2 font-mono leading-snug', rows: 3 }),
-                !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, '\ud83e\udd14 ' + __alloT('stem.rocks.weath_stuck_btn', 'Stuck \u2014 show open prompts')),
+                !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, '\ud83e\udd14 ' + __alloT('stem.rocks.weath_stuck_btn', 'Stuck \u2014 show open prompts')),
                 iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-50 border border-amber-200 text-[0.6875rem] text-slate-700 leading-relaxed' },
                   h('ul', { className: 'list-disc pl-5 space-y-1' },
                     h('li', null, __alloT('stem.rocks.weath_prompt_ph', 'Try pH=4 (acid rain). Does that change the mode?')),
@@ -16435,7 +16435,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
             React.createElement("div", { className: "flex gap-3 mt-3 items-center" },
 
-              React.createElement("button", { "aria-label": __alloT('stem.rocks.snapshot', "Snapshot"),
+              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.rocks.snapshot', "Snapshot"),
 
                 onClick: function () {
 
@@ -16443,7 +16443,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   addToast('\uD83D\uDCF8 Snapshot saved!', 'success');
 
-                }, className: "ml-auto px-4 py-2 text-xs font-bold text-white " + (isContrast ? "bg-black border-2 border-white" : "bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-700 hover:to-orange-700") + " rounded-full shadow-md hover:shadow-lg transition-all"
+                }, className: "ml-auto px-4 py-2 text-xs font-bold text-white " + (isContrast ? "bg-black border-2 border-white" : "bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-700 hover:to-orange-700") + " rounded-full shadow-md hover:shadow-lg transition-all motion-reduce:transition-none"
 
               }, "\uD83D\uDCF8 " + __alloT('stem.rocks.snapshot', "Snapshot"))
 
@@ -18358,7 +18358,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
 
             React.createElement("div", { className: "flex flex-wrap items-center gap-3 mb-3" },
 
-              React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "transition-colors grid h-11 w-11 shrink-0 place-items-center border border-slate-200 hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
+              React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center border border-slate-200 hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
 
               React.createElement("h3", { className: "text-lg font-bold text-slate-800 tracking-tight" + onHostInk }, "\uD83E\uDEA8 " + __alloT('stem.rocks.rock_cycle_title', "Rock Cycle")),
 
@@ -18501,7 +18501,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                   __alloT('stem.rock_cycle.pd_intro', 'Read what happened to a real rock, then click the arrow it took on the diagram. The story holds the clues.')),
                 React.createElement("button", { type: "button", "data-rc-path-start": true,
                   onClick: function (event) { rcFocusAfter(event,'[data-rc-path-story]'); updMulti({ rcPath: { on: true, i: 0, picks: [], shown: false, log: {}, done: false } }); sfxRockClick(); },
-                  className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors" },
+                  className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors motion-reduce:transition-none" },
                   "🔍 " + __alloT('stem.rock_cycle.pd_start', 'Start a case'))
               ),
 
@@ -18514,7 +18514,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                     __alloT('stem.rock_cycle.pd_done_note', 'Every arrow was used, the shortcuts too. What decides the path is what happens to the rock, not a fixed order.')),
                   React.createElement("button", { type: "button", "data-rc-path-again": true,
                     onClick: function (event) { rcFocusAfter(event,'[data-rc-path-story]'); updMulti({ rcPath: { on: true, i: 0, picks: [], shown: false, log: {}, done: false } }); sfxRockClick(); },
-                    className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors" },
+                    className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors motion-reduce:transition-none" },
                     "🔄 " + __alloT('stem.rock_cycle.pd_again', 'Play again')));
               })(),
 
@@ -18543,7 +18543,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                         "aria-label": rcFamilyLabel(pr.from) + ' → ' + rcFamilyLabel(pr.to) + ', ' + pr.label
                           + (isWrong ? '. ' + __alloT('stem.rock_cycle.pd_not_this', 'Not this one.') : isAns ? '. ' + __alloT('stem.rock_cycle.pd_this_one', 'This one.') : ''),
                         onClick: function () { rcPathPick(k); },
-                        className: "min-w-0 flex flex-wrap items-center gap-1.5 p-1.5 rounded-lg border-2 text-left transition-colors "
+                        className: "min-w-0 flex flex-wrap items-center gap-1.5 p-1.5 rounded-lg border-2 text-left transition-colors motion-reduce:transition-none "
                           + (isAns ? 'bg-emerald-50 border-emerald-600' : isWrong ? 'bg-red-50 border-red-600' : 'bg-white border-slate-300 hover:border-sky-600') },
                         rcFamilyChip(h, 'pd' + k + 'f', pr.from, 20),
                         React.createElement("span", { className: "text-sm font-black text-slate-700", "aria-hidden": true }, "→"),
@@ -18566,11 +18566,11 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                   React.createElement("div", { className: "flex flex-wrap gap-2 mt-2" },
                     !over && wrong.length >= 2 && React.createElement("button", { type: "button", "data-rc-path-show": true,
                       onClick: function () { var np = rcPathReveal(rcPath); if (np !== rcPath) updMulti({ rcPath: np, selectedProcess: ansP }); },
-                      className: "px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-amber-600 bg-white text-amber-900 hover:bg-amber-50 transition-colors" },
+                      className: "px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-amber-600 bg-white text-amber-900 hover:bg-amber-50 transition-colors motion-reduce:transition-none" },
                       __alloT('stem.rock_cycle.pd_show', 'Show me')),
                     over && React.createElement("button", { type: "button", "data-rc-path-next": true,
                       onClick: function (event) { rcFocusAfter(event,'[data-rc-path-story],[data-rc-path-summary]'); updMulti({ rcPath: rcPathNext(rcPath) }); sfxRockClick(); },
-                      className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors" },
+                      className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors motion-reduce:transition-none" },
                       rcPath.i + 1 >= RC_PATH_CASES.length ? __alloT('stem.rock_cycle.pd_finish', 'See how you did') : __alloT('stem.rock_cycle.pd_next', 'Next case') + ' →')));
               })()
             ),
@@ -18579,9 +18579,9 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
 
               ROCKS.map(function (rock) {
 
-                return React.createElement("button", { key: rock.id, "aria-pressed": d.selectedRock === rock.id, onClick: function () { upd('selectedRock', rock.id); setLabToolData(function (prev) { var rc = prev.rockCycle || {}; var v = Object.assign({}, rc.rcViewed); v[rock.id] = true; return Object.assign({}, prev, { rockCycle: Object.assign({}, rc, { rcViewed: v }) }); }); },
+                return React.createElement("button", { type: 'button', key: rock.id, "aria-pressed": d.selectedRock === rock.id, onClick: function () { upd('selectedRock', rock.id); setLabToolData(function (prev) { var rc = prev.rockCycle || {}; var v = Object.assign({}, rc.rcViewed); v[rock.id] = true; return Object.assign({}, prev, { rockCycle: Object.assign({}, rc, { rcViewed: v }) }); }); },
 
-                  className: "px-3 py-2 rounded-lg text-sm font-bold transition-all " + (d.selectedRock === rock.id ? 'text-white shadow-md scale-105' : 'border'),
+                  className: "px-3 py-2 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none " + (d.selectedRock === rock.id ? 'text-white shadow-md scale-105' : 'border'),
 
                   style: { backgroundColor: d.selectedRock === rock.id ? rock.ink : rock.color + (isContrast ? '55' : '15'), borderColor: rock.ink, color: (d.selectedRock === rock.id || isContrast) ? '#ffffff' : rock.ink }
 
@@ -18698,7 +18698,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                     "aria-pressed": !!isActive,
                     "aria-label": proc.label + ". " + processFromTo + (isBranch ? ". " + __alloT('stem.rocks.process_direct_branch','direct branch') : ""),
 
-                    className: "min-w-0 p-2 rounded-lg text-left border transition-colors " + (isActive ? 'bg-orange-100 border-orange-500 shadow-md' : 'bg-slate-50 border-slate-200 hover:bg-orange-50 active:scale-[0.97]')
+                    className: "min-w-0 p-2 rounded-lg text-left border transition-colors motion-reduce:transition-none " + (isActive ? 'bg-orange-100 border-orange-500 shadow-md' : 'bg-slate-50 border-slate-200 hover:bg-orange-50 active:scale-[0.97]')
 
                   },
 
@@ -19063,7 +19063,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                           disabled: running,
                           "aria-pressed": isSel,
                           onClick: function () { upd("geologicalAgent", agent.id); sfxRockClick(); },
-                          className: "px-1 py-1.5 rounded text-sm font-black text-center border transition-colors disabled:opacity-60 " +
+                          className: "px-1 py-1.5 rounded text-sm font-black text-center border transition-colors motion-reduce:transition-none disabled:opacity-60 " +
                             (isSel ? "bg-orange-700 border-orange-800 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-orange-500 hover:bg-orange-50")
                         }, agent.icon + ' ' + rcAgent(agent.id).short);
                       })
@@ -19077,7 +19077,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                       "aria-busy": running,
                       "data-rc-run": true,
                       onClick: runMachine,
-                      className: "flex-1 px-3 py-1.5 bg-orange-700 hover:bg-orange-800 text-white font-bold rounded-lg text-sm transition-colors disabled:opacity-50 active:scale-[0.97]"
+                      className: "flex-1 px-3 py-1.5 bg-orange-700 hover:bg-orange-800 text-white font-bold rounded-lg text-sm transition-colors motion-reduce:transition-none disabled:opacity-50 active:scale-[0.97]"
                     }, running ? __alloT('stem.rocks.transforming_ellipsis', "Transforming...") : "⚡ " + __alloT('stem.rocks.transform_btn', "Transform!")),
                     (result || running) && React.createElement("button", {
                       type: "button",
@@ -19090,7 +19090,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                         updMulti({ transformationAnimActive: false, transformationProgress: 0, transformationResult: null, transformationRun: null });
                         sfxRockClick();
                       },
-                      className: "min-w-0 max-w-full px-2 py-1.5 rounded-lg text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors"
+                      className: "min-w-0 max-w-full px-2 py-1.5 rounded-lg text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
                     }, React.createElement("span", { "aria-hidden": true }, "↺"), " ", __alloT('stem.rocks.machine_reset', "Reset machine"))
                   )
                 ),
@@ -19161,7 +19161,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                     "aria-valuemax": 100,
                     "aria-label": __alloT('stem.rocks.transformation_progress_aria', "Transformation progress")
                   },
-                    React.createElement("div", { className: "bg-orange-700 h-full transition-all duration-100", style: { width: prog + '%' } })
+                    React.createElement("div", { className: "bg-orange-700 h-full transition-all motion-reduce:transition-none duration-100", style: { width: prog + '%' } })
                   ),
                   stageText && React.createElement("p", { className: "mt-1 text-sm font-semibold text-slate-700" },
                     React.createElement("span", { className: "text-orange-800 font-black" }, (stageIdx + 1) + '/4 '), stageText)
@@ -19333,7 +19333,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                   if (!rcPool.length) { rcAsked = []; rcPool = RC_QS; }
                   var q = rcPool[Math.floor(Math.random() * rcPool.length)];
                   upd('rcQuiz', { q: q.q, a: q.a, opts: q.opts, wrongFeedback: q.wrongFeedback, concept: q.concept, answered: false, score: (_rcQuizSafe && typeof _rcQuizSafe === 'object' && typeof _rcQuizSafe.score === 'number' ? _rcQuizSafe.score : 0), asked: rcAsked.concat([q.q]) });
-                }, className: "px-3 py-1.5 rounded-lg text-sm font-bold " + (_rcQuizSafe ? 'bg-orange-100 text-orange-700' : 'bg-orange-700 text-white') + " transition-all"
+                }, className: "px-3 py-1.5 rounded-lg text-sm font-bold " + (_rcQuizSafe ? 'bg-orange-100 text-orange-700' : 'bg-orange-700 text-white') + " transition-all motion-reduce:transition-none"
               }, _rcQuizSafe ? "🔄 " + __alloT('stem.rocks.next_question', "Next Question") : "🧠 " + __alloT('stem.rocks.start_rock_cycle_quiz_aria', "Start rock cycle quiz")),
 
               _rcQuizSafe && _rcQuizSafe.score > 0 && React.createElement("span", { className: "ml-2 text-sm font-bold text-emerald-800" }, "⭐ " + _rcQuizSafe.score + " " + __alloT('stem.rocks.correct_count_suffix', "correct")),
@@ -19344,9 +19344,9 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                   _rcQuizSafe.opts.map(function (opt, i) {
                     var isCorrect = opt === _rcQuizSafe.a;
                     var wasChosen = _rcQuizSafe.chosen === opt;
-                    var cls = !_rcQuizSafe.answered ? 'transition-colors bg-white border-slate-200 hover:border-orange-400' : isCorrect ? 'bg-emerald-100 border-emerald-600 text-emerald-800' : wasChosen ? 'bg-red-100 border-red-600 text-red-800' : 'bg-slate-50 border-slate-200 opacity-50';
+                    var cls = !_rcQuizSafe.answered ? 'transition-colors motion-reduce:transition-none bg-white border-slate-200 hover:border-orange-400' : isCorrect ? 'bg-emerald-100 border-emerald-600 text-emerald-800' : wasChosen ? 'bg-red-100 border-red-600 text-red-800' : 'bg-slate-50 border-slate-200 opacity-50';
 
-                    return React.createElement("button", { "aria-label": __alloT('stem.rocks.select_answer_label', "Select answer: ") + opt,
+                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.rocks.select_answer_label', "Select answer: ") + opt,
                       key: opt, disabled: _rcQuizSafe.answered, onClick: function () {
                         var correct = opt === _rcQuizSafe.a;
                         upd('rcQuiz', Object.assign({}, _rcQuizSafe, { answered: true, chosen: opt, chosenIdx: i, score: _rcQuizSafe.score + (correct ? 1 : 0) }));
@@ -19358,7 +19358,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                         if (typeof addToast === 'function') {
                           addToast(correct ? '✅ Correct!' : '❌ Incorrect', correct ? 'success' : 'error');
                         }
-                      }, className: "px-3 py-2 rounded-lg text-sm font-bold border-2 transition-all " + cls
+                      }, className: "px-3 py-2 rounded-lg text-sm font-bold border-2 transition-all motion-reduce:transition-none " + cls
                     }, opt);
                   })
                 ),
@@ -19374,7 +19374,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                         React.createElement("p", { className: "text-sm font-bold text-orange-800" }, "🔍 " + __alloT('stem.rocks.concept_focus_label', "Concept Focus: ") + rkVocabTerm(__alloT, _rcQuizSafe.concept)),
                         React.createElement("p", { className: "text-sm text-slate-600 mt-0.5 leading-relaxed" }, rkVocabDef(__alloT, _rcQuizSafe.concept))
                       ),
-                      !studied && React.createElement("button", {
+                      !studied && React.createElement("button", { type: 'button',
                         onClick: function() {
                           setLabToolData(function(prev) {
                             var r = Object.assign({}, (prev && prev.rocks) || {});
@@ -19423,7 +19423,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
                           if (typeof awardStemXP === 'function') awardStemXP(5, 'Concept studied: ' + _rcQuizSafe.concept);
                           if (typeof addToast === 'function') addToast('📖 Concept studied: ' + _rcQuizSafe.concept + ' (+5 RP)', 'success');
                         },
-                        className: "px-2 py-1 bg-orange-700 hover:bg-orange-800 text-white font-bold rounded text-sm shrink-0 self-start sm:self-center transition-all hover:scale-105 active:scale-[0.97]"
+                        className: "px-2 py-1 bg-orange-700 hover:bg-orange-800 text-white font-bold rounded text-sm shrink-0 self-start sm:self-center transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]"
                       }, "📖 " + __alloT('stem.rocks.study_term', "Study Term (+5 RP)"))
                     );
                   })()
@@ -19431,7 +19431,7 @@ const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? 
               )
             ),
 
-            React.createElement("button", { "aria-label": __alloT('stem.rocks.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'rc-' + Date.now(), tool: 'rockCycle', label: sel ? sel.label : t('stem.tools_menu.rock_cycle', 'Rock Cycle'), data: { ...d }, timestamp: Date.now() }]); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "mt-3 ml-auto px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all" }, "\uD83D\uDCF8 " + __alloT('stem.rocks.snapshot', "Snapshot"))
+            React.createElement("button", { type: 'button', "aria-label": __alloT('stem.rocks.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'rc-' + Date.now(), tool: 'rockCycle', label: sel ? sel.label : t('stem.tools_menu.rock_cycle', 'Rock Cycle'), data: { ...d }, timestamp: Date.now() }]); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "mt-3 ml-auto px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none" }, "\uD83D\uDCF8 " + __alloT('stem.rocks.snapshot', "Snapshot"))
 
           );
       })();

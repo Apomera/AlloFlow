@@ -7220,6 +7220,19 @@ function _activeContexts(ctx) {
     return typeof f === "function" ? f(ctx) : !!ctx[f];
   });
 }
+function _ensureAlloCommandsA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-commands-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-commands-a11y-css";
+  style.textContent = [
+    '[data-allo-command-palette="true"] :where(button, a, summary, input, select, textarea, label, [role="option"]), [data-allo-command-progress="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-allo-command-palette="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible, [data-allo-command-progress="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-allo-command-palette="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-allo-command-palette="true"] :focus-visible, [data-allo-command-progress="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-allo-command-palette="true"], [data-allo-command-palette="true"] *, [data-allo-command-progress="true"], [data-allo-command-progress="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join("\n");
+  document.head.appendChild(style);
+}
 const AlloCommandPalette = ({ ctx }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -7401,6 +7414,7 @@ const AlloCommandPalette = ({ ctx }) => {
   }, [open]);
   useEffect(() => {
     if (!open) return void 0;
+    _ensureAlloCommandsA11yCss();
     const dialog = dialogRef.current;
     const input = inputRef.current;
     if (!dialog || !input) return void 0;
@@ -7408,7 +7422,7 @@ const AlloCommandPalette = ({ ctx }) => {
       'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
     )).filter((node) => !node.hidden && node.getAttribute("aria-hidden") !== "true");
     const onDocumentKeyDown = (event) => {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -7529,7 +7543,7 @@ const AlloCommandPalette = ({ ctx }) => {
     if (result.narration) announce(result.narration, result.pending ? "info" : "success");
   }, [ctx, confirming, announce, rememberCommand, t]);
   if (!open) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 z-[12000] flex items-start justify-center pt-[14vh] px-4", role: "presentation", onClick: () => setOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-slate-900/50", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-allo-command-palette": "true", className: "fixed inset-0 z-[12000] flex items-start justify-center pt-[14vh] px-4", role: "presentation", onClick: () => setOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-slate-900/50", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(
     "div",
     {
       ref: dialogRef,
@@ -7548,7 +7562,7 @@ const AlloCommandPalette = ({ ctx }) => {
         value: query,
         onChange: (e) => setQuery(e.target.value),
         onKeyDown: (e) => {
-          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "ArrowDown") {
             e.preventDefault();
             setSel((s) => {
@@ -7639,6 +7653,7 @@ const AlloCommandProgress = ({ ctx }) => {
     setItems((previous) => previous.filter((entry) => entry && entry.progressKey !== progressKey));
   }, []);
   useEffect(() => {
+    _ensureAlloCommandsA11yCss();
     const onState = (event) => {
       const detail = event && event.detail;
       if (!detail || !detail.commandId) return;
@@ -7674,7 +7689,7 @@ const AlloCommandProgress = ({ ctx }) => {
     if (!result || !result.handled) setItems((previous) => previous.map((entry) => entry.progressKey === item.progressKey ? Object.assign({}, entry, { narration: t("cmd.failed", "That command is no longer available here."), cancellable: false }) : entry));
   }, [ctx, t]);
   if (!items.length) return null;
-  return /* @__PURE__ */ React.createElement("section", { "aria-label": t("palette.command_progress", "Command progress"), "data-help-ignore": "true", className: "fixed bottom-4 right-4 z-[11900] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 no-print" }, items.map((item) => {
+  return /* @__PURE__ */ React.createElement("section", { "data-allo-command-progress": "true", "aria-label": t("palette.command_progress", "Command progress"), "data-help-ignore": "true", className: "fixed bottom-4 right-4 z-[11900] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 no-print" }, items.map((item) => {
     const pending = item.status === "pending";
     const failed = item.status === "error";
     const cancelled = item.status === "cancelled";

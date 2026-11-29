@@ -43,6 +43,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -50,9 +52,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -100,14 +102,36 @@
         <div class="pe-control pe-source-control">
           <label for="pe-word-source">Load words</label>
           <select id="pe-word-source">
-            <optgroup label="Ready-made word sets">
-              <option value="starter:short-vowels">Short vowels with pictures</option>
-              <option value="starter:blends-digraphs">Blends and digraphs</option>
-              <option value="starter:science-math">Science and math vocabulary</option>
-              <option value="starter:academic">Academic study words</option>
-              <option value="starter:earth-space">Earth and space</option>
-              <option value="starter:civics-geography">Civics and geography</option>
-              <option value="starter:literary-craft">Story and poetry craft</option>
+            <optgroup label="Ready-made: Phonics">
+              <option value="starter:short-vowels">Short vowels with pictures, grades K-2</option>
+              <option value="starter:blends-digraphs">Blends and digraphs, grades K-2</option>
+              <option value="starter:long-vowels">Long vowels: silent e and vowel teams, grades K-2</option>
+            </optgroup>
+            <optgroup label="Ready-made: Science and math">
+              <option value="starter:science-math">Science and math vocabulary, grades 3-5</option>
+              <option value="starter:life-science">Life science, grades 5-8</option>
+              <option value="starter:matter-energy">Matter, force and energy, grades 5-8</option>
+              <option value="starter:earth-space">Earth and space, grades 3-8</option>
+              <option value="starter:math-words">Math words, grades 4-8</option>
+            </optgroup>
+            <optgroup label="Ready-made: Social studies">
+              <option value="starter:civics-geography">Civics and geography, grades 4-10</option>
+              <option value="starter:history">History words, grades 5-10</option>
+            </optgroup>
+            <optgroup label="Ready-made: English language arts">
+              <option value="starter:literary-craft">Story and poetry craft, grades 4-10</option>
+            </optgroup>
+            <optgroup label="Ready-made: Academic words">
+              <option value="starter:academic">Academic study words, grades 3-6</option>
+              <option value="starter:academic-secondary">Academic words for middle and high school, grades 6-12</option>
+              <option value="starter:direction-words">Words in test and task directions, grades 3-12</option>
+            </optgroup>
+            <optgroup label="Ready-made: English learners">
+              <option value="starter:school-words">School words for newcomers, grades 6-12</option>
+              <option value="starter:life-work">Work and everyday life words, grades 9-12</option>
+            </optgroup>
+            <optgroup label="Ready-made: Feelings">
+              <option value="starter:feelings">Feelings words, grades 2-12</option>
             </optgroup>
             <optgroup id="pe-saved-group" label="From this browser" hidden>
               <option id="pe-load-my-words" value="saved:my-words" hidden>My saved words</option>
@@ -115,6 +139,16 @@
               <option id="pe-load-ws-words" value="saved:word-sounds" hidden>Words from Word Sounds maker</option>
             </optgroup>
             <option id="pe-custom-opt" value="custom" hidden>Custom word list</option>
+          </select>
+        </div>
+        <div class="pe-control">
+          <label for="f-present-font">Presentation font</label>
+          <select id="f-present-font">
+            <option value="arial">Default Arial</option>
+            <option value="lexend">Lexend</option>
+            <option value="atkinson">Atkinson Hyperlegible</option>
+            <option value="opendyslexic">OpenDyslexic</option>
+            <option value="andika">Andika</option>
           </select>
         </div>
         <details id="pe-more" class="more pe-more">

@@ -73,6 +73,14 @@ var _pSay = function (t, key, fallback, opts) {
     return fallback;
   }
 };
+var _ensurePersonaUiA11yCss = function () {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-persona-ui-a11y-css')) return;
+  var style = document.createElement('style');
+  style.id = 'allo-persona-ui-a11y-css';
+  style.textContent = '[data-persona-ui="true"] button,[data-persona-ui="true"] a,[data-persona-ui="true"] summary,[data-persona-ui="true"] [role="button"],[data-persona-ui="true"] input,[data-persona-ui="true"] select,[data-persona-ui="true"] textarea{touch-action:manipulation}' + '[data-persona-ui="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-persona-ui="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-persona-ui="true"],[data-persona-ui="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+};
 const GoldenThreadPanel = ({
   config,
   isEditing,
@@ -81,6 +89,9 @@ const GoldenThreadPanel = ({
   const {
     t
   } = useContext(LanguageContext);
+  useEffect(() => {
+    _ensurePersonaUiA11yCss();
+  }, []);
   const [newConcept, setNewConcept] = useState('');
   const [newTerm, setNewTerm] = useState('');
   const [focusDetailsOpen, setFocusDetailsOpen] = useState(Boolean(isEditing));
@@ -157,6 +168,7 @@ const GoldenThreadPanel = ({
   };
   const totalFocusItems = concepts.length + terms.length;
   return /*#__PURE__*/React.createElement("div", {
+    "data-persona-ui": "true",
     className: "mb-4 p-3 rounded-lg bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200"
   }, /*#__PURE__*/React.createElement("div", {
     "data-golden-thread-status": "true",
@@ -232,7 +244,7 @@ const GoldenThreadPanel = ({
     maxLength: 200,
     onChange: e => setNewConcept(e.target.value),
     onKeyDown: e => {
-      if (e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) {
+      if (e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         addConcept();
       }
@@ -272,7 +284,7 @@ const GoldenThreadPanel = ({
     maxLength: 200,
     onChange: e => setNewTerm(e.target.value),
     onKeyDown: e => {
-      if (e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) {
+      if (e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         addTerm();
       }
@@ -308,6 +320,9 @@ const InteractiveBlueprintCard = React.memo(({
   const {
     t
   } = useContext(LanguageContext);
+  useEffect(() => {
+    _ensurePersonaUiA11yCss();
+  }, []);
   _usePersonaAiConfigTick();
   const aiTextUsable = _personaUiAiUsable('text');
   const [items, setItems] = useState([]);
@@ -692,6 +707,7 @@ const InteractiveBlueprintCard = React.memo(({
   };
   const readableSettingName = field => Object.prototype.hasOwnProperty.call(_settingNameMap, field) ? _settingNameMap[field] : String(field || '').replace(/([A-Z])/g, ' $1').trim();
   return /*#__PURE__*/React.createElement("div", {
+    "data-persona-ui": "true",
     "data-help-key": "blueprint_card_panel",
     className: "bg-white border-2 border-indigo-100 rounded-xl p-4 my-2 shadow-sm w-full min-w-0 max-w-2xl"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1314,7 +1330,7 @@ const InteractiveBlueprintCard = React.memo(({
     maxLength: 80,
     onChange: e => setTemplateName(e.target.value),
     onKeyDown: e => {
-      if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229) return;
+      if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
@@ -1426,6 +1442,9 @@ const HarmonyMeter = ({
   const {
     t
   } = useContext(LanguageContext);
+  useEffect(() => {
+    _ensurePersonaUiA11yCss();
+  }, []);
   const numericScore = Number(score);
   const safeScore = Number.isFinite(numericScore) ? Math.max(0, Math.min(100, Math.round(numericScore))) : 0;
   const harmonyLabel = _pSay(t, 'persona.harmony_label', 'Harmony');
@@ -1435,6 +1454,7 @@ const HarmonyMeter = ({
   const commonGroundText = _pSay(t, 'persona.common_ground', 'Common Ground Found!');
   const harmonyDescriptor = safeScore >= 80 ? commonGroundText : safeScore >= 50 ? 'Building consensus' : 'Diverging perspectives';
   return /*#__PURE__*/React.createElement("div", {
+    "data-persona-ui": "true",
     className: "w-full max-w-md mx-auto bg-white/80 backdrop-blur-sm p-2.5 rounded-xl border border-indigo-200 shadow-sm animate-in motion-reduce:animate-none slide-in-from-top-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex justify-between items-end mb-1 px-1"
@@ -1473,6 +1493,9 @@ const CharacterColumn = React.memo(({
   const {
     t
   } = useContext(LanguageContext);
+  useEffect(() => {
+    _ensurePersonaUiA11yCss();
+  }, []);
   _usePersonaAiConfigTick();
   if (!character) return /*#__PURE__*/React.createElement("div", {
     className: "flex-1 bg-slate-50/50"
@@ -1528,6 +1551,7 @@ const CharacterColumn = React.memo(({
   });
   const completedQuestCount = sortedQuests.filter(q => q.isCompleted).length;
   return /*#__PURE__*/React.createElement("div", {
+    "data-persona-ui": "true",
     className: "flex flex-col items-center text-center h-full p-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: `

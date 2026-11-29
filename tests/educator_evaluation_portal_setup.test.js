@@ -68,7 +68,8 @@ describe('the QR path is real, not a stub', () => {
 
   it('the settings card renders a QR component that waits for that generator', () => {
     expect(settings).toContain('function EvaluationPortalQr(props) {');
-    expect(settings).toContain('var makeQr = window.__alloMakeQrSvg;');
+    // 2026-11-27: SSR-safe typeof window check added around window.__alloMakeQrSvg.
+    expect(settings).toContain("var makeQr = typeof window !== 'undefined' ? window.__alloMakeQrSvg : null;");
     // The message is now translatable, so assert the state shape and the English
     // fallback separately rather than one literal that any t() wrapper breaks.
     expect(settings).toContain("setState({ status: 'error', svg: ''");
@@ -90,21 +91,23 @@ describe('the QR path is real, not a stub', () => {
   });
 
   it('does not ask a question where it meant to show progress', () => {
-    expect(settings).toContain("'Preparing QR code…'");
-    expect(settings).not.toContain("'Preparing QR code?'");
+    // 2026-11-27: strings in view_project_settings_source.jsx were wrapped in _alloS2T(..., "...").
+    expect(settings).toContain('"Preparing QR code…"');
+    expect(settings).not.toContain('Preparing QR code?');
   });
 });
 
 describe('the card says which of the two things you are about to open', () => {
   it('badges the unconnected state as the on-device workspace, not a preview', () => {
-    expect(settings).toContain("'On-device workspace · portal not connected'");
-    expect(settings).not.toContain("'Local preview available'");
+    const codeOnly = settings.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    expect(codeOnly).toContain('"On-device workspace · portal not connected"');
+    expect(codeOnly).not.toContain('Local preview available');
   });
 
   it('labels the button for what it opens', () => {
-    expect(settings).toContain("'Open Educator Evaluation'");
-    expect(settings).toContain("'Open district portal'");
-    expect(settings).not.toContain("'Open local preview'");
+    expect(settings).toContain('"Open Educator Evaluation"');
+    expect(settings).toContain('"Open district portal"');
+    expect(settings).not.toContain('Open local preview');
   });
 
   it('keeps the official-record boundary explicit for the on-device workspace', () => {
@@ -114,7 +117,7 @@ describe('the card says which of the two things you are about to open', () => {
 
   it('tells the reader where the /exec URL comes from, in the app', () => {
     expect(settings).toContain('Where does this URL come from?');
-    expect(settings).toContain('<strong>This is not a self-serve setup.</strong>');
+    expect(settings).toContain('<strong>{_alloS2T("project_settings.ui.this_is_not_a_self_serve", "This is not a self-serve setup.")}</strong>');
     expect(settings).toContain('Who has access: users in your domain');
     expect(settings).toContain('apps_script/educator_evaluation/README.md');
   });

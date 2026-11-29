@@ -199,8 +199,34 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-ws-header {
   border-bottom: 0.6mm solid #000000; padding-bottom: 3mm; margin-bottom: 4mm;
 }
+.pc-ws-title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2mm 4mm; }
 .pc-ws-title { margin: 0 0 2.5mm; font-size: 18pt; font-weight: 700; color: #000000; }
+.pc-ws-form-badge {
+  display: inline-block; padding: 0.6mm 2.8mm; border: 0.5mm solid #000000; border-radius: 1.5mm;
+  font-size: 10pt; font-weight: 700; color: #000000; background: #ffffff;
+}
 .pc-ws-subtitle { margin: -1mm 0 2.5mm; font-size: 10.5pt; color: #000000; font-style: italic; }
+.pc-ws-bilingual-box, .pc-ws-family-note {
+  margin: 3mm 0 4mm; padding: 2.5mm 3.5mm; border: 0.45mm solid #000000; border-radius: 1.5mm;
+  background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid;
+}
+.pc-ws-bilingual-box[dir="rtl"], .pc-ws-family-note[dir="rtl"] { text-align: right; }
+.pc-ws-bilingual-head { margin: 0 0 1mm; font-size: 9.5pt; font-weight: 700; color: #000000; }
+.pc-ws-bilingual-text { margin: 0; font-size: 10pt; line-height: 1.45; color: #000000; }
+.pc-ws-family-note { margin-top: 5mm; border-style: dashed; }
+.pc-ws-self-reflect {
+  margin: 4.5mm 0 3mm; padding: 2.8mm 3.5mm; border: 0.45mm solid #000000; border-radius: 1.5mm;
+  background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid;
+}
+.pc-ws-self-reflect-head { margin: 0 0 1.8mm; font-size: 10.5pt; font-weight: 700; color: #000000; }
+.pc-ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 2mm 5mm; font-size: 10pt; color: #000000; margin-bottom: 2.2mm; }
+.pc-ws-self-reflect-prompt { margin: 0 0 1mm; font-size: 9.5pt; font-weight: 700; color: #000000; }
+.pc-ws-self-reflect-line { height: 7mm; border-bottom: 0.45mm solid #000000; }
+.pc-font-arial { font-family: Arial, Helvetica, sans-serif; }
+.pc-font-lexend { font-family: Lexend, "Atkinson Hyperlegible", Verdana, sans-serif; }
+.pc-font-atkinson { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; }
+.pc-font-opendyslexic { font-family: OpenDyslexic, "Comic Sans MS", Arial, sans-serif; }
+.pc-font-andika { font-family: Andika, Verdana, sans-serif; }
 .pc-ws-meta {
   display: flex; flex-wrap: wrap; gap: 3mm 10mm; font-size: 11.5pt; font-weight: 600; color: #000000;
 }
@@ -232,6 +258,24 @@ body.pc-on > :not(.pc) { display: none !important; }
 }
 .pc-ws-box + .pc-ws-box { margin-left: -0.55mm; }
 .pc-ws-box-span-2 { width: 24mm; }
+.pc-ws-box-span-3 { width: 36mm; }
+.pc-ws-box-span-4 { width: 48mm; }
+.pc-ws-map-cell { display: inline-flex; flex-direction: column; align-items: center; gap: 1mm; }
+.pc-ws-map-cell + .pc-ws-map-cell { margin-left: -0.55mm; }
+.pc-ws-map-cue { font-size: 9pt; font-weight: 700; color: #000000; line-height: 1.1; }
+.pc-ws-sm-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 3mm; margin-top: 2mm; }
+.pc-ws-sm-slot { display: inline-flex; align-items: center; gap: 1.5mm; font-size: 11pt; font-weight: 700; color: #000000; }
+.pc-ws-sm-slot-box { display: inline-block; width: 10mm; height: 10mm; border: 0.5mm solid #000000; border-radius: 1.5mm; background: #ffffff; }
+.pc-ws-sm-choices { display: flex; flex-wrap: wrap; gap: 3mm; list-style: none; margin: 2.5mm 0 0; padding: 0; }
+.pc-ws-sm-choice {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 1.5mm; min-width: 22mm;
+  padding: 2mm 2.5mm; border: 0.45mm solid #000000; border-radius: 1.5mm; background: #ffffff; color: #000000;
+  font-size: 11pt; font-weight: 700; break-inside: avoid; page-break-inside: avoid;
+}
+.pc-ws-sm-num-box {
+  display: inline-flex; align-items: center; justify-content: center; width: 8mm; height: 7mm;
+  border: 0.45mm solid #000000; border-radius: 1mm; background: #ffffff;
+}
 .pc-ws-bank {
   display: flex; flex-wrap: wrap; align-items: center; gap: 2mm; margin-top: 2mm;
   font-size: 10pt; color: #000000;
@@ -316,6 +360,7 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-ws-passage p { margin: 0 0 1.5mm; }
 .pc-ws-passage p:last-child { margin-bottom: 0; }
 .pc-ws-key { break-before: page; page-break-before: always; margin-top: 6mm; padding-top: 3mm; border-top: 0.6mm solid #000000; }
+.pc-ws-read-aloud { break-before: page; page-break-before: always; margin-top: 6mm; padding-top: 3mm; border-top: 0.6mm solid #000000; }
 .pc-ws-key-banner {
   margin: 0 0 3mm; padding: 2mm 3mm; border: 0.55mm solid #000000; font-size: 11.5pt; font-weight: 700; color: #000000; background: #ffffff;
 }
@@ -424,6 +469,9 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-density-compact .pc-ws-word { font-size: 13.5pt; }
 .pc-density-compact .pc-ws-pic { width: 13mm; height: 13mm; }
 .pc-density-compact .pc-ws-box { width: 9.5mm; height: 9.5mm; }
+.pc-density-compact .pc-ws-box-span-2 { width: 19mm; }
+.pc-density-compact .pc-ws-box-span-3 { width: 28.5mm; }
+.pc-density-compact .pc-ws-box-span-4 { width: 38mm; }
 .pc-density-compact .pc-ws-tile { min-width: 7.5mm; height: 8mm; font-size: 12.5pt; }
 .pc-density-compact .pc-ws-choice, .pc-density-compact .pc-ws-bubble { font-size: 10.5pt; padding: 0.8mm 2.8mm; }
 .pc-density-compact .pc-ws-line { height: 7mm; margin-top: 1.2mm; }
@@ -450,6 +498,9 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-density-primary .pc-ws-word { font-size: 20pt; }
 .pc-density-primary .pc-ws-pic { width: 22mm; height: 22mm; }
 .pc-density-primary .pc-ws-box { width: 15mm; height: 15mm; }
+.pc-density-primary .pc-ws-box-span-2 { width: 30mm; }
+.pc-density-primary .pc-ws-box-span-3 { width: 45mm; }
+.pc-density-primary .pc-ws-box-span-4 { width: 60mm; }
 .pc-density-primary .pc-ws-missing { font-size: 24pt; }
 .pc-density-primary .pc-ws-blank { min-width: 12mm; height: 13mm; }
 .pc-density-primary .pc-ws-tile { min-width: 12mm; height: 13mm; font-size: 19pt; }
@@ -506,13 +557,13 @@ body.pc-on > :not(.pc) { display: none !important; }
   .pc-sheet { width: 100%; max-width: none; height: 252mm; aspect-ratio: auto; margin: 0; box-shadow: none; break-after: page; page-break-after: always; }
   .pc-sheet.pc-list { height: auto; min-height: 0; overflow: visible; padding: 2mm 0 0; }
   .pc-sheet.pc-ws-sheet { height: auto; min-height: 0; overflow: visible; padding: 2mm 0 0; break-after: auto; page-break-after: auto; }
-  .pc-ws-key { break-before: page; page-break-before: always; margin-top: 0; border-top: none; }
+  .pc-ws-key, .pc-ws-read-aloud { break-before: page; page-break-before: always; margin-top: 0; border-top: none; }
   .pc-sheet:last-child { break-after: auto; page-break-after: auto; }
 }
 
 @media (forced-colors: active) {
   .pc-sheet { border: 1px solid CanvasText; }
-  .pc-audio-stage, .pc-audio-controls, .pc-audio-item, .pc-cust-group, .pc-cust-sec-card, .pc-cust-item-row, .pc-cust-chip { border: 2px solid CanvasText; }
+  .pc-audio-stage, .pc-audio-controls, .pc-audio-item, .pc-audio-ceiling, .pc-cust-group, .pc-cust-sec-card, .pc-cust-item-row, .pc-cust-chip { border: 2px solid CanvasText; }
   .pc-audio-item.is-active { border-color: Highlight; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -568,6 +619,8 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-audio-score-pill { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--note); border: 1px solid var(--line-strong); color: var(--ink); font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pc-audio-score-btn { min-height: 2.75rem; }
 .pc-audio-score-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pc-audio-ceiling { margin: 0; padding: 0.6rem 0.85rem; border-radius: 8px; background: var(--note, #ffffff); border: 1.5px solid var(--accent, #000000); border-left: 4px solid var(--accent, #000000); color: var(--ink, #000000); font-weight: 600; font-size: 0.92rem; }
+.pc-audio-ceiling[hidden] { display: none; }
 
 /* Printable monochrome CTOPP-style teacher scoring sheet (shown only on print) */
 .pc-score-sheet { display: none; font: 11pt/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }

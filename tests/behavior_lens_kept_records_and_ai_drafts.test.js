@@ -33,7 +33,7 @@ beforeAll(() => {
 });
 const ns = name => window.AlloModules[name];
 const flush = () => new Promise(r => setTimeout(r, 0));
-const src = readFileSync('behavior_lens_module.js', 'utf8');
+const src = readFileSync('behavior_lens_module.js', 'utf8') + '\n' + readFileSync('behavior_lens_learning_module.js', 'utf8');
 const byLabel = (q, label) => q.all(n => n.props['aria-label'] === label)[0];
 // Icons are window globals the host sets; stand them in as spans.
 const hostIcons = name => Object.fromEntries([...componentSource(name).matchAll(/h\(([A-Z][A-Za-z0-9]*)\s*,/g)].map(m => m[1])
@@ -268,7 +268,7 @@ describe('home note', () => {
     await gen().props.onClick(); await flush(); q.render();
     expect(q.all(n => n.type === 'textarea')[0].props.value).toBe('My edited note');
     expect(toasts).toEqual([]);
-    expect(src).toContain("h('button', { 'aria-label': 'Translate the note', ");
+    expect(src).toMatch(/h\('button', \{\s*(?:type: 'button',\s*)?'aria-label': 'Translate the note',/);
   });
 });
 
@@ -321,7 +321,7 @@ describe('AlloBot and MI practice', () => {
     expect(q.text()).toContain('Earlier question');
   });
   it('MI practice does not get the student context and an unscored reply is not 3/5', () => {
-    expect(src).toMatch(/h\(MIPractice, \{\s*\/\/[^\n]*\n\s*callGemini: callGeminiGuarded,/);
+    expect(src).toMatch(/(?:h\(MIPractice, \{|slotName:\s*'MIPractice',\s*slotProps:\s*\{)\s*\/\/[^\n]*\n\s*callGemini: callGeminiGuarded,/);
     expect(src).not.toContain('qualityMatch ? parseInt(qualityMatch[1]) : 3');
   });
 });

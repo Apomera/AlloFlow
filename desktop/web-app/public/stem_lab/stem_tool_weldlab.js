@@ -264,7 +264,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       '[data-weld-view] :is(button,[role="tab"],[role="radio"],[role="button"],input[type="range"],select,summary,a), [data-stem-tool-shell="weldLab"] :is(button,[role="tab"],[role="radio"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
       '[data-weld-view] :is(button,[role="tab"],[role="radio"],[role="button"],input,select,textarea,summary,a):focus-visible, [data-stem-tool-shell="weldLab"] :is(button,[role="tab"],[role="radio"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }',
       '@media (forced-colors: active) { [data-weld-view] :is(button,[role="tab"],[role="radio"],[role="button"],input,select,textarea,summary,a):focus-visible, [data-stem-tool-shell="weldLab"] :is(button,[role="tab"],[role="radio"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-      '@media (prefers-reduced-motion: reduce) { [data-weld-view] *, [data-stem-tool-shell="weldLab"] * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }'
+      '@media (prefers-reduced-motion: reduce) { [data-weld-view] *, [data-stem-tool-shell="weldLab"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -7784,7 +7784,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var vis = !!badges[m];
           var grad = cardGradient(c.color);
           return h('li', { key: m },
-            h('button', {
+            h('button', { type: 'button',
               onClick: function () { goto(m); },
               'aria-label': vis ? __alloFill(__alloT('stem.weldlab.path_module_explored_aria', '{value1} (explored)'), { value1: c.title }) : c.title,
               className: 'w-full h-full text-left rounded-xl border border-slate-300 bg-white hover:bg-orange-50 overflow-hidden transition-colors focus:outline-none focus:ring-4 ring-orange-500/40',
@@ -7870,7 +7870,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     u.mods.map(renderPathModule)
                   ),
                   h('div', { className: 'mt-3 flex justify-end' },
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function () { goto(target); },
                       className: 'px-3 py-1.5 rounded-lg text-xs font-bold focus:outline-none focus:ring-4 ring-orange-500/40 transition-colors ' + (isCurrent ? 'bg-orange-700 text-white hover:bg-orange-800' : 'bg-white text-orange-800 border border-orange-300 hover:bg-orange-50')
                     }, ctaText, ' →')
@@ -7885,7 +7885,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var visited = !!badges[c.id];
           var notReady = !c.ready;
           var cardGrad = cardGradient(c.color);
-          return h('button', {
+          return h('button', { type: 'button',
             key: c.id,
             onClick: function() {
               if (notReady) {
@@ -8019,7 +8019,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             h('div', { className: 'grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3' },
               tiles.map(function (tile) {
-                return h('button', { key: tile.key, onClick: function () { goto(tile.id); }, 'data-weld-portfolio-tile': tile.key,
+                return h('button', { type: 'button', key: tile.key, onClick: function () { goto(tile.id); }, 'data-weld-portfolio-tile': tile.key,
                   className: 'text-left bg-white rounded-xl border border-slate-300 p-3 hover:border-orange-500 focus:outline-none focus:ring-4 ring-orange-500/40 transition-colors flex flex-col' },
                   h('span', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, tile.title),
                   tile.visual,
@@ -8153,7 +8153,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('span', { className: 'font-bold text-slate-800' }, __alloT('stem.weldlab.try_next', '→ Try next: ')),
                   h('span', null, nextLabel)
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () { goto(nextBadgeId); },
                   className: 'px-3 py-1.5 rounded-lg bg-orange-700 text-white text-xs font-bold hover:bg-orange-800 focus:outline-none focus:ring-4 ring-orange-500/40 transition'
                 }, __alloT('stem.weldlab.open', 'Open →'))
@@ -8178,7 +8178,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               var ts = new Date(catalog[k].lastFoundAt || catalog[k].firstFoundAt).getTime();
               if (ts > mostRecentTs) { mostRecentTs = ts; mostRecentKey = k; }
             });
-            return h('button', {
+            return h('button', { type: 'button',
               onClick: function () { goto('defectCatalog'); },
               'aria-label': __alloFill(__alloT('stem.weldlab.catalog_tile_aria_r2', "Open Welder's Defect Catalog. {value1} of {value2} defect types found."), { value1: foundDefectTypes, value2: totalDefectTypes }),
               className: 'w-full mb-5 rounded-2xl border-2 border-orange-400 shadow-md text-left transition hover:shadow-xl hover:-translate-y-0.5 focus:outline-none focus:ring-4 ring-orange-500/40 weldlab-card-lift overflow-hidden',
@@ -8224,7 +8224,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.path_mode_aria', 'How to show the modules'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap items-center gap-2 mb-4' },
             [['path', '🧭', __alloT('stem.weldlab.path_mode_path', 'Learning path')], ['all', '🗂️', __alloT('stem.weldlab.path_mode_all', 'All modules')]].map(function (o) {
               var sel = menuMode === o[0];
-              return h('button', {
+              return h('button', { type: 'button',
                 key: o[0], role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                 onClick: function () { setMenuMode(o[0]); },
                 className: 'px-4 py-2 rounded-xl text-sm font-bold border-2 transition-colors focus:outline-none focus:ring-4 ring-orange-500/40 ' +
@@ -8624,7 +8624,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { onKeyDown: radioGroupKeys, 'role': 'radiogroup', 'aria-label': __alloT('stem.weldlab.welding_process_2', 'Welding process'), className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
                 ['mig','tig','stick','oxy'].map(function(p) {
                   var sel = (P === p);
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: p,
                     onClick: function() { setP(p); announce(__alloFill(__alloT('stem.weldlab.sr_selected', 'Selected {value1}'), { value1: processInfo[p].label })); },
                     role: 'radio',
@@ -10397,7 +10397,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 { id: 'helmet', label: __alloT('stem.weldlab.helmet_pov', 'Helmet POV'), icon: '🥽', sub: __alloT('stem.weldlab.arc_view_helmet_sub', 'first-person') }
               ].map(function (m) {
                 var sel = (beadView === m.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: m.id,
                   role: 'tab', id: 'weld-bead-view-tab-' + m.id, 'aria-controls': 'weld-bead-view-panel', tabIndex: sel ? 0 : -1,
                   'aria-selected': sel ? 'true' : 'false',
@@ -10424,7 +10424,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   { id: true, label: __alloT('stem.weldlab.arc_mode_hand', 'Hands-on torch'), icon: '✋' }
                 ].map(function (o) {
                   var sel = handsOn === o.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: String(o.id),
                     role: 'radio',
                     'aria-checked': sel ? 'true' : 'false',
@@ -10564,7 +10564,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       { id: 'edge',   label: __alloT('stem.weldlab.edge', 'Edge'),   icon: '∥',    desc: __alloT('stem.weldlab.stacked_edge', 'Stacked edge') }
                     ].map(function (j) {
                       var sel = (jointType === j.id);
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: j.id,
                         onClick: function () { setJointType(j.id); announce(__alloFill(__alloT('stem.weldlab.sr_joint', 'Joint: {value1} ({value2})'), { value1: j.label, value2: j.desc })); },
                         role: 'radio',
@@ -10588,7 +10588,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       { id: '4G', label: '4G/4F', icon: '⬜̲', desc: __alloT('stem.weldlab.overhead_gravity_fights_you', 'Overhead — gravity fights you') }
                     ].map(function (p) {
                       var sel = (weldPosition === p.id);
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: p.id,
                         onClick: function () { setWeldPosition(p.id); announce(__alloFill(__alloT('stem.weldlab.sr_position', 'Position: {value1} ({value2})'), { value1: p.label, value2: p.desc })); },
                         role: 'radio',
@@ -10668,7 +10668,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   ['mig', 'tig', 'stick', 'oxy'].map(function (p) {
                     var sel = (P === p);
                     var lbl = p === 'mig' ? 'MIG' : p === 'tig' ? 'TIG' : p === 'stick' ? 'Stick' : 'Oxy';
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: p,
                       onClick: function () { setP(p); announce(__alloFill(__alloT('stem.weldlab.sr_process', 'Process: {value1}'), { value1: lbl })); },
                       role: 'radio',
@@ -10683,7 +10683,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { onKeyDown: radioGroupKeys, 'role': 'radiogroup', 'aria-label': __alloT('stem.weldlab.base_metal', 'Base metal'), className: 'space-y-1.5' },
                   Object.keys(MATERIAL).map(function (mk) {
                     var sel = (M === mk);
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: mk,
                       onClick: function () { setM(mk); announce(__alloFill(__alloT('stem.weldlab.sr_material', 'Material: {value1}'), { value1: MATERIAL[mk].name })); },
                       role: 'radio',
@@ -10699,7 +10699,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   [0.075, 0.125, 0.1875, 0.25, 0.375, 0.5].map(function (t) {
                     var sel = (TH === t);
                     var lbl = thLabel(t);
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t,
                       onClick: function () { setTH(t); announce(__alloFill(__alloT('stem.weldlab.sr_thickness', 'Thickness {value1}'), { value1: lbl })); },
                       role: 'radio',
@@ -10936,7 +10936,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 ARC_MISSIONS.map(function (m, i) {
                   var sel = i === missionIdx;
                   var done = !!(missions[m.id] && missions[m.id].done);
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: m.id, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                     onClick: function () { selectMission(i); },
                     className: 'text-left ' + radioCls(sel) + ' flex items-center gap-2',
@@ -10970,7 +10970,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('div', { onKeyDown: radioGroupKeys, role: 'radiogroup', 'aria-label': mText.ask, className: 'grid grid-cols-1 sm:grid-cols-3 gap-2' },
                     mission.outcomes.map(function (code, i) {
                       var sel = mState.pred === i;
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: code, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                         disabled: predDisabled, 'aria-disabled': predDisabled ? 'true' : 'false',
                         onClick: function () { choosePrediction(i); },
@@ -13839,7 +13839,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             lines,
             isDefect && defectCard(DEFECT_INFO[fbMark.type], 'card'),
             h('div', { className: 'flex flex-wrap items-center gap-2' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: focusSurface,
                 className: 'px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900 focus:outline-none focus:ring-4 ring-slate-500/40'
               }, __alloT('stem.weldlab.dh2_back_to_weld', '↩ Back to the weld')),
@@ -13866,7 +13866,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { onKeyDown: radioGroupKeys, role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.dh2_cls_group', 'Classify the selected spot'), className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
               DH2_CLASS_IDS.map(function (cid) {
                 var inf = dh2ClassInfo(cid), sel = clsPick === cid;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: cid, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                   onClick: function () { setClsPick(cid); },
                   className: 'p-2 rounded-lg text-left text-xs font-bold flex items-center gap-1.5 focus:outline-none focus:ring-4 ring-orange-500/40 ' +
@@ -13875,12 +13875,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               })
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { if (clsPick) dispatch({ type: 'classify', cls: clsPick }); },
                 'aria-disabled': clsPick ? 'false' : 'true',
                 className: 'px-4 py-2 rounded-lg text-sm font-bold focus:outline-none focus:ring-4 ring-orange-500/40 ' + (clsPick ? 'bg-orange-700 text-white hover:bg-orange-800' : 'bg-slate-200 text-slate-700 cursor-not-allowed')
               }, __alloT('stem.weldlab.dh2_cls_confirm', 'Confirm classification')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { dispatch({ type: 'cancel' }); focusSurface(); },
                 className: 'px-3 py-2 rounded-lg text-sm font-bold bg-white text-slate-800 border-2 border-slate-400 hover:bg-slate-100 focus:outline-none focus:ring-4 ring-slate-500/40'
               }, __alloT('stem.weldlab.dh2_cls_cancel', 'Cancel'))
@@ -13891,7 +13891,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           return h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 space-y-3' },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
               h('h2', { className: 'text-base font-black text-slate-800' }, __alloT('stem.weldlab.dh2_etch_h', '✂️ Cut & etch cross-section')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { setEtchOn(!etchOn); },
                 'aria-pressed': etchOn ? 'true' : 'false',
                 className: 'px-3 py-1.5 rounded-lg text-xs font-bold focus:outline-none focus:ring-4 ring-fuchsia-500/40 ' + (etchOn ? 'bg-fuchsia-800 text-white border-2 border-fuchsia-950' : 'bg-white text-fuchsia-900 border-2 border-fuchsia-700')
@@ -13939,7 +13939,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   min: 0.02, max: 0.98, step: 0.01, value: cutPos, onChange: setCutPos,
                   hint: __alloT('stem.weldlab.dh2_cut_pos_hint', 'The dashed line on the weld shows where the saw will cut.')
                 }),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () {
                     if (cutsLeft > 0 && !hunt.revealed) {
                       if (cutForecast) {
@@ -13972,7 +13972,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               hunt.cuts.length > 0 && h('div', { onKeyDown: radioGroupKeys, role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.dh2_cut_pick', 'Choose a section to view'), className: 'flex flex-wrap gap-2' },
                 hunt.cuts.map(function (cu, i) {
                   var sel = hunt.activeCut === i;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: i, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                     onClick: function () { dispatch({ type: 'selectCut', i: i }); },
                     className: 'px-3 py-1.5 rounded-lg text-xs font-bold focus:outline-none focus:ring-4 ring-fuchsia-500/40 ' + (sel ? 'bg-fuchsia-800 text-white border-4 border-fuchsia-950' : 'bg-white text-fuchsia-900 border-2 border-fuchsia-700')
@@ -13989,7 +13989,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 sectFeats.map(function (m, i) {
                   var pk = hunt.picks[m.id];
                   return h('li', { key: m.id },
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function () { dispatch({ type: 'probeFeature', id: m.id }); },
                       className: 'w-full text-left px-3 py-2 rounded-lg text-xs border-2 focus:outline-none focus:ring-4 ring-fuchsia-500/40 ' + (pk ? 'bg-slate-50 text-slate-800 border-slate-300' : 'bg-white text-slate-900 border-fuchsia-700 hover:bg-fuchsia-50')
                     },
@@ -14123,7 +14123,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { onKeyDown: radioGroupKeys, 'role': 'radiogroup', 'data-arrow-select': 'false', 'aria-label': __alloT('stem.weldlab.select_sample_to_inspect', 'Select sample to inspect'), className: 'grid grid-cols-1 md:grid-cols-3 gap-2' },
                 DEFECT_SAMPLES.map(function (s, i) {
                   var sel = (sIdx === i);
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: s.id, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                     onClick: function () { if (!sel) switchSample(i); },
                     className: 'p-2 rounded-lg text-xs font-bold text-left transition-all focus:outline-none focus:ring-2 ring-orange-500/40 ' +
@@ -14166,15 +14166,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { className: 'flex-1 min-w-[220px] space-y-2' },
                   h('p', { id: 'dh2-readout', 'aria-live': 'polite', className: 'text-sm text-slate-100' }, readout),
                   h('div', { className: 'flex flex-wrap items-center gap-2' },
-                    h('button', { onClick: function () { moveReticle(-0.02, 0); }, 'aria-label': __alloT('stem.weldlab.dh2_mv_left', 'Move the reticle toward the start'), className: navBtn }, '◀'),
-                    h('button', { onClick: function () { moveReticle(0.02, 0); }, 'aria-label': __alloT('stem.weldlab.dh2_mv_right', 'Move the reticle toward the end'), className: navBtn }, '▶'),
-                    h('button', { onClick: function () { moveReticle(0, -0.25); }, 'aria-label': __alloT('stem.weldlab.dh2_mv_up', 'Move the reticle up'), className: navBtn }, '▲'),
-                    h('button', { onClick: function () { moveReticle(0, 0.25); }, 'aria-label': __alloT('stem.weldlab.dh2_mv_down', 'Move the reticle down'), className: navBtn }, '▼'),
-                    h('button', {
+                    h('button', { type: 'button', onClick: function () { moveReticle(-0.02, 0); }, 'aria-label': __alloT('stem.weldlab.dh2_mv_left', 'Move the reticle toward the start'), className: navBtn }, '◀'),
+                    h('button', { type: 'button', onClick: function () { moveReticle(0.02, 0); }, 'aria-label': __alloT('stem.weldlab.dh2_mv_right', 'Move the reticle toward the end'), className: navBtn }, '▶'),
+                    h('button', { type: 'button', onClick: function () { moveReticle(0, -0.25); }, 'aria-label': __alloT('stem.weldlab.dh2_mv_up', 'Move the reticle up'), className: navBtn }, '▲'),
+                    h('button', { type: 'button', onClick: function () { moveReticle(0, 0.25); }, 'aria-label': __alloT('stem.weldlab.dh2_mv_down', 'Move the reticle down'), className: navBtn }, '▼'),
+                    h('button', { type: 'button',
                       onClick: probeAtReticle,
                       className: 'px-3 py-2 rounded-lg bg-orange-700 text-white text-xs font-bold border-2 border-orange-900 hover:bg-orange-800 focus:outline-none focus:ring-4 ring-orange-400/50'
                     }, __alloT('stem.weldlab.dh2_inspect_here', '🔎 Inspect under the reticle')),
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function () { setLoupeOn(!loupeOn); }, 'aria-pressed': loupeOn ? 'true' : 'false',
                       className: 'px-3 py-2 rounded-lg text-xs font-bold focus:outline-none focus:ring-4 ring-orange-400/50 ' + (loupeOn ? 'bg-slate-100 text-slate-900 border-2 border-white' : 'bg-slate-700 text-white border-2 border-slate-500')
                     }, __alloT('stem.weldlab.dh2_loupe', '🔍 Loupe'))
@@ -14200,7 +14200,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h(StatCard, { label: __alloT('stem.weldlab.dh2_stat_loc', 'Location score'), value: score.loc + '%',
                 color: score.loc >= 80 ? 'text-emerald-700' : score.loc >= 60 ? 'text-amber-700' : 'text-rose-700',
                 unit: __alloFill(__alloT('stem.weldlab.dh2_stat_falsereads', 'false reads: {value1} (5 points each)'), { value1: score.falseReads }) }),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { dispatch({ type: hunt.revealed ? 'reset' : 'reveal' }); if (hunt.revealed) announce(__alloT('stem.weldlab.sr_reset_sample', 'Reset sample')); },
                 className: 'rounded-xl shadow border-2 font-bold text-sm transition focus:outline-none focus:ring-4 ring-orange-500/40 p-3 ' +
                   (hunt.revealed ? 'bg-slate-200 text-slate-800 border-slate-400 hover:bg-slate-300' : 'bg-orange-700 text-white border-orange-800 hover:bg-orange-800')
@@ -14209,9 +14209,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             renderLog(),
             renderEvidenceReview(),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { goto('defectDiagnose'); }, className: 'px-4 py-2 rounded-xl bg-rose-700 text-white font-bold text-sm hover:bg-rose-800 focus:outline-none focus:ring-4 ring-rose-500/40' }, __alloT('stem.weldlab.dh2_go_diagnose', '🔬 Diagnose the causes →')),
-              h('button', { onClick: function () { goto('defectCatalog'); }, className: 'px-4 py-2 rounded-xl bg-slate-700 text-white font-bold text-sm hover:bg-slate-800 focus:outline-none focus:ring-4 ring-slate-500/40' }, __alloT('stem.weldlab.dh2_go_catalog', '📔 Your defect catalog →')),
-              h('button', { onClick: function () { goto('beadLab'); }, className: 'px-4 py-2 rounded-xl bg-white text-slate-800 border-2 border-slate-400 font-bold text-sm hover:bg-slate-100 focus:outline-none focus:ring-4 ring-slate-500/40' }, __alloT('stem.weldlab.dh2_go_bead', '🔥 Make these defects in the Bead Lab →'))
+              h('button', { type: 'button', onClick: function () { goto('defectDiagnose'); }, className: 'px-4 py-2 rounded-xl bg-rose-700 text-white font-bold text-sm hover:bg-rose-800 focus:outline-none focus:ring-4 ring-rose-500/40' }, __alloT('stem.weldlab.dh2_go_diagnose', '🔬 Diagnose the causes →')),
+              h('button', { type: 'button', onClick: function () { goto('defectCatalog'); }, className: 'px-4 py-2 rounded-xl bg-slate-700 text-white font-bold text-sm hover:bg-slate-800 focus:outline-none focus:ring-4 ring-slate-500/40' }, __alloT('stem.weldlab.dh2_go_catalog', '📔 Your defect catalog →')),
+              h('button', { type: 'button', onClick: function () { goto('beadLab'); }, className: 'px-4 py-2 rounded-xl bg-white text-slate-800 border-2 border-slate-400 font-bold text-sm hover:bg-slate-100 focus:outline-none focus:ring-4 ring-slate-500/40' }, __alloT('stem.weldlab.dh2_go_bead', '🔥 Make these defects in the Bead Lab →'))
             ),
             h(TeacherNotes, {
               standards: ['HS-ETS1-3 (Engineering tradeoffs)', 'AWS QC1 / CWI Part A (Visual inspection)', 'AWS A3.0 (Standard welding terms)', 'CTE Manufacturing 5.3 (Quality control)'],
@@ -15141,7 +15141,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 else if (isRight) cls += 'bg-emerald-100 text-emerald-900 border-4 border-emerald-600';
                 else if (isPick) cls += 'bg-rose-100 text-rose-900 border-2 border-dashed border-rose-600';
                 else cls += 'bg-slate-50 text-slate-700 border-2 border-slate-200';
-                return h('button', {
+                return h('button', { type: 'button',
                   key: pid, role: 'radio', 'aria-checked': isPick ? 'true' : 'false', 'aria-disabled': answered ? 'true' : 'false',
                   onClick: function () {
                     if (answered) return;
@@ -15166,7 +15166,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('p', { className: 'text-slate-800' }, gt.why),
               !ok && gt.whyNot[row.opts[pick]] && h('p', { className: 'text-slate-800' },
                 h('span', { className: 'font-bold' }, __alloFill(__alloT('stem.weldlab.proc2_g_whynot', 'Why not {value1}?'), { value1: PT[row.opts[pick]].name })), ' ', gt.whyNot[row.opts[pick]]),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { loadJob(row.job, gt.job); },
                 className: 'mt-1 px-3 py-1.5 rounded-lg bg-white border-2 border-emerald-600 text-emerald-900 text-xs font-bold hover:bg-emerald-100 transition-colors'
               }, __alloT('stem.weldlab.proc2_g_load', 'Check it in the Job Matcher →'))
@@ -15202,7 +15202,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var on = sel === pk;
                   var badge = cheapest.indexOf(pk) !== -1 ? __alloT('stem.weldlab.proc2_badge_cheap', 'Lowest equipment cost')
                     : (slowest.indexOf(pk) !== -1 ? __alloT('stem.weldlab.proc2_badge_slow', 'Slowest') : null);
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: pk, role: 'radio', 'aria-checked': on ? 'true' : 'false',
                     onClick: function () { if (pk === reference && pk !== sel) referenceState[1](sel); setSel(pk); setHl(0); announce(p.name); },
                     className: 'text-left flex flex-col bg-white rounded-2xl shadow overflow-hidden transition-all focus:outline-none focus:ring-4 ring-orange-500/40 ' +
@@ -15240,7 +15240,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     parts.map(function (t, i) {
                       var on = hl === i + 1;
                       return h('li', { key: i },
-                        h('button', {
+                        h('button', { type: 'button',
                           'aria-pressed': on ? 'true' : 'false',
                           onClick: function () { setHl(on ? 0 : i + 1); },
                           className: 'w-full text-left flex items-start gap-2 px-2 py-1 rounded-lg text-xs transition-colors focus:outline-none focus:ring-2 ring-orange-500/40 ' + (on ? 'border-2 border-orange-600 bg-orange-50 text-slate-900 font-bold' : 'border border-transparent hover:border-slate-300 text-slate-800')
@@ -15278,8 +15278,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('div', { className: 'text-xs font-bold uppercase tracking-wider text-blue-900 mb-1' }, __alloT('stem.weldlab.real_world_example', 'Real-world example')),
                     h('div', { className: 'text-sm text-slate-800 italic' }, P.example)),
                   h('div', { className: 'flex flex-wrap gap-2' },
-                    sel !== 'spot' && sel !== 'fcawg' && sel !== 'fcaws' && h('button', { onClick: function () { goto('beadLab'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_bead', 'Run this process in the Bead Lab →')),
-                    sel !== 'spot' && h('button', { onClick: function () { goto('consumables'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_cons', 'Its electrodes, wires and gases →')))
+                    sel !== 'spot' && sel !== 'fcawg' && sel !== 'fcaws' && h('button', { type: 'button', onClick: function () { goto('beadLab'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_bead', 'Run this process in the Bead Lab →')),
+                    sel !== 'spot' && h('button', { type: 'button', onClick: function () { goto('consumables'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_cons', 'Its electrodes, wires and gases →')))
                 )
               )
             ),
@@ -15302,7 +15302,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('span', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, __alloT('stem.weldlab.proc2_presets', 'Try a job:')),
                 PROC2_PRESETS.map(function (pr) {
-                  return h('button', { key: pr.id, onClick: function () { loadJob(pr.job, presetLabels[pr.id]); }, className: 'px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-xs font-bold hover:border-orange-600 transition-colors focus:outline-none focus:ring-2 ring-orange-500/40' }, presetLabels[pr.id]);
+                  return h('button', { type: 'button', key: pr.id, onClick: function () { loadJob(pr.job, presetLabels[pr.id]); }, className: 'px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-xs font-bold hover:border-orange-600 transition-colors focus:outline-none focus:ring-2 ring-orange-500/40' }, presetLabels[pr.id]);
                 })),
               h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
                 PROC2_FACTOR_KEYS.map(function (f) {
@@ -15311,7 +15311,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('div', { role: 'radiogroup', 'aria-label': MT.factors[f], onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-1' },
                       PROC2_FACTORS[f].map(function (v) {
                         var on = job[f] === v;
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: v, role: 'radio', 'aria-checked': on ? 'true' : 'false',
                           onClick: function () { setFactor(f, v); },
                           className: 'px-2 py-1 rounded-md text-xs font-bold transition-colors focus:outline-none focus:ring-2 ring-orange-500/40 ' + (on ? 'bg-orange-700 text-white border-2 border-orange-900' : 'bg-white text-slate-800 border border-slate-300 hover:border-orange-500')
@@ -15322,7 +15322,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-2' }, __alloT('stem.weldlab.proc2_ranking_h', 'Ranking for this job')),
                 renderScoreLedger()),
               h('div', null,
-                h('button', {
+                h('button', { type: 'button',
                   'aria-expanded': showTable ? 'true' : 'false', 'aria-controls': 'proc2-score-table',
                   onClick: function () { setShowTable(!showTable); },
                   className: 'px-3 py-2 rounded-lg border-2 border-slate-500 bg-white text-slate-900 text-sm font-bold hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 ring-orange-500/40'
@@ -15358,16 +15358,16 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'text-sm font-bold text-emerald-900', 'aria-live': 'off' },
                 __alloFill(__alloT('stem.weldlab.proc2_guide_score', 'First-try score: {value1} of {value2} answered'), { value1: rightN, value2: answeredN })),
               PROC2_GUIDE.map(renderGuideRow),
-              answeredN > 0 && h('button', {
+              answeredN > 0 && h('button', { type: 'button',
                 onClick: function () { setGuesses({}); setLastAnswered(null); announce(__alloT('stem.weldlab.proc2_sr_g_reset', 'Decision guide reset')); },
                 className: 'px-4 py-2 rounded-lg bg-emerald-800 text-white text-sm font-bold hover:bg-emerald-900 transition-colors'
               }, __alloT('stem.weldlab.proc2_guide_reset', 'Reset the guide'))
             ),
 
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { goto('processSleuth'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_sleuth', 'Test yourself in Process Sleuth →')),
-              h('button', { onClick: function () { goto('consumables'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_cons2', 'Consumables deep-dive →')),
-              h('button', { onClick: function () { goto('beadLab'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_bead2', 'Weld Bead Lab →'))),
+              h('button', { type: 'button', onClick: function () { goto('processSleuth'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_sleuth', 'Test yourself in Process Sleuth →')),
+              h('button', { type: 'button', onClick: function () { goto('consumables'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_cons2', 'Consumables deep-dive →')),
+              h('button', { type: 'button', onClick: function () { goto('beadLab'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_bead2', 'Weld Bead Lab →'))),
 
             h(TeacherNotes, {
               standards: ['HS-ETS1-2 (Engineering tradeoffs)', 'HS-ETS1-3 (Evaluate solutions against criteria)', 'CTE Manufacturing 5.2', 'AWS SENSE Module 2'],
@@ -15731,8 +15731,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 sm.score >= 8 ? __alloT('stem.weldlab.proc2_jq_badge_yes', '🏅 Joint Reader badge earned (8 or more of 10). It is saved with your best score.')
                   : __alloT('stem.weldlab.proc2_jq_badge_no', 'Score 8 or more of 10 to earn the Joint Reader badge.')),
               h('div', { className: 'px-6 py-3 border-t border-slate-200 flex flex-wrap gap-2' },
-                h('button', { onClick: startQuiz, className: btnCls }, __alloT('stem.weldlab.retry_quiz', '🔄 Retry Quiz')),
-                h('button', { onClick: function () { upd('proc2_jqOn', false); focusJointStep('catalog'); }, className: linkCls }, __alloT('stem.weldlab.back_to_catalog', '← Back to Catalog'))));
+                h('button', { type: 'button', onClick: startQuiz, className: btnCls }, __alloT('stem.weldlab.retry_quiz', '🔄 Retry Quiz')),
+                h('button', { type: 'button', onClick: function () { upd('proc2_jqOn', false); focusJointStep('catalog'); }, className: linkCls }, __alloT('stem.weldlab.back_to_catalog', '← Back to Catalog'))));
           } else {
             var it = items[jq.idx];
             var picked = jq.ans.length > jq.idx ? jq.ans[jq.idx] : null;
@@ -15753,7 +15753,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   else if (isRight) cls += 'bg-emerald-100 border-4 border-emerald-600 text-emerald-900';
                   else if (isPick) cls += 'bg-rose-100 border-2 border-dashed border-rose-600 text-rose-900';
                   else cls += 'bg-white border-2 border-slate-200 text-slate-700';
-                  return h('button', { key: ck, role: 'radio', 'aria-checked': isPick ? 'true' : 'false', 'aria-disabled': answered ? 'true' : 'false',
+                  return h('button', { type: 'button', key: ck, role: 'radio', 'aria-checked': isPick ? 'true' : 'false', 'aria-disabled': answered ? 'true' : 'false',
                     onClick: function () { answer(ck); }, className: cls }, (isRight ? '✓ ' : (isPick ? '✗ ' : '')) + JT.names[ck]);
                 })),
               answered && h('div', { ref: fbRef, tabIndex: -1, 'data-proc2': 'jq-feedback', className: 'p-3 rounded-lg space-y-1 focus:outline-none focus:ring-2 ring-orange-500/40 ' + (ok ? 'bg-emerald-50 border-2 border-emerald-500' : 'bg-rose-50 border-2 border-dashed border-rose-500') },
@@ -15764,14 +15764,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 !ok && h('p', { className: 'text-sm text-slate-800', 'data-proc2': 'jq-whynot' },
                   h('span', { className: 'font-bold' }, __alloFill(__alloT('stem.weldlab.proc2_jq_whynot', 'Why not {value1}?'), { value1: JT.names[picked] })), ' ',
                   JT.pair[proc2PairKey(it.joint, picked)])),
-              answered && h('button', { onClick: next, className: 'mt-3 w-full ' + btnCls },
+              answered && h('button', { type: 'button', onClick: next, className: 'mt-3 w-full ' + btnCls },
                 jq.idx + 1 >= N ? __alloT('stem.weldlab.proc2_jq_final', 'See your results →') : __alloT('stem.weldlab.proc2_jq_next', 'Next drawing →')));
           }
           return h('div', { className: 'min-h-screen bg-slate-50' },
             h(BackBar, { icon: '🔩', title: __alloT('stem.weldlab.joint_catalog_quiz', 'Joint Catalog — Quiz') }),
             h('div', { className: 'p-4 sm:p-6 max-w-3xl mx-auto space-y-5' },
               h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () { upd('proc2_jqOn', false); focusJointStep('catalog'); announce(__alloT('stem.weldlab.sr_returned_to_catalog', 'Returned to catalog')); },
                   className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-sm text-slate-800 border border-slate-400'
                 }, __alloT('stem.weldlab.back_to_catalog', '← Back to Catalog')),
@@ -16012,7 +16012,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.weldlab.joint_type_tabs', 'Joint type tabs'), onKeyDown: proc2TabKeys, className: 'flex flex-wrap gap-2' },
               PROC2_JOINT_KEYS.map(function (jk) {
                 var on = tab === jk;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: jk, role: 'tab', id: 'proc2-tab-' + jk, 'aria-selected': on ? 'true' : 'false', 'aria-controls': 'proc2-joint-panel', tabIndex: on ? 0 : -1,
                   onClick: function () { setTab(jk); announce(__alloFill(__alloT('stem.weldlab.proc2_sr_tab', '{value1} tab'), { value1: JT.names[jk] })); },
                   className: 'px-4 py-2 rounded-xl font-bold text-sm transition focus:outline-none focus:ring-2 ring-orange-500/40 ' +
@@ -16024,7 +16024,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.proc2_view_aria', 'Drawing type'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
                   [['section', __alloT('stem.weldlab.proc2_view_section', 'Cross-section')], ['3d', __alloT('stem.weldlab.proc2_view_3d', '3/4 view')]].map(function (pr) {
                     var on = viewState[0] === pr[0];
-                    return h('button', { key: pr[0], role: 'radio', 'aria-checked': on ? 'true' : 'false', onClick: function () { setView(pr[0]); },
+                    return h('button', { type: 'button', key: pr[0], role: 'radio', 'aria-checked': on ? 'true' : 'false', onClick: function () { setView(pr[0]); },
                       className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ' + (on ? 'bg-slate-800 text-white border-2 border-slate-900' : 'bg-white text-slate-800 border border-slate-400 hover:border-slate-700') }, (on ? '● ' : '') + pr[1]);
                   })),
                 h('div', { className: 'mx-auto', style: { maxWidth: view3d ? 300 : 380 } }, drawing),
@@ -16036,10 +16036,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.proc2_prep_h', 'Edge preparation'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-1' },
                     PROC2_PREPS.map(function (pk) {
                       var on = prep === pk;
-                      return h('button', { key: pk, role: 'radio', 'aria-checked': on ? 'true' : 'false', onClick: function () { setPrep(pk); },
+                      return h('button', { type: 'button', key: pk, role: 'radio', 'aria-checked': on ? 'true' : 'false', onClick: function () { setPrep(pk); },
                         className: 'px-2 py-1 rounded-md text-xs font-bold transition-colors ' + (on ? 'bg-orange-700 text-white border-2 border-orange-900' : 'bg-white text-slate-800 border border-slate-400 hover:border-orange-500') }, (on ? '● ' : '') + PRT[pk].name);
                     })),
-                  h('button', { 'aria-pressed': showWeld ? 'true' : 'false', onClick: function () { setShowWeld(!showWeld); },
+                  h('button', { type: 'button', 'aria-pressed': showWeld ? 'true' : 'false', onClick: function () { setShowWeld(!showWeld); },
                     className: 'px-3 py-1.5 rounded-lg text-xs font-bold border-2 transition-colors ' + (showWeld ? 'border-orange-700 text-orange-900 bg-orange-50' : 'border-slate-500 text-slate-800 bg-white') },
                     showWeld ? __alloT('stem.weldlab.proc2_weld_hide', 'Hide the weld (show the dimensions)') : __alloT('stem.weldlab.proc2_weld_show', 'Fill in the weld')),
                   h('p', { className: 'text-sm text-slate-800' }, h('span', { className: 'font-bold' }, PRT[prep].name + ': '), PRT[prep].desc),
@@ -16069,7 +16069,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.proc2_pos_aria', 'Welding position'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-1' },
                 PROC2_POS_CODES.map(function (c) {
                   var on = pos === c;
-                  return h('button', { key: c, role: 'radio', 'aria-checked': on ? 'true' : 'false', 'aria-label': c + ' ' + POT[c].name, onClick: function () { setPos(c); },
+                  return h('button', { type: 'button', key: c, role: 'radio', 'aria-checked': on ? 'true' : 'false', 'aria-label': c + ' ' + POT[c].name, onClick: function () { setPos(c); },
                     className: 'px-3 py-1.5 rounded-lg font-mono text-sm font-black transition-colors ' + (on ? 'bg-orange-700 text-white border-2 border-orange-900' : 'bg-white text-orange-900 border-2 border-slate-300 hover:border-orange-500') }, c);
                 })),
               h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4 items-start' },
@@ -16081,7 +16081,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('span', { className: 'text-lg font-black text-slate-900' }, POT[pos].name)),
                   h('p', { className: 'text-sm text-slate-800' }, POT[pos].desc),
                   h('p', { className: 'text-xs text-slate-800' }, __alloT('stem.weldlab.proc2_pos_legend', 'In the picture: gray = plates or pipe, orange = weld, dark gun = torch, g arrow = gravity (always straight down), yellow arrow = direction of travel.')),
-                  (pos === '5G' || pos === '6G') && h('button', { onClick: function () { goto('pipeWelding'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_pipe', 'Pipe positions in depth: Pipe Welding →')))),
+                  (pos === '5G' || pos === '6G') && h('button', { type: 'button', onClick: function () { goto('pipeWelding'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_pipe', 'Pipe positions in depth: Pipe Welding →')))),
               h('div', { className: 'p-3 bg-amber-50 border border-amber-300 rounded text-sm text-slate-800' },
                 __alloT('stem.weldlab.proc2_qual_note', 'AWS certification trivia: a 6G pipe test qualifies a welder for groove and fillet welds in all positions, within the diameter and thickness limits of the code (check the table in AWS D1.1 or ASME Section IX). A flat 1G plate test qualifies far less.'))
             ),
@@ -16094,11 +16094,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('p', { className: 'text-sm font-bold text-slate-800 mt-1' }, jq.best >= 8
                   ? __alloFill(__alloT('stem.weldlab.proc2_jq_best_badge', 'Best score: {value1} of 10. 🏅 Joint Reader badge earned.'), { value1: jq.best })
                   : __alloFill(__alloT('stem.weldlab.proc2_jq_best', 'Best score: {value1} of 10. Score 8 or more to earn the Joint Reader badge.'), { value1: jq.best }))),
-              h('button', { onClick: startQuiz, className: btnCls }, __alloT('stem.weldlab.start_quiz', '🎯 Start Quiz'))),
+              h('button', { type: 'button', onClick: startQuiz, className: btnCls }, __alloT('stem.weldlab.start_quiz', '🎯 Start Quiz'))),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { goto('symbolsReader'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_symbols', 'How these joints are called out on a print: Symbols Reader →')),
-              h('button', { onClick: function () { goto('pipeWelding'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_pipe2', 'Pipe Welding →')),
-              h('button', { onClick: function () { goto('processCompare'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_compare', 'Which process for the joint: Process Comparison →'))),
+              h('button', { type: 'button', onClick: function () { goto('symbolsReader'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_symbols', 'How these joints are called out on a print: Symbols Reader →')),
+              h('button', { type: 'button', onClick: function () { goto('pipeWelding'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_pipe2', 'Pipe Welding →')),
+              h('button', { type: 'button', onClick: function () { goto('processCompare'); }, className: linkCls }, __alloT('stem.weldlab.proc2_go_compare', 'Which process for the joint: Process Comparison →'))),
             h(TeacherNotes, {
               standards: ['HS-ETS1-2 (Engineering)', 'AWS A3.0 (Terms and definitions)', 'AWS A2.4 (Joint and weld symbols)', 'CTE Manufacturing 5.2'],
               questions: [
@@ -17332,7 +17332,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.weldlab.symbol_reader_sections', 'Symbol Reader sections'), 'data-weld-tabset': 'symbols', onKeyDown: tabGroupKeys, className: 'flex flex-wrap gap-2' },
               tabs.map(function(t) {
                 var sel = (view === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   role: 'tab', id: 'weld-symbols-tab-' + t.id, 'aria-controls': 'weld-symbols-panel', tabIndex: sel ? 0 : -1,
                   'aria-selected': sel ? 'true' : 'false',
@@ -18095,7 +18095,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.safe2_g_jobs', 'Welding jobs'), onKeyDown: radioGroupKeys, className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2' },
                 SAFE2_JOBS.map(function (j) {
                   var sel = j.id === jobId;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: j.id, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                     onClick: function () { pickJob(j.id); },
                     className: 'text-left p-3 rounded-xl transition focus:outline-none focus:ring-2 ring-orange-500/40 ' +
@@ -18122,7 +18122,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       z.items.map(function (id) {
                         var on = !!wornMap[id], g = GEAR[id];
                         return h('div', { key: id, className: 'flex flex-col gap-1' },
-                          h('button', {
+                          h('button', { type: 'button',
                             onClick: function () { toggleGear(id); },
                             'aria-pressed': on ? 'true' : 'false',
                             className: 'w-full text-left px-3 py-2 rounded-xl transition focus:outline-none focus:ring-2 ring-orange-500/40 flex items-start gap-2 ' +
@@ -18137,18 +18137,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           ),
                           id === 'adfHelmet' && h('div', { className: 'flex flex-wrap items-center gap-2 pl-2' },
                             h('span', { className: 'text-xs font-bold text-slate-700' }, __alloT('stem.weldlab.safe2_g_shade', 'Lens shade')),
-                            h('button', {
+                            h('button', { type: 'button',
                               onClick: function () { setAdf(clamp(adfShade - 1, SAFE2_ADF_MIN, SAFE2_ADF_MAX)); setGearChecked(false); },
                               'aria-label': __alloT('stem.weldlab.safe2_g_lighter', 'Lighter shade'),
                               style: { minWidth: 32, minHeight: 32 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black'
                             }, '−'),
                             h('span', { className: 'text-sm font-mono font-black text-slate-800', 'aria-live': 'polite' }, String(adfShade)),
-                            h('button', {
+                            h('button', { type: 'button',
                               onClick: function () { setAdf(clamp(adfShade + 1, SAFE2_ADF_MIN, SAFE2_ADF_MAX)); setGearChecked(false); },
                               'aria-label': __alloT('stem.weldlab.safe2_g_darker', 'Darker shade'),
                               style: { minWidth: 32, minHeight: 32 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black'
                             }, '+'),
-                            jobShade && jobShade.sug != null && h('button', {
+                            jobShade && jobShade.sug != null && h('button', { type: 'button',
                               onClick: function () { setAdf(clamp(jobShade.sug, SAFE2_ADF_MIN, SAFE2_ADF_MAX)); setGearChecked(false); },
                               className: 'text-xs font-bold px-2 py-1 rounded-lg border-2 border-orange-700 text-orange-800 bg-white'
                             }, __alloFill(__alloT('stem.weldlab.safe2_g_usesug', 'Use the shade guide ({value1})'), { value1: clamp(jobShade.sug, SAFE2_ADF_MIN, SAFE2_ADF_MAX) }))
@@ -18159,8 +18159,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   );
                 }),
                 h('div', { className: 'flex flex-wrap gap-2 pt-1' },
-                  h('button', { onClick: checkGear, className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold hover:bg-orange-800 transition focus:outline-none focus:ring-4 ring-orange-500/40' }, __alloT('stem.weldlab.safe2_g_check', 'Check my gear')),
-                  h('button', { onClick: function () { setWorn([]); setGearChecked(false); announce(__alloT('stem.weldlab.safe2_g_reset_sr', 'Closet reset')); }, className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_g_reset', 'Take everything off'))
+                  h('button', { type: 'button', onClick: checkGear, className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold hover:bg-orange-800 transition focus:outline-none focus:ring-4 ring-orange-500/40' }, __alloT('stem.weldlab.safe2_g_check', 'Check my gear')),
+                  h('button', { type: 'button', onClick: function () { setWorn([]); setGearChecked(false); announce(__alloT('stem.weldlab.safe2_g_reset_sr', 'Closet reset')); }, className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_g_reset', 'Take everything off'))
                 )
               )
             ),
@@ -18308,7 +18308,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.safe2_sh_pick_aria', 'Welding or cutting process'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
                 SAFE2_SHADE_PROCS.map(function (p) {
                   var sel = p === shProc;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: p, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                     onClick: function () { setShProc(p); announce(PROC_TEXT[p]); },
                     className: 'px-3 py-2 rounded-xl text-xs font-bold transition focus:outline-none focus:ring-2 ring-orange-500/40 ' +
@@ -18372,8 +18372,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { setLocalView('gear'); }, className: 'px-3 py-2 rounded-xl border-2 border-orange-700 text-orange-800 bg-white font-bold text-sm hover:bg-orange-50' }, __alloT('stem.weldlab.safe2_sh_xgear', 'Use it: dress the welder →')),
-              h('button', { onClick: function () { goto('beadLab'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 text-slate-800 bg-white font-bold text-sm hover:border-orange-400' }, __alloT('stem.weldlab.safe2_sh_xbead', 'Set amps in the Bead Lab →'))
+              h('button', { type: 'button', onClick: function () { setLocalView('gear'); }, className: 'px-3 py-2 rounded-xl border-2 border-orange-700 text-orange-800 bg-white font-bold text-sm hover:bg-orange-50' }, __alloT('stem.weldlab.safe2_sh_xgear', 'Use it: dress the welder →')),
+              h('button', { type: 'button', onClick: function () { goto('beadLab'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 text-slate-800 bg-white font-bold text-sm hover:border-orange-400' }, __alloT('stem.weldlab.safe2_sh_xbead', 'Set amps in the Bead Lab →'))
             )
           );
         }
@@ -18518,23 +18518,23 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('h3', { className: 'text-sm font-black text-slate-800' }, __alloFill(__alloT('stem.weldlab.safe2_fp_moving', 'Move: {value1}'), { value1: PLAN_TEXT[planSel].name })),
                 h('div', { className: 'grid grid-cols-3 gap-2', style: { maxWidth: 192 } },
                   h('span', null),
-                  h('button', { onClick: function () { nudge(0, -5); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_up', 'Move up 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '↑'),
+                  h('button', { type: 'button', onClick: function () { nudge(0, -5); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_up', 'Move up 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '↑'),
                   h('span', null),
-                  h('button', { onClick: function () { nudge(-5, 0); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_left', 'Move left 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '←'),
+                  h('button', { type: 'button', onClick: function () { nudge(-5, 0); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_left', 'Move left 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '←'),
                   h('span', null),
-                  h('button', { onClick: function () { nudge(5, 0); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_right', 'Move right 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '→'),
+                  h('button', { type: 'button', onClick: function () { nudge(5, 0); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_right', 'Move right 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '→'),
                   h('span', null),
-                  h('button', { onClick: function () { nudge(0, 5); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_down', 'Move down 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '↓'),
+                  h('button', { type: 'button', onClick: function () { nudge(0, 5); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_down', 'Move down 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '↓'),
                   h('span', null)
                 ),
-                planSel === 'cardboard' && h('button', {
+                planSel === 'cardboard' && h('button', { type: 'button',
                   onClick: function () { var c = !plan.cardboard.covered; setPlanItem('cardboard', { covered: c }); announce(c ? __alloT('stem.weldlab.safe2_fp_cover_sr', 'Fire blanket on the cardboard') : __alloT('stem.weldlab.safe2_fp_uncover_sr', 'Fire blanket removed')); },
                   'aria-pressed': plan.cardboard.covered ? 'true' : 'false',
                   className: 'px-3 py-2 rounded-xl text-sm font-bold ' + (plan.cardboard.covered ? 'border-4 border-amber-700 bg-amber-50 text-amber-900' : 'border-2 border-slate-400 bg-white text-slate-800')
                 }, plan.cardboard.covered ? __alloT('stem.weldlab.safe2_fp_uncover', '✓ Fire blanket on (remove)') : __alloT('stem.weldlab.safe2_fp_cover', 'Cover with a fire blanket')),
                 h('div', { className: 'flex flex-wrap gap-2' },
-                  h('button', { onClick: function () { setPlanChecked(true); if (chk.pass) awardWeldXP('safety_floor_pass', 15); announce(__alloFill(__alloT('stem.weldlab.safe2_fp_score', '{value1} of {value2} rules met'), { value1: okCount, value2: chk.rules.length })); }, className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold hover:bg-orange-800 transition focus:outline-none focus:ring-4 ring-orange-500/40' }, __alloT('stem.weldlab.safe2_fp_check', 'Check the plan')),
-                  h('button', { onClick: function () { setPlan(null); setPlanChecked(false); announce(__alloT('stem.weldlab.safe2_fp_reset_sr', 'Shop reset')); }, className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_fp_reset', 'Reset the shop'))
+                  h('button', { type: 'button', onClick: function () { setPlanChecked(true); if (chk.pass) awardWeldXP('safety_floor_pass', 15); announce(__alloFill(__alloT('stem.weldlab.safe2_fp_score', '{value1} of {value2} rules met'), { value1: okCount, value2: chk.rules.length })); }, className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold hover:bg-orange-800 transition focus:outline-none focus:ring-4 ring-orange-500/40' }, __alloT('stem.weldlab.safe2_fp_check', 'Check the plan')),
+                  h('button', { type: 'button', onClick: function () { setPlan(null); setPlanChecked(false); announce(__alloT('stem.weldlab.safe2_fp_reset_sr', 'Shop reset')); }, className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_fp_reset', 'Reset the shop'))
                 )
               ),
               h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 space-y-2' },
@@ -18542,7 +18542,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.safe2_fp_pick', 'Pick an item to move'), onKeyDown: radioGroupKeys, className: 'space-y-1' },
                   PLAN_ORDER.map(function (id, i) {
                     var sel = id === planSel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: id, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                       onClick: function () { setPlanSel(id); },
                       className: 'w-full text-left px-2 py-1.5 rounded-lg text-sm transition focus:outline-none focus:ring-2 ring-orange-500/40 ' +
@@ -18586,9 +18586,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         function scXLink(id) {
           var cls = 'px-3 py-1.5 rounded-lg border-2 border-slate-400 bg-white text-slate-800 text-xs font-bold hover:border-orange-400';
-          if (id === 'sc2' || id === 'sc6') return h('button', { onClick: function () { goto('consumables'); }, className: cls }, __alloT('stem.weldlab.safe2_x_consumables', 'Fume by metal: Consumables →'));
-          if (id === 'sc7') return h('button', { onClick: function () { goto('underwater'); }, className: cls }, __alloT('stem.weldlab.safe2_x_underwater', 'Shock risk under water: Underwater Lab →'));
-          if (id === 'sc5') return h('button', { onClick: function () { upd('sh_mode', 'browse'); upd('sh_sect', 'electrical'); goto('safetyHealth'); }, className: cls }, __alloT('stem.weldlab.safe2_x_gases', 'How gases layer in a tank →'));
+          if (id === 'sc2' || id === 'sc6') return h('button', { type: 'button', onClick: function () { goto('consumables'); }, className: cls }, __alloT('stem.weldlab.safe2_x_consumables', 'Fume by metal: Consumables →'));
+          if (id === 'sc7') return h('button', { type: 'button', onClick: function () { goto('underwater'); }, className: cls }, __alloT('stem.weldlab.safe2_x_underwater', 'Shock risk under water: Underwater Lab →'));
+          if (id === 'sc5') return h('button', { type: 'button', onClick: function () { upd('sh_mode', 'browse'); upd('sh_sect', 'electrical'); goto('safetyHealth'); }, className: cls }, __alloT('stem.weldlab.safe2_x_gases', 'How gases layer in a tank →'));
           return null;
         }
 
@@ -18748,7 +18748,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap gap-2 items-center' },
               SAFETY_SCENARIOS.map(function (s, i) {
                 var sel = scIdx === i, done = scPick[i] != null, ok = done && s.choices[scPick[i]].correct;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: s.id, onClick: function () { focusSafetyScenario(); setScIdx(i); },
                   'aria-pressed': sel ? 'true' : 'false',
                   className: 'px-3 py-2 rounded-xl font-bold text-xs transition focus:outline-none focus:ring-2 ring-orange-500/40 ' +
@@ -18774,7 +18774,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   if (revealOk) cls += 'border-4 border-emerald-700 bg-emerald-50 text-emerald-900';
                   else if (revealBad) cls += 'border-4 border-dashed border-rose-700 bg-rose-50 text-rose-900';
                   else cls += 'border-2 border-slate-300 bg-white text-slate-800' + (picked == null ? ' hover:border-orange-400' : '');
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: ci, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                     'aria-disabled': picked != null ? 'true' : 'false',
                     onClick: function () { pickScenario(ci); },
@@ -18801,7 +18801,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { className: 'flex flex-wrap gap-2 items-center' },
                   scXLink(sc.id),
                   renderReadAloudBtn({ text: sc.title + '. ' + fill1(sc.choices[picked].fb) + ' Standard: ' + sc.osha, label: __t('stem.weldlab.read_feedback', 'Read feedback') }),
-                  scIdx + 1 < SAFETY_SCENARIOS.length && h('button', { onClick: function () { focusSafetyScenario(); setScIdx(scIdx + 1); }, className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold hover:bg-orange-800 transition focus:outline-none focus:ring-4 ring-orange-500/40' }, __alloT('stem.weldlab.safe2_sc_next', 'Next scenario →'))
+                  scIdx + 1 < SAFETY_SCENARIOS.length && h('button', { type: 'button', onClick: function () { focusSafetyScenario(); setScIdx(scIdx + 1); }, className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold hover:bg-orange-800 transition focus:outline-none focus:ring-4 ring-orange-500/40' }, __alloT('stem.weldlab.safe2_sc_next', 'Next scenario →'))
                 )
               )
             ),
@@ -18814,9 +18814,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 return h('li', { key: s.id, className: 'text-sm text-slate-800 pl-2 ' + (ok ? 'border-l-4 border-emerald-700' : 'border-l-4 border-dashed border-rose-700') },
                   h('strong', null, (ok ? '✓ ' : '✗ ') + s.title + ' — '),
                   h('span', null, __alloT('stem.weldlab.safe2_sc_sum_best', 'Best response: ')), best.text,
-                  !ok && h('button', { onClick: function () { focusSafetyScenario(); setScIdx(i); }, 'aria-label': __alloT('stem.weldlab.safe2_sc_review', 'Review') + ': ' + s.title, className: 'ml-2 px-2 py-1 rounded-lg border-2 border-orange-700 bg-white text-xs font-bold text-orange-800' }, __alloT('stem.weldlab.safe2_sc_review', 'Review')));
+                  !ok && h('button', { type: 'button', onClick: function () { focusSafetyScenario(); setScIdx(i); }, 'aria-label': __alloT('stem.weldlab.safe2_sc_review', 'Review') + ': ' + s.title, className: 'ml-2 px-2 py-1 rounded-lg border-2 border-orange-700 bg-white text-xs font-bold text-orange-800' }, __alloT('stem.weldlab.safe2_sc_review', 'Review')));
               })),
-              h('button', { onClick: function () { focusSafetyScenario(); setScPick({}); setScIdx(0); announce(__alloT('stem.weldlab.safe2_sc_reset_sr', 'Scenarios reset')); }, className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_sc_reset', '↺ Reset scenarios and score'))
+              h('button', { type: 'button', onClick: function () { focusSafetyScenario(); setScPick({}); setScIdx(0); announce(__alloT('stem.weldlab.safe2_sc_reset_sr', 'Scenarios reset')); }, className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_sc_reset', '↺ Reset scenarios and score'))
             )
           );
         }
@@ -18999,7 +18999,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.weldlab.ppe_safety_sections', 'PPE & Safety sections'), 'data-weld-tabset': 'ppe', onKeyDown: tabGroupKeys, className: 'flex flex-wrap gap-2' },
               TABS.map(function (t) {
                 var sel = view === t.id;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id, role: 'tab', id: 'weld-ppe-tab-' + t.id, 'aria-controls': 'weld-ppe-panel', tabIndex: sel ? 0 : -1, 'aria-selected': sel ? 'true' : 'false',
                   onClick: function () { setLocalView(t.id); announce(t.label); },
                   className: 'px-4 py-2 rounded-xl border-2 font-bold text-sm transition focus:outline-none focus:ring-2 ring-orange-500/40 ' +
@@ -19030,9 +19030,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             view === 'reference' && renderReferenceTab(),
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { goto('safetyHealth'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_x_sh', 'Go deeper: Safety + Health →')),
-              h('button', { onClick: function () { goto('consumables'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_x_consumables', 'Fume by metal: Consumables →')),
-              h('button', { onClick: function () { goto('underwater'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_x_underwater', 'Shock risk under water: Underwater Lab →'))
+              h('button', { type: 'button', onClick: function () { goto('safetyHealth'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_x_sh', 'Go deeper: Safety + Health →')),
+              h('button', { type: 'button', onClick: function () { goto('consumables'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_x_consumables', 'Fume by metal: Consumables →')),
+              h('button', { type: 'button', onClick: function () { goto('underwater'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-orange-400' }, __alloT('stem.weldlab.safe2_x_underwater', 'Shock risk under water: Underwater Lab →'))
             ),
             h(TeacherNotes, {
               standards: ['CTE Health & Safety Pathway', 'OSHA 29 CFR 1910.252 / .133 / .254', 'ANSI Z49.1', 'NFPA 51B', 'AWS F2.2 lens shade selector'],
@@ -19179,7 +19179,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         return t[id] || id;
       }
       function car2GoButton(id, extraClass) {
-        return h('button', {
+        return h('button', { type: 'button',
           key: id,
           onClick: function () { goto(id); },
           className: 'px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-800 text-xs font-bold hover:border-orange-500 focus:outline-none focus:ring-2 ring-orange-500/40 transition-colors ' + (extraClass || '')
@@ -19436,7 +19436,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         }
 
         function radioOpt(selected, label, onPick, disabled, key) {
-          return h('button', {
+          return h('button', { type: 'button',
             key: key, role: 'radio', 'aria-checked': selected ? 'true' : 'false', disabled: !!disabled,
             onClick: function () { if (!disabled) onPick(); },
             className: 'text-left px-3 py-2 rounded-lg text-sm font-bold transition-colors focus:outline-none focus:ring-2 ring-orange-500/40 ' +
@@ -19466,7 +19466,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               );
             }),
             h('div', { className: 'flex flex-wrap items-center gap-3' },
-              h('button', {
+              h('button', { type: 'button',
                 disabled: !(pred.a25 && pred.a35),
                 onClick: function () { setPred('shown', true); announce(__alloT('stem.weldlab.car2_sr_model_shown', 'Predictions locked. The model is below.')); },
                 className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold text-sm border-2 border-orange-900 disabled:opacity-50 focus:outline-none focus:ring-2 ring-orange-500/40'
@@ -19501,7 +19501,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { ref: predFbRef, tabIndex: -1, className: 'bg-white rounded-2xl shadow border border-slate-300 p-5 space-y-3 focus:outline-none focus:ring-2 ring-orange-500/40' },
               h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
                 h('h3', { className: 'text-base font-black text-slate-800' }, __alloT('stem.weldlab.car2_pred_results', 'Your predictions against the model')),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () { setPredRaw(null); announce(__alloT('stem.weldlab.car2_sr_pred_reset', 'Predictions cleared.')); requestPathFocus('car2-pred-title'); },
                   className: 'px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-800 text-xs font-bold hover:border-orange-400'
                 }, __alloT('stem.weldlab.car2_pred_again', '↺ Predict again'))
@@ -19525,7 +19525,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h(LabeledSlider, { label: __alloT('stem.weldlab.car2_s_loan', 'Student-loan interest rate'), valueText: __alloFill(__alloT('stem.weldlab.car2_v_pct', '{value1}% a year'), { value1: earn.loan }), min: 0, max: 15, step: 0.25, value: earn.loan, onChange: function (v) { setEarn(null, 'loan', v); } })
               ),
               h('div', { className: 'flex flex-wrap gap-2 items-center' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () { setEarnRaw(null); announce(__alloT('stem.weldlab.car2_sr_earn_reset', 'Settings reset to the representative values.')); },
                   className: 'px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-800 text-xs font-bold hover:border-orange-400'
                 }, __alloT('stem.weldlab.car2_earn_reset', '↺ Reset to representative settings')),
@@ -19660,12 +19660,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     ok && h('div', { className: 'text-xs font-bold text-emerald-800' }, __alloT('stem.weldlab.car2_lad_inplace', '✓ in the right place')),
                     bad && h('div', { className: 'text-xs font-bold text-rose-800' }, __alloT('stem.weldlab.car2_lad_notplace', '✗ not in the right place yet'))
                   ),
-                  h('button', {
+                  h('button', { type: 'button',
                     'aria-label': __alloFill(__alloT('stem.weldlab.car2_lad_up', 'Move {value1} up'), { value1: it.name }),
                     id: 'car2-lad-' + id + '-up', disabled: i === 0, onClick: function () { moveLad(i, i - 1, 'up'); },
                     className: 'shrink-0 w-9 h-9 rounded-lg border-2 border-slate-300 bg-white text-slate-800 font-black disabled:opacity-40 hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-500/40'
                   }, '↑'),
-                  h('button', {
+                  h('button', { type: 'button',
                     'aria-label': __alloFill(__alloT('stem.weldlab.car2_lad_down', 'Move {value1} down'), { value1: it.name }),
                     id: 'car2-lad-' + id + '-down', disabled: i === ladder.length - 1, onClick: function () { moveLad(i, i + 1, 'down'); },
                     className: 'shrink-0 w-9 h-9 rounded-lg border-2 border-slate-300 bg-white text-slate-800 font-black disabled:opacity-40 hover:border-orange-400 focus:outline-none focus:ring-2 ring-orange-500/40'
@@ -19674,11 +19674,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               })
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { setLadChecked(true); announce(check.correct ? __alloT('stem.weldlab.car2_sr_lad_ok', 'Correct order.') : __alloFill(__alloT('stem.weldlab.car2_sr_lad_some', '{value1} of {value2} in the right place.'), { value1: check.inPlace, value2: check.total })); },
                 className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold text-sm border-2 border-orange-900 focus:outline-none focus:ring-2 ring-orange-500/40'
               }, __alloT('stem.weldlab.car2_lad_check', 'Check my order')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { setLadderRaw(null); setLadChecked(false); announce(__alloT('stem.weldlab.car2_sr_lad_reset', 'List shuffled back to the start.')); },
                 className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold text-sm hover:border-orange-400'
               }, __alloT('stem.weldlab.car2_lad_reset', '↺ Start over'))
@@ -19807,7 +19807,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.weldlab.career_pathway_sections', 'Career pathway sections'), 'data-weld-tabset': 'careers', onKeyDown: tabGroupKeys, className: 'flex flex-wrap gap-2' },
               tabs.map(function(t) {
                 var sel = (view === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   role: 'tab', id: 'weld-careers-tab-' + t.id, 'aria-controls': 'weld-careers-panel', tabIndex: sel ? 0 : -1,
                   'aria-selected': sel ? 'true' : 'false',
@@ -19907,7 +19907,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 flex flex-wrap items-center gap-3' },
                 h('p', { className: 'text-sm text-slate-800 flex-1 min-w-0' }, __alloT('stem.weldlab.car2_ov_next', 'Next: predict who earns more by 25 and by 35 — an apprentice, a college welding student or a 4-year graduate — then test it in the earnings explorer.')),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () { setLocalView('earnings'); announce(__alloT('stem.weldlab.car2_tab_earn', '2. Earnings + debt')); requestPathFocus(pred.shown ? 'car2-earn-title' : 'car2-pred-title'); },
                   className: 'px-4 py-2 rounded-xl bg-orange-700 text-white font-bold text-sm border-2 border-orange-900 focus:outline-none focus:ring-2 ring-orange-500/40'
                 }, __alloT('stem.weldlab.car2_ov_go', 'Open the earnings explorer →'))
@@ -19924,7 +19924,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               renderLadderTask(),
               !(ladChecked || ladRefOpen) && h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 flex flex-wrap items-center gap-3' },
                 h('p', { className: 'text-sm text-slate-800 flex-1 min-w-0' }, __alloT('stem.weldlab.car2_lad_ref_hidden', 'The reference ladder (pay and time for each tier) opens after your first check, so it does not give the order away.')),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () { setLadRefOpen(true); requestPathFocus('car2-ladder-reference'); },
                   className: 'px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-800 text-xs font-bold hover:border-orange-400'
                 }, __alloT('stem.weldlab.car2_lad_ref_show', 'Show it now anyway'))
@@ -20087,7 +20087,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         function tabBtn(id, label) {
           var sel = (view === id);
-          return h('button', {
+          return h('button', { type: 'button',
             key: id,
             role: 'tab', id: 'weld-underwater-tab-' + id, 'aria-controls': 'weld-underwater-panel', tabIndex: sel ? 0 : -1,
             'aria-selected': sel ? 'true' : 'false',
@@ -21242,11 +21242,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   })
                 )
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { resetRun(); startPs(); },
                 className: 'transition-colors w-full px-5 py-3 rounded-xl bg-amber-700 text-white font-bold hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-400'
               }, __alloT('stem.weldlab.start_vignette_1_of_10', '🕵️ Start — vignette 1 of 10')),
-              h('button', { onClick: function () { goto('processCompare'); }, className: 'w-full px-4 py-2 rounded-xl bg-white border-2 border-amber-700 text-amber-900 font-bold text-sm hover:bg-amber-50 transition-colors' },
+              h('button', { type: 'button', onClick: function () { goto('processCompare'); }, className: 'w-full px-4 py-2 rounded-xl bg-white border-2 border-amber-700 text-amber-900 font-bold text-sm hover:bg-amber-50 transition-colors' },
                 __alloT('stem.weldlab.proc2_ps_study', 'Study the processes first: Process Comparison →')),
               h(TeacherNotes, PS_NOTES)
             )
@@ -21573,7 +21573,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('p', { 'data-sleuth-effect-legend': '', style: { color: soft, fontSize: 12, lineHeight: 1.5, margin: '8px 0 0' } }, __alloT('stem.weldlab.ps4_legend', '▲ adds points · ▼ removes points · ✕ rules out · 0 no point change · — background context. FCAW-G and FCAW-S are shown separately, as in the clue explanations.')),
             h('details', { 'data-sleuth-effect-prose': '', style: { color: ink, marginTop: 6 } },
               h('summary', { style: { color: accent, minHeight: 44, paddingTop: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer' }, className: 'focus:outline-none focus:ring-4 ring-amber-500/50' }, __alloT('stem.weldlab.ps4_all', 'Read all clue explanations')), originalProse()),
-            h('button', {
+            h('button', { type: 'button',
               onClick: function () { upd('proc2_job', proc2NormJob(Object.assign({}, PROC2_DEFAULT_JOB, proc2PsJob(psIdx)))); goto('processCompare'); },
               style: Object.assign({}, controls, { marginTop: 8 }), className: 'focus:outline-none focus:ring-4 ring-amber-500/50'
             }, __alloT('stem.weldlab.proc2_ps_to_matcher', 'Try these clues in the Job Matcher →'))
@@ -21605,7 +21605,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var on = S.clues.indexOf(s.n) !== -1;
                   var kind = proc2ClueKind(v.clues[s.n]);
                   if (!locked) {
-                    return h('button', { key: si, 'data-sleuth-phrase': String(s.n), 'aria-pressed': on ? 'true' : 'false', onClick: function () { toggleClue(s.n); },
+                    return h('button', { type: 'button', key: si, 'data-sleuth-phrase': String(s.n), 'aria-pressed': on ? 'true' : 'false', onClick: function () { toggleClue(s.n); },
                       className: 'inline px-1 mx-0.5 rounded text-left transition-colors focus:outline-none focus:ring-2 ring-amber-500 ' + (on ? 'bg-amber-300 text-slate-900 font-bold border-2 border-amber-800' : 'bg-white text-slate-900 border border-dashed border-amber-700 hover:bg-amber-100') }, h('span', { 'aria-hidden': true, className: 'font-bold' }, s.n + ' · '), s.s);
                   }
                   var cls = 'px-1 mx-0.5 rounded ';
@@ -21615,7 +21615,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   return h('span', { key: si, className: cls, 'data-sleuth-phrase': String(s.n) }, h('span', { 'aria-hidden': true, className: 'font-bold' }, s.n + ' · '), s.s);
                 })),
               !locked && h('div', { className: 'flex flex-wrap items-center gap-2' },
-                h('button', { onClick: function () { upd('proc2_psLocked', true); announce(__alloFill(__alloT('stem.weldlab.proc2_ps_sr_locked', '{value1} phrases marked. Now pick the process.'), { value1: marked.length })); },
+                h('button', { type: 'button', onClick: function () { upd('proc2_psLocked', true); announce(__alloFill(__alloT('stem.weldlab.proc2_ps_sr_locked', '{value1} phrases marked. Now pick the process.'), { value1: marked.length })); },
                   className: 'px-4 py-2 rounded-lg bg-amber-700 text-white font-bold text-sm hover:bg-amber-800 transition-colors focus:outline-none focus:ring-2 ring-amber-400' },
                   __alloT('stem.weldlab.proc2_ps_lock', 'Done marking: choose the process →')),
                 h('span', { className: 'text-xs text-slate-700' }, __alloFill(__alloT('stem.weldlab.proc2_ps_marked', '{value1} marked'), { value1: marked.length })))
@@ -21634,7 +21634,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 } else {
                   bg = pr.color + '12'; border = pr.color + '60'; color = '#1e293b';
                 }
-                return h('button', {
+                return h('button', { type: 'button',
                   key: pr.id, role: 'radio',
                   'aria-checked': picked ? 'true' : 'false',
                   'aria-label': pr.label,
@@ -21689,7 +21689,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                                 h('div', { className: 'italic' }, plain),
                                 h('div', null, mv.why));
                             })),
-                          h('button', {
+                          h('button', { type: 'button',
                             onClick: function () {
                               var keep = [];
                               for (var i = 0; i < V.length; i++) if (missed.indexOf(i) === -1) keep.push(i);
@@ -21698,12 +21698,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                             },
                             className: 'px-4 py-1.5 rounded-lg bg-rose-800 text-white font-bold text-xs hover:bg-rose-900 transition-colors'
                           }, __alloFill(__alloT('stem.weldlab.proc2_ps_retry_missed', 'Retry the {value1} you missed'), { value1: missed.length }))),
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function () { focusSleuthStep(); upd('psIdx', -1); upd('psShown', []); resetRun(); },
                       className: 'transition-colors px-4 py-1.5 rounded-lg bg-amber-700 text-white font-bold text-xs hover:bg-amber-800'
                     }, __alloT('stem.weldlab.restart', '🔄 Restart'))
                   )
-                : h('button', {
+                : h('button', { type: 'button',
                     onClick: startPs,
                     className: 'transition-colors px-4 py-2 rounded-lg bg-amber-700 text-white font-bold text-sm hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-400'
                   }, __alloT('stem.weldlab.next_vignette', '➡️ Next vignette'))
@@ -22072,7 +22072,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-700 mb-3' }, __alloT('stem.weldlab.dh2_dd_causes_h', 'The seven cause categories')),
                 causeCards()
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: startDd2,
                 className: 'transition-colors w-full px-5 py-3 rounded-xl bg-rose-700 text-white font-bold hover:bg-rose-800 focus:outline-none focus:ring-2 ring-rose-400'
               }, __alloFill(__alloT('stem.weldlab.dh2_dd_start', '🔬 Start: defect 1 of {value1}'), { value1: V.length })),
@@ -22151,7 +22151,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           } else if (sel) { bg = '#fff7ed'; border = '#9a3412'; color = '#1e293b'; }
           else { bg = c.color + '12'; border = c.color + '60'; color = '#1e293b'; }
           var off = ddAns2 || disabledOpt;
-          return h('button', {
+          return h('button', { type: 'button',
             key: c.id, role: 'radio',
             'aria-checked': sel ? 'true' : 'false',
             disabled: off,
@@ -22273,8 +22273,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             fr.cleared && h('p', { className: 'text-sm font-bold text-emerald-900' }, __alloT('stem.weldlab.dh2_fix_done', 'Fixed. Try the same settings in the Bead Lab to see the clean bead.')),
             v.fixNote && h('p', { className: 'text-xs text-slate-700 italic' }, v.fixNote),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { setFixDials(null); }, className: 'px-3 py-1.5 rounded-lg bg-white text-slate-800 border-2 border-slate-400 text-xs font-bold hover:bg-slate-100' }, __alloT('stem.weldlab.dh2_fix_reset', '↺ Back to the bad settings')),
-              h('button', { onClick: function () {
+              h('button', { type: 'button', onClick: function () { setFixDials(null); }, className: 'px-3 py-1.5 rounded-lg bg-white text-slate-800 border-2 border-slate-400 text-xs font-bold hover:bg-slate-100' }, __alloT('stem.weldlab.dh2_fix_reset', '↺ Back to the bad settings')),
+              h('button', { type: 'button', onClick: function () {
                 // Carry the live repair, including the original coupon thickness.
                 // Keep saved passes/pins, but open a steady preview of these dials.
                 upd('bl_V', dials.V); upd('bl_A', dials.A); upd('bl_TS', dials.TS);
@@ -22353,7 +22353,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 })
               )
             ),
-            !ddAns2 && h('button', {
+            !ddAns2 && h('button', { type: 'button',
               onClick: submitDd2,
               'aria-disabled': tp ? 'false' : 'true',
               className: 'w-full px-4 py-3 rounded-xl font-bold text-sm focus:outline-none focus:ring-4 ring-rose-400 ' + (tp ? 'bg-rose-700 text-white hover:bg-rose-800' : 'bg-slate-200 text-slate-700 cursor-not-allowed')
@@ -22385,12 +22385,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('div', { className: 'text-sm font-black text-rose-900 mb-1' }, __alloFill(__alloT('stem.weldlab.dh2_dd_all_done', '🏆 All {value1} defects diagnosed'), { value1: V.length })),
                     h('div', { className: 'text-xs text-slate-800 leading-relaxed' },
                       __alloFill(__alloT('stem.weldlab.dh2_dd_final', 'Final: {value1} of {value2} ({value3}%).'), { value1: fmtScore(ddScore2), value2: V.length, value3: Math.round((ddScore2 / V.length) * 100) }), ' ', finalMsg),
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function () { ddPendingFocus.current = 'intro'; setTp(null); setTsec(null); upd('dd2Idx', -1); upd('dd2Shown', []); upd('dd2Score', 0); upd('dd2Rounds', 0); upd('dd2Streak', 0); upd('dh2_ddSec', null); },
                       className: 'transition-colors mt-3 px-4 py-1.5 rounded-lg bg-rose-700 text-white font-bold text-xs hover:bg-rose-800'
                     }, __alloT('stem.weldlab.restart_2', '🔄 Restart'))
                   )
-                : h('button', {
+                : h('button', { type: 'button',
                     onClick: startDd2,
                     className: 'transition-colors px-4 py-2 rounded-lg bg-rose-700 text-white font-bold text-sm hover:bg-rose-800 focus:outline-none focus:ring-2 ring-rose-400'
                   }, __alloT('stem.weldlab.next_defect', '➡️ Next defect'))
@@ -23476,7 +23476,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             // Event list doubles as jump buttons (a keyboard path to each event).
             evs.length > 0 && h('div', { className: 'flex flex-wrap gap-2' },
               evs.map(function (e, k) {
-                return h('button', { key: 'e' + k, onClick: function () { jumpTo(sliceAtX(e.x0), false, true); },
+                return h('button', { type: 'button', key: 'e' + k, onClick: function () { jumpTo(sliceAtX(e.x0), false, true); },
                   className: 'transition-colors px-2 py-1 rounded-lg border-2 border-amber-600 bg-amber-50 text-amber-900 text-xs font-bold hover:bg-amber-100 focus:outline-none focus:ring-2 ring-amber-500 min-h-[28px]' },
                   __alloFill(__alloT('stem.weldlab.run_ev_at', '{value1}. {value2} at {value3} in.'), { value1: e.n, value2: eventName(e), value3: f1(e.x0) }));
               })
@@ -23492,10 +23492,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   valueColor: dg.ok ? 'text-emerald-800' : 'text-rose-800'
                 }),
                 h('div', { className: 'flex flex-wrap gap-2' },
-                  h('button', { onClick: function () { if (prevP) jumpTo(prevP.i0, true); }, disabled: !prevP,
+                  h('button', { type: 'button', onClick: function () { if (prevP) jumpTo(prevP.i0, true); }, disabled: !prevP,
                     className: 'transition-colors px-3 py-1.5 rounded-lg border border-slate-400 bg-white text-slate-900 text-xs font-bold hover:bg-slate-100 disabled:opacity-50 min-h-[28px]' },
                     __alloT('stem.weldlab.run_prev_problem', '◀ Previous problem')),
-                  h('button', { onClick: function () { if (nextP) jumpTo(nextP.i0, true); }, disabled: !nextP,
+                  h('button', { type: 'button', onClick: function () { if (nextP) jumpTo(nextP.i0, true); }, disabled: !nextP,
                     className: 'transition-colors px-3 py-1.5 rounded-lg border border-slate-400 bg-white text-slate-900 text-xs font-bold hover:bg-slate-100 disabled:opacity-50 min-h-[28px]' },
                     __alloT('stem.weldlab.run_next_problem', 'Next problem ▶'))
                 ),
@@ -23531,10 +23531,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 }))
             ),
             h('div', { className: 'flex flex-wrap gap-3' },
-              h('button', { onClick: tryAgain,
+              h('button', { type: 'button', onClick: tryAgain,
                 className: 'transition-colors px-5 py-2.5 rounded-xl bg-orange-700 text-white font-black hover:bg-orange-800 focus:outline-none focus:ring-4 ring-orange-400' },
                 __alloT('stem.weldlab.run_try_again', '🔁 Try again (new joint)')),
-              h('button', { onClick: function () { goto('beadLab'); },
+              h('button', { type: 'button', onClick: function () { goto('beadLab'); },
                 className: 'transition-colors px-4 py-2.5 rounded-xl border-2 border-orange-700 bg-white text-orange-800 font-bold hover:bg-orange-50 focus:outline-none focus:ring-4 ring-orange-400' },
                 __alloT('stem.weldlab.run_to_beadlab', 'Try volts, amps and travel speed in the Bead Lab →'))
             )
@@ -23579,7 +23579,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var bv = best[runBestKey(tk)];
                   var played = typeof bv === 'number' && bv > 0;
                   var net0 = heatInputNet(tp.V, tp.A, tp.TS, 'mig');
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: tk,
                     onClick: function () { pickTier(tk); },
                     role: 'radio',
@@ -23637,7 +23637,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.run_pred_group', 'Your prediction'), onKeyDown: radioGroupKeys, className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
                   curPred.opts.map(function (o, k) {
                     var on = pick === k;
-                    return h('button', { key: k, role: 'radio', 'aria-checked': on ? 'true' : 'false', onClick: function () { setPick(k); },
+                    return h('button', { type: 'button', key: k, role: 'radio', 'aria-checked': on ? 'true' : 'false', onClick: function () { setPick(k); },
                       className: 'transition-colors text-left px-3 py-2 rounded-lg text-sm min-h-[36px] focus:outline-none focus:ring-2 ring-orange-500 ' +
                         (on ? 'bg-orange-700 text-white border-4 border-orange-900 font-bold' : 'bg-white text-slate-900 border-2 border-slate-300 hover:border-orange-400') },
                       (on ? '● ' : '○ ') + o);
@@ -23704,10 +23704,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ) : null,
               !result || running ? h('div', { className: 'flex flex-wrap gap-3' },
                 !running
-                  ? h('button', { onClick: startRun,
+                  ? h('button', { type: 'button', onClick: startRun,
                       className: 'flex-1 px-5 py-3 rounded-xl bg-orange-700 text-white font-black text-lg shadow-lg hover:bg-orange-800 hover:shadow-xl transition focus:outline-none focus:ring-4 ring-orange-500/40 weldlab-card-lift' },
                       __alloFill(__alloT('stem.weldlab.run_btn_start', '🔥 Strike the arc: {value1} run'), { value1: tierName(tier) }))
-                  : h('button', { onClick: stopRun,
+                  : h('button', { type: 'button', onClick: stopRun,
                       className: 'flex-1 px-5 py-3 rounded-xl bg-slate-700 text-white font-black text-lg shadow-lg hover:bg-slate-800 transition focus:outline-none focus:ring-4 ring-slate-500/40' },
                       __alloT('stem.weldlab.run_btn_stop', '⏹ Stop run (no score)'))
               ) : null
@@ -23957,7 +23957,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         function renderReview() {
           if (!rv) {
             return h('div', { className: 'flex flex-wrap items-center gap-3' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: startReview,
                 'aria-disabled': foundKeys.length ? 'false' : 'true',
                 className: 'px-4 py-2 rounded-xl font-bold text-sm focus:outline-none focus:ring-4 ring-orange-500/40 ' + (foundKeys.length ? 'bg-orange-700 text-white hover:bg-orange-800' : 'bg-slate-200 text-slate-700 cursor-not-allowed')
@@ -23970,8 +23970,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             return h('div', { className: 'space-y-2' },
               h('p', { className: 'text-sm font-bold text-slate-900' }, __alloFill(__alloT('stem.weldlab.dh2_rv_done', 'Review done. Named {value1} of {value2}; recalled the cause for {value3} and the fix for {value4}.'), { value1: rv.tally.named, value2: n, value3: rv.tally.cause, value4: rv.tally.fix })),
               h('div', { className: 'flex flex-wrap gap-2' },
-                h('button', { onClick: startReview, className: 'px-3 py-1.5 rounded-lg bg-orange-700 text-white text-xs font-bold hover:bg-orange-800' }, __alloT('stem.weldlab.dh2_rv_again', '🔄 Review again (cards reshuffle)')),
-                h('button', { onClick: function () { setRv(null); }, className: 'px-3 py-1.5 rounded-lg bg-white text-slate-800 border-2 border-slate-400 text-xs font-bold hover:bg-slate-100' }, __alloT('stem.weldlab.dh2_rv_close', 'Close'))
+                h('button', { type: 'button', onClick: startReview, className: 'px-3 py-1.5 rounded-lg bg-orange-700 text-white text-xs font-bold hover:bg-orange-800' }, __alloT('stem.weldlab.dh2_rv_again', '🔄 Review again (cards reshuffle)')),
+                h('button', { type: 'button', onClick: function () { setRv(null); }, className: 'px-3 py-1.5 rounded-lg bg-white text-slate-800 border-2 border-slate-400 text-xs font-bold hover:bg-slate-100' }, __alloT('stem.weldlab.dh2_rv_close', 'Close'))
               )
             );
           }
@@ -23991,7 +23991,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('div', { onKeyDown: radioGroupKeys, role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.dh2_rv_name_group', 'Which defect is this?'), className: 'grid grid-cols-1 gap-2' },
                     op.list.map(function (t, i) {
                       var sel = rv.pick === i, right = rv.answered && i === op.answer, wrong = rv.answered && sel && !right;
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: t, role: 'radio', 'aria-checked': sel ? 'true' : 'false', disabled: rv.answered,
                         onClick: function () { if (!rv.answered) setRv(Object.assign({}, rv, { pick: i })); },
                         className: 'px-3 py-2 rounded-lg text-left text-sm font-bold focus:outline-none focus:ring-4 ring-orange-500/40 ' +
@@ -24001,7 +24001,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     })
                   ),
                   !rv.answered
-                    ? h('button', {
+                    ? h('button', { type: 'button',
                         onClick: rvCheck, 'aria-disabled': rv.pick == null ? 'true' : 'false',
                         className: 'px-4 py-2 rounded-lg text-sm font-bold ' + (rv.pick == null ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'bg-orange-700 text-white hover:bg-orange-800')
                       }, __alloT('stem.weldlab.dh2_rv_check', 'Check'))
@@ -24017,7 +24017,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                             h('strong', null, __t('stem.weldlab.contrast_cue_lbl', 'Visual vs. etched contrast: ')), ct.whyNot);
                         })(),
                         h('div', { className: 'flex flex-wrap items-center gap-2' },
-                          h('button', { onClick: function () { setRv(Object.assign({}, rv, { step: 'cause', flipped: false })); }, className: 'px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900' }, __alloT('stem.weldlab.dh2_rv_next_cause', 'Next: the cause →')),
+                          h('button', { type: 'button', onClick: function () { setRv(Object.assign({}, rv, { step: 'cause', flipped: false })); }, className: 'px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900' }, __alloT('stem.weldlab.dh2_rv_next_cause', 'Next: the cause →')),
                           renderReadAloudBtn({ text: info.name + '. ' + info.tell + ' Cause: ' + info.cause + ' Prevention: ' + info.fix, label: __t('stem.weldlab.read_defect_card', 'Read card') })
                         )
                       )
@@ -24026,12 +24026,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('h3', { className: 'text-sm font-black text-slate-900' }, rv.step === 'cause' ? __alloT('stem.weldlab.dh2_rv_cause_h', '2. What causes it?') : __alloT('stem.weldlab.dh2_rv_fix_h', '3. How do you prevent it?')),
                   h('p', { className: 'text-xs text-slate-700' }, __alloFill(__alloT('stem.weldlab.dh2_rv_think', 'Say it out loud or jot it down for {value1} first, then flip the card and be honest with yourself.'), { value1: info.name })),
                   !rv.flipped
-                    ? h('button', { onClick: function () { setRv(Object.assign({}, rv, { flipped: true })); }, className: 'px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-bold hover:bg-slate-900' }, __alloT('stem.weldlab.dh2_rv_flip', '🔄 Flip the card'))
+                    ? h('button', { type: 'button', onClick: function () { setRv(Object.assign({}, rv, { flipped: true })); }, className: 'px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-bold hover:bg-slate-900' }, __alloT('stem.weldlab.dh2_rv_flip', '🔄 Flip the card'))
                     : h('div', { className: 'p-3 rounded-lg bg-amber-50 border-2 border-amber-400 space-y-2' },
                         h('p', { className: 'text-sm text-slate-900' }, rv.step === 'cause' ? info.cause : info.fix),
                         h('div', { className: 'flex flex-wrap gap-2' },
-                          h('button', { onClick: function () { rvRate(true); }, className: 'px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-bold hover:bg-emerald-900' }, __alloT('stem.weldlab.dh2_rv_had', '✓ I had it')),
-                          h('button', { onClick: function () { rvRate(false); }, className: 'px-3 py-1.5 rounded-lg bg-white text-slate-900 border-2 border-slate-500 text-xs font-bold hover:bg-slate-100' }, __alloT('stem.weldlab.dh2_rv_not', '○ Not yet'))
+                          h('button', { type: 'button', onClick: function () { rvRate(true); }, className: 'px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-bold hover:bg-emerald-900' }, __alloT('stem.weldlab.dh2_rv_had', '✓ I had it')),
+                          h('button', { type: 'button', onClick: function () { rvRate(false); }, className: 'px-3 py-1.5 rounded-lg bg-white text-slate-900 border-2 border-slate-500 text-xs font-bold hover:bg-slate-100' }, __alloT('stem.weldlab.dh2_rv_not', '○ Not yet'))
                         )
                       )
                 )
@@ -24068,7 +24068,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('p', { className: 'text-xs font-bold text-slate-800' }, __alloFill(__alloT('stem.weldlab.dh2_cat_ladder', 'Found {value1} · Identified {value2} · Diagnosed {value3} · Reviewed {value4} (of {value5})'), { value1: nFound, value2: nId, value3: nDiag, value4: nRev, value5: allDefectKeys.length }))
                 ),
                 nFound === 0 && h('div', { className: 'flex-shrink-0' },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function () { goto('defectHunt'); },
                     className: 'transition-colors px-4 py-2 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-black text-sm shadow focus:outline-none focus:ring-4 ring-orange-500/40'
                   }, __alloT('stem.weldlab.start_inspecting', 'Start inspecting →'))
@@ -24117,8 +24117,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         })
                       ),
                       h('div', { className: 'flex flex-wrap items-center gap-2 pt-1' },
-                        !L.identified && h('button', { onClick: function () { goto('defectHunt'); }, className: 'px-2 py-1 rounded-lg bg-white text-orange-900 border-2 border-orange-700 text-[0.6875rem] font-bold hover:bg-orange-50' }, __alloT('stem.weldlab.dh2_cat_go_identify', 'Identify one correctly in Defect Hunt →')),
-                        !L.diagnosed && h('button', { onClick: function () { goto('defectDiagnose'); }, className: 'px-2 py-1 rounded-lg bg-white text-rose-900 border-2 border-rose-700 text-[0.6875rem] font-bold hover:bg-rose-50' }, __alloT('stem.weldlab.dh2_cat_go_diagnose', 'Diagnose its cause →')),
+                        !L.identified && h('button', { type: 'button', onClick: function () { goto('defectHunt'); }, className: 'px-2 py-1 rounded-lg bg-white text-orange-900 border-2 border-orange-700 text-[0.6875rem] font-bold hover:bg-orange-50' }, __alloT('stem.weldlab.dh2_cat_go_identify', 'Identify one correctly in Defect Hunt →')),
+                        !L.diagnosed && h('button', { type: 'button', onClick: function () { goto('defectDiagnose'); }, className: 'px-2 py-1 rounded-lg bg-white text-rose-900 border-2 border-rose-700 text-[0.6875rem] font-bold hover:bg-rose-50' }, __alloT('stem.weldlab.dh2_cat_go_diagnose', 'Diagnose its cause →')),
                         renderReadAloudBtn({ text: info.name + '. ' + info.tell + ' Cause: ' + info.cause + ' Fix: ' + info.fix + ' ' + info.accept, label: __t('stem.weldlab.read_defect_card', 'Read card') })
                       )
                     )
@@ -24152,11 +24152,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             h('div', { className: 'flex flex-wrap gap-2 pt-2' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { goto('defectHunt'); },
                 className: 'transition-colors px-4 py-2 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-bold text-sm shadow focus:outline-none focus:ring-4 ring-orange-500/40'
               }, __alloT('stem.weldlab.open_defect_hunt', '🔍 Open Defect Hunt')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function () { goto('defectDiagnose'); },
                 className: 'transition-colors px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm shadow focus:outline-none focus:ring-4 ring-rose-500/40'
               }, __alloT('stem.weldlab.dh2_open_diagnose', '🔬 Open Defect Diagnose'))
@@ -27156,7 +27156,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.insp2_form_aria', 'WPS fields'), onKeyDown: radioGroupKeys, className: 'grid grid-cols-1 md:grid-cols-2 gap-1.5' },
                   WPS_FIELDS.map(function (fd, i) {
                     var sel = fd.id === wpsField;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: fd.id, role: 'radio', 'aria-checked': sel ? 'true' : 'false', 'data-wps-form-field': fd.id,
                       'aria-controls': 'wps3-field-reading', onClick: function () { wpsFieldState[1](fd.id); },
                       className: 'transition-colors text-left px-2 py-1.5 rounded-lg focus:outline-none focus:ring-2 ring-orange-400 ' + (sel ? 'bg-orange-50 border-4 border-orange-600' : 'bg-white border-2 border-slate-300 hover:border-orange-400')
@@ -27177,7 +27177,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             wpsExplainer,
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { setCodesTab('sort'); announce(TABS[2].label); }, className: BTN_GO }, __alloT('stem.weldlab.insp2_to_sort', 'Test yourself: Essential Variable Sorter →')))
+              h('button', { type: 'button', onClick: function () { setCodesTab('sort'); announce(TABS[2].label); }, className: BTN_GO }, __alloT('stem.weldlab.insp2_to_sort', 'Test yourself: Essential Variable Sorter →')))
           );
         }
         // The comparison records only facts already stated in the sorter question.
@@ -27316,7 +27316,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'radiogroup', 'data-arrow-select': 'false', 'aria-label': __alloT('stem.weldlab.insp2_sort_aria', 'Sort this change'), onKeyDown: radioGroupKeys, className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
               ['req', 'ok'].map(function (b) {
                 var picked = pick === b, isRight = sortAnswered && b === correct;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: b, role: 'radio', 'aria-checked': picked ? 'true' : 'false', disabled: sortAnswered,
                   onClick: function () {
                     if (sortAnswered) return;
@@ -27334,9 +27334,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('p', { className: 'text-sm text-slate-800' }, txt.why)
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { sortIdxState[1](Math.max(0, sortIdx - 1)); focusCodesStep('sort'); }, disabled: sortIdx === 0, className: BTN_PLAIN + ' disabled:opacity-60' }, __alloT('stem.weldlab.insp2_prev', '⬅️ Previous')),
-              h('button', { onClick: function () { sortIdxState[1](Math.min(INSP2_SORT.length - 1, sortIdx + 1)); focusCodesStep('sort'); }, disabled: sortIdx === INSP2_SORT.length - 1, className: BTN_GO + ' disabled:opacity-60' }, __alloT('stem.weldlab.insp2_next', 'Next ➡️')),
-              h('button', { onClick: function () { sortState[1]({}); sortIdxState[1](0); focusCodesStep('sort'); announce(__alloT('stem.weldlab.insp2_sr_sreset', 'Sorter reset. Score cleared.')); }, className: BTN_PLAIN }, __alloT('stem.weldlab.insp2_sort_reset', '🔄 Reset sorter'))
+              h('button', { type: 'button', onClick: function () { sortIdxState[1](Math.max(0, sortIdx - 1)); focusCodesStep('sort'); }, disabled: sortIdx === 0, className: BTN_PLAIN + ' disabled:opacity-60' }, __alloT('stem.weldlab.insp2_prev', '⬅️ Previous')),
+              h('button', { type: 'button', onClick: function () { sortIdxState[1](Math.min(INSP2_SORT.length - 1, sortIdx + 1)); focusCodesStep('sort'); }, disabled: sortIdx === INSP2_SORT.length - 1, className: BTN_GO + ' disabled:opacity-60' }, __alloT('stem.weldlab.insp2_next', 'Next ➡️')),
+              h('button', { type: 'button', onClick: function () { sortState[1]({}); sortIdxState[1](0); focusCodesStep('sort'); announce(__alloT('stem.weldlab.insp2_sr_sreset', 'Sorter reset. Score cleared.')); }, className: BTN_PLAIN }, __alloT('stem.weldlab.insp2_sort_reset', '🔄 Reset sorter'))
             ),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               ['req', 'ok'].map(function (b) {
@@ -27447,7 +27447,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'radiogroup', 'data-arrow-select': 'false', 'aria-label': __alloT('stem.weldlab.insp2_clause_aria', 'Pick the clause'), onKeyDown: radioGroupKeys, className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
               q.opts.map(function (o, i) {
                 var picked = pick === i, isRight = clauseAnswered && i === q.answer;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: i, role: 'radio', 'aria-checked': picked ? 'true' : 'false', disabled: clauseAnswered,
                   onClick: function () {
                     if (clauseAnswered) return;
@@ -27471,8 +27471,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               })),
               renderClauseLookup(q, pick),
               h('div', { className: 'flex flex-wrap gap-2' },
-                clauseIdx < CLAUSE_Q.length - 1 && h('button', { onClick: function () { clauseIdxState[1](clauseIdx + 1); focusCodesStep('clause'); }, className: BTN_GO }, __alloT('stem.weldlab.insp2_next_task', 'Next task ➡️')),
-                h('button', { onClick: function () { clauseState[1]({}); clauseIdxState[1](0); focusCodesStep('clause'); announce(__alloT('stem.weldlab.insp2_sr_qreset', 'Quiz reset. Score cleared.')); }, className: BTN_PLAIN }, __alloT('stem.weldlab.insp2_q_reset', '🔄 Restart quiz'))
+                clauseIdx < CLAUSE_Q.length - 1 && h('button', { type: 'button', onClick: function () { clauseIdxState[1](clauseIdx + 1); focusCodesStep('clause'); }, className: BTN_GO }, __alloT('stem.weldlab.insp2_next_task', 'Next task ➡️')),
+                h('button', { type: 'button', onClick: function () { clauseState[1]({}); clauseIdxState[1](0); focusCodesStep('clause'); announce(__alloT('stem.weldlab.insp2_sr_qreset', 'Quiz reset. Score cleared.')); }, className: BTN_PLAIN }, __alloT('stem.weldlab.insp2_q_reset', '🔄 Restart quiz'))
               )
             )
           );
@@ -27563,7 +27563,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { id: 'asme9', label: __alloT('stem.weldlab.asme_section_ix', 'ASME Section IX'), color: 'purple' },
                { id: 'api1104', label: __alloT('stem.weldlab.api_1104', 'API 1104'), color: 'purple' }].map(function(c) {
                 var sel = (codePick === c.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: c.id,
                   'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { setCodePick(c.id); codeReaderState[1]({ code: c.id, query: '', num: null }); announce(__alloFill(__alloT('stem.weldlab.sr_code', 'Code: {value1}'), { value1: c.label })); },
@@ -27592,8 +27592,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { setCodesTab('flow'); announce(TABS[1].label); }, className: BTN_GO }, __alloT('stem.weldlab.insp2_to_flow', 'Next: how a WPS gets qualified →')),
-              codePick === 'd1_1' && h('button', { onClick: function () { setCodesTab('clause'); announce(TABS[3].label); }, className: BTN_PLAIN }, __alloT('stem.weldlab.insp2_to_clause', 'Practise finding D1.1 clauses →'))
+              h('button', { type: 'button', onClick: function () { setCodesTab('flow'); announce(TABS[1].label); }, className: BTN_GO }, __alloT('stem.weldlab.insp2_to_flow', 'Next: how a WPS gets qualified →')),
+              codePick === 'd1_1' && h('button', { type: 'button', onClick: function () { setCodesTab('clause'); announce(TABS[3].label); }, className: BTN_PLAIN }, __alloT('stem.weldlab.insp2_to_clause', 'Practise finding D1.1 clauses →'))
             )
           );
         }
@@ -27605,7 +27605,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap gap-2' },
               TABS.map(function (t) {
                 var sel = codesTab === t.id;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id, 'aria-pressed': sel ? 'true' : 'false',
                   onClick: function () { setCodesTab(t.id); announce(t.label); },
                   className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ring-orange-400 ' + (sel ? BTN_SEL : BTN_OFF)
@@ -27620,7 +27620,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                  { id: 'qp', label: __alloT('stem.weldlab.insp2_go_qualprep', 'Welder qualification test prep →'), go: function () { goto('qualPrep'); } },
                  { id: 'dc', label: __alloT('stem.weldlab.insp2_go_defectcatalog', 'Defect Catalog →'), go: function () { goto('defectCatalog'); } },
                  { id: 'met', label: __alloT('stem.weldlab.insp2_go_metallurgy', 'Why cracks form: Metallurgy →'), go: function () { goto('metallurgy'); } }].map(function (l) {
-                  return h('button', { key: l.id, onClick: l.go, className: 'transition-colors px-3 py-1.5 rounded-lg border-2 border-orange-300 bg-white text-orange-900 text-xs font-bold hover:bg-orange-50 focus:outline-none focus:ring-2 ring-orange-400' }, l.label);
+                  return h('button', { type: 'button', key: l.id, onClick: l.go, className: 'transition-colors px-3 py-1.5 rounded-lg border-2 border-orange-300 bg-white text-orange-900 text-xs font-bold hover:bg-orange-50 focus:outline-none focus:ring-2 ring-orange-400' }, l.label);
                 })
               )
             ),
@@ -27913,7 +27913,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         // ── Shared bits ──
         function tabBtn(id, label) {
           var on = qpView === id;
-          return h('button', {
+          return h('button', { type: 'button',
             key: id,
             onClick: function () { setQpView(id); announce(label); },
             'aria-pressed': on ? 'true' : 'false',
@@ -27931,7 +27931,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         }
         function linkBtn(view, label, prep) {
-          return h('button', {
+          return h('button', { type: 'button',
             key: view,
             onClick: function () { if (prep) prep(); goto(view); },
             className: 'transition-colors px-3 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-xs font-bold'
@@ -28244,7 +28244,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2', role: 'radiogroup', 'data-arrow-select': 'false', onKeyDown: radioGroupKeys, 'aria-label': __alloT('stem.weldlab.pipe2_scn_group', 'Choose the qualification test') },
               S.opts.map(function (ids, oi) {
                 var isKey = locked && oi === S.correct, isWrong = locked && oi === pick && oi !== S.correct;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: oi, role: 'radio', 'aria-checked': pick === oi ? 'true' : 'false', disabled: locked,
                   onClick: function () {
                     if (locked) return;
@@ -28275,9 +28275,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               renderCoverageInspector(S.has.concat(S.opts[jobSource.id === S.id && jobSource.source === 'key' ? S.correct : pick]), 'scenario', jobCell, setJobCell, S.need, S.has.length)
             ),
             h('div', { className: 'flex flex-wrap gap-2 pt-2 border-t border-slate-200' },
-              h('button', { disabled: scnIdx === 0, onClick: function () { focusQpStep(); setScnIdx(scnIdx - 1); }, className: 'flex-1 py-2 rounded-lg bg-slate-100 text-slate-800 font-bold text-sm disabled:opacity-40' }, __alloT('stem.weldlab.previous', '← Previous')),
-              h('button', { disabled: scnIdx >= SC.length - 1, onClick: function () { focusQpStep(); setScnIdx(scnIdx + 1); }, className: 'flex-1 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm disabled:opacity-40' }, __alloT('stem.weldlab.next', 'Next →')),
-              h('button', { onClick: function () { focusQpStep(); setScnAns({}); setScnIdx(0); announce(__alloT('stem.weldlab.pipe2_sr_scn_reset', 'Scenarios reset.')); }, className: 'transition-colors px-3 py-2 rounded-lg bg-white border-2 border-slate-300 hover:border-sky-500 text-slate-800 font-bold text-sm' }, __alloT('stem.weldlab.pipe2_reset', '↺ Reset'))
+              h('button', { type: 'button', disabled: scnIdx === 0, onClick: function () { focusQpStep(); setScnIdx(scnIdx - 1); }, className: 'flex-1 py-2 rounded-lg bg-slate-100 text-slate-800 font-bold text-sm disabled:opacity-40' }, __alloT('stem.weldlab.previous', '← Previous')),
+              h('button', { type: 'button', disabled: scnIdx >= SC.length - 1, onClick: function () { focusQpStep(); setScnIdx(scnIdx + 1); }, className: 'flex-1 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm disabled:opacity-40' }, __alloT('stem.weldlab.next', 'Next →')),
+              h('button', { type: 'button', onClick: function () { focusQpStep(); setScnAns({}); setScnIdx(0); announce(__alloT('stem.weldlab.pipe2_sr_scn_reset', 'Scenarios reset.')); }, className: 'transition-colors px-3 py-2 rounded-lg bg-white border-2 border-slate-300 hover:border-sky-500 text-slate-800 font-bold text-sm' }, __alloT('stem.weldlab.pipe2_reset', '↺ Reset'))
             )
           );
         }
@@ -28293,7 +28293,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('div', { className: 'flex flex-wrap gap-1.5' },
                       g.items.map(function (ids) {
                         var k = ids.join('+'), on = k === selKey;
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: k, role: 'radio', 'aria-checked': on ? 'true' : 'false',
                           onClick: function () { setQtest(k); },
                           className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold border-2 ' + (on ? 'bg-sky-700 text-white border-sky-900' : 'bg-white text-slate-800 border-slate-300 hover:border-sky-500'),
@@ -28598,7 +28598,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'radiogroup', onKeyDown: radioGroupKeys, 'aria-label': __alloT('stem.weldlab.pipe2_bend_group', 'Bend specimen type'), className: 'flex flex-wrap gap-2' },
               TYPES.map(function (t) {
                 var on = t.id === bendType;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id, role: 'radio', 'aria-checked': on ? 'true' : 'false', onClick: function () { setBend(t.id); },
                   className: 'transition-colors px-3 py-1.5 rounded-lg text-sm font-bold border-2 ' + (on ? 'bg-sky-700 text-white border-sky-900' : 'bg-white text-slate-800 border-slate-300 hover:border-sky-500'),
                   style: on ? { boxShadow: 'inset 0 -3px 0 currentColor' } : undefined
@@ -28646,7 +28646,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         function optButton(q, oi, picked, locked, onPick, kp) {
           var isKey = locked && oi === q.correct;
           var isWrong = locked && oi === picked && oi !== q.correct;
-          return h('button', {
+          return h('button', { type: 'button',
             key: kp + oi,
             onClick: function () { if (!locked) onPick(oi); },
             disabled: locked,
@@ -28683,13 +28683,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap gap-2 items-center' },
               h('span', { className: 'text-sm text-slate-800 font-bold flex-1' },
                 __alloFill(__alloT('stem.weldlab.pipe2_q_progress', 'Question {value1} of {value2} · Score {value3}/{value4}'), { value1: quizIdx + 1, value2: N, value3: correctCount, value4: answeredCount })),
-              answeredCount > 0 && h('button', { onClick: function () { focusQpStep(); setQpMode('summary'); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-sky-500 text-xs font-bold text-slate-800' }, __alloT('stem.weldlab.pipe2_q_results', '📊 See results')),
-              h('button', { onClick: resetQuiz, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-rose-500 text-xs font-bold text-slate-800' }, __alloT('stem.weldlab.pipe2_q_reset', '↺ Reset quiz'))
+              answeredCount > 0 && h('button', { type: 'button', onClick: function () { focusQpStep(); setQpMode('summary'); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-sky-500 text-xs font-bold text-slate-800' }, __alloT('stem.weldlab.pipe2_q_results', '📊 See results')),
+              h('button', { type: 'button', onClick: resetQuiz, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-rose-500 text-xs font-bold text-slate-800' }, __alloT('stem.weldlab.pipe2_q_reset', '↺ Reset quiz'))
             ),
             scoreBar(),
             allDone && h('div', { className: 'p-3 rounded-lg bg-emerald-50 border-2 border-emerald-600 text-sm text-emerald-900 font-bold flex flex-wrap items-center gap-2' },
               h('span', { className: 'flex-1' }, __alloFill(__alloT('stem.weldlab.pipe2_q_all_done', 'All {value1} answered.'), { value1: N })),
-              h('button', { onClick: function () { focusQpStep(); setQpMode('summary'); }, className: 'px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-bold' }, __alloT('stem.weldlab.pipe2_q_results', '📊 See results'))
+              h('button', { type: 'button', onClick: function () { focusQpStep(); setQpMode('summary'); }, className: 'px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-bold' }, __alloT('stem.weldlab.pipe2_q_results', '📊 See results'))
             ),
             h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-5 space-y-3' },
               h('h3', { ref: qpStepRef, tabIndex: -1, 'data-qp-step-heading': 'run', className: 'text-base font-bold text-slate-900 focus:outline-none focus:ring-4 ring-sky-500' }, current.q),
@@ -28704,15 +28704,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               answered && feedbackPanel(current, userAns, __alloT('stem.weldlab.pipe2_q_right', '✓ Correct'),
                 __alloFill(__alloT('stem.weldlab.pipe2_q_wrong', '✗ Not quite — the answer is {value1}.'), { value1: letter(current.correct) })),
               h('div', { className: 'flex gap-2 pt-3 border-t border-slate-200' },
-                h('button', {
+                h('button', { type: 'button',
                   disabled: quizIdx === 0,
                   onClick: function () { focusQpStep(); setQuizIdx(quizIdx - 1); },
                   className: 'flex-1 py-2 rounded-lg bg-slate-100 text-slate-800 font-bold text-sm disabled:opacity-40'
                 }, __alloT('stem.weldlab.previous', '← Previous')),
-                last && allDone ? h('button', {
+                last && allDone ? h('button', { type: 'button',
                   onClick: function () { focusQpStep(); setQpMode('summary'); },
                   className: 'flex-1 py-2 rounded-lg bg-emerald-800 text-white font-bold text-sm'
-                }, __alloT('stem.weldlab.pipe2_q_results', '📊 See results')) : h('button', {
+                }, __alloT('stem.weldlab.pipe2_q_results', '📊 See results')) : h('button', { type: 'button',
                   disabled: last,
                   onClick: function () { focusQpStep(); setQuizIdx(quizIdx + 1); },
                   className: 'flex-1 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm disabled:opacity-40'
@@ -28743,10 +28743,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             h('div', { className: 'flex flex-wrap gap-2 pt-2 border-t border-slate-200' },
-              missed.length > 0 && h('button', { onClick: function () { focusQpStep(); setRevIdx(0); setRevPick(null); setQpMode('review'); }, className: 'px-4 py-2 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-sm font-bold transition-colors' },
+              missed.length > 0 && h('button', { type: 'button', onClick: function () { focusQpStep(); setRevIdx(0); setRevPick(null); setQpMode('review'); }, className: 'px-4 py-2 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-sm font-bold transition-colors' },
                 __alloFill(__alloT('stem.weldlab.pipe2_q_review_n', '🔁 Review the {value1} you missed'), { value1: missed.length })),
-              h('button', { onClick: function () { focusQpStep(); setQpMode('run'); }, className: 'transition-colors px-4 py-2 rounded-lg bg-white border-2 border-slate-300 hover:border-sky-500 text-slate-800 text-sm font-bold' }, __alloT('stem.weldlab.pipe2_q_back', '← Back to the quiz')),
-              h('button', { onClick: resetQuiz, className: 'transition-colors px-4 py-2 rounded-lg bg-white border-2 border-slate-300 hover:border-rose-500 text-slate-800 text-sm font-bold' }, __alloT('stem.weldlab.pipe2_q_reset', '↺ Reset quiz'))
+              h('button', { type: 'button', onClick: function () { focusQpStep(); setQpMode('run'); }, className: 'transition-colors px-4 py-2 rounded-lg bg-white border-2 border-slate-300 hover:border-sky-500 text-slate-800 text-sm font-bold' }, __alloT('stem.weldlab.pipe2_q_back', '← Back to the quiz')),
+              h('button', { type: 'button', onClick: resetQuiz, className: 'transition-colors px-4 py-2 rounded-lg bg-white border-2 border-slate-300 hover:border-rose-500 text-slate-800 text-sm font-bold' }, __alloT('stem.weldlab.pipe2_q_reset', '↺ Reset quiz'))
             )
           );
         }
@@ -28758,7 +28758,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap gap-2 items-center' },
               h('span', { className: 'text-sm text-slate-800 font-bold flex-1' },
                 __alloFill(__alloT('stem.weldlab.pipe2_q_rev_progress', 'Review {value1} of {value2} (question {value3})'), { value1: revIdx + 1, value2: missed.length, value3: qi + 1 })),
-              h('button', { onClick: function () { focusQpStep(); setQpMode('summary'); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-sky-500 text-xs font-bold text-slate-800' }, __alloT('stem.weldlab.pipe2_q_back_results', '← Back to results'))
+              h('button', { type: 'button', onClick: function () { focusQpStep(); setQpMode('summary'); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-sky-500 text-xs font-bold text-slate-800' }, __alloT('stem.weldlab.pipe2_q_back_results', '← Back to results'))
             ),
             h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-5 space-y-3' },
               h('p', { className: 'text-xs text-slate-700' }, __alloFill(__alloT('stem.weldlab.pipe2_q_rev_note', 'Your first answer was {value1}. Try again: this retry does not change your score.'), { value1: letter(ans[qi]) })),
@@ -28774,8 +28774,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               locked && feedbackPanel(q, revPick, __alloT('stem.weldlab.pipe2_q_rev_right', '✓ Got it this time.'),
                 __alloFill(__alloT('stem.weldlab.pipe2_q_wrong', '✗ Not quite — the answer is {value1}.'), { value1: letter(q.correct) })),
               h('div', { className: 'flex gap-2 pt-3 border-t border-slate-200' },
-                h('button', { disabled: revIdx === 0, onClick: function () { focusQpStep(); setRevIdx(revIdx - 1); setRevPick(null); }, className: 'flex-1 py-2 rounded-lg bg-slate-100 text-slate-800 font-bold text-sm disabled:opacity-40' }, __alloT('stem.weldlab.previous', '← Previous')),
-                h('button', { disabled: revIdx >= missed.length - 1, onClick: function () { focusQpStep(); setRevIdx(revIdx + 1); setRevPick(null); }, className: 'flex-1 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm disabled:opacity-40' }, __alloT('stem.weldlab.next', 'Next →'))
+                h('button', { type: 'button', disabled: revIdx === 0, onClick: function () { focusQpStep(); setRevIdx(revIdx - 1); setRevPick(null); }, className: 'flex-1 py-2 rounded-lg bg-slate-100 text-slate-800 font-bold text-sm disabled:opacity-40' }, __alloT('stem.weldlab.previous', '← Previous')),
+                h('button', { type: 'button', disabled: revIdx >= missed.length - 1, onClick: function () { focusQpStep(); setRevIdx(revIdx + 1); setRevPick(null); }, className: 'flex-1 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm disabled:opacity-40' }, __alloT('stem.weldlab.next', 'Next →'))
               )
             )
           );
@@ -29175,7 +29175,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             'aria-describedby': options.clock && chalOn ? 'pipe2-check-prompt' : undefined, className: 'flex flex-wrap gap-1.5 ' + (options.className || '') },
             items.map(function (it) {
               var on = it.id === cur;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: it.id, role: 'radio', 'aria-checked': on ? 'true' : 'false', 'aria-label': it.aria || undefined,
                 onClick: function () { onPick(it.id); },
                 className: 'transition-colors min-w-[2.25rem] px-3 py-1.5 rounded-lg text-sm font-bold border-2 ' + (on ? 'bg-indigo-700 text-white border-indigo-900' : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-500'),
@@ -29185,7 +29185,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         }
         function linkBtn(view, label, prep) {
-          return h('button', {
+          return h('button', { type: 'button',
             key: view + label.length,
             onClick: function () { if (prep) prep(); goto(view); },
             className: 'transition-colors px-3 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-xs font-bold'
@@ -29325,18 +29325,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'text-xs font-bold uppercase text-amber-900' }, __alloT('stem.weldlab.pipe2_ch_title', '🎯 Find it on the clock')),
               chal < 0 && h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('p', { className: 'text-sm text-slate-800 flex-1' }, __alloT('stem.weldlab.pipe2_ch_intro', 'Three quick checks on a 5G joint. Answer by picking an o\'clock above.')),
-                h('button', { ref: pipeCheckStartRef, 'data-pipe-check-start': '', onClick: function () { pipeFocusRequestRef.current = 'clock'; setChal(0); setChalFb(null); setHour(1); announce(CHALLENGES[0].prompt); }, className: 'px-3 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-xs font-bold transition-colors' }, __alloT('stem.weldlab.pipe2_ch_start', 'Start the check'))),
+                h('button', { type: 'button', ref: pipeCheckStartRef, 'data-pipe-check-start': '', onClick: function () { pipeFocusRequestRef.current = 'clock'; setChal(0); setChalFb(null); setHour(1); announce(CHALLENGES[0].prompt); }, className: 'px-3 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-xs font-bold transition-colors' }, __alloT('stem.weldlab.pipe2_ch_start', 'Start the check'))),
               c && h('p', { id: 'pipe2-check-prompt', className: 'text-sm font-bold text-slate-900' }, __alloFill(__alloT('stem.weldlab.pipe2_ch_n', 'Check {value1} of {value2}: '), { value1: chal + 1, value2: CHALLENGES.length }), c.prompt),
               chalFb && h('p', { className: 'text-sm ' + (chalFb.ok ? 'text-emerald-900' : 'text-rose-900') },
                 pipeCheckFeedback(chalFb)),
               chal >= CHALLENGES.length && h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('p', { className: 'text-sm font-bold text-emerald-900 flex-1' }, __alloT('stem.weldlab.pipe2_ch_done', '✓ All three found. Now compare 6G: same clock, plus a slope.')),
-                h('button', { onClick: function () { pipeFocusRequestRef.current = 'start'; setChal(-1); setChalFb(null); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-slate-800 text-xs font-bold' }, __alloT('stem.weldlab.pipe2_reset', '↺ Reset'))),
-              chalOn && h('button', { onClick: function () { pipeFocusRequestRef.current = 'start'; setChal(-1); setChalFb(null); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-slate-800 text-xs font-bold' }, __alloT('stem.weldlab.pipe2_ch_stop', 'Stop the check'))
+                h('button', { type: 'button', onClick: function () { pipeFocusRequestRef.current = 'start'; setChal(-1); setChalFb(null); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-slate-800 text-xs font-bold' }, __alloT('stem.weldlab.pipe2_reset', '↺ Reset'))),
+              chalOn && h('button', { type: 'button', onClick: function () { pipeFocusRequestRef.current = 'start'; setChal(-1); setChalFb(null); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-slate-800 text-xs font-bold' }, __alloT('stem.weldlab.pipe2_ch_stop', 'Stop the check'))
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
               linkBtn('qualPrep', __alloT('stem.weldlab.pipe2_go_matrix', 'What does each test qualify? →'), function () { upd('qp_view', 'matrix'); }),
-              h('button', { onClick: function () { setSect('updown'); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-slate-800 text-xs font-bold' }, __alloT('stem.weldlab.pipe2_go_updown', 'Watch the two uphill halves →'))
+              h('button', { type: 'button', onClick: function () { setSect('updown'); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-slate-800 text-xs font-bold' }, __alloT('stem.weldlab.pipe2_go_updown', 'Watch the two uphill halves →'))
             )
           );
         }
@@ -29671,7 +29671,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             }),
             h('div', { className: 'flex flex-wrap gap-1.5' },
               PRESETS.map(function (p) {
-                return h('button', { key: p.t, onClick: function () { setWall(p.t); setStackFb(null); }, className: 'transition-colors px-2.5 py-1 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-xs font-bold text-slate-800' },
+                return h('button', { type: 'button', key: p.t, onClick: function () { setWall(p.t); setStackFb(null); }, className: 'transition-colors px-2.5 py-1 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-xs font-bold text-slate-800' },
                   __alloFill(__alloT('stem.weldlab.pipe2_wall_preset', '{value1} ({value2} in.)'), { value1: p.label, value2: p.t.toFixed(3) }));
               })
             ),
@@ -29692,13 +29692,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             renderPassInspector(),
             h('div', { ref: pipePassControlsRef, 'data-pipe-pass-controls': '', className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' },
               BTN.map(function (b) {
-                return h('button', { key: b.id, onClick: function () { placePass(b.id); }, disabled: done, className: 'transition-colors py-2 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-sm font-bold disabled:opacity-40' }, b.label);
+                return h('button', { type: 'button', key: b.id, onClick: function () { placePass(b.id); }, disabled: done, className: 'transition-colors py-2 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-sm font-bold disabled:opacity-40' }, b.label);
               })
             ),
             h('div', { className: 'flex flex-wrap items-center gap-2' },
               h('span', { className: 'text-sm font-bold text-slate-800 flex-1' }, __alloFill(__alloT('stem.weldlab.pipe2_stack_count', 'Passes placed: {value1} of {value2}'), { value1: stack.length, value2: seq.length })),
-              h('button', { disabled: !stack.length, onClick: function () { if (stack.length === 1) pipeFocusRequestRef.current = 'pass'; setStack(stack.slice(0, -1)); setStackFb(null); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-xs font-bold text-slate-800 disabled:opacity-40' }, __alloT('stem.weldlab.pipe2_undo', '↶ Undo')),
-              h('button', { onClick: function () { setStack([]); setStackFb(null); announce(__alloT('stem.weldlab.pipe2_sr_stack_reset', 'Groove emptied.')); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-rose-500 text-xs font-bold text-slate-800' }, __alloT('stem.weldlab.pipe2_reset', '↺ Reset'))
+              h('button', { type: 'button', disabled: !stack.length, onClick: function () { if (stack.length === 1) pipeFocusRequestRef.current = 'pass'; setStack(stack.slice(0, -1)); setStackFb(null); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-indigo-500 text-xs font-bold text-slate-800 disabled:opacity-40' }, __alloT('stem.weldlab.pipe2_undo', '↶ Undo')),
+              h('button', { type: 'button', onClick: function () { setStack([]); setStackFb(null); announce(__alloT('stem.weldlab.pipe2_sr_stack_reset', 'Groove emptied.')); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 hover:border-rose-500 text-xs font-bold text-slate-800' }, __alloT('stem.weldlab.pipe2_reset', '↺ Reset'))
             ),
             stackFb && !stackFb.ok && h('div', { className: 'p-3 rounded-lg bg-rose-50 border-2 border-rose-600 text-sm text-rose-900', style: { borderStyle: 'dashed' } },
               h('strong', null, __alloFill(__alloT('stem.weldlab.pipe2_o_head', '✗ Not the {value1} yet. '), { value1: PASS_INFO[stackFb.type].name })), stackFb.msg),
@@ -29978,7 +29978,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('label', { className: 'block text-sm font-bold text-amber-900', htmlFor: 'pipe2-guess' }, __alloT('stem.weldlab.pipe6_pay_guess_label', 'Your turn: before you inspect the results, work out the whole-job net for the sliders above.')),
               h('div', { className: 'flex flex-wrap gap-2' },
                 h('input', { id: 'pipe2-guess', type: 'number', inputMode: 'numeric', value: guess, 'aria-invalid': guessFb && guessFb.kind === 'nan' ? 'true' : undefined, 'aria-describedby': guessFb ? 'a11y14_pipe_pay_feedback' : undefined, onChange: function (e) { setGuess(e.target.value); setGuessFb(null); }, className: 'w-40 px-2 py-1.5 rounded-lg border-2 border-slate-500 text-sm text-slate-900 bg-white', placeholder: '$' }),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () {
                     var a11y14_text = String(guess).trim();
                     var g = a11y14_text !== '' && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(a11y14_text) ? Number(a11y14_text) : NaN;
@@ -30225,7 +30225,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap gap-2' },
               sects.map(function(s) {
                 var sel = (sect === s.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: s.id,
                   onClick: function() { setSect(s.id); setPlaying(false); announce(s.label); },
                   'aria-pressed': sel ? 'true' : 'false',
@@ -31797,7 +31797,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'text-xs font-bold uppercase text-slate-700 mb-2' }, __alloT('stem.weldlab.insp2_related', 'Keep going')),
             h('div', { className: 'flex flex-wrap gap-2' },
               list.map(function (l) {
-                return h('button', {
+                return h('button', { type: 'button',
                   key: l.id,
                   onClick: l.go,
                   className: 'transition-colors px-3 py-1.5 rounded-lg border-2 border-orange-300 bg-white text-orange-900 text-xs font-bold hover:bg-orange-50 focus:outline-none focus:ring-2 ring-orange-400'
@@ -32163,11 +32163,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         function printReport() {
           var esc = function (t) { return String(t).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
           var rows = benchRows.filter(function (r) { return r.e.pick; });
-          var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>' + esc(REPORT_TITLE) + '</title><style>' +
+          var html = '<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>' + esc(REPORT_TITLE) + '</title><style>button{touch-action:manipulation}' +
             'body{font-family:system-ui,sans-serif;margin:24px;color:#0f172a}h1{font-size:20px}table{border-collapse:collapse;width:100%}' +
             'th,td{border:1px solid #475569;padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}th{background:#e2e8f0}' +
             '.np{margin:0 0 12px}@media print{.np{display:none}}</style></head><body>' +
-            '<p class="np"><button onclick="window.print()">' + esc(__alloT('stem.weldlab.insp2_print_btn', 'Print')) + '</button> ' +
+            '<p class="np"><button type="button" onclick="window.print()">' + esc(__alloT('stem.weldlab.insp2_print_btn', 'Print')) + '</button> ' +
             esc(__alloT('stem.weldlab.insp2_print_hint', 'If the print dialog does not open, press Ctrl+P (Cmd+P on a Mac).')) + '</p>' +
             '<h1>' + esc(REPORT_TITLE) + '</h1><p>' + esc(new Date().toLocaleDateString()) + '</p><p>' + esc(SCORE_LINE) + '</p>' +
             '<table><thead><tr>' + REPORT_COLS.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -33044,7 +33044,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             h('div', { className: 'bg-slate-50 border-2 border-slate-300 rounded-xl p-3 flex flex-wrap items-center gap-3' },
               h('p', { className: 'text-sm text-slate-800 flex-1' }, __alloT('stem.weldlab.insp2_try_rt', 'Tilt a crack against the beam and watch it vanish from the film in the NDT Method Chooser.')),
-              h('button', { onClick: function () { ndtModeState[1]('choose'); ndtDemoState[1]('rt'); setSect('ndt'); announce(sects[7].label); }, className: 'transition-colors px-4 py-2 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_open_ndt', 'Open the chooser →'))
+              h('button', { type: 'button', onClick: function () { ndtModeState[1]('choose'); ndtDemoState[1]('rt'); setSect('ndt'); announce(sects[7].label); }, className: 'transition-colors px-4 py-2 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 focus:outline-none focus:ring-2 ring-orange-400' }, __alloT('stem.weldlab.insp2_open_ndt', 'Open the chooser →'))
             )
           );
         } else if (sect === 'et') {
@@ -33095,7 +33095,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap gap-2' },
               sects.map(function(s) {
                 var sel = (sect === s.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: s.id,
                   'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { setSect(s.id); announce(s.label); },
@@ -34478,7 +34478,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.weldlab.consumables_mode', 'Consumables mode'), 'data-weld-tabset': 'consumables', onKeyDown: tabGroupKeys, className: 'flex flex-wrap gap-2' },
               consModeTabs.map(function(t) {
                 var sel = (consMode === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id, role: 'tab', id: 'weld-consumables-tab-' + t.id, 'aria-controls': 'weld-consumables-panel', tabIndex: sel ? 0 : -1, 'aria-selected': sel,
                   onClick: function() { setConsMode(t.id); announce(t.label); },
                   className: 'px-4 py-2 rounded-lg border-2 text-sm font-bold transition focus:outline-none focus:ring-2 ring-fuchsia-500/40 ' +
@@ -34490,7 +34490,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             consMode === 'browse' && h('div', { className: 'flex flex-wrap gap-2' },
               sects.map(function(s) {
                 var sel = (sect === s.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: s.id,
                   onClick: function() { setSect(s.id); announce(s.label); },
                   className: 'px-3 py-1.5 rounded-lg border-2 text-xs font-bold transition focus:outline-none focus:ring-2 ring-fuchsia-500/40 ' +
@@ -35177,7 +35177,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'radiogroup', 'aria-label': title, onKeyDown: radioGroupKeys, className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
               opts.map(function (o) {
                 var sel = value === o.id;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: o.id, role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                   onClick: function () { if (!sel) setChoice(field, o.id); },
                   className: 'text-left p-3 rounded-xl transition-colors focus:outline-none focus:ring-2 ring-fuchsia-500/40 ' +
@@ -35265,7 +35265,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.weldlab.ecosystem_mode', 'Ecosystem mode'), 'data-weld-tabset': 'ecosystem', onKeyDown: tabGroupKeys, className: 'flex flex-wrap gap-2' },
               meModeTabs.map(function(t) {
                 var sel = (meMode === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id, role: 'tab', id: 'weld-ecosystem-tab-' + t.id, 'aria-controls': 'weld-ecosystem-panel', tabIndex: sel ? 0 : -1, 'aria-selected': sel,
                   onClick: function() { setMeMode(t.id); announce(t.label); },
                   className: 'px-4 py-2 rounded-lg text-sm font-bold transition focus:outline-none focus:ring-2 ring-fuchsia-500/40 ' +
@@ -35277,7 +35277,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             meMode === 'browse' && h('div', { className: 'flex flex-wrap gap-2' },
               sects.map(function(s) {
                 var sel = (sect === s.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: s.id,
                   'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { setSect(s.id); announce(s.label); },
@@ -35294,7 +35294,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
                 roadmapPaths.map(function(p) {
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: p.id, 'data-maine-start-path': p.id,
                     onClick: function() { focusRoadmapStep('route'); setRoadPath(p.id); announce(__alloFill(__alloT('stem.weldlab.sr_selected', 'Selected {value1}'), { value1: p.title })); },
                     className: 'text-left bg-white border-2 border-fuchsia-300 hover:border-fuchsia-600 hover:bg-fuchsia-50 rounded-xl p-4 transition focus:outline-none focus:ring-2 ring-fuchsia-500/40'
@@ -35311,7 +35311,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             meMode === 'roadmap' && curRoadmap && road && h('div', { className: 'space-y-4' },
               h('div', { className: 'flex justify-between items-baseline gap-2 flex-wrap' },
                 h('h2', { ref: roadHeadingRef, tabIndex: -1, 'data-maine-roadmap-heading': '', className: 'text-xl font-black text-fuchsia-900 focus:outline-none focus:ring-4 ring-fuchsia-500/40' }, curRoadmap.icon + ' ' + curRoadmap.title),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { focusRoadmapStep('picker'); setRoadPath(null); announce(__alloT('stem.weldlab.sr_returned_to_path_picker', 'Returned to path picker')); },
                   className: 'transition-colors text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-700'
                 }, __alloT('stem.weldlab.pick_a_different_path', '← Pick a different path'))
@@ -35328,7 +35328,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               road.steps.length > 4 && h('div', { className: 'space-y-2' }, road.steps.slice(4).map(function (st, i) { return roadRow(st, i + 4); })),
               roadTotalsPanel(),
               road.complete && roadSummary(),
-              (roadChoice.d1 || roadChoice.d2) && h('button', {
+              (roadChoice.d1 || roadChoice.d2) && h('button', { type: 'button',
                 onClick: function () { focusRoadmapStep('decision'); setRoadChoice(null); announce(__alloT('stem.weldlab.car2_sr_road_reset', 'Choices cleared.')); },
                 className: 'px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-800 text-xs font-bold hover:border-fuchsia-400'
               }, __alloT('stem.weldlab.car2_me_reset', '↺ Clear my two choices')),
@@ -35879,7 +35879,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       h('option', { value: '' }, __alloT('stem.weldlab.safe2_nz_custom', 'Custom level')),
                       NOISE_PRESETS.map(function (p) { return h('option', { key: p.id, value: p.id }, p.label); }))
                   ),
-                  noiseRows.length > 1 && h('button', {
+                  noiseRows.length > 1 && h('button', { type: 'button',
                     onClick: function () { setNoise(noiseRows.filter(function (x, j) { return j !== i; })); noiseRemoveFocusState[1]({ index: Math.min(i, noiseRows.length - 2) }); },
                     'aria-label': __alloFill(__alloT('stem.weldlab.safe2_nz_remove_aria', 'Remove task {value1}'), { value1: i + 1 }),
                     className: 'ml-auto text-xs font-bold px-2 py-1 rounded-lg border-2 border-slate-300 bg-white text-slate-800 hover:border-rose-400'
@@ -35891,8 +35891,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 ));
             }),
             h('div', { className: 'flex flex-wrap gap-2' },
-              noiseRows.length < 6 && h('button', { onClick: function () { setNoise(noiseRows.concat([{ db: 88, h: 1 }])); announce(__alloT('stem.weldlab.safe2_nz_added', 'Task added')); }, className: 'px-3 py-2 rounded-xl border-2 border-fuchsia-700 bg-white text-fuchsia-900 text-sm font-bold' }, __alloT('stem.weldlab.safe2_nz_add', '+ Add a task')),
-              h('button', { onClick: function () { setNoise([{ db: 100, h: 1 }, { db: 85, h: 6 }]); announce(__alloT('stem.weldlab.safe2_nz_reset_sr', 'Calculator reset')); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 text-sm font-bold' }, __alloT('stem.weldlab.safe2_nz_reset', '↺ Reset'))
+              noiseRows.length < 6 && h('button', { type: 'button', onClick: function () { setNoise(noiseRows.concat([{ db: 88, h: 1 }])); announce(__alloT('stem.weldlab.safe2_nz_added', 'Task added')); }, className: 'px-3 py-2 rounded-xl border-2 border-fuchsia-700 bg-white text-fuchsia-900 text-sm font-bold' }, __alloT('stem.weldlab.safe2_nz_add', '+ Add a task')),
+              h('button', { type: 'button', onClick: function () { setNoise([{ db: 100, h: 1 }, { db: 85, h: 6 }]); announce(__alloT('stem.weldlab.safe2_nz_reset_sr', 'Calculator reset')); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 text-sm font-bold' }, __alloT('stem.weldlab.safe2_nz_reset', '↺ Reset'))
             ),
             renderNoiseJourney(osha, niosh),
             h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3', 'aria-live': 'polite' },
@@ -36039,8 +36039,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   ok ? '✓ ' + c.why : __alloFill(__alloT('stem.weldlab.safe2_hoc_wrong', '✗ You chose {value1}. {value2}'), { value1: HOC_LEVELS[a].label, value2: c.why })));
             })),
             h('div', { className: 'flex flex-wrap gap-2 items-center' },
-              h('button', { onClick: function () { setHocChecked(true); announce(__alloFill(__alloT('stem.weldlab.safe2_hoc_score', '{value1} of {value2} placed correctly'), { value1: right, value2: HOC_CARDS.length })); }, className: 'px-4 py-2 rounded-xl bg-fuchsia-700 text-white font-bold hover:bg-fuchsia-800' }, __alloT('stem.weldlab.safe2_hoc_check', 'Check my sort')),
-              h('button', { onClick: function () { setHoc({}); setHocChecked(false); announce(__alloT('stem.weldlab.safe2_hoc_reset_sr', 'Sort reset')); }, className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold' }, __alloT('stem.weldlab.safe2_hoc_reset', '↺ Reset')),
+              h('button', { type: 'button', onClick: function () { setHocChecked(true); announce(__alloFill(__alloT('stem.weldlab.safe2_hoc_score', '{value1} of {value2} placed correctly'), { value1: right, value2: HOC_CARDS.length })); }, className: 'px-4 py-2 rounded-xl bg-fuchsia-700 text-white font-bold hover:bg-fuchsia-800' }, __alloT('stem.weldlab.safe2_hoc_check', 'Check my sort')),
+              h('button', { type: 'button', onClick: function () { setHoc({}); setHocChecked(false); announce(__alloT('stem.weldlab.safe2_hoc_reset_sr', 'Sort reset')); }, className: 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-bold' }, __alloT('stem.weldlab.safe2_hoc_reset', '↺ Reset')),
               h('span', { className: 'text-sm text-slate-700' }, __alloFill(__alloT('stem.weldlab.safe2_hoc_placed', '{value1} of {value2} placed'), { value1: placed, value2: HOC_CARDS.length }))
             ),
             hocChecked && h('div', { ref: hocFbRef, tabIndex: -1, className: 'rounded-xl p-3 border-4 focus:outline-none focus:ring-4 ring-fuchsia-500/40 ' + (right === HOC_CARDS.length ? 'border-emerald-700' : 'border-dashed border-rose-700') },
@@ -36091,7 +36091,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.safe2_tank_gas', 'Leaking gas'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
               SAFE2_GAS_IDS.map(function (id) {
                 var sel = id === gasId;
-                return h('button', { key: id, role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { setGas(id); announce(GAS_TEXT[id]); },
+                return h('button', { type: 'button', key: id, role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { setGas(id); announce(GAS_TEXT[id]); },
                   className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (sel ? 'bg-fuchsia-700 text-white border-2 border-fuchsia-800' : 'bg-white text-slate-800 border-2 border-slate-300 hover:border-fuchsia-400') }, (sel ? '✓ ' : '') + GAS_TEXT[id]);
               })),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 items-start' },
@@ -36116,7 +36116,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.safe2_tank_level', 'Meter height'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
                   ['top', 'middle', 'bottom'].map(function (lv) {
                     var sel = lv === probeLevel;
-                    return h('button', { key: lv, role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { setProbeLevel(lv); },
+                    return h('button', { type: 'button', key: lv, role: 'radio', 'aria-checked': sel ? 'true' : 'false', onClick: function () { setProbeLevel(lv); },
                       className: 'px-3 py-1.5 rounded-lg text-sm font-bold ' + (sel ? 'bg-fuchsia-700 text-white border-2 border-fuchsia-800' : 'bg-white text-slate-800 border-2 border-slate-300') }, (sel ? '✓ ' : '') + LEVEL_TEXT[lv]);
                   })),
                 h('div', { className: 'rounded-xl p-3 ' + (bad ? 'border-4 border-dashed border-rose-700' : 'border-4 border-emerald-700'), 'aria-live': 'polite' },
@@ -36129,7 +36129,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('p', { className: 'text-sm text-slate-800' }, KIND_TEXT[g.kind])
               )
             ),
-            h('button', { onClick: function () { goto('underwater'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_underwater', 'Shock risk under water: Underwater Lab →'))
+            h('button', { type: 'button', onClick: function () { goto('underwater'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_underwater', 'Shock risk under water: Underwater Lab →'))
           );
         }
 
@@ -36347,7 +36347,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   items.map(function (it, i) { return h('li', { key: i }, it.trim()); }));
               })()
             ),
-            h('button', { onClick: function () { upd('ps_view', 'gear'); goto('ppeSafety'); }, className: 'px-3 py-2 rounded-xl border-2 border-fuchsia-700 bg-white text-fuchsia-900 text-sm font-bold hover:bg-fuchsia-50' }, __alloT('stem.weldlab.safe2_x_ppe', 'Practice it: dress the welder in PPE & Safety →'))
+            h('button', { type: 'button', onClick: function () { upd('ps_view', 'gear'); goto('ppeSafety'); }, className: 'px-3 py-2 rounded-xl border-2 border-fuchsia-700 bg-white text-fuchsia-900 text-sm font-bold hover:bg-fuchsia-50' }, __alloT('stem.weldlab.safe2_x_ppe', 'Practice it: dress the welder in PPE & Safety →'))
           );
         } else if (sect === 'fume') {
           content = h('div', { className: 'space-y-3' },
@@ -36378,7 +36378,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.5_papr_powered_air_purifying_respirato', '5. PAPR (Powered Air-Purifying Respirator): ')), __alloT('stem.weldlab.helmet_with_hepa_filter_blower_wear_wh', 'Helmet with HEPA filter blower. WEAR when extraction not feasible. ~$1,200-2,000.')),
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.6_half_mask_n95_p100', '6. Half-mask N95/P100: ')), __alloT('stem.weldlab.fit_tested_respirator_compatible_with_', 'Fit-tested respirator. Compatible with most welding hoods. Last-resort when LEV not available; uncomfortable for long welds.'))
             ),
-            h('button', { onClick: function () { goto('consumables'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_consumables', 'Fume by metal: Consumables →'))
+            h('button', { type: 'button', onClick: function () { goto('consumables'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_consumables', 'Fume by metal: Consumables →'))
           );
         } else if (sect === 'eyes') {
           content = h('div', { className: 'space-y-3' },
@@ -36414,7 +36414,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 }, []))
               )
             ),
-            h('button', { onClick: function () { upd('ps_view', 'shade'); goto('ppeSafety'); }, className: 'px-3 py-2 rounded-xl border-2 border-fuchsia-700 bg-white text-fuchsia-900 text-sm font-bold hover:bg-fuchsia-50' }, __alloT('stem.weldlab.safe2_sh_xshade', 'Find your shade: PPE Lens Shade tab →')),
+            h('button', { type: 'button', onClick: function () { upd('ps_view', 'shade'); goto('ppeSafety'); }, className: 'px-3 py-2 rounded-xl border-2 border-fuchsia-700 bg-white text-fuchsia-900 text-sm font-bold hover:bg-fuchsia-50' }, __alloT('stem.weldlab.safe2_sh_xshade', 'Find your shade: PPE Lens Shade tab →')),
             h('h4', { className: 'text-sm font-bold text-slate-800 mt-3' }, __alloT('stem.weldlab.auto_darkening_helmets_features_that_m', 'Auto-darkening helmets — features that matter')),
             h('div', { className: 'bg-purple-50 border-2 border-purple-300 rounded-xl p-4 space-y-2' },
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.switching_speed', 'Switching speed: ')), __alloT('stem.weldlab.safe2_sh_switch', '1/10,000 s or faster. A rated lens blocks UV and IR all the time, even when light, but a slow one lets a bright flash of visible light through at every strike, which tires your eyes over a shift.')),
@@ -36601,7 +36601,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.weldlab.safety_mode', 'Safety mode'), 'data-weld-tabset': 'safety', onKeyDown: tabGroupKeys, className: 'flex flex-wrap gap-2' },
               shModeTabs.map(function(t) {
                 var sel = (shMode === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id, role: 'tab', id: 'weld-safety-tab-' + t.id, 'aria-controls': 'weld-safety-panel', tabIndex: sel ? 0 : -1, 'aria-selected': sel,
                   onClick: function() { setShMode(t.id); announce(t.label); },
                   className: 'px-4 py-2 rounded-lg border-2 text-sm font-bold transition focus:outline-none focus:ring-2 ring-fuchsia-500/40 ' +
@@ -36613,7 +36613,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             shMode === 'browse' && h('div', { className: 'flex flex-wrap gap-2' },
               sects.map(function(s) {
                 var sel = (sect === s.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: s.id,
                   onClick: function() { setSect(s.id); announce(s.label); },
                   className: 'px-3 py-1.5 rounded-lg border-2 text-xs font-bold transition focus:outline-none focus:ring-2 ring-fuchsia-500/40 ' +
@@ -36630,7 +36630,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'bg-white rounded-2xl border-2 border-slate-300 p-5 space-y-2' },
                 h('div', { className: 'flex justify-between items-baseline flex-wrap gap-2' },
                   h('div', { className: 'text-sm font-bold text-slate-800' }, 'Progress: ' + overall.answered + ' / ' + overall.total + ' answered'),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: resetAudit,
                     className: 'transition-colors text-xs font-bold px-3 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700'
                   }, __alloT('stem.weldlab.reset_audit', '↺ Reset audit'))
@@ -36680,9 +36680,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
-              h('button', { onClick: function () { goto('ppeSafety'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_ppe', 'Practice it: dress the welder in PPE & Safety →')),
-              h('button', { onClick: function () { goto('consumables'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_consumables', 'Fume by metal: Consumables →')),
-              h('button', { onClick: function () { goto('beadLab'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_bead', 'Weld it safely: Bead Lab →'))
+              h('button', { type: 'button', onClick: function () { goto('ppeSafety'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_ppe', 'Practice it: dress the welder in PPE & Safety →')),
+              h('button', { type: 'button', onClick: function () { goto('consumables'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_consumables', 'Fume by metal: Consumables →')),
+              h('button', { type: 'button', onClick: function () { goto('beadLab'); }, className: 'px-3 py-2 rounded-xl border-2 border-slate-400 bg-white text-slate-800 text-sm font-bold hover:border-fuchsia-400' }, __alloT('stem.weldlab.safe2_x_bead', 'Weld it safely: Bead Lab →'))
             ),
             h(TeacherNotes, {
               standards: ['OSHA 29 CFR 1910.252 (Welding)', 'OSHA 1910.95 (Noise)', 'OSHA 1910.146 (Confined Space)', 'OSHA 1910.1026 (Cr-VI)', 'NIOSH REL: noise 85 dBA, 3-dB exchange', 'NIOSH hierarchy of controls', 'ACGIH TLVs'],
@@ -38082,7 +38082,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.weldlab.math_blueprint_mode', 'Math + Blueprint mode'), 'data-weld-tabset': 'math', onKeyDown: tabGroupKeys, className: 'flex flex-wrap gap-2' },
               mbModeTabs.map(function(t) {
                 var sel = (mbMode === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id, role: 'tab', id: 'weld-math-tab-' + t.id, 'aria-controls': 'weld-math-panel', tabIndex: sel ? 0 : -1, 'aria-selected': sel ? 'true' : 'false',
                   onClick: function() { setMbMode(t.id); announce(t.label); },
                   className: 'px-4 py-2 rounded-lg border-2 text-sm font-bold transition focus:outline-none focus:ring-2 ring-fuchsia-500/40 ' +
@@ -38763,7 +38763,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.weldlab.career_stories_mode', 'Career Stories mode'), 'data-weld-tabset': 'stories', onKeyDown: tabGroupKeys, className: 'flex flex-wrap gap-2' },
               modeTabs.map(function(t) {
                 var sel = (mode === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   role: 'tab', id: 'weld-stories-tab-' + t.id, 'aria-controls': 'weld-stories-panel', tabIndex: sel ? 0 : -1,
                   'aria-selected': sel,
@@ -38783,7 +38783,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               quizComplete && h('div', { className: 'space-y-3 pt-3 border-t-2 border-fuchsia-200' },
                 h('div', { className: 'flex justify-between items-baseline flex-wrap gap-2' },
                   h('h3', { className: 'text-lg font-black text-fuchsia-900' }, __alloT('stem.weldlab.your_top_matches', '🎯 Your top matches')),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { resetQuiz(); announce(__alloT('stem.weldlab.sr_quiz_reset', 'Quiz reset')); },
                     className: 'transition-colors text-xs font-bold px-3 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700'
                   }, __alloT('stem.weldlab.start_over', '↺ Start over'))
@@ -38803,7 +38803,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                             h('div', { className: 'text-sm font-bold text-slate-700 mb-1' }, st.role),
                             h('div', { className: 'text-xs font-mono text-emerald-800 mb-2' }, st.pay),
                             tn && h('div', { className: 'text-xs text-slate-800 mb-2' }, tn),
-                            h('button', {
+                            h('button', { type: 'button',
                               onClick: function() { setIdx(m.i); setMode('browse'); announce(__alloFill(__alloT('stem.weldlab.sr_showing', 'Showing {value1}'), { value1: st.name })); requestStoryFocus('story-profile-title'); },
                               className: 'text-xs font-bold px-3 py-1.5 rounded-lg bg-fuchsia-700 text-white hover:bg-fuchsia-800 transition'
                             }, __alloT('stem.weldlab.read_full_profile', 'Read full profile →'))
@@ -38821,7 +38821,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             mode === 'browse' && h('div', { className: 'flex flex-wrap gap-2' },
               stories.map(function(p, i) {
                 var sel = (i === idx);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: p.id,
                   'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { setIdx(i); announce(__alloFill(__alloT('stem.weldlab.car2_sr_story', '{value1}, {value2}'), { value1: p.name, value2: p.role })); },
@@ -38858,7 +38858,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('p', { className: 'text-sm text-slate-800' }, s.advice)
               ),
               h('div', { className: 'flex flex-wrap gap-2' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function () { setCmp([idx, idx === 0 ? 1 : 0]); setMode('compare'); announce(__alloT('stem.weldlab.car2_cs_tab_cmp', '⚖ Compare two')); requestStoryFocus('car2-cmp-0'); },
                   className: 'px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-800 text-xs font-bold hover:border-fuchsia-400'
                 }, __alloT('stem.weldlab.car2_cs_cmp_this', 'Compare this profile with another →')),

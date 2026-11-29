@@ -334,6 +334,9 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
       '06-Worksheet-Independent.docx',
       '07-Word-Cards.docx',
       '08-Offline-Audio-Companion.html',
+      '09-Frayer-Model.html',
+      '10-Frayer-Model.docx',
+      '11-Study-Flashcards-2Sided.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
@@ -393,6 +396,8 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
       '04-Teacher-Answer-Key.html',
+      '09-Frayer-Model.html',
+      '11-Study-Flashcards-2Sided.html',
     ]);
   }, 15000);
 });

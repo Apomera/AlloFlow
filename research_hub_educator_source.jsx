@@ -749,6 +749,39 @@ function _alloE2T(key, fallback, params) {
       </Panel>
     );
   }
+  var _RESEARCH_HUB_EDUCATOR_A11Y_CSS = `
+[data-research-hub-educator="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-research-hub-educator="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-research-hub-educator="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-research-hub-educator="true"],
+  [data-research-hub-educator="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+  function _ensureResearchHubEducatorA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-research-hub-educator-a11y-css')) return;
+    var s = document.createElement('style');
+    s.id = 'allo-research-hub-educator-a11y-css';
+    s.textContent = _RESEARCH_HUB_EDUCATOR_A11Y_CSS;
+    document.head.appendChild(s);
+  }
+
   function DashboardRoot(props) {
     var ctx = props.ctx;
     var t = ctx.t;
@@ -761,6 +794,7 @@ function _alloE2T(key, fallback, params) {
     var mountedRef = useRef(true);
     var copyTimerRef = useRef(null);
     useEffect(function () {
+      _ensureResearchHubEducatorA11yCss();
       mountedRef.current = true;
       return function () {
         mountedRef.current = false;
@@ -799,7 +833,7 @@ function _alloE2T(key, fallback, params) {
     };
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div data-research-hub-educator="true" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <DashboardHeader journal={j} />
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <button type="button" onClick={onExit}

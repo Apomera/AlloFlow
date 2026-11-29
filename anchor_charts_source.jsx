@@ -407,8 +407,10 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                     } else if (typeof window !== 'undefined' && typeof window.callTTS === 'function') {
                       window.callTTS(spoken);
                     } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-                      window.speechSynthesis.cancel();
-                      window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(spoken));
+                      if (!(typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) {
+                        window.speechSynthesis.cancel();
+                        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(spoken));
+                      }
                     }
                   } catch (_) {}
                 }}

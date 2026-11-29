@@ -30,6 +30,19 @@ function _alloS2T(key, fallback, params) {
   }
   return out;
 }
+function _ensureTeacherHistoryTabA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-teacher-history-tab-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-teacher-history-tab-a11y-css";
+  style.textContent = [
+    "#ui-roster-strip :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }",
+    "#ui-roster-strip :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }",
+    "@media (forced-colors: active) { #ui-roster-strip :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }",
+    "@media (prefers-reduced-motion: reduce) { #ui-roster-strip, #ui-roster-strip * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }"
+  ].join("\n");
+  document.head.appendChild(style);
+}
 function TeacherHistoryTab({
   handleApplyRosterGroup,
   hasSourceOrAnalysis,
@@ -70,6 +83,7 @@ function TeacherHistoryTab({
   const canQuickAdd = typeof onQuickAddGroup === "function" && gradeOptions.length > 0 && languageOptions.length > 0;
   const classId = rosterKey?.classId || "";
   React.useEffect(() => {
+    _ensureTeacherHistoryTabA11yCss();
     setQuickOpen(false);
     setQuickName("");
     setQuickMessage(null);
@@ -170,7 +184,7 @@ function TeacherHistoryTab({
     " ",
     t("roster.batch_generate") || "Differentiate by Group"
   )) : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, label("roster.strip_empty_groups", "No groups yet.")), canQuickAdd && /* @__PURE__ */ React.createElement("button", { ref: quickToggleRef, type: "button", onClick: toggleQuickGroup, disabled: quickSaving, "aria-expanded": quickOpen, "aria-controls": "roster-quick-group-form", className: "mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, /* @__PURE__ */ React.createElement(Plus, { size: 14, "aria-hidden": "true" }), " ", label("roster.quick_add", "Add group")), quickOpen && canQuickAdd && /* @__PURE__ */ React.createElement("form", { id: "roster-quick-group-form", onSubmit: submitQuickGroup, onKeyDown: (event) => {
-    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "Escape" && !quickSaving) {
       event.preventDefault();
       event.stopPropagation();

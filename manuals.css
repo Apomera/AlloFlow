@@ -384,3 +384,16 @@ main .manuals-roadmap p a:not(.btn-primary):not(.btn-secondary) {
         color: LinkText !important;
     }
 }
+
+:where(button, a, summary, input, select, textarea, label) {
+    touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

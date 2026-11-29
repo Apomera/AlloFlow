@@ -3988,7 +3988,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('button', {
                     type: 'button',
                     onClick: function() { updAll({ missionPhase: 'orbitHunt' }); },
-                    className: 'rounded-xl border border-cyan-300/60 bg-cyan-950/80 px-3 py-2 text-xs font-bold text-cyan-100 hover:bg-cyan-900 transition-colors'
+                    className: 'rounded-xl border border-cyan-300/60 bg-cyan-950/80 px-3 py-2 text-xs font-bold text-cyan-100 hover:bg-cyan-900 transition-colors motion-reduce:transition-none'
                   }, t('stem.spaceexplorer.open_orbit_lab', '\uD83D\uDEF0\uFE0F Orbital Lab'))
                 )
               )
@@ -4096,7 +4096,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             type: 'button',
             onClick: function() { upd('missionPhase', 'techshop'); },
             'aria-label': 'Open tech shop. ' + totalScience + ' science points available. ' + (TECH_TREE.length - unlockedTech.length) + ' upgrades remaining.',
-            className: 'w-full py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition-all focus:ring-2 focus:ring-cyan-400 focus:outline-none'
+            className: 'w-full py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition-all motion-reduce:transition-none focus:ring-2 focus:ring-cyan-400 focus:outline-none'
           }, '\uD83D\uDD2C Tech Shop \u2014 Spend science points (' + totalScience + ' pts available)'),
           // Destination grid
           h('div', { className: 'flex flex-wrap items-end justify-between gap-2' },
@@ -4114,7 +4114,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 disabled: locked,
                 'aria-label': dest.name + '. ' + difficultyLabel + ' difficulty, ' + dest.difficulty + ' of 5. ' + missionTurns + ' turns. ' + (locked ? 'Locked. Complete ' + dest.unlockAt + ' missions to unlock.' : dest.desc + ' Start mission.'),
                 onClick: function() { startMission(dest); },
-                className: 'se-choice-card h-full w-full text-left p-3 rounded-xl border transition-all focus:ring-2 focus:ring-purple-400 focus:outline-none ' +
+                className: 'se-choice-card h-full w-full text-left p-3 rounded-xl border transition-all motion-reduce:transition-none focus:ring-2 focus:ring-purple-400 focus:outline-none ' +
                   (locked ? 'bg-slate-800/50 border-slate-700 opacity-50 cursor-not-allowed' :
                    'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-600 hover:border-purple-400 hover:scale-[1.02] active:scale-[0.98]')
               },
@@ -4753,7 +4753,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               (allocRemaining === 0
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg'
                 : 'bg-slate-700 opacity-60 cursor-not-allowed') +
-              ' transition-all focus:ring-2 focus:ring-purple-400 focus:outline-none'
+              ' transition-all motion-reduce:transition-none focus:ring-2 focus:ring-purple-400 focus:outline-none'
           }, allocRemaining === 0 ? '\uD83D\uDE80 Launch Turn' : 'Allocate ' + allocRemaining + ' more pip' + (Math.abs(allocRemaining) === 1 ? '' : 's'))
         );
       }
@@ -4799,7 +4799,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     role: 'progressbar', 'aria-valuenow': val, 'aria-valuemin': 0, 'aria-valuemax': r.max,
                     'aria-label': r.label + ' ' + statusText
                   },
-                    h('div', { style: { width: pct + '%', backgroundColor: barColor }, className: 'h-full rounded-full transition-all duration-500' })
+                    h('div', { style: { width: pct + '%', backgroundColor: barColor }, className: 'h-full rounded-full transition-all motion-reduce:transition-none duration-500' })
                   )
                 );
               })
@@ -5163,7 +5163,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     onClick: function() { if (canConsult) consultSpecialist(member); },
                     disabled: !canConsult,
                     'aria-label': 'Consult ' + member.name + ', ' + (member.role || '') + (member.specialty ? ', specialty ' + member.specialty : ''),
-                    className: 'flex items-center gap-1 px-2 py-1 rounded-md border text-[0.6875rem] transition-all ' +
+                    className: 'flex items-center gap-1 px-2 py-1 rounded-md border text-[0.6875rem] transition-all motion-reduce:transition-none ' +
                       (canConsult
                         ? 'bg-white/5 border-white/10 hover:border-amber-400/40 hover:bg-amber-500/5 focus:ring-2 focus:ring-amber-400 focus:outline-none cursor-pointer'
                         : 'bg-white/5 border-white/5 opacity-50 cursor-not-allowed')
@@ -5249,7 +5249,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       el.focus();
                     }, 150);
                   } : undefined,
-                  className: 'se-choice-card w-full text-left p-3 rounded-lg border transition-all ' +
+                  className: 'se-choice-card w-full text-left p-3 rounded-lg border transition-all motion-reduce:transition-none ' +
                     (locked
                       ? 'opacity-50 cursor-not-allowed bg-white/5 border-white/10'
                       : (isHidden
@@ -5313,7 +5313,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               type: 'button',
               onClick: function() { updAll({ eventOutcome: null, missionPhase: 'allocate' }); },
               ref: function(el) { if (el && !el._seFocused) { el._seFocused = true; setTimeout(function() { if (!el.isConnected) return; var act = typeof document !== 'undefined' && document.activeElement; if (act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA')) return; el.focus(); }, 100); } },
-              className: 'w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-md transition-all focus:ring-2 focus:ring-purple-400 focus:outline-none'
+              className: 'w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-md transition-all motion-reduce:transition-none focus:ring-2 focus:ring-purple-400 focus:outline-none'
             }, '\u26A1 Allocate Power \u2192 Turn ' + (turn + 1) + '/' + maxTurns)
           )
           ),

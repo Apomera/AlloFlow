@@ -31956,7 +31956,7 @@
       "plate_tectonics": "Tektonik Plak"
     },
     "playlab": {
-      "play_catalog": "Play Catalog"
+      "play_catalog": "Katalòg Jwèt"
     },
     "raptorhunt": {
       "raptor_hunt_predator_physics_biology": "Lachas Zwazo Rapas: Fizik + Byoloji"
@@ -31971,7 +31971,7 @@
       "school_behavior_toolkit": "Bwat Zouti Konpòtman Lekòl"
     },
     "throwlab": {
-      "pitch_locker": "Pitch Locker"
+      "pitch_locker": "Kazye Lanse"
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "Labo Kalkil Trajektwa"
@@ -32007,6 +32007,15 @@
       "finish": "Konprann!",
       "replay": "Konsèy",
       "replay_aria": "Montre leson"
+    },
+    "listen": {
+      "button": "Koute",
+      "hint": "Koute: klike oswa tape tèks nan yon zouti pou tande l. Alt+R li seleksyon an oswa eleman ki an fokis la. Peze Alt+R ankò oswa Esc pou kanpe.",
+      "no_voice": "Pa gen vwa pou lang sa a sou aparèy sa a",
+      "sr_note": "W ap itilize yon lektè ekran? Kite Koute etenn."
+    },
+    "narration": {
+      "tool_voice_title": "Zouti sa a li byen fò pa defo — klike pou etenn narasyon an"
     }
   },
   "educator_hub": {

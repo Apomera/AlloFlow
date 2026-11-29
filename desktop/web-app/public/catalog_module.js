@@ -919,8 +919,13 @@ function _alloE2T(key, fallback, params) {
     async function copy() {
       try {
         var link = catalogLessonPermalink(props.entry.slug, props.entry.share_slug);
-        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') throw new Error('Clipboard unavailable');
-        await navigator.clipboard.writeText(link);
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+          var ok = await window.alloCopyText(link);
+          if (ok === false) throw new Error('Clipboard unavailable');
+        } else {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') throw new Error('Clipboard unavailable');
+          await navigator.clipboard.writeText(link);
+        }
         setManualLink('');
         if (props.addToast) props.addToast(tr('catalog.lesson_link_copied', 'Lesson link copied.'), 'success');
       } catch (_) {

@@ -1,0 +1,297 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "digital-sat-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "Assessment Framework for the Digital SAT Suite (Public Specification)",
+    "itemCount": 240,
+    "units": {
+      "declaredCount": 8,
+      "representedCount": 8,
+      "missing": [],
+      "itemsPerUnit": {
+        "craft-and-structure": 30,
+        "information-and-ideas": 30,
+        "standard-english-conventions": 30,
+        "expression-of-ideas": 30,
+        "algebra": 30,
+        "advanced-math": 30,
+        "problem-solving-and-data-analysis": 30,
+        "geometry-and-trigonometry": 30
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 24,
+      "representedCount": 24,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 24,
+      "minItemsPerDeclaredTopic": 10,
+      "medianItemsPerDeclaredTopic": 10,
+      "itemsPerTopic": {
+        "RW1.1": 10,
+        "RW1.2": 10,
+        "RW1.3": 10,
+        "RW2.1": 10,
+        "RW2.2": 10,
+        "RW2.3": 10,
+        "RW3.1": 10,
+        "RW3.2": 10,
+        "RW3.3": 10,
+        "RW4.1": 10,
+        "RW4.2": 10,
+        "RW4.3": 10,
+        "M1.1": 10,
+        "M1.2": 10,
+        "M1.3": 10,
+        "M2.1": 10,
+        "M2.2": 10,
+        "M2.3": 10,
+        "M3.1": 10,
+        "M3.2": 10,
+        "M3.3": 10,
+        "M4.1": 10,
+        "M4.2": 10,
+        "M4.3": 10
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 240,
+      "counts": {
+        "0": 60,
+        "1": 60,
+        "2": 60,
+        "3": 60
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 240,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 14.2,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 720,
+      "distinctDistractorRationaleCount": 720,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 2,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 8,
+      "sections": 24,
+      "knowledgeChecks": 24,
+      "flashcards": 24,
+      "memoryAids": 8,
+      "diagrams": 8,
+      "diagramPlacements": 8,
+      "glossaryTerms": 32,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 24,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 8,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 8,
+      "sectionCount": 24,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 1540,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "digital-sat-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-28T00:00:00.000Z",
+  "packId": "digital-sat-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent."
+    },
+    {
+      "id": "blueprint-and-domain-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 8 official Digital SAT domains (30 each: 120 RW + 120 Math), all 24 topics (10/topic), and all 6 skills are covered."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item and inline KC has 4 distinct choices, valid key, exact [60,60,60,60] / [6,6,6,6] A-D balance, and choice-length parity."
+    },
+    {
+      "id": "math-verification",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "At least 60 Digital SAT Math items pass direct programmatic verification in Node with 0 failures."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has a unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and skill."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native study layers match declared summary counts (8 ch, 24 sec, 24 KCs, 24 flashcards >= 80c, 8 aids, 8 diagrams, 8 quickRef, 32 glossary, 6 playbooks, 4 workshops, 10 sessions)."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Native chapters, sections, diagrams, KCs (0 warnings, 0.0% tied-or-longer), and 4 workshops satisfy all uniqueness and depth invariants."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references and native-original provenance markers are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Unofficial, non-affiliated disclaimer and zero copyrighted College Board content flags remain intact."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared."
+    },
+    {
+      "id": "text-hygiene",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero exact or high-similarity (Jaccard >= 0.80) duplicate prompt pairs exist."
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories."
+    },
+    {
+      "id": "deployment-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Source and deployment mirrors are byte-identical when present."
+    }
+  ],
+  "metrics": {
+    "itemCount": 240,
+    "domainCount": 8,
+    "officialTopicCount": 24,
+    "topicCoveragePercent": 100,
+    "minItemsPerDeclaredTopic": 10,
+    "unitCounts": {
+      "craft-and-structure": 30,
+      "information-and-ideas": 30,
+      "standard-english-conventions": 30,
+      "expression-of-ideas": 30,
+      "algebra": 30,
+      "advanced-math": 30,
+      "problem-solving-and-data-analysis": 30,
+      "geometry-and-trigonometry": 30
+    },
+    "skillCounts": {
+      "DSAT1": 30,
+      "DSAT2": 30,
+      "DSAT3": 60,
+      "DSAT4": 60,
+      "DSAT5": 30,
+      "DSAT6": 30
+    },
+    "answerCounts": {
+      "A": 60,
+      "B": 60,
+      "C": 60,
+      "D": 60
+    },
+    "verifiedMathRoutineCount": 119,
+    "chapterCount": 8,
+    "sectionCount": 24,
+    "knowledgeCheckCount": 24,
+    "kcAnswerDist": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "kcTiedOrLongerCount": 0,
+    "flashcardCount": 24,
+    "memoryAidCount": 8,
+    "diagramCount": 8,
+    "quickReferenceCount": 8,
+    "glossaryTermCount": 32,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 4,
+    "studySessionCount": 10,
+    "nearDuplicatePairCount": 0,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0,
+    "brokenPunctCount": 0
+  },
+  "inputs": {
+    "packSha256": "9d7aff952fd35d54491f5aefb70f1ba799ff0f8ffbdd097e9a1362034bde1c59",
+    "learningLibrarySha256": "cf9bba3abf685a9c8d80466488ee6025b152c86e0d32780f51ae148b0df52a93",
+    "officialBlueprintUrl": "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
+    "officialOverviewUrl": "https://satsuite.collegeboard.org/sat/whats-on-the-test"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "9d7aff952fd35d54491f5aefb70f1ba799ff0f8ffbdd097e9a1362034bde1c59",
+      "deploySha256": "9d7aff952fd35d54491f5aefb70f1ba799ff0f8ffbdd097e9a1362034bde1c59"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "cf9bba3abf685a9c8d80466488ee6025b152c86e0d32780f51ae148b0df52a93",
+      "deploySha256": "cf9bba3abf685a9c8d80466488ee6025b152c86e0d32780f51ae148b0df52a93"
+    }
+  ],
+  "releaseBlockers": [
+    "Independent Digital SAT literacy and mathematics subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and framework reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

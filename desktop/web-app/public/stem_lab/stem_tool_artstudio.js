@@ -9792,7 +9792,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       onClick: function () { openCreativeThreadStep(activeCreativeThread, stepIndex, 'Moved within ' + activeCreativeThread.title); },
                       'aria-current': isCurrent ? 'step' : undefined,
                       'aria-label': formatArtStudioLearningText(__alloT("stem.artstudio.learning_go_to_step_value1_value2_value3_f760000", "Go to step {value1}: {value2}{value3}"), { value1: (stepIndex + 1), value2: (step.label), value3: (isComplete ? ', completed' : isCurrent ? ', current' : '') }),
-                      className: "min-h-[52px] w-full rounded-xl border px-3 py-2 text-left transition-colors " + (isCurrent ? "border-indigo-500 bg-indigo-700 text-white shadow-sm" : isComplete ? "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50")
+                      className: "min-h-[52px] w-full rounded-xl border px-3 py-2 text-left transition-colors motion-reduce:transition-none " + (isCurrent ? "border-indigo-500 bg-indigo-700 text-white shadow-sm" : isComplete ? "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50")
                     },
                       React.createElement("span", { className: "block text-[0.625rem] font-black uppercase tracking-wider " + (isCurrent ? "text-indigo-100" : isComplete ? "text-emerald-700" : "text-slate-500") }, savedStudy ? __alloT("stem.artstudio.learning_study_saved_cf7a246", "📸 Study saved") : isComplete ? formatArtStudioLearningText(__alloT("stem.artstudio.learning_step_value1_e3415b9", "✓ Step {value1}"), { value1: (stepIndex + 1) }) : formatArtStudioLearningText(__alloT("stem.artstudio.learning_step_value1_cd4a348", "Step {value1}"), { value1: (stepIndex + 1) })),
                       React.createElement("span", { className: "mt-0.5 block text-xs font-black" }, step.label)
@@ -10172,7 +10172,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               ),
 
               activeCreativeThread
-                ? React.createElement("button", { type: "button", onClick: function () { openCreativeThreadStep(activeCreativeThread, activeCreativeThreadStep, 'Resumed ' + activeCreativeThread.title); }, className: "mt-4 w-full flex items-center gap-4 rounded-2xl border-2 border-indigo-300 bg-indigo-50 p-4 text-left hover:border-indigo-500 hover:bg-indigo-100 transition-colors" },
+                ? React.createElement("button", { type: "button", onClick: function () { openCreativeThreadStep(activeCreativeThread, activeCreativeThreadStep, 'Resumed ' + activeCreativeThread.title); }, className: "mt-4 w-full flex items-center gap-4 rounded-2xl border-2 border-indigo-300 bg-indigo-50 p-4 text-left hover:border-indigo-500 hover:bg-indigo-100 transition-colors motion-reduce:transition-none" },
                     React.createElement("span", { className: "grid h-11 w-11 place-items-center rounded-xl bg-white text-xl shadow-sm", 'aria-hidden': "true" }, activeCreativeThread.icon),
                     React.createElement("span", { className: "min-w-0 flex-1" },
                       React.createElement("span", { className: "block text-[0.6875rem] font-black uppercase tracking-wider text-indigo-700" }, __alloT("stem.artstudio.learning_resume_your_creative_thread_870f808", "Resume your Creative Thread")),
@@ -10181,7 +10181,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     ),
                     React.createElement("span", { className: "text-indigo-700 font-black", 'aria-hidden': "true" }, "\u2192")
                   )
-                : recentTab && React.createElement("button", { type: "button", onClick: function () { beginStudioPath(recentTab, ART_STUDIO_TAB_LABELS[recentTab]); }, className: "mt-4 w-full flex items-center gap-4 rounded-2xl border-2 border-pink-200 bg-pink-50 p-4 text-left hover:border-pink-400 hover:bg-pink-100 transition-colors" },
+                : recentTab && React.createElement("button", { type: "button", onClick: function () { beginStudioPath(recentTab, ART_STUDIO_TAB_LABELS[recentTab]); }, className: "mt-4 w-full flex items-center gap-4 rounded-2xl border-2 border-pink-200 bg-pink-50 p-4 text-left hover:border-pink-400 hover:bg-pink-100 transition-colors motion-reduce:transition-none" },
                     React.createElement("span", { className: "grid h-11 w-11 place-items-center rounded-xl bg-white text-xl shadow-sm", 'aria-hidden': "true" }, "\u21BB"),
                     React.createElement("span", { className: "flex-1" },
                       React.createElement("span", { className: "block text-[0.6875rem] font-black uppercase tracking-wider text-pink-700" }, __alloT("stem.artstudio.learning_return_to_your_last_lab_9a35b75", "Return to your last lab")),
@@ -10230,7 +10230,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       key: thread.id,
                       onClick: function () { startCreativeThread(thread.id); },
                       'aria-label': formatArtStudioLearningText(__alloT("stem.artstudio.learning_start_value1_value2_constraint_value3_d80c6bb", "Start {value1}. {value2} Constraint: {value3}"), { value1: (thread.title), value2: (thread.description), value3: (thread.constraint) }),
-                      className: "group min-h-[172px] rounded-2xl border-2 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 " + thread.accent
+                      className: "group min-h-[172px] rounded-2xl border-2 p-4 text-left shadow-sm transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 " + thread.accent
                     },
                       React.createElement("div", { className: "flex items-start justify-between gap-3" },
                         React.createElement("span", { className: "grid h-10 w-10 place-items-center rounded-xl bg-white text-xl shadow-sm", 'aria-hidden': "true" }, thread.icon),
@@ -10254,7 +10254,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 ),
                 React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" },
                   STUDIO_START_PATHS.map(function (path) {
-                    return React.createElement("button", { type: "button", key: path.id, onClick: function () { beginStudioPath(path.tab, path.title); }, className: "group min-h-[150px] rounded-2xl border-2 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 " + path.accent, 'aria-label': path.title + '. ' + path.description },
+                    return React.createElement("button", { type: "button", key: path.id, onClick: function () { beginStudioPath(path.tab, path.title); }, className: "group min-h-[150px] rounded-2xl border-2 bg-white p-4 text-left shadow-sm transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 " + path.accent, 'aria-label': path.title + '. ' + path.description },
                       React.createElement("div", { className: "flex items-start justify-between gap-3" },
                         React.createElement("span", { className: "grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-2xl group-hover:bg-white", 'aria-hidden': "true" }, path.icon),
                         React.createElement("span", { className: "text-[0.625rem] font-black uppercase tracking-[0.16em] text-slate-500" }, path.eyebrow)
@@ -10357,12 +10357,12 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   return React.createElement('button', {
                     type: 'button', key: group.id, 'aria-pressed': groupActive,
                     onClick: function () { var firstTab = group.tabs[0]; selectArtStudioTab(firstTab, ART_STUDIO_TAB_LABELS[firstTab] || group.label); },
-                    className: 'min-h-[42px] rounded-lg px-2 text-xs font-black transition-all ' + (groupActive ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-50')
+                    className: 'min-h-[42px] rounded-lg px-2 text-xs font-black transition-all motion-reduce:transition-none ' + (groupActive ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-50')
                   }, group.icon + ' ' + group.label);
                 })),
                 React.createElement('div', { id: 'artstudio-group-tools', className: 'flex flex-wrap gap-1 rounded-xl border border-rose-200 bg-rose-50/60 p-1', role: 'tablist', 'aria-label': formatArtStudioLearningText(__alloT("stem.artstudio.learning_value1_tools_a10bf03", "{value1} tools"), { value1: (activeArtStudioGroup.label) }) },
                   visibleArtStudioTabs.map(function (tb, tabIndex) {
-                    return React.createElement('button', { 'aria-label': tb.label, key: tb.id, id: 'artstudio-tab-' + tb.id, 'aria-controls': 'artstudio-panel-' + tb.id, onClick: function () { selectArtStudioTab(tb.id, tb.label); }, role: 'tab', 'aria-selected': tab === tb.id, tabIndex: tab === tb.id ? 0 : -1, onKeyDown: function (e) { artStudioTabKeyDown(e, tabIndex, activeArtStudioGroup.tabs); }, className: 'min-h-[40px] flex-1 rounded-lg px-3 py-2 text-xs font-bold transition-all ' + (tab === tb.id ? 'bg-white text-pink-700 shadow-md ring-1 ring-rose-200' : 'text-slate-700 hover:bg-white/70') }, tb.icon + ' ' + tb.label);
+                    return React.createElement('button', { type: 'button', 'aria-label': tb.label, key: tb.id, id: 'artstudio-tab-' + tb.id, 'aria-controls': 'artstudio-panel-' + tb.id, onClick: function () { selectArtStudioTab(tb.id, tb.label); }, role: 'tab', 'aria-selected': tab === tb.id, tabIndex: tab === tb.id ? 0 : -1, onKeyDown: function (e) { artStudioTabKeyDown(e, tabIndex, activeArtStudioGroup.tabs); }, className: 'min-h-[40px] flex-1 rounded-lg px-3 py-2 text-xs font-bold transition-all motion-reduce:transition-none ' + (tab === tb.id ? 'bg-white text-pink-700 shadow-md ring-1 ring-rose-200' : 'text-slate-700 hover:bg-white/70') }, tb.icon + ' ' + tb.label);
                   })
                 )
               )
@@ -10629,7 +10629,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement('button', {
                         id: 'artist-profile-button-' + profile.id,
                         type: 'button', 'aria-pressed': active, 'aria-controls': 'artist-selected-detail', onClick: function () { selectProfile(profile); },
-                        className: 'h-full w-full min-h-[150px] rounded-xl border-2 p-3 text-left transition-all focus:outline-none focus:ring-2 focus:ring-rose-700 ' + (active ? 'border-rose-700 bg-rose-50 shadow-md' : 'border-slate-500 bg-white hover:border-rose-400 hover:shadow-sm')
+                        className: 'h-full w-full min-h-[150px] rounded-xl border-2 p-3 text-left transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-rose-700 ' + (active ? 'border-rose-700 bg-rose-50 shadow-md' : 'border-slate-500 bg-white hover:border-rose-400 hover:shadow-sm')
                       },
                         palettePreview(profile, 42),
                         React.createElement('div', { className: 'mt-2 flex items-start justify-between gap-2' },
@@ -10879,7 +10879,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 React.createElement('button',{type:'button','aria-label':__alloT('stem.artstudio.watercolor_finger_toggle','Draw with a finger'),'aria-pressed':watercolorNavigation==='paint' && d.watercolorTouchMode==='draw',onClick:function(){changeWatercolorNavigation('paint');upd('watercolorTouchMode',watercolorNavigation==='pan'?'draw':d.watercolorTouchMode==='draw'?'scroll':'draw');},className:'min-h-[44px] rounded-lg border border-teal-600 px-3 text-xs font-bold '+(d.watercolorTouchMode==='draw'?'bg-teal-700 text-white':'bg-white text-teal-900')},watercolorNavigation==='pan'?__alloT('stem.artstudio.watercolor_finger_pan','Finger: pan'):d.watercolorTouchMode==='draw'?__alloT('stem.artstudio.watercolor_finger_draw','Finger: draw'):__alloT('stem.artstudio.watercolor_finger_scroll','Finger: scroll')),
                 React.createElement("div", { className: "flex gap-1 ml-auto flex-wrap" },
                   WATERCOLOR_PIGMENTS.map(function (swatch) {
-                    return React.createElement("button", { key: swatch.color, type: "button", onClick: function () { upd('watercolorColor', swatch.color); Object.keys(swatch.values).forEach(function (key) { upd(key, swatch.values[key]); }); if (typeof announceToSR === 'function') announceToSR(swatch.label + ' pigment preset applied: ' + swatch.description + '.'); }, title: swatch.label + ': ' + swatch.description, 'aria-label': formatArtStudioLearningText(__alloT('stem.artstudio.a11y_choose_pigment_preset', 'Choose {value1} pigment preset, {value2}'), { value1: swatch.label, value2: swatch.description }), 'aria-pressed': artStudioHexColor(d.watercolorColor, '#2f6fb0') === swatch.color, className: "h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 " + (artStudioHexColor(d.watercolorColor, '#2f6fb0') === swatch.color ? 'border-slate-900 scale-110' : 'border-white'), style: { background: swatch.color, boxShadow: '0 1px 3px rgba(0,0,0,0.25)' } });
+                    return React.createElement("button", { key: swatch.color, type: "button", onClick: function () { upd('watercolorColor', swatch.color); Object.keys(swatch.values).forEach(function (key) { upd(key, swatch.values[key]); }); if (typeof announceToSR === 'function') announceToSR(swatch.label + ' pigment preset applied: ' + swatch.description + '.'); }, title: swatch.label + ': ' + swatch.description, 'aria-label': formatArtStudioLearningText(__alloT('stem.artstudio.a11y_choose_pigment_preset', 'Choose {value1} pigment preset, {value2}'), { value1: swatch.label, value2: swatch.description }), 'aria-pressed': artStudioHexColor(d.watercolorColor, '#2f6fb0') === swatch.color, className: "h-7 w-7 rounded-full border-2 transition-transform motion-reduce:transition-none hover:scale-110 " + (artStudioHexColor(d.watercolorColor, '#2f6fb0') === swatch.color ? 'border-slate-900 scale-110' : 'border-white'), style: { background: swatch.color, boxShadow: '0 1px 3px rgba(0,0,0,0.25)' } });
                   })
                 ),
                 React.createElement('button',{type:'button','aria-label':__alloT('stem.artstudio.watercolor_expand','Expand watercolor canvas'),'data-fs-out':__alloT('stem.artstudio.watercolor_expand','Expand watercolor canvas'),'data-fs-in':__alloT('stem.artstudio.watercolor_exit','Exit expanded watercolor canvas (Esc)'),ref:function(button){if(button && window.__alloStemFsBind)window.__alloStemFsBind(button,document.getElementById('watercolorFullscreenWorkspace'));},onClick:function(){toggleFullscreen('watercolorFullscreenWorkspace');},className:'min-h-[44px] rounded-lg bg-slate-800 px-3 text-xs font-bold text-white'},React.createElement('span',{'aria-hidden':true},'⛶ '),React.createElement('span',{className:'artstudio-watercolor-expand-label'},__alloT('stem.artstudio.pixel_fullscreen_button','Expand canvas')),React.createElement('span',{className:'artstudio-watercolor-exit-label'},__alloT('stem.artstudio.pixel_exit_button','Exit canvas')))
@@ -10980,7 +10980,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 React.createElement("div", { role: "group", 'aria-label': __alloT('stem.artstudio.a11y_watercolor_brush', 'Watercolor brush'), className: "flex items-center gap-2 flex-wrap" },
                   React.createElement("span", { className: "text-xs font-bold text-slate-600" }, __alloT('stem.artstudio.watercolor_brush', "Brush:")),
                   [{ id: 'round', icon: '\uD83D\uDD8C', label: __alloT('stem.artstudio.round_brush', 'Round') }, { id: 'flat', icon: '\u25B0', label: __alloT('stem.artstudio.flat_brush', 'Flat') }, { id: 'mop', icon: '\u25CF', label: __alloT('stem.artstudio.mop_brush', 'Mop') }, { id: 'rigger', icon: '\u2571', label: __alloT('stem.artstudio.rigger_brush', 'Rigger') }, { id: 'wash', icon: '\uD83D\uDCA7', label: __alloT('stem.artstudio.wash_brush', 'Wash') }, { id: 'dry', icon: '\uD83C\uDF2C', label: __alloT('stem.artstudio.dry_brush', 'Dry') }, { id: 'water', icon: '\uD83D\uDCA6', label: __alloT('stem.artstudio.clear_water_brush', 'Clear water') }, { id: 'lift', icon: '\u2728', label: __alloT('stem.artstudio.lift_brush', 'Lift') }, { id: 'blot', icon: '\u25CC', label: __alloT('stem.artstudio.blot_brush', 'Blot') }, { id: 'splatter', icon: '\u2726', label: __alloT('stem.artstudio.splatter_brush', 'Splatter') }, { id: 'salt', icon: '\u2744', label: __alloT('stem.artstudio.salt_texture_brush', 'Salt texture') }, { id: 'mask', icon: '\u25C7', label: __alloT('stem.artstudio.masking_fluid_brush', 'Masking fluid') }, { id: 'peel', icon: '\u25CC', label: __alloT('stem.artstudio.peel_mask_brush', 'Peel mask') }].map(function (brush) {
-                    return React.createElement("button", { type: "button", key: brush.id, "aria-pressed": (d.watercolorBrush || 'round') === brush.id, onClick: function () { upd('watercolorBrush', brush.id); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + ((d.watercolorBrush || 'round') === brush.id ? 'bg-teal-700 text-white' : 'bg-white text-slate-600 hover:bg-teal-50') }, brush.icon + ' ' + brush.label);
+                    return React.createElement("button", { type: "button", key: brush.id, "aria-pressed": (d.watercolorBrush || 'round') === brush.id, onClick: function () { upd('watercolorBrush', brush.id); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.watercolorBrush || 'round') === brush.id ? 'bg-teal-700 text-white' : 'bg-white text-slate-600 hover:bg-teal-50') }, brush.icon + ' ' + brush.label);
                   })
                 ),
                 d.watercolorBrush === 'lift' && React.createElement('p',{id:'artstudio-watercolor-lift-help',className:'rounded-lg border border-teal-200 bg-teal-50 p-2 text-xs text-teal-900'},__alloT('stem.artstudio.watercolor_lift_help',"Lift highlights gradually with a damp brush. Low-staining dry color releases more readily; staining color leaves a trace. Water, pressure, and Lift strength control pickup. At 0% strength, the brush only adds clear water. Pigment load is inactive, and masked areas stay protected. Use Blot to absorb a wet puddle.")),
@@ -10989,13 +10989,13 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 React.createElement("div", { role: "group", 'aria-label': __alloT('stem.artstudio.a11y_watercolor_paper_state', 'Watercolor paper state'), className: "flex items-center gap-2 flex-wrap" },
                   React.createElement("span", { className: "text-xs font-bold text-slate-600" }, __alloT('stem.artstudio.watercolor_surface', "Paper:")),
                   [{ id: 'wet', label: __alloT('stem.artstudio.wet_on_wet', 'Wet-on-wet') }, { id: 'dry', label: __alloT('stem.artstudio.wet_on_dry', 'Wet-on-dry') }].map(function (surface) {
-                    return React.createElement("button", { type: "button", key: surface.id, "aria-pressed": (d.watercolorSurface || 'wet') === surface.id, onClick: function () { upd('watercolorSurface', surface.id); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + ((d.watercolorSurface || 'wet') === surface.id ? 'bg-cyan-700 text-white' : 'bg-white text-slate-600 hover:bg-cyan-50') }, surface.label);
+                    return React.createElement("button", { type: "button", key: surface.id, "aria-pressed": (d.watercolorSurface || 'wet') === surface.id, onClick: function () { upd('watercolorSurface', surface.id); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.watercolorSurface || 'wet') === surface.id ? 'bg-cyan-700 text-white' : 'bg-white text-slate-600 hover:bg-cyan-50') }, surface.label);
                   })
                 ),
                 React.createElement("div", { role: "group", 'aria-label': __alloT('stem.artstudio.a11y_watercolor_flow_direction', 'Watercolor flow direction'), className: "flex items-center gap-2 flex-wrap" },
                   React.createElement("span", { className: "text-xs font-bold text-slate-600" }, __alloT('stem.artstudio.watercolor_flow', "Flow:")),
                   [{ id: 'down', label: '↓ Down' }, { id: 'right', label: '→ Right' }, { id: 'left', label: '← Left' }, { id: 'up', label: '↑ Up' }, { id: 'none', label: __alloT('stem.artstudio.no_flow', 'Still') }].map(function (direction) {
-                    return React.createElement("button", { type: "button", key: direction.id, "aria-pressed": (d.watercolorFlowDirection || 'down') === direction.id, onClick: function () { upd('watercolorFlowDirection', direction.id); }, className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " + ((d.watercolorFlowDirection || 'down') === direction.id ? 'bg-indigo-700 text-white' : 'bg-white text-slate-600 hover:bg-indigo-50') }, direction.label);
+                    return React.createElement("button", { type: "button", key: direction.id, "aria-pressed": (d.watercolorFlowDirection || 'down') === direction.id, onClick: function () { upd('watercolorFlowDirection', direction.id); }, className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.watercolorFlowDirection || 'down') === direction.id ? 'bg-indigo-700 text-white' : 'bg-white text-slate-600 hover:bg-indigo-50') }, direction.label);
                   })
                 )
               ),
@@ -11005,8 +11005,8 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 React.createElement("div", { className: "space-y-2 border-t border-cyan-200 p-3" },
               React.createElement("div", { id: "artstudio-watercolor-diagnostics", role: "group", 'aria-label': __alloT('stem.artstudio.a11y_watercolor_diagnostics', 'Watercolor diagnostics'), className: "flex items-center gap-2 flex-wrap rounded-xl border border-cyan-200 bg-cyan-50 p-2" },
                 React.createElement("span", { className: "text-xs font-bold text-cyan-950" }, __alloT('stem.artstudio.watercolor_diagnostics', 'View diagnostics:')),
-                React.createElement("button", { id: "artstudio-watercolor-wetness-map", type: "button", 'aria-pressed': !!d.watercolorShowWetness, onClick: function () { upd('watercolorShowWetness', !d.watercolorShowWetness); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.watercolorShowWetness ? 'bg-cyan-700 text-white' : 'bg-white text-cyan-800 border border-cyan-200 hover:bg-cyan-100') }, __alloT('stem.artstudio.wetness_map', 'Wetness map')),
-                React.createElement("button", { id: "artstudio-watercolor-flow-guides", type: "button", 'aria-pressed': !!d.watercolorShowFlow, onClick: function () { upd('watercolorShowFlow', !d.watercolorShowFlow); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.watercolorShowFlow ? 'bg-cyan-700 text-white' : 'bg-white text-cyan-800 border border-cyan-200 hover:bg-cyan-100') }, __alloT('stem.artstudio.flow_guides', 'Flow guides')),
+                React.createElement("button", { id: "artstudio-watercolor-wetness-map", type: "button", 'aria-pressed': !!d.watercolorShowWetness, onClick: function () { upd('watercolorShowWetness', !d.watercolorShowWetness); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (d.watercolorShowWetness ? 'bg-cyan-700 text-white' : 'bg-white text-cyan-800 border border-cyan-200 hover:bg-cyan-100') }, __alloT('stem.artstudio.wetness_map', 'Wetness map')),
+                React.createElement("button", { id: "artstudio-watercolor-flow-guides", type: "button", 'aria-pressed': !!d.watercolorShowFlow, onClick: function () { upd('watercolorShowFlow', !d.watercolorShowFlow); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (d.watercolorShowFlow ? 'bg-cyan-700 text-white' : 'bg-white text-cyan-800 border border-cyan-200 hover:bg-cyan-100') }, __alloT('stem.artstudio.flow_guides', 'Flow guides')),
                 React.createElement("span", { className: "text-[0.6875rem] text-cyan-900" }, __alloT('stem.artstudio.diagnostics_export_note', 'Screen-only overlays; autosaves and exports remain clean.'))
               ),
 
@@ -11177,7 +11177,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   [{ id: 'brush', icon: '\uD83D\uDD8C', label: __alloT('stem.artstudio.brush', 'Brush') }, { id: 'eraser', icon: '\uD83E\uDDFD', label: __alloT('stem.artstudio.eraser', 'Eraser') }, { id: 'fill', icon: '\uD83E\uDEA3', label: __alloT('stem.artstudio.fill', 'Fill') }, { id: 'picker', icon: '⌖', label: __alloT('stem.artstudio.pixel_picker', 'Pick color') }, {id:'select',icon:'▧',label:__alloT('stem.artstudio.pixel_select','Select')}].map(function (t) {
 
-                    return React.createElement("button", { "aria-label": t.label, "aria-pressed": (d.pixelTool || 'brush') === t.id, key: t.id, onClick: function () { upd('pixelTool', t.id); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + ((d.pixelTool || 'brush') === t.id ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, t.icon + ' ' + t.label);
+                    return React.createElement("button", { type: 'button', "aria-label": t.label, "aria-pressed": (d.pixelTool || 'brush') === t.id, key: t.id, onClick: function () { upd('pixelTool', t.id); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.pixelTool || 'brush') === t.id ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, t.icon + ' ' + t.label);
 
                   }),
 
@@ -11188,9 +11188,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement('option',{value:'ellipse'},__alloT('stem.artstudio.pixel_ellipse','Ellipse'))),
                   ['rectangle','ellipse'].indexOf(d.pixelTool)>=0 && React.createElement('label',{className:'flex min-h-[44px] items-center gap-1 px-2 text-xs font-bold'},React.createElement('input',{type:'checkbox',checked:!!d.pixelShapeFilled,onChange:function(e){upd('pixelShapeFilled',e.target.checked);}}),__alloT('stem.artstudio.pixel_shape_filled','Fill shape')),
                   React.createElement('button', {type:'button','aria-label':__alloT('stem.artstudio.pixel_pan','Pan canvas'),'aria-pressed':d.pixelTool==='pan',onClick:function(){upd('pixelTool','pan');},className:'px-3 py-1.5 rounded-lg text-xs font-bold '+(d.pixelTool==='pan'?'bg-pink-600 text-white':'bg-slate-100 text-slate-700')},'✋ '+__alloT('stem.artstudio.pixel_pan_short','Pan')),
-                  React.createElement("button", { disabled:!pixelLayerEditable || !Object.keys(pixelActiveLayer.pixels).length,onClick:clearPixelLayer,'aria-label':__alloT('stem.artstudio.pixel_layer_clear','Clear active layer'),className: "transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-40" }, __alloT('stem.artstudio.clear_2', "\uD83D\uDDD1 Clear")),
+                  React.createElement("button", { type: 'button', disabled:!pixelLayerEditable || !Object.keys(pixelActiveLayer.pixels).length,onClick:clearPixelLayer,'aria-label':__alloT('stem.artstudio.pixel_layer_clear','Clear active layer'),className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-40" }, __alloT('stem.artstudio.clear_2', "\uD83D\uDDD1 Clear")),
 
-                  React.createElement("button", { onClick: function () { var c = document.getElementById('pixelCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'pixel-art-' + Date.now() + '.png'; link.href = c._pixelExport ? c._pixelExport() : c.toDataURL('image/png'); link.click(); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_png_exported', '\uD83D\uDCE5 PNG exported!'), 'success'); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all" }, __alloT('stem.artstudio.export_png', "\uD83D\uDCE5 Export PNG")),
+                  React.createElement("button", { type: 'button', onClick: function () { var c = document.getElementById('pixelCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'pixel-art-' + Date.now() + '.png'; link.href = c._pixelExport ? c._pixelExport() : c.toDataURL('image/png'); link.click(); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_png_exported', '\uD83D\uDCE5 PNG exported!'), 'success'); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.export_png', "\uD83D\uDCE5 Export PNG")),
 
                   React.createElement("select", { 'aria-label': __alloT('stem.artstudio.grid_size', 'Grid size'), value: pixelGridSize, onChange: function (e) { resizePixelArtwork(parseInt(e.target.value, 10)); }, className: "px-2 py-1 text-xs border border-slate-400 rounded-lg" },
 
@@ -11379,7 +11379,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     type: "button",
                     "aria-pressed": pixelActivePalette === 'threadKit',
                     onClick: function () { upd('pixelActivePalette', 'threadKit'); },
-                    className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (pixelActivePalette === 'threadKit' ? 'bg-violet-700 text-white' : 'bg-white text-violet-800 border border-violet-300 hover:bg-violet-50')
+                    className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (pixelActivePalette === 'threadKit' ? 'bg-violet-700 text-white' : 'bg-white text-violet-800 border border-violet-300 hover:bg-violet-50')
                   }, "\uD83E\uDDF0 Thread Kit"),
 
                   [{ id: 'retro', label: __alloT('stem.artstudio.retro', '\uD83D\uDD79 Retro'), colors: [[0,85,45],[30,90,55],[55,90,55],[120,60,40],[200,70,50],[240,60,35],[280,70,45],[0,0,15],[0,0,85],[30,20,70]] },
@@ -11392,7 +11392,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                    { id: 'neon', label: __alloT('stem.artstudio.neon', '\uD83D\uDCA5 Neon'), colors: [[330,100,55],[300,100,55],[280,100,60],[200,100,55],[170,100,50],[120,100,45],[60,100,50],[30,100,55],[0,100,50],[45,100,55]] }].map(function (pal) {
 
-                    return React.createElement("button", { key: pal.id, "aria-pressed": pixelActivePalette === pal.id, onClick: function () { upd('pixelActivePalette', pal.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (pixelActivePalette === pal.id ? 'bg-pink-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-pink-50') }, pal.label);
+                    return React.createElement("button", { type: 'button', key: pal.id, "aria-pressed": pixelActivePalette === pal.id, onClick: function () { upd('pixelActivePalette', pal.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (pixelActivePalette === pal.id ? 'bg-pink-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-pink-50') }, pal.label);
 
                   })
 
@@ -11416,7 +11416,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     return activePal.map(function (c, i) {
 
                       var selected = pixelColor.h === c[0] && pixelColor.s === c[1] && pixelColor.l === c[2];
-                      return React.createElement("button", { "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_choose_color_hue_degrees_saturation_percent_li', 'Choose color: hue {value1} degrees, saturation {value2} percent, lightness {value3} percent'), { value1: c[0], value2: c[1], value3: c[2] }), "aria-pressed": selected, key: i, onClick: function () { updMany({ pixelHue: c[0], pixelSat: c[1], pixelLit: c[2] }); }, className: "rounded-md border-2 transition-all hover:scale-110", style: { width: 28, height: 28, background: 'hsl(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)', borderColor: selected ? '#ec4899' : 'rgba(255,255,255,0.6)', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }, title: 'HSL(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)' });
+                      return React.createElement("button", { type: 'button', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_choose_color_hue_degrees_saturation_percent_li', 'Choose color: hue {value1} degrees, saturation {value2} percent, lightness {value3} percent'), { value1: c[0], value2: c[1], value3: c[2] }), "aria-pressed": selected, key: i, onClick: function () { updMany({ pixelHue: c[0], pixelSat: c[1], pixelLit: c[2] }); }, className: "rounded-md border-2 transition-all motion-reduce:transition-none hover:scale-110", style: { width: 28, height: 28, background: 'hsl(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)', borderColor: selected ? '#ec4899' : 'rgba(255,255,255,0.6)', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }, title: 'HSL(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)' });
 
                     });
 
@@ -11466,13 +11466,13 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 @media(max-width:700px){#symmetryFullscreenWorkspace .artstudio-symmetry-header{order:0}#symmetryCanvasContainer{order:1}.artstudio-symmetry-controls{order:2}#artstudio-symmetry-keyboard-help{order:3}}
               `),
               React.createElement('div',{className:'artstudio-symmetry-header'},React.createElement('div',null,React.createElement('strong',{className:'text-sm'},__alloT('stem.artstudio.sym_workspace_title','Symmetry drawing')),React.createElement('p',{className:'text-xs'},__alloT('stem.artstudio.sym_workspace_resolution','1024 × 1024 PNG · Reflections and rotations'))),React.createElement('div',{className:'symmetry-actions'},
-                React.createElement("button", { id: 'artstudio-sym-undo', ref:function(button){if(!button)return;var canvas=document.getElementById('symmetryCanvas');if(canvas && canvas._symRefreshHistory)canvas._symRefreshHistory();else button.disabled=true;}, "aria-label": __alloT('stem.artstudio.a11y_undo_symmetry_change', 'Undo symmetry change'), onClick: function () { var c = document.getElementById('symmetryCanvas'); if (c && c._symUndoAction) c._symUndoAction(); }, className: "ml-auto px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u21B6 Undo"),
+                React.createElement("button", { type: 'button', id: 'artstudio-sym-undo', ref:function(button){if(!button)return;var canvas=document.getElementById('symmetryCanvas');if(canvas && canvas._symRefreshHistory)canvas._symRefreshHistory();else button.disabled=true;}, "aria-label": __alloT('stem.artstudio.a11y_undo_symmetry_change', 'Undo symmetry change'), onClick: function () { var c = document.getElementById('symmetryCanvas'); if (c && c._symUndoAction) c._symUndoAction(); }, className: "ml-auto px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u21B6 Undo"),
 
-                React.createElement("button", { id: 'artstudio-sym-redo', ref:function(button){if(!button)return;var canvas=document.getElementById('symmetryCanvas');if(canvas && canvas._symRefreshHistory)canvas._symRefreshHistory();else button.disabled=true;}, "aria-label": __alloT('stem.artstudio.a11y_redo_symmetry_change', 'Redo symmetry change'), onClick: function () { var c = document.getElementById('symmetryCanvas'); if (c && c._symRedoAction) c._symRedoAction(); }, className: "px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u21B7 Redo"),
+                React.createElement("button", { type: 'button', id: 'artstudio-sym-redo', ref:function(button){if(!button)return;var canvas=document.getElementById('symmetryCanvas');if(canvas && canvas._symRefreshHistory)canvas._symRefreshHistory();else button.disabled=true;}, "aria-label": __alloT('stem.artstudio.a11y_redo_symmetry_change', 'Redo symmetry change'), onClick: function () { var c = document.getElementById('symmetryCanvas'); if (c && c._symRedoAction) c._symRedoAction(); }, className: "px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200" }, "\u21B7 Redo"),
 
-                React.createElement("button", { onClick: function () { var c = document.getElementById('symmetryCanvas'); if (c && c._symClearAction) c._symClearAction(); else changeSymmetrySetting('symmetryClear', Date.now()); }, className: "transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_3', "\uD83D\uDDD1 Clear")),
+                React.createElement("button", { type: 'button', onClick: function () { var c = document.getElementById('symmetryCanvas'); if (c && c._symClearAction) c._symClearAction(); else changeSymmetrySetting('symmetryClear', Date.now()); }, className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_3', "\uD83D\uDDD1 Clear")),
 
-                React.createElement("button", { onClick: function () { var c = document.getElementById('symmetryCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'symmetry-art-' + Date.now() + '.png'; var picture = c._symExportAction ? c._symExportAction() : c.toDataURL('image/png'); var finishExport = function (src) { if (!src) return; link.href = src; link.click(); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_png_exported', '\uD83D\uDCE5 PNG exported!'), 'success'); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_symmetry_png_exported_without_editing_guides', 'Symmetry PNG exported without editing guides.')); }; return picture && typeof picture.then === 'function' ? picture.then(finishExport) : finishExport(picture); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all" }, __alloT('stem.artstudio.export_png_2', "\uD83D\uDCE5 Export PNG")),
+                React.createElement("button", { type: 'button', onClick: function () { var c = document.getElementById('symmetryCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'symmetry-art-' + Date.now() + '.png'; var picture = c._symExportAction ? c._symExportAction() : c.toDataURL('image/png'); var finishExport = function (src) { if (!src) return; link.href = src; link.click(); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_png_exported', '\uD83D\uDCE5 PNG exported!'), 'success'); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_symmetry_png_exported_without_editing_guides', 'Symmetry PNG exported without editing guides.')); }; return picture && typeof picture.then === 'function' ? picture.then(finishExport) : finishExport(picture); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.export_png_2', "\uD83D\uDCE5 Export PNG")),
 
                 React.createElement('button',{type:'button','data-symmetry-expand':true,'aria-label':__alloT('stem.artstudio.fullscreen','Toggle fullscreen Symmetry Studio workspace'),'data-fs-out':__alloT('stem.artstudio.fullscreen','Toggle fullscreen Symmetry Studio workspace'),'data-fs-in':__alloT('stem.artstudio.sym_workspace_exit','Exit expanded canvas (Esc)'),ref:function(button){if(button && window.__alloStemFsBind)window.__alloStemFsBind(button,document.getElementById('symmetryFullscreenWorkspace'));},onClick:function(){toggleFullscreen('symmetryFullscreenWorkspace');},className:'rounded-lg bg-slate-800 px-3 text-xs font-bold text-white'},'⛶ ',React.createElement('span',{className:'symmetry-expand-label'},__alloT('stem.artstudio.sym_workspace_expand','Expand canvas')),React.createElement('span',{className:'symmetry-exit-label'},__alloT('stem.artstudio.sym_workspace_exit_short','Exit canvas')))
               )),
@@ -11494,7 +11494,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 [4, 6, 8, 12, 16].map(function (f) {
 
-                  return React.createElement("button", { "aria-label": f + ' symmetry folds', "aria-pressed": (d.symmetryFolds || 6) === f, key: f, onClick: function () { changeSymmetrySetting('symmetryFolds', f); }, className: "px-3 py-1 rounded-lg text-xs font-bold transition-all " + ((d.symmetryFolds || 6) === f ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, f);
+                  return React.createElement("button", { type: 'button', "aria-label": f + ' symmetry folds', "aria-pressed": (d.symmetryFolds || 6) === f, key: f, onClick: function () { changeSymmetrySetting('symmetryFolds', f); }, className: "px-3 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.symmetryFolds || 6) === f ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, f);
 
                 }),
 
@@ -11516,28 +11516,28 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 React.createElement("output", { className: "min-w-[32px] text-xs font-black text-violet-700" }, Math.round((isFinite(Number(d.symSmoothing)) ? Math.max(0, Math.min(0.85, Number(d.symSmoothing))) : 0) * 100) + "%"),
 
-                React.createElement("button", { "aria-label": __alloT('stem.artstudio.a11y_use_pen_pressure_for_symmetry_brush_size', 'Use pen pressure for symmetry brush size'), "aria-pressed": !!d.symPressureEnabled, onClick: function() { changeSymmetrySetting('symPressureEnabled', !d.symPressureEnabled); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (d.symPressureEnabled ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-violet-50') }, "\u270D Pen pressure"),
+                React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.a11y_use_pen_pressure_for_symmetry_brush_size', 'Use pen pressure for symmetry brush size'), "aria-pressed": !!d.symPressureEnabled, onClick: function() { changeSymmetrySetting('symPressureEnabled', !d.symPressureEnabled); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (d.symPressureEnabled ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-violet-50') }, "\u270D Pen pressure"),
 
                 React.createElement("span", { className: "text-xs font-bold text-slate-600 ml-2" }, "Stroke:"),
 
                 [{ id: 'dots', label: '\u2022 Dots', aria: 'Dot stamp stroke mode' }, { id: 'freehand', label: '\u223F Freehand', aria: 'Continuous freehand stroke mode' }, { id: 'line', label: '\u2571 Line', aria: 'Straight line stroke mode' }, { id: 'eraser', label: '\u232B Eraser', aria: 'Symmetric continuous eraser mode' }].map(function (stroke) {
-                  return React.createElement("button", { key: stroke.id, "aria-label": stroke.aria, "aria-pressed": (d.symStrokeMode || 'freehand') === stroke.id, onClick: function () { changeSymmetrySetting('symStrokeMode', stroke.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.symStrokeMode || 'freehand') === stroke.id ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-violet-50') }, stroke.label);
+                  return React.createElement("button", { type: 'button', key: stroke.id, "aria-label": stroke.aria, "aria-pressed": (d.symStrokeMode || 'freehand') === stroke.id, onClick: function () { changeSymmetrySetting('symStrokeMode', stroke.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.symStrokeMode || 'freehand') === stroke.id ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-violet-50') }, stroke.label);
                 }),
 
                 React.createElement("span", { className: "text-xs font-bold text-slate-600 ml-2" }, "Color:"),
 
-                React.createElement("button", { "aria-pressed": (d.symBrushMode || 'rainbow') === 'solid', onClick: function () { changeSymmetrySetting('symBrushMode', 'solid'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.symBrushMode || 'rainbow') === 'solid' ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, __alloT('stem.artstudio.solid', "\uD83D\uDD8C Solid")),
+                React.createElement("button", { type: 'button', "aria-pressed": (d.symBrushMode || 'rainbow') === 'solid', onClick: function () { changeSymmetrySetting('symBrushMode', 'solid'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.symBrushMode || 'rainbow') === 'solid' ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, __alloT('stem.artstudio.solid', "\uD83D\uDD8C Solid")),
 
-                React.createElement("button", { "aria-pressed": (d.symBrushMode || 'rainbow') === 'rainbow', onClick: function () { changeSymmetrySetting('symBrushMode', 'rainbow'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.symBrushMode || 'rainbow') === 'rainbow' ? 'bg-gradient-to-r from-red-600 via-yellow-700 to-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, __alloT('stem.artstudio.rainbow', "\uD83C\uDF08 Rainbow")),
+                React.createElement("button", { type: 'button', "aria-pressed": (d.symBrushMode || 'rainbow') === 'rainbow', onClick: function () { changeSymmetrySetting('symBrushMode', 'rainbow'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.symBrushMode || 'rainbow') === 'rainbow' ? 'bg-gradient-to-r from-red-600 via-yellow-700 to-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, __alloT('stem.artstudio.rainbow', "\uD83C\uDF08 Rainbow")),
 
                 React.createElement("span", { className: "text-xs font-bold text-slate-600 ml-2" }, "Pattern:"),
 
                 [{ id: 'rotate', label: '\u27F3 Rotate', aria: 'Rotational symmetry pattern' }, { id: 'kaleidoscope', label: '\uD83E\uDE9E Kaleidoscope', aria: 'Kaleidoscope reflected symmetry pattern' }, { id: 'bilateral', label: '\u2194 Bilateral', aria: 'Bilateral mirror symmetry pattern' }].map(function (pattern) {
                   var activePattern = ['rotate', 'kaleidoscope', 'bilateral'].indexOf(d.symPatternMode) !== -1 ? d.symPatternMode : (d.symMirrorOnly ? 'kaleidoscope' : 'rotate');
-                  return React.createElement("button", { key: pattern.id, "aria-label": pattern.aria, "aria-pressed": activePattern === pattern.id, onClick: function () {
+                  return React.createElement("button", { type: 'button', key: pattern.id, "aria-label": pattern.aria, "aria-pressed": activePattern === pattern.id, onClick: function () {
                     if (activePattern === pattern.id) return;
                     changeSymmetrySettings({ symPatternMode: pattern.id, symMirrorOnly: pattern.id === 'kaleidoscope' });
-                  }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (activePattern === pattern.id ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-violet-50') }, pattern.label);
+                  }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (activePattern === pattern.id ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-violet-50') }, pattern.label);
                 }),
 
 
@@ -11551,11 +11551,11 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 React.createElement("span", { className: "text-xs font-bold text-slate-600" }, "Origin Y:"),
                 React.createElement("input", { type: "range", min: 10, max: 90, step: 5, value: Math.round((isFinite(Number(d.symCenterY)) ? Math.max(0.1, Math.min(0.9, Number(d.symCenterY))) : 0.5) * 100), "aria-label": __alloT('stem.artstudio.a11y_symmetry_origin_vertical_position', 'Symmetry origin vertical position'), "aria-valuetext": Math.round((isFinite(Number(d.symCenterY)) ? Math.max(0.1, Math.min(0.9, Number(d.symCenterY))) : 0.5) * 100) + " percent", onChange: function(e) { changeSymmetrySetting('symCenterY', parseInt(e.target.value, 10) / 100); }, className: "w-24 accent-violet-600" }),
                 React.createElement("output", { className: "min-w-[32px] text-xs font-black text-violet-700" }, Math.round((isFinite(Number(d.symCenterY)) ? Math.max(0.1, Math.min(0.9, Number(d.symCenterY))) : 0.5) * 100) + "%"),
-                React.createElement("button", { className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-violet-700 border border-violet-200 hover:bg-violet-100", "aria-label": __alloT('stem.artstudio.a11y_reset_symmetry_origin_to_center', 'Reset symmetry origin to center'), onClick: function() { changeSymmetrySettings({ symCenterX: 0.5, symCenterY: 0.5 }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_symmetry_origin_reset_to_the_center', 'Symmetry origin reset to the center.')); } }, "Center"),
+                React.createElement("button", { type: 'button', className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-violet-700 border border-violet-200 hover:bg-violet-100", "aria-label": __alloT('stem.artstudio.a11y_reset_symmetry_origin_to_center', 'Reset symmetry origin to center'), onClick: function() { changeSymmetrySettings({ symCenterX: 0.5, symCenterY: 0.5 }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_symmetry_origin_reset_to_the_center', 'Symmetry origin reset to the center.')); } }, "Center"),
                 React.createElement("span", { className: "text-xs font-bold text-slate-600 ml-2" }, "Blend:"),
                 [{ id: 'normal', label: 'Normal', aria: 'Normal symmetry brush blending' }, { id: 'glow', label: '\u2728 Glow', aria: 'Glow symmetry brush blending' }].map(function(blend) {
                   var activeBlend = d.symBlendMode === 'glow' ? 'glow' : 'normal';
-                  return React.createElement("button", { key: blend.id, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (activeBlend === blend.id ? 'bg-violet-600 text-white' : 'bg-white text-slate-600 border border-violet-200 hover:bg-violet-100'), "aria-label": blend.aria, "aria-pressed": activeBlend === blend.id, onClick: function() { changeSymmetrySetting('symBlendMode', blend.id); } }, blend.label);
+                  return React.createElement("button", { type: 'button', key: blend.id, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (activeBlend === blend.id ? 'bg-violet-600 text-white' : 'bg-white text-slate-600 border border-violet-200 hover:bg-violet-100'), "aria-label": blend.aria, "aria-pressed": activeBlend === blend.id, onClick: function() { changeSymmetrySetting('symBlendMode', blend.id); } }, blend.label);
                 }),
                 React.createElement("span", { className: "text-[0.625rem] text-slate-500" }, "Pattern, fold, and origin changes affect new marks; existing artwork stays.")
               ),
@@ -11622,7 +11622,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   [{ id: 'retro', label: __alloT('stem.artstudio.retro_2', '\uD83D\uDD79 Retro') }, { id: 'nature', label: __alloT('stem.artstudio.nature_2', '\uD83C\uDF3F Nature') }, { id: 'warm', label: __alloT('stem.artstudio.warm_2', '\uD83D\uDD25 Warm') }, { id: 'cool', label: __alloT('stem.artstudio.cool_2', '\u2744 Cool') }, { id: 'neon', label: __alloT('stem.artstudio.neon_2', '\uD83D\uDCA5 Neon') }].map(function (pal) {
 
-                    return React.createElement("button", { key: pal.id, "aria-pressed": symmetryActivePalette === pal.id, onClick: function () { changeSymmetrySetting('symmetryActivePalette', pal.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (symmetryActivePalette === pal.id ? 'bg-pink-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-pink-50') }, pal.label);
+                    return React.createElement("button", { type: 'button', key: pal.id, "aria-pressed": symmetryActivePalette === pal.id, onClick: function () { changeSymmetrySetting('symmetryActivePalette', pal.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (symmetryActivePalette === pal.id ? 'bg-pink-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-pink-50') }, pal.label);
 
                   })
 
@@ -11639,7 +11639,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     return activePal.map(function (c, i) {
 
                       var selected = symmetryColor.h === c[0] && symmetryColor.s === c[1] && symmetryColor.l === c[2];
-                      return React.createElement("button", { "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_choose_color_hue_degrees_saturation_percent_li', 'Choose color: hue {value1} degrees, saturation {value2} percent, lightness {value3} percent'), { value1: c[0], value2: c[1], value3: c[2] }), "aria-pressed": selected, key: i, onClick: function () { changeSymmetrySettings({ symHue: c[0], symSat: c[1], symLit: c[2] }); }, className: "rounded-md border-2 transition-all hover:scale-110", style: { width: 28, height: 28, background: 'hsl(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)', borderColor: selected ? '#ec4899' : 'rgba(255,255,255,0.6)', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }, title: 'HSL(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)' });
+                      return React.createElement("button", { type: 'button', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_choose_color_hue_degrees_saturation_percent_li', 'Choose color: hue {value1} degrees, saturation {value2} percent, lightness {value3} percent'), { value1: c[0], value2: c[1], value3: c[2] }), "aria-pressed": selected, key: i, onClick: function () { changeSymmetrySettings({ symHue: c[0], symSat: c[1], symLit: c[2] }); }, className: "rounded-md border-2 transition-all motion-reduce:transition-none hover:scale-110", style: { width: 28, height: 28, background: 'hsl(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)', borderColor: selected ? '#ec4899' : 'rgba(255,255,255,0.6)', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }, title: 'HSL(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)' });
 
                     });
 
@@ -13017,21 +13017,21 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 React.createElement('div', { className: 'contents' },
                   React.createElement('div', { 'data-sculpt-toolbar': 'true', className: '-mb-2 flex flex-wrap gap-2 items-center' },
                     React.createElement('div', { className: 'flex gap-1 flex-1', role: 'group', 'aria-label': __alloT('stem.artstudio.a11y_sculpture_canvas_interaction', 'Sculpture canvas interaction') },
-                      React.createElement('button', { className: mini + ' flex-1', 'aria-label': __alloT('stem.artstudio.a11y_orbit_sculpture_view', 'Orbit sculpture view'), 'aria-pressed': sculptMode === 'orbit', onClick: function() { upd('sculptInteractMode', 'orbit'); } }, '\uD83C\uDF10 Orbit'),
-                      React.createElement('button', { className: mini + ' flex-1', 'aria-label': __alloT('stem.artstudio.a11y_move_sculpture_parts', 'Move sculpture parts'), 'aria-pressed': sculptMode === 'move', disabled: !parts.length, onClick: function() { upd('sculptInteractMode', 'move'); } }, '\u270B Move'),
-                      React.createElement('button', { className: mini + ' flex-1', 'aria-label': __alloT('stem.artstudio.a11y_rotate_sculpture_parts', 'Rotate sculpture parts'), 'aria-pressed': sculptMode === 'rotate', disabled: !parts.length, onClick: function() { upd('sculptInteractMode', 'rotate'); } }, '\u21BB Rotate'),
-                      React.createElement('button', { className: mini + ' flex-1', 'aria-label': __alloT('stem.artstudio.a11y_scale_sculpture_parts', 'Scale sculpture parts'), 'aria-pressed': sculptMode === 'scale', disabled: !parts.length, onClick: function() { upd('sculptInteractMode', 'scale'); } }, '\u2922 Scale')
+                      React.createElement('button', { type: 'button', className: mini + ' flex-1', 'aria-label': __alloT('stem.artstudio.a11y_orbit_sculpture_view', 'Orbit sculpture view'), 'aria-pressed': sculptMode === 'orbit', onClick: function() { upd('sculptInteractMode', 'orbit'); } }, '\uD83C\uDF10 Orbit'),
+                      React.createElement('button', { type: 'button', className: mini + ' flex-1', 'aria-label': __alloT('stem.artstudio.a11y_move_sculpture_parts', 'Move sculpture parts'), 'aria-pressed': sculptMode === 'move', disabled: !parts.length, onClick: function() { upd('sculptInteractMode', 'move'); } }, '\u270B Move'),
+                      React.createElement('button', { type: 'button', className: mini + ' flex-1', 'aria-label': __alloT('stem.artstudio.a11y_rotate_sculpture_parts', 'Rotate sculpture parts'), 'aria-pressed': sculptMode === 'rotate', disabled: !parts.length, onClick: function() { upd('sculptInteractMode', 'rotate'); } }, '\u21BB Rotate'),
+                      React.createElement('button', { type: 'button', className: mini + ' flex-1', 'aria-label': __alloT('stem.artstudio.a11y_scale_sculpture_parts', 'Scale sculpture parts'), 'aria-pressed': sculptMode === 'scale', disabled: !parts.length, onClick: function() { upd('sculptInteractMode', 'scale'); } }, '\u2922 Scale')
                     ),
                     React.createElement('div', { className: 'flex gap-1 items-center', role: 'group', 'aria-label': __alloT('stem.artstudio.a11y_transform_axis_constraint', 'Transform axis constraint') },
                       React.createElement('span', { className: 'text-[0.6875rem] font-bold text-slate-600' }, 'Axis:'),
                       [{ id: 'free', label: 'Free', aria: 'Transform freely' }, { id: 'x', label: 'X', aria: 'Constrain transforms to X axis' }, { id: 'y', label: 'Y', aria: 'Constrain transforms to Y axis' }, { id: 'z', label: 'Z', aria: 'Constrain transforms to Z axis' }].map(function(option) {
-                        return React.createElement('button', { key: option.id, className: mini + ' px-2', 'aria-label': option.aria, 'aria-pressed': sculptTransformAxis === option.id, disabled: sculptMode === 'orbit' || !parts.length, style: miniStyle(sculptMode === 'orbit' || !parts.length), onClick: function() { upd('sculptTransformAxis', option.id); } }, option.label);
+                        return React.createElement('button', { type: 'button', key: option.id, className: mini + ' px-2', 'aria-label': option.aria, 'aria-pressed': sculptTransformAxis === option.id, disabled: sculptMode === 'orbit' || !parts.length, style: miniStyle(sculptMode === 'orbit' || !parts.length), onClick: function() { upd('sculptTransformAxis', option.id); } }, option.label);
                       })
                     ),
                     React.createElement('div', { className: 'flex gap-1 items-center', role: 'group', 'aria-label': __alloT('stem.artstudio.a11y_position_snapping', 'Position snapping') },
                       React.createElement('span', { className: 'text-[0.6875rem] font-bold text-slate-600' }, 'Snap:'),
                       [{ value: 0, label: 'Off' }, { value: 0.1, label: '0.1' }, { value: 0.25, label: '0.25' }, { value: 0.5, label: '0.5' }].map(function(option) {
-                        return React.createElement('button', { key: option.label, className: mini + ' px-2', 'aria-label': option.value ? 'Snap positions to ' + option.label + ' units' : 'Turn position snapping off', 'aria-pressed': sculptSnap === option.value, onClick: function() { upd('sculptSnap', option.value); } }, option.label);
+                        return React.createElement('button', { type: 'button', key: option.label, className: mini + ' px-2', 'aria-label': option.value ? 'Snap positions to ' + option.label + ' units' : 'Turn position snapping off', 'aria-pressed': sculptSnap === option.value, onClick: function() { upd('sculptSnap', option.value); } }, option.label);
                       })
                     )
                   )
@@ -13074,21 +13074,21 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       ['left', __alloT('stem.artstudio.sculpt_view_left', 'Left side')],
                       ['right', __alloT('stem.artstudio.sculpt_view_right', 'Right side')],
                       ['top', __alloT('stem.artstudio.sculpt_view_top', 'Top')]
-                    ].map(function(view) { return React.createElement('button', { key: view[0], className: mini + ' px-3', 'data-sculpt-view': view[0], onClick: function() { var canvas = _cnvBox.current; if (canvas && canvas._p3d) canvas._p3d.viewCommand(view[0]); } }, view[1]); })
+                    ].map(function(view) { return React.createElement('button', { type: 'button', key: view[0], className: mini + ' px-3', 'data-sculpt-view': view[0], onClick: function() { var canvas = _cnvBox.current; if (canvas && canvas._p3d) canvas._p3d.viewCommand(view[0]); } }, view[1]); })
                   ),
                   React.createElement('div', { className: 'flex flex-wrap gap-2 mt-2', role: 'group', 'aria-label': __alloT('stem.artstudio.sculpt_framing', 'Frame the sculpture') },
-                    React.createElement('button', { className: mini + ' px-3', onClick: function() { var canvas = _cnvBox.current; if (canvas && canvas._p3d) canvas._p3d.viewCommand('fit'); } }, __alloT('stem.artstudio.sculpt_fit', 'Fit sculpture')),
-                    React.createElement('button', { className: mini, 'aria-label': __alloT('stem.artstudio.sculpt_zoom_out', 'Zoom out sculpture view'), onClick: function() { var canvas = _cnvBox.current; if (canvas && canvas._p3d) canvas._p3d.viewCommand('out'); } }, '−'),
-                    React.createElement('button', { className: mini, 'aria-label': __alloT('stem.artstudio.sculpt_zoom_in', 'Zoom in sculpture view'), onClick: function() { var canvas = _cnvBox.current; if (canvas && canvas._p3d) canvas._p3d.viewCommand('in'); } }, '+'),
-                    React.createElement('button', { className: mini + ' px-3', 'aria-pressed': d.sculptGrid !== false, onClick: function() { upd('sculptGrid', d.sculptGrid === false); } }, __alloT('stem.artstudio.sculpt_floor_grid', 'Floor grid'))
+                    React.createElement('button', { type: 'button', className: mini + ' px-3', onClick: function() { var canvas = _cnvBox.current; if (canvas && canvas._p3d) canvas._p3d.viewCommand('fit'); } }, __alloT('stem.artstudio.sculpt_fit', 'Fit sculpture')),
+                    React.createElement('button', { type: 'button', className: mini, 'aria-label': __alloT('stem.artstudio.sculpt_zoom_out', 'Zoom out sculpture view'), onClick: function() { var canvas = _cnvBox.current; if (canvas && canvas._p3d) canvas._p3d.viewCommand('out'); } }, '−'),
+                    React.createElement('button', { type: 'button', className: mini, 'aria-label': __alloT('stem.artstudio.sculpt_zoom_in', 'Zoom in sculpture view'), onClick: function() { var canvas = _cnvBox.current; if (canvas && canvas._p3d) canvas._p3d.viewCommand('in'); } }, '+'),
+                    React.createElement('button', { type: 'button', className: mini + ' px-3', 'aria-pressed': d.sculptGrid !== false, onClick: function() { upd('sculptGrid', d.sculptGrid === false); } }, __alloT('stem.artstudio.sculpt_floor_grid', 'Floor grid'))
                   ),
                   React.createElement('p', { className: 'mt-2 text-xs text-slate-600' }, __alloT('stem.artstudio.sculpt_view_help', 'Fit frames every visible part. + and − zoom; F fits; Home restores the perspective view. Camera buttons pause rotation. Pictures export at 1600 px wide.')),
                   React.createElement("p", { id: "artstudio-sculpt-keyboard-help", className: "mt-2 text-[0.6875rem] text-slate-600" }, sculptMode === 'move' ? "Move parts: select and drag a form. Arrow keys move it; Page Up or Page Down changes depth. Choose Free or an X/Y/Z axis constraint and a Snap grid; hold Alt for fine unsnapped movement. Drop a shape button onto the canvas to place it." : sculptMode === 'rotate' ? "Rotate parts: select and drag a form. In Free mode, Arrow keys rotate X or Y and Page Up or Page Down rotates Z; choose an axis to lock every turn to it. Hold Alt for one-degree keyboard turns." : sculptMode === 'scale' ? "Morph parts: select and drag diagonally. Free scales the whole form; choose X, Y, or Z to stretch only that axis. Up, Right, or Page Up grows it; Down, Left, or Page Down shrinks it. Hold Alt for fine scaling." : "Orbit: drag or use Arrow keys to turn the view; Alt makes a fine adjustment; Home resets the view; Space or Enter toggles auto-rotation."),
                   React.createElement("div", { className: "flex flex-wrap gap-2 mt-2", role: "group", "aria-label": __alloT('stem.artstudio.a11y_3d_preview_actions', '3D preview actions'), "aria-describedby": "artstudio-sculpt-actions-help" },
                     !recipe ? React.createElement("p", { id: "artstudio-sculpt-actions-help", className: "text-[0.6875rem] text-slate-600", style: { flex: "1 1 100%" } }, __alloT('stem.artstudio.sculpt_actions_need_a_part', 'Model and Print Lab need at least one part in this sculpture. Undo and Redo switch on once you have made a change. Add a shape below to begin.')) : null,
-                    React.createElement("button", { className: mini, style: miniStyle(!sculptUndo.length), "aria-label": __alloT('stem.artstudio.a11y_undo_sculpture_change', 'Undo sculpture change'), disabled: !sculptUndo.length, onClick: undoSculpt }, '\u21B6'),
-                    React.createElement("button", { className: mini, style: miniStyle(!sculptRedo.length), "aria-label": __alloT('stem.artstudio.a11y_redo_sculpture_change', 'Redo sculpture change'), disabled: !sculptRedo.length, onClick: redoSculpt }, '\u21B7'),
-                    React.createElement("button", {
+                    React.createElement("button", { type: 'button', className: mini, style: miniStyle(!sculptUndo.length), "aria-label": __alloT('stem.artstudio.a11y_undo_sculpture_change', 'Undo sculpture change'), disabled: !sculptUndo.length, onClick: undoSculpt }, '\u21B6'),
+                    React.createElement("button", { type: 'button', className: mini, style: miniStyle(!sculptRedo.length), "aria-label": __alloT('stem.artstudio.a11y_redo_sculpture_change', 'Redo sculpture change'), disabled: !sculptRedo.length, onClick: redoSculpt }, '\u21B7'),
+                    React.createElement("button", { type: 'button',
                       className: mini, style: { flex: "1 1 96px" },
                       "aria-label": sculptAuto ? "Pause 3D preview rotation" : "Resume 3D preview rotation",
                       "aria-pressed": !sculptAuto,
@@ -13100,13 +13100,13 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         if (typeof announceToSR === 'function') announceToSR(nextAuto ? __alloT('stem.artstudio.sr_sculpture_auto_rotation_resumed', 'Sculpture auto-rotation resumed.') : __alloT('stem.artstudio.sr_sculpture_auto_rotation_paused', 'Sculpture auto-rotation paused.'));
                       }
                     }, sculptAuto ? '⏸ ' + __alloT('stem.artstudio.pause', 'Pause') : '▶ ' + __alloT('stem.artstudio.resume', 'Resume')),
-                    React.createElement("button", { className: mini, style: { flex: "1 1 96px" }, "aria-label": __alloT('stem.artstudio.a11y_save_sculpture_picture_as_png', 'Save sculpture picture as PNG'), onClick: doExportPng }, '📷 ' + __alloT('stem.artstudio.sculpt_export', 'Save picture')),
-                    React.createElement("button", { className: mini, style: miniStyle(!recipe, { flex: "1 1 96px" }), "aria-label": __alloT('stem.artstudio.a11y_export_sculpture_json_model', 'Export sculpture JSON model'), disabled: !recipe, onClick: doExportSculptJson }, '⬇ Model'),
-                    React.createElement("button", { className: mini, style: miniStyle(!recipe, { flex: "1 1 96px" }), "aria-label": __alloT('stem.artstudio.a11y_continue_this_sculpture_in_print_lab', 'Continue this sculpture in Print Lab'), disabled: !recipe, onClick: sendSculptToPrintLab }, '🖨 ' + __alloT('stem.artstudio.sculpt_print_lab', 'Print Lab')),
+                    React.createElement("button", { type: 'button', className: mini, style: { flex: "1 1 96px" }, "aria-label": __alloT('stem.artstudio.a11y_save_sculpture_picture_as_png', 'Save sculpture picture as PNG'), onClick: doExportPng }, '📷 ' + __alloT('stem.artstudio.sculpt_export', 'Save picture')),
+                    React.createElement("button", { type: 'button', className: mini, style: miniStyle(!recipe, { flex: "1 1 96px" }), "aria-label": __alloT('stem.artstudio.a11y_export_sculpture_json_model', 'Export sculpture JSON model'), disabled: !recipe, onClick: doExportSculptJson }, '⬇ Model'),
+                    React.createElement("button", { type: 'button', className: mini, style: miniStyle(!recipe, { flex: "1 1 96px" }), "aria-label": __alloT('stem.artstudio.a11y_continue_this_sculpture_in_print_lab', 'Continue this sculpture in Print Lab'), disabled: !recipe, onClick: sendSculptToPrintLab }, '🖨 ' + __alloT('stem.artstudio.sculpt_print_lab', 'Print Lab')),
                     React.createElement("label", { className: mini + " cursor-pointer text-center px-2 py-2 focus-within:ring-4 focus-within:ring-pink-600 focus-within:ring-offset-2", style: { flex: "1 1 96px" } }, '⬆ Load model',
                       React.createElement("input", { type: "file", accept: ".json,.sculpture.json,application/json", className: "sr-only", "aria-label": __alloT('stem.artstudio.a11y_import_sculpture_json_model', 'Import sculpture JSON model'), onChange: importSculptJson })
                     ),
-                    recipe ? React.createElement("button", { className: mini, style: { flex: "1 1 96px" }, onClick: function() { upd('sculptSel', 0); setRecipe(null); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_sculpture_cleared', 'Sculpture cleared.')); } }, '🗑 ' + __alloT('stem.artstudio.sculpt_clear', 'Clear')) : null
+                    recipe ? React.createElement("button", { type: 'button', className: mini, style: { flex: "1 1 96px" }, onClick: function() { upd('sculptSel', 0); setRecipe(null); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_sculpture_cleared', 'Sculpture cleared.')); } }, '🗑 ' + __alloT('stem.artstudio.sculpt_clear', 'Clear')) : null
                   )
                 ),
                 // editor column
@@ -13115,23 +13115,23 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   React.createElement("div", null,
                     React.createElement("span", { id: "artstudio-sculpt-presets-label", className: "text-[0.6875rem] font-bold text-slate-600 mb-1 block" }, __alloT('stem.artstudio.sculpt_presets', 'Start from or morph a preset')),
                     React.createElement("div", { className: "flex flex-wrap gap-1", role: "group", "aria-labelledby": "artstudio-sculpt-presets-label" }, (P3D.PRESETS || []).map(function(ps) {
-                      return React.createElement("button", { key: ps.id, className: mini, title: ps.label, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_preset', 'Preset: {value1}'), { value1: ps.label }), onClick: function() { upd('sculptSel', 0); setRecipe(P3D.getPreset(ps.id), true); } }, ps.emoji);
+                      return React.createElement("button", { type: 'button', key: ps.id, className: mini, title: ps.label, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_preset', 'Preset: {value1}'), { value1: ps.label }), onClick: function() { upd('sculptSel', 0); setRecipe(P3D.getPreset(ps.id), true); } }, ps.emoji);
                     }))
                   ),
                   React.createElement("div", null,
                     React.createElement("span", { id: "artstudio-sculpt-add-label", className: "text-[0.6875rem] font-bold text-slate-600 mb-1 block" }, __alloT('stem.artstudio.sculpt_add_part', 'Add a part \u2014 click, or drag it onto the preview')),
                     React.createElement("div", { className: "flex flex-wrap gap-1", role: "group", "aria-labelledby": "artstudio-sculpt-add-label" }, (P3D.SHAPES || []).map(function(shp) {
-                      return React.createElement("button", { key: shp, className: mini, draggable: true, title: 'Add or drag ' + shp, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_add_it_can_also_be_dragged_onto_the_preview', 'Add {value1}; it can also be dragged onto the preview'), { value1: shp }), onDragStart: function(event) { event.dataTransfer.setData('application/x-artstudio-shape', shp); event.dataTransfer.setData('text/plain', shp); }, onClick: function() { partOp(function(P, r) { return P.addPart(r, shp); }); upd('sculptSel', parts.length); } }, SHAPE_ICONS[shp] || shp);
+                      return React.createElement("button", { type: 'button', key: shp, className: mini, draggable: true, title: 'Add or drag ' + shp, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_add_it_can_also_be_dragged_onto_the_preview', 'Add {value1}; it can also be dragged onto the preview'), { value1: shp }), onDragStart: function(event) { event.dataTransfer.setData('application/x-artstudio-shape', shp); event.dataTransfer.setData('text/plain', shp); }, onClick: function() { partOp(function(P, r) { return P.addPart(r, shp); }); upd('sculptSel', parts.length); } }, SHAPE_ICONS[shp] || shp);
                     }))
                   ),
                   parts.length ? React.createElement("div", null,
                     React.createElement("div", { className: "flex flex-wrap gap-1 mb-1", role: "group", "aria-label": __alloT('stem.artstudio.sculpt_parts', 'Parts') }, parts.map(function(p, i) {
                       var partDisplayName = p.label || p.shape;
-                      return React.createElement("button", { key: i, className: mini + (i === sel ? ' ring-2 ring-pink-500' : ''), "aria-pressed": i === sel ? 'true' : 'false', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_part_name', 'Part {value1}: {value2}'), { value1: (i + 1), value2: partDisplayName }) + (p.label ? formatArtStudioLearningText(__alloT('stem.artstudio.a11y_part_suffix_shape', ', {value1}'), { value1: p.shape }) : '') + (p.hidden ? __alloT('stem.artstudio.a11y_part_suffix_hidden', ', hidden') : '') + (p.locked ? __alloT('stem.artstudio.a11y_part_suffix_locked', ', locked') : ''), style: { borderBottom: '3px solid ' + p.color, opacity: p.hidden ? 0.55 : 1 }, onClick: function() { upd('sculptSel', i); } }, (SHAPE_ICONS[p.shape] || p.shape) + (p.label ? ' ' + p.label : '') + (p.hidden ? ' \uD83D\uDE48' : '') + (p.locked ? ' \uD83D\uDD12' : ''));
+                      return React.createElement("button", { type: 'button', key: i, className: mini + (i === sel ? ' ring-2 ring-pink-500' : ''), "aria-pressed": i === sel ? 'true' : 'false', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_part_name', 'Part {value1}: {value2}'), { value1: (i + 1), value2: partDisplayName }) + (p.label ? formatArtStudioLearningText(__alloT('stem.artstudio.a11y_part_suffix_shape', ', {value1}'), { value1: p.shape }) : '') + (p.hidden ? __alloT('stem.artstudio.a11y_part_suffix_hidden', ', hidden') : '') + (p.locked ? __alloT('stem.artstudio.a11y_part_suffix_locked', ', locked') : ''), style: { borderBottom: '3px solid ' + p.color, opacity: p.hidden ? 0.55 : 1 }, onClick: function() { upd('sculptSel', i); } }, (SHAPE_ICONS[p.shape] || p.shape) + (p.label ? ' ' + p.label : '') + (p.hidden ? ' \uD83D\uDE48' : '') + (p.locked ? ' \uD83D\uDD12' : ''));
                     })),
                     React.createElement("div", { className: "flex flex-wrap items-center gap-1 mb-1", role: "group", "aria-label": __alloT('stem.artstudio.a11y_selected_part_visibility_and_locking', 'Selected part visibility and locking') },
-                      React.createElement("button", { className: mini + " flex-1 px-2", "aria-label": selectedPart.hidden ? "Show selected part" : "Hide selected part", "aria-pressed": selectedPart.hidden, onClick: function() { partOp(function(P, r) { return P.updatePart(r, sel, { hidden: !selectedPart.hidden }); }); } }, selectedPart.hidden ? '\uD83D\uDC41 Show' : '\uD83D\uDE48 Hide'),
-                      React.createElement("button", { className: mini + " flex-1 px-2", "aria-label": selectedPart.locked ? "Unlock selected part transforms" : "Lock selected part transforms", "aria-pressed": selectedPart.locked, onClick: function() { partOp(function(P, r) { return P.updatePart(r, sel, { locked: !selectedPart.locked }); }); } }, selectedPart.locked ? '\uD83D\uDD13 Unlock' : '\uD83D\uDD12 Lock')
+                      React.createElement("button", { type: 'button', className: mini + " flex-1 px-2", "aria-label": selectedPart.hidden ? "Show selected part" : "Hide selected part", "aria-pressed": selectedPart.hidden, onClick: function() { partOp(function(P, r) { return P.updatePart(r, sel, { hidden: !selectedPart.hidden }); }); } }, selectedPart.hidden ? '\uD83D\uDC41 Show' : '\uD83D\uDE48 Hide'),
+                      React.createElement("button", { type: 'button', className: mini + " flex-1 px-2", "aria-label": selectedPart.locked ? "Unlock selected part transforms" : "Lock selected part transforms", "aria-pressed": selectedPart.locked, onClick: function() { partOp(function(P, r) { return P.updatePart(r, sel, { locked: !selectedPart.locked }); }); } }, selectedPart.locked ? '\uD83D\uDD13 Unlock' : '\uD83D\uDD12 Lock')
                     ),
                     (selectedPartLocked || selectedPart.hidden) ? React.createElement("p", { id: "artstudio-part-state-help", className: "mb-1 text-[0.6875rem] text-slate-600" }, selectedPartLocked
                       ? __alloT('stem.artstudio.part_locked_controls_off', 'This part is locked, so the move, size, spin and form controls stay off. Choose Unlock to use them again.')
@@ -13141,7 +13141,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("p", { className: "mb-1 text-[0.6875rem] font-black text-violet-800" }, 'Morph selected form'),
                       React.createElement("div", { className: "flex flex-wrap gap-1", role: "group", "aria-label": __alloT('stem.artstudio.a11y_morph_selected_form', 'Morph selected form') }, builtInMorphProfiles.map(function(profile) {
                         var profileActive = selectedMorphSignature === morphSignature(profile);
-                        return React.createElement("button", { key: profile.id, type: "button", className: "rounded px-2 py-1 min-h-[24px] text-[0.625rem] font-bold transition-all " + (profileActive ? 'bg-violet-600 text-white' : 'border border-violet-200 bg-white text-violet-700 hover:bg-violet-100'), "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_apply_form_profile', 'Apply {value1} form profile'), { value1: profile.label }), "aria-pressed": profileActive, disabled: selectedPartLocked, style: miniStyle(selectedPartLocked), onClick: function() { applySelectedMorphProfile(profile); } }, profile.label);
+                        return React.createElement("button", { key: profile.id, type: "button", className: "rounded px-2 py-1 min-h-[24px] text-[0.625rem] font-bold transition-all motion-reduce:transition-none " + (profileActive ? 'bg-violet-600 text-white' : 'border border-violet-200 bg-white text-violet-700 hover:bg-violet-100'), "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_apply_form_profile', 'Apply {value1} form profile'), { value1: profile.label }), "aria-pressed": profileActive, disabled: selectedPartLocked, style: miniStyle(selectedPartLocked), onClick: function() { applySelectedMorphProfile(profile); } }, profile.label);
                       })),
                       customMorphProfiles.length ? React.createElement("div", { className: "mt-1 flex flex-wrap gap-1", role: "group", "aria-label": __alloT('stem.artstudio.a11y_saved_custom_form_profiles', 'Saved custom form profiles') }, customMorphProfiles.map(function(profile, profileIndex) {
                         var customActive = selectedMorphSignature === morphSignature(profile);
@@ -13157,7 +13157,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     ),
                     React.createElement("div", { className: "grid grid-cols-6 gap-1 mb-1", role: "group", "aria-label": __alloT('stem.artstudio.sculpt_move', 'Move the selected part') },
                       [['◀', 0, -1, 'Left'], ['▶', 0, 1, 'Right'], ['⬆', 1, 1, 'Up'], ['⬇', 1, -1, 'Down'], ['↗', 2, 1, 'Closer'], ['↙', 2, -1, 'Farther']].map(function(cfg) {
-                        return React.createElement("button", { key: cfg[3], className: mini, title: cfg[3], "aria-label": cfg[3], disabled: selectedPartLocked || selectedPart.hidden, style: miniStyle(selectedPartLocked || selectedPart.hidden), onClick: function() { partOp(function(P, r) {
+                        return React.createElement("button", { type: 'button', key: cfg[3], className: mini, title: cfg[3], "aria-label": cfg[3], disabled: selectedPartLocked || selectedPart.hidden, style: miniStyle(selectedPartLocked || selectedPart.hidden), onClick: function() { partOp(function(P, r) {
                           var moved = selectedPart.position.slice();
                           moved[cfg[1]] = snapSculptValue(moved[cfg[1]] + cfg[2] * (sculptSnap || 0.08), false);
                           return P.updatePart(r, sel, { position: moved });
@@ -13166,17 +13166,17 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("div", { className: "flex items-center gap-1 mb-1", role: "group", "aria-label": __alloT('stem.artstudio.a11y_mirror_copy_axis', 'Mirror copy axis') },
                       React.createElement("span", { className: "mr-1 text-[0.6875rem] font-bold text-slate-600" }, "Mirror axis:"),
                       ['x', 'y', 'z'].map(function(axis) {
-                        return React.createElement("button", { key: axis, className: mini + " min-h-[32px] px-3", "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_mirror_across_axis', 'Mirror across {value1} axis'), { value1: axis.toUpperCase() }), "aria-pressed": sculptMirrorAxis === axis, onClick: function() { upd('sculptMirrorAxis', axis); } }, axis.toUpperCase());
+                        return React.createElement("button", { type: 'button', key: axis, className: mini + " min-h-[32px] px-3", "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_mirror_across_axis', 'Mirror across {value1} axis'), { value1: axis.toUpperCase() }), "aria-pressed": sculptMirrorAxis === axis, onClick: function() { upd('sculptMirrorAxis', axis); } }, axis.toUpperCase());
                       })
                     ),
                     React.createElement("div", { className: "grid grid-cols-7 gap-1", role: "group", "aria-label": __alloT('stem.artstudio.sculpt_tools', 'Shape tools') },
-                      React.createElement("button", { className: mini, title: 'Bigger', "aria-label": __alloT('stem.artstudio.a11y_bigger', 'Bigger'), disabled: selectedPartLocked, style: miniStyle(selectedPartLocked), onClick: function() { partOp(function(P, r) { return P.scalePart(r, sel, 1.25); }); } }, '➕'),
-                      React.createElement("button", { className: mini, title: 'Smaller', "aria-label": __alloT('stem.artstudio.a11y_smaller', 'Smaller'), disabled: selectedPartLocked, style: miniStyle(selectedPartLocked), onClick: function() { partOp(function(P, r) { return P.scalePart(r, sel, 0.8); }); } }, '➖'),
-                      React.createElement("button", { className: mini, title: 'Spin', "aria-label": __alloT('stem.artstudio.a11y_spin', 'Spin'), disabled: selectedPartLocked, style: miniStyle(selectedPartLocked), onClick: function() { partOp(function(P, r) { return P.nudgePart(r, sel, 'rotation', 1, 30); }); } }, '🔄'),
-                      React.createElement("button", { className: mini, title: 'Color', "aria-label": __alloT('stem.artstudio.a11y_change_color', 'Change color'), onClick: function() { partOp(function(P, r) { return P.recolorPart(r, sel); }); } }, '🎨'),
-                      React.createElement("button", { className: mini, title: __alloT('stem.artstudio.duplicate','Duplicate'), "aria-label": __alloT('stem.artstudio.a11y_duplicate', 'Duplicate'), onClick: function() { partOp(function(P, r) { return P.duplicatePart(r, sel); }); } }, '⧉'),
-                      React.createElement("button", { className: mini, title: 'Mirror copy on ' + sculptMirrorAxis.toUpperCase() + ' axis', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_mirror_copy_on_axis', 'Mirror copy on {value1} axis'), { value1: sculptMirrorAxis.toUpperCase() }), onClick: mirrorSelectedPart }, '↔'),
-                      React.createElement("button", { className: mini, title: __alloT('stem.artstudio.remove_part','Remove part'), "aria-label": __alloT('stem.artstudio.a11y_remove_part', 'Remove part'), onClick: function() { partOp(function(P, r) { return P.removePart(r, sel); }); upd('sculptSel', Math.max(0, sel - 1)); } }, '✕')
+                      React.createElement("button", { type: 'button', className: mini, title: 'Bigger', "aria-label": __alloT('stem.artstudio.a11y_bigger', 'Bigger'), disabled: selectedPartLocked, style: miniStyle(selectedPartLocked), onClick: function() { partOp(function(P, r) { return P.scalePart(r, sel, 1.25); }); } }, '➕'),
+                      React.createElement("button", { type: 'button', className: mini, title: 'Smaller', "aria-label": __alloT('stem.artstudio.a11y_smaller', 'Smaller'), disabled: selectedPartLocked, style: miniStyle(selectedPartLocked), onClick: function() { partOp(function(P, r) { return P.scalePart(r, sel, 0.8); }); } }, '➖'),
+                      React.createElement("button", { type: 'button', className: mini, title: 'Spin', "aria-label": __alloT('stem.artstudio.a11y_spin', 'Spin'), disabled: selectedPartLocked, style: miniStyle(selectedPartLocked), onClick: function() { partOp(function(P, r) { return P.nudgePart(r, sel, 'rotation', 1, 30); }); } }, '🔄'),
+                      React.createElement("button", { type: 'button', className: mini, title: 'Color', "aria-label": __alloT('stem.artstudio.a11y_change_color', 'Change color'), onClick: function() { partOp(function(P, r) { return P.recolorPart(r, sel); }); } }, '🎨'),
+                      React.createElement("button", { type: 'button', className: mini, title: __alloT('stem.artstudio.duplicate','Duplicate'), "aria-label": __alloT('stem.artstudio.a11y_duplicate', 'Duplicate'), onClick: function() { partOp(function(P, r) { return P.duplicatePart(r, sel); }); } }, '⧉'),
+                      React.createElement("button", { type: 'button', className: mini, title: 'Mirror copy on ' + sculptMirrorAxis.toUpperCase() + ' axis', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_mirror_copy_on_axis', 'Mirror copy on {value1} axis'), { value1: sculptMirrorAxis.toUpperCase() }), onClick: mirrorSelectedPart }, '↔'),
+                      React.createElement("button", { type: 'button', className: mini, title: __alloT('stem.artstudio.remove_part','Remove part'), "aria-label": __alloT('stem.artstudio.a11y_remove_part', 'Remove part'), onClick: function() { partOp(function(P, r) { return P.removePart(r, sel); }); upd('sculptSel', Math.max(0, sel - 1)); } }, '✕')
                     ),
                     selectedPart ? React.createElement("details", { className: "mt-2 rounded-xl border border-slate-200 bg-slate-50 p-2" },
                       React.createElement("summary", { className: "cursor-pointer text-xs font-black text-slate-700" }, 'Fine-tune selected part'),
@@ -13254,7 +13254,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   ) : null,
                   (typeof callGemini === 'function') ? React.createElement("div", { className: "flex gap-1" },
                     React.createElement("input", { maxLength: 1000, "aria-describedby": "sculpt-description-help", value: d.sculptText || '', onChange: function(e) { upd('sculptText', e.target.value); }, placeholder: recipe ? __alloT('stem.artstudio.sculpt_refine_ph', 'Describe a change ("longer tail")…') : __alloT('stem.artstudio.sculpt_create_ph', 'Or describe something to sculpt…'), "aria-label": __alloT('stem.artstudio.sculpt_ai_label', 'Describe a sculpture or a change'), className: "flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-1.5 text-xs" }),
-                    React.createElement("button", { className: mini, "aria-label": recipe ? "Refine sculpture with AI" : "Create sculpture with AI", onClick: doAiSculpt, disabled: !!sculptAiRef.current.busy, "aria-busy": sculptAiRef.current.busy ? 'true' : 'false' }, sculptAiRef.current.busy ? '…' : '✨')
+                    React.createElement("button", { type: 'button', className: mini, "aria-label": recipe ? "Refine sculpture with AI" : "Create sculpture with AI", onClick: doAiSculpt, disabled: !!sculptAiRef.current.busy, "aria-busy": sculptAiRef.current.busy ? 'true' : 'false' }, sculptAiRef.current.busy ? '…' : '✨')
                   ) : null,
                   React.createElement('p', { id: 'sculpt-description-help', className: 'text-xs leading-5 text-slate-600' }, 'Describe the shape, broad base, and parts, then edit the result with Move, Rotate, Scale, or Undo. You can use your device keyboard dictation in the description field. Review its text before creating. AI uses the configured provider; leave out names and personal details.'),
                   // gallery — named recipes persisted in toolData
@@ -13273,8 +13273,8 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     ) : null,
                     Object.keys(gallery).length ? React.createElement("ul", { className: "space-y-1" }, Object.keys(gallery).map(function(nm) {
                       return React.createElement("li", { key: nm, className: "flex items-center gap-1 text-xs" },
-                        React.createElement("button", { className: "flex-1 text-left min-h-[40px] px-2 rounded-lg border border-slate-200 hover:bg-pink-50 font-bold text-slate-700", onClick: function() { upd('sculptSel', 0); setRecipe(P3D.normalizeRecipe(gallery[nm]), true); }, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_load', 'Load {value1}'), { value1: nm })}, nm),
-                        React.createElement("button", { className: mini, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_delete', 'Delete {value1}'), { value1: nm }), onClick: function() { var g2 = Object.assign({}, gallery); delete g2[nm]; upd('sculptGallery', g2); } }, '✕')
+                        React.createElement("button", { type: 'button', className: "flex-1 text-left min-h-[40px] px-2 rounded-lg border border-slate-200 hover:bg-pink-50 font-bold text-slate-700", onClick: function() { upd('sculptSel', 0); setRecipe(P3D.normalizeRecipe(gallery[nm]), true); }, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_load', 'Load {value1}'), { value1: nm })}, nm),
+                        React.createElement("button", { type: 'button', className: mini, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_delete', 'Delete {value1}'), { value1: nm }), onClick: function() { var g2 = Object.assign({}, gallery); delete g2[nm]; upd('sculptGallery', g2); } }, '✕')
                       );
                     })) : React.createElement("p", { className: "text-[0.6875rem] text-slate-600" }, __alloT('stem.artstudio.sculpt_gallery_empty', 'Saved sculptures appear here.'))
                   )
@@ -13385,11 +13385,11 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 [{ id: 'flow', icon: '\uD83C\uDF0A', label: __alloT('stem.artstudio.flow_field', 'Flow Field') }, { id: 'rain', icon: '\uD83C\uDF27', label: __alloT('stem.artstudio.particle_rain', 'Particle Rain') }, { id: 'stars', icon: '\u2728', label: __alloT('stem.artstudio.starfield', 'Starfield') }, { id: 'aurora', icon: '\uD83C\uDF0C', label: __alloT('stem.artstudio.aurora', 'Aurora') }].map(function (s) {
 
-                  return React.createElement("button", { "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_use_generative_style', 'Use {value1} generative style'), { value1: s.label }), "aria-pressed": generativeModel.style === s.id, key: s.id, onClick: function () { resetGenerativeRun({ genStyle: s.id }); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (generativeModel.style === s.id ? 'bg-fuchsia-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-fuchsia-50') }, s.icon + ' ' + s.label);
+                  return React.createElement("button", { type: 'button', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_use_generative_style', 'Use {value1} generative style'), { value1: s.label }), "aria-pressed": generativeModel.style === s.id, key: s.id, onClick: function () { resetGenerativeRun({ genStyle: s.id }); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (generativeModel.style === s.id ? 'bg-fuchsia-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-fuchsia-50') }, s.icon + ' ' + s.label);
 
                 }),
 
-                React.createElement("button", {
+                React.createElement("button", { type: 'button',
                   "aria-label": (d.genPaused === undefined ? reducedMotion : !!d.genPaused) ? "Resume generative animation" : "Pause generative animation",
                   "aria-pressed": d.genPaused === undefined ? reducedMotion : !!d.genPaused,
                   onClick: function () {
@@ -13398,12 +13398,12 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     updMany(Object.assign({}, canvas && canvas._captureArtStudioState ? canvas._captureArtStudioState() : {}, {genPaused: !isPaused}));
                     if (typeof announceToSR === 'function') announceToSR(isPaused ? __alloT('stem.artstudio.sr_generative_animation_resumed', 'Generative animation resumed.') : __alloT('stem.artstudio.sr_generative_animation_paused', 'Generative animation paused.'));
                   },
-                  className: "px-3 py-1.5 rounded-lg text-xs font-bold " + ((d.genPaused === undefined ? reducedMotion : !!d.genPaused) ? 'bg-amber-100 text-amber-700' : 'transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200')
+                  className: "px-3 py-1.5 rounded-lg text-xs font-bold " + ((d.genPaused === undefined ? reducedMotion : !!d.genPaused) ? 'bg-amber-100 text-amber-700' : 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-600 hover:bg-slate-200')
                 }, (d.genPaused === undefined ? reducedMotion : !!d.genPaused) ? '\u25B6 Resume' : '\u23F8 Pause'),
 
-                React.createElement("button", { onClick: function () { resetGenerativeRun(); }, className: "transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_6', "\uD83D\uDDD1 Clear")),
+                React.createElement("button", { type: 'button', onClick: function () { resetGenerativeRun(); }, className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_6', "\uD83D\uDDD1 Clear")),
 
-                React.createElement("button", { "aria-label": __alloT('stem.artstudio.export_png_4', 'Export PNG'), onClick: function () {
+                React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.export_png_4', 'Export PNG'), onClick: function () {
                   var canvas = document.getElementById('genCanvas'); if (!canvas) return;
                   try {
                     var png = canvas._genExportAction ? canvas._genExportAction() : canvas.toDataURL('image/png');
@@ -13413,7 +13413,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   } catch (_) {
                     if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.generative_export_failed', 'The PNG could not be exported. Please try again.'), 'error');
                   }
-                }, className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' }, __alloT('stem.artstudio.export_png_5', '\uD83D\uDCE5 Export PNG'))
+                }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' }, __alloT('stem.artstudio.export_png_5', '\uD83D\uDCE5 Export PNG'))
 
               ),
 
@@ -14038,11 +14038,11 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                      React.createElement('span',{id:'artstudio-spin-'+control.id+'-value'},control.value+' '+control.unit)),
                    React.createElement('input',{id:'artstudio-spin-'+control.id,type:'range',min:control.min,max:control.max,value:control.value,'aria-describedby':'artstudio-spin-'+control.id+'-value',onChange:function(event){upd(control.key,Number(event.target.value));},className:'w-full accent-orange-600',style:{minHeight:32}}));}),
 
-                React.createElement("button", { "aria-label": d.spinSplatter ? "Disable paint splatter" : "Enable paint splatter", "aria-pressed": !!d.spinSplatter, onClick: function () { upd('spinSplatter', !d.spinSplatter); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (d.spinSplatter ? 'bg-orange-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-orange-50') }, d.spinSplatter ? '\uD83D\uDCA6 Splatter \u2714' : '\uD83D\uDCA6 Splatter'),
+                React.createElement("button", { type: 'button', "aria-label": d.spinSplatter ? "Disable paint splatter" : "Enable paint splatter", "aria-pressed": !!d.spinSplatter, onClick: function () { upd('spinSplatter', !d.spinSplatter); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (d.spinSplatter ? 'bg-orange-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-orange-50') }, d.spinSplatter ? '\uD83D\uDCA6 Splatter \u2714' : '\uD83D\uDCA6 Splatter'),
 
-                React.createElement("button", { "aria-label": d.spinDark ? "Switch to light canvas background" : "Switch to dark canvas background", "aria-pressed": !!d.spinDark, onClick: function () { upd('spinDark', !d.spinDark); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (d.spinDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-500') }, d.spinDark ? '\uD83C\uDF11 Dark' : '\u2B1C Light'),
+                React.createElement("button", { type: 'button', "aria-label": d.spinDark ? "Switch to light canvas background" : "Switch to dark canvas background", "aria-pressed": !!d.spinDark, onClick: function () { upd('spinDark', !d.spinDark); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (d.spinDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-500') }, d.spinDark ? '\uD83C\uDF11 Dark' : '\u2B1C Light'),
 
-                React.createElement("button", {
+                React.createElement("button", { type: 'button',
                   "aria-label": (d.spinPaused === undefined ? reducedMotion : !!d.spinPaused) ? "Resume spin art animation" : "Pause spin art animation",
                   "aria-pressed": d.spinPaused === undefined ? reducedMotion : !!d.spinPaused,
                   onClick: function () {
@@ -14055,7 +14055,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold " + ((d.spinPaused === undefined ? reducedMotion : !!d.spinPaused) ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')
                 }, (d.spinPaused === undefined ? reducedMotion : !!d.spinPaused) ? '\u25B6 Resume' : '\u23F8 Pause'),
 
-                React.createElement("button", { id:'artstudio-spin-clear', onClick: function () { var canvas=document.getElementById('spinCanvas');if(canvas&&canvas._spinClearAction)canvas._spinClearAction(); }, className: "transition-colors ml-auto px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_7', "\uD83D\uDDD1 Clear")),
+                React.createElement("button", { type: 'button', id:'artstudio-spin-clear', onClick: function () { var canvas=document.getElementById('spinCanvas');if(canvas&&canvas._spinClearAction)canvas._spinClearAction(); }, className: "transition-colors motion-reduce:transition-none ml-auto px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_7', "\uD83D\uDDD1 Clear")),
 
                 ['undo','redo'].map(function(action){return React.createElement('button',{key:action,id:'artstudio-spin-'+action,type:'button','aria-label':action==='undo'?__alloT('stem.artstudio.spin_undo','Undo spin art change'):__alloT('stem.artstudio.spin_redo','Redo spin art change'),onClick:function(){var c=document.getElementById('spinCanvas');if(c)c[action==='undo'?'_spinUndoAction':'_spinRedoAction']?.();},className:'rounded-lg border border-orange-300 bg-white px-3 py-2 text-xs font-bold text-orange-800 disabled:opacity-40'},action==='undo'?__alloT('stem.artstudio.spin_undo_short','Undo'):__alloT('stem.artstudio.spin_redo_short','Redo'));}),
                 [false,true].map(function(transparent){return React.createElement('button',{key:String(transparent),type:'button','aria-label':transparent?__alloT('stem.artstudio.spin_transparent_png','Export spin art as transparent PNG'):__alloT('stem.artstudio.export_png_6','Export PNG'),onClick:function(){
@@ -14091,7 +14091,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     [{ id: 'retro', label: __alloT('stem.artstudio.retro_3', '\uD83D\uDD79 Retro') }, { id: 'nature', label: __alloT('stem.artstudio.nature_3', '\uD83C\uDF3F Nature') }, { id: 'warm', label: __alloT('stem.artstudio.warm_3', '\uD83D\uDD25 Warm') }, { id: 'cool', label: __alloT('stem.artstudio.cool_3', '\u2744 Cool') }, { id: 'neon', label: __alloT('stem.artstudio.neon_3', '\uD83D\uDCA5 Neon') }].map(function (pal) {
 
-                      return React.createElement("button", { "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_use_palette', 'Use {value1} palette'), { value1: pal.label }), "aria-pressed": spinActivePalette === pal.id, key: pal.id, onClick: function () { upd('spinActivePalette', pal.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (spinActivePalette === pal.id ? 'bg-orange-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-orange-50') }, pal.label);
+                      return React.createElement("button", { type: 'button', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_use_palette', 'Use {value1} palette'), { value1: pal.label }), "aria-pressed": spinActivePalette === pal.id, key: pal.id, onClick: function () { upd('spinActivePalette', pal.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (spinActivePalette === pal.id ? 'bg-orange-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-orange-50') }, pal.label);
 
                     })
 
@@ -14110,7 +14110,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     return activePal.map(function (c, i) {
 
                       var selected = spinColor.h === c[0] && spinColor.s === c[1] && spinColor.l === c[2];
-                      return React.createElement("button", { "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_select_color_hsl_percent_saturation_percent_li', 'Select color HSL {value1}, {value2} percent saturation, {value3} percent lightness'), { value1: c[0], value2: c[1], value3: c[2] }), "aria-pressed": selected, key: i, onClick: function () { updMany({ spinHue: c[0], spinSat: c[1], spinLit: c[2] }); }, className: "rounded-md border-2 transition-all hover:scale-110 focus-visible:ring-4 focus-visible:ring-orange-600 focus-visible:ring-offset-2", style: { width: 44, height: 44, background: 'hsl(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)', borderColor: selected ? '#c2410c' : '#64748b', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }, title: 'HSL(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)' });
+                      return React.createElement("button", { type: 'button', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_select_color_hsl_percent_saturation_percent_li', 'Select color HSL {value1}, {value2} percent saturation, {value3} percent lightness'), { value1: c[0], value2: c[1], value3: c[2] }), "aria-pressed": selected, key: i, onClick: function () { updMany({ spinHue: c[0], spinSat: c[1], spinLit: c[2] }); }, className: "rounded-md border-2 transition-all motion-reduce:transition-none hover:scale-110 focus-visible:ring-4 focus-visible:ring-orange-600 focus-visible:ring-offset-2", style: { width: 44, height: 44, background: 'hsl(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)', borderColor: selected ? '#c2410c' : '#64748b', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }, title: 'HSL(' + c[0] + ',' + c[1] + '%,' + c[2] + '%)' });
 
                     });
 
@@ -14139,7 +14139,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
               React.createElement("div", { className: "mt-3 bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4 border border-orange-200" },
 
-                React.createElement("button", { id: "artstudio-spin-info-toggle", "aria-expanded": !!d.showSpinInfo, "aria-controls": "artstudio-spin-physics", onClick: function () { upd('showSpinInfo', !d.showSpinInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-orange-700" },
+                React.createElement("button", { type: 'button', id: "artstudio-spin-info-toggle", "aria-expanded": !!d.showSpinInfo, "aria-controls": "artstudio-spin-physics", onClick: function () { upd('showSpinInfo', !d.showSpinInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-orange-700" },
 
                   React.createElement("span", null, __alloT('stem.artstudio.physics_of_spin_art', "\uD83C\uDF00 Physics of Spin Art")),
 
@@ -14372,7 +14372,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   typeof setStemLabTool==='function' && React.createElement('button',{id:'artstudio-op-perception-link',type:'button',onClick:function(){try{if(typeof window!=='undefined'&&typeof window.__alloEnsureStemPluginLoaded==='function')window.__alloEnsureStemPluginLoaded('perceptionLab');}catch(error){}closeArtStudio('perceptionLab');},className:'w-full rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800'},__alloT('stem.artstudio.op_open_perception','Explore experiments in Perception Lab')),
                   React.createElement("div", { className: "bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-3 border border-purple-200" },
 
-                    React.createElement("button", { id: "artstudio-op-info-toggle", "aria-expanded": !!d.showOpInfo, "aria-controls": "artstudio-op-info", onClick: function () { upd('showOpInfo', !d.showOpInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-purple-700 focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 rounded" },
+                    React.createElement("button", { type: 'button', id: "artstudio-op-info-toggle", "aria-expanded": !!d.showOpInfo, "aria-controls": "artstudio-op-info", onClick: function () { upd('showOpInfo', !d.showOpInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-purple-700 focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 rounded" },
 
                       React.createElement("span", null, __alloT('stem.artstudio.the_science_of_op_art', "\uD83E\uDDE0 The Science of Op Art")),
 
@@ -14459,7 +14459,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'triangle', label: __alloT('stem.artstudio.triangle_2', '\u25B3 Triangle') }, { id: 'square', label: __alloT('stem.artstudio.square_2', '\u25A1 Square') }, { id: 'hexagon', label: __alloT('stem.artstudio.hexagon', '\u2B21 Hexagon') }].map(function (s) {
 
-                          return React.createElement("button", { "aria-pressed": tessModel.tessShape === s.id, key: s.id, onClick: function () { changeTessellation({tessShape:s.id,tessClickData:{}}); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (tessModel.tessShape === s.id ? 'bg-teal-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-teal-50') }, s.label);
+                          return React.createElement("button", { type: 'button', "aria-pressed": tessModel.tessShape === s.id, key: s.id, onClick: function () { changeTessellation({tessShape:s.id,tessClickData:{}}); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (tessModel.tessShape === s.id ? 'bg-teal-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-teal-50') }, s.label);
 
                         })
 
@@ -14493,7 +14493,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'rainbow', label: __alloT('stem.artstudio.rainbow_2', '\uD83C\uDF08 Rainbow') }, { id: 'warm', label: __alloT('stem.artstudio.warm_4', '\uD83D\uDD25 Warm') }, { id: 'cool', label: __alloT('stem.artstudio.cool_4', '\u2744 Cool') }, { id: 'mono', label: __alloT('stem.artstudio.mono', '\u25AB Mono') }, { id: 'custom', label: __alloT('stem.artstudio.custom', '\uD83C\uDFA8 Custom') }].map(function (s) {
 
-                          return React.createElement("button", { "aria-pressed": tessModel.tessScheme === s.id, key: s.id, onClick: function () { changeTessellation({tessScheme:s.id}); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (tessModel.tessScheme === s.id ? 'bg-teal-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-teal-50') }, s.label);
+                          return React.createElement("button", { type: 'button', "aria-pressed": tessModel.tessScheme === s.id, key: s.id, onClick: function () { changeTessellation({tessScheme:s.id}); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (tessModel.tessScheme === s.id ? 'bg-teal-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-teal-50') }, s.label);
 
                         })
 
@@ -14503,9 +14503,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     React.createElement("div", { className: "flex gap-2 mt-3" },
 
-                      React.createElement("button", { "aria-label": __alloT('stem.artstudio.a11y_clear_tessellation_tile_colors', 'Clear tessellation tile colors'), onClick: function () { changeTessellation({tessClickData:{}}); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_tessellation_tile_colors_cleared', 'Tessellation tile colors cleared.')); }, className: "transition-colors flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_colors', "\uD83D\uDDD1 Clear Colors")),
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.a11y_clear_tessellation_tile_colors', 'Clear tessellation tile colors'), onClick: function () { changeTessellation({tessClickData:{}}); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_tessellation_tile_colors_cleared', 'Tessellation tile colors cleared.')); }, className: "transition-colors motion-reduce:transition-none flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_colors', "\uD83D\uDDD1 Clear Colors")),
 
-                      React.createElement("button", { "aria-label": __alloT('stem.artstudio.export_png_11', "Export PNG"), onClick: function () { var c = document.getElementById('tessCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'tessellation-' + Date.now() + '.png'; link.href = c.toDataURL('image/png'); link.click(); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_png_exported', '\uD83D\uDCE5 PNG exported!'), 'success'); }, className: "transition-colors flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100" }, __alloT('stem.artstudio.export_png_12', "\uD83D\uDCE5 Export PNG"))
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.export_png_11', "Export PNG"), onClick: function () { var c = document.getElementById('tessCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'tessellation-' + Date.now() + '.png'; link.href = c.toDataURL('image/png'); link.click(); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_png_exported', '\uD83D\uDCE5 PNG exported!'), 'success'); }, className: "transition-colors motion-reduce:transition-none flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100" }, __alloT('stem.artstudio.export_png_12', "\uD83D\uDCE5 Export PNG"))
 
                     ),
 
@@ -14521,7 +14521,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                        { label: __alloT('stem.artstudio.escher_fish', 'Escher Fish'), shape: 'square', grid: 6, rot: 0, warp: 35, scheme: 'rainbow' }].map(function (pr) {
 
-                        return React.createElement("button", { key: pr.label, onClick: function () { changeTessellation({tessShape:pr.shape,tessGrid:pr.grid,tessRotation:pr.rot,tessWarpAmt:pr.warp,tessScheme:pr.scheme,tessClickData:{}}); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-teal-700 border border-teal-700 hover:bg-teal-50 transition-all" }, pr.label);
+                        return React.createElement("button", { type: 'button', key: pr.label, onClick: function () { changeTessellation({tessShape:pr.shape,tessGrid:pr.grid,tessRotation:pr.rot,tessWarpAmt:pr.warp,tessScheme:pr.scheme,tessClickData:{}}); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-teal-700 border border-teal-700 hover:bg-teal-50 transition-all motion-reduce:transition-none" }, pr.label);
 
                       })
 
@@ -14531,7 +14531,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   React.createElement("div", { className: "bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl p-3 border border-cyan-200" },
 
-                    React.createElement("button", { id: "artstudio-tess-info-toggle", "aria-expanded": !!d.showTessInfo, "aria-controls": "artstudio-tess-math", onClick: function () { upd('showTessInfo', !d.showTessInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-cyan-700" },
+                    React.createElement("button", { type: 'button', id: "artstudio-tess-info-toggle", "aria-expanded": !!d.showTessInfo, "aria-controls": "artstudio-tess-math", onClick: function () { upd('showTessInfo', !d.showTessInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-cyan-700" },
 
                       React.createElement("span", null, __alloT('stem.artstudio.the_math_of_tessellations', "\uD83D\uDCCF The Math of Tessellations")),
 
@@ -14653,7 +14653,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'mandelbrot', label: __alloT('stem.artstudio.mandelbrot', '\uD83C\uDF00 Mandelbrot') }, { id: 'julia', label: __alloT('stem.artstudio.julia', '\u2728 Julia') }, { id: 'burningShip', label: __alloT('stem.artstudio.burning_ship', '\uD83D\uDD25 Burning Ship') }, { id: 'sierpinski', label: __alloT('stem.artstudio.sierpinski', '\u25B3 Sierpinski') }].map(function (s) {
 
-                          return React.createElement("button", { key: s.id, "aria-pressed": fractalModel.fractalType === s.id, onClick: function () { changeFractal({fractalType:s.id,fractalZoom:1,fractalPanX:0,fractalPanY:0}); if (typeof announceToSR === 'function') announceToSR(s.label + ' fractal selected; view reset.'); }, className: "flex-1 min-w-[6rem] px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 " + (fractalModel.fractalType === s.id ? 'bg-violet-600 text-white' : 'bg-white text-slate-700 border border-slate-500 hover:bg-violet-50') }, s.label);
+                          return React.createElement("button", { type: 'button', key: s.id, "aria-pressed": fractalModel.fractalType === s.id, onClick: function () { changeFractal({fractalType:s.id,fractalZoom:1,fractalPanX:0,fractalPanY:0}); if (typeof announceToSR === 'function') announceToSR(s.label + ' fractal selected; view reset.'); }, className: "flex-1 min-w-[6rem] px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 " + (fractalModel.fractalType === s.id ? 'bg-violet-600 text-white' : 'bg-white text-slate-700 border border-slate-500 hover:bg-violet-50') }, s.label);
 
                         })
 
@@ -14717,7 +14717,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'classic', label: __alloT('stem.artstudio.classic', '\uD83C\uDF08 Classic') }, { id: 'fire', label: __alloT('stem.artstudio.fire', '\uD83D\uDD25 Fire') }, { id: 'ocean', label: __alloT('stem.artstudio.ocean', '\uD83C\uDF0A Ocean') }, { id: 'psychedelic', label: __alloT('stem.artstudio.psychedelic', '\uD83D\uDC9C Psychedelic') }, { id: 'grayscale', label: __alloT('stem.artstudio.grayscale', '\u25AB Grayscale') }].map(function (s) {
 
-                          return React.createElement("button", { key: s.id, "aria-pressed": fractalModel.fractalColor === s.id, onClick: function () { changeFractal({fractalColor:s.id}); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 " + (fractalModel.fractalColor === s.id ? 'bg-violet-600 text-white' : 'bg-white text-slate-700 border border-slate-500 hover:bg-violet-50') }, s.label);
+                          return React.createElement("button", { type: 'button', key: s.id, "aria-pressed": fractalModel.fractalColor === s.id, onClick: function () { changeFractal({fractalColor:s.id}); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 " + (fractalModel.fractalColor === s.id ? 'bg-violet-600 text-white' : 'bg-white text-slate-700 border border-slate-500 hover:bg-violet-50') }, s.label);
 
                         })
 
@@ -14727,9 +14727,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     React.createElement("div", { className: "flex gap-2 mt-3" },
 
-                      React.createElement("button", { onClick: function () { changeFractal({fractalZoom:1,fractalPanX:0,fractalPanY:0}); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_fractal_view_reset_to_one_times_zoom_and_centere', 'Fractal view reset to one times zoom and centered pan.')); }, className: "transition-colors flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" }, __alloT('stem.artstudio.reset_view', "\u21BA Reset View")),
+                      React.createElement("button", { type: 'button', onClick: function () { changeFractal({fractalZoom:1,fractalPanX:0,fractalPanY:0}); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_fractal_view_reset_to_one_times_zoom_and_centere', 'Fractal view reset to one times zoom and centered pan.')); }, className: "transition-colors motion-reduce:transition-none flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" }, __alloT('stem.artstudio.reset_view', "\u21BA Reset View")),
 
-                      React.createElement("button", { "aria-label": __alloT('stem.artstudio.export_png_13', "Export fractal as PNG"), onClick: function () { try { var c=document.getElementById('fractalCanvas');if(!c||!c._fractalExportPNG)throw new Error('Canvas unavailable');var link=document.createElement('a');link.download='fractal-'+Date.now()+'.png';link.href=c._fractalExportPNG();link.click();if(typeof addToast==='function')addToast(__alloT('stem.artstudio.toast_png_exported','PNG exported!'),'success');if(typeof announceToSR==='function')announceToSR(__alloT('stem.artstudio.sr_fractal_png_exported','Fractal PNG exported.')); } catch(error) {if(typeof addToast==='function')addToast(__alloT('stem.artstudio.fractal_export_failed','Unable to export this fractal. Please try again.'),'error');} }, className: "transition-colors flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2" }, __alloT('stem.artstudio.export_png_14', "\uD83D\uDCE5 Export PNG"))
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.export_png_13', "Export fractal as PNG"), onClick: function () { try { var c=document.getElementById('fractalCanvas');if(!c||!c._fractalExportPNG)throw new Error('Canvas unavailable');var link=document.createElement('a');link.download='fractal-'+Date.now()+'.png';link.href=c._fractalExportPNG();link.click();if(typeof addToast==='function')addToast(__alloT('stem.artstudio.toast_png_exported','PNG exported!'),'success');if(typeof announceToSR==='function')announceToSR(__alloT('stem.artstudio.sr_fractal_png_exported','Fractal PNG exported.')); } catch(error) {if(typeof addToast==='function')addToast(__alloT('stem.artstudio.fractal_export_failed','Unable to export this fractal. Please try again.'),'error');} }, className: "transition-colors motion-reduce:transition-none flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2" }, __alloT('stem.artstudio.export_png_14', "\uD83D\uDCE5 Export PNG"))
 
                     ),
 
@@ -14745,7 +14745,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                        { label: __alloT('stem.artstudio.spiral_arm', 'Spiral Arm'), type: 'julia', panX: 0, panY: 0, zoom: 1, iter: 300, jr: 28, ji: 1 }].map(function (pr) {
 
-                        return React.createElement("button", { key: pr.label, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_load_fractal_preset', 'Load {value1} fractal preset'), { value1: pr.label }), onClick: function () { changeFractal(Object.assign({fractalType:pr.type,fractalPanX:pr.panX,fractalPanY:pr.panY,fractalZoom:pr.zoom,fractalIter:pr.iter},pr.jr!==undefined?{juliaReal:pr.jr,juliaImag:pr.ji}:{})); if (typeof announceToSR === 'function') announceToSR(pr.label + ' fractal preset loaded.'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-violet-700 border border-violet-300 hover:bg-violet-50 transition-all focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2" }, pr.label);
+                        return React.createElement("button", { type: 'button', key: pr.label, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_load_fractal_preset', 'Load {value1} fractal preset'), { value1: pr.label }), onClick: function () { changeFractal(Object.assign({fractalType:pr.type,fractalPanX:pr.panX,fractalPanY:pr.panY,fractalZoom:pr.zoom,fractalIter:pr.iter},pr.jr!==undefined?{juliaReal:pr.jr,juliaImag:pr.ji}:{})); if (typeof announceToSR === 'function') announceToSR(pr.label + ' fractal preset loaded.'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-violet-700 border border-violet-300 hover:bg-violet-50 transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2" }, pr.label);
 
                       })
 
@@ -14764,7 +14764,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   React.createElement("div", { className: "bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-3 border border-purple-200" },
 
-                    React.createElement("button", { id: "artstudio-fractal-info-toggle", "aria-expanded": !!d.showFractalInfo, "aria-controls": "artstudio-fractal-info", onClick: function () { upd('showFractalInfo', !d.showFractalInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-purple-700 focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 rounded" },
+                    React.createElement("button", { type: 'button', id: "artstudio-fractal-info-toggle", "aria-expanded": !!d.showFractalInfo, "aria-controls": "artstudio-fractal-info", onClick: function () { upd('showFractalInfo', !d.showFractalInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-purple-700 focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 rounded" },
 
                       React.createElement("span", null, __alloT('stem.artstudio.the_math_of_fractals', "\uD83D\uDD2C The Math of Fractals")),
 
@@ -14875,7 +14875,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'linear', label: __alloT('stem.artstudio.linear', '\u2194 Linear') }, { id: 'radial', label: __alloT('stem.artstudio.radial', '\u25CE Radial') }, { id: 'conic', label: __alloT('stem.artstudio.conic', '\uD83C\uDF00 Conic') }].map(function (s) {
 
-                          return React.createElement("button", { key: s.id, "aria-pressed": (gradientModel.gradType) === s.id, onClick: function () { changeGradient({gradType:s.id}); }, className: "flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 " + ((gradientModel.gradType) === s.id ? 'bg-rose-600 text-white' : 'bg-white text-slate-700 border border-slate-500 hover:bg-rose-50') }, s.label);
+                          return React.createElement("button", { type: 'button', key: s.id, "aria-pressed": (gradientModel.gradType) === s.id, onClick: function () { changeGradient({gradType:s.id}); }, className: "flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 " + ((gradientModel.gradType) === s.id ? 'bg-rose-600 text-white' : 'bg-white text-slate-700 border border-slate-500 hover:bg-rose-50') }, s.label);
 
                         })
 
@@ -14903,7 +14903,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'smooth', label: __alloT('stem.artstudio.smooth', 'Smooth') }, { id: 'hard', label: __alloT('stem.artstudio.hard_edge', 'Hard Edge') }].map(function (s) {
 
-                          return React.createElement("button", { key: s.id, "aria-pressed": (gradientModel.gradBlend) === s.id, onClick: function () { changeGradient({gradBlend:s.id}); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 " + ((gradientModel.gradBlend) === s.id ? 'bg-rose-600 text-white' : 'bg-white text-slate-700 border border-slate-500 hover:bg-rose-50') }, s.label);
+                          return React.createElement("button", { type: 'button', key: s.id, "aria-pressed": (gradientModel.gradBlend) === s.id, onClick: function () { changeGradient({gradBlend:s.id}); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 " + ((gradientModel.gradBlend) === s.id ? 'bg-rose-600 text-white' : 'bg-white text-slate-700 border border-slate-500 hover:bg-rose-50') }, s.label);
 
                         })
 
@@ -14919,12 +14919,12 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         React.createElement("span", { id: "artstudio-gradient-stops-label", className: "text-[0.6875rem] font-bold text-rose-700" }, __alloT('stem.artstudio.color_stops', "Color Stops")),
 
-                        React.createElement("button", { "aria-label": __alloT('stem.artstudio.add_stop', "Add color stop"), "aria-describedby": "artstudio-gradient-stop-help", disabled: (artStudioGradientStops(d.gradStops)).length >= 8, onClick: function () {
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.add_stop', "Add color stop"), "aria-describedby": "artstudio-gradient-stop-help", disabled: (artStudioGradientStops(d.gradStops)).length >= 8, onClick: function () {
 
                           var stops=artStudioGradientInsert(gradientHistoryRef.current.current);
                           if(stops.length>gradientHistoryRef.current.current.gradStops.length){changeGradient({gradStops:stops});if(typeof announceToSR==='function')announceToSR(formatArtStudioLearningText(__alloT('stem.artstudio.sr_color_stop_added_stops_total','Color stop added. {value1} stops total.'),{value1:stops.length}));}
 
-                        }, className: "transition-colors px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" }, __alloT('stem.artstudio.add_stop_2', "+ Add Stop"))
+                        }, className: "transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" }, __alloT('stem.artstudio.add_stop_2', "+ Add Stop"))
 
                       ),
 
@@ -14982,7 +14982,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               {key:'alpha',label:__alloT('stem.artstudio.gradient_opacity','Opacity')}
                             ].map(function(control){var value=control.key==='alpha'?artStudioGradientAlpha(stop):stop[control.key];return React.createElement('label',{key:control.key,htmlFor:'artstudio-grad-stop-'+idx+'-'+control.key,className:'block text-xs font-bold text-rose-800'},control.label+': '+value+'%',React.createElement('input',{id:'artstudio-grad-stop-'+idx+'-'+control.key,type:'range',min:0,max:100,value:value,'aria-label':formatArtStudioLearningText(__alloT('stem.artstudio.gradient_stop_component','Stop {value1} {value2}'),{value1:idx+1,value2:control.label}),'aria-valuetext':value+' percent',onChange:function(event){changeGradientStop(idx,control.key,Number(event.target.value));},className:'block w-full accent-rose-600'}));})),
                             React.createElement('button',{type:'button','aria-label':formatArtStudioLearningText(__alloT('stem.artstudio.gradient_duplicate_stop','Duplicate color stop {value1}'),{value1:idx+1}),disabled:stops.length>=8,onClick:function(){var next=gradientHistoryRef.current.current.gradStops.slice();if(next.length>=8)return;next.splice(idx+1,0,Object.assign({},next[idx]));changeGradient({gradStops:next});},className:'rounded-lg border border-rose-300 px-2 py-1 text-xs font-bold text-rose-800 disabled:opacity-40'},__alloT('stem.artstudio.gradient_duplicate','Duplicate')),
-                            stops.length > 2 && React.createElement("button", { "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_remove_color_stop', 'Remove color stop {value1}'), { value1: (idx + 1) }), onClick: function () {
+                            stops.length > 2 && React.createElement("button", { type: 'button', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_remove_color_stop', 'Remove color stop {value1}'), { value1: (idx + 1) }), onClick: function () {
 
                               var newStops3 = gradientHistoryRef.current.current.gradStops.slice();
 
@@ -14992,7 +14992,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                               if (typeof announceToSR === 'function') announceToSR(formatArtStudioLearningText(__alloT('stem.artstudio.sr_color_stop_removed_stops_remain', 'Color stop removed. {value1} stops remain.'), { value1: newStops3.length }));
 
-                            }, className: "transition-colors text-sm font-bold text-red-700 hover:text-red-800 flex-shrink-0 w-6 h-6 rounded focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" }, "\u00D7")
+                            }, className: "transition-colors motion-reduce:transition-none text-sm font-bold text-red-700 hover:text-red-800 flex-shrink-0 w-6 h-6 rounded focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" }, "\u00D7")
 
                           );
 
@@ -15004,7 +15004,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     React.createElement("div", { className: "flex gap-2 mt-3" },
 
-                      React.createElement("button", { "aria-label": __alloT('stem.artstudio.export_gradient_png', "Export gradient as PNG"), onClick: function () { try{var c=document.getElementById('gradientCanvas');if(!c)return;var src=c.toDataURL('image/png');if(!src||src==='data:,')throw new Error('Empty gradient');var link=document.createElement('a');link.download='gradient-'+Date.now()+'.png';link.href=src;link.click();if(typeof addToast==='function')addToast(__alloT('stem.artstudio.toast_png_exported','PNG exported!'),'success');if(typeof announceToSR==='function')announceToSR(__alloT('stem.artstudio.sr_gradient_png_exported','Gradient PNG exported.'));}catch(error){if(typeof addToast==='function')addToast(__alloT('stem.artstudio.gradient_export_error','Could not export the gradient. Try again.'),'error');}}, className: "transition-colors flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2" }, __alloT('stem.artstudio.export_png_16', "\uD83D\uDCE5 Export PNG"))
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.export_gradient_png', "Export gradient as PNG"), onClick: function () { try{var c=document.getElementById('gradientCanvas');if(!c)return;var src=c.toDataURL('image/png');if(!src||src==='data:,')throw new Error('Empty gradient');var link=document.createElement('a');link.download='gradient-'+Date.now()+'.png';link.href=src;link.click();if(typeof addToast==='function')addToast(__alloT('stem.artstudio.toast_png_exported','PNG exported!'),'success');if(typeof announceToSR==='function')announceToSR(__alloT('stem.artstudio.sr_gradient_png_exported','Gradient PNG exported.'));}catch(error){if(typeof addToast==='function')addToast(__alloT('stem.artstudio.gradient_export_error','Could not export the gradient. Try again.'),'error');}}, className: "transition-colors motion-reduce:transition-none flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2" }, __alloT('stem.artstudio.export_png_16', "\uD83D\uDCE5 Export PNG"))
 
                     ),
 
@@ -15022,7 +15022,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                        { label: __alloT('stem.artstudio.deep_space', 'Deep Space'), stops: [{ hue: 260, pos: 0 }, { hue: 230, pos: 30 }, { hue: 200, pos: 60 }, { hue: 280, pos: 80 }, { hue: 0, pos: 100 }], type: 'radial', angle: 90 }].map(function (pr) {
 
-                        return React.createElement("button", { key: pr.label, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_load_gradient_preset', 'Load {value1} gradient preset'), { value1: pr.label }), onClick: function () { changeGradient({gradStops:pr.stops,gradType:pr.type,gradAngle:pr.angle,gradBlend:'smooth',gradCenterX:50,gradCenterY:50,gradRotation:0}); if (typeof announceToSR === 'function') announceToSR(pr.label + ' gradient preset loaded.'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-rose-700 border border-rose-600 hover:bg-rose-50 transition-all focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" }, pr.label);
+                        return React.createElement("button", { type: 'button', key: pr.label, "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_load_gradient_preset', 'Load {value1} gradient preset'), { value1: pr.label }), onClick: function () { changeGradient({gradStops:pr.stops,gradType:pr.type,gradAngle:pr.angle,gradBlend:'smooth',gradCenterX:50,gradCenterY:50,gradRotation:0}); if (typeof announceToSR === 'function') announceToSR(pr.label + ' gradient preset loaded.'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-rose-700 border border-rose-600 hover:bg-rose-50 transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" }, pr.label);
 
                       })
 
@@ -15038,11 +15038,11 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       React.createElement("span", { id: "artstudio-gradient-css-label", className: "text-[0.6875rem] font-bold text-slate-300" }, __alloT('stem.artstudio.css_output', "\uD83D\uDCCB CSS Output")),
 
-                      React.createElement("button", { "aria-label": __alloT('stem.artstudio.copy_gradient_css', "Copy gradient CSS to clipboard"), onClick: function () {
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.copy_gradient_css', "Copy gradient CSS to clipboard"), onClick: function () {
                         var css='background: '+artStudioGradientCSS()+';';
                         Promise.resolve().then(function(){return (window.StemLab && window.StemLab.writeClipboard || function(value){return navigator.clipboard.writeText(value);})(css);}).then(function () { if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_css_copied', '\u2705 CSS copied!'), 'success'); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_gradient_css_copied_to_the_clipboard', 'Gradient CSS copied to the clipboard.')); }, function () { if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_unable_to_copy_css', 'Unable to copy CSS.'), 'error'); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_unable_to_copy_gradient_css', 'Unable to copy gradient CSS.')); });
 
-                      }, className: "transition-colors px-2 py-1 rounded text-[0.6875rem] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900" }, __alloT('stem.artstudio.copy_2', "\uD83D\uDCCB Copy"))
+                      }, className: "transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900" }, __alloT('stem.artstudio.copy_2', "\uD83D\uDCCB Copy"))
 
                     ),
 
@@ -15053,7 +15053,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   React.createElement("div", { className: "bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-3 border border-orange-200" },
 
-                    React.createElement("button", { id: "artstudio-gradient-info-toggle", "aria-expanded": !!d.showGradInfo, "aria-controls": "artstudio-gradient-info", onClick: function () { upd('showGradInfo', !d.showGradInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-orange-700 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 rounded" },
+                    React.createElement("button", { type: 'button', id: "artstudio-gradient-info-toggle", "aria-expanded": !!d.showGradInfo, "aria-controls": "artstudio-gradient-info", onClick: function () { upd('showGradInfo', !d.showGradInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-orange-700 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 rounded" },
 
                       React.createElement("span", null, __alloT('stem.artstudio.the_science_of_gradients', "\uD83C\uDFA8 The Science of Gradients")),
 
@@ -15103,9 +15103,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
               React.createElement("div", { className: "flex gap-1 p-1 bg-slate-100 rounded-xl border border-slate-400 mb-2", role: "group", "aria-label": __alloT('stem.artstudio.a11y_stereogram_mode', 'Stereogram mode') },
 
-                React.createElement("button", { "aria-pressed": (d.stereoAnimMode || 'static') === 'static', onClick: function() { _cancelStereoAnimWork(true); updMany({ stereoAnimMode: 'static', stereoAnimPlaying: false, stereoAnimRendering: false, stereoAnimHasFrames: false, stereoAnimProgress: 0, stereoAnimAiMotionStatus: '' }); }, className: "flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all " + ((d.stereoAnimMode || 'static') === 'static' ? 'bg-white shadow-md text-cyan-700' : 'text-slate-600 hover:text-slate-700') }, __alloT('stem.artstudio.static', "\uD83D\uDCF8 Static")),
+                React.createElement("button", { type: 'button', "aria-pressed": (d.stereoAnimMode || 'static') === 'static', onClick: function() { _cancelStereoAnimWork(true); updMany({ stereoAnimMode: 'static', stereoAnimPlaying: false, stereoAnimRendering: false, stereoAnimHasFrames: false, stereoAnimProgress: 0, stereoAnimAiMotionStatus: '' }); }, className: "flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.stereoAnimMode || 'static') === 'static' ? 'bg-white shadow-md text-cyan-700' : 'text-slate-600 hover:text-slate-700') }, __alloT('stem.artstudio.static', "\uD83D\uDCF8 Static")),
 
-                React.createElement("button", { "aria-label": __alloT('stem.artstudio.animate', "Animate"), "aria-pressed": (d.stereoAnimMode || 'static') === 'animate', onClick: function() {
+                React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.animate', "Animate"), "aria-pressed": (d.stereoAnimMode || 'static') === 'animate', onClick: function() {
                   var staticDepthCanvas = document.getElementById('depthMapCanvas');
                   if (staticDepthCanvas) {
                     try {
@@ -15114,7 +15114,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     } catch (_) {}
                   }
                   upd('stereoAnimMode', 'animate');
-                }, className: "flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all " + ((d.stereoAnimMode || 'static') === 'animate' ? 'bg-white shadow-md text-purple-700' : 'text-slate-600 hover:text-slate-700') }, __alloT('stem.artstudio.animate_2', "\uD83C\uDFAC Animate"))
+                }, className: "flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.stereoAnimMode || 'static') === 'animate' ? 'bg-white shadow-md text-purple-700' : 'text-slate-600 hover:text-slate-700') }, __alloT('stem.artstudio.animate_2', "\uD83C\uDFAC Animate"))
 
               ),
 
@@ -15139,7 +15139,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'near', label: __alloT('stem.artstudio.near', '\u2B1C Near') }, { id: 'mid', label: __alloT('stem.artstudio.mid', '\uD83D\uDD18 Mid') }, { id: 'far', label: __alloT('stem.artstudio.far', '\u2B1B Far') }, { id: 'erase', label: __alloT('stem.artstudio.erase', '\uD83E\uDDFD Erase') }].map(function (s) {
 
-                          return React.createElement("button", { key: s.id, "aria-pressed": (d.stereoDepth || 'near') === s.id, onClick: function () { upd('stereoDepth', s.id); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.stereoDepth || 'near') === s.id ? 'bg-cyan-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-cyan-50') }, s.label);
+                          return React.createElement("button", { type: 'button', key: s.id, "aria-pressed": (d.stereoDepth || 'near') === s.id, onClick: function () { upd('stereoDepth', s.id); }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.stereoDepth || 'near') === s.id ? 'bg-cyan-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-cyan-50') }, s.label);
 
                         })
 
@@ -15163,7 +15163,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'bw', label: __alloT('stem.artstudio.b_w', '\u26AB B&W') }, { id: 'color', label: __alloT('stem.artstudio.color', '\uD83C\uDFA8 Color') }, { id: 'noise', label: __alloT('stem.artstudio.noise', '\uD83D\uDCFA Noise') }, { id: 'ai', label: __alloT('stem.artstudio.ai', '\u2728 AI') }].map(function (s) {
 
-                          return React.createElement("button", { key: s.id, "aria-pressed": (d.stereoPattern || 'bw') === s.id, onClick: function () { upd('stereoPattern', s.id); if(s.id === 'ai' && !d.stereoAiPatternImg) { if(typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_please_generate_an_ai_pattern_first', 'Please generate an AI Pattern first!'), 'warning'); } }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.stereoPattern || 'bw') === s.id ? 'bg-cyan-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-cyan-50') }, s.label);
+                          return React.createElement("button", { type: 'button', key: s.id, "aria-pressed": (d.stereoPattern || 'bw') === s.id, onClick: function () { upd('stereoPattern', s.id); if(s.id === 'ai' && !d.stereoAiPatternImg) { if(typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_please_generate_an_ai_pattern_first', 'Please generate an AI Pattern first!'), 'warning'); } }, className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.stereoPattern || 'bw') === s.id ? 'bg-cyan-700 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-cyan-50') }, s.label);
 
                         })
 
@@ -15224,7 +15224,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       React.createElement("div", { className: "flex gap-2" },
 
-                        React.createElement("button", { "aria-label": __alloT('stem.artstudio.generate_ai_depth_map', "Generate AI Depth Map"),
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.generate_ai_depth_map', "Generate AI Depth Map"),
 
                           onClick: function() {
 
@@ -15278,11 +15278,11 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                           disabled: !!d.stereoAiGen || !d.stereoAiStr,
 
-                          className: "flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition-all shadow-sm"
+                          className: "flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition-all motion-reduce:transition-none shadow-sm"
 
                         }, __alloT('stem.artstudio.generate_depth_map', "\u2B1C Generate Depth Map")),
 
-                        React.createElement("button", { "aria-label": __alloT('stem.artstudio.generate_ai_pattern_tile', "Generate AI Pattern Tile"),
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.generate_ai_pattern_tile', "Generate AI Pattern Tile"),
 
                           onClick: function() {
 
@@ -15335,7 +15335,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                           disabled: !!d.stereoAiGen || !d.stereoAiStr,
 
-                          className: "flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-all shadow-sm"
+                          className: "flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-all motion-reduce:transition-none shadow-sm"
 
                         }, __alloT('stem.artstudio.generate_ai_base_tile', "\uD83C\uDFA8 Generate AI Base Tile"))
 
@@ -15347,9 +15347,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     React.createElement("div", { className: "flex gap-2 mt-4" },
 
-                      React.createElement("button", { onClick: function () { updMany({stereoGen:Date.now(),stereoWorkspaceView:'output'}); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_rendering_stereogram_from_the_current_depth_map', 'Rendering stereogram from the current depth map.')); }, className: "flex-1 px-3 py-2 rounded-lg text-xs font-black bg-gradient-to-r from-cyan-700 to-teal-700 text-white hover:from-cyan-700 hover:to-teal-700 shadow-md transition-all" }, __alloT('stem.artstudio.render_stereogram', "\uD83D\uDC53 Render Stereogram")),
+                      React.createElement("button", { type: 'button', onClick: function () { updMany({stereoGen:Date.now(),stereoWorkspaceView:'output'}); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_rendering_stereogram_from_the_current_depth_map', 'Rendering stereogram from the current depth map.')); }, className: "flex-1 px-3 py-2 rounded-lg text-xs font-black bg-gradient-to-r from-cyan-700 to-teal-700 text-white hover:from-cyan-700 hover:to-teal-700 shadow-md transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.render_stereogram', "\uD83D\uDC53 Render Stereogram")),
 
-                      React.createElement("button", { "aria-label": __alloT('stem.artstudio.clear_9', "Clear"), onClick: function () { stereoPreset(null); }, className: "transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_10', "\uD83D\uDDD1 Clear"))
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.clear_9', "Clear"), onClick: function () { stereoPreset(null); }, className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_10', "\uD83D\uDDD1 Clear"))
 
                     ),
 
@@ -15359,13 +15359,13 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       [{ label: __alloT('stem.artstudio.sphere', 'Sphere'), id: 'sphere' }, { label: __alloT('stem.artstudio.pyramid', 'Pyramid'), id: 'pyramid' }, { label: __alloT('stem.artstudio.heart', 'Heart'), id: 'heart' }, { label: __alloT('stem.artstudio.hi_text', 'HI Text'), id: 'text' }, { label: __alloT('stem.artstudio.rings_2', 'Rings'), id: 'rings' }].map(function (pr) {
 
-                        return React.createElement("button", { "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_use_depth_map_preset', 'Use {value1} depth-map preset'), { value1: pr.label }), "aria-pressed": d.stereoPreset === pr.id, key: pr.id, onClick: function () { stereoPreset(pr.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-cyan-700 border border-cyan-600 hover:bg-cyan-50 transition-all" }, pr.label);
+                        return React.createElement("button", { type: 'button', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_use_depth_map_preset', 'Use {value1} depth-map preset'), { value1: pr.label }), "aria-pressed": d.stereoPreset === pr.id, key: pr.id, onClick: function () { stereoPreset(pr.id); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white text-cyan-700 border border-cyan-600 hover:bg-cyan-50 transition-all motion-reduce:transition-none" }, pr.label);
 
                       })
 
                     ),
 
-                    React.createElement("button", { "aria-label": __alloT('stem.artstudio.export_stereogram_2', "Export Stereogram"), onClick: exportStereo, className: "w-full mt-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all" }, __alloT('stem.artstudio.export_stereogram_3', "\uD83D\uDCE5 Export Stereogram"))
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.export_stereogram_2', "Export Stereogram"), onClick: exportStereo, className: "w-full mt-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.export_stereogram_3', "\uD83D\uDCE5 Export Stereogram"))
 
                   ),
 
@@ -15418,13 +15418,13 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   React.createElement("div", { 'data-stereo-depth-export':'true',className: "flex gap-2 mt-2" },
 
-                    React.createElement("button", { "aria-label": __alloT('stem.artstudio.save_depth_map_png', "Save Depth Map PNG"), onClick: function () { var c = document.getElementById('depthMapCanvas');if(!c)return;var finish=function(){if(!c.isConnected)return;try{var src=c.toDataURL('image/png');if(!src||src==='data:,')throw new Error('Empty depth image');var link=document.createElement('a');link.download='depth-map.png';link.href=src;link.click();if(typeof addToast==='function')addToast(__alloT('stem.artstudio.toast_depth_map_saved_as_png','📥 Depth map saved as PNG!'),'success');}catch(_){if(typeof addToast==='function')addToast(__alloT('stem.artstudio.stereo_export_failed','The image could not be exported. Please try again.'),'error');}};if(c._artStudioRestoring&&c._artStudioReady)c._artStudioReady.then(finish);else finish(); }, className: "flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 border border-indigo-200 hover:from-indigo-100 hover:to-purple-100 transition-all" }, __alloT('stem.artstudio.save_depth_map_png_2', "\u2B07\uFE0F Save Depth Map PNG"))
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.save_depth_map_png', "Save Depth Map PNG"), onClick: function () { var c = document.getElementById('depthMapCanvas');if(!c)return;var finish=function(){if(!c.isConnected)return;try{var src=c.toDataURL('image/png');if(!src||src==='data:,')throw new Error('Empty depth image');var link=document.createElement('a');link.download='depth-map.png';link.href=src;link.click();if(typeof addToast==='function')addToast(__alloT('stem.artstudio.toast_depth_map_saved_as_png','📥 Depth map saved as PNG!'),'success');}catch(_){if(typeof addToast==='function')addToast(__alloT('stem.artstudio.stereo_export_failed','The image could not be exported. Please try again.'),'error');}};if(c._artStudioRestoring&&c._artStudioReady)c._artStudioReady.then(finish);else finish(); }, className: "flex-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 border border-indigo-200 hover:from-indigo-100 hover:to-purple-100 transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.save_depth_map_png_2', "\u2B07\uFE0F Save Depth Map PNG"))
 
                   ),
 
                   React.createElement("div", { 'data-stereo-science':'true',className: "bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl p-3 border border-teal-200" },
 
-                    React.createElement("button", { id: "artstudio-stereogram-info-toggle", "aria-expanded": !!d.showStereoInfo, "aria-controls": "artstudio-stereogram-science", onClick: function () { upd('showStereoInfo', !d.showStereoInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-teal-700" },
+                    React.createElement("button", { type: 'button', id: "artstudio-stereogram-info-toggle", "aria-expanded": !!d.showStereoInfo, "aria-controls": "artstudio-stereogram-science", onClick: function () { upd('showStereoInfo', !d.showStereoInfo); }, className: "w-full flex items-center justify-between py-1 text-xs font-bold text-teal-700" },
 
                       React.createElement("span", null, __alloT('stem.artstudio.the_science_of_stereograms', "\uD83E\uDDE0 The Science of Stereograms")),
 
@@ -15517,9 +15517,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       [{ id: 'preset', icon: '\u2728', label: __alloT('stem.artstudio.preset', 'Preset') }, { id: 'draw', icon: '\u270F\uFE0F', label: __alloT('stem.artstudio.draw', 'Draw') }, { id: 'upload', icon: '\uD83D\uDCC2', label: __alloT('stem.artstudio.upload', 'Upload') }, { id: 'transform', icon: '\uD83D\uDD04', label: __alloT('stem.artstudio.transform', 'Transform') }, { id: 'ai', icon: '\uD83E\uDD16', label: __alloT('stem.artstudio.ai_depth', 'AI Depth') }].filter(function(s) { return s.id !== 'ai' || !!callImagen; }).map(function(s) {
 
-                        return React.createElement("button", { key: s.id, "aria-pressed": (d.stereoAnimSource || 'preset') === s.id, onClick: function() { upd('stereoAnimSource', s.id); },
+                        return React.createElement("button", { type: 'button', key: s.id, "aria-pressed": (d.stereoAnimSource || 'preset') === s.id, onClick: function() { upd('stereoAnimSource', s.id); },
 
-                          className: "px-2 py-2 rounded-lg text-[0.6875rem] font-bold transition-all text-center " + ((d.stereoAnimSource || 'preset') === s.id ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50')
+                          className: "px-2 py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none text-center " + ((d.stereoAnimSource || 'preset') === s.id ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50')
 
                         }, s.icon + ' ' + s.label);
 
@@ -15541,9 +15541,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       [{ id: 'pulseSphere', icon: '\uD83D\uDCAB', label: __alloT('stem.artstudio.pulse', 'Pulse') }, { id: 'spinCube', icon: '\uD83D\uDD04', label: __alloT('stem.artstudio.spin_cube', 'Spin Cube') }, { id: 'waveRipple', icon: '\uD83C\uDF0A', label: __alloT('stem.artstudio.wave', 'Wave') }, { id: 'morphHeart', icon: '\uD83D\uDC93', label: __alloT('stem.artstudio.heart_2', 'Heart') }, { id: 'floatText', icon: '\u2702\uFE0F', label: __alloT('stem.artstudio.3d_text', '3D Text') }].map(function(p) {
 
-                        return React.createElement("button", { key: p.id, "aria-pressed": d.stereoAnimPreset === p.id, onClick: function() { upd('stereoAnimPreset', p.id); },
+                        return React.createElement("button", { type: 'button', key: p.id, "aria-pressed": d.stereoAnimPreset === p.id, onClick: function() { upd('stereoAnimPreset', p.id); },
 
-                          className: "px-2 py-2 rounded-lg text-[0.6875rem] font-bold transition-all text-center " + (d.stereoAnimPreset === p.id ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50')
+                          className: "px-2 py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none text-center " + (d.stereoAnimPreset === p.id ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50')
 
                         }, p.icon + ' ' + p.label);
 
@@ -15573,9 +15573,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       [{ id: 'near', label: __alloT('stem.artstudio.near_2', '\u2B1C Near'), c: '#ffffff' }, { id: 'mid', label: __alloT('stem.artstudio.mid_2', '\uD83D\uDD18 Mid'), c: '#888888' }, { id: 'far', label: __alloT('stem.artstudio.far_2', '\u2B1B Far'), c: '#222222' }, { id: 'erase', label: __alloT('stem.artstudio.erase_2', '\uD83E\uDDFD Erase'), c: '#000000' }].map(function(s2) {
 
-                        return React.createElement("button", { key: s2.id, "aria-pressed": (d.stereoAnimDrawBrush || 'near') === s2.id, onClick: function() { upd('stereoAnimDrawBrush', s2.id); },
+                        return React.createElement("button", { type: 'button', key: s2.id, "aria-pressed": (d.stereoAnimDrawBrush || 'near') === s2.id, onClick: function() { upd('stereoAnimDrawBrush', s2.id); },
 
-                          className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.stereoAnimDrawBrush || 'near') === s2.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, s2.label);
+                          className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.stereoAnimDrawBrush || 'near') === s2.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, s2.label);
 
                       })
 
@@ -15630,16 +15630,16 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("div", { className: "flex flex-wrap gap-2 mt-2" },
 
                       React.createElement('button',{id:'artstudio-anim-depth-capture',type:'button','aria-label':__alloT('stem.artstudio.capture_keyframe','Capture Keyframe'),ref:function(button){if(button)refreshAnimationDepthControls();},onClick:function(){captureAnimationKeyframe();},className:'flex-1 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-40'},__alloT('stem.artstudio.capture_keyframe_2','📸 Capture Keyframe')),
-                      React.createElement("button", { "aria-label": __alloT('stem.artstudio.clear_canvas', "Clear Canvas"), onClick: function() {
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.clear_canvas', "Clear Canvas"), onClick: function() {
 
                         var canvas=animationDepthRef.current;if(canvas && canvas._adClear)canvas._adClear();
-                      }, className: "transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" }, __alloT('stem.artstudio.clear_canvas_2', "\uD83D\uDDD1 Clear Canvas")),
+                      }, className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200" }, __alloT('stem.artstudio.clear_canvas_2', "\uD83D\uDDD1 Clear Canvas")),
 
-                      React.createElement("button", { onClick: function() { editAnimationFrames(function(frames){return frames.length?[]:frames;}); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_all_animation_keyframes_cleared', 'All animation keyframes cleared.')); }, className: "transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_all_frames', "\u274C Clear All Frames")),
+                      React.createElement("button", { type: 'button', onClick: function() { editAnimationFrames(function(frames){return frames.length?[]:frames;}); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_all_animation_keyframes_cleared', 'All animation keyframes cleared.')); }, className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100" }, __alloT('stem.artstudio.clear_all_frames', "\u274C Clear All Frames")),
 
-                      React.createElement("button", { onClick: function() { var c = document.getElementById('stereoAnimDrawCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'depth-drawing-' + Date.now() + '.png'; var exported=c._adExport?c._adExport():c.toDataURL('image/png');var finish=function(src){if(!src || !c.isConnected)return;link.href=src;link.click();};if(exported&&typeof exported.then==='function')exported.then(finish);else finish(exported); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_drawing_saved_as_png', '\uD83D\uDCE5 Drawing saved as PNG!'), 'success'); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 border border-indigo-600 hover:from-indigo-100 hover:to-purple-100 transition-all" }, __alloT('stem.artstudio.save_drawing_png', "\u2B07\uFE0F Save Drawing PNG")),
+                      React.createElement("button", { type: 'button', onClick: function() { var c = document.getElementById('stereoAnimDrawCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'depth-drawing-' + Date.now() + '.png'; var exported=c._adExport?c._adExport():c.toDataURL('image/png');var finish=function(src){if(!src || !c.isConnected)return;link.href=src;link.click();};if(exported&&typeof exported.then==='function')exported.then(finish);else finish(exported); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_drawing_saved_as_png', '\uD83D\uDCE5 Drawing saved as PNG!'), 'success'); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 border border-indigo-600 hover:from-indigo-100 hover:to-purple-100 transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.save_drawing_png', "\u2B07\uFE0F Save Drawing PNG")),
 
-                      (d.stereoAnimKeyframes && d.stereoAnimKeyframes.length >= 2) && React.createElement("button", { "aria-label": __alloT('stem.artstudio.export_depth_map_gif', "Export Depth Map GIF"), onClick: function() {
+                      (d.stereoAnimKeyframes && d.stereoAnimKeyframes.length >= 2) && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.export_depth_map_gif', "Export Depth Map GIF"), onClick: function() {
 
                         var kfs = d.stereoAnimKeyframes;
 
@@ -15673,7 +15673,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         _exportStereoGif(canvasFrames, 8);
 
-                      }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-700 border border-emerald-600 hover:from-emerald-100 hover:to-teal-100 transition-all" }, __alloT('stem.artstudio.export_depth_gif', "\uD83C\uDFAC Export Depth GIF"))
+                      }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-700 border border-emerald-600 hover:from-emerald-100 hover:to-teal-100 transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.export_depth_gif', "\uD83C\uDFAC Export Depth GIF"))
 
                     ),
 
@@ -15842,9 +15842,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'zoom', label: __alloT('stem.artstudio.zoom_2', '\uD83D\uDD0D Zoom') }, { id: 'rotate', label: __alloT('stem.artstudio.rotate', '\uD83D\uDD04 Rotate') }, { id: 'bounce', label: __alloT('stem.artstudio.bounce', '\u26A1 Bounce') }, { id: 'slide', label: __alloT('stem.artstudio.slide', '\u21C6 Slide') }].map(function(t) {
 
-                          return React.createElement("button", { key: t.id, "aria-pressed": (d.stereoAnimTransform || 'zoom') === t.id, onClick: function() { upd('stereoAnimTransform', t.id); },
+                          return React.createElement("button", { type: 'button', key: t.id, "aria-pressed": (d.stereoAnimTransform || 'zoom') === t.id, onClick: function() { upd('stereoAnimTransform', t.id); },
 
-                            className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.stereoAnimTransform || 'zoom') === t.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, t.label);
+                            className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.stereoAnimTransform || 'zoom') === t.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, t.label);
 
                         })
 
@@ -15872,9 +15872,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         [{ id: 'zoom', label: __alloT('stem.artstudio.zoom_3', '\uD83D\uDD0D Zoom') }, { id: 'rotate', label: __alloT('stem.artstudio.rotate_2', '\uD83D\uDD04 Rotate') }, { id: 'bounce', label: __alloT('stem.artstudio.bounce_2', '\u26A1 Bounce') }, { id: 'slide', label: __alloT('stem.artstudio.slide_2', '\u21C6 Slide') }].map(function(t) {
 
-                          return React.createElement("button", { key: t.id, "aria-pressed": (d.stereoAnimTransform || 'zoom') === t.id, onClick: function() { upd('stereoAnimTransform', t.id); },
+                          return React.createElement("button", { type: 'button', key: t.id, "aria-pressed": (d.stereoAnimTransform || 'zoom') === t.id, onClick: function() { upd('stereoAnimTransform', t.id); },
 
-                            className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.stereoAnimTransform || 'zoom') === t.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, t.label);
+                            className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.stereoAnimTransform || 'zoom') === t.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, t.label);
 
                         })
 
@@ -15917,7 +15917,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       }),
 
-                      React.createElement("button", { "aria-label": __alloT('stem.artstudio.generate_ai_depth_map_for_animation', "Generate AI Depth Map for Animation"),
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.generate_ai_depth_map_for_animation', "Generate AI Depth Map for Animation"),
 
                         onClick: function() {
 
@@ -15968,7 +15968,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         disabled: !!d.stereoAnimAiGenerating || !d.stereoAnimAiPrompt,
 
-                        className: "w-full px-3 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-700 to-purple-700 text-white hover:from-indigo-800 hover:to-purple-800 disabled:opacity-50 shadow-sm transition-all mb-2"
+                        className: "w-full px-3 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-700 to-purple-700 text-white hover:from-indigo-800 hover:to-purple-800 disabled:opacity-50 shadow-sm transition-all motion-reduce:transition-none mb-2"
 
                       }, d.stereoAnimAiGenerating ? '\u23F3 Generating...' : '\uD83E\uDD16 Generate AI Depth Map'),
 
@@ -16008,7 +16008,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                           [{ id: 'zoom', label: __alloT('stem.artstudio.zoom_4', '\uD83D\uDD0D Zoom') }, { id: 'rotate', label: __alloT('stem.artstudio.rotate_3', '\uD83D\uDD04 Rotate') }, { id: 'bounce', label: __alloT('stem.artstudio.bounce_3', '\u26A1 Bounce') }, { id: 'slide', label: __alloT('stem.artstudio.slide_3', '\u21C6 Slide') }, { id: 'ai-motion', label: __alloT('stem.artstudio.ai_motion', '\uD83C\uDFAD AI Motion') }].filter(function(t) { return t.id !== 'ai-motion' || typeof callGemini === 'function'; }).map(function(t) {
 
-                            return React.createElement("button", { key: t.id, "aria-pressed": (d.stereoAnimTransform || 'zoom') === t.id, onClick: function() {
+                            return React.createElement("button", { type: 'button', key: t.id, "aria-pressed": (d.stereoAnimTransform || 'zoom') === t.id, onClick: function() {
 
                               upd('stereoAnimTransform', t.id);
 
@@ -16024,7 +16024,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                             },
 
-                              className: "px-1 py-1 rounded-lg text-[0.625rem] font-bold transition-all " + ((d.stereoAnimTransform || 'zoom') === t.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, t.label);
+                              className: "px-1 py-1 rounded-lg text-[0.625rem] font-bold transition-all motion-reduce:transition-none " + ((d.stereoAnimTransform || 'zoom') === t.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, t.label);
 
                           })
 
@@ -16078,9 +16078,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       [{ id: 'bw', label: __alloT('stem.artstudio.b_w_2', '\u26AB B&W') }, { id: 'color', label: __alloT('stem.artstudio.color_2', '\uD83C\uDFA8 Color') }, { id: 'noise', label: __alloT('stem.artstudio.noise_2', '\uD83D\uDCFA Noise') }].map(function(s) {
 
-                        return React.createElement("button", { key: s.id, "aria-pressed": (d.stereoPattern || 'bw') === s.id, onClick: function() { upd('stereoPattern', s.id); },
+                        return React.createElement("button", { type: 'button', key: s.id, "aria-pressed": (d.stereoPattern || 'bw') === s.id, onClick: function() { upd('stereoPattern', s.id); },
 
-                          className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + ((d.stereoPattern || 'bw') === s.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, s.label);
+                          className: "flex-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + ((d.stereoPattern || 'bw') === s.id ? 'bg-purple-600 text-white' : 'bg-white text-slate-600 border border-slate-500 hover:bg-purple-50') }, s.label);
 
                       })
 
@@ -16110,7 +16110,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   React.createElement("div", { className: "flex gap-2 mt-3" },
 
-                    React.createElement("button", { "aria-label": __alloT('stem.artstudio.render_animated_stereogram', "Render Animated Stereogram"),
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.render_animated_stereogram', "Render Animated Stereogram"),
 
                       onClick: function() {
 
@@ -16666,11 +16666,11 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       disabled: !!d.stereoAnimRendering,
 
-                      className: "flex-1 px-3 py-2 rounded-lg text-xs font-black bg-gradient-to-r from-purple-700 to-indigo-700 text-white hover:from-purple-800 hover:to-indigo-800 disabled:opacity-50 shadow-md transition-all"
+                      className: "flex-1 px-3 py-2 rounded-lg text-xs font-black bg-gradient-to-r from-purple-700 to-indigo-700 text-white hover:from-purple-800 hover:to-indigo-800 disabled:opacity-50 shadow-md transition-all motion-reduce:transition-none"
 
                     }, d.stereoAnimRendering ? (d.stereoAnimAiMotionStatus ? ('\u23F3 ' + d.stereoAnimAiMotionStatus + ' ' + (d.stereoAnimProgress || 0) + '%') : ('\u23F3 Rendering... ' + (d.stereoAnimProgress || 0) + '%')) : '\uD83C\uDFAC Render Animation'),
 
-                    React.createElement("button", { "aria-label": __alloT('stem.artstudio.reset_stereogram_animation', "Reset stereogram animation"),
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.reset_stereogram_animation', "Reset stereogram animation"),
 
                       onClick: function() {
 
@@ -16710,7 +16710,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       },
 
-                      className: "transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100"
+                      className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100"
 
                     }, __alloT('stem.artstudio.reset_2', "\u23F9 Reset"))
 
@@ -16791,7 +16791,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   d.stereoAnimHasFrames && React.createElement("div", { className: "flex gap-2 mt-3" },
 
-                    React.createElement("button", { "aria-label": d.stereoAnimPlaying ? "Pause animated stereogram" : "Play animated stereogram", "aria-pressed": !!d.stereoAnimPlaying,
+                    React.createElement("button", { type: 'button', "aria-label": d.stereoAnimPlaying ? "Pause animated stereogram" : "Play animated stereogram", "aria-pressed": !!d.stereoAnimPlaying,
 
                       onClick: function() {
 
@@ -16811,11 +16811,11 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       },
 
-                      className: "flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all " + (d.stereoAnimPlaying ? 'bg-amber-700 text-white hover:bg-amber-800' : 'bg-gradient-to-r from-green-700 to-emerald-700 text-white hover:from-green-800 hover:to-emerald-800 shadow-md')
+                      className: "flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (d.stereoAnimPlaying ? 'bg-amber-700 text-white hover:bg-amber-800' : 'bg-gradient-to-r from-green-700 to-emerald-700 text-white hover:from-green-800 hover:to-emerald-800 shadow-md')
 
                     }, d.stereoAnimPlaying ? '\u23F8 Pause' : '\u25B6 Play'),
 
-                    React.createElement("button", { "aria-label": __alloT('stem.artstudio.export_gif', "Export GIF"),
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.artstudio.export_gif', "Export GIF"),
 
                       onClick: function() {
 
@@ -16827,7 +16827,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       },
 
-                      className: "transition-colors flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-600 hover:bg-emerald-100"
+                      className: "transition-colors motion-reduce:transition-none flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-600 hover:bg-emerald-100"
 
                     }, __alloT('stem.artstudio.export_gif_2', "\uD83D\uDCE5 Export GIF"))
 

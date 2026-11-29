@@ -940,7 +940,7 @@
       ],
       "title": "AP U.S. Government and Politics Independent Foundation Pilot",
       "shortTitle": "AP U.S. Government Foundation Pilot",
-      "description": "An independently authored 260-question AP U.S. Government and Politics foundation pilot spanning all five current units and all 60 current public framework topic IDs. Every topic has at least three practice angles, including a transfer/application layer, with a thirteen-document foundational-document crosswalk, expanded constitutional, institutional, source, data, argumentation, and item-linked study-route coverage for internal QA and study-route testing.",
+      "description": "An independently authored 480-question AP U.S. Government and Politics foundation pilot spanning all five current units and all 60 current public framework topic IDs. Every topic has at least six practice items across foundation, depth, and transfer/application slices, with a thirteen-document foundational-document crosswalk, expanded constitutional, institutional, source, data, argumentation, and item-linked study-route coverage for internal QA and study-route testing.",
       "disclaimer": "Independent, unofficial AP U.S. Government and Politics preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or a substitute for civics instruction.",
       "credentialOwner": "College Board",
       "status": "preview",
@@ -948,7 +948,7 @@
       "blueprintLabel": "AP U.S. Government and Politics Course and Exam Description, effective Fall 2026, Course Framework V.1",
       "blueprintEffective": "Fall 2026 CED; current official public reference reviewed 2026-08-20.",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-us-government-and-politics-course-and-exam-description.pdf",
-      "itemCount": 260,
+      "itemCount": 480,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -958,12 +958,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_us_government_foundation_pilot.json",
-      "sha256": "8a545187b6ca79ee4f899f3d13488286749748d353febbb0752700a4be4dcd44",
+      "sha256": "cabbe1b50d1a7fc48561f6b3c14a3ea8fdd51a288f4eece4ffbbfdeaeb93e970",
       "learningLibraryUrl": "./test_prep/ap_us_government_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_us_government_foundation_pilot_qa.json",
-      "learningLibrarySha256": "e94acab10fee418c4edc3785de9882f70873a7f77bab96e8cba94a2a51548f07",
-      "nativeQaSha256": "0a946dbcf636b6a7d96ae9c8f062ea71d0ae033cfd4620db5efd8b6d435f5263"
+      "learningLibrarySha256": "57fb800c04e2c7317c653c82042482a5b7fab442cc893c8be41de959929173c5",
+      "nativeQaSha256": "b970b750082bceffffcf378ecbe9d9fa506a04a85e8c8b6cec2112b7d89f9203"
     },
     {
       "id": "ap-statistics-foundation-pilot",
@@ -974,7 +974,7 @@
       ],
       "title": "AP Statistics Independent Foundation Pilot",
       "shortTitle": "AP Statistics Foundation Pilot",
-      "description": "An independently authored 240-question AP Statistics foundation pilot spanning the five revised Fall 2026 units. It tests the blueprint crosswalk, statistical-practice metadata, native learning routes, and unscored response planning before any official or release-ready expansion.",
+      "description": "An independently authored 460-question AP Statistics foundation pilot spanning the five revised Fall 2026 units (92 items per unit, at least 5 items per topic across all 55 official topics). It tests the blueprint crosswalk, statistical-practice metadata, native learning routes, and unscored response planning before any official or release-ready expansion.",
       "disclaimer": "Independent, unofficial AP Statistics preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated FRQ scores.",
       "credentialOwner": "College Board",
       "status": "preview",
@@ -982,7 +982,7 @@
       "blueprintLabel": "AP Statistics Course and Exam Description, effective Fall 2026, Course Framework V.1",
       "blueprintEffective": "Fall 2026 CED; current official public reference reviewed 2026-08-20.",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
-      "itemCount": 240,
+      "itemCount": 460,
       "domainCount": 5,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -992,12 +992,12 @@
         "fully-digital"
       ],
       "packUrl": "./test_prep/ap_statistics_foundation_pilot.json",
-      "sha256": "1019691a727be60572707a91fcd9a12b94fbc7c9e579f77e6cec95d81437bd08",
+      "sha256": "819fe7ba1eaa91c614cc8358ffc3ec6b1aafaa1d29bdee5feb2e40d557740198",
       "learningLibraryUrl": "./test_prep/ap_statistics_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_statistics_foundation_pilot_qa.json",
-      "learningLibrarySha256": "050b421e49db33b0357d6c6f03fc68f8350be11867456807770d2bea903ed918",
-      "nativeQaSha256": "23afc6f51d9cede827335ee87855301bd3fb4193c1c49ca4c3784981b44c4760"
+      "learningLibrarySha256": "5edd40a11b657ed793eb085e4e3f7e9edd7e136ee56a644c0fa2f0689c4a0c91",
+      "nativeQaSha256": "6fa2da9339151d6936e2e2fcc591dc322bf84568decc4958b6ba466772fa7db9"
     },
     {
       "id": "ap-chemistry-foundation-pilot",
@@ -1076,7 +1076,7 @@
       ],
       "title": "AP Calculus AB Independent Foundation Pilot",
       "shortTitle": "AP Calculus AB Foundation Pilot",
-      "description": "An independently authored 160-question AP Calculus AB expanded foundation spanning all eight units and forty four-item topic routes. It adds deterministic unscored diagnostics and remediation playbooks while preserving calculus-specific blueprint metadata, representation and calculator routing, native learning chapters, and response planning.",
+      "description": "An independently authored 400-question AP Calculus AB expanded foundation spanning all eight units and forty ten-item topic routes. It pairs deterministic unscored diagnostics and remediation playbooks with calculus-specific blueprint metadata, representation and calculator routing, native learning chapters, and response planning.",
       "disclaimer": "Independent, unofficial AP Calculus AB preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated FRQ scores.",
       "credentialOwner": "College Board",
       "status": "preview",
@@ -1084,7 +1084,7 @@
       "blueprintLabel": "AP Calculus AB and BC Course and Exam Description with Fall 2026 clarifications and May 2027 exam format",
       "blueprintEffective": "Fall 2026 course clarifications; May 2027 exam format; public references reviewed 2026-08-25.",
       "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
-      "itemCount": 160,
+      "itemCount": 400,
       "domainCount": 8,
       "itemSchemaVersion": 2,
       "responseTypes": [
@@ -1094,12 +1094,1168 @@
         "hybrid-digital"
       ],
       "packUrl": "./test_prep/ap_calculus_ab_foundation_pilot.json",
-      "sha256": "cf30200405c64fefecf03c77d85e1aa8e6e469fea82b8c886f078875078f4bc0",
+      "sha256": "04115ee73867fd1a92251a76f6a81e237b7879d24065bdef563b3ccee3833625",
       "learningLibraryUrl": "./test_prep/ap_calculus_ab_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_calculus_ab_foundation_pilot_qa.json",
-      "learningLibrarySha256": "6f4a92e12568f914e9929102dd6a17659304ae08133445d6ea38e4a9ac8a4787",
-      "nativeQaSha256": "5b957d273967a06987cb3aee61c2b5ddacedc46000ff84f06e2a02daa6f7ac64"
+      "learningLibrarySha256": "3a876605177119474834432928a387d09b21979599a1d2daba5562c5fd2c4759",
+      "nativeQaSha256": "82e1979ab45d93eb9f765afcaa6ed55d154bd2d36a0d30ba9249fc4dcbe689c8"
+    },
+    {
+      "id": "ap-environmental-science-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Environmental Science Independent Foundation Pilot",
+      "shortTitle": "AP Environmental Science Foundation Pilot",
+      "description": "An independently authored 380-question AP Environmental Science foundation pilot spanning all 9 current CED units and all 99 official topics. Includes 44 programmatically verified quantitative environmental math routines (NPP, 10% rule, Rule of 70, logistic MSY, energy/BTU/half-life, pH/dB logs, LD50, GWP), full 9-chapter native learning library, and 9 unscored FRQ planning workshops.",
+      "disclaimer": "Independent, unofficial AP Environmental Science preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, laboratory competency, or a substitute for supervised laboratory and fieldwork.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Environmental Science Course and Exam Description, Effective Fall 2020, Course Framework V.1",
+      "blueprintEffective": "Fall 2020 CED; current official public reference reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-environmental-science-course-and-exam-description.pdf",
+      "itemCount": 380,
+      "domainCount": 9,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_environmental_science_foundation_pilot.json",
+      "sha256": "25242ccff0804490892f17bd3b723fdc647adb6e74c8b343a01b719c626053aa",
+      "learningLibraryUrl": "./test_prep/ap_environmental_science_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_environmental_science_foundation_pilot_qa.json",
+      "learningLibrarySha256": "ac4f34bbfcec468392dd53f3fe8ff45bd86f53b1b27b33f42805c07e92f8b488",
+      "nativeQaSha256": "4a43515e980afb25f1d695c568fb698beaf4c0b0827d00eb501d60b0ab9a37aa"
+    },
+    {
+      "id": "ap-human-geography-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Human Geography Independent Foundation Pilot",
+      "shortTitle": "AP Human Geography Foundation Pilot",
+      "description": "An independently authored 360-question AP Human Geography foundation pilot spanning all 7 units and all 68 official CED topics. Includes 40 verified quantitative geographic calculations, 5 course skills, 3 big ideas, 21 navigable structured lessons, complete study layers, and 7 unscored FRQ planning workshops.",
+      "disclaimer": "Independent, unofficial AP Human Geography preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. AP and Advanced Placement are trademarks of College Board. This pilot does not provide official scores, score predictions, or college-credit determinations.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Human Geography Course and Exam Description, effective Fall 2020, Course Framework V.1",
+      "blueprintEffective": "Fall 2020 CED; current public reference reviewed 2026-09-20.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-human-geography-course-and-exam-description.pdf",
+      "itemCount": 360,
+      "domainCount": 7,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_human_geography_foundation_pilot.json",
+      "sha256": "8155ccf7d1f37098db95bf2432d276774090891b99b457cbc5d066ab47c0b56e",
+      "learningLibraryUrl": "./test_prep/ap_human_geography_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_human_geography_foundation_pilot_qa.json",
+      "learningLibrarySha256": "e45473fd23edf68a06ac86d4842d09223a789f25553ce9f2fc2acb0541bcfd92",
+      "nativeQaSha256": "88125c5f7c337f3295f459c93cbd568f5adbc7f640586a59d65d82a877144150"
+    },
+    {
+      "id": "ap-world-history-modern-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP World History: Modern Independent Foundation Pilot",
+      "shortTitle": "AP World History: Modern Pilot",
+      "description": "An independently authored 400-question AP World History: Modern foundation pilot spanning all 9 current CED units (c. 1200 to the present) and all 71 official topics. Features cross-regional comparison, causation, CCOT, and primary-source reasoning items alongside a full 9-chapter native learning library and 9 unscored SAQ/DBQ/LEQ workshops.",
+      "disclaimer": "Independent, unofficial AP World History: Modern preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated SAQ/DBQ/LEQ grading.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP World History: Modern Course and Exam Description, Effective Fall 2020, Course Framework V.1",
+      "blueprintEffective": "Fall 2020 CED; current official public reference reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-world-history-modern-course-and-exam-description.pdf",
+      "itemCount": 400,
+      "domainCount": 9,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_world_history_modern_foundation_pilot.json",
+      "sha256": "1a9e5f53c17e10c10bf6fdbdb5623ddad9fb1320b9216895a070b255137a0102",
+      "learningLibraryUrl": "./test_prep/ap_world_history_modern_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_world_history_modern_foundation_pilot_qa.json",
+      "learningLibrarySha256": "958ed46cd0d41a7d2a489511545db71427660e3c89f32baef984d38e84d065da",
+      "nativeQaSha256": "5b82686abf615c4ed7ad033a9c151cd04a2cfe60c8adfb04ce3604e61cffa30e"
+    },
+    {
+      "id": "ap-macroeconomics-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Macroeconomics Independent Foundation Pilot",
+      "shortTitle": "AP Macroeconomics Foundation Pilot",
+      "description": "An independently authored 340-question AP Macroeconomics foundation pilot spanning all 6 current CED units and all 42 official topics. Includes 62 programmatically verified macroeconomic math routines (comparative advantage, real/nominal GDP, GDP deflator, CPI, unemployment/LFPR, spending/tax multipliers, fractional-reserve money multiplier, Fisher real rate, quantity theory, exchange rates, BOP), ample-reserves monetary policy, full 6-chapter native learning library, and 6 unscored FRQ planning workshops.",
+      "disclaimer": "Independent, unofficial AP Macroeconomics preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or investment advice.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Macroeconomics Course and Exam Description, Effective Fall 2022 (Ample Reserves Updated)",
+      "blueprintEffective": "Fall 2022 CED (Ample Reserves Updated); current official public reference reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-macroeconomics-course-and-exam-description.pdf",
+      "itemCount": 340,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "hybrid-digital"
+      ],
+      "packUrl": "./test_prep/ap_macroeconomics_foundation_pilot.json",
+      "sha256": "96372aa0b83411e90cccc66c1cb3a0de60a21e05f7b502e34a85ef579cf1e2d7",
+      "learningLibraryUrl": "./test_prep/ap_macroeconomics_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_macroeconomics_foundation_pilot_qa.json",
+      "learningLibrarySha256": "1cf3fec74c080b3f1a5daa1e128e0988b7e211580578080ecfafecc2c46025b2",
+      "nativeQaSha256": "635f27a4ee058d69349b9b16d2f78219dd386faaee704265c932394a183d5558"
+    },
+    {
+      "id": "ap-microeconomics-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Microeconomics Independent Foundation Pilot",
+      "shortTitle": "AP Microeconomics Foundation Pilot",
+      "description": "An independently authored 340-question AP Microeconomics foundation pilot spanning all 6 current CED units and all 36 official topics. Includes programmatically verified microeconomic math (comparative advantage, MU/P, PED/PES/XED/YED elasticities, CS/PS/DWL, tax incidence, cost schedules, shutdown rule, monopoly MR=MC & DWL, 2x2 game theory Nash equilibrium, MRP=MRC & monopsony MFC, Pigouvian tax/DWL, Gini/Lorenz), full 6-chapter native learning library, and 6 unscored FRQ planning workshops.",
+      "disclaimer": "Independent, unofficial AP Microeconomics preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or legal/business advice.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Microeconomics Course and Exam Description, Effective Fall 2022, Course Framework V.1",
+      "blueprintEffective": "Fall 2022 CED; current official public reference reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-microeconomics-course-and-exam-description.pdf",
+      "itemCount": 340,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "hybrid-digital"
+      ],
+      "packUrl": "./test_prep/ap_microeconomics_foundation_pilot.json",
+      "sha256": "d970e8c8f283f4853d772f2be3810d3694d51ea8f7847e5b068fcc0228ff233b",
+      "learningLibraryUrl": "./test_prep/ap_microeconomics_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_microeconomics_foundation_pilot_qa.json",
+      "learningLibrarySha256": "becddc9ccb2d7d899a6c92c06c9e3e8d8c724d4d124574f5bc3ce2d8ca05c4ef",
+      "nativeQaSha256": "71c33e60beca703d2025cebf17e48a35ba3c88ef072dfb583fc03c0f72a266e4"
+    },
+    {
+      "id": "ap-english-language-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP English Language & Composition Independent Foundation Pilot",
+      "shortTitle": "AP English Language Pilot",
+      "description": "An independently authored 400-question AP English Language & Composition foundation pilot spanning all 9 current CED units and all 4 Big Ideas (RHS, CLE, REO, STL). Pairs original short nonfiction excerpts and student-draft revision tasks across skills 1.A-8.C with a full 9-chapter native learning library and 9 unscored Synthesis, Rhetorical Analysis, and Argument workshops.",
+      "disclaimer": "Independent, unofficial AP English Language & Composition preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated essay grading.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP English Language and Composition Course and Exam Description, Public Course Framework V.1",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-english-language-and-composition-course-and-exam-description.pdf",
+      "itemCount": 400,
+      "domainCount": 9,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_english_language_foundation_pilot.json",
+      "sha256": "386db23a5a1c6925e2ed92efbf0bafcb16a2814426d3c1af041c0ff86e730afd",
+      "learningLibraryUrl": "./test_prep/ap_english_language_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_english_language_foundation_pilot_qa.json",
+      "learningLibrarySha256": "3a0c42ab6dd6936dd89862966e1d290ec6dda56d098baec6d3ea5b4c88c1ee64",
+      "nativeQaSha256": "6820e04ddcbdc9c62f38b30c35438d3d3b5fc89dc204b7d8dda013331fd6336a"
+    },
+    {
+      "id": "ap-computer-science-principles-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Computer Science Principles Independent Foundation Pilot",
+      "shortTitle": "AP Computer Science Principles Foundation Pilot",
+      "description": "An independently authored 320-question AP Computer Science Principles foundation pilot spanning all 5 current CED Big Ideas and all 35 official topics. Includes programmatically verified binary/hex/compression math, AP CSP 1-based list and REPEAT UNTIL pseudocode tracing, robot grids, binary search bounds, parallel speedup, fault-tolerant routing, full 5-chapter native learning library, and 5 unscored Create PT / Written-Response workshops.",
+      "disclaimer": "Independent, unofficial AP Computer Science Principles preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, or official Create Performance Task grading.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Computer Science Principles Course and Exam Description, Effective Fall 2023, Course Framework V.1",
+      "blueprintEffective": "Fall 2023 CED; current official public reference reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-computer-science-principles-course-and-exam-description.pdf",
+      "itemCount": 320,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_computer_science_principles_foundation_pilot.json",
+      "sha256": "303368a4bd678edefa5ab8902d29f64a4b2db3f1ac087fffffcc3cf172b99470",
+      "learningLibraryUrl": "./test_prep/ap_computer_science_principles_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_computer_science_principles_foundation_pilot_qa.json",
+      "learningLibrarySha256": "69f690edec96af2e7236c1795c7d0ddc772aa4a8744c35c167cf1c2b1f9bdd1b",
+      "nativeQaSha256": "9996568f6aa5b2c63b3b67f847e1094a9f0292d74c95a86364b4862cfa6eb75b"
+    },
+    {
+      "id": "ap-computer-science-a-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Computer Science A Independent Foundation Pilot",
+      "shortTitle": "AP Computer Science A Foundation Pilot",
+      "description": "An independently authored 320-question AP Computer Science A foundation pilot strictly aligned to the revised Fall 2025/2026 4-unit Java CED across all 4 units and all 53 official topics (including Unit 4 text files and data sets, excluding removed inheritance). Features 88 programmatically verified Java-equivalent code-tracing routines, 4 structured four-section chapters (16 lessons), full study layers, and 4 unscored Java FRQ planning workshops.",
+      "disclaimer": "Independent, unofficial AP Computer Science A preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, or official Java FRQ grading.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Computer Science A Course and Exam Description, Effective Fall 2025 (4-Unit Revision), Course Framework V.1",
+      "blueprintEffective": "Fall 2025 4-unit CED revision; current official public reference reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-computer-science-a-course-and-exam-description.pdf",
+      "itemCount": 320,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_computer_science_a_foundation_pilot.json",
+      "sha256": "1250c5f5d04055f89a9499717c1d2d0e0e94b1497c44f8177ffa648399fd28e8",
+      "learningLibraryUrl": "./test_prep/ap_computer_science_a_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_computer_science_a_foundation_pilot_qa.json",
+      "learningLibrarySha256": "e219360bd8c6f71acae140acf2ffdb13b98a58eeab277e21f0fd40e99a3623e5",
+      "nativeQaSha256": "b544d9ac921a1724b9db65f0a26555051340095886d51a7c099295ade9b93db4"
+    },
+    {
+      "id": "ap-english-literature-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP English Literature & Composition Independent Foundation Pilot",
+      "shortTitle": "AP English Literature Pilot",
+      "description": "An independently authored 360-question AP English Literature & Composition foundation pilot spanning all 9 current CED units (Short Fiction I-III, Poetry I-III, Longer Fiction/Drama I-III), all 6 Big Ideas (CHR, SET, STR, NAR, FIG, LAN), and all 31 skills (1.A-7.E). Pairs 100% original short literary excerpts with a full 9-chapter native learning library and 9 unscored FRQ 1 Poetry, FRQ 2 Prose Fiction, and FRQ 3 Literary Argument workshops.",
+      "disclaimer": "Independent, unofficial AP English Literature & Composition preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot uses 100% original synthetic literary excerpts and does not provide official scores, score predictions, college-credit predictions, or automated essay grading.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP English Literature and Composition Course and Exam Description, Public Course Framework V.1",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
+      "itemCount": 360,
+      "domainCount": 9,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_english_literature_foundation_pilot.json",
+      "sha256": "072bb310e7061c8d10cfeb55d835809df858bfd3b9d88f04747b0c46802d4dbc",
+      "learningLibraryUrl": "./test_prep/ap_english_literature_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_english_literature_foundation_pilot_qa.json",
+      "learningLibrarySha256": "7985b1bd62c5ed6d1baf368d198e6f157990e26d8729a9bb6cb48c676d8ea718",
+      "nativeQaSha256": "ed6d4c92936b949968f8c7d32121f1bee8aeed20c09ae0737d617ad2011575f1"
+    },
+    {
+      "id": "ap-precalculus-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Precalculus Independent Foundation Pilot",
+      "shortTitle": "AP Precalculus Foundation Pilot",
+      "description": "An independently authored 320-question AP Precalculus foundation pilot spanning all 3 exam-assessed CED units and all 44 official exam topics (Polynomial & Rational, Exponential & Logarithmic, Trigonometric & Polar Functions). Features 91 programmatically verified Node math computation routines, 3 structured six-section chapters (18 lessons), full study layers, and 4 unscored FRQ workshops.",
+      "disclaimer": "Independent, unofficial AP Precalculus preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, or official FRQ grading.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Precalculus Course and Exam Description, Effective Fall 2023 (Exam-Assessed Units 1-3), Course Framework V.1",
+      "blueprintEffective": "Fall 2023 CED (Units 1-3 exam scope); current official public reference reviewed 2026-11-26.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-precalculus-course-and-exam-description.pdf",
+      "itemCount": 320,
+      "domainCount": 3,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "hybrid-digital"
+      ],
+      "packUrl": "./test_prep/ap_precalculus_foundation_pilot.json",
+      "sha256": "fd4f2a3980ceb58c6bf597256a1980ce02954fa8f4a251f36285ffaa68ab3de6",
+      "learningLibraryUrl": "./test_prep/ap_precalculus_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_precalculus_foundation_pilot_qa.json",
+      "learningLibrarySha256": "44dc97c5ca9139a2969f51b69fcdc9a2da1a88ef888c38aff5ac929665aa6616",
+      "nativeQaSha256": "d21c14c2fa092ea133119a07f615d94ce429f496edd766f1ec2c75fcd5f51c3e"
+    },
+    {
+      "id": "ap-calculus-bc-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Calculus BC Independent Foundation Pilot",
+      "shortTitle": "AP Calculus BC",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Calculus BC foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
+      "itemCount": 360,
+      "domainCount": 10,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_calculus_bc_foundation_pilot.json",
+      "sha256": "0d4b949e4b7054085a60d535b44df139c38b81eaaba8e229e26e0c38003452af",
+      "learningLibraryUrl": "./test_prep/ap_calculus_bc_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_calculus_bc_foundation_pilot_qa.json",
+      "learningLibrarySha256": "ec3cd6aed2864f923c3f9cab6538308d592e12ae5bfbcf9e0973bdbbea48d57a",
+      "nativeQaSha256": "2f0005ad9c40d5f37efad418ee5a05516c02ae24e1429f417f97f82b641c7be2"
+    },
+    {
+      "id": "ap-european-history-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP European History Independent Foundation Pilot",
+      "shortTitle": "AP European History Pilot",
+      "description": "An independently authored 360-question AP European History (c. 1450 to the present) foundation pilot spanning all 9 current CED units, all 88 official topics (1.1-9.15), 7 themes, and all 6 Historical Thinking Skills (HTS1-HTS6). Paired with a full 9-chapter native learning library and 9 unscored SAQ, DBQ, and LEQ planning workshops.",
+      "disclaimer": "Independent, unofficial AP European History preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated essay grading.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP European History Course and Exam Description, Public Course Framework V.1",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-european-history-course-and-exam-description.pdf",
+      "itemCount": 360,
+      "domainCount": 9,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_european_history_foundation_pilot.json",
+      "sha256": "31dcd9b0e8888429250fe9c169f75f0150e5a45475e5d1360f01a6fef7d53385",
+      "learningLibraryUrl": "./test_prep/ap_european_history_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_european_history_foundation_pilot_qa.json",
+      "learningLibrarySha256": "3a688a91b0c9736465afa996c3efc1bd5e2b80dc3d65345896d67607d8b144fa",
+      "nativeQaSha256": "76251a24c2223293db9f347dd236a246fd7a6e4bcb0a130cf0db63094c735635"
+    },
+    {
+      "id": "ap-physics-2-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Physics 2: Algebra-Based Independent Foundation Pilot",
+      "shortTitle": "AP Physics 2",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Physics 2 foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-physics-2-course-and-exam-description.pdf",
+      "itemCount": 320,
+      "domainCount": 7,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_physics_2_foundation_pilot.json",
+      "sha256": "7693e52ad729a05cc2b6734bccd15efeb41b8af8f87bf648b0f20f223d760265",
+      "learningLibraryUrl": "./test_prep/ap_physics_2_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_physics_2_foundation_pilot_qa.json",
+      "learningLibrarySha256": "53f2f6079e08f4efbe68afc54acdc12274edb1462395b1c7da6d3751b29d329a",
+      "nativeQaSha256": "c423e028b13d94e6f54c1622c96087e84f74636a9cfc20a3e4380c57f4f220df"
+    },
+    {
+      "id": "ap-physics-c-mechanics-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Physics C: Mechanics Independent Foundation Pilot",
+      "shortTitle": "AP Physics C: Mechanics",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Physics C: Mechanics foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-mechanics-course-and-exam-description.pdf",
+      "itemCount": 320,
+      "domainCount": 7,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_physics_c_mechanics_foundation_pilot.json",
+      "sha256": "7273ba2760ec602542e6276d0277ff45a3d9836e667f3e1be6eb17c74c1a97df",
+      "learningLibraryUrl": "./test_prep/ap_physics_c_mechanics_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_physics_c_mechanics_foundation_pilot_qa.json",
+      "learningLibrarySha256": "52da21d968ab06d64d06a250a9eaceb71f77e0144bfefaa3805b756e2e7b71d4",
+      "nativeQaSha256": "b137b38c72c792d0650fdeb8d69f1251add073231d4b9feb82cc8eb63c02202d"
+    },
+    {
+      "id": "ap-art-history-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Art History Independent Foundation Pilot",
+      "shortTitle": "AP Art History Pilot",
+      "description": "An independently authored, 100% text-accessible 340-question AP Art History foundation pilot spanning all 10 official CED content areas (30,000 BCE-Present), all 39 official topics (1.1-10.4), 5 big ideas, and all 8 Art Historical Thinking Skills (APAHS1-APAHS8). Paired with a full 10-chapter native learning library and 6 unscored FRQ 1-6 workshops.",
+      "disclaimer": "Independent, unofficial AP Art History preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot uses original verbal descriptions with zero copyrighted images and does not provide official scores, score predictions, college-credit predictions, or automated essay grading.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Art History Course and Exam Description, Public Course Framework V.1",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-history-course-and-exam-description.pdf",
+      "itemCount": 340,
+      "domainCount": 10,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_art_history_foundation_pilot.json",
+      "sha256": "9cbfa5ef9ff0f29ad05028a999e0f708f6d1710fc346ce8e425d297580916ca1",
+      "learningLibraryUrl": "./test_prep/ap_art_history_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_art_history_foundation_pilot_qa.json",
+      "learningLibrarySha256": "d0f0d288c0a3873ca03dee4ce08d9ab386673109bc70f24218d55f7ef8bb93e0",
+      "nativeQaSha256": "eb76846349761f7528841627fa612f0355ed394e0a9d48657183296c8aea7a3b"
+    },
+    {
+      "id": "ap-physics-c-em-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Physics C: Electricity and Magnetism Independent Foundation Pilot",
+      "shortTitle": "AP Physics C: E&M",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Physics C: Electricity and Magnetism foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-physics-c-electricity-and-magnetism-course-and-exam-description.pdf",
+      "itemCount": 320,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_physics_c_em_foundation_pilot.json",
+      "sha256": "28b6636c97e58774d9f70c84f4e698bc9c1d5508e6acfef110f10fa0bc5da877",
+      "learningLibraryUrl": "./test_prep/ap_physics_c_em_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_physics_c_em_foundation_pilot_qa.json",
+      "learningLibrarySha256": "ed936100ef5bb1529d53613a11f73234bb6d6bd8715ca7271eb8a0c3d99ac829",
+      "nativeQaSha256": "6c544855ef2101b17299293ebc61faec44ed71d9fc63d4136d25272e1752937e"
+    },
+    {
+      "id": "ap-comparative-government-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Comparative Government and Politics Independent Foundation Pilot",
+      "shortTitle": "AP Comparative Gov",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Comparative Government and Politics foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-comparative-government-and-politics-course-and-exam-description.pdf",
+      "itemCount": 300,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_comparative_government_foundation_pilot.json",
+      "sha256": "0c521b79112abe93f65de2deef54538754b9e1ef0543276e06542a08ef7a2a88",
+      "learningLibraryUrl": "./test_prep/ap_comparative_government_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_comparative_government_foundation_pilot_qa.json",
+      "learningLibrarySha256": "36072b7bf2d03b10b5511e3a468cf52053e48ab95180537750f4407712581721",
+      "nativeQaSha256": "045e883e1a26c5df59f446a7aaf322e8d9bf9aed732bc4979bbad6f81edbc0bd"
+    },
+    {
+      "id": "ap-african-american-studies-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP African American Studies Independent Foundation Pilot",
+      "shortTitle": "AP African American Studies Pilot",
+      "description": "An independently authored, 100% text-accessible 340-question AP African American Studies foundation pilot spanning all 4 official CED units, all 74 official topics (1.1-4.21, min 4/topic), 4 interdisciplinary themes, and all 3 disciplinary skills (Applying Disciplinary Knowledge, Source Analysis, Argumentation). Paired with a full 4-chapter (24-lesson) native learning library and 5 unscored FRQ & Individual Student Project workshops.",
+      "disclaimer": "Independent, unofficial AP African American Studies preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated essay/project scoring.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP African American Studies Course and Exam Description, Public Course Framework V.1",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-african-american-studies-course-and-exam-description.pdf",
+      "itemCount": 340,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "fully-digital"
+      ],
+      "packUrl": "./test_prep/ap_african_american_studies_foundation_pilot.json",
+      "sha256": "79f640404d80ec36f7e9f3daffde2a6b283d8c06f857e0d2997c05afa1962940",
+      "learningLibraryUrl": "./test_prep/ap_african_american_studies_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_african_american_studies_foundation_pilot_qa.json",
+      "learningLibrarySha256": "7e9ff1c1c4ae482a15ade96b247cc4655da896943189151bf581de65b576d31f",
+      "nativeQaSha256": "82721255d701a71496386d7927c17e90a50ed6e98ef49007cb800f4df09e761b"
+    },
+    {
+      "id": "ap-music-theory-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Music Theory Independent Foundation Pilot",
+      "shortTitle": "AP Music Theory",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Music Theory foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf",
+      "itemCount": 220,
+      "domainCount": 8,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_music_theory_foundation_pilot.json",
+      "sha256": "9b069b5025c1ed9cb3babf82197796ebb44aaad62473a840eadcabb11b732894",
+      "learningLibraryUrl": "./test_prep/ap_music_theory_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_music_theory_foundation_pilot_qa.json",
+      "learningLibrarySha256": "e00e0e89fd3d6f96ec0627d6d4d023f1de37b1aaafdc7155b121379a7290820c",
+      "nativeQaSha256": "b365943f931509139559bd49a8c8e8fe77fde16ebfef8dfcb05db98185e0cd92"
+    },
+    {
+      "id": "ap-seminar-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Seminar Independent Foundation Pilot",
+      "shortTitle": "AP Seminar",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Seminar foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-seminar-course-and-exam-description.pdf",
+      "itemCount": 200,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_seminar_foundation_pilot.json",
+      "sha256": "1a399e43d9b6d9edbdbe1ee7a88240dd692ecc899c066700b529d10a887a200a",
+      "learningLibraryUrl": "./test_prep/ap_seminar_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_seminar_foundation_pilot_qa.json",
+      "learningLibrarySha256": "ad61ca51f49a5a39c6d2f2c4b2ced1394d3f4b7d7f1414156a29c97dab2b4095",
+      "nativeQaSha256": "bc4ce1152bd9680281c6b7036c109229bb7dac4a887d169096a0d088a695a372"
+    },
+    {
+      "id": "ap-spanish-language-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Spanish Language and Culture Independent Foundation Pilot",
+      "shortTitle": "AP Spanish Language Pilot",
+      "description": "An independently authored, 100% text-accessible 220-question AP Spanish Language and Culture foundation pilot featuring authentic original Spanish texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Simulated Conversation, Cultural Comparison).",
+      "disclaimer": "Independent, unofficial AP Spanish Language and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated speaking/writing scoring.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Spanish Language and Culture Course and Exam Description, Public Course Framework V.1",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-spanish-language-and-culture-course-and-exam-description.pdf",
+      "itemCount": 220,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "paper-and-audio-recording"
+      ],
+      "packUrl": "./test_prep/ap_spanish_language_foundation_pilot.json",
+      "sha256": "b7b605392c56d0d80a743a0127ce7fa47b0068a71f410a607fb6a5d7d98b58d3",
+      "learningLibraryUrl": "./test_prep/ap_spanish_language_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_spanish_language_foundation_pilot_qa.json",
+      "learningLibrarySha256": "d7c715756c45b70cf31349cf37ec49f6efd6e9cce65e6b98ce0e6cd4237363b0",
+      "nativeQaSha256": "48713a317cf1378e8096a3b6ef74192cf5e05ac16aacc00ee769cf9dc94d977d"
+    },
+    {
+      "id": "ap-french-language-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP French Language and Culture Independent Foundation Pilot",
+      "shortTitle": "AP French Language",
+      "description": "",
+      "disclaimer": "Unofficial independent AP French Language and Culture foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-french-language-and-culture-course-and-exam-description.pdf",
+      "itemCount": 220,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_french_language_foundation_pilot.json",
+      "sha256": "399a7f1b72fb9ed0e014180933cd6aa95626870a1f54fb4c3bb6db0884bf0cd8",
+      "learningLibraryUrl": "./test_prep/ap_french_language_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_french_language_foundation_pilot_qa.json",
+      "learningLibrarySha256": "90a96491a9e0a295a6fd6d2621cce0ef2f3f063977251ef963c23e0bb77f323d",
+      "nativeQaSha256": "c1a07ae0d9b5c898b356b9249f2c6c12c6dd6591ac89923961dc41b068803895"
+    },
+    {
+      "id": "ap-research-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Research Independent Foundation Pilot",
+      "shortTitle": "AP Research",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Research foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-research-course-and-exam-description.pdf",
+      "itemCount": 200,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_research_foundation_pilot.json",
+      "sha256": "05c0a609b456ec1c2633f2a9e63ac4cf80cb5dfd39aff4731dc7bed0033de4e0",
+      "learningLibraryUrl": "./test_prep/ap_research_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_research_foundation_pilot_qa.json",
+      "learningLibrarySha256": "59a82c95a302a54d0ea5c8b6dbefb0db1e0cca57bf32e31469c36df3305ac089",
+      "nativeQaSha256": "5e7c7018718f78207a653fd7de6e842ef8a0e72ffabaaf6e97de38b233a2dabe"
+    },
+    {
+      "id": "ap-spanish-literature-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Spanish Literature and Culture Independent Foundation Pilot",
+      "shortTitle": "AP Spanish Literature Pilot",
+      "description": "An independently authored, 100% text-accessible 220-question AP Spanish Literature and Culture foundation pilot spanning all 8 chronological CED units (Medieval to Contemporary U.S. & Spain), all 36 official topics (min 6/topic), all 6 overarching literary themes, rhetorical devices, versification/scansion, and historical-cultural context. Paired with a full 8-chapter (24-lesson) native learning library and 4 unscored FRQ workshops.",
+      "disclaimer": "Independent, unofficial AP Spanish Literature and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated essay scoring.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Spanish Literature and Culture Course and Exam Description, Public Course Framework V.1",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-spanish-literature-and-culture-course-and-exam-description.pdf",
+      "itemCount": 220,
+      "domainCount": 8,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "paper-and-audio-listening"
+      ],
+      "packUrl": "./test_prep/ap_spanish_literature_foundation_pilot.json",
+      "sha256": "b877346689f7f723c3ecc27bdbb2073795d45df8b721a5515a8e774c3427f5db",
+      "learningLibraryUrl": "./test_prep/ap_spanish_literature_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_spanish_literature_foundation_pilot_qa.json",
+      "learningLibrarySha256": "96e06679d43d0ba0481139f287f99cb2372a0ed26252a844754a3fe406877fcf",
+      "nativeQaSha256": "9fe9f27226e4bb4c9cd578ec6d667c26780c54d4c12328e6468ff248b05a2e95"
+    },
+    {
+      "id": "ap-german-language-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP German Language and Culture Independent Foundation Pilot",
+      "shortTitle": "AP German Language",
+      "description": "",
+      "disclaimer": "Unofficial independent AP German Language and Culture foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-german-language-and-culture-course-and-exam-description.pdf",
+      "itemCount": 220,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_german_language_foundation_pilot.json",
+      "sha256": "720842f593bfea926bcc7fb0728ebe78a2f8ac638fc779afcfe4f6ea210c1991",
+      "learningLibraryUrl": "./test_prep/ap_german_language_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_german_language_foundation_pilot_qa.json",
+      "learningLibrarySha256": "cba370dfcd9705e5bed2de2c180a7e2c9a32427f52bcb510594530314ab6d39d",
+      "nativeQaSha256": "05dc12e463ed856a7370282bf9892c4e0ebd8f70d32d4eb9b3a482847f331c80"
+    },
+    {
+      "id": "ap-latin-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Latin (Revised 2025/2026 CED) Independent Foundation Pilot",
+      "shortTitle": "AP Latin",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Latin (Revised 2025/2026 CED: Pliny's Letters & Vergil's Aeneid) foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-latin-course-and-exam-description.pdf",
+      "itemCount": 200,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_latin_foundation_pilot.json",
+      "sha256": "fb7a245597776bf4b121697d2d93a2960f8a8cfe6f69b22f683e629c7abdcc9c",
+      "learningLibraryUrl": "./test_prep/ap_latin_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_latin_foundation_pilot_qa.json",
+      "learningLibrarySha256": "ccce1ef870f0e3e3f2e32f93c4ab20f1cf5188902621f5dc300388ce73bcbefe",
+      "nativeQaSha256": "892bc8e832e05269e7f213a1808194a4a5dd5075e8856017f85fe932d9597f81"
+    },
+    {
+      "id": "ap-italian-language-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Italian Language and Culture Independent Foundation Pilot",
+      "shortTitle": "AP Italian Language Pilot",
+      "description": "An independently authored, 100% text-accessible 220-question AP Italian Language and Culture foundation pilot featuring authentic original Italian texts, dialogues, and described data tables across all 6 official CED cultural themes and all 36 official topics (1.1-6.6). Paired with a full 6-chapter (24-lesson) native learning library and 4 unscored FRQ workshops (Email Reply, Argumentative Essay, Conversation, Cultural Comparison).",
+      "disclaimer": "Independent, unofficial AP Italian Language and Culture preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. This pilot does not provide official scores, score predictions, college-credit predictions, or automated speaking/writing scoring.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Italian Language and Culture Course and Exam Description, Public Course Framework V.1",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-italian-language-and-culture-course-and-exam-description.pdf",
+      "itemCount": 220,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "paper-and-audio-recording"
+      ],
+      "packUrl": "./test_prep/ap_italian_language_foundation_pilot.json",
+      "sha256": "1665ee38ed425e1686e5d3b8c7d7db0ef9c0349f5bb6a123c3dfeba6e4cf2fdc",
+      "learningLibraryUrl": "./test_prep/ap_italian_language_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_italian_language_foundation_pilot_qa.json",
+      "learningLibrarySha256": "7c617993eb2a4bf8d47a2da539180d801ce1f86bd2aa479886148d0f9aaa1a98",
+      "nativeQaSha256": "bab45c21993ed4595f2bdccbb3a498b6b205485fce126afdb2dc5f3051276fee"
+    },
+    {
+      "id": "ap-chinese-language-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Chinese Language and Culture Independent Foundation Pilot",
+      "shortTitle": "AP Chinese Language",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Chinese Language and Culture foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-chinese-language-and-culture-course-and-exam-description.pdf",
+      "itemCount": 220,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_chinese_language_foundation_pilot.json",
+      "sha256": "8ab97f154deb6e2057acfb34c73f3b460aa21464bc84fd54580f39985e078bf9",
+      "learningLibraryUrl": "./test_prep/ap_chinese_language_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_chinese_language_foundation_pilot_qa.json",
+      "learningLibrarySha256": "078f6fbd61967e416dde5144cfa94105073aa375a176ee9dff9f753475eaff4a",
+      "nativeQaSha256": "4d80b6b2117469b52a25a81a95a29762bcde053d64596c363e0633e597f6c525"
+    },
+    {
+      "id": "ap-japanese-language-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Japanese Language and Culture Independent Foundation Pilot",
+      "shortTitle": "AP Japanese Language",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Japanese Language and Culture foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-japanese-language-and-culture-course-and-exam-description.pdf",
+      "itemCount": 220,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_japanese_language_foundation_pilot.json",
+      "sha256": "125f4c0fcef980e71fdd08e52c90ac5be5b9e10b33b81669ef93e5752d190562",
+      "learningLibraryUrl": "./test_prep/ap_japanese_language_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_japanese_language_foundation_pilot_qa.json",
+      "learningLibrarySha256": "a08616f916e9553816983b1025b9d8ce6993b22acf588804ec49eec8eb99e32c",
+      "nativeQaSha256": "f2fdd4336e42f234727b6c4ef84e39126f54a3ebe2aaa9456d24171fa699eace"
+    },
+    {
+      "id": "ap-2d-art-and-design-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP 2-D Art and Design Independent Foundation Pilot",
+      "shortTitle": "AP 2-D Art & Design Pilot",
+      "description": "An independently authored, 100% text-accessible 200-question AP 2-D Art and Design studio decision and portfolio inquiry pilot spanning all 5 domains and 25 topics (1.1-5.5): Sustained Investigation, 2-D elements & principles, color/value/RGB-CMYK systems, graphic/photo/printmaking/mixed-media craft & originality ethics, and revision/Selected Works curation. Paired with a 5-chapter (20-lesson) native learning library and 4 unscored Studio Portfolio workshops.",
+      "disclaimer": "Independent, unofficial AP 2-D Art and Design preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. The official AP 2-D Art and Design assessment is a digital studio portfolio (15 Sustained Investigation images + 5 Selected Works), not a multiple-choice test; this pilot provides zero-AI conceptual practice and unscored portfolio planning workshops only.",
+      "credentialOwner": "College Board",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "AP Art and Design Course and Exam Description (2-D Art and Design Portfolio), Public Framework",
+      "blueprintEffective": "Public CED framework reviewed 2026-11-27.",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
+      "itemCount": 200,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "digital-portfolio-submission"
+      ],
+      "packUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot.json",
+      "sha256": "bd9ddf3026d7a774633deef07daf46850e072dddba01bc1f2a2e4739cc38903f",
+      "learningLibraryUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_2d_art_and_design_foundation_pilot_qa.json",
+      "learningLibrarySha256": "3258de4889f6b4629452cfac3c7fa965ea7aea36142a7bbcfbe6d5b54dfe6711",
+      "nativeQaSha256": "d6c86ea4a717d20e661b019676220d5e12f8ba532a8134951afe8ef3bd647338"
+    },
+    {
+      "id": "ap-3d-art-and-design-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP 3-D Art and Design Independent Foundation Pilot",
+      "shortTitle": "AP 3-D Art & Design",
+      "description": "",
+      "disclaimer": "Unofficial independent AP 3-D Art and Design foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
+      "itemCount": 200,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot.json",
+      "sha256": "a49e062a442e0c09fb7679d2978a32f0e7b47ff587bdc95e8e2d0e4e209db7ac",
+      "learningLibraryUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_3d_art_and_design_foundation_pilot_qa.json",
+      "learningLibrarySha256": "bf5c20316c6242dbc2df74a8fd84893ac89ee860961b2e5566c8a5b7f3bd8243",
+      "nativeQaSha256": "0a42ddb41541c714b6f0220ca535ab5f54bfce2f602d47fa41c3f4db41ec8b49"
+    },
+    {
+      "id": "ap-drawing-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "AP Drawing Independent Foundation Pilot",
+      "shortTitle": "AP Drawing",
+      "description": "",
+      "disclaimer": "Unofficial independent AP Drawing foundation practice pack created natively for educational preparation. Not affiliated with, sponsored by, or endorsed by the College Board or AP.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-art-and-design-course-and-exam-description.pdf",
+      "itemCount": 200,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/ap_drawing_foundation_pilot.json",
+      "sha256": "efa90aca35f3cab28252cb173c611ef17fc3f6c3424cc29b0199f9c7964b45c9",
+      "learningLibraryUrl": "./test_prep/ap_drawing_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/ap_drawing_foundation_pilot_qa.json",
+      "learningLibrarySha256": "bf0ac65141cac0ea00447ea443540c9aaee3af7561fa94e246976f0b3e47fa43",
+      "nativeQaSha256": "4109581a319a4c9da00590d52fc08092766b30139227336d9f1a37cc778fce31"
+    },
+    {
+      "id": "digital-sat-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "Digital SAT Independent Foundation Pilot",
+      "shortTitle": "Digital SAT Pilot",
+      "description": "An independently authored, 100% text-accessible 240-question Digital SAT foundation pilot spanning all 8 official content domains (120 Reading & Writing + 120 Math; 119 Node-verified math routines), paired with an 8-chapter native learning library and 4 unscored Digital SAT strategy workshops.",
+      "disclaimer": "Independent, unofficial Digital SAT preparation material for internal foundation-pilot development only. Not affiliated with, endorsed by, or authored by College Board. SAT is a registered trademark of College Board. Zero copyrighted passages or Bluebook items are reproduced, and practice results never predict official 400-1600 scaled scores.",
+      "credentialOwner": "College Board (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Assessment Framework for the Digital SAT Suite (Public Specification)",
+      "blueprintEffective": "Public Digital SAT framework reviewed 2026-11-28.",
+      "officialBlueprintUrl": "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-the-digital-sat-suite.pdf",
+      "itemCount": 240,
+      "domainCount": 8,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "multistage-adaptive-digital"
+      ],
+      "packUrl": "./test_prep/digital_sat_foundation_pilot.json",
+      "sha256": "9d7aff952fd35d54491f5aefb70f1ba799ff0f8ffbdd097e9a1362034bde1c59",
+      "learningLibraryUrl": "./test_prep/digital_sat_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/digital_sat_foundation_pilot_qa.json",
+      "learningLibrarySha256": "cf9bba3abf685a9c8d80466488ee6025b152c86e0d32780f51ae148b0df52a93",
+      "nativeQaSha256": "96652ef8fb051f7dcb880ee67d0185c7a521c93ce808d943774ff24b5fdddd28"
+    },
+    {
+      "id": "act-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "ACT Enhanced Independent Foundation Pilot",
+      "shortTitle": "ACT Enhanced",
+      "description": "",
+      "disclaimer": "Unofficial independent ACT Enhanced foundation practice pack created natively for educational preparation. ACT is a registered trademark of ACT, Inc., which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.act.org/content/act/en/products-and-services/the-act/test-changes/enhancements.html",
+      "itemCount": 220,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/act_foundation_pilot.json",
+      "sha256": "b94b5f3fa7463ae3b09d96d23f0751d1aee8b36aa5f2194e696b621041fa4488",
+      "learningLibraryUrl": "./test_prep/act_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/act_foundation_pilot_qa.json",
+      "learningLibrarySha256": "f269efaf570eb511f520cf1e968fb9f77ef0726c0b2d6985341facb2c43c7200",
+      "nativeQaSha256": "8155bbfecf48e676511269e5e1b4c2da5f703ca1587d47563df3f78da0935010"
+    },
+    {
+      "id": "psat-nmsqt-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "Digital PSAT/NMSQT Independent Foundation Pilot",
+      "shortTitle": "PSAT/NMSQT",
+      "description": "",
+      "disclaimer": "Unofficial independent Digital PSAT/NMSQT foundation practice pack created natively for educational preparation. PSAT/NMSQT is a registered trademark of College Board and National Merit Scholarship Corporation, which are not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://satsuite.collegeboard.org/psat-nmsqt/whats-on-the-test",
+      "itemCount": 200,
+      "domainCount": 8,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/psat_nmsqt_foundation_pilot.json",
+      "sha256": "0ce148aa63259dcc6916273be071bb0145760b6b5551625db56440c7a1e1878f",
+      "learningLibraryUrl": "./test_prep/psat_nmsqt_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/psat_nmsqt_foundation_pilot_qa.json",
+      "learningLibrarySha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574",
+      "nativeQaSha256": "88509e2196fc02e8fdd9b29911277e0678c7d768e5b716d9a478ac6c7d56089a"
     }
   ]
 }

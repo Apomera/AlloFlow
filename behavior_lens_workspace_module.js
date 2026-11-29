@@ -1535,7 +1535,475 @@
             return { source: 'empty', error: error };
         }
     }
+    function emptyBipDocument() {
+        return {
+            version: 1,
+            status: 'draft',
+            teamOwner: '',
+            reviewDate: '',
+            updatedAt: null,
+            targetBehaviors: [],
+            interviewSummary: '',
+            hypothesis: {
+                functionLabel: '',
+                settingEvents: '',
+                antecedent: '',
+                behavior: '',
+                consequence: '',
+                teamConfirmed: false,
+                notes: ''
+            },
+            replacementBehavior: {
+                skill: '',
+                teachingPlan: '',
+                promptFading: ''
+            },
+            antecedentStrategies: [],
+            reinforcementPlan: {
+                reinforcers: '',
+                schedule: '',
+                responseToReplacement: ''
+            },
+            responseProtocol: '',
+            crisisSteps: [],
+            goals: [],
+            sources: {}
+        };
+    }
+
+    function normalizeBipDocument(value) {
+        var base = emptyBipDocument();
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return base;
+        var hyp = value.hypothesis && typeof value.hypothesis === 'object' ? value.hypothesis : {};
+        var rep = value.replacementBehavior && typeof value.replacementBehavior === 'object' ? value.replacementBehavior : {};
+        var reinf = value.reinforcementPlan && typeof value.reinforcementPlan === 'object' ? value.reinforcementPlan : {};
+        var status = ['draft', 'active', 'review_due', 'archived'].indexOf(value.status) !== -1 ? value.status : 'draft';
+        var rawGoals = Array.isArray(value.goals) ? value.goals.slice(0, 40) : [];
+        var goals = rawGoals.map(function (g, i) {
+            if (typeof g === 'string') {
+                var txt = boundedText(g, 800);
+                return txt ? { id: 'bip-goal-' + i, text: txt, targetCriteria: '', reviewDate: '' } : null;
+            }
+            if (!g || typeof g !== 'object') return null;
+            var text = boundedText(g.text || g.goal || g.statement, 800);
+            if (!text) return null;
+            return {
+                id: boundedText(g.id, 120) || ('bip-goal-' + i),
+                text: text,
+                targetCriteria: boundedText(g.targetCriteria || g.measurable, 300),
+                reviewDate: boundedText(g.reviewDate || g.timeBound, 40)
+            };
+        }).filter(Boolean);
+        var sources = {};
+        if (value.sources && typeof value.sources === 'object' && !Array.isArray(value.sources)) {
+            Object.keys(value.sources).slice(0, 30).forEach(function (k) {
+                if (k === '__proto__' || k === 'prototype' || k === 'constructor') return;
+                var entry = value.sources[k];
+                if (entry && typeof entry === 'object') {
+                    sources[k] = {
+                        toolId: boundedText(entry.toolId, 80),
+                        updatedAt: normalizeIsoTimestamp(entry.updatedAt)
+                    };
+                }
+            });
+        }
+        return {
+            version: 1,
+            status: status,
+            teamOwner: boundedText(value.teamOwner, 200),
+            reviewDate: boundedText(value.reviewDate, 40),
+            updatedAt: normalizeIsoTimestamp(value.updatedAt),
+            targetBehaviors: normalizeStringArray(value.targetBehaviors, 30, 300),
+            interviewSummary: boundedText(value.interviewSummary, 4000),
+            hypothesis: {
+                functionLabel: boundedText(hyp.functionLabel, 120),
+                settingEvents: boundedText(hyp.settingEvents, 1000),
+                antecedent: boundedText(hyp.antecedent, 1000),
+                behavior: boundedText(hyp.behavior, 1000),
+                consequence: boundedText(hyp.consequence, 1000),
+                teamConfirmed: hyp.teamConfirmed === true,
+                notes: boundedText(hyp.notes, 2000)
+            },
+            replacementBehavior: {
+                skill: boundedText(rep.skill, 800),
+                teachingPlan: boundedText(rep.teachingPlan, 2000),
+                promptFading: boundedText(rep.promptFading, 1000)
+            },
+            antecedentStrategies: normalizeStringArray(value.antecedentStrategies, 60, 500),
+            reinforcementPlan: {
+                reinforcers: boundedText(reinf.reinforcers, 1000),
+                schedule: boundedText(reinf.schedule, 600),
+                responseToReplacement: boundedText(reinf.responseToReplacement, 1000)
+            },
+            responseProtocol: boundedText(value.responseProtocol, 2000),
+            crisisSteps: normalizeStringArray(value.crisisSteps, 40, 500),
+            goals: goals,
+            sources: sources
+        };
+    }
+
+    function mergeBipDocumentPatch(current, patch, sourceToolId) {
+        var base = normalizeBipDocument(current);
+        if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return base;
+        var now = new Date().toISOString();
+        var next = Object.assign({}, base, {
+            hypothesis: Object.assign({}, base.hypothesis),
+            replacementBehavior: Object.assign({}, base.replacementBehavior),
+            reinforcementPlan: Object.assign({}, base.reinforcementPlan),
+            antecedentStrategies: base.antecedentStrategies.slice(),
+            crisisSteps: base.crisisSteps.slice(),
+            targetBehaviors: base.targetBehaviors.slice(),
+            goals: base.goals.slice(),
+            sources: Object.assign({}, base.sources),
+            updatedAt: now
+        });
+        var toolId = boundedText(sourceToolId, 80) || 'bipdoc';
+        var mark = function (section) { next.sources[section] = { toolId: toolId, updatedAt: now }; };
+        if (patch.status !== undefined) { next.status = patch.status; mark('meta'); }
+        if (patch.teamOwner !== undefined) { next.teamOwner = patch.teamOwner; mark('meta'); }
+        if (patch.reviewDate !== undefined) { next.reviewDate = patch.reviewDate; mark('meta'); }
+        if (patch.interviewSummary !== undefined) { next.interviewSummary = patch.interviewSummary; mark('interviewSummary'); }
+        if (patch.responseProtocol !== undefined) { next.responseProtocol = patch.responseProtocol; mark('responseProtocol'); }
+        if (Array.isArray(patch.targetBehaviors)) { next.targetBehaviors = patch.targetBehaviors; mark('targetBehaviors'); }
+        if (patch.hypothesis && typeof patch.hypothesis === 'object') {
+            next.hypothesis = Object.assign({}, next.hypothesis, patch.hypothesis);
+            mark('hypothesis');
+        }
+        if (patch.replacementBehavior && typeof patch.replacementBehavior === 'object') {
+            next.replacementBehavior = Object.assign({}, next.replacementBehavior, patch.replacementBehavior);
+            mark('replacementBehavior');
+        }
+        if (patch.reinforcementPlan && typeof patch.reinforcementPlan === 'object') {
+            next.reinforcementPlan = Object.assign({}, next.reinforcementPlan, patch.reinforcementPlan);
+            mark('reinforcementPlan');
+        }
+        if (Array.isArray(patch.antecedentStrategies)) {
+            next.antecedentStrategies = Array.from(new Set(patch.antecedentStrategies.filter(Boolean)));
+            mark('antecedentStrategies');
+        }
+        if (Array.isArray(patch.crisisSteps)) {
+            next.crisisSteps = Array.from(new Set(patch.crisisSteps.filter(Boolean)));
+            mark('crisisSteps');
+        }
+        if (Array.isArray(patch.goals)) {
+            next.goals = patch.goals;
+            mark('goals');
+        }
+        return normalizeBipDocument(next);
+    }
+
+    // Aggregates the student's explicit bipDocument with records saved in individual
+    // planning tools (supportStrategies, replacementPlans, antecedentMods, crisisPlan,
+    // smartGoals, hypothesisBoxes, fbaInterviews, targetBehaviors) into one live plan.
+    function buildCanonicalBipDocument(toolState, targetBehaviors, aiAnalysis) {
+        var ts = toolState && typeof toolState === 'object' ? toolState : {};
+        var doc = normalizeBipDocument(ts.bipDocument);
+        var targets = (Array.isArray(targetBehaviors) ? targetBehaviors : [])
+            .filter(function (tb) { return tb && tb.active !== false && boundedText(tb.label, 200); })
+            .map(function (tb) { return boundedText(tb.label, 200) + (boundedText(tb.operationalDefinition, 300) ? ': ' + boundedText(tb.operationalDefinition, 300) : ''); });
+        if (!doc.targetBehaviors.length && targets.length) doc.targetBehaviors = targets;
+
+        var hb = ts.hypothesisBoxes && typeof ts.hypothesisBoxes === 'object' ? ts.hypothesisBoxes : null;
+        if (hb) {
+            var cleanBox = function (val, placeholder) {
+                var s = boundedText(val, 1000);
+                return s && s !== placeholder ? s : '';
+            };
+            if (!doc.hypothesis.settingEvents) doc.hypothesis.settingEvents = cleanBox(hb.setting, 'Describe the setting or context...');
+            if (!doc.hypothesis.antecedent) doc.hypothesis.antecedent = cleanBox(hb.antecedent, 'What triggers the behavior?');
+            if (!doc.hypothesis.behavior) doc.hypothesis.behavior = cleanBox(hb.behavior, 'What does the behavior look like?');
+            if (!doc.hypothesis.consequence) doc.hypothesis.consequence = cleanBox(hb.consequence, 'What happens after?');
+            if (!doc.hypothesis.functionLabel) doc.hypothesis.functionLabel = cleanBox(hb.function, 'What need does it serve?');
+        }
+        if (!doc.hypothesis.functionLabel && aiAnalysis && boundedText(aiAnalysis.hypothesizedFunction, 120) && !/^unknown$/i.test(String(aiAnalysis.hypothesizedFunction || '').trim())) {
+            doc.hypothesis.functionLabel = boundedText(aiAnalysis.hypothesizedFunction, 120) + ' (AI draft - confirm with team)';
+        }
+
+        var repPlans = Array.isArray(ts.replacementPlans) ? ts.replacementPlans : [];
+        if (repPlans.length) {
+            var firstRep = repPlans[0];
+            if (!doc.replacementBehavior.skill && boundedText(firstRep.replacement, 800)) {
+                doc.replacementBehavior.skill = boundedText(firstRep.replacement, 800);
+            }
+            if (!doc.replacementBehavior.teachingPlan && boundedText(firstRep.teachingStrategy, 2000)) {
+                doc.replacementBehavior.teachingPlan = boundedText(firstRep.teachingStrategy, 2000);
+            }
+            if (!doc.reinforcementPlan.reinforcers && boundedText(firstRep.reinforcement, 1000)) {
+                doc.reinforcementPlan.reinforcers = boundedText(firstRep.reinforcement, 1000);
+            }
+        }
+
+        var mergedAntecedents = doc.antecedentStrategies.slice();
+        (Array.isArray(ts.antecedentMods) ? ts.antecedentMods : []).forEach(function (m) {
+            var line = m && boundedText(m.change, 400);
+            if (line) {
+                var label = (boundedText(m.setting, 120) ? '[' + boundedText(m.setting, 120) + '] ' : '') + line;
+                if (mergedAntecedents.indexOf(label) === -1) mergedAntecedents.push(label);
+            }
+        });
+        (Array.isArray(ts.supportStrategies) ? ts.supportStrategies : []).forEach(function (s) {
+            var line = s && boundedText(s.strategy, 400);
+            if (line && mergedAntecedents.indexOf(line) === -1) mergedAntecedents.push(line);
+            if (!doc.teamOwner && s && boundedText(s.owner, 200)) doc.teamOwner = boundedText(s.owner, 200);
+            if (!doc.reviewDate && s && boundedText(s.reviewDate, 40)) doc.reviewDate = boundedText(s.reviewDate, 40);
+        });
+        doc.antecedentStrategies = mergedAntecedents.slice(0, 60);
+
+        if (!doc.crisisSteps.length && ts.crisisPlan && typeof ts.crisisPlan === 'object') {
+            var steps = [];
+            ['prevention', 'deescalation', 'emergency'].forEach(function (tier) {
+                var tObj = ts.crisisPlan[tier];
+                var action = tObj && boundedText(tObj.staffActions, 400);
+                if (action) steps.push(tier.charAt(0).toUpperCase() + tier.slice(1) + ': ' + action);
+            });
+            if (steps.length) doc.crisisSteps = steps;
+        }
+
+        if (!doc.goals.length && Array.isArray(ts.smartGoals) && ts.smartGoals.length) {
+            doc.goals = ts.smartGoals.slice(0, 20).map(function (g, i) {
+                var text = boundedText(g && (g.text || g.goal || g.statement || [g.specific, g.measurable, g.timeBound].filter(Boolean).join(' ')), 800);
+                return text ? { id: boundedText(g && g.id, 120) || ('smart-' + i), text: text, targetCriteria: boundedText(g && g.measurable, 300), reviewDate: boundedText(g && g.timeBound, 40) } : null;
+            }).filter(Boolean);
+        }
+
+        if (!doc.interviewSummary && Array.isArray(ts.fbaInterviews) && ts.fbaInterviews.length) {
+            var parts = ts.fbaInterviews.slice(0, 6).map(function (iv) {
+                if (!iv || typeof iv !== 'object') return '';
+                var role = boundedText(iv.respondentRole, 40) || 'team';
+                var bits = [
+                    boundedText(iv.settingEvents, 240) ? 'Setting events: ' + boundedText(iv.settingEvents, 240) : '',
+                    boundedText(iv.triggers, 240) ? 'Triggers: ' + boundedText(iv.triggers, 240) : '',
+                    boundedText(iv.aftermath, 240) ? 'After: ' + boundedText(iv.aftermath, 240) : '',
+                    boundedText(iv.whatHelps, 240) ? 'Helps: ' + boundedText(iv.whatHelps, 240) : ''
+                ].filter(Boolean);
+                return bits.length ? (role.charAt(0).toUpperCase() + role.slice(1) + ' interview: ' + bits.join('; ')) : '';
+            }).filter(Boolean);
+            if (parts.length) doc.interviewSummary = parts.join('\n');
+        }
+
+        return normalizeBipDocument(doc);
+    }
+
+    function normalizeDbrRatings(values, targetBehaviors) {
+        var result = [];
+        var targets = Array.isArray(targetBehaviors) ? targetBehaviors : [];
+        (Array.isArray(values) ? values : []).slice(0, 1000).forEach(function (item, idx) {
+            if (!item || typeof item !== 'object') return;
+            var rawRating = Number(item.rating);
+            if (!Number.isFinite(rawRating)) return;
+            var clamped = Math.max(0, Math.min(10, Math.round(rawRating)));
+            var occurredAt = normalizeIsoTimestamp(item.occurredAt || item.timestamp) || new Date().toISOString();
+            var localDate = boundedText(item.localDate, 20) || localDayKey(new Date(occurredAt));
+            var targetId = boundedText(item.targetId, 120) || '';
+            var matched = targetId ? targets.find(function (t) { return t && t.id === targetId; }) : null;
+            var targetLabel = boundedText(item.targetLabel || (matched && matched.label), 200) || 'Daily target behavior';
+            var dim = ['academic_engagement', 'respectful_behavior', 'disruptive_behavior', 'target_behavior'].indexOf(item.dimension) !== -1
+                ? item.dimension : 'target_behavior';
+            result.push({
+                id: boundedText(item.id, 120) || ('dbr-' + stableHash(occurredAt + '|' + targetLabel + '|' + idx)),
+                occurredAt: occurredAt,
+                localDate: localDate,
+                periodLabel: boundedText(item.periodLabel, 80) || 'Class period',
+                targetId: targetId,
+                targetLabel: targetLabel,
+                rating: clamped,
+                dimension: dim,
+                phase: boundedText(item.phase, 80) || 'Intervention',
+                notes: boundedText(item.notes, 500)
+            });
+        });
+        result.sort(function (a, b) { return String(a.occurredAt).localeCompare(String(b.occurredAt)); });
+        return result;
+    }
+
+    function summarizeDbrSeries(ratings, targetId) {
+        var normalized = normalizeDbrRatings(ratings);
+        var filtered = targetId
+            ? normalized.filter(function (r) { return r.targetId === targetId || r.targetLabel === targetId; })
+            : normalized;
+        if (!filtered.length) {
+            return { points: [], count: 0, mean: null, min: null, max: null, latest: null, trend: 'none' };
+        }
+        var sum = filtered.reduce(function (acc, r) { return acc + r.rating; }, 0);
+        var mean = Math.round((sum / filtered.length) * 10) / 10;
+        var min = filtered.reduce(function (m, r) { return Math.min(m, r.rating); }, 10);
+        var max = filtered.reduce(function (m, r) { return Math.max(m, r.rating); }, 0);
+        var latest = filtered[filtered.length - 1];
+        var trend = 'none';
+        if (filtered.length >= 4) {
+            var half = Math.floor(filtered.length / 2);
+            var firstMean = filtered.slice(0, half).reduce(function (a, r) { return a + r.rating; }, 0) / half;
+            var secondSlice = filtered.slice(half);
+            var secondMean = secondSlice.reduce(function (a, r) { return a + r.rating; }, 0) / secondSlice.length;
+            if (secondMean - firstMean >= 0.75) trend = 'up';
+            else if (firstMean - secondMean >= 0.75) trend = 'down';
+            else trend = 'flat';
+        }
+        return { points: filtered, count: filtered.length, mean: mean, min: min, max: max, latest: latest, trend: trend };
+    }
+
+    function normalizeFbaInterviews(values) {
+        var result = [];
+        (Array.isArray(values) ? values : []).slice(0, 100).forEach(function (item, idx) {
+            if (!item || typeof item !== 'object') return;
+            var role = ['staff', 'family', 'student'].indexOf(item.respondentRole) !== -1 ? item.respondentRole : 'staff';
+            var createdAt = normalizeIsoTimestamp(item.createdAt || item.updatedAt) || new Date().toISOString();
+            result.push({
+                id: boundedText(item.id, 120) || ('iv-' + stableHash(createdAt + '|' + role + '|' + idx)),
+                respondentRole: role,
+                respondentLabel: boundedText(item.respondentLabel, 120),
+                interviewer: boundedText(item.interviewer, 120),
+                interviewDate: boundedText(item.interviewDate, 40) || localDayKey(new Date(createdAt)),
+                strengths: boundedText(item.strengths, 1500),
+                settingEvents: boundedText(item.settingEvents, 1500),
+                triggers: boundedText(item.triggers, 1500),
+                behaviorDescription: boundedText(item.behaviorDescription, 1500),
+                aftermath: boundedText(item.aftermath, 1500),
+                whatHelps: boundedText(item.whatHelps, 1500),
+                preferredBreaks: boundedText(item.preferredBreaks, 1000),
+                createdAt: createdAt,
+                updatedAt: normalizeIsoTimestamp(item.updatedAt) || createdAt
+            });
+        });
+        result.sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
+        return result;
+    }
+
+    function stripIdentifiersForHandoff(text, namesToStrip) {
+        var out = boundedText(text, 4000);
+        if (!out) return '';
+        (Array.isArray(namesToStrip) ? namesToStrip : []).forEach(function (rawName) {
+            var nm = boundedText(rawName, 160);
+            if (!nm || nm.length < 2) return;
+            var escaped = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            out = out.replace(new RegExp(escaped, 'gi'), '[Student]');
+        });
+        out = out.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, '[DATE]');
+        out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[EMAIL]');
+        return out;
+    }
+
+    // De-identified classroom UDL accommodation preset for AlloFlow lesson tools.
+    // Strips student names, codenames, private labels, dates, and incident logs.
+    function buildClassroomAccommodationsPreset(bipDocument, namesToStrip) {
+        var doc = normalizeBipDocument(bipDocument);
+        var strip = function (val) { return stripIdentifiersForHandoff(val, namesToStrip); };
+        var antecedentSupports = doc.antecedentStrategies.map(strip).filter(Boolean);
+        var replacementCue = strip(doc.replacementBehavior.skill);
+        var teachingCue = strip(doc.replacementBehavior.teachingPlan);
+        var responseCue = strip(doc.responseProtocol);
+        var reinforcerCue = strip(doc.reinforcementPlan.reinforcers);
+        var lines = [];
+        if (antecedentSupports.length) {
+            lines.push('Classroom Prevention Supports: ' + antecedentSupports.join('; '));
+        }
+        if (replacementCue) {
+            lines.push('Replacement Skill Cue: ' + replacementCue + (teachingCue ? ' (' + teachingCue + ')' : ''));
+        }
+        if (reinforcerCue) {
+            lines.push('Positive Reinforcement: ' + reinforcerCue);
+        }
+        if (responseCue) {
+            lines.push('Calm Adult Response: ' + responseCue);
+        }
+        return {
+            version: 1,
+            source: 'behavior-lens-deidentified',
+            antecedentSupports: antecedentSupports,
+            replacementCue: replacementCue,
+            teachingCue: teachingCue,
+            reinforcerCue: reinforcerCue,
+            responseCue: responseCue,
+            summaryText: lines.join('\n'),
+            generatedAt: new Date().toISOString()
+        };
+    }
+
+    // Clinical-to-clinical transfer payload for SensitiveWorkspace.transfer('report-writer', payload).
+    // Uses [Student] placeholder and strips private labels/names before generating report chunks.
+    function buildReportWriterBehaviorTransfer(bipDocument, stats, namesToStrip) {
+        var doc = normalizeBipDocument(bipDocument);
+        var strip = function (val) { return stripIdentifiersForHandoff(val, namesToStrip); };
+        var st = stats && typeof stats === 'object' ? stats : {};
+        var factChunks = [];
+        var addChunk = function (field, value) {
+            var v = strip(value);
+            if (!v) return;
+            factChunks.push({
+                id: 'bl-chunk-' + stableHash(field + '|' + v),
+                type: 'background',
+                source: 'BehaviorLens (FBA/BIP)',
+                field: field,
+                value: v
+            });
+        };
+        if (doc.targetBehaviors.length) addChunk('Target Behaviors', doc.targetBehaviors.join('; '));
+        if (doc.hypothesis.functionLabel) {
+            addChunk('Hypothesized Function', doc.hypothesis.functionLabel + (doc.hypothesis.teamConfirmed ? ' (Team confirmed)' : ' (Draft)'));
+        }
+        if (doc.hypothesis.antecedent || doc.hypothesis.consequence) {
+            addChunk('ABC Pattern', ['Trigger: ' + (doc.hypothesis.antecedent || 'Not specified'), 'Maintaining consequence: ' + (doc.hypothesis.consequence || 'Not specified')].join(' | '));
+        }
+        if (doc.replacementBehavior.skill) addChunk('Replacement Behavior', doc.replacementBehavior.skill + (doc.replacementBehavior.teachingPlan ? ' — ' + doc.replacementBehavior.teachingPlan : ''));
+        if (doc.antecedentStrategies.length) addChunk('Antecedent Accommodations', doc.antecedentStrategies.join('; '));
+        if (doc.reinforcementPlan.reinforcers) addChunk('Reinforcement Plan', doc.reinforcementPlan.reinforcers + (doc.reinforcementPlan.schedule ? ' (' + doc.reinforcementPlan.schedule + ')' : ''));
+        if (doc.goals.length) addChunk('Behavior Goals', doc.goals.map(function (g) { return g.text; }).join('; '));
+        if (st.abcCount > 0 || st.dbrCount > 0) {
+            addChunk('Progress Data Summary', [
+                st.abcCount > 0 ? st.abcCount + ' ABC observations' : '',
+                st.obsCount > 0 ? st.obsCount + ' timed observation sessions' : '',
+                st.dbrCount > 0 ? st.dbrCount + ' Direct Behavior Ratings (mean ' + st.dbrMean + '/10)' : ''
+            ].filter(Boolean).join('; '));
+        }
+
+        var secLines = ['Behavioral Assessment & Support Plan Summary (De-identified Draft)'];
+        if (doc.targetBehaviors.length) secLines.push('Target Behavior(s): ' + strip(doc.targetBehaviors.join('; ')) + '.');
+        if (doc.hypothesis.functionLabel) {
+            secLines.push('Hypothesized Function: ' + strip(doc.hypothesis.functionLabel) + (doc.hypothesis.teamConfirmed ? ' (confirmed by school team).' : ' (draft pending team review).'));
+        }
+        if (doc.replacementBehavior.skill) {
+            secLines.push('Replacement Skill: [Student] is being taught to ' + strip(doc.replacementBehavior.skill) + (doc.replacementBehavior.teachingPlan ? ' via ' + strip(doc.replacementBehavior.teachingPlan) : '') + '.');
+        }
+        if (doc.antecedentStrategies.length) {
+            secLines.push('Classroom Prevention & Antecedent Supports: ' + strip(doc.antecedentStrategies.join('; ')) + '.');
+        }
+        if (doc.reinforcementPlan.reinforcers) {
+            secLines.push('Reinforcement Plan: ' + strip(doc.reinforcementPlan.reinforcers) + (doc.reinforcementPlan.schedule ? ' (' + strip(doc.reinforcementPlan.schedule) + ')' : '') + '.');
+        }
+        if (doc.goals.length) {
+            secLines.push('Behavioral Goals: ' + strip(doc.goals.map(function (g) { return g.text; }).join('; ')) + '.');
+        }
+        if (doc.reviewDate) {
+            secLines.push('Planned Review Date: ' + doc.reviewDate + '.');
+        }
+
+        return {
+            version: 1,
+            source: 'behavior-lens',
+            targetSectionName: 'Behavioral Assessment & Support Plan',
+            factChunks: factChunks,
+            prePopulatedSection: secLines.join('\n\n'),
+            summary: {
+                status: doc.status,
+                abcCount: Number(st.abcCount) || 0,
+                obsCount: Number(st.obsCount) || 0,
+                dbrCount: Number(st.dbrCount) || 0
+            },
+            generatedAt: new Date().toISOString()
+        };
+    }
+
     window.AlloModules.BehaviorLensWorkspace = Object.freeze({
+        stripIdentifiersForHandoff: stripIdentifiersForHandoff,
+        buildClassroomAccommodationsPreset: buildClassroomAccommodationsPreset,
+        buildReportWriterBehaviorTransfer: buildReportWriterBehaviorTransfer,
+        emptyBipDocument: emptyBipDocument,
+        normalizeBipDocument: normalizeBipDocument,
+        mergeBipDocumentPatch: mergeBipDocumentPatch,
+        buildCanonicalBipDocument: buildCanonicalBipDocument,
+        normalizeDbrRatings: normalizeDbrRatings,
+        summarizeDbrSeries: summarizeDbrSeries,
+        normalizeFbaInterviews: normalizeFbaInterviews,
         createHydrationGuard: createHydrationGuard,
         emptyStudentProfile: emptyStudentProfile,
         normalizeWorkspace: normalizeWorkspace,

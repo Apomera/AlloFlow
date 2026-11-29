@@ -11,6 +11,19 @@
   var React = window.React;
   if (!React) { console.error('[StudyTimerModal] React not found on window'); return; }
 
+function _ensureStudyTimerModalA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-study-timer-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-study-timer-a11y-css";
+  style.textContent = [
+    '[data-study-timer-modal="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-study-timer-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-study-timer-modal="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-study-timer-modal="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-study-timer-modal="true"], [data-study-timer-modal="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join("\n");
+  document.head.appendChild(style);
+}
 function StudyTimerModal(props) {
   const noop = () => null;
   const _w = typeof window !== "undefined" ? window : {};
@@ -62,6 +75,7 @@ function StudyTimerModal(props) {
   };
   const dialogRef = React.useRef(null);
   React.useEffect(() => {
+    _ensureStudyTimerModalA11yCss();
     const dialog = dialogRef.current;
     if (!dialog) return void 0;
     const previousFocus = document.activeElement;
@@ -113,6 +127,7 @@ function StudyTimerModal(props) {
         safeClose();
         return;
       }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key !== "Tab") return;
       const focusable = getFocusable();
       if (!focusable.length) {
@@ -209,6 +224,7 @@ function StudyTimerModal(props) {
     "div",
     {
       ref: studyTimerRef,
+      "data-study-timer-modal": "true",
       role: "presentation",
       className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-300 motion-reduce:animate-none",
       onClick: safeClose
@@ -295,7 +311,7 @@ function StudyTimerModal(props) {
           value: customTimerMinutes ?? "",
           onChange: (e) => safeSetCustomMins(e.target.value),
           onKeyDown: (e) => {
-            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229) return;
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
             if (e.key !== "Enter" || isStudyTimerRunning || !customTimerMinutes) return;
             e.preventDefault();
             applyCustomMinutes();

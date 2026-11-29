@@ -80,8 +80,55 @@ module.exports = {
       return { text: String(text), audio: clip };
     });
     if (missing.length) return { missing: missing };
-    return { item: { target: answer, type: task.type === 'deletion' ? 'deletion' : 'substitution', instructionText: String(task.instruction),
-      instruction: instruction, wordAudio: wordAudio, choices: choices, answerAudio: [answerAudio] } };
+    var phonemes = (Array.isArray(w.phonemes) ? w.phonemes : []).map(function (p) { return env.label(p); }).filter(Boolean);
+    var phonemeClips = phonemes.map(function (lbl) { return env.phonemeClip(lbl) || null; });
+    var answerEntry = core && typeof core.dictionarySounds === 'function' ? core.dictionarySounds(answer) : null;
+    var targetPhonemes = answerEntry && Array.isArray(answerEntry.sounds) ? answerEntry.sounds.slice() : [];
+    var changeIndex = 0;
+    for (var ci = 0; ci < phonemes.length; ci++) {
+      if (targetPhonemes[ci] !== phonemes[ci]) { changeIndex = ci; break; }
+    }
+    var outItem = { target: answer, type: task.type === 'deletion' ? 'deletion' : 'substitution', instructionText: String(task.instruction),
+      instruction: instruction, wordAudio: wordAudio, choices: choices, answerAudio: [answerAudio],
+      phonemes: phonemes, changeIndex: changeIndex };
+    if (targetPhonemes.length) outItem.targetPhonemes = targetPhonemes;
+    if (phonemeClips.some(Boolean)) outItem.phonemeClips = phonemeClips;
+    return { item: outItem };
+  },
+  helpSteps: function (item, ctx) {
+    var timings = (ctx && ctx.timings) || { slowRate: 0.7, slowFallbackGapMs: 250, modelBoxGapMs: 380 };
+    var phonemes = Array.isArray(item.phonemes) ? item.phonemes : [];
+    var targetPhonemes = Array.isArray(item.targetPhonemes) ? item.targetPhonemes : [];
+    var clips = (Array.isArray(item.phonemeClips) ? item.phonemeClips : []).filter(Boolean);
+    var changeIdx = Number.isInteger(item.changeIndex) && item.changeIndex >= 0 && item.changeIndex < phonemes.length ? item.changeIndex : 0;
+    var choices = Array.isArray(item.choices) ? item.choices : [];
+    var targetLow = String(item.target || '').toLowerCase();
+    var rightIdx = -1;
+    for (var i = 0; i < choices.length; i++) {
+      if (String(choices[i] && choices[i].text || '').toLowerCase() === targetLow) { rightIdx = i; break; }
+    }
+    var wrongIdx = ctx && typeof ctx.closestWrongIndex === 'function' ? ctx.closestWrongIndex(choices, item.target) : -1;
+    if (wrongIdx < 0) { for (var j = 0; j < choices.length; j++) if (j !== rightIdx) { wrongIdx = j; break; } }
+    var keepChoices = rightIdx >= 0 && wrongIdx >= 0 ? [rightIdx, wrongIdx].sort(function (a, b) { return a - b; }) : null;
+    var newWordClip = Array.isArray(item.answerAudio) ? item.answerAudio[0] : null;
+    return [
+      { id: 'again', label: 'Listen again', announce: 'Listen again', audio: (item.instruction || []).slice(), gapMs: 120 },
+      { id: 'slower', label: 'Slower', announce: 'Slower',
+        audio: item.wordAudio ? [item.wordAudio] : (item.instruction || []).slice(),
+        rate: timings.slowRate || 0.7, fallbackAudio: clips.slice(), fallbackGapMs: timings.slowFallbackGapMs || 250 },
+      { id: 'cue', label: 'Here is the first sound', announce: 'Here is the first sound',
+        audio: (item.phonemeClips && item.phonemeClips[changeIdx]) ? [item.phonemeClips[changeIdx]] : (item.wordAudio ? [item.wordAudio] : []),
+        boxes: phonemes.map(function (p, idx) { return { index: idx, lit: idx === changeIdx, filled: idx === changeIdx, label: idx === changeIdx ? p : '', clip: (item.phonemeClips && item.phonemeClips[idx]) || null }; }),
+        keepChoices: keepChoices },
+      { id: 'model', label: 'Watch and listen', announce: 'Watch and listen',
+        audio: clips.slice().concat(newWordClip ? [newWordClip] : []), gapMs: timings.modelBoxGapMs || 380,
+        boxes: phonemes.map(function (p, idx) {
+          return { index: idx, lit: true, filled: true, swapped: idx === changeIdx, label: p,
+            nextLabel: idx === changeIdx ? (item.type === 'deletion' ? '' : (targetPhonemes[idx] || '')) : p,
+            clip: (item.phonemeClips && item.phonemeClips[idx]) || null };
+        }),
+        swap: { index: changeIdx, type: item.type || 'substitution' }, clearAfter: true },
+    ];
   },
   render: function (item, ctx) {
     var doc = ctx.root.ownerDocument;
@@ -94,7 +141,10 @@ module.exports = {
       if (timer != null) { try { win.clearTimeout(timer); } catch (_) {} timer = null; }
     };
     var mark = function (index) {
-      cards.forEach(function (c, i) { c.box.style.outline = i === index ? '4px solid var(--accent)' : ''; c.box.style.outlineOffset = i === index ? '2px' : ''; });
+      cards.forEach(function (c, i) {
+        if (i === index) c.box.setAttribute('data-hearing', String(i + 1));
+        else c.box.removeAttribute('data-hearing');
+      });
     };
     var onDocStop = function (e) {
       if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
@@ -150,7 +200,13 @@ module.exports = {
             correctText: ctx.L.manipulation_correct,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.manipulation_missed, { word: item.target }) : ctx.L.manipulation_missed_no_letters,
           });
-          if (outcome !== 'correct') { box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true'); }
+          if (outcome !== 'correct') {
+            box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && !ctx.noFocus) {
+              var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
+              if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
+            }
+          }
         } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.manipulation_option_n, { n: n })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       cards.push({ box: box, choose: choose, right: right });

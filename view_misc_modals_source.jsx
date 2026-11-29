@@ -461,7 +461,21 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
 }
 
 // ── UDLGuideModal (UDL Guide Modal) — gate: showUDLGuide ──
+function _ensureMiscModalsA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-misc-modals-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-misc-modals-a11y-css';
+  style.textContent =
+    '[data-misc-modal="true"] button,[data-misc-modal="true"] a,[data-misc-modal="true"] summary,[data-misc-modal="true"] [role="menuitem"],[data-misc-modal="true"] [role="button"],[data-misc-modal="true"] input,[data-misc-modal="true"] select,[data-misc-modal="true"] textarea{touch-action:manipulation}' +
+    '[data-misc-modal="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-misc-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-misc-modal="true"],[data-misc-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 function UDLGuideModal(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureMiscModalsA11yCss(); }, []);
   // The Talk control reflects the live voice-loop state.
   const [chatMenuOpen, setChatMenuOpen] = React.useState(false);
   const [voicePaused, setVoicePaused] = React.useState(false);
@@ -648,7 +662,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
       const previousFocus = typeof document !== 'undefined' ? document.activeElement : null;
       const onKey = (ev) => {
           if (ev.key !== 'Escape') return;
-          if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229) return;
+          if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
           // Let the overflow menu, preview overlay, and any active modal dialog consume Escape first;
           // one press should close one layer, not the whole conversation.
           if (ev.defaultPrevented) return;
@@ -732,7 +746,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
   if (!(showUDLGuide)) return null;
   if (isCollapsed) {
       return (
-        <div ref={guideRef} role="dialog" aria-labelledby="udl-guide-title-collapsed"
+        <div ref={guideRef} role="dialog" aria-labelledby="udl-guide-title-collapsed" data-misc-modal="true"
           style={{ zIndex: showStemLab ? 10490 : undefined, bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} className={`allo-docsuite fixed z-[100] right-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`}>
           <div className={`px-3 py-2 flex items-center gap-2 ${chatStyles.header}`}>
               <HelpCircle size={16} aria-hidden="true" />
@@ -763,7 +777,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
       );
   }
   return (
-        <div ref={guideRef} role="dialog" aria-labelledby="udl-guide-title"
+        <div ref={guideRef} role="dialog" aria-labelledby="udl-guide-title" data-misc-modal="true"
           style={{ zIndex: showStemLab ? 10490 : undefined, maxWidth: isUDLGuideExpanded ? undefined : 'calc(100vw - 2rem)', bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} className={`allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-hidden transition-all ${isUDLGuideExpanded ? 'inset-4 top-24' : 'top-24 right-4 w-96'} ${isSpotlightMode ? 'opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto' : 'opacity-100'} ${chatStyles.container}`}>
           <div className={`p-4 flex justify-between items-center shrink-0 ${chatStyles.header}`}>
             {/* A real heading, not a bold div: it names the dialog (4.1.2) and
@@ -847,6 +861,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                             // arrow keys; without this, Tab was the only way through and
                             // it walked straight out of the menu into the panel behind.
                             onKeyDown={(ev) => {
+                                if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
                                 if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp' && ev.key !== 'Home' && ev.key !== 'End') return;
                                 ev.preventDefault();
                                 const items = Array.from(ev.currentTarget.querySelectorAll('[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])'));
@@ -2075,6 +2090,7 @@ function AIBackendModal(props) { if (props && typeof props.t === 'function') _al
   return <AIBackendModalBody {...props} />;
 }
 function AIBackendModalBody(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureMiscModalsA11yCss(); }, []);
   const {
     _isCanvasEnv, ai,
     setShowAIBackendModal, showAIBackendModal, t,
@@ -2713,7 +2729,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                   autoComplete={configured ? 'current-password' : 'new-password'}
                   value={keyLockCode}
                   onChange={(e) => setKeyLockCode(e.target.value)}
-                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && !keyLockBusy && keyLockCode) { e.preventDefault(); save(); } }}
+                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !keyLockBusy && keyLockCode) { e.preventDefault(); save(); } }}
                   className="min-h-11 flex-1 rounded-xl border-2 border-amber-300 bg-white p-2 text-sm text-slate-800"
               />
               <button type="button" disabled={keyLockBusy || !keyLockCode} onClick={save} className="min-h-11 rounded-xl bg-amber-800 px-3 py-2 text-xs font-bold text-white hover:bg-amber-900 disabled:opacity-60">
@@ -2729,6 +2745,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
     <div>
         {!isStudentAiSetup && renderTeacherKeyTermsNotice()}
         <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">{labelText || t('ai_backend.api_key_label') || 'API Key'} <span className="normal-case font-normal text-slate-600">{hintText || t('ai_backend.api_key_hint') || '(cloud providers only)'}</span></label>
+        <p data-personal-key-notice className="mb-2 text-xs leading-relaxed text-slate-700">{t('ai_backend.personal_key_notice') || "Your key is for your own use. Students should use AI through your school's Gemini, with your district's approval."}</p>
         <input
             data-help-key="ai_backend_api_key_input"
             id="ai-backend-apikey" aria-label={t('ai_backend.api_key_aria') || 'Custom AI backend API key'}
@@ -3029,7 +3046,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
           aiBackendBackdropDownRef.current = null;
           if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
         }}>
-        <div ref={aiBackendDialogRef} data-help-key="ai_backend_modal_panel" data-student-ai-blocked="true" className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-title" tabIndex={-1} onKeyDown={handleAIBackendDialogKeyDown} onClick={e => e.stopPropagation()}>
+        <div ref={aiBackendDialogRef} data-help-key="ai_backend_modal_panel" data-student-ai-blocked="true" data-misc-modal="true" className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-title" tabIndex={-1} onKeyDown={handleAIBackendDialogKeyDown} onClick={e => e.stopPropagation()}>
           <button type="button" onClick={() => setShowAIBackendModal(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
           <div className="flex items-center gap-2 mb-4 text-violet-900">
             <div className="bg-violet-100 p-2 rounded-full" aria-hidden="true"><Unplug size={20} className="text-violet-600" aria-hidden="true"/></div>
@@ -3056,7 +3073,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
             aiBackendBackdropDownRef.current = null;
             if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
           }}>
-          <div ref={aiBackendDialogRef} data-help-key="ai_backend_modal_panel" data-student-ai-setup="false" className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-title" tabIndex={-1} onKeyDown={handleAIBackendDialogKeyDown} onClick={e => e.stopPropagation()}>
+          <div ref={aiBackendDialogRef} data-help-key="ai_backend_modal_panel" data-student-ai-setup="false" data-misc-modal="true" className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-title" tabIndex={-1} onKeyDown={handleAIBackendDialogKeyDown} onClick={e => e.stopPropagation()}>
             <button type="button" onClick={() => setShowAIBackendModal(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10" aria-label={t('common.close') || "Close"}><X size={20} aria-hidden="true"/></button>
             <div className="flex items-center gap-2 mb-4 text-violet-900">
                 <div className="bg-violet-100 p-2 rounded-full" aria-hidden="true"><Unplug size={20} className="text-violet-600" aria-hidden="true"/></div>
@@ -3070,7 +3087,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                 autoComplete="current-password"
                 value={keyLockCode}
                 onChange={(e) => setKeyLockCode(e.target.value)}
-                onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && !keyLockBusy && keyLockCode) { e.preventDefault(); unlock(); } }}
+                onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !keyLockBusy && keyLockCode) { e.preventDefault(); unlock(); } }}
                 className="min-h-11 w-full p-2.5 border-2 border-slate-200 rounded-xl focus:border-violet-500 focus:ring-4 focus:ring-violet-500/20 outline-none text-sm font-medium text-slate-700"
             />
             {keyLockMessage && <p role="status" className="mt-2 text-xs font-bold text-rose-800">{keyLockMessage}</p>}
@@ -3134,7 +3151,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
             aiBackendBackdropDownRef.current = null;
             if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
           }}>
-          <div ref={aiBackendDialogRef} data-help-key="ai_backend_modal_panel" data-student-ai-setup={isStudentAiSetup ? 'true' : 'false'} className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-title" tabIndex={-1} onKeyDown={handleAIBackendDialogKeyDown} onClick={e => e.stopPropagation()}>
+          <div ref={aiBackendDialogRef} data-help-key="ai_backend_modal_panel" data-student-ai-setup={isStudentAiSetup ? 'true' : 'false'} data-misc-modal="true" className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-title" tabIndex={-1} onKeyDown={handleAIBackendDialogKeyDown} onClick={e => e.stopPropagation()}>
             {isStudentAiSetup && <style>{`
               [data-student-ai-setup="true"] #ai-backend-engine-strip,
               [data-student-ai-setup="true"] #ai-backend-sdturbo-strip,
@@ -3598,6 +3615,10 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                      AFTER an error is captured, but a stuck read-aloud rarely throws;
                      opening from here reaches the errors log AND the read-aloud/TTS
                      trace tab with zero captured errors. */}
+                {(() => {
+                  var repCheck = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.ErrorReporter;
+                  if (repCheck && typeof repCheck.canReport === 'function' && !repCheck.canReport()) return null;
+                  return (
                 <div id="ai-backend-diagnostics-section" className="border-t border-slate-100 pt-4">
                     <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">{t('canvas_settings.diagnostics_label') || 'Diagnostics & Logs'}</label>
                     <p className="text-xs text-slate-700 mb-2">{t('canvas_settings.diagnostics_hint') || 'View captured errors and the read-aloud (text-to-speech) activity trace — useful when audio stalls without a visible error.'}</p>
@@ -3614,6 +3635,8 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                         <span aria-hidden="true">🩺 </span>{t('canvas_settings.diagnostics_btn') || 'Open error & read-aloud log'}
                     </button>
                 </div>
+                  );
+                })()}
 
                 {/* ─── Active Config Summary ─── */}
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">

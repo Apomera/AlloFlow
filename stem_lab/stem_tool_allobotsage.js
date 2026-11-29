@@ -77,7 +77,28 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     if (typeof window.__alloIsGlobalMuted === 'function') {
       try { fnMuted = !!window.__alloIsGlobalMuted(); } catch (_) { fnMuted = false; }
     }
-    return fnMuted || !!window._alloGlobalMute;
+    return fnMuted || !!(window._alloGlobalMute || window.__alloGlobalMuted === true);
+  }
+  var _absMountState = { seq: 0, mounted: true, hasMountedDom: false, node: null };
+  function _absRootRef(node) {
+    if (node) {
+      if (_absMountState.node !== node || !_absMountState.mounted) {
+        _absMountState.seq += 1;
+      }
+      _absMountState.node = node;
+      _absMountState.hasMountedDom = true;
+      _absMountState.mounted = true;
+    } else {
+      _absMountState.seq += 1;
+      _absMountState.mounted = false;
+      _absMountState.node = null;
+    }
+  }
+  function _isAbsMounted(reqSeq, reqNode) {
+    if (reqNode && reqNode.isConnected === false) return false;
+    if (typeof reqSeq === 'number' && _absMountState.seq !== reqSeq) return false;
+    if (!_absMountState.hasMountedDom) return true;
+    return !!_absMountState.mounted;
   }
   function getAC() { if (isGloballyMuted()) return null; if (!_absAC) { try { _absAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_absAC && _absAC.state === 'suspended') { try { _absAC.resume(); } catch(e) {} } return _absAC; }
   function absTone(f, d, t, v) { if (isGloballyMuted()) return; var ac = getAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = t||'sine'; o.frequency.value = f; g.gain.setValueAtTime(v||0.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
@@ -1476,7 +1497,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       'Do NOT wrap in markdown. Do NOT add commentary. Output ONLY the JSON array now:'
     ].join('\n');
 
-    return callGemini(prompt, true).then(function(result) {
+    var rawReq;
+    try {
+      rawReq = callGemini(prompt, true);
+    } catch (syncErr) {
+      return Promise.resolve([]);
+    }
+    return Promise.resolve(rawReq).then(function(result) {
       var raw = typeof result === 'string' ? result : (result && result.text ? result.text : String(result || ''));
       // Strip code fences if Gemini wrapped the array.
       raw = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
@@ -2916,6 +2943,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var onHostInk = isContrast ? ' text-white' : '';
       var React = (ctx && ctx.React) || (typeof window !== 'undefined' && window.React);
       if (!React) return null;
+      var _absOut = (function() {
       var h = React.createElement;
       var toolData = (ctx.toolData && typeof ctx.toolData === 'object' && !Array.isArray(ctx.toolData)) ? ctx.toolData : {};
       var addToast = ctx.addToast || function() {};
@@ -2926,8 +2954,16 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var callTTS = typeof ctx.callTTS === 'function' ? ctx.callTTS : null;
       var aiOn = (function() {
         if (ctx.aiAvailable === false || ctx.aiHintsEnabled === false || typeof callGemini !== 'function' || callGemini._alloQrBlocked) return false;
-        if (typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true)) return false;
-        try { if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && window.__alloAiUsable('text', callGemini) === false) return false; } catch (_) {}
+        if (typeof window !== 'undefined' && (window.__alloStudentAiDisabled || window.__alloAiSecretsLocked)) return false;
+        if (typeof window !== 'undefined' && typeof window.__alloAiUsable !== 'undefined') {
+          var hostUsable = false;
+          try {
+            hostUsable = typeof window.__alloAiUsable === 'function'
+              ? !!window.__alloAiUsable('text', callGemini)
+              : !!window.__alloAiUsable;
+          } catch (_) { hostUsable = false; }
+          if (!hostUsable) return false;
+        }
         return true;
       })();
 
@@ -4446,7 +4482,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           .replace('{count}', String(promises.length)),
                         'info'
                       );
+                      var reqSeq = _absMountState.seq;
+                      var reqNode = _absMountState.node;
                       Promise.all(promises).then(function(results) {
+                        if (!_isAbsMounted(reqSeq, reqNode)) return;
                         var addedCount = 0;
                         var emptyIds = [];
                         results.forEach(function(r) {
@@ -4479,6 +4518,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           );
                         }
                       }).catch(function(err) {
+                        if (!_isAbsMounted(reqSeq, reqNode)) return;
                         console.warn('[AlloBotSage] Pre-load AI questions failed:', err);
                         updateSageAtomic(function(cur) {
                           var freshFlight = Object.assign({}, safeObj(cur._aiInFlight));
@@ -4540,7 +4580,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       var inFlightLocal = Object.assign({}, aiInFlightMap);
                       inFlightLocal[spellId] = true;
                       updKey('_aiInFlight', inFlightLocal);
+                      var reqSeq = _absMountState.seq;
+                      var reqNode = _absMountState.node;
                       aiGenerateChallenges(s, callGemini, toolData).then(function(qs) {
+                        if (!_isAbsMounted(reqSeq, reqNode)) return;
                         updateSageAtomic(function(cur) {
                           var freshCache = Object.assign({}, safeObj(cur.aiChallengeCache));
                           var freshFlight = Object.assign({}, safeObj(cur._aiInFlight));
@@ -4557,6 +4600,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           );
                         }
                       }).catch(function(err) {
+                        if (!_isAbsMounted(reqSeq, reqNode)) return;
                         console.warn('[AlloBotSage] Reroll failed for ' + spellId + ':', err);
                         updateSageAtomic(function(cur) {
                           var freshFlight = Object.assign({}, safeObj(cur._aiInFlight));
@@ -5029,7 +5073,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               var inFlight = Object.assign({}, aiInFlightMap);
               inFlight[spellId] = true;
               updKey('_aiInFlight', inFlight);
+              var reqSeq = _absMountState.seq;
+              var reqNode = _absMountState.node;
               aiGenerateChallenges(s, callGemini, toolData).then(function(qs) {
+                if (!_isAbsMounted(reqSeq, reqNode)) return;
                 updateSageAtomic(function(cur) {
                   var freshCache = Object.assign({}, safeObj(cur.aiChallengeCache));
                   var freshFlight = Object.assign({}, safeObj(cur._aiInFlight));
@@ -5041,6 +5088,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   return { _aiInFlight: freshFlight };
                 });
               }).catch(function(err) {
+                if (!_isAbsMounted(reqSeq, reqNode)) return;
                 console.warn('[AlloBotSage] Background AI generation failed for ' + spellId + ':', err);
                 updateSageAtomic(function(cur) {
                   var freshFlight = Object.assign({}, safeObj(cur._aiInFlight));
@@ -6221,7 +6269,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 .replace('{name}', sp.name),
               'info'
             );
+            var reqSeq = _absMountState.seq;
+            var reqNode = _absMountState.node;
             aiGenerateChallenges(sp, callGemini, toolData).then(function(qs) {
+              if (!_isAbsMounted(reqSeq, reqNode)) return;
               if (qs.length > 0) {
                 updateSageAtomic(function(cur) {
                   var freshCache = Object.assign({}, safeObj(cur.aiChallengeCache));
@@ -6264,6 +6315,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 );
               }
             }).catch(function() {
+              if (!_isAbsMounted(reqSeq, reqNode)) return;
               var offQs2 = ALLOBOTSAGE_ENGINE.generateOfflineSpellQuestions(sp, safeNum(offlineSeeds[sp.id], 0) + 1, getMergedBank(sp, aiChallengeCache, {}).map(function(x) { return x.prompt; }));
               updateSageAtomic(function(cur) {
                 var freshFlight = Object.assign({}, safeObj(cur._aiInFlight));
@@ -7012,6 +7064,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
       // Fallback
       return h('div', { className: 'text-center p-6 text-slate-600 text-sm' }, t('stem.allobotsage.loading_allobot_sage', 'Loading AlloBot Sage...'));
+      })();
+      return (_absOut && typeof React.isValidElement === 'function' && React.isValidElement(_absOut))
+        ? React.cloneElement(_absOut, { ref: _absRootRef })
+        : _absOut;
     }
   });
 

@@ -14764,12 +14764,61 @@
       var ok = pr4Download(repPrintable(paperRef.current), title, 'my-reef-report.html', printT);
       setResult(function (p) { return { status: ok ? 'saved' : 'dlerror', n: p.n + 1 }; });
     }
+    function buildReportText() {
+      var lines = [
+        title + ' — Coral Reef Survey Lab',
+        'Species identified: ' + species.found + ' of ' + species.total,
+        'Saved transects: ' + surveys.log.length + ' across ' + surveys.reefs.length + (surveys.reefs.length === 1 ? ' reef' : ' reefs'),
+        'Predictions tested: ' + (model.items.filter(function (it) { return it.ran && !it.lost; }).length + labs.heat.runs.length + (labs.seaweed && labs.seaweed.ran ? 1 : 0) + (labs.build && labs.build.ran ? 1 : 0) + extra.length)
+      ];
+      if (fieldNotes.length) {
+        lines.push('', 'FIELD NOTES:');
+        fieldNotes.forEach(function (n) { lines.push('- ' + spName(n.id) + ': ' + n.text); });
+      }
+      if (claim && claim.reasoning) lines.push('', 'REASONING:', claim.reasoning);
+      if (mine && mine.questions && mine.questions.trim()) lines.push('', 'QUESTIONS:', mine.questions.trim());
+      return lines.join('\n');
+    }
+    function listenIt() {
+      var clean = buildReportText().replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      try {
+        if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+          setResult(function (p) { return { status: 'muted', n: p.n + 1 }; });
+          return;
+        }
+      } catch (_) {}
+      if (env && env.ctx && typeof env.ctx.handleSpeak === 'function') {
+        try { env.ctx.handleSpeak(clean); return; } catch (_) {}
+      }
+      try {
+        if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+          window.AlloSpeechPlayer.speak(clean);
+          return;
+        }
+      } catch (_) {}
+      try {
+        if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+        }
+      } catch (_) {}
+    }
+    function copyIt() {
+      var text = buildReportText();
+      Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text))
+        .then(function () { setResult(function (p) { return { status: 'copied', n: p.n + 1 }; }); })
+        .catch(function () { setResult(function (p) { return { status: 'copyerror', n: p.n + 1 }; }); });
+    }
     var msgs = {
       window: __alloT('stem.coralreef.rep_st_window', 'Your report opened in a new tab for printing. If no print dialog appears there, press Ctrl+P (Command+P on a Mac).'),
       inplace: __alloT('stem.coralreef.rep_st_inplace', 'The print dialog opened for your report.'),
       blocked: __alloT('stem.coralreef.rep_st_blocked', 'Printing is blocked here. Press "Save my report as a file", open the file, and print it from your browser.'),
       saved: __alloT('stem.coralreef.rep_st_saved', 'Your report file is downloading. Open it in your browser and print it.'),
-      dlerror: __alloT('stem.coralreef.rep_st_dlerror', 'Your report file could not be saved here. Try printing it from the web app instead.')
+      dlerror: __alloT('stem.coralreef.rep_st_dlerror', 'Your report file could not be saved here. Try printing it from the web app instead.'),
+      copied: __alloT('stem.coralreef.rep_st_copied', 'Your report summary was copied to the clipboard.'),
+      copyerror: __alloT('stem.coralreef.rep_st_copyerror', 'Could not copy here. Use "Save my report as a file" instead.'),
+      muted: __alloT('stem.coralreef.rep_st_muted', 'Audio is muted in the top bar.')
     };
 
     // Block 1: dives and practice.
@@ -15038,7 +15087,9 @@
                 h('input', { id: uid + '-date', className: 'rep-input', type: 'date', value: mine.date, 'data-rep-date': 'true', onChange: function (e) { setMine({ date: e.target.value }); } }))),
             h('div', { className: 'rep-actions' },
               h('button', { type: 'button', 'data-rep-print': 'true', 'aria-describedby': uid + '-help', style: btnStyle(P, true), onClick: printIt }, printLabel),
-              h('button', { type: 'button', 'data-rep-download': 'true', 'aria-describedby': uid + '-help', style: btnStyle(P, false), onClick: saveIt }, __alloT('stem.coralreef.rep_download', 'Save my report as a file'))),
+              h('button', { type: 'button', 'data-rep-download': 'true', 'aria-describedby': uid + '-help', style: btnStyle(P, false), onClick: saveIt }, __alloT('stem.coralreef.rep_download', 'Save my report as a file')),
+              h('button', { type: 'button', 'data-rep-listen': 'true', style: btnStyle(P, false), onClick: listenIt }, __alloT('stem.coralreef.rep_listen', '🔊 Listen')),
+              h('button', { type: 'button', 'data-rep-copy': 'true', style: btnStyle(P, false), onClick: copyIt }, __alloT('stem.coralreef.rep_copy', '📋 Copy summary'))),
             h('p', { id: uid + '-help', className: 'rep-help', style: { color: P.muted } }, __alloT('stem.coralreef.rep_help', 'Print opens your report in a new tab. If nothing opens (Gemini Canvas and some school setups block it), save it as a file, open the file, and print it from your browser.')),
             h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'data-rep-status': result.status, style: { margin: result.status === 'idle' ? 0 : '6px 0 0', fontWeight: 600, color: P.text } }, h('span', { key: result.n }, msgs[result.status] || ''))),
           h('div', { className: 'rep-only-print' },

@@ -92,7 +92,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
                     <span className="text-cyan-400 uppercase">{performanceLabel}</span>
                     <span className="text-white">{proficiency}/100 ({ratingLabel})</span>
                 </div>
-                <div role="progressbar" aria-label={performanceLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={proficiency} className="h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-700 relative">
+                <div role="progressbar" aria-label={performanceLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={proficiency} aria-valuetext={`${proficiency}/100 (${ratingLabel})`} className="h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-700 relative">
                     <div
                         className="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all duration-1000 ease-out motion-reduce:transition-none"
                         style={{ width: `${proficiency}%` }}
@@ -1679,7 +1679,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
         if (!open) return;
         const trapSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
         const onKeyDown = event => {
-            if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key === 'Escape') {
                 event.preventDefault();
                 closeDialog();
@@ -1936,6 +1936,7 @@ const InventoryGrid = React.memo(({ inventory, onSelect }) => {
               onMouseEnter={() => setDismissedTooltip(null)}
               onFocus={() => setDismissedTooltip(null)}
               onKeyDown={(event) => {
+                if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') {
                   event.stopPropagation();
                   setDismissedTooltip(idx);

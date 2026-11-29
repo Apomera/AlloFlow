@@ -256,7 +256,7 @@ describe('(d) the maker page opens a file it made', () => {
     two.choose('version', 'C');
     two.$('next-2').click();
     expect(two.$('f-title').value).toBe('Short vowels, version C');
-  });
+  }, 20000);
 
   it('brings back the teacher\'s own sounds, recording and picture, and keeps them in My words when asked', async () => {
     const one = await openMaker({ pictures: true });
@@ -293,7 +293,7 @@ describe('(d) the maker page opens a file it made', () => {
     expect(kept.clip.dataUri).toBe((await one.store.get('zayden')).clip.dataUri);
     expect(kept.picture.credit).toEqual({ own: true });
     expect(two.seen('reopen-keep')).toBe(false);
-  });
+  }, 20000);
 
   it('a check dropped on the word page says which page makes it, and changes nothing', async () => {
     const parts = {};

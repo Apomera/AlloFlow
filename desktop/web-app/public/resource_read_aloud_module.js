@@ -262,6 +262,7 @@
     return e(window.React.Fragment, null, e('button', { type: 'button', className: 'min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1', disabled: !spoken(props.text) || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function', onClick: () => {
       if (playing) { stop(); setPlaying(false); setPaused(false); return; }
       if (window.__alloMuted) return;
+      if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
       props.stopPlayback?.();
       window.dispatchEvent(new CustomEvent('alloflow:resource-read-aloud-start', { detail: id.current }));
       const utterance = new SpeechSynthesisUtterance(spoken(props.text).slice(0, 12000)); current.current = utterance;
@@ -423,7 +424,7 @@
               audio.onended = finish; audio.onerror = () => reject(new Error('Audio playback failed'));
               Promise.resolve(audio.play()).catch(reject);
             } else if (window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
-              if (window.__alloMuted) { finish(); return; }
+              if (window.__alloMuted || window._alloGlobalMute || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted())) { finish(); return; }
               const utterance = new SpeechSynthesisUtterance(segment.text); runtime.current.utterance = utterance;
               configureDeviceSpeech(utterance, segment.language, voiceSpeed, voiceVolume);
               utterance.onend = finish; utterance.onerror = reject;

@@ -100,9 +100,12 @@ describe('Vocabulary maker: a typed name is not turned into another word', () =>
 
 describe('Present: the Word Sounds maker hands over the title the teacher typed', () => {
   const source = read('packets-present-export.js');
+  // 2026-11-26 (Wave K): readWordSoundsMakerSaved now delegates to safeJsonParse + readLocalJson.
+  const helperSafe = sliceBetween(source, '  function safeJsonParse(raw) {', '\n  }\n', { file: 'packets-present-export.js' });
+  const helperRead = sliceBetween(source, '  function readLocalJson(key) {', '\n  }\n', { file: 'packets-present-export.js' });
   const body = sliceBetween(source, '  function readWordSoundsMakerSaved() {', '\n  }\n', { file: 'packets-present-export.js' });
   // eslint-disable-next-line no-new-func
-  const reader = (saved) => new Function('root', body + '\n  }\n  return readWordSoundsMakerSaved();')({ localStorage: { getItem: (key) => (key === 'alloflow-packets-maker/1' ? JSON.stringify(saved) : null) } });
+  const reader = (saved) => new Function('root', helperSafe + '\n  }\n' + helperRead + '\n  }\n' + body + '\n  }\n  return readWordSoundsMakerSaved();')({ localStorage: { getItem: (key) => (key === 'alloflow-packets-maker/1' ? JSON.stringify(saved) : null) } });
 
   it('uses the saved title, and the stand-in only when there is none', () => {
     expect(reader({ v: 1, title: '  Room 12 short a words ', words: ['Cat', 'sun'] })).// 2026-11-23: the hand-over also carries the maker's activities and its Letter Trace choice (added 11-22); the title rule is unchanged.

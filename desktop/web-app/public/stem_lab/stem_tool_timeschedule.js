@@ -317,18 +317,114 @@
   function timeChallengeSolvedCount(data) {
     return countKnownKeys(normalizeChallengeMap(data && data.solvedChallenges), TIME_CHALLENGE_IDS);
   }
+  function spokenTime(n, use24) {
+    n = norm(n);
+    if (n === 0) return use24 ? 'Midnight (00:00)' : 'Midnight (12:00 AM)';
+    if (n === 720) return use24 ? 'Noon (12:00)' : 'Noon (12:00 PM)';
+    var h24 = Math.floor(n / 60), m = n % 60;
+    var hr12 = h24 % 12 || 12;
+    var period = h24 < 12 ? 'AM' : 'PM';
+    var curTarget = h24 === 0 ? 'midnight' : (h24 === 12 ? 'noon' : (hr12 + ' ' + period));
+    var nextH24 = (h24 + 1) % 24;
+    var nextHr12 = nextH24 % 12 || 12;
+    var nextPeriod = nextH24 < 12 ? 'AM' : 'PM';
+    var nextTarget = nextH24 === 0 ? 'midnight' : (nextH24 === 12 ? 'noon' : (nextHr12 + ' ' + nextPeriod));
+    var phrase;
+    if (m === 0) phrase = hr12 + " o'clock " + period;
+    else if (m === 15) phrase = 'Quarter past ' + curTarget;
+    else if (m === 30) phrase = 'Half past ' + curTarget;
+    else if (m === 45) phrase = 'Quarter to ' + nextTarget;
+    else if (m === 5) phrase = 'Five past ' + curTarget;
+    else if (m === 10) phrase = 'Ten past ' + curTarget;
+    else if (m === 20) phrase = 'Twenty past ' + curTarget;
+    else if (m === 25) phrase = 'Twenty-five past ' + curTarget;
+    else if (m === 35) phrase = 'Twenty-five to ' + nextTarget;
+    else if (m === 40) phrase = 'Twenty to ' + nextTarget;
+    else if (m === 50) phrase = 'Ten to ' + nextTarget;
+    else if (m === 55) phrase = 'Five to ' + nextTarget;
+    else if (m < 30) phrase = m + (m === 1 ? ' minute past ' : ' minutes past ') + curTarget;
+    else phrase = (60 - m) + ((60 - m) === 1 ? ' minute to ' : ' minutes to ') + nextTarget;
+    return use24 ? phrase + ' (' + time24(n) + ')' : phrase;
+  }
+  var CUSTOM_EVENT_COLORS = ['#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899'];
+  var DEFAULT_CUSTOM_EVENTS = [
+    ['Morning routine', 450, 480, '#0ea5e9'],
+    ['Focus study', 510, 570, '#8b5cf6'],
+    ['Lunch break', 720, 765, '#f59e0b'],
+    ['Creative project', 840, 900, '#10b981']
+  ];
+  function sanitizeCustomEvents(list) {
+    if (!Array.isArray(list) || !list.length) {
+      return DEFAULT_CUSTOM_EVENTS.map(function (ev) { return ev.slice(); });
+    }
+    var cleaned = [];
+    for (var i = 0; i < list.length && cleaned.length < 12; i += 1) {
+      var ev = list[i];
+      if (!Array.isArray(ev) || ev.length < 3) continue;
+      var name = String(ev[0] || '').trim().slice(0, 48);
+      if (!name) continue;
+      var sMin = norm(ev[1]), eMin = norm(ev[2]);
+      var color = typeof ev[3] === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev[3])
+        ? ev[3] : CUSTOM_EVENT_COLORS[cleaned.length % CUSTOM_EVENT_COLORS.length];
+      cleaned.push([name, sMin, eMin, color]);
+    }
+    return cleaned.length ? cleaned : DEFAULT_CUSTOM_EVENTS.map(function (ev) { return ev.slice(); });
+  }
+  function buildStudySummary(data, activeSchedule, use24) {
+    data = (data && typeof data === 'object') ? data : {};
+    var clockMin = data.clockMinutes == null ? 505 : norm(data.clockMinutes);
+    var solvedChallenges = timeChallengeSolvedCount(data);
+    var safeScore = (data.score && typeof data.score === 'object') ? data.score : {};
+    var totalAttempts = Math.max(solvedChallenges, isFinite(Number(safeScore.total)) && Number(safeScore.total) > 0 ? Math.floor(Number(safeScore.total)) : 0);
+    var accuracy = totalAttempts ? Math.round((solvedChallenges / totalAttempts) * 100) : 0;
+    var scheduleSolved = scheduleSolvedCount(data);
+    var elapsedModels = elapsedModelCount(data);
+    var modesUsed = (data.modesUsed && typeof data.modesUsed === 'object') ? Object.keys(data.modesUsed).length : 0;
+    var sched = activeSchedule && Array.isArray(activeSchedule.events) && activeSchedule.events.length
+      ? activeSchedule : SCHEDULES.school;
+    var tl = scheduleTimeline(sched.events);
+    var span = tl.length ? tl[tl.length - 1].end - tl[0].start : 0;
+    var busy = tl.reduce(function (sum, item) { return sum + item.duration; }, 0);
+    var lines = [
+      'Time & Schedule Lab — Study Summary',
+      '===================================',
+      'Clock reading: ' + showTime(clockMin, use24) + ' (' + spokenTime(clockMin, false) + ')',
+      'Challenges solved: ' + solvedChallenges + '/' + CHALLENGES.length + (totalAttempts ? ' (' + accuracy + '% accuracy)' : ''),
+      'Best streak: ' + (data.bestStreak || 0),
+      'Schedule questions solved: ' + scheduleSolved + '/' + SCHEDULE_QUESTION_IDS.length,
+      'Elapsed-time models built: ' + Math.min(3, elapsedModels) + '/3',
+      'Modes explored: ' + Math.min(4, modesUsed) + '/4',
+      '',
+      'Active Schedule: ' + sched.label,
+      'Total span: ' + durationText(span) + ' | Scheduled: ' + durationText(busy) + ' | Free time: ' + durationText(Math.max(0, span - busy))
+    ];
+    tl.forEach(function (item, idx) {
+      var gap = idx < tl.length - 1 ? tl[idx + 1].start - item.end : null;
+      lines.push(
+        (idx + 1) + '. ' + item.event[0] + ': ' +
+        scheduleTimeLabel(item.start, use24) + ' - ' + scheduleTimeLabel(item.end, use24) +
+        ' (' + durationText(item.duration) + ')' +
+        (gap != null && gap > 0 ? ' [+' + durationText(gap) + ' free after]' : '')
+      );
+    });
+    return lines.join('\n');
+  }
 
   window.TimeSchedulePure = Object.freeze({
     norm: norm,
     time12: time12,
     time24: time24,
     showTime: showTime,
+    spokenTime: spokenTime,
     durationText: durationText,
     forwardDuration: forwardDuration,
     timeWithDay: timeWithDay,
     elapsedModelSignature: elapsedModelSignature,
     scheduleTimeline: scheduleTimeline,
     scheduleTimeLabel: scheduleTimeLabel,
+    sanitizeCustomEvents: sanitizeCustomEvents,
+    defaultCustomEvents: DEFAULT_CUSTOM_EVENTS,
+    buildStudySummary: buildStudySummary,
     parseInputTime: parseInputTime,
     parseTime: parseTime,
     parseDuration: parseDuration,
@@ -425,7 +521,7 @@
         '.time-schedule-lab--contrast [aria-selected="true"],.time-schedule-lab--contrast [aria-pressed="true"]{background:#000!important;color:#00ff00!important;border:2px solid #00ff00!important}',
         '.time-schedule-lab--contrast [role="progressbar"]{border:1px solid #ffff00!important;background:#000!important}',
         '.time-schedule-lab--contrast [role="progressbar"]>div{background:#00ff00!important}',
-        '.time-schedule-lab--contrast :focus-visible{outline:3px solid #00ff00!important;outline-offset:3px!important}',
+        '.time-schedule-lab--contrast :focus-visible{outline:3px solid #ff0!important;outline-offset:3px!important}',
         '.time-schedule-lab--contrast svg{background:#000!important;border:2px solid #ffff00;border-radius:12px}'
       ].join('');
       var announce = typeof ctx.announceToSR === 'function' ? ctx.announceToSR : function () {};
@@ -557,6 +653,73 @@
             style: { minHeight: 44 }, 'aria-pressed': use24, className: "px-3 py-1.5 rounded-md text-xs font-bold " +
               (use24 ? 'bg-white text-sky-800 shadow-sm' : 'text-slate-600') }, '24-hour')
         );
+      }
+      function stopSpeechEngines() {
+        try {
+          if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
+            window.AlloSpeechPlayer.stop();
+          }
+        } catch (_) {}
+        try {
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+            window.speechSynthesis.cancel();
+          }
+        } catch (_) {}
+      }
+      function speakText(text, key) {
+        var isStopping = d.speakingKey === key;
+        stopSpeechEngines();
+        if (isStopping) {
+          upd({ speakingKey: null });
+          announce(t('stem.timeschedule.speech_stopped', 'Read aloud stopped.'));
+          return;
+        }
+        if (typeof window !== 'undefined' && window.__alloGlobalMuted) {
+          upd({ speakingKey: null });
+          announce(t('stem.timeschedule.audio_muted', 'Audio is muted.'));
+          return;
+        }
+        var clearKey = function () {
+          upd(function (current) { return current.speakingKey === key ? { speakingKey: null } : {}; });
+        };
+        upd({ speakingKey: key });
+        try {
+          if (typeof ctx.handleSpeak === 'function') {
+            var res = ctx.handleSpeak(text, key);
+            if (res && typeof res.then === 'function') res.then(clearKey, clearKey);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            var playerRes = window.AlloSpeechPlayer.speak(text, { onEnd: clearKey });
+            if (playerRes && typeof playerRes.then === 'function') playerRes.then(clearKey, clearKey);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+            var utt = new window.SpeechSynthesisUtterance(text);
+            utt.onend = clearKey;
+            utt.onerror = clearKey;
+            window.speechSynthesis.speak(utt);
+            return;
+          }
+        } catch (_) {}
+        announce(text);
+        clearKey();
+      }
+      function listenButton(key, text, ariaLabel, darkSurface) {
+        var active = d.speakingKey === key;
+        var cls = darkSurface
+          ? (active ? 'bg-sky-500 border-sky-300 text-slate-950' : 'bg-slate-800 border-slate-600 text-cyan-200 hover:bg-slate-700')
+          : (active ? 'bg-sky-700 border-sky-700 text-white' : 'bg-white border-sky-300 text-sky-900 hover:bg-sky-50');
+        return h('button', {
+          type: 'button',
+          'data-ts-speak': key,
+          'aria-pressed': active,
+          'aria-label': active ? t('stem.timeschedule.stop_reading', 'Stop reading aloud') : ariaLabel,
+          style: { minHeight: 44 },
+          onClick: function () { speakText(text, key); },
+          className: 'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-black shrink-0 ' + cls
+        }, h('span', { 'aria-hidden': 'true' }, active ? '⏹' : '🔊'),
+          active ? t('stem.timeschedule.stop_btn', 'Stop') : t('stem.timeschedule.listen_btn', 'Listen'));
       }
       function analog(value, id, compact, hideTime) {
         value = norm(value);
@@ -705,6 +868,10 @@
                 h('p', { className: 'font-mono text-4xl sm:text-5xl font-black tracking-wider mt-2',
                   'aria-live': 'polite' }, showTime(clock, use24)),
                 h('p', { className: 'text-xs text-slate-300 mt-2' }, time12(clock) + ' = ' + time24(clock)),
+                h('div', { className: 'mt-2 flex flex-wrap items-center justify-center gap-2' },
+                  h('p', { 'data-ts-spoken-time': 'true', className: 'text-sm font-bold text-sky-200' }, spokenTime(clock, use24)),
+                  listenButton('clock', time12(clock) + ', ' + spokenTime(clock, false) + (use24 ? ', or ' + time24(clock) + ' in 24-hour time' : ''),
+                    t('stem.timeschedule.listen_clock_aria', 'Listen to clock time'), true)),
                 // 24-Hour Day Cycle Bar SVG showing exact position across the 24-hour solar cycle
                 (function () {
                   var pinX = 24 + (clock / DAY) * 352;
@@ -939,9 +1106,15 @@
                   (shownJumps.length ? ' = ' : '') + covered + t('stem.timeschedule.minutes', " minutes"))))));
       }
       function scheduleView() {
-        var events = schedule.events, timeline = scheduleTimeline(events);
+        var isCustomMode = d.scheduleMode === 'custom';
+        var customEvents = sanitizeCustomEvents(d.customScheduleEvents);
+        var activeSchedule = isCustomMode
+          ? { label: t('stem.timeschedule.my_day_schedule', 'My Day Schedule'), icon: '\uD83D\uDDD3\uFE0F', events: customEvents }
+          : schedule;
+        var events = activeSchedule.events, timeline = scheduleTimeline(events);
         var span = timeline[timeline.length - 1].end - timeline[0].start;
         var busy = timeline.reduce(function (sum, item) { return sum + item.duration; }, 0);
+        var presetTimeline = isCustomMode ? scheduleTimeline(schedule.events) : timeline;
         var feedback = d.scheduleFeedback;
         var stableFeedback = !!(feedback && typeof feedback.schedule === 'string' &&
           typeof feedback.questionId === 'string' && feedback.schedule && feedback.questionId);
@@ -953,13 +1126,62 @@
             ((feedback.schedule && feedback.schedule !== scheduleKey) || feedback.index !== sqIndex)) feedback = null;
         var solvedKey = scheduleKey + ':' + sq.id;
         var alreadySolved = !!normalizeScheduleSolvedMap(d.scheduleSolvedKeys)[solvedKey];
-        var focus = sq.id === 'event-duration' ? { start:timeline[1].start, end:timeline[1].end, rows:[1] }
-          : sq.id === 'between-events-gap' ? { start:timeline[1].end, end:timeline[2].start, rows:[1,2] }
-          : sq.id === 'event-start-24h' ? { start:timeline[3].start, end:timeline[3].start, rows:[3] }
-          : { start:timeline[0].start, end:timeline[timeline.length-1].end, rows:timeline.map(function(_,i){return i;}) };
-        var worked = d.scheduleWorkedKey === solvedKey || !!(feedback && feedback.ok);
+        var focus = isCustomMode
+          ? { start: timeline[0].start, end: timeline[timeline.length - 1].end, rows: [] }
+          : sq.id === 'event-duration' ? { start:presetTimeline[1].start, end:presetTimeline[1].end, rows:[1] }
+          : sq.id === 'between-events-gap' ? { start:presetTimeline[1].end, end:presetTimeline[2].start, rows:[1,2] }
+          : sq.id === 'event-start-24h' ? { start:presetTimeline[3].start, end:presetTimeline[3].start, rows:[3] }
+          : { start:presetTimeline[0].start, end:presetTimeline[presetTimeline.length-1].end, rows:presetTimeline.map(function(_,i){return i;}) };
+        var worked = isCustomMode || d.scheduleWorkedKey === solvedKey || !!(feedback && feedback.ok);
         var questionTime = function(value) { return scheduleTimeLabel(value, sq.type === 'time' && !worked ? false : use24); };
         var requested = function(value, hidden) { return !worked && hidden ? t('stem.timeschedule.find_this_value','Work out this value') : value; };
+        var draftName = d.customDraftName == null ? '' : String(d.customDraftName);
+        var draftStart = d.customDraftStart || '15:30';
+        var draftEnd = d.customDraftEnd || '16:15';
+        var draftColor = typeof d.customDraftColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(d.customDraftColor)
+          ? d.customDraftColor : CUSTOM_EVENT_COLORS[customEvents.length % CUSTOM_EVENT_COLORS.length];
+        function addCustomEvent() {
+          var cleanName = draftName.trim().slice(0, 48);
+          var sMin = parseInputTime(draftStart);
+          var eMin = parseInputTime(draftEnd);
+          if (!cleanName) {
+            upd({ customScheduleNotice: t('stem.timeschedule.custom_enter_name', 'Enter an event name to add it to My Day.') });
+            return;
+          }
+          if (sMin == null || eMin == null) {
+            upd({ customScheduleNotice: t('stem.timeschedule.custom_enter_times', 'Choose valid start and end times.') });
+            return;
+          }
+          if (customEvents.length >= 12) {
+            upd({ customScheduleNotice: t('stem.timeschedule.custom_max_blocks', 'My Day supports up to 12 blocks. Remove one to add another.') });
+            return;
+          }
+          var nextList = customEvents.concat([[cleanName, sMin, eMin, draftColor]]).sort(function (a, b) {
+            return a[1] - b[1];
+          });
+          var msg = t('stem.timeschedule.custom_added', 'Added') + ' "' + cleanName + '" (' + showTime(sMin, use24) + ' \u2192 ' + timeWithDay(sMin, eMin, use24) + ').';
+          upd({
+            customScheduleEvents: nextList,
+            customDraftName: '',
+            customDraftColor: CUSTOM_EVENT_COLORS[nextList.length % CUSTOM_EVENT_COLORS.length],
+            customScheduleNotice: msg
+          });
+          announce(msg);
+        }
+        function removeCustomEvent(idx) {
+          if (customEvents.length <= 1) return;
+          var removed = customEvents[idx];
+          var nextList = customEvents.filter(function (_, i) { return i !== idx; });
+          var msg = t('stem.timeschedule.custom_removed', 'Removed') + ' "' + (removed ? removed[0] : 'block') + '".';
+          upd({ customScheduleEvents: nextList, customScheduleNotice: msg });
+          announce(msg);
+        }
+        function resetCustomSchedule() {
+          var starter = DEFAULT_CUSTOM_EVENTS.map(function (ev) { return ev.slice(); });
+          var msg = t('stem.timeschedule.custom_reset_done', 'Reset My Day to the starter schedule.');
+          upd({ customScheduleEvents: starter, customDraftName: '', customScheduleNotice: msg });
+          announce(msg);
+        }
         function intervalModel() {
           var elapsed = focus.end-focus.start, running=focus.start;
           var parts = makeJumps(focus.start, elapsed, 1).map(function(jump){var from=running;running+=jump.amount;return{from:from,to:running,amount:jump.amount};});
@@ -1037,25 +1259,35 @@
           h('div', { className: "ts-schedule-workspace grid grid-cols-1 lg:grid-cols-[1.2fr_.8fr] gap-4" },
             h('div', { className: 'rounded-2xl border border-violet-200 bg-white overflow-hidden' },
               h('div', { className: 'bg-violet-700 text-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3' },
-                h('div', null, h('h4', { className: 'font-black' }, schedule.icon + ' ' + schedule.label),
+                h('div', null, h('h4', { className: 'font-black' }, activeSchedule.icon + ' ' + activeSchedule.label),
                   h('p', { className: 'text-xs text-violet-100' },
                     scheduleTimeLabel(timeline[0].start, use24) + t('stem.timeschedule.to', " to ") +
                     scheduleTimeLabel(timeline[timeline.length - 1].end, use24) +
                     (timeline[timeline.length - 1].end >= DAY ? t('stem.timeschedule.crosses_midnight', " (crosses midnight)") : ''))),
-                h('select', { value: scheduleKey, 'aria-label': t('stem.timeschedule.choose_a_schedule', "Choose a schedule"),
-                  onChange: function (e) { upd({ scheduleKey: e.target.value,
-                    scheduleQuestionIndex: 0, scheduleAnswer: '', scheduleFeedback: null, scheduleWorkedKey:null }); },
-                  className: 'rounded-lg bg-white px-3 py-2 text-xs font-bold text-violet-950' },
-                  Object.keys(SCHEDULES).map(function (key) {
-                    return h('option', { key: key, value: key }, SCHEDULES[key].label);
-                  }))),
+                h('div', { className: 'flex flex-wrap items-center gap-2' },
+                  h('select', { value: scheduleKey, 'aria-label': t('stem.timeschedule.choose_a_schedule', "Choose a schedule"),
+                    onChange: function (e) { upd({ scheduleKey: e.target.value, scheduleMode: 'preset',
+                      scheduleQuestionIndex: 0, scheduleAnswer: '', scheduleFeedback: null, scheduleWorkedKey:null }); },
+                    className: 'rounded-lg bg-white px-3 py-2 text-xs font-bold text-violet-950' },
+                    Object.keys(SCHEDULES).map(function (key) {
+                      return h('option', { key: key, value: key }, SCHEDULES[key].label);
+                    })),
+                  h('button', {
+                    type: 'button',
+                    'data-ts-my-day-toggle': 'true',
+                    'aria-pressed': isCustomMode,
+                    style: { minHeight: 44 },
+                    onClick: function () { upd({ scheduleMode: isCustomMode ? 'preset' : 'custom', customScheduleNotice: '' }); },
+                    className: 'rounded-lg border px-3 py-2 text-xs font-black ' +
+                      (isCustomMode ? 'bg-amber-300 border-amber-200 text-slate-950' : 'bg-violet-900/60 border-violet-300/60 text-white hover:bg-violet-800')
+                  }, isCustomMode ? t('stem.timeschedule.my_day_active', 'My Day: On') : t('stem.timeschedule.my_day_builder', 'My Day Builder')))),
               // Visual Gantt Timeline Strip SVG showing event blocks & free-time gaps proportionally
               (function () {
                 var t0 = timeline[0].start, t1 = timeline[timeline.length - 1].end, totalS = Math.max(1, t1 - t0);
                 var gx = function (v) { return 20 + ((v - t0) / totalS) * 600; };
                 return h('div', { className: 'px-3 pt-3 pb-1 border-b border-violet-100' },
                   h('svg', { viewBox: '0 0 640 86', className: 'w-full h-auto', style: { display: 'block', background: svgCardBg, borderRadius: 8 },
-                    role: 'img', 'aria-label': schedule.label + ' ' + t('stem.timeschedule.visual_timeline_aria', 'proportional schedule timeline bar') },
+                    role: 'img', 'aria-label': activeSchedule.label + ' ' + t('stem.timeschedule.visual_timeline_aria', 'proportional schedule timeline bar') },
                     !isContrast && h('defs', null,
                       h('pattern', { id: 'ts-gap-hatch', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
                         h('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: isDark ? 'rgba(148,163,184,0.18)' : 'rgba(100,116,139,0.16)', strokeWidth: 2 })
@@ -1080,7 +1312,7 @@
                       var focused = focus.rows.indexOf(idx) >= 0;
                       return h('g', { key: idx },
                         !isContrast && focused && h('rect', { className: 'ts-decor-only ts-beacon-pulse', x: bx - 2, y: 21, width: bw + 4, height: 30, rx: 6, fill: item.event[3], opacity: 0.28 }),
-                        h('rect', { x: bx, y: 23, width: bw, height: 26, rx: 5, fill: isContrast ? '#000000' : item.event[3], opacity: focused ? 1 : 0.78, stroke: focused ? (isContrast ? '#00ff00' : svgInk) : (isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)'), strokeWidth: focused ? 2.2 : 1 }),
+                        h('rect', { x: bx, y: 23, width: bw, height: 26, rx: 5, fill: isContrast ? '#000000' : item.event[3], opacity: focused || isCustomMode ? 1 : 0.78, stroke: focused ? (isContrast ? '#00ff00' : svgInk) : (isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)'), strokeWidth: focused ? 2.2 : 1 }),
                         !isContrast && focused && bw > 14 && h('g', { clipPath: 'url(#ts-gantt-clip-' + idx + ')', className: 'ts-decor-only', style: { pointerEvents: 'none' } },
                           h('rect', { className: 'ts-sheen-bar', x: bx, y: 21, width: 34, height: 30, fill: 'url(#ts-gantt-sheen)', style: { animationDelay: (idx * 0.45) + 's' } })
                         ),
@@ -1097,11 +1329,11 @@
               h('div', {
                 className: 'overflow-x-auto rounded-b-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-inset',
                 role: 'region', tabIndex: 0,
-                'aria-label': schedule.label + t('stem.timeschedule.scrollable_event_schedule', " scrollable event schedule")
+                'aria-label': activeSchedule.label + t('stem.timeschedule.scrollable_event_schedule', " scrollable event schedule")
               },
                 h('p',{className:'ts-schedule-scroll-note text-xs p-3'},t('stem.timeschedule.scroll_schedule_columns','Scroll sideways to see event lengths and gaps.')),
                 h('table', { className: 'w-full text-sm border-collapse' },
-                  h('caption', { className: 'sr-only' }, schedule.label + t('stem.timeschedule.event_schedule', " event schedule")),
+                  h('caption', { className: 'sr-only' }, activeSchedule.label + t('stem.timeschedule.event_schedule', " event schedule")),
                   h('thead', { className: 'bg-violet-50 text-violet-900' },
                     h('tr', null, [t('stem.timeschedule.event', "Event"), t('stem.timeschedule.start', "Start"), t('stem.timeschedule.end', "End"), t('stem.timeschedule.length', "Length"), t('stem.timeschedule.gap_after', "Gap after")].map(function (label) {
                       return h('th', { key: label, scope: 'col',
@@ -1110,58 +1342,131 @@
                   h('tbody', null, events.map(function (e, i) {
                     var item = timeline[i];
                     var gap = i < events.length - 1 ? timeline[i + 1].start - item.end : null;
-                    return h('tr', { key: e[0], 'data-schedule-focus':focus.rows.indexOf(i)>=0?'true':'false',className: 'border-t border-violet-100',style:focus.rows.indexOf(i)>=0?{borderLeft:'4px solid #7c3aed'}:{} },
+                    return h('tr', { key: e[0] + '-' + i, 'data-schedule-focus':focus.rows.indexOf(i)>=0?'true':'false',className: 'border-t border-violet-100',style:focus.rows.indexOf(i)>=0?{borderLeft:'4px solid #7c3aed'}:{} },
                       h('th', { scope: 'row', className: 'text-left px-3 py-3 font-bold whitespace-nowrap' },
-                        h('span', { className: 'inline-block w-3 h-3 rounded-full mr-2',
-                          style: { backgroundColor: e[3] }, 'aria-hidden': 'true' }), e[0],
+                        h('div', { className: 'flex items-center justify-between gap-2' },
+                          h('span', null,
+                            h('span', { className: 'inline-block w-3 h-3 rounded-full mr-2',
+                              style: { backgroundColor: e[3] }, 'aria-hidden': 'true' }), e[0]),
+                          isCustomMode && h('button', {
+                            type: 'button',
+                            disabled: events.length <= 1,
+                            'aria-label': t('stem.timeschedule.remove_block', 'Remove') + ' ' + e[0],
+                            onClick: function () { removeCustomEvent(i); },
+                            className: 'rounded-md border border-rose-300 bg-rose-50 px-2 py-1 text-[0.6875rem] font-bold text-rose-800 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed'
+                          }, t('stem.timeschedule.remove_short', 'Remove'))),
                         focus.rows.indexOf(i)>=0&&h('span',{className:'block text-xs font-normal'},t('stem.timeschedule.relevant_event','For this question'))),
-                      h('td', { className: 'px-3 py-3 font-mono whitespace-nowrap' }, sq.id==='event-start-24h'&&i===3&&!worked?questionTime(item.start):scheduleTimeLabel(item.start, use24)),
+                      h('td', { className: 'px-3 py-3 font-mono whitespace-nowrap' }, !isCustomMode && sq.id==='event-start-24h'&&i===3&&!worked?questionTime(item.start):scheduleTimeLabel(item.start, use24)),
                       h('td', { className: 'px-3 py-3 font-mono whitespace-nowrap' }, scheduleTimeLabel(item.end, use24)),
-                      h('td', { className: 'px-3 py-3 whitespace-nowrap' }, requested(durationText(item.duration),sq.id==='event-duration'&&i===1)),
-                      h('td', { className: 'px-3 py-3 whitespace-nowrap' }, gap == null ? '—' : requested(durationText(gap),sq.id==='between-events-gap'&&i===1)));
+                      h('td', { className: 'px-3 py-3 whitespace-nowrap' }, requested(durationText(item.duration),!isCustomMode && sq.id==='event-duration'&&i===1)),
+                      h('td', { className: 'px-3 py-3 whitespace-nowrap' }, gap == null ? '—' : requested(durationText(gap),!isCustomMode && sq.id==='between-events-gap'&&i===1)));
                   })))),
               h('div', { className: 'grid grid-cols-3 gap-2 bg-slate-50 border-t p-3 text-center' },
                 [[span, t('stem.timeschedule.total_span', "Total span"), 'text-violet-700'], [busy, t('stem.timeschedule.scheduled', "Scheduled"), 'text-emerald-700'],
-                  [span - busy, t('stem.timeschedule.free_time', "Free time"), 'text-amber-700']].map(function (x) {
+                  [Math.max(0, span - busy), t('stem.timeschedule.free_time', "Free time"), 'text-amber-700']].map(function (x) {
                   return h('div', { key: x[1] },
-                    h('p', { className: 'text-base font-black ' + x[2] }, requested(durationText(x[0]),sq.id==='full-schedule-span'&&x[0]===span)),
+                    h('p', { className: 'text-base font-black ' + x[2] }, requested(durationText(x[0]),!isCustomMode && sq.id==='full-schedule-span'&&x[0]===span)),
                     h('p', { className: 'text-[0.625rem] uppercase text-slate-500 font-bold' }, x[1]));
                 }))),
-            h('aside', { className: 'rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50 to-white p-4 space-y-4' },
-              h('div', null,
-                h('p', { className: 'text-[0.625rem] uppercase tracking-widest font-black text-amber-700' },
-                  t('stem.timeschedule.schedule_reasoning_2', "Schedule reasoning ") + (sqIndex + 1) + '/' + sqs.length),
-                h('h4', { id: 'ts-schedule-prompt', className: 'text-base font-black text-slate-900 mt-1' }, sq.prompt)),
-              intervalModel(),
-              h('label', { htmlFor: 'ts-schedule-answer', className: 'block text-xs font-bold text-slate-700' },
-                sq.type === 'time' ? (sq.answerFormat === '24' ? t('stem.timeschedule.your_time_24_hour', "Your time (24-hour)") :
-                  sq.answerFormat === '12' ? t('stem.timeschedule.your_time_12_hour', "Your time (12-hour)") : t('stem.timeschedule.your_time', "Your time")) : t('stem.timeschedule.your_elapsed_time', "Your elapsed time"),
-                h('input', { id: 'ts-schedule-answer', type: 'text', value: d.scheduleAnswer || '',
-                  onChange: function (e) { upd({ scheduleAnswer: e.target.value, scheduleFeedback: null }); },
-                  onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') check(); },
-                  'aria-invalid': !!(feedback && !feedback.ok),
-                  'aria-describedby': 'ts-schedule-prompt' + (feedback ? ' ts-schedule-feedback' : ''),
-                  placeholder: sq.answerFormat === '24' ? t('stem.timeschedule.example_13_25', "Example: 13:25") :
-                    sq.answerFormat === '12' ? t('stem.timeschedule.example_1_25_pm', "Example: 1:25 PM") :
-                    sq.type === 'time' ? t('stem.timeschedule.example_13_25_or_1_25_pm', "Example: 13:25 or 1:25 PM") : t('stem.timeschedule.example_75_min', "Example: 75 min"),
-                  className: "mt-1 w-full rounded-lg border border-amber-300 px-3 py-2.5 font-bold" })),
-              h('div', { className: 'flex gap-2' },
-                h('button', { type: 'button', onClick: check,
-                  className: "flex-1 rounded-lg bg-amber-800 px-4 py-2.5 text-sm font-black text-white hover:bg-amber-900" },
-                  t('stem.timeschedule.check_answer', "Check answer")),
-                h('button', { type: 'button', onClick: function () {
-                  upd({ scheduleQuestionIndex: (sqIndex + 1) % sqs.length,
-                    scheduleAnswer: '', scheduleFeedback: null, scheduleWorkedKey:null });
-                }, className: "rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-black text-amber-800" },
-                  t('stem.timeschedule.next', "Next"))),
-              feedback && h('div', { id: 'ts-schedule-feedback', role: 'status', 'aria-live': 'polite', className: 'rounded-xl border p-3 text-sm font-bold ' +
-                (feedback.ok ? 'border-emerald-300 bg-emerald-50 text-emerald-800' :
-                  'border-rose-300 bg-rose-50 text-rose-800') },
-                (feedback.ok ? '✓ ' : t('stem.timeschedule.try_again', "Try again: ")) + feedback.message),
-              h('details', { className: 'rounded-xl border border-slate-200 bg-white p-3' },
-                h('summary', { className: 'cursor-pointer text-xs font-black' }, t('stem.timeschedule.strategy_hint', "Strategy hint")),
-                h('p', { className: 'text-xs text-slate-600 mt-2' },
-                  t('stem.timeschedule.mark_both_times_on_a_number_line_jump_', "Mark both times on a number line. Jump to a friendly hour, add whole hours, then finish the remaining minutes."))))));
+            isCustomMode
+              ? h('aside', { 'data-ts-my-day-panel': 'true', className: 'rounded-2xl border border-violet-200 bg-gradient-to-b from-violet-50 to-white p-4 space-y-4' },
+                  h('div', null,
+                    h('p', { className: 'text-[0.625rem] uppercase tracking-widest font-black text-violet-700' },
+                      t('stem.timeschedule.my_day_builder_badge', 'Custom planner · ') + customEvents.length + '/12'),
+                    h('h4', { className: 'text-base font-black text-slate-900 mt-1' },
+                      t('stem.timeschedule.my_day_heading', 'Build your own schedule')),
+                    h('p', { className: 'text-xs text-slate-600 mt-1' },
+                      t('stem.timeschedule.my_day_desc', 'Add blocks to see how scheduled time and free-time gaps shift on the timeline.'))),
+                  h('label', { htmlFor: 'ts-custom-name', className: 'block text-xs font-bold text-slate-700' },
+                    t('stem.timeschedule.custom_event_name', 'Event name'),
+                    h('input', {
+                      id: 'ts-custom-name', type: 'text', maxLength: 48, value: draftName,
+                      placeholder: t('stem.timeschedule.custom_name_placeholder', 'Example: Reading time'),
+                      onChange: function (e) { upd({ customDraftName: e.target.value }); },
+                      onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') addCustomEvent(); },
+                      className: 'mt-1 w-full rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold'
+                    })),
+                  h('div', { className: 'grid grid-cols-2 gap-3' },
+                    h('label', { htmlFor: 'ts-custom-start', className: 'block text-xs font-bold text-slate-700' },
+                      t('stem.timeschedule.start', 'Start'),
+                      h('input', {
+                        id: 'ts-custom-start', type: 'time', value: draftStart,
+                        onChange: function (e) { upd({ customDraftStart: e.target.value }); },
+                        className: 'mt-1 w-full rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold'
+                      })),
+                    h('label', { htmlFor: 'ts-custom-end', className: 'block text-xs font-bold text-slate-700' },
+                      t('stem.timeschedule.end', 'End'),
+                      h('input', {
+                        id: 'ts-custom-end', type: 'time', value: draftEnd,
+                        onChange: function (e) { upd({ customDraftEnd: e.target.value }); },
+                        className: 'mt-1 w-full rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold'
+                      }))),
+                  h('div', { role: 'group', 'aria-label': t('stem.timeschedule.block_color', 'Block color'), className: 'flex items-center gap-2 flex-wrap' },
+                    h('span', { className: 'text-xs font-bold text-slate-700' }, t('stem.timeschedule.block_color_label', 'Color:')),
+                    CUSTOM_EVENT_COLORS.map(function (hex, cIdx) {
+                      var selectedC = draftColor === hex;
+                      return h('button', {
+                        key: hex, type: 'button', 'aria-pressed': selectedC,
+                        'aria-label': t('stem.timeschedule.color_option', 'Color option ') + (cIdx + 1),
+                        onClick: function () { upd({ customDraftColor: hex }); },
+                        style: { width: 32, height: 32, minHeight: 32, backgroundColor: hex },
+                        className: 'rounded-full border-2 ' + (selectedC ? 'border-slate-900 scale-110 ring-2 ring-violet-500' : 'border-white shadow-sm')
+                      });
+                    })),
+                  h('div', { className: 'flex flex-wrap gap-2' },
+                    h('button', {
+                      type: 'button', 'data-ts-add-block': 'true', style: { minHeight: 44 },
+                      onClick: addCustomEvent,
+                      className: 'flex-1 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-black text-white hover:bg-violet-800'
+                    }, t('stem.timeschedule.add_block', '+ Add block')),
+                    h('button', {
+                      type: 'button', style: { minHeight: 44 },
+                      onClick: resetCustomSchedule,
+                      className: 'rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50'
+                    }, t('stem.timeschedule.reset_starter', 'Reset starter day'))),
+                  d.customScheduleNotice && h('p', { role: 'status', 'aria-live': 'polite', className: 'rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-900' }, d.customScheduleNotice),
+                  h('button', {
+                    type: 'button', style: { minHeight: 44 },
+                    onClick: function () { upd({ scheduleMode: 'preset', customScheduleNotice: '' }); },
+                    className: 'w-full rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 text-xs font-black text-amber-900 hover:bg-amber-100'
+                  }, t('stem.timeschedule.back_to_preset_questions', 'Back to preset reasoning questions')))
+              : h('aside', { className: 'rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50 to-white p-4 space-y-4' },
+                  h('div', { className: 'flex items-start justify-between gap-2' },
+                    h('div', null,
+                      h('p', { className: 'text-[0.625rem] uppercase tracking-widest font-black text-amber-700' },
+                        t('stem.timeschedule.schedule_reasoning_2', "Schedule reasoning ") + (sqIndex + 1) + '/' + sqs.length),
+                      h('h4', { id: 'ts-schedule-prompt', className: 'text-base font-black text-slate-900 mt-1' }, sq.prompt)),
+                    listenButton('schedule', sq.prompt, t('stem.timeschedule.listen_schedule_aria', 'Read schedule question aloud'), false)),
+                  intervalModel(),
+                  h('label', { htmlFor: 'ts-schedule-answer', className: 'block text-xs font-bold text-slate-700' },
+                    sq.type === 'time' ? (sq.answerFormat === '24' ? t('stem.timeschedule.your_time_24_hour', "Your time (24-hour)") :
+                      sq.answerFormat === '12' ? t('stem.timeschedule.your_time_12_hour', "Your time (12-hour)") : t('stem.timeschedule.your_time', "Your time")) : t('stem.timeschedule.your_elapsed_time', "Your elapsed time"),
+                    h('input', { id: 'ts-schedule-answer', type: 'text', value: d.scheduleAnswer || '',
+                      onChange: function (e) { upd({ scheduleAnswer: e.target.value, scheduleFeedback: null }); },
+                      onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') check(); },
+                      'aria-invalid': !!(feedback && !feedback.ok),
+                      'aria-describedby': 'ts-schedule-prompt' + (feedback ? ' ts-schedule-feedback' : ''),
+                      placeholder: sq.answerFormat === '24' ? t('stem.timeschedule.example_13_25', "Example: 13:25") :
+                        sq.answerFormat === '12' ? t('stem.timeschedule.example_1_25_pm', "Example: 1:25 PM") :
+                        sq.type === 'time' ? t('stem.timeschedule.example_13_25_or_1_25_pm', "Example: 13:25 or 1:25 PM") : t('stem.timeschedule.example_75_min', "Example: 75 min"),
+                      className: "mt-1 w-full rounded-lg border border-amber-300 px-3 py-2.5 font-bold" })),
+                  h('div', { className: 'flex gap-2' },
+                    h('button', { type: 'button', onClick: check,
+                      className: "flex-1 rounded-lg bg-amber-800 px-4 py-2.5 text-sm font-black text-white hover:bg-amber-900" },
+                      t('stem.timeschedule.check_answer', "Check answer")),
+                    h('button', { type: 'button', onClick: function () {
+                      upd({ scheduleQuestionIndex: (sqIndex + 1) % sqs.length,
+                        scheduleAnswer: '', scheduleFeedback: null, scheduleWorkedKey:null });
+                    }, className: "rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-black text-amber-800" },
+                      t('stem.timeschedule.next', "Next"))),
+                  feedback && h('div', { id: 'ts-schedule-feedback', role: 'status', 'aria-live': 'polite', className: 'rounded-xl border p-3 text-sm font-bold ' +
+                    (feedback.ok ? 'border-emerald-300 bg-emerald-50 text-emerald-800' :
+                      'border-rose-300 bg-rose-50 text-rose-800') },
+                    (feedback.ok ? '✓ ' : t('stem.timeschedule.try_again', "Try again: ")) + feedback.message),
+                  h('details', { className: 'rounded-xl border border-slate-200 bg-white p-3' },
+                    h('summary', { className: 'cursor-pointer text-xs font-black' }, t('stem.timeschedule.strategy_hint', "Strategy hint")),
+                    h('p', { className: 'text-xs text-slate-600 mt-2' },
+                      t('stem.timeschedule.mark_both_times_on_a_number_line_jump_', "Mark both times on a number line. Jump to a friendly hour, add whole hours, then finish the remaining minutes."))))));
       }
       function challengeView() {
         var feedback = d.challengeFeedback;
@@ -1389,11 +1694,13 @@
                   h('p', { className: 'text-sm text-slate-600 mt-2' },
                     challenge.type === 'time' ? t('stem.timeschedule.find_an_exact_clock_time', "Find an exact clock time.") : t('stem.timeschedule.find_the_interval_length', "Find the interval length.")))),
             h('div', { className: 'rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 shadow-sm' },
-              h('div', null,
-                h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.18em] text-indigo-600' },
-                  t('stem.timeschedule.challenge', "Challenge ") + (challengePosition + 1) + t('stem.timeschedule.of', " of ") + challengeList.length + ' \u00B7 ' +
-                    selectedDifficulty.label + ' / ' + challenge.difficulty + ' \u00B7 ' + challenge.title),
-                h('h4', { id: 'ts-challenge-prompt', className: 'text-xl sm:text-2xl font-black mt-2 leading-snug' }, challenge.prompt)),
+              h('div', { className: 'flex items-start justify-between gap-2' },
+                h('div', null,
+                  h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.18em] text-indigo-600' },
+                    t('stem.timeschedule.challenge', "Challenge ") + (challengePosition + 1) + t('stem.timeschedule.of', " of ") + challengeList.length + ' \u00B7 ' +
+                      selectedDifficulty.label + ' / ' + challenge.difficulty + ' \u00B7 ' + challenge.title),
+                  h('h4', { id: 'ts-challenge-prompt', className: 'text-xl sm:text-2xl font-black mt-2 leading-snug' }, challenge.prompt)),
+                listenButton('challenge', challenge.prompt, t('stem.timeschedule.listen_challenge_aria', 'Read challenge aloud'), false)),
               h('label', { htmlFor: 'ts-challenge-answer', className: 'block text-xs font-black text-slate-700' },
                 challenge.type === 'time' ? (challenge.answerFormat === '24' ? t('stem.timeschedule.your_time_24_hour', "Your time (24-hour)") :
                   challenge.answerFormat === '12' ? t('stem.timeschedule.your_time_12_hour', "Your time (12-hour)") : t('stem.timeschedule.your_time', "Your time")) : t('stem.timeschedule.your_elapsed_time', "Your elapsed time"),
@@ -1523,11 +1830,72 @@
         h('div', { id: 'ts-tab-panel', role: 'tabpanel', 'aria-labelledby': 'ts-tab-' + tab,
           className: 'rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-5 shadow-sm' },
           view),
-        h('footer', { className: 'rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-xs text-sky-900 flex flex-col sm:flex-row sm:justify-between gap-2' },
-          h('span', null, h('strong', null, t('stem.timeschedule.time_tip', "Time tip: ")),
-            t('stem.timeschedule.a_clock_time_and_an_amount_of_time_are', "A clock time and an amount of time are different quantities. Write units with durations.")),
-          h('span', { className: 'font-bold' },
-            t('stem.timeschedule.no_timer_pressure_keyboard_friendly_te', "No timer pressure · keyboard friendly · text alternatives included"))));
+        h('footer', { className: 'rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-xs text-sky-900 flex flex-col gap-3' },
+          h('div', { className: 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2' },
+            h('span', null, h('strong', null, t('stem.timeschedule.time_tip', "Time tip: ")),
+              t('stem.timeschedule.a_clock_time_and_an_amount_of_time_are', "A clock time and an amount of time are different quantities. Write units with durations.")),
+            h('span', { className: 'font-bold' },
+              t('stem.timeschedule.no_timer_pressure_keyboard_friendly_te', "No timer pressure · keyboard friendly · text alternatives included"))),
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-t border-sky-200/70 pt-2' },
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('button', {
+                type: 'button', 'data-ts-export': 'copy', style: { minHeight: 44 },
+                onClick: function () {
+                  var activeSched = d.scheduleMode === 'custom'
+                    ? { label: t('stem.timeschedule.my_day_schedule', 'My Day Schedule'), events: sanitizeCustomEvents(d.customScheduleEvents) }
+                    : schedule;
+                  var summaryText = buildStudySummary(d, activeSched, use24);
+                  var done = function () {
+                    var msg = t('stem.timeschedule.summary_copied', 'Study summary copied to clipboard.');
+                    upd({ exportNotice: msg });
+                    announce(msg);
+                  };
+                  var fail = function () {
+                    var msg = t('stem.timeschedule.summary_copy_unavailable', 'Clipboard unavailable here. Use Download .txt instead.');
+                    upd({ exportNotice: msg });
+                    announce(msg);
+                  };
+                  try {
+                    var p = (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(summaryText);
+                    if (p && typeof p.then === 'function') p.then(done, fail);
+                    else done();
+                    return;
+                  } catch (_) {}
+                  fail();
+                },
+                className: 'rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-black text-sky-900 hover:bg-sky-100'
+              }, '\uD83D\uDCCB ' + t('stem.timeschedule.copy_summary', 'Copy study summary')),
+              h('button', {
+                type: 'button', 'data-ts-export': 'download', style: { minHeight: 44 },
+                onClick: function () {
+                  var activeSched = d.scheduleMode === 'custom'
+                    ? { label: t('stem.timeschedule.my_day_schedule', 'My Day Schedule'), events: sanitizeCustomEvents(d.customScheduleEvents) }
+                    : schedule;
+                  var summaryText = buildStudySummary(d, activeSched, use24);
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([summaryText], { type: 'text/plain;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var link = document.createElement('a');
+                      link.href = url;
+                      link.download = 'time-schedule-study-summary.txt';
+                      document.body.appendChild(link);
+                      link.click();
+                      document.body.removeChild(link);
+                      URL.revokeObjectURL(url);
+                      var msg = t('stem.timeschedule.summary_downloaded', 'Study summary downloaded (.txt).');
+                      upd({ exportNotice: msg });
+                      announce(msg);
+                      return;
+                    }
+                  } catch (_) {}
+                  var fallbackMsg = t('stem.timeschedule.summary_download_unavailable', 'File download unavailable in this environment.');
+                  upd({ exportNotice: fallbackMsg });
+                  announce(fallbackMsg);
+                },
+                className: 'rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-black text-sky-900 hover:bg-sky-100'
+              }, '\u2B07 ' + t('stem.timeschedule.download_summary', 'Download .txt'))),
+            d.exportNotice && h('span', { role: 'status', 'aria-live': 'polite', className: 'font-bold text-sky-800' }, d.exportNotice))));
     }
   });
 })();

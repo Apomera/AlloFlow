@@ -176,7 +176,8 @@ describe('wave 3: remaining teacher surfaces', () => {
     expect(controls).toContain("const aiDoor = glossaryAiDoor('images', t);");
     expect(controls).toContain('disabled={working || !onGenerate || !!aiDoor?.disabled}');
     const view = src('view_glossary_source.jsx');
-    expect((view.match(/disabled=\{\(isGeneratingEtymology\[entryKey\] \|\| isGeneratingEtymology\[idx\]\) \|\| !!glossaryTextDoor\?\.disabled\}/g) || []).length).toBe(3);
+    // 2026-11-27: all 4 glossary etymology trigger buttons in view_glossary_source.jsx are gated by glossaryTextDoor.disabled.
+    expect((view.match(/disabled=\{\(isGeneratingEtymology\[entryKey\] \|\| isGeneratingEtymology\[idx\]\) \|\| !!glossaryTextDoor\?\.disabled\}/g) || []).length).toBe(4);
     expect(view).toContain('isGeneratingTermImage[idx]) || !!glossaryEditDoor?.disabled}');
     expect(view).toContain('data-glossary-ai-setup');
     expect(src('view_glossary_module.js')).toContain('glossaryEditDoor');

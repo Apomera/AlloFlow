@@ -18188,7 +18188,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                         upd('viewGroup', 'atlas');
                         upd('quizMode', false); upd('selectedRegion', null); upd('search', ''); upd('showNtInquiry', false);
                       },
-                      className: "px-3 py-1.5 text-xs font-black border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors active:scale-[0.97]"
+                      className: "px-3 py-1.5 text-xs font-black border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none active:scale-[0.97]"
                     }, t('stem.brainatlas.atlas_view', 'Atlas view')),
                     React.createElement("button", { type: "button",
                       onClick: function () {
@@ -18198,22 +18198,22 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                         upd('selectedRegion', null); upd('quizMode', false); upd('search', ''); upd('showNtInquiry', true);
                       },
                       "aria-pressed": showNtInquiry ? "true" : "false",
-                      className: "px-3 py-1.5 text-xs font-black border transition-colors active:scale-[0.97] " + (showNtInquiry ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100')
+                      className: "px-3 py-1.5 text-xs font-black border transition-colors motion-reduce:transition-none active:scale-[0.97] " + (showNtInquiry ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100')
                     }, t('stem.brainatlas.neurochemistry_lab', 'Neurochemistry')),
                     React.createElement("button", { type: "button",
                       onClick: function () { upd('fmOpen', !d.fmOpen); },
                       "aria-pressed": d.fmOpen ? "true" : "false",
-                      className: "px-3 py-1.5 text-xs font-black border transition-colors active:scale-[0.97] " + (d.fmOpen ? 'border-violet-500 bg-violet-600 text-white' : 'border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100')
+                      className: "px-3 py-1.5 text-xs font-black border transition-colors motion-reduce:transition-none active:scale-[0.97] " + (d.fmOpen ? 'border-violet-500 bg-violet-600 text-white' : 'border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100')
                     }, d.fmOpen ? t('stem.brainatlas.hide_function_match', 'Hide Function Match') : t('stem.brainatlas.function_match_2', 'Function Match')),
                     React.createElement("button", { type: "button",
                       onClick: function () { upd('quizMode', !d.quizMode); upd('quizIdx', 0); upd('quizScore', 0); upd('quizFeedback', null); },
                       "aria-pressed": d.quizMode ? "true" : "false",
-                      className: "px-3 py-1.5 text-xs font-black border transition-colors active:scale-[0.97] " + (d.quizMode ? 'border-sky-700 bg-sky-700 text-white' : 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100')
+                      className: "px-3 py-1.5 text-xs font-black border transition-colors motion-reduce:transition-none active:scale-[0.97] " + (d.quizMode ? 'border-sky-700 bg-sky-700 text-white' : 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100')
                     }, d.quizMode ? t('stem.brainatlas.quiz_active', 'Quiz active') : t('stem.brainatlas.start_quiz', 'Start quiz')),
                     React.createElement("button", {
                       type: "button",
                       id: "brainatlas-psych-guide-toggle",
-                      className: "brainatlas-psych-guide-toggle px-3 py-1.5 text-xs font-black border transition-colors active:scale-[0.97] " + (psychGuideOpen ? 'border-amber-700 bg-amber-700 text-white' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'),
+                      className: "brainatlas-psych-guide-toggle px-3 py-1.5 text-xs font-black border transition-colors motion-reduce:transition-none active:scale-[0.97] " + (psychGuideOpen ? 'border-amber-700 bg-amber-700 text-white' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'),
                       "data-brainatlas-psych-guide-toggle": "true",
                       "aria-expanded": psychGuideOpen ? "true" : "false",
                       "aria-controls": "brainatlas-psychopharm-guide",
@@ -18229,7 +18229,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                     React.createElement("button", {
                       type: "button",
                       id: "brainatlas-stim-guide-toggle",
-                      className: "brainatlas-stim-guide-toggle px-3 py-1.5 text-xs font-black border transition-colors active:scale-[0.97] " + (stimGuideOpen ? 'border-cyan-800 bg-cyan-800 text-white' : 'border-cyan-300 bg-cyan-50 text-cyan-900 hover:bg-cyan-100'),
+                      className: "brainatlas-stim-guide-toggle px-3 py-1.5 text-xs font-black border transition-colors motion-reduce:transition-none active:scale-[0.97] " + (stimGuideOpen ? 'border-cyan-800 bg-cyan-800 text-white' : 'border-cyan-300 bg-cyan-50 text-cyan-900 hover:bg-cyan-100'),
                       "data-brainatlas-stim-guide-toggle": "true",
                       "aria-expanded": stimGuideOpen ? "true" : "false",
                       "aria-controls": "brainatlas-stimulation-guide",
@@ -18552,7 +18552,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                     "data-brainatlas-view-button": "true",
                     "data-brainatlas-active": viewKey === key ? "true" : "false",
                     onClick: function () { upd('view', key); upd('viewGroup', brainAtlasViewGroupFor(key)); upd('viewsExplored', (function () { var o = Object.assign({}, d.viewsExplored); o[key] = true; return o; })()); upd('selectedRegion', null); upd('quizMode', false); upd('search', ''); upd('showNtInquiry', key === 'neurotransmitters'); },
-                    className: "brainatlas-view-button px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (viewKey === key ? 'bg-purple-600 text-white shadow-sm' : 'transition-colors bg-slate-50 text-slate-600 hover:bg-purple-50 border border-slate-400 active:scale-[0.97]')
+                    className: "brainatlas-view-button px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (viewKey === key ? 'bg-purple-600 text-white shadow-sm' : 'transition-colors motion-reduce:transition-none bg-slate-50 text-slate-600 hover:bg-purple-50 border border-slate-400 active:scale-[0.97]')
                   }, React.createElement("span", { className: "brainatlas-view-number", "aria-hidden": "true" }, String(viewIndex + 1).padStart(2, '0')), React.createElement("span", null, v.name));
                 })
               )
@@ -19357,9 +19357,9 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
 
                     onClick: function () { upd('simScenario', s.id); },
 
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all border-2 " +
+                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border-2 " +
 
-                      (isActive ? 'text-white shadow-lg' : 'transition-colors bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.97]'),
+                      (isActive ? 'text-white shadow-lg' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.97]'),
 
                     style: isActive ? { background: s.color, borderColor: s.color } : {}
 
@@ -19383,9 +19383,9 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
 
                     onClick: function () { upd('eegActivity', mode.id); if (typeof announceToSR === 'function') announceToSR((t('stem.brainatlas.eeg_activity_mode_set', 'EEG activity mode: ') || 'EEG activity mode: ') + mode.label); },
 
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all border-2 " +
+                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border-2 " +
 
-                      (isActive ? 'text-white shadow-lg' : 'transition-colors bg-white text-slate-600 border-slate-200 hover:border-purple-300 hover:bg-purple-50 active:scale-[0.97]'),
+                      (isActive ? 'text-white shadow-lg' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 border-slate-200 hover:border-purple-300 hover:bg-purple-50 active:scale-[0.97]'),
 
                     style: isActive ? { background: '#7c3aed', borderColor: '#7c3aed' } : {}
 
@@ -20603,8 +20603,8 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                           upd('mythHeadlineFeedback', { id: hl.id, chosen: vk, correct: isCorrect });
                           if (typeof announceToSR === 'function') announceToSR(isCorrect ? (t('stem.brainatlas.headline_fits', 'Yes, that verdict fits.') || 'Yes, that verdict fits.') : (t('stem.brainatlas.headline_different', 'The evidence points to a different verdict.') || 'The evidence points to a different verdict.'));
                         },
-                        className: "w-full text-left px-3 py-2 rounded-lg text-[0.6875rem] font-medium border-2 transition-all " +
-                          (hlShow && isCorrect ? 'border-green-400 bg-green-50 text-green-800' : hlShow && wasChosen ? 'border-red-400 bg-red-50 text-red-700' : 'transition-colors border-slate-200 hover:border-violet-300 text-slate-600 hover:bg-violet-50 active:scale-[0.97]')
+                        className: "w-full text-left px-3 py-2 rounded-lg text-[0.6875rem] font-medium border-2 transition-all motion-reduce:transition-none " +
+                          (hlShow && isCorrect ? 'border-green-400 bg-green-50 text-green-800' : hlShow && wasChosen ? 'border-red-400 bg-red-50 text-red-700' : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-violet-300 text-slate-600 hover:bg-violet-50 active:scale-[0.97]')
                       }, (hlShow && isCorrect ? '\u2705 ' : hlShow && wasChosen ? '\u274C ' : '') + meta.label);
                     })
                   ),
@@ -20615,10 +20615,10 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                   React.createElement("div", { className: "flex flex-wrap gap-2" },
                     hlShow && hlCard && React.createElement("button", { type: "button", "data-brainatlas-headline-open-card": hl.card,
                       onClick: function () { openBrainAtlasRegion(hlCard); },
-                      className: "transition-colors flex-1 min-w-[190px] py-2 px-3 rounded-lg text-xs font-bold border-2 border-violet-300 text-violet-800 hover:bg-violet-50 active:scale-[0.97]" }, t('stem.brainatlas.headline_open_card', 'Open the card') + ': ' + hlCard.name),
+                      className: "transition-colors motion-reduce:transition-none flex-1 min-w-[190px] py-2 px-3 rounded-lg text-xs font-bold border-2 border-violet-300 text-violet-800 hover:bg-violet-50 active:scale-[0.97]" }, t('stem.brainatlas.headline_open_card', 'Open the card') + ': ' + hlCard.name),
                     hlShow && React.createElement("button", { type: "button", "data-brainatlas-headline-next": "true",
                       onClick: function () { upd('mythHeadlineIdx', hlIdx + 1); upd('mythHeadlineFeedback', null); },
-                      className: "transition-colors flex-1 min-w-[190px] py-2 px-3 rounded-lg text-xs font-bold bg-violet-700 text-white hover:bg-violet-800 active:scale-[0.97]" }, t('stem.brainatlas.next_headline', 'Next headline \u2192'))
+                      className: "transition-colors motion-reduce:transition-none flex-1 min-w-[190px] py-2 px-3 rounded-lg text-xs font-bold bg-violet-700 text-white hover:bg-violet-800 active:scale-[0.97]" }, t('stem.brainatlas.next_headline', 'Next headline \u2192'))
                   )
                 );
               })(),
@@ -20639,8 +20639,8 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                         var isCorrect = oi === sc.correctIdx; var wasChosen = show && fb.chosen === oi;
                         return React.createElement("button", { key: oi, type: "button", role: "radio", "aria-checked": !!wasChosen, "aria-disabled": show ? "true" : "false",
                           onClick: function () { if (show) return; upd('stimFeedback', { chosen: oi, correct: isCorrect }); if (isCorrect) upd('stimScore', (d.stimScore || 0) + 1); if (typeof announceToSR === 'function') announceToSR(isCorrect ? 'Correct.' : 'Not quite.'); },
-                          className: "w-full text-left px-3 py-2 rounded-lg text-[0.6875rem] font-medium border-2 transition-all " +
-                            (show && isCorrect ? 'border-green-400 bg-green-50 text-green-800' : show && wasChosen ? 'border-red-400 bg-red-50 text-red-700' : 'transition-colors border-slate-200 hover:border-amber-300 text-slate-600 hover:bg-amber-50 active:scale-[0.97]')
+                          className: "w-full text-left px-3 py-2 rounded-lg text-[0.6875rem] font-medium border-2 transition-all motion-reduce:transition-none " +
+                            (show && isCorrect ? 'border-green-400 bg-green-50 text-green-800' : show && wasChosen ? 'border-red-400 bg-red-50 text-red-700' : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-amber-300 text-slate-600 hover:bg-amber-50 active:scale-[0.97]')
                         }, (show && isCorrect ? '\u2705 ' : show && wasChosen ? '\u274C ' : '') + optText);
                       })
                     ),
@@ -20650,7 +20650,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                     ),
                     show && React.createElement('button', { type: "button", 'aria-label': t('stem.brainatlas.next_stimulation', 'Next stimulation'),
                       onClick: function () { upd('stimIdx', (d.stimIdx || 0) + 1); upd('stimFeedback', null); },
-                      className: 'transition-colors w-full py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 active:scale-[0.97]' }, t('stem.brainatlas.next', 'Next \u2192'))
+                      className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 active:scale-[0.97]' }, t('stem.brainatlas.next', 'Next \u2192'))
                   );
                 })()
               ),
@@ -20665,7 +20665,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                 (function () {
                   var loading = !!d.patientLoading; var text = d.patientText || ""; var opts = d.patientOpts || []; var guess = d.patientGuess;
                   var show = guess !== null && guess !== undefined;
-                  if (!text && !loading) { return React.createElement("button", { type: "button", onClick: startPatient, className: "transition-colors w-full py-2 rounded-lg text-xs font-bold bg-sky-700 text-white hover:bg-sky-800 active:scale-[0.97]" }, t('stem.brainatlas.stimulate_the_patient', "\u26A1 Stimulate the patient")); }
+                  if (!text && !loading) { return React.createElement("button", { type: "button", onClick: startPatient, className: "transition-colors motion-reduce:transition-none w-full py-2 rounded-lg text-xs font-bold bg-sky-700 text-white hover:bg-sky-800 active:scale-[0.97]" }, t('stem.brainatlas.stimulate_the_patient', "\u26A1 Stimulate the patient")); }
                   if (loading) { return React.createElement("p", { className: "text-xs text-sky-700 italic py-2" }, t('stem.brainatlas.the_patient_is_responding', "\u23F3 The patient is responding...")); }
                   return React.createElement("div", { className: "space-y-2" },
                     React.createElement("div", { className: "rounded-lg bg-sky-50 border border-sky-200 p-3" },
@@ -20678,8 +20678,8 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                         var isCorrect = optTarget === d.patientCorrect; var wasChosen = show && guess.chosen === optTarget;
                         return React.createElement("button", { key: oi, type: "button", role: "radio", "aria-checked": !!wasChosen, "aria-disabled": show ? "true" : "false",
                           onClick: function () { if (show) return; upd('patientGuess', { chosen: optTarget, correct: isCorrect }); if (isCorrect) upd('patientScore', (d.patientScore || 0) + 1); if (typeof announceToSR === 'function') announceToSR(isCorrect ? 'Correct.' : 'Not quite.'); },
-                          className: "w-full text-left px-3 py-2 rounded-lg text-[0.6875rem] font-medium border-2 transition-all " +
-                            (show && isCorrect ? 'border-green-400 bg-green-50 text-green-800' : show && wasChosen ? 'border-red-400 bg-red-50 text-red-700' : 'transition-colors border-slate-200 hover:border-sky-300 text-slate-600 hover:bg-sky-50 active:scale-[0.97]')
+                          className: "w-full text-left px-3 py-2 rounded-lg text-[0.6875rem] font-medium border-2 transition-all motion-reduce:transition-none " +
+                            (show && isCorrect ? 'border-green-400 bg-green-50 text-green-800' : show && wasChosen ? 'border-red-400 bg-red-50 text-red-700' : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-sky-300 text-slate-600 hover:bg-sky-50 active:scale-[0.97]')
                         }, (show && isCorrect ? '\u2705 ' : show && wasChosen ? '\u274C ' : '') + optTarget);
                       })
                     ),
@@ -20689,7 +20689,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                     ),
                     show && React.createElement('button', { type: "button", 'aria-label': t('stem.brainatlas.new_patient', 'New patient'),
                       onClick: function () { upd('patientIdx', (d.patientIdx || 0) + 1); upd('patientText', ''); upd('patientGuess', null); upd('patientOpts', []); },
-                      className: 'transition-colors w-full py-2 rounded-lg text-xs font-bold bg-sky-700 text-white hover:bg-sky-800 active:scale-[0.97]' }, t('stem.brainatlas.new_patient_2', 'New patient \u2192'))
+                      className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg text-xs font-bold bg-sky-700 text-white hover:bg-sky-800 active:scale-[0.97]' }, t('stem.brainatlas.new_patient_2', 'New patient \u2192'))
                   );
                 })()
               ),
@@ -20835,7 +20835,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
 
                           onClick: function () { upd('brainwaveType', waveType); },
 
-                          className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold transition-all " + (isActive ? 'text-white shadow-lg' : 'transition-colors text-white/70 hover:text-white/90'),
+                          className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (isActive ? 'text-white shadow-lg' : 'transition-colors motion-reduce:transition-none text-white/70 hover:text-white/90'),
 
                           style: isActive ? { background: meta.color } : {}
 
@@ -21336,7 +21336,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                           "data-brainatlas-myth-see-view": sel.seeView,
                           "data-brainatlas-myth-see-region": sel.seeRegion || undefined,
                           onClick: function () { openBrainAtlasMythView(sel); },
-                          className: "transition-colors w-full text-left py-2 px-3 rounded-lg text-xs font-bold border-2 border-sky-300 text-sky-800 hover:bg-sky-50 active:scale-[0.97]"
+                          className: "transition-colors motion-reduce:transition-none w-full text-left py-2 px-3 rounded-lg text-xs font-bold border-2 border-sky-300 text-sky-800 hover:bg-sky-50 active:scale-[0.97]"
                         }, (t('stem.brainatlas.open_view_named', 'Open') || 'Open') + ': ' + (VIEWS[sel.seeView].name || sel.seeView))
                       ),
                       currentView.isNeuromyths && sel.claim && (function () {
@@ -21347,7 +21347,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                             type: "button",
                             "data-brainatlas-copy-myth-card": sel.id,
                             onClick: function () { copyBrainAtlasMythCard(sel); },
-                            className: "transition-colors w-full text-left py-2 px-3 rounded-lg text-xs font-bold border-2 border-slate-300 text-slate-700 hover:bg-slate-50 active:scale-[0.97]"
+                            className: "transition-colors motion-reduce:transition-none w-full text-left py-2 px-3 rounded-lg text-xs font-bold border-2 border-slate-300 text-slate-700 hover:bg-slate-50 active:scale-[0.97]"
                           }, t('stem.brainatlas.copy_card_text', 'Copy the claim, the evidence and the source')),
                           copyState && React.createElement("p", {
                             className: "text-[0.6875rem] mt-1 " + (copyState.ok ? 'text-teal-700' : 'text-rose-700'),
@@ -21482,7 +21482,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                             type: "button",
                             "data-brainatlas-open-myth-card": mythCard.id,
                             onClick: function () { openBrainAtlasMythCard(mythCard); },
-                            className: "transition-colors w-full text-left py-2 px-3 rounded-lg text-xs font-bold border-2 border-violet-300 text-violet-800 hover:bg-violet-50 active:scale-[0.97]"
+                            className: "transition-colors motion-reduce:transition-none w-full text-left py-2 px-3 rounded-lg text-xs font-bold border-2 border-violet-300 text-violet-800 hover:bg-violet-50 active:scale-[0.97]"
                           }, mythCard.name),
                           React.createElement("p", { className: "text-[0.6875rem] text-slate-500 italic mt-1" }, t('stem.brainatlas.honestly_note', 'Opens the evidence card: what the claim says, what the research supports, and what to do instead.'))
                         );
@@ -21594,7 +21594,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
 
                                   "aria-pressed": active,
 
-                                  className: "px-2 py-0.5 rounded text-[0.625rem] font-bold " + (active ? 'bg-purple-600 text-white' : 'transition-colors bg-slate-100 text-slate-600 hover:bg-purple-50 active:scale-[0.97]')
+                                  className: "px-2 py-0.5 rounded text-[0.625rem] font-bold " + (active ? 'bg-purple-600 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-600 hover:bg-purple-50 active:scale-[0.97]')
 
                                 }, L.label);
 
@@ -21610,7 +21610,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
 
                               "aria-label": t('stem.brainatlas.p_generate_explanation_for', "Generate AI explanation for {region} at {level} level", { region: sel.name, level: (LEVELS.find(function (L) { return L.id === aiLevel; }) || {}).label || 'Grade 5' }),
 
-                              className: "transition-colors px-2.5 py-1 rounded text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-1 active:scale-[0.97]"
+                              className: "transition-colors motion-reduce:transition-none px-2.5 py-1 rounded text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-1 active:scale-[0.97]"
 
                             }, aiLoading ? '\u23F3 Thinking...' : (aiText ? '\uD83D\uDD04 Re-explain' : '\uD83E\uDDE0 Explain'))
 
@@ -21695,8 +21695,8 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                           "data-brainatlas-active": d.selectedRegion === r.id ? "true" : "false",
                           style: { '--ba-region-accent': __alloBrainAtlasRegionAccent(r, viewKey) },
                           onClick: function () { openBrainAtlasRegion(r); },
-                          className: "brainatlas-region-item w-full text-left px-3 py-2 rounded-xl text-xs transition-all hover:shadow-sm " +
-                            (d.selectedRegion === r.id ? 'font-bold border-2 border-purple-400 bg-purple-50' : 'transition-colors bg-slate-50 hover:bg-white border border-slate-400 active:scale-[0.97]')
+                          className: "brainatlas-region-item w-full text-left px-3 py-2 rounded-xl text-xs transition-all motion-reduce:transition-none hover:shadow-sm " +
+                            (d.selectedRegion === r.id ? 'font-bold border-2 border-purple-400 bg-purple-50' : 'transition-colors motion-reduce:transition-none bg-slate-50 hover:bg-white border border-slate-400 active:scale-[0.97]')
                         },
                           React.createElement("span", {
                             className: "brainatlas-region-index",

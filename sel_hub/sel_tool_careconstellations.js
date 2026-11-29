@@ -819,7 +819,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
       else if (view === 'about') body = renderAbout();
       else body = renderMap();
 
-      return h('div', { style: { maxWidth: 860, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Care Constellations' },
+      return h('div', { 'data-sel-careconstellations': 'true', style: { maxWidth: 860, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Care Constellations' },
+        h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-careconstellations], [data-sel-careconstellations] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

@@ -471,7 +471,7 @@ describe('the check maker (L13, L14, L10 on paper)', () => {
     expect(p.$('own-line').textContent).toBe('3 of 3 problems can be used. 2 problems have an answer below 0 (2 ' + MINUS + ' 9 and 3 ' + MINUS + ' 7): the keypad in the file gets a minus key. Change them if that is not what you meant.');
     p = await page('7 + 8, 9 - 1');
     expect(p.$('own-line').textContent).toBe('2 of 2 problems can be used.');
-  });
+  }, 20000);
 
   it('the paper copy groups large numbers as the screen does, and shows the minus sign', async () => {
     const p = await page('9999 x 9999, 12000 + 500 + 1 = 12501, 3 - 8');

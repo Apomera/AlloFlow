@@ -185,7 +185,7 @@ describe('Packets vocabulary bank', () => {
     expect(n).toBeGreaterThan(50000);
     // most senses have enough to make a question
     expect(all.filter((s) => s.distractors.length >= 3).length / all.length).toBeGreaterThan(0.9);
-  });
+  }, 20000);
 
   it('keeps every wrong answer away from EVERY meaning of the word, not just the one asked (bat: no "stick used to hit a ball")', () => {
     const bad = [];

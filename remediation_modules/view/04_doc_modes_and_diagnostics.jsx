@@ -693,7 +693,10 @@ function PdfDiagnosticsLog(props) {
   const _copyText = async (text) => {
     let ok = false;
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        ok = !!(await window.alloCopyText(text));
+      }
+      if (!ok && typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
         ok = true;
       }
@@ -800,7 +803,7 @@ function PdfDiagnosticsLog(props) {
     // reject (NotAllowedError); the old `else`-gated fallback never ran in that case, so copy
     // "failed" with no fallback. Now ANY clipboard failure drops to the execCommand path.
     let ok = false;
-    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) { ok = false; }
+    try { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') ok = !!(await window.alloCopyText(text)); if (!ok && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) { ok = false; }
     if (!ok) {
       try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('aria-label', 'Temporary field for copying PDF diagnostics'); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (_) { ok = false; }
     }

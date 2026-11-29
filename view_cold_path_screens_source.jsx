@@ -15,7 +15,21 @@ function _alloS2T(key, fallback, params) {
 // Edit this file, then rebuild its CDN module: node _build_first_wave_view_modules.js ColdPathScreens
 
 // Extracted from AlloFlowANTI.txt (gemini-bridge-view).
+function _ensureColdPathScreensA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-cold-path-screens-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-cold-path-screens-a11y-css';
+  style.textContent =
+    '[data-cold-path-screen="true"] button,[data-cold-path-screen="true"] a,[data-cold-path-screen="true"] summary,[data-cold-path-screen="true"] [role="button"],[data-cold-path-screen="true"] input,[data-cold-path-screen="true"] select,[data-cold-path-screen="true"] textarea,[data-cold-path-screen="true"] label{touch-action:manipulation}' +
+    '[data-cold-path-screen="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-cold-path-screen="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-cold-path-screen="true"],[data-cold-path-screen="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 function _useColdPathDialogLock(dialogRef, onEscape) {
+  React.useEffect(() => { _ensureColdPathScreensA11yCss(); }, []);
   const hostHook = typeof window !== 'undefined' && window.__alloHooks && typeof window.__alloHooks.useFocusTrap === 'function'
     ? window.__alloHooks.useFocusTrap
     : null;
@@ -110,6 +124,7 @@ function _coldPathAiUsable(kind, fn) {
 }
 
 function GeminiBridgeView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureColdPathScreensA11yCss(); }, []);
   const { Copy, Terminal, copyToClipboard, generatedContent, t } = props;
   const [copiedKey, setCopiedKey] = React.useState('');
   const copyTimerRef = React.useRef(null);
@@ -129,7 +144,7 @@ function GeminiBridgeView(props) { if (props && typeof props.t === 'function') _
     copyTimerRef.current = setTimeout(() => setCopiedKey(''), 2000);
   };
   return (
-<div className="space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10">
+<div data-cold-path-screen="true" className="space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10">
                         <div className="bg-slate-900 text-slate-100 p-6 rounded-xl border border-slate-700 shadow-lg font-mono relative">
                             <span data-bridge-step-copied="true" role="status" aria-live="polite" className="sr-only">
                                 {copiedKey === 'all' ? _alloS2T("cold_path.ui.copied_all_prompt_steps", "Copied all prompt steps.") : copiedKey ? _alloS2T("cold_path.ui.copied_step", "Copied step {v1}.", { v1: copiedKey }) : ''}
@@ -192,6 +207,7 @@ function GeminiBridgeView(props) { if (props && typeof props.t === 'function') _
 
 // Extracted from AlloFlowANTI.txt (saved-math-assessment-view).
 function SavedMathAssessmentView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureColdPathScreensA11yCss(); }, []);
   const { formatInlineText, generatedContent, isTeacherMode, openMathCreate, setAssessmentBlocks, setGradeLevel, setLeveledTextLanguage, setMathSubject, setShowAssessmentBuilder, t } = props;
                     // Saved plans and submitted work share a historical resource type.
                     // Render their stored payload directly; opening must never generate or grade again.
@@ -205,7 +221,7 @@ function SavedMathAssessmentView(props) { if (props && typeof props.t === 'funct
                     const title = label(results ? 'math.saved_results' : 'math.saved_plan', results ? 'Submitted assessment results' : 'Assessment plan');
                     const hasScore = Number.isFinite(data.score) && Number.isFinite(data.total) && data.total > 0;
                     const scorePct = hasScore ? (Number.isFinite(data.percentage) ? Math.round(data.percentage) : Math.round((data.score / data.total) * 100)) : null;
-                    return <section aria-labelledby="saved-math-assessment-title" className="max-w-4xl mx-auto space-y-5 p-4 sm:p-6">
+                    return <section data-cold-path-screen="true" aria-labelledby="saved-math-assessment-title" className="max-w-4xl mx-auto space-y-5 p-4 sm:p-6">
                         <header>
                             <p className="text-sm font-bold text-indigo-800">{title}</p>
                             <h2 id="saved-math-assessment-title" className="text-2xl font-bold text-slate-900 break-words">{text(saved.title) || title}</h2>
@@ -477,7 +493,7 @@ function StemArtworkHandoffView(props) { if (props && typeof props.t === 'functi
               if (event.target === event.currentTarget && allowClose) setStemArtworkHandoff(null);
             }}
           >
-            <div ref={stemArtworkHandoffRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="stem-artwork-handoff-title" aria-describedby="stem-artwork-handoff-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5" onClick={event => event.stopPropagation()}>
+            <div ref={stemArtworkHandoffRef} data-cold-path-screen="true" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="stem-artwork-handoff-title" aria-describedby="stem-artwork-handoff-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5" onClick={event => event.stopPropagation()}>
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 id="stem-artwork-handoff-title" className="text-xl font-black text-slate-900">{_alloS2T("cold_path.ui.save_as_a_visual_support", "Save as a Visual Support")}</h2>
@@ -538,7 +554,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
     if (e.target === e.currentTarget && allowClose) setShowSessionStartOptions(false);
   }}
 >
-          <div ref={sessionStartOptionsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('session.start_dialog_aria') || 'Teach live'} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
+          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('session.start_dialog_aria') || 'Teach live'} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
             <button type="button" onClick={() => setShowSessionStartOptions(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
             <h2 className="text-xl font-black text-slate-900 mb-1 pr-10">{t('share_collect.start_live_session') || 'Teach live'}</h2>
             <p id="session-start-options-desc" className="text-xs text-slate-700 mb-3">{t('share_collect.prepare_the_lesson_flow_if_you') || 'Prepare the lesson flow if you want, then choose how student devices will connect.'}</p>
@@ -602,7 +618,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                 if (e.target === e.currentTarget && allowClose) handleSetIsTranslateModalOpenToFalse();
             }}
         >
-            <div ref={translateModalRef} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative border-4 border-indigo-100 transition-all motion-reduce:transition-none animate-in motion-reduce:animate-none zoom-in-95 duration-200" role="dialog" aria-modal="true" aria-labelledby="header-translate-dialog-title" aria-describedby="header-translate-scope" onClick={e => e.stopPropagation()}>
+            <div ref={translateModalRef} data-cold-path-screen="true" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative border-4 border-indigo-100 transition-all motion-reduce:transition-none animate-in motion-reduce:animate-none zoom-in-95 duration-200" role="dialog" aria-modal="true" aria-labelledby="header-translate-dialog-title" aria-describedby="header-translate-scope" onClick={e => e.stopPropagation()}>
                 <button type="button" onClick={handleSetIsTranslateModalOpenToFalse} className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
                 <h2 id="header-translate-dialog-title" className="text-lg font-black text-slate-800 mb-4 pr-10 flex items-center gap-2">
                     <span className="inline-flex bg-indigo-100 p-2 rounded-full text-indigo-700" aria-hidden="true"><Languages size={20} aria-hidden="true"/></span>

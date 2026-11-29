@@ -24,12 +24,14 @@
 <script src="word_picture_semantic_en.js" defer></script>
 <script src="word_picture_matcher.js" defer></script>
 <script src="packets_my_words.js" defer></script>
+<script src="phoneme_bank_data.js" defer></script>
 <script src="packets-words.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
 <script src="packets_reopen.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_zip.js" defer></script>
 <script src="packets-print-cards.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
 <script src="packets-make.js" defer></script>
 </head>
 <body>
@@ -46,6 +48,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html" aria-current="page">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -53,9 +57,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -66,6 +70,7 @@
         <a href="packets-compile.html">Compile Activity</a>
         <a href="packets-present-export.html">Present &amp; print</a>
         <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -99,6 +104,8 @@
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
     <h1>Make Word Sounds practice</h1>
+    <p class="standards-tag">Practices CCSS RF.K.2 and RF.1.2 (phonological awareness) and RF.K.3–RF.3.3 (phonics).</p>
+    <p class="hint">Not sure which sound skill to pick? Try the 3-minute <a href="packets-sound-check.html">Adaptive Sound Skills Check</a> or read <a href="packets-sound-skills-guide.html">How sound skills grow</a>.</p>
 
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
@@ -160,6 +167,26 @@
         <label class="radio"><input type="checkbox" id="f-mix" aria-describedby="mix-line"> <span>Mix the activities</span></label>
         <span class="hint" id="mix-line">The activities take turns, in a mixed order, so students switch between them. Turned off: all of one activity, then the next. To put the questions in your own order: step 3, More options.</span>
       </div>
+      <fieldset class="block help-mode-box" id="help-mode-box">
+        <legend>Help</legend>
+        <p class="hint" id="help-mode-hint">Runs without AI. No account. Choose how much help the file gives on sound skills (Blend Sounds, Break it Down, Find Sounds, Sound Counting, Sound Swap).</p>
+        <div class="radios radios-stack" id="help-mode-radios">
+          <label class="radio"><input type="radio" name="help-mode" value="standard" checked> <span>Standard practice <span class="radio-sub">Two tries per item, usual feedback.</span></span></label>
+          <label class="radio"><input type="radio" name="help-mode" value="practice"> <span>Practice <span class="radio-sub">Quick model before each word, fixed help ladder on a miss, answer shown at the end.</span></span></label>
+          <label class="radio"><input type="radio" name="help-mode" value="dynamic"> <span>Dynamic check <span class="radio-sub">No help at first; on a miss, step through the help ladder and record which step worked.</span></span></label>
+          <label class="radio"><input type="radio" name="help-mode" value="check"> <span>Check <span class="radio-sub">No help, one try, no right or wrong shown, no letter hints. Comparable week to week.</span></span></label>
+          <label class="radio"><input type="radio" name="help-mode" value="custom"> <span>Choose myself <span class="radio-sub">Pick when help shows.</span></span></label>
+        </div>
+        <div class="block" id="help-custom-box" hidden>
+          <label class="radio"><input type="checkbox" id="f-help-before"> <span>Before each word: Show how first, then the student tries.</span></label>
+          <label class="radio"><input type="checkbox" id="f-help-after-miss" checked> <span>After a miss: Give help one step at a time, then try again.</span></label>
+          <label class="radio"><input type="checkbox" id="f-help-after-item" checked> <span>After each item: Show the right answer when the item ends.</span></label>
+        </div>
+        <div class="block" id="help-ladder-length-box" hidden>
+          <label class="radio"><input type="checkbox" id="f-help-short" aria-describedby="help-short-hint"> <span>Short ladder (Again, then Show me)</span></label>
+          <span class="hint" id="help-short-hint">Two steps instead of four, useful for older students. Levels stay comparable in the report.</span>
+        </div>
+      </fieldset>
       <details class="more" id="more-1" hidden>
         <summary><span class="more-name">More options</span><span class="more-now" id="more-1-now"></span></summary>
         <div class="more-body">
@@ -450,6 +477,7 @@
 
       <div class="actions actions-file">
         <button type="button" class="btn" id="back-3">Back</button>
+        <button type="button" class="btn btn-small" id="make-second-form" hidden>Make a second form</button>
         <a class="btn push" id="try" href="packets-try.html" target="_blank" rel="noopener" hidden>Try it <span class="sr-only">(opens in a new tab)</span></a>
         <button type="button" class="btn btn-primary" id="save" hidden>Save the file</button>
       </div>
@@ -485,6 +513,8 @@
           <dt>Left out</dt>
           <dd id="sum-out"></dd>
         </dl>
+        <p id="sum-sounds-check" class="hint sum-sounds-check" hidden></p>
+        <p id="sum-help-mode" class="hint sum-help-mode" hidden></p>
       </div>
 
 
@@ -508,6 +538,8 @@
             <label class="radio"><input type="checkbox" id="f-pictures" aria-describedby="pictures-line"> <span>Include pictures</span></label>
             <span class="hint" id="pictures-line"></span>
             <p class="row" id="find-missing-pictures-row" hidden><a class="btn btn-small" id="find-missing-pictures" href="packets-pictures.html" target="_blank" rel="noopener" hidden>Find pictures for missing words</a></p>
+            <p id="ws-pic-said" class="hint" role="status"></p>
+            <div id="ws-pic-rows" class="ws-ie-list"></div>
           </div>
 
           <div class="block">
@@ -518,6 +550,12 @@
           <div class="block">
             <label class="radio"><input type="checkbox" id="f-repeat-missed" aria-describedby="repeat-missed-line"> <span>At the end, go over the missed questions once more</span></label>
             <span class="hint" id="repeat-missed-line">Each question the student missed on the first try comes back once, after the others. It is practice: the results still show how the first time went.</span>
+          </div>
+
+          <div class="field block" id="phase-field">
+            <label for="f-phase">Phase label (optional)</label>
+            <span class="hint" id="phase-hint">Optional tag such as Baseline or Teaching. It travels in the results file and CSV.</span>
+            <input type="text" id="f-phase" maxlength="60" autocomplete="off" placeholder="e.g. Baseline or Teaching" aria-describedby="phase-hint">
           </div>
 
           <!-- 2026-11-18 (owner): the questions' order, with two or more activities (packets-make.js drawOrder). -->
@@ -550,6 +588,17 @@
         </p>
         <p class="hint" id="bundle-hint">The classroom bundle (.zip) packages the interactive file, scaffolded, independent, and answer-key worksheets (HTML and editable Word .docx), cut-out word cards (.docx), and the offline audio player when recordings are ready.</p>
       </div>
+
+      <details class="batch" id="station-bilingual-fold">
+        <summary>Shared-device Station Mode &amp; home-language bridge</summary>
+        <div class="batch-body">
+          <div class="block">
+            <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared-Device Station Mode</span></label>
+            <span class="hint" id="station-mode-hint">15-student encrypted QR deck for shared classroom iPads/Chromebooks — clears between students with zero browser storage.</span>
+          </div>
+          <div class="block" id="bilingual-langs"></div>
+        </div>
+      </details>
 
       <details class="batch" id="batch">
         <summary>Put student code names in the file</summary>

@@ -12,7 +12,7 @@
   var PAGES = ['packets', 'packets-make', 'packets-vocab', 'packets-math-practice', 'packets-check', 'packets-symbol-runner', 'packets-read-along', 'packets-voice',
     'packets-choice', 'packets-maze', 'packets-manipulatives', 'packets-stem-lab', 'packets-life-skills', 'packets-aac', 'packets-sel', 'packets-playlist', 'packets-packs', 'packets-compile',
     'packets-pictures', 'packets-present-export', 'packets-qr', 'packets-open', 'packets-try', 'packets-results', 'packets-verify', 'packets-vocab-lookup',
-    'packets-about', 'packets-it', 'packets-feedback', 'other'];
+    'packets-sound-check', 'packets-sound-skills-guide', 'packets-about', 'packets-it', 'packets-feedback', 'app', 'other'];
   var KINDS = ['broken', 'confusing', 'idea', 'worked'];
 
   // Capitalized words that are never a person's name here: Packets' own words, devices, browsers, days, months, languages.

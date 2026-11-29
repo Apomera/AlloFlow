@@ -22919,13 +22919,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
         h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, icon + ' ' + title),
         h('button', { type: 'button', onClick: props.onMenu,
-          className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_32', '← Menu'))),
+          className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_32', '← Menu'))),
       h('p', { className: 'text-sm text-slate-700 italic mb-3' }, items.length + ' species in this group.'),
       h('div', { className: 'flex gap-2 flex-wrap mb-3' },
         items.map(function(it, i) {
           return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
             'aria-pressed': i === idx ? 'true' : 'false',
-            className: 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors active:scale-[0.97]' + (i === idx ? ' ' + accent + ' text-white' : ''),
+            className: 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none active:scale-[0.97]' + (i === idx ? ' ' + accent + ' text-white' : ''),
             style: i === idx ? { background: tint[2], color: '#ffffff', borderColor: tint[2] } : { background: tint[0], color: tint[3], borderColor: tint[1] }
           }, it.name);
         })),
@@ -23008,7 +23008,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
         h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_reproduction_deep_2', '🥚 Bird Reproduction Deep')),
         h('button', { type: 'button', onClick: props.onMenu,
-          className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_31', '← Menu'))),
+          className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_31', '← Menu'))),
       h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.how_birds_make_eggs_brood_them_hatch_c', 'How birds make eggs, brood them, hatch chicks, raise young. The biology of bird reproduction.')),
       h(BirdlabShellDiffusionStudy, {translateStudy:__alloT, React: React }),
       h('div', { className: 'space-y-3' },
@@ -23329,7 +23329,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             type: 'button',
             onClick: function() { setView('menu'); upd('view', 'menu'); },
             'aria-label': __alloT('stem.birdlab.back_to_birdlab_menu', 'Back to BirdLab menu'),
-            className: 'px-3.5 py-2 rounded-xl font-bold text-sm transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
+            className: 'px-3.5 py-2 rounded-xl font-bold text-sm transition-colors motion-reduce:transition-none active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
             style: isContrast
               ? { minHeight: 44, backgroundColor: '#000000', color: '#ffff00', border: '2px solid #ffff00' }
               : { minHeight: 44, backgroundColor: 'rgba(15,23,42,0.52)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.42)' }
@@ -23406,11 +23406,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var links = birdLinks(name, sciName);
         var btnSize = size === 'xs' ? 'px-2 py-0.5 text-[0.625rem]' : 'px-2.5 py-1 text-xs';
         var ITEMS = [
-          { key: 'ebird', label: __alloT('stem.birdlab.ebird', '📊 eBird'), url: links.ebird, color: 'transition-colors bg-sky-100 text-sky-800 border-sky-400 hover:bg-sky-200 active:scale-[0.97]' },
-          { key: 'allAboutBirds', label: __alloT('stem.birdlab.all_about_birds', '🦅 All About Birds'), url: links.allAboutBirds, color: 'transition-colors bg-amber-100 text-amber-800 border-amber-400 hover:bg-amber-200 active:scale-[0.97]' },
-          { key: 'audubon', label: __alloT('stem.birdlab.audubon', '🐦 Audubon'), url: links.audubon, color: 'transition-colors bg-emerald-100 text-emerald-800 border-emerald-400 hover:bg-emerald-200 active:scale-[0.97]' },
-          { key: 'wikipedia', label: __alloT('stem.birdlab.wikipedia', '📖 Wikipedia'), url: links.wikipedia, color: 'transition-colors bg-slate-100 text-slate-800 border-slate-400 hover:bg-slate-200 active:scale-[0.97]' },
-          { key: 'inaturalist', label: __alloT('stem.birdlab.inaturalist', '🔎 iNaturalist'), url: links.inaturalist, color: 'transition-colors bg-violet-100 text-violet-800 border-violet-400 hover:bg-violet-200 active:scale-[0.97]' }
+          { key: 'ebird', label: __alloT('stem.birdlab.ebird', '📊 eBird'), url: links.ebird, color: 'transition-colors motion-reduce:transition-none bg-sky-100 text-sky-800 border-sky-400 hover:bg-sky-200 active:scale-[0.97]' },
+          { key: 'allAboutBirds', label: __alloT('stem.birdlab.all_about_birds', '🦅 All About Birds'), url: links.allAboutBirds, color: 'transition-colors motion-reduce:transition-none bg-amber-100 text-amber-800 border-amber-400 hover:bg-amber-200 active:scale-[0.97]' },
+          { key: 'audubon', label: __alloT('stem.birdlab.audubon', '🐦 Audubon'), url: links.audubon, color: 'transition-colors motion-reduce:transition-none bg-emerald-100 text-emerald-800 border-emerald-400 hover:bg-emerald-200 active:scale-[0.97]' },
+          { key: 'wikipedia', label: __alloT('stem.birdlab.wikipedia', '📖 Wikipedia'), url: links.wikipedia, color: 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-800 border-slate-400 hover:bg-slate-200 active:scale-[0.97]' },
+          { key: 'inaturalist', label: __alloT('stem.birdlab.inaturalist', '🔎 iNaturalist'), url: links.inaturalist, color: 'transition-colors motion-reduce:transition-none bg-violet-100 text-violet-800 border-violet-400 hover:bg-violet-200 active:scale-[0.97]' }
         ];
         return h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloFill(__alloT('stem.birdlab.a11y_external_resources_for', 'External resources for {value1}'), { value1: name })},
           ITEMS.map(function(item) {
@@ -23516,7 +23516,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       function TeacherNotes(props) {
         return h('details', { className: 'birdlab-teacher-notes bg-amber-50 border-2 border-amber-300 rounded-xl p-4' },
           h('summary', {
-            className: 'transition-colors cursor-pointer text-sm font-bold text-amber-900 hover:text-amber-700 select-none flex items-center justify-between gap-3',
+            className: 'transition-colors motion-reduce:transition-none cursor-pointer text-sm font-bold text-amber-900 hover:text-amber-700 select-none flex items-center justify-between gap-3',
             'aria-label': __alloT('stem.birdlab.teacher_notes', 'Teacher Notes')
           },
             h('span', null, __alloT('stem.birdlab.teacher_notes_click_to_expand', '🍎 Teacher Notes — click to expand'))
@@ -23526,7 +23526,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-label': __alloT('stem.birdlab.print_this_module_page', 'Print this module page'),
               onClick: function() { try { window.print(); } catch (_) {} },
               style:{minHeight:44},
-              className: 'transition-colors birdlab-no-print mt-3 text-xs font-semibold normal-case px-3 py-2 rounded bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 active:scale-[0.97]'
+              className: 'transition-colors motion-reduce:transition-none birdlab-no-print mt-3 text-xs font-semibold normal-case px-3 py-2 rounded bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 active:scale-[0.97]'
             }, __alloT('stem.birdlab.print', '🖨️ Print')),
           h('div', { className: 'mt-3 space-y-3 text-sm' },
             props.standards && h('div', null,
@@ -24663,7 +24663,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             className: 'birdlab-module-card ' + (isBig ? 'birdlab-module-card--core ' : '') + 'relative text-left bg-white rounded-2xl shadow-lg border-2 ' +
               (visited ? 'border-emerald-600' : 'border-slate-200') +
               ' overflow-hidden group focus:outline-none focus:ring-4 ' + c.ring +
-              (notReady ? ' opacity-70 cursor-not-allowed' : 'transition-colors  birdlab-card-lift hover:shadow-2xl hover:border-slate-400')
+              (notReady ? ' opacity-70 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none  birdlab-card-lift hover:shadow-2xl hover:border-slate-400')
           },
             isBig && h('div', { className: 'birdlab-module-plate', 'aria-hidden': 'true' },
               c.id === 'ispy'
@@ -24925,7 +24925,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     key: stop.id,
                     type: 'button',
                     onClick: function() { goto(stop.id); },
-                    className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
+                    className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
                     style: isContrast
                       ? { backgroundColor: '#000000', color: '#ffff00', border: '1px solid #ffff00' }
                       : { backgroundColor: 'rgba(15,23,42,0.72)', color: '#ffffff', border: '1px solid rgba(167,243,208,0.35)' }
@@ -25129,7 +25129,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   // Progress bar
                   h('div', { className: 'h-2 bg-white/60 rounded-full overflow-hidden mb-1.5', 'aria-hidden': true },
-                    h('div', { className: 'h-full bg-emerald-500 transition-all', style: { width: pct + '%' } })
+                    h('div', { className: 'h-full bg-emerald-500 transition-all motion-reduce:transition-none', style: { width: pct + '%' } })
                   ),
                   h('p', { className: 'text-xs text-slate-700 leading-snug' },
                     spottedCount === 0
@@ -25205,7 +25205,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { className: 'flex-shrink-0 w-32 h-3 bg-slate-200 rounded-full overflow-hidden', 'aria-hidden': true },
               h('div', {
-                className: 'h-full ' + (allDone ? 'bg-emerald-500' : 'bg-emerald-400') + ' transition-all',
+                className: 'h-full ' + (allDone ? 'bg-emerald-500' : 'bg-emerald-400') + ' transition-all motion-reduce:transition-none',
                 style: { width: Math.round((visitedCount / totalCount) * 100) + '%' }
               })
             )
@@ -26233,7 +26233,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               '.print-btn { padding: 8px 16px; background: #047857; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }' +
               '@media print { .print-btn { display: none; } body { margin: 0; padding: 16px; } }' +
             '</style></head><body>' +
-            '<button class="print-btn" onclick="window.print()">🖨️ Print this diary</button>' +
+            '<button type="button" class="print-btn" onclick="window.print()">🖨️ Print this diary</button>' +
             '<h1>🦅 Spotter\'s Diary</h1>' +
             '<div class="meta">Generated ' + esc(dateStr) + ' &middot; BirdLab — I-Spy Ornithology</div>' +
             (masterPill ? '<div class="master-pill">' + esc(masterPill) + '</div>' : '') +
@@ -28279,7 +28279,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   )
                 ),
                 h('div', { className: 'h-2.5 bg-slate-200 rounded-full overflow-hidden mt-3', role: 'progressbar', 'aria-valuenow': rankInfo.progress, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': __alloT('stem.birdlab.a11y_progress_to_next_field_rank', 'Progress to next field rank') },
-                  h('div', { className: 'h-full bg-gradient-to-r from-sky-500 via-emerald-500 to-amber-400 transition-all', style: { width: rankInfo.progress + '%' } })
+                  h('div', { className: 'h-full bg-gradient-to-r from-sky-500 via-emerald-500 to-amber-400 transition-all motion-reduce:transition-none', style: { width: rankInfo.progress + '%' } })
                 ),
                 h('div', { className: 'text-[0.6875rem] text-slate-700 mt-2' }, rankInfo.next ? rankInfo.remaining + ' XP to ' + rankInfo.next.name : 'Highest field rank achieved')
               )
@@ -28321,7 +28321,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('button', { type: 'button',
                       onClick: openSpotterDiary,
                       'aria-label': __alloT('stem.birdlab.open_spotter_s_diary_printable_summary', 'Open Spotter\'s Diary — printable summary of your achievements'),
-                      className: 'transition-colors text-[0.625rem] px-2 py-0.5 rounded border bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-50 normal-case tracking-normal font-bold focus:outline-none focus:ring-2 ring-emerald-500/40 active:scale-[0.97]',
+                      className: 'transition-colors motion-reduce:transition-none text-[0.625rem] px-2 py-0.5 rounded border bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-50 normal-case tracking-normal font-bold focus:outline-none focus:ring-2 ring-emerald-500/40 active:scale-[0.97]',
                       title: __alloT('stem.birdlab.open_your_spotter_s_diary_print_or_sav', 'Open your Spotter\'s Diary — print or save a summary')
                     }, __alloT('stem.birdlab.diary', '📔 Diary'))
                   ),
@@ -28395,7 +28395,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       ),
                       h('div', { className: 'mt-1 truncate text-xs font-black text-slate-900' }, passportItem.name),
                       h('div', { className: 'mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': passportItem.progress, 'aria-label': __alloFill(__alloT('stem.birdlab.a11y_passport_progress', '{name} passport progress'), { name: passportItem.name }) },
-                        h('div', { className: 'h-full rounded-full transition-all ' + (passportItem.report ? 'bg-gradient-to-r from-violet-600 to-fuchsia-500' : 'bg-gradient-to-r from-sky-500 to-emerald-500'), style: { width: passportItem.progress + '%' } })
+                        h('div', { className: 'h-full rounded-full transition-all motion-reduce:transition-none ' + (passportItem.report ? 'bg-gradient-to-r from-violet-600 to-fuchsia-500' : 'bg-gradient-to-r from-sky-500 to-emerald-500'), style: { width: passportItem.progress + '%' } })
                       ),
                       h('div', { className: 'mt-1 text-[0.5625rem] font-black uppercase tracking-wide ' + (passportItem.report ? 'text-violet-800' : passportItem.found > 0 ? 'text-sky-800' : 'text-slate-500') }, passportStatus)
                     )
@@ -28416,7 +28416,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { className: 'rounded-full border-2 border-indigo-300 bg-white px-3 py-1 text-[0.625rem] font-black text-indigo-900' }, expeditionRewarded ? '\u2713 +25 XP' : expeditionComplete ? 'ROUTE READY' : expeditionDoneCount + '/3 stops')
               ),
               h('div', { className: 'mt-3 h-2.5 overflow-hidden rounded-full border border-indigo-200 bg-white', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': expeditionProgressPct, 'aria-label': __alloT('stem.birdlab.a11y_daily_expedition_route_progress', 'Daily expedition route progress') },
-                h('div', { className: 'h-full rounded-full bg-gradient-to-r from-indigo-600 via-fuchsia-500 to-amber-400 transition-all', style: { width: expeditionProgressPct + '%' } })
+                h('div', { className: 'h-full rounded-full bg-gradient-to-r from-indigo-600 via-fuchsia-500 to-amber-400 transition-all motion-reduce:transition-none', style: { width: expeditionProgressPct + '%' } })
               ),
               h('div', { className: 'mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3', role: 'list', 'aria-label': __alloT('stem.birdlab.a11y_today_s_expedition_stops', 'Today\'s expedition stops') },
                 expeditionStops.map(function(stop) {
@@ -28612,7 +28612,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { className: 'md:col-span-2' }, h('strong', null, __alloT('stem.birdlab.did_you_know', '✨ Did you know: ')), picked.funFact)
                 ),
                 h('section', {
-                  className: 'rounded-xl border-2 p-3 transition-colors ' + (pickedEvidenceCount >= 2 ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-300'),
+                  className: 'rounded-xl border-2 p-3 transition-colors motion-reduce:transition-none ' + (pickedEvidenceCount >= 2 ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-300'),
                   'aria-labelledby': 'birdlab-field-evidence-title'
                 },
                   h('div', { className: 'flex items-start justify-between gap-3 mb-2' },
@@ -28806,7 +28806,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-valuenow': sessionProgressPct,
                   'aria-label': __alloT('stem.birdlab.a11y_adaptive_field_session_progress', 'Adaptive field session progress')
                 },
-                  h('div', { className: 'h-full rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-fuchsia-500 transition-all', style: { width: sessionProgressPct + '%' } })
+                  h('div', { className: 'h-full rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-fuchsia-500 transition-all motion-reduce:transition-none', style: { width: sessionProgressPct + '%' } })
                 ),
                 h('div', { className: 'mt-3 grid grid-cols-3 gap-2' },
                   sessionSteps.map(function(step) {
@@ -28851,7 +28851,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-valuenow': evidenceMasteredCount,
                   'aria-label': __alloT('stem.birdlab.a11y_evidence_backed_species_in_this_habitat', 'Evidence-backed species in this habitat')
                 },
-                  h('div', { className: 'h-full rounded-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 transition-all', style: { width: evidenceMasteryPct + '%' } })
+                  h('div', { className: 'h-full rounded-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 transition-all motion-reduce:transition-none', style: { width: evidenceMasteryPct + '%' } })
                 ),
                 incompleteEvidenceBirds.length > 0 && h('button', {
                   type: 'button',
@@ -28883,7 +28883,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 h('div', { className: 'mt-2 h-2.5 overflow-hidden rounded-full bg-white border border-violet-200', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': fieldReportPct, 'aria-label': __alloT('stem.birdlab.a11y_overall_habitat_field_report_completion', 'Overall habitat field report completion') },
-                  h('div', { className: 'h-full rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-amber-400 transition-all', style: { width: fieldReportPct + '%' } })
+                  h('div', { className: 'h-full rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-amber-400 transition-all motion-reduce:transition-none', style: { width: fieldReportPct + '%' } })
                 ),
                 h('div', { className: 'mt-3 flex flex-wrap items-center gap-2' },
                   h('button', {
@@ -28996,7 +28996,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         ? 'bg-emerald-50 border-emerald-400'
                         : btnDisabled
                           ? 'bg-slate-50 border-slate-200 opacity-50 cursor-not-allowed'
-                          : 'transition-colors bg-white border-slate-300 hover:border-emerald-500')
+                          : 'transition-colors motion-reduce:transition-none bg-white border-slate-300 hover:border-emerald-500')
                       + (pickedSpeciesKey === b.species ? ' ring-4 ring-indigo-500 ring-offset-2' : '')
                   },
                     h('div', { className: 'text-xs font-bold text-slate-800 flex items-center gap-1.5' },
@@ -29204,7 +29204,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   onClick: function() { pickSpecies(s.id); },
                   role:'tab', id:'birdlab-fieldmark-species-' + s.id, 'aria-selected':sel, tabIndex:sel ? 0 : -1, 'aria-controls':'birdlab-fieldmarks-study', 'data-birdlab-fieldmark-species':s.id,
                   onKeyDown:function(event) { fieldSpeciesKey(event,s.id); },
-                  className: 'px-3 py-2 rounded-lg text-sm font-bold transition-colors focus:outline-none focus:ring-2 ring-sky-500 ' +
+                  className: 'px-3 py-2 rounded-lg text-sm font-bold transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 ring-sky-500 ' +
                     (sel ? 'bg-sky-700 text-white shadow' : 'bg-white text-slate-800 hover:bg-sky-50 border border-slate-300 active:scale-[0.97]')
                 }, s.icon + ' ' + s.label);
               })
@@ -30689,7 +30689,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       if (revealCorrect) btnClass += 'bg-emerald-100 border-emerald-500 text-emerald-900 font-semibold';
                       else if (revealWrong) btnClass += 'bg-rose-100 border-rose-500 text-rose-900';
                       else if (sel) btnClass += 'bg-violet-100 border-violet-500 text-violet-900';
-                      else btnClass += 'transition-colors bg-white border-slate-300 hover:border-violet-400 text-slate-800';
+                      else btnClass += 'transition-colors motion-reduce:transition-none bg-white border-slate-300 hover:border-violet-400 text-slate-800';
                       return h('button', { type: 'button',
                         key: choice,
                         onClick: function() { pickAnswer(quizIdx, choice); },
@@ -30892,7 +30892,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       if (revealCorrect) btnClass += 'bg-emerald-100 border-emerald-500 text-emerald-900 font-semibold';
                       else if (revealWrong) btnClass += 'bg-rose-100 border-rose-500 text-rose-900';
                       else if (sel) btnClass += 'bg-violet-100 border-violet-500 text-violet-900';
-                      else btnClass += revealed ? 'bg-white border-slate-200 text-slate-600' : 'transition-colors bg-white border-slate-300 hover:border-violet-400 text-slate-800';
+                      else btnClass += revealed ? 'bg-white border-slate-200 text-slate-600' : 'transition-colors motion-reduce:transition-none bg-white border-slate-300 hover:border-violet-400 text-slate-800';
                       return h('button', { type: 'button',
                         key: choice,
                         onClick: function() { pickListenAnswer(choice); },
@@ -31132,7 +31132,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       if (revealCorrect) btnClass += 'bg-emerald-100 border-emerald-500 text-emerald-900';
                       else if (revealWrong) btnClass += 'bg-rose-100 border-rose-500 text-rose-900';
                       else if (sel) btnClass += 'bg-lime-100 border-lime-500 text-lime-900';
-                      else btnClass += 'transition-colors bg-white border-slate-300 hover:border-lime-400 text-slate-800';
+                      else btnClass += 'transition-colors motion-reduce:transition-none bg-white border-slate-300 hover:border-lime-400 text-slate-800';
                       return h('button', { type: 'button',
                         key: hid,
                         onClick: function() { pickB2h(b2hIdx, hid); },
@@ -31303,7 +31303,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       else if (revealCorrect) btnClass += 'bg-emerald-50 border-emerald-300 text-emerald-800';
                       else if (revealed && !belongs) btnClass += 'bg-slate-100 border-slate-300 text-slate-700 opacity-70';
                       else if (picked) btnClass += 'bg-lime-100 border-lime-500 text-lime-900';
-                      else btnClass += 'transition-colors bg-white border-slate-300 hover:border-lime-400 text-slate-800';
+                      else btnClass += 'transition-colors motion-reduce:transition-none bg-white border-slate-300 hover:border-lime-400 text-slate-800';
                       return h('button', { type: 'button',
                         key: species,
                         onClick: function() { toggleH2b(species); },
@@ -32153,7 +32153,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.silhouette_quiz_2', '🌑 Silhouette Quiz')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_5', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_5', '← Menu'))),
           sqModeToggle('perched', props.onMode),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloFill(__alloT('stem.birdlab.enc_sil_intro_perched', 'Name the bird from its perched outline. {n} species. Score: {score} / {tries}'), { n: PERCH_SIL.length, score: score, tries: tries })),
           h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap', background: '#fffbeb', borderRadius: 12, padding: 16, marginBottom: 12 } },
@@ -32174,7 +32174,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                : __alloFill(__alloT('stem.birdlab.enc_sil_no', '✗ Not the {pick}. This is the {name} ({sci}). {blurb}'), { pick: picked ? picked.name : '', name: cur.name, sci: cur.sci, blurb: cur.blurb })),
             h('div', null, encLinkButton(cur.name))) : null,
           h('button', { type: 'button', onClick: function() { setIdx(idx + 1); setAnswered(null); },
-            className: 'transition-colors w-full p-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.next_silhouette', 'Next silhouette →')));
+            className: 'transition-colors motion-reduce:transition-none w-full p-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.next_silhouette', 'Next silhouette →')));
       }
       // Life List: a portrait instead of the tiny generic icon, and a way into the full entry.
       function lifeListThumb(sp, isSpotted, fallback) {
@@ -32335,7 +32335,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     fontSize: 14, fontWeight: 700, color: 'var(--allo-stem-text-soft, #64748b)',
                     padding: '4px 8px', borderRadius: 6
                   },
-                  className: 'transition-colors hover:bg-slate-100 active:scale-[0.97]'
+                  className: 'transition-colors motion-reduce:transition-none hover:bg-slate-100 active:scale-[0.97]'
                 }, '✕')
               ),
               // Status filter
@@ -32380,11 +32380,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'flex gap-2 flex-wrap justify-center' },
                   qNorm && h('button', { type: 'button',
                     onClick: function() { setSearchQ(''); },
-                    className: 'transition-colors px-4 py-2 rounded-xl bg-amber-700 text-white text-sm font-bold hover:bg-amber-800 focus:outline-none focus:ring-4 ring-amber-500/40 active:scale-[0.97]'
+                    className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-amber-700 text-white text-sm font-bold hover:bg-amber-800 focus:outline-none focus:ring-4 ring-amber-500/40 active:scale-[0.97]'
                   }, __alloT('stem.birdlab.clear_search_2', '✕ Clear search')),
                   filter !== 'all' && h('button', { type: 'button',
                     onClick: function() { setFilter('all'); },
-                    className: 'transition-colors px-4 py-2 rounded-xl bg-white text-amber-800 border-2 border-amber-400 text-sm font-bold hover:border-amber-600 focus:outline-none focus:ring-4 ring-amber-500/40'
+                    className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-white text-amber-800 border-2 border-amber-400 text-sm font-bold hover:border-amber-600 focus:outline-none focus:ring-4 ring-amber-500/40'
                   }, __alloT('stem.birdlab.show_all_25_species', '↩ Show all 25 species'))
                 )
               ),
@@ -32806,7 +32806,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('button', { type: 'button',
                       onClick: function() { setPickedHotspot(null); },
                       'aria-label': __alloT('stem.birdlab.clear_focused_pin', 'Clear focused pin'),
-                      className: 'transition-colors ml-auto text-xs font-bold text-amber-800 hover:text-amber-900',
+                      className: 'transition-colors motion-reduce:transition-none ml-auto text-xs font-bold text-amber-800 hover:text-amber-900',
                       style: { background: 'transparent', border: 'none', cursor: 'pointer', padding: '2px 6px' }
                     }, __alloT('stem.birdlab.clear', '✕ Clear'))
                   ),
@@ -34390,11 +34390,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { className: 'flex gap-2 flex-wrap' },
                     h('button', { type: 'button',
                       onClick: function() { setQuiz({ idx: 0, score: 0, answers: [], done: false }); },
-                      className: 'transition-colors px-4 py-2 rounded-xl bg-sky-700 text-white text-sm font-bold hover:bg-sky-800 active:scale-[0.97]'
+                      className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-sky-700 text-white text-sm font-bold hover:bg-sky-800 active:scale-[0.97]'
                     }, __alloT('stem.birdlab.take_the_quiz_again', '🔁 Take the quiz again')),
                     h('button', { type: 'button',
                       onClick: function() { setSubView('projects'); },
-                      className: 'transition-colors px-4 py-2 rounded-xl bg-white text-sky-800 border-2 border-sky-300 text-sm font-bold hover:border-sky-500'
+                      className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-white text-sky-800 border-2 border-sky-300 text-sm font-bold hover:border-sky-500'
                     }, __alloT('stem.birdlab.browse_all_8_projects_2', '📋 Browse all 8 projects'))
                   )
                 );
@@ -34432,7 +34432,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   quiz.idx > 0 && h('button', { type: 'button',
                     onClick: function() { setQuiz({ idx: quiz.idx - 1, score: quiz.score, answers: ans, done: false }); },
-                    className: 'transition-colors mt-3 text-xs text-slate-600 hover:text-slate-800'
+                    className: 'transition-colors motion-reduce:transition-none mt-3 text-xs text-slate-600 hover:text-slate-800'
                   }, __alloT('stem.birdlab.back_to_previous_question', '← Back to previous question'))
                 )
               );
@@ -34792,7 +34792,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('button', {
                   type: 'button', 'aria-pressed': timedPref, 'data-fo-timed-toggle': 'true',
                   onClick: toggleTimedPref,
-                  className: 'transition-colors px-4 py-2 rounded-xl border-2 text-sm font-bold focus:outline-none focus:ring-4 ring-teal-500/40 ' + (timedPref ? 'bg-amber-100 text-amber-900 border-amber-500' : 'bg-white text-slate-800 border-slate-300')
+                  className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl border-2 text-sm font-bold focus:outline-none focus:ring-4 ring-teal-500/40 ' + (timedPref ? 'bg-amber-100 text-amber-900 border-amber-500' : 'bg-white text-slate-800 border-slate-300')
                 }, timedPref
                   ? __alloT('stem.birdlab.fo_challenge_on', '⏱ 30-second challenge: on')
                   : __alloT('stem.birdlab.fo_challenge_off', '⏱ 30-second challenge: off (untimed)'))
@@ -34800,11 +34800,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'flex flex-wrap gap-2' },
                 h('button', { type: 'button',
                   onClick: startTracking,
-                  className: 'transition-colors px-5 py-3 rounded-xl bg-teal-700 text-white text-base font-bold hover:bg-teal-800 focus:outline-none focus:ring-4 ring-teal-500/40 active:scale-[0.97]'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl bg-teal-700 text-white text-base font-bold hover:bg-teal-800 focus:outline-none focus:ring-4 ring-teal-500/40 active:scale-[0.97]'
                 }, __alloT('stem.birdlab.begin_observation', '🔭 Begin observation')),
                 notebook.length > 0 && h('button', { type: 'button',
                   onClick: function() { setStep('notebook'); },
-                  className: 'transition-colors px-5 py-3 rounded-xl bg-white text-teal-800 border-2 border-teal-400 text-base font-bold hover:border-teal-600 focus:outline-none focus:ring-4 ring-teal-500/40'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl bg-white text-teal-800 border-2 border-teal-400 text-base font-bold hover:border-teal-600 focus:outline-none focus:ring-4 ring-teal-500/40'
                 }, '📓 My field notebook (' + notebook.length + ')')
               )
             )
@@ -34826,7 +34826,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('span', { className: 'font-mono text-teal-700' }, (onTargetMs / 1000).toFixed(1) + ' / ' + (GOAL_MS / 1000) + ' s')
                   ),
                   h('div', { className: 'h-3 bg-slate-200 rounded-full overflow-hidden' },
-                    h('div', { className: 'h-full bg-emerald-500 transition-all', style: { width: pctOnTarget + '%' } })
+                    h('div', { className: 'h-full bg-emerald-500 transition-all motion-reduce:transition-none', style: { width: pctOnTarget + '%' } })
                   )
                 ),
                 trackTimed ? h('div', { 'data-fo-timer': 'on' },
@@ -34835,7 +34835,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('span', { className: 'font-mono text-amber-700' }, (Math.max(0, windowMs - elapsedMs) / 1000).toFixed(1) + ' s')
                   ),
                   h('div', { className: 'h-2 bg-slate-200 rounded-full overflow-hidden' },
-                    h('div', { className: 'h-full bg-amber-500 transition-all', style: { width: (100 - pctElapsed) + '%' } })
+                    h('div', { className: 'h-full bg-amber-500 transition-all motion-reduce:transition-none', style: { width: (100 - pctElapsed) + '%' } })
                   ),
                   h('div', { className: 'flex flex-wrap gap-2 mt-2' },
                     h('button', { type: 'button', 'data-fo-more-time': 'true', onClick: addTrackTime,
@@ -35147,10 +35147,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('div', { className: 'flex gap-2 flex-wrap' },
                 h('button', { type: 'button', onClick: startTracking,
-                  className: 'flex-1 px-5 py-3 rounded-xl bg-teal-700 text-white text-base font-bold hover:bg-teal-800 focus:outline-none focus:ring-4 ring-teal-500/40 shadow-md hover:shadow-lg transition-all active:scale-[0.97]'
+                  className: 'flex-1 px-5 py-3 rounded-xl bg-teal-700 text-white text-base font-bold hover:bg-teal-800 focus:outline-none focus:ring-4 ring-teal-500/40 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none active:scale-[0.97]'
                 }, __alloT('stem.birdlab.try_again_with_a_fresh_bird', '🔁 Try again with a fresh bird')),
                 h('button', { type: 'button', onClick: function() { setStep('intro'); },
-                  className: 'transition-colors px-5 py-3 rounded-xl bg-white text-slate-800 border-2 border-slate-300 text-base font-bold hover:border-slate-500 focus:outline-none focus:ring-4 ring-slate-400/40'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl bg-white text-slate-800 border-2 border-slate-300 text-base font-bold hover:border-slate-500 focus:outline-none focus:ring-4 ring-slate-400/40'
                 }, __alloT('stem.birdlab.back_to_intro', '← Back to intro'))
               )
             )
@@ -35349,7 +35349,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     disabled: !canSubmit,
                     'aria-disabled': !canSubmit,
                     className: 'px-5 py-3 rounded-xl text-white text-base font-bold focus:outline-none focus:ring-4 ring-teal-500/40 ' +
-                      (canSubmit ? 'transition-colors bg-teal-700 hover:bg-teal-800 active:scale-[0.97]' : 'bg-slate-300 cursor-not-allowed')
+                      (canSubmit ? 'transition-colors motion-reduce:transition-none bg-teal-700 hover:bg-teal-800 active:scale-[0.97]' : 'bg-slate-300 cursor-not-allowed')
                   }, __alloT('stem.birdlab.continue_to_reflection', 'Continue to reflection →')),
                   !canSubmit && h('p', { className: 'text-xs text-slate-700 self-center italic' }, __alloT('stem.birdlab.add_a_location_to_continue', 'Add a location to continue.'))
                 )
@@ -35483,11 +35483,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   disabled: !canFinish,
                   'aria-disabled': !canFinish,
                   className: 'px-5 py-3 rounded-xl text-white text-base font-bold focus:outline-none focus:ring-4 ring-violet-500/40 ' +
-                    (canFinish ? 'transition-colors bg-violet-700 hover:bg-violet-800 active:scale-[0.97]' : 'bg-slate-300 cursor-not-allowed')
+                    (canFinish ? 'transition-colors motion-reduce:transition-none bg-violet-700 hover:bg-violet-800 active:scale-[0.97]' : 'bg-slate-300 cursor-not-allowed')
                 }, __alloT('stem.birdlab.save_to_my_field_notebook', '💾 Save to my field notebook')),
                 h('button', { type: 'button',
                   onClick: function() { setStep('log'); },
-                  className: 'transition-colors px-5 py-3 rounded-xl bg-white text-slate-800 border-2 border-slate-400 text-base font-bold hover:border-slate-600 focus:outline-none focus:ring-4 ring-slate-400/40'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl bg-white text-slate-800 border-2 border-slate-400 text-base font-bold hover:border-slate-600 focus:outline-none focus:ring-4 ring-slate-400/40'
                 }, __alloT('stem.birdlab.back_to_log', '← Back to log'))
               )
             )
@@ -35604,10 +35604,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Action buttons
               h('div', { className: 'flex gap-2 flex-wrap justify-center' },
                 h('button', { type: 'button', onClick: startOver,
-                  className: 'transition-colors px-5 py-3 rounded-xl bg-teal-700 text-white text-base font-bold hover:bg-teal-800 focus:outline-none focus:ring-4 ring-teal-500/40 active:scale-[0.97]'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl bg-teal-700 text-white text-base font-bold hover:bg-teal-800 focus:outline-none focus:ring-4 ring-teal-500/40 active:scale-[0.97]'
                 }, __alloT('stem.birdlab.start_another_observation', '🔭 Start another observation')),
                 h('button', { type: 'button', onClick: function() { setStep('notebook'); },
-                  className: 'transition-colors px-5 py-3 rounded-xl bg-white text-emerald-800 border-2 border-emerald-500 text-base font-bold hover:border-emerald-700 focus:outline-none focus:ring-4 ring-emerald-500/40'
+                  className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl bg-white text-emerald-800 border-2 border-emerald-500 text-base font-bold hover:border-emerald-700 focus:outline-none focus:ring-4 ring-emerald-500/40'
                 }, '📓 Read my notebook (' + notebook.length + ')')
               )
             )
@@ -35720,7 +35720,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     onClick: downloadNotebookCSV,
                     'aria-label': __alloT('stem.birdlab.download_notebook_as_csv', 'Download notebook as CSV'),
                     title: __alloT('stem.birdlab.download_as_csv_excel_compatible', 'Download as CSV (Excel-compatible)'),
-                    className: 'transition-colors px-3 py-2 rounded-xl bg-white text-emerald-800 border-2 border-emerald-400 text-sm font-bold hover:border-emerald-600 focus:outline-none focus:ring-2 ring-emerald-500/40'
+                    className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-xl bg-white text-emerald-800 border-2 border-emerald-400 text-sm font-bold hover:border-emerald-600 focus:outline-none focus:ring-2 ring-emerald-500/40'
                   }, __alloT('stem.birdlab.csv', '⤓ CSV')),
                   notebook.length > 0 && h('button', { type: 'button',
                     onClick: downloadNotebookJSON,
@@ -36156,7 +36156,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: { position: 'absolute', top: 0, bottom: 0, left: t + '%', width: '1px', background: 'rgba(255,255,255,0.45)' } });
               }),
               // Filled bar
-              h('div', { className: 'h-full transition-all duration-500',
+              h('div', { className: 'h-full transition-all motion-reduce:transition-none duration-500',
                 style: { width: pct + '%', background: gradient, boxShadow: glow, borderRadius: '999px' } }),
               // Confidence threshold marker (vertical line at 80%)
               pct < 80 && h('div', { 'aria-hidden': true,
@@ -36308,7 +36308,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p', { className: 'text-xs text-slate-700 mb-5 max-w-sm mx-auto leading-relaxed' },
                 __alloT('stem.birdlab.jpeg_png_or_heic_up_to_6_mb_closer_sha', 'JPEG, PNG, or HEIC. Up to 6 MB. Closer + sharper photos work better. Side-angle shots show field marks AI can use.')),
               h('label', { htmlFor: 'birdPhoto-input',
-                className: 'inline-block px-6 py-3 rounded-xl text-white text-base font-bold cursor-pointer focus-within:ring-4 ring-violet-500/40 transition-all hover:shadow-lg hover:-translate-y-0.5',
+                className: 'inline-block px-6 py-3 rounded-xl text-white text-base font-bold cursor-pointer focus-within:ring-4 ring-violet-500/40 transition-all motion-reduce:transition-none hover:shadow-lg hover:-translate-y-0.5',
                 style: { background: 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)', boxShadow: '0 4px 14px rgba(124,58,237,0.35)' }
               }, __alloT('stem.birdlab.choose_a_photo', '📷 Choose a photo')),
               h('input', {
@@ -36478,7 +36478,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }),
                 h('div', { className: 'flex gap-2 flex-wrap' },
                   h('button', { type: 'button', onClick: saveAsNotebookEntry,
-                    className: 'transition-colors px-5 py-2 rounded-xl bg-violet-700 text-white text-sm font-bold hover:bg-violet-800 focus:outline-none focus:ring-4 ring-violet-500/40 active:scale-[0.97]'
+                    className: 'transition-colors motion-reduce:transition-none px-5 py-2 rounded-xl bg-violet-700 text-white text-sm font-bold hover:bg-violet-800 focus:outline-none focus:ring-4 ring-violet-500/40 active:scale-[0.97]'
                   }, __alloT('stem.birdlab.save_entry', '💾 Save entry')),
                   h('button', { type: 'button', onClick: function() { setSaveState(null); },
                     className: 'transition-colors px-5 py-2 rounded-xl bg-white text-slate-700 border-2 border-slate-300 text-sm font-bold hover:border-slate-500'
@@ -36561,7 +36561,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { className: 'flex gap-2 flex-wrap' },
                     h('button', { type: 'button',
                       onClick: function() { setView('fieldObs'); upd('view', 'fieldObs'); },
-                      className: 'transition-colors px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 focus:outline-none focus:ring-4 ring-emerald-500/40 active:scale-[0.97]'
+                      className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 focus:outline-none focus:ring-4 ring-emerald-500/40 active:scale-[0.97]'
                     }, __alloT('stem.birdlab.open_field_notebook_2', '📓 Open field notebook')),
                     h('button', { type: 'button',
                       onClick: function() { clearPhoto(); setSaveState(null); setSaveLocation(''); },
@@ -36676,7 +36676,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p', { className: 'text-xs text-slate-700 italic' },
                 __alloT('stem.birdlab.15_species_available_the_pairs_below_a', '15 species available. The pairs below are intentional teaching pairs — both for similarity and for instructive contrast.'))
             ),
-            h('div', null, h('button', { type: 'button', onClick: function() { openCompare(encFind(L.name), encFind(R.name)); }, className: 'transition-colors px-4 py-2 rounded-xl bg-teal-700 text-white text-sm font-bold hover:bg-teal-800 focus:outline-none focus:ring-4 ring-teal-500/40 active:scale-[0.97]' }, __alloFill(__alloT('stem.birdlab.enc_cmp_launch', 'Compare any of the {n} species in the encyclopedia →'), { n: BIRD_ENC.length }))),
+            h('div', null, h('button', { type: 'button', onClick: function() { openCompare(encFind(L.name), encFind(R.name)); }, className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-teal-700 text-white text-sm font-bold hover:bg-teal-800 focus:outline-none focus:ring-4 ring-teal-500/40 active:scale-[0.97]' }, __alloFill(__alloT('stem.birdlab.enc_cmp_launch', 'Compare any of the {n} species in the encyclopedia →'), { n: BIRD_ENC.length }))),
             // Quick pairs
             h('div', null,
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-2' }, __alloT('stem.birdlab.suggested_teaching_pairs', '✨ Suggested teaching pairs')),
@@ -36902,7 +36902,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 spottedKeys.length === 0 && h('div', { className: 'flex-shrink-0' },
                   h('button', { type: 'button',
                     onClick: function () { goto('ispy'); },
-                    className: 'transition-colors px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm shadow focus:outline-none focus:ring-4 ring-emerald-500/40 active:scale-[0.97]'
+                    className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm shadow focus:outline-none focus:ring-4 ring-emerald-500/40 active:scale-[0.97]'
                   }, __alloT('stem.birdlab.start_spotting', 'Start spotting →'))
                 )
               )
@@ -36932,11 +36932,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex flex-wrap gap-2 pt-2' },
               h('button', { type: 'button',
                 onClick: function () { goto('ispy'); },
-                className: 'transition-colors px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow focus:outline-none focus:ring-4 ring-emerald-500/40 active:scale-[0.97]'
+                className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow focus:outline-none focus:ring-4 ring-emerald-500/40 active:scale-[0.97]'
               }, __alloT('stem.birdlab.open_i_spy', '🔍 Open I-Spy')),
               h('button', { type: 'button',
                 onClick: function () { goto('compare'); },
-                className: 'transition-colors px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-bold text-sm shadow focus:outline-none focus:ring-4 ring-violet-500/40 active:scale-[0.97]'
+                className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-bold text-sm shadow focus:outline-none focus:ring-4 ring-violet-500/40 active:scale-[0.97]'
               }, __alloT('stem.birdlab.compare_two_species', '🔁 Compare two species'))
             )
           )
@@ -36957,7 +36957,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.nest_gallery_maine_breeding_birds', '🪺 Nest Gallery — Maine Breeding Birds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_2', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_2', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.click_any_species_to_see_its_nest_stru', 'Click any species to see its nest structure, dimensions, materials, eggs, and story. 19 Maine breeding species and their nests.')),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-4' },
@@ -37041,7 +37041,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.egg_gallery_maine_bird_eggs_to_scale', '🥚 Egg Gallery — Maine Bird Eggs to Scale')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_3', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_3', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.eggs_shown_to_relative_scale_click_any', 'Eggs shown to relative scale. Click any egg to read its species story.')),
           h('div', { className: 'flex gap-2 mb-3' },
@@ -37103,7 +37103,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.feather_anatomy_interactive_lab', '🪶 Feather Anatomy Interactive Lab')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_4', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_4', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.click_any_labeled_part_of_the_feather_', 'Click any labeled part of the feather to learn its name and function. Feathers are the most complex skin structures of any vertebrate.')),
           h(BirdlabVaneStudy, { translateStudy: __alloT, React: React }),
@@ -37388,7 +37388,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.silhouette_quiz_2', '🌑 Silhouette Quiz')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_5', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_5', '← Menu'))
           ),
           sqModeToggle(sqMode, setSqMode),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Identify the bird from its silhouette. ' + SILHOUETTES.length + ' species. Score: ' + score + ' / ' + attempted),
@@ -37412,7 +37412,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     setFeedback({ ok: false, msg: '✗ That was ' + c.name + '. Correct: ' + cur.name + ' — ' + cur.clue });
                   }
                 },
-                className: 'transition-colors p-3 rounded-lg font-bold text-sm border-2 ' + (isRight
+                className: 'transition-colors motion-reduce:transition-none p-3 rounded-lg font-bold text-sm border-2 ' + (isRight
                   ? 'bg-emerald-100 border-emerald-600 text-emerald-900'
                   : isWrongPick ? 'bg-rose-100 border-rose-600 text-rose-900'
                   : answered ? 'bg-white border-slate-200 text-slate-500'
@@ -37427,7 +37427,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             setIdx((idx + 1) % SILHOUETTES.length);
             setFeedback(null);
             setAnswered(null);
-          }, className: 'transition-colors w-full p-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.next_silhouette', 'Next silhouette →'))
+          }, className: 'transition-colors motion-reduce:transition-none w-full p-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.next_silhouette', 'Next silhouette →'))
         );
       }
 
@@ -37441,14 +37441,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.seasonal_plumage_molt_2', '🍂 Seasonal Plumage + Molt')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_6', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_6', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.how_birds_change_feathers_seasonally_m', 'How birds change feathers seasonally. Molt timing, breeding vs non-breeding, and species-specific patterns.')),
           h(BirdlabMoltScheduleStudy, { translateStudy: __alloT, React: React }),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             PLUMAGE_CYCLES.map(function(p, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); }, 'aria-pressed': i === idx ? 'true' : 'false',
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-amber-700 text-white' : 'transition-colors bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-amber-700 text-white' : 'transition-colors motion-reduce:transition-none bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-[0.97]')
               }, p.species);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-amber-200 p-5' },
@@ -37480,13 +37480,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.tracks_sign_reading_bird_evidence', '👣 Tracks + Sign — Reading Bird Evidence')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_7', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_7', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.tracking_reading_sign_reveals_birds_yo', 'Tracking + reading sign reveals birds you never see. Footprints, droppings, feeding evidence, pellets — each tells a story.')),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             TRACKS_SIGN.map(function(t, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
               }, t.name);
             })),
           h('div', { className: 'birdlab-tracks-card bg-white rounded-xl shadow border-2 border-emerald-200 p-5' },
@@ -37657,7 +37657,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.flight_patterns_wing_shape', '✈️ Flight Patterns + Wing Shape')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_8', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_8', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.behavior_in_flight_is_a_field_mark_how', 'Behavior in flight is a field mark. How a bird moves through air — wing shape + beats + altitude pattern — identifies it from far away.')),
           h('section', { className: 'birdlab-equipment-workbench', 'data-birdlab-flight-workbench': kind, 'data-flight-playing': playing ? 'true' : 'false', 'data-flight-comparing':comparing?'true':'false', 'aria-labelledby': 'birdlab-flight-lab-title' },
@@ -37768,7 +37768,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_owls_deep_dive_2', '🦉 Maine Owls Deep Dive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_9', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_9', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + OWL_PROFILES.length + ' owl species — year-round residents, winter visitors, breeders, secretive specialists.'),
           h('figure', { className: 'bg-white rounded-xl shadow border-2 border-indigo-200 p-3 mb-3 m-0', style: { color: '#1e293b' } },
@@ -37779,7 +37779,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             OWL_PROFILES.map(function(o, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-indigo-700 text-white' : 'transition-colors bg-indigo-100 text-indigo-900 hover:bg-indigo-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-indigo-700 text-white' : 'transition-colors motion-reduce:transition-none bg-indigo-100 text-indigo-900 hover:bg-indigo-200 active:scale-[0.97]')
               }, o.name.split(' (')[0]);
             })),
           h('div', { className: 'bg-white rounded-xl shadow-lg border-2 border-indigo-200 p-5' },
@@ -37808,7 +37808,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_raptors_deep_dive_2', '🦅 Maine Raptors Deep Dive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_10', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_10', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Hawks, eagles, falcons, harriers, vultures — Maine\'s ' + RAPTOR_PROFILES.length + ' birds-of-prey species. Each with hunting + breeding + conservation profile.'),
           h('figure', { className: 'bg-white rounded-xl shadow border-2 border-rose-200 p-3 mb-3 m-0', style: { color: '#1e293b' } },
@@ -37819,7 +37819,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             RAPTOR_PROFILES.map(function(r, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-rose-700 text-white' : 'transition-colors bg-rose-100 text-rose-900 hover:bg-rose-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-rose-100 text-rose-900 hover:bg-rose-200 active:scale-[0.97]')
               }, r.name.split(' (')[0]);
             })),
           h('div', { className: 'bg-white rounded-xl shadow-lg border-2 border-rose-200 p-5' },
@@ -37849,13 +37849,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_warblers_deep_dive_2', '🌈 Maine Warblers Deep Dive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_11', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_11', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Warblers — the hardest ID family for new birders. ' + WARBLER_PROFILES.length + ' species seen in Maine, nearly all of them breeders. Each tiny, fast-moving, and seasonal. Master them and you\'ve made it.'),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             WARBLER_PROFILES.map(function(w, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-yellow-700 text-white' : 'transition-colors bg-yellow-100 text-yellow-900 hover:bg-yellow-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-yellow-700 text-white' : 'transition-colors motion-reduce:transition-none bg-yellow-100 text-yellow-900 hover:bg-yellow-200 active:scale-[0.97]')
               }, w.name);
             })),
           h('div', { className: 'bg-white rounded-xl shadow-lg border-2 border-yellow-300 p-5' },
@@ -37937,7 +37937,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_optics_gear_2', '🔭 Birding Optics + Gear')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_12', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_12', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.binoculars_scopes_apps_and_field_gear_', 'Binoculars, scopes, apps, and field gear for birders. From budget starter to premium gear.')),
           h('section', { className: 'birdlab-equipment-workbench', 'data-birdlab-optics-workbench': '', 'aria-labelledby': 'birdlab-optics-lab-title' },
@@ -38012,7 +38012,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_ethics_2', '🛡️ Birding Ethics')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_13', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_13', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.the_american_birding_association_code__2', 'The American Birding Association Code of Birding Ethics — eight principles for birders. The bird comes first.')),
           h('div', { className: 'space-y-3' },
@@ -38031,7 +38031,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.weather_birding_2', '⛅ Weather + Birding')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_14', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_14', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.birds_respond_to_weather_knowing_what_', 'Birds respond to weather. Knowing what to expect when the forecast says X is half the battle.')),
           h(BirdlabWindDriftStudy, { translateStudy: __alloT, React: React }),
@@ -38059,12 +38059,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_faq_2', '❓ Birding FAQ')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_15', '← Menu'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_15', '← Menu'))
           ),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.common_questions_from_new_birders_plai', 'Common questions from new birders. Plain answers + Maine context.')),
           h('div', { className: 'space-y-3' },
             BIRDING_FAQ.map(function(f, i) {
-              return h('details', { key: i, className: 'transition-all bg-white rounded-xl shadow border-l-4 border-violet-500 p-4 cursor-pointer hover:shadow-md hover:-translate-y-0.5' },
+              return h('details', { key: i, className: 'transition-all motion-reduce:transition-none bg-white rounded-xl shadow border-l-4 border-violet-500 p-4 cursor-pointer hover:shadow-md hover:-translate-y-0.5' },
                 h('summary', { className: 'text-sm font-black text-violet-900' }, '❓ ' + f.q),
                 h('p', { className: 'mt-3 text-sm text-slate-700 leading-relaxed' }, f.a));
             }))
@@ -38084,13 +38084,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_waterfowl_deep_dive', '🦆 Maine Waterfowl Deep Dive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_16', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_16', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + WATERFOWL.length + ' waterfowl species — dabblers, divers, mergansers, sea ducks, geese, swans.'),
           h(BirdlabFloatStudy, { translateStudy: __alloT, React: React }),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             WATERFOWL.map(function(w, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-sky-700 text-white' : 'transition-colors bg-sky-100 text-sky-900 hover:bg-sky-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-sky-700 text-white' : 'transition-colors motion-reduce:transition-none bg-sky-100 text-sky-900 hover:bg-sky-200 active:scale-[0.97]')
               }, w.name.split(' (')[0]);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-sky-200 p-5' },
@@ -38121,13 +38121,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_shorebirds_deep_dive', '🦴 Maine Shorebirds Deep Dive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_17', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_17', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + SHOREBIRDS.length + ' shorebird species — plovers, sandpipers, yellowlegs, snipe. Mostly migrants; some breeders.'),
           h(BirdlabTidalExposureStudy, { translateStudy: __alloT, React: React }),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             SHOREBIRDS.map(function(s, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-amber-700 text-white' : 'transition-colors bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-amber-700 text-white' : 'transition-colors motion-reduce:transition-none bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-[0.97]')
               }, s.name);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-amber-200 p-5' },
@@ -38162,13 +38162,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.gulf_of_maine_seabirds_deep_dive', '🌊 Gulf of Maine Seabirds Deep Dive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_18', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_18', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.gulf_of_maine_seabirds_alcids_puffin_r', 'Gulf of Maine seabirds — alcids (puffin/razorbill/murre/guillemot), pelagic species, terns.')),
           h(BirdlabWaveEncounterStudy, { translateStudy: __alloT, React: React }),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             SEABIRDS.map(function(s, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); }, 'aria-pressed': i === idx ? 'true' : 'false',
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-cyan-700 text-white' : 'transition-colors bg-cyan-100 text-cyan-900 hover:bg-cyan-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-cyan-700 text-white' : 'transition-colors motion-reduce:transition-none bg-cyan-100 text-cyan-900 hover:bg-cyan-200 active:scale-[0.97]')
               }, s.name);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-cyan-200 p-5' },
@@ -38222,7 +38222,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 key: id,
                 onClick: function() { setWsel(id); upd('wingSel', id); },
                 'aria-pressed': on ? 'true' : 'false',
-                className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border-2 transition-colors ' +
+                className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border-2 transition-colors motion-reduce:transition-none ' +
                   (on ? 'bg-sky-700 border-sky-700 text-white' : 'bg-white border-slate-300 text-slate-700 hover:border-sky-500')
               }, WING_TYPES[i] ? WING_TYPES[i].type.replace(/ \(.*$/, '') : id);
             }));
@@ -38231,7 +38231,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.wing_types_shape_predicts_flight', '🪶 Wing Types — Shape Predicts Flight')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_19', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_19', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.5_main_wing_shapes_the_birds_that_use_', '5 main wing shapes + the birds that use them. Wing shape is one of the strongest predictors of how a bird flies + what it eats + where it lives.')),
           h('section', { className:'birdlab-wing-assembly rounded-xl bg-white border-2 border-sky-200 p-3 mb-4','data-birdlab-wing-assembly':'','data-wing-model':wsel,'data-wing-part':wingPart||'all','data-wing-separation':wingGap,'data-wing-isolated':wingIsolate&&wingPart?wingPart:'all','data-wing-section-open':String(wingProbe),'data-wing-station':wingStation,'aria-labelledby':'birdlab-wing-assembly-title' },
             h('style',null,'.birdlab-wing-assembly{container-type:inline-size}.birdlab-wing-assembly *{box-sizing:border-box}.birdlab-wing-assembly button:focus-visible,.birdlab-wing-assembly input:focus-visible{outline:3px solid #8b4d13;outline-offset:3px}.wing-construction-controls{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.birdlab-wing-assembly .wing-construction-controls button{font:inherit;font-size:12px;font-weight:750;line-height:1.4;min-height:40px;padding:9px 11px;border:1px solid #a5bdc7;border-radius:9px;background:#f2f7fa;color:#214956}.birdlab-wing-assembly .wing-construction-controls button[aria-pressed=true]{background:#235969;color:#fff;border-color:#235969}.birdlab-wing-assembly .wing-construction-controls button:disabled{opacity:.5}.wing-construction-separation{display:block;padding:14px;background:#eaf3f2;border:1px solid #aac5c7;border-radius:11px;font-size:13px;color:#1e4650}.wing-construction-separation>span{display:flex;justify-content:space-between;gap:10px;font-weight:800}.wing-construction-separation input{display:block;width:100%;margin:14px 0 5px;accent-color:#1b6570}.wing-construction-separation small{display:block;font-size:12px;line-height:1.5;margin-top:6px}.wing-construction-reading{padding:15px;border:1px solid #b3c6d0;background:#eef4f8;border-radius:12px;margin-bottom:12px}.wing-construction-reading h4{font-size:19px;line-height:1.25;font-weight:800;margin:0 0 8px}.wing-construction-reading p{font-size:13px;line-height:1.6;margin:5px 0}.wing-construction-reading strong{font-variant-numeric:tabular-nums}.wing-construction-limit{font-size:12px;line-height:1.6;color:#3e5b63;margin:10px 0}@container(max-width:430px){.birdlab-wing-assembly .wing-construction-controls button{flex:1 1 auto}}'),
@@ -38370,14 +38370,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.foot_types_form_function', '🦶 Foot Types — Form + Function')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_20', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_20', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_foot_types_from_perching_to_swimming', '8 foot types from perching to swimming to climbing to wading. Foot shape adapts to habitat + diet.')),
           h(BirdlabToeStudy, { translateStudy: __alloT, React: React }),
           // The Beak & Feet Lab's own foot drawings (FOOT_DIAGRAMS) are shown
           // beside each description: the same art, not a second set.
           h('button', { type: 'button',
             onClick: function() { setView('beakFeet'); upd('view', 'beakFeet'); },
-            className: 'mb-3 inline-flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-sm font-bold text-sky-900 hover:bg-sky-100 transition-colors'
+            className: 'mb-3 inline-flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-sm font-bold text-sky-900 hover:bg-sky-100 transition-colors motion-reduce:transition-none'
           }, '🦴 ' + __alloT('stem.birdlab.foot_see_drawn', 'Compare these feet with bill shapes in the Beak & Feet Lab')),
           h('div', { className: 'space-y-3' },
             FOOT_TYPES.map(function(f, i) {
@@ -38408,12 +38408,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_behavior_deep_dive', '🧠 Bird Behavior Deep Dive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_21', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_21', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.courtship_territory_parenting_migratio', 'Courtship, territory, parenting, migration, communication — the behaviors that shape bird life.')),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             BEHAVIORS.map(function(b, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-violet-700 text-white' : 'transition-colors bg-violet-100 text-violet-900 hover:bg-violet-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-violet-700 text-white' : 'transition-colors motion-reduce:transition-none bg-violet-100 text-violet-900 hover:bg-violet-200 active:scale-[0.97]')
               }, b.topic);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-violet-200 p-5' },
@@ -38432,7 +38432,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_physiology_2', '🫀 Bird Physiology')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_22', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_22', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.heart_lungs_bones_vision_hearing_navig', 'Heart, lungs, bones, vision, hearing, navigation. Birds are physiological athletes — every system optimized for flight.')),
           h(BirdlabRespirationStudy, { translateStudy: __alloT, React: React }),
           h('div', { className: 'space-y-3' },
@@ -38454,7 +38454,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_evolution_dinosaurs_to_today', '🦖 Bird Evolution — Dinosaurs to Today')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_23', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_23', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.birds_are_dinosaurs_the_path_from_feat', 'Birds are dinosaurs. The path from feathered theropods 160 million years ago to today\'s 11,000+ species.')),
           h('figure', { className: 'm-0 mb-4 p-3 rounded-xl bg-white border border-stone-300 shadow' },
             TIME_ART.deepTime(h, EVOLUTION, { label: __alloT('stem.birdlab.tl_deep_label', 'Bird evolution drawn to scale, from 170 million years ago to today'),
@@ -38478,7 +38478,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_scientists_2', '👩‍🔬 Bird Scientists')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_24', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_24', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.historical_contemporary_figures_whose_', 'Historical + contemporary figures whose work shaped bird science + conservation.')),
           h('div', { className: 'space-y-3' },
             BIRD_SCIENTISTS.map(function(s, i) {
@@ -38500,12 +38500,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.gull_id_maine_s_hardest_group', '🐦 Gull ID — Maine\'s Hardest Group')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_25', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_25', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.7_maine_gull_species_birders_consider_', '7 Maine gull species. Birders consider gulls among hardest ID — multiple plumages over 3–4 years.')),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             GULL_ID.map(function(g, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); }, 'aria-pressed': i === idx ? 'true' : 'false',
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-stone-700 text-white' : 'transition-colors bg-stone-100 hover:bg-stone-200 active:scale-[0.97]'),
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-stone-700 text-white' : 'transition-colors motion-reduce:transition-none bg-stone-100 hover:bg-stone-200 active:scale-[0.97]'),
                 style: i === idx ? null : { color: '#1c1917' }
               }, g.name);
             })),
@@ -38557,7 +38557,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.irruptive_winter_visitors', '❄️ Irruptive Winter Visitors')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_26', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_26', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.birds_that_arrive_in_unpredictable_yea', 'Birds that arrive in unpredictable years — driven by food crop variations in northern + boreal habitats. Some winters bring spectacular numbers; other winters very few.')),
           irruptionChart(h, IRR_L),
           h('div', { className: 'space-y-3' },
@@ -38584,7 +38584,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.endangered_maine_birds_2', '🛡️ Endangered Maine Birds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_27', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_27', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.maine_s_state_federally_listed_species_2', 'Maine\'s state + federally listed species. Each with current status, threats, Maine population, and conservation actions.')),
           h('div', { className: 'space-y-3' },
             ENDANGERED_SPECIES.map(function(e, i) {
@@ -38608,12 +38608,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_birding_hotspots_extended', '📍 Maine Birding Hotspots — Extended')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_28', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_28', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.12_maine_birding_hotspots_saltmarshes_', '12 Maine birding hotspots — saltmarshes, offshore islands, mountains, river restorations, hawkwatches.')),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             HOTSPOTS_DEEP.map(function(h2, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
               }, h2.name.split(' (')[0]);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-emerald-200 p-5' },
@@ -38632,7 +38632,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.duck_id_dabbler_vs_diver_2', '🦆 Duck ID — Dabbler vs Diver')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_29', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_29', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.maine_ducks_split_by_feeding_strategy_', 'Maine ducks split by feeding strategy. Anatomy + behavior + flight tells you which.')),
           h('figure', { className: 'm-0 mb-4 p-2 rounded-xl bg-white border border-sky-200 shadow' },
             DUCKID_ART.draw(h, { label: __alloT('stem.birdlab.duckid_label', 'A dabbler tipping up in the shallows beside a diver feeding on the bottom'),
@@ -38661,7 +38661,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_vocalizations_deep_2', '🎵 Bird Vocalizations Deep')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_30', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_30', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.how_birds_vocalize_why_they_sing_what_', 'How birds vocalize, why they sing, what makes a song a song.')),
           h(BirdlabSoundStudy, { translateStudy: __alloT, React: React }),
           h('div', { className: 'space-y-3' },
@@ -38843,7 +38843,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_topography_lab_2', '🦴 Bird Topography Lab')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_33', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_33', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.the_body_parts_birders_use_for_id_clic', 'The parts birders name when they describe a bird. Click a number, a name in the list or the bird itself to see where the part is and when it matters.')),
           h('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
             h('figure', { className: 'bg-gradient-to-b from-sky-100 to-amber-50 rounded-xl p-3 shadow m-0 self-start' },
@@ -38897,7 +38897,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   TOPOLOGY.map(function(t, i) {
                     var on = pick === t.id;
                     return h('button', { type: 'button', key: t.id, 'data-topo-name': t.id, 'aria-pressed': on ? 'true' : 'false', onClick: function() { setPick(t.id); },
-                      className: 'text-left text-xs px-2 py-1 rounded-md border transition-colors',
+                      className: 'text-left text-xs px-2 py-1 rounded-md border transition-colors motion-reduce:transition-none',
                       style: on ? { background: '#fde047', borderColor: '#a16207', color: '#422006' } : { background: '#fffbeb', borderColor: '#fde68a', color: '#1e293b' } },
                       h('b', null, (i + 1) + ' '), t.label);
                   }))),
@@ -38916,7 +38916,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_habitats_deep_dive', '🌲 Maine Habitats Deep Dive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_34', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_34', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, HABITATS_DEEP.length + ' Maine ecosystems — northern hardwood, spruce-fir, salt marsh, freshwater marsh, grassland, mixed forest, young second-growth, river corridor, lake, pelagic, suburban, beach + dune.'),
           h(BirdlabConnectivityStudy, {translateStudy:__alloT, React: React }),
           h('figure', { className: 'm-0 mb-3 p-2 rounded-xl bg-white border border-emerald-200 shadow' },
@@ -38927,7 +38927,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             HABITATS_DEEP.map(function(h2, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); }, 'aria-pressed': i === idx, 'data-habitat-button': i + 1,
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
               }, h('span', { className: 'font-black mr-1' }, String(i + 1)), h2.name);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-emerald-200 p-5' },
@@ -38945,7 +38945,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.climate_change_maine_birds_2', '🌡️ Climate Change + Maine Birds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_35', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_35', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.how_climate_change_is_reshaping_maine_', 'How climate change is reshaping Maine bird populations. Gulf of Maine is warming nearly 3× the global ocean average. Birds are moving + adapting + failing.')),
           h(BirdlabSeasonTimingStudy, {translateStudy:__alloT, React: React }),
           h('div', { className: 'space-y-3' },
@@ -38966,7 +38966,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.backyard_feeder_guide_2', '🏠 Backyard Feeder Guide')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_36', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_36', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.feeder_types_foods_birds_setup_tips_fo', 'Feeder types + foods + birds + setup tips for your Maine backyard.')),
           h('div', { className: 'space-y-3' },
             FEEDER_GUIDE.map(function(f, i) {
@@ -38995,12 +38995,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.nest_box_guide_2', '🪺 Nest Box Guide')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_37', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_37', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Nest box specifications for ' + NESTBOX_GUIDE.length + ' Maine species. Size matters — wrong dimensions = wrong species.'),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             NESTBOX_GUIDE.map(function(n, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); }, 'aria-pressed': i === idx ? 'true' : 'false',
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-amber-700 text-white' : 'transition-colors bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-amber-700 text-white' : 'transition-colors motion-reduce:transition-none bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-[0.97]')
               }, n.species);
             })),
           h(BirdlabNestboxStudy, { React: React, translateStudy: __alloT, species: cur.species, dimensions: NESTBOX_DIMS, onSelect: function(name) { var next = NESTBOX_GUIDE.findIndex(function(item) { return item.species === name; }); if (next >= 0) setIdx(next); } }),
@@ -39030,7 +39030,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_diets_foraging_2', '🍽️ Bird Diets + Foraging')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_38', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_38', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.9_dietary_categories_granivores_insect', '9 dietary categories — granivores, insectivores, nectarivores, frugivores, piscivores, carnivores, scavengers, mollusk specialists, aquatic plant eaters. What birds eat shapes what they look like.')),
           h(BirdlabForagingStudy, { translateStudy: __alloT, React: React }),
           h('div', { className: 'space-y-3' },
@@ -39054,12 +39054,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.migration_the_deep_science', '🛫 Migration — The Deep Science')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_39', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_39', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.why_birds_migrate_how_they_prepare_how', 'Why birds migrate, how they prepare, how they navigate, hazards they face, and Maine\'s migration calendar.')),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             MIGRATION_DEEP.map(function(m, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); }, 'aria-pressed': i === idx,
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-orange-700 text-white' : 'transition-colors bg-orange-100 text-orange-900 hover:bg-orange-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-orange-700 text-white' : 'transition-colors motion-reduce:transition-none bg-orange-100 text-orange-900 hover:bg-orange-200 active:scale-[0.97]')
               }, m.topic);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-orange-200 p-5' },
@@ -39118,7 +39118,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.complete_birding_glossary_2', '📖 Complete Birding Glossary')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_40', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_40', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, COMPLETE_GLOSSARY.length + ' birding terms — the vocabulary you need.'),
           // About two dozen of these terms are places ON a bird — lore, malar,
           // auriculars, nape, rump, speculum. The Topography Lab already draws
@@ -39126,7 +39126,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // growing a second, worse set of diagrams inside the glossary.
           h('button', { type: 'button',
             onClick: function() { setView('topology'); upd('view', 'topology'); },
-            className: 'mb-3 inline-flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-sm font-bold text-sky-900 hover:bg-sky-100 transition-colors'
+            className: 'mb-3 inline-flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-sm font-bold text-sky-900 hover:bg-sky-100 transition-colors motion-reduce:transition-none'
           }, '🦴 ' + __alloT('stem.birdlab.glossary_see_topography', 'Body-part terms (lore, malar, nape, rump...) are drawn on a labelled bird in the Bird Topography Lab')),
           h('input', { 'aria-label': __alloT('stem.birdlab.glossary_search_label', 'Search birding glossary'), type: 'text', value: q, onInput: function(e) { setQ(e.target.value); },
             placeholder: __alloT('stem.birdlab.search_terms_or_definitions', 'Search terms or definitions...'),
@@ -39165,7 +39165,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.dichotomous_key_walk_through_id', '🔑 Dichotomous Key — Walk Through ID')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_41', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_41', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.step_by_step_bird_identification_answe', 'Step-by-step bird identification. Answer questions about the bird you saw + reach a likely species ID.')),
           history.length > 0 && h('div', { className: 'mb-3' },
             h('button', { type: 'button', onClick: function() {
@@ -39181,7 +39181,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('button', { type: 'button', key: i, onClick: function() {
                     setHistory(history.concat([step]));
                     setStep(c.next);
-                  }, className: 'transition-colors w-full p-3 rounded-lg bg-white hover:bg-violet-100 border-2 border-violet-300 text-left text-sm text-slate-800 font-bold active:scale-[0.97] flex items-center gap-3' },
+                  }, className: 'transition-colors motion-reduce:transition-none w-full p-3 rounded-lg bg-white hover:bg-violet-100 border-2 border-violet-300 text-left text-sm text-slate-800 font-bold active:scale-[0.97] flex items-center gap-3' },
                     c.sizeIn ? h('span', { className: 'shrink-0 inline-flex items-end justify-center', style: { width: '46px', height: '34px' }, 'aria-hidden': 'true' },
                       birdlabSizeGlyph(h, c.sizeIn)) : null,
                     h('span', null, c.label));
@@ -39202,12 +39202,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_birding_by_season_2', '🗓 Maine Birding by Season')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_42', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_42', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.year_round_maine_birding_guide_each_se', 'Year-round Maine birding guide. Each season has its own bird community + birding strategy.')),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             SEASONAL_GUIDE.map(function(s, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-amber-700 text-white' : 'transition-colors bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-amber-700 text-white' : 'transition-colors motion-reduce:transition-none bg-amber-100 text-amber-900 hover:bg-amber-200 active:scale-[0.97]')
               }, s.season.split(' — ')[0]);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-amber-200 p-5' },
@@ -39240,7 +39240,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_photography_2', '📸 Bird Photography')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_43', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_43', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.equipment_settings_composition_ethics_', 'Equipment, settings, composition, ethics, action shots, editing, sharing. Photography techniques for bird photographers.')),
           h('section', { className: 'birdlab-equipment-workbench', 'data-birdlab-photo-workbench': '', 'aria-labelledby': 'birdlab-photo-lab-title' },
             h('header', { className: 'birdlab-equipment-intro' },
@@ -39300,7 +39300,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_resources_2', '📚 Birding Resources')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_44', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_44', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.apps_field_guides_organizations_citize', 'Apps, field guides, organizations, citizen science, books, tours, festivals. Everything to get started + go deeper.')),
           h('div', { className: 'space-y-3' },
             RESOURCES.map(function(r, i) {
@@ -39316,7 +39316,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.aging_sexing_birds_2', '🎂 Aging + Sexing Birds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_45', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_45', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_topics_on_aging_sexing_songbirds_rap', '8 topics on aging + sexing — songbirds, raptors, gulls, waterfowl. The skills experienced birders use.')),
           h('div', { className: 'space-y-3' },
             AGE_SEX_ID.map(function(a, i) {
@@ -39335,7 +39335,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_shape_size_quick_reference_2', '📐 Bird Shape + Size Quick Reference')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_46', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_46', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_morphological_features_for_id_at_a_g_2', '8 morphological features for ID at a glance — bill length + shape, wing shape, tail length + shape, body size + shape, leg length.')),
           h('div', { className: 'space-y-3' },
             SHAPE_DIFF.map(function(s, i) {
@@ -39357,12 +39357,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.iconic_maine_birds_2', '🌟 Iconic Maine Birds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_47', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_47', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.10_maine_birds_with_deep_cultural_ecol', '10 Maine birds with deep cultural + ecological significance to the state.')),
           h('div', { className: 'flex gap-2 flex-wrap mb-3' },
             ICONIC_MAINE.map(function(i2, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
               }, i2.name.split(' (')[0]);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-emerald-200 p-5' },
@@ -39396,12 +39396,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.100_bird_facts_2', '💡 100 Bird Facts')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_48', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_48', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, BIRD_FACTS.length + ' remarkable facts about birds. Filter by category.'),
           h('div', { className: 'flex gap-2 flex-wrap mb-4' },
             cats.map(function(c, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setCat(c); },
-                className: 'px-3 py-1 rounded text-xs font-bold ' + (cat === c ? 'bg-violet-700 text-white' : 'transition-colors bg-violet-100 text-violet-900 hover:bg-violet-200 active:scale-[0.97]')
+                className: 'px-3 py-1 rounded text-xs font-bold ' + (cat === c ? 'bg-violet-700 text-white' : 'transition-colors motion-reduce:transition-none bg-violet-100 text-violet-900 hover:bg-violet-200 active:scale-[0.97]')
               }, c);
             })),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
@@ -39418,7 +39418,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.historically_extinct_birds_2', '🦤 Historically Extinct Birds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_49', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_49', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_birds_extinct_in_historical_times_gr', '8 birds extinct in historical times. Great Auk + Passenger Pigeon + Carolina Parakeet + Labrador Duck + others — each species\' loss + lessons.')),
           h('figure', { className: 'm-0 mb-4 p-3 rounded-xl bg-white border border-stone-300 shadow' },
             TIME_ART.lastSeen(h, HISTORICAL_EXTINCT, { label: __alloT('stem.birdlab.tl_ext_label', 'Extinct birds placed at the year each was last seen'),
@@ -39475,7 +39475,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.common_confusing_pairs', '🔀 Common Confusing Pairs')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_50', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_50', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_maine_bird_pairs_that_are_easily_mi', '10 Maine bird pairs that are easily mistaken. Each pair with key distinguishing features.')),
           h('section', { className: 'birdlab-equipment-workbench', 'data-birdlab-pair-workbench': pairIndex, 'data-pair-revealed': revealed ? 'true' : 'false', 'aria-labelledby': 'birdlab-pair-title' },
             h('header', { className: 'birdlab-equipment-intro' },
@@ -39519,7 +39519,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_families_overview_2', '📚 Bird Families Overview')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_51', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_51', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.12_major_bird_orders_families_the_taxo', '12 major bird orders/families. The taxonomic tree birders use to organize 10,500+ species.')),
           h('div', { className: 'space-y-3' },
             FAMILIES.map(function(f, i) {
@@ -39538,7 +39538,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_with_kids_2', '🧒 Birding with Kids')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_52', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_52', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.age_appropriate_approaches_to_bird_wat', 'Age-appropriate approaches to bird-watching with kids — toddler to teen.')),
           h('div', { className: 'space-y-3' },
             BIRDING_WITH_KIDS.map(function(b, i) {
@@ -39558,7 +39558,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.accessible_birding_2', '♿ Accessible Birding')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_53', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_53', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.birding_for_everyone_autistic_birders_', 'Birding for everyone. Autistic birders, mobility limitations, vision + hearing differences, cost accessibility, ADHD-friendly approaches.')),
           h('div', { className: 'space-y-3' },
             ACCESSIBILITY.map(function(a, i) {
@@ -39579,7 +39579,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.teaching_birding_2', '👨‍🏫 Teaching Birding')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_54', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_54', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.teacher_resources_for_bringing_birds_i', 'Teacher resources for bringing birds into classroom + curriculum. NGSS-aligned. Maine-relevant. Cross-curricular.')),
           h('div', { className: 'space-y-3' },
             TEACHING_TIPS.map(function(t, i) {
@@ -39617,7 +39617,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.wabanaki_birds_indigenous_knowledge', '🪶 Wabanaki Birds + Indigenous Knowledge')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_55', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_55', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.wabanaki_peoples_penobscot_passamaquod', 'Wabanaki peoples — Penobscot, Passamaquoddy, Maliseet, Mi\'kmaq, Abenaki — have lived alongside Maine birds for ~13,000 years. This module references general cultural knowledge with respect; for primary sources contact specific tribal cultural authorities. Aligns with Maine LD 291 (Indigenous Studies in K-12 curriculum).')),
           h('div', { className: 'space-y-3' },
             WABANAKI_BIRDS.map(function(w, i) {
@@ -39637,7 +39637,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birds_in_literature_2', '📜 Birds in Literature')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_56', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_56', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.birds_in_poetry_nature_writing_scienti', 'Birds in poetry, nature writing, scientific literature. From Poe\'s Raven to Mary Oliver\'s wild geese to Heinrich\'s Maine ravens.')),
           h('div', { className: 'space-y-3' },
             BIRDS_LITERATURE.map(function(b, i) {
@@ -39654,7 +39654,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_lifetime_achievements_2', '🏆 Birding Lifetime Achievements')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_57', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_57', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.milestones_tiers_benchmarks_from_begin', 'Milestones + tiers + benchmarks from beginner to expert. Where are you on your birding journey?')),
           h('div', { className: 'space-y-3' },
             ACHIEVEMENTS_LIFE.map(function(a, i) {
@@ -39672,7 +39672,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_hawkwatch_guide_2', '🦅 Maine Hawkwatch Guide')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_58', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_58', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.bradbury_mountain_pownal_is_maine_s_pr', 'Bradbury Mountain (Pownal) counts Maine\'s spring hawk flight; Cadillac Mountain (Acadia) counts the fall flight. Citizen science + viewing.')),
           h('figure', { className: 'm-0 mb-4 p-3 rounded-xl bg-white border border-orange-200 shadow' },
             h('div', { className: 'overflow-x-auto' }, HAWK_ART.draw(h, HAWKWATCH_DATA, HAWKWATCH_GUIDE[0].season, { label: __alloT('stem.birdlab.hawk_wind_label', 'Wind and hawk headings at Bradbury Mountain in spring and Cadillac Mountain in fall, with each count\'s season'),
@@ -39703,7 +39703,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.christmas_bird_count_guide_2', '🎄 Christmas Bird Count Guide')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_59', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_59', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.maine_s_most_rewarding_winter_citizen_', 'Maine\'s most-rewarding winter citizen-science event. Mid-Dec to early Jan. ~30 Maine circles. Begun 1900.')),
           h('div', { className: 'space-y-3' },
             CBC_GUIDE.map(function(c, i) {
@@ -39727,7 +39727,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_superstitions_lore', '🪄 Bird Superstitions + Lore')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_60', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_60', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.cultural_lore_folk_beliefs_about_birds', 'Cultural lore + folk beliefs about birds. Sometimes containing ecological insight; sometimes pure folklore.')),
           h('div', { className: 'space-y-3' },
             SUPERSTITIONS.map(function(s, i) {
@@ -39745,7 +39745,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_etiquette_deep_2', '🤝 Birding Etiquette Deep')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_61', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_61', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_specific_birding_situations_how_to_', '10 specific birding situations + how to handle each respectfully. Beyond the basic ABA Code.')),
           h('div', { className: 'space-y-3' },
             ETIQUETTE_DEEP.map(function(e, i) {
@@ -39770,7 +39770,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.hawkwatch_science_data_2', '📊 Hawkwatch Science Data')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_62', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_62', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.bradbury_mountain_hawkwatch_maine_rapt', 'Maine raptor migration data from Bradbury Mountain (spring, since 2007) and Cadillac Mountain (fall, since 1994).')),
           h('figure', { className: 'm-0 mb-4 p-3 rounded-xl bg-white border border-orange-200 shadow' },
             h('div', { className: 'overflow-x-auto' }, HAWK_ART.draw(h, HAWKWATCH_DATA, HAWKWATCH_GUIDE[0].season, { label: __alloT('stem.birdlab.hawk_wind_label', 'Wind and hawk headings at Bradbury Mountain in spring and Cadillac Mountain in fall, with each count\'s season'),
@@ -39798,7 +39798,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.urban_birding_maine_cities_2', '🏙 Urban Birding — Maine Cities')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_63', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_63', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.maine_s_cities_have_surprising_bird_di', 'Maine\'s cities have surprising bird diversity. Birding without leaving the city.')),
           h('div', { className: 'space-y-3' },
             URBAN_BIRDS.map(function(u, i) {
@@ -39817,7 +39817,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.daily_birding_log_template_2', '📓 Daily Birding Log Template')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_64', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_64', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.what_to_record_on_a_typical_day_of_bir', 'What to record on a typical day of birding. Use this template for your journal or eBird submissions.')),
           h('div', { className: 'space-y-3' },
             LOG_TEMPLATE.map(function(t, i) {
@@ -39850,7 +39850,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_intelligence_cognition_2', '🧠 Bird Intelligence + Cognition')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_65', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_65', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_dimensions_of_bird_cognition_tool_us', '8 dimensions of bird cognition — tool use, language, self-recognition, caching, long-term memory, theory of mind, communication, migration memory. Birds are smarter than once thought.')),
           h('div', { className: 'space-y-3' },
             INTELLIGENCE.map(function(i2, i) {
@@ -39869,7 +39869,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birds_ecosystem_services_2', '🌍 Birds + Ecosystem Services')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_66', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_66', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.pollination_seed_dispersal_pest_contro', 'Pollination, seed dispersal, pest control, carrion removal, ecosystem engineering, nutrient cycling, recreation, education. Birds make critical contributions.')),
           h('div', { className: 'space-y-3' },
             ECOSYSTEM_SERVICES.map(function(e, i) {
@@ -39888,7 +39888,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.conservation_recovery_stories_2', '🏥 Conservation Recovery Stories')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_67', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_67', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.bald_eagle_peregrine_falcon_atlantic_p', 'Bald Eagle, Peregrine Falcon, Atlantic Puffin, Brown Pelican, Whooping Crane, California Condor, Wild Turkey, Eastern Bluebird. Conservation works.')),
           h('figure', { className: 'm-0 mb-4 p-3 rounded-xl bg-white border border-emerald-200 shadow' },
             h('div', { className: 'overflow-x-auto' }, RECOVERY_ART.draw(h, RECOVERY_COUNTS, { label: __alloT('stem.birdlab.rc_label', 'Seven recoveries, each from its fewest birds to today'),
@@ -39918,7 +39918,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.wind_energy_birds_2', '⚡ Wind Energy + Birds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_68', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_68', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.wind_turbines_kill_birds_bats_climate_', 'Wind turbines kill birds + bats. Climate change kills far more. The complex science + ethics of renewable energy + bird conservation.')),
           h('figure', { className: 'm-0 mb-4 p-3 rounded-xl bg-white border border-sky-200 shadow' },
             h('div', { className: 'overflow-x-auto' }, MORTALITY_ART.draw(h, MORTALITY, { label: __alloT('stem.birdlab.mort_label', 'Estimated birds killed each year in the United States, by cause'),
@@ -39946,7 +39946,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_research_technology_2', '🔬 Bird Research Technology')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_69', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_69', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_research_methods_modern_ornithologi', '10 research methods modern ornithologists use to study birds. From bands to AI sound recognition to citizen science apps.')),
           h('div', { className: 'space-y-3' },
             BIRD_RESEARCH_TECH.map(function(r, i) {
@@ -39965,7 +39965,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_birding_events_festivals_2', '🎉 Maine Birding Events + Festivals')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_70', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_70', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_maine_birding_events_festivals_year', '10 Maine birding events + festivals year-round. From Acadia Birding Festival to Christmas Bird Counts to weekly Maine Audubon walks.')),
           h('div', { className: 'space-y-3' },
             FESTIVALS.map(function(f, i) {
@@ -39995,7 +39995,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.30_common_maine_backyard_birds', '🏡 30 Common Maine Backyard Birds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_71', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_71', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.maine_s_30_most_commonly_seen_backyard', 'Maine\'s 30 most-commonly-seen backyard + feeder birds. Season, visit frequency, recommended feeder + food.')),
           h('div', { className: 'overflow-x-auto' },
             h('table', { className: 'w-full text-sm' },
@@ -40023,12 +40023,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_monthly_bird_calendar', '📅 Maine Monthly Bird Calendar')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_72', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_72', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.12_months_of_maine_birding_what_to_exp', '12 months of Maine birding — what to expect, key species, activities, tips.')),
           h('div', { className: 'flex gap-1 flex-wrap mb-3' },
             MONTHLY_CALENDAR.map(function(m, i) {
               return h('button', { type: 'button', key: i, onClick: function() { setIdx(i); },
-                className: 'px-3 py-1 rounded text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
+                className: 'px-3 py-1 rounded text-xs font-bold ' + (i === idx ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-emerald-100 text-emerald-900 hover:bg-emerald-200 active:scale-[0.97]')
               }, m.month);
             })),
           h('div', { className: 'bg-white rounded-xl shadow border-2 border-emerald-200 p-5' },
@@ -40045,7 +40045,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_naming_taxonomy_2', '🏷 Bird Naming + Taxonomy')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_73', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_73', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.why_birds_have_both_common_scientific_', 'Why birds have both common + scientific names. How scientific names work. The story behind bird naming + ongoing taxonomic revisions.')),
           h('div', { className: 'space-y-3' },
             BIRD_NAMING.map(function(b, i) {
@@ -40111,7 +40111,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_drawing_journaling_2', '✏ Bird Drawing + Journaling')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_74', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_74', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.field_sketching_builds_observation_id_', 'Field sketching builds observation + ID skills better than photo alone. How to start a bird journal.')),
           h('div', { className: 'space-y-3' },
             DRAWING_TIPS.map(function(d, i) {
@@ -40148,7 +40148,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birds_maine_economy_2', '💰 Birds + Maine Economy')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_75', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_75', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.birds_birding_contribute_meaningfully_', 'Birds + birding contribute meaningfully to Maine\'s economy. Tourism, gear, jobs, conservation funding.')),
           h('div', { className: 'space-y-3' },
             BIRDS_ECONOMY.map(function(b, i) {
@@ -40167,7 +40167,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.beginner_birding_tips_2', '🌱 Beginner Birding Tips')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_76', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_76', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_essential_tips_for_new_birders_from', '10 essential tips for new birders. From "where to start" to "how to learn from mistakes."')),
           h('div', { className: 'space-y-3' },
             BEGINNER_TIPS.map(function(b, i) {
@@ -40185,7 +40185,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_mental_health_2', '🌿 Birding + Mental Health')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_77', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_77', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_mental_health_benefits_of_birding_st', '8 mental health benefits of birding — stress reduction, mindfulness, sense of place, slow living, community, purpose, aesthetic reward, reduced depression + anxiety.')),
           h('div', { className: 'space-y-3' },
             BIRDING_MENTAL_HEALTH.map(function(m, i) {
@@ -40220,7 +40220,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_quiz_bank_50_questions', '🎓 Bird Quiz Bank — 50 Questions')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_78', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_78', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, '50 quiz questions for testing your knowledge. Question ' + (qi+1) + ' of ' + QUIZ_BANK.length + '.'),
           h('div', { className: 'bg-white rounded-xl shadow-lg border-2 border-violet-300 p-6 mb-3' },
             h('div', { className: 'text-xs uppercase tracking-wider text-violet-600 mb-2 font-bold' }, cur.topic),
@@ -40242,7 +40242,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.a_bird_s_day', '🌅 A Bird\'s Day')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_79', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_79', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.hour_by_hour_what_birds_do_from_pre_da', 'Hour-by-hour what birds do — from pre-dawn chorus through midday rest through evening songs to overnight migration.')),
           h('div', { className: 'space-y-3' },
             DAILY_ROUTINE.map(function(d, i) {
@@ -40275,7 +40275,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_thermoregulation_2', '🌡️ Bird Thermoregulation')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_80', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_80', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.thermo_study_intro', 'Birds regulate heat through their feathers, circulation and behavior. Explore one way a warm-bodied bird can keep much colder feet.')),
           h(BirdlabHeatExchangeStudy, { translateStudy: __alloT, React: React }),
           h('section', { className: 'birdlab-equipment-workbench', 'data-birdlab-thermo-workbench': '', 'data-thermo-mode': mode, 'aria-labelledby': 'birdlab-thermo-study-title' },
@@ -40368,7 +40368,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.dawn_chorus_science_2', '🌄 Dawn Chorus Science')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_81', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_81', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.dawn_study_intro', 'Explore the changing voices around sunrise, then take a few listening questions into the field.')),
           h('section', { className: 'birdlab-equipment-workbench', 'data-birdlab-dawn-workbench': '', 'data-dawn-phase': phase, 'data-dawn-selected-singer': singer, 'aria-labelledby': 'birdlab-dawn-study-title' },
             h('header', { className: 'birdlab-equipment-intro' },
@@ -40462,7 +40462,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birds_by_color_visual_id', '🎨 Birds By Color — Visual ID')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_82', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_82', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.7_color_groups_maine_birds_with_each_c', '7 color groups + Maine birds with each. Color is one of the first cues but never the only one.')),
           h('div', { className: 'space-y-3' },
             BIRDS_BY_COLOR.map(function(c, i) {
@@ -40491,7 +40491,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_behavior_glossary', '🧠 Bird Behavior Glossary')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_83', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_83', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.25_behavior_terms_birders_use_mobbing_', '25 behavior terms birders use — mobbing, caching, lekking, philopatry, anting, mantling + more.')),
           spreadWingPlate(h, BEH_L),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
@@ -40515,7 +40515,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birds_tools_what_to_use', '🛠 Birds + Tools — What to Use')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_84', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_84', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_birding_goals_the_tools_each_requir', '10 birding goals + the tools each requires. From beginner to pelagic photography.')),
           h('div', { className: 'space-y-3' },
             BIRDS_AND_TOOLS.map(function(b, i) {
@@ -40534,7 +40534,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_friendly_home_yard', '🏡 Bird-Friendly Home + Yard')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_85', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_85', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_practical_actions_for_making_your_m', '10 practical actions for making your Maine home bird-friendly. From native plants to nest boxes to keeping cats indoors.')),
           h('div', { className: 'space-y-3' },
             BIRD_FRIENDLY_HOME.map(function(b, i) {
@@ -40565,7 +40565,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_spring_arrival_dates', '🌱 Maine Spring Arrival Dates')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_86', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_86', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.approximate_arrival_dates_for_30_maine_2', 'Approximate arrival dates for 30+ Maine breeding species. Mark your calendar.')),
           // The table below stays — it is the sortable, screen-readable record.
           // The chart above it exists because a table sorted by nothing in
@@ -40597,7 +40597,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.fall_migration_strategies_2', '🍂 Fall Migration Strategies')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_87', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_87', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_strategies_for_fall_migration_birdin', '8 strategies for fall migration birding in Maine — when, where, weather, ID challenges.')),
           h('figure', { className: 'm-0 mb-4 p-3 rounded-xl bg-white border border-orange-200 shadow' },
             h('div', { className: 'overflow-x-auto' }, FALL_ART.timing(h, FALL_MIGRATION_TIPS[0].details, { label: __alloT('stem.birdlab.fall_timing_label', 'When each group of birds moves through Maine in fall, with its peak'),
@@ -40620,7 +40620,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.night_birding_2', '🌙 Night Birding')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_88', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_88', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.7_night_birding_approaches_in_maine_ow', '7 night-birding approaches in Maine — owls, nightjars, nocturnal flight calls, owl banding, photography, equipment, safety.')),
           h('div', { className: 'space-y-3' },
             NIGHT_BIRDING.map(function(n, i) {
@@ -40639,7 +40639,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_beyond_maine_2', '🌍 Birding Beyond Maine')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_89', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_89', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_destinations_beyond_maine_for_serio', '10 destinations beyond Maine for serious birders. Costa Rica, Texas Gulf Coast, Iceland, Africa, India + more.')),
           h('div', { className: 'space-y-3' },
             BIRDING_INTERNATIONAL.map(function(b, i) {
@@ -40658,7 +40658,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_games_for_groups_kids', '🎲 Birding Games for Groups + Kids')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_90', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_90', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.11_birding_games_for_groups_classrooms', '11 birding games for groups, classrooms, families, scouts. From I-Spy to Bingo to Migration Race.')),
           h('div', { className: 'space-y-3' },
             BIRDING_GAMES.map(function(g, i) {
@@ -40676,7 +40676,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_sound_birding_by_ear_2', '🎧 Bird Sound + Birding by Ear')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_91', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_91', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_tips_for_learning_bird_songs_identi', '10 tips for learning bird songs + identifying birds by ear.')),
           h('div', { className: 'space-y-3' },
             BIRD_SOUND_TIPS.map(function(t, i) {
@@ -40705,7 +40705,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birds_disease_2', '🦠 Birds + Disease')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_92', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_92', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_bird_diseases_their_impact_preventio', '8 bird diseases + their impact + prevention. Public health concerns. Maine status.')),
           h('div', { className: 'space-y-3' },
             BIRD_DISEASES.map(function(d, i) {
@@ -40725,7 +40725,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.inclusive_birding_resources_2', '♿ Inclusive Birding Resources')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_93', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_93', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_inclusive_birding_resources_accessi', '10 inclusive birding resources — accessibility for mobility, vision, hearing, neurodiversity, cost, LGBTQ+, Indigenous birders, wellness.')),
           h('div', { className: 'space-y-3' },
             DISABILITY_BIRDING.map(function(d, i) {
@@ -40744,7 +40744,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_conservation_stories', '📖 Bird Conservation Stories')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_94', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_94', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_epic_bird_conservation_stories_proj', '10 epic bird conservation stories. Project Puffin, eBird revolution, DDT/Bald Eagle recovery, Maine Loon, Wild Turkey restoration + more.')),
           h('div', { className: 'space-y-3' },
             BIRD_STORIES.map(function(s, i) {
@@ -40763,7 +40763,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_birding_trail_regions_2', '🗺 Maine Birding Trail Regions')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_95', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_95', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_maine_birding_trail_regions_each_wi', '10 Maine birding trail regions. Each with key sites, species, access notes.')),
           h('div', { className: 'space-y-3' },
             BIRDING_TRAILS.map(function(t, i) {
@@ -40782,7 +40782,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.safety_ethics_comprehensive_2', '🛡 Safety + Ethics — Comprehensive')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_96', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_96', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_safety_ethics_topics_personal_wildl', '10 safety + ethics topics — personal, wildlife, tick, sun, bird welfare, property, sound, sensitive locations, photography, citizen science.')),
           h('div', { className: 'space-y-3' },
             SAFETY_ETHICS.map(function(s, i) {
@@ -40809,7 +40809,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_atlas_projects_2', '🗂 Bird Atlas Projects')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_97', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_97', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.4_major_bird_atlas_survey_projects_mai', '4 major bird atlas + survey projects — Maine + national breeding bird atlases, BBS, eBird.')),
           h('div', { className: 'space-y-3' },
             BIRD_ATLASES.map(function(a, i) {
@@ -40827,7 +40827,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_bird_population_changes_2', '📊 Maine Bird Population Changes')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_98', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_98', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.how_10_maine_birds_have_changed_over_t', 'How 10 Maine birds have changed over the past century — recoveries + losses + climate-driven shifts.')),
           h('div', { className: 'space-y-3' },
             MAINE_BIRD_CHANGES.map(function(m, i) {
@@ -40845,7 +40845,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_voice_types_categorize_sounds', '🎵 Bird Voice Types — Categorize Sounds')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_99', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_99', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.12_categories_of_bird_sounds_whistled_', '12 categories of bird sounds — whistled, buzzed, repeated phrase, jumble, trill, mournful, liquid, insect-like, mechanical, cackle, caw, hoot.')),
           h('div', { className: 'space-y-3' },
             VOICE_TYPES.map(function(v, i) {
@@ -40862,7 +40862,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.detailed_birding_calendar_2', '📆 Detailed Birding Calendar')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_100', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_100', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.week_by_week_maine_bird_calendar_with__2', 'Week-by-week Maine bird calendar with bird activity + recommended birder actions.')),
           h('figure', { className: 'm-0 mb-4 p-3 rounded-xl bg-white border border-emerald-200 shadow' },
             CALENDAR_ART.draw(h, DETAILED_CALENDAR, { label: __alloT('stem.birdlab.cal_label', 'The Maine birding year as a wheel, each calendar window an arc over its dates'),
@@ -40894,7 +40894,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.bird_art_aesthetic_history_2', '🎨 Bird Art + Aesthetic History')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_101', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_101', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.7_eras_of_bird_visual_representation_f', '7 eras of bird visual representation — from Indigenous art through Audubon through modern AI.')),
           h('div', { className: 'space-y-3' },
             BIRD_ART.map(function(b, i) {
@@ -40914,7 +40914,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_philosophy_meaning_2', '💭 Birding Philosophy + Meaning')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_102', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_102', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.8_deeper_reflections_on_what_birding_c', '8 deeper reflections on what birding can mean. The long game, birds as teachers, belonging, citizen science, indicators, active hope, community, intergenerational.')),
           h('div', { className: 'space-y-3' },
             BIRDING_PHILOSOPHY.map(function(p, i) {
@@ -40931,7 +40931,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.maine_birds_in_numbers_2', '📊 Maine Birds in Numbers')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_103', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_103', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.15_statistics_about_maine_s_birds_bird', '15 statistics about Maine\'s birds + birding.')),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
             MAINE_BIRD_STATS.map(function(s, i) {
@@ -40951,11 +40951,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.essential_birding_faq_2', '❓ Essential Birding FAQ')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_104', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_104', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_essential_questions_about_maine_bir', '10 essential questions about Maine birding answered.')),
           h('div', { className: 'space-y-3' },
             FAQ_ESSENTIALS.map(function(f, i) {
-              return h('details', { key: i, className: 'transition-all bg-white rounded-xl shadow border-l-4 border-violet-500 p-4 cursor-pointer hover:shadow-md hover:-translate-y-0.5' },
+              return h('details', { key: i, className: 'transition-all motion-reduce:transition-none bg-white rounded-xl shadow border-l-4 border-violet-500 p-4 cursor-pointer hover:shadow-md hover:-translate-y-0.5' },
                 h('summary', { className: 'text-sm font-black text-violet-900' }, '❓ ' + f.q),
                 h('p', { className: 'mt-3 text-sm text-slate-700 leading-relaxed' }, f.a));
             })));
@@ -40968,7 +40968,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_milestones_2', '🎯 Birding Milestones')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_105', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_105', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.14_birding_milestones_from_your_very_f', '14 birding milestones from your very first bird to lifetime achievement. Goals + benchmarks + tips for each stage.')),
           h('div', { className: 'space-y-3' },
             BIRDING_MILESTONES.map(function(m, i) {
@@ -40987,7 +40987,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.birding_wisdom_quotes_2', '💬 Birding Wisdom + Quotes')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_106', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.menu_106', '← Menu'))),
           h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.10_quotes_about_birds_birding_from_nat', '10 quotes about birds + birding from naturalists, poets, scientists.')),
           h('div', { className: 'space-y-3' },
             BIRDING_QUOTES.map(function(q, i) {
@@ -41121,7 +41121,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center justify-between mb-4 flex-wrap gap-2' },
             h('h1', { className: 'text-2xl font-black text-stone-800 tracking-tight' }, __alloT('stem.birdlab.wl_title', '🪶 Wing Loading Lab')),
             h('button', { type: 'button', onClick: function() { setView('menu'); upd('view', 'menu'); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.wl_back', '← Menu'))),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-800 text-white text-sm font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.wl_back', '← Menu'))),
           h('div', { 'data-wl-motion-paused':String(motionPaused),style: { padding: 16, background: dark, borderRadius: 12, color: text } },
             h('p', { style: { fontSize: 13, color: '#cbd5e1', lineHeight: 1.5, margin: '0 0 12px 0' } },
               __alloT('stem.birdlab.wl_intro', 'Wing loading is a bird\'s weight divided by its wing area. Aspect ratio is wingspan² ÷ wing area: long, narrow wings score high. Load a real bird or build your own, log it, and look for a pattern.')),

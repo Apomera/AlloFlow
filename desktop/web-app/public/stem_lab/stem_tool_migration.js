@@ -11286,7 +11286,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var isExpanded = d.expandedFact === fi;
                 return h('div', {
                   key: fi,
-                  className: 'rounded-lg border transition-all ' + (isExpanded ? 'ring-1 ring-sky-400 ' + accentBg + ' border-sky-300' : borderCol + ' ' + cardBg + ' hover:border-sky-200')
+                  className: 'rounded-lg border transition-all motion-reduce:transition-none ' + (isExpanded ? 'ring-1 ring-sky-400 ' + accentBg + ' border-sky-300' : borderCol + ' ' + cardBg + ' hover:border-sky-200')
                 },
                   h('button', {
                     type: 'button',
@@ -12004,7 +12004,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var active = placingObj === obj.id;
                 return h('button', { type: 'button',
                   key: obj.id,
-                  className: 'px-2 py-1.5 rounded-lg text-xs font-bold transition-all ' + (active ? 'ring-2 ring-sky-400 ' + btnPrimary : btnSecondary),
+                  className: 'px-2 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (active ? 'ring-2 ring-sky-400 ' + btnPrimary : btnSecondary),
                   'aria-label': t('stem.migration.place_word', 'Place') + ' ' + obj.label + ': ' + obj.desc,
                   'aria-pressed': active ? 'true' : 'false',
                   'aria-describedby': 'migration-wind-placement-help',
@@ -12112,7 +12112,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   role: 'radio',
                   'aria-checked': active ? 'true' : 'false',
                   'aria-label': t('stem.migration.wind_from', 'Wind from') + ' ' + cd.label + (active ? ', ' + t('stem.migration.selected_word', 'selected') : ''),
-                  className: 'w-10 h-10 rounded-full text-[0.6875rem] font-bold transition-all ' + (active ? 'bg-sky-700 text-white ring-2 ring-sky-300' : (isDark ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-slate-200 text-slate-700 hover:bg-slate-300')),
+                  className: 'w-10 h-10 rounded-full text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (active ? 'bg-sky-700 text-white ring-2 ring-sky-300' : (isDark ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-slate-200 text-slate-700 hover:bg-slate-300')),
                   tabIndex: active ? 0 : -1,
                   onClick: function() { upd('windDir', cd.angle); }
                 }, cd.label);
@@ -12988,7 +12988,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var fwColor = FLYWAY_COLORS[sp.flyway];
               return h('button', { type: 'button',
                 key: sp.id,
-                className: 'p-2 rounded-lg text-left transition-all border ' + (active ? 'ring-2 ring-sky-400 border-sky-400 ' + accentBg : borderCol + ' ' + cardBg + ' hover:border-sky-600'),
+                className: 'p-2 rounded-lg text-left transition-all motion-reduce:transition-none border ' + (active ? 'ring-2 ring-sky-400 border-sky-400 ' + accentBg : borderCol + ' ' + cardBg + ' hover:border-sky-600'),
                 'aria-pressed': active ? 'true' : 'false',
                 onClick: function() {
                   selectRouteSpecies(sp.id);
@@ -13370,7 +13370,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var on = selFlyway === f.id;
                 return h('button', {
                   key: f.id, type: 'button', 'aria-pressed': on ? 'true' : 'false',
-                  className: 'p-2 rounded-lg text-left border transition-all ' + (on ? 'ring-2 ring-sky-400 border-sky-400 ' + accentBg : borderCol + ' ' + cardBg + ' hover:border-sky-600'),
+                  className: 'p-2 rounded-lg text-left border transition-all motion-reduce:transition-none ' + (on ? 'ring-2 ring-sky-400 border-sky-400 ' + accentBg : borderCol + ' ' + cardBg + ' hover:border-sky-600'),
                   onClick: function() {
                     updMulti({ worldFlyway: on ? null : f.id, worldMigrant: null });
                     if (announceToSR) announceToSR(on ? t('stem.migration.all_flyways_shown', 'All flyways shown') : f.name + '. ' + f.span + '.');
@@ -14099,7 +14099,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var active = selectedWing === wt.id;
                 return h('button', { type: 'button',
                   key: wt.id,
-                  className: 'p-3 rounded-xl text-left transition-all border ' + (active ? 'ring-2 ring-sky-400 border-sky-400 ' + accentBg : borderCol + ' ' + cardBg + ' hover:border-sky-600'),
+                  className: 'p-3 rounded-xl text-left transition-all motion-reduce:transition-none border ' + (active ? 'ring-2 ring-sky-400 border-sky-400 ' + accentBg : borderCol + ' ' + cardBg + ' hover:border-sky-600'),
                   'aria-pressed': active ? 'true' : 'false',
                   onClick: function() { upd('selectedWing', wt.id); }
                 },
@@ -14815,7 +14815,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var isExpanded = expandedNav === nm.id;
                 return h('div', {
                   key: nm.id,
-                  className: 'rounded-xl border transition-all ' + (isExpanded ? 'ring-2 ring-sky-400 border-sky-400 ' + accentBg : borderCol + ' ' + cardBg + ' hover:border-sky-300')
+                  className: 'rounded-xl border transition-all motion-reduce:transition-none ' + (isExpanded ? 'ring-2 ring-sky-400 border-sky-400 ' + accentBg : borderCol + ' ' + cardBg + ' hover:border-sky-300')
                 },
                   h('button', {
                     type: 'button',

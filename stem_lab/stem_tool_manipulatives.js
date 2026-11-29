@@ -1378,19 +1378,19 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'text-xs font-bold uppercase mb-1', style: { color: color } }, symbol + ' ' + label),
           h('div', { className: 'flex justify-center gap-1 mb-2 min-h-[58px] flex-wrap items-center' }, renderBlock3D(color, lightColor, bw, bh, b10[place], gridC, gridR)),
           h('div', { className: 'flex items-center justify-center gap-1 sm:gap-2' },
-            h('button', { disabled:b10[place] === 0, 'aria-label': __alloT('stem.manipulatives.remove_block_from', 'Remove one block from ') + label,
+            h('button', { type: 'button', disabled:b10[place] === 0, 'aria-label': __alloT('stem.manipulatives.remove_block_from', 'Remove one block from ') + label,
               onClick: function() { var n = Object.assign({}, b10); n[place] = Math.max(0, n[place] - 1); upd({ b10: n }); if (soundEnabled) sfxClick(); },
-              className: 'w-8 h-8 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all flex items-center justify-center',
+              className: 'w-8 h-8 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
               style: { background: lightColor + '33', color: color }
             }, '\u2212'),
             h('span', { className: 'text-2xl font-bold w-8 shrink-0 text-center', style: { color: color } }, b10[place]),
-            h('button', { disabled:b10[place] >= 20, 'aria-describedby':b10[place] >= 20 ? 'b10-add-limit-'+place : undefined, 'aria-label': __alloT('stem.manipulatives.add_block_to', 'Add one block to ') + label,
+            h('button', { type: 'button', disabled:b10[place] >= 20, 'aria-describedby':b10[place] >= 20 ? 'b10-add-limit-'+place : undefined, 'aria-label': __alloT('stem.manipulatives.add_block_to', 'Add one block to ') + label,
               onClick: function() {
                 if (b10[place] >= 20) return;
                 var n = Object.assign({}, b10); n[place] = Math.min(20, n[place] + 1); upd({ b10: n }); if (soundEnabled) sfxClick();
                 if (n[place] + n.tens * 10 + n.hundreds * 100 + n.thousands * 1000 + (place === 'ones' ? n[place] : b10.ones) >= 0) checkBadges({ totalValue: n.ones + n.tens * 10 + n.hundreds * 100 + n.thousands * 1000 });
               },
-              className: 'w-8 h-8 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all flex items-center justify-center',
+              className: 'w-8 h-8 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
               style: { background: lightColor + '33', color: color }
             }, '+')
           ),
@@ -1405,7 +1405,7 @@ window.StemLab = window.StemLab || {
         var tradeLabel = (grouping ? '10 ' + blockNames[from][1] + ' → 1 ' + blockNames[to][0] : '1 ' + blockNames[from][0] + ' → 10 ' + blockNames[to][1]);
         return h('button', { type:'button', 'aria-label':tradeLabel, onClick: function() { if (grouping) doRegroup(from, to); else doUngroup(from, to); },
           disabled: !enabled,
-          className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' + (enabled ? 'text-white shadow hover:shadow-md hover:scale-105' : 'bg-slate-100 text-slate-600 cursor-not-allowed'),
+          className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (enabled ? 'text-white shadow hover:shadow-md hover:scale-105' : 'bg-slate-100 text-slate-600 cursor-not-allowed'),
           style: enabled ? { minHeight:44, background: 'linear-gradient(90deg, ' + colorFrom + ', ' + colorTo + ')' } : { minHeight:44 }
         }, tradeLabel);
       };
@@ -1458,7 +1458,7 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between' },
               h('div', { className: 'min-w-0 flex-1' },
                 h('div', { className: 'flex items-center gap-3' },
-                  h('button', { onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-orange-300', 'aria-label': __alloT('stem.manipulatives.back', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
+                  h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-orange-300', 'aria-label': __alloT('stem.manipulatives.back', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
                   h('svg', { width: 44, height: 44, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
                     h('rect', { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: isContrast ? '#000000' : 'rgba(15,23,42,0.62)', stroke: isContrast ? '#00ff00' : 'rgba(253,186,116,0.6)', strokeWidth: 1.8 }),
                     h('rect', { x: 10, y: 18, width: 22, height: 22, rx: 3, fill: isContrast ? '#000000' : '#f97316', stroke: isContrast ? '#ffff00' : '#ffedd5', strokeWidth: 1.5 }),
@@ -1514,9 +1514,9 @@ window.StemLab = window.StemLab || {
           streak >= 3 && h('span', { className: 'text-xs font-bold text-orange-500' }, '\uD83D\uDD25 ' + streak),
           h('div', { className: 'flex gap-1.5' },
             h('span', { className: 'text-xs font-bold text-emerald-700 self-center', style: { color: ctx.isContrast ? '#ffff00' : undefined } }, score.correct + '/' + score.total),
-            h('button', { 'aria-label': __alloT('stem.manipulatives.badges', 'Badges'), onClick: function() { upd({ showBadgesPanel: !showBadgesPanel }); }, className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border transition-all ' + (showBadgesPanel ? 'bg-amber-100 border-amber-600 text-amber-700' : 'bg-slate-100 border-slate-200 text-slate-600') }, '\uD83C\uDFC5 ' + Object.keys(earnedBadges).length + '/' + badgeDefs.length),
-            h('button', { onClick: function() { upd({ soundEnabled: !soundEnabled }); }, 'aria-label': soundEnabled ? 'Mute sound' : 'Enable sound', className: 'text-sm px-1' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
-            callGemini && h('button', { 'aria-label': aiLoading ? 'AI Tutor thinking' : 'Ask AI Tutor', 'aria-busy': aiLoading, onClick: askAI, disabled: aiLoading, className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border transition-all ' + (aiLoading ? 'bg-pink-100 border-pink-700 text-pink-700' : 'bg-pink-50 border-pink-700 text-pink-700 hover:bg-pink-100') }, aiLoading ? '\u23F3' : '\uD83E\uDD16 Tutor')
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.badges', 'Badges'), onClick: function() { upd({ showBadgesPanel: !showBadgesPanel }); }, className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border transition-all motion-reduce:transition-none ' + (showBadgesPanel ? 'bg-amber-100 border-amber-600 text-amber-700' : 'bg-slate-100 border-slate-200 text-slate-600') }, '\uD83C\uDFC5 ' + Object.keys(earnedBadges).length + '/' + badgeDefs.length),
+            h('button', { type: 'button', onClick: function() { upd({ soundEnabled: !soundEnabled }); }, 'aria-label': soundEnabled ? 'Mute sound' : 'Enable sound', className: 'text-sm px-1' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
+            callGemini && h('button', { type: 'button', 'aria-label': aiLoading ? 'AI Tutor thinking' : 'Ask AI Tutor', 'aria-busy': aiLoading, onClick: askAI, disabled: aiLoading, className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border transition-all motion-reduce:transition-none ' + (aiLoading ? 'bg-pink-100 border-pink-700 text-pink-700' : 'bg-pink-50 border-pink-700 text-pink-700 hover:bg-pink-100') }, aiLoading ? '\u23F3' : '\uD83E\uDD16 Tutor')
           )
         ),
 
@@ -1709,7 +1709,7 @@ window.StemLab = window.StemLab || {
                       ? 'Switched to flat blocks.'
                       : 'Switched to solid 3D blocks. Turn a thousand block to count ten flats of depth.');
                   },
-                  className: 'px-3 py-1 text-[0.6875rem] font-bold rounded-lg border transition-colors ' + (b10Solid ? 'border-pink-400 bg-pink-600 text-white' : 'border-orange-300 bg-white text-orange-700 hover:bg-orange-50')
+                  className: 'px-3 py-1 text-[0.6875rem] font-bold rounded-lg border transition-colors motion-reduce:transition-none ' + (b10Solid ? 'border-pink-400 bg-pink-600 text-white' : 'border-orange-300 bg-white text-orange-700 hover:bg-orange-50')
                 }, b10Solid ? '■ Solid blocks' : '▬ Flat blocks'),
                 b10Solid && [['Turn left', { rotY: b10Rot.rotY - 25 }], ['Turn right', { rotY: b10Rot.rotY + 25 }],
                              ['Tilt up', { rotX: Math.max(-88, b10Rot.rotX - 15) }], ['Tilt down', { rotX: Math.min(88, b10Rot.rotX + 15) }]]
@@ -1855,8 +1855,8 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'flex gap-1.5 items-center flex-wrap' },
             h('span', { className: 'text-[0.6875rem] font-bold text-slate-600' + onHostInk }, 'Difficulty:'),
             [{ id: 'ones', label: '1\u20139', color: '#c2410c' }, { id: 'tens', label: '10\u201399', color: '#047857' }, { id: 'hundreds', label: '100\u2013999', color: '#1d4ed8' }, { id: 'thousands', label: '1K\u20139K', color: '#be185d' }, { id: 'any', label: 'Any', color: '#475569' }].map(function(dl) {
-              return h('button', { 'aria-label': __alloT('stem.manipulatives.challenge_range', 'Challenge range: ') + dl.label, 'aria-pressed':diffLevel === dl.id, key: dl.id, onClick: function() { upd({ diffLevel: dl.id }); },
-                className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all ' + (diffLevel === dl.id ? 'text-white shadow' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-50'),
+              return h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.challenge_range', 'Challenge range: ') + dl.label, 'aria-pressed':diffLevel === dl.id, key: dl.id, onClick: function() { upd({ diffLevel: dl.id }); },
+                className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (diffLevel === dl.id ? 'text-white shadow' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-50'),
                 style: diffLevel === dl.id ? { backgroundColor: dl.color } : {}
               }, dl.label);
             }),
@@ -1866,9 +1866,9 @@ window.StemLab = window.StemLab || {
 
           // Action buttons
           h('div', { className: 'flex gap-2 flex-wrap' },
-            h('button', { onClick: genBlockChallenge, className: 'flex-1 py-2 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-bold rounded-lg text-sm hover:from-orange-700 hover:to-amber-700 transition-all shadow-md' }, __alloT('stem.manipulatives.build_number', '\uD83C\uDFB2 Build Number')),
-            h('button', { 'aria-label': __alloT('stem.manipulatives.addition', 'Addition'), onClick: genAdditionProblem, className: 'flex-1 py-2 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-lg text-sm hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md' }, __alloT('stem.manipulatives.addition_2', '\u2795 Addition')),
-            h('button', { 'aria-label': __alloT('stem.manipulatives.reset', 'Reset'), onClick: function() { upd({ b10: { ones: 0, tens: 0, hundreds: 0, thousands: 0 }, b10Challenge: null, b10Feedback: null, b10AddMode: false, b10Addends: null }); }, className: 'px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all' }, __alloT('stem.manipulatives.reset_2', '\u21BA Reset'))
+            h('button', { type: 'button', onClick: genBlockChallenge, className: 'flex-1 py-2 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-bold rounded-lg text-sm hover:from-orange-700 hover:to-amber-700 transition-all motion-reduce:transition-none shadow-md' }, __alloT('stem.manipulatives.build_number', '\uD83C\uDFB2 Build Number')),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.addition', 'Addition'), onClick: genAdditionProblem, className: 'flex-1 py-2 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-lg text-sm hover:from-emerald-700 hover:to-teal-700 transition-all motion-reduce:transition-none shadow-md' }, __alloT('stem.manipulatives.addition_2', '\u2795 Addition')),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.reset', 'Reset'), onClick: function() { upd({ b10: { ones: 0, tens: 0, hundreds: 0, thousands: 0 }, b10Challenge: null, b10Feedback: null, b10AddMode: false, b10Addends: null }); }, className: 'px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none' }, __alloT('stem.manipulatives.reset_2', '\u21BA Reset'))
           ),
 
           // Addition problem display
@@ -1891,7 +1891,7 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-sm font-bold text-orange-800 mb-2' }, '\uD83C\uDFAF Show ' + b10Challenge.target.toLocaleString() + ' using base-10 blocks'),
             h('div', { className: 'flex gap-2 items-center' },
               h('span', { className: 'text-xs text-orange-600' }, __alloT('stem.manipulatives.your_value', 'Your value: '), h('span', { className: 'font-bold text-orange-900' }, totalValue.toLocaleString())),
-              h('button', { 'aria-label': __alloT('stem.manipulatives.check', 'Check'), onClick: checkBase10, className: 'ml-auto px-4 py-1.5 bg-orange-700 text-white font-bold rounded-lg text-sm hover:bg-orange-800 transition-all' }, __alloT('stem.manipulatives.check_2', '\u2714 Check'))
+              h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.check', 'Check'), onClick: checkBase10, className: 'ml-auto px-4 py-1.5 bg-orange-700 text-white font-bold rounded-lg text-sm hover:bg-orange-800 transition-all motion-reduce:transition-none' }, __alloT('stem.manipulatives.check_2', '\u2714 Check'))
             ),
             b10Feedback && h('p', { className: 'text-sm font-bold mt-2 ' + (b10Feedback.correct ? 'text-green-600' : 'text-red-600') }, b10Feedback.msg)
           ),
@@ -1900,7 +1900,7 @@ window.StemLab = window.StemLab || {
           b10AddMode && b10Challenge && h('div', { className: 'bg-orange-50 rounded-lg p-3 border border-orange-200' },
             h('div', { className: 'flex gap-2 items-center' },
               h('span', { className: 'text-xs text-orange-600' }, __alloT('stem.manipulatives.your_value_2', 'Your value: '), h('span', { className: 'font-bold text-orange-900' }, totalValue.toLocaleString()), ' (need ' + b10Challenge.target.toLocaleString() + ')'),
-              h('button', { 'aria-label': __alloT('stem.manipulatives.check_sum', 'Check Sum'), onClick: checkBase10, className: 'ml-auto px-4 py-1.5 bg-emerald-700 text-white font-bold rounded-lg text-sm hover:bg-emerald-800 transition-all' }, __alloT('stem.manipulatives.check_sum_2', '\u2714 Check Sum'))
+              h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.check_sum', 'Check Sum'), onClick: checkBase10, className: 'ml-auto px-4 py-1.5 bg-emerald-700 text-white font-bold rounded-lg text-sm hover:bg-emerald-800 transition-all motion-reduce:transition-none' }, __alloT('stem.manipulatives.check_sum_2', '\u2714 Check Sum'))
             ),
             b10Feedback && h('p', { className: 'text-sm font-bold mt-2 ' + (b10Feedback.correct ? 'text-green-600' : 'text-red-600') }, b10Feedback.msg)
           )
@@ -1936,9 +1936,9 @@ window.StemLab = window.StemLab || {
                 return h('div', { key: rodIdx, className: 'flex flex-col items-center', style: { width: '48px' } },
                   h('div', { className: 'flex flex-col items-center gap-1 mb-1', style: { minHeight: '60px', justifyContent: 'flex-end' } },
                     h('div', { style: { position: 'absolute', width: '3px', height: '100%', background: 'linear-gradient(180deg, #92400e 0%, #b45309 100%)', borderRadius: '2px', zIndex: 0 } }),
-                    h('button', { 'aria-label': placeNames[rodIdx] + ': ' + __alloT('stem.manipulatives.toggle_five_bead', 'Toggle five-bead'), 'aria-pressed': !!heavenlyVal,
+                    h('button', { type: 'button', 'aria-label': placeNames[rodIdx] + ': ' + __alloT('stem.manipulatives.toggle_five_bead', 'Toggle five-bead'), 'aria-pressed': !!heavenlyVal,
                       onClick: function() { setRod(rodIdx, heavenlyVal ? val - 5 : val + 5); },
-                      className: 'relative z-10 transition-all duration-200',
+                      className: 'relative z-10 transition-all motion-reduce:transition-none duration-200',
                       style: {
                         width: BEAD_SIZE + 8 + 'px', height: BEAD_SIZE - 4 + 'px', borderRadius: '50%',
                         background: heavenlyVal ? 'linear-gradient(135deg, ' + rodColor + ' 0%, ' + rodColor + 'cc 100%)' : 'linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%)',
@@ -1951,14 +1951,14 @@ window.StemLab = window.StemLab || {
                   h('div', { className: 'flex flex-col items-center gap-0.5 mt-2', style: { minHeight: '130px' } },
                     Array.from({ length: 4 }).map(function(_, bi) {
                       var isActive = bi < earthlyVal;
-                      return h('button', { key: bi,
+                      return h('button', { type: 'button', key: bi,
                         'aria-label': placeNames[rodIdx] + ': ' + __alloT('stem.manipulatives.lower_bead', 'Lower bead') + ' ' + (bi + 1),
                         'aria-pressed': isActive,
                         onClick: function() {
                           var newE = isActive && bi === earthlyVal - 1 ? earthlyVal - 1 : !isActive && bi === earthlyVal ? earthlyVal + 1 : bi < earthlyVal ? bi : bi + 1;
                           setRod(rodIdx, heavenlyVal * 5 + Math.max(0, Math.min(4, newE)));
                         },
-                        className: 'relative z-10 transition-all duration-200',
+                        className: 'relative z-10 transition-all motion-reduce:transition-none duration-200',
                         style: {
                           width: BEAD_SIZE + 8 + 'px', height: BEAD_SIZE - 6 + 'px', borderRadius: '50%',
                           background: isActive ? 'linear-gradient(135deg, ' + rodColor + ' 0%, ' + rodColor + 'cc 100%)' : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
@@ -1979,15 +1979,15 @@ window.StemLab = window.StemLab || {
 
           // Controls
           h('div', { className: 'flex gap-2 flex-wrap' },
-            h('button', { 'aria-label': __alloT('stem.manipulatives.challenge', 'Challenge'), onClick: function() {
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.challenge', 'Challenge'), onClick: function() {
               var target = 1 + Math.floor(Math.random() * 99999);
               upd({ abacusChallenge: { target: target }, abacusFeedback: null, abacus: { rods: [0, 0, 0, 0, 0] }, speedChallenge: null });
-            }, className: 'flex-1 py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all shadow-md' }, __alloT('stem.manipulatives.challenge_2', '\uD83C\uDFB2 Challenge')),
-            h('button', { 'aria-label': __alloT('stem.manipulatives.speed', 'Speed'), onClick: function() {
+            }, className: 'flex-1 py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none shadow-md' }, __alloT('stem.manipulatives.challenge_2', '\uD83C\uDFB2 Challenge')),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.speed', 'Speed'), onClick: function() {
               var target = 1 + Math.floor(Math.random() * 99999);
               upd({ speedChallenge: { target: target, startTime: Date.now() }, abacusChallenge: null, abacusFeedback: null, abacus: { rods: [0, 0, 0, 0, 0] } });
-            }, className: 'flex-1 py-2 bg-gradient-to-r from-rose-600 to-pink-600 text-white font-bold rounded-lg text-sm hover:from-rose-600 hover:to-pink-600 transition-all shadow-md' }, __alloT('stem.manipulatives.speed_2', '\u23F1\uFE0F Speed')),
-            h('button', { 'aria-label': __alloT('stem.manipulatives.reset_3', 'Reset'), onClick: function() { upd({ abacus: { rods: [0, 0, 0, 0, 0] }, abacusChallenge: null, abacusFeedback: null, speedChallenge: null }); }, className: 'px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all' }, __alloT('stem.manipulatives.reset_4', '\u21BA Reset'))
+            }, className: 'flex-1 py-2 bg-gradient-to-r from-rose-600 to-pink-600 text-white font-bold rounded-lg text-sm hover:from-rose-600 hover:to-pink-600 transition-all motion-reduce:transition-none shadow-md' }, __alloT('stem.manipulatives.speed_2', '\u23F1\uFE0F Speed')),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.reset_3', 'Reset'), onClick: function() { upd({ abacus: { rods: [0, 0, 0, 0, 0] }, abacusChallenge: null, abacusFeedback: null, speedChallenge: null }); }, className: 'px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none' }, __alloT('stem.manipulatives.reset_4', '\u21BA Reset'))
           ),
 
           // Challenge / Speed display
@@ -1995,7 +1995,7 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-sm font-bold text-amber-800 mb-2' }, '\uD83C\uDFAF Show ' + abacusChallenge.target.toLocaleString() + ' on the abacus'),
             h('div', { className: 'flex gap-2 items-center' },
               h('span', { className: 'text-xs text-amber-600' }, __alloT('stem.manipulatives.your_value_3', 'Your value: '), h('span', { className: 'font-bold text-amber-900' }, abacusTotal.toLocaleString())),
-              h('button', { 'aria-label': __alloT('stem.manipulatives.check_3', 'Check'), onClick: checkAbacus, className: 'ml-auto px-4 py-1.5 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800 transition-all' }, __alloT('stem.manipulatives.check_4', '\u2714 Check'))
+              h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.check_3', 'Check'), onClick: checkAbacus, className: 'ml-auto px-4 py-1.5 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800 transition-all motion-reduce:transition-none' }, __alloT('stem.manipulatives.check_4', '\u2714 Check'))
             ),
             abacusFeedback && h('p', { className: 'text-sm font-bold mt-2 ' + (abacusFeedback.correct ? 'text-green-600' : 'text-red-600') }, abacusFeedback.msg)
           ),
@@ -2003,13 +2003,13 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-sm font-bold text-rose-800 mb-2' }, '\u23F1\uFE0F Speed: Show ' + speedChallenge.target.toLocaleString() + ' as fast as you can!'),
             h('div', { className: 'flex gap-2 items-center' },
               h('span', { className: 'text-xs text-rose-600' }, __alloT('stem.manipulatives.your_value_4', 'Your value: '), h('span', { className: 'font-bold text-rose-900' }, abacusTotal.toLocaleString())),
-              h('button', { 'aria-label': __alloT('stem.manipulatives.a11y_done', 'Done!'), onClick: checkSpeed, className: 'ml-auto px-4 py-1.5 bg-rose-700 text-white font-bold rounded-lg text-sm hover:bg-rose-600 transition-all' }, __alloT('stem.manipulatives.done', '\u2714 Done!'))
+              h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.a11y_done', 'Done!'), onClick: checkSpeed, className: 'ml-auto px-4 py-1.5 bg-rose-700 text-white font-bold rounded-lg text-sm hover:bg-rose-600 transition-all motion-reduce:transition-none' }, __alloT('stem.manipulatives.done', '\u2714 Done!'))
             )
           ),
 
           // Culture cards
           h('div', null,
-            h('button', { 'aria-label': __alloT('stem.manipulatives.toggle_cultural_context_panel', 'Toggle cultural context panel'), onClick: function() { upd({ showCulture: !showCulture }); }, className: 'text-[0.6875rem] font-bold ' + (showCulture ? 'text-amber-600' : 'text-slate-600') + 'transition-colors  hover:text-amber-600' }, (showCulture ? '\u25B2' : '\u25BC') + ' \uD83C\uDF0F Abacus Around the World'),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.toggle_cultural_context_panel', 'Toggle cultural context panel'), onClick: function() { upd({ showCulture: !showCulture }); }, className: 'text-[0.6875rem] font-bold ' + (showCulture ? 'text-amber-600' : 'text-slate-600') + 'transition-colors motion-reduce:transition-none  hover:text-amber-600' }, (showCulture ? '\u25B2' : '\u25BC') + ' \uD83C\uDF0F Abacus Around the World'),
             showCulture && h('div', { className: 'grid grid-cols-2 gap-2 mt-2' },
               abacusFacts.map(function(fact) {
                 return h('div', { key: fact.name, className: 'bg-amber-50 rounded-lg p-3 border border-amber-200' },
@@ -2112,11 +2112,11 @@ window.StemLab = window.StemLab || {
 
           // Controls + practice problems
           h('div', { className: 'flex gap-2 flex-wrap' },
-            h('button', { 'aria-label': __alloT('stem.manipulatives.practice_problem', 'Practice Problem'), onClick: function() {
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.practice_problem', 'Practice Problem'), onClick: function() {
               var p = srProblems[Math.floor(Math.random() * srProblems.length)];
               upd({ srProblem: p, srFeedback: null, slideRule: { cOffset: 0, cursorPos: 0.301 } });
-            }, className: 'flex-1 py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all shadow-md' }, __alloT('stem.manipulatives.practice_problem_2', '\uD83C\uDFAF Practice Problem')),
-            h('button', { 'aria-label': __alloT('stem.manipulatives.reset_5', 'Reset'), onClick: function() { upd({ slideRule: { cOffset: 0, cursorPos: 0.301 }, srProblem: null, srFeedback: null }); }, className: 'px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all' }, __alloT('stem.manipulatives.reset_6', '\u21BA Reset'))
+            }, className: 'flex-1 py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none shadow-md' }, __alloT('stem.manipulatives.practice_problem_2', '\uD83C\uDFAF Practice Problem')),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.reset_5', 'Reset'), onClick: function() { upd({ slideRule: { cOffset: 0, cursorPos: 0.301 }, srProblem: null, srFeedback: null }); }, className: 'px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none' }, __alloT('stem.manipulatives.reset_6', '\u21BA Reset'))
           ),
 
           // Practice problem display
@@ -2127,7 +2127,7 @@ window.StemLab = window.StemLab || {
               : '\uD83D\uDCA1 Set C-scale "1" to line up with ' + srProblem.a + ' on D, then find ' + srProblem.b + ' on C. Read D under it!'),
             h('div', { className: 'flex gap-2 items-center' },
               h('span', { className: 'text-xs text-amber-600' }, __alloT('stem.manipulatives.your_result', 'Your result: '), h('span', { className: 'font-bold text-amber-900' }, '\u2248 ' + product.toFixed(1))),
-              h('button', { 'aria-label': __alloT('stem.manipulatives.check_5', 'Check'), onClick: checkSR, className: 'ml-auto px-4 py-1.5 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800 transition-all' }, __alloT('stem.manipulatives.check_6', '\u2714 Check'))
+              h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.check_5', 'Check'), onClick: checkSR, className: 'ml-auto px-4 py-1.5 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800 transition-all motion-reduce:transition-none' }, __alloT('stem.manipulatives.check_6', '\u2714 Check'))
             ),
             srFeedback && h('p', { className: 'text-sm font-bold mt-2 ' + (srFeedback.correct ? 'text-green-600' : 'text-red-600') }, srFeedback.msg)
           ),
@@ -2157,8 +2157,8 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-xs text-slate-600' }, __alloT('stem.manipulatives.test_your_understanding_of_place_value', 'Test your understanding of place value, expanded form, and number comparison'))
           ),
 
-          h('button', { 'aria-label': __alloT('stem.manipulatives.generate_new_place_value_quiz', 'Generate new place value quiz'), onClick: function() { upd({ pvQuiz: generatePVQuiz(), pvFeedback: null }); },
-            className: 'w-full py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-bold rounded-xl text-sm hover:from-orange-700 hover:to-amber-700 transition-all shadow-md'
+          h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.generate_new_place_value_quiz', 'Generate new place value quiz'), onClick: function() { upd({ pvQuiz: generatePVQuiz(), pvFeedback: null }); },
+            className: 'w-full py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-bold rounded-xl text-sm hover:from-orange-700 hover:to-amber-700 transition-all motion-reduce:transition-none shadow-md'
           }, pvQuiz ? '\uD83D\uDD04 Next Question' : '\uD83C\uDFAF Start Quiz'),
 
           pvQuiz && h('div', { className: 'bg-white rounded-xl p-5 border-2 border-orange-200 shadow-sm' },
@@ -2180,14 +2180,14 @@ window.StemLab = window.StemLab || {
             !pvFeedback && h('div', { className: 'grid grid-cols-2 gap-3' },
               pvQuiz.opts.map(function(opt) {
                 // No aria-label: it named every choice "Next"; the visible option text is the name.
-                return h('button', { key: opt, onClick: function() { answerPVQuiz(opt); },
-                  className: 'px-4 py-3 rounded-xl text-sm font-bold border-2 bg-white text-slate-700 border-slate-200 hover:border-orange-400 hover:bg-orange-50 transition-all cursor-pointer'
+                return h('button', { type: 'button', key: opt, onClick: function() { answerPVQuiz(opt); },
+                  className: 'px-4 py-3 rounded-xl text-sm font-bold border-2 bg-white text-slate-700 border-slate-200 hover:border-orange-400 hover:bg-orange-50 transition-all motion-reduce:transition-none cursor-pointer'
                 }, opt);
               })
             ),
             pvFeedback && h('div', { className: 'p-3 rounded-xl text-sm font-bold ' + (pvFeedback.correct ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200') },
               pvFeedback.msg,
-              h('button', { 'aria-label': __alloT('stem.manipulatives.next_2', 'Next'), onClick: function() { upd({ pvQuiz: generatePVQuiz(), pvFeedback: null }); }, className: 'ml-3 text-xs font-bold underline' }, __alloT('stem.manipulatives.next_3', '\u27A1 Next'))
+              h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.next_2', 'Next'), onClick: function() { upd({ pvQuiz: generatePVQuiz(), pvFeedback: null }); }, className: 'ml-3 text-xs font-bold underline' }, __alloT('stem.manipulatives.next_3', '\u27A1 Next'))
             )
           ),
 
@@ -2231,7 +2231,7 @@ window.StemLab = window.StemLab || {
         var tfCells = [];
         for (var tfi = 0; tfi < tfMax; tfi++) {
           var filled = tfi < tenFrameFilled;
-          tfCells.push(h('button', {
+          tfCells.push(h('button', { type: 'button',
             key: 'tf-' + tfi,
             onClick: function(idx) { return function() {
               // Click empty cell: fill up to that point. Click filled: reduce to before.
@@ -2241,7 +2241,7 @@ window.StemLab = window.StemLab || {
               announceToSR && announceToSR('Ten frame now shows ' + newCount);
             }; }(tfi),
             'aria-label': 'Cell ' + (tfi + 1) + (filled ? ', filled' : ', empty') + '. Click to ' + (filled ? 'remove' : 'fill') + '.',
-            className: 'aspect-square border-2 rounded-lg transition-all hover:shadow-md ' +
+            className: 'aspect-square border-2 rounded-lg transition-all motion-reduce:transition-none hover:shadow-md ' +
               (filled ? 'border-orange-600' : 'border-orange-300 bg-white hover:bg-orange-50'),
             style: filled ? { background: palette.tenFrame } : {}
           },
@@ -2269,14 +2269,14 @@ window.StemLab = window.StemLab || {
             )
           ),
           h('div', { className: 'flex flex-wrap gap-2 justify-center' },
-            h('button', { onClick: function() { upd({ tenFrameFilled: 0 }); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear', '↺ Clear')),
-            h('button', { onClick: function() { upd({ tenFrameFilled: Math.min(tfMax, tenFrameFilled + 1) }); sfxClick(); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.add_one', '+ Add one')),
-            h('button', { onClick: function() { upd({ tenFrameFilled: Math.max(0, tenFrameFilled - 1) }); sfxClick(); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-orange-200 text-orange-900 hover:bg-orange-300' }, __alloT('stem.manipulatives.remove_one', '− Remove one')),
-            h('button', { onClick: function() { upd({ tenFrameFilled: Math.floor(Math.random() * (tfMax + 1)) }); sfxClick(); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200' }, __alloT('stem.manipulatives.random', '🎲 Random'))
+            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: 0 }); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear', '↺ Clear')),
+            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.min(tfMax, tenFrameFilled + 1) }); sfxClick(); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.add_one', '+ Add one')),
+            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.max(0, tenFrameFilled - 1) }); sfxClick(); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-orange-200 text-orange-900 hover:bg-orange-300' }, __alloT('stem.manipulatives.remove_one', '− Remove one')),
+            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.floor(Math.random() * (tfMax + 1)) }); sfxClick(); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200' }, __alloT('stem.manipulatives.random', '🎲 Random'))
           ),
           h('div', { className: 'bg-orange-50 rounded-lg p-3 border border-orange-100 text-xs text-orange-800' },
             '💡 ',
@@ -2323,22 +2323,22 @@ window.StemLab = window.StemLab || {
             return h('div', { className: 'bg-white rounded-xl border-2 border-orange-300 p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('p', { className: 'text-xs font-bold text-orange-800 uppercase' }, __alloT('stem.manipulatives.challenge_3', '🎯 Challenge')),
-                h('button', { onClick: genTfChallenge,
-                  className: 'transition-colors px-3 py-1 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.new', '🎲 New'))
+                h('button', { type: 'button', onClick: genTfChallenge,
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.new', '🎲 New'))
               ),
               !tfChallenge && h('p', { className: 'text-xs text-orange-700 italic' },
                 __alloT('stem.manipulatives.click_new_for_a_quick_practice_problem', 'Click "New" for a quick practice problem (subitize, make 10, or fill the double frame).')
               ),
               tfChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm text-slate-800' }, tfChallenge.q),
-                !tfFeedback && h('button', { onClick: checkTf,
-                  className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' },
+                !tfFeedback && h('button', { type: 'button', onClick: checkTf,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' },
                   'Check (current: ' + tenFrameFilled + ')'
                 ),
                 tfFeedback && h('div', { className: 'space-y-1' },
                   h('p', { className: 'text-sm font-bold ' + (tfFeedback.ok ? 'text-green-700' : 'text-red-700') }, tfFeedback.msg),
-                  h('button', { onClick: genTfChallenge,
-                    className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.next_4', '🔄 Next'))
+                  h('button', { type: 'button', onClick: genTfChallenge,
+                    className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.next_4', '🔄 Next'))
                 )
               )
             );
@@ -2372,7 +2372,7 @@ window.StemLab = window.StemLab || {
         var renderCounter = function(color, count, kind) {
           var arr = [];
           for (var ci = 0; ci < count; ci++) {
-            arr.push(h('button', {
+            arr.push(h('button', { type: 'button',
               key: kind + '-' + ci,
               draggable: true,
               onDragStart: function(k) { return function(e) { try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k); } catch (_) {} startDrag(k); }; }(kind),
@@ -2429,10 +2429,10 @@ window.StemLab = window.StemLab || {
                   : renderCounter(palette.counter2, counters.yellow, 'yellow')
               ),
               h('div', { className: 'flex gap-1 mt-2' },
-                h('button', { onClick: function() { upd({ counters: Object.assign({}, counters, { yellow: counters.yellow + 1 }) }); sfxClick(); },
-                  className: 'transition-colors flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-amber-700 text-white hover:bg-amber-800' }, __alloT('stem.manipulatives.yellow', '+ Yellow')),
-                h('button', { onClick: function() { upd({ counters: Object.assign({}, counters, { yellow: counters.yellow + 5 }) }); sfxClick(); },
-                  className: 'transition-colors flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-amber-700 text-white hover:bg-amber-800' }, __alloT('stem.manipulatives.5', '+ 5'))
+                h('button', { type: 'button', onClick: function() { upd({ counters: Object.assign({}, counters, { yellow: counters.yellow + 1 }) }); sfxClick(); },
+                  className: 'transition-colors motion-reduce:transition-none flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-amber-700 text-white hover:bg-amber-800' }, __alloT('stem.manipulatives.yellow', '+ Yellow')),
+                h('button', { type: 'button', onClick: function() { upd({ counters: Object.assign({}, counters, { yellow: counters.yellow + 5 }) }); sfxClick(); },
+                  className: 'transition-colors motion-reduce:transition-none flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-amber-700 text-white hover:bg-amber-800' }, __alloT('stem.manipulatives.5', '+ 5'))
               )
             ),
             h('div', {
@@ -2448,10 +2448,10 @@ window.StemLab = window.StemLab || {
                   : renderCounter(palette.counter1, counters.red, 'red')
               ),
               h('div', { className: 'flex gap-1 mt-2' },
-                h('button', { onClick: function() { upd({ counters: Object.assign({}, counters, { red: counters.red + 1 }) }); sfxClick(); },
-                  className: 'transition-colors flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-600 text-white hover:bg-rose-700' }, __alloT('stem.manipulatives.red', '+ Red')),
-                h('button', { onClick: function() { upd({ counters: Object.assign({}, counters, { red: counters.red + 5 }) }); sfxClick(); },
-                  className: 'transition-colors flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-700 text-white hover:bg-rose-800' }, __alloT('stem.manipulatives.5_2', '+ 5'))
+                h('button', { type: 'button', onClick: function() { upd({ counters: Object.assign({}, counters, { red: counters.red + 1 }) }); sfxClick(); },
+                  className: 'transition-colors motion-reduce:transition-none flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-600 text-white hover:bg-rose-700' }, __alloT('stem.manipulatives.red', '+ Red')),
+                h('button', { type: 'button', onClick: function() { upd({ counters: Object.assign({}, counters, { red: counters.red + 5 }) }); sfxClick(); },
+                  className: 'transition-colors motion-reduce:transition-none flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-700 text-white hover:bg-rose-800' }, __alloT('stem.manipulatives.5_2', '+ 5'))
               )
             )
           ),
@@ -2461,11 +2461,11 @@ window.StemLab = window.StemLab || {
           ),
           // Actions
           h('div', { className: 'flex flex-wrap gap-2 justify-center' },
-            h('button', { onClick: function() { upd({ counters: { red: 0, yellow: 0 } }); sfxClick(); announceToSR && announceToSR(__alloT('stem.manipulatives.sr_counters_cleared', 'Counters cleared')); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300' }, __alloT('stem.manipulatives.clear_all', '↺ Clear all')),
-            zeroPairs > 0 && h('button', {
+            h('button', { type: 'button', onClick: function() { upd({ counters: { red: 0, yellow: 0 } }); sfxClick(); announceToSR && announceToSR(__alloT('stem.manipulatives.sr_counters_cleared', 'Counters cleared')); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300' }, __alloT('stem.manipulatives.clear_all', '↺ Clear all')),
+            zeroPairs > 0 && h('button', { type: 'button',
               onClick: function() { upd({ counters: { red: counters.red - zeroPairs, yellow: counters.yellow - zeroPairs } }); sfxRegroup(); announceToSR && announceToSR('Removed ' + zeroPairs + ' zero pairs'); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800' },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800' },
               '✂ Remove ' + zeroPairs + ' zero pair' + (zeroPairs === 1 ? '' : 's')
             )
           ),
@@ -2517,22 +2517,22 @@ window.StemLab = window.StemLab || {
             return h('div', { className: 'bg-white rounded-xl border-2 border-rose-300 p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('p', { className: 'text-xs font-bold text-rose-800 uppercase' }, __alloT('stem.manipulatives.integer_challenge', '🎯 Integer Challenge')),
-                h('button', { onClick: genCtChallenge,
-                  className: 'transition-colors px-3 py-1 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' }, __alloT('stem.manipulatives.new_2', '🎲 New'))
+                h('button', { type: 'button', onClick: genCtChallenge,
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' }, __alloT('stem.manipulatives.new_2', '🎲 New'))
               ),
               !counterChallenge && h('p', { className: 'text-xs text-rose-700 italic' },
                 __alloT('stem.manipulatives.click_new_for_a_quick_problem_match_a_', 'Click "New" for a quick problem: match a net value, build a zero pile, or model an addition.')
               ),
               counterChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm text-slate-800' }, counterChallenge.q),
-                !counterFeedback && h('button', { onClick: checkCt,
-                  className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' },
+                !counterFeedback && h('button', { type: 'button', onClick: checkCt,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' },
                   'Check (current net: ' + (net >= 0 ? '+' : '') + net + ')'
                 ),
                 counterFeedback && h('div', { className: 'space-y-1' },
                   h('p', { className: 'text-sm font-bold ' + (counterFeedback.ok ? 'text-green-700' : 'text-red-700') }, counterFeedback.msg),
-                  h('button', { onClick: genCtChallenge,
-                    className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' }, __alloT('stem.manipulatives.next_5', '🔄 Next'))
+                  h('button', { type: 'button', onClick: genCtChallenge,
+                    className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' }, __alloT('stem.manipulatives.next_5', '🔄 Next'))
                 )
               )
             );
@@ -2580,15 +2580,15 @@ window.StemLab = window.StemLab || {
               value > 12 && h('span', { className: 'text-[0.625rem] text-cyan-600 mt-2' }, '+ ' + (value - 12) + ' more')
             ),
             h('div', { className: 'flex gap-1 mt-2' },
-              h('button', {
+              h('button', { type: 'button',
                 'aria-label': __alloT('stem.manipulatives.add_disk', 'Add disk') + ': ' + place + ' (' + label + ')',
                 onClick: function() { var nd = Object.assign({}, pvDisks); nd[place] = value + 1; upd({ pvDisks: nd }); sfxClick(); },
-                className: 'transition-colors flex-1 px-2 py-1 rounded text-[0.625rem] font-bold bg-cyan-700 text-white hover:bg-cyan-800'
+                className: 'transition-colors motion-reduce:transition-none flex-1 px-2 py-1 rounded text-[0.625rem] font-bold bg-cyan-700 text-white hover:bg-cyan-800'
               }, '+'),
-              h('button', {
+              h('button', { type: 'button',
                 'aria-label': __alloT('stem.manipulatives.remove_disk', 'Remove disk') + ': ' + place + ' (' + label + ')',
                 onClick: function() { var nd = Object.assign({}, pvDisks); nd[place] = Math.max(0, value - 1); upd({ pvDisks: nd }); sfxClick(); },
-                className: 'transition-colors flex-1 px-2 py-1 rounded text-[0.625rem] font-bold bg-cyan-200 text-cyan-800 hover:bg-cyan-300'
+                className: 'transition-colors motion-reduce:transition-none flex-1 px-2 py-1 rounded text-[0.625rem] font-bold bg-cyan-200 text-cyan-800 hover:bg-cyan-300'
               }, '−')
             )
           );
@@ -2611,13 +2611,13 @@ window.StemLab = window.StemLab || {
               if (pvDisks.ones >= 10) parts.push('10 ones → 1 ten');
               if (pvDisks.tens >= 10) parts.push('10 tens → 1 hundred');
               if (pvDisks.hundreds >= 10) parts.push('10 hundreds → 1 thousand');
-              return h('button', { onClick: doRegroup,
-                className: 'transition-colors px-4 py-2 rounded-lg text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-md animate-pulse' },
+              return h('button', { type: 'button', onClick: doRegroup,
+                className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-md animate-pulse' },
                 '⇄ Regroup (' + parts.join(', ') + ')'
               );
             })(),
-            h('button', { onClick: function() { upd({ pvDisks: { ones: 0, tens: 0, hundreds: 0, thousands: 0 } }); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_2', '↺ Clear'))
+            h('button', { type: 'button', onClick: function() { upd({ pvDisks: { ones: 0, tens: 0, hundreds: 0, thousands: 0 } }); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_2', '↺ Clear'))
           ),
           h('div', { className: 'bg-cyan-50 rounded-lg p-3 border border-cyan-100 text-xs text-cyan-800' },
             __alloT('stem.manipulatives.each_disk_has_a_labeled_value_when_you', '💡 Each disk has a labeled value. When you have 10 disks of the same kind, you can trade them for 1 disk of the next-higher value. This is the conceptual bridge from blocks to the standard addition algorithm.')
@@ -2671,22 +2671,22 @@ window.StemLab = window.StemLab || {
             return h('div', { className: 'bg-white rounded-xl border-2 border-cyan-300 p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('p', { className: 'text-xs font-bold text-cyan-800 uppercase' }, __alloT('stem.manipulatives.disk_challenge', '🎯 Disk Challenge')),
-                h('button', { onClick: genPvd,
-                  className: 'transition-colors px-3 py-1 rounded text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800' }, __alloT('stem.manipulatives.new_3', '🎲 New'))
+                h('button', { type: 'button', onClick: genPvd,
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800' }, __alloT('stem.manipulatives.new_3', '🎲 New'))
               ),
               !pvdChallenge && h('p', { className: 'text-xs text-cyan-700 italic' },
                 __alloT('stem.manipulatives.build_a_number_add_and_regroup_or_mode', 'Build a number, add and regroup, or model subtraction with disks.')
               ),
               pvdChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm text-slate-800' }, pvdChallenge.q),
-                !pvdFeedback && h('button', { onClick: checkPvd,
-                  className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800' },
+                !pvdFeedback && h('button', { type: 'button', onClick: checkPvd,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800' },
                   __alloT('stem.manipulatives.check_7', 'Check')
                 ),
                 pvdFeedback && h('div', { className: 'space-y-1' },
                   h('p', { className: 'text-sm font-bold ' + (pvdFeedback.ok ? 'text-green-700' : 'text-red-700') }, pvdFeedback.msg),
-                  h('button', { onClick: genPvd,
-                    className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800' }, __alloT('stem.manipulatives.next_6', '🔄 Next'))
+                  h('button', { type: 'button', onClick: genPvd,
+                    className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800' }, __alloT('stem.manipulatives.next_6', '🔄 Next'))
                 )
               )
             );
@@ -2702,7 +2702,7 @@ window.StemLab = window.StemLab || {
         var renderHCCell = function(n) {
           var highlighted = !!hundredsHighlight[n];
           var isSkipCounted = hundredsSkipCount && n % hundredsSkipCount === 0;
-          return h('button', {
+          return h('button', { type: 'button',
             key: 'hc-' + n, 'data-math-grid-cell': true, 'aria-pressed': highlighted, style: { minWidth: 0, fontSize: 12 },
             onClick: function() {
               var nh = Object.assign({}, hundredsHighlight);
@@ -2712,7 +2712,7 @@ window.StemLab = window.StemLab || {
               sfxClick();
             },
             'aria-label': 'Number ' + n + (highlighted ? ', highlighted' : '') + (isSkipCounted ? ', skip-count match' : ''),
-            className: 'aspect-square text-xs font-bold transition-all rounded border ' +
+            className: 'aspect-square text-xs font-bold transition-all motion-reduce:transition-none rounded border ' +
               (highlighted ? 'bg-green-700 text-white border-green-800' :
                isSkipCounted ? 'bg-blue-100 text-blue-900 border-blue-300' :
                'bg-white text-slate-700 border-slate-200 hover:bg-slate-100')
@@ -2730,9 +2730,9 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex gap-1 flex-wrap' },
               [null, 2, 3, 5, 10].map(function(sc) {
                 var active = hundredsSkipCount === sc;
-                return h('button', { key: 'sc-' + sc,
+                return h('button', { type: 'button', key: 'sc-' + sc,
                   onClick: function() { upd({ hundredsSkipCount: sc }); },
-                  className: 'px-3 py-1 rounded text-xs font-bold transition-all ' +
+                  className: 'px-3 py-1 rounded text-xs font-bold transition-all motion-reduce:transition-none ' +
                     (active ? 'bg-green-700 text-white' : 'bg-white text-green-700 border border-green-300 hover:bg-green-100')
                 }, sc === null ? 'Off' : 'Skip ' + sc + 's');
               })
@@ -2742,9 +2742,9 @@ window.StemLab = window.StemLab || {
             )
           ),
           h('div', { className: 'flex flex-wrap gap-2 justify-center' },
-            h('button', { onClick: function() { upd({ hundredsHighlight: {} }); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_highlights', '↺ Clear highlights')),
-            h('button', { onClick: function() {
+            h('button', { type: 'button', onClick: function() { upd({ hundredsHighlight: {} }); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_highlights', '↺ Clear highlights')),
+            h('button', { type: 'button', onClick: function() {
               var nh = {};
               for (var p = 2; p <= 100; p++) {
                 var isPrime = true;
@@ -2754,7 +2754,7 @@ window.StemLab = window.StemLab || {
               upd({ hundredsHighlight: nh });
               checkBadges({ hcPrimesShown: true });
             },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-violet-600 text-white hover:bg-violet-700' }, __alloT('stem.manipulatives.show_primes', '🔢 Show primes')),
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-violet-600 text-white hover:bg-violet-700' }, __alloT('stem.manipulatives.show_primes', '🔢 Show primes')),
             h('div', { className: 'inline-flex items-center gap-1 bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5' },
               h('input', {
                 type: 'number', min: 2, max: 99,
@@ -2778,9 +2778,9 @@ window.StemLab = window.StemLab || {
                 for (var k = f; k <= 100; k += f) nh[k] = true;
                 upd({ hundredsHighlight: nh });
               },
-                className: 'transition-colors px-2.5 py-1 rounded text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600' }, __alloT('stem.manipulatives.multiples_of_n', '× Multiples of n'))
+                className: 'transition-colors motion-reduce:transition-none px-2.5 py-1 rounded text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600' }, __alloT('stem.manipulatives.multiples_of_n', '× Multiples of n'))
             ),
-            h('button', { onClick: function() {
+            h('button', { type: 'button', onClick: function() {
               // Sieve of Eratosthenes step: highlight all composites
               var nh = {};
               for (var k = 2; k <= 100; k++) {
@@ -2788,7 +2788,7 @@ window.StemLab = window.StemLab || {
               }
               upd({ hundredsHighlight: nh });
             },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' }, __alloT('stem.manipulatives.composites', '🚫 Composites'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' }, __alloT('stem.manipulatives.composites', '🚫 Composites'))
           ),
           // ── Challenge sub-panel ──
           (function() {
@@ -2838,22 +2838,22 @@ window.StemLab = window.StemLab || {
             return h('div', { className: 'bg-white rounded-xl border-2 border-green-300 p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('p', { className: 'text-xs font-bold text-green-800 uppercase' }, __alloT('stem.manipulatives.chart_challenge', '🎯 Chart Challenge')),
-                h('button', { onClick: genHc,
-                  className: 'transition-colors px-3 py-1 rounded text-xs font-bold bg-green-700 text-white hover:bg-green-800' }, __alloT('stem.manipulatives.new_4', '🎲 New'))
+                h('button', { type: 'button', onClick: genHc,
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded text-xs font-bold bg-green-700 text-white hover:bg-green-800' }, __alloT('stem.manipulatives.new_4', '🎲 New'))
               ),
               !hcChallenge && h('p', { className: 'text-xs text-green-700 italic' },
                 __alloT('stem.manipulatives.click_a_chart_cell_then_check_we_score', 'Click a chart cell, then "Check" — we score based on which cell you most recently clicked.')
               ),
               hcChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm text-slate-800' }, hcChallenge.q),
-                !hcFeedback && h('button', { onClick: checkHc,
-                  className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-green-700 text-white hover:bg-green-800' },
+                !hcFeedback && h('button', { type: 'button', onClick: checkHc,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-green-700 text-white hover:bg-green-800' },
                   __alloT('stem.manipulatives.check_last_clicked_cell', 'Check (last clicked cell)')
                 ),
                 hcFeedback && h('div', { className: 'space-y-1' },
                   h('p', { className: 'text-sm font-bold ' + (hcFeedback.ok ? 'text-green-700' : 'text-red-700') }, hcFeedback.msg),
-                  h('button', { onClick: function() { upd({ hundredsHighlight: {} }); genHc(); },
-                    className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-green-700 text-white hover:bg-green-800' }, __alloT('stem.manipulatives.next_clears_chart', '🔄 Next (clears chart)'))
+                  h('button', { type: 'button', onClick: function() { upd({ hundredsHighlight: {} }); genHc(); },
+                    className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-green-700 text-white hover:bg-green-800' }, __alloT('stem.manipulatives.next_clears_chart', '🔄 Next (clears chart)'))
                 )
               )
             );
@@ -2959,14 +2959,14 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-xs font-bold text-purple-700 mb-2' }, __alloT('stem.manipulatives.shape_palette_click_to_add_to_workspac', 'Shape palette (click to add to workspace):')),
             h('div', { className: 'grid grid-cols-6 gap-2' },
               PB_SHAPES.map(function(s) {
-                return h('button', { key: 'pb-' + s.id,
+                return h('button', { type: 'button', key: 'pb-' + s.id,
                   'aria-label': 'Add a ' + s.name,
                   onClick: function() {
                     var np = patternBlocks.concat([{ type: s.id, x: Math.random() * 200, y: Math.random() * 100, rotation: 0 }]);
                     upd({ patternBlocks: np, pbCurrentShape: s.id });
                     sfxClick();
                   },
-                  className: 'p-2 rounded-lg border-2 hover:shadow-md text-center bg-white transition-all hover:scale-105',
+                  className: 'p-2 rounded-lg border-2 hover:shadow-md text-center bg-white transition-all motion-reduce:transition-none hover:scale-105',
                   style: { borderColor: s.color }
                 },
                   h('div', { className: 'flex justify-center' }, pbSvg(s.id, s.color, 44)),
@@ -2979,8 +2979,8 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'bg-purple-50 rounded-xl border-2 border-purple-200 p-3' },
             h('div', { className: 'flex items-center justify-between mb-2' },
               h('p', { className: 'text-xs font-bold text-purple-700' }, 'Workspace (' + patternBlocks.length + ' shapes):'),
-              h('button', { onClick: function() { upd({ patternBlocks: [] }); },
-                className: 'transition-colors px-2 py-1 rounded text-[0.625rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_3', '↺ Clear'))
+              h('button', { type: 'button', onClick: function() { upd({ patternBlocks: [] }); },
+                className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.625rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_3', '↺ Clear'))
             ),
             patternBlocks.length === 0
               ? h('p', { className: 'text-sm italic text-slate-700 text-center py-4' }, __alloT('stem.manipulatives.empty_workspace_click_a_shape_above_to', 'Empty workspace. Click a shape above to add it. Click a workspace shape to remove it.'))
@@ -2988,7 +2988,7 @@ window.StemLab = window.StemLab || {
                   patternBlocks.map(function(b, i) {
                     var shape = PB_SHAPES.find(function(s) { return s.id === b.type; });
                     if (!shape) return null;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: 'pbw-' + i,
                       onClick: function() { upd({ patternBlocks: patternBlocks.filter(function(_, j) { return j !== i; }) }); },
                       title: 'Click to remove this ' + shape.name,
@@ -3063,22 +3063,22 @@ window.StemLab = window.StemLab || {
             return h('div', { className: 'bg-white rounded-xl border-2 border-purple-300 p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('p', { className: 'text-xs font-bold text-purple-800 uppercase' }, __alloT('stem.manipulatives.fraction_puzzle', '🎯 Fraction Puzzle')),
-                h('button', { onClick: genPb,
-                  className: 'transition-colors px-3 py-1 rounded text-xs font-bold bg-purple-600 text-white hover:bg-purple-700' }, __alloT('stem.manipulatives.new_5', '🎲 New'))
+                h('button', { type: 'button', onClick: genPb,
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded text-xs font-bold bg-purple-600 text-white hover:bg-purple-700' }, __alloT('stem.manipulatives.new_5', '🎲 New'))
               ),
               !pbChallenge && h('p', { className: 'text-xs text-purple-700 italic' },
                 __alloT('stem.manipulatives.cover_a_hexagon_build_a_target_value_o', 'Cover a hexagon, build a target value, or compose fractions out of mixed shapes.')
               ),
               pbChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm text-slate-800' }, pbChallenge.q),
-                !pbFeedback && h('button', { onClick: checkPb,
-                  className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-purple-600 text-white hover:bg-purple-700' },
+                !pbFeedback && h('button', { type: 'button', onClick: checkPb,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-purple-600 text-white hover:bg-purple-700' },
                   'Check (current = ' + totalValue.toFixed(3) + ')'
                 ),
                 pbFeedback && h('div', { className: 'space-y-1' },
                   h('p', { className: 'text-sm font-bold ' + (pbFeedback.ok ? 'text-green-700' : 'text-red-700') }, pbFeedback.msg),
-                  h('button', { onClick: genPb,
-                    className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-purple-600 text-white hover:bg-purple-700' }, __alloT('stem.manipulatives.next_7', '🔄 Next'))
+                  h('button', { type: 'button', onClick: genPb,
+                    className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-purple-600 text-white hover:bg-purple-700' }, __alloT('stem.manipulatives.next_7', '🔄 Next'))
                 )
               )
             );
@@ -3211,15 +3211,15 @@ window.StemLab = window.StemLab || {
             )
           ),
           h('div', { className: 'flex flex-wrap gap-2 justify-center' },
-            h('button', { onClick: function() { upd({ geoboardSegments: [], geoboardSelected: null }); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_4', '↺ Clear')),
-            h('button', { onClick: function() { upd({ geoboardSize: Math.min(10, GB_SIZE + 1), geoboardSegments: [], geoboardSelected: null }); },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-sky-100 text-sky-800 hover:bg-sky-200' }, __alloT('stem.manipulatives.larger_grid', '+ Larger grid')),
-            h('button', { onClick: function() {
+            h('button', { type: 'button', onClick: function() { upd({ geoboardSegments: [], geoboardSelected: null }); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_4', '↺ Clear')),
+            h('button', { type: 'button', onClick: function() { upd({ geoboardSize: Math.min(10, GB_SIZE + 1), geoboardSegments: [], geoboardSelected: null }); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-sky-100 text-sky-800 hover:bg-sky-200' }, __alloT('stem.manipulatives.larger_grid', '+ Larger grid')),
+            h('button', { type: 'button', onClick: function() {
                 var nextSize = Math.max(3, GB_SIZE - 1);
                 upd({ geoboardSize: nextSize, geoboardSegments: [], geoboardSelected: null, geoboardFocus: { x: Math.min(gbFocus.x, nextSize - 1), y: Math.min(gbFocus.y, nextSize - 1) } });
               },
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-sky-100 text-sky-800 hover:bg-sky-200' }, __alloT('stem.manipulatives.smaller_grid', '− Smaller grid'))
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-sky-100 text-sky-800 hover:bg-sky-200' }, __alloT('stem.manipulatives.smaller_grid', '− Smaller grid'))
           ),
           h('div', { className: 'bg-sky-50 rounded-lg p-3 border border-sky-100 text-xs text-sky-800' },
             __alloT('stem.manipulatives.click_any_two_pegs_to_draw_a_segment_b', '💡 Click any two pegs to draw a segment between them. Build polygons. '),
@@ -3354,22 +3354,22 @@ window.StemLab = window.StemLab || {
             return h('div', { className: 'bg-white rounded-xl border-2 border-sky-300 p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('p', { className: 'text-xs font-bold text-sky-800 uppercase' }, __alloT('stem.manipulatives.geoboard_challenge', '🎯 Geoboard Challenge')),
-                h('button', { onClick: genGb,
-                  className: 'transition-colors px-3 py-1 rounded text-xs font-bold bg-sky-700 text-white hover:bg-sky-800' }, __alloT('stem.manipulatives.new_6', '🎲 New'))
+                h('button', { type: 'button', onClick: genGb,
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded text-xs font-bold bg-sky-700 text-white hover:bg-sky-800' }, __alloT('stem.manipulatives.new_6', '🎲 New'))
               ),
               !gbChallenge && h('p', { className: 'text-xs text-sky-700 italic' },
                 __alloT('stem.manipulatives.build_a_rectangle_of_a_given_perimeter', 'Build a rectangle of a given perimeter, or a polygon of a given side count.')
               ),
               gbChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm text-slate-800' }, gbChallenge.q),
-                !gbFeedback && h('button', { onClick: checkGb,
-                  className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-sky-700 text-white hover:bg-sky-800' },
+                !gbFeedback && h('button', { type: 'button', onClick: checkGb,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-sky-700 text-white hover:bg-sky-800' },
                   'Check (current perim = ' + perimeter.toFixed(2) + ', segs = ' + geoboardSegments.length + ')'
                 ),
                 gbFeedback && h('div', { className: 'space-y-1' },
                   h('p', { className: 'text-sm font-bold ' + (gbFeedback.ok ? 'text-green-700' : 'text-red-700') }, gbFeedback.msg),
-                  h('button', { onClick: genGb,
-                    className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-sky-700 text-white hover:bg-sky-800' }, __alloT('stem.manipulatives.next_8', '🔄 Next'))
+                  h('button', { type: 'button', onClick: genGb,
+                    className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-sky-700 text-white hover:bg-sky-800' }, __alloT('stem.manipulatives.next_8', '🔄 Next'))
                 )
               )
             );
@@ -3393,7 +3393,7 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-xs font-bold text-amber-700 mb-2' }, __alloT('stem.manipulatives.rod_palette_click_to_add', 'Rod palette (click to add):')),
             h('div', { className: 'grid grid-cols-5 sm:grid-cols-10 gap-1' },
               [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(len) {
-                return h('button', { key: 'cr-' + len,
+                return h('button', { type: 'button', key: 'cr-' + len,
                   onClick: function() { addRod(len); },
                   style: { background: palette.rods[len - 1], height: 44, border: '1px solid #0f172a', borderRadius: 4 },
                   title: len + (len === 1 ? ' unit' : ' units')
@@ -3404,14 +3404,14 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'bg-amber-50 rounded-xl border-2 border-amber-200 p-3' },
             h('div', { className: 'flex items-center justify-between mb-2' },
               h('p', { className: 'text-xs font-bold text-amber-700' }, 'Workspace (' + cRods.length + ' rods, total length = ' + rodLengthsTotal + '):'),
-              h('button', { onClick: function() { upd({ cRods: [] }); },
-                className: 'transition-colors px-2 py-1 rounded text-[0.625rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_5', '↺ Clear'))
+              h('button', { type: 'button', onClick: function() { upd({ cRods: [] }); },
+                className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.625rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_5', '↺ Clear'))
             ),
             cRods.length === 0
               ? h('p', { className: 'text-[0.6875rem] italic text-slate-500 text-center py-4' }, __alloT('stem.manipulatives.no_rods_yet_click_a_colored_rod_above_', 'No rods yet. Click a colored rod above to add it.'))
               : h('div', { className: 'space-y-1' },
                   cRods.map(function(r, i) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: 'crw-' + i,
                       onClick: function() { upd({ cRods: cRods.filter(function(_, j) { return j !== i; }) }); },
                       title: __alloT('stem.manipulatives.click_to_remove', 'Click to remove'),
@@ -3477,22 +3477,22 @@ window.StemLab = window.StemLab || {
             return h('div', { className: 'bg-white rounded-xl border-2 border-amber-300 p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('p', { className: 'text-xs font-bold text-amber-800 uppercase' }, __alloT('stem.manipulatives.rod_challenge', '🎯 Rod Challenge')),
-                h('button', { onClick: genCr,
-                  className: 'transition-colors px-3 py-1 rounded text-xs font-bold bg-amber-700 text-white hover:bg-amber-800' }, __alloT('stem.manipulatives.new_7', '🎲 New'))
+                h('button', { type: 'button', onClick: genCr,
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded text-xs font-bold bg-amber-700 text-white hover:bg-amber-800' }, __alloT('stem.manipulatives.new_7', '🎲 New'))
               ),
               !cRodChallenge && h('p', { className: 'text-xs text-amber-700 italic' },
                 __alloT('stem.manipulatives.make_a_train_of_rods_matching_a_target', 'Make a "train" of rods matching a target length under specific constraints.')
               ),
               cRodChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm text-slate-800' }, cRodChallenge.q),
-                !cRodFeedback && h('button', { onClick: checkCr,
-                  className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-amber-700 text-white hover:bg-amber-800' },
+                !cRodFeedback && h('button', { type: 'button', onClick: checkCr,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-amber-700 text-white hover:bg-amber-800' },
                   'Check (current train = ' + rodLengthsTotal + ', ' + cRods.length + ' rods)'
                 ),
                 cRodFeedback && h('div', { className: 'space-y-1' },
                   h('p', { className: 'text-sm font-bold ' + (cRodFeedback.ok ? 'text-green-700' : 'text-red-700') }, cRodFeedback.msg),
-                  h('button', { onClick: genCr,
-                    className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-amber-700 text-white hover:bg-amber-800' }, __alloT('stem.manipulatives.next_9', '🔄 Next'))
+                  h('button', { type: 'button', onClick: genCr,
+                    className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-amber-700 text-white hover:bg-amber-800' }, __alloT('stem.manipulatives.next_9', '🔄 Next'))
                 )
               )
             );
@@ -3530,9 +3530,9 @@ window.StemLab = window.StemLab || {
         return h('div', { className: 'space-y-3 max-w-3xl mx-auto animate-in fade-in duration-200' },
           headerEl,
           h('div', { className: 'flex gap-1 bg-pink-50 rounded-xl p-1 border border-pink-200' },
-            h('button', { onClick: function() { upd({ nbMode: 'explore' }); },
+            h('button', { type: 'button', onClick: function() { upd({ nbMode: 'explore' }); },
               className: 'flex-1 py-1.5 rounded text-xs font-bold ' + (nbMode === 'explore' ? 'bg-white text-pink-800' : 'text-pink-800') }, __alloT('stem.manipulatives.explore', '🔍 Explore')),
-            h('button', { onClick: newNbPractice,
+            h('button', { type: 'button', onClick: newNbPractice,
               className: 'flex-1 py-1.5 rounded text-xs font-bold ' + (nbMode === 'practice' ? 'bg-white text-pink-800' : 'text-pink-800') }, __alloT('stem.manipulatives.practice', '🎯 Practice'))
           ),
           h('div', { className: 'bg-white rounded-xl border-2 border-pink-200 p-4' },
@@ -3590,13 +3590,13 @@ window.StemLab = window.StemLab || {
                   placeholder: __alloT('stem.manipulatives.what_s_the_missing_part', 'What\'s the missing part?'),
                   'aria-label': __alloT('stem.manipulatives.number_bond_answer', 'Number bond answer'),
                   className: 'flex-1 px-3 py-2 border border-pink-400 rounded-lg text-sm font-mono' }),
-                h('button', { onClick: checkNb,
-                  className: 'transition-colors px-4 py-2 bg-pink-600 text-white font-bold rounded-lg hover:bg-pink-700' }, __alloT('stem.manipulatives.check_8', 'Check'))
+                h('button', { type: 'button', onClick: checkNb,
+                  className: 'transition-colors motion-reduce:transition-none px-4 py-2 bg-pink-600 text-white font-bold rounded-lg hover:bg-pink-700' }, __alloT('stem.manipulatives.check_8', 'Check'))
               ),
               nbFeedback && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm font-bold ' + (nbFeedback.correct ? 'text-green-700' : 'text-red-700') }, nbFeedback.msg),
-                h('button', { onClick: newNbPractice,
-                  className: 'transition-colors w-full px-4 py-2 bg-pink-600 text-white font-bold rounded-lg hover:bg-pink-700' }, __alloT('stem.manipulatives.next_problem', '🔄 Next problem'))
+                h('button', { type: 'button', onClick: newNbPractice,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-4 py-2 bg-pink-600 text-white font-bold rounded-lg hover:bg-pink-700' }, __alloT('stem.manipulatives.next_problem', '🔄 Next problem'))
               )
             )
           ),
@@ -3613,10 +3613,10 @@ window.StemLab = window.StemLab || {
                 for (var k = 0; k <= nbWhole; k++) {
                   var isDouble = k === nbWhole - k;
                   var nearTen = nbWhole === 10;
-                  arr.push(h('button', { key: 'rb' + k,
+                  arr.push(h('button', { type: 'button', key: 'rb' + k,
                     disabled: nbMode !== 'explore',
                     onClick: nbMode === 'explore' ? function(v) { return function() { upd({ nbPart1: v }); }; }(k) : undefined,
-                    className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' +
+                    className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
                       (nbPart1 === k ? 'bg-pink-700 text-white shadow' :
                         isDouble ? 'bg-amber-100 text-amber-800 border border-amber-400 hover:bg-amber-200' :
                         'bg-pink-50 text-pink-700 border border-pink-300 hover:bg-pink-100')
@@ -3878,20 +3878,20 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'bg-white rounded-xl border-2 border-teal-200 p-3' },
             h('p', { className: 'text-xs font-bold text-teal-700 uppercase tracking-wider mb-2' }, __alloT('stem.manipulatives.choose_an_operation_to_walk_through', 'Choose an operation to walk through:')),
             h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' },
-              h('button', { onClick: craGenAddition,
-                className: 'transition-colors px-3 py-2 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300' },
+              h('button', { type: 'button', onClick: craGenAddition,
+                className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300' },
                 __alloT('stem.manipulatives.addition_within_20', '+ Addition (within 20)')
               ),
-              h('button', { onClick: craGenSubtraction,
-                className: 'transition-colors px-3 py-2 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300' },
+              h('button', { type: 'button', onClick: craGenSubtraction,
+                className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300' },
                 __alloT('stem.manipulatives.subtraction_take_away', '− Subtraction (take-away)')
               ),
-              h('button', { onClick: craGenRegroup,
-                className: 'transition-colors px-3 py-2 rounded-lg text-xs font-bold bg-violet-100 text-violet-800 hover:bg-violet-200 border border-violet-300' },
+              h('button', { type: 'button', onClick: craGenRegroup,
+                className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-xs font-bold bg-violet-100 text-violet-800 hover:bg-violet-200 border border-violet-300' },
                 __alloT('stem.manipulatives.addition_w_regroup', '+ Addition w/ regroup')
               ),
-              h('button', { onClick: craGenMultiplication,
-                className: 'transition-colors px-3 py-2 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 border border-rose-300' },
+              h('button', { type: 'button', onClick: craGenMultiplication,
+                className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 border border-rose-300' },
                 __alloT('stem.manipulatives.multiplication_array', '× Multiplication (array)')
               )
             )
@@ -3900,9 +3900,9 @@ window.StemLab = window.StemLab || {
           craTarget && h('div', { className: 'flex items-center justify-center gap-2 bg-teal-50 rounded-xl p-3 border border-teal-200' },
             [1, 2, 3].map(function(s) {
               var labels = { 1: 'CONCRETE\n(objects)', 2: 'REPRESENTATIONAL\n(picture)', 3: 'ABSTRACT\n(equation)' };
-              return h('button', { key: 's' + s,
+              return h('button', { type: 'button', key: 's' + s,
                 onClick: function() { upd({ craStep: s, craFeedback: null }); },
-                className: 'px-4 py-2 rounded-lg text-xs font-bold whitespace-pre-line text-center transition-all ' +
+                className: 'px-4 py-2 rounded-lg text-xs font-bold whitespace-pre-line text-center transition-all motion-reduce:transition-none ' +
                   (craStep === s ? 'bg-teal-700 text-white shadow-md scale-105' : 'bg-white text-teal-700 border border-teal-300 hover:bg-teal-100')
               }, s + '. ' + labels[s]);
             })
@@ -3940,11 +3940,11 @@ window.StemLab = window.StemLab || {
             craStep === 3 && renderAbstract(craTarget),
             // Nav
             h('div', { className: 'flex gap-2 mt-4 justify-between' },
-              h('button', { onClick: craBack, disabled: craStep <= 1,
-                className: 'px-3 py-1.5 rounded text-xs font-bold ' + (craStep <= 1 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300')
+              h('button', { type: 'button', onClick: craBack, disabled: craStep <= 1,
+                className: 'px-3 py-1.5 rounded text-xs font-bold ' + (craStep <= 1 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-slate-200 text-slate-700 hover:bg-slate-300')
               }, __alloT('stem.manipulatives.previous_stage', '← Previous stage')),
-              h('button', { onClick: craNext, disabled: craStep >= 3,
-                className: 'px-3 py-1.5 rounded text-xs font-bold ' + (craStep >= 3 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors bg-teal-700 text-white hover:bg-teal-800')
+              h('button', { type: 'button', onClick: craNext, disabled: craStep >= 3,
+                className: 'px-3 py-1.5 rounded text-xs font-bold ' + (craStep >= 3 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-teal-700 text-white hover:bg-teal-800')
               }, __alloT('stem.manipulatives.next_stage', 'Next stage →'))
             )
           ),
@@ -4018,9 +4018,9 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex gap-2 flex-wrap mb-2' },
               h('span', { className: 'text-xs font-bold text-purple-700 self-center' }, 'Grade:'),
               ['all', 'K', '1', '2', '3', '4', '5', '6', '7'].map(function(g) {
-                return h('button', { key: 'gr' + g,
+                return h('button', { type: 'button', key: 'gr' + g,
                   onClick: function() { upd({ standardsFilter: g }); },
-                  className: 'px-2.5 py-1 rounded text-xs font-bold transition-all ' +
+                  className: 'px-2.5 py-1 rounded text-xs font-bold transition-all motion-reduce:transition-none ' +
                     (standardsFilter === g ? 'bg-purple-700 text-white' : 'bg-white border border-purple-300 text-purple-700 hover:bg-purple-50')
                 }, g === 'all' ? 'All' : 'Grade ' + g);
               })
@@ -4045,12 +4045,12 @@ window.StemLab = window.StemLab || {
                 ),
                 h('div', { className: 'divide-y divide-purple-100' },
                   grouped[g].map(function(s, idx) {
-                    return h('div', { key: g + '-' + idx, className: 'transition-colors p-3 hover:bg-purple-50' },
+                    return h('div', { key: g + '-' + idx, className: 'transition-colors motion-reduce:transition-none p-3 hover:bg-purple-50' },
                       h('div', { className: 'flex items-start gap-2 mb-1' },
                         h('span', { className: 'font-mono text-[0.6875rem] font-bold text-purple-900 bg-purple-100 px-2 py-0.5 rounded' }, s.code),
-                        h('button', {
+                        h('button', { type: 'button',
                           onClick: function() { switchMode(s.manip); upd({ aiInsight: '' }); },
-                          className: 'transition-colors text-[0.6875rem] font-bold text-purple-700 hover:text-purple-900 underline'
+                          className: 'transition-colors motion-reduce:transition-none text-[0.6875rem] font-bold text-purple-700 hover:text-purple-900 underline'
                         }, '→ ' + (manipIcon[s.manip] || '') + ' ' + (manipLabel[s.manip] || s.manip))
                       ),
                       h('p', { className: 'text-xs text-slate-700' }, s.desc)
@@ -4174,8 +4174,8 @@ window.StemLab = window.StemLab || {
                 placeholder: __alloT('stem.manipulatives.name_e_g_wed_lesson_regroup_demo', 'Name (e.g. "Wed lesson: regroup demo")'),
                 className: 'flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded'
               }),
-              h('button', { onClick: saveCurrent,
-                className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-white hover:bg-slate-800' }, __alloT('stem.manipulatives.save', 'Save'))
+              h('button', { type: 'button', onClick: saveCurrent,
+                className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-white hover:bg-slate-800' }, __alloT('stem.manipulatives.save', 'Save'))
             ),
             _m.lastMode && h('p', { className: 'text-[0.6875rem] text-slate-500 italic mt-1' },
               'Will snapshot the current state of: ' + (_m.lastMode || 'blocks')
@@ -4186,9 +4186,9 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex items-center justify-between mb-2' },
               h('p', { className: 'text-xs font-bold text-slate-700' }, '📂 Saved (' + names.length + ')'),
               h('div', { className: 'flex gap-1' },
-                h('button', { onClick: exportConstr, disabled: names.length === 0,
-                  className: 'transition-colors px-2 py-1 rounded text-[0.6875rem] font-bold bg-blue-100 text-blue-700 hover:bg-blue-200 disabled:opacity-50' }, __alloT('stem.manipulatives.export_json', 'Export JSON')),
-                h('label', { className: 'transition-colors px-2 py-1 rounded text-[0.6875rem] font-bold bg-blue-100 text-blue-700 hover:bg-blue-200 cursor-pointer' },
+                h('button', { type: 'button', onClick: exportConstr, disabled: names.length === 0,
+                  className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-blue-100 text-blue-700 hover:bg-blue-200 disabled:opacity-50' }, __alloT('stem.manipulatives.export_json', 'Export JSON')),
+                h('label', { className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-blue-100 text-blue-700 hover:bg-blue-200 cursor-pointer' },
                   __alloT('stem.manipulatives.import', 'Import'),
                   h('input', { type: 'file', accept: '.json,application/json',
                     onChange: function(e) { if (e.target.files && e.target.files[0]) importConstr(e.target.files[0]); },
@@ -4208,11 +4208,11 @@ window.StemLab = window.StemLab || {
                         h('p', { className: 'text-[0.625rem] text-slate-500' },
                           (manipLabel && manipLabel[c.mode]) || c.mode, ' · ', fmtDate(c.savedAt))
                       ),
-                      h('button', { onClick: function() { loadConstr(n); },
-                        className: 'transition-colors px-2 py-1 rounded text-[0.6875rem] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200' },
+                      h('button', { type: 'button', onClick: function() { loadConstr(n); },
+                        className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200' },
                         __alloT('stem.manipulatives.open', 'Open')),
-                      h('button', { onClick: function() { deleteConstr(n); },
-                        className: 'transition-colors px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' },
+                      h('button', { type: 'button', onClick: function() { deleteConstr(n); },
+                        className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' },
                         '✕')
                     );
                   })
@@ -4242,7 +4242,7 @@ window.StemLab = window.StemLab || {
         })[state];
         return h('div', { className: 'p-4' },
           h('div', { className: 'flex items-center gap-3 mb-3' },
-            ArrowLeft && h('button', { 'aria-label': __alloT('stem.manipulatives.back_to_manipulatives', 'Back to manipulatives'), onClick: function() { switchMode(_m.lastMode || 'blocks'); }, className: 'transition-colors p-1.5 hover:bg-slate-100 rounded-lg' }, h(ArrowLeft, { size: 18 })),
+            ArrowLeft && h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.back_to_manipulatives', 'Back to manipulatives'), onClick: function() { switchMode(_m.lastMode || 'blocks'); }, className: 'transition-colors motion-reduce:transition-none p-1.5 hover:bg-slate-100 rounded-lg' }, h(ArrowLeft, { size: 18 })),
             h('div', null, h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.manipulatives.math_inquiry_pick_the_productive_strug', '🔬 Math Inquiry — Pick the Productive-Struggle Zone')), h('p', { className: 'text-xs text-slate-600' }, __alloT('stem.manipulatives.no_right_answer_tune_four_dials_predic', 'No right answer. Tune four dials. Predict where you land.')))
           ),
           h('div', { style: { padding: 14, borderRadius: 12, background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
@@ -4275,18 +4275,18 @@ window.StemLab = window.StemLab || {
               )
             ),
             h('div', { style: { display: 'flex', gap: 8, marginBottom: 10 } },
-              h('button', { onClick: function() {
+              h('button', { type: 'button', onClick: function() {
                 var t = new Date().toISOString().slice(11, 19);
                 setIQ({ log: iq.log.concat([{ t: t, g: iq.gradeLevel, a: iq.abstractness, sc: iq.scaffoldDensity, et: iq.errorTolerance, idx: loadIndex.toFixed(1), state: sm.label }]) });
               }, style: { flex: 1, padding: 6, fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, __alloT('stem.manipulatives.log_this_lesson_design', '📋 Log this lesson design')),
-              h('button', { onClick: function() { setIQ({ gradeLevel: 4, abstractness: 3, scaffoldDensity: 5, errorTolerance: 5 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, __alloT('stem.manipulatives.reset_7', 'Reset'))
+              h('button', { type: 'button', onClick: function() { setIQ({ gradeLevel: 4, abstractness: 3, scaffoldDensity: 5, errorTolerance: 5 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, __alloT('stem.manipulatives.reset_7', 'Reset'))
             ),
             iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · g' + e.g + ' abs' + e.a + ' sc' + e.sc + ' et' + e.et + ' → idx ' + e.idx); })
             ),
             h('label', { style: { display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, __alloT('stem.manipulatives.your_hypothesis_which_slider_should_a_', 'Your hypothesis (which slider should a beginning teacher worry about most? Why?)')),
             h('textarea', { 'aria-label': __alloT('stem.manipulatives.hypothesis_input', 'Manipulative mismatch hypothesis'), value: iq.hypothesis, onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, rows: 2, placeholder: __alloT('stem.manipulatives.e_g_abstractness_mismatch_causes_the_m', 'e.g., abstractness mismatch causes the most damage because students can\'t see what they\'re even working on...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + sm.border, background: '#0a0a1a', color: '#e8f0f5', fontSize: 11, marginBottom: 10, resize: 'vertical' } }),
-            !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '6px 10px', fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: sm.color, cursor: 'pointer', marginBottom: 10 } }, __alloT('stem.manipulatives.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
+            !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '6px 10px', fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: sm.color, cursor: 'pointer', marginBottom: 10 } }, __alloT('stem.manipulatives.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
             iq.stuckRevealed && h('div', { style: { padding: 10, borderRadius: 6, background: '#0a0a1a', border: '1px dashed ' + sm.border, fontSize: 11, marginBottom: 10, lineHeight: 1.5 } },
               h('div', { style: { fontWeight: 700, color: sm.color, marginBottom: 4 } }, __alloT('stem.manipulatives.open_questions_no_answer_key', 'Open questions (no answer key)')),
               h('ul', { style: { margin: 0, paddingLeft: 16 } },
@@ -4584,12 +4584,12 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'bg-white rounded-xl border-2 border-slate-200 p-3' },
             h('p', { className: 'text-xs font-bold text-slate-700 mb-2' }, __alloT('stem.manipulatives.export_reset', '📤 Export / reset:')),
             h('div', { className: 'flex gap-2 flex-wrap' },
-              h('button', { onClick: exportCSV,
-                className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-blue-600 text-white hover:bg-blue-700' }, __alloT('stem.manipulatives.export_csv', 'Export CSV')),
-              h('button', { onClick: exportProgress,
-                className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700' }, __alloT('stem.manipulatives.export_json_3', 'Export JSON')),
-              h('button', { onClick: resetProgress,
-                className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 ml-auto' }, __alloT('stem.manipulatives.reset_progress', '↻ Reset progress'))
+              h('button', { type: 'button', onClick: exportCSV,
+                className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-blue-600 text-white hover:bg-blue-700' }, __alloT('stem.manipulatives.export_csv', 'Export CSV')),
+              h('button', { type: 'button', onClick: exportProgress,
+                className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700' }, __alloT('stem.manipulatives.export_json_3', 'Export JSON')),
+              h('button', { type: 'button', onClick: resetProgress,
+                className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 ml-auto' }, __alloT('stem.manipulatives.reset_progress', '↻ Reset progress'))
             )
           ),
           // Lesson plan templates
@@ -4607,8 +4607,8 @@ window.StemLab = window.StemLab || {
                     ),
                     h('div', { className: 'flex gap-1' },
                       lp.manips.map(function(m) {
-                        return h('button', { key: m, onClick: function() { switchMode(m); },
-                          className: 'transition-colors px-2 py-0.5 rounded text-[0.625rem] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 whitespace-nowrap'
+                        return h('button', { type: 'button', key: m, onClick: function() { switchMode(m); },
+                          className: 'transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-[0.625rem] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 whitespace-nowrap'
                         }, '→ ' + m);
                       })
                     )
@@ -4631,8 +4631,8 @@ window.StemLab = window.StemLab || {
                 h('p', { className: 'text-[0.6875rem] font-bold text-slate-700 mb-1' }, __alloT('stem.manipulatives.color_palette_applies_to_counters_rods', 'Color palette (applies to counters, rods, geoboard, ten frame):')),
                 h('div', { className: 'flex gap-1 flex-wrap' },
                   Object.keys(MANIP_PALETTES).map(function(pid) {
-                    return h('button', { key: pid, onClick: function() { upd({ paletteId: pid }); },
-                      className: 'px-2.5 py-1 rounded text-[0.6875rem] font-bold transition-all ' +
+                    return h('button', { type: 'button', key: pid, onClick: function() { upd({ paletteId: pid }); },
+                      className: 'px-2.5 py-1 rounded text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                         (paletteId === pid ? 'bg-slate-700 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100')
                     }, MANIP_PALETTES[pid].name);
                   })
@@ -4802,16 +4802,16 @@ window.StemLab = window.StemLab || {
             ),
             !crChallenge && h('div', { className: 'text-center py-6' },
               h('p', { className: 'text-sm text-slate-600 mb-3' }, 'Hit the button. We will pick a random problem from any of the ' + chProblems.length + ' challenge types.'),
-              h('button', { onClick: chPick,
-                className: 'transition-colors px-5 py-2.5 rounded-lg bg-amber-700 text-white font-bold text-sm hover:bg-amber-800 shadow-md' },
+              h('button', { type: 'button', onClick: chPick,
+                className: 'transition-colors motion-reduce:transition-none px-5 py-2.5 rounded-lg bg-amber-700 text-white font-bold text-sm hover:bg-amber-800 shadow-md' },
                 __alloT('stem.manipulatives.pick_a_problem', '🎲 Pick a problem')
               )
             ),
             crChallenge && h('div', { className: 'space-y-3' },
               h('div', { className: 'flex items-center justify-between' },
                 h('span', { className: 'inline-block px-2 py-0.5 bg-amber-100 text-amber-800 text-[0.6875rem] font-bold rounded' }, crChallenge.cat),
-                h('button', { onClick: chJumpToManip,
-                  className: 'transition-colors text-[0.6875rem] text-blue-600 hover:text-blue-800 underline' },
+                h('button', { type: 'button', onClick: chJumpToManip,
+                  className: 'transition-colors motion-reduce:transition-none text-[0.6875rem] text-blue-600 hover:text-blue-800 underline' },
                   '→ open the ' + crChallenge.cat + ' manipulative')
               ),
               h('p', { className: 'text-base font-bold text-slate-800 px-2 py-3 bg-amber-50 rounded-lg border border-amber-200' },
@@ -4825,13 +4825,13 @@ window.StemLab = window.StemLab || {
                   placeholder: __alloT('stem.manipulatives.your_answer', 'Your answer'),
                   className: 'flex-1 px-3 py-2 border border-amber-400 rounded text-sm font-mono'
                 }),
-                h('button', { onClick: chCheck,
-                  className: 'transition-colors px-4 py-2 bg-amber-700 text-white font-bold rounded text-sm hover:bg-amber-800' }, __alloT('stem.manipulatives.check_9', 'Check'))
+                h('button', { type: 'button', onClick: chCheck,
+                  className: 'transition-colors motion-reduce:transition-none px-4 py-2 bg-amber-700 text-white font-bold rounded text-sm hover:bg-amber-800' }, __alloT('stem.manipulatives.check_9', 'Check'))
               ),
               crFeedback && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm font-bold ' + (crFeedback.ok ? 'text-green-700' : 'text-red-700') }, crFeedback.msg),
-                h('button', { onClick: chPick,
-                  className: 'transition-colors w-full px-4 py-2 bg-amber-700 text-white font-bold rounded text-sm hover:bg-amber-800' },
+                h('button', { type: 'button', onClick: chPick,
+                  className: 'transition-colors motion-reduce:transition-none w-full px-4 py-2 bg-amber-700 text-white font-bold rounded text-sm hover:bg-amber-800' },
                   __alloT('stem.manipulatives.next_problem_2', '🔄 Next problem')
                 )
               )
@@ -5133,8 +5133,8 @@ window.StemLab = window.StemLab || {
               return h('div', { key: 'gl' + i, className: 'bg-white rounded-xl border-2 border-cyan-200 p-3' },
                 h('div', { className: 'flex items-baseline gap-2 mb-1' },
                   h('p', { className: 'text-base font-bold text-cyan-900' }, g.term),
-                  h('button', { onClick: function() { switchMode(g.manip); },
-                    className: 'transition-colors ml-auto text-[0.625rem] font-bold bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded hover:bg-cyan-200' },
+                  h('button', { type: 'button', onClick: function() { switchMode(g.manip); },
+                    className: 'transition-colors motion-reduce:transition-none ml-auto text-[0.625rem] font-bold bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded hover:bg-cyan-200' },
                     '→ try in ' + g.manip)
                 ),
                 h('p', { className: 'text-sm text-slate-800 mb-1' }, g.def),
@@ -5425,19 +5425,19 @@ window.StemLab = window.StemLab || {
             pCurrent.tools && pCurrent.tools.length > 0 && h('p', { className: 'text-xs text-pink-700 italic mb-2' },
               __alloT('stem.manipulatives.try_with', 'Try with: '),
               pCurrent.tools.map(function(t, i) {
-                return h('button', { key: t,
+                return h('button', { type: 'button', key: t,
                   onClick: function() { switchMode(t); },
-                  className: 'transition-colors inline-block px-2 py-0.5 mx-0.5 bg-pink-100 text-pink-800 rounded hover:bg-pink-200 text-[0.6875rem] font-bold'
+                  className: 'transition-colors motion-reduce:transition-none inline-block px-2 py-0.5 mx-0.5 bg-pink-100 text-pink-800 rounded hover:bg-pink-200 text-[0.6875rem] font-bold'
                 }, t);
               })
             ),
             // Hint / answer
             h('div', { className: 'flex gap-2 flex-wrap' },
-              h('button', { onClick: function() { upd({ puzzleShowHint: !pShowHint }); },
-                className: 'px-3 py-1 rounded text-xs font-bold ' + (pShowHint ? 'bg-pink-200 text-pink-900' : 'transition-colors bg-pink-50 text-pink-700 border border-pink-300 hover:bg-pink-100')
+              h('button', { type: 'button', onClick: function() { upd({ puzzleShowHint: !pShowHint }); },
+                className: 'px-3 py-1 rounded text-xs font-bold ' + (pShowHint ? 'bg-pink-200 text-pink-900' : 'transition-colors motion-reduce:transition-none bg-pink-50 text-pink-700 border border-pink-300 hover:bg-pink-100')
               }, pShowHint ? '🙈 Hide hint' : '💡 Show hint'),
-              h('button', { onClick: function() { upd({ puzzleShowAns: !pShowAns }); },
-                className: 'px-3 py-1 rounded text-xs font-bold ' + (pShowAns ? 'bg-emerald-200 text-emerald-900' : 'transition-colors bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100')
+              h('button', { type: 'button', onClick: function() { upd({ puzzleShowAns: !pShowAns }); },
+                className: 'px-3 py-1 rounded text-xs font-bold ' + (pShowAns ? 'bg-emerald-200 text-emerald-900' : 'transition-colors motion-reduce:transition-none bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100')
               }, pShowAns ? '🙈 Hide answer' : '✓ Reveal answer')
             ),
             pShowHint && h('div', { className: 'mt-3 p-3 bg-pink-50 rounded border border-pink-200 text-sm text-pink-900' },
@@ -5450,22 +5450,22 @@ window.StemLab = window.StemLab || {
           ),
           // Nav
           h('div', { className: 'flex gap-2 justify-between' },
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { upd({ puzzleIdx: Math.max(0, pIdx - 1), puzzleShowHint: false, puzzleShowAns: false }); },
               disabled: pIdx <= 0,
-              className: 'px-4 py-2 rounded text-xs font-bold ' + (pIdx <= 0 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300')
+              className: 'px-4 py-2 rounded text-xs font-bold ' + (pIdx <= 0 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-slate-200 text-slate-700 hover:bg-slate-300')
             }, __alloT('stem.manipulatives.previous', '← Previous')),
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() {
                 var r;
                 do { r = Math.floor(Math.random() * puzzles.length); } while (r === pIdx && puzzles.length > 1);
                 upd({ puzzleIdx: r, puzzleShowHint: false, puzzleShowAns: false });
               },
-              className: 'transition-colors px-4 py-2 rounded text-xs font-bold bg-pink-600 text-white hover:bg-pink-700' }, __alloT('stem.manipulatives.random_2', '🎲 Random')),
-            h('button', {
+              className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded text-xs font-bold bg-pink-600 text-white hover:bg-pink-700' }, __alloT('stem.manipulatives.random_2', '🎲 Random')),
+            h('button', { type: 'button',
               onClick: function() { upd({ puzzleIdx: Math.min(puzzles.length - 1, pIdx + 1), puzzleShowHint: false, puzzleShowAns: false }); },
               disabled: pIdx >= puzzles.length - 1,
-              className: 'px-4 py-2 rounded text-xs font-bold ' + (pIdx >= puzzles.length - 1 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300')
+              className: 'px-4 py-2 rounded text-xs font-bold ' + (pIdx >= puzzles.length - 1 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-slate-200 text-slate-700 hover:bg-slate-300')
             }, __alloT('stem.manipulatives.next_10', 'Next →'))
           ),
           // Index
@@ -5473,10 +5473,10 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-xs font-bold text-pink-700 mb-2' }, __alloT('stem.manipulatives.jump_to_puzzle', 'Jump to puzzle:')),
             h('div', { className: 'flex flex-wrap gap-1' },
               puzzles.map(function(p, i) {
-                return h('button', { key: 'pn' + i,
+                return h('button', { type: 'button', key: 'pn' + i,
                   onClick: function() { upd({ puzzleIdx: i, puzzleShowHint: false, puzzleShowAns: false }); },
                   title: p.title,
-                  className: 'px-2 py-1 rounded text-[0.6875rem] font-bold transition-all ' +
+                  className: 'px-2 py-1 rounded text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                     (i === pIdx ? 'bg-pink-700 text-white' : 'bg-white border border-pink-300 text-pink-700 hover:bg-pink-100')
                 }, p.title);
               })
@@ -5610,8 +5610,8 @@ window.StemLab = window.StemLab || {
                   h('p', { className: 'font-mono text-xs font-bold text-lime-700' }, t.year),
                   t.tools.length > 0 && h('div', { className: 'flex gap-1' },
                     t.tools.map(function(tk) {
-                      return h('button', { key: tk, onClick: function() { switchMode(tk); },
-                        className: 'transition-colors px-2 py-0.5 rounded text-[0.625rem] font-bold bg-lime-100 text-lime-800 hover:bg-lime-200'
+                      return h('button', { type: 'button', key: tk, onClick: function() { switchMode(tk); },
+                        className: 'transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-[0.625rem] font-bold bg-lime-100 text-lime-800 hover:bg-lime-200'
                       }, '→ ' + tk);
                     })
                   )
@@ -5697,8 +5697,8 @@ window.StemLab = window.StemLab || {
                 manipOrder.map(function(mk) {
                   return h('tr', { key: 'cm' + mk },
                     h('td', { className: 'py-1 pr-2' },
-                      h('button', { onClick: function() { switchMode(mk); },
-                        className: 'transition-colors text-xs font-bold text-slate-700 hover:text-green-700 underline'
+                      h('button', { type: 'button', onClick: function() { switchMode(mk); },
+                        className: 'transition-colors motion-reduce:transition-none text-xs font-bold text-slate-700 hover:text-green-700 underline'
                       }, labelOf[mk] || mk)
                     ),
                     grades.map(function(g) {
@@ -6137,30 +6137,30 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-sm text-slate-800 italic' }, curAct.extension)
           ),
           h('div', { className: 'flex gap-2 justify-between' },
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { upd({ activityIdx: Math.max(0, aIdx - 1) }); },
               disabled: aIdx <= 0,
-              className: 'px-4 py-2 rounded text-xs font-bold ' + (aIdx <= 0 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300')
+              className: 'px-4 py-2 rounded text-xs font-bold ' + (aIdx <= 0 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-slate-200 text-slate-700 hover:bg-slate-300')
             }, __alloT('stem.manipulatives.previous_2', '← Previous')),
-            h('button', { onClick: function() { switchMode(curAct.tool); },
-              className: 'transition-colors px-4 py-2 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' },
+            h('button', { type: 'button', onClick: function() { switchMode(curAct.tool); },
+              className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded text-xs font-bold bg-rose-600 text-white hover:bg-rose-700' },
               '→ Open the ' + curAct.tool + ' tool'
             ),
-            h('button', { onClick: doPrint,
-              className: 'transition-colors px-4 py-2 rounded text-xs font-bold bg-blue-600 text-white hover:bg-blue-700' }, __alloT('stem.manipulatives.print', '🖨 Print')),
-            h('button', {
+            h('button', { type: 'button', onClick: doPrint,
+              className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded text-xs font-bold bg-blue-600 text-white hover:bg-blue-700' }, __alloT('stem.manipulatives.print', '🖨 Print')),
+            h('button', { type: 'button',
               onClick: function() { upd({ activityIdx: Math.min(activities.length - 1, aIdx + 1) }); },
               disabled: aIdx >= activities.length - 1,
-              className: 'px-4 py-2 rounded text-xs font-bold ' + (aIdx >= activities.length - 1 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors bg-slate-200 text-slate-700 hover:bg-slate-300')
+              className: 'px-4 py-2 rounded text-xs font-bold ' + (aIdx >= activities.length - 1 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'transition-colors motion-reduce:transition-none bg-slate-200 text-slate-700 hover:bg-slate-300')
             }, __alloT('stem.manipulatives.next_11', 'Next →'))
           ),
           h('div', { className: 'bg-white rounded-xl border-2 border-rose-200 p-3' },
             h('p', { className: 'text-xs font-bold text-rose-700 mb-2' }, __alloT('stem.manipulatives.all_cards', 'All cards:')),
             h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-1' },
               activities.map(function(a, i) {
-                return h('button', { key: 'ac' + i, onClick: function() { upd({ activityIdx: i }); },
+                return h('button', { type: 'button', key: 'ac' + i, onClick: function() { upd({ activityIdx: i }); },
                   title: a.goal,
-                  className: 'text-left p-2 rounded text-xs transition-all ' +
+                  className: 'text-left p-2 rounded text-xs transition-all motion-reduce:transition-none ' +
                     (i === aIdx ? 'bg-rose-100 border border-rose-400' : 'bg-white border border-slate-200 hover:bg-rose-50')
                 },
                   h('span', { className: 'font-mono text-[0.625rem] bg-slate-200 px-1 rounded mr-1' }, a.grade),
@@ -6271,9 +6271,9 @@ window.StemLab = window.StemLab || {
           // Sub-tabs
           h('div', { className: 'flex gap-1 bg-slate-100 rounded-lg p-1' },
             [{ id: 'faq', label: __alloT('stem.manipulatives.faq', '❓ FAQ') }, { id: 'shortcuts', label: __alloT('stem.manipulatives.shortcuts', '⌨ Shortcuts') }, { id: 'pitfalls', label: __alloT('stem.manipulatives.pitfalls', '⚠ Pitfalls') }, { id: 'about', label: __alloT('stem.manipulatives.about', 'ℹ About') }].map(function(s) {
-              return h('button', { key: 'hs' + s.id,
+              return h('button', { type: 'button', key: 'hs' + s.id,
                 onClick: function() { upd({ helpSub: s.id }); },
-                className: 'flex-1 py-1.5 rounded text-xs font-bold transition-all ' +
+                className: 'flex-1 py-1.5 rounded text-xs font-bold transition-all motion-reduce:transition-none ' +
                   (helpAct === s.id ? 'bg-white text-slate-800 shadow' : 'text-slate-600 hover:bg-slate-50')
               }, s.label);
             })
@@ -6281,7 +6281,7 @@ window.StemLab = window.StemLab || {
           helpAct === 'faq' && h('div', { className: 'space-y-2' },
             faqs.map(function(f, i) {
               return h('details', { key: 'faq' + i, className: 'bg-white rounded-xl border-2 border-slate-200 p-3' },
-                h('summary', { className: 'transition-colors text-sm font-bold text-slate-800 cursor-pointer hover:text-slate-900' }, f.q),
+                h('summary', { className: 'transition-colors motion-reduce:transition-none text-sm font-bold text-slate-800 cursor-pointer hover:text-slate-900' }, f.q),
                 h('p', { className: 'text-xs text-slate-700 mt-2 leading-relaxed' }, f.a)
               );
             })
@@ -6341,7 +6341,7 @@ window.StemLab = window.StemLab || {
               }
             ].map(function(p, i) {
               return h('details', { key: 'pf' + i, className: 'bg-white rounded-xl border-2 border-amber-200 p-3' },
-                h('summary', { className: 'transition-colors text-sm font-bold text-amber-900 cursor-pointer hover:text-amber-700' }, '⚠ ', p.title),
+                h('summary', { className: 'transition-colors motion-reduce:transition-none text-sm font-bold text-amber-900 cursor-pointer hover:text-amber-700' }, '⚠ ', p.title),
                 h('p', { className: 'text-xs text-slate-700 mt-2 leading-relaxed' }, p.detail)
               );
             })
@@ -6438,7 +6438,7 @@ window.StemLab = window.StemLab || {
           var parts = [];
           for (var p = 0; p < denom; p++) {
             var sel = selected.indexOf(p) >= 0;
-            parts.push(h('button', {
+            parts.push(h('button', { type: 'button',
               key: 'fbp-' + denom + '-' + p, 'aria-pressed': sel,
               onClick: function(d, pi) { return function() { toggleFbPart(d, pi); }; }(denom, p),
               'aria-label': 'Part ' + (p + 1) + ' of ' + denom + (sel ? ' (selected)' : ''),
@@ -6477,19 +6477,19 @@ window.StemLab = window.StemLab || {
             fbDenoms.map(function(d) { return renderBar(d); })
           ),
           h('div', { className: 'flex gap-2 justify-center flex-wrap' },
-            h('button', { onClick: clearFb,
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300' }, __alloT('stem.manipulatives.clear_6', '↺ Clear')),
-            h('button', { onClick: genFb,
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.new_challenge', '🎯 New challenge'))
+            h('button', { type: 'button', onClick: clearFb,
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300' }, __alloT('stem.manipulatives.clear_6', '↺ Clear')),
+            h('button', { type: 'button', onClick: genFb,
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.new_challenge', '🎯 New challenge'))
           ),
           fbChallenge && h('div', { className: 'bg-white rounded-xl border-2 border-orange-300 p-3' },
             h('p', { className: 'text-sm text-slate-800 mb-2' }, fbChallenge.q),
-            !fbFeedback && h('button', { onClick: checkFb,
-              className: 'transition-colors w-full px-3 py-2 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.check_10', 'Check')),
+            !fbFeedback && h('button', { type: 'button', onClick: checkFb,
+              className: 'transition-colors motion-reduce:transition-none w-full px-3 py-2 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.check_10', 'Check')),
             fbFeedback && h('div', { className: 'space-y-1' },
               h('p', { className: 'text-sm font-bold ' + (fbFeedback.ok ? 'text-green-700' : 'text-red-700') }, fbFeedback.msg),
-              h('button', { onClick: genFb,
-                className: 'transition-colors w-full px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.next_12', '🔄 Next'))
+              h('button', { type: 'button', onClick: genFb,
+                className: 'transition-colors motion-reduce:transition-none w-full px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.next_12', '🔄 Next'))
             )
           ),
           h('div', { className: 'bg-orange-50 rounded-lg p-3 border border-orange-100 text-xs text-orange-800' },
@@ -6542,7 +6542,7 @@ window.StemLab = window.StemLab || {
           var arr = [];
           var count = atTiles[kind] || 0;
           for (var i = 0; i < count; i++) {
-            arr.push(h('button', {
+            arr.push(h('button', { type: 'button',
               key: kind + '-' + i,
               onClick: function() { atSub(kind); },
               'aria-label': 'Remove a ' + kind + ' tile',
@@ -6589,8 +6589,8 @@ window.StemLab = window.StemLab || {
                     textShadow: p.color === '#fef2f2' ? 'none' : '0 1px 2px rgba(0,0,0,0.5)'
                   } }, p.name.split(' ')[0]),
                   h('p', { className: 'text-[0.625rem] font-bold text-indigo-700 text-center' }, p.name),
-                  h('button', { onClick: function(k) { return function() { atAdd(k); }; }(p.kind),
-                    className: 'transition-colors px-2 py-0.5 rounded text-[0.625rem] font-bold bg-indigo-600 text-white hover:bg-indigo-700' }, __alloT('stem.manipulatives.add', '+ Add'))
+                  h('button', { type: 'button', onClick: function(k) { return function() { atAdd(k); }; }(p.kind),
+                    className: 'transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-[0.625rem] font-bold bg-indigo-600 text-white hover:bg-indigo-700' }, __alloT('stem.manipulatives.add', '+ Add'))
                 );
               })
             )
@@ -6610,10 +6610,10 @@ window.StemLab = window.StemLab || {
             )
           ),
           h('div', { className: 'flex gap-2 justify-center flex-wrap' },
-            h('button', { onClick: atClear,
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300' }, __alloT('stem.manipulatives.clear_7', '↺ Clear')),
-            h('button', { onClick: atZeroPairs,
-              className: 'transition-colors px-3 py-1.5 rounded text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800' }, __alloT('stem.manipulatives.remove_zero_pairs', '✂ Remove zero pairs'))
+            h('button', { type: 'button', onClick: atClear,
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300' }, __alloT('stem.manipulatives.clear_7', '↺ Clear')),
+            h('button', { type: 'button', onClick: atZeroPairs,
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800' }, __alloT('stem.manipulatives.remove_zero_pairs', '✂ Remove zero pairs'))
           ),
           h('div', { className: 'bg-indigo-50 rounded-lg p-3 border border-indigo-100 text-xs text-indigo-800' },
             __alloT('stem.manipulatives.algebra_tiles_make_abstract_algebra_ph', '💡 Algebra tiles make abstract algebra physical. A positive and a negative tile of the same shape make a "zero pair." Solid colored tiles are positive; dashed-bordered white tiles are negative. Use these to model expressions, simplify, and (for older students) factor quadratics by arranging tiles into rectangles.')

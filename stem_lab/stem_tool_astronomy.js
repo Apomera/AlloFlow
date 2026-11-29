@@ -6773,7 +6773,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       },
         TABS.map(function(t) {
           var active = activeTab === t.id;
-          return h('button', {
+          return h('button', { type: 'button',
             key: t.id, id: 'astronomy-tab-' + t.id, role: 'tab', 'aria-selected': active, tabIndex: active ? 0 : -1,
             'aria-controls': 'astronomy-main', 'aria-label': t.label,
             className: 'astr-focus astr-btn',
@@ -9891,7 +9891,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_earth_moon_tide_topics', 'Earth-Moon tide topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   TOPICS.map(function(t) {
                     var active = sel.id === t.id;
-                    return h('button', { key: t.id,
+                    return h('button', { type: 'button', key: t.id,
                       'aria-pressed': active,
                       onClick: function() { upd({ selectedTideTopic: t.id }); },
                       style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, background: active ? t.color + '33' : '#1e293b', border: '1px solid ' + (active ? t.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -10079,7 +10079,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_solar_system_formation_stages', 'Solar system formation stages'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   STAGES.map(function(s) {
                     var active = sel.id === s.id;
-                    return h('button', { key: s.id,
+                    return h('button', { type: 'button', key: s.id,
                       'aria-pressed': active,
                       onClick: function() { upd({ selectedSSStage: s.id }); },
                       style: { padding: '8px 12px', borderRadius: 8, background: active ? s.color + '33' : '#1e293b', border: '1px solid ' + (active ? s.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -10163,7 +10163,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_solar_system_formation_topics', 'Solar system formation topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   SS_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedSSF: t.id }); },
@@ -10233,7 +10233,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_solar_system_missions', 'Solar system missions'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   SC_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedSC: t.id }); },
@@ -10712,7 +10712,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_notable_exoplanets', 'Notable exoplanets'), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(180px, 100%), 1fr))', gap: 8, marginBottom: 14 } },
                 EXOPLANETS.map(function(p) {
                   var active = selected.id === p.id;
-                  return h('button', { key: p.id,
+                  return h('button', { type: 'button', key: p.id,
                     'aria-pressed': active,
                     onClick: function() { upd({ selectedExoplanet: p.id }); },
                     'aria-label': p.name,
@@ -10815,7 +10815,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_astrobiology_search_targets', 'Astrobiology search targets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   TARGETS.map(function(t) {
                     var active = sel.id === t.id;
-                    return h('button', { key: t.id,
+                    return h('button', { type: 'button', key: t.id,
                       'aria-pressed': active,
                       onClick: function() { upd({ selectedAstroTarget: t.id }); },
                       style: { padding: '8px 12px', borderRadius: 8, background: active ? t.color + '33' : '#1e293b', border: '1px solid ' + (active ? t.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -10936,7 +10936,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_jwst_exoplanet_atmosphere_topics', 'JWST exoplanet atmosphere topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   JWST_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedJWST: t.id }); },
@@ -11002,7 +11002,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_fermi_paradox_and_seti_topics', 'Fermi paradox and SETI topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   FP_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedFermi: t.id }); },
@@ -12109,7 +12109,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_nebula_types', 'Nebula types'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   NEBULAE.map(function(n) {
                     var active = sel.id === n.id;
-                    return h('button', { key: n.id,
+                    return h('button', { type: 'button', key: n.id,
                       'aria-pressed': active,
                       onClick: function() { upd({ selectedNebula: n.id }); },
                       style: { padding: '8px 12px', borderRadius: 8, background: active ? n.color + '33' : '#1e293b', border: '1px solid ' + (active ? n.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -12243,7 +12243,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_solar_layers', 'Solar layers'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10, marginBottom: 12 } },
                   LAYERS.map(function(l) {
                     var active = selL.id === l.id;
-                    return h('button', { key: l.id,
+                    return h('button', { type: 'button', key: l.id,
                       'aria-pressed': active,
                       onClick: function() { upd({ selectedSolarLayer: l.id }); },
                       style: { padding: '6px 12px', borderRadius: 8, background: active ? 'rgba(99,102,241,0.25)' : '#1e293b', border: '1px solid ' + (active ? l.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -12336,7 +12336,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_compact_object_types', 'Compact object types'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   COMPACT.map(function(c) {
                     var active = sel.id === c.id;
-                    return h('button', { key: c.id,
+                    return h('button', { type: 'button', key: c.id,
                       'aria-pressed': active,
                       onClick: function() { upd({ selectedCompact: c.id }); },
                       style: { padding: '8px 14px', borderRadius: 8, background: active ? c.color + '33' : '#1e293b', border: '1px solid ' + (active ? c.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -12429,7 +12429,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_solar_physics_topics', 'Solar physics topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   SUN_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedSun: t.id }); },
@@ -12503,7 +12503,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_nucleosynthesis_topics', 'Nucleosynthesis topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   NS_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedNS: t.id }); },
@@ -12573,7 +12573,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_star_cluster_topics', 'Star cluster topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   CL_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedCluster: t.id }); },
@@ -12647,7 +12647,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_variable_star_topics', 'Variable star topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   VAR_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedVar: t.id }); },
@@ -15603,7 +15603,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_meteorites_comets_and_interstellar_objects', 'Meteorites, comets, and interstellar objects'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   ITEMS.map(function(it) {
                     var active = sel.id === it.id;
-                    return h('button', { key: it.id,
+                    return h('button', { type: 'button', key: it.id,
                       'aria-pressed': active,
                       onClick: function() { upd({ selectedMeteoroid: it.id }); },
                       style: { padding: '8px 12px', borderRadius: 8, background: active ? it.color + '33' : '#1e293b', border: '1px solid ' + (active ? it.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -15681,7 +15681,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_asteroid_impact_scenarios', 'Asteroid impact scenarios'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   IMPACTS.map(function(i) {
                     var active = sel.id === i.id;
-                    return h('button', { key: i.id,
+                    return h('button', { type: 'button', key: i.id,
                       'aria-pressed': active,
                       onClick: function() { upd({ selectedImpact: i.id }); },
                       style: { padding: '8px 12px', borderRadius: 8, background: active ? i.color + '33' : '#1e293b', border: '1px solid ' + (active ? i.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -15771,7 +15771,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_comet_topics', 'Comet topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   COMET_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedComet: t.id }); },
@@ -16466,7 +16466,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_indigenous_sky_traditions', 'Indigenous sky traditions'), style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 } },
             INDIGENOUS_SKY.map(function(t) {
               var active = selected.id === t.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t.id,
                 'aria-pressed': active,
                 onClick: function() { upd({ selectedTradition: t.id }); },
@@ -16550,7 +16550,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_cross_cultural_astronomy_traditions', 'Cross-cultural astronomy traditions'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
               TRADS.map(function(t) {
                 var on = t.id === sel;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   'aria-pressed': on,
                   onClick: function() { upd({ selectedTrad: t.id }); },
@@ -16661,7 +16661,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_astronomy_historical_figures', 'Astronomy historical figures'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                 FIGURES.map(function(f) {
                   var active = sel.id === f.id;
-                  return h('button', { key: f.id,
+                  return h('button', { type: 'button', key: f.id,
                     'aria-pressed': active,
                     onClick: function() { upd({ selectedHistFig: f.id }); },
                     style: { padding: '8px 12px', borderRadius: 8, background: active ? f.color + '33' : '#1e293b', border: '1px solid ' + (active ? f.color : '#94a3b8'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
@@ -16754,7 +16754,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_astronomy_ethics_topics', 'Astronomy ethics topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   ETH_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedEthics: t.id }); },
@@ -16985,7 +16985,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 BORTLE.map(function(b) {
                   var active = bortleClass === b.class;
                   var bgColor = b.class <= 3 ? '#0f172a' : b.class <= 5 ? '#1e3a5f' : b.class <= 7 ? '#3b3b6e' : '#7c3aed';
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: b.class,
                     onClick: function() { upd({ bortleClass: b.class }); },
                     'aria-label': __alloAriaFill(__alloT('stem.astronomy.a11y_bortle_class', 'Bortle class {bortleClass}: {name}'), { bortleClass: b.class, name: b.name }),
@@ -17077,7 +17077,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_light_pollution_topics', 'Light pollution topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   LP_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedLP: t.id }); },
@@ -17160,7 +17160,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_astronomy_instruments_and_messengers', 'Astronomy instruments and messengers'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   INST_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedInst: t.id }); },
@@ -17243,7 +17243,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_astrophotography_topics', 'Astrophotography topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   AP_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedAP: t.id }); },
@@ -17318,7 +17318,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_astronomical_timekeeping_topics', 'Astronomical timekeeping topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   TIME_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedTime: t.id }); },
@@ -17392,7 +17392,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_telescope_buying_topics', 'Telescope buying topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   SCOPE_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       'aria-pressed': on,
                       onClick: function() { upd({ selectedScope: t.id }); },
@@ -18504,7 +18504,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             __alloT('stem.astronomy.a_take_into_the_field_reference_your_o', 'A take-into-the-field reference: your observing list, this season\'s constellation map, the moon phase calendar, safety reminders, and a quick reference for binocular vs naked-eye targets.')
           ),
           h('div', { className: 'no-print', style: { marginBottom: 14, textAlign: 'center' } },
-            h('button', { onClick: function() { try { window.print(); } catch (e) {} },
+            h('button', { type: 'button', onClick: function() { try { window.print(); } catch (e) {} },
               style: { padding: '8px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)', color: '#fff', fontWeight: 800, fontSize: 13 } }, __alloT('stem.astronomy.print_save_as_pdf', '🖨 Print / Save as PDF'))
           ),
           h('style', null,

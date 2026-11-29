@@ -1224,6 +1224,12 @@
       }
     }
     function readScene() {
+      const globalMuted = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute));
+      if (globalMuted) {
+        stopReading();
+        message("App sound is muted. Unmute sound to hear read aloud.", true);
+        return;
+      }
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
         message("Read aloud is unavailable in this browser.", true);
         return;

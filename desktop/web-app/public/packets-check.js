@@ -76,7 +76,7 @@
   // untimed (an accommodation) is for one student's file: it is not kept, so the page never opens with it on.
   // title: the title of your own problems; readyTitle (2026-11-13): a title for a ready check, empty for the builder's own.
   // learner (2026-11-13): a student's code name for the file. It is not kept: the next file is often for someone else.
-  function defaults() { return { check: '', grades: {}, version: '', problems: '', title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, untimed: false, learner: '' }; }
+  function defaults() { return { check: '', grades: {}, version: '', problems: '', title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, allowRemainders: false, untimed: false, learner: '', stationMode: false }; }
 
   // ---------------------------------------------------------------------------
   // What this page keeps: the last choices, in this browser only. Never the teacher code or a code name.
@@ -87,10 +87,57 @@
         problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  var hadSavedMakerState = false;
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
+    try {
+      if (!window.localStorage || typeof window.localStorage.getItem !== 'function') return empty;
+      var raw = window.localStorage.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        form: '',
+        bilingualLang: ''
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function pickSelectOption(sel, preferred) {
+    if (!sel || !sel.options) return;
+    var want = String(preferred || '');
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === want) { sel.value = want; return; }
+    }
+  }
+  function applySharedUdlPrintControls() {
+    if (hadSavedMakerState) return;
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) {
+      pickSelectOption($('f-math-print-font'), udl.fontFamily);
+      pickSelectOption($('f-lit-font'), udl.fontFamily);
+    }
+    if (udl.pageSize) {
+      pickSelectOption($('f-docx-page-size'), udl.pageSize);
+      pickSelectOption($('f-lit-page-size'), udl.pageSize);
+    }
+  }
   function recall() {
     var fresh = defaults(), saved = null;
     try { saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { saved = null; }
-    if (!saved || saved.v !== 1) return fresh;
+    if (!saved || saved.v !== 1) {
+      hadSavedMakerState = false;
+      return fresh;
+    }
+    hadSavedMakerState = true;
     if (saved.check === OWN || readyRow(saved.check)) fresh.check = saved.check;
     ready.forEach(function (row) {
       var grade = saved.grades && typeof saved.grades === 'object' && has(saved.grades, row.id) ? saved.grades[row.id] : '';
@@ -310,30 +357,33 @@
   function typedParts() {
     return String(state.problems || '').replace(/^\uFEFF/, '').split(/[,;\r\n]+/).map(cleanProblemPart).filter(Boolean);
   }
-  // The builder's reason for one problem, without its "Problem 1:" and without the choice this page does not offer.
+  // The builder's reason for one problem, without its "Problem 1:".
   function reason(error) {
-    return capital(said(error).replace(/^Problem [^:]*: /, '').replace(/^".*" is not a problem\./, 'This is not a problem.').replace(', or allow remainders.', '.'));
+    return capital(said(error).replace(/^Problem [^:]*: /, '').replace(/^".*" is not a problem\./, 'This is not a problem.'));
   }
   function checkPart(part) {
     var out = function (says) { return { text: part, ok: false, says: says }; };
-    var parsed, problem, given = null, raw, made;
+    var parsed, problem, given = null, builtOne, raw, act, made;
     // A number with a decimal point ("2.5 + 1") is a problem, with a number this check does not take.
     if (/\d\.\d|(?:^|[^\d])\.\d/.test(part)) return out('Whole numbers only.');
     try { parsed = builder.parseProblems(part); } catch (error) { return out(reason(error)); }
     if (parsed.length !== 1) return out('This is not a problem.');
     problem = parsed[0];
     // "7 + 8 = 15": the left side is a plain problem, so it is held to the same rules and the answer has to agree.
-    if (problem.display != null) {
+    if (problem.display != null && !/_{2,}/.test(problem.display)) {
       var inner = null;
       try { inner = builder.parseProblems(problem.display); } catch (_) { inner = null; }
-      if (inner && inner.length === 1 && inner[0].display == null) { given = problem.answer; problem = inner[0]; }
+      if (inner && inner.length === 1 && inner[0].display == null && inner[0].left == null) { given = problem.answer; problem = inner[0]; }
     }
-    try { raw = builder.lessonFromMathProblems({ problems: [problem] }).blocks[0].items[0]; } catch (error) { return out(reason(error)); }
-    try { made = loader.CHECK_ADAPTERS.math_computation.prepare(raw, {}); } catch (_) { made = null; }
+    try { builtOne = builder.lessonFromMathProblems({ problems: [problem], allowRemainders: !!state.allowRemainders }); } catch (error) { return out(reason(error)); }
+    act = builtOne.blocks[0].activity;
+    raw = builtOne.blocks[0].items[0];
+    try { made = loader.CHECK_ADAPTERS[act].prepare(raw, {}); } catch (_) { made = null; }
     if (!made || !made.item) return out('This cannot be used' + (made && made.missing ? ': it needs ' + made.missing.join(', ') : '') + '.');
     if (given != null && String(given) !== made.item.answer) return out(made.item.word + ' is ' + made.item.answer + ', not ' + given + '.');
     // An answer below 0 is shown with the minus sign the problems use (U+2212), not a hyphen (2026-11-13, teacher-journey pass).
-    return { text: made.item.word, ok: true, problem: problem, answer: made.item.answer, says: 'Ready. The answer ' + (problem.display != null ? 'you gave is ' : 'is ') + String(made.item.answer).replace(/^-/, '−') + '.' };
+    var isStated = problem.display != null && !/_{2,}/.test(problem.display);
+    return { text: made.item.word, ok: true, problem: problem, answer: made.item.answer, says: 'Ready. The answer ' + (isStated ? 'you gave is ' : 'is ') + String(made.item.answer).replace(/^-/, '−') + '.' };
   }
   // Answers below 0 are allowed; the teacher is told, in case one was typed the wrong way round (3 - 5 for 5 - 3). 2026-11-13.
   function belowZero(rows) {
@@ -344,7 +394,21 @@
   }
   function ownLesson() {
     return builder.lessonFromMathProblems({ title: state.title, problems: ownRows.filter(function (row) { return row.ok; }).map(function (row) { return row.problem; }),
-      timeLimitS: state.time || null, allowSkip: state.skip });
+      timeLimitS: state.time || null, allowSkip: state.skip, allowRemainders: !!state.allowRemainders });
+  }
+  function updateOwnLengthWarn() {
+    var warnEl = $('own-length-warn');
+    if (!warnEl) return;
+    var good = ownRows.filter(function (row) { return row.ok; }).length;
+    var secs = Number(state.time) || 0;
+    var needed = secs > 0 ? Math.min(60, Math.round((secs / 60) * 20)) : 0;
+    if (!ownStop && good > 0 && needed > 0 && good < needed) {
+      warnEl.textContent = 'With ' + count(good, 'problem') + ' on a ' + minutes(secs) + ' clock, fast students may finish before time runs out. Add more problems (aim for at least ' + needed + ') or choose a shorter clock so the check runs the full time.';
+      warnEl.hidden = false;
+    } else {
+      warnEl.textContent = '';
+      warnEl.hidden = true;
+    }
   }
   function drawOwn() {
     clearTimeout(ownTimer);
@@ -365,6 +429,7 @@
     else { try { ownLesson(); } catch (error) { line = ownStop = said(error); } }
     if (!ownStop && belowZero(ownRows)) line += ' ' + belowZero(ownRows);
     setText('own-line', line);
+    updateOwnLengthWarn();
     show('own-example-row', !parts.length);
     if (!ownStop) setText('step-2-problem', '');
   }
@@ -374,9 +439,14 @@
       state.time = Number(value);
       remember();
       syncRadios('time', value);
+      updateOwnLengthWarn();
     });
     $('f-skip').checked = state.skip;
     $('f-skip').parentNode.classList.toggle('is-on', state.skip);
+    if ($('f-remainders')) {
+      $('f-remainders').checked = !!state.allowRemainders;
+      $('f-remainders').parentNode.classList.toggle('is-on', !!state.allowRemainders);
+    }
     drawOwn();
   }
 
@@ -481,10 +551,12 @@
       name: row.slug + '-g' + grade + '-' + version + (state.untimed ? '-untimed' : '') + (edited ? '-edited' : '') + '.html' };
   }
   function plan() { return planFor(state.check === OWN ? '' : versionNow()); }
+  var autoQrCtrl = null;
   function buildFor(todo, learner) {
     // 2026-11-17: the recordings of the directions (packets_check_directions.js). The builder puts them only into the two
     // checks for the youngest students, and only when every line of the Get ready screen has one.
-    return builder.buildCheckPacket({ lesson: todo.lesson, title: todo.own ? '' : todo.title, teacherCode: codeNow(), loader: loader, learner: learner || '', directions: window.AlloPacketCheckDirections || null });
+    var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
+    return builder.buildCheckPacket({ lesson: todo.lesson, title: todo.own ? '' : todo.title, teacherCode: codeNow(), loader: activeLoader, learner: learner || '', directions: window.AlloPacketCheckDirections || null, stationMode: !!state.stationMode, stationBilingual: window.AlloPacketStationBilingual || null });
   }
   function clearBuilt() {
     buildRun++;
@@ -671,6 +743,7 @@
       : 'No clock. ') + score]);
     rows.push(['Practice first', practice ? count(practice, 'practice question') + ', not scored.' : 'None.']);
     rows.push(['Teacher screen', coded ? 'Opens only with your teacher code. It shows the score and each answer.' : 'Shows only the score, not each answer. No teacher code is set.']);
+    if (state.stationMode) rows.push(['Station Mode', 'On. Clears between students and holds up to 15 sealed results in tab memory.']);
     rows.push(['Title', result.manifest.title]);
     built = { html: html, baseHtml: baseHtml, baseRows: rows, items: items, item: item, limit: limit, usual: usual,
       name: withName(todo.name, learner), bytes: blob.size, coded: coded, title: result.manifest.title, todo: todo };
@@ -835,6 +908,7 @@
   var BLANK = /_{2,}/;
   var paperOn = false;
   var currentPaper = null;
+  var currentPaperLesson = null;
   var currentPaperHow = '';
   // Numbers and signs as the file shows them on screen (math_computation.js, missing_number.js; 2026-11-13): the minus sign,
   // times and divide, never a hyphen or an x, and a number of 10000 or more in groups of three with a narrow no-break space,
@@ -886,34 +960,99 @@
     var wide = divide ? ems(a) + ems(b) + 0.8 : Math.max(ems(a), ems(b), ems(row.answer)) + 1;
     return { shape: 'stack', tall: tall, mm: wide * 7.8 + 12 };
   }
+  var PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+  function normalizePrintFont(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+  function printFontEntry(value) {
+    return PRINT_FONTS[normalizePrintFont(value)] || PRINT_FONTS.arial;
+  }
+  function applyLitHtmlFont(html, fontId) {
+    var entry = printFontEntry(fontId);
+    var out = String(html || '');
+    var extra = entry.id === 'opendyslexic' ? 'letter-spacing:0.03em;word-spacing:0.1em;' : '';
+    out = out.replace(/font-family\s*:\s*Arial\s*,\s*Helvetica\s*,\s*sans-serif\s*;/i, 'font-family:' + entry.css + ';' + extra);
+    if (entry.id === 'opendyslexic') {
+      out = out.replace(/line-height\s*:\s*1\.4\b/, 'line-height:1.55');
+    }
+    out = out.replace(/<section class="cbm-page cbm-student"/, '<section class="cbm-page cbm-student" data-font="' + entry.id + '"');
+    return out;
+  }
+  function paperPrintOpts() {
+    var denSel = $('f-docx-density');
+    var density = denSel && (denSel.value === 'primary' || denSel.value === 'compact') ? denSel.value : 'standard';
+    var psSel = $('f-docx-page-size');
+    var pageSize = psSel && psSel.value === 'a4' ? 'a4' : 'letter';
+    var fontSel = $('f-math-print-font');
+    var fontId = normalizePrintFont(fontSel ? fontSel.value : 'arial');
+    var font = printFontEntry(fontId);
+    var keyBox = $('f-docx-key');
+    var includeKey = keyBox ? !!keyBox.checked : true;
+    return { density: density, pageSize: pageSize, fontId: fontId, font: font, fontFamily: font.docx, includeKey: includeKey };
+  }
+  function paperMetrics(density, pageSize) {
+    var scale = density === 'primary' ? 1.25 : (density === 'compact' ? 0.85 : 1);
+    var downBase = pageSize === 'a4' ? 255 : PAPER.down;
+    return {
+      across: PAPER.across,
+      down: downBase,
+      page: PAPER.page,
+      turn: PAPER.turn,
+      stack: Math.round(PAPER.stack * scale * 10) / 10,
+      tall: Math.round(PAPER.tall * scale * 10) / 10,
+      line: Math.round(PAPER.line * scale * 10) / 10,
+      pair: Math.round(PAPER.pair * scale * 10) / 10,
+      widthScale: scale,
+      maxCols: density === 'primary' ? 3 : 5
+    };
+  }
   // The columns of a list, and how many columns each item takes: a stacked problem or a pair takes one, a long line more.
   // A list of lines has two columns at most, so that one line never runs into the next.
-  function layOut(kind, rows) {
-    var shapes = rows.map(function (row) { return shapeOf(kind, row); });
+  function layOut(kind, rows, metrics) {
+    var m = metrics || paperMetrics('standard', 'letter');
+    var shapes = rows.map(function (row) {
+      var s = shapeOf(kind, row);
+      s.mm = s.mm * m.widthScale;
+      return s;
+    });
     var boxes = shapes.filter(function (s) { return s.shape !== 'line'; });
     var widest = Math.max.apply(null, (boxes.length ? boxes : shapes).map(function (s) { return s.mm; }));
-    var cols = Math.max(1, Math.min(boxes.length ? 5 : 2, Math.floor(PAPER.across / widest)));
-    shapes.forEach(function (s) { s.span = s.shape === 'line' && boxes.length ? Math.min(cols, Math.ceil(s.mm / (PAPER.across / cols))) : 1; });
+    var lineCap = m.maxCols < 2 ? 1 : 2;
+    var cols = Math.max(1, Math.min(boxes.length ? m.maxCols : lineCap, Math.floor(m.across / widest)));
+    shapes.forEach(function (s) { s.span = s.shape === 'line' && boxes.length ? Math.min(cols, Math.ceil(s.mm / (m.across / cols))) : 1; });
     return { cols: cols, shapes: shapes };
   }
   // The rows of a grid, as the browser places them: an item that does not fit in what is left of a row starts the next one.
-  function rowsOf(shapes, cols) {
+  function rowsOf(shapes, cols, metrics) {
+    var m = metrics || paperMetrics('standard', 'letter');
     var rows = [], row = null;
     shapes.forEach(function (s, i) {
       if (!row || row.used + s.span > cols) rows.push(row = { from: i, to: i, used: 0, mm: 0 });
       row.to = i + 1;
       row.used += s.span;
-      row.mm = Math.max(row.mm, PAPER[s.tall ? 'tall' : s.shape]);
+      row.mm = Math.max(row.mm, m[s.tall ? 'tall' : s.shape]);
     });
     return rows;
   }
   // The sheets: as many rows as fit, never part of an item. The first sheet also holds the title, the name line, the
   // directions and the samples.
-  function sheetsOf(rows, firstRoom) {
+  function sheetsOf(rows, firstRoom, metrics) {
+    var m = metrics || paperMetrics('standard', 'letter');
     var sheets = [[]], room = firstRoom;
     rows.forEach(function (row) {
       var sheet = sheets[sheets.length - 1];
-      if (row.mm > room && sheet.length) { sheets.push(sheet = []); room = PAPER.down - PAPER.page - PAPER.turn; }
+      if (row.mm > room && sheet.length) { sheets.push(sheet = []); room = m.down - m.page - m.turn; }
       sheet.push(row);
       room -= row.mm;
     });
@@ -995,10 +1134,25 @@
   function clearPaper() {
     paperOn = false;
     currentPaper = null;
+    currentPaperLesson = null;
     currentPaperHow = '';
     doc.body.classList.remove('paper-on');
+    var paperHost = $('paper');
+    if (paperHost) {
+      paperHost.removeAttribute('data-density');
+      paperHost.removeAttribute('data-page-size');
+      paperHost.removeAttribute('data-include-key');
+      paperHost.removeAttribute('data-font');
+      paperHost.style.removeProperty('--font');
+      paperHost.style.fontFamily = '';
+      paperHost.style.letterSpacing = '';
+      paperHost.style.wordSpacing = '';
+    }
+    var teacherSec = doc.querySelector('#paper .paper-teacher');
+    if (teacherSec) teacherSec.hidden = false;
     show('print', false);
     show('download-docx', false);
+    show('download-bundle', false);
     show('check-docx-options', false);
     show('print-note', false);
     var learner = $('paper-learner');
@@ -1011,15 +1165,33 @@
   }
   function drawPaper(lesson) {
     clearPaper();
+    var pOpts = paperPrintOpts();
+    var metrics = paperMetrics(pOpts.density, pOpts.pageSize);
     var paper = paperOf(lesson), learner = $('paper-learner');
-    var all = paper.samples.concat(paper.items), plan = layOut(paper.kind, all);
+    var all = paper.samples.concat(paper.items), plan = layOut(paper.kind, all, metrics);
     var sampleShapes = plan.shapes.slice(0, paper.samples.length), itemShapes = plan.shapes.slice(paper.samples.length);
     var how = PAPER_HOW[paper.kind] + (all.some(function (row) { return row.remainder; }) ? ' Leave out the remainder.' : '') + (plan.cols > 1 ? ' Go across each row.' : '') + (paper.skip ? ' If you get stuck, go on to the next one.' : '');
     // The first sheet: the page line, the title (about 50 characters to a line), the name line, the directions (about 70 to a
     // line), the time, the samples and the start line. The rest of the sheet is for the problems.
-    var head = PAPER.page + 12 * Math.ceil(paper.title.length / 50) + 15 + 8 * Math.ceil(how.length / 70) + 12 + 10
-      + (paper.samples.length ? 12 + rowsOf(sampleShapes, plan.cols).reduce(function (sum, row) { return sum + row.mm; }, 0) : 0);
-    var sheets = sheetsOf(rowsOf(itemShapes, plan.cols), PAPER.down - PAPER.turn - head);
+    var head = metrics.page + 12 * Math.ceil(paper.title.length / 50) + 15 + 8 * Math.ceil(how.length / 70) + 12 + 10
+      + (paper.samples.length ? 12 + rowsOf(sampleShapes, plan.cols, metrics).reduce(function (sum, row) { return sum + row.mm; }, 0) : 0);
+    var sheets = sheetsOf(rowsOf(itemShapes, plan.cols, metrics), metrics.down - metrics.turn - head, metrics);
+    var paperHost = $('paper');
+    if (paperHost) {
+      paperHost.setAttribute('data-density', pOpts.density);
+      paperHost.setAttribute('data-page-size', pOpts.pageSize);
+      paperHost.setAttribute('data-include-key', pOpts.includeKey ? 'true' : 'false');
+      paperHost.setAttribute('data-font', pOpts.fontId);
+      paperHost.style.setProperty('--font', pOpts.font.css);
+      paperHost.style.fontFamily = pOpts.font.css;
+      if (pOpts.fontId === 'opendyslexic') {
+        paperHost.style.letterSpacing = '0.03em';
+        paperHost.style.wordSpacing = '0.1em';
+      } else {
+        paperHost.style.letterSpacing = '';
+        paperHost.style.wordSpacing = '';
+      }
+    }
     setText('paper-title', paper.title);
     setText('paper-how', how);
     setText('paper-time', paper.limit ? fill(loader.CHECK_LABELS.check_ready_timed, { time: fileTime(paper.limit) }) : loader.CHECK_LABELS.check_ready_untimed);
@@ -1041,50 +1213,59 @@
       sheet.appendChild(turn);
       learner.appendChild(sheet);
     });
-    // An odd number of learner pages gets a blank one, so that printed on both sides the answers are not on the back of a learner page.
-    if (sheets.length % 2) {
+    // An odd number of learner pages gets a blank one when the teacher page is included, so printed on both sides the answers are not on the back of a learner page.
+    if (pOpts.includeKey && sheets.length % 2) {
       var blank = el('section', 'paper-sheet paper-empty');
       blank.appendChild(el('p', 'paper-empty-line', 'This page is blank on purpose, so that the teacher page starts on a sheet of its own.'));
       learner.appendChild(blank);
     }
     // The teacher page.
-    var words = teacherWords(paper);
-    setText('paper-key-title', 'Teacher page: ' + paper.title);
-    words.give.forEach(function (text) { $('paper-give').appendChild(el('li', '', text)); });
-    words.score.forEach(function (text) { $('paper-score').appendChild(el('li', '', text)); });
-    words.tally.forEach(function (row) {
-      var field = el('span', 'paper-field', row[0] + ' ');
-      field.appendChild(el('span', 'paper-fill'));
-      if (row[1]) field.appendChild(doc.createTextNode(' ' + row[1]));
-      $('paper-tally').appendChild(field);
-    });
-    setText('paper-key-note', words.note);
-    var longest = Math.max.apply(null, all.map(function (row) { return String(row.word).length; }));
-    var keyCols = longest <= 12 ? 3 : longest <= 22 ? 2 : 1;
-    $('paper-key').className = 'paper-key key-cols-' + keyCols;
-    // The key stays on the teacher page while it fits under the directions (about 70 mm, in rows of 6.6 mm). A longer
-    // one starts a sheet of its own, under its own heading.
-    var apart = Math.ceil(all.length / keyCols) * 6.6 > 70;
-    $('paper-answers').className = apart ? 'paper-apart' : '';
-    setText('paper-answers-title', apart ? 'Answers: ' + paper.title : 'Answers');
-    all.forEach(function (row, i) {
-      var line = el('li', '');
-      line.appendChild(el('span', 'kn', row.practice ? 'Practice' : String(i - paper.samples.length + 1)));
-      line.appendChild(el('span', 'kw', shown(row.word)));
-      line.appendChild(el('span', 'ka', shown(row.answer)));
-      $('paper-key').appendChild(line);
-    });
+    var teacherSec = doc.querySelector('#paper .paper-teacher');
+    if (teacherSec) teacherSec.hidden = !pOpts.includeKey;
+    if (pOpts.includeKey) {
+      var words = teacherWords(paper);
+      setText('paper-key-title', 'Teacher page: ' + paper.title);
+      words.give.forEach(function (text) { $('paper-give').appendChild(el('li', '', text)); });
+      words.score.forEach(function (text) { $('paper-score').appendChild(el('li', '', text)); });
+      words.tally.forEach(function (row) {
+        var field = el('span', 'paper-field', row[0] + ' ');
+        field.appendChild(el('span', 'paper-fill'));
+        if (row[1]) field.appendChild(doc.createTextNode(' ' + row[1]));
+        $('paper-tally').appendChild(field);
+      });
+      setText('paper-key-note', words.note);
+      var longest = Math.max.apply(null, all.map(function (row) { return String(row.word).length; }));
+      var keyCols = longest <= 12 ? 3 : longest <= 22 ? 2 : 1;
+      $('paper-key').className = 'paper-key key-cols-' + keyCols;
+      // The key stays on the teacher page while it fits under the directions (about 70 mm, in rows of 6.6 mm). A longer
+      // one starts a sheet of its own, under its own heading.
+      var apart = Math.ceil(all.length / keyCols) * 6.6 > 70;
+      $('paper-answers').className = apart ? 'paper-apart' : '';
+      setText('paper-answers-title', apart ? 'Answers: ' + paper.title : 'Answers');
+      all.forEach(function (row, i) {
+        var line = el('li', '');
+        line.appendChild(el('span', 'kn', row.practice ? 'Practice' : String(i - paper.samples.length + 1)));
+        line.appendChild(el('span', 'kw', shown(row.word)));
+        line.appendChild(el('span', 'ka', shown(row.answer)));
+        $('paper-key').appendChild(line);
+      });
+    }
     currentPaper = paper;
+    currentPaperLesson = lesson;
     currentPaperHow = how;
     paperOn = true;
     doc.body.classList.add('paper-on');
     show('print', true);
     show('download-docx', true);
+    show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function'));
     show('check-docx-options', true);
     show('print-note', true);
   }
   function printPaper() {
     if (!paperOn) return;
+    if (currentPaperLesson) {
+      try { drawPaper(currentPaperLesson); } catch (_) {}
+    }
     try { window.print(); } catch (_) { /* the browser's own print menu still prints the paper copy */ }
   }
   function docxFactsFromPaper(paper) {
@@ -1122,19 +1303,18 @@
     try {
       var paper = currentPaper;
       var stem = (built && built.todo && built.todo.name) ? built.todo.name.replace(/\.html$/i, '') : fileStem(paper.title);
-      var denSel = $('f-docx-density');
-      var density = denSel && (denSel.value === 'primary' || denSel.value === 'compact') ? denSel.value : 'standard';
-      var keyBox = $('f-docx-key');
-      var includeKey = keyBox ? !!keyBox.checked : true;
+      var pOpts = paperPrintOpts();
       var result = docxMod.buildMathWorksheetDocx({
         title: paper.title,
         directions: currentPaperHow,
         timeLimitSeconds: paper.limit || 0,
         facts: docxFactsFromPaper(paper),
         layout: docxLayoutFromPaper(paper),
-        density: density,
-        answerKeyOn: includeKey,
-      }, { zip: zipMod, filename: stem + '-math-worksheet.docx', density: density });
+        density: pOpts.density,
+        pageSize: pOpts.pageSize,
+        fontFamily: pOpts.fontFamily,
+        answerKeyOn: pOpts.includeKey,
+      }, { zip: zipMod, filename: stem + '-math-worksheet.docx', density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily });
       var ok = docxMod.downloadDocx(result, window, doc);
       if (!ok) {
         return problem('This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
@@ -1142,6 +1322,225 @@
       setText('making-said', 'Downloaded ' + result.filename + '.');
     } catch (error) {
       problem('The Word file could not be made (' + said(error) + ').');
+    }
+  }
+  function escPaperHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function paperItemMarkup(row, label, shape) {
+    var cls = 'pi pi-' + shape.shape + (shape.tall ? ' pi-tall' : '') + (shape.span > 1 ? ' wide-' + shape.span : '');
+    var box = '';
+    if (shape.shape === 'pair') {
+      box = '<span class="pp"><span class="pp-n">' + escPaperHtml(shown(row.left)) + '</span><span class="pp-n">' + escPaperHtml(shown(row.right)) + '</span></span>';
+    } else if (shape.shape === 'line') {
+      var parts = shown(row.display).split(/(_{2,})/).filter(Boolean);
+      if (!BLANK.test(row.display)) parts.push(' = ', '__');
+      box = '<span class="pl">' + parts.map(function (part) {
+        return BLANK.test(part) ? '<span class="' + (row.answer.length > 3 ? 'pblank pblank-wide' : 'pblank') + '"></span>' : escPaperHtml(part);
+      }).join('') + '</span>';
+    } else if (row.symbol === DIVIDE) {
+      box = '<span class="pdv"><span class="pdv-by">' + escPaperHtml(shown(row.b)) + '</span><span class="pdv-in">' + escPaperHtml(shown(row.a)) + '</span></span>';
+    } else {
+      box = '<span class="ps"><span class="ps-a">' + escPaperHtml(shown(row.a)) + '</span><span class="ps-op">' + escPaperHtml(row.symbol) + '</span><span class="ps-b">' + escPaperHtml(shown(row.b)) + '</span></span>';
+    }
+    return '<li class="' + cls + '"><span class="pn">' + escPaperHtml(label) + '</span>' + box + '</li>';
+  }
+  function buildMathCheckPaperHtml(paper, overrides) {
+    if (!paper) return '';
+    var pOpts = Object.assign({}, paperPrintOpts(), overrides || {});
+    var font = printFontEntry(pOpts.fontId || pOpts.fontFamily);
+    var pageSize = pOpts.pageSize === 'a4' ? 'a4' : 'letter';
+    var density = (pOpts.density === 'primary' || pOpts.density === 'compact') ? pOpts.density : 'standard';
+    var includeKey = pOpts.includeKey === true;
+    var metrics = paperMetrics(density, pageSize);
+    var all = paper.samples.concat(paper.items);
+    var laid = layOut(paper.kind, all, metrics);
+    var sampleShapes = laid.shapes.slice(0, paper.samples.length);
+    var itemShapes = laid.shapes.slice(paper.samples.length);
+    var how = PAPER_HOW[paper.kind] + (all.some(function (row) { return row.remainder; }) ? ' Leave out the remainder.' : '') + (laid.cols > 1 ? ' Go across each row.' : '') + (paper.skip ? ' If you get stuck, go on to the next one.' : '');
+    var timeLine = paper.limit ? fill(loader.CHECK_LABELS.check_ready_timed, { time: fileTime(paper.limit) }) : loader.CHECK_LABELS.check_ready_untimed;
+    var head = metrics.page + 12 * Math.ceil(paper.title.length / 50) + 15 + 8 * Math.ceil(how.length / 70) + 12 + 10
+      + (paper.samples.length ? 12 + rowsOf(sampleShapes, laid.cols, metrics).reduce(function (sum, row) { return sum + row.mm; }, 0) : 0);
+    var sheets = sheetsOf(rowsOf(itemShapes, laid.cols, metrics), metrics.down - metrics.turn - head, metrics);
+    var extraSpacing = font.id === 'opendyslexic' ? 'letter-spacing:0.03em;word-spacing:0.1em;line-height:1.45;' : 'line-height:1.3;';
+    var scaleTitle = density === 'primary' ? '21pt' : (density === 'compact' ? '15pt' : '18pt');
+    var scaleHow = density === 'primary' ? '16pt' : (density === 'compact' ? '12pt' : '14pt');
+    var scaleStackH = density === 'primary' ? '45mm' : (density === 'compact' ? '30.6mm' : '36mm');
+    var scaleTallH = density === 'primary' ? '55mm' : (density === 'compact' ? '37.4mm' : '44mm');
+    var scaleLineH = density === 'primary' ? '22.5mm' : (density === 'compact' ? '15.3mm' : '18mm');
+    var scalePairH = density === 'primary' ? '30mm' : (density === 'compact' ? '20.4mm' : '24mm');
+    var scalePs = density === 'primary' ? '27pt' : (density === 'compact' ? '19pt' : '22pt');
+    var scalePl = density === 'primary' ? '24pt' : (density === 'compact' ? '17pt' : '20pt');
+    var scalePp = density === 'primary' ? '31pt' : (density === 'compact' ? '22pt' : '26pt');
+    var css = [
+      '@page{size:' + (pageSize === 'a4' ? 'A4' : 'letter') + ' portrait;margin:12mm 15mm}',
+      '*{box-sizing:border-box}',
+      'body{margin:0;padding:12mm 15mm;background:#ffffff;color:#000000;font-family:' + font.css + ';font-size:12pt;' + extraSpacing + '}',
+      '@media print{body{padding:0}}',
+      '.paper{max-width:185mm;margin:0 auto;color:#000000;background:#ffffff}',
+      '.paper h1,.paper h2,.paper h3{color:#000000}',
+      '.paper-sheet+.paper-sheet{break-before:page;page-break-before:always}',
+      '.paper-page{height:8mm;margin:0;font-size:10pt;text-align:right}',
+      '.paper-title{margin:0 0 4mm;font-size:' + scaleTitle + ';line-height:1.2}',
+      '.paper-who{display:flex;gap:8mm;align-items:flex-end;height:10mm;margin:0 0 5mm;font-size:13pt}',
+      '.paper-field{display:flex;flex:2 1 0;gap:2mm;align-items:flex-end;white-space:nowrap}',
+      '.paper-field-short{flex:1 1 0}',
+      '.paper-fill{display:inline-block;flex:1 1 auto;min-width:22mm;height:7mm;border-bottom:0.3mm solid #000000}',
+      '.paper-how{margin:0;font-size:' + scaleHow + ';line-height:1.35}',
+      '.paper-time{margin:1mm 0 5mm;font-size:' + scaleHow + ';font-weight:700}',
+      '.paper-sub{margin:0 0 1.5mm;font-size:12pt;line-height:1.3}',
+      '.paper-turn{height:8mm;margin:0;padding-top:2mm;font-size:12pt;font-weight:700;text-align:right}',
+      '.paper-items{display:grid;margin:0;padding:0;list-style:none}',
+      '.paper-items.paper-samples{margin-bottom:4mm}',
+      '.cols-1{grid-template-columns:minmax(0,1fr)}',
+      '.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}',
+      '.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}',
+      '.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}',
+      '.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}',
+      '.wide-2{grid-column:span 2}.wide-3{grid-column:span 3}.wide-4{grid-column:span 4}.wide-5{grid-column:span 5}',
+      '.pi{overflow:hidden;break-inside:avoid;page-break-inside:avoid;padding:1.5mm 2mm 0;font-variant-numeric:tabular-nums lining-nums}',
+      '.pi-stack{display:flex;flex-direction:column;align-items:center;height:' + scaleStackH + '}',
+      '.pi-tall{height:' + scaleTallH + '}',
+      '.pi-line{display:flex;gap:3mm;align-items:center;height:' + scaleLineH + '}',
+      '.pi-pair{display:flex;flex-direction:column;height:' + scalePairH + ';padding:1.5mm 3mm 0}',
+      '.pn{align-self:flex-start;min-width:7mm;font-size:10pt;font-weight:700;line-height:1.3;white-space:nowrap}',
+      '.ps{display:inline-grid;grid-template-columns:auto auto;margin-top:1mm;font-size:' + scalePs + ';line-height:1.15}',
+      '.ps-a{grid-column:2;text-align:right}',
+      '.ps-op{grid-column:1;padding-right:2.5mm;border-bottom:0.6mm solid #000000}',
+      '.ps-b{grid-column:2;text-align:right;border-bottom:0.6mm solid #000000}',
+      '.pdv{display:inline-flex;align-items:flex-start;margin-top:11mm;font-size:' + scalePs + ';line-height:1.15}',
+      '.pdv-by{padding:0.8mm 1.5mm 0 0}',
+      '.pdv-in{padding:0.8mm 1mm 0 2mm;border-top:0.6mm solid #000000;border-left:0.6mm solid #000000;border-top-left-radius:3mm}',
+      '.pl{font-size:' + scalePl + ';line-height:1.2;white-space:nowrap}',
+      '.pblank{display:inline-block;width:16mm;height:0.9em;margin:0 1.5mm;vertical-align:baseline;border-bottom:0.6mm solid #000000}',
+      '.pblank-wide{width:30mm}',
+      '.pp{display:flex;justify-content:space-around;align-items:center;height:15.5mm;margin-top:0.5mm;border:0.3mm solid #000000;border-radius:2mm;font-size:' + scalePp + ';line-height:1}',
+      '.pp-n{padding:0 2mm}',
+      '.paper-teacher{font-size:11pt;line-height:1.35}',
+      '.paper-keep{margin:0 0 2mm;font-weight:700}',
+      '.paper-steps{margin:0 0 3mm;padding-left:6mm}',
+      '.paper-steps li{margin:0 0 1mm}',
+      '.paper-tally{display:flex;flex-wrap:wrap;gap:3mm 8mm;margin:3mm 0 4mm}',
+      '.paper-tally .paper-field{flex:0 0 auto;align-items:flex-end}',
+      '.paper-tally .paper-fill{flex:0 0 auto;width:22mm;height:6mm}',
+      '.paper-key-note{margin:0 0 2mm;font-size:10pt}',
+      '.paper-key{margin:0 0 4mm;padding:0;list-style:none;column-gap:8mm;font-variant-numeric:tabular-nums lining-nums}',
+      '.key-cols-1{columns:1}.key-cols-2{columns:2}.key-cols-3{columns:3}',
+      '.paper-key li{display:flex;gap:2mm;padding:0.5mm 0;border-bottom:0.2mm solid #808080;break-inside:avoid;page-break-inside:avoid}',
+      '.kn{flex:0 0 15mm;font-weight:700}.kw{flex:1 1 auto}.ka{flex:0 0 auto;font-weight:700}',
+      '.paper-caution{margin:0;padding:2mm 3mm;border:0.4mm solid #000000;font-weight:700;break-inside:avoid}',
+    ].join('\n');
+
+    var sections = [];
+    if (!includeKey) {
+      sheets.forEach(function (rows, n) {
+        var pageLine = sheets.length > 1 ? '<p class="paper-page">Page ' + (n + 1) + ' of ' + sheets.length + '</p>' : '';
+        var turnLine = n < sheets.length - 1 ? '<p class="paper-turn">Go on to the next page.</p>' : '';
+        var listHtml = '<ol class="paper-items cols-' + laid.cols + '">' + rows.map(function (row) {
+          var itemsHtml = '';
+          for (var i = row.from; i < row.to; i++) itemsHtml += paperItemMarkup(paper.items[i], String(i + 1), itemShapes[i]);
+          return itemsHtml;
+        }).join('') + '</ol>';
+        if (n === 0) {
+          var samplesHtml = paper.samples.length
+            ? '<div><h3 class="paper-sub">Practice. These do not count.</h3><ol class="paper-items paper-samples cols-' + laid.cols + '">'
+              + paper.samples.map(function (row, i) { return paperItemMarkup(row, 'Practice', sampleShapes[i]); }).join('')
+              + '</ol></div>'
+            : '';
+          sections.push('<section class="paper-sheet">' + pageLine
+            + '<h1 class="paper-title">' + escPaperHtml(paper.title) + '</h1>'
+            + '<p class="paper-who"><span class="paper-field">Name or code name <span class="paper-fill"></span></span><span class="paper-field paper-field-short">' + 'D' + 'ate <span class="paper-fill"></span></span></p>'
+            + '<p class="paper-how">' + escPaperHtml(how) + '</p>'
+            + '<p class="paper-time">' + escPaperHtml(timeLine) + '</p>'
+            + samplesHtml
+            + '<h3 class="paper-sub">Start when your teacher says.</h3>'
+            + listHtml + turnLine + '</section>');
+        } else {
+          sections.push('<section class="paper-sheet">' + pageLine + listHtml + turnLine + '</section>');
+        }
+      });
+    } else {
+      var words = teacherWords(paper);
+      var longest = Math.max.apply(null, all.map(function (row) { return String(row.word).length; }));
+      var keyCols = longest <= 12 ? 3 : longest <= 22 ? 2 : 1;
+      var giveHtml = words.give.map(function (t) { return '<li>' + escPaperHtml(t) + '</li>'; }).join('');
+      var scoreHtml = words.score.map(function (t) { return '<li>' + escPaperHtml(t) + '</li>'; }).join('');
+      var tallyHtml = words.tally.map(function (row) {
+        return '<span class="paper-field">' + escPaperHtml(row[0]) + ' <span class="paper-fill"></span>' + (row[1] ? ' ' + escPaperHtml(row[1]) : '') + '</span>';
+      }).join('');
+      var keyHtml = all.map(function (row, i) {
+        var num = row.practice ? 'Practice' : String(i - paper.samples.length + 1);
+        return '<li><span class="kn">' + escPaperHtml(num) + '</span><span class="kw">' + escPaperHtml(shown(row.word)) + '</span><span class="ka">' + escPaperHtml(shown(row.answer)) + '</span></li>';
+      }).join('');
+      sections.push('<section class="paper-sheet paper-teacher">'
+        + '<h1 class="paper-title">Teacher page: ' + escPaperHtml(paper.title) + '</h1>'
+        + '<p class="paper-keep">For the teacher. Keep this page away from the student.</p>'
+        + '<h2 class="paper-sub">How to give it</h2><ol class="paper-steps">' + giveHtml + '</ol>'
+        + '<h2 class="paper-sub">How to score it: the same way the file does</h2><ul class="paper-steps">' + scoreHtml + '</ul>'
+        + '<p class="paper-tally">' + tallyHtml + '</p>'
+        + '<h2 class="paper-sub">Answers</h2>'
+        + '<p class="paper-key-note">' + escPaperHtml(words.note) + '</p>'
+        + '<ol class="paper-key key-cols-' + keyCols + '">' + keyHtml + '</ol>'
+        + '<p class="paper-caution">Scores on paper and on screen may differ. Compare a student with their own earlier results, gathered the same way.</p>'
+        + '</section>');
+    }
+
+    var docTitle = (includeKey ? 'Teacher key: ' : '') + paper.title;
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + escPaperHtml(docTitle) + '</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
+      + '<main class="paper" data-density="' + escPaperHtml(density) + '" data-page-size="' + escPaperHtml(pageSize) + '" data-font="' + escPaperHtml(font.id) + '" data-include-key="' + (includeKey ? 'true' : 'false') + '">\n'
+      + sections.join('\n')
+      + '\n</main>\n</body>\n</html>\n';
+  }
+  function downloadBundle() {
+    if (!built || !paperOn || !currentPaper) return;
+    var zipMod = window.AlloPacketZip;
+    var docxMod = window.AlloPacketDocx;
+    if (!zipMod || typeof zipMod.create !== 'function') {
+      return problem('This page could not load the part that makes .zip files. Load the page again.');
+    }
+    if (!docxMod || typeof docxMod.buildMathWorksheetDocx !== 'function') {
+      return problem('This page could not load the part that makes Word files. Load the page again.');
+    }
+    try {
+      var paper = currentPaper;
+      var pOpts = paperPrintOpts();
+      var stem = (built.todo && built.todo.name) ? built.todo.name.replace(/\.html$/i, '') : fileStem(paper.title);
+      var paperHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: false }));
+      var keyHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: true }));
+      var docxRes = docxMod.buildMathWorksheetDocx({
+        title: paper.title,
+        directions: currentPaperHow,
+        timeLimitSeconds: paper.limit || 0,
+        facts: docxFactsFromPaper(paper),
+        layout: docxLayoutFromPaper(paper),
+        density: pOpts.density,
+        pageSize: pOpts.pageSize,
+        fontFamily: pOpts.fontFamily,
+        answerKeyOn: pOpts.includeKey,
+      }, { zip: zipMod, filename: "04-Math-Check-Editable.docx", density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily });
+      var enc = new TextEncoder();
+      var zip = zipMod.create();
+      zip.add("01-Interactive-Math-Check.html", enc.encode(built.html));
+      zip.add("02-Math-Check-Paper.html", enc.encode(paperHtml));
+      zip.add("03-Math-Check-Teacher-Key.html", enc.encode(keyHtml));
+      if (docxRes && docxRes.bytes) zip.add("04-Math-Check-Editable.docx", docxRes.bytes);
+      var parts = zip.finish();
+      var bundleName = stem + '-classroom-bundle.zip';
+      var url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' }));
+      download(url, bundleName);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      setText('making-said', 'Downloaded ' + bundleName + ' (' + fileSize(zip.bytes) + ').');
+    } catch (error) {
+      problem('The classroom bundle could not be made (' + said(error) + ').');
     }
   }
 
@@ -1295,11 +1694,37 @@
       });
     }
   }
-  // A file handed over by "Change this file" on Open a practice file or check (packets-open.html, packets_handoff.js).
+  // A file handed over by "Change this file" on Open a practice file or check (packets-open.html, packets_handoff.js),
+  // or a starter draft from the Starter Pack Library (packets-packs.html).
   function takeHanded() {
     var handoff = window.AlloPacketHandoff;
-    if (!reopenKit || !handoff || typeof handoff.take !== 'function' || window.location.hash !== handoff.HASH) return;
+    if (!handoff) return;
+    var hash = window.location.hash;
+    var draftHash = handoff.DRAFT_HASH || '#import-draft';
+    var isDraft = hash === draftHash && typeof handoff.takeDraft === 'function';
+    var isFile = !!reopenKit && typeof handoff.take === 'function' && hash === handoff.HASH;
+    if (!isDraft && !isFile) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    if (isDraft) {
+      handoff.takeDraft().then(function (draft) {
+        if (!draft || draft.kind !== 'math_check') return;
+        var row = readyRow(String(draft.checkId || 'math_computation'));
+        if (!row) return;
+        var fresh = defaults();
+        fresh.check = row.id;
+        var gradeStr = String(draft.grade || '2');
+        if (row.grades.indexOf(gradeStr) >= 0) fresh.grades[row.id] = gradeStr;
+        var verStr = String(draft.version || 'A').toUpperCase();
+        if (['A', 'B', 'C'].indexOf(verStr) >= 0) fresh.version = verStr;
+        fresh.untimed = !!draft.untimed;
+        if (typeof draft.title === 'string' && draft.title.trim()) fresh.readyTitle = draft.title.trim().slice(0, 80);
+        state = fresh;
+        remember();
+        goTo(2, true);
+        showReopen('Loaded starter check: ' + row.name + ', ' + gradeWord(fresh.grades[row.id] || gradeStr, false) + ', version ' + fresh.version + '.', [], null);
+      }, function () {});
+      return;
+    }
     handoff.take().then(function (file) {
       if (!file) { showReopen('The file is not here any more. Choose it with Open a file I made.', [], null); return; }
       reopenText(new TextDecoder('utf-8').decode(file.bytes), file.name, file.bytes);
@@ -1348,7 +1773,18 @@
       drawCode();
       setText('step-2-problem', stop);
     }
-    if (step === 3) { drawTitle(); syncCodeName(); drawBatch(); makeSoon(30); }
+    if (step === 3) {
+      drawTitle();
+      syncCodeName();
+      if ($('f-station-mode')) {
+        $('f-station-mode').checked = !!state.stationMode;
+        if ($('f-station-mode').parentNode && $('f-station-mode').parentNode.classList) {
+          $('f-station-mode').parentNode.classList.toggle('is-on', !!state.stationMode);
+        }
+      }
+      drawBatch();
+      makeSoon(30);
+    }
     if (!quiet && !stayed) {
       var heading = $('step-' + step + '-title');
       if (heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
@@ -1376,7 +1812,12 @@
     });
     if ($('own-example')) {
       $('own-example').addEventListener('click', function () {
-        state.problems = '7 + 8\n12 - 5\n6 x 4\n24 / 6\n15 + 9\n30 - 12';
+        state.problems = [
+          '7 + 8', '12 - 5', '6 x 4', '24 / 6', '15 + 9', '30 - 12', '8 x 7', '36 / 9', '9 + 6', '18 - 9',
+          '5 x 8', '42 / 7', '14 + 7', '25 - 8', '9 x 3', '32 / 4', '16 + 8', '21 - 6', '7 x 6', '48 / 8',
+          '13 + 9', '27 - 9', '4 x 9', '28 / 7', '11 + 8', '34 - 15', '8 x 6', '45 / 9', '17 + 6', '29 - 11',
+          '9 x 7', '54 / 6', '19 + 8', '33 - 14', '6 x 8', '56 / 8', '18 + 7', '40 - 17', '7 x 9', '63 / 9',
+        ].join('\n');
         $('f-problems').value = state.problems;
         remember();
         drawOwn();
@@ -1412,24 +1853,688 @@
       });
     }
     $('f-skip').addEventListener('change', function () { state.skip = this.checked; remember(); this.parentNode.classList.toggle('is-on', this.checked); });
+    if ($('f-remainders')) {
+      $('f-remainders').addEventListener('change', function () {
+        state.allowRemainders = this.checked;
+        this.parentNode.classList.toggle('is-on', this.checked);
+        drawOwn();
+      });
+    }
     $('f-untimed').addEventListener('change', function () { state.untimed = this.checked; resetPreview(false); this.parentNode.classList.toggle('is-on', this.checked); drawFormLine(); });
     $('f-code').addEventListener('input', function () { drawCode(); if (!codeProblem()) setText('step-2-problem', ''); });
     $('code-show').addEventListener('click', function () { showCode(this.getAttribute('aria-pressed') !== 'true'); });
     $('save').addEventListener('click', saveFile);
     $('print').addEventListener('click', printPaper);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadDocx);
+    if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadBundle);
+    if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () {
+      state.stationMode = this.checked;
+      if (this.parentNode && this.parentNode.classList) this.parentNode.classList.toggle('is-on', this.checked);
+      if (step === 3) makeSoon(30);
+    });
+    var syncPaperOptions = function () {
+      if (paperOn && currentPaperLesson) {
+        try { drawPaper(currentPaperLesson); } catch (_) {}
+      }
+    };
+    if ($('f-docx-density')) $('f-docx-density').addEventListener('change', syncPaperOptions);
+    if ($('f-docx-page-size')) $('f-docx-page-size').addEventListener('change', syncPaperOptions);
+    if ($('f-math-print-font')) $('f-math-print-font').addEventListener('change', syncPaperOptions);
+    if ($('f-docx-key')) $('f-docx-key').addEventListener('change', function () {
+      if (this.parentNode && this.parentNode.classList) this.parentNode.classList.toggle('is-on', this.checked);
+      syncPaperOptions();
+    });
     $('forget').addEventListener('click', function () {
       try { window.localStorage.removeItem(STORE_KEY); } catch (_) {}
       resetPreview(true);
       state = defaults();
       $('f-code').value = '';
       $('f-title').value = '';
+      if ($('f-station-mode')) {
+        $('f-station-mode').checked = false;
+        if ($('f-station-mode').parentNode && $('f-station-mode').parentNode.classList) $('f-station-mode').parentNode.classList.remove('is-on');
+      }
+      if ($('f-remainders')) {
+        $('f-remainders').checked = false;
+        if ($('f-remainders').parentNode && $('f-remainders').parentNode.classList) $('f-remainders').parentNode.classList.remove('is-on');
+      }
       if ($('f-batch-names')) $('f-batch-names').value = '';
       show('reopen-note', false);
       reopenPending = null;
       showCode(false);
       goTo(1, true);
       setText('forget-said', 'Done. The page is back to how it started.');
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Literacy CBM Examiner Sheets (Paper — NWF, LNF, RAN, ORF)
+  // Uses builder.listLiteracyCbmForms, buildLiteracyCbmExaminerHtml, and buildLiteracyCbmResultJson.
+  // ---------------------------------------------------------------------------
+  var litCatalog = null;
+  var litLive = {
+    formData: null,
+    missedMap: Object.create(null),
+    lastAttemptedIndex: -1,
+    mode: 'missed',
+    running: false,
+    elapsedSec: 0,
+    hesitationSec: 0,
+    undoStack: [],
+    timerId: 0,
+  };
+  var ORF_MODES = [
+    ['sub', 'Sub'],
+    ['om', 'Om'],
+    ['ins', 'Ins'],
+    ['told', 'Told'],
+    ['sc', 'SC'],
+    ['last', 'Set Last Word'],
+  ];
+  var NWF_MODES = [
+    ['missed', 'Whole Word Missed'],
+    ['partial', 'Partial CLS'],
+    ['wwr', 'WWR'],
+    ['last', 'Set Last Item'],
+  ];
+  var GRID_MODES = [
+    ['missed', 'Flag Missed'],
+    ['last', 'Set Last Item'],
+  ];
+  var MISCUE_BADGES = { sub: 'Sub', om: 'Om', ins: 'Ins', told: 'Told', sc: 'SC', missed: 'Missed', wwr: 'WWR' };
+  function playLitEndChime() {
+    var muteBox = $('f-lit-mute');
+    if (muteBox && muteBox.checked) return;
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var now = ctx.currentTime || 0;
+      var tone = function (freq, startOffset, dur) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.08, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + dur);
+      };
+      tone(660, 0, 0.16);
+      tone(880, 0.18, 0.24);
+      if (typeof ctx.close === 'function') window.setTimeout(function () { try { ctx.close(); } catch (_) {} }, 600);
+    } catch (_) {}
+  }
+  function clearLitHesitation() {
+    litLive.hesitationSec = 0;
+    setText('lit-cbm-hesitation', '');
+    show('lit-cbm-hesitation', false);
+  }
+  function clearLitTimerAlert() {
+    setText('lit-cbm-timer-alert', '');
+    show('lit-cbm-timer-alert', false);
+  }
+  function syncLitUndoButton() {
+    var btn = $('lit-cbm-undo');
+    if (btn) btn.disabled = !litLive.undoStack.length;
+  }
+  function currentLitLiveScore() {
+    var fd = litLive.formData;
+    if (!fd || !builder || typeof builder.scoreLiteracyCbmTapState !== 'function') return null;
+    var secForScore = litLive.elapsedSec > 0 ? litLive.elapsedSec : (fd.timeLimitS || 0);
+    return builder.scoreLiteracyCbmTapState({
+      kind: fd.kind,
+      items: fd.items,
+      missedMap: litLive.missedMap,
+      lastAttemptedIndex: litLive.lastAttemptedIndex,
+      elapsedSec: secForScore,
+    });
+  }
+  function litKindNow() {
+    var sel = $('f-lit-kind');
+    return sel && sel.value ? sel.value : 'NWF';
+  }
+  function litGradeNow() {
+    var sel = $('f-lit-grade');
+    return sel && sel.value ? sel.value : '';
+  }
+  function litFormNow() {
+    var sel = $('f-lit-form');
+    return sel && sel.value ? sel.value : 'A';
+  }
+  function litPageSizeNow() {
+    var sel = $('f-lit-page-size');
+    return sel && sel.value === 'a4' ? 'a4' : 'letter';
+  }
+  function litFontNow() {
+    var sel = $('f-lit-font');
+    return normalizePrintFont(sel ? sel.value : 'arial');
+  }
+  function formatClockSec(sec) {
+    var n = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.floor(n / 60);
+    var s = n % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function stopLitTimer() {
+    if (litLive.timerId) {
+      window.clearInterval(litLive.timerId);
+      litLive.timerId = 0;
+    }
+    litLive.running = false;
+  }
+  function drawLitTimerDisplay() {
+    var fd = litLive.formData;
+    var limit = fd && fd.timeLimitS ? fd.timeLimitS : null;
+    var shownSec = limit ? Math.max(0, limit - litLive.elapsedSec) : litLive.elapsedSec;
+    setText('lit-cbm-timer-display', formatClockSec(shownSec));
+    var startBtn = $('lit-cbm-timer-start');
+    var pauseBtn = $('lit-cbm-timer-pause');
+    if (startBtn) startBtn.disabled = !!litLive.running;
+    if (pauseBtn) pauseBtn.disabled = !litLive.running;
+    syncLitUndoButton();
+  }
+  function syncLitLiveToInputs(scoreObj) {
+    if (!scoreObj) return;
+    var fd = litLive.formData;
+    var setVal = function (id, val) {
+      var node = $(id);
+      if (node) node.value = String(val);
+    };
+    setVal('f-lit-attempted', scoreObj.attempted);
+    setVal('f-lit-errors', scoreObj.errors);
+    var secVal = litLive.elapsedSec > 0 ? litLive.elapsedSec : ((fd && fd.timeLimitS) || 60);
+    setVal('f-lit-seconds', secVal);
+    setVal('f-lit-sub', scoreObj.miscues.sub);
+    setVal('f-lit-om', scoreObj.miscues.om);
+    setVal('f-lit-ins', scoreObj.miscues.ins);
+    setVal('f-lit-sc', scoreObj.miscues.sc);
+    setVal('f-lit-told', scoreObj.miscues.told);
+    updateLitScorePreview();
+  }
+  function drawLitLiveSummary(syncInputs) {
+    var fd = litLive.formData;
+    var host = $('lit-cbm-live-summary');
+    var scored = currentLitLiveScore();
+    if (!fd || !scored) {
+      if (host) host.textContent = '';
+      return;
+    }
+    if (syncInputs) syncLitLiveToInputs(scored);
+    if (!host) return;
+    host.textContent = '';
+    var rateText = scored.rate != null ? (scored.rate + ' ' + scored.unitLabel) : 'No score (under 20 seconds)';
+    var mainLine = 'Live score: ' + rateText + ' · ' + scored.accuracyPct + '% accuracy (' + scored.correct + ' of ' + scored.attempted + ')';
+    if (fd.kind === 'ORF') {
+      mainLine += ' · Sub ' + scored.miscues.sub + ', Om ' + scored.miscues.om + ', Ins ' + scored.miscues.ins + ', Told ' + scored.miscues.told + ', SC ' + scored.miscues.sc;
+    } else if (fd.kind === 'NWF') {
+      mainLine += ' · ' + scored.wordsAttempted + ' words reached · ' + (scored.wwr || 0) + ' WWR';
+    }
+    host.appendChild(el('span', 'count-line', mainLine + '.'));
+    if (fd.instructionalReference && fd.instructionalReference.displayText) {
+      host.appendChild(el('span', 'hint', fd.instructionalReference.displayText));
+    }
+  }
+  function drawLitModeBar() {
+    var host = $('lit-cbm-mode-bar');
+    var fd = litLive.formData;
+    if (!host || !fd) return;
+    host.textContent = '';
+    var modes = fd.kind === 'ORF' ? ORF_MODES : (fd.kind === 'NWF' ? NWF_MODES : GRID_MODES);
+    modes.forEach(function (pair) {
+      var key = pair[0], label = pair[1];
+      var active = litLive.mode === key;
+      var btn = el('button', 'btn btn-small', label);
+      btn.type = 'button';
+      btn.setAttribute('data-lit-mode', key);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.classList.toggle('btn-primary', active);
+      btn.classList.toggle('is-on', active);
+      btn.addEventListener('click', function () {
+        litLive.mode = key;
+        drawLitModeBar();
+      });
+      host.appendChild(btn);
+    });
+  }
+  function refreshLitGridButtons() {
+    var host = $('lit-cbm-live-grid');
+    if (!host) return;
+    var btns = host.querySelectorAll('button[data-lit-idx]');
+    Array.prototype.forEach.call(btns, function (btn) {
+      var idx = Number(btn.getAttribute('data-lit-idx'));
+      var fd = litLive.formData;
+      var item = fd && fd.items[idx];
+      var baseText = item ? item.label : '';
+      var rawTag = has(litLive.missedMap, idx) ? litLive.missedMap[idx] : '';
+      var isLast = idx === litLive.lastAttemptedIndex;
+      var isSc = rawTag === 'sc';
+      var isWwr = !!(rawTag && typeof rawTag === 'object' && rawTag.wwr && !(rawTag.clsMissed > 0));
+      var clsMissed = rawTag && typeof rawTag === 'object' && typeof rawTag.clsMissed === 'number' ? rawTag.clsMissed : null;
+      var isErr = !!rawTag && !isSc && !isWwr && (clsMissed === null || clsMissed > 0);
+      var badge = '';
+      var miscueAttr = '';
+      if (isWwr) {
+        badge = 'WWR';
+        miscueAttr = 'wwr';
+      } else if (rawTag && typeof rawTag === 'object') {
+        var maxCls = item && typeof item.cls === 'number' && item.cls > 0 ? item.cls : 3;
+        badge = clsMissed != null && clsMissed < maxCls ? ('-' + clsMissed + ' CLS') : 'Missed';
+        miscueAttr = clsMissed != null && clsMissed < maxCls ? ('cls-' + clsMissed) : (rawTag.type || 'missed');
+      } else if (rawTag) {
+        badge = MISCUE_BADGES[rawTag === true ? 'missed' : rawTag] || 'Missed';
+        miscueAttr = rawTag === true ? 'missed' : String(rawTag);
+      }
+      btn.textContent = '';
+      btn.appendChild(el('span', '', baseText));
+      if (badge) {
+        btn.appendChild(el('span', 'chip-tag', badge));
+      }
+      if (isLast) {
+        btn.appendChild(el('span', 'chip-tag', 'Last'));
+      }
+      btn.classList.toggle('is-missed', isErr);
+      btn.classList.toggle('is-omitted', isErr);
+      btn.classList.toggle('is-sc', isSc);
+      btn.classList.toggle('is-wwr', isWwr);
+      btn.classList.toggle('is-on', isSc || isWwr);
+      btn.classList.toggle('is-last', isLast);
+      btn.classList.toggle('btn-primary', isLast);
+      if (miscueAttr) btn.setAttribute('data-miscue', miscueAttr);
+      else btn.removeAttribute('data-miscue');
+      if (clsMissed != null && clsMissed > 0) btn.setAttribute('data-cls-missed', String(clsMissed));
+      else btn.removeAttribute('data-cls-missed');
+      btn.setAttribute('aria-pressed', (isErr || isSc || isWwr || isLast) ? 'true' : 'false');
+      var stateNote = (badge ? ', ' + badge : '') + (isLast ? ', last item' : '');
+      btn.setAttribute('aria-label', 'Item ' + (idx + 1) + ': ' + baseText + stateNote);
+    });
+  }
+  function pushLitUndo(idx) {
+    var hadPrev = has(litLive.missedMap, idx);
+    var rawPrev = hadPrev ? litLive.missedMap[idx] : null;
+    var prevVal = rawPrev && typeof rawPrev === 'object' ? Object.assign({}, rawPrev) : rawPrev;
+    litLive.undoStack.push({
+      idx: idx,
+      hadPrev: hadPrev,
+      prevVal: prevVal,
+      prevLast: litLive.lastAttemptedIndex,
+      prevMode: litLive.mode,
+    });
+    if (litLive.undoStack.length > 100) litLive.undoStack.shift();
+    syncLitUndoButton();
+  }
+  function undoLitTap() {
+    if (!litLive.undoStack.length) return;
+    var snap = litLive.undoStack.pop();
+    if (snap.hadPrev) litLive.missedMap[snap.idx] = snap.prevVal;
+    else delete litLive.missedMap[snap.idx];
+    litLive.lastAttemptedIndex = snap.prevLast;
+    clearLitHesitation();
+    syncLitUndoButton();
+    refreshLitGridButtons();
+    drawLitLiveSummary(true);
+  }
+  function handleLitItemTap(idx, forceLast) {
+    var fd = litLive.formData;
+    if (!fd || idx < 0 || idx >= fd.items.length) return;
+    clearLitHesitation();
+    pushLitUndo(idx);
+    if (forceLast || litLive.mode === 'last') {
+      litLive.lastAttemptedIndex = idx;
+      clearLitTimerAlert();
+      if (!forceLast && litLive.mode === 'last') {
+        litLive.mode = fd.kind === 'ORF' ? 'sub' : 'missed';
+        drawLitModeBar();
+      }
+    } else if (fd.kind === 'ORF') {
+      var mode = litLive.mode;
+      if (litLive.missedMap[idx] === mode) delete litLive.missedMap[idx];
+      else litLive.missedMap[idx] = mode;
+      if (litLive.lastAttemptedIndex >= 0 && idx > litLive.lastAttemptedIndex) {
+        litLive.lastAttemptedIndex = idx;
+      }
+    } else if (fd.kind === 'NWF') {
+      var item = fd.items[idx];
+      var maxCls = item && typeof item.cls === 'number' && item.cls > 0 ? item.cls : 3;
+      var cur = has(litLive.missedMap, idx) ? litLive.missedMap[idx] : null;
+      if (litLive.mode === 'partial') {
+        var prevCls = cur && typeof cur === 'object' && typeof cur.clsMissed === 'number' ? cur.clsMissed : (cur === true ? maxCls : 0);
+        var nextCls = (prevCls + 1) % (maxCls + 1);
+        if (nextCls === 0) delete litLive.missedMap[idx];
+        else litLive.missedMap[idx] = { type: 'missed', clsMissed: nextCls, wwr: false };
+      } else if (litLive.mode === 'wwr') {
+        var alreadyWwr = !!(cur && typeof cur === 'object' && cur.wwr && !(cur.clsMissed > 0));
+        if (alreadyWwr) delete litLive.missedMap[idx];
+        else litLive.missedMap[idx] = { type: 'missed', clsMissed: 0, wwr: true };
+      } else {
+        var alreadyFull = cur === true || (cur && typeof cur === 'object' && cur.clsMissed === maxCls && !cur.wwr);
+        if (alreadyFull) delete litLive.missedMap[idx];
+        else litLive.missedMap[idx] = { type: 'missed', clsMissed: maxCls, wwr: false };
+      }
+      if (litLive.lastAttemptedIndex >= 0 && idx > litLive.lastAttemptedIndex) {
+        litLive.lastAttemptedIndex = idx;
+      }
+    } else {
+      if (litLive.missedMap[idx]) delete litLive.missedMap[idx];
+      else litLive.missedMap[idx] = true;
+      if (litLive.lastAttemptedIndex >= 0 && idx > litLive.lastAttemptedIndex) {
+        litLive.lastAttemptedIndex = idx;
+      }
+    }
+    refreshLitGridButtons();
+    drawLitLiveSummary(true);
+  }
+  function drawLitLiveGrid() {
+    var host = $('lit-cbm-live-grid');
+    var fd = litLive.formData;
+    if (!host) return;
+    host.textContent = '';
+    if (!fd || !Array.isArray(fd.lines) || !fd.lines.length) return;
+    var cumWord = fd.kind === 'NWF' ? 'Cum. CLS ' : (fd.kind === 'LNF' ? 'Cum. LPM ' : (fd.kind === 'ORF' ? 'Cum. words ' : 'Cum. items '));
+    fd.lines.forEach(function (ln) {
+      var rowSec = el('section', 'ws-ie-item');
+      rowSec.appendChild(el('p', 'ws-ie-sec-count', 'Line ' + ln.lineNum + ' · ' + cumWord + ln.cumulative));
+      var list = el('ol', 'pill-list');
+      ln.entries.forEach(function (entry) {
+        var li = el('li', '');
+        var btn = el('button', 'btn btn-small', entry.label);
+        btn.type = 'button';
+        btn.setAttribute('data-lit-idx', String(entry.index));
+        btn.setAttribute('aria-pressed', 'false');
+        btn.addEventListener('click', function () { handleLitItemTap(entry.index, false); });
+        btn.addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          handleLitItemTap(entry.index, true);
+        });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+      rowSec.appendChild(list);
+      host.appendChild(rowSec);
+    });
+    refreshLitGridButtons();
+  }
+  function resetLitLiveCompanion(syncInputs) {
+    stopLitTimer();
+    litLive.missedMap = Object.create(null);
+    litLive.lastAttemptedIndex = -1;
+    litLive.elapsedSec = 0;
+    litLive.undoStack = [];
+    clearLitHesitation();
+    clearLitTimerAlert();
+    var fd = litLive.formData;
+    litLive.mode = fd && fd.kind === 'ORF' ? 'sub' : 'missed';
+    if (fd) {
+      if (fd.kind === 'ORF') {
+        setText('lit-cbm-timer-hint', 'Start the 60-second timer on the first word. If the student pauses for 3 seconds, supply the word and tag Told. SC does not count as an error.');
+      } else if (fd.kind === 'NWF') {
+        setText('lit-cbm-timer-hint', 'Start the 60-second timer when the student begins. Use Whole Word Missed, Partial CLS (tap to cycle 1 to 3 missed sounds), WWR for whole words read, or Set Last Item.');
+      } else if (fd.kind === 'RAN') {
+        setText('lit-cbm-timer-hint', 'Stopwatch counts up from 00:00. Stop when the student finishes item 50. Click any missed item, or use Set Last Item (or right-click).');
+      } else {
+        setText('lit-cbm-timer-hint', 'Start the 60-second timer when the student begins. Click any missed item, or use Set Last Item (or right-click) to record the last item reached.');
+      }
+    }
+    drawLitTimerDisplay();
+    drawLitModeBar();
+    drawLitLiveGrid();
+    drawLitLiveSummary(!!syncInputs);
+  }
+  function loadLitLiveForm() {
+    if (!builder || typeof builder.getLiteracyCbmFormData !== 'function') return;
+    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+    if (!grade || !form) { litLive.formData = null; return; }
+    try {
+      litLive.formData = builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form });
+    } catch (_) {
+      litLive.formData = null;
+    }
+    resetLitLiveCompanion(false);
+  }
+  function onLitClockStep() {
+    if (!litLive.running) return;
+    litLive.elapsedSec += 1;
+    var fd = litLive.formData;
+    var limit = fd && fd.timeLimitS;
+    if (limit && litLive.elapsedSec >= limit) {
+      litLive.elapsedSec = limit;
+      stopLitTimer();
+      clearLitHesitation();
+      litLive.mode = 'last';
+      drawLitModeBar();
+      setText('lit-cbm-timer-alert', 'Time is up (' + limit + ' seconds). Tap the last item the student read.');
+      show('lit-cbm-timer-alert', true);
+      playLitEndChime();
+    } else if (fd && fd.kind === 'ORF') {
+      litLive.hesitationSec += 1;
+      if (litLive.hesitationSec >= 3) {
+        setText('lit-cbm-hesitation', '3 seconds since last tap: if the student hesitates, supply the word and tag Told.');
+        show('lit-cbm-hesitation', true);
+      }
+    }
+    drawLitTimerDisplay();
+    drawLitLiveSummary(true);
+  }
+  function startLitTimer() {
+    if (litLive.running) return;
+    clearLitTimerAlert();
+    clearLitHesitation();
+    var limit = litLive.formData && litLive.formData.timeLimitS;
+    if (limit && litLive.elapsedSec >= limit) litLive.elapsedSec = 0;
+    litLive.running = true;
+    litLive.timerId = window.setInterval(onLitClockStep, 1000);
+    drawLitTimerDisplay();
+  }
+  function pauseLitTimer() {
+    stopLitTimer();
+    clearLitHesitation();
+    drawLitTimerDisplay();
+    drawLitLiveSummary(true);
+  }
+  function stopAndMarkLitLast() {
+    stopLitTimer();
+    clearLitHesitation();
+    litLive.mode = 'last';
+    drawLitTimerDisplay();
+    drawLitModeBar();
+    drawLitLiveSummary(true);
+  }
+  function syncLitDocxButton() {
+    var docxMod = window.AlloPacketDocx;
+    var available = !!(docxMod && typeof docxMod.buildLiteracyCbmDocx === 'function');
+    show('lit-cbm-download-docx', available);
+    var btn = $('lit-cbm-download-docx');
+    if (btn) btn.disabled = !available;
+  }
+  function downloadLitExaminerDocx() {
+    setText('lit-cbm-problem', '');
+    var docxMod = window.AlloPacketDocx;
+    if (!docxMod || typeof docxMod.buildLiteracyCbmDocx !== 'function') {
+      setText('lit-cbm-problem', 'The Word examiner sheet builder is not loaded.');
+      return;
+    }
+    try {
+      var kind = litKindNow(), grade = litGradeNow(), form = litFormNow(), pageSize = litPageSizeNow(), fontEntry = printFontEntry(litFontNow());
+      var formData = builder && typeof builder.getLiteracyCbmFormData === 'function'
+        ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form })
+        : null;
+      var result = docxMod.buildLiteracyCbmDocx({
+        kind: kind,
+        grade: grade,
+        form: form,
+        formData: formData,
+        pageSize: pageSize,
+        fontFamily: fontEntry.docx,
+        learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+        examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+        date: ($('f-lit-date') && $('f-lit-date').value) || '',
+      }, { zip: window.AlloPacketZip, pageSize: pageSize, fontFamily: fontEntry.docx });
+      var ok = typeof docxMod.downloadDocx === 'function' ? docxMod.downloadDocx(result, window, doc) : false;
+      if (!ok) {
+        setText('lit-cbm-problem', 'This browser cannot save Word files from a page.');
+        return;
+      }
+      setText('lit-cbm-info', 'Downloaded ' + result.filename + '.');
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not build the Word examiner sheet (' + said(error) + ').');
+    }
+  }
+  function fillSelect(sel, rows, keepValue) {
+    if (!sel) return '';
+    var prev = keepValue ? sel.value : '';
+    sel.textContent = '';
+    rows.forEach(function (row) {
+      var opt = el('option', '', row[1]);
+      opt.value = row[0];
+      sel.appendChild(opt);
+    });
+    var hasPrev = rows.some(function (row) { return row[0] === prev; });
+    sel.value = hasPrev ? prev : (rows[0] ? rows[0][0] : '');
+    return sel.value;
+  }
+  function litFormsFor(kind, grade) {
+    var entry = litCatalog && litCatalog[kind];
+    if (!entry || !Array.isArray(entry.forms)) return [];
+    return entry.forms.filter(function (f) { return f.grade === grade; });
+  }
+  function updateLitScorePreview() {
+    if (!builder || typeof builder.buildLiteracyCbmResultJson !== 'function') return;
+    var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+    if (!grade || !form) { setText('lit-cbm-score-preview', ''); return; }
+    try {
+      var res = builder.buildLiteracyCbmResultJson({
+        kind: kind,
+        grade: grade,
+        form: form,
+        learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+        examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+        date: ($('f-lit-date') && $('f-lit-date').value) || '',
+        attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
+        errors: Number(($('f-lit-errors') && $('f-lit-errors').value) || 0),
+        elapsedS: Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60),
+        substitutions: Number(($('f-lit-sub') && $('f-lit-sub').value) || 0),
+        omissions: Number(($('f-lit-om') && $('f-lit-om').value) || 0),
+        insertions: Number(($('f-lit-ins') && $('f-lit-ins').value) || 0),
+        selfCorrections: Number(($('f-lit-sc') && $('f-lit-sc').value) || 0),
+        told: Number(($('f-lit-told') && $('f-lit-told').value) || 0),
+      });
+      var sm = res.summary;
+      var scoreText = sm.score != null ? (sm.score + ' ' + sm.unitLabel) : 'No score (under 20 seconds)';
+      setText('lit-cbm-score-preview', 'Score: ' + scoreText + ' · ' + sm.correct + ' correct of ' + sm.attempted + ' (' + sm.accuracyPct + '% accuracy)' + (sm.prorated ? ' · prorated' : '') + '.');
+    } catch (_) {
+      setText('lit-cbm-score-preview', '');
+    }
+  }
+  function syncLitCbmControls(keepGrade) {
+    if (!litCatalog) return;
+    var kind = litKindNow();
+    var entry = litCatalog[kind];
+    if (!entry || !entry.available) {
+      setText('lit-cbm-info', 'This measure is not loaded on this page.');
+      return;
+    }
+    var grade = fillSelect($('f-lit-grade'), entry.grades.map(function (g) {
+      return [g, g === 'K' ? 'Kindergarten' : ('Grade ' + g)];
+    }), !!keepGrade);
+    var forms = litFormsFor(kind, grade);
+    var form = fillSelect($('f-lit-form'), forms.map(function (f) {
+      return [f.form, 'Form ' + f.form];
+    }), true);
+    var chosen = forms.filter(function (f) { return f.form === form; })[0] || forms[0];
+    if (chosen) {
+      var timeNote = chosen.timeLimitS ? (chosen.timeLimitS + ' seconds') : 'Untimed (record total seconds)';
+      setText('lit-cbm-info', chosen.title + ' · ' + chosen.totalCount + ' max (' + chosen.unitLabel + ') · ' + timeNote + '.');
+    } else {
+      setText('lit-cbm-info', '');
+    }
+    setText('lit-cbm-problem', '');
+    syncLitDocxButton();
+    loadLitLiveForm();
+    updateLitScorePreview();
+  }
+  function downloadLitExaminerSheet() {
+    setText('lit-cbm-problem', '');
+    if (!builder || typeof builder.buildLiteracyCbmExaminerHtml !== 'function') {
+      setText('lit-cbm-problem', 'The examiner sheet builder is not loaded.');
+      return;
+    }
+    try {
+      var fontEntry = printFontEntry(litFontNow());
+      var sheet = builder.buildLiteracyCbmExaminerHtml(litKindNow(), litGradeNow() + '-' + litFormNow(), {
+        pageSize: litPageSizeNow(),
+        fontFamily: fontEntry.docx,
+        learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+        examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+        date: ($('f-lit-date') && $('f-lit-date').value) || '',
+      });
+      var styledHtml = applyLitHtmlFont(sheet.html, fontEntry.id);
+      var url = URL.createObjectURL(new Blob([styledHtml], { type: 'text/html' }));
+      download(url, sheet.filename);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      setText('lit-cbm-info', 'Downloaded ' + sheet.filename + ' (' + sheet.lines.length + ' lines, max ' + sheet.totalCount + ' ' + sheet.unitLabel + ').');
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not build the examiner sheet (' + said(error) + ').');
+    }
+  }
+  function exportLitResultJson() {
+    setText('lit-cbm-problem', '');
+    if (!builder || typeof builder.buildLiteracyCbmResultJson !== 'function') {
+      setText('lit-cbm-problem', 'The result exporter is not loaded.');
+      return;
+    }
+    try {
+      var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
+      var liveMatches = !!(litLive.formData && litLive.formData.kind === kind && litLive.formData.grade === grade && litLive.formData.form === form);
+      var liveScore = liveMatches ? currentLitLiveScore() : null;
+      var exported = builder.buildLiteracyCbmResultJson({
+        kind: kind,
+        grade: grade,
+        form: form,
+        learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+        examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+        date: ($('f-lit-date') && $('f-lit-date').value) || '',
+        attempted: Number(($('f-lit-attempted') && $('f-lit-attempted').value) || 0),
+        errors: Number(($('f-lit-errors') && $('f-lit-errors').value) || 0),
+        elapsedS: Number(($('f-lit-seconds') && $('f-lit-seconds').value) || 60),
+        substitutions: Number(($('f-lit-sub') && $('f-lit-sub').value) || 0),
+        omissions: Number(($('f-lit-om') && $('f-lit-om').value) || 0),
+        insertions: Number(($('f-lit-ins') && $('f-lit-ins').value) || 0),
+        selfCorrections: Number(($('f-lit-sc') && $('f-lit-sc').value) || 0),
+        told: Number(($('f-lit-told') && $('f-lit-told').value) || 0),
+        wwr: liveScore && kind === 'NWF' ? liveScore.wwr : undefined,
+        missedItems: liveScore ? liveScore.missedItems : [],
+      });
+      var url = URL.createObjectURL(new Blob([exported.json], { type: 'application/json' }));
+      download(url, exported.filename);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      setText('lit-cbm-score-preview', 'Saved ' + exported.filename + '. Drop it into Add up results.');
+    } catch (error) {
+      setText('lit-cbm-problem', 'Could not export the scored result (' + said(error) + ').');
+    }
+  }
+  function wireLitCbm() {
+    if (!$('literacy-cbm-sheets') || !builder || typeof builder.listLiteracyCbmForms !== 'function') return;
+    litCatalog = builder.listLiteracyCbmForms();
+    var any = ['NWF', 'LNF', 'RAN', 'ORF'].some(function (k) { return litCatalog[k] && litCatalog[k].available; });
+    show('literacy-cbm-sheets', any);
+    if (!any) return;
+    syncLitCbmControls(false);
+    if ($('f-lit-kind')) $('f-lit-kind').addEventListener('change', function () { syncLitCbmControls(false); });
+    if ($('f-lit-grade')) $('f-lit-grade').addEventListener('change', function () { syncLitCbmControls(true); });
+    if ($('f-lit-form')) $('f-lit-form').addEventListener('change', function () { syncLitCbmControls(true); });
+    if ($('lit-cbm-download')) $('lit-cbm-download').addEventListener('click', downloadLitExaminerSheet);
+    if ($('lit-cbm-download-docx')) $('lit-cbm-download-docx').addEventListener('click', downloadLitExaminerDocx);
+    if ($('lit-cbm-timer-start')) $('lit-cbm-timer-start').addEventListener('click', startLitTimer);
+    if ($('lit-cbm-timer-pause')) $('lit-cbm-timer-pause').addEventListener('click', pauseLitTimer);
+    if ($('lit-cbm-timer-reset')) $('lit-cbm-timer-reset').addEventListener('click', function () { resetLitLiveCompanion(true); });
+    if ($('lit-cbm-timer-stop-mark')) $('lit-cbm-timer-stop-mark').addEventListener('click', stopAndMarkLitLast);
+    if ($('lit-cbm-undo')) $('lit-cbm-undo').addEventListener('click', undoLitTap);
+    if ($('lit-cbm-export-json')) $('lit-cbm-export-json').addEventListener('click', exportLitResultJson);
+    ['f-lit-learner', 'f-lit-examiner', 'f-lit-attempted', 'f-lit-errors', 'f-lit-seconds', 'f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-sc', 'f-lit-told'].forEach(function (id) {
+      var node = $(id);
+      if (node) node.addEventListener('input', updateLitScorePreview);
     });
   }
 
@@ -1457,7 +2562,14 @@
     // "Open a file I made" and one file for each student are extras: without their scripts the page works as before.
     var kit = window.AlloPacketReopen;
     reopenKit = kit && typeof kit.readCheck === 'function' && window.AlloPacketVerify && typeof window.AlloPacketVerify.readParts === 'function' && typeof FileReader === 'function' ? kit : null;
+    if ($('batch') && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountStep3AutoQrToggle === 'function') {
+      autoQrCtrl = window.AlloPacketHandoff.mountStep3AutoQrToggle($('batch'), {
+        onChange: function () { if (step === 3) makeSoon(0); },
+      });
+    }
     wire();
+    wireLitCbm();
+    applySharedUdlPrintControls();
     if (reopenKit) wireReopen();
     show('reopen', !!reopenKit);
     show('batch', !!(window.AlloPacketZip && typeof builder.withCodeName === 'function'));
@@ -1468,6 +2580,7 @@
       if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (_) {} fileUrl = ''; }
       try { dropBatchFile(); } catch (_) {}
       try { stopPreviewSession(); } catch (_) {}
+      try { stopLitTimer(); } catch (_) {}
     });
   }
 

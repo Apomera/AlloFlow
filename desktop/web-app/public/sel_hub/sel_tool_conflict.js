@@ -2688,7 +2688,7 @@ window.SelHub = window.SelHub || {
                   type: 'text', value: rpInputText,
                   'aria-label': 'Role-play message',
                   onChange: function(e) { upd('rpInputText', e.target.value); },
-                  onKeyDown: function(e) { if (e.key === 'Enter' && rpInputText.trim() && !rpLoadingRP) { sendRPMessage(); } },
+                  onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && rpInputText.trim() && !rpLoadingRP) { sendRPMessage(); } },
                   placeholder: band === 'elementary' ? 'What do you want to say?' : 'Type your response...',
                   disabled: rpLoadingRP,
                   style: { flex: 1, padding: 12, borderRadius: 10, border: '1px solid #334155', background: _cflBg('#1e293b'), color: _cflFg('#f1f5f9'), fontSize: 13, fontFamily: 'inherit' }
@@ -2951,7 +2951,7 @@ window.SelHub = window.SelHub || {
                   type: 'text', value: medInputText,
                   'aria-label': 'Mediation message',
                   onChange: function(e) { upd('medInputText', e.target.value); },
-                  onKeyDown: function(e) { if (e.key === 'Enter' && medInputText.trim() && !medLoadingRP) { sendMedMessage(); } },
+                  onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && medInputText.trim() && !medLoadingRP) { sendMedMessage(); } },
                   placeholder: 'What do you say as the mediator?',
                   disabled: medLoadingRP,
                   style: { flex: 1, padding: 12, borderRadius: 10, border: '1px solid #334155', background: _cflBg('#1e293b'), color: _cflFg('#f1f5f9'), fontSize: 13, fontFamily: 'inherit' }
@@ -3313,11 +3313,63 @@ window.SelHub = window.SelHub || {
       if (activeTab === 'roleplay' && cflTs && cflTs.editing) roleplayContent = cflTs.renderEditor();
       var content = cfContent || isContent || deContent || rpContent || stylesContent || apologyContent || cooldownContent || medContent || roleplayContent || progressContent;
 
+      var _cflBuildSummary = function() {
+        var hist = Array.isArray(d.history) ? d.history : [];
+        var lines = [
+          'Conflict Resolution Lab — Summary',
+          'Current tab: ' + activeTab + ' | Practice entries: ' + hist.length
+        ];
+        if (d.iStatementResult && String(d.iStatementResult).trim()) lines.push('', 'I-STATEMENT:', String(d.iStatementResult).trim());
+        if (hist.length) {
+          lines.push('', 'RECENT PRACTICE:');
+          hist.slice(-6).reverse().forEach(function(item) {
+            if (item && item.type) lines.push('- ' + item.type + (item.summary ? (': ' + item.summary) : ''));
+          });
+        }
+        return lines.join('\n');
+      };
+      var _cflToast = typeof addToast === 'function' ? addToast : function() {};
+      var _cflAnn = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+      var _cflSpeak = function() {
+        var clean = _cflBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _cflToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _cflCopy = function() {
+        var body = _cflBuildSummary();
+        var okFn = function() { _cflToast('Conflict lab summary copied to clipboard', 'success'); _cflAnn('Conflict lab summary copied to clipboard.'); };
+        var errFn = function() { _cflToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _cflDownload = function() {
+        try {
+          var blob = new Blob([_cflBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-conflict-summary.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          _cflToast('Downloaded sel-conflict-summary.txt', 'success'); _cflAnn('Conflict lab summary downloaded.');
+        } catch (_) { _cflToast('Could not download file', 'warning'); }
+      };
+      var _cflUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _cflBd('#475569'), background: _cflBg('#1e293b'), color: _cflFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { className: 'selh-conflict', style: { display: 'flex', flexDirection: 'column', height: '100%' } },
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('conflict', h, ctx) : null),
         tabBar,
         (cflTs && activeTab !== 'roleplay') ? cflTs.renderJump({ onOpen: function() { upd({ activeTab: 'roleplay', rpModeRP: 'scripted', rpScriptKey: null }); } }) : null,
         heroBand,
+        h('div', { role: 'group', 'aria-label': 'Read aloud and export Conflict Lab summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+          h('button', { type: 'button', onClick: _cflSpeak, style: _cflUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _cflCopy, style: _cflUdlBtn }, '📋 Copy summary'),
+          h('button', { type: 'button', onClick: _cflDownload, style: _cflUdlBtn }, '⬇ Download .txt')
+        ),
         badgePopup,
         h('div', { id: 'cfl-panel-' + activeTab, role: 'tabpanel', 'aria-labelledby': 'cfl-tab-' + activeTab, style: { flex: 1, overflow: 'auto' } }, content),
         window.SelHub && window.SelHub.renderResourceFooter && window.SelHub.renderResourceFooter(h, band)

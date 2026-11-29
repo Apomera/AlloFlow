@@ -431,9 +431,21 @@
     var s = str(uri).trim();
     if (!s) return '';
     if (kind === 'image') {
-      if (!/^data:image\/(?:png|jpeg|jpg|webp|gif)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return '';
       if (s.length > 600000) return '';
-      return s;
+      if (/^data:image\/(?:png|jpeg|jpg|webp|gif)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s;
+      // 2026-11-27 (Item 2.7): accept strictly verified offline SymbolBank SVG data URIs (zero scripts/handlers/external refs).
+      if (/^data:image\/svg\+xml;charset=utf-8,/i.test(s)) {
+        var decoded = '';
+        try { decoded = decodeURIComponent(s.slice(s.indexOf(',') + 1)); } catch (_) { return ''; }
+        if (!decoded || decoded.indexOf('<svg') < 0 || decoded.indexOf('</svg>') < 0) return '';
+        if (/<script\b|<foreignObject\b|<iframe\b|<object\b|<embed\b/i.test(decoded)) return '';
+        if (/\son[a-z]+\s*=/i.test(decoded)) return '';
+        if (/javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i.test(decoded)) return '';
+        if (/(?:href|src)\s*=\s*['"]?\s*(?:https?:|\/\/)/i.test(decoded)) return '';
+        if (/@import\b|url\(\s*['"]?\s*(?:https?:|\/\/)/i.test(decoded)) return '';
+        return s;
+      }
+      return '';
     }
     if (kind === 'audio') {
       if (!/^data:audio\/(?:mpeg|mp3|wav|x-wav|ogg|webm|mp4|aac|m4a)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return '';
@@ -460,13 +472,16 @@
 
     var activeFolderIdx = 0;
     var strip = [];
+    var lastClearedStrip = [];
     var speakOnTap = item.speakOnTap !== false;
+    var mobileReflow = false;
     var muted = false;
     var voiceRate = Number(item.defaultRate) > 0 ? Number(item.defaultRate) : 1;
     var coreTaps = 0;
     var fringeTaps = 0;
     var messagesSpoken = 0;
     var recentMessages = [];
+    var lastSpokenEntry = null;
     var speakGen = 0;
     var disposed = false;
 
@@ -572,19 +587,71 @@
       if (ctx.support) ctx.support('aac_sentence_spoken');
       recentMessages.unshift(sentence);
       if (recentMessages.length > 5) recentMessages.pop();
+      var allClips = !muted && strip.every(function (tok) { return !!tok.audioId; });
+      var someClips = strip.map(function (tok) { return tok.audioId; }).filter(Boolean);
+      var firstLang = strip[0] && strip[0].lang ? strip[0].lang : boardLang;
+      lastSpokenEntry = { text: sentence, lang: firstLang, allClips: strip.every(function (tok) { return !!tok.audioId; }), clips: someClips };
+      paintStrip();
       paintStats();
 
-      var allClips = !muted && strip.every(function (tok) { return !!tok.audioId; });
-      var someClips = !muted ? strip.map(function (tok) { return tok.audioId; }).filter(Boolean) : [];
-      var firstLang = strip[0] && strip[0].lang ? strip[0].lang : boardLang;
       if (allClips && typeof ctx.playAll === 'function') {
         if (ctx.support) ctx.support('aac_audio_clip');
         try { ctx.playAll(someClips); } catch (_) {}
-      } else if (!speakText(sentence, firstLang) && someClips.length && typeof ctx.playAll === 'function') {
+      } else if (!speakText(sentence, firstLang) && !muted && someClips.length && typeof ctx.playAll === 'function') {
         if (ctx.support) ctx.support('aac_audio_clip');
         try { ctx.playAll(someClips); } catch (_) {}
       }
       ctx.announce((L.aac_spoken_prefix || 'Message: ') + sentence);
+    };
+
+    var repeatLastMessage = function () {
+      var lastTxt = recentMessages[0] || (lastSpokenEntry && lastSpokenEntry.text) || '';
+      if (!lastTxt) {
+        ctx.announce(L.aac_no_recent || 'No previous message to repeat yet.');
+        return;
+      }
+      messagesSpoken++;
+      if (ctx.support) ctx.support('aac_repeat_last');
+      paintStats();
+      var entry = lastSpokenEntry || { text: lastTxt, lang: boardLang, allClips: false, clips: [] };
+      if (!muted && entry.allClips && entry.clips.length && typeof ctx.playAll === 'function') {
+        if (ctx.support) ctx.support('aac_audio_clip');
+        try { ctx.playAll(entry.clips); } catch (_) {}
+      } else if (!speakText(lastTxt, entry.lang || boardLang) && !muted && entry.clips && entry.clips.length && typeof ctx.playAll === 'function') {
+        if (ctx.support) ctx.support('aac_audio_clip');
+        try { ctx.playAll(entry.clips); } catch (_) {}
+      }
+      ctx.announce((L.aac_spoken_prefix || 'Message: ') + lastTxt);
+    };
+
+    var backspaceStrip = function () {
+      if (!strip.length) {
+        ctx.announce(L.aac_empty_strip || 'Add words to the message strip first.');
+        return;
+      }
+      var removed = strip.pop();
+      paintStrip();
+      ctx.announce((L.aac_removed_prefix || 'Removed ') + (removed ? removed.label : 'word') + '.');
+    };
+
+    var clearStrip = function () {
+      if (!strip.length) {
+        ctx.announce(L.aac_empty_strip || 'Add words to the message strip first.');
+        return;
+      }
+      lastClearedStrip = strip.slice();
+      strip = [];
+      stopSpeech();
+      paintStrip();
+      ctx.announce(L.aac_cleared || 'Message cleared. Press Undo clear to restore.');
+    };
+
+    var undoClearStrip = function () {
+      if (!lastClearedStrip.length) return;
+      strip = lastClearedStrip.slice();
+      lastClearedStrip = [];
+      paintStrip();
+      ctx.announce(L.aac_restored || 'Restored cleared message.');
     };
 
     var speakBtn = el('button', {
@@ -594,41 +661,192 @@
       on: { click: speakSentence },
       text: L.aac_speak_sentence || 'Speak sentence',
     });
+    var repeatBtn = el('button', {
+      type: 'button',
+      class: 'aac-action-btn',
+      'data-aac-repeat': '',
+      disabled: true,
+      on: { click: repeatLastMessage },
+      text: L.aac_repeat_last || 'Repeat last',
+    });
     var backBtn = el('button', {
       type: 'button',
       class: 'aac-action-btn',
       'data-aac-backspace': '',
-      on: {
-        click: function () {
-          if (!strip.length) return;
-          var removed = strip.pop();
-          paintStrip();
-          ctx.announce((L.aac_removed_prefix || 'Removed ') + (removed ? removed.label : 'word') + '.');
-        },
-      },
+      on: { click: backspaceStrip },
       text: L.aac_backspace || 'Backspace',
     });
     var clearBtn = el('button', {
       type: 'button',
       class: 'aac-action-btn',
       'data-aac-clear': '',
-      on: {
-        click: function () {
-          if (!strip.length) return;
-          strip = [];
-          stopSpeech();
-          paintStrip();
-          ctx.announce(L.aac_cleared || 'Message cleared.');
-        },
-      },
+      on: { click: clearStrip },
       text: L.aac_clear || 'Clear',
+    });
+    var undoClearBtn = el('button', {
+      type: 'button',
+      class: 'aac-action-btn',
+      hidden: true,
+      'data-aac-undo-clear': '',
+      on: { click: undoClearStrip },
+      text: L.aac_undo_clear || 'Undo clear',
     });
 
     stripActions.appendChild(speakBtn);
+    stripActions.appendChild(repeatBtn);
     stripActions.appendChild(backBtn);
     stripActions.appendChild(clearBtn);
+    stripActions.appendChild(undoClearBtn);
     stripWrap.appendChild(stripBox);
     stripWrap.appendChild(stripActions);
+
+    // --- Interactive Offline Token / Star Strip (aac_token_strip) ---
+    var tokenBoardOn = item.tokenBoard === true;
+    var tokenTotal = Math.max(2, Math.min(10, Math.floor(Number(item.tokenTotal) || 5)));
+    var tokenPrompt = String(item.tokenPrompt || 'I am working for...').trim() || 'I am working for...';
+    var tokenReward = String(item.tokenReward || '').trim();
+    var tokenEarned = [];
+    for (var tiInit = 0; tiInit < tokenTotal; tiInit++) tokenEarned.push(false);
+    var tokenWrap = null;
+    var tokenSlotBtns = [];
+    var tokenResetBtn = null;
+    var tokenRewardInput = null;
+    var tokenCountEl = null;
+    var tokenStatusEl = null;
+
+    var countTokenEarned = function () {
+      var n = 0;
+      for (var i = 0; i < tokenEarned.length; i++) if (tokenEarned[i]) n++;
+      return n;
+    };
+
+    var paintTokenStrip = function (say, isReset) {
+      if (!tokenBoardOn || !tokenWrap) return;
+      var earned = countTokenEarned();
+      var allEarned = earned === tokenTotal;
+      tokenWrap.classList.toggle('is-complete', allEarned);
+      tokenWrap.setAttribute('data-aac-token-earned', String(earned));
+      tokenSlotBtns.forEach(function (btn, idx) {
+        var on = !!tokenEarned[idx];
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.setAttribute('aria-label', 'Star ' + (idx + 1) + ' of ' + tokenTotal + (on ? ', earned' : ', not earned'));
+        btn.classList.toggle('is-earned', on);
+        var starSpan = btn.querySelector('.aac-token-star');
+        if (starSpan) starSpan.textContent = on ? '\u2605' : '\u2606';
+      });
+      if (tokenCountEl) {
+        tokenCountEl.textContent = earned + ' of ' + tokenTotal + ' stars';
+      }
+      if (tokenResetBtn) tokenResetBtn.disabled = earned === 0;
+      var rwd = tokenReward.trim() || 'your choice';
+      var msg = allEarned
+        ? ('All ' + tokenTotal + ' stars earned \u2014 time for ' + rwd + '!')
+        : isReset
+          ? ('Stars reset. 0 of ' + tokenTotal + ' stars earned.')
+          : earned > 0
+            ? (earned + ' of ' + tokenTotal + ' stars earned!')
+            : ('0 of ' + tokenTotal + ' stars earned.');
+      if (tokenStatusEl && (say || !tokenStatusEl.textContent)) {
+        tokenStatusEl.textContent = msg;
+      }
+      if (say) ctx.announce(msg);
+    };
+
+    var toggleTokenSlot = function (idx) {
+      if (!tokenBoardOn || idx < 0 || idx >= tokenEarned.length) return;
+      tokenEarned[idx] = !tokenEarned[idx];
+      if (ctx.support) ctx.support('aac_token_toggle');
+      paintTokenStrip(true, false);
+    };
+
+    var resetTokenStrip = function () {
+      if (!tokenBoardOn) return;
+      for (var i = 0; i < tokenEarned.length; i++) tokenEarned[i] = false;
+      paintTokenStrip(true, true);
+    };
+
+    if (tokenBoardOn) {
+      var rewardInputId = 'aac-token-reward-' + String(item.id || 'b').replace(/[^a-z0-9_-]+/gi, '_');
+      tokenWrap = el('section', {
+        class: 'aac-token-strip',
+        'data-aac-token-strip': '',
+        'data-aac-token-total': String(tokenTotal),
+        'aria-label': L.aac_token_strip_label || 'Interactive token star strip',
+      });
+      var tokenHead = el('div', { class: 'aac-token-head' });
+      tokenHead.appendChild(el('label', { class: 'aac-token-prompt', for: rewardInputId, 'data-aac-token-prompt': '', text: tokenPrompt }));
+      tokenRewardInput = el('input', {
+        id: rewardInputId,
+        type: 'text',
+        class: 'aac-token-reward-input',
+        'data-aac-token-reward': '',
+        maxlength: '60',
+        placeholder: L.aac_token_reward_placeholder || 'Tap a reward tile or type a reward',
+        on: {
+          input: function () {
+            tokenReward = String(tokenRewardInput.value || '').trim();
+            if (countTokenEarned() === tokenTotal) paintTokenStrip(true, false);
+          },
+        },
+      });
+      tokenRewardInput.value = tokenReward;
+      tokenHead.appendChild(tokenRewardInput);
+      tokenCountEl = el('span', { class: 'aac-token-count', 'data-aac-token-count': '', text: '0 of ' + tokenTotal + ' stars' });
+      tokenHead.appendChild(tokenCountEl);
+      tokenResetBtn = el('button', {
+        type: 'button',
+        class: 'aac-ctrl-btn aac-token-reset',
+        'data-aac-token-reset': '',
+        on: { click: resetTokenStrip },
+        text: L.aac_token_reset || 'Reset stars',
+      });
+      tokenHead.appendChild(tokenResetBtn);
+      tokenWrap.appendChild(tokenHead);
+
+      var tokenSlotsRow = el('div', {
+        class: 'aac-token-slots',
+        role: 'group',
+        'aria-label': L.aac_token_slots_label || 'Token star slots',
+      });
+      for (var si = 0; si < tokenTotal; si++) {
+        (function (slotIdx) {
+          var slotBtn = el('button', {
+            type: 'button',
+            class: 'aac-token-slot',
+            'data-aac-token-slot': String(slotIdx + 1),
+            'aria-pressed': 'false',
+            'aria-label': 'Star ' + (slotIdx + 1) + ' of ' + tokenTotal + ', not earned',
+            on: {
+              click: function () { toggleTokenSlot(slotIdx); },
+              keydown: function (ev) {
+                var nextIdx = -1;
+                if (ev.key === 'ArrowRight') nextIdx = Math.min(tokenSlotBtns.length - 1, slotIdx + 1);
+                else if (ev.key === 'ArrowLeft') nextIdx = Math.max(0, slotIdx - 1);
+                else if (ev.key === 'Home') nextIdx = 0;
+                else if (ev.key === 'End') nextIdx = tokenSlotBtns.length - 1;
+                else return;
+                ev.preventDefault();
+                if (tokenSlotBtns[nextIdx] && typeof tokenSlotBtns[nextIdx].focus === 'function') tokenSlotBtns[nextIdx].focus();
+              },
+            },
+          }, [
+            el('span', { class: 'aac-token-star', 'aria-hidden': 'true', text: '\u2606' }),
+            el('span', { class: 'aac-token-num', text: 'Star ' + (slotIdx + 1) }),
+          ]);
+          tokenSlotBtns.push(slotBtn);
+          tokenSlotsRow.appendChild(slotBtn);
+        })(si);
+      }
+      tokenWrap.appendChild(tokenSlotsRow);
+      tokenStatusEl = el('p', {
+        class: 'aac-token-status',
+        'data-aac-token-status': '',
+        role: 'status',
+        'aria-live': 'polite',
+        text: '0 of ' + tokenTotal + ' stars earned.',
+      });
+      tokenWrap.appendChild(tokenStatusEl);
+    }
 
     var paintStrip = function () {
       stripBox.textContent = '';
@@ -654,12 +872,31 @@
           });
           if (tok.symbol) chip.appendChild(el('span', { class: 'aac-chip-sym', 'aria-hidden': 'true', text: tok.symbol }));
           chip.appendChild(el('span', { text: tok.label }));
-          stripBox.appendChild(chip);
+          var rmBtn = el('button', {
+            type: 'button',
+            class: 'aac-chip-rm',
+            'data-aac-chip-remove': String(ti),
+            'aria-label': 'Remove ' + tok.label,
+            on: {
+              click: function () {
+                var removed = strip.splice(ti, 1)[0];
+                paintStrip();
+                ctx.announce((L.aac_removed_prefix || 'Removed ') + (removed ? removed.label : 'word') + '.');
+              },
+            },
+            text: '\u00d7',
+          });
+          stripBox.appendChild(el('span', { class: 'aac-chip-wrap', 'data-aac-chip-wrap': String(ti) }, [chip, rmBtn]));
         });
       }
       speakBtn.disabled = strip.length === 0;
       backBtn.disabled = strip.length === 0;
       clearBtn.disabled = strip.length === 0;
+      repeatBtn.disabled = recentMessages.length === 0;
+      if (recentMessages.length) repeatBtn.setAttribute('aria-label', 'Repeat last message: ' + recentMessages[0]);
+      else repeatBtn.setAttribute('aria-label', L.aac_repeat_last || 'Repeat last');
+      undoClearBtn.hidden = !(strip.length === 0 && lastClearedStrip.length > 0);
+      if (typeof paintScan === 'function' && scan && scan.active) paintScan();
     };
 
     // --- Voice & Accessibility Controls Bar ---
@@ -737,61 +974,124 @@
     };
 
     var gridButtons = [];
-    var currentRowCount = function () {
-      return Math.max(1, Math.ceil(gridButtons.length / cols));
+    var tabBtns = [];
+    var stripScanDefs = [
+      { el: speakBtn, label: L.aac_speak_sentence || 'Speak sentence', activate: speakSentence },
+      { el: repeatBtn, label: L.aac_repeat_last || 'Repeat last', activate: repeatLastMessage },
+      { el: backBtn, label: L.aac_backspace || 'Backspace', activate: backspaceStrip },
+      { el: clearBtn, label: L.aac_clear || 'Clear', activate: clearStrip },
+      { el: undoClearBtn, label: L.aac_undo_clear || 'Undo clear', activate: undoClearStrip },
+    ];
+    var buildScanRows = function () {
+      var rows = [];
+      var folder = folders[activeFolderIdx] || folders[0];
+      var tiles = Array.isArray(folder && folder.tiles) ? folder.tiles : [];
+      var tileRowCount = Math.ceil(gridButtons.length / cols);
+      for (var r = 0; r < tileRowCount; r++) {
+        var rItems = [];
+        var start = r * cols;
+        for (var c = 0; c < cols && start + c < gridButtons.length; c++) {
+          (function (idx) {
+            var t = tiles[idx];
+            rItems.push({
+              el: gridButtons[idx],
+              label: t ? t.label : ('Button ' + (idx + 1)),
+              activate: function () { if (t) activateTile(t, folder.kind); },
+            });
+          })(start + c);
+        }
+        if (rItems.length) rows.push({ kind: 'grid', label: 'Row ' + (r + 1), items: rItems });
+      }
+      var stripItems = stripScanDefs.filter(function (d) { return d.el && !d.el.hidden; });
+      if (stripItems.length) {
+        rows.push({ kind: 'strip', label: 'Sentence strip', items: stripItems });
+      }
+      if (tokenBoardOn && tokenSlotBtns.length) {
+        var tokItems = tokenSlotBtns.map(function (btn, ti) {
+          return {
+            el: btn,
+            label: 'Star ' + (ti + 1) + (tokenEarned[ti] ? ' (earned)' : ''),
+            activate: function () { toggleTokenSlot(ti); },
+          };
+        });
+        if (tokenResetBtn) {
+          tokItems.push({
+            el: tokenResetBtn,
+            label: L.aac_token_reset || 'Reset stars',
+            activate: resetTokenStrip,
+          });
+        }
+        rows.push({ kind: 'token', label: 'Token strip', items: tokItems });
+      }
+      if (folders.length >= 2 && tabBtns.length) {
+        var tabItems = tabBtns.map(function (tb, fi) {
+          return {
+            el: tb,
+            label: (folders[fi] && folders[fi].name) || ('Folder ' + (fi + 1)),
+            activate: function () { switchFolder(fi, false); },
+          };
+        });
+        rows.push({ kind: 'tabs', label: 'Folders', items: tabItems });
+      }
+      return rows;
     };
-    var rowIndices = function (r) {
-      var out = [];
-      var start = r * cols;
-      for (var c = 0; c < cols && start + c < gridButtons.length; c++) out.push(start + c);
-      return out;
+
+    var clearScanHighlights = function () {
+      gridButtons.forEach(function (b) { b.classList.remove('is-scan-row', 'is-scan-cell'); b.removeAttribute('data-scan-current'); });
+      stripScanDefs.forEach(function (d) { if (d.el) { d.el.classList.remove('is-scan-row', 'is-scan-cell'); d.el.removeAttribute('data-scan-current'); } });
+      tokenSlotBtns.forEach(function (b) { b.classList.remove('is-scan-row', 'is-scan-cell'); b.removeAttribute('data-scan-current'); });
+      if (tokenResetBtn) { tokenResetBtn.classList.remove('is-scan-row', 'is-scan-cell'); tokenResetBtn.removeAttribute('data-scan-current'); }
+      tabBtns.forEach(function (tb) { tb.classList.remove('is-scan-row', 'is-scan-cell'); tb.removeAttribute('data-scan-current'); });
     };
 
     var paintScan = function () {
-      gridButtons.forEach(function (b) {
-        b.classList.remove('is-scan-row', 'is-scan-cell');
-        b.removeAttribute('data-scan-current');
-      });
-      if (!scan.active || !gridButtons.length) return;
-      var indices = rowIndices(scan.rowIdx);
-      if (!indices.length) { scan.rowIdx = 0; indices = rowIndices(0); }
-      indices.forEach(function (idx) { gridButtons[idx].classList.add('is-scan-row'); });
+      clearScanHighlights();
+      if (!scan.active) return;
+      var rows = buildScanRows();
+      if (!rows.length) return;
+      if (scan.rowIdx >= rows.length) scan.rowIdx = 0;
+      var row = rows[scan.rowIdx];
+      row.items.forEach(function (it) { if (it.el) it.el.classList.add('is-scan-row'); });
       if (scan.phase === 'cell') {
-        var ci = Math.min(scan.colIdx, indices.length - 1);
-        var btn = gridButtons[indices[ci]];
-        if (btn) {
-          btn.classList.add('is-scan-cell');
-          btn.setAttribute('data-scan-current', 'cell');
+        var ci = Math.min(scan.colIdx, row.items.length - 1);
+        var target = row.items[ci];
+        if (target && target.el) {
+          target.el.classList.add('is-scan-cell');
+          target.el.setAttribute('data-scan-current', 'cell');
         }
-      } else if (indices.length) {
-        gridButtons[indices[0]].setAttribute('data-scan-current', 'row');
+      } else if (row.items.length && row.items[0].el) {
+        row.items[0].el.setAttribute('data-scan-current', 'row');
       }
     };
 
     var announceScanState = function () {
-      if (!scan.active || !gridButtons.length) return;
-      var folder = folders[activeFolderIdx] || folders[0];
-      var tiles = folder.tiles || [];
-      var indices = rowIndices(scan.rowIdx);
+      if (!scan.active) return;
+      var rows = buildScanRows();
+      if (!rows.length) return;
+      if (scan.rowIdx >= rows.length) scan.rowIdx = 0;
+      var row = rows[scan.rowIdx];
       if (scan.phase === 'row') {
-        var names = indices.map(function (i) { return tiles[i] ? tiles[i].label : ''; }).filter(Boolean).join(', ');
-        ctx.announce('Row ' + (scan.rowIdx + 1) + ': ' + names);
+        var names = row.items.map(function (it) { return it.label; }).filter(Boolean).join(', ');
+        ctx.announce(row.label + ': ' + names);
       } else {
-        var ci = Math.min(scan.colIdx, indices.length - 1);
-        var t = tiles[indices[ci]];
-        if (t) ctx.announce('Button: ' + t.label);
+        var ci = Math.min(scan.colIdx, row.items.length - 1);
+        var itemObj = row.items[ci];
+        if (itemObj) ctx.announce('Button: ' + itemObj.label);
       }
     };
 
     var scanAdvance = function () {
-      if (!scan.active || scan.paused || !gridButtons.length) return;
-      var rCount = currentRowCount();
+      if (!scan.active || scan.paused) return;
+      var rows = buildScanRows();
+      var rCount = rows.length;
+      if (!rCount) return;
       if (scan.phase === 'row') {
         scan.rowIdx = (scan.rowIdx + 1) % rCount;
       } else {
-        var indices = rowIndices(scan.rowIdx);
+        if (scan.rowIdx >= rCount) scan.rowIdx = 0;
+        var rowItems = rows[scan.rowIdx].items;
         scan.colIdx++;
-        if (scan.colIdx >= indices.length) {
+        if (scan.colIdx >= rowItems.length) {
           scan.colIdx = 0;
           scan.colPasses++;
           if (scan.mode === 'auto' && scan.colPasses >= 2) {
@@ -821,6 +1121,16 @@
         fringeTaps++;
         if (ctx.support) ctx.support('aac_fringe_tap');
       }
+      if (tokenBoardOn) {
+        var activeF = folders[activeFolderIdx] || folders[0];
+        var isRewardTile = (activeF && (activeF.id === 'token_choices' || /working\s+for/i.test(activeF.name || '')))
+          || /^i am working for\s+/i.test(String(tile.speak || ''));
+        if (isRewardTile && tile.label) {
+          tokenReward = String(tile.label).trim();
+          if (tokenRewardInput) tokenRewardInput.value = tokenReward;
+          if (countTokenEarned() === tokenTotal) paintTokenStrip(false, false);
+        }
+      }
       strip.push({
         id: tile.id,
         label: tile.label,
@@ -844,7 +1154,9 @@
     };
 
     var scanSelect = function () {
-      if (!scan.active || !gridButtons.length) return;
+      if (!scan.active) return;
+      var rows = buildScanRows();
+      if (!rows.length) return;
       if (scan.paused) {
         scan.paused = false;
         syncScanControls();
@@ -858,12 +1170,11 @@
         announceScanState();
         scheduleAutoScan();
       } else {
-        var indices = rowIndices(scan.rowIdx);
-        var ci = Math.min(scan.colIdx, indices.length - 1);
-        var idx = indices[ci];
-        var folder = folders[activeFolderIdx] || folders[0];
-        var tile = folder.tiles && folder.tiles[idx];
-        if (tile) activateTile(tile, folder.kind);
+        if (scan.rowIdx >= rows.length) scan.rowIdx = 0;
+        var row = rows[scan.rowIdx];
+        var ci = Math.min(scan.colIdx, row.items.length - 1);
+        var chosenItem = row.items[ci];
+        if (chosenItem && typeof chosenItem.activate === 'function') chosenItem.activate();
         scan.phase = 'row';
         scan.colIdx = 0;
         scan.colPasses = 0;
@@ -1042,6 +1353,23 @@
       text: L.aac_scan_next || 'Next (Switch 2)',
     });
 
+    var reflowBtn = cols >= 4 ? el('button', {
+      type: 'button',
+      class: 'aac-ctrl-btn',
+      'data-aac-reflow': '',
+      'aria-pressed': 'false',
+      on: {
+        click: function () {
+          mobileReflow = !mobileReflow;
+          reflowBtn.setAttribute('aria-pressed', mobileReflow ? 'true' : 'false');
+          reflowBtn.textContent = mobileReflow ? 'Small-screen reflow: On' : 'Small-screen reflow: Off';
+          gridWrap.classList.toggle('aac-mobile-reflow', mobileReflow);
+          ctx.announce(mobileReflow ? 'Small-screen grid reflow enabled.' : 'Fixed ' + cols + '-column motor plan locked.');
+        },
+      },
+      text: 'Small-screen reflow: Off',
+    }) : null;
+
     ctrlBar.appendChild(tapSpeakBtn);
     ctrlBar.appendChild(muteBtn);
     ctrlBar.appendChild(el('span', { class: 'aac-ctrl-grp' }, [
@@ -1057,13 +1385,13 @@
       el('label', { for: scanIntId, class: 'aac-ctrl-lbl', text: 'Pace' }),
       scanIntervalSel,
     ]));
+    if (reflowBtn) ctrlBar.appendChild(reflowBtn);
     ctrlBar.appendChild(scanSelectBtn);
     ctrlBar.appendChild(scanNextBtn);
     ctrlBar.appendChild(scanPauseBtn);
 
     // --- Core / Fringe Folder Tabs ---
     var tabList = el('div', { class: 'aac-tabs', role: 'tablist', 'aria-label': L.aac_folders_label || 'Word folders', 'data-aac-tabs': '' });
-    var tabBtns = [];
     var panelId = 'aac-panel-' + String(item.id || 'b').replace(/[^a-z0-9_-]+/gi, '_');
     var gridWrap = el('div', {
       id: panelId,
@@ -1227,6 +1555,7 @@
 
     root.appendChild(voiceBanner);
     root.appendChild(stripWrap);
+    if (tokenWrap) root.appendChild(tokenWrap);
     root.appendChild(ctrlBar);
     root.appendChild(scanStatusLine);
     root.appendChild(tabList);
@@ -1234,6 +1563,7 @@
     root.appendChild(sessionFooter);
 
     paintStrip();
+    paintTokenStrip(false, false);
     paintTabs();
     paintGrid();
     paintStats();
@@ -1266,7 +1596,10 @@
     '.aac-strip-empty{color:var(--muted);font-size:.95rem}',
     '.aac-strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '.aac-action-btn{min-height:44px;padding:8px 16px;font-weight:700}',
+    '.aac-chip-wrap{display:inline-flex;align-items:stretch;gap:2px}',
     '.aac-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);font-weight:700;font-size:1rem;cursor:pointer}',
+    '.aac-chip-rm{min-height:44px;min-width:34px;padding:4px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:1rem;cursor:pointer}',
+    '.aac-chip-rm:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '.aac-chip-sym{font-size:1.15rem;line-height:1}',
     '.aac-ctrl-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}',
     '.aac-ctrl-grp{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}',
@@ -1285,7 +1618,7 @@
     '.aac-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}',
     '.aac-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}',
     '.aac-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}',
-    '@media (max-width:600px){.aac-cols-5,.aac-cols-6{grid-template-columns:repeat(3,minmax(0,1fr))}.aac-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+    '@media (max-width:600px){.aac-grid{gap:5px}.aac-tile{min-height:60px;padding:6px 3px}.aac-tile-sym{font-size:1.35rem}.aac-tile-lbl{font-size:.82rem}.aac-tile-role{display:none}.aac-grid.aac-mobile-reflow.aac-cols-5,.aac-grid.aac-mobile-reflow.aac-cols-6{grid-template-columns:repeat(3,minmax(0,1fr))}.aac-grid.aac-mobile-reflow.aac-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '.aac-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:10px 6px;border-radius:14px;border:3px solid #444;border-top-width:7px;cursor:pointer;text-align:center;color:#111;background:#fff;font-weight:700;line-height:1.2}',
     '.aac-tile:focus-visible{outline:4px solid var(--focus);outline-offset:2px}',
     '.aac-tile-sym{font-size:1.75rem;line-height:1.1}',
@@ -1298,8 +1631,22 @@
     '.aac-cat-descriptor{background:#e2f0ff;border-color:#1a5a9e;color:#0b2c52}',
     '.aac-cat-social{background:#ffe6f0;border-color:#a82460;color:#4f0f2d}',
     '.aac-cat-question{background:#f1e6ff;border-color:#663a99;color:#2f174d}',
-    '.aac-tile.is-scan-row{box-shadow:0 0 0 4px #1d5fa7;border-style:solid}',
-    '.aac-tile.is-scan-cell{outline:5px solid #b83200;outline-offset:2px;box-shadow:0 0 0 6px #ffd400}',
+    '.aac-tile.is-scan-row,.aac-action-btn.is-scan-row,.aac-tab.is-scan-row,.aac-token-slot.is-scan-row,.aac-token-reset.is-scan-row{box-shadow:0 0 0 4px #1d5fa7;border-style:solid}',
+    '.aac-tile.is-scan-cell,.aac-action-btn.is-scan-cell,.aac-tab.is-scan-cell,.aac-token-slot.is-scan-cell,.aac-token-reset.is-scan-cell{outline:5px solid #b83200;outline-offset:2px;box-shadow:0 0 0 6px #ffd400}',
+    '.aac-token-strip{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--card);display:grid;gap:10px}',
+    '.aac-token-strip.is-complete{border-color:var(--ok);background:var(--ok-bg)}',
+    '.aac-token-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.aac-token-prompt{font-weight:800;font-size:1rem;color:var(--ink)}',
+    '.aac-token-reward-input{flex:1 1 180px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700}',
+    '.aac-token-reward-input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.aac-token-count{font-weight:800;font-size:.92rem;padding:5px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}',
+    '.aac-token-slots{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}',
+    '.aac-token-slot{flex:1 1 64px;min-width:52px;min-height:56px;padding:8px 6px;border-radius:12px;border:2.5px dashed var(--line);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;cursor:pointer}',
+    '.aac-token-slot.is-earned{border-style:solid;border-color:#9e6c00;background:#fff8c7;color:#3d2800}',
+    '.aac-token-slot:focus-visible{outline:4px solid var(--focus);outline-offset:2px}',
+    '.aac-token-star{font-size:1.7rem;line-height:1}',
+    '.aac-token-num{font-size:.76rem;line-height:1.1}',
+    '.aac-token-status{margin:0;font-weight:700;font-size:.94rem;color:var(--ink)}',
     '.aac-session-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}',
     '.aac-stats{margin:0;color:var(--muted);font-size:.9rem}',
     '.aac-footer-actions{display:flex;flex-wrap:wrap;gap:8px}',
@@ -1311,10 +1658,11 @@
     '[data-lt-colors="1"] .aac-cat-social,[data-lt-colors="3"] .aac-cat-social{border-color:#ff85bc}',
     '[data-lt-colors="1"] .aac-cat-question,[data-lt-colors="3"] .aac-cat-question{border-color:#c79bff}',
     '[data-lt-colors="1"] .aac-chip,[data-lt-colors="3"] .aac-chip{background:#111;color:#fff}',
-    '@media (prefers-color-scheme:dark){:root:not([data-lt-colors]) .aac-tile,:root:not([data-lt-colors]) .aac-chip{background:#141824;color:#eef1f8}:root:not([data-lt-colors]) .aac-cat-pronoun{border-color:#ffd84d}:root:not([data-lt-colors]) .aac-cat-verb{border-color:#5ae38a}:root:not([data-lt-colors]) .aac-cat-noun{border-color:#ff9e4a}:root:not([data-lt-colors]) .aac-cat-descriptor{border-color:#78b7ff}:root:not([data-lt-colors]) .aac-cat-social{border-color:#ff85bc}:root:not([data-lt-colors]) .aac-cat-question{border-color:#c79bff}}',
-    '@media (forced-colors: active){.aac-tile,.aac-chip,.aac-tab,.aac-ctrl-btn{forced-color-adjust:none;border:2px solid ButtonText;background:ButtonFace;color:ButtonText}.aac-tab.is-active{background:Highlight;color:HighlightText;border:2px solid Highlight}.aac-tile.is-scan-row{border:4px solid Highlight}.aac-tile.is-scan-cell{background:Highlight;color:HighlightText;outline:4px solid Highlight;outline-offset:2px}}',
-    '@media (prefers-reduced-motion: reduce){.aac-tile,.aac-tab,.aac-chip{transition:none}}',
-    '@media print{.lt-bar,#lt-panel,.aac-strip-wrap,.aac-tabs,.aac-ctrl-bar,.aac-scan-status,.aac-session-footer,.aac-strip-actions,.aac-banner,.progress{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0}.aac-grid{gap:6px}.aac-tile{min-height:76px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}',
+    '[data-lt-colors="1"] .aac-token-slot.is-earned,[data-lt-colors="3"] .aac-token-slot.is-earned{background:#2c2400;color:#ffd84d;border-color:#ffd84d}',
+    '@media (prefers-color-scheme:dark){:root:not([data-lt-colors]) .aac-tile,:root:not([data-lt-colors]) .aac-chip{background:#141824;color:#eef1f8}:root:not([data-lt-colors]) .aac-cat-pronoun{border-color:#ffd84d}:root:not([data-lt-colors]) .aac-cat-verb{border-color:#5ae38a}:root:not([data-lt-colors]) .aac-cat-noun{border-color:#ff9e4a}:root:not([data-lt-colors]) .aac-cat-descriptor{border-color:#78b7ff}:root:not([data-lt-colors]) .aac-cat-social{border-color:#ff85bc}:root:not([data-lt-colors]) .aac-cat-question{border-color:#c79bff}:root:not([data-lt-colors]) .aac-token-slot.is-earned{background:#2c2400;color:#ffd84d;border-color:#ffd84d}}',
+    '@media (forced-colors: active){.aac-tile,.aac-chip,.aac-chip-rm,.aac-tab,.aac-ctrl-btn,.aac-token-slot{forced-color-adjust:none;border:2px solid ButtonText;background:ButtonFace;color:ButtonText}.aac-tab.is-active,.aac-token-slot.is-earned{background:Highlight;color:HighlightText;border:2px solid Highlight}.aac-tile.is-scan-row,.aac-action-btn.is-scan-row,.aac-tab.is-scan-row,.aac-token-slot.is-scan-row,.aac-token-reset.is-scan-row{border:4px solid Highlight}.aac-tile.is-scan-cell,.aac-action-btn.is-scan-cell,.aac-tab.is-scan-cell,.aac-token-slot.is-scan-cell,.aac-token-reset.is-scan-cell{background:Highlight;color:HighlightText;outline:4px solid Highlight;outline-offset:2px}}',
+    '@media (prefers-reduced-motion: reduce){.aac-tile,.aac-tab,.aac-chip,.aac-token-slot{transition:none}}',
+    '@media print{.lt-bar,#lt-panel,.aac-strip-wrap,.aac-tabs,.aac-ctrl-bar,.aac-scan-status,.aac-session-footer,.aac-strip-actions,.aac-banner,.aac-token-reset,.aac-token-status,.progress{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0}.aac-token-strip{border:2px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}.aac-token-slot{border:2px solid #000000;background:#ffffff;color:#000000}.aac-grid{gap:6px}.aac-tile{min-height:76px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}',
   ].join('\n');
 
   var ADAPTERS = {
@@ -1425,6 +1773,11 @@
     var defaultScanMs = Math.max(600, Math.min(5000, Number(o.defaultScanMs) || 1500));
     var defaultRate = Number(o.defaultRate) > 0 ? Math.max(0.5, Math.min(1.5, Number(o.defaultRate))) : 1;
 
+    var tokenBoard = !!(o.tokenBoard || str(o.starterId).trim() === 'qb_token_economy');
+    var tokenTotal = Math.max(2, Math.min(10, Math.floor(Number(o.tokenTotal) || 5)));
+    var tokenPrompt = str(o.tokenPrompt).trim().slice(0, 120) || 'I am working for...';
+    var tokenReward = str(o.tokenReward).trim().slice(0, 60);
+
     var boardItem = {
       id: 'aac-board-1',
       word: title,
@@ -1437,8 +1790,23 @@
       defaultRate: defaultRate,
       folders: folders,
     };
+    if (tokenBoard) {
+      boardItem.tokenBoard = true;
+      boardItem.tokenTotal = tokenTotal;
+      boardItem.tokenPrompt = tokenPrompt;
+      if (tokenReward) boardItem.tokenReward = tokenReward;
+    }
 
-    var contentSig = fnv1a(JSON.stringify({ title: title, gridLayout: gridLayout, lang: lang, folders: folders }));
+    var contentSig = fnv1a(JSON.stringify({
+      title: title,
+      gridLayout: gridLayout,
+      lang: lang,
+      folders: folders,
+      tokenBoard: tokenBoard,
+      tokenTotal: tokenBoard ? tokenTotal : 0,
+      tokenPrompt: tokenBoard ? tokenPrompt : '',
+      tokenReward: tokenBoard ? tokenReward : '',
+    }));
     var lessonId = 'aac-' + slug(title) + '-' + contentSig.slice(0, 6);
     var revision = 'aac-v1-' + contentSig;
 
@@ -1511,6 +1879,10 @@
       defaultScanMode: defaultScanMode,
       defaultScanMs: defaultScanMs,
       defaultRate: defaultRate,
+      tokenBoard: tokenBoard,
+      tokenTotal: tokenBoard ? tokenTotal : undefined,
+      tokenPrompt: tokenBoard ? tokenPrompt : undefined,
+      tokenReward: tokenBoard && tokenReward ? tokenReward : undefined,
       folderCount: folders.length,
       tileCount: totalTiles,
       homeLanguages: homeLanguages || [],
@@ -1585,6 +1957,10 @@
       defaultScanMode: item.defaultScanMode === 'two_switch' ? 'two_switch' : 'auto',
       defaultScanMs: Number(item.defaultScanMs) || 1500,
       defaultRate: Number(item.defaultRate) || 1,
+      tokenBoard: item.tokenBoard === true || (aacMeta && aacMeta.tokenBoard === true) || (aacMeta && str(aacMeta.starterId) === 'qb_token_economy'),
+      tokenTotal: Math.max(2, Math.min(10, Math.floor(Number(item.tokenTotal != null ? item.tokenTotal : (aacMeta && aacMeta.tokenTotal)) || 5))),
+      tokenPrompt: str(item.tokenPrompt || (aacMeta && aacMeta.tokenPrompt) || 'I am working for...').trim().slice(0, 120) || 'I am working for...',
+      tokenReward: str(item.tokenReward || (aacMeta && aacMeta.tokenReward) || '').trim().slice(0, 60),
       folders: folders,
       images: isObj(lesson.images) ? Object.assign({}, lesson.images) : {},
       audio: isObj(lesson.audio) ? Object.assign({}, lesson.audio) : {},

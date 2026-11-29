@@ -15,6 +15,9 @@
   'use strict';
 
   var STORE_KEY = 'alloflow-packets-maker/1';
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var NWF_STARTER_CVC_WORDS = ['cat', 'map', 'bed', 'pig', 'dog', 'sun', 'hat', 'net', 'red', 'top'];
   var SOUND_CACHE = 'alloflow-packets-sounds-v1';
   var TRY_PAGE = 'packets-try.html';
   // Sizes in bytes as the files are on the site. tests/packets_site_pages.test.js compares them with the
@@ -200,7 +203,103 @@
       // 2026-11-18 (owner): mix: with two or more activities, they take turns in a mixed order (on unless turned off).
       // questionOrder: the teacher's own order ('activity|word' keys, step 3), or null. mixSeed: another mix ("Mix
       // again"), or null for the version's own. Neither of the last two is kept between visits.
-      mix: true, questionOrder: null, mixSeed: null };
+      mix: true, questionOrder: null, mixSeed: null,
+      helpMode: 'standard', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, phase: '',
+      stationMode: false, homeLanguages: [] };
+  }
+  function currentHelpPlan() {
+    if (!state || !state.helpMode || state.helpMode === 'standard') return null;
+    var ladder = state.helpShort ? 'short' : 'full';
+    if (state.helpMode === 'practice') return { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladder };
+    if (state.helpMode === 'dynamic') return { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: ladder };
+    if (state.helpMode === 'check') return { mode: 'check', before: false, afterMiss: false, afterItem: false, ladder: 'none' };
+    if (state.helpMode === 'custom') return { mode: 'custom', before: !!state.helpBefore, afterMiss: !!state.helpAfterMiss, afterItem: !!state.helpAfterItem, ladder: state.helpAfterMiss ? ladder : 'none' };
+    return null;
+  }
+  function syncHelpUi() {
+    if (!state) return;
+    var mode = state.helpMode || 'standard';
+    syncRadios('help-mode', mode);
+    if ($('f-help-before')) $('f-help-before').checked = !!state.helpBefore;
+    if ($('f-help-after-miss')) $('f-help-after-miss').checked = state.helpAfterMiss !== false;
+    if ($('f-help-after-item')) $('f-help-after-item').checked = state.helpAfterItem !== false;
+    if ($('f-help-short')) $('f-help-short').checked = !!state.helpShort;
+    if ($('f-phase') && $('f-phase').value !== String(state.phase || '')) $('f-phase').value = String(state.phase || '');
+    show('help-custom-box', mode === 'custom');
+    show('help-ladder-length-box', mode === 'practice' || mode === 'dynamic' || (mode === 'custom' && state.helpAfterMiss !== false));
+    show('make-second-form', mode === 'check');
+  }
+  function cleanHomeLanguages(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (c) {
+      var code = String(c || '').trim().toLowerCase();
+      if (/^[a-z]{2,8}$/.test(code) && out.indexOf(code) < 0) out.push(code);
+    });
+    return out;
+  }
+  var FALLBACK_BI_LANGS = [
+    { code: 'es', label: 'Spanish (Espa\u00f1ol)' },
+    { code: 'fr', label: 'French (Fran\u00e7ais)' },
+    { code: 'zh', label: 'Chinese (\u4e2d\u6587)' },
+    { code: 'ar', label: 'Arabic (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)' },
+    { code: 'vi', label: 'Vietnamese (Ti\u1ebfng Vi\u1ec7t)' },
+    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' }
+  ];
+  function syncStationBilingualUi() {
+    var box = $('f-station-mode');
+    if (box) {
+      box.checked = !!(state && state.stationMode);
+      if (box.parentNode) box.parentNode.classList.toggle('is-on', box.checked);
+    }
+    var host = $('bilingual-langs');
+    if (!host) return;
+    var selected = cleanHomeLanguages(state && state.homeLanguages);
+    Array.prototype.forEach.call(host.querySelectorAll('input[type="checkbox"]'), function (cb) {
+      cb.checked = selected.indexOf(String(cb.value || '').toLowerCase()) >= 0;
+      if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
+    });
+  }
+  function mountStationBilingualUi() {
+    var host = $('bilingual-langs');
+    if (!host) return;
+    host.textContent = '';
+    var onBiChange = function (langs) {
+      state.homeLanguages = cleanHomeLanguages(langs);
+      remember();
+      if (step === 3) makeSoon(0);
+    };
+    var sb = window.AlloPacketStationBilingual;
+    if (sb && typeof sb.createBilingualPickerControl === 'function') {
+      var picker = sb.createBilingualPickerControl(doc, {
+        selected: cleanHomeLanguages(state && state.homeLanguages),
+        onChange: onBiChange
+      });
+      host.appendChild(picker && picker.node ? picker.node : picker);
+    } else {
+      var fs = el('fieldset', 'block');
+      fs.appendChild(el('legend', '', 'Optional home-language bridge (curated offline directions)'));
+      var row = el('div', 'radios');
+      FALLBACK_BI_LANGS.forEach(function (lang) {
+        var lbl = el('label', 'radio');
+        var cb = doc.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = lang.code;
+        cb.checked = state && Array.isArray(state.homeLanguages) && state.homeLanguages.indexOf(lang.code) >= 0;
+        cb.addEventListener('change', function () {
+          var chosen = [];
+          Array.prototype.forEach.call(row.querySelectorAll('input[type="checkbox"]'), function (c) {
+            if (c.checked) chosen.push(c.value);
+          });
+          onBiChange(chosen);
+        });
+        lbl.appendChild(cb);
+        lbl.appendChild(doc.createTextNode(' ' + lang.label));
+        row.appendChild(lbl);
+      });
+      fs.appendChild(row);
+      host.appendChild(fs);
+    }
+    syncStationBilingualUi();
   }
   function validShape(code) { return SHAPES.some(function (row) { return row[0] === code; }); }
   function cleanShapes(list) {
@@ -254,6 +353,9 @@
       if (shapesNow.length >= 2) payload.shapes = shapesNow;
       if (state.multiStage) { payload.multiStage = true; payload.stages = stagesNow; }
       if (state.showLetters) payload.showLetters = true;
+      if (state.stationMode) payload.stationMode = true;
+      var homeLangs = cleanHomeLanguages(state.homeLanguages);
+      if (homeLangs.length) payload.homeLanguages = homeLangs;
       window.localStorage.setItem(STORE_KEY, JSON.stringify(payload));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
@@ -261,10 +363,31 @@
   function titleForHandoff() {
     try { return String(titleNow()).slice(0, 80); } catch (_) { return ''; }
   }
+  function readSharedUdlBilingualLang() {
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(SHARED_UDL_KEY);
+      if (!raw) return '';
+      var parsed = JSON.parse(raw, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return '';
+      var rawLang = parsed.bilingualLang != null ? parsed.bilingualLang
+        : (Array.isArray(parsed.homeLanguages) && parsed.homeLanguages.length ? parsed.homeLanguages[0] : '');
+      var code = String(rawLang || '').trim().toLowerCase().slice(0, 8);
+      if (code.indexOf('-') > 0) code = code.split('-')[0];
+      return SHARED_BI_LANGS.indexOf(code) >= 0 ? code : '';
+    } catch (_) {
+      return '';
+    }
+  }
   function recall() {
     var fresh = defaults(), saved = null;
     try { saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { saved = null; }
-    if (!saved || saved.v !== 1) return fresh;
+    if (!saved || saved.v !== 1) {
+      var sharedLang = readSharedUdlBilingualLang();
+      if (sharedLang) fresh.homeLanguages = [sharedLang];
+      return fresh;
+    }
     if (Array.isArray(saved.activities)) fresh.activities = order.filter(function (id) { return saved.activities.indexOf(id) >= 0; });
     if (saved.mode === 'own' || saved.mode === 'pick') fresh.mode = saved.mode;
     if (typeof saved.sound === 'string' && Array.prototype.some.call($('f-sound').options, function (option) { return option.value === saved.sound; })) fresh.sound = saved.sound;
@@ -295,6 +418,8 @@
     if (saved.showLetters === true) fresh.showLetters = true;
     if (saved.directionsOnce === true) fresh.directionsOnce = true;
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
+    if (saved.stationMode === true) fresh.stationMode = true;
+    if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
     if (saved.mix === false) fresh.mix = false;
     if (Array.isArray(saved.chosen)) fresh.chosen = saved.chosen.filter(function (word, i, all) { return typeof word === 'string' && /^[a-z]+$/.test(word) && word.length >= 2 && word.length <= maxLetters() && all.indexOf(word) === i; }).slice(0, MAX_WORDS);
     return fresh;
@@ -1199,6 +1324,8 @@
         tag.setAttribute('data-group', picked.labels[word]);
         item.appendChild(tag);
       }
+      var chipWarn = makeHomographBadge(word);
+      if (chipWarn) item.appendChild(chipWarn);
       // "Edit this word": one panel under the list, for one word at a time. Without the panel script, no button.
       if (wordPanel) {
         var edit = el('button', 'chip-edit', String.fromCharCode(0x270E));
@@ -1334,6 +1461,10 @@
       var item = el('li', row.ok ? 'is-ok' : 'is-out');
       item.appendChild(el('span', 'w', row.word));
       item.appendChild(el('span', 's', row.says));
+      if (row.ok) {
+        var ownWarn = makeHomographBadge(row.word);
+        if (ownWarn) item.appendChild(ownWarn);
+      }
       if (row.edit && wordPanel) {
         var open = !!ownOpen[row.word];
         var cell = el('span', 'e');
@@ -1344,12 +1475,19 @@
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         toggle.addEventListener('click', function () { toggleOwn(row.word); });
         cell.appendChild(toggle);
+        if (row.ok) {
+          cell.appendChild(makeSketchButton(row.word));
+        }
         item.appendChild(cell);
         var spot = el('div', 'word-edit');
         spot.id = 'edit-own-' + row.word;
         spot.hidden = !open;
         if (open) spot.appendChild(ownOpen[row.word].root);
         item.appendChild(spot);
+      } else if (row.ok) {
+        var sketchCell = el('span', 'e');
+        sketchCell.appendChild(makeSketchButton(row.word));
+        item.appendChild(sketchCell);
       }
       list.appendChild(item);
     });
@@ -1976,6 +2114,46 @@
       return getWordSounds([word], function () {}).then(function (clips) { return clips[word] || null; });
     });
   }
+  function phonemeClip(label, saying) {
+    var clean = String(label || '').trim().toLowerCase();
+    if (!clean) return Promise.resolve(null);
+    var toUri = function (entry) {
+      if (!entry) return null;
+      if (typeof entry === 'string') return entry.slice(0, 11).toLowerCase() === 'data:audio/' ? entry : null;
+      if (typeof entry === 'object' && typeof entry.base64 === 'string' && entry.base64) {
+        if (typeof entry.mime === 'string') return 'data:' + entry.mime.trim().toLowerCase() + ';base64,' + entry.base64.replace(/\s+/g, '');
+        if (builder && typeof builder.pcmToWavUri === 'function') {
+          try { return builder.pcmToWavUri(entry.base64, entry.sampleRate); } catch (_) { return null; }
+        }
+      }
+      return null;
+    };
+    var checkVoicePack = function () {
+      try {
+        var vp = window.__alloVoicePackPhonemes;
+        if (vp && Object.prototype.hasOwnProperty.call(vp, clean) && vp[clean]) return toUri(vp[clean]);
+      } catch (_) {}
+      return null;
+    };
+    var ownVp = checkVoicePack();
+    if (ownVp) return Promise.resolve(ownVp);
+    if (!sounds && !soundsSaved && typeof saying === 'function') saying(String(Math.round(SOUND_BYTES / 1e6)));
+    return getSounds(function () {}).then(function (banks) {
+      var cands = (clean === 'y' ? ['y'] : []).concat(typeof core.phonemeBankCandidates === 'function' ? core.phonemeBankCandidates(clean) : [clean]);
+      var pools = [banks && banks.phonemes, banks && banks.gapFill && banks.gapFill.phonemes];
+      for (var p = 0; p < pools.length; p++) {
+        var pool = pools[p];
+        if (!pool || typeof pool !== 'object') continue;
+        for (var i = 0; i < cands.length; i++) {
+          if (Object.prototype.hasOwnProperty.call(pool, cands[i]) && pool[cands[i]]) {
+            var uri = toUri(pool[cands[i]]);
+            if (uri) return uri;
+          }
+        }
+      }
+      return null;
+    }, function () { return null; });
+  }
   // What the builder is handed for these words: the store's entries, read now, in the store's own shape.
   // The builder checks every part again (word_sounds_packet_builder.js, readOwn).
   // A part the store does not have may come from a file opened with "Open a file I made" (fromFile).
@@ -2005,7 +2183,7 @@
   var lastLesson = null, lastManifest = null;
   // Step 3 item-level review & editing: keeps the unmodified built lesson and applies teacher edits on top.
   var baseLesson = null, baseResult = null;
-  var itemEdits = { sectionOrder: [], omitted: Object.create(null), distractorEdits: Object.create(null) };
+  var itemEdits = { sectionOrder: [], omitted: Object.create(null), distractorEdits: Object.create(null), removedChoices: Object.create(null), addedChoices: Object.create(null) };
 
   function openCache() {
     try {
@@ -2480,6 +2658,781 @@
         show('find-missing-pictures-row', false);
       }
     }
+    drawPictureRows(words);
+  }
+  // Homograph warning badges + inline Word Sounds picture controls + offline Draw / Crop studio.
+  var HOMOGRAPH_NOTE = 'This word has more than one meaning \u2014 double-check the picture or replace it.';
+  var SKETCH_FALLBACK_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  var SKETCH_SWATCHES = [
+    { name: 'Black', hex: '#111111' },
+    { name: 'Navy', hex: '#1d4ed8' },
+    { name: 'Red', hex: '#b91c1c' },
+    { name: 'Green', hex: '#15803d' }
+  ];
+  var SKETCH_BRUSHES = [
+    { name: 'Thin', size: 4 },
+    { name: 'Medium', size: 8 },
+    { name: 'Thick', size: 16 }
+  ];
+  var wsCustomPicInput = null, wsPendingPicWord = '', wsActiveSketchClose = null;
+  function isHomographAutoPicture(word) {
+    if (!word) return false;
+    if (noPicture(word) || ownPicture(word) || myPictured[word]) return false;
+    if (!indexHasPicture(word)) return false;
+    var hit = matcherMatch(word) || matcherProbe(word);
+    if (hit && hit.homograph) return true;
+    var m = getMatcher();
+    if (m && typeof m.isHomograph === 'function') {
+      try { if (m.isHomograph(word)) return true; } catch (_) {}
+    }
+    return false;
+  }
+  function makeHomographBadge(word) {
+    if (!isHomographAutoPicture(word)) return null;
+    var badge = el('span', 'chip-tag');
+    badge.setAttribute('data-homograph-warn', 'true');
+    badge.setAttribute('data-homograph-word', word);
+    badge.title = HOMOGRAPH_NOTE;
+    badge.appendChild(doc.createTextNode('Multiple meanings'));
+    badge.appendChild(el('span', 'sr-only', ' \u2014 ' + HOMOGRAPH_NOTE));
+    badge.style.backgroundColor = '#fef3c7';
+    badge.style.borderColor = '#b45309';
+    badge.style.color = '#78350f';
+    return badge;
+  }
+  function makeSketchButton(word) {
+    var btn = el('button', 'btn btn-small', 'Draw / Crop');
+    btn.type = 'button';
+    btn.setAttribute('data-pic-sketch', 'true');
+    btn.setAttribute('data-pic-sketch-word', word);
+    btn.setAttribute('aria-label', 'Draw or crop picture for ' + word);
+    btn.addEventListener('click', function () {
+      var entry = mineOf(word);
+      var currentUri = entry && entry.picture && !entry.picture.none && typeof entry.picture.dataUri === 'string' ? entry.picture.dataUri : '';
+      openPictureSketchModal(word, currentUri, btn);
+    });
+    return btn;
+  }
+  function persistWordPicturePatch(word, patch) {
+    if (!myWords) return Promise.resolve(null);
+    try {
+      if (typeof myWords.put === 'function') {
+        return Promise.resolve(myWords.put(word, { picture: patch })).then(function (res) { return res; }, function () { return null; });
+      }
+      if (typeof myWords.save === 'function') {
+        return Promise.resolve(myWords.save({ word: word, picture: patch })).then(function (res) { return res; }, function () { return null; });
+      }
+      if (typeof myWords.putMedia === 'function') {
+        return Promise.resolve(myWords.putMedia(word, { picture: patch })).then(function (res) { return res; }, function () { return null; });
+      }
+    } catch (_) {}
+    return Promise.resolve(null);
+  }
+  function saveWordCustomPicture(word, dataUri, noteText) {
+    var safe = normalizeDraftPictureUri(dataUri);
+    if (!safe) {
+      setText('ws-pic-said', 'Could not use that image. Choose a PNG, JPEG, GIF, WebP or SVG file.');
+      return Promise.resolve(false);
+    }
+    var picObj = { dataUri: safe, credit: { own: true } };
+    delete myNoPicture[word];
+    delete previewNoPicture[word];
+    myPictured[word] = true;
+    mine[word] = Object.assign({}, mine[word] || { word: word }, { picture: picObj });
+    fromFile[word] = Object.assign({}, fromFile[word] || {}, { picture: picObj });
+    return persistWordPicturePatch(word, picObj).then(function () {
+      setText('ws-pic-said', noteText || ('Saved picture for ' + word + '.'));
+      mineChanged();
+      if (step === 3) makeSoon(60);
+      return true;
+    });
+  }
+  function removeWordPicture(word) {
+    var hadOwn = ownPicture(word);
+    if (hadOwn) {
+      delete myPictured[word];
+      if (mine[word]) delete mine[word].picture;
+      if (fromFile[word]) delete fromFile[word].picture;
+      return persistWordPicturePatch(word, null).then(function () {
+        setText('ws-pic-said', 'Removed your picture for ' + word + '.');
+        mineChanged();
+        if (step === 3) makeSoon(60);
+      });
+    }
+    delete myPictured[word];
+    myNoPicture[word] = true;
+    previewNoPicture[word] = true;
+    mine[word] = Object.assign({}, mine[word] || { word: word }, { picture: { none: true } });
+    if (fromFile[word]) delete fromFile[word].picture;
+    return persistWordPicturePatch(word, { none: true }).then(function () {
+      setText('ws-pic-said', 'Removed picture for ' + word + '.');
+      mineChanged();
+      if (step === 3) makeSoon(60);
+    });
+  }
+  function restoreWordPicture(word) {
+    delete myNoPicture[word];
+    delete previewNoPicture[word];
+    if (mine[word] && mine[word].picture && mine[word].picture.none) delete mine[word].picture;
+    if (fromFile[word] && fromFile[word].picture && fromFile[word].picture.none) delete fromFile[word].picture;
+    return persistWordPicturePatch(word, null).then(function () {
+      setText('ws-pic-said', 'Restored picture for ' + word + '.');
+      mineChanged();
+      if (step === 3) makeSoon(60);
+    });
+  }
+  function triggerWordPictureUpload(word) {
+    wsPendingPicWord = word;
+    if (!wsCustomPicInput) {
+      wsCustomPicInput = doc.createElement('input');
+      wsCustomPicInput.type = 'file';
+      wsCustomPicInput.accept = 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml';
+      wsCustomPicInput.hidden = true;
+      wsCustomPicInput.setAttribute('aria-label', 'Choose a picture from this device');
+      wsCustomPicInput.setAttribute('data-ws-pic-file', 'true');
+      wsCustomPicInput.addEventListener('change', function () {
+        var file = this.files && this.files[0];
+        var target = wsPendingPicWord;
+        wsPendingPicWord = '';
+        this.value = '';
+        if (!file || !target) return;
+        var fallbackRead = function () {
+          if (file.size > 300 * 1024) {
+            setText('ws-pic-said', 'That picture is too large. Choose a smaller picture.');
+            return;
+          }
+          if (typeof FileReader !== 'function') {
+            setText('ws-pic-said', 'This browser cannot read local image files.');
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () { saveWordCustomPicture(target, String(reader.result || ''), 'Added picture for ' + target + '.'); };
+          reader.onerror = function () { setText('ws-pic-said', 'This browser could not read that image.'); };
+          reader.readAsDataURL(file);
+        };
+        if (myWords && typeof myWords.resizeToDataUri === 'function' && typeof file.slice === 'function') {
+          myWords.resizeToDataUri(file).then(function (uri) {
+            saveWordCustomPicture(target, uri, 'Added picture for ' + target + '.');
+          }, function (err) {
+            if (err && (err.code === 'not_a_picture' || err.code === 'picture_too_big')) {
+              setText('ws-pic-said', String((err && err.message) || 'Could not use that image.'));
+            } else {
+              fallbackRead();
+            }
+          });
+        } else {
+          fallbackRead();
+        }
+      });
+      if (doc.body) doc.body.appendChild(wsCustomPicInput);
+    }
+    wsCustomPicInput.value = '';
+    wsCustomPicInput.click();
+  }
+  function exportSketchCanvasPng(canvas) {
+    var uri = '';
+    try {
+      if (canvas && typeof canvas.toDataURL === 'function') uri = String(canvas.toDataURL('image/png') || '');
+    } catch (_) { uri = ''; }
+    if (!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/i.test(uri)) return SKETCH_FALLBACK_PNG;
+    if (uri.length > 260000) {
+      try {
+        var small = doc.createElement('canvas');
+        small.width = 256;
+        small.height = 256;
+        var sctx = small.getContext && small.getContext('2d');
+        if (sctx) {
+          sctx.fillStyle = '#ffffff';
+          sctx.fillRect(0, 0, 256, 256);
+          sctx.drawImage(canvas, 0, 0, 256, 256);
+          var smaller = String(small.toDataURL('image/png') || '');
+          if (/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/i.test(smaller)) uri = smaller;
+        }
+      } catch (_) {}
+    }
+    return uri;
+  }
+  function openPictureSketchModal(word, initialDataUri, triggerEl) {
+    if (typeof wsActiveSketchClose === 'function') wsActiveSketchClose(false);
+    var returnFocus = triggerEl || doc.activeElement;
+    var backdrop = el('div', '');
+    backdrop.setAttribute('data-pic-sketch-backdrop', 'true');
+    backdrop.style.position = 'fixed';
+    backdrop.style.inset = '0';
+    backdrop.style.zIndex = '1000';
+    backdrop.style.backgroundColor = 'rgba(15, 23, 42, 0.58)';
+    backdrop.style.display = 'flex';
+    backdrop.style.alignItems = 'center';
+    backdrop.style.justifyContent = 'center';
+    backdrop.style.padding = '1rem';
+    backdrop.style.overflowY = 'auto';
+
+    var dialog = el('div', 'sheet');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'ws-sketch-title');
+    dialog.setAttribute('data-pic-sketch-modal', 'true');
+    dialog.setAttribute('data-sketch-word', word);
+    dialog.style.width = 'min(34rem, 100%)';
+    dialog.style.maxHeight = '92vh';
+    dialog.style.overflowY = 'auto';
+    dialog.style.margin = '0';
+    dialog.style.padding = '1.1rem';
+    dialog.style.backgroundColor = 'var(--surface, #ffffff)';
+    dialog.style.color = 'var(--ink, #0f172a)';
+    dialog.style.borderRadius = '12px';
+    dialog.style.border = '1px solid var(--line-strong, #64748b)';
+
+    var head = el('div', 'row');
+    head.style.display = 'flex';
+    head.style.alignItems = 'center';
+    head.style.justifyContent = 'space-between';
+    head.style.gap = '0.5rem';
+    var title = el('h2', '', 'Draw or crop picture: ' + word);
+    title.id = 'ws-sketch-title';
+    title.tabIndex = -1;
+    title.style.fontSize = '1.15rem';
+    title.style.margin = '0';
+    var closeBtn = el('button', 'btn btn-small', 'Close');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('data-sketch-close', 'true');
+    closeBtn.setAttribute('aria-label', 'Close picture studio');
+    head.appendChild(title);
+    head.appendChild(closeBtn);
+    dialog.appendChild(head);
+
+    var tabs = el('div', 'row');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Picture studio mode');
+    tabs.style.display = 'flex';
+    tabs.style.gap = '0.45rem';
+    tabs.style.marginTop = '0.75rem';
+    var drawTab = el('button', 'btn btn-small', 'Draw');
+    drawTab.type = 'button';
+    drawTab.id = 'ws-sketch-tab-draw';
+    drawTab.setAttribute('role', 'tab');
+    drawTab.setAttribute('aria-selected', 'true');
+    drawTab.setAttribute('aria-controls', 'ws-sketch-panel-draw');
+    drawTab.setAttribute('data-sketch-tab', 'draw');
+    var cropTab = el('button', 'btn btn-small', 'Crop / Frame');
+    cropTab.type = 'button';
+    cropTab.id = 'ws-sketch-tab-crop';
+    cropTab.setAttribute('role', 'tab');
+    cropTab.setAttribute('aria-selected', 'false');
+    cropTab.setAttribute('aria-controls', 'ws-sketch-panel-crop');
+    cropTab.setAttribute('data-sketch-tab', 'crop');
+    tabs.appendChild(drawTab);
+    tabs.appendChild(cropTab);
+    dialog.appendChild(tabs);
+
+    var statusEl = el('p', 'hint', '');
+    statusEl.setAttribute('role', 'status');
+    statusEl.setAttribute('data-sketch-status', 'true');
+    statusEl.style.marginTop = '0.5rem';
+    statusEl.style.minHeight = '1.25rem';
+    dialog.appendChild(statusEl);
+
+    // Draw tab panel
+    var drawPanel = el('div', '');
+    drawPanel.id = 'ws-sketch-panel-draw';
+    drawPanel.setAttribute('role', 'tabpanel');
+    drawPanel.setAttribute('aria-labelledby', 'ws-sketch-tab-draw');
+    drawPanel.setAttribute('data-sketch-panel', 'draw');
+
+    var drawCanvas = doc.createElement('canvas');
+    drawCanvas.width = 360;
+    drawCanvas.height = 360;
+    drawCanvas.setAttribute('data-sketch-canvas', 'draw');
+    drawCanvas.setAttribute('aria-label', 'Drawing canvas for ' + word);
+    drawCanvas.style.display = 'block';
+    drawCanvas.style.width = '100%';
+    drawCanvas.style.maxWidth = '360px';
+    drawCanvas.style.aspectRatio = '1 / 1';
+    drawCanvas.style.margin = '0.5rem auto';
+    drawCanvas.style.backgroundColor = '#ffffff';
+    drawCanvas.style.border = '2px solid #0f172a';
+    drawCanvas.style.borderRadius = '8px';
+    drawCanvas.style.touchAction = 'none';
+    drawCanvas.style.cursor = 'crosshair';
+    drawPanel.appendChild(drawCanvas);
+
+    var strokes = [], activeStroke = null;
+    var activeColor = SKETCH_SWATCHES[0].hex, activeSize = 8, activeTool = 'pen';
+    var getCtx = function (c) {
+      try { return c && typeof c.getContext === 'function' ? c.getContext('2d') : null; } catch (_) { return null; }
+    };
+    var paintStroke = function (ctx, s) {
+      if (!ctx || !s || !s.points || !s.points.length) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = s.tool === 'eraser' ? '#ffffff' : s.color;
+      ctx.fillStyle = s.tool === 'eraser' ? '#ffffff' : s.color;
+      ctx.lineWidth = s.tool === 'eraser' ? Math.max(s.size * 1.8, 12) : s.size;
+      if (s.points.length === 1) {
+        ctx.beginPath();
+        ctx.arc(s.points[0].x, s.points[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(s.points[0].x, s.points[0].y);
+        for (var i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i].x, s.points[i].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    var redrawCanvas = function () {
+      var ctx = getCtx(drawCanvas);
+      if (ctx) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 360, 360);
+        for (var i = 0; i < strokes.length; i++) paintStroke(ctx, strokes[i]);
+        if (activeStroke) paintStroke(ctx, activeStroke);
+      }
+      undoBtn.disabled = strokes.length === 0;
+      undoBtn.setAttribute('data-stroke-count', String(strokes.length));
+      drawCanvas.setAttribute('data-stroke-count', String(strokes.length));
+    };
+    var canvasPoint = function (canvas, ev) {
+      var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: 360, height: 360 };
+      var rw = rect.width > 0 ? rect.width : 360;
+      var rh = rect.height > 0 ? rect.height : 360;
+      var cx = typeof ev.clientX === 'number' ? ev.clientX : 0;
+      var cy = typeof ev.clientY === 'number' ? ev.clientY : 0;
+      return {
+        x: Math.max(0, Math.min(360, ((cx - (rect.left || 0)) / rw) * 360)),
+        y: Math.max(0, Math.min(360, ((cy - (rect.top || 0)) / rh) * 360))
+      };
+    };
+    var beginDraw = function (ev) {
+      if (ev.type === 'mousedown' && activeStroke) return;
+      activeStroke = { tool: activeTool, color: activeColor, size: activeSize, points: [canvasPoint(drawCanvas, ev)] };
+      redrawCanvas();
+    };
+    var moveDraw = function (ev) {
+      if (!activeStroke) return;
+      activeStroke.points.push(canvasPoint(drawCanvas, ev));
+      redrawCanvas();
+    };
+    var endDraw = function () {
+      if (!activeStroke) return;
+      strokes.push(activeStroke);
+      activeStroke = null;
+      redrawCanvas();
+    };
+    drawCanvas.addEventListener('pointerdown', beginDraw);
+    drawCanvas.addEventListener('pointermove', moveDraw);
+    drawCanvas.addEventListener('pointerup', endDraw);
+    drawCanvas.addEventListener('pointercancel', endDraw);
+    drawCanvas.addEventListener('mousedown', beginDraw);
+    drawCanvas.addEventListener('mousemove', moveDraw);
+    drawCanvas.addEventListener('mouseup', endDraw);
+
+    var toolRow = el('div', 'row');
+    toolRow.style.display = 'flex';
+    toolRow.style.flexWrap = 'wrap';
+    toolRow.style.gap = '0.4rem';
+    toolRow.style.marginTop = '0.5rem';
+    toolRow.style.alignItems = 'center';
+
+    var swatchBtns = [];
+    var eraserBtn = el('button', 'btn btn-small', 'Eraser');
+    eraserBtn.type = 'button';
+    eraserBtn.setAttribute('data-sketch-eraser', 'true');
+    eraserBtn.setAttribute('aria-pressed', 'false');
+
+    var syncToolButtons = function () {
+      swatchBtns.forEach(function (sb) {
+        var on = activeTool === 'pen' && sb.getAttribute('data-sketch-color') === activeColor;
+        sb.setAttribute('aria-pressed', on ? 'true' : 'false');
+        sb.style.outline = on ? '3px solid var(--accent, #3730a3)' : '';
+      });
+      eraserBtn.setAttribute('aria-pressed', activeTool === 'eraser' ? 'true' : 'false');
+    };
+    SKETCH_SWATCHES.forEach(function (sw) {
+      var b = el('button', 'btn btn-small', sw.name);
+      b.type = 'button';
+      b.setAttribute('data-sketch-color', sw.hex);
+      b.setAttribute('aria-label', 'Ink color ' + sw.name);
+      b.style.borderLeftWidth = '8px';
+      b.style.borderLeftStyle = 'solid';
+      b.style.borderLeftColor = sw.hex;
+      b.addEventListener('click', function () {
+        activeColor = sw.hex;
+        activeTool = 'pen';
+        syncToolButtons();
+        statusEl.textContent = 'Ink color: ' + sw.name + '.';
+      });
+      swatchBtns.push(b);
+      toolRow.appendChild(b);
+    });
+    eraserBtn.addEventListener('click', function () {
+      activeTool = 'eraser';
+      syncToolButtons();
+      statusEl.textContent = 'Eraser selected.';
+    });
+    toolRow.appendChild(eraserBtn);
+    drawPanel.appendChild(toolRow);
+
+    var brushRow = el('div', 'row');
+    brushRow.style.display = 'flex';
+    brushRow.style.flexWrap = 'wrap';
+    brushRow.style.gap = '0.4rem';
+    brushRow.style.marginTop = '0.45rem';
+    brushRow.style.alignItems = 'center';
+    var brushBtns = [];
+    var syncBrushButtons = function () {
+      brushBtns.forEach(function (bb) {
+        var on = Number(bb.getAttribute('data-sketch-size')) === activeSize;
+        bb.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    SKETCH_BRUSHES.forEach(function (br) {
+      var b = el('button', 'btn btn-small', br.name);
+      b.type = 'button';
+      b.setAttribute('data-sketch-size', String(br.size));
+      b.setAttribute('aria-label', 'Brush size ' + br.name);
+      b.addEventListener('click', function () {
+        activeSize = br.size;
+        syncBrushButtons();
+        statusEl.textContent = 'Brush size: ' + br.name + '.';
+      });
+      brushBtns.push(b);
+      brushRow.appendChild(b);
+    });
+    var undoBtn = el('button', 'btn btn-small', 'Undo');
+    undoBtn.type = 'button';
+    undoBtn.setAttribute('data-sketch-undo', 'true');
+    undoBtn.disabled = true;
+    undoBtn.addEventListener('click', function () {
+      if (!strokes.length) return;
+      strokes.pop();
+      redrawCanvas();
+      statusEl.textContent = 'Undid last stroke.';
+    });
+    var clearBtn = el('button', 'btn btn-small', 'Clear');
+    clearBtn.type = 'button';
+    clearBtn.setAttribute('data-sketch-clear', 'true');
+    clearBtn.addEventListener('click', function () {
+      strokes = [];
+      activeStroke = null;
+      redrawCanvas();
+      statusEl.textContent = 'Canvas cleared.';
+    });
+    brushRow.appendChild(undoBtn);
+    brushRow.appendChild(clearBtn);
+    drawPanel.appendChild(brushRow);
+
+    var drawActions = el('div', 'row');
+    drawActions.style.display = 'flex';
+    drawActions.style.justifyContent = 'flex-end';
+    drawActions.style.gap = '0.5rem';
+    drawActions.style.marginTop = '0.75rem';
+    var saveDrawBtn = el('button', 'btn btn-primary btn-small', 'Save picture');
+    saveDrawBtn.type = 'button';
+    saveDrawBtn.setAttribute('data-sketch-save-draw', 'true');
+    saveDrawBtn.addEventListener('click', function () {
+      var uri = exportSketchCanvasPng(drawCanvas);
+      saveWordCustomPicture(word, uri, 'Saved drawing for ' + word + '.').then(function () {
+        closeModal(true);
+      });
+    });
+    drawActions.appendChild(saveDrawBtn);
+    drawPanel.appendChild(drawActions);
+    dialog.appendChild(drawPanel);
+
+    // Crop / Frame tab panel
+    var cropPanel = el('div', '');
+    cropPanel.id = 'ws-sketch-panel-crop';
+    cropPanel.setAttribute('role', 'tabpanel');
+    cropPanel.setAttribute('aria-labelledby', 'ws-sketch-tab-crop');
+    cropPanel.setAttribute('data-sketch-panel', 'crop');
+    cropPanel.hidden = true;
+
+    var cropCanvas = doc.createElement('canvas');
+    cropCanvas.width = 360;
+    cropCanvas.height = 360;
+    cropCanvas.setAttribute('data-sketch-canvas', 'crop');
+    cropCanvas.setAttribute('aria-label', 'Crop preview canvas for ' + word);
+    cropCanvas.style.display = 'block';
+    cropCanvas.style.width = '100%';
+    cropCanvas.style.maxWidth = '360px';
+    cropCanvas.style.aspectRatio = '1 / 1';
+    cropCanvas.style.margin = '0.5rem auto';
+    cropCanvas.style.backgroundColor = '#ffffff';
+    cropCanvas.style.border = '2px solid #0f172a';
+    cropCanvas.style.borderRadius = '8px';
+    cropCanvas.style.touchAction = 'none';
+    cropCanvas.style.cursor = 'grab';
+    cropPanel.appendChild(cropCanvas);
+
+    var cropImg = null, cropLoaded = false, cropZoom = 1, cropPanX = 0, cropPanY = 0, cropDrag = null;
+    var cropFile = doc.createElement('input');
+    cropFile.type = 'file';
+    cropFile.accept = 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml';
+    cropFile.hidden = true;
+    cropFile.setAttribute('data-sketch-crop-file', 'true');
+    cropFile.setAttribute('aria-label', 'Choose an image to crop for ' + word);
+    var cropPickRow = el('div', 'row');
+    cropPickRow.style.display = 'flex';
+    cropPickRow.style.flexWrap = 'wrap';
+    cropPickRow.style.gap = '0.45rem';
+    cropPickRow.style.alignItems = 'center';
+    var cropPickBtn = el('button', 'btn btn-small', 'Choose image file');
+    cropPickBtn.type = 'button';
+    cropPickBtn.setAttribute('data-sketch-crop-pick', 'true');
+    cropPickBtn.addEventListener('click', function () { cropFile.value = ''; cropFile.click(); });
+    var cropResetBtn = el('button', 'btn btn-small', 'Reset frame');
+    cropResetBtn.type = 'button';
+    cropResetBtn.setAttribute('data-sketch-crop-reset', 'true');
+    cropPickRow.appendChild(cropPickBtn);
+    cropPickRow.appendChild(cropResetBtn);
+    cropPickRow.appendChild(cropFile);
+    cropPanel.appendChild(cropPickRow);
+
+    var makeRange = function (id, labelText, min, max, stepVal, initVal, attr) {
+      var wrap = el('div', 'field');
+      wrap.style.marginTop = '0.45rem';
+      var lbl = el('label', '', labelText + ' ');
+      lbl.htmlFor = id;
+      var readout = el('span', 'hint', '');
+      lbl.appendChild(readout);
+      var inp = doc.createElement('input');
+      inp.type = 'range';
+      inp.id = id;
+      inp.min = String(min);
+      inp.max = String(max);
+      inp.step = String(stepVal);
+      inp.value = String(initVal);
+      inp.setAttribute(attr, 'true');
+      inp.style.width = '100%';
+      wrap.appendChild(lbl);
+      wrap.appendChild(inp);
+      return { wrap: wrap, input: inp, readout: readout };
+    };
+    var zoomCtl = makeRange('ws-sketch-zoom', 'Zoom', 1, 3, 0.05, 1, 'data-sketch-zoom');
+    var panXCtl = makeRange('ws-sketch-pan-x', 'Pan X', -100, 100, 1, 0, 'data-sketch-pan-x');
+    var panYCtl = makeRange('ws-sketch-pan-y', 'Pan Y', -100, 100, 1, 0, 'data-sketch-pan-y');
+    cropPanel.appendChild(zoomCtl.wrap);
+    cropPanel.appendChild(panXCtl.wrap);
+    cropPanel.appendChild(panYCtl.wrap);
+
+    var renderCropCanvas = function () {
+      zoomCtl.readout.textContent = cropZoom.toFixed(1) + '\u00d7';
+      panXCtl.readout.textContent = String(Math.round(cropPanX));
+      panYCtl.readout.textContent = String(Math.round(cropPanY));
+      cropCanvas.setAttribute('data-zoom', cropZoom.toFixed(2));
+      cropCanvas.setAttribute('data-pan-x', String(Math.round(cropPanX)));
+      cropCanvas.setAttribute('data-pan-y', String(Math.round(cropPanY)));
+      var ctx = getCtx(cropCanvas);
+      if (!ctx) return;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 360, 360);
+      if (cropImg && (cropImg.naturalWidth || cropImg.width) > 0 && (cropImg.naturalHeight || cropImg.height) > 0) {
+        var iw = cropImg.naturalWidth || cropImg.width;
+        var ih = cropImg.naturalHeight || cropImg.height;
+        var baseScale = Math.min(360 / iw, 360 / ih);
+        var dw = iw * baseScale * cropZoom;
+        var dh = ih * baseScale * cropZoom;
+        var dx = (360 - dw) / 2 + (cropPanX / 100) * 180;
+        var dy = (360 - dh) / 2 + (cropPanY / 100) * 180;
+        ctx.drawImage(cropImg, dx, dy, dw, dh);
+      }
+    };
+    var loadCropUri = function (uri) {
+      if (!uri || String(uri).slice(0, 11).toLowerCase() !== 'data:image/') return;
+      cropLoaded = true;
+      cropCanvas.setAttribute('data-crop-loaded', 'true');
+      if (typeof window.Image === 'function') {
+        var img = new window.Image();
+        img.onload = function () { cropImg = img; renderCropCanvas(); };
+        img.src = uri;
+      }
+      renderCropCanvas();
+      statusEl.textContent = 'Image ready to frame and crop.';
+    };
+    cropFile.addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      if (typeof FileReader !== 'function') {
+        statusEl.textContent = 'This browser cannot read local image files.';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () { loadCropUri(String(reader.result || '')); };
+      reader.onerror = function () { statusEl.textContent = 'Could not read that image file.'; };
+      reader.readAsDataURL(file);
+    });
+    zoomCtl.input.addEventListener('input', function () {
+      cropZoom = Math.max(1, Math.min(3, Number(this.value) || 1));
+      renderCropCanvas();
+    });
+    panXCtl.input.addEventListener('input', function () {
+      cropPanX = Math.max(-100, Math.min(100, Number(this.value) || 0));
+      renderCropCanvas();
+    });
+    panYCtl.input.addEventListener('input', function () {
+      cropPanY = Math.max(-100, Math.min(100, Number(this.value) || 0));
+      renderCropCanvas();
+    });
+    cropResetBtn.addEventListener('click', function () {
+      cropZoom = 1; cropPanX = 0; cropPanY = 0;
+      zoomCtl.input.value = '1';
+      panXCtl.input.value = '0';
+      panYCtl.input.value = '0';
+      renderCropCanvas();
+      statusEl.textContent = 'Frame reset.';
+    });
+    var beginCropDrag = function (ev) {
+      if (ev.type === 'mousedown' && cropDrag) return;
+      cropDrag = { x: typeof ev.clientX === 'number' ? ev.clientX : 0, y: typeof ev.clientY === 'number' ? ev.clientY : 0, px: cropPanX, py: cropPanY };
+    };
+    var moveCropDrag = function (ev) {
+      if (!cropDrag) return;
+      var cx = typeof ev.clientX === 'number' ? ev.clientX : cropDrag.x;
+      var cy = typeof ev.clientY === 'number' ? ev.clientY : cropDrag.y;
+      cropPanX = Math.max(-100, Math.min(100, Math.round(cropDrag.px + (cx - cropDrag.x) * 0.5)));
+      cropPanY = Math.max(-100, Math.min(100, Math.round(cropDrag.py + (cy - cropDrag.y) * 0.5)));
+      panXCtl.input.value = String(cropPanX);
+      panYCtl.input.value = String(cropPanY);
+      renderCropCanvas();
+    };
+    var endCropDrag = function () { cropDrag = null; };
+    cropCanvas.addEventListener('pointerdown', beginCropDrag);
+    cropCanvas.addEventListener('pointermove', moveCropDrag);
+    cropCanvas.addEventListener('pointerup', endCropDrag);
+    cropCanvas.addEventListener('pointercancel', endCropDrag);
+    cropCanvas.addEventListener('mousedown', beginCropDrag);
+    cropCanvas.addEventListener('mousemove', moveCropDrag);
+    cropCanvas.addEventListener('mouseup', endCropDrag);
+
+    var cropActions = el('div', 'row');
+    cropActions.style.display = 'flex';
+    cropActions.style.justifyContent = 'flex-end';
+    cropActions.style.gap = '0.5rem';
+    cropActions.style.marginTop = '0.75rem';
+    var saveCropBtn = el('button', 'btn btn-primary btn-small', 'Save cropped square');
+    saveCropBtn.type = 'button';
+    saveCropBtn.setAttribute('data-sketch-save-crop', 'true');
+    saveCropBtn.addEventListener('click', function () {
+      if (!cropLoaded) {
+        statusEl.textContent = 'Choose an image first to crop and save.';
+        return;
+      }
+      renderCropCanvas();
+      var uri = exportSketchCanvasPng(cropCanvas);
+      saveWordCustomPicture(word, uri, 'Saved cropped picture for ' + word + '.').then(function () {
+        closeModal(true);
+      });
+    });
+    cropActions.appendChild(saveCropBtn);
+    cropPanel.appendChild(cropActions);
+    dialog.appendChild(cropPanel);
+
+    var selectTab = function (which) {
+      var isDraw = which !== 'crop';
+      drawTab.setAttribute('aria-selected', isDraw ? 'true' : 'false');
+      cropTab.setAttribute('aria-selected', isDraw ? 'false' : 'true');
+      drawPanel.hidden = !isDraw;
+      cropPanel.hidden = isDraw;
+      if (!isDraw) renderCropCanvas();
+    };
+    drawTab.addEventListener('click', function () { selectTab('draw'); });
+    cropTab.addEventListener('click', function () { selectTab('crop'); });
+
+    var onKeyDown = function (ev) {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeModal(true);
+        return;
+      }
+      if (ev.key === 'Tab') {
+        var focusable = Array.prototype.filter.call(dialog.querySelectorAll('button:not([disabled]), input:not([hidden]):not([disabled]), [tabindex="0"]'), function (n) {
+          return !n.closest('[hidden]');
+        });
+        if (!focusable.length) return;
+        var first = focusable[0], last = focusable[focusable.length - 1];
+        if (ev.shiftKey && doc.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && doc.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+    };
+    var closeModal = function (restoreFocus) {
+      doc.removeEventListener('keydown', onKeyDown);
+      if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+      if (wsActiveSketchClose === closeModal) wsActiveSketchClose = null;
+      if (restoreFocus && returnFocus && typeof returnFocus.focus === 'function' && doc.body && doc.body.contains(returnFocus)) {
+        returnFocus.focus();
+      }
+    };
+    wsActiveSketchClose = closeModal;
+    closeBtn.addEventListener('click', function () { closeModal(true); });
+    backdrop.addEventListener('click', function (ev) { if (ev.target === backdrop) closeModal(true); });
+    doc.addEventListener('keydown', onKeyDown);
+
+    backdrop.appendChild(dialog);
+    if (doc.body) doc.body.appendChild(backdrop);
+    syncToolButtons();
+    syncBrushButtons();
+    redrawCanvas();
+    if (initialDataUri) loadCropUri(initialDataUri);
+    else renderCropCanvas();
+    title.focus();
+  }
+  function drawPictureRows(words) {
+    var host = $('ws-pic-rows');
+    if (!host) return;
+    host.textContent = '';
+    var list = Array.isArray(words) ? words : fileWords();
+    list.forEach(function (word) {
+      var row = el('div', 'ws-ie-item');
+      row.setAttribute('data-pic-row', word);
+      var main = el('div', 'ws-ie-item-main');
+      main.appendChild(el('span', 'ws-ie-target', word));
+      var warn = makeHomographBadge(word);
+      if (warn) main.appendChild(warn);
+      var isOff = noPicture(word);
+      var isOwn = ownPicture(word);
+      var hasAuto = !isOff && !isOwn && indexHasPicture(word);
+      var status = isOwn ? 'Your picture is set.'
+        : isOff ? 'Picture removed.'
+        : hasAuto ? 'Picture from picture set.'
+        : 'No picture yet.';
+      main.appendChild(el('span', 'ws-ie-preview', status));
+
+      var uploadBtn = el('button', 'btn btn-small', isOwn ? 'Change' : 'Upload');
+      uploadBtn.type = 'button';
+      uploadBtn.setAttribute('data-pic-upload', word);
+      uploadBtn.setAttribute('aria-label', (isOwn ? 'Change picture for ' : 'Upload picture for ') + word);
+      uploadBtn.addEventListener('click', function () { triggerWordPictureUpload(word); });
+      main.appendChild(uploadBtn);
+
+      main.appendChild(makeSketchButton(word));
+
+      if (isOwn) {
+        var rmOwn = el('button', 'btn btn-small', 'Remove');
+        rmOwn.type = 'button';
+        rmOwn.setAttribute('data-pic-remove', word);
+        rmOwn.setAttribute('aria-label', 'Remove your picture for ' + word);
+        rmOwn.addEventListener('click', function () { removeWordPicture(word); });
+        main.appendChild(rmOwn);
+      } else if (hasAuto) {
+        var delBtn = el('button', 'btn btn-small', 'Remove');
+        delBtn.type = 'button';
+        delBtn.setAttribute('data-pic-delete', word);
+        delBtn.setAttribute('aria-label', 'Remove picture for ' + word);
+        delBtn.addEventListener('click', function () { removeWordPicture(word); });
+        main.appendChild(delBtn);
+      } else if (isOff) {
+        var resBtn = el('button', 'btn btn-small', 'Restore');
+        resBtn.type = 'button';
+        resBtn.setAttribute('data-pic-restore', word);
+        resBtn.setAttribute('aria-label', 'Restore picture for ' + word);
+        resBtn.addEventListener('click', function () { restoreWordPicture(word); });
+        main.appendChild(resBtn);
+      }
+      row.appendChild(main);
+      host.appendChild(row);
+    });
   }
   // Whether the file being made gets pictures: the box is checked and the drawings are here. The drawings
   // are fetched whenever any word of the file may resolve via symbols, extended reading symbols, or the matcher.
@@ -2656,7 +3609,7 @@
     lastManifest = null;
     baseLesson = null;
     baseResult = null;
-    itemEdits = { sectionOrder: [], omitted: Object.create(null), distractorEdits: Object.create(null) };
+    itemEdits = { sectionOrder: [], omitted: Object.create(null), distractorEdits: Object.create(null), removedChoices: Object.create(null), addedChoices: Object.create(null) };
     if (typeof resetItemEditorUi === 'function') resetItemEditorUi();
     if (typeof drawOrder === 'function') drawOrder();
     if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (_) {} fileUrl = ''; }
@@ -2705,16 +3658,34 @@
     Object.keys(banks.kokoroWords).forEach(function (word) { withWords.kokoroWords[word] = banks.kokoroWords[word]; });
     return withWords;
   }
+  var autoQrCtrl = null;
   // What the builder is handed: the same for one file (make) and for one file per student (makeBatch).
   // plan: { words, activities, seed, title, picked }.
   function packetOptions(plan, withWords, pictures, own, learner) {
-    var options = { words: plan.words, activities: plan.activities, seed: plan.seed, title: plan.title, core: core, dictionary: dictionary, banks: withWords, loader: loader,
+    var homeLangs = cleanHomeLanguages(state.homeLanguages);
+    var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
+    if (state.stationMode || homeLangs.length) {
+      var baseActive = activeLoader;
+      activeLoader = Object.assign({}, baseActive, {
+        buildHtml: function (lessonArg, buildOptsArg) {
+          var opts = Object.assign({}, buildOptsArg || {});
+          if (state.stationMode) opts.stationMode = true;
+          if (homeLangs.length) opts.homeLanguages = homeLangs.slice();
+          if (window.AlloPacketStationBilingual) opts.stationBilingual = window.AlloPacketStationBilingual;
+          return baseActive.buildHtml(lessonArg, opts);
+        }
+      });
+    }
+    var options = { words: plan.words, activities: plan.activities, seed: plan.seed, title: plan.title, core: core, dictionary: dictionary, banks: withWords, loader: activeLoader,
       wordlist: wordlist, toWav: toWav, toMp3: toMp3, picked: plan.picked, pictures: pictures, symbols: pictures && symbols && symbols.ready() ? symbols : null, matcher: pictures ? getStrictMatcher() : null };
     if (own) options.own = own;
     if (learner) options.learnerLabel = learner;
     if (state.tracing !== 'both' && plan.activities.indexOf('letter_tracing') >= 0) options.tracingCases = state.tracing;
     options.choices = CHOICE_LEVELS.indexOf(state.choices) >= 0 ? state.choices : 'medium';
-    options.showLetters = !!state.showLetters;
+    var helpPlan = currentHelpPlan();
+    if (helpPlan) options.helpPlan = helpPlan;
+    if (state.phase && String(state.phase).trim()) options.phase = String(state.phase).trim().slice(0, 60);
+    options.showLetters = helpPlan && helpPlan.mode === 'check' ? false : !!state.showLetters;
     if (state.directionsOnce) options.directionsOnce = true;
     if (state.repeatMissed) options.repeatMissed = true;
     // The questions' order: the teacher's own, else a mix (another one after "Mix again"), else one activity at a time.
@@ -3072,6 +4043,8 @@
       sectionOrder: blocks.map(function (b) { return String(b.activity || ''); }),
       omitted: Object.create(null),
       distractorEdits: Object.create(null),
+      removedChoices: Object.create(null),
+      addedChoices: Object.create(null),
     };
   }
   function resetItemEditorUi() {
@@ -3350,6 +4323,123 @@
     (pools.words || []).forEach(function (w) { if (wordOk(w)) addCand(w, { text: w }); });
     return ring;
   }
+  function maxChoicesForActivity(activity) {
+    if (activity === 'word_families' || activity === 'sound_sort' || activity === 'segmentation') return 6;
+    return 4;
+  }
+  function makeDistractorChoiceObject(activity, spec, sampleArr, cand) {
+    var sample = Array.isArray(sampleArr) && sampleArr.length ? sampleArr[0] : null;
+    if (typeof sample === 'string') return String(cand.text || '');
+    if (spec.isSound) return { label: String(cand.label || ''), audio: String(cand.audio || '') };
+    var obj = { text: String(cand.text || '') };
+    if (cand.audio) obj.audio = String(cand.audio);
+    if (activity === 'rhyming') { obj.ok = false; obj.answer = false; }
+    if (activity === 'word_families' || activity === 'sound_sort') obj.member = false;
+    return obj;
+  }
+  function applyAllChoiceEditsToItem(activity, item, key) {
+    var editsForItem = itemEdits.distractorEdits && itemEdits.distractorEdits[key];
+    if (editsForItem) applyDistractorEditsToItem(activity, item, editsForItem);
+    var spec = getItemChoiceSpec(activity, item);
+    if (!spec) return item;
+    var arr = item[spec.prop];
+    if (!Array.isArray(arr)) return item;
+    var removedMap = itemEdits.removedChoices && itemEdits.removedChoices[key];
+    if (removedMap && typeof removedMap === 'object') {
+      var nextArr = [];
+      var keptCount = arr.length;
+      for (var i = 0; i < arr.length; i++) {
+        var meta = spec.entries[i];
+        if (removedMap[i] && meta && !meta.isTarget && keptCount > 2) {
+          keptCount--;
+          continue;
+        }
+        nextArr.push(arr[i]);
+      }
+      item[spec.prop] = nextArr;
+      arr = nextArr;
+    }
+    var addedList = itemEdits.addedChoices && itemEdits.addedChoices[key];
+    if (Array.isArray(addedList) && addedList.length) {
+      var maxC = maxChoicesForActivity(activity);
+      addedList.forEach(function (cand) {
+        if (!cand || arr.length >= maxC) return;
+        arr.push(makeDistractorChoiceObject(activity, spec, arr, cand));
+      });
+    }
+    return item;
+  }
+  function validAddDistractorCandidates(activity, currentItem, pools) {
+    var spec = getItemChoiceSpec(activity, currentItem);
+    if (!spec) return [];
+    var arr = currentItem[spec.prop];
+    if (!Array.isArray(arr) || arr.length >= maxChoicesForActivity(activity)) return [];
+    var allVals = spec.entries.map(function (e) { return e.value; });
+    var allLow = allVals.map(function (v) { return v.trim().toLowerCase(); });
+    var allProns = allVals.map(itemPronKey).filter(Boolean);
+    var wordLow = String(currentItem.word || '').trim().toLowerCase();
+    var targetLow = String(currentItem.target || currentItem.answer || '').trim().toLowerCase();
+    var wordPron = itemPronKey(wordLow), targetPron = itemPronKey(targetLow);
+    var out = [], seen = Object.create(null);
+    var addCand = function (k, cand) {
+      var low = String(k || '').trim().toLowerCase();
+      if (!low || seen[low]) return;
+      seen[low] = true;
+      out.push(cand);
+    };
+    if (spec.isSound) {
+      var segSounds = Array.isArray(currentItem.sounds) ? currentItem.sounds : [];
+      (pools.soundAudio || []).forEach(function (c) {
+        if (!c || !c.label || !c.audio) return;
+        if (activity === 'isolation' && itemSoundsMatch(c.label, currentItem.target)) return;
+        if (activity === 'segmentation' && segSounds.some(function (s) { return itemSoundsMatch(c.label, s); })) return;
+        if (allVals.some(function (o) { return itemSoundsMatch(c.label, o); })) return;
+        addCand(c.label, { label: c.label, audio: c.audio });
+      });
+      return out;
+    }
+    if (spec.singleLetter) {
+      var isVowel = 'aeiou'.indexOf(targetLow) >= 0 || (targetLow === 'y' && !/[aeiou]/.test(wordLow));
+      var letters = (isVowel ? 'aeiou' : 'bcdfghjklmnprstvwz').split('');
+      var hiddenAt = Number.isInteger(currentItem.hiddenIndex) ? currentItem.hiddenIndex : -1;
+      letters.forEach(function (ch) {
+        if (ch === targetLow || allLow.indexOf(ch) >= 0) return;
+        if (hiddenAt >= 0 && wordLow && wordPron) {
+          var spelled = wordLow.slice(0, hiddenAt) + ch + wordLow.slice(hiddenAt + 1);
+          var spPron = itemPronKey(spelled);
+          if (spPron && spPron === wordPron) return;
+        }
+        addCand(ch, { text: ch });
+      });
+      return out;
+    }
+    var needsAudio = spec.entries.some(function (e) { return e.hasAudio; });
+    var wordOk = function (w) {
+      var low = String(w || '').trim().toLowerCase();
+      if (!low || low === wordLow || low === targetLow || allLow.indexOf(low) >= 0) return false;
+      var p = itemPronKey(low);
+      if (p && ((wordPron && p === wordPron) || (targetPron && p === targetPron) || allProns.indexOf(p) >= 0)) return false;
+      if (activity === 'rhyming' && itemWordsRhyme(low, wordLow)) return false;
+      if (activity === 'word_families') {
+        var rime = String(currentItem.rime || '').trim().toLowerCase();
+        if (rime && low.slice(-rime.length) === rime) return false;
+        if (itemWordsRhyme(low, wordLow)) return false;
+      }
+      if (activity === 'sound_sort' && core && typeof core.edgeSound === 'function' && typeof core.soundKey === 'function') {
+        var sEdge = core.edgeSound(low, currentItem.mode === 'last' ? 'last' : 'first');
+        if (sEdge != null && core.soundKey(sEdge) === core.soundKey(currentItem.sound)) return false;
+      }
+      return true;
+    };
+    if (needsAudio) {
+      (pools.wordAudio || []).forEach(function (c) {
+        if (c && c.text && c.audio && wordOk(c.text)) addCand(c.text, { text: c.text, audio: c.audio });
+      });
+      return out;
+    }
+    (pools.words || []).forEach(function (w) { if (wordOk(w)) addCand(w, { text: w }); });
+    return out;
+  }
   function itemEditStats() {
     var blocks = baseLesson && Array.isArray(baseLesson.blocks) ? baseLesson.blocks : [];
     var total = 0, removed = 0;
@@ -3366,6 +4456,14 @@
     Object.keys(itemEdits.distractorEdits).forEach(function (k) {
       var map = itemEdits.distractorEdits[k];
       if (map && typeof map === 'object') distractorCount += Object.keys(map).length;
+    });
+    Object.keys(itemEdits.removedChoices || {}).forEach(function (k) {
+      var map = itemEdits.removedChoices[k];
+      if (map && typeof map === 'object') distractorCount += Object.keys(map).length;
+    });
+    Object.keys(itemEdits.addedChoices || {}).forEach(function (k) {
+      var list = itemEdits.addedChoices[k];
+      if (Array.isArray(list)) distractorCount += list.length;
     });
     return {
       total: total,
@@ -3389,8 +4487,7 @@
       var items = (Array.isArray(block.items) ? block.items : []).reduce(function (acc, item, idx) {
         var key = itemEditKey(block, item, idx);
         if (itemEdits.omitted[key]) return acc;
-        var editsForItem = itemEdits.distractorEdits[key];
-        if (editsForItem) applyDistractorEditsToItem(act, item, editsForItem);
+        applyAllChoiceEditsToItem(act, item, key);
         keptIds[String(item.id)] = true;
         acc.push(item);
         return acc;
@@ -3409,7 +4506,7 @@
       if (!cloned.sequence.length) delete cloned.sequence;
     }
     if (stats.hasEdits) {
-      var sig = JSON.stringify([orderedActs, Object.keys(itemEdits.omitted).sort(), itemEdits.distractorEdits]);
+      var sig = JSON.stringify([orderedActs, Object.keys(itemEdits.omitted).sort(), itemEdits.distractorEdits, itemEdits.removedChoices || {}, itemEdits.addedChoices || {}]);
       cloned.revision = String(cloned.revision || 'v1') + 'e' + shortEditHash(sig);
     }
     return cloned;
@@ -3465,6 +4562,55 @@
       return here.length ? part.label + ': ' + here.join(', ') : '';
     }).filter(Boolean) : [];
     setText('sum-words', count(usedNow.length, 'word') + ': ' + (byLabel.length > 1 ? byLabel.join('. ') : usedNow.join(', ')) + '.');
+    var soundsCheckEl = $('sum-sounds-check');
+    if (soundsCheckEl) {
+      soundsCheckEl.textContent = '';
+      if (usedNow.length) {
+        var checkedWords = usedNow.filter(function (w) { return !!(mine[w] && mine[w].sounds); });
+        var uncheckedWords = usedNow.filter(function (w) { return !(mine[w] && mine[w].sounds); });
+        var checkedLabel = checkedWords.length === 1 ? '1 word uses sounds you checked.' : checkedWords.length + ' words use sounds you checked.';
+        var dictLabel = uncheckedWords.length === 1 ? '1 uses the sound dictionary.' : uncheckedWords.length + ' use the sound dictionary.';
+        soundsCheckEl.appendChild(document.createTextNode(checkedLabel + ' ' + dictLabel));
+        if (uncheckedWords.length && wordPanel) {
+          soundsCheckEl.appendChild(document.createTextNode(' '));
+          var firstUnchecked = uncheckedWords[0];
+          var checkLink = el('button', 'btn btn-text btn-small', 'Check ' + firstUnchecked);
+          checkLink.type = 'button';
+          checkLink.id = 'sum-check-first-sound';
+          checkLink.addEventListener('click', function () {
+            goTo(2, false);
+            var targetBtn = document.querySelector('button[aria-label="Edit this word: ' + firstUnchecked + '"]')
+              || Array.prototype.find.call(document.querySelectorAll('#own-list li'), function (li) {
+                var w = li.querySelector('.w'); return w && w.textContent === firstUnchecked;
+              });
+            if (targetBtn && targetBtn.tagName === 'LI') targetBtn = targetBtn.querySelector('.e button');
+            if (targetBtn) {
+              targetBtn.click();
+              if (editing && editing.panel && typeof editing.panel.openSoundsEditor === 'function') editing.panel.openSoundsEditor();
+            }
+          });
+          soundsCheckEl.appendChild(checkLink);
+        }
+        soundsCheckEl.hidden = false;
+      } else {
+        soundsCheckEl.hidden = true;
+      }
+    }
+    var helpSumEl = $('sum-help-mode');
+    if (helpSumEl) {
+      var hpNow = currentHelpPlan();
+      var phNow = String((state && state.phase) || '').trim();
+      var helpParts = [];
+      if (hpNow) {
+        var HELP_MODE_LABELS = { practice: 'Practice with help', dynamic: 'Dynamic check', check: 'Check mode (no help)', custom: 'Custom help' };
+        var modeLbl = HELP_MODE_LABELS[hpNow.mode] || hpNow.mode;
+        if (hpNow.ladder === 'short') modeLbl += ' (short ladder)';
+        helpParts.push('Help: ' + modeLbl);
+      }
+      if (phNow) helpParts.push('Phase: ' + phNow);
+      helpSumEl.textContent = helpParts.length ? (helpParts.join(' \u00b7 ') + '.') : '';
+      helpSumEl.hidden = !helpParts.length;
+    }
     var stats = baseLesson ? itemEditStats() : { sectionsReordered: false };
     var actOrder = stats.sectionsReordered && itemEdits.sectionOrder.length ? itemEdits.sectionOrder.concat(manifest.activities.asked.filter(function (id) { return itemEdits.sectionOrder.indexOf(id) < 0; })) : manifest.activities.asked;
     drawList('sum-activities', actOrder.map(function (id) {
@@ -3560,7 +4706,14 @@
     if (editedManifest.packet) editedManifest.packet.version = editedLesson.revision;
     editedManifest.learnerLabel = codeNameNow();
 
-    var rawHtml = loader.buildHtml(editedLesson, { core: core, attributions: editedManifest.attributions || [] });
+    var editBuildOpts = { core: core, attributions: editedManifest.attributions || [] };
+    var editHomeLangs = cleanHomeLanguages(state.homeLanguages);
+    if (state.stationMode) editBuildOpts.stationMode = true;
+    if (editHomeLangs.length) editBuildOpts.homeLanguages = editHomeLangs;
+    if ((editBuildOpts.stationMode || editBuildOpts.homeLanguages) && window.AlloPacketStationBilingual) {
+      editBuildOpts.stationBilingual = window.AlloPacketStationBilingual;
+    }
+    var rawHtml = loader.buildHtml(editedLesson, editBuildOpts);
     var extra = cloneJson(baseResult.packetExtra || {});
     if (extra.builder && typeof extra.builder === 'object') {
       extra.builder.words = activeWords.length;
@@ -3633,7 +4786,7 @@
         var key = itemEditKey(block, baseItem, idx);
         var omitted = !!itemEdits.omitted[key];
         var currentItem = cloneJson(baseItem);
-        if (itemEdits.distractorEdits[key]) applyDistractorEditsToItem(act, currentItem, itemEdits.distractorEdits[key]);
+        applyAllChoiceEditsToItem(act, currentItem, key);
         if (!omitted) activeNum++;
         var wordLabel = String(currentItem.word || currentItem.target || '');
 
@@ -3654,14 +4807,41 @@
         if (!omitted) {
           var choiceSpec = getItemChoiceSpec(act, currentItem);
           if (choiceSpec) {
+            var targets = choiceSpec.entries.filter(function (e) { return e.isTarget; });
             var distractors = choiceSpec.entries.filter(function (e) { return !e.isTarget; });
+            var totalChoices = choiceSpec.entries.length;
+            var addCands = validAddDistractorCandidates(act, currentItem, pools);
             if (distractors.length) {
               var distWrap = el('div', 'ws-ie-distractors');
-              distWrap.appendChild(el('span', 'ws-ie-dist-label', 'Wrong choices:'));
+              distWrap.setAttribute('data-ie-choices', key);
+              distWrap.appendChild(el('span', 'ws-ie-dist-label', 'Edit choices:'));
               var distList = el('ul', 'ws-ie-dist-list');
+              targets.forEach(function (tEntry) {
+                var tChip = el('li', 'ws-ie-dist-chip ws-ie-correct-chip');
+                tChip.setAttribute('data-ie-correct', key);
+                tChip.appendChild(el('span', 'ws-ie-dist-val', tEntry.display + ' (Correct, locked)'));
+                distList.appendChild(tChip);
+              });
               distractors.forEach(function (entry, dIdx) {
                 var ring = validDistractorRing(act, baseItem, currentItem, entry.idx, pools);
                 var chip = el('li', 'ws-ie-dist-chip' + (entry.editable ? ' ws-ie-dist-editable' : ''));
+                if (ring.length > 1) {
+                  var sel = el('select', 'ws-ie-dist-select');
+                  sel.setAttribute('data-ie-pick', key);
+                  sel.setAttribute('data-ie-choice-idx', String(entry.idx));
+                  sel.setAttribute('aria-label', 'Pick wrong choice ' + (dIdx + 1) + ' for ' + (wordLabel || 'item ' + activeNum) + ' in ' + secTitle);
+                  ring.forEach(function (cand, ci) {
+                    var cVal = String(choiceSpec.isSound ? cand.label : cand.text);
+                    var cLbl = choiceSpec.isSound ? '/' + cVal + '/' : (choiceSpec.singleLetter && currentItem.capital ? cVal.toUpperCase() : cVal);
+                    var opt = el('option', '', cLbl);
+                    opt.value = String(ci);
+                    if (cVal.trim().toLowerCase() === entry.value.trim().toLowerCase()) opt.selected = true;
+                    sel.appendChild(opt);
+                  });
+                  chip.appendChild(sel);
+                } else if (!entry.editable) {
+                  chip.appendChild(el('span', 'ws-ie-dist-val', entry.display));
+                }
                 if (entry.editable) {
                   var inp = el('input', 'ws-ie-dist-input' + (choiceSpec.singleLetter ? ' ws-ie-dist-letter' : ''));
                   inp.type = 'text';
@@ -3672,10 +4852,8 @@
                   inp.setAttribute('autocapitalize', 'none');
                   inp.setAttribute('data-ie-edit', key);
                   inp.setAttribute('data-ie-choice-idx', String(entry.idx));
-                  inp.setAttribute('aria-label', 'Wrong choice ' + (dIdx + 1) + ' for ' + (wordLabel || 'item ' + activeNum) + ' in ' + secTitle);
+                  inp.setAttribute('aria-label', 'Type wrong choice ' + (dIdx + 1) + ' for ' + (wordLabel || 'item ' + activeNum) + ' in ' + secTitle);
                   chip.appendChild(inp);
-                } else {
-                  chip.appendChild(el('span', 'ws-ie-dist-val', entry.display));
                 }
                 var swapBtn = el('button', 'btn btn-small ws-ie-swap', 'Swap');
                 swapBtn.type = 'button';
@@ -3684,9 +4862,23 @@
                 swapBtn.setAttribute('aria-label', 'Swap wrong choice ' + entry.display + ' for ' + (wordLabel || 'item ' + activeNum) + ' in ' + secTitle);
                 if (ring.length < 2) swapBtn.disabled = true;
                 chip.appendChild(swapBtn);
+                var rmBtn = el('button', 'btn btn-small btn-text ws-ie-rm-choice', 'Remove');
+                rmBtn.type = 'button';
+                rmBtn.setAttribute('data-ie-remove-choice', key);
+                rmBtn.setAttribute('data-ie-choice-idx', String(entry.idx));
+                rmBtn.setAttribute('aria-label', 'Remove wrong choice ' + entry.display + ' for ' + (wordLabel || 'item ' + activeNum) + ' in ' + secTitle);
+                if (totalChoices <= 2) rmBtn.disabled = true;
+                chip.appendChild(rmBtn);
                 distList.appendChild(chip);
               });
               distWrap.appendChild(distList);
+              if (totalChoices < maxChoicesForActivity(act) && addCands.length > 0) {
+                var addChoiceBtn = el('button', 'btn btn-small ws-ie-add-choice', 'Add a choice');
+                addChoiceBtn.type = 'button';
+                addChoiceBtn.setAttribute('data-ie-add-choice', key);
+                addChoiceBtn.setAttribute('aria-label', 'Add a wrong choice for ' + (wordLabel || 'item ' + activeNum) + ' in ' + secTitle);
+                distWrap.appendChild(addChoiceBtn);
+              }
               row.appendChild(distWrap);
             }
           }
@@ -3708,6 +4900,10 @@
         targetBtn = host.querySelector('[data-ie-toggle="' + focusSpec.key.replace(/"/g, '') + '"]');
       } else if (focusSpec.kind === 'swap') {
         targetBtn = host.querySelector('[data-ie-swap="' + focusSpec.key.replace(/"/g, '') + '"][data-ie-choice-idx="' + focusSpec.idx + '"]');
+      } else if (focusSpec.kind === 'pick') {
+        targetBtn = host.querySelector('[data-ie-pick="' + focusSpec.key.replace(/"/g, '') + '"][data-ie-choice-idx="' + focusSpec.idx + '"]');
+      } else if (focusSpec.kind === 'addChoice') {
+        targetBtn = host.querySelector('[data-ie-add-choice="' + focusSpec.key.replace(/"/g, '') + '"]') || host.querySelector('[data-ie-toggle="' + focusSpec.key.replace(/"/g, '') + '"]');
       } else if (focusSpec.kind === 'edit') {
         targetBtn = host.querySelector('[data-ie-edit="' + focusSpec.key.replace(/"/g, '') + '"][data-ie-choice-idx="' + focusSpec.idx + '"]');
       }
@@ -3749,11 +4945,100 @@
     itemEdits.omitted[key] = true;
     applyItemEdits('Removed ' + word + ' from ' + core.activityLabel(found.activity) + '.', { kind: 'toggle', key: key });
   }
+  function mapCurrentIdxToBaseOrAdded(activity, baseItem, key, currentIdx) {
+    var baseSpec = getItemChoiceSpec(activity, baseItem);
+    if (!baseSpec) return null;
+    var removedMap = (itemEdits.removedChoices && itemEdits.removedChoices[key]) || {};
+    var keptBase = [];
+    var keptCount = baseSpec.entries.length;
+    for (var i = 0; i < baseSpec.entries.length; i++) {
+      if (removedMap[i] && !baseSpec.entries[i].isTarget && keptCount > 2) {
+        keptCount--;
+        continue;
+      }
+      keptBase.push(i);
+    }
+    if (currentIdx < keptBase.length) return { kind: 'base', idx: keptBase[currentIdx] };
+    return { kind: 'added', idx: currentIdx - keptBase.length };
+  }
+  function pickItemDistractor(key, choiceIdx, ringIndex) {
+    var found = findBaseItemByKey(key);
+    if (!found) return;
+    var currentItem = cloneJson(found.item);
+    applyAllChoiceEditsToItem(found.activity, currentItem, key);
+    var spec = getItemChoiceSpec(found.activity, currentItem);
+    if (!spec || !spec.entries[choiceIdx] || spec.entries[choiceIdx].isTarget) return;
+    var pools = collectLessonPools(baseLesson);
+    var ring = validDistractorRing(found.activity, found.item, currentItem, choiceIdx, pools);
+    var pickedCand = ring[ringIndex];
+    if (!pickedCand) return;
+    var loc = mapCurrentIdxToBaseOrAdded(found.activity, found.item, key, choiceIdx);
+    if (!loc) return;
+    if (loc.kind === 'added') {
+      if (itemEdits.addedChoices && Array.isArray(itemEdits.addedChoices[key])) {
+        itemEdits.addedChoices[key][loc.idx] = pickedCand;
+      }
+    } else {
+      var baseSpec = getItemChoiceSpec(found.activity, found.item);
+      var baseVal = baseSpec && baseSpec.entries[loc.idx] ? baseSpec.entries[loc.idx].value.trim().toLowerCase() : '';
+      var nextVal = String(spec.isSound ? pickedCand.label : pickedCand.text).trim().toLowerCase();
+      if (nextVal === baseVal) {
+        if (itemEdits.distractorEdits[key]) {
+          delete itemEdits.distractorEdits[key][loc.idx];
+          if (!Object.keys(itemEdits.distractorEdits[key]).length) delete itemEdits.distractorEdits[key];
+        }
+      } else {
+        if (!itemEdits.distractorEdits[key]) itemEdits.distractorEdits[key] = Object.create(null);
+        itemEdits.distractorEdits[key][loc.idx] = pickedCand;
+      }
+    }
+    var shown = spec.isSound ? '/' + pickedCand.label + '/' : (spec.singleLetter && found.item.capital ? String(pickedCand.text).toUpperCase() : String(pickedCand.text));
+    applyItemEdits('Changed wrong choice to ' + shown + '.', { kind: 'pick', key: key, idx: choiceIdx });
+  }
+  function removeItemDistractor(key, choiceIdx) {
+    var found = findBaseItemByKey(key);
+    if (!found) return;
+    var currentItem = cloneJson(found.item);
+    applyAllChoiceEditsToItem(found.activity, currentItem, key);
+    var spec = getItemChoiceSpec(found.activity, currentItem);
+    if (!spec || !spec.entries[choiceIdx] || spec.entries[choiceIdx].isTarget || spec.entries.length <= 2) return;
+    var loc = mapCurrentIdxToBaseOrAdded(found.activity, found.item, key, choiceIdx);
+    if (!loc) return;
+    var label = spec.entries[choiceIdx].display;
+    if (loc.kind === 'added') {
+      if (itemEdits.addedChoices && Array.isArray(itemEdits.addedChoices[key])) {
+        itemEdits.addedChoices[key].splice(loc.idx, 1);
+        if (!itemEdits.addedChoices[key].length) delete itemEdits.addedChoices[key];
+      }
+    } else {
+      if (!itemEdits.removedChoices) itemEdits.removedChoices = Object.create(null);
+      if (!itemEdits.removedChoices[key]) itemEdits.removedChoices[key] = Object.create(null);
+      itemEdits.removedChoices[key][loc.idx] = true;
+    }
+    applyItemEdits('Removed wrong choice ' + label + '.', { kind: 'toggle', key: key });
+  }
+  function addItemDistractor(key) {
+    var found = findBaseItemByKey(key);
+    if (!found) return;
+    var currentItem = cloneJson(found.item);
+    applyAllChoiceEditsToItem(found.activity, currentItem, key);
+    var pools = collectLessonPools(baseLesson);
+    var cands = validAddDistractorCandidates(found.activity, currentItem, pools);
+    if (!cands.length) {
+      setText('ws-item-editor-said', 'No additional valid wrong choice is available for this item.');
+      return;
+    }
+    if (!itemEdits.addedChoices) itemEdits.addedChoices = Object.create(null);
+    if (!Array.isArray(itemEdits.addedChoices[key])) itemEdits.addedChoices[key] = [];
+    itemEdits.addedChoices[key].push(cands[0]);
+    var shown = cands[0].label ? '/' + cands[0].label + '/' : String(cands[0].text || '');
+    applyItemEdits('Added wrong choice ' + shown + '.', { kind: 'addChoice', key: key });
+  }
   function swapItemDistractor(key, choiceIdx) {
     var found = findBaseItemByKey(key);
     if (!found) return;
     var currentItem = cloneJson(found.item);
-    if (itemEdits.distractorEdits[key]) applyDistractorEditsToItem(found.activity, currentItem, itemEdits.distractorEdits[key]);
+    applyAllChoiceEditsToItem(found.activity, currentItem, key);
     var spec = getItemChoiceSpec(found.activity, currentItem);
     if (!spec || !spec.entries[choiceIdx] || spec.entries[choiceIdx].isTarget) return;
     var pools = collectLessonPools(baseLesson);
@@ -3769,17 +5054,23 @@
       if (candVal === curVal) { curAt = i; break; }
     }
     var pickedCand = ring[(curAt + 1) % ring.length];
-    var baseSpec = getItemChoiceSpec(found.activity, found.item);
-    var baseVal = baseSpec && baseSpec.entries[choiceIdx] ? baseSpec.entries[choiceIdx].value.trim().toLowerCase() : '';
-    var nextVal = String(spec.isSound ? pickedCand.label : pickedCand.text).trim().toLowerCase();
-    if (nextVal === baseVal) {
-      if (itemEdits.distractorEdits[key]) {
-        delete itemEdits.distractorEdits[key][choiceIdx];
-        if (!Object.keys(itemEdits.distractorEdits[key]).length) delete itemEdits.distractorEdits[key];
-      }
+    var loc = mapCurrentIdxToBaseOrAdded(found.activity, found.item, key, choiceIdx);
+    if (!loc) return;
+    if (loc.kind === 'added') {
+      if (itemEdits.addedChoices && Array.isArray(itemEdits.addedChoices[key])) itemEdits.addedChoices[key][loc.idx] = pickedCand;
     } else {
-      if (!itemEdits.distractorEdits[key]) itemEdits.distractorEdits[key] = Object.create(null);
-      itemEdits.distractorEdits[key][choiceIdx] = pickedCand;
+      var baseSpec = getItemChoiceSpec(found.activity, found.item);
+      var baseVal = baseSpec && baseSpec.entries[loc.idx] ? baseSpec.entries[loc.idx].value.trim().toLowerCase() : '';
+      var nextVal = String(spec.isSound ? pickedCand.label : pickedCand.text).trim().toLowerCase();
+      if (nextVal === baseVal) {
+        if (itemEdits.distractorEdits[key]) {
+          delete itemEdits.distractorEdits[key][loc.idx];
+          if (!Object.keys(itemEdits.distractorEdits[key]).length) delete itemEdits.distractorEdits[key];
+        }
+      } else {
+        if (!itemEdits.distractorEdits[key]) itemEdits.distractorEdits[key] = Object.create(null);
+        itemEdits.distractorEdits[key][loc.idx] = pickedCand;
+      }
     }
     var shown = spec.isSound ? '/' + pickedCand.label + '/' : (spec.singleLetter && found.item.capital ? String(pickedCand.text).toUpperCase() : String(pickedCand.text));
     applyItemEdits('Swapped wrong choice to ' + shown + '.', { kind: 'swap', key: key, idx: choiceIdx });
@@ -3788,13 +5079,16 @@
     var found = findBaseItemByKey(key);
     if (!found) return;
     var currentItem = cloneJson(found.item);
-    if (itemEdits.distractorEdits[key]) applyDistractorEditsToItem(found.activity, currentItem, itemEdits.distractorEdits[key]);
+    applyAllChoiceEditsToItem(found.activity, currentItem, key);
     var spec = getItemChoiceSpec(found.activity, currentItem);
     if (!spec || !spec.entries[choiceIdx] || !spec.entries[choiceIdx].editable) return;
     var curEntry = spec.entries[choiceIdx];
     var trimmed = String(rawValue || '').trim();
     var targetLow = String(currentItem.target || currentItem.answer || '').trim().toLowerCase();
-    var otherLow = spec.entries.filter(function (e) { return e.idx !== choiceIdx; }).map(function (e) { return e.value.trim().toLowerCase(); });
+    var wordLow = String(currentItem.word || '').trim().toLowerCase();
+    var otherVals = spec.entries.filter(function (e) { return e.idx !== choiceIdx; }).map(function (e) { return e.value; });
+    var otherLow = otherVals.map(function (v) { return v.trim().toLowerCase(); });
+    var otherProns = otherVals.map(itemPronKey).filter(Boolean);
     var clean = '';
     if (spec.singleLetter) {
       clean = trimmed.toLowerCase();
@@ -3806,9 +5100,16 @@
     } else {
       clean = trimmed.slice(0, 24);
       var low = clean.toLowerCase();
-      if (!clean || low === targetLow || low === String(currentItem.word || '').trim().toLowerCase() || otherLow.indexOf(low) >= 0) {
+      var candPron = itemPronKey(low);
+      var badPron = !!(candPron && ((wordLow && itemPronKey(wordLow) === candPron) || (targetLow && itemPronKey(targetLow) === candPron) || otherProns.indexOf(candPron) >= 0));
+      var badRhyme = found.activity === 'rhyming' && itemWordsRhyme(low, wordLow);
+      var badFamily = found.activity === 'word_families' && (itemWordsRhyme(low, wordLow) || (currentItem.rime && low.slice(-String(currentItem.rime).length) === String(currentItem.rime).toLowerCase()));
+      var badSort = found.activity === 'sound_sort' && core && typeof core.edgeSound === 'function' && typeof core.soundKey === 'function'
+        && core.edgeSound(low, currentItem.mode === 'last' ? 'last' : 'first') != null
+        && core.soundKey(core.edgeSound(low, currentItem.mode === 'last' ? 'last' : 'first')) === core.soundKey(currentItem.sound);
+      if (!clean || low === targetLow || low === wordLow || otherLow.indexOf(low) >= 0 || badPron || badRhyme || badFamily || badSort) {
         if (inputEl) inputEl.value = curEntry.display;
-        setText('ws-item-editor-said', 'Enter a different word or choice that does not match the answer.');
+        setText('ws-item-editor-said', 'Enter a different word or choice that does not match the answer or sound the same as another choice.');
         return;
       }
     }
@@ -3816,16 +5117,24 @@
       if (inputEl) inputEl.value = curEntry.display;
       return;
     }
-    var baseSpec = getItemChoiceSpec(found.activity, found.item);
-    var baseVal = baseSpec && baseSpec.entries[choiceIdx] ? baseSpec.entries[choiceIdx].value.trim().toLowerCase() : '';
-    if (clean.toLowerCase() === baseVal) {
-      if (itemEdits.distractorEdits[key]) {
-        delete itemEdits.distractorEdits[key][choiceIdx];
-        if (!Object.keys(itemEdits.distractorEdits[key]).length) delete itemEdits.distractorEdits[key];
+    var loc = mapCurrentIdxToBaseOrAdded(found.activity, found.item, key, choiceIdx);
+    if (!loc) return;
+    if (loc.kind === 'added') {
+      if (itemEdits.addedChoices && Array.isArray(itemEdits.addedChoices[key])) {
+        itemEdits.addedChoices[key][loc.idx] = { text: clean };
       }
     } else {
-      if (!itemEdits.distractorEdits[key]) itemEdits.distractorEdits[key] = Object.create(null);
-      itemEdits.distractorEdits[key][choiceIdx] = { text: clean };
+      var baseSpec = getItemChoiceSpec(found.activity, found.item);
+      var baseVal = baseSpec && baseSpec.entries[loc.idx] ? baseSpec.entries[loc.idx].value.trim().toLowerCase() : '';
+      if (clean.toLowerCase() === baseVal) {
+        if (itemEdits.distractorEdits[key]) {
+          delete itemEdits.distractorEdits[key][loc.idx];
+          if (!Object.keys(itemEdits.distractorEdits[key]).length) delete itemEdits.distractorEdits[key];
+        }
+      } else {
+        if (!itemEdits.distractorEdits[key]) itemEdits.distractorEdits[key] = Object.create(null);
+        itemEdits.distractorEdits[key][loc.idx] = { text: clean };
+      }
     }
     var shown = spec.singleLetter && found.item.capital ? clean.toUpperCase() : clean;
     applyItemEdits('Updated wrong choice to ' + shown + '.', { kind: 'edit', key: key, idx: choiceIdx });
@@ -3849,10 +5158,24 @@
         var swapBtn = target.closest('[data-ie-swap]');
         if (swapBtn && !swapBtn.disabled) {
           swapItemDistractor(swapBtn.getAttribute('data-ie-swap'), Number(swapBtn.getAttribute('data-ie-choice-idx')));
+          return;
+        }
+        var rmChoiceBtn = target.closest('[data-ie-remove-choice]');
+        if (rmChoiceBtn && !rmChoiceBtn.disabled) {
+          removeItemDistractor(rmChoiceBtn.getAttribute('data-ie-remove-choice'), Number(rmChoiceBtn.getAttribute('data-ie-choice-idx')));
+          return;
+        }
+        var addChoiceBtn = target.closest('[data-ie-add-choice]');
+        if (addChoiceBtn && !addChoiceBtn.disabled) {
+          addItemDistractor(addChoiceBtn.getAttribute('data-ie-add-choice'));
         }
       });
       list.addEventListener('change', function (event) {
         var inp = event.target;
+        if (inp && inp.hasAttribute && inp.hasAttribute('data-ie-pick')) {
+          pickItemDistractor(inp.getAttribute('data-ie-pick'), Number(inp.getAttribute('data-ie-choice-idx')), Number(inp.value));
+          return;
+        }
         if (inp && inp.hasAttribute && inp.hasAttribute('data-ie-edit')) {
           editItemDistractorText(inp.getAttribute('data-ie-edit'), Number(inp.getAttribute('data-ie-choice-idx')), inp.value, inp);
         }
@@ -4192,7 +5515,21 @@
     setText('reopen-status', 'Reading the file.');
     return readBytes(file).then(function (bytes) {
       var name = String(file.name || 'the file').slice(0, 120);
-      applyReopen(reopenKit.read(bytes, reopenEnv()), name, bytes);
+      var extraReopen = { stationMode: false, homeLanguages: [] };
+      try {
+        var verify = window.AlloPacketVerify;
+        var rawText = typeof TextDecoder === 'function' ? new TextDecoder('utf-8').decode(bytes) : '';
+        var parts = verify && typeof verify.readParts === 'function' && rawText ? verify.readParts(rawText) : null;
+        if (parts && ((parts.lesson && parts.lesson.stationMode === true) || (parts.manifest && parts.manifest.stationMode === true))) {
+          extraReopen.stationMode = true;
+        }
+        var bi = parts && parts.lesson && parts.lesson.bilingual;
+        if (bi && typeof bi === 'object') {
+          var langs = Array.isArray(bi.languages) ? bi.languages : (Array.isArray(bi.langs) ? bi.langs : (Array.isArray(bi.codes) ? bi.codes : (bi.packs && typeof bi.packs === 'object' ? Object.keys(bi.packs) : [])));
+          extraReopen.homeLanguages = cleanHomeLanguages(langs);
+        }
+      } catch (_) {}
+      applyReopen(reopenKit.read(bytes, reopenEnv()), name, bytes, extraReopen);
     }).catch(function () { showReopen('This browser could not read the file.', [], null); });
   }
   function drawReopenKeep() { show('reopen-keep', !!myWords && Object.keys(fromFile).length > 0); }
@@ -4224,7 +5561,7 @@
     addPending = {};
     setText('count-said', '');
   }
-  function applyReopen(result, name, bytes) {
+  function applyReopen(result, name, bytes, extraReopen) {
     if (!result.ok) {
       var handoff = window.AlloPacketHandoff;
       if (result.page && bytes && result.page.href) {
@@ -4258,6 +5595,17 @@
     if (result.showLetters === true) fresh.showLetters = true;
     if (result.directionsOnce === true) fresh.directionsOnce = true;
     if (result.repeatMissed === true) fresh.repeatMissed = true;
+    if (result.helpPlan && typeof result.helpPlan === 'object' && ['practice', 'dynamic', 'check', 'custom'].indexOf(result.helpPlan.mode) >= 0) {
+      fresh.helpMode = result.helpPlan.mode;
+      fresh.helpBefore = !!result.helpPlan.before;
+      fresh.helpAfterMiss = result.helpPlan.afterMiss !== false;
+      fresh.helpAfterItem = result.helpPlan.afterItem !== false;
+      fresh.helpShort = result.helpPlan.ladder === 'short';
+    }
+    if (typeof result.phase === 'string' && result.phase.trim()) fresh.phase = result.phase.trim().slice(0, 60);
+    if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
+    if (extraReopen && Array.isArray(extraReopen.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(extraReopen.homeLanguages);
+    if ((fresh.stationMode || fresh.homeLanguages.length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
     // The questions' order as the file had it (a file made before 2026-11-18: one activity at a time). A file of one
     // activity says nothing about it, so the usual choice stays.
     if (result.activities.length >= 2) fresh.mix = result.order !== 'blocks';
@@ -4281,6 +5629,11 @@
     if (state.showLetters) items.push('Letter hints on sound activities: on.');
     if (state.directionsOnce) items.push('Spoken directions: first question only.');
     if (state.repeatMissed) items.push('The missed questions once more at the end, as practice.');
+    if (state.helpMode && state.helpMode !== 'standard') {
+      var hmNames = { practice: 'Practice with help', dynamic: 'Dynamic check', check: 'Check mode (no help)', custom: 'Custom help' };
+      items.push('Help: ' + (hmNames[state.helpMode] || state.helpMode) + (state.helpShort && state.helpMode !== 'check' ? ' (short ladder)' : '') + '.');
+    }
+    if (state.phase) items.push('Phase: ' + state.phase + '.');
     if (result.activities.length >= 2) items.push(state.questionOrder ? 'Question order: your own, as in the file.' : state.mix ? 'Question order: the activities mixed.' : 'Question order: one activity at a time.');
     if (state.titleEdited) items.push('Title: ' + state.title + (/[.!?]$/.test(state.title) ? '' : '.'));
     if (state.learner) items.push('Student\'s code name: ' + state.learner + '. It is in step 3. Clear it there to make a file anyone can use.');
@@ -4288,6 +5641,7 @@
     if (theirs.length) items.push('Your own sounds, recordings or pictures for ' + listed(theirs) + ' came with the file and go into the new file. '
       + (myWords ? 'To use them in other files too, press Keep them in My words on this device.' : 'This browser cannot keep them after you close the page.'));
     result.notes.forEach(function (note) { items.push(note); });
+    syncHelpUi();
     drawOwn();
     if ($('f-batch-names')) $('f-batch-names').value = state.learner || '';
     if ($('batch')) $('batch').open = !!state.learner;
@@ -4477,6 +5831,91 @@
     show('reopen', true);
     showReopen('Loaded ' + count(words.length, 'word') + ' from AlloFlow.', items, null);
   }
+  function applyCbmNwfDraft(draft) {
+    if (!draft || typeof draft !== 'object' || draft.kind !== 'cbm_nwf') {
+      showReopen('The NWF follow-up draft is not here any more. Choose or type your words below.', [], null);
+      return;
+    }
+    var words = [], seen = Object.create(null);
+    var rawWords = Array.isArray(draft.words) ? draft.words : [];
+    rawWords.forEach(function (raw) {
+      if (typeof raw !== 'string' || words.length >= MAX_TYPED) return;
+      var w = raw.trim();
+      if (!w) return;
+      var low = w.toLowerCase();
+      if (seen[low]) return;
+      seen[low] = true;
+      words.push(w);
+    });
+    var seededStarter = !words.length;
+    if (seededStarter) words = NWF_STARTER_CVC_WORDS.slice();
+
+    reopenPending = null;
+    clearTimeout(buildTimer);
+    resetPreview(true);
+    previewNoPicture = Object.create(null);
+    previewOwnPic = {};
+    clearBuilt();
+    closePanels();
+
+    var prevHomeLangs = state && Array.isArray(state.homeLanguages) ? cleanHomeLanguages(state.homeLanguages) : [];
+    var fresh = defaults();
+    if (prevHomeLangs.length) fresh.homeLanguages = prevHomeLangs;
+    var wantedActs = Array.isArray(draft.activities) ? draft.activities.slice() : [];
+    if (wantedActs.indexOf('blending') < 0) wantedActs.push('blending');
+    if (wantedActs.indexOf('mapping') < 0) wantedActs.push('mapping');
+    var matchedActs = order.filter(function (id) { return wantedActs.indexOf(id) >= 0; });
+    if (matchedActs.length) fresh.activities = matchedActs;
+    fresh.mode = 'own';
+    fresh.own = words.join('\n').slice(0, 4000);
+    fresh.shapes = ['CVC'];
+    fresh.shape = 'CVC';
+    state = fresh;
+    picked = null;
+    var n = words.length;
+    var preset = ['regular', 'short', 'long'].filter(function (length) { return core.LESSON_LENGTHS[length] && wordsFor(length) === n; })[0];
+    state.length = preset || 'custom';
+    if (!preset) state.count = Math.max(1, Math.min(MAX_WORDS, n || CUSTOM_WORDS));
+
+    var cleanTitle = typeof draft.title === 'string' && draft.title.trim()
+      ? draft.title.replace(/\s+/g, ' ').trim().slice(0, 80)
+      : 'NWF Follow-Up: CVC Blending & Sound Mapping';
+    state.title = cleanTitle;
+    state.titleEdited = true;
+    if ($('f-title')) $('f-title').value = state.title;
+
+    fromFile = Object.create(null);
+    picturesChoice = '';
+    picturesNote = '';
+    if ($('f-own')) $('f-own').value = state.own;
+    syncActivities();
+    openStrands();
+    syncMode();
+    drawOwn();
+    syncStationBilingualUi();
+    remember();
+    if (myWords) readMine();
+    goTo(2, true);
+
+    var studentCodes = [];
+    if (Array.isArray(draft.studentCodes)) {
+      draft.studentCodes.forEach(function (code) {
+        var c = String(code || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (c && studentCodes.indexOf(c) < 0 && studentCodes.length < 40) studentCodes.push(c);
+      });
+    }
+    var focusSummary = typeof draft.focusSummary === 'string' ? draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';
+    var items = [];
+    if (studentCodes.length) items.push('Students: ' + studentCodes.join(', ') + '.');
+    if (focusSummary) items.push('Focus: ' + focusSummary + (/[.!?]$/.test(focusSummary) ? '' : '.'));
+    if (state.activities.length) items.push(count(state.activities.length, 'activity', 'activities') + ': ' + listed(state.activities.map(core.activityLabel)) + '.');
+    items.push(seededStarter
+      ? 'Starter CVC decoding words (' + count(words.length, 'word') + ') loaded in Type my own words. Edit or add words anytime.'
+      : 'Loaded ' + count(words.length, 'word') + ' in Type my own words.');
+    items.push('Title: ' + state.title + (/[.!?]$/.test(state.title) ? '' : '.'));
+    show('reopen', true);
+    showReopen('NWF follow-up ready: CVC Blending and Sound Mapping pre-selected.', items, null);
+  }
   function takeHandedDraft() {
     var handoff = window.AlloPacketHandoff;
     var draftHash = (handoff && handoff.DRAFT_HASH) || '#import-draft';
@@ -4485,6 +5924,8 @@
     handoff.takeDraft().then(function (draft) {
       if (draft && draft.kind === 'word_sounds' && Array.isArray(draft.words) && draft.words.length) {
         applyWordSoundsDraft(draft);
+      } else if (draft && draft.kind === 'cbm_nwf') {
+        applyCbmNwfDraft(draft);
       } else {
         showReopen('The draft is not here any more. Choose or type your words below.', [], null);
       }
@@ -4523,7 +5964,7 @@
     doc.title = (name ? name + ': ' : '') + 'Make Word Sounds practice, step ' + step + ' of 3';
     if (step === 1) { syncActivities(); openStrands(); }
     if (step === 2) { drawWords(); soundsNote(); }
-    if (step === 3) { drawPictures(); drawLengths(); makeSoon(0); drawBatch(); }
+    if (step === 3) { drawPictures(); drawLengths(); syncStationBilingualUi(); makeSoon(0); drawBatch(); }
     if (!quiet && !stayed) {
       var heading = $('step-' + step + '-title');
       if (heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
@@ -4543,6 +5984,29 @@
     $('retry').addEventListener('click', function () { makeSoon(0); });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (radio) {
       radio.addEventListener('change', function () { if (!radio.checked) return; state.mode = radio.value; remember(); drawWords(); });
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll('input[name="help-mode"]'), function (radio) {
+      radio.addEventListener('change', function () {
+        if (!radio.checked) return;
+        state.helpMode = radio.value;
+        syncHelpUi();
+        remember();
+        if (step === 3) makeSoon(0);
+      });
+    });
+    if ($('f-help-before')) $('f-help-before').addEventListener('change', function () { state.helpBefore = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-help-after-miss')) $('f-help-after-miss').addEventListener('change', function () { state.helpAfterMiss = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
+    if ($('f-help-after-item')) $('f-help-after-item').addEventListener('change', function () { state.helpAfterItem = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-help-short')) $('f-help-short').addEventListener('change', function () { state.helpShort = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-phase')) $('f-phase').addEventListener('input', function () { state.phase = this.value.slice(0, 60); remember(); if (step === 3) makeSoon(400); });
+    if ($('make-second-form')) $('make-second-form').addEventListener('click', function () {
+      var orderVer = ['A', 'B', 'C'];
+      var nextVer = orderVer[(orderVer.indexOf(state.version) + 1) % orderVer.length];
+      state.version = nextVer;
+      syncRadios('version', state.version);
+      pickChanged(true);
+      if (step === 3) makeSoon(0);
+      setText('making-said', 'Switched to Form ' + nextVer + ' (same skill, different words).');
     });
     if ($('f-trace-cases')) $('f-trace-cases').addEventListener('change', function () { state.tracing = TRACE_CASES.indexOf(this.value) >= 0 ? this.value : 'both'; syncActivities(); remember(); });
     if ($('f-choices')) $('f-choices').addEventListener('change', function () { state.choices = CHOICE_LEVELS.indexOf(this.value) >= 0 ? this.value : 'medium'; syncActivities(); remember(); });
@@ -4649,6 +6113,13 @@
       if (button && !button.disabled) moveQuestion(button.getAttribute('data-order-key'), Number(button.getAttribute('data-order-by')));
     });
     if ($('f-directions-once')) $('f-directions-once').addEventListener('change', function () { state.directionsOnce = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); makeSoon(0); drawLengths(); });
+    if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () {
+      state.stationMode = this.checked;
+      if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
+      remember();
+      if (step === 3) makeSoon(0);
+    });
+    mountStationBilingualUi();
     $('save').addEventListener('click', saveFile);
     if ($('open-present-export')) $('open-present-export').addEventListener('click', remember);
     // Print word cards (packets-print-cards.js): this file's words, title and picture choice, read when pressed.
@@ -4742,10 +6213,33 @@
           restore();
         }
       };
+      var ownWords = [];
+      var seenOwn = Object.create(null);
+      var addOwnWord = function (w) {
+        var s = String(w || '').trim();
+        if (!s) return;
+        var k = s.toLowerCase();
+        if (!seenOwn[k]) { seenOwn[k] = true; ownWords.push(s); }
+      };
+      (Array.isArray(wsState.words) ? wsState.words : []).forEach(addOwnWord);
+      if (typeof cards.normalizeWorksheetModel === 'function') {
+        try {
+          var preModel = cards.normalizeWorksheetModel(wsState, { pictures: false });
+          if (preModel && Array.isArray(preModel.words)) preModel.words.forEach(addOwnWord);
+        } catch (_) {}
+      }
+      var resolveOwn = typeof wsState.own === 'function'
+        ? Promise.resolve().then(function () { return wsState.own(ownWords); }).then(function (found) {
+          return found && typeof found === 'object' ? found : null;
+        }, function () { return null; })
+        : Promise.resolve(wsState.own && typeof wsState.own === 'object' ? wsState.own : null);
       var loadDocx = typeof cards.ensureDocx === 'function'
         ? cards.ensureDocx()
         : Promise.resolve(window.AlloPacketDocx || window.AlloPacketsDocx || null);
-      Promise.resolve(loadDocx).then(function (docxMod) {
+      Promise.all([resolveOwn, Promise.resolve(loadDocx).then(function (m) { return m; }, function () { return null; })]).then(function (parts) {
+        var resolvedOwn = parts[0];
+        var docxMod = parts[1];
+        wsState = Object.assign({}, wsState, { own: resolvedOwn });
         if (!docxMod) { finishZip([]); return; }
         var prep = function (m) {
           if (typeof cards.prepareDocxModelAsync === 'function') return cards.prepareDocxModelAsync(docxMod, m);
@@ -4780,9 +6274,19 @@
             var cardWords = Array.isArray(wsState.words) ? wsState.words.filter(Boolean) : [];
             if (cardWords.length) {
               var pics = wsState.pictures && typeof cards.picturesOf === 'function'
-                ? cards.picturesOf(cardWords, wsState.own, wsState.symbols, wsState.matcher, wsState.readingSymbolsExt, wsState.semanticBridge)
+                ? cards.picturesOf(cardWords, wsState.own, wsState.symbols, wsState.matcher, wsState.readingSymbolsExt, wsState.semanticBridge, { strictConcrete: true, preferDiagrams: false })
                 : Object.create(null);
+              var ownEntryForWord = function (w) {
+                if (!resolvedOwn || typeof resolvedOwn !== 'object') return null;
+                if (Object.prototype.hasOwnProperty.call(resolvedOwn, w)) return resolvedOwn[w];
+                var low = String(w || '').toLowerCase();
+                return Object.prototype.hasOwnProperty.call(resolvedOwn, low) ? resolvedOwn[low] : null;
+              };
               var cardList = cardWords.map(function (w) {
+                var oe = ownEntryForWord(w);
+                if (oe && oe.picture && oe.picture.none) {
+                  return { word: w, displayWord: w, pictureUri: '' };
+                }
                 var p = pics[w];
                 var fallbackImg = wsState.pictures && wsState.images && (wsState.images[w] || wsState.images[String(w).toLowerCase()]);
                 return { word: w, displayWord: w, pictureUri: (p && p.uri) || (typeof fallbackImg === 'string' ? fallbackImg : '') };
@@ -4794,7 +6298,7 @@
                 shows: wsState.pictures ? 'both' : 'word',
                 lines: true,
                 pages: 'both',
-                credits: typeof cards.creditsFor === 'function' ? cards.creditsFor(cardWords, pics, wsState.symbols) : []
+                credits: typeof cards.creditsFor === 'function' ? cards.creditsFor(cardWords, pics, wsState.symbols, myWords && myWords.creditLine, wsState.readingSymbolsExt) : []
               };
               jobs.push(prep(cardsModel).then(function (prepared) {
                 var res = docxMod.buildWordCardsDocx(prepared, { zip: zipKit, filename: '07-Word-Cards' + docxExt });
@@ -4839,6 +6343,7 @@
       fromFile = {};
       show('reopen-note', false);
       if ($('f-batch-names')) $('f-batch-names').value = '';
+      syncStationBilingualUi();
       goTo(1, true);
       setText('forget-said', 'Done. The page is back to how it started.');
     });
@@ -4860,7 +6365,15 @@
     var files = ['packets-make.html'];
     Array.prototype.forEach.call(doc.querySelectorAll('link[href]'), function (link) { files.push(link.getAttribute('href')); });
     Array.prototype.forEach.call(doc.querySelectorAll('script[src]'), function (script) { files.push(script.getAttribute('src')); });
-    var pictures = symbols ? ' When a file is made with pictures: ' + symbols.shards.map(function (shard) { return shard.url; }).join(', ') + '.' : '';
+    var ext = getReadingSymbolsExt();
+    var pictureUrls = [];
+    if (symbols && Array.isArray(symbols.shards)) {
+      symbols.shards.forEach(function (shard) { if (shard && shard.url && pictureUrls.indexOf(shard.url) < 0) pictureUrls.push(shard.url); });
+    }
+    if (ext && Array.isArray(ext.shards)) {
+      ext.shards.forEach(function (shard) { if (shard && shard.url && pictureUrls.indexOf(shard.url) < 0) pictureUrls.push(shard.url); });
+    }
+    var pictures = pictureUrls.length ? ' When a file is made with pictures: ' + pictureUrls.join(', ') + '.' : '';
     // Named only when the word list says a word's recording is in the word store: otherwise the page never asks for it.
     var store = wordlist.rows().some(function (row) { return row.shards && !row.kokoro; }) ? ' When a word needs it: ' + WORD_STORE_INDEX + ' and the small sound files it names.' : '';
     var text = files.join(', ') + '. At step 3: ' + SOUND_FILES.map(function (file) { return file.url; }).join(', ') + '.' + store + pictures + ' For Try it: ' + TRY_PAGE + ' and packets-try.js.';
@@ -4962,6 +6475,25 @@
     return unique;
   }
 
+  function applyActivitiesHash() {
+    var hash = String(window.location && window.location.hash ? window.location.hash : '');
+    var match = /^#activities=([a-z0-9_,%-]+)$/i.exec(hash);
+    if (!match) return [];
+    var parsed = '';
+    try { parsed = decodeURIComponent(match[1]); } catch (_) { parsed = match[1]; }
+    var matched = [];
+    parsed.split(',').forEach(function (raw) {
+      var id = String(raw || '').trim();
+      if (id && order.indexOf(id) >= 0 && matched.indexOf(id) < 0) matched.push(id);
+    });
+    if (matched.length) {
+      state.activities = matched;
+      remember();
+    }
+    try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    return matched;
+  }
+
   function openPage(buildable, held) {
     heldBack = held;
     var offered = buildable.filter(function (id) { return held.indexOf(id) < 0; });
@@ -4972,15 +6504,32 @@
     // My words and "Edit this word" are extras: without their two scripts the page works as it did.
     var store = window.AlloPacketMyWords, panels = window.AlloPacketWordPanel;
     myWords = store && typeof store.getMany === 'function' && typeof store.list === 'function' && typeof store.put === 'function' ? store : null;
+    var BANK_LABEL_MODE_KEY = 'alloflow_packets_bank_label_mode';
+    var getBankLabelMode = function () {
+      try { var v = window.localStorage && window.localStorage.getItem(BANK_LABEL_MODE_KEY); return v === 'letters' ? 'letters' : 'ipa'; } catch (_) { return 'ipa'; }
+    };
+    var setBankLabelMode = function (mode) {
+      try { if (window.localStorage) window.localStorage.setItem(BANK_LABEL_MODE_KEY, mode === 'letters' ? 'letters' : 'ipa'); } catch (_) {}
+    };
     wordPanel = myWords && panels && typeof panels.create === 'function' ? panels.create({ store: myWords, core: core, wordlist: wordlist, symbols: symbols,
-      soundGroups: SOUND_GROUPS, soundName: soundName, bankClip: bankClip, bankNote: bankNote, playable: toWav, picturesPage: PICTURES_PAGE }) : null;
+      soundGroups: SOUND_GROUPS, soundName: soundName, bankClip: bankClip, bankNote: bankNote, phonemeClip: phonemeClip,
+      getLabelMode: getBankLabelMode, setLabelMode: setBankLabelMode, playable: toWav, picturesPage: PICTURES_PAGE }) : null;
     drawPickControls();
     state = recall();
     var rehearseWords = applyRehearseHash();
+    var preselectedActivities = applyActivitiesHash();
     if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_work) setText('csv-label', loader.DEFAULT_LABELS.save_work);
     drawStrands();
+    syncHelpUi();
+    if (preselectedActivities.length) { syncActivities(); openStrands(); }
     listFiles();
     listSources();
+    var autoQrAnchor = $('batch');
+    if (autoQrAnchor && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountStep3AutoQrToggle === 'function') {
+      autoQrCtrl = window.AlloPacketHandoff.mountStep3AutoQrToggle(autoQrAnchor, {
+        onChange: function () { if (step === 3) makeSoon(0); },
+      });
+    }
     wire();
     wireReopen();
     if (myWords) {
@@ -4994,6 +6543,9 @@
     if (rehearseWords.length) {
       var previewList = rehearseWords.slice(0, 8).join(', ') + (rehearseWords.length > 8 ? ', ...' : '');
       showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.', [], null);
+    } else if (preselectedActivities.length) {
+      var actNames = preselectedActivities.map(function (id) { return core.activityLabel(id); });
+      showReopen('Pre-selected from Sound Skills Check: ' + actNames.join(', ') + '.', [], null);
     }
     takeHandedDraft();
     checkSavedSounds();

@@ -4960,7 +4960,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           'aria-pressed': on ? 'true' : 'false',
           'aria-label': ariaLabel || label,
           onClick: onClick,
-          className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors',
+          className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none',
           style: on
             ? { background: accent, color: pillTextColor(accent), border: '1px solid ' + accent }
             : { background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') }
@@ -5001,7 +5001,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 return next;
               });
             },
-            className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors',
+            className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none',
             style: { background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') }
           }, expanded ? t('stem.heatlab.hide_the_numbers', '▾ Hide the numbers') : t('stem.heatlab.show_the_numbers', '▸ Show the numbers')),
           expanded ? h('div', { id: panelId, role: 'region', 'aria-label': caption, className: 'mt-2 overflow-x-auto' },
@@ -7160,7 +7160,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     onClick: function () { htGoTo(s); },
                     'aria-label': htFmt(t('stem.heatlab.jump_to', 'Jump to {0}'), [s.label]),
                     'aria-current': here ? 'true' : undefined,
-                    className: 'min-h-11 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-colors',
+                    className: 'min-h-11 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none',
                     style: here ? neutralBtnStyle(true) : {
                       background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(251,146,60,0.09)',
                       color: isDark ? '#e2e8f0' : '#334155',
@@ -7443,7 +7443,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('div', { className: 'flex items-center gap-3 min-w-0' },
               ArrowLeft ? h('button', { type: 'button',
                 onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
-                className: 'shrink-0 p-2 rounded-lg transition-colors',
+                className: 'shrink-0 p-2 rounded-lg transition-colors motion-reduce:transition-none',
                 style: { minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: isContrast ? '#000000' : 'rgba(255,255,255,0.10)', border: '1px solid ' + (isContrast ? '#fbbf24' : 'rgba(226,232,240,0.22)') },
                 'aria-label': t('stem.common.back_to_tools', 'Back to tools')
               }, h(ArrowLeft, { size: 18, className: 'text-slate-100' })) : null,
@@ -7637,7 +7637,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     announceToSR(raceOn ? t('stem.heatlab.single_bar', 'Single bar.') : htFmt(t('stem.heatlab.racing_against_both_start_at_20', 'Racing {0} against {1}. Both start at 20 degrees; the clock stops when the middle of each bar passes {2} degrees.'), [material.name, materialB.name, HEAT_FINISH_C]));
                   }
                 },
-                className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-black transition-colors',
+                className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-black transition-colors motion-reduce:transition-none',
                 style: raceOn
                   ? { background: '#fb923c', color: '#0b1020', border: '1px solid #fb923c' }
                   : { background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') }
@@ -8055,7 +8055,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   pushOnce('wallTried', L.id);
                   if (typeof beep === 'function') beep();
                 },
-                className: 'min-h-11 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors disabled:cursor-not-allowed',
+                className: 'min-h-11 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed',
                 style: { background: count ? 'rgba(132,204,22,0.18)' : (isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)'), color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (count ? '#84cc16' : (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)')) }
               }, '+ ' + L.name + (count > 1 ? ' ×' + count : ''));
             })
@@ -8810,7 +8810,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   upd({ enginePick: on ? null : i });
                   if (typeof beep === 'function') beep();
                 },
-                className: 'w-full text-left rounded-lg px-2.5 py-2 border transition-colors',
+                className: 'w-full text-left rounded-lg px-2.5 py-2 border transition-colors motion-reduce:transition-none',
                 style: on
                   ? { background: 'rgba(52,211,153,0.16)', borderColor: '#34d399' }
                   : { background: isDark ? 'rgba(148,163,184,0.07)' : 'rgba(255,255,255,0.9)', borderColor: isDark ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.2)' }
@@ -9072,7 +9072,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 key: b[1], type: 'button', 'aria-label': b[1], title: b[1],
                 disabled: view3dStatus !== 'ready',
                 onClick: b[2],
-                className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors',
+                className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none',
                 style: {
                   background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)',
                   color: isDark ? '#e2e8f0' : '#334155',
@@ -9102,7 +9102,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   }
                   if (typeof beep === 'function') beep();
                 },
-                className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors',
+                className: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none',
                 style: on
                   ? { background: p.color, color: '#0b1020', border: '1px solid ' + p.color }
                   : { background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') }
@@ -9340,7 +9340,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     upd({ everydayPick: on ? null : i });
                     if (typeof beep === 'function') beep();
                   },
-                  className: 'w-full min-h-11 text-left rounded-lg px-2.5 py-2 transition-colors',
+                  className: 'w-full min-h-11 text-left rounded-lg px-2.5 py-2 transition-colors motion-reduce:transition-none',
                   style: { background: 'transparent', border: 'none' }
                 },
                   h('span', { className: 'flex items-center gap-2' },
@@ -10042,7 +10042,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   pushOnce('bridged', b.id);
                   if (typeof setStemLabTool === 'function') setStemLabTool(b.id);
                 },
-                className: 'text-left rounded-lg p-2.5 border transition-colors',
+                className: 'text-left rounded-lg p-2.5 border transition-colors motion-reduce:transition-none',
                 style: { background: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(255,255,255,0.92)', borderColor: isDark ? 'rgba(148,163,184,0.26)' : 'rgba(100,116,139,0.24)' }
               },
                 h('span', { className: 'flex items-center gap-2' },

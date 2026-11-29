@@ -227,7 +227,7 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
         value: val,
         onChange: handleChange,
         onKeyDown: (e) => {
-          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "Enter" && placeBankPick()) e.preventDefault();
         },
         readOnly: status === "success",
@@ -393,9 +393,12 @@ const WordSoundsReviewPanel = ({
   const latestWordsRef = React.useRef(preloadedWords);
   latestWordsRef.current = preloadedWords;
   const gapBusyRef = React.useRef(false);
-  React.useEffect(() => () => {
-    unmountedRef.current = true;
-    if (typeof window !== "undefined") window._currentPhonemeSeqId = null;
+  React.useEffect(() => {
+    _ensureMiscComponentsA11yCss();
+    return () => {
+      unmountedRef.current = true;
+      if (typeof window !== "undefined") window._currentPhonemeSeqId = null;
+    };
   }, []);
   const GAP_FIX_GIVE_UP_AFTER = 3;
   const runOneGapFix = React.useCallback(async (gap) => {
@@ -516,7 +519,7 @@ const WordSoundsReviewPanel = ({
       const topEl = top && (top.container || top.element || top);
       if (topEl && topEl !== container) return;
     }
-    if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "Escape") {
       event.preventDefault();
       if (onEscape) onEscape();
@@ -627,9 +630,10 @@ const WordSoundsReviewPanel = ({
       if (pollTimer) clearTimeout(pollTimer);
     };
   }, [preloadedWords, isTeacherSpoken]);
-  const PHONEME_BANK = {
+  const _sharedBank = typeof window !== "undefined" && (window.AlloPhonemeBankData || window.AlloModules && window.AlloModules.PhonemeBankData) || null;
+  const PHONEME_BANK = _sharedBank && _sharedBank.PHONEME_BANK || {
     "Consonants": ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "r", "s", "t", "v", "w", "y", "z"],
-    "Digraphs": ["sh", "zh", "ch", "th", "wh", "ph", "ck", "ng", "q"],
+    "Digraphs": ["sh", "zh", "ch", "th", "dh", "wh", "ph", "ck", "ng", "q"],
     // 'schwa' sits with the short vowels because that is where a teacher
     // looks for it, though pedagogically it is its own thing: the reduced
     // vowel of any unstressed syllable, spellable with any vowel letter.
@@ -764,6 +768,9 @@ const WordSoundsReviewPanel = ({
   };
   const resolvePhonemeDisplay = (key) => {
     const anchors = typeof window !== "undefined" && window.__alloAnchor && window.__alloAnchor.GRAPHOPHONEME_ANCHORS || {};
+    if (_sharedBank && typeof _sharedBank.resolveDisplay === "function") {
+      return _sharedBank.resolveDisplay(key, anchors);
+    }
     const a = anchors[key];
     if (a) return {
       ipa: a.ipa || normalizePhoneme(key).ipa || key,
@@ -771,6 +778,11 @@ const WordSoundsReviewPanel = ({
       keyWord: a.keyWord || ""
     };
     return { ipa: _bankIpaFallback[key] || normalizePhoneme(key).ipa || key, graphemes: [key], keyWord: "" };
+  };
+  const _phonemeGuideLookup = (key) => {
+    if (typeof PHONEME_GUIDE !== "undefined" && PHONEME_GUIDE && PHONEME_GUIDE[key]) return PHONEME_GUIDE[key];
+    if (_sharedBank && _sharedBank.PHONEME_GUIDE && _sharedBank.PHONEME_GUIDE[key]) return _sharedBank.PHONEME_GUIDE[key];
+    return null;
   };
   const _bankDisplayGrapheme = (key) => key === "oo_short" ? "\u014F\u014F" : key === "schwa" ? "\u0259" : key;
   const teacherSounds = (word, phonemes) => ({ ...word, phonemes, phonemeSource: "teacher", _soundsGlance: void 0, phonemeAlternates: void 0 });
@@ -869,7 +881,7 @@ const WordSoundsReviewPanel = ({
     setDeletedWordUndo(null);
     focusReviewDeleteControl(restoredIndex);
   };
-  return /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300" }, /* @__PURE__ */ React.createElement("div", { ref: reviewDialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "word-sounds-review-title", "aria-describedby": "word-sounds-review-description", tabIndex: -1, onKeyDown: (event) => {
+  return /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300" }, /* @__PURE__ */ React.createElement("div", { ref: reviewDialogRef, role: "dialog", "aria-modal": "true", "data-ws-review-dialog": "true", "aria-labelledby": "word-sounds-review-title", "aria-describedby": "word-sounds-review-description", tabIndex: -1, onKeyDown: (event) => {
     const nested = event.target?.closest?.('[role="alertdialog"]');
     if (nested) return;
     trapReviewFocus(event, reviewDialogRef.current, requestBackToSetup);
@@ -882,7 +894,7 @@ const WordSoundsReviewPanel = ({
       "aria-controls": "word-sounds-counting-guide",
       onClick: () => setIsCountingGuideOpen((open) => !open),
       onKeyDown: (event) => {
-        if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape" && isCountingGuideOpen) {
           event.preventDefault();
           event.stopPropagation();
@@ -1204,7 +1216,7 @@ const WordSoundsReviewPanel = ({
         value: wordFilterQuery,
         onChange: (e) => setWordFilterQuery(e.target.value),
         onKeyDown: (e) => {
-          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "Escape" && wordFilterQuery) {
             e.preventDefault();
             e.stopPropagation();
@@ -2031,7 +2043,7 @@ const WordSoundsReviewPanel = ({
             placeholder: t("word_sounds.image_refine_placeholder") || "e.g., make it cuter, add a banana",
             className: "flex-1 min-h-11 text-xs border border-yellow-300 rounded-lg px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus:ring-2 focus:ring-yellow-400",
             onKeyDown: (e) => {
-              if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+              if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
               const promptText = String(imageRefinementInputs[idx] || "").trim();
               if (e.key === "Enter" && onRefineImage && promptText && !isGeneratingImage(idx)) {
                 if (!_wsAiUsable("images", onRefineImage)) {
@@ -2103,7 +2115,7 @@ const WordSoundsReviewPanel = ({
     /* @__PURE__ */ React.createElement(Play, { size: 18, "aria-hidden": "true" }),
     " ",
     t("word_sounds.start_activity") || "Start Activity"
-  )))), showProbeEndConfirm && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement("div", { ref: probeConfirmRef, role: "alertdialog", "aria-modal": "true", "aria-labelledby": "probe-end-title", "aria-describedby": "probe-end-message", tabIndex: -1, onKeyDown: (event) => {
+  )))), showProbeEndConfirm && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement("div", { ref: probeConfirmRef, "data-probe-confirm-dialog": "true", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "probe-end-title", "aria-describedby": "probe-end-message", tabIndex: -1, onKeyDown: (event) => {
     event.stopPropagation();
     trapReviewFocus(event, probeConfirmRef.current, () => setShowProbeEndConfirm(false));
   }, className: "w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl" }, /* @__PURE__ */ React.createElement("h3", { id: "probe-end-title", className: "text-lg font-black text-slate-900" }, "End probe early?"), /* @__PURE__ */ React.createElement("p", { id: "probe-end-message", className: "mt-2 text-sm text-slate-700" }, "Current probe progress will be lost."), /* @__PURE__ */ React.createElement("div", { className: "mt-5 flex justify-end gap-2" }, /* @__PURE__ */ React.createElement("button", { ref: probeCancelRef, type: "button", onClick: () => setShowProbeEndConfirm(false), className: "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700" }, "Continue probe"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
@@ -2111,6 +2123,14 @@ const WordSoundsReviewPanel = ({
     finishBackToSetup();
   }, className: "min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800" }, "End probe")))));
 };
+function _ensureMiscComponentsA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-misc-components-a11y-css")) return;
+  const st = document.createElement("style");
+  st.id = "allo-misc-components-a11y-css";
+  st.textContent = '[data-ws-review-dialog="true"] button,[data-ws-review-dialog="true"] a,[data-ws-review-dialog="true"] input,[data-ws-review-dialog="true"] select,[data-ws-review-dialog="true"] textarea,[data-ws-review-dialog="true"] summary,[data-probe-confirm-dialog="true"] button{touch-action:manipulation;}[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}@media (forced-colors: active){[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}@media (prefers-reduced-motion: reduce){[data-ws-review-dialog="true"],[data-ws-review-dialog="true"] *,[data-ws-review-dialog="true"] *::before,[data-ws-review-dialog="true"] *::after,[data-probe-confirm-dialog="true"],[data-probe-confirm-dialog="true"] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+  document.head.appendChild(st);
+}
 const DictationButton = ({ onTranscript, language, disabled = false, label, stopLabel, className = "", t }) => {
   const [listening, setListening] = React.useState(false);
   const [statusNote, setStatusNote] = React.useState("");

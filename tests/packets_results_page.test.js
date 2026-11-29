@@ -958,7 +958,8 @@ describe('the page as files', () => {
     expect(read('packets_results_reader.js')).not.toMatch(/\brequire\s*\(|^\s*import\s|localStorage|sessionStorage|document\b/m);
     expect(read('packets-results.js').match(/'alloflow-packets-results\/1'/g)).toHaveLength(1);
     expect(read('packets-results.js')).not.toMatch(/sessionStorage/);
-    expect(read('packets-results.js').match(/\.(?:setItem|getItem|removeItem)\(([A-Z_a-z]+)/g)).toEqual(['.removeItem(STORE_KEY', '.setItem(STORE_KEY', '.getItem(STORE_KEY']);
+    expect(read('packets-results.js').match(/\.(?:setItem|getItem|removeItem)\(([A-Z_a-z]+)/g)).toEqual(['.removeItem(STORE_KEY', '.setItem(STORE_KEY', '.getItem(STORE_KEY', '.getItem(SHARED_UDL_KEY']);
+    expect(read('packets-results.js')).not.toMatch(/\.(?:setItem|removeItem)\(\s*SHARED_UDL_KEY\b/);
   });
 
   it('refers only to local files that exist, and says exactly which files it loads', () => {

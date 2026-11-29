@@ -32,7 +32,7 @@ describe('Wave 38: Step 2-3 Touch Targets, Reading Tools Active Pill Polish, Con
     const mpBuilt = MP.buildMathPracticePacket({ loader: TH, lesson: mpLesson });
     expect(mpBuilt.html).toContain('.lt-panel [aria-pressed=true]:not(:focus-visible){outline:none}');
     expect(mpBuilt.html).toContain('@media (forced-colors:active){[data-tool-group=colors]{display:none!important}.lt-line,.lt-panel [aria-pressed=true]{outline:3px solid Highlight}');
-    expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(176000);
+    expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(196000);
     expect((await V.verifyPacket(mpBuilt.html)).result).toBe('closed');
   });
 

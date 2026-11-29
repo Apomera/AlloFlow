@@ -2457,7 +2457,7 @@ window.StemLab = window.StemLab || {
                   announceToSR('Switched to ' + e.l + ' by ' + e.w + ' by ' + e.h);
                 },
                 'aria-label': d.label + ': ' + e.l + ' by ' + e.w + ' by ' + e.h + ', surface area ' + e.sa,
-                className: 'w-full flex items-center gap-2 px-2 py-1.5 rounded-lg border transition-all text-left hover:shadow-sm',
+                className: 'w-full flex items-center gap-2 px-2 py-1.5 rounded-lg border transition-all motion-reduce:transition-none text-left hover:shadow-sm',
                 style: { borderColor: d.accent + '88', backgroundColor: d.accent + '0F' }
               },
                 h('span', { className: 'text-[0.625rem] font-bold uppercase tracking-wider w-24 flex-shrink-0', style: { color: d.accent } }, d.label),
@@ -2465,7 +2465,7 @@ window.StemLab = window.StemLab || {
                 h('span', { className: 'text-[0.625rem] text-slate-600 italic w-16 flex-shrink-0' }, '(' + shape + ')'),
                 h('div', { className: 'flex-1 bg-slate-100 rounded h-3 overflow-hidden', 'aria-hidden': 'true' },
                   h('div', {
-                    className: 'h-full rounded transition-all',
+                    className: 'h-full rounded transition-all motion-reduce:transition-none',
                     style: { width: pct + '%', backgroundColor: d.accent }
                   })
                 ),
@@ -3305,11 +3305,11 @@ window.StemLab = window.StemLab || {
               className: 'text-xs font-bold text-orange-800 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full' + (reducedMotion ? '' : ' animate-pulse')
             }, '\uD83D\uDD25 ' + streak + ' streak!'),
             earnedCount > 0 && h('button', { type: 'button', onClick: function() { upd({ showBadges: !showBadges }); },
-              className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-600 text-amber-700 hover:bg-amber-100 transition-all',
+              className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-600 text-amber-700 hover:bg-amber-100 transition-all motion-reduce:transition-none',
               title: __alloT('stem.volume.view_badges_b', 'View badges (B)')
             }, '\uD83C\uDFC5 ' + earnedCount + '/' + BADGES.length),
             _aiOn && h('button', { type: 'button', onClick: askAI,
-              className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-purple-50 border border-purple-600 text-purple-600 hover:bg-purple-100 transition-all',
+              className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-purple-50 border border-purple-600 text-purple-600 hover:bg-purple-100 transition-all motion-reduce:transition-none',
               title: __alloT('stem.volume.ai_tutor', 'AI Tutor (?)')
             }, __alloT('stem.volume.ai', '\uD83E\uDDE0 AI'))
           ),
@@ -3322,7 +3322,7 @@ window.StemLab = window.StemLab || {
               role: 'tab', 'aria-selected': mode === 'slider', 'aria-controls': 'stem-volume-panel-slider',
               tabIndex: mode === 'slider' ? 0 : -1,
               onKeyDown: function(e) { volumeTabKeyDown(e, 0); },
-              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }, className: 'px-3 py-2 rounded-md text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-emerald-400 ' + (mode === 'slider' ? 'bg-white text-emerald-700 shadow-sm' : 'text-emerald-700 hover:text-emerald-800'),
+              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }, className: 'px-3 py-2 rounded-md text-xs font-bold transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-emerald-400 ' + (mode === 'slider' ? 'bg-white text-emerald-700 shadow-sm' : 'text-emerald-700 hover:text-emerald-800'),
               title: __alloT('stem.volume.slider_mode_s', 'Slider mode (S)')
             }, __alloT('stem.volume.tab_set_dimensions', 'Set dimensions')),
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.tab_build_cubes', 'Build with cubes'),
@@ -3331,7 +3331,7 @@ window.StemLab = window.StemLab || {
               role: 'tab', 'aria-selected': isFreeform, 'aria-controls': 'stem-volume-panel-freeform',
               tabIndex: isFreeform ? 0 : -1,
               onKeyDown: function(e) { volumeTabKeyDown(e, 1); },
-              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }, className: 'px-3 py-2 rounded-md text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ' + (isFreeform ? 'bg-white text-indigo-700 shadow-sm' : 'text-emerald-700 hover:text-indigo-800'),
+              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }, className: 'px-3 py-2 rounded-md text-xs font-bold transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-400 ' + (isFreeform ? 'bg-white text-indigo-700 shadow-sm' : 'text-emerald-700 hover:text-indigo-800'),
               title: __alloT('stem.volume.freeform_mode_f', 'Freeform mode (F)')
             }, __alloT('stem.volume.tab_build_cubes', 'Build with cubes')),
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.word_problems_mode', 'Word Problems mode'),
@@ -3343,7 +3343,7 @@ window.StemLab = window.StemLab || {
               role: 'tab', 'aria-selected': isWord, 'aria-controls': 'stem-volume-panel-word',
               tabIndex: isWord ? 0 : -1,
               onKeyDown: function(e) { volumeTabKeyDown(e, 2); },
-              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }, className: 'px-3 py-2 rounded-md text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-amber-400 ' + (isWord ? 'bg-white text-amber-700 shadow-sm' : 'text-emerald-700 hover:text-amber-800'),
+              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }, className: 'px-3 py-2 rounded-md text-xs font-bold transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-amber-400 ' + (isWord ? 'bg-white text-amber-700 shadow-sm' : 'text-emerald-700 hover:text-amber-800'),
               title: __alloT('stem.volume.word_problems_mode_w', 'Word Problems mode (W)')
             }, __alloT('stem.volume.tab_word_problems', 'Word problems')),
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.a11y_water_displacement_lab_mode', 'Water Displacement Lab mode'),
@@ -3352,7 +3352,7 @@ window.StemLab = window.StemLab || {
               role: 'tab', 'aria-selected': isDisplacement, 'aria-controls': 'stem-volume-panel-displacement',
               tabIndex: isDisplacement ? 0 : -1,
               onKeyDown: function(e) { volumeTabKeyDown(e, 3); },
-              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }, className: 'px-3 py-2 rounded-md text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-sky-400 ' + (isDisplacement ? 'bg-white text-sky-800 shadow-sm' : 'text-emerald-700 hover:text-sky-800'),
+              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere' }, className: 'px-3 py-2 rounded-md text-xs font-bold transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-sky-400 ' + (isDisplacement ? 'bg-white text-sky-800 shadow-sm' : 'text-emerald-700 hover:text-sky-800'),
               title: __alloT('stem.volume.water_displacement_lab_mode_d','Water Displacement Lab mode (D)')
             }, '\uD83E\uDDEA Displacement')),
           // Mute toggle
@@ -3367,7 +3367,7 @@ window.StemLab = window.StemLab || {
             'aria-label': muted ? 'Unmute sound effects' : 'Mute sound effects',
             'aria-pressed': muted,
             title: muted ? 'Unmute (sounds are off)' : 'Mute (sounds are on)',
-            className: 'p-1 ml-2 rounded-md text-base hover:bg-slate-100 transition-colors ' + (muted ? 'text-slate-400' : 'text-emerald-700')
+            className: 'p-1 ml-2 rounded-md text-base hover:bg-slate-100 transition-colors motion-reduce:transition-none ' + (muted ? 'text-slate-400' : 'text-emerald-700')
           }, muted ? '\uD83D\uDD07' : '\uD83D\uDD0A'),
           // Reset
           h('button', { type: 'button',
@@ -3389,7 +3389,7 @@ window.StemLab = window.StemLab || {
             },
             'aria-label': __alloT('stem.volume.reset', 'Reset'),
             title: __alloT('stem.volume.reset_everything', 'Reset everything'),
-            className: 'text-[0.6875rem] font-bold px-2 py-0.5 ml-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-all'
+            className: 'text-[0.6875rem] font-bold px-2 py-0.5 ml-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-all motion-reduce:transition-none'
           }, __alloT('stem.volume.reset_2', '\u21BA Reset')),
           // Paint toggle
           !isDisplacement && h('button', { type: 'button', 'aria-label': __alloT('stem.volume.toggle_paint_p', 'Toggle paint (P)'),
@@ -3398,7 +3398,7 @@ window.StemLab = window.StemLab || {
               upd({ paintSurfaceArea: !paintSurfaceArea });
               if (!badges.surfaceExplorer) checkBadges({ surfaceExplorer: true });
             },
-            className: 'px-3 py-1 ml-2 rounded-lg text-xs font-bold transition-all border ' + (paintSurfaceArea ? 'bg-orange-100 text-orange-700 border-orange-600 shadow-inner' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'),
+            className: 'px-3 py-1 ml-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border ' + (paintSurfaceArea ? 'bg-orange-100 text-orange-700 border-orange-600 shadow-inner' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'),
             title: __alloT('stem.volume.toggle_paint_p_2', 'Toggle paint (P)')
           }, paintSurfaceArea ? '\uD83E\uDDFC Wash Paint' : '\uD83C\uDFA8 Paint Surface'),
           // Zoom
@@ -3420,7 +3420,7 @@ window.StemLab = window.StemLab || {
               var earned = !!badges[badge.id];
               return h('div', {
                 key: badge.id,
-                className: 'text-center p-2 rounded-lg border transition-all ' +
+                className: 'text-center p-2 rounded-lg border transition-all motion-reduce:transition-none ' +
                   (earned ? 'bg-white border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-50'),
                 title: badge.desc
               },
@@ -3445,7 +3445,7 @@ window.StemLab = window.StemLab || {
             : h('p', { className: 'text-sm text-purple-700 whitespace-pre-wrap leading-relaxed' }, aiResponse),
           !aiLoading && h('button', { type: 'button', 'aria-label': __alloT('stem.volume.ask_again', 'Ask Again'),
             onClick: askAI,
-            className: 'mt-2 text-[0.6875rem] font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 border border-purple-700 transition-all'
+            className: 'mt-2 text-[0.6875rem] font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 border border-purple-700 transition-all motion-reduce:transition-none'
           }, __alloT('stem.volume.ask_again_2', '\uD83D\uDD04 Ask Again'))
         ),
 
@@ -3540,7 +3540,7 @@ window.StemLab = window.StemLab || {
                       announceToSR(c.label + ' context selected');
                     },
                     'aria-pressed': active,
-                    className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all ' +
+                    className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                       (active ? 'bg-amber-700 text-white shadow-sm' : 'bg-white text-amber-700 border border-amber-300 hover:bg-amber-100')
                   }, c.icon + ' ' + c.label);
                 })
@@ -3563,7 +3563,7 @@ window.StemLab = window.StemLab || {
                   onClick: checkWordProblem,
                   disabled: !wpAnswer || wpLocked,
                   'aria-label': __alloT('stem.volume.check_answer', 'Check answer'),
-                  className: 'px-4 py-2 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800 disabled:opacity-40 transition-all'
+                  className: 'px-4 py-2 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800 disabled:opacity-40 transition-all motion-reduce:transition-none'
                 }, __alloT('stem.volume.check', 'Check'))
               ),
               wpFeedback && h('p', { className: 'text-sm font-bold mt-2 ' + (wpFeedback.correct ? 'text-green-700' : 'text-red-600'), 'aria-live': 'polite' }, wpFeedback.msg),
@@ -3609,7 +3609,7 @@ window.StemLab = window.StemLab || {
                     + (isTarget ? __alloT('stem.volume.a11y_cell_part_of_target', ', part of the target shape') : ''),
                   'aria-pressed': occupied,
                   onClick: function() { toggleFreeformCube(cellX, cellY, activeBuildLayer); },
-                  className: 'aspect-square min-w-0 rounded-md border-2 text-sm font-black transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1',
+                  className: 'aspect-square min-w-0 rounded-md border-2 text-sm font-black transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1',
                   style: occupied
                     ? { backgroundColor: activeLayerColor, borderColor: activeLayerColor, color: volumeLayerTextColor(activeLayerColor, activeBuildLayer) }
                     : isTarget
@@ -3779,7 +3779,7 @@ window.StemLab = window.StemLab || {
                   upd({ rotation: { x: preset.rotation.x, y: preset.rotation.y }, scale: preset.scale });
                   announceToSR(preset.label + ' camera view selected.');
                 },
-                className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors ' + (active ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
+                className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (active ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
               }, preset.label);
             }),
             h('button', {
@@ -3792,7 +3792,7 @@ window.StemLab = window.StemLab || {
                   ? __alloT('stem.volume.gl_off', 'Switched to block view.')
                   : __alloT('stem.volume.gl_on', 'Switched to solid 3D view.'));
               },
-              className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors ' + (glMode ? 'border-sky-800 bg-sky-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
+              className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (glMode ? 'border-sky-800 bg-sky-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
             }, glMode ? __alloT('stem.volume.view_solid', 'Solid 3D') : __alloT('stem.volume.view_blocks', 'Blocks')),
             // Only offered where it teaches: on a prism the smooth solid and
             // the cube stack are the same object.
@@ -3807,7 +3807,7 @@ window.StemLab = window.StemLab || {
                   ? __alloT('stem.volume.analytic_off', 'Smooth formula shape hidden.')
                   : __alloT('stem.volume.analytic_on', 'Smooth formula shape shown over the cubes.'));
               },
-              className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors ' + (showAnalytic ? 'border-cyan-800 bg-cyan-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
+              className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (showAnalytic ? 'border-cyan-800 bg-cyan-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
             }, __alloT('stem.volume.formula_shape', 'Formula shape')),
             h('button', {
               type: 'button',
@@ -3823,7 +3823,7 @@ window.StemLab = window.StemLab || {
                 if (inFull) { var exit = document.exitFullscreen || document.webkitExitFullscreen; if (exit) exit.call(document); }
                 else { var enter = el.requestFullscreen || el.webkitRequestFullscreen; if (enter) enter.call(el); }
               },
-              className: 'min-h-8 rounded-lg border border-emerald-400/60 bg-emerald-700 px-3 py-1 text-[0.6875rem] font-black text-white transition-colors hover:bg-emerald-800'
+              className: 'min-h-8 rounded-lg border border-emerald-400/60 bg-emerald-700 px-3 py-1 text-[0.6875rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-emerald-800'
             }, 'Fullscreen')
           ),
           // WebGL surface. Sits under the control bar and over the CSS stage.
@@ -3917,7 +3917,7 @@ window.StemLab = window.StemLab || {
                     upd({ dims: pr.dims, showLayers: null });
                     announceToSR('Loaded ' + pr.label + ' preset.');
                   },
-                  className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition-colors'
+                  className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition-colors motion-reduce:transition-none'
                 }, pr.label);
               })
             )
@@ -3936,7 +3936,7 @@ window.StemLab = window.StemLab || {
                   announceToSR(s.label + ' selected. Formula ' + s.formula);
                 },
                 title: s.formula,
-                className: 'flex items-center gap-2 p-2 rounded-xl text-left transition-all border-2 ' +
+                className: 'flex items-center gap-2 p-2 rounded-xl text-left transition-all motion-reduce:transition-none border-2 ' +
                   (active ? 'bg-emerald-700 text-white border-emerald-800 shadow-sm' : 'bg-emerald-50/40 text-emerald-900 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-400')
               },
                 renderSolidThumbSvg(h, s.id, active),
@@ -4022,7 +4022,7 @@ window.StemLab = window.StemLab || {
             },
             'aria-pressed': showNet,
             'aria-label': showNet ? 'Hide net view' : 'Show net (unfolded prism)',
-            className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ' +
+            className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border ' +
               (showNet ? 'bg-emerald-700 text-white border-emerald-700 shadow-inner' : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50')
           }, showNet ? '🗺 Hide net' : '🗺 Show net (unfolded faces)'),
           shape === 'prism' && h('button', { type: 'button',
@@ -4033,7 +4033,7 @@ window.StemLab = window.StemLab || {
             },
             'aria-pressed': showCompare,
             'aria-label': showCompare ? 'Hide same-volume comparison' : 'Show same-volume comparison',
-            className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ' +
+            className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border ' +
               (showCompare ? 'bg-emerald-700 text-white border-emerald-700 shadow-inner' : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50')
           }, showCompare ? '⚖️ Hide compare' : '⚖️ Same volume, different shape'),
           h('button', { type: 'button',
@@ -4044,7 +4044,7 @@ window.StemLab = window.StemLab || {
             'aria-pressed': showCrossSection,
             'aria-label': showCrossSection ? 'Hide cross-section slice' : 'Show cross-section slice',
             title: __alloT('stem.volume.slice_horizontally_to_see_the_area_tim', 'Slice horizontally to see the area-times-depth relationship'),
-            className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ' +
+            className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border ' +
               (showCrossSection ? 'bg-rose-700 text-white border-rose-700 shadow-inner' : 'bg-white text-rose-700 border-rose-300 hover:bg-rose-50')
           }, showCrossSection ? '✂ Hide cross-section' : '✂ Cross-section slice')
         ),
@@ -4256,7 +4256,7 @@ window.StemLab = window.StemLab || {
           mode === 'slider' ? h(React.Fragment, null,
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.random_challenge', 'Random Challenge'),
               onClick: newSliderChallenge,
-              className: 'flex-1 py-2 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-lg text-sm hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md',
+              className: 'flex-1 py-2 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-lg text-sm hover:from-emerald-700 hover:to-teal-700 transition-all motion-reduce:transition-none shadow-md',
               title: __alloT('stem.volume.new_challenge_n', 'New challenge (N)')
             }, __alloT('stem.volume.random_challenge_2', '\uD83C\uDFB2 Random Challenge')),
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.reset_4', 'Reset'),
@@ -4269,27 +4269,27 @@ window.StemLab = window.StemLab || {
                 var pl=2+Math.floor(Math.random()*4), pw=2+Math.floor(Math.random()*3), ph=1+Math.floor(Math.random()*3);
                 upd({ mode: 'freeform', positions: [], builderChallenge: {type:'prism',target:{l:pl,w:pw,h:ph},answer:pl*pw*ph}, builderFeedback: null, challenge: null, feedback: null });
               },
-              className: 'flex-1 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg text-sm hover:from-blue-600 hover:to-indigo-600 transition-all shadow-md'
+              className: 'flex-1 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg text-sm hover:from-blue-600 hover:to-indigo-600 transition-all motion-reduce:transition-none shadow-md'
             }, __alloT('stem.volume.build_prism_2', '\uD83C\uDFD7\uFE0F Build Prism')),
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.l_block_vol', 'L-Block Vol'),
               onClick: function() {
                 var lb = generateLBlock();
                 upd({ mode: 'freeform', positions: lb.positions, builderChallenge: {type:'volume',answer:lb.volume,shape:'L-Block'}, builderFeedback: null, answer: '', challenge: null, feedback: null });
               },
-              className: 'flex-1 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold rounded-lg text-sm hover:from-violet-600 hover:to-purple-600 transition-all shadow-md'
+              className: 'flex-1 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold rounded-lg text-sm hover:from-violet-600 hover:to-purple-600 transition-all motion-reduce:transition-none shadow-md'
             }, __alloT('stem.volume.l_block_vol_2', '\uD83D\uDCD0 L-Block Vol')),
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.random_vol', 'Random Vol'),
               onClick: function() {
                 var tv = 5+Math.floor(Math.random()*16);
                 upd({ mode: 'freeform', positions: [], builderChallenge: {type:'volume',answer:tv,shape:'any'}, builderFeedback: null, challenge: null, feedback: null });
               },
-              className: 'flex-1 py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all shadow-md'
+              className: 'flex-1 py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none shadow-md'
             }, __alloT('stem.volume.random_vol_2', '\uD83C\uDFB2 Random Vol')),
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.open_buildable_challenges_library', 'Open buildable challenges library'),
               onClick: function() { upd({ showBuildLibrary: !showBuildLibrary, mode: 'freeform' }); },
               'aria-expanded': showBuildLibrary,
               title: __alloT('stem.volume.browse_named_structures_to_build', 'Browse named structures to build'),
-              className: 'flex-1 py-2 bg-gradient-to-r from-pink-600 to-fuchsia-600 text-white font-bold rounded-lg text-sm hover:from-pink-600 hover:to-fuchsia-600 transition-all shadow-md'
+              className: 'flex-1 py-2 bg-gradient-to-r from-pink-600 to-fuchsia-600 text-white font-bold rounded-lg text-sm hover:from-pink-600 hover:to-fuchsia-600 transition-all motion-reduce:transition-none shadow-md'
             }, __alloT('stem.volume.library', '\uD83D\uDCDA Library'))
           )
         ),
@@ -4325,7 +4325,7 @@ window.StemLab = window.StemLab || {
                   announceToSR('Challenge: ' + ch.label + '. ' + ch.desc);
                 },
                 title: ch.desc,
-                className: 'text-left p-2 bg-white rounded-lg border border-pink-200 hover:border-pink-500 hover:shadow-md transition-all'
+                className: 'text-left p-2 bg-white rounded-lg border border-pink-200 hover:border-pink-500 hover:shadow-md transition-all motion-reduce:transition-none'
               },
                 h('div', { className: 'text-base font-bold text-pink-800' }, ch.icon + ' ' + ch.label),
                 h('div', { className: 'text-[0.625rem] text-pink-700 mt-0.5' }, 'V = ' + ch.targetVolume + ' cubes'),
@@ -4370,7 +4370,7 @@ window.StemLab = window.StemLab || {
               className: 'px-4 py-2 bg-amber-700 text-white font-bold rounded-lg text-sm disabled:opacity-40'
             }, __alloT('stem.volume.check_3', 'Check')),
             _aiOn && h('button', { type: 'button', onClick: askAI,
-              className: 'px-3 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg hover:bg-purple-200 transition-all text-sm',
+              className: 'px-3 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg hover:bg-purple-200 transition-all motion-reduce:transition-none text-sm',
               title: __alloT('stem.volume.get_a_hint_from_ai', 'Get a hint from AI')
             }, '\uD83E\uDDE0')
           ),
@@ -4402,7 +4402,7 @@ window.StemLab = window.StemLab || {
               : h('span', { className: 'text-xs text-indigo-600' }, __alloT('stem.volume.cubes_placed', 'Cubes placed: '), h('span', { className: 'font-bold' }, posSet.size)),
             _aiOn && h('button', { type: 'button', 'aria-label': __alloT('stem.volume.hint', 'Hint'),
               onClick: askAI,
-              className: 'px-3 py-1.5 bg-purple-100 text-purple-700 font-bold rounded-lg hover:bg-purple-200 transition-all text-xs',
+              className: 'px-3 py-1.5 bg-purple-100 text-purple-700 font-bold rounded-lg hover:bg-purple-200 transition-all motion-reduce:transition-none text-xs',
               title: __alloT('stem.volume.get_a_hint_from_ai_2', 'Get a hint from AI')
             }, __alloT('stem.volume.hint_2', '\uD83E\uDDE0 Hint')),
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.check_4', 'Check'), onClick: checkChallenge, disabled: builderChallenge.shape === 'L-Block' && !answer, className: 'ml-auto px-4 py-1.5 bg-indigo-600 text-white font-bold rounded-lg text-sm hover:bg-indigo-700' }, __alloT('stem.volume.check_5', '\u2714 Check'))

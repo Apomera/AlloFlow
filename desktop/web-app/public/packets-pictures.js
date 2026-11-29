@@ -37,6 +37,21 @@
   var COPY_MS = 25000;
   var COPY_MAX = 8388608;       // a picture file larger than this is not copied
   var KEEP_KEY = 'alloflow-packets-pictures/1';
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  var WALL_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WALL_FONTS = {
+    arial: { id: 'arial', label: 'Default Arial', css: 'Arial, Helvetica, sans-serif' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif' },
+    andika: { id: 'andika', label: 'Andika', css: 'Andika, Verdana, sans-serif' },
+  };
+  var HOMOGRAPH_NOTE = 'This word has more than one meaning \u2014 double-check the picture or draw/upload your own.';
+  var HOMOGRAPH_FALLBACK = Object.assign(Object.create(null), {
+    bat: 1, bark: 1, bank: 1, crane: 1, date: 1, fan: 1, jam: 1, match: 1, mint: 1, mole: 1,
+    nail: 1, palm: 1, pitch: 1, seal: 1, spring: 1, trunk: 1, ash: 1, needle: 1, frank: 1, swift: 1,
+  });
+  var FALLBACK_PNG_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
   // The service spells this field the British way.
   var GS_LICENSE = 'licen' + 'ce';
 
@@ -179,7 +194,100 @@
   }
   var READ = { globalsymbols: fromGlobalSymbols, openverse: fromOpenverse, commons: fromCommons };
 
-  var api = { SERVICES: SERVICES, HOSTS: HOSTS, MOST: MOST, KEEP_KEY: KEEP_KEY, openLicense: openLicense, fromGlobalSymbols: fromGlobalSymbols, fromOpenverse: fromOpenverse, fromCommons: fromCommons, searchAddress: searchAddress, plain: plain };
+  function normalizeWallFont(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+  function normalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+  function escHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function stripSchemes(value) {
+    return String(value == null ? '' : value).replace(/\b[a-z][a-z0-9+.-]{1,12}:\/\/+/gi, '').replace(/\/{2,}/g, '/');
+  }
+  function isHomographWord(word, hit) {
+    if (hit && hit.homograph === true) return true;
+    var matcher = root && (root.AlloWordPictureMatcher || (root.AlloModules && root.AlloModules.WordPictureMatcher));
+    if (matcher && typeof matcher.isHomograph === 'function') {
+      try { if (matcher.isHomograph(word)) return true; } catch (_) {}
+    }
+    var clean = String(word == null ? '' : word).trim().toLowerCase().replace(/[^a-z]/g, '');
+    return !!(clean && HOMOGRAPH_FALLBACK[clean]);
+  }
+  function buildWordWallHtml(entries, opts) {
+    var options = isObject(opts) ? opts : {};
+    var fontId = normalizeWallFont(options.fontFamily || options.font);
+    var fontCss = (WALL_FONTS[fontId] || WALL_FONTS.arial).css;
+    var pageSize = normalizePageSize(options.pageSize);
+    var pageRule = pageSize === 'a4' ? 'A4' : 'letter';
+    var creditFn = typeof options.creditLine === 'function'
+      ? options.creditLine
+      : (root && root.AlloPacketMyWords && typeof root.AlloPacketMyWords.creditLine === 'function' ? root.AlloPacketMyWords.creditLine : null);
+    var list = (Array.isArray(entries) ? entries : []).filter(function (e) {
+      return e && typeof e.word === 'string' && e.word.trim() && e.picture && typeof e.picture.dataUri === 'string' && /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml)[;,]/i.test(e.picture.dataUri);
+    });
+    var pages = [];
+    for (var i = 0; i < list.length; i += 4) pages.push(list.slice(i, i + 4));
+    var css = [
+      '@page { size: ' + pageRule + '; margin: 12mm; }',
+      '* { box-sizing: border-box; }',
+      'html, body { margin: 0; padding: 0; background: #ffffff; color: #000000; font-family: ' + fontCss + '; }',
+      'body { padding: 12mm; }',
+      '.ww-noprint { margin: 0 0 8mm; padding: 3mm 4mm; border: 1px solid #808080; color: #000000; background: #ffffff; font-size: 11pt; }',
+      '.ww-page { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 8mm; min-height: 240mm; page-break-after: always; break-after: page; }',
+      '.ww-page:last-of-type { page-break-after: auto; break-after: auto; }',
+      '.ww-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6mm; border: 2px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; text-align: center; }',
+      '.ww-pic { width: 58mm; height: 58mm; max-width: 100%; object-fit: contain; background: #ffffff; border: 1px solid #808080; }',
+      '.ww-word { margin: 4mm 0 2mm; font-size: 32pt; font-weight: 700; line-height: 1.15; letter-spacing: 0.02em; color: #000000; word-break: break-word; }',
+      '.ww-credit { margin: 0; font-size: 8.5pt; line-height: 1.3; color: #808080; }',
+      '@media print { body { padding: 0; } .ww-noprint { display: none; } }',
+    ].join('\n');
+    var pagesHtml = pages.length
+      ? pages.map(function (group, idx) {
+          var cardsHtml = group.map(function (entry) {
+            var creditText = creditFn ? creditFn(entry.picture.credit) : (entry.picture.credit && entry.picture.credit.own ? "The teacher's own picture." : '');
+            return '<article class="ww-card" data-word="' + escHtml(entry.word) + '">'
+              + '<img class="ww-pic" src="' + escHtml(entry.picture.dataUri) + '" alt="' + escHtml(entry.word) + '">'
+              + '<div class="ww-word">' + escHtml(entry.word) + '</div>'
+              + (creditText ? '<p class="ww-credit">' + escHtml(stripSchemes(creditText)) + '</p>' : '')
+              + '</article>';
+          }).join('\n');
+          return '<section class="ww-page" data-page="' + (idx + 1) + '" aria-label="Word Wall page ' + (idx + 1) + '">\n' + cardsHtml + '\n</section>';
+        }).join('\n')
+      : '<section class="ww-page" data-page="1"><article class="ww-card"><div class="ww-word">No saved pictures</div></article></section>';
+    return [
+      '<!doctype html>',
+      '<html lang="en" data-wall-font="' + escHtml(fontId) + '" data-page-size="' + escHtml(pageSize) + '">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + WALL_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
+      '<title>Classroom Word Wall Cards</title>',
+      '<style>',
+      css,
+      '</style>',
+      '</head>',
+      '<body>',
+      '<p class="ww-noprint">Classroom Word Wall (4 large-print cards per page). Print from your browser menu at 100% scale.</p>',
+      pagesHtml,
+      '</body>',
+      '</html>',
+    ].join('\n');
+  }
+
+  var api = { SERVICES: SERVICES, HOSTS: HOSTS, MOST: MOST, KEEP_KEY: KEEP_KEY, WALL_FONTS: WALL_FONTS, HOMOGRAPH_NOTE: HOMOGRAPH_NOTE, openLicense: openLicense, fromGlobalSymbols: fromGlobalSymbols, fromOpenverse: fromOpenverse, fromCommons: fromCommons, searchAddress: searchAddress, plain: plain, isHomographWord: isHomographWord, buildWordWallHtml: buildWordWallHtml };
   if (root) root.AlloPacketPictures = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -208,8 +316,55 @@
   var say = function (words) { setText('said', ''); setText('said', words); };
   var nameOf = function (service) { return SERVICES.filter(function (one) { return one.id === service; })[0].name; };
 
-  var state = { word: '', searched: '', online: false, run: 0, busy: false, offlineRun: 0, queue: [], hadQueue: false, savedCount: 0 };
+  var state = { word: '', searched: '', online: false, run: 0, busy: false, offlineRun: 0, queue: [], hadQueue: false, savedCount: 0, customWords: Object.create(null) };
   var offlineTimer = 0;
+
+  function makeHomographBadge() {
+    var badge = el('span', 'homograph-badge', 'Multiple meanings');
+    badge.setAttribute('data-homograph-warn', 'true');
+    badge.setAttribute('title', HOMOGRAPH_NOTE);
+    var sr = el('span', 'sr-only', ' (' + HOMOGRAPH_NOTE + ')');
+    badge.appendChild(sr);
+    return badge;
+  }
+  function hasCustomPicture(word) {
+    var clean = store && typeof store.normalizeWord === 'function' ? store.normalizeWord(word) : String(word || '').trim().toLowerCase();
+    return !!(clean && state.customWords[clean] === true);
+  }
+  function mountHomographHost() {
+    var hint = $('word-hint');
+    if (!hint || !hint.parentNode || $('word-homograph-warn')) return;
+    var row = el('p', 'hint');
+    row.id = 'word-homograph-warn';
+    row.hidden = true;
+    hint.parentNode.appendChild(row);
+  }
+  function syncWordHomographWarn() {
+    var box = $('word-homograph-warn');
+    if (box) {
+      empty(box);
+      if (state.word && !hasCustomPicture(state.word) && isHomographWord(state.word)) {
+        box.appendChild(makeHomographBadge());
+        box.hidden = false;
+      } else {
+        box.hidden = true;
+      }
+    }
+    if (state.word && hasCustomPicture(state.word)) {
+      var offlineList = $('pics-offline');
+      if (offlineList) {
+        Array.prototype.slice.call(offlineList.querySelectorAll('[data-homograph-warn="true"]')).forEach(function (n) {
+          if (n.parentNode) n.parentNode.removeChild(n);
+        });
+      }
+      var resultsBox = $('results');
+      if (resultsBox && state.searched === state.word) {
+        Array.prototype.slice.call(resultsBox.querySelectorAll('[data-homograph-warn="true"]')).forEach(function (n) {
+          if (n.parentNode) n.parentNode.removeChild(n);
+        });
+      }
+    }
+  }
 
   function storage() { try { return root.localStorage; } catch (_) { return null; } }
   function safeJsonParse(raw) {
@@ -298,6 +453,7 @@
     setText('online-said', '');
     setText('offline-said', '');
     if ($('pics-offline')) empty($('pics-offline'));
+    syncWordHomographWarn();
     if (word) {
       if (opts.immediate) searchOfflineDiagrams({ auto: true });
       else offlineTimer = root.setTimeout(function () { searchOfflineDiagrams({ auto: true }); }, 200);
@@ -316,6 +472,7 @@
     var picture = entry && entry.picture;
     if (!picture) return;
     state.savedCount++;
+    state.customWords[word] = !!(picture.credit && picture.credit.own === true);
     state.queue = state.queue.filter(function (item) { return item !== word; });
     var nextWord = state.queue.length ? state.queue.shift() : '';
     $('saved-picture').src = picture.dataUri;
@@ -333,6 +490,7 @@
       takeWord(nextWord, { keepSaved: true, immediate: true });
     }
     drawQueueNote();
+    syncWordHomographWarn();
     var title = $('saved-title');
     title.focus();
     if (typeof title.scrollIntoView === 'function') title.scrollIntoView({ block: 'center' });
@@ -443,7 +601,9 @@
     button.type = 'button';
     button.setAttribute('aria-label', 'Use this picture: ' + (picture.title || 'no title') + ', ' + by + ', ' + picture.license);
     button.addEventListener('click', function () { usePicture(picture, item, button); });
-    return add(item, image, el('p', 'pic-title', picture.title || 'No title'), el('p', 'pic-by', by), el('p', 'pic-license', picture.license), button);
+    var activeWord = state.searched || state.word;
+    var warnBadge = (activeWord && !hasCustomPicture(activeWord) && isHomographWord(activeWord)) ? makeHomographBadge() : null;
+    return add(item, image, el('p', 'pic-title', picture.title || 'No title'), el('p', 'pic-by', by), el('p', 'pic-license', picture.license), warnBadge, button);
   }
   function searchOne(service, word, run) {
     var said = 'said-' + service, list = $('pics-' + service);
@@ -532,7 +692,10 @@
     }).then(function (entries) {
       var list = $('mine-list');
       empty(list);
+      state.customWords = Object.create(null);
       entries.forEach(function (entry) {
+        var isOwn = !!(entry.picture && entry.picture.credit && entry.picture.credit.own === true);
+        if (isOwn) state.customWords[entry.word] = true;
         var image = el('img');
         image.alt = '';
         image.width = 64; image.height = 64;
@@ -542,8 +705,12 @@
         button.setAttribute('aria-label', 'Remove the picture for ' + entry.word);
         button.setAttribute('data-word', entry.word);
         button.addEventListener('click', function () { removeOne(entry.word); });
-        list.appendChild(add(el('li'), image, el('p', 'mine-word', entry.word), el('p', 'mine-credit', store.creditLine(entry.picture.credit)), button));
+        var wordEl = el('p', 'mine-word', entry.word);
+        var warn = (!isOwn && isHomographWord(entry.word)) ? makeHomographBadge() : null;
+        if (warn) { wordEl.appendChild(doc.createTextNode(' ')); wordEl.appendChild(warn); }
+        list.appendChild(add(el('li'), image, wordEl, el('p', 'mine-credit', store.creditLine(entry.picture.credit)), button));
       });
+      syncWordHomographWarn();
       setText('mine-line', entries.length ? count(entries.length, 'word has a picture.', 'words have a picture.') + ' They are kept in this browser, on this device.' : 'No pictures yet.');
       show('remove-all', entries.length > 1);
       if (entries.length < 2) show('remove-all-ask', false);
@@ -684,7 +851,8 @@
             setText('offline-said', errMsg); say(errMsg);
           });
         });
-        list.appendChild(add(li, img, el('p', 'pic-title', title), el('p', 'pic-by', 'Built-in curriculum diagram'), el('p', 'pic-license', 'AGPL-3.0'), useBtn));
+        var warnBadge = (!hasCustomPicture(word) && isHomographWord(word, hit)) ? makeHomographBadge() : null;
+        list.appendChild(add(li, img, el('p', 'pic-title', title), el('p', 'pic-by', 'Built-in curriculum diagram'), el('p', 'pic-license', 'AGPL-3.0'), warnBadge, useBtn));
       });
       var doneMsg = count(hits.length, 'built-in diagram', 'built-in diagrams') + ' for "' + word + '".';
       setText('offline-said', doneMsg);
@@ -692,10 +860,483 @@
     });
   }
 
+  // ---------------------------------------------------------------------------------------------------
+  // Offline Draw / Crop Studio modal (strict-CSP DOM-built, JSDOM-safe getContext('2d') guard)
+  // ---------------------------------------------------------------------------------------------------
+  var STUDIO_COLORS = [
+    { hex: '#111111', name: 'Black' },
+    { hex: '#1d4ed8', name: 'Blue' },
+    { hex: '#b91c1c', name: 'Red' },
+    { hex: '#15803d', name: 'Green' },
+  ];
+  var STUDIO_SIZES = [
+    { px: 4, label: 'Small' },
+    { px: 10, label: 'Medium' },
+    { px: 18, label: 'Large' },
+  ];
+  var studioModal = null;
+
+  function safeCtx2d(canvas) {
+    if (!canvas || typeof canvas.getContext !== 'function') return null;
+    try { return canvas.getContext('2d') || null; } catch (_) { return null; }
+  }
+
+  function closeStudio(restoreFocus) {
+    if (!studioModal) return;
+    if (studioModal.onKey) doc.removeEventListener('keydown', studioModal.onKey);
+    if (studioModal.el && studioModal.el.parentNode) studioModal.el.parentNode.removeChild(studioModal.el);
+    var opener = studioModal.opener;
+    studioModal = null;
+    if (restoreFocus && opener && typeof opener.focus === 'function') opener.focus();
+  }
+
+  function openStudio() {
+    setText('device-said', '');
+    if (!needWord('device-said')) return;
+    closeStudio(false);
+    var targetWord = state.word;
+    var activeTab = 'draw';
+    var ink = STUDIO_COLORS[0].hex;
+    var brushSize = STUDIO_SIZES[1].px;
+    var erasing = false;
+    var drawing = false;
+    var lastPt = null;
+    var undoStack = [];
+    var strokes = [];
+    var cropImg = null;
+
+    var modal = el('div', 'source studio-modal');
+    modal.id = 'studio-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'studio-title');
+
+    var head = el('div', 'studio-head');
+    var title = el('p', 'mine-word', 'Draw or crop picture for "' + targetWord + '"');
+    title.id = 'studio-title';
+    title.tabIndex = -1;
+    var closeBtn = el('button', 'btn btn-small', 'Close');
+    closeBtn.type = 'button';
+    closeBtn.id = 'studio-close';
+    closeBtn.addEventListener('click', function () { closeStudio(true); });
+    add(head, title, closeBtn);
+
+    var tabs = el('div', 'studio-tabs');
+    tabs.setAttribute('role', 'tablist');
+    var tabDraw = el('button', 'btn btn-small', 'Draw');
+    tabDraw.type = 'button';
+    tabDraw.id = 'studio-tab-draw';
+    tabDraw.setAttribute('role', 'tab');
+    tabDraw.setAttribute('aria-selected', 'true');
+    tabDraw.setAttribute('aria-controls', 'studio-panel-draw');
+    var tabCrop = el('button', 'btn btn-small', 'Crop / Frame');
+    tabCrop.type = 'button';
+    tabCrop.id = 'studio-tab-crop';
+    tabCrop.setAttribute('role', 'tab');
+    tabCrop.setAttribute('aria-selected', 'false');
+    tabCrop.setAttribute('aria-controls', 'studio-panel-crop');
+    add(tabs, tabDraw, tabCrop);
+
+    // Draw panel
+    var drawPanel = el('div', 'studio-panel');
+    drawPanel.id = 'studio-panel-draw';
+    drawPanel.setAttribute('role', 'tabpanel');
+    drawPanel.setAttribute('aria-labelledby', 'studio-tab-draw');
+
+    var drawCanvas = el('canvas', 'studio-canvas');
+    drawCanvas.id = 'studio-draw-canvas';
+    drawCanvas.width = 360;
+    drawCanvas.height = 360;
+    drawCanvas.setAttribute('aria-label', 'Drawing canvas for ' + targetWord);
+    var drawCtx = safeCtx2d(drawCanvas);
+
+    function fillCanvasWhite(ctx, w, h) {
+      if (!ctx) return;
+      try {
+        ctx.fillStyle = '#ffffff';
+        if (typeof ctx.fillRect === 'function') ctx.fillRect(0, 0, w, h);
+      } catch (_) {}
+    }
+    fillCanvasWhite(drawCtx, 360, 360);
+
+    function captureSnapshot() {
+      var imgData = null;
+      if (drawCtx && typeof drawCtx.getImageData === 'function') {
+        try { imgData = drawCtx.getImageData(0, 0, 360, 360); } catch (_) { imgData = null; }
+      }
+      return { imgData: imgData, strokes: strokes.slice() };
+    }
+    function syncUndoBtn() {
+      undoBtn.disabled = undoStack.length === 0;
+    }
+    function pushUndo() {
+      undoStack.push(captureSnapshot());
+      if (undoStack.length > 20) undoStack.shift();
+      syncUndoBtn();
+    }
+    function replayStrokes() {
+      fillCanvasWhite(drawCtx, 360, 360);
+      if (!drawCtx) return;
+      strokes.forEach(function (st) {
+        if (!st || !st.pts || !st.pts.length) return;
+        try {
+          drawCtx.strokeStyle = st.color;
+          drawCtx.lineWidth = st.size;
+          drawCtx.lineCap = 'round';
+          drawCtx.lineJoin = 'round';
+          if (typeof drawCtx.beginPath === 'function') drawCtx.beginPath();
+          if (typeof drawCtx.moveTo === 'function') drawCtx.moveTo(st.pts[0].x, st.pts[0].y);
+          for (var i = 1; i < st.pts.length; i++) {
+            if (typeof drawCtx.lineTo === 'function') drawCtx.lineTo(st.pts[i].x, st.pts[i].y);
+          }
+          if (typeof drawCtx.stroke === 'function') drawCtx.stroke();
+        } catch (_) {}
+      });
+    }
+    function canvasPoint(ev) {
+      var rect = typeof drawCanvas.getBoundingClientRect === 'function' ? drawCanvas.getBoundingClientRect() : { left: 0, top: 0, width: 360, height: 360 };
+      var w = rect.width || 360, h = rect.height || 360;
+      var cx = ev && typeof ev.clientX === 'number' ? ev.clientX : 0;
+      var cy = ev && typeof ev.clientY === 'number' ? ev.clientY : 0;
+      return { x: Math.max(0, Math.min(360, (cx - rect.left) * (360 / w))), y: Math.max(0, Math.min(360, (cy - rect.top) * (360 / h))) };
+    }
+    function beginStroke(ev) {
+      pushUndo();
+      drawing = true;
+      lastPt = canvasPoint(ev);
+      var col = erasing ? '#ffffff' : ink;
+      strokes.push({ color: col, size: brushSize, pts: [lastPt] });
+      if (drawCtx) {
+        try {
+          drawCtx.fillStyle = col;
+          if (typeof drawCtx.beginPath === 'function') drawCtx.beginPath();
+          if (typeof drawCtx.arc === 'function') drawCtx.arc(lastPt.x, lastPt.y, brushSize / 2, 0, Math.PI * 2);
+          if (typeof drawCtx.fill === 'function') drawCtx.fill();
+        } catch (_) {}
+      }
+    }
+    function moveStroke(ev) {
+      if (!drawing) return;
+      var pt = canvasPoint(ev);
+      var cur = strokes[strokes.length - 1];
+      if (cur) cur.pts.push(pt);
+      if (drawCtx && lastPt) {
+        try {
+          drawCtx.strokeStyle = erasing ? '#ffffff' : ink;
+          drawCtx.lineWidth = brushSize;
+          drawCtx.lineCap = 'round';
+          drawCtx.lineJoin = 'round';
+          if (typeof drawCtx.beginPath === 'function') drawCtx.beginPath();
+          if (typeof drawCtx.moveTo === 'function') drawCtx.moveTo(lastPt.x, lastPt.y);
+          if (typeof drawCtx.lineTo === 'function') drawCtx.lineTo(pt.x, pt.y);
+          if (typeof drawCtx.stroke === 'function') drawCtx.stroke();
+        } catch (_) {}
+      }
+      lastPt = pt;
+    }
+    function endStroke() { drawing = false; lastPt = null; }
+    drawCanvas.addEventListener('pointerdown', beginStroke);
+    drawCanvas.addEventListener('pointermove', moveStroke);
+    drawCanvas.addEventListener('pointerup', endStroke);
+    drawCanvas.addEventListener('pointercancel', endStroke);
+    drawCanvas.addEventListener('mousedown', beginStroke);
+    drawCanvas.addEventListener('mousemove', moveStroke);
+    drawCanvas.addEventListener('mouseup', endStroke);
+
+    var swatchRow = el('div', 'studio-row');
+    swatchRow.setAttribute('role', 'group');
+    swatchRow.setAttribute('aria-label', 'Ink colors');
+    var swatchBtns = STUDIO_COLORS.map(function (sw, idx) {
+      var b = el('button', 'btn btn-small', sw.name);
+      b.type = 'button';
+      b.setAttribute('data-studio-color', sw.hex);
+      b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        ink = sw.hex;
+        erasing = false;
+        eraserBtn.setAttribute('aria-pressed', 'false');
+        swatchBtns.forEach(function (other) { other.setAttribute('aria-pressed', other === b ? 'true' : 'false'); });
+      });
+      swatchRow.appendChild(b);
+      return b;
+    });
+
+    var sizeRow = el('div', 'studio-row');
+    sizeRow.setAttribute('role', 'group');
+    sizeRow.setAttribute('aria-label', 'Brush size');
+    var sizeBtns = STUDIO_SIZES.map(function (sz, idx) {
+      var b = el('button', 'btn btn-small', sz.label);
+      b.type = 'button';
+      b.setAttribute('data-studio-size', String(sz.px));
+      b.setAttribute('aria-pressed', idx === 1 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        brushSize = sz.px;
+        sizeBtns.forEach(function (other) { other.setAttribute('aria-pressed', other === b ? 'true' : 'false'); });
+      });
+      sizeRow.appendChild(b);
+      return b;
+    });
+
+    var toolRow = el('div', 'studio-row');
+    var eraserBtn = el('button', 'btn btn-small', 'Eraser');
+    eraserBtn.type = 'button';
+    eraserBtn.id = 'studio-eraser';
+    eraserBtn.setAttribute('aria-pressed', 'false');
+    eraserBtn.addEventListener('click', function () {
+      erasing = !erasing;
+      eraserBtn.setAttribute('aria-pressed', erasing ? 'true' : 'false');
+    });
+    var undoBtn = el('button', 'btn btn-small', 'Undo');
+    undoBtn.type = 'button';
+    undoBtn.id = 'studio-undo';
+    undoBtn.disabled = true;
+    undoBtn.addEventListener('click', function () {
+      if (!undoStack.length) return;
+      var snap = undoStack.pop();
+      strokes = snap.strokes || [];
+      if (snap.imgData && drawCtx && typeof drawCtx.putImageData === 'function') {
+        try { drawCtx.putImageData(snap.imgData, 0, 0); } catch (_) { replayStrokes(); }
+      } else {
+        replayStrokes();
+      }
+      syncUndoBtn();
+    });
+    var clearBtn = el('button', 'btn btn-small', 'Clear');
+    clearBtn.type = 'button';
+    clearBtn.id = 'studio-clear';
+    clearBtn.addEventListener('click', function () {
+      pushUndo();
+      strokes = [];
+      fillCanvasWhite(drawCtx, 360, 360);
+    });
+    add(toolRow, eraserBtn, undoBtn, clearBtn);
+    add(drawPanel, drawCanvas, swatchRow, sizeRow, toolRow);
+
+    // Crop / Frame panel
+    var cropPanel = el('div', 'studio-panel');
+    cropPanel.id = 'studio-panel-crop';
+    cropPanel.setAttribute('role', 'tabpanel');
+    cropPanel.setAttribute('aria-labelledby', 'studio-tab-crop');
+    cropPanel.hidden = true;
+
+    var cropFileLabel = el('label', '', 'Choose a local image');
+    cropFileLabel.htmlFor = 'studio-crop-file';
+    var cropFileInput = el('input');
+    cropFileInput.type = 'file';
+    cropFileInput.id = 'studio-crop-file';
+    cropFileInput.accept = 'image/*';
+    var cropCanvas = el('canvas', 'studio-canvas');
+    cropCanvas.id = 'studio-crop-canvas';
+    cropCanvas.width = 256;
+    cropCanvas.height = 256;
+    cropCanvas.setAttribute('aria-label', 'Crop preview for ' + targetWord);
+    var cropCtx = safeCtx2d(cropCanvas);
+    fillCanvasWhite(cropCtx, 256, 256);
+
+    function makeRange(id, labelText, min, max, step, val) {
+      var wrap = el('div', 'studio-range');
+      var lbl = el('label', '', labelText);
+      lbl.htmlFor = id;
+      var inp = el('input');
+      inp.type = 'range';
+      inp.id = id;
+      inp.min = String(min);
+      inp.max = String(max);
+      inp.step = String(step);
+      inp.value = String(val);
+      var out = el('span', 'hint', '');
+      add(wrap, lbl, inp, out);
+      return { wrap: wrap, input: inp, out: out };
+    }
+    var zoomCtl = makeRange('studio-zoom', 'Zoom', 1, 3, 0.1, 1);
+    var panXCtl = makeRange('studio-pan-x', 'Pan X', -100, 100, 1, 0);
+    var panYCtl = makeRange('studio-pan-y', 'Pan Y', -100, 100, 1, 0);
+
+    function renderCropPreview() {
+      var zoom = Math.max(1, Math.min(3, Number(zoomCtl.input.value) || 1));
+      var panX = Math.max(-100, Math.min(100, Number(panXCtl.input.value) || 0));
+      var panY = Math.max(-100, Math.min(100, Number(panYCtl.input.value) || 0));
+      zoomCtl.out.textContent = zoom.toFixed(1) + '\u00d7';
+      panXCtl.out.textContent = panX + '%';
+      panYCtl.out.textContent = panY + '%';
+      fillCanvasWhite(cropCtx, 256, 256);
+      if (!cropImg || !cropCtx || typeof cropCtx.drawImage !== 'function') return;
+      var iw = Number(cropImg.naturalWidth || cropImg.width) || 256;
+      var ih = Number(cropImg.naturalHeight || cropImg.height) || 256;
+      var baseScale = Math.max(256 / iw, 256 / ih);
+      var dw = iw * baseScale * zoom;
+      var dh = ih * baseScale * zoom;
+      var dx = (256 - dw) / 2 + (panX / 100) * 128;
+      var dy = (256 - dh) / 2 + (panY / 100) * 128;
+      try { cropCtx.drawImage(cropImg, dx, dy, dw, dh); } catch (_) {}
+    }
+    renderCropPreview();
+
+    zoomCtl.input.addEventListener('input', renderCropPreview);
+    panXCtl.input.addEventListener('input', renderCropPreview);
+    panYCtl.input.addEventListener('input', renderCropPreview);
+
+    cropFileInput.addEventListener('change', function () {
+      var file = cropFileInput.files && cropFileInput.files[0];
+      if (!file) return;
+      studioStatus.textContent = 'Loading image.';
+      var loadUrl = function (dataUrl) {
+        if (typeof root.Image !== 'function') { studioStatus.textContent = 'Image preview is ready.'; return; }
+        var img = new root.Image();
+        img.onload = function () { cropImg = img; renderCropPreview(); studioStatus.textContent = 'Image loaded. Adjust zoom and pan, then save.'; };
+        img.onerror = function () { studioStatus.textContent = 'That file could not be read as a picture.'; };
+        img.src = dataUrl;
+      };
+      if (typeof root.FileReader === 'function') {
+        var reader = new root.FileReader();
+        reader.onload = function () { loadUrl(String(reader.result || '')); };
+        reader.onerror = function () { studioStatus.textContent = 'That file could not be read.'; };
+        try { reader.readAsDataURL(file); } catch (_) { studioStatus.textContent = 'That file could not be read.'; }
+      }
+    });
+
+    add(cropPanel, cropFileLabel, cropFileInput, cropCanvas, zoomCtl.wrap, panXCtl.wrap, panYCtl.wrap);
+
+    function switchTab(next) {
+      activeTab = next === 'crop' ? 'crop' : 'draw';
+      var isDraw = activeTab === 'draw';
+      tabDraw.setAttribute('aria-selected', isDraw ? 'true' : 'false');
+      tabCrop.setAttribute('aria-selected', isDraw ? 'false' : 'true');
+      drawPanel.hidden = !isDraw;
+      cropPanel.hidden = isDraw;
+    }
+    tabDraw.addEventListener('click', function () { switchTab('draw'); });
+    tabCrop.addEventListener('click', function () { switchTab('crop'); });
+
+    var studioStatus = el('p', 'source-said');
+    studioStatus.id = 'studio-status';
+    studioStatus.setAttribute('role', 'status');
+
+    var actionsRow = el('div', 'studio-row');
+    var saveBtn = el('button', 'btn btn-primary', 'Save picture');
+    saveBtn.type = 'button';
+    saveBtn.id = 'studio-save';
+    var cancelBtn = el('button', 'btn', 'Cancel');
+    cancelBtn.type = 'button';
+    cancelBtn.addEventListener('click', function () { closeStudio(true); });
+    add(actionsRow, saveBtn, cancelBtn);
+
+    function exportStudioPng() {
+      var srcCanvas = activeTab === 'crop' ? cropCanvas : drawCanvas;
+      var uri = '';
+      if (activeTab === 'draw') {
+        var outCanvas = el('canvas');
+        outCanvas.width = 256; outCanvas.height = 256;
+        var outCtx = safeCtx2d(outCanvas);
+        if (outCtx && typeof outCtx.drawImage === 'function') {
+          try {
+            fillCanvasWhite(outCtx, 256, 256);
+            outCtx.drawImage(srcCanvas, 0, 0, 360, 360, 0, 0, 256, 256);
+            if (typeof outCanvas.toDataURL === 'function') uri = outCanvas.toDataURL('image/png');
+          } catch (_) { uri = ''; }
+        }
+      }
+      if (!/^data:image\/png;base64,/i.test(uri) && srcCanvas && typeof srcCanvas.toDataURL === 'function') {
+        try { uri = srcCanvas.toDataURL('image/png'); } catch (_) { uri = ''; }
+      }
+      return /^data:image\/png;base64,[A-Za-z0-9+/=]+$/i.test(uri) ? uri : FALLBACK_PNG_URI;
+    }
+
+    saveBtn.addEventListener('click', function () {
+      var pngUri = exportStudioPng();
+      studioStatus.textContent = 'Saving picture.';
+      store.put(targetWord, { picture: { dataUri: pngUri, credit: { own: true } } }).then(function (entry) {
+        closeStudio(false);
+        showSaved(targetWord, entry);
+      }, function (error) {
+        var msg = problemText(error, 'This picture could not be saved.');
+        studioStatus.textContent = msg;
+        say(msg);
+      });
+    });
+
+    add(modal, head, tabs, drawPanel, cropPanel, studioStatus, actionsRow);
+    doc.body.appendChild(modal);
+
+    var onKey = function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); closeStudio(true); }
+    };
+    doc.addEventListener('keydown', onKey);
+    studioModal = { el: modal, onKey: onKey, opener: $('open-studio') };
+    title.focus();
+  }
+
+  // ---------------------------------------------------------------------------------------------------
+  // Printable Classroom Word Wall (#download-word-wall) + UDL seeding
+  // ---------------------------------------------------------------------------------------------------
+  function seedWordWallControls() {
+    var fontEl = $('f-pic-font'), pageEl = $('f-pic-page-size');
+    if (!fontEl && !pageEl) return;
+    try {
+      var st = storage();
+      var raw = st && typeof st.getItem === 'function' ? st.getItem(SHARED_UDL_KEY) : '';
+      if (!raw) return;
+      var parsed = safeJsonParse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      var rf = parsed.fontFamily != null ? parsed.fontFamily : parsed.font;
+      if (fontEl && typeof rf === 'string' && rf.trim()) fontEl.value = normalizeWallFont(rf);
+      if (pageEl && typeof parsed.pageSize === 'string' && parsed.pageSize.trim()) pageEl.value = normalizePageSize(parsed.pageSize);
+    } catch (_) {}
+  }
+
+  function downloadWallHtml(html, filename) {
+    var link = el('a');
+    link.setAttribute('download', filename);
+    link.hidden = true;
+    var url = '';
+    var revoke = false;
+    var urlObj = root.URL;
+    if (typeof root.Blob === 'function' && urlObj && typeof urlObj.createObjectURL === 'function') {
+      try {
+        url = urlObj.createObjectURL(new root.Blob([html], { type: 'text/html;charset=utf-8' }));
+        revoke = true;
+      } catch (_) { url = ''; }
+    }
+    if (!url) url = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+    link.setAttribute('href', url);
+    doc.body.appendChild(link);
+    link.click();
+    if (link.parentNode) link.parentNode.removeChild(link);
+    if (revoke && urlObj && typeof urlObj.revokeObjectURL === 'function') {
+      root.setTimeout(function () { try { urlObj.revokeObjectURL(url); } catch (_) {} }, 30000);
+    }
+  }
+
+  function downloadWordWall() {
+    return store.list().then(function (rows) {
+      var words = rows.filter(function (row) { return row.picture; }).map(function (row) { return row.word; });
+      if (!words.length) {
+        say('Save at least one picture first to download a Classroom Word Wall.');
+        return '';
+      }
+      return store.getMany(words).then(function (entries) {
+        var list = words.filter(function (w) { return entries[w] && entries[w].picture; }).map(function (w) { return entries[w]; });
+        if (!list.length) {
+          say('Save at least one picture first to download a Classroom Word Wall.');
+          return '';
+        }
+        var fontVal = $('f-pic-font') ? $('f-pic-font').value : 'arial';
+        var pageVal = $('f-pic-page-size') ? $('f-pic-page-size').value : 'letter';
+        var html = buildWordWallHtml(list, { fontFamily: fontVal, pageSize: pageVal, creditLine: store.creditLine });
+        downloadWallHtml(html, 'classroom-word-wall.html');
+        say('Downloaded Classroom Word Wall (classroom-word-wall.html).');
+        return html;
+      });
+    });
+  }
+
   function start() {
     if (doc && doc.documentElement && typeof doc.documentElement.setAttribute === 'function') doc.documentElement.setAttribute('data-packets-pictures-root', 'true');
     mountOfflineSection();
     mountQueueControls();
+    mountHomographHost();
+    seedWordWallControls();
     var input = $('word');
     // Back to the page the teacher came from: Present, Vocab, Symbol Runner, Read-Along or Word Sounds via #from=...; else the Word Sounds maker.
     var rawHash = String(root.location && root.location.hash || '');
@@ -723,6 +1364,7 @@
     state.hadQueue = state.queue.length > 0;
     input.value = state.word;
     drawQueueNote();
+    syncWordHomographWarn();
     input.addEventListener('input', function () { takeWord(input.value); });
     input.addEventListener('keydown', function (event) { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter' && !event.repeat && state.online) { event.preventDefault(); search(); } });
     root.addEventListener('hashchange', function () {
@@ -736,6 +1378,8 @@
 
     $('choose').addEventListener('click', chooseFile);
     $('file').addEventListener('change', fileChosen);
+    if ($('open-studio')) $('open-studio').addEventListener('click', openStudio);
+    if ($('download-word-wall')) $('download-word-wall').addEventListener('click', downloadWordWall);
 
     // The switch is off unless the teacher asked this device to keep it on. Turning it on sends nothing.
     state.online = kept();

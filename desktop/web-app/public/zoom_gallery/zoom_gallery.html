@@ -123,6 +123,7 @@
   :root[data-theme="contrast"] .skip-link { background: var(--accent2); color: #000; }
   :root[data-theme="light"] .pin { color: #fff; }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (forced-colors: active) {
     :root, :root[data-theme] {
       --bg: Canvas; --panel: Canvas; --panel2: Canvas; --line: CanvasText; --control-line: CanvasText; --focus: Highlight;
@@ -861,6 +862,7 @@
   tabOrder.forEach(function (k, idx) {
     tabs[k].addEventListener('click', function () { if (current) setStep(k); });
     tabs[k].addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!current) return;
       var nextIdx = -1;
       if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabOrder.length;
@@ -912,7 +914,7 @@
       osdCanvas = viewer.canvas || osdEl.querySelector('.openseadragon-canvas');
       if (osdCanvas) {
         osdCanvas.addEventListener('keydown', function (e) {
-          if (e.isComposing || e.keyCode === 229) return;
+          if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (!pinMode) return;
           if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
           e.preventDefault(); e.stopPropagation();
@@ -1209,8 +1211,8 @@
   }
   customGo.addEventListener('click', openCustom);
   customUrl.addEventListener('keydown', function (e) {
-    if (e.isComposing || e.keyCode === 229) return;
-    if (e.key === 'Enter') { e.preventDefault(); openCustom(); }
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); openCustom(); }
     else if (e.key === 'Escape' && customUrl.value) { e.preventDefault(); customUrl.value = ''; customErr.textContent = ''; }
   });
 

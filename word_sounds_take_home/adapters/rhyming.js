@@ -90,7 +90,10 @@ module.exports = {
       if (timer != null) { try { win.clearTimeout(timer); } catch (_) {} timer = null; }
     };
     var mark = function (index) {
-      cards.forEach(function (c, i) { c.box.style.outline = i === index ? '4px solid var(--accent)' : ''; c.box.style.outlineOffset = i === index ? '2px' : ''; });
+      cards.forEach(function (c, i) {
+        if (i === index) c.box.setAttribute('data-hearing', String(i + 1));
+        else c.box.removeAttribute('data-hearing');
+      });
     };
     var onDocStop = function (e) {
       if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
@@ -143,7 +146,13 @@ module.exports = {
             correctText: ctx.L.rhyming_correct,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.rhyming_missed, { answer: answerText, word: item.word }) : ctx.L.rhyming_missed_no_letters,
           });
-          if (outcome !== 'correct') { box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true'); }
+          if (outcome !== 'correct') {
+            box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && !ctx.noFocus) {
+              var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
+              if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
+            }
+          }
         } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.rhyming_option_n, { n: n })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       cards.push({ box: box, choose: choose, answer: choice.answer });

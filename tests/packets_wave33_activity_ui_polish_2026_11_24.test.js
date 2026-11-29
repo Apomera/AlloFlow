@@ -129,10 +129,10 @@ describe('Wave 33: Student Activity UI/UX Refinements', () => {
     expect(AAC.EXTRA_CSS).toMatch(/\.aac-ctrl-btn\[aria-pressed=true\]\{[^}]*background:var\(--accent\)/);
     expect(COMP.EXTRA_CSS).toMatch(/@media \(min-width:860px\)\{\.anc-grid\{grid-template-columns:repeat\(auto-fit,minmax\(250px,1fr\)\)\}\}/);
 
-    // Read-Along helper pill height >= 44px AND standard math practice packet strictly under 176,000 bytes
+    // Read-Along helper pill height >= 44px AND standard math practice packet bounded (Re-pinned 2026-11-26 Wave K from 176000 -> 200000 after Waves A–J Switch auto-scan, Audio speed, Shortcuts, Read Aloud).
     const mathLesson = MATH.lessonFromMathPractice({ loader: TH, mode: 'ccc', factSet: 'mul-7', count: 4 });
     const mathHtml = TH.buildHtml(mathLesson, { core: { soundAnswerMatches: () => false } });
-    expect(Buffer.byteLength(mathHtml, 'utf8')).toBeLessThan(176000);
+    expect(Buffer.byteLength(mathHtml, 'utf8')).toBeLessThan(200000);
     expect(mathHtml).not.toContain('.ra-tools-bar button{min-height:38px');
 
     const ancSample = COMP.samples().find((s) => s.kind === 'anchor_chart');

@@ -889,6 +889,7 @@
         var done = function () { if (token === undefined || token === speechTokenRef.current) setSpeaking(false); };
         u.onend = done;
         u.onerror = done;
+        if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) { setSpeaking(false); return; }
         setSpeaking(true);
         // One voice at a time: a device voice the host may have started is replaced, not doubled.
         try { window.speechSynthesis.cancel(); } catch (_) {}
@@ -1365,6 +1366,45 @@
         function () { if (speaking) stopSpeech(); else { speak(text, lang); markQuest('listened'); } },
         { title: _t('stem.accessLens.read_aloud_title', 'Hear this text spoken out loud') });
     }
+    function copyResultText(text) {
+      if (!text) return;
+      var done = function (ok) {
+        var msg = ok ? _t('stem.accessLens.copied', 'Result copied to clipboard.') : _t('stem.accessLens.copy_failed', 'Copy unavailable; use Download instead.');
+        announce(msg);
+        if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+      };
+      try {
+        Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(String(text))).then(function (r) { done(r !== false); }, function () { done(false); });
+      } catch (_) { done(false); }
+    }
+    function downloadResultText(filename, text) {
+      if (!text) return;
+      var ok = false;
+      try {
+        if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+          var blob = new Blob([String(text)], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename || 'access-lens-result.txt';
+          a.rel = 'noopener';
+          if (document.body) document.body.appendChild(a);
+          a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          ok = true;
+        }
+      } catch (_) {}
+      var msg = ok ? _t('stem.accessLens.downloaded', 'Result downloaded.') : _t('stem.accessLens.download_failed', 'Download unavailable in this browser.');
+      announce(msg);
+      if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+    }
+    function exportBtns(text, filename) {
+      return [
+        btn(_t('stem.accessLens.copy_text', 'Copy text'), function () { copyResultText(text); }, { key: 'copy-txt', title: _t('stem.accessLens.copy_text_title', 'Copy this result to your clipboard') }),
+        btn(_t('stem.accessLens.download_txt', 'Download .txt'), function () { downloadResultText(filename, text); }, { key: 'dl-txt', title: _t('stem.accessLens.download_txt_title', 'Download this result as a text file') })
+      ];
+    }
     // Focus target for a result that just arrived.
     function resultHeading(text) {
       return h('h3', { key: 'rh', ref: resultRef, tabIndex: -1, style: { margin: '0 0 8px', fontSize: '14px', fontWeight: 800, color: C.text } }, text);
@@ -1535,6 +1575,7 @@
               out.unsure.map(function (u, i) { return h('li', { key: i }, u); }))) : null,
           h('div', { key: 'act', style: { marginTop: '10px', display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
             speakBtn(describeSpeech(out, _t)),
+            exportBtns(describeSpeech(out, _t), 'access-lens-description.txt'),
             speaking ? h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: C.accent } }, _t('stem.accessLens.audio_active', 'Audio playback active')) : null),
           h('div', { key: 'disc' }, aiDisclaimer())
         ]) : null);
@@ -1600,7 +1641,8 @@
                     }
                   }, sf.label);
                 })) : null,
-              speakBtn(speechWithGaps(out, _t))),
+              speakBtn(speechWithGaps(out, _t)),
+              exportBtns(speechWithGaps(out, _t), 'access-lens-reading.txt')),
             // Announced before the text: a gap count is the difference between
             // "this is what the label says" and "this is most of what it says".
             countUnclear(out) ? h('div', {
@@ -1698,7 +1740,9 @@
               _t('stem.accessLens.translate_gap', 'Some words in the original could not be read, so the translation is missing part of the text. Take the photo again with more light if this matters.')) : null,
             h('div', { key: 'mt', role: 'note', style: { marginTop: '10px', fontSize: '13px', lineHeight: 1.5, color: C.text } },
               _t('stem.accessLens.translate_machine_note', 'This is a machine translation. For important school notices, ask an interpreter or a bilingual staff member.')),
-            h('div', { key: 'act', style: { marginTop: '10px', display: 'flex', gap: '8px' } }, speakBtn(out.translated, out.lang)),
+            h('div', { key: 'act', style: { marginTop: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+              speakBtn(out.translated, out.lang),
+              exportBtns((out.original ? 'Original:\n' + out.original + '\n\n' : '') + 'Translation' + (out.lang ? ' (' + out.lang + ')' : '') + ':\n' + out.translated, 'access-lens-translation.txt')),
             h('div', { key: 'disc' }, aiDisclaimer())
           ])) : null);
     }
@@ -1773,6 +1817,13 @@
                 out.tryThis ? h('div', { key: 'try', dir: 'auto', style: { marginTop: '8px', fontSize: '13px', lineHeight: 1.6, color: C.text, background: C.okBg, border: '1px solid ' + C.okBorder, borderRadius: '8px', padding: '8px 10px' } },
                   h('strong', null, _t('stem.accessLens.try_this', 'Test it: ')), out.tryThis) : null
               ] : null),
+            h('div', { key: 'exp', style: { marginTop: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+              exportBtns(
+                ['Access Lens Investigation', '', 'Observations:'].concat((out.observations || []).map(function (o) { return '- ' + o; }))
+                  .concat(['', 'Questions & Your Notes:']).concat((out.questions || []).map(function (q, qi) { return (qi + 1) + '. ' + q + (answers[qi] ? '\n   Note: ' + answers[qi] : ''); }))
+                  .concat(guessShown && out.guess ? ['', 'AI Guess (not a fact): ' + out.guess.what + (out.guess.why ? ' — ' + out.guess.why : '')] : [])
+                  .join('\n'),
+                'access-lens-investigation.txt')),
             h('div', { key: 'disc' }, aiDisclaimer())
           ]));
       }

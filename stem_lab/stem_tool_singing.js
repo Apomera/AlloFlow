@@ -3699,7 +3699,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         const r = img.getBoundingClientRect();
         const top = r.top - box.getBoundingClientRect().top + box.scrollTop;
         if (top < box.scrollTop + 16 || top + r.height > box.scrollTop + box.clientHeight - 16) {
-          box.scrollTo({ top: Math.max(0, top - box.clientHeight * 0.2), behavior: 'smooth' });
+          box.scrollTo({ top: Math.max(0, top - box.clientHeight * 0.2), behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
         }
       }
     
@@ -12276,7 +12276,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var isAnswer = answer && s === q.semis;
           var isWrong = answer && !answer.ok && s === answer.semis;
           return h('button', { key: s, type: 'button', disabled: !q || !!answer, onClick: function () { choose(s); },
-            className: 'px-2 py-2 rounded-lg text-sm font-bold border transition-colors ' +
+            className: 'px-2 py-2 rounded-lg text-sm font-bold border transition-colors motion-reduce:transition-none ' +
               (isAnswer ? 'bg-green-700 border-green-700 text-white' : isWrong ? 'bg-rose-700 border-rose-700 text-white'
                 : (dark ? 'bg-slate-800 border-slate-500 text-slate-100 hover:border-rose-400' : 'bg-white border-slate-400 text-slate-800 hover:border-rose-600')) +
               ((!q || answer) && !isAnswer && !isWrong ? ' opacity-60' : '') },
@@ -12825,7 +12825,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             var fitsYou = rowFit.fits && rowFit.key === 0;
             return h('li', { key: s.id },
               h('button', { type: 'button', onClick: function () { setSongId(s.id); },
-                className: 'w-full text-left rounded-xl border p-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ' +
+                className: 'w-full text-left rounded-xl border p-3 transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ' +
                   (dark ? 'bg-slate-800 border-slate-600 hover:bg-slate-700 text-slate-100' : 'bg-white border-slate-300 hover:bg-rose-50 text-slate-800') },
                 h('span', { className: 'block text-sm font-bold' }, s.title),
                 h('span', { className: 'block text-xs ' + (dark ? 'text-slate-300' : 'text-slate-600') }, comp),
@@ -14673,7 +14673,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         // where the light branch put slate-900 on black at 1.18:1.
         var headingClass = (isDark || ctx.isContrast) ? 'text-white font-bold' : 'text-slate-900 font-bold';
         var subTextClass = (isDark || ctx.isContrast) ? 'text-slate-200 text-xs' : 'text-slate-600 text-xs';
-        var btnPrimary = 'px-4 py-2 rounded-lg font-bold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 ' +
+        var btnPrimary = 'px-4 py-2 rounded-lg font-bold text-sm transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-offset-2 ' +
           (isDark ? 'transition-colors bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-400 active:scale-[0.97]' : 'transition-colors bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-500 active:scale-[0.97]');
         var btnSecondary = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors focus:outline-none focus:ring-2 ' +
           (isDark ? 'transition-colors bg-slate-700 hover:bg-slate-600 text-slate-200 focus:ring-slate-500 active:scale-[0.97]' : 'transition-colors bg-slate-100 hover:bg-slate-200 text-slate-700 focus:ring-slate-400 active:scale-[0.97]');
@@ -14718,7 +14718,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         function renderMicToggle() {
           return h('div', { className: 'flex items-center gap-3 mb-3' },
-            h('button', {
+            h('button', { type: 'button',
               className: isRecording
                 ? (btnDanger + ' flex items-center gap-2')
                 : (btnPrimary + ' flex items-center gap-2'),
@@ -14831,7 +14831,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'flex flex-wrap gap-1.5 mb-2' },
                 REF_TONE_NOTES.map(function(rn) {
                   var isActive = refTonePlaying === rn.midi;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: rn.midi,
                     className: 'px-2 py-1.5 rounded text-xs font-mono font-bold transition-colors ' +
                       (isActive
@@ -14850,7 +14850,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   }, rn.label);
                 })
               ),
-              refTonePlaying !== null && h('button', {
+              refTonePlaying !== null && h('button', { type: 'button',
                 className: btnSecondary,
                 onClick: function() {
                   stopRefTone();
@@ -14866,7 +14866,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('p', { className: subTextClass + ' mb-2' },
                 t('stem.singing.a_tone_plays_match_it_with_your_voice_', 'A tone plays \u2014 match it with your voice! Hold the correct pitch for 1 second. Score is based on speed.')),
 
-              pitchMatchMode === 'idle' && h('button', {
+              pitchMatchMode === 'idle' && h('button', { type: 'button',
                 className: btnPrimary,
                 onClick: function() {
                   if (!isRecording) {
@@ -14894,7 +14894,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 }, 'Match: ' + (pitchMatchTarget ? midiToNoteName(pitchMatchTarget).str : '')),
                 h('div', { className: 'text-center ' + subTextClass },
                   t('stem.singing.sing_this_note_and_hold_it_within_10_c', 'Sing this note and hold it within 10 cents for 1 second')),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnSecondary,
                   'aria-label': t('stem.singing.cancel_pitch_match_game', 'Cancel pitch match game'),
                   onClick: function() {
@@ -14911,7 +14911,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 }, t('stem.singing.matched', '\u2705 Matched!')),
                 h('div', { className: headingClass + ' text-lg' },
                   'Score: ' + pitchMatchScore),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnPrimary + ' mt-2',
                   onClick: function() {
                     setPitchMatchMode('idle');
@@ -14943,7 +14943,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('p', { className: subTextClass + ' m-0' },
                 __alloFmt('stem.singing.vs_range_best_match', 'Best match for your range: {type} (typical {lo}\u2013{hi})', { type: (VS.VOICE_TYPES[VS.suggestVoiceType(rangeLow, rangeHigh)] || {}).label, lo: VS.noteLabel(VS.VOICE_TYPES[VS.suggestVoiceType(rangeLow, rangeHigh)].low), hi: VS.noteLabel(VS.VOICE_TYPES[VS.suggestVoiceType(rangeLow, rangeHigh)].high) })),
               h('div', { className: 'flex flex-wrap items-center gap-3' },
-                h('button', {
+                h('button', { type: 'button',
                   className: btnPrimary,
                   onClick: function() {
                     vsSetVoice({ type: VS.suggestVoiceType(rangeLow, rangeHigh), source: 'measured' });
@@ -14961,7 +14961,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               rangeStep === 0 && h('div', { className: 'space-y-3' },
                 h('p', { className: subTextClass },
                   t('stem.singing.this_will_guide_you_through_finding_yo', 'This will guide you through finding your lowest and highest comfortable notes. Make sure your microphone is on.')),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnPrimary,
                   onClick: function() {
                     if (!isRecording) {
@@ -14992,7 +14992,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     style: { color: '#3b82f6' }
                   }, 'Detecting: ' + currentNote.note + currentNote.octave)
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnSecondary,
                   'aria-label': t('stem.singing.cancel_vocal_range_test_low_range', 'Cancel vocal range test (low range)'),
                   onClick: function() { setRangeStep(0); }
@@ -15014,7 +15014,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     style: { color: '#a855f7' }
                   }, 'Detecting: ' + currentNote.note + currentNote.octave)
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnSecondary,
                   'aria-label': t('stem.singing.cancel_vocal_range_test_high_range', 'Cancel vocal range test (high range)'),
                   onClick: function() { setRangeStep(0); }
@@ -15050,7 +15050,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('span', { className: subTextClass + ' ml-2' }, '(' + voiceType.range + ')'),
                     h('div', { className: subTextClass + ' mt-1 text-xs italic' }, t('stem.singing.estimated_from_your_lowest_note_true_v', 'Estimated from your lowest note — true voice type also depends on comfortable range (tessitura) and timbre, not range alone.')))
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnPrimary + ' mt-2',
                   'aria-label': t('stem.singing.restart_vocal_range_test', 'Restart vocal range test'),
                   onClick: function() { setRangeStep(0); }
@@ -15233,7 +15233,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'grid grid-cols-2 gap-2' },
                 exercises.map(function(ex) {
                   var isActive = vibratoExercise === ex.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: ex.id,
                     'aria-label': __alloFmt('stem.singing.aria_vibrato_exercise', 'Vibrato exercise: {name} — {desc}', { name: ex.label, desc: ex.desc }),
                     className: 'text-left p-3 rounded-lg border transition-colors ' +
@@ -15325,7 +15325,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('label', { className: subTextClass + ' block mb-1' }, t('stem.singing.difficulty_level', 'Difficulty Level')),
                   h('div', { className: 'flex gap-1' },
                     [1, 2, 3, 4, 5, 6].map(function(lvl) {
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: lvl,
                         className: 'w-8 h-8 rounded-lg text-xs font-bold transition-colors ' +
                           (intervalLevel >= lvl
@@ -15341,7 +15341,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', null,
                   h('label', { className: subTextClass + ' block mb-1' }, t('stem.singing.direction', 'Direction')),
                   h('div', { className: 'flex gap-1' },
-                    h('button', {
+                    h('button', { type: 'button',
                       className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ' +
                         (intervalDirection === 'up'
                           ? (isDark ? 'bg-blue-600 text-white' : 'bg-blue-700 text-white')
@@ -15349,7 +15349,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       'aria-label': t('stem.singing.set_interval_direction_to_up', 'Set interval direction to up'),
                       onClick: function() { setIntervalDirection('up'); }
                     }, t('stem.singing.up', '\u2B06 UP')),
-                    h('button', {
+                    h('button', { type: 'button',
                       className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ' +
                         (intervalDirection === 'down'
                           ? (isDark ? 'bg-blue-600 text-white' : 'bg-blue-700 text-white')
@@ -15381,7 +15381,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
 
               // Start button
-              !intervalActive && h('button', {
+              !intervalActive && h('button', { type: 'button',
                 className: btnPrimary + ' w-full',
                 onClick: startNewInterval
               }, t('stem.singing.new_interval', '\uD83C\uDFB5 New Interval')),
@@ -15412,7 +15412,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   'aria-label': t('stem.singing.staff_notation_showing_reference_targe', 'Staff notation showing reference, target, and your current note')
                 }),
                 h('div', { className: 'flex gap-2' },
-                  h('button', {
+                  h('button', { type: 'button',
                     className: btnSecondary,
                     onClick: function() {
                       playMidiNote(intervalActive.refMidi, 1.5, 0.12);
@@ -15420,7 +15420,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       setTimeout(function() { setRefTonePlaying(null); }, 1600);
                     }
                   }, t('stem.singing.replay_reference', '\uD83D\uDD0A Replay Reference')),
-                  h('button', {
+                  h('button', { type: 'button',
                     className: btnSecondary,
                     onClick: function() {
                       playMidiNote(intervalActive.targetMidi, 1.5, 0.12);
@@ -15428,7 +15428,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       setTimeout(function() { setRefTonePlaying(null); }, 1600);
                     }
                   }, t('stem.singing.hear_target', '\uD83D\uDCA1 Hear Target')),
-                  h('button', {
+                  h('button', { type: 'button',
                     className: btnSecondary,
                     'aria-label': t('stem.singing.skip_this_interval', 'Skip this interval'),
                     onClick: function() {
@@ -15463,7 +15463,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       h('div', { className: headingClass }, intervalResult.score))
                   )
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnPrimary + ' w-full',
                   onClick: function() {
                     setIntervalActive(null);
@@ -15582,7 +15582,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
             // ── Interactive Vocal Anatomy ──
             h('div', { className: cardClass },
-              h('button', {
+              h('button', { type: 'button',
                 className: 'w-full flex items-center justify-between text-left',
                 onClick: function() { setAnatomyOpen(!anatomyOpen); },
                 'aria-expanded': anatomyOpen ? 'true' : 'false',
@@ -15663,7 +15663,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       var labels = { none: 'None', breathing: 'Breathing', phonation: 'Phonation', vowel: 'Vowel Shaping' };
                       var icons = { none: '\u23F9', breathing: '\uD83C\uDF2C\uFE0F', phonation: '\uD83C\uDFB5', vowel: '\uD83D\uDDE3\uFE0F' };
                       var isActive = anatomyAnim === mode;
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: mode,
                         className: 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ' +
                           (isActive
@@ -15677,14 +15677,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   // Phonation sub-controls: pitch toggle
                   anatomyAnim === 'phonation' && h('div', { className: 'flex items-center gap-3 mt-2 pl-1' },
                     h('span', { className: subTextClass }, 'Pitch:'),
-                    h('button', {
+                    h('button', { type: 'button',
                       className: 'px-3 py-1 rounded text-xs font-semibold transition-colors ' +
                         (!anatomyPitchHigh
                           ? ('bg-indigo-600 text-white')
                           : (isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600')),
                       onClick: function() { setAnatomyPitchHigh(false); }
                     }, t('stem.singing.low_pitch_slow_vibration', 'Low Pitch (slow vibration)')),
-                    h('button', {
+                    h('button', { type: 'button',
                       className: 'px-3 py-1 rounded text-xs font-semibold transition-colors ' +
                         (anatomyPitchHigh
                           ? ('bg-indigo-600 text-white')
@@ -15698,7 +15698,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('span', { className: subTextClass }, 'Vowel:'),
                     VOWEL_SHAPES.map(function(v, vi) {
                       var isActive = anatomyVowelIdx === vi;
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: v.id,
                         className: 'px-3 py-1 rounded text-xs font-semibold transition-colors ' +
                           (isActive
@@ -15716,7 +15716,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('div', { className: 'flex flex-wrap gap-2' },
                     ANATOMY_REGIONS.map(function(region) {
                       var isActive = anatomyRegion === region.id;
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: region.id,
                         className: 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border-2 ' +
                           (isActive
@@ -15783,7 +15783,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
             // Vocal Injuries & Prevention
             h('div', { className: cardClass },
-              h('button', {
+              h('button', { type: 'button',
                 className: 'w-full flex items-center justify-between text-left ' + headingClass + ' text-sm',
                 'aria-expanded': d.injuriesOpen || false,
                 onClick: function() { upd('injuriesOpen', !(d.injuriesOpen || false)); }
@@ -15833,7 +15833,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         key: injury.name,
                         className: 'rounded-lg border ' + (isDark ? 'border-slate-600 bg-slate-700/30' : 'border-slate-200 bg-white')
                       },
-                        h('button', {
+                        h('button', { type: 'button',
                           className: 'w-full p-3 flex items-center justify-between text-left',
                           'aria-expanded': isExpanded,
                           onClick: function() { upd('expandedInjury', isExpanded ? null : injury.name); }
@@ -15899,11 +15899,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   )
                 ),
                 h('div', { className: 'flex gap-2 mt-3' },
-                  h('button', {
+                  h('button', { type: 'button',
                     className: btnPrimary,
                     onClick: completeWarmup
                   }, t('stem.singing.complete', '\u2705 Complete')),
-                  h('button', {
+                  h('button', { type: 'button',
                     className: btnSecondary,
                     onClick: function() {
                       // Replay reference tones
@@ -15912,7 +15912,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       }
                     }
                   }, t('stem.singing.replay_tones', '\uD83D\uDD01 Replay Tones')),
-                  h('button', {
+                  h('button', { type: 'button',
                     className: btnSecondary,
                     'aria-label': t('stem.singing.cancel_warm_up_exercise', 'Cancel warm-up exercise'),
                     onClick: cancelWarmup
@@ -15921,7 +15921,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
               !warmupActive && h('div', { className: 'grid gap-2' },
                 WARMUP_EXERCISES.map(function(ex) {
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: ex.id,
                     className: 'text-left p-3 rounded-lg border transition-colors ' +
                       (isDark ? 'transition-colors border-slate-600 bg-slate-700 hover:bg-slate-600 active:scale-[0.97]' : 'transition-colors border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-[0.97]'),
@@ -15945,7 +15945,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               !healthTips && !healthLoading && h('div', { className: 'space-y-2' },
                 h('p', { className: subTextClass },
                   t('stem.singing.get_personalized_vocal_health_tips_app', 'Get personalized vocal health tips appropriate for your grade level.')),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnPrimary,
                   onClick: loadHealthTips
                 }, t('stem.singing.get_tips', '\uD83D\uDCA1 Get Tips'))
@@ -15961,7 +15961,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   className: 'text-sm whitespace-pre-wrap ' + (isDark ? 'text-slate-300' : 'text-slate-700'),
                   style: { lineHeight: '1.6' }
                 }, healthTips),
-                h('button', {
+                h('button', { type: 'button',
                   className: btnSecondary + ' mt-2',
                   onClick: function() {
                     setHealthTips(null);
@@ -16035,7 +16035,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Exercise source buttons, shared by the classic trainer and the Levels trainer.
           function srSourceTabs() {
             return h('div', { className: 'flex flex-wrap gap-1 mb-3' },
-                h('button', {
+                h('button', { type: 'button',
                   className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ' +
                     (srSource === 'levels'
                       ? (isDark ? 'bg-rose-600 text-white' : 'bg-rose-700 text-white')
@@ -16043,21 +16043,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   'aria-pressed': srSource === 'levels' ? 'true' : 'false',
                   onClick: function() { setSrSource('levels'); }
                 }, t('stem.singing.vs_levels', 'Levels 1–6')),
-                h('button', {
+                h('button', { type: 'button',
                   className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ' +
                     (srSource === 'generate'
                       ? (isDark ? 'bg-rose-600 text-white' : 'bg-rose-700 text-white')
                       : (isDark ? 'transition-colors bg-slate-700 text-slate-300 hover:bg-slate-600 active:scale-[0.97]' : 'transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-[0.97]')),
                   onClick: function() { setSrSource('generate'); }
                 }, t('stem.singing.random', 'Random')),
-                h('button', {
+                h('button', { type: 'button',
                   className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ' +
                     (srSource === 'melody'
                       ? (isDark ? 'bg-rose-600 text-white' : 'bg-rose-700 text-white')
                       : (isDark ? 'transition-colors bg-slate-700 text-slate-300 hover:bg-slate-600 active:scale-[0.97]' : 'transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-[0.97]')),
                   onClick: function() { setSrSource('melody'); }
                 }, t('stem.singing.melodies', 'Melodies')),
-                callGemini && h('button', {
+                callGemini && h('button', { type: 'button',
                   className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ' +
                     (srSource === 'ai'
                       ? (isDark ? 'bg-rose-600 text-white' : 'bg-rose-700 text-white')
@@ -16258,9 +16258,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   ['easy', 'medium', 'hard'].map(function(lvl) {
                     var colors = { easy: '#166534', medium: '#a16207', hard: '#b91c1c' };
                     var isActive = srDifficulty === lvl;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: lvl,
-                      className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ' +
+                      className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ' +
                         (isActive
                           ? 'text-white'
                           : (isDark ? 'transition-colors bg-slate-700 text-slate-300 hover:bg-slate-600 active:scale-[0.97]' : 'transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-[0.97]')),
@@ -16282,7 +16282,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   SIGHT_READ_MELODIES.map(function(mel) {
                     var isActive = srMelodyId === mel.id;
                     var bestMel = srScores[mel.id];
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: mel.id,
                       className: 'text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors ' +
                         (isActive
@@ -16300,11 +16300,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
               // Generate / Load button
               h('div', { className: 'flex gap-2' },
-                srSource !== 'ai' && h('button', {
+                srSource !== 'ai' && h('button', { type: 'button',
                   className: btnPrimary,
                   onClick: loadExercise
                 }, srNotes ? '\uD83D\uDD01 New Exercise' : '\uD83C\uDFBC Load Exercise'),
-                srSource === 'ai' && h('button', {
+                srSource === 'ai' && h('button', { type: 'button',
                   className: btnPrimary,
                   disabled: srAiLoading,
                   onClick: loadAiExercise
@@ -16349,23 +16349,23 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             srNotes && h('div', { className: cardClass },
               h('div', { className: 'flex flex-wrap items-center gap-3' },
                 // Preview controls
-                srMode === 'idle' && h('button', {
+                srMode === 'idle' && h('button', { type: 'button',
                   className: btnSecondary + ' flex items-center gap-1',
                   onClick: startPreview
                 }, '\uD83D\uDD0A', t('stem.singing.preview', ' Preview')),
 
-                srMode === 'preview' && h('button', {
+                srMode === 'preview' && h('button', { type: 'button',
                   className: btnDanger + ' flex items-center gap-1',
                   onClick: stopPreview
                 }, '\u23F9', t('stem.singing.stop_preview', ' Stop Preview')),
 
                 // Sing controls
-                (srMode === 'idle' || srMode === 'done') && h('button', {
+                (srMode === 'idle' || srMode === 'done') && h('button', { type: 'button',
                   className: btnPrimary + ' flex items-center gap-1',
                   onClick: startSinging
                 }, '\uD83C\uDFA4', srMode === 'done' ? ' Try Again' : ' Start Singing'),
 
-                srMode === 'singing' && h('button', {
+                srMode === 'singing' && h('button', { type: 'button',
                   className: btnDanger + ' flex items-center gap-1',
                   onClick: stopSinging
                 }, '\u23F9', t('stem.singing.stop', ' Stop')),
@@ -16388,7 +16388,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
               // Hear current target note button during singing
               srMode === 'singing' && currentTargetInfo && h('div', { className: 'mt-2' },
-                h('button', {
+                h('button', { type: 'button',
                   className: btnSecondary + ' text-xs',
                   onClick: function() {
                     if (srNotes && srCurrentIdx >= 0 && srCurrentIdx < srNotes.length) {
@@ -16653,7 +16653,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           },
             TABS.map(function(tab) {
               var isActive = activeTab === tab.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: tab.id,
                 role: 'tab',
                 'aria-selected': isActive ? 'true' : 'false',
@@ -16766,12 +16766,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   })
                 ),
                 h('div', { className: 'flex gap-2 items-center flex-wrap' },
-                  h('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ t: iq.throat, p: iq.palate, st: tone }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-200 text-[0.6875rem] font-bold text-slate-700' }, t('stem.singing.log', '📋 Log')),
-                  h('button', { onClick: function() { setIQ({ throat: 50, palate: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded text-[0.6875rem] font-semibold border ' + (isDark ? 'text-slate-300 border-slate-600' : 'text-slate-600 border-slate-300') }, t('stem.singing.reset', '↺ Reset'))
+                  h('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ t: iq.throat, p: iq.palate, st: tone }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-200 text-[0.6875rem] font-bold text-slate-700' }, t('stem.singing.log', '📋 Log')),
+                  h('button', { type: 'button', onClick: function() { setIQ({ throat: 50, palate: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded text-[0.6875rem] font-semibold border ' + (isDark ? 'text-slate-300 border-slate-600' : 'text-slate-600 border-slate-300') }, t('stem.singing.reset', '↺ Reset'))
                 ),
                 h('textarea', { value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, 'aria-label': t('stem.singing.hypothesis_input', 'Resonance discovery hypothesis'), placeholder: t('stem.singing.hypothesis_what_anatomical_adjustments', 'Hypothesis: What anatomical adjustments produce rich tone?'),
                   className: 'w-full text-[0.75rem] border border-slate-500 rounded p-2 font-mono leading-snug bg-white text-slate-800', rows: 3 }),
-                !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, t('stem.singing.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
+                !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, t('stem.singing.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
                 iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-50 border border-amber-200 text-[0.6875rem] leading-relaxed' },
                   h('ul', { className: 'list-disc pl-5 space-y-1' },
                     h('li', null, t('stem.singing.why_do_classical_singers_lift_the_pala', 'Why do classical singers lift the palate?')),

@@ -3048,7 +3048,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           <div className="absolute inset-0 z-20 bg-slate-900/70 flex items-center justify-center p-4">
             <div ref={submissionDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="offline-submission-dialog-title" aria-describedby="offline-submission-dialog-description"
               onKeyDown={event => {
-                if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); closeSubmissionDialog(); return; }
                 if (event.key !== 'Tab') return;
                 const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
@@ -3928,7 +3928,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
             aria-modal="true"
             aria-labelledby="escape-room-puzzle-question"
             onKeyDown={event => {
-              if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+              if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
               if (event.key === 'Escape') { event.preventDefault(); closePuzzleDialog(); return; }
               if (event.key !== 'Tab') return;
               const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
@@ -4245,7 +4245,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
           aria-labelledby="escape-room-paused-title"
           aria-describedby="escape-room-paused-description"
           onKeyDown={(event) => {
-            if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key === 'Tab') {
               event.preventDefault();
               pauseDialogRef.current?.focus();
@@ -4529,7 +4529,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
             aria-labelledby="escape-room-end-game-title"
             aria-describedby="escape-room-end-game-description"
             onKeyDown={event => {
-              if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+              if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
               if (event.key === 'Escape') { event.preventDefault(); closeEndGameDialog(); return; }
               if (event.key !== 'Tab') return;
               const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));

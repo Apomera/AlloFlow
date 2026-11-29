@@ -94,7 +94,18 @@ function PersonaWorkspaceView({
   );
   return (
 <Boundary fallbackMessage={safeT('persona.error_boundary_fallback')}>
-                    <div className="h-full min-h-0 min-w-0 flex flex-col relative" data-help-key="persona_panel" aria-busy={isProcessing || isGeneratingPersona}>
+                    <div className="h-full min-h-0 min-w-0 flex flex-col relative" data-help-key="persona_panel" data-persona-workspace="true" aria-busy={isProcessing || isGeneratingPersona}>
+                        <style>{`
+                          [data-persona-workspace="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
+                          [data-persona-workspace="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+                          @media (forced-colors: active) {
+                            [data-persona-workspace="true"] [role="dialog"] { border: 2px solid CanvasText !important; }
+                            [data-persona-workspace="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+                          }
+                          @media (prefers-reduced-motion: reduce) {
+                            [data-persona-workspace="true"], [data-persona-workspace="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+                          }
+                        `}</style>
                         <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200 mb-2 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 shadow-sm">
                             <div className="flex items-center gap-3 w-full sm:w-auto">
                                 <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center border-2 border-yellow-200 text-yellow-700 shrink-0" aria-hidden="true">
@@ -394,7 +405,7 @@ function PersonaWorkspaceView({
                                             if (typeof setPersonaTeacherEditor === 'function') setPersonaTeacherEditor(null);
                                             return;
                                         }
-                                        if (event.key === 'Tab' && event.currentTarget) {
+                                        if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey && event.currentTarget) {
                                             const focusables = getEditorFocusables(event.currentTarget);
                                             if (focusables.length > 0) {
                                                 const first = focusables[0];

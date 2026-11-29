@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "1.0.0",
+  "packId": "ap-latin-foundation-pilot",
+  "libraryId": "ap-latin-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "hardFindingCount": 0,
+  "totalFindings": 0,
+  "metrics": {
+    "itemCount": 200,
+    "bankCount": 40,
+    "answerDistribution": [
+      50,
+      50,
+      50,
+      50
+    ],
+    "unitCounts": {
+      "ap-lat-u1": 33,
+      "ap-lat-u2": 33,
+      "ap-lat-u3": 34,
+      "ap-lat-u4": 33,
+      "ap-lat-u5": 33,
+      "ap-lat-u6": 34
+    },
+    "topicCount": 30,
+    "expectedTopicCount": 30,
+    "minItemsPerTopic": 6,
+    "chapterCount": 6,
+    "sectionCount": 18,
+    "knowledgeCheckCount": 18,
+    "kcTiedOrLongerPercent": 0,
+    "flashcardCount": 18,
+    "workshopCount": 4,
+    "verifiedGrammarScansionChecks": 36,
+    "mojibakeCount": 0,
+    "brokenPunctCount": 0,
+    "doubledWordCount": 0
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent.",
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 6 Revised 2025/2026 CED Units (Pliny + Vergil + Teacher's Choice), 30 topics (1.1-6.5, >= 6 items/topic), and 4 skills are covered.",
+      "status": "pass"
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 50/50/50/50 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "status": "pass"
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars; every flashcard back >= 80 chars.",
+      "status": "pass"
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and course skill.",
+      "status": "pass"
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (6 chapters, 18 sections, 18 checks, 18 cards, 6 aids, 6 diagrams, 6 quick ref, 30 glossary, 6 playbooks, 4 FRQ workshops, 10 sessions, routes) match declared counts.",
+      "status": "pass"
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and FRQ workshops meet structural, accessibility, uniqueness, and depth invariants.",
+      "status": "pass"
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (College Board, Perseus Digital Library, Dickinson College Commentaries, The Latin Library) and native-original provenance markers are complete.",
+      "status": "pass"
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review.",
+      "status": "pass"
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "status": "pass"
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent AP Latin subject-expert review remains pending and release-blocking.",
+      "status": "pass"
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official.",
+      "status": "pass"
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word prose defects across pack and library.",
+      "status": "pass"
+    },
+    {
+      "id": "grammar-scansion-verification",
+      "description": "At least 30 programmatically verified Latin morphology, subjunctive-clause, and dactylic-hexameter scansion routines pass 100% in Node.",
+      "status": "pass"
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts within AP Latin.",
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "status": "pass"
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass"
+    }
+  ],
+  "findings": [],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "fb7a245597776bf4b121697d2d93a2960f8a8cfe6f69b22f683e629c7abdcc9c",
+      "deploySha256": "fb7a245597776bf4b121697d2d93a2960f8a8cfe6f69b22f683e629c7abdcc9c"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "ccce1ef870f0e3e3f2e32f93c4ab20f1cf5188902621f5dc300388ce73bcbefe",
+      "deploySha256": "ccce1ef870f0e3e3f2e32f93c4ab20f1cf5188902621f5dc300388ce73bcbefe"
+    }
+  ],
+  "assets": {
+    "pack": {
+      "path": "test_prep/ap_latin_foundation_pilot.json",
+      "sha256": "fb7a245597776bf4b121697d2d93a2960f8a8cfe6f69b22f683e629c7abdcc9c",
+      "bytes": 794103
+    },
+    "library": {
+      "path": "test_prep/ap_latin_foundation_pilot_learning_library.json",
+      "sha256": "ccce1ef870f0e3e3f2e32f93c4ab20f1cf5188902621f5dc300388ce73bcbefe",
+      "bytes": 418514
+    }
+  }
+}

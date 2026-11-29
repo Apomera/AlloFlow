@@ -42,7 +42,15 @@
   var GitMerge = _lazyIcon('GitMerge');
   var X = _lazyIcon('X');
 
-  function projectStudentGuideValue(value) {
+  function _ensureLessonPlanA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-lesson-plan-a11y-css')) return;
+  var style = document.createElement('style');
+  style.id = 'allo-lesson-plan-a11y-css';
+  style.textContent = ['[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) { [data-lesson-plan="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { [data-lesson-plan="true"], [data-lesson-plan="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
+  document.head.appendChild(style);
+}
+function projectStudentGuideValue(value) {
   if (typeof value === 'string' || typeof value === 'number') return value;
   if (Array.isArray(value)) return value.map(projectStudentGuideValue).filter(function (entry) {
     return entry != null;
@@ -910,6 +918,7 @@ function LessonPlanView(props) {
   // the strip on the plan is live without threading session data through props.
   var _rollupTick = React.useState(0);
   React.useEffect(function () {
+    _ensureLessonPlanA11yCss();
     if (typeof window === 'undefined') return undefined;
     var onRollup = function () {
       _rollupTick[1](function (v) {
@@ -1052,6 +1061,7 @@ function LessonPlanView(props) {
       });
     } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
       try {
+        if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) return;
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(speechText);
         u.onend = () => {
@@ -1068,6 +1078,7 @@ function LessonPlanView(props) {
     }
   };
   return /*#__PURE__*/React.createElement("div", {
+    "data-lesson-plan": "true",
     className: "min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10"
   }, audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && /*#__PURE__*/React.createElement("p", {
     role: "status",
@@ -1217,7 +1228,7 @@ function LessonPlanView(props) {
     className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2 mb-2"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-slate-600 uppercase tracking-widest flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Backpack, {
     size: 14
@@ -1252,7 +1263,7 @@ function LessonPlanView(props) {
     text: normalizeMaterialItem(mat)
   })))))), /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Lightbulb, {
     size: 14
@@ -1270,7 +1281,7 @@ function LessonPlanView(props) {
     className: "grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Flag, {
     size: 14
@@ -1291,7 +1302,7 @@ function LessonPlanView(props) {
     text: obj
   })))))), /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Sparkles, {
     size: 14
@@ -1329,7 +1340,7 @@ function LessonPlanView(props) {
     return /*#__PURE__*/React.createElement("div", {
       className: "bg-white p-4 rounded-lg border border-indigo-100",
       "data-success-criteria": "plan"
-    }, /*#__PURE__*/React.createElement("h4", {
+    }, /*#__PURE__*/React.createElement("h3", {
       className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
     }, /*#__PURE__*/React.createElement(Flag, {
       size: 14
@@ -1384,7 +1395,7 @@ function LessonPlanView(props) {
   })(), /*#__PURE__*/React.createElement("div", {
     id: "lp-section-instruction",
     className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(BookOpen, {
     size: 14
@@ -1407,7 +1418,7 @@ function LessonPlanView(props) {
     className: "grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Users, {
     size: 14
@@ -1426,7 +1437,7 @@ function LessonPlanView(props) {
     t: t
   }), addedFor('guidedPractice')), /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(PenTool, {
     size: 14
@@ -1446,7 +1457,7 @@ function LessonPlanView(props) {
   }), addedFor('independentPractice'))), /*#__PURE__*/React.createElement("div", {
     id: "lp-section-closure",
     className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(CheckCircle2, {
     size: 14
@@ -1466,7 +1477,7 @@ function LessonPlanView(props) {
   }), addedFor('closure')), showWoven && woven.other.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100",
     "data-plan-script-other": true
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2"
   }, tl('lesson_plan.script_other_steps', 'More script steps')), /*#__PURE__*/React.createElement(LessonPlanScriptLines, {
     woven: woven,
@@ -1474,7 +1485,7 @@ function LessonPlanView(props) {
     t: t
   })), generatedContent?.data.extensions && /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100 mt-4"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Sparkles, {
     size: 14
@@ -1483,7 +1494,7 @@ function LessonPlanView(props) {
   }, generatedContent?.data.extensions.map((ext, idx) => ext == null ? null : /*#__PURE__*/React.createElement("div", {
     key: idx,
     className: "bg-slate-50 p-4 rounded-xl border border-slate-400"
-  }, /*#__PURE__*/React.createElement("h5", {
+  }, /*#__PURE__*/React.createElement("h4", {
     className: "font-bold text-indigo-900 mb-2 text-sm"
   }, isEditingLessonPlan && typeof ext !== 'string' ? /*#__PURE__*/React.createElement("input", {
     "aria-label": (t('lesson_plan.edit_extension_title') || 'Edit extension title') + ' ' + (idx + 1),
@@ -1519,7 +1530,7 @@ function LessonPlanView(props) {
     className: "border-t border-slate-200 pt-3"
   }, ext.guide ? /*#__PURE__*/React.createElement("div", {
     className: "bg-white rounded-lg p-4 text-sm text-slate-700 border border-slate-400 shadow-sm"
-  }, /*#__PURE__*/React.createElement("h6", {
+  }, /*#__PURE__*/React.createElement("h5", {
     className: "font-bold text-slate-800 mb-2 flex items-center gap-2 text-xs uppercase tracking-wider"
   }, /*#__PURE__*/React.createElement(ListChecks, {
     size: 14
@@ -1690,7 +1701,7 @@ function LessonPlanView(props) {
     size: 18
   }), " ", t('lesson_plan.print_pdf_button') || 'Print / PDF')), !audienceView && /*#__PURE__*/React.createElement("div", {
     className: "mt-8 pt-8 border-t-2 border-dashed border-slate-200"
-  }, /*#__PURE__*/React.createElement("h4", {
+  }, /*#__PURE__*/React.createElement("h3", {
     className: "text-sm font-black text-slate-600 uppercase tracking-widest mb-4 text-center"
   }, t('progression.title')), !progressionData ? /*#__PURE__*/React.createElement("button", {
     type: "button",

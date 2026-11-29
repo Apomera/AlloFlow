@@ -1,0 +1,351 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-human-geography-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "AP Human Geography Course and Exam Description, effective Fall 2020, Course Framework V.1",
+    "itemCount": 360,
+    "units": {
+      "declaredCount": 7,
+      "representedCount": 7,
+      "missing": [],
+      "itemsPerUnit": {
+        "thinking-geographically": 40,
+        "population-and-migration": 58,
+        "cultural-patterns-and-processes": 50,
+        "political-patterns-and-processes": 50,
+        "agriculture-and-rural-land-use": 56,
+        "cities-and-urban-land-use": 54,
+        "industrial-and-economic-development": 52
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 68,
+      "representedCount": 68,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 68,
+      "minItemsPerDeclaredTopic": 4,
+      "medianItemsPerDeclaredTopic": 5,
+      "itemsPerTopic": {
+        "1.1": 7,
+        "1.2": 5,
+        "1.3": 5,
+        "1.4": 6,
+        "1.5": 6,
+        "1.6": 6,
+        "1.7": 5,
+        "2.1": 5,
+        "2.2": 4,
+        "2.3": 5,
+        "2.4": 6,
+        "2.5": 5,
+        "2.6": 5,
+        "2.7": 5,
+        "2.8": 4,
+        "2.9": 5,
+        "2.10": 5,
+        "2.11": 5,
+        "2.12": 4,
+        "3.1": 6,
+        "3.2": 7,
+        "3.3": 6,
+        "3.4": 7,
+        "3.5": 6,
+        "3.6": 6,
+        "3.7": 6,
+        "3.8": 6,
+        "4.1": 5,
+        "4.2": 5,
+        "4.3": 5,
+        "4.4": 5,
+        "4.5": 5,
+        "4.6": 5,
+        "4.7": 5,
+        "4.8": 5,
+        "4.9": 5,
+        "4.10": 5,
+        "5.1": 5,
+        "5.2": 5,
+        "5.3": 5,
+        "5.4": 4,
+        "5.5": 5,
+        "5.6": 4,
+        "5.7": 5,
+        "5.8": 5,
+        "5.9": 5,
+        "5.10": 5,
+        "5.11": 4,
+        "5.12": 4,
+        "6.1": 5,
+        "6.2": 5,
+        "6.3": 4,
+        "6.4": 7,
+        "6.5": 6,
+        "6.6": 5,
+        "6.7": 4,
+        "6.8": 5,
+        "6.9": 4,
+        "6.10": 5,
+        "6.11": 4,
+        "7.1": 6,
+        "7.2": 7,
+        "7.3": 7,
+        "7.4": 6,
+        "7.5": 7,
+        "7.6": 6,
+        "7.7": 7,
+        "7.8": 6
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 360,
+      "counts": {
+        "0": 90,
+        "1": 90,
+        "2": 90,
+        "3": 90
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 360,
+      "keyCycleSharePercent": 24.5,
+      "keyLongestSharePercent": 59.4,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 1080,
+      "distinctDistractorRationaleCount": 1080,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 7,
+      "sections": 21,
+      "knowledgeChecks": 21,
+      "flashcards": 21,
+      "memoryAids": 7,
+      "diagrams": 7,
+      "diagramPlacements": 7,
+      "glossaryTerms": 28,
+      "constructedResponseWorkshops": 7,
+      "topicDiagnosticRoutes": 21,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 9,
+      "spacedReviewPlans": 7,
+      "sourceCatalog": 8
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 7,
+      "sectionCount": 21,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 2297,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "ap-human-geography-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-20T00:00:00.000Z",
+  "packId": "ap-human-geography-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [
+    {
+      "check": "independent-human-review",
+      "asset": "pack",
+      "recordId": "",
+      "message": "Before any public release, obtain independent AP Human Geography subject-expert, rights, accessibility, field-testing, psychometric, and current-CED review.",
+      "requiresHumanJudgment": true
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, internal-preview state, and companion URLs are consistent."
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 7 AP Human Geography units, 68 CED topics, 3 big ideas, and 5 course skills are declared and covered."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item and knowledge check has 4 distinct choices, valid key, and balanced 90/90/90/90 distribution."
+    },
+    {
+      "id": "choice-length-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item keeps key length below 1.25x its longest distractor."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has >= 110-char rationale (or >= 80-char legacy floor) and 4 distinct item-specific choiceRationales (>= 10 words each)."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves cleanly to its objective, topic, chapter, lesson section, and course skill."
+    },
+    {
+      "id": "quantitative-math-verification",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "At least 40 quantitative geographic items are verified programmatically in Node."
+    },
+    {
+      "id": "blueprint-coverage-core",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero gaps, zero empty library layers, zero unresolved cross-refs, and zero test-wiseness advisories."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native chapters, sections, checks, flashcards, memory aids, diagrams, glossary, quick refs, playbooks, routes, and plans match declared counts."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every lesson section has >= 8 valid contentBlocks, examples, non-examples, misconception, >= 3-row worked data, retrieval, and transfer."
+    },
+    {
+      "id": "workshop-content-depth",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 7 unscored FRQ planning workshops match exact Biology/Gov structure and non-official boundaries."
+    },
+    {
+      "id": "text-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero mojibake, zero replacement characters, and zero glued words across pack and learning library."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references, sourceDetails, and native-original provenance are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Restricted content, copied-question, and release flags remain closed pending independent review."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and independent accessibility gates are declared."
+    },
+    {
+      "id": "expert-review-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "AP Human Geography subject-expert review remains pending and release-blocking."
+    },
+    {
+      "id": "psychometric-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "The pilot remains uncalibrated, unreleased, non-predictive, and non-official."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "No exact or high-similarity (Jaccard >= 0.82) duplicate prompt pairs exist."
+    }
+  ],
+  "metrics": {
+    "itemCount": 360,
+    "bankCount": 72,
+    "unitCount": 7,
+    "declaredTopicCount": 68,
+    "representedTopicCount": 68,
+    "minItemsPerTopic": 4,
+    "unitCounts": {
+      "thinking-geographically": 40,
+      "population-and-migration": 58,
+      "cultural-patterns-and-processes": 50,
+      "political-patterns-and-processes": 50,
+      "agriculture-and-rural-land-use": 56,
+      "cities-and-urban-land-use": 54,
+      "industrial-and-economic-development": 52
+    },
+    "skillCounts": {
+      "SK1": 79,
+      "SK3": 50,
+      "SK4": 42,
+      "SK2": 157,
+      "SK5": 32
+    },
+    "answerCounts": {
+      "A": 90,
+      "B": 90,
+      "C": 90,
+      "D": 90
+    },
+    "keyCycleSharePercent": 24.5,
+    "quantitativeVerifiedCount": 40,
+    "chapterCount": 7,
+    "sectionCount": 21,
+    "knowledgeCheckCount": 21,
+    "flashcardCount": 21,
+    "memoryAidCount": 7,
+    "diagramCount": 7,
+    "diagramPlacementCount": 7,
+    "quickReferenceCount": 7,
+    "glossaryCount": 28,
+    "misconceptionFamilyCount": 6,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 7,
+    "topicDiagnosticRouteCount": 21,
+    "studySessionPlanCount": 9,
+    "spacedReviewPlanCount": 7,
+    "unitReviewRouteCount": 7,
+    "reviewLadderCount": 3,
+    "practiceFormCount": 3,
+    "nearDuplicatePairCount": 0,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0
+  },
+  "inputs": {
+    "packSha256": "8155ccf7d1f37098db95bf2432d276774090891b99b457cbc5d066ab47c0b56e",
+    "learningLibrarySha256": "e45473fd23edf68a06ac86d4842d09223a789f25553ce9f2fc2acb0541bcfd92",
+    "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-human-geography-course-and-exam-description.pdf",
+    "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-human-geography",
+    "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-human-geography/exam",
+    "factualCrossCheckUrl": "https://data.worldbank.org/"
+  },
+  "releaseBlockers": [
+    "Independent AP Human Geography subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and current-CED/policy reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

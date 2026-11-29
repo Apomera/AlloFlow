@@ -6762,8 +6762,8 @@ window.StemLab = window.StemLab || {
                 React.createElement("span", { className: "text-2xl", "aria-hidden": "true" }, cur.icon),
                 React.createElement("p", { className: "text-xs text-cyan-700 font-semibold flex-1 min-w-[200px] m-0" }, cur.text),
                 React.createElement("span", { className: "text-[0.625rem] font-bold text-cyan-700" }, (step + 1) + '/' + TOUR.length),
-                React.createElement("button", { onClick: function () { if (step + 1 >= TOUR.length) done(); else upd('tourStep', step + 1); }, className: "transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 active:scale-[0.97]" }, step + 1 >= TOUR.length ? '✓ ' + __alloT('stem.wave.tour_done', 'Done') : __alloT('stem.wave.tour_next', 'Next') + ' →'),
-                React.createElement("button", { onClick: done, "aria-label": __alloT('stem.wave.tour_skip_label', 'Skip the tour'), className: "transition-colors px-2 py-1.5 rounded-lg text-xs text-cyan-700 hover:bg-cyan-100 active:scale-[0.97]" }, __alloT('stem.wave.tour_skip', 'Skip'))
+                React.createElement("button", { type: 'button', onClick: function () { if (step + 1 >= TOUR.length) done(); else upd('tourStep', step + 1); }, className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 active:scale-[0.97]" }, step + 1 >= TOUR.length ? '✓ ' + __alloT('stem.wave.tour_done', 'Done') : __alloT('stem.wave.tour_next', 'Next') + ' →'),
+                React.createElement("button", { type: 'button', onClick: done, "aria-label": __alloT('stem.wave.tour_skip_label', 'Skip the tour'), className: "transition-colors motion-reduce:transition-none px-2 py-1.5 rounded-lg text-xs text-cyan-700 hover:bg-cyan-100 active:scale-[0.97]" }, __alloT('stem.wave.tour_skip', 'Skip'))
               );
             })(),
 
@@ -6875,7 +6875,7 @@ window.StemLab = window.StemLab || {
                       'aria-label': __alloT('stem.wave.aria_workspace_tab', 'Open workspace section: ') + tabItem.label,
                       style: { minHeight: 44 },
                       onClick: function() { upd('workspaceTab', tabItem.id); },
-                      className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors " + (isSel ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300 hover:bg-cyan-50')
+                      className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (isSel ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300 hover:bg-cyan-50')
                     }, tabItem.label);
                   })
                 ),
@@ -6899,7 +6899,7 @@ window.StemLab = window.StemLab || {
                         'aria-label': __alloT('stem.wave.aria_set_band', 'Set coaching level to ') + bItem.label,
                         style: { minHeight: 44 },
                         onClick: function() { upd('learnerBand', bItem.id); },
-                        className: "px-2.5 py-2 rounded-lg text-xs font-bold transition-colors " + (bAct ? 'bg-cyan-700 text-white' : 'bg-slate-100 text-slate-800 border border-slate-300 hover:bg-cyan-50')
+                        className: "px-2.5 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (bAct ? 'bg-cyan-700 text-white' : 'bg-slate-100 text-slate-800 border border-slate-300 hover:bg-cyan-50')
                       }, bItem.label);
                     })
                   ),
@@ -6909,7 +6909,7 @@ window.StemLab = window.StemLab || {
                     title: __alloT('stem.wave.aria_read_aloud', 'Read current wave summary and guidance aloud'),
                     style: { minHeight: 44 },
                     onClick: readWaveAloud,
-                    className: "px-3 py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white hover:bg-indigo-800 transition-colors"
+                    className: "px-3 py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white hover:bg-indigo-800 transition-colors motion-reduce:transition-none"
                   }, '\uD83D\uDD0A ' + __alloT('stem.wave.btn_read_aloud', 'Read Aloud'))
                 )
               ),
@@ -6926,7 +6926,7 @@ window.StemLab = window.StemLab || {
                   style: { minHeight: 44 },
                   'aria-label': __alloT('stem.wave.aria_open_missions_shortcut', 'Switch to interactive Wave Engineering Missions'),
                   onClick: function() { upd('workspaceTab', 'missions'); },
-                  className: "px-3 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors"
+                  className: "px-3 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors motion-reduce:transition-none"
                 }, '\uD83C\uDFAF ' + __alloT('stem.wave.btn_open_missions', 'Try Wave Missions') + ' (' + completedMissionsCount + '/' + WAVE_MISSIONS.length + ')')
               )
             ),
@@ -6951,7 +6951,7 @@ window.StemLab = window.StemLab || {
                       terse: m[1]
                     });
                   }
-                }, className: "px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-1 " + (waveMode === m[0] ? 'bg-slate-900 text-white shadow-md ring-1 ring-cyan-300/70' : 'transition-colors bg-white text-slate-700 border border-slate-300 hover:border-cyan-400 hover:bg-cyan-50 active:scale-[0.97]') }, React.createElement('span', { className: 'block' }, m[1]), React.createElement('span', { id: 'wave-mode-help-' + m[0], className: 'block mt-1 font-normal' }, waveModeHelp[m[0]]));
+                }, className: "px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-1 " + (waveMode === m[0] ? 'bg-slate-900 text-white shadow-md ring-1 ring-cyan-300/70' : 'transition-colors bg-white text-slate-700 border border-slate-300 hover:border-cyan-400 hover:bg-cyan-50 active:scale-[0.97]') }, React.createElement('span', { className: 'block' }, m[1]), React.createElement('span', { id: 'wave-mode-help-' + m[0], className: 'block mt-1 font-normal' }, waveModeHelp[m[0]]));
 
               })),
 
@@ -6961,7 +6961,7 @@ window.StemLab = window.StemLab || {
                 "aria-label": d.paused ? __alloT('stem.wave.aria_play_animation', 'Play animation') : __alloT('stem.wave.aria_pause_animation', 'Pause animation (or press Space on the wave)'),
                 "aria-pressed": !!d.paused,
                 onClick: function () { upd('paused', !d.paused); },
-                className: "sm:ml-auto px-3 py-2 rounded-lg text-xs font-bold transition-all " + (d.paused ? 'bg-cyan-700 text-white shadow-sm' : 'transition-colors bg-white text-slate-700 border border-slate-300 hover:border-cyan-400 hover:bg-cyan-50 active:scale-[0.97]')
+                className: "sm:ml-auto px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (d.paused ? 'bg-cyan-700 text-white shadow-sm' : 'transition-colors bg-white text-slate-700 border border-slate-300 hover:border-cyan-400 hover:bg-cyan-50 active:scale-[0.97]')
               }, d.paused ? '▶ ' + __alloT('stem.wave.btn_play', 'Play') : '⏸ ' + __alloT('stem.wave.btn_pause', 'Pause')),
 
               d.paused && React.createElement("button", {
@@ -6969,14 +6969,14 @@ window.StemLab = window.StemLab || {
                 style: { minHeight: 44 },
                 "aria-label": __alloT('stem.wave.aria_step_frame', 'Step the animation forward one frame'),
                 onClick: function () { var c = canvasRef._lastCanvas; if (c && c._waveStep) c._waveStep(8); },
-                className: "transition-colors px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:border-cyan-400 hover:bg-cyan-50 active:scale-[0.97]"
+                className: "transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:border-cyan-400 hover:bg-cyan-50 active:scale-[0.97]"
               }, '⏭ ' + __alloT('stem.wave.btn_step', 'Step')),
 
               React.createElement("button", { type: 'button', style: { minHeight: 44 }, "aria-label": __alloT('stem.wave.aria_toggle_sound', 'Toggle Sound'),
 
                 onClick: toggleSound,
 
-                className: "px-4 py-2 rounded-lg text-xs font-bold transition-all " + ((_waveAudio.ctx && d.soundPlaying) ? ('bg-emerald-700 text-white ' + (reducedMotion ? '' : 'animate-pulse ') + 'shadow-sm') : 'transition-colors bg-white text-slate-700 border border-slate-300 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97]')
+                className: "px-4 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((_waveAudio.ctx && d.soundPlaying) ? ('bg-emerald-700 text-white ' + (reducedMotion ? '' : 'animate-pulse ') + 'shadow-sm') : 'transition-colors bg-white text-slate-700 border border-slate-300 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97]')
 
               }, (_waveAudio.ctx && d.soundPlaying) ? '\uD83D\uDD0A ' + __alloT('stem.wave.btn_stop_sound', 'Stop Sound') : '\uD83D\uDD08 ' + __alloT('stem.wave.btn_play_sound', 'Play Sound') + ' (' + Math.round(audioParams.f1Hz) + 'Hz)')
 
@@ -7258,7 +7258,7 @@ window.StemLab = window.StemLab || {
                     'aria-label': __alloT('stem.wave.aria_toggle_probe', 'Toggle interactive wave probe reticle'),
                     style: { minHeight: 44 },
                     onClick: function() { upd('probeEnabled', !d.probeEnabled); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors " + (d.probeEnabled ? 'bg-amber-700 text-white shadow-sm' : 'bg-white text-slate-800 border border-slate-300 hover:bg-amber-50')
+                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (d.probeEnabled ? 'bg-amber-700 text-white shadow-sm' : 'bg-white text-slate-800 border border-slate-300 hover:bg-amber-50')
                   }, '\uD83D\uDCCD ' + (d.probeEnabled ? __alloT('stem.wave.btn_probe_on', 'Probe ON') : __alloT('stem.wave.btn_probe_off', 'Wave Probe'))),
                   React.createElement("button", {
                     type: 'button',
@@ -7267,7 +7267,7 @@ window.StemLab = window.StemLab || {
                     'aria-label': __alloT('stem.wave.aria_toggle_ruler', 'Toggle on-canvas wavelength caliper ruler'),
                     style: { minHeight: 44 },
                     onClick: function() { upd('showRuler', !d.showRuler); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors " + (d.showRuler ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-slate-800 border border-slate-300 hover:bg-cyan-50')
+                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (d.showRuler ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-slate-800 border border-slate-300 hover:bg-cyan-50')
                   }, '\uD83D\uDCCF ' + (d.showRuler ? __alloT('stem.wave.btn_ruler_on', 'Caliper ON') : __alloT('stem.wave.btn_ruler_off', '\u03BB Caliper'))),
                   React.createElement("button", {
                     type: 'button',
@@ -7275,7 +7275,7 @@ window.StemLab = window.StemLab || {
                     'aria-label': __alloT('stem.wave.aria_log_trial', 'Record current wave trial to the experiment log'),
                     style: { minHeight: 44 },
                     onClick: logWaveTrial,
-                    className: "px-3 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition-colors"
+                    className: "px-3 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition-colors motion-reduce:transition-none"
                   }, '\uD83D\uDCDD ' + __alloT('stem.wave.btn_log_trial', 'Log Trial') + ' (' + d.experimentLog.length + ')'),
                   React.createElement("span", { className: "rounded-full border px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-wide", style: isContrast ? { borderColor: '#ffff00', background: '#000000', color: '#ffff00' } : { borderColor: waveViewMeta.accent + '66', background: waveViewMeta.accent + '15', color: 'rgb(' + [16, 8, 0].map(function (sh) { var c = parseInt(waveViewMeta.accent.slice(1), 16) >> sh & 255; return Math.round(isDark ? c + (255 - c) * 0.5 : c * 0.5); }).join(',') + ')' } }, d.paused ? __alloT('stem.wave.live_paused', 'Paused') : __alloT('stem.wave.live_running', 'Running'))
                 )
@@ -7315,7 +7315,7 @@ window.StemLab = window.StemLab || {
                     updPatch({ waveSpeed: mp.speed, stringMechanics: false, airTempCoupled: false });
                     if (typeof addToast === 'function') addToast(mp.icon + ' ' + mLabel + ' (' + mp.speed + ' m/s)', 'info');
                   },
-                  className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors " + (mAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-slate-50 text-slate-800 border border-slate-300 hover:bg-cyan-50')
+                  className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (mAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-slate-50 text-slate-800 border border-slate-300 hover:bg-cyan-50')
                 }, mp.icon + ' ' + mLabel + ' (' + mp.speed + ')');
               })
             ),
@@ -7339,7 +7339,7 @@ window.StemLab = window.StemLab || {
                     style: { minHeight: 44 },
                     'aria-label': __alloT('stem.wave.aria_snap_half', 'Snap caliper jaws to half a wavelength'),
                     onClick: function() { updPatch(waveSnapRulerSpan(d, 0.5)); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold bg-white text-cyan-900 border border-cyan-400 hover:bg-cyan-100 transition-colors"
+                    className: "px-3 py-2 rounded-lg text-xs font-bold bg-white text-cyan-900 border border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none"
                   }, __alloT('stem.wave.btn_snap_half', 'Snap 0.5\u03BB')),
                   React.createElement("button", {
                     type: 'button',
@@ -7347,7 +7347,7 @@ window.StemLab = window.StemLab || {
                     style: { minHeight: 44 },
                     'aria-label': __alloT('stem.wave.aria_snap_one', 'Snap caliper jaws to one full wavelength'),
                     onClick: function() { updPatch(waveSnapRulerSpan(d, 1)); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 transition-colors"
+                    className: "px-3 py-2 rounded-lg text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 transition-colors motion-reduce:transition-none"
                   }, __alloT('stem.wave.btn_snap_one', 'Snap 1.0\u03BB'))
                 )
               ),
@@ -7420,7 +7420,7 @@ window.StemLab = window.StemLab || {
                   style: { minHeight: 44 },
                   'aria-label': __alloT('stem.wave.aria_reset_probe', 'Center wave probe position'),
                   onClick: function() { updPatch({ probeX: 0.5, probeY: 0.5 }); },
-                  className: "px-3 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors"
+                  className: "px-3 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors motion-reduce:transition-none"
                 }, '\u21BB ' + __alloT('stem.wave.btn_center_probe', 'Center Probe'))
               ),
               React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" },
@@ -7562,7 +7562,7 @@ window.StemLab = window.StemLab || {
                           'aria-label': sc.aria,
                           style: btnStyle,
                           onClick: function() { upd('probeScopeMode', sc.id); },
-                          className: "px-2.5 py-1.5 rounded text-[0.6875rem] font-bold transition-colors"
+                          className: "px-2.5 py-1.5 rounded text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none"
                         }, sc.label);
                       })
                     ),
@@ -7612,7 +7612,7 @@ window.StemLab = window.StemLab || {
                 var labelText = wt === 'custom' ? '\uD83C\uDF9B ' + __alloT('stem.wave.wt_custom', 'Custom Fourier') : (wt.charAt(0).toUpperCase() + wt.slice(1));
                 return React.createElement("button", { key: wt, type: 'button', 'data-wave-type-btn': wt, style: { minHeight: 44 }, 'aria-pressed': (d.waveType || 'sine') === wt, onClick: function () { upd('waveType', wt); syncOsc({ type: wt, weights: d.harmonicWeights }); },
 
-                  className: "px-3 py-2 rounded-lg text-xs font-bold transition-all " + ((d.waveType || 'sine') === wt ? 'bg-cyan-700 text-white shadow-md' : 'transition-colors bg-cyan-50 text-cyan-800 border border-cyan-600 hover:bg-cyan-100 active:scale-[0.97]')
+                  className: "px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.waveType || 'sine') === wt ? 'bg-cyan-700 text-white shadow-md' : 'transition-colors bg-cyan-50 text-cyan-800 border border-cyan-600 hover:bg-cyan-100 active:scale-[0.97]')
 
                 }, labelText);
 
@@ -7639,7 +7639,7 @@ window.StemLab = window.StemLab || {
                         updPatch({ waveType: 'custom', harmonicWeights: nw });
                         syncOsc({ type: 'custom', weights: nw });
                       },
-                      className: "px-2.5 py-2 rounded-md text-xs font-bold bg-white text-cyan-800 border border-cyan-400 hover:bg-cyan-50 transition-colors"
+                      className: "px-2.5 py-2 rounded-md text-xs font-bold bg-white text-cyan-800 border border-cyan-400 hover:bg-cyan-50 transition-colors motion-reduce:transition-none"
                     }, pr.label);
                   })
                 )
@@ -7701,7 +7701,7 @@ window.StemLab = window.StemLab || {
                           updPatch({ waveType: 'custom', pluckPosition: pp.xp, harmonicWeights: nextW });
                           syncOsc({ type: 'custom', weights: nextW });
                         },
-                        className: "px-2.5 py-2 rounded-md text-xs font-bold transition-colors " + (pAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-cyan-900 border border-cyan-400 hover:bg-cyan-100')
+                        className: "px-2.5 py-2 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none " + (pAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-cyan-900 border border-cyan-400 hover:bg-cyan-100')
                       }, pp.label);
                     })
                   )
@@ -7769,7 +7769,7 @@ window.StemLab = window.StemLab || {
                           upd('spectrumFilter', fm.id);
                           syncOsc({ spectrumFilter: fm.id, filterCutoffHarmonic: d.filterCutoffHarmonic });
                         },
-                        className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors " + (fAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-cyan-900 border border-cyan-400 hover:bg-cyan-100')
+                        className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (fAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-cyan-900 border border-cyan-400 hover:bg-cyan-100')
                       }, fm.label);
                     })
                   ),
@@ -7825,7 +7825,7 @@ window.StemLab = window.StemLab || {
                     'aria-label': __alloT('stem.wave.aria_digital_sampling_toggle', 'Toggle digital ADC sample-and-hold and aliasing overlay'),
                     style: { minHeight: 44 },
                     onClick: function () { upd('digitalSampling', !d.digitalSampling); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors " + (d.digitalSampling ? 'bg-amber-800 text-white shadow-sm' : 'bg-white text-amber-950 border border-amber-500 hover:bg-amber-100')
+                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (d.digitalSampling ? 'bg-amber-800 text-white shadow-sm' : 'bg-white text-amber-950 border border-amber-500 hover:bg-amber-100')
                   }, d.digitalSampling ? '\u2713 ' + __alloT('stem.wave.nyquist_toggle_on', 'ADC Overlay On') : __alloT('stem.wave.nyquist_toggle_off', 'Enable ADC & Nyquist Overlay')),
                   React.createElement("button", {
                     type: 'button',
@@ -7833,7 +7833,7 @@ window.StemLab = window.StemLab || {
                     'aria-label': __alloT('stem.wave.aria_nyquist_alias_demo', 'Set sub-Nyquist 1.25x sampling ratio and 4-bit ADC to demonstrate aliasing'),
                     style: { minHeight: 44 },
                     onClick: function () { updPatch({ digitalSampling: true, sampleRateRatio: 1.25, adcBitDepth: 4 }); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors bg-rose-800 text-white hover:bg-rose-900 shadow-sm"
+                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none bg-rose-800 text-white hover:bg-rose-900 shadow-sm"
                   }, '\u26A1 ' + __alloT('stem.wave.nyquist_alias_demo', 'Sub-Nyquist Alias Demo (1.25\u00D7, 4-bit)')),
                   React.createElement("button", {
                     type: 'button',
@@ -7841,7 +7841,7 @@ window.StemLab = window.StemLab || {
                     'aria-label': __alloT('stem.wave.aria_nyquist_safe_demo', 'Reset ADC sampling bench to oversampled 8x and 8-bit resolution'),
                     style: { minHeight: 44 },
                     onClick: function () { updPatch({ digitalSampling: true, sampleRateRatio: 8, adcBitDepth: 8 }); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors bg-white text-slate-900 border border-slate-400 hover:bg-slate-100"
+                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none bg-white text-slate-900 border border-slate-400 hover:bg-slate-100"
                   }, __alloT('stem.wave.nyquist_safe_demo', 'Clean 8\u00D7 / 8-bit'))
                 ),
                 React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-2.5" },
@@ -7910,7 +7910,7 @@ window.StemLab = window.StemLab || {
                     'aria-label': bOpt.aria,
                     style: { minHeight: 44 },
                     onClick: function () { upd('standingBoundary', bOpt.id); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-all " + (bAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-cyan-800 border border-cyan-500 hover:bg-cyan-50')
+                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (bAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-cyan-800 border border-cyan-500 hover:bg-cyan-50')
                   }, bOpt.label);
                 })
               ),
@@ -7919,7 +7919,7 @@ window.StemLab = window.StemLab || {
 
               [1, 2, 3, 4, 5, 6].map(function (h) {
 
-                return React.createElement("button", { key: h, type: 'button', 'data-wave-harmonic': String(h), style: { minWidth: 44, minHeight: 44 }, 'aria-pressed': (d.harmonic || 1) === h, onClick: function () { upd('harmonic', h); }, className: "min-w-[44px] min-h-[44px] px-3 py-2 rounded-lg text-sm font-black transition-all " + ((d.harmonic || 1) === h ? 'bg-cyan-700 text-white shadow-md scale-105' : 'transition-colors bg-cyan-50 text-cyan-800 border border-cyan-600 hover:bg-cyan-100 active:scale-[0.97]') }, h);
+                return React.createElement("button", { key: h, type: 'button', 'data-wave-harmonic': String(h), style: { minWidth: 44, minHeight: 44 }, 'aria-pressed': (d.harmonic || 1) === h, onClick: function () { upd('harmonic', h); }, className: "min-w-[44px] min-h-[44px] px-3 py-2 rounded-lg text-sm font-black transition-all motion-reduce:transition-none " + ((d.harmonic || 1) === h ? 'bg-cyan-700 text-white shadow-md scale-105' : 'transition-colors bg-cyan-50 text-cyan-800 border border-cyan-600 hover:bg-cyan-100 active:scale-[0.97]') }, h);
 
               }),
 
@@ -7969,7 +7969,7 @@ window.StemLab = window.StemLab || {
                     'aria-label': __alloT('stem.wave.aria_traveling_decomp_toggle', 'Toggle counter-propagating forward and backward traveling wave components and PE/KE energy bar'),
                     style: { minHeight: 44 },
                     onClick: function () { upd('showTravelingComponents', !d.showTravelingComponents); },
-                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors " + (d.showTravelingComponents ? 'bg-fuchsia-800 text-white shadow-sm' : 'bg-white text-fuchsia-950 border border-fuchsia-500 hover:bg-fuchsia-100')
+                    className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (d.showTravelingComponents ? 'bg-fuchsia-800 text-white shadow-sm' : 'bg-white text-fuchsia-950 border border-fuchsia-500 hover:bg-fuchsia-100')
                   }, d.showTravelingComponents ? '\u2713 ' + __alloT('stem.wave.traveling_decomp_on', 'Traveling Waves y\u208A/y\u208B On') : __alloT('stem.wave.traveling_decomp_off', 'Decompose into y\u208A + y\u208B & PE/KE')),
                   React.createElement("span", { className: "text-[0.6875rem] text-slate-800 flex-1 min-w-[220px]" }, __alloT('stem.wave.traveling_decomp_note', 'Shows cyan forward wave y\u208A(x\u2212vt) and rose reflected wave y\u208B(x+vt) summing into stationary nodes, plus live potential (PE) \u2194 kinetic (KE) energy sloshing.'))
                 )
@@ -8844,7 +8844,7 @@ window.StemLab = window.StemLab || {
                         type: 'button',
                         style: { minHeight: 44 },
                         onClick: function() { upd('reflectionEnd', et); },
-                        className: 'px-3 py-2 text-xs font-bold transition ' + (active ? (et === 'fixed' ? 'bg-red-700 text-white' : 'bg-emerald-700 text-white') : 'transition-colors bg-white text-slate-700 hover:bg-amber-100 active:scale-[0.97]'),
+                        className: 'px-3 py-2 text-xs font-bold transition ' + (active ? (et === 'fixed' ? 'bg-red-700 text-white' : 'bg-emerald-700 text-white') : 'transition-colors motion-reduce:transition-none bg-white text-slate-700 hover:bg-amber-100 active:scale-[0.97]'),
                         'aria-pressed': active,
                         'aria-label': et === 'fixed' ? __alloT('stem.wave.aria_fixed_end', 'Fixed end (string tied down — phase inverts on reflection)') : __alloT('stem.wave.aria_free_end', 'Free end (string free to move — phase preserved on reflection)')
                       }, et === 'fixed' ? '🔒 ' + __alloT('stem.wave.btn_fixed', 'Fixed') : '🪁 ' + __alloT('stem.wave.btn_free', 'Free'));
@@ -9636,7 +9636,7 @@ window.StemLab = window.StemLab || {
                   : { surface: '#fdf4ff', border: '#f5d0fe' };
               return React.createElement("div", { className: "wave-myths-panel mb-3 rounded-xl border-2 border-fuchsia-200 overflow-hidden", style: { backgroundColor: mythTheme.surface, borderColor: mythTheme.border } },
                 React.createElement("style", null, '.theme-dark .wave-myths-panel .text-fuchsia-900{color:#fae8ff!important}.theme-dark .wave-myths-panel .text-fuchsia-700{color:#f5d0fe!important}.theme-dark .wave-myths-panel>button:hover{background:#3f1d49!important}'),
-                React.createElement("button", {
+                React.createElement("button", { type: 'button',
                   onClick: function () { upd('mythsOpen', !mythsOpen); },
                   "aria-expanded": mythsOpen,
                   className: "transition-colors w-full flex items-center gap-2 p-3 text-left hover:bg-fuchsia-100/60"
@@ -9783,7 +9783,7 @@ window.StemLab = window.StemLab || {
 
                   var wasChosen = d.quiz.chosen === opt;
 
-                  var cls = !d.quiz.answered ? 'transition-colors bg-white border-slate-300 text-slate-900 hover:border-cyan-500' : isCorrect ? 'bg-emerald-100 border-emerald-600 text-emerald-900' : wasChosen ? 'bg-red-100 border-red-600 text-red-900' : 'bg-slate-50 border-slate-200 text-slate-700 opacity-75';
+                  var cls = !d.quiz.answered ? 'transition-colors motion-reduce:transition-none bg-white border-slate-300 text-slate-900 hover:border-cyan-500' : isCorrect ? 'bg-emerald-100 border-emerald-600 text-emerald-900' : wasChosen ? 'bg-red-100 border-red-600 text-red-900' : 'bg-slate-50 border-slate-200 text-slate-700 opacity-75';
 
                   return React.createElement("button", { type: 'button', style: { minHeight: 44 }, "aria-label": __alloT('stem.wave.aria_select_answer', 'Select answer: ') + opt,
 
@@ -10039,7 +10039,7 @@ window.StemLab = window.StemLab || {
                         onClick: function () { setAiLevel(L.id); },
                         "aria-label": __alloT('stem.wave.aria_reading_level', 'Reading level: ') + L.label + (active ? __alloT('stem.wave.aria_selected', ' (selected)') : ""),
                         "aria-pressed": active,
-                        className: "px-3 py-2 rounded text-xs font-bold " + (active ? 'bg-purple-700 text-white' : 'transition-colors bg-white text-purple-800 border border-purple-600 hover:bg-purple-100 active:scale-[0.97]')
+                        className: "px-3 py-2 rounded text-xs font-bold " + (active ? 'bg-purple-700 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-purple-800 border border-purple-600 hover:bg-purple-100 active:scale-[0.97]')
                       }, L.label);
                     })
                   ),
@@ -10569,7 +10569,7 @@ window.StemLab = window.StemLab || {
             setExp(Object.assign({ workspaceTab: 'explore', paused: false }, patchObj));
             if (typeof addToast === 'function') addToast('\u25B6 ' + labelText, 'info');
           },
-          className: 'mt-2 px-3 py-2 rounded-lg text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 transition-colors inline-flex items-center gap-1.5'
+          className: 'mt-2 px-3 py-2 rounded-lg text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 transition-colors motion-reduce:transition-none inline-flex items-center gap-1.5'
         }, '\u25B6 ' + __alloT('stem.wave.btn_try_in_sim', 'Try in Simulator') + ' \u2014 ' + labelText);
       }
 
@@ -11117,7 +11117,7 @@ window.StemLab = window.StemLab || {
               style: { minHeight: 44 },
               'aria-label': __alloT('stem.wave.aria_back_to_sim', 'Return to live wave simulator canvas'),
               onClick: function() { setExp({ workspaceTab: d2.workspaceTab === 'all' ? 'all' : 'explore' }); },
-              className: 'px-3 py-2 rounded-lg text-xs font-bold bg-cyan-800 text-white hover:bg-cyan-900 transition-colors'
+              className: 'px-3 py-2 rounded-lg text-xs font-bold bg-cyan-800 text-white hover:bg-cyan-900 transition-colors motion-reduce:transition-none'
             }, '← ' + __alloT('stem.wave.btn_back_to_sim', 'Back to Live Simulator'))
           ),
           h('p', { className: 'text-[0.75rem] text-slate-700 mb-3 leading-relaxed' },
@@ -11159,7 +11159,7 @@ window.StemLab = window.StemLab || {
               h('input', { id: 'discTen', type: 'range', style: { minHeight: 44 }, min: 10, max: 200, step: 5, value: lab.tension, onChange: function(e) { setLab({ tension: parseInt(e.target.value, 10) }); }, className: 'w-full', 'aria-label': __alloT('stem.wave.aria_tension_newtons', 'Tension in newtons') }),
               h('p', { className: 'text-[0.625rem] text-slate-600 italic mt-1' }, __alloT('stem.wave.disc_mu_note', '(string mass density μ fixed at 0.01 kg/m)')),
               h('div', { className: 'flex gap-2 mt-2 flex-wrap' },
-                h('button', { type: 'button', style: { minHeight: 44 }, onClick: logObservation, className: 'transition-colors px-3 py-2 rounded text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 focus:ring-2 focus:ring-cyan-300 focus:outline-none active:scale-[0.97]' }, '📝 ' + __alloT('stem.wave.btn_log_observation', 'Log observation')),
+                h('button', { type: 'button', style: { minHeight: 44 }, onClick: logObservation, className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 focus:ring-2 focus:ring-cyan-300 focus:outline-none active:scale-[0.97]' }, '📝 ' + __alloT('stem.wave.btn_log_observation', 'Log observation')),
                 h('button', { type: 'button', style: { minHeight: 44 }, onClick: reveal, disabled: lab.discovered, className: 'transition-colors px-3 py-2 rounded text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-2 focus:ring-amber-400 focus:outline-none active:scale-[0.97]' }, lab.discovered ? '✓ ' + __alloT('stem.wave.btn_revealed', 'Revealed') : '💡 ' + __alloT('stem.wave.btn_i_see_it', 'I see it')),
                 h('button', { type: 'button', style: { minHeight: 44 }, onClick: reset, className: 'transition-colors px-3 py-2 rounded text-xs font-bold bg-slate-200 text-slate-800 hover:bg-slate-300 focus:ring-2 focus:ring-slate-500 focus:outline-none active:scale-[0.97]' }, '↻ ' + __alloT('stem.wave.btn_reset', 'Reset'))
               ),
@@ -11256,7 +11256,7 @@ window.StemLab = window.StemLab || {
               style: { minHeight: 44 },
               'aria-label': __alloT('stem.wave.aria_back_to_sim', 'Return to live wave simulator canvas'),
               onClick: function() { setExp({ workspaceTab: d2.workspaceTab === 'all' ? 'all' : 'explore' }); },
-              className: 'px-3 py-2 rounded-lg text-xs font-bold bg-cyan-800 text-white hover:bg-cyan-900 transition-colors'
+              className: 'px-3 py-2 rounded-lg text-xs font-bold bg-cyan-800 text-white hover:bg-cyan-900 transition-colors motion-reduce:transition-none'
             }, '← ' + __alloT('stem.wave.btn_back_to_sim', 'Back to Live Simulator'))
           ),
           h('p', { className: 'text-[0.75rem] text-slate-700 mb-3 leading-relaxed' },
@@ -11309,7 +11309,7 @@ window.StemLab = window.StemLab || {
               type: 'button',
               style: { minHeight: 44 },
               onClick: logObservation,
-              className: 'transition-colors px-3 py-2 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-300 active:scale-[0.97]'
+              className: 'transition-colors motion-reduce:transition-none px-3 py-2 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-300 active:scale-[0.97]'
             }, '📋 ' + __alloT('stem.wave.sh_log_observation', 'Log this observation')),
             h('button', {
               type: 'button',

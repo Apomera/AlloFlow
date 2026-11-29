@@ -367,6 +367,7 @@ const useGameDialogFocus = (dialogRef, initialFocusRef, onClose, active = true, 
   closeHandlerRef.current = onClose;
   useEffect(() => {
     if (!active) return undefined;
+    ensureGameHoverStyles();
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
     const previousFocus = typeof document !== 'undefined' ? document.activeElement : null;
@@ -376,7 +377,7 @@ const useGameDialogFocus = (dialogRef, initialFocusRef, onClose, active = true, 
       // Nested selection/victory dialogs own Escape and Tab. Native bubbling
       // reaches this workspace before React's delegated dialog handlers.
       if (event.target?.closest?.('[role="dialog"]') !== dialog) return;
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') { event.preventDefault(); closeHandlerRef.current?.(); return; }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
@@ -447,7 +448,10 @@ var GAME_HOVER_CSS = [
   '.theme-dark .allo-ghov-soft:hover{background-color:#334155 !important;}',
   '.theme-dark .allo-ghov-tint:hover{background-color:#3730a3 !important;}',
   '.theme-contrast .allo-ghov-soft:hover,.theme-contrast .allo-ghov-tint:hover{background-color:#000000 !important;outline:2px solid #ffff00;outline-offset:-2px;}',
-  '.allo-ghov-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}'
+  '.allo-ghov-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}',
+  '[role="dialog"] :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation;}',
+  '@media (forced-colors: active){[role="dialog"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}',
+  '@media (prefers-reduced-motion: reduce){[role="dialog"],[role="dialog"] *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}'
 ].join('\n');
 var ensureGameHoverStyles = function() {
   try {
@@ -767,6 +771,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
     }
   };
   const handleKeyDown = (e, index) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         handleCardClick(index);
@@ -1031,6 +1036,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
             aria-labelledby="memory-mode-dialog-title"
             aria-describedby="memory-mode-dialog-description"
             onKeyDown={event => {
+              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
               if (event.key === 'Escape') { event.preventDefault(); closeModeDialog(); return; }
               if (event.key !== 'Tab') return;
               const focusable = getGameDialogFocusable(event.currentTarget);
@@ -1169,7 +1175,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       };
   };
   const handleTermKeyDown = (e, termId) => {
-      if (isChecked) return;
+      if (isChecked || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           if (keyboardSelectedTerm === termId) {
@@ -1184,7 +1190,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       }
   };
   const handleDefKeyDown = (e, defId) => {
-      if (isChecked) return;
+      if (isChecked || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           readMatchingSelection(rightCol.find(def => def.id === defId)?.text);
@@ -1867,7 +1873,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       if (playSound) playSound('click');
   };
   const handleKeyDown = (e, index) => {
-      if (isWon) return;
+      if (isWon || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (keyboardLiftedIdx === index) {
           if (e.key === 'Escape') {
               e.preventDefault();
@@ -2017,6 +2023,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                        onChange={(e) => setImageSize(parseInt(e.target.value, 10) || 96)}
                        className="w-20 accent-yellow-400"
                        aria-label={t('timeline.game.image_size_label') || 'Image size'}
+                       aria-valuetext={`${imageSize}px`}
                    />
                    <span className="font-bold w-7 text-end tabular-nums">{imageSize}</span>
                </label>
@@ -2435,7 +2442,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     if(playSound) playSound('click');
   };
   const handleCardKeyDown = (e, item) => {
-      if (isChecked || lockedIds.has(item.id)) return;
+      if (isChecked || lockedIds.has(item.id) || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           if (keyboardSelectedItemId === item.id) {
@@ -2900,6 +2907,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                     aria-label={`${t('concept_sort.move_here') || 'Move here'}: ${bucket.label}`}
                                     onClick={() => handleKeyboardMove(bucket.id)}
                                     onKeyDown={(e) => {
+                                      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                       if (e.key === 'Escape') {
                                         e.preventDefault();
                                         e.stopPropagation();
@@ -3006,6 +3014,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                        value={_imgScale}
                                        onChange={(e) => onImageScaleChange(parseFloat(e.target.value) || 1.0)}
                                        aria-label={`${t('concept_sort.image_scale_label') || 'Card image size'}, ${_imgScale.toFixed(2)} times`}
+                                       aria-valuetext={`${_imgScale.toFixed(2)}×`}
                                        className="w-20 sm:w-28 accent-indigo-600"
                                    />
                                    <span className="text-xs font-mono text-indigo-700 min-w-[2.5em] text-end">{_imgScale.toFixed(2)}×</span>
@@ -3053,7 +3062,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                        type="text"
                                        value={newItemText}
                                        onChange={(e) => setNewItemText(e.target.value)}
-                                       onKeyDown={(e) => e.key === 'Enter' && handleAddItem()}
+                                       onKeyDown={(e) => e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddItem()}
                                        placeholder={t('concept_sort.add_item_placeholder')}
                                        className="w-full text-xs text-center p-1 bg-transparent border-b border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 mb-2"
                                        aria-label={t('concept_sort.add_item_placeholder')}
@@ -3463,6 +3472,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                     <div ref={vennVictoryRef} role="dialog" aria-modal="true" aria-labelledby="venn-victory-title" aria-describedby="venn-victory-description"
                       onKeyDown={event => {
                         event.stopPropagation();
+                        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                         if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
                         if (event.key !== 'Tab') return;
                         const focusable = getGameDialogFocusable(event.currentTarget);
@@ -3497,6 +3507,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                         onClick={e => e.stopPropagation()}
                         onKeyDown={event => {
                             event.stopPropagation();
+                            if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                             if (event.key === 'Escape') {
                                 event.preventDefault();
                                 cancelKeyboardSelection();
@@ -3927,6 +3938,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                     <div ref={causeEffectWinRef} role="dialog" aria-modal="true" aria-labelledby="cause-effect-win-title" aria-describedby="cause-effect-win-description"
                       onKeyDown={event => {
                         event.stopPropagation();
+                        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                         if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
                         if (event.key !== 'Tab') return;
                         const focusable = getGameDialogFocusable(event.currentTarget);
@@ -3958,6 +3970,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                         onClick={event => event.stopPropagation()}
                         onKeyDown={event => {
                             event.stopPropagation();
+                            if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                             if (event.key === 'Escape') { event.preventDefault(); cancelCauseEffectSelection(); return; }
                             if (event.key !== 'Tab') return;
                             const focusable = getGameDialogFocusable(event.currentTarget);
@@ -4350,6 +4363,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
             <div ref={tChartWinRef} role="dialog" aria-modal="true" aria-labelledby="tchart-victory-title" aria-describedby="tchart-victory-description"
               onKeyDown={event => {
                 event.stopPropagation();
+                if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
                 if (event.key !== 'Tab') return;
                 const focusable = getGameDialogFocusable(event.currentTarget);
@@ -4381,6 +4395,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
               onClick={(event) => event.stopPropagation()}
               onKeyDown={(event) => {
                 event.stopPropagation();
+                if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); cancelTChartSelection(); return; }
                 if (event.key !== 'Tab') return;
                 const focusable = getGameDialogFocusable(event.currentTarget);
@@ -4668,6 +4683,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
             <div ref={multiBucketWinRef} role="dialog" aria-modal="true" aria-labelledby="mb-victory-title" aria-describedby="mb-victory-description"
               onKeyDown={event => {
                 event.stopPropagation();
+                if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
                 if (event.key !== 'Tab') return;
                 const focusable = getGameDialogFocusable(event.currentTarget);
@@ -4699,6 +4715,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
               onClick={(event) => event.stopPropagation()}
               onKeyDown={(event) => {
                 event.stopPropagation();
+                if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); cancelMultiBucketSelection(); return; }
                 if (event.key !== 'Tab') return;
                 const focusable = getGameDialogFocusable(event.currentTarget);
@@ -5091,6 +5108,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
   };
 
   const handleNodeKeyDown = (e, nodeId) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       e.stopPropagation();
@@ -5314,6 +5332,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
           <div role="presentation" className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
             <div ref={pipelineWinRef} role="dialog" aria-modal="true" aria-labelledby="pipeline-victory-title" aria-describedby="pipeline-victory-description"
               onKeyDown={event => {
+                if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
                 if (event.key !== 'Tab') return;
                 const focusable = getGameDialogFocusable(event.currentTarget);
@@ -6646,6 +6665,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                                     className="w-24 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600"
                                     title={t('bingo.pause_duration', { seconds: callDelay })}
                                     data-help-key="bingo_speed_slider" aria-label={t('bingo.speed')}
+                                    aria-valuetext={t('bingo.pause_duration', { seconds: callDelay }) || `${callDelay}s`}
                                 />
                                 <span className="text-xs font-mono w-8 text-end">{callDelay}s</span>
                             </div>
@@ -6972,7 +6992,8 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
 .visual-panel.adding-label { cursor: crosshair !important; }
 .visual-panel.adding-label::after { content: '+ Click to place label'; position: absolute; bottom: 50%; left: 50%; transform: translate(-50%, 50%); background: rgba(99,102,241,0.9); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; pointer-events: none; z-index: 10; animation: pulse 1.5s infinite; }
 .visual-grid-controls { display: flex; gap: 6px; align-items: center; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 6px; }
-.visual-grid-controls button { min-height: 32px; display: flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #475569; }
+.visual-grid-controls button { min-height: 32px; display: flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #475569; touch-action: manipulation; }
+.bridge-send-btn, .visual-panel-actions button, .visual-undo-redo button, .drawing-toolbar button, .drawing-toolbar .color-dot { touch-action: manipulation; }
 .visual-grid-controls button:hover { background: #eef2ff; border-color: #6366f1; color: #4f46e5; }
 .visual-grid-controls button.active { background: #4f46e5; color: white; border-color: #4f46e5; }
 .visual-label:hover .label-delete-btn { visibility: visible !important; }
@@ -7546,7 +7567,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
                                 type="text"
                                 value={guess}
                                 onChange={(e) => setGuess(e.target.value)}
-                                onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') handleCheck(); }}
+                                onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleCheck(); }}
                                 className={`w-full text-center text-2xl font-black p-3 rounded-xl border-4 focus:ring-2 focus:ring-indigo-400 transition-all uppercase tracking-widest ${
                                     feedback === 'correct' ? 'border-green-500 bg-green-50 text-green-800' :
                                     feedback === 'incorrect' ? 'border-red-400 bg-red-50 text-red-800 motion-safe:animate-shake' :
@@ -8276,6 +8297,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
               onClick={(event) => event.stopPropagation()}
               onKeyDown={(event) => {
                 event.stopPropagation();
+                if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); cancelMultiZoneSelection(); return; }
                 if (event.key !== 'Tab') return;
                 const focusable = getGameDialogFocusable(event.currentTarget);
@@ -8312,6 +8334,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
               aria-describedby="multi-zone-win-description"
               onKeyDown={event => {
                 event.stopPropagation();
+                if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
                 if (event.key !== 'Tab') return;
                 const focusable = getGameDialogFocusable(event.currentTarget);

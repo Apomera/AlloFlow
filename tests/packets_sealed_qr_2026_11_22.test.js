@@ -822,4 +822,223 @@ describe('Offline Sealed QR — teacher collector page (packets-qr.html) static 
     expect(row.textContent).toContain('1m 31s');
     dom.window.close();
   });
+
+  it('supports one-toggle auto-key encrypted QR on makers, auto-loads browser key on packets-qr.html, and decodes scale-5 sample QR PNG via jsQR', async () => {
+    const jsQR = require(path.join(ROOT, 'vendor', 'jsqr-1.4.0.js'));
+    const handoffMod = require(path.join(ROOT, 'packets_handoff.js'));
+
+    // 1. Scale-5 sample QR PNG decodes cleanly through jsQR with zero errors
+    const kp = Q.generateKeyPair('Auto Browser');
+    const sealed = Q.sealResult({
+      kind: 'alloflow-take-home-result', schemaVersion: 3, sessionId: 'scan-test-1',
+      packet: { id: 'p1', version: '1', mode: 'practice' }, lessonId: 'p1', lessonTitle: 'Scan Demo',
+      learner: 'BlueHeron7', activeMs: 12000,
+      summary: { items: 2, done: 2, firstTry: 2, afterRetry: 0, missed: 0, practised: 0 },
+      items: [
+        { n: 1, activity: 'math_rehearsal', word: '3 + 4', target: '7', responses: ['7'], attempts: 1, firstTry: true, correct: true, done: true, ms: 2000 },
+        { n: 2, activity: 'math_rehearsal', word: '5 + 5', target: '10', responses: ['10'], attempts: 1, firstTry: true, correct: true, done: true, ms: 2500 },
+      ],
+    }, kp.publicKey);
+    const qrMat = Q.qrMatrix(sealed.code);
+    const scale = 5, qz = 4, total = qrMat.size + qz * 2, px = total * scale;
+    const rgba = new Uint8ClampedArray(px * px * 4);
+    rgba.fill(255);
+    for (let y = 0; y < qrMat.size; y++) {
+      for (let x = 0; x < qrMat.size; x++) {
+        if (!qrMat.modules[y * qrMat.size + x]) continue;
+        for (let dy = 0; dy < scale; dy++) {
+          for (let dx = 0; dx < scale; dx++) {
+            const idx = ((y + qz) * scale + dy) * px * 4 + ((x + qz) * scale + dx) * 4;
+            rgba[idx] = rgba[idx + 1] = rgba[idx + 2] = 0;
+          }
+        }
+      }
+    }
+    const decoded = jsQR(rgba, px, px, { inversionAttempts: 'attemptBoth' });
+    expect(decoded).toBeTruthy();
+    expect(decoded.data).toBe(sealed.code);
+
+    // 2. Step 3 one-toggle switch wraps loader.buildHtml to embed encrypted QR automatically when turned On
+    const makerDom = new JSDOM('<!doctype html><html lang="en"><body><div id="step-3"><details id="batch"></details></div></body></html>', { url: 'https://alloflow.local/packets-make.html' });
+    const mw = makerDom.window;
+    const md = mw.document;
+    mw.AlloPacketQrCrypto = Q;
+    let toggledCount = 0;
+    const ctrl = handoffMod.mountStep3AutoQrToggle(md.getElementById('batch'), {
+      qrCrypto: Q,
+      onChange: () => { toggledCount++; },
+    });
+    expect(ctrl.isOn()).toBe(false);
+    expect(ctrl.wrapLoader(TH)).toBe(TH);
+    const toggleBtn = md.querySelector('[data-auto-qr-toggle="1"]');
+    expect(toggleBtn.getAttribute('role')).toBe('switch');
+    expect(toggleBtn.getAttribute('aria-checked')).toBe('false');
+    toggleBtn.click();
+    await new Promise((r) => setTimeout(r, 40));
+    expect(ctrl.isOn()).toBe(true);
+    expect(toggledCount).toBe(1);
+    expect(toggleBtn.getAttribute('aria-checked')).toBe('true');
+    const wrappedHtml = ctrl.wrapLoader(TH).buildHtml(makePracticeLesson(), { core: { soundAnswerMatches: () => false } });
+    const rep = await V.verifyPacket(wrappedHtml);
+    expect(rep.ok).toBe(true);
+    expect(rep.result).toBe('closed');
+    expect(wrappedHtml).toContain(ctrl.getPublicKey());
+    makerDom.window.close();
+
+    // 3. packets-qr.html auto-loads the browser class key on boot and offers sample QR PNG download
+    const qrHtml = fs.readFileSync(path.join(ROOT, 'packets-qr.html'), 'utf8');
+    const qrDom = new JSDOM(qrHtml, { runScripts: 'outside-only', url: 'https://alloflow.local/packets-qr.html#scan' });
+    const qw = qrDom.window;
+    const qd = qw.document;
+    if (qd.readyState === 'loading') await new Promise((r) => qd.addEventListener('DOMContentLoaded', r, { once: true }));
+    Object.defineProperty(qw, 'crypto', { value: globalThis.crypto, configurable: true });
+    qw.AlloPacketQrCrypto = Q;
+    qw.AlloWordSoundsTakeHome = TH;
+    qw.AlloPacketZip = ZIP;
+    let clearedAuto = false;
+    qw.AlloPacketHandoff = {
+      getAutoQrKey: () => Promise.resolve(kp),
+      saveAutoQrKey: (k) => Promise.resolve(k),
+      clearAutoQrKey: () => { clearedAuto = true; return Promise.resolve(true); },
+      redirect: () => Promise.resolve(true),
+    };
+    const qrDownloads = [];
+    qw.URL.createObjectURL = (blob) => { qrDownloads.push(blob); return 'blob:auto-' + qrDownloads.length; };
+    qw.URL.revokeObjectURL = () => {};
+    qw.eval(fs.readFileSync(path.join(ROOT, 'packets-qr.js'), 'utf8'));
+    await new Promise((r) => setTimeout(r, 30));
+
+    expect(qd.getElementById('key-fp').textContent.trim()).toBe(kp.fingerprint);
+    expect(qd.getElementById('key-active').hidden).toBe(false);
+    expect(qd.getElementById('forget-browser-key').hidden).toBe(false);
+    // Download sample PNG button works
+    qd.getElementById('demo-start').click();
+    qd.getElementById('demo-download-png').click();
+    expect(qrDownloads).toHaveLength(1);
+    expect(qrDownloads[0].type).toBe('image/png');
+    // Forgetting browser key calls clearAutoQrKey (after 2-step unsaved confirmation)
+    qd.getElementById('forget-browser-key').click();
+    qd.getElementById('forget-browser-key').click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(clearedAuto).toBe(true);
+    qrDom.window.close();
+  });
+
+  it('preserves Help Ladder metadata and Read-Along questionMeta across sealed QR round-trips', async () => {
+    const kp = Q.generateKeyPair();
+    const result = {
+      kind: 'alloflow-take-home-result',
+      schemaVersion: 3,
+      sessionId: 'hl-qr-test-1',
+      packet: { id: 'ws-dynamic', version: '2026-11-28', mode: 'practice', form: 'A' },
+      lessonTitle: 'Dynamic Sound Check & Read-Along',
+      learnerName: 'River Fox',
+      startedLocal: '2026-11-28T09:00:00-05:00',
+      finishedLocal: '2026-11-28T09:04:00-05:00',
+      durationMs: 240000,
+      summary: { items: 2, done: 2, firstTry: 1, afterRetry: 1, missed: 0, practised: 0 },
+      items: [
+        {
+          n: 1, itemId: 'sound_blend-0', activity: 'sound_blend', word: 'ship', target: 'ship',
+          responses: ['sip', 'ship'], attempts: 2, firstTry: false, correct: true, done: true, ms: 4200,
+          supports: { repeat: 1 }, practice: null, flag: '',
+          helpMode: 'ladder', helpLevel: 2, stepsSeen: ['try', 'hint', 'model'], modeledFirst: true,
+          soundSource: 'teacher', phase: 'Phase 2: Digraphs',
+        },
+        {
+          n: 2, itemId: 'read_along-0', activity: 'read_along', word: 'Page 1', target: null,
+          responses: ['read', '1: Otter (right, try 2)'], attempts: 2, firstTry: false, correct: true, done: true, ms: 9000,
+          supports: {}, practice: null, flag: '',
+          questionMeta: [
+            {
+              n: 1, id: 'q1', page: 1, kind: 'choice', skill: 'main_idea',
+              helpMode: 'ladder', helpLevel: 1, stepsSeen: ['try', 'evidence'], source: 'teacher',
+              prompt: 'Which animal built the lodge by the creek?',
+            },
+          ],
+        },
+      ],
+    };
+    const sealed = Q.sealResult(result, kp.publicKey);
+    expect(sealed.code).toMatch(/^AFQR1:/);
+    const opened = Q.unsealResult(sealed.code, kp.secretKey);
+    expect(opened.ok).toBe(true);
+    expect(opened.result.items[0]).toMatchObject({
+      helpMode: 'ladder',
+      helpLevel: 2,
+      stepsSeen: ['try', 'hint', 'model'],
+      modeledFirst: true,
+      soundSource: 'teacher',
+      phase: 'Phase 2: Digraphs',
+    });
+    expect(opened.result.items[1].questionMeta).toEqual([
+      {
+        n: 1, id: 'q1', page: 1, kind: 'choice', skill: 'main_idea',
+        helpMode: 'ladder', helpLevel: 1, stepsSeen: ['try', 'evidence'], source: 'teacher',
+        prompt: 'Which animal built the lodge by the creek?',
+      },
+    ]);
+    // Verify packets_results_reader.js ingests the unsealed QR result cleanly with Help Ladder intact
+    const parsed = await R.read(JSON.stringify(opened.result), { name: 'qr.json' });
+    expect(parsed.ok).toBe(true);
+    expect(parsed.sessions).toHaveLength(1);
+    expect(parsed.sessions[0].items[0].helpMode).toBe('ladder');
+    expect(parsed.sessions[0].items[0].helpLevel).toBe(2);
+    expect(parsed.sessions[0].items[0].phase).toBe('Phase 2: Digraphs');
+    expect(parsed.sessions[0].items[1].questionMeta[0].skill).toBe('main_idea');
+    expect(parsed.sessions[0].items[1].questionMeta[0].helpLevel).toBe(1);
+  });
+
+  it('upgrades packets-qr.js live webcam decoding with downscale smoothing, glare contrast stretch, and mirrored-webcam flip fallback', () => {
+    const jsQR = require(path.join(ROOT, 'vendor', 'jsqr-1.4.0.js'));
+    const qrPageJs = fs.readFileSync(path.join(ROOT, 'packets-qr.js'), 'utf8');
+    expect(qrPageJs).toContain('g.imageSmoothingEnabled = k < 1;');
+    expect(qrPageJs).toContain('var cropBoosted = stretchContrast(crop);');
+    expect(qrPageJs).toContain('var flipped = flipHorizontal(cropBoosted, crop.width, crop.height);');
+
+    // Simulate a glare-washed-out (luminance 170..205) AND horizontally mirrored front-webcam QR frame
+    const kp = Q.generateKeyPair('CamTest');
+    const sealed = Q.sealResult({
+      kind: 'alloflow-take-home-result', schemaVersion: 3, sessionId: 'cam-glare-1', learner: 'BlueHeron7',
+      packet: { id: 'cam-test', version: 'r1', mode: 'practice' }, lessonTitle: 'Cam Test',
+      summary: { items: 1, done: 1, firstTry: 1, afterRetry: 0, missed: 0, practised: 0 },
+      items: [{ n: 1, itemId: 'p1', activity: 'vocab', word: 'cup', target: 'cup', responses: ['cup'], attempts: 1, firstTry: true, correct: true, done: true, ms: 900 }],
+    }, kp.publicKey);
+    const mat = Q.qrMatrix(sealed.code);
+    const scale = 4, qz = 4, total = mat.size + qz * 2, px = total * scale;
+    const raw = new Uint8ClampedArray(px * px * 4);
+    for (let y = 0; y < total; y++) {
+      for (let x = 0; x < total; x++) {
+        const my = y - qz, mx = x - qz;
+        const dark = my >= 0 && my < mat.size && mx >= 0 && mx < mat.size && !!mat.modules[my * mat.size + mx];
+        const v = dark ? 170 : 205; // washed-out screen glare
+        const mxMirrored = total - 1 - x; // horizontally mirrored webcam feed
+        for (let dy = 0; dy < scale; dy++) {
+          for (let dx = 0; dx < scale; dx++) {
+            const i = ((y * scale + dy) * px + (mxMirrored * scale + dx)) * 4;
+            raw[i] = raw[i + 1] = raw[i + 2] = v;
+            raw[i + 3] = 255;
+          }
+        }
+      }
+    }
+    // Raw mirrored frame fails jsQR; contrast stretch + horizontal flip decodes exact sealed code
+    expect(jsQR(raw, px, px, { inversionAttempts: 'attemptBoth' })).toBeNull();
+    let lo = 255, hi = 0;
+    for (let i = 0; i < raw.length; i += 4) { if (raw[i] < lo) lo = raw[i]; if (raw[i] > hi) hi = raw[i]; }
+    const span = Math.max(1, hi - lo);
+    const fixed = new Uint8ClampedArray(raw.length);
+    for (let y = 0; y < px; y++) {
+      for (let x = 0; x < px; x++) {
+        const srcI = (y * px + (px - 1 - x)) * 4;
+        const dstI = (y * px + x) * 4;
+        const v = Math.round((raw[srcI] - lo) * 255 / span);
+        fixed[dstI] = fixed[dstI + 1] = fixed[dstI + 2] = v;
+        fixed[dstI + 3] = 255;
+      }
+    }
+    const decoded = jsQR(fixed, px, px, { inversionAttempts: 'attemptBoth' });
+    expect(decoded && decoded.data).toBe(sealed.code);
+    expect(Q.unsealResult(decoded.data, kp.secretKey).ok).toBe(true);
+  });
 });

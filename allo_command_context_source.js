@@ -1607,6 +1607,10 @@ function buildAlloCommandContext(deps) { if (deps && typeof deps.t === 'function
       openErrorReporter: () => {
           try {
             const reporter = window.AlloModules && window.AlloModules.ErrorReporter;
+            if (reporter && typeof reporter.canReport === 'function' && !reporter.canReport()) {
+              try { addToast('Something not working? Tell your teacher.', 'info'); } catch (_) {}
+              return;
+            }
             if (reporter && typeof reporter.openManualReport === 'function') { reporter.openManualReport(); return; }
             if (reporter && typeof reporter.openPanel === 'function') { reporter.openPanel('errors'); return; }
           } catch (_) {}

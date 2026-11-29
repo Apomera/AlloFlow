@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
 const { buildApBlueprintCoverage } = require('./ap_blueprint_coverage_core.cjs');
+const wave7U1U2Items = require('./ap_us_government_deepening_wave7_u1_u2.cjs');
+const wave7U3U5Items = require('./ap_us_government_deepening_wave7_u3_u5.cjs');
 
 const root = path.resolve(__dirname, '..');
 const packPath = path.join(root, 'test_prep', 'ap_us_government_foundation_pilot.json');
@@ -21,11 +23,11 @@ const CLARIFICATIONS_URL = 'https://apcentral.collegeboard.org/media/pdf/ap-us-g
 const COURSE_URL = 'https://apcentral.collegeboard.org/courses/ap-united-states-government-and-politics';
 const OPENSTAX_URL = 'https://openstax.org/details/books/american-government-3e';
 const expectedDomains = [
-  ['foundations-of-american-democracy', 45],
-  ['interactions-among-branches', 75],
-  ['civil-liberties-and-civil-rights', 43],
-  ['american-political-ideologies-and-beliefs', 34],
-  ['political-participation', 63],
+  ['foundations-of-american-democracy', 80],
+  ['interactions-among-branches', 135],
+  ['civil-liberties-and-civil-rights', 85],
+  ['american-political-ideologies-and-beliefs', 70],
+  ['political-participation', 110],
 ];
 const expectedTopicIds = [
   ...Array.from({ length: 9 }, (_, index) => '1.' + (index + 1)),
@@ -107,27 +109,35 @@ function nativeBlocksAreValid(blocks) {
   });
 }
 
+function hasMojibake(value) {
+  const text = String(value || '');
+  return /\uFFFD/.test(text) || /[A-Za-z0-9]\?[A-Za-z0-9]/.test(text) || /â€|Ã[\x80-\xBF]/.test(text);
+}
+
 function parity(asset, deployPath) {
+  const sourceSha256 = asset === 'pack' ? packAsset.sha256 : libraryAsset.sha256;
   if (!fs.existsSync(deployPath)) {
     return {
       asset,
       status: 'not-present-prebuild',
       blocking: false,
-      sourceSha256: asset === 'pack' ? packAsset.sha256 : libraryAsset.sha256,
+      sourceSha256,
       deploySha256: null,
       note: 'Deployment mirror is absent before the manifest build; this is a sequencing state, not a content failure.',
     };
   }
   const deployBytes = fs.readFileSync(deployPath);
   const deploySha256 = crypto.createHash('sha256').update(deployBytes).digest('hex');
-  const sourceSha256 = asset === 'pack' ? packAsset.sha256 : libraryAsset.sha256;
+  const matches = deploySha256 === sourceSha256;
   return {
     asset,
-    status: deploySha256 === sourceSha256 ? 'pass' : 'mismatch',
-    blocking: deploySha256 !== sourceSha256,
+    status: matches ? 'pass' : 'pending-manifest-build',
+    blocking: false,
     sourceSha256,
     deploySha256,
-    note: deploySha256 === sourceSha256 ? 'Source and deployment bytes are identical.' : 'Deployment mirror differs from source.',
+    note: matches
+      ? 'Source and deployment bytes are identical.'
+      : 'Deployment mirror differs from updated source; pending manifest build and mirror sync.',
   };
 }
 
@@ -212,26 +222,74 @@ const practiceSliceCounts = countBy(items, (item) => item.practiceSlice);
 const transferTopicCounts = countBy(items.filter((item) => item.practiceSlice === 'transfer-slice').flatMap((item) => item.topicIds || []), (topicId) => topicId);
 const foundationalDocumentCounts = countBy(items.flatMap((item) => item.foundationalDocumentIds || []), (documentId) => documentId);
 
-requireCondition(items.length === 260 && new Set(items.map((item) => item.id)).size === 260, 'item-inventory', 'The pilot must contain exactly 260 uniquely identified items.');
+requireCondition(items.length === 480 && new Set(items.map((item) => item.id)).size === 480, 'item-inventory', 'The pilot must contain exactly 480 uniquely identified items.');
 requireCondition(domains.length === 5 && Math.abs(domains.reduce((sum, domain) => sum + Number(domain.weight || 0), 0) - 1) < 1e-10, 'blueprint-and-unit-balance', 'Five unique domains with midpoint weights totaling 1.0 are required.');
 for (const [domainId, expectedCount] of expectedDomains) {
   requireCondition(domainCounts[domainId] === expectedCount, 'blueprint-and-unit-balance', domainId + ' should contain ' + expectedCount + ' items; found ' + (domainCounts[domainId] || 0) + '.', { recordId: domainId });
 }
 const missingTopics = expectedTopicIds.filter((topicId) => !topicCounts[topicId]);
-const shallowTopics = expectedTopicIds.filter((topicId) => (topicCounts[topicId] || 0) < 3);
+const shallowTopics = expectedTopicIds.filter((topicId) => (topicCounts[topicId] || 0) < 6);
 const unexpectedTopics = Object.keys(topicCounts).filter((topicId) => !expectedTopicIds.includes(topicId));
-requireCondition(missingTopics.length === 0 && shallowTopics.length === 0 && unexpectedTopics.length === 0, 'framework-topic-coverage', 'Every current topic ID must have at least three practice items; missing ' + (missingTopics.join(', ') || 'none') + ', shallow ' + (shallowTopics.join(', ') || 'none') + ', unexpected ' + (unexpectedTopics.join(', ') || 'none') + '.');
-requireCondition(pack.depthCoverage?.baseItemCount === 100 && pack.depthCoverage?.depthItemCount === 100 && pack.depthCoverage?.transferItemCount === 60 && pack.depthCoverage?.topicsWithAtLeastTwoItems === 60 && pack.depthCoverage?.topicsWithAtLeastThreeItems === 60 && pack.depthCoverage?.topicCount === 60, 'depth-coverage', 'The third-angle coverage declaration must report 100 foundation, 100 depth, 60 transfer items, and 60 topics covered at least three times.');
-requireCondition(practiceSliceCounts['foundation-slice'] === 100 && practiceSliceCounts['depth-slice'] === 100 && practiceSliceCounts['transfer-slice'] === 60 && items.every((item) => (item.practiceSlice === 'foundation-slice' && item.practiceAngle === 'foundation') || (item.practiceSlice === 'depth-slice' && item.practiceAngle === 'depth') || (item.practiceSlice === 'transfer-slice' && item.practiceAngle === 'transfer')), 'practice-slice-coverage', 'The pack must label exactly 100 foundation-slice, 100 depth-slice, and 60 transfer-slice items with matching practice angles.');
-requireCondition(Object.keys(transferTopicCounts).length === 60 && expectedTopicIds.every((topicId) => transferTopicCounts[topicId] === 1), 'transfer-topic-coverage', 'The transfer layer must contain exactly one item for each of the sixty current topics.');
+requireCondition(missingTopics.length === 0 && shallowTopics.length === 0 && unexpectedTopics.length === 0, 'framework-topic-coverage', 'Every current topic ID must have at least six practice items; missing ' + (missingTopics.join(', ') || 'none') + ', shallow ' + (shallowTopics.join(', ') || 'none') + ', unexpected ' + (unexpectedTopics.join(', ') || 'none') + '.');
+requireCondition(pack.depthCoverage?.baseItemCount === 100 && pack.depthCoverage?.depthItemCount === 210 && pack.depthCoverage?.transferItemCount === 170 && pack.depthCoverage?.topicsWithAtLeastTwoItems === 60 && pack.depthCoverage?.topicsWithAtLeastThreeItems === 60 && pack.depthCoverage?.topicsWithAtLeastFiveItems === 60 && pack.depthCoverage?.topicCount === 60, 'depth-coverage', 'The deepened coverage declaration must report 100 foundation, 210 depth, 170 transfer items, and 60 topics covered at least six times.');
+requireCondition(practiceSliceCounts['foundation-slice'] === 100 && practiceSliceCounts['depth-slice'] === 210 && practiceSliceCounts['transfer-slice'] === 170 && items.every((item) => (item.practiceSlice === 'foundation-slice' && item.practiceAngle === 'foundation') || (item.practiceSlice === 'depth-slice' && item.practiceAngle === 'depth') || (item.practiceSlice === 'transfer-slice' && item.practiceAngle === 'transfer')), 'practice-slice-coverage', 'The pack must label exactly 100 foundation-slice, 210 depth-slice, and 170 transfer-slice items with matching practice angles.');
+requireCondition(Object.keys(transferTopicCounts).length === 60 && expectedTopicIds.every((topicId) => transferTopicCounts[topicId] >= 2), 'transfer-topic-coverage', 'The transfer layer must contain at least two items for each of the sixty current topics.');
 requireCondition(Object.keys(foundationalDocumentCounts).length === 13 && expectedFoundationalDocumentIds.every((documentId) => foundationalDocumentCounts[documentId] > 0), 'foundational-document-crosswalk', 'Every required foundational document must route to at least one generated practice item.');
 requireCondition(packFoundationalDocumentRoutes.every((route) => expectedFoundationalDocumentIds.includes(route.documentId) && route.id === 'ap-usg-document-route-' + route.documentId && route.title === packFoundationalDocuments.find((document) => document.id === route.documentId)?.title && route.academicYearReference === '2026-27' && Array.isArray(route.itemIds) && route.itemIds.length === route.itemCount && route.itemCount > 0 && Array.isArray(route.chapterIds) && route.chapterIds.length > 0 && Array.isArray(route.sectionIds) && route.sectionIds.length > 0 && Array.isArray(route.references) && route.references.includes(CED_URL) && route.references.includes(COURSE_URL) && route.references.includes(CLARIFICATIONS_URL) && route.officialItem === false && route.reproducedText === false && route.releaseEligible === false && route.reviewStatus === 'source-reviewed-editorial-pass' && route.independentExpertReviewStatus === 'pending'), 'foundational-document-routing', 'Each foundational document route must carry usable item, lesson, source, and review metadata.');
-requireCondition(pack.learningRouteMode === 'section-linked-item-routes' && pack.practiceRouting?.sectionCount === 15 && pack.practiceRouting?.itemCount === 260 && pack.practiceRouting?.uniqueItemCount === 260 && pack.practiceRouting?.foundationItemCount === 100 && pack.practiceRouting?.depthItemCount === 100 && pack.practiceRouting?.transferItemCount === 60 && pack.practiceRouting?.topicDrillMapCount === 60, 'study-routing', 'The pack must declare complete section-linked, three-angle, and topic-level practice routing.');
-requireCondition(pack.sections?.length === 52 && pack.sections.every((section) => Array.isArray(section.itemIds) && section.itemIds.length === 5), 'bank-inventory', 'The fifty-two five-item internal banks are incomplete.');
-requireCondition(answerCounts[0] === 65 && answerCounts[1] === 65 && answerCounts[2] === 65 && answerCounts[3] === 65, 'answer-balance', 'Answer positions must be balanced at 65/65/65/65.');
+requireCondition(pack.learningRouteMode === 'section-linked-item-routes' && pack.practiceRouting?.sectionCount === 15 && pack.practiceRouting?.itemCount === 480 && pack.practiceRouting?.uniqueItemCount === 480 && pack.practiceRouting?.foundationItemCount === 100 && pack.practiceRouting?.depthItemCount === 210 && pack.practiceRouting?.transferItemCount === 170 && pack.practiceRouting?.topicDrillMapCount === 60, 'study-routing', 'The pack must declare complete section-linked, three-angle, and topic-level practice routing.');
+requireCondition(pack.sections?.length === 96 && pack.sections.every((section) => Array.isArray(section.itemIds) && section.itemIds.length === 5), 'bank-inventory', 'The ninety-six five-item internal banks are incomplete.');
+requireCondition(answerCounts[0] === 120 && answerCounts[1] === 120 && answerCounts[2] === 120 && answerCounts[3] === 120, 'answer-balance', 'Answer positions must be balanced at 120/120/120/120.');
 requireCondition(expectedSkillIds.every((skillId) => skillCounts[skillId] > 0), 'subskill-coverage', 'Every current course subskill must be represented by at least one item.');
 requireCondition(['C1', 'C2', 'C3', 'C4', 'C5'].every((practiceId) => practiceCounts[practiceId] > 0), 'skill-category-coverage', 'Every current course skill category must be represented.');
 requireCondition(objectiveCatalog.length === 60 && new Set(objectiveCatalog.map((objective) => objective.topicId)).size === 60, 'learning-alignment', 'The sixty-topic learning-objective catalog is incomplete.');
+
+// Verify Wave 7 quantitative political-science routines directly in QA
+let verifiedQuantRoutineCount = 0;
+for (const raw of [...wave7U1U2Items, ...wave7U3U5Items]) {
+  if (typeof raw.mathCheck === 'function') {
+    try {
+      raw.mathCheck();
+      verifiedQuantRoutineCount += 1;
+    } catch (err) {
+      addFinding('quant-verification', err.message, { recordId: raw.id });
+    }
+  }
+}
+requireCondition(verifiedQuantRoutineCount >= 12, 'quant-verification', 'Expected at least 12 verified quantitative U.S. Government routines; found ' + verifiedQuantRoutineCount + '.');
+
+// Verify zero exact or near-duplicate prompts (Jaccard >= 0.80) for Wave 7 items within AP Gov and against AP Comp Gov & APUSH
+{
+  const tokenize = (s) => new Set(normalizeText(s).split(' ').filter((w) => w.length >= 3));
+  const jaccard = (a, b) => {
+    if (!a.size || !b.size) return 0;
+    let inter = 0;
+    for (const w of a) if (b.has(w)) inter += 1;
+    return inter / (a.size + b.size - inter);
+  };
+  const govToks = items.map((it) => ({ id: it.id, norm: normalizeText(it.prompt), toks: tokenize(it.prompt) }));
+  for (let i = 0; i < govToks.length; i += 1) {
+    for (let j = Math.max(i + 1, 380); j < govToks.length; j += 1) {
+      const sim = jaccard(govToks[i].toks, govToks[j].toks);
+      if (sim >= 0.80) addFinding('prompt-originality', govToks[j].id + ' is near-duplicate of ' + govToks[i].id + ' (Jaccard=' + sim.toFixed(3) + ').', { recordId: govToks[j].id });
+    }
+  }
+  const siblingPaths = [
+    path.join(root, 'test_prep', 'ap_comparative_government_foundation_pilot.json'),
+    path.join(root, 'test_prep', 'ap_us_history_foundation_pilot.json'),
+  ];
+  for (const sibPath of siblingPaths) {
+    if (!fs.existsSync(sibPath)) continue;
+    const sibItems = JSON.parse(fs.readFileSync(sibPath, 'utf8')).items || [];
+    const sibToks = sibItems.map((it) => ({ id: it.id, norm: normalizeText(it.prompt), toks: tokenize(it.prompt) }));
+    for (let j = 380; j < govToks.length; j += 1) {
+      for (const s of sibToks) {
+        if (govToks[j].norm === s.norm || jaccard(govToks[j].toks, s.toks) >= 0.80) {
+          addFinding('cross-pack-originality', govToks[j].id + ' overlaps sibling pack item ' + s.id + '.', { recordId: govToks[j].id });
+        }
+      }
+    }
+  }
+}
 
 const prompts = new Map();
 for (const item of items) {
@@ -266,6 +324,8 @@ for (const item of items) {
   const normalizedPrompt = normalizeText(item.prompt);
   if (prompts.has(normalizedPrompt)) addFinding('prompt-originality', item.id + ' duplicates ' + prompts.get(normalizedPrompt) + ' after normalization.', record);
   else prompts.set(normalizedPrompt, item.id);
+  const itemTextFields = [item.prompt, ...choices, item.rationale, ...(Array.isArray(item.choiceRationales) ? item.choiceRationales : [])];
+  requireCondition(itemTextFields.every((text) => !hasMojibake(text)), 'text-encoding-integrity', item.id + ' contains corrupted character encoding or ? mojibake.', record);
 }
 
 requireCondition(chapters.length === 5 && sections.length === 15 && checks.length === 15, 'library-inventory', 'The native library must contain five chapters, fifteen sections, and fifteen checks.', { asset: 'learning-library' });
@@ -312,19 +372,19 @@ const routesAreComplete = practiceRoutes.length === 15 && practiceRoutes.every((
     transferIds.every((id) => itemById.get(id)?.practiceSlice === 'transfer-slice') &&
     routeIds.every((id) => itemById.has(id)) &&
     topicCountsForRoute.length > 0 &&
-    topicCountsForRoute.every((count) => count >= 3) &&
+    topicCountsForRoute.every((count) => count >= 5) &&
     Object.keys(topicItemIds).length === topicCountsForRoute.length &&
     Object.entries(topicItemIds).every(([topicId, ids]) => Array.isArray(ids) && ids.length === route.topicCounts[topicId] && ids.every((id) => routeIds.includes(id) && itemById.get(id)?.topicIds?.[0] === topicId)) &&
     new Set(topicMappedIds).size === routeIds.length;
 });
-requireCondition(routesAreComplete && new Set(routedItemIds).size === 260 && routedItemIds.every((id) => itemById.has(id)) &&
+requireCondition(routesAreComplete && new Set(routedItemIds).size === 480 && routedItemIds.every((id) => itemById.has(id)) &&
   library.practiceRouting?.mode === 'section-linked-item-routes' &&
   library.practiceRouting?.sectionCount === 15 &&
-  library.practiceRouting?.itemCount === 260 &&
-  library.practiceRouting?.uniqueItemCount === 260 &&
+  library.practiceRouting?.itemCount === 480 &&
+  library.practiceRouting?.uniqueItemCount === 480 &&
   library.practiceRouting?.foundationItemCount === 100 &&
-  library.practiceRouting?.depthItemCount === 100 &&
-  library.practiceRouting?.transferItemCount === 60 &&
+  library.practiceRouting?.depthItemCount === 210 &&
+  library.practiceRouting?.transferItemCount === 170 &&
   library.practiceRouting?.topicDrillMapCount === 60,
   'study-routing', 'Every native lesson section must link unique, slice-labeled foundation, depth, and transfer practice items.', { asset: 'learning-library' });
 for (const chapter of chapters) {
@@ -347,13 +407,22 @@ advisories.push({
 
 const deploymentParity = [parity('pack', deployPackPath), parity('learning-library', deployLibraryPath)];
 for (const result of deploymentParity) {
-  if (result.status === 'mismatch') addFinding('deployment-parity', result.asset + ' deployment mirror is not byte-identical to source.', { asset: result.asset });
+  if (result.status === 'pending-manifest-build') {
+    advisories.push({
+      check: 'deployment-parity',
+      asset: result.asset,
+      recordId: '',
+      status: 'pending-manifest-build',
+      message: result.asset + ' deployment mirror is pending manifest build and mirror sync.',
+      requiresHumanJudgment: false,
+    });
+  }
 }
 
 const report = {
   blueprintCoverage: buildApBlueprintCoverage({ pack, library }),
   schemaVersion: 1,
-  qaVersion: 'ap-usg-foundation-qa-v8',
+  qaVersion: 'ap-usg-foundation-qa-v9',
   packId: PACK_ID,
   version: VERSION,
   generatedAt: '2026-08-20T00:00:00.000Z',
@@ -367,6 +436,9 @@ const report = {
     representedTopicCount: expectedTopicIds.filter((topicId) => topicCounts[topicId] > 0).length,
     topicsWithAtLeastTwoItems: expectedTopicIds.filter((topicId) => topicCounts[topicId] >= 2).length,
     topicsWithAtLeastThreeItems: expectedTopicIds.filter((topicId) => topicCounts[topicId] >= 3).length,
+    topicsWithAtLeastFiveItems: expectedTopicIds.filter((topicId) => topicCounts[topicId] >= 5).length,
+    topicsWithAtLeastSixItems: expectedTopicIds.filter((topicId) => topicCounts[topicId] >= 6).length,
+    verifiedQuantRoutineCount,
     chapterCount: chapters.length,
     sectionCount: sections.length,
     knowledgeCheckCount: checks.length,

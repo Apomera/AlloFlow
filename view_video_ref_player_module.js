@@ -93,6 +93,14 @@ function videoRefBuildDescriptionsVtt(descriptions) {
   });
   return cues.length ? 'WEBVTT\n\n' + cues.join('\n\n') + '\n' : '';
 }
+function _ensureVideoRefPlayerA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-video-ref-player-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-video-ref-player-a11y-css';
+  style.textContent = ['[data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }', '[data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) { [data-video-ref-player="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-video-ref-player="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { [data-video-ref-player="true"], [data-video-ref-player="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
+  document.head.appendChild(style);
+}
 function VideoRefPlayerOverlay({
   item,
   onClose,
@@ -142,6 +150,7 @@ function VideoRefPlayerOverlay({
     revokeObjectUrls(previous);
   };
   React.useEffect(() => {
+    _ensureVideoRefPlayerA11yCss();
     const dialog = rootRef.current;
     if (!dialog || typeof document === 'undefined') return undefined;
     const previousFocus = document.activeElement;
@@ -222,12 +231,13 @@ function VideoRefPlayerOverlay({
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(dialog))) return;
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
       if (!focusable.length) {
@@ -538,6 +548,7 @@ function VideoRefPlayerOverlay({
   })();
   const safeTitle = String(ref.title || item && item.title || 'Teacher video');
   return /*#__PURE__*/React.createElement("div", {
+    "data-video-ref-player": "true",
     className: "fixed inset-0 z-[210] flex items-center justify-center p-4",
     style: {
       background: 'rgba(15,23,42,0.72)'
@@ -678,8 +689,16 @@ function VideoRefPlayerOverlay({
     }
   }, /*#__PURE__*/React.createElement("p", {
     className: "mb-2"
-  }, busy ? tr('video_ref.attach_busy') || 'Opening the file…' : tr('video_ref.attach_hint') || 'Have the downloaded file? Drop the .webm/.mp4 or .allopack here to play it on this device — nothing is uploaded.'), /*#__PURE__*/React.createElement("label", {
-    className: "inline-flex items-center min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, busy ? tr('video_ref.attach_busy') || 'Opening the file…' : tr('video_ref.attach_hint') || 'Have the downloaded file? Drop the .webm/.mp4 or .allopack here to play it on this device — nothing is uploaded.'), /*#__PURE__*/React.createElement("span", {
+    className: "inline-flex items-center min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+    onClick: event => {
+      const input = event.currentTarget.querySelector('input[type="file"]');
+      if (input && event.target !== input) {
+        try {
+          input.click();
+        } catch (_) {}
+      }
+    }
   }, tr('video_ref.attach_btn') || 'Choose file…', /*#__PURE__*/React.createElement("input", {
     type: "file",
     accept: "video/*,.webm,.mp4,.mov,.m4v,.mkv,.allopack",

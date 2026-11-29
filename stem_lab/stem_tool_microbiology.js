@@ -5406,7 +5406,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   STEPS.map(function(s) {
                     var active = step === s.id;
-                    return h('button', { key: s.id,
+                    return h('button', { type: 'button', key: s.id,
                       onClick: function() { upd({ crisprStep: s.id }); },
                       style: { padding: '6px 12px', borderRadius: 8, background: active ? 'rgba(16,185,129,0.25)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), color: active ? '#6ee7b7' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                     }, s.name);
@@ -5418,7 +5418,7 @@
                     h('div', { style: { fontSize: 12, fontWeight: 800, color: microAccentText('#6ee7b7'), marginBottom: 2 } }, __alloT('stem.microbiology.interactive_crispr_gene_editor', '🔬 Interactive CRISPR Gene Editor')),
                     h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.4 } }, __alloT('stem.microbiology.ready_to_perform_a_real_gene_edit_use_', 'Ready to perform a real gene edit? Use the full molecular editor in our DNA Lab to scan, find target PAM sites, and apply precise cuts and repairs.'))
                   ),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() {
                       if (ctx.setStemLabTool) {
                         ctx.setStemLabTool('dnaLab');
@@ -5493,7 +5493,7 @@
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 8, marginBottom: 14 } },
             BACTERIA.map(function(b) {
               var active = d.selectedBacterium === b.id;
-              return h('button', { key: b.id,
+              return h('button', { type: 'button', key: b.id,
                 onClick: function() { upd({ selectedBacterium: b.id }); },
                 'aria-label': b.name,
                 style: { padding: 10, borderRadius: 8, textAlign: 'left', background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), cursor: 'pointer', color: 'var(--allo-stem-text, #e2e8f0)' }
@@ -5584,7 +5584,7 @@
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8, marginBottom: 14 } },
             VIRUSES.map(function(v) {
               var active = d.selectedVirus === v.id;
-              return h('button', { key: v.id,
+              return h('button', { type: 'button', key: v.id,
                 onClick: function() { upd({ selectedVirus: v.id }); },
                 style: { padding: 10, borderRadius: 8, textAlign: 'left', background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), cursor: 'pointer', color: 'var(--allo-stem-text, #e2e8f0)' }
               },
@@ -5623,7 +5623,7 @@
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                 TRANSMISSION.map(function(t) {
                   var active = (d.selectedTransmission || 'airborne') === t.id;
-                  return h('button', { key: t.id,
+                  return h('button', { type: 'button', key: t.id,
                     onClick: function() { upd({ selectedTransmission: t.id }); },
                     style: { padding: '8px 12px', borderRadius: 8, background: active ? t.color + '33' : '#1e293b', border: '1px solid ' + (active ? t.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                   }, t.icon + ' ' + t.name);
@@ -5698,7 +5698,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   PRION_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedPrion: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#10b981' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #10b981' : '1px solid #334155' }
@@ -5742,7 +5742,7 @@
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 8, marginBottom: 14 } },
             FUNGI.map(function(f) {
               var active = (d.selectedFungus || FUNGI[0].id) === f.id;
-              return h('button', { key: f.id,
+              return h('button', { type: 'button', key: f.id,
                 onClick: function() { upd({ selectedFungus: f.id }); },
                 'aria-label': f.name,
                 style: { padding: 10, borderRadius: 8, textAlign: 'left', background: active ? 'rgba(168,85,247,0.20)' : '#1e293b', border: '1px solid ' + (active ? '#a855f7' : '#334155'), cursor: 'pointer', color: 'var(--allo-stem-text, #e2e8f0)' }
@@ -5817,7 +5817,7 @@
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
               FUNGI_TOPICS.map(function(t) {
                 var on = t.id === sel;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   onClick: function() { upd({ selectedFungalE: t.id }); },
                   style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#7e22ce' : '#1e293b', color: on ? '#ffffff' : '#e2e8f0', border: on ? '2px solid #a855f7' : '1px solid #334155' }
@@ -5854,7 +5854,7 @@
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 8, marginBottom: 14 } },
             PROTISTS.map(function(p) {
               var active = (d.selectedProtist || PROTISTS[0].id) === p.id;
-              return h('button', { key: p.id,
+              return h('button', { type: 'button', key: p.id,
                 onClick: function() { upd({ selectedProtist: p.id }); },
                 'aria-label': p.name,
                 style: { padding: 10, borderRadius: 8, textAlign: 'left', background: active ? 'rgba(14,165,233,0.20)' : '#1e293b', border: '1px solid ' + (active ? '#0ea5e9' : '#334155'), cursor: 'pointer', color: 'var(--allo-stem-text, #e2e8f0)' }
@@ -5898,7 +5898,7 @@
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 8, marginBottom: 14 } },
             ARCHAEA.map(function(a) {
               var active = (d.selectedArchaeon || ARCHAEA[0].id) === a.id;
-              return h('button', { key: a.id,
+              return h('button', { type: 'button', key: a.id,
                 onClick: function() { upd({ selectedArchaeon: a.id }); },
                 'aria-label': a.name,
                 style: { padding: 10, borderRadius: 8, textAlign: 'left', background: active ? 'rgba(239,68,68,0.20)' : '#1e293b', border: '1px solid ' + (active ? '#ef4444' : '#334155'), cursor: 'pointer', color: 'var(--allo-stem-text, #e2e8f0)' }
@@ -5973,7 +5973,7 @@
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
               EXT.map(function(t) {
                 var on = t.id === sel;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   onClick: function() { upd({ selectedExtremo: t.id }); },
                   style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#4f46e5' : '#1e293b', color: on ? '#ffffff' : '#e2e8f0', border: on ? '2px solid #6366f1' : '1px solid #334155' }
@@ -6108,7 +6108,7 @@
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
               DX.map(function(t) {
                 var on = t.id === sel;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   onClick: function() { upd({ selectedDx: t.id }); },
                   style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#10b981' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #10b981' : '1px solid #334155' }
@@ -6189,7 +6189,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   MECHS.map(function(m) {
                     var active = (d.selectedHGT || MECHS[0].id) === m.id;
-                    return h('button', { key: m.id,
+                    return h('button', { type: 'button', key: m.id,
                       onClick: function() { upd({ selectedHGT: m.id }); },
                       style: { padding: '8px 14px', borderRadius: 8, background: active ? m.color + '33' : '#1e293b', border: '1px solid ' + (active ? m.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                     }, m.name);
@@ -6393,7 +6393,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   ABX.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedAbx: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#6ee7b7' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #6ee7b7' : '1px solid #334155' }
@@ -6471,7 +6471,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   SURV_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedSurv: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#0ea5e9' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #0ea5e9' : '1px solid #334155' }
@@ -6539,7 +6539,7 @@
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 } },
             MICROBIOME.map(function(m) {
               var active = d.selectedMicrobiome === m.id;
-              return h('button', { key: m.id,
+              return h('button', { type: 'button', key: m.id,
                 onClick: function() { upd({ selectedMicrobiome: m.id }); },
                 style: { padding: '6px 12px', borderRadius: 8, background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), color: active ? '#6ee7b7' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
               }, m.name);
@@ -6572,7 +6572,7 @@
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                 STAGES.map(function(s) {
                   var active = (d.selectedLifeStage || STAGES[0].id) === s.id;
-                  return h('button', { key: s.id,
+                  return h('button', { type: 'button', key: s.id,
                     onClick: function() { upd({ selectedLifeStage: s.id }); },
                     style: { padding: '8px 12px', borderRadius: 8, background: active ? s.color + '33' : '#1e293b', border: '1px solid ' + (active ? s.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                   },
@@ -6653,7 +6653,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   VIROME_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedVirome: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#7c3aed' : '#1e293b', color: on ? '#ffffff' : '#e2e8f0', border: on ? '2px solid #8b5cf6' : '1px solid #334155' }
@@ -6718,7 +6718,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   GBA_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedGBA: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#06b6d4' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #06b6d4' : '1px solid #334155' }
@@ -6796,7 +6796,7 @@
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                 APPS.map(function(a) {
                   var active = (d.selectedBiotechApp || APPS[0].id) === a.id;
-                  return h('button', { key: a.id,
+                  return h('button', { type: 'button', key: a.id,
                     onClick: function() { upd({ selectedBiotechApp: a.id }); },
                     style: { padding: '8px 12px', borderRadius: 8, background: active ? a.color + '33' : '#1e293b', border: '1px solid ' + (active ? a.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                   }, a.name);
@@ -6884,7 +6884,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   CANCER_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedCancer: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#f43f5e' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #f43f5e' : '1px solid #334155' }
@@ -6957,7 +6957,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   SB_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedSynBio: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#a7f3d0' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #a7f3d0' : '1px solid #334155' }
@@ -7026,7 +7026,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   AI_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedAI: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#7c3aed' : '#1e293b', color: on ? '#ffffff' : '#e2e8f0', border: on ? '2px solid #8b5cf6' : '1px solid #334155' }
@@ -7101,7 +7101,7 @@
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                 STEPS.map(function(s) {
                   var active = (d.selectedNStep || STEPS[0].id) === s.id;
-                  return h('button', { key: s.id,
+                  return h('button', { type: 'button', key: s.id,
                     onClick: function() { upd({ selectedNStep: s.id }); },
                     style: { padding: '8px 14px', borderRadius: 8, background: active ? s.color + '33' : '#1e293b', border: '1px solid ' + (active ? s.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                   }, s.name);
@@ -7215,7 +7215,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   CC_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedClimate: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#22c55e' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #22c55e' : '1px solid #334155' }
@@ -7529,7 +7529,7 @@
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
               TOPICS.map(function(t) {
                 var active = topic === t.id;
-                return h('button', { key: t.id,
+                return h('button', { type: 'button', key: t.id,
                   onClick: function() { upd({ immuneTopic: t.id }); },
                   style: { padding: '6px 12px', borderRadius: 8, background: active ? 'rgba(16,185,129,0.25)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), color: active ? '#6ee7b7' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                 }, t.name);
@@ -7605,7 +7605,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   STEPS.map(function(s) {
                     var active = (d.selectedCarTStep || STEPS[0].id) === s.id;
-                    return h('button', { key: s.id,
+                    return h('button', { type: 'button', key: s.id,
                       onClick: function() { upd({ selectedCarTStep: s.id }); },
                       style: { padding: '8px 12px', borderRadius: 8, background: active ? s.color + '33' : '#1e293b', border: '1px solid ' + (active ? s.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                     }, s.name);
@@ -7683,7 +7683,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   HSENS.map(function(t, i) {
                     var active = ('h' + i) === d.selectedHsens || (selIdx === i && !d.selectedHsens && i === 0);
-                    return h('button', { key: i,
+                    return h('button', { type: 'button', key: i,
                       onClick: function() { upd({ selectedHsens: 'h' + i }); },
                       style: { padding: '8px 12px', borderRadius: 8, background: active ? t.color + '33' : '#1e293b', border: '1px solid ' + (active ? t.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer', maxWidth: 230, textAlign: 'left' } },
                       t.type
@@ -7856,7 +7856,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   MAB_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedMab: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#0ea5e9' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #0ea5e9' : '1px solid #334155' }
@@ -7925,7 +7925,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   MRNA_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedMrna: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#ec4899' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #ec4899' : '1px solid #334155' }
@@ -7994,7 +7994,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   HH_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedHH: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#06b6d4' : '#1e293b', color: on ? '#0f172a' : '#e2e8f0', border: on ? '2px solid #06b6d4' : '1px solid #334155' }
@@ -8029,7 +8029,7 @@
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 8, marginBottom: 14 } },
             FERMENTS.map(function(f) {
               var active = d.selectedFerment === f.id;
-              return h('button', { key: f.id,
+              return h('button', { type: 'button', key: f.id,
                 onClick: function() { upd({ selectedFerment: f.id }); },
                 style: { padding: 10, borderRadius: 8, textAlign: 'left', background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), cursor: 'pointer', color: 'var(--allo-stem-text, #e2e8f0)' }
               },
@@ -8063,7 +8063,7 @@
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 } },
             CASES.map(function(c) {
               var active = d.selectedCase === c.id;
-              return h('button', { key: c.id,
+              return h('button', { type: 'button', key: c.id,
                 onClick: function() { upd({ selectedCase: c.id }); },
                 style: { padding: '8px 12px', borderRadius: 8, background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), color: active ? '#6ee7b7' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer', textAlign: 'left' }
               },
@@ -8110,7 +8110,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   PILLARS.map(function(p) {
                     var active = (d.selectedOneHealth || PILLARS[0].id) === p.id;
-                    return h('button', { key: p.id,
+                    return h('button', { type: 'button', key: p.id,
                       onClick: function() { upd({ selectedOneHealth: p.id }); },
                       style: { padding: '8px 14px', borderRadius: 8, background: active ? p.color + '33' : '#1e293b', border: '1px solid ' + (active ? p.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                     }, p.name);
@@ -8194,7 +8194,7 @@
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                   FOR_TOPICS.map(function(t) {
                     var on = t.id === sel;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       onClick: function() { upd({ selectedForensics: t.id }); },
                       style: { padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', background: on ? '#dc2626' : '#1e293b', color: on ? '#ffffff' : '#e2e8f0', border: on ? '2px solid #dc2626' : '1px solid #334155' }

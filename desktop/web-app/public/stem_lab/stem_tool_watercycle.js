@@ -7035,9 +7035,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   h('h3', { id: 'watercycle-deep-dive-title-' + def.id, style: { margin: '2px 0 0', color: isDark ? '#fff' : '#0f172a', fontSize: 20 } }, def.name),
                   h('div', { style: { color: wcIdentityInk(def.color, isDark), fontSize: 13, marginTop: 4, fontStyle: 'italic' } }, def.role)
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: closeStewardDeepDive,
-                  className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                  className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                   style: {
                     background: isDark ? 'rgba(15,23,42,0.6)' : '#e2e8f0',
                     border: isDark ? '1px solid #334155' : '1px solid #cbd5e1',
@@ -7276,14 +7276,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 h('span', { style: { fontSize: 20 } }, '🔍'),
                 h('strong', { style: { color: isDark ? '#38bdf8' : '#0369a1', fontSize: 14 } }, t('stem.watercycle.ai_watershed_reading_2', 'AI Watershed Reading')),
                 h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 6 } },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: readWatershed,
-                    className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                    className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                     style: { background: 'transparent', border: isDark ? '1px solid #38bdf8' : '1px solid #0369a1', color: isDark ? '#38bdf8' : '#0369a1', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }
                   }, t('stem.watercycle.re_read', '↻ Re-read')),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: dismissStewardAIRead,
-                    className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                    className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                     style: { background: 'transparent', border: isDark ? '1px solid #475569' : '1px solid #cbd5e1', color: isDark ? '#cbd5e1' : '#475569', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }
                   }, '✕')
                 )
@@ -7485,9 +7485,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               return h('div', { className: 'wc-steward-campaign wc-steward-setup max-w-3xl mx-auto space-y-4 ' + (isDark ? 'text-slate-100' : 'text-slate-800') },
                 stewardDeepDive,
                 h('div', { className: 'wc-steward-campaign-heading', style: { display: 'flex', alignItems: 'center', gap: 8 } },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { switchMode('explorer'); },
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
+                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
                   }, t('stem.watercycle.water_cycle_explorer', '← Water Cycle Explorer')),
                   h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, t('stem.watercycle.watershed_steward_maine_campaign', '💧 Watershed Steward: Maine campaign'))
                 ),
@@ -7539,10 +7539,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       ),
                       h('div', { style: { fontSize: 11, color: isDark ? '#94a3b8' : '#64748b', marginBottom: 4 } }, c.role),
                       h('div', { style: { fontSize: 12, color: isDark ? '#cbd5e1' : '#475569', lineHeight: 1.5, marginBottom: 8 } }, c.desc), // already localized via wcWatershedCopy; the old computed key '<id>_desc' was registered with the pre-audit text and overrode it
-                      c.deepDive ? h('button', {
+                      c.deepDive ? h('button', { type: 'button',
                         onClick: function() { openStewardDeepDive(c.id); },
                         'aria-label': 'Open deep-dive for ' + c.name,
-                        className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                        className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                         style: {
                           width: '100%',
                           padding: '6px 10px',
@@ -7574,11 +7574,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     Object.keys(STEWARD_DIFFICULTIES).map(function(dkey) {
                       var df = STEWARD_DIFFICULTIES[dkey];
                       var picked = (steward.difficulty || 'coordinator') === dkey;
-                      return h('button', {
+                      return h('button', { type: 'button',
                         key: dkey,
                         onClick: function() { setSteward({ difficulty: dkey }); },
                         'aria-pressed': picked,
-                        className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                        className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                         style: {
                           background: picked
                             ? (isDark ? 'rgba(14,165,233,0.20)' : 'rgba(14,165,233,0.15)')
@@ -7600,9 +7600,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   )
                 ),
 
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { startStewardCampaign(); },
-                  className: "wc-steward-cta focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                  className: "wc-steward-cta focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                   style: {
                     width: '100%',
                     padding: '14px 20px',
@@ -7641,9 +7641,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               return h('div', { className: 'max-w-3xl mx-auto space-y-3 ' + (isDark ? 'text-slate-100' : 'text-slate-800') },
                 stewardDeepDive,
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { switchMode('explorer'); },
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
+                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
                   }, t('stem.watercycle.water_cycle_explorer_2', '← Water Cycle Explorer')),
                   h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, t('stem.watercycle.watershed_steward_debrief', '💧 Watershed Steward: Debrief'))
                 ),
@@ -7686,10 +7686,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     },
                       h('div', { style: { fontWeight: 700, color: wcIdentityInk(def.color, isDark), marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 } },
                         h('span', null, def.icon + ' ' + def.name + (targetsHit ? ' ✓' : '')),
-                        def.deepDive ? h('button', {
+                        def.deepDive ? h('button', { type: 'button',
                           onClick: function() { openStewardDeepDive(c.id); },
                           'aria-label': __alloT('stem.watercycle.a11y_deep_dive', 'Deep-dive'),
-                          className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                          className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                           style: { marginLeft: 'auto', background: 'transparent', border: '1px solid ' + def.color + '66', color: def.color, cursor: 'pointer', borderRadius: 6, padding: '0 6px', fontSize: 11 }
                         }, '📚') : null
                       ),
@@ -7745,13 +7745,13 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   h('strong', { style: { color: isDark ? '#38bdf8' : '#0369a1' } }, t('stem.watercycle.connectivity_boosts', 'Connectivity boosts: ')), (steward.connectivityBoosts || 0)
                 ),
                 h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: resetSteward,
-                    className: "px-4 py-2 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-slate-800 text-slate-200 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors bg-slate-200 text-slate-800 hover:bg-slate-300 active:scale-[0.97]")
+                    className: "px-4 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-slate-800 text-slate-200 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-slate-200 text-slate-800 hover:bg-slate-300 active:scale-[0.97]")
                   }, t('stem.watercycle.new_campaign', '↻ New campaign')),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { startStewardCampaign({ seed: steward.seed, difficulty: steward.difficulty }); },
-                    className: "px-4 py-2 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-sky-950/60 text-sky-400 border border-sky-900/50 hover:bg-sky-900/40 active:scale-[0.97]" : "transition-colors bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
+                    className: "px-4 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-sky-950/60 text-sky-400 border border-sky-900/50 hover:bg-sky-900/40 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
                   }, t('stem.watercycle.replay_same_conditions', '🔁 Replay same conditions'))
                 ),
                 h('div', { style: { padding: 8, background: isDark ? 'rgba(15,23,42,0.6)' : '#f8fafc', border: isDark ? '1px solid #334155' : '1px solid #cbd5e1', borderRadius: 8, fontSize: 11.5, color: isDark ? '#cbd5e1' : '#334155', fontFamily: 'ui-monospace, monospace' } },
@@ -7768,9 +7768,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               return h('div', { className: 'max-w-3xl mx-auto space-y-3 ' + (isDark ? 'text-slate-100' : 'text-slate-800') },
                 stewardDeepDive,
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { switchMode('explorer'); },
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
+                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
                   }, t('stem.watercycle.water_cycle_explorer_3', '← Water Cycle Explorer')),
                   h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, '💧 Year ' + steward.year + ' review')
                 ),
@@ -7876,9 +7876,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   })
                 ),
 
-                h('button', {
+                h('button', { type: 'button',
                   onClick: advanceFromStewardReview,
-                  className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                  className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                   style: { width: '100%', padding: '12px 20px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, ' + T_BLUE + ' 0%, #0369a1 100%)', color: '#fff', fontWeight: 700, fontSize: 14 }
                 },
                   steward.year >= steward.maxYears ? 'See final outcome →' : 'Begin Year ' + (steward.year + 1) + ' →')
@@ -7890,9 +7890,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             return h('div', { className: 'wc-steward-campaign wc-steward-year max-w-3xl mx-auto space-y-3 ' + (isDark ? 'text-slate-100' : 'text-slate-800') },
               stewardDeepDive,
               h('div', { className: 'wc-steward-campaign-heading', style: { display: 'flex', alignItems: 'center', gap: 8 } },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { switchMode('explorer'); },
-                  className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
+                  className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
                 }, t('stem.watercycle.water_cycle_explorer_4', '← Water Cycle Explorer')),
                 h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, '💧 Watershed Steward · Year ' + steward.year)
               ),
@@ -7921,10 +7921,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   h('span', { style: { color: isDark ? '#fde68a' : '#854d0e' } }, coachingTip.priority),
                   h('div', { style: { marginTop: 4, color: isDark ? '#cbd5e1' : '#475569' } }, coachingTip.text)
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { setSteward({ firstTipDismissed: true }); },
                   'aria-label': t('stem.watercycle.dismiss_tip', 'Dismiss tip'),
-                  className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                  className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                   style: { background: 'transparent', border: 'none', color: isDark ? '#a855f7' : '#7e22ce', cursor: 'pointer', fontSize: 16, padding: 0, marginLeft: 6 }
                 }, '✕')
               ) : null,
@@ -7960,12 +7960,12 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   h('div', { style: { fontSize: 20, fontWeight: 800, color: '#a855f7' } }, steward.connectivityBoosts || 0)
                 ),
                 h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
-                  callGemini ? h('button', {
+                  callGemini ? h('button', { type: 'button',
                     onClick: readWatershed,
                     disabled: steward.aiReadLoading,
                     'aria-label': t('stem.watercycle.ask_ai_watershed_educator_to_read_your', 'Ask AI watershed educator to read your watershed data'),
                     "data-tooltip": t('stem.watercycle.ai_watershed_science_educator_reads_yo', 'AI watershed-science educator reads your current state'),
-                    className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                    className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                     style: {
                       padding: '8px 12px',
                       borderRadius: 10,
@@ -7978,10 +7978,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       opacity: steward.aiReadLoading ? 0.6 : 1
                     }
                   }, steward.aiReadLoading ? '⏳ Reading...' : '🔍 Read the watershed (AI)') : null,
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: endStewardYear,
                     'aria-label': t('stem.watercycle.end_this_year', 'End this year'),
-                    className: "wc-steward-end-year focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all font-bold rounded-lg",
+                    className: "wc-steward-end-year focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none font-bold rounded-lg",
                     style: { padding: '10px 16px', border: 'none', cursor: 'pointer', background: '#dc2626', color: '#fff', fontSize: 13 }
                   }, t('stem.watercycle.end_year', 'End Year →'))
                 )
@@ -8018,11 +8018,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                         h('div', { style: { fontWeight: 700, color: wcIdentityInk(def.color, isDark), fontSize: 14 } }, def.name),
                         h('div', { style: { fontSize: 11, color: isDark ? '#94a3b8' : '#64748b' } }, def.role)
                       ),
-                      def.deepDive ? h('button', {
+                      def.deepDive ? h('button', { type: 'button',
                         onClick: function() { openStewardDeepDive(c.id); },
                         'aria-label': 'Deep-dive for ' + def.name,
                         "data-tooltip": t('stem.watercycle.watershed_deep_dive_3', 'Watershed deep-dive'),
-                        className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                        className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                         style: {
                           background: 'transparent',
                           border: '1px solid ' + def.color + (isDark ? '88' : '55'),
@@ -8059,14 +8059,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4 } },
                       applicable.filter(function(t) { return t.appliesTo !== 'any'; }).map(function(t) {
                         var disabled = steward.hoursLeft < t.hours;
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: t.id,
                           id: 'wc-steward-action-' + t.id + '-' + c.id,
                           'aria-label': __alloT('stem.watercycle.steward_decision_preview_place', 'Preview {action} for {place}, {hours} hours').replace('{action}', t.name).replace('{place}', def.name).replace('{hours}', t.hours),
                           onClick: function() { openStewardDecision(t.id, c.id); },
                           disabled: disabled,
                           "data-tooltip": t.desc,
-                          className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                          className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                           style: {
                             padding: '8px 10px', minHeight: 42,
                             fontSize: 11,
@@ -8101,14 +8101,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
                   STEWARD_TECHNIQUES.filter(function(t) { return t.appliesTo === 'any'; }).map(function(t) {
                     var disabled = steward.hoursLeft < t.hours;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: t.id,
                       id: 'wc-steward-action-' + t.id + '-all',
                       'aria-label': __alloT('stem.watercycle.steward_decision_preview_all', 'Preview {action} watershed-wide, {hours} hours').replace('{action}', t.name).replace('{hours}', t.hours),
                       onClick: function() { openStewardDecision(t.id, null); },
                       disabled: disabled,
                       "data-tooltip": t.desc,
-                      className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all",
+                      className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                       style: {
                         padding: '8px 10px', minHeight: 42,
                         fontSize: 12,
@@ -38463,7 +38463,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             syncWcWalkthroughStage(startIndex);
             requestAnimationFrame(function() {
               var guide = document.querySelector('.wc-walkthrough-strip');
-              if (guide) guide.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              if (guide) guide.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
             });
           }
           function openWcClimateControls(inputKey) {
@@ -38504,7 +38504,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             }
             requestAnimationFrame(function() {
               var canvasShell = document.querySelector('[data-watercycle-canvas-shell]');
-              if (canvasShell) canvasShell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              if (canvasShell) canvasShell.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
             });
             if (typeof announceToSR === 'function') announceToSR(__alloT('stem.watercycle.sr_water_cycle_animation_playing_watch_water_move_be', 'Water cycle animation playing. Watch water move between ocean, air, land, and plants.'));
           }
@@ -38657,9 +38657,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             React.createElement("div", { className: "wc-explorer-header wc-studio-deck mb-3" },
               React.createElement("div", { className: "wc-studio-toprow" },
-                React.createElement("button", { 
+                React.createElement("button", { type: 'button', 
                   onClick: () => setStemLabTool(null), 
-                  className: "wc-watercycle-back min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]" + (isHeaderSurfaceDark ? " is-contrast" : ""),
+                  className: "wc-watercycle-back min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]" + (isHeaderSurfaceDark ? " is-contrast" : ""),
                   'aria-label': t('stem.watercycle.back_to_tools', 'Back to tools') 
                 }, React.createElement(ArrowLeft, { size: 18 })),
 
@@ -39318,7 +39318,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             React.createElement("div", { className: "flex items-center gap-1.5 mb-3 flex-wrap" },
               React.createElement("span", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mr-1", style: { color: isHeaderSurfaceDark ? "#ffffff" : "#334155" } }, t('stem.watercycle.grade', "\uD83C\uDF93 Grade:")),
               GRADE_BANDS.map(function(gb) {
-                return React.createElement("button", {
+                return React.createElement("button", { type: 'button',
                   key: gb,
                   "aria-pressed": gradeBand === gb,
                   "aria-label": "Set grade band " + gb + (gradeBand === gb ? " (selected)" : ""),
@@ -39326,7 +39326,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     upd('wcGradeOverride', gb);
                     addToast('\uD83C\uDF93 Grade set to ' + gb + ' - content complexity updated!', 'success');
                   },
-                  className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (gradeBand === gb ? 'bg-indigo-600 text-white shadow-md' : (isHeaderSurfaceDark ? 'transition-colors bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700/60 active:scale-[0.97]' : 'transition-colors bg-slate-100 text-slate-700 hover:bg-indigo-50 border border-slate-400 active:scale-[0.97]'))
+                  className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (gradeBand === gb ? 'bg-indigo-600 text-white shadow-md' : (isHeaderSurfaceDark ? 'transition-colors motion-reduce:transition-none bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700/60 active:scale-[0.97]' : 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-700 hover:bg-indigo-50 border border-slate-400 active:scale-[0.97]'))
                 }, (gradeBand === gb ? "✓ " : "") + gb);
               }),
               React.createElement("span", {
@@ -39448,7 +39448,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 style: { boxShadow: "inset 0 1px 2px rgba(0,0,0,0.1)" }
               },
                 React.createElement("div", {
-                  className: "bg-gradient-to-r from-sky-400 to-indigo-500 h-2.5 rounded-full transition-all duration-500",
+                  className: "bg-gradient-to-r from-sky-400 to-indigo-500 h-2.5 rounded-full transition-all motion-reduce:transition-none duration-500",
                   style: { width: Math.min(100, ((Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length / WATER_CYCLE_CHALLENGES.length) * 100) + "%", boxShadow: isDark ? "0 0 8px rgba(14,165,233,0.5)" : "0 0 8px rgba(14,165,233,0.3)" }
                 })
               ),
@@ -39457,7 +39457,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   var done = (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).indexOf(ch.id) !== -1;
                   return React.createElement("div", {
                     key: ch.id, "data-tooltip": ch.name + ": " + ch.desc + " (" + ch.rp + " RP)", "aria-label": ch.name + (done ? " completed" : " not yet completed") + ". Goal: " + ch.desc + ". Reward: " + ch.rp + " research points.", role: "listitem",
-                    className: "wc-challenge-item text-center cursor-default transition-all " + (done ? "is-complete drop-shadow-md" : "is-open opacity-25 grayscale"),
+                    className: "wc-challenge-item text-center cursor-default transition-all motion-reduce:transition-none " + (done ? "is-complete drop-shadow-md" : "is-open opacity-25 grayscale"),
                     style: { fontSize: "18px" }
                   },
                     React.createElement("span", { className: "wc-challenge-status", "aria-hidden": "true" }, done ? "\u2713" : "\u25CB"),
@@ -39651,7 +39651,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 var isViewed = !!(d.stagesViewed && d.stagesViewed[stage.id]);
                 var isCausalStage = wcCausalStageIds.indexOf(stage.id) >= 0;
                 var shortcut = (stageIdx + 1).toString();
-                return React.createElement("button", {
+                return React.createElement("button", { type: 'button',
                   "aria-label": "Stage " + shortcut + ": " + stage.label + (isActive ? " (selected)" : "") + (isViewed ? " (visited)" : " (not yet visited)") + (isCausalStage ? " (affected by current scenario)" : ""),
                   "aria-pressed": isActive,
                   key: stage.id,
@@ -39668,7 +39668,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       }, { debounce: 500 });
                     }
                   },
-                  className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isActive ? 'shadow-md' : 'border hover:opacity-80') + (isCausalStage ? ' wc-stage-causal' : ''),
+                  className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none inline-flex items-center gap-1.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isActive ? 'shadow-md' : 'border hover:opacity-80') + (isCausalStage ? ' wc-stage-causal' : ''),
                   style: { backgroundColor: isActive ? stage.color : (isDark ? stage.color + '25' : stage.color + '15'), borderColor: stage.color, color: isActive ? _wcInk : _wcChipInk }
                 },
                   React.createElement("span", { className: "inline-flex items-center justify-center w-4 h-4 rounded text-[0.625rem] font-bold " + (isActive ? "bg-white/25 text-white" : "bg-white/60"), "aria-hidden": "true" }, shortcut),
@@ -40610,7 +40610,7 @@ React.createElement("div", {
                   React.createElement("span", { className: "px-2 py-0.5 text-[0.6875rem] font-bold rounded-full " + (isDark ? "bg-cyan-950/50 text-cyan-300 border border-cyan-900/30" : "bg-cyan-200 text-cyan-800") }, t('stem.watercycle.play_as_water', "FOLLOW ONE DROPLET"))
                 ),
                 !d.journeyActive
-                  ? React.createElement("button", { "aria-label": t('stem.watercycle.start_journey_mode_shortcut_j', "Start Journey mode (shortcut: J)"),
+                  ? React.createElement("button", { type: 'button', "aria-label": t('stem.watercycle.start_journey_mode_shortcut_j', "Start Journey mode (shortcut: J)"),
                       onClick: function() {
                         updMulti({ journeyActive: true, journeyState: 'ocean', journeyLastPath: '', activeStage: 'collection', journeyPaused: false,
                           journeyReplayProgress: null, journeyLoops: d.journeyLoops || 0, journeyPaths: d.journeyPaths || { runoff: 0, infiltrate: 0, plant: 0 } });
@@ -40619,7 +40619,7 @@ React.createElement("div", {
                         if (typeof announceToSR === 'function') announceToSR(__alloT('stem.watercycle.sr_journey_started_you_are_now_a_water_droplet_in_th', 'Journey started. You are now a water droplet in the ocean.'));
                         addToast('\uD83D\uDCA7 You are now a water droplet in the ocean! Watch and learn as you travel through the water cycle.', 'info');
                       },
-                      className: "px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 text-white text-xs font-bold rounded-xl hover:from-cyan-700 hover:to-blue-600 shadow-lg transition-all hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none"
+                      className: "px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 text-white text-xs font-bold rounded-xl hover:from-cyan-700 hover:to-blue-600 shadow-lg transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none"
                     }, t('stem.watercycle.start_journey_j', "\u25B6 Play the droplet journey (J)"))
                   : React.createElement("div", { className: "flex gap-1.5" },
                       React.createElement("button", {
@@ -40631,7 +40631,7 @@ React.createElement("div", {
                           if (cv) { cv.dataset.journeyState = 'idle'; }
                           if (typeof announceToSR === 'function') announceToSR(__alloT('stem.watercycle.sr_journey_ended', 'Journey ended.'));
                         },
-                        className: "px-3 py-1.5 bg-slate-600 text-white text-[0.6875rem] font-bold rounded-lg hover:bg-slate-500 transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]"
+                        className: "px-3 py-1.5 bg-slate-600 text-white text-[0.6875rem] font-bold rounded-lg hover:bg-slate-500 transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]"
                       }, t('stem.watercycle.end_journey_j', "\u23F9 End Journey (J)"))
                     )
               ),
@@ -40833,7 +40833,7 @@ React.createElement("div", {
                   type: "button",
                   "aria-label": t('stem.watercycle.choose_river_runoff_path_shortcut_r', "Choose River Runoff path (shortcut: R)") + ". Relative route share " + wcRouteShares.runoff + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.runoff + ". Driver: " + journeyPathDriverByKey.runoff + ". Return path: " + journeyPathReturnByKey.runoff + "." + wcRouteShareAria('runoff'),
                       onClick: function() { chooseJourneyPath('runoff'); },
-                      className: "wc-route-choice-card" + (wcRouteLeader === "runoff" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-blue-950/40 border-blue-800 hover:bg-blue-900/40 text-blue-300 active:scale-[0.97]" : "transition-colors bg-blue-50 border-blue-600 hover:bg-blue-100 text-blue-700 active:scale-[0.97]")
+                      className: "wc-route-choice-card" + (wcRouteLeader === "runoff" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-blue-950/40 border-blue-800 hover:bg-blue-900/40 text-blue-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-blue-50 border-blue-600 hover:bg-blue-100 text-blue-700 active:scale-[0.97]")
                     },
                       React.createElement("p", { className: "text-lg" }, "\uD83C\uDF0A"),
                       React.createElement("p", { className: "text-[0.6875rem] font-bold" }, t('stem.watercycle.river_runoff_r', "River Runoff (R)")),
@@ -40847,7 +40847,7 @@ React.createElement("div", {
                   type: "button",
                   "aria-label": t('stem.watercycle.choose_underground_infiltration_path_s', "Choose Underground infiltration path (shortcut: U)") + ". Relative route share " + wcRouteShares.infiltration + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.infiltrate + ". Driver: " + journeyPathDriverByKey.infiltrate + ". Return path: " + journeyPathReturnByKey.infiltrate + "." + wcRouteShareAria('infiltrate'),
                       onClick: function() { chooseJourneyPath('infiltrate'); },
-                      className: "wc-route-choice-card" + (wcRouteLeader === "infiltrate" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-amber-950/40 border-amber-800 hover:bg-amber-900/40 text-amber-300 active:scale-[0.97]" : "transition-colors bg-amber-50 border-amber-600 hover:bg-amber-100 text-amber-700 active:scale-[0.97]")
+                      className: "wc-route-choice-card" + (wcRouteLeader === "infiltrate" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-amber-950/40 border-amber-800 hover:bg-amber-900/40 text-amber-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-amber-50 border-amber-600 hover:bg-amber-100 text-amber-700 active:scale-[0.97]")
                     },
                       React.createElement("p", { className: "text-lg" }, "\uD83E\uDEB4"),
                       React.createElement("p", { className: "text-[0.6875rem] font-bold" }, t('stem.watercycle.underground_u', "Underground (U)")),
@@ -40861,7 +40861,7 @@ React.createElement("div", {
                   type: "button",
                   "aria-label": t('stem.watercycle.choose_plant_absorption_path_shortcut_', "Choose Plant absorption path (shortcut: P)") + ". Relative route share " + wcRouteShares.plant + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.plant + ". Driver: " + journeyPathDriverByKey.plant + ". Return path: " + journeyPathReturnByKey.plant + "." + wcRouteShareAria('plant'),
                       onClick: function() { chooseJourneyPath('plant'); },
-                      className: "wc-route-choice-card" + (wcRouteLeader === "plant" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors bg-emerald-950/40 border-emerald-800 hover:bg-emerald-900/40 text-emerald-300 active:scale-[0.97]" : "transition-colors bg-emerald-50 border-emerald-600 hover:bg-emerald-100 text-emerald-700 active:scale-[0.97]")
+                      className: "wc-route-choice-card" + (wcRouteLeader === "plant" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-emerald-950/40 border-emerald-800 hover:bg-emerald-900/40 text-emerald-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-emerald-50 border-emerald-600 hover:bg-emerald-100 text-emerald-700 active:scale-[0.97]")
                     },
                       React.createElement("p", { className: "text-lg" }, "\uD83C\uDF3F"),
                       React.createElement("p", { className: "text-[0.6875rem] font-bold" }, t('stem.watercycle.enter_plant_p', "Enter Plant (P)")),
@@ -40872,7 +40872,7 @@ React.createElement("div", {
                       renderWc2dRouteShare('plant', wcRouteShares.plant, wcRouteLeader === 'plant')
                     )
                   ),
-                  d.journeyState === 'complete' && React.createElement("button", { "aria-label": t('stem.watercycle.start_another_loop', "Start Another Loop"),
+                  d.journeyState === 'complete' && React.createElement("button", { type: 'button', "aria-label": t('stem.watercycle.start_another_loop', "Start Another Loop"),
                     onClick: function() {
                       updMulti({ journeyState: 'ocean', journeyLastPath: '', journeyPaused: false, activeStage: 'collection', journeyReplayProgress: null });
                       upd('journeyLastPath', '');
@@ -40883,7 +40883,7 @@ React.createElement("div", {
                       }
                       addToast('\uD83D\uDCA7 Another loop started. Compare a new pathway next.', 'info');
                     },
-                    className: "mt-2 px-4 py-2 bg-gradient-to-r from-emerald-700 to-cyan-700 text-white text-xs font-bold rounded-xl hover:from-emerald-700 hover:to-cyan-700 shadow-md transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none"
+                    className: "mt-2 px-4 py-2 bg-gradient-to-r from-emerald-700 to-cyan-700 text-white text-xs font-bold rounded-xl hover:from-emerald-700 hover:to-cyan-700 shadow-md transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none"
                   }, t('stem.watercycle.start_another_loop_2', "\uD83D\uDD04 Start Another Loop"))
                 ),
 
@@ -40940,7 +40940,7 @@ React.createElement("div", {
                   "aria-label": d.hydrologistLoading ? "Waiting for Hydrologist Tutor response" : "Ask Hydrologist Tutor",
                   disabled: d.hydrologistLoading,
                   onClick: askHydrologist,
-                  className: "px-3 py-1.5 bg-sky-700 text-white rounded-lg text-xs font-bold hover:bg-sky-800 transition-all disabled:opacity-50 focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]"
+                  className: "px-3 py-1.5 bg-sky-700 text-white rounded-lg text-xs font-bold hover:bg-sky-800 transition-all motion-reduce:transition-none disabled:opacity-50 focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]"
                 }, d.hydrologistLoading ? "Thinking..." : "Ask")
               ),
               d.hydrologistLoading && React.createElement("p", {
@@ -41394,7 +41394,7 @@ React.createElement("div", {
               renderWcCheckHistory()
             ),
 
-            React.createElement("button", { "aria-label": t('stem.watercycle.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'wc-' + Date.now(), tool: 'waterCycle', label: sel ? sel.label : t('stem.tools_menu.water_cycle', 'Water Cycle'), data: { ...d }, timestamp: Date.now() }]); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "wc-focus-secondary mt-3 ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all focus:ring-2 focus:ring-yellow-500 focus:outline-none" }, t('stem.watercycle.snapshot_2', "\uD83D\uDCF8 Snapshot"))
+            React.createElement("button", { type: 'button', "aria-label": t('stem.watercycle.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'wc-' + Date.now(), tool: 'waterCycle', label: sel ? sel.label : t('stem.tools_menu.water_cycle', 'Water Cycle'), data: { ...d }, timestamp: Date.now() }]); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "wc-focus-secondary mt-3 ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none" }, t('stem.watercycle.snapshot_2', "\uD83D\uDCF8 Snapshot"))
 
           );
       })();

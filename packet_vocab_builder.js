@@ -542,7 +542,7 @@
   // step 2 says so. { answer, wrong: [word, ...], base: true when it asks for that word, form }. 2026-11-13.
   function wordQuestion(row, bank) {
     var plain = { answer: row.word, wrong: row.wrong.map(function (c) { return c.word; }), base: false, form: '' };
-    if (!row.base || !row.def || row.wrong.length < WRONG) return plain;
+    if (!row.base || !row.def || row.wrong.length < 2) return plain;
     var form = formOf(row.word, row.base, row.pos);
     if (form) {
       var made = row.wrong.map(function (c) { var info = wordInfo(bank, c.word, '', c.id); return inForm(c.word, info, form, bank); });
@@ -580,9 +580,13 @@
       var key = keyOf(word), mine = own(wordEdits, key) && isObject(wordEdits[key]) ? wordEdits[key] : {};
       var asName = nameReadAs(bank, word);
       var senses = asName ? [] : sensesOf(bank, word);
-      var sense = senses.filter(function (s) { return s.id === mine.sense; })[0] || senses[0] || null;
+      // 2026-11-28: a word found only in the extended list keeps the meaning the teacher typed for it (or a starter set
+      // gave it) while it was not found, until they pick one of the list's meanings or clear their own.
+      var keptOwn = !!line(mine.def) && senses.length > 0 && senses.every(function (s) { return s.ext === true; });
+      var sense = keptOwn ? null : senses.filter(function (s) { return s.id === mine.sense; })[0] || senses[0] || null;
       var row = { word: word, key: key, inBank: senses.length > 0, senses: senses, sense: sense, own: !sense, base: '' };
       if (asName) row.asName = asName;
+      if (keptOwn) row.keptOwn = true;
       if (sense) {
         var changed = own(senseEdits, sense.id) && isObject(senseEdits[sense.id]) ? senseEdits[sense.id] : {};
         row.senseId = sense.id;
@@ -650,13 +654,15 @@
     });
     rows.forEach(function (row) {
       row.pool = row.def ? poolFor(row, rows, bank) : [];
-      var kept = row.mine.wrongFor === row.senseId && Array.isArray(row.mine.wrong) ? row.mine.wrong.filter(function (c) { return isObject(c) && line(c.def) && line(c.word); }).slice(0, WRONG)
+      var kept = row.mine.wrongFor === row.senseId && Array.isArray(row.mine.wrong) ? row.mine.wrong.filter(function (c) { return isObject(c) && line(c.def) && line(c.word); }).slice(0, 4)
         .map(function (c) { return { id: line(c.id, 80), word: line(c.word, 60), def: line(c.def), from: c.from === 'list' ? 'list' : c.from === 'teacher' ? 'teacher' : 'bank' }; }) : [];
       // A word typed in another form ("cats"): the 3 are chosen from the candidates that can be written the same way, when
       // there are 3, so Meaning to word can ask "cats" among "dogs", "owls"... (wordQuestion). 2026-11-13.
       var form = row.base && row.def ? formOf(row.word, row.base, row.pos) : '';
       var fit = form ? row.pool.filter(function (c) { return !!inForm(c.word, wordInfo(bank, c.word, '', c.id), form, bank); }) : [];
-      row.wrong = kept.length === WRONG ? kept : row.def ? balancedTrio(row.def, fit.length >= WRONG ? fit : row.pool, row.key + '|' + row.senseId) : [];
+      var hasCustomWrong = kept.length >= 2 && kept.length <= 4;
+      row.wrong = hasCustomWrong ? kept : row.def ? balancedTrio(row.def, fit.length >= WRONG ? fit : row.pool, row.key + '|' + row.senseId) : [];
+      row.customWrong = hasCustomWrong;
       row.problems = row.wrong.map(function (c) { return wrongProblem(row, c, bank, row.wrong); });
       row.wordAsk = wordQuestion(row, bank);
       var b = blankSentence(row.example, row.word, { bank: bank, base: row.base || row.word, pos: row.pos });
@@ -764,7 +770,8 @@
       return '';
     }
     if (!row.def) return row.inBank ? 'It has no meaning.' : 'Type a meaning for it.';
-    if (row.wrong.length < WRONG) return 'It needs 3 wrong answers. Add more words to the list, so their meanings can be used.';
+    var minWrong = row.customWrong ? 2 : WRONG;
+    if (row.wrong.length < minWrong) return 'It needs ' + minWrong + ' wrong answers. Add more words to the list, so their meanings can be used.';
     if (type === 'blank') {
       if (row.blank.why) return row.blank.why;
       if (row.blank.wrong.length < WRONG) return 'It needs 3 other words from your list.';
@@ -841,6 +848,85 @@
     return { sample: true, row: { key: 'sample', word: word, senseId: 'sample' }, ask: found.ask, answer: found.answer, wrong: found.wrong.slice() };
   }
 
+  function vocabHintsFor(item, id, shownAnswer, sylLookup, bank) {
+    var row = item && item.row ? item.row : {};
+    var word = line(id === 'word' || id === 'blank' || id === 'picword' ? (shownAnswer || item.answer || row.word) : (row.word || item.ask || ''), 60);
+    var clean = word.replace(/[^A-Za-z\u00C0-\u024F]/g, '');
+    var first = clean ? clean.charAt(0).toLowerCase() : '';
+    var sylCount = 0;
+    if (word && !/\s/.test(word)) {
+      if (typeof sylLookup === 'function') {
+        try {
+          var found = sylLookup(word.toLowerCase());
+          var parts = Array.isArray(found) ? found : (found && !found.check && Array.isArray(found.parts) ? found.parts : null);
+          if (parts && parts.length > 0 && parts.join('').toLowerCase() === word.toLowerCase()) sylCount = parts.length;
+        } catch (_) {}
+      }
+      if (!sylCount && /^[A-Za-z]+$/.test(clean)) sylCount = Math.max(1, beats(clean.toLowerCase()));
+    }
+    var posLabel = line(row.pos, 24);
+    var hint1Parts = [];
+    if (first) hint1Parts.push("Starts with '" + first + "'");
+    if (clean.length) hint1Parts.push(clean.length + (clean.length === 1 ? ' letter' : ' letters'));
+    if (sylCount > 0) hint1Parts.push(sylCount + (sylCount === 1 ? ' syllable' : ' syllables'));
+    var hint1 = hint1Parts.length ? hint1Parts.join(' \u00b7 ') : 'Look closely at the clues in the question.';
+
+    var hint2 = '';
+    var leaksWord = function (txt) {
+      if (!txt) return true;
+      return (word && hasWord(txt, word)) || (row.word && hasWord(txt, row.word));
+    };
+    if (id === 'meaning') {
+      var ex = line(row.example, 180);
+      if (ex && !closeMeaning(ex, item.answer)) {
+        hint2 = (posLabel ? posLabel + ' \u00b7 ' : '') + 'In context: "' + ex + '"';
+      } else if (posLabel) {
+        hint2 = 'Category: ' + posLabel + ' \u2014 rule out choices that describe a different kind of word.';
+      } else {
+        hint2 = 'Rule out meanings that clearly describe something else.';
+      }
+    } else if (id === 'word') {
+      var bEx = row.example ? blankSentence(row.example, row.word, { bank: bank, base: row.base || row.word, pos: row.pos }) : null;
+      if (bEx && bEx.ask && !leaksWord(bEx.ask)) {
+        hint2 = (posLabel ? posLabel + ' \u00b7 ' : '') + 'Context: "' + bEx.ask + '"';
+      } else if (posLabel) {
+        hint2 = 'Category: ' + posLabel + ' \u2014 match the word to the meaning shown.';
+      } else if (clean.length > 1) {
+        hint2 = "Ends with '" + clean.charAt(clean.length - 1).toLowerCase() + "' \u2014 match the word to the meaning shown.";
+      } else {
+        hint2 = 'Compare each choice with the meaning shown.';
+      }
+    } else if (id === 'blank') {
+      var defClue = line(row.def, 140);
+      if (defClue && !leaksWord(defClue)) {
+        hint2 = (posLabel ? 'Category: ' + posLabel + ' \u00b7 ' : '') + 'Meaning clue: ' + defClue;
+      } else if (posLabel) {
+        hint2 = 'Category: look for a ' + posLabel + ' that fits the sentence.';
+      } else {
+        hint2 = 'Read the words before and after the blank to find what fits.';
+      }
+    } else if (id === 'picture') {
+      var pDef = line(row.def, 140);
+      if (pDef && !leaksWord(pDef)) {
+        hint2 = (posLabel ? 'Category: ' + posLabel + ' \u00b7 ' : '') + 'Picture clue: ' + pDef;
+      } else if (posLabel) {
+        hint2 = 'Category: ' + posLabel + ' \u2014 look closely at what each picture shows.';
+      } else {
+        hint2 = 'Look closely at what each picture shows and rule out the ones that do not match.';
+      }
+    } else {
+      var pwDef = line(row.def, 140);
+      if (pwDef && !leaksWord(pwDef)) {
+        hint2 = (posLabel ? 'Category: ' + posLabel + ' \u00b7 ' : '') + 'Picture clue: ' + pwDef;
+      } else if (posLabel) {
+        hint2 = 'Category: ' + posLabel + ' \u2014 sound out the first letter and check the picture.';
+      } else {
+        hint2 = 'Look closely at the picture and check the first letter of each choice.';
+      }
+    }
+    return [hint1, hint2];
+  }
+
   // The lesson. lessonFromVocab({ loader, rows, types: ['meaning', 'word'], mode: 'practice' | 'check', title, readAloud })
   // Practice: feedback on every question, two tries, no clock. Check: one try, no feedback, a score (items correct),
   // no clock; the answers are sealed by the loader. The order of the questions and of each question's choices is a
@@ -854,7 +940,9 @@
     if (!types.length) throw new Error('Choose at least one kind of question.');
     var check = o.mode === 'check';
     var q = questions(rows, types);
-    var read = o.readAloud !== false;
+    var read = check
+      ? (o.allowReadAloudInCheck !== undefined ? o.allowReadAloudInCheck === true : o.readAloud !== false)
+      : (o.readAloud !== false);
     var blocks = [], titles = {};
     var all = rows.map(function (r) { return r.key; }).join(',');
     // Recordings made ahead of time (o.clips: word in lower case -> data:audio address, the word store's clip as WAV):
@@ -951,6 +1039,9 @@
     // Its choices are words, so every meaning is asked before it is ever shown as a choice; Word to meaning then shows the
     // meanings as choices, each one already asked. Word to meaning keeps the words in the order Meaning to word asked them,
     // so a word's two questions are always a whole round apart, never side by side. The other kinds follow, as before.
+    var sylLookupFn = o.syllables && (typeof o.syllables === 'function' || typeof o.syllables.lookup === 'function')
+      ? (typeof o.syllables === 'function' ? o.syllables : function (w) { return o.syllables.lookup(w); })
+      : null;
     var order = types.slice();
     if (order.indexOf('meaning') >= 0 && order.indexOf('word') >= 0) { order.splice(order.indexOf('word'), 1); order.splice(order.indexOf('meaning'), 0, 'word'); }
     var asked = {};
@@ -1014,7 +1105,10 @@
         var prepared = adapter.prepare(raw);
         if (!prepared || !prepared.item) throw new Error('The question for "' + item.row.word + '" (' + t.name + ') cannot be used: ' + (prepared && prepared.missing ? prepared.missing.join(', ') : 'no reason given') + '.');
         // A check keeps the raw item: the loader prepares and seals it (its answer is scrambled there).
-        return check ? raw : Object.assign({ id: raw.id }, prepared.item, { target: prepared.item.answer });
+        if (check) return raw;
+        var built = Object.assign({ id: raw.id }, prepared.item, { target: prepared.item.answer });
+        if (!item.sample) built.hints = vocabHintsFor(item, id, raw.answer, sylLookupFn, o.bank);
+        return built;
       });
       blocks.push({ activity: t.activity, items: made });
       titles[t.activity] = adapter.title;
@@ -1050,7 +1144,12 @@
       });
       if (Object.keys(sylMap).length) lesson.syllables = sylMap;
     }
-    if (check) { lesson.form = 'custom'; lesson.timeLimitS = null; lesson.check = Object.assign({}, MEASURE); }
+    if (check) {
+      lesson.form = 'custom';
+      lesson.timeLimitS = null;
+      lesson.check = Object.assign({}, MEASURE);
+      if (o.allowReadAloudInCheck === true) lesson.check.readAloudAccommodation = true;
+    }
     lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.form || '', lesson.check || null, lesson.blocks]));
     var wantMix = !check && (o.order === 'mix' || o.order === 'mixed') && blocks.length >= 2;
     var orderSeed = typeof o.orderSeed === 'number' && isFinite(o.orderSeed) ? Math.floor(o.orderSeed) : null;
@@ -1283,11 +1382,27 @@
       labels.about_never = 'It never uses the microphone or the camera. It has no cookies and runs no AI. Read aloud plays a recording made ahead of time for some ' + (meaningsHeard ? (media.recorded.length ? 'words and meanings' : 'meanings') : 'words') + '. For the rest it uses the voice that is built into this device, and only a voice that runs on the device.';
     }
     var sent = JSON.parse(JSON.stringify(lesson));
-    if (check) delete sent.sequence;
+    if (check) {
+      delete sent.sequence;
+      sent.blocks.forEach(function (b) { (b.items || []).forEach(function (it) { delete it.hints; }); });
+      if (o.allowReadAloudInCheck === true) {
+        sent.check = Object.assign({}, sent.check || MEASURE, { readAloudAccommodation: true });
+        sent.blocks.forEach(function (b) { (b.items || []).forEach(function (it) { it.read = true; }); });
+      } else if (o.allowReadAloudInCheck === false) {
+        if (sent.check) delete sent.check.readAloudAccommodation;
+        sent.blocks.forEach(function (b) { (b.items || []).forEach(function (it) { it.read = false; }); });
+      }
+    }
     // Practice: the missed questions once more at the end (o.repeatMissed, 2026-11-17). Never in a check.
     if (!check && o.repeatMissed === true) sent.repeatMissed = true;
-    var html = loader.buildHtml(sent, { core: check ? undefined : EXACT, teacherCode: check ? code || null : undefined, labels: labels, attributions: credits });
-    var read = lesson.blocks.some(function (b) { return b.items.some(function (it) { return it.read === true; }); });
+    var buildOpts = { core: check ? undefined : EXACT, teacherCode: check ? code || null : undefined, labels: labels, attributions: credits };
+    if (o.stationMode === true) buildOpts.stationMode = true;
+    if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
+    if (o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
+    var sb = o.stationBilingual || (typeof globalThis !== 'undefined' && globalThis.AlloPacketStationBilingual) || null;
+    if (sb && (buildOpts.stationMode || buildOpts.homeLanguages || buildOpts.bilingualGlossary)) buildOpts.stationBilingual = sb;
+    var html = loader.buildHtml(sent, buildOpts);
+    var read = sent.blocks.some(function (b) { return b.items.some(function (it) { return it.read === true; }); });
     // The kinds in the page's order (the file may ask them in another: see lessonFromVocab).
     var made = lesson.blocks.map(function (b) { return typeOf(b.activity).id; });
     var recipe = { builder: VERSION, types: TYPES.map(function (t) { return t.id; }).filter(function (id) { return made.indexOf(id) >= 0; }), mode: check ? 'check' : 'practice', readAloud: read,
@@ -1331,13 +1446,17 @@
   // words: [word], senses: { key: senseId }, rows: [...] (a practice file only), teacherCode }
   function readBack(parts) {
     var p = parts || {}, m = isObject(p.manifest) ? p.manifest : {}, v = isObject(m.vocab) ? m.vocab : null, lesson = isObject(p.lesson) ? p.lesson : {};
-    var out = { ok: false, why: '', title: '', mode: 'practice', types: [], readAloud: true, voices: true, diagrams: false, repeatMissed: false, order: 'blocks', orderSeed: null, noPicture: [], learner: '', words: [], senses: {}, rows: [], teacherCode: false };
+    var out = { ok: false, why: '', title: '', mode: 'practice', types: [], readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], voices: true, diagrams: false, repeatMissed: false, order: 'blocks', orderSeed: null, noPicture: [], learner: '', words: [], senses: {}, rows: [], teacherCode: false };
     if (!v) { out.why = 'This file was not made on this page.'; return out; }
     out.ok = true;
     out.title = line(m.title || lesson.title, 120);
     out.mode = v.mode === 'check' ? 'check' : 'practice';
     out.types = (Array.isArray(v.types) ? v.types : []).filter(function (id) { return !!typeOf(id); });
     out.readAloud = v.readAloud !== false;
+    out.allowReadAloudInCheck = out.mode === 'check' && ((isObject(lesson.check) && lesson.check.readAloudAccommodation === true) || (isObject(m.check) && m.check.readAloudAccommodation === true));
+    out.stationMode = lesson.stationMode === true || m.stationMode === true;
+    var biSrc = isObject(lesson.bilingual) ? (Array.isArray(lesson.bilingual.languages) ? lesson.bilingual.languages : (Array.isArray(lesson.bilingual.langs) ? lesson.bilingual.langs : (Array.isArray(lesson.bilingual.codes) ? lesson.bilingual.codes : (isObject(lesson.bilingual.packs) ? Object.keys(lesson.bilingual.packs) : [])))) : (Array.isArray(lesson.homeLanguages) ? lesson.homeLanguages : []);
+    out.homeLanguages = biSrc.filter(function (c) { return typeof c === 'string' && /^[a-z]{2,8}$/i.test(c); }).map(function (c) { return c.toLowerCase(); });
     out.voices = v.voices !== false;
     out.diagrams = v.diagrams === true;
     out.repeatMissed = out.mode !== 'check' && (v.repeatMissed === true || lesson.repeatMissed === true);
@@ -1354,13 +1473,13 @@
     });
     out.rows = (Array.isArray(v.rows) ? v.rows : []).slice(0, MAX_WORDS).filter(isObject).map(function (r) {
       return { word: normalizeWord(r.word), sense: line(r.sense, 80), def: line(r.def), example: line(r.example), pos: line(r.pos, 20), own: r.own === true,
-        wrong: (Array.isArray(r.wrong) ? r.wrong : []).filter(isObject).slice(0, WRONG).map(function (c) { return { id: line(c.id, 80), word: line(c.word, 60), def: line(c.def), from: line(c.from, 10) }; }),
+        wrong: (Array.isArray(r.wrong) ? r.wrong : []).filter(isObject).slice(0, 4).map(function (c) { return { id: line(c.id, 80), word: line(c.word, 60), def: line(c.def), from: line(c.from, 10) }; }),
         blank: (Array.isArray(r.blank) ? r.blank : []).map(normalizeWord).filter(Boolean).slice(0, WRONG) };
     }).filter(function (r) { return r.word; });
     return out;
   }
 
-  var api = { VERSION: VERSION, MAX_WORDS: MAX_WORDS, WRONG: WRONG, TYPES: TYPES.map(function (t) { return Object.assign({}, t); }), MEASURE: Object.assign({}, MEASURE),
+  var api = { VERSION: VERSION, MAX_WORDS: MAX_WORDS, WRONG: WRONG, MIN_WRONG: 2, MAX_WRONG: 4, TYPES: TYPES.map(function (t) { return Object.assign({}, t); }), MEASURE: Object.assign({}, MEASURE),
     normalizeWord: normalizeWord, keyOf: keyOf, parseWords: parseWords, closeMeaning: closeMeaning, contentWords: contentWords, flat: flat, wrongProblem: wrongProblem,
     balancedTrio: balancedTrio, blankSentence: blankSentence, formOf: formOf, inflect: inflect, draftRows: draftRows, swap: swap, rowStop: rowStop, questions: questions,
     lessonFromVocab: lessonFromVocab, mixedVocabSequence: mixedVocabSequence, creditLines: creditLines, MIN_PICTURES: MIN_PICTURES, pictureCount: pictureCount, pictureWrong: pictureWrong, wordsToHear: wordsToHear, buildVocabPacket: buildVocabPacket, withCodeName: withCodeName, codeName: codeName, readBack: readBack, mixed: mixed, validCustomDataUri: validCustomDataUri };

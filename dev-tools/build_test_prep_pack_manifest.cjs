@@ -25,6 +25,76 @@ const apUsGovernmentBuildPath = path.join(root, 'dev-tools', 'build_ap_us_govern
 const apUsGovernmentQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_us_government_foundation.cjs');
 const apStatisticsBuildPath = path.join(root, 'dev-tools', 'build_ap_statistics_100_bank.cjs');
 const apStatisticsQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_statistics_foundation.cjs');
+const apEnvironmentalScienceBuildPath = path.join(root, 'dev-tools', 'build_ap_environmental_science_foundation.cjs');
+const apEnvironmentalScienceQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_environmental_science_foundation.cjs');
+const apHumanGeographyBuildPath = path.join(root, 'dev-tools', 'build_ap_human_geography_foundation.cjs');
+const apHumanGeographyQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_human_geography_foundation.cjs');
+const apWorldHistoryBuildPath = path.join(root, 'dev-tools', 'build_ap_world_history_modern_foundation.cjs');
+const apWorldHistoryQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_world_history_modern_foundation.cjs');
+const apMacroeconomicsBuildPath = path.join(root, 'dev-tools', 'build_ap_macroeconomics_foundation.cjs');
+const apMacroeconomicsQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_macroeconomics_foundation.cjs');
+const apMicroeconomicsBuildPath = path.join(root, 'dev-tools', 'build_ap_microeconomics_foundation.cjs');
+const apMicroeconomicsQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_microeconomics_foundation.cjs');
+const apEnglishLanguageBuildPath = path.join(root, 'dev-tools', 'build_ap_english_language_foundation.cjs');
+const apEnglishLanguageQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_english_language_foundation.cjs');
+const apComputerSciencePrinciplesBuildPath = path.join(root, 'dev-tools', 'build_ap_computer_science_principles_foundation.cjs');
+const apComputerSciencePrinciplesQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_computer_science_principles_foundation.cjs');
+const apComputerScienceABuildPath = path.join(root, 'dev-tools', 'build_ap_computer_science_a_foundation.cjs');
+const apComputerScienceAQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_computer_science_a_foundation.cjs');
+const apEnglishLiteratureBuildPath = path.join(root, 'dev-tools', 'build_ap_english_literature_foundation.cjs');
+const apEnglishLiteratureQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_english_literature_foundation.cjs');
+const apPrecalculusBuildPath = path.join(root, 'dev-tools', 'build_ap_precalculus_foundation.cjs');
+const apPrecalculusQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_precalculus_foundation.cjs');
+const apCalculusBcBuildPath = path.join(root, 'dev-tools', 'build_ap_calculus_bc_foundation.cjs');
+const apCalculusBcQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_calculus_bc_foundation.cjs');
+const apEuropeanHistoryBuildPath = path.join(root, 'dev-tools', 'build_ap_european_history_foundation.cjs');
+const apEuropeanHistoryQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_european_history_foundation.cjs');
+const apPhysics2BuildPath = path.join(root, 'dev-tools', 'build_ap_physics_2_foundation.cjs');
+const apPhysics2QaScriptPath = path.join(root, 'dev-tools', 'qa_ap_physics_2_foundation.cjs');
+const apPhysicsCMechanicsBuildPath = path.join(root, 'dev-tools', 'build_ap_physics_c_mechanics_foundation.cjs');
+const apPhysicsCMechanicsQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_physics_c_mechanics_foundation.cjs');
+const apArtHistoryBuildPath = path.join(root, 'dev-tools', 'build_ap_art_history_foundation.cjs');
+const apArtHistoryQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_art_history_foundation.cjs');
+const apPhysicsCEmBuildPath = path.join(root, 'dev-tools', 'build_ap_physics_c_em_foundation.cjs');
+const apPhysicsCEmQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_physics_c_em_foundation.cjs');
+const apComparativeGovernmentBuildPath = path.join(root, 'dev-tools', 'build_ap_comparative_government_foundation.cjs');
+const apComparativeGovernmentQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_comparative_government_foundation.cjs');
+const apAfricanAmericanStudiesBuildPath = path.join(root, 'dev-tools', 'build_ap_african_american_studies_foundation.cjs');
+const apAfricanAmericanStudiesQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_african_american_studies_foundation.cjs');
+const apMusicTheoryBuildPath = path.join(root, 'dev-tools', 'build_ap_music_theory_foundation.cjs');
+const apMusicTheoryQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_music_theory_foundation.cjs');
+const apSeminarBuildPath = path.join(root, 'dev-tools', 'build_ap_seminar_foundation.cjs');
+const apSeminarQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_seminar_foundation.cjs');
+const apSpanishLanguageBuildPath = path.join(root, 'dev-tools', 'build_ap_spanish_language_foundation.cjs');
+const apSpanishLanguageQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_spanish_language_foundation.cjs');
+const apFrenchLanguageBuildPath = path.join(root, 'dev-tools', 'build_ap_french_language_foundation.cjs');
+const apFrenchLanguageQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_french_language_foundation.cjs');
+const apResearchBuildPath = path.join(root, 'dev-tools', 'build_ap_research_foundation.cjs');
+const apResearchQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_research_foundation.cjs');
+const apSpanishLiteratureBuildPath = path.join(root, 'dev-tools', 'build_ap_spanish_literature_foundation.cjs');
+const apSpanishLiteratureQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_spanish_literature_foundation.cjs');
+const apGermanLanguageBuildPath = path.join(root, 'dev-tools', 'build_ap_german_language_foundation.cjs');
+const apGermanLanguageQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_german_language_foundation.cjs');
+const apLatinBuildPath = path.join(root, 'dev-tools', 'build_ap_latin_foundation.cjs');
+const apLatinQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_latin_foundation.cjs');
+const apItalianLanguageBuildPath = path.join(root, 'dev-tools', 'build_ap_italian_language_foundation.cjs');
+const apItalianLanguageQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_italian_language_foundation.cjs');
+const apChineseLanguageBuildPath = path.join(root, 'dev-tools', 'build_ap_chinese_language_foundation.cjs');
+const apChineseLanguageQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_chinese_language_foundation.cjs');
+const apJapaneseLanguageBuildPath = path.join(root, 'dev-tools', 'build_ap_japanese_language_foundation.cjs');
+const apJapaneseLanguageQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_japanese_language_foundation.cjs');
+const ap2dArtAndDesignBuildPath = path.join(root, 'dev-tools', 'build_ap_2d_art_and_design_foundation.cjs');
+const ap2dArtAndDesignQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_2d_art_and_design_foundation.cjs');
+const ap3dArtAndDesignBuildPath = path.join(root, 'dev-tools', 'build_ap_3d_art_and_design_foundation.cjs');
+const ap3dArtAndDesignQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_3d_art_and_design_foundation.cjs');
+const apDrawingBuildPath = path.join(root, 'dev-tools', 'build_ap_drawing_foundation.cjs');
+const apDrawingQaScriptPath = path.join(root, 'dev-tools', 'qa_ap_drawing_foundation.cjs');
+const digitalSatBuildPath = path.join(root, 'dev-tools', 'build_digital_sat_foundation.cjs');
+const digitalSatQaScriptPath = path.join(root, 'dev-tools', 'qa_digital_sat_foundation.cjs');
+const actBuildPath = path.join(root, 'dev-tools', 'build_act_foundation.cjs');
+const actQaScriptPath = path.join(root, 'dev-tools', 'qa_act_foundation.cjs');
+const psatNmsqtBuildPath = path.join(root, 'dev-tools', 'build_psat_nmsqt_foundation.cjs');
+const psatNmsqtQaScriptPath = path.join(root, 'dev-tools', 'qa_psat_nmsqt_foundation.cjs');
 const epppPartOnePackBuildPath = path.join(root, 'dev-tools', 'build_eppp_part_one_pack.cjs');
 const epppNativeQaScriptPath = path.join(root, 'dev-tools', 'qa_eppp_native_pack.cjs');
 const allowedCategories = new Set([
@@ -341,6 +411,41 @@ if (manifestOnly) {
   if (!fs.existsSync(apUsHistoryBuildPath) || !fs.existsSync(apUsHistoryQaScriptPath)) fail('AP U.S. History foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(apUsGovernmentBuildPath) || !fs.existsSync(apUsGovernmentQaScriptPath)) fail('AP U.S. Government foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(apStatisticsBuildPath) || !fs.existsSync(apStatisticsQaScriptPath)) fail('AP Statistics foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apEnvironmentalScienceBuildPath) || !fs.existsSync(apEnvironmentalScienceQaScriptPath)) fail('AP Environmental Science foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apHumanGeographyBuildPath) || !fs.existsSync(apHumanGeographyQaScriptPath)) fail('AP Human Geography foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apWorldHistoryBuildPath) || !fs.existsSync(apWorldHistoryQaScriptPath)) fail('AP World History: Modern foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apMacroeconomicsBuildPath) || !fs.existsSync(apMacroeconomicsQaScriptPath)) fail('AP Macroeconomics foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apMicroeconomicsBuildPath) || !fs.existsSync(apMicroeconomicsQaScriptPath)) fail('AP Microeconomics foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apEnglishLanguageBuildPath) || !fs.existsSync(apEnglishLanguageQaScriptPath)) fail('AP English Language foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apComputerSciencePrinciplesBuildPath) || !fs.existsSync(apComputerSciencePrinciplesQaScriptPath)) fail('AP Computer Science Principles foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apComputerScienceABuildPath) || !fs.existsSync(apComputerScienceAQaScriptPath)) fail('AP Computer Science A foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apEnglishLiteratureBuildPath) || !fs.existsSync(apEnglishLiteratureQaScriptPath)) fail('AP English Literature foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apPrecalculusBuildPath) || !fs.existsSync(apPrecalculusQaScriptPath)) fail('AP Precalculus foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apCalculusBcBuildPath) || !fs.existsSync(apCalculusBcQaScriptPath)) fail('AP Calculus BC foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apEuropeanHistoryBuildPath) || !fs.existsSync(apEuropeanHistoryQaScriptPath)) fail('AP European History foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apPhysics2BuildPath) || !fs.existsSync(apPhysics2QaScriptPath)) fail('AP Physics 2 foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apPhysicsCMechanicsBuildPath) || !fs.existsSync(apPhysicsCMechanicsQaScriptPath)) fail('AP Physics C: Mechanics foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apArtHistoryBuildPath) || !fs.existsSync(apArtHistoryQaScriptPath)) fail('AP Art History foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apPhysicsCEmBuildPath) || !fs.existsSync(apPhysicsCEmQaScriptPath)) fail('AP Physics C: E&M foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apComparativeGovernmentBuildPath) || !fs.existsSync(apComparativeGovernmentQaScriptPath)) fail('AP Comparative Government foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apAfricanAmericanStudiesBuildPath) || !fs.existsSync(apAfricanAmericanStudiesQaScriptPath)) fail('AP African American Studies foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apMusicTheoryBuildPath) || !fs.existsSync(apMusicTheoryQaScriptPath)) fail('AP Music Theory foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apSeminarBuildPath) || !fs.existsSync(apSeminarQaScriptPath)) fail('AP Seminar foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apSpanishLanguageBuildPath) || !fs.existsSync(apSpanishLanguageQaScriptPath)) fail('AP Spanish Language foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apFrenchLanguageBuildPath) || !fs.existsSync(apFrenchLanguageQaScriptPath)) fail('AP French Language foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apResearchBuildPath) || !fs.existsSync(apResearchQaScriptPath)) fail('AP Research foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apSpanishLiteratureBuildPath) || !fs.existsSync(apSpanishLiteratureQaScriptPath)) fail('AP Spanish Literature foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apGermanLanguageBuildPath) || !fs.existsSync(apGermanLanguageQaScriptPath)) fail('AP German Language foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apLatinBuildPath) || !fs.existsSync(apLatinQaScriptPath)) fail('AP Latin foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apItalianLanguageBuildPath) || !fs.existsSync(apItalianLanguageQaScriptPath)) fail('AP Italian Language foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apChineseLanguageBuildPath) || !fs.existsSync(apChineseLanguageQaScriptPath)) fail('AP Chinese Language foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apJapaneseLanguageBuildPath) || !fs.existsSync(apJapaneseLanguageQaScriptPath)) fail('AP Japanese Language foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(ap2dArtAndDesignBuildPath) || !fs.existsSync(ap2dArtAndDesignQaScriptPath)) fail('AP 2-D Art and Design foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(ap3dArtAndDesignBuildPath) || !fs.existsSync(ap3dArtAndDesignQaScriptPath)) fail('AP 3-D Art and Design foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(apDrawingBuildPath) || !fs.existsSync(apDrawingQaScriptPath)) fail('AP Drawing foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(digitalSatBuildPath) || !fs.existsSync(digitalSatQaScriptPath)) fail('Digital SAT foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(actBuildPath) || !fs.existsSync(actQaScriptPath)) fail('ACT Enhanced foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(psatNmsqtBuildPath) || !fs.existsSync(psatNmsqtQaScriptPath)) fail('PSAT/NMSQT foundation pilot builder/QA generator is missing.');
   execFileSync(process.execPath, [epppPartOnePackBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [epppNativeQaScriptPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [apBiologyBuildPath], { cwd: root, stdio: 'inherit' });
@@ -350,6 +455,41 @@ if (manifestOnly) {
   execFileSync(process.execPath, [apUsHistoryBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [apUsGovernmentBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [apStatisticsBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apEnvironmentalScienceBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apHumanGeographyBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apWorldHistoryBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apMacroeconomicsBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apMicroeconomicsBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apEnglishLanguageBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apComputerSciencePrinciplesBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apComputerScienceABuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apEnglishLiteratureBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apPrecalculusBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apCalculusBcBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apEuropeanHistoryBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apPhysics2BuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apPhysicsCMechanicsBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apArtHistoryBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apPhysicsCEmBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apComparativeGovernmentBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apAfricanAmericanStudiesBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apMusicTheoryBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apSeminarBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apSpanishLanguageBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apFrenchLanguageBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apResearchBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apSpanishLiteratureBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apGermanLanguageBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apLatinBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apItalianLanguageBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apChineseLanguageBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apJapaneseLanguageBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [ap2dArtAndDesignBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [ap3dArtAndDesignBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [apDrawingBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [digitalSatBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [actBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [psatNmsqtBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_option2_item_quality_polish.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_check_remediation.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_study_tools_polish.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
@@ -386,6 +526,146 @@ if (manifestOnly) {
   if (manifest.entries.some((entry) => entry.id === 'ap-statistics-foundation-pilot')) {
     if (!fs.existsSync(apStatisticsQaScriptPath)) fail('AP Statistics QA generator is missing.');
     execFileSync(process.execPath, [apStatisticsQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-environmental-science-foundation-pilot')) {
+    if (!fs.existsSync(apEnvironmentalScienceQaScriptPath)) fail('AP Environmental Science QA generator is missing.');
+    execFileSync(process.execPath, [apEnvironmentalScienceQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-human-geography-foundation-pilot')) {
+    if (!fs.existsSync(apHumanGeographyQaScriptPath)) fail('AP Human Geography QA generator is missing.');
+    execFileSync(process.execPath, [apHumanGeographyQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-world-history-modern-foundation-pilot')) {
+    if (!fs.existsSync(apWorldHistoryQaScriptPath)) fail('AP World History: Modern QA generator is missing.');
+    execFileSync(process.execPath, [apWorldHistoryQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-macroeconomics-foundation-pilot')) {
+    if (!fs.existsSync(apMacroeconomicsQaScriptPath)) fail('AP Macroeconomics QA generator is missing.');
+    execFileSync(process.execPath, [apMacroeconomicsQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-microeconomics-foundation-pilot')) {
+    if (!fs.existsSync(apMicroeconomicsQaScriptPath)) fail('AP Microeconomics QA generator is missing.');
+    execFileSync(process.execPath, [apMicroeconomicsQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-english-language-foundation-pilot')) {
+    if (!fs.existsSync(apEnglishLanguageQaScriptPath)) fail('AP English Language QA generator is missing.');
+    execFileSync(process.execPath, [apEnglishLanguageQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-computer-science-principles-foundation-pilot')) {
+    if (!fs.existsSync(apComputerSciencePrinciplesQaScriptPath)) fail('AP Computer Science Principles QA generator is missing.');
+    execFileSync(process.execPath, [apComputerSciencePrinciplesQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-computer-science-a-foundation-pilot')) {
+    if (!fs.existsSync(apComputerScienceAQaScriptPath)) fail('AP Computer Science A QA generator is missing.');
+    execFileSync(process.execPath, [apComputerScienceAQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-english-literature-foundation-pilot')) {
+    if (!fs.existsSync(apEnglishLiteratureQaScriptPath)) fail('AP English Literature QA generator is missing.');
+    execFileSync(process.execPath, [apEnglishLiteratureQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-precalculus-foundation-pilot')) {
+    if (!fs.existsSync(apPrecalculusQaScriptPath)) fail('AP Precalculus QA generator is missing.');
+    execFileSync(process.execPath, [apPrecalculusQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-calculus-bc-foundation-pilot')) {
+    if (!fs.existsSync(apCalculusBcQaScriptPath)) fail('AP Calculus BC QA generator is missing.');
+    execFileSync(process.execPath, [apCalculusBcQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-european-history-foundation-pilot')) {
+    if (!fs.existsSync(apEuropeanHistoryQaScriptPath)) fail('AP European History QA generator is missing.');
+    execFileSync(process.execPath, [apEuropeanHistoryQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-physics-2-foundation-pilot')) {
+    if (!fs.existsSync(apPhysics2QaScriptPath)) fail('AP Physics 2 QA generator is missing.');
+    execFileSync(process.execPath, [apPhysics2QaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-physics-c-mechanics-foundation-pilot')) {
+    if (!fs.existsSync(apPhysicsCMechanicsQaScriptPath)) fail('AP Physics C: Mechanics QA generator is missing.');
+    execFileSync(process.execPath, [apPhysicsCMechanicsQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-art-history-foundation-pilot')) {
+    if (!fs.existsSync(apArtHistoryQaScriptPath)) fail('AP Art History QA generator is missing.');
+    execFileSync(process.execPath, [apArtHistoryQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-physics-c-em-foundation-pilot')) {
+    if (!fs.existsSync(apPhysicsCEmQaScriptPath)) fail('AP Physics C: E&M QA generator is missing.');
+    execFileSync(process.execPath, [apPhysicsCEmQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-comparative-government-foundation-pilot')) {
+    if (!fs.existsSync(apComparativeGovernmentQaScriptPath)) fail('AP Comparative Government QA generator is missing.');
+    execFileSync(process.execPath, [apComparativeGovernmentQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-african-american-studies-foundation-pilot')) {
+    if (!fs.existsSync(apAfricanAmericanStudiesQaScriptPath)) fail('AP African American Studies QA generator is missing.');
+    execFileSync(process.execPath, [apAfricanAmericanStudiesQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-music-theory-foundation-pilot')) {
+    if (!fs.existsSync(apMusicTheoryQaScriptPath)) fail('AP Music Theory QA generator is missing.');
+    execFileSync(process.execPath, [apMusicTheoryQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-seminar-foundation-pilot')) {
+    if (!fs.existsSync(apSeminarQaScriptPath)) fail('AP Seminar QA generator is missing.');
+    execFileSync(process.execPath, [apSeminarQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-spanish-language-foundation-pilot')) {
+    if (!fs.existsSync(apSpanishLanguageQaScriptPath)) fail('AP Spanish Language QA generator is missing.');
+    execFileSync(process.execPath, [apSpanishLanguageQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-french-language-foundation-pilot')) {
+    if (!fs.existsSync(apFrenchLanguageQaScriptPath)) fail('AP French Language QA generator is missing.');
+    execFileSync(process.execPath, [apFrenchLanguageQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-research-foundation-pilot')) {
+    if (!fs.existsSync(apResearchQaScriptPath)) fail('AP Research QA generator is missing.');
+    execFileSync(process.execPath, [apResearchQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-spanish-literature-foundation-pilot')) {
+    if (!fs.existsSync(apSpanishLiteratureQaScriptPath)) fail('AP Spanish Literature QA generator is missing.');
+    execFileSync(process.execPath, [apSpanishLiteratureQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-german-language-foundation-pilot')) {
+    if (!fs.existsSync(apGermanLanguageQaScriptPath)) fail('AP German Language QA generator is missing.');
+    execFileSync(process.execPath, [apGermanLanguageQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-latin-foundation-pilot')) {
+    if (!fs.existsSync(apLatinQaScriptPath)) fail('AP Latin QA generator is missing.');
+    execFileSync(process.execPath, [apLatinQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-italian-language-foundation-pilot')) {
+    if (!fs.existsSync(apItalianLanguageQaScriptPath)) fail('AP Italian Language QA generator is missing.');
+    execFileSync(process.execPath, [apItalianLanguageQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-chinese-language-foundation-pilot')) {
+    if (!fs.existsSync(apChineseLanguageQaScriptPath)) fail('AP Chinese Language QA generator is missing.');
+    execFileSync(process.execPath, [apChineseLanguageQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-japanese-language-foundation-pilot')) {
+    if (!fs.existsSync(apJapaneseLanguageQaScriptPath)) fail('AP Japanese Language QA generator is missing.');
+    execFileSync(process.execPath, [apJapaneseLanguageQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-2d-art-and-design-foundation-pilot')) {
+    if (!fs.existsSync(ap2dArtAndDesignQaScriptPath)) fail('AP 2-D Art and Design QA generator is missing.');
+    execFileSync(process.execPath, [ap2dArtAndDesignQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-3d-art-and-design-foundation-pilot')) {
+    if (!fs.existsSync(ap3dArtAndDesignQaScriptPath)) fail('AP 3-D Art and Design QA generator is missing.');
+    execFileSync(process.execPath, [ap3dArtAndDesignQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'ap-drawing-foundation-pilot')) {
+    if (!fs.existsSync(apDrawingQaScriptPath)) fail('AP Drawing QA generator is missing.');
+    execFileSync(process.execPath, [apDrawingQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'digital-sat-foundation-pilot')) {
+    if (!fs.existsSync(digitalSatQaScriptPath)) fail('Digital SAT QA generator is missing.');
+    execFileSync(process.execPath, [digitalSatQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'act-foundation-pilot')) {
+    if (!fs.existsSync(actQaScriptPath)) fail('ACT Enhanced QA generator is missing.');
+    execFileSync(process.execPath, [actQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'psat-nmsqt-foundation-pilot')) {
+    if (!fs.existsSync(psatNmsqtQaScriptPath)) fail('PSAT/NMSQT QA generator is missing.');
+    execFileSync(process.execPath, [psatNmsqtQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   manifest = buildManifest();
 }

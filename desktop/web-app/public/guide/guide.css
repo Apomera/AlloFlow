@@ -67,6 +67,10 @@ a:hover {
   border-radius: 0.15rem;
 }
 
+:where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+
 .skip-link {
   position: fixed;
   z-index: 1000;
@@ -1061,6 +1065,21 @@ hr {
 
   .chapter-nav a[aria-current="page"] {
     border: 1px solid Highlight;
+  }
+
+  .listen-btn,
+  .rtools-toggle,
+  .rtools-panel button {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .listen-btn[aria-pressed="true"],
+  .rtools-panel button[aria-pressed="true"] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
   }
 }
 

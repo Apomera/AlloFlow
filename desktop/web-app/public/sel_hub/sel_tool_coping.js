@@ -29451,11 +29451,63 @@ if (typeof window !== 'undefined') {
       // ══════════════════════════════════════════════════════════
       // ── Final Render ──
       // ══════════════════════════════════════════════════════════
+      var _copBuildSummary = function() {
+        var viewed = Object.keys(viewedStrats || {}).filter(function(k) { return viewedStrats[k]; });
+        var planList = Array.isArray(d.myPlan) ? d.myPlan : (Array.isArray(d.favoriteStrats) ? d.favoriteStrats : []);
+        var lines = [
+          'Coping Toolbox — My Plan & Summary',
+          'Current tab: ' + activeTab + ' | Strategies explored: ' + viewed.length + ' | Saved plan items: ' + planList.length
+        ];
+        if (planList.length) lines.push('My strategies: ' + planList.map(function(x) { return typeof x === 'string' ? x : (x && (x.name || x.title || x.id) || ''); }).filter(Boolean).join(', '));
+        if (cpRpReflection && String(cpRpReflection).trim()) lines.push('', 'REHEARSAL REFLECTION:', String(cpRpReflection).trim());
+        return lines.join('\n');
+      };
+      var _copSpeak = function() {
+        var clean = _copBuildSummary().replace(/\s+/g, ' ').trim();
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            addToast('Audio is muted in top bar', 'info');
+            return;
+          }
+        } catch (_) {}
+        if (typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _copCopy = function() {
+        var body = _copBuildSummary();
+        var okFn = function() { addToast('Coping plan copied to clipboard', 'success'); announceToSR('Coping plan copied to clipboard.'); };
+        var errFn = function() { addToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _copDownload = function() {
+        try {
+          var blob = new Blob([_copBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-coping-plan.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          addToast('Downloaded sel-coping-plan.txt', 'success');
+          announceToSR('Coping plan downloaded.');
+        } catch (_) { addToast('Could not download file', 'warning'); }
+      };
+      var _copUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _copBd('#475569'), background: _copBg('#1e293b'), color: _copFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { className: 'selh-coping', style: { minHeight: '100%' } },
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('coping', h, ctx) : null),
         tabBar,
         (cpTs && activeTab !== 'rehearse') ? cpTs.renderJump({ onOpen: function() { upd({ activeTab: 'rehearse', spId: '', cpRpScenarioId: '' }); } }) : null,
         heroBand,
+        h('div', { role: 'group', 'aria-label': 'Read aloud and export coping plan', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+          h('button', { type: 'button', onClick: _copSpeak, style: _copUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _copCopy, style: _copUdlBtn }, '📋 Copy plan'),
+          h('button', { type: 'button', onClick: _copDownload, style: _copUdlBtn }, '⬇ Download .txt')
+        ),
         copingCommandPanel(),
         dailyCheckin,
         dailyRecBanner,

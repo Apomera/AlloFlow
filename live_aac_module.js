@@ -1344,6 +1344,15 @@ const _alloUseMailboxImageDelivery = ({
   };
 };
 const _alloAacFallbackLangCtx = typeof React !== 'undefined' && typeof React.createContext === 'function' ? React.createContext(null) : null;
+const LIVE_AAC_A11Y_CSS_ID = 'allo-live-aac-a11y-css';
+function _ensureLiveAacA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(LIVE_AAC_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = LIVE_AAC_A11Y_CSS_ID;
+  style.textContent = ['[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-live-aac="true"][role="dialog"] > div { border: 2px solid CanvasText !important; }', '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-live-aac="true"], [data-live-aac="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
+  document.head.appendChild(style);
+}
 const LiveAacBoardDialog = ({
   payload,
   onDismiss,
@@ -1472,6 +1481,7 @@ const LiveAacBoardDialog = ({
     direction
   };
   useEffect(() => {
+    _ensureLiveAacA11yCss();
     const dialog = dialogRef.current;
     const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack = window.__alloFocusTrapStack || [] : null;
     const trap = {
@@ -1526,10 +1536,10 @@ const LiveAacBoardDialog = ({
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target.isContentEditable);
     };
     const handleKey = event => {
-      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || !isTopTrap()) return;
       const currentDialog = dialogRef.current;
       const kb = keyboardStateRef.current;
-      if (event.key === 'Tab') {
+      if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         const focusable = currentDialog ? Array.from(currentDialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')).filter(el => {
           if (!el || el.disabled || el.hidden || el.closest('[hidden], [inert], [aria-hidden="true"]') || el.getAttribute('aria-hidden') === 'true') return false;
           if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
@@ -1557,7 +1567,7 @@ const LiveAacBoardDialog = ({
         return;
       }
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onDismissRef.current === 'function') onDismissRef.current();
@@ -1631,6 +1641,7 @@ const LiveAacBoardDialog = ({
     other: 'bg-slate-100 text-slate-900'
   };
   return /*#__PURE__*/React.createElement("div", {
+    "data-live-aac": "true",
     role: "dialog",
     "aria-modal": "true",
     "aria-label": tr('live_aac.board_from_teacher', 'AAC Board from Teacher'),
@@ -1983,10 +1994,14 @@ const MailboxImageDeliveryMonitor = ({
       clearTimeout(timer);
     };
   }, [enabled, state.key, state.status, completed, state.total, state.omitted, revisionReceipts]);
+  useEffect(() => {
+    _ensureLiveAacA11yCss();
+  }, []);
   if (!enabled || !receiveError && (state.status === 'idle' || state.status === 'ready')) return null;
   const failed = receiveError || state.status === 'failed';
   const failure = _alloMailboxImageFailure(state);
   return /*#__PURE__*/React.createElement("div", {
+    "data-live-aac": "true",
     className: "no-print",
     style: {
       position: 'fixed',
@@ -2097,8 +2112,11 @@ const MailboxImageStatusFeedback = ({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pendingRef = useRef(null);
-  useEffect(() => () => {
-    pendingRef.current = null;
+  useEffect(() => {
+    _ensureLiveAacA11yCss();
+    return () => {
+      pendingRef.current = null;
+    };
   }, []);
   const retry = async () => {
     // React state may not have rendered between two activation events.
@@ -2119,6 +2137,7 @@ const MailboxImageStatusFeedback = ({
     }
   };
   return /*#__PURE__*/React.createElement("span", {
+    "data-live-aac": "true",
     style: {
       display: 'inline-flex',
       flexWrap: 'wrap',

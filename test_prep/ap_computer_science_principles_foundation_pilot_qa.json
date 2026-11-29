@@ -1,0 +1,319 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-computer-science-principles-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "AP Computer Science Principles Course and Exam Description, Effective Fall 2023, Course Framework V.1",
+    "itemCount": 320,
+    "units": {
+      "declaredCount": 5,
+      "representedCount": 5,
+      "missing": [],
+      "itemsPerUnit": {
+        "creative-development": 40,
+        "data": 64,
+        "algorithms-and-programming": 106,
+        "computer-systems-and-networks": 42,
+        "impact-of-computing": 68
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 35,
+      "representedCount": 35,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 35,
+      "minItemsPerDeclaredTopic": 5,
+      "medianItemsPerDeclaredTopic": 8,
+      "itemsPerTopic": {
+        "1.1": 10,
+        "1.2": 10,
+        "1.3": 10,
+        "1.4": 10,
+        "2.1": 20,
+        "2.2": 16,
+        "2.3": 14,
+        "2.4": 14,
+        "3.1": 6,
+        "3.2": 5,
+        "3.3": 6,
+        "3.4": 5,
+        "3.5": 6,
+        "3.6": 6,
+        "3.7": 6,
+        "3.8": 7,
+        "3.9": 7,
+        "3.10": 8,
+        "3.11": 6,
+        "3.12": 5,
+        "3.13": 6,
+        "3.14": 5,
+        "3.15": 5,
+        "3.16": 5,
+        "3.17": 6,
+        "3.18": 6,
+        "4.1": 16,
+        "4.2": 13,
+        "4.3": 13,
+        "5.1": 11,
+        "5.2": 11,
+        "5.3": 11,
+        "5.4": 11,
+        "5.5": 11,
+        "5.6": 13
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 320,
+      "counts": {
+        "0": 80,
+        "1": 80,
+        "2": 80,
+        "3": 80
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 320,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 40.9,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 960,
+      "distinctDistractorRationaleCount": 960,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 15,
+      "knowledgeChecks": 15,
+      "flashcards": 15,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 25,
+      "constructedResponseWorkshops": 5,
+      "topicDiagnosticRoutes": 15,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 8,
+      "spacedReviewPlans": 5,
+      "sourceCatalog": 7
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 15,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 2125,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "ap-computer-science-principles-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-26T00:00:00.000Z",
+  "packId": "ap-computer-science-principles-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [
+    {
+      "check": "independent-human-review",
+      "asset": "pack",
+      "recordId": "",
+      "message": "Before public release, obtain independent AP Computer Science Principles subject-expert, rights, accessibility, production, field-testing, psychometric, and current-CED review.",
+      "requiresHumanJudgment": true
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent."
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 5 AP CSP Big Ideas, 35 official topics, public weight ranges, and 6 Computational Thinking Practices are represented."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 80/80/80/80 A-D distribution, zero KC lexical leakage, and choice-length parity (< 1.25x)."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and CTP practice."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native study layers (5 chapters, 15 sections, 15 checks, 15 cards, 5 aids, 5 diagrams, 5 quick ref, 25 glossary, 6 playbooks, 5 workshops, 8 sessions, routes) match declared counts."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Native chapters, sections, diagrams, and Create PT workshops meet structural, accessibility, uniqueness, and depth invariants."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references and native-original provenance markers are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared."
+    },
+    {
+      "id": "expert-review-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Independent AP CSP subject-expert review remains pending and release-blocking."
+    },
+    {
+      "id": "psychometric-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official."
+    },
+    {
+      "id": "text-hygiene",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero glued-word punctuation defects across pack and library."
+    },
+    {
+      "id": "quantitative-verification",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Programmatic verification of >= 63 AP CSP computation and pseudocode-tracing routines passes 100%."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero exact or conservative high-similarity (Jaccard >= 0.82) duplicate prompt pairs exist intra-pack or against AP CSA."
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories."
+    },
+    {
+      "id": "deployment-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Source and deployment mirrors are byte-identical when present."
+    }
+  ],
+  "metrics": {
+    "itemCount": 320,
+    "unitCount": 5,
+    "officialTopicCount": 35,
+    "topicCoveragePercent": 100,
+    "unitCounts": {
+      "creative-development": 40,
+      "data": 64,
+      "algorithms-and-programming": 106,
+      "computer-systems-and-networks": 42,
+      "impact-of-computing": 68
+    },
+    "practiceCounts": {
+      "CTP1": 19,
+      "CTP6": 44,
+      "CTP5": 100,
+      "CTP4": 114,
+      "CTP3": 17,
+      "CTP2": 26
+    },
+    "answerCounts": {
+      "A": 80,
+      "B": 80,
+      "C": 80,
+      "D": 80
+    },
+    "chapterCount": 5,
+    "sectionCount": 15,
+    "knowledgeCheckCount": 15,
+    "flashcardCount": 15,
+    "memoryAidCount": 5,
+    "diagramCount": 5,
+    "quickReferenceCount": 5,
+    "glossaryTermCount": 25,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 5,
+    "topicDiagnosticRouteCount": 15,
+    "studySessionCount": 8,
+    "spacedReviewPlanCount": 5,
+    "richLessonPrototypeCount": 5,
+    "nearDuplicatePairCount": 0,
+    "crossPackCsaOverlapCount": 0,
+    "verifiedMathCheckCount": 65,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0,
+    "brokenPunctCount": 0
+  },
+  "inputs": {
+    "packSha256": "303368a4bd678edefa5ab8902d29f64a4b2db3f1ac087fffffcc3cf172b99470",
+    "learningLibrarySha256": "69f690edec96af2e7236c1795c7d0ddc772aa4a8744c35c167cf1c2b1f9bdd1b",
+    "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-computer-science-principles-course-and-exam-description.pdf",
+    "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-computer-science-principles",
+    "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-computer-science-principles/exam"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "303368a4bd678edefa5ab8902d29f64a4b2db3f1ac087fffffcc3cf172b99470",
+      "deploySha256": "303368a4bd678edefa5ab8902d29f64a4b2db3f1ac087fffffcc3cf172b99470"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "69f690edec96af2e7236c1795c7d0ddc772aa4a8744c35c167cf1c2b1f9bdd1b",
+      "deploySha256": "69f690edec96af2e7236c1795c7d0ddc772aa4a8744c35c167cf1c2b1f9bdd1b"
+    }
+  ],
+  "releaseBlockers": [
+    "Independent AP Computer Science Principles subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and current-CED/policy reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

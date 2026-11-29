@@ -86,10 +86,9 @@ describe('the builder', () => {
       // Still a file that can reach nothing: no address, no request, no speech engine.
       const script = [...new JSDOM(made.html).window.document.querySelectorAll('script')].find((node) => !node.type).textContent;
       expect(script).not.toMatch(/https?:\/\/|fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|speechSynthesis|getUserMedia/);
-      // Re-pinned 2026-11-22 (Show my teacher) from 305000: Waves 1-6 + deskside conferencing fold & coded check focus box (~316.5 KB).
-      expect(Buffer.byteLength(made.html, 'utf8')).// Re-pinned 2026-11-23 from 322000 (322,063 B): the start screen clears what the last reader kept in memory, a Symbol Runner
-      // check shows its task line on Get ready, and three label lines were added.
-      toBeLessThan(326000);
+      // Re-pinned 2026-11-26 (Wave K) from 326000 (337,358 B): Waves A–J added Switch auto-scan, Audio speed (0.75x),
+      // Keyboard shortcuts legend, and on-device Read Aloud controls to the shared packet shell.
+      expect(Buffer.byteLength(made.html, 'utf8')).toBeLessThan(345000);
     }
   });
 

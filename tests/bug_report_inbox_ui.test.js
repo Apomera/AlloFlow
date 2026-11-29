@@ -553,4 +553,34 @@ describe('developer bug report inbox', () => {
     page.byId('group-reports').click();
     expect(page.byId('report-list').querySelector('details').open).toBe(true);
   });
+
+  it('renders choices-only bug_report_v2 records cleanly alongside legacy reports (2026-11-27 Item 3.4)', async () => {
+    const v2 = {
+      id: 'bug:1792857600999:v2abcd12',
+      schema_version: '2.0',
+      submitted_at: '2026-11-27T12:00:00.000Z',
+      expires_at: '2026-12-11T12:00:00.000Z',
+      category: 'audio',
+      area: 'reading',
+      build: 'abc1234',
+      browser_family: 'chrome',
+      device_kind: 'computer',
+      url_path: '/app/',
+      error_count: 2,
+      error_codes: ['api:transient:503', 'js:tts'],
+    };
+    const page = createPage(vi.fn().mockResolvedValue(response([v2, report('legacy-1')])));
+    await page.login();
+    const btn = Array.from(page.byId('report-list').querySelectorAll('button')).find(b => b.dataset.receipt === v2.id);
+    expect(btn).toBeTruthy();
+    expect(btn.textContent).toContain('Category: audio');
+    expect(btn.textContent).toContain('Area: reading');
+    btn.click();
+    expect(page.byId('detail-type').textContent).toContain('v2 · audio');
+    expect(page.byId('detail-what').textContent).toContain('api:transient:503');
+    expect(page.byId('detail-steps').textContent).toContain('Choices-only report');
+    expect(page.byId('detail-steps').textContent).toContain('Build: abc1234');
+    expect(page.byId('detail-browser').textContent).toBe('chrome · computer');
+    expect(page.byId('detail-url').textContent).toBe('/app/');
+  });
 });

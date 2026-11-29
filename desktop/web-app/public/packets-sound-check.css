@@ -1,0 +1,44 @@
+/* Adaptive Sound Skills Check styles — token-driven, high contrast, zero raw hex */
+.sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.sc-mode-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1rem; margin: 1rem 0; display: grid; gap: 0.65rem; }
+.sc-mode-box legend { font-weight: 700; padding: 0 0.35rem; }
+.sc-radio { display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; line-height: 1.45; }
+.sc-radio input { margin-top: 0.25rem; min-width: 1.15rem; min-height: 1.15rem; }
+.sc-run-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 1rem; }
+.sc-prompt-card { padding: 1.25rem; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); margin-bottom: 1rem; }
+.sc-prompt { font-size: 1.35rem; font-weight: 700; margin: 0 0 0.5rem; color: var(--ink); }
+.sc-expected { font-size: 1rem; font-weight: 600; color: var(--accent); margin: 0 0 0.75rem; }
+.sc-prompt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0; }
+.sc-prompt-tools .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.sc-bi-note { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border-inline-start: 4px solid var(--accent); background: var(--note); border-radius: var(--radius); font-size: 0.95rem; color: var(--ink); }
+.sc-bi-note[dir="rtl"] { text-align: right; }
+.sc-qr-box { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); text-align: center; background: var(--surface); }
+.sc-qr-box img { max-width: 100%; height: auto; border-radius: 8px; }
+.sc-qr-anchor .auto-qr-box { margin: 1rem 0; }
+.sc-lang-field { margin-bottom: 1rem; max-width: 26rem; }
+.sc-timer { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }
+.sc-adult-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.sc-adult-row .btn { flex: 1 1 9rem; min-height: 3.25rem; font-weight: 700; }
+.sc-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.sc-choice-btn { min-height: 3.5rem; font-size: 1.15rem; font-weight: 700; }
+.sc-run-foot { margin: 0.5rem 0 0; }
+.sc-summary-list { display: grid; gap: 0.65rem; margin: 1rem 0; }
+.sc-level-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.sc-badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 0.82rem; font-weight: 700; }
+.sc-next-card { padding: 1rem 1.1rem; border-left: 4px solid var(--accent); background: var(--paper-soft, var(--surface)); border-radius: var(--radius); margin: 1rem 0; }
+.sc-next-card h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.sc-next-card p { margin: 0; }
+.guide-table-wrap { overflow-x: auto; max-width: 100%; }
+.guide-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.guide-table th, .guide-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.guide-table thead th { font-weight: 700; border-bottom: 2px solid var(--line-strong); }
+@media (max-width: 640px) {
+  .guide-table, .guide-table tbody, .guide-table tr, .guide-table td { display: block; width: 100%; }
+  .guide-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .guide-table tr { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.65rem 0.75rem; margin-bottom: 0.75rem; background: var(--surface); }
+  .guide-table td { border-bottom: 0; padding: 0.25rem 0; }
+}
+@media print {
+  .skip, .top, .proof, .foot, .actions, .sc-run-foot, .auto-qr-box, .batch, #cat-bi-toggle, #sc-bi-toggle, #cat-setup, #cat-run, #sc-setup, #sc-run { display: none !important; }
+  .sheet { border: 0; box-shadow: none; padding: 0; }
+}

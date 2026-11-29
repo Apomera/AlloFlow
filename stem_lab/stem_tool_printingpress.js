@@ -5278,21 +5278,43 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           }
         }
 
+        function buildNotebookText() {
+          var text = [__alloT('stem.printingpress.run_notebook', 'Print-run notebook'),
+            __alloFill(__alloT('stem.printingpress.run_total', 'Completed impressions: {count}'), { count: count }),
+            __alloT('stem.printingpress.recent_proofs', 'Most recent proofs (up to 12)'), ''];
+          run.proofs.forEach(function(proof) {
+            text.push('#' + proof.number + ' — ' + proof.phrase + ' — ' + (proof.mode === 'guided' ? __alloT('stem.printingpress.guided_proof', 'Guided tour') : __alloT('stem.printingpress.manual_proof', 'Hands-on')) + (proof.timestamp ? ' — ' + proof.timestamp : '') + (proof.prediction ? ' — ' + __alloT('stem.printingpress.prediction_record', 'Prediction') + ': ' + predictionLabels[proof.prediction] : ''));
+          });
+          text.push('', __alloT('stem.printingpress.run_notes', 'My observations'), run.notes || __alloT('stem.printingpress.no_run_notes', 'No observations yet.'));
+          return text.join('\n');
+        }
         function downloadNotebook() {
           try {
-            var text = [__alloT('stem.printingpress.run_notebook', 'Print-run notebook'),
-              __alloFill(__alloT('stem.printingpress.run_total', 'Completed impressions: {count}'), { count: count }),
-              __alloT('stem.printingpress.recent_proofs', 'Most recent proofs (up to 12)'), ''];
-            run.proofs.forEach(function(proof) {
-              text.push('#' + proof.number + ' — ' + proof.phrase + ' — ' + (proof.mode === 'guided' ? __alloT('stem.printingpress.guided_proof', 'Guided tour') : __alloT('stem.printingpress.manual_proof', 'Hands-on')) + (proof.timestamp ? ' — ' + proof.timestamp : '') + (proof.prediction ? ' — ' + __alloT('stem.printingpress.prediction_record', 'Prediction') + ': ' + predictionLabels[proof.prediction] : ''));
-            });
-            text.push('', __alloT('stem.printingpress.run_notes', 'My observations'), run.notes || __alloT('stem.printingpress.no_run_notes', 'No observations yet.'));
-            var url = URL.createObjectURL(new Blob([text.join('\n')], { type: 'text/plain;charset=utf-8' }));
+            var url = URL.createObjectURL(new Blob([buildNotebookText()], { type: 'text/plain;charset=utf-8' }));
             var link = document.createElement('a'); link.href = url; link.download = 'printing-press-notebook.txt';
             document.body.appendChild(link); link.click(); link.remove();
             setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
             setNotebookMessage(__alloT('stem.printingpress.notebook_downloaded', 'Notebook downloaded with your recent proofs and observations.'));
           } catch (e) { setNotebookMessage(__alloT('stem.printingpress.notebook_download_failed', 'Download could not start. Your notebook is still here; try again.')); }
+        }
+        function listenNotebook() {
+          var clean = buildNotebookText().replace(/\s+/g, ' ').trim();
+          if (!clean) return;
+          try {
+            if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+              setNotebookMessage(__alloT('stem.printingpress.audio_muted', 'Audio is muted in the top bar.'));
+              return;
+            }
+          } catch (_) {}
+          if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+          try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        }
+        function copyNotebook() {
+          var body = buildNotebookText();
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(body))
+            .then(function() { setNotebookMessage(__alloT('stem.printingpress.notebook_copied', 'Notebook copied to clipboard.')); })
+            .catch(function() { setNotebookMessage(__alloT('stem.printingpress.notebook_copy_failed', 'Copy failed — use Download notebook.')); });
         }
         function useProofAsTitle(proof) {
           var current = (d.broadsideDraft === undefined ? savedState.broadsideDraft : d.broadsideDraft) || {};
@@ -6143,7 +6165,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             h('textarea', { id: 'pp-run-notes', value: run.notes, rows: 3, maxLength: 4000, 'aria-describedby': 'pp-run-notes-help', onChange: function(e) { updateRun({ notes: e.target.value }); }, style: { width: '100%', boxSizing: 'border-box', padding: 10, border: '1px solid ' + T.border, borderRadius: 8, background: T.cardAlt, color: T.text, resize: 'vertical', fontSize: 14 } }),
-            h('button', { type: 'button', className: 'printingpress-no-print', onClick: downloadNotebook, disabled: !count && !run.notes.trim(), style: btn({ marginTop: 10 }) }, __alloT('stem.printingpress.download_run_notebook', 'Download notebook')),
+            h('div', { className: 'printingpress-no-print', style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 } },
+              h('button', { type: 'button', onClick: downloadNotebook, disabled: !count && !run.notes.trim(), style: btn() }, __alloT('stem.printingpress.download_run_notebook', 'Download notebook')),
+              h('button', { type: 'button', onClick: listenNotebook, disabled: !count && !run.notes.trim(), style: btn() }, __alloT('stem.printingpress.listen_run_notebook', '🔊 Listen')),
+              h('button', { type: 'button', onClick: copyNotebook, disabled: !count && !run.notes.trim(), style: btn() }, __alloT('stem.printingpress.copy_run_notebook', '📋 Copy notebook'))),
             h('p', { role: 'status', style: { fontSize: 12, color: T.muted, marginBottom: 0 } }, notebookMessage)
           ),
 

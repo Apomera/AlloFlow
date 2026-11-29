@@ -226,6 +226,22 @@ async function sha256Hex(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// 2026-11-27 (Item 3.4): daily-rotated HMAC-SHA256 IP key so rate-limit keys cannot be correlated across days
+// or reversed via rainbow tables.
+async function hmacDailyIp(request, env) {
+  const ip = submitClientIp(request);
+  const day = new Date().toISOString().slice(0, 10);
+  const secret = String((env && (env.RATE_LIMIT_SALT || env.BUG_REPORTS_ADMIN_TOKEN || env.ADMIN_TOKEN)) || 'alloflow-daily-rate-salt');
+  const enc = new TextEncoder();
+  try {
+    const key = await crypto.subtle.importKey('raw', enc.encode(`${secret}:${day}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const sig = await crypto.subtle.sign('HMAC', key, enc.encode(ip));
+    return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch (_) {
+    return sha256Hex(`${day}:${ip}`);
+  }
+}
+
 // Returns { refusal: null | { status, error, retryAfterHint }, hash }. Counts the
 // request against the per-IP windows when it is allowed through.
 async function submitAbuseRefusal(request, env, rawBody) {
@@ -233,7 +249,7 @@ async function submitAbuseRefusal(request, env, rawBody) {
   const hash = await sha256Hex(route + '\0' + rawBody);
   const unavailable = { refusal: { status: 503, error: 'Submission protection is unavailable. Your draft has not been submitted.' }, hash };
   if (!env.SUBMIT_RATE || typeof env.SUBMIT_RATE.get !== 'function' || typeof env.SUBMIT_RATE.put !== 'function') return unavailable;
-  const ip = await sha256Hex(submitClientIp(request));
+  const ip = await hmacDailyIp(request, env);
   const minuteKey = `submitrate:${ip}:${Math.floor(Date.now() / 60000)}`;
   const dayKey = `submitday:${ip}:${new Date().toISOString().slice(0, 10)}`;
   const dupeKey = `submitdupe:${hash}`;
@@ -443,13 +459,34 @@ async function handleItemCorrectionSubmit(request, env, intake) {
 // Requires a KV binding `BUG_REPORTS` in wrangler.toml. The inbox reader uses
 // BUG_REPORTS_ADMIN_TOKEN, with ADMIN_TOKEN retained as a legacy fallback.
 
+// 2026-11-27 (Item 3.4): choices-only / zero-free-text bug report allowlist.
+const BUG_V2_KEYS = ['schema', 'category', 'area', 'build', 'browser_family', 'device_kind', 'url_path', 'error_count', 'error_codes'];
+const BUG_V2_CATEGORIES = new Set(['click', 'blank', 'audio', 'looks', 'other']);
+const BUG_V2_AREAS = new Set(['reading', 'word_sounds', 'math_stem', 'aac_symbols', 'clinical', 'settings_audio', 'other']);
+const BUG_V2_BROWSERS = new Set(['chrome', 'edge', 'safari', 'firefox', 'other']);
+const BUG_V2_DEVICES = new Set(['phone', 'tablet', 'computer', 'unknown']);
+const BUG_V2_CODE_RE = /^[a-z0-9_.:-]{1,48}$/i;
+const BUG_V2_BUILD_RE = /^[a-z0-9._-]{1,32}$/i;
+const BUG_V2_PATH_RE = /^\/[a-z0-9_./-]{0,120}$/i;
+
 function validateBug(p) {
-  if (!p || typeof p !== 'object') return 'Body must be a JSON object.';
-  const what = typeof p.what === 'string' ? p.what : '';
-  const steps = typeof p.steps === 'string' ? p.steps : '';
-  if (!what.trim() && !steps.trim()) return 'Report needs a description (what/steps).';
-  for (const [f, max] of [['type', 60], ['what', 16000], ['steps', 8000], ['browser', 500], ['url', 500]]) {
-    if (p[f] != null && (typeof p[f] !== 'string' || p[f].length > max)) return `${f} must be a string up to ${max} chars.`;
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return { status: 400, error: 'Body must be a JSON object.' };
+  const keys = Object.keys(p);
+  if (!keys.length) return { status: 400, error: 'Empty report.' };
+  // Refuse legacy free-text fields (what/steps) or any unknown field with 422.
+  if (keys.some((k) => !BUG_V2_KEYS.includes(k))) {
+    return { status: 422, error: 'choices_only_required', message: 'Free-text fields are not accepted on /submitBug. Use allowlisted choices only.' };
+  }
+  if (p.schema !== 'bug_report_v2') return { status: 422, error: 'choices_only_required', message: 'schema must be bug_report_v2.' };
+  if (typeof p.category !== 'string' || !BUG_V2_CATEGORIES.has(p.category)) return { status: 422, error: 'Invalid category.' };
+  if (typeof p.area !== 'string' || !BUG_V2_AREAS.has(p.area)) return { status: 422, error: 'Invalid area.' };
+  if (typeof p.build !== 'string' || !BUG_V2_BUILD_RE.test(p.build)) return { status: 422, error: 'Invalid build.' };
+  if (typeof p.browser_family !== 'string' || !BUG_V2_BROWSERS.has(p.browser_family)) return { status: 422, error: 'Invalid browser_family.' };
+  if (typeof p.device_kind !== 'string' || !BUG_V2_DEVICES.has(p.device_kind)) return { status: 422, error: 'Invalid device_kind.' };
+  if (typeof p.url_path !== 'string' || !BUG_V2_PATH_RE.test(p.url_path)) return { status: 422, error: 'Invalid url_path.' };
+  if (!Number.isInteger(p.error_count) || p.error_count < 0 || p.error_count > 500) return { status: 422, error: 'Invalid error_count.' };
+  if (!Array.isArray(p.error_codes) || p.error_codes.length > 10 || p.error_codes.some((c) => typeof c !== 'string' || !BUG_V2_CODE_RE.test(c))) {
+    return { status: 422, error: 'Invalid error_codes.' };
   }
   return null;
 }
@@ -856,7 +893,8 @@ const BUG_RESPONSE_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 };
 const BUG_KEY_PATTERN = BUG_RECEIPT_PATTERN;
-const BUG_REPORT_RETENTION_SECONDS = 30 * 24 * 60 * 60;
+// 2026-11-27 (Item 3.4): shortened retention from 30 days to 14 days for bug reports and feedback.
+const BUG_REPORT_RETENTION_SECONDS = 14 * 24 * 60 * 60;
 
 // Count network bytes before decoding/parsing. Content-Length is only an early
 // refusal: absent, understated, and chunked bodies still use the actual cap.
@@ -940,45 +978,44 @@ async function handleBugSubmit(request, env, intake) {
   let p;
   try { p = JSON.parse(body.text); } catch (_) { return bugResponse({ ok: false, error: 'Invalid JSON.' }, 400); }
   const err = validateBug(p);
-  if (err) return bugResponse({ ok: false, error: err }, 400);
+  if (err) return bugResponse({ ok: false, error: err.error || err, ...(err.message ? { message: err.message } : {}) }, err.status || 400);
 
-  const piiFindings = scanForPii([p.what, p.steps, p.url].filter(Boolean).join('\n'));
   const now = Date.now();
-  const submittedAt = new Date(now).toISOString();
+  // 2026-11-27 (Item 3.4): round submitted_at to the hour to avoid fine-grained timing correlation.
+  const submittedAt = new Date(Math.floor(now / 3600000) * 3600000).toISOString();
+  // 2026-11-27 (Item 3.4): strictly allowlisted choices-only record — zero free text, zero country, zero raw UA.
   const record = {
-    schema_version: '1.0',
+    schema_version: '2.0',
     kind: 'bug_report',
     submitted_at: submittedAt,
     expires_at: new Date(now + BUG_REPORT_RETENTION_SECONDS * 1000).toISOString(),
-    type: (p.type || 'Bug Report').slice(0, 60),
-    what: (p.what || '').slice(0, 16000),
-    steps: (p.steps || '').slice(0, 8000),
-    browser: (p.browser || '').slice(0, 500),
-    url: sanitizeBugUrl(p.url),
-    pii_scan: { ran_server_side: true, findings: piiFindings },
-    submitter: {
-      ip_country: request.cf?.country || null,
-      user_agent: (request.headers.get('User-Agent') || '').slice(0, 200),
-    },
+    category: p.category,
+    area: p.area,
+    build: p.build,
+    browser_family: p.browser_family,
+    device_kind: p.device_kind,
+    url_path: p.url_path,
+    error_count: p.error_count,
+    error_codes: p.error_codes.slice(0, 10),
   };
-  // Only new records receive expiration; no legacy migration or deletion.
+  // Only new records receive 14-day expiration; no legacy migration or deletion.
   const id = `bug:${now}:${crypto.randomUUID().slice(0, 8)}`;
   try {
     await env.BUG_REPORTS.put(id, JSON.stringify(record), {
       expirationTtl: BUG_REPORT_RETENTION_SECONDS,
-      metadata: { submitted_at: submittedAt, pii: piiFindings.length > 0, country: record.submitter.ip_country },
+      metadata: { submitted_at: submittedAt, category: record.category, area: record.area },
     });
   } catch (_) {
     return bugResponse({ ok: false, error: 'Could not store report. Please try again.' }, 502);
   }
-  return bugResponse({ ok: true, id, pii_findings_count: piiFindings.length }, 201);
+  return bugResponse({ ok: true, id, pii_findings_count: 0 }, 201);
 }
 
 const ADMIN_AUTH_MAX_FAILS = 15;
 const ADMIN_AUTH_WINDOW_SECONDS = 600;
 
-async function adminAuthRateKey(request, scope) {
-  const ipHash = await sha256Hex(submitClientIp(request));
+async function adminAuthRateKey(request, scope, env) {
+  const ipHash = await hmacDailyIp(request, env);
   return `adminfail:${scope}:${ipHash}`;
 }
 
@@ -992,7 +1029,7 @@ async function checkAdminAuthRateLimit(request, env, scope) {
   const kv = adminRateKv(env);
   if (!kv) return false;
   try {
-    const key = await adminAuthRateKey(request, scope);
+    const key = await adminAuthRateKey(request, scope, env);
     const raw = await kv.get(key);
     return (Number(raw) || 0) >= ADMIN_AUTH_MAX_FAILS;
   } catch (_) {
@@ -1004,7 +1041,7 @@ async function recordAdminAuthFailure(request, env, scope) {
   const kv = adminRateKv(env);
   if (!kv) return;
   try {
-    const key = await adminAuthRateKey(request, scope);
+    const key = await adminAuthRateKey(request, scope, env);
     const count = (Number(await kv.get(key)) || 0) + 1;
     await kv.put(key, String(count), { expirationTtl: ADMIN_AUTH_WINDOW_SECONDS });
   } catch (_) { /* best-effort throttle */ }
@@ -1127,7 +1164,7 @@ const PACKETS_FEEDBACK_ENUMS = {
     'packets-read-along', 'packets-voice', 'packets-choice', 'packets-maze', 'packets-manipulatives', 'packets-stem-lab',
     'packets-life-skills', 'packets-aac', 'packets-sel', 'packets-playlist', 'packets-packs', 'packets-compile',
     'packets-pictures', 'packets-present-export', 'packets-qr', 'packets-open', 'packets-try',
-    'packets-results', 'packets-verify', 'packets-vocab-lookup', 'packets-about', 'packets-it', 'packets-feedback', 'other']),
+    'packets-results', 'packets-verify', 'packets-vocab-lookup', 'packets-sound-check', 'packets-sound-skills-guide', 'packets-about', 'packets-it', 'packets-feedback', 'app', 'other']),
   kind: new Set(['broken', 'confusing', 'idea', 'worked']),
   browser: new Set(['chrome', 'edge', 'safari', 'firefox', 'other']),
   device: new Set(['phone', 'tablet', 'computer', 'unknown']),

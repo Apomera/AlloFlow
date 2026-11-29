@@ -29,6 +29,41 @@ function _builderPrefersReducedMotion() {
   return !!document.querySelector('.reduce-motion') || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
+// Hardened link URL validator shared by Toolbar Insert Link and Ctrl+K.
+// Strips ASCII control characters before scheme detection so browser-stripped
+// obfuscations like "java\tscript:alert(1)" are rejected, and blocks "//host".
+function _isSafeBuilderLinkUrl(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return false;
+  const normalized = trimmed.replace(/[\u0000-\u001F\u007F]+/g, '');
+  if (!normalized) return false;
+  if (normalized.startsWith('#')) return true;
+  if (/^\/\//.test(normalized)) return false;
+  const schemeMatch = normalized.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+  if (!schemeMatch) return true;
+  return ['http', 'https', 'mailto', 'tel'].includes(schemeMatch[1].toLowerCase());
+}
+
+function _scrubBuilderInlineStyle(cssText) {
+  const raw = String(cssText || '');
+  if (!raw.trim()) return '';
+  return raw
+    .split(';')
+    .map((decl) => decl.trim())
+    .filter((decl) => {
+      if (!decl) return false;
+      const colon = decl.indexOf(':');
+      if (colon <= 0) return false;
+      const prop = decl.slice(0, colon).trim().toLowerCase();
+      const val = decl.slice(colon + 1).trim();
+      const normVal = val.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+      if (!prop || prop === 'behavior' || prop === '-moz-binding' || prop === 'position' || prop === 'z-index') return false;
+      if (/url\s*\(|expression\s*\(|@import|javascript:|vbscript:|data:/i.test(normVal)) return false;
+      return true;
+    })
+    .join('; ');
+}
+
 // view_export_preview_source.jsx — Export Preview & Customization Modal (Round 5 Tier A)
 //
 // Extracted from AlloFlowANTI.txt L31652-L32469 (817 lines, ~50 props).
@@ -4733,6 +4768,14 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-dialog [aria-label="Document status bar"] summary { min-height:44px; }
   .allo-docsuite .builder-compact-format button { min-width:36px; }
 }
+.allo-docsuite .builder-dialog button, .allo-docsuite .builder-dialog a, .allo-docsuite .builder-dialog summary, .allo-docsuite .builder-dialog [role="tab"], .allo-docsuite .builder-dialog [role="button"], .allo-docsuite .builder-dialog [role="radio"], .allo-docsuite .builder-dialog [role="slider"], .allo-docsuite .builder-dialog input, .allo-docsuite .builder-dialog select, .allo-docsuite .builder-dialog textarea, .allo-docsuite .builder-dialog label { touch-action:manipulation; }
+.allo-docsuite .builder-dialog :focus-visible { outline:2px solid #4f46e5; outline-offset:2px; }
+@media (forced-colors: active) {
+  .allo-docsuite .builder-dialog :focus-visible { outline:2px solid Highlight !important; outline-offset:2px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .allo-docsuite .builder-dialog, .allo-docsuite .builder-dialog * { animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
 `;
 
 // Shared conversion boundaries for Builder live-document exports.
@@ -5591,6 +5634,10 @@ function ExportPreviewView(props) {
   const documentSourceLabel = isRemediationDocument ? builderText('export_preview.ui.remediated_document', 'Remediated document') : (Array.isArray(builderResourceIds) ? builderText('export_preview.ui.current_lesson', 'Current lesson') : builderText('export_preview.ui.history_selection', 'History selection'));
   const [previewDocumentTitle, setPreviewDocumentTitle] = React.useState(() => _builderVisibleDocumentTitle(null, exportConfig?.title || exportConfig?.docTitle || exportConfig?.lessonTitle));
   const [confirmDeletePresetKey, setConfirmDeletePresetKey] = React.useState('');
+  const [wordArtPreset, setWordArtPreset] = React.useState('goldFoil');
+  const [wordArtSize, setWordArtSize] = React.useState('L');
+  const [wordArtAlign, setWordArtAlign] = React.useState('center');
+  const wordArtInputRef = React.useRef(null);
   React.useEffect(() => {
     if (isRemediationDocument && exportPreviewMode === 'worksheet') setExportPreviewMode('print');
   }, [isRemediationDocument, exportPreviewMode, setExportPreviewMode]);
@@ -6183,7 +6230,7 @@ function ExportPreviewView(props) {
   }, [closeBuilderMenu]);
   React.useEffect(() => {
     if (!showExportPreview || !mobileSettingsOpen || isFocusMode) return;
-    if (window.matchMedia('(max-width:1023px)').matches) {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width:1023px)').matches) {
       const timer = window.setTimeout(() => document.querySelector('#builder-settings-panel button')?.focus(), 0);
       return () => window.clearTimeout(timer);
     }
@@ -6217,7 +6264,7 @@ function ExportPreviewView(props) {
     if (!dialog.contains(document.activeElement)) (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
       if (event.target?.closest?.('[data-builder-tool-search]')) return;
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         if (dialog.getAttribute('data-builder-settings-open') === 'true') {
@@ -6258,8 +6305,9 @@ function ExportPreviewView(props) {
       return true;
     });
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; event.preventDefault(); event.stopPropagation(); closeImageDialog(); return; }
+      if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); closeImageDialog(); return; }
       if (event.key !== 'Tab') return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
       const first = focusable[0], last = focusable[focusable.length - 1];
@@ -6873,6 +6921,7 @@ function ExportPreviewView(props) {
     };
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
       closeWordCountDetails(true);
@@ -6908,14 +6957,14 @@ function ExportPreviewView(props) {
       resumeTrackedEditingView(true);
       restoreEditorSelection();
       const tracking = doc.body?.getAttribute('data-allo-track-changes') === '1';
-      const inlineCommands = new Set(['bold', 'italic', 'underline', 'strikeThrough', 'subscript', 'superscript', 'fontSize', 'fontName', 'foreColor', 'hiliteColor', 'removeFormat']);
+      const inlineCommands = new Set(['bold', 'italic', 'underline', 'strikeThrough', 'subscript', 'superscript', 'fontSize', 'fontName', 'foreColor', 'hiliteColor', 'removeFormat', 'createLink']);
       const blockCommands = new Set(['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull']);
       const structureCommands = new Set(['insertUnorderedList', 'insertOrderedList']);
       const labels = {
         bold: 'Bold formatting', italic: 'Italic formatting', underline: 'Underline formatting',
         strikeThrough: 'Strikethrough formatting', subscript: 'Subscript formatting', superscript: 'Superscript formatting',
         fontSize: 'Font size changed', fontName: 'Font family changed', foreColor: 'Text color changed',
-        hiliteColor: 'Highlight color changed', removeFormat: 'Formatting cleared',
+        hiliteColor: 'Highlight color changed', removeFormat: 'Formatting cleared', createLink: 'Hyperlink changed',
         justifyLeft: 'Paragraph aligned left', justifyCenter: 'Paragraph centered',
         justifyRight: 'Paragraph aligned right', justifyFull: 'Paragraph justified',
         insertUnorderedList: 'Bulleted list structure changed', insertOrderedList: 'Numbered list structure changed',
@@ -8552,6 +8601,7 @@ function ExportPreviewView(props) {
     if (!editingCitationId) return undefined;
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
       closeCitationEditor(true);
@@ -9077,10 +9127,18 @@ function ExportPreviewView(props) {
     const prefersReducedMotion = _builderPrefersReducedMotion();
     foundNode.parentElement?.scrollIntoView({ behavior: prefersReducedMotion ? 'instant' : 'smooth', block: 'center' });
     findCursorRef.current = { node: foundNode, offset: foundAt + needle.length };
-    setFindMatchState((previous) => {
-      const current = direction > 0 ? (previous.current >= totalMatches ? 1 : previous.current + 1) : (previous.current <= 1 ? totalMatches : previous.current - 1);
-      return { count: totalMatches, current };
-    });
+    let exactCurrent = 1;
+    let runningMatches = 0;
+    for (let i = 0; i < nodes.length; i += 1) {
+      const nodeHits = findMatchesInText(nodes[i].nodeValue, needle);
+      if (nodes[i] === foundNode) {
+        const hitIdx = nodeHits.indexOf(foundAt);
+        exactCurrent = runningMatches + (hitIdx >= 0 ? hitIdx + 1 : 1);
+        break;
+      }
+      runningMatches += nodeHits.length;
+    }
+    setFindMatchState({ count: totalMatches, current: exactCurrent });
   }, [findQuery, exportPreviewRef, addToast, collectFindTextNodes, countFindMatches, findMatchesInText]);
 
   const findNextInPreview = React.useCallback(() => findInPreview(1), [findInPreview]);
@@ -9176,6 +9234,7 @@ function ExportPreviewView(props) {
       if (!tracking) {
         try { doc.body.dispatchEvent(new (win?.Event || Event)('input', { bubbles: true })); } catch (_) {}
       } else refreshTrackedChanges();
+      findCursorRef.current = { node: null, offset: 0 };
       setFindDocumentRevision((value) => value + 1);
       setFindMatchState({ count: countFindMatches(doc, needle), current: 0 });
       addToast && addToast(tracking
@@ -9663,7 +9722,7 @@ function ExportPreviewView(props) {
       return false;
     }
     try {
-      try { delete doc.__alloPasteGuard; } catch (_) {}
+      try { delete doc.__alloPasteGuard; delete doc.__alloBuilderDocInit; } catch (_) {}
       doc.open();
       doc.write(html);
       doc.close();
@@ -9905,6 +9964,7 @@ function ExportPreviewView(props) {
     const dialog = backupDialogRef.current;
     const timer = window.setTimeout(() => dialog?.querySelector('[data-backup-cancel]')?.focus(), 0);
     const onKeyDown = event => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeBackupImport(); return; }
       if (event.key !== 'Tab') return;
       const targets = _builderKeyboardTargets(dialog);
@@ -12791,21 +12851,21 @@ const _downloadBRF = (brf) => {
                     <span className="text-[11px] text-slate-600 shrink-0">{builderText("export_preview.ui.size", "Size:")}</span>
                     <input type="range" min={12} max={24} value={exportConfig.fontSize} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, fontSize: parseInt(e.target.value) }))}
                       disabled={usingReadingSettings}
-                      className="flex-1 accent-indigo-600 disabled:opacity-60" data-help-key="doc_builder_font_size_slider" aria-label={t("a11y.font_size")} />
+                      className="flex-1 accent-indigo-600 disabled:opacity-60" data-help-key="doc_builder_font_size_slider" aria-label={t("a11y.font_size")} aria-valuetext={builderText("export_preview.ui.font_size_px", "{v1} pixels", { v1: exportConfig.fontSize })} />
                     <span className="text-xs font-mono text-slate-600 w-8">{exportConfig.fontSize}px</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 mt-2">
                     <span className="text-[11px] text-slate-600 shrink-0">{builderText("export_preview.ui.line_spacing", "Line spacing:")}</span>
                     <input type="range" min={1.2} max={2.2} step={0.1} value={Number(exportConfig.lineHeight) || 1.5} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, lineHeight: parseFloat(e.target.value) }))}
                       disabled={usingReadingSettings}
-                      className="flex-1 accent-indigo-600 disabled:opacity-60" data-export-line-height aria-label={builderText("export_preview.ui.document_line_spacing", "Document line spacing")} />
+                      className="flex-1 accent-indigo-600 disabled:opacity-60" data-export-line-height aria-label={builderText("export_preview.ui.document_line_spacing", "Document line spacing")} aria-valuetext={builderText("export_preview.ui.line_spacing_value", "{v1} times line height", { v1: (Number(exportConfig.lineHeight) || 1.5).toFixed(1) })} />
                     <span className="text-xs font-mono text-slate-600 w-8">{(Number(exportConfig.lineHeight) || 1.5).toFixed(1)}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 mt-2">
                     <span className="text-[11px] text-slate-600 shrink-0">{builderText("export_preview.ui.letter_spacing", "Letter spacing:")}</span>
                     <input type="range" min={0} max={0.15} step={0.01} value={Number(exportConfig.letterSpacing) || 0} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, letterSpacing: parseFloat(e.target.value) }))}
                       disabled={usingReadingSettings}
-                      className="flex-1 accent-indigo-600 disabled:opacity-60" data-export-letter-spacing aria-label={builderText("export_preview.ui.document_letter_spacing", "Document letter spacing")} />
+                      className="flex-1 accent-indigo-600 disabled:opacity-60" data-export-letter-spacing aria-label={builderText("export_preview.ui.document_letter_spacing", "Document letter spacing")} aria-valuetext={builderText("export_preview.ui.letter_spacing_em", "{v1} em letter spacing", { v1: (Number(exportConfig.letterSpacing) || 0).toFixed(2) })} />
                     <span className="text-xs font-mono text-slate-600 w-10">{(Number(exportConfig.letterSpacing) || 0).toFixed(2)}em</span>
                   </div>
                   </div>
@@ -12875,24 +12935,15 @@ const _downloadBRF = (brf) => {
                   <summary className="cursor-pointer text-xs font-bold text-slate-700">{builderText("export_preview.ui.word_art", "Word Art")}</summary>
                 {/* ── SECTION: Word Art ── */}
                 <div className="bg-gradient-to-br from-amber-50 to-rose-50 rounded-lg border border-amber-200 p-2 space-y-2">
-                  <input type="text" id="wordart-text-input" placeholder={t("placeholders.word_art_text_input")} defaultValue="" className="w-full text-xs border border-amber-300 rounded px-2 py-1.5 bg-white focus:border-amber-500 outline-none" aria-label={t("a11y.word_art_text")} />
+                  <input ref={wordArtInputRef} type="text" id="wordart-text-input" placeholder={builderText("placeholders.word_art_text_input", "Type display heading text…")} defaultValue="" className="w-full text-xs border border-amber-300 rounded px-2 py-1.5 bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500 outline-none" aria-label={builderText("a11y.word_art_text", "Word art text")} />
                   <div>
                     <div className="text-[10px] font-bold text-slate-600 uppercase mb-1">{builderText("export_preview.ui.style", "Style")}</div>
-                    <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label={t("a11y.word_art_style")} onKeyDown={handleRadioGroupKeyDown}>
-                      {[['goldFoil','✨','Gold'],['neonGlow','💡','Neon'],['retroArcade','🕹️','Retro'],['chalkboard','🖍️','Chalk'],['embossed','🏛️','3D'],['rainbow','🌈','Rainbow']].map(([key, emoji, label], i) => (
-                        <button key={key} type="button" role="radio" aria-checked={i === 0} tabIndex={i === 0 ? 0 : -1} data-wa-preset={key}
+                    <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label={builderText("a11y.word_art_style", "Word art style")} onKeyDown={handleRadioGroupKeyDown}>
+                      {[['goldFoil','✨','Gold'],['neonGlow','💡','Neon'],['retroArcade','🕹️','Retro'],['chalkboard','🖍️','Chalk'],['embossed','🏛️','3D'],['rainbow','🌈','Rainbow']].map(([key, emoji, label]) => (
+                        <button key={key} type="button" role="radio" aria-checked={wordArtPreset === key} tabIndex={wordArtPreset === key ? 0 : -1} data-wa-preset={key}
                           className="wordart-preset-btn text-[10px] font-bold py-1.5 px-1 rounded-md border text-slate-700 transition-all"
-                          style={i === 0 ? { background: '#b45309', color: 'white', borderColor: '#b45309' } : { background: 'white', borderColor: '#fcd34d' }}
-                          onClick={(e) => {
-                            const parent = e.currentTarget.parentElement;
-                            if (!parent) return;
-                            parent.querySelectorAll('.wordart-preset-btn').forEach(b => { b.setAttribute('aria-checked', 'false'); b.tabIndex = -1; b.style.background = 'white'; b.style.color = ''; b.style.borderColor = '#fcd34d'; });
-                            e.currentTarget.setAttribute('aria-checked', 'true');
-                            e.currentTarget.tabIndex = 0;
-                            e.currentTarget.style.background = '#b45309';
-                            e.currentTarget.style.color = 'white';
-                            e.currentTarget.style.borderColor = '#f59e0b';
-                          }}
+                          style={wordArtPreset === key ? { background: '#b45309', color: 'white', borderColor: '#b45309' } : { background: 'white', borderColor: '#fcd34d' }}
+                          onClick={() => setWordArtPreset(key)}
                         >{emoji} {label}</button>
                       ))}
                     </div>
@@ -12900,42 +12951,24 @@ const _downloadBRF = (brf) => {
                   <div className="flex gap-2">
                     <div className="flex-1">
                       <div className="text-[10px] font-bold text-slate-600 uppercase mb-1">{builderText("export_preview.ui.size_2", "Size")}</div>
-                      <div className="flex gap-0.5" role="radiogroup" aria-label={t("a11y.word_art_size")} onKeyDown={handleRadioGroupKeyDown}>
+                      <div className="flex gap-0.5" role="radiogroup" aria-label={builderText("a11y.word_art_size", "Word art size")} onKeyDown={handleRadioGroupKeyDown}>
                         {['S','M','L','XL'].map((s) => (
-                          <button key={s} type="button" role="radio" aria-checked={s === 'L'} tabIndex={s === 'L' ? 0 : -1} data-wa-size={s}
+                          <button key={s} type="button" role="radio" aria-checked={wordArtSize === s} tabIndex={wordArtSize === s ? 0 : -1} data-wa-size={s}
                             className="wordart-size-btn flex-1 text-[10px] font-bold py-1 rounded border border-slate-400 transition-all"
-                            style={s === 'L' ? { background: '#4f46e5', color: 'white', borderColor: '#4f46e5' } : { background: 'white', color: '#475569' }}
-                            onClick={(e) => {
-                              const parent = e.currentTarget.parentElement;
-                              if (!parent) return;
-                              parent.querySelectorAll('.wordart-size-btn').forEach(b => { b.setAttribute('aria-checked', 'false'); b.tabIndex = -1; b.style.background = 'white'; b.style.color = '#475569'; b.style.borderColor = '#e2e8f0'; });
-                              e.currentTarget.setAttribute('aria-checked', 'true');
-                              e.currentTarget.tabIndex = 0;
-                              e.currentTarget.style.background = '#4f46e5';
-                              e.currentTarget.style.color = 'white';
-                              e.currentTarget.style.borderColor = '#4f46e5';
-                            }}
+                            style={wordArtSize === s ? { background: '#4f46e5', color: 'white', borderColor: '#4f46e5' } : { background: 'white', color: '#475569' }}
+                            onClick={() => setWordArtSize(s)}
                           >{s}</button>
                         ))}
                       </div>
                     </div>
                     <div className="flex-1">
                       <div className="text-[10px] font-bold text-slate-600 uppercase mb-1">{builderText("export_preview.ui.align", "Align")}</div>
-                      <div className="flex gap-0.5" role="radiogroup" aria-label={t("a11y.word_art_alignment")} onKeyDown={handleRadioGroupKeyDown}>
+                      <div className="flex gap-0.5" role="radiogroup" aria-label={builderText("a11y.word_art_alignment", "Word art alignment")} onKeyDown={handleRadioGroupKeyDown}>
                         {[['left','⇤'],['center','⇔'],['right','⇥']].map(([a, icon]) => (
-                          <button key={a} type="button" role="radio" aria-checked={a === 'center'} tabIndex={a === 'center' ? 0 : -1} data-wa-align={a} aria-label={builderText("export_preview.ui.align_2", "Align {v1}", { v1: a })}
+                          <button key={a} type="button" role="radio" aria-checked={wordArtAlign === a} tabIndex={wordArtAlign === a ? 0 : -1} data-wa-align={a} aria-label={builderText("export_preview.ui.align_2", "Align {v1}", { v1: a })}
                             className="wordart-align-btn flex-1 text-[10px] font-bold py-1 rounded border border-slate-400 transition-all"
-                            style={a === 'center' ? { background: '#4f46e5', color: 'white', borderColor: '#4f46e5' } : { background: 'white', color: '#475569' }}
-                            onClick={(e) => {
-                              const parent = e.currentTarget.parentElement;
-                              if (!parent) return;
-                              parent.querySelectorAll('.wordart-align-btn').forEach(b => { b.setAttribute('aria-checked', 'false'); b.tabIndex = -1; b.style.background = 'white'; b.style.color = '#475569'; b.style.borderColor = '#e2e8f0'; });
-                              e.currentTarget.setAttribute('aria-checked', 'true');
-                              e.currentTarget.tabIndex = 0;
-                              e.currentTarget.style.background = '#4f46e5';
-                              e.currentTarget.style.color = 'white';
-                              e.currentTarget.style.borderColor = '#4f46e5';
-                            }}
+                            style={wordArtAlign === a ? { background: '#4f46e5', color: 'white', borderColor: '#4f46e5' } : { background: 'white', color: '#475569' }}
+                            onClick={() => setWordArtAlign(a)}
                           >{icon}</button>
                         ))}
                       </div>
@@ -12943,15 +12976,12 @@ const _downloadBRF = (brf) => {
                   </div>
                   <button type="button"
                     onClick={() => {
-                      const textInput = document.getElementById('wordart-text-input');
+                      const textInput = wordArtInputRef.current || document.getElementById('wordart-text-input');
                       const text = textInput && textInput.value ? textInput.value.trim() : '';
                       if (!text) { addToast(builderText("export_preview.ui.please_enter_word_art_text_first", "Please enter word art text first"), 'info'); return; }
-                      const presetBtn = document.querySelector('.wordart-preset-btn[aria-checked="true"]');
-                      const sizeBtn = document.querySelector('.wordart-size-btn[aria-checked="true"]');
-                      const alignBtn = document.querySelector('.wordart-align-btn[aria-checked="true"]');
-                      const preset = presetBtn ? presetBtn.getAttribute('data-wa-preset') : 'goldFoil';
-                      const size = sizeBtn ? sizeBtn.getAttribute('data-wa-size') : 'L';
-                      const align = alignBtn ? alignBtn.getAttribute('data-wa-align') : 'center';
+                      const preset = wordArtPreset || 'goldFoil';
+                      const size = wordArtSize || 'L';
+                      const align = wordArtAlign || 'center';
                       const iframe = exportPreviewRef.current;
                       const doc = iframe && iframe.contentDocument;
                       if (!doc || !doc.body) { addToast(builderText("export_preview.ui.preview_not_ready_yet_2", "Preview not ready yet"), 'error'); return; }
@@ -13318,9 +13348,9 @@ const _downloadBRF = (brf) => {
                     <input type="text" value={exportStylePrompt} onChange={(e) => setExportStylePrompt(e.target.value)}
                       disabled={!epTextAiReady || isGeneratingStyle}
                       onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && epTextAiReady && !isGeneratingStyle && exportStylePrompt.trim()) runSafeCustomStyle(); }}
-                      placeholder={t("placeholders.describe_style_preset")}
+                      placeholder={builderText("placeholders.describe_style_preset", "Describe a custom style (e.g., bold science magazine)…")}
                       className="flex-1 text-[11px] p-1.5 border border-slate-400 rounded-lg outline-none focus:ring-2 focus:ring-indigo-300 disabled:bg-slate-50"
-                      aria-label={t("a11y.custom_export_style")} />
+                      aria-label={builderText("a11y.custom_export_style", "Custom export style description")} />
                     <button type="button" onClick={runSafeCustomStyle}
                       aria-label={isGeneratingStyle ? builderText("export_preview.ui.generating_custom_style", "Generating custom style") : builderText("export_preview.ui.generate_custom_style", "Generate custom style")}
                       disabled={!epTextAiReady || !exportStylePrompt.trim() || isGeneratingStyle}
@@ -13777,14 +13807,14 @@ const _downloadBRF = (brf) => {
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-1">
                         <label htmlFor="builder-find" className="sr-only">{builderText("export_preview.ui.find_text", "Find text")}</label>
-                        <input id="builder-find" value={findQuery} onChange={(e) => { setFindQuery(e.target.value); findCursorRef.current = { node: null, offset: 0 }; }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? findPreviousInPreview() : findNextInPreview(); } }} placeholder={builderText("export_preview.ui.find", "Find")} className="min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" />
+                        <input id="builder-find" value={findQuery} onChange={(e) => { setFindQuery(e.target.value); findCursorRef.current = { node: null, offset: 0 }; }} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? findPreviousInPreview() : findNextInPreview(); } }} placeholder={builderText("export_preview.ui.find", "Find")} className="min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" />
                         <button type="button" onClick={findPreviousInPreview} disabled={!findQuery.trim()} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" aria-label={t("export_preview.accessibility.find_previous_match") || "Find previous match"}>{builderText("export_preview.ui.prev", "Prev")}</button>
                         <button type="button" onClick={findNextInPreview} disabled={!findQuery.trim()} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" aria-label={t("export_preview.accessibility.find_next_match") || "Find next match"}>{builderText("export_preview.ui.next", "Next")}</button>
                         <span className="min-w-16 px-1 text-[10px] font-semibold text-slate-500" role="status" aria-live="polite">{findMatchState.count ? `${findMatchState.current || 0} of ${findMatchState.count}` : builderText("export_preview.ui.0_matches", "0 matches")}</span>
                       </div>
                       <div className="flex flex-wrap items-center gap-1">
                         <label htmlFor="builder-replace" className="sr-only">{builderText("export_preview.replace_with", "Replace with")}</label>
-                        <input id="builder-replace" value={replaceQuery} onChange={(e) => setReplaceQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); replaceCurrentInPreview(); } }} placeholder={t("export_preview.accessibility.replace_with") || "Replace with"} className="min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" />
+                        <input id="builder-replace" value={replaceQuery} onChange={(e) => setReplaceQuery(e.target.value)} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); replaceCurrentInPreview(); } }} placeholder={t("export_preview.accessibility.replace_with") || "Replace with"} className="min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" />
                         <button type="button" onClick={replaceCurrentInPreview} disabled={!findQuery.trim() || !findMatchState.count} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40">{builderText("export_preview.ui.replace_current", "Replace current")}</button>
                         <button type="button" onClick={replaceAllInPreview} disabled={!findQuery.trim() || !findMatchState.count} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40">{builderText("export_preview.ui.replace_all", "Replace all")}</button>
                       </div>
@@ -13915,7 +13945,7 @@ const _downloadBRF = (brf) => {
                     </div>
                   </details>
                 </div>                {/* Formatting toolbar */}
-                <div className="px-2 py-1 bg-white border-b border-slate-200 flex items-center gap-0.5 flex-wrap shrink-0" role="toolbar" onKeyDown={_handleBuilderToolbarKeyDown} aria-label={t("a11y.text_formatting")}>
+                <div className="px-2 py-1 bg-white border-b border-slate-200 flex items-center gap-0.5 flex-wrap shrink-0" role="toolbar" onKeyDown={_handleBuilderToolbarKeyDown} aria-label={builderText("a11y.text_formatting", "Text formatting")}>
                   {[
                     { cmd: 'bold', icon: 'B', label: builderText("export_preview.ui.bold", "Bold"), style: 'font-bold' },
                     { cmd: 'italic', icon: 'I', label: builderText("export_preview.ui.italic", "Italic"), style: 'italic' },
@@ -13949,7 +13979,7 @@ const _downloadBRF = (brf) => {
                   })}
                   <span className="w-px h-5 bg-slate-200 mx-0.5" aria-hidden="true"></span>
                   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => runEditorCommand('insertUnorderedList')} aria-pressed={formatState.unorderedList}
-                    className={`w-8 h-8 rounded text-xs transition-colors border ${formatState.unorderedList ? 'bg-indigo-700 text-white border-indigo-700 shadow-inner' : 'text-slate-600 border-transparent hover:bg-indigo-100 hover:text-indigo-700'}`} aria-label={t("a11y.bullet_list")} title={t("export_preview.accessibility.bullet_list") || "Bullet list"}>•</button>
+                    className={`w-8 h-8 rounded text-xs transition-colors border ${formatState.unorderedList ? 'bg-indigo-700 text-white border-indigo-700 shadow-inner' : 'text-slate-600 border-transparent hover:bg-indigo-100 hover:text-indigo-700'}`} aria-label={builderText("a11y.bullet_list", "Bullet list")} title={t("export_preview.accessibility.bullet_list") || "Bullet list"}>•</button>
                   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => runEditorCommand('insertOrderedList')} aria-pressed={formatState.orderedList}
                     className={`w-8 h-8 rounded text-[11px] font-bold transition-colors border ${formatState.orderedList ? 'bg-indigo-700 text-white border-indigo-700 shadow-inner' : 'text-slate-600 border-transparent hover:bg-indigo-100 hover:text-indigo-700'}`} aria-label={t("export_preview.accessibility.numbered_list") || "Numbered list"} title={t("export_preview.accessibility.numbered_list") || "Numbered list"}>1.</button>
                   <span className="w-px h-5 bg-slate-200 mx-0.5" aria-hidden="true"></span>
@@ -13969,8 +13999,7 @@ const _downloadBRF = (brf) => {
                       validate: (value) => {
                         const candidate = value.trim();
                         if (!candidate) return 'Enter a link URL.';
-                        const scheme = candidate.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-                        return (!scheme || ['http', 'https', 'mailto', 'tel'].includes(scheme[1].toLowerCase()))
+                        return _isSafeBuilderLinkUrl(candidate)
                           ? null : 'Only web (http/https), mailto:, tel:, and internal links are allowed.';
                       },
                     });
@@ -13979,15 +14008,23 @@ const _downloadBRF = (brf) => {
                     // "javascript:alert(1)" became a live link inside the allow-scripts editor iframe
                     // AND survived into the exported/distributed HTML. Allow web/mail/tel/anchor/
                     // relative links only; anything else is refused with a message, never inserted.
-                    const _u = url.trim();
-                    const _schemeMatch = _u.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-                    const _okScheme = !_schemeMatch || ['http', 'https', 'mailto', 'tel'].includes(_schemeMatch[1].toLowerCase());
-                    if (!_okScheme) return;
+                    const _u = String(url).trim().replace(/[\u0000-\u001F\u007F]+/g, '');
+                    if (!_isSafeBuilderLinkUrl(_u)) return;
                     if (savedRange && savedRange.commonAncestorContainer?.isConnected) {
                       selection.removeAllRanges(); selection.addRange(savedRange);
                       exportPreviewRef.current?.contentWindow?.focus();
                     }
-                    doc.execCommand('createLink', false, _u); }}
+                    const tracking = doc.body?.getAttribute('data-allo-track-changes') === '1';
+                    if (tracking) {
+                      const result = _builderTrackInlineFormatting(doc, 'createLink', _u, 'Hyperlink changed', () => doc.execCommand('createLink', false, _u));
+                      if (result.direct) doc.execCommand('createLink', false, _u);
+                      else if (!result.ok && result.error) addToast && addToast(result.error, result.blocked ? 'info' : 'error');
+                      refreshTrackedChanges();
+                    } else {
+                      doc.execCommand('createLink', false, _u);
+                    }
+                    try { if (doc.body) { doc.body.setAttribute('data-allo-user-edited', '1'); doc.body.dispatchEvent(new (doc.defaultView?.Event || Event)('input', { bubbles: true })); } } catch (_) {}
+                    refreshFormattingState(); }}
                     className="w-8 h-8 rounded text-[11px] text-slate-600 hover:bg-indigo-100 transition-colors" aria-label={t("export_preview.accessibility.insert_link") || "Insert link"} title={t("export_preview.accessibility.insert_link") || "Insert link"}>🔗</button>
                   <span className="w-px h-5 bg-slate-200 mx-0.5" aria-hidden="true"></span>
                   <button type="button" onClick={async () => {
@@ -13999,6 +14036,8 @@ const _downloadBRF = (brf) => {
                     // already special-case <math>). Fail-soft: loader missing / cancel = no-op.
                     const doc = exportPreviewRef.current?.contentDocument;
                     if (!doc) return;
+                    const eqSel = doc.getSelection?.();
+                    const eqSavedRange = eqSel?.rangeCount ? eqSel.getRangeAt(0).cloneRange() : null;
                     try {
                       if (!(window.AlloMathInput && window.AlloMathInput.ready && window.AlloMathInput.ready()) && window.__alloLoadPlugin) {
                         addToast(builderText("export_preview.ui.opening_the_equation_editor", "Opening the equation editor…"), 'info');
@@ -14019,16 +14058,68 @@ const _downloadBRF = (brf) => {
                           if (s && s.trim()) spoken = s.trim();
                         }
                       } catch (_) { /* keep MathLive's spoken */ }
+                      // Scrub any stray active content from external MathML before injecting.
+                      let cleanMath = String(eq.mathml).trim();
+                      try {
+                        const mp = new DOMParser().parseFromString('<body>' + cleanMath + '</body>', 'text/html');
+                        mp.querySelectorAll('script,iframe,object,embed,style,link,meta,form,foreignObject').forEach((n) => n.remove());
+                        mp.querySelectorAll('*').forEach((el) => {
+                          Array.from(el.attributes || []).forEach((a) => {
+                            const an = a.name.toLowerCase();
+                            const av = String(a.value || '').replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+                            if (an.startsWith('on') || /^(?:javascript|vbscript|data):/.test(av)) el.removeAttribute(a.name);
+                          });
+                        });
+                        const mNode = mp.querySelector('math');
+                        cleanMath = mNode ? mNode.outerHTML : mp.body.innerHTML;
+                      } catch (_) {}
                       // Stamp data-allo-latex + aria-label onto the <math> root, wrap so the
                       // caret lands after it. execCommand keeps it in the editor's undo stack.
                       const escAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-                      let mathHtml = String(eq.mathml).trim();
                       const attrs = ' data-allo-latex="' + escAttr(eq.latex) + '"'
                         + (spoken ? ' aria-label="' + escAttr(spoken) + '"' : '')
                         + ' class="allo-math-authored"';
-                      mathHtml = /^<math[\s>]/i.test(mathHtml) ? mathHtml.replace(/^<math\b/i, () => '<math' + attrs) : ('<math' + attrs + '>' + mathHtml + '</math>');
-                      doc.execCommand('insertHTML', false, mathHtml + '\u200B'); // trailing ZWSP so the caret lands after the equation
-                      addToast(builderText("export_preview.ui.equation_inserted", "Equation inserted"), 'success');
+                      const mathHtml = /^<math[\s>]/i.test(cleanMath) ? cleanMath.replace(/^<math\b/i, () => '<math' + attrs) : ('<math' + attrs + '>' + cleanMath + '</math>');
+                      const liveDoc = exportPreviewRef.current?.contentDocument;
+                      if (!liveDoc || liveDoc !== doc) return;
+                      try {
+                        const s2 = liveDoc.getSelection?.();
+                        if (eqSavedRange && eqSavedRange.commonAncestorContainer?.isConnected && s2) {
+                          s2.removeAllRanges();
+                          s2.addRange(eqSavedRange);
+                        }
+                        exportPreviewRef.current?.contentWindow?.focus();
+                      } catch (_) {}
+                      let inserted = false;
+                      try { inserted = Boolean(liveDoc.execCommand('insertHTML', false, mathHtml + '\u200B')); } catch (_) {}
+                      if (!inserted) {
+                        const holder = liveDoc.createElement('div');
+                        holder.innerHTML = mathHtml;
+                        const mathEl = holder.firstElementChild;
+                        if (mathEl) {
+                          const s3 = liveDoc.getSelection?.();
+                          if (s3 && s3.rangeCount > 0) {
+                            const r3 = s3.getRangeAt(0);
+                            r3.deleteContents();
+                            const zwsp = liveDoc.createTextNode('\u200B');
+                            r3.insertNode(zwsp);
+                            r3.insertNode(mathEl);
+                            r3.setStartAfter(zwsp);
+                            r3.collapse(true);
+                            s3.removeAllRanges();
+                            s3.addRange(r3);
+                          } else {
+                            (liveDoc.querySelector('main') || liveDoc.body)?.appendChild(mathEl);
+                          }
+                          inserted = true;
+                        }
+                      }
+                      if (inserted) {
+                        try { if (liveDoc.body) { liveDoc.body.setAttribute('data-allo-user-edited', '1'); liveDoc.body.dispatchEvent(new (liveDoc.defaultView?.Event || Event)('input', { bubbles: true })); } } catch (_) {}
+                        addToast(builderText("export_preview.ui.equation_inserted", "Equation inserted"), 'success');
+                      } else {
+                        addToast(builderText("export_preview.ui.could_not_insert_the_equation", "Could not insert the equation."), 'error');
+                      }
                     } catch (e) {
                       addToast(builderText("export_preview.ui.could_not_insert_the_equation", "Could not insert the equation."), 'error');
                     }
@@ -14214,7 +14305,7 @@ const _downloadBRF = (brf) => {
                         <button type="button" onClick={() => jumpToDocumentSection(pageMetrics.activeSection - 1)} disabled={pageMetrics.activeSection <= 0} className="h-7 min-w-7 rounded border border-slate-300 bg-white px-1.5 text-[10px] font-bold text-slate-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("export_preview.accessibility.previous_section") || "Previous section"}>←</button>
                         <span className="min-w-20 text-center text-[10px] font-bold text-slate-700" role="status">{builderText("export_preview.ui.section", "Section")} {pageMetrics.activeSection + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.documentSections.length}</span>
                         <button type="button" onClick={() => jumpToDocumentSection(pageMetrics.activeSection + 1)} disabled={pageMetrics.activeSection >= pageMetrics.documentSections.length - 1} className="h-7 min-w-7 rounded border border-slate-300 bg-white px-1.5 text-[10px] font-bold text-slate-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("export_preview.accessibility.next_section") || "Next section"}>→</button>
-                        <label className="flex min-w-48 flex-1 items-center gap-1 text-[10px] font-semibold text-slate-600">{builderText("export_preview.ui.name", "Name")}<input value={sectionNameDraft} maxLength={80} onChange={(event) => setSectionNameDraft(event.target.value)} onBlur={commitSectionName} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } else if (event.key === 'Escape') { event.preventDefault(); setSectionNameDraft(activeDocumentSection.name); } }} className="h-7 min-w-24 flex-1 rounded border border-slate-400 bg-white px-1.5 text-[11px]" aria-label={t("export_preview.accessibility.current_section_name") || "Current section name"} />
+                        <label className="flex min-w-48 flex-1 items-center gap-1 text-[10px] font-semibold text-slate-600">{builderText("export_preview.ui.name", "Name")}<input value={sectionNameDraft} maxLength={80} onChange={(event) => setSectionNameDraft(event.target.value)} onBlur={commitSectionName} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } else if (event.key === 'Escape') { event.preventDefault(); setSectionNameDraft(activeDocumentSection.name); } }} className="h-7 min-w-24 flex-1 rounded border border-slate-400 bg-white px-1.5 text-[11px]" aria-label={t("export_preview.accessibility.current_section_name") || "Current section name"} />
                         </label>
                         <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-600">{builderText("export_preview.ui.starts", "Starts")}<select value={activeDocumentSection.startType} disabled={activeDocumentSection.index === 0} onChange={(event) => setActiveSectionStartType(event.target.value)} className="h-7 rounded border border-slate-400 bg-white px-1 text-[10px] disabled:cursor-not-allowed disabled:bg-slate-100" aria-label={t("export_preview.accessibility.current_section_start_type") || "Current section start type"}>
                             <option value="document">{builderText("export_preview.ui.document_start", "Document start")}</option><option value="next-page">{builderText("export_preview.ui.next_page", "Next page")}</option><option value="continuous">{builderText("export_preview.ui.same_page", "Same page")}</option>
@@ -14413,7 +14504,7 @@ const _downloadBRF = (brf) => {
                           addToast(builderText("export_preview.ui.workbench_output_could_not_be_safely", "Workbench output could not be safely sanitized and was not applied."), 'error');
                           return;
                         }
-                        try { delete doc.__alloPasteGuard; } catch (_) {}
+                        try { delete doc.__alloPasteGuard; delete doc.__alloBuilderDocInit; } catch (_) {}
                         doc.open(); doc.write(safeResultHtml); doc.close();
                         exportPreviewRef.current.__alloInitializeBuilderDocument?.(doc);
                         try { applyLivePreviewOverlays?.(); } catch (_) {}
@@ -14962,16 +15053,28 @@ const _downloadBRF = (brf) => {
                         </nav>
                       )}
                       <div role="separator" aria-orientation="vertical" aria-label={t("export_preview.accessibility.resize_document_navigation") || "Resize document navigation"} aria-valuemin={180} aria-valuemax={420} aria-valuenow={navigationPaneWidth} tabIndex={0}
-                        onKeyDown={(event) => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); setNavigationPaneWidth((width) => Math.max(180, Math.min(420, width + (event.key === 'ArrowRight' ? 16 : -16)))); } }}
+                        onKeyDown={(event) => {
+                          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); setNavigationPaneWidth((width) => Math.max(180, Math.min(420, width + (event.key === 'ArrowRight' ? 16 : -16)))); }
+                          else if (event.key === 'Home') { event.preventDefault(); setNavigationPaneWidth(180); }
+                          else if (event.key === 'End') { event.preventDefault(); setNavigationPaneWidth(420); }
+                        }}
                         onPointerDown={(event) => {
                           event.preventDefault();
+                          try { rulerDragCleanupRef.current?.(); } catch (_) {}
                           const startX = event.clientX;
                           const startWidth = navigationPaneWidth;
                           const onMove = (moveEvent) => setNavigationPaneWidth(Math.max(180, Math.min(420, startWidth + moveEvent.clientX - startX)));
-                          const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); };
+                          const cleanup = () => {
+                            window.removeEventListener('pointermove', onMove);
+                            window.removeEventListener('pointerup', cleanup);
+                            window.removeEventListener('pointercancel', cleanup);
+                            if (rulerDragCleanupRef.current === cleanup) rulerDragCleanupRef.current = null;
+                          };
+                          rulerDragCleanupRef.current = cleanup;
                           window.addEventListener('pointermove', onMove);
-                          window.addEventListener('pointerup', onUp, { once: true });
-                          window.addEventListener('pointercancel', onUp, { once: true });
+                          window.addEventListener('pointerup', cleanup, { once: true });
+                          window.addEventListener('pointercancel', cleanup, { once: true });
                         }}
                         className="absolute inset-y-0 right-0 w-2 cursor-col-resize bg-transparent hover:bg-indigo-300 focus:bg-indigo-300 focus:outline-none" title={t("export_preview.accessibility.drag_or_use_arrow_keys_to_resize_navigation") || "Drag or use arrow keys to resize navigation"}></div>
                     </aside>
@@ -15080,11 +15183,15 @@ const _downloadBRF = (brf) => {
                                 const n = a.name.toLowerCase();
                                 const v = String(a.value || '').replace(/[\u0000-\u0020]+/g, '');
                                 const vl = v.toLowerCase();
-                                const isUrlAttr = /^(?:href|src|xlink:href|action|formaction|poster|data)$/.test(n);
+                                const isUrlAttr = /^(?:href|src|xlink:href|action|formaction|poster|data|background)$/.test(n);
                                 const isSafeDataImg = (n === 'src' || n === 'poster') && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(vl);
-                                if (n.startsWith('on') || n === 'srcdoc' || n === 'srcset' || n === 'contenteditable' || /^data-allo-(change|comment)-/.test(n)) {
+                                if (n.startsWith('on') || n === 'srcdoc' || n === 'srcset' || n === 'contenteditable' || /^data-allo-(?:change|comment|crop)-/.test(n) || n === 'data-allo-user-edited') {
                                   el.removeAttribute(a.name);
-                                } else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(vl) || (/^data:/.test(vl) && !isSafeDataImg))) {
+                                } else if (n === 'style') {
+                                  const cleanedStyle = _scrubBuilderInlineStyle(a.value);
+                                  if (cleanedStyle) el.setAttribute('style', cleanedStyle);
+                                  else el.removeAttribute('style');
+                                } else if (isUrlAttr && (/^(?:javascript|vbscript|file):/.test(vl) || (/^data:/.test(vl) && !isSafeDataImg))) {
                                   el.removeAttribute(a.name);
                                 }
                               }
@@ -15542,12 +15649,13 @@ async function updateExportPreview(deps) {
       warnLog('[Export preview] getExportPreviewHTML threw:', err);
       if (_exportPreviewErrorRef.current !== msg) {
         _exportPreviewErrorRef.current = msg;
-        addToast && addToast(t('toasts.preview_failed_render_document_pipeline'), 'error');
+        addToast && addToast(_builderSafeT(t, 'toasts.preview_failed_render_document_pipeline', 'Could not render the document preview.'), 'error');
       }
       const escapedMsg = msg.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
       html = `<!DOCTYPE html><html><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2"><h2>Preview error</h2><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></body></html>`;
     }
     try { if (iframe.contentWindow) iframe.contentWindow.__alloflowBuilderPreview = true; } catch (_) {}
+    try { delete doc.__alloBuilderDocInit; } catch (_) {}
     doc.open();
     doc.write(html);
     doc.close();
@@ -15556,6 +15664,8 @@ async function updateExportPreview(deps) {
 
     // Restoring a backup/version needs the same editor behavior as the first render.
     iframe.__alloInitializeBuilderDocument = (doc) => {
+    if (!doc || doc.__alloBuilderDocInit) return;
+    doc.__alloBuilderDocInit = true;
     // Initialize edit mode in the iframe doc directly here
     try {
       const _interactive = deps.interactivePreviewMode !== undefined ? !!deps.interactivePreviewMode : !!iframe.__alloInteractivePreviewMode;
@@ -15583,6 +15693,7 @@ async function updateExportPreview(deps) {
           }, 500);
         }
       }); } catch (_) {}
+      try { const prevEditStyle = doc.getElementById('allo-builder-edit-css'); if (prevEditStyle) prevEditStyle.remove(); } catch (_) {}
       const editStyle = doc.createElement('style');
       // The id lets export paths strip this editor-only CSS so it never
       // ships inside a student-facing document.
@@ -15675,6 +15786,11 @@ async function updateExportPreview(deps) {
         }
         if (e.key === 'Escape') {
           if (e.isComposing || e.keyCode === 229) return;
+          // Dismiss the floating crop affordance before handing Escape upward.
+          try {
+            const _cropFloat = doc.getElementById('allo-crop-btn');
+            if (_cropFloat) { e.preventDefault(); _cropFloat.remove(); return; }
+          } catch (_) {}
           // Focus mode owns Escape first: leave the distraction-free surface,
           // then keep the existing escape hatch for the normal builder dialog.
           try {
@@ -15879,16 +15995,37 @@ async function updateExportPreview(deps) {
           else if (e.key === '0') { e.preventDefault(); _runKeyboardFormat('formatBlock', '<p>', 'Style changed to Normal', 'block'); }
           else if (e.key === 'k' || e.key === 'K') {
             e.preventDefault();
-            var url = prompt(t('toasts.link_url_prompt') || 'Enter link URL:');
-            if (url) {
-              var _ku = String(url).trim();
-              var _kScheme = _ku.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-              var _kOk = _ku.startsWith('#') || (!/^\s*\/\//.test(_ku) && (!_kScheme || ['http', 'https', 'mailto', 'tel'].includes(_kScheme[1].toLowerCase())));
-              if (!_kOk) {
+            var _kSel = doc.getSelection && doc.getSelection();
+            var _kRange = (_kSel && _kSel.rangeCount) ? _kSel.getRangeAt(0).cloneRange() : null;
+            var _applyKLink = function(url) {
+              if (!url) return;
+              var _ku = String(url).trim().replace(/[\u0000-\u001F\u007F]+/g, '');
+              if (!_isSafeBuilderLinkUrl(_ku)) {
                 addToast && addToast(t('toasts.link_url_blocked') || 'Only web (https/http), mailto:, tel:, and #anchor links are allowed.', 'error');
                 return;
               }
+              try {
+                if (_kRange && _kRange.commonAncestorContainer && _kRange.commonAncestorContainer.isConnected) {
+                  var _s2 = doc.getSelection && doc.getSelection();
+                  if (_s2) { _s2.removeAllRanges(); _s2.addRange(_kRange); }
+                }
+                if (doc.defaultView && typeof doc.defaultView.focus === 'function') doc.defaultView.focus();
+              } catch (_) {}
               _runKeyboardFormat('createLink', _ku, 'Hyperlink changed', 'inline');
+            };
+            var _kPromptMsg = t('toasts.link_url_prompt') || 'Enter link URL:';
+            if (typeof window !== 'undefined' && window.AlloFlowUX && typeof window.AlloFlowUX.prompt === 'function') {
+              Promise.resolve(window.AlloFlowUX.prompt(_kPromptMsg, '', {
+                title: t('export_preview.insert_link') || 'Insert link',
+                confirmText: t('export_preview.insert_link') || 'Insert link',
+                cancelText: t('common.cancel') || 'Cancel',
+                placeholder: 'https://example.org or #section',
+                inputType: 'url',
+                maxLength: 2048,
+              })).then(_applyKLink, function() {});
+            } else {
+              var url = typeof prompt === 'function' ? prompt(_kPromptMsg) : null;
+              _applyKLink(url);
             }
           }
           else if (e.shiftKey && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); _runKeyboardFormat('insertUnorderedList', null, 'Bulleted list structure changed', 'structure'); }
@@ -16002,6 +16139,7 @@ async function updateExportPreview(deps) {
           sel.style.height = Math.abs(cy - _startY) + 'px';
         });
         wrapper.addEventListener('pointerup', () => { _dragging = false; });
+        wrapper.addEventListener('pointercancel', () => { _dragging = false; });
         let _closed = false;
         let _bgState = [];
         const _close = (restore = true) => {
@@ -16033,7 +16171,18 @@ async function updateExportPreview(deps) {
           }
           const moves = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] };
           const d = moves[e.key];
-          if (!d || sel.style.display === 'none') return;
+          if (!d) return;
+          if (sel.style.display === 'none') {
+            if (!pic.clientWidth || !pic.clientHeight) return;
+            const initW = Math.max(16, Math.round(pic.clientWidth * 0.6));
+            const initH = Math.max(16, Math.round(pic.clientHeight * 0.6));
+            sel.style.left = Math.round((pic.clientWidth - initW) / 2) + 'px';
+            sel.style.top = Math.round((pic.clientHeight - initH) / 2) + 'px';
+            sel.style.width = initW + 'px';
+            sel.style.height = initH + 'px';
+            sel.style.display = 'block';
+            _status(_builderSafeT(t, 'export_preview.crop_keyboard_started', 'Selection started — use arrow keys to move, Shift+arrows to resize, then Apply Crop.'));
+          }
           e.preventDefault(); e.stopPropagation(); // don't scroll the wrapper / trip the doc-level Escape handler
           let L = parseFloat(sel.style.left) || 0, T = parseFloat(sel.style.top) || 0;
           let W = parseFloat(sel.style.width) || 0, H = parseFloat(sel.style.height) || 0;

@@ -59,6 +59,15 @@ module.exports = {
     read_along_checks_heading: 'Check your understanding',
     read_along_checks_right: 'Nice work!',
     read_along_checks_retry: 'Try another choice.',
+    read_along_checks_again: 'Listen again.',
+    read_along_checks_look_back: 'Look back at the highlighted sentence.',
+    read_along_checks_fewer: 'Two choices are left. Try again.',
+    read_along_checks_show_me: 'Here is the answer, with the sentence from the passage.',
+    read_along_checks_saved: 'Answer saved.',
+    read_along_checks_order_check: 'Check order',
+    read_along_checks_move_up: 'Move up',
+    read_along_checks_move_down: 'Move down',
+    read_along_checks_repeat_help: 'Repeat help',
     // 2026-11-23: the answers are kept with the place and written into the saved results (ctx.checkNote), and the note
     // says so (it said "Stays on this device only.", and the answers were lost on a page turn).
     read_along_checks_open_note: 'Your answers are saved with your results. Your teacher sees them when you hand in your work.',
@@ -147,20 +156,45 @@ module.exports = {
       });
       if (pHas) item.posPalette = pal;
     }
+    if (Math.floor(Number(p.lineOffset)) > 0) item.lineOffset = Math.floor(Number(p.lineOffset));
     if (Array.isArray(p.questions) && p.questions.length) {
       var qs = [];
-      for (var qi = 0; qi < p.questions.length && qs.length < 6; qi++) {
+      var VALID_SKILLS = ['main_idea', 'key_detail', 'sequence', 'vocabulary_in_context', 'inference', 'authors_purpose'];
+      for (var qi = 0; qi < p.questions.length && qs.length < 10; qi++) {
         var qr = p.questions[qi]; if (!qr || typeof qr !== 'object') continue;
         var qp = line(qr.prompt, 240); if (!qp) continue;
-        var qk = qr.kind === 'mc' ? 'mc' : 'open';
+        var rawK = typeof qr.kind === 'string' ? qr.kind.trim().toLowerCase() : '';
+        var qk = (rawK === 'mc' || rawK === 'tf' || rawK === 'order') ? rawK : 'open';
         var qObj = { id: clip(qr.id) || ('q' + (qs.length + 1)), prompt: qp, kind: qk };
         if (qk === 'mc') {
-          var qcs = Array.isArray(qr.choices) ? qr.choices.map(function (c) { return line(c, 120); }).filter(Boolean).slice(0, 4) : [];
+          var qcs = Array.isArray(qr.choices) ? qr.choices.map(function (c) { return line(c, 140); }).filter(Boolean).slice(0, 4) : [];
           if (qcs.length < 2) continue;
           qObj.choices = qcs;
           var qa = Math.floor(Number(qr.answer));
           if (isFinite(qa) && qa >= 0 && qa < qcs.length) qObj.answer = qa;
+        } else if (qk === 'tf') {
+          qObj.choices = ['True', 'False'];
+          qObj.answer = (qr.answer === 1 || qr.answer === false || String(qr.answer).toLowerCase() === 'false') ? 1 : 0;
+        } else if (qk === 'order') {
+          var qevs = Array.isArray(qr.events) ? qr.events.map(function (c) { return line(c, 140); }).filter(Boolean).slice(0, 4) : [];
+          if (qevs.length < 3) continue;
+          qObj.events = qevs;
         }
+        var qPage = Math.floor(Number(qr.page));
+        if (isFinite(qPage) && qPage >= 1 && qPage <= Math.max(1, pages)) qObj.page = qPage;
+        if (Array.isArray(qr.evidence) && qr.evidence.length) {
+          var qEv = [];
+          for (var evi = 0; evi < qr.evidence.length && qEv.length < 8; evi++) {
+            var idx = Math.floor(Number(qr.evidence[evi]));
+            if (isFinite(idx) && idx >= 0 && qEv.indexOf(idx) < 0) qEv.push(idx);
+          }
+          qEv.sort(function (a, b) { return a - b; });
+          if (qEv.length) qObj.evidence = qEv;
+        }
+        if (typeof qr.skill === 'string' && VALID_SKILLS.indexOf(qr.skill) >= 0) qObj.skill = qr.skill;
+        if (qr.source === 'teacher' || qr.source === 'suggested, teacher checked') qObj.source = qr.source;
+        var qAud = clip(qr.audio);
+        if (qAud) qObj.audio = qAud;
         qs.push(qObj);
       }
       if (qs.length) item.questions = qs;
@@ -330,8 +364,40 @@ module.exports = {
     }
     var showMultiSent = item.lines.length > 1 || isMultiPage;
     var sentCounter = showMultiSent ? ctx.el('p', { class: 'muted', style: 'margin:0 0 4px', 'data-read-along-sentence': '', text: ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: 1, total: item.lines.length }) }) : null;
-    var progFill = showMultiSent ? ctx.el('span', { class: 'ra-progress-fill', style: 'width:' + Math.round(100 / Math.max(1, item.lines.length)) + '%' }) : null;
-    var progBar = progFill ? ctx.el('div', { class: 'ra-progress', 'aria-hidden': 'true', 'data-read-along-progress': '' }, [progFill]) : null;
+    var initPct = Math.round(100 / Math.max(1, item.lines.length));
+    var progFill = showMultiSent ? ctx.el('span', { class: 'ra-progress-fill', style: 'width:' + initPct + '%' }) : null;
+    var progBar = progFill ? ctx.el('div', { class: 'ra-progress', role: 'progressbar', tabindex: '0', 'aria-label': 'Reading progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(initPct), 'aria-valuetext': ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: 1, total: item.lines.length }) + ' (' + initPct + '%)', title: 'Click or use arrow keys to jump to any sentence', 'data-read-along-progress': '' }, [progFill]) : null;
+    if (progBar) {
+      progBar.addEventListener('click', function (ev) {
+        if (guardMic() || !item.lines.length || !progBar.getBoundingClientRect) return;
+        var rect = progBar.getBoundingClientRect();
+        if (!rect || rect.width <= 0) return;
+        var raw = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        var isRtl = win.getComputedStyle && win.getComputedStyle(progBar).direction === 'rtl';
+        var ratio = isRtl ? (1 - raw) : raw;
+        var targetIdx = Math.min(item.lines.length - 1, Math.floor(ratio * item.lines.length));
+        halt(false);
+        setActiveSentence(targetIdx, true);
+      });
+      progBar.addEventListener('keydown', function (ev) {
+        if (guardMic() || !item.lines.length) return;
+        var isRtl = win.getComputedStyle && win.getComputedStyle(progBar).direction === 'rtl';
+        var fwd = isRtl ? 'ArrowLeft' : 'ArrowRight';
+        var back = isRtl ? 'ArrowRight' : 'ArrowLeft';
+        var next = null;
+        if (ev.key === fwd || ev.key === 'ArrowDown') next = Math.min(item.lines.length - 1, from + 1);
+        else if (ev.key === back || ev.key === 'ArrowUp') next = Math.max(0, from - 1);
+        else if (ev.key === 'PageDown') next = Math.min(item.lines.length - 1, from + 3);
+        else if (ev.key === 'PageUp') next = Math.max(0, from - 3);
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = item.lines.length - 1;
+        if (next === null) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        halt(false);
+        setActiveSentence(next, true);
+      });
+    }
     var dock = ctx.el('div', { class: 'ra-dock' + (item.lines.length > 6 ? ' is-sticky' : ''), 'data-read-along-dock': '' });
     if (sentCounter) dock.appendChild(sentCounter);
     if (progBar) dock.appendChild(progBar);
@@ -664,7 +730,14 @@ module.exports = {
       var clamped = Math.max(0, Math.min(item.lines.length - 1, idx));
       from = clamped;
       if (sentCounter) sentCounter.textContent = ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: from + 1, total: item.lines.length });
-      if (progFill) progFill.style.width = Math.round(((from + 1) / Math.max(1, item.lines.length)) * 100) + '%';
+      if (progFill) {
+        var sentPct = Math.round(((from + 1) / Math.max(1, item.lines.length)) * 100);
+        progFill.style.width = sentPct + '%';
+        if (progBar) {
+          progBar.setAttribute('aria-valuenow', String(sentPct));
+          progBar.setAttribute('aria-valuetext', ctx.fmt(L.read_along_sentence || 'Sentence {n} of {total}', { n: from + 1, total: item.lines.length }) + ' (' + sentPct + '%)');
+        }
+      }
       if (savePlace !== false && typeof ctx.place === 'function') ctx.place(from);
       if (mic && typeof mic.setSentence === 'function') mic.setSentence(from, item.lines.length);
       applyChunkView();
@@ -1153,6 +1226,24 @@ module.exports = {
       });
       if (!isHeading) box.appendChild(doc.createTextNode(' '));
     });
+    var boxTouchStart = null;
+    box.addEventListener('touchstart', function (ev) {
+      if (!chunkMode) return;
+      var pt = ev && ev.touches && ev.touches[0];
+      if (pt) boxTouchStart = { x: pt.clientX, y: pt.clientY };
+    }, { passive: true });
+    box.addEventListener('touchend', function (ev) {
+      var st = boxTouchStart; boxTouchStart = null;
+      if (!chunkMode || !st) return;
+      var pt = ev && ev.changedTouches && ev.changedTouches[0];
+      if (!pt) return;
+      var dx = pt.clientX - st.x, dy = pt.clientY - st.y;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (guardMic()) return;
+        var dir = dx < 0 ? 1 : -1;
+        if ((dir > 0 && canNextSent()) || (dir < 0 && canPrevSent())) { own(); halt(false); stepChunk(dir, false); }
+      }
+    }, { passive: true });
     ctx.root.appendChild(box);
     if (hasSupports) {
       supCard = ctx.el('div', { class: 'ra-def-card', 'aria-live': 'polite', 'data-read-along-support-card': '' }, [ctx.el('p', { class: 'muted', style: 'margin:0', text: L.read_along_support_hint || 'Tap a note below to read or listen to a teacher support.' })]);
@@ -1233,35 +1324,309 @@ module.exports = {
     applyChunkView();
     if (Array.isArray(item.questions) && item.questions.length) {
       var keepNote = typeof ctx.checkNote === 'function';
+      var helpPlan = ctx.helpPlan && typeof ctx.helpPlan === 'object' ? ctx.helpPlan : null;
+      var isCheckMode = !!(helpPlan && helpPlan.mode === 'check');
+      var useLadder = !!(helpPlan && !isCheckMode && helpPlan.afterMiss !== false);
+      var lineOffset = Math.max(0, Math.floor(Number(item.lineOffset) || 0));
+      var COMP_LEVELS = { again: 1, look_back: 2, fewer_choices: 3, show_me: 4 };
+      var COMP_LABELS = { again: 'Listen again', look_back: 'Look back', fewer_choices: 'Fewer choices', show_me: 'Show me' };
+      var globalLineText = function (globalIdx) {
+        var cursor = 0;
+        for (var pi = 0; pi < allPages.length; pi++) {
+          var pgLines = Array.isArray(allPages[pi].lines) ? allPages[pi].lines : [];
+          if (globalIdx >= cursor && globalIdx < cursor + pgLines.length) {
+            return String(pgLines[globalIdx - cursor].text || '');
+          }
+          cursor += pgLines.length;
+        }
+        return '';
+      };
+      var clearEvidenceHighlights = function () {
+        nodes.forEach(function (n) {
+          if (!n) return;
+          n.removeAttribute('data-evidence-hit');
+        });
+      };
+      var highlightEvidence = function (evIndices, andPlay) {
+        clearEvidenceHighlights();
+        var list = Array.isArray(evIndices) ? evIndices : [];
+        var texts = [], localHits = [];
+        list.forEach(function (gIdx) {
+          var txt = globalLineText(gIdx);
+          if (txt) texts.push(txt);
+          var local = gIdx - lineOffset;
+          if (local >= 0 && local < nodes.length && nodes[local]) {
+            localHits.push(local);
+            nodes[local].setAttribute('data-evidence-hit', '1');
+          }
+        });
+        if (localHits.length && nodes[localHits[0]] && typeof nodes[localHits[0]].scrollIntoView === 'function' && !reducedMotion()) {
+          try { nodes[localHits[0]].scrollIntoView({ block: 'center' }); } catch (_) {}
+        }
+        if (andPlay && localHits.length) {
+          var playEvAt = function (pos) {
+            if (pos >= localHits.length) return;
+            var li = localHits[pos];
+            var row = item.lines[li];
+            if (row && row.audio && typeof ctx.play === 'function') {
+              var p = ctx.play(row.audio, 0, null, 0);
+              if (p && typeof p.then === 'function') p.then(function () { playEvAt(pos + 1); }, function () {});
+            } else if (hasDevVoice && row && row.text) {
+              devVoice.speak(row.text);
+            }
+          };
+          playEvAt(0);
+        }
+        return texts;
+      };
+      var speakPrompt = function (q) {
+        if (q.audio && typeof ctx.play === 'function') {
+          halt(false);
+          ctx.play(q.audio, 0, null, 0);
+        } else if (hasDevVoice) {
+          halt(false);
+          devVoice.speak(q.prompt);
+        }
+      };
+      var ladderStepsFor = function (q) {
+        if (!useLadder) return [];
+        if (helpPlan && helpPlan.shortLadder) return ['again', 'show_me'];
+        if (q.kind === 'tf') return ['again', 'look_back', 'show_me'];
+        return ['again', 'look_back', 'fewer_choices', 'show_me'];
+      };
+      var initialOrderFor = function (len) {
+        if (len === 3) return [1, 2, 0];
+        if (len === 4) return [2, 0, 3, 1];
+        var arr = [];
+        for (var oi = 0; oi < len; oi++) arr.push((oi + 1) % len);
+        return arr;
+      };
       var qNodes = item.questions.map(function (q, qi) {
         var qid = q.id || ('q' + (qi + 1));
         var card = ctx.el('div', { class: 'ra-chk-q', 'data-check-q': qid }, [
           ctx.el('p', { class: 'ra-chk-p', text: (qi + 1) + '. ' + q.prompt }),
         ]);
+        if (q.skill) card.setAttribute('data-check-skill', q.skill);
         // What was given before (a page turned back to, or the file opened again) is shown again.
         var kept = keepNote ? ctx.checkNote(qid) : null;
-        if (q.kind === 'mc' && Array.isArray(q.choices)) {
+        if ((q.kind === 'mc' || q.kind === 'tf') && Array.isArray(q.choices)) {
           var fb = ctx.el('p', { class: 'ra-chk-fb', 'aria-live': 'polite', 'data-check-feedback': qid });
+          var helpBox = ctx.el('div', { class: 'ra-chk-help', 'aria-live': 'polite', 'data-check-help-box': qid, hidden: true });
           var optBtns = [], picks = kept && kept.n > 0 ? kept.n : 0;
-          var showPick = function (ci) {
+          var stepsSeen = (kept && Array.isArray(kept.ss)) ? kept.ss.slice() : [];
+          var locked = !!(isCheckMode && kept && typeof kept.c === 'number');
+          var qSteps = ladderStepsFor(q);
+          var lastHelpStep = stepsSeen.length ? stepsSeen[stepsSeen.length - 1] : '';
+          var applyFewerChoices = function () {
+            if (q.kind !== 'mc' || typeof q.answer !== 'number' || q.choices.length <= 2) return;
+            var firstWrong = -1;
+            for (var wi = 0; wi < q.choices.length; wi++) {
+              if (wi !== q.answer) { firstWrong = wi; break; }
+            }
+            optBtns.forEach(function (b, bi) {
+              var keep = bi === q.answer || bi === firstWrong;
+              b.disabled = !keep;
+              if (!keep) b.setAttribute('data-dimmed', '1');
+            });
+          };
+          var runHelpStep = function (stepId) {
+            lastHelpStep = stepId;
+            helpBox.hidden = false;
+            helpBox.setAttribute('data-help-step', stepId);
+            helpBox.textContent = '';
+            var label = COMP_LABELS[stepId] || stepId;
+            var msg = '';
+            var evTexts = [];
+            if (stepId === 'again') {
+              msg = L.read_along_checks_again || 'Listen again.';
+              speakPrompt(q);
+            } else if (stepId === 'look_back') {
+              evTexts = highlightEvidence(q.evidence, true);
+              msg = evTexts.length ? (L.read_along_checks_look_back || 'Look back at the highlighted sentence.') : 'Look back at the passage to check your answer.';
+            } else if (stepId === 'fewer_choices') {
+              applyFewerChoices();
+              msg = L.read_along_checks_fewer || 'Two choices are left. Try again.';
+            } else if (stepId === 'show_me') {
+              evTexts = highlightEvidence(q.evidence, false);
+              var rightText = typeof q.answer === 'number' && q.choices[q.answer] ? q.choices[q.answer] : '';
+              msg = (L.read_along_checks_show_me || 'Here is the answer, with the sentence from the passage.') + (rightText ? ' Answer: ' + rightText + '.' : '');
+              optBtns.forEach(function (b, bi) {
+                if (bi === q.answer) b.setAttribute('data-shown-answer', '1');
+              });
+            }
+            helpBox.appendChild(ctx.el('strong', { text: label + ': ' }));
+            helpBox.appendChild(ctx.el('span', { text: msg }));
+            if (evTexts.length && (stepId === 'look_back' || stepId === 'show_me')) {
+              helpBox.appendChild(ctx.el('p', { class: 'muted', style: 'margin:4px 0 0', 'data-evidence-quote': '', text: '"' + evTexts.join(' ') + '"' }));
+            }
+            var repBtn = B({ class: 'btn-small', style: 'margin-top:6px', 'data-check-repeat-help': qid, text: L.read_along_checks_repeat_help || 'Repeat help' });
+            repBtn.addEventListener('click', function () { runHelpStep(stepId); });
+            helpBox.appendChild(ctx.el('div', { class: 'row' }, [repBtn]));
+            if (typeof ctx.announce === 'function') ctx.announce(label + '. ' + msg);
+          };
+          var showPick = function (ci, fromClick) {
             optBtns.forEach(function (b, bi) { b.setAttribute('aria-pressed', String(bi === ci)); });
             var ok = typeof q.answer === 'number' ? ci === q.answer : true;
+            if (isCheckMode) {
+              locked = true;
+              optBtns.forEach(function (b) { b.disabled = true; });
+              fb.textContent = L.read_along_checks_saved || 'Answer saved.';
+              fb.removeAttribute('data-ok');
+              return { ok: ok, hl: ok ? 0 : 5 };
+            }
+            if (useLadder && !ok && fromClick) {
+              var nextSt = qSteps.filter(function (s) { return stepsSeen.indexOf(s) < 0; })[0] || '';
+              if (nextSt) {
+                stepsSeen.push(nextSt);
+                runHelpStep(nextSt);
+              }
+              fb.textContent = L.read_along_checks_retry || 'Try another choice.';
+              fb.setAttribute('data-ok', '0');
+              return { ok: false, hl: 5 };
+            }
             fb.textContent = ok ? (L.read_along_checks_right || 'Nice work!') : (L.read_along_checks_retry || 'Try another choice.');
             fb.setAttribute('data-ok', ok ? '1' : '0');
+            var computedHl = ok ? (stepsSeen.length ? (COMP_LEVELS[stepsSeen[stepsSeen.length - 1]] || 0) : 0) : 5;
+            if (ok && useLadder && stepsSeen.length === 0) fb.textContent = 'Right with no help! ' + (L.read_along_checks_right || 'Nice work!');
+            return { ok: ok, hl: computedHl };
           };
           q.choices.forEach(function (ch, ci) {
             var ob = B({ 'data-check-choice': String(ci), 'aria-pressed': 'false', text: ch });
             ob.addEventListener('click', function () {
-              showPick(ci);
+              if (locked) return;
               picks++;
-              if (keepNote) ctx.checkNote(qid, { c: ci, n: picks });
+              var res = showPick(ci, true);
+              if (keepNote) {
+                var payload = { c: ci, n: picks };
+                if (helpPlan) {
+                  payload.hl = res.hl;
+                  payload.ss = stepsSeen.slice();
+                  payload.hm = helpPlan.mode;
+                  payload.ok = res.ok;
+                }
+                ctx.checkNote(qid, payload);
+              }
               use('comprehensionCheck');
             });
             optBtns.push(ob);
           });
           card.appendChild(ctx.el('div', { class: 'ra-chk-opts', role: 'group', 'aria-label': q.prompt }, optBtns));
           card.appendChild(fb);
-          if (kept && typeof kept.c === 'number' && kept.c >= 0 && kept.c < optBtns.length) showPick(kept.c);
+          card.appendChild(helpBox);
+          if (kept && typeof kept.c === 'number' && kept.c >= 0 && kept.c < optBtns.length) {
+            showPick(kept.c, false);
+            if (lastHelpStep && useLadder) runHelpStep(lastHelpStep);
+          }
+        } else if (q.kind === 'order' && Array.isArray(q.events)) {
+          var orderState = (kept && Array.isArray(kept.o) && kept.o.length === q.events.length) ? kept.o.slice() : initialOrderFor(q.events.length);
+          var orderPicks = kept && kept.n > 0 ? kept.n : 0;
+          var orderStepsSeen = (kept && Array.isArray(kept.ss)) ? kept.ss.slice() : [];
+          var orderLocked = !!(isCheckMode && kept && Array.isArray(kept.o));
+          var firstSlotLocked = orderStepsSeen.indexOf('fewer_choices') >= 0;
+          var orderSteps = ladderStepsFor(q);
+          var orderList = ctx.el('ol', { class: 'ra-chk-order-list', 'data-check-order': qid });
+          var orderFb = ctx.el('p', { class: 'ra-chk-fb', 'aria-live': 'polite', 'data-check-feedback': qid });
+          var orderHelpBox = ctx.el('div', { class: 'ra-chk-help', 'aria-live': 'polite', 'data-check-help-box': qid, hidden: true });
+          var orderCheckBtn = B({ class: 'primary', 'data-check-order-submit': qid, text: L.read_along_checks_order_check || 'Check order' });
+          var drawOrderList = function () {
+            orderList.textContent = '';
+            orderState.forEach(function (evIdx, pos) {
+              var li = ctx.el('li', { class: 'ra-chk-order-item', 'data-order-pos': String(pos), 'data-order-ev': String(evIdx) });
+              var pinLock = orderLocked || (firstSlotLocked && pos === 0);
+              var upBtn = B({ class: 'btn-small', 'data-order-up': String(pos), 'aria-label': (L.read_along_checks_move_up || 'Move up') + ': ' + q.events[evIdx], text: '\u2191' });
+              var dnBtn = B({ class: 'btn-small', 'data-order-down': String(pos), 'aria-label': (L.read_along_checks_move_down || 'Move down') + ': ' + q.events[evIdx], text: '\u2193' });
+              upBtn.disabled = pinLock || pos === 0 || (firstSlotLocked && pos === 1);
+              dnBtn.disabled = pinLock || pos === orderState.length - 1;
+              upBtn.addEventListener('click', function () {
+                if (pos <= 0 || upBtn.disabled) return;
+                var tmp = orderState[pos - 1]; orderState[pos - 1] = orderState[pos]; orderState[pos] = tmp;
+                drawOrderList();
+              });
+              dnBtn.addEventListener('click', function () {
+                if (pos >= orderState.length - 1 || dnBtn.disabled) return;
+                var tmp = orderState[pos + 1]; orderState[pos + 1] = orderState[pos]; orderState[pos] = tmp;
+                drawOrderList();
+              });
+              li.appendChild(ctx.el('span', { class: 'ra-chk-order-text', text: q.events[evIdx] }));
+              li.appendChild(upBtn);
+              li.appendChild(dnBtn);
+              orderList.appendChild(li);
+            });
+            orderCheckBtn.disabled = orderLocked;
+          };
+          var runOrderHelp = function (stepId) {
+            orderHelpBox.hidden = false;
+            orderHelpBox.setAttribute('data-help-step', stepId);
+            orderHelpBox.textContent = '';
+            var label = COMP_LABELS[stepId] || stepId;
+            var msg = '', evTexts = [];
+            if (stepId === 'again') {
+              msg = L.read_along_checks_again || 'Listen again.';
+              speakPrompt(q);
+            } else if (stepId === 'look_back') {
+              evTexts = highlightEvidence(q.evidence, true);
+              msg = evTexts.length ? (L.read_along_checks_look_back || 'Look back at the highlighted sentence.') : 'Look back at the passage to check the order.';
+            } else if (stepId === 'fewer_choices') {
+              firstSlotLocked = true;
+              var zeroAt = orderState.indexOf(0);
+              if (zeroAt > 0) { orderState.splice(zeroAt, 1); orderState.unshift(0); }
+              drawOrderList();
+              msg = 'The first event is now in place. Put the rest in order.';
+            } else if (stepId === 'show_me') {
+              evTexts = highlightEvidence(q.evidence, false);
+              orderState = q.events.map(function (_, idx) { return idx; });
+              drawOrderList();
+              msg = (L.read_along_checks_show_me || 'Here is the answer, with the sentence from the passage.') + ' Order: ' + q.events.join(' -> ') + '.';
+            }
+            orderHelpBox.appendChild(ctx.el('strong', { text: label + ': ' }));
+            orderHelpBox.appendChild(ctx.el('span', { text: msg }));
+            if (evTexts.length && (stepId === 'look_back' || stepId === 'show_me')) {
+              orderHelpBox.appendChild(ctx.el('p', { class: 'muted', style: 'margin:4px 0 0', 'data-evidence-quote': '', text: '"' + evTexts.join(' ') + '"' }));
+            }
+            var repO = B({ class: 'btn-small', style: 'margin-top:6px', 'data-check-repeat-help': qid, text: L.read_along_checks_repeat_help || 'Repeat help' });
+            repO.addEventListener('click', function () { runOrderHelp(stepId); });
+            orderHelpBox.appendChild(ctx.el('div', { class: 'row' }, [repO]));
+            if (typeof ctx.announce === 'function') ctx.announce(label + '. ' + msg);
+          };
+          orderCheckBtn.addEventListener('click', function () {
+            if (orderLocked) return;
+            orderPicks++;
+            var ok = orderState.every(function (v, idx) { return v === idx; });
+            var hl = ok ? (orderStepsSeen.length ? (COMP_LEVELS[orderStepsSeen[orderStepsSeen.length - 1]] || 0) : 0) : 5;
+            if (isCheckMode) {
+              orderLocked = true;
+              drawOrderList();
+              orderFb.textContent = L.read_along_checks_saved || 'Answer saved.';
+              orderFb.removeAttribute('data-ok');
+            } else if (useLadder && !ok) {
+              var nextSt = orderSteps.filter(function (s) { return orderStepsSeen.indexOf(s) < 0; })[0] || '';
+              if (nextSt) { orderStepsSeen.push(nextSt); runOrderHelp(nextSt); }
+              orderFb.textContent = L.read_along_checks_retry || 'Try another order.';
+              orderFb.setAttribute('data-ok', '0');
+            } else {
+              orderFb.textContent = ok ? (L.read_along_checks_right || 'Nice work!') : (L.read_along_checks_retry || 'Try another order.');
+              orderFb.setAttribute('data-ok', ok ? '1' : '0');
+            }
+            if (keepNote) {
+              var payload = { o: orderState.slice(), n: orderPicks, ok: ok };
+              if (helpPlan) { payload.hl = hl; payload.ss = orderStepsSeen.slice(); payload.hm = helpPlan.mode; }
+              ctx.checkNote(qid, payload);
+            }
+            use('comprehensionCheck');
+          });
+          drawOrderList();
+          card.appendChild(orderList);
+          card.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:6px' }, [orderCheckBtn]));
+          card.appendChild(orderFb);
+          card.appendChild(orderHelpBox);
+          if (kept && Array.isArray(kept.o)) {
+            if (isCheckMode) orderFb.textContent = L.read_along_checks_saved || 'Answer saved.';
+            else {
+              var wasOk = kept.o.every(function (v, idx) { return v === idx; });
+              orderFb.textContent = wasOk ? (L.read_along_checks_right || 'Nice work!') : (L.read_along_checks_retry || 'Try another order.');
+              orderFb.setAttribute('data-ok', wasOk ? '1' : '0');
+            }
+          }
         } else {
           var openBox = ctx.el('textarea', { class: 'ra-chk-open', rows: '3', maxlength: '240', 'aria-label': q.prompt, 'data-check-open': qid });
           if (kept && typeof kept.t === 'string') openBox.value = kept.t;
@@ -1425,6 +1790,7 @@ module.exports = {
       if (!allWords.length) return;
       var wpm = (cache && cache.rsvpWpm >= 100 && cache.rsvpWpm <= 900) ? cache.rsvpWpm : 250;
       var chunkSize = (cache && cache.rsvpChunkSize >= 1 && cache.rsvpChunkSize <= 6) ? cache.rsvpChunkSize : 1;
+      var rsvpTextSize = (cache && cache.rsvpTextSize >= 80 && cache.rsvpTextSize <= 180) ? cache.rsvpTextSize : 100;
       var chunkIdx = 0, rsvpPlaying = false, timer = 0, countdown = 0, lastSeenPageIdx = allWords[0].p;
       var punctPauses = (cache && typeof cache.rsvpPunctPauses === 'boolean') ? cache.rsvpPunctPauses : true;
       var rsvpTheme = (cache && cache.rsvpTheme) || 'warm';
@@ -1454,6 +1820,8 @@ module.exports = {
       var wpmOut = ctx.el('span', { class: 'muted', 'data-rsvp-wpm-out': '', text: wpm + ' wpm' });
       var sizeInput = ctx.el('input', { type: 'range', min: '1', max: '6', step: '1', value: String(chunkSize), 'aria-label': 'Words per chunk', 'data-rsvp-chunk-size': '' });
       var sizeOut = ctx.el('span', { class: 'muted', 'data-rsvp-size-out': '', text: chunkSize === 1 ? '1 word' : chunkSize + ' words' });
+      var textSizeInput = ctx.el('input', { type: 'range', min: '80', max: '180', step: '10', value: String(rsvpTextSize), 'aria-label': 'Text size', 'data-rsvp-text-size': '' });
+      var textSizeOut = ctx.el('span', { class: 'muted', 'data-rsvp-text-size-out': '', text: rsvpTextSize + '%' });
       var themeSel = ctx.el('select', { 'aria-label': 'Focus mode theme', 'data-rsvp-theme': '' }, [
         ctx.el('option', { value: 'warm', text: 'Warm' }),
         ctx.el('option', { value: 'dark', text: 'Dark' }),
@@ -1475,26 +1843,39 @@ module.exports = {
         return b;
       }));
       var countOut = ctx.el('span', { class: 'muted', 'data-rsvp-count': '', text: '1 / ' + chunks.length });
+      var timeLeftOut = ctx.el('span', { class: 'muted', 'data-rsvp-time-left': '', text: '' });
       var rsvpProgFill = ctx.el('span', { class: 'ra-progress-fill', style: 'width:0%' });
-      var rsvpProg = ctx.el('div', { class: 'ra-progress ra-ov-progress', 'aria-hidden': 'true', 'data-rsvp-progress': '' }, [rsvpProgFill]);
+      var rsvpProg = ctx.el('div', { class: 'ra-progress ra-ov-progress', role: 'progressbar', tabindex: '0', 'aria-label': 'Reading progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', title: 'Click or use arrow keys to jump to any spot', 'data-rsvp-progress': '' }, [rsvpProgFill]);
       var stage = ctx.el('div', { class: 'ra-rsvp-stage', 'data-rsvp-stage': '', 'aria-live': 'off' });
+      var rsvpStatus = ctx.el('span', { class: 'sr', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'data-rsvp-status': '' });
+      var announceRsvp = function (msg) { rsvpStatus.textContent = ''; rsvpStatus.textContent = String(msg || ''); };
       var headItems = [ctx.el('strong', { text: L.read_along_rsvp || 'Focus mode' })];
       if (scopeSel) headItems.push(scopeSel);
       if (pageOut) headItems.push(pageOut);
-      headItems.push(countOut, closeBtn);
+      headItems.push(countOut, timeLeftOut, closeBtn);
       var dialog = ctx.el('div', { class: 'ra-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': L.read_along_rsvp || 'Focus mode', 'data-rsvp-dialog': '' }, [
+        rsvpStatus,
         ctx.el('div', { class: 'ra-ov-head' }, headItems),
         rsvpProg,
         ctx.el('div', { class: 'ra-ov-controls' }, [
           ctx.el('label', { class: 'ra-ov-range' }, ['Words ', sizeInput, sizeOut]),
           ctx.el('label', { class: 'ra-ov-range' }, ['Speed ', wpmInput, wpmOut]),
+          ctx.el('label', { class: 'ra-ov-range' }, ['Size ', textSizeInput, textSizeOut]),
           ctx.el('label', { class: 'ra-ov-range' }, ['Theme ', themeSel]),
           punctBtn,
           swatchWrap,
         ]),
         stage,
         ctx.el('div', { class: 'row', style: 'justify-content:center' }, [prevBtn, playBtn, nextBtn, resetBtn]),
+        ctx.el('p', { class: 'ra-ov-hint', 'data-rsvp-hint': '', text: 'Space play/pause · ← → navigate · +/− speed · [ ] words · P punctuation · Esc closes' }),
       ]);
+      var applyRsvpTextSize = function () {
+        var scale = rsvpTextSize / 100;
+        stage.style.setProperty('--ra-rsvp-scale', String(scale));
+        stage.style.fontSize = 'clamp(' + (2 * scale).toFixed(2) + 'rem, ' + (6 * scale).toFixed(2) + 'vw, ' + (3.5 * scale).toFixed(2) + 'rem)';
+        textSizeInput.value = String(rsvpTextSize);
+        textSizeOut.textContent = rsvpTextSize + '%';
+      };
       var applyRsvpTheme = function () { var th = rsvpThemes[rsvpTheme] || rsvpThemes.warm; dialog.style.background = th.bg; dialog.style.color = th.ink; stage.style.background = th.card; stage.style.color = th.ink; };
       var clearT = function () { if (timer && win.clearTimeout) { win.clearTimeout(timer); timer = 0; } };
       var delayFor = function (idx) {
@@ -1509,7 +1890,15 @@ module.exports = {
         if (ch.length) lastSeenPageIdx = ch[0].p;
         if (pageOut) pageOut.textContent = 'Page ' + (lastSeenPageIdx + 1) + ' of ' + allPages.length;
         countOut.textContent = (chunkIdx + 1) + ' / ' + chunks.length; wpmOut.textContent = wpm + ' wpm';
-        rsvpProgFill.style.width = Math.round(((chunkIdx + 1) / Math.max(1, chunks.length)) * 100) + '%';
+        var remWords = Math.max(0, allWords.length - (chunkIdx * Math.max(1, chunkSize)));
+        if (remWords > 0) {
+          var remSecs = Math.max(1, Math.round((remWords / Math.max(100, wpm)) * 60));
+          timeLeftOut.textContent = remSecs < 60 ? ('~' + remSecs + 's left') : ('~' + Math.floor(remSecs / 60) + 'm' + (remSecs % 60 ? (' ' + (remSecs % 60) + 's') : '') + ' left');
+        } else { timeLeftOut.textContent = ''; }
+        var rsvpPct = Math.round(((chunkIdx + 1) / Math.max(1, chunks.length)) * 100);
+        rsvpProgFill.style.width = rsvpPct + '%';
+        rsvpProg.setAttribute('aria-valuenow', String(rsvpPct));
+        rsvpProg.setAttribute('aria-valuetext', 'Chunk ' + (chunkIdx + 1) + ' of ' + chunks.length + ' (' + rsvpPct + '%)');
         sizeOut.textContent = chunkSize === 1 ? '1 word' : chunkSize + ' words'; swatchWrap.hidden = chunkSize !== 1;
         prevBtn.disabled = chunkIdx <= 0; nextBtn.disabled = chunkIdx >= chunks.length - 1;
         playBtn.textContent = rsvpPlaying ? 'Pause' : 'Play'; stage.textContent = '';
@@ -1517,16 +1906,25 @@ module.exports = {
         if (chunkSize === 1) {
           var tok = ch[0] || { w: '', lang: item.lang };
           var gs = splitGraphemes(tok.w, tok.lang), mid = Math.floor(gs.length / 2);
-          if (mid > 0) stage.appendChild(doc.createTextNode(gs.slice(0, mid).join('')));
-          stage.appendChild(ctx.el('span', { class: 'ra-rsvp-orp', style: 'color:' + focusColor, text: gs[mid] || '' }));
-          if (mid + 1 < gs.length) stage.appendChild(doc.createTextNode(gs.slice(mid + 1).join('')));
+          var singleWrap = ctx.el('div', { class: 'ra-rsvp-chunk', 'data-rsvp-chunk': '' });
+          if (mid > 0) singleWrap.appendChild(doc.createTextNode(gs.slice(0, mid).join('')));
+          singleWrap.appendChild(ctx.el('span', { class: 'ra-rsvp-orp', style: 'color:' + focusColor, text: gs[mid] || '' }));
+          if (mid + 1 < gs.length) singleWrap.appendChild(doc.createTextNode(gs.slice(mid + 1).join('')));
+          stage.appendChild(singleWrap);
         } else {
+          // Wrap multi-word chunks inside a normal block container: .ra-rsvp-stage is a flex container,
+          // and CSS Flexbox drops whitespace-only direct child text nodes (which would glue words together).
+          var chunkWrap = ctx.el('div', { class: 'ra-rsvp-chunk', 'data-rsvp-chunk': '' });
           ch.forEach(function (tok, wi) {
             var gs = splitGraphemes(tok.w, tok.lang), cut = Math.max(1, Math.ceil(gs.length * 0.4));
-            stage.appendChild(ctx.el('strong', { class: 'ra-bionic', text: gs.slice(0, cut).join('') }));
-            if (cut < gs.length) stage.appendChild(doc.createTextNode(gs.slice(cut).join('')));
-            if (wi < ch.length - 1) stage.appendChild(doc.createTextNode(' '));
+            var wordSpan = ctx.el('span', { class: 'ra-rsvp-word', 'data-rsvp-word': '' }, [
+              ctx.el('strong', { class: 'ra-bionic', text: gs.slice(0, cut).join('') }),
+            ]);
+            if (cut < gs.length) wordSpan.appendChild(doc.createTextNode(gs.slice(cut).join('')));
+            chunkWrap.appendChild(wordSpan);
+            if (wi < ch.length - 1) chunkWrap.appendChild(doc.createTextNode(' '));
           });
+          stage.appendChild(chunkWrap);
         }
       };
       var tick = function () {
@@ -1544,17 +1942,40 @@ module.exports = {
         if (chunkIdx >= chunks.length - 1) chunkIdx = 0;
         countdown = (freshStart && !reducedMotion()) ? 3 : 0; rsvpPlaying = true; drawStage(); tick();
       };
+      var setChunkSizeKeepWord = function (nextSize) {
+        var prevSize = chunkSize, wordPos = chunkIdx * prevSize;
+        chunkSize = Math.max(1, Math.min(6, nextSize));
+        if (cache) cache.rsvpChunkSize = chunkSize;
+        sizeInput.value = String(chunkSize);
+        chunkIdx = Math.floor(wordPos / chunkSize);
+        drawStage();
+      };
       var onKey = function (e) {
         if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
         if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+        if (e.target === rsvpProg) {
+          var isRtlBar = win.getComputedStyle && win.getComputedStyle(rsvpProg).direction === 'rtl';
+          var fwdKey = isRtlBar ? 'ArrowLeft' : 'ArrowRight';
+          var backKey = isRtlBar ? 'ArrowRight' : 'ArrowLeft';
+          if (e.key === fwdKey || e.key === 'ArrowDown') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx++; drawStage(); return; }
+          if (e.key === backKey || e.key === 'ArrowUp') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx--; drawStage(); return; }
+          if (e.key === 'PageDown') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx += 5; drawStage(); return; }
+          if (e.key === 'PageUp') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx -= 5; drawStage(); return; }
+        }
         if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); toggle(); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx++; drawStage(); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx--; drawStage(); }
-        else if (e.key === '+' || e.key === '=') { wpm = Math.min(900, wpm + 25); if (cache) cache.rsvpWpm = wpm; wpmInput.value = String(wpm); drawStage(); }
-        else if (e.key === '-' || e.key === '_') { wpm = Math.max(100, wpm - 25); if (cache) cache.rsvpWpm = wpm; wpmInput.value = String(wpm); drawStage(); }
-        else if (e.key === '[') { chunkSize = Math.max(1, chunkSize - 1); if (cache) cache.rsvpChunkSize = chunkSize; sizeInput.value = String(chunkSize); drawStage(); }
-        else if (e.key === ']') { chunkSize = Math.min(6, chunkSize + 1); if (cache) cache.rsvpChunkSize = chunkSize; sizeInput.value = String(chunkSize); drawStage(); }
-        else if (e.key === 'p' || e.key === 'P') { punctPauses = !punctPauses; if (cache) cache.rsvpPunctPauses = punctPauses; punctBtn.setAttribute('aria-pressed', String(punctPauses)); }
+        else if (e.key === 'PageDown') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx += 5; drawStage(); }
+        else if (e.key === 'PageUp') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx -= 5; drawStage(); }
+        else if (e.key === 'Home') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx = 0; drawStage(); announceRsvp('Returned to start'); }
+        else if (e.key === 'End') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx = Math.max(0, chunks.length - 1); drawStage(); announceRsvp('Jumped to end'); }
+        else if (e.key === '+' || e.key === '=') { wpm = Math.min(900, wpm + 25); if (cache) cache.rsvpWpm = wpm; wpmInput.value = String(wpm); drawStage(); announceRsvp(wpm + ' words per minute'); }
+        else if (e.key === '-' || e.key === '_') { wpm = Math.max(100, wpm - 25); if (cache) cache.rsvpWpm = wpm; wpmInput.value = String(wpm); drawStage(); announceRsvp(wpm + ' words per minute'); }
+        else if (e.key === '0') { rsvpTextSize = 100; if (cache) cache.rsvpTextSize = 100; applyRsvpTextSize(); announceRsvp('Text size 100%'); }
+        else if (e.key === '[') { setChunkSizeKeepWord(chunkSize - 1); announceRsvp(chunkSize === 1 ? '1 word' : chunkSize + ' words'); }
+        else if (e.key === ']') { setChunkSizeKeepWord(chunkSize + 1); announceRsvp(chunkSize === 1 ? '1 word' : chunkSize + ' words'); }
+        else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx = 0; drawStage(); announceRsvp('Returned to start'); }
+        else if (e.key === 'p' || e.key === 'P') { punctPauses = !punctPauses; if (cache) cache.rsvpPunctPauses = punctPauses; punctBtn.setAttribute('aria-pressed', String(punctPauses)); announceRsvp(punctPauses ? 'Pause at punctuation on' : 'Pause at punctuation off'); }
       };
       var savedInert = [];
       var close = function (restoreFocus) {
@@ -1572,22 +1993,45 @@ module.exports = {
         chunkIdx = 0;
         drawStage();
       });
+      var rsvpTouchStart = null, rsvpSwiped = false;
       playBtn.addEventListener('click', toggle);
+      stage.addEventListener('click', function () { if (rsvpSwiped) { rsvpSwiped = false; return; } toggle(); });
+      stage.addEventListener('touchstart', function (ev) { var pt = ev && ev.touches && ev.touches[0]; if (pt) { rsvpTouchStart = { x: pt.clientX, y: pt.clientY }; rsvpSwiped = false; } }, { passive: true });
+      stage.addEventListener('touchend', function (ev) {
+        var st = rsvpTouchStart; rsvpTouchStart = null;
+        var pt = ev && ev.changedTouches && ev.changedTouches[0];
+        if (!st || !pt) return;
+        var dx = pt.clientX - st.x, dy = pt.clientY - st.y;
+        if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          rsvpSwiped = true;
+          if (win.setTimeout) win.setTimeout(function () { rsvpSwiped = false; }, 350);
+          rsvpPlaying = false; countdown = 0; clearT();
+          chunkIdx += (dx < 0 ? 1 : -1);
+          drawStage();
+        }
+      }, { passive: true });
+      rsvpProg.addEventListener('click', function (ev) {
+        if (!chunks.length || !rsvpProg.getBoundingClientRect) return;
+        var rect = rsvpProg.getBoundingClientRect();
+        if (!rect || rect.width <= 0) return;
+        var raw = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        var isRtl = win.getComputedStyle && win.getComputedStyle(rsvpProg).direction === 'rtl';
+        var ratio = isRtl ? (1 - raw) : raw;
+        rsvpPlaying = false; countdown = 0; clearT();
+        chunkIdx = Math.min(chunks.length - 1, Math.floor(ratio * chunks.length));
+        drawStage();
+      });
       prevBtn.addEventListener('click', function () { rsvpPlaying = false; countdown = 0; clearT(); chunkIdx--; drawStage(); });
       nextBtn.addEventListener('click', function () { rsvpPlaying = false; countdown = 0; clearT(); chunkIdx++; drawStage(); });
       resetBtn.addEventListener('click', function () { rsvpPlaying = false; countdown = 0; clearT(); chunkIdx = 0; drawStage(); });
       punctBtn.addEventListener('click', function () { punctPauses = !punctPauses; if (cache) cache.rsvpPunctPauses = punctPauses; punctBtn.setAttribute('aria-pressed', String(punctPauses)); });
       themeSel.addEventListener('change', function () { rsvpTheme = themeSel.value || 'warm'; if (cache) cache.rsvpTheme = rsvpTheme; applyRsvpTheme(); });
       wpmInput.addEventListener('input', function () { wpm = Math.max(100, Math.min(900, Number(wpmInput.value) || 250)); if (cache) cache.rsvpWpm = wpm; drawStage(); });
-      sizeInput.addEventListener('input', function () {
-        var prevSize = chunkSize, wordPos = chunkIdx * prevSize;
-        chunkSize = Math.max(1, Math.min(6, Number(sizeInput.value) || 1));
-        if (cache) cache.rsvpChunkSize = chunkSize;
-        chunkIdx = Math.floor(wordPos / chunkSize);
-        drawStage();
-      });
+      sizeInput.addEventListener('input', function () { setChunkSizeKeepWord(Number(sizeInput.value) || 1); });
+      textSizeInput.addEventListener('input', function () { rsvpTextSize = Math.max(80, Math.min(180, Math.round(Number(textSizeInput.value) || 100))); if (cache) cache.rsvpTextSize = rsvpTextSize; applyRsvpTextSize(); });
       closeBtn.addEventListener('click', function () { close(true); });
       applyRsvpTheme();
+      applyRsvpTextSize();
       activeOverlay = { dialog: dialog, close: close };
       doc.body.appendChild(dialog);
       savedInert = setOverlayInert(dialog, true);
@@ -1602,6 +2046,8 @@ module.exports = {
       var scope = isMultiPage ? 'from' : 'this';
       var isFlat = reducedMotion();
       var speed = (cache && cache.crawlSpeed >= 10 && cache.crawlSpeed <= 140) ? cache.crawlSpeed : 60;
+      var crawlSize = (cache && cache.crawlSize >= 80 && cache.crawlSize <= 180) ? cache.crawlSize : 100;
+      var flatView = !!(cache && cache.crawlFlat);
       var palette = (cache && cache.crawlPalette) || 'gold';
       var y = 0, crawlPlaying = !isFlat, raf = 0, lastTs = 0, ambientOn = false, padCtx = null, padNodes = null;
       var included = pagesForScope(scope), pageMarkers = [], lastSeenPageIdx = included[0] ? included[0].idx : pageIdx;
@@ -1614,8 +2060,11 @@ module.exports = {
       var playBtn = B({ class: 'primary', 'data-crawl-play': '', text: crawlPlaying ? 'Pause' : 'Play' });
       var resetBtn = B({ 'data-crawl-restart': '', text: L.read_along_restart || 'Restart' });
       var ambientBtn = B({ 'data-crawl-ambient': '', 'aria-pressed': 'false', text: 'Ambient sound' });
+      var flatBtn = isFlat ? null : B({ 'data-crawl-flat': '', 'aria-pressed': String(flatView), text: flatView ? 'Flat' : '3D Tilt' });
       var speedInput = ctx.el('input', { type: 'range', min: '10', max: '140', step: '5', value: String(speed), 'aria-label': 'Crawl speed', 'data-crawl-speed': '' });
       var speedOut = ctx.el('span', { 'data-crawl-speed-out': '', text: speed + ' px/s' });
+      var sizeInput = ctx.el('input', { type: 'range', min: '80', max: '180', step: '10', value: String(crawlSize), 'aria-label': 'Text size', 'data-crawl-size': '' });
+      var sizeOut = ctx.el('span', { 'data-crawl-size-out': '', text: crawlSize + '%' });
       var themeSel = ctx.el('select', { 'aria-label': 'Crawl colors', 'data-crawl-theme': '' }, [
         ctx.el('option', { value: 'gold', text: 'Golden' }),
         ctx.el('option', { value: 'aqua', text: 'Aqua' }),
@@ -1624,8 +2073,9 @@ module.exports = {
       themeSel.value = palette;
       var scopeSel = makeScopeSelect('data-crawl-scope');
       var pageOut = isMultiPage ? ctx.el('span', { 'data-crawl-page': '', text: 'Page ' + (lastSeenPageIdx + 1) + ' of ' + allPages.length }) : null;
+      var crawlTimeOut = ctx.el('span', { 'data-crawl-time-left': '', style: 'opacity:.8;font-size:.82rem;font-variant-numeric:tabular-nums' });
       var crawlProgFill = ctx.el('span', { class: 'ra-progress-fill', style: 'width:0%' });
-      var crawlProg = ctx.el('div', { class: 'ra-progress ra-ov-progress', 'aria-hidden': 'true', 'data-crawl-progress': '' }, [crawlProgFill]);
+      var crawlProg = ctx.el('div', { class: 'ra-progress ra-ov-progress', role: 'progressbar', tabindex: '0', 'aria-label': 'Reading progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', title: 'Click or use arrow keys to jump to any spot', 'data-crawl-progress': '' }, [crawlProgFill]);
       var replayEndBtn = B({ class: 'primary', 'data-crawl-replay': '', text: 'Replay' });
       var endCard = ctx.el('div', { class: 'ra-crawl-end', 'data-crawl-end': '', hidden: true }, [
         ctx.el('h3', { text: 'THE END' }),
@@ -1633,24 +2083,37 @@ module.exports = {
       ]);
       var textWrap = ctx.el('div', { class: 'ra-crawl-text', 'data-crawl-text': '' });
       var viewport = ctx.el('div', { class: 'ra-crawl-view' + (isFlat ? ' is-flat' : ''), 'data-crawl-view': '' }, [textWrap, endCard]);
-      var headItems = [ctx.el('strong', { text: L.read_along_crawl || 'Crawl' })];
+      var headItems = [ctx.el('strong', { text: L.read_along_crawl || 'Crawl' }), crawlTimeOut];
       if (scopeSel) headItems.push(scopeSel);
       if (pageOut) headItems.push(pageOut);
       headItems.push(closeBtn);
+      var crawlControls = [
+          ctx.el('label', { class: 'ra-ov-range' }, ['Speed ', speedInput, speedOut]),
+          ctx.el('label', { class: 'ra-ov-range' }, ['Size ', sizeInput, sizeOut]),
+          ctx.el('label', { class: 'ra-ov-range' }, ['Colors ', themeSel]),
+      ];
+      if (flatBtn) crawlControls.push(flatBtn);
+      crawlControls.push(ambientBtn, playBtn, resetBtn);
+      var crawlStatus = ctx.el('span', { class: 'sr', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'data-crawl-status': '' });
+      var announceCrawl = function (msg) { crawlStatus.textContent = ''; crawlStatus.textContent = String(msg || ''); };
       var dialog = ctx.el('div', { class: 'ra-overlay ra-crawl-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': L.read_along_crawl || 'Crawl', 'data-crawl-dialog': '' }, [
+        crawlStatus,
         ctx.el('div', { class: 'ra-ov-head' }, headItems),
         crawlProg,
-        ctx.el('div', { class: 'ra-ov-controls' }, [
-          ctx.el('label', { class: 'ra-ov-range' }, ['Speed ', speedInput, speedOut]),
-          ctx.el('label', { class: 'ra-ov-range' }, ['Colors ', themeSel]),
-          ambientBtn,
-          playBtn,
-          resetBtn,
-        ]),
+        ctx.el('div', { class: 'ra-ov-controls' }, crawlControls),
         viewport,
+        ctx.el('p', { class: 'ra-ov-hint', 'data-crawl-hint': '', text: 'Click or Space pauses · ↑ ↓ scrub · [ ] speed · +/− size · F flat/3D · R restarts · M sound · Esc closes' }),
       ]);
+      var applyCrawlSize = function () {
+        var scale = crawlSize / 100;
+        textWrap.style.setProperty('--ra-crawl-scale', String(scale));
+        textWrap.style.fontSize = 'clamp(' + (1.75 * scale).toFixed(2) + 'rem, ' + (3.6 * scale).toFixed(2) + 'vw, ' + (2.8 * scale).toFixed(2) + 'rem)';
+        sizeInput.value = String(crawlSize);
+        sizeOut.textContent = crawlSize + '%';
+      };
       var applyTransform = function () {
-        textWrap.style.transform = isFlat ? 'none' : ('translateY(' + Math.round(y) + 'px) rotateX(18deg)');
+        viewport.style.perspective = (isFlat || flatView) ? 'none' : '';
+        textWrap.style.transform = isFlat ? 'none' : (flatView ? ('translateY(' + Math.round(y) + 'px)') : ('translateY(' + Math.round(y) + 'px) rotateX(18deg)'));
       };
       var buildCrawlNodes = function () {
         textWrap.textContent = '';
@@ -1743,9 +2206,40 @@ module.exports = {
         }
         lastTs = 0;
       };
+      var setCrawlProgressPct = function (pct) {
+        var p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        crawlProgFill.style.width = p + '%';
+        crawlProg.setAttribute('aria-valuenow', String(p));
+        crawlProg.setAttribute('aria-valuetext', p + '% complete');
+        if (crawlTimeOut) {
+          if (p >= 100) { crawlTimeOut.textContent = ''; }
+          else {
+            var estLimit = (viewport.clientHeight || 400) + (textWrap.clientHeight || 400);
+            var remPx = Math.max(0, estLimit * (1 - p / 100));
+            var remSecs = Math.max(1, Math.round(remPx / Math.max(10, speed)));
+            crawlTimeOut.textContent = remSecs < 60 ? ('~' + remSecs + 's left') : ('~' + Math.floor(remSecs / 60) + 'm' + (remSecs % 60 ? (' ' + (remSecs % 60) + 's') : '') + ' left');
+          }
+        }
+      };
+      var seekCrawlRatio = function (ratio) {
+        var r = Math.max(0, Math.min(1, ratio));
+        if (isFlat) {
+          var maxScroll = Math.max(0, (viewport.scrollHeight || 0) - (viewport.clientHeight || 0));
+          viewport.scrollTop = Math.round(r * maxScroll);
+          setCrawlProgressPct(r * 100);
+          announceCrawl(Math.round(r * 100) + '% complete');
+          return;
+        }
+        var limit = (viewport.clientHeight || 400) + (textWrap.clientHeight || 400);
+        y = -r * limit;
+        if (r < 0.999) endCard.hidden = true;
+        applyTransform();
+        updateCrawlPage(limit);
+        announceCrawl(Math.round(r * 100) + '% complete');
+      };
       var updateCrawlPage = function (limit) {
         var pct = Math.max(0, Math.min(100, Math.round((-y / Math.max(1, limit)) * 100)));
-        crawlProgFill.style.width = pct + '%';
+        setCrawlProgressPct(pct);
         if (included.length <= 1) return;
         var seen = included[0].idx;
         var vpRect = viewport.getBoundingClientRect ? viewport.getBoundingClientRect() : null;
@@ -1776,27 +2270,77 @@ module.exports = {
         if (y < -limit) {
           if (included.length) lastSeenPageIdx = included[included.length - 1].idx;
           if (pageOut) pageOut.textContent = 'Page ' + (lastSeenPageIdx + 1) + ' of ' + allPages.length;
-          crawlProgFill.style.width = '100%';
+          setCrawlProgressPct(100);
           crawlPlaying = false; playBtn.textContent = 'Play'; endCard.hidden = false; stopFrame(); syncAmbient(); return;
         }
         raf = win.requestAnimationFrame ? win.requestAnimationFrame(stepFrame) : win.setTimeout(function () { stepFrame(Date.now()); }, 32);
       };
       var setCrawlPlay = function (on) {
-        if (on && !endCard.hidden) { y = 0; applyTransform(); endCard.hidden = true; crawlProgFill.style.width = '0%'; }
+        if (on && !endCard.hidden) { y = 0; applyTransform(); endCard.hidden = true; setCrawlProgressPct(0); }
         crawlPlaying = !!on;
         playBtn.textContent = crawlPlaying ? 'Pause' : 'Play';
         stopFrame();
         syncAmbient();
         if (crawlPlaying) raf = win.requestAnimationFrame ? win.requestAnimationFrame(stepFrame) : win.setTimeout(function () { stepFrame(Date.now()); }, 32);
       };
-      var restartCrawl = function () { endCard.hidden = true; y = 0; applyTransform(); crawlProgFill.style.width = '0%'; setCrawlPlay(!isFlat); };
+      var restartCrawl = function () { endCard.hidden = true; y = 0; applyTransform(); if (isFlat) viewport.scrollTop = 0; setCrawlProgressPct(0); setCrawlPlay(!isFlat); };
       var toggleAmbient = function () { ambientOn = !ambientOn; ambientBtn.setAttribute('aria-pressed', String(ambientOn)); syncAmbient(); };
+      var nudgeCrawl = function (deltaPx) {
+        if (isFlat) {
+          var maxScroll = Math.max(0, (viewport.scrollHeight || 0) - (viewport.clientHeight || 0));
+          viewport.scrollTop = Math.max(0, Math.min(maxScroll, (viewport.scrollTop || 0) - deltaPx));
+          if (maxScroll > 0) setCrawlProgressPct((viewport.scrollTop / maxScroll) * 100);
+          return;
+        }
+        var limit = (viewport.clientHeight || 400) + (textWrap.clientHeight || 400);
+        y = Math.max(-limit, Math.min(0, y + deltaPx));
+        if (y > -limit) endCard.hidden = true;
+        applyTransform();
+        updateCrawlPage(limit);
+      };
+      var toggleCrawlFlat = function () {
+        if (isFlat || !flatBtn) return;
+        flatView = !flatView;
+        if (cache) cache.crawlFlat = flatView;
+        flatBtn.setAttribute('aria-pressed', String(flatView));
+        flatBtn.textContent = flatView ? 'Flat' : '3D Tilt';
+        applyTransform();
+        announceCrawl(flatView ? 'Flat view' : '3D tilt view');
+      };
       var onKey = function (e) {
         if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
         if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
-        if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); setCrawlPlay(!crawlPlaying); }
-        else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); restartCrawl(); }
-        else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleAmbient(); }
+        if (e.target === crawlProg) {
+          var isRtlBar = win.getComputedStyle && win.getComputedStyle(crawlProg).direction === 'rtl';
+          var fwdKey = isRtlBar ? 'ArrowLeft' : 'ArrowRight';
+          var backKey = isRtlBar ? 'ArrowRight' : 'ArrowLeft';
+          var curRatio = isFlat
+            ? (viewport.scrollTop / Math.max(1, (viewport.scrollHeight || 1) - (viewport.clientHeight || 0)))
+            : (-y / Math.max(1, (viewport.clientHeight || 400) + (textWrap.clientHeight || 400)));
+          var nextRatio = null;
+          if (e.key === fwdKey || e.key === 'ArrowDown') nextRatio = curRatio + 0.05;
+          else if (e.key === backKey || e.key === 'ArrowUp') nextRatio = curRatio - 0.05;
+          else if (e.key === 'PageDown') nextRatio = curRatio + 0.15;
+          else if (e.key === 'PageUp') nextRatio = curRatio - 0.15;
+          else if (e.key === 'Home') nextRatio = 0;
+          else if (e.key === 'End') nextRatio = 1;
+          if (nextRatio !== null) { e.preventDefault(); seekCrawlRatio(nextRatio); return; }
+        }
+        if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); setCrawlPlay(!crawlPlaying); announceCrawl(crawlPlaying ? 'Crawl playing' : 'Crawl paused'); }
+        else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); restartCrawl(); announceCrawl('Crawl restarted'); }
+        else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleAmbient(); announceCrawl(ambientOn ? 'Ambient sound on' : 'Ambient sound off'); }
+        else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleCrawlFlat(); }
+        else if (e.key === '[') { e.preventDefault(); speed = Math.max(10, speed - 10); if (cache) cache.crawlSpeed = speed; speedInput.value = String(speed); speedOut.textContent = speed + ' px/s'; setCrawlProgressPct(crawlProg.getAttribute('aria-valuenow')); announceCrawl(speed + ' pixels per second'); }
+        else if (e.key === ']') { e.preventDefault(); speed = Math.min(140, speed + 10); if (cache) cache.crawlSpeed = speed; speedInput.value = String(speed); speedOut.textContent = speed + ' px/s'; setCrawlProgressPct(crawlProg.getAttribute('aria-valuenow')); announceCrawl(speed + ' pixels per second'); }
+        else if (e.key === '+' || e.key === '=') { e.preventDefault(); crawlSize = Math.min(180, crawlSize + 10); if (cache) cache.crawlSize = crawlSize; applyCrawlSize(); announceCrawl('Text size ' + crawlSize + '%'); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); crawlSize = Math.max(80, crawlSize - 10); if (cache) cache.crawlSize = crawlSize; applyCrawlSize(); announceCrawl('Text size ' + crawlSize + '%'); }
+        else if (e.key === '0') { e.preventDefault(); crawlSize = 100; if (cache) cache.crawlSize = 100; applyCrawlSize(); announceCrawl('Text size 100%'); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); nudgeCrawl(90); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); nudgeCrawl(-90); }
+        else if (e.key === 'PageUp') { e.preventDefault(); var curP = (Number(crawlProg.getAttribute('aria-valuenow')) || 0) / 100; seekCrawlRatio(curP - 0.15); }
+        else if (e.key === 'PageDown') { e.preventDefault(); var curP2 = (Number(crawlProg.getAttribute('aria-valuenow')) || 0) / 100; seekCrawlRatio(curP2 + 0.15); }
+        else if (e.key === 'Home') { e.preventDefault(); seekCrawlRatio(0); }
+        else if (e.key === 'End') { e.preventDefault(); seekCrawlRatio(1); }
       };
       var savedInert = [];
       var close = function (restoreFocus) {
@@ -1818,14 +2362,35 @@ module.exports = {
         applyTransform();
       });
       playBtn.addEventListener('click', function () { setCrawlPlay(!crawlPlaying); });
-      viewport.addEventListener('click', function (ev) { if (ev && ev.target === replayEndBtn) return; setCrawlPlay(!crawlPlaying); });
+      var crawlTouch = null, crawlDragged = false;
+      viewport.addEventListener('click', function (ev) { if (ev && ev.target === replayEndBtn) return; if (crawlDragged) { crawlDragged = false; return; } setCrawlPlay(!crawlPlaying); });
+      viewport.addEventListener('wheel', function (ev) { if (!isFlat && ev && Math.abs(ev.deltaY) > 0) { ev.preventDefault(); nudgeCrawl(-ev.deltaY * 0.75); } }, { passive: false });
+      viewport.addEventListener('touchstart', function (ev) { if (isFlat) return; var pt = ev && ev.touches && ev.touches[0]; if (pt) { crawlTouch = { y: pt.clientY, total: 0 }; crawlDragged = false; } }, { passive: true });
+      viewport.addEventListener('touchmove', function (ev) { if (isFlat || !crawlTouch) return; var pt = ev && ev.touches && ev.touches[0]; if (!pt) return; var dy = pt.clientY - crawlTouch.y; crawlTouch.y = pt.clientY; crawlTouch.total += Math.abs(dy); if (crawlTouch.total > 10) crawlDragged = true; nudgeCrawl(dy); }, { passive: true });
+      viewport.addEventListener('touchend', function () { crawlTouch = null; if (crawlDragged && win.setTimeout) win.setTimeout(function () { crawlDragged = false; }, 350); }, { passive: true });
+      if (isFlat) viewport.addEventListener('scroll', function () {
+        var maxScroll = Math.max(1, (viewport.scrollHeight || 0) - (viewport.clientHeight || 0));
+        setCrawlProgressPct((viewport.scrollTop / maxScroll) * 100);
+      }, { passive: true });
+      crawlProg.addEventListener('click', function (ev) {
+        if (!crawlProg.getBoundingClientRect) return;
+        var rect = crawlProg.getBoundingClientRect();
+        if (!rect || rect.width <= 0) return;
+        var raw = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        var isRtl = win.getComputedStyle && win.getComputedStyle(crawlProg).direction === 'rtl';
+        seekCrawlRatio(isRtl ? (1 - raw) : raw);
+      });
       replayEndBtn.addEventListener('click', function (ev) { ev.stopPropagation(); restartCrawl(); });
       resetBtn.addEventListener('click', restartCrawl);
       ambientBtn.addEventListener('click', toggleAmbient);
-      speedInput.addEventListener('input', function () { speed = Math.max(10, Math.min(140, Number(speedInput.value) || 60)); if (cache) cache.crawlSpeed = speed; speedOut.textContent = speed + ' px/s'; });
+      if (flatBtn) flatBtn.addEventListener('click', toggleCrawlFlat);
+      speedInput.addEventListener('input', function () { speed = Math.max(10, Math.min(140, Number(speedInput.value) || 60)); if (cache) cache.crawlSpeed = speed; speedOut.textContent = speed + ' px/s'; setCrawlProgressPct(crawlProg.getAttribute('aria-valuenow')); });
+      sizeInput.addEventListener('input', function () { crawlSize = Math.max(80, Math.min(180, Math.round(Number(sizeInput.value) || 100))); if (cache) cache.crawlSize = crawlSize; applyCrawlSize(); });
       themeSel.addEventListener('change', function () { palette = themeSel.value; if (cache) cache.crawlPalette = palette; applyPalette(); });
       closeBtn.addEventListener('click', function () { close(true); });
       applyPalette();
+      applyCrawlSize();
+      setCrawlProgressPct(0);
       activeOverlay = { dialog: dialog, close: close };
       doc.body.appendChild(dialog);
       savedInert = setOverlayInert(dialog, true);
@@ -1870,7 +2435,10 @@ module.exports = {
           setActiveSentence(item.lines.length - 1, true);
           return true;
         }
-        if (key === 'ArrowRight') {
+        var isRtlRoot = win.getComputedStyle && win.getComputedStyle(ctx.root).direction === 'rtl';
+        var fwdArrow = isRtlRoot ? 'ArrowLeft' : 'ArrowRight';
+        var backArrow = isRtlRoot ? 'ArrowRight' : 'ArrowLeft';
+        if (key === fwdArrow) {
           if (guardMic()) return true;
           if (chunkMode || !hasAudio) {
             if (canNextSent()) { own(); halt(false); stepChunk(1, false); return true; }
@@ -1879,7 +2447,7 @@ module.exports = {
             if (nextIdx >= 0) { playLine(nextIdx, true); return true; }
           }
         }
-        if (key === 'ArrowLeft') {
+        if (key === backArrow) {
           if (guardMic()) return true;
           if (chunkMode || !hasAudio) {
             if (canPrevSent()) { own(); halt(false); stepChunk(-1, false); return true; }

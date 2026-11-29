@@ -236,6 +236,7 @@
 
       input.addEventListener('keydown', function (event) {
         if (event.isComposing || event.keyCode === 229) return;
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === 'Escape' && input.value) {
           event.preventDefault();
           input.value = '';
@@ -505,6 +506,7 @@
   });
   panel.addEventListener('keydown', function (e) {
     if (e.isComposing || e.keyCode === 229) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape' && !panel.hasAttribute('hidden')) {
       e.preventDefault();
       panel.setAttribute('hidden', '');
@@ -531,6 +533,7 @@
     moveRuler(rect.top + rect.height / 2 - ruler.offsetHeight / 2);
   });
   on('rt-ruler', 'keydown', function (e) {
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     if (!prefs.ruler) { prefs.ruler = true; save(); apply(); }

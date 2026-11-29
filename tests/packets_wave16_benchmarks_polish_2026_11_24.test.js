@@ -117,45 +117,59 @@ function makeMazeCsv({ learner, packetId, form, date, correctCount, wrongCount, 
   return { name: t.stem + '__' + sid + '.csv', text: t.text({ method: 'sha256', value: sig }) };
 }
 
-describe('Wave 16 — Parallel CBM-Maze Benchmark Forms (A, B, C) & Canonical IDs', () => {
-  it('provides 12 balanced original passages (Forms A, B, C across 4 bands) with shared canonical IDs, grade-free student titles, and verifyPacket closed verdict', async () => {
+describe('Wave 16 — Parallel CBM-Maze Benchmark Forms (A-DD) & Canonical IDs', () => {
+  it('provides 150 balanced original passages (Forms A-DD across 5 bands) with shared canonical IDs, grade-free student titles, and verifyPacket closed verdict', async () => {
     const bands = MZ.benchmarkBands();
-    expect(bands.map((b) => b.bandKey)).toEqual(['2-3', '4-5', '6-8', '9-12']);
-    expect(MZ.passages()).toHaveLength(12);
+    // 2026-11-28: expanded from 4x4 (16) to 5x30 (150) passages including hilo-6-12 easier reading band.
+    expect(bands.map((b) => b.bandKey)).toEqual(['2-3', '4-5', '6-8', '9-12', 'hilo-6-12']);
+    expect(MZ.passages()).toHaveLength(150);
 
     for (const band of bands) {
-      expect(band.forms.map((f) => f.form)).toEqual(['A', 'B', 'C']);
+      expect(band.forms).toHaveLength(30);
+      expect(band.forms[0].form).toBe('A');
+      expect(band.forms[band.forms.length - 1].form).toBe('DD');
       const blankCounts = [];
-      for (const p of band.forms) {
+      for (let idx = 0; idx < band.forms.length; idx++) {
+        const p = band.forms[idx];
         expect(p.title, `${p.id} student title must be grade-free`).not.toMatch(GRADE_LABEL_IN_TITLE);
-        const built = MZ.buildMazePacket({
+        const lesson = MZ.lessonFromMaze({
           title: p.title,
           passage: p.passage,
           everyN: p.everyN,
           mode: 'probe',
           form: p.form,
-          loader: TH,
         });
-        expect(built.lesson.lessonId).toBe(band.canonicalId);
-        expect(built.lesson.form).toBe(p.form);
-        expect(built.lesson.check.grade).toBe(band.bandKey);
-        expect(built.itemCount).toBeGreaterThanOrEqual(18);
-        blankCounts.push(built.itemCount);
+        expect(lesson.lessonId).toBe(band.canonicalId);
+        expect(lesson.form).toBe(p.form);
+        expect(lesson.check.grade).toBe(band.bandKey);
+        const scoredCount = lesson.blocks[0].items.filter((it) => !it.practice).length;
+        expect(scoredCount).toBeGreaterThanOrEqual(51);
+        blankCounts.push(scoredCount);
 
-        const report = await V.verifyPacket(built.html);
-        expect(report.ok, p.id).toBe(true);
-        expect(report.result, p.id).toBe('closed');
-        expect(report.counts.look, p.id).toBe(0);
-        expect(report.counts.notExpected, p.id).toBe(0);
+        // Build, verifyPacket, and reopen-verify Forms A, D, and DD of every band (15 full HTML builds)
+        if (p.form === 'A' || p.form === 'D' || p.form === 'DD') {
+          const built = MZ.buildMazePacket({
+            title: p.title,
+            passage: p.passage,
+            everyN: p.everyN,
+            mode: 'probe',
+            form: p.form,
+            loader: TH,
+          });
+          const report = await V.verifyPacket(built.html);
+          expect(report.ok, p.id).toBe(true);
+          expect(report.result, p.id).toBe('closed');
+          expect(report.counts.look, p.id).toBe(0);
+          expect(report.counts.notExpected, p.id).toBe(0);
 
-        // Reopen restores canonical passage cleanly without scrambled answers
-        const back = MZ.readMazePacket(built.html, V);
-        expect(back.ok).toBe(true);
-        expect(back.passageId).toBe(p.id);
-        expect(back.benchmarkBand).toBe(band.bandKey);
-        expect(back.passage).toBe(p.passage);
+          const back = MZ.readMazePacket(built.html, V);
+          expect(back.ok).toBe(true);
+          expect(back.passageId).toBe(p.id);
+          expect(back.benchmarkBand).toBe(band.bandKey);
+          expect(back.passage).toBe(p.passage);
+        }
       }
-      // Forms A, B, and C within the same band stay tightly balanced in blank count
+      // Forms within the same band stay tightly balanced in blank count
       expect(Math.max(...blankCounts) - Math.min(...blankCounts)).toBeLessThanOrEqual(6);
     }
 
@@ -170,7 +184,7 @@ describe('Wave 16 — Parallel CBM-Maze Benchmark Forms (A, B, C) & Canonical ID
     expect(custom.check.grade).toBeUndefined();
   });
 
-  it('filters Forms A, B, C cleanly by readability band in packets-maze.html UI', () => {
+  it('filters Forms A-DD cleanly by readability band in packets-maze.html UI', () => {
     const html = read('packets-maze.html');
     const dom = new JSDOM(html, { url: 'https://packets.test/packets-maze.html', runScripts: 'outside-only', pretendToBeVisual: true });
     const w = dom.window;
@@ -182,14 +196,18 @@ describe('Wave 16 — Parallel CBM-Maze Benchmark Forms (A, B, C) & Canonical ID
     w.eval(read('packets-maze.js'));
     if (d.readyState === 'loading') d.dispatchEvent(new w.Event('DOMContentLoaded'));
 
-    expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(12);
+    expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(150);
+    const hiloPill = d.querySelector('[data-band-filter="hilo-6-12"]');
+    expect(hiloPill).toBeTruthy();
+    expect(hiloPill.getAttribute('aria-label')).toContain('Forms A to DD');
     d.querySelector('[data-band-filter="4-5"]').click();
     const cards = [...d.querySelectorAll('#passage-list .template-card')];
-    expect(cards).toHaveLength(3);
-    expect(cards.map((c) => c.getAttribute('data-passage-id'))).toEqual([
+    expect(cards).toHaveLength(30);
+    expect(cards.slice(0, 4).map((c) => c.getAttribute('data-passage-id'))).toEqual([
       'g4_5_monarch_journey',
       'g4_5_beaver_wetlands',
       'g4_5_weather_balloons',
+      'g4_5_night_owls',
     ]);
     cards[1].click();
     expect(d.getElementById('f-form').value).toBe('B');

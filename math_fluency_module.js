@@ -10228,7 +10228,16 @@
                 + '\u2705 ' + correct + ' gates  ·  \u274C ' + wrong + ' wrong\n'
                 + '\u23F1 ' + elapsed + 's  ·  \uD83C\uDFAF ' + score + ' pts' + (medalIcon ? '  ·  ' + medalIcon + ' ' + medal.toUpperCase() : '') + '\n'
                 + 'Mode: ' + opLabel + ' / ' + (difficulty === 'single' ? tt('math_fluency.facts_to_12', 'Facts to 12') : tt('math_fluency.extended_short', 'Extended')) + ' / ' + sizeLabel;
-              if (navigator.clipboard && navigator.clipboard.writeText) {
+              if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+                Promise.resolve(window.alloCopyText(card)).then(function(ok) {
+                  if (ok !== false) {
+                    if (addToast) addToast('\uD83D\uDCCB Result copied to clipboard', 'success');
+                    else _mfAnnounce(tt('math_fluency.result_copied_to_clipboard', 'Result copied to clipboard.'));
+                  } else if (addToast) {
+                    addToast(tt('math_fluency.could_not_copy_try_selecting_ctrl_c', 'Could not copy — try selecting + Ctrl+C'), 'error');
+                  }
+                });
+              } else if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(card).then(function() {
                   if (addToast) addToast('\uD83D\uDCCB Result copied to clipboard', 'success');
                   else _mfAnnounce(tt('math_fluency.result_copied_to_clipboard', 'Result copied to clipboard.'));

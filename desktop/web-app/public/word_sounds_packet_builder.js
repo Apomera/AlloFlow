@@ -360,6 +360,10 @@
           if (!fine || spelled !== word || covered !== list.length) refuse(word, 'sounds', 'the letters for each sound do not spell the word');
           else { mine.sounds = list.slice(); mine.spelling = rows; }
         } else mine.sounds = list.slice();
+        if (mine.sounds) {
+          if (soundsGiven.confirmedBy === 'teacher') mine.confirmedBy = 'teacher';
+          if (typeof soundsGiven.confirmedAt === 'string' && soundsGiven.confirmedAt) mine.confirmedAt = plainLine(soundsGiven.confirmedAt, 40);
+        }
       }
       if (entry.clip != null) {
         var clip = typeof entry.clip === 'string' ? entry.clip : isPlainObject(entry.clip) ? entry.clip.dataUri : null;
@@ -1396,6 +1400,10 @@
 
     return prepare.then(function () {
       rows.forEach(function (row) {
+        var ownEntry = ownSounds(row.word);
+        row.soundSource = ownEntry ? 'teacher' : 'dictionary';
+        if (ownEntry && ownEntry.confirmedBy === 'teacher') row.soundConfirmedBy = 'teacher';
+        if (ownEntry && ownEntry.confirmedAt) row.soundConfirmedAt = ownEntry.confirmedAt;
         var spelling = spelledByTeacher(row.word);
         if (!spelling) return;
         row.graphemes = spelling.map(function (chunk) { return chunk.text; });
@@ -1479,9 +1487,14 @@
       var lessonOptions = function (banks) {
         var idParts = [VERSION, String(seed), title, words, activities];
         if (directionsOnce) idParts.push('once');
-        var made = { core: choiceCore, banks: banks, isEnglish: true, showLetters: !!opts.showLetters, activities: activities, title: title,
+        if (opts.helpPlan && typeof opts.helpPlan === 'object') idParts.push('hp:' + JSON.stringify(opts.helpPlan));
+        if (typeof opts.phase === 'string' && opts.phase.trim()) idParts.push('ph:' + opts.phase.trim().slice(0, 60));
+        var isHelpCheck = !!(opts.helpPlan && opts.helpPlan.mode === 'check');
+        var made = { core: choiceCore, banks: banks, isEnglish: true, showLetters: isHelpCheck ? false : !!opts.showLetters, activities: activities, title: title,
           lessonId: 'pb-' + hex8(fnv1a(JSON.stringify(idParts))) };
         if (directionsOnce) made.instructionsOnce = true;
+        if (opts.helpPlan && typeof opts.helpPlan === 'object') made.helpPlan = opts.helpPlan;
+        if (typeof opts.phase === 'string' && opts.phase.trim()) made.phase = opts.phase.trim().slice(0, 60);
         var refused = activities.filter(function (id) { return Object.keys(guarded).some(function (k) { return k.indexOf(id + '|') === 0; }); });
         if (refused.length) made.adapters = refused.reduce(function (acc, id) {
           var base = adapters[id];
@@ -1610,6 +1623,8 @@
         ai: 'none', attributions: attributions, notices: notices, creditsInFile: false,
       };
       if (directionsOnce) manifest.directionsOnce = true;
+      if (lesson && lesson.helpPlan) manifest.helpPlan = lesson.helpPlan;
+      if (lesson && lesson.phase) manifest.phase = lesson.phase;
       if (opts.picked && opts.picked.criteria && (opts.picked.criteria.stage || (Array.isArray(opts.picked.criteria.stages) && opts.picked.criteria.stages.some(function (id) { return !/^wider:/.test(id); })))) manifest.stageNote = STAGE_NOTE;
       if (manifest.learnerLabel) manifest.openWith = '#learner=' + encodeURIComponent(manifest.learnerLabel);
       if (ownManifest) manifest.own = ownManifest;

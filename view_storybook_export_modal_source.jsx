@@ -12,6 +12,42 @@
  *   setShowStorybookExportModal              — direct setter
  *   t                                        — translation function
  */
+const _STORYBOOK_EXPORT_MODAL_A11Y_CSS = `
+[data-storybook-export-modal="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-storybook-export-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-storybook-export-modal="true"] .allo-docsuite {
+    border: 1px solid CanvasText !important;
+  }
+  [data-storybook-export-modal="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-storybook-export-modal="true"],
+  [data-storybook-export-modal="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+function _ensureStorybookExportModalA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-storybook-export-modal-a11y-css')) return;
+  const s = document.createElement('style');
+  s.id = 'allo-storybook-export-modal-a11y-css';
+  s.textContent = _STORYBOOK_EXPORT_MODAL_A11Y_CSS;
+  document.head.appendChild(s);
+}
+
 function _useStorybookDialogFocus(dialogRef, onClose, busy) {
   const onCloseRef = React.useRef(onClose);
   const busyRef = React.useRef(busy);
@@ -20,6 +56,7 @@ function _useStorybookDialogFocus(dialogRef, onClose, busy) {
   React.useEffect(() => {
     const root = dialogRef.current;
     if (!root || typeof document === 'undefined') return undefined;
+    _ensureStorybookExportModalA11yCss();
     const previouslyFocused = document.activeElement;
     // Shared scroll-lock counter: only the last dialog to close unlocks the page.
     const alloScrollLock = typeof window !== 'undefined' ? (window.__alloScrollLockState || (window.__alloScrollLockState = { count: 0, prev: '' })) : null;
@@ -72,8 +109,8 @@ function _useStorybookDialogFocus(dialogRef, onClose, busy) {
       return true;
     });
     const handleKeyDown = (event) => {
-      if (!root.isConnected) return;
-      if (event.isComposing || event.keyCode === 229) return;
+      if (!root.isConnected || event.defaultPrevented) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
       if (event.key === 'Escape') {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -216,6 +253,7 @@ function StorybookExportModal({
   const pointerStartedInsideRef = React.useRef(false);
   return (
     <div
+      data-storybook-export-modal="true"
       role="presentation"
       className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[300] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
       onMouseDown={(event) => { pointerStartedInsideRef.current = event.target !== event.currentTarget; }}
@@ -355,6 +393,7 @@ function StorybookExportModal({
                 max={progressTotal}
                 value={progressCompleted}
                 aria-label="Narration export progress"
+                aria-valuetext={`${progressCompleted} of ${progressTotal} segments (${progressPercent}%)`}
               />
             </div>
           )}

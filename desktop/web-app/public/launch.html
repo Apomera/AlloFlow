@@ -339,8 +339,10 @@
       .card { padding: 2rem 1.25rem; }
       .brand { font-size: 1.75rem; }
     }
+    :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
     @media (prefers-reduced-motion: reduce) {
       .launch-btn, .browser-app-btn, .secondary-btn, .secondary-link { transition: none; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
     .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 999; background: #1e1b4b; color: #ffffff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
     .skip-link:focus { inset-inline-start: 12px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; outline: 3px solid #facc15; outline-offset: 2px; }
@@ -696,6 +698,7 @@
         function onKey(e) {
           if (overlay.hidden) return;
           if (e.isComposing || e.keyCode === 229) return;
+          if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === 'Escape') {
             e.preventDefault();
             closeInterstitial(false);

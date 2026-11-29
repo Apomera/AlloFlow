@@ -3564,6 +3564,54 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
       else if (d.view === 'history') content = renderHistory();
       else content = renderCheckin();
 
+      var _srBuildSummary = function() {
+        var hist = Array.isArray(d.history) ? d.history : [];
+        var lines = [
+          'Body & Breath Reset — Practice Summary',
+          'Current step: ' + (viewTitle ? viewTitle() : (d.view || 'checkin')) + ' | Completed resets: ' + hist.length
+        ];
+        if (hist.length) {
+          lines.push('', 'RECENT SESSIONS:');
+          hist.slice(-6).reverse().forEach(function(item) {
+            var name = item && (item.practiceTitle || item.practiceId || 'Reset');
+            var note = item && item.note ? (' — ' + String(item.note).trim()) : '';
+            lines.push('- ' + name + note);
+          });
+        }
+        return lines.join('\n');
+      };
+      var _srToast = (ctx && typeof ctx.addToast === 'function') ? ctx.addToast : function() {};
+      var _srAnn = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+      var _srSpeak = function() {
+        var clean = _srBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _srToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _srCopy = function() {
+        var body = _srBuildSummary();
+        var okFn = function() { _srToast('Reset summary copied to clipboard', 'success'); _srAnn('Reset summary copied to clipboard.'); };
+        var errFn = function() { _srToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _srDownload = function() {
+        try {
+          var blob = new Blob([_srBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-somatic-reset.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          _srToast('Downloaded sel-somatic-reset.txt', 'success'); _srAnn('Reset summary downloaded.');
+        } catch (_) { _srToast('Could not download file', 'warning'); }
+      };
+      var _srUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + colors.border, background: colors.card || colors.page, color: colors.text, fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('section', {
         role: 'region',
         'aria-label': 'Body and Breath Reset practice',
@@ -3577,6 +3625,11 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
         }
       },
         topNav(),
+        h('div', { role: 'group', 'aria-label': 'Read aloud and export reset summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '6px 0 10px' } },
+          h('button', { type: 'button', onClick: _srSpeak, style: _srUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _srCopy, style: _srUdlBtn }, '📋 Copy summary'),
+          h('button', { type: 'button', onClick: _srDownload, style: _srUdlBtn }, '⬇ Download .txt')
+        ),
         h('h3', { ref: viewHeadingRef, tabIndex: -1, style: visuallyHidden }, viewTitle()),
         content,
         renderRemovalConfirm(),

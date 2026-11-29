@@ -20177,6 +20177,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           setNotebookDownloadStatus('The download could not start. Your notes are still here; open a topic to save or download it.');
         }
       }
+      function listenNotebook() {
+        var clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            setNotebookDownloadStatus('Audio is muted in the top bar.');
+            return;
+          }
+        } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      }
+      function copyNotebook() {
+        if (!text) return;
+        Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text))
+          .then(function() { setNotebookDownloadStatus('Current learning notes copied to clipboard.'); })
+          .catch(function() { setNotebookDownloadStatus('Copy failed — use Download all current notes.'); });
+      }
       return h('details', { 'data-fisherlab-notebook-overview': 'true', style: Object.assign({}, cardStyle, { padding: '0 16px 16px', borderLeft: '4px solid #c4b5fd' }) },
         h('summary', { style: { color: '#e9d5ff', fontSize: 15, fontWeight: 800 } }, 'Review learning notes · ' + started + (started === 1 ? ' topic started' : ' topics started') + (unsaved ? ' · ' + unsaved + ' unsaved' : '')),
         h('p', { style: { color: '#cbd5e1', fontSize: 13, lineHeight: 1.6 } }, 'Revisit your claim, evidence, and next check. These indicators show where you have written; review the reasoning with a partner or teacher.'),
@@ -20195,7 +20214,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               setNoteFocusTick(function(value) { return value + 1; });
             } }, 'Open ' + topic.title + ' note'));
         })),
-        h('button', { type: 'button', className: 'fl-btn', disabled: !text, onClick: downloadNotebook, style: Object.assign({}, buttonStyle, { marginTop: 14, borderColor: '#c4b5fd', color: '#e9d5ff', background: '#252540', opacity: text ? 1 : 0.6 }) }, 'Download all current notes'),
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 } },
+          h('button', { type: 'button', className: 'fl-btn', disabled: !text, onClick: downloadNotebook, style: Object.assign({}, buttonStyle, { borderColor: '#c4b5fd', color: '#e9d5ff', background: '#252540', opacity: text ? 1 : 0.6 }) }, 'Download all current notes'),
+          h('button', { type: 'button', className: 'fl-btn', disabled: !text, onClick: listenNotebook, style: Object.assign({}, buttonStyle, { opacity: text ? 1 : 0.6 }) }, '🔊 Listen'),
+          h('button', { type: 'button', className: 'fl-btn', disabled: !text, onClick: copyNotebook, style: Object.assign({}, buttonStyle, { opacity: text ? 1 : 0.6 }) }, '📋 Copy notes')),
         h('p', { role: 'status', style: { margin: '8px 0 0', color: '#cbd5e1', fontSize: 12, lineHeight: 1.6 } }, notebookDownloadStatus || 'Downloads include current writing, including unsaved edits. They do not change saved notes.'));
     }
     function explanationPracticeCard(topic) {

@@ -371,6 +371,20 @@ async function renderImageAsset(value, settingsValue, options) {
   throw _iaeError('The edited image is still too large to save. Try a smaller source image.', 'output-too-large');
 }
 
+function _ensureImageAssetEditorA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-image-asset-editor-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-image-asset-editor-a11y-css';
+  style.textContent = [
+    '[data-image-asset-editor="true"] :where(button, a, summary, input, select, textarea, label), [data-image-asset-picker="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-image-asset-editor="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible, [data-image-asset-picker="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #a21caf; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-image-asset-editor="true"] :focus-visible, [data-image-asset-picker="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-image-asset-editor="true"], [data-image-asset-editor="true"] *, [data-image-asset-picker="true"], [data-image-asset-picker="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 let _iaePickerId = 0;
 
 function ImageAssetPicker(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
@@ -384,6 +398,7 @@ function ImageAssetPicker(props) { if (props && typeof props.t === 'function') _
   const mountedRef = React.useRef(true);
   const pickEpochRef = React.useRef(0);
   React.useEffect(() => {
+    _ensureImageAssetEditorA11yCss();
     mountedRef.current = true;
     return () => { mountedRef.current = false; pickEpochRef.current++; };
   }, []);
@@ -442,6 +457,7 @@ function ImageAssetEditor(props) { if (props && typeof props.t === 'function') _
   const renderer = typeof props.renderImageAsset === 'function' ? props.renderImageAsset : renderImageAsset;
 
   React.useEffect(() => {
+    _ensureImageAssetEditorA11yCss();
     mountedRef.current = true;
     return () => { mountedRef.current = false; applyEpochRef.current++; };
   }, []);
@@ -514,11 +530,12 @@ function ImageAssetEditor(props) { if (props && typeof props.t === 'function') _
 
   return (
     <section
+      data-image-asset-editor="true"
       className="rounded-2xl border-2 border-fuchsia-300 bg-white p-4"
       aria-labelledby={headingRef.current}
       aria-busy={busy}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !busy && !event.isComposing && !event.nativeEvent?.isComposing && event.keyCode !== 229 && event.nativeEvent?.keyCode !== 229 && typeof props.onCancel === 'function') {
+        if (event.key === 'Escape' && !busy && !event.isComposing && !event.nativeEvent?.isComposing && event.keyCode !== 229 && event.nativeEvent?.keyCode !== 229 && !event.ctrlKey && !event.metaKey && !event.altKey && typeof props.onCancel === 'function') {
           event.preventDefault();
           event.stopPropagation();
           event.nativeEvent?.stopPropagation?.();
@@ -572,13 +589,13 @@ function ImageAssetEditor(props) { if (props && typeof props.t === 'function') _
                 </select>
               </label>
               <label className="block text-xs font-black text-slate-700">{_alloW2T("image_editor.ui.zoom", "Zoom")} <output className="font-medium">{settings.zoom}%</output>
-                <input type="range" min="100" max="250" step="5" value={settings.zoom} disabled={busy} onChange={(event) => patchSettings({ zoom: event.target.value })} aria-label={_alloW2T("image_editor.ui.image_zoom", "Image zoom")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
+                <input type="range" min="100" max="250" step="5" value={settings.zoom} aria-valuetext={`${settings.zoom}%`} disabled={busy} onChange={(event) => patchSettings({ zoom: event.target.value })} aria-label={_alloW2T("image_editor.ui.image_zoom", "Image zoom")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
               </label>
               <label className="block text-xs font-black text-slate-700">{_alloW2T("image_editor.ui.horizontal_focus", "Horizontal focus")} <output className="font-medium">{settings.focalX}%</output>
-                <input type="range" min="0" max="100" step="5" value={settings.focalX} disabled={busy} onChange={(event) => patchSettings({ focalX: event.target.value })} aria-label={_alloW2T("image_editor.ui.horizontal_image_focus", "Horizontal image focus")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
+                <input type="range" min="0" max="100" step="5" value={settings.focalX} aria-valuetext={`${settings.focalX}%`} disabled={busy} onChange={(event) => patchSettings({ focalX: event.target.value })} aria-label={_alloW2T("image_editor.ui.horizontal_image_focus", "Horizontal image focus")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
               </label>
               <label className="block text-xs font-black text-slate-700">{_alloW2T("image_editor.ui.vertical_focus", "Vertical focus")} <output className="font-medium">{settings.focalY}%</output>
-                <input type="range" min="0" max="100" step="5" value={settings.focalY} disabled={busy} onChange={(event) => patchSettings({ focalY: event.target.value })} aria-label={_alloW2T("image_editor.ui.vertical_image_focus", "Vertical image focus")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
+                <input type="range" min="0" max="100" step="5" value={settings.focalY} aria-valuetext={`${settings.focalY}%`} disabled={busy} onChange={(event) => patchSettings({ focalY: event.target.value })} aria-label={_alloW2T("image_editor.ui.vertical_image_focus", "Vertical image focus")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
               </label>
               <div>
                 <div className="text-xs font-black text-slate-700 mb-1">{_alloW2T("image_editor.ui.quick_focus", "Quick focus")}</div>

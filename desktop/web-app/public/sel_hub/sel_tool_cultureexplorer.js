@@ -781,7 +781,7 @@ window.SelHub = window.SelHub || {
       var printInterview = function() {
         var esc = function(s) { return String(s).replace(/[&<>"]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
         var w = null;
-        try { w = window.open('', '_blank'); } catch (e) { w = null; }
+        try { w = window.open('', '_blank'); if (w) w.opener = null; } catch (e) { w = null; }
         if (!w || !w.document) {
           addToast(__alloT('sel.cultureExplorer.research.print_blocked', 'Printing is blocked here. The questions are on screen to copy.'), 'info');
           return;
@@ -1357,6 +1357,49 @@ window.SelHub = window.SelHub || {
         ),
 
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('cultureExplorer', h, ctx) : null),
+        (function() {
+          var buildTxt = function() {
+            var explored = Array.isArray(exploredCultures) ? exploredCultures : [];
+            var lines = ['Culture Explorer — Exploration Summary', 'Current tab: ' + tab + ' | Cultures explored: ' + explored.length];
+            if (explored.length) lines.push('Explored: ' + explored.join(', '));
+            return lines.join('\n');
+          };
+          var toast = typeof addToast === 'function' ? addToast : function() {};
+          var ann = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+          var speak = function() {
+            var clean = buildTxt().replace(/\s+/g, ' ').trim();
+            try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { toast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+            if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+            try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+          };
+          var copy = function() {
+            var body = buildTxt();
+            var okFn = function() { toast('Culture summary copied to clipboard', 'success'); ann('Culture summary copied to clipboard.'); };
+            var errFn = function() { toast('Copy failed — try Download .txt', 'warning'); };
+            if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+          };
+          var dl = function() {
+            try {
+              var blob = new Blob([buildTxt()], { type: 'text/plain;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var link = document.createElement('a'); link.href = url; link.download = 'sel-culture-explorer.txt';
+              document.body.appendChild(link); link.click(); document.body.removeChild(link);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+              toast('Downloaded sel-culture-explorer.txt', 'success'); ann('Culture summary downloaded.');
+            } catch (_) { toast('Could not download file', 'warning'); }
+          };
+          return h('div', { className: 'no-print flex flex-wrap justify-end gap-2', role: 'group', 'aria-label': 'Read aloud and export Culture Explorer summary' },
+            h('button', { type: 'button', onClick: speak, className: 'px-3 py-1.5 rounded-lg border border-cyan-300 bg-white text-cyan-900 text-xs font-bold cursor-pointer' }, '🔊 Listen'),
+            h('button', { type: 'button', onClick: copy, className: 'px-3 py-1.5 rounded-lg border border-cyan-300 bg-white text-cyan-900 text-xs font-bold cursor-pointer' }, '📋 Copy summary'),
+            h('button', { type: 'button', onClick: dl, className: 'px-3 py-1.5 rounded-lg border border-cyan-300 bg-white text-cyan-900 text-xs font-bold cursor-pointer' }, '⬇ Download .txt')
+          );
+        })(),
         // Tabs (expanded)
         (function() {
           var ceTabs = [
@@ -1494,7 +1537,7 @@ window.SelHub = window.SelHub || {
               h('input', { type: 'text', value: customCulture, onChange: function(e) { upd('customCulture', e.target.value); },
                 placeholder: 'e.g., Hmong, Somali diaspora, Deaf culture, Cajun... (don’t share personal info)',
                 className: 'flex-1 text-sm p-2.5 border border-slate-400 rounded-lg outline-none focus:ring-2 focus:ring-cyan-300 bg-white text-slate-800',
-                onKeyDown: function(e) { if (e.key === 'Enter' && customCulture.trim()) { updMulti({ culture: customCulture.trim(), tab: 'explore', aspect: 'traditions', cultureData: null, cultureImage: null }); exploreCulture(customCulture.trim(), 'traditions'); } },
+                onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && customCulture.trim()) { updMulti({ culture: customCulture.trim(), tab: 'explore', aspect: 'traditions', cultureData: null, cultureImage: null }); exploreCulture(customCulture.trim(), 'traditions'); } },
                 'aria-label': 'Search for a culture'
               }),
               h('button', { onClick: function() { if (customCulture.trim()) { updMulti({ culture: customCulture.trim(), tab: 'explore', aspect: 'traditions', cultureData: null, cultureImage: null }); exploreCulture(customCulture.trim(), 'traditions'); } },
@@ -2327,7 +2370,7 @@ window.SelHub = window.SelHub || {
               h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, '\u2753 Ask a follow-up question:'),
               h('div', { className: 'flex gap-2' },
                 h('input', { type: 'text', value: d.followUpQ || '', onChange: function(e) { upd('followUpQ', e.target.value); },
-                  onKeyDown: function(e) { if (e.key === 'Enter' && d.followUpQ && d.followUpQ.trim()) { askFollowUp(d.followUpQ); upd('followUpQ', ''); } },
+                  onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && d.followUpQ && d.followUpQ.trim()) { askFollowUp(d.followUpQ); upd('followUpQ', ''); } },
                   placeholder: 'What else would you like to know? (don’t share personal info)',
                   className: 'flex-1 text-sm p-2.5 border border-slate-400 rounded-lg outline-none focus:ring-2 focus:ring-cyan-300 bg-white text-slate-800',
                   'aria-label': 'Follow-up question'

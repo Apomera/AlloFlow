@@ -2792,6 +2792,73 @@
         }
       }
 
+      function readAloud(text) {
+        if (!text) return;
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          announce(text);
+          return;
+        }
+        try {
+          if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+            return;
+          }
+        } catch (_) {}
+        announce(text);
+      }
+
+      function buildRatioSummary() {
+        var solvedFixed = Object.keys(d.solvedChallenges || {}).filter(function(k) { return d.solvedChallenges[k]; }).length;
+        var solvedPrac = Number(d.practiceSolvedCount || 0);
+        var visited = Object.keys(d.modesVisited || {}).filter(function(k) { return d.modesVisited[k]; });
+        var lines = [
+          'Ratios & Proportions Lab — Study Summary',
+          'Level: ' + bandLabel(band) + ' | Active mode: ' + ((MODES_L[mode] && MODES_L[mode].label) || mode),
+          'Lesson problems solved: ' + solvedFixed + ' | Endless practice solved: ' + solvedPrac,
+          'Representations explored: ' + (visited.length ? visited.map(function(m) { return (MODES_L[m] && MODES_L[m].label) || m; }).join(', ') : ((MODES_L[mode] && MODES_L[mode].label) || mode)),
+          'Key idea: Keep units attached, compare multiplicatively, and check reasonableness.'
+        ];
+        return lines.join('\n') + '\n';
+      }
+
+      function copyRatioSummary() {
+        var text = buildRatioSummary();
+        var done = function(ok) {
+          var msg = ok ? t('stem.ratios.summary_copied', 'Study summary copied to clipboard.') : t('stem.ratios.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
+          notify(msg, ok ? 'success' : 'error');
+          announce(msg);
+        };
+        try {
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function(r) { done(r !== false); }, function() { done(false); });
+        } catch (_) { done(false); }
+      }
+
+      function downloadRatioSummary() {
+        var ok = false;
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+            var blob = new Blob([buildRatioSummary()], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'ratios-study-summary.txt';
+            a.rel = 'noopener';
+            if (document.body) document.body.appendChild(a);
+            a.click();
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+            ok = true;
+          }
+        } catch (_) {}
+        var msg = ok ? t('stem.ratios.summary_downloaded', 'Study summary downloaded.') : t('stem.ratios.summary_download_failed', 'Download unavailable in this browser.');
+        notify(msg, ok ? 'success' : 'error');
+        announce(msg);
+      }
+
       function chooseMode(nextMode) {
         if (teacher.lockMode && nextMode !== teacher.lockMode) {
           announce(t('stem.ratios.mode_locked_note', 'Your teacher has set the mode for this lesson.'));
@@ -5468,7 +5535,10 @@
                       BANDS.map(function(id) { return h('option', { key: id, value: id }, bandLabel(id)); })))
                 : h('p', { className: 'text-xs font-semibold', role: 'note' }, fill(t('stem.ratios.band_set_by_teacher', 'Level set by your teacher: {band}.'), { band: bandLabel(band) })))
             ),
-            h('p', { id: 'ratio-challenge-prompt', className: 'text-sm sm:text-base font-semibold' }, challenge.prompt),
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+              h('p', { id: 'ratio-challenge-prompt', className: 'text-sm sm:text-base font-semibold flex-1 min-w-[200px]' }, challenge.prompt),
+              h('button', { type: 'button', onClick: function() { readAloud(challenge.prompt); }, className: 'rounded-lg px-3 py-2 text-xs font-bold shrink-0', style: { background: panel, color: text, border: '1px solid ' + border, minHeight: 44 } }, '🔊 ' + t('stem.ratios.listen_prompt', 'Listen'))
+            ),
             // Predict, then model, then answer.
             renderProblemPrediction(),
             renderProblemModel(),
@@ -5537,6 +5607,14 @@
             h('button', { type: 'button', 'data-ratio-link': 'graphCalc', onClick: function() { openTool('graphCalc', t('stem.ratios.graphing_calculator', 'Graphing Calculator')); }, className: 'text-left rounded-lg p-3 text-sm', style: buttonStyle },
               h('strong', { className: 'block' }, t('stem.ratios.open_graphing_calculator', 'Open the Graphing Calculator')),
               h('span', { style: { color: muted } }, t('stem.ratios.link_graphcalc_why', 'A proportional relationship y = kx graphs as a line through the origin, and its slope is the unit rate k.')))
+          )
+        ),
+
+        h('div', { className: 'rounded-xl p-4 flex flex-wrap items-center justify-between gap-2', style: cardStyle },
+          h('span', { className: 'text-xs font-semibold', style: { color: muted } }, t('stem.ratios.export_study_note', 'Save or share your Ratios & Proportions progress summary.')),
+          h('div', { className: 'flex flex-wrap gap-2' },
+            h('button', { type: 'button', onClick: copyRatioSummary, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: { background: panel, color: text, border: '1px solid ' + border, minHeight: 44 } }, '📋 ' + t('stem.ratios.copy_summary', 'Copy study summary')),
+            h('button', { type: 'button', onClick: downloadRatioSummary, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: { background: panel, color: text, border: '1px solid ' + border, minHeight: 44 } }, '⬇ ' + t('stem.ratios.download_summary', 'Download .txt'))
           )
         ),
 

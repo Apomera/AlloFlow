@@ -94,6 +94,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-applab-workbench] .applab-bus-flow,.theme-contrast [data-applab-workbench] .applab-sig-packet,.theme-contrast [data-applab-workbench] .applab-node-beacon,.theme-contrast [data-applab-workbench] .applab-meter-halo{animation:none!important}',
       '@media (prefers-reduced-motion: reduce){[data-applab-workbench] .applab-bus-flow,[data-applab-workbench] .applab-sig-packet,[data-applab-workbench] .applab-node-beacon,[data-applab-workbench] .applab-meter-halo{animation:none!important}}',
       '[data-stem-tool-shell="appLab"] :is(button,input,select,summary){touch-action:manipulation}',
+      '[data-stem-tool-shell="appLab"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}',
       '[data-stem-tool-shell="appLab"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #a78bfa;outline-offset:2px}',
       '@media (forced-colors: active){[data-stem-tool-shell="appLab"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}'
     ].join('');
@@ -18951,6 +18952,7 @@ test('no a11y violations', async () => {
       React.useEffect(function() {
         if (!fullscreen || typeof document === 'undefined') return;
         var onEsc = function(ev) {
+          if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
           if (ev.key === 'Escape' && !(ev.isComposing || ev.keyCode === 229)) {
             ev.stopPropagation();
             setFullscreen(false);
@@ -21262,7 +21264,7 @@ test('no a11y violations', async () => {
             // Enhance bar (below preview)
             h('div', { style: { display: 'flex', gap: '6px', marginTop: '6px', flexShrink: 0 } },
               _aiOn && h('input', { type: 'text', value: enhancePrompt, onChange: function(ev) { setEnhancePrompt(ev.target.value); },
-                onKeyDown: function(ev) { if (ev.key === 'Enter' && !(ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) && enhancePrompt.trim() && !isGenerating) enhanceApp(); },
+                onKeyDown: function(ev) { if (ev.key === 'Enter' && !ev.defaultPrevented && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey && !(ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) && enhancePrompt.trim() && !isGenerating) enhanceApp(); },
                 onFocus: function(e) { e.target.style.boxShadow = '0 0 0 3px rgba(124,58,237,0.4)'; },
                 onBlur: function(e) { e.target.style.boxShadow = 'none'; },
                 placeholder: __alloT('stem.applab.enhance_add_a_dark_mode_toggle_or_make', 'Enhance: "add a dark mode toggle" or "make the particles bigger"...'),

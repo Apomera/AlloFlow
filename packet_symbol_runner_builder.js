@@ -377,36 +377,85 @@
   }
 
   var CUSTOM_OK = (function () { try { return new RegExp("^[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}'\u2019-]*[\\p{L}\\p{M}\\p{N}])?$", 'u'); } catch (_) { return /^[A-Za-z0-9](?:[A-Za-z0-9'-]*[A-Za-z0-9])?$/; } })();
+  var CUSTOM_PROMPT_OK = (function () {
+    try { return new RegExp("^[\\p{L}\\p{M}\\p{N}\\s+\\-\u2212\u2013\u00d7*/\u00f7?=()'\u2019_.,]{1,24}$", 'u'); }
+    catch (_) { return /^[A-Za-z0-9\s+\-\u2212\u2013\u00d7*/\u00f7?=()'_\.,]{1,24}$/; }
+  })();
+  var HAS_ALNUM = (function () {
+    try { return new RegExp('[\\p{L}\\p{N}]', 'u'); } catch (_) { return /[A-Za-z0-9]/; }
+  })();
+
+  function cleanCustomAnswer(raw) {
+    var s = text(raw).replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
+    try { s = s.normalize('NFC'); } catch (_) {}
+    if (!s || s.length > 24) return '';
+    if (CUSTOM_OK.test(s) || /^-?\d+(?:\.\d+)?$/.test(s) || /^\d+\/\d+$/.test(s)) return s;
+    var stripped = s.replace(/^["'\u201c\u201d\u2018\u2019(\[{]+|["'\u201c\u201d\u2018\u2019)\]}.,!?:;]+$/g, '');
+    if (stripped && (CUSTOM_OK.test(stripped) || /^-?\d+(?:\.\d+)?$/.test(stripped) || /^\d+\/\d+$/.test(stripped))) return stripped;
+    return '';
+  }
 
   function parseItems(input) {
-    var parts = Array.isArray(input)
-      ? input
-      : text(input).replace(/^\uFEFF/, '').split(/\r?\n/).map(function (line) {
-          return line.replace(/^\s*(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '');
-        }).join('\n').split(/[\s,;|/\r\n]+/);
+    var segments = [];
+    if (Array.isArray(input)) {
+      segments = input;
+    } else {
+      text(input).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (line) {
+        var cleaned = line.replace(/^\s*(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '').trim();
+        if (!cleaned) return;
+        cleaned.split(/[,;]+/).forEach(function (seg) {
+          var t = seg.trim();
+          if (t) segments.push(t);
+        });
+      });
+    }
     var out = [];
     var seen = Object.create(null);
-    for (var i = 0; i < parts.length && out.length < 40; i++) {
-      var raw = parts[i];
-      var norm;
-      if (raw && typeof raw === 'object') {
-        norm = normalizeItem(raw);
-      } else {
-        var s = text(raw).replace(/^\uFEFF/, '').trim();
-        try { s = s.normalize('NFC'); } catch (_) {}
-        if (!s) continue;
-        if (!CUSTOM_OK.test(s)) {
-          var stripped = s.replace(/^["'\u201c\u201d\u2018\u2019(\[{]+|["'\u201c\u201d\u2018\u2019)\]}.,!?:;]+$/g, '');
-          if (stripped && CUSTOM_OK.test(stripped)) s = stripped;
-        }
-        if (!CUSTOM_OK.test(s)) continue;
-        var cat = /^[0-9]+$/.test(s) ? 'number' : (Array.from(s).length > 1 ? 'word' : 'letter');
-        norm = normalizeItem({ word: s, answer: s, category: cat });
-      }
-      if (!norm) continue;
-      if (seen[norm.answer]) continue;
-      seen[norm.answer] = true;
+    var pushNorm = function (norm) {
+      if (!norm || out.length >= 40) return;
+      var key = norm.word.toLowerCase() + '\x1f' + norm.answer;
+      if (seen[key]) return;
+      seen[key] = true;
       out.push(norm);
+    };
+    for (var i = 0; i < segments.length && out.length < 40; i++) {
+      var raw = segments[i];
+      if (raw && typeof raw === 'object') {
+        pushNorm(normalizeItem(raw));
+        continue;
+      }
+      var s = text(raw).replace(/^\uFEFF/, '').trim();
+      try { s = s.normalize('NFC'); } catch (_) {}
+      if (!s) continue;
+      if (s.indexOf('|') >= 0) {
+        var pipeParts = s.split('|');
+        if (pipeParts.length === 2) {
+          var promptPart = pipeParts[0].replace(/\s+/g, ' ').trim();
+          var ansPart = cleanCustomAnswer(pipeParts[1]);
+          if (promptPart && ansPart && promptPart.length <= 24 && CUSTOM_PROMPT_OK.test(promptPart) && HAS_ALNUM.test(promptPart)) {
+            var pCat = /^-?\d+(?:\.\d+)?$/.test(ansPart) ? 'number' : (Array.from(ansPart).length > 1 ? 'word' : 'letter');
+            pushNorm(normalizeItem({ word: promptPart, answer: ansPart, category: pCat }));
+            continue;
+          }
+        }
+        // Multiple pipes or malformed pair: fall back to token-by-token split.
+        pipeParts.forEach(function (part) {
+          part.split(/[\s/]+/).forEach(function (tok) {
+            var cleanTok = cleanCustomAnswer(tok);
+            if (!cleanTok) return;
+            var tCat = /^-?\d+(?:\.\d+)?$/.test(cleanTok) ? 'number' : (Array.from(cleanTok).length > 1 ? 'word' : 'letter');
+            pushNorm(normalizeItem({ word: cleanTok, answer: cleanTok, category: tCat }));
+          });
+        });
+        continue;
+      }
+      var tokens = s.split(/[\s/]+/);
+      for (var ti = 0; ti < tokens.length && out.length < 40; ti++) {
+        var tokClean = cleanCustomAnswer(tokens[ti]);
+        if (!tokClean) continue;
+        var cat = /^-?\d+(?:\.\d+)?$/.test(tokClean) ? 'number' : (Array.from(tokClean).length > 1 ? 'word' : 'letter');
+        pushNorm(normalizeItem({ word: tokClean, answer: tokClean, category: cat }));
+      }
     }
     return out;
   }
@@ -594,7 +643,10 @@
       }
     } else if (packetMode === 'check') {
       var rawCheckCount = Number(o.count);
-      var checkCount = Math.max(4, Math.min(60, (Number.isFinite(rawCheckCount) && rawCheckCount > 0) ? Math.round(rawCheckCount) : 40));
+      var rawCheckLimit = Number(o.timeLimitS);
+      var checkLimitS = (Number.isFinite(rawCheckLimit) && rawCheckLimit > 0) ? Math.max(1, Math.min(600, Math.round(rawCheckLimit))) : 60;
+      var defaultCheckCount = Math.max(100, Math.min(150, Math.round((checkLimitS / 60) * 100)));
+      var checkCount = Math.max(4, Math.min(150, (Number.isFinite(rawCheckCount) && rawCheckCount > 0) ? Math.round(rawCheckCount) : defaultCheckCount));
       var sampleCount = mode.alternating === 'triple' ? 3 : 2;
       var altCheck = buildAlternatingItems(mode, pool, sampleCount + checkCount, seedBase);
       if (altCheck) {
@@ -897,7 +949,7 @@
     var untimed = isCheck && o.untimed === true;
     var rawLimit = Number(o.timeLimitS);
     var limit = (Number.isFinite(rawLimit) && rawLimit > 0) ? Math.max(1, Math.min(600, Math.round(rawLimit))) : 60;
-    var sig = fnv(JSON.stringify([plan.packetMode, plan.mode, plan.control, plan.rehearsal, untimed, limit, plan.pool.map(function (p) { return p.answer; })]));
+    var sig = fnv(JSON.stringify([plan.packetMode, plan.mode, plan.control, plan.viewMode, plan.rehearsal, untimed, limit, plan.pool.map(function (p) { return p.word + '|' + p.answer; })]));
     var lesson = {
       schema: LESSON_SCHEMA,
       player: PLAYER,
@@ -907,6 +959,7 @@
       title: title,
       showLetters: true,
       mode: isCheck ? 'probe' : 'practice',
+      viewMode: plan.viewMode,
       activityTitles: {},
       blocks: [{ activity: 'symbol_runner', items: items }],
       feedback: { correct: [], retry: null },
@@ -924,8 +977,18 @@
       }
     }
     lesson.activityTitles.symbol_runner = adapter.title;
-    lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.form || '', lesson.check || null, lesson.blocks, Object.keys(images).sort(), Object.keys(audio).sort()]));
+    lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.form || '', lesson.viewMode || '3d', lesson.check || null, lesson.blocks, Object.keys(images).sort(), Object.keys(audio).sort()]));
     return { lesson: lesson, plan: plan, attributions: attributions, pictureMeta: pictureMeta, hasMulberry: hasMulberry, hasOpenMoji: hasOpenMoji };
+  }
+
+  function viewModeCss(mode) {
+    if (mode === 'grid') {
+      return ':root{--sr-view-mode:grid;--sr-lane:640px}[data-sr-lanes]{max-width:640px!important;gap:12px!important;padding:12px!important;border-radius:10px!important}[data-sr-lanes] [data-lane]{min-height:112px}';
+    }
+    if (mode === '2d') {
+      return ':root{--sr-view-mode:2d}[data-sr-lanes]{transform:none;border-radius:12px}';
+    }
+    return ':root{--sr-view-mode:3d}[data-sr-lanes]{transform:perspective(560px) rotateX(9deg);transform-origin:center bottom;box-shadow:0 8px 20px rgba(0,0,0,0.12)}@media (prefers-reduced-motion:reduce){[data-sr-lanes]{transform:none!important;box-shadow:none}}';
   }
 
   var SYMBOL_ANSWERS = {
@@ -971,17 +1034,47 @@
     var labels = Object.assign({}, o.labels || {});
     if (!labels.intro) labels.intro = labels.symbol_runner_intro || loader.CHECK_ADAPTERS.symbol_runner.labels.symbol_runner_intro;
     var attributions = Array.isArray(o.attributions) ? o.attributions.slice() : (builtMeta && builtMeta.attributions ? builtMeta.attributions.slice() : []);
-    var html = loader.buildHtml(lesson, {
+    var stationMode = o.stationMode === true || (o.stationMode !== false && lesson.stationMode === true);
+    var stationBilingual = o.stationBilingual || (root && root.AlloPacketStationBilingual) || null;
+    var rawHomeLangs = o.homeLanguages != null ? o.homeLanguages : lesson.homeLanguages;
+    var homeLanguages = [];
+    if (stationBilingual && typeof stationBilingual.normalizeHomeLanguages === 'function') {
+      homeLanguages = stationBilingual.normalizeHomeLanguages(rawHomeLangs, o.bilingualGlossary || lesson.bilingualGlossary);
+    } else if (Array.isArray(rawHomeLangs)) {
+      rawHomeLangs.forEach(function (c) {
+        var norm = text(c).trim().toLowerCase().slice(0, 8);
+        if (/^(es|pt|fr|ar|vi|zh)$/.test(norm) && homeLanguages.indexOf(norm) < 0) homeLanguages.push(norm);
+      });
+    }
+    var resolvedViewMode = plan
+      ? plan.viewMode
+      : (o.viewMode === 'grid' || o.viewMode === '2d' || o.viewMode === '3d'
+        ? o.viewMode
+        : (lesson.viewMode === 'grid' || lesson.viewMode === '2d' || lesson.viewMode === '3d' ? lesson.viewMode : '3d'));
+    lesson.viewMode = resolvedViewMode;
+    var buildOpts = {
       core: isCheck ? undefined : SYMBOL_ANSWERS,
       teacherCode: isCheck ? (code || null) : undefined,
       labels: labels,
       attributions: attributions.length ? attributions : undefined,
-    });
+      extraCss: [viewModeCss(resolvedViewMode), typeof o.extraCss === 'string' ? o.extraCss : ''].filter(Boolean).join('\n'),
+    };
+    if (stationMode) buildOpts.stationMode = true;
+    if (homeLanguages.length) buildOpts.homeLanguages = homeLanguages;
+    if (o.bilingualGlossary) buildOpts.bilingualGlossary = o.bilingualGlossary;
+    if ((stationMode || homeLanguages.length || o.bilingualGlossary) && stationBilingual) {
+      buildOpts.stationBilingual = stationBilingual;
+    }
+    var html = loader.buildHtml(lesson, buildOpts);
+    var serializeMetaItem = function (it) {
+      if (!it || !it.word) return '';
+      return it.answer && it.word.toLowerCase() !== it.answer.toLowerCase() ? (it.word + '|' + it.answer) : it.word;
+    };
     var itemsMeta = [];
     if (o.items && (Array.isArray(o.items) ? o.items.length : String(o.items).trim())) {
-      itemsMeta = parseItems(o.items).map(function (it) { return it.word; });
+      itemsMeta = parseItems(o.items).map(serializeMetaItem).filter(Boolean);
     } else if (plan && plan.mode === 'custom') {
-      itemsMeta = plan.pool.map(function (it) { return it.word; });
+      itemsMeta = plan.pool.map(serializeMetaItem).filter(Boolean);
     }
     var pictureMeta = Object.create(null);
     if (!isCheck) {
@@ -1007,7 +1100,7 @@
       packetMode: isCheck ? 'check' : 'practice',
       mode: plan ? plan.mode : (text(o.symbolMode || o.modeId || (o.mode !== 'check' ? o.mode : '') || 'confusable_letters')),
       control: plan ? plan.control : (o.control === 'lockon' ? 'lockon' : 'direct'),
-      viewMode: plan ? plan.viewMode : (o.viewMode === 'grid' ? 'grid' : o.viewMode === '2d' ? '2d' : '3d'),
+      viewMode: resolvedViewMode,
       rehearsal: isCheck ? false : !!(plan ? plan.rehearsal : o.rehearsal),
       untimed: !!(isCheck && lesson.timeLimitS === null),
       includeAudio: !isCheck && Object.keys(lesson.audio || {}).length > 0,
@@ -1015,6 +1108,8 @@
       items: itemsMeta,
       known: (!isCheck && plan && plan.rehearsal) ? plan.knownSymbols.map(function (k) { return k.answer; }).filter(function (ans, idx, arr) { return arr.indexOf(ans) === idx; }) : [],
     };
+    if (stationMode) recipe.stationMode = true;
+    if (homeLanguages.length) recipe.homeLanguages = homeLanguages.slice();
     if (Object.keys(pictureMeta).length) recipe.pictureMeta = pictureMeta;
     html = withManifest(html, { symbolRunner: recipe });
     if (o.learner) html = withCodeName(html, o.learner);
@@ -1098,6 +1193,8 @@
       known: [],
       learner: '',
       teacherCode: false,
+      stationMode: false,
+      homeLanguages: [],
       pictures: {},
     };
     if (!sr && !srBlock) {
@@ -1117,10 +1214,17 @@
     out.mode = modeById(rawMode) ? rawMode : 'confusable_letters';
     var firstItem = srBlock && srBlock.items[0] ? srBlock.items[0] : null;
     out.control = (sr && sr.control === 'lockon') || (firstItem && firstItem.control === 'lockon') ? 'lockon' : 'direct';
-    out.viewMode = (sr && (sr.viewMode === 'grid' || sr.viewMode === '2d' || sr.viewMode === '3d')) ? sr.viewMode : '3d';
+    out.viewMode = (sr && (sr.viewMode === 'grid' || sr.viewMode === '2d' || sr.viewMode === '3d'))
+      ? sr.viewMode
+      : (lesson && (lesson.viewMode === 'grid' || lesson.viewMode === '2d' || lesson.viewMode === '3d') ? lesson.viewMode : '3d');
     out.rehearsal = isCheck ? false : (sr ? !!sr.rehearsal : !!(srBlock && srBlock.items.some(function (it) { return it && (it.role === 'new' || it.role === 'known'); })));
     out.includeAudio = !isCheck && (sr && typeof sr.includeAudio === 'boolean' ? sr.includeAudio : Object.keys((lesson && lesson.audio) || {}).length > 0);
     out.audioMode = isCheck ? 'auto' : (sr && (sr.audioMode === 'name' || sr.audioMode === 'sound') ? sr.audioMode : 'auto');
+    out.stationMode = !!(m.stationMode === true || (sr && sr.stationMode === true) || lesson.stationMode === true);
+    var backLangs = (sr && Array.isArray(sr.homeLanguages) ? sr.homeLanguages : null)
+      || (lesson.bilingual && Array.isArray(lesson.bilingual.codes) ? lesson.bilingual.codes : []);
+    out.homeLanguages = backLangs.map(function (c) { return text(c).trim().toLowerCase(); })
+      .filter(function (c, idx, arr) { return /^(es|pt|fr|ar|vi|zh)$/.test(c) && arr.indexOf(c) === idx; });
 
     if (sr && Array.isArray(sr.items)) {
       out.items = sr.items.map(function (s) { return text(s).trim(); }).filter(Boolean).slice(0, 40);
@@ -1128,7 +1232,9 @@
       var seenW = Object.create(null);
       srBlock.items.forEach(function (it) {
         var w = it && text(it.word || it.answer).trim();
-        if (w && !seenW[w]) { seenW[w] = true; out.items.push(w); }
+        var a = it && text(it.answer || '').trim();
+        var entry = w && a && w.toLowerCase() !== a.toLowerCase() ? (w + '|' + a) : w;
+        if (entry && !seenW[entry]) { seenW[entry] = true; out.items.push(entry); }
       });
     }
 

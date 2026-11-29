@@ -1537,6 +1537,72 @@
         announce(message);
       }
 
+      function readAloud(text) {
+        if (!text) return;
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          announce(text);
+          return;
+        }
+        try {
+          if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+            return;
+          }
+        } catch (_) {}
+        announce(text);
+      }
+
+      function buildStudySummary() {
+        var visited = Object.keys(state.modeVisits || {}).filter(function(k) { return state.modeVisits[k]; });
+        var lines = [
+          'Area & Perimeter Lab — Study Summary',
+          'Grade band: ' + bandLabel(band) + ' | Active mode: ' + modeLabel(mode),
+          'Problems solved: ' + challengeProgressCount(state.solvedChallenges) + ' | Best streak: ' + (state.bestStreak || 0),
+          'Modes explored: ' + (visited.length ? visited.map(modeLabel).join(', ') : modeLabel(mode)),
+          'Rectangle workspace: ' + width + ' × ' + height + ' units (Area = ' + area + ' sq units, Perimeter = ' + perimeter + ' units)',
+          'Reminder: Area uses square units (surface inside). Perimeter uses linear units (distance around).'
+        ];
+        return lines.join('\n') + '\n';
+      }
+
+      function copyStudySummary() {
+        var text = buildStudySummary();
+        var done = function(ok) {
+          var msg = ok ? t('stem.areaperimeter.summary_copied', 'Study summary copied to clipboard.') : t('stem.areaperimeter.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
+          if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+          announce(msg);
+        };
+        try {
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function(r) { done(r !== false); }, function() { done(false); });
+        } catch (_) { done(false); }
+      }
+
+      function downloadStudySummary() {
+        var ok = false;
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+            var blob = new Blob([buildStudySummary()], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'area-perimeter-summary.txt';
+            a.rel = 'noopener';
+            if (document.body) document.body.appendChild(a);
+            a.click();
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+            ok = true;
+          }
+        } catch (_) {}
+        var msg = ok ? t('stem.areaperimeter.summary_downloaded', 'Study summary downloaded.') : t('stem.areaperimeter.summary_download_failed', 'Download unavailable in this browser.');
+        if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+        announce(msg);
+      }
+
       // ── teacher settings ──
       var teacherRange = normalizeRange(state.teacherRange);
       var lockMode = AREA_MODE_IDS.indexOf(state.teacherLockMode) >= 0 ? state.teacherLockMode : '';
@@ -3762,7 +3828,10 @@
               ])
             ]),
             exampleNode,
-            h('p', { key: 'prompt', id: 'ap-challenge-prompt', 'data-ap-prompt': p.sig, style: { color: COLORS.text, fontSize: '1.08rem', lineHeight: 1.55, fontWeight: 650, margin: '18px 0 8px' } }, problemPrompt(p)),
+            h('div', { key: 'prompt-row', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', margin: '18px 0 8px' } }, [
+              h('p', { key: 'prompt', id: 'ap-challenge-prompt', 'data-ap-prompt': p.sig, style: { color: COLORS.text, fontSize: '1.08rem', lineHeight: 1.55, fontWeight: 650, margin: 0, flex: '1 1 240px' } }, problemPrompt(p)),
+              actionButton('🔊 ' + t('stem.areaperimeter.listen_prompt', 'Listen'), function() { readAloud(problemPrompt(p)); }, { key: 'listen-prompt', compact: true })
+            ]),
             problemSvg(p, rearrange),
             isSixth ? actionButton(rearrange ? t('stem.areaperimeter.hide_rearrange', 'Hide the rearranging idea') : t('stem.areaperimeter.show_rearrange', 'Show how to rearrange it'), function() { patch(Object.assign(pin(), { showRearrange: !rearrange })); }, { key: 'rearrange', compact: true, pressed: rearrange }) : null,
             h('form', { key: 'form', onSubmit: submit, style: { display: 'flex', gap: '9px', alignItems: 'flex-end', flexWrap: 'wrap', marginTop: '10px' } }, [
@@ -5428,10 +5497,16 @@
         ]),
         h('div', { key: 'main', id: 'ap-mode-panel', role: 'tabpanel', tabIndex: 0, 'aria-labelledby': 'ap-tab-' + mode }, activeView),
         h(ApLifecycle, { key: 'lifecycle', React: React }),
-        h('footer', { key: 'footer', style: { marginTop: '15px', padding: '12px 14px', borderRadius: '12px', border: '1px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.muted, fontSize: '0.9rem', lineHeight: 1.5 } }, [
-          h('strong', { key: 'label', style: { color: COLORS.text } }, t('stem.areaperimeter.measurement_reminder_label', 'Measurement reminder')),
-          ' ',
-          t('stem.areaperimeter.area_uses_square_units_because_it_cove', "Area uses square units because it covers a surface. Perimeter uses linear units because it traces a boundary.")
+        h('footer', { key: 'footer', style: { marginTop: '15px', padding: '12px 14px', borderRadius: '12px', border: '1px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.muted, fontSize: '0.9rem', lineHeight: 1.5, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' } }, [
+          h('span', { key: 'reminder', style: { flex: '1 1 260px' } }, [
+            h('strong', { key: 'label', style: { color: COLORS.text } }, t('stem.areaperimeter.measurement_reminder_label', 'Measurement reminder')),
+            ' ',
+            t('stem.areaperimeter.area_uses_square_units_because_it_cove', "Area uses square units because it covers a surface. Perimeter uses linear units because it traces a boundary.")
+          ]),
+          h('div', { key: 'export-actions', style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } }, [
+            actionButton('📋 ' + t('stem.areaperimeter.copy_summary', 'Copy study summary'), copyStudySummary, { key: 'copy-summary', compact: true }),
+            actionButton('⬇ ' + t('stem.areaperimeter.download_summary', 'Download .txt'), downloadStudySummary, { key: 'download-summary', compact: true })
+          ])
         ])
       ]);
     }

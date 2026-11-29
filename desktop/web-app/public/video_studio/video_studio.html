@@ -36,6 +36,7 @@
   .skip-link { position: fixed; left: 10px; top: -72px; z-index: 1000; min-height: 44px; display: inline-flex; align-items: center; padding: 10px 14px; border-radius: 8px; background: #fff; color: #0f172a; font-weight: 700; text-decoration: none; border: 2px solid #4f46e5; }
   .skip-link:focus { top: 10px; }
   :focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
   @media (forced-colors: active) { :root { color-scheme: light dark; --bg: Canvas; --panel: Canvas; --panel2: Canvas; --line: CanvasText; --control-border: CanvasText; --text: CanvasText; --dim: CanvasText; --accent: Highlight; --accent2: LinkText; --ok: CanvasText; --warn: CanvasText; --bad: CanvasText; --rec: Highlight; } body, header, header .sub, main, .card, .card h2, label, .stage, .stage .placeholder, .tabs button, button.quiet, button.action, button.danger, input, select, textarea, .ferpa, .inspector-empty, .finish-step, .edit-map-item, .scene-row, .take, .choice-card, .transcript-line, .restore-summary, .scene-check, .demo-goal-composer { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; } a, a:visited { color: LinkText !important; } button.action:disabled { color: GrayText !important; border-color: GrayText !important; } button[aria-pressed="true"], .tabs button[aria-selected="true"] { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; } :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }
   header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -297,26 +298,26 @@
 <main id="main" tabindex="-1">
   <div id="recoverBanner" class="banner" hidden>
     <span id="recoverText"></span>
-    <button class="quiet" id="recoverBtn">Recover drafts</button>
-    <button class="danger" id="discardBtn">Discard</button>
+    <button type="button" class="quiet" id="recoverBtn">Recover drafts</button>
+    <button type="button" class="danger" id="discardBtn">Discard</button>
   </div>
   <div id="recordingRecoverBanner" class="banner" hidden role="alert" aria-live="assertive">
     <span id="recordingRecoverText"></span>
-    <button class="action" id="recordingRecoverBtn">Recover incomplete recording</button>
-    <button class="quiet" id="recordingDiscardBtn">Discard</button>
+    <button type="button" class="action" id="recordingRecoverBtn">Recover incomplete recording</button>
+    <button type="button" class="quiet" id="recordingDiscardBtn">Discard</button>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Studio sections">
-    <button id="tabRecord" role="tab" aria-selected="true" aria-controls="panelRecord">1 · Record</button>
-    <button id="tabEdit" role="tab" aria-selected="false" aria-controls="panelEdit">2 · Edit &amp; Captions</button>
-    <button id="tabExport" role="tab" aria-selected="false" aria-controls="panelExport">3 · Export</button>
+    <button type="button" id="tabRecord" role="tab" aria-selected="true" aria-controls="panelRecord">1 · Record</button>
+    <button type="button" id="tabEdit" role="tab" aria-selected="false" aria-controls="panelEdit">2 · Edit &amp; Captions</button>
+    <button type="button" id="tabExport" role="tab" aria-selected="false" aria-controls="panelExport">3 · Export</button>
   </div>
 
   <div class="studio-guide" role="region" aria-label="Current video and next step">
     <div><h2 id="studioStepTitle">Start with a recording or a file</h2>
       <p id="studioStepHint">Choose a source, then start recording. Or import a video you already have.</p>
       <p class="studio-selection" id="studioSelection" role="status" aria-live="polite" aria-atomic="true">No video selected</p><p id="studioImportFeedback" class="status" role="status" aria-live="polite" aria-atomic="true" hidden></p></div>
-    <div class="row"><button class="quiet" id="studioImportBtn">Import video / project</button><button class="action" id="studioNextBtn">Set up recording</button></div>
+    <div class="row"><button type="button" class="quiet" id="studioImportBtn">Import video / project</button><button type="button" class="action" id="studioNextBtn">Set up recording</button></div>
   </div>
 
   <!-- ─── RECORD ─── -->
@@ -325,32 +326,32 @@
     <div class="card">
       <h2>Start here</h2>
       <div class="choice-grid" role="group" aria-label="Video Studio workflows">
-        <button class="choice-card" id="flowRecord" style="border-left-color:#6366f1">
+        <button type="button" class="choice-card" id="flowRecord" style="border-left-color:#6366f1">
           <strong>Record a lesson</strong>
           <span>Screen, tab, camera, or camera bubble with a quick privacy check.</span>
           <span class="mini-pill">Best for new teacher videos</span>
         </button>
-        <button class="choice-card" id="flowImport" style="border-left-color:#0ea5e9">
+        <button type="button" class="choice-card" id="flowImport" style="border-left-color:#0ea5e9">
           <strong>Edit an existing video</strong>
           <span>Bring in MP4/WebM/MOV or a saved project bundle.</span>
           <span class="mini-pill">Load video or .allopack</span>
         </button>
-        <button class="choice-card" id="flowCaption" style="border-left-color:#22c55e">
+        <button type="button" class="choice-card" id="flowCaption" style="border-left-color:#22c55e">
           <strong>Caption only</strong>
           <span>Import a video, run local captions, then export VTT or burn captions.</span>
           <span class="mini-pill">Accessibility-first</span>
         </button>
-        <button class="choice-card" id="flowNarrate" style="border-left-color:#f59e0b">
+        <button type="button" class="choice-card" id="flowNarrate" style="border-left-color:#f59e0b">
           <strong>Add narration</strong>
           <span>Record your voice or let AI draft narration from a contact sheet.</span>
           <span class="mini-pill">No raw video sent to AI</span>
         </button>
-        <button class="choice-card" id="flowDescribe" style="border-left-color:#14b8a6">
+        <button type="button" class="choice-card" id="flowDescribe" style="border-left-color:#14b8a6">
           <strong>Describe what is on screen</strong>
           <span>Sample timestamped frames so AI can draft visual descriptions for silent or image-heavy footage.</span>
           <span class="mini-pill">Separate from spoken captions</span>
         </button>
-        <button class="choice-card" id="flowCinematic" style="border-left-color:#f43f5e">
+        <button type="button" class="choice-card" id="flowCinematic" style="border-left-color:#f43f5e">
           <strong>AI-video prompt tools</strong>
           <span>Open Cinematic Studio in AlloFlow for NotebookLM or AI-video prompts.</span>
           <span class="mini-pill">Prompt, then caption here</span>
@@ -361,10 +362,10 @@
     <div class="card">
       <h2>Projects</h2>
       <div class="row">
-        <button class="quiet" id="saveProjectBtn">Save selected project (.allopack)</button>
+        <button type="button" class="quiet" id="saveProjectBtn">Save selected project (.allopack)</button>
         <button class="quiet" id="cancelProjectBundleBtn" type="button" hidden>Cancel bundle</button>
-        <button class="quiet" id="loadProjectBtn">Load project / video...</button>
-        <button class="quiet" id="refreshProjectsBtn">Refresh saved drafts</button>
+        <button type="button" class="quiet" id="loadProjectBtn">Load project / video...</button>
+        <button type="button" class="quiet" id="refreshProjectsBtn">Refresh saved drafts</button>
         <span class="status" id="projectStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Local drafts autosave in this browser. .allopack files are portable project bundles.</span>
       </div>
       <div id="projectShelf" class="project-list"></div>
@@ -372,12 +373,12 @@
     <div class="card">
       <h2>Sources</h2>
       <div class="row" role="group" aria-label="What to record">
-        <button class="quiet" id="srcScreen" aria-pressed="true">🖥️ Screen / tab</button>
-        <button class="quiet" id="srcPip" aria-pressed="false">🖥️+📷 Screen with camera bubble</button>
-        <button class="quiet" id="srcCam" aria-pressed="false">📷 Camera only</button>
+        <button type="button" class="quiet" id="srcScreen" aria-pressed="true">🖥️ Screen / tab</button>
+        <button type="button" class="quiet" id="srcPip" aria-pressed="false">🖥️+📷 Screen with camera bubble</button>
+        <button type="button" class="quiet" id="srcCam" aria-pressed="false">📷 Camera only</button>
         <span style="width:16px"></span>
-        <button class="quiet" id="micBtn" aria-pressed="true">🎙️ Microphone on</button>
-        <button class="quiet" id="capBtn" aria-pressed="true">💬 Live captions on</button>
+        <button type="button" class="quiet" id="micBtn" aria-pressed="true">🎙️ Microphone on</button>
+        <button type="button" class="quiet" id="capBtn" aria-pressed="true">💬 Live captions on</button>
         <select id="pipCorner" aria-label="Camera bubble corner" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px">
           <option value="br">Bubble: bottom-right</option>
           <option value="bl">Bubble: bottom-left</option>
@@ -393,7 +394,7 @@
       </div>
       <div class="status" id="capNote" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="row" style="margin-top:10px">
-        <button class="quiet" id="importBtn">📁 Import a video to edit/caption…</button>
+        <button type="button" class="quiet" id="importBtn">📁 Import a video to edit/caption…</button>
         <input type="file" id="importInput" accept="video/*,.mp4,.webm,.mov,.m4v,.mkv,.allopack" multiple hidden>
         <span class="status" id="importStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Select or drop one or more videos or .allopack projects anywhere on this page. Imported videos get the same trim, caption, and export tools as recordings.</span>
       </div>
@@ -420,9 +421,9 @@
             <option value="captions">Captions only</option>
           </select>
         </label>
-        <button class="quiet" id="demoRehearseBtn" disabled title="Checks command safety, live availability, prerequisites, capture support, audio, and storage without running app actions.">2 · Check readiness</button>
-        <button class="action" id="demoStartBtn" disabled>3 · Record the demo</button>
-        <button class="danger" id="demoStopBtn" hidden>🛑 Stop demo</button>
+        <button type="button" class="quiet" id="demoRehearseBtn" disabled title="Checks command safety, live availability, prerequisites, capture support, audio, and storage without running app actions.">2 · Check readiness</button>
+        <button type="button" class="action" id="demoStartBtn" disabled>3 · Record the demo</button>
+        <button type="button" class="danger" id="demoStopBtn" hidden>🛑 Stop demo</button>
       </div>
       <details id="demoPolishPanel" style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px">
         <summary style="cursor:pointer;font-weight:700">Tutorial polish</summary>
@@ -448,16 +449,16 @@
           <option value="">Saved templates...</option>
         </select>
         <input type="text" id="demoTemplateName" maxlength="80" size="22" placeholder="Template name" aria-label="Tutorial template name">
-        <button class="quiet" id="demoTemplateSaveBtn" disabled>Save as template</button>
-        <button class="quiet" id="demoTemplateLoadBtn" disabled>Load template</button>
-        <button class="quiet" id="demoDuplicateBtn" disabled>Duplicate tutorial</button>
-        <button class="quiet" id="demoTemplateDeleteBtn" disabled>Delete template</button>
-        <button class="quiet" id="demoTemplateUndoDeleteBtn" hidden disabled>Undo delete</button>
+        <button type="button" class="quiet" id="demoTemplateSaveBtn" disabled>Save as template</button>
+        <button type="button" class="quiet" id="demoTemplateLoadBtn" disabled>Load template</button>
+        <button type="button" class="quiet" id="demoDuplicateBtn" disabled>Duplicate tutorial</button>
+        <button type="button" class="quiet" id="demoTemplateDeleteBtn" disabled>Delete template</button>
+        <button type="button" class="quiet" id="demoTemplateUndoDeleteBtn" hidden disabled>Undo delete</button>
       </div>
       <div class="row" role="group" style="margin:0 0 8px" aria-label="Portable tutorial template library">
-        <button class="quiet" id="demoTemplateExportBtn" disabled>Export selected</button>
-        <button class="quiet" id="demoTemplateExportAllBtn" disabled>Export library</button>
-        <button class="quiet" id="demoTemplateImportBtn">Import templates…</button>
+        <button type="button" class="quiet" id="demoTemplateExportBtn" disabled>Export selected</button>
+        <button type="button" class="quiet" id="demoTemplateExportAllBtn" disabled>Export library</button>
+        <button type="button" class="quiet" id="demoTemplateImportBtn">Import templates…</button>
         <input type="file" id="demoTemplateImportInput" accept="application/json,.json" hidden>
         <span class="status" id="demoTemplateTransferStatus" role="status" aria-live="polite" style="margin-top:0">Portable JSON packs stay local until you choose a file.</span>
       </div>
@@ -468,20 +469,20 @@
             <span class="status" id="demoTemplateImportReviewStatus" role="status" aria-live="polite" aria-atomic="true" style="display:block;margin-top:2px">Nothing has been imported yet.</span>
           </div>
           <div class="row">
-            <button class="action" id="demoTemplateImportApplyBtn" disabled>Import reviewed templates</button>
-            <button class="quiet" id="demoTemplateImportCancelBtn">Cancel</button>
+            <button type="button" class="action" id="demoTemplateImportApplyBtn" disabled>Import reviewed templates</button>
+            <button type="button" class="quiet" id="demoTemplateImportCancelBtn">Cancel</button>
           </div>
         </div>
         <div id="demoTemplateImportReviewList"></div>
       </div>
       <p class="status" id="demoTemplateSafety" style="margin:-2px 0 8px">Saved templates are independent, editable copies. Video Studio revalidates their commands against the current AlloFlow window before recording.</p>
       <div class="row" style="margin:0 0 8px">
-        <button class="quiet" id="demoOfficialTextBtn">Use official Text Adaptation tutorial</button>
-        <button class="quiet" id="demoNarrCancelBtn" hidden>Cancel narration</button>
-        <button class="quiet" id="demoNarrRetryBtn" hidden>Retry failed lines</button>
+        <button type="button" class="quiet" id="demoOfficialTextBtn">Use official Text Adaptation tutorial</button>
+        <button type="button" class="quiet" id="demoNarrCancelBtn" hidden>Cancel narration</button>
+        <button type="button" class="quiet" id="demoNarrRetryBtn" hidden>Retry failed lines</button>
       </div>
       <div class="row" style="margin:0 0 8px">
-        <button class="quiet" id="demoPreflightBtn" disabled>Run preflight again</button>
+        <button type="button" class="quiet" id="demoPreflightBtn" disabled>Run preflight again</button>
         <button class="quiet" id="demoPreflightCancelBtn" type="button" hidden>Cancel preflight</button>
         <span class="status" id="demoPreflightStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Load or draft a plan to run preflight checks.</span>
       </div>
@@ -501,7 +502,7 @@
           <option value="standard" selected>Standard</option>
           <option value="detailed">Detailed</option>
         </select>
-        <button class="quiet" id="demoScriptDraftBtn" disabled title="Send only the goal and reviewed step text to your configured AI provider.">Draft / refine narration</button>
+        <button type="button" class="quiet" id="demoScriptDraftBtn" disabled title="Send only the goal and reviewed step text to your configured AI provider.">Draft / refine narration</button>
         <button class="quiet" id="demoScriptDraftCancelBtn" type="button" hidden>Cancel narration</button>
         <span class="status" id="demoScriptDraftStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">No video or audio is sent.</span>
       </div>
@@ -512,25 +513,25 @@
             <span class="status" id="demoScriptDraftReviewStatus" role="status" aria-live="polite" aria-atomic="true" style="display:block;margin-top:2px">Nothing changes until you apply a suggestion.</span>
           </div>
           <div class="row">
-            <button class="quiet" id="demoScriptApplySelectedBtn">Apply selected</button>
-            <button class="quiet" id="demoScriptApplyAllBtn">Apply all</button>
-            <button class="quiet" id="demoScriptDiscardBtn">Discard</button>
+            <button type="button" class="quiet" id="demoScriptApplySelectedBtn">Apply selected</button>
+            <button type="button" class="quiet" id="demoScriptApplyAllBtn">Apply all</button>
+            <button type="button" class="quiet" id="demoScriptDiscardBtn">Discard</button>
           </div>
         </div>
         <div id="demoScriptDraftReviewList"></div>
       </div>
       <div class="row" style="margin:7px 0">
         <span class="status" id="demoPlanSummary" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">No plan loaded.</span>
-        <button class="quiet" id="demoScriptReviewBtn" disabled aria-expanded="false" aria-controls="demoScriptReview">Review script</button>
-        <button class="quiet" id="demoScriptCopyBtn" disabled>Copy script</button>
-        <button class="quiet" id="demoScriptUndoBtn" disabled data-demo-editor-base-disabled="true" style="width:36px" title="Undo the last applied narration suggestions" aria-label="Undo the last applied narration suggestions">&#8630;</button>
-        <button class="quiet" id="demoScriptRedoBtn" disabled data-demo-editor-base-disabled="true" style="width:36px" title="Redo narration suggestions" aria-label="Redo narration suggestions">&#8631;</button>
-        <button class="quiet" id="demoPacingFitBtn" disabled title="Increase result holds to fit the estimated spoken narration time.">Fit pacing to narration</button>
-        <button class="quiet" id="demoRepairBtn" hidden title="Ask the planner for a new safe sequence using the current AlloFlow state.">Repair plan from current state</button>
-        <button class="quiet" id="demoContinueBtn" hidden title="Load only the unfinished steps and check them again before recording a separate continuation take.">Continue unfinished steps</button>
-        <button class="quiet" id="demoContinuationDismissBtn" hidden title="Forget the saved unfinished sequence without changing the current on-screen plan.">Dismiss saved continuation</button>
-        <button class="quiet" id="demoPlanResetBtn" hidden>Reset step order</button>
-        <button class="quiet" id="demoDraftClearBtn" hidden>Forget saved draft</button>
+        <button type="button" class="quiet" id="demoScriptReviewBtn" disabled aria-expanded="false" aria-controls="demoScriptReview">Review script</button>
+        <button type="button" class="quiet" id="demoScriptCopyBtn" disabled>Copy script</button>
+        <button type="button" class="quiet" id="demoScriptUndoBtn" disabled data-demo-editor-base-disabled="true" style="width:36px" title="Undo the last applied narration suggestions" aria-label="Undo the last applied narration suggestions">&#8630;</button>
+        <button type="button" class="quiet" id="demoScriptRedoBtn" disabled data-demo-editor-base-disabled="true" style="width:36px" title="Redo narration suggestions" aria-label="Redo narration suggestions">&#8631;</button>
+        <button type="button" class="quiet" id="demoPacingFitBtn" disabled title="Increase result holds to fit the estimated spoken narration time.">Fit pacing to narration</button>
+        <button type="button" class="quiet" id="demoRepairBtn" hidden title="Ask the planner for a new safe sequence using the current AlloFlow state.">Repair plan from current state</button>
+        <button type="button" class="quiet" id="demoContinueBtn" hidden title="Load only the unfinished steps and check them again before recording a separate continuation take.">Continue unfinished steps</button>
+        <button type="button" class="quiet" id="demoContinuationDismissBtn" hidden title="Forget the saved unfinished sequence without changing the current on-screen plan.">Dismiss saved continuation</button>
+        <button type="button" class="quiet" id="demoPlanResetBtn" hidden>Reset step order</button>
+        <button type="button" class="quiet" id="demoDraftClearBtn" hidden>Forget saved draft</button>
       </div>
       <div class="status" id="demoPacingStatus" role="status" aria-live="polite">Pacing will be checked after a plan is loaded.</div>
       <div id="demoScriptReview" hidden style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px">
@@ -542,9 +543,9 @@
         <div id="demoJunctureTitle" style="font-weight:800">⏸ Demo paused — a step needs your call</div>
         <div class="status" id="demoJunctureReason" style="margin-top:6px"></div>
         <div class="row" style="margin-top:8px">
-          <button class="action" id="demoJunctureRetryBtn">↻ Retry this step</button>
-          <button class="quiet" id="demoJunctureSkipBtn">⤼ Skip it and continue</button>
-          <button class="danger" id="demoJunctureStopBtn">🛑 Stop the demo</button>
+          <button type="button" class="action" id="demoJunctureRetryBtn">↻ Retry this step</button>
+          <button type="button" class="quiet" id="demoJunctureSkipBtn">⤼ Skip it and continue</button>
+          <button type="button" class="danger" id="demoJunctureStopBtn">🛑 Stop the demo</button>
         </div>
         <div class="status" style="margin-top:6px">The recording is paused, so this pause will not appear in the video. If you do nothing, the demo stops on its own in about 4 minutes.</div>
       </div>
@@ -553,7 +554,7 @@
         <div class="status" id="demoObjectiveStatus" style="margin-top:6px"></div>
         <ul id="demoObjectiveMissing" style="margin:6px 0 0 18px;padding:0"></ul>
         <div class="row" style="margin-top:8px">
-          <button class="action" id="demoObjectivePlanBtn" hidden>✨ Plan the remaining work</button>
+          <button type="button" class="action" id="demoObjectivePlanBtn" hidden>✨ Plan the remaining work</button>
         </div>
       </div>
       <div class="status" id="demoStatus" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -570,12 +571,12 @@
       <p class="status" style="margin-top:8px">This coach is for the take you are making here: capture with Start recording, or use <strong>Watch without recording</strong> (nothing is saved) first, then tell the coach your goal and it suggests the next step with a highlight drawn on the preview. To be walked through a website you are not recording, IT Coach does that on its own, with no recorder attached: say "coach me through another website". The coach can only <strong>advise — you do the clicking</strong>; it cannot touch the other page, and highlight positions are AI estimates. Each suggestion sends ONE downscaled frame of the captured surface to Gemini.</p>
       <label class="status" style="display:block;margin:6px 0"><input type="checkbox" id="coachPrivacyAck"> I checked that the captured surface shows no student-identifying information</label>
       <div class="row" style="margin-top:6px">
-        <button class="quiet" id="coachWatchBtn">👁 Watch without recording</button>
-        <button class="quiet" id="coachPipBtn" title="Floating always-on-top mirror of the coached screen (Chromium only)">🪟 Float on top</button>
+        <button type="button" class="quiet" id="coachWatchBtn">👁 Watch without recording</button>
+        <button type="button" class="quiet" id="coachPipBtn" title="Floating always-on-top mirror of the coached screen (Chromium only)">🪟 Float on top</button>
       </div>
       <div class="row" style="margin-top:6px">
         <input type="text" id="coachGoal" maxlength="300" placeholder="What are you trying to do? e.g. export grades as a CSV" aria-label="Screen Coach goal" style="flex-grow:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px">
-        <button class="action" id="coachSuggestBtn">💡 Suggest next step</button>
+        <button type="button" class="action" id="coachSuggestBtn">💡 Suggest next step</button>
         <label><input type="checkbox" id="coachAutoChk"> Auto every 12s</label>
         <label><input type="checkbox" id="coachSpeakChk" checked> Speak guidance</label>
       </div>
@@ -590,9 +591,9 @@
       <div class="caption-preview caption-style-clean-card" id="liveCap" hidden><span id="liveCapText"></span></div>
     </div>
     <div class="recbar">
-      <button class="action" id="startBtn">⏺ Start recording</button>
-      <button class="quiet" id="pauseBtn" hidden>⏸ Pause</button>
-      <button class="danger" id="stopBtn" hidden>⏹ Stop</button>
+      <button type="button" class="action" id="startBtn">⏺ Start recording</button>
+      <button type="button" class="quiet" id="pauseBtn" hidden>⏸ Pause</button>
+      <button type="button" class="danger" id="stopBtn" hidden>⏹ Stop</button>
       <span id="recIndicator" hidden><span class="recdot"></span></span>
       <span class="meter" id="timeMeter" hidden>0:00</span>
       <span class="meter" id="sizeMeter" hidden style="color:var(--dim)"></span>
@@ -605,7 +606,7 @@
     <div class="studio-empty" id="studioEmptyEdit" hidden>
       <h2>Add a video to start editing</h2>
       <p>Record a new video or import an existing file. Each recording or imported video appears as a “take” in the editor.</p>
-      <div class="row"><button class="action" data-studio-start>Set up recording</button><button class="quiet" data-studio-import>Import video / project</button></div>
+      <div class="row"><button type="button" class="action" data-studio-start>Set up recording</button><button type="button" class="quiet" data-studio-import>Import video / project</button></div>
     </div>
     <div id="editImportSummaryBox" class="restore-summary import-summary-box" hidden aria-live="polite" aria-label="Project restore summary"></div>
     <div class="card edit-focus-card">
@@ -625,8 +626,8 @@
           <option value="family">Family/share version</option>
         </select>
         <label><input type="checkbox" id="editorShowAll"> Show all</label>
-        <button class="action" id="demoContinueEditBtn" hidden title="Load the unfinished steps in Record and check them again before recording a separate continuation take.">Continue unfinished steps</button>
-        <button class="quiet" id="demoContinuationDismissEditBtn" hidden title="Forget the saved unfinished sequence without changing the current on-screen plan.">Dismiss saved continuation</button>
+        <button type="button" class="action" id="demoContinueEditBtn" hidden title="Load the unfinished steps in Record and check them again before recording a separate continuation take.">Continue unfinished steps</button>
+        <button type="button" class="quiet" id="demoContinuationDismissEditBtn" hidden title="Forget the saved unfinished sequence without changing the current on-screen plan.">Dismiss saved continuation</button>
       </div>
     </div>
     <div class="grid2">
@@ -653,9 +654,9 @@
           <canvas id="waveCanvas" style="width:100%;height:84px;display:block;background:#0b1220;border-radius:8px;cursor:pointer" height="84" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Audio timeline — click or use arrow keys to move the playhead; Home and End jump to the beginning and end"></canvas>
           <div class="status" id="waveStatus" role="status" aria-live="polite" aria-atomic="true">Silences you add show red, zooms indigo, captions amber. Click anywhere to jump. Shortcuts: Space play/pause · I / O trim start/end to playhead · C caption at playhead · [ and ] previous/next edit.</div>
           <div class="row edit-nav">
-            <button class="quiet" id="prevEditBtn">Previous edit</button>
-            <button class="quiet" id="selectActiveEditBtn">Select active edit</button>
-            <button class="quiet" id="nextEditBtn">Next edit</button>
+            <button type="button" class="quiet" id="prevEditBtn">Previous edit</button>
+            <button type="button" class="quiet" id="selectActiveEditBtn">Select active edit</button>
+            <button type="button" class="quiet" id="nextEditBtn">Next edit</button>
             <span class="status" id="editNavStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">No edit selected yet.</span>
           </div>
           <div id="timelineLaneSummary" class="timeline-lanes" aria-label="Timeline lanes"></div>
@@ -664,10 +665,10 @@
           <h2>Scene builder</h2>
           <div class="status" id="sceneStatus" role="status" aria-live="polite" aria-atomic="true">Build a short sequence from selected takes, section cards, and pause cards. Teaching inserts still belong inside each take.</div>
           <div class="scene-builder-toolbar">
-            <button class="quiet" id="sceneAddTakeBtn">Add selected take</button>
-            <button class="quiet" id="sceneAddAllBtn">Add all takes</button>
-            <button class="quiet" id="sceneAddTitleBtn">Add section card</button>
-            <button class="quiet" id="sceneAddPauseBtn">Add pause card</button>
+            <button type="button" class="quiet" id="sceneAddTakeBtn">Add selected take</button>
+            <button type="button" class="quiet" id="sceneAddAllBtn">Add all takes</button>
+            <button type="button" class="quiet" id="sceneAddTitleBtn">Add section card</button>
+            <button type="button" class="quiet" id="sceneAddPauseBtn">Add pause card</button>
             <label for="sceneDefaultTransition">Transition</label>
             <select id="sceneDefaultTransition" aria-label="Default scene transition">
               <option value="cut">Cut</option>
@@ -675,15 +676,15 @@
               <option value="black">Fade through black</option>
               <option value="white">Dip through white</option>
             </select>
-            <button class="quiet" id="sceneApplyTransitionBtn">Apply transition</button>
-            <button class="action" id="sceneExportBtn" style="background:#0f766e">Prepare scene export</button>
+            <button type="button" class="quiet" id="sceneApplyTransitionBtn">Apply transition</button>
+            <button type="button" class="action" id="sceneExportBtn" style="background:#0f766e">Prepare scene export</button>
             <button class="quiet" id="sceneExportCancelBtn" type="button" hidden>Cancel scene export</button>
-            <button class="quiet" id="sceneDownloadPlanBtn">Download plan</button>
-            <button class="quiet" id="sceneLoadPlanBtn">Load plan...</button>
+            <button type="button" class="quiet" id="sceneDownloadPlanBtn">Download plan</button>
+            <button type="button" class="quiet" id="sceneLoadPlanBtn">Load plan...</button>
             <input type="file" id="scenePlanInput" accept=".json,application/json" hidden>
-            <button class="quiet" id="scenePreviewBtn">Preview scene</button>
-            <button class="quiet" id="sceneStopPreviewBtn" hidden>Stop preview</button>
-            <button class="quiet" id="sceneClearBtn">Clear</button>
+            <button type="button" class="quiet" id="scenePreviewBtn">Preview scene</button>
+            <button type="button" class="quiet" id="sceneStopPreviewBtn" hidden>Stop preview</button>
+            <button type="button" class="quiet" id="sceneClearBtn">Clear</button>
           </div>
           <div class="scene-builder-toolbar">
             <label for="sceneTemplateSelect">Template</label>
@@ -693,8 +694,8 @@
               <option value="reflect">Watch and reflect</option>
               <option value="family_update">Family update</option>
             </select>
-            <button class="quiet" id="sceneApplyTemplateBtn">Add template</button>
-            <button class="quiet" id="sceneUseBundledPlanBtn">Use bundled plan</button>
+            <button type="button" class="quiet" id="sceneApplyTemplateBtn">Add template</button>
+            <button type="button" class="quiet" id="sceneUseBundledPlanBtn">Use bundled plan</button>
           </div>
           <div class="scene-builder-toolbar">
             <label for="sceneAudioMode">Audio</label>
@@ -731,20 +732,20 @@
             <input type="number" id="trimStart" aria-describedby="trimHelp" min="0" step="0.1" value="0">
             <label for="trimEnd">Cut from end (s)</label>
             <input type="number" id="trimEnd" aria-describedby="trimHelp" min="0" step="0.1" value="0">
-            <button class="quiet" id="previewTrimBtn" aria-pressed="false">▶ Preview kept range</button>
+            <button type="button" class="quiet" id="previewTrimBtn" aria-pressed="false">▶ Preview kept range</button>
           </div>
           <div class="row trim-actions">
-            <button class="quiet" id="trimAtStartBtn" title="Keep video from the current playhead onward">Start here</button>
-            <button class="quiet" id="trimAtEndBtn" title="Keep video up to the current playhead">End here</button>
-            <button class="quiet" id="trimResetBtn">Reset trim</button>
+            <button type="button" class="quiet" id="trimAtStartBtn" title="Keep video from the current playhead onward">Start here</button>
+            <button type="button" class="quiet" id="trimAtEndBtn" title="Keep video up to the current playhead">End here</button>
+            <button type="button" class="quiet" id="trimResetBtn">Reset trim</button>
           </div>
           <div class="status" id="trimStatus" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
         <div class="card" style="margin-top:12px">
           <h2>Zoom &amp; spotlight</h2>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="addZoomBtn">🔍 Add zoom at playhead</button>
-            <button class="quiet" id="addSpotlightBtn">Add focus spotlight</button>
+            <button type="button" class="quiet" id="addZoomBtn">🔍 Add zoom at playhead</button>
+            <button type="button" class="quiet" id="addSpotlightBtn">Add focus spotlight</button>
             <span class="status" id="zoomHint" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Then click the spot in the video above to aim the zoom. Renders with a smooth ease on export.</span>
           </div>
           <div id="zoomList"></div>
@@ -752,21 +753,21 @@
         <div class="card" style="margin-top:12px">
           <h2>Teaching inserts &amp; visual flourish</h2>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="addSectionCardBtn">Title card</button>
-            <button class="quiet" id="addPausePromptBtn">Pause prompt</button>
-            <button class="quiet" id="addCalloutBtn">Callout</button>
-            <button class="quiet" id="addStickerBtn">Animated sticker</button>
-            <button class="quiet" id="aiInsertsBtn" title="Sends transcript text, not video bytes, to Gemini for editable insert suggestions.">Gemini suggestions</button>
-            <button class="quiet" id="lessonAssistBtn" title="Samples frames plus captions so Gemini can suggest chapters, pause prompts, callouts, zooms, and visual prompts.">Lesson assistant</button>
-            <button class="quiet" id="addImageOverlayBtn">Image overlay...</button>
+            <button type="button" class="quiet" id="addSectionCardBtn">Title card</button>
+            <button type="button" class="quiet" id="addPausePromptBtn">Pause prompt</button>
+            <button type="button" class="quiet" id="addCalloutBtn">Callout</button>
+            <button type="button" class="quiet" id="addStickerBtn">Animated sticker</button>
+            <button type="button" class="quiet" id="aiInsertsBtn" title="Sends transcript text, not video bytes, to Gemini for editable insert suggestions.">Gemini suggestions</button>
+            <button type="button" class="quiet" id="lessonAssistBtn" title="Samples frames plus captions so Gemini can suggest chapters, pause prompts, callouts, zooms, and visual prompts.">Lesson assistant</button>
+            <button type="button" class="quiet" id="addImageOverlayBtn">Image overlay...</button>
             <input type="file" id="imageOverlayInput" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" hidden>
           </div>
           <div class="row" style="margin-bottom:8px">
             <input type="text" id="visualPromptInput" aria-label="Visual card image prompt" placeholder="Imagen card prompt, e.g. simple fraction wall diagram" style="min-width:240px;flex:1">
-            <button class="quiet" id="genVisualCardBtn">Generate visual card</button>
-            <button class="quiet" id="frameVisualCardBtn" title="Uses the current video frame as the source for a cleaner still visual card.">From current frame</button>
-            <button class="quiet" id="downloadFrameBtn" title="Downloads the exact current video frame as a PNG still image.">Download frame PNG</button>
-            <button class="quiet" id="frameOverlayBtn" title="Places the exact current video frame back into the video as a timed image overlay.">Use frame as overlay</button>
+            <button type="button" class="quiet" id="genVisualCardBtn">Generate visual card</button>
+            <button type="button" class="quiet" id="frameVisualCardBtn" title="Uses the current video frame as the source for a cleaner still visual card.">From current frame</button>
+            <button type="button" class="quiet" id="downloadFrameBtn" title="Downloads the exact current video frame as a PNG still image.">Download frame PNG</button>
+            <button type="button" class="quiet" id="frameOverlayBtn" title="Places the exact current video frame back into the video as a timed image overlay.">Use frame as overlay</button>
           </div>
           <div class="row" style="margin-bottom:8px">
             <input type="search" id="resourceCueSearch" aria-label="Search resource pack history" placeholder="Search resource pack history..." style="min-width:220px;flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px">
@@ -777,7 +778,7 @@
               <option value="question">Questions</option>
               <option value="section">Sections</option>
             </select>
-            <button class="quiet" id="refreshResourceCuesBtn">Refresh pack cues</button>
+            <button type="button" class="quiet" id="refreshResourceCuesBtn">Refresh pack cues</button>
           </div>
           <label class="status" style="margin-top:0"><input type="checkbox" id="insertsPrivacyAck"> AI can receive sampled video frames (Lesson assistant sends a contact sheet; From current frame sends one frame) — I checked that no student faces or records are visible</label>
           <div class="status" id="insertStatus" role="status" aria-live="polite" aria-atomic="true">Inserts render into the exported video as editable overlays. Use them for section breaks, pause-and-think moments, labels, and tiny GIF-style emphasis.</div>
@@ -801,16 +802,16 @@
               <option value="music_under">Music under speech</option>
               <option value="voiceover_replace">Voiceover replaces original</option>
             </select>
-            <button class="quiet" id="applyAudioPolishBtn">Apply preset</button>
+            <button type="button" class="quiet" id="applyAudioPolishBtn">Apply preset</button>
             <span class="status" id="audioPolishStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Local mix presets adjust levels, fades, and ducking.</span>
           </div>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="addMuteBtn">🤫 Silence from playhead</button>
+            <button type="button" class="quiet" id="addMuteBtn">🤫 Silence from playhead</button>
             <span class="status" style="margin-top:0">Silences a stretch without cutting the video — a name said aloud, a cough, an interruption. The preview honors it; export makes it permanent. Above 100% can distort.</span>
           </div>
           <div id="muteList"></div>
           <div class="row" style="margin:12px 0 8px">
-            <button class="quiet" id="addMusicBtn">Add background music...</button>
+            <button type="button" class="quiet" id="addMusicBtn">Add background music...</button>
             <input type="file" id="musicFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.webm" hidden>
             <span class="status" id="musicStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Optional music bed exports with fade and speech ducking.</span>
           </div>
@@ -833,8 +834,8 @@
               <option value="Freesound">Freesound</option>
               <option value="Pixabay">Pixabay</option>
             </select>
-            <button class="quiet" id="mediaFinderSearchBtn">Search source</button>
-            <button class="quiet" id="mediaFinderUseBtn">Use as credit draft</button>
+            <button type="button" class="quiet" id="mediaFinderSearchBtn">Search source</button>
+            <button type="button" class="quiet" id="mediaFinderUseBtn">Use as credit draft</button>
           </div>
           <div id="mediaFinderTargets" class="finish-guide" style="margin-bottom:8px"></div>
           <div class="row" style="margin-bottom:8px">
@@ -869,10 +870,10 @@
               <option value="reference visual">Reference visual</option>
             </select>
             <label><input type="checkbox" id="mediaCreditModified"> Modified</label>
-            <button class="quiet" id="mediaCreditAddBtn">Add credit</button>
-            <button class="quiet" id="mediaCreditCopyBtn">Copy credits</button>
-            <button class="quiet" id="mediaCreditCardBtn">Add credits card</button>
-            <button class="quiet" id="mediaCreditDownloadBtn">Download credits</button>
+            <button type="button" class="quiet" id="mediaCreditAddBtn">Add credit</button>
+            <button type="button" class="quiet" id="mediaCreditCopyBtn">Copy credits</button>
+            <button type="button" class="quiet" id="mediaCreditCardBtn">Add credits card</button>
+            <button type="button" class="quiet" id="mediaCreditDownloadBtn">Download credits</button>
           </div>
           <div class="status" id="mediaCreditStatus" role="status" aria-live="polite" aria-atomic="true">Use CC0, public domain, or CC BY where possible. Custom or noncommercial licenses are kept for review and are not treated as open-source assets.</div>
           <div id="mediaCreditList" style="margin-top:8px"></div>
@@ -880,10 +881,10 @@
         <div class="card" style="margin-top:12px">
           <h2>Narration &amp; sound clips</h2>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="narrateBtn">🎙 Record narration over the video</button>
+            <button type="button" class="quiet" id="narrateBtn">🎙 Record narration over the video</button>
             <button class="quiet" id="narrCancelBtn" type="button" hidden>Cancel recording</button>
             <span class="status" id="narrInfo" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0"></span>
-            <button class="danger" id="narrDelBtn" hidden>✕ Remove narration</button>
+            <button type="button" class="danger" id="narrDelBtn" hidden>✕ Remove narration</button>
           </div>
           <div class="row" style="margin-bottom:8px">
             <div class="status" id="narrationStatus" role="status" aria-live="polite" style="flex-basis:100%">Records from the beginning at normal speed with the preview silent. Stop saves your narration; Cancel keeps the previous recording.</div>
@@ -892,15 +893,15 @@
             <span class="status" id="narrVolLabel" style="margin-top:0">100%</span>
           </div>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="addClipFileBtn">📎 Add sound clip at playhead…</button>
+            <button type="button" class="quiet" id="addClipFileBtn">📎 Add sound clip at playhead…</button>
             <input type="file" id="clipFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.webm" hidden>
-            <button class="quiet" id="recClipBtn">🎙 Record clip at playhead</button>
+            <button type="button" class="quiet" id="recClipBtn">🎙 Record clip at playhead</button>
           </div>
           <div id="clipList"></div>
           <div class="status" id="clipPreviewStatus" role="status" aria-live="polite"></div>
           <div class="row" style="margin:8px 0">
-            <button class="quiet" id="demoNarrCancelEditBtn" hidden>Cancel automatic narration</button>
-            <button class="quiet" id="demoNarrRetryEditBtn" hidden>Retry failed narration lines</button>
+            <button type="button" class="quiet" id="demoNarrCancelEditBtn" hidden>Cancel automatic narration</button>
+            <button type="button" class="quiet" id="demoNarrRetryEditBtn" hidden>Retry failed narration lines</button>
           </div>
           <details id="scriptStudioPanel" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0">
             <summary style="cursor:pointer;font-weight:700">Script Studio</summary>
@@ -926,13 +927,13 @@
                 <option value="adult">Adult / professional</option>
                 <option value="family">Students and families</option>
               </select>
-              <button class="action" id="scriptStudioGenerateBtn">Generate script</button>
-              <button class="quiet" id="scriptStudioPrepareBtn">Prepare as written</button>
+              <button type="button" class="action" id="scriptStudioGenerateBtn">Generate script</button>
+              <button type="button" class="quiet" id="scriptStudioPrepareBtn">Prepare as written</button>
             </div>
             <div class="status" id="scriptStudioStatus" role="status" aria-live="polite">Text-only generation can use the brief and current captions; no video frames or audio are sent.</div>
           </details>
           <div class="row" style="margin:10px 0 8px">
-            <button class="quiet" id="aiNarrateBtn" title="Gemini reads a contact sheet of sampled frames plus your captions — never the raw video — and drafts a narration script you edit before anything is added.">🤖 AI narration (no mic needed)</button>
+            <button type="button" class="quiet" id="aiNarrateBtn" title="Gemini reads a contact sheet of sampled frames plus your captions — never the raw video — and drafts a narration script you edit before anything is added.">🤖 AI narration (no mic needed)</button>
             <select id="ttsVoice" aria-label="Spoken narration voice" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px">
               <option value="Puck">Voice: Puck (bright)</option>
               <option value="Kore">Voice: Kore (firm)</option>
@@ -944,23 +945,23 @@
           <label class="status" style="margin-top:0"><input type="checkbox" id="narratePrivacyAck"> AI can receive sampled video frames (one contact sheet, never the raw video) — I checked that no student faces or records are visible</label>
           <div class="status" id="aiNarrStatus" role="status" aria-live="polite" aria-atomic="true"></div>
           <div id="demoQualityCard" hidden style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px" aria-live="polite">
-            <div class="row" style="justify-content:space-between"><strong>Demo quality report</strong><button class="quiet" id="demoQualityRerunBtn">Run checks again</button></div>
+            <div class="row" style="justify-content:space-between"><strong>Demo quality report</strong><button type="button" class="quiet" id="demoQualityRerunBtn">Run checks again</button></div>
 
             <div class="status" id="demoQualityStatus" role="status" aria-live="polite" aria-atomic="true"></div>
             <div id="demoQualityList" class="scene-readiness"></div>
           </div>
           <div id="demoRunReportCard" hidden style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px" aria-live="polite">
-            <div class="row" style="justify-content:space-between"><strong>Demo execution report</strong><span class="row" style="margin:0"><button class="action" id="demoRunReportResumeBtn" hidden>Resume unfinished demo</button><button class="quiet" id="demoRunReportCopyBtn">Copy summary</button><button class="quiet" id="demoRunReportDownloadBtn">Download report</button></span></div>
+            <div class="row" style="justify-content:space-between"><strong>Demo execution report</strong><span class="row" style="margin:0"><button type="button" class="action" id="demoRunReportResumeBtn" hidden>Resume unfinished demo</button><button type="button" class="quiet" id="demoRunReportCopyBtn">Copy summary</button><button type="button" class="quiet" id="demoRunReportDownloadBtn">Download report</button></span></div>
             <div class="status" id="demoRunReportStatus" role="status" aria-live="polite" aria-atomic="true"></div>
             <div id="demoRunReportList" class="scene-readiness"></div>
           </div>
           <div id="aiNarrList" style="margin-top:8px"></div>
           <div class="row" id="aiNarrActions" hidden style="margin-top:8px">
-            <button class="action" id="narrAsTtsBtn" style="background:#047857">🔊 Generate spoken narration</button>
-            <button class="quiet" id="narrAsCapsBtn">Add as captions</button>
-            <button class="quiet" id="narrAddLineBtn">Add line at playhead</button>
-            <button class="quiet" id="narrRedistributeBtn">Redistribute timing</button>
-            <button class="quiet" id="narrDismissBtn">Dismiss</button>
+            <button type="button" class="action" id="narrAsTtsBtn" style="background:#047857">🔊 Generate spoken narration</button>
+            <button type="button" class="quiet" id="narrAsCapsBtn">Add as captions</button>
+            <button type="button" class="quiet" id="narrAddLineBtn">Add line at playhead</button>
+            <button type="button" class="quiet" id="narrRedistributeBtn">Redistribute timing</button>
+            <button type="button" class="quiet" id="narrDismissBtn">Dismiss</button>
           </div>
           <p class="status">Narration records from your mic while the video plays silently, lined up from 0:00 — press the button again to stop. Or let AI draft it: review and edit the script, then generate spoken audio (each line becomes a sound clip at its timestamp) and/or add it as captions. To REPLACE the original sound, also tick “Remove original audio” above. Everything mixes together permanently on export.</p>
         </div>
@@ -969,7 +970,7 @@
           <label for="visualNotes" style="display:block;margin-bottom:6px">Gist, source notes, or accuracy anchors</label>
           <textarea id="visualNotes" rows="4" placeholder="Optional: what this video shows, key names to use, source facts to verify against, or what learners should notice." style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical"></textarea>
           <div class="row" style="margin:8px 0">
-            <button class="quiet" id="visualDescribeBtn" title="Samples timestamped frames into one contact sheet and asks Gemini Vision for editable visual-description segments.">Describe sampled frames</button>
+            <button type="button" class="quiet" id="visualDescribeBtn" title="Samples timestamped frames into one contact sheet and asks Gemini Vision for editable visual-description segments.">Describe sampled frames</button>
             <label for="visualFrameCount">Frames</label>
             <select id="visualFrameCount" aria-label="Number of frames to sample for visual description" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px">
               <option value="8">8</option>
@@ -981,10 +982,10 @@
           <div class="status" id="visualStatus" role="status" aria-live="polite" aria-atomic="true">Use this for silent footage, demonstrations, nature-documentary style narration, or visual accessibility. It describes what is visible; spoken captions stay in the Captions panel.</div>
           <div id="visualList" style="margin-top:8px"></div>
           <div class="row" id="visualActions" hidden style="margin-top:8px">
-            <button class="action" id="visualAsNarrBtn" style="background:#0f766e">Use approved as narration script</button>
-            <button class="quiet" id="visualAsCapsBtn">Add approved as description cues</button>
-            <button class="quiet" id="visualDownloadBtn">Download descriptions</button>
-            <button class="quiet" id="visualDismissBtn">Dismiss</button>
+            <button type="button" class="action" id="visualAsNarrBtn" style="background:#0f766e">Use approved as narration script</button>
+            <button type="button" class="quiet" id="visualAsCapsBtn">Add approved as description cues</button>
+            <button type="button" class="quiet" id="visualDownloadBtn">Download descriptions</button>
+            <button type="button" class="quiet" id="visualDismissBtn">Dismiss</button>
           </div>
           <p class="status">Each AI line starts unchecked. Mark only the descriptions you approve. Labels show whether a line is observed, inferred, source-supported, or needs review.</p>
         </div>
@@ -1025,14 +1026,14 @@
           </div>
           <div class="status" id="captionHistoryStatus" role="status" aria-live="polite">Undo/redo covers the last 30 caption changes for this take while Studio stays open.</div>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="addCueBtn">＋ Add caption at playhead</button>
-            <button class="quiet" id="importCapBtn">📄 Import captions (.vtt / .srt)</button>
+            <button type="button" class="quiet" id="addCueBtn">＋ Add caption at playhead</button>
+            <button type="button" class="quiet" id="importCapBtn">📄 Import captions (.vtt / .srt)</button>
             <input type="file" id="importCapInput" accept=".vtt,.srt,text/vtt" hidden>
-            <button class="quiet" id="cleanCaptionBtn">Clean captions</button>
+            <button type="button" class="quiet" id="cleanCaptionBtn">Clean captions</button>
             <span class="status" id="cueCount" role="status" aria-live="polite" aria-atomic="true"></span>
           </div>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="autoCapBtn">🤖 Auto-caption (local AI)</button>
+            <button type="button" class="quiet" id="autoCapBtn">🤖 Auto-caption (local AI)</button>
             <button class="quiet" id="autoCapCancelBtn" type="button" hidden>Cancel auto-caption</button>
             <select id="whisperModel" aria-label="Captioning model" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px">
               <option value="Xenova/whisper-tiny.en">English — fast (~40 MB)</option>
@@ -1066,24 +1067,24 @@
           <div class="row" style="margin-bottom:8px">
             <label for="transcriptSearch">Search transcript</label>
             <input type="text" id="transcriptSearch" placeholder="word, phrase, or possible name" style="min-width:220px;flex:1">
-            <button class="quiet" id="flagPrivacyBtn">Flag possible private details</button>
-            <button class="quiet" id="transcriptSelectMatchesBtn">Select matches</button>
-            <button class="quiet" id="mergeCuesBtn">Merge tight caption splits</button>
-            <button class="quiet" id="downloadTranscriptBtn">Download transcript (.txt)</button>
-            <button class="quiet" id="importWordTimingsBtn">Import word timings (.json)</button>
+            <button type="button" class="quiet" id="flagPrivacyBtn">Flag possible private details</button>
+            <button type="button" class="quiet" id="transcriptSelectMatchesBtn">Select matches</button>
+            <button type="button" class="quiet" id="mergeCuesBtn">Merge tight caption splits</button>
+            <button type="button" class="quiet" id="downloadTranscriptBtn">Download transcript (.txt)</button>
+            <button type="button" class="quiet" id="importWordTimingsBtn">Import word timings (.json)</button>
             <input type="file" id="importWordTimingsInput" accept=".json,application/json" hidden>
-            <button class="quiet" id="downloadWordTimingsBtn">Download word timings (.json)</button>
-            <button class="quiet" id="sendTranscriptBtn">Send transcript to AlloFlow</button>
+            <button type="button" class="quiet" id="downloadWordTimingsBtn">Download word timings (.json)</button>
+            <button type="button" class="quiet" id="sendTranscriptBtn">Send transcript to AlloFlow</button>
           </div>
           <div class="row" style="margin-bottom:8px">
             <span class="status" id="transcriptEditStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Select transcript lines to edit by text.</span>
-            <button class="quiet" id="transcriptMuteBtn">Silence selected audio</button>
-            <button class="quiet" id="transcriptTrimBeforeBtn">Trim before selection</button>
-            <button class="quiet" id="transcriptTrimAfterBtn">Trim after selection</button>
-            <button class="quiet" id="transcriptClipBtn">Clip from selection</button>
-            <button class="quiet" id="transcriptChapterBtn">Chapter from selection</button>
-            <button class="quiet" id="transcriptClearBtn">Clear selection</button>
-            <button class="quiet" id="transcriptCopyPlanBtn">Copy edit plan</button>
+            <button type="button" class="quiet" id="transcriptMuteBtn">Silence selected audio</button>
+            <button type="button" class="quiet" id="transcriptTrimBeforeBtn">Trim before selection</button>
+            <button type="button" class="quiet" id="transcriptTrimAfterBtn">Trim after selection</button>
+            <button type="button" class="quiet" id="transcriptClipBtn">Clip from selection</button>
+            <button type="button" class="quiet" id="transcriptChapterBtn">Chapter from selection</button>
+            <button type="button" class="quiet" id="transcriptClearBtn">Clear selection</button>
+            <button type="button" class="quiet" id="transcriptCopyPlanBtn">Copy edit plan</button>
           </div>
           <div class="status" id="transcriptStatus" role="status" aria-live="polite" aria-atomic="true">Search captions, click a line to jump the video, or scan for possible names and private details before export.</div>
           <div id="transcriptDecisionPanel" class="transcript-decision-panel">
@@ -1096,21 +1097,21 @@
             <div class="status" id="wordRippleStatus" role="status" aria-live="polite" aria-atomic="true">Select transcript lines above, then choose words to remove from a ripple-cut scene.</div>
             <div id="wordRippleList" class="word-ripple-list"></div>
             <div class="row" style="margin-top:8px">
-              <button class="quiet" id="wordRippleFillersBtn">Select fillers</button>
-              <button class="quiet" id="wordRippleRepeatsBtn">Select repeats</button>
-              <button class="quiet" id="wordRippleCutBtn">Build ripple cut scene</button>
-              <button class="quiet" id="wordRippleClearBtn">Clear words</button>
+              <button type="button" class="quiet" id="wordRippleFillersBtn">Select fillers</button>
+              <button type="button" class="quiet" id="wordRippleRepeatsBtn">Select repeats</button>
+              <button type="button" class="quiet" id="wordRippleCutBtn">Build ripple cut scene</button>
+              <button type="button" class="quiet" id="wordRippleClearBtn">Clear words</button>
             </div>
           </div>
           <div id="wordCleanupPanel" class="word-ripple-panel">
             <strong>Global cleanup queue</strong>
             <div class="status" id="wordCleanupStatus" role="status" aria-live="polite" aria-atomic="true">Scan the whole transcript for filler words and quick repeats, then approve what should become one ripple-cut scene.</div>
             <div class="row" style="margin-top:8px">
-              <button class="quiet" id="wordCleanupScanBtn">Scan fillers/repeats</button>
-              <button class="quiet" id="wordCleanupApproveAllBtn">Approve all</button>
-              <button class="quiet" id="wordCleanupClearBtn">Clear queue</button>
-              <button class="quiet" id="wordCleanupMuteBtn">Add approved silences</button>
-              <button class="quiet" id="wordCleanupBuildBtn">Build cleanup scene</button>
+              <button type="button" class="quiet" id="wordCleanupScanBtn">Scan fillers/repeats</button>
+              <button type="button" class="quiet" id="wordCleanupApproveAllBtn">Approve all</button>
+              <button type="button" class="quiet" id="wordCleanupClearBtn">Clear queue</button>
+              <button type="button" class="quiet" id="wordCleanupMuteBtn">Add approved silences</button>
+              <button type="button" class="quiet" id="wordCleanupBuildBtn">Build cleanup scene</button>
             </div>
             <div id="wordCleanupList" class="transcript-decision-list"></div>
           </div>
@@ -1120,8 +1121,8 @@
         <div class="card" style="margin-top:12px">
           <h2>Lesson chapters</h2>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="buildChaptersBtn">Build from captions</button>
-            <button class="quiet" id="downloadChaptersBtn">Download chapters</button>
+            <button type="button" class="quiet" id="buildChaptersBtn">Build from captions</button>
+            <button type="button" class="quiet" id="downloadChaptersBtn">Download chapters</button>
             <span class="status" id="chapterStatus" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Chapters help students scan a lesson and make the exported transcript easier to use.</span>
           </div>
           <div id="chapterList"></div>
@@ -1162,7 +1163,7 @@
               <option value="Aoede">Aoede</option>
               <option value="Leda">Leda</option>
             </select>
-            <button class="action" id="localizeBtn" style="background:#7c3aed">Create localized draft</button>
+            <button type="button" class="action" id="localizeBtn" style="background:#7c3aed">Create localized draft</button>
             <label class="status" style="margin-top:0"><input type="checkbox" id="localizePrivacyAck"> AI can receive this video's text metadata</label>
           </div>
           <label for="localizeGlossary" style="display:block;margin-bottom:6px">Glossary locks, speaker labels, names, or terms to preserve</label>
@@ -1171,20 +1172,20 @@
           <div class="status" id="localizeStatus" role="status" aria-live="polite" aria-atomic="true">Creates editable translated captions, chapters, overlays, visual descriptions, and an interpreter script. Nothing changes until you apply a draft.</div>
           <div id="localizeList" style="margin-top:8px"></div>
           <div class="row" id="localizeActions" hidden style="margin-top:8px">
-            <button class="action" id="localizeApplyCaptionsBtn" style="background:#0f766e">Apply translated captions</button>
-            <button class="quiet" id="localizeApplySupportsBtn">Apply translated supports</button>
-            <button class="quiet" id="localizeNarrationBtn">Generate interpreter audio</button>
-            <button class="quiet" id="localizeDownloadVttBtn">Download translated VTT</button>
-            <button class="quiet" id="localizeDownloadPacketBtn">Download localization packet</button>
-            <button class="quiet" id="localizeDismissBtn">Dismiss</button>
+            <button type="button" class="action" id="localizeApplyCaptionsBtn" style="background:#0f766e">Apply translated captions</button>
+            <button type="button" class="quiet" id="localizeApplySupportsBtn">Apply translated supports</button>
+            <button type="button" class="quiet" id="localizeNarrationBtn">Generate interpreter audio</button>
+            <button type="button" class="quiet" id="localizeDownloadVttBtn">Download translated VTT</button>
+            <button type="button" class="quiet" id="localizeDownloadPacketBtn">Download localization packet</button>
+            <button type="button" class="quiet" id="localizeDismissBtn">Dismiss</button>
           </div>
         </div>
         <div class="card" style="margin-top:12px">
           <h2>AI edit review</h2>
           <div class="row" style="margin-bottom:8px">
-            <button class="quiet" id="fillerScanBtn" title="Runs entirely on this computer using the same local engine as Auto-caption.">🔎 Find filler words (on-device)</button>
+            <button type="button" class="quiet" id="fillerScanBtn" title="Runs entirely on this computer using the same local engine as Auto-caption.">🔎 Find filler words (on-device)</button>
             <button class="quiet" id="fillerScanCancelBtn" type="button" hidden>Cancel filler scan</button>
-            <button class="quiet" id="aiSuggestBtn" title="Sends the transcript TEXT (never the video or audio) to Gemini through AlloFlow.">✨ Ask Gemini for suggestions</button>
+            <button type="button" class="quiet" id="aiSuggestBtn" title="Sends the transcript TEXT (never the video or audio) to Gemini through AlloFlow.">✨ Ask Gemini for suggestions</button>
           </div>
           <!-- The transcript is the same class of data Localize gates behind
                localizePrivacyAck, and a classroom transcript can name students
@@ -1194,8 +1195,8 @@
           <div class="status" id="aiReviewStatus" role="status" aria-live="polite" aria-atomic="true">Suggestions appear here as a checklist — nothing changes until you review them and press Apply.</div>
           <div id="suggestList" style="margin-top:8px"></div>
           <div class="row" id="suggestActions" hidden style="margin-top:8px">
-            <button class="action" id="applySuggestBtn">✅ Apply checked</button>
-            <button class="quiet" id="clearSuggestBtn">Dismiss all</button>
+            <button type="button" class="action" id="applySuggestBtn">✅ Apply checked</button>
+            <button type="button" class="quiet" id="clearSuggestBtn">Dismiss all</button>
           </div>
         </div>
       </div>
@@ -1207,7 +1208,7 @@
     <div class="studio-empty" id="studioEmptyExport" hidden>
       <h2>Add a video before exporting</h2>
       <p>Record a new video or import an existing file. Each recording or imported video appears as a “take” in the editor.</p>
-      <div class="row"><button class="action" data-studio-start>Set up recording</button><button class="quiet" data-studio-import>Import video / project</button></div>
+      <div class="row"><button type="button" class="action" data-studio-start>Set up recording</button><button type="button" class="quiet" data-studio-import>Import video / project</button></div>
     </div>
     <div class="card">
       <h2>Finish checklist</h2>
@@ -1216,8 +1217,8 @@
         <label><input type="checkbox" id="finishPrivacyReviewed"> Privacy scan reviewed</label>
         <label><input type="checkbox" id="finishAudioReviewed"> Audio preview checked</label>
         <label><input type="checkbox" id="finishLocalizationReviewed"> Localization reviewed</label>
-        <button class="action" id="finishNextBtn" style="background:#0f766e">Next fix</button>
-        <button class="quiet" id="refreshFinishChecklistBtn">Refresh</button>
+        <button type="button" class="action" id="finishNextBtn" style="background:#0f766e">Next fix</button>
+        <button type="button" class="quiet" id="refreshFinishChecklistBtn">Refresh</button>
       </div>
       <div class="status" id="finishChecklistStatus" role="status" aria-live="polite" aria-atomic="true">Select a take to see readiness checks before sharing.</div>
       <div id="finishChecklistList" style="margin-top:8px"></div>
@@ -1245,7 +1246,7 @@
           <option value="sub_plan">Sub-plan walkthrough</option>
           <option value="caption_only">Caption cleanup</option>
         </select>
-        <button class="quiet" id="applyTemplateBtn">Apply</button>
+        <button type="button" class="quiet" id="applyTemplateBtn">Apply</button>
       </div>
       <div class="row" style="margin-bottom:10px">
         <label for="exportPreset">Export preset</label>
@@ -1371,8 +1372,8 @@
         <span id="exportPlanDetail"></span>
       </div>
       <div class="row">
-        <button class="action" id="exportBtn">🎬 Prepare export</button>
-        <button class="quiet" id="exportCancelBtn" hidden>Cancel MP4 conversion</button>
+        <button type="button" class="action" id="exportBtn">🎬 Prepare export</button>
+        <button type="button" class="quiet" id="exportCancelBtn" hidden>Cancel MP4 conversion</button>
         <span class="status" id="exportStatus" role="status" aria-live="polite" aria-atomic="true"></span>
       </div>
       <progress id="exportProgress" max="100" value="0" hidden style="margin-top:10px"></progress>
@@ -1391,19 +1392,19 @@
       <p id="preparedFileSummary" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
       <p id="preparedFileHint" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="row" style="margin-bottom:10px">
-        <button class="action" id="preparedUpdateBtn" hidden>Prepare updated export</button>
-        <button class="quiet" id="preparedSourceBtn" hidden>Open prepared take</button>
+        <button type="button" class="action" id="preparedUpdateBtn" hidden>Prepare updated export</button>
+        <button type="button" class="quiet" id="preparedSourceBtn" hidden>Open prepared take</button>
       </div>
       <video id="resultVideo" controls playsinline style="width:100%;max-height:40vh;background:#000;border-radius:10px"></video>
       <div class="row" style="margin-top:10px">
-        <button class="action" id="downloadBtn">⬇ Download video</button>
-        <button class="quiet" id="downloadVttBtn" hidden>⬇ Download captions (.vtt)</button>
-        <button class="quiet" id="downloadTranscriptResultBtn">Download transcript</button>
-        <button class="quiet" id="downloadStudentPacketBtn">Student/family packet</button>
-        <button class="quiet" id="downloadAccessPacketBtn">Accessibility packet (.zip)</button>
-        <button class="quiet" id="downloadProjectResultBtn">Finished-video bundle (.allopack)</button>
+        <button type="button" class="action" id="downloadBtn">⬇ Download video</button>
+        <button type="button" class="quiet" id="downloadVttBtn" hidden>⬇ Download captions (.vtt)</button>
+        <button type="button" class="quiet" id="downloadTranscriptResultBtn">Download transcript</button>
+        <button type="button" class="quiet" id="downloadStudentPacketBtn">Student/family packet</button>
+        <button type="button" class="quiet" id="downloadAccessPacketBtn">Accessibility packet (.zip)</button>
+        <button type="button" class="quiet" id="downloadProjectResultBtn">Finished-video bundle (.allopack)</button>
         <button class="quiet" id="cancelProjectBundleResultBtn" type="button" hidden>Cancel bundle</button>
-        <button class="action" id="sendBtn" style="background:#047857">📤 Send to AlloFlow</button>
+        <button type="button" class="action" id="sendBtn" style="background:#047857">📤 Send to AlloFlow</button>
         <span class="status" id="resultStatus" role="status" aria-live="polite" aria-atomic="true"></span>
       </div>
       <div class="thumb-tools" id="thumbTools">
@@ -1425,8 +1426,8 @@
                 <option value="tutorial-step">tutorial step</option>
               </select>
             </label>
-            <button class="quiet" id="refreshThumbBtn">Refresh thumbnail</button>
-            <button class="quiet" id="downloadThumbBtn">Download thumbnail</button>
+            <button type="button" class="quiet" id="refreshThumbBtn">Refresh thumbnail</button>
+            <button type="button" class="quiet" id="downloadThumbBtn">Download thumbnail</button>
           </div>
           <div class="status" id="thumbStatus" role="status" aria-live="polite" aria-atomic="true">Choose a clear frame for LMS previews, family shares, and pack references.</div>
         </div>
@@ -6581,11 +6582,11 @@ function vsPcmToWav(pcmBytes, sampleRate) {
             var actions = document.createElement('div');
             actions.className = 'row';
             actions.style.justifyContent = 'flex-end';
-            var open = document.createElement('button'); open.className = 'quiet'; open.textContent = 'Open'; open.addEventListener('click', function () { openDraftRow(r); });
-            var save = document.createElement('button'); save.className = 'quiet'; save.textContent = 'Save .allopack'; save.setAttribute('data-project-bundle-save', 'true'); save.disabled = !!projectBundleInFlight; save.setAttribute('aria-disabled', projectBundleInFlight ? 'true' : 'false'); save.addEventListener('click', function () { downloadProjectFromBlob(r.blob, (r.exportSettings && r.exportSettings.titleInput) || r.name, r.duration, (r.captions || []).length ? vsBuildVtt(r.captions) : null, null, r.visualDescriptions || [], r.chapters || [], r.inserts || [], r.visualPrompts || [], r.musicBed || null, r.localizations || [], null, r.mediaCredits || [], r.transcriptEdits || [], r.transcriptWords || [], r.audio || null, true, r.narration || null, r.audioClips || [], r.demoRunReport || null, projectEditorStateForTake(r)); });
+            var open = document.createElement('button'); open.type = 'button'; open.className = 'quiet'; open.textContent = 'Open'; open.addEventListener('click', function () { openDraftRow(r); });
+            var save = document.createElement('button'); save.type = 'button'; save.className = 'quiet'; save.textContent = 'Save .allopack'; save.setAttribute('data-project-bundle-save', 'true'); save.disabled = !!projectBundleInFlight; save.setAttribute('aria-disabled', projectBundleInFlight ? 'true' : 'false'); save.addEventListener('click', function () { downloadProjectFromBlob(r.blob, (r.exportSettings && r.exportSettings.titleInput) || r.name, r.duration, (r.captions || []).length ? vsBuildVtt(r.captions) : null, null, r.visualDescriptions || [], r.chapters || [], r.inserts || [], r.visualPrompts || [], r.musicBed || null, r.localizations || [], null, r.mediaCredits || [], r.transcriptEdits || [], r.transcriptWords || [], r.audio || null, true, r.narration || null, r.audioClips || [], r.demoRunReport || null, projectEditorStateForTake(r)); });
             // Deleting a saved draft is permanent — the blob only lives in this
             // popup's IndexedDB — so confirm before destroying the teacher's work.
-            var del = document.createElement('button'); del.className = 'danger'; del.textContent = 'Delete'; del.addEventListener('click', function () {
+            var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'Delete'; del.addEventListener('click', function () {
               if (!confirm('Delete the saved draft "' + (r.name || 'Untitled take') + '" (' + fmtClock(r.duration || 0) + ')?\n\nThis cannot be undone.')) return;
               deleteDraft(r.id); refreshProjectShelfSoon();
             });
@@ -6923,11 +6924,13 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       persistInspectorEdit();
     };
     var jump = document.createElement('button');
+    jump.type = 'button';
     jump.className = 'quiet';
     jump.textContent = 'Jump';
     jump.addEventListener('click', function () { $('editVideo').currentTime = Math.max(0, selectedEditItem.kind === 'zoom' ? (obj.t || 0) : (obj.start || 0)); updateEditOverlayPreview(); drawWave(); });
     actions.appendChild(jump);
     var preview = document.createElement('button');
+    preview.type = 'button';
     preview.className = 'quiet';
     preview.textContent = 'Preview';
     preview.addEventListener('click', function () {
@@ -6950,6 +6953,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     });
     actions.appendChild(preview);
     var setHere = document.createElement('button');
+    setHere.type = 'button';
     setHere.className = 'quiet';
     setHere.textContent = 'Set start here';
     setHere.addEventListener('click', function () {
@@ -6965,6 +6969,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     actions.appendChild(setHere);
     if (selectedEditItem.kind === 'insert') {
       var endHere = document.createElement('button');
+      endHere.type = 'button';
       endHere.className = 'quiet';
       endHere.textContent = 'Set end here';
       endHere.addEventListener('click', function () {
@@ -6975,16 +6980,19 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       actions.appendChild(endHere);
     }
     var nudgeBack = document.createElement('button');
+    nudgeBack.type = 'button';
     nudgeBack.className = 'quiet';
     nudgeBack.textContent = '-0.5s';
     nudgeBack.addEventListener('click', function () { moveSelectedBy(-0.5); });
     actions.appendChild(nudgeBack);
     var nudgeForward = document.createElement('button');
+    nudgeForward.type = 'button';
     nudgeForward.className = 'quiet';
     nudgeForward.textContent = '+0.5s';
     nudgeForward.addEventListener('click', function () { moveSelectedBy(0.5); });
     actions.appendChild(nudgeForward);
     var duplicate = document.createElement('button');
+    duplicate.type = 'button';
     duplicate.className = 'quiet';
     duplicate.textContent = 'Duplicate';
     duplicate.addEventListener('click', function () {
@@ -7011,6 +7019,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     actions.appendChild(duplicate);
     if (selectedEditItem.kind === 'zoom' || obj.type === 'callout' || obj.type === 'sticker' || obj.type === 'image_overlay') {
       var aim = document.createElement('button');
+      aim.type = 'button';
       aim.className = 'quiet';
       aim.textContent = 'Aim on video';
       aim.addEventListener('click', function () {
@@ -7020,6 +7029,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       actions.appendChild(aim);
     }
     var del = document.createElement('button');
+    del.type = 'button';
     del.className = 'danger';
     del.textContent = 'Delete';
     del.addEventListener('click', function () {
@@ -7077,7 +7087,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       sel.setAttribute('aria-label', 'Zoom level for zoom ' + (idx + 1));
       sel.addEventListener('change', function () { z.scale = Number(sel.value); saveDraft(t); renderSelectedInspector(); drawWave(); updateEditOverlayPreview(); });
       zl.appendChild(sel); row.appendChild(zl);
-      var aim = document.createElement('button'); aim.className = 'quiet';
+      var aim = document.createElement('button'); aim.type = 'button'; aim.className = 'quiet';
       aim.textContent = z.id === aimingZoomId ? '🎯 Click the video…' : '🎯 Aim';
       aim.setAttribute('aria-label', 'Aim zoom ' + (idx + 1) + ' by clicking the video preview');
       aim.addEventListener('click', function (ev) { ev.stopPropagation(); selectEditItem('zoom', z.id); aimingZoomId = (aimingZoomId === z.id ? null : z.id); aimingInsertId = null; renderZooms(); renderTeachingInserts(); });
@@ -7085,7 +7095,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       var pos = document.createElement('span'); pos.className = 'status'; pos.style.marginTop = '0';
       pos.textContent = '@ ' + Math.round((z.x || 0.5) * 100) + '%, ' + Math.round((z.y || 0.5) * 100) + '%';
       row.appendChild(pos);
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = '✕';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = '✕';
       del.setAttribute('aria-label', 'Delete zoom ' + (idx + 1));
       del.addEventListener('click', function (ev) { ev.stopPropagation(); t.zooms.splice(t.zooms.indexOf(z), 1); if (aimingZoomId === z.id) aimingZoomId = null; if (selectedEditItem && selectedEditItem.kind === 'zoom' && selectedEditItem.id === z.id) selectedEditItem = null; saveDraft(t); renderZooms(); renderSelectedInspector(); updateEditOverlayPreview(); });
       row.appendChild(del);
@@ -7261,6 +7271,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       txt.setAttribute('aria-label', 'Visual prompt ' + (idx + 1));
       txt.addEventListener('change', function () { p.prompt = txt.value.replace(/[\r\n]+/g, ' ').trim(); saveDraft(t); });
       var use = document.createElement('button');
+      use.type = 'button';
       use.className = 'quiet'; use.textContent = 'Use';
       use.setAttribute('aria-label', 'Use visual prompt ' + (idx + 1));
       use.addEventListener('click', function () {
@@ -7269,6 +7280,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         setStatus($('insertStatus'), 'Prompt copied into the visual card box. Press Generate visual card when you are ready.', 'ok');
       });
       var del = document.createElement('button');
+      del.type = 'button';
       del.className = 'danger'; del.textContent = 'X';
       del.setAttribute('aria-label', 'Delete visual prompt ' + (idx + 1));
       del.addEventListener('click', function () { t.visualPrompts.splice(t.visualPrompts.indexOf(p), 1); saveDraft(t); renderVisualPromptList(); });
@@ -7402,7 +7414,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       if (ins.type === 'callout' || ins.type === 'sticker' || ins.type === 'image_overlay') {
         row.appendChild(mkNum('X%', Math.round((ins.x || 0.5) * 100), function (v) { ins.x = Math.max(0, Math.min(1, v / 100)); }, 100));
         row.appendChild(mkNum('Y%', Math.round((ins.y || 0.5) * 100), function (v) { ins.y = Math.max(0, Math.min(1, v / 100)); }, 100));
-        var aimIns = document.createElement('button'); aimIns.className = 'quiet';
+        var aimIns = document.createElement('button'); aimIns.type = 'button'; aimIns.className = 'quiet';
         aimIns.textContent = ins.id === aimingInsertId ? 'Click video...' : 'Aim';
         aimIns.setAttribute('aria-label', 'Aim insert ' + (idx + 1) + ' by clicking the video preview');
         aimIns.addEventListener('click', function (ev) { ev.stopPropagation(); selectEditItem('insert', ins.id); aimingInsertId = (aimingInsertId === ins.id ? null : ins.id); aimingZoomId = null; renderZooms(); renderTeachingInserts(); });
@@ -7446,11 +7458,11 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       if (ins.imageSrc) {
         var ready = document.createElement('span'); ready.className = 'mini-pill'; ready.textContent = 'image ready'; row.appendChild(ready);
       }
-      var play = document.createElement('button'); play.className = 'quiet'; play.textContent = '▶';
+      var play = document.createElement('button'); play.type = 'button'; play.className = 'quiet'; play.textContent = '▶';
       play.setAttribute('aria-label', 'Preview insert ' + (idx + 1));
       play.addEventListener('click', function (ev) { ev.stopPropagation(); selectEditItem('insert', ins.id); $('editVideo').currentTime = Math.max(0, ins.start - 0.4); $('editVideo').play(); setTimeout(function () { try { $('editVideo').pause(); } catch (_) {} }, 2600); });
       row.appendChild(play);
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = '✕';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = '✕';
       del.setAttribute('aria-label', 'Delete insert ' + (idx + 1));
       del.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -7546,14 +7558,17 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       meta.textContent = (cue.kind || 'resource') + (cue.sourceTitle ? ' · ' + cue.sourceTitle : '') + (cue.text ? ' · ' + cue.text.slice(0, 120) : '');
       info.appendChild(title); info.appendChild(meta); row.appendChild(info);
       var overlay = document.createElement('button');
+      overlay.type = 'button';
       overlay.className = 'quiet'; overlay.textContent = cue.imageSrc ? 'Overlay' : 'Card';
       overlay.setAttribute('aria-label', 'Add resource cue ' + (idx + 1) + ' as video overlay');
       overlay.addEventListener('click', function () { addResourceCueToTake(cue, 'overlay'); });
       var pause = document.createElement('button');
+      pause.type = 'button';
       pause.className = 'quiet'; pause.textContent = 'Pause';
       pause.setAttribute('aria-label', 'Add resource cue ' + (idx + 1) + ' as pause card');
       pause.addEventListener('click', function () { addResourceCueToTake(cue, 'pause'); });
       var prompt = document.createElement('button');
+      prompt.type = 'button';
       prompt.className = 'quiet'; prompt.textContent = 'Prompt';
       prompt.setAttribute('aria-label', 'Use resource cue ' + (idx + 1) + ' as visual prompt');
       prompt.addEventListener('click', function () { addResourceCueToTake(cue, 'prompt'); });
@@ -7766,11 +7781,11 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       };
       row.appendChild(mk('Silence from (s)', 'start'));
       row.appendChild(mk('to (s)', 'end'));
-      var toHere = document.createElement('button'); toHere.className = 'quiet'; toHere.textContent = '⏱ End at playhead';
+      var toHere = document.createElement('button'); toHere.type = 'button'; toHere.className = 'quiet'; toHere.textContent = '⏱ End at playhead';
       toHere.setAttribute('aria-label', 'Set end of silence ' + (idx + 1) + ' to the current playhead');
       toHere.addEventListener('click', function () { s.end = $('editVideo').currentTime || s.end; a.muteSpans = vsNormalizeMuteSpans(a.muteSpans, t.duration || 0); saveDraft(t); renderAudio(); });
       row.appendChild(toHere);
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = '✕';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = '✕';
       del.setAttribute('aria-label', 'Delete silence ' + (idx + 1));
       del.addEventListener('click', function () { a.muteSpans.splice(a.muteSpans.indexOf(s), 1); saveDraft(t); renderAudio(); });
       row.appendChild(del);
@@ -7866,10 +7881,10 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     duckChk.addEventListener('change', function () { t.musicBed.duck = duckChk.checked; saveDraft(t); });
     duck.appendChild(duckChk); duck.appendChild(document.createTextNode(' Duck under speech'));
     row.appendChild(duck);
-    var jump = document.createElement('button'); jump.className = 'quiet'; jump.textContent = 'Jump';
+    var jump = document.createElement('button'); jump.type = 'button'; jump.className = 'quiet'; jump.textContent = 'Jump';
     jump.addEventListener('click', function () { $('editVideo').currentTime = m.start || 0; });
     row.appendChild(jump);
-    var del = document.createElement('button'); del.className = 'danger'; del.textContent = 'X'; del.setAttribute('aria-label', 'Remove background music');
+    var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'X'; del.setAttribute('aria-label', 'Remove background music');
     del.addEventListener('click', function () {
       if (!t) return;
       t.musicBed = null; saveDraft(t); resetPreviewAudio(); renderMusicBed();
@@ -7998,6 +8013,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         actions.appendChild(link);
       }
       var del = document.createElement('button');
+      del.type = 'button';
       del.className = 'danger';
       del.textContent = 'Remove';
       del.addEventListener('click', function () {
@@ -8134,7 +8150,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       row.appendChild(chk); row.appendChild(lbl);
       var at = (s.type === 'mute_span') ? s.start : (s.type === 'zoom') ? s.t : (s.type === 'trim_end') ? null : (s.type === 'trim_start') ? 0 : null;
       if (at != null) {
-        var play = document.createElement('button'); play.className = 'quiet'; play.textContent = '▶';
+        var play = document.createElement('button'); play.type = 'button'; play.className = 'quiet'; play.textContent = '▶';
         play.setAttribute('aria-label', 'Play this moment');
         play.addEventListener('click', function () {
           var v = $('editVideo');
@@ -8399,7 +8415,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       vol.setAttribute('aria-label', 'Volume of clip ' + (idx + 1));
       vol.addEventListener('input', function () { c.volume = Number(vol.value); saveDraftSoon(t); });
       row.appendChild(vol);
-      var prev = document.createElement('button'); prev.className = 'quiet'; prev.textContent = '▶';
+      var prev = document.createElement('button'); prev.type = 'button'; prev.className = 'quiet'; prev.textContent = '▶';
       prev.setAttribute('aria-label', 'Preview clip ' + (idx + 1));
       prev.addEventListener('click', function () {
         if (clipAudition && clipAudition.button === prev) { stopClipAudition(); return; }
@@ -8419,12 +8435,12 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       });
       row.appendChild(prev);
       if (c.demoNarrationCue) {
-        var regen = document.createElement('button'); regen.className = 'quiet'; regen.textContent = 'Regenerate';
+        var regen = document.createElement('button'); regen.type = 'button'; regen.className = 'quiet'; regen.textContent = 'Regenerate';
         regen.setAttribute('aria-label', 'Regenerate narration clip ' + (idx + 1));
         regen.addEventListener('click', function () { regenerateDemoNarrationClip(t, c, regen); });
         row.appendChild(regen);
       }
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = '✕';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = '✕';
       del.setAttribute('aria-label', 'Delete clip ' + (idx + 1));
       del.addEventListener('click', function () {
         t.audioClips.splice(t.audioClips.indexOf(c), 1); saveDraft(t); resetPreviewAudio(); renderClips();
@@ -8884,20 +8900,20 @@ function buildContactSheet(t, count, shouldCancel) {
         s.voice = voice.value;
         if (voiceIsKokoro(voice.value)) prepareKokoroVoice($('aiNarrStatus'));
       });
-      var rewrite = document.createElement('button'); rewrite.className = 'quiet'; rewrite.textContent = 'Rewrite';
+      var rewrite = document.createElement('button'); rewrite.type = 'button'; rewrite.className = 'quiet'; rewrite.textContent = 'Rewrite';
       rewrite.setAttribute('aria-label', 'Rewrite narration line ' + (idx + 1));
       rewrite.addEventListener('click', function () { rewriteAiNarrationLine(idx, rewrite); });
-      var split = document.createElement('button'); split.className = 'quiet'; split.textContent = 'Split';
+      var split = document.createElement('button'); split.type = 'button'; split.className = 'quiet'; split.textContent = 'Split';
       split.disabled = String(s.text || '').trim().split(/\s+/).filter(Boolean).length < 2 || aiNarrSegments.length >= 20;
       split.setAttribute('aria-label', 'Split narration line ' + (idx + 1));
       split.addEventListener('click', function () { splitAiNarrationLine(idx); });
-      var merge = document.createElement('button'); merge.className = 'quiet'; merge.textContent = 'Merge';
+      var merge = document.createElement('button'); merge.type = 'button'; merge.className = 'quiet'; merge.textContent = 'Merge';
       merge.disabled = idx >= aiNarrSegments.length - 1;
       merge.setAttribute('aria-label', 'Merge narration line ' + (idx + 1) + ' with the next line');
       merge.addEventListener('click', function () {
         if (!mergeAiNarrationLine(idx)) setStatus($('aiNarrStatus'), 'Those lines are too long to merge safely.', 'warn');
       });
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = 'X';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'X';
       del.setAttribute('aria-label', 'Delete narration line ' + (idx + 1));
       del.addEventListener('click', function () { aiNarrSegments.splice(idx, 1); renderAiNarr(); });
       row.appendChild(at); row.appendChild(end); row.appendChild(txt); row.appendChild(voice); row.appendChild(rewrite); row.appendChild(split); row.appendChild(merge); row.appendChild(del);
@@ -8968,9 +8984,11 @@ function buildContactSheet(t, count, shouldCancel) {
       conf.value = s.confidence || 'medium';
       conf.addEventListener('change', function () { s.confidence = conf.value; saveDraft(t); });
       var jump = document.createElement('button');
+      jump.type = 'button';
       jump.className = 'quiet'; jump.textContent = 'Jump';
       jump.addEventListener('click', function () { try { $('editVideo').currentTime = Math.max(0, Number(s.start) || 0); $('editVideo').focus(); } catch (_) {} });
       var del = document.createElement('button');
+      del.type = 'button';
       del.className = 'danger'; del.textContent = 'X';
       del.setAttribute('aria-label', 'Delete visual description ' + (idx + 1));
       del.addEventListener('click', function () { t.visualDescriptions.splice(idx, 1); saveDraft(t); renderVisualDescriptions(); });
@@ -10169,6 +10187,7 @@ function buildContactSheet(t, count, shouldCancel) {
     captionImportRequest++; clearCaptionImportReview(); captionImportFeedback('Caption import canceled. Your captions are unchanged.'); $('importCapBtn').focus();
   });
   $('captionImportReview').addEventListener('keydown', function (event) {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); $('captionImportCancelBtn').click(); }
   });
   function importTranscriptWordsFile(file) {
@@ -10296,7 +10315,7 @@ function buildContactSheet(t, count, shouldCancel) {
       nm.setAttribute('tabindex', '0');
       nm.setAttribute('aria-label', 'Select ' + t.name);
       var meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = fmtBytes(t.blob.size) + ' · ' + t.captions.length + ' cues';
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = 'Delete'; del.setAttribute('aria-label', 'Delete ' + t.name);
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'Delete'; del.setAttribute('aria-label', 'Delete ' + t.name);
       del.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (exportInFlight || sceneExportInFlight) {
@@ -10356,7 +10375,7 @@ function buildContactSheet(t, count, shouldCancel) {
         function closeRename() { form.remove(); nm.hidden = false; rename.hidden = false; rename.focus(); }
         cancel.addEventListener('click', closeRename);
         input.addEventListener('input', function () { input.setCustomValidity(''); });
-        form.addEventListener('keydown', function (event) { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRename(); } });
+        form.addEventListener('keydown', function (event) { if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRename(); } });
         form.addEventListener('submit', function (event) {
           event.preventDefault(); event.stopPropagation();
           var name = input.value.trim();
@@ -10852,10 +10871,10 @@ function buildContactSheet(t, count, shouldCancel) {
       var actions = document.createElement('div');
       actions.className = 'row';
       actions.style.margin = '0';
-      var up = document.createElement('button'); up.className = 'quiet'; up.textContent = 'Up'; up.disabled = idx === 0;
-      var down = document.createElement('button'); down.className = 'quiet'; down.textContent = 'Down'; down.disabled = idx === sceneItems.length - 1;
-      var dup = document.createElement('button'); dup.className = 'quiet'; dup.textContent = 'Duplicate';
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = 'Remove';
+      var up = document.createElement('button'); up.type = 'button'; up.className = 'quiet'; up.textContent = 'Up'; up.disabled = idx === 0;
+      var down = document.createElement('button'); down.type = 'button'; down.className = 'quiet'; down.textContent = 'Down'; down.disabled = idx === sceneItems.length - 1;
+      var dup = document.createElement('button'); dup.type = 'button'; dup.className = 'quiet'; dup.textContent = 'Duplicate';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'Remove';
       up.addEventListener('click', function () { var tmp = sceneItems[idx - 1]; sceneItems[idx - 1] = sceneItems[idx]; sceneItems[idx] = tmp; sceneItems[0].transition = 'cut'; renderSceneBuilder(); });
       down.addEventListener('click', function () { var tmp = sceneItems[idx + 1]; sceneItems[idx + 1] = sceneItems[idx]; sceneItems[idx] = tmp; sceneItems[0].transition = 'cut'; renderSceneBuilder(); });
       dup.addEventListener('click', function () { duplicateSceneItem(idx); });
@@ -11853,7 +11872,7 @@ function buildContactSheet(t, count, shouldCancel) {
       tr.appendChild(mk(c.end, 'end', '0.1'));
       tr.appendChild(mk(c.text, 'text'));
       var tdDel = document.createElement('td');
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete caption ' + (idx + 1));
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete caption ' + (idx + 1));
       del.addEventListener('click', function () {
         t.captions.splice(idx, 1); saveDraft(t); renderCues();
         setStatus($('captionHistoryStatus'), 'Caption deleted. Use Undo caption change to restore it.', 'ok');
@@ -11993,6 +12012,7 @@ function buildContactSheet(t, count, shouldCancel) {
       row.appendChild(body);
       if (item.targetTab && item.targetId) {
         var go = document.createElement('button');
+        go.type = 'button';
         go.className = item.status === 'complete' ? 'quiet' : 'action';
         go.textContent = item.action || 'Open';
         go.addEventListener('click', function () {
@@ -12035,6 +12055,7 @@ function buildContactSheet(t, count, shouldCancel) {
       row.appendChild(body);
       if (item.targetTab && item.targetId) {
         var go = document.createElement('button');
+        go.type = 'button';
         go.className = item.status === 'complete' ? 'quiet' : 'action';
         go.textContent = item.action || 'Review';
         go.addEventListener('click', function () { openFinishItem(item); });
@@ -12779,9 +12800,9 @@ function buildContactSheet(t, count, shouldCancel) {
       at.addEventListener('change', function () { c.start = Math.max(0, Number(at.value) || 0); saveDraft(t); renderChapters(); drawWave(); });
       var title = document.createElement('input'); title.type = 'text'; title.value = c.title || ''; title.style.flex = '1'; title.setAttribute('aria-label', 'Title for chapter ' + (idx + 1));
       title.addEventListener('change', function () { c.title = title.value.trim() || 'New section'; saveDraft(t); renderChapters(); });
-      var jump = document.createElement('button'); jump.className = 'quiet'; jump.textContent = '▶'; jump.setAttribute('aria-label', 'Jump to chapter ' + (idx + 1));
+      var jump = document.createElement('button'); jump.type = 'button'; jump.className = 'quiet'; jump.textContent = '▶'; jump.setAttribute('aria-label', 'Jump to chapter ' + (idx + 1));
       jump.addEventListener('click', function () { $('editVideo').currentTime = Math.max(0, Number(c.start) || 0); $('editVideo').play(); });
-      var del = document.createElement('button'); del.className = 'danger'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete chapter ' + (idx + 1));
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete chapter ' + (idx + 1));
       del.addEventListener('click', function () { t.chapters.splice(t.chapters.indexOf(c), 1); saveDraft(t); renderChapters(); drawWave(); });
       row.appendChild(at); row.appendChild(title); row.appendChild(jump); row.appendChild(del); host.appendChild(row);
     });
@@ -13856,7 +13877,7 @@ function buildContactSheet(t, count, shouldCancel) {
       var text = document.createElement('span'); var strong = document.createElement('strong'); strong.textContent = check.label + ': '; text.appendChild(strong); text.appendChild(document.createTextNode(check.detail));
       row.appendChild(icon); row.appendChild(text);
       if (check.status === 'warn' || check.status === 'fail') {
-        var review = document.createElement('button'); review.className = 'quiet'; review.textContent = 'Review';
+        var review = document.createElement('button'); review.type = 'button'; review.className = 'quiet'; review.textContent = 'Review';
         review.setAttribute('aria-label', 'Review ' + check.label);
         review.addEventListener('click', function () {
           if (check.id === 'narration' || check.id === 'pending') { setEditorFocusMode('narrate', false); focusStudioTarget('tabEdit', 'narrateBtn'); }
@@ -14264,8 +14285,8 @@ function buildContactSheet(t, count, shouldCancel) {
       scriptFields.appendChild(scriptLabel); scriptFields.appendChild(holdLabel); main.appendChild(scriptFields);
       var pacingNote = document.createElement('span'); pacingNote.className = 'status'; pacingNote.style.cssText = 'display:block;margin-top:4px'; pacingNote.setAttribute('data-demo-step-pacing', String(i));
       main.appendChild(pacingNote);
-      var up = document.createElement('button'); up.className = 'quiet'; up.textContent = '↑'; up.disabled = !!demoState.officialId || i === 0; up.setAttribute('aria-label', 'Move step ' + (i + 1) + ' earlier'); up.addEventListener('click', function () { moveDemoStep(i, -1); });
-      var down = document.createElement('button'); down.className = 'quiet'; down.textContent = '↓'; down.disabled = !!demoState.officialId || i === demoState.steps.length - 1; down.setAttribute('aria-label', 'Move step ' + (i + 1) + ' later'); down.addEventListener('click', function () { moveDemoStep(i, 1); });
+      var up = document.createElement('button'); up.type = 'button'; up.className = 'quiet'; up.textContent = '↑'; up.disabled = !!demoState.officialId || i === 0; up.setAttribute('aria-label', 'Move step ' + (i + 1) + ' earlier'); up.addEventListener('click', function () { moveDemoStep(i, -1); });
+      var down = document.createElement('button'); down.type = 'button'; down.className = 'quiet'; down.textContent = '↓'; down.disabled = !!demoState.officialId || i === demoState.steps.length - 1; down.setAttribute('aria-label', 'Move step ' + (i + 1) + ' later'); down.addEventListener('click', function () { moveDemoStep(i, 1); });
       row.appendChild(cb); row.appendChild(main); row.appendChild(up); row.appendChild(down); host.appendChild(row);
     });
     var hasPlan = !!(demoState.steps && demoState.steps.length);
@@ -14409,7 +14430,7 @@ function buildContactSheet(t, count, shouldCancel) {
       });
       label.appendChild(edit); body.appendChild(title); body.appendChild(before); body.appendChild(label);
       var actions = document.createElement('div'); actions.className = 'row'; actions.style.marginTop = '6px';
-      var regenerate = document.createElement('button'); regenerate.className = 'quiet'; regenerate.textContent = 'Regenerate line';
+      var regenerate = document.createElement('button'); regenerate.type = 'button'; regenerate.className = 'quiet'; regenerate.textContent = 'Regenerate line';
       regenerate.setAttribute('aria-label', 'Regenerate narration suggestion for step ' + item.stepNumber);
       regenerate.setAttribute('data-demo-editor-base-disabled', current ? 'false' : 'true'); regenerate.disabled = !current;
       regenerate.addEventListener('click', function () { regenerateDemoScriptReviewItem(item, regenerate); });

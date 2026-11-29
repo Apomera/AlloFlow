@@ -113,10 +113,10 @@ module.exports = {
     // One box per letter (aria-hidden: the count line below carries the result); a fixed slot is shown as it is.
     var boxes = written.split('').map(function (ch) {
       return fixed(ch) ? ctx.el('span', { 'data-fixed': '', style: 'display:flex;align-items:center;font-size:1.4rem;font-weight:700' }, [ch === ' ' ? ' ' : ch])
-        : ctx.el('span', { class: 'slot', style: 'min-width:48px;min-height:56px' });
+        : ctx.el('span', { class: 'slot', style: 'min-width:clamp(34px,10vw,52px);min-height:clamp(44px,12vw,56px)' });
     });
     var boxRow = ctx.el('div', { class: 'slots', 'aria-hidden': 'true', dir: 'ltr' }, boxes);
-    var countLine = ctx.el('p', { hidden: true });
+    var countLine = ctx.el('p', { role: 'status', 'aria-live': 'polite', hidden: true });
     var draw = function () {
       var typed = value();
       var shown = ctx.attempts() > 0;
@@ -134,6 +134,7 @@ module.exports = {
       countLine.hidden = !(shown && typed);
       countLine.textContent = ctx.fmt(L.spelling_bee_letters_correct, { count: right, total: total });
       moreBtn.textContent = typed.indexOf('_') >= 0 ? L.spelling_bee_hint_more : L.spelling_bee_hint_vowels;
+      if (checkBtn) checkBtn.setAttribute('aria-disabled', ctx.isDone() || !typed.trim() || (hasFixed && !own(typed)) ? 'true' : 'false');
       var hintsUnlocked = !ctx.check && shown;
       firstBtn.hidden = !hintsUnlocked;
       moreBtn.hidden = !hintsUnlocked;
@@ -166,9 +167,9 @@ module.exports = {
       // A first miss keeps the spelling; the boxes now mark each letter.
       draw();
     };
-    // "Slow" plays the same recording at half speed, as playSpellingWord(0.5) does.
-    var playSlow = function () { ctx.play(item.wordAudio, 0.5); };
-    var firstBtn = ctx.el('button', { type: 'button', hidden: true, 'aria-disabled': 'true', on: { click: function () {
+    // "Slow" plays at the unified 0.75x slow rate (clamps to 0.5x when global Slower 0.75x is also active).
+    var playSlow = function () { ctx.play(item.wordAudio, 0.75); };
+    var firstBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', on: { click: function () {
       if (ctx.isDone() || ctx.check || ctx.attempts() <= 0) return;
       // The first LETTER, after any fixed slot in front of it.
       var at = 0;
@@ -179,7 +180,7 @@ module.exports = {
       edit(next, 'spelling_first_letter');
     } }, text: L.spelling_bee_first_letter });
     // "Show Vowels", then "Show More" one letter at a time (:19846-19863).
-    var moreBtn = ctx.el('button', { type: 'button', hidden: true, 'aria-disabled': 'true', on: { click: function () {
+    var moreBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', on: { click: function () {
       if (ctx.isDone() || ctx.check || ctx.attempts() <= 0) return;
       var current = value().toLowerCase();
       var letters = written.split('');
@@ -197,7 +198,7 @@ module.exports = {
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: L.spelling_bee_question }));
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: L.hear_question }),
-      ctx.el('button', { type: 'button', class: 'primary', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),
+      ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('slowReplays'); playSlow(); } }, text: L.spelling_bee_slow }),
     ]));
     ctx.root.appendChild(boxRow);
@@ -224,7 +225,7 @@ module.exports = {
       if (ctx.isDone() || !value()) return;
       set('');
     } } }, [L.spelling_bee_clear || 'Clear']);
-    ctx.root.appendChild(ctx.el('div', { class: 'row', role: 'group', 'aria-label': L.spelling_bee_letter_keys, style: 'flex-wrap:wrap;gap:4px;margin-top:8px' }, letterKeys.concat([deleteKey, clearKey])));
+    ctx.root.appendChild(ctx.el('div', { role: 'group', 'aria-label': L.spelling_bee_letter_keys, style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-top:8px' }, letterKeys.concat([deleteKey, clearKey])));
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:12px' }, [checkBtn, firstBtn, moreBtn]));
     ctx.root.appendChild(answerLine);
     draw();

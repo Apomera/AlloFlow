@@ -1,14 +1,71 @@
 // Controller for packets-packs.html (Remixable OER Starter Packet Library).
-// Zero network, zero cookies, zero markup strings, deterministic in-browser packet assembly.
+// Zero network, zero cookies, zero markup sinks, deterministic in-browser packet assembly.
 (function () {
   'use strict';
 
   var TRY_PAGE = 'packets-try.html';
+  var UDL_STORE_KEY = 'alloflow-packets-packs-udl/1';
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
   var $ = function (id) { return document.getElementById(id); };
   var catalog = null;
   var activePreviewSession = null;
   var activePreviewUrl = '';
   var highlightedPackId = '';
+
+  var PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Default Arial', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika', css: 'Andika, Verdana, sans-serif', docx: 'Andika' },
+  };
+
+  var BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+
+  var BILINGUAL_FALLBACK = {
+    es: {
+      code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr',
+      directionsHeading: 'Instrucciones (Espa\u00f1ol)',
+      directionsText: 'Escucha o lee con atenci\u00f3n y responde cada pregunta. Puedes tomar tu tiempo y revisar tu trabajo.',
+      familyNoteHeading: 'Nota para la familia',
+      familyNote: 'Practiquen juntos en casa leyendo o diciendo las palabras en voz alta. Su hijo o hija puede tomar su tiempo y volver a intentarlo.',
+    },
+    fr: {
+      code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr',
+      directionsHeading: 'Consignes (Fran\u00e7ais)',
+      directionsText: '\u00c9coute ou lis attentivement et r\u00e9ponds \u00e0 chaque question. Tu peux prendre ton temps et v\u00e9rifier ton travail.',
+      familyNoteHeading: 'Note pour la famille',
+      familyNote: 'Pratiquez ensemble \u00e0 la maison en lisant ou en disant les mots \u00e0 voix haute. Votre enfant peut avancer \u00e0 son rythme.',
+    },
+    zh: {
+      code: 'zh', name: 'Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr',
+      directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09',
+      directionsText: '\u8bf7\u4ed4\u7ec6\u542c\u6216\u9605\u8bfb\uff0c\u7136\u540e\u56de\u7b54\u6bcf\u4e00\u9898\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\uff0c\u4e5f\u53ef\u4ee5\u68c0\u67e5\u4f60\u7684\u7b54\u6848\u3002',
+      familyNoteHeading: '\u5bb6\u957f\u8bf4\u660e',
+      familyNote: '\u8bf7\u5728\u5bb6\u4e0e\u5b69\u5b50\u4e00\u8d77\u5927\u58f0\u6717\u8bfb\u6216\u7ec3\u4e60\u8fd9\u4e9b\u8bcd\u8bed\u3002\u5b69\u5b50\u53ef\u4ee5\u6309\u81ea\u5df1\u7684\u8282\u594f\u5b8c\u6210\u3002',
+    },
+    ar: {
+      code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl',
+      directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)',
+      directionsText: '\u0627\u0633\u062a\u0645\u0639 \u0623\u0648 \u0627\u0642\u0631\u0623 \u0628\u0639\u0646\u0627\u064a\u0629 \u062b\u0645 \u0623\u062c\u0628 \u0639\u0646 \u0643\u0644 \u0633\u0624\u0627\u0644. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.',
+      familyNoteHeading: '\u0645\u0644\u0627\u062d\u0638\u0629 \u0644\u0644\u0623\u0633\u0631\u0629',
+      familyNote: '\u062a\u062f\u0631\u0628\u0648\u0627 \u0645\u0639\u064b\u0627 \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644 \u0628\u0642\u0631\u0627\u0621\u0629 \u0623\u0648 \u0646\u0637\u0642 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0628\u0635\u0648\u062a \u0645\u0631\u062a\u0641\u0639. \u064a\u0645\u0643\u0646 \u0644\u0637\u0641\u0644\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0647.',
+    },
+    vi: {
+      code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr',
+      directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)',
+      directionsText: 'H\u00e3y nghe ho\u1eb7c \u0111\u1ecdc k\u1ef9 v\u00e0 tr\u1ea3 l\u1eddi t\u1eebng c\u00e2u h\u1ecfi. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.',
+      familyNoteHeading: 'Ghi ch\u00fa cho gia \u0111\u00ecnh',
+      familyNote: 'H\u00e3y c\u00f9ng con luy\u1ec7n t\u1eadp \u1edf nh\u00e0 b\u1eb1ng c\u00e1ch \u0111\u1ecdc to c\u00e1c t\u1eeb. Con c\u00f3 th\u1ec3 l\u00e0m theo nh\u1ecbp ri\u00eang.',
+    },
+    pt: {
+      code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr',
+      directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)',
+      directionsText: 'Ou\u00e7a ou leia com aten\u00e7\u00e3o e responda a cada pergunta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.',
+      familyNoteHeading: 'Nota para a fam\u00edlia',
+      familyNote: 'Pratiquem juntos em casa lendo ou dizendo as palavras em voz alta. A crian\u00e7a pode trabalhar no pr\u00f3prio ritmo.',
+    },
+  };
 
   var filters = {
     subject: 'All',
@@ -17,11 +74,235 @@
     query: '',
   };
 
+  var udlDefaults = {
+    fontFamily: 'arial',
+    pageSize: 'letter',
+    form: 'A',
+    bilingualLang: '',
+  };
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
+  }
+
+  function escHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalizeFontFamily(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+
+  function normalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+
+  function normalizeForm(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase();
+    if (s === 'b' || s === 'form b') return 'B';
+    if (s === 'c' || s === 'form c') return 'C';
+    if (s === 'mix' || s === 'mixed' || s === 'form mix') return 'mix';
+    return 'A';
+  }
+
+  function formBadgeLabel(form) {
+    var f = normalizeForm(form);
+    if (f === 'B') return 'Form B';
+    if (f === 'C') return 'Form C';
+    if (f === 'mix') return 'Form Mix';
+    return '';
+  }
+
+  function formDisplayLabel(form) {
+    var f = normalizeForm(form);
+    if (f === 'mix') return 'Mix';
+    return 'Form ' + f;
+  }
+
+  function normalizeBilingualLang(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().slice(0, 8);
+    if (s.indexOf('-') > 0) s = s.split('-')[0];
+    return BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
+  }
+
+  function resolveBilingualPack(langCode) {
+    var code = normalizeBilingualLang(langCode);
+    if (!code) return null;
+    var fb = BILINGUAL_FALLBACK[code];
+    var mod = window.AlloPacketStationBilingual || window.AlloStationBilingual || null;
+    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var str = src && src.strings ? src.strings : null;
+    return {
+      code: code,
+      name: (src && src.name) || (fb && fb.name) || code,
+      nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
+      dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
+      directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
+      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      familyNoteHeading: (str && str.family_note_heading) || (fb && fb.familyNoteHeading) || 'Family note',
+      familyNote: (fb && fb.familyNote) || (str && str.family_note) || '',
+    };
+  }
+
+  function normalizeUdlDefaults(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var rawLang = src.bilingualLang != null ? src.bilingualLang
+      : (src.lang != null ? src.lang
+        : (Array.isArray(src.homeLanguages) && src.homeLanguages.length ? src.homeLanguages[0] : ''));
+    var bi = normalizeBilingualLang(rawLang);
+    return {
+      fontFamily: normalizeFontFamily(src.fontFamily || src.font),
+      pageSize: normalizePageSize(src.pageSize),
+      form: normalizeForm(src.form),
+      bilingualLang: bi,
+      homeLanguages: bi ? [bi] : [],
+    };
+  }
+
+  function isDefaultUdl(d) {
+    var cur = d || udlDefaults;
+    return cur.fontFamily === 'arial' && cur.pageSize === 'letter' && cur.form === 'A' && !cur.bilingualLang;
+  }
+
+  function loadUdlDefaults() {
+    var fallback = normalizeUdlDefaults({});
+    try {
+      if (!window.localStorage) return fallback;
+      var raw = window.localStorage.getItem(UDL_STORE_KEY);
+      if (!raw) return fallback;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      });
+      return normalizeUdlDefaults(parsed);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveUdlDefaults() {
+    try {
+      if (!window.localStorage) return;
+      if (isDefaultUdl(udlDefaults)) {
+        window.localStorage.removeItem(UDL_STORE_KEY);
+      } else {
+        window.localStorage.setItem(UDL_STORE_KEY, JSON.stringify({
+          fontFamily: udlDefaults.fontFamily,
+          pageSize: udlDefaults.pageSize,
+          form: udlDefaults.form,
+          bilingualLang: udlDefaults.bilingualLang,
+        }));
+      }
+    } catch (_) {}
+  }
+
+  function udlSummaryText(d) {
+    var cur = normalizeUdlDefaults(d || udlDefaults);
+    var fontEntry = PRINT_FONTS[cur.fontFamily] || PRINT_FONTS.arial;
+    var pageLabel = cur.pageSize === 'a4' ? 'A4' : 'US Letter';
+    var formLabel = formDisplayLabel(cur.form);
+    var langPack = cur.bilingualLang ? resolveBilingualPack(cur.bilingualLang) : null;
+    var langLabel = langPack ? (langPack.name + ' (' + langPack.nativeName + ')') : 'English only';
+    return fontEntry.label + ', ' + pageLabel + ', ' + formLabel + ', ' + langLabel;
+  }
+
+  function syncUdlControls() {
+    if ($('f-packs-font')) $('f-packs-font').value = udlDefaults.fontFamily;
+    if ($('f-packs-page-size')) $('f-packs-page-size').value = udlDefaults.pageSize;
+    if ($('f-packs-form')) $('f-packs-form').value = udlDefaults.form;
+    if ($('f-packs-lang')) $('f-packs-lang').value = udlDefaults.bilingualLang;
+    var sum = $('packs-udl-summary');
+    if (sum) sum.textContent = 'Using classroom defaults: ' + udlSummaryText(udlDefaults) + '.';
+    var resetBtn = $('btn-reset-udl-defaults');
+    if (resetBtn) resetBtn.disabled = isDefaultUdl(udlDefaults);
+  }
+
+  function getUdlDefaults(overrides) {
+    var merged = Object.assign({}, udlDefaults, overrides && typeof overrides === 'object' ? overrides : {});
+    return normalizeUdlDefaults(merged);
+  }
+
+  function setUdlDefaults(partial) {
+    if (!partial || typeof partial !== 'object') return getUdlDefaults();
+    var next = normalizeUdlDefaults(Object.assign({}, udlDefaults, partial));
+    udlDefaults.fontFamily = next.fontFamily;
+    udlDefaults.pageSize = next.pageSize;
+    udlDefaults.form = next.form;
+    udlDefaults.bilingualLang = next.bilingualLang;
+    saveUdlDefaults();
+    syncUdlControls();
+    return getUdlDefaults();
+  }
+
+  function resetUdlDefaults() {
+    udlDefaults.fontFamily = 'arial';
+    udlDefaults.pageSize = 'letter';
+    udlDefaults.form = 'A';
+    udlDefaults.bilingualLang = '';
+    saveUdlDefaults();
+    syncUdlControls();
+    return getUdlDefaults();
+  }
+
+  function hash32(str) {
+    var h = 2166136261;
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function seededShuffle(items, seedKey) {
+    var arr = Array.isArray(items) ? items.slice() : [];
+    if (arr.length < 2) return arr;
+    var rng = mulberry32(hash32(seedKey));
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    // Guarantee non-trivial order change when deterministic shuffle collides with identity on small lists
+    var same = true;
+    for (var k = 0; k < arr.length; k++) {
+      if (arr[k] !== items[k]) { same = false; break; }
+    }
+    if (same) arr = arr.slice(1).concat(arr[0]);
+    return arr;
+  }
+
+  function applyFormOrder(items, form, packId, formSeed) {
+    var list = Array.isArray(items) ? items.slice() : [];
+    var f = normalizeForm(form);
+    if (f === 'A' || list.length < 2) return list;
+    var key = f === 'mix'
+      ? ('form:mix:' + String(formSeed || '1') + ':' + String(packId || 'pack'))
+      : ('form:' + f + ':' + String(packId || 'pack'));
+    return seededShuffle(list, key);
   }
 
   function fileSize(bytes) {
@@ -56,6 +337,614 @@
     a.click();
     if (a.parentNode) a.parentNode.removeChild(a);
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+  }
+
+  function loadLocalScript(src, markerAttr, readyCheck) {
+    if (typeof readyCheck === 'function' && readyCheck()) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var existing = document.querySelector('script[' + markerAttr + ']');
+      if (existing) {
+        if (typeof readyCheck === 'function' && readyCheck()) { resolve(true); return; }
+        existing.addEventListener('load', function () { resolve(typeof readyCheck !== 'function' || !!readyCheck()); }, { once: true });
+        existing.addEventListener('error', function () { resolve(false); }, { once: true });
+        return;
+      }
+      var sc = document.createElement('script');
+      sc.src = src;
+      sc.setAttribute(markerAttr, '1');
+      sc.addEventListener('load', function () { resolve(typeof readyCheck !== 'function' || !!readyCheck()); }, { once: true });
+      sc.addEventListener('error', function () { resolve(false); }, { once: true });
+      (document.head || document.documentElement).appendChild(sc);
+    });
+  }
+
+  function ensureDocxTools() {
+    var hasZip = function () {
+      return !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
+    };
+    var hasDocx = function () {
+      return !!(window.AlloPacketDocx
+        && typeof window.AlloPacketDocx.buildGeneralHandoutDocx === 'function');
+    };
+    return loadLocalScript('packets_zip.js', 'data-allo-zip', hasZip).then(function (zipOk) {
+      if (!zipOk) return null;
+      return loadLocalScript('packets_docx.js', 'data-allo-docx', hasDocx).then(function (docxOk) {
+        return docxOk ? window.AlloPacketDocx : null;
+      });
+    });
+  }
+
+  function resolvePack(packOrId) {
+    if (!catalog) catalog = window.AlloPacketStarterPacks || null;
+    if (!packOrId) return null;
+    if (typeof packOrId === 'string') {
+      return catalog && typeof catalog.packById === 'function' ? catalog.packById(packOrId) : null;
+    }
+    return packOrId;
+  }
+
+  function buildPackPacket(packOrId, overrides) {
+    var pack = resolvePack(packOrId);
+    if (!pack) throw new Error('Unknown starter pack.');
+    if (!catalog || typeof catalog.buildPackFile !== 'function') {
+      throw new Error('Starter pack catalog is not loaded.');
+    }
+    var udl = getUdlDefaults(overrides);
+    var baseLoader = window.AlloWordSoundsTakeHome;
+    if (!baseLoader || typeof baseLoader.buildHtml !== 'function') {
+      return catalog.buildPackFile(pack);
+    }
+
+    var packCopy = JSON.parse(JSON.stringify(pack));
+    if (!packCopy.buildConfig) packCopy.buildConfig = {};
+    if (udl.bilingualLang) {
+      var prevLangs = Array.isArray(packCopy.buildConfig.homeLanguages) ? packCopy.buildConfig.homeLanguages : [];
+      packCopy.buildConfig.homeLanguages = [udl.bilingualLang].concat(prevLangs.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 6);
+    }
+    if (udl.form !== 'A' && !packCopy.canonicalBenchmark) {
+      packCopy.buildConfig.form = udl.form === 'mix' ? 'Form Mix' : ('Form ' + udl.form);
+    }
+
+    var wrappedLoader = Object.assign({}, baseLoader, {
+      buildHtml: function (lesson, opts) {
+        var nextLesson = lesson && typeof lesson === 'object' ? Object.assign({}, lesson) : lesson;
+        var nextOpts = opts && typeof opts === 'object' ? Object.assign({}, opts) : {};
+        if (udl.bilingualLang && nextLesson && typeof nextLesson === 'object') {
+          var existing = Array.isArray(nextOpts.homeLanguages) ? nextOpts.homeLanguages
+            : (Array.isArray(nextLesson.homeLanguages) ? nextLesson.homeLanguages : []);
+          var merged = [udl.bilingualLang].concat(existing.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 6);
+          nextLesson.homeLanguages = merged;
+          nextOpts.homeLanguages = merged;
+          if (!nextOpts.stationBilingual && window.AlloPacketStationBilingual) {
+            nextOpts.stationBilingual = window.AlloPacketStationBilingual;
+          }
+        }
+        if (udl.form !== 'A' && nextLesson && typeof nextLesson === 'object' && !pack.canonicalBenchmark) {
+          if (!nextLesson.form) nextLesson.form = formBadgeLabel(udl.form);
+        }
+        return baseLoader.buildHtml(nextLesson, nextOpts);
+      },
+    });
+
+    return catalog.buildPackFile(packCopy, {
+      loader: wrappedLoader,
+      stationBilingual: window.AlloPacketStationBilingual || null,
+    });
+  }
+
+  function extractPackWorksheetData(pack, udl) {
+    var cfg = pack.buildConfig || {};
+    var kind = pack.buildKind || (pack.draft && pack.draft.kind) || 'general';
+    var directions = 'Read each prompt carefully and write or circle your best answer.';
+    var rawItems = [];
+    var nonScored = Array.isArray(pack.features) && pack.features.indexOf('Non-Scored Support') >= 0;
+
+    if (pack.draft && pack.draft.kind === 'word_sounds' && Array.isArray(pack.draft.words)) {
+      directions = 'Say each word aloud, fill in the missing vowel, and write the full word on the line.';
+      rawItems = pack.draft.words.map(function (w) {
+        var word = String(w || '').trim();
+        var masked = word.replace(/[aeiou]/i, '_');
+        return { prompt: 'Complete the word: ' + masked + '   (word sounds practice)', answer: word, writeLines: 1 };
+      });
+    } else if (pack.draft && pack.draft.kind === 'vocab' && Array.isArray(pack.draft.entries)) {
+      directions = 'Match each vocabulary word with its meaning and write one sentence using the word.';
+      rawItems = pack.draft.entries.map(function (e) {
+        return {
+          prompt: e.word + ' — ' + e.meaning + (e.example ? (' (Example: ' + e.example + ')') : ''),
+          answer: e.word + ': ' + e.meaning,
+          writeLines: 1,
+        };
+      });
+    } else if (pack.draft && pack.draft.kind === 'sound_check' && Array.isArray(pack.draft.samplePrompts)) {
+      directions = 'Adult-led sound check recording sheet: read each prompt aloud and circle Quick (< 2 s), Slow (2+ s), or Missed.';
+      rawItems = pack.draft.samplePrompts.map(function (p) {
+        return {
+          prompt: p.level + ' — ' + p.prompt + '   [ Quick   Slow   Missed ]',
+          answer: p.answer,
+          writeLines: 0,
+        };
+      });
+    } else if (pack.draft && pack.draft.kind === 'word_reading_cat' && Array.isArray(pack.draft.samplePrompts)) {
+      directions = 'Adult-led decoding check recording sheet: have the student read each word aloud and circle Quick (< 2.5 s), Slow (2.5+ s), or Missed.';
+      rawItems = pack.draft.samplePrompts.map(function (p) {
+        return {
+          prompt: p.tier + ' — ' + p.word + '   [ Quick   Slow   Missed ]',
+          answer: p.word + ' (' + p.tier + ')',
+          writeLines: 0,
+        };
+      });
+    } else if (pack.draft && pack.draft.kind === 'math_check' && Array.isArray(pack.draft.sampleProblems)) {
+      directions = 'Solve each problem neatly and write the answer on the line.';
+      rawItems = pack.draft.sampleProblems.map(function (prob) {
+        return {
+          prompt: String(prob.expr || prob) + ' ______',
+          answer: prob.answer != null ? String(prob.answer) : '',
+          writeLines: 1,
+        };
+      });
+    } else if (pack.draft && pack.draft.kind === 'cbm_lnf_ran' && Array.isArray(pack.draft.symbols)) {
+      directions = 'Point to each letter from left to right and say its name aloud as accurately and steadily as you can.';
+      var syms = pack.draft.symbols.slice();
+      for (var si = 0; si < syms.length; si += 4) {
+        var rowSyms = syms.slice(si, si + 4);
+        rawItems.push({
+          prompt: rowSyms.join('      '),
+          answer: rowSyms.join(', '),
+          writeLines: 0,
+        });
+      }
+    } else if (pack.draft && pack.draft.kind === 'read_along' && typeof pack.draft.text === 'string') {
+      directions = 'Read each paragraph aloud, underline one key detail, and answer the reflection prompt at the bottom.';
+      var paras = pack.draft.text.split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      rawItems = paras.map(function (para, pi) {
+        return {
+          prompt: 'Part ' + (pi + 1) + ': ' + para,
+          answer: 'Fluency read-aloud check',
+          writeLines: 1,
+        };
+      });
+    } else if (kind === 'math_practice' && window.AlloPacketMathPractice && typeof window.AlloPacketMathPractice.lessonFromMathPractice === 'function') {
+      directions = 'Solve each math fact and write the answer on the line.';
+      var mpLesson = window.AlloPacketMathPractice.lessonFromMathPractice(Object.assign({}, cfg, {
+        loader: window.AlloWordSoundsTakeHome || null,
+      }));
+      var mpItems = mpLesson && mpLesson.blocks && mpLesson.blocks[0] && Array.isArray(mpLesson.blocks[0].items)
+        ? mpLesson.blocks[0].items : [];
+      rawItems = mpItems.slice(0, 16).map(function (it) {
+        var expr = it.prompt || it.word || (it.display || '');
+        var ans = it.answer != null ? String(it.answer) : (it.target != null ? String(it.target) : '');
+        return { prompt: String(expr) + ' = ______', answer: ans, writeLines: 1 };
+      });
+    } else if (kind === 'manipulatives' && window.AlloPacketManipulatives && (typeof window.AlloPacketManipulatives.findStarter === 'function' || typeof window.AlloPacketManipulatives.starterById === 'function')) {
+      directions = 'Use visual models or draw sketches to solve each math problem.';
+      var mnLookup = typeof window.AlloPacketManipulatives.findStarter === 'function' ? window.AlloPacketManipulatives.findStarter : window.AlloPacketManipulatives.starterById;
+      var mnSt = mnLookup(cfg.starterId);
+      if (mnSt && Array.isArray(mnSt.items)) {
+        rawItems = mnSt.items.map(function (it) {
+          return {
+            prompt: String(it.prompt || it.word || ''),
+            answer: it.target != null ? String(it.target) : (it.targetValue != null ? String(it.targetValue) : ''),
+            writeLines: 2,
+          };
+        });
+      }
+    } else if (kind === 'maze' && window.AlloPacketMaze && typeof window.AlloPacketMaze.passageById === 'function') {
+      directions = 'Read the passage and circle the word that fits best in each blank.';
+      var psg = window.AlloPacketMaze.passageById(cfg.passageId);
+      if (psg && typeof window.AlloPacketMaze.generateMaze === 'function') {
+        var mzBuilt = window.AlloPacketMaze.generateMaze(psg.passage, { everyN: psg.everyN || 7 });
+        var blanks = mzBuilt && Array.isArray(mzBuilt.items) ? mzBuilt.items : [];
+        rawItems = blanks.slice(0, 15).map(function (b, idx) {
+          var choices = Array.isArray(b.choices) ? b.choices.slice() : [];
+          if (udl.form !== 'A' && choices.length > 1) {
+            choices = seededShuffle(choices, 'maze-ch:' + udl.form + ':' + pack.id + ':' + idx);
+          }
+          var lead = String(b.before || '').trim();
+          var trail = String(b.after || '').trim();
+          if (lead.length > 110) lead = '...' + lead.slice(lead.length - 105).replace(/^\S*\s+/, '');
+          if (trail.length > 60) trail = trail.slice(0, 55).replace(/\s+\S*$/, '') + '...';
+          var ctx = (lead || trail) ? (lead + ' ______ ' + trail).trim() : ('Blank #' + (idx + 1) + ': Choose the word that fits the sentence.');
+          return {
+            prompt: ctx,
+            choices: choices,
+            answer: b.answer || b.target || '',
+          };
+        });
+      }
+      if (!rawItems.length && psg && psg.passage) {
+        var sents = String(psg.passage).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 8);
+        rawItems = sents.map(function (s, idx) {
+          return { prompt: 'Sentence ' + (idx + 1) + ': ' + s, answer: '', writeLines: 1 };
+        });
+      }
+    } else if (kind === 'choice' && window.AlloPacketChoice && typeof window.AlloPacketChoice.templateById === 'function') {
+      var tpl = window.AlloPacketChoice.templateById(cfg.templateId);
+      var item = tpl && tpl.item ? tpl.item : null;
+      if (item && Array.isArray(item.cards) && item.cards.length) {
+        directions = 'Sort each card into the matching category.';
+        var catNames = Object.create(null);
+        (item.categories || []).forEach(function (c) { catNames[c.id] = c.label; });
+        var catList = (item.categories || []).map(function (c) { return c.label; });
+        rawItems = item.cards.map(function (c) {
+          return {
+            prompt: c.text + (c.detail ? (' (' + c.detail + ')') : ''),
+            choices: catList,
+            answer: catNames[c.category] || c.category || '',
+          };
+        });
+      } else if (item && Array.isArray(item.steps) && item.steps.length) {
+        directions = 'Number the steps in the correct sequence from first to last.';
+        rawItems = item.steps.map(function (s, idx) {
+          return {
+            prompt: (s.label ? (s.label + ': ') : '') + s.text,
+            answer: 'Step ' + (idx + 1),
+            writeLines: 1,
+          };
+        });
+      } else if (item && Array.isArray(item.pathways) && item.pathways.length) {
+        directions = 'Choose one UDL pathway below (Sort, Sequence, or Writing Frame) to show what you know.';
+        rawItems = item.pathways.map(function (pw) {
+          var detail = pw.prompt || (pw.data && pw.data.prompt) || pw.title || '';
+          return {
+            prompt: (pw.title || 'Pathway') + ': ' + detail,
+            answer: pw.kind === 'tiered_writing' ? 'Open response' : (pw.title || 'Completed pathway'),
+            writeLines: 3,
+          };
+        });
+      } else if (item && (item.prompt || Array.isArray(item.frames))) {
+        directions = 'Use the sentence frames and word bank to draft your response.';
+        var frames = Array.isArray(item.frames) ? item.frames : (Array.isArray(item.sentenceFrames) ? item.sentenceFrames : []);
+        if (frames.length) {
+          rawItems = frames.map(function (fr) {
+            return { prompt: typeof fr === 'string' ? fr : (fr.label || fr.text || fr.starter || ''), answer: 'Student response', writeLines: 3 };
+          });
+        } else {
+          rawItems = [{ prompt: item.prompt || pack.summary, answer: 'Student response', writeLines: 4 }];
+        }
+      }
+    } else if (kind === 'stem_lab' && window.AlloPacketStemLab && typeof window.AlloPacketStemLab.starterById === 'function') {
+      directions = 'Use the lab model or data table to answer each STEM investigation question.';
+      var slSt = window.AlloPacketStemLab.starterById(cfg.starterId);
+      if (slSt && Array.isArray(slSt.items)) {
+        rawItems = slSt.items.map(function (it) {
+          var ch = Array.isArray(it.choices) ? it.choices.slice() : (Array.isArray(it.options) ? it.options.slice() : []);
+          return {
+            prompt: String(it.prompt || it.question || it.word || ''),
+            choices: ch,
+            answer: it.answer != null ? String(it.answer) : (it.target != null ? String(it.target) : ''),
+            writeLines: ch.length ? 0 : 2,
+          };
+        });
+      }
+    } else if (kind === 'life_skills' && window.AlloPacketLifeSkills && (typeof window.AlloPacketLifeSkills.findStarter === 'function' || typeof window.AlloPacketLifeSkills.starterById === 'function' || typeof window.AlloPacketLifeSkills.lessonFromLifeSkills === 'function')) {
+      directions = 'Read each everyday community or transition scenario and choose or write the safest answer.';
+      var lsLookup = typeof window.AlloPacketLifeSkills.findStarter === 'function' ? window.AlloPacketLifeSkills.findStarter : window.AlloPacketLifeSkills.starterById;
+      var lsSt = typeof lsLookup === 'function' ? lsLookup(cfg.starterId) : null;
+      var lsItems = lsSt && Array.isArray(lsSt.items) ? lsSt.items : [];
+      if (!lsItems.length && typeof window.AlloPacketLifeSkills.lessonFromLifeSkills === 'function') {
+        var lsLesson = window.AlloPacketLifeSkills.lessonFromLifeSkills(Object.assign({}, cfg, { loader: window.AlloWordSoundsTakeHome || null }));
+        if (lsLesson && Array.isArray(lsLesson.blocks)) {
+          lsLesson.blocks.forEach(function (b) {
+            if (Array.isArray(b.items)) lsItems = lsItems.concat(b.items);
+          });
+        }
+      }
+      rawItems = lsItems.slice(0, 12).map(function (it) {
+        var ch = Array.isArray(it.choices) ? it.choices.map(function (c) { return typeof c === 'string' ? c : (c.label || c.text || ''); }) : [];
+        return {
+          prompt: String(it.prompt || it.question || it.word || ''),
+          choices: ch.filter(Boolean),
+          answer: it.answer != null ? String(it.answer) : (it.target != null ? String(it.target) : ''),
+          writeLines: ch.length ? 0 : 2,
+        };
+      });
+    } else if (kind === 'aac' && window.AlloPacketAac && typeof window.AlloPacketAac.starterById === 'function') {
+      directions = 'Paper communication board backup. Point to or circle symbols to build messages.';
+      nonScored = true;
+      var aacSt = window.AlloPacketAac.starterById(cfg.starterId);
+      var folders = aacSt && Array.isArray(aacSt.folders) ? aacSt.folders : [];
+      folders.forEach(function (f) {
+        var tiles = Array.isArray(f.tiles) ? f.tiles : (Array.isArray(f.buttons) ? f.buttons : []);
+        var labels = tiles.map(function (t) { return t.label || t.text || ''; }).filter(Boolean);
+        if (labels.length) {
+          rawItems.push({ prompt: (f.label || f.title || 'Board') + ': ' + labels.join('  |  '), answer: '', writeLines: 1 });
+        }
+      });
+    } else if (kind === 'sel' && window.AlloPacketSel && (typeof window.AlloPacketSel.findStarter === 'function' || typeof window.AlloPacketSel.starterById === 'function' || typeof window.AlloPacketSel.lessonFromSel === 'function')) {
+      directions = 'Non-scored focus and regulation checklist. Notes stay private.';
+      nonScored = true;
+      var selLookup = typeof window.AlloPacketSel.findStarter === 'function' ? window.AlloPacketSel.findStarter : window.AlloPacketSel.starterById;
+      var selSt = typeof selLookup === 'function' ? selLookup(cfg.starterId) : null;
+      var selSteps = (selSt && (selSt.items || selSt.steps || selSt.cards)) || [];
+      if (!selSteps.length && typeof window.AlloPacketSel.lessonFromSel === 'function') {
+        var selLesson = window.AlloPacketSel.lessonFromSel(Object.assign({}, cfg, { loader: window.AlloWordSoundsTakeHome || null }));
+        if (selLesson && Array.isArray(selLesson.blocks)) {
+          selLesson.blocks.forEach(function (b) {
+            (b.items || []).forEach(function (it) {
+              if (!it) return;
+              var head = (it.word ? (it.word + ': ') : '') + String(it.prompt || '');
+              if (head.trim()) selSteps.push(head.trim());
+              if (Array.isArray(it.steps)) {
+                it.steps.forEach(function (st) {
+                  var txt = typeof st === 'string' ? st : (st && (st.label || st.text || st.title));
+                  if (txt) selSteps.push('[ ] ' + txt);
+                });
+              }
+            });
+          });
+        }
+      }
+      rawItems = selSteps.slice(0, 12).map(function (s) {
+        return {
+          prompt: typeof s === 'string' ? s : String(s.prompt || s.title || s.label || s.text || ''),
+          answer: '',
+          writeLines: 2,
+        };
+      });
+    } else if (kind === 'playlist' && window.AlloPacketPlaylist) {
+      directions = 'Follow each stage in your unit roadmap and check off each stage when finished.';
+      var arc = typeof window.AlloPacketPlaylist.arcById === 'function' ? window.AlloPacketPlaylist.arcById(cfg.arcId) : null;
+      var stages = arc && Array.isArray(arc.stages) ? arc.stages : [];
+      rawItems = stages.map(function (st, idx) {
+        var label = typeof st === 'string' ? st : (st.title || st.label || st.stageId || ('Stage ' + (idx + 1)));
+        return { prompt: 'Stage ' + (idx + 1) + ': ' + label, answer: 'Stage complete', writeLines: 2 };
+      });
+    }
+
+    if (!rawItems.length) {
+      rawItems = [
+        { prompt: pack.title + ' — Main idea or problem 1', answer: '', writeLines: 2 },
+        { prompt: pack.title + ' — Practice item 2', answer: '', writeLines: 2 },
+        { prompt: pack.title + ' — Reflection or check 3', answer: '', writeLines: 2 },
+      ];
+    }
+
+    var orderedItems = applyFormOrder(rawItems, udl.form, pack.id, udl.formSeed);
+    return {
+      title: pack.title,
+      directions: directions,
+      nonScored: nonScored,
+      items: orderedItems,
+    };
+  }
+
+  function buildPackWorksheetHtml(packOrId, overrides) {
+    var pack = resolvePack(packOrId);
+    if (!pack) throw new Error('Unknown starter pack.');
+    var udl = getUdlDefaults(overrides);
+    var formSeed = overrides && overrides.formSeed != null ? overrides.formSeed : '1';
+    var fontEntry = PRINT_FONTS[udl.fontFamily] || PRINT_FONTS.arial;
+    var badge = formBadgeLabel(udl.form);
+    var biPack = udl.bilingualLang ? resolveBilingualPack(udl.bilingualLang) : null;
+
+    // Use AlloPacketPrintCards directly for Vocabulary drafts when present
+    if (pack.draft && pack.draft.kind === 'vocab'
+      && window.AlloPacketPrintCards
+      && typeof window.AlloPacketPrintCards.buildVocabWorksheetHtml === 'function') {
+      return window.AlloPacketPrintCards.buildVocabWorksheetHtml(
+        { title: pack.title, entries: pack.draft.entries },
+        {
+          fontFamily: udl.fontFamily,
+          pageSize: udl.pageSize,
+          form: udl.form,
+          formSeed: formSeed,
+          bilingualLang: udl.bilingualLang,
+          homeLanguages: udl.homeLanguages,
+          answerKey: true,
+          pictures: false,
+        }
+      );
+    }
+
+    var data = extractPackWorksheetData(pack, Object.assign({}, udl, { formSeed: formSeed }));
+    var pageRule = '@page { size: ' + (udl.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = udl.fontFamily === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.45;';
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + fontEntry.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
+      '.ws-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }',
+      '.ws-title { margin: 0; font-size: 1.35em; font-weight: 700; color: #000000; }',
+      '.ws-form-badge { display: inline-block; padding: 2px 8px; border: 1.5px solid #000000; font-weight: 700; font-size: 0.9em; background: #ffffff; color: #000000; }',
+      '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-dir { margin: 0 0 10px; font-style: italic; color: #000000; }',
+      '.ws-bilingual-box, .ws-family-note { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"], .ws-family-note[dir="rtl"] { border-left: 1.5px solid #000000; border-right: 4px solid #000000; text-align: right; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.94em; color: #000000; }',
+      '.ws-list { margin: 10px 0 0; padding-left: 1.4em; }',
+      '.ws-item { margin: 0 0 12px; break-inside: avoid; }',
+      '.ws-prompt { margin: 0 0 4px; font-weight: 600; color: #000000; }',
+      '.ws-choices { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }',
+      '.ws-choice { display: inline-flex; align-items: center; gap: 5px; }',
+      '.ws-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #000000; background: #ffffff; }',
+      '.ws-line { height: 22px; border-bottom: 1px solid #808080; margin-top: 4px; }',
+      '.ws-key { page-break-before: always; break-before: page; border-top: 2px solid #000000; padding-top: 10px; margin-top: 18px; }',
+      '.ws-key h2 { margin: 0 0 4px; font-size: 1.15em; color: #000000; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.88em; color: #000000; }',
+      '.ws-key ol { margin: 0; padding-left: 1.4em; }',
+      '.ws-key li { margin: 0 0 4px; }',
+      '@media print { body { padding: 0; } }',
+    ].join('\n');
+
+    var biHeaderHtml = biPack
+      ? ('<div class="ws-bilingual-box" lang="' + escHtml(biPack.code) + '" dir="' + escHtml(biPack.dir) + '" data-bilingual-lang="' + escHtml(biPack.code) + '">'
+        + '<p class="ws-bilingual-head">' + escHtml(biPack.directionsHeading) + '</p>'
+        + '<p class="ws-bilingual-text">' + escHtml(biPack.directionsText) + '</p>'
+        + '</div>')
+      : '';
+    var biFamilyHtml = biPack && biPack.familyNote
+      ? ('<aside class="ws-family-note" lang="' + escHtml(biPack.code) + '" dir="' + escHtml(biPack.dir) + '" data-bilingual-family="' + escHtml(biPack.code) + '">'
+        + '<p class="ws-bilingual-head">' + escHtml(biPack.familyNoteHeading) + '</p>'
+        + '<p class="ws-bilingual-text">' + escHtml(biPack.familyNote) + '</p>'
+        + '</aside>')
+      : '';
+
+    var keyLines = [];
+    var itemsHtml = data.items.map(function (it) {
+      var bodyParts = ['<p class="ws-prompt">' + escHtml(it.prompt) + '</p>'];
+      if (Array.isArray(it.choices) && it.choices.length) {
+        bodyParts.push('<ul class="ws-choices">' + it.choices.map(function (c) {
+          return '<li class="ws-choice"><span class="ws-box" aria-hidden="true"></span><span>' + escHtml(c) + '</span></li>';
+        }).join('') + '</ul>');
+      } else {
+        var lineCount = Math.max(1, Math.min(4, Number(it.writeLines) || 1));
+        for (var l = 0; l < lineCount; l++) bodyParts.push('<div class="ws-line"></div>');
+      }
+      if (it.answer && !data.nonScored) {
+        keyLines.push('<li>' + escHtml(it.prompt) + ' \u2014 <strong>' + escHtml(it.answer) + '</strong></li>');
+      }
+      return '<li class="ws-item">' + bodyParts.join('') + '</li>';
+    }).join('\n');
+
+    var keyHtml = keyLines.length
+      ? ('<section class="ws-key" aria-label="Teacher answer key">'
+        + '<h2>Teacher Answer Key \u2014 ' + escHtml(data.title) + (badge ? (' (' + escHtml(badge) + ')') : '') + '</h2>'
+        + '<p class="ws-key-note">For the teacher \u2014 keep apart from the student copy.</p>'
+        + '<ol>' + keyLines.join('') + '</ol>'
+        + '</section>')
+      : '';
+
+    return [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
+      '<title>' + escHtml(data.title) + (badge ? (' (' + escHtml(badge) + ')') : '') + ' \u2014 Printable Worksheet</title>',
+      '<style>' + css + '</style>',
+      '</head>',
+      '<body data-pack-id="' + escHtml(pack.id) + '" data-ws-form="' + escHtml(udl.form) + '" data-ws-font="' + escHtml(udl.fontFamily) + '" data-ws-page-size="' + escHtml(udl.pageSize) + '"' + (biPack ? (' data-bilingual-lang="' + escHtml(biPack.code) + '"') : '') + '>',
+      '<header class="ws-head">',
+      '<div class="ws-title-row"><h1 class="ws-title">' + escHtml(data.title) + '</h1>' + (badge ? ('<span class="ws-form-badge">' + escHtml(badge) + '</span>') : '') + '</div>',
+      '<p class="ws-fields">Name: ________________________ &nbsp;&nbsp; Date: ______________</p>',
+      '</header>',
+      '<p class="ws-dir">' + escHtml(data.directions) + '</p>',
+      biHeaderHtml,
+      '<ol class="ws-list">' + itemsHtml + '</ol>',
+      biFamilyHtml,
+      keyHtml,
+      '</body>',
+      '</html>',
+    ].join('\n');
+  }
+
+  function buildPackDocx(packOrId, overrides) {
+    var pack = resolvePack(packOrId);
+    if (!pack) return Promise.reject(new Error('Unknown starter pack.'));
+    var udl = getUdlDefaults(overrides);
+    var formSeed = overrides && overrides.formSeed != null ? overrides.formSeed : '1';
+    var fontEntry = PRINT_FONTS[udl.fontFamily] || PRINT_FONTS.arial;
+    var badge = formBadgeLabel(udl.form);
+    var biPack = udl.bilingualLang ? resolveBilingualPack(udl.bilingualLang) : null;
+    var data = extractPackWorksheetData(pack, Object.assign({}, udl, { formSeed: formSeed }));
+
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib || !window.AlloPacketZip) {
+        throw new Error('Could not load the Word worksheet builder. Load the page again.');
+      }
+      var sections = [];
+      if (biPack) {
+        sections.push({
+          heading: biPack.directionsHeading,
+          type: 'boxes',
+          columns: 1,
+          items: [{ title: biPack.directionsHeading, detail: biPack.directionsText }],
+        });
+      }
+      sections.push({
+        heading: data.title,
+        type: 'questions',
+        items: data.items.map(function (it) {
+          return {
+            prompt: it.prompt,
+            choices: Array.isArray(it.choices) && it.choices.length ? it.choices : undefined,
+            answer: data.nonScored ? '' : (it.answer || ''),
+            writeLines: it.writeLines || 1,
+          };
+        }),
+      });
+      if (biPack && biPack.familyNote) {
+        sections.push({
+          heading: biPack.familyNoteHeading,
+          type: 'boxes',
+          columns: 1,
+          items: [{ title: biPack.familyNoteHeading, detail: biPack.familyNote }],
+        });
+      }
+
+      var docxModel = {
+        title: data.title,
+        subtitle: badge,
+        directions: data.directions,
+        fontFamily: fontEntry.docx,
+        pageSize: udl.pageSize,
+        form: udl.form,
+        formLabel: badge,
+        bilingualLang: udl.bilingualLang,
+        homeLanguages: udl.homeLanguages,
+        answerKeyOn: !data.nonScored,
+        sections: sections,
+      };
+      var docxOpts = {
+        zip: window.AlloPacketZip,
+        fontFamily: fontEntry.docx,
+        pageSize: udl.pageSize,
+        form: udl.form,
+        formLabel: badge,
+        bilingualLang: udl.bilingualLang,
+        homeLanguages: udl.homeLanguages,
+        answerKeyOn: !data.nonScored,
+      };
+      var out = docxLib.buildGeneralHandoutDocx(docxModel, docxOpts);
+      var baseSlug = slugPart(pack.title) || slugPart(pack.id) || 'starter-pack';
+      var formSlug = udl.form !== 'A' ? ('-form-' + udl.form.toLowerCase()) : '';
+      var fname = baseSlug + formSlug + '-worksheet.docx';
+      var bytes = out instanceof Uint8Array ? out : (out && out.bytes ? out.bytes : out);
+      return {
+        packId: pack.id,
+        title: pack.title,
+        name: fname,
+        bytes: bytes,
+        options: docxOpts,
+      };
+    });
+  }
+
+  function downloadPackWorksheet(pack) {
+    try {
+      var udl = getUdlDefaults();
+      var html = buildPackWorksheetHtml(pack);
+      var baseSlug = slugPart(pack.title) || slugPart(pack.id) || 'starter-pack';
+      var formSlug = udl.form !== 'A' ? ('-form-' + udl.form.toLowerCase()) : '';
+      var fname = baseSlug + formSlug + '-worksheet.html';
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, fname);
+      showStatus('Saved printable worksheet ' + fname + ' (' + udlSummaryText(udl) + ').');
+    } catch (err) {
+      showStatus((err && err.message) || 'Could not build that printable worksheet.');
+    }
+  }
+
+  function downloadPackDocx(pack) {
+    showStatus('Preparing Word worksheet (.docx) for "' + pack.title + '"...');
+    return buildPackDocx(pack).then(function (res) {
+      var udl = getUdlDefaults();
+      if (window.AlloPacketDocx && typeof window.AlloPacketDocx.downloadDocx === 'function') {
+        window.AlloPacketDocx.downloadDocx(res.bytes, res.name);
+      } else {
+        downloadBlob(new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), res.name);
+      }
+      showStatus('Saved ' + res.name + ' (' + udlSummaryText(udl) + ').');
+      return res;
+    }).catch(function (err) {
+      showStatus((err && err.message) || 'Could not build that Word worksheet.');
+      return null;
+    });
   }
 
   function hasActiveFilters() {
@@ -167,14 +1056,25 @@
 
   function copyPackLink(pack) {
     var url = buildPackUrl(pack.id);
-    var fallback = function () { showStatus('Direct link ready to copy: ' + url); };
+    var onCopied = function () { showStatus('Copied direct link for "' + pack.title + '" to clipboard.'); };
+    var execFallback = function () {
+      try {
+        if (typeof document !== 'undefined' && document.body && typeof document.execCommand === 'function') {
+          var ta = document.createElement('textarea');
+          ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) { onCopied(); return; }
+        }
+      } catch (_) {}
+      showStatus('Direct link ready to copy: ' + url);
+    };
     try {
       if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-        window.navigator.clipboard.writeText(url).then(function () {
-          showStatus('Copied direct link for "' + pack.title + '" to clipboard.');
-        }, fallback);
+        window.navigator.clipboard.writeText(url).then(onCopied, execFallback);
       } else {
-        fallback();
+        execFallback();
       }
     } catch (_) { fallback(); }
   }
@@ -244,10 +1144,22 @@
 
   function customizePack(pack, event) {
     var handoff = window.AlloPacketHandoff;
+    var udl = getUdlDefaults();
     if (pack.draft && handoff && typeof handoff.redirectDraft === 'function') {
       if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      var draftCopy = JSON.parse(JSON.stringify(pack.draft));
+      if (!isDefaultUdl(udl)) {
+        draftCopy.fontFamily = udl.fontFamily;
+        draftCopy.pageSize = udl.pageSize;
+        draftCopy.form = udl.form;
+        if (udl.bilingualLang) {
+          draftCopy.bilingualLang = udl.bilingualLang;
+          var prev = Array.isArray(draftCopy.homeLanguages) ? draftCopy.homeLanguages : [];
+          draftCopy.homeLanguages = [udl.bilingualLang].concat(prev.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 6);
+        }
+      }
       showStatus('Handing "' + pack.title + '" over to ' + pack.makerName + '...');
-      handoff.redirectDraft(pack.draft, pack.makerHref).catch(function () {
+      handoff.redirectDraft(draftCopy, pack.makerHref).catch(function () {
         window.location.href = pack.makerHref;
       });
       return;
@@ -256,7 +1168,7 @@
       if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button)) return;
       if (event && typeof event.preventDefault === 'function') event.preventDefault();
       try {
-        var built = catalog.buildPackFile(pack);
+        var built = buildPackPacket(pack);
         showStatus('Handing "' + pack.title + '" over to ' + pack.makerName + '...');
         handoff.redirect({ name: built.name, bytes: encodeUtf8Buffer(built.html) }, pack.makerHref, handoff.HASH || '#open-file').catch(function () {
           window.location.href = pack.makerHref;
@@ -269,7 +1181,7 @@
 
   function downloadPack(pack) {
     try {
-      var built = catalog.buildPackFile(pack);
+      var built = buildPackPacket(pack);
       downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
       showStatus('Saved ' + built.name + ' (' + fileSize(built.bytes) + '). Send this single offline file to students or open it in ' + pack.makerName + ' to customize.');
     } catch (err) {
@@ -323,10 +1235,11 @@
       showStatus('ZIP bundler did not load. Download individual packs below or reload this page.');
       return null;
     }
+    var udl = getUdlDefaults();
     var zip = zipApi.create();
     var added = [];
     direct.forEach(function (pack) {
-      var built = catalog.buildPackFile(pack);
+      var built = buildPackPacket(pack);
       zip.add(built.name, built.html);
       added.push({ name: built.name, pack: pack });
     });
@@ -341,6 +1254,7 @@
       '',
       'Included direct-download student files: ' + added.length,
       'Filters: ' + (filterNotes.length ? filterNotes.join(' | ') : 'All direct-download starter packs'),
+      'Classroom UDL defaults: ' + udlSummaryText(udl),
       '',
       'How to use these files:',
       '- Every .html file runs completely offline in Chrome, Edge, Safari, or Firefox.',
@@ -413,7 +1327,7 @@
   function previewPack(pack) {
     try {
       clearPreview();
-      var built = catalog.buildPackFile(pack);
+      var built = buildPackPacket(pack);
       if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         activePreviewUrl = URL.createObjectURL(new Blob([built.html], { type: 'text/html;charset=utf-8' }));
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.hostPreview === 'function') {
@@ -468,10 +1382,13 @@
 
     var highlightedNode = null;
     var highlightedPack = null;
-    matches.forEach(function (pack) {
+    var coreMatches = matches.filter(function (p) { return !p.appHome; });
+    var fullAppMatches = matches.filter(function (p) { return !!p.appHome; });
+    var renderPackCard = function (pack) {
       var isHighlighted = !!highlightedPackId && pack.id === highlightedPackId;
       var card = el('article', 'pack-card' + (isHighlighted ? ' is-highlighted' : ''));
       card.setAttribute('data-pack-id', pack.id);
+      if (pack.appHome) card.setAttribute('data-pack-app-home', 'true');
       if (isHighlighted) {
         card.setAttribute('data-pack-highlighted', 'true');
         highlightedNode = card;
@@ -500,6 +1417,14 @@
       }
 
       var actions = el('div', 'pack-actions');
+      if (pack.appHome) {
+        var appLink = el('a', 'btn btn-small', 'Open in full AlloFlow');
+        appLink.href = pack.appHome;
+        appLink.target = '_blank';
+        appLink.rel = 'noopener noreferrer';
+        appLink.setAttribute('data-pack-app-link', pack.id);
+        actions.appendChild(appLink);
+      }
       if (pack.directDownload) {
         var dlBtn = el('button', 'btn btn-primary btn-small', 'Download Student File (.html)');
         dlBtn.type = 'button';
@@ -513,6 +1438,18 @@
         tryBtn.addEventListener('click', function () { previewPack(pack); });
         actions.appendChild(tryBtn);
       }
+
+      var wsBtn = el('button', 'btn btn-small', 'Printable worksheet (.html)');
+      wsBtn.type = 'button';
+      wsBtn.setAttribute('data-pack-worksheet', pack.id);
+      wsBtn.addEventListener('click', function () { downloadPackWorksheet(pack); });
+      actions.appendChild(wsBtn);
+
+      var docxBtn = el('button', 'btn btn-small', 'Word worksheet (.docx)');
+      docxBtn.type = 'button';
+      docxBtn.setAttribute('data-pack-docx', pack.id);
+      docxBtn.addEventListener('click', function () { downloadPackDocx(pack); });
+      actions.appendChild(docxBtn);
 
       if (pack.draft) {
         var custBtn = el('button', pack.directDownload ? 'btn btn-small' : 'btn btn-primary btn-small', 'Customize in ' + pack.makerName);
@@ -530,6 +1467,15 @@
         actions.appendChild(link);
       }
 
+      if (pack.goDeeper && pack.goDeeper.url) {
+        var deepLink = el('a', 'btn btn-small', pack.goDeeper.label || 'Go deeper in AlloFlow');
+        deepLink.href = pack.goDeeper.url;
+        deepLink.target = '_blank';
+        deepLink.rel = 'noopener noreferrer';
+        deepLink.setAttribute('data-pack-go-deeper', pack.id);
+        actions.appendChild(deepLink);
+      }
+
       var copyLinkBtn = el('button', 'btn btn-text btn-small', 'Copy link');
       copyLinkBtn.type = 'button';
       copyLinkBtn.setAttribute('data-pack-copy-link', pack.id);
@@ -539,7 +1485,17 @@
 
       card.appendChild(actions);
       grid.appendChild(card);
-    });
+    };
+
+    coreMatches.forEach(renderPackCard);
+    if (fullAppMatches.length) {
+      var groupHead = el('div', 'packs-group-head');
+      groupHead.setAttribute('data-full-app-group', 'true');
+      groupHead.appendChild(el('h3', 'packs-group-title', 'Also in the full app'));
+      groupHead.appendChild(el('p', 'hint', 'These deeper tools live in full AlloFlow, with offline packet options below if you need them.'));
+      grid.appendChild(groupHead);
+      fullAppMatches.forEach(renderPackCard);
+    }
 
     if (highlightedNode && highlightedPack) {
       showStatus('Linked starter pack: "' + highlightedPack.title + '". Download it right away or customize it in ' + highlightedPack.makerName + '.');
@@ -549,10 +1505,45 @@
     }
   }
 
+  function wireUdlEvents() {
+    var fontSel = $('f-packs-font');
+    var pageSel = $('f-packs-page-size');
+    var formSel = $('f-packs-form');
+    var langSel = $('f-packs-lang');
+    var resetBtn = $('btn-reset-udl-defaults');
+    if (fontSel) {
+      fontSel.addEventListener('change', function (e) {
+        setUdlDefaults({ fontFamily: e.target.value });
+      });
+    }
+    if (pageSel) {
+      pageSel.addEventListener('change', function (e) {
+        setUdlDefaults({ pageSize: e.target.value });
+      });
+    }
+    if (formSel) {
+      formSel.addEventListener('change', function (e) {
+        setUdlDefaults({ form: e.target.value });
+      });
+    }
+    if (langSel) {
+      langSel.addEventListener('change', function (e) {
+        setUdlDefaults({ bilingualLang: e.target.value });
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        resetUdlDefaults();
+        showStatus('Reset classroom UDL defaults to Default Arial, US Letter, Form A, English only.');
+      });
+    }
+  }
+
   function wireEvents() {
     $('f-subject').addEventListener('change', function (e) { highlightedPackId = ''; filters.subject = e.target.value; drawFeaturePills(); drawGrid(); });
     $('f-grade').addEventListener('change', function (e) { highlightedPackId = ''; filters.gradeBand = e.target.value; drawFeaturePills(); drawGrid(); });
     $('f-search').addEventListener('input', function (e) { highlightedPackId = ''; filters.query = e.target.value; drawFeaturePills(); drawGrid(); });
+    wireUdlEvents();
     var zipBtn = $('btn-download-zip');
     if (zipBtn) {
       zipBtn.addEventListener('click', function () { downloadFilteredZip(); });
@@ -565,14 +1556,25 @@
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         var url = buildFilterUrl();
-        var fallback = function () { showStatus('Filtered link ready to copy: ' + url); };
+        var onCopied = function () { showStatus('Copied filtered starter library link to clipboard.'); };
+        var execFallback = function () {
+          try {
+            if (typeof document !== 'undefined' && document.body && typeof document.execCommand === 'function') {
+              var ta = document.createElement('textarea');
+              ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.focus(); ta.select();
+              var ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+              if (ok) { onCopied(); return; }
+            }
+          } catch (_) {}
+          showStatus('Filtered link ready to copy: ' + url);
+        };
         try {
           if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(url).then(function () {
-              showStatus('Copied filtered starter library link to clipboard.');
-            }, fallback);
+            window.navigator.clipboard.writeText(url).then(onCopied, execFallback);
           } else {
-            fallback();
+            execFallback();
           }
         } catch (_) { fallback(); }
       });
@@ -597,10 +1599,30 @@
     });
   }
 
+  var publicApi = {
+    UDL_STORE_KEY: UDL_STORE_KEY,
+    PRINT_FONTS: PRINT_FONTS,
+    BILINGUAL_CODES: BILINGUAL_CODES,
+    getUdlDefaults: getUdlDefaults,
+    setUdlDefaults: setUdlDefaults,
+    resetUdlDefaults: resetUdlDefaults,
+    buildPackPacket: buildPackPacket,
+    buildPackWorksheetHtml: buildPackWorksheetHtml,
+    buildPackDocx: buildPackDocx,
+  };
+  window.AlloPacketPacks = publicApi;
+
   var started = false;
   function start() {
     if (started) return;
     started = true;
+    var loadedUdl = loadUdlDefaults();
+    udlDefaults.fontFamily = loadedUdl.fontFamily;
+    udlDefaults.pageSize = loadedUdl.pageSize;
+    udlDefaults.form = loadedUdl.form;
+    udlDefaults.bilingualLang = loadedUdl.bilingualLang;
+    syncUdlControls();
+
     catalog = window.AlloPacketStarterPacks || null;
     $('loading').hidden = true;
     if (!catalog || !Array.isArray(catalog.PACKS)) {

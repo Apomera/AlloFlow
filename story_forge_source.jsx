@@ -3106,7 +3106,7 @@ const StoryForge = React.memo(({
       const target = document.getElementById('sf-comic-preview-panel-' + comicProofFocus.panelId);
       if (target) {
         target.focus();
-        target.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+        target.scrollIntoView?.({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
       }
       setComicProofFocus(null);
     }, 0);
@@ -5091,7 +5091,7 @@ const StoryForge = React.memo(({
     sfAnnounce(ta('a11y.storyforge_panel_duplicated_as_panel').replace('{0}', idx + 1).replace('{1}', idx + 2));
     setTimeout(() => {
       const el = document.getElementById('sf-para-' + newId);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (el) el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
     }, 100);
   };
 
@@ -9873,7 +9873,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                               setFocusParagraphIdx(idx);
                               setTimeout(() => {
                                 const el = document.getElementById('sf-para-' + p.id);
-                                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                if (el) el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
                               }, 0);
                             };
                             return (

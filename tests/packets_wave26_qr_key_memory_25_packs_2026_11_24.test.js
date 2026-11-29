@@ -111,8 +111,8 @@ describe('Wave 26: optional device-local class QR public key & 25-pack Grades 6-
     stemDom.window.close();
   });
 
-  it('expands Starter Pack Library to 25 verified packs including Grades 6-12 Civics, Geometry, Parallel Circuits, HS CBM-Maze & Evidence Unit Playlist', () => {
-    expect(starterPacks.PACKS).toHaveLength(25);
+  it('expands Starter Pack Library to 34 verified packs spanning every student-facing maker including Sound Check, Word Reading CAT (K-2 & upper-grade), Math Checks, Symbol Runner, Read-Along, Hi-Lo Maze & EL Vocabulary', () => {
+    expect(starterPacks.PACKS).toHaveLength(34);
     const newIds = [
       'oer_civics_branches_g68',
       'oer_bill_to_law_g68',
@@ -120,6 +120,7 @@ describe('Wave 26: optional device-local class QR public key & 25-pack Grades 6-
       'oer_stem_parallel_g912',
       'oer_maze_bench_g912_a',
       'oer_playlist_civics_g68',
+      'oer_maze_hilo_g612_a',
     ];
     for (const id of newIds) {
       const pack = starterPacks.packById(id);
@@ -133,13 +134,39 @@ describe('Wave 26: optional device-local class QR public key & 25-pack Grades 6-
       expect(report.counts.look, `${id} look`).toBe(0);
     }
 
+    for (const id of ['oer_vocab_el_school_g612', 'oer_vocab_el_life_work_g912']) {
+      const pack = starterPacks.packById(id);
+      expect(pack, `EL vocab pack ${id} should exist`).toBeTruthy();
+      expect(pack.directDownload).toBe(false);
+      expect(pack.makerHref).toBe('packets-vocab.html');
+      expect(pack.draft && pack.draft.kind).toBe('vocab');
+      expect(pack.draft.entries).toHaveLength(12);
+    }
+
+    for (const [id, href, kind] of [
+      ['oer_sound_check_k2_a', 'packets-sound-check.html', 'sound_check'],
+      ['oer_word_reading_cat_p01', 'packets-cat.html', 'word_reading_cat'],
+      ['oer_word_reading_cat_p02_upper', 'packets-cat.html', 'word_reading_cat'],
+      ['oer_math_check_g2_a', 'packets-check.html', 'math_check'],
+      ['oer_symbol_runner_letters_k2', 'packets-symbol-runner.html', 'cbm_lnf_ran'],
+      ['oer_read_along_seasons_g23', 'packets-read-along.html', 'read_along'],
+    ]) {
+      const pack = starterPacks.packById(id);
+      expect(pack, `maker pack ${id} should exist`).toBeTruthy();
+      expect(pack.makerHref).toBe(href);
+      expect(pack.draft && pack.draft.kind).toBe(kind);
+    }
+
     // Standards & grade-band discovery works cleanly
     expect(starterPacks.filterPacks({ query: 'HS-PS3-3' }).map((p) => p.id)).toContain('oer_stem_parallel_g912');
     expect(starterPacks.filterPacks({ query: '7.G.B.5' }).map((p) => p.id)).toContain('oer_stem_geometry_g68');
+    expect(starterPacks.filterPacks({ query: 'WIDA ELD' }).map((p) => p.id)).toEqual(
+      expect.arrayContaining(['oer_vocab_el_school_g612', 'oer_vocab_el_life_work_g912']),
+    );
     expect(starterPacks.filterPacks({ query: 'RH.6-8' }).map((p) => p.id)).toEqual(
       expect.arrayContaining(['oer_civics_branches_g68', 'oer_bill_to_law_g68', 'oer_playlist_civics_g68']),
     );
-    expect(starterPacks.filterPacks({ gradeBand: '9-12' }).length).toBeGreaterThanOrEqual(5);
+    expect(starterPacks.filterPacks({ gradeBand: '9-12' }).length).toBeGreaterThanOrEqual(7);
   });
 
   it('preserves strict CSP pure-DOM JS and calm US English copy across Wave 26 files', () => {
@@ -152,7 +179,7 @@ describe('Wave 26: optional device-local class QR public key & 25-pack Grades 6-
     for (const f of jsFiles) {
       expect(read(f), `${f} must not use innerHTML`).not.toMatch(/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/);
     }
-    expect(read('packets-about.html')).toContain('Twenty-five ready-to-use packs');
-    expect(read('packets-packs.html')).toContain('Browse 25 free');
+    expect(read('packets-about.html')).toContain('Thirty-four ready-to-use packs');
+    expect(read('packets-packs.html')).toContain('Browse 34 free');
   });
 });

@@ -4734,7 +4734,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.firstresponse.in_maine_you_can', ' In Maine, you can '),
               h('strong', null, __alloT('stem.firstresponse.text_911', 'text 911')),
               __alloT('stem.firstresponse.if_you_cannot_speak', ' if you cannot speak.')),
-            h('button', { 'data-fr-focusable': true,
+            h('button', { type: 'button', 'data-fr-focusable': true,
               'aria-label': __alloT('stem.firstresponse.i_understand_show_me_the_lab', 'I understand. Show me the lab.'),
               onClick: function() {
                 updMulti({ consentAccepted: true, consentDate: new Date().toISOString(), view: 'menu' });
@@ -4944,7 +4944,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // Back button (returns to menu)
       function backBar(title) {
         return h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' } },
-          h('button', { 'data-fr-focusable': true,
+          h('button', { type: 'button', 'data-fr-focusable': true,
             'aria-label': __alloT('stem.firstresponse.back_to_first_response_lab_menu', 'Back to First Response Lab menu'),
             onClick: function() { upd('view', 'menu'); frAnnounce(__alloT('stem.firstresponse.sr_back_to_menu', 'Back to menu')); },
             style: btn({ padding: '6px 12px', fontSize: 12 })
@@ -4994,7 +4994,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })
             ),
             h('div', { style: { marginTop: 20, display: 'flex', gap: 10, flexWrap: 'wrap' } },
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.start_the_5_question_recognition_quiz', 'Start the 5-question recognition quiz'),
                 onClick: function() {
                   updMulti({ recognizeView: 'quiz', quizState: { idx: 0, score: 0, answered: false, lastChoice: null } });
@@ -5002,7 +5002,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 },
                 style: btnPrimary()
               }, __alloT('stem.firstresponse.take_the_5_question_quiz', '🎯 Take the 5-question quiz')),
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.go_to_resources_tab', 'Go to Resources tab'),
                 onClick: function() { upd('view', 'resources'); markVisited('resources'); },
                 style: btn()
@@ -5087,7 +5087,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             h('div', { style: { padding: 14, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', borderTop: '1px solid ' + T.border } },
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.retake_the_recognition_quiz', 'Retake the recognition quiz'),
                 onClick: function() {
                   updMulti({ quizState: { idx: 0, score: 0, answered: false, lastChoice: null }, lastQuizResult: null });
@@ -5095,12 +5095,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 },
                 style: btn()
               }, __alloT('stem.firstresponse.retake', '↺ Retake')),
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.back_to_recognize_cards', 'Back to recognize cards'),
                 onClick: function() { upd('recognizeView', 'cards'); frAnnounce(__alloT('stem.firstresponse.sr_back_to_recognize_cards', 'Back to recognize cards')); },
                 style: btn()
               }, __alloT('stem.firstresponse.back_to_cards', '← Back to cards')),
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.back_to_menu', 'Back to menu'),
                 onClick: function() { upd('view', 'menu'); frAnnounce(__alloT('stem.firstresponse.sr_back_to_menu', 'Back to menu')); },
                 style: btnPrimary()
@@ -5131,7 +5131,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var bg = T.card, border = T.border, color = T.text;
               if (answered && isCorrect) { bg = '#064e3b'; border = T.ok; color = '#d1fae5'; }
               else if (answered && isPicked && !isCorrect) { bg = '#7f1d1d'; border = T.danger; color = '#fde2e2'; }
-              return h('button', { key: i, 'data-fr-focusable': true,
+              return h('button', { type: 'button', key: i, 'data-fr-focusable': true,
                 disabled: answered,
                 'aria-label': 'Choice ' + (i + 1) + ': ' + choice + (answered && isCorrect ? ' (correct answer)' : '') + (answered && isPicked && !isCorrect ? ' (your choice, incorrect)' : ''),
                 onClick: function() {
@@ -5147,7 +5147,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           answered && h('div', { style: { marginTop: 12, padding: 10, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border, fontSize: 13, color: T.muted, lineHeight: 1.5 } },
             h('strong', { style: { color: T.text } }, 'Why: '), q.why),
           h('div', { style: { marginTop: 12, display: 'flex', justifyContent: 'flex-end' } },
-            answered && h('button', { 'data-fr-focusable': true,
+            answered && h('button', { type: 'button', 'data-fr-focusable': true,
               'aria-label': qs.idx + 1 >= RECOGNIZE_QUIZ.length ? 'See results' : 'Next question',
               onClick: function() {
                 updMulti({ quizState: { idx: qs.idx + 1, score: qs.score, answered: false, lastChoice: null } });
@@ -5317,7 +5317,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             isText && h('p', { className: 'fr-dispatch-notice' }, __alloT('stem.firstresponse.dispatch_text_notice', 'In Maine, text 911 when a voice call is not possible. Include your location and the emergency in the first message. Text availability varies elsewhere.')),
             h('div', { className: 'fr-dispatch-cases' }, scenes.map(function (s) {
-              return h('button', { key: s.id, 'data-fr-focusable': true, className: 'fr-dispatch-case', onClick: function () { start(s.id); } },
+              return h('button', { type: 'button', key: s.id, 'data-fr-focusable': true, className: 'fr-dispatch-case', onClick: function () { start(s.id); } },
                 h('span', { 'aria-hidden': 'true', className: 'fr-dispatch-case-symbol' }, s.id === 'center' ? '⌂' : '⌁'),
                 h('strong', null, s.title), h('span', null, s.description), h('span', { className: 'fr-dispatch-start' }, __alloT('stem.firstresponse.dispatch_start', 'Start rehearsal →')));
             })),
@@ -5328,7 +5328,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function debrief() {
           if (!turns.every(function (t, i) { return complete(t, session.log[i]); })) {
             return h('div', null, title(__alloT('stem.firstresponse.dispatch_restart_title', 'Start a fresh conversation')), h('p', { className: 'fr-dispatch-copy' }, __alloT('stem.firstresponse.dispatch_restart_copy', 'This saved practice does not contain a complete conversation. Start a new rehearsal to build the review.')),
-              h('button', { 'data-fr-focusable': true, style: btnPrimary(), onClick: function () { start(); } }, __alloT('stem.firstresponse.dispatch_restart', 'Restart rehearsal')));
+              h('button', { type: 'button', 'data-fr-focusable': true, style: btnPrimary(), onClick: function () { start(); } }, __alloT('stem.firstresponse.dispatch_restart', 'Restart rehearsal')));
           }
           var firstReady = session.log.filter(function (r) { return r.attempts === 1 && !r.hintUsed; }).length;
           return h('div', null,
@@ -5349,9 +5349,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p', null, __alloT('stem.firstresponse.dispatch_transfer', 'With a partner, describe how a responder would find this room or outdoor location. Use speech, writing, sign, or AAC. Then explain which observation you would report first if it changed.')),
               h('p', { className: 'fr-dispatch-small' }, __alloT('stem.firstresponse.dispatch_transfer_boundary', 'Keep this as a role-play. Do not place a real emergency call for practice.'))),
             h('div', { className: 'fr-dispatch-actions' },
-              h('button', { 'data-fr-focusable': true, style: btnPrimary(), onClick: function () { start(scene.id === 'center' ? 'trail' : 'center'); } }, __alloT('stem.firstresponse.dispatch_other_scene', 'Try the other location')),
-              h('button', { 'data-fr-focusable': true, style: btn(), onClick: function () { start(scene.id, isText ? 'voice' : 'text'); } }, __alloT('stem.firstresponse.dispatch_other_mode', 'Practice the other communication mode')),
-              h('button', { 'data-fr-focusable': true, style: btn(), onClick: exitPractice }, __alloT('stem.firstresponse.dispatch_choose_again', 'Choose a rehearsal'))), sources()
+              h('button', { type: 'button', 'data-fr-focusable': true, style: btnPrimary(), onClick: function () { start(scene.id === 'center' ? 'trail' : 'center'); } }, __alloT('stem.firstresponse.dispatch_other_scene', 'Try the other location')),
+              h('button', { type: 'button', 'data-fr-focusable': true, style: btn(), onClick: function () { start(scene.id, isText ? 'voice' : 'text'); } }, __alloT('stem.firstresponse.dispatch_other_mode', 'Practice the other communication mode')),
+              h('button', { type: 'button', 'data-fr-focusable': true, style: btn(), onClick: exitPractice }, __alloT('stem.firstresponse.dispatch_choose_again', 'Choose a rehearsal'))), sources()
           );
         }
         function active() {
@@ -5391,11 +5391,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   feedback.extra && h('p', null, __alloT('stem.firstresponse.dispatch_remove_guesses', 'Remove guesses, unsupported promises, or details that do not answer this question.')),
                   feedback.missing && h('p', null, turn.missing), h('p', null, turn.why))),
                 !ready && h('div', { className: 'fr-dispatch-actions' },
-                  h('button', { 'data-fr-focusable': true, onClick: check, style: btnPrimary() }, __alloT('stem.firstresponse.dispatch_check', 'Check practice response')),
-                  h('button', { 'data-fr-focusable': true, onClick: showExample, 'aria-expanded': hint, 'aria-controls': 'fr-dispatch-example', style: btn() }, __alloT('stem.firstresponse.dispatch_show_example', 'Show an example'))),
+                  h('button', { type: 'button', 'data-fr-focusable': true, onClick: check, style: btnPrimary() }, __alloT('stem.firstresponse.dispatch_check', 'Check practice response')),
+                  h('button', { type: 'button', 'data-fr-focusable': true, onClick: showExample, 'aria-expanded': hint, 'aria-controls': 'fr-dispatch-example', style: btn() }, __alloT('stem.firstresponse.dispatch_show_example', 'Show an example'))),
                 !ready && h('div', { id: 'fr-dispatch-example', hidden: !hint, className: 'fr-dispatch-example' }, h('p', null, message(turn, turn.options.filter(function (o) { return o.required; }).map(function (o) { return o.id; })))),
-                h('div', { className: 'fr-dispatch-actions' }, h('button', { 'data-fr-focusable': true, onClick: exitPractice, style: btn() }, __alloT('stem.firstresponse.dispatch_leave', 'Leave rehearsal')),
-                  ready && h('button', { 'data-fr-focusable': true, onClick: next, style: btnPrimary() }, turnIndex === turns.length - 1 ? __alloT('stem.firstresponse.dispatch_review', 'Review conversation →') : __alloT('stem.firstresponse.dispatch_continue', 'Continue rehearsal →')))
+                h('div', { className: 'fr-dispatch-actions' }, h('button', { type: 'button', 'data-fr-focusable': true, onClick: exitPractice, style: btn() }, __alloT('stem.firstresponse.dispatch_leave', 'Leave rehearsal')),
+                  ready && h('button', { type: 'button', 'data-fr-focusable': true, onClick: next, style: btnPrimary() }, turnIndex === turns.length - 1 ? __alloT('stem.firstresponse.dispatch_review', 'Review conversation →') : __alloT('stem.firstresponse.dispatch_continue', 'Continue rehearsal →')))
               )
             )
           );
@@ -5427,7 +5427,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function tabBtn(id, label) {
           var active = callView === id;
-          return h('button', { 'data-fr-focusable': true, key: id, role: 'tab',
+          return h('button', { type: 'button', 'data-fr-focusable': true, key: id, role: 'tab',
             id: 'firstresponse-call-tab-' + id,
             'aria-controls': 'firstresponse-call-panel-' + id,
             'aria-selected': active ? 'true' : 'false',
@@ -5453,7 +5453,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { role: 'list', style: { display: 'flex', flexDirection: 'column', gap: 6 } },
                 CALL_DECISIONS.map(function(c) {
                   var active = pickedTag === c.tag;
-                  return h('div', { key: c.tag, role: 'listitem' }, h('button', { 'data-fr-focusable': true,
+                  return h('div', { key: c.tag, role: 'listitem' }, h('button', { type: 'button', 'data-fr-focusable': true,
                     'aria-pressed': active ? 'true' : 'false',
                     onClick: function() { upd('callDecisionTag', c.tag); frAnnounce('Selected: ' + c.situation + '. Call ' + c.line + '.'); },
                     style: btn({
@@ -5561,7 +5561,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             h('div', { style: { marginTop: 14 } },
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.mark_call_module_complete', 'Mark Call module complete'),
                 onClick: function() { awardBadge('caller', 'Caller (knows what to say)'); },
                 style: btnPrimary()
@@ -5626,7 +5626,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         function tabBtn(id, label) {
           var active = cprView === id;
-          return h('button', { 'data-fr-focusable': true, key: id, role: 'tab',
+          return h('button', { type: 'button', 'data-fr-focusable': true, key: id, role: 'tab',
             id: 'firstresponse-cpr-tab-' + id,
             'aria-controls': 'firstresponse-cpr-panel-' + id,
             'aria-selected': active ? 'true' : 'false',
@@ -5662,7 +5662,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('li', null,
                     h('strong', { style: { color: T.text } }, __alloT('stem.firstresponse.gate_breathing', 'Breathing normally, but will not wake up → recovery position. ')),
                     __alloT('stem.firstresponse.gate_breathing_why', 'Their heart is beating. Compressions on someone who is breathing cause real injury and help nothing. Roll them onto their side, keep watching, and start CPR if the breathing stops or turns to gasping.'))),
-                h('button', { 'data-fr-focusable': true,
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-label': __alloT('stem.firstresponse.a11y_see_difference_3d', 'See the difference in 3D. Opens the 3D breathing gate, where normal breathing and agonal gasping move differently.'),
                   onClick: function() { updMulti({ view: 'body3d', b3dTab: 'gate' }); markVisited('body3d'); frAnnounce(__alloT('stem.firstresponse.sr_3d_breathing_gate', 'Body position in 3D, breathing gate.')); },
                   style: btn({ padding: '6px 12px', fontSize: 12 })
@@ -5685,7 +5685,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('p', { style: { margin: 0, color: T.text, fontSize: 12, lineHeight: 1.55 } },
                   h('strong', null, __alloT('stem.firstresponse.hands_only_exception_fallback', 'If you cannot or will not give breaths, push anyway.')),
                   __alloT('stem.firstresponse.hands_only_exception_fallback_why', ' Compressions alone are far better than nothing. Standing there deciding is the only option that is certain to help no one.')),
-                h('button', { 'data-fr-focusable': true,
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-label': __alloT('stem.firstresponse.a11y_practise_30_2_3d', 'Practise 30:2 in 3D. Opens the 3D coach for the thirty compressions to two breaths cycle.'),
                   onClick: function() { updMulti({ view: 'body3d', b3dTab: 'coach' }); markVisited('body3d'); frAnnounce(__alloT('stem.firstresponse.sr_3d_breath_coach', 'Body position in 3D, guided compression and breath cycle.')); },
                   style: btn({ marginTop: 10, padding: '6px 12px', fontSize: 12 })
@@ -5765,17 +5765,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.firstresponse.many_aeds_also_show_visual_prompts_on_', ' Many AEDs also show visual prompts on a screen for deaf and hard-of-hearing rescuers.'))
             ),
             h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.a11y_metronome_button', 'Metronome (100–120 bpm). Opens the CPR rhythm metronome.'),
                 onClick: function() { upd('cprView', 'metronome'); frAnnounce(__alloT('stem.firstresponse.cpr_tab_metronome', 'Metronome')); },
                 style: btnPrimary()
               }, __alloT('stem.firstresponse.metronome_100_120_bpm', '🥁 Metronome (100–120 bpm)')),
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.a11y_practice_button', 'Practice (30 sec). Practise the CPR rhythm in a 30 second window.'),
                 onClick: function() { upd('cprView', 'practice'); frAnnounce(__alloT('stem.firstresponse.sr_practice_mode', 'Practice mode')); },
                 style: btn()
               }, __alloT('stem.firstresponse.practice_30_sec', '⏱️ Practice (30 sec)')),
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.a11y_aed_walkthrough_button', 'AED walkthrough. Walks through using an AED, step by step.'),
                 onClick: function() { upd('cprView', 'aed'); frAnnounce(__alloT('stem.firstresponse.sr_aed_walkthrough', 'AED walkthrough')); },
                 style: btn()
@@ -5841,7 +5841,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: { width: 200 }, 'data-fr-focusable': true })
               ),
               h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' } },
-                h('button', { 'data-fr-focusable': true,
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-pressed': audioOn ? 'true' : 'false',
                   'aria-label': audioOn
                     ? __alloT('stem.firstresponse.sr_audio_on_click_to_mute', 'Audio on, click to mute')
@@ -5853,7 +5853,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   },
                   style: btn({ padding: '6px 12px', fontSize: 12, background: audioOn ? '#1e3a8a' : T.card, color: audioOn ? '#dbeafe' : T.text })
                 }, audioOn ? __alloT('stem.firstresponse.audio_on', '🔊 Audio on') : __alloT('stem.firstresponse.audio_off', '🔇 Audio off')),
-                h('button', { 'data-fr-focusable': true,
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-label': __alloT('stem.firstresponse.a11y_reset_to_110', 'Reset to 110. Sets the metronome back to 110 beats per minute.'),
                   onClick: function() { upd('cprBpm', 110); },
                   style: btn({ padding: '6px 12px', fontSize: 12 })
@@ -6006,7 +6006,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('strong', { style: { color: T.text } }, __alloT('stem.firstresponse.and_keep_going', 'And keep going.')),
                 __alloT('stem.firstresponse.practice_scores_interruptions_too_v2', ' This window scores four things: your rate, how steady it is, your longest hands-off pause, and the share of the 30 seconds you spent compressing. Stopping to look around is the mistake that costs the most.')),
               h('div', { style: { textAlign: 'center', margin: '14px 0' } },
-                h('button', { 'data-fr-focusable': true,
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-disabled': practiceRunning ? 'false' : 'true',
                   'aria-label': practiceRunning
                     ? __alloT('stem.firstresponse.sr_tap_to_record_a_compression', 'Tap to record a compression')
@@ -6057,11 +6057,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : __alloT('stem.firstresponse.press_start_then_tap', 'Press Start, then tap with the rhythm.'))
               ),
               h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' } },
-                !practiceRunning && h('button', { 'data-fr-focusable': true,
+                !practiceRunning && h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-label': __alloT('stem.firstresponse.a11y_start_30s', 'Start 30s. Begins the 30 second practice window.'),
                   onClick: startPractice, style: btnPrimary()
                 }, __alloT('stem.firstresponse.start_30s', '▶ Start 30s')),
-                practiceRunning && h('button', { 'data-fr-focusable': true,
+                practiceRunning && h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-label': __alloT('stem.firstresponse.stop_practice_early', 'Stop practice early'),
                   onClick: stopPractice, style: btn()
                 }, __alloT('stem.firstresponse.stop', '■ Stop'))
@@ -6213,12 +6213,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 step.say),
               h('p', { style: { margin: 0, color: T.muted, fontSize: 13, lineHeight: 1.55 } }, step.tip),
               aedStep === 4 && h('div', { style: { marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' } },
-                h('button', { 'data-fr-focusable': true,
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-pressed': aedShockBranch === 'shock' ? 'true' : 'false',
                   onClick: function() { upd('aedShockBranch', 'shock'); frAnnounce(__alloT('stem.firstresponse.sr_shock_advised_branch', 'Shock advised branch.')); },
                   style: btn({ background: aedShockBranch === 'shock' ? '#7f1d1d' : T.card, color: aedShockBranch === 'shock' ? '#fde2e2' : T.text, padding: '6px 12px', fontSize: 12 })
                 }, __alloT('stem.firstresponse.shock_advised', '⚡ "Shock advised"')),
-                h('button', { 'data-fr-focusable': true,
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-pressed': aedShockBranch === 'noshock' ? 'true' : 'false',
                   onClick: function() { upd('aedShockBranch', 'noshock'); frAnnounce(__alloT('stem.firstresponse.sr_no_shock_advised_branch', 'No shock advised branch.')); },
                   style: btn({ background: aedShockBranch === 'noshock' ? '#064e3b' : T.card, color: aedShockBranch === 'noshock' ? '#d1fae5' : T.text, padding: '6px 12px', fontSize: 12 })
@@ -6237,9 +6237,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: 12, color: T.dim } },
                 __alloT('stem.firstresponse.step', 'Step '), (aedStep + 1), __alloT('stem.firstresponse.of_separator', ' of '), STEPS.length),
               h('div', { style: { display: 'flex', gap: 6 } },
-                aedStep > 0 && h('button', { 'data-fr-focusable': true, 'aria-label': __alloT('stem.firstresponse.a11y_back_previous_step', 'Back. Goes to the previous step.'), onClick: prev, style: btn({ padding: '6px 12px', fontSize: 12 }) }, __alloT('stem.firstresponse.back', '← Back')),
-                h('button', { 'data-fr-focusable': true, 'aria-label': __alloT('stem.firstresponse.reset_to_first_step', 'Reset to first step'), onClick: reset, style: btn({ padding: '6px 12px', fontSize: 12 }) }, __alloT('stem.firstresponse.reset', 'Reset')),
-                h('button', { 'data-fr-focusable': true,
+                aedStep > 0 && h('button', { type: 'button', 'data-fr-focusable': true, 'aria-label': __alloT('stem.firstresponse.a11y_back_previous_step', 'Back. Goes to the previous step.'), onClick: prev, style: btn({ padding: '6px 12px', fontSize: 12 }) }, __alloT('stem.firstresponse.back', '← Back')),
+                h('button', { type: 'button', 'data-fr-focusable': true, 'aria-label': __alloT('stem.firstresponse.reset_to_first_step', 'Reset to first step'), onClick: reset, style: btn({ padding: '6px 12px', fontSize: 12 }) }, __alloT('stem.firstresponse.reset', 'Reset')),
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-label': branchNeeded
                     ? __alloT('stem.firstresponse.sr_next_blocked_pick_a_branch', 'Next step, unavailable until you pick shock advised or no shock advised')
                     : (aedStep < STEPS.length - 1
@@ -6305,7 +6305,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function tabBtn(id, label) {
           var active = bleedView === id;
-          return h('button', { 'data-fr-focusable': true, key: id, role: 'tab',
+          return h('button', { type: 'button', 'data-fr-focusable': true, key: id, role: 'tab',
             id: 'firstresponse-bleed-tab-' + id,
             'aria-controls': 'firstresponse-bleed-panel-' + id,
             'aria-selected': active ? 'true' : 'false',
@@ -6387,12 +6387,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })
             ),
             h('div', { style: { marginTop: 14 } },
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.see_detailed_protocol_with_step_by_ste', 'See detailed protocol with step-by-step instructions'),
                 onClick: function() { upd('bleedView', 'detail'); frAnnounce(__alloT('stem.firstresponse.sr_detailed_protocol', 'Detailed protocol')); },
                 style: btnPrimary()
               }, __alloT('stem.firstresponse.see_detailed_protocol', '📋 See detailed protocol')),
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.see_where_you_can_and_cannot_put_a_tou', 'See where you can and cannot put a tourniquet'),
                 onClick: function() { upd('bleedView', 'tourniquet'); frAnnounce(__alloT('stem.firstresponse.sr_tourniquet_placement', 'Tourniquet placement')); },
                 style: btn({ marginLeft: 8 })
@@ -6428,7 +6428,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               MAINE_EMS.ruralEta,
               __alloT('stem.firstresponse.that_distance_is_why_a_tourniquet_may_', ' That distance makes early 911 activation, continuous bleeding control, and monitoring for shock especially important. The treatment choice depends on wound location and severity, not distance from a city.')),
             h('div', { style: { marginTop: 12 } },
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.mark_stop_the_bleed_module_complete', 'Mark Stop the Bleed module complete'),
                 onClick: function() { awardBadge('bleed_stopped', 'Stop the Bleed (knows the protocol)'); },
                 style: btnPrimary()
@@ -6645,7 +6645,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             complete: 'SCENARIO COMPLETE'
           };
           function practiceButton(label, action, primary) {
-            return h('button', { 'data-fr-focusable': true, onClick: action,
+            return h('button', { type: 'button', 'data-fr-focusable': true, onClick: action,
               style: (primary ? btnPrimary : btn)({ width: '100%', textAlign: 'left', marginBottom: 7 }) }, label);
           }
           if (!kase) {
@@ -6655,7 +6655,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'Choose a wound location. You will practice scene safety, continuous pressure, and the location-specific trained skill.'),
               h('div', { role: 'list', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 9 } },
                 BLEED_PRACTICE_CASES.map(function (item) {
-                  return h('button', { key: item.id, onClick: function () { startBleedPractice(item.id); },
+                  return h('button', { type: 'button', key: item.id, onClick: function () { startBleedPractice(item.id); },
                     'aria-label': 'Start bleeding-control scenario: ' + item.title,
                     style: btn({ width: '100%', minHeight: 112, textAlign: 'left', padding: 13 }) },
                     h('div', { style: { fontSize: 20, marginBottom: 4 }, 'aria-hidden': 'true' }, item.icon),
@@ -6672,7 +6672,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', null,
                 h('div', { style: { fontSize: 11, fontWeight: 800, color: T.dim } }, phaseNames[p.phase] || 'PRACTICE'),
                 h('h3', { style: { margin: '2px 0 0', fontSize: 16, color: T.text } }, kase.icon + ' ' + kase.title)),
-              h('button', { onClick: function () { resetBleedPractice('Bleeding-control practice reset.'); }, style: btn({ padding: '5px 9px', fontSize: 11 }) }, 'Change scenario')),
+              h('button', { type: 'button', onClick: function () { resetBleedPractice('Bleeding-control practice reset.'); }, style: btn({ padding: '5px 9px', fontSize: 11 }) }, 'Change scenario')),
             h('p', { style: { margin: '0 0 8px', fontSize: 12.5, color: T.muted, lineHeight: 1.55 } }, kase.scene),
             h('div', { role: 'note', style: { padding: 9, borderRadius: 8, border: '1px solid ' + T.warn, background: T.cardAlt, fontSize: 11.5, color: T.text, lineHeight: 1.5, marginBottom: 9 } },
               h('strong', { style: { color: T.warn } }, 'Training boundary: '),
@@ -6690,7 +6690,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             (p.phase === 'pressure' || p.phase === 'packPressure') && h('div', null,
               h('p', { style: { fontSize: 12.5, color: T.text, lineHeight: 1.55, margin: '0 0 8px' } },
                 p.phase === 'packPressure' ? 'Press firmly on top of the packed wound.' : 'Place both hands directly over the wound and hold without peeking.'),
-              h('button', {
+              h('button', { type: 'button',
                 'data-fr-focusable': true,
                 'aria-label': p.phase === 'packPressure' ? 'Press and hold after wound packing' : 'Press and hold direct pressure',
                 onPointerDown: beginBleedPressure, onPointerUp: endBleedPressure, onPointerCancel: endBleedPressure,
@@ -6745,7 +6745,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.65 } }, 'Actions: ' + p.sequence.join(' → ')),
               h('div', { style: { marginTop: 8, fontSize: 11.5, color: T.text, lineHeight: 1.55 } },
                 'Keep the person warm, watch breathing and responsiveness, reassure them, and monitor for re-bleeding or shock until EMS takes over.'),
-              h('button', { onClick: function () { resetBleedPractice('Choose another bleeding-control scenario.'); }, style: btnPrimary({ width: '100%', textAlign: 'center', marginTop: 10 }) }, 'Practice another scenario'))
+              h('button', { type: 'button', onClick: function () { resetBleedPractice('Choose another bleeding-control scenario.'); }, style: btnPrimary({ width: '100%', textAlign: 'center', marginTop: 10 }) }, 'Practice another scenario'))
           );
         }
 
@@ -6851,7 +6851,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function tabBtn(id, label) {
           var active = chokeView === id;
-          return h('button', { 'data-fr-focusable': true, key: id, role: 'tab',
+          return h('button', { type: 'button', 'data-fr-focusable': true, key: id, role: 'tab',
             id: 'firstresponse-choking-tab-' + id,
             'aria-controls': 'firstresponse-choking-panel-' + id,
             'aria-selected': active ? 'true' : 'false',
@@ -7056,12 +7056,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function chokingPractice() {
           var p = chokePracticeRef.current, k = chokePracticeCase(p.caseId);
           var phaseNames = { recognize: 'RECOGNIZE', call: 'ACTIVATE HELP', back: '5 BACK BLOWS', placement: 'CHOOSE PLACEMENT', thrust: '5 THRUSTS', unresponsive: 'BECOMES UNRESPONSIVE', mouth: 'CPR AIRWAY CHECK', complete: 'SCENARIO COMPLETE' };
-          function choice(label, fn, primary) { return h('button', { 'data-fr-focusable': true, onClick: fn, style: (primary ? btnPrimary : btn)({ width: '100%', textAlign: 'left', marginBottom: 7 }) }, label); }
+          function choice(label, fn, primary) { return h('button', { type: 'button', 'data-fr-focusable': true, onClick: fn, style: (primary ? btnPrimary : btn)({ width: '100%', textAlign: 'left', marginBottom: 7 }) }, label); }
           if (!k) return h('div', { 'data-choke-practice': 'select' },
             h('h3', { style: { margin: '0 0 6px', fontSize: 16, color: T.text } }, 'Interactive choking practice'),
             h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: T.muted, lineHeight: 1.6 } }, 'Practice recognition, the age/body-specific 5-and-5 sequence, placement, and transition to CPR.'),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 9 } }, CHOKE_PRACTICE_CASES.map(function (item) {
-              return h('button', { key: item.id, onClick: function () { startChokePractice(item.id); }, 'aria-label': 'Start choking scenario: ' + item.title, style: btn({ width: '100%', minHeight: 112, textAlign: 'left', padding: 13 }) },
+              return h('button', { type: 'button', key: item.id, onClick: function () { startChokePractice(item.id); }, 'aria-label': 'Start choking scenario: ' + item.title, style: btn({ width: '100%', minHeight: 112, textAlign: 'left', padding: 13 }) },
                 h('div', { style: { fontSize: 11, fontWeight: 800, color: T.accent, marginBottom: 5 } }, item.tag),
                 h('div', { style: { fontSize: 14, fontWeight: 800, color: T.text, marginBottom: 4 } }, item.title),
                 h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.5 } }, item.scene)); })),
@@ -7070,7 +7070,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('div', { 'data-choke-practice': p.phase },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
               h('div', null, h('div', { style: { fontSize: 11, fontWeight: 800, color: T.dim } }, phaseNames[p.phase]), h('h3', { style: { margin: '2px 0 0', fontSize: 16, color: T.text } }, k.title)),
-              h('button', { onClick: function () { resetChokePractice('Choking practice reset.'); }, style: btn({ padding: '5px 9px', fontSize: 11 }) }, 'Change scenario')),
+              h('button', { type: 'button', onClick: function () { resetChokePractice('Choking practice reset.'); }, style: btn({ padding: '5px 9px', fontSize: 11 }) }, 'Change scenario')),
             h('p', { style: { margin: '0 0 8px', fontSize: 12.5, color: T.muted } }, k.scene),
             h('div', { role: 'note', style: { padding: 9, borderRadius: 8, border: '1px solid ' + T.warn, background: T.cardAlt, fontSize: 11.5, color: T.text, lineHeight: 1.5, marginBottom: 9 } }, h('strong', { style: { color: T.warn } }, 'Training boundary: '), 'This screen rehearses decisions, order, placement concepts, and counting. It cannot assess real force, hand position, body support, or skill quality. Use an instructor-led course for hands-on practice.'),
             chokingPracticeVisual(k, p),
@@ -7095,7 +7095,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { role: 'list', style: { display: 'flex', flexDirection: 'column', gap: 8 } },
                 WHO.map(function(w) {
                   var active = who === w.id;
-                  return h('div', { key: w.id, role: 'listitem' }, h('button', { 'data-fr-focusable': true,
+                  return h('div', { key: w.id, role: 'listitem' }, h('button', { type: 'button', 'data-fr-focusable': true,
                     'aria-pressed': active ? 'true' : 'false',
                     onClick: function() {
                       updMulti({ chokeWho: w.id, chokeView: 'protocol' });
@@ -7141,12 +7141,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { marginTop: 6, fontSize: 10, color: T.dim, fontStyle: 'italic' } }, 'Source: ', p.source)
             ),
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.pick_a_different_person', 'Pick a different person'),
                 onClick: function() { upd('chokeView', 'select'); frAnnounce(__alloT('stem.firstresponse.sr_pick_someone_else', 'Pick someone else')); },
                 style: btn()
               }, __alloT('stem.firstresponse.pick_someone_else', '← Pick someone else')),
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': __alloT('stem.firstresponse.mark_choking_module_complete', 'Mark choking module complete'),
                 onClick: function() { awardBadge('choking_responder', 'Choking Responder (knows all 5 cases)'); },
                 style: btnPrimary()
@@ -7208,7 +7208,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function tabBtn(id, label) {
           var active = daSection === id;
-          return h('button', { 'data-fr-focusable': true, key: id, role: 'tab',
+          return h('button', { type: 'button', 'data-fr-focusable': true, key: id, role: 'tab',
             id: 'firstresponse-disability-tab-' + id,
             'aria-controls': 'firstresponse-disability-panel-' + id,
             'aria-selected': active ? 'true' : 'false',
@@ -7384,7 +7384,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             daSection === 'self' && daSelf(),
           ),
           h('div', { style: { marginTop: 12, textAlign: 'right' } },
-            h('button', { 'data-fr-focusable': true,
+            h('button', { type: 'button', 'data-fr-focusable': true,
               'aria-label': __alloT('stem.firstresponse.mark_disability_aware_module_complete', 'Mark disability-aware module complete'),
               onClick: function() { awardBadge('da_responder', 'Disability-Aware Responder'); },
               style: btnPrimary({ padding: '8px 14px', fontSize: 13 })
@@ -7700,7 +7700,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { className: 'fr-sim-catalog', role: 'list' }, SCENARIOS.map(function (s, i) {
               return h('div', { role: 'listitem', key: s.id },
-                h('button', { 'data-fr-focusable': true, className: 'fr-sim-case', 'aria-label': __alloT('stem.firstresponse.sim_start_scenario', 'Start scenario: ') + s.title + (s.contentWarning ? ' (' + __alloT('stem.firstresponse.sim_content_warning', 'content warning') + ')' : ''), onClick: function () { pickScenario(s.id); } },
+                h('button', { type: 'button', 'data-fr-focusable': true, className: 'fr-sim-case', 'aria-label': __alloT('stem.firstresponse.sim_start_scenario', 'Start scenario: ') + s.title + (s.contentWarning ? ' (' + __alloT('stem.firstresponse.sim_content_warning', 'content warning') + ')' : ''), onClick: function () { pickScenario(s.id); } },
                   h('div', { className: 'fr-sim-case-top' }, h('span', { 'aria-hidden': 'true', className: 'fr-sim-case-icon' }, s.icon), h('span', null, String(i + 1).padStart(2, '0'))),
                   h('strong', null, s.title), h('span', { className: 'fr-sim-copy' }, SIM_GUIDES[s.id].goal),
                   h('span', { className: 'fr-sim-case-footer' }, s.steps.length + ' ' + __alloT('stem.firstresponse.sim_decisions', 'decisions'), h('span', null, s.contentWarning ? __alloT('stem.firstresponse.sim_content_warning', 'content warning') : __alloT('stem.firstresponse.sim_begin', 'Begin →')))
@@ -7714,8 +7714,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             heading(__alloT('stem.firstresponse.sim_before_mh', 'Before this scenario')),
             h('p', { className: 'fr-sim-copy' }, sc.contentWarning),
             h('div', { className: 'fr-sim-actions' },
-              h('button', { 'data-fr-focusable': true, onClick: function () { upd('mhAcknowledged', true); }, style: btnPrimary() }, __alloT('stem.firstresponse.sim_understand_start', 'I understand — start')),
-              h('button', { 'data-fr-focusable': true, onClick: leaveScenario, style: btn() }, __alloT('stem.firstresponse.sim_skip', 'Choose another scenario'))
+              h('button', { type: 'button', 'data-fr-focusable': true, onClick: function () { upd('mhAcknowledged', true); }, style: btnPrimary() }, __alloT('stem.firstresponse.sim_understand_start', 'I understand — start')),
+              h('button', { type: 'button', 'data-fr-focusable': true, onClick: leaveScenario, style: btn() }, __alloT('stem.firstresponse.sim_skip', 'Choose another scenario'))
             )
           );
         }
@@ -7747,18 +7747,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })),
             h('div', { className: 'fr-sim-reflect' }, h('h4', null, __alloT('stem.firstresponse.sim_explain', 'Explain it in your own words')), h('p', null, guide.reflect), h('p', { className: 'fr-sim-copy' }, __alloT('stem.firstresponse.sim_explain_modes', 'Say it, write it, sign it, or discuss it with a partner. Use an observation from the scene to explain your action.'))),
             h('div', { className: 'fr-sim-actions' },
-              h('button', { 'data-fr-focusable': true, onClick: function () { pickScenario(sc.id, d.mhAcknowledged); }, style: btnPrimary() }, sc.id === 'changing' ? __alloT('stem.firstresponse.sim_other_outcome', 'Practice the other AED outcome') : __alloT('stem.firstresponse.sim_retry', 'Try again without cues')),
-              h('button', { 'data-fr-focusable': true, onClick: function () { upd('view', guide.skill); }, style: btn() }, __alloT('stem.firstresponse.sim_open_skill', 'Open related skill practice')),
-              sc.id !== 'mh' && h('button', { 'data-fr-focusable': true, onClick: function () {
+              h('button', { type: 'button', 'data-fr-focusable': true, onClick: function () { pickScenario(sc.id, d.mhAcknowledged); }, style: btnPrimary() }, sc.id === 'changing' ? __alloT('stem.firstresponse.sim_other_outcome', 'Practice the other AED outcome') : __alloT('stem.firstresponse.sim_retry', 'Try again without cues')),
+              h('button', { type: 'button', 'data-fr-focusable': true, onClick: function () { upd('view', guide.skill); }, style: btn() }, __alloT('stem.firstresponse.sim_open_skill', 'Open related skill practice')),
+              sc.id !== 'mh' && h('button', { type: 'button', 'data-fr-focusable': true, onClick: function () {
                 updMulti({ view: 'call', callView: 'practice', dispatchPractice: null, dispatchScene: sc.id === 'field' ? 'trail' : 'center' });
               }, style: btn() }, __alloT('stem.firstresponse.dispatch_practice_communication', 'Practice communicating with 911')),
-              h('button', { 'data-fr-focusable': true, onClick: leaveScenario, style: btn() }, __alloT('stem.firstresponse.sim_choose_another', 'Choose another scenario'))
+              h('button', { type: 'button', 'data-fr-focusable': true, onClick: leaveScenario, style: btn() }, __alloT('stem.firstresponse.sim_choose_another', 'Choose another scenario'))
             )
           );
         }
         function restart() {
           return h('section', { className: 'fr-sim-card' }, heading(sc.title), h('p', { className: 'fr-sim-copy' }, __alloT('stem.firstresponse.sim_restart_explanation', 'Start a fresh run to use the new decision trail and coaching feedback.')),
-            h('button', { 'data-fr-focusable': true, style: btnPrimary(), onClick: function () { pickScenario(sc.id, d.mhAcknowledged); } }, __alloT('stem.firstresponse.sim_restart', 'Start a fresh run')));
+            h('button', { type: 'button', 'data-fr-focusable': true, style: btnPrimary(), onClick: function () { pickScenario(sc.id, d.mhAcknowledged); } }, __alloT('stem.firstresponse.sim_restart', 'Start a fresh run')));
         }
         function active() {
           if (stale || !step) return stepIndex >= sc.steps.length && !stale ? debrief() : restart();
@@ -7783,7 +7783,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h4', { className: 'fr-sim-situation' }, step.situation),
                 h('div', { role: 'group', 'aria-label': __alloT('stem.firstresponse.sim_choices', 'Choices'), className: 'fr-sim-choices' }, order.map(function (idx, position) {
                   var c = step.choices[idx], selected = answered && entry.finalChoice === idx;
-                  return h('button', { key: idx, 'data-fr-focusable': true, 'aria-disabled': ready ? 'true' : undefined,
+                  return h('button', { type: 'button', key: idx, 'data-fr-focusable': true, 'aria-disabled': ready ? 'true' : undefined,
                     className: 'fr-sim-choice' + (selected ? ' is-selected is-' + c.impact : ''), onClick: function () { chooseAnswer(idx); } },
                     h('span', { className: 'fr-sim-letter', 'aria-hidden': 'true' }, String.fromCharCode(65 + position)), h('span', null, c.text,
                       selected && h('span', { className: 'fr-sim-choice-state' }, labels[c.impact])));
@@ -7795,7 +7795,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ready && entry.tries > 1 && h('p', null, __alloT('stem.firstresponse.sim_correction_saved', 'Revision recorded. Notice the observation that changed your decision.'))
                 )),
                 !ready && h('div', { className: 'fr-sim-hint' },
-                  h('button', { 'data-fr-focusable': true, 'aria-expanded': hintUsed, 'aria-controls': 'fr-sim-coaching', style: btn({ fontSize: 12 }), onClick: function () {
+                  h('button', { type: 'button', 'data-fr-focusable': true, 'aria-expanded': hintUsed, 'aria-controls': 'fr-sim-coaching', style: btn({ fontSize: 12 }), onClick: function () {
                     if (hintUsed) return;
                     var next = log.slice();
                     if (entry) next[stepIndex] = Object.assign({}, entry, { hintUsed: true });
@@ -7804,8 +7804,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { id: 'fr-sim-coaching', hidden: !hintUsed }, h('p', { className: 'fr-sim-copy' }, best.feedback))
                 ),
                 h('div', { className: 'fr-sim-actions' },
-                  h('button', { 'data-fr-focusable': true, onClick: leaveScenario, style: btn() }, __alloT('stem.firstresponse.sim_leave', 'Leave scenario')),
-                  ready && h('button', { 'data-fr-focusable': true, onClick: nextStep, style: btnPrimary() }, stepIndex === sc.steps.length - 1 ? __alloT('stem.firstresponse.sim_see_debrief', 'See your debrief →') : __alloT('stem.firstresponse.sim_next', 'Next observation →'))
+                  h('button', { type: 'button', 'data-fr-focusable': true, onClick: leaveScenario, style: btn() }, __alloT('stem.firstresponse.sim_leave', 'Leave scenario')),
+                  ready && h('button', { type: 'button', 'data-fr-focusable': true, onClick: nextStep, style: btnPrimary() }, stepIndex === sc.steps.length - 1 ? __alloT('stem.firstresponse.sim_see_debrief', 'See your debrief →') : __alloT('stem.firstresponse.sim_next', 'Next observation →'))
                 )
               )
             )
@@ -7896,7 +7896,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function tabBtn(id, label) {
           var active = aiView === id;
-          return h('button', { 'data-fr-focusable': true, key: id, role: 'tab',
+          return h('button', { type: 'button', 'data-fr-focusable': true, key: id, role: 'tab',
             id: 'firstresponse-ai-tab-' + id,
             'aria-controls': 'firstresponse-ai-panel-' + id,
             'aria-selected': active ? 'true' : 'false',
@@ -8069,7 +8069,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 style: { display: 'flex', flexDirection: 'column', gap: 6 } },
                 difficulties.map(function(diff) {
                   var active = aiDifficulty === diff.id;
-                  return h('button', { key: diff.id, 'data-fr-focusable': true,
+                  return h('button', { type: 'button', key: diff.id, 'data-fr-focusable': true,
                     role: 'radio', 'aria-checked': active ? 'true' : 'false',
                     onClick: function() { upd('aiDifficulty', diff.id); frAnnounce(diff.label); },
                     style: btn({
@@ -8082,7 +8082,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ),
               h('div', { style: { marginTop: 12 } },
-                h('button', { 'data-fr-focusable': true,
+                h('button', { type: 'button', 'data-fr-focusable': true,
                   'aria-label': aiLoadingScene ? 'Generating scene...' : 'Generate a new scene',
                   'aria-busy': aiLoadingScene ? 'true' : 'false',
                   disabled: aiLoadingScene,
@@ -8108,7 +8108,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }),
               h('div', { style: { marginTop: 8, fontSize: 11, color: T.dim, marginBottom: 8 } },
                 aiResponse.length, __alloT('stem.firstresponse.characters_aim_for_150_400', ' characters. Aim for ~150–400.')),
-              h('button', { 'data-fr-focusable': true,
+              h('button', { type: 'button', 'data-fr-focusable': true,
                 'aria-label': aiLoadingCritique ? 'Getting critique...' : 'Get AI critique of your response',
                 'aria-busy': aiLoadingCritique ? 'true' : 'false',
                 disabled: aiLoadingCritique || !aiResponse.trim(),
@@ -8243,8 +8243,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ].map(function (item, i) { return h('div', { key: i, className: 'fr-reason-card' }, h('span', { className: 'fr-reason-number', 'aria-hidden': 'true' }, i + 1), h('h3', null, item[0]), h('p', null, item[1])); })),
             h('p', { className: 'fr-reason-context' }, __alloT('stem.firstresponse.reason_context', 'Practice role: an adult helper with the training stated in each scene. Scene safety has already been checked. In a real emergency, get help and give care within your training.')),
             h('div', { className: 'fr-reason-actions' },
-              h('button', { style: btnPrimary(), 'data-fr-focusable': true, onClick: function () { begin(FA_CASES.map(function (v) { return v.id; })); } }, __alloT('stem.firstresponse.reason_start', 'Start 10-scene practice')),
-              h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { upd('view', 'mastery'); } }, __alloT('stem.firstresponse.reason_record_button', 'Open practice record'))),
+              h('button', { type: 'button', style: btnPrimary(), 'data-fr-focusable': true, onClick: function () { begin(FA_CASES.map(function (v) { return v.id; })); } }, __alloT('stem.firstresponse.reason_start', 'Start 10-scene practice')),
+              h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { upd('view', 'mastery'); } }, __alloT('stem.firstresponse.reason_record_button', 'Open practice record'))),
             h('details', null, h('summary', null, __alloT('stem.firstresponse.reason_actions_reference', 'Review the six actions')), h('div', { className: 'fr-reason-records' }, ACTIONS.map(function (a) { return h('div', { className: 'fr-reason-card', key: a.id }, h('h3', null, a.label), h('p', null, a.def)); })))
           ));
         }
@@ -8257,9 +8257,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p', null, __alloT('stem.firstresponse.reason_review_body', 'The first check shows what you chose before correction. A supported decision is a useful next practice target.')),
               stats([[independent + ' / ' + p.queue.length, __alloT('stem.firstresponse.reason_independent', 'First check, without a hint')], [revisit.length, __alloT('stem.firstresponse.reason_supported', 'Practiced with support')], [p.queue.length, __alloT('stem.firstresponse.reason_completed', 'Scenes completed')]])),
             h('div', { className: 'fr-reason-actions' },
-              revisit.length > 0 && h('button', { style: btnPrimary(), 'data-fr-focusable': true, onClick: function () { begin(revisit, 'revisit'); } }, __alloT('stem.firstresponse.reason_revisit', 'Revisit supported decisions')),
-              h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { begin(FA_CASES.map(function (v) { return v.id; })); } }, __alloT('stem.firstresponse.reason_new_set', 'Start a new mixed set')),
-              h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { upd('view', 'mastery'); } }, __alloT('stem.firstresponse.reason_record_button', 'Open practice record'))),
+              revisit.length > 0 && h('button', { type: 'button', style: btnPrimary(), 'data-fr-focusable': true, onClick: function () { begin(revisit, 'revisit'); } }, __alloT('stem.firstresponse.reason_revisit', 'Revisit supported decisions')),
+              h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { begin(FA_CASES.map(function (v) { return v.id; })); } }, __alloT('stem.firstresponse.reason_new_set', 'Start a new mixed set')),
+              h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { upd('view', 'mastery'); } }, __alloT('stem.firstresponse.reason_record_button', 'Open practice record'))),
             h('ol', { className: 'fr-reason-review' }, p.queue.map(function (id, i) {
               var v = caseById(id), r = p.log[i], independentRound = faIndependent(r, v);
               return h('li', { key: id }, h('span', { className: 'fr-reason-tag' + (independentRound ? '' : ' supported') }, independentRound ? __alloT('stem.firstresponse.reason_independent', 'First check, without a hint') : __alloT('stem.firstresponse.reason_supported', 'Practiced with support')),
@@ -8314,9 +8314,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('fieldset', null, h('legend', null, __alloT('stem.firstresponse.reason_clue_legend', '1. Which clue matters most?')), options(v.cues.map(function (cue, i) { return { id: i, label: cue }; }), 'cue')),
             h('fieldset', null, h('legend', null, __alloT('stem.firstresponse.reason_action_legend', '2. What would you do next?')), options(ACTIONS, 'action'))),
           h('div', { className: 'fr-reason-actions' },
-            !complete && h('button', { style: btnPrimary(), 'data-fr-focusable': true, disabled: p.cue === null || p.action === null, onClick: check }, __alloT('stem.firstresponse.reason_check', 'Check my reasoning')),
-            !complete && h('button', { style: btn(), 'data-fr-focusable': true, 'aria-expanded': !!p.hintUsed, 'aria-controls': 'fr-reason-hint', onClick: function () { change({ hintUsed: true }); } }, __alloT('stem.firstresponse.reason_hint_button', 'Use a reasoning hint')),
-            complete && h('button', { style: btnPrimary(), 'data-fr-focusable': true, onClick: next }, p.position === p.queue.length - 1 ? __alloT('stem.firstresponse.reason_review_button', 'Review my decisions') : __alloT('stem.firstresponse.reason_next', 'Next scene'))),
+            !complete && h('button', { type: 'button', style: btnPrimary(), 'data-fr-focusable': true, disabled: p.cue === null || p.action === null, onClick: check }, __alloT('stem.firstresponse.reason_check', 'Check my reasoning')),
+            !complete && h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, 'aria-expanded': !!p.hintUsed, 'aria-controls': 'fr-reason-hint', onClick: function () { change({ hintUsed: true }); } }, __alloT('stem.firstresponse.reason_hint_button', 'Use a reasoning hint')),
+            complete && h('button', { type: 'button', style: btnPrimary(), 'data-fr-focusable': true, onClick: next }, p.position === p.queue.length - 1 ? __alloT('stem.firstresponse.reason_review_button', 'Review my decisions') : __alloT('stem.firstresponse.reason_next', 'Next scene'))),
           !complete && (p.cue === null || p.action === null) && h('p', { className: 'fr-reason-muted' }, __alloT('stem.firstresponse.reason_select_both', 'Select one clue and one action to check your reasoning.')),
           p.hintUsed && h('div', { className: 'fr-reason-hint', id: 'fr-reason-hint' }, h('strong', null, __alloT('stem.firstresponse.reason_hint_label', 'Reasoning hint: ')), v.cues[0], h('p', null, __alloT('stem.firstresponse.reason_hint_guide', 'Use this clue to choose an action. This round will be recorded as supported practice.'))),
           h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, p.feedback && h('div', { className: 'fr-reason-feedback' + (complete ? ' is-complete' : '') },
@@ -8328,7 +8328,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               p.feedback.action && h('li', null, __alloT('stem.firstresponse.reason_action_right', 'Your action fits this scene. Choose the clue that explains why.'))),
             complete && h('div', { className: 'fr-reason-transfer' }, h('strong', null, __alloT('stem.firstresponse.reason_transfer', 'If the situation changes')), h('p', null, v.transfer)),
             complete && source(v))),
-          h('div', { className: 'fr-reason-actions' }, h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { upd('view', 'mastery'); } }, __alloT('stem.firstresponse.reason_record_button', 'Open practice record')))
+          h('div', { className: 'fr-reason-actions' }, h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { upd('view', 'mastery'); } }, __alloT('stem.firstresponse.reason_record_button', 'Open practice record')))
         ));
       }
 
@@ -8355,8 +8355,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               [remaining.length, __alloT('stem.firstresponse.reason_record_remaining', 'Scenes for another check')]
             ].map(function (item, i) { return h('div', { key: i, className: 'fr-reason-card' }, h('strong', null, item[0]), h('span', null, item[1])); })),
             h('div', { className: 'fr-reason-actions' },
-              remaining.length > 0 && h('button', { style: btnPrimary(), 'data-fr-focusable': true, onClick: function () { start(remaining.map(function (v) { return v.id; })); } }, __alloT('stem.firstresponse.reason_record_target', 'Practice remaining scenes')),
-              h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { upd('view', 'firstAction'); } }, d.faPractice ? __alloT('stem.firstresponse.reason_resume', 'Return to current practice') : __alloT('stem.firstresponse.reason_record_open', 'Open First Action Sleuth')))),
+              remaining.length > 0 && h('button', { type: 'button', style: btnPrimary(), 'data-fr-focusable': true, onClick: function () { start(remaining.map(function (v) { return v.id; })); } }, __alloT('stem.firstresponse.reason_record_target', 'Practice remaining scenes')),
+              h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { upd('view', 'firstAction'); } }, d.faPractice ? __alloT('stem.firstresponse.reason_resume', 'Return to current practice') : __alloT('stem.firstresponse.reason_record_open', 'Open First Action Sleuth')))),
           h('section', { 'aria-labelledby': 'fr-reason-coverage' }, h('h3', { id: 'fr-reason-coverage' }, __alloT('stem.firstresponse.reason_coverage', 'Connections by action')),
             h('div', { className: 'fr-reason-steps' }, FA_ACTIONS.map(function (a) {
               var cases = FA_CASES.filter(function (v) { return v.correct === a.id; });
@@ -8371,7 +8371,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h3', null, v.title),
                 (practiced || reasoned) && h('p', { className: 'fr-reason-muted' }, __alloT('stem.firstresponse.reason_checks_count', 'Checks without support: ') + (Number(entry.reasonedCount) || 0) + ' · ' + __alloT('stem.firstresponse.reason_practices_count', 'Completed practices: ') + (Number(entry.practiceCount) || 0)),
                 legacy && h('details', null, h('summary', null, __alloT('stem.firstresponse.reason_legacy_details', 'Earlier practice history')), h('p', null, __alloT('stem.firstresponse.reason_legacy_body', 'Your previous action-only result is preserved. The updated activity also checks the observation behind the action.'))),
-                h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { start([v.id]); }, 'aria-label': __alloT('stem.firstresponse.reason_practice_scene', 'Practice scene: ') + v.title }, __alloT('stem.firstresponse.reason_practice_this', 'Practice this scene')));
+                h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { start([v.id]); }, 'aria-label': __alloT('stem.firstresponse.reason_practice_scene', 'Practice scene: ') + v.title }, __alloT('stem.firstresponse.reason_practice_this', 'Practice this scene')));
             }))),
           h('p', { className: 'fr-reason-context', style: { marginTop: 20 } }, __alloT('stem.firstresponse.reason_record_saved', 'Completed practice records are saved on this device. A session can be resumed while you move between lab activities.')),
           disclaimerFooter()
@@ -8945,7 +8945,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               slider('rate', __alloT('stem.firstresponse.depth_explorer_rate_control', 'Animation rate'), 80, 140, 5, depthLab.rate, __alloT('stem.firstresponse.depth_explorer_rate_unit', '/ min'), __alloT('stem.firstresponse.depth_explorer_rate_help', 'The moving demonstration uses this rate. Static positions let you inspect a single push.'))),
             h('div', { className: 'fr-depth-poses', role: 'group', 'aria-label': __alloT('stem.firstresponse.depth_explorer_pose_group', 'Inspect the compression cycle') }, [
               ['press', __alloT('stem.firstresponse.depth_explorer_press', 'Show compression')], ['release', __alloT('stem.firstresponse.depth_explorer_release', 'Show release')], ['cycle', __alloT('stem.firstresponse.depth_explorer_cycle', 'Animate cycle')]
-            ].map(function (item) { return h('button', { key: item[0], 'aria-pressed': depthLab.motion === item[0], 'data-fr-focusable': true,
+            ].map(function (item) { return h('button', { type: 'button', key: item[0], 'aria-pressed': depthLab.motion === item[0], 'data-fr-focusable': true,
               style: btn({ background: depthLab.motion === item[0] ? '#164e63' : T.card, borderColor: depthLab.motion === item[0] ? '#67e8f9' : T.border }),
               onClick: function () { setDepthLab({ motion: item[0] }); } }, item[1]); })),
             h('div', { className: 'fr-depth-readout', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, h('p', null, depthText), h('p', null, recoilText), h('p', null, rateText)),
@@ -8967,9 +8967,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               savedDepth && h('p', { className: 'fr-depth-measure-comparison' }, __alloT('stem.firstresponse.depth_inspect_compare', 'Movement from release to peak: saved A {a} cm; current B {b} cm.').replace('{a}', depthNumber(savedDepth.depth - savedDepth.lean)).replace('{b}', depthNumber(depthLab.depth - depthLab.lean))),
               h('p', { className: 'fr-depth-measure-scope' }, __alloT('stem.firstresponse.depth_inspect_scope', 'These distances describe the illustrated chest. They do not measure force, blood flow, or your hands-on technique.'))),
             h('div', { className: 'fr-depth-examples' },
-              h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { depthExample('lean'); } }, __alloT('stem.firstresponse.depth_explorer_try_lean', 'Try a leaning example')),
-              h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { depthExample('shallow'); } }, __alloT('stem.firstresponse.depth_explorer_try_shallow', 'Try a shallow example')),
-              h('button', { style: btn(), 'data-fr-focusable': true, onClick: function () { depthExample('good'); } }, __alloT('stem.firstresponse.depth_explorer_reset', 'Reset model settings'))),
+              h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { depthExample('lean'); } }, __alloT('stem.firstresponse.depth_explorer_try_lean', 'Try a leaning example')),
+              h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { depthExample('shallow'); } }, __alloT('stem.firstresponse.depth_explorer_try_shallow', 'Try a shallow example')),
+              h('button', { type: 'button', style: btn(), 'data-fr-focusable': true, onClick: function () { depthExample('good'); } }, __alloT('stem.firstresponse.depth_explorer_reset', 'Reset model settings'))),
             h('p', null, __alloT('stem.firstresponse.depth_explorer_prompt', 'Investigate: leave the peak depth unchanged and add leaning. Does reaching the same lowest point guarantee full recoil? Compare the release position and the curve.')),
             renderDepthComparison(),
             h('p', null, __alloT('stem.firstresponse.depth_explorer_scope', 'These are illustrative model settings, not sensor measurements or a performance score. Reduced-motion mode holds the released position during animation; the two static controls remain available.')),
@@ -9367,11 +9367,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('option', { key: s.id, value: i + 1 }, (i + 1) + '. ' + s.label);
               })),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 } },
-              h('button', { disabled: recPose === 0, onClick: function () { upd('b3dRecView', recPose - 1); },
+              h('button', { type: 'button', disabled: recPose === 0, onClick: function () { upd('b3dRecView', recPose - 1); },
                 style: btn({ minHeight: 40, fontSize: 12 }) }, __alloT('stem.firstresponse.recovery_review_previous', 'Previous pose')),
-              h('button', { disabled: recPose === recDone.length, onClick: function () { upd('b3dRecView', recPose + 1); },
+              h('button', { type: 'button', disabled: recPose === recDone.length, onClick: function () { upd('b3dRecView', recPose + 1); },
                 style: btn({ minHeight: 40, fontSize: 12 }) }, __alloT('stem.firstresponse.recovery_review_next', 'Next pose')),
-              h('button', { disabled: recPose === recDone.length, onClick: function () { upd('b3dRecView', null); },
+              h('button', { type: 'button', disabled: recPose === recDone.length, onClick: function () { upd('b3dRecView', null); },
                 style: btn({ minHeight: 40, fontSize: 12 }) }, __alloT('stem.firstresponse.recovery_review_latest', 'Latest completed pose'))),
             h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
               style: { marginTop: 10, fontSize: 12, color: T.text, lineHeight: 1.6 } },
@@ -9536,7 +9536,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function tabBtn(id, label) {
           var active = tab === id;
-          return h('button', {
+          return h('button', { type: 'button',
             key: id, role: 'tab', 'aria-selected': active ? 'true' : 'false',
             id: 'firstresponse-body-tab-' + id,
             'aria-controls': 'firstresponse-body-panel-' + id,
@@ -9565,7 +9565,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function hazardRow(hz) {
           var hit = violations.indexOf(hz.id) !== -1;
           return h('div', { key: hz.id },
-            h('button', {
+            h('button', { type: 'button',
               onClick: function () {
                 if (hit) return;
                 upd('b3dViolations', violations.concat([hz.id]));
@@ -9578,7 +9578,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
 
         return h('div', { className: 'fr-body3d' },
-          h('button', { onClick: function () { if (frCoachRef.current.running) stopCoach(); upd('view', 'menu'); }, style: btn({ padding: '6px 12px', fontSize: 12, marginBottom: 12 }) },
+          h('button', { type: 'button', onClick: function () { if (frCoachRef.current.running) stopCoach(); upd('view', 'menu'); }, style: btn({ padding: '6px 12px', fontSize: 12, marginBottom: 12 }) },
             __alloT('stem.firstresponse.b3d_back', '← Menu')),
           h('h2', { style: { margin: '0 0 6px', fontSize: 20, color: T.text } },
             h('span', { 'aria-hidden': 'true' }, '🫀 '), __alloT('stem.firstresponse.b3d_title', 'Body position in 3D')),
@@ -9606,7 +9606,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('span', { style: { fontSize: 12, fontWeight: 700, color: T.muted } }, __alloT('stem.firstresponse.b3d_age', 'Who is it?')),
             CPR_AGES.map(function (a) {
               var on = age === a.id;
-              return h('button', { key: a.id, 'aria-pressed': on ? 'true' : 'false',
+              return h('button', { type: 'button', key: a.id, 'aria-pressed': on ? 'true' : 'false',
                 'aria-label': a.label + ' — ' + a.who,
                 onClick: function () {
                   // Changing age on the pad tab swaps which targets exist, so
@@ -9677,7 +9677,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   tab === 'gate' || tab === 'coach' || tab === 'recovery' ? [['head', __alloT('stem.firstresponse.realism_camera_head', 'Head close-up')]] : [],
                   [['side', __alloT('stem.firstresponse.depth_explorer_camera_side', 'Side view')], ['above', __alloT('stem.firstresponse.depth_explorer_camera_above', 'Overhead view')], ['home', __alloT('stem.firstresponse.depth_explorer_camera_home', 'Whole manikin')]]).map(function (item) {
                   var armsHidden = item[0] === 'arms' && ((tab === 'place' && placed !== 'correct') || (tab === 'depth' && !depthLab.hands));
-                  return h('button', { key: item[0], style: btn({ fontSize: 12 }), disabled: st3 !== 'ready' || armsHidden, 'data-fr-focusable': true, onClick: function () { cameraPreset(item[0]); } }, item[1]);
+                  return h('button', { type: 'button', key: item[0], style: btn({ fontSize: 12 }), disabled: st3 !== 'ready' || armsHidden, 'data-fr-focusable': true, onClick: function () { cameraPreset(item[0]); } }, item[1]);
                 })),
               renderHandInspection(),
               tab === 'depth' && renderModelKey(),
@@ -9691,7 +9691,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                  ['Zoom in', '＋', function () { BODY3D.zoom(-0.5); }],
                  ['Zoom out', '－', function () { BODY3D.zoom(0.5); }],
                  ['Reset the view', '⌂', function () { setFrRecoveryHandSelection(null); BODY3D.reset(); }]].map(function (c) {
-                  return h('button', { key: c[0], 'aria-label': c[0], disabled: st3 !== 'ready', onClick: c[2],
+                  return h('button', { type: 'button', key: c[0], 'aria-label': c[0], disabled: st3 !== 'ready', onClick: c[2],
                     style: btn({ padding: '6px 10px', fontSize: 12, minWidth: 34, opacity: st3 === 'ready' ? 1 : 0.45 }) }, c[1]);
                 })
               ),
@@ -9720,7 +9720,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   BREATHING_GATE.map(function (g) {
                     var picked = gate === g.id;
                     return h('div', { key: g.id },
-                      h('button', { onClick: function () { upd('b3dGate', g.id); frAnnounce(g.label + '. ' + g.why); },
+                      h('button', { type: 'button', onClick: function () { upd('b3dGate', g.id); frAnnounce(g.label + '. ' + g.why); },
                         style: btn({ width: '100%', border: '1px solid ' + (picked ? T.ok : T.border) }) }, g.label),
                       picked && note(g.action === 'cpr'
                         ? __alloT('stem.firstresponse.b3d_gate_cpr', '→ Compressions')
@@ -9739,7 +9739,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   __alloT('stem.firstresponse.b3d_place_p', 'Tap a spot on the chest in the 3D view, or pick from the list. Both do the same thing.')),
                 h('div', { style: { display: 'flex', flexDirection: 'column', gap: 5 } },
                   BODY_PARTS.map(function (p) {
-                    return h('button', { key: p.id, 'aria-pressed': placed === p.id ? 'true' : 'false',
+                    return h('button', { type: 'button', key: p.id, 'aria-pressed': placed === p.id ? 'true' : 'false',
                       onClick: function () { pickZone(p.id); },
                       style: btn({ width: '100%', fontSize: 13, border: '1px solid ' + (placed === p.id ? T.accent : T.border) }) }, p.label);
                   })
@@ -9777,7 +9777,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { display: 'flex', flexDirection: 'column', gap: 5 } },
                   agePads.map(function (p) {
                     var on = padSelections.indexOf(p.id) !== -1;
-                    return h('button', { key: p.id, 'aria-pressed': on ? 'true' : 'false',
+                    return h('button', { type: 'button', key: p.id, 'aria-pressed': on ? 'true' : 'false',
                       onClick: function () { pickZone(p.id); },
                       style: btn({ width: '100%', fontSize: 13, border: '1px solid ' + (on ? T.accent : T.border) }) }, (on ? 'Placed: ' : '') + p.label);
                   })
@@ -9812,7 +9812,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   __alloT('stem.firstresponse.b3d_depth_h', 'How hard, and what happens between pushes')),
                 h('div', { style: { display: 'flex', flexDirection: 'column', gap: 5 } },
                   ageMechanics.map(function (m) {
-                    return h('button', { key: m.id, 'aria-pressed': mech === m.id ? 'true' : 'false',
+                    return h('button', { type: 'button', key: m.id, 'aria-pressed': mech === m.id ? 'true' : 'false',
                       onClick: function () { depthExample(m.id); frAnnounce(m.label + '. ' + m.why); },
                       style: btn({ width: '100%', fontSize: 13, border: '1px solid ' + (mech === m.id ? T.accent : T.border) }) }, m.label);
                   })
@@ -9866,7 +9866,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   : 'For an adult sudden collapse, a rescuer who cannot or will not give breaths should start hands-only compressions. If willing and able, use 30:2. This screen scores timing and sequence only - never depth, force, airway seal or real chest rise.');
 
                 function settingButton(on, label, onClick, disabled) {
-                  return h('button', {
+                  return h('button', { type: 'button',
                     disabled: !!disabled,
                     'aria-pressed': on ? 'true' : 'false',
                     onClick: onClick,
@@ -9912,7 +9912,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       style: { width: '100%', marginBottom: 8 } }),
                     note(ageInfo.icon + ' ' + ageInfo.label + ' hand position', ageInfo.hands, 'ok'),
                     note('Model shown', modelTechnique),
-                    h('button', { onClick: startCoach, style: btnPrimary({ width: '100%', marginTop: 10, textAlign: 'center', fontSize: 15, padding: '12px 16px' }) },
+                    h('button', { type: 'button', onClick: startCoach, style: btnPrimary({ width: '100%', marginTop: 10, textAlign: 'center', fontSize: 15, padding: '12px 16px' }) },
                       coachMode === 'trained' ? 'Start 30:2 practice' : (coachMode === 'scenario' ? 'Start full arrest scenario' : (pediatricCoach ? 'Start compression-only fallback' : 'Start hands-only practice')))
                   ),
 
@@ -9937,7 +9937,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     session.mode === 'scenario' && (session.phase === 'assessment' || session.phase === 'call' || session.phase === 'aed') && h('div', { role: 'group', style: { padding: 10, borderRadius: 9, background: T.cardAlt, border: '1px solid ' + T.accent, marginBottom: 10 } },
                       h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.5, marginBottom: 7 } },
                         session.phase === 'assessment' ? 'Confirm the person is unresponsive and not breathing normally.' : (session.phase === 'call' ? 'Use speakerphone so dispatch can coach you while you start.' : 'Turn on the AED, attach pads, and follow every voice prompt.')),
-                      h('button', { onClick: function () { scenarioAction(session.phase === 'assessment' ? 'assess' : (session.phase === 'call' ? 'call' : 'aed')); }, style: btnPrimary({ width: '100%', textAlign: 'center' }) },
+                      h('button', { type: 'button', onClick: function () { scenarioAction(session.phase === 'assessment' ? 'assess' : (session.phase === 'call' ? 'call' : 'aed')); }, style: btnPrimary({ width: '100%', textAlign: 'center' }) },
                         session.phase === 'assessment' ? 'Check response and breathing' : (session.phase === 'call' ? 'Call 911 on speaker' : 'Apply AED and follow prompts'))
                     ),
                     h('div', { role: 'progressbar', 'aria-label': __alloT('stem.firstresponse.a11y_compressions_in_this_cycle', 'Compressions in this cycle'),
@@ -9963,7 +9963,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         h('div', { style: { fontSize: 18, fontWeight: 900, color: (session.mode === 'scenario' ? (session.releaseCount ? Math.round(session.holdDurations.filter(function (ms) { return ms >= 120 && ms <= 500; }).length / session.releaseCount * 100) : 0) : metrics.consistencyPct) >= 70 ? T.ok : T.warn } }, session.mode === 'scenario' ? (session.releaseCount ? Math.round(session.holdDurations.filter(function (ms) { return ms >= 120 && ms <= 500; }).length / session.releaseCount * 100) : 0) + '%' : metrics.consistencyPct + '%'))
                     ),
                     h('div', { style: { textAlign: 'center', fontSize: 12, fontWeight: 800, color: paceColor, marginBottom: 8 } }, paceText),
-                    (session.phase === 'compressions' || session.phase === 'resume') && h('button', {
+                    (session.phase === 'compressions' || session.phase === 'resume') && h('button', { type: 'button',
                       onClick: session.mode === 'scenario' && session.phase !== 'resume' ? recordScenarioCompressionClick : recordCoachCompression,
                       onPointerDown: session.mode === 'scenario' ? recordScenarioCompressionDown : undefined,
                       onPointerUp: session.mode === 'scenario' ? recordScenarioCompressionUp : undefined,
@@ -9977,7 +9977,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         background: session.phase === 'resume' ? '#b91c1c' : 'radial-gradient(circle at 35% 30%, #ef4444, #991b1b)',
                         color: '#fff', fontSize: 20, fontWeight: 950, cursor: 'pointer', boxShadow: '0 14px 34px rgba(220,38,38,.34)' }
                     }, session.phase === 'resume' ? 'RESUME' : (session.mode === 'scenario' ? 'PRESS + RELEASE' : 'PRESS')),
-                    session.phase === 'breaths' && session.breathCount < CPR_COACH_SPEC.breathsPerCycle && h('button', {
+                    session.phase === 'breaths' && session.breathCount < CPR_COACH_SPEC.breathsPerCycle && h('button', { type: 'button',
                       'aria-disabled': breathReady ? 'false' : 'true',
                       onClick: recordCoachBreath,
                       'aria-label': 'Give simulated breath ' + (session.breathCount + 1) + ' of 2',
@@ -9987,7 +9987,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, breathReady ? 'Give breath ' + (session.breathCount + 1) : 'Let the chest fall...'),
                     inBreathPhase && h('div', { style: { marginTop: 6, fontSize: 11, color: T.dim, textAlign: 'center', lineHeight: 1.5 } },
                       'Each real breath should take about one second and use only enough air for visible chest rise; avoid excessive ventilation. This screen locks each simulated rise and fall but cannot assess seal or air volume.'),
-                    h('button', { onClick: stopCoach, style: btn({ display: 'block', margin: '10px auto 0', padding: '6px 11px', fontSize: 11.5 }) }, 'Stop and reset')
+                    h('button', { type: 'button', onClick: stopCoach, style: btn({ display: 'block', margin: '10px auto 0', padding: '6px 11px', fontSize: 11.5 }) }, 'Stop and reset')
                   ),
 
                   session.phase === 'complete' && session.summary && h('div', { style: { padding: 13, borderRadius: 10, background: T.card, border: '2px solid ' + (session.summary.score >= 75 ? T.ok : T.warn) } },
@@ -9997,7 +9997,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'Median rate: ' + session.summary.medianBpm + ' bpm | In range: ' + session.summary.inRangePct + '% | Consistency: ' + session.summary.consistencyPct + '%',
                       session.summary.mode === 'scenario' ? ' | Steps: ' + session.summary.scenarioSteps.join(' > ') + ' | Release timing: ' + session.summary.releaseTimingPct + '%' : (session.summary.mode === 'trained' ? ' | Longest breath pause: ' + (session.summary.longestPauseMs / 1000).toFixed(1) + ' s' : '')),
                     note('What this score means', session.summary.mode === 'scenario' ? 'It reflects sequence timing plus the screen?s press/release gesture only. It does not assess response checks, call quality, compression depth, recoil, force, airway seal, ventilation volume, AED pad placement or readiness to perform CPR.' : (session.summary.mode === 'trained' ? 'It reflects screen timing and the 30:2 sequence only. It does not measure compression depth, full recoil, hand force, airway seal, ventilation volume or readiness to perform CPR.' : 'It reflects screen compression timing only. It does not mean compression-only CPR is preferred for this age or cause, and it does not measure depth, recoil, force or readiness to perform CPR.'), 'warn'),
-                    h('button', { onClick: stopCoach, style: btnPrimary({ marginTop: 10, width: '100%', textAlign: 'center' }) }, 'Practice again')
+                    h('button', { type: 'button', onClick: stopCoach, style: btnPrimary({ marginTop: 10, width: '100%', textAlign: 'center' }) }, 'Practice again')
                   ),
                   !session.running && session.phase === 'idle' && best && h('div', { style: { marginTop: 8, fontSize: 11, color: T.dim, textAlign: 'center' } },
                     'Previous ' + (best.mode === 'scenario' ? 'full arrest scenario' : 'timing + sequence') + ' score: ' + best.score + ' / 100')
@@ -10018,7 +10018,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       __alloT('stem.firstresponse.b3d_call_p', 'The other tabs each teach one piece. Here you have to put them together the way a real call makes you — assess, choose a technique for the person in front of you, place your hands, and adapt when an AED turns up.')),
                     h('div', { style: { display: 'flex', flexDirection: 'column', gap: 7 } },
                       CALL_CASES.map(function (c) {
-                        return h('button', { key: c.id,
+                        return h('button', { type: 'button', key: c.id,
                           'aria-label': 'Start scenario: ' + c.title,
                           onClick: function () { setRun({ caseId: c.id, step: 0, wrong: 0, unsafe: [], picked: null }); frAnnounce('Scenario: ' + c.title + '. ' + c.scene); },
                           style: btn({ width: '100%' }) },
@@ -10038,7 +10038,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var grade = run.unsafe.length >= 2 ? 'F' : (run.unsafe.length ? 'D' : (run.wrong >= 3 ? 'C' : (run.wrong ? 'B' : 'A')));
 
                 return h('div', null,
-                  h('button', { onClick: function () { setRun({ caseId: null }); }, style: btn({ padding: '5px 10px', fontSize: 12, marginBottom: 10 }) },
+                  h('button', { type: 'button', onClick: function () { setRun({ caseId: null }); }, style: btn({ padding: '5px 10px', fontSize: 12, marginBottom: 10 }) },
                     __alloT('stem.firstresponse.b3d_call_back', '← Scenarios')),
                   h('h2', { style: { margin: '0 0 4px', fontSize: 15, color: T.accentHi } },
                     h('span', { 'aria-hidden': 'true' }, kase.icon + ' '), kase.title),
@@ -10053,7 +10053,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         var isPick = run.picked === o.id;
                         var tone = !run.picked ? T.border : (o.verdict === 'correct' ? T.ok : (o.verdict === 'unsafe' ? T.danger : T.warn));
                         return h('div', { key: o.id },
-                          h('button', { disabled: !!run.picked,
+                          h('button', { type: 'button', disabled: !!run.picked,
                             onClick: function () {
                               var patch = { picked: o.id };
                               if (o.verdict === 'unsafe' && run.unsafe.indexOf(o.id) === -1) patch.unsafe = run.unsafe.concat([kase.id + ':' + run.step + ':' + o.id]);
@@ -10069,7 +10069,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             o.why));
                       })
                     ),
-                    pickedOpt && h('button', {
+                    pickedOpt && h('button', { type: 'button',
                       onClick: function () { setRun({ step: run.step + 1, picked: null }); },
                       style: btn({ marginTop: 10, background: T.accent, color: '#fff', border: '1px solid ' + T.accent, fontSize: 13 }) },
                       run.step + 1 >= kase.steps.length
@@ -10086,9 +10086,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       __alloT('stem.firstresponse.b3d_call_unsafe_b', 'Every unsafe option in this scenario is one people really choose, usually while trying to help. Run it again and notice what made it look reasonable at the time.'), 'bad'),
                     note(__alloT('stem.firstresponse.b3d_call_debrief', 'What this call teaches'), kase.debrief, 'ok'),
                     h('div', { style: { display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' } },
-                      h('button', { onClick: function () { setRun({ step: 0, wrong: 0, unsafe: [], picked: null }); }, style: btn({ fontSize: 12.5 }) },
+                      h('button', { type: 'button', onClick: function () { setRun({ step: 0, wrong: 0, unsafe: [], picked: null }); }, style: btn({ fontSize: 12.5 }) },
                         __alloT('stem.firstresponse.b3d_call_again', '↺ Run it again')),
-                      h('button', { onClick: function () { setRun({ caseId: null }); }, style: btn({ fontSize: 12.5, background: T.accent, color: '#fff', border: '1px solid ' + T.accent }) },
+                      h('button', { type: 'button', onClick: function () { setRun({ caseId: null }); }, style: btn({ fontSize: 12.5, background: T.accent, color: '#fff', border: '1px solid ' + T.accent }) },
                         __alloT('stem.firstresponse.b3d_call_next_case', 'Another scenario →')))
                   )
                 );
@@ -10106,14 +10106,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var done = recDone.indexOf(s.id) !== -1;
                     var next = recDone.length === i;
                     return h('li', { key: s.id, style: { fontSize: 12.5, color: done ? T.ok : (next ? T.text : T.dim), lineHeight: 1.5 } },
-                      h('button', { disabled: !next,
+                      h('button', { type: 'button', disabled: !next,
                         onClick: function () { updMulti({ b3dRec: recDone.concat([s.id]), b3dRecView: null }); frAnnounce('Step ' + (i + 1) + '. ' + s.label + '. ' + s.why); },
                         style: btn({ padding: '6px 9px', fontSize: 12.5, width: '100%', opacity: next ? 1 : 0.75, cursor: next ? 'pointer' : 'default', border: '1px solid ' + (done ? T.ok : T.border) }) },
                         h('span', { 'aria-hidden': 'true' }, s.icon + ' '), s.label),
                       done && h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.55, padding: '4px 2px 0' } }, s.why));
                   })
                 ),
-                recDone.length > 0 && h('button', { onClick: function () { updMulti({ b3dRec: [], b3dRecView: null }); frAnnounce('Reset'); }, style: btn({ padding: '6px 10px', fontSize: 12 }) },
+                recDone.length > 0 && h('button', { type: 'button', onClick: function () { updMulti({ b3dRec: [], b3dRecView: null }); frAnnounce('Reset'); }, style: btn({ padding: '6px 10px', fontSize: 12 }) },
                   __alloT('stem.firstresponse.b3d_rec_reset', '↺ Start again')),
                 recDone.length >= RECOVERY_STEPS.length && recPose === recDone.length && note(
                   __alloT('stem.firstresponse.b3d_rec_done', 'Positioned — now keep watching'),

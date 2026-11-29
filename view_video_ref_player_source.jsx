@@ -91,6 +91,20 @@ function videoRefBuildDescriptionsVtt(descriptions) {
   return cues.length ? 'WEBVTT\n\n' + cues.join('\n\n') + '\n' : '';
 }
 
+function _ensureVideoRefPlayerA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-video-ref-player-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-video-ref-player-a11y-css';
+  style.textContent = [
+    '[data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }',
+    '[data-video-ref-player="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-video-ref-player="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-video-ref-player="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-video-ref-player="true"], [data-video-ref-player="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
   const _w = typeof window !== 'undefined' ? window : {};
   const _icons = _w.AlloIcons || {};
@@ -136,6 +150,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
   };
 
   React.useEffect(() => {
+    _ensureVideoRefPlayerA11yCss();
     const dialog = rootRef.current;
     if (!dialog || typeof document === 'undefined') return undefined;
     const previousFocus = document.activeElement;
@@ -199,12 +214,13 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(dialog))) return;
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
       if (!focusable.length) {
@@ -510,7 +526,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
   const safeTitle = String(ref.title || (item && item.title) || 'Teacher video');
 
   return (
-    <div className="fixed inset-0 z-[210] flex items-center justify-center p-4" style={{ background: 'rgba(15,23,42,0.72)' }} role="dialog" aria-modal="true" aria-labelledby="video-ref-player-title">
+    <div data-video-ref-player="true" className="fixed inset-0 z-[210] flex items-center justify-center p-4" style={{ background: 'rgba(15,23,42,0.72)' }} role="dialog" aria-modal="true" aria-labelledby="video-ref-player-title">
       <div ref={rootRef} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50">
           <div className="flex items-center gap-2 min-w-0">
@@ -631,13 +647,19 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
             <p className="mb-2">{busy
               ? (tr('video_ref.attach_busy') || 'Opening the file…')
               : (tr('video_ref.attach_hint') || 'Have the downloaded file? Drop the .webm/.mp4 or .allopack here to play it on this device — nothing is uploaded.')}</p>
-            <label className="inline-flex items-center min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+            <span
+              className="inline-flex items-center min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              onClick={(event) => {
+                const input = event.currentTarget.querySelector('input[type="file"]');
+                if (input && event.target !== input) { try { input.click(); } catch (_) {} }
+              }}
+            >
               {tr('video_ref.attach_btn') || 'Choose file…'}
               <input type="file" accept="video/*,.webm,.mp4,.mov,.m4v,.mkv,.allopack" hidden onChange={(event) => {
                 handleFile(event.target.files && event.target.files[0]);
                 event.target.value = '';
               }} />
-            </label>
+            </span>
           </div>
           {!hostedUrl && !videoUrl && (
             <p className="text-xs text-slate-600 mt-3">{tr('video_ref.no_hosted_hint') || 'Tip: in Video Studio’s gallery you can paste a hosted link (YouTube/Drive/LMS) so colleagues can watch without the file.'}</p>

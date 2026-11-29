@@ -13,6 +13,39 @@
 // Icons: Globe, RefreshCw, FolderOpen, Download, ArrowRight (resolved
 // lazily from window.AlloIcons at render time).
 
+const _UI_LANGUAGE_SELECTOR_A11Y_CSS = `
+[data-ui-language-selector="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-ui-language-selector="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-ui-language-selector="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-language-selector="true"],
+  [data-ui-language-selector="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+const _ensureUiLanguageSelectorA11yCss = () => {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-ui-language-selector-a11y-css')) return;
+  const s = document.createElement('style');
+  s.id = 'allo-ui-language-selector-a11y-css';
+  s.textContent = _UI_LANGUAGE_SELECTOR_A11Y_CSS;
+  document.head.appendChild(s);
+};
+
 const UiLanguageSelector = (props = {}) => {
   const _langCtx = (typeof window !== 'undefined' && window.AlloLanguageContext) || LanguageContext;
   const { t, currentUiLanguage, setUiLanguage, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack } = (_langCtx ? useContext(_langCtx) : null) || {};
@@ -100,6 +133,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
   // Mirrors the URL+fallback pattern used by language_matcher_module.js so it
   // works even when CF Pages is briefly unavailable.
   useEffect(() => {
+    _ensureUiLanguageSelectorA11yCss();
     let cancelled = false;
     let activeCtrl = null;
     const offlineOnly = typeof window !== 'undefined' && window.__alloOfflineOnly === true;
@@ -250,7 +284,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
       const _rawProgress = Number(progress);
       const clampedProgress = Number.isFinite(_rawProgress) ? Math.max(0, Math.min(100, Math.round(_rawProgress))) : 0;
       return (
-          <div className="flex flex-col justify-center min-w-[260px] px-4 py-3 select-none bg-white rounded-lg border border-indigo-100 shadow-md animate-in motion-reduce:animate-none fade-in zoom-in-95" role="status" aria-live="polite">
+          <div data-ui-language-selector="true" className="flex flex-col justify-center min-w-[260px] px-4 py-3 select-none bg-white rounded-lg border border-indigo-100 shadow-md animate-in motion-reduce:animate-none fade-in zoom-in-95" role="status" aria-live="polite">
               <div className="flex justify-between text-xs font-black text-indigo-800 mb-3 uppercase tracking-wider items-center">
                   <span className="truncate max-w-[180px]">{statusMessage || languageCopy('language_selector.translating', 'Translating...')}</span>
                   <span className="shrink-0 ml-2">{clampedProgress}%</span>
@@ -261,6 +295,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={clampedProgress}
+                  aria-valuetext={`${clampedProgress}%`}
                   className="w-full bg-slate-100 rounded-full h-4 overflow-hidden border border-slate-400 inner-shadow mb-2"
                   dir="ltr"
               >
@@ -278,7 +313,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
   const activeLanguageEntry = commonLanguages.find((l) => l.value === currentUiLanguage) || null;
   const activeLanguageTitle = activeLanguageEntry ? optionLabel(activeLanguageEntry) : String(currentUiLanguage || 'English');
   return (
-    <div className="relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end">
+    <div data-ui-language-selector="true" className="relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end">
         <div className="bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-xl shadow-sm p-1 flex items-center gap-1 transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300">
             <div className="bg-indigo-100 p-1.5 rounded-lg text-indigo-700" aria-hidden="true">
                 <Globe size={14} aria-hidden="true" />
@@ -354,7 +389,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                     onKeyDown={(e) => {
                       if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229) return;
                       if (e.altKey || e.ctrlKey || e.metaKey) return;
-                      if (e.key === 'Enter') handleManualSubmit();
+                      if (e.key === 'Enter' && !e.shiftKey) handleManualSubmit();
                       else if (e.key === 'Escape' && manualInput) {
                         e.preventDefault();
                         e.stopPropagation();

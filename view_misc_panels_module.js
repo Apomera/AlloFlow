@@ -193,8 +193,19 @@ function _createPdfDiffOperationManager(controllerFactory) {
     }
   };
 }
+function _ensureMiscPanelsA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-misc-panels-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-misc-panels-a11y-css";
+  style.textContent = '[data-misc-panel="true"] button,[data-misc-panel="true"] a,[data-misc-panel="true"] summary,[data-misc-panel="true"] [role="button"],[data-misc-panel="true"] input,[data-misc-panel="true"] select,[data-misc-panel="true"] textarea{touch-action:manipulation}[data-misc-panel="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){[data-misc-panel="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-misc-panel="true"],[data-misc-panel="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function PdfDiffViewer(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureMiscPanelsA11yCss();
+  }, []);
   let { t } = props;
   if (typeof t !== "function") t = (key) => key;
   const dvText = (key, fallback, params) => {
@@ -443,7 +454,7 @@ function PdfDiffViewer(props) {
       try {
         const el = document.querySelector('[data-chunk-id="' + id + '"]');
         if (!el) return;
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
         el.style.outline = "3px solid #f59e0b";
         el.style.outlineOffset = "2px";
         setTimeout(() => {
@@ -793,6 +804,7 @@ ${_mpFence("APPROVED_TEXT", _effectiveText)}`;
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "allo-diff-title",
+        "data-misc-panel": "true",
         tabIndex: -1,
         onKeyDown: (event) => containDiffFocus(event, diffDialogRef.current, _closeDiff),
         className: `fixed inset-0 z-[300] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 theme-${theme}`,
@@ -886,7 +898,7 @@ ${_mpFence("APPROVED_TEXT", _effectiveText)}`;
                   "data-pair-id": c.pairId || "",
                   onClick: () => toggleDiffChunk(c.id),
                   onKeyDown: (e) => {
-                    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       toggleDiffChunk(c.id);
@@ -914,7 +926,7 @@ ${_mpFence("APPROVED_TEXT", _effectiveText)}`;
                   "data-ocr-confidence": _ocrTag ? _ocrTag.ocrConfidence : "",
                   onClick: () => toggleDiffChunk(c.id),
                   onKeyDown: (e) => {
-                    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       toggleDiffChunk(c.id);
@@ -1014,7 +1026,7 @@ ${_mpFence("APPROVED_TEXT", _effectiveText)}`;
           onKeyDown: (event) => {
             event.stopPropagation();
             if (event.key === "Escape") {
-              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
               event.preventDefault();
               finishDiffConfirmation(false);
               return;
@@ -1032,6 +1044,9 @@ ${_mpFence("APPROVED_TEXT", _effectiveText)}`;
 }
 function GroupSessionModal(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureMiscPanelsA11yCss();
+  }, []);
   const {
     activeSessionCode,
     addToast,
@@ -1250,7 +1265,7 @@ function GroupSessionModal(props) {
       },
       "data-help-key": "group_modal_container"
     },
-    /* @__PURE__ */ React.createElement("div", { ref: groupDialogRef, tabIndex: -1, onKeyDown: containGroupFocus, className: "bg-white rounded-2xl shadow-2xl w-[95vw] h-[90vh] relative animate-in motion-reduce:animate-none zoom-in-95 duration-200 flex flex-col overflow-hidden", onClick: (e) => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-labelledby": "group-session-title", "aria-describedby": "group-session-description" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3 p-5 border-b border-slate-200 bg-gradient-to-r from-purple-50 to-indigo-50 flex-shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-purple-600 p-3 rounded-xl shadow-md", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Users, { size: 28, className: "text-white", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "group-session-title", className: "text-2xl font-black text-slate-800" }, t("groups.modal_title") || "Group Session Manager"), /* @__PURE__ */ React.createElement("p", { id: "group-session-description", className: "text-sm text-slate-700" }, t("groups.modal_subtitle") || "Organize groups and assign resources"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: groupDialogRef, tabIndex: -1, onKeyDown: containGroupFocus, className: "bg-white rounded-2xl shadow-2xl w-[95vw] h-[90vh] relative animate-in motion-reduce:animate-none zoom-in-95 duration-200 flex flex-col overflow-hidden", onClick: (e) => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-labelledby": "group-session-title", "aria-describedby": "group-session-description", "data-misc-panel": "true" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3 p-5 border-b border-slate-200 bg-gradient-to-r from-purple-50 to-indigo-50 flex-shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-purple-600 p-3 rounded-xl shadow-md", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Users, { size: 28, className: "text-white", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "group-session-title", className: "text-2xl font-black text-slate-800" }, t("groups.modal_title") || "Group Session Manager"), /* @__PURE__ */ React.createElement("p", { id: "group-session-description", className: "text-sm text-slate-700" }, t("groups.modal_subtitle") || "Organize groups and assign resources"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "aria-label": t("common.groups_new_group_placeholder") || "New group name",
@@ -1258,7 +1273,7 @@ function GroupSessionModal(props) {
         value: newGroupName,
         onChange: (e) => setNewGroupName(e.target.value),
         onKeyDown: (e) => {
-          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "Enter" && newGroupName.trim()) {
             e.preventDefault();
             handleCreateGroup();
@@ -1911,6 +1926,9 @@ function plainStandardText(value, limit) {
 }
 function SurpriseTopicLauncher(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureMiscPanelsA11yCss();
+  }, []);
   const { addToast, gradeLevel, setSourceTopic, setSourceTone, setSourceVocabulary, setStandardInputValue, sourceVocabulary, studentInterests, t } = props;
   const [surpriseQuery, setSurpriseQuery] = React.useState("");
   const [seedOpen, setSeedOpen] = React.useState(false);
@@ -2044,7 +2062,7 @@ function SurpriseTopicLauncher(props) {
     }
   };
   const resolvedMatch = resolution && resolution.status === "resolved" && resolution.match;
-  return /* @__PURE__ */ React.createElement("div", { className: "rounded border border-violet-200 bg-violet-50/70 p-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-misc-panel": "true", className: "rounded border border-violet-200 bg-violet-50/70 p-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2068,7 +2086,10 @@ function SurpriseTopicLauncher(props) {
       type: "text",
       value: surpriseQuery,
       onChange: (e) => setSurpriseQuery(e.target.value),
-      onKeyDown: (e) => e.key === "Enter" && resolveAndPropose(),
+      onKeyDown: (e) => {
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === "Enter") resolveAndPropose();
+      },
       placeholder: _alloS2T("misc_panels.ui.a_code_a_skill_or_a", "A code, a skill, or a goal \u2014 e.g. 3.OA.A.1, compare fractions"),
       "aria-label": _alloS2T("misc_panels.ui.standard_code_skill_or_learning_goal", "Standard code, skill, or learning goal for surprise lesson directions"),
       className: "flex-grow rounded border border-violet-300 p-1.5 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none"
@@ -2176,7 +2197,7 @@ function SourceDuplicateChoice({ info, onChoose, text }) {
     buttons()[0].focus();
     const keydown = (event) => {
       if (event.key === "Escape") {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         onChoose("skip");
@@ -2284,6 +2305,7 @@ function SourceResearchDialog({ title, onClose, children, sourceText, busy, scro
       role: "dialog",
       "aria-modal": "true",
       "aria-label": title,
+      "data-misc-panel": "true",
       tabIndex: -1,
       onKeyDown: containFocus,
       className: "w-full max-w-2xl rounded-md bg-white text-slate-900 shadow-xl flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-600",
@@ -2906,6 +2928,9 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
 }
 function SourceGenPanel(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureMiscPanelsA11yCss();
+  }, []);
   const {
     addToast,
     aiStandardQuery,
@@ -3288,7 +3313,7 @@ function SourceGenPanel(props) {
     const values = { source: gradeName(sourceGradeMismatch.sourceGrade), other: gradeName(sourceGradeMismatch.instructionalGrade) };
     return String(sourceText(key, fallback, values)).replace(/\{(source|other)\}/g, (_, name) => values[name]);
   };
-  return /* @__PURE__ */ React.createElement("div", { "data-source-writer": true, className: "p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-violet-950" }, sourceText("input.write_source_heading", "Write a new source passage with AI")), /* @__PURE__ */ React.createElement("p", { "data-source-writer-intro": true, className: "mt-1 text-xs text-violet-900" }, existingSourceWords > 0 ? sourceText("input.write_source_intro_existing", "This writes new text from the topic below. It does not use your current source. To make resources from your own text, close this and open your source.") : sourceText("input.write_source_intro", "AI writes a new passage from the topic below. To use your own text instead, choose Paste or type your own text."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "allo-source-topic", className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.topic")), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-source-writer": true, "data-misc-panel": "true", className: "p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-violet-950" }, sourceText("input.write_source_heading", "Write a new source passage with AI")), /* @__PURE__ */ React.createElement("p", { "data-source-writer-intro": true, className: "mt-1 text-xs text-violet-900" }, existingSourceWords > 0 ? sourceText("input.write_source_intro_existing", "This writes new text from the topic below. It does not use your current source. To make resources from your own text, close this and open your source.") : sourceText("input.write_source_intro", "AI writes a new passage from the topic below. To use your own text instead, choose Paste or type your own text."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "allo-source-topic", className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.topic")), /* @__PURE__ */ React.createElement(
     "input",
     {
       id: "allo-source-topic",
@@ -3301,7 +3326,7 @@ function SourceGenPanel(props) {
       "aria-describedby": topicFilledEarlier ? "allo-source-topic-origin" : void 0,
       className: "w-full text-sm p-2 border border-indigo-200 rounded-md focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300",
       onKeyDown: (e) => {
-        if (e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229) {
+        if (e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           submitSource();
         }
@@ -3399,7 +3424,7 @@ function SourceGenPanel(props) {
       value: aiStandardQuery,
       onChange: (e) => setAiStandardQuery(e.target.value),
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter" && aiTextAvailable) handleFindStandards(finderGrade);
       },
       placeholder: t("standards.finder_placeholder"),
@@ -3442,7 +3467,7 @@ function SourceGenPanel(props) {
       value: standardInputValue,
       onChange: (e) => setStandardInputValue(e.target.value),
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter") handleAddStandard();
       },
       placeholder: t("standards.manual_placeholder"),
@@ -3666,7 +3691,7 @@ function SourceGenPanel(props) {
         "aria-describedby": "allo-source-replace-desc",
         onKeyDown: (e) => {
           if (e.key === "Escape") {
-            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             e.preventDefault();
             e.stopPropagation();
             keepText();
@@ -3697,6 +3722,9 @@ function SourceGenPanel(props) {
 SourceGenPanel.getGradeMismatch = _getSourceGradeMismatch;
 function TourOverlay(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureMiscPanelsA11yCss();
+  }, []);
   const {
     botSpotlightPos,
     handleNextTourStep,
@@ -4049,6 +4077,17 @@ function TourOverlay(props) {
         if (ttsGenRef.current === gen) stopTourTts();
       }
     };
+    const _tourIsMuted = () => {
+      try {
+        return typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted);
+      } catch (_) {
+        return false;
+      }
+    };
+    if (_tourIsMuted()) {
+      stopTourTts();
+      return;
+    }
     if (typeof window !== "undefined" && typeof window.callTTS === "function") {
       setTtsState("loading");
       try {
@@ -4056,6 +4095,10 @@ function TourOverlay(props) {
         if (ttsGenRef.current !== gen) return;
         const blob = res && (res instanceof Blob ? res : res.blob instanceof Blob ? res.blob : null);
         const directUrl = !blob && typeof res === "string" ? res : !blob && res && typeof res.url === "string" ? res.url : null;
+        if (_tourIsMuted()) {
+          stopTourTts();
+          return;
+        }
         const url = blob ? URL.createObjectURL(blob) : directUrl;
         if (url) {
           if (blob) ttsUrlRef.current = url;
@@ -4306,6 +4349,7 @@ function TourOverlay(props) {
       role: "dialog",
       "aria-modal": "true",
       "aria-label": tourAccessibleTitle,
+      "data-misc-panel": "true",
       tabIndex: -1,
       onKeyDown: containTourFocus,
       onTouchStart: handleTourTouchStart,
@@ -4647,6 +4691,7 @@ function TourOverlay(props) {
         "data-tour-index-panel": "true",
         "aria-label": _alloS2T("misc_panels.ui.tour_index", "Tour index"),
         onKeyDown: (e) => {
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
           const panel = e.currentTarget;
           const links = Array.from(panel.querySelectorAll("a[data-tour-index-link]"));
@@ -4680,6 +4725,7 @@ function TourOverlay(props) {
           value: tourIndexQuery,
           onChange: (e) => setTourIndexQuery(e.target.value),
           onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Enter" && tourIndexSections.length > 0 && tourIndexSections[0].items.length > 0) {
               e.preventDefault();
               const firstHit = tourIndexSections[0].items[0];
@@ -5179,7 +5225,7 @@ function VolumeBuilderView(props) {
       value: cubeAnswer,
       onChange: (e) => setCubeAnswer(e.target.value),
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter" && cubeAnswer) checkCubeAnswer();
       },
       placeholder: t("volume_builder.answer_placeholder") || "Enter volume...",

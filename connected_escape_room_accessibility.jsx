@@ -26,7 +26,7 @@ export function useRoomDialog(dialogRef, closeRef) {
     dialog.querySelector('button')?.focus();
     const key = event => {
       if (event.defaultPrevented) return;
-      if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
+      if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!isTopTrap()) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current?.(); }
       if (event.key !== 'Tab') return;

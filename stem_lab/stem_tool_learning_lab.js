@@ -2938,7 +2938,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           { label: '🎯 Spaced (1, 3, 7, 14)', preset: 'optimal' },
           { label: '🔥 Aggressive (6 reviews)', preset: 'extreme' }
         ].map(function(p) {
-          return hh('button', {
+          return hh('button', { type: 'button',
             key: 'p-' + p.preset,
             onClick: function() { applyPreset(p.preset); },
             style: {
@@ -2949,7 +2949,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             }
           }, p.label);
         }),
-        hh('button', {
+        hh('button', { type: 'button',
           onClick: clearReviews,
           style: {
             padding: '6px 12px', borderRadius: 8,
@@ -3140,7 +3140,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       // Chunk-add buttons
       hh('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 10 } },
         TYPES.map(function(t) {
-          return hh('button', {
+          return hh('button', { type: 'button',
             key: 'add-' + t.id,
             onClick: function() { addChunk(t.id); },
             'aria-label': __alloFill(__alloLLT('stem.learning_lab.a11y_add_load_chunk', 'Add {value1} load chunk'), { value1: t.label }),
@@ -3159,7 +3159,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         })
       ),
       hh('div', { style: { display: 'flex', justifyContent: 'center', marginBottom: 10 } },
-        hh('button', {
+        hh('button', { type: 'button',
           onClick: clearAll,
           style: {
             padding: '6px 14px', borderRadius: 8,
@@ -3237,7 +3237,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           hh('div', { style: { fontSize: 16, fontWeight: 900, color: '#c084fc', marginBottom: 6 } }, 'Myth-spotter complete'),
           hh('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 10 } }, 'Score: ' + score + ' / ' + MYTHS.length + ' (' + pct + '%)'),
           hh('div', { style: { fontSize: 12, color: '#c084fc', fontWeight: 700, marginBottom: 14 } }, grade),
-          hh('button', {
+          hh('button', { type: 'button',
             onClick: function() { setIdx(0); setPick(null); setScore(0); setAwarded(false); },
             style: { padding: '10px 18px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
           }, '↺ Run again')
@@ -3292,7 +3292,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
 
       // Vote buttons
       !picked ? hh('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 } },
-        hh('button', {
+        hh('button', { type: 'button',
           onClick: function() { vote(false); },
           'aria-label': __alloLLT('stem.learning_lab.a11y_i_doubt_it', 'I doubt it'),
           style: {
@@ -3303,7 +3303,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             transition: 'all 160ms ease'
           }
         }, hh('div', { style: { fontSize: 22, marginBottom: 4 } }, '👎'), 'I doubt it'),
-        hh('button', {
+        hh('button', { type: 'button',
           onClick: function() { vote(true); },
           'aria-label': __alloLLT('stem.learning_lab.a11y_i_believe_it', 'I believe it'),
           style: {
@@ -3315,7 +3315,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           }
         }, hh('div', { style: { fontSize: 22, marginBottom: 4 } }, '👍'), 'I believe it')
       ) : hh('div', { style: { textAlign: 'right' } },
-        hh('button', {
+        hh('button', { type: 'button',
           onClick: next,
           style: {
             padding: '10px 18px', borderRadius: 8,
@@ -3432,7 +3432,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           'Phase 2: Letters only — tap VOWEL or CONSONANT.', hh('br'),
           'Phase 3: Mixed — your brain has to switch rules each trial. ', hh('strong', { style: { color: '#ef4444' } }, 'This is the experiment.')
         ),
-        hh('button', { onClick: function() { startPhase('singleN'); },
+        hh('button', { type: 'button', onClick: function() { startPhase('singleN'); },
           style: { padding: '12px 24px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 13, fontWeight: 800, cursor: 'pointer' }
         }, '▶ Start the test')
       ) : null,
@@ -3457,17 +3457,17 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         // Answer buttons (always 2; labels switch by stim type)
         hh('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 } },
           stim.kind === 'num' ? [
-            hh('button', { key: 'odd', onClick: function() { answer('odd'); },
+            hh('button', { type: 'button', key: 'odd', onClick: function() { answer('odd'); },
               style: { padding: '14px', borderRadius: 10, background: 'rgba(96,165,250,0.10)', color: '#60a5fa', border: '1.5px solid rgba(96,165,250,0.40)', fontSize: 14, fontWeight: 800, cursor: 'pointer' }
             }, 'ODD'),
-            hh('button', { key: 'even', onClick: function() { answer('even'); },
+            hh('button', { type: 'button', key: 'even', onClick: function() { answer('even'); },
               style: { padding: '14px', borderRadius: 10, background: 'rgba(96,165,250,0.10)', color: '#60a5fa', border: '1.5px solid rgba(96,165,250,0.40)', fontSize: 14, fontWeight: 800, cursor: 'pointer' }
             }, 'EVEN')
           ] : [
-            hh('button', { key: 'vowel', onClick: function() { answer('vowel'); },
+            hh('button', { type: 'button', key: 'vowel', onClick: function() { answer('vowel'); },
               style: { padding: '14px', borderRadius: 10, background: 'rgba(167,139,250,0.10)', color: '#a78bfa', border: '1.5px solid rgba(167,139,250,0.40)', fontSize: 14, fontWeight: 800, cursor: 'pointer' }
             }, 'VOWEL'),
-            hh('button', { key: 'cons', onClick: function() { answer('consonant'); },
+            hh('button', { type: 'button', key: 'cons', onClick: function() { answer('consonant'); },
               style: { padding: '14px', borderRadius: 10, background: 'rgba(167,139,250,0.10)', color: '#a78bfa', border: '1.5px solid rgba(167,139,250,0.40)', fontSize: 14, fontWeight: 800, cursor: 'pointer' }
             }, 'CONSONANT')
           ]
@@ -3517,7 +3517,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             )
           ),
           hh('div', { style: { textAlign: 'center' } },
-            hh('button', { onClick: reset,
+            hh('button', { type: 'button', onClick: reset,
               style: { padding: '8px 18px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
             }, '↺ Run again')
           )
@@ -3605,7 +3605,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           hh('div', { style: { fontSize: 16, fontWeight: 900, color: '#c084fc', marginBottom: 6 } }, 'Bloom\'s sorter complete'),
           hh('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 10 } }, 'Score: ' + score + ' / ' + ITEMS.length + ' (' + pct + '%)'),
           hh('div', { style: { fontSize: 12, color: '#c084fc', fontWeight: 700, marginBottom: 14 } }, grade),
-          hh('button', { onClick: reset,
+          hh('button', { type: 'button', onClick: reset,
             style: { padding: '10px 18px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
           }, '↺ Run again')
         )
@@ -3640,7 +3640,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           else if (showWrong) { bg = 'rgba(239,68,68,0.18)'; color = '#ef4444'; border = '#ef4444'; }
           else if (picked) { bg = 'rgba(15,23,42,0.5)'; color = '#64748b'; border = 'rgba(100,116,139,0.30)'; }
           else { bg = L.color + '12'; color = L.color; border = L.color + '60'; }
-          return hh('button', { key: L.id, onClick: function() { choose(L.id); }, disabled: picked,
+          return hh('button', { type: 'button', key: L.id, onClick: function() { choose(L.id); }, disabled: picked,
             style: { padding: '10px 6px', borderRadius: 8, background: bg, color: color, border: '1.5px solid ' + border,
               fontSize: 12, fontWeight: 800, cursor: picked ? 'default' : 'pointer', transition: 'all 180ms ease',
               transform: showCorrect ? 'scale(1.04)' : 'none' }
@@ -3659,7 +3659,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         hh('div', { style: { fontSize: 12, fontWeight: 800, color: correct ? '#22c55e' : '#ef4444', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' } }, correct ? '✓ Correct' : '✗ Actually ' + (correctLevel ? correctLevel.label : '?')),
         hh('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6 } }, item.why),
         hh('div', { style: { marginTop: 10, textAlign: 'right' } },
-          hh('button', { onClick: next,
+          hh('button', { type: 'button', onClick: next,
             style: { padding: '8px 16px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
           }, idx + 1 >= ITEMS.length ? 'See score →' : 'Next objective →')
         )
@@ -3777,10 +3777,10 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               ) : null
             ),
             !locked ? hh('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 } },
-              hh('button', { onClick: function() { move(i, -1); }, disabled: i === 0, 'aria-label': __alloLLT('stem.learning_lab.a11y_move_up', 'Move up'),
+              hh('button', { type: 'button', onClick: function() { move(i, -1); }, disabled: i === 0, 'aria-label': __alloLLT('stem.learning_lab.a11y_move_up', 'Move up'),
                 style: { padding: '2px 8px', borderRadius: 4, background: i === 0 ? 'transparent' : 'rgba(147,51,234,0.20)', color: i === 0 ? '#475569' : '#c084fc', border: '1px solid ' + (i === 0 ? 'transparent' : 'rgba(147,51,234,0.40)'), fontSize: 12, cursor: i === 0 ? 'default' : 'pointer' }
               }, '▲'),
-              hh('button', { onClick: function() { move(i, 1); }, disabled: i === order.length - 1, 'aria-label': __alloLLT('stem.learning_lab.a11y_move_down', 'Move down'),
+              hh('button', { type: 'button', onClick: function() { move(i, 1); }, disabled: i === order.length - 1, 'aria-label': __alloLLT('stem.learning_lab.a11y_move_down', 'Move down'),
                 style: { padding: '2px 8px', borderRadius: 4, background: i === order.length - 1 ? 'transparent' : 'rgba(147,51,234,0.20)', color: i === order.length - 1 ? '#475569' : '#c084fc', border: '1px solid ' + (i === order.length - 1 ? 'transparent' : 'rgba(147,51,234,0.40)'), fontSize: 12, cursor: i === order.length - 1 ? 'default' : 'pointer' }
               }, '▼')
             ) : null,
@@ -3812,12 +3812,12 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           )
         ),
         hh('div', { style: { textAlign: 'center' } },
-          hh('button', { onClick: reset,
+          hh('button', { type: 'button', onClick: reset,
             style: { padding: '8px 18px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
           }, '↺ Reshuffle + try again')
         )
       ) : hh('div', { style: { textAlign: 'center' } },
-        hh('button', { onClick: lockIn,
+        hh('button', { type: 'button', onClick: lockIn,
           style: { padding: '10px 22px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
         }, '🔒 Lock in & compare with Dunlosky')
       )
@@ -3931,7 +3931,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           'Backward span (harder)'
         ),
         hh('div', null,
-          hh('button', { onClick: start,
+          hh('button', { type: 'button', onClick: start,
             style: { padding: '12px 24px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 13, fontWeight: 800, cursor: 'pointer' }
           }, '▶ Start the test')
         )
@@ -3964,7 +3964,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           }
         }),
         hh('div', { style: { textAlign: 'center' } },
-          hh('button', { onClick: submit, disabled: typed.length !== seqLen,
+          hh('button', { type: 'button', onClick: submit, disabled: typed.length !== seqLen,
             style: { padding: '10px 24px', borderRadius: 8, background: typed.length === seqLen ? '#9333ea' : 'rgba(147,51,234,0.20)', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: typed.length === seqLen ? 'pointer' : 'default', opacity: typed.length === seqLen ? 1 : 0.5 }
           }, 'Submit')
         ),
@@ -3995,7 +3995,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             hh('strong', { style: { color: '#c084fc' } }, '🎓 What this means: '), interp
           ),
           hh('div', { style: { textAlign: 'center' } },
-            hh('button', { onClick: reset,
+            hh('button', { type: 'button', onClick: reset,
               style: { padding: '10px 22px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
             }, '↺ Test again')
           )
@@ -4379,10 +4379,10 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
 
       // Actions
       hh('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' } },
-        hh('button', { onClick: loadExample,
+        hh('button', { type: 'button', onClick: loadExample,
           style: { minWidth: 44, minHeight: 44, padding: '8px 14px', borderRadius: 8, background: 'rgba(147,51,234,0.18)', color: '#c084fc', border: '1.5px solid rgba(147,51,234,0.50)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
         }, '📋 Load example'),
-        hh('button', { onClick: clearAll,
+        hh('button', { type: 'button', onClick: clearAll,
           style: { padding: '8px 14px', borderRadius: 8, background: 'rgba(148,163,184,0.10)', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid rgba(148,163,184,0.30)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
         }, '↺ Clear all')
       ),
@@ -4684,7 +4684,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           ),
           (reveal === 'laptop' || reveal === 'both')
             ? hh('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6, fontFamily: 'ui-monospace, Menlo, monospace', whiteSpace: 'pre-wrap' } }, ex.laptop)
-            : hh('button', { onClick: function() { setReveal(reveal === 'hand' ? 'both' : 'laptop'); },
+            : hh('button', { type: 'button', onClick: function() { setReveal(reveal === 'hand' ? 'both' : 'laptop'); },
                 style: { width: '100%', padding: '20px 8px', borderRadius: 8, background: 'rgba(96,165,250,0.06)', color: '#60a5fa', border: '1px dashed rgba(96,165,250,0.40)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
               }, '👁 Show what laptop captures')
         ),
@@ -4696,7 +4696,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           ),
           (reveal === 'hand' || reveal === 'both')
             ? hh('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7, fontFamily: 'Georgia, serif', whiteSpace: 'pre-wrap' } }, ex.hand)
-            : hh('button', { onClick: function() { setReveal(reveal === 'laptop' ? 'both' : 'hand'); },
+            : hh('button', { type: 'button', onClick: function() { setReveal(reveal === 'laptop' ? 'both' : 'hand'); },
                 style: { width: '100%', padding: '20px 8px', borderRadius: 8, background: 'rgba(251,191,36,0.06)', color: '#fbbf24', border: '1px dashed rgba(251,191,36,0.40)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
               }, '👁 Show what handwriting captures')
         )
@@ -4745,10 +4745,10 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
 
       // Reveal-both shortcut + next-example
       hh('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 10, flexWrap: 'wrap' } },
-        reveal !== 'both' ? hh('button', { onClick: function() { setReveal('both'); },
+        reveal !== 'both' ? hh('button', { type: 'button', onClick: function() { setReveal('both'); },
           style: { padding: '8px 14px', borderRadius: 8, background: 'rgba(147,51,234,0.18)', color: '#c084fc', border: '1.5px solid rgba(147,51,234,0.50)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
         }, '👁 Show both') : null,
-        hh('button', { onClick: next,
+        hh('button', { type: 'button', onClick: next,
           style: { padding: '8px 14px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
         }, '↻ Next lecture topic →')
       ),
@@ -16392,7 +16392,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         return;
       }
       setBodyError('');
-      if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) {
         setCopyStatus('Clipboard access is unavailable. The email body is selected; use Control+C or Command+C to copy it.');
         llAnnounce(__alloLLT('stem.learning_lab.sr_clipboard_access_is_unavailable_the_email_body_is', 'Clipboard access is unavailable. The email body is selected for manual copying.'));
         focusById('learning-lab-email-body', true);
@@ -18123,7 +18123,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         return;
       }
       setBodyError('');
-      if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) {
         setCopyStatus('Clipboard access is unavailable. The message is selected; use Control+C or Command+C to copy it.');
         llAnnounce(__alloLLT('stem.learning_lab.sr_clipboard_access_is_unavailable_the_message_is_se', 'Clipboard access is unavailable. The message is selected for manual copying.'));
         focusById('learning-lab-message-body', true);
@@ -20283,7 +20283,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     function copyScript(item) {
       var text = String(item.script || '').trim(); var domId = safeDomId(item.id); var textId = 'learning-lab-script-text-' + domId;
       if (!text) { setCopyStatus({ id: item.id, message: 'This script is empty and was not copied.' }); llAnnounce(__alloLLT('stem.learning_lab.sr_script_not_copied_because_it_is_empty', 'Script not copied because it is empty.')); focusById(textId); return; }
-      if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) {
         setCopyStatus({ id: item.id, message: 'Clipboard access is unavailable. The script text is selected; use Control+C or Command+C.' }); llAnnounce(__alloLLT('stem.learning_lab.sr_clipboard_access_is_unavailable_the_script_text_i', 'Clipboard access is unavailable. The script text is selected for manual copying.')); focusById(textId, true); return;
       }
       Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function() {
@@ -20980,7 +20980,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     function copyText(text, textId, statusId) {
       var body = String(text || '').trim();
       if (!body) { setCopyStatus({ id: statusId, message: 'Nothing was copied because this draft is empty.' }); llAnnounce(__alloLLT('stem.learning_lab.sr_nothing_was_copied_because_the_draft_is_empty', 'Nothing was copied because the draft is empty.')); focusById(textId); return; }
-      if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) {
         setCopyStatus({ id: statusId, message: 'Clipboard access is unavailable. The draft is selected; use Control+C or Command+C.' }); llAnnounce(__alloLLT('stem.learning_lab.sr_clipboard_access_is_unavailable_the_draft_text_is', 'Clipboard access is unavailable. The draft text is selected for manual copying.')); focusById(textId, true); return;
       }
       Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(body)).then(function() { setCopyStatus({ id: statusId, message: 'Draft copied. Review it before sharing.' }); llAnnounce(__alloLLT('stem.learning_lab.sr_draft_copied_to_the_clipboard', 'Draft copied to the clipboard.')); }).catch(function() { setCopyStatus({ id: statusId, message: 'Automatic copying failed. The draft is selected; use Control+C or Command+C.' }); llAnnounce(__alloLLT('stem.learning_lab.sr_automatic_copying_failed_the_draft_text_is_select', 'Automatic copying failed. The draft text is selected for manual copying.')); focusById(textId, true); });
@@ -21352,7 +21352,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     }
     function copySummary() {
       var text = summaryText(); var id = 'learning-lab-communication-summary';
-      if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') { setCopyStatus('Clipboard access is unavailable. The summary is selected; use Control+C or Command+C.'); llAnnounce(__alloLLT('stem.learning_lab.sr_clipboard_access_is_unavailable_the_summary_is_se', 'Clipboard access is unavailable. The summary is selected for manual copying.')); focusById(id, true); return; }
+      if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) { setCopyStatus('Clipboard access is unavailable. The summary is selected; use Control+C or Command+C.'); llAnnounce(__alloLLT('stem.learning_lab.sr_clipboard_access_is_unavailable_the_summary_is_se', 'Clipboard access is unavailable. The summary is selected for manual copying.')); focusById(id, true); return; }
       Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function() { setCopyStatus('Summary copied. Review and adapt it before sharing.'); llAnnounce(__alloLLT('stem.learning_lab.sr_communication_preference_summary_copied', 'Communication preference summary copied.')); }).catch(function() { setCopyStatus('Automatic copying failed. The summary is selected; use Control+C or Command+C.'); llAnnounce(__alloLLT('stem.learning_lab.sr_automatic_copying_failed_the_summary_is_selected', 'Automatic copying failed. The summary is selected for manual copying.')); focusById(id, true); });
     }
     function resetProfile() {
@@ -21453,7 +21453,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     }
     function copyExport() {
       var id = 'learning-lab-toolkit-export-json';
-      if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') { report('error', 'Clipboard access is unavailable. The backup JSON is selected; use Control+C or Command+C.'); focusById(id, true); return; }
+      if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) { report('error', 'Clipboard access is unavailable. The backup JSON is selected; use Control+C or Command+C.'); focusById(id, true); return; }
       Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(exportJson)).then(function() { report('success', 'Backup JSON copied. Store it securely because it may contain sensitive information.'); }).catch(function() { report('error', 'Automatic copying failed. The backup JSON is selected; use Control+C or Command+C.'); focusById(id, true); });
     }
     function validateImport() {
@@ -22277,7 +22277,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               );
             })()
           ),
-          badgeCount > 0 && h('button', { 'data-ll-focusable': true,
+          badgeCount > 0 && h('button', { type: 'button', 'data-ll-focusable': true,
             'aria-label': __alloFill(__alloLLT('stem.learning_lab.a11y_view_badge_gallery_badges_earned', 'View badge gallery — {value1} badges earned'), { value1: badgeCount }),
             onClick: function() { setView('badges', 'Badge gallery'); },
             style: { width: '100%', marginBottom: 14, padding: 10, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.accent, fontSize: 12, color: T.muted, cursor: 'pointer', textAlign: 'left' } },
@@ -22346,7 +22346,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 14 } },
             BLOOMS_LEVELS.map(function(l) {
               var sel = picked === l.id;
-              return h('button', { key: l.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: l.id, 'data-ll-focusable': true,
                 'aria-label': __alloFill(__alloLLT('stem.learning_lab.a11y_level', 'Level {value1}: {value2}'), { value1: l.n, value2: l.name }),
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('bloomPicked', sel ? null : l.id); awardBadge('bloom-explorer', 'Bloom\'s Explorer'); },
@@ -22412,7 +22412,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             COGNITIVE_LOAD_TYPES.map(function(c) {
               var sel = picked === c.id;
-              return h('button', { key: c.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: c.id, 'data-ll-focusable': true,
                 'aria-label': c.name,
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('clPicked', sel ? null : c.id); awardBadge('cogload-aware', 'Cognitive Load Aware'); },
@@ -22469,7 +22469,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             METACOG_PHASES.map(function(p) {
               var sel = picked === p.id;
-              return h('button', { key: p.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: p.id, 'data-ll-focusable': true,
                 'aria-label': p.name,
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('metaPhase', sel ? null : p.id); },
@@ -22511,7 +22511,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                   h('div', { role: 'group', 'aria-label': __alloFill(__alloLLT('stem.learning_lab.a11y_rate', 'Rate {value1}'), { value1: item.label }), style: { display: 'flex', gap: 4, marginLeft: 68 } },
                     [1,2,3,4,5].map(function(n) {
                       var isRated = rated === n;
-                      return h('button', { key: n, 'data-ll-focusable': true,
+                      return h('button', { type: 'button', key: n, 'data-ll-focusable': true,
                         'aria-label': __alloFill(__alloLLT('stem.learning_lab.a11y_rate', 'Rate {value1}'), { value1: n }),
                         'aria-pressed': isRated ? 'true' : 'false',
                         onClick: function() {
@@ -22562,7 +22562,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             SCAFFOLDING_STRATEGIES.map(function(s) {
               var sel = picked === s.id;
-              return h('button', { key: s.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: s.id, 'data-ll-focusable': true,
                 'aria-label': s.name,
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('scaffPicked', sel ? null : s.id); awardBadge('zpd-scaffolder', 'ZPD Scaffolder'); },
@@ -22609,7 +22609,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 14 } },
             UDL_PRINCIPLES.map(function(p) {
               var sel = picked === p.id;
-              return h('button', { key: p.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: p.id, 'data-ll-focusable': true,
                 'aria-label': p.name,
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('udlPicked', sel ? null : p.id); awardBadge('udl-explorer', 'UDL Explorer'); },
@@ -22692,7 +22692,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               h('strong', { style: { color: T.good } }, __alloT('stem.learning_lab.fix', '🔧 Fix: ')), ILLUSION_OF_FLUENCY.fix),
             h('p', { style: { margin: 0, fontSize: 12, color: T.dim, fontStyle: 'italic' } },
               h('strong', null, __alloT('stem.learning_lab.source_3', '📚 Source: ')), ILLUSION_OF_FLUENCY.research),
-            h('button', { 'data-ll-focusable': true,
+            h('button', { type: 'button', 'data-ll-focusable': true,
               'aria-label': __alloT('stem.learning_lab.mark_spaced_repetition_module_complete', 'Mark spaced-repetition module complete'),
               onClick: function() { awardBadge('spaced-rep-aware', 'Spaced Rep Aware'); },
               style: Object.assign({}, btnPrimary(), { marginTop: 10 }) }, __alloT('stem.learning_lab.i_get_it', '✓ I get it'))
@@ -22729,7 +22729,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             STUDY_STRATEGIES.map(function(s) {
               var sel = picked === s.id;
-              return h('button', { key: s.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: s.id, 'data-ll-focusable': true,
                 'aria-label': s.name + ', ' + s.utilityLabel,
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('studyPicked', sel ? null : s.id); awardBadge('study-strategist', 'Study Strategist'); },
@@ -22818,7 +22818,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 14 } },
             NEUROMYTHS.map(function(m) {
               var sel = picked === m.id;
-              return h('button', { key: m.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: m.id, 'data-ll-focusable': true,
                 'aria-label': m.name,
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('mythPicked', sel ? null : m.id); awardBadge('myth-buster', 'Myth Buster'); },
@@ -22867,7 +22867,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             ED_CAREERS.map(function(c) {
               var sel = picked === c.id;
-              return h('button', { key: c.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: c.id, 'data-ll-focusable': true,
                 'aria-label': c.name,
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('careerPicked', sel ? null : c.id); awardBadge('career-explorer', 'Career Explorer'); },
@@ -23044,7 +23044,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               ),
               pct >= 80 && h('div', { style: { padding: '8px 18px', fontSize: 13, color: T.good, fontWeight: 700, borderTop: '1px solid ' + T.border } }, __alloT('stem.learning_lab.badge_earned_quiz_passed', '🏅 Badge earned: Quiz Passed')),
               h('div', { style: { padding: '12px 18px', borderTop: '1px solid ' + T.border } },
-                h('button', { 'data-ll-focusable': true,
+                h('button', { type: 'button', 'data-ll-focusable': true,
                   onClick: function() { upd('quizIdx', 0); upd('quizAnswers', {}); },
                   style: btnPrimary() }, __alloT('stem.learning_lab.retake_quiz', '🔄 Retake quiz'))
               )
@@ -23075,7 +23075,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 } else {
                   bg = T.cardAlt; border = T.border; color = T.text;
                 }
-                return h('button', { key: i, 'data-ll-focusable': true,
+                return h('button', { type: 'button', key: i, 'data-ll-focusable': true,
                   'aria-label': c, 'aria-pressed': isPicked ? 'true' : 'false',
                   disabled: submitted,
                   onClick: function() {
@@ -23092,7 +23092,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 picked === question.correct ? '✅ Correct. ' : '❌ Not quite. '),
               h('span', { style: { color: T.text, fontSize: 12, lineHeight: 1.5 } }, question.why),
               h('div', { style: { marginTop: 10 } },
-                h('button', { 'data-ll-focusable': true, onClick: function() { upd('quizIdx', qIdx + 1); }, style: btnPrimary() },
+                h('button', { type: 'button', 'data-ll-focusable': true, onClick: function() { upd('quizIdx', qIdx + 1); }, style: btnPrimary() },
                   qIdx + 1 < QUIZ.length ? '→ Next question' : '🎉 Finish quiz')
               )
             )
@@ -23275,7 +23275,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 6 } },
               BLOOMS_LEVELS.map(function(l) {
                 var sel = pickedLevel === l.id;
-                return h('button', { key: l.id, 'data-ll-focusable': true,
+                return h('button', { type: 'button', key: l.id, 'data-ll-focusable': true,
                   'aria-label': __alloFill(__alloLLT('stem.learning_lab.a11y_target', 'Target {value1}'), { value1: l.name }),
                   'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { upd('lpLevel', sel ? null : l.id); awardBadge('lesson-builder', 'Lesson Builder'); },
@@ -23647,7 +23647,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.learning_lab.filter_by_category', 'Filter by category'), style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               tags.map(function(t) {
                 var active = tagFilter === t;
-                return h('button', { key: t, 'data-ll-focusable': true, role: 'tab',
+                return h('button', { type: 'button', key: t, 'data-ll-focusable': true, role: 'tab',
                   'aria-selected': active ? 'true' : 'false',
                   onClick: function() { upd('glTag', t); },
                   style: Object.assign({}, btnGhost(), { background: active ? T.accent : 'transparent', color: active ? '#fff' : T.muted, fontWeight: active ? 800 : 600 }) },
@@ -23692,7 +23692,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 14 } },
             MEMORY_TECHNIQUES.map(function(t) {
               var sel = picked === t.id;
-              return h('button', { key: t.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: t.id, 'data-ll-focusable': true,
                 'aria-label': t.name,
                 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('memPicked', sel ? null : t.id); awardBadge('memory-explorer', 'Memory Explorer'); },
@@ -23734,7 +23734,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         var taView = d.taView || 'overview';
         function tabBtn(id, label) {
           var active = taView === id;
-          return h('button', { 'data-ll-focusable': true, role: 'tab',
+          return h('button', { type: 'button', 'data-ll-focusable': true, role: 'tab',
             'aria-selected': active ? 'true' : 'false',
             onClick: function() { upd('taView', id); },
             style: Object.assign({}, btnSecondary(), { background: active ? T.accent : T.cardAlt, color: active ? '#fff' : T.text, fontWeight: active ? 800 : 600 }) }, label);
@@ -23823,7 +23823,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, marginBottom: 14 } },
               CALMING_TECHNIQUES.map(function(c) {
                 var sel = picked === c.id;
-                return h('button', { key: c.id, 'data-ll-focusable': true,
+                return h('button', { type: 'button', key: c.id, 'data-ll-focusable': true,
                   'aria-label': c.name, 'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { upd('calmPicked', sel ? null : c.id); awardBadge('anxiety-toolkit', 'Anxiety Toolkit'); },
                   style: Object.assign({}, btnSecondary(), {
@@ -23914,7 +23914,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 14 } },
             SDT_NEEDS.map(function(n) {
               var sel = picked === n.id;
-              return h('button', { key: n.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: n.id, 'data-ll-focusable': true,
                 'aria-label': n.name, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('sdtPicked', sel ? null : n.id); awardBadge('sdt-explorer', 'SDT Explorer'); },
                 style: Object.assign({}, btnSecondary(), {
@@ -23973,7 +23973,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         var rView = d.rView || 'hierarchy';
         function tabBtn(id, label) {
           var active = rView === id;
-          return h('button', { 'data-ll-focusable': true, role: 'tab',
+          return h('button', { type: 'button', 'data-ll-focusable': true, role: 'tab',
             'aria-selected': active ? 'true' : 'false',
             onClick: function() { upd('rView', id); },
             style: Object.assign({}, btnSecondary(), { background: active ? T.accent : T.cardAlt, color: active ? '#fff' : T.text, fontWeight: active ? 800 : 600 }) }, label);
@@ -24015,7 +24015,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: 14 } },
               STATS_TERMS.map(function(t, i) {
                 var sel = picked === i;
-                return h('button', { key: i, 'data-ll-focusable': true,
+                return h('button', { type: 'button', key: i, 'data-ll-focusable': true,
                   'aria-label': t.term, 'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { upd('statsPicked', sel ? null : i); awardBadge('research-literate', 'Research Literate'); },
                   style: Object.assign({}, btnSecondary(), {
@@ -24202,7 +24202,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 })
               )
             ),
-            h('button', { 'data-ll-focusable': true,
+            h('button', { type: 'button', 'data-ll-focusable': true,
               onClick: startBm,
               style: btnPrimary({ width: '100%', textAlign: 'center', padding: '12px 18px', fontSize: 14 })
             }, __alloT('stem.learning_lab.start_task_1_of_10', '🕵️ Start — task 1 of 10'))
@@ -24241,7 +24241,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               } else {
                 bg = l.color + '15'; border = l.color + '60'; color = T.text;
               }
-              return h('button', { key: l.id, role: 'radio',
+              return h('button', { type: 'button', key: l.id, role: 'radio',
                 'aria-checked': picked ? 'true' : 'false',
                 'aria-label': l.label,
                 disabled: bmAns,
@@ -24280,12 +24280,12 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                     bmScore >= 6 ? ' — solid baseline. Reflexes worth building: Define/List = Remember, Explain in own words = Understand, Use the formula = Apply, Compare/Categorize = Analyze, Critique/Defend = Evaluate, Design/Create = Create.' :
                     ' — these distinctions take practice. Re-read the verb lists + the rationales on misses, then retake. Bloom\'s misclassification is one of the most common teacher-prep errors.'
                   ),
-                  h('button', { 'data-ll-focusable': true,
+                  h('button', { type: 'button', 'data-ll-focusable': true,
                     onClick: function() { upd('bmIdx', -1); upd('bmShown', []); upd('bmScore', 0); upd('bmRounds', 0); upd('bmStreak', 0); },
                     style: btnPrimary({ marginTop: 10, padding: '6px 14px', fontSize: 12 })
                   }, __alloT('stem.learning_lab.restart', '🔄 Restart'))
                 )
-              : h('button', { 'data-ll-focusable': true,
+              : h('button', { type: 'button', 'data-ll-focusable': true,
                   onClick: startBm,
                   style: btnPrimary({ padding: '8px 14px', fontSize: 13 })
                 }, __alloT('stem.learning_lab.next_task', '➡️ Next task'))
@@ -24337,7 +24337,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 } },
               LAB_SCENARIOS.map(function(s) {
                 var done = (d.labsCompleted || []).indexOf(s.id) >= 0;
-                return h('button', { key: s.id, 'data-ll-focusable': true,
+                return h('button', { type: 'button', key: s.id, 'data-ll-focusable': true,
                   'aria-label': 'Start case: ' + s.name + (done ? ' (completed)' : ''),
                   onClick: function() { pickLab(s.id); },
                   style: { textAlign: 'left', padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + (done ? T.good : T.border), color: T.text, cursor: 'pointer' } },
@@ -24375,7 +24375,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           }
           return h('div', { style: { padding: 20, maxWidth: 880, margin: '0 auto', color: T.text } },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid ' + T.border } },
-              h('button', { 'data-ll-focusable': true, onClick: reset, style: btnGhost() }, __alloT('stem.learning_lab.cases', '← Cases')),
+              h('button', { type: 'button', 'data-ll-focusable': true, onClick: reset, style: btnGhost() }, __alloT('stem.learning_lab.cases', '← Cases')),
               h('span', { style: { fontSize: 24 } }, lab.icon),
               h('h2', { style: { margin: 0, fontSize: 17, color: T.text } }, lab.name + ' — Results')),
             h('div', { style: { padding: 18, borderRadius: 10, background: T.card, border: '2px solid ' + gradeColor, marginBottom: 14, textAlign: 'center' } },
@@ -24413,8 +24413,8 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               h('strong', { style: { color: T.accentHi } }, __alloT('stem.learning_lab.what_was_actually_going_on_with_the_ev', '✅ What was actually going on (with the evidence-aligned plan): ')),
               h('span', { style: { color: T.text, fontSize: 13, lineHeight: 1.55 } }, lab.truth)),
             h('div', { style: { display: 'flex', gap: 8 } },
-              h('button', { 'data-ll-focusable': true, onClick: function() { pickLab(lab.id); }, style: btnSecondary() }, __alloT('stem.learning_lab.retry', '🔁 Retry')),
-              h('button', { 'data-ll-focusable': true, onClick: reset, style: btnPrimary() }, __alloT('stem.learning_lab.pick_another', '🧪 Pick another'))),
+              h('button', { type: 'button', 'data-ll-focusable': true, onClick: function() { pickLab(lab.id); }, style: btnSecondary() }, __alloT('stem.learning_lab.retry', '🔁 Retry')),
+              h('button', { type: 'button', 'data-ll-focusable': true, onClick: reset, style: btnPrimary() }, __alloT('stem.learning_lab.pick_another', '🧪 Pick another'))),
             disclaimerFooter()
           );
         }
@@ -24422,7 +24422,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         var step = lab.steps[stepIdx];
         return h('div', { style: { padding: 20, maxWidth: 880, margin: '0 auto', color: T.text } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid ' + T.border, flexWrap: 'wrap' } },
-            h('button', { 'data-ll-focusable': true, onClick: reset, style: btnGhost() }, __alloT('stem.learning_lab.quit_case', '← Quit case')),
+            h('button', { type: 'button', 'data-ll-focusable': true, onClick: reset, style: btnGhost() }, __alloT('stem.learning_lab.quit_case', '← Quit case')),
             h('span', { style: { fontSize: 24 } }, lab.icon),
             h('h2', { style: { margin: 0, fontSize: 17, color: T.text, flex: 1 } }, lab.name),
             h('span', { style: { fontSize: 12, color: T.muted, fontFamily: 'monospace' } }, 'Step ' + (stepIdx + 1) + ' / ' + totalSteps)),
@@ -24439,7 +24439,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('h3', { style: { margin: '0 0 12px', fontSize: 15, color: T.text } }, step.prompt)),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
             step.choices.map(function(c) {
-              return h('button', { key: c.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: c.id, 'data-ll-focusable': true,
                 'aria-label': c.label,
                 onClick: function() { selectChoice(step.id, c); },
                 style: { textAlign: 'left', padding: 12, borderRadius: 8, background: T.cardAlt, color: T.text, border: '1px solid ' + T.border, cursor: 'pointer', fontSize: 13, lineHeight: 1.5 } },
@@ -24468,7 +24468,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, marginBottom: 14 } },
             NOTE_SYSTEMS.map(function(s) {
               var sel = picked === s.id;
-              return h('button', { key: s.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: s.id, 'data-ll-focusable': true,
                 'aria-label': s.name, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('notePicked', sel ? null : s.id); awardBadge('note-explorer', 'Note-Taking Explorer'); },
                 style: Object.assign({}, btnSecondary(), {
@@ -24533,7 +24533,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 14 } },
             SLEEP_FOR_LEARNING.map(function(s) {
               var sel = picked === s.id;
-              return h('button', { key: s.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: s.id, 'data-ll-focusable': true,
                 'aria-label': s.name, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('sleepPicked', sel ? null : s.id); awardBadge('sleep-aware', 'Sleep Aware'); },
                 style: Object.assign({}, btnSecondary(), {
@@ -24573,7 +24573,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         var gView = d.gView || 'frameworks';
         function tabBtn(id, label) {
           var active = gView === id;
-          return h('button', { 'data-ll-focusable': true, role: 'tab',
+          return h('button', { type: 'button', 'data-ll-focusable': true, role: 'tab',
             'aria-selected': active ? 'true' : 'false',
             onClick: function() { upd('gView', id); },
             style: Object.assign({}, btnSecondary(), { background: active ? T.accent : T.cardAlt, color: active ? '#fff' : T.text, fontWeight: active ? 800 : 600 }) }, label);
@@ -24593,7 +24593,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, marginBottom: 14 } },
               GOAL_FRAMEWORKS.map(function(f) {
                 var sel = picked === f.id;
-                return h('button', { key: f.id, 'data-ll-focusable': true,
+                return h('button', { type: 'button', key: f.id, 'data-ll-focusable': true,
                   'aria-label': f.name, 'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { upd('gFwPicked', sel ? null : f.id); awardBadge('goal-frameworks', 'Goal Framework Explorer'); },
                   style: Object.assign({}, btnSecondary(), {
@@ -24706,7 +24706,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             MULTITASKING_COSTS.map(function(c, i) {
               var sel = picked === i;
-              return h('button', { key: i, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: i, 'data-ll-focusable': true,
                 'aria-label': c.source, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('mtPicked', sel ? null : i); awardBadge('mt-aware', 'Multitasking Aware'); },
                 style: Object.assign({}, btnSecondary(), {
@@ -24742,7 +24742,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         var rView = d.readView || 'simple';
         function tabBtn(id, label) {
           var active = rView === id;
-          return h('button', { 'data-ll-focusable': true, role: 'tab',
+          return h('button', { type: 'button', 'data-ll-focusable': true, role: 'tab',
             'aria-selected': active ? 'true' : 'false',
             onClick: function() { upd('readView', id); },
             style: Object.assign({}, btnSecondary(), { background: active ? T.accent : T.cardAlt, color: active ? '#fff' : T.text, fontWeight: active ? 800 : 600 }) }, label);
@@ -24783,7 +24783,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: 14 } },
               READING_FIVE_PILLARS.map(function(p) {
                 var sel = picked === p.id;
-                return h('button', { key: p.id, 'data-ll-focusable': true,
+                return h('button', { type: 'button', key: p.id, 'data-ll-focusable': true,
                   'aria-label': p.name, 'aria-pressed': sel ? 'true' : 'false',
                   onClick: function() { upd('pillarPicked', sel ? null : p.id); awardBadge('reading-explorer', 'Reading Science Explorer'); },
                   style: Object.assign({}, btnSecondary(), {
@@ -24896,7 +24896,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             TRAUMA_INFORMED_PRACTICES.map(function(p) {
               var sel = picked === p.id;
-              return h('button', { key: p.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: p.id, 'data-ll-focusable': true,
                 'aria-label': p.name, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('tiPicked', sel ? null : p.id); awardBadge('trauma-informed', 'Trauma-Informed Aware'); },
                 style: Object.assign({}, btnSecondary(), {
@@ -24960,7 +24960,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, marginBottom: 14 } },
             MTSS_SCREENING_TOOLS.map(function(t) {
               var sel = picked === t.id;
-              return h('button', { key: t.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: t.id, 'data-ll-focusable': true,
                 'aria-label': t.name + ' — ' + t.domain, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('mtssPicked', sel ? null : t.id); awardBadge('mtss-explorer', 'MTSS Explorer'); },
                 style: Object.assign({}, btnSecondary(), {
@@ -25035,7 +25035,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: 14 } },
             WRITING_PILLARS.map(function(p) {
               var sel = picked === p.id;
-              return h('button', { key: p.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: p.id, 'data-ll-focusable': true,
                 'aria-label': p.name, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('writingPicked', sel ? null : p.id); awardBadge('writing-explorer', 'Writing Process Explorer'); },
                 style: Object.assign({}, btnSecondary(), {
@@ -25106,7 +25106,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, marginBottom: 14 } },
             GROUP_STRUCTURES.map(function(s) {
               var sel = picked === s.id;
-              return h('button', { key: s.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: s.id, 'data-ll-focusable': true,
                 'aria-label': s.name, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('groupPicked', sel ? null : s.id); awardBadge('group-strategist', 'Group Work Strategist'); },
                 style: Object.assign({}, btnSecondary(), {
@@ -25191,7 +25191,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, marginBottom: 14 } },
             MATH_PEDAGOGY_MOVES.map(function(m) {
               var sel = picked === m.id;
-              return h('button', { key: m.id, 'data-ll-focusable': true,
+              return h('button', { type: 'button', key: m.id, 'data-ll-focusable': true,
                 'aria-label': m.name, 'aria-pressed': sel ? 'true' : 'false',
                 onClick: function() { upd('mathPicked', sel ? null : m.id); awardBadge('math-pedagogy', 'Math Pedagogy Explorer'); },
                 style: Object.assign({}, btnSecondary(), {

@@ -5918,7 +5918,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var isCorrect = option.id === question.structureId, wasChosen = chosen === option.id;
                   return h('button', { key: option.id, type: 'button', 'data-anatomy-tour-option':option.id, disabled: chosen !== null, 'aria-pressed': wasChosen,
                     onClick: function() { cfg.onAnswer(question, option.id); },
-                    className: 'w-full text-left px-3 py-1.5 rounded-lg text-xs font-bold border-2 transition-all ' +
+                    className: 'w-full text-left px-3 py-1.5 rounded-lg text-xs font-bold border-2 transition-all motion-reduce:transition-none ' +
                       (chosen !== null && isCorrect ? 'border-green-400 bg-green-50 text-green-800' : chosen !== null && wasChosen ? 'border-red-400 bg-red-50 text-red-700' : 'border-slate-200 text-slate-700 hover:bg-' + accent + '-50 active:scale-[0.97]')
                   }, (chosen !== null && isCorrect ? '✅ ' : chosen !== null && wasChosen ? '❌ ' : '') + option.name);
                 })),
@@ -5935,7 +5935,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, cfg.backLabel),
               cfg.onRestart && h('button', {type:'button','data-anatomy-tour-recap-restart':true,onClick:cfg.onRestart,'aria-describedby':'anatomy-tour-recap-restart-help',className:'anatomy-tour-recap-restart'},t('stem.anatomy.tour_flow_restart', 'Restart recap')),
               h('button', { type: 'button', 'aria-label': cfg.completeAria, onClick: cfg.onComplete,
-                className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all active:scale-[0.97] ' + (recap.done ? 'bg-amber-700 text-white hover:bg-amber-800' : 'bg-white text-amber-800 border border-amber-400 hover:bg-amber-50')
+                className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none active:scale-[0.97] ' + (recap.done ? 'bg-amber-700 text-white hover:bg-amber-800' : 'bg-white text-amber-800 border border-amber-400 hover:bg-amber-50')
               }, recap.done ? cfg.completeLabel : cfg.skipLabel)
             ),
             cfg.onRestart && h('p',{id:'anatomy-tour-recap-restart-help',className:'anatomy-tour-recap-session-help'},t('stem.anatomy.tour_flow_restart_help', 'Restart clears these recap answers and starts a new attempt.'))
@@ -14090,7 +14090,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           return h('button', {
             type: 'button', 'data-anatomy-tts': 'true',
             onClick: function() { speakText(text, callTTS); },
-            className: 'ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all border border-indigo-300 active:scale-[0.97]',
+            className: 'ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all motion-reduce:transition-none border border-indigo-300 active:scale-[0.97]',
             title: spokenLabel, 'aria-label': spokenLabel
           }, '\uD83D\uDD0A');
         };
@@ -14103,7 +14103,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           return h('button', {
             type: 'button', 'data-anatomy-hear-name': structure.id,
             onClick: function() { speakText(spoken, callTTS); },
-            className: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100 transition-all active:scale-[0.97]',
+            className: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100 transition-all motion-reduce:transition-none active:scale-[0.97]',
             title: t('stem.anatomy.hear_name_title', 'Hear how to say it'),
             'aria-label': t('stem.anatomy.hear_name_prefix', 'Hear the name ') + plainName
           }, '\uD83D\uDD0A ' + t('stem.anatomy.hear_it', 'Hear it'));
@@ -14238,7 +14238,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               return h('button', {
                 key: option.id, type: 'button', 'aria-pressed': isActive,
                 onClick: function() { setStructureConfidence(structureId, option.id, extraPatch); },
-                className: 'px-2.5 py-1 text-[0.6875rem] font-bold border transition-all active:scale-[0.97] ' +
+                className: 'px-2.5 py-1 text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none active:scale-[0.97] ' +
                   (isActive ? option.active : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100')
               }, option.icon + ' ' + option.label);
             }))
@@ -16065,7 +16065,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                 ) : null
               ) : null
             ),
-            searchTerm ? h('button', {
+            searchTerm ? h('button', { type: 'button',
               'aria-label': __alloT('stem.anatomy.a11y_clear_anatomy_search', 'Clear anatomy search'), title: 'Clear search',
               onClick: function() { updMulti({ search: '', selectedStructure: null, _anatomySearchIndex: 0, _anatomySearchShowAll: false, _anatomySearchDismissed: false }); var input = document.getElementById('anatomy-global-search-input'); if (input) input.focus(); },
               className: 'anatomy-search-clear px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-500 hover:bg-slate-100 active:scale-[0.97]'
@@ -16248,7 +16248,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           // Header — Biomedical Atlas Hero Workbench with bespoke SVG emblem,
           // discipline badge, live non-spoiler telemetry pills, and 44px actions.
           h('div', { className: 'anatomy-topbar flex items-center gap-3 mb-3' },
-            h('button', { className: 'anatomy-topbar-back p-1.5 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1 active:scale-[0.97]', onClick: function() { setStemLabTool(null); }, 'aria-label': t('stem.anatomy.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18, className: 'text-slate-600' })),
+            h('button', { type: 'button', className: 'anatomy-topbar-back p-1.5 hover:bg-slate-100 rounded-lg transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1 active:scale-[0.97]', onClick: function() { setStemLabTool(null); }, 'aria-label': t('stem.anatomy.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18, className: 'text-slate-600' })),
             h('svg', {
               width: 44, height: 44, viewBox: '0 0 48 48', 'aria-hidden': 'true',
               className: 'shrink-0',
@@ -16270,17 +16270,17 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               'aria-pressed': readingMode,
               onClick: toggleReadingMode,
               title: readingMode ? 'Use standard text size' : 'Increase text size and line spacing',
-              className: 'anatomy-topbar-action px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition-all active:scale-[0.97] ' + (readingMode ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100')
+              className: 'anatomy-topbar-action px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none active:scale-[0.97] ' + (readingMode ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100')
             }, readingMode ? t('stem.anatomy.larger_text_on', 'Larger text on') : t('stem.anatomy.larger_text', 'Larger text')),
             h('button', {
               type: 'button', 'data-anatomy-study-toggle': true, 'aria-expanded': showStudySheet, 'aria-controls': 'anatomy-study-sheet',
               onClick: function() { toggleStudySheet(!showStudySheet); },
               title: t('stem.anatomy.study_sheet_tip', 'A printable summary of what you rated, missed, and wrote'),
-              className: 'anatomy-topbar-action ml-auto px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition-all active:scale-[0.97] ' + (showStudySheet ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100')
+              className: 'anatomy-topbar-action ml-auto px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none active:scale-[0.97] ' + (showStudySheet ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100')
             }, t('stem.anatomy.study_sheet_button', '📄 Study sheet')),
-            h('button', { 'aria-label': t('stem.anatomy.snapshot', 'Snapshot'),
+            h('button', { type: 'button', 'aria-label': t('stem.anatomy.snapshot', 'Snapshot'),
               onClick: takeSnapshot,
-              className: 'anatomy-topbar-action anatomy-topbar-snapshot px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-amber-50 text-amber-700 border border-amber-600 hover:bg-amber-100 transition-all active:scale-[0.97]',
+              className: 'anatomy-topbar-action anatomy-topbar-snapshot px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-amber-50 text-amber-700 border border-amber-600 hover:bg-amber-100 transition-all motion-reduce:transition-none active:scale-[0.97]',
               title: t('stem.anatomy.save_snapshot', 'Save snapshot')
             }, t('stem.anatomy.snapshot_2', '\uD83D\uDCF8 Snapshot')),
             // Live non-spoiler telemetry pills (never reveals quiz/spotter/flashcard answer targets)
@@ -16331,60 +16331,60 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           // Tab bar: the single mode navigation. Order is learn → practice → deeper; the two
           // clinician-level workspaces sit last and are hidden for a known K-5 profile.
           h('div', { className: 'anatomy-tab-strip flex gap-1 mb-3', role: 'tablist', 'aria-label': t('stem.anatomy.learning_modes', 'Anatomy learning modes'), 'aria-orientation': 'horizontal', onKeyDown: handleAnatomyTabKey, 'data-anatomy-tab-strip': 'true', ref: function(tabStrip) { if (!tabStrip || tabStrip._anatomyActiveTab === activeTab) return; tabStrip._anatomyActiveTab = activeTab; setTimeout(function() { revealAnatomyModeTab(tabStrip); }, 0); } },
-            h('button', { id: 'anatomy-mode-tab-explore', title: ANATOMY_TAB_HINTS.explore, 'aria-label': t('stem.anatomy.explore', 'Explore'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-explore', title: ANATOMY_TAB_HINTS.explore, 'aria-label': t('stem.anatomy.explore', 'Explore'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'explore', tabIndex: activeTab === 'explore' ? 0 : -1,
               onClick: function() { activateAnatomyTab('explore'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'explore' ? 'bg-slate-800 text-white border border-slate-800' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'explore' ? 'bg-slate-800 text-white border border-slate-800' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.explore_2', '\uD83E\uDEC0 Explore')),
-            h('button', { id: 'anatomy-mode-tab-quiz', title: ANATOMY_TAB_HINTS.quiz, 'aria-label': t('stem.anatomy.quiz', 'Quiz'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-quiz', title: ANATOMY_TAB_HINTS.quiz, 'aria-label': t('stem.anatomy.quiz', 'Quiz'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'quiz', tabIndex: activeTab === 'quiz' ? 0 : -1,
               onClick: function() { activateAnatomyTab('quiz'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'quiz' ? 'bg-green-700 text-white border border-green-700' : 'bg-white text-slate-600 hover:bg-green-50 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'quiz' ? 'bg-green-700 text-white border border-green-700' : 'bg-white text-slate-600 hover:bg-green-50 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.quiz_2', '\uD83E\uDDEA Quiz')),
-            h('button', { id: 'anatomy-mode-tab-tour', title: ANATOMY_TAB_HINTS.tour, 'aria-label': t('stem.anatomy.tour', 'Tour'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-tour', title: ANATOMY_TAB_HINTS.tour, 'aria-label': t('stem.anatomy.tour', 'Tour'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'tour', tabIndex: activeTab === 'tour' ? 0 : -1,
               onClick: function() { activateAnatomyTab('tour'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'tour' ? 'bg-emerald-700 text-white border border-emerald-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'tour' ? 'bg-emerald-700 text-white border border-emerald-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.tour_2', '\uD83E\uDDED Tour')),
-            h('button', { id: 'anatomy-mode-tab-connections', title: ANATOMY_TAB_HINTS.connections, 'aria-label': t('stem.anatomy.connect', 'Connect'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-connections', title: ANATOMY_TAB_HINTS.connections, 'aria-label': t('stem.anatomy.connect', 'Connect'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'connections', tabIndex: activeTab === 'connections' ? 0 : -1,
               onClick: function() { activateAnatomyTab('connections'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'connections' ? 'bg-sky-700 text-white border border-sky-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'connections' ? 'bg-sky-700 text-white border border-sky-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.connect_2', '\uD83D\uDD17 Connect')),
-            h('button', { id: 'anatomy-mode-tab-aiTutor', title: ANATOMY_TAB_HINTS.aiTutor, 'aria-label': t('stem.anatomy.ai_tutor', 'AI Tutor'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-aiTutor', title: ANATOMY_TAB_HINTS.aiTutor, 'aria-label': t('stem.anatomy.ai_tutor', 'AI Tutor'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'aiTutor', tabIndex: activeTab === 'aiTutor' ? 0 : -1,
               onClick: function() { activateAnatomyTab('aiTutor'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'aiTutor' ? 'bg-violet-700 text-white border border-violet-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'aiTutor' ? 'bg-violet-700 text-white border border-violet-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.ai_tutor_2', '\uD83E\uDD16 AI Tutor')),
-            h('button', { id: 'anatomy-mode-tab-spotter', title: ANATOMY_TAB_HINTS.spotter, 'aria-label': t('stem.anatomy.spotter', 'Spotter'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-spotter', title: ANATOMY_TAB_HINTS.spotter, 'aria-label': t('stem.anatomy.spotter', 'Spotter'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'spotter', tabIndex: activeTab === 'spotter' ? 0 : -1,
               onClick: function() { activateAnatomyTab('spotter'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'spotter' ? 'bg-amber-700 text-white border border-amber-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'spotter' ? 'bg-amber-700 text-white border border-amber-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.spotter_2', '\uD83C\uDFAF Spotter')),
-            h('button', { id: 'anatomy-mode-tab-pathways', title: ANATOMY_TAB_HINTS.pathways, 'aria-label': t('stem.anatomy.pathways', 'Pathways'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-pathways', title: ANATOMY_TAB_HINTS.pathways, 'aria-label': t('stem.anatomy.pathways', 'Pathways'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'pathways', tabIndex: activeTab === 'pathways' ? 0 : -1,
               onClick: function() { activateAnatomyTab('pathways'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'pathways' ? 'bg-rose-700 text-white border border-rose-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'pathways' ? 'bg-rose-700 text-white border border-rose-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.pathways_2', '\uD83D\uDEE4 Pathways')),
-            h('button', { id: 'anatomy-mode-tab-flashcards', title: ANATOMY_TAB_HINTS.flashcards, 'aria-label': t('stem.anatomy.cards', 'Cards'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-flashcards', title: ANATOMY_TAB_HINTS.flashcards, 'aria-label': t('stem.anatomy.cards', 'Cards'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'flashcards', tabIndex: activeTab === 'flashcards' ? 0 : -1,
               onClick: function() { activateAnatomyTab('flashcards'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'flashcards' ? 'bg-teal-700 text-white border border-teal-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'flashcards' ? 'bg-teal-700 text-white border border-teal-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.cards_2', '\uD83C\uDCCF Cards')),
-            h('button', { id: 'anatomy-mode-tab-homeoHunt', title: ANATOMY_TAB_HINTS.homeoHunt, 'aria-label': t('stem.anatomy.homeostasis_discovery', 'Homeostasis discovery'),
+            h('button', { type: 'button', id: 'anatomy-mode-tab-homeoHunt', title: ANATOMY_TAB_HINTS.homeoHunt, 'aria-label': t('stem.anatomy.homeostasis_discovery', 'Homeostasis discovery'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'homeoHunt', tabIndex: activeTab === 'homeoHunt' ? 0 : -1,
               onClick: function() { activateAnatomyTab('homeoHunt'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'homeoHunt' ? 'bg-indigo-700 text-white border border-indigo-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'homeoHunt' ? 'bg-indigo-700 text-white border border-indigo-700' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.homeostasis', '\uD83C\uDFE0 Homeostasis')),
-            expertModesAvailable && h('button', { id: 'anatomy-mode-tab-imaging', title: ANATOMY_TAB_HINTS.imaging, 'aria-label': t('stem.anatomy.imaging_lab', 'Imaging Lab'),
+            expertModesAvailable && h('button', { type: 'button', id: 'anatomy-mode-tab-imaging', title: ANATOMY_TAB_HINTS.imaging, 'aria-label': t('stem.anatomy.imaging_lab', 'Imaging Lab'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'imaging', tabIndex: activeTab === 'imaging' ? 0 : -1,
               onClick: function() { activateAnatomyTab('imaging'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'imaging' ? 'bg-cyan-800 text-white border border-cyan-800' : 'bg-white text-slate-600 hover:bg-cyan-50 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'imaging' ? 'bg-cyan-800 text-white border border-cyan-800' : 'bg-white text-slate-600 hover:bg-cyan-50 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.imaging_tab', '\uD83E\uDE7B Imaging')),
-            expertModesAvailable && h('button', { id: 'anatomy-mode-tab-procedure', title: ANATOMY_TAB_HINTS.procedure, 'aria-label': t('stem.anatomy.procedure_studio', 'Procedure Studio'),
+            expertModesAvailable && h('button', { type: 'button', id: 'anatomy-mode-tab-procedure', title: ANATOMY_TAB_HINTS.procedure, 'aria-label': t('stem.anatomy.procedure_studio', 'Procedure Studio'),
               role: 'tab', 'aria-controls': 'anatomy-mode-panel', 'aria-selected': activeTab === 'procedure', tabIndex: activeTab === 'procedure' ? 0 : -1,
               onClick: function() { activateAnatomyTab('procedure'); },
-              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (activeTab === 'procedure' ? 'bg-rose-800 text-white border border-rose-800' : 'bg-white text-slate-600 hover:bg-rose-50 border border-slate-300 active:scale-[0.97]')
+              className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (activeTab === 'procedure' ? 'bg-rose-800 text-white border border-rose-800' : 'bg-white text-slate-600 hover:bg-rose-50 border border-slate-300 active:scale-[0.97]')
             }, t('stem.anatomy.procedure_tab', '\uD83E\uDE7A Procedure'))
           ),
 
@@ -16527,7 +16527,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
             ),
             h('div', { className: 'w-full rounded-full h-2.5 bg-orange-100/50', style: { boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)' } },
               h('div', {
-                className: 'bg-gradient-to-r from-amber-500 to-orange-500 h-2.5 rounded-full transition-all duration-500',
+                className: 'bg-gradient-to-r from-amber-500 to-orange-500 h-2.5 rounded-full transition-all motion-reduce:transition-none duration-500',
                 style: { width: Math.min(100, (completedChallenges.length / ANAT_CHALLENGES.length) * 100) + '%', boxShadow: '0 0 8px rgba(245,158,11,0.4)' }
               })
             ),
@@ -16536,7 +16536,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                 var done = completedChallenges.indexOf(ch.id) !== -1;
                 return h('div', {
                   key: ch.id, title: ch.name + ': ' + ch.desc + ' (' + ch.rp + ' RP)',
-                  className: 'text-center cursor-default transition-all ' + (done ? 'drop-shadow-md' : 'opacity-25 grayscale'),
+                  className: 'text-center cursor-default transition-all motion-reduce:transition-none ' + (done ? 'drop-shadow-md' : 'opacity-25 grayscale'),
                   style: { fontSize: '18px' }
                 }, ch.icon);
               })
@@ -16582,7 +16582,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                 h('button', {
                   key: 'lens', type: 'button', 'data-anatomy-lens-toggle': true, 'aria-expanded': showAnatomyLens, 'aria-controls': 'anatomy-lens-panel',
                   onClick: function() { if (showAnatomyLens) closeAnatomyLensGallery(); else openScaleJourneyGallery('toolbar'); },
-                  className: 'px-3 py-1.5 text-xs font-bold border transition-all ' + (showAnatomyLens ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50 active:scale-[0.97]')
+                  className: 'px-3 py-1.5 text-xs font-bold border transition-all motion-reduce:transition-none ' + (showAnatomyLens ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50 active:scale-[0.97]')
                 }, t('stem.anatomy.anatomy_lens', '\uD83D\uDD2C Anatomy Lens')),
                 h('button', {
                   key: 'motion', type: 'button', 'aria-expanded': showSystemsMotion, 'aria-controls': 'anatomy-systems-motion',
@@ -16590,12 +16590,12 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                     if (showSystemsMotion) upd('_showSystemsMotion', false);
                     else openSystemsMotionStep(systemsMotionStep, 'Opening ' + systemsMotionScenario.title + '.');
                   },
-                  className: 'px-3 py-1.5 text-xs font-bold border transition-all ' + (showSystemsMotion ? 'bg-cyan-800 text-white border-cyan-800' : 'bg-white text-cyan-800 border-cyan-300 hover:bg-cyan-50 active:scale-[0.97]')
+                  className: 'px-3 py-1.5 text-xs font-bold border transition-all motion-reduce:transition-none ' + (showSystemsMotion ? 'bg-cyan-800 text-white border-cyan-800' : 'bg-white text-cyan-800 border-cyan-300 hover:bg-cyan-50 active:scale-[0.97]')
                 }, t('stem.anatomy.systems_in_motion', '\uD83D\uDD01 Systems in Motion')),
                 h('button', {
                   key: 'mastery', type: 'button', 'aria-expanded': showMasteryMap, 'aria-controls': 'anatomy-mastery-map',
                   onClick: function() { upd('_showMasteryMap', !showMasteryMap); },
-                  className: 'px-3 py-1.5 text-xs font-bold border transition-all ' + (showMasteryMap ? 'bg-violet-800 text-white border-violet-800' : 'bg-white text-violet-800 border-violet-300 hover:bg-violet-50 active:scale-[0.97]')
+                  className: 'px-3 py-1.5 text-xs font-bold border transition-all motion-reduce:transition-none ' + (showMasteryMap ? 'bg-violet-800 text-white border-violet-800' : 'bg-white text-violet-800 border-violet-300 hover:bg-violet-50 active:scale-[0.97]')
                 }, showMasteryMap ? t('stem.anatomy.hide_study_progress_map', '\uD83D\uDDFA Hide study progress') : t('stem.anatomy.study_progress_map', '\uD83D\uDDFA Study progress'))
               );
             }
@@ -16642,10 +16642,10 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               var systemExploredCount = systemStructures.filter(function(structure) { return structuresViewed[structure.id]; }).length;
               var systemProgress = systemStructures.length > 0 ? Math.round((systemExploredCount / systemStructures.length) * 100) : 0;
               var systemIsActive = sysKey === key;
-              return h('button', { key: key, 'aria-pressed': systemIsActive,
+              return h('button', { type: 'button', key: key, 'aria-pressed': systemIsActive,
                 'aria-label': s.name + '. ' + systemExploredCount + ' of ' + systemStructures.length + ' structures explored.',
                 onClick: function() { showAnatomySystem(key); },
-                className: 'anatomy-system-button px-3 py-1.5 rounded-lg text-xs font-bold transition-all outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1 ' + (systemIsActive ? 'shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]'),
+                className: 'anatomy-system-button px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1 ' + (systemIsActive ? 'shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]'),
                 style: systemIsActive ? { '--system-accent': s.accent, background: s.accent, color: anaReadableOn(s.accent), boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.24), 0 4px 10px ' + s.accent + '30' } : { '--system-accent': s.accent }
               },
                 h('span', { className: 'anatomy-system-label' },
@@ -16682,12 +16682,12 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
             h('span', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider mr-1' }, t('stem.anatomy.layers', '\uD83E\uDDE0 Layers')),
             LAYER_DEFS.map(function(ld) {
               var isOn = isLayerVisible(ld.id);
-              return h('button', { 'aria-label': (isOn ? 'Hide ' : 'Show ') + ld.name + ' layer',
+              return h('button', { type: 'button', 'aria-label': (isOn ? 'Hide ' : 'Show ') + ld.name + ' layer',
                 key: ld.id,
                 onClick: function() { toggleLayer(ld.id); },
                 title: (isOn ? 'Hide ' : 'Show ') + ld.name + ' layer',
-                className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all border ' +
-                  (isOn ? 'shadow-sm border-transparent' : 'transition-colors bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-100 active:scale-[0.97]'),
+                className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none border ' +
+                  (isOn ? 'shadow-sm border-transparent' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-100 active:scale-[0.97]'),
                 style: isOn ? { background: ld.accent, borderColor: ld.accent, color: anaReadableOn(ld.accent) } : {}
               }, ld.icon + ' ' + ld.name);
             }),
@@ -16697,12 +16697,12 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               'aria-label': __alloFill(__alloT('stem.anatomy.a11y_show_only_layer', 'Show only {value1} layer'), { value1: activeLayerDef.name }),
               onClick: function() { isolateLayer(activeLayerDef.id); },
               title: 'Temporarily show only the ' + activeLayerDef.name + ' layer',
-              className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold text-indigo-700 hover:bg-indigo-50 transition-all border border-indigo-200 active:scale-[0.97]'
+              className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold text-indigo-700 hover:bg-indigo-50 transition-all motion-reduce:transition-none border border-indigo-200 active:scale-[0.97]'
             }, 'Focus ' + activeLayerDef.name),
-            h('button', { 'aria-label': t('stem.anatomy.reset', 'Reset'),
+            h('button', { type: 'button', 'aria-label': t('stem.anatomy.reset', 'Reset'),
               onClick: function() { updMulti({ visibleLayers: { skin: true }, _xrayMode: false }); },
               title: t('stem.anatomy.reset_all_layers_to_default_skin_only', 'Reset to skin plus the current system layer'),
-              className: 'ml-auto px-2 py-1 rounded-lg text-[0.6875rem] font-bold text-slate-600 hover:text-slate-600 hover:bg-slate-100 transition-all border border-transparent hover:border-slate-200 active:scale-[0.97]'
+              className: 'ml-auto px-2 py-1 rounded-lg text-[0.6875rem] font-bold text-slate-600 hover:text-slate-600 hover:bg-slate-100 transition-all motion-reduce:transition-none border border-transparent hover:border-slate-200 active:scale-[0.97]'
             }, t('stem.anatomy.reset_2', '\u21BA Reset'))
           ),
           ),
@@ -16711,27 +16711,27 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           !focusedAnatomyWorkspace && h('div', { id: 'anatomy-study-diagram-settings', className: 'anatomy-controls-bar flex items-center gap-2 mb-3 flex-wrap', 'data-anatomy-controls': 'true' },
             h('div', { className: 'flex rounded-lg border border-slate-400 overflow-hidden', role: 'group', 'aria-label': __alloT('stem.anatomy.a11y_body_orientation', 'Body orientation') },
               ['anterior', 'posterior'].map(function(v) {
-                return h('button', {
+                return h('button', { type: 'button',
                   key: v,
                   onClick: function() { updMulti({ view: v, selectedStructure: null, quizIdx: 0, quizScore: 0, quizFeedback: null, _quizAttempts: 0, _quizActivityReturn: null }); playSound('viewSwitch'); },
                   'aria-pressed': view === v,
-                  className: 'px-3 py-1 text-xs font-bold transition-all border-2 ' + (view === v ? 'bg-slate-800 text-white border-slate-800' : 'transition-colors bg-white text-slate-600 hover:bg-slate-50 border-transparent active:scale-[0.97]')
+                  className: 'px-3 py-1 text-xs font-bold transition-all motion-reduce:transition-none border-2 ' + (view === v ? 'bg-slate-800 text-white border-slate-800' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 hover:bg-slate-50 border-transparent active:scale-[0.97]')
                 }, v.charAt(0).toUpperCase() + v.slice(1));
               })
             ),
             activeTab !== 'explore' && renderAnatomySearch(),
             !bodyView3d && h('div', { className: 'anatomy-appearance-content', 'data-anatomy-2d-controls': 'true' },
-              h('button', { 'aria-label': t('stem.anatomy.regions', 'Regions'), 'aria-pressed': showRegionLabels,
+              h('button', { type: 'button', 'aria-label': t('stem.anatomy.regions', 'Regions'), 'aria-pressed': showRegionLabels,
                 onClick: function() { upd('_showRegionLabels', !showRegionLabels); },
                 title: t('stem.anatomy.toggle_body_region_labels', 'Toggle body region labels'),
-                className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all border ' + (showRegionLabels ? 'bg-slate-700 text-white border-slate-700' : 'transition-colors bg-white text-slate-600 border-slate-300 hover:bg-slate-50 active:scale-[0.97]')
+                className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none border ' + (showRegionLabels ? 'bg-slate-700 text-white border-slate-700' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 border-slate-300 hover:bg-slate-50 active:scale-[0.97]')
               }, t('stem.anatomy.regions_2', '\uD83C\uDFF7 Regions'))
             ),
             activeTab !== 'explore' && h('div', { className: 'flex rounded-lg border border-slate-400 overflow-hidden', role: 'group', 'aria-label': t('stem.anatomy.learning_level', 'Learning level') },
               [{ v: 1, label: 'K\u20135', tip: t('stem.anatomy.elementary', 'Elementary') }, { v: 2, label: '6\u20138', tip: t('stem.anatomy.middle', 'Middle') }, { v: 3, label: '9\u201312+', tip: t('stem.anatomy.advanced', 'Advanced') }].map(function(lv) {
-                return h('button', { key: lv.v, title: lv.tip + ' level', 'aria-pressed': complexity === lv.v,
+                return h('button', { type: 'button', key: lv.v, title: lv.tip + ' level', 'aria-pressed': complexity === lv.v,
                   onClick: function() { selectAnatomyLevel(lv.v); },
-                  className: 'px-2 py-1 text-[0.6875rem] font-bold transition-all ' + (complexity === lv.v ? 'bg-indigo-600 text-white' : 'transition-colors bg-white text-slate-600 hover:bg-slate-50 active:scale-[0.97]')
+                  className: 'px-2 py-1 text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (complexity === lv.v ? 'bg-indigo-600 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 hover:bg-slate-50 active:scale-[0.97]')
                 }, lv.label);
               })
             ),
@@ -16744,23 +16744,23 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               h('div', { className: 'anatomy-appearance-content anatomy-skin-tone-controls flex items-center gap-1', 'data-anatomy-skin-tone-controls': 'true', title: t('stem.anatomy.skin_tone_representation', 'Skin tone (representation)') },
               h('span', { className: 'text-[0.6875rem] text-slate-200 font-bold' }, '\uD83C\uDFA8'),
               SKIN_TONES.map(function(tone) {
-                return h('button', {
+                return h('button', { type: 'button',
                   key: tone.id,
                   'aria-label': tone.label + ' skin tone',
                   'aria-pressed': skinToneId === tone.id,
                   onClick: function() { upd('_skinTone', tone.id); },
-                  className: 'w-5 h-5 rounded-full border-2 transition-all ' + (skinToneId === tone.id ? 'border-slate-700 ring-2 ring-offset-1 ring-slate-700 scale-110' : 'transition-colors border-slate-400 hover:border-slate-600'),
+                  className: 'w-5 h-5 rounded-full border-2 transition-all motion-reduce:transition-none ' + (skinToneId === tone.id ? 'border-slate-700 ring-2 ring-offset-1 ring-slate-700 scale-110' : 'transition-colors motion-reduce:transition-none border-slate-400 hover:border-slate-600'),
                   style: { backgroundColor: tone.base }
                 });
               })
             ),
             // Male/Female toggle (reproductive system only)
               !bodyView3d && sysKey === 'reproductive' ? h('div', { className: 'anatomy-appearance-content' },
-                h('button', {
+                h('button', { type: 'button',
               'aria-label': t('stem.anatomy.toggle_male_female_anatomy', 'Toggle male/female anatomy'),
               'aria-pressed': d._maleAnatomy === true,
               onClick: function() { upd('_maleAnatomy', d._maleAnatomy !== true); },
-              className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all border ' + (d._maleAnatomy === true ? 'bg-violet-600 text-white border-violet-600' : 'transition-colors bg-pink-50 text-pink-700 border-pink-600 hover:bg-pink-100 active:scale-[0.97]'),
+              className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none border ' + (d._maleAnatomy === true ? 'bg-violet-600 text-white border-violet-600' : 'transition-colors motion-reduce:transition-none bg-pink-50 text-pink-700 border-pink-600 hover:bg-pink-100 active:scale-[0.97]'),
               title: t('stem.anatomy.switch_between_male_and_female_reprodu', 'Switch between male and female reproductive anatomy')
                 }, d._maleAnatomy === true ? '\u2642 Male' : '\u2640 Female')) : null
             )
@@ -17404,10 +17404,10 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                           disabled: showResult,
                           'aria-keyshortcuts': String(optIndex + 1),
                           onClick: function() { answerQuizOption(opt); },
-                          className: 'w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-all border-2 flex items-center gap-2 ' +
+                          className: 'w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border-2 flex items-center gap-2 ' +
                             (showResult && isCorrect ? 'border-green-400 bg-green-50 text-green-800' :
                               showResult && wasChosen && !isCorrect ? 'border-red-400 bg-red-50 text-red-700' :
-                                'transition-colors border-slate-200 hover:border-slate-300 text-slate-700 hover:bg-slate-50 active:scale-[0.97]')
+                                'transition-colors motion-reduce:transition-none border-slate-200 hover:border-slate-300 text-slate-700 hover:bg-slate-50 active:scale-[0.97]')
                         },
                           h('span', { className: 'anatomy-quiz-key', 'aria-hidden': 'true' }, showResult && isCorrect ? '\u2713' : showResult && wasChosen ? '\u2717' : String(optIndex + 1)),
                           h('span', { className: 'anatomy-quiz-option-label', dir: 'auto' }, opt.name),
@@ -17449,14 +17449,14 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                     ),
                     quizFeedback && h('button', { type: 'button', 'data-anatomy-quiz-next': true, 'aria-label': t('stem.anatomy.next_question', 'Next Question'),
                       onClick: advanceQuizQuestion,
-                      className: 'w-full py-2 mt-2 rounded-lg text-xs font-bold bg-green-700 text-white hover:bg-green-700 transition-all active:scale-[0.97]'
+                      className: 'w-full py-2 mt-2 rounded-lg text-xs font-bold bg-green-700 text-white hover:bg-green-700 transition-all motion-reduce:transition-none active:scale-[0.97]'
                     }, t('stem.anatomy.next_question_2', 'Next Question \u2192')),
                     // A miss is a teachable moment: one click opens the structure's full card on the diagram.
                     quizFeedback && !quizFeedback.correct && h('button', {
                       type: 'button', 'data-anatomy-quiz-study': quizQ.id,
                       'aria-label': t('stem.anatomy.study_in_explore_prefix', 'Study ') + quizQ.name + t('stem.anatomy.study_in_explore_suffix', ' on the diagram'),
                       onClick: studyQuizStructure,
-                      className: 'w-full py-2 rounded-lg text-xs font-bold bg-white text-green-800 border border-green-600 hover:bg-green-50 transition-all active:scale-[0.97]'
+                      className: 'w-full py-2 rounded-lg text-xs font-bold bg-white text-green-800 border border-green-600 hover:bg-green-50 transition-all motion-reduce:transition-none active:scale-[0.97]'
                     }, t('stem.anatomy.study_in_explore_prefix', 'Study ') + quizQ.name + t('stem.anatomy.study_in_explore_suffix', ' on the diagram')),
                     renderQuizSessionActions()
                   ) : h('p', { className: 'text-sm text-slate-600 italic' }, t('stem.anatomy.no_quiz_questions_available', 'No quiz questions available.'))
@@ -17502,7 +17502,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                               updMulti({ _regionalAtlasOpen: regionalAtlasOpen ? null : sel.id, _regionalAtlasStep: regionalAtlasOpen ? regionalAtlasStep : 0, _regionalAtlasPlaying: true });
                               if (!regionalAtlasOpen && typeof announceToSR === 'function') announceToSR(regionalAtlas.title + ' opened.');
                             },
-                            className: 'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all ' + (regionalAtlasOpen ? 'bg-rose-700 text-white border-rose-700' : 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100 active:scale-[0.97]')
+                            className: 'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' + (regionalAtlasOpen ? 'bg-rose-700 text-white border-rose-700' : 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100 active:scale-[0.97]')
                           }, regionalAtlasOpen ? 'Close atlas' : 'Deep dive') : null,
                           h('button', { type:'button', 'data-anatomy-compare-pin':sel.id, 'aria-label': (compareStructureId === sel.id ? t('stem.anatomy.compare_ref_unpin','Unpin {structure}') : t('stem.anatomy.compare_ref_pin','Compare {structure}')).replace('{structure}',sel.name),
                             'aria-pressed': compareStructureId === sel.id, onClick: function() {
@@ -17510,9 +17510,9 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                               else { pinComparison(sel.id); }
                             },
                             title: compareStructureId === sel.id ? t('stem.anatomy.compare_ref_clear','Clear comparison') : t('stem.anatomy.compare_ref_pin_hint','Pin this structure, then choose another'),
-                            className: 'p-1 rounded text-[0.6875rem] font-bold transition-all ' + (compareStructureId === sel.id ? 'bg-violet-100 text-violet-700' : 'transition-colors hover:bg-violet-50 text-violet-700 active:scale-[0.97]')
+                            className: 'p-1 rounded text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (compareStructureId === sel.id ? 'bg-violet-100 text-violet-700' : 'transition-colors motion-reduce:transition-none hover:bg-violet-50 text-violet-700 active:scale-[0.97]')
                           }, compareStructureId === sel.id ? t('stem.anatomy.compare_ref_pinned','Pinned') : t('stem.anatomy.compare_ref_compare','Compare')),
-                          h('button', { 'aria-label': __alloFill(__alloT('stem.anatomy.a11y_back_to_structures_from', 'Back to structures from {value1}'), { value1: sel.name }), onClick: function() { var priorStructureId = sel.id; upd('selectedStructure', null); restoreAnatomyStructureListFocus(priorStructureId); },
+                          h('button', { type: 'button', 'aria-label': __alloFill(__alloT('stem.anatomy.a11y_back_to_structures_from', 'Back to structures from {value1}'), { value1: sel.name }), onClick: function() { var priorStructureId = sel.id; upd('selectedStructure', null); restoreAnatomyStructureListFocus(priorStructureId); },
                             className: 'anatomy-detail-back-list inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 active:scale-[0.97]'
                           }, '\u2190 Structures')
                         )
@@ -17600,7 +17600,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                           var filterActive = studyFilter === filterOption.id;
                           return h('button', { key: filterOption.id, type: 'button', 'aria-pressed': filterActive, 'aria-label': filterOption.label, 'data-anatomy-browser-filter': filterOption.id, title: filterOption.count + ' ' + t('stem.anatomy.browser_structures', 'structures'),
                             onClick: function() { upd('_studyFilter', filterOption.id); resetAnatomyBrowserScroll(); },
-                            className: 'px-2.5 py-1 text-[0.6875rem] font-bold border transition-all active:scale-[0.97] ' +
+                            className: 'px-2.5 py-1 text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none active:scale-[0.97] ' +
                               // Pressed colours come from .anatomy-study-filters button[aria-pressed=true] (theme-aware);
                               // Tailwind bg classes here are remapped by the dark theme and broke contrast.
                               (filterActive ? '' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100')
@@ -17616,10 +17616,10 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                             type: 'button', className: 'mt-3 mr-2 px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-800',
                             onClick: function() { upd('_anatomySearchDismissed', false); var input = document.getElementById('anatomy-global-search-input'); if (input) { input.focus(); input.scrollIntoView({ block: 'center', behavior: 'auto' }); } }
                           }, t('stem.anatomy.browser_open_search_results', 'View search results')),
-                          searchTerm ? h('button', {
+                          searchTerm ? h('button', { type: 'button',
                             onClick: function() { upd('search', ''); },
                             className: 'mt-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-500 hover:bg-slate-100 active:scale-[0.97]'
-                          }, 'Clear search') : studyFilter !== 'all' ? h('button', {
+                          }, 'Clear search') : studyFilter !== 'all' ? h('button', { type: 'button',
                             onClick: function() { upd('_studyFilter', 'all'); },
                             className: 'mt-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-500 hover:bg-slate-100 active:scale-[0.97]'
                           }, 'Show all structures') : otherViewMatchCount > 0 ? h('button', {
@@ -17641,7 +17641,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                         studyFiltered.map(function(st) {
                           return h('button', { key: st.id, id: 'anatomy-structure-option-' + st.id, type: 'button', 'data-anatomy-structure-option': st.id, 'aria-pressed': selectedStructureId === st.id,
                             onClick: function() { openBrowserStructure(st.id); },
-                            className: 'w-full text-left px-3 py-2 text-xs transition-all hover:shadow-sm ' + (selectedStructureId === st.id ? 'font-bold border-2' : 'transition-colors bg-slate-50 hover:bg-white border border-slate-400 active:scale-[0.97]'),
+                            className: 'w-full text-left px-3 py-2 text-xs transition-all motion-reduce:transition-none hover:shadow-sm ' + (selectedStructureId === st.id ? 'font-bold border-2' : 'transition-colors motion-reduce:transition-none bg-slate-50 hover:bg-white border border-slate-400 active:scale-[0.97]'),
                             style: selectedStructureId === st.id ? { borderColor: sys.accent, background: sys.color } : {}
                           },
                             h('div', { className: 'flex items-center justify-between gap-2' },
@@ -17709,7 +17709,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                     h('div', { className: 'flex items-center justify-between mb-2' },
                       h('span', { className: 'text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700' }, t('stem.anatomy.route_step_number','Step {step} of {total}').replace('{step}',String(tourStepIdx+1)).replace('{total}',String(tourSteps.length))),
                       h('div', { className: 'flex-1 mx-3 h-1.5 rounded-full bg-emerald-100 overflow-hidden', role: 'progressbar', 'aria-label': __alloT('stem.anatomy.a11y_guided_tour_progress', 'Guided tour progress'), 'aria-valuemin': 0, 'aria-valuemax': tourSteps.length, 'aria-valuenow': tourStepIdx + 1 },
-                        h('div', { className: 'h-full rounded-full bg-emerald-500 transition-all', style: { width: (((tourStepIdx + 1) / tourSteps.length) * 100) + '%' } })
+                        h('div', { className: 'h-full rounded-full bg-emerald-500 transition-all motion-reduce:transition-none', style: { width: (((tourStepIdx + 1) / tourSteps.length) * 100) + '%' } })
                       )
                     ),
                     h('label',{className:'anatomy-route-jump',htmlFor:'anatomy-tour-step-select'},t('stem.anatomy.route_jump','Go to step'),h('select',{id:'anatomy-tour-step-select',value:tourStepIdx,onChange:function(event){changeTourStep(Number(event.target.value));}},tourSteps.map(function(step,index){return h('option',{key:index,value:index},(index+1)+'. '+step.title);}))),
@@ -17721,7 +17721,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                       h('h5', { className: 'font-bold text-emerald-900 text-sm mb-2' }, currentTourStep.title),
                       h('div', { className: 'anatomy-step-context flex items-center gap-2 mb-2 flex-wrap' },
                         h('span', { className: 'anatomy-step-diagram-context text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-slate-600' }, t('stem.anatomy.route_diagram_context','Diagram: {system} - {view}').replace('{system}',sys.name).replace('{view}',view==='anterior'?t('stem.anatomy.route_anterior','Anterior'):t('stem.anatomy.route_posterior','Posterior'))),
-                        h('button', { 'data-anatomy-tour-diagram':true,
+                        h('button', { type: 'button', 'data-anatomy-tour-diagram':true,
                           onClick: showTourDiagram,
                           className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 active:scale-[0.97]'
                         },diagramMatchesTourStep?t('stem.anatomy.route_show_marker','Show marker on diagram'):t('stem.anatomy.route_focus_diagram','Focus diagram'))
@@ -17733,26 +17733,26 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                       )
                     ) : null,
                     tourRecapActive ? null : h('div', { className: 'anatomy-step-navigation flex gap-2 justify-between' },
-                      h('button', { 'aria-label': t('stem.anatomy.previous', 'Previous'),
+                      h('button', { type: 'button', 'aria-label': t('stem.anatomy.previous', 'Previous'),
                         onClick: function() {
                           var prev = tourStepIdx - 1;
                           if (prev >= 0) { updMulti(structureFocusPatch(tourSteps[prev].structureId, { _tourStepIdx: prev, _tourSystem: tourSystemId })); announceStructure(tourSteps[prev].structureId); playSound('guidedStep'); focusTourStep(); }
                         },
                         disabled: tourStepIdx === 0,
-                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (tourStepIdx === 0 ? 'bg-slate-100 text-slate-600' : 'transition-colors bg-emerald-100 text-emerald-800 hover:bg-emerald-200 active:scale-[0.97]')
+                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (tourStepIdx === 0 ? 'bg-slate-100 text-slate-600' : 'transition-colors motion-reduce:transition-none bg-emerald-100 text-emerald-800 hover:bg-emerald-200 active:scale-[0.97]')
                       }, t('stem.anatomy.previous_2', '\u2190 Previous')),
-                      tourStepIdx < tourSteps.length - 1 ? h('button', { 'aria-label': t('stem.anatomy.next_tour_step', 'Next tour step'),
+                      tourStepIdx < tourSteps.length - 1 ? h('button', { type: 'button', 'aria-label': t('stem.anatomy.next_tour_step', 'Next tour step'),
                         onClick: function() {
                           var next = tourStepIdx + 1;
                           updMulti(structureFocusPatch(tourSteps[next].structureId, { _tourStepIdx: next, _tourSystem: tourSystemId })); announceStructure(tourSteps[next].structureId); playSound('guidedStep'); focusTourStep();
                         },
-                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-700 transition-all active:scale-[0.97]'
-                      }, t('stem.anatomy.next_4', 'Next \u2192')) : getTourRecapQuestions().length >= 2 ? h('button', { 'aria-label': t('stem.anatomy.tour_recap_open', 'Check what you saw'), 'data-anatomy-tour-recap-open': 'true',
+                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-700 transition-all motion-reduce:transition-none active:scale-[0.97]'
+                      }, t('stem.anatomy.next_4', 'Next \u2192')) : getTourRecapQuestions().length >= 2 ? h('button', { type: 'button', 'aria-label': t('stem.anatomy.tour_recap_open', 'Check what you saw'), 'data-anatomy-tour-recap-open': 'true',
                         onClick: function() { openTourRecap(false); },
-                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white hover:bg-emerald-900 transition-all active:scale-[0.97]'
-                      }, t('stem.anatomy.tour_recap_open_2', '\u2713 Check what you saw \u2192')) : h('button', { 'aria-label': t('stem.anatomy.complete_tour', 'Complete Tour!'),
+                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white hover:bg-emerald-900 transition-all motion-reduce:transition-none active:scale-[0.97]'
+                      }, t('stem.anatomy.tour_recap_open_2', '\u2713 Check what you saw \u2192')) : h('button', { type: 'button', 'aria-label': t('stem.anatomy.complete_tour', 'Complete Tour!'),
                         onClick: completeGuidedTour,
-                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all active:scale-[0.97]'
+                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all motion-reduce:transition-none active:scale-[0.97]'
                       }, t('stem.anatomy.complete_tour_2', '\uD83C\uDFC6 Complete Tour!'))
                     )
                   ) : h('p', { className: 'text-xs text-slate-600 italic' }, t('stem.anatomy.no_tour_available_for_this_system', 'No tour available for this system.'))
@@ -17782,9 +17782,9 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                     h('label',{className:'anatomy-spotter-timing'},h('input',{type:'checkbox',checked:spotterTimed,'data-anatomy-spotter-timing':true,'aria-describedby':'anatomy-spotter-timing-help',onChange:function(e){setSpotterTiming(e.target.checked);}}),h('span',null,t('stem.anatomy.spot_ref_timing','Show response times (optional)'))),
                     h('p',{id:'anatomy-spotter-timing-help'},t('stem.anatomy.spot_ref_timing_help','Untimed practice is the default. Timing is a personal challenge; it does not change answer credit or measure mastery. There is no time limit.')),
                     h('p',{'data-anatomy-spotter-mode':true},spotterTimed?t('stem.anatomy.spot_ref_timed','Timing enabled'):t('stem.anatomy.spot_ref_untimed','Untimed practice')),
-                    h('button', { 'data-anatomy-spotter-start':true,'aria-label': t('stem.anatomy.start_spotter_test', 'Start Spotter Test'),
+                    h('button', { type: 'button', 'data-anatomy-spotter-start':true,'aria-label': t('stem.anatomy.start_spotter_test', 'Start Spotter Test'),
                       onClick: function() { pickSpotterRound(true); },
-                      className: 'px-6 py-2.5 rounded-xl text-sm font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all shadow-sm active:scale-[0.97]'
+                      className: 'px-6 py-2.5 rounded-xl text-sm font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all motion-reduce:transition-none shadow-sm active:scale-[0.97]'
                     }, t('stem.anatomy.start_spotter_test_2', '\uD83C\uDFAF Start Spotter Test')),
                     spotterTotal > 0 ? h('p', { className: 'text-[0.6875rem] text-slate-600 mt-2' }, formatAnatomyStudyText(t('stem.anatomy.spot_ref_score','{correct} correct out of {total} attempts'),{correct:spotterScore,total:spotterTotal})) : null
                   ) : h('div', { className: 'space-y-3' },
@@ -17798,12 +17798,12 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                     !spotterRoundReady ? h('div', { className: 'bg-amber-50 border border-amber-300 rounded-lg p-2.5 text-[0.6875rem] text-amber-800', role: 'alert' },
                       h('p', { className: 'font-bold mb-0.5' }, t('stem.anatomy.spot_ref_incomplete','This saved Spotter round is incomplete.')),
                       h('p', {}, t('stem.anatomy.spot_ref_fresh_help','Start a fresh round using structures visible in the current diagram.')),
-                      h('button', { onClick: function() { pickSpotterRound(false); }, className: 'mt-2 px-3 py-1.5 rounded-lg bg-amber-700 text-white font-bold active:scale-[0.97]' }, t('stem.anatomy.spot_ref_fresh','Start a fresh round'))
+                      h('button', { type: 'button', onClick: function() { pickSpotterRound(false); }, className: 'mt-2 px-3 py-1.5 rounded-lg bg-amber-700 text-white font-bold active:scale-[0.97]' }, t('stem.anatomy.spot_ref_fresh','Start a fresh round'))
                     ) : null,
                     spotterRoundReady && !spotterTargetVisible ? h('div', { className: 'bg-amber-50 border border-amber-300 rounded-lg p-2.5 text-[0.6875rem] text-amber-800' },
                       h('p', { className: 'font-bold mb-0.5' }, t('stem.anatomy.spot_ref_hidden','The marked structure is hidden by the current view or layer filters.')),
                       h('p', {}, t('stem.anatomy.spot_ref_hidden_help','Restore its view or layer to see the crosshair. You can still use the position cue, or choose a visible structure. '),
-                        h('button', { onClick: function() { pickSpotterRound(false); }, className: 'underline font-bold text-amber-900 active:scale-[0.97]' }, t('stem.anatomy.spot_ref_pick_visible','Pick a structure in this view')),
+                        h('button', { type: 'button', onClick: function() { pickSpotterRound(false); }, className: 'underline font-bold text-amber-900 active:scale-[0.97]' }, t('stem.anatomy.spot_ref_pick_visible','Pick a structure in this view')),
                         '.'
                       )
                     ) : null,
@@ -17816,14 +17816,14 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                         var isCorrect = opt.id === spotterTarget;
                         var showResult = spotterFeedback !== null;
                         var wasChosen = showResult && spotterFeedback === opt.id;
-                        return h('button', { key: opt.id, 'data-anatomy-spotter-option':opt.id, 'aria-pressed':wasChosen, 'data-anatomy-spotter-answer-state':showResult ? isCorrect ? 'correct' : wasChosen ? 'chosen' : 'neutral' : 'neutral',
+                        return h('button', { type: 'button', key: opt.id, 'data-anatomy-spotter-option':opt.id, 'aria-pressed':wasChosen, 'data-anatomy-spotter-answer-state':showResult ? isCorrect ? 'correct' : wasChosen ? 'chosen' : 'neutral' : 'neutral',
                           disabled: showResult,
                           'aria-keyshortcuts': String(optIndex + 1),
                           onClick: function() { answerSpotterOption(opt); },
-                          className: 'px-3 py-2.5 rounded-xl text-xs font-bold transition-all border-2 text-left flex items-center gap-2 ' +
+                          className: 'px-3 py-2.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none border-2 text-left flex items-center gap-2 ' +
                             (showResult && isCorrect ? 'border-green-400 bg-green-50 text-green-800' :
                               showResult && wasChosen && !isCorrect ? 'border-red-400 bg-red-50 text-red-700' :
-                                'transition-colors border-slate-200 hover:border-amber-600 text-slate-700 hover:bg-amber-50 active:scale-[0.97]')
+                                'transition-colors motion-reduce:transition-none border-slate-200 hover:border-amber-600 text-slate-700 hover:bg-amber-50 active:scale-[0.97]')
                         },
                           h('span', { className: 'anatomy-quiz-key', 'aria-hidden': 'true' }, showResult && isCorrect ? '\u2713' : showResult && wasChosen ? '\u2717' : String(optIndex + 1)),
                           h('span', null, opt.name),
@@ -17855,11 +17855,11 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                           type: 'button', 'data-anatomy-spotter-study': targetStruct.id,
                           'aria-label': formatAnatomyStudyText(t('stem.anatomy.spot_ref_study','Study {name} on the diagram'),{name:targetStruct.name}),
                           onClick: studySpotterTarget,
-                          className: 'w-full py-2 rounded-lg text-xs font-bold bg-white text-amber-800 border border-amber-600 hover:bg-amber-50 transition-all active:scale-[0.97]'
+                          className: 'w-full py-2 rounded-lg text-xs font-bold bg-white text-amber-800 border border-amber-600 hover:bg-amber-50 transition-all motion-reduce:transition-none active:scale-[0.97]'
                         }, formatAnatomyStudyText(t('stem.anatomy.spot_ref_study','Study {name} on the diagram'),{name:targetStruct.name})) : null,
                         h('button', { type:'button', 'data-anatomy-spotter-next':true, 'aria-label': t('stem.anatomy.next_structure', 'Next Structure'),
                           onClick: function() { pickSpotterRound(false); },
-                          className: 'w-full py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all active:scale-[0.97]'
+                          className: 'w-full py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all motion-reduce:transition-none active:scale-[0.97]'
                         }, t('stem.anatomy.next_structure_2', 'Next Structure ➔'))
 
                       );
@@ -17883,7 +17883,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                         var savedAnswered = saved && saved.recap ? Object.keys(saved.recap.answers).length : 0;
                         return h('button', { key: pw.id, type:'button', 'data-anatomy-pathway-choice':pw.id, 'data-session':saved?'resumed':'new',
                           onClick: function() { openPathway(pw.id); },
-                          className: 'text-left rounded-xl p-3 border-2 transition-all ' + (isDone ? 'border-rose-600 bg-rose-50' : 'transition-colors border-slate-200 hover:border-rose-200 hover:bg-rose-50/50 active:scale-[0.97]')
+                          className: 'text-left rounded-xl p-3 border-2 transition-all motion-reduce:transition-none ' + (isDone ? 'border-rose-600 bg-rose-50' : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-rose-200 hover:bg-rose-50/50 active:scale-[0.97]')
                         },
                           h('div', { className: 'flex items-center gap-2 mb-1' },
                             h('span', { className: 'text-lg', 'aria-hidden':true }, pw.icon),
@@ -17910,13 +17910,13 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                         h('span', { className: 'text-sm font-black', style: { color: routeAccent } }, pw.title),
                         h('button', { type:'button', 'data-anatomy-pathway-list-back':true,
                           onClick:closePathway,
-                          className: 'transition-colors ml-auto text-[0.6875rem] font-bold text-slate-600 hover:text-slate-600 px-2 py-1 rounded hover:bg-slate-100 active:scale-[0.97]'
+                          className: 'transition-colors motion-reduce:transition-none ml-auto text-[0.6875rem] font-bold text-slate-600 hover:text-slate-600 px-2 py-1 rounded hover:bg-slate-100 active:scale-[0.97]'
                         }, t('stem.anatomy.pathway_flow_back_list','Back to pathways'))
                       ),
                       h('div', { className: 'flex items-center justify-between mb-2' },
                         h('span', { className: 'anatomy-route-progress-label text-xs font-bold px-2 py-0.5 rounded-full', style: { background: pw.color + '18', color: routeAccent } }, t('stem.anatomy.route_step_number','Step {step} of {total}').replace('{step}',String(pathwayStepIdx + 1)).replace('{total}',String(pw.steps.length))),
                         h('div', { className: 'flex-1 mx-3 h-1.5 rounded-full bg-slate-100 overflow-hidden', role: 'progressbar', 'aria-label': pw.title + ': ' + t('stem.anatomy.route_progress','Pathway progress'), 'aria-valuemin': 0, 'aria-valuemax': pw.steps.length, 'aria-valuenow': pathwayStepIdx + 1 },
-                          h('div', { className: 'h-full rounded-full transition-all', style: { width: (((pathwayStepIdx + 1) / pw.steps.length) * 100) + '%', background: routeAccent } })
+                          h('div', { className: 'h-full rounded-full transition-all motion-reduce:transition-none', style: { width: (((pathwayStepIdx + 1) / pw.steps.length) * 100) + '%', background: routeAccent } })
                         )
                       ),
                       h('label', {className:'anatomy-route-jump',htmlFor:'anatomy-pathway-jump'}, t('stem.anatomy.route_jump', 'Go to step'), h('select',{id:'anatomy-pathway-jump',value:pathwayStepIdx,onChange:function(event){changePathwayStep(Number(event.target.value),false);}},pw.steps.map(function(item,index){return h('option',{key:index,value:index},(index+1)+'. '+item.label);}))),
@@ -17944,18 +17944,18 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                         h('button', { type:'button', 'aria-label': t('stem.anatomy.previous_3', 'Previous'),
                           onClick: function() { changePathwayStep(pathwayStepIdx-1,true); },
                           disabled: pathwayStepIdx === 0,
-                          className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all ' + (pathwayStepIdx === 0 ? 'bg-slate-100 text-slate-600' : 'transition-colors bg-rose-100 text-rose-800 hover:bg-rose-200 active:scale-[0.97]')
+                          className: 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (pathwayStepIdx === 0 ? 'bg-slate-100 text-slate-600' : 'transition-colors motion-reduce:transition-none bg-rose-100 text-rose-800 hover:bg-rose-200 active:scale-[0.97]')
                         }, t('stem.anatomy.previous_4', '\u2190 Previous')),
                         pathwayStepIdx < pw.steps.length - 1 ? h('button', { type:'button', 'aria-label': t('stem.anatomy.next_pathway_step', 'Next pathway step'),
                           onClick: function() { changePathwayStep(pathwayStepIdx+1,true); },
-                          className: 'px-4 py-1.5 rounded-lg text-xs font-bold text-white hover:opacity-90 transition-all',
+                          className: 'px-4 py-1.5 rounded-lg text-xs font-bold text-white hover:opacity-90 transition-all motion-reduce:transition-none',
                           style: { background: routeAccent }
                         }, t('stem.anatomy.next_6', 'Next \u2192')) : getPathwayRecapQuestions().length >= 2 ? h('button', { type:'button', 'aria-label': pathwayCheckReturn ? t('stem.anatomy.pathway_flow_return','Return to checks · Question {question}').replace('{question}',String(pathwayQuestions(pw).findIndex(function(question){return question.id===pathwayCheckReturn.questionId;})+1)) : t('stem.anatomy.pathway_recap_open', 'Check what you traced'), 'data-anatomy-pathway-recap-open': 'true',
                           onClick: function() { openPathwayChecks(false); },
-                          className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-rose-800 text-white hover:bg-rose-900 transition-all active:scale-[0.97]'
+                          className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-rose-800 text-white hover:bg-rose-900 transition-all motion-reduce:transition-none active:scale-[0.97]'
                         }, pathwayCheckReturn ? t('stem.anatomy.pathway_flow_return','Return to checks · Question {question}').replace('{question}',String(pathwayQuestions(pw).findIndex(function(question){return question.id===pathwayCheckReturn.questionId;})+1)) : t('stem.anatomy.pathway_recap_open_2', '\u2713 Check what you traced \u2192')) : h('button', { type:'button', 'aria-label': t('stem.anatomy.complete_pathway', 'Complete Pathway!'),
                           onClick: function() { completeActivePathway(pw,true); },
-                          className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition-all active:scale-[0.97]'
+                          className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition-all motion-reduce:transition-none active:scale-[0.97]'
                         }, t('stem.anatomy.complete_pathway_2', '\uD83C\uDFC6 Complete Pathway!'))
                       )
                     );
@@ -18010,7 +18010,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                     h('div', { role: 'group', 'aria-label': formatAnatomyStudyText(t('stem.anatomy.flashcard_group', 'Flashcard {current} of {total}: {name}'), { current: flashcardIdx + 1, total: flashcardPool.length, name: flashcardPool[flashcardIdx].name }),
                       tabIndex: 0, 'data-anatomy-recall-card': flashcardPool[flashcardIdx].id, 'data-anatomy-card-revealed': flashcardFlipped ? 'true' : 'false', 'aria-describedby': 'anatomy-flashcard-key-help',
                       'aria-keyshortcuts': 'ArrowLeft ArrowRight Space' + (flashcardFlipped ? ' 1 2 3' : ''), onKeyDown: handleFlashcardKey,
-                      className: 'w-full min-h-[180px] rounded-xl p-5 border-2 transition-all text-left ' +
+                      className: 'w-full min-h-[180px] rounded-xl p-5 border-2 transition-all motion-reduce:transition-none text-left ' +
                         (flashcardFlipped ? 'border-teal-400 bg-teal-50' : 'border-slate-300 bg-gradient-to-br from-white to-slate-50')
                     },
                       h('div', { id: 'anatomy-flashcard-content', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
@@ -18029,11 +18029,11 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                       ),
                       h('div', { className: 'anatomy-flashcard-actions mt-4 pt-3 border-t border-slate-200' },
                         flashcardFlipped ? h('div', { className: 'anatomy-flashcard-audio' }, h('span', null, t('stem.anatomy.read_answer_aloud', 'Read the card answer aloud')), ttsBtn(learnerText(flashcardPool[flashcardIdx % flashcardPool.length]), t('stem.anatomy.read_answer_aloud', 'Read the card answer aloud'))) : null,
-                        h('button', {
+                        h('button', { type: 'button',
                           'aria-expanded': flashcardFlipped,
                           'aria-controls': 'anatomy-flashcard-content',
                           onClick: function() { revealFlashcard(); },
-                          className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all active:scale-[0.97] ' + (flashcardFlipped ? 'bg-white text-teal-700 border border-teal-400 hover:bg-teal-50' : 'bg-teal-700 text-white hover:bg-teal-800')
+                          className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none active:scale-[0.97] ' + (flashcardFlipped ? 'bg-white text-teal-700 border border-teal-400 hover:bg-teal-50' : 'bg-teal-700 text-white hover:bg-teal-800')
                         }, flashcardFlipped ? t('stem.anatomy.show_structure_name', 'Show structure name') : t('stem.anatomy.reveal_function', 'Reveal function')),
                         h('button', {
                           type: 'button', 'data-anatomy-locate-card': 'true',
@@ -18046,21 +18046,21 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                     flashcardFlipped ? confidenceControls(flashcardPool[flashcardIdx % flashcardPool.length].id, flashcardPool[flashcardIdx % flashcardPool.length].name, flashcardRatingPatch()) : null,
                     renderFlashcardRoundCompletion(),
                     h('div', { className: 'anatomy-flashcard-navigation flex gap-2 justify-between', role: 'toolbar', 'aria-label': t('stem.anatomy.flashcard_navigation', 'Flashcard navigation') },
-                      h('button', { 'aria-label': t('stem.anatomy.previous_5', 'Previous'),
+                      h('button', { type: 'button', 'aria-label': t('stem.anatomy.previous_5', 'Previous'),
                         onClick: function() { moveFlashcard(flashcardIdx - 1); },
-                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-100 text-teal-800 hover:bg-teal-200 transition-all active:scale-[0.97]'
+                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-100 text-teal-800 hover:bg-teal-200 transition-all motion-reduce:transition-none active:scale-[0.97]'
                       }, t('stem.anatomy.previous_6', '\u2190 Previous')),
-                      h('button', { 'data-anatomy-card-next': 'true', 'aria-label': t('stem.anatomy.next_flashcard', 'Next flashcard'),
+                      h('button', { type: 'button', 'data-anatomy-card-next': 'true', 'aria-label': t('stem.anatomy.next_flashcard', 'Next flashcard'),
                         onClick: function() { moveFlashcard(flashcardIdx + 1); },
-                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-700 text-white hover:bg-teal-700 transition-all active:scale-[0.97]'
+                        className: 'px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-700 text-white hover:bg-teal-700 transition-all motion-reduce:transition-none active:scale-[0.97]'
                       }, t('stem.anatomy.next_8', 'Next \u2192')),
-                      h('button', { 'aria-label': t('stem.anatomy.random', 'Random'),
+                      h('button', { type: 'button', 'aria-label': t('stem.anatomy.random', 'Random'),
                         onClick: function() {
                           var randomOffset = flashcardPool.length > 1 ? 1 + Math.floor(Math.random() * (flashcardPool.length - 1)) : 0;
                           var randIdx = (flashcardIdx + randomOffset) % flashcardPool.length;
                           moveFlashcard(randIdx);
                         },
-                        className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all active:scale-[0.97]'
+                        className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all motion-reduce:transition-none active:scale-[0.97]'
                       }, t('stem.anatomy.random_2', '\uD83C\uDFB2 Random')),
                       h('button', { type: 'button', disabled: nextUnratedFlashcardIdx < 0, 'data-anatomy-next-unrated': 'true', onClick: function() { if (nextUnratedFlashcardIdx >= 0) moveFlashcard(nextUnratedFlashcardIdx); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-800 border border-teal-600 disabled:opacity-50' }, t('stem.anatomy.next_unrated_card', 'Next unrated'))
                     ),
@@ -18604,7 +18604,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                                 playSound(isCorrect ? 'quizCorrect' : 'quizWrong');
                                 if (typeof announceToSR === 'function') announceToSR((isCorrect ? t('stem.anatomy.recap_correct_short', 'Correct.') : t('stem.anatomy.recap_incorrect_short', 'Not quite.')) + ' ' + q.why);
                               },
-                              className: 'px-3 py-1.5 rounded-lg text-xs font-bold border-2 transition-all ' +
+                              className: 'px-3 py-1.5 rounded-lg text-xs font-bold border-2 transition-all motion-reduce:transition-none ' +
                                 (chosen !== null && isCorrect ? 'border-green-400 bg-green-50 text-green-800' : chosen !== null && wasChosen ? 'border-red-400 bg-red-50 text-red-700' : 'border-slate-200 text-slate-700 hover:bg-cyan-50 active:scale-[0.97]')
                             }, (chosen !== null && isCorrect ? '✅ ' : chosen !== null && wasChosen ? '❌ ' : '') + option.label);
                           })),
@@ -18783,7 +18783,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                             'aria-pressed': isSelected,
                             'data-bodyscope-choice': option.id,
                             'data-selected': isSelected ? 'true' : 'false',
-                            className: 'rounded-xl border px-3 py-2 text-xs font-black transition-colors ' + (isSelected ? (option.correct ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-amber-700 bg-amber-100 text-amber-950') : 'border-slate-300 bg-white text-slate-800 hover:bg-violet-50')
+                            className: 'rounded-xl border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none ' + (isSelected ? (option.correct ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-amber-700 bg-amber-100 text-amber-950') : 'border-slate-300 bg-white text-slate-800 hover:bg-violet-50')
                           }, option.label);
                         })
                       ),
@@ -18904,7 +18904,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                         h('div', { className: 'inline-flex rounded-lg border border-indigo-200 bg-indigo-50 p-1', role: 'group', 'aria-label': t('stem.anatomy.anatomical_plane', 'Anatomical plane') }, [['axial', t('stem.anatomy.axial_2', 'Axial')], ['coronal', t('stem.anatomy.coronal_2', 'Coronal')], ['sagittal', t('stem.anatomy.sagittal_2', 'Sagittal')]].map(function(item) { return h('button', { key: item[0], type: 'button', 'aria-pressed': plane === item[0], 'data-anatomy-imaging-plane':item[0], onClick: function() { setImaging({ plane: item[0], rulerStart: null }); }, className: 'rounded-md px-2.5 py-1.5 text-xs font-bold ' + (plane === item[0] ? 'bg-indigo-700 text-white' : 'text-indigo-800 hover:bg-white') }, item[1]); })),
                         h('button', { type: 'button', 'data-anatomy-imaging-compare-toggle': 'true', 'aria-pressed': compareModalities,
                           onClick: function() { setImaging({ compareModalities: !compareModalities }); if (!compareModalities && typeof announceToSR === 'function') announceToSR(t('stem.anatomy.modality_compare_opened', 'Comparison strip opened below the scan: CT, MRI T1 and MRI T2 of the same slice.')); },
-                          className: 'rounded-lg border px-3 py-1.5 text-xs font-bold transition-all active:scale-[0.97] ' + (compareModalities ? 'bg-cyan-800 text-white border-cyan-800' : 'bg-white text-cyan-900 border-cyan-300 hover:bg-cyan-50')
+                          className: 'rounded-lg border px-3 py-1.5 text-xs font-bold transition-all motion-reduce:transition-none active:scale-[0.97] ' + (compareModalities ? 'bg-cyan-800 text-white border-cyan-800' : 'bg-white text-cyan-900 border-cyan-300 hover:bg-cyan-50')
                         }, compareModalities ? t('stem.anatomy.modality_compare_hide', '🔬 Hide CT vs MRI') : t('stem.anatomy.modality_compare_show', '🔬 Compare CT vs MRI'))
                       ),
                       h('div',{className:'anatomy-imaging-practice','data-anatomy-imaging-practice':true},
@@ -19056,9 +19056,9 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
 
           // ── Mnemonics section (Always visible) ──
           !focusedAnatomyWorkspace && MNEMONICS[sysKey] && MNEMONICS[sysKey].length > 0 ? h('div', { className: 'anatomy-mnemonics-card mb-3' },
-            h('button', { onClick: function() { upd('_showMnemonics', !showMnemonics); },
+            h('button', { type: 'button', onClick: function() { upd('_showMnemonics', !showMnemonics); },
               'aria-expanded': showMnemonics, 'aria-controls': 'anatomy-mnemonics-panel',
-              className: 'w-full flex items-center justify-between px-3 py-2 rounded-lg border border-purple-600 transition-all active:scale-[0.97]', style: { background: 'var(--allo-stem-panel, #f8fafc)' }
+              className: 'w-full flex items-center justify-between px-3 py-2 rounded-lg border border-purple-600 transition-all motion-reduce:transition-none active:scale-[0.97]', style: { background: 'var(--allo-stem-panel, #f8fafc)' }
             },
               h('span', { className: 'text-[0.6875rem] font-bold text-purple-700 uppercase flex items-center gap-1' }, t("stem.anatomy.link_ref_memory_title","Memory aids") + ' (' + MNEMONICS[sysKey].length + ')'),
               h('span', {className:'anatomy-learning-chevron','aria-hidden':true,'data-open':showMnemonics?'true':'false'})
@@ -19069,7 +19069,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                 var isRevealed = mnemonicsViewed[mn.id] && !mnemonicsHidden[mn.id];
                 return h('div', { 
                   key: mn.id, 'data-anatomy-memory':mn.id,
-                  className: 'rounded-lg p-2.5 border transition-all ' + (isRevealed ? 'border-purple-300 bg-purple-50' : 'border-slate-200 bg-white')
+                  className: 'rounded-lg p-2.5 border transition-all motion-reduce:transition-none ' + (isRevealed ? 'border-purple-300 bg-purple-50' : 'border-slate-200 bg-white')
                 },
                   h('p', { className: 'text-[0.6875rem] font-bold text-purple-800 mb-0.5' }, mn.title),
                   h('p', { className: 'text-xs font-black text-purple-600 mb-1 italic',dir:'ltr',lang:'en','data-anatomy-memory-cue':true },mn.phrase),
@@ -19087,9 +19087,9 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           !focusedAnatomyWorkspace && complexity >= 3 ? h('div', { className: 'anatomy-clinical-study mt-4 rounded-xl border border-rose-200 p-3', 'data-anatomy-clinical-study':true,'data-anatomy-case-navigation':clinicalNavigationSnapshot, style: { background: 'var(--allo-stem-panel, #f8fafc)' } },
             h('div', { className: 'flex items-center justify-between mb-2' },
               h('h3', { className: 'text-[0.6875rem] font-bold text-rose-700 uppercase tracking-wider', style: { margin: 0 } }, t('stem.anatomy.case_ref_title','Clinical Cases')),
-              h('button', { onClick: function() { upd('_showClinical', !showClinical); },
+              h('button', { type: 'button', onClick: function() { upd('_showClinical', !showClinical); },
                 'aria-expanded': showClinical, 'aria-controls': 'anatomy-clinical-cases',
-                className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded transition-all active:scale-[0.97]', style: { background: 'var(--allo-stem-button-bg, #f1f5f9)', color: 'var(--allo-stem-button-text, #0f172a)', border: '1px solid var(--allo-stem-button-border, #cbd5e1)' }
+                className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded transition-all motion-reduce:transition-none active:scale-[0.97]', style: { background: 'var(--allo-stem-button-bg, #f1f5f9)', color: 'var(--allo-stem-button-text, #0f172a)', border: '1px solid var(--allo-stem-button-border, #cbd5e1)' }
               }, showClinical ? t("stem.anatomy.case_ref_hide_cases","Hide") : t("stem.anatomy.case_ref_show_cases","Show Cases"))
             ),
             showClinical ? h('div', { id: 'anatomy-clinical-cases', className: 'space-y-2', 'data-anatomy-clinical-cases': String(systemClinicalCases.length) },
@@ -19101,7 +19101,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                   return h('button', { key: caseSystemId, type: 'button', 'data-anatomy-clinical-cases-jump': caseSystemId,
                     'aria-label': t('stem.anatomy.cases_open_prefix', 'Show clinical cases for ') + caseSystem.name,
                     onClick: function() { showAnatomySystem(caseSystemId); },
-                    className: 'px-2 py-1 rounded text-[0.6875rem] font-bold bg-white text-rose-800 border border-rose-300 hover:bg-rose-50 transition-all active:scale-[0.97]'
+                    className: 'px-2 py-1 rounded text-[0.6875rem] font-bold bg-white text-rose-800 border border-rose-300 hover:bg-rose-50 transition-all motion-reduce:transition-none active:scale-[0.97]'
                   }, caseSystem.icon + ' ' + caseSystem.name);
                 }))
               ) : null,
@@ -19121,7 +19121,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                 return h('div', {
                   key: bd.id,
                   title: bd.name + ': ' + bd.desc + ' (' + bd.xp + ' XP)',
-                  className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all ' +
+                  className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
                     (earned ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-100 border-slate-200 text-slate-600')
                 }, bd.icon + ' ' + bd.name);
               })
@@ -19199,7 +19199,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               h('div', { className: 'w-full bg-slate-200 rounded-full h-1.5', role: 'progressbar',
                 'aria-label': sys.name + ' system progress', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': progressPct },
                 h('div', {
-                  className: 'h-1.5 rounded-full transition-all duration-500',
+                  className: 'h-1.5 rounded-full transition-all motion-reduce:transition-none duration-500',
                   style: { width: progressPct + '%', background: 'linear-gradient(90deg, ' + sys.accent + ', #6366f1)' }
                 })
               )

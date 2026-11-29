@@ -267,6 +267,13 @@ const HISTORY_PANEL_THEME_CSS = `
 
   #tour-history-panel button:focus-visible,
   #tour-history-panel input:focus-visible,
+  #tour-history-panel button,
+  #tour-history-panel a,
+  #tour-history-panel input,
+  #tour-history-panel select,
+  #tour-history-panel [role="menuitem"],
+  #tour-history-panel [role="button"] { touch-action: manipulation; }
+
   #tour-history-panel select:focus-visible {
     outline: 3px solid var(--rp-focus) !important;
     outline-offset: 2px !important;
@@ -325,12 +332,13 @@ const HISTORY_PANEL_THEME_CSS = `
       forced-color-adjust: auto;
     }
     #tour-history-panel [aria-current="page"] { border-left: 4px solid Highlight !important; }
+    #tour-history-panel :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
     #tour-history-panel .rp-dismiss-layer { border: 0 !important; background: transparent !important; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     #tour-history-panel,
-    #tour-history-panel * { transition-duration: 0.01ms !important; }
+    #tour-history-panel * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 
   /* Lesson parts: a thin stripe plus a labelled chip, so colour never carries meaning alone. */
@@ -899,7 +907,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
     const current = items.indexOf(document.activeElement);
     let next;
     if (event.key === 'Escape') {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
       closeMoveMenu(true);
@@ -1040,7 +1048,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                 data-help-key="history_panel"
                 data-history-theme={historyTheme}
                 onKeyDown={(e) => {
-                    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                     if (e.key === 'Escape' && isHistoryMaximized && !isMoreActionsOpen && !isUnitModalOpen && !movingItemId && editingId === null && !resourceSearch && typeof handleToggleIsHistoryMaximized === 'function') {
                         e.preventDefault();
                         e.stopPropagation();
@@ -1387,7 +1395,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                     value={resourceSearch}
                                     onChange={(e) => setResourceSearch(e.target.value)}
                                     onKeyDown={(e) => {
-                                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                         if (e.key === 'Escape' && resourceSearch) {
                                             e.preventDefault();
                                             e.stopPropagation();
@@ -1474,7 +1482,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                     className="min-h-11 flex-grow rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
                                     autoFocus
                                     onKeyDown={(e) => {
-                                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                         if (e.key === 'Enter') { e.preventDefault(); createUnit(); }
                                         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); handleSetIsUnitModalOpenToFalse(); }
                                     }}
@@ -1548,7 +1556,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                             }}
                                             onBlur={() => { if (confirming) setConfirmDeleteStationKey(''); }}
                                             onKeyDown={(e) => {
-                                                if (confirming && e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229)) {
+                                                if (confirming && e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey)) {
                                                     e.preventDefault();
                                                     e.stopPropagation();
                                                     setConfirmDeleteStationKey('');
@@ -1625,7 +1633,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                             }}
                                             onBlur={() => { if (confirming) setConfirmDeleteStationKey(''); }}
                                             onKeyDown={(e) => {
-                                                if (confirming && e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229)) {
+                                                if (confirming && e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey)) {
                                                     e.preventDefault();
                                                     e.stopPropagation();
                                                     setConfirmDeleteStationKey('');
@@ -1754,6 +1762,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                     }}
                                     onKeyDown={(e) => {
                                         if (!e.altKey || !canReorderResources) return;
+                                        if (e.ctrlKey || e.metaKey || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
                                         if (e.key === 'ArrowUp' && idx > 0) {
                                             e.preventDefault();
                                             moveItem(e, itemInstanceId, 'up', getHistoryRowInstanceId(filteredHistory[idx - 1]));
@@ -1784,7 +1793,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                             value={editTitle}
                                             onChange={(e) => setEditTitle(e.target.value)}
                                             onKeyDown={(e) => {
-                                                if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                                if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                                 if (e.key === 'Enter') { e.preventDefault(); finishResourceRename(e, itemInstanceId); }
                                                 else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finishResourceRename(e, itemInstanceId, true); }
                                             }}
@@ -1915,7 +1924,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                             {isTeacherMode && (isOrganizing || resourceActionsId === itemInstanceId) && (
                             <div id={'history-actions-' + itemInstanceId} className="mt-2 flex flex-wrap items-center gap-1 border-t border-slate-200 pt-2" onClick={e => e.stopPropagation()}
                                 onKeyDown={event => {
-                                    if (event.key === 'Escape' && !movingItemId && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229)) {
+                                    if (event.key === 'Escape' && !movingItemId && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) {
                                         event.preventDefault(); event.stopPropagation();
                                         setResourceActionsId(null); setIsOrganizing(false);
                                         document.getElementById('history-actions-trigger-' + itemInstanceId)?.focus();

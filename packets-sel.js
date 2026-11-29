@@ -49,6 +49,30 @@
     return String(text || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
+  function formatChunkSteps(steps) {
+    return (Array.isArray(steps) ? steps : []).map(function (st) {
+      if (typeof st === 'string') return st;
+      var txt = String((st && st.text) || '').trim();
+      var mins = Math.max(0, Math.min(60, Math.round(Number(st && st.minutes) || 0)));
+      if (!txt) return '';
+      return mins > 0 ? (txt + ' | ' + mins + ' min') : txt;
+    }).filter(Boolean).join('\n');
+  }
+
+  function parseChunkSteps(text) {
+    return splitLines(text).slice(0, 10).map(function (line) {
+      var parts = line.split('|').map(function (s) { return s.trim(); });
+      var txt = parts[0] || '';
+      if (!txt) return null;
+      var mins = 0;
+      if (parts[1]) {
+        var m = /(\d+)/.exec(parts[1]);
+        if (m) mins = Math.max(0, Math.min(60, Number(m[1])));
+      }
+      return { text: txt, minutes: mins };
+    }).filter(Boolean);
+  }
+
   function parseGlossaryText(text) {
     var out = {};
     splitLines(text).slice(0, 60).forEach(function (line) {
@@ -74,8 +98,122 @@
     }).filter(Boolean).join('\n');
   }
 
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+
+  function normalizePrintFont(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+
+  function normalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+
+  function fontEntryFor(value) {
+    return WS_PRINT_FONTS[normalizePrintFont(value)] || WS_PRINT_FONTS.arial;
+  }
+
+  function htmlEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Symbol Studio Quick Board / Strategy starter packs for SEL & Self-Regulation
+  var QUICK_BOARDS = [
+    {
+      id: 'sel_qb_body_check',
+      quickBoard: true,
+      activity: 'mixed',
+      mixedTools: ['sel_calm_toolkit', 'sel_udl_reflect'],
+      gradeBand: 'Grades K-12',
+      name: 'Body Check / Interoception',
+      title: 'Body Check & Interoception Quick Board',
+      summary: 'Notice everyday body cues (fast heart, tight shoulders, butterflies, tired eyes, wiggly hands, calm breath) and pair each with a regulation choice.',
+      bodyCues: [
+        { cue: 'Fast heart', choice: 'Take 4 slow breaths' },
+        { cue: 'Tight shoulders', choice: 'Roll and drop shoulders' },
+        { cue: 'Butterflies', choice: 'Drink water and pause' },
+        { cue: 'Tired eyes', choice: 'Rest eyes for 1 minute' },
+        { cue: 'Wiggly hands', choice: 'Wall push-ups or squeeze stress ball' },
+        { cue: 'Calm breath', choice: 'Ready to keep learning' },
+      ],
+      calm: {
+        prompt: 'Scan your body privately from head to toe, notice any body cue, and choose a matching regulation tool.',
+        breakMinutes: 3,
+        breakCardTitle: 'Body Check Reset Pass',
+      },
+      reflect: {
+        goalQuestion: 'What body cues do I notice right now? (fast heart, tight shoulders, butterflies, tired eyes, wiggly hands, calm breath)',
+        nextQuestion: 'Which matching regulation choice will help my body feel steady?',
+        supportsText: 'Fast heart: Take 4 slow breaths, Tight shoulders: Roll and drop shoulders, Butterflies: Drink water and pause, Tired eyes: Rest eyes for 1 minute, Wiggly hands: Wall push-ups or stress ball, Calm breath: Ready to keep learning',
+      },
+    },
+    {
+      id: 'sel_qb_calming_corner',
+      quickBoard: true,
+      activity: 'mixed',
+      mixedTools: ['sel_first_then', 'sel_calm_toolkit'],
+      gradeBand: 'Grades K-12',
+      name: 'Calming Corner Choices',
+      title: 'Calming Corner Choices Menu',
+      summary: 'Concrete offline calming menu with 8 actionable reset options ready for classroom calming corners or desk strips.',
+      calmingChoices: [
+        'Take 4 deep breaths',
+        'Count to 10',
+        'Drink water',
+        'Wall push-ups',
+        'Stretch arms',
+        'Quiet reading',
+        'Squeeze stress ball',
+        'Ask for a 2-minute walk',
+      ],
+      firstThen: {
+        firstLabel: 'Choose 1 calming corner option',
+        thenLabel: 'Return to my task ready to learn',
+        stepsText: [
+          'Take 4 deep breaths',
+          'Count to 10',
+          'Drink water',
+          'Wall push-ups',
+          'Stretch arms',
+          'Quiet reading',
+          'Squeeze stress ball',
+          'Ask for a 2-minute walk',
+        ].join('\n'),
+      },
+      calm: {
+        prompt: 'Pick one concrete calming corner activity from the menu, take a quiet reset, and return when ready.',
+        breakMinutes: 2,
+        breakCardTitle: 'Calming Corner Reset Pass',
+      },
+    },
+  ];
+
+  function findQuickBoard(id) {
+    for (var i = 0; i < QUICK_BOARDS.length; i++) {
+      if (QUICK_BOARDS[i].id === id) return QUICK_BOARDS[i];
+    }
+    return null;
+  }
+
   function defaultState() {
     var ft = builder.defaultStarterFor('sel_first_then').items[0];
+    var ck = builder.defaultStarterFor('sel_task_chunks').items[0];
     var tm = builder.defaultStarterFor('sel_focus_timer').items[0];
     var cm = builder.defaultStarterFor('sel_calm_toolkit').items[0];
     var ur = builder.defaultStarterFor('sel_udl_reflect').items[0];
@@ -84,11 +222,19 @@
       starterId: mix.id,
       activity: 'mixed',
       title: mix.title,
-      mixedTools: builder.ACTIVITIES.slice(),
+      mixedTools: ['sel_first_then', 'sel_focus_timer', 'sel_calm_toolkit', 'sel_udl_reflect'],
+      wsFont: 'arial',
+      wsPageSize: 'letter',
       firstThen: {
         firstLabel: ft.firstLabel,
         thenLabel: ft.thenLabel,
         stepsText: ft.steps.join('\n'),
+      },
+      chunks: {
+        taskTitle: ck.taskTitle || 'Independent Assignment Plan',
+        prompt: ck.prompt || '',
+        defaultFocusOnly: !!ck.defaultFocusOnly,
+        stepsText: formatChunkSteps(ck.steps),
       },
       timer: {
         focusMinutes: tm.focusMinutes,
@@ -99,6 +245,8 @@
         prompt: cm.prompt,
         breakMinutes: cm.breakMinutes,
         breakCardTitle: cm.breakCardTitle,
+        breakCardText: cm.breakCardText || '',
+        bodyCues: null,
       },
       reflect: {
         goalQuestion: ur.goalQuestion,
@@ -116,11 +264,42 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
   }
 
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      if (!ls || typeof ls.getItem !== 'function') return empty;
+      var raw = ls.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        form: '',
+        bilingualLang: '',
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function applySharedUdlDefaults(base) {
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) base.wsFont = normalizePrintFont(udl.fontFamily);
+    if (udl.pageSize) base.wsPageSize = normalizePageSize(udl.pageSize);
+    return base;
+  }
+
   function recall() {
     var base = defaultState();
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) return applySharedUdlDefaults(base);
       var parsed = JSON.parse(raw, function (k, v) {
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       });
@@ -133,6 +312,7 @@
         if (valid.length >= 2) base.mixedTools = valid;
       }
       if (parsed.firstThen && typeof parsed.firstThen === 'object') Object.assign(base.firstThen, parsed.firstThen);
+      if (parsed.chunks && typeof parsed.chunks === 'object') Object.assign(base.chunks, parsed.chunks);
       if (parsed.timer && typeof parsed.timer === 'object') Object.assign(base.timer, parsed.timer);
       if (parsed.calm && typeof parsed.calm === 'object') Object.assign(base.calm, parsed.calm);
       if (parsed.reflect && typeof parsed.reflect === 'object') Object.assign(base.reflect, parsed.reflect);
@@ -140,6 +320,8 @@
         base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
+      base.wsFont = normalizePrintFont(parsed.wsFont);
+      base.wsPageSize = normalizePageSize(parsed.wsPageSize);
       base.stationMode = !!parsed.stationMode;
       if (typeof parsed.qrPublicKey === 'string') base.qrPublicKey = parsed.qrPublicKey;
     } catch (_) {}
@@ -150,16 +332,35 @@
     state.starterId = starter.id;
     state.activity = starter.activity;
     state.title = starter.title;
-    if (starter.activity === 'mixed') {
-      state.mixedTools = builder.ACTIVITIES.slice();
+    if (starter.quickBoard) {
+      if (Array.isArray(starter.mixedTools) && starter.mixedTools.length >= 2) {
+        state.mixedTools = starter.mixedTools.slice();
+      } else if (starter.activity === 'mixed') {
+        state.mixedTools = ['sel_first_then', 'sel_focus_timer', 'sel_calm_toolkit', 'sel_udl_reflect'];
+      }
+      if (starter.firstThen) state.firstThen = Object.assign({}, state.firstThen, starter.firstThen);
+      if (starter.chunks) state.chunks = Object.assign({}, state.chunks, starter.chunks);
+      if (starter.timer) state.timer = Object.assign({}, state.timer, starter.timer);
+      if (starter.calm) state.calm = Object.assign({}, state.calm, starter.calm, { bodyCues: Array.isArray(starter.bodyCues) ? starter.bodyCues.slice() : null });
+      if (starter.reflect) state.reflect = Object.assign({}, state.reflect, starter.reflect);
+    } else if (starter.activity === 'mixed') {
+      state.mixedTools = ['sel_first_then', 'sel_focus_timer', 'sel_calm_toolkit', 'sel_udl_reflect'];
+      state.calm.bodyCues = null;
     } else if (Array.isArray(starter.items) && starter.items[0]) {
       var it = starter.items[0];
       if (starter.activity === 'sel_first_then') {
         state.firstThen = { firstLabel: it.firstLabel, thenLabel: it.thenLabel, stepsText: (it.steps || []).join('\n') };
+      } else if (starter.activity === 'sel_task_chunks') {
+        state.chunks = {
+          taskTitle: it.taskTitle || 'Independent Assignment Plan',
+          prompt: it.prompt || '',
+          defaultFocusOnly: !!it.defaultFocusOnly,
+          stepsText: formatChunkSteps(it.steps),
+        };
       } else if (starter.activity === 'sel_focus_timer') {
         state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, prompt: it.prompt || '' };
       } else if (starter.activity === 'sel_calm_toolkit') {
-        state.calm = { prompt: it.prompt || '', breakMinutes: it.breakMinutes || 3, breakCardTitle: it.breakCardTitle || '' };
+        state.calm = { prompt: it.prompt || '', breakMinutes: it.breakMinutes || 3, breakCardTitle: it.breakCardTitle || '', breakCardText: it.breakCardText || '', bodyCues: Array.isArray(it.bodyCues) ? it.bodyCues.slice() : null };
       } else if (starter.activity === 'sel_udl_reflect') {
         state.reflect = {
           goalQuestion: it.goalQuestion || 'What goal did I work on?',
@@ -178,11 +379,12 @@
     var list = $('starter-list');
     if (!list) return;
     list.textContent = '';
-    builder.STARTER_SETS.forEach(function (s) {
-      var actTitle = s.activity === 'mixed' ? 'All 4 Tools' : (builder.ADAPTERS[s.activity] ? builder.ADAPTERS[s.activity].title : s.activity);
+    builder.STARTER_SETS.concat(QUICK_BOARDS).forEach(function (s) {
+      var actTitle = s.quickBoard ? 'Quick Board' : (s.activity === 'mixed' ? 'All 4 Tools' : (builder.ADAPTERS[s.activity] ? builder.ADAPTERS[s.activity].title : s.activity));
       var card = el('button', 'starter-card');
       card.type = 'button';
       card.setAttribute('data-starter-id', s.id);
+      if (s.quickBoard) card.setAttribute('data-quick-board', '1');
       card.setAttribute('aria-pressed', state.starterId === s.id ? 'true' : 'false');
       var meta = el('span', 'starter-meta');
       meta.appendChild(el('span', 'starter-tag', actTitle));
@@ -258,6 +460,7 @@
     var act = state.activity;
     $('ed-mixed').hidden = act !== 'mixed';
     $('ed-first-then').hidden = !(act === 'sel_first_then' || (act === 'mixed' && state.mixedTools.indexOf('sel_first_then') >= 0));
+    if ($('ed-chunks')) $('ed-chunks').hidden = !(act === 'sel_task_chunks' || (act === 'mixed' && state.mixedTools.indexOf('sel_task_chunks') >= 0));
     $('ed-timer').hidden = !(act === 'sel_focus_timer' || (act === 'mixed' && state.mixedTools.indexOf('sel_focus_timer') >= 0));
     $('ed-calm').hidden = !(act === 'sel_calm_toolkit' || (act === 'mixed' && state.mixedTools.indexOf('sel_calm_toolkit') >= 0));
     $('ed-reflect').hidden = !(act === 'sel_udl_reflect' || (act === 'mixed' && state.mixedTools.indexOf('sel_udl_reflect') >= 0));
@@ -266,6 +469,11 @@
     $('f-ft-then').value = state.firstThen.thenLabel || '';
     $('f-ft-steps').value = state.firstThen.stepsText || '';
     drawPrintPreview();
+
+    if ($('f-ck-title')) $('f-ck-title').value = (state.chunks && state.chunks.taskTitle) || '';
+    if ($('f-ck-prompt')) $('f-ck-prompt').value = (state.chunks && state.chunks.prompt) || '';
+    if ($('f-ck-focus-default')) $('f-ck-focus-default').checked = !!(state.chunks && state.chunks.defaultFocusOnly);
+    if ($('f-ck-steps')) $('f-ck-steps').value = (state.chunks && state.chunks.stepsText) || '';
 
     $('f-tm-focus').value = String(state.timer.focusMinutes || 5);
     $('f-tm-break').value = String(state.timer.breakMinutes || 2);
@@ -304,6 +512,10 @@
     if (hasFt && !splitLines(state.firstThen.stepsText).length) {
       return 'Add at least 1 checklist step before making the file.';
     }
+    var hasCk = state.activity === 'sel_task_chunks' || (state.activity === 'mixed' && state.mixedTools.indexOf('sel_task_chunks') >= 0);
+    if (hasCk && !parseChunkSteps(state.chunks && state.chunks.stepsText).length) {
+      return 'Add at least 1 task breakdown step before making the file.';
+    }
     var qrKey = String(state.qrPublicKey || '').trim();
     if (qrKey && window.AlloPacketQrCrypto && !window.AlloPacketQrCrypto.parsePublicKey(qrKey)) {
       return 'The Sealed QR public key should start with AFPK1. Leave it blank or paste the key from Sealed QR setup.';
@@ -321,6 +533,15 @@
         steps: steps.length ? steps : def.steps,
       });
     }
+    if (act === 'sel_task_chunks') {
+      var ckSteps = parseChunkSteps(state.chunks && state.chunks.stepsText);
+      return Object.assign({}, def, {
+        taskTitle: String((state.chunks && state.chunks.taskTitle) || def.taskTitle).trim(),
+        prompt: String((state.chunks && state.chunks.prompt) || def.prompt).trim(),
+        defaultFocusOnly: !!(state.chunks && state.chunks.defaultFocusOnly),
+        steps: ckSteps.length ? ckSteps : def.steps,
+      });
+    }
     if (act === 'sel_focus_timer') {
       return Object.assign({}, def, {
         focusMinutes: Math.max(1, Math.min(30, Math.floor(Number(state.timer.focusMinutes) || 5))),
@@ -330,12 +551,17 @@
     }
     if (act === 'sel_calm_toolkit') {
       var mins = Math.max(1, Math.min(10, Math.floor(Number(state.calm.breakMinutes) || 3)));
-      return Object.assign({}, def, {
+      var customBreakText = String(state.calm.breakCardText || '').trim();
+      var outCalm = Object.assign({}, def, {
         prompt: String(state.calm.prompt || def.prompt).trim(),
         breakMinutes: mins,
         breakCardTitle: String(state.calm.breakCardTitle || def.breakCardTitle).trim(),
-        breakCardText: 'I need ' + mins + ' quiet minutes to reset, then I will return to my task.',
+        breakCardText: customBreakText || ('I need ' + mins + ' quiet minutes to reset, then I will return to my task.'),
       });
+      if (Array.isArray(state.calm.bodyCues) && state.calm.bodyCues.length) {
+        outCalm.bodyCues = state.calm.bodyCues.slice();
+      }
+      return outCalm;
     }
     if (act === 'sel_udl_reflect') {
       var known = {};
@@ -355,9 +581,11 @@
   }
 
   function buildLessonConfig() {
-    var starter = builder.findStarter(state.starterId) || builder.defaultStarterFor(state.activity);
+    var qb = findQuickBoard(state.starterId);
+    var starter = qb || builder.findStarter(state.starterId) || builder.defaultStarterFor(state.activity);
     var cfg = {
       starterId: starter ? starter.id : '',
+      quickBoardId: qb ? qb.id : '',
       activity: state.activity,
       title: String(state.title || '').trim() || (starter ? starter.title : 'Focus & UDL Toolkit'),
       homeLanguages: state.homeLanguages.slice(),
@@ -424,18 +652,73 @@
 
   var builtCfg = null;
 
+  function getPrintOpts(overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var fontSel = $('f-ws-font');
+    var pageSel = $('f-ws-page-size');
+    var fontId = normalizePrintFont(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.wsFont))));
+    var pageSize = normalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.wsPageSize)));
+    return {
+      fontId: fontId,
+      font: fontEntryFor(fontId),
+      pageSize: pageSize,
+    };
+  }
+
+  function parseBodyCuesForCfg(cfg) {
+    var qb = findQuickBoard(cfg && (cfg.quickBoardId || cfg.starterId));
+    if (!qb || qb.id !== 'sel_qb_body_check') return [];
+    var reflectBlk = null;
+    var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
+      ? cfg.blocks
+      : [{ activity: cfg.activity, items: Array.isArray(cfg.items) ? cfg.items : [] }];
+    blocks.forEach(function (b) { if (b && b.activity === 'sel_udl_reflect') reflectBlk = b; });
+    var opts = reflectBlk && reflectBlk.items && reflectBlk.items[0] && Array.isArray(reflectBlk.items[0].supportOptions)
+      ? reflectBlk.items[0].supportOptions
+      : [];
+    var parsed = opts.map(function (opt) {
+      var lbl = opt && opt.label ? String(opt.label) : String(opt || '');
+      var idx = lbl.indexOf(':');
+      if (idx > 0) return { cue: lbl.slice(0, idx).trim(), choice: lbl.slice(idx + 1).trim() };
+      return { cue: lbl.trim(), choice: '' };
+    }).filter(function (row) { return !!row.cue; });
+    return parsed.length ? parsed : qb.bodyCues.slice();
+  }
+
+  function calmingMenuChoicesForCfg(cfg) {
+    var qb = findQuickBoard(cfg && (cfg.quickBoardId || cfg.starterId));
+    if (!qb || qb.id !== 'sel_qb_calming_corner') return [];
+    var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
+      ? cfg.blocks
+      : [{ activity: cfg.activity, items: Array.isArray(cfg.items) ? cfg.items : [] }];
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i] && blocks[i].activity === 'sel_first_then' && blocks[i].items && blocks[i].items[0] && Array.isArray(blocks[i].items[0].steps)) {
+        return blocks[i].items[0].steps.slice();
+      }
+    }
+    return qb.calmingChoices.slice();
+  }
+
   function drawPaperSheet(cfg, result) {
     var sheet = $('paper-sel-sheet');
     var fold = $('paper-sel-fold');
     var docxBtn = $('download-docx');
+    var printHtmlBtn = $('download-print-html');
+    var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
     if (!cfg || !result) {
       sheet.setAttribute('data-ready', '0');
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
+      if (printHtmlBtn) printHtmlBtn.hidden = true;
+      if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
+
+    var opts = getPrintOpts();
+    sheet.setAttribute('data-font', opts.fontId);
+    sheet.setAttribute('data-page-size', opts.pageSize);
 
     var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
       ? cfg.blocks
@@ -447,6 +730,40 @@
     sheet.appendChild(header);
 
     var cards = el('div', 'paper-sel-cards');
+    var bodyCues = parseBodyCuesForCfg(cfg);
+    if (bodyCues.length) {
+      var bcCard = el('div', 'paper-sel-card');
+      bcCard.setAttribute('data-quick-board', 'sel_qb_body_check');
+      bcCard.appendChild(el('p', 'paper-sel-card-title', 'Body Check / Interoception Cues & Regulation Choices'));
+      var bcUl = el('ul', 'paper-sel-checklist');
+      bodyCues.forEach(function (row) {
+        var li = el('li');
+        var bx = el('span', 'paper-sel-box');
+        bx.setAttribute('aria-hidden', 'true');
+        li.appendChild(bx);
+        li.appendChild(el('span', '', row.choice ? (row.cue + ' \u2192 ' + row.choice) : row.cue));
+        bcUl.appendChild(li);
+      });
+      bcCard.appendChild(bcUl);
+      cards.appendChild(bcCard);
+    }
+    var calmingChoices = calmingMenuChoicesForCfg(cfg);
+    if (calmingChoices.length) {
+      var ccCard = el('div', 'paper-sel-card');
+      ccCard.setAttribute('data-quick-board', 'sel_qb_calming_corner');
+      ccCard.appendChild(el('p', 'paper-sel-card-title', 'Calming Corner Choices Menu'));
+      var ccUl = el('ul', 'paper-sel-checklist');
+      calmingChoices.forEach(function (ch) {
+        var li = el('li');
+        var bx = el('span', 'paper-sel-box');
+        bx.setAttribute('aria-hidden', 'true');
+        li.appendChild(bx);
+        li.appendChild(el('span', '', ch));
+        ccUl.appendChild(li);
+      });
+      ccCard.appendChild(ccUl);
+      cards.appendChild(ccCard);
+    }
     blocks.forEach(function (blk) {
       var item = (blk && Array.isArray(blk.items) && blk.items[0]) ? blk.items[0] : null;
       if (!item) return;
@@ -487,6 +804,32 @@
         }
         ftCard.appendChild(ul);
         cards.appendChild(ftCard);
+      } else if (blk.activity === 'sel_task_chunks') {
+        var ckCard = el('div', 'paper-sel-card');
+        var ckSteps = Array.isArray(item.steps) ? item.steps : [];
+        var totalMins = ckSteps.reduce(function (acc, s) { return acc + (Number(s && s.minutes) || 0); }, 0);
+        ckCard.appendChild(el('p', 'paper-sel-card-title', (item.taskTitle || 'Step-by-Step Task Breakdown') + (totalMins > 0 ? (' (About ' + totalMins + ' min total)') : '')));
+        if (item.prompt) ckCard.appendChild(el('p', 'paper-sel-meta', item.prompt));
+        var ckUl = el('ul', 'paper-sel-checklist');
+        ckSteps.forEach(function (st, si) {
+          var li = el('li');
+          var bx = el('span', 'paper-sel-box');
+          bx.setAttribute('aria-hidden', 'true');
+          li.appendChild(bx);
+          var label = typeof st === 'string' ? st : ((st.text || '') + (st.minutes > 0 ? (' (' + st.minutes + ' min)') : ''));
+          li.appendChild(el('span', '', (si + 1) + '. ' + label));
+          ckUl.appendChild(li);
+        });
+        for (var cExtra = 0; cExtra < 2; cExtra++) {
+          var cBlankLi = el('li');
+          var cBlankBx = el('span', 'paper-sel-box');
+          cBlankBx.setAttribute('aria-hidden', 'true');
+          cBlankLi.appendChild(cBlankBx);
+          cBlankLi.appendChild(el('span', 'paper-sel-line'));
+          ckUl.appendChild(cBlankLi);
+        }
+        ckCard.appendChild(ckUl);
+        cards.appendChild(ckCard);
       } else if (blk.activity === 'sel_focus_timer') {
         var tmCard = el('div', 'paper-sel-card');
         tmCard.appendChild(el('p', 'paper-sel-card-title', 'Focus Session Plan (' + (item.focusMinutes || 5) + ' min focus / ' + (item.breakMinutes || 2) + ' min break)'));
@@ -511,7 +854,7 @@
         cmCard.appendChild(el('p', 'paper-sel-card-title', item.breakCardTitle || 'Quiet Break Pass'));
         cmCard.appendChild(el('p', '', item.breakCardText || ('I need ' + (item.breakMinutes || 3) + ' quiet minutes to reset, then I will return to my task.')));
         var breath = el('div', 'paper-sel-breath');
-        ['1. Breathe in (4)', '2. Hold (4)', '3. Breathe out (4)', '4. Rest (4)'].forEach(function (lbl) {
+        ['1. Breathe in (4s)', '2. Hold (2s)', '3. Breathe out (4s)', '4. Rest (2s)'].forEach(function (lbl) {
           breath.appendChild(el('div', 'paper-sel-breath-step', lbl));
         });
         cmCard.appendChild(breath);
@@ -552,6 +895,116 @@
     sheet.setAttribute('data-ready', '1');
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
+    if (printHtmlBtn) printHtmlBtn.hidden = false;
+    if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
+  }
+
+  function buildPrintableSelHtml(cfg, overrides) {
+    var activeCfg = cfg || builtCfg || (state ? buildLessonConfig() : null);
+    if (!activeCfg) return '';
+    var opts = getPrintOpts(overrides);
+    var blocks = activeCfg.activity === 'mixed' && Array.isArray(activeCfg.blocks)
+      ? activeCfg.blocks
+      : [{ activity: activeCfg.activity, items: Array.isArray(activeCfg.items) ? activeCfg.items : [] }];
+    var title = activeCfg.title || 'Focus & UDL Toolkit';
+    var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = opts.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.45;';
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
+      '.ws-title { margin: 0; font-size: 1.4em; font-weight: 700; color: #000000; }',
+      '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-card { border: 1.5px solid #000000; padding: 10px 12px; margin-bottom: 12px; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-card-cut { border-style: dashed; }',
+      '.ws-card h2 { margin: 0 0 6px; font-size: 1.08em; color: #000000; }',
+      '.ws-note { margin: 0 0 6px; font-size: 0.85em; color: #808080; }',
+      '.ws-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }',
+      '.ws-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }',
+      '.ws-box { border: 1.5px solid #000000; padding: 8px; background: #ffffff; color: #000000; }',
+      '.ws-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }',
+      '.ws-list li { display: flex; align-items: flex-start; gap: 8px; }',
+      '.ws-chk { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #000000; flex: none; margin-top: 2px; }',
+      '.ws-line { border-bottom: 1.5px solid #000000; height: 22px; margin: 6px 0; }',
+      '@media print { body { padding: 0; } }'
+    ].join('\n');
+
+    var body = [];
+    body.push('<main class="ws-sheet" data-font="' + htmlEsc(opts.fontId) + '" data-page-size="' + htmlEsc(opts.pageSize) + '">');
+    body.push('<header class="ws-head"><h1 class="ws-title">' + htmlEsc(title) + '</h1><p class="ws-fields">Name / Code: ___________________ &nbsp; Date: ____________</p></header>');
+
+    var bodyCues = parseBodyCuesForCfg(activeCfg);
+    if (bodyCues.length) {
+      body.push('<section class="ws-card" data-quick-board="sel_qb_body_check"><h2>Body Check / Interoception</h2><p class="ws-note">Check any body cue you notice, then pick its matching regulation choice.</p><div class="ws-grid-2">');
+      bodyCues.forEach(function (row) {
+        body.push('<div class="ws-box"><span class="ws-chk" aria-hidden="true"></span> <strong>' + htmlEsc(row.cue) + '</strong>' + (row.choice ? ('<br>Try: ' + htmlEsc(row.choice)) : '') + '</div>');
+      });
+      body.push('</div></section>');
+    }
+    var calmingChoices = calmingMenuChoicesForCfg(activeCfg);
+    if (calmingChoices.length) {
+      body.push('<section class="ws-card" data-quick-board="sel_qb_calming_corner"><h2>Calming Corner Choices</h2><p class="ws-note">Pick one offline calming option, reset quietly, and return when ready.</p><div class="ws-grid-2">');
+      calmingChoices.forEach(function (ch) {
+        body.push('<div class="ws-box"><span class="ws-chk" aria-hidden="true"></span> ' + htmlEsc(ch) + '</div>');
+      });
+      body.push('</div></section>');
+    }
+
+    blocks.forEach(function (blk) {
+      var item = (blk && Array.isArray(blk.items) && blk.items[0]) ? blk.items[0] : null;
+      if (!item) return;
+      if (blk.activity === 'sel_first_then') {
+        body.push('<section class="ws-card ws-card-cut"><h2>First-Then &amp; Checklist</h2><div class="ws-grid-2">');
+        body.push('<div class="ws-box"><strong>FIRST</strong><br>' + htmlEsc(item.firstLabel || 'Finish current task') + '</div>');
+        body.push('<div class="ws-box"><strong>THEN</strong><br>' + htmlEsc(item.thenLabel || 'Preferred choice or break') + '</div>');
+        body.push('</div><ul class="ws-list">');
+        (Array.isArray(item.steps) ? item.steps : []).forEach(function (st) {
+          body.push('<li><span class="ws-chk" aria-hidden="true"></span><span>' + htmlEsc(st) + '</span></li>');
+        });
+        body.push('</ul></section>');
+      } else if (blk.activity === 'sel_task_chunks') {
+        var ckList = Array.isArray(item.steps) ? item.steps : [];
+        var ckTotalMin = ckList.reduce(function (acc, s) { return acc + (Number(s && s.minutes) || 0); }, 0);
+        body.push('<section class="ws-card"><h2>' + htmlEsc(item.taskTitle || 'Step-by-Step Task Breakdown') + (ckTotalMin > 0 ? (' (' + ckTotalMin + ' min total)') : '') + '</h2>');
+        if (item.prompt) body.push('<p class="ws-note">' + htmlEsc(item.prompt) + '</p>');
+        body.push('<ul class="ws-list">');
+        ckList.forEach(function (st, si) {
+          var txt = typeof st === 'string' ? st : ((st.text || '') + (st.minutes > 0 ? (' [' + st.minutes + ' min]') : ''));
+          body.push('<li><span class="ws-chk" aria-hidden="true"></span><span>' + htmlEsc((si + 1) + '. ' + txt) + '</span></li>');
+        });
+        body.push('<li><span class="ws-chk" aria-hidden="true"></span><span>______________________________</span></li>');
+        body.push('</ul></section>');
+      } else if (blk.activity === 'sel_focus_timer') {
+        body.push('<section class="ws-card"><h2>Focus Session Plan (' + htmlEsc(item.focusMinutes || 5) + ' min focus / ' + htmlEsc(item.breakMinutes || 2) + ' min break)</h2>');
+        if (item.prompt) body.push('<p class="ws-note">' + htmlEsc(item.prompt) + '</p>');
+        body.push('<div class="ws-line"></div><ul class="ws-list"><li><span class="ws-chk"></span><span>Session 1 done</span></li><li><span class="ws-chk"></span><span>Session 2 done</span></li><li><span class="ws-chk"></span><span>Session 3 done</span></li></ul></section>');
+      } else if (blk.activity === 'sel_calm_toolkit') {
+        body.push('<section class="ws-card ws-card-cut"><h2>' + htmlEsc(item.breakCardTitle || 'Quiet Break Pass') + '</h2>');
+        body.push('<p>' + htmlEsc(item.breakCardText || ('I need ' + (item.breakMinutes || 3) + ' quiet minutes to reset, then I will return to my task.')) + '</p>');
+        body.push('<div class="ws-grid-4"><div class="ws-box">1. Breathe in (4s)</div><div class="ws-box">2. Hold (2s)</div><div class="ws-box">3. Breathe out (4s)</div><div class="ws-box">4. Rest (2s)</div></div></section>');
+      } else if (blk.activity === 'sel_udl_reflect') {
+        body.push('<section class="ws-card"><h2>My Learning &amp; Supports Check-In</h2>');
+        body.push('<p><strong>' + htmlEsc(item.goalQuestion || 'What goal did I work on?') + '</strong></p><div class="ws-line"></div><div class="ws-line"></div>');
+        body.push('<ul class="ws-list">');
+        (Array.isArray(item.supportOptions) ? item.supportOptions : []).forEach(function (opt) {
+          body.push('<li><span class="ws-chk" aria-hidden="true"></span><span>' + htmlEsc(opt && opt.label ? opt.label : String(opt || '')) + '</span></li>');
+        });
+        body.push('</ul><p><strong>' + htmlEsc(item.nextQuestion || 'My next step') + '</strong></p><div class="ws-line"></div>');
+        body.push('<p class="ws-note">Private reflection \u2014 keep for yourself or share only if you choose.</p></section>');
+      }
+    });
+    body.push('</main>');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + htmlEsc(title) + ' — Printable Toolkit</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
+      + body.join('\n')
+      + '\n</body>\n</html>\n';
   }
 
   var lazyScriptPromises = Object.create(null);
@@ -608,12 +1061,37 @@
     });
   }
 
-  function buildSelDocxPayload(cfg) {
-    if (!cfg) return null;
-    var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
-      ? cfg.blocks
-      : [{ activity: cfg.activity, items: Array.isArray(cfg.items) ? cfg.items : [] }];
+  function buildSelDocxPayload(cfg, overrides) {
+    var activeCfg = cfg || builtCfg || (state ? buildLessonConfig() : null);
+    if (!activeCfg) return null;
+    var opts = getPrintOpts(overrides);
+    var blocks = activeCfg.activity === 'mixed' && Array.isArray(activeCfg.blocks)
+      ? activeCfg.blocks
+      : [{ activity: activeCfg.activity, items: Array.isArray(activeCfg.items) ? activeCfg.items : [] }];
     var sections = [];
+
+    var bodyCues = parseBodyCuesForCfg(activeCfg);
+    if (bodyCues.length) {
+      sections.push({
+        heading: 'Body Check / Interoception Cues & Regulation Choices',
+        directions: 'Check any body cue you notice, then choose a matching regulation tool.',
+        type: 'boxes',
+        columns: 2,
+        items: bodyCues.map(function (row) {
+          return { title: row.cue, detail: row.choice ? ('Try: ' + row.choice) : '' };
+        }),
+      });
+    }
+    var calmingChoices = calmingMenuChoicesForCfg(activeCfg);
+    if (calmingChoices.length) {
+      sections.push({
+        heading: 'Calming Corner Choices Menu',
+        directions: 'Pick one concrete offline calming activity, reset quietly, and return when ready.',
+        type: 'boxes',
+        columns: 2,
+        items: calmingChoices.map(function (ch) { return { title: ch }; }),
+      });
+    }
 
     blocks.forEach(function (blk) {
       var item = (blk && Array.isArray(blk.items) && blk.items[0]) ? blk.items[0] : null;
@@ -632,6 +1110,18 @@
           directions: 'Check each step as you finish it.',
           type: 'checklist',
           items: Array.isArray(item.steps) ? item.steps.slice() : [],
+          writeLines: 2,
+        });
+      } else if (blk.activity === 'sel_task_chunks') {
+        var ckArr = Array.isArray(item.steps) ? item.steps : [];
+        var ckMins = ckArr.reduce(function (acc, s) { return acc + (Number(s && s.minutes) || 0); }, 0);
+        sections.push({
+          heading: (item.taskTitle || 'Step-by-Step Task Breakdown') + (ckMins > 0 ? (' (' + ckMins + ' min total)') : ''),
+          directions: item.prompt || 'Work through one chunk at a time and check off each step as you finish.',
+          type: 'checklist',
+          items: ckArr.map(function (st, si) {
+            return (si + 1) + '. ' + (typeof st === 'string' ? st : ((st.text || '') + (st.minutes > 0 ? (' (' + st.minutes + ' min)') : '')));
+          }),
           writeLines: 2,
         });
       } else if (blk.activity === 'sel_focus_timer') {
@@ -658,10 +1148,10 @@
           type: 'boxes',
           columns: 4,
           items: [
-            { title: '1. Breathe in (4)' },
-            { title: '2. Hold (4)' },
-            { title: '3. Breathe out (4)' },
-            { title: '4. Rest (4)' },
+            { title: '1. Breathe in (4s)' },
+            { title: '2. Hold (2s)' },
+            { title: '3. Breathe out (4s)' },
+            { title: '4. Rest (2s)' },
           ],
         });
       } else if (blk.activity === 'sel_udl_reflect') {
@@ -693,17 +1183,20 @@
 
     if (!sections.length) return null;
     return {
-      title: cfg.title || 'Focus & UDL Toolkit',
+      title: activeCfg.title || 'Focus & UDL Toolkit',
       subtitle: 'Private, non-scored executive function and self-monitoring handout',
-      kind: cfg.activity || 'sel-toolkit',
+      kind: activeCfg.activity || 'sel-toolkit',
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
       sections: sections,
       answerKeyOn: false,
     };
   }
 
-  function downloadSelDocx() {
+  function downloadSelDocx(overrides) {
     if (!built || !builtCfg) buildNow();
-    var payload = buildSelDocxPayload(builtCfg);
+    var opts = getPrintOpts(overrides);
+    var payload = buildSelDocxPayload(builtCfg, overrides);
     if (!payload) {
       announce('Build a toolkit first to download a Word handout.');
       return Promise.resolve(false);
@@ -716,7 +1209,11 @@
         announce('Could not load the Word handout builder. Load the page again.');
         return false;
       }
-      var res = docxLib.buildGeneralHandoutDocx(payload, { zip: window.AlloPacketZip });
+      var res = docxLib.buildGeneralHandoutDocx(payload, {
+        zip: window.AlloPacketZip,
+        fontFamily: opts.font.docx,
+        pageSize: opts.pageSize,
+      });
       if (docxLib.downloadDocx(res, window, document)) {
         announce('Downloaded ' + res.filename + '.');
         return true;
@@ -726,6 +1223,59 @@
     }, function () {
       announce('Could not create the Word toolkit handout.');
       return false;
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
+  }
+
+  function downloadSelClassroomBundle(overrides) {
+    if (!built || !builtCfg) buildNow();
+    var opts = getPrintOpts(overrides);
+    var payload = buildSelDocxPayload(builtCfg, overrides);
+    var printableHtml = buildPrintableSelHtml(builtCfg, overrides);
+    if (!built || !built.html || !printableHtml || !payload) {
+      announce('Build a toolkit first to download a classroom bundle.');
+      return Promise.resolve(false);
+    }
+    if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
+      announce('The zip helper did not load. Load the page again.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-bundle');
+    if (btn) btn.disabled = true;
+    announce('Preparing classroom bundle (.zip)...');
+    var finishBundle = function (docxEntry) {
+      try {
+        var zip = window.AlloPacketZip.create();
+        var enc = new TextEncoder();
+        zip.add('01-Interactive-SEL-Packet.html', enc.encode(built.html));
+        zip.add('02-SEL-Handout-Printable.html', enc.encode(printableHtml));
+        if (docxEntry && docxEntry.bytes) {
+          zip.add(docxEntry.name, docxEntry.bytes);
+        }
+        var parts = zip.finish();
+        var stem = String((builtCfg && builtCfg.title) || 'sel-toolkit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'sel-toolkit';
+        var zname = stem + '-classroom-bundle.zip';
+        downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
+        announce('Downloaded ' + zname + '.');
+        return true;
+      } catch (_) {
+        announce('Could not create the classroom bundle.');
+        return false;
+      }
+    };
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib) return finishBundle(null);
+      var res = docxLib.buildGeneralHandoutDocx(payload, {
+        zip: window.AlloPacketZip,
+        filename: '03-SEL-Handout-Editable.docx',
+        fontFamily: opts.font.docx,
+        pageSize: opts.pageSize,
+      });
+      return finishBundle(res && res.bytes ? { name: '03-SEL-Handout-Editable.docx', bytes: res.bytes } : null);
+    }, function () {
+      return finishBundle(null);
     }).then(function (ok) {
       if (btn) btn.disabled = false;
       return ok;
@@ -866,6 +1416,8 @@
     if (step === 2) drawStep2();
     if (step === 3) {
       $('f-title').value = state.title || '';
+      if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
+      if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
       buildNow();
     }
     if (focusHeading) {
@@ -907,10 +1459,23 @@
       if (!it) return;
       if (b.activity === 'sel_first_then') {
         state.firstThen = { firstLabel: it.firstLabel || '', thenLabel: it.thenLabel || '', stepsText: (it.steps || []).join('\n') };
+      } else if (b.activity === 'sel_task_chunks') {
+        state.chunks = {
+          taskTitle: it.taskTitle || 'Independent Assignment Plan',
+          prompt: it.prompt || '',
+          defaultFocusOnly: !!it.defaultFocusOnly,
+          stepsText: formatChunkSteps(it.steps),
+        };
       } else if (b.activity === 'sel_focus_timer') {
         state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, prompt: it.prompt || '' };
       } else if (b.activity === 'sel_calm_toolkit') {
-        state.calm = { prompt: it.prompt || '', breakMinutes: it.breakMinutes || 3, breakCardTitle: it.breakCardTitle || '' };
+        state.calm = {
+          prompt: it.prompt || '',
+          breakMinutes: it.breakMinutes || 3,
+          breakCardTitle: it.breakCardTitle || '',
+          breakCardText: it.breakCardText || '',
+          bodyCues: Array.isArray(it.bodyCues) ? it.bodyCues.slice() : null,
+        };
       } else if (b.activity === 'sel_udl_reflect') {
         state.reflect = {
           goalQuestion: it.goalQuestion || '',
@@ -996,12 +1561,24 @@
     $('f-ft-then').addEventListener('input', function (e) { state.firstThen.thenLabel = e.target.value; remember(); drawPrintPreview(); });
     $('f-ft-steps').addEventListener('input', function (e) { state.firstThen.stepsText = e.target.value; remember(); });
 
+    if ($('f-ck-title')) $('f-ck-title').addEventListener('input', function (e) { state.chunks.taskTitle = e.target.value; remember(); });
+    if ($('f-ck-prompt')) $('f-ck-prompt').addEventListener('input', function (e) { state.chunks.prompt = e.target.value; remember(); });
+    if ($('f-ck-focus-default')) $('f-ck-focus-default').addEventListener('change', function (e) { state.chunks.defaultFocusOnly = !!e.target.checked; remember(); });
+    if ($('f-ck-steps')) $('f-ck-steps').addEventListener('input', function (e) { state.chunks.stepsText = e.target.value; remember(); });
+
     $('f-tm-focus').addEventListener('input', function (e) { state.timer.focusMinutes = Number(e.target.value) || 5; remember(); });
     $('f-tm-break').addEventListener('input', function (e) { state.timer.breakMinutes = Number(e.target.value) || 2; remember(); });
     $('f-tm-prompt').addEventListener('input', function (e) { state.timer.prompt = e.target.value; remember(); });
 
     $('f-cm-prompt').addEventListener('input', function (e) { state.calm.prompt = e.target.value; remember(); });
-    $('f-cm-mins').addEventListener('input', function (e) { state.calm.breakMinutes = Number(e.target.value) || 3; remember(); });
+    $('f-cm-mins').addEventListener('input', function (e) {
+      var mins = Number(e.target.value) || 3;
+      state.calm.breakMinutes = mins;
+      if (!state.calm.breakCardText || /^I need \d+ quiet minutes to reset, then I will return to my task\.$/i.test(String(state.calm.breakCardText).trim())) {
+        state.calm.breakCardText = 'I need ' + mins + ' quiet minutes to reset, then I will return to my task.';
+      }
+      remember();
+    });
     $('f-cm-title').addEventListener('input', function (e) { state.calm.breakCardTitle = e.target.value; remember(); });
 
     $('f-ur-goal').addEventListener('input', function (e) { state.reflect.goalQuestion = e.target.value; remember(); });
@@ -1082,6 +1659,29 @@
     if (docxBtn) {
       docxBtn.addEventListener('click', function () { downloadSelDocx(); });
     }
+    var bundleBtn = $('download-bundle');
+    if (bundleBtn) {
+      bundleBtn.addEventListener('click', function () { downloadSelClassroomBundle(); });
+    }
+    var printHtmlBtn = $('download-print-html');
+    if (printHtmlBtn) {
+      printHtmlBtn.addEventListener('click', function () {
+        if (!built || !builtCfg) buildNow();
+        var html = buildPrintableSelHtml(builtCfg);
+        if (!html) return;
+        var stem = String((builtCfg && builtCfg.title) || 'sel-toolkit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'sel-toolkit';
+        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), stem + '-printable.html');
+        announce('Downloaded printable toolkit sheet.');
+      });
+    }
+    var refreshPrintOpts = function () {
+      if ($('f-ws-font')) state.wsFont = normalizePrintFont($('f-ws-font').value);
+      if ($('f-ws-page-size')) state.wsPageSize = normalizePageSize($('f-ws-page-size').value);
+      remember();
+      if (built && builtCfg) drawPaperSheet(builtCfg, built);
+    };
+    if ($('f-ws-font')) $('f-ws-font').addEventListener('change', refreshPrintOpts);
+    if ($('f-ws-page-size')) $('f-ws-page-size').addEventListener('change', refreshPrintOpts);
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
     $('reopen-file').addEventListener('change', function (e) {
@@ -1131,10 +1731,23 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
+    if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
     wireEvents();
     gotoStep(1, false);
     checkHandoff();
   }
+
+  window.AlloPacketSelMaker = {
+    QUICK_BOARDS: QUICK_BOARDS,
+    WS_PRINT_FONTS: WS_PRINT_FONTS,
+    getPrintOpts: getPrintOpts,
+    buildPrintableSelHtml: buildPrintableSelHtml,
+    buildSelDocxPayload: buildSelDocxPayload,
+    downloadSelDocx: downloadSelDocx,
+    downloadClassroomBundle: downloadSelClassroomBundle,
+    getState: function () { return state; },
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

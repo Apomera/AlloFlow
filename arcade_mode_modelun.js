@@ -2331,7 +2331,7 @@
     function exportPrint() {
       try {
         var name = myCountry ? myCountry.name : 'Delegation';
-        var w = window.open('', '_blank', 'width=820,height=900');
+        var w = window.open('', '_blank', 'width=820,height=900'); if (w) { try { w.opener = null; } catch (_) {} }
         if (!w) return;
         try { w.opener = null; } catch (e) {}
         var html =
@@ -5509,7 +5509,7 @@
           '.clause{margin:8px 0;padding:8px;background:#fefce8;border-left:3px solid #ca8a04}' +
           '@media print{body{margin:0;padding:8px 16px}h2{page-break-after:avoid}.speech,.clause{page-break-inside:avoid}}</style></head><body>' +
           bodyHtml + '</body></html>';
-        var w = window.open('', '_blank', 'width=820,height=900');
+        var w = window.open('', '_blank', 'width=820,height=900'); if (w) { try { w.opener = null; } catch (_) {} }
         if (!w) {
           if (typeof ctx.addToast === 'function') ctx.addToast('Browser blocked the export window — allow popups for this site.');
           return;

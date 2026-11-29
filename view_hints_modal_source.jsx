@@ -31,6 +31,20 @@
  *
  * Icons (read from window globals): Lightbulb, RefreshCw, Save, Sparkles, X
  */
+function _ensureHintsModalA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-hints-modal-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-hints-modal-a11y-css';
+  style.textContent = [
+    '[data-hints-modal="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-hints-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #a16207; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-hints-modal="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-hints-modal="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-hints-modal="true"], [data-hints-modal="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function _hintsAiDoor(t) {
   try {
     if (typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function') {
@@ -94,6 +108,7 @@ function HintsModal({
   const tabButtonStyle = (id) => `min-h-11 rounded-lg px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600 ${tab === id ? 'bg-yellow-700 text-white' : 'bg-white text-yellow-800 border border-yellow-200 hover:bg-yellow-100'}`;
 
   React.useEffect(() => {
+    _ensureHintsModalA11yCss();
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
     const previousFocus = document.activeElement;
@@ -136,7 +151,8 @@ function HintsModal({
     });
     (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
-      if (!dialog.isConnected || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
+      if (!dialog.isConnected || event.defaultPrevented || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handleSetShowHintsModalToFalse(); return; }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
@@ -174,7 +190,7 @@ function HintsModal({
   }, [handleSetShowHintsModalToFalse]);
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[260] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onClick={handleSetShowHintsModalToFalse} role="presentation">
+    <div data-hints-modal="true" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[260] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onClick={handleSetShowHintsModalToFalse} role="presentation">
       <div ref={dialogRef} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[80vh] overflow-hidden relative" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="hints-modal-title">
         <div className="bg-yellow-50 p-4 border-b border-yellow-100 flex justify-between items-center shrink-0">
           <h3 id="hints-modal-title" className="font-bold text-lg text-yellow-800 flex items-center gap-2">

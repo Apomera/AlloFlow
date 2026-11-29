@@ -45,7 +45,8 @@ describe('the source', () => {
 describe('with the host\'s real strings', () => {
   it('the treatment-integrity toast carries the numbers', () => {
     const toasts = [];
-    const q = componentHarness('TreatmentIntegrityTracker', { studentName: 'Kestrel', t: hostT, addToast: m => toasts.push(m) }, { tt: (key, en, params) => { let s = en; Object.keys(params || {}).forEach(k => { s = s.split('{' + k + '}').join(String(params[k])); }); return hostT(key) || s; } });
+    // 2026-11-27: interpolate {params} after resolving hostT(key) || en, matching the runtime tt() helper.
+    const q = componentHarness('TreatmentIntegrityTracker', { studentName: 'Kestrel', t: hostT, addToast: m => toasts.push(m) }, { tt: (key, en, params) => { let s = hostT(key) || en; Object.keys(params || {}).forEach(k => { s = s.split('{' + k + '}').join(String(params[k])); }); return s; } });
     q.all(n => n.props['aria-label'] === 'Step 1 description')[0].props.onChange({ target: { value: 'Deliver token within 5s' } }); q.render();
     q.all(n => n.props['aria-label'] === 'Done')[0].props.onClick(); q.render();
     const save = q.all(n => n.type === 'button' && /Save/.test(q.text(n)))[0];

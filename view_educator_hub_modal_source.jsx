@@ -112,7 +112,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     addToast = (() => {}),
     setIsAccessibilityLabOpen = (() => {}), setIsCommunityCatalogOpen = (() => {}), setIsSymbolStudioOpen = (() => {}),
     setPdfAuditResult = (() => {}), setPdfBatchMode = (() => {}), setPendingPdfBase64 = (() => {}), setPendingPdfFile = (() => {}),
-    setShowBehaviorLens = (() => {}), setShowClassAnalytics = (() => {}), setIsResearchSuiteOpen = (() => {}), setShowEducatorHub = (() => {}), setShowMindMap = (() => {}), setShowReportWriter = (() => {}), setShowCinematicStudio = (() => {}), showEducatorHub, t = (() => ''),
+    setShowBehaviorLens = (() => {}), openBehaviorLensPractice = null, setShowClassAnalytics = (() => {}), setIsResearchSuiteOpen = (() => {}), setShowEducatorHub = (() => {}), setShowMindMap = (() => {}), setShowReportWriter = (() => {}), setShowCinematicStudio = (() => {}), showEducatorHub, t = (() => ''),
     userRole = '',
     // Role scoping (X7, 2026-08-17): family mode sets isTeacherMode true, so
     // without these the hub showed a parent every school-professional surface.
@@ -824,6 +824,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               </button>
 
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" aria-pressed={hubFavoriteIds.includes('behavior-lens')} aria-label={hubFavoriteIds.includes('behavior-lens') ? tr('hub.remove_favorite', 'Remove from favorites') + ': BehaviorLens' : tr('hub.add_favorite', 'Add to favorites') + ': BehaviorLens'} title={hubFavoriteIds.includes('behavior-lens') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('behavior-lens'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-800 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('behavior-lens') ? '★' : '☆'}</button>
+                {typeof openBehaviorLensPractice === 'function' && (
+                  <button type="button" data-hub-behavior-lens-practice="true" onClick={() => { setShowEducatorHub(false); openBehaviorLensPractice(); }} className="mt-1.5 w-full min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                    {tr('educator_hub.behavior_lens_practice_btn', 'Learn & Practice (No Setup · Sample Data)')}
+                  </button>
+                )}
               </div>
               )}
               {!hideSchoolProfessional && (

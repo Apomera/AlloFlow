@@ -10,11 +10,12 @@
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
 
   var FORMAT_HINTS = {
-    life_money: 'One scenario per line: pay | 2.75 | Prompt | optional hint, OR change | 6.35 | 10.00 | Prompt, OR budget | 12.00 | min=3 | Bread=3.50*, Milk=3.25*, Apples=2.00 | Prompt.',
-    life_transit: 'One scenario per line: Route | Stop1, Stop2, Stop3 | Bus A=8:10,8:25,8:40 / Bus B=8:35,8:50,9:05 | Prompt | Choice 1; *Correct Choice; Choice 3 (prefix correct choice with *).',
-    life_kitchen: 'One scenario per line: decision | Area | Prompt | Choice 1; *Correct Choice; Choice 3, OR sequence | Area | Prompt | Step 1; Step 2; Step 3; Step 4 (in exact order).',
-    life_laundry: 'One scenario per line: sort | Prompt | White Shirt=lights; Dark Jeans=darks; Wool Sweater=delicates, OR setting | Wool Sweater (Cold, Air Dry) | Prompt | Option 1; *Correct Option.',
-    life_signs: 'One scenario per line: tone (exit|danger|caution|info|crosswalk|emergency) | SIGN TITLE | Subtitle | Prompt | Choice 1; *Correct Choice; Choice 3.',
+    life_money: 'One scenario per line: pay | 2.75 | Prompt | hint=..., OR change | 6.35 | 10.00 | Prompt | hint=..., OR budget | 12.00 | min=3 | Bread=3.50*, Milk=3.25*, Apples=2.00 | Prompt | hint=... | explain=....',
+    life_transit: 'One scenario per line: Route | Stop1, Stop2, Stop3 | Bus A=8:10,8:25,8:40 / Bus B=8:35,8:50,9:05 | Prompt | Choice 1; *Correct Choice; Choice 3 | service=... | hint=... | explain=....',
+    life_kitchen: 'One scenario per line: decision | Area | Prompt | Choice 1; *Correct Choice; Choice 3 | scenario=... | hint=..., OR sequence | Area | Prompt | Step 1; Step 2; Step 3; Step 4 | scenario=... | hint=....',
+    life_laundry: 'One scenario per line: sort | Prompt | White Shirt=lights; Dark Jeans=darks; Wool Sweater=delicates | hint=..., OR setting | Wool Sweater (Cold, Air Dry) | Prompt | Option 1; *Correct Option | hint=... | explain=....',
+    life_signs: 'One scenario per line: tone (exit|danger|caution|info|crosswalk|emergency) | SIGN TITLE | Subtitle | Prompt | Choice 1; *Correct Choice; Choice 3 | location=... | hint=... | explain=....',
+    life_calendar: 'One scenario per line: week|month | Period Label | Day @ Time @ Event @ Details; Day @ Time @ Event @ Details | Prompt | Choice 1; *Correct Choice; Choice 3 | service=... | scenario=... | hint=... | explain=....',
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -97,12 +98,18 @@
       form: 'Form A',
       timeLimitMin: '',
       teacherCode: '',
+      allowReadAloudInCheck: false,
       itemsByActivity: texts,
-      mixedDomains: builder.ACTIVITIES.slice(),
+      mixedDomains: builder.mixedDefaultBlocks().map(function (b) { return b.activity; }),
       homeLanguages: [],
       glossaryText: '',
       stationMode: false,
       qrPublicKey: '',
+      wsForm: 'A',
+      wsEasier: false,
+      wsFont: 'arial',
+      wsPageSize: 'letter',
+      wsReflection: false,
     };
   }
 
@@ -113,11 +120,47 @@
     } catch (_) {}
   }
 
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      if (!ls || typeof ls.getItem !== 'function') return empty;
+      var raw = ls.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var frmRaw = typeof parsed.form === 'string' ? parsed.form.trim().toLowerCase() : '';
+      var frm = frmRaw === 'a' ? 'A' : (frmRaw === 'b' ? 'B' : (frmRaw === 'c' ? 'C' : (frmRaw === 'mix' ? 'mix' : '')));
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        form: frm,
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function applySharedUdlDefaults(base) {
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) base.wsFont = wsNormalizeFontFamily(udl.fontFamily);
+    if (udl.pageSize) base.wsPageSize = wsNormalizePageSize(udl.pageSize);
+    if (udl.form) base.wsForm = wsNormalizeForm(udl.form);
+    if (udl.bilingualLang) base.homeLanguages = [udl.bilingualLang];
+    return base;
+  }
+
   function recall() {
     var base = defaultState();
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) return applySharedUdlDefaults(base);
       var parsed = JSON.parse(raw, function (k, v) {
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       });
@@ -129,6 +172,7 @@
       base.adaptiveScaffold = !!parsed.adaptiveScaffold;
       if (typeof parsed.form === 'string') base.form = parsed.form;
       if (parsed.timeLimitMin != null) base.timeLimitMin = String(parsed.timeLimitMin);
+      base.allowReadAloudInCheck = !!parsed.allowReadAloudInCheck;
       if (parsed.itemsByActivity && typeof parsed.itemsByActivity === 'object') {
         builder.ACTIVITIES.forEach(function (act) {
           if (typeof parsed.itemsByActivity[act] === 'string' && parsed.itemsByActivity[act].trim()) {
@@ -146,6 +190,11 @@
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.stationMode = !!parsed.stationMode;
       if (typeof parsed.qrPublicKey === 'string') base.qrPublicKey = parsed.qrPublicKey;
+      base.wsForm = wsNormalizeForm(parsed.wsForm);
+      base.wsEasier = !!parsed.wsEasier;
+      base.wsFont = wsNormalizeFontFamily(parsed.wsFont);
+      base.wsPageSize = wsNormalizePageSize(parsed.wsPageSize);
+      base.wsReflection = !!parsed.wsReflection;
     } catch (_) {}
     return base;
   }
@@ -157,7 +206,7 @@
     if (starter.activity !== 'mixed' && Array.isArray(starter.items)) {
       state.itemsByActivity[starter.activity] = builder.formatItemsText(starter.activity, starter.items);
     } else if (starter.activity === 'mixed') {
-      state.mixedDomains = builder.ACTIVITIES.slice();
+      state.mixedDomains = builder.mixedDefaultBlocks().map(function (b) { return b.activity; });
     }
     remember();
     drawStep1();
@@ -205,6 +254,7 @@
     $('f-check-form').value = state.form || 'Form A';
     $('f-check-time').value = state.timeLimitMin || '';
     $('f-check-code').value = state.teacherCode || '';
+    if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
     setText('step-1-problem', '');
   }
 
@@ -249,6 +299,13 @@
       setText('mixed-parse-note', n < 2 ? 'Select at least 2 domains for a mixed transition packet.' : (n + ' domains selected (' + n + ' scenarios ready).'));
       return;
     }
+    var lineErr = typeof builder.validateItemsText === 'function'
+      ? builder.validateItemsText(state.activity, state.itemsByActivity[state.activity] || '')
+      : '';
+    if (lineErr) {
+      setText('items-parse-note', lineErr);
+      return;
+    }
     var parsed = builder.parseItemsText(state.activity, state.itemsByActivity[state.activity] || '');
     if (!parsed.length) {
       setText('items-parse-note', 'No valid scenarios parsed yet. Follow the line format shown above.');
@@ -286,6 +343,10 @@
     if (state.activity === 'mixed') {
       if (state.mixedDomains.length < 2) return 'Select at least 2 domains for a mixed transition packet.';
     } else {
+      var lineErr = typeof builder.validateItemsText === 'function'
+        ? builder.validateItemsText(state.activity, state.itemsByActivity[state.activity] || '')
+        : '';
+      if (lineErr) return lineErr;
       var items = builder.parseItemsText(state.activity, state.itemsByActivity[state.activity] || '');
       if (!items.length) return 'Add at least 1 valid scenario line before making the file.';
     }
@@ -312,6 +373,7 @@
       form: state.form || 'Form A',
       timeLimitS: state.mode === 'probe' && isFinite(timeMin) && timeMin > 0 ? Math.round(timeMin * 60) : null,
       teacherCode: state.mode === 'probe' ? String(state.teacherCode || '').trim() : '',
+      allowReadAloudInCheck: Boolean(state.allowReadAloudInCheck),
       homeLanguages: state.homeLanguages.slice(),
       bilingualGlossary: parseGlossaryText(state.glossaryText),
       stationMode: !!state.stationMode,
@@ -377,6 +439,235 @@
 
   var builtCfg = null;
 
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_FALLBACK = {
+    es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee cada situaci\u00f3n con atenci\u00f3n y elige o escribe la mejor respuesta. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos estas habilidades diarias en casa o en la comunidad.' },
+    fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement chaque situation et choisis ou \u00e9cris la meilleure r\u00e9ponse. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble ces activit\u00e9s du quotidien \u00e0 la maison.' },
+    zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u6bcf\u4e2a\u751f\u6d3b\u60c5\u5883\uff0c\u7136\u540e\u9009\u62e9\u6216\u5199\u51fa\u6700\u4f73\u7b54\u6848\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\u5e76\u68c0\u67e5\u7b54\u6848\u3002', familyNoteHeading: '\u5bb6\u957f\u8bf4\u660e', familyNote: '\u8bf7\u5728\u5bb6\u4e0e\u5b69\u5b50\u4e00\u8d77\u7ec3\u4e60\u8fd9\u4e9b\u65e5\u5e38\u751f\u6d3b\u6280\u80fd\u3002' },
+    ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0643\u0644 \u0645\u0648\u0642\u0641 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0627\u062e\u062a\u0631 \u0623\u0648 \u0627\u0643\u062a\u0628 \u0623\u0641\u0636\u0644 \u0625\u062c\u0627\u0628\u0629. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.', familyNoteHeading: '\u0645\u0644\u0627\u062d\u0638\u0629 \u0644\u0644\u0623\u0633\u0631\u0629', familyNote: '\u062a\u062f\u0631\u0628\u0648\u0627 \u0645\u0639\u064b\u0627 \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644 \u0639\u0644\u0649 \u0647\u0630\u0647 \u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a \u0627\u0644\u064a\u0648\u0645\u064a\u0629.' },
+    vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc k\u1ef9 t\u1eebng t\u00ecnh hu\u1ed1ng v\u00e0 ch\u1ecdn ho\u1eb7c vi\u1ebft c\u00e2u tr\u1ea3 l\u1eddi \u0111\u00fang nh\u1ea5t. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.', familyNoteHeading: 'Ghi ch\u00fa cho gia \u0111\u00ecnh', familyNote: 'H\u00e3y c\u00f9ng con luy\u1ec7n t\u1eadp c\u00e1c k\u1ef9 n\u0103ng s\u1ed1ng h\u1eb1ng ng\u00e0y t\u1ea1i nh\u00e0.' },
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia cada situa\u00e7\u00e3o com aten\u00e7\u00e3o e escolha ou escreva a melhor resposta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos essas habilidades do dia a dia em casa.' }
+  };
+
+  function wsEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function wsNormalizeForm(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase();
+    if (s === 'b' || s === 'form b') return 'B';
+    if (s === 'c' || s === 'form c') return 'C';
+    if (s === 'mix' || s === 'mixed' || s === 'form mix') return 'mix';
+    return 'A';
+  }
+  function wsFormBadgeLabel(form) {
+    var f = wsNormalizeForm(form);
+    if (f === 'B') return 'Form B';
+    if (f === 'C') return 'Form C';
+    if (f === 'mix') return 'Mix';
+    return '';
+  }
+  function wsNormalizeFontFamily(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+  function wsFontEntry(value) {
+    return WS_PRINT_FONTS[wsNormalizeFontFamily(value)] || WS_PRINT_FONTS.arial;
+  }
+  function wsNormalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+  function wsNormalizeBilingualLang(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().slice(0, 8);
+    if (s.indexOf('-') > 0) s = s.split('-')[0];
+    return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
+  }
+  function wsBilingualPack(langCode) {
+    var code = wsNormalizeBilingualLang(langCode);
+    if (!code) return null;
+    var fb = WS_BILINGUAL_FALLBACK[code];
+    var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
+    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var str = src && src.strings ? src.strings : null;
+    return {
+      code: code,
+      name: (src && src.name) || (fb && fb.name) || code,
+      nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
+      dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
+      directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
+      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      familyNoteHeading: (str && str.family_note_heading) || (fb && fb.familyNoteHeading) || 'Family note',
+      familyNote: (str && str.family_note) || (fb && fb.familyNote) || ''
+    };
+  }
+  function fnv1a32(text) {
+    var h = 2166136261 >>> 0;
+    var s = String(text || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul ? Math.imul(h, 16777619) : ((h * 16777619) >>> 0);
+    }
+    return (h >>> 0) || 1;
+  }
+  function makeSeededPrng(seedStr) {
+    var st = fnv1a32(seedStr);
+    return function () {
+      st = (st + 0x6D2B79F5) >>> 0;
+      var t = st;
+      t = Math.imul ? Math.imul(t ^ (t >>> 15), t | 1) : (((t ^ (t >>> 15)) * (t | 1)) >>> 0);
+      t ^= t + (Math.imul ? Math.imul(t ^ (t >>> 7), t | 61) : (((t ^ (t >>> 7)) * (t | 61)) >>> 0));
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function seededShuffle(arr, seedStr) {
+    var out = Array.isArray(arr) ? arr.slice() : [];
+    if (out.length < 2) return out;
+    var rng = makeSeededPrng(seedStr);
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+  function sameArrOrder(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function shuffleForForm(list, form, seedBase) {
+    var src = Array.isArray(list) ? list.slice() : [];
+    var f = wsNormalizeForm(form);
+    if (f === 'A' || src.length < 2) return src;
+    var base = String(seedBase || 'life-skills');
+    var formB = seededShuffle(src, base + '|form:B');
+    if (sameArrOrder(formB, src)) formB = src.slice(1).concat(src.slice(0, 1));
+    if (f === 'B') return formB;
+    if (f === 'C') {
+      var formC = seededShuffle(src, base + '|form:C');
+      if (sameArrOrder(formC, src) || sameArrOrder(formC, formB)) {
+        formC = src.slice().reverse();
+        if (sameArrOrder(formC, src) || sameArrOrder(formC, formB)) {
+          formC = formB.slice(1).concat(formB.slice(0, 1));
+        }
+      }
+      return formC;
+    }
+    var formMix = seededShuffle(src, base + '|form:mix');
+    if (sameArrOrder(formMix, src)) formMix = src.slice(1).concat(src.slice(0, 1));
+    return formMix;
+  }
+  function trimChoicesEasier(arr, isRightFn, seedStr) {
+    if (!Array.isArray(arr) || arr.length <= 2) return Array.isArray(arr) ? arr.slice() : [];
+    var rightItem = null;
+    var wrongs = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (isRightFn(arr[i])) {
+        if (rightItem === null) rightItem = arr[i];
+      } else {
+        wrongs.push(arr[i]);
+      }
+    }
+    if (rightItem === null || !wrongs.length) return arr.slice();
+    var pickIdx = fnv1a32(seedStr || 'easier') % wrongs.length;
+    var wrongItem = wrongs[pickIdx];
+    return arr.filter(function (c) { return c === rightItem || c === wrongItem; });
+  }
+  function getLifeSkillsPrintOpts(cfg, overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var formSel = $('f-ws-form');
+    var easierBox = $('f-ws-easier');
+    var fontSel = $('f-ws-font');
+    var pageSel = $('f-ws-page-size');
+    var keyBox = $('f-paper-ls-key');
+    var refBox = $('f-ws-reflection');
+    var form = wsNormalizeForm(o.form !== undefined ? o.form : (formSel ? formSel.value : (state && state.wsForm)));
+    var easier = o.easier !== undefined ? !!o.easier : (easierBox ? !!easierBox.checked : !!(state && state.wsEasier));
+    var fontId = wsNormalizeFontFamily(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.wsFont))));
+    var pageSize = wsNormalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.wsPageSize)));
+    var answerKey = o.answerKey !== undefined ? !!o.answerKey : (o.answerKeyOn !== undefined ? !!o.answerKeyOn : (!keyBox || !!keyBox.checked));
+    var selfReflection = o.selfReflection !== undefined ? !!o.selfReflection : (refBox ? !!refBox.checked : !!(state && state.wsReflection));
+    var rawLangs = [];
+    if (Array.isArray(o.homeLanguages)) rawLangs = o.homeLanguages.slice();
+    else if (o.bilingualLang) rawLangs = [o.bilingualLang];
+    else if (cfg && Array.isArray(cfg.homeLanguages)) rawLangs = cfg.homeLanguages.slice();
+    else if (state && Array.isArray(state.homeLanguages)) rawLangs = state.homeLanguages.slice();
+    var bilingualLangs = [];
+    rawLangs.forEach(function (c) {
+      var norm = wsNormalizeBilingualLang(c);
+      if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
+    });
+    var bilingualPacks = bilingualLangs.map(wsBilingualPack).filter(Boolean);
+    var formSeed = o.formSeed != null && String(o.formSeed).trim() !== '' ? String(o.formSeed).trim() : (cfg && cfg.title ? cfg.title : 'life-skills');
+    return {
+      form: form,
+      formBadge: wsFormBadgeLabel(form),
+      formSeed: formSeed,
+      easier: easier,
+      fontId: fontId,
+      font: wsFontEntry(fontId),
+      pageSize: pageSize,
+      answerKey: answerKey,
+      selfReflection: selfReflection,
+      bilingualLangs: bilingualLangs,
+      bilingualPacks: bilingualPacks,
+      bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
+      bilingual: bilingualPacks.length ? bilingualPacks[0] : null
+    };
+  }
+
+  function wsSelfReflectionHtml(enabled) {
+    if (!enabled) return '';
+    return '<aside class="ws-self-reflect" data-self-reflection="true" aria-label="Student self-reflection">'
+      + '<p class="ws-self-reflect-head">How did this feel?</p>'
+      + '<div class="ws-self-reflect-checks">'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Felt confident</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Needed a little help</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Want more practice</span>'
+      + '</div>'
+      + '<p class="ws-self-reflect-prompt">One thing I noticed or want to ask:</p>'
+      + '<div class="ws-self-reflect-line" aria-label="writing line"></div>'
+      + '</aside>';
+  }
+
+  function appendSelfReflectionDom(host) {
+    if (!host) return;
+    var aside = el('aside', 'ws-self-reflect');
+    aside.setAttribute('data-self-reflection', 'true');
+    aside.setAttribute('aria-label', 'Student self-reflection');
+    aside.appendChild(el('p', 'ws-self-reflect-head', 'How did this feel?'));
+    var checks = el('div', 'ws-self-reflect-checks');
+    ['Felt confident', 'Needed a little help', 'Want more practice'].forEach(function (lbl) {
+      var ci = el('span', 'ws-check-item');
+      var cb = el('span', 'ws-checkbox');
+      cb.setAttribute('aria-hidden', 'true');
+      ci.appendChild(cb);
+      ci.appendChild(document.createTextNode(' ' + lbl));
+      checks.appendChild(ci);
+    });
+    aside.appendChild(checks);
+    aside.appendChild(el('p', 'ws-self-reflect-prompt', 'One thing I noticed or want to ask:'));
+    var line = el('div', 'ws-self-reflect-line');
+    line.setAttribute('aria-label', 'writing line');
+    aside.appendChild(line);
+    host.appendChild(aside);
+  }
+
   function fmtCents(c) {
     var a = Math.abs(Math.round(Number(c) || 0));
     var d = Math.floor(a / 100);
@@ -395,6 +686,66 @@
     return out;
   }
 
+  function choiceLabelFor(choices, id) {
+    var want = String(id || '').trim();
+    var hit = (Array.isArray(choices) ? choices : []).filter(function (c) {
+      return String(c && (c.id != null ? c.id : c.label)) === want;
+    })[0];
+    return hit && hit.label ? hit.label : want;
+  }
+
+  function prepareLifeSkillsPrintData(cfg, opts) {
+    if (!cfg) return null;
+    var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
+      ? cfg.blocks
+      : [{ activity: cfg.activity, items: Array.isArray(cfg.items) ? cfg.items : [] }];
+    var flat = [];
+    blocks.forEach(function (blk) {
+      var act = blk.activity;
+      (Array.isArray(blk.items) ? blk.items : []).forEach(function (item) {
+        flat.push({ activity: act, item: Object.assign({}, item) });
+      });
+    });
+    var seedBase = opts.formSeed + '|' + (cfg.activity || 'life-skills');
+    var ordered = opts.form !== 'A' ? shuffleForForm(flat, opts.form, seedBase + ':entries') : flat;
+    var entries = ordered.map(function (entry, idx) {
+      var act = entry.activity;
+      var item = Object.assign({}, entry.item);
+      if (Array.isArray(item.choices) && item.choices.length) {
+        var ch = item.choices.slice();
+        if (opts.form !== 'A' && ch.length > 1) {
+          ch = shuffleForForm(ch, opts.form, seedBase + ':ch:' + idx + ':' + (item.prompt || item.signTitle || ''));
+        }
+        if (opts.easier && ch.length > 2) {
+          var want = String(item.targetId != null ? item.targetId : (item.target != null ? item.target : '')).trim().toLowerCase();
+          ch = trimChoicesEasier(ch, function (c) {
+            var cid = String(c && c.id != null ? c.id : '').trim().toLowerCase();
+            var clbl = String(c && c.label != null ? c.label : c).trim().toLowerCase();
+            return (cid && cid === want) || (clbl && clbl === want);
+          }, seedBase + ':easy:' + (item.prompt || item.signTitle || '') + ':' + idx);
+        }
+        item.choices = ch;
+      }
+      if (act === 'life_kitchen' && item.task === 'sequence' && Array.isArray(item.steps)) {
+        item.printBankSteps = opts.form !== 'A'
+          ? shuffleForForm(item.steps, opts.form, seedBase + ':ksteps:' + idx)
+          : paperMixedSteps(item.steps);
+      }
+      if (act === 'life_laundry' && item.task !== 'setting' && Array.isArray(item.garments) && opts.form !== 'A') {
+        item.garments = shuffleForForm(item.garments, opts.form, seedBase + ':garments:' + idx);
+      }
+      if (act === 'life_money' && item.task === 'budget' && Array.isArray(item.storeItems) && opts.form !== 'A') {
+        item.storeItems = shuffleForForm(item.storeItems, opts.form, seedBase + ':store:' + idx);
+      }
+      return { activity: act, item: item };
+    });
+    return {
+      title: cfg.title || 'Life Skills Practice',
+      activity: cfg.activity || 'life-skills',
+      entries: entries
+    };
+  }
+
   function appendChoiceList(card, choices) {
     var ul = el('ul', 'paper-ls-choices');
     (Array.isArray(choices) ? choices : []).forEach(function (ch) {
@@ -408,199 +759,238 @@
     card.appendChild(ul);
   }
 
-  function choiceLabelFor(choices, id) {
-    var want = String(id || '').trim();
-    var hit = (Array.isArray(choices) ? choices : []).filter(function (c) {
-      return String(c && (c.id != null ? c.id : c.label)) === want;
-    })[0];
-    return hit && hit.label ? hit.label : want;
-  }
-
   function drawPaperSheet(cfg, result) {
     var sheet = $('paper-ls-sheet');
     var fold = $('paper-ls-fold');
-    var keyBox = $('f-paper-ls-key');
     var docxBtn = $('download-docx');
+    var wsBtn = $('download-worksheet');
+    var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
     if (!cfg || !result) {
       sheet.setAttribute('data-ready', '0');
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
+      if (wsBtn) wsBtn.hidden = true;
+      if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
 
-    var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
-      ? cfg.blocks
-      : [{ activity: cfg.activity, items: Array.isArray(cfg.items) ? cfg.items : [] }];
+    var opts = getLifeSkillsPrintOpts(cfg);
+    var prep = prepareLifeSkillsPrintData(cfg, opts);
+    if (!prep) return;
+
+    sheet.setAttribute('data-form', opts.form);
+    sheet.setAttribute('data-easier', opts.easier ? '1' : '0');
+    sheet.setAttribute('data-font', opts.fontId);
+    sheet.setAttribute('data-page-size', opts.pageSize);
+    if (opts.bilingualLang) sheet.setAttribute('data-bilingual-lang', opts.bilingualLang);
+    else sheet.removeAttribute('data-bilingual-lang');
 
     var header = el('div', 'paper-ls-header');
-    header.appendChild(el('h4', 'paper-ls-title', cfg.title || 'Life Skills Practice'));
+    header.appendChild(el('h4', 'paper-ls-title', prep.title));
+    if (opts.formBadge) header.appendChild(el('span', 'ws-form-badge', opts.formBadge));
     header.appendChild(el('p', 'paper-ls-fields', 'Name: ________________________   Date: ______________'));
     sheet.appendChild(header);
 
+    opts.bilingualPacks.forEach(function (pack) {
+      var biBox = el('div', 'ws-bilingual-box');
+      biBox.setAttribute('lang', pack.code);
+      biBox.setAttribute('dir', pack.dir);
+      biBox.setAttribute('data-bilingual-lang', pack.code);
+      biBox.appendChild(el('p', 'paper-ls-sub', pack.directionsHeading));
+      biBox.appendChild(el('p', '', pack.directionsText));
+      sheet.appendChild(biBox);
+    });
+
     var itemsWrap = el('div', 'paper-ls-items');
     var keyEntries = [];
-    var idx = 0;
 
-    blocks.forEach(function (blk) {
-      var act = blk.activity;
+    prep.entries.forEach(function (entry, eIdx) {
+      var idx = eIdx + 1;
+      var act = entry.activity;
+      var item = entry.item;
       var domLabel = builder.ADAPTERS[act] ? builder.ADAPTERS[act].title : act;
-      (Array.isArray(blk.items) ? blk.items : []).forEach(function (item) {
-        idx += 1;
-        var card = el('div', 'paper-ls-card');
-        card.appendChild(el('p', 'paper-ls-kicker', 'Scenario ' + idx + ' \u00b7 ' + domLabel));
-        card.appendChild(el('p', 'paper-ls-prompt', item.prompt || item.word || 'Complete the task below.'));
+      var card = el('div', 'paper-ls-card');
+      card.appendChild(el('p', 'paper-ls-kicker', 'Scenario ' + idx + ' \u00b7 ' + domLabel));
+      card.appendChild(el('p', 'paper-ls-prompt', item.prompt || item.word || 'Complete the task below.'));
 
-        if (act === 'life_money') {
-          if (item.task === 'budget') {
-            var tbl = el('table', 'paper-ls-table');
-            var thead = el('thead');
-            var hr = el('tr');
-            ['Pick', 'Store Item', 'Price'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
-            thead.appendChild(hr);
-            tbl.appendChild(thead);
-            var tbody = el('tbody');
-            (Array.isArray(item.storeItems) ? item.storeItems : []).forEach(function (si) {
-              var tr = el('tr');
-              var tdPick = el('td');
-              var bx = el('span', 'paper-ls-box');
-              bx.setAttribute('aria-hidden', 'true');
-              tdPick.appendChild(bx);
-              tr.appendChild(tdPick);
-              tr.appendChild(el('td', '', si.name + (si.required ? ' (required)' : '')));
-              tr.appendChild(el('td', '', fmtCents(si.cents)));
-              tbody.appendChild(tr);
-            });
-            tbl.appendChild(tbody);
-            card.appendChild(tbl);
-            card.appendChild(el('p', 'paper-ls-answer-line', 'My Basket Total: $________   (Budget limit: ' + fmtCents(item.budgetCents) + ')'));
-            var reqNames = (Array.isArray(item.storeItems) ? item.storeItems : []).filter(function (s) { return s.required; }).map(function (s) { return s.name; });
-            keyEntries.push('Scenario ' + idx + ': At least ' + (item.minItems || 1) + ' items at or under ' + fmtCents(item.budgetCents) + (reqNames.length ? ' (must include ' + reqNames.join(', ') + ')' : '') + '.');
-          } else {
-            var mTbl = el('table', 'paper-ls-table');
-            var mHead = el('thead');
-            var mhr = el('tr');
-            ['$20', '$10', '$5', '$1', '25\u00a2', '10\u00a2', '5\u00a2', '1\u00a2'].forEach(function (d) { mhr.appendChild(el('th', '', d)); });
-            mHead.appendChild(mhr);
-            mTbl.appendChild(mHead);
-            var mBody = el('tbody');
-            var mtr = el('tr');
-            for (var c = 0; c < 8; c++) mtr.appendChild(el('td', '', '\u00a0'));
-            mBody.appendChild(mtr);
-            mTbl.appendChild(mBody);
-            card.appendChild(mTbl);
-            card.appendChild(el('p', 'paper-ls-answer-line', 'Counted Amount: $________'));
-            keyEntries.push('Scenario ' + idx + ': ' + (item.target || fmtCents(item.targetCents)) + '.');
-          }
-        } else if (act === 'life_transit') {
-          if (item.route || item.serviceNote) {
-            card.appendChild(el('p', 'paper-ls-sub', [item.route, item.serviceNote].filter(Boolean).join(' \u00b7 ')));
-          }
-          var stops = Array.isArray(item.stops) ? item.stops : [];
-          var runs = Array.isArray(item.runs) ? item.runs : [];
-          if (stops.length && runs.length) {
-            var tt = el('table', 'paper-ls-table');
-            var tth = el('thead');
-            var tthr = el('tr');
-            tthr.appendChild(el('th', '', 'Run'));
-            stops.forEach(function (st) { tthr.appendChild(el('th', '', st)); });
-            tth.appendChild(tthr);
-            tt.appendChild(tth);
-            var ttb = el('tbody');
-            runs.forEach(function (run) {
-              var tr = el('tr');
-              tr.appendChild(el('td', '', run.label || ''));
-              (Array.isArray(run.times) ? run.times : []).forEach(function (tm) { tr.appendChild(el('td', '', tm)); });
-              ttb.appendChild(tr);
-            });
-            tt.appendChild(ttb);
-            card.appendChild(tt);
-          }
-          appendChoiceList(card, item.choices);
-          keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
-        } else if (act === 'life_kitchen') {
-          if (item.scenario) card.appendChild(el('p', 'paper-ls-sub', item.scenario));
-          if (item.task === 'sequence' && Array.isArray(item.steps)) {
-            item.steps.forEach(function (_, si) {
-              var row = el('div', 'paper-ls-line-row');
-              row.appendChild(el('span', '', (si + 1) + '.'));
-              row.appendChild(el('span', 'paper-ls-line'));
-              card.appendChild(row);
-            });
-            var bank = el('div', 'paper-ls-bank');
-            bank.appendChild(el('p', 'paper-ls-sub', 'Steps to place in order (write step letter or text above):'));
-            var bul = el('ul');
-            paperMixedSteps(item.steps).forEach(function (st, si) {
-              bul.appendChild(el('li', '', String.fromCharCode(65 + (si % 26)) + '. ' + (st.text || st)));
-            });
-            bank.appendChild(bul);
-            card.appendChild(bank);
-            keyEntries.push('Scenario ' + idx + ': ' + item.steps.map(function (st, si) { return (si + 1) + '. ' + (st.text || st); }).join(' \u2192 '));
-          } else {
-            appendChoiceList(card, item.choices);
-            keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
-          }
-        } else if (act === 'life_laundry') {
-          if (item.task === 'setting') {
-            var g = item.garment || {};
-            if (g.name) {
-              var badgeStr = Array.isArray(g.badges) && g.badges.length ? ' [' + g.badges.join(' | ') + ']' : '';
-              card.appendChild(el('p', 'paper-ls-sub', 'Garment care tag: ' + g.name + (g.color ? ' (' + g.color + ')' : '') + badgeStr));
-            }
-            appendChoiceList(card, item.choices);
-            keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
-          } else {
-            var baskets = Array.isArray(item.baskets) ? item.baskets : [];
-            var garments = Array.isArray(item.garments) ? item.garments : [];
-            var basketMap = Object.create(null);
-            baskets.forEach(function (b) { basketMap[b.id] = b.label; });
-            var lt = el('table', 'paper-ls-table');
-            var lth = el('thead');
-            var lthr = el('tr');
-            lthr.appendChild(el('th', '', 'Garment & Care Tags'));
-            baskets.forEach(function (b) { lthr.appendChild(el('th', '', b.label)); });
-            lth.appendChild(lthr);
-            lt.appendChild(lth);
-            var ltb = el('tbody');
-            var ansParts = [];
-            garments.forEach(function (gm) {
-              var tr = el('tr');
-              var tagTxt = Array.isArray(gm.badges) && gm.badges.length ? ' (' + gm.badges.join(', ') + ')' : '';
-              tr.appendChild(el('td', '', gm.name + (gm.color ? ' \u2014 ' + gm.color : '') + tagTxt));
-              baskets.forEach(function () {
-                var td = el('td');
-                var bx = el('span', 'paper-ls-box');
-                bx.setAttribute('aria-hidden', 'true');
-                td.appendChild(bx);
-                tr.appendChild(td);
-              });
-              ltb.appendChild(tr);
-              ansParts.push(gm.name + ' \u2192 ' + (basketMap[gm.basket] || gm.basket));
-            });
-            lt.appendChild(ltb);
-            card.appendChild(lt);
-            keyEntries.push('Scenario ' + idx + ': ' + ansParts.join('; ') + '.');
-          }
-        } else if (act === 'life_signs') {
-          var placard = el('div', 'paper-ls-sign');
-          placard.appendChild(el('p', 'paper-ls-sign-head', item.signTitle || 'SIGN'));
-          if (item.signSub) placard.appendChild(el('p', 'paper-ls-sign-sub', item.signSub));
-          card.appendChild(placard);
-          if (item.location) card.appendChild(el('p', 'paper-ls-sub', 'Location: ' + item.location));
+      if (act === 'life_money') {
+        if (item.task === 'budget') {
+          var tbl = el('table', 'paper-ls-table');
+          var thead = el('thead');
+          var hr = el('tr');
+          ['Pick', 'Store Item', 'Price'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
+          thead.appendChild(hr);
+          tbl.appendChild(thead);
+          var tbody = el('tbody');
+          (Array.isArray(item.storeItems) ? item.storeItems : []).forEach(function (si) {
+            var tr = el('tr');
+            var tdPick = el('td');
+            var bx = el('span', 'paper-ls-box');
+            bx.setAttribute('aria-hidden', 'true');
+            tdPick.appendChild(bx);
+            tr.appendChild(tdPick);
+            tr.appendChild(el('td', '', si.name + (si.required ? ' (required)' : '')));
+            tr.appendChild(el('td', '', fmtCents(si.cents)));
+            tbody.appendChild(tr);
+          });
+          tbl.appendChild(tbody);
+          card.appendChild(tbl);
+          card.appendChild(el('p', 'paper-ls-answer-line', 'My Basket Total: $________   (Budget limit: ' + fmtCents(item.budgetCents) + ')'));
+          var reqNames = (Array.isArray(item.storeItems) ? item.storeItems : []).filter(function (s) { return s.required; }).map(function (s) { return s.name; });
+          keyEntries.push('Scenario ' + idx + ': At least ' + (item.minItems || 1) + ' items at or under ' + fmtCents(item.budgetCents) + (reqNames.length ? ' (must include ' + reqNames.join(', ') + ')' : '') + '.');
+        } else {
+          var mTbl = el('table', 'paper-ls-table');
+          var mHead = el('thead');
+          var mhr = el('tr');
+          ['$20', '$10', '$5', '$1', '25\u00a2', '10\u00a2', '5\u00a2', '1\u00a2'].forEach(function (d) { mhr.appendChild(el('th', '', d)); });
+          mHead.appendChild(mhr);
+          mTbl.appendChild(mHead);
+          var mBody = el('tbody');
+          var mtr = el('tr');
+          for (var c = 0; c < 8; c++) mtr.appendChild(el('td', '', '\u00a0'));
+          mBody.appendChild(mtr);
+          mTbl.appendChild(mBody);
+          card.appendChild(mTbl);
+          card.appendChild(el('p', 'paper-ls-answer-line', 'Counted Amount: $________'));
+          keyEntries.push('Scenario ' + idx + ': ' + (item.target || fmtCents(item.targetCents)) + '.');
+        }
+      } else if (act === 'life_transit') {
+        if (item.route || item.serviceNote) {
+          card.appendChild(el('p', 'paper-ls-sub', [item.route, item.serviceNote].filter(Boolean).join(' \u00b7 ')));
+        }
+        var stops = Array.isArray(item.stops) ? item.stops : [];
+        var runs = Array.isArray(item.runs) ? item.runs : [];
+        if (stops.length && runs.length) {
+          var tt = el('table', 'paper-ls-table');
+          var tth = el('thead');
+          var tthr = el('tr');
+          tthr.appendChild(el('th', '', 'Run'));
+          stops.forEach(function (st) { tthr.appendChild(el('th', '', st)); });
+          tth.appendChild(tthr);
+          tt.appendChild(tth);
+          var ttb = el('tbody');
+          runs.forEach(function (run) {
+            var tr = el('tr');
+            tr.appendChild(el('td', '', run.label || ''));
+            (Array.isArray(run.times) ? run.times : []).forEach(function (tm) { tr.appendChild(el('td', '', tm)); });
+            ttb.appendChild(tr);
+          });
+          tt.appendChild(ttb);
+          card.appendChild(tt);
+        }
+        appendChoiceList(card, item.choices);
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      } else if (act === 'life_kitchen') {
+        if (item.scenario) card.appendChild(el('p', 'paper-ls-sub', item.scenario));
+        if (item.task === 'sequence' && Array.isArray(item.steps)) {
+          item.steps.forEach(function (_, si) {
+            var row = el('div', 'paper-ls-line-row');
+            row.appendChild(el('span', '', (si + 1) + '.'));
+            row.appendChild(el('span', 'paper-ls-line'));
+            card.appendChild(row);
+          });
+          var bank = el('div', 'paper-ls-bank');
+          bank.appendChild(el('p', 'paper-ls-sub', 'Steps to place in order (write step letter or text above):'));
+          var bul = el('ul');
+          var bankSteps = Array.isArray(item.printBankSteps) ? item.printBankSteps : paperMixedSteps(item.steps);
+          bankSteps.forEach(function (st, si) {
+            bul.appendChild(el('li', '', String.fromCharCode(65 + (si % 26)) + '. ' + (st.text || st)));
+          });
+          bank.appendChild(bul);
+          card.appendChild(bank);
+          keyEntries.push('Scenario ' + idx + ': ' + item.steps.map(function (st, si) { return (si + 1) + '. ' + (st.text || st); }).join(' \u2192 '));
+        } else {
           appendChoiceList(card, item.choices);
           keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
         }
+      } else if (act === 'life_laundry') {
+        if (item.task === 'setting') {
+          var g = item.garment || {};
+          if (g.name) {
+            var badgeStr = Array.isArray(g.badges) && g.badges.length ? ' [' + g.badges.join(' | ') + ']' : '';
+            card.appendChild(el('p', 'paper-ls-sub', 'Garment care tag: ' + g.name + (g.color ? ' (' + g.color + ')' : '') + badgeStr));
+          }
+          appendChoiceList(card, item.choices);
+          keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+        } else {
+          var baskets = Array.isArray(item.baskets) ? item.baskets : [];
+          var garments = Array.isArray(item.garments) ? item.garments : [];
+          var basketMap = Object.create(null);
+          baskets.forEach(function (b) { basketMap[b.id] = b.label; });
+          var lt = el('table', 'paper-ls-table');
+          var lth = el('thead');
+          var lthr = el('tr');
+          lthr.appendChild(el('th', '', 'Garment & Care Tags'));
+          baskets.forEach(function (b) { lthr.appendChild(el('th', '', b.label)); });
+          lth.appendChild(lthr);
+          lt.appendChild(lth);
+          var ltb = el('tbody');
+          var ansParts = [];
+          garments.forEach(function (gm) {
+            var tr = el('tr');
+            var tagTxt = Array.isArray(gm.badges) && gm.badges.length ? ' (' + gm.badges.join(', ') + ')' : '';
+            tr.appendChild(el('td', '', gm.name + (gm.color ? ' \u2014 ' + gm.color : '') + tagTxt));
+            baskets.forEach(function () {
+              var td = el('td');
+              var bx = el('span', 'paper-ls-box');
+              bx.setAttribute('aria-hidden', 'true');
+              td.appendChild(bx);
+              tr.appendChild(td);
+            });
+            ltb.appendChild(tr);
+            ansParts.push(gm.name + ' \u2192 ' + (basketMap[gm.basket] || gm.basket));
+          });
+          lt.appendChild(ltb);
+          card.appendChild(lt);
+          keyEntries.push('Scenario ' + idx + ': ' + ansParts.join('; ') + '.');
+        }
+      } else if (act === 'life_signs') {
+        var placard = el('div', 'paper-ls-sign');
+        placard.appendChild(el('p', 'paper-ls-sign-head', item.signTitle || 'SIGN'));
+        if (item.signSub) placard.appendChild(el('p', 'paper-ls-sign-sub', item.signSub));
+        card.appendChild(placard);
+        if (item.location) card.appendChild(el('p', 'paper-ls-sub', 'Location: ' + item.location));
+        appendChoiceList(card, item.choices);
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      } else if (act === 'life_calendar') {
+        var calSub = [item.view === 'month' ? 'Monthly Calendar' : 'Weekly Calendar', item.periodLabel, item.serviceNote].filter(Boolean).join(' \u00b7 ');
+        if (calSub) card.appendChild(el('p', 'paper-ls-sub', calSub));
+        if (item.scenario) card.appendChild(el('p', 'paper-ls-sub', item.scenario));
+        var calEvents = Array.isArray(item.events) ? item.events : [];
+        if (calEvents.length) {
+          var ct = el('table', 'paper-ls-table');
+          var cth = el('thead');
+          var cthr = el('tr');
+          ['Date / Day', 'Time', 'Event', 'Details'].forEach(function (h) { cthr.appendChild(el('th', '', h)); });
+          cth.appendChild(cthr);
+          ct.appendChild(cth);
+          var ctb = el('tbody');
+          calEvents.forEach(function (ev) {
+            var tr = el('tr');
+            tr.appendChild(el('td', '', ev.day || ''));
+            tr.appendChild(el('td', '', ev.time || ''));
+            tr.appendChild(el('td', '', ev.title || ''));
+            tr.appendChild(el('td', '', ev.note || ''));
+            ctb.appendChild(tr);
+          });
+          ct.appendChild(ctb);
+          card.appendChild(ct);
+        }
+        appendChoiceList(card, item.choices);
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      }
 
-        itemsWrap.appendChild(card);
-      });
+      itemsWrap.appendChild(card);
     });
 
     sheet.appendChild(itemsWrap);
+    if (opts.selfReflection) appendSelfReflectionDom(sheet);
 
-    if (keyEntries.length && (!keyBox || keyBox.checked)) {
+    if (keyEntries.length && opts.answerKey) {
       var keySec = el('div', 'paper-ls-key');
-      keySec.appendChild(el('h4', '', 'Teacher Answer Key \u2014 ' + (cfg.title || 'Life Skills Practice')));
+      keySec.appendChild(el('h4', '', 'Teacher Answer Key \u2014 ' + prep.title + (opts.formBadge ? ' (' + opts.formBadge + ')' : '')));
       var kul = el('ul', 'paper-ls-key-list');
       keyEntries.forEach(function (line) { kul.appendChild(el('li', '', line)); });
       keySec.appendChild(kul);
@@ -610,6 +1000,203 @@
     sheet.setAttribute('data-ready', '1');
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
+    if (wsBtn) wsBtn.hidden = false;
+    if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
+  }
+
+  function buildPrintableLifeSkillsHtml(cfg, overrides) {
+    var opts = getLifeSkillsPrintOpts(cfg, overrides);
+    var prep = prepareLifeSkillsPrintData(cfg, opts);
+    if (!prep || !prep.entries.length) return '';
+    var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = opts.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.45;';
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
+      '.ws-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }',
+      '.ws-title { margin: 0; font-size: 1.4em; font-weight: 700; color: #000000; }',
+      '.ws-form-badge { display: inline-block; padding: 2px 8px; border: 1.5px solid #000000; font-weight: 700; font-size: 0.9em; background: #ffffff; color: #000000; }',
+      '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-bilingual-box { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.ws-items { display: grid; gap: 12px; margin-top: 10px; }',
+      '.ws-card { padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
+      '.ws-kicker { margin: 0 0 4px; font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #808080; }',
+      '.ws-prompt { margin: 0 0 6px; font-weight: 700; color: #000000; }',
+      '.ws-sub { margin: 5px 0 4px; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 0.9em; }',
+      '.ws-table th, .ws-table td { padding: 4px 6px; border: 1px solid #000000; text-align: left; background: #ffffff; color: #000000; }',
+      '.ws-table th { font-weight: 700; border-bottom: 2px solid #000000; }',
+      '.ws-choices { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 5px; }',
+      '.ws-choices li { display: flex; align-items: flex-start; gap: 6px; }',
+      '.ws-box { display: inline-block; width: 13px; height: 13px; margin-top: 2px; border: 1.5px solid #000000; background: #ffffff; flex: none; }',
+      '.ws-sign { margin: 6px 0 8px; padding: 8px 10px; border: 2.5px solid #000000; text-align: center; background: #ffffff; }',
+      '.ws-sign-head { margin: 0; font-size: 1.15em; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }',
+      '.ws-sign-sub { margin: 3px 0 0; font-size: 0.9em; font-weight: 600; }',
+      '.ws-bank { margin-top: 6px; padding: 6px 8px; border: 1.5px dashed #000000; }',
+      '.ws-bank ul { margin: 4px 0 0; padding-left: 18px; }',
+      '.ws-line-row { display: grid; grid-template-columns: 24px 1fr; gap: 6px; align-items: end; margin-top: 6px; }',
+      '.ws-line { border-bottom: 1.5px solid #000000; height: 20px; }',
+      '.ws-ans { margin: 7px 0 0; font-weight: 700; }',
+      '.ws-key { break-before: page; page-break-before: always; padding-top: 4px; }',
+      '.ws-key h2 { margin: 0 0 6px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #808080; }',
+      '.ws-key-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }',
+      '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
+      '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #000000; margin-bottom: 8px; }',
+      '.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }',
+      '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
+      '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
+      '@media print { body { padding: 0; } }'
+    ].join('\n');
+
+    var choicesHtml = function (list) {
+      var out = ['<ul class="ws-choices">'];
+      (Array.isArray(list) ? list : []).forEach(function (ch) {
+        var lbl = ch && ch.label ? ch.label : String(ch || '');
+        out.push('<li class="ws-choice-item"><span class="ws-box" aria-hidden="true"></span><span>' + wsEsc(lbl) + '</span></li>');
+      });
+      out.push('</ul>');
+      return out.join('');
+    };
+
+    var body = [];
+    var keyEntries = [];
+    body.push('<main class="ws-sheet" data-form="' + wsEsc(opts.form) + '" data-easier="' + (opts.easier ? '1' : '0') + '" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '"' + (opts.bilingualLang ? ' data-bilingual-lang="' + wsEsc(opts.bilingualLang) + '"' : '') + '>');
+    body.push('<header class="ws-head"><div class="ws-title-row"><h1 class="ws-title">' + wsEsc(prep.title) + '</h1>');
+    if (opts.formBadge) body.push('<span class="ws-form-badge">' + wsEsc(opts.formBadge) + '</span>');
+    body.push('</div><p class="ws-fields">Name: ________________________ &nbsp; Date: ______________</p></header>');
+
+    opts.bilingualPacks.forEach(function (pack) {
+      body.push('<div class="ws-bilingual-box" lang="' + wsEsc(pack.code) + '" dir="' + wsEsc(pack.dir) + '" data-bilingual-lang="' + wsEsc(pack.code) + '">');
+      body.push('<p class="ws-bilingual-head">' + wsEsc(pack.directionsHeading) + '</p>');
+      body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
+      body.push('</div>');
+    });
+
+    body.push('<div class="ws-items">');
+    prep.entries.forEach(function (entry, eIdx) {
+      var idx = eIdx + 1;
+      var act = entry.activity;
+      var item = entry.item;
+      var domLabel = builder.ADAPTERS[act] ? builder.ADAPTERS[act].title : act;
+      body.push('<article class="ws-card"><p class="ws-kicker">Scenario ' + idx + ' \u00b7 ' + wsEsc(domLabel) + '</p>');
+      body.push('<p class="ws-prompt">' + wsEsc(item.prompt || item.word || 'Complete the task below.') + '</p>');
+
+      if (act === 'life_money') {
+        if (item.task === 'budget') {
+          body.push('<table class="ws-table"><thead><tr><th>Pick</th><th>Store Item</th><th>Price</th></tr></thead><tbody>');
+          (Array.isArray(item.storeItems) ? item.storeItems : []).forEach(function (si) {
+            body.push('<tr><td><span class="ws-box" aria-hidden="true"></span></td><td>' + wsEsc(si.name + (si.required ? ' (required)' : '')) + '</td><td>' + wsEsc(fmtCents(si.cents)) + '</td></tr>');
+          });
+          body.push('</tbody></table>');
+          body.push('<p class="ws-ans">My Basket Total: $________ &nbsp; (Budget limit: ' + wsEsc(fmtCents(item.budgetCents)) + ')</p>');
+          var reqNames = (Array.isArray(item.storeItems) ? item.storeItems : []).filter(function (s) { return s.required; }).map(function (s) { return s.name; });
+          keyEntries.push('Scenario ' + idx + ': At least ' + (item.minItems || 1) + ' items at or under ' + fmtCents(item.budgetCents) + (reqNames.length ? ' (must include ' + reqNames.join(', ') + ')' : '') + '.');
+        } else {
+          body.push('<table class="ws-table"><thead><tr><th>$20</th><th>$10</th><th>$5</th><th>$1</th><th>25\u00a2</th><th>10\u00a2</th><th>5\u00a2</th><th>1\u00a2</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table>');
+          body.push('<p class="ws-ans">Counted Amount: $________</p>');
+          keyEntries.push('Scenario ' + idx + ': ' + (item.target || fmtCents(item.targetCents)) + '.');
+        }
+      } else if (act === 'life_transit') {
+        if (item.route || item.serviceNote) body.push('<p class="ws-sub">' + wsEsc([item.route, item.serviceNote].filter(Boolean).join(' \u00b7 ')) + '</p>');
+        var stops = Array.isArray(item.stops) ? item.stops : [];
+        var runs = Array.isArray(item.runs) ? item.runs : [];
+        if (stops.length && runs.length) {
+          body.push('<table class="ws-table"><thead><tr><th>Run</th>' + stops.map(function (st) { return '<th>' + wsEsc(st) + '</th>'; }).join('') + '</tr></thead><tbody>');
+          runs.forEach(function (run) {
+            body.push('<tr><td>' + wsEsc(run.label || '') + '</td>' + (Array.isArray(run.times) ? run.times : []).map(function (tm) { return '<td>' + wsEsc(tm) + '</td>'; }).join('') + '</tr>');
+          });
+          body.push('</tbody></table>');
+        }
+        body.push(choicesHtml(item.choices));
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      } else if (act === 'life_kitchen') {
+        if (item.scenario) body.push('<p class="ws-sub">' + wsEsc(item.scenario) + '</p>');
+        if (item.task === 'sequence' && Array.isArray(item.steps)) {
+          item.steps.forEach(function (_, si) {
+            body.push('<div class="ws-line-row"><span>' + (si + 1) + '.</span><span class="ws-line"></span></div>');
+          });
+          var bankSteps = Array.isArray(item.printBankSteps) ? item.printBankSteps : paperMixedSteps(item.steps);
+          body.push('<div class="ws-bank"><p class="ws-sub">Steps to place in order (write step letter or text above):</p><ul>');
+          bankSteps.forEach(function (st, si) {
+            body.push('<li>' + wsEsc(String.fromCharCode(65 + (si % 26)) + '. ' + (st.text || st)) + '</li>');
+          });
+          body.push('</ul></div>');
+          keyEntries.push('Scenario ' + idx + ': ' + item.steps.map(function (st, si) { return (si + 1) + '. ' + (st.text || st); }).join(' \u2192 '));
+        } else {
+          body.push(choicesHtml(item.choices));
+          keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+        }
+      } else if (act === 'life_laundry') {
+        if (item.task === 'setting') {
+          var g = item.garment || {};
+          if (g.name) {
+            var badgeStr = Array.isArray(g.badges) && g.badges.length ? ' [' + g.badges.join(' | ') + ']' : '';
+            body.push('<p class="ws-sub">' + wsEsc('Garment care tag: ' + g.name + (g.color ? ' (' + g.color + ')' : '') + badgeStr) + '</p>');
+          }
+          body.push(choicesHtml(item.choices));
+          keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+        } else {
+          var baskets = Array.isArray(item.baskets) ? item.baskets : [];
+          var garments = Array.isArray(item.garments) ? item.garments : [];
+          var basketMap = Object.create(null);
+          baskets.forEach(function (b) { basketMap[b.id] = b.label; });
+          body.push('<table class="ws-table"><thead><tr><th>Garment &amp; Care Tags</th>' + baskets.map(function (b) { return '<th>' + wsEsc(b.label) + '</th>'; }).join('') + '</tr></thead><tbody>');
+          var ansParts = [];
+          garments.forEach(function (gm) {
+            var tagTxt = Array.isArray(gm.badges) && gm.badges.length ? ' (' + gm.badges.join(', ') + ')' : '';
+            body.push('<tr><td>' + wsEsc(gm.name + (gm.color ? ' \u2014 ' + gm.color : '') + tagTxt) + '</td>' + baskets.map(function () { return '<td><span class="ws-box" aria-hidden="true"></span></td>'; }).join('') + '</tr>');
+            ansParts.push(gm.name + ' \u2192 ' + (basketMap[gm.basket] || gm.basket));
+          });
+          body.push('</tbody></table>');
+          keyEntries.push('Scenario ' + idx + ': ' + ansParts.join('; ') + '.');
+        }
+      } else if (act === 'life_signs') {
+        body.push('<div class="ws-sign"><p class="ws-sign-head">' + wsEsc(item.signTitle || 'SIGN') + '</p>' + (item.signSub ? '<p class="ws-sign-sub">' + wsEsc(item.signSub) + '</p>' : '') + '</div>');
+        if (item.location) body.push('<p class="ws-sub">' + wsEsc('Location: ' + item.location) + '</p>');
+        body.push(choicesHtml(item.choices));
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      } else if (act === 'life_calendar') {
+        var calHead = [item.view === 'month' ? 'Monthly Calendar' : 'Weekly Calendar', item.periodLabel, item.serviceNote].filter(Boolean).join(' \u00b7 ');
+        if (calHead) body.push('<p class="ws-sub">' + wsEsc(calHead) + '</p>');
+        if (item.scenario) body.push('<p class="ws-sub">' + wsEsc(item.scenario) + '</p>');
+        var calEvs = Array.isArray(item.events) ? item.events : [];
+        if (calEvs.length) {
+          body.push('<table class="ws-table"><thead><tr><th>Date / Day</th><th>Time</th><th>Event</th><th>Details</th></tr></thead><tbody>');
+          calEvs.forEach(function (ev) {
+            body.push('<tr><td>' + wsEsc(ev.day || '') + '</td><td>' + wsEsc(ev.time || '') + '</td><td>' + wsEsc(ev.title || '') + '</td><td>' + wsEsc(ev.note || '') + '</td></tr>');
+          });
+          body.push('</tbody></table>');
+        }
+        body.push(choicesHtml(item.choices));
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      }
+      body.push('</article>');
+    });
+    body.push('</div>');
+    if (opts.selfReflection) body.push(wsSelfReflectionHtml(true));
+
+    if (opts.answerKey && keyEntries.length) {
+      body.push('<section class="ws-key"><h2>Teacher Answer Key \u2014 ' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</h2>');
+      body.push('<p class="ws-key-note">For the teacher \u2014 keep apart from the student copy.</p><ul class="ws-key-list">');
+      keyEntries.forEach(function (line) { body.push('<li>' + wsEsc(line) + '</li>'); });
+      body.push('</ul></section>');
+    }
+    body.push('</main>');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<title>' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
 
   var lazyScriptPromises = Object.create(null);
@@ -666,163 +1253,235 @@
     });
   }
 
-  function buildLifeSkillsDocxPayload(cfg) {
+  function buildLifeSkillsDocxOptions(cfg, overrides) {
+    var opts = getLifeSkillsPrintOpts(cfg, overrides);
+    return {
+      zip: window.AlloPacketZip,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
+      selfReflection: opts.selfReflection
+    };
+  }
+
+  function buildLifeSkillsDocxPayload(cfg, overrides) {
     if (!cfg) return null;
-    var keyBox = $('f-paper-ls-key');
-    var answerKeyOn = !keyBox || !!keyBox.checked;
-    var blocks = cfg.activity === 'mixed' && Array.isArray(cfg.blocks)
-      ? cfg.blocks
-      : [{ activity: cfg.activity, items: Array.isArray(cfg.items) ? cfg.items : [] }];
+    var opts = getLifeSkillsPrintOpts(cfg, overrides);
+    var prep = prepareLifeSkillsPrintData(cfg, opts);
+    if (!prep || !prep.entries.length) return null;
     var sections = [];
     var keyEntries = [];
-    var idx = 0;
 
-    blocks.forEach(function (blk) {
-      var act = blk.activity;
+    if (opts.bilingualPacks.length) {
+      sections.push({
+        heading: 'Home-Language Directions',
+        type: 'boxes',
+        columns: 1,
+        items: opts.bilingualPacks.map(function (p) {
+          return { title: p.directionsHeading, detail: p.directionsText };
+        }),
+      });
+    }
+
+    prep.entries.forEach(function (entry, eIdx) {
+      var idx = eIdx + 1;
+      var act = entry.activity;
+      var item = entry.item;
       var domLabel = builder.ADAPTERS[act] ? builder.ADAPTERS[act].title : act;
-      (Array.isArray(blk.items) ? blk.items : []).forEach(function (item) {
-        idx += 1;
-        var head = 'Scenario ' + idx + ' \u00b7 ' + domLabel;
-        var promptTxt = item.prompt || item.word || 'Complete the task below.';
-        var choiceTexts = (Array.isArray(item.choices) ? item.choices : []).map(function (c) {
-          return c && c.label ? c.label : String(c || '');
-        }).filter(Boolean);
+      var head = 'Scenario ' + idx + ' \u00b7 ' + domLabel;
+      var promptTxt = item.prompt || item.word || 'Complete the task below.';
+      var choiceTexts = (Array.isArray(item.choices) ? item.choices : []).map(function (c) {
+        return c && c.label ? c.label : String(c || '');
+      }).filter(Boolean);
 
-        if (act === 'life_money') {
-          if (item.task === 'budget') {
-            var bRows = (Array.isArray(item.storeItems) ? item.storeItems : []).map(function (si) {
-              return ['\u2610', si.name + (si.required ? ' (required)' : ''), fmtCents(si.cents)];
-            });
-            bRows.push(['', 'My Basket Total (Budget limit: ' + fmtCents(item.budgetCents) + ')', '$________']);
-            sections.push({
-              heading: head,
-              directions: promptTxt,
-              type: 'table',
-              columns: ['Pick', 'Store Item', 'Price'],
-              rows: bRows,
-            });
-            var reqNames = (Array.isArray(item.storeItems) ? item.storeItems : []).filter(function (s) { return s.required; }).map(function (s) { return s.name; });
-            keyEntries.push('Scenario ' + idx + ': At least ' + (item.minItems || 1) + ' items at or under ' + fmtCents(item.budgetCents) + (reqNames.length ? ' (must include ' + reqNames.join(', ') + ')' : '') + '.');
-          } else {
-            sections.push({
-              heading: head,
-              directions: promptTxt + '  Counted Amount: $________',
-              type: 'table',
-              columns: ['$20', '$10', '$5', '$1', '25\u00a2', '10\u00a2', '5\u00a2', '1\u00a2'],
-              rows: [['', '', '', '', '', '', '', '']],
-            });
-            keyEntries.push('Scenario ' + idx + ': ' + (item.target || fmtCents(item.targetCents)) + '.');
-          }
-        } else if (act === 'life_transit') {
-          var stops = Array.isArray(item.stops) ? item.stops : [];
-          var runs = Array.isArray(item.runs) ? item.runs : [];
-          if (stops.length && runs.length) {
-            var maxCols = Math.min(7, stops.length);
-            var tCols = ['Run'].concat(stops.slice(0, maxCols));
-            var tRows = runs.map(function (run) {
-              return [run.label || ''].concat((Array.isArray(run.times) ? run.times : []).slice(0, maxCols));
-            });
-            sections.push({
-              heading: head,
-              directions: [item.route, item.serviceNote].filter(Boolean).join(' \u00b7 '),
-              type: 'table',
-              columns: tCols,
-              rows: tRows,
-            });
-          }
-          sections.push({
-            heading: (stops.length && runs.length) ? ('Scenario ' + idx + ' Question') : head,
-            type: 'questions',
-            items: [{ prompt: promptTxt, choices: choiceTexts.length ? choiceTexts : undefined, writeLines: 2 }],
+      if (act === 'life_money') {
+        if (item.task === 'budget') {
+          var bRows = (Array.isArray(item.storeItems) ? item.storeItems : []).map(function (si) {
+            return ['\u2610', si.name + (si.required ? ' (required)' : ''), fmtCents(si.cents)];
           });
-          keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
-        } else if (act === 'life_kitchen') {
-          if (item.task === 'sequence' && Array.isArray(item.steps)) {
-            sections.push({
-              heading: head,
-              directions: [item.scenario, promptTxt].filter(Boolean).join(' — '),
-              type: 'table',
-              columns: ['Step Order', 'Action'],
-              rows: item.steps.map(function (_, si) { return [(si + 1) + '.', '']; }),
-            });
-            sections.push({
-              heading: 'Scenario ' + idx + ' Steps to Order',
-              type: 'checklist',
-              items: paperMixedSteps(item.steps).map(function (st, si) {
-                return String.fromCharCode(65 + (si % 26)) + '. ' + (st.text || st);
-              }),
-            });
-            keyEntries.push('Scenario ' + idx + ': ' + item.steps.map(function (st, si) { return (si + 1) + '. ' + (st.text || st); }).join(' \u2192 '));
-          } else {
-            sections.push({
-              heading: head,
-              directions: item.scenario || '',
-              type: 'questions',
-              items: [{ prompt: promptTxt, choices: choiceTexts.length ? choiceTexts : undefined, writeLines: 2 }],
-            });
-            keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
-          }
-        } else if (act === 'life_laundry') {
-          if (item.task === 'setting') {
-            var g = item.garment || {};
-            var tagLine = g.name
-              ? ('Garment care tag: ' + g.name + (g.color ? ' (' + g.color + ')' : '') + (Array.isArray(g.badges) && g.badges.length ? ' [' + g.badges.join(' | ') + ']' : ''))
-              : '';
-            sections.push({
-              heading: head,
-              directions: tagLine,
-              type: 'questions',
-              items: [{ prompt: promptTxt, choices: choiceTexts.length ? choiceTexts : undefined, writeLines: 2 }],
-            });
-            keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
-          } else {
-            var baskets = Array.isArray(item.baskets) ? item.baskets : [];
-            var garments = Array.isArray(item.garments) ? item.garments : [];
-            var basketMap = Object.create(null);
-            baskets.forEach(function (b) { basketMap[b.id] = b.label; });
-            var ansParts = [];
-            var lCols = ['Garment & Care Tags'].concat(baskets.map(function (b) { return b.label; }));
-            var lRows = garments.map(function (gm) {
-              var tagTxt = Array.isArray(gm.badges) && gm.badges.length ? ' (' + gm.badges.join(', ') + ')' : '';
-              ansParts.push(gm.name + ' \u2192 ' + (basketMap[gm.basket] || gm.basket));
-              return [gm.name + (gm.color ? ' \u2014 ' + gm.color : '') + tagTxt].concat(baskets.map(function () { return '\u2610'; }));
-            });
-            sections.push({
-              heading: head,
-              directions: promptTxt,
-              type: 'table',
-              columns: lCols,
-              rows: lRows,
-            });
-            keyEntries.push('Scenario ' + idx + ': ' + ansParts.join('; ') + '.');
-          }
-        } else if (act === 'life_signs') {
+          bRows.push(['', 'My Basket Total (Budget limit: ' + fmtCents(item.budgetCents) + ')', '$________']);
           sections.push({
             heading: head,
-            directions: item.location ? ('Location: ' + item.location) : '',
-            type: 'boxes',
-            columns: 1,
-            items: [{ title: item.signTitle || 'SIGN', detail: item.signSub || '' }],
+            directions: promptTxt,
+            type: 'table',
+            columns: ['Pick', 'Store Item', 'Price'],
+            rows: bRows,
+          });
+          var reqNames = (Array.isArray(item.storeItems) ? item.storeItems : []).filter(function (s) { return s.required; }).map(function (s) { return s.name; });
+          keyEntries.push('Scenario ' + idx + ': At least ' + (item.minItems || 1) + ' items at or under ' + fmtCents(item.budgetCents) + (reqNames.length ? ' (must include ' + reqNames.join(', ') + ')' : '') + '.');
+        } else {
+          sections.push({
+            heading: head,
+            directions: promptTxt + '  Counted Amount: $________',
+            type: 'table',
+            columns: ['$20', '$10', '$5', '$1', '25\u00a2', '10\u00a2', '5\u00a2', '1\u00a2'],
+            rows: [['', '', '', '', '', '', '', '']],
+          });
+          keyEntries.push('Scenario ' + idx + ': ' + (item.target || fmtCents(item.targetCents)) + '.');
+        }
+      } else if (act === 'life_transit') {
+        var stops = Array.isArray(item.stops) ? item.stops : [];
+        var runs = Array.isArray(item.runs) ? item.runs : [];
+        if (stops.length && runs.length) {
+          var maxCols = Math.min(7, stops.length);
+          var tCols = ['Run'].concat(stops.slice(0, maxCols));
+          var tRows = runs.map(function (run) {
+            return [run.label || ''].concat((Array.isArray(run.times) ? run.times : []).slice(0, maxCols));
           });
           sections.push({
-            heading: 'Scenario ' + idx + ' Action',
+            heading: head,
+            directions: [item.route, item.serviceNote].filter(Boolean).join(' \u00b7 '),
+            type: 'table',
+            columns: tCols,
+            rows: tRows,
+          });
+        }
+        sections.push({
+          heading: (stops.length && runs.length) ? ('Scenario ' + idx + ' Question') : head,
+          type: 'questions',
+          items: [{ prompt: promptTxt, choices: choiceTexts.length ? choiceTexts : undefined, writeLines: 2 }],
+        });
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      } else if (act === 'life_kitchen') {
+        if (item.task === 'sequence' && Array.isArray(item.steps)) {
+          sections.push({
+            heading: head,
+            directions: [item.scenario, promptTxt].filter(Boolean).join(' \u2014 '),
+            type: 'table',
+            columns: ['Step Order', 'Action'],
+            rows: item.steps.map(function (_, si) { return [(si + 1) + '.', '']; }),
+          });
+          var bankSteps = Array.isArray(item.printBankSteps) ? item.printBankSteps : paperMixedSteps(item.steps);
+          sections.push({
+            heading: 'Scenario ' + idx + ' Steps to Order',
+            type: 'checklist',
+            items: bankSteps.map(function (st, si) {
+              return String.fromCharCode(65 + (si % 26)) + '. ' + (st.text || st);
+            }),
+          });
+          keyEntries.push('Scenario ' + idx + ': ' + item.steps.map(function (st, si) { return (si + 1) + '. ' + (st.text || st); }).join(' \u2192 '));
+        } else {
+          sections.push({
+            heading: head,
+            directions: item.scenario || '',
             type: 'questions',
             items: [{ prompt: promptTxt, choices: choiceTexts.length ? choiceTexts : undefined, writeLines: 2 }],
           });
           keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
         }
-      });
+      } else if (act === 'life_laundry') {
+        if (item.task === 'setting') {
+          var g = item.garment || {};
+          var tagLine = g.name
+            ? ('Garment care tag: ' + g.name + (g.color ? ' (' + g.color + ')' : '') + (Array.isArray(g.badges) && g.badges.length ? ' [' + g.badges.join(' | ') + ']' : ''))
+            : '';
+          sections.push({
+            heading: head,
+            directions: tagLine,
+            type: 'questions',
+            items: [{ prompt: promptTxt, choices: choiceTexts.length ? choiceTexts : undefined, writeLines: 2 }],
+          });
+          keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+        } else {
+          var baskets = Array.isArray(item.baskets) ? item.baskets : [];
+          var garments = Array.isArray(item.garments) ? item.garments : [];
+          var basketMap = Object.create(null);
+          baskets.forEach(function (b) { basketMap[b.id] = b.label; });
+          var ansParts = [];
+          var lCols = ['Garment & Care Tags'].concat(baskets.map(function (b) { return b.label; }));
+          var lRows = garments.map(function (gm) {
+            var tagTxt = Array.isArray(gm.badges) && gm.badges.length ? ' (' + gm.badges.join(', ') + ')' : '';
+            ansParts.push(gm.name + ' \u2192 ' + (basketMap[gm.basket] || gm.basket));
+            return [gm.name + (gm.color ? ' \u2014 ' + gm.color : '') + tagTxt].concat(baskets.map(function () { return '\u2610'; }));
+          });
+          sections.push({
+            heading: head,
+            directions: promptTxt,
+            type: 'table',
+            columns: lCols,
+            rows: lRows,
+          });
+          keyEntries.push('Scenario ' + idx + ': ' + ansParts.join('; ') + '.');
+        }
+      } else if (act === 'life_signs') {
+        sections.push({
+          heading: head,
+          directions: item.location ? ('Location: ' + item.location) : '',
+          type: 'boxes',
+          columns: 1,
+          items: [{ title: item.signTitle || 'SIGN', detail: item.signSub || '' }],
+        });
+        sections.push({
+          heading: 'Scenario ' + idx + ' Action',
+          type: 'questions',
+          items: [{ prompt: promptTxt, choices: choiceTexts.length ? choiceTexts : undefined, writeLines: 2 }],
+        });
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      } else if (act === 'life_calendar') {
+        var dEvs = Array.isArray(item.events) ? item.events : [];
+        var dDir = [item.view === 'month' ? 'Monthly Calendar' : 'Weekly Calendar', item.periodLabel, item.serviceNote, item.scenario].filter(Boolean).join(' \u00b7 ');
+        if (dEvs.length) {
+          sections.push({
+            heading: head,
+            directions: dDir,
+            type: 'table',
+            columns: ['Date / Day', 'Time', 'Event', 'Details'],
+            rows: dEvs.map(function (ev) { return [ev.day || '', ev.time || '', ev.title || '', ev.note || '']; }),
+          });
+        }
+        sections.push({
+          heading: dEvs.length ? ('Scenario ' + idx + ' Question') : head,
+          directions: dEvs.length ? '' : dDir,
+          type: 'questions',
+          items: [{ prompt: promptTxt, choices: choiceTexts.length ? choiceTexts : undefined, writeLines: 2 }],
+        });
+        keyEntries.push('Scenario ' + idx + ': ' + choiceLabelFor(item.choices, item.targetId || item.target) + '.');
+      }
     });
 
     if (!sections.length) return null;
+    if (opts.selfReflection) {
+      sections.push({
+        heading: 'How did this feel?',
+        type: 'boxes',
+        columns: 1,
+        items: [{
+          title: '\u2610 Felt confident    \u2610 Needed a little help    \u2610 Want more practice',
+          detail: 'One thing I noticed or want to ask:',
+          writeLines: 1,
+        }],
+      });
+    }
+    var subBase = 'Functional Life Skills & Transition Handout';
     return {
-      title: cfg.title || 'Life Skills Practice',
-      subtitle: 'Functional Life Skills & Transition Handout',
-      kind: cfg.activity || 'life-skills',
+      title: prep.title,
+      subtitle: opts.formBadge ? (subBase + ' \u2014 ' + opts.formBadge) : subBase,
+      kind: prep.activity || 'life-skills',
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
       sections: sections,
-      answerKey: keyEntries.length ? [{ heading: 'Scenario Answers', lines: keyEntries }] : [],
-      answerKeyOn: answerKeyOn,
+      answerKey: keyEntries.length ? [{ heading: 'Scenario Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
+      answerKeyOn: opts.answerKey,
+      selfReflection: opts.selfReflection,
     };
+  }
+
+  function downloadLifeSkillsWorksheetHtml() {
+    if (!built || !builtCfg) buildNow();
+    if (!builtCfg) {
+      announce('Build a life skills packet first to download a printable worksheet.');
+      return false;
+    }
+    var html = buildPrintableLifeSkillsHtml(builtCfg);
+    if (!html) return false;
+    var slugBase = (built && built.plain ? built.plain.replace(/\.html$/i, '') : 'life-skills');
+    var fname = slugBase + '-worksheet.html';
+    downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+    announce('Downloaded ' + fname + '.');
+    return true;
   }
 
   function downloadLifeSkillsDocx() {
@@ -840,7 +1499,7 @@
         announce('Could not load the Word handout builder. Load the page again.');
         return false;
       }
-      var res = docxLib.buildGeneralHandoutDocx(payload, { zip: window.AlloPacketZip });
+      var res = docxLib.buildGeneralHandoutDocx(payload, buildLifeSkillsDocxOptions(builtCfg));
       if (docxLib.downloadDocx(res, window, document)) {
         announce('Downloaded ' + res.filename + '.');
         return true;
@@ -855,6 +1514,66 @@
       return ok;
     });
   }
+
+  function downloadLifeSkillsClassroomBundle() {
+    if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== Boolean(state.allowReadAloudInCheck)) buildNow();
+    if (!built || !built.html || !builtCfg) {
+      announce('Build a life skills packet first to download a classroom bundle.');
+      return Promise.resolve(false);
+    }
+    if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
+      announce('The zip helper did not load. Load the page again.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-bundle');
+    if (btn) btn.disabled = true;
+    announce('Preparing classroom bundle (.zip)...');
+    var finishBundle = function (docxEntry) {
+      try {
+        var zip = window.AlloPacketZip.create();
+        var enc = new TextEncoder();
+        var studentHtml = buildPrintableLifeSkillsHtml(builtCfg, { answerKey: false });
+        var teacherHtml = buildPrintableLifeSkillsHtml(builtCfg, { answerKey: true });
+        zip.add('01-Interactive-Packet.html', enc.encode(built.html));
+        zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
+        zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
+        if (docxEntry && docxEntry.bytes) {
+          zip.add(docxEntry.name, docxEntry.bytes);
+        }
+        var parts = zip.finish();
+        var slugBase = (built.plain ? built.plain.replace(/\.html$/i, '') : 'life-skills');
+        var zname = slugBase + '-classroom-bundle.zip';
+        downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
+        announce('Downloaded ' + zname + '.');
+        return true;
+      } catch (_) {
+        announce('Could not create the classroom bundle.');
+        return false;
+      }
+    };
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib) return finishBundle(null);
+      var payload = buildLifeSkillsDocxPayload(builtCfg);
+      var docxOpts = Object.assign(buildLifeSkillsDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
+      var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
+      return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+    }, function () {
+      return finishBundle(null);
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
+  }
+
+  window.AlloLifeSkillsPrint = {
+    getPrintOpts: getLifeSkillsPrintOpts,
+    prepareData: prepareLifeSkillsPrintData,
+    buildPrintableHtml: buildPrintableLifeSkillsHtml,
+    buildDocxPayload: buildLifeSkillsDocxPayload,
+    buildDocxOptions: buildLifeSkillsDocxOptions,
+    downloadWorksheetHtml: downloadLifeSkillsWorksheetHtml,
+    downloadClassroomBundle: downloadLifeSkillsClassroomBundle
+  };
 
   function buildNow() {
     resetPreview();
@@ -904,6 +1623,7 @@
       addRow('Domain', actTitle);
       addRow('Scenarios', String(result.itemCount));
       addRow('Mode', modeLabel);
+      if (result.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck ? 'Allowed (IEP accommodation recorded in results)' : 'Off');
       if (result.mode !== 'probe') addRow('Adaptive scaffolding', cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off');
       addRow('File size', fileSize(result.bytes));
       addRow('Home languages', cfg.homeLanguages.length ? cfg.homeLanguages.join(', ') : 'English only');
@@ -994,6 +1714,11 @@
     if (step === 2) drawStep2();
     if (step === 3) {
       $('f-title').value = state.title || '';
+      if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
+      if ($('f-ws-easier')) $('f-ws-easier').checked = !!state.wsEasier;
+      if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
+      if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
+      if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
       buildNow();
     }
     if (focusHeading) {
@@ -1027,6 +1752,7 @@
     state.adaptiveScaffold = !!res.adaptiveScaffold;
     state.form = res.form || 'Form A';
     state.timeLimitMin = res.timeLimitS ? String(Math.round(res.timeLimitS / 60)) : '';
+    state.allowReadAloudInCheck = !!res.allowReadAloudInCheck;
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || {});
     state.stationMode = !!res.stationMode;
@@ -1064,6 +1790,12 @@
       return;
     }
     reopenPending = null;
+    if (res.allowReadAloudInCheck === undefined && verifyCore && typeof verifyCore.readParts === 'function') {
+      try {
+        var rParts = verifyCore.readParts(u8);
+        res.allowReadAloudInCheck = !!(rParts && rParts.lesson && rParts.lesson.check && rParts.lesson.check.readAloudAccommodation === true);
+      } catch (_) {}
+    }
     applyReopened(res);
     showReopenNote('Loaded "' + res.title + '" into the editor.', res.notes, null);
   }
@@ -1136,6 +1868,12 @@
     $('f-check-form').addEventListener('input', function (e) { state.form = e.target.value; remember(); });
     $('f-check-time').addEventListener('input', function (e) { state.timeLimitMin = e.target.value; remember(); });
     $('f-check-code').addEventListener('input', function (e) { state.teacherCode = e.target.value; });
+    if ($('f-check-read-aloud')) {
+      $('f-check-read-aloud').addEventListener('change', function (e) {
+        state.allowReadAloudInCheck = !!e.target.checked;
+        remember();
+      });
+    }
 
     $('f-items').addEventListener('input', function (e) {
       state.itemsByActivity[state.activity] = e.target.value;
@@ -1215,6 +1953,19 @@
         if (built && builtCfg) drawPaperSheet(builtCfg, built);
       });
     }
+    var refreshPrintOpts = function () {
+      if ($('f-ws-form')) state.wsForm = wsNormalizeForm($('f-ws-form').value);
+      if ($('f-ws-easier')) state.wsEasier = !!$('f-ws-easier').checked;
+      if ($('f-ws-font')) state.wsFont = wsNormalizeFontFamily($('f-ws-font').value);
+      if ($('f-ws-page-size')) state.wsPageSize = wsNormalizePageSize($('f-ws-page-size').value);
+      if ($('f-ws-reflection')) state.wsReflection = !!$('f-ws-reflection').checked;
+      remember();
+      if (built && builtCfg) drawPaperSheet(builtCfg, built);
+    };
+    ['f-ws-form', 'f-ws-easier', 'f-ws-font', 'f-ws-page-size', 'f-ws-reflection'].forEach(function (id) {
+      var ctrl = $(id);
+      if (ctrl) ctrl.addEventListener('change', refreshPrintOpts);
+    });
     var paperBtn = $('print-paper-ls');
     if (paperBtn) {
       paperBtn.addEventListener('click', function () {
@@ -1227,9 +1978,17 @@
         try { window.print(); } catch (_) {}
       });
     }
+    var wsBtn = $('download-worksheet');
+    if (wsBtn) {
+      wsBtn.addEventListener('click', function () { downloadLifeSkillsWorksheetHtml(); });
+    }
     var docxBtn = $('download-docx');
     if (docxBtn) {
       docxBtn.addEventListener('click', function () { downloadLifeSkillsDocx(); });
+    }
+    var bundleBtn = $('download-bundle');
+    if (bundleBtn) {
+      bundleBtn.addEventListener('click', function () { downloadLifeSkillsClassroomBundle(); });
     }
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
@@ -1261,13 +2020,17 @@
       try { localStorage.removeItem(STORE_KEY); } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
       state = defaultState();
+      if ($('f-ws-reflection')) $('f-ws-reflection').checked = false;
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
       setText('forget-said', 'Choices removed on this device.');
       gotoStep(1, false);
     });
   }
 
+  var started = false;
   function start() {
+    if (started) return;
+    started = true;
     builder = window.AlloPacketLifeSkills || null;
     loader = window.AlloWordSoundsTakeHome || null;
     bilingualMod = window.AlloPacketStationBilingual || null;
@@ -1280,6 +2043,11 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
+    if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
+    if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
+    if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
+    drawBilingualPills();
     wireEvents();
     gotoStep(1, false);
     checkHandoff();

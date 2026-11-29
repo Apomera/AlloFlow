@@ -851,7 +851,8 @@
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Behavioral Activation' },
+      return h('div', { 'data-sel-behavioralactivation': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Behavioral Activation' },
+        h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-behavioralactivation], [data-sel-behavioralactivation] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),
         d._crisisTier >= 3

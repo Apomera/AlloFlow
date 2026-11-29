@@ -8521,7 +8521,7 @@ function EcoPairMeasurement(props) {
             ref: dismissRef,
             type: 'button',
             'aria-label': props.dismissLabel,
-            className: 'min-h-11 min-w-11 shrink-0 rounded text-sm text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+            className: 'min-h-11 min-w-11 shrink-0 rounded text-sm text-slate-600 transition-colors motion-reduce:transition-none hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
             onClick: function() { dismissHandlerRef.current(); }
           }, '\u2715')
         ),
@@ -8533,12 +8533,12 @@ function EcoPairMeasurement(props) {
           props.step > 0 && h('button', {
             type: 'button',
             'aria-label': props.backLabel,
-            className: 'min-h-11 rounded-lg px-4 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-[0.97]',
+            className: 'min-h-11 rounded-lg px-4 py-2 text-xs font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-[0.97]',
             onClick: props.onBack
           }, '\u2190 ' + props.backLabel),
           h('button', {
             type: 'button',
-            className: 'min-h-11 flex-1 rounded-xl bg-emerald-700 py-2 text-xs font-bold text-white shadow-md transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[0.97]',
+            className: 'min-h-11 flex-1 rounded-xl bg-emerald-700 py-2 text-xs font-bold text-white shadow-md transition-colors motion-reduce:transition-none hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[0.97]',
             onClick: props.step < 4 ? props.onNext : props.onDismiss
           }, props.step < 4 ? props.nextLabel + ' \u2192' : '\u2714 ' + props.startLabel)
         )
@@ -12713,7 +12713,7 @@ function EcoPairMeasurement(props) {
         h('div', { className: 'eco-header flex items-center gap-2 mb-2' },
           h('button', {
             type: 'button',
-            className: 'transition-colors p-2 rounded-lg hover:bg-slate-200 active:scale-[0.97]',
+            className: 'transition-colors motion-reduce:transition-none p-2 rounded-lg hover:bg-slate-200 active:scale-[0.97]',
             style: { minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
             onClick: function() {
               var canvasEl = document.querySelector('canvas[data-eco-canvas]');
@@ -12740,7 +12740,7 @@ function EcoPairMeasurement(props) {
           h('div', { role: 'group', 'aria-label': __alloT('stem.ecosystem.a11y_display_profile', 'Display profile'), className: 'grid grid-cols-3 gap-1.5' },
             DISPLAY_PROFILES.map(function(profile) {
               var selected = displayProfile === profile.id;
-              return h('button', { key: profile.id, type: 'button', 'aria-pressed': selected, onClick: function() { upd('displayProfile', profile.id); }, className: 'min-h-11 rounded-lg border px-2 py-1.5 text-[0.6875rem] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') }, profile.label);
+              return h('button', { key: profile.id, type: 'button', 'aria-pressed': selected, onClick: function() { upd('displayProfile', profile.id); }, className: 'min-h-11 rounded-lg border px-2 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') }, profile.label);
             })
           )
         ),
@@ -12838,7 +12838,7 @@ function EcoPairMeasurement(props) {
             Object.keys(ECO_SCENARIOS).map(function(nextScenarioId) {
               var option = ECO_SCENARIOS[nextScenarioId];
               var selected = scenarioId === nextScenarioId;
-              return h('button', { key: option.id, type: 'button', 'data-eco-scenario-id': option.id, 'aria-pressed': selected, onClick: function() { changeScenario(option.id); }, className: 'min-h-16 rounded-lg border p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') },
+              return h('button', { key: option.id, type: 'button', 'data-eco-scenario-id': option.id, 'aria-pressed': selected, onClick: function() { changeScenario(option.id); }, className: 'min-h-16 rounded-lg border p-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') },
                 h('span', { className: 'block text-xs font-bold' }, option.emoji + ' ' + option.name),
                 h('span', { className: 'block mt-1 text-[0.625rem] leading-snug ' + (selected ? 'text-emerald-50' : 'text-slate-600') }, option.producer.label + ' \u2192 ' + option.prey.label + ' \u2192 ' + option.predator.label)
               );
@@ -12869,8 +12869,8 @@ function EcoPairMeasurement(props) {
               tabIndex: tab === t2 ? 0 : -1,
               onKeyDown: function(e) { ecoTabKeyDown(e, tabIndex); },
               style: { minHeight: 44 },
-              className: 'w-full min-w-0 px-2 py-1.5 text-xs font-semibold rounded-md transition-all ' +
-                (tab === t2 ? 'bg-emerald-700 text-white shadow' : 'transition-colors text-slate-600 hover:bg-slate-200 active:scale-[0.97]'),
+              className: 'w-full min-w-0 px-2 py-1.5 text-xs font-semibold rounded-md transition-all motion-reduce:transition-none ' +
+                (tab === t2 ? 'bg-emerald-700 text-white shadow' : 'transition-colors motion-reduce:transition-none text-slate-600 hover:bg-slate-200 active:scale-[0.97]'),
               onClick: function() {
                 upd('tab', t2);
                 // When switching to sandbox, set sandbox tool on canvas
@@ -13086,10 +13086,10 @@ function EcoPairMeasurement(props) {
 
           // ── NEW: Canvas control bar: pause/resume + speed slider ──
           h('div', { className: 'eco-scene-controls flex items-center gap-3 bg-slate-100 rounded-lg px-3 py-2' },
-            h('button', { type: 'button', 'aria-pressed': simPaused, 'aria-label': simPaused ? __alloT('stem.ecosystem.resume_simulation', 'Resume simulation') : __alloT('stem.ecosystem.pause_simulation', 'Pause simulation'), className: 'px-3 py-1 text-xs font-bold rounded-lg transition-all ' +
+            h('button', { type: 'button', 'aria-pressed': simPaused, 'aria-label': simPaused ? __alloT('stem.ecosystem.resume_simulation', 'Resume simulation') : __alloT('stem.ecosystem.pause_simulation', 'Pause simulation'), className: 'px-3 py-1 text-xs font-bold rounded-lg transition-all motion-reduce:transition-none ' +
                 (simPaused
-                  ? 'transition-colors bg-emerald-700 text-white hover:bg-emerald-800 active:scale-[0.97]'
-                  : 'transition-colors bg-slate-300 text-slate-700 hover:bg-slate-200 active:scale-[0.97]'),
+                  ? 'transition-colors motion-reduce:transition-none bg-emerald-700 text-white hover:bg-emerald-800 active:scale-[0.97]'
+                  : 'transition-colors motion-reduce:transition-none bg-slate-300 text-slate-700 hover:bg-slate-200 active:scale-[0.97]'),
               onClick: function() {
                 var newPaused = !simPaused;
                 playSound('pause');
@@ -13135,7 +13135,7 @@ function EcoPairMeasurement(props) {
             eventDefs.map(function(ev) {
               return h('button', { key: ev.id,
                 type: 'button',
-                className: 'flex-1 px-1.5 py-1.5 text-[0.6875rem] font-bold rounded-lg text-white transition-all hover:opacity-90 active:scale-95 ' + ev.color,
+                className: 'flex-1 px-1.5 py-1.5 text-[0.6875rem] font-bold rounded-lg text-white transition-all motion-reduce:transition-none hover:opacity-90 active:scale-95 ' + ev.color,
                 style: { minWidth: 100 },
                 onClick: function() { triggerEvent(ev.id); },
                 title: ev.label
@@ -13211,14 +13211,14 @@ function EcoPairMeasurement(props) {
                 h('strong', null, livePreyPercent + '%')
               ),
               h('div', { role: 'progressbar', 'aria-label': __alloAriaFill(__alloT('stem.ecosystem.a11y_relative_to_carrying_capacity', '{label} relative to carrying capacity'), { label: activeScenario.prey.label }), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': livePreyPercent, className: 'h-2 rounded-full bg-slate-200 overflow-hidden' },
-                h('div', { className: 'h-full rounded-full transition-all duration-500', style: { width: livePreyPercent + '%', background: '#16a34a' } })
+                h('div', { className: 'h-full rounded-full transition-all motion-reduce:transition-none duration-500', style: { width: livePreyPercent + '%', background: '#16a34a' } })
               ),
               h('div', { className: 'flex items-center justify-between text-[0.625rem] text-slate-600' },
                 h('span', null, activeScenario.predator.label + ' (predator) level'),
                 h('strong', null, livePredPercent + '%')
               ),
               h('div', { role: 'progressbar', 'aria-label': __alloT('stem.ecosystem.a11y_predator_level_relative_to_initial_prey_scale', 'Predator level relative to initial prey scale'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': livePredPercent, className: 'h-2 rounded-full bg-slate-200 overflow-hidden' },
-                h('div', { className: 'h-full rounded-full transition-all duration-500', style: { width: livePredPercent + '%', background: '#dc2626' } })
+                h('div', { className: 'h-full rounded-full transition-all motion-reduce:transition-none duration-500', style: { width: livePredPercent + '%', background: '#dc2626' } })
               ),
               h('div', { className: 'flex gap-1 flex-wrap' },
                 h('span', { className: 'rounded-full px-2 py-0.5 text-[0.625rem] font-semibold bg-green-100 text-green-800' }, '\u2191\u2193 Prey ' + liveTelemetry.preyTrend),
@@ -13254,7 +13254,7 @@ function EcoPairMeasurement(props) {
 
           // ── Live Population Graph Panel ──
           h('div', { className: 'bg-slate-50 rounded-xl border border-slate-400 overflow-hidden' },
-            h('button', { type: 'button', 'aria-expanded': ecoGraphOpen, 'aria-controls': 'eco-live-graph-panel', className: 'transition-colors w-full flex items-center justify-between px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 active:scale-[0.97]',
+            h('button', { type: 'button', 'aria-expanded': ecoGraphOpen, 'aria-controls': 'eco-live-graph-panel', className: 'transition-colors motion-reduce:transition-none w-full flex items-center justify-between px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 active:scale-[0.97]',
               onClick: function() { upd('ecoGraphOpen', !ecoGraphOpen); }
             },
               h('span', null, '\uD83D\uDCCA ' + __alloT('stem.ecosystem.live_pop_graph', 'Live Population Graph')),
@@ -13424,7 +13424,7 @@ function EcoPairMeasurement(props) {
               'Explore a logistic extension of the Lotka-Volterra predator-prey model for the ' + activeScenario.name + ' scenario. The deterministic graph uses fourth-order Runge-Kutta integration; the animated scene uses separate stochastic teaching rules.'
             ),
             callTTS && h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.read_aloud', 'Read aloud'),
-              className: 'transition-colors p-1 rounded hover:bg-slate-200 text-slate-600 active:scale-[0.97]',
+              className: 'transition-colors motion-reduce:transition-none p-1 rounded hover:bg-slate-200 text-slate-600 active:scale-[0.97]',
               onClick: function() { speakText(activeScenario.question + ' Adjust starting ' + activeScenario.prey.plural + ', starting ' + activeScenario.predator.plural + ', and interaction rates to compare model outcomes.'); },
               title: __alloT('stem.ecosystem.read_aloud', 'Read aloud')
             }, '\uD83D\uDD0A')
@@ -13437,10 +13437,10 @@ function EcoPairMeasurement(props) {
               return h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.aria_apply_pre', 'Apply ') + presetLabels[idx] + __alloT('stem.ecosystem.aria_preset_suffix', ' preset'),
                 key: name,
                 disabled: experimentControlsLocked,
-                className: 'flex-1 px-2 py-1.5 text-[0.6875rem] font-semibold rounded-lg border transition-all disabled:opacity-60 ' +
+                className: 'flex-1 px-2 py-1.5 text-[0.6875rem] font-semibold rounded-lg border transition-all motion-reduce:transition-none disabled:opacity-60 ' +
                   (presetsUsed[name]
                     ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
-                    : 'transition-colors border-slate-300 text-slate-600 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97]' + onHostInk),
+                    : 'transition-colors motion-reduce:transition-none border-slate-300 text-slate-600 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97]' + onHostInk),
                 style: { minWidth: 100 },
                 onClick: function() { applyPreset(name); }
               }, presetLabels[idx]);
@@ -13573,7 +13573,7 @@ function EcoPairMeasurement(props) {
             h('div', { role: 'group', 'aria-labelledby': 'eco-prediction-label', className: 'space-y-1' },
               h('span', { id: 'eco-prediction-label', className: 'block text-[0.6875rem] font-bold text-slate-700' }, 'My ungraded prediction for this modeled system'),
               h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-1' }, RUN_PREDICTIONS.map(function(option) {
-                return h('button', { key: option.id, type: 'button', disabled: experimentControlsLocked, 'aria-pressed': runPrediction === option.id, 'aria-label': option.label + '. ' + option.detail, className: 'min-h-14 px-2 py-1.5 rounded border text-left text-[0.6875rem] transition-colors disabled:opacity-70 ' + (runPrediction === option.id ? 'bg-cyan-700 text-white border-cyan-700' : 'bg-white text-slate-700 border-slate-500'), onClick: function() { updMulti({ runPrediction: option.id, poeStage: 'predict', predictionFeedback: '' }); } },
+                return h('button', { key: option.id, type: 'button', disabled: experimentControlsLocked, 'aria-pressed': runPrediction === option.id, 'aria-label': option.label + '. ' + option.detail, className: 'min-h-14 px-2 py-1.5 rounded border text-left text-[0.6875rem] transition-colors motion-reduce:transition-none disabled:opacity-70 ' + (runPrediction === option.id ? 'bg-cyan-700 text-white border-cyan-700' : 'bg-white text-slate-700 border-slate-500'), onClick: function() { updMulti({ runPrediction: option.id, poeStage: 'predict', predictionFeedback: '' }); } },
                   h('span', { className: 'block font-bold' }, option.label),
                   h('span', { className: 'block mt-0.5 text-[0.625rem] leading-snug opacity-90' }, option.detail)
                 );
@@ -13655,7 +13655,7 @@ function EcoPairMeasurement(props) {
             h('div', { role: 'tablist', 'aria-label': __alloT('stem.ecosystem.a11y_ecosystem_analysis_views', 'Ecosystem analysis views'), className: 'flex flex-wrap gap-1' },
               analysisViews.map(function(view, index) {
                 var selected = effectiveAnalysisView === view.id;
-                return h('button', { key: view.id, id: 'eco-analysis-tab-' + view.id, type: 'button', role: 'tab', 'aria-selected': selected, 'aria-controls': 'eco-analysis-panel-' + view.id, tabIndex: selected ? 0 : -1, onClick: function() { upd('analysisView', view.id); }, onKeyDown: function(e) { onAnalysisTabKeyDown(e, index); }, className: 'min-h-11 rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') }, view.label);
+                return h('button', { key: view.id, id: 'eco-analysis-tab-' + view.id, type: 'button', role: 'tab', 'aria-selected': selected, 'aria-controls': 'eco-analysis-panel-' + view.id, tabIndex: selected ? 0 : -1, onClick: function() { upd('analysisView', view.id); }, onKeyDown: function(e) { onAnalysisTabKeyDown(e, index); }, className: 'min-h-11 rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') }, view.label);
               })
             ),
             analysisViews.filter(function(view) { return view.id !== effectiveAnalysisView; }).map(function(view) {
@@ -13767,7 +13767,7 @@ function EcoPairMeasurement(props) {
             h('div', { className: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2', role: 'list', 'aria-label': __alloT('stem.ecosystem.a11y_jump_to_a_key_modeled_moment', 'Jump to a key modeled moment') },
               keyMomentAnalysis.moments.map(function(moment) {
                 var selectedMoment = replayCursor === moment.index;
-                return h('button', { key: moment.id, type: 'button', role: 'listitem', 'aria-pressed': selectedMoment, 'aria-label': __alloAriaFill(__alloT('stem.ecosystem.a11y_jump_to_at_modeled_step', 'Jump to {label} at modeled step {step}'), { label: moment.label, step: moment.step }), onClick: function() { upd('replayStep', moment.index); if (announceToSR) announceToSR(moment.label + ', step ' + moment.step + '. Prey ' + moment.prey + ', predators ' + moment.pred + '.'); }, className: 'min-h-[68px] rounded-lg border p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' + (selectedMoment ? 'border-amber-700 bg-amber-700 text-white' : 'border-amber-300 bg-white text-slate-700 hover:border-amber-600') },
+                return h('button', { key: moment.id, type: 'button', role: 'listitem', 'aria-pressed': selectedMoment, 'aria-label': __alloAriaFill(__alloT('stem.ecosystem.a11y_jump_to_at_modeled_step', 'Jump to {label} at modeled step {step}'), { label: moment.label, step: moment.step }), onClick: function() { upd('replayStep', moment.index); if (announceToSR) announceToSR(moment.label + ', step ' + moment.step + '. Prey ' + moment.prey + ', predators ' + moment.pred + '.'); }, className: 'min-h-[68px] rounded-lg border p-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' + (selectedMoment ? 'border-amber-700 bg-amber-700 text-white' : 'border-amber-300 bg-white text-slate-700 hover:border-amber-600') },
                   h('span', { className: 'block text-[0.6875rem] font-bold' }, moment.label),
                   h('span', { className: 'block text-[0.625rem] opacity-85' }, 'Step ' + moment.step),
                   h('span', { className: 'block text-[0.625rem] opacity-85' }, 'Prey ' + moment.prey + ' | Pred ' + moment.pred)
@@ -14027,7 +14027,7 @@ function EcoPairMeasurement(props) {
             ),
             h('div', { className: 'w-full rounded-full h-2.5 bg-purple-100/50', style: { boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)' } },
               h('div', {
-                className: 'bg-gradient-to-r from-purple-500 to-indigo-500 h-2.5 rounded-full transition-all duration-500',
+                className: 'bg-gradient-to-r from-purple-500 to-indigo-500 h-2.5 rounded-full transition-all motion-reduce:transition-none duration-500',
                 style: { width: Math.min(100, (Object.keys(completedChallenges).length / ECO_CHALLENGES.length) * 100) + '%', boxShadow: '0 0 8px rgba(139,92,246,0.4)' }
               })
             ),
@@ -14036,7 +14036,7 @@ function EcoPairMeasurement(props) {
                 var done = !!completedChallenges[ch.id];
                 return h('div', {
                   key: ch.id,
-                  className: 'p-2 rounded-lg border transition-all ' +
+                  className: 'p-2 rounded-lg border transition-all motion-reduce:transition-none ' +
                     (done ? 'border-green-400 bg-green-50' : 'border-slate-200 bg-white')
                 },
                   h('div', { className: 'flex items-center gap-1 mb-1' },
@@ -14055,7 +14055,7 @@ function EcoPairMeasurement(props) {
 
           // ── Snapshot button ──
           h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.take_snapshot', 'Take Snapshot'),
-            className: 'w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-400 text-slate-600 hover:bg-slate-100 transition-all active:scale-[0.97]' + onHostInk,
+            className: 'w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-400 text-slate-600 hover:bg-slate-100 transition-all motion-reduce:transition-none active:scale-[0.97]' + onHostInk,
             onClick: takeSnapshot
           }, '\uD83D\uDCF7 ' + __alloT('stem.ecosystem.take_snapshot', 'Take Snapshot')),
           h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.export_csv', 'Export CSV'), onClick: function() { try { var _d = (typeof d !== 'undefined' && d && d.data) ? d.data : []; if (!_d.length) return; var _csv = 'step,prey,predator\n' + _d.map(function(p,i){ return i + ',' + (p.prey||0) + ',' + (p.pred||0); }).join('\n'); var _b = new Blob([_csv], { type: 'text/csv' }); var _u = URL.createObjectURL(_b); var _a = document.createElement('a'); _a.href = _u; _a.download = 'ecosystem_' + Date.now() + '.csv'; _a.click(); setTimeout(function(){ try { URL.revokeObjectURL(_u); } catch(_e){} }, 1000); if (typeof addToast === 'function') addToast('CSV saved!', 'success'); } catch(e){} }, className: 'w-full py-1.5 mt-1 rounded-lg text-xs font-semibold border border-emerald-500 text-emerald-700', style: { cursor: 'pointer' } }, __alloT('stem.ecosystem.export_csv', 'Export CSV')),
@@ -14073,7 +14073,7 @@ function EcoPairMeasurement(props) {
                 [__alloT('stem.ecosystem.q_what_lotka_volterra', 'What is Lotka-Volterra?'), __alloT('stem.ecosystem.q_why_oscillate', 'Why do populations oscillate?'), __alloT('stem.ecosystem.q_what_carrying_capacity', 'What is carrying capacity?'), __alloT('stem.ecosystem.q_explain_food_webs', 'Explain food webs')].map(function(question) {
                   return h('button', { key: question,
                     type: 'button',
-                    className: 'transition-colors px-2 py-1 text-[0.6875rem] rounded-full border border-indigo-600 text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.97]',
+                    className: 'transition-colors motion-reduce:transition-none px-2 py-1 text-[0.6875rem] rounded-full border border-indigo-600 text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.97]',
                     onClick: function() { askAI(question); },
                     disabled: aiLoading
                   }, question);
@@ -14083,7 +14083,7 @@ function EcoPairMeasurement(props) {
               aiResponse && h('div', { className: 'bg-white rounded-lg p-2 text-xs text-slate-700 border border-indigo-100' },
                 h('p', null, aiResponse),
                 callTTS && h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.read_aloud', 'Read aloud'),
-                  className: 'transition-colors mt-1 text-[0.6875rem] text-indigo-700 hover:text-indigo-800',
+                  className: 'transition-colors motion-reduce:transition-none mt-1 text-[0.6875rem] text-indigo-700 hover:text-indigo-800',
                   onClick: function() { speakText(aiResponse); }
                 }, '\uD83D\uDD0A ' + __alloT('stem.ecosystem.read_aloud', 'Read aloud'))
               )
@@ -14146,10 +14146,10 @@ function EcoPairMeasurement(props) {
               return h('button', { key: tool.id,
                 type: 'button',
                 'aria-pressed': sandboxTool === tool.id,
-                className: 'flex-1 px-1.5 py-2 text-[0.6875rem] font-bold rounded-lg border-2 transition-all text-center ' +
+                className: 'flex-1 px-1.5 py-2 text-[0.6875rem] font-bold rounded-lg border-2 transition-all motion-reduce:transition-none text-center ' +
                   (sandboxTool === tool.id
                     ? 'border-teal-400 bg-teal-50 text-teal-700 shadow'
-                    : 'transition-colors border-slate-200 text-slate-600 hover:border-teal-600' + onHostInk),
+                    : 'transition-colors motion-reduce:transition-none border-slate-200 text-slate-600 hover:border-teal-600' + onHostInk),
                 onClick: function() {
                   upd('sandboxTool', tool.id);
                   var canvasEl = document.querySelector('canvas[data-eco-canvas]');
@@ -14177,17 +14177,17 @@ function EcoPairMeasurement(props) {
             h('span', { className: 'text-xs font-semibold text-teal-700' }, __alloT('stem.ecosystem.entities_placed', 'Entities Placed:')),
             h('span', { className: 'text-sm font-bold text-teal-700' }, sandboxPlaceCount),
             h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.sync_count', 'Sync Count'),
-              className: 'transition-colors text-[0.6875rem] text-teal-700 hover:text-teal-800 underline',
+              className: 'transition-colors motion-reduce:transition-none text-[0.6875rem] text-teal-700 hover:text-teal-800 underline',
               onClick: syncSandboxCount
             }, __alloT('stem.ecosystem.sync_count', 'Sync Count'))
           ),
 
           // ── Pause/Speed controls (shared) ──
           h('div', { className: 'flex items-center gap-3 bg-slate-100 rounded-lg px-3 py-2' },
-            h('button', { type: 'button', 'aria-pressed': simPaused, 'aria-label': simPaused ? __alloT('stem.ecosystem.resume_simulation', 'Resume simulation') : __alloT('stem.ecosystem.pause_simulation', 'Pause simulation'), className: 'px-3 py-1 text-xs font-bold rounded-lg transition-all ' +
+            h('button', { type: 'button', 'aria-pressed': simPaused, 'aria-label': simPaused ? __alloT('stem.ecosystem.resume_simulation', 'Resume simulation') : __alloT('stem.ecosystem.pause_simulation', 'Pause simulation'), className: 'px-3 py-1 text-xs font-bold rounded-lg transition-all motion-reduce:transition-none ' +
                 (simPaused
-                  ? 'transition-colors bg-teal-700 text-white hover:bg-teal-800 active:scale-[0.97]'
-                  : 'transition-colors bg-slate-300 text-slate-700 hover:bg-slate-200 active:scale-[0.97]'),
+                  ? 'transition-colors motion-reduce:transition-none bg-teal-700 text-white hover:bg-teal-800 active:scale-[0.97]'
+                  : 'transition-colors motion-reduce:transition-none bg-slate-300 text-slate-700 hover:bg-slate-200 active:scale-[0.97]'),
               onClick: function() {
                 var newPaused = !simPaused;
                 playSound('pause');
@@ -14221,7 +14221,7 @@ function EcoPairMeasurement(props) {
               eventDefs.map(function(ev) {
                 return h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.trigger_event', 'Trigger Event'),
                   key: 'sb-' + ev.id,
-                  className: 'flex-1 min-w-[55px] px-1 py-1 text-[0.6875rem] font-bold rounded-lg text-white transition-all hover:opacity-90 active:scale-95 ' + ev.color,
+                  className: 'flex-1 min-w-[55px] px-1 py-1 text-[0.6875rem] font-bold rounded-lg text-white transition-all motion-reduce:transition-none hover:opacity-90 active:scale-95 ' + ev.color,
                   onClick: function() { triggerEvent(ev.id); },
                   title: ev.label
                 }, ev.icon + ' ' + ev.label);
@@ -15335,9 +15335,9 @@ function EcoPairMeasurement(props) {
               ),
               // Log + reset
               h('div', { className: 'flex gap-2 items-center mb-3 flex-wrap' },
-                h('button', { type: 'button', onClick: logObs, className: 'transition-colors px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[0.6875rem] font-bold text-slate-700 border border-slate-500 active:scale-[0.97]' }, '📋 ' + __alloT('stem.ecosystem.log_observation', 'Log observation')),
+                h('button', { type: 'button', onClick: logObs, className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[0.6875rem] font-bold text-slate-700 border border-slate-500 active:scale-[0.97]' }, '📋 ' + __alloT('stem.ecosystem.log_observation', 'Log observation')),
                 h('button', { type: 'button', onClick: function() { setIQ({ predBirth: 50, preyLife: 50, resScarcity: 30, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); },
-                  className: 'transition-colors px-2 py-1 rounded bg-white hover:bg-slate-50 text-[0.6875rem] font-semibold text-slate-600 border border-slate-500 active:scale-[0.97]' }, '↺ ' + __alloT('stem.ecosystem.reset', 'Reset')),
+                  className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded bg-white hover:bg-slate-50 text-[0.6875rem] font-semibold text-slate-600 border border-slate-500 active:scale-[0.97]' }, '↺ ' + __alloT('stem.ecosystem.reset', 'Reset')),
                 (iq.log || []).length > 0 && h('span', { className: 'text-[0.625rem] text-slate-500 italic' }, (iq.log || []).length + __alloT('stem.ecosystem.observations_logged_suffix', ' observations logged'))
               ),
               // Log table
@@ -15368,7 +15368,7 @@ function EcoPairMeasurement(props) {
               // Opt-in
               h('div', { className: 'mb-3' },
                 !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); },
-                  className: 'transition-colors px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-[0.6875rem] font-bold text-amber-800 border border-amber-700 active:scale-[0.97]' },
+                  className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-[0.6875rem] font-bold text-amber-800 border border-amber-700 active:scale-[0.97]' },
                   '🤔 ' + __alloT('stem.ecosystem.iq_stuck_btn', 'I\'m stuck — show me questions to think about (no answers)')),
                 iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-50 border border-amber-200 text-[0.6875rem] text-slate-700 leading-relaxed' },
                   h('div', { className: 'font-bold text-amber-900 mb-1' }, __alloT('stem.ecosystem.open_questions', 'Open questions — investigate by manipulating:')),
@@ -15432,7 +15432,7 @@ function EcoPairMeasurement(props) {
             ),
             h('p', { className: 'text-sm font-semibold text-slate-800' }, currentQ.q),
             callTTS && h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.read_question', 'Read question'),
-              className: 'transition-colors text-[0.6875rem] text-slate-600 hover:text-slate-700',
+              className: 'transition-colors motion-reduce:transition-none text-[0.6875rem] text-slate-600 hover:text-slate-700',
               onClick: function() { speakText(currentQ.q); }
             }, '\uD83D\uDD0A ' + __alloT('stem.ecosystem.read_question', 'Read question')),
             h('div', { className: 'space-y-1.5' },
@@ -15440,7 +15440,7 @@ function EcoPairMeasurement(props) {
                 var isSelected = quizAnswer === idx;
                 var isCorrectChoice = idx === currentQ.answer;
                 var showResult = quizAnswer !== -1;
-                var bgClass = 'transition-colors border-slate-500 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97]';
+                var bgClass = 'transition-colors motion-reduce:transition-none border-slate-500 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97]';
                 if (showResult && isSelected && isCorrectChoice) {
                   bgClass = 'border-green-500 bg-green-50';
                 } else if (showResult && isSelected && !isCorrectChoice) {
@@ -15450,7 +15450,7 @@ function EcoPairMeasurement(props) {
                 }
                 return h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.answer_prefix', 'Answer ') + String.fromCharCode(65 + idx) + ': ' + choice,
                   key: idx,
-                  className: 'w-full text-left px-3 py-2 rounded-lg border text-xs transition-all ' + bgClass,
+                  className: 'w-full text-left px-3 py-2 rounded-lg border text-xs transition-all motion-reduce:transition-none ' + bgClass,
                   disabled: quizAnswer !== -1,
                   onClick: function() { answerQuiz(idx); }
                 },
@@ -15489,7 +15489,7 @@ function EcoPairMeasurement(props) {
                           setTimeout(function() { checkEcoChallenges(); }, 50);
                         }
                       },
-                      className: 'px-2 py-0.5 rounded bg-orange-100 hover:bg-orange-200 text-orange-800 text-[0.625rem] font-bold transition-all active:scale-[0.97]'
+                      className: 'px-2 py-0.5 rounded bg-orange-100 hover:bg-orange-200 text-orange-800 text-[0.625rem] font-bold transition-all motion-reduce:transition-none active:scale-[0.97]'
                     }, __alloT('stem.ecosystem.study_term', 'Study Term (+5 RP)'))
                   ),
                   lookedUp && h('div', { className: 'text-xs text-slate-600 mt-1 font-normal' }, ECO_VOCAB[currentQ.concept])
@@ -15497,7 +15497,7 @@ function EcoPairMeasurement(props) {
               })(),
 
               h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.next_question', 'Next Question'),
-                className: 'w-full py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition-all active:scale-[0.97]',
+                className: 'w-full py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition-all motion-reduce:transition-none active:scale-[0.97]',
                 onClick: nextQuiz
               }, __alloT('stem.ecosystem.next_question', 'Next Question') + ' ➔')
             )
@@ -15507,7 +15507,7 @@ function EcoPairMeasurement(props) {
             h('p', { className: 'text-xs font-bold text-slate-700 mb-1' }, __alloT('stem.ecosystem.quiz_progress', 'Quiz Progress')),
             h('div', { className: 'w-full h-2 bg-slate-200 rounded-full overflow-hidden' },
               h('div', {
-                className: 'h-full bg-emerald-500 rounded-full transition-all',
+                className: 'h-full bg-emerald-500 rounded-full transition-all motion-reduce:transition-none',
                 style: { width: (quizTotal > 0 ? Math.round((quizCorrect / quizTotal) * 100) : 0) + '%' }
               })
             ),
@@ -15526,7 +15526,7 @@ function EcoPairMeasurement(props) {
           ),
           h('div', { className: 'w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-2' },
             h('div', {
-              className: 'h-full bg-emerald-500 rounded-full transition-all',
+              className: 'h-full bg-emerald-500 rounded-full transition-all motion-reduce:transition-none',
               style: { width: Math.round((badgeCount / BADGES.length) * 100) + '%' }
             })
           ),
@@ -15535,7 +15535,7 @@ function EcoPairMeasurement(props) {
               var earned = !!badges[b.id];
               return h('div', {
                 key: b.id,
-                className: 'flex items-start gap-2 p-2 rounded-lg border transition-all ' +
+                className: 'flex items-start gap-2 p-2 rounded-lg border transition-all motion-reduce:transition-none ' +
                   (earned
                     ? 'border-emerald-400 bg-emerald-50'
                     : 'border-slate-200 bg-slate-50')

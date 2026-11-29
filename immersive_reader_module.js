@@ -62,8 +62,43 @@ const safeT = (t, key, fb) => {
   const r = t(key);
   return r && r !== key ? r : fb;
 };
+const _DEFAULT_READER_FONT = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
+const _readSavedReaderFont = () => {
+  try {
+    const v = localStorage.getItem("allo_immersive_font_family");
+    return v && v.trim() ? v.trim() : "";
+  } catch (_) {
+    return "";
+  }
+};
+const _resolveReaderFont = (propFont, fallback = _DEFAULT_READER_FONT) => {
+  if (typeof propFont === "string" && propFont.trim()) return propFont.trim();
+  return _readSavedReaderFont() || fallback;
+};
+const _readSavedWideText = () => {
+  try {
+    return localStorage.getItem("allo_immersive_wide_text") === "1";
+  } catch (_) {
+    return false;
+  }
+};
+const _formatRemainingTime = (remainingWords, wpm) => {
+  const words = Math.max(0, Number(remainingWords) || 0);
+  if (!words) return "";
+  const secs = Math.max(1, Math.round(words / Math.max(50, Number(wpm) || 250) * 60));
+  if (secs < 60) return `~${secs}s left`;
+  const mins = Math.floor(secs / 60);
+  const rem = secs % 60;
+  return rem ? `~${mins}m ${rem}s left` : `~${mins}m left`;
+};
 const isInteractiveShortcutTarget = (target) => !!(target && target.closest && target.closest('button, input, select, textarea, summary, a[href], [contenteditable="true"]'));
 const readerGraphemes = (text) => typeof Intl.Segmenter === "function" ? Array.from(new Intl.Segmenter(void 0, { granularity: "grapheme" }).segment(text), (part) => part.segment) : Array.from(text);
+const _RTL_LANG_RE = /^(ar|he|iw|fa|ur|ps|yi|sd|ug|ckb|dv|syc|syr)(?:[-_]|$)|arabic|hebrew|farsi|persian|urdu|pashto|yiddish|sindhi|uyghur|kurdish|dhivehi/i;
+const _RTL_SCRIPT_RE = /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/;
+const _isRtlText = (text, language) => {
+  if (language && _RTL_LANG_RE.test(String(language).trim())) return true;
+  return _RTL_SCRIPT_RE.test(String(text || ""));
+};
 const _linearizeImmersiveMath = (mathEl) => {
   if (!mathEl) return "";
   const cleanSp = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
@@ -196,6 +231,14 @@ const segmentFocusWords = (value, language) => {
   });
 };
 const isImeComposing = (e) => !!(e && (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229));
+const _ensureImmersiveReaderA11yCss = () => {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-immersive-reader-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-immersive-reader-a11y-css";
+  style.textContent = '[data-immersive-reader="true"] button,[data-immersive-reader="true"] a,[data-immersive-reader="true"] input,[data-immersive-reader="true"] select,[data-immersive-reader="true"] [role="button"]{touch-action:manipulation}[data-immersive-reader="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}[data-immersive-reader="true"][data-immersive-theme-tone="dark"] :focus-visible{outline:2px solid #facc15;outline-offset:2px}@media (forced-colors: active){[data-immersive-reader="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-immersive-reader="true"],[data-immersive-reader="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+};
 const isTopOverlayTrap = (dialogEl) => {
   if (typeof window === "undefined" || !Array.isArray(window.__alloFocusTrapStack) || window.__alloFocusTrapStack.length === 0) return true;
   const top = window.__alloFocusTrapStack[window.__alloFocusTrapStack.length - 1];
@@ -208,6 +251,7 @@ const useOverlayDialogFocus = (isOpen) => {
     if (!isOpen) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
+    _ensureImmersiveReaderA11yCss();
     restoreFocusRef.current = document.activeElement;
     const backgroundState = [];
     const seenNodes = /* @__PURE__ */ new Set();
@@ -244,7 +288,7 @@ const useOverlayDialogFocus = (isOpen) => {
       (focusable[0] || dialog).focus();
     }, 0);
     const containFocus = (e) => {
-      if (!dialog.isConnected || e.key !== "Tab" || e.defaultPrevented || isImeComposing(e)) return;
+      if (!dialog.isConnected || e.key !== "Tab" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
       if (trapStack && trapStack.length > 0 && trapStack[trapStack.length - 1] !== trap) return;
       const nearest = e.target?.closest?.("[role=dialog]");
       if (nearest && nearest !== dialog && dialog.contains(nearest)) return;
@@ -310,17 +354,120 @@ var Settings2 = _lazyIcon("Settings2");
 var Volume2 = _lazyIcon("Volume2");
 var X = _lazyIcon("X");
 var Zap = _lazyIcon("Zap");
-const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
+const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, onClose, isOpen }) => {
   const { t } = useContext(LanguageContext);
   const dialogRef = useOverlayDialogFocus(isOpen);
+  const isRtlPassage = useMemo(() => _isRtlText(text, language), [text, language]);
   const [words, setWords] = useState([]);
   const [chunkIdx, setChunkIdx] = useState(0);
-  const [chunkSize, setChunkSize] = useState(1);
+  const [chunkSize, setChunkSizeState] = useState(() => {
+    try {
+      const v = parseInt(localStorage.getItem("allo_focus_chunk_size"), 10);
+      return v >= 1 && v <= 6 ? v : 1;
+    } catch {
+      return 1;
+    }
+  });
+  const setChunkSize = useCallback((nextOrUpdater) => {
+    setChunkSizeState((prev) => {
+      const raw = typeof nextOrUpdater === "function" ? nextOrUpdater(prev) : nextOrUpdater;
+      const clamped = Math.max(1, Math.min(6, Math.round(Number(raw) || 1)));
+      try {
+        localStorage.setItem("allo_focus_chunk_size", String(clamped));
+      } catch (_) {
+      }
+      return clamped;
+    });
+  }, []);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [wpm, setWpm] = useState(300);
-  const [theme, setTheme] = useState("warm");
-  const [focusColor, setFocusColor] = useState("#dc2626");
-  const [punctPauses, setPunctPauses] = useState(true);
+  const [wpm, setWpmState] = useState(() => {
+    try {
+      const v = parseInt(localStorage.getItem("allo_focus_wpm"), 10);
+      return v >= 100 && v <= 900 ? v : 300;
+    } catch {
+      return 300;
+    }
+  });
+  const setWpm = useCallback((nextOrUpdater) => {
+    setWpmState((prev) => {
+      const raw = typeof nextOrUpdater === "function" ? nextOrUpdater(prev) : nextOrUpdater;
+      const clamped = Math.max(100, Math.min(900, Math.round(Number(raw) || 300)));
+      try {
+        localStorage.setItem("allo_focus_wpm", String(clamped));
+      } catch (_) {
+      }
+      return clamped;
+    });
+  }, []);
+  const [focusSize, setFocusSize] = useState(() => {
+    try {
+      const v = parseInt(localStorage.getItem("allo_focus_size"), 10);
+      return v >= 80 && v <= 180 ? v : 100;
+    } catch {
+      return 100;
+    }
+  });
+  const updateFocusSize = useCallback((nextOrUpdater) => {
+    setFocusSize((prev) => {
+      const raw = typeof nextOrUpdater === "function" ? nextOrUpdater(prev) : nextOrUpdater;
+      const clamped = Math.max(80, Math.min(180, Math.round(Number(raw) || 100)));
+      try {
+        localStorage.setItem("allo_focus_size", String(clamped));
+      } catch (_) {
+      }
+      return clamped;
+    });
+  }, []);
+  const [theme, setThemeState] = useState(() => {
+    try {
+      const v = localStorage.getItem("allo_focus_theme");
+      return ["warm", "dark", "sepia"].includes(v) ? v : "warm";
+    } catch {
+      return "warm";
+    }
+  });
+  const setTheme = useCallback((next) => {
+    const val = ["warm", "dark", "sepia"].includes(next) ? next : "warm";
+    setThemeState(val);
+    try {
+      localStorage.setItem("allo_focus_theme", val);
+    } catch (_) {
+    }
+  }, []);
+  const [focusColor, setFocusColorState] = useState(() => {
+    try {
+      const v = localStorage.getItem("allo_focus_color");
+      return /^#[0-9a-f]{6}$/i.test(v || "") ? v : "#dc2626";
+    } catch {
+      return "#dc2626";
+    }
+  });
+  const setFocusColor = useCallback((next) => {
+    const val = /^#[0-9a-f]{6}$/i.test(next || "") ? next : "#dc2626";
+    setFocusColorState(val);
+    try {
+      localStorage.setItem("allo_focus_color", val);
+    } catch (_) {
+    }
+  }, []);
+  const [punctPauses, setPunctPausesState] = useState(() => {
+    try {
+      const v = localStorage.getItem("allo_focus_punct");
+      return v === "0" ? false : true;
+    } catch {
+      return true;
+    }
+  });
+  const setPunctPauses = useCallback((nextOrUpdater) => {
+    setPunctPausesState((prev) => {
+      const next = typeof nextOrUpdater === "function" ? !!nextOrUpdater(prev) : !!nextOrUpdater;
+      try {
+        localStorage.setItem("allo_focus_punct", next ? "1" : "0");
+      } catch (_) {
+      }
+      return next;
+    });
+  }, []);
   const [countdown, setCountdown] = useState(0);
   const [readerAnnouncement, setReaderAnnouncement] = useState("");
   const announceTimerRef = useRef(null);
@@ -413,7 +560,8 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
     }
     const restart = chunkIdx >= chunks.length - 1;
     if (restart) setChunkIdx(0);
-    if (restart || chunkIdx === 0) setCountdown(3);
+    const prefersReduced = !!(typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if ((restart || chunkIdx === 0) && !prefersReduced) setCountdown(3);
     setIsPlaying(true);
   }, [isOpen, isPlaying, chunks.length, chunkIdx]);
   const moveChunk = useCallback((direction) => {
@@ -422,6 +570,41 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
     setCountdown(0);
     setChunkIdx((index) => Math.max(0, Math.min(chunks.length - 1, index + direction)));
   }, [isOpen, chunks.length]);
+  const jumpToChunk = useCallback((targetIdx, announcement) => {
+    if (!isOpen || !chunks.length) return;
+    setIsPlaying(false);
+    setCountdown(0);
+    setChunkIdx(Math.max(0, Math.min(chunks.length - 1, targetIdx)));
+    if (announcement) announceReaderChange(announcement);
+  }, [isOpen, chunks.length, announceReaderChange]);
+  const seekFocusProgress = useCallback((e) => {
+    if (!isOpen || !chunks.length || !e || !e.currentTarget) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    const rawRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const isRtl = typeof window !== "undefined" && window.getComputedStyle && window.getComputedStyle(e.currentTarget).direction === "rtl";
+    const ratio = isRtl ? 1 - rawRatio : rawRatio;
+    const target = Math.min(chunks.length - 1, Math.floor(ratio * chunks.length));
+    jumpToChunk(target, `Chunk ${target + 1} of ${chunks.length}`);
+  }, [isOpen, chunks.length, jumpToChunk]);
+  const handleFocusProgressKeyDown = useCallback((e) => {
+    if (!isOpen || !chunks.length) return;
+    const isRtl = isRtlPassage || typeof window !== "undefined" && window.getComputedStyle && e.currentTarget && window.getComputedStyle(e.currentTarget).direction === "rtl";
+    const fwd = isRtl ? "ArrowLeft" : "ArrowRight";
+    const back = isRtl ? "ArrowRight" : "ArrowLeft";
+    let next = null;
+    if (e.key === fwd || e.key === "ArrowDown") next = Math.min(chunks.length - 1, chunkIdx + 1);
+    else if (e.key === back || e.key === "ArrowUp") next = Math.max(0, chunkIdx - 1);
+    else if (e.key === "PageDown") next = Math.min(chunks.length - 1, chunkIdx + 5);
+    else if (e.key === "PageUp") next = Math.max(0, chunkIdx - 5);
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = chunks.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === "function") e.nativeEvent.stopPropagation();
+    jumpToChunk(next, `Chunk ${next + 1} of ${chunks.length}`);
+  }, [isOpen, chunks.length, chunkIdx, jumpToChunk, isRtlPassage]);
   useEffect(() => {
     const handler = (e) => {
       if (!isOpen || !isTopOverlayTrap(dialogRef.current)) return;
@@ -432,10 +615,22 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
         handlePlayToggle();
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
-        moveChunk(-1);
+        moveChunk(isRtlPassage ? 1 : -1);
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
-        moveChunk(1);
+        moveChunk(isRtlPassage ? -1 : 1);
+      } else if (e.code === "PageDown") {
+        e.preventDefault();
+        moveChunk(5);
+      } else if (e.code === "PageUp") {
+        e.preventDefault();
+        moveChunk(-5);
+      } else if (e.code === "Home") {
+        e.preventDefault();
+        jumpToChunk(0, "Returned to start");
+      } else if (e.code === "End") {
+        e.preventDefault();
+        jumpToChunk(chunks.length - 1, "Jumped to end");
       } else if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
@@ -459,6 +654,9 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
             announceReaderChange(`${next} words per minute`);
             return next;
           });
+        } else if (e.key === "0") {
+          updateFocusSize(100);
+          announceReaderChange("Text size 100%");
         } else if (e.key === "[") {
           setChunkSize((s) => {
             const next = Math.max(1, s - 1);
@@ -471,6 +669,9 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
             announceReaderChange(next === 1 ? "Single-word RSVP" : `${next} words per chunk`);
             return next;
           });
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          jumpToChunk(0, "Returned to start");
         } else if (e.key === "p" || e.key === "P") {
           setPunctPauses((v) => {
             const next = !v;
@@ -482,10 +683,17 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [isOpen, onClose, chunks.length, handlePlayToggle, moveChunk, announceReaderChange]);
+  }, [isOpen, onClose, chunks.length, handlePlayToggle, moveChunk, jumpToChunk, updateFocusSize, announceReaderChange, isRtlPassage]);
+  const touchSwipeRef = useRef(null);
+  const suppressStageClickRef = useRef(false);
   if (!isOpen) return null;
+  const customFocusFont = typeof fontFamily === "string" && fontFamily.trim() ? fontFamily.trim() : _readSavedReaderFont();
+  const activeFocusChunkFont = customFocusFont || _DEFAULT_READER_FONT;
+  const activeWideText = typeof wideText === "boolean" ? wideText : _readSavedWideText();
   const currentChunk = chunks[chunkIdx] || [];
   const progressPct = chunks.length > 0 ? (chunkIdx + 1) / chunks.length * 100 : 0;
+  const remainingWords = words.length > 0 ? Math.max(0, words.length - chunkIdx * Math.max(1, chunkSize)) : 0;
+  const timeLeftLabel = _formatRemainingTime(remainingWords, wpm);
   const rsvp = chunkSize === 1;
   const rsvpWord = rsvp ? currentChunk[0] || "" : "";
   const rsvpLetters = readerGraphemes(rsvpWord);
@@ -493,13 +701,13 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
   const renderBionicWord = (w, i) => {
     const letters = readerGraphemes(w);
     const boldLen = Math.max(1, Math.ceil(letters.length * 0.4));
-    return /* @__PURE__ */ React.createElement("span", { key: i }, /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 900, color: c.strong } }, letters.slice(0, boldLen).join("")), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 400, color: c.light } }, letters.slice(boldLen).join("")), i < currentChunk.length - 1 ? " " : "");
+    return /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, /* @__PURE__ */ React.createElement("span", { "data-focus-chunk-word": "" }, /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 900, color: c.strong } }, letters.slice(0, boldLen).join("")), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 400, color: c.light } }, letters.slice(boldLen).join(""))), i < currentChunk.length - 1 ? " " : "");
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "focus-reader-dialog-title", tabIndex: -1, className: "fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none", style: { backgroundColor: c.bg } }, /* @__PURE__ */ React.createElement("a", { href: "#focus-reader-stage", onClick: (e) => {
+  return /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "focus-reader-dialog-title", tabIndex: -1, "data-immersive-reader": "true", "data-immersive-theme-tone": theme === "dark" ? "dark" : "light", className: "fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none", style: { backgroundColor: c.bg } }, /* @__PURE__ */ React.createElement("a", { href: "#focus-reader-stage", onClick: (e) => {
     e.preventDefault();
     const el = document.getElementById("focus-reader-stage");
     if (el) el.focus();
-  }, className: "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs" }, safeT(t, "immersive.skip_to_reading", "Skip to reading")), /* @__PURE__ */ React.createElement("div", { className: "p-4 flex justify-between items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, "aria-label": safeT(t, "common.close", "Close"), className: "min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { color: c.strong } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 22, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col" }, /* @__PURE__ */ React.createElement("h2", { id: "focus-reader-dialog-title", className: "font-bold text-base", style: { color: c.strong } }, safeT(t, "immersive.focus_mode", "Focus Mode")), /* @__PURE__ */ React.createElement("span", { className: "text-xs", style: { color: c.light } }, chunks.length ? chunkIdx + 1 : 0, " / ", chunks.length, " \xB7 ", rsvp ? _alloW2T("immersive_reader.ui.single_word_rsvp", "single-word RSVP") : _alloW2T("immersive_reader.ui.word_chunks_bold_assist", "{v1}-word chunks \xB7 bold-assist", { v1: chunkSize })))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4 flex-wrap text-xs font-bold", style: { color: c.strong } }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.light } }, "WORDS"), /* @__PURE__ */ React.createElement("input", { "aria-label": safeT(t, "immersive.words_per_chunk_aria", "Words per chunk"), "aria-valuetext": chunkSize === 1 ? _alloW2T("immersive_reader.ui.1_word_rsvp", "1 word (RSVP)") : _alloW2T("immersive_reader.ui.words_per_chunk", "{v1} words per chunk", { v1: chunkSize }), type: "range", min: "1", max: "6", value: chunkSize, onChange: (e) => setChunkSize(parseInt(e.target.value)), className: "w-16 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-4 text-end" }, chunkSize)), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.light } }, "SPEED"), /* @__PURE__ */ React.createElement("input", { "aria-label": safeT(t, "common.speed", "Words per minute"), "aria-valuetext": _alloW2T("immersive_reader.ui.words_per_minute", "{v1} words per minute", { v1: wpm }), type: "range", min: "100", max: "900", step: "25", value: wpm, onChange: (e) => setWpm(parseInt(e.target.value)), className: "w-28 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-16 text-end", title: _alloW2T("immersive_reader.ui.presentation_pace_not_a_fluency_score", "Presentation pace, not a fluency score. Word boundaries vary by language.") }, wpm, " ", _alloW2T("immersive_reader.ui.wpm", "wpm"))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.light } }, "THEME"), /* @__PURE__ */ React.createElement("select", { "aria-label": _alloW2T("immersive_reader.ui.theme", "Theme"), value: theme, onChange: (e) => setTheme(e.target.value), className: "min-h-11 text-xs rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { borderColor: c.light, background: c.bg, color: c.strong } }, /* @__PURE__ */ React.createElement("option", { value: "warm" }, _alloW2T("immersive_reader.ui.warm", "\u2600 Warm")), /* @__PURE__ */ React.createElement("option", { value: "dark" }, _alloW2T("immersive_reader.ui.dark", "\u{1F319} Dark")), /* @__PURE__ */ React.createElement("option", { value: "sepia" }, _alloW2T("immersive_reader.ui.sepia", "\u{1F4DC} Sepia")))), /* @__PURE__ */ React.createElement(
+  }, className: "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs" }, safeT(t, "immersive.skip_to_reading", "Skip to reading")), /* @__PURE__ */ React.createElement("div", { className: "p-4 flex justify-between items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, "aria-label": safeT(t, "common.close", "Close"), className: "min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { color: c.strong } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 22, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col" }, /* @__PURE__ */ React.createElement("h2", { id: "focus-reader-dialog-title", className: "font-bold text-base", style: { color: c.strong } }, safeT(t, "immersive.focus_mode", "Focus Mode")), /* @__PURE__ */ React.createElement("span", { className: "text-xs", style: { color: c.light } }, chunks.length ? chunkIdx + 1 : 0, " / ", chunks.length, " \xB7 ", rsvp ? _alloW2T("immersive_reader.ui.single_word_rsvp", "single-word RSVP") : _alloW2T("immersive_reader.ui.word_chunks_bold_assist", "{v1}-word chunks \xB7 bold-assist", { v1: chunkSize }), timeLeftLabel ? /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 ", /* @__PURE__ */ React.createElement("span", { "data-focus-time-left": "" }, timeLeftLabel)) : null))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4 flex-wrap text-xs font-bold", style: { color: c.strong } }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.light } }, "WORDS"), /* @__PURE__ */ React.createElement("input", { "aria-label": safeT(t, "immersive.words_per_chunk_aria", "Words per chunk"), "aria-valuetext": chunkSize === 1 ? _alloW2T("immersive_reader.ui.1_word_rsvp", "1 word (RSVP)") : _alloW2T("immersive_reader.ui.words_per_chunk", "{v1} words per chunk", { v1: chunkSize }), type: "range", min: "1", max: "6", value: chunkSize, onChange: (e) => setChunkSize(parseInt(e.target.value)), className: "w-16 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-4 text-end" }, chunkSize)), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.light } }, "SPEED"), /* @__PURE__ */ React.createElement("input", { "aria-label": safeT(t, "common.speed", "Words per minute"), "aria-valuetext": _alloW2T("immersive_reader.ui.words_per_minute", "{v1} words per minute", { v1: wpm }), type: "range", min: "100", max: "900", step: "25", value: wpm, onChange: (e) => setWpm(parseInt(e.target.value)), className: "w-28 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-16 text-end", title: _alloW2T("immersive_reader.ui.presentation_pace_not_a_fluency_score", "Presentation pace, not a fluency score. Word boundaries vary by language.") }, wpm, " ", _alloW2T("immersive_reader.ui.wpm", "wpm"))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.light } }, _alloW2T("immersive_reader.ui.size", "SIZE")), /* @__PURE__ */ React.createElement("input", { "data-focus-size-control": "", "aria-label": safeT(t, "immersive.focus_size_aria", "Text size"), "aria-valuetext": `${focusSize}%`, type: "range", min: "80", max: "180", step: "10", value: focusSize, onChange: (e) => updateFocusSize(parseInt(e.target.value, 10)), className: "w-20 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-11 text-end", "data-focus-size-out": "" }, focusSize, "%")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.light } }, "THEME"), /* @__PURE__ */ React.createElement("select", { "aria-label": _alloW2T("immersive_reader.ui.theme", "Theme"), value: theme, onChange: (e) => setTheme(e.target.value), className: "min-h-11 text-xs rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { borderColor: c.light, background: c.bg, color: c.strong } }, /* @__PURE__ */ React.createElement("option", { value: "warm" }, _alloW2T("immersive_reader.ui.warm", "\u2600 Warm")), /* @__PURE__ */ React.createElement("option", { value: "dark" }, _alloW2T("immersive_reader.ui.dark", "\u{1F319} Dark")), /* @__PURE__ */ React.createElement("option", { value: "sepia" }, _alloW2T("immersive_reader.ui.sepia", "\u{1F4DC} Sepia")))), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -529,14 +737,36 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
       style: { backgroundColor: opt.value, borderColor: focusColor === opt.value ? c.strong : "transparent" },
       title: opt.name
     }
-  )))))), /* @__PURE__ */ React.createElement("div", { "data-focus-reader-status": true, role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, readerAnnouncement), /* @__PURE__ */ React.createElement("div", { id: "focus-reader-stage", className: "flex-1 min-h-64 flex flex-col items-center justify-center cursor-pointer select-none px-4 md:px-8 relative overflow-hidden", onClick: handlePlayToggle, role: "button", "aria-pressed": isPlaying, "aria-disabled": !chunks.length, tabIndex: 0, onKeyDown: (e) => {
+  )))))), /* @__PURE__ */ React.createElement("div", { "data-focus-reader-status": true, role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, readerAnnouncement), /* @__PURE__ */ React.createElement("div", { id: "focus-reader-stage", dir: isRtlPassage ? "rtl" : "auto", className: "flex-1 min-h-64 flex flex-col items-center justify-center cursor-pointer select-none px-4 md:px-8 relative overflow-hidden", onClick: () => {
+    if (suppressStageClickRef.current) {
+      suppressStageClickRef.current = false;
+      return;
+    }
+    handlePlayToggle();
+  }, onTouchStart: (e) => {
+    const pt = e.touches && e.touches[0];
+    if (pt) touchSwipeRef.current = { x: pt.clientX, y: pt.clientY };
+  }, onTouchEnd: (e) => {
+    const start = touchSwipeRef.current;
+    touchSwipeRef.current = null;
+    const pt = e.changedTouches && e.changedTouches[0];
+    if (!start || !pt) return;
+    const dx = pt.clientX - start.x, dy = pt.clientY - start.y;
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      suppressStageClickRef.current = true;
+      setTimeout(() => {
+        suppressStageClickRef.current = false;
+      }, 350);
+      moveChunk((dx < 0 ? 1 : -1) * (isRtlPassage ? -1 : 1));
+    }
+  }, role: "button", "aria-pressed": isPlaying, "aria-disabled": !chunks.length, tabIndex: 0, onKeyDown: (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       handlePlayToggle();
     } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
-      moveChunk(e.key === "ArrowLeft" ? -1 : 1);
+      moveChunk((e.key === "ArrowLeft" ? -1 : 1) * (isRtlPassage ? -1 : 1));
     }
   }, "aria-label": safeT(t, "immersive.toggle_play_aria", "Play or pause reading") }, countdown > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex items-center justify-center pointer-events-none", "aria-live": "polite", "aria-atomic": "true" }, /* @__PURE__ */ React.createElement(
     "div",
@@ -546,7 +776,7 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
       style: { fontSize: "clamp(8rem, 20vw, 16rem)", fontWeight: 900, color: c.accent, textShadow: `0 0 40px ${c.accent}44`, fontFamily: 'Georgia, "Iowan Old Style", serif' }
     },
     countdown
-  )), !chunks.length ? /* @__PURE__ */ React.createElement("p", { role: "status", style: { color: c.strong } }, safeT(t, "immersive.no_text", "No text to read. Close the reader and choose a passage.")) : rsvp ? /* @__PURE__ */ React.createElement("div", { className: "relative max-w-full font-mono font-bold", style: { color: c.strong, fontSize: "clamp(1rem, " + Math.min(12, 130 / Math.max(1, rsvpLetters.length)) + "vw, 8rem)" } }, /* @__PURE__ */ React.createElement("div", { "data-focus-word": true, className: rsvpLetters.length > 28 ? "break-all text-center" : "flex items-baseline" }, /* @__PURE__ */ React.createElement("span", null, rsvpLetters.slice(0, centerIdx).join("")), /* @__PURE__ */ React.createElement("span", { style: { color: focusColor } }, rsvpLetters[centerIdx]), /* @__PURE__ */ React.createElement("span", null, rsvpLetters.slice(centerIdx + 1).join(""))), /* @__PURE__ */ React.createElement("div", { className: "absolute top-0 bottom-0 left-1/2 w-0.5 -translate-x-1/2 -z-10 h-full", style: { backgroundColor: c.light + "33" } }), /* @__PURE__ */ React.createElement("div", { className: "absolute left-0 right-0 top-1/2 h-0.5 -translate-y-1/2 -z-10 w-full", style: { backgroundColor: c.light + "33" } })) : /* @__PURE__ */ React.createElement("div", { className: "max-w-full text-center break-words", style: { fontSize: "clamp(2.5rem, 8vw, 6rem)", lineHeight: 1.15, fontFamily: 'Georgia, "Iowan Old Style", "Times New Roman", serif' } }, currentChunk.map((w, i) => renderBionicWord(w, i))), /* @__PURE__ */ React.createElement("div", { className: "mt-10 text-sm flex items-center gap-2 flex-wrap justify-center max-w-3xl", style: { color: c.light } }, isPlaying ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Pause, { size: 16, "aria-hidden": "true" }), " ", safeT(t, "immersive.focus_reader_hint_playing", "Tap to pause \xB7 \u2190 \u2192 navigate \xB7 +/\u2212 speed \xB7 [ ] chunk size \xB7 P pause-style")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Play, { size: 16, "aria-hidden": "true" }), " ", safeT(t, "immersive.focus_reader_hint_paused", "Tap or Space to play \xB7 \u2190 \u2192 navigate \xB7 +/\u2212 speed \xB7 [ ] chunk size \xB7 P pause-style \xB7 Esc closes")))), /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 flex-wrap items-center justify-center gap-3 px-4 py-3" }, /* @__PURE__ */ React.createElement(
+  )), !chunks.length ? /* @__PURE__ */ React.createElement("p", { role: "status", style: { color: c.strong } }, safeT(t, "immersive.no_text", "No text to read. Close the reader and choose a passage.")) : rsvp ? /* @__PURE__ */ React.createElement("div", { className: "relative max-w-full font-mono font-bold", style: { color: c.strong, fontFamily: customFocusFont || void 0, "--allo-focus-scale": String(focusSize / 100), fontSize: `clamp(${(1 * focusSize / 100).toFixed(2)}rem, ${(Math.min(12, 130 / Math.max(1, rsvpLetters.length)) * focusSize / 100).toFixed(2)}vw, ${(8 * focusSize / 100).toFixed(2)}rem)` } }, /* @__PURE__ */ React.createElement("div", { "data-focus-word": true, className: rsvpLetters.length > 28 ? "break-all text-center" : "flex items-baseline" }, /* @__PURE__ */ React.createElement("span", { style: { whiteSpace: "pre" } }, rsvpLetters.slice(0, centerIdx).join("")), /* @__PURE__ */ React.createElement("span", { style: { color: focusColor, whiteSpace: "pre" } }, rsvpLetters[centerIdx]), /* @__PURE__ */ React.createElement("span", { style: { whiteSpace: "pre" } }, rsvpLetters.slice(centerIdx + 1).join(""))), /* @__PURE__ */ React.createElement("div", { className: "absolute top-0 bottom-0 left-1/2 w-0.5 -translate-x-1/2 -z-10 h-full", style: { backgroundColor: c.light + "33" } }), /* @__PURE__ */ React.createElement("div", { className: "absolute left-0 right-0 top-1/2 h-0.5 -translate-y-1/2 -z-10 w-full", style: { backgroundColor: c.light + "33" } })) : /* @__PURE__ */ React.createElement("div", { "data-focus-chunk": "", "data-wide-text": activeWideText ? "1" : "0", className: "max-w-full text-center break-words", style: { "--allo-focus-scale": String(focusSize / 100), fontSize: `clamp(${(2.5 * focusSize / 100).toFixed(2)}rem, ${(8 * focusSize / 100).toFixed(2)}vw, ${(6 * focusSize / 100).toFixed(2)}rem)`, lineHeight: activeWideText ? 1.5 : 1.25, letterSpacing: activeWideText ? "0.08em" : void 0, wordSpacing: activeWideText ? "0.28em" : "0.16em", fontFamily: activeFocusChunkFont } }, currentChunk.map((w, i) => renderBionicWord(w, i))), /* @__PURE__ */ React.createElement("div", { className: "mt-10 text-sm flex items-center gap-2 flex-wrap justify-center max-w-3xl", style: { color: c.light } }, isPlaying ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Pause, { size: 16, "aria-hidden": "true" }), " ", safeT(t, "immersive.focus_reader_hint_playing", "Tap to pause \xB7 \u2190 \u2192 navigate \xB7 +/\u2212 speed \xB7 [ ] chunk size \xB7 P pause-style")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Play, { size: 16, "aria-hidden": "true" }), " ", safeT(t, "immersive.focus_reader_hint_paused", "Tap or Space to play \xB7 \u2190 \u2192 navigate \xB7 +/\u2212 speed \xB7 [ ] chunk size \xB7 P pause-style \xB7 Esc closes")))), /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 flex-wrap items-center justify-center gap-3 px-4 py-3" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -599,7 +829,7 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u21BA"),
     " ",
     safeT(t, "common.restart", "Restart")
-  )), /* @__PURE__ */ React.createElement("div", { className: "h-2 w-full shrink-0", role: "progressbar", "aria-label": safeT(t, "a11y.reading_progress", "Reading progress"), "aria-valuenow": Math.round(progressPct), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": _alloW2T("immersive_reader.ui.chunk_of", "Chunk {v1} of {v2} ({v3}%)", { v1: chunks.length ? chunkIdx + 1 : 0, v2: chunks.length, v3: Math.round(progressPct) }), style: { background: c.light + "33" } }, /* @__PURE__ */ React.createElement("div", { className: "h-full transition-all duration-200 motion-reduce:transition-none", style: { width: `${progressPct}%`, backgroundColor: c.accent } })));
+  )), /* @__PURE__ */ React.createElement("div", { tabIndex: 0, className: "h-3 w-full shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400", onClick: seekFocusProgress, onKeyDown: handleFocusProgressKeyDown, title: safeT(t, "immersive.click_to_seek", "Click or use arrow keys to jump to any spot"), role: "progressbar", "aria-label": safeT(t, "a11y.reading_progress", "Reading progress"), "aria-valuenow": Math.round(progressPct), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": _alloW2T("immersive_reader.ui.chunk_of", "Chunk {v1} of {v2} ({v3}%)", { v1: chunks.length ? chunkIdx + 1 : 0, v2: chunks.length, v3: Math.round(progressPct) }), style: { background: c.light + "33" } }, /* @__PURE__ */ React.createElement("div", { className: "h-full transition-all duration-200 motion-reduce:transition-none", style: { width: `${progressPct}%`, backgroundColor: c.accent } })));
 });
 const ImmersiveToggleButton = React.memo(({ active, onClick, settingKey, toggleSetting, title, children, activeColor = "bg-indigo-600 text-white", ...props }) => /* @__PURE__ */ React.createElement(
   "button",
@@ -620,7 +850,7 @@ function _irAiUsable(kind, fn) {
   }
   return typeof fn === "function" && !fn._alloQrBlocked && !(typeof window !== "undefined" && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
 }
-const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackRate, setPlaybackRate, lineHeight, setLineHeight, letterSpacing, setLetterSpacing, isSpeedReaderActive, onToggleSpeedReader, isChunkReaderActive, onToggleChunkReader, chunkReaderIdx, setChunkReaderIdx, chunkReaderAutoPlay, setChunkReaderAutoPlay, chunkReaderSpeed, setChunkReaderSpeed, totalSentences, interactionMode, setInteractionMode, isBionicReaderActive, onToggleBionicReader, isCrawlReaderActive, onToggleCrawlReader, isKaraokeOverlayActive, onToggleKaraokeOverlay, chunkReaderReadAlong, onToggleChunkReaderReadAlong, chunkReaderMood, setChunkReaderMood, onGeneratePOS, isGeneratingPOS, posReady, posOnDevice, onGenerateSyllables, isGeneratingSyllables, syllablesReady, syllablesOnDevice, isFocusReaderActive, onToggleFocusReader }) => {
+const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackRate, setPlaybackRate, lineHeight, setLineHeight, letterSpacing, setLetterSpacing, isSpeedReaderActive, onToggleSpeedReader, isChunkReaderActive, onToggleChunkReader, chunkReaderIdx, setChunkReaderIdx, chunkReaderAutoPlay, setChunkReaderAutoPlay, chunkReaderSpeed, setChunkReaderSpeed, totalSentences, interactionMode, setInteractionMode, isBionicReaderActive, onToggleBionicReader, isCrawlReaderActive, onToggleCrawlReader, isKaraokeOverlayActive, onToggleKaraokeOverlay, chunkReaderReadAlong, onToggleChunkReaderReadAlong, chunkReaderMood, setChunkReaderMood, onGeneratePOS, isGeneratingPOS, posReady, posOnDevice, onGenerateSyllables, isGeneratingSyllables, syllablesReady, syllablesOnDevice, isFocusReaderActive, onToggleFocusReader, picturesOnTap, onTogglePicturesOnTap }) => {
   const focusReaderActive = typeof isFocusReaderActive === "boolean" ? isFocusReaderActive : !!isSpeedReaderActive || !!isBionicReaderActive;
   const toggleFocusReader = onToggleFocusReader || onToggleSpeedReader || onToggleBionicReader;
   const { t } = useContext(LanguageContext);
@@ -634,7 +864,16 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
     "rose": { bgColor: "#fce4ec", fontColor: "#880e4f" }
   };
   const [settingsExpanded, setSettingsExpanded] = useState(true);
-  const toggleSetting = useCallback((key) => setSettings((prev) => ({ ...prev, [key]: !prev[key] })), [setSettings]);
+  const toggleSetting = useCallback((key) => setSettings((prev) => {
+    const nextVal = !prev[key];
+    if (key === "wideText") {
+      try {
+        localStorage.setItem("allo_immersive_wide_text", nextVal ? "1" : "0");
+      } catch (_) {
+      }
+    }
+    return { ...prev, [key]: nextVal };
+  }), [setSettings]);
   const _irAiOk = _irAiUsable("text", typeof window !== "undefined" ? window.callGemini : null);
   const posAvailable = !!posReady || !!posOnDevice || _irAiOk;
   const syllablesAvailable = !!syllablesReady || !!syllablesOnDevice || !!posReady || _irAiOk;
@@ -814,6 +1053,17 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
     /* @__PURE__ */ React.createElement(Ear, { size: 12, "aria-hidden": "true" }),
     " ",
     safeT(t, "immersive.sounds", "Sounds")
+  ), typeof onTogglePicturesOnTap === "function" && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-pictures-on-tap-toggle": true,
+      onClick: onTogglePicturesOnTap,
+      "aria-pressed": !!picturesOnTap,
+      title: safeT(t, "immersive.pictures_on_tap_title", "Show an offline picture when you tap a word (no AI)"),
+      className: `min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none ${picturesOnTap ? "bg-sky-700 text-white shadow-sm" : "text-slate-600 hover:text-slate-800"}`
+    },
+    safeT(t, "immersive.pictures_on_tap", "Pictures on tap")
   ))), isChunkReaderActive && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "h-4 w-px bg-slate-300 shrink-0" }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 min-w-0" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": safeT(t, "common.previous", "Previous"), onClick: () => setChunkReaderIdx(Math.max(0, chunkReaderIdx - 1)), disabled: chunkReaderIdx <= 0, className: "min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30 transition-all motion-reduce:transition-none", title: safeT(t, "common.previous", "Previous") + (" " + _alloW2T("immersive_reader.ui.home", "(\u2190 / Home)")) }, /* @__PURE__ */ React.createElement(ChevronLeft, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 tabular-nums min-w-[3rem] text-center" }, totalSentences > 0 ? chunkReaderIdx + 1 : 0, " / ", totalSentences), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": safeT(t, "common.next", "Next"), onClick: () => setChunkReaderIdx(Math.min(totalSentences - 1, chunkReaderIdx + 1)), disabled: chunkReaderIdx >= totalSentences - 1, className: "min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30 transition-all motion-reduce:transition-none", title: safeT(t, "common.next", "Next") + (" " + _alloW2T("immersive_reader.ui.end", "(\u2192 / End)")) }, /* @__PURE__ */ React.createElement(ChevronRight, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "h-4 w-px bg-slate-200" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setChunkReaderAutoPlay(!chunkReaderAutoPlay), "aria-pressed": !!chunkReaderAutoPlay, "aria-label": chunkReaderAutoPlay ? safeT(t, "common.pause", "Pause") : safeT(t, "common.auto_play", "Auto play"), className: `min-h-11 min-w-11 px-2 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none ${chunkReaderAutoPlay ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`, title: (chunkReaderAutoPlay ? safeT(t, "common.pause", "Pause") : safeT(t, "common.auto_play", "Auto")) + (" " + _alloW2T("immersive_reader.ui.space_esc_exits_enter_skips_typewriter", "(Space) \xB7 Esc exits \xB7 Enter skips typewriter reveal")) }, chunkReaderAutoPlay ? /* @__PURE__ */ React.createElement(Pause, { size: 12, className: "inline" }) : /* @__PURE__ */ React.createElement(Play, { size: 12, className: "inline" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, "1s"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "1000", max: "8000", step: "500", value: chunkReaderSpeed, "aria-valuetext": _alloW2T("immersive_reader.ui.seconds_per_sentence", "{v1} seconds per sentence", { v1: (chunkReaderSpeed / 1e3).toFixed(1) }), onChange: (e) => setChunkReaderSpeed(parseInt(e.target.value)), disabled: !!chunkReaderReadAlong, className: `w-14 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${chunkReaderReadAlong ? "opacity-30" : ""}`, title: chunkReaderReadAlong ? _alloW2T("immersive_reader.ui.disabled_while_read_along_is_on", "Disabled while Read Along is on \u2014 audio length drives the pace") : `${(chunkReaderSpeed / 1e3).toFixed(1)}s`, "aria-label": safeT(t, "immersive.speed", "Chunk speed") }), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 tabular-nums" }, (chunkReaderSpeed / 1e3).toFixed(1), "s")), onToggleChunkReaderReadAlong && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "h-4 w-px bg-slate-200" }), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -833,7 +1083,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
       "aria-label": safeT(t, "immersive.chunk_mood", "Chunk Read animation mood"),
       value: chunkReaderMood || "highlight",
       onChange: (e) => setChunkReaderMood(e.target.value),
-      title: t("immersive.chunk_mood_tooltip") || "Animation mood for active chunk \xB7 Enter skips typewriter reveal",
+      title: safeT(t, "immersive.chunk_mood_tooltip", "Animation mood for active chunk \xB7 Enter skips typewriter reveal"),
       className: "min-h-11 text-xs font-bold rounded-full px-3 py-1 border border-slate-300 bg-slate-100 text-slate-700 cursor-pointer hover:bg-slate-200",
       "data-help-key": "immersive_chunk_mood"
     },
@@ -894,17 +1144,24 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
     {
       "aria-label": safeT(t, "immersive.font_family", "Font family"),
       value: settings.fontFamily || "",
-      onChange: (e) => setSettings((prev) => ({ ...prev, fontFamily: e.target.value })),
+      onChange: (e) => {
+        const nextFont = e.target.value;
+        try {
+          localStorage.setItem("allo_immersive_font_family", nextFont || "");
+        } catch (_) {
+        }
+        setSettings((prev) => ({ ...prev, fontFamily: nextFont }));
+      },
       className: "min-h-11 text-xs bg-slate-100 border border-slate-400 rounded-full px-3 py-1 cursor-pointer hover:bg-slate-200 transition-all motion-reduce:transition-none font-medium text-slate-700",
       "data-help-key": "immersive_font_family"
     },
     /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2T("immersive_reader.ui.default", "Default")),
-    /* @__PURE__ */ React.createElement("option", { value: "'Lexend', system-ui, sans-serif" }, t("immersive.font_lexend") || "Lexend (readable)"),
+    /* @__PURE__ */ React.createElement("option", { value: "'Lexend', system-ui, sans-serif" }, safeT(t, "immersive.font_lexend", "Lexend (readable)")),
     /* @__PURE__ */ React.createElement("option", { value: "'OpenDyslexic', 'Atkinson Hyperlegible', sans-serif" }, _alloW2T("immersive_reader.ui.opendyslexic", "OpenDyslexic")),
-    /* @__PURE__ */ React.createElement("option", { value: "'Atkinson Hyperlegible', system-ui, sans-serif" }, t("immersive.font_atkinson") || "Atkinson Hyperlegible"),
-    /* @__PURE__ */ React.createElement("option", { value: "Georgia, 'Iowan Old Style', serif" }, t("immersive.font_serif_georgia") || "Serif (Georgia)"),
-    /* @__PURE__ */ React.createElement("option", { value: "'Inter', system-ui, sans-serif" }, t("immersive.font_sans_inter") || "Sans (Inter)"),
-    /* @__PURE__ */ React.createElement("option", { value: "'Comic Sans MS', 'Comic Neue', cursive" }, t("immersive.font_comic_sans") || "Comic Sans"),
+    /* @__PURE__ */ React.createElement("option", { value: "'Atkinson Hyperlegible', system-ui, sans-serif" }, safeT(t, "immersive.font_atkinson", "Atkinson Hyperlegible")),
+    /* @__PURE__ */ React.createElement("option", { value: "Georgia, 'Iowan Old Style', serif" }, safeT(t, "immersive.font_serif_georgia", "Serif (Georgia)")),
+    /* @__PURE__ */ React.createElement("option", { value: "'Inter', system-ui, sans-serif" }, safeT(t, "immersive.font_sans_inter", "Sans (Inter)")),
+    /* @__PURE__ */ React.createElement("option", { value: "'Comic Sans MS', 'Comic Neue', cursive" }, safeT(t, "immersive.font_comic_sans", "Comic Sans")),
     /* @__PURE__ */ React.createElement("option", { value: "ui-monospace, 'SF Mono', Consolas, monospace" }, _alloW2T("immersive_reader.ui.monospace", "Monospace"))
   )), /* @__PURE__ */ React.createElement("div", { className: "h-4 w-px bg-slate-300 shrink-0" }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 min-w-0 relative" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600" }, safeT(t, "immersive.colors", "Colors")), /* @__PURE__ */ React.createElement(
     "select",
@@ -926,7 +1183,25 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
     /* @__PURE__ */ React.createElement("option", { value: "blue-wash" }, _alloW2T("immersive_reader.ui.blue_wash", "\u{1F4A7} Blue Wash")),
     /* @__PURE__ */ React.createElement("option", { value: "green-tint" }, _alloW2T("immersive_reader.ui.green_tint", "\u{1F33F} Green Tint")),
     /* @__PURE__ */ React.createElement("option", { value: "rose" }, _alloW2T("immersive_reader.ui.rose", "\u{1F338} Rose"))
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs text-slate-600" }, safeT(t, "immersive.bg", "Bg")), /* @__PURE__ */ React.createElement("input", { type: "color", value: settings.bgColor || "#fdfbf7", onChange: (e) => setSettings((prev) => ({ ...prev, bgColor: e.target.value })), className: "w-6 h-6 rounded-full border border-slate-400 cursor-pointer p-0 appearance-none", style: { backgroundColor: settings.bgColor }, "aria-label": safeT(t, "immersive.bg_color", "Background color") }), /* @__PURE__ */ React.createElement("label", { className: "text-xs text-slate-600" }, safeT(t, "immersive.text", "Text")), /* @__PURE__ */ React.createElement("input", { type: "color", value: settings.fontColor || "#1e293b", onChange: (e) => setSettings((prev) => ({ ...prev, fontColor: e.target.value })), className: "w-6 h-6 rounded-full border border-slate-400 cursor-pointer p-0 appearance-none", style: { backgroundColor: settings.fontColor }, "aria-label": safeT(t, "immersive.text_color", "Text color") })))));
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1 text-xs text-slate-600 cursor-pointer" }, /* @__PURE__ */ React.createElement("span", null, safeT(t, "immersive.bg", "Bg")), /* @__PURE__ */ React.createElement("input", { type: "color", value: settings.bgColor || "#fdfbf7", onChange: (e) => setSettings((prev) => ({ ...prev, bgColor: e.target.value })), className: "w-6 h-6 rounded-full border border-slate-400 cursor-pointer p-0 appearance-none", style: { backgroundColor: settings.bgColor }, "aria-label": safeT(t, "immersive.bg_color", "Background color") })), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1 text-xs text-slate-600 cursor-pointer" }, /* @__PURE__ */ React.createElement("span", null, safeT(t, "immersive.text", "Text")), /* @__PURE__ */ React.createElement("input", { type: "color", value: settings.fontColor || "#1e293b", onChange: (e) => setSettings((prev) => ({ ...prev, fontColor: e.target.value })), className: "w-6 h-6 rounded-full border border-slate-400 cursor-pointer p-0 appearance-none", style: { backgroundColor: settings.fontColor }, "aria-label": safeT(t, "immersive.text_color", "Text color") })))), /* @__PURE__ */ React.createElement("div", { className: "h-4 w-px bg-slate-300 shrink-0" }), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-immersive-reset-style": "",
+      onClick: () => {
+        try {
+          localStorage.removeItem("allo_immersive_font_family");
+          localStorage.removeItem("allo_immersive_wide_text");
+        } catch (_) {
+        }
+        setSettings((prev) => ({ ...prev, textSize: 18, wideText: false, lineFocus: false, fontFamily: "", bgColor: "#fdfbf7", fontColor: "#1e293b" }));
+      },
+      title: safeT(t, "immersive.reset_style_title", "Reset text size, spacing, font, and colors to defaults"),
+      className: "min-h-11 px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+    },
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u21BA "),
+    safeT(t, "immersive.reset_style", "Reset style")
+  )));
 });
 function writeCrawlPreference(key, value) {
   try {
@@ -959,9 +1234,10 @@ function useImmersiveTimeouts() {
   useEffect(() => clear, [clear]);
   return useMemo(() => ({ schedule, cancel, clear }), [schedule, cancel, clear]);
 }
-const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
+const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideText, onClose, isOpen }) => {
   const { t } = useContext(LanguageContext);
   const dialogRef = useOverlayDialogFocus(isOpen);
+  const isRtlPassage = useMemo(() => _isRtlText(text, language), [text, language]);
   const paragraphs = useMemo(() => isOpen ? _cleanImmersiveSourceText(text, true).split(/\n{2,}/).map((s) => s.trim()).filter(Boolean) : [], [isOpen, text]);
   const [speedPxPerSec, setSpeedPxPerSec] = useState(() => {
     try {
@@ -974,6 +1250,47 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
   useEffect(() => {
     writeCrawlPreference("allo_crawl_speed", String(speedPxPerSec));
   }, [speedPxPerSec]);
+  const [crawlSize, setCrawlSize] = useState(() => {
+    try {
+      const v = parseInt(localStorage.getItem("allo_crawl_size"), 10);
+      return v >= 80 && v <= 180 ? v : 100;
+    } catch {
+      return 100;
+    }
+  });
+  const updateCrawlSize = useCallback((nextOrUpdater) => {
+    setCrawlSize((prev) => {
+      const raw = typeof nextOrUpdater === "function" ? nextOrUpdater(prev) : nextOrUpdater;
+      const clamped = Math.max(80, Math.min(180, Math.round(Number(raw) || 100)));
+      writeCrawlPreference("allo_crawl_size", String(clamped));
+      return clamped;
+    });
+  }, []);
+  const [flatMode, setFlatMode] = useState(() => {
+    try {
+      return localStorage.getItem("allo_crawl_flat") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [crawlAnnouncement, setCrawlAnnouncement] = useState("");
+  const crawlAnnounceTimerRef = useRef(null);
+  const announceCrawl = useCallback((msg) => {
+    setCrawlAnnouncement(msg);
+    if (crawlAnnounceTimerRef.current) clearTimeout(crawlAnnounceTimerRef.current);
+    crawlAnnounceTimerRef.current = setTimeout(() => setCrawlAnnouncement(""), 2e3);
+  }, []);
+  useEffect(() => () => {
+    if (crawlAnnounceTimerRef.current) clearTimeout(crawlAnnounceTimerRef.current);
+  }, []);
+  const toggleFlatMode = useCallback(() => {
+    setFlatMode((prev) => {
+      const next = !prev;
+      writeCrawlPreference("allo_crawl_flat", next ? "1" : "0");
+      announceCrawl(next ? "Flat teleprompter view" : "3D tilted crawl");
+      return next;
+    });
+  }, [announceCrawl]);
   const [isPlaying, setIsPlaying] = useState(() => isOpen && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const [translateY, setTranslateY] = useState(0);
   const [palette, setPalette] = useState(() => {
@@ -1025,6 +1342,57 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
       setIsPlaying(true);
     } else setIsPlaying((pl) => !pl);
   }, [finished, resetCrawl]);
+  const nudgeCrawl = useCallback((deltaPx) => {
+    const vh = viewportRef.current ? viewportRef.current.clientHeight : 600;
+    const th = textRef.current ? textRef.current.clientHeight : 0;
+    const limit = th > 0 ? th + vh : 1e5;
+    const nextY = Math.max(-limit, Math.min(0, translateYRef.current + deltaPx));
+    translateYRef.current = nextY;
+    setTranslateY(nextY);
+    if (nextY > -limit) setFinished(false);
+    if (th > 0) setProgressPct(Math.max(0, Math.min(100, -nextY / limit * 100)));
+  }, []);
+  const seekCrawlRatio = useCallback((ratio) => {
+    const clamped = Math.max(0, Math.min(1, ratio));
+    const vh = viewportRef.current ? viewportRef.current.clientHeight : 600;
+    const th = textRef.current ? textRef.current.clientHeight : 400;
+    const limit = Math.max(1, th + vh);
+    const nextY = -clamped * limit;
+    translateYRef.current = nextY;
+    setTranslateY(nextY);
+    setFinished(clamped >= 0.999);
+    setProgressPct(clamped * 100);
+    announceCrawl(`${Math.round(clamped * 100)}% complete`);
+  }, [announceCrawl]);
+  const seekCrawlProgress = useCallback((e) => {
+    if (!e || !e.currentTarget) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    const rawRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const isRtl = typeof window !== "undefined" && window.getComputedStyle && window.getComputedStyle(e.currentTarget).direction === "rtl";
+    seekCrawlRatio(isRtl ? 1 - rawRatio : rawRatio);
+  }, [seekCrawlRatio]);
+  const handleCrawlProgressKeyDown = useCallback((e) => {
+    const isRtl = typeof window !== "undefined" && window.getComputedStyle && e.currentTarget && window.getComputedStyle(e.currentTarget).direction === "rtl";
+    const fwd = isRtl ? "ArrowLeft" : "ArrowRight";
+    const back = isRtl ? "ArrowRight" : "ArrowLeft";
+    const vh = viewportRef.current ? viewportRef.current.clientHeight : 600;
+    const th = textRef.current ? textRef.current.clientHeight : 400;
+    const limit = Math.max(1, th + vh);
+    const curRatio = Math.max(0, Math.min(1, -translateYRef.current / limit));
+    let next = null;
+    if (e.key === fwd || e.key === "ArrowDown") next = curRatio + 0.05;
+    else if (e.key === back || e.key === "ArrowUp") next = curRatio - 0.05;
+    else if (e.key === "PageDown") next = curRatio + 0.15;
+    else if (e.key === "PageUp") next = curRatio - 0.15;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = 1;
+    if (next === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === "function") e.nativeEvent.stopPropagation();
+    seekCrawlRatio(next);
+  }, [seekCrawlRatio]);
   useEffect(() => {
     if (!isOpen) {
       setIsPlaying(false);
@@ -1182,18 +1550,108 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
       } else if (e.key === "r" || e.key === "R") {
         resetCrawl();
         setIsPlaying(true);
-      } else if (e.key === "m" || e.key === "M") setAmbientOn((a) => !a);
+        announceCrawl("Crawl restarted");
+      } else if (e.key === "m" || e.key === "M") setAmbientOn((a) => {
+        const next = !a;
+        announceCrawl(next ? "Ambient pad on" : "Ambient pad muted");
+        return next;
+      });
+      else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        updateCrawlSize((s) => {
+          const next = Math.min(180, s + 10);
+          announceCrawl(`Text size ${next}%`);
+          return next;
+        });
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        updateCrawlSize((s) => {
+          const next = Math.max(80, s - 10);
+          announceCrawl(`Text size ${next}%`);
+          return next;
+        });
+      } else if (e.key === "0") {
+        e.preventDefault();
+        updateCrawlSize(100);
+        announceCrawl("Text size 100%");
+      } else if (e.key === "[") {
+        e.preventDefault();
+        setSpeedPxPerSec((s) => {
+          const next = Math.max(10, s - 10);
+          announceCrawl(`${next} pixels per second`);
+          return next;
+        });
+      } else if (e.key === "]") {
+        e.preventDefault();
+        setSpeedPxPerSec((s) => {
+          const next = Math.min(140, s + 10);
+          announceCrawl(`${next} pixels per second`);
+          return next;
+        });
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        toggleFlatMode();
+      } else if (e.code === "ArrowUp") {
+        e.preventDefault();
+        nudgeCrawl(90);
+      } else if (e.code === "ArrowDown") {
+        e.preventDefault();
+        nudgeCrawl(-90);
+      } else if (e.code === "PageUp") {
+        e.preventDefault();
+        const limit = Math.max(1, (textRef.current ? textRef.current.clientHeight : 400) + (viewportRef.current ? viewportRef.current.clientHeight : 600));
+        seekCrawlRatio(-translateYRef.current / limit - 0.15);
+      } else if (e.code === "PageDown") {
+        e.preventDefault();
+        const limit = Math.max(1, (textRef.current ? textRef.current.clientHeight : 400) + (viewportRef.current ? viewportRef.current.clientHeight : 600));
+        seekCrawlRatio(-translateYRef.current / limit + 0.15);
+      } else if (e.code === "Home") {
+        e.preventDefault();
+        seekCrawlRatio(0);
+      } else if (e.code === "End") {
+        e.preventDefault();
+        seekCrawlRatio(1);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [isOpen, onClose, resetCrawl, togglePlay]);
+  }, [isOpen, onClose, resetCrawl, togglePlay, updateCrawlSize, toggleFlatMode, nudgeCrawl, seekCrawlRatio, announceCrawl]);
+  const crawlTouchRef = useRef(null);
+  const crawlDraggedRef = useRef(false);
   if (!isOpen) return null;
   const staticPreview = !isPlaying && translateY === 0;
-  return /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "perspective-crawl-dialog-title", tabIndex: -1, "data-help-key": "perspective_crawl_overlay_panel", className: "fixed inset-0 z-[300] flex flex-col", style: { backgroundColor: p.bg, color: p.text } }, /* @__PURE__ */ React.createElement("a", { href: "#perspective-crawl-stage", onClick: (e) => {
+  const activeCrawlFont = _resolveReaderFont(fontFamily);
+  const activeCrawlWideText = typeof wideText === "boolean" ? wideText : _readSavedWideText();
+  const crawlTimeLeft = (() => {
+    if (finished) return "";
+    const vh = viewportRef.current ? viewportRef.current.clientHeight : 0;
+    const th = textRef.current ? textRef.current.clientHeight : 0;
+    if (th > 0 && vh > 0) {
+      const remPx = Math.max(0, th + vh - Math.max(0, -translateY));
+      const secs = Math.max(1, Math.round(remPx / Math.max(10, speedPxPerSec)));
+      return secs < 60 ? `~${secs}s left` : `~${Math.floor(secs / 60)}m${secs % 60 ? ` ${secs % 60}s` : ""} left`;
+    }
+    const totalWords = paragraphs.join(" ").trim().split(/\s+/).filter(Boolean).length;
+    const remFrac = Math.max(0, 1 - Math.max(0, Math.min(100, progressPct)) / 100);
+    return _formatRemainingTime(Math.round(totalWords * remFrac), Math.max(80, Math.round(speedPxPerSec * 2.6)));
+  })();
+  return /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "perspective-crawl-dialog-title", tabIndex: -1, "data-immersive-reader": "true", "data-immersive-theme-tone": "dark", "data-help-key": "perspective_crawl_overlay_panel", className: "fixed inset-0 z-[300] flex flex-col", style: { backgroundColor: p.bg, color: p.text } }, /* @__PURE__ */ React.createElement("a", { href: "#perspective-crawl-stage", onClick: (e) => {
     e.preventDefault();
     const el = document.getElementById("perspective-crawl-stage");
     if (el) el.focus();
-  }, className: "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs" }, safeT(t, "immersive.skip_to_reading", "Skip to reading")), /* @__PURE__ */ React.createElement("div", { className: "p-4 flex justify-between items-center gap-3 flex-wrap backdrop-blur-sm", style: { background: "rgba(0,0,0,0.55)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "perspective_crawl_exit_btn", onClick: onClose, "aria-label": safeT(t, "common.close", "Close"), className: "min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { color: p.text } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 22, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h2", { id: "perspective-crawl-dialog-title", className: "font-bold text-base" }, safeT(t, "immersive.cinematic_crawl", "Cinematic Crawl"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 text-xs font-bold flex-wrap" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { opacity: 0.7 } }, "SPEED"), /* @__PURE__ */ React.createElement("input", { "data-help-key": "perspective_crawl_speed_control", "aria-label": safeT(t, "immersive.crawl_speed_aria", "Crawl speed"), "aria-valuetext": _alloW2T("immersive_reader.ui.pixels_per_second", "{v1} pixels per second", { v1: speedPxPerSec }), type: "range", min: "10", max: "140", value: speedPxPerSec, onChange: (e) => setSpeedPxPerSec(parseInt(e.target.value)), className: "w-24 accent-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-14 text-end" }, speedPxPerSec, "px/s")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { opacity: 0.7 } }, _alloW2T("immersive_reader.ui.palette", "PALETTE")), /* @__PURE__ */ React.createElement("select", { "data-help-key": "perspective_crawl_palette_select", "aria-label": safeT(t, "a11y.fab_open_palette", "Color palette"), value: palette, onChange: (e) => setPalette(e.target.value), className: "min-h-11 text-xs rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { borderColor: p.text, background: p.bg, color: p.text } }, /* @__PURE__ */ React.createElement("option", { value: "gold" }, _alloW2T("immersive_reader.ui.golden", "Golden")), /* @__PURE__ */ React.createElement("option", { value: "teal" }, _alloW2T("immersive_reader.ui.aqua", "Aqua")), /* @__PURE__ */ React.createElement("option", { value: "paper" }, _alloW2T("immersive_reader.ui.paper", "Paper")))), /* @__PURE__ */ React.createElement(
+  }, className: "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs" }, safeT(t, "immersive.skip_to_reading", "Skip to reading")), /* @__PURE__ */ React.createElement("div", { className: "p-4 flex justify-between items-center gap-3 flex-wrap backdrop-blur-sm", style: { background: "rgba(0,0,0,0.55)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "perspective_crawl_exit_btn", onClick: onClose, "aria-label": safeT(t, "common.close", "Close"), className: "min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { color: p.text } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 22, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h2", { id: "perspective-crawl-dialog-title", className: "font-bold text-base" }, safeT(t, "immersive.cinematic_crawl", "Cinematic Crawl")), crawlTimeLeft && /* @__PURE__ */ React.createElement("span", { "data-crawl-time-left": "", className: "text-xs font-mono", style: { opacity: 0.82 } }, crawlTimeLeft)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 text-sm font-bold flex-wrap" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { opacity: 0.88 } }, "SPEED"), /* @__PURE__ */ React.createElement("input", { "data-help-key": "perspective_crawl_speed_control", "aria-label": safeT(t, "immersive.crawl_speed_aria", "Crawl speed"), "aria-valuetext": _alloW2T("immersive_reader.ui.pixels_per_second", "{v1} pixels per second", { v1: speedPxPerSec }), type: "range", min: "10", max: "140", value: speedPxPerSec, onChange: (e) => setSpeedPxPerSec(parseInt(e.target.value)), className: "w-24 accent-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-16 text-end" }, speedPxPerSec, "px/s")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { opacity: 0.88 } }, _alloW2T("immersive_reader.ui.size", "SIZE")), /* @__PURE__ */ React.createElement("input", { "data-help-key": "perspective_crawl_size_control", "data-crawl-size-control": "", "aria-label": safeT(t, "immersive.crawl_size_aria", "Text size"), "aria-valuetext": `${crawlSize}%`, type: "range", min: "80", max: "180", step: "10", value: crawlSize, onChange: (e) => updateCrawlSize(parseInt(e.target.value, 10)), className: "w-24 accent-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-12 text-end", "data-crawl-size-out": "" }, crawlSize, "%")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { opacity: 0.88 } }, _alloW2T("immersive_reader.ui.palette", "PALETTE")), /* @__PURE__ */ React.createElement("select", { "data-help-key": "perspective_crawl_palette_select", "aria-label": safeT(t, "a11y.fab_open_palette", "Color palette"), value: palette, onChange: (e) => setPalette(e.target.value), className: "min-h-11 text-sm rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { borderColor: p.text, background: p.bg, color: p.text } }, /* @__PURE__ */ React.createElement("option", { value: "gold" }, _alloW2T("immersive_reader.ui.golden", "Golden")), /* @__PURE__ */ React.createElement("option", { value: "teal" }, _alloW2T("immersive_reader.ui.aqua", "Aqua")), /* @__PURE__ */ React.createElement("option", { value: "paper" }, _alloW2T("immersive_reader.ui.paper", "Paper")))), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-crawl-flat-toggle": "",
+      onClick: toggleFlatMode,
+      "aria-pressed": flatMode,
+      title: flatMode ? "Flat teleprompter view (no 3D tilt) \u2014 click for 3D crawl" : "3D tilted crawl \u2014 click for flat teleprompter view",
+      className: "min-h-11 px-3 py-1 rounded text-sm transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+      style: { background: flatMode ? p.text + "33" : p.text + "22", color: p.text }
+    },
+    flatMode ? safeT(t, "immersive.crawl_flat", "Flat") : safeT(t, "immersive.crawl_3d", "3D Tilt")
+  ), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1202,26 +1660,62 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
       "aria-pressed": ambientOn,
       "aria-label": ambientOn ? safeT(t, "a11y.mute_ambient_pad", "Mute ambient pad") : safeT(t, "a11y.unmute_ambient_pad", "Unmute ambient pad"),
       title: ambientOn ? _alloW2T("immersive_reader.ui.ambient_pad_on_m_to_toggle", "Ambient pad on (M to toggle)") : _alloW2T("immersive_reader.ui.ambient_pad_muted_m_to_toggle", "Ambient pad muted (M to toggle)"),
-      className: "min-h-11 min-w-11 px-3 py-1 rounded text-xs transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
-      style: { background: p.text + "22", color: p.text, opacity: ambientOn ? 1 : 0.75 }
+      className: "min-h-11 min-w-11 px-3 py-1 rounded text-sm transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+      style: { background: p.text + "22", color: p.text, opacity: ambientOn ? 1 : 0.85 }
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, ambientOn ? "\u266A " : "\u266A\u0338 "),
     /* @__PURE__ */ React.createElement("span", { "data-crawl-ambient-state": ambientOn ? "on" : "off" }, ambientOn ? safeT(t, "common.on", "On") : safeT(t, "common.off", "Off"))
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "perspective_crawl_play_pause_btn", onClick: togglePlay, "aria-label": isPlaying ? _alloW2T("immersive_reader.ui.pause", "Pause") : _alloW2T("immersive_reader.ui.play", "Play"), className: "min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { background: p.text + "22", color: p.text } }, isPlaying ? /* @__PURE__ */ React.createElement(Pause, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Play, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "perspective_crawl_restart_btn", onClick: () => {
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "perspective_crawl_play_pause_btn", onClick: togglePlay, "aria-label": isPlaying ? _alloW2T("immersive_reader.ui.pause", "Pause") : _alloW2T("immersive_reader.ui.play", "Play"), className: "min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { background: p.text + "22", color: p.text } }, isPlaying ? /* @__PURE__ */ React.createElement(Pause, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Play, { size: 16, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "perspective_crawl_restart_btn", onClick: () => {
     resetCrawl();
     setIsPlaying(true);
-  }, "aria-label": safeT(t, "a11y.restart_crawl", "Restart crawl"), className: "min-h-11 px-3 py-1 rounded text-xs transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { background: p.text + "22", color: p.text } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u21BA "), safeT(t, "common.restart", "Restart")))), /* @__PURE__ */ React.createElement(
+  }, "aria-label": safeT(t, "a11y.restart_crawl", "Restart crawl"), className: "min-h-11 px-3 py-1 rounded text-sm transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2", style: { background: p.text + "22", color: p.text } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u21BA "), safeT(t, "common.restart", "Restart")))), /* @__PURE__ */ React.createElement("div", { "data-crawl-reader-status": "", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, crawlAnnouncement), /* @__PURE__ */ React.createElement(
     "div",
     {
       id: "perspective-crawl-stage",
       ref: viewportRef,
-      onClick: togglePlay,
+      onClick: () => {
+        if (crawlDraggedRef.current) {
+          crawlDraggedRef.current = false;
+          return;
+        }
+        togglePlay();
+      },
+      onWheel: (e) => {
+        if (!staticPreview && Math.abs(e.deltaY) > 0) {
+          e.preventDefault();
+          nudgeCrawl(-e.deltaY * 0.75);
+        }
+      },
+      onTouchStart: (e) => {
+        if (staticPreview) return;
+        const pt = e.touches && e.touches[0];
+        if (pt) {
+          crawlTouchRef.current = { y: pt.clientY, total: 0 };
+          crawlDraggedRef.current = false;
+        }
+      },
+      onTouchMove: (e) => {
+        const st = crawlTouchRef.current;
+        const pt = e.touches && e.touches[0];
+        if (!st || !pt || staticPreview) return;
+        const dy = pt.clientY - st.y;
+        st.y = pt.clientY;
+        st.total += Math.abs(dy);
+        if (st.total > 10) crawlDraggedRef.current = true;
+        nudgeCrawl(dy);
+      },
+      onTouchEnd: () => {
+        crawlTouchRef.current = null;
+        if (crawlDraggedRef.current) setTimeout(() => {
+          crawlDraggedRef.current = false;
+        }, 350);
+      },
       className: "flex-1 min-h-0 relative cursor-pointer " + (staticPreview ? "overflow-auto" : "overflow-hidden select-none"),
-      style: { perspective: "900px", perspectiveOrigin: "50% 100%" },
+      style: { perspective: flatMode ? "none" : "960px", perspectiveOrigin: "50% 100%" },
       role: "button",
       tabIndex: 0,
       onKeyDown: (e) => {
-        if (isImeComposing(e)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           togglePlay();
@@ -1244,18 +1738,26 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
       "div",
       {
         ref: textRef,
+        "data-crawl-slab": "",
+        dir: isRtlPassage ? "rtl" : "auto",
+        "data-wide-text": activeCrawlWideText ? "1" : "0",
         style: {
           position: staticPreview ? "relative" : "absolute",
           left: 0,
           right: 0,
           top: staticPreview ? "auto" : "100%",
-          padding: staticPreview ? "2rem 10%" : "0 10%",
-          fontFamily: 'Georgia, "Iowan Old Style", "Times New Roman", serif',
+          maxWidth: "58rem",
+          marginInline: "auto",
+          padding: staticPreview ? "2rem 8%" : "0 8%",
+          fontFamily: activeCrawlFont,
           fontWeight: 700,
-          fontSize: "clamp(2rem, 3.6vw, 3.4rem)",
-          lineHeight: 1.5,
+          "--allo-crawl-scale": String(crawlSize / 100),
+          fontSize: `clamp(${(2.1 * crawlSize / 100).toFixed(2)}rem, ${(3.8 * crawlSize / 100).toFixed(2)}vw, ${(3.6 * crawlSize / 100).toFixed(2)}rem)`,
+          lineHeight: activeCrawlWideText ? 1.85 : 1.55,
+          letterSpacing: activeCrawlWideText ? "0.08em" : void 0,
+          wordSpacing: activeCrawlWideText ? "0.18em" : void 0,
           textAlign: "start",
-          transform: staticPreview ? "none" : `translateY(${translateY}px) rotateX(15deg)`,
+          transform: staticPreview ? "none" : flatMode ? `translateY(${translateY}px)` : `translateY(${translateY}px) rotateX(12deg)`,
           transformOrigin: "50% 100%",
           willChange: isPlaying ? "transform" : "auto",
           textShadow: "0 0 12px " + p.accent + "44"
@@ -1263,7 +1765,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
       },
       paragraphs.map((para, i) => /* @__PURE__ */ React.createElement("p", { key: i, style: { marginBottom: "1.5em" } }, para))
     ),
-    /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-0 pointer-events-none", style: { display: staticPreview ? "none" : void 0, height: "40%", background: `linear-gradient(to bottom, ${p.bg} 0%, ${p.bg}cc 40%, transparent 100%)` } }),
+    /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-0 pointer-events-none", style: { display: staticPreview ? "none" : void 0, height: "24%", background: `linear-gradient(to bottom, ${p.bg} 0%, ${p.bg}bb 35%, transparent 100%)` } }),
     /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 bottom-0 pointer-events-none", style: { display: staticPreview ? "none" : void 0, height: "8%", background: `linear-gradient(to top, ${p.bg} 0%, transparent 100%)` } }),
     /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none", style: { boxShadow: "inset 0 0 180px rgba(0,0,0,0.6)" } }),
     finished && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex items-center justify-center pointer-events-none" }, /* @__PURE__ */ React.createElement(
@@ -1273,10 +1775,10 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
         style: { background: `${p.bg}cc`, border: `1px solid ${p.accent}55`, color: p.text, boxShadow: `0 0 40px ${p.accent}33` }
       },
       /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "Georgia, serif", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 900, letterSpacing: "0.15em" } }, _alloW2T("immersive_reader.ui.the_end", "THE END")),
-      /* @__PURE__ */ React.createElement("div", { className: "text-xs mt-2", style: { opacity: 0.7 } }, _alloW2T("immersive_reader.ui.click_anywhere_press_r_to_replay", "Click anywhere \xB7 press R to replay \xB7 Esc closes"))
+      /* @__PURE__ */ React.createElement("div", { className: "text-sm mt-2", style: { opacity: 0.88 } }, _alloW2T("immersive_reader.ui.click_anywhere_press_r_to_replay", "Click anywhere \xB7 press R to replay \xB7 Esc closes"))
     )),
-    !isPlaying && !finished && translateYRef.current < -4 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs pointer-events-none", style: { background: `${p.bg}99`, border: `1px solid ${p.accent}33`, color: p.text } }, _alloW2T("immersive_reader.ui.paused_click_to_resume", "\u23F8 Paused \u2014 click to resume"))
-  ), /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": safeT(t, "immersive.crawl_progress", "Reading progress"), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(Number(progressPct) || 0), "aria-valuetext": _alloW2T("immersive_reader.ui.complete", "{v1}% complete", { v1: Math.round(Number(progressPct) || 0) }), className: "h-1 w-full", style: { background: p.text + "22" } }, /* @__PURE__ */ React.createElement("div", { className: "h-full transition-all duration-200 ease-linear motion-reduce:transition-none", style: { width: `${progressPct}%`, backgroundColor: p.accent } })), /* @__PURE__ */ React.createElement("div", { className: "py-2 text-center text-xs", style: { color: p.text, opacity: 0.6 } }, _alloW2T("immersive_reader.ui.click_or_space_pauses_r_restarts", "Click or Space pauses \xB7 R restarts \xB7 M mutes pad \xB7 Esc closes")));
+    !isPlaying && !finished && translateYRef.current < -4 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-sm font-semibold pointer-events-none", style: { background: `${p.bg}cc`, border: `1px solid ${p.accent}55`, color: p.text } }, _alloW2T("immersive_reader.ui.paused_click_to_resume", "\u23F8 Paused \u2014 click to resume"))
+  ), /* @__PURE__ */ React.createElement("div", { tabIndex: 0, role: "progressbar", onClick: seekCrawlProgress, onKeyDown: handleCrawlProgressKeyDown, title: safeT(t, "immersive.click_to_seek", "Click or use arrow keys to jump to any spot"), "aria-label": safeT(t, "immersive.crawl_progress", "Reading progress"), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(Number(progressPct) || 0), "aria-valuetext": _alloW2T("immersive_reader.ui.complete", "{v1}% complete", { v1: Math.round(Number(progressPct) || 0) }), className: "h-2.5 w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400", style: { background: p.text + "22" } }, /* @__PURE__ */ React.createElement("div", { className: "h-full transition-all duration-200 ease-linear motion-reduce:transition-none", style: { width: `${progressPct}%`, backgroundColor: p.accent } })), /* @__PURE__ */ React.createElement("div", { className: "py-2 text-center text-sm", style: { color: p.text, opacity: 0.88 } }, _alloW2T("immersive_reader.ui.click_or_space_pauses_r_restarts", "Click or Space pauses \xB7 \u2191 \u2193 scrub \xB7 [ ] speed \xB7 +/\u2212 size \xB7 F flat/3D \xB7 R restarts \xB7 M mutes pad \xB7 Esc closes")));
 });
 const KARAOKE_TRACE_MAX = 150;
 const karaokeTrace = (event, detail) => {
@@ -1288,7 +1790,7 @@ const karaokeTrace = (event, detail) => {
   }
 };
 const KARAOKE_RESOLVE_WATCHDOG_MS = 2e4;
-const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice, language, sentenceLanguages, onClose, isOpen, getAudioUrl, isTeacher, playbackOnly = false, captureOn: captureOnProp, onCaptureChange, initialSentence = 0, onListeningPosition }) => {
+const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice, language, sentenceLanguages, fontFamily, wideText, onClose, isOpen, getAudioUrl, isTeacher, playbackOnly = false, captureOn: captureOnProp, onCaptureChange, initialSentence = 0, onListeningPosition }) => {
   const { t } = useContext(LanguageContext);
   const dialogRef = useOverlayDialogFocus(isOpen);
   const [sentences, setSentences] = useState([]);
@@ -1301,6 +1803,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
   const autoAdvanceRef = useRef(true);
   const playbackWasPlayingRef = useRef(false);
   const [sentenceIdx, setSentenceIdx] = useState(initialSentence);
+  const isRtlPassage = useMemo(
+    () => _isRtlText(sentences.length ? sentences.join(" ") : text, Array.isArray(sentenceLanguages) && sentenceLanguages[sentenceIdx] || language),
+    [sentences, text, sentenceLanguages, sentenceIdx, language]
+  );
   const [regenBusy, setRegenBusy] = useState(false);
   const [prepState, setPrepState] = useState(null);
   const prepRequestRef = useRef(null);
@@ -1353,6 +1859,36 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
   const _recRef = useRef(null);
   const [sweepPct, setSweepPct] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [karaokeSize, setKaraokeSize] = useState(() => {
+    try {
+      const v = parseInt(localStorage.getItem("allo_karaoke_size"), 10);
+      return v >= 80 && v <= 180 ? v : 100;
+    } catch {
+      return 100;
+    }
+  });
+  const [karaokeAnnouncement, setKaraokeAnnouncement] = useState("");
+  const karaokeAnnounceTimerRef = useRef(null);
+  const announceKaraoke = useCallback((msg) => {
+    setKaraokeAnnouncement(msg);
+    if (karaokeAnnounceTimerRef.current) clearTimeout(karaokeAnnounceTimerRef.current);
+    karaokeAnnounceTimerRef.current = setTimeout(() => setKaraokeAnnouncement(""), 2e3);
+  }, []);
+  useEffect(() => () => {
+    if (karaokeAnnounceTimerRef.current) clearTimeout(karaokeAnnounceTimerRef.current);
+  }, []);
+  const updateKaraokeSize = useCallback((nextOrUpdater) => {
+    setKaraokeSize((prev) => {
+      const raw = typeof nextOrUpdater === "function" ? nextOrUpdater(prev) : nextOrUpdater;
+      const clamped = Math.max(80, Math.min(180, Math.round(Number(raw) || 100)));
+      try {
+        localStorage.setItem("allo_karaoke_size", String(clamped));
+      } catch (_) {
+      }
+      announceKaraoke(`Text size ${clamped}%`);
+      return clamped;
+    });
+  }, [announceKaraoke]);
   const [audioLoadPhase, setAudioLoadPhase] = useState(null);
   const audioLoadOwnerRef = useRef(0);
   const beginAudioLoad = useCallback((phase) => {
@@ -1378,9 +1914,40 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
   const [currentAudioReadyIdx, setCurrentAudioReadyIdx] = useState(-1);
   const [autoAdvance, setAutoAdvance] = useState(true);
   autoAdvanceRef.current = autoAdvance;
-  const [theme, setTheme] = useState("warm");
-  const [playbackSpeed, setPlaybackSpeed] = useState(1);
-  const playbackSpeedRef = useRef(1);
+  const [theme, setThemeState] = useState(() => {
+    try {
+      const v = localStorage.getItem("allo_karaoke_theme");
+      return ["warm", "dark", "sepia"].includes(v) ? v : "warm";
+    } catch {
+      return "warm";
+    }
+  });
+  const setTheme = useCallback((next) => {
+    const val = ["warm", "dark", "sepia"].includes(next) ? next : "warm";
+    setThemeState(val);
+    try {
+      localStorage.setItem("allo_karaoke_theme", val);
+    } catch (_) {
+    }
+  }, []);
+  const [playbackSpeed, setPlaybackSpeedState] = useState(() => {
+    try {
+      const v = parseFloat(localStorage.getItem("allo_karaoke_speed"));
+      return [0.75, 1, 1.25, 1.5].includes(v) ? v : 1;
+    } catch {
+      return 1;
+    }
+  });
+  const setPlaybackSpeed = useCallback((next) => {
+    const val = [0.75, 1, 1.25, 1.5].includes(Number(next)) ? Number(next) : 1;
+    setPlaybackSpeedState(val);
+    try {
+      localStorage.setItem("allo_karaoke_speed", String(val));
+    } catch (_) {
+    }
+    announceKaraoke(`Playback speed ${val}x`);
+  }, [announceKaraoke]);
+  const playbackSpeedRef = useRef(playbackSpeed);
   useEffect(() => {
     playbackSpeedRef.current = playbackSpeed;
     try {
@@ -1504,7 +2071,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     }
     let copied = false;
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+        copied = !!await window.alloCopyText(payload);
+      }
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(payload);
         copied = true;
       }
@@ -1533,7 +2103,22 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       diagnosticsTimeouts.schedule(() => setDiagnosticsCopied(false), 2e3);
     }
   }, [sentenceIdx, sentences, isPlaying, audioLoadPhase, playbackNotice, captureOn, captureSaveState, currentAudioReadyIdx]);
-  const reducedMotion = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" ? !!window.matchMedia("(prefers-reduced-motion: reduce)").matches : false);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!mq) return;
+    const onChange = () => setReducedMotion(!!mq.matches);
+    onChange();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    if (typeof mq.addListener === "function") {
+      mq.addListener(onChange);
+      return () => mq.removeListener(onChange);
+    }
+  }, []);
   const releasePlayback = useCallback(() => {
     const session = transportRef.current;
     transportRef.current = null;
@@ -2011,6 +2596,12 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         }
       } catch (e) {
       }
+      const _irMuted = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted);
+      if (_irMuted) {
+        hardStop();
+        setIsPlaying(false);
+        return;
+      }
       const audio = new Audio(url);
       audio.playbackRate = playbackSpeedRef.current || 1;
       audioRef.current = audio;
@@ -2386,6 +2977,8 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       }
       hardStop();
       setIsPlaying(false);
+      const _irWordMuted = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted);
+      if (_irWordMuted) return;
       const a = new Audio(url);
       a.playbackRate = playbackSpeedRef.current || 1;
       audioRef.current = a;
@@ -2442,6 +3035,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     if (!draft?.blob?.size || draft.session !== recordingSessionRef.current) return;
     if (recordingPreviewRef.current) {
       stopRecordingPreview();
+      return;
+    }
+    if (typeof window !== "undefined" && typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted()) {
+      setRecordingDownloadNotice("App sound is muted. Unmute sound to preview this take.");
       return;
     }
     hardStop();
@@ -2788,26 +3385,87 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         togglePlayback();
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
-        goToSentence(sentenceIdx + 1);
+        goToSentence(sentenceIdx + (isRtlPassage ? -1 : 1));
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
-        goToSentence(sentenceIdx - 1);
+        goToSentence(sentenceIdx + (isRtlPassage ? 1 : -1));
+      } else if (e.code === "PageDown") {
+        e.preventDefault();
+        goToSentence(sentenceIdx + 3);
+      } else if (e.code === "PageUp") {
+        e.preventDefault();
+        goToSentence(sentenceIdx - 3);
       } else if (e.code === "Home") {
         e.preventDefault();
         goToSentence(0);
       } else if (e.code === "End") {
         e.preventDefault();
         goToSentence(sentences.length - 1);
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        updateKaraokeSize((s) => s + 10);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        updateKaraokeSize((s) => s - 10);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        updateKaraokeSize(100);
       } else if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
         requestRecordingClose();
+      } else {
+        let singleKeysOn = true;
+        try {
+          singleKeysOn = localStorage.getItem("allo_single_key_shortcuts") !== "false";
+        } catch (_) {
+        }
+        if (!singleKeysOn) return;
+        const rates = [0.75, 1, 1.25, 1.5];
+        if (e.key === "[") {
+          e.preventDefault();
+          const i = rates.indexOf(playbackSpeedRef.current);
+          setPlaybackSpeed(rates[Math.max(0, (i === -1 ? 1 : i) - 1)]);
+        } else if (e.key === "]") {
+          e.preventDefault();
+          const i = rates.indexOf(playbackSpeedRef.current);
+          setPlaybackSpeed(rates[Math.min(rates.length - 1, (i === -1 ? 1 : i) + 1)]);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          goToSentence(0);
+          announceKaraoke("Returned to start");
+        }
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [isOpen, requestRecordingClose, sentenceIdx, sentences.length, togglePlayback, goToSentence, hardStop]);
+  }, [isOpen, requestRecordingClose, sentenceIdx, sentences.length, togglePlayback, goToSentence, hardStop, updateKaraokeSize, setPlaybackSpeed, announceKaraoke, isRtlPassage]);
+  const karaokeTouchSwipeRef = useRef(null);
   const selectedSentence = sentences[sentenceIdx];
+  const activeSentenceTimingModel = useMemo(() => {
+    const sText = String(selectedSentence || "");
+    try {
+      const WT = typeof window !== "undefined" && window.AlloModules && window.AlloModules.WordTiming;
+      const model = WT && typeof WT.tokenWeights === "function" ? WT.tokenWeights(sText) : null;
+      if (model && Array.isArray(model.parts) && Array.isArray(model.weights)) return model;
+    } catch (e) {
+    }
+    const parts = sText.split(/(\s+)/);
+    const pauseBonus = (word) => {
+      const tail = String(word).replace(/["'”’\)\]]*$/, "").slice(-1);
+      if (/[.!?]/.test(tail)) return 5;
+      if (/[,;:]/.test(tail)) return 3;
+      if (/[—–]/.test(tail)) return 3;
+      return 0;
+    };
+    let prevWord = "";
+    const weights = parts.map((part) => {
+      if (/^\s+$/.test(part)) return part.length + pauseBonus(prevWord);
+      if (part !== "") prevWord = part;
+      return part.length;
+    });
+    return { parts, weights, totalWeight: weights.reduce((a, b) => a + b, 0) || 1 };
+  }, [selectedSentence]);
   const selectedOccurrence = occurrenceForIndex(sentenceIdx);
   const stores = window.AlloModules?.KaraokeAudioStore;
   const referenceRevision = stores?.current?.getRevision?.();
@@ -2823,41 +3481,14 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
   if (!isOpen) return null;
   const idlePlayLabel = retryCurrent ? retryLabel : canResumeAt(sentenceIdx) ? safeT(t, "immersive.resume_sentence", "Resume") : "Play";
   const overallPct = sentences.length > 0 ? (sentenceIdx + sweepPct / 100) / sentences.length * 100 : 0;
+  const karaokeRemainingWords = sentences.slice(sentenceIdx).reduce((sum, s) => sum + String(s || "").trim().split(/\s+/).filter(Boolean).length, 0);
+  const karaokeTimeLeft = _formatRemainingTime(karaokeRemainingWords, Math.round(160 * (playbackSpeed || 1)));
   const renderSentence = (sText, idx) => {
     const isActive = idx === sentenceIdx;
     const isPast = idx < sentenceIdx;
     if (isActive) {
       const pct = reducedMotion ? sweepPct > 5 ? 100 : 0 : sweepPct;
-      let parts, weights, totalWeight;
-      const _wordTimingModel = (() => {
-        try {
-          const WT = window.AlloModules && window.AlloModules.WordTiming;
-          return WT && typeof WT.tokenWeights === "function" ? WT.tokenWeights(sText) : null;
-        } catch (e) {
-          return null;
-        }
-      })();
-      if (_wordTimingModel) {
-        parts = _wordTimingModel.parts;
-        weights = _wordTimingModel.weights;
-        totalWeight = _wordTimingModel.totalWeight;
-      } else {
-        parts = sText.split(/(\s+)/);
-        const pauseBonus = (word) => {
-          const tail = String(word).replace(/["'”’\)\]]*$/, "").slice(-1);
-          if (/[.!?]/.test(tail)) return 5;
-          if (/[,;:]/.test(tail)) return 3;
-          if (/[—–]/.test(tail)) return 3;
-          return 0;
-        };
-        let prevWord = "";
-        weights = parts.map((part) => {
-          if (/^\s+$/.test(part)) return part.length + pauseBonus(prevWord);
-          if (part !== "") prevWord = part;
-          return part.length;
-        });
-        totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
-      }
+      const { parts, weights, totalWeight } = activeSentenceTimingModel;
       const filledChars = pct / 100 * totalWeight;
       let charAcc = 0;
       return /* @__PURE__ */ React.createElement(
@@ -2872,7 +3503,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
           "data-karaoke-sentence": idx,
           tabIndex: 0,
           onKeyDown: (e) => {
-            if (isImeComposing(e)) return;
+            if (e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               if (!e.repeat) togglePlayback();
@@ -2897,7 +3528,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
             return /* @__PURE__ */ React.createElement("span", { key: pi, style: { color: c.dim } }, part);
           }
           const wPct = Math.max(0, Math.min(100, (filledChars - start) / (weights[pi] || 1) * 100));
-          const wordBg = "linear-gradient(to right, " + c.sweep + " 0%, " + c.sweep + " " + wPct + "%, " + c.dim + " " + wPct + "%, " + c.dim + " 100%)";
+          const wordBg = "linear-gradient(" + (isRtlPassage ? "to left" : "to right") + ", " + c.sweep + " 0%, " + c.sweep + " " + wPct + "%, " + c.dim + " " + wPct + "%, " + c.dim + " 100%)";
           return /* @__PURE__ */ React.createElement("span", { key: pi, className: "allo-karaoke-active-word", style: {
             backgroundImage: wordBg,
             WebkitBackgroundClip: "text",
@@ -2916,7 +3547,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         "data-karaoke-sentence": idx,
         tabIndex: -1,
         onKeyDown: (e) => {
-          if (isImeComposing(e)) return;
+          if (e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             goToSentence(idx);
@@ -2933,7 +3564,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       sText
     );
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "karaoke-reader-dialog-title", tabIndex: -1, className: "fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none", style: { backgroundColor: c.bg, color: c.ink, overflowWrap: "anywhere" } }, /* @__PURE__ */ React.createElement("style", null, `@media (forced-colors: active) { .allo-karaoke-active-word { background: Highlight !important; background-image: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: HighlightText !important; color: HighlightText !important; forced-color-adjust: none; text-decoration: underline; } }`), /* @__PURE__ */ React.createElement("a", { href: "#karaoke-reading-content", className: "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white" }, safeT(t, "immersive.skip_to_reading", "Skip to reading")), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 p-4 flex justify-between items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", ref: recordingCloseButtonRef, onClick: requestRecordingClose, "aria-label": safeT(t, "common.close", "Close"), className: "min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none", style: { color: c.ink } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 22 })), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-col" }, /* @__PURE__ */ React.createElement("h2", { id: "karaoke-reader-dialog-title", className: "font-bold text-base" }, safeT(t, "immersive.focus_reader", "Focus Reader")), /* @__PURE__ */ React.createElement("span", { className: "text-xs", style: { color: c.dim } }, _alloW2T("immersive_reader.ui.sentence", "Sentence"), " ", sentences.length > 0 ? sentenceIdx + 1 : 0, " / ", sentences.length, " ", _alloW2T("immersive_reader.ui.read_along_sweep", "\xB7 read-along sweep"), teacherTake?.url && teacherTake.source === "human-teacher" ? " \xB7 \u{1F3A4} " + safeT(t, "immersive.teacher_recording", "Teacher recording") : ""), playbackNotice ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold max-w-xl", role: "status", "aria-live": "polite", style: { color: c.sweep } }, playbackNotice) : null)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4 flex-wrap text-xs font-bold" }, isTeacher && !playbackOnly && /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-2", role: "group", "aria-label": safeT(t, "immersive.teacher_audio_tools", "Read-aloud tools") }, /* @__PURE__ */ React.createElement("label", { className: "min-h-11 flex items-center gap-1.5 cursor-pointer", title: safeT(t, "immersive.save_readaloud_tip", "Save each sentence shortly after it starts playing into this resource, so students hear your vetted audio instantly on any device.") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: captureOn, onChange: (e) => setCaptureOn(e.target.checked), "aria-label": safeT(t, "immersive.save_readaloud", "Save read-aloud as I listen") }), /* @__PURE__ */ React.createElement("span", null, "\u{1F4BE}", " ", safeT(t, "immersive.save_readaloud", "Save read-aloud"))), captureSaveState.pending > 0 && /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", style: { color: c.sweep } }, safeT(t, "immersive.saving_readaloud", "Saving"), " ", captureSaveState.pending), captureSaveState.failed > 0 && captureSaveState.limit && /* @__PURE__ */ React.createElement("span", { role: "alert", title: captureSaveState.message, style: { color: "#b45309" } }, safeT(t, "immersive.readaloud_limit", "Storage limit reached"), " \xB7 ", captureSaveState.failed), captureSaveState.failed > 0 && !captureSaveState.limit && /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "karaoke-reader-dialog-title", tabIndex: -1, "data-immersive-reader": "true", "data-immersive-theme-tone": theme === "dark" ? "dark" : "light", className: "fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none", style: { backgroundColor: c.bg, color: c.ink, overflowWrap: "anywhere" } }, /* @__PURE__ */ React.createElement("style", null, `@media (forced-colors: active) { .allo-karaoke-active-word { background: Highlight !important; background-image: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: HighlightText !important; color: HighlightText !important; forced-color-adjust: none; text-decoration: underline; } }`), /* @__PURE__ */ React.createElement("a", { href: "#karaoke-reading-content", className: "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white" }, safeT(t, "immersive.skip_to_reading", "Skip to reading")), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 p-4 flex justify-between items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", ref: recordingCloseButtonRef, onClick: requestRecordingClose, "aria-label": safeT(t, "common.close", "Close"), className: "min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none", style: { color: c.ink } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 22, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-col" }, /* @__PURE__ */ React.createElement("h2", { id: "karaoke-reader-dialog-title", className: "font-bold text-base" }, safeT(t, "immersive.focus_reader", "Focus Reader")), /* @__PURE__ */ React.createElement("span", { className: "text-xs", style: { color: c.dim } }, _alloW2T("immersive_reader.ui.sentence", "Sentence"), " ", sentences.length > 0 ? sentenceIdx + 1 : 0, " / ", sentences.length, karaokeTimeLeft ? /* @__PURE__ */ React.createElement("span", { "data-karaoke-time-left": "" }, " \xB7 ", karaokeTimeLeft) : null, " ", _alloW2T("immersive_reader.ui.read_along_sweep", "\xB7 read-along sweep"), teacherTake?.url && teacherTake.source === "human-teacher" ? " \xB7 \u{1F3A4} " + safeT(t, "immersive.teacher_recording", "Teacher recording") : ""), playbackNotice ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold max-w-xl", role: "status", "aria-live": "polite", style: { color: c.sweep } }, playbackNotice) : null)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4 flex-wrap text-xs font-bold" }, isTeacher && !playbackOnly && /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-2", role: "group", "aria-label": safeT(t, "immersive.teacher_audio_tools", "Read-aloud tools") }, /* @__PURE__ */ React.createElement("label", { className: "min-h-11 flex items-center gap-1.5 cursor-pointer", title: safeT(t, "immersive.save_readaloud_tip", "Save each sentence shortly after it starts playing into this resource, so students hear your vetted audio instantly on any device.") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: captureOn, onChange: (e) => setCaptureOn(e.target.checked), "aria-label": safeT(t, "immersive.save_readaloud", "Save read-aloud as I listen") }), /* @__PURE__ */ React.createElement("span", null, "\u{1F4BE}", " ", safeT(t, "immersive.save_readaloud", "Save read-aloud"))), captureSaveState.pending > 0 && /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", style: { color: c.sweep } }, safeT(t, "immersive.saving_readaloud", "Saving"), " ", captureSaveState.pending), captureSaveState.failed > 0 && captureSaveState.limit && /* @__PURE__ */ React.createElement("span", { role: "alert", title: captureSaveState.message, style: { color: "#b45309" } }, safeT(t, "immersive.readaloud_limit", "Storage limit reached"), " \xB7 ", captureSaveState.failed), captureSaveState.failed > 0 && !captureSaveState.limit && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2969,6 +3600,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       type: "button",
       ref: recordingButtonRef,
       onClick: recordCurrent,
+      "aria-pressed": recording,
       disabled: recordingPermissionPending || !!recordingDraftRef.current,
       title: safeT(t, "immersive.record_sentence_tip", "Record your own voice for this sentence. Students hear your recording instead of the computer voice."),
       className: "min-h-11 px-3 py-1 rounded-full transition-all motion-reduce:transition-none flex items-center gap-1",
@@ -2999,6 +3631,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       type: "button",
       ref: recordingButtonRef,
       onClick: recordCurrent,
+      "aria-pressed": recording,
       disabled: recordingPermissionPending || !!recordingDraftRef.current,
       title: safeT(t, "immersive.record_reading_tip", "Record yourself reading this sentence, then hear it back. The teacher\u2019s read-along stays your reference."),
       className: "min-h-11 px-3 py-1 rounded-full transition-all motion-reduce:transition-none flex items-center gap-1",
@@ -3020,7 +3653,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     "\u25B6",
     " ",
     safeT(t, "immersive.hear_my_reading", "Hear my reading")
-  )), recordingPermissionPending && /* @__PURE__ */ React.createElement("div", { ref: recordingPermissionPanelRef, tabIndex: -1, "data-recording-permission-pending": true, className: "basis-full rounded-lg border p-3 text-sm", style: { color: c.ink, borderColor: c.dim } }, /* @__PURE__ */ React.createElement("p", { role: "status" }, safeT(t, "immersive.microphone_permission_pending", "Waiting for microphone permission\u2026")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-2 min-h-11 rounded border px-3", onClick: cancelRecordingPermission }, safeT(t, "immersive.cancel_microphone_request", "Cancel microphone request"))), recordingCloseRequested && /* @__PURE__ */ React.createElement("div", { ref: recordingClosePanelRef, tabIndex: -1, "data-recording-close-pending": true, className: "basis-full rounded-lg border p-3 text-sm", style: { color: c.ink, borderColor: c.dim } }, /* @__PURE__ */ React.createElement("p", { role: "status" }, recordingSaveState ? safeT(t, "immersive.recording_close_unsaved", "Save or discard this recording before closing Read Along.") : recording ? safeT(t, "immersive.recording_finishing_close", "Finishing your recording before closing\u2026") : safeT(t, "immersive.recording_no_take_close", "No take was available to save. Review the recording message, then close Read Along.")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-2 min-h-11 rounded border px-3", onClick: cancelRecordingClose }, safeT(t, "immersive.keep_read_along_open", "Keep Read Along open"))), recordingTransitionNotice && /* @__PURE__ */ React.createElement("p", { role: "status", className: "basis-full text-sm" }, recordingTransitionNotice), recordingSaveState && /* @__PURE__ */ React.createElement("div", { ref: recordingRecoveryRef, tabIndex: -1, "data-recording-save-state": recordingSaveState, className: "basis-full rounded-lg border p-3 text-sm", style: { color: c.ink, borderColor: c.dim } }, /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite" }, recordingSaveState === "saving" ? safeT(t, "immersive.recording_saving", "Saving recording\u2026") : recordingSaveState === "saved" ? safeT(t, "immersive.recording_saved", "Recording saved.") : safeT(t, "immersive.recording_save_failed", "Recording could not be saved. Your take is still here. Retry saving or discard it before leaving this sentence.")), recordingDownloadNotice && /* @__PURE__ */ React.createElement("p", { role: "status" }, recordingDownloadNotice), recordingSaveState !== "saved" && /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded border px-3", disabled: recordingSaveState === "saving", onClick: saveRecordingDraft }, safeT(t, "immersive.retry_recording_save", "Retry saving")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded border px-3", "aria-pressed": recordingPreviewPlaying, onClick: previewRecordingDraft }, recordingPreviewPlaying ? safeT(t, "immersive.stop_take_preview", "Stop preview") : safeT(t, "immersive.preview_this_take", "Preview this take")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded border px-3", onClick: downloadRecordingDraft }, safeT(t, "immersive.download_recording", "Download this recording")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded border px-3", disabled: recordingSaveState === "saving", onClick: discardRecordingDraft }, safeT(t, "immersive.discard_recording", "Discard recording")))), /* @__PURE__ */ React.createElement("label", { className: "min-h-11 flex items-center gap-2 cursor-pointer" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: autoAdvance, onChange: (e) => setAutoAdvance(e.target.checked), "aria-label": t("immersive.auto_advance_aria") || "Auto-advance to next sentence" }), /* @__PURE__ */ React.createElement("span", { style: { color: c.ink } }, _alloW2T("immersive_reader.ui.auto_advance", "Auto-advance"))), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-1", role: "group", "aria-label": t("immersive.playback_speed_aria") || "Playback speed" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.dim } }, "SPEED"), [0.75, 1, 1.25, 1.5].map((rate) => /* @__PURE__ */ React.createElement(
+  )), recordingPermissionPending && /* @__PURE__ */ React.createElement("div", { ref: recordingPermissionPanelRef, tabIndex: -1, "data-recording-permission-pending": true, className: "basis-full rounded-lg border p-3 text-sm", style: { color: c.ink, borderColor: c.dim } }, /* @__PURE__ */ React.createElement("p", { role: "status" }, safeT(t, "immersive.microphone_permission_pending", "Waiting for microphone permission\u2026")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-2 min-h-11 rounded border px-3", onClick: cancelRecordingPermission }, safeT(t, "immersive.cancel_microphone_request", "Cancel microphone request"))), recordingCloseRequested && /* @__PURE__ */ React.createElement("div", { ref: recordingClosePanelRef, tabIndex: -1, "data-recording-close-pending": true, className: "basis-full rounded-lg border p-3 text-sm", style: { color: c.ink, borderColor: c.dim } }, /* @__PURE__ */ React.createElement("p", { role: "status" }, recordingSaveState ? safeT(t, "immersive.recording_close_unsaved", "Save or discard this recording before closing Read Along.") : recording ? safeT(t, "immersive.recording_finishing_close", "Finishing your recording before closing\u2026") : safeT(t, "immersive.recording_no_take_close", "No take was available to save. Review the recording message, then close Read Along.")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-2 min-h-11 rounded border px-3", onClick: cancelRecordingClose }, safeT(t, "immersive.keep_read_along_open", "Keep Read Along open"))), recordingTransitionNotice && /* @__PURE__ */ React.createElement("p", { role: "status", className: "basis-full text-sm" }, recordingTransitionNotice), recordingSaveState && /* @__PURE__ */ React.createElement("div", { ref: recordingRecoveryRef, tabIndex: -1, "data-recording-save-state": recordingSaveState, className: "basis-full rounded-lg border p-3 text-sm", style: { color: c.ink, borderColor: c.dim } }, /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite" }, recordingSaveState === "saving" ? safeT(t, "immersive.recording_saving", "Saving recording\u2026") : recordingSaveState === "saved" ? safeT(t, "immersive.recording_saved", "Recording saved.") : safeT(t, "immersive.recording_save_failed", "Recording could not be saved. Your take is still here. Retry saving or discard it before leaving this sentence.")), recordingDownloadNotice && /* @__PURE__ */ React.createElement("p", { role: "status" }, recordingDownloadNotice), recordingSaveState !== "saved" && /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded border px-3", disabled: recordingSaveState === "saving", onClick: saveRecordingDraft }, safeT(t, "immersive.retry_recording_save", "Retry saving")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded border px-3", "aria-pressed": recordingPreviewPlaying, onClick: previewRecordingDraft }, recordingPreviewPlaying ? safeT(t, "immersive.stop_take_preview", "Stop preview") : safeT(t, "immersive.preview_this_take", "Preview this take")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded border px-3", onClick: downloadRecordingDraft }, safeT(t, "immersive.download_recording", "Download this recording")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded border px-3", disabled: recordingSaveState === "saving", onClick: discardRecordingDraft }, safeT(t, "immersive.discard_recording", "Discard recording")))), /* @__PURE__ */ React.createElement("label", { className: "min-h-11 flex items-center gap-2 cursor-pointer" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: autoAdvance, onChange: (e) => setAutoAdvance(e.target.checked), "aria-label": safeT(t, "immersive.auto_advance_aria", "Auto-advance to next sentence") }), /* @__PURE__ */ React.createElement("span", { style: { color: c.ink } }, _alloW2T("immersive_reader.ui.auto_advance", "Auto-advance"))), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-1", role: "group", "aria-label": safeT(t, "immersive.playback_speed_aria", "Playback speed") }, /* @__PURE__ */ React.createElement("span", { style: { color: c.dim } }, "SPEED"), [0.75, 1, 1.25, 1.5].map((rate) => /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3038,7 +3671,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     },
     rate,
     "\xD7"
-  ))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.dim } }, "THEME"), /* @__PURE__ */ React.createElement("select", { "aria-label": _alloW2T("immersive_reader.ui.theme", "Theme"), value: theme, onChange: (e) => setTheme(e.target.value), className: "min-h-11 text-xs rounded px-2 py-1 border", style: { borderColor: c.ink, background: c.bg, color: c.ink } }, /* @__PURE__ */ React.createElement("option", { value: "warm" }, _alloW2T("immersive_reader.ui.warm_2", "\u2600\uFE0F Warm")), /* @__PURE__ */ React.createElement("option", { value: "dark" }, _alloW2T("immersive_reader.ui.dark", "\u{1F319} Dark")), /* @__PURE__ */ React.createElement("option", { value: "sepia" }, _alloW2T("immersive_reader.ui.sepia", "\u{1F4DC} Sepia")))), isAudioLoading && /* @__PURE__ */ React.createElement("span", { id: "karaoke-audio-loading-status", className: "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-extrabold shadow-sm", role: "status", "aria-live": "polite", "aria-atomic": "true", style: { color: c.ink, background: c.accent, border: `1px solid ${c.sweep}66` } }, /* @__PURE__ */ React.createElement(Loader2, { size: 15, className: "animate-spin motion-reduce:animate-none shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, audioLoadingText)), /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.dim } }, _alloW2T("immersive_reader.ui.size", "SIZE")), /* @__PURE__ */ React.createElement("input", { "data-karaoke-size-control": "", "aria-label": safeT(t, "immersive.karaoke_size_aria", "Text size"), "aria-valuetext": `${karaokeSize}%`, type: "range", min: "80", max: "180", step: "10", value: karaokeSize, onChange: (e) => updateKaraokeSize(parseInt(e.target.value, 10)), className: "w-20 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" }), /* @__PURE__ */ React.createElement("span", { className: "font-mono w-11 text-end", "data-karaoke-size-out": "" }, karaokeSize, "%")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: c.dim } }, "THEME"), /* @__PURE__ */ React.createElement("select", { "aria-label": _alloW2T("immersive_reader.ui.theme", "Theme"), value: theme, onChange: (e) => setTheme(e.target.value), className: "min-h-11 text-xs rounded px-2 py-1 border", style: { borderColor: c.ink, background: c.bg, color: c.ink } }, /* @__PURE__ */ React.createElement("option", { value: "warm" }, _alloW2T("immersive_reader.ui.warm_2", "\u2600\uFE0F Warm")), /* @__PURE__ */ React.createElement("option", { value: "dark" }, _alloW2T("immersive_reader.ui.dark", "\u{1F319} Dark")), /* @__PURE__ */ React.createElement("option", { value: "sepia" }, _alloW2T("immersive_reader.ui.sepia", "\u{1F4DC} Sepia")))), isAudioLoading && /* @__PURE__ */ React.createElement("span", { id: "karaoke-audio-loading-status", className: "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-extrabold shadow-sm", role: "status", "aria-live": "polite", "aria-atomic": "true", style: { color: c.ink, background: c.accent, border: `1px solid ${c.sweep}66` } }, /* @__PURE__ */ React.createElement(Loader2, { size: 15, className: "animate-spin motion-reduce:animate-none shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, audioLoadingText)), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3086,6 +3719,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         setSentenceIdx(0);
         setSweepPct(0);
         setIsPlaying(false);
+        announceKaraoke("Returned to start");
       },
       className: "min-h-11 px-3 py-1 rounded text-xs transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
       style: { background: c.dim + "33", color: c.ink },
@@ -3104,7 +3738,60 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       title: _alloW2T("immersive_reader.ui.copies_a_technical_trace_of_the", "Copies a technical trace of the last read-aloud attempts \u2014 paste it into a bug report if audio gets stuck.")
     },
     diagnosticsCopied ? _alloW2T("immersive_reader.ui.copied", "\u2713 Copied") : _alloW2T("immersive_reader.ui.diagnostics", "\u{1FA7A} Diagnostics")
-  )))), /* @__PURE__ */ React.createElement("div", { id: "karaoke-reading-content", tabIndex: -1, className: "flex-1 min-h-48 min-w-0 overflow-auto px-6 md:px-16 py-10", style: { scrollBehavior: reducedMotion ? "auto" : "smooth" } }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto", style: { fontSize: "clamp(1.5rem, 2.4vw, 2.25rem)", lineHeight: 1.7, fontFamily: 'Georgia, "Iowan Old Style", "Times New Roman", serif' } }, !sentences.length && /* @__PURE__ */ React.createElement("p", { role: "status" }, safeT(t, "immersive.no_text", "No text to read. Close the reader and choose a passage.")), sentences.map((s, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, renderSentence(s, i), " ")))), /* @__PURE__ */ React.createElement("div", { className: "h-2 w-full", role: "progressbar", "aria-valuenow": Math.round(overallPct), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": _alloW2T("immersive_reader.ui.sentence_of", "Sentence {v1} of {v2} ({v3}%)", { v1: sentences.length > 0 ? sentenceIdx + 1 : 0, v2: sentences.length, v3: Math.round(overallPct) }), "aria-label": safeT(t, "a11y.reading_progress", "Reading progress"), style: { background: c.dim + "33" } }, /* @__PURE__ */ React.createElement("div", { className: "h-full", style: { width: overallPct + "%", backgroundColor: c.sweep, transition: reducedMotion ? "none" : "width 0.2s linear" } })), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-2 text-center text-xs", style: { color: c.dim } }, _alloW2T("immersive_reader.ui.space_play_pause_sentences_home_end", "Space play/pause \xB7 \u2190 \u2192 sentences \xB7 Home/End jump \xB7 click any sentence to jump \xB7 Esc closes")));
+  )))), /* @__PURE__ */ React.createElement("div", { "data-karaoke-reader-status": "", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, karaokeAnnouncement), /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      id: "karaoke-reading-content",
+      tabIndex: -1,
+      className: "flex-1 min-h-48 min-w-0 overflow-auto px-6 md:px-16 py-10",
+      style: { scrollBehavior: reducedMotion ? "auto" : "smooth" },
+      onTouchStart: (e) => {
+        const pt = e.touches && e.touches[0];
+        if (pt) karaokeTouchSwipeRef.current = { x: pt.clientX, y: pt.clientY };
+      },
+      onTouchEnd: (e) => {
+        const st = karaokeTouchSwipeRef.current;
+        karaokeTouchSwipeRef.current = null;
+        const pt = e.changedTouches && e.changedTouches[0];
+        if (!st || !pt || !sentences.length) return;
+        const dx = pt.clientX - st.x, dy = pt.clientY - st.y;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const isRtl = isRtlPassage || typeof window !== "undefined" && window.getComputedStyle && e.currentTarget && window.getComputedStyle(e.currentTarget).direction === "rtl";
+          const step = (dx < 0 ? 1 : -1) * (isRtl ? -1 : 1);
+          goToSentence(sentenceIdx + step);
+        }
+      }
+    },
+    (() => {
+      const kw = typeof wideText === "boolean" ? wideText : _readSavedWideText();
+      return /* @__PURE__ */ React.createElement("div", { "data-karaoke-stage": "", dir: isRtlPassage ? "rtl" : "auto", "data-wide-text": kw ? "1" : "0", className: "max-w-3xl mx-auto", style: { "--allo-karaoke-scale": String(karaokeSize / 100), fontSize: `clamp(${(1.5 * karaokeSize / 100).toFixed(2)}rem, ${(2.4 * karaokeSize / 100).toFixed(2)}vw, ${(2.25 * karaokeSize / 100).toFixed(2)}rem)`, lineHeight: kw ? 2 : 1.7, letterSpacing: kw ? "0.08em" : void 0, wordSpacing: kw ? "0.18em" : void 0, fontFamily: _resolveReaderFont(fontFamily) } }, !sentences.length && /* @__PURE__ */ React.createElement("p", { role: "status" }, safeT(t, "immersive.no_text", "No text to read. Close the reader and choose a passage.")), sentences.map((s, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, renderSentence(s, i), " ")));
+    })()
+  ), /* @__PURE__ */ React.createElement("div", { tabIndex: 0, className: "h-3 w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400", title: safeT(t, "immersive.click_to_seek", "Click or use arrow keys to jump to any spot"), onClick: (e) => {
+    if (!sentences.length || !e || !e.currentTarget) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    const rawRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const isRtl = isRtlPassage || typeof window !== "undefined" && window.getComputedStyle && window.getComputedStyle(e.currentTarget).direction === "rtl";
+    const ratio = isRtl ? 1 - rawRatio : rawRatio;
+    goToSentence(Math.min(sentences.length - 1, Math.floor(ratio * sentences.length)));
+  }, onKeyDown: (e) => {
+    if (!sentences.length) return;
+    const isRtl = isRtlPassage || typeof window !== "undefined" && window.getComputedStyle && e.currentTarget && window.getComputedStyle(e.currentTarget).direction === "rtl";
+    const fwd = isRtl ? "ArrowLeft" : "ArrowRight";
+    const back = isRtl ? "ArrowRight" : "ArrowLeft";
+    let next = null;
+    if (e.key === fwd || e.key === "ArrowDown") next = Math.min(sentences.length - 1, sentenceIdx + 1);
+    else if (e.key === back || e.key === "ArrowUp") next = Math.max(0, sentenceIdx - 1);
+    else if (e.key === "PageDown") next = Math.min(sentences.length - 1, sentenceIdx + 3);
+    else if (e.key === "PageUp") next = Math.max(0, sentenceIdx - 3);
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = sentences.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === "function") e.nativeEvent.stopPropagation();
+    goToSentence(next);
+  }, role: "progressbar", "aria-valuenow": Math.round(overallPct), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": _alloW2T("immersive_reader.ui.sentence_of", "Sentence {v1} of {v2} ({v3}%)", { v1: sentences.length > 0 ? sentenceIdx + 1 : 0, v2: sentences.length, v3: Math.round(overallPct) }), "aria-label": safeT(t, "a11y.reading_progress", "Reading progress"), style: { background: c.dim + "33" } }, /* @__PURE__ */ React.createElement("div", { className: "h-full", style: { width: overallPct + "%", backgroundColor: c.sweep, transition: reducedMotion ? "none" : "width 0.2s linear" } })), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-2 text-center text-sm", style: { color: c.dim } }, _alloW2T("immersive_reader.ui.space_play_pause_sentences_home_end", "Space play/pause \xB7 \u2190 \u2192 sentences \xB7 [ ] speed \xB7 +/\u2212 size \xB7 R restart \xB7 Home/End jump \xB7 Esc closes")));
 });
 function ReadAlongWithPlace({ listeningPlace, ...props }) {
   const { t } = useContext(LanguageContext);
@@ -3130,8 +3817,9 @@ function ReadAlongWithPlace({ listeningPlace, ...props }) {
       "aria-modal": "true",
       "aria-labelledby": "listening-place-title",
       tabIndex: -1,
+      "data-immersive-reader": "true",
       onKeyDown: (event) => {
-        if (!isTopOverlayTrap(dialog.current) || isImeComposing(event)) return;
+        if (!isTopOverlayTrap(dialog.current) || event.ctrlKey || event.metaKey || event.altKey || isImeComposing(event)) return;
         if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
@@ -3165,6 +3853,7 @@ const _isDarkHex = (hex) => {
   return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 };
 const _IMMERSIVE_HEADER_SCALE = { 1: 1.5, 2: 1.35, 3: 1.22, 4: 1.12, 5: 1.05, 6: 1 };
+const _POS_LABELS = { noun: "Noun", verb: "Verb", adj: "Adjective", adv: "Adverb" };
 const ImmersiveWord = React.memo(({ wordData, settings, onClick, isActive }) => {
   const { t } = useContext(LanguageContext);
   const isWordInteractive = !!onClick && /[\p{L}\p{N}]/u.test(wordData.text || "");
@@ -3172,7 +3861,7 @@ const ImmersiveWord = React.memo(({ wordData, settings, onClick, isActive }) => 
   const isDarkBg = _isDarkHex(settings.bgColor);
   const isPosHighlighted = wordData.pos === "noun" && settings.showNouns || wordData.pos === "verb" && settings.showVerbs || wordData.pos === "adj" && settings.showAdjectives || wordData.pos === "adv" && settings.showAdverbs;
   const getPosLabel = (posCode) => {
-    return t(`immersive.pos.${posCode}`) || posCode;
+    return safeT(t, `immersive.pos.${posCode}`, _POS_LABELS[posCode] || posCode);
   };
   let content = wordData.text;
   if (isSyllableMode) {
@@ -3198,7 +3887,7 @@ const ImmersiveWord = React.memo(({ wordData, settings, onClick, isActive }) => 
     }
   }
   const handleKeyDown = (e) => {
-    if (isImeComposing(e)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onClick(e);

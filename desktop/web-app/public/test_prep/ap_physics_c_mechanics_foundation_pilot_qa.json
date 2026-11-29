@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "packId": "ap-physics-c-mechanics-foundation-pilot",
+  "libraryId": "ap-physics-c-mechanics-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "summary": {
+    "itemCount": 320,
+    "unitCount": 7,
+    "officialTopicCount": 41,
+    "coveredTopicCount": 41,
+    "chapterCount": 7,
+    "sectionCount": 21,
+    "knowledgeCheckCount": 21,
+    "kcTiedRate": 0,
+    "verifiedMathRoutineCount": 103,
+    "phys1Overlaps": 0,
+    "phys2Overlaps": 0,
+    "answerDistribution": [
+      80,
+      80,
+      80,
+      80
+    ],
+    "hardFindings": 0,
+    "totalFindings": 0
+  },
+  "assets": {
+    "packSha256": "7273ba2760ec602542e6276d0277ff45a3d9836e667f3e1be6eb17c74c1a97df",
+    "librarySha256": "52da21d968ab06d64d06a250a9eaceb71f77e0144bfefaa3805b756e2e7b71d4"
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 7 revised AP Physics C: Mechanics CED units, 41 official calculus-based topics, public weight ranges, and 3 Science Practices are covered.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 80/80/80/80 A-D distribution, zero KC lexical leakage, < 15% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars; every flashcard back >= 80 chars.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and Science Practice.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (7 chapters, 21 sections, 21 checks, 21 cards, 7 aids, 7 diagrams, 7 quick ref, 28 glossary, 6 playbooks, 4 FRQ workshops, 9 sessions, routes) match declared counts.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and FRQ workshops meet structural, accessibility, uniqueness, and depth invariants.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (College Board, OpenStax University Physics Vol 1, NIST PML) and native-original provenance markers are complete.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent AP Physics C: Mechanics subject-expert review remains pending and release-blocking.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word prose defects across pack and library.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "Programmatic verification of >= 98 AP Physics C: Mechanics calculus routines passes 100%.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts within Mechanics AND zero duplicates (Jaccard >= 0.80) against AP Physics 1 and AP Physics 2.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass",
+      "findingCount": 0
+    }
+  ],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "7273ba2760ec602542e6276d0277ff45a3d9836e667f3e1be6eb17c74c1a97df",
+      "deploySha256": "7273ba2760ec602542e6276d0277ff45a3d9836e667f3e1be6eb17c74c1a97df"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "52da21d968ab06d64d06a250a9eaceb71f77e0144bfefaa3805b756e2e7b71d4",
+      "deploySha256": "52da21d968ab06d64d06a250a9eaceb71f77e0144bfefaa3805b756e2e7b71d4"
+    }
+  ],
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-physics-c-mechanics-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "",
+    "itemCount": 320,
+    "units": {
+      "declaredCount": 7,
+      "representedCount": 7,
+      "missing": [],
+      "itemsPerUnit": {
+        "kinematics": 45,
+        "force-and-translational-dynamics": 65,
+        "work-energy-and-power": 50,
+        "linear-momentum": 40,
+        "torque-and-rotational-dynamics": 45,
+        "energy-and-momentum-of-rotating-systems": 40,
+        "oscillations": 35
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 41,
+      "representedCount": 41,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 41,
+      "minItemsPerDeclaredTopic": 5,
+      "medianItemsPerDeclaredTopic": 7,
+      "itemsPerTopic": {
+        "1.1": 7,
+        "1.2": 9,
+        "1.3": 11,
+        "1.4": 7,
+        "1.5": 11,
+        "2.1": 7,
+        "2.2": 5,
+        "2.3": 5,
+        "2.4": 5,
+        "2.5": 7,
+        "2.7": 6,
+        "2.8": 5,
+        "2.9": 9,
+        "2.10": 8,
+        "2.6": 8,
+        "3.1": 8,
+        "3.2": 10,
+        "3.3": 11,
+        "3.4": 10,
+        "3.5": 11,
+        "4.1": 7,
+        "4.2": 7,
+        "4.3": 11,
+        "4.4": 15,
+        "5.1": 6,
+        "5.2": 6,
+        "5.3": 5,
+        "5.4": 9,
+        "5.5": 6,
+        "5.6": 13,
+        "6.1": 5,
+        "6.2": 6,
+        "6.3": 5,
+        "6.4": 8,
+        "6.5": 8,
+        "6.6": 8,
+        "7.1": 7,
+        "7.2": 7,
+        "7.3": 7,
+        "7.4": 7,
+        "7.5": 7
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 320,
+      "counts": {
+        "0": 80,
+        "1": 80,
+        "2": 80,
+        "3": 80
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 320,
+      "keyCycleSharePercent": 15,
+      "keyLongestSharePercent": 13.1,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 960,
+      "distinctDistractorRationaleCount": 960,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 7,
+      "sections": 21,
+      "knowledgeChecks": 21,
+      "flashcards": 21,
+      "memoryAids": 7,
+      "diagrams": 7,
+      "diagramPlacements": 7,
+      "glossaryTerms": 28,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 21,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 9,
+      "spacedReviewPlans": 7,
+      "sourceCatalog": 5
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 7,
+      "sectionCount": 21,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 1101,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "blueprintCoverageCore": {
+    "assessment": "structurally-complete",
+    "unresolvedCrossReferences": 0,
+    "emptyLayers": [],
+    "testWisenessAdvisories": []
+  },
+  "findings": []
+}

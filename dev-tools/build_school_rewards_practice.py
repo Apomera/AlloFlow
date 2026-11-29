@@ -18,6 +18,7 @@ portal = io.open('apps_script/school_rewards/Portal.html', encoding='utf-8', new
 toolbar_css = r'''
 <style>
   html{scroll-padding-top:96px}
+  :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}
   .practice-skip{position:absolute;inset-inline-start:8px;top:8px;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;z-index:9999;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:8px;border:2px solid #fbbf24;background:#1e1b4b;color:#fff;font-weight:800;text-decoration:none}
   .practice-skip:focus,.practice-skip:focus-visible{inset-inline-start:8px;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;pointer-events:auto;outline:3px solid #fbbf24;outline-offset:2px}
   .practice-bar{position:sticky;top:0;z-index:30;background:#1e1b4b;color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;border-bottom:3px solid #fbbf24}
@@ -307,7 +308,7 @@ tour_js = r'''
   function endTour(){clearTimeout(stepTimer);stepTimer=null;stepGeneration++;clearTarget();if(box){box.remove();box=null}index=-1;$('practice-tour').focus()}
   $('practice-tour').onclick=function(){if(!steps.length){$('practice-panel').hidden=false;$('practice-customize').setAttribute('aria-expanded','true');status('The tour has no steps for the '+P.role()+' role yet. Add a step below and choose that role, or use the built-in tour.');$('practice-add-step').focus();return}showStep(0)};
   applyWrap();watchWrap();
-  document.addEventListener('keydown',function(e){if(e.isComposing||e.keyCode===229)return;if(e.key!=='Escape')return;if(index>=0){endTour();return}var panel=$('practice-panel');if(panel&&!panel.hidden){panel.hidden=true;var cbtn=$('practice-customize');if(cbtn){cbtn.setAttribute('aria-expanded','false');cbtn.focus()}}});
+  document.addEventListener('keydown',function(e){if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key!=='Escape')return;if(index>=0){endTour();return}var panel=$('practice-panel');if(panel&&!panel.hidden){panel.hidden=true;var cbtn=$('practice-customize');if(cbtn){cbtn.setAttribute('aria-expanded','false');cbtn.focus()}}});
   window.srPracticeTour={steps:function(){return steps},show:showStep,end:endTour};
   // Start only on request so the introduction stays in place for the presenter.
 })();
@@ -321,7 +322,7 @@ if not main_match:
 main_tag = main_match.group(0)
 id_match = re.search(r'\bid="([^"]+)"', main_tag)
 main_id = id_match.group(1) if id_match else 'main-content'
-head = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="referrer" content="no-referrer">\n<meta name="robots" content="noindex">\n<title>School Rewards &amp; Store: Practice portal | AlloFlow</title>\n<meta name="description" content="Try the AlloFlow School Rewards portal with fictional data in your browser. Nothing here reaches a real ledger.">\n</head>\n<body>\n<a class="skip-link practice-skip" href="#' + main_id + '">Skip to practice workspace</a>\n'
+head = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="referrer" content="no-referrer">\n<meta name="robots" content="noindex">\n<meta name="theme-color" content="#f3f6fb" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#0f1520" media="(prefers-color-scheme: dark)">\n<title>School Rewards &amp; Store: Practice portal | AlloFlow</title>\n<meta name="description" content="Try the AlloFlow School Rewards portal with fictional data in your browser. Nothing here reaches a real ledger.">\n<link rel="icon" type="image/svg+xml" href="allobot.svg">\n<link rel="apple-touch-icon" href="allobot.png">\n</head>\n<body>\n<a class="skip-link practice-skip" href="#' + main_id + '">Skip to practice workspace</a>\n'
 page = head + portal.replace(main_tag, toolbar_css + toolbar_html + stub_js + main_tag, 1)
 if page.count('</script>') != 2: raise SystemExit('unexpected script count %d' % page.count('</script>'))
 last = page.rfind('</script>') + len('</script>')

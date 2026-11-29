@@ -21,7 +21,9 @@ module.exports = {
     symbol_runner_done: 'Check',
     symbol_runner_correct: 'Yes. {word} matches {answer}.',
     symbol_runner_retry: 'Not quite. Look at {word} and try {answer} once more.',
+    symbol_runner_retry_prompt: 'Not quite. Look closely and try once more.',
     symbol_runner_missed: 'Here is the answer for {word}: {answer}.',
+    symbol_runner_stroop_note: 'Note: This activity uses ink colors (red, blue, green, gold). Learners with color-vision differences may use another mode.',
   },
   prepare: function (p) {
     p = p || {};
@@ -417,14 +419,12 @@ module.exports = {
       style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:var(--sr-keys,440px);margin:0 auto',
     });
 
-    var shapeMap = { red: '●', blue: '▲', green: '■', gold: '★' };
     var choiceButtons = item.choices.map(function (c, cIdx) {
-      var shapeCue = item.stroopInk ? (shapeMap[String(c).toLowerCase()] || '') : '';
       var labelChildren = [];
       if (ctx.check && !numericChoices) {
         labelChildren.push(ctx.el('span', { 'aria-hidden': 'true', style: 'font-size:0.85rem;opacity:0.75;margin-inline-end:6px', text: String(cIdx + 1) }));
       }
-      labelChildren.push(ctx.el('span', { text: shapeCue ? (shapeCue + ' ' + c) : c }));
+      labelChildren.push(ctx.el('span', { text: c }));
       var cb = ctx.el('button', {
         type: 'button',
         'data-sr-choice': c,
@@ -439,9 +439,15 @@ module.exports = {
       return { val: c, node: cb };
     });
 
-    var padWrap = ctx.el('div', { 'data-sr-pad': '' }, [typedRow, choiceGroup]);
+    var colorNote = item.stroopInk
+      ? ctx.el('p', { class: 'muted', 'data-sr-color-note': '', style: 'text-align:center;font-size:0.88rem;margin:10px 0 0', text: L.symbol_runner_stroop_note || 'Note: This activity uses ink colors (red, blue, green, gold). Learners with color-vision differences may use another mode.' })
+      : null;
+    var padWrap = ctx.el('div', { 'data-sr-pad': '' }, [typedRow, choiceGroup, colorNote]);
     var sealedPick = false;
     var revealAnswer = null;
+    // Restrict errorless answer modeling on Attempt-1 retry to Rehearsal / letter modes only — never spoil math, subitizing, flanker, or Stroop.
+    var isRehearsalRetry = (item.role === 'new' || item.role === 'known' || item.study === true || /^(letter|letters|rehearsal|alphabet|phoneme)/i.test(String(item.mode || '')))
+      && !(item.dots > 0 || item.stroopInk || item.sizePair || item.flankerCenter >= 0 || /math|fact|subit|flanker|stroop|quantity|size|number|digit/i.test(String(item.mode || '')) || /[+\-\u00d7\u00f7=]/.test(String(item.word || '')));
 
     function submitAnswer(raw) {
       if (phase !== 'play' || !lockedOn || ctx.isDone() || sealedPick) return;
@@ -458,7 +464,9 @@ module.exports = {
       var right = clean === item.answer;
       var res = ctx.answer(clean, right, {
         correctText: ctx.fmt(L.symbol_runner_correct, { word: item.word, answer: item.answer }),
-        retryText: ctx.fmt(L.symbol_runner_retry, { word: item.word, answer: item.answer }),
+        retryText: isRehearsalRetry
+          ? ctx.fmt(L.symbol_runner_retry, { word: item.word, answer: item.answer })
+          : (L.symbol_runner_retry_prompt || 'Not quite. Look closely and try once more.'),
         missedText: ctx.fmt(L.symbol_runner_missed, { word: item.word, answer: item.answer }),
       });
       if (res === 'retry') {

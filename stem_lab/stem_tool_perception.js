@@ -579,7 +579,7 @@
         fnMuted = !!window.__alloIsGlobalMuted();
       }
     } catch (_) { fnMuted = false; }
-    return fnMuted || (typeof window !== 'undefined' && !!window._alloGlobalMute);
+    return fnMuted || (typeof window !== 'undefined' && !!(window._alloGlobalMute || window.__alloGlobalMuted === true));
   }
   function signedNum(value) {
     var rounded = Number(Number(value || 0).toFixed(1));

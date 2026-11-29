@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 beforeAll(() => {
+  // 2026-11-27 (Item 3.4): diagnostics panel is educator-only (fails closed in student/unknown views).
+  window.__alloPendingCoachPosture = 'educator';
   window.__alloTtsTrace = [
     { at: Date.now(), event: 'pk:seq', detail: { idx: 0, source: 'fresh' } },
     { at: Date.now(), event: 'fetch:timeout', detail: { afterMs: 60000 } },
@@ -81,29 +83,27 @@ describe('error reporter TTS tab', () => {
     expect(panel.textContent).toContain('1 module(s) FAILED: TTS');
   });
 
-  it('Send-to-Developers payload carries identity + both trace tails', () => {
-    // The clear-trace test above emptied the ring; repopulate so the report
-    // has a read-aloud tail to attach.
+  it('local Copy log carries identity and per-tab Copy diagnostics carries both trace tails (2026-11-27 Item 3.4: full log upload removed)', async () => {
     window.__alloTtsTrace.push({ at: Date.now(), event: 'pk:seq', detail: { idx: 1, source: 'buffer' } });
-    // The report body is what reaches the bug form/worker — drive it via the
-    // Copy log button, which renders the same payload. Trace tails are part of
-    // the technical log, a teacher-view opt-in since 2026-10-28.
-    window.__alloPendingCoachPosture = 'educator';
-    document.getElementById('aer-tab-errors').click();
-    document.getElementById('aer-include-log').click();
     let copied = '';
-    window.navigator.clipboard || Object.defineProperty(window.navigator, 'clipboard', { value: {}, configurable: true });
     Object.defineProperty(window.navigator, 'clipboard', {
       value: { writeText: (t) => { copied = t; return Promise.resolve(); } },
       configurable: true,
     });
+    document.getElementById('aer-tab-errors').click();
+    expect(document.getElementById('aer-include-log')).toBeNull();
     document.getElementById('aer-copy').click();
-    return Promise.resolve().then(() => {
-      expect(copied).toContain('== Diagnostics: build deadbeef1 · canvas');
-      expect(copied).toContain('Read-aloud trace');
-      expect(copied).toContain('pk:seq');
-      expect(copied).toContain('Session sync trace');
-      expect(copied).toContain('sync:REFUSED-tier2');
-    });
+    await Promise.resolve();
+    expect(copied).toContain('== Diagnostics: build deadbeef1 · canvas');
+
+    document.getElementById('aer-tab-tts').click();
+    document.getElementById('aer-tts-copy').click();
+    await Promise.resolve();
+    expect(copied).toContain('pk:seq');
+
+    document.getElementById('aer-tab-session').click();
+    document.getElementById('aer-sess-copy').click();
+    await Promise.resolve();
+    expect(copied).toContain('sync:REFUSED-tier2');
   });
 });

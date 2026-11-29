@@ -1363,6 +1363,12 @@
       }
     }
     function readScene() {
+      const globalMuted = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute));
+      if (globalMuted) {
+        stopReading();
+        message("App sound is muted. Unmute sound to hear read aloud.", true);
+        return;
+      }
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
         message("Read aloud is unavailable in this browser.", true);
         return;
@@ -2283,8 +2289,9 @@
       :host([data-theme="dark"]) .landscape{border-color:#334155}
       :host([data-theme="contrast"]) .fj-beacon-ring,:host([data-theme="contrast"]) .fj-canopy-glint{display:none!important}
       :host([data-theme="contrast"]) :is(.fj-river-flow,.fj-route-trail,.fj-compass-needle,.fj-contour,.encounter-symbol){animation:none!important}
-      @media(forced-colors:active){.fj-beacon-ring,.fj-canopy-glint{display:none!important}.fj-river-flow,.fj-route-trail,.fj-compass-needle,.fj-contour,.encounter-symbol{animation:none!important}}
-      @media(prefers-reduced-motion:reduce){.fj-river-flow,.fj-route-trail,.fj-beacon-ring,.fj-beacon-ring.fj-beacon-active,.fj-compass-needle,.fj-contour,.fj-canopy-glint,.encounter-symbol{animation:none!important}}
+      :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}
+      @media(forced-colors:active){.fj-beacon-ring,.fj-canopy-glint{display:none!important}.fj-river-flow,.fj-route-trail,.fj-compass-needle,.fj-contour,.encounter-symbol{animation:none!important}:where(button,a,summary,input,select,textarea):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}
+      @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}.fj-river-flow,.fj-route-trail,.fj-beacon-ring,.fj-beacon-ring.fj-beacon-active,.fj-compass-needle,.fj-contour,.fj-canopy-glint,.encounter-symbol{animation:none!important}}
       @container(max-width:720px){.response-mode{align-items:start;flex-direction:column}.response-mode select{width:100%}}
       .fj-prediction{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fffef8}
       .fj-prediction label{display:block;font-size:13px;font-weight:650;line-height:1.5}

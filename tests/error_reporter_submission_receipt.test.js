@@ -10,12 +10,12 @@ const flush = async () => { for (let index = 0; index < 8; index++) await Promis
 const element = (w, id) => w.document.getElementById(id);
 const status = w => element(w, 'aer-submit-status').textContent;
 const click = (w, id) => { expect(element(w, id)).toBeTruthy(); element(w, id).click(); };
-const description = w => element(w, 'aer-description');
-const enterDescription = (w, value) => {
-  const field = description(w);
+const category = w => element(w, 'aer-category');
+const pickCategory = (w, value) => {
+  const field = category(w);
   expect(field).toBeTruthy();
   field.value = value;
-  field.dispatchEvent(new w.Event('input', { bubbles: true }));
+  field.dispatchEvent(new w.Event('change', { bubbles: true }));
   return field;
 };
 const sentPayload = (w, index = 0) => JSON.parse(w.fetch.mock.calls[index][1].body);
@@ -24,17 +24,12 @@ function confirmReview(w) {
   expect(checkbox).toBeTruthy();
   expect(checkbox.disabled).toBe(false);
   if (!checkbox.checked) checkbox.click();
-  // Newly typed credentials are visibly scrubbed on the first confirmation;
-  // review that updated copy and confirm once more, using real DOM actions.
-  checkbox = element(w, 'aer-review-confirm');
-  if (!checkbox.checked) checkbox.click();
   expect(element(w, 'aer-review-confirm').checked).toBe(true);
   expect(element(w, 'aer-send').disabled).toBe(false);
 }
 
-// The captured log text is a teacher-view opt-in since 2026-10-28; `teacher`
-// takes that path the way a teacher would, for tests that check log content.
-function boot(fetchImpl = () => Promise.resolve(response({ ok: true, id: 'bug-receipt-123' })), { teacher = false } = {}) {
+// 2026-11-27 (Item 3.4): diagnostics panel is educator-only, choices-only v2 (no #aer-description / #aer-include-log / Google Form).
+function boot(fetchImpl = () => Promise.resolve(response({ ok: true, id: 'bug-receipt-123' })), { teacher = true } = {}) {
   vi.useFakeTimers();
   const w = new JSDOM('<html><body><button id="trigger">Diagnostics</button></body></html>', {
     url: 'https://example.test/app/?allo_mb=JOIN_SECRET', runScripts: 'outside-only', virtualConsole: new VirtualConsole(),
@@ -53,7 +48,6 @@ function boot(fetchImpl = () => Promise.resolve(response({ ok: true, id: 'bug-re
   api.record('error', logCanary);
   element(w, 'trigger').focus();
   api.openPanel('errors');
-  if (teacher) element(w, 'aer-include-log').click();
   return { w, api, clipboard };
 }
 
@@ -126,7 +120,8 @@ describe('error report submission receipts', () => {
     expect(w.open).not.toHaveBeenCalled();
     expect(element(w, 'aer-report-form')).toBeNull();
     expect(w.fetch.mock.calls[0][0]).toMatch(/\/submitBug$/);
-    expect(JSON.parse(w.fetch.mock.calls[0][1].body).what).toContain(logCanary);
+    expect(sentPayload(w).schema).toBe('bug_report_v2');
+    expect(w.fetch.mock.calls[0][1].body).not.toContain(logCanary);
     expect(w.fetch.mock.calls[0][1].body).not.toContain('JOIN_SECRET');
 
     // Incoming diagnostics rebuild the DOM without losing the saved receipt.
@@ -168,27 +163,17 @@ describe('error report submission receipts', () => {
     expect(w.fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('states rejection honestly and offers an unsent form without logs in its URL', async () => {
+  it('states rejection honestly without Google Form fallback and allows clean retry (2026-11-27 Item 3.4)', async () => {
     const { w } = boot(() => Promise.resolve(response({ ok: false }, false)));
     confirmReview(w);
     click(w, 'aer-send');
     await flush();
     expect(status(w)).toContain('Report not saved');
-    expect(status(w)).toContain('Opening the form does not send your report');
-    expect(status(w)).toContain('press Submit there');
     expect(element(w, 'aer-receipt-id')).toBeNull();
     expect(element(w, 'aer-send').disabled).toBe(false);
-    const form = element(w, 'aer-report-form');
-    expect(form.tagName).toBe('BUTTON');
-    expect(form.getAttribute('href')).toBeNull();
+    expect(element(w, 'aer-report-form')).toBeNull();
+    expect(element(w, 'aer-feedback-link').getAttribute('href')).toBe('packets-feedback.html#from-app');
     expect(w.open).not.toHaveBeenCalled();
-    form.click();
-    expect(status(w)).toContain('cannot confirm a submission made in that form');
-    expect(w.open).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^https:\/\/docs\.google\.com\/forms\//), '_blank', 'noopener,noreferrer');
-    const formUrl = w.open.mock.calls[0][0];
-    expect(formUrl).not.toContain('entry.');
-    expect(formUrl).not.toContain(logCanary);
-    expect(formUrl).not.toContain('JOIN_SECRET');
     expect(w.fetch).toHaveBeenCalledTimes(1);
     w.fetch.mockResolvedValueOnce(response({ ok: true, id: 'retry-receipt' }));
     confirmReview(w);
@@ -291,7 +276,7 @@ describe('error report submission receipts', () => {
     expect(status(w)).not.toContain('bug-receipt-123');
     expect(element(w, 'aer-send').disabled).toBe(true);
     expect(element(w, 'aer-review-confirm').checked).toBe(false);
-    expect(w.document.activeElement).toBe(description(w));
+    expect(w.document.activeElement).toBe(category(w));
     w.fetch.mockResolvedValueOnce(response({ ok: true, id: 'next-receipt' }));
     confirmReview(w);
     click(w, 'aer-send');
@@ -302,15 +287,14 @@ describe('error report submission receipts', () => {
   });
 });
 
-describe('optional error report description', () => {
+describe('choices-only problem report flow (2026-11-27 Item 3.4)', () => {
   it('repairs focus after the launching dialog closes without hijacking later navigation', async () => {
     const { w, api } = boot();
-    // Match browsers' animation-frame path while retaining deterministic timers.
     w.requestAnimationFrame = callback => w.setTimeout(callback, 16);
     api.openManualReport();
     element(w, 'trigger').focus();
     await vi.advanceTimersByTimeAsync(16);
-    expect(w.document.activeElement).toBe(description(w));
+    expect(w.document.activeElement).toBe(category(w));
 
     api.openManualReport();
     element(w, 'aer-close').focus();
@@ -331,7 +315,7 @@ describe('optional error report description', () => {
     expect(w.fetch).not.toHaveBeenCalled();
   });
 
-  it('opens a manual report on Errors with zero captured errors and focuses the description', () => {
+  it('opens a manual report on Errors with zero captured errors and focuses the category picker', () => {
     const { w, api } = boot();
     api.clearBuffer();
     api.openReadAloudLog();
@@ -340,28 +324,27 @@ describe('optional error report description', () => {
     api.openManualReport();
     expect(element(w, 'aer-tab-errors').getAttribute('aria-selected')).toBe('true');
     expect(element(w, 'aer-tab-tts').getAttribute('aria-selected')).toBe('false');
-    expect(w.document.activeElement).toBe(description(w));
+    expect(w.document.activeElement).toBe(category(w));
     expect(api.getBuffer()).toHaveLength(0);
     expect(w.fetch).not.toHaveBeenCalled();
     click(w, 'aer-close');
     expect(w.document.activeElement).toBe(element(w, 'trigger'));
   });
 
-  it('keeps repeated manual entry open with its draft while preserving diagnostic tab and toggle behavior', () => {
+  it('keeps repeated manual entry open with chosen category while preserving diagnostic tab and toggle behavior', () => {
     const { w, api } = boot();
-    const draft = 'I expected the card to stay where I placed it.';
-    enterDescription(w, draft);
+    pickCategory(w, 'audio');
     api.openReadAloudLog();
     expect(element(w, 'aer-tab-tts').getAttribute('aria-selected')).toBe('true');
     const panel = element(w, 'allo-err-panel');
     api.openManualReport();
     expect(element(w, 'allo-err-panel')).toBe(panel);
-    expect(description(w).value).toBe(draft);
-    expect(w.document.activeElement).toBe(description(w));
+    expect(category(w).value).toBe('audio');
+    expect(w.document.activeElement).toBe(category(w));
     api.openManualReport();
     expect(element(w, 'allo-err-panel')).toBe(panel);
-    expect(description(w).value).toBe(draft);
-    expect(w.document.activeElement).toBe(description(w));
+    expect(category(w).value).toBe('audio');
+    expect(w.document.activeElement).toBe(category(w));
     api.openSearchLog();
     expect(element(w, 'aer-tab-search').getAttribute('aria-selected')).toBe('true');
     api.openPanel();
@@ -371,238 +354,105 @@ describe('optional error report description', () => {
     expect(w.fetch).not.toHaveBeenCalled();
   });
 
-  it('labels an optional bounded field and still allows a report without a description', async () => {
-    const { w } = boot(undefined, { teacher: true });
-    const field = description(w);
-    expect(field).toBeTruthy();
-    expect(field.labels[0].textContent).toMatch(/what happened/i);
-    expect(field.labels[0].textContent).toMatch(/optional/i);
-    expect(field.required).toBe(false);
-    // Redact pasted credentials before applying the JS 2,000-character bound;
-    // native maxlength could truncate a secret before it can be recognized.
-    expect(field.getAttribute('maxlength')).toBeNull();
-    expect(field.readOnly).toBe(false);
-    expect(field.getAttribute('aria-describedby').split(/\s+/)).toContain('aer-description-help');
-    expect(element(w, 'aer-description-help').textContent.trim()).not.toBe('');
+  it('exposes zero textareas, links written feedback to packets-feedback.html#from-app, and submits choices-only v2 JSON', async () => {
+    const { w, api } = boot();
+    api.clearBuffer();
+    expect(element(w, 'allo-err-panel').querySelectorAll('textarea').length).toBe(0);
+    expect(element(w, 'aer-feedback-link').getAttribute('href')).toBe('packets-feedback.html#from-app');
+    pickCategory(w, 'looks');
     confirmReview(w);
     click(w, 'aer-send');
     await flush();
-    expect(sentPayload(w).what).toContain(logCanary);
-    expect(sentPayload(w).what).not.toContain('== What happened? ==');
+    expect(sentPayload(w)).toMatchObject({ schema: 'bug_report_v2', category: 'looks', error_count: 0 });
     expect(status(w)).toContain('Report saved');
   });
 
-  it('includes a manual description in the private payload and Copy log when no errors were captured', async () => {
-    const { w, api, clipboard } = boot();
-    api.clearBuffer();
-    const text = 'The blue button stopped responding after I changed the diagram.';
-    enterDescription(w, text);
-    click(w, 'aer-copy');
-    await flush();
-    expect(clipboard.writeText.mock.calls[0][0]).toContain(text);
-    expect(clipboard.writeText.mock.calls[0][0]).toContain('No errors captured');
-    expect(w.fetch).not.toHaveBeenCalled();
-    confirmReview(w);
-    click(w, 'aer-send');
-    await flush();
-    expect(sentPayload(w).what).toMatch(/^== What happened\? ==\n/);
-    expect(sentPayload(w).what).toContain(text);
-    expect(sentPayload(w).what).toContain('No errors captured');
-    expect(w.fetch.mock.calls[0][0]).toMatch(/\/submitBug$/);
-    expect(w.fetch.mock.calls[0][0]).not.toContain(encodeURIComponent(text));
-    expect(w.open).not.toHaveBeenCalled();
-  });
-
-  it('renders drafts as text, keeps them out of storage, and redacts secrets from copied and submitted descriptions', async () => {
-    const { w, api, clipboard } = boot();
-    const raw = '</textarea><img id="description-injected" src=x onerror="alert(1)">\nhttps://example.test/?allo_mb=DESCRIPTION_JOIN_SECRET&token=DESCRIPTION_TOKEN_SECRET&view=normal';
-    enterDescription(w, raw);
-    api.record('error', 'Refresh while a description contains markup');
-    expect(description(w).value).toBe('</textarea><img id="description-injected" src=x onerror="alert(1)">\nhttps://example.test/?allo_mb=[redacted]&token=[redacted]&view=normal');
-    expect(element(w, 'description-injected')).toBeNull();
-    expect(w.alert).not.toHaveBeenCalled();
-    const stored = [w.localStorage, w.sessionStorage].flatMap(store => Array.from({ length: store.length }, (_, index) => store.getItem(store.key(index)))).join('\n');
-    expect(stored).not.toContain('description-injected');
-    expect(stored).not.toContain('DESCRIPTION_JOIN_SECRET');
-    click(w, 'aer-copy');
-    await flush();
-    confirmReview(w);
-    click(w, 'aer-send');
-    await flush();
-    for (const output of [clipboard.writeText.mock.calls[0][0], w.fetch.mock.calls[0][1].body]) {
-      expect(output).toContain('description-injected');
-      expect(output).toContain('[redacted]');
-      expect(output).toContain('view=normal');
-      expect(output).not.toContain('DESCRIPTION_JOIN_SECRET');
-      expect(output).not.toContain('DESCRIPTION_TOKEN_SECRET');
-      expect(output).not.toContain('JOIN_SECRET');
-    }
-    expect(element(w, 'description-injected')).toBeNull();
-  });
-
-  it('bounds the draft to 2000 characters and preserves it ahead of a full diagnostic log', async () => {
-    const { w, api, clipboard } = boot(undefined, { teacher: true });
-    const prefix = 'Description starts here: ';
-    const bounded = prefix + 'd'.repeat(2000 - prefix.length - 1) + '!';
-    expect(bounded.length).toBe(2000);
-    enterDescription(w, bounded + 'DESCRIPTION_OVERFLOW_MUST_NOT_SEND');
-    api.record('error', 'Long diagnostic: ' + 'L'.repeat(12000));
-    expect(description(w).value).toBe(bounded);
-    expect(element(w, 'aer-report-what').value).not.toContain('Long diagnostic:');
-    click(w, 'aer-refresh-report');
-    expect(element(w, 'aer-report-what').value).toContain('Long diagnostic:');
-    click(w, 'aer-copy');
-    await flush();
-    confirmReview(w);
-    click(w, 'aer-send');
-    await flush();
-    const what = sentPayload(w).what;
-    expect(what.length).toBeLessThanOrEqual(16000);
-    expect(element(w, 'aer-report-what').value.length).toBeLessThanOrEqual(8000);
-    expect(what).toContain(bounded);
-    expect(what).toContain('Long diagnostic:');
-    expect(what.indexOf(bounded)).toBeLessThan(what.indexOf('Long diagnostic:'));
-    expect(what).not.toContain('DESCRIPTION_OVERFLOW_MUST_NOT_SEND');
-    expect(clipboard.writeText.mock.calls[0][0]).toContain(bounded);
-    expect(clipboard.writeText.mock.calls[0][0]).not.toContain('DESCRIPTION_OVERFLOW_MUST_NOT_SEND');
-  });
-
-  it('retains the draft across diagnostic refreshes, filters, all tabs, log clearing, and close/reopen', () => {
+  it('retains chosen category across diagnostic refreshes, filters, all tabs, log clearing, and close/reopen', () => {
     const { w, api } = boot();
-    const draft = 'I selected a card, then the placement menu disappeared.';
-    enterDescription(w, draft);
+    pickCategory(w, 'blank');
     api.record('error', 'Diagnostic refresh');
-    expect(description(w).value).toBe(draft);
+    expect(category(w).value).toBe('blank');
     const filter = element(w, 'aer-filter');
     filter.value = 'all';
     filter.dispatchEvent(new w.Event('change', { bubbles: true }));
-    expect(description(w).value).toBe(draft);
+    expect(category(w).value).toBe('blank');
     for (const tab of ['tts', 'session', 'search']) {
       click(w, 'aer-tab-' + tab);
       click(w, 'aer-tab-errors');
-      expect(description(w).value).toBe(draft);
+      expect(category(w).value).toBe('blank');
     }
     click(w, 'aer-clear');
     expect(api.getBuffer()).toHaveLength(0);
-    expect(description(w).value).toBe(draft);
+    expect(category(w).value).toBe('blank');
     click(w, 'aer-close');
     api.openPanel('errors');
-    expect(description(w).value).toBe(draft);
+    expect(category(w).value).toBe('blank');
     expect(w.fetch).not.toHaveBeenCalled();
   });
 
-  it.each(['rejected', 'network', 'timeout'])('retains an editable draft after %s and sends edits on deliberate retry', async outcome => {
+  it.each(['rejected', 'network', 'timeout'])('keeps choices editable after %s and sends updated choices on deliberate retry', async outcome => {
     const fetchImpl = outcome === 'rejected' ? () => Promise.resolve(response({ ok: false }, false))
       : outcome === 'network' ? () => Promise.reject(new Error('Synthetic disconnected request'))
         : () => new Promise(() => {});
     const { w, api } = boot(fetchImpl);
-    const draft = 'The original explanation of the problem.';
-    enterDescription(w, draft);
+    pickCategory(w, 'click');
     confirmReview(w);
     click(w, 'aer-send');
     if (outcome === 'timeout') await vi.advanceTimersByTimeAsync(20000);
     else await flush();
-    expect(description(w).value).toBe(draft);
-    expect(description(w).readOnly).toBe(false);
-    expect(description(w).disabled).toBe(false);
-    const fallback = element(w, 'aer-report-form');
-    expect(fallback).toBeTruthy();
-    expect(fallback.tagName).toBe('BUTTON');
-    expect(fallback.getAttribute('href')).toBeNull();
+    expect(category(w).value).toBe('click');
+    expect(category(w).disabled).toBe(false);
+    expect(element(w, 'aer-report-form')).toBeNull();
     expect(w.open).not.toHaveBeenCalled();
     api.record('error', 'An event after the failed attempt');
     click(w, 'aer-close');
     api.openPanel('errors');
-    expect(description(w).value).toBe(draft);
-    const revised = draft + ' It also happens after reopening.';
-    enterDescription(w, revised);
-    w.fetch.mockResolvedValueOnce(response({ ok: true, id: 'description-retry-receipt' }));
+    expect(category(w).value).toBe('click');
+    pickCategory(w, 'audio');
+    w.fetch.mockResolvedValueOnce(response({ ok: true, id: 'choices-retry-receipt' }));
     confirmReview(w);
     click(w, 'aer-send');
     await flush();
-    expect(sentPayload(w).what).toContain(draft);
-    expect(sentPayload(w).what).not.toContain('It also happens');
-    expect(sentPayload(w, 1).what).toContain(revised);
-    expect(element(w, 'aer-receipt-id').textContent).toBe('description-retry-receipt');
+    expect(sentPayload(w).category).toBe('click');
+    expect(sentPayload(w, 1).category).toBe('audio');
+    expect(element(w, 'aer-receipt-id').textContent).toBe('choices-retry-receipt');
     expect(w.fetch).toHaveBeenCalledTimes(2);
   });
 
-  it('locks the pending and saved description snapshot until New report deliberately clears it', async () => {
+  it('locks the pending and saved choices until New report deliberately resets them', async () => {
     let resolve;
-    const { w, api, clipboard } = boot(() => new Promise(done => { resolve = done; }));
-    const original = 'This explanation belongs only to the first report.';
-    const staleField = enterDescription(w, original);
+    const { w, api } = boot(() => new Promise(done => { resolve = done; }));
+    pickCategory(w, 'audio');
     confirmReview(w);
     click(w, 'aer-send');
-    expect(description(w).readOnly).toBe(true);
+    expect(category(w).disabled).toBe(true);
     expect(element(w, 'aer-send').disabled).toBe(true);
-    staleField.value = 'A stale input must not change a submitted report';
-    staleField.dispatchEvent(new w.Event('input', { bubbles: true }));
     api.record('error', 'New event while sending');
     click(w, 'aer-tab-tts');
     click(w, 'aer-tab-errors');
     click(w, 'aer-close');
     api.openPanel('errors');
-    expect(description(w).value).toBe(original);
-    expect(description(w).readOnly).toBe(true);
-    expect(sentPayload(w).what).toContain(original);
-    expect(sentPayload(w).what).not.toContain('A stale input');
-    resolve(response({ ok: true, id: 'description-snapshot-receipt' }));
+    expect(category(w).value).toBe('audio');
+    expect(category(w).disabled).toBe(true);
+    resolve(response({ ok: true, id: 'choices-snapshot-receipt' }));
     await flush();
-    expect(description(w).value).toBe(original);
-    expect(description(w).readOnly).toBe(true);
-    enterDescription(w, 'A saved report must remain unchanged');
-    expect(description(w).value).toBe(original);
-    click(w, 'aer-copy');
-    await flush();
-    expect(clipboard.writeText.mock.calls[0][0]).toContain(original);
+    expect(category(w).value).toBe('audio');
+    expect(category(w).disabled).toBe(true);
     click(w, 'aer-new-report');
-    expect(description(w).value).toBe('');
-    expect(description(w).readOnly).toBe(false);
-    expect(w.document.activeElement).toBe(description(w));
+    expect(category(w).value).toBe('other');
+    expect(category(w).disabled).toBe(false);
+    expect(w.document.activeElement).toBe(category(w));
     expect(element(w, 'aer-receipt-id')).toBeNull();
     expect(element(w, 'aer-send').disabled).toBe(true);
     expect(element(w, 'aer-review-confirm').checked).toBe(false);
-    click(w, 'aer-copy');
-    await flush();
-    expect(clipboard.writeText.mock.calls[1][0]).not.toContain(original);
     expect(w.fetch).toHaveBeenCalledTimes(1);
-    enterDescription(w, 'A new explanation for a different problem.');
-    w.fetch.mockResolvedValueOnce(response({ ok: true, id: 'second-description-receipt' }));
+    pickCategory(w, 'looks');
+    w.fetch.mockResolvedValueOnce(response({ ok: true, id: 'second-choices-receipt' }));
     confirmReview(w);
     click(w, 'aer-send');
     await flush();
-    expect(sentPayload(w, 1).what).toContain('A new explanation for a different problem.');
-    expect(sentPayload(w, 1).what).not.toContain(original);
-    expect(element(w, 'aer-receipt-id').textContent).toBe('second-description-receipt');
-  });
-
-  it('preserves the composing textarea, focus, selection direction, and scroll position when diagnostics refresh', () => {
-    const { w, api } = boot();
-    const draft = 'First line\nSecond line with text being edited\nThird line';
-    const field = enterDescription(w, draft);
-    field.focus();
-    field.setSelectionRange(12, 23, 'backward');
-    field.scrollTop = 24;
-    field.dispatchEvent(new w.CompositionEvent('compositionstart', { bubbles: true, data: 'Synthetic composition' }));
-    api.record('error', 'Background diagnostic while typing');
-    expect(description(w)).toBe(field);
-    expect(w.document.activeElement).toBe(field);
-    expect(field.value).toBe(draft);
-    expect(field.selectionStart).toBe(12);
-    expect(field.selectionEnd).toBe(23);
-    expect(field.selectionDirection).toBe('backward');
-    expect(field.scrollTop).toBe(24);
-    field.dispatchEvent(new w.CompositionEvent('compositionend', { bubbles: true, data: 'Synthetic composition' }));
-    expect(element(w, 'aer-error-content').textContent).toContain('Background diagnostic while typing');
-    api.record('error', 'Another refresh after composition finished');
-    expect(description(w)).toBe(field);
-    expect(w.document.activeElement).toBe(field);
-    expect(field.value).toBe(draft);
-    expect(field.selectionStart).toBe(12);
-    expect(field.selectionEnd).toBe(23);
-    expect(field.selectionDirection).toBe('backward');
-    expect(field.scrollTop).toBe(24);
+    expect(sentPayload(w, 1).category).toBe('looks');
+    expect(element(w, 'aer-receipt-id').textContent).toBe('second-choices-receipt');
   });
 });
 

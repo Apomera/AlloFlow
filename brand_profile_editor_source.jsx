@@ -96,7 +96,21 @@ function toPickerHex(v) {
   return '#000000';
 }
 
+function _ensureBrandProfileEditorA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-brand-profile-editor-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-brand-profile-editor-a11y-css';
+  style.textContent =
+    '[data-brand-profile-editor="true"] button,[data-brand-profile-editor="true"] a,[data-brand-profile-editor="true"] summary,[data-brand-profile-editor="true"] [role="button"],[data-brand-profile-editor="true"] input,[data-brand-profile-editor="true"] select,[data-brand-profile-editor="true"] textarea,[data-brand-profile-editor="true"] label{touch-action:manipulation}' +
+    '[data-brand-profile-editor="true"] :focus-visible{outline:2px solid #2563eb;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-brand-profile-editor="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-brand-profile-editor="true"],[data-brand-profile-editor="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 function BrandProfileEditor(props) {
+  React.useEffect(function () { _ensureBrandProfileEditorA11yCss(); }, []);
   const onClose = props.onClose || function () {};
   if (typeof props.t === 'function') _alloW2DTFn = props.t;
   const t = function (k, d, params) {
@@ -162,10 +176,11 @@ function BrandProfileEditor(props) {
     const onKeyDown = function (event) {
       if (event.defaultPrevented || !isTopTrap()) return;
       if (event.key === 'Escape') {
-        if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229) return;
+        if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault(); event.stopPropagation(); closeDeleteDialog(); return;
       }
       if (event.key !== 'Tab') return;
+      if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
       const first = focusable[0];
@@ -245,13 +260,14 @@ function BrandProfileEditor(props) {
     const onKeyDown = function (event) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.key === 'Escape') {
-        if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229) return;
+        if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
+      if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
       const first = focusable[0];
@@ -539,7 +555,7 @@ function BrandProfileEditor(props) {
 
   return (
     <div className="fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4" role="presentation" onClick={onClose}>
-      <div ref={dialogRef} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="brand-settings-title" aria-hidden={deleteRequest ? 'true' : undefined} inert={deleteRequest ? '' : undefined} onClick={function (e) { e.stopPropagation(); }}>
+      <div ref={dialogRef} data-brand-profile-editor="true" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="brand-settings-title" aria-hidden={deleteRequest ? 'true' : undefined} inert={deleteRequest ? '' : undefined} onClick={function (e) { e.stopPropagation(); }}>
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
           <h2 id="brand-settings-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🎨</span> {t('brand.title', 'Brand Settings')}</h2>
@@ -574,7 +590,7 @@ function BrandProfileEditor(props) {
                       onCompositionEnd={function () { profileComposingRef.current = false; }}
                       onChange={function (e) { setProfileQuery(e.target.value); }}
                       onKeyDown={function (e) {
-                        if (profileComposingRef.current || e.isComposing || e.keyCode === 229) return;
+                        if (profileComposingRef.current || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                         if (e.key === 'Escape' && profileQuery) {
                           e.preventDefault();
                           e.stopPropagation();
@@ -776,6 +792,7 @@ function BrandProfileEditor(props) {
           <div className="fixed inset-0 z-[270] bg-black/60 flex items-center justify-center p-4" role="presentation" onClick={function (event) { event.stopPropagation(); }}>
             <div
               ref={deleteDialogRef}
+              data-brand-profile-editor="true"
               tabIndex={-1}
               role="alertdialog"
               aria-modal="true"

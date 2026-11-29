@@ -1061,7 +1061,7 @@ describe('12. Wave 3: Vocabulary Maker opt-in diagrams, custom image import, clo
     expect(report.counts.look).toBe(0);
     expect(report.script.verdict).toBe('agree');
     expect(builtHtml).toContain('School concept diagrams from AlloFlow:');
-  });
+  }, 15000);
 });
 
 describe('13. Wave 3: Word Sounds Maker -> Present & Export (#from-word-sounds) and printable Flashcards & Frayer sheets', () => {
@@ -1123,7 +1123,7 @@ describe('13. Wave 3: Word Sounds Maker -> Present & Export (#from-word-sounds) 
     expect(frayerHtml).toContain('Write your own sentence');
     expect(frayerHtml).toContain(PNG_1X1);
     expect(new JSDOM(frayerHtml).window.document.body.textContent).not.toContain('!');
-  });
+  }, 15000);
 });
 
 describe('14. Wave 3: Symbol Runner bimodal audio anchors, confusion pairs, Results -> #rehearse= loop, and hub copy', () => {

@@ -240,7 +240,7 @@
       '.af-launcher[data-theme="light"] .af-credit{color:#475569;}',
       '@media(max-width:760px){.af-confidence-atlas{grid-template-columns:1fr;}.af-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.af-route{grid-template-columns:repeat(2,minmax(0,1fr));}.af-support-grid{grid-template-columns:1fr;}.af-evidence-ladder,.af-note-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}',
       '@media(max-width:520px){.af-launcher{padding:11px;}.af-evidence-ladder,.af-note-grid,.af-route{grid-template-columns:1fr;}.af-mission{padding:15px;border-radius:16px;}.af-mission-top{flex-direction:column;}.af-mission-copy{flex:0 0 auto;}.af-status{white-space:normal;}.af-metrics{grid-template-columns:1fr 1fr;}.af-primary,.af-sample-launch{width:100%;}.af-actions{align-items:stretch;}.af-action-note{width:100%;}}',
-      '@media(prefers-reduced-motion:reduce){.af-primary,.af-fold-ribbon,.af-fold-segment,.af-route-progress-fill{transition:none;}.af-primary:hover{transform:none;}.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-ribbon-shimmer,.af-emb-shimmer,.af-fold-beacon,.af-bar-glint,.af-spectrum-sheen,.af-pae-diag,.af-pae-sheen,.af-pae-cell-active,.af-status-dot{animation:none!important;}}',
+      '@media(prefers-reduced-motion:reduce){.af-primary,.af-fold-ribbon,.af-fold-segment,.af-route-progress-fill,.af-preset-chip,.af-stage-tab,.af-pae-cell,.af-confidence-row,.af-metric,.af-sample-launch{transition:none;}.af-primary:hover,.af-sample-launch:hover{transform:none;}.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-ribbon-shimmer,.af-emb-shimmer,.af-fold-beacon,.af-bar-glint,.af-spectrum-sheen,.af-pae-diag,.af-pae-sheen,.af-pae-cell-active,.af-status-dot{animation:none!important;}}',
       '.theme-contrast .af-launcher,.af-launcher[data-theme="contrast"],.theme-contrast .af-mission,.af-launcher[data-theme="contrast"] .af-mission,.theme-contrast .af-section,.af-launcher[data-theme="contrast"] .af-section,.theme-contrast .af-route-card,.af-launcher[data-theme="contrast"] .af-route-card,.theme-contrast .af-details,.af-launcher[data-theme="contrast"] .af-details,.theme-contrast .af-guardrail,.af-launcher[data-theme="contrast"] .af-guardrail,.theme-contrast .af-protein-viz,.af-launcher[data-theme="contrast"] .af-protein-viz,.theme-contrast .af-confidence-key,.af-launcher[data-theme="contrast"] .af-confidence-key,.theme-contrast .af-metric,.af-launcher[data-theme="contrast"] .af-metric,.theme-contrast .af-stage-tabs,.af-launcher[data-theme="contrast"] .af-stage-tabs,.theme-contrast .af-preset-chip,.af-launcher[data-theme="contrast"] .af-preset-chip,.theme-contrast .af-status,.af-launcher[data-theme="contrast"] .af-status,.theme-contrast .af-alert,.af-launcher[data-theme="contrast"] .af-alert,.theme-contrast .af-note-field,.af-launcher[data-theme="contrast"] .af-note-field,.theme-contrast .af-note-card,.af-launcher[data-theme="contrast"] .af-note-card,.theme-contrast .af-evidence-step,.af-launcher[data-theme="contrast"] .af-evidence-step,.theme-contrast .af-support-card,.af-launcher[data-theme="contrast"] .af-support-card,.theme-contrast .af-confidence-row,.af-launcher[data-theme="contrast"] .af-confidence-row,.theme-contrast .af-stage-tab,.af-launcher[data-theme="contrast"] .af-stage-tab{background:#000000!important;color:#ffff00!important;border-color:#ffff00!important;box-shadow:none!important;}',
       '.theme-contrast .af-primary,.af-launcher[data-theme="contrast"] .af-primary,.theme-contrast .af-secondary,.af-launcher[data-theme="contrast"] .af-secondary,.theme-contrast .af-sample-launch,.af-launcher[data-theme="contrast"] .af-sample-launch,.theme-contrast .af-stage-tab[aria-selected="true"],.af-launcher[data-theme="contrast"] .af-stage-tab[aria-selected="true"],.theme-contrast .af-preset-chip[aria-pressed="true"],.af-launcher[data-theme="contrast"] .af-preset-chip[aria-pressed="true"]{background:#000000!important;color:#00ff00!important;border:2px solid #00ff00!important;}',
       '.theme-contrast .af-launcher :is(p,span,h2,h3,h4,strong,li,summary,label,a),.af-launcher[data-theme="contrast"] :is(p,span,h2,h3,h4,strong,li,summary,label,a){color:#ffff00!important;}',
@@ -489,6 +489,54 @@
         var saved = ctx.toolData && ctx.toolData._alphaFoldExplorer && ctx.toolData._alphaFoldExplorer.previewPredictions;
         return (saved && typeof saved === 'object') ? Object.assign({}, saved) : {};
       }); var previewPredictions = _predState[0], setPreviewPredictions = _predState[1];
+      var _afSpeakState = React.useState(''); var afSpeakingKey = _afSpeakState[0], setAfSpeakingKey = _afSpeakState[1];
+      var _afCopyState = React.useState(''); var afCopyStatus = _afCopyState[0], setAfCopyStatus = _afCopyState[1];
+      var afCopyTimerRef = React.useRef(null);
+      function stopAfSpeech() {
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        setAfSpeakingKey('');
+      }
+      function toggleAfSpeak(key, text) {
+        if (!text) return;
+        if (afSpeakingKey === key) { stopAfSpeech(); return; }
+        stopAfSpeech();
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          if (announceToSR) announceToSR(text);
+          return;
+        }
+        setAfSpeakingKey(key);
+        var done = function () { setAfSpeakingKey(function (cur) { return cur === key ? '' : cur; }); };
+        try {
+          if (typeof ctx.handleSpeak === 'function') {
+            var res = ctx.handleSpeak(text);
+            if (res && typeof res.finally === 'function') { res.finally(done); return; }
+            if (res && typeof res.then === 'function') { res.then(done, done); return; }
+            return;
+          }
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            var sp = window.AlloSpeechPlayer.speak(text, { onEnd: done, onError: done });
+            if (sp && typeof sp.then === 'function') sp.then(done, done);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            var u = new SpeechSynthesisUtterance(text);
+            u.onend = done;
+            u.onerror = done;
+            window.speechSynthesis.speak(u);
+            return;
+          }
+        } catch (_) {}
+        if (announceToSR) announceToSR(text);
+        done();
+      }
+      React.useEffect(function () {
+        return function () {
+          clearTimeout(afCopyTimerRef.current);
+          try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        };
+      }, []);
       var afTheme = (ctx.isContrast || ctx.theme === 'contrast') ? 'contrast' : ((ctx.isDark || ctx.theme === 'dark') ? 'dark' : 'light');
       // Ribbon shapes are drawings; every number and color comes from AF_PREVIEW_DATA (AlphaFold DB v6).
       // Notes: UniProt P69905/P42212/P01308/P04637 features + Komiyama et al. 1991 Nature 352:349 ("all known vertebrate
@@ -658,6 +706,20 @@
         var body = isJson ? JSON.stringify(artifact, null, 2) : alphaFoldArtifactMarkdown(artifact);
         var downloaded = downloadTextFile('cell-atlas-alphafold-evidence' + (isJson ? '.json' : '.md'), body, isJson ? 'application/json;charset=utf-8' : 'text/markdown;charset=utf-8');
         patchProgress({ crossScaleExportStatus: downloaded ? (isJson ? 'downloaded-json' : 'downloaded') : 'download-failed' });
+      }
+      function copyAlphaFoldArtifact() {
+        var body = alphaFoldArtifactMarkdown(alphaFoldExportArtifact());
+        var finish = function (ok) {
+          setAfCopyStatus(ok ? 'copied' : 'copy-failed');
+          if (announceToSR) announceToSR(ok ? t('stem.alphaFold.record_copied_sr', 'Evidence record copied to clipboard.') : t('stem.alphaFold.record_copy_failed_sr', 'Copy unavailable; use download instead.'));
+          clearTimeout(afCopyTimerRef.current);
+          afCopyTimerRef.current = setTimeout(function () { setAfCopyStatus(''); }, 3200);
+        };
+        try {
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(body)).then(function (r) { finish(r !== false); }, function () { finish(false); });
+        } catch (_) {
+          finish(false);
+        }
       }
       var _observationState = React.useState(safeClip(savedCrossScaleRecord.structureObservation, 600)); var structureObservation = _observationState[0], setStructureObservation = _observationState[1];
       var _structureEvidenceState = React.useState(safeClip(savedCrossScaleRecord.structureEvidence, 600)); var structureEvidence = _structureEvidenceState[0], setStructureEvidence = _structureEvidenceState[1];
@@ -1104,8 +1166,11 @@
             }, t('stem.alphaFold.record_save_button', 'Save cross-scale evidence record')),
             savedCrossScaleRecord.complete && h('div', { className: 'af-record-saved', role: 'status' }, t('stem.alphaFold.record_saved_message', 'Evidence record saved for return to Cell Atlas. Revise any field and save again to update it.'))),
             savedCrossScaleRecord.complete && h('div', { className: 'af-actions', role: 'group', 'aria-label': t('stem.alphaFold.record_downloads_aria', 'Download evidence record') },
+              h('button', { type: 'button', className: 'af-secondary', onClick: copyAlphaFoldArtifact }, '📋 ' + t('stem.alphaFold.record_copy_md', 'Copy evidence record')),
               h('button', { type: 'button', className: 'af-secondary', onClick: function () { downloadAlphaFoldArtifact('md'); } }, t('stem.alphaFold.record_download_md', 'Download evidence record (.md)')),
               h('button', { type: 'button', className: 'af-secondary', onClick: function () { downloadAlphaFoldArtifact('json'); } }, t('stem.alphaFold.record_download_json', 'Download evidence record (.json)')),
+              afCopyStatus === 'copied' && h('span', { className: 'af-action-note', role: 'status' }, t('stem.alphaFold.record_copied_status', 'Copied evidence record to clipboard.')),
+              afCopyStatus === 'copy-failed' && h('span', { className: 'af-action-note', role: 'status' }, t('stem.alphaFold.record_copy_failed_status', 'Clipboard unavailable; use download instead.')),
               progress.crossScaleExportStatus === 'downloaded' && h('span', { className: 'af-action-note', role: 'status' }, 'Downloaded cell-atlas-alphafold-evidence.md.'),
               progress.crossScaleExportStatus === 'downloaded-json' && h('span', { className: 'af-action-note', role: 'status' }, 'Downloaded cell-atlas-alphafold-evidence.json.'),
               progress.crossScaleExportStatus === 'download-failed' && h('span', { className: 'af-action-note', role: 'status' }, 'Download unavailable; select the evidence record manually.')),
@@ -1206,6 +1271,7 @@
                   className: 'af-preset-chip',
                   'aria-pressed': isCur ? 'true' : 'false',
                   onClick: function () {
+                    stopAfSpeech();
                     setSampleAcc(sample.accession);
                     setPaeCell(null);
                     if (announceToSR) announceToSR(sample.name + ' (' + sample.accession + ') ' + (previewPredictions[sample.accession] ? sample.foldNote : t('stem.alphaFold.predict_sr_prompt', 'Make your prediction first.')));
@@ -1233,9 +1299,25 @@
               }, t('stem.alphaFold.tab_pae', 'PAE Error Matrix')))),
 
           h('div', { className: 'af-predict', role: 'group', 'aria-labelledby': 'af-predict-question' },
-            h('p', { className: 'af-predict-question', id: 'af-predict-question' },
-              h('strong', null, t('stem.alphaFold.predict_label', 'Predict first:')), ' ',
-              t('stem.alphaFold.predict_question_prefix', 'how much of') + ' ' + activeSample.name + ' ' + t('stem.alphaFold.predict_question_suffix', 'will AlphaFold score above 90 (very high confidence)?')),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
+              h('p', { className: 'af-predict-question', id: 'af-predict-question', style: { flex: '1 1 220px' } },
+                h('strong', null, t('stem.alphaFold.predict_label', 'Predict first:')), ' ',
+                t('stem.alphaFold.predict_question_prefix', 'how much of') + ' ' + activeSample.name + ' ' + t('stem.alphaFold.predict_question_suffix', 'will AlphaFold score above 90 (very high confidence)?')),
+              (function () {
+                var speakKey = 'predict-' + activeSample.accession;
+                var isSpeaking = afSpeakingKey === speakKey;
+                var promptSpeech = t('stem.alphaFold.predict_label', 'Predict first:') + ' ' +
+                  t('stem.alphaFold.predict_question_prefix', 'how much of') + ' ' + activeSample.name + ' ' +
+                  t('stem.alphaFold.predict_question_suffix', 'will AlphaFold score above 90 (very high confidence)?') +
+                  (previewRevealed ? (' ' + predictionResultText()) : '');
+                return h('button', {
+                  type: 'button',
+                  className: 'af-secondary',
+                  style: { minHeight: '44px', padding: '8px 12px', fontSize: '12px', flexShrink: 0 },
+                  'aria-pressed': isSpeaking ? 'true' : 'false',
+                  onClick: function () { toggleAfSpeak(speakKey, promptSpeech); }
+                }, isSpeaking ? '⏹ ' + t('stem.alphaFold.stop_listen', 'Stop') : '🔊 ' + t('stem.alphaFold.listen', 'Listen'));
+              })()),
             h('div', { className: 'af-predict-choices' },
               predictionChoices.map(function (choice) {
                 var chosen = activePrediction === choice.id;

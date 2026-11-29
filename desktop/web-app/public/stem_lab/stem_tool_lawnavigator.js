@@ -398,6 +398,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
       var live = liveState[0], setLive = liveState[1];
       var defState = React.useState(null);   // the defined term currently open
       var openDef = defState[0], setOpenDef = defState[1];
+      var speakingState = React.useState(false);
+      var isSpeaking = speakingState[0], setIsSpeaking = speakingState[1];
+      var exportNoticeState = React.useState('');
+      var exportNotice = exportNoticeState[0], setExportNotice = exportNoticeState[1];
       var mountedRef = React.useRef(true);
       var liveReqRef = React.useRef(0);
       var aiReqRef = React.useRef(0);
@@ -407,6 +411,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
           mountedRef.current = false;
           liveReqRef.current += 1;
           aiReqRef.current += 1;
+          try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
         };
       }, []);
 
@@ -537,16 +543,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
         maxWidth: readWide ? 'none' : '62ch'
       };
       function readingControls() {
+        function stopReadAloud() {
+          try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+          setIsSpeaking(false);
+        }
         function ctlBtn(label, onClick, pressed, aria) {
           return h('button', {
             type: 'button',
             onClick: onClick, 'aria-label': aria || label, 'aria-pressed': pressed === undefined ? undefined : !!pressed,
-            className: 'rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+            className: 'rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
             style: pressed
               ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
               : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }
           }, label);
         }
+        var hasBrowserSpeech = typeof window !== 'undefined' && (
+          (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
+          (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
+        );
+        var canReadAloud = !!(ctx.callTTS || hasBrowserSpeech);
         return h('div', { className: 'flex items-center gap-1.5 flex-wrap mt-2.5 p-2 rounded-xl', role: 'group', 'aria-label': __alloT('stem.lawNav.reading_controls', 'Reading controls'), style: { background: pal.card, border: '1px solid ' + pal.border } },
           h('span', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider mr-1 px-1', style: { color: pal.muted } }, __alloT('stem.lawNav.reading', 'Reading')),
           ctlBtn('A−', function() { setLN({ readSize: Math.max(12, readSize - 1) }); }, undefined, __alloT('stem.lawNav.smaller', 'Smaller text')),
@@ -554,20 +570,55 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
           ctlBtn('↕', function() { setLN({ readSpacing: readSpacing >= 2.2 ? 1.4 : Math.round((readSpacing + 0.3) * 10) / 10 }); }, undefined, __alloT('stem.lawNav.spacing', 'Line spacing')),
           ctlBtn(readSerif ? 'Serif' : 'Sans', function() { setLN({ readSerif: !readSerif }); }, undefined, __alloT('stem.lawNav.typeface', 'Switch typeface')),
           ctlBtn(readWide ? '↔ Wide' : '↔ Narrow', function() { setLN({ readWide: !readWide }); }, undefined, __alloT('stem.lawNav.measure', 'Column width')),
-          ctx.callTTS ? ctlBtn('🔊 ' + __alloT('stem.lawNav.read_aloud', 'Read aloud'), function() {
-            var s = usingLive ? live.sec : cachedSec;
-            if (!s) return;
-            // force: the student pressed Read aloud (the header narration switch gates only automatic
-            // narration). The host plays the clip; it resolves null while muted or when no voice came back.
-            var muted = function() { try { if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true; } catch (_) {} return !!window._alloGlobalMute; };
-            if (muted()) { announceToSR(__alloT('stem.lawNav.read_aloud_muted_sr', 'Sound is muted, so the section was not read aloud.')); return; }
-            var req = null;
-            try { req = ctx.callTTS((s.heading ? s.heading + '. ' : '') + s.paragraphs.join(' '), undefined, undefined, { force: true }); } catch (_) {}
-            announceToSR(__alloT('stem.lawNav.reading_aloud_sr', 'Reading the section aloud.'));
-            Promise.resolve(req).then(function(url) {
-              if (!url && window.__alloStudentAiDisabled !== true) announceToSR(muted() ? __alloT('stem.lawNav.read_aloud_muted_sr', 'Sound is muted, so the section was not read aloud.') : __alloT('stem.lawNav.read_aloud_unavailable_sr', 'Read aloud is not available right now. The section text is on the page.'));
-            }, function() {});
-          }, undefined, __alloT('stem.lawNav.read_aloud', 'Read this section aloud')) : null
+          canReadAloud ? ctlBtn(
+            isSpeaking ? ('⏹ ' + __alloT('stem.lawNav.stop_reading', 'Stop')) : ('🔊 ' + __alloT('stem.lawNav.read_aloud', 'Read aloud')),
+            function() {
+              if (isSpeaking) {
+                stopReadAloud();
+                announceToSR(__alloT('stem.lawNav.reading_stopped_sr', 'Read aloud stopped.'));
+                return;
+              }
+              var s = usingLive ? live.sec : cachedSec;
+              if (!s) return;
+              // force: the student pressed Read aloud (the header narration switch gates only automatic
+              // narration). The host plays the clip; it resolves null while muted or when no voice came back.
+              var muted = function() { try { if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true; } catch (_) {} return !!window._alloGlobalMute || !!window.__alloGlobalMuted; };
+              if (muted()) { announceToSR(__alloT('stem.lawNav.read_aloud_muted_sr', 'Sound is muted, so the section was not read aloud.')); return; }
+              var fullText = (s.heading ? s.heading + '. ' : '') + s.paragraphs.join(' ');
+              if (ctx.callTTS) {
+                var req = null;
+                setIsSpeaking(true);
+                try { req = ctx.callTTS(fullText, undefined, undefined, { force: true }); } catch (_) {}
+                announceToSR(__alloT('stem.lawNav.reading_aloud_sr', 'Reading the section aloud.'));
+                Promise.resolve(req).then(function(url) {
+                  if (mountedRef.current) setIsSpeaking(false);
+                  if (!url && window.__alloStudentAiDisabled !== true) announceToSR(muted() ? __alloT('stem.lawNav.read_aloud_muted_sr', 'Sound is muted, so the section was not read aloud.') : __alloT('stem.lawNav.read_aloud_unavailable_sr', 'Read aloud is not available right now. The section text is on the page.'));
+                }, function() { if (mountedRef.current) setIsSpeaking(false); });
+                return;
+              }
+              stopReadAloud();
+              setIsSpeaking(true);
+              announceToSR(__alloT('stem.lawNav.reading_aloud_sr', 'Reading the section aloud.'));
+              var done = function() { if (mountedRef.current) setIsSpeaking(false); };
+              try {
+                if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+                  var pRes = window.AlloSpeechPlayer.speak(fullText, { onEnd: done });
+                  if (pRes && typeof pRes.then === 'function') pRes.then(done, done);
+                  return;
+                }
+                if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+                  var utt = new window.SpeechSynthesisUtterance(fullText);
+                  utt.onend = done;
+                  utt.onerror = done;
+                  window.speechSynthesis.speak(utt);
+                  return;
+                }
+              } catch (_) {}
+              done();
+            },
+            isSpeaking,
+            isSpeaking ? __alloT('stem.lawNav.stop_reading', 'Stop reading aloud') : __alloT('stem.lawNav.read_aloud', 'Read this section aloud')
+          ) : null
         );
       }
 
@@ -618,6 +669,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
           var isRange = !!m[4];
           out.push(h('button', {
             key: 'c' + (key++),
+            type: 'button',
             onClick: (function(t) { return function() { goToSection(doc.slug, t, fromSection); }; })(target),
             className: 'underline font-semibold',
             style: { color: pal.accent, background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' },
@@ -648,7 +700,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
           else if (view === 'section') { setLN({ view: 'doc' }); }
           else { setLN({ view: 'home', section: '' }); }
         },
-        className: 'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+        className: 'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
         style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 },
         'aria-label': view === 'home' ? __alloT('stem.lawNav.tools', 'Tools') : __alloT('stem.lawNav.back', 'Back')
       }, '← ' + (view === 'home' ? __alloT('stem.lawNav.tools', 'Tools')
@@ -969,7 +1021,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                     setLN({ view: 'compare', topic: t.id, comparedTopic: t.id });
                     announceToSR(__alloT('stem.lawNav.compare_open_sr', 'Comparing federal and state text for ') + t.label);
                   },
-                  className: 'inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold border transition-colors text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                  className: 'inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold border transition-colors motion-reduce:transition-none text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
                   style: { background: pal.card, borderColor: pal.border, color: pal.text, minHeight: 44 }
                 },
                   h('span', null, t.label),
@@ -992,7 +1044,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                   setLN({ view: 'doc', slug: m.slug, section: '' });
                   announceToSR(__alloT('stem.lawNav.doc_open_sr', 'Opened ') + m.short);
                 },
-                className: 'text-left rounded-2xl p-3.5 border transition-all hover:shadow-md min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                className: 'text-left rounded-2xl p-3.5 border transition-all motion-reduce:transition-none hover:shadow-md min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
                 style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44, boxShadow: pal.shadow }
               },
                 h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -1045,7 +1097,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                   setLN({ view: 'compare', topic: t.id, comparedTopic: t.id });
                   announceToSR(__alloT('stem.lawNav.compare_open_sr', 'Comparing federal and state text for ') + t.label);
                 },
-                className: 'rounded-xl px-3 py-1.5 text-xs font-bold border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                className: 'rounded-xl px-3 py-1.5 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
                 style: active
                   ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
                   : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }
@@ -1155,7 +1207,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                 return h('button', {
                   key: term, type: 'button', 'aria-pressed': activeQ,
                   onClick: function() { setQuery(activeQ ? '' : term); },
-                  className: 'rounded-full px-3 py-1 text-xs font-bold border transition-colors',
+                  className: 'rounded-full px-3 py-1 text-xs font-bold border transition-colors motion-reduce:transition-none',
                   style: activeQ
                     ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
                     : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }
@@ -1177,7 +1229,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                   resetAiState();
                   announceToSR(__alloT('stem.lawNav.sec_open_sr', 'Opened section ') + s.number);
                 },
-                className: 'text-left rounded-xl px-3.5 py-2.5 border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                className: 'text-left rounded-xl px-3.5 py-2.5 border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
                 style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 }
               },
                 h('div', { className: 'font-bold text-sm', style: { color: pal.accent } }, s.heading || ('§ ' + s.number)),
@@ -1304,26 +1356,102 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
           (function() {
             var saved = (ctx.toolData && Array.isArray(ctx.toolData._alloCitations)) ? ctx.toolData._alloCitations : [];
             var already = saved.some(function(c) { return c && c.slug === activeSlug && c.section === activeSection; });
-            return h('button', {
-              type: 'button',
-              onClick: function() {
-                if (already || typeof setLabToolData !== 'function') return;
-                var entry = {
-                  slug: activeSlug, short: smeta ? smeta.short : '', section: activeSection,
-                  heading: sec.heading || '', citation: (smeta ? smeta.citation : '') + ' § ' + activeSection
-                };
-                setLabToolData(function(prev) {
-                  var safePrev = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
-                  var cur = Array.isArray(safePrev._alloCitations) ? safePrev._alloCitations : [];
-                  if (cur.some(function(c) { return c && c.slug === entry.slug && c.section === entry.section; })) return safePrev;
-                  return Object.assign({}, safePrev, { _alloCitations: cur.concat([entry]).slice(-12) });
-                });
-                announceToSR(__alloT('stem.lawNav.saved_sr', 'Saved to your meeting prep list.'));
-              },
-              disabled: already,
-              className: 'ml-auto rounded-xl px-3.5 py-2 text-xs font-bold border disabled:opacity-60',
-              style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 }
-            }, already ? '✓ ' + __alloT('stem.lawNav.saved', 'In meeting prep') : '📌 ' + __alloT('stem.lawNav.save', 'Save for my meeting'));
+            function buildVerbatimExport() {
+              var sourceLabel = usingLive
+                ? __alloT('stem.lawNav.verbatim_live', 'Verbatim text, fetched live from eCFR')
+                : __alloT('stem.lawNav.verbatim', 'Verbatim text as published');
+              var lines = [
+                sec.heading || ('§ ' + activeSection),
+                (smeta ? (smeta.citation + ' · ' + smeta.publisher) : activeSlug) +
+                  ((usingLive && live.sec && live.sec.currentAsOf) ? (' · current as of ' + live.sec.currentAsOf) : (smeta && smeta.currentAsOf ? (' · current as of ' + smeta.currentAsOf) : '')) +
+                  (smeta && smeta.retrievedAt ? (' · retrieved ' + smeta.retrievedAt) : ''),
+                sourceLabel,
+                smeta && smeta.sourceUrl ? ('Official source: ' + smeta.sourceUrl) : '',
+                '',
+                sec.paragraphs.join('\n\n'),
+                '',
+                'Note: Verbatim published regulation text for reading and orientation only — not legal advice.'
+              ].filter(function(line, idx) { return line !== '' || idx === 4 || idx === 6; });
+              return lines.join('\n');
+            }
+            return h('div', { className: 'ml-auto flex items-center gap-1.5 flex-wrap' },
+              h('button', {
+                type: 'button',
+                'data-lawnav-export': 'copy',
+                onClick: function() {
+                  var txt = buildVerbatimExport();
+                  var ok = function() {
+                    var msg = __alloT('stem.lawNav.copied_sr', 'Verbatim regulation text copied.');
+                    if (mountedRef.current) setExportNotice(msg);
+                    announceToSR(msg);
+                  };
+                  var fail = function() {
+                    var msg = __alloT('stem.lawNav.copy_fail_sr', 'Clipboard unavailable. Use Download .txt instead.');
+                    if (mountedRef.current) setExportNotice(msg);
+                    announceToSR(msg);
+                  };
+                  try {
+                    var p = (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(txt);
+                    if (p && typeof p.then === 'function') p.then(ok, fail);
+                    else ok();
+                    return;
+                  } catch (_) {}
+                  fail();
+                },
+                className: 'rounded-xl px-3 py-2 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 }
+              }, '📋 ' + __alloT('stem.lawNav.copy_verbatim', 'Copy verbatim')),
+              h('button', {
+                type: 'button',
+                'data-lawnav-export': 'download',
+                onClick: function() {
+                  var txt = buildVerbatimExport();
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = (activeSlug || 'regulation') + '-' + String(activeSection || 'section').replace(/[^a-zA-Z0-9._-]+/g, '_') + '.txt';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      URL.revokeObjectURL(url);
+                      var msg = __alloT('stem.lawNav.downloaded_sr', 'Verbatim section downloaded (.txt).');
+                      if (mountedRef.current) setExportNotice(msg);
+                      announceToSR(msg);
+                      return;
+                    }
+                  } catch (_) {}
+                  var failMsg = __alloT('stem.lawNav.download_fail_sr', 'Download unavailable in this environment.');
+                  if (mountedRef.current) setExportNotice(failMsg);
+                  announceToSR(failMsg);
+                },
+                className: 'rounded-xl px-3 py-2 text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 }
+              }, '⬇ ' + __alloT('stem.lawNav.download_verbatim', 'Download .txt')),
+              h('button', {
+                type: 'button',
+                onClick: function() {
+                  if (already || typeof setLabToolData !== 'function') return;
+                  var entry = {
+                    slug: activeSlug, short: smeta ? smeta.short : '', section: activeSection,
+                    heading: sec.heading || '', citation: (smeta ? smeta.citation : '') + ' § ' + activeSection
+                  };
+                  setLabToolData(function(prev) {
+                    var safePrev = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
+                    var cur = Array.isArray(safePrev._alloCitations) ? safePrev._alloCitations : [];
+                    if (cur.some(function(c) { return c && c.slug === entry.slug && c.section === entry.section; })) return safePrev;
+                    return Object.assign({}, safePrev, { _alloCitations: cur.concat([entry]).slice(-12) });
+                  });
+                  announceToSR(__alloT('stem.lawNav.saved_sr', 'Saved to your meeting prep list.'));
+                },
+                disabled: already,
+                className: 'rounded-xl px-3.5 py-2 text-xs font-bold border disabled:opacity-60',
+                style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 }
+              }, already ? '✓ ' + __alloT('stem.lawNav.saved', 'In meeting prep') : '📌 ' + __alloT('stem.lawNav.save', 'Save for my meeting')),
+              exportNotice ? h('span', { role: 'status', 'aria-live': 'polite', className: 'text-[0.6875rem] font-bold px-2', style: { color: pal.accent } }, exportNotice) : null
+            );
           })()
         ) : null,
         sec ? readingControls() : null,
@@ -1360,7 +1488,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                   type: 'button',
                   onClick: function() { setOpenDef(open ? null : t); if (!open) announceToSR(t.term + '. ' + __alloT('stem.lawNav.def_shown', 'Definition shown below.')); },
                   'aria-expanded': !!open,
-                  className: 'rounded-full px-3 py-1.5 text-xs font-bold border transition-colors',
+                  className: 'rounded-full px-3 py-1.5 text-xs font-bold border transition-colors motion-reduce:transition-none',
                   style: open
                     ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
                     : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }

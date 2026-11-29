@@ -3818,7 +3818,24 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       // ══════════════════════════════════════════════════════════
       var elGoalLine = h('div', { 'data-echotrainer-goal': 'true', style: { display: 'flex', gap: '10px', alignItems: 'stretch', flexWrap: 'wrap' } },
         h('div', { style: { flex: '1 1 300px', minWidth: 0 } },
-          elTutorial || h('p', { 'data-echotrainer-coach': stepInfo.id, style: { margin: 0, padding: '10px 14px', borderRadius: '12px', fontSize: '15px', fontWeight: 700, lineHeight: 1.4, color: uiInk, backgroundColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#eef2ff'), border: isContrast ? '2px solid #ffff00' : ('1px solid ' + (isDark ? '#3730a3' : '#c7d2fe')) } }, coachText))
+          elTutorial || h('p', { 'data-echotrainer-coach': stepInfo.id, style: { margin: 0, padding: '10px 14px', borderRadius: '12px', fontSize: '15px', fontWeight: 700, lineHeight: 1.4, color: uiInk, backgroundColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#eef2ff'), border: isContrast ? '2px solid #ffff00' : ('1px solid ' + (isDark ? '#3730a3' : '#c7d2fe')) } }, coachText)),
+        h('button', {
+          type: 'button',
+          onClick: function() {
+            var txt = coachText || '';
+            if (!txt) return;
+            try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+            if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) { if (announceToSR) announceToSR(txt); return; }
+            try {
+              if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(txt); return; }
+              if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(txt); return; }
+              if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt)); return; }
+            } catch (_) {}
+            if (announceToSR) announceToSR(txt);
+          },
+          style: { minHeight: '44px', padding: '8px 14px', borderRadius: '12px', fontSize: '13px', fontWeight: 800, cursor: 'pointer', backgroundColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff'), color: isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#334155'), border: isContrast ? '2px solid #ffff00' : ('1px solid ' + (isDark ? '#475569' : '#cbd5e1')), flexShrink: 0 }
+        }, '🔊 ' + t('stem.echotrainer.listen_goal', 'Listen'))
       );
 
       var elStage2d = !has3D ? h('div', { inert: safetyOpen ? '' : undefined, style: { position: 'relative' } }, elCanvas2d, elPad) : null;
@@ -3884,6 +3901,50 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       var nextPlace = null;
       for (var npi = 0; npi < ENVIRONMENTS.length; npi++) { if (ENVIRONMENTS[npi].id === envType) { for (var npj = npi + 1; npj < ENVIRONMENTS.length; npj++) { if (isEnvUnlocked(ENVIRONMENTS[npj].id, d)) { nextPlace = ENVIRONMENTS[npj]; break; } } break; } }
       var justOpened = ENVIRONMENTS.filter(function(en) { return goalsFound > 0 && envUnlockThreshold(en.id) === goalsFound; }).map(function(en) { return t('stem.echotrainer.env_' + en.id + '_name', en.name); });
+      var buildEchoSummary = function() {
+        var lines = [
+          'Echo Trainer — Navigation Progress Summary',
+          'Current place: ' + envType + ' | View: ' + viewNow + ' | Difficulty: ' + diff.id,
+          'Beacons found: ' + goalsFound + ' | Audio-only wins: ' + blindWins,
+          'Distance quiz: ' + (d.distQuizCorrect || 0) + '/' + (d.distQuizTotal || 0) + ' | Material quiz: ' + (d.matQuizCorrect || 0) + '/' + (d.matQuizTotal || 0)
+        ];
+        if (lastRun) {
+          lines.push('Latest run: ' + lastRun.time + 's, ' + (lastRun.clicks || 0) + ' clicks, ' + (lastRun.bumps || 0) + ' bumps (' + lastRun.mode + ')');
+        }
+        return lines.join('\n') + '\n';
+      };
+      var copyEchoSummary = function() {
+        var text = buildEchoSummary();
+        var done = function(ok) {
+          var msg = ok ? t('stem.echotrainer.summary_copied', 'Progress summary copied to clipboard.') : t('stem.echotrainer.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
+          if (typeof addToast === 'function') addToast(msg, ok ? 'success' : 'error');
+          if (announceToSR) announceToSR(msg);
+        };
+        try {
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function(r) { done(r !== false); }, function() { done(false); });
+        } catch (_) { done(false); }
+      };
+      var downloadEchoSummary = function() {
+        var ok = false;
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+            var blob = new Blob([buildEchoSummary()], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'echo-trainer-summary.txt';
+            a.rel = 'noopener';
+            if (document.body) document.body.appendChild(a);
+            a.click();
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+            ok = true;
+          }
+        } catch (_) {}
+        var msg = ok ? t('stem.echotrainer.summary_downloaded', 'Progress summary downloaded.') : t('stem.echotrainer.summary_download_failed', 'Download unavailable in this browser.');
+        if (typeof addToast === 'function') addToast(msg, ok ? 'success' : 'error');
+        if (announceToSR) announceToSR(msg);
+      };
       var elSuccess = d.goalFoundThisRun ? h('div', { 'data-echotrainer-success': 'true', style: { padding: '14px', borderRadius: '12px', backgroundColor: isContrast ? '#000000' : (isDark ? '#052e16' : '#f0fdf4'), border: isContrast ? '2px solid #00ff00' : '2px solid #22c55e', color: uiInk } },
         h('div', { style: { fontSize: '18px', fontWeight: 900, color: isContrast ? '#00ff00' : (isDark ? '#86efac' : '#166534') } }, waypointMode ? t('stem.echotrainer.success_route', 'Route complete!') : t('stem.echotrainer.success_title', 'Beacon found!')),
         (!waypointMode && lastRun) ? h('p', { style: { margin: '4px 0 0 0', fontSize: '14px', lineHeight: 1.45 } }, tFmt('stem.echotrainer.success_stats', 'Time: {time} seconds. Clicks: {clicks}. Bumps: {bumps}. Counted as {mode}: {xp} XP.', { time: lastRun.time, clicks: lastRun.clicks || 0, bumps: lastRun.bumps || 0, mode: lastRun.mode, xp: lastRun.xp })) : null,
@@ -3910,6 +3971,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           moreHead(t('stem.echotrainer.more_progress', 'Your progress')),
           elBriefing,
           elStats,
+          h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' } },
+            h('button', { type: 'button', onClick: copyEchoSummary, style: actBtn('plain') }, '📋 ' + t('stem.echotrainer.copy_summary', 'Copy progress')),
+            h('button', { type: 'button', onClick: downloadEchoSummary, style: actBtn('plain') }, '⬇ ' + t('stem.echotrainer.download_summary', 'Download .txt'))),
           moreHead(t('stem.echotrainer.more_lab', 'Echo lab')),
           elInquiry,
           moreHead(t('stem.echotrainer.more_help', 'Help and background')),

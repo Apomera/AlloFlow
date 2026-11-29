@@ -19,6 +19,7 @@
 <script src="packets_reopen.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_zip.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
 <script src="packets-math-practice.js" defer></script>
 </head>
 <body>
@@ -35,6 +36,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html" aria-current="page">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -42,9 +45,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -55,6 +58,7 @@
         <a href="packets-compile.html">Compile Activity</a>
         <a href="packets-present-export.html">Present &amp; print</a>
         <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -70,7 +74,7 @@
       <li>Nothing is generated when you make a file or when a student uses it. The sets of facts are fixed lists, and every answer is worked out by plain arithmetic.</li>
       <li>The file is put together in this browser tab. Your choices and the facts you type are not sent anywhere. The page's scripts ask the network for nothing, and the rule below tells the browser to refuse them if they tried.</li>
       <li>There are no cookies and nothing to sign in to.</li>
-      <li>This page loads <span id="file-count">thirteen</span> files, all from this site: the page itself, three stylesheets, eight scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page's source. It loads no fonts, no trackers and nothing from another site. Try it opens this site's preview page in a new tab.</li>
+      <li>This page loads <span id="file-count">fourteen</span> files, all from this site: the page itself, three stylesheets, nine scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page's source. It loads no fonts, no trackers and nothing from another site. Try it opens this site's preview page in a new tab.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
       <li>On this device the page keeps your last choices. It never keeps a student's code name. The button that removes your choices is under About this page, at the bottom.</li>
       <li>Open a file I made reads a practice file you saved before, on this device only. Nothing in it is run.</li>
@@ -99,6 +103,7 @@
   <div class="wrap wrap-narrow">
     <h1>Make math fact practice</h1>
     <p class="scope" id="what-practice-is">Practice with feedback on every fact, for learning math facts by heart.</p>
+    <p class="standards-tag">Practices CCSS 1.OA.C.6 (add and subtract within 10), 2.OA.B.2 (fluently within 20 by the end of grade 2), and 3.OA.C.7 (multiply and divide within 100 by the end of grade 3).</p>
 
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
@@ -316,8 +321,34 @@
               <option value="compact">Compact</option>
             </select>
           </div>
+          <div class="starter-row">
+            <label for="f-ws-font">Print font</label>
+            <select id="f-ws-font">
+              <option value="arial" selected>Arial (Standard)</option>
+              <option value="lexend">Lexend / Atkinson (Easy-read)</option>
+              <option value="opendyslexic">OpenDyslexic / Comic Sans</option>
+            </select>
+          </div>
+          <div class="starter-row">
+            <label for="f-ws-page-size">Page size</label>
+            <select id="f-ws-page-size">
+              <option value="letter" selected>US Letter</option>
+              <option value="a4">A4</option>
+            </select>
+          </div>
+          <div class="starter-row">
+            <label for="f-ws-form">Worksheet form</label>
+            <select id="f-ws-form">
+              <option value="A" selected>Form A (Standard order)</option>
+              <option value="B">Form B (Shuffled order)</option>
+              <option value="C">Form C (Shuffled order)</option>
+            </select>
+          </div>
           <p class="row">
             <label class="radio"><input type="checkbox" id="f-ws-key" checked> Include teacher answer key</label>
+          </p>
+          <p class="row">
+            <label class="radio"><input type="checkbox" id="f-ws-reflection"> Include student self-reflection footer</label>
           </p>
         </div>
       </details>
@@ -336,6 +367,17 @@
         <h3>What is in the file</h3>
         <dl id="summary-rows"></dl>
       </div>
+
+      <details class="batch" id="station-bilingual-fold">
+        <summary>Shared-device Station Mode &amp; home-language bridge</summary>
+        <div class="batch-body">
+          <div class="block">
+            <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared-Device Station Mode</span></label>
+            <span class="hint" id="station-mode-hint">15-student encrypted QR deck for shared classroom iPads/Chromebooks — clears between students with zero browser storage.</span>
+          </div>
+          <div class="block" id="bilingual-langs"></div>
+        </div>
+      </details>
 
       <details class="batch" id="batch">
         <summary>Put student code names in the file</summary>

@@ -1043,6 +1043,12 @@
             await service.restore(data, snapSecret, snapRecovery, snapNewPassword);
           });
         } })), h('p', null, 'Enter the backup password or recovery key before choosing a file. Existing protected or readable clinical records are never replaced by this restore.')) : null,
+      props.practiceDoor && typeof props.practiceDoor.onOpen === 'function' && (status.phase === 'new' || status.phase === 'setup' || status.phase === 'locked')
+        ? h('div', { 'data-sw-practice-door': true, style: { marginTop: 16, padding: 14, borderRadius: 10, border: '1px solid #818cf8', background: '#eef2ff' } },
+            h('h3', { style: { margin: '0 0 6px 0' } }, props.practiceDoor.title || ''),
+            h('p', { style: { margin: '0 0 10px 0' } }, props.practiceDoor.description || ''),
+            button(props.practiceDoor.buttonLabel || 'Open', function () { props.practiceDoor.onOpen(); }))
+        : null,
       props.onClose ? button('Back to ordinary tools', function () { act(async function (_assertContext, assertView) { if (service) await service.lock('setup-close'); assertView(); props.onClose(); }); }) : null,
       h('p', { style: { fontSize: 14 } }, 'Protection here covers the clinical records in these tools on this device. School approval, managed devices, approved AI services, other application stores, and shared-service authorization remain separate requirements.'));
   }

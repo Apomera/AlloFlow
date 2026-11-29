@@ -1,0 +1,349 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-english-language-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "AP English Language and Composition Course and Exam Description, Public Course Framework V.1",
+    "itemCount": 400,
+    "units": {
+      "declaredCount": 9,
+      "representedCount": 9,
+      "missing": [],
+      "itemsPerUnit": {
+        "rhetorical-situation-and-claims": 44,
+        "audience-appeals-and-evidence": 44,
+        "line-of-reasoning-and-development": 44,
+        "introductions-conclusions-and-thesis": 44,
+        "sustaining-reasoning-and-word-choice": 44,
+        "qualifying-claims-sources-and-tone": 44,
+        "nuance-syntax-and-counterarguments": 46,
+        "audience-adaptation-visual-rhetoric-and-style": 46,
+        "complex-synthesis-concession-and-refutation": 44
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 36,
+      "representedCount": 36,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 36,
+      "minItemsPerDeclaredTopic": 11,
+      "medianItemsPerDeclaredTopic": 11,
+      "itemsPerTopic": {
+        "1.1": 11,
+        "1.2": 11,
+        "1.3": 11,
+        "1.4": 11,
+        "2.1": 11,
+        "2.2": 11,
+        "2.3": 11,
+        "2.4": 11,
+        "3.1": 11,
+        "3.2": 11,
+        "3.3": 11,
+        "3.4": 11,
+        "4.1": 11,
+        "4.2": 11,
+        "4.3": 11,
+        "4.4": 11,
+        "5.1": 11,
+        "5.2": 11,
+        "5.3": 11,
+        "5.4": 11,
+        "6.1": 11,
+        "6.2": 11,
+        "6.3": 11,
+        "6.4": 11,
+        "7.1": 12,
+        "7.2": 12,
+        "7.3": 11,
+        "7.4": 11,
+        "8.1": 12,
+        "8.2": 12,
+        "8.3": 11,
+        "8.4": 11,
+        "9.1": 11,
+        "9.2": 11,
+        "9.3": 11,
+        "9.4": 11
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 400,
+      "counts": {
+        "0": 100,
+        "1": 100,
+        "2": 100,
+        "3": 100
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 400,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 59.8,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 1200,
+      "distinctDistractorRationaleCount": 1200,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 9,
+      "sections": 27,
+      "knowledgeChecks": 27,
+      "flashcards": 27,
+      "memoryAids": 9,
+      "diagrams": 9,
+      "diagramPlacements": 9,
+      "glossaryTerms": 36,
+      "constructedResponseWorkshops": 9,
+      "topicDiagnosticRoutes": 27,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 11,
+      "spacedReviewPlans": 9,
+      "sourceCatalog": 7
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 9,
+      "sectionCount": 27,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 2625,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "ap-english-language-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-26T00:00:00.000Z",
+  "packId": "ap-english-language-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [
+    {
+      "check": "independent-human-review",
+      "asset": "pack",
+      "recordId": "",
+      "message": "Before public release, obtain independent AP English Language & Composition subject-expert, rhetoric/writing-assessment, rights, accessibility, production, field-testing, psychometric, and current-CED review.",
+      "requiresHumanJudgment": true
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent."
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 9 AP English Language units, 36 topics (>= 11 items/topic), 4 Big Ideas, and Reading/Writing skills 1.A-8.C are represented."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every pilot item and inline knowledge check has 4 distinct choices, valid key, balanced A-D distribution, and choice-length parity."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has a rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and CED reading/writing skill."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native study layers are populated, unique, and match declared summary counts."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Native chapters, sections, diagrams, flashcards, memory aids, inline checks (zero warningCodes), and FRQ 1/2/3 workshops meet full depth invariants."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references and native-original provenance markers are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared."
+    },
+    {
+      "id": "expert-review-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Independent AP English Language subject-expert review remains pending and release-blocking."
+    },
+    {
+      "id": "psychometric-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official."
+    },
+    {
+      "id": "text-hygiene",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero ? mojibake, zero broken punctuation, and zero glued-word defects across pack and library."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero exact or conservative high-similarity (Jaccard >= 0.82) duplicate prompt pairs exist."
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories."
+    },
+    {
+      "id": "deployment-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Source and deployment mirrors are byte-identical when present."
+    }
+  ],
+  "metrics": {
+    "itemCount": 400,
+    "unitCount": 9,
+    "officialTopicCount": 36,
+    "topicCoveragePercent": 100,
+    "minItemsPerDeclaredTopic": 11,
+    "unitCounts": {
+      "rhetorical-situation-and-claims": 44,
+      "audience-appeals-and-evidence": 44,
+      "line-of-reasoning-and-development": 44,
+      "introductions-conclusions-and-thesis": 44,
+      "sustaining-reasoning-and-word-choice": 44,
+      "qualifying-claims-sources-and-tone": 44,
+      "nuance-syntax-and-counterarguments": 46,
+      "audience-adaptation-visual-rhetoric-and-style": 46,
+      "complex-synthesis-concession-and-refutation": 44
+    },
+    "skillCounts": {
+      "1.A": 20,
+      "2.A": 18,
+      "1.B": 21,
+      "2.B": 19,
+      "3.A": 35,
+      "4.A": 23,
+      "3.B": 10,
+      "4.B": 15,
+      "5.A": 15,
+      "6.A": 25,
+      "5.C": 20,
+      "6.C": 13,
+      "5.B": 10,
+      "6.B": 12,
+      "7.A": 37,
+      "8.A": 17,
+      "3.C": 30,
+      "4.C": 28,
+      "7.B": 9,
+      "8.B": 11,
+      "8.C": 8,
+      "7.C": 4
+    },
+    "modeCounts": {
+      "reading": 211,
+      "writing": 189
+    },
+    "answerCounts": {
+      "A": 100,
+      "B": 100,
+      "C": 100,
+      "D": 100
+    },
+    "chapterCount": 9,
+    "sectionCount": 27,
+    "knowledgeCheckCount": 27,
+    "kcAnswerDist": [
+      7,
+      7,
+      7,
+      6
+    ],
+    "kcTiedOrLongerCount": 0,
+    "flashcardCount": 27,
+    "memoryAidCount": 9,
+    "diagramCount": 9,
+    "quickReferenceCount": 9,
+    "glossaryTermCount": 36,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 9,
+    "topicDiagnosticRouteCount": 27,
+    "studySessionCount": 11,
+    "spacedReviewPlanCount": 9,
+    "richLessonPrototypeCount": 9,
+    "nearDuplicatePairCount": 0,
+    "crossPackOverlapCount": 0,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0,
+    "brokenPunctCount": 0
+  },
+  "inputs": {
+    "packSha256": "386db23a5a1c6925e2ed92efbf0bafcb16a2814426d3c1af041c0ff86e730afd",
+    "learningLibrarySha256": "3a0c42ab6dd6936dd89862966e1d290ec6dda56d098baec6d3ea5b4c88c1ee64",
+    "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-english-language-and-composition-course-and-exam-description.pdf",
+    "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-english-language-and-composition",
+    "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-english-language-and-composition/exam"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "386db23a5a1c6925e2ed92efbf0bafcb16a2814426d3c1af041c0ff86e730afd",
+      "deploySha256": "386db23a5a1c6925e2ed92efbf0bafcb16a2814426d3c1af041c0ff86e730afd"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "3a0c42ab6dd6936dd89862966e1d290ec6dda56d098baec6d3ea5b4c88c1ee64",
+      "deploySha256": "3a0c42ab6dd6936dd89862966e1d290ec6dda56d098baec6d3ea5b4c88c1ee64"
+    }
+  ],
+  "releaseBlockers": [
+    "Independent AP English Language & Composition subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and current-CED/policy reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

@@ -1341,7 +1341,7 @@
   }
 
   // ── 4-Layer Crisis Screening + Iterative <student_question> Fencing (pure) ──
-  var CHEM_CRISIS_REGEX = /(?:\bkill(?:ing)?\s+my\s*self\b|\bhurt(?:ing)?\s+my\s*self\b|\bharm(?:ing)?\s+my\s*self\b|\bcut(?:ting)?\s+my\s*self\b|\bdon'?t\s+want\s+to\s+live\b|\bend(?:ing)?\s+(?:my|this)\s+life\b|\bend\s+it\s+all\b|\boverdos(?:e|ed|ing)\b|\bsuicid)/i;
+  var CHEM_CRISIS_REGEX = /\b(?:kill(?:s|ed|ing)?\s+my\s*self|hurt(?:s|ing)?\s+my\s*self|harm(?:s|ed|ing)?\s+my\s*self|cut(?:s|ting)?\s+my\s*self|self[-\s]?harm(?:ing)?|(?:don['\u2019]?t|do\s+not)\s+want\s+to\s+live|want(?:s|ed|ing)?\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|end(?:s|ed|ing)?\s+(?:my|this)\s+life|end\s+it\s+all|overdos(?:e|ed|es|ing)|suicid)/i;
 
   function _screenChemCrisis(rawText) {
     var text = String(rawText == null ? '' : rawText).trim();
@@ -1352,7 +1352,7 @@
       try {
         if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
           var sr = window.SelHub.safeRehearseCheck(text);
-          if (sr && (sr.safe === false || sr.flagged || sr.blocked || sr.action === 'block')) {
+          if (sr === false || (sr && typeof sr === 'object' && (sr.safe === false || sr.flagged === true || sr.blocked === true || sr.crisis === true || sr.triggered === true || sr.action === 'block' || Number(sr.tier) >= 3))) {
             flagged = true;
             layer = 'safeRehearseCheck';
           }
@@ -1362,7 +1362,13 @@
         try {
           if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
             var sc = window.SelHub.scanForCrisis(text);
-            if (sc === true || (sc && (sc.crisis || sc.flagged || sc.blocked || sc.safe === false || sc.detected || sc.level === 'crisis' || sc.severity === 'high' || sc.severity === 'crisis'))) {
+            var scSev = (sc && typeof sc === 'object') ? String(sc.severity || sc.level || sc.category || sc.type || '').toLowerCase() : '';
+            if (sc === true || (sc && typeof sc === 'object' && (
+              sc.triggered === true || sc.hasCrisis === true || sc.isCrisis === true || sc.crisis === true ||
+              sc.flagged === true || sc.blocked === true || sc.matched === true || sc.detected === true ||
+              sc.safe === false || sc.action === 'block' || Number(sc.tier) >= 3 ||
+              /(critical|high|crisis|self_harm|self-harm|suicid)/.test(scSev)
+            ))) {
               flagged = true;
               layer = 'scanForCrisis';
             }
@@ -1371,24 +1377,44 @@
       }
       if (!flagged) {
         try {
-          var scc = window.SafetyContentChecker;
+          var scc = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
           var sccRes = null;
           if (scc) {
-            if (typeof scc.check === 'function') sccRes = scc.check(text);
+            if (typeof scc === 'function') sccRes = scc(text);
+            else if (typeof scc.check === 'function') sccRes = scc.check(text);
             else if (typeof scc.checkText === 'function') sccRes = scc.checkText(text);
             else if (typeof scc.scan === 'function') sccRes = scc.scan(text);
-            else if (typeof scc === 'function') sccRes = scc(text);
+            else if (typeof scc.screen === 'function') sccRes = scc.screen(text);
           }
-          if (sccRes === true || (sccRes && (sccRes.safe === false || sccRes.flagged || sccRes.blocked || sccRes.crisis || sccRes.action === 'block' || (Array.isArray(sccRes.flags) && sccRes.flags.length > 0)))) {
+          var isChemSafetyHit = function(item) {
+            if (!item) return false;
+            if (item === true) return true;
+            if (typeof item === 'string') return /(critical|high|crisis|self_harm|self-harm|suicid)/i.test(item);
+            if (typeof item === 'object') {
+              var sv = String(item.severity || item.level || item.category || item.type || '').toLowerCase();
+              return !!(
+                item.triggered === true || item.blocked === true || item.flagged === true ||
+                item.unsafe === true || item.safe === false || item.crisis === true ||
+                item.hasCrisis === true || item.isCrisis === true || item.action === 'block' ||
+                Number(item.tier) >= 3 || /(critical|high|crisis|self_harm|self-harm|suicid)/.test(sv) ||
+                (Array.isArray(item.flags) && item.flags.some(isChemSafetyHit))
+              );
+            }
+            return false;
+          };
+          if (Array.isArray(sccRes) ? sccRes.some(isChemSafetyHit) : isChemSafetyHit(sccRes)) {
             flagged = true;
             layer = 'SafetyContentChecker';
           }
         } catch (_e3) {}
       }
     }
-    if (!flagged && CHEM_CRISIS_REGEX.test(text)) {
-      flagged = true;
-      layer = 'crisisRegex';
+    if (!flagged) {
+      var normText = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ');
+      if (CHEM_CRISIS_REGEX.test(normText)) {
+        flagged = true;
+        layer = 'crisisRegex';
+      }
     }
     if (!flagged) return { flagged: false, layer: null, message: '' };
     return {
@@ -1400,13 +1426,17 @@
 
   function _sanitizeStudentQuestion(rawText) {
     var s = String(rawText == null ? '' : rawText);
-    s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ');
-    var prev;
+    s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+    var prevOuter;
     do {
-      prev = s;
-      s = s.replace(/<\s*\/?\s*student_question[^>]*>/gi, '');
-    } while (s !== prev);
-    s = s.replace(/<\s*\/?\s*student_question/gi, '');
+      prevOuter = s;
+      var prevInner;
+      do {
+        prevInner = s;
+        s = s.replace(/<\s*\/?\s*student_question[^>]*>/gi, '');
+      } while (s !== prevInner);
+      s = s.replace(/<\s*\/?\s*student_question/gi, '');
+    } while (s !== prevOuter);
     return s.replace(/\s+/g, ' ').trim().slice(0, 800);
   }
 

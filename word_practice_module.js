@@ -557,8 +557,48 @@ return assets;
   }
 
   var STRICT_SKIP_IRREGULAR = nullMap({
-    better: 1, best: 1, worse: 1, worst: 1
+    better: 1, best: 1, worse: 1, worst: 1, left: 1
   });
+
+  // Curated homographs mirrored from data/word_picture_semantic_overrides_en.json
+  // so UIs can flag ambiguous symbols or opt out via options.skipHomographs === true.
+  var HOMOGRAPHS = nullMap({
+    bat: 'animal vs sports bat',
+    bark: 'tree bark vs dog bark',
+    bank: 'riverbank vs financial bank',
+    crane: 'bird vs machine',
+    date: 'fruit vs calendar date',
+    fan: 'cooling fan vs admirer',
+    jam: 'food vs traffic jam',
+    match: 'fire match vs sports match',
+    mint: 'herb vs coin mint',
+    mole: 'animal vs chemistry mole',
+    nail: 'fingernail vs hardware nail',
+    palm: 'hand palm vs palm tree',
+    pitch: 'tar vs throw vs musical pitch',
+    seal: 'animal vs stamp seal',
+    spring: 'season vs coil vs water spring',
+    trunk: 'elephant vs tree vs car trunk',
+    ash: 'fire ash vs ash tree',
+    needle: 'sewing needle vs pine needle',
+    frank: 'honest adjective vs frankfurter',
+    swift: 'fast adjective vs swift bird'
+  });
+
+  function isHomograph(word) {
+    var raw = (word && typeof word === 'object') ? (word.word || '') : word;
+    var clean = normalizeWord(raw);
+    return !!(clean && HOMOGRAPHS[clean]);
+  }
+
+  function finalizeMatch(hit, clean, phrase, skipHomographs) {
+    if (!hit) return null;
+    if (isHomograph(clean) || isHomograph(phrase) || isHomograph(hit.word)) {
+      if (skipHomographs) return null;
+      hit.homograph = true;
+    }
+    return hit;
+  }
 
   function generateLemmaCandidates(w, strictInflectionOnly) {
     var cands = [];
@@ -602,7 +642,7 @@ return assets;
       push(w.slice(0, -1));
     }
     if (w.length >= 5 && w.slice(-3) === 'ied') push(w.slice(0, -3) + 'y');
-    if (w.length >= 5 && w.slice(-3) === 'ier') push(w.slice(0, -3) + 'y');
+    if (!strictInflectionOnly && w.length >= 5 && w.slice(-3) === 'ier') push(w.slice(0, -3) + 'y');
     if (w.length >= 6 && w.slice(-4) === 'iest') push(w.slice(0, -4) + 'y');
     if (w.length >= 6 && w.slice(-3) === 'ing') {
       pushSuffixStem(w.slice(0, -3));
@@ -610,7 +650,7 @@ return assets;
     if (w.length >= 5 && w.slice(-2) === 'ed') {
       pushSuffixStem(w.slice(0, -2));
     }
-    if (w.length >= 5 && w.slice(-2) === 'er') {
+    if (!strictInflectionOnly && w.length >= 5 && w.slice(-2) === 'er') {
       pushSuffixStem(w.slice(0, -2));
     }
     if (w.length >= 6 && w.slice(-3) === 'est') {
@@ -795,6 +835,7 @@ return assets;
     var bank = combineSymbolBanks(primaryBank, extBank);
     var preferDiagrams = Boolean(options && options.preferDiagrams);
     var strictConcrete = Boolean(options && options.strictConcrete);
+    var skipHomographs = Boolean(options && options.skipHomographs);
     var isObj = entryOrWord && typeof entryOrWord === 'object';
     var rawWord = isObj ? (entryOrWord.word || '') : String(entryOrWord || '');
     var lemma = isObj ? normalizeWord(entryOrWord.lemma || '') : '';
@@ -802,15 +843,17 @@ return assets;
     var clean = normalizeWord(rawWord);
     var phrase = normalizePhrase(rawWord);
     if (!clean && !phrase) return null;
+    if (skipHomographs && (isHomograph(clean) || isHomograph(phrase))) return null;
+    var done = function (hit) { return finalizeMatch(hit, clean, phrase, skipHomographs); };
 
     if (strictConcrete) {
       if (bank) {
         // Tier 1: Exact match in WordSoundsSymbols or ReadingSymbolsExt
         if (clean && hasSymbol(bank, clean)) {
-          return buildMatch(bank, rawWord, clean, 'exact', options);
+          return done(buildMatch(bank, rawWord, clean, 'exact', options));
         }
         if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-          return buildMatch(bank, rawWord, phrase, 'exact', options);
+          return done(buildMatch(bank, rawWord, phrase, 'exact', options));
         }
       }
       // Optional exact CURRICULUM_DIAGRAMS key match ONLY when preferDiagrams === true (never DIAGRAM_ALIASES)
@@ -821,18 +864,18 @@ return assets;
           : '';
         if (exactKey) {
           var strictDiag = getDiagram(exactKey, '', rawWord);
-          if (strictDiag) return strictDiag;
+          if (strictDiag) return done(strictDiag);
         }
       }
       if (bank) {
         // Tier 2: Safe inflectional lemma match only (skip CONCEPT_CUES, DIAGRAM_ALIASES, semantic bridge, compound)
         if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-          return buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+          return done(buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma)));
         }
         var strictMorph = generateLemmaCandidates(clean || phrase, true);
         for (var sm = 0; sm < strictMorph.length; sm++) {
           if (hasSymbol(bank, strictMorph[sm])) {
-            return buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm]));
+            return done(buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm])));
           }
         }
       }
@@ -842,10 +885,10 @@ return assets;
     if (bank) {
       // Tier 1: Exact match (single token or exact phrase in symbol bank)
       if (clean && hasSymbol(bank, clean)) {
-        return buildMatch(bank, rawWord, clean, 'exact', options);
+        return done(buildMatch(bank, rawWord, clean, 'exact', options));
       }
       if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-        return buildMatch(bank, rawWord, phrase, 'exact', options);
+        return done(buildMatch(bank, rawWord, phrase, 'exact', options));
       }
 
       // Exact curriculum diagram or diagram alias (when preferDiagrams) or curated concept cue
@@ -857,26 +900,26 @@ return assets;
           : '';
         if (directDiagKey) {
           var exactDiag = getDiagram(directDiagKey, lemma, rawWord);
-          if (exactDiag) return exactDiag;
+          if (exactDiag) return done(exactDiag);
         }
       }
       if (clean && Object.prototype.hasOwnProperty.call(CONCEPT_CUES, clean)) {
         if (preferDiagrams) {
           var cueDiag = getDiagram(phrase || clean, lemma, rawWord);
-          if (cueDiag) return cueDiag;
+          if (cueDiag) return done(cueDiag);
         }
         var exactCue = matchConceptCue(bank, rawWord, clean, '', options);
-        if (exactCue) return exactCue;
+        if (exactCue) return done(exactCue);
       }
 
       // Tier 2: Explicit lemma + morphological inflections
       if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-        return buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+        return done(buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma)));
       }
       var morphCands = generateLemmaCandidates(clean || phrase);
       for (var i = 0; i < morphCands.length; i++) {
         if (hasSymbol(bank, morphCands[i])) {
-          return buildMatch(bank, rawWord, morphCands[i], 'lemma', options, String(rawWord || morphCands[i]));
+          return done(buildMatch(bank, rawWord, morphCands[i], 'lemma', options, String(rawWord || morphCands[i])));
         }
       }
     }
@@ -885,33 +928,33 @@ return assets;
     // take priority over generic tail-noun compound splitting so "food web" does not become a spiderweb.
     if (phrase && phrase.indexOf(' ') >= 0) {
       var phraseDiag = getDiagram(phrase, lemma, rawWord);
-      if (phraseDiag) return phraseDiag;
+      if (phraseDiag) return done(phraseDiag);
     }
 
     if (bank) {
       // Tier 3: Compound / head-noun split
       var comp = matchCompound(bank, rawWord, clean || phrase, options);
-      if (comp) return comp;
+      if (comp) return done(comp);
     }
 
     // Tier 4a (when preferDiagrams): Built-in curriculum vector diagram
     if (preferDiagrams) {
       var prefDiag = getDiagram(phrase || clean, lemma, rawWord);
-      if (prefDiag) return prefDiag;
+      if (prefDiag) return done(prefDiag);
     }
 
     // Tier 4b: Offline WordNet semantic bridge (synonym, pertainym, concrete hypernym, diagram synset)
     var semHit = matchSemanticBridge(bank, rawWord, clean || phrase, lemma, options);
-    if (semHit) return semHit;
+    if (semHit) return done(semHit);
 
     // Tier 4c: Curated curriculum/academic concept cues & concrete definition nouns
     if (bank) {
       var cueHit = matchConceptCue(bank, rawWord, clean || phrase, definition, options);
-      if (cueHit) return cueHit;
+      if (cueHit) return done(cueHit);
     }
 
     // Tier 5 (fallback or bank unavailable): Built-in curriculum vector diagram
-    return getDiagram(phrase || clean, lemma, rawWord);
+    return done(getDiagram(phrase || clean, lemma, rawWord));
   }
 
   async function searchSymbols(query, options) {
@@ -3868,6 +3911,8 @@ return assets;
   return {
     CONCEPT_CUES: CONCEPT_CUES,
     CURRICULUM_DIAGRAMS: CURRICULUM_DIAGRAMS,
+    HOMOGRAPHS: HOMOGRAPHS,
+    isHomograph: isHomograph,
     ensureSymbols: ensureSymbols,
     getDiagram: getDiagram,
     matchWord: matchWord,
@@ -5799,23 +5844,30 @@ const getCore = () => root.AlloWordPracticeCore;
     }
     return true;
   }
+  const SAFE_HTML_IMG_RE = /^data:image\/(?:png|jpeg|jpg|gif|webp|svg\+xml);(?:base64|charset=utf-8),/i;
   function safeHtmlImg(source) {
     const raw = source && typeof source === 'object' ? (source.src || source.dataUri || '') : source;
     const s = String(raw || '').trim();
-    // Same https rule as core.safePicture: cards show these, so printables keep them.
-    if (/^https:\/\/[^\s"'<>\\]+$/i.test(s) && s.length <= 2048) return s;
-    if (!s || !/^data:image\//i.test(s)) return '';
-    const core = getCore();
-    if (s.length > ((core.LIMITS && core.LIMITS.pictureChars) || (6 * 1024 * 1024))) return '';
-    if (!/^data:image\/svg\+xml[;,]/i.test(s)) {
-      return core.safePicture(s);
+    // Offline printables must never emit remote URLs (http:, https:, //, file:, blob:, javascript:, or non-image data:).
+    if (!s || !SAFE_HTML_IMG_RE.test(s)) return '';
+    const core = typeof getCore === 'function' ? getCore() : null;
+    const maxChars = (core && core.LIMITS && core.LIMITS.pictureChars) || (6 * 1024 * 1024);
+    if (s.length > maxChars) return '';
+    if (!/^data:image\/svg\+xml;/i.test(s)) {
+      if (!/;base64,/i.test(s)) return '';
+      if (core && typeof core.safePicture === 'function') {
+        const checked = core.safePicture(s);
+        return checked && SAFE_HTML_IMG_RE.test(checked) ? checked : '';
+      }
+      const b64 = s.slice(s.indexOf(',') + 1).replace(/\s+/g, '');
+      return b64.length >= 16 && b64.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(b64) ? s : '';
     }
     const comma = s.indexOf(',');
     if (comma < 0) return '';
     const header = s.slice(0, comma);
     const body = s.slice(comma + 1);
     let decoded = '';
-    if (/;base64$/i.test(header) || /;base64;/i.test(header)) {
+    if (/;base64$/i.test(header)) {
       const cleaned = body.replace(/\s+/g, '');
       if (!cleaned || cleaned.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(cleaned)) return '';
       try { decoded = atob(cleaned); } catch (_) { return ''; }
@@ -6823,7 +6875,7 @@ const getCore = () => root.AlloWordPracticeCore;
     return Object.prototype.hasOwnProperty.call(WS_ACT_FRIENDLY_SOUND, s) ? '/' + WS_ACT_FRIENDLY_SOUND[s] + '/' : '/' + s + '/';
   }
   function _wsIsPic(uri) {
-    return typeof uri === 'string' && /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml)[;,]/i.test(uri);
+    return !!safeHtmlImg(uri);
   }
   function _wsSvgUri(svg) {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(svg));
@@ -7316,10 +7368,11 @@ const getCore = () => root.AlloWordPracticeCore;
     const usedWords = [], usedPics = Object.create(null);
     const picTag = (word, rawEntry, neutralAlt, small) => {
       const p = resolveWordPic(word, rawEntry);
-      if (!p || !p.uri) return '';
+      const safeUri = p && p.uri ? safeHtmlImg(p.uri) : '';
+      if (!safeUri) return '';
       const k = String(word || '').trim().toLowerCase();
       if (!usedPics[k]) { usedPics[k] = p; usedWords.push(k); }
-      return '<img class="' + (small ? 'ws-pic-sm' : 'ws-pic') + '" src="' + escHtml(p.uri) + '" alt="' + escHtml(neutralAlt || word) + '">';
+      return '<img class="' + (small ? 'ws-pic-sm' : 'ws-pic') + '" src="' + escHtml(safeUri) + '" alt="' + escHtml(neutralAlt || word) + '">';
     };
 
     const keyBlocks = [];

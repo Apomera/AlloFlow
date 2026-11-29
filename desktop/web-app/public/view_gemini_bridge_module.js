@@ -378,6 +378,7 @@ function _useBridgeDialogFocus(open, onClose) {
     if (focusFrame === null && focusTarget && focusTarget.isConnected && typeof focusTarget.focus === "function") focusTarget.focus();
     const trapTab = (event) => {
       if (event.key !== "Tab") return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) {
         event.preventDefault();
@@ -413,6 +414,7 @@ function _useBridgeDialogFocus(open, onClose) {
         trapTab(event);
       }
     };
+    _ensureGeminiBridgeA11yCss();
     dialog.addEventListener("keydown", trapTab);
     document.addEventListener("keydown", handleDocumentKey);
     return () => {
@@ -428,6 +430,14 @@ function _useBridgeDialogFocus(open, onClose) {
     };
   }, [open]);
   return dialogRef;
+}
+function _ensureGeminiBridgeA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-gemini-bridge-a11y-css")) return;
+  var style = document.createElement("style");
+  style.id = "allo-gemini-bridge-a11y-css";
+  style.textContent = '[data-gemini-bridge="true"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,label){touch-action:manipulation}[data-gemini-bridge="true"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #14b8a6;outline-offset:2px}@media (forced-colors:active){[data-gemini-bridge="true"] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}[data-gemini-bridge="true"] [data-help-key="bridge_send_modal_panel"],[data-gemini-bridge="true"] [data-help-key="bridge_message_modal_panel"]{border:1px solid CanvasText!important}}@media (prefers-reduced-motion:reduce){[data-gemini-bridge="true"],[data-gemini-bridge="true"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+  document.head.appendChild(style);
 }
 function _bridgePhrasesPanel(onPick, translating, t, _bt, gen) {
   _bt = _bt || {};
@@ -741,6 +751,7 @@ function BridgeSendModal(props) {
     {
       ref: bridgeSendDialogRef,
       tabIndex: -1,
+      "data-gemini-bridge": "true",
       role: "dialog",
       "aria-modal": "true",
       "aria-label": _bridgeCopy(t, "common.bridge_mode_send_panel", "Bridge Mode send panel"),
@@ -2290,6 +2301,7 @@ function BridgeMessageModal(props) {
     {
       ref: bridgeMessageDialogRef,
       tabIndex: -1,
+      "data-gemini-bridge": "true",
       role: "dialog",
       "aria-modal": "true",
       "aria-label": _bridgeCopy(t, "common.bridge_message_display", "Bridge message"),

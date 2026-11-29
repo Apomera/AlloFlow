@@ -84,6 +84,7 @@ function AdventureSettingsSurface({ theme, children, compact = false }) {
   } }, /* @__PURE__ */ React.createElement("style", null, `
       [data-adventure-settings]{color:var(--as-ink);background:var(--as-bg);font-size:14px;line-height:1.5;min-width:0}
       [data-adventure-settings] *{box-sizing:border-box}
+      [data-adventure-settings] [hidden]{display:none!important}
       [data-adventure-settings] .as-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
       [data-adventure-settings].as-compact .as-grid{grid-template-columns:1fr}
       [data-adventure-settings] .as-box{padding:16px;background:var(--as-wash);border:1px solid var(--as-line);border-radius:12px;margin:0 0 16px;min-width:0}
@@ -918,7 +919,7 @@ Return only JSON: {"terms": ["term"]}`;
         setSuggestNote("");
       },
       onKeyDown: (event) => {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Enter") {
           event.preventDefault();
           suggestWords();
@@ -1468,7 +1469,19 @@ function UniversalSettingsPanel(props) {
     }
     const showCopied = () => addToast(t("standards_finder.toast_attached_copied") || "Standard attached; direction copied \u2014 paste it into your topic or source field.", "success");
     const showManual = () => addToast(t("standards_finder.toast_attached_manual") || "Standard attached. Copy the direction text manually.", "info");
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      Promise.resolve(window.alloCopyText(brief)).then((ok) => {
+        if (ok) {
+          showCopied();
+          return;
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          Promise.resolve(navigator.clipboard.writeText(brief)).then(showCopied, showManual);
+        } else {
+          showManual();
+        }
+      }, showManual);
+    } else if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       Promise.resolve(navigator.clipboard.writeText(brief)).then(showCopied, showManual);
     } else {
       showManual();
@@ -1646,7 +1659,7 @@ function UniversalSettingsPanel(props) {
       value: aiStandardQuery,
       onChange: (e) => setAiStandardQuery(e.target.value),
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter" && aiTextAvailable) handleFindStandards(gradeLevel);
       },
       placeholder: t("standards.describe_skill_placeholder", { grade: gradeLevel }) || `Describe skill (e.g. "identify main idea") for ${gradeLevel}...`,
@@ -1692,7 +1705,7 @@ function UniversalSettingsPanel(props) {
         setLocalResolution(null);
       },
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter") handleAddStandard();
       },
       placeholder: t("standards.manual_placeholder"),
@@ -3092,7 +3105,7 @@ function SourceView(props) {
       }
     ), (isDraftSaving || text && !isCanvas) && /* @__PURE__ */ React.createElement("div", { className: "flex justify-end border-t border-slate-100 px-4 py-1.5 text-xs font-medium text-slate-600" }, isDraftSaving ? say("status.saving_draft", "Saving draft\u2026") : say("status.saved_device", "Saved on this device"))))
   ), (isGeneratingSource || isExtracting) && /* @__PURE__ */ React.createElement("p", { "data-source-writing-status": true, role: "status", className: "text-sm font-medium text-violet-900" }, (generationStep || say("common.writing_content", "Writing content...")) + " " + say("sidebar.source_writing_keeps_text", "Your text stays here until you choose to replace it.")), pending && /* @__PURE__ */ React.createElement("p", { "data-source-lock-pending": true, role: "status", className: "rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950" }, sourceRecord.pending === text ? say("source_view.pending", "A resource is being made from this text. It will be used when you leave the editor.") : say("source_view.pending_changed", "You changed the text after starting a resource, so it stays a draft.")), replacement && replacement.status === "review" && /* @__PURE__ */ React.createElement("section", { "data-source-replacement-review": true, "aria-labelledby": "source-replacement-review-title", className: "rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-950" }, /* @__PURE__ */ React.createElement("h3", { id: "source-replacement-review-title", className: "font-bold" }, reviewTitle), /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-1" }, reviewBody), /* @__PURE__ */ React.createElement("div", { className: "mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-amber-200 bg-white p-3 text-slate-800", "data-source-review-text": true }, replacement.text), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-review-keep": true, onClick: keepText, className: "min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50" }, say("sidebar.source_review_keep", "Keep my text")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-review-replace": true, onClick: usePassage, className: "min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900" }, replacement.reason === "refine" ? say("source_view.review_use_rewrite", "Use this rewrite") : say("sidebar.source_review_replace", "Replace with the new passage")))), replacement && replacement.status === "replaced" && /* @__PURE__ */ React.createElement("div", { "data-source-replaced-notice": true, className: "flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950" }, /* @__PURE__ */ React.createElement("p", { role: "status", className: "m-0 flex-1" }, replacement.topic ? fill(say("sidebar.source_replaced_topic", "Your source text was replaced with a new passage about \u201C{topic}\u201D."), { topic: replacement.topic }) : say("source_view.replaced", "Your source text was replaced.")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-replace-undo": true, onClick: undo, className: "min-h-11 rounded-full border border-violet-300 bg-white px-3 font-bold text-violet-800 hover:bg-violet-100" }, say("sidebar.source_replace_undo", "Undo"))), replacement && replacement.status === "restored" && /* @__PURE__ */ React.createElement("p", { "data-source-restored-notice": true, role: "status", className: "rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950" }, say("sidebar.source_restored", "Your previous source text is back.")), /* @__PURE__ */ React.createElement("section", { id: "source-check-panel", "data-source-check": true, "data-help-key": "source_view_check", "aria-labelledby": "source-check-title", className: "rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 text-sm shadow-sm" }, /* @__PURE__ */ React.createElement("h3", { id: "source-check-title", className: "font-bold text-slate-900" }, say("source_view.check_title", "Source check")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, say("source_view.check_desc", "Reading level, key concepts and accuracy for this text. It runs when you use the source.")), /* @__PURE__ */ React.createElement("p", { ref: checkLineRef, tabIndex: -1, "data-source-check-state": checkState, role: "status", className: "mt-3 rounded-lg px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (checkState === "done" ? "bg-white font-semibold text-slate-900 ring-1 ring-indigo-100" : "bg-white/80 text-slate-800") }, checkLine), checkBusy && !!isProcessing && !!generationStep && /* @__PURE__ */ React.createElement("p", { "data-source-check-step": true, className: "mt-1 text-xs text-slate-600" }, generationStep), !checkBusy && runForText && !!checkRun.failure && /* @__PURE__ */ React.createElement("p", { "data-source-check-failure": true, role: "alert", className: "mt-1 text-red-800" }, checkRun.failure), typeof setCheckAccuracyWithSearch === "function" && /* @__PURE__ */ React.createElement("label", { className: "mt-2 inline-flex min-h-11 items-center gap-2 text-slate-700" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", "data-source-web-check": true, checked: !!checkAccuracyWithSearch, onChange: (event) => setCheckAccuracyWithSearch(event.target.checked) }), say("source_view.web_check", "Check accuracy with a web search")), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap items-center gap-2" }, (check || partial) && typeof openAnalysis === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-check-details": true, onClick: () => openAnalysis(check || incomplete), className: "min-h-11 rounded-lg bg-indigo-700 px-4 font-bold text-white shadow-sm hover:bg-indigo-800" }, partial ? say("analysis.view_partial", "View partial analysis") : say("source_view.check_details", "View analyzed source material")), aiReady && checkState !== "running" && !!text.trim() && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-run-check": true, disabled: !!isProcessing, onClick: () => runCheck(text, true), className: "min-h-11 rounded-lg px-4 font-bold disabled:opacity-60 " + (status === "draft" || (check || partial) && typeof openAnalysis === "function" ? "border border-slate-400 bg-white text-slate-800 hover:bg-slate-100" : "bg-indigo-700 text-white shadow-sm hover:bg-indigo-800") }, checkState === "done" ? say("source_view.check_again", "Analyze again") : checkState === "partial" ? partial.legacy ? say("analysis.check_all_sections", "Check all sections") : say("analysis.check_remaining", "Check remaining sections") : checkState === "failed" ? say("source_view.check_retry", "Retry") : checkState === "changed" ? say("analysis.recheck_action", "Recheck edited source") : say("source_view.check_run", "Analyze source material")))), !readOnly && aiReady && typeof refineSourceSuggestion === "function" && !!text.trim() && /* @__PURE__ */ React.createElement("section", { "data-source-refine": true, "data-help-key": "source_view_refine", "aria-labelledby": "source-refine-title", className: "rounded-xl border border-slate-200 bg-white p-4 text-sm" }, /* @__PURE__ */ React.createElement("h3", { id: "source-refine-title", className: "font-bold text-slate-900" }, say("source_view.refine_title", "Ask AI to adjust this text")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, say("source_view.refine_desc", "You get a suggested rewrite to review. Your text changes only if you use it.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("input", { type: "text", "data-source-refine-input": true, value: refineInstruction, onChange: (event) => setRefineInstruction(event.target.value), onKeyDown: (event) => {
-    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "Enter") {
       event.preventDefault();
       suggestRewrite();
@@ -3223,7 +3236,7 @@ function SourceInputPanel(props) {
       placeholder: t("wizard.topic_find_placeholder", { grade: gradeLevel }) || `e.g. Photosynthesis for ${gradeLevel}...`,
       className: "flex-grow text-sm p-2 border border-indigo-600 rounded-md focus:ring-2 focus:ring-indigo-200",
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter" && aiTextAvailable) handleAiUrlSearch();
       },
       autoFocus: true
@@ -3286,7 +3299,7 @@ function SourceInputPanel(props) {
       placeholder: t("common.url_placeholder"),
       className: "flex-grow text-sm p-2 border border-indigo-600 rounded-md focus:ring-2 focus:ring-indigo-200",
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter") handleUrlFetch();
       },
       autoFocus: true
@@ -3901,7 +3914,7 @@ function QuizPanel(props) {
     /* @__PURE__ */ React.createElement("option", { value: "accuracy" }, qzText("policy_accuracy", "Accuracy \u2014 correctness, never speed")),
     /* @__PURE__ */ React.createElement("option", { value: "confidence" }, qzText("policy_confidence", "Confidence check \u2014 accuracy + learner certainty"))
   ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, scoringPolicy.confidence ? qzText("policy_confidence_desc", "Learners report how sure they were after answering. Confidence never changes correctness or points.") : qzText("policy_accuracy_desc", "Uses the answer key and configured partial credit. Response speed never changes points."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "quiz-written-scoring", className: "block text-xs font-semibold text-slate-700 mb-1" }, qzText("written_feedback_label", "Written-response feedback")), /* @__PURE__ */ React.createElement("select", { id: "quiz-written-scoring", value: scoringPolicy.writtenResponseMode, onChange: (event) => setScoringPolicy(Object.assign({}, scoringPolicy, { writtenResponseMode: event.target.value })), className: "w-full text-xs border-slate-300 rounded-md p-2 bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "ai-provisional" }, qzText("written_ai", "Immediate AI feedback (provisional)")), /* @__PURE__ */ React.createElement("option", { value: "teacher-review" }, qzText("written_teacher", "Submit for teacher review"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, scoringPolicy.writtenResponseMode === "ai-provisional" ? qzText("written_ai_desc", "Students receive immediate guidance; teachers can override it.") : qzText("written_teacher_desc", "Written responses are collected without an automatic correctness judgment."))))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-slate-200 bg-white overflow-hidden" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_presets_section", onClick: () => setPresetsOpen(!presetsOpen), "aria-expanded": presetsOpen, className: "w-full px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/50" }, /* @__PURE__ */ React.createElement("span", null, qzText("presets_title", "Save or reuse this setup")), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, className: "transition-transform motion-reduce:transition-none " + (presetsOpen ? "rotate-180" : "") })), presetsOpen && /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-2 bg-slate-50/60" }, savedPresets.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("select", { "aria-label": qzText("presets_select_aria", "Saved assessment presets"), value: selectedPresetId, onChange: (event) => applyPreset(event.target.value), className: "flex-1 min-w-0 text-xs border-slate-300 rounded-md p-2 bg-white" }, /* @__PURE__ */ React.createElement("option", { value: "" }, qzText("presets_choose", "Choose a saved preset\u2026")), savedPresets.map((preset) => /* @__PURE__ */ React.createElement("option", { key: preset.id, value: preset.id }, preset.name))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteSelectedPreset, disabled: !selectedPresetId, className: "px-2 text-xs font-semibold rounded border border-rose-200 text-rose-700 bg-white disabled:opacity-40" }, qzText("presets_delete", "Delete"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("input", { "aria-label": qzText("preset_name_aria", "New preset name"), value: presetName, onChange: (event) => setPresetName(event.target.value), onKeyDown: (event) => {
-    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "Enter") {
       event.preventDefault();
       savePreset();
@@ -5396,11 +5409,20 @@ function GeneratorActionsView(props) {
               #tour-generator-actions > :where([id^="tour-tool-"],[id^="ui-tool-"]) > div:first-child > button:first-child {
                 min-height: 48px;
               }
+              #tour-generator-actions :where(button,a,summary,[role="button"],input,select,textarea,label) {
+                touch-action: manipulation;
+              }
+              #tour-generator-actions :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
+                outline: 2px solid #4f46e5;
+                outline-offset: 2px;
+              }
               @media (prefers-reduced-motion: reduce) {
                 #tour-generator-actions > :where([id^="tour-tool-"],[id^="ui-tool-"]) { transition: none !important; }
+                #tour-generator-actions, #tour-generator-actions * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
               }
               @media (forced-colors: active) {
                 #tour-generator-actions > :where([id^="tour-tool-"],[id^="ui-tool-"]) { border: 1px solid CanvasText !important; }
+                #tour-generator-actions :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
               }
             `), !guidedMode && (() => {
     const ToolCatalogControls2 = window.AlloModules && window.AlloModules.ToolCatalogControls;
@@ -6385,7 +6407,7 @@ function SourceChangeControl({ t, inputText, sourceRecord, setSourceReplacement 
       "aria-labelledby": "source-change-title",
       "aria-describedby": "source-change-desc",
       onKeyDown: (event) => {
-        if (event.key === "Escape" && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229)) {
+        if (event.key === "Escape" && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) {
           event.preventDefault();
           event.stopPropagation();
           keep();
@@ -6741,7 +6763,7 @@ function SourceInputShellView(props) {
     }
   };
   if (typeof window !== "undefined") window.__alloOpenPdfProjectFile = openPdfProjectFile;
-  return /* @__PURE__ */ React.createElement("div", { style: { display: isGuidedToolVisible("source-input") ? void 0 : "none" }, id: "tour-input-panel", "data-help-key": "source_input", className: `bg-white rounded-3xl shadow-indigo-500/10 border transition-all motion-reduce:transition-none overflow-hidden shrink-0 ${activeView === "input" ? "border-indigo-600 shadow-indigo-500/20" : "border-slate-200 hover:border-indigo-200"}` }, /* @__PURE__ */ React.createElement("style", null, ".allo-source-action-grid{display:grid;min-width:0;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.allo-source-action-grid>button,.allo-source-action-grid>label{min-height:44px;justify-content:center;text-align:center}"), /* @__PURE__ */ React.createElement("div", { className: "border-b border-slate-100 bg-slate-50 p-4" }, /* @__PURE__ */ React.createElement("h2", { id: "source-ready-title", tabIndex: -1, className: "m-0 text-sm font-semibold text-slate-700" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-expanded": expandedTools.includes("source-input"), onClick: () => toggleTool("source-input"), className: "flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-start hover:bg-indigo-50 focus-visible:outline-indigo-600" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(FileText2, { size: 16 }), " ", isParentMode ? t("family_start.title") || "Start with your child's reading" : t("tools.source")), expandedTools.includes("source-input") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, "aria-hidden": "true", className: "shrink-0" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, "aria-hidden": "true", className: "shrink-0" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 " + sourceActionGrid }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { style: { display: isGuidedToolVisible("source-input") ? void 0 : "none" }, id: "tour-input-panel", "data-help-key": "source_input", className: `bg-white rounded-3xl shadow-indigo-500/10 border transition-all motion-reduce:transition-none overflow-hidden shrink-0 ${activeView === "input" ? "border-indigo-600 shadow-indigo-500/20" : "border-slate-200 hover:border-indigo-200"}` }, /* @__PURE__ */ React.createElement("style", null, '.allo-source-action-grid{display:grid;min-width:0;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.allo-source-action-grid>button,.allo-source-action-grid>label{min-height:44px;justify-content:center;text-align:center}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors:active){#tour-input-panel :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}@media (prefers-reduced-motion:reduce){#tour-input-panel,#tour-input-panel *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'), /* @__PURE__ */ React.createElement("div", { className: "border-b border-slate-100 bg-slate-50 p-4" }, /* @__PURE__ */ React.createElement("h2", { id: "source-ready-title", tabIndex: -1, className: "m-0 text-sm font-semibold text-slate-700" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-expanded": expandedTools.includes("source-input"), onClick: () => toggleTool("source-input"), className: "flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-start hover:bg-indigo-50 focus-visible:outline-indigo-600" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(FileText2, { size: 16 }), " ", isParentMode ? t("family_start.title") || "Start with your child's reading" : t("tools.source")), expandedTools.includes("source-input") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, "aria-hidden": "true", className: "shrink-0" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, "aria-hidden": "true", className: "shrink-0" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 " + sourceActionGrid }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.upload_file"),

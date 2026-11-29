@@ -2470,7 +2470,7 @@
               key: target,
               type: 'button',
               onClick: function () { upd('mode', target); announce(title + ' opened.'); },
-              className: 'allo-lumen-mode-card allo-lumen-surface p-4 rounded-2xl border-2 text-left transition-all hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2',
+              className: 'allo-lumen-mode-card allo-lumen-surface p-4 rounded-2xl border-2 text-left transition-all motion-reduce:transition-none hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2',
               style: {
                 borderColor: isContrast ? '#ffff00' : accent,
                 background: themeSurface,
@@ -3043,7 +3043,7 @@
           }
           // The AI-involvement dial (default L1 = zero callGemini) + the audience faces.
           var ceilBtn = function (lvl, label) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: 'c' + lvl, 'aria-pressed': ceiling === lvl ? 'true' : 'false',
               className: (ceiling === lvl ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-700 border-slate-300') + ' px-2 py-1 text-xs rounded border',
               onClick: function () { upd('ceiling', lvl); upd('aiError', ''); announce(__alloFill(__alloT('stem.lumen.sr_ai_ceiling_set_to', 'AI ceiling set to {value1}.'), { value1: label })); }
@@ -3053,7 +3053,7 @@
             h('span', { className: 'text-xs text-slate-500 mr-1' }, __alloT('stem.lumen.ai_ceiling', 'AI ceiling:')),
             ceilBtn('L1', __alloT('stem.lumen.ceiling_l1', 'L1 · Data only')), ceilBtn('L2', __alloT('stem.lumen.ceiling_l2', 'L2 · Assisted')), ceilBtn('L3', __alloT('stem.lumen.ceiling_l3', 'L3 · Interpretive'))));
           var faceBtn = function (a, label, title) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: 'f' + a, 'aria-pressed': audience === a ? 'true' : 'false', title: title,
               className: (audience === a ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-700 border-slate-300') + ' px-2 py-1 text-xs rounded border',
               onClick: function () { upd('audience', a); }
@@ -3076,14 +3076,14 @@
             slope: __alloT('stem.lumen.chart_slope', 'Slope'), multiSeriesLine: __alloT('stem.lumen.chart_multi_line', 'Multi-line'), groupedBar: __alloT('stem.lumen.chart_grouped_bar', 'Grouped bar')
           };
           var viewOptionsOpen = (d.showViewOptions == null) ? (audience !== 'working' || chartType !== 'trend') : !!d.showViewOptions;
-          kids.push(h('button', {
+          kids.push(h('button', { type: 'button',
             key: 'viewOptsBtn', 'aria-expanded': viewOptionsOpen ? 'true' : 'false', 'aria-controls': 'lumen-view-options',
             className: 'mt-1.5 text-xs underline text-slate-600',
             onClick: function () { announce(viewOptionsOpen ? 'View options hidden.' : 'View options shown.'); upd('showViewOptions', !viewOptionsOpen); }
           }, (viewOptionsOpen ? '▾ ' : '▸ ') + __alloT('stem.lumen.view_options', 'View options') + ' — ' + audienceLabel + ' · ' + (chartLabels[chartType] || chartType)));
           // Chart-type switcher — multiple visualization pathways for the same provenance-bound data.
           var ctBtn = function (tp, label) {
-            return h('button', { key: 'ct' + tp, 'aria-pressed': chartType === tp ? 'true' : 'false', className: (chartType === tp ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-700 border-slate-300') + ' px-2 py-1 text-xs rounded border', onClick: function () {
+            return h('button', { type: 'button', key: 'ct' + tp, 'aria-pressed': chartType === tp ? 'true' : 'false', className: (chartType === tp ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-700 border-slate-300') + ' px-2 py-1 text-xs rounded border', onClick: function () {
               upd('chartType', tp);
               // Present mode is trend-shaped; leaving it open over a non-presentable view would present a mismatched face.
               if (d.presentMode && (tp === 'scatter' || tp === 'multiSeriesLine' || tp === 'groupedBar')) upd('presentMode', false);
@@ -3119,8 +3119,8 @@
                 obStep(2, __alloT('stem.lumen.ob_step2_bold', 'Add data'), __alloT('stem.lumen.ob_step2_rest', ' — type points, paste a table, or import a CSV / Excel / JSON file.')),
                 obStep(3, __alloT('stem.lumen.ob_step3_bold', 'Read the finding'), __alloT('stem.lumen.ob_step3_rest', ' — a chart + plain-language finding appear at 3+ points; export an honest artifact to hand to a colleague, a parent, a team, or a reviewer.'))),
               h('div', { className: 'mt-3 flex gap-2 flex-wrap' },
-                h('button', { key: 'obSample', className: 'px-3 py-1.5 text-sm font-semibold rounded-lg text-white hover:opacity-90', style: { background: 'linear-gradient(90deg,#d97706,#ea580c)', boxShadow: '0 1px 3px rgba(234,88,12,0.3)' }, onClick: function () { loadExample(GROWTH_SAMPLE.slice(), 'Loaded the plant-growth example — synthetic practice data: height in cm over 10 weeks, before vs after fertilizer.', { variable: 'Plant height', unit: 'cm', xLabel: 'Week' }); } }, __alloT('stem.lumen.try_a_sample', 'Try a sample')),
-                h('button', { key: 'obPaste', className: 'px-3 py-1.5 text-sm rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-100', onClick: function () { upd('showPaste', true); announce(__alloT('stem.lumen.sr_paste_box_opened', 'Paste box opened.')); } }, __alloT('stem.lumen.paste_data', '⎘ Paste data')),
+                h('button', { type: 'button', key: 'obSample', className: 'px-3 py-1.5 text-sm font-semibold rounded-lg text-white hover:opacity-90', style: { background: 'linear-gradient(90deg,#d97706,#ea580c)', boxShadow: '0 1px 3px rgba(234,88,12,0.3)' }, onClick: function () { loadExample(GROWTH_SAMPLE.slice(), 'Loaded the plant-growth example — synthetic practice data: height in cm over 10 weeks, before vs after fertilizer.', { variable: 'Plant height', unit: 'cm', xLabel: 'Week' }); } }, __alloT('stem.lumen.try_a_sample', 'Try a sample')),
+                h('button', { type: 'button', key: 'obPaste', className: 'px-3 py-1.5 text-sm rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-100', onClick: function () { upd('showPaste', true); announce(__alloT('stem.lumen.sr_paste_box_opened', 'Paste box opened.')); } }, __alloT('stem.lumen.paste_data', '⎘ Paste data')),
                 h('label', { key: 'obImport', htmlFor: 'lumen-file-input', className: 'px-3 py-1.5 text-sm rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-100 cursor-pointer' }, __alloT('stem.lumen.import_file', '⇪ Import file'))),
               h('p', { className: 'mt-3 text-[0.6875rem] text-slate-500' }, __alloT('stem.lumen.honest_by_design_fewer_than_3_points_y', 'Honest by design: fewer than 3 points yields a "not enough data" card, never a fake line. AI stays OFF until you raise the AI ceiling.'))));
           }
@@ -3155,7 +3155,7 @@
             // The series (category) input appears ONLY in the multi-series view — a category/condition, NOT a person.
             (chartType === 'multiSeriesLine' ? h('label', { key: 'seslab', className: 'text-xs text-slate-600 flex flex-col' }, __alloT('stem.lumen.series_category', 'Series (category)'),
               h('input', { type: 'text', value: d.draftSeries == null ? '' : d.draftSeries, onChange: function (ev) { upd('draftSeries', ev.target.value); }, className: 'w-28 px-2 py-1 border rounded' })) : null),
-            h('button', {
+            h('button', { type: 'button',
               className: 'px-3 py-1 text-sm font-semibold rounded bg-amber-700 text-white hover:bg-amber-800',
               onClick: function () {
                 var x = parseFloat(d.draftX), y = parseFloat(d.draftY);
@@ -3171,7 +3171,7 @@
             }, __alloT('stem.lumen.add', '+ Add')),
             // Fixing a typo shouldn't mean starting over: Undo removes the last point,
             // Clear (confirmed) empties the canvas. Both clear any stale AI reading.
-            (obs.length ? h('button', {
+            (obs.length ? h('button', { type: 'button',
               key: 'undoBtn', className: 'px-3 py-1 text-sm rounded border border-slate-300 hover:bg-slate-50',
               title: __alloT('stem.lumen.undo_last_tooltip', 'Remove the most recently added data point.'),
               onClick: function () {
@@ -3179,7 +3179,7 @@
                 setObservations(obs.slice(0, -1), 'Removed the last point (' + xLabel.toLowerCase() + ' ' + last.x + ', ' + last.y + '). ' + (obs.length - 1) + ' observations remain.');
               }
             }, __alloT('stem.lumen.undo_last', '↩ Undo last')) : null),
-            (obs.length ? h('button', {
+            (obs.length ? h('button', { type: 'button',
               key: 'clearBtn', className: 'px-3 py-1 text-sm rounded border border-slate-300 hover:bg-slate-50',
               title: __alloT('stem.lumen.clear_all_tooltip', 'Remove every data point and start fresh.'),
               onClick: async function () {
@@ -3190,13 +3190,13 @@
             // Practice data + curated samples live behind ONE disclosure — the entry row
             // stays calm (design §15.1 clutter lever) and the violet practice lane is
             // still one click away. Everything inside loads synthetic-stamped rows.
-            h('button', {
+            h('button', { type: 'button',
               key: 'practiceBtn', 'aria-expanded': d.showPractice ? 'true' : 'false', 'aria-controls': 'lumen-practice-box',
               className: 'px-3 py-1 text-sm rounded border ' + (d.showPractice ? 'border-violet-500 bg-violet-50 text-violet-800' : 'border-violet-400 text-violet-800 hover:bg-violet-50'),
               title: __alloT('stem.lumen.generate_synthetic_practice_data_to_ex', 'Generate synthetic PRACTICE data to explore Lumen. Clearly marked — not real; cannot be exported as a defensible formal document.'),
               onClick: function () { announce(d.showPractice ? 'Practice-data controls hidden.' : 'Practice-data controls shown.'); upd('showPractice', !d.showPractice); }
             }, d.showPractice ? __alloT('stem.lumen.hide_practice_data', '⚗ Hide practice data') : __alloT('stem.lumen.show_practice_data', '⚗ Practice data…')),
-            h('button', {
+            h('button', { type: 'button',
               key: 'pasteBtn', 'aria-expanded': d.showPaste ? 'true' : 'false', 'aria-controls': 'lumen-paste-box',
               className: 'px-3 py-1 text-sm rounded border border-slate-300 hover:bg-slate-50',
               title: __alloT('stem.lumen.paste_a_block_of_csv_tsv_json_text_dir', 'Paste a block of CSV / TSV / JSON text directly — no file needed.'),
@@ -3270,15 +3270,15 @@
               h('div', { className: 'text-sm font-semibold text-slate-700 mb-1' }, __alloT('stem.lumen.practice_data_samples', '⚗ Practice data & samples')),
               h('p', { className: 'text-[0.6875rem] text-slate-600 mb-2' }, __alloT('stem.lumen.everything_here_is_marked_synthetic', 'Everything here loads clearly-marked synthetic practice data — great for exploring Lumen, watermarked on every chart and export, and never exportable as a defensible formal document.')),
               h('div', { className: 'flex items-end gap-2 flex-wrap' },
-                h('button', {
+                h('button', { type: 'button',
                   key: 'sampleBtn', className: 'px-3 py-1 text-sm rounded border border-slate-300 bg-white hover:bg-slate-50',
                   onClick: function () { loadExample(GROWTH_SAMPLE.slice(), 'Loaded the plant-growth example — synthetic practice data: height in cm over 10 weeks, before vs after fertilizer.', { variable: 'Plant height', unit: 'cm', xLabel: 'Week' }); }
                 }, __alloT('stem.lumen.use_sample_data', 'Use sample data')),
                 // A PAIRED sample (rate + comprehension) only in the scatter view, so the correlation has data to read.
-                (chartType === 'scatter' ? h('button', { key: 'paired', className: 'px-3 py-1 text-sm rounded border border-slate-300 bg-white hover:bg-slate-50',
+                (chartType === 'scatter' ? h('button', { type: 'button', key: 'paired', className: 'px-3 py-1 text-sm rounded border border-slate-300 bg-white hover:bg-slate-50',
                   onClick: function () { loadExample(PAIRED_SAMPLE.slice(), 'Loaded the paired example — synthetic practice data: 10 paired points (reading rate vs comprehension).', { variable: 'Reading rate', unit: 'wpm', xLabel: 'Week', variable2: 'Comprehension', unit2: '%' }); } }, __alloT('stem.lumen.use_paired_sample', 'Use paired sample')) : null),
                 // A MULTI-SERIES sample (one student, two conditions of one measure) only in the multi-line view.
-                (chartType === 'multiSeriesLine' ? h('button', { key: 'multi', className: 'px-3 py-1 text-sm rounded border border-slate-300 bg-white hover:bg-slate-50',
+                (chartType === 'multiSeriesLine' ? h('button', { type: 'button', key: 'multi', className: 'px-3 py-1 text-sm rounded border border-slate-300 bg-white hover:bg-slate-50',
                   onClick: function () { loadExample(MULTI_SAMPLE.slice(), 'Loaded the multi-series example — synthetic practice data: two conditions compared across 8 weeks.', { variable: 'Reading rate', unit: 'wpm', xLabel: 'Week' }); } }, __alloT('stem.lumen.use_multi_series_sample', 'Use multi-series sample')) : null),
                 h('label', { key: 'genScenarioLab', className: 'text-xs text-slate-600 flex flex-col' }, __alloT('stem.lumen.scenario', 'Scenario'),
                   h('select', {
@@ -3287,12 +3287,12 @@
                     'aria-label': __alloT('stem.lumen.practice_data_scenario', 'Practice-data scenario'),
                     className: 'px-2 py-1 text-sm border border-slate-500 rounded bg-white'
                   }, Object.keys(PRACTICE_SCENARIOS).map(function (s) { return h('option', { key: s, value: s }, scenarioLabels[s] || s); }))),
-                h('button', {
+                h('button', { type: 'button',
                   key: 'genBtn', className: 'px-3 py-1 text-sm rounded border border-violet-400 text-violet-800 bg-white hover:bg-violet-50',
                   title: __alloT('stem.lumen.generate_synthetic_practice_data_to_ex', 'Generate synthetic PRACTICE data to explore Lumen. Clearly marked — not real; cannot be exported as a defensible formal document.'),
                   onClick: function () { genPractice(false); }
                 }, __alloT('stem.lumen.generate_practice_data', '⚗ Generate practice data')),
-                (obs.length && compHasSynthetic(comp) ? h('button', {
+                (obs.length && compHasSynthetic(comp) ? h('button', { type: 'button',
                   key: 'rerollBtn', className: 'px-3 py-1 text-sm rounded border border-violet-300 text-violet-700 bg-white hover:bg-violet-50',
                   title: __alloT('stem.lumen.re_roll_a_fresh_random_draw_of_the_sam', 'Re-roll: a fresh random draw of the same scenario.'),
                   onClick: function () { genPractice(true); }
@@ -3316,8 +3316,8 @@
                 'aria-label': __alloT('stem.lumen.paste_data_as_csv_tsv_or_json', 'Paste data as CSV, TSV, or JSON')
               }),
               h('div', { className: 'mt-2 flex gap-2' },
-                h('button', { className: 'px-3 py-1 text-sm font-semibold rounded bg-amber-700 text-white hover:bg-amber-800', onClick: function () { stagePastedText(d.pasteText); } }, __alloT('stem.lumen.parse_pasted_data', 'Parse pasted data')),
-                h('button', { className: 'px-3 py-1 text-sm rounded border border-slate-300 hover:bg-slate-50', onClick: function () { upd('pasteText', ''); upd('showPaste', false); announce(__alloT('stem.lumen.sr_paste_cancelled', 'Paste cancelled.')); } }, __alloT('stem.lumen.cancel', 'Cancel'))))
+                h('button', { type: 'button', className: 'px-3 py-1 text-sm font-semibold rounded bg-amber-700 text-white hover:bg-amber-800', onClick: function () { stagePastedText(d.pasteText); } }, __alloT('stem.lumen.parse_pasted_data', 'Parse pasted data')),
+                h('button', { type: 'button', className: 'px-3 py-1 text-sm rounded border border-slate-300 hover:bg-slate-50', onClick: function () { upd('pasteText', ''); upd('showPaste', false); announce(__alloT('stem.lumen.sr_paste_cancelled', 'Paste cancelled.')); } }, __alloT('stem.lumen.cancel', 'Cancel'))))
             );
           }
 
@@ -3345,8 +3345,8 @@
               h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
                 h('div', { className: 'text-sm font-semibold text-slate-700' }, __alloT('stem.lumen.map_columns_from', '⇪ Map columns from') + ' ' + (ip.fileName || __alloT('stem.lumen.imported_file', 'imported file')) + (ip.fileType ? (' · ' + ip.fileType + (ip.delimiter && ip.fileType !== 'xlsx' ? (' · delim ' + (ip.delimiter === '\t' ? 'TAB' : '"' + ip.delimiter + '"')) : '')) : '')),
                 h('div', { className: 'flex gap-2' },
-                  h('button', { className: 'px-3 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50', onClick: function () { upd('importPreview', null); announce(__alloT('stem.lumen.sr_import_cancelled', 'Import cancelled.')); } }, __alloT('stem.lumen.cancel_2', 'Cancel')),
-                  h('button', { className: 'px-3 py-1 text-xs font-semibold rounded bg-amber-700 text-white hover:bg-amber-800', onClick: function () {
+                  h('button', { type: 'button', className: 'px-3 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50', onClick: function () { upd('importPreview', null); announce(__alloT('stem.lumen.sr_import_cancelled', 'Import cancelled.')); } }, __alloT('stem.lumen.cancel_2', 'Cancel')),
+                  h('button', { type: 'button', className: 'px-3 py-1 text-xs font-semibold rounded bg-amber-700 text-white hover:bg-amber-800', onClick: function () {
                     var mapped = mapTextTableToObservations({ headers: ip.headers, rows: ip.rows }, imp);
                     if (mapped.error) { announce(__alloFill(__alloT('stem.lumen.sr_import_error', 'Import error: {value1}'), { value1: mapped.error })); return; }
                     if (!mapped.rows.length) { announce(__alloT('stem.lumen.sr_import_bound_0_rows_every_row_missing_or_non_nume', 'Import bound 0 rows (every row missing or non-numeric in the mapped columns).')); return; }
@@ -3401,7 +3401,7 @@
           (function () {
             // Open button (always visible in the entry zone — added LAST in the row above)
             kids.push(h('div', { key: 'benchOpener', className: 'mt-2' },
-              h('button', {
+              h('button', { type: 'button',
                 'aria-expanded': (d.benchWorkspace && d.benchWorkspace.open) ? 'true' : 'false', 'aria-controls': 'lumen-bench-workspace',
                 className: 'px-3 py-1 text-xs rounded border ' + (d.benchWorkspace && d.benchWorkspace.open ? 'border-cyan-700 bg-cyan-50 text-cyan-800' : 'border-slate-300 hover:bg-slate-50'),
                 onClick: function () {
@@ -3530,7 +3530,7 @@
                       upd('benchWorkspace', nb);
                     } })),
                 h('div', { className: 'flex flex-col justify-end text-slate-700' },
-                  h('button', {
+                  h('button', { type: 'button',
                     className: 'px-2 py-1 text-xs rounded border border-cyan-700 bg-white text-cyan-800 hover:bg-cyan-50',
                     onClick: function () { setBench({ cells: rebuildScaffold() }); announce(__alloFill(__alloT('stem.lumen.sr_scaffold_rebuilt_cells', 'Scaffold rebuilt: {value1} cells.'), { value1: (bw.cells || []).length })); }
                   }, 'Rebuild scaffold (' + totalCount + ' cells, ' + verifiedCount + ' verified)'))),
@@ -3540,7 +3540,7 @@
                 h('div', { className: 'p-2 rounded border border-slate-300 bg-white' },
                   h('div', { className: 'text-[0.6875rem] font-semibold text-slate-700 mb-1' }, __alloT('stem.lumen.extracted_text_deterministic_no_ai_par', 'Extracted text (deterministic; no AI parse) — read here, type values on the right')),
                   pagesText.length > 1 ? h('div', { className: 'mb-1 flex flex-wrap gap-1' }, pagesText.map(function (p, i) {
-                    return h('button', { key: 'pg' + i, className: 'px-1.5 py-0.5 text-[0.625rem] rounded border ' + (i === (bw.activePageIdx || 0) ? 'border-cyan-700 bg-cyan-50' : 'border-slate-300 hover:bg-slate-50'), onClick: function () { setBench({ activePageIdx: i }); } }, 'p' + (p.pageNum != null ? p.pageNum : (i + 1)));
+                    return h('button', { type: 'button', key: 'pg' + i, className: 'px-1.5 py-0.5 text-[0.625rem] rounded border ' + (i === (bw.activePageIdx || 0) ? 'border-cyan-700 bg-cyan-50' : 'border-slate-300 hover:bg-slate-50'), onClick: function () { setBench({ activePageIdx: i }); } }, 'p' + (p.pageNum != null ? p.pageNum : (i + 1)));
                   })) : null,
                   h('pre', { className: 'text-[10.5px] leading-snug whitespace-pre-wrap break-words max-h-72 overflow-auto bg-slate-50 p-2 rounded border border-slate-200' }, activePage ? activePage.text : 'No document loaded yet.')),
                 // Right: scaffold cells
@@ -3568,8 +3568,8 @@
                           h('input', { type: 'text', value: c.sourceExcerpt || '', disabled: c.verified, className: 'w-full px-1.5 py-0.5 border border-slate-300 rounded text-xs',
                             onChange: function (ev) { var next = (bw.cells || []).slice(); next[idx] = Object.assign({}, c, { sourceExcerpt: ev.target.value }); setBench({ cells: next }); } }))),
                       h('div', { className: 'mt-1 flex items-center gap-2' },
-                        c.verified ? h('button', { className: 'px-2 py-0.5 text-[10.5px] rounded border border-slate-300 hover:bg-slate-50', onClick: function () { var next = (bw.cells || []).slice(); next[idx] = Object.assign({}, c, { verified: false, reviewedOn: null, signoffHash: null }); setBench({ cells: next }); announce(__alloT('stem.lumen.sr_cell_unverified_edits_re_enabled', 'Cell unverified — edits re-enabled.')); } }, __alloT('stem.lumen.unverify_edit', 'Unverify (edit)')) :
-                          h('button', { disabled: !canVerify, className: 'px-2 py-0.5 text-[10.5px] rounded border ' + (canVerify ? 'border-emerald-700 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-slate-400 bg-slate-50 text-slate-600 cursor-not-allowed'),
+                        c.verified ? h('button', { type: 'button', className: 'px-2 py-0.5 text-[10.5px] rounded border border-slate-300 hover:bg-slate-50', onClick: function () { var next = (bw.cells || []).slice(); next[idx] = Object.assign({}, c, { verified: false, reviewedOn: null, signoffHash: null }); setBench({ cells: next }); announce(__alloT('stem.lumen.sr_cell_unverified_edits_re_enabled', 'Cell unverified — edits re-enabled.')); } }, __alloT('stem.lumen.unverify_edit', 'Unverify (edit)')) :
+                          h('button', { type: 'button', disabled: !canVerify, className: 'px-2 py-0.5 text-[10.5px] rounded border ' + (canVerify ? 'border-emerald-700 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-slate-400 bg-slate-50 text-slate-600 cursor-not-allowed'),
                             onClick: function () {
                               // No Date in this layer — the caller provides reviewedOn as the YYYY-MM-DD of the host. The browser is allowed to use Date here (the render path is not a workflow script).
                               var iso;
@@ -3605,7 +3605,7 @@
             kids.push(h('div', { key: 'focusChip', role: 'status', className: 'mt-2 inline-flex items-center gap-2 text-xs font-semibold rounded-full px-3 py-1 border border-amber-400 text-amber-900', style: { background: '#fef3c7' } },
               h('span', { 'aria-hidden': 'true' }, '◐'),
               h('span', null, __alloT('stem.lumen.showing', 'Showing') + ' ' + claim.shownOf.shown + ' ' + __alloT('stem.lumen.of', 'of') + ' ' + claim.shownOf.total + ' — ' + __alloT('stem.lumen.stats_use_only_focused', 'stats and the chart use only the focused points')),
-              h('button', { className: 'underline font-semibold', onClick: function () { upd('focusIds', null); announce(__alloFill(__alloT('stem.lumen.sr_focus_cleared_showing_all_points', 'Focus cleared — showing all {value1} points.'), { value1: obs.length })); } }, __alloT('stem.lumen.show_all', 'Show all'))));
+              h('button', { type: 'button', className: 'underline font-semibold', onClick: function () { upd('focusIds', null); announce(__alloFill(__alloT('stem.lumen.sr_focus_cleared_showing_all_points', 'Focus cleared — showing all {value1} points.'), { value1: obs.length })); } }, __alloT('stem.lumen.show_all', 'Show all'))));
           }
 
           // Multi-series: ONE provenance-bound sentence PER series (refused ones included — anti-cherry-pick).
@@ -3651,7 +3651,7 @@
                 h('div', { className: 'inline-flex items-center gap-1 text-[0.6875rem] font-bold rounded-full px-2 py-0.5', style: { color: bundle.ink, background: bundle.ink + '12', border: '1px solid ' + bundle.ink + '33' } },
                   h('span', { 'aria-hidden': 'true', style: { fontSize: '13px', lineHeight: '1' } }, bundle.glyph),
                   h('span', null, bundle.label)),
-                h('button', { className: 'ml-auto text-[0.6875rem] underline text-slate-600 hover:text-slate-800', title: __alloT('stem.lumen.copy_finding_tooltip', 'Copy the finding sentence — the level word and interval travel with it.'), onClick: copyFinding }, __alloT('stem.lumen.copy_finding', '⧉ Copy finding'))),
+                h('button', { type: 'button', className: 'ml-auto text-[0.6875rem] underline text-slate-600 hover:text-slate-800', title: __alloT('stem.lumen.copy_finding_tooltip', 'Copy the finding sentence — the level word and interval travel with it.'), onClick: copyFinding }, __alloT('stem.lumen.copy_finding', '⧉ Copy finding'))),
               // Scatter shows the association sentence verbatim (it already carries r + interval + n + the
               // not-causation caveat); the trend/other views keep the audience-faced trend wording.
               h('p', { className: 'text-sm text-slate-800 mt-1' }, assoc ? assoc.text : faceFor(claim, audience, compHasSynthetic(comp))),
@@ -3864,7 +3864,7 @@
                 announce(__alloFill(__alloT('stem.lumen.sr_focus_showing_of_points_stats_and_the_chart_now_u', 'Focus: showing {value1} of {value2} points. Stats and the chart now use only the focused points.'), { value1: next.length, value2: allObsIds.length }));
               }
             };
-            kids.push(h('button', { key: 'tbtn', className: 'mt-2 text-xs underline text-slate-600', 'aria-expanded': d.showTable ? 'true' : 'false', 'aria-controls': 'lumen-data-table', onClick: function () { announce(d.showTable ? 'Data table hidden.' : 'Data table shown.'); upd('showTable', !d.showTable); } },
+            kids.push(h('button', { type: 'button', key: 'tbtn', className: 'mt-2 text-xs underline text-slate-600', 'aria-expanded': d.showTable ? 'true' : 'false', 'aria-controls': 'lumen-data-table', onClick: function () { announce(d.showTable ? 'Data table hidden.' : 'Data table shown.'); upd('showTable', !d.showTable); } },
               d.showTable ? __alloT('stem.lumen.hide_data_table', 'Hide data table') : __alloT('stem.lumen.show_data_table', 'Show data table (the chart as a table)')));
             if (d.showTable) {
               var tblCols = tbl.columns.length + (canEditRows ? 2 : 0);
@@ -3894,7 +3894,7 @@
                     h('td', { className: 'border px-2 py-0.5' }, String(r.phase)),
                     h('td', { className: 'border px-2 py-0.5' }, r.level),
                     (canEditRows ? h('td', { key: 'rm', className: 'border px-2 py-0.5 text-center' },
-                      h('button', {
+                      h('button', { type: 'button',
                         className: 'text-rose-700 hover:text-rose-900 font-semibold',
                         'aria-label': __alloFill(__alloT('stem.lumen.a11y_remove_the_point_at_value', 'Remove the point at {value1} {value2}, value {value3}'), { value1: xLabel.toLowerCase(), value2: r.x, value3: r.y }),
                         onClick: (function (oi, rx, ry) { return function () {
@@ -3919,7 +3919,7 @@
               kids.push(h('div', { key: 'aigate', className: 'mt-3 text-xs italic text-slate-500' }, gate.reason));
             } else {
               kids.push(h('div', { key: 'aibar', className: 'mt-3 flex items-center gap-2 flex-wrap' },
-                h('button', { className: 'px-3 py-1 text-sm rounded bg-violet-600 text-white hover:bg-violet-700', onClick: fireAI },
+                h('button', { type: 'button', className: 'px-3 py-1 text-sm rounded bg-violet-600 text-white hover:bg-violet-700', onClick: fireAI },
                   d.aiLoading ? __alloT('stem.lumen.thinking', 'Thinking…') : (levelIndex(ceiling) >= 3 ? __alloT('stem.lumen.generate_ai_reading', 'Generate AI reading (hypotheses)') : __alloT('stem.lumen.generate_ai_reword', 'Generate AI re-word'))),
                 h('span', { className: 'text-[0.625rem] text-slate-500' }, encode(levelIndex(ceiling) >= 3 ? 'L3' : 'L2').label + ' · ' + AI_CAVEAT)));
               if (d.aiError) kids.push(h('div', { key: 'aierr', className: 'mt-1 text-xs italic text-slate-500' }, d.aiError));
@@ -3942,8 +3942,8 @@
                       ? h('span', { className: 'text-emerald-700' }, __alloT('stem.lumen.signed_off_kept_as_an_ai_reading_not_a', '✓ Signed off — kept as an AI reading, not a measured finding.'))
                       : h('span', null,
                         h('span', { className: 'text-amber-700 mr-2' }, __alloT('stem.lumen.sign_off_before_a_formal_export', '⚠ Sign off before a formal export:')),
-                        h('button', { className: 'underline mr-2', onClick: function () { upd('signoff', signoffHash(d.aiHyps, claim._hash)); announce(__alloT('stem.lumen.sr_signed_off_ai_reading_owned_for_this_exact_data', 'Signed off: AI reading owned for this exact data.')); } }, __alloT('stem.lumen.own_it', 'Own it')),
-                        h('button', { className: 'underline', onClick: function () { upd('aiHyps', null); upd('signoff', null); announce(__alloT('stem.lumen.sr_demoted_ai_reading_removed', 'Demoted: AI reading removed.')); } }, __alloT('stem.lumen.demote_remove', 'Demote (remove)')))
+                        h('button', { type: 'button', className: 'underline mr-2', onClick: function () { upd('signoff', signoffHash(d.aiHyps, claim._hash)); announce(__alloT('stem.lumen.sr_signed_off_ai_reading_owned_for_this_exact_data', 'Signed off: AI reading owned for this exact data.')); } }, __alloT('stem.lumen.own_it', 'Own it')),
+                        h('button', { type: 'button', className: 'underline', onClick: function () { upd('aiHyps', null); upd('signoff', null); announce(__alloT('stem.lumen.sr_demoted_ai_reading_removed', 'Demoted: AI reading removed.')); } }, __alloT('stem.lumen.demote_remove', 'Demote (remove)')))
                   ) : null));
               }
               if (levelIndex(ceiling) < 3 && d.aiText) {
@@ -3979,7 +3979,7 @@
               h('label', { className: 'text-xs text-slate-600 flex flex-col' }, __alloT('stem.lumen.season', 'Season'),
                 h('select', { value: d.benchSeason || 'winter', onChange: function (ev) { upd('benchSeason', ev.target.value); }, className: 'px-2 py-1 border rounded' },
                   h('option', { value: 'fall' }, 'fall'), h('option', { value: 'winter' }, 'winter'), h('option', { value: 'spring' }, 'spring'))),
-              h('button', {
+              h('button', { type: 'button',
                 className: 'px-2 py-1 text-xs rounded border border-teal-600 text-teal-700 hover:bg-teal-50',
                 onClick: function () {
                   var grade = d.benchGrade, season = d.benchSeason || 'winter';
@@ -4021,9 +4021,9 @@
               // Present mode = a clean, full-screen, project-ready layer (the calm
               // analysis view stays the default front door); it is also what the
               // presentation export captures. Amber to read as the share action.
-              h('button', { id: 'lumen-present-trigger', className: 'px-2.5 py-1 text-xs font-semibold rounded-full text-white', style: { background: 'linear-gradient(90deg,#d97706,#ea580c)', boxShadow: '0 1px 2px rgba(234,88,12,0.3)' }, onClick: function () { upd('presentMode', true); announce(__alloT('stem.lumen.sr_present_mode_opened', 'Present mode opened.')); } }, __alloT('stem.lumen.present', '▶ Present')),
-              h('button', { className: 'px-2 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50', onClick: exportHtml }, __alloT('stem.lumen.brief_html', 'Brief (HTML)')),
-              h('button', { className: 'px-2 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50', onClick: exportCsv }, __alloT('stem.lumen.data_csv', 'Data (CSV)')),
+              h('button', { type: 'button', id: 'lumen-present-trigger', className: 'px-2.5 py-1 text-xs font-semibold rounded-full text-white', style: { background: 'linear-gradient(90deg,#d97706,#ea580c)', boxShadow: '0 1px 2px rgba(234,88,12,0.3)' }, onClick: function () { upd('presentMode', true); announce(__alloT('stem.lumen.sr_present_mode_opened', 'Present mode opened.')); } }, __alloT('stem.lumen.present', '▶ Present')),
+              h('button', { type: 'button', className: 'px-2 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50', onClick: exportHtml }, __alloT('stem.lumen.brief_html', 'Brief (HTML)')),
+              h('button', { type: 'button', className: 'px-2 py-1 text-xs rounded border border-slate-300 hover:bg-slate-50', onClick: exportCsv }, __alloT('stem.lumen.data_csv', 'Data (CSV)')),
               h('label', { className: 'text-xs text-slate-600 flex items-center gap-1' },
                 h('input', { type: 'checkbox', checked: !!d.includePII, onChange: function (ev) { upd('includePII', ev.target.checked); } }),
                 __alloT('stem.lumen.include_identifiable_data_ferpa', 'Include identifiable data (FERPA)'))));
@@ -4035,7 +4035,7 @@
           // behind a default-closed disclosure, so the empty canvas + first run
           // stay calm (positioning de-drift: it must not look like a different app).
           if (obs.length >= 3) {
-            kids.push(h('button', { key: 'iqToggle', className: 'mt-3 text-xs underline text-slate-600', 'aria-expanded': d.showInquiry ? 'true' : 'false', onClick: function () { announce(d.showInquiry ? 'Evidence-inquiry sandbox hidden.' : 'Evidence-inquiry sandbox shown.'); upd('showInquiry', !d.showInquiry); } },
+            kids.push(h('button', { type: 'button', key: 'iqToggle', className: 'mt-3 text-xs underline text-slate-600', 'aria-expanded': d.showInquiry ? 'true' : 'false', onClick: function () { announce(d.showInquiry ? 'Evidence-inquiry sandbox hidden.' : 'Evidence-inquiry sandbox shown.'); upd('showInquiry', !d.showInquiry); } },
               d.showInquiry ? __alloT('stem.lumen.iq_hide', '🔬 Hide the “should I trust a trend?” sandbox') : __alloT('stem.lumen.iq_learn', '🔬 Learn: “should I trust a trend?” sandbox')));
           }
           if (obs.length >= 3 && d.showInquiry) kids.push((function() {
@@ -4077,18 +4077,18 @@
                 )
               ),
               h('div', { className: 'flex gap-2 mb-2' },
-                h('button', { onClick: function() {
+                h('button', { type: 'button', onClick: function() {
                   var t = new Date().toISOString().slice(11, 19);
                   setIQ({ log: iq.log.concat([{ t: t, ts: iq.trendStrength.toFixed(2), n: iq.sampleSize, bl: iq.baseline, ai: 'L' + iq.aiLevel, sc: slopeConfidence.toFixed(2), state: sm.label }]) });
                 }, className: 'flex-1 px-2 py-1 rounded text-[0.625rem] font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, __alloT('stem.lumen.log_this_evidence_call', '📋 Log this evidence call')),
-                h('button', { onClick: function() { setIQ({ trendStrength: 0.5, sampleSize: 8, baseline: 50, aiLevel: 1 }); }, className: 'px-2 py-1 rounded text-[0.625rem]', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.lumen.reset', 'Reset'))
+                h('button', { type: 'button', onClick: function() { setIQ({ trendStrength: 0.5, sampleSize: 8, baseline: 50, aiLevel: 1 }); }, className: 'px-2 py-1 rounded text-[0.625rem]', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.lumen.reset', 'Reset'))
               ),
               iq.log.length > 0 && h('div', { className: 'p-1.5 rounded text-[0.5625rem] font-mono mb-2', style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
                 iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · trend ' + e.ts + ' n' + e.n + ' bl' + e.bl + ' ' + e.ai + ' → s/n ' + e.sc); })
               ),
               h('label', { className: 'block text-[0.625rem] font-bold opacity-85 mb-1' }, __alloT('stem.lumen.your_hypothesis_when_does_dialing_ai_u', 'Your hypothesis (when does dialing AI up start to mislead, and what guard would you add?)')),
               h('textarea', { value: iq.hypothesis, onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, rows: 2, 'aria-label': __alloT('stem.lumen.hypothesis_input', 'Evidence trend hypothesis'), placeholder: __alloT('stem.lumen.e_g_past_l2_you_need_to_surface_the_sl', 'e.g., past L2 you need to surface the slope/noise ratio so the AI cannot manufacture certainty...'), className: 'w-full p-1.5 rounded text-[0.625rem] mb-2', style: { background: '#0a0a1a', border: '1px solid ' + sm.border, color: '#e8f0f5', resize: 'vertical' } }),
-              !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded text-[0.625rem] font-bold mb-2', style: { background: '#0a0a1a', color: sm.color, border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.lumen.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
+              !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded text-[0.625rem] font-bold mb-2', style: { background: '#0a0a1a', color: sm.color, border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.lumen.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
               iq.stuckRevealed && h('div', { className: 'p-2 rounded text-[0.625rem] mb-2', style: { background: '#0a0a1a', border: '1px dashed ' + sm.border, lineHeight: 1.5 } },
                 h('div', { className: 'font-bold mb-1', style: { color: sm.color } }, __alloT('stem.lumen.open_questions_no_answer_key', 'Open questions (no answer key)')),
                 h('ul', { className: 'pl-4 m-0' },
@@ -4125,7 +4125,7 @@
               : (levelIndex(ceiling) >= 2 && d.aiText ? 'L2' : 'L1');
             var presentBtn = function (label, onClick, primary, opts) {
               opts = opts || {};
-              return h('button', {
+              return h('button', { type: 'button',
                 id: opts.id, autoFocus: opts.autoFocus || undefined, onClick: onClick,
                 className: 'px-3 py-1.5 text-sm rounded-lg ' + (primary ? 'text-white font-semibold' : 'border border-slate-300 text-slate-700 hover:bg-slate-50'),
                 style: primary ? { background: 'linear-gradient(90deg,#d97706,#ea580c)', boxShadow: '0 1px 2px rgba(234,88,12,0.3)' } : null

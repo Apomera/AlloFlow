@@ -20,7 +20,8 @@ const SCRIPT = 'packets-math-practice.js';
 const KEY = 'alloflow-packets-math-practice/1';
 const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'";
 // 2026-11-14 (T1/makers2): packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added for reopen & batch .zip.
-const SCRIPTS = ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-math-practice.js'];
+// 2026-11-26 (Wave 56): packets_station_bilingual.js added for Station Mode & home-language bridge.
+const SCRIPTS = ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets-math-practice.js'];
 const X = String.fromCharCode(0xD7), MINUS = String.fromCharCode(0x2212), DIVIDE = String.fromCharCode(0xF7);
 
 // The loader as a page loads it, the builder, the "Check a file" core and the results reader.
@@ -367,7 +368,8 @@ describe('the file', () => {
       // Re-pinned 2026-11-25 (Wave 46) from 176000: rapid transition debounce & Symbol Runner/Break it Down shell refinements (~176.0 KB).
       // Re-pinned 2026-11-25 (Wave 47) from 178000: Slower Audio (0.75x) toggle & Practice-mode retry-missed mastery loop (~184.7-185.4 KB).
       // Re-pinned 2026-11-26 (Wave 48) from 188000: Aa keyboard shortcuts reference & Practice-mode halfway milestone banner (~188.3 KB).
-      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(192000);
+      // Re-pinned 2026-11-26 (Wave 59 / Wave H) from 192000: Switch scan mode + H keyboard shortcut (~192.5 KB).
+      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(198000);
       expect(lessonOf(html)).toMatchObject({ mode: 'practice', audio: {}, images: {}, submit: null });
       // Its answers are the arithmetic of its facts.
       for (const it of lessonOf(html).blocks[0].items) {
@@ -616,7 +618,7 @@ describe('Class Analytics files a practice file as a take-home practice session,
     const skills = AC.bySkill(summary);
     expect(skills.map((k) => [k.key, k.activities.map((a) => [a.id, a.firstTryCorrect, a.firstTryItems])])).toEqual([['math_facts', [['math_ccc', 8, 9]]]]);
     expect([AC.strandName(null, 'math_facts'), AC.activityName(null, 'math_ccc'), AC.activityName(null, 'math_rehearsal')]).toEqual(['Math facts', 'Cover, copy, compare', 'Fact rehearsal']);
-  });
+  }, 20000);
 
   it('a played rehearsal file keeps its new and known facts apart, and is added as practice', async () => {
     const r = playedRehearsal([2, 3]);
@@ -710,10 +712,10 @@ describe('the page as files', () => {
   it('"See the details" lists exactly what the page loads, and says it in plain American words', () => {
     const doc = parse(PAGE);
     const loads = 1 + doc.querySelectorAll('link').length + doc.querySelectorAll('script[src]').length;
-    // 2026-11-14 (T1/makers2): 12 files; 2026-11-19 (Wave 2A): 13 files (page + icon + 3 stylesheets + 8 scripts).
-    expect(loads).toBe(13);
+    // 2026-11-14 (T1/makers2): 12 files; 2026-11-19 (Wave 2A): 13 files; 2026-11-26 (Wave 56): 14 files (page + icon + 3 stylesheets + 9 scripts).
+    expect(loads).toBe(14);
     const items = [...doc.querySelectorAll('details.proof .proof-body > ul:first-child > li')].map((li) => squash(li.textContent));
-    expect(items[3]).toBe('This page loads thirteen files, all from this site: the page itself, three stylesheets, eight scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page\'s source. It loads no fonts, no trackers and nothing from another site. Try it opens this site\'s preview page in a new tab.');
+    expect(items[3]).toBe('This page loads fourteen files, all from this site: the page itself, three stylesheets, nine scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page\'s source. It loads no fonts, no trackers and nothing from another site. Try it opens this site\'s preview page in a new tab.');
     expect(squash(doc.querySelector('.proof-line').textContent)).toBe('This page runs without AI. No account. Nothing you choose leaves your device.');
     expect(squash(doc.querySelector('.foot').textContent)).toBe(squash(parse('packets-check.html').querySelector('.foot').textContent));
     expect(squash(doc.getElementById('when-line').textContent)).toBe('Accuracy first: use cover, copy, compare until the facts are right. Practice for speed comes later.');

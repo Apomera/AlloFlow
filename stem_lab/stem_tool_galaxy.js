@@ -13813,7 +13813,7 @@ if (!window._galaxyHasLoadedOnce) {
 
             React.createElement("div", { "data-galaxy-header": "true", className: "gx-hero-deck flex flex-wrap items-center gap-3 mb-3" },
 
-              React.createElement("button", { type: "button", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCleanup) cv._galaxyCleanup(); setStemLabTool(null); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors", 'aria-label': __alloT('stem.galaxy.aria_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" })),
+              React.createElement("button", { type: "button", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCleanup) cv._galaxyCleanup(); setStemLabTool(null); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none", 'aria-label': __alloT('stem.galaxy.aria_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" })),
 
               React.createElement("svg", { width: 42, height: 42, viewBox: "0 0 64 64", className: "shrink-0", "aria-hidden": "true", focusable: "false" },
                 React.createElement("rect", { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: isContrast ? "#000000" : "#030712", stroke: isContrast ? "#00ff00" : "rgba(165,180,252,0.55)", strokeWidth: 1.8 }),
@@ -13865,7 +13865,7 @@ if (!window._galaxyHasLoadedOnce) {
                     // once and the rest did not read as buttons at all. Selection is now
                     // the ONLY thing the fill signals; Real Sky's difference is carried
                     // by its LIVE badge, which is what the badge is for.
-                    }, className: "min-h-[44px] w-full shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-colors xl:w-auto " + (isActive ? (m.key === 'realSky' ? 'bg-cyan-700 text-white shadow-sm ring-1 ring-inset ring-cyan-800' : 'bg-indigo-600 text-white shadow-sm ring-1 ring-inset ring-indigo-700') : 'text-slate-200 ring-1 ring-inset ring-slate-200 hover:text-white')
+                    }, className: "min-h-[44px] w-full shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none xl:w-auto " + (isActive ? (m.key === 'realSky' ? 'bg-cyan-700 text-white shadow-sm ring-1 ring-inset ring-cyan-800' : 'bg-indigo-600 text-white shadow-sm ring-1 ring-inset ring-indigo-700') : 'text-slate-200 ring-1 ring-inset ring-slate-200 hover:text-white')
 
                   }, React.createElement("span", { className: "flex items-center justify-center gap-1.5" },
                     React.createElement("span", null, m.icon + " " + m.label),
@@ -13965,7 +13965,7 @@ if (!window._galaxyHasLoadedOnce) {
 
                     },
 
-                    className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors " + (galaxyType === key ? 'border-indigo-400 bg-indigo-100 text-indigo-700 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200')
+                    className: "min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors motion-reduce:transition-none " + (galaxyType === key ? 'border-indigo-400 bg-indigo-100 text-indigo-700 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200')
 
                   }, galaxyShapeIcon(React, key), React.createElement("span", null, gt.label));
 
@@ -14050,7 +14050,7 @@ if (!window._galaxyHasLoadedOnce) {
                         React.createElement("button", {
                           type: "button",
                           onClick: function () { patchGalaxy({ webglError: false, webglErrorReason: null }); },
-                          className: "min-h-[44px] px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition-colors text-xs"
+                          className: "min-h-[44px] px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition-colors motion-reduce:transition-none text-xs"
                         }, __alloT('stem.galaxy.retry_3d_mode', 'Retry 3D Mode')),
                         probe.renderer ? React.createElement("p", { className: "mt-2 text-xs text-slate-300" },
                           __alloT('stem.galaxy.fallback_gpu_label', 'Graphics reported by this browser:') + ' ' + probe.renderer) : null
@@ -14125,29 +14125,29 @@ if (!window._galaxyHasLoadedOnce) {
                   React.createElement("p", { className: "text-xs font-black tracking-wide text-cyan-100" }, __alloT('stem.galaxy.building_scene', 'Building the galaxy…')),
                   React.createElement("p", { className: "max-w-[16rem] text-xs leading-relaxed text-slate-300" }, __alloT('stem.galaxy.building_scene_sub', 'Placing stars, dust lanes and nebulae. This can take a moment on a slow connection.'))
                 ),
-                React.createElement("div", { "aria-hidden": true, className: "absolute inset-x-0 top-0 z-[7] bg-slate-950 transition-all duration-700", style: { height: galaxyTourActive ? '5.5%' : '0', opacity: galaxyTourActive ? 0.92 : 0, pointerEvents: 'none' } }),
-                React.createElement("div", { "aria-hidden": true, className: "absolute inset-x-0 bottom-0 z-[7] bg-slate-950 transition-all duration-700", style: { height: galaxyTourActive ? '5.5%' : '0', opacity: galaxyTourActive ? 0.92 : 0, pointerEvents: 'none' } }),
+                React.createElement("div", { "aria-hidden": true, className: "absolute inset-x-0 top-0 z-[7] bg-slate-950 transition-all motion-reduce:transition-none duration-700", style: { height: galaxyTourActive ? '5.5%' : '0', opacity: galaxyTourActive ? 0.92 : 0, pointerEvents: 'none' } }),
+                React.createElement("div", { "aria-hidden": true, className: "absolute inset-x-0 bottom-0 z-[7] bg-slate-950 transition-all motion-reduce:transition-none duration-700", style: { height: galaxyTourActive ? '5.5%' : '0', opacity: galaxyTourActive ? 0.92 : 0, pointerEvents: 'none' } }),
                 React.createElement("div", { "data-galaxy-camera-controls": "true", className: "absolute right-2 top-1/2 z-10 flex -translate-y-1/2 flex-col gap-1.5 sm:right-3", role: "toolbar", "aria-label": __alloT('stem.galaxy.aria_camera_controls', 'Galaxy camera controls') },
                   [{ key: 'zoomIn', icon: '+', label: __alloT('stem.galaxy.camera_zoom_in', 'Zoom in'), action: function (cv) { if (cv._galaxyZoom) cv._galaxyZoom('in'); } },
                    { key: 'zoomOut', icon: '−', label: __alloT('stem.galaxy.camera_zoom_out', 'Zoom out'), action: function (cv) { if (cv._galaxyZoom) cv._galaxyZoom('out'); } },
                    { key: 'reset', icon: '⌂', label: __alloT('stem.galaxy.camera_reset', 'Reset camera'), action: function (cv) { if (cv._galaxyResetView) cv._galaxyResetView(); } }].map(function (control) {
-                    return React.createElement("button", { type: "button", key: control.key, title: control.label, "data-control-caption": control.key === 'zoomIn' ? __alloT('stem.galaxy.caption_zoom_in', 'Zoom +') : control.key === 'zoomOut' ? __alloT('stem.galaxy.caption_zoom_out', 'Zoom −') : __alloT('stem.galaxy.caption_reset', 'Reset'), "aria-label": control.label, onClick: function () { var cv = galaxyCanvasActive.current; if (cv) control.action(cv); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-lg font-black text-white shadow-lg backdrop-blur-md transition-colors hover:border-cyan-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, control.icon);
+                    return React.createElement("button", { type: "button", key: control.key, title: control.label, "data-control-caption": control.key === 'zoomIn' ? __alloT('stem.galaxy.caption_zoom_in', 'Zoom +') : control.key === 'zoomOut' ? __alloT('stem.galaxy.caption_zoom_out', 'Zoom −') : __alloT('stem.galaxy.caption_reset', 'Reset'), "aria-label": control.label, onClick: function () { var cv = galaxyCanvasActive.current; if (cv) control.action(cv); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-lg font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-cyan-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, control.icon);
                   }),
                   React.createElement("button", { type: "button", "data-control-caption": galaxyAutoRotate ? __alloT('stem.galaxy.caption_pause', 'Pause') : __alloT('stem.galaxy.caption_rotate', 'Rotate'), disabled: galaxyReducedMotion || galaxyInspection.active,
                     title: galaxyInspection.active ? __alloT('stem.galaxy.object_motion_paused', 'Return to galaxy before starting automatic camera motion.') : galaxyReducedMotion ? __alloT('stem.galaxy.camera_motion_disabled', 'Automatic rotation disabled by reduced-motion preference') : galaxyAutoRotate ? __alloT('stem.galaxy.camera_pause_rotation', 'Pause auto-rotation') : __alloT('stem.galaxy.camera_resume_rotation', 'Resume auto-rotation'),
                     "aria-label": galaxyInspection.active ? __alloT('stem.galaxy.object_motion_paused', 'Return to galaxy before starting automatic camera motion.') : galaxyReducedMotion ? __alloT('stem.galaxy.camera_motion_disabled', 'Automatic rotation disabled by reduced-motion preference') : galaxyAutoRotate ? __alloT('stem.galaxy.camera_pause_rotation', 'Pause auto-rotation') : __alloT('stem.galaxy.camera_resume_rotation', 'Resume auto-rotation'), "aria-describedby": "galaxy-motion-note", "aria-pressed": galaxyAutoRotate,
-                    onClick: function () { if (galaxyInspection.active) return; var next = !galaxyAutoRotate; upd('galaxyAutoRotate', next); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetAutoRotate) cv._galaxySetAutoRotate(next); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-lg font-black shadow-lg backdrop-blur-md transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60 " + (galaxyAutoRotate ? "border-cyan-300/40 bg-cyan-400/20 text-cyan-100" : "border-white/10 bg-slate-950/75 text-slate-300 hover:bg-slate-900") }, "↻"),
-                  React.createElement("button", { type: "button", "data-control-caption": __alloT('stem.galaxy.caption_labels', 'Labels'), title: galaxyHudHidden ? __alloT('stem.galaxy.camera_show_labels', 'Show simulation labels') : __alloT('stem.galaxy.camera_hide_labels', 'Hide simulation labels'), "aria-label": galaxyHudHidden ? __alloT('stem.galaxy.camera_show_labels', 'Show simulation labels') : __alloT('stem.galaxy.camera_hide_labels', 'Hide simulation labels'), "aria-pressed": !galaxyHudHidden, onClick: function () { var nextHidden = !galaxyHudHidden; upd('galaxyHudHidden', nextHidden); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetHudHidden) cv._galaxySetHudHidden(nextHidden); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-base font-black text-white shadow-lg backdrop-blur-md transition-colors hover:border-indigo-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, galaxyHudHidden ? "◫" : "◩"),
+                    onClick: function () { if (galaxyInspection.active) return; var next = !galaxyAutoRotate; upd('galaxyAutoRotate', next); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetAutoRotate) cv._galaxySetAutoRotate(next); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-lg font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60 " + (galaxyAutoRotate ? "border-cyan-300/40 bg-cyan-400/20 text-cyan-100" : "border-white/10 bg-slate-950/75 text-slate-300 hover:bg-slate-900") }, "↻"),
+                  React.createElement("button", { type: "button", "data-control-caption": __alloT('stem.galaxy.caption_labels', 'Labels'), title: galaxyHudHidden ? __alloT('stem.galaxy.camera_show_labels', 'Show simulation labels') : __alloT('stem.galaxy.camera_hide_labels', 'Hide simulation labels'), "aria-label": galaxyHudHidden ? __alloT('stem.galaxy.camera_show_labels', 'Show simulation labels') : __alloT('stem.galaxy.camera_hide_labels', 'Hide simulation labels'), "aria-pressed": !galaxyHudHidden, onClick: function () { var nextHidden = !galaxyHudHidden; upd('galaxyHudHidden', nextHidden); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetHudHidden) cv._galaxySetHudHidden(nextHidden); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-base font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-indigo-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, galaxyHudHidden ? "◫" : "◩"),
                   React.createElement("button", { type: "button", "data-control-caption": galaxyTourActive ? __alloT('stem.galaxy.caption_stop', 'Stop') : __alloT('stem.galaxy.caption_tour', 'Tour'), disabled: galaxyReducedMotion || galaxyInspection.active,
                     title: galaxyInspection.active ? __alloT('stem.galaxy.object_motion_paused', 'Return to galaxy before starting automatic camera motion.') : galaxyReducedMotion ? __alloT('stem.galaxy.camera_tour_disabled', 'Cinematic tour disabled by reduced-motion preference') : galaxyTourActive ? __alloT('stem.galaxy.camera_stop_tour', 'Stop cinematic tour') : __alloT('stem.galaxy.camera_start_tour', 'Start cinematic tour'),
                     "aria-label": galaxyInspection.active ? __alloT('stem.galaxy.object_motion_paused', 'Return to galaxy before starting automatic camera motion.') : galaxyReducedMotion ? __alloT('stem.galaxy.camera_tour_disabled', 'Cinematic tour disabled by reduced-motion preference') : galaxyTourActive ? __alloT('stem.galaxy.camera_stop_tour', 'Stop cinematic tour') : __alloT('stem.galaxy.camera_start_tour', 'Start cinematic tour'), "aria-describedby": "galaxy-motion-note", "aria-pressed": galaxyTourActive,
-                    onClick: function () { if (galaxyInspection.active) return; var nextTour = !galaxyTourActive; upd('galaxyTourActive', nextTour); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetTour) cv._galaxySetTour(nextTour); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-base font-black shadow-lg backdrop-blur-md transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-fuchsia-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60 " + (galaxyTourActive ? "border-fuchsia-300/50 bg-fuchsia-400/20 text-fuchsia-100" : "border-white/10 bg-slate-950/75 text-white hover:border-fuchsia-300/50 hover:bg-slate-900") }, galaxyTourActive ? "■" : "▶"),
+                    onClick: function () { if (galaxyInspection.active) return; var nextTour = !galaxyTourActive; upd('galaxyTourActive', nextTour); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetTour) cv._galaxySetTour(nextTour); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-base font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-fuchsia-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60 " + (galaxyTourActive ? "border-fuchsia-300/50 bg-fuchsia-400/20 text-fuchsia-100" : "border-white/10 bg-slate-950/75 text-white hover:border-fuchsia-300/50 hover:bg-slate-900") }, galaxyTourActive ? "■" : "▶"),
                   React.createElement("button", { type: "button", "data-galaxy-focus-enter": "true", "data-control-caption": __alloT('stem.galaxy.caption_focus', 'Focus'), disabled: !galaxySceneReady, title: __alloT('stem.galaxy.focus_title', 'Focus view — hide interface (H)'), "aria-label": __alloT('stem.galaxy.focus_title', 'Focus view — hide interface (H)'), "aria-keyshortcuts": "H", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFocusView) cv._galaxySetFocusView(true); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-300/40 bg-slate-950/85 text-base font-black text-cyan-100 shadow-lg backdrop-blur-md disabled:opacity-40" }, "◌"),
-                  React.createElement("button", { type: "button", "data-control-caption": __alloT('stem.galaxy.caption_fullscreen', 'Full'), title: __alloT('stem.galaxy.camera_fullscreen', 'Toggle fullscreen'), 'aria-label': __alloT('stem.galaxy.camera_fullscreen', 'Toggle fullscreen'), onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyToggleFullscreen) cv._galaxyToggleFullscreen(); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-base font-black text-white shadow-lg backdrop-blur-md transition-colors hover:border-indigo-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, "⛶"),
+                  React.createElement("button", { type: "button", "data-control-caption": __alloT('stem.galaxy.caption_fullscreen', 'Full'), title: __alloT('stem.galaxy.camera_fullscreen', 'Toggle fullscreen'), 'aria-label': __alloT('stem.galaxy.camera_fullscreen', 'Toggle fullscreen'), onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyToggleFullscreen) cv._galaxyToggleFullscreen(); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-base font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-indigo-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, "⛶"),
                   // Fullscreen no longer has to mean "lose the settings". Only useful
                   // while fullscreen, so it is not shown otherwise — an always-present
                   // button that does nothing on the normal page is worse than none.
-                  galaxyIsFullscreen && React.createElement("button", { type: "button", "data-galaxy-fullscreen-panel": "true", "data-control-caption": galaxyFullscreenPanel ? __alloT('stem.galaxy.caption_hide_panel', 'Hide') : __alloT('stem.galaxy.caption_show_panel', 'Panel'), title: galaxyFullscreenPanel ? __alloT('stem.galaxy.fullscreen_hide_panel', 'Hide the settings panel') : __alloT('stem.galaxy.fullscreen_show_panel', 'Show the settings panel'), "aria-label": galaxyFullscreenPanel ? __alloT('stem.galaxy.fullscreen_hide_panel', 'Hide the settings panel') : __alloT('stem.galaxy.fullscreen_show_panel', 'Show the settings panel'), "aria-pressed": galaxyFullscreenPanel, onClick: function () { var next = !galaxyFullscreenPanel; upd('galaxyFullscreenPanel', next); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFullscreenSidebar) cv._galaxySetFullscreenSidebar(!next); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-base font-black shadow-lg backdrop-blur-md transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 " + (galaxyFullscreenPanel ? "border-cyan-300/40 bg-cyan-400/20 text-cyan-100" : "border-white/10 bg-slate-950/75 text-white hover:bg-slate-900") }, "▤")
+                  galaxyIsFullscreen && React.createElement("button", { type: "button", "data-galaxy-fullscreen-panel": "true", "data-control-caption": galaxyFullscreenPanel ? __alloT('stem.galaxy.caption_hide_panel', 'Hide') : __alloT('stem.galaxy.caption_show_panel', 'Panel'), title: galaxyFullscreenPanel ? __alloT('stem.galaxy.fullscreen_hide_panel', 'Hide the settings panel') : __alloT('stem.galaxy.fullscreen_show_panel', 'Show the settings panel'), "aria-label": galaxyFullscreenPanel ? __alloT('stem.galaxy.fullscreen_hide_panel', 'Hide the settings panel') : __alloT('stem.galaxy.fullscreen_show_panel', 'Show the settings panel'), "aria-pressed": galaxyFullscreenPanel, onClick: function () { var next = !galaxyFullscreenPanel; upd('galaxyFullscreenPanel', next); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFullscreenSidebar) cv._galaxySetFullscreenSidebar(!next); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-base font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 " + (galaxyFullscreenPanel ? "border-cyan-300/40 bg-cyan-400/20 text-cyan-100" : "border-white/10 bg-slate-950/75 text-white hover:bg-slate-900") }, "▤")
                 ),
                 React.createElement("button", { type: "button", "data-galaxy-focus-exit": "true", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFocusView) cv._galaxySetFocusView(false); } }, __alloT('stem.galaxy.focus_show_controls', 'Show controls · Esc')),
                 // Compact spectral legend — the letters "O B A F G K M" mean nothing
@@ -14423,7 +14423,7 @@ if (!window._galaxyHasLoadedOnce) {
                       // A tab without id/aria-controls leaves screen readers unable to
                       // connect the tab to the panel it reveals; roving tabindex keeps
                       // the group a single stop in the tab order.
-                      return React.createElement("button", { type: "button", key: panel.key, role: "tab", "data-galaxy-control-tab": panel.key, id: "galaxy-tab-" + panel.key, "aria-controls": "galaxy-panel-" + panel.key, "aria-selected": active, tabIndex: active ? 0 : -1, onKeyDown: function (event) { moveGalaxyControlTab(event, panel.key); }, onClick: function () { upd('galaxyControlPanel', panel.key); }, className: "min-h-[44px] rounded-lg px-1.5 py-2 text-xs font-black transition-colors " + (active ? "bg-indigo-600 text-white shadow-sm" : "bg-white/60 text-slate-700 hover:bg-white hover:text-slate-900") },
+                      return React.createElement("button", { type: "button", key: panel.key, role: "tab", "data-galaxy-control-tab": panel.key, id: "galaxy-tab-" + panel.key, "aria-controls": "galaxy-panel-" + panel.key, "aria-selected": active, tabIndex: active ? 0 : -1, onKeyDown: function (event) { moveGalaxyControlTab(event, panel.key); }, onClick: function () { upd('galaxyControlPanel', panel.key); }, className: "min-h-[44px] rounded-lg px-1.5 py-2 text-xs font-black transition-colors motion-reduce:transition-none " + (active ? "bg-indigo-600 text-white shadow-sm" : "bg-white/60 text-slate-700 hover:bg-white hover:text-slate-900") },
                         React.createElement("span", { className: "block text-sm", "aria-hidden": true }, panel.icon), panel.label);
                     })
                   ),
@@ -14447,7 +14447,7 @@ if (!window._galaxyHasLoadedOnce) {
                       onClick: function () {
                         applyGalaxyObservation(mode);
                       },
-                      className: "text-left rounded-lg border min-h-[44px] px-3 py-2 transition-colors " + (on ? "bg-slate-900 text-white shadow-sm" : "bg-slate-50 text-slate-700 hover:bg-white") + (modeIndex === OBSERVE_MODES.length - 1 && OBSERVE_MODES.length % 2 === 1 ? " sm:col-span-2" : ""),
+                      className: "text-left rounded-lg border min-h-[44px] px-3 py-2 transition-colors motion-reduce:transition-none " + (on ? "bg-slate-900 text-white shadow-sm" : "bg-slate-50 text-slate-700 hover:bg-white") + (modeIndex === OBSERVE_MODES.length - 1 && OBSERVE_MODES.length % 2 === 1 ? " sm:col-span-2" : ""),
                       style: { borderColor: on || seen ? mode.accent : '#e2e8f0' }
                     },
                       React.createElement("span", { className: "block text-xs font-black leading-tight" }, mode.icon + " " + mode.label + (seen ? " ✓" : "")),
@@ -14473,7 +14473,7 @@ if (!window._galaxyHasLoadedOnce) {
                 galaxySceneReady && renderGalaxyOrientationDisplay(React, { compact: false, spiral: isSpiralMorphology, t: __alloT }),
                 React.createElement("div", { className: "mt-3 grid grid-cols-3 gap-1.5" },
                   [{ key: 'face', ry: 13, label: __alloT('stem.galaxy.orient_face_on', 'Face-on view') }, { key: 'angled', ry: 8, label: __alloT('stem.galaxy.orient_angled', 'Angled view') }, { key: 'edge', ry: 2, label: __alloT('stem.galaxy.orient_edge_on', 'Edge-on view') }].map(function (view) {
-                    return React.createElement("button", { key: view.key, type: "button", "data-galaxy-view-angle": view.key, "aria-pressed": galaxySceneReady && galaxyCameraFeedback.angle === view.key, disabled: !galaxySceneReady, "aria-describedby": "galaxy-view-angles-help", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetViewAngle) cv._galaxySetViewAngle(view.key); }, className: "flex min-h-[44px] flex-col items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1 py-2 text-xs font-bold text-slate-700 transition-colors hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40" },
+                    return React.createElement("button", { key: view.key, type: "button", "data-galaxy-view-angle": view.key, "aria-pressed": galaxySceneReady && galaxyCameraFeedback.angle === view.key, disabled: !galaxySceneReady, "aria-describedby": "galaxy-view-angles-help", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetViewAngle) cv._galaxySetViewAngle(view.key); }, className: "flex min-h-[44px] flex-col items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1 py-2 text-xs font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40" },
                       React.createElement("svg", { viewBox: "0 0 64 36", width: 64, height: 36, style: { maxWidth: '100%' }, "aria-hidden": true, focusable: "false" },
                         React.createElement("ellipse", { cx: 32, cy: 18, rx: 24, ry: view.ry, fill: '#e0e7ff', stroke: '#818cf8', strokeWidth: 1.2 }),
                         React.createElement("ellipse", { cx: 32, cy: 18, rx: 15, ry: Math.max(1, view.ry * 0.6), fill: 'none', stroke: '#6366f1', strokeWidth: 1, strokeDasharray: '3 3' }),
@@ -14570,23 +14570,23 @@ if (!window._galaxyHasLoadedOnce) {
                 React.createElement("div", { className: "grid grid-cols-4 gap-1" },
                   ['auto', 'balanced', 'high', 'cinematic'].map(function (quality) {
                     var qualityActive = galaxyQuality === quality;
-                    return React.createElement("button", { type: "button", key: quality, "aria-label": "Set " + quality + __alloT('stem.galaxy.aria_rendering_detail', " galaxy rendering detail"), "aria-pressed": qualityActive, onClick: function () { upd('galaxyQuality', quality); }, className: "min-h-[44px] rounded-lg border px-1 py-2 text-xs font-black transition-colors " + (qualityActive ? "border-indigo-500 bg-indigo-600 text-white shadow-sm" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-white") }, quality === 'cinematic' ? "Cinema" : quality.charAt(0).toUpperCase() + quality.slice(1));
+                    return React.createElement("button", { type: "button", key: quality, "aria-label": "Set " + quality + __alloT('stem.galaxy.aria_rendering_detail', " galaxy rendering detail"), "aria-pressed": qualityActive, onClick: function () { upd('galaxyQuality', quality); }, className: "min-h-[44px] rounded-lg border px-1 py-2 text-xs font-black transition-colors motion-reduce:transition-none " + (qualityActive ? "border-indigo-500 bg-indigo-600 text-white shadow-sm" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-white") }, quality === 'cinematic' ? "Cinema" : quality.charAt(0).toUpperCase() + quality.slice(1));
                   })
                 )
               ),
 
               observeMode === 'radio' && isSpiralMorphology && React.createElement("div", { "data-galaxy-radio-overlays": "true", className: "space-y-2 rounded-xl border border-slate-200 bg-white p-3" },
                 React.createElement("p", { className: "text-xs font-black text-slate-800" }, __alloT('stem.galaxy.radio_overlays_title', 'Radio overlays')),
-              React.createElement("button", { type: "button", "data-galaxy-velocity-toggle": "true", "aria-pressed": galaxyVelocityOverlay, onClick: function () { upd('galaxyVelocityOverlay', !galaxyVelocityOverlay); }, className: "flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-xs transition-colors " + (galaxyVelocityOverlay ? "border-cyan-300 bg-cyan-50 text-cyan-950" : "border-slate-200 bg-slate-50 text-slate-600") },
+              React.createElement("button", { type: "button", "data-galaxy-velocity-toggle": "true", "aria-pressed": galaxyVelocityOverlay, onClick: function () { upd('galaxyVelocityOverlay', !galaxyVelocityOverlay); }, className: "flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-xs transition-colors motion-reduce:transition-none " + (galaxyVelocityOverlay ? "border-cyan-300 bg-cyan-50 text-cyan-950" : "border-slate-200 bg-slate-50 text-slate-600") },
                 React.createElement("span", null, React.createElement("span", { className: "block font-black" }, __alloT('stem.galaxy.radio_velocity_toggle', 'Velocity map')), React.createElement("span", { className: "block text-xs" }, __alloT('stem.galaxy.radio_velocity_toggle_hint', 'Compare the gas with or without its blue-to-red motion overlay.'))),
                 React.createElement("span", { className: "rounded-full px-2 py-1 text-xs font-black", style: { background: galaxyVelocityOverlay ? '#334155' : '#e2e8f0', color: galaxyVelocityOverlay ? '#f8fafc' : '#475569' } }, galaxyVelocityOverlay ? __alloT('stem.galaxy.overlay_on', 'On') : __alloT('stem.galaxy.overlay_off', 'Off'))
               ),
-              React.createElement("button", { type: "button", "data-galaxy-magnetic-toggle": "true", "aria-pressed": galaxyMagneticOverlay, onClick: function () { upd('galaxyMagneticOverlay', !galaxyMagneticOverlay); }, className: "flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-xs transition-colors " + (galaxyMagneticOverlay ? "border-cyan-300 bg-cyan-50 text-cyan-950" : "border-slate-200 bg-slate-50 text-slate-600") },
+              React.createElement("button", { type: "button", "data-galaxy-magnetic-toggle": "true", "aria-pressed": galaxyMagneticOverlay, onClick: function () { upd('galaxyMagneticOverlay', !galaxyMagneticOverlay); }, className: "flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-xs transition-colors motion-reduce:transition-none " + (galaxyMagneticOverlay ? "border-cyan-300 bg-cyan-50 text-cyan-950" : "border-slate-200 bg-slate-50 text-slate-600") },
                 React.createElement("span", null, React.createElement("span", { className: "block font-black" }, __alloT('stem.galaxy.radio_magnetic_toggle', 'Magnetic field')), React.createElement("span", { className: "block text-xs" }, __alloT('stem.galaxy.radio_magnetic_toggle_hint', 'Show or hide the field-direction ticks and colored ribbons.'))),
                 React.createElement("span", { className: "rounded-full px-2 py-1 text-xs font-black", style: { background: galaxyMagneticOverlay ? '#334155' : '#e2e8f0', color: galaxyMagneticOverlay ? '#f8fafc' : '#475569' } }, galaxyMagneticOverlay ? __alloT('stem.galaxy.overlay_on', 'On') : __alloT('stem.galaxy.overlay_off', 'Off'))
               )
               ),
-              React.createElement("button", { type: "button", "data-galaxy-science-toggle": "true", "aria-pressed": galaxyScienceOverlay, onClick: function () { upd('galaxyScienceOverlay', !galaxyScienceOverlay); }, className: "flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-xs transition-colors " + (galaxyScienceOverlay ? "border-cyan-300 bg-cyan-50 text-cyan-950" : "border-slate-200 bg-slate-50 text-slate-600") },
+              React.createElement("button", { type: "button", "data-galaxy-science-toggle": "true", "aria-pressed": galaxyScienceOverlay, onClick: function () { upd('galaxyScienceOverlay', !galaxyScienceOverlay); }, className: "flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-xs transition-colors motion-reduce:transition-none " + (galaxyScienceOverlay ? "border-cyan-300 bg-cyan-50 text-cyan-950" : "border-slate-200 bg-slate-50 text-slate-600") },
                 React.createElement("span", null, React.createElement("span", { className: "block font-black" }, __alloT('stem.galaxy.science_overlay_title', 'Science labels')), React.createElement("span", { className: "block text-xs" }, __alloT('stem.galaxy.science_overlay_sub', 'Connect visible features to the evidence they provide.'))),
                 React.createElement("span", { className: "rounded-full px-2 py-1 text-xs font-black", style: { background: galaxyScienceOverlay ? '#334155' : '#e2e8f0', color: galaxyScienceOverlay ? '#f8fafc' : '#475569' } }, galaxyScienceOverlay ? __alloT('stem.galaxy.overlay_on', 'On') : __alloT('stem.galaxy.overlay_off', 'Off'))
               ),
@@ -14611,7 +14611,7 @@ if (!window._galaxyHasLoadedOnce) {
                     // across nine toggles you had to compare colours to read the state.
                     // A checkbox glyph carries the state independently of colour, which
                     // is also what WCAG 1.4.1 asks for.
-                    className: "flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-all " + (!isAvailable ? 'cursor-not-allowed border-dashed border-slate-300 bg-slate-100 text-slate-600' : isOn ? 'border-indigo-600 bg-indigo-50 text-indigo-800' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50')
+                    className: "flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-all motion-reduce:transition-none " + (!isAvailable ? 'cursor-not-allowed border-dashed border-slate-300 bg-slate-100 text-slate-600' : isOn ? 'border-indigo-600 bg-indigo-50 text-indigo-800' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50')
 
                   },
                     React.createElement("span", { "aria-hidden": true, className: "flex h-4 w-4 shrink-0 items-center justify-center rounded border text-xs font-black leading-none " + (!isAvailable ? 'border-slate-300 bg-white text-slate-500' : isOn ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-400 bg-white text-transparent') }, !isAvailable ? "–" : "✓"),
@@ -14735,7 +14735,7 @@ if (!window._galaxyHasLoadedOnce) {
 
                       },
 
-                      className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-all " + (on ? 'border-fuchsia-400 bg-slate-900 text-fuchsia-200 shadow-sm' : 'border-slate-600 bg-slate-800 text-slate-300 hover:border-fuchsia-600')
+                      className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-all motion-reduce:transition-none " + (on ? 'border-fuchsia-400 bg-slate-900 text-fuchsia-200 shadow-sm' : 'border-slate-600 bg-slate-800 text-slate-300 hover:border-fuchsia-600')
 
                     }, rm.label, React.createElement("span", { className: "block text-xs font-semibold " + (on ? 'text-fuchsia-100' : 'text-slate-200') }, rm.hint));
 
@@ -15083,7 +15083,7 @@ if (!window._galaxyHasLoadedOnce) {
                     "aria-label": t('vr.enter_title', 'Enter VR (needs a headset)'),
                     title: t('vr.enter_title', 'Enter VR (needs a headset)'),
                     onClick: function (e) { e.preventDefault(); e.stopPropagation(); if (window._galaxyVR && window._galaxyVR.enterVR) window._galaxyVR.enterVR(); },
-                    className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold select-none bg-indigo-600 text-white hover:bg-indigo-700 transition-all"
+                    className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold select-none bg-indigo-600 text-white hover:bg-indigo-700 transition-all motion-reduce:transition-none"
                   }, '🥽 ' + t('vr.enter', 'VR')),
 
                   React.createElement("button", { "aria-label": __alloT('stem.galaxy.aria_toggle_timelapse', 'Toggle cosmic time-lapse playback'), "data-galaxy-time-lapse": "true", disabled: galaxyReducedMotion, "aria-describedby": galaxyReducedMotion ? "galaxy-time-motion-help" : undefined,
@@ -15119,7 +15119,7 @@ if (!window._galaxyHasLoadedOnce) {
 
                     },
 
-                    className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold select-none disabled:cursor-not-allowed disabled:opacity-60 " + (window._galaxyTimeLapse ? "bg-red-700 text-white" : "bg-violet-600 text-white hover:bg-violet-700") + " transition-all"
+                    className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold select-none disabled:cursor-not-allowed disabled:opacity-60 " + (window._galaxyTimeLapse ? "bg-red-700 text-white" : "bg-violet-600 text-white hover:bg-violet-700") + " transition-all motion-reduce:transition-none"
 
                   }, window._galaxyTimeLapse ? "\u23F9 " + __alloT('stem.galaxy.stop_btn', 'Stop') : "\u25B6 " + __alloT('stem.galaxy.play_timelapse_btn', 'Play Time-Lapse')),
 
@@ -15144,7 +15144,7 @@ if (!window._galaxyHasLoadedOnce) {
 
                     },
 
-                    className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all"
+                    className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-all motion-reduce:transition-none"
 
                   }, "\uD83D\uDCA5 " + __alloT('stem.galaxy.random_supernova_btn', 'Random supernova')),
 
@@ -15152,7 +15152,7 @@ if (!window._galaxyHasLoadedOnce) {
 
                     onClick: function (event) { patchGalaxy({ quizMode: false, simMode: "star", showLifecycle: true }); focusGalaxyAfterAction(event, '[data-galaxy-mode-heading="star"]'); },
 
-                    className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 border border-indigo-200 transition-all hover:bg-indigo-50"
+                    className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 border border-indigo-200 transition-all motion-reduce:transition-none hover:bg-indigo-50"
 
                   }, "\u2B50 " + __alloT('stem.galaxy.mode_star_life', 'Star Life') + " \u2192")
 
@@ -15236,7 +15236,7 @@ if (!window._galaxyHasLoadedOnce) {
                     repeat: __alloT('stem.galaxy.narrate_warped_to', 'Warped to {target}.').replace('{target}', wp.label),
                     terse: wp.label
                   });
-                }, className: "min-h-[44px] w-full px-3 py-2 rounded-lg text-left text-xs font-bold border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 hover:border-indigo-400 transition-colors" + (wpIndex === WARP_POINTS.length - 1 && WARP_POINTS.length % 2 === 1 ? " sm:col-span-2 xl:col-span-1" : "") }, React.createElement("span", { className: "block" }, "\uD83D\uDE80 " + wp.label), (wp.short || wp.desc) ? React.createElement("span", { className: "mt-0.5 block text-xs font-medium leading-snug text-indigo-700" }, wp.short || wp.desc) : null); })
+                }, className: "min-h-[44px] w-full px-3 py-2 rounded-lg text-left text-xs font-bold border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 hover:border-indigo-400 transition-colors motion-reduce:transition-none" + (wpIndex === WARP_POINTS.length - 1 && WARP_POINTS.length % 2 === 1 ? " sm:col-span-2 xl:col-span-1" : "") }, React.createElement("span", { className: "block" }, "\uD83D\uDE80 " + wp.label), (wp.short || wp.desc) ? React.createElement("span", { className: "mt-0.5 block text-xs font-medium leading-snug text-indigo-700" }, wp.short || wp.desc) : null); })
 
               ),
 
@@ -15449,7 +15449,7 @@ if (!window._galaxyHasLoadedOnce) {
                         patchGalaxy({ dopplerVelocity: preset.value, inspectLog: nextLog });
                         if (typeof awardStemXP === 'function') awardStemXP('galaxy_doppler', 1, 'Tested Doppler shift');
                       },
-                      className: "min-h-[44px] rounded-lg border px-2 py-2 text-left text-xs font-bold transition-all " + (on ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-white")
+                      className: "min-h-[44px] rounded-lg border px-2 py-2 text-left text-xs font-bold transition-all motion-reduce:transition-none " + (on ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-white")
                     }, preset.icon + " " + preset.label, React.createElement("span", { className: "block text-xs font-semibold" }, (preset.value > 0 ? "+" : "") + preset.value + " km/s"));
                   })
                 ),
@@ -15482,7 +15482,7 @@ if (!window._galaxyHasLoadedOnce) {
                     React.createElement("p", { className: "text-xs text-slate-500" }, activeMission.title + " • " + activeMissionDone + "/" + activeMission.steps.length + " complete")
                   ),
                   React.createElement("div", { className: "ml-auto h-2 w-24 rounded-full bg-slate-100 overflow-hidden", "aria-hidden": true },
-                    React.createElement("div", { className: "h-full rounded-full bg-emerald-500 transition-all", style: { width: Math.round((activeMissionDone / activeMission.steps.length) * 100) + "%" } })
+                    React.createElement("div", { className: "h-full rounded-full bg-emerald-500 transition-all motion-reduce:transition-none", style: { width: Math.round((activeMissionDone / activeMission.steps.length) * 100) + "%" } })
                   )
                 ),
                 React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-2" },
@@ -15493,7 +15493,7 @@ if (!window._galaxyHasLoadedOnce) {
                       key: m.id,
                       "aria-pressed": on ? "true" : "false",
                       onClick: function () { upd("activeGalaxyMission", m.id); },
-                      className: "min-h-[44px] px-2.5 py-2 rounded-lg border text-xs font-bold transition-all " + (on ? "bg-slate-900 text-white border-slate-900 shadow-sm" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white")
+                      className: "min-h-[44px] px-2.5 py-2 rounded-lg border text-xs font-bold transition-all motion-reduce:transition-none " + (on ? "bg-slate-900 text-white border-slate-900 shadow-sm" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white")
                     }, m.icon + " " + m.title);
                   })
                 ),
@@ -15572,7 +15572,7 @@ if (!window._galaxyHasLoadedOnce) {
                         patchGalaxy({ selectedStar: null, selectedStarMeasurement: null, selectedNebula: null, inspectTarget: item.key, inspectLog: addInspectKey(item.key) });
                         if (!alreadySeen && typeof awardStemXP === 'function') awardStemXP('galaxy_inspect', 1, 'Inspected ' + item.label);
                       },
-                      className: "min-h-[44px] px-2.5 py-2 rounded-lg border text-xs font-bold transition-all " + (on ? "bg-slate-900 text-white shadow-sm" : "bg-slate-50 text-slate-600 hover:bg-white"),
+                      className: "min-h-[44px] px-2.5 py-2 rounded-lg border text-xs font-bold transition-all motion-reduce:transition-none " + (on ? "bg-slate-900 text-white shadow-sm" : "bg-slate-50 text-slate-600 hover:bg-white"),
                       style: { borderColor: on || seen ? target.color : '#e2e8f0' }
                     }, item.icon + " " + item.label + (seen ? " ✓" : ""));
 
@@ -15652,7 +15652,7 @@ if (!window._galaxyHasLoadedOnce) {
 
               React.createElement("div", { className: "flex gap-3 mt-3 items-center" },
 
-                React.createElement("button", { type: "button", "aria-label": __alloT('stem.galaxy.snapshot', 'Snapshot'), onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'gx-' + Date.now(), tool: 'galaxy', label: t('stem.galaxy.galaxy', 'Galaxy') + (d.selectedStar ? ': ' + d.selectedStar : '') + ' (' + gType.label + ')', data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast(__alloT('stem.galaxy.toast_snapshot', '\uD83D\uDCF8 Snapshot saved!'), 'success'); }, className: "ml-auto min-h-[44px] px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all" }, "\uD83D\uDCF8 " + __alloT('stem.galaxy.snapshot', 'Snapshot'))
+                React.createElement("button", { type: "button", "aria-label": __alloT('stem.galaxy.snapshot', 'Snapshot'), onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'gx-' + Date.now(), tool: 'galaxy', label: t('stem.galaxy.galaxy', 'Galaxy') + (d.selectedStar ? ': ' + d.selectedStar : '') + ' (' + gType.label + ')', data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast(__alloT('stem.galaxy.toast_snapshot', '\uD83D\uDCF8 Snapshot saved!'), 'success'); }, className: "ml-auto min-h-[44px] px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none" }, "\uD83D\uDCF8 " + __alloT('stem.galaxy.snapshot', 'Snapshot'))
 
               )
 
@@ -15751,7 +15751,7 @@ if (!window._galaxyHasLoadedOnce) {
                           "data-galaxy-real-sky-target": target.key,
                           "aria-pressed": on ? "true" : "false",
                           onClick: function () { if (on) return; realSkyPendingViewRef.current = null; patchGalaxy({ realSkyTarget: target.key, realSkyRecipe: '', previousRealSkySurvey: '', realSkySurveyHistory: [activeRealSkySurvey.id], realSkyStatus: 'idle', realSkyMessage: '' }); },
-                          className: "min-h-[44px] text-left rounded-lg border px-2.5 py-2 transition-all " + (on ? "bg-slate-900 text-white border-slate-900 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-white")
+                          className: "min-h-[44px] text-left rounded-lg border px-2.5 py-2 transition-all motion-reduce:transition-none " + (on ? "bg-slate-900 text-white border-slate-900 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-white")
                         },
                           React.createElement("span", { className: "block text-xs font-black leading-tight" }, target.short + " " + target.name),
                           React.createElement("span", { className: "block text-xs leading-tight mt-0.5" }, target.type)
@@ -15771,7 +15771,7 @@ if (!window._galaxyHasLoadedOnce) {
                           "data-galaxy-real-sky-survey-id": survey.id,
                           "aria-pressed": on ? "true" : "false",
                           onClick: function () { selectRealSkySurvey(survey); },
-                          className: "min-h-[44px] w-full text-left rounded-lg border px-2.5 py-2 text-xs font-bold transition-all " + (on ? "bg-cyan-700 text-white border-cyan-800 shadow-sm" : "bg-white text-slate-700 border-slate-300 hover:border-cyan-400 hover:bg-cyan-50")
+                          className: "min-h-[44px] w-full text-left rounded-lg border px-2.5 py-2 text-xs font-bold transition-all motion-reduce:transition-none " + (on ? "bg-cyan-700 text-white border-cyan-800 shadow-sm" : "bg-white text-slate-700 border-slate-300 hover:border-cyan-400 hover:bg-cyan-50")
                         }, survey.label, React.createElement("span", { className: "block text-xs font-semibold " + (on ? "text-cyan-50" : "text-slate-600") }, survey.desc));
                       })
                     )
@@ -15787,7 +15787,7 @@ if (!window._galaxyHasLoadedOnce) {
                           "data-galaxy-real-sky-catalog-id": catalog.id,
                           "aria-pressed": on ? "true" : "false",
                           onClick: function () { if (on) return; realSkyPendingViewRef.current = null; patchGalaxy({ realSkyCatalog: catalog.id, realSkyStatus: 'idle', realSkyMessage: '' }); },
-                          className: "min-h-[44px] w-full text-left rounded-lg border px-2.5 py-2 text-xs font-bold transition-all " + (on ? "bg-amber-700 text-white border-amber-800 shadow-sm" : "bg-white text-slate-700 border-slate-300 hover:border-amber-400 hover:bg-amber-50")
+                          className: "min-h-[44px] w-full text-left rounded-lg border px-2.5 py-2 text-xs font-bold transition-all motion-reduce:transition-none " + (on ? "bg-amber-700 text-white border-amber-800 shadow-sm" : "bg-white text-slate-700 border-slate-300 hover:border-amber-400 hover:bg-amber-50")
                         }, catalog.label, React.createElement("span", { className: "block text-xs font-semibold " + (on ? "text-amber-50" : "text-slate-600") }, catalog.desc));
                       })
                     )
@@ -15952,7 +15952,7 @@ if (!window._galaxyHasLoadedOnce) {
                             "data-galaxy-real-sky-recipe": recipe.id,
                             "aria-pressed": isActiveRecipe ? "true" : "false",
                             onClick: function () { startRealSkyRecipe(recipe); },
-                            className: "min-h-[44px] rounded-lg border p-2.5 text-left transition-colors " + (isActiveRecipe ? "border-cyan-600 bg-white shadow-sm ring-2 ring-cyan-100" : "border-slate-200 bg-white/80 hover:border-cyan-300 hover:bg-white")
+                            className: "min-h-[44px] rounded-lg border p-2.5 text-left transition-colors motion-reduce:transition-none " + (isActiveRecipe ? "border-cyan-600 bg-white shadow-sm ring-2 ring-cyan-100" : "border-slate-200 bg-white/80 hover:border-cyan-300 hover:bg-white")
                           },
                             React.createElement("span", { className: "block text-xs font-black uppercase tracking-wide text-cyan-700" }, recipeTarget ? recipeTarget.short : recipe.targetKey),
                             React.createElement("span", { className: "mt-0.5 block text-xs font-black text-slate-800" }, recipe.title),
@@ -16216,7 +16216,7 @@ if (!window._galaxyHasLoadedOnce) {
                 // Progress through the bank was only ever a "3/20" string; a bar makes
                 // the remaining distance legible at a glance.
                 React.createElement("div", { className: "mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": ACTIVE_BANK.length, "aria-valuenow": quizIndex + 1, "aria-valuetext": __alloT('stem.galaxy.quiz_position', 'Question {number} of {total}').replace('{number}', String(quizIndex + 1)).replace('{total}', String(ACTIVE_BANK.length)), "aria-label": __alloT('stem.galaxy.aria_quiz_progress', 'Quiz progress') },
-                  React.createElement("div", { className: "h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500", style: { width: (((quizIndex + 1) / ACTIVE_BANK.length) * 100).toFixed(1) + "%" } })
+                  React.createElement("div", { className: "h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all motion-reduce:transition-none duration-500", style: { width: (((quizIndex + 1) / ACTIVE_BANK.length) * 100).toFixed(1) + "%" } })
                 ),
 
                 React.createElement("h4", { "data-galaxy-quiz-question": "true", "data-galaxy-transition-focus": "true", tabIndex: -1, "aria-describedby": "galaxy-quiz-position", className: "text-sm font-bold text-slate-800 mb-3" }, quizQ.q),
@@ -16267,7 +16267,7 @@ if (!window._galaxyHasLoadedOnce) {
                         if (correct) {
                           if (typeof awardStemXP === 'function') awardStemXP('galaxy_quiz', 10, 'Answered a galaxy quiz question correctly');
                         }
-                      }, className: "flex min-h-[44px] w-full items-center gap-2 px-3 py-2 text-left text-xs font-bold rounded-lg border-2 transition-all " + (answered ? "cursor-default " : "hover:scale-[1.02] ") + stateClass
+                      }, className: "flex min-h-[44px] w-full items-center gap-2 px-3 py-2 text-left text-xs font-bold rounded-lg border-2 transition-all motion-reduce:transition-none " + (answered ? "cursor-default " : "hover:scale-[1.02] ") + stateClass
 
                     },
                       React.createElement("span", { className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-black " + chipClass, "aria-hidden": true }, optLetter),
@@ -17347,7 +17347,7 @@ if (!window._galaxyHasLoadedOnce) {
                 }),
 
                 // ── Snapshot button (overlay, bottom-right of canvas) ──
-                React.createElement("button", { type: "button", "aria-label": __alloT('stem.galaxy.snapshot', 'Snapshot'), onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'sl-' + Date.now(), tool: 'galaxy', label: __alloT('stem.galaxy.narrate_starlife_prefix', 'Star Life: ') + lifecycleMass + ' M\u2609', data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast(__alloT('stem.galaxy.toast_starlife_snapshot', '\uD83D\uDCF8 Star life snapshot saved!'), 'success'); }, className: "min-h-[44px] px-3 py-2 text-xs font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 rounded-full hover:from-amber-700 hover:to-orange-700 shadow-md hover:shadow-lg transition-all", style: { position: 'absolute', bottom: '12px', right: '12px', zIndex: 10 } }, "\uD83D\uDCF8 Snapshot")
+                React.createElement("button", { type: "button", "aria-label": __alloT('stem.galaxy.snapshot', 'Snapshot'), onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'sl-' + Date.now(), tool: 'galaxy', label: __alloT('stem.galaxy.narrate_starlife_prefix', 'Star Life: ') + lifecycleMass + ' M\u2609', data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast(__alloT('stem.galaxy.toast_starlife_snapshot', '\uD83D\uDCF8 Star life snapshot saved!'), 'success'); }, className: "min-h-[44px] px-3 py-2 text-xs font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 rounded-full hover:from-amber-700 hover:to-orange-700 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none", style: { position: 'absolute', bottom: '12px', right: '12px', zIndex: 10 } }, "\uD83D\uDCF8 Snapshot")
 
               )
 
@@ -17465,7 +17465,7 @@ if (!window._galaxyHasLoadedOnce) {
                         if (typeof canvasNarrate === 'function') canvasNarrate('galaxy', 'lifePathPreset', path.label.replace(/^[^\s]+\s/, '') + " selected at " + path.mass + __alloT('stem.galaxy.narrate_solar_masses', " solar masses."), { debounce: 500 });
                         if (typeof awardStemXP === 'function') awardStemXP('galaxy_life_path', 2, 'Explored ' + path.label.replace(/^[^\s]+\s/, ''));
                       },
-                      className: "min-h-[44px] text-left rounded-xl border px-3 py-2 transition-all hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300",
+                      className: "min-h-[44px] text-left rounded-xl border px-3 py-2 transition-all motion-reduce:transition-none hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300",
                       style: { borderColor: path.border, background: path.bg }
                     },
                       React.createElement("span", { className: "block text-xs font-black leading-tight", style: { color: path.text } }, path.label),
@@ -17526,7 +17526,7 @@ if (!window._galaxyHasLoadedOnce) {
                           repeat: s.name + __alloT('stem.galaxy.narrate_stage_selected', ' stage selected.'),
                           terse: s.name
                         });
-                      }, className: "flex items-center gap-3 p-2 rounded-xl border transition-all cursor-pointer " + (isDeathBranch ? "ml-6 " : "") + (isActive ? "scale-[1.03] ring-2 ring-offset-1 ring-amber-400 shadow-lg" : "hover:scale-[1.01]"), style: { borderColor: isActive ? s.color : s.color + '55', background: isActive ? s.color + '25' : s.color + '15' } },
+                      }, className: "flex items-center gap-3 p-2 rounded-xl border transition-all motion-reduce:transition-none cursor-pointer " + (isDeathBranch ? "ml-6 " : "") + (isActive ? "scale-[1.03] ring-2 ring-offset-1 ring-amber-400 shadow-lg" : "hover:scale-[1.01]"), style: { borderColor: isActive ? s.color : s.color + '55', background: isActive ? s.color + '25' : s.color + '15' } },
                         React.createElement("div", { className: "w-8 h-8 rounded-lg flex items-center justify-center text-xl flex-shrink-0", style: { background: s.color + '25' } }, s.emoji),
                         React.createElement("div", { className: "flex-1 min-w-0" },
                           React.createElement("p", { className: "text-xs font-bold leading-tight", style: { color: s.color } }, s.name),
@@ -17859,7 +17859,7 @@ if (!window._galaxyHasLoadedOnce) {
                       "aria-pressed": isMatch ? "true" : "false",
                       "aria-label": __alloT('stem.galaxy.aria_set_mass', "Set mass to ") + st.id + __alloT('stem.galaxy.aria_set_mass_join', "-type star, ") + st.mass + ", " + st.lifetime + __alloT('stem.galaxy.aria_lifetime_suffix', ' lifetime'),
 
-                      className: "text-center p-2 rounded-xl border-2 bg-transparent transition-all cursor-pointer  " +
+                      className: "text-center p-2 rounded-xl border-2 bg-transparent transition-all motion-reduce:transition-none cursor-pointer  " +
 
                         (isMatch ? "border-indigo-400 shadow-md shadow-indigo-100 scale-105" : "border-transparent hover:border-slate-200"),
 
@@ -18154,7 +18154,7 @@ if (!window._galaxyHasLoadedOnce) {
                       ),
                       React.createElement("div", { className: "flex flex-col items-center" },
                         React.createElement("div", {
-                          className: "rounded-full shadow-lg transition-all duration-300", style: {
+                          className: "rounded-full shadow-lg transition-all motion-reduce:transition-none duration-300", style: {
                             width: starPx + 'px',
                             height: starPx + 'px',
                             background: 'radial-gradient(circle at 36% 30%, #ffffff66, transparent 48%), radial-gradient(circle, transparent 52%, #10182b80 100%), ' + starGradient,

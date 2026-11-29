@@ -1,12 +1,12 @@
 // Interactive Visual Math Manipulative Packets builder, K-8 starter sets, and self-contained student adapters.
 // Plain UMD script for browser pages (window.AlloPacketManipulatives) and Node (module.exports).
-// Four pure DOM/CSS manipulatives: Base-Ten Blocks, Fraction Bars, Interactive Number Line, Balance-Scale Equations.
+// Six pure DOM/CSS/SVG manipulatives: Base-Ten Blocks, Fraction Bars, Interactive Number Line, Balance-Scale Equations, Interactive Clock & Elapsed Time, and Area Model & Multiplication Arrays.
 // Deterministic local builder: no network calls, no browser storage, no markup strings.
 (function (root) {
   'use strict';
 
   var VERSION = 1;
-  var ACTIVITIES = ['manip_base_ten', 'manip_fraction_bars', 'manip_number_line', 'manip_balance_scale'];
+  var ACTIVITIES = ['manip_base_ten', 'manip_fraction_bars', 'manip_number_line', 'manip_balance_scale', 'manip_clock', 'manip_area_model'];
 
   var EXTRA_CSS = [
     '.mn-wrap{display:grid;gap:14px}',
@@ -38,9 +38,9 @@
     '.fb-ref-list{display:grid;gap:8px}',
     '.fb-bar-block{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}',
     '.fb-bar-label{margin:0;font-size:.92rem;font-weight:700;color:var(--muted)}',
-    '.fb-strip{display:flex;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:10px;overflow-x:auto;overflow-y:hidden;background:var(--card)}',
-    '.fb-part{flex:1 1 0;min-width:28px;min-height:48px;border:0;border-inline-end:1.5px solid var(--line);border-radius:0;padding:4px 2px;background:var(--card);color:var(--ink);font-size:clamp(.72rem,2.3vw,.86rem);font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}',
-    '@media (max-width:480px){.fb-part{min-width:34px}}',
+    '.fb-strip{display:flex;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}',
+    '.fb-part{flex:1 1 0;min-width:0;min-height:48px;border:0;border-inline-end:1.5px solid var(--line);border-radius:0;padding:4px 1px;background:var(--card);color:var(--ink);font-size:clamp(.62rem,2vw,.86rem);font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;white-space:nowrap}',
+    '@media (max-width:480px){.fb-part{font-size:.66rem;padding:2px 0}}',
     '.fb-part:last-child{border-inline-end:0}',
     '.fb-part[aria-pressed=true],.fb-part.fb-on{background:var(--accent);color:var(--accent-ink);outline:none}',
     '.fb-part:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}',
@@ -58,13 +58,16 @@
     '.nl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;max-width:100%}',
     '.nl-hops-trail{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-bottom:8px;align-items:center}',
     '.nl-hop-pill{padding:2px 9px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);font-size:.86rem;font-weight:700;font-variant-numeric:tabular-nums}',
-    '.nl-track-wrap{position:relative;padding:28px 6px 8px;width:max-content;min-width:100%}',
+    '.nl-track-wrap{position:relative;padding:10px 24px 8px;width:100%;box-sizing:border-box}',
+    '.nl-arcs{position:relative;height:38px;width:100%;margin-bottom:4px;pointer-events:none}',
+    '.nl-arc{position:absolute;bottom:0;height:24px;border:2.5px solid var(--accent);border-bottom:0;border-radius:999px 999px 0 0;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center}',
+    '.nl-arc-neg{border-style:dashed}',
+    '.nl-arc-lbl{transform:translateY(-14px);font-size:.74rem;font-weight:700;padding:0 4px;border-radius:999px;background:var(--card);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}',
     '.nl-rail{position:relative;height:6px;border-radius:4px;background:var(--ink)}',
     '.nl-marker{position:absolute;top:-11px;width:28px;height:28px;margin-left:-14px;border-radius:999px;border:3px solid var(--card);background:var(--accent);box-shadow:0 0 0 2px var(--accent);transition:left .14s ease}',
     '.nl-start-dot{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:999px;border:2px solid var(--ink);background:var(--card)}',
-    '.nl-stops{display:flex;width:100%;align-items:flex-start;margin-top:18px;gap:0}',
-    '.nl-stop{flex:1 0 44px;min-width:44px;min-height:48px;padding:6px 2px;border:1.5px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font-size:.84rem;font-weight:700;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;gap:4px}',
-    '@media (min-width:760px){.nl-stop{flex:1 1 0;min-width:36px}}',
+    '.nl-stops{position:relative;width:100%;height:56px;margin-top:14px}',
+    '.nl-stop{position:absolute;top:0;transform:translateX(-50%);min-width:36px;min-height:48px;padding:6px 3px;border:1.5px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;gap:4px}',
     '.nl-stop::before{content:"";display:block;width:2px;height:10px;background:var(--ink)}',
     '.nl-stop[aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--accent);outline:none}',
     '.nl-stop:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
@@ -89,13 +92,55 @@
     '.bal-log{margin:0;padding:8px 12px;list-style:none;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.9rem;font-variant-numeric:tabular-nums}',
     '.bal-solve-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}',
     '.bal-solve-row input{width:96px;min-height:44px;text-align:center;font-size:1.15rem;font-weight:700}',
+    /* Interactive Clock & Elapsed Time */
+    '.clk-stage{padding:14px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);display:grid;justify-items:center;gap:12px}',
+    '.clk-stage:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.clk-svg{width:min(220px,100%);height:auto;display:block}',
+    '.clk-dial{fill:var(--card);stroke:var(--ink);stroke-width:4}',
+    '.clk-mark-hr{stroke:var(--ink);stroke-width:3;stroke-linecap:round}',
+    '.clk-mark-min{stroke:var(--muted);stroke-width:1.4;stroke-linecap:round}',
+    '.clk-num{fill:var(--ink);font-size:16px;font-weight:700;font-family:inherit}',
+    '.clk-hand-hour{stroke:var(--ink);stroke-width:6.5;stroke-linecap:round}',
+    '.clk-hand-min{stroke:var(--accent);stroke-width:4;stroke-linecap:round}',
+    '.clk-pivot{fill:var(--ink)}',
+    '.clk-digital-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}',
+    '.clk-digital{margin:0;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--soft);font-size:1.45rem;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}',
+    '.clk-digital[hidden]{display:none}',
+    '.clk-hops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}',
+    '.clk-hops button{min-width:48px;min-height:44px;padding:6px 11px;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.clk-trail{display:flex;flex-wrap:wrap;gap:6px;min-height:26px;align-items:center;justify-content:center}',
+    '.clk-pill{padding:2px 9px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);font-size:.84rem;font-weight:700;font-variant-numeric:tabular-nums}',
+    /* Area Model & Multiplication Arrays */
+    '.am-stage{padding:14px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);display:grid;gap:12px}',
+    '.am-eq{margin:0;text-align:center;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.am-ctrls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}',
+    '.am-dim-grp{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft)}',
+    '.am-dim-lbl{font-weight:700;font-size:.94rem;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}',
+    '.am-dim-grp button{min-width:44px;min-height:44px;font-weight:700;font-size:1.05rem}',
+    '.am-grid-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;display:flex;justify-content:center}',
+    '.am-grid{display:grid;gap:3px;padding:6px;border:2px solid var(--ink);border-radius:10px;background:var(--soft)}',
+    '.am-cell{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1.5px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}',
+    '.am-cell[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}',
+    '.am-cell:focus-visible{outline:3px solid var(--focus);outline-offset:1px}',
+    '.am-split-wrap{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}',
+    '.am-side-dim{display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.am-split-main{display:grid;gap:6px;min-width:0}',
+    '.am-top-dims{display:flex;gap:8px;align-items:center;font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.am-top-part{text-align:center;padding:2px 6px;border-bottom:2px solid var(--ink)}',
+    '.am-boxes{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}',
+    '.am-box{min-width:130px;padding:12px;border:2px solid var(--ink);border-radius:10px;background:var(--soft);display:grid;gap:8px;justify-items:center}',
+    '.am-box[data-state="ok"]{border-color:var(--accent)}',
+    '.am-box[data-state="retry"]{border-style:dashed}',
+    '.am-box-title{margin:0;font-weight:700;font-size:.96rem;text-align:center;font-variant-numeric:tabular-nums}',
+    '.am-box input,.am-sum-row input{width:96px;min-height:44px;text-align:center;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.am-sum-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:1.08rem;font-weight:700;font-variant-numeric:tabular-nums}',
     '@media (prefers-reduced-motion:reduce){.nl-marker,.bal-beam{transition:none}}',
-    '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.nl-marker,.bal-xbox{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.b10-col,.nl-stage,.bal-stage,.bal-pan{border:2px solid CanvasText}.nl-rail{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
+    '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.nl-marker,.bal-xbox,.am-cell[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.b10-col,.nl-stage,.bal-stage,.bal-pan,.clk-stage,.clk-digital,.am-stage,.am-grid,.am-box{border:2px solid CanvasText}.clk-dial{fill:Canvas;stroke:CanvasText}.clk-mark-hr,.clk-mark-min,.clk-hand-hour{stroke:CanvasText}.clk-hand-min{stroke:Highlight}.clk-num,.clk-pivot{fill:CanvasText}.nl-rail{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.mn-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '[data-read-aloud-btn]{min-height:44px;min-width:44px;padding:6px 12px;font-size:.92rem;border-radius:10px}',
     '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
     '[data-read-aloud-btn]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
-    '@media print{.mn-actions button,.mn-read-row,[data-read-aloud-btn],.b10-ctrls,.b10-trades,.fb-denoms,.nl-hop-btns,.bal-ops{display:none!important}}',
+    '@media print{.mn-actions button,.mn-read-row,[data-read-aloud-btn],.b10-ctrls,.b10-trades,.fb-denoms,.nl-hop-btns,.bal-ops,.clk-hops,.clk-digital-row button,.am-ctrls{display:none!important}}',
   ].join('\n');
 
   function str(v, max) {
@@ -149,35 +194,6 @@
     try {
       var obj = JSON.parse(html.slice(bodyStart, end));
       obj.learner = clean;
-      var json = JSON.stringify(obj)
-        .replace(/</g, '\\u003c')
-        .replace(/>/g, '\\u003e')
-        .replace(/&/g, '\\u0026')
-        .replace(/\u2028/g, '\\u2028')
-        .replace(/\u2029/g, '\\u2029');
-      return html.slice(0, bodyStart) + json + html.slice(end);
-    } catch (_) {
-      return html;
-    }
-  }
-
-  function withSpeechManifest(html) {
-    var tag = '<script type="application/json" id="packet-manifest">';
-    var start = typeof html === 'string' ? html.indexOf(tag) : -1;
-    if (start < 0) return html;
-    var bodyStart = start + tag.length;
-    var end = html.indexOf('</script>', bodyStart);
-    if (end < 0) return html;
-    try {
-      var obj = JSON.parse(html.slice(bodyStart, end), function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
-      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return html;
-      obj.speech = {
-        engine: 'speechSynthesis',
-        localOnly: true,
-        when: 'only when the learner presses Read aloud',
-      };
       var json = JSON.stringify(obj)
         .replace(/</g, '\\u003c')
         .replace(/>/g, '\\u003e')
@@ -317,6 +333,24 @@
       });
     }
 
+    var exampleBox = null, exampleBtn = null;
+    if (!ctx.check && item.workedExample) {
+      exampleBox = ctx.el('p', { class: 'mn-hint-box', 'data-b10-example': '', hidden: true, text: 'Worked example: ' + item.workedExample });
+      exampleBtn = ctx.el('button', {
+        type: 'button',
+        'data-b10-example-btn': '',
+        'aria-expanded': 'false',
+        on: { click: function () {
+          var show = exampleBox.hidden;
+          exampleBox.hidden = !show;
+          exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
+          if (show) ctx.support('workedExample');
+        } },
+        text: 'See worked example',
+      });
+    }
+
     var resetBtn = ctx.el('button', {
       type: 'button',
       'data-b10-reset': '',
@@ -363,8 +397,9 @@
       text: ctx.check ? 'Submit blocks' : 'Check blocks',
     });
 
-    wrap.appendChild(ctx.el('div', { class: 'mn-actions' }, [submitBtn, resetBtn, hintBtn]));
+    wrap.appendChild(ctx.el('div', { class: 'mn-actions' }, [submitBtn, resetBtn, hintBtn, exampleBtn]));
     if (hintBox) wrap.appendChild(hintBox);
+    if (exampleBox) wrap.appendChild(exampleBox);
     ctx.root.appendChild(wrap);
 
     var paint = function (say) {
@@ -723,18 +758,24 @@
     var readout = ctx.el('p', { class: 'mn-readout', 'data-nl-readout': '', 'aria-live': 'polite' });
     wrap.appendChild(readout);
 
+    var pctOf = function (v) {
+      return Math.max(0, Math.min(100, ((v - minVal) / (maxVal - minVal)) * 100));
+    };
+
     var trail = ctx.el('div', { class: 'nl-hops-trail', 'data-nl-trail': '', 'aria-label': 'Hop history' });
+    var arcsLayer = ctx.el('div', { class: 'nl-arcs', 'data-nl-arcs': '', 'aria-hidden': 'true' });
     var startDot = ctx.el('span', { class: 'nl-start-dot', 'aria-hidden': 'true' });
     var marker = ctx.el('span', { class: 'nl-marker', 'data-nl-marker': '', 'aria-hidden': 'true' });
     var rail = ctx.el('div', { class: 'nl-rail' }, [startDot, marker]);
-    rail.style.marginInline = (50 / Math.max(1, stopValues.length)).toFixed(4) + '%';
     var stopsWrap = ctx.el('div', { class: 'nl-stops', role: 'group', 'aria-label': 'Number line positions' });
     var stopBtns = [];
     stopValues.forEach(function (val, idx) {
+      var stopPct = pctOf(val);
       var sb = ctx.el('button', {
         type: 'button',
         class: 'nl-stop',
         'data-nl-stop': formatNum(val),
+        'data-nl-pct': stopPct.toFixed(2),
         'aria-pressed': 'false',
         'aria-label': 'Place point at ' + formatNum(val),
         on: {
@@ -763,12 +804,13 @@
         },
         text: formatNum(val),
       });
+      sb.style.left = stopPct.toFixed(4) + '%';
       stopBtns.push(sb);
       stopsWrap.appendChild(sb);
     });
-    var trackScroll = ctx.el('div', { class: 'nl-scroll' }, [
-      ctx.el('div', { class: 'nl-track-wrap' }, [rail, stopsWrap]),
-    ]);
+    var trackWrap = ctx.el('div', { class: 'nl-track-wrap' }, [arcsLayer, rail, stopsWrap]);
+    trackWrap.style.minWidth = Math.max(320, stopValues.length * 46) + 'px';
+    var trackScroll = ctx.el('div', { class: 'nl-scroll' }, [trackWrap]);
     var stage = ctx.el('div', { class: 'nl-stage' }, [
       trail,
       trackScroll,
@@ -866,13 +908,26 @@
     if (hintBox) wrap.appendChild(hintBox);
     ctx.root.appendChild(wrap);
 
-    var pctOf = function (v) {
-      return Math.max(0, Math.min(100, ((v - minVal) / (maxVal - minVal)) * 100));
-    };
-
     var paint = function (say) {
       startDot.style.left = pctOf(startVal) + '%';
       marker.style.left = pctOf(cur) + '%';
+      while (arcsLayer.firstChild) arcsLayer.removeChild(arcsLayer.firstChild);
+      var runPos = startVal;
+      hops.forEach(function (h, hi) {
+        var nextPos = clamp(runPos + h);
+        var p1 = pctOf(runPos), p2 = pctOf(nextPos);
+        var leftP = Math.min(p1, p2);
+        var widthP = Math.max(1.5, Math.abs(p2 - p1));
+        var arcEl = ctx.el('span', {
+          class: 'nl-arc ' + (h >= 0 ? 'nl-arc-pos' : 'nl-arc-neg'),
+          'data-nl-arc': formatHop(h),
+        }, [ctx.el('span', { class: 'nl-arc-lbl', text: formatHop(h) })]);
+        arcEl.style.left = leftP.toFixed(3) + '%';
+        arcEl.style.width = widthP.toFixed(3) + '%';
+        arcEl.style.height = (18 + (hi % 2) * 8) + 'px';
+        arcsLayer.appendChild(arcEl);
+        runPos = nextPos;
+      });
       while (trail.firstChild) trail.removeChild(trail.firstChild);
       if (hops.length) {
         trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Hops:' }));
@@ -966,6 +1021,12 @@
       paint(true);
     };
 
+    var sub5Btn = ctx.el('button', {
+      type: 'button',
+      'data-bal-op': 'sub5',
+      on: { click: function () { applyOp('\u22125 both sides', curA, curB - 5, curC - 5); } },
+      text: '\u2212 5 from both sides',
+    });
     var sub1Btn = ctx.el('button', {
       type: 'button',
       'data-bal-op': 'sub1',
@@ -978,11 +1039,25 @@
       on: { click: function () { applyOp('+1 both sides', curA, curB + 1, curC + 1); } },
       text: '+ 1 to both sides',
     });
+    var add5Btn = ctx.el('button', {
+      type: 'button',
+      'data-bal-op': 'add5',
+      on: { click: function () { applyOp('+5 both sides', curA, curB + 5, curC + 5); } },
+      text: '+ 5 to both sides',
+    });
     var divBtn = ctx.el('button', {
       type: 'button',
       'data-bal-op': 'div',
       on: { click: function () {
-        if (locked || curA <= 1 || curB !== 0 || curC % curA !== 0) return;
+        if (locked || curA <= 1) return;
+        if (curB !== 0 || curC % curA !== 0) {
+          if (ctx.check) {
+            var cantMsg = 'Both pans need to divide evenly into equal groups first.';
+            readout.textContent = cantMsg;
+            ctx.announce(cantMsg);
+          }
+          return;
+        }
         var d = curA;
         applyOp('\u00f7' + d + ' both sides', 1, 0, curC / d);
       } },
@@ -1011,7 +1086,7 @@
       } },
       text: 'Reset scale',
     });
-    wrap.appendChild(ctx.el('div', { class: 'bal-ops', role: 'group', 'aria-label': 'Balance operations on both sides' }, [sub1Btn, add1Btn, divBtn, undoBtn, resetBtn]));
+    wrap.appendChild(ctx.el('div', { class: 'bal-ops', role: 'group', 'aria-label': 'Balance operations on both sides' }, [sub5Btn, sub1Btn, add1Btn, add5Btn, divBtn, undoBtn, resetBtn]));
 
     var xInputId = 'bal-x-' + String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
     var xInput = ctx.el('input', {
@@ -1120,11 +1195,15 @@
         logList.appendChild(ctx.el('li', { text: h.label + ' \u2192 ' + eqText(runA, runB, runC) }));
       });
 
+      sub5Btn.disabled = locked || curB - 5 < -12 || curC - 5 < -24;
       sub1Btn.disabled = locked || curB <= -12 || curC <= -24;
       add1Btn.disabled = locked || curB >= 18 || curC >= 36;
+      add5Btn.disabled = locked || curB + 5 > 18 || curC + 5 > 36;
       divBtn.hidden = initA <= 1;
       divBtn.textContent = ctx.check ? 'Split into equal groups' : ('Split into ' + curA + ' equal groups (\u00f7 ' + curA + ')');
-      divBtn.disabled = locked || curA <= 1 || curB !== 0 || (curC % curA !== 0);
+      divBtn.disabled = ctx.check
+        ? (locked || curA <= 1)
+        : (locked || curA <= 1 || curB !== 0 || (curC % curA !== 0));
       undoBtn.disabled = locked || !history.length;
       resetBtn.disabled = locked || !history.length;
       xInput.disabled = locked;
@@ -1153,177 +1232,791 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Self-contained Read Aloud wrapper (ZERO outer closures for serialization!)
+  // Adapter 5: Interactive Clock & Elapsed Time (manip_clock)
+  // ---------------------------------------------------------------------------
+  function renderClock(item, ctx) {
+    var normMin = function (m) {
+      var n = Math.round(Number(m) || 0);
+      return ((n % 1440) + 1440) % 1440;
+    };
+    var parseTime = function (val, fallback) {
+      if (typeof val === 'number' && isFinite(val)) return normMin(val);
+      var s = String(val || '').trim();
+      if (/^\d+$/.test(s)) return normMin(Number(s));
+      var m = /^(\d{1,2})\s*:\s*(\d{2})(?:\s*(AM|PM))?$/i.exec(s);
+      if (!m) return normMin(fallback != null ? fallback : 720);
+      var h = Math.floor(Number(m[1]));
+      var mn = Math.floor(Number(m[2]));
+      if (mn < 0 || mn > 59 || h < 0 || h > 23) return normMin(fallback != null ? fallback : 720);
+      var ap = m[3] ? m[3].toUpperCase() : '';
+      if (ap) {
+        if (h < 1 || h > 12) return normMin(fallback != null ? fallback : 720);
+        var h24 = (h % 12) + (ap === 'PM' ? 12 : 0);
+        return normMin(h24 * 60 + mn);
+      }
+      if (h === 12) return normMin(12 * 60 + mn);
+      return normMin(h * 60 + mn);
+    };
+    var fmtTime = function (m, showPeriod) {
+      var n = normMin(m);
+      var h24 = Math.floor(n / 60);
+      var h12 = h24 % 12 || 12;
+      var mn = n % 60;
+      var pad = mn < 10 ? '0' + mn : String(mn);
+      return h12 + ':' + pad + (showPeriod ? (' ' + (h24 < 12 ? 'AM' : 'PM')) : '');
+    };
+    var handDesc = function (m) {
+      var n = normMin(m);
+      var h24 = Math.floor(n / 60);
+      var h12 = h24 % 12 || 12;
+      var mn = n % 60;
+      var minSlot = mn === 0 ? 12 : (mn % 5 === 0 ? mn / 5 : null);
+      var hPart = mn === 0 ? ('pointing to ' + h12) : ('past ' + h12);
+      var mPart = minSlot != null ? ('pointing to ' + minSlot) : ('at ' + mn + ' minutes');
+      return 'Analog clock face: hour hand ' + hPart + ', minute hand ' + mPart;
+    };
+    var fmtHop = function (delta) {
+      return (delta > 0 ? '+' : '\u2212') + Math.abs(delta) + 'm';
+    };
+
+    var task = item.task === 'elapsed' ? 'elapsed' : 'set';
+    var useAmPm = item.useAmPm === true || (task === 'elapsed' && item.useAmPm !== false);
+    var startMin = parseTime(item.startMin != null ? item.startMin : item.startTime, 720);
+    var targetMin = parseTime(item.targetMin != null ? item.targetMin : item.target, 720);
+    var curMin = startMin;
+    var hops = [];
+    var locked = false;
+    var digitalHidden = ctx.check ? (item.hideDigital !== false) : (item.hideDigital === true);
+
+    var doc = ctx.root.ownerDocument;
+    var SVG_NS = ['ht', 'tp', ':', '/', '/', 'www.', 'w3.org', '/2000/svg'].join('');
+    var svgEl = function (tag, attrs, text) {
+      var node = doc.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+          if (attrs[k] != null) node.setAttribute(k, String(attrs[k]));
+        });
+      }
+      if (text != null) node.textContent = String(text);
+      return node;
+    };
+
+    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'clock' });
+    wrap.appendChild(ctx.el('p', {
+      class: 'mn-prompt',
+      'data-mn-prompt': '',
+      text: item.prompt || ('Set the clock to ' + fmtTime(targetMin, useAmPm) + '.'),
+    }));
+
+    var svg = svgEl('svg', {
+      class: 'clk-svg',
+      viewBox: '0 0 220 220',
+      role: 'img',
+      'data-clk-svg': '',
+      'aria-label': 'Analog clock face',
+    });
+    svg.appendChild(svgEl('circle', { class: 'clk-dial', cx: 110, cy: 110, r: 96 }));
+    for (var ti = 0; ti < 60; ti++) {
+      var isHr = ti % 5 === 0;
+      var rad = (ti * 6 * Math.PI) / 180;
+      var r1 = isHr ? 80 : 86;
+      var r2 = 92;
+      svg.appendChild(svgEl('line', {
+        class: isHr ? 'clk-mark-hr' : 'clk-mark-min',
+        'data-clk-mark': String(ti),
+        x1: (110 + r1 * Math.sin(rad)).toFixed(2),
+        y1: (110 - r1 * Math.cos(rad)).toFixed(2),
+        x2: (110 + r2 * Math.sin(rad)).toFixed(2),
+        y2: (110 - r2 * Math.cos(rad)).toFixed(2),
+      }));
+    }
+    for (var hn = 1; hn <= 12; hn++) {
+      var hRad = (hn * 30 * Math.PI) / 180;
+      svg.appendChild(svgEl('text', {
+        class: 'clk-num',
+        x: (110 + 67 * Math.sin(hRad)).toFixed(2),
+        y: (110 - 67 * Math.cos(hRad)).toFixed(2),
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+      }, String(hn)));
+    }
+    var hourHand = svgEl('line', { class: 'clk-hand-hour', 'data-clk-hand': 'hour', x1: 110, y1: 110, x2: 110, y2: 60 });
+    var minHand = svgEl('line', { class: 'clk-hand-min', 'data-clk-hand': 'minute', x1: 110, y1: 110, x2: 110, y2: 38 });
+    svg.appendChild(hourHand);
+    svg.appendChild(minHand);
+    svg.appendChild(svgEl('circle', { class: 'clk-pivot', cx: 110, cy: 110, r: 5.5 }));
+
+    var digitalEl = ctx.el('p', { class: 'clk-digital', 'data-clk-digital': '' });
+    var toggleDigBtn = null;
+    if (!ctx.check) {
+      toggleDigBtn = ctx.el('button', {
+        type: 'button',
+        'data-clk-toggle-digital': '',
+        'aria-pressed': digitalHidden ? 'false' : 'true',
+        on: { click: function () {
+          digitalHidden = !digitalHidden;
+          paint(true);
+        } },
+        text: digitalHidden ? 'Show digital' : 'Hide digital',
+      });
+    }
+    var amPmBtn = null;
+    if (useAmPm) {
+      amPmBtn = ctx.el('button', {
+        type: 'button',
+        'data-clk-ampm': '',
+        'aria-label': 'Switch AM and PM',
+        on: { click: function () {
+          if (locked) return;
+          curMin = normMin(curMin + 720);
+          hops.push(720);
+          paint(true);
+        } },
+        text: 'Switch AM/PM',
+      });
+    }
+    var digitalRow = ctx.el('div', { class: 'clk-digital-row' }, [digitalEl, toggleDigBtn, amPmBtn]);
+    var trail = ctx.el('div', { class: 'clk-trail', 'data-clk-trail': '', 'aria-label': 'Elapsed time steps' });
+
+    var stepBy = function (delta) {
+      if (locked || !delta) return;
+      curMin = normMin(curMin + delta);
+      hops.push(delta);
+      paint(true);
+    };
+
+    var stage = ctx.el('div', {
+      class: 'clk-stage',
+      'data-clk-stage': '',
+      tabindex: '0',
+      role: 'group',
+      'aria-label': 'Interactive analog clock. Use Left and Right arrow keys for 1 minute, Up and Down arrows for 5 minutes, PageUp and PageDown for 60 minutes.',
+      on: {
+        keydown: function (e) {
+          if (locked) return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(e.shiftKey ? 5 : 1); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); stepBy(e.shiftKey ? -5 : -1); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); stepBy(e.shiftKey ? 60 : 5); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); stepBy(e.shiftKey ? -60 : -5); }
+          else if (e.key === 'PageUp') { e.preventDefault(); stepBy(60); }
+          else if (e.key === 'PageDown') { e.preventDefault(); stepBy(-60); }
+        },
+      },
+    }, [svg, digitalRow, trail]);
+    wrap.appendChild(stage);
+
+    var readout = ctx.el('p', { class: 'mn-readout', 'data-clk-readout': '', 'aria-live': 'polite' });
+    wrap.appendChild(readout);
+
+    var hopSpecs = [-60, -15, -5, -1, 1, 5, 15, 60];
+    var hopBtns = [];
+    var hopsRow = ctx.el('div', { class: 'clk-hops', role: 'group', 'aria-label': 'Elapsed time hop buttons' });
+    hopSpecs.forEach(function (delta) {
+      var lbl = (delta > 0 ? '+' : '\u2212') + Math.abs(delta) + 'm';
+      var aria = (delta > 0 ? 'Add ' : 'Subtract ') + Math.abs(delta) + (Math.abs(delta) === 1 ? ' minute' : ' minutes');
+      var b = ctx.el('button', {
+        type: 'button',
+        'data-clk-hop': String(delta),
+        'aria-label': aria,
+        on: { click: function () { stepBy(delta); } },
+        text: lbl,
+      });
+      hopBtns.push(b);
+      hopsRow.appendChild(b);
+    });
+    wrap.appendChild(hopsRow);
+
+    var undoBtn = ctx.el('button', {
+      type: 'button',
+      'data-clk-undo': '',
+      on: { click: function () {
+        if (locked || !hops.length) return;
+        var last = hops.pop();
+        curMin = normMin(curMin - last);
+        paint(true);
+      } },
+      text: 'Undo hop',
+    });
+    var resetBtn = ctx.el('button', {
+      type: 'button',
+      'data-clk-reset': '',
+      on: { click: function () {
+        if (locked) return;
+        curMin = startMin;
+        hops = [];
+        paint(true);
+      } },
+      text: 'Reset clock',
+    });
+
+    var hintBox = null, hintBtn = null;
+    if (!ctx.check && item.hint) {
+      hintBox = ctx.el('p', { class: 'mn-hint-box', 'data-mn-hint': '', hidden: true, text: item.hint });
+      hintBtn = ctx.el('button', {
+        type: 'button',
+        'data-mn-hint-btn': '',
+        'aria-expanded': 'false',
+        on: { click: function () {
+          var show = hintBox.hidden;
+          hintBox.hidden = !show;
+          hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          if (show) ctx.support('hint');
+        } },
+        text: 'Show hint',
+      });
+    }
+
+    var exampleBox = null, exampleBtn = null;
+    if (!ctx.check && item.workedExample) {
+      exampleBox = ctx.el('p', { class: 'mn-hint-box', 'data-clk-example': '', hidden: true, text: 'Worked example: ' + item.workedExample });
+      exampleBtn = ctx.el('button', {
+        type: 'button',
+        'data-clk-example-btn': '',
+        'aria-expanded': 'false',
+        on: { click: function () {
+          var show = exampleBox.hidden;
+          exampleBox.hidden = !show;
+          exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
+          if (show) ctx.support('workedExample');
+        } },
+        text: 'See worked example',
+      });
+    }
+
+    var submitBtn = ctx.el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-mn-submit': '',
+      on: { click: function () {
+        if (locked || ctx.isDone()) return;
+        var ans = fmtTime(curMin, useAmPm);
+        if (ctx.check) {
+          ctx.answer(ans);
+          return;
+        }
+        var ok = useAmPm ? (curMin === targetMin) : ((curMin % 720) === (targetMin % 720));
+        var wantLabel = fmtTime(targetMin, useAmPm);
+        var retryText = 'Your clock shows ' + ans + '. Check both the hour and minute hands' + (useAmPm ? ' (and AM/PM)' : '') + ' and try again.';
+        if (!ok && useAmPm && (curMin % 720) === (targetMin % 720)) {
+          retryText = 'The hands match, but check AM vs. PM when crossing 12:00.';
+        }
+        ctx.answer(ans, ok, {
+          correctText: 'Right! The clock shows ' + wantLabel + '.',
+          retryText: retryText,
+          missedText: 'Target time: ' + wantLabel + '.',
+        });
+      } },
+      text: ctx.check ? 'Submit time' : 'Check clock',
+    });
+
+    wrap.appendChild(ctx.el('div', { class: 'mn-actions' }, [submitBtn, undoBtn, resetBtn, hintBtn, exampleBtn]));
+    if (hintBox) wrap.appendChild(hintBox);
+    if (exampleBox) wrap.appendChild(exampleBox);
+    ctx.root.appendChild(wrap);
+
+    var paint = function (say) {
+      var h24 = Math.floor(curMin / 60);
+      var mn = curMin % 60;
+      var minAngle = mn * 6;
+      var hrAngle = ((h24 % 12) + mn / 60) * 30;
+      var mRad = (minAngle * Math.PI) / 180;
+      var hRad = (hrAngle * Math.PI) / 180;
+      hourHand.setAttribute('x2', (110 + 50 * Math.sin(hRad)).toFixed(2));
+      hourHand.setAttribute('y2', (110 - 50 * Math.cos(hRad)).toFixed(2));
+      hourHand.setAttribute('data-angle', hrAngle.toFixed(1));
+      minHand.setAttribute('x2', (110 + 74 * Math.sin(mRad)).toFixed(2));
+      minHand.setAttribute('y2', (110 - 74 * Math.cos(mRad)).toFixed(2));
+      minHand.setAttribute('data-angle', minAngle.toFixed(1));
+
+      var showDigital = !digitalHidden || (locked && !ctx.check);
+      var timeLabel = fmtTime(curMin, true);
+      var shortLabel = fmtTime(curMin, useAmPm);
+      digitalEl.hidden = !showDigital;
+      digitalEl.textContent = showDigital ? timeLabel : '';
+      svg.setAttribute('aria-label', showDigital ? ('Analog clock showing ' + shortLabel) : handDesc(curMin));
+
+      if (toggleDigBtn) {
+        toggleDigBtn.setAttribute('aria-pressed', showDigital ? 'true' : 'false');
+        toggleDigBtn.textContent = showDigital ? 'Hide digital' : 'Show digital';
+        toggleDigBtn.disabled = locked;
+      }
+      if (amPmBtn) amPmBtn.disabled = locked;
+
+      while (trail.firstChild) trail.removeChild(trail.firstChild);
+      if (hops.length) {
+        trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Steps:' }));
+        hops.slice(-8).forEach(function (d) {
+          trail.appendChild(ctx.el('span', { class: 'clk-pill', text: d === 720 ? 'AM/PM' : fmtHop(d) }));
+        });
+      } else {
+        trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Started at ' + fmtTime(startMin, useAmPm) + '. Use hop buttons or arrow keys.' }));
+      }
+
+      hopBtns.forEach(function (b) { b.disabled = locked; });
+      undoBtn.disabled = locked || !hops.length;
+      resetBtn.disabled = locked || (curMin === startMin && !hops.length);
+      submitBtn.disabled = locked;
+      var activeClk = ctx.root.ownerDocument && ctx.root.ownerDocument.activeElement;
+      if (activeClk && activeClk.disabled && ctx.root.contains(activeClk) && !locked) {
+        try { (hopBtns[4] && !hopBtns[4].disabled ? hopBtns[4] : submitBtn).focus(); } catch (_) {}
+      }
+
+      var line = showDigital
+        ? ('Clock shows ' + shortLabel + (hops.length ? (' (' + hops.length + (hops.length === 1 ? ' step)' : ' steps)')) : ''))
+        : ('Started at ' + fmtTime(startMin, useAmPm) + (hops.length ? (', ' + hops.length + (hops.length === 1 ? ' step taken (' : ' steps taken (') + hops.slice(-6).map(function (d) { return d === 720 ? 'AM/PM' : fmtHop(d); }).join(', ') + ')') : ' (0 steps taken)') + '. ' + handDesc(curMin));
+      readout.textContent = line;
+      if (say) ctx.announce(line);
+    };
+    paint(false);
+
+    return {
+      reveal: function () {
+        locked = true;
+        if (!ctx.check) curMin = targetMin;
+        paint(false);
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Adapter 6: Area Model / Multiplication Array Builder (manip_area_model)
+  // ---------------------------------------------------------------------------
+  function renderAreaModel(item, ctx) {
+    var task = item.task === 'partial' ? 'partial' : 'array';
+    var locked = false;
+
+    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'area_model' });
+    var promptText = item.prompt || (task === 'partial'
+      ? ('Use the Tens and Ones area boxes to solve ' + (item.factorA || 14) + ' \u00d7 ' + (item.factorB || 6) + '.')
+      : ('Build a ' + (item.targetRows || 4) + ' \u00d7 ' + (item.targetCols || 6) + ' multiplication array.'));
+    wrap.appendChild(ctx.el('p', { class: 'mn-prompt', 'data-mn-prompt': '', text: promptText }));
+
+    var eqEl = ctx.el('p', { class: 'am-eq', 'data-am-eq': '' });
+    var readout = ctx.el('p', { class: 'mn-readout', 'data-am-readout': '', 'aria-live': 'polite' });
+
+    var hintBox = null, hintBtn = null;
+    if (!ctx.check && item.hint) {
+      hintBox = ctx.el('p', { class: 'mn-hint-box', 'data-mn-hint': '', hidden: true, text: item.hint });
+      hintBtn = ctx.el('button', {
+        type: 'button',
+        'data-mn-hint-btn': '',
+        'aria-expanded': 'false',
+        on: { click: function () {
+          var show = hintBox.hidden;
+          hintBox.hidden = !show;
+          hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          if (show) ctx.support('hint');
+        } },
+        text: 'Show hint',
+      });
+    }
+
+    var exampleBox = null, exampleBtn = null;
+    if (!ctx.check && item.workedExample) {
+      exampleBox = ctx.el('p', { class: 'mn-hint-box', 'data-am-example': '', hidden: true, text: 'Worked example: ' + item.workedExample });
+      exampleBtn = ctx.el('button', {
+        type: 'button',
+        'data-am-example-btn': '',
+        'aria-expanded': 'false',
+        on: { click: function () {
+          var show = exampleBox.hidden;
+          exampleBox.hidden = !show;
+          exampleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          exampleBtn.textContent = show ? 'Hide worked example' : 'See worked example';
+          if (show) ctx.support('workedExample');
+        } },
+        text: 'See worked example',
+      });
+    }
+
+    if (task === 'partial') {
+      var factorA = Math.max(11, Math.min(99, Math.floor(Number(item.factorA) || 14)));
+      var factorB = Math.max(2, Math.min(9, Math.floor(Number(item.factorB) || 6)));
+      var tensPart = Math.floor(factorA / 10) * 10;
+      var onesPart = factorA % 10;
+      var expTens = tensPart * factorB;
+      var expOnes = onesPart * factorB;
+      var expTotal = factorA * factorB;
+
+      var uid = String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
+      var tensId = 'am-t-' + uid;
+      var onesId = 'am-o-' + uid;
+      var sumId = 'am-s-' + uid;
+
+      var onEnter = function (e) { if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); } };
+      var tensInput = ctx.el('input', {
+        id: tensId,
+        type: 'text',
+        inputmode: 'numeric',
+        autocomplete: 'off',
+        'data-am-tens': '',
+        'aria-label': 'Tens partial product for ' + tensPart + ' times ' + factorB,
+        placeholder: '?',
+        on: { keydown: onEnter, input: function () { paintPartial(false); } },
+      });
+      var onesInput = ctx.el('input', {
+        id: onesId,
+        type: 'text',
+        inputmode: 'numeric',
+        autocomplete: 'off',
+        'data-am-ones': '',
+        'aria-label': 'Ones partial product for ' + onesPart + ' times ' + factorB,
+        placeholder: '?',
+        on: { keydown: onEnter, input: function () { paintPartial(false); } },
+      });
+      var totalInput = ctx.el('input', {
+        id: sumId,
+        type: 'text',
+        inputmode: 'numeric',
+        autocomplete: 'off',
+        'data-am-total': '',
+        'aria-label': 'Combined total product for ' + factorA + ' times ' + factorB,
+        placeholder: '?',
+        on: { keydown: onEnter, input: function () { paintPartial(false); } },
+      });
+
+      var tensBox = ctx.el('div', { class: 'am-box', 'data-am-box': 'tens' }, [
+        ctx.el('label', { class: 'am-box-title', for: tensId, text: 'Tens: ' + tensPart + ' \u00d7 ' + factorB }),
+        tensInput,
+      ]);
+      var onesBox = ctx.el('div', { class: 'am-box', 'data-am-box': 'ones' }, [
+        ctx.el('label', { class: 'am-box-title', for: onesId, text: 'Ones: ' + onesPart + ' \u00d7 ' + factorB }),
+        onesInput,
+      ]);
+      tensBox.style.flex = String(Math.max(2, Math.round(tensPart / 10) + 1)) + ' 1 160px';
+      onesBox.style.flex = '1 1 130px';
+
+      var topTens = ctx.el('span', { class: 'am-top-part', text: String(tensPart) });
+      var topOnes = ctx.el('span', { class: 'am-top-part', text: String(onesPart) });
+      topTens.style.flex = String(Math.max(2, Math.round(tensPart / 10) + 1)) + ' 1 140px';
+      topOnes.style.flex = '1 1 110px';
+
+      var splitMain = ctx.el('div', { class: 'am-split-main' }, [
+        ctx.el('div', { class: 'am-top-dims', 'aria-hidden': 'true' }, [topTens, ctx.el('span', { text: '+' }), topOnes]),
+        ctx.el('div', { class: 'am-boxes' }, [tensBox, onesBox]),
+      ]);
+      var splitWrap = ctx.el('div', { class: 'am-split-wrap' }, [
+        ctx.el('div', { class: 'am-side-dim', 'aria-hidden': 'true', text: String(factorB) }),
+        splitMain,
+      ]);
+
+      var sumLabel = ctx.el('span', { 'data-am-sum-preview': '', text: '(Tens) + (Ones) =' });
+      var sumRow = ctx.el('div', { class: 'am-sum-row', 'data-am-sum-row': '' }, [
+        ctx.el('label', { for: sumId }, [sumLabel]),
+        totalInput,
+      ]);
+
+      var stage = ctx.el('div', { class: 'am-stage' }, [eqEl, splitWrap, sumRow]);
+      wrap.appendChild(stage);
+      wrap.appendChild(readout);
+
+      var clearBtn = ctx.el('button', {
+        type: 'button',
+        'data-am-reset': '',
+        on: { click: function () {
+          if (locked) return;
+          tensInput.value = '';
+          onesInput.value = '';
+          totalInput.value = '';
+          tensBox.removeAttribute('data-state');
+          onesBox.removeAttribute('data-state');
+          paintPartial(true);
+        } },
+        text: 'Clear boxes',
+      });
+
+      var submitBtn = ctx.el('button', {
+        type: 'button',
+        class: 'primary',
+        'data-mn-submit': '',
+        on: { click: function () {
+          if (locked || ctx.isDone()) return;
+          var rT = String(tensInput.value || '').trim();
+          var rO = String(onesInput.value || '').trim();
+          var rS = String(totalInput.value || '').trim();
+          var gT = rT !== '' ? Number(rT) : NaN;
+          var gO = rO !== '' ? Number(rO) : NaN;
+          var gS = rS !== '' ? Number(rS) : NaN;
+          if (!isFinite(gT) || !isFinite(gO) || !isFinite(gS)) {
+            var msg = 'Enter the Tens partial product, the Ones partial product, and the combined total first.';
+            if (typeof ctx.feedback === 'function') ctx.feedback(msg);
+            else { readout.textContent = msg; ctx.announce(msg); }
+            if (!isFinite(gT)) tensInput.focus();
+            else if (!isFinite(gO)) onesInput.focus();
+            else totalInput.focus();
+            return;
+          }
+          var ans = gT + '+' + gO + '=' + gS;
+          if (ctx.check) {
+            ctx.answer(ans);
+            return;
+          }
+          var okT = gT === expTens;
+          var okO = gO === expOnes;
+          var okS = gS === expTotal;
+          var ok = okT && okO && okS;
+          tensBox.setAttribute('data-state', okT ? 'ok' : 'retry');
+          onesBox.setAttribute('data-state', okO ? 'ok' : 'retry');
+          var retryMsg = 'Check your partial products and combined sum and try again.';
+          if (!okT && !okO) retryMsg = 'Check both area boxes: multiply ' + tensPart + ' \u00d7 ' + factorB + ' and ' + onesPart + ' \u00d7 ' + factorB + '.';
+          else if (!okT) retryMsg = 'Check your Tens box (' + tensPart + ' \u00d7 ' + factorB + ') and try again.';
+          else if (!okO) retryMsg = 'Check your Ones box (' + onesPart + ' \u00d7 ' + factorB + ') and try again.';
+          else if (!okS) retryMsg = 'Both partial products are right. Add ' + expTens + ' + ' + expOnes + ' for the combined total.';
+          ctx.answer(ans, ok, {
+            correctText: 'Right! ' + factorA + ' \u00d7 ' + factorB + ' = ' + expTens + ' + ' + expOnes + ' = ' + expTotal + '.',
+            retryText: retryMsg,
+            missedText: 'Area model solution: (' + tensPart + ' \u00d7 ' + factorB + ' = ' + expTens + ') + (' + onesPart + ' \u00d7 ' + factorB + ' = ' + expOnes + ') = ' + expTotal + '.',
+          });
+        } },
+        text: ctx.check ? 'Submit area model' : 'Check area model',
+      });
+
+      wrap.appendChild(ctx.el('div', { class: 'mn-actions' }, [submitBtn, clearBtn, hintBtn, exampleBtn]));
+      if (hintBox) wrap.appendChild(hintBox);
+      if (exampleBox) wrap.appendChild(exampleBox);
+      ctx.root.appendChild(wrap);
+
+      var paintPartial = function (say) {
+        var rT = String(tensInput.value || '').trim();
+        var rO = String(onesInput.value || '').trim();
+        var rS = String(totalInput.value || '').trim();
+        eqEl.textContent = factorA + ' \u00d7 ' + factorB + ' = (' + tensPart + ' \u00d7 ' + factorB + ') + (' + onesPart + ' \u00d7 ' + factorB + ')';
+        sumLabel.textContent = (rT || 'Tens') + ' + ' + (rO || 'Ones') + ' =';
+        tensInput.disabled = locked;
+        onesInput.disabled = locked;
+        totalInput.disabled = locked;
+        clearBtn.disabled = locked || (!rT && !rO && !rS);
+        submitBtn.disabled = locked;
+        var line = 'Area model for ' + factorA + ' \u00d7 ' + factorB + ': Tens box = ' + (rT || 'blank') + ', Ones box = ' + (rO || 'blank') + ', Total = ' + (rS || 'blank');
+        readout.textContent = line;
+        if (say) ctx.announce(line);
+      };
+      paintPartial(false);
+
+      return {
+        reveal: function () {
+          locked = true;
+          if (!ctx.check) {
+            tensInput.value = String(expTens);
+            onesInput.value = String(expOnes);
+            totalInput.value = String(expTotal);
+            tensBox.setAttribute('data-state', 'ok');
+            onesBox.setAttribute('data-state', 'ok');
+          }
+          paintPartial(false);
+        },
+      };
+    }
+
+    // Basic Multiplication Array mode
+    var targetRows = Math.max(1, Math.min(10, Math.floor(Number(item.targetRows) || 4)));
+    var targetCols = Math.max(1, Math.min(10, Math.floor(Number(item.targetCols) || 6)));
+    var maxRows = Math.max(8, Math.min(10, Math.floor(Number(item.maxRows) || Math.max(8, targetRows + 2))));
+    var maxCols = Math.max(8, Math.min(10, Math.floor(Number(item.maxCols) || Math.max(8, targetCols + 2))));
+    var exactOrder = item.exactOrder === true;
+    var curRows = Math.max(0, Math.min(maxRows, Math.floor(Number(item.startRows) || 0)));
+    var curCols = Math.max(0, Math.min(maxCols, Math.floor(Number(item.startCols) || 0)));
+
+    var rowLbl = ctx.el('span', { class: 'am-dim-lbl', 'data-am-rows-val': '', text: 'Rows: 0' });
+    var colLbl = ctx.el('span', { class: 'am-dim-lbl', 'data-am-cols-val': '', text: 'Cols: 0' });
+    var rowDec = ctx.el('button', {
+      type: 'button',
+      'data-am-row-dec': '',
+      'aria-label': 'Remove 1 row',
+      on: { click: function () { if (locked || curRows <= 0) return; curRows--; if (curRows === 0) curCols = 0; paintArray(true); } },
+      text: '\u2212',
+    });
+    var rowInc = ctx.el('button', {
+      type: 'button',
+      'data-am-row-inc': '',
+      'aria-label': 'Add 1 row',
+      on: { click: function () { if (locked || curRows >= maxRows) return; curRows++; if (curCols === 0) curCols = 1; paintArray(true); } },
+      text: '+',
+    });
+    var colDec = ctx.el('button', {
+      type: 'button',
+      'data-am-col-dec': '',
+      'aria-label': 'Remove 1 column',
+      on: { click: function () { if (locked || curCols <= 0) return; curCols--; if (curCols === 0) curRows = 0; paintArray(true); } },
+      text: '\u2212',
+    });
+    var colInc = ctx.el('button', {
+      type: 'button',
+      'data-am-col-inc': '',
+      'aria-label': 'Add 1 column',
+      on: { click: function () { if (locked || curCols >= maxCols) return; curCols++; if (curRows === 0) curRows = 1; paintArray(true); } },
+      text: '+',
+    });
+
+    var ctrls = ctx.el('div', { class: 'am-ctrls', role: 'group', 'aria-label': 'Array rows and columns controls' }, [
+      ctx.el('div', { class: 'am-dim-grp' }, [rowDec, rowLbl, rowInc]),
+      ctx.el('div', { class: 'am-dim-grp' }, [colDec, colLbl, colInc]),
+    ]);
+
+    var gridEl = ctx.el('div', { class: 'am-grid', role: 'group', 'aria-label': 'Interactive multiplication array grid', 'data-am-grid': '' });
+    gridEl.style.gridTemplateColumns = 'repeat(' + maxCols + ', 36px)';
+    var cellBtns = [];
+    for (var r = 1; r <= maxRows; r++) {
+      for (var c = 1; c <= maxCols; c++) {
+        (function (rr, cc) {
+          var cb = ctx.el('button', {
+            type: 'button',
+            class: 'am-cell',
+            'data-am-cell': rr + '-' + cc,
+            'aria-pressed': 'false',
+            'aria-label': 'Shade ' + rr + ' by ' + cc + ' rectangle',
+            on: {
+              click: function () {
+                if (locked) return;
+                curRows = rr;
+                curCols = cc;
+                paintArray(true);
+              },
+              keydown: function (e) {
+                var nr = rr, nc = cc;
+                if (e.key === 'ArrowRight') nc = Math.min(maxCols, cc + 1);
+                else if (e.key === 'ArrowLeft') nc = Math.max(1, cc - 1);
+                else if (e.key === 'ArrowDown') nr = Math.min(maxRows, rr + 1);
+                else if (e.key === 'ArrowUp') nr = Math.max(1, rr - 1);
+                else return;
+                e.preventDefault();
+                var targetBtn = cellBtns[(nr - 1) * maxCols + (nc - 1)];
+                if (targetBtn) targetBtn.focus();
+              },
+            },
+          });
+          cellBtns.push(cb);
+          gridEl.appendChild(cb);
+        })(r, c);
+      }
+    }
+
+    var stage = ctx.el('div', { class: 'am-stage' }, [
+      eqEl,
+      ctrls,
+      ctx.el('div', { class: 'am-grid-scroll' }, [gridEl]),
+    ]);
+    wrap.appendChild(stage);
+    wrap.appendChild(readout);
+
+    var resetBtn = ctx.el('button', {
+      type: 'button',
+      'data-am-reset': '',
+      on: { click: function () {
+        if (locked) return;
+        curRows = 0; curCols = 0;
+        paintArray(true);
+      } },
+      text: 'Clear array',
+    });
+
+    var submitBtn = ctx.el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-mn-submit': '',
+      on: { click: function () {
+        if (locked || ctx.isDone()) return;
+        if (curRows <= 0 || curCols <= 0) {
+          var emptyMsg = 'Shade at least 1 row and 1 column on the array first.';
+          if (typeof ctx.feedback === 'function') ctx.feedback(emptyMsg);
+          else { readout.textContent = emptyMsg; ctx.announce(emptyMsg); }
+          return;
+        }
+        var prod = curRows * curCols;
+        var ans = curRows + 'x' + curCols + '=' + prod;
+        if (ctx.check) {
+          ctx.answer(ans);
+          return;
+        }
+        var exactOk = curRows === targetRows && curCols === targetCols;
+        var commOk = (curRows === targetRows && curCols === targetCols) || (curRows === targetCols && curCols === targetRows);
+        var ok = exactOrder ? exactOk : commOk;
+        var wantProd = targetRows * targetCols;
+        var retryText = 'Your array is ' + curRows + ' \u00d7 ' + curCols + ' = ' + prod + '. Adjust the rows and columns to match ' + targetRows + ' \u00d7 ' + targetCols + ' and try again.';
+        ctx.answer(ans, ok, {
+          correctText: 'Right! ' + curRows + ' \u00d7 ' + curCols + ' = ' + wantProd + '.',
+          retryText: retryText,
+          missedText: 'Target array: ' + targetRows + ' \u00d7 ' + targetCols + ' = ' + wantProd + '.',
+        });
+      } },
+      text: ctx.check ? 'Submit array' : 'Check array',
+    });
+
+    wrap.appendChild(ctx.el('div', { class: 'mn-actions' }, [submitBtn, resetBtn, hintBtn, exampleBtn]));
+    if (hintBox) wrap.appendChild(hintBox);
+    if (exampleBox) wrap.appendChild(exampleBox);
+    ctx.root.appendChild(wrap);
+
+    var paintArray = function (say) {
+      var prod = curRows * curCols;
+      rowLbl.textContent = 'Rows: ' + curRows;
+      colLbl.textContent = 'Cols: ' + curCols;
+      rowDec.disabled = locked || curRows <= 0;
+      rowInc.disabled = locked || curRows >= maxRows;
+      colDec.disabled = locked || curCols <= 0;
+      colInc.disabled = locked || curCols >= maxCols;
+      resetBtn.disabled = locked || (curRows === 0 && curCols === 0);
+      submitBtn.disabled = locked;
+      for (var i = 0; i < cellBtns.length; i++) {
+        var r = Math.floor(i / maxCols) + 1;
+        var c = (i % maxCols) + 1;
+        var on = r <= curRows && c <= curCols;
+        cellBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        cellBtns[i].disabled = locked;
+      }
+      var showProd = !ctx.check;
+      eqEl.textContent = (curRows > 0 && curCols > 0)
+        ? (showProd ? (curRows + ' \u00d7 ' + curCols + ' = ' + prod) : (curRows + ' \u00d7 ' + curCols))
+        : 'Select rows and columns to build the array';
+      var line = (curRows > 0 && curCols > 0)
+        ? (showProd
+          ? ('Array: ' + curRows + ' rows \u00d7 ' + curCols + ' columns = ' + prod + ' square units')
+          : ('Array: ' + curRows + ' rows \u00d7 ' + curCols + ' columns'))
+        : 'Array empty: 0 rows by 0 columns';
+      readout.textContent = line;
+      if (say) ctx.announce(line);
+    };
+    paintArray(false);
+
+    return {
+      reveal: function () {
+        locked = true;
+        if (!ctx.check) {
+          curRows = targetRows;
+          curCols = targetCols;
+        }
+        paintArray(false);
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared Read Aloud wrapper (delegates to ctx.readAloud; zero outer closures)
   // ---------------------------------------------------------------------------
   function manipReadAloudWrapper(origRender, activityId) {
     return function (item, ctx) {
       var handle = origRender(item, ctx) || {};
-      var root = ctx && ctx.root;
-      if (!root) return handle;
-      var L = (ctx && ctx.L) || {};
-      var doc = root.ownerDocument;
-      var view = doc && doc.defaultView;
-      var synth = view && view.speechSynthesis && typeof view.speechSynthesis.speak === 'function' ? view.speechSynthesis : null;
-      var speaking = false;
-      var gen = 0;
-      var obs = null;
-      var readBtn = null;
-
-      var disconnectObs = function () {
-        if (obs) { try { obs.disconnect(); } catch (_) {} obs = null; }
-      };
-
-      var setBtnState = function (active) {
-        speaking = !!active;
-        if (readBtn) {
-          readBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
-          readBtn.textContent = speaking ? 'Stop reading' : 'Read aloud';
-        }
-        if (!speaking) disconnectObs();
-      };
-
-      var stopSpeech = function () {
-        gen++;
-        var was = speaking;
-        setBtnState(false);
-        if (synth && (was || synth.speaking || synth.pending)) {
-          try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (_) {}
-        }
-      };
-
-      var readRate = function () {
-        var attr = doc && doc.documentElement ? String(doc.documentElement.getAttribute('data-audio-speed') || '').trim().toLowerCase() : '';
-        if (attr === 'slow') return 0.75;
-        var n = Number(attr);
-        if (attr && isFinite(n) && n >= 0.5 && n <= 2) return n;
-        if (typeof ctx.speedRate === 'function') {
-          var sr = Number(ctx.speedRate());
-          if (isFinite(sr) && sr > 0 && sr !== 1) return sr;
-        }
-        if (typeof ctx.slow === 'function' && ctx.slow()) return 0.75;
-        return 1.0;
-      };
-
-      var getVisiblePromptText = function () {
-        var parts = [];
-        var add = function (s) {
-          var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-          if (t && parts.indexOf(t) < 0) parts.push(t);
-        };
-        var promptEl = root.querySelector('[data-mn-prompt]');
-        add((promptEl && promptEl.textContent) || (item && item.prompt) || '');
-        var subEl = root.querySelector('.mn-sub');
-        if (subEl && !subEl.hidden) add(subEl.textContent);
-        add(L[activityId + '_directions']);
-        return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
-      };
-
-      var cleanup = function () {
-        disconnectObs();
-        if (doc) {
-          doc.removeEventListener('keydown', onKeyDown);
-          doc.removeEventListener('click', onDocClick, true);
-        }
-        if (view) {
-          view.removeEventListener('pagehide', onUnload);
-          view.removeEventListener('beforeunload', onUnload);
-        }
-      };
-
-      var onKeyDown = function (ev) {
-        if (!root.isConnected) { cleanup(); return; }
-        var k = ev && ev.key;
-        if ((k === 'Escape' || k === 'Esc') && speaking) stopSpeech();
-      };
-
-      var onDocClick = function (ev) {
-        if (!root.isConnected) { cleanup(); return; }
-        if (!speaking || !ev || !ev.target) return;
-        var t = ev.target.closest ? ev.target.closest('button') : null;
-        if (!t || t === readBtn) return;
-        if (t.hasAttribute('data-stop-audio') || /stop audio/i.test(String(t.textContent || ''))) {
-          stopSpeech();
-        }
-      };
-
-      var onUnload = function () {
-        stopSpeech();
-        cleanup();
-      };
-
-      if (synth && doc) {
-        doc.addEventListener('keydown', onKeyDown);
-        doc.addEventListener('click', onDocClick, true);
-      }
-      if (synth && view) {
-        view.addEventListener('pagehide', onUnload);
-        view.addEventListener('beforeunload', onUnload);
-      }
-
-      var speakNow = function () {
-        if (!synth) return;
-        if (speaking) { stopSpeech(); return; }
-        var text = getVisiblePromptText();
-        if (!text) return;
-        if (typeof ctx.support === 'function') ctx.support('readAloud');
-        gen++;
-        var mine = gen;
-        try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (_) {}
-        var Utter = typeof view.SpeechSynthesisUtterance === 'function' ? view.SpeechSynthesisUtterance : null;
-        var u = Utter ? new Utter(text) : { text: text, rate: 1.0, lang: 'en-US' };
-        u.rate = readRate();
-        var lang = (doc && doc.documentElement && doc.documentElement.lang) || 'en-US';
-        u.lang = lang;
-        try {
-          if (typeof synth.getVoices === 'function') {
-            var voices = synth.getVoices() || [];
-            var want = String(lang).toLowerCase().split('-')[0];
-            var local = voices.filter(function (v) {
-              return v && v.localService === true && String(v.lang || '').toLowerCase().replace('_', '-').indexOf(want) === 0;
-            })[0];
-            if (local) { u.voice = local; u.lang = local.lang || lang; }
-          }
-        } catch (_) {}
-        u.onend = function () { if (mine === gen) setBtnState(false); };
-        u.onerror = function () { if (mine === gen) setBtnState(false); };
-        setBtnState(true);
-        if (view && typeof view.MutationObserver === 'function' && doc && doc.body) {
-          disconnectObs();
-          obs = new view.MutationObserver(function () {
-            if (!root.isConnected) { stopSpeech(); cleanup(); }
-          });
-          try { obs.observe(doc.getElementById('app') || doc.body, { childList: true, subtree: true }); } catch (_) {}
-        }
-        try {
-          synth.speak(u);
-        } catch (_) {
-          if (mine === gen) setBtnState(false);
-        }
-      };
-
-      readBtn = ctx.el('button', {
-        type: 'button',
-        'data-read-aloud-btn': '',
-        'aria-pressed': 'false',
-        hidden: !synth,
-        on: { click: speakNow },
-        text: 'Read aloud',
-      });
-
-      var row = ctx.el('div', { class: 'mn-read-row' }, [readBtn]);
-      var wrap = root.querySelector('.mn-wrap') || root;
-      var anchor = wrap.querySelector('.mn-sub') || wrap.querySelector('[data-mn-prompt]');
-      if (anchor && anchor.parentNode === wrap) {
-        wrap.insertBefore(row, anchor.nextSibling);
-      } else {
-        wrap.insertBefore(row, wrap.firstChild);
-      }
-
-      var origReveal = handle && typeof handle.reveal === 'function' ? handle.reveal : null;
-      return Object.assign({}, handle, {
-        reveal: function () {
-          stopSpeech();
-          if (origReveal) return origReveal.apply(handle, arguments);
+      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
+      var root = ctx.root;
+      var L = ctx.L || {};
+      return ctx.readAloud({
+        handle: handle,
+        rowClass: 'mn-read-row',
+        wrapSelector: '.mn-wrap',
+        anchorSelectors: ['.mn-sub', '[data-mn-prompt]'],
+        getText: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          var promptEl = root && root.querySelector('[data-mn-prompt]');
+          add((promptEl && promptEl.textContent) || (item && item.prompt) || '');
+          var subEl = root && root.querySelector('.mn-sub');
+          if (subEl && !subEl.hidden) add(subEl.textContent);
+          add(L[activityId + '_directions']);
+          return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
         },
       });
     };
@@ -1506,6 +2199,153 @@
         return { correct: isFinite(ev) && isFinite(gv) && Math.abs(ev - gv) < 0.001 };
       },
       render: wrapManipRender(renderBalanceScale, 'manip_balance_scale'),
+    },
+    manip_clock: {
+      id: 'manip_clock',
+      title: 'Interactive Clock & Elapsed Time',
+      labels: {
+        manip_clock_title: 'Interactive Clock & Elapsed Time',
+        manip_clock_directions: 'Move the clock hands using the minute and hour hop buttons or arrow keys, then submit your time.',
+        manip_clock_practice_wrong: 'Target time: {answer}.',
+      },
+      prepare: function (raw) {
+        var parseMin = function (val, fallback) {
+          if (typeof val === 'number' && isFinite(val)) return ((Math.round(val) % 1440) + 1440) % 1440;
+          var s = String(val || '').trim();
+          if (/^\d+$/.test(s)) return ((Number(s) % 1440) + 1440) % 1440;
+          var m = /^(\d{1,2})\s*:\s*(\d{2})(?:\s*(AM|PM))?$/i.exec(s);
+          if (!m) return fallback;
+          var h = Math.floor(Number(m[1])), mn = Math.floor(Number(m[2]));
+          if (mn < 0 || mn > 59 || h < 0 || h > 23) return fallback;
+          var ap = m[3] ? m[3].toUpperCase() : '';
+          if (ap) {
+            if (h < 1 || h > 12) return fallback;
+            return (((h % 12) + (ap === 'PM' ? 12 : 0)) * 60 + mn) % 1440;
+          }
+          if (h === 12) return (12 * 60 + mn) % 1440;
+          return (h * 60 + mn) % 1440;
+        };
+        var fmtMin = function (m, withPeriod) {
+          var n = ((Math.round(m) % 1440) + 1440) % 1440;
+          var h24 = Math.floor(n / 60);
+          var h12 = h24 % 12 || 12;
+          var mn = n % 60;
+          return h12 + ':' + (mn < 10 ? '0' + mn : String(mn)) + (withPeriod ? (' ' + (h24 < 12 ? 'AM' : 'PM')) : '');
+        };
+        var task = raw.task === 'elapsed' ? 'elapsed' : 'set';
+        var useAmPm = raw.useAmPm === true || (task === 'elapsed' && raw.useAmPm !== false);
+        var startM = parseMin(raw.startMin != null ? raw.startMin : raw.startTime, 720);
+        var targetM = parseMin(raw.targetMin != null ? raw.targetMin : raw.target, NaN);
+        if (!isFinite(targetM)) return { missing: ['targetMin'] };
+        var ans = fmtMin(targetM, useAmPm);
+        return {
+          item: {
+            id: str(raw.id, 40) || 'clk-1',
+            word: str(raw.word || (task === 'elapsed' ? 'Elapsed time' : 'Set clock'), 60),
+            prompt: str(raw.prompt || ('Set the clock to ' + ans + '.'), 220),
+            task: task,
+            startMin: startM,
+            useAmPm: useAmPm,
+            hideDigital: raw.hideDigital !== false,
+            answer: ans,
+          },
+        };
+      },
+      score: function (item, expected, given) {
+        var parseTok = function (val) {
+          var s = String(val == null ? '' : val).trim();
+          if (/^\d+$/.test(s)) return { min: ((Number(s) % 1440) + 1440) % 1440, hasAmPm: false };
+          var m = /^(\d{1,2})\s*:\s*(\d{2})(?:\s*(AM|PM))?$/i.exec(s);
+          if (!m) return null;
+          var h = Math.floor(Number(m[1])), mn = Math.floor(Number(m[2]));
+          if (mn < 0 || mn > 59 || h < 0 || h > 23) return null;
+          var ap = m[3] ? m[3].toUpperCase() : '';
+          if (ap) {
+            if (h < 1 || h > 12) return null;
+            return { min: (((h % 12) + (ap === 'PM' ? 12 : 0)) * 60 + mn) % 1440, hasAmPm: true };
+          }
+          return { min: ((h % 12) * 60 + mn) % 720, hasAmPm: false };
+        };
+        var e = parseTok(expected);
+        var g = parseTok(given);
+        if (!e || !g) return { correct: String(expected || '').trim() === String(given || '').trim() };
+        if (e.hasAmPm) {
+          if (!g.hasAmPm) return { correct: false };
+          return { correct: e.min === g.min };
+        }
+        return { correct: (e.min % 720) === (g.min % 720) };
+      },
+      render: wrapManipRender(renderClock, 'manip_clock'),
+    },
+    manip_area_model: {
+      id: 'manip_area_model',
+      title: 'Area Model & Multiplication Arrays',
+      labels: {
+        manip_area_model_title: 'Area Model & Multiplication Arrays',
+        manip_area_model_directions: 'Build each multiplication array or complete the Tens and Ones partial-product boxes, then submit your work.',
+        manip_area_model_practice_wrong: 'Target area model: {answer}.',
+      },
+      prepare: function (raw) {
+        var task = raw.task === 'partial' ? 'partial' : 'array';
+        if (task === 'partial') {
+          var fa = Math.max(11, Math.min(99, Math.floor(Number(raw.factorA) || 0)));
+          var fb = Math.max(2, Math.min(9, Math.floor(Number(raw.factorB) || 0)));
+          if (!(fa >= 11 && fb >= 2)) return { missing: ['factorA', 'factorB'] };
+          var tp = Math.floor(fa / 10) * 10;
+          var op = fa % 10;
+          var ansP = 'partial:' + (tp * fb) + '+' + (op * fb) + '=' + (fa * fb);
+          return {
+            item: {
+              id: str(raw.id, 40) || 'am-1',
+              word: str(raw.word || (fa + ' x ' + fb), 60),
+              prompt: str(raw.prompt || ('Use the Tens and Ones area boxes to solve ' + fa + ' \u00d7 ' + fb + '.'), 220),
+              task: 'partial',
+              factorA: fa,
+              factorB: fb,
+              answer: ansP,
+            },
+          };
+        }
+        var tr = Math.max(1, Math.min(10, Math.floor(Number(raw.targetRows) || 0)));
+        var tc = Math.max(1, Math.min(10, Math.floor(Number(raw.targetCols) || 0)));
+        if (!(tr >= 1 && tc >= 1)) return { missing: ['targetRows', 'targetCols'] };
+        var exact = raw.exactOrder === true;
+        var mr = Math.max(8, Math.min(10, Math.floor(Number(raw.maxRows) || Math.max(8, tr + 2))));
+        var mc = Math.max(8, Math.min(10, Math.floor(Number(raw.maxCols) || Math.max(8, tc + 2))));
+        return {
+          item: {
+            id: str(raw.id, 40) || 'am-1',
+            word: str(raw.word || (tr + ' x ' + tc), 60),
+            prompt: str(raw.prompt || ('Build a ' + tr + ' \u00d7 ' + tc + ' multiplication array.'), 220),
+            task: 'array',
+            maxRows: mr,
+            maxCols: mc,
+            exactOrder: exact,
+            answer: 'array:' + tr + 'x' + tc + (exact ? '!' : ''),
+          },
+        };
+      },
+      score: function (item, expected, given) {
+        var exp = String(expected || '').trim();
+        var got = String(given || '').trim();
+        var pm = /^partial:(\d+)\+(\d+)=(\d+)$/.exec(exp);
+        if (pm) {
+          var gm = /^(\d+)\s*\+\s*(\d+)\s*=\s*(\d+)$/.exec(got);
+          if (!gm) return { correct: false };
+          return { correct: Number(gm[1]) === Number(pm[1]) && Number(gm[2]) === Number(pm[2]) && Number(gm[3]) === Number(pm[3]) };
+        }
+        var am = /^array:(\d+)x(\d+)(!?)$/.exec(exp);
+        if (am) {
+          var ga = /^(\d+)\s*[x\u00d7]\s*(\d+)(?:\s*=\s*(\d+))?$/i.exec(got);
+          if (!ga) return { correct: false };
+          var er = Number(am[1]), ec = Number(am[2]), strict = am[3] === '!';
+          var gr = Number(ga[1]), gc = Number(ga[2]);
+          if (ga[3] != null && Number(ga[3]) !== gr * gc) return { correct: false };
+          return { correct: strict ? (gr === er && gc === ec) : ((gr === er && gc === ec) || (gr === ec && gc === er)) };
+        }
+        return { correct: got === exp };
+      },
+      render: wrapManipRender(renderAreaModel, 'manip_area_model'),
     },
   };
 
@@ -1697,6 +2537,100 @@
         { id: 'b2-st1', word: '3x + 4 = 19', prompt: 'Stretch Challenge: Solve 3x + 4 = 19 on the balance scale.', a: 3, b: 4, c: 19, targetX: 5, target: 'x=5' },
       ],
     },
+    {
+      id: 'clk_tell_time_g2',
+      activity: 'manip_clock',
+      gradeBand: 'Grades 1-3',
+      name: 'Set the Analog Clock (Hours & Minutes)',
+      title: 'Interactive Clock Practice',
+      summary: 'Move the hour and minute hands to show exact times to the 5-minute and 1-minute mark.',
+      adaptiveHints: {
+        set_time: 'Count around the dial by 5s for each number (1 = 5m, 3 = 15m, 6 = 30m, 9 = 45m), then add single minutes.',
+      },
+      adaptiveExamples: {
+        set_time: 'Worked example: 3:45 = 3 hours and 45 minutes. The hour hand moves past 3 toward 4, and the minute hand points to 9.',
+      },
+      items: [
+        { id: 'clk-1', skill: 'set_time', task: 'set', word: 'Show 3:45', prompt: 'Show 3:45 on the analog clock.', startMin: 720, targetMin: 945, useAmPm: false, target: '3:45', hint: 'Add 3 hours (+60m three times) and 45 minutes (+15m three times).', workedExample: '12:00 + 3 hours = 3:00, then +45 minutes = 3:45 (minute hand on 9).' },
+        { id: 'clk-2', skill: 'set_time', task: 'set', word: 'Show 7:20', prompt: 'Show 7:20 on the analog clock.', startMin: 720, targetMin: 1160, useAmPm: false, target: '7:20', hint: '20 minutes puts the minute hand on 4 (4 x 5 = 20).', workedExample: 'Move the hour hand past 7 and hop +15m then +5m to reach 7:20.' },
+        { id: 'clk-3', skill: 'set_time', task: 'set', word: 'Show 10:05', prompt: 'Show 10:05 on the analog clock.', startMin: 720, targetMin: 605, useAmPm: false, target: '10:05', hint: '05 minutes puts the minute hand on 1.', workedExample: 'Subtract 2 hours from 12:00 to get 10:00, then add +5m for 10:05.' },
+        { id: 'clk-4', skill: 'set_time', task: 'set', word: 'Show 4:37', prompt: 'Show 4:37 on the analog clock.', startMin: 720, targetMin: 997, useAmPm: false, target: '4:37', hint: 'Reach 4:35 (minute hand on 7), then add +1m twice.', workedExample: '4:30 + 5m = 4:35, then +1m + 1m = 4:37.' },
+      ],
+      stretchItems: [
+        { id: 'clk-st1', task: 'set', word: 'Show 11:52', prompt: 'Stretch Challenge: Show 11:52 on the analog clock.', startMin: 720, targetMin: 712, useAmPm: false, target: '11:52' },
+      ],
+    },
+    {
+      id: 'clk_elapsed_time_g3',
+      activity: 'manip_clock',
+      gradeBand: 'Grades 3-4',
+      name: 'Elapsed Time & AM/PM Rollover',
+      title: 'Elapsed Time Clock Lab',
+      summary: 'Hop forward and backward across hours, quarter-hours, and noon AM/PM transitions.',
+      adaptiveHints: {
+        elapsed_time: 'Break elapsed time into friendly hops (+60m, +15m, +5m, +1m) and watch AM switch to PM when crossing 12:00.',
+      },
+      adaptiveExamples: {
+        elapsed_time: 'Worked example: 2:15 PM + 45 minutes -> +15m is 2:30 PM, +15m is 2:45 PM, +15m is 3:00 PM.',
+      },
+      items: [
+        { id: 'el-1', skill: 'elapsed_time', task: 'elapsed', word: '2:15 PM + 45m', prompt: 'Start at 2:15 PM. Add 45 minutes. What time is it?', startMin: 855, targetMin: 900, useAmPm: true, target: '3:00 PM', hint: '15 minutes + 45 minutes = 60 minutes (1 full hour).', workedExample: '2:15 PM + 15m = 2:30 PM; +15m = 2:45 PM; +15m = 3:00 PM.' },
+        { id: 'el-2', skill: 'elapsed_time', task: 'elapsed', word: '11:30 AM + 45m', prompt: 'Start at 11:30 AM. Add 45 minutes. What time is it?', startMin: 690, targetMin: 735, useAmPm: true, target: '12:15 PM', hint: 'Add 30 minutes to reach 12:00 PM (noon), then 15 minutes more.', workedExample: '11:30 AM + 30m = 12:00 PM (rolls to PM), then +15m = 12:15 PM.' },
+        { id: 'el-3', skill: 'elapsed_time', task: 'elapsed', word: '4:10 PM - 25m', prompt: 'Start at 4:10 PM. Subtract 25 minutes. What time was it?', startMin: 970, targetMin: 945, useAmPm: true, target: '3:45 PM', hint: 'Go back 10 minutes to 4:00 PM, then back 15 more minutes.', workedExample: '4:10 PM - 5m - 5m = 4:00 PM; 4:00 PM - 15m = 3:45 PM.' },
+        { id: 'el-4', skill: 'elapsed_time', task: 'elapsed', word: '9:40 AM + 1h 35m', prompt: 'Start at 9:40 AM. Add 1 hour and 35 minutes. What time is it?', startMin: 580, targetMin: 675, useAmPm: true, target: '11:15 AM', hint: 'Add +60m to reach 10:40 AM, then +20m to 11:00 AM, then +15m.', workedExample: '9:40 AM + 60m = 10:40 AM; +15m = 10:55 AM; +5m = 11:00 AM; +15m = 11:15 AM.' },
+      ],
+      stretchItems: [
+        { id: 'el-st1', task: 'elapsed', word: '11:20 PM + 55m', prompt: 'Stretch Challenge: Start at 11:20 PM. Add 55 minutes. What time is it?', startMin: 1400, targetMin: 15, useAmPm: true, target: '12:15 AM' },
+      ],
+    },
+    {
+      id: 'am_arrays_partial_g4',
+      activity: 'manip_area_model',
+      gradeBand: 'Grades 3-4',
+      name: 'Multiplication Arrays & Partial Products',
+      title: 'Area Model & Array Practice',
+      summary: 'Build basic rectangular arrays (like 4 x 6) and split 2-digit x 1-digit area models (like 14 x 6) into Tens and Ones.',
+      adaptiveHints: {
+        array_model: 'Use the rows and columns controls or tap a grid square to shade a matching rectangle.',
+        partial_products: 'Break the 2-digit number into Tens + Ones, multiply each box, then add both partial products.',
+      },
+      adaptiveExamples: {
+        array_model: 'Worked example: 4 x 6 = 4 rows with 6 squares in each row = 24 squares.',
+        partial_products: 'Worked example: 14 x 6 = (10 x 6) + (4 x 6) = 60 + 24 = 84.',
+      },
+      items: [
+        { id: 'am-1', skill: 'array_model', task: 'array', word: '4 x 6', prompt: 'Build a 4 \u00d7 6 rectangular array to model 4 \u00d7 6.', targetRows: 4, targetCols: 6, maxRows: 8, maxCols: 8, target: '4x6=24', hint: 'Shade 4 rows with 6 columns in each row (24 total squares).', workedExample: '4 rows of 6 squares: 6 + 6 + 6 + 6 = 24.' },
+        { id: 'am-2', skill: 'array_model', task: 'array', word: '3 x 7', prompt: 'Build a 3 \u00d7 7 rectangular array to model 3 \u00d7 7.', targetRows: 3, targetCols: 7, maxRows: 8, maxCols: 8, target: '3x7=21', hint: 'Shade 3 rows across 7 columns.', workedExample: '3 rows of 7 squares: 7 + 7 + 7 = 21.' },
+        { id: 'am-3', skill: 'partial_products', task: 'partial', word: '14 x 6', prompt: 'Split 14 \u00d7 6 into Tens (10 \u00d7 6) and Ones (4 \u00d7 6), then enter each partial product and the combined total.', factorA: 14, factorB: 6, target: '60+24=84', hint: '10 x 6 = 60 and 4 x 6 = 24. Now add 60 + 24.', workedExample: 'Tens: 10 x 6 = 60. Ones: 4 x 6 = 24. Total: 60 + 24 = 84.' },
+        { id: 'am-4', skill: 'partial_products', task: 'partial', word: '23 x 4', prompt: 'Split 23 \u00d7 4 into Tens (20 \u00d7 4) and Ones (3 \u00d7 4), then enter each partial product and the combined total.', factorA: 23, factorB: 4, target: '80+12=92', hint: '20 x 4 = 80 and 3 x 4 = 12. Add 80 + 12.', workedExample: 'Tens: 20 x 4 = 80. Ones: 3 x 4 = 12. Total: 80 + 12 = 92.' },
+      ],
+      stretchItems: [
+        { id: 'am-st1', task: 'partial', word: '36 x 5', prompt: 'Stretch Challenge: Split 36 \u00d7 5 into Tens and Ones partial products.', factorA: 36, factorB: 5, target: '150+30=180' },
+      ],
+    },
+    {
+      id: 'am_partial_products_g4',
+      activity: 'manip_area_model',
+      gradeBand: 'Grades 4-5',
+      name: '2-Digit x 1-Digit Partial Products',
+      title: 'Partial-Products Area Model',
+      summary: 'Multiply 2-digit by 1-digit numbers using Tens + Ones area boxes and combined sums.',
+      adaptiveHints: {
+        partial_products: 'Multiply the Tens part first (ends in 0), multiply the Ones part next, then add both products.',
+      },
+      adaptiveExamples: {
+        partial_products: 'Worked example: 16 x 5 = (10 x 5) + (6 x 5) = 50 + 30 = 80.',
+      },
+      items: [
+        { id: 'pp-1', skill: 'partial_products', task: 'partial', word: '16 x 5', prompt: 'Use the Tens and Ones area boxes to solve 16 \u00d7 5.', factorA: 16, factorB: 5, target: '50+30=80', hint: '10 x 5 = 50 and 6 x 5 = 30.', workedExample: '50 + 30 = 80.' },
+        { id: 'pp-2', skill: 'partial_products', task: 'partial', word: '24 x 3', prompt: 'Use the Tens and Ones area boxes to solve 24 \u00d7 3.', factorA: 24, factorB: 3, target: '60+12=72', hint: '20 x 3 = 60 and 4 x 3 = 12.', workedExample: '60 + 12 = 72.' },
+        { id: 'pp-3', skill: 'partial_products', task: 'partial', word: '37 x 4', prompt: 'Use the Tens and Ones area boxes to solve 37 \u00d7 4.', factorA: 37, factorB: 4, target: '120+28=148', hint: '30 x 4 = 120 and 7 x 4 = 28.', workedExample: '120 + 28 = 148.' },
+        { id: 'pp-4', skill: 'partial_products', task: 'partial', word: '48 x 6', prompt: 'Use the Tens and Ones area boxes to solve 48 \u00d7 6.', factorA: 48, factorB: 6, target: '240+48=288', hint: '40 x 6 = 240 and 8 x 6 = 48.', workedExample: '240 + 48 = 288.' },
+      ],
+      stretchItems: [
+        { id: 'pp-st1', task: 'partial', word: '54 x 7', prompt: 'Stretch Challenge: Split 54 \u00d7 7 into Tens and Ones partial products.', factorA: 54, factorB: 7, target: '350+28=378' },
+      ],
+    },
   ];
 
   // ---------------------------------------------------------------------------
@@ -1711,9 +2645,10 @@
           ? ('start=' + (it.start.hundreds || 0) + ',' + (it.start.tens || 0) + ',' + (it.start.ones || 0))
           : '';
         var cols = [String(tv), it.prompt || ('Build ' + tv + ' with base-ten blocks.')];
-        if (it.match === 'exact' || st || it.hint) cols.push(it.match === 'exact' ? 'exact' : 'value');
+        if (it.match === 'exact' || st || it.hint || it.workedExample) cols.push(it.match === 'exact' ? 'exact' : 'value');
         if (st || it.hint) cols.push(st);
         if (it.hint) cols.push(it.hint);
+        if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
         return cols.join(' | ');
       }).join('\n');
     }
@@ -1754,6 +2689,40 @@
         return cols.join(' | ');
       }).join('\n');
     }
+    if (activity === 'manip_clock') {
+      var fmtClockTok = function (m, withPeriod) {
+        var n = ((Math.round(Number(m) || 0) % 1440) + 1440) % 1440;
+        var h24 = Math.floor(n / 60);
+        var h12 = h24 % 12 || 12;
+        var mn = n % 60;
+        return h12 + ':' + (mn < 10 ? '0' + mn : String(mn)) + (withPeriod ? (' ' + (h24 < 12 ? 'AM' : 'PM')) : '');
+      };
+      return list.map(function (it) {
+        var isEl = it.task === 'elapsed';
+        var ap = it.useAmPm === true || (isEl && it.useAmPm !== false);
+        var startStr = fmtClockTok(it.startMin != null ? it.startMin : 720, ap);
+        var tgtStr = it.targetMin != null ? fmtClockTok(it.targetMin, ap) : String(it.target || startStr);
+        var cols = isEl
+          ? ['elapsed', startStr, tgtStr, it.prompt || ('Start at ' + startStr + ' and move to ' + tgtStr + '.')]
+          : ['set', tgtStr, it.prompt || ('Show ' + tgtStr + ' on the analog clock.')];
+        if (!isEl && it.startMin != null && it.startMin !== 720) cols.push('start=' + startStr);
+        if (it.hint) cols.push(it.hint);
+        if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
+        return cols.join(' | ');
+      }).join('\n');
+    }
+    if (activity === 'manip_area_model') {
+      return list.map(function (it) {
+        var isPart = it.task === 'partial';
+        var dims = isPart
+          ? ((it.factorA || 14) + 'x' + (it.factorB || 6))
+          : ((it.targetRows || 4) + 'x' + (it.targetCols || 6));
+        var cols = [isPart ? 'partial' : 'array', dims, it.prompt || (isPart ? ('Use the Tens and Ones area boxes to solve ' + dims + '.') : ('Build a ' + dims + ' multiplication array.'))];
+        if (it.hint) cols.push(it.hint);
+        if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
+        return cols.join(' | ');
+      }).join('\n');
+    }
     return '';
   }
 
@@ -1769,15 +2738,23 @@
     lines.forEach(function (line, i) {
       var parts = line.split('|').map(function (p) { return p.trim(); });
       if (activity === 'manip_base_ten') {
-        var tv = Math.floor(Number(parts[0]));
+        var workedEx = '';
+        var bParts = [];
+        parts.forEach(function (seg) {
+          var exM = /^example\s*=\s*(.+)$/i.exec(seg || '');
+          if (exM && exM[1].trim()) workedEx = exM[1].trim();
+          else bParts.push(seg);
+        });
+        var tv = Math.floor(Number(bParts[0]));
         if (!isFinite(tv) || tv < 0 || tv > 999) return;
-        var prompt = parts[1] || ('Build ' + tv + ' with base-ten blocks.');
-        var match = /^exact$/i.test(parts[2] || '') ? 'exact' : 'value';
+        var prompt = bParts[1] || ('Build ' + tv + ' with base-ten blocks.');
+        var match = /^exact$/i.test(bParts[2] || '') ? 'exact' : 'value';
         var item = { id: 'b10-' + (i + 1), skill: match === 'exact' ? 'regroup' : 'place_value', word: String(tv), prompt: prompt, targetValue: tv, target: String(tv), match: match };
-        var sm = /^start=(\d+),(\d+),(\d+)$/i.exec(parts[3] || '');
+        var sm = /^start=(\d+),(\d+),(\d+)$/i.exec(bParts[3] || '');
         if (sm) item.start = { hundreds: Number(sm[1]), tens: Number(sm[2]), ones: Number(sm[3]) };
-        if (parts[4]) item.hint = parts[4];
-        else if (parts[3] && !sm) item.hint = parts[3];
+        if (bParts[4]) item.hint = bParts[4];
+        else if (bParts[3] && !sm) item.hint = bParts[3];
+        if (workedEx) item.workedExample = workedEx;
         out.push(item);
       } else if (activity === 'manip_fraction_bars') {
         var kind = String(parts[0] || '').toLowerCase();
@@ -1900,6 +2877,116 @@
         };
         if (parts[2]) bItem.hint = parts[2];
         out.push(bItem);
+      } else if (activity === 'manip_clock') {
+        var clkEx = '';
+        var clkStartOpt = '';
+        var cParts = [];
+        parts.forEach(function (seg) {
+          var exM = /^example\s*=\s*(.+)$/i.exec(seg || '');
+          var stM = /^start\s*=\s*(.+)$/i.exec(seg || '');
+          if (exM && exM[1].trim()) clkEx = exM[1].trim();
+          else if (stM && stM[1].trim()) clkStartOpt = stM[1].trim();
+          else cParts.push(seg);
+        });
+        var parseClkTok = function (tok) {
+          var m = /^(\d{1,2})\s*:\s*(\d{2})(?:\s*(AM|PM))?$/i.exec(String(tok || '').trim());
+          if (!m) return null;
+          var h = Math.floor(Number(m[1])), mn = Math.floor(Number(m[2]));
+          if (mn < 0 || mn > 59 || h < 1 || h > 12) return null;
+          var ap = m[3] ? m[3].toUpperCase() : '';
+          var h24 = ap ? ((h % 12) + (ap === 'PM' ? 12 : 0)) : ((h % 12) + 12);
+          return { min: (h24 * 60 + mn) % 1440, hasAmPm: !!ap, label: h + ':' + (mn < 10 ? '0' + mn : String(mn)) + (ap ? (' ' + ap) : '') };
+        };
+        var kind = String(cParts[0] || '').toLowerCase();
+        if (kind === 'elapsed') {
+          var stP = parseClkTok(cParts[1]);
+          var tgP = parseClkTok(cParts[2]);
+          if (!stP || !tgP) return;
+          var useAp = stP.hasAmPm || tgP.hasAmPm;
+          var elItem = {
+            id: 'clk-' + (i + 1),
+            skill: 'elapsed_time',
+            task: 'elapsed',
+            word: stP.label + ' -> ' + tgP.label,
+            prompt: cParts[3] || ('Start at ' + stP.label + ' and find the new time.'),
+            startMin: stP.min,
+            targetMin: tgP.min,
+            useAmPm: useAp,
+            target: tgP.label,
+          };
+          if (cParts[4]) elItem.hint = cParts[4];
+          if (clkEx) elItem.workedExample = clkEx;
+          out.push(elItem);
+        } else {
+          var tTok = parseClkTok(kind === 'set' ? cParts[1] : cParts[0]);
+          if (!tTok) return;
+          var sTok = clkStartOpt ? parseClkTok(clkStartOpt) : null;
+          var pIdx = kind === 'set' ? 2 : 1;
+          var setItem = {
+            id: 'clk-' + (i + 1),
+            skill: 'set_time',
+            task: 'set',
+            word: 'Show ' + tTok.label,
+            prompt: cParts[pIdx] || ('Show ' + tTok.label + ' on the analog clock.'),
+            startMin: sTok ? sTok.min : 720,
+            targetMin: tTok.min,
+            useAmPm: tTok.hasAmPm,
+            target: tTok.label,
+          };
+          if (cParts[pIdx + 1]) setItem.hint = cParts[pIdx + 1];
+          if (clkEx) setItem.workedExample = clkEx;
+          out.push(setItem);
+        }
+      } else if (activity === 'manip_area_model') {
+        var amEx = '';
+        var aParts = [];
+        parts.forEach(function (seg) {
+          var exM = /^example\s*=\s*(.+)$/i.exec(seg || '');
+          if (exM && exM[1].trim()) amEx = exM[1].trim();
+          else aParts.push(seg);
+        });
+        var aKind = String(aParts[0] || '').toLowerCase();
+        var dimStr = (aKind === 'array' || aKind === 'partial') ? (aParts[1] || '') : (aParts[0] || '');
+        var dm = /^(\d+)\s*[x\u00d7*]\s*(\d+)$/i.exec(dimStr);
+        if (!dm) return;
+        var d1 = Math.floor(Number(dm[1])), d2 = Math.floor(Number(dm[2]));
+        var isPart = aKind === 'partial' || (aKind !== 'array' && d1 >= 11 && d2 >= 2 && d2 <= 9);
+        var pAt = (aKind === 'array' || aKind === 'partial') ? 2 : 1;
+        if (isPart) {
+          if (d1 < 11 || d1 > 99 || d2 < 2 || d2 > 9) return;
+          var tp = Math.floor(d1 / 10) * 10;
+          var op = d1 % 10;
+          var pItem = {
+            id: 'am-' + (i + 1),
+            skill: 'partial_products',
+            task: 'partial',
+            word: d1 + ' x ' + d2,
+            prompt: aParts[pAt] || ('Split ' + d1 + ' \u00d7 ' + d2 + ' into Tens (' + tp + ' \u00d7 ' + d2 + ') and Ones (' + op + ' \u00d7 ' + d2 + '), then enter each partial product and the combined total.'),
+            factorA: d1,
+            factorB: d2,
+            target: (tp * d2) + '+' + (op * d2) + '=' + (d1 * d2),
+          };
+          if (aParts[pAt + 1]) pItem.hint = aParts[pAt + 1];
+          if (amEx) pItem.workedExample = amEx;
+          out.push(pItem);
+        } else {
+          if (d1 < 1 || d1 > 10 || d2 < 1 || d2 > 10) return;
+          var aItem = {
+            id: 'am-' + (i + 1),
+            skill: 'array_model',
+            task: 'array',
+            word: d1 + ' x ' + d2,
+            prompt: aParts[pAt] || ('Build a ' + d1 + ' \u00d7 ' + d2 + ' rectangular array to model ' + d1 + ' \u00d7 ' + d2 + '.'),
+            targetRows: d1,
+            targetCols: d2,
+            maxRows: Math.max(8, Math.min(10, d1 + 2)),
+            maxCols: Math.max(8, Math.min(10, d2 + 2)),
+            target: d1 + 'x' + d2 + '=' + (d1 * d2),
+          };
+          if (aParts[pAt + 1]) aItem.hint = aParts[pAt + 1];
+          if (amEx) aItem.workedExample = amEx;
+          out.push(aItem);
+        }
       }
     });
     return out;
@@ -2007,6 +3094,12 @@
         scoringVersion: 1,
         formVersion: 1,
       };
+      if (cfg.allowReadAloudInCheck === true) {
+        lesson.check.readAloudAccommodation = true;
+        lesson.readAloud = true;
+      } else if (cfg.allowReadAloudInCheck === false) {
+        lesson.readAloud = false;
+      }
     } else if (adaptiveOn) {
       lesson.adaptiveScaffold = typeof cfg.adaptiveScaffold === 'object'
         ? clone(cfg.adaptiveScaffold)
@@ -2035,6 +3128,18 @@
     var loader = resolveLoader(opts.loader);
     var lesson = opts.lesson && Array.isArray(opts.lesson.blocks) ? clone(opts.lesson) : lessonFromManipulatives(opts);
     var isProbe = lesson.mode === 'probe';
+    if (isProbe) {
+      if (opts.allowReadAloudInCheck === true) {
+        lesson.check = Object.assign({}, lesson.check || {}, { readAloudAccommodation: true });
+        lesson.readAloud = true;
+      } else if (opts.allowReadAloudInCheck === false) {
+        if (lesson.check) delete lesson.check.readAloudAccommodation;
+        lesson.readAloud = false;
+      }
+    }
+    var readAloudOn = !isProbe
+      ? true
+      : (opts.allowReadAloudInCheck === true || (opts.allowReadAloudInCheck !== false && lesson.readAloud !== false));
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
     var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
@@ -2044,6 +3149,7 @@
       extraAdapters: isProbe ? undefined : ADAPTERS,
       adapters: isProbe ? ADAPTERS : undefined,
       core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
+      readAloud: readAloudOn,
       extraCss: EXTRA_CSS,
       labels: opts.labels,
       teacherCode: opts.teacherCode,
@@ -2056,7 +3162,7 @@
       stationBilingual: opts.stationBilingual || root.AlloPacketStationBilingual,
     };
 
-    var baseHtml = withSpeechManifest(loader.buildHtml(lesson, buildOpts));
+    var baseHtml = loader.buildHtml(lesson, buildOpts);
     var cleanLearner = codeName(opts.learner || '');
     var html = cleanLearner ? withCodeName(baseHtml, cleanLearner) : baseHtml;
     var activity = lesson.blocks[0] ? lesson.blocks[0].activity : 'manip_base_ten';

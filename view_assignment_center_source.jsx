@@ -19,12 +19,33 @@ function assignmentCenterText(t, key, fallback, params) {
   return fallback;
 }
 
+const ASSIGNMENT_CENTER_A11Y_CSS_ID = 'allo-assignment-center-a11y-css';
+function _ensureAssignmentCenterA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(ASSIGNMENT_CENTER_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = ASSIGNMENT_CENTER_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-assignment-center="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-assignment-center="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-assignment-center="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-assignment-center="true"], [data-assignment-center="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function useFocusTrap(dialogRef, isOpen, onEscape) {
   const onEscapeRef = React.useRef(onEscape);
   onEscapeRef.current = onEscape;
 
   React.useEffect(() => {
     if (!isOpen) return undefined;
+    _ensureAssignmentCenterA11yCss();
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
 
@@ -87,7 +108,7 @@ function useFocusTrap(dialogRef, isOpen, onEscape) {
     }, 0);
     const onKeyDown = event => {
       if (!dialog.isConnected) return;
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!isTopTrap()) return;
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -289,6 +310,7 @@ function AssignmentCenterModal({
 
   return (
     <div
+      data-assignment-center="true"
       className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/80 p-4 no-print"
       role="presentation"
       onPointerDown={event => { backdropPressRef.current = event.target === event.currentTarget; }}
@@ -766,7 +788,7 @@ function AssignmentCenterModal({
                 onChange={event => setRowQuery(event.target.value)}
                 onKeyDown={event => {
                   if (event.key === 'Escape' && rowQuery) {
-                    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+                    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                     event.preventDefault();
                     event.stopPropagation();
                     setRowQuery('');

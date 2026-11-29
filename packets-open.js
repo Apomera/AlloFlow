@@ -24,14 +24,24 @@
 
   var KEY_PREFIX = 'alloflow-take-home:';
   var OWNERS = 'alloflow-packets-open:owners';
+  var PROGRESS_KEY = 'alloflow-packets-progress/1';
+  var PROGRESS_OPT_KEY = 'alloflow-packets-progress:on';
+  var SHELF_DB = 'alloflow-packets-shelf';
+  var SHELF_STORE = 'files';
+  var MAX_SHELF_BYTES = 25 * 1024 * 1024;
+  var MAX_PROGRESS_FILE = 512 * 1024;
+  var MAX_PROGRESS_RECORDS = 1000;
   var STORE_KIND = 'alloflow-packet-store';
   var SAVE_KIND = 'alloflow-packet-save';
+  var PROGRESS_KIND = 'alloflow-packet-progress';
   var MAX_VALUE = 512 * 1024;          // characters in one kept place
   var MAX_KEYS = 12;                   // places one opened file may keep (one for each code name)
   var MAX_SAVE = 20 * 1024 * 1024;     // characters in one results file
   var SAVE_TYPES = { csv: 'text/csv;charset=utf-8', json: 'application/json' };
   var MAKERS = {
     words: { href: 'packets-make.html', name: 'Make Word Sounds practice', reopens: true },
+    sound_check: { href: 'packets-sound-check.html', name: 'Adaptive Sound Skills Check', reopens: true },
+    word_reading_cat: { href: 'packets-cat.html', name: 'Adaptive Word Reading Check', reopens: true },
     vocab: { href: 'packets-vocab.html', name: 'Make vocabulary practice', reopens: true },
     symbol: { href: 'packets-symbol-runner.html', name: 'Make Symbol Runner practice', reopens: true },
     math: { href: 'packets-math-practice.html', name: 'Make math fact practice', reopens: true },
@@ -112,13 +122,390 @@
   }
   function forgetAll() {
     var s = storage();
-    if (!s) return false;
+    var removedAny = false;
+    if (s) {
+      try {
+        var keys = [];
+        for (var i = 0; i < s.length; i++) {
+          var key = s.key(i);
+          if (key && (key.indexOf(KEY_PREFIX) === 0 || key === OWNERS || key === PROGRESS_KEY || key === PROGRESS_OPT_KEY)) keys.push(key);
+        }
+        keys.forEach(function (key) { s.removeItem(key); removedAny = true; });
+      } catch (_) {}
+    }
+    clearShelf().then(function () { drawShelf(); }, function () {});
+    drawProgress();
+    return removedAny || !!s;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Optional device shelf (IndexedDB: alloflow-packets-shelf, off by default)
+  // ---------------------------------------------------------------------------
+  function sizeText(bytes) {
+    var n = Number(bytes) || 0;
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+  function openShelfDb() {
+    return new Promise(function (resolve, reject) {
+      var idb = null;
+      try { idb = window.indexedDB; } catch (_) { idb = null; }
+      if (!idb) { reject(new Error('no idb')); return; }
+      var req;
+      try { req = idb.open(SHELF_DB, 1); } catch (err) { reject(err); return; }
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains(SHELF_STORE)) req.result.createObjectStore(SHELF_STORE, { keyPath: 'fingerprint' });
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('open failed')); };
+    });
+  }
+  function shelfTx(mode, work) {
+    return openShelfDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var ans, tx;
+        try {
+          tx = db.transaction(SHELF_STORE, mode);
+          var req = work(tx.objectStore(SHELF_STORE));
+          if (req) req.onsuccess = function () { ans = req.result; };
+        } catch (err) { db.close(); reject(err); return; }
+        tx.oncomplete = function () { db.close(); resolve(ans); };
+        tx.onerror = tx.onabort = function () { db.close(); reject(tx.error || new Error('tx failed')); };
+      });
+    });
+  }
+  function listShelf() {
+    return shelfTx('readonly', function (store) {
+      return typeof store.getAll === 'function' ? store.getAll() : null;
+    }).then(function (rows) {
+      return Array.isArray(rows) ? rows.filter(function (r) { return isObject(r) && typeof r.fingerprint === 'string' && r.bytes; }) : [];
+    }, function () { return []; });
+  }
+  function putShelf(item) {
+    return listShelf().then(function (rows) {
+      var total = 0;
+      rows.forEach(function (r) { if (r.fingerprint !== item.fingerprint) total += Number(r.size) || 0; });
+      if (total + item.size > MAX_SHELF_BYTES) {
+        return Promise.reject(new Error('Files on this device are capped at 25 MB. Remove a file first.'));
+      }
+      return shelfTx('readwrite', function (store) { store.put(item); return null; });
+    });
+  }
+  function removeShelf(fingerprint) {
+    return shelfTx('readwrite', function (store) { store.delete(fingerprint); return null; });
+  }
+  function clearShelf() {
+    return shelfTx('readwrite', function (store) {
+      if (typeof store.clear === 'function') store.clear();
+      return null;
+    });
+  }
+  var shelfCache = [];
+  function syncKeepButton() {
+    var btn = $('keep-on-device');
+    if (!btn) return;
+    var onShelf = !!(current && current.fingerprint && shelfCache.some(function (r) { return r.fingerprint === current.fingerprint; }));
+    btn.setAttribute('aria-pressed', onShelf ? 'true' : 'false');
+    btn.textContent = onShelf ? 'Remove from this device' : 'Keep this file on this device';
+  }
+  function drawShelf() {
+    var sec = $('shelf-section'), list = $('shelf-list'), meta = $('shelf-meta');
+    if (!sec || !list) return Promise.resolve();
+    return listShelf().then(function (rows) {
+      shelfCache = rows;
+      syncKeepButton();
+      list.textContent = '';
+      if (!rows.length) {
+        sec.hidden = true;
+        return;
+      }
+      sec.hidden = false;
+      var total = 0;
+      rows.forEach(function (r) { total += Number(r.size) || 0; });
+      if (meta) meta.textContent = count(rows.length, 'file', 'files') + ' kept in this browser (' + sizeText(total) + ' of 25 MB limit).';
+      rows.forEach(function (row) {
+        var li = doc.createElement('li');
+        li.className = 'shelf-row';
+        li.setAttribute('data-shelf-fp', row.fingerprint);
+        var info = doc.createElement('div');
+        info.className = 'shelf-info';
+        var titleEl = doc.createElement('strong');
+        titleEl.textContent = String(row.title || row.name || 'Practice file');
+        var sub = doc.createElement('span');
+        sub.className = 'hint';
+        sub.textContent = sizeText(row.size);
+        info.appendChild(titleEl);
+        info.appendChild(sub);
+        var act = doc.createElement('div');
+        act.className = 'shelf-actions';
+        var openBtn = doc.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'btn btn-small';
+        openBtn.textContent = 'Open';
+        openBtn.setAttribute('aria-label', 'Open ' + String(row.title || row.name || 'file'));
+        openBtn.addEventListener('click', function () {
+          choose({ name: row.name, size: row.size, arrayBuffer: function () { return Promise.resolve(row.bytes); } });
+        });
+        var rmBtn = doc.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn btn-text btn-small';
+        rmBtn.textContent = 'Remove';
+        rmBtn.setAttribute('aria-label', 'Remove ' + String(row.title || row.name || 'file') + ' from this device');
+        rmBtn.addEventListener('click', function () {
+          removeShelf(row.fingerprint).then(function () {
+            setText('shelf-said', 'Removed from this device.');
+            drawShelf();
+            syncForget();
+          }, function () {});
+        });
+        act.appendChild(openBtn);
+        act.appendChild(rmBtn);
+        li.appendChild(info);
+        li.appendChild(act);
+        list.appendChild(li);
+      });
+      syncForget();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Opt-in local-only progress (never sent; exact 8 allowlisted keys per record)
+  // ---------------------------------------------------------------------------
+  function progressOptIn() {
+    var s = storage();
+    try { return !!(s && s.getItem(PROGRESS_OPT_KEY) === '1'); } catch (_) { return false; }
+  }
+  function setProgressOptIn(on) {
+    var s = storage();
+    if (!s) return;
+    try { if (on) s.setItem(PROGRESS_OPT_KEY, '1'); else s.removeItem(PROGRESS_OPT_KEY); } catch (_) {}
+  }
+  function cleanProgressRecord(raw) {
+    if (!isObject(raw)) return null;
+    var codeName = typeof raw.codeName === 'string' ? raw.codeName.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    var title = typeof raw.title === 'string' ? raw.title.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    var fp = typeof raw.fingerprint === 'string' && /^[a-f0-9]{8,64}$/i.test(raw.fingerprint.trim()) ? raw.fingerprint.trim().slice(0, 16).toLowerCase() : '';
+    var date = typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date.trim()) ? raw.date.trim() : '';
+    if (!title || !fp || !date) return null;
+    var acts = Array.isArray(raw.activities)
+      ? raw.activities.map(function (a) { return String(a || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40); }).filter(Boolean).slice(0, 12)
+      : [];
+    var given = Math.max(0, Math.min(500, Math.floor(Number(raw.given) || 0)));
+    var correct = Math.max(0, Math.min(given, Math.floor(Number(raw.correct) || 0)));
+    var firstTry = Math.max(0, Math.min(correct, Math.floor(Number(raw.firstTry) || 0)));
+    return {
+      codeName: codeName || 'No code name',
+      title: title,
+      fingerprint: fp,
+      activities: acts,
+      given: given,
+      correct: correct,
+      firstTry: firstTry,
+      date: date,
+    };
+  }
+  function recordKey(r) {
+    return [r.codeName.toLowerCase(), r.fingerprint, r.date, r.given, r.correct, r.firstTry, r.activities.join(',')].join('|');
+  }
+  function readProgress() {
+    var s = storage();
+    if (!s) return [];
     try {
-      var keys = [];
-      for (var i = 0; i < s.length; i++) { var key = s.key(i); if (key && (key.indexOf(KEY_PREFIX) === 0 || key === OWNERS)) keys.push(key); }
-      keys.forEach(function (key) { s.removeItem(key); });
-      return true;
-    } catch (_) { return false; }
+      var raw = JSON.parse(s.getItem(PROGRESS_KEY) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      if (!Array.isArray(raw)) return [];
+      return raw.map(cleanProgressRecord).filter(Boolean).slice(0, MAX_PROGRESS_RECORDS);
+    } catch (_) { return []; }
+  }
+  function writeProgress(records) {
+    var s = storage();
+    if (!s) return;
+    try {
+      var clean = (Array.isArray(records) ? records : []).map(cleanProgressRecord).filter(Boolean).slice(0, MAX_PROGRESS_RECORDS);
+      if (clean.length) s.setItem(PROGRESS_KEY, JSON.stringify(clean));
+      else s.removeItem(PROGRESS_KEY);
+    } catch (_) {}
+  }
+  function mergeProgress(incoming) {
+    var cur = readProgress();
+    var seen = Object.create(null);
+    cur.forEach(function (r) { seen[recordKey(r)] = true; });
+    var added = 0;
+    incoming.forEach(function (raw) {
+      var rec = cleanProgressRecord(raw);
+      if (!rec) return;
+      var k = recordKey(rec);
+      if (seen[k]) return;
+      seen[k] = true;
+      cur.push(rec);
+      added++;
+    });
+    writeProgress(cur);
+    return { added: added, total: cur.length };
+  }
+  function forgetCodeName(name) {
+    var target = String(name || '').trim().toLowerCase();
+    var next = readProgress().filter(function (r) { return r.codeName.toLowerCase() !== target; });
+    writeProgress(next);
+    var s = storage();
+    if (s && target && target !== 'no code name') {
+      var map = owners();
+      var toDrop = [];
+      try {
+        for (var i = 0; i < s.length; i++) {
+          var key = s.key(i);
+          if (!key || key.indexOf(KEY_PREFIX) !== 0) continue;
+          var val = s.getItem(key);
+          var parsed = null;
+          try { parsed = JSON.parse(val || ''); } catch (_) { parsed = null; }
+          if ((parsed && typeof parsed.name === 'string' && parsed.name.trim().toLowerCase() === target) || key.toLowerCase().slice(-(target.length + 1)) === ':' + target) {
+            toDrop.push(key);
+          }
+        }
+        toDrop.forEach(function (k) { s.removeItem(k); delete map[k]; });
+        keepOwners(map);
+      } catch (_) {}
+    }
+    drawProgress();
+    syncForget();
+    if (current) drawPlace();
+  }
+  function requestStoragePersist() {
+    var noteEl = $('progress-persist-note');
+    if (!noteEl) return;
+    var ios = /iPad|iPhone|iPod/.test(String((navigator && navigator.userAgent) || ''));
+    var warnText = 'This browser may clear your scores. Save a progress file now and then.' + (ios ? ' On iPhone or iPad, add this page to your Home Screen so Safari keeps scores longer.' : '');
+    if (!navigator || !navigator.storage || typeof navigator.storage.persist !== 'function') {
+      noteEl.textContent = warnText;
+      noteEl.hidden = false;
+      return;
+    }
+    Promise.resolve().then(function () { return navigator.storage.persist(); }).then(function (granted) {
+      if (!granted) {
+        noteEl.textContent = warnText;
+        noteEl.hidden = false;
+      } else {
+        noteEl.textContent = 'This browser agreed to keep local data longer. Save a progress file now and then as a backup.';
+        noteEl.hidden = false;
+      }
+    }, function () {
+      noteEl.textContent = warnText;
+      noteEl.hidden = false;
+    });
+  }
+  function drawProgress() {
+    var chk = $('progress-opt-in'), warn = $('progress-warn'), saveBtn = $('save-progress'), host = $('progress-list');
+    var on = progressOptIn();
+    if (chk) chk.checked = on;
+    if (warn) warn.hidden = !on;
+    var records = readProgress();
+    if (saveBtn) saveBtn.hidden = !records.length;
+    if (!host) return;
+    host.textContent = '';
+    if (!records.length) return;
+    var byName = Object.create(null), order = [];
+    records.forEach(function (r) {
+      var k = r.codeName;
+      if (!byName[k]) { byName[k] = []; order.push(k); }
+      byName[k].push(r);
+    });
+    order.forEach(function (name) {
+      var grp = doc.createElement('div');
+      grp.className = 'progress-group';
+      grp.setAttribute('data-progress-group', name);
+      var head = doc.createElement('div');
+      head.className = 'progress-group-head';
+      var h3 = doc.createElement('h3');
+      h3.textContent = name;
+      var fBtn = doc.createElement('button');
+      fBtn.type = 'button';
+      fBtn.className = 'btn btn-text btn-small';
+      fBtn.textContent = 'Forget me';
+      fBtn.setAttribute('aria-label', 'Forget progress and places for ' + name);
+      fBtn.setAttribute('data-forget-me', name);
+      fBtn.addEventListener('click', function () {
+        forgetCodeName(name);
+        setText('progress-said', 'Cleared local scores and saved places for ' + name + '.');
+      });
+      head.appendChild(h3);
+      head.appendChild(fBtn);
+      grp.appendChild(head);
+      var ul = doc.createElement('ul');
+      ul.className = 'progress-rows';
+      byName[name].slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).forEach(function (r) {
+        var li = doc.createElement('li');
+        li.className = 'progress-row';
+        var acts = r.activities.length ? ' (' + r.activities.join(', ') + ')' : '';
+        li.textContent = r.date + ' \u2014 ' + r.title + acts + ': ' + r.firstTry + ' of ' + r.given + ' right the first time (' + r.correct + ' right).';
+        ul.appendChild(li);
+      });
+      grp.appendChild(ul);
+      host.appendChild(grp);
+    });
+  }
+  function recordProgressFromFrame(data) {
+    if (!progressOptIn() || !session || !session.of || !isObject(data.summary)) return;
+    var sum = data.summary;
+    var rec = cleanProgressRecord({
+      codeName: sum.codeName,
+      title: sum.title || session.of.title,
+      fingerprint: String(session.of.fingerprint || '').slice(0, 16),
+      activities: sum.activities,
+      given: sum.given,
+      correct: sum.correct,
+      firstTry: sum.firstTry,
+      date: sum.date || new Date().toISOString().slice(0, 10),
+    });
+    if (!rec) return;
+    mergeProgress([rec]);
+    drawProgress();
+    syncForget();
+  }
+  function saveProgressFile() {
+    var records = readProgress();
+    if (!records.length) return;
+    var payload = {
+      schema: PROGRESS_KEY,
+      exportedDate: new Date().toISOString().slice(0, 10),
+      records: records,
+    };
+    download({ name: 'packets-progress.json', text: JSON.stringify(payload, null, 2), type: 'application/json' });
+    setText('progress-said', 'Saved packets-progress.json with ' + count(records.length, 'record', 'records') + '.');
+  }
+  function loadProgressFile(file) {
+    if (!file) return;
+    if (Number(file.size) > MAX_PROGRESS_FILE) {
+      setText('progress-said', 'That file is larger than 512 KB. Choose a progress file saved from this page.');
+      return;
+    }
+    var reader = typeof file.text === 'function' ? file.text() : readBytes(file).then(function (b) { return new TextDecoder('utf-8').decode(b); });
+    reader.then(function (text) {
+      var parsed = null;
+      try {
+        parsed = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      } catch (_) {
+        setText('progress-said', 'That file is not valid JSON. Choose a progress file saved from this page.');
+        return;
+      }
+      if (!isObject(parsed) || parsed.schema !== PROGRESS_KEY || !Array.isArray(parsed.records)) {
+        setText('progress-said', 'That file is not a Packets progress file.');
+        return;
+      }
+      var valid = [];
+      for (var i = 0; i < parsed.records.length && valid.length < MAX_PROGRESS_RECORDS; i++) {
+        var rec = cleanProgressRecord(parsed.records[i]);
+        if (!rec) {
+          setText('progress-said', 'That progress file contains an unexpected entry and was not loaded.');
+          return;
+        }
+        valid.push(rec);
+      }
+      var merged = mergeProgress(valid);
+      drawProgress();
+      syncForget();
+      setText('progress-said', 'Loaded progress: ' + merged.added + ' new (' + count(merged.total, 'record', 'records') + ' total).');
+    }, function () {
+      setText('progress-said', 'This browser could not read that file.');
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -206,15 +593,26 @@
       ? KEY_PREFIX + lesson.lessonId + ':' + lesson.revision : '';
     var base = named.indexOf(KEY_PREFIX) === 0 && named.length <= 300 ? named
       : (fallbackBase.length <= 300 ? fallbackBase : '');
+    var metaAbout = isObject(parts.about) ? parts.about : null;
+    var rawLangs = (metaAbout && Array.isArray(metaAbout.homeLanguages) && metaAbout.homeLanguages.length)
+      ? metaAbout.homeLanguages
+      : (isObject(lesson.bilingual) && Array.isArray(lesson.bilingual.codes)
+        ? lesson.bilingual.codes
+        : (Array.isArray(lesson.homeLanguages) ? lesson.homeLanguages : []));
     var homeLanguages = [];
-    if (isObject(lesson.bilingual) && Array.isArray(lesson.bilingual.codes)) {
-      lesson.bilingual.codes.forEach(function (code) {
-        var key = String(code || '').trim().toLowerCase();
-        var name = Object.prototype.hasOwnProperty.call(HOME_LANG_NAMES, key) ? HOME_LANG_NAMES[key] : '';
-        if (name && homeLanguages.indexOf(name) < 0) homeLanguages.push(name);
-      });
-    }
-    var stationMode = lesson.stationMode === true;
+    rawLangs.forEach(function (code) {
+      var key = String(code || '').trim().toLowerCase();
+      var name = Object.prototype.hasOwnProperty.call(HOME_LANG_NAMES, key) ? HOME_LANG_NAMES[key] : '';
+      if (name && homeLanguages.indexOf(name) < 0) homeLanguages.push(name);
+    });
+    var stationMode = (metaAbout && metaAbout.stationMode === true) || lesson.stationMode === true || m.stationMode === true;
+    var readAloudAccommodation = (metaAbout && metaAbout.readAloudAccommodation === true)
+      || (isObject(lesson.check) && lesson.check.readAloudAccommodation === true)
+      || (isObject(m.check) && m.check.readAloudAccommodation === true);
+    var discontinueAfter3Errors = (metaAbout && metaAbout.discontinueAfter3Errors === true)
+      || (isObject(lesson.check) && lesson.check.discontinueAfter3Errors === true)
+      || lesson.discontinueAfter3Errors === true
+      || (isObject(lesson.maze) && lesson.maze.discontinueAfter3Errors === true);
     var sealedQr = isObject(m.qr) || (isObject(lesson.qr) && typeof lesson.qr.k === 'string' && lesson.qr.k.length > 0);
     var stageCount = 0;
     if (kind === 'playlist') {
@@ -223,8 +621,8 @@
     }
     var nonScored = kind === 'aac' || kind === 'sel';
     // A read-along has pages to listen to, not questions.
-    if (kind === 'read') return { kind: kind, label: label, check: false, items: 0, pages: all.length, title: title, learner: learner, base: base, homeLanguages: homeLanguages, stationMode: stationMode, sealedQr: sealedQr, stageCount: 0, nonScored: false };
-    return { kind: kind, label: label, check: check, items: items, title: title, learner: learner, base: base, homeLanguages: homeLanguages, stationMode: stationMode, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored };
+    if (kind === 'read') return { kind: kind, label: label, check: false, items: 0, pages: all.length, title: title, learner: learner, base: base, homeLanguages: homeLanguages, stationMode: stationMode, readAloudAccommodation: false, discontinueAfter3Errors: false, sealedQr: sealedQr, stageCount: 0, nonScored: false };
+    return { kind: kind, label: label, check: check, items: items, title: title, learner: learner, base: base, homeLanguages: homeLanguages, stationMode: stationMode, readAloudAccommodation: readAloudAccommodation, discontinueAfter3Errors: discontinueAfter3Errors, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored };
   }
 
   function problem(line, link) {
@@ -333,12 +731,16 @@
     if (about.learner) line.push('Made for ' + about.learner + '.');
     if (about.stageCount) line.push(count(about.stageCount, 'stage', 'stages') + '.');
     if (about.nonScored) line.push('Not scored \u2014 support toolkit.');
+    if (about.readAloudAccommodation) line.push('Check accommodation: Read Aloud.');
+    if (about.discontinueAfter3Errors) line.push('3-error ceiling rule.');
     if (about.homeLanguages && about.homeLanguages.length) line.push('Home languages: ' + about.homeLanguages.join(', ') + '.');
     if (about.stationMode) line.push('Shared device station mode.');
     if (about.sealedQr) line.push('Sealed QR results enabled.');
     setText('found-line', line.join(' '));
     show('found-line', line.length > 0);
     drawPlace();
+    syncKeepButton();
+    setText('shelf-said', '');
     show('older-note', !current.bridged);
     var maker = MAKERS[current.kind];
     show('found-teacher', !!(maker && maker.reopens));
@@ -356,7 +758,9 @@
     var btn = $('forget');
     if (!btn) return;
     var n = keptCount();
-    if (!n) {
+    var p = readProgress().length;
+    var opt = progressOptIn();
+    if (!n && !p && !opt) {
       if (forgetTimer) { window.clearTimeout(forgetTimer); forgetTimer = null; }
       forgetConfirm = false;
       btn.textContent = FORGET_LABEL;
@@ -366,7 +770,7 @@
     }
     btn.disabled = false;
     if (!forgetConfirm) {
-      btn.textContent = 'Forget ' + count(n, 'saved place', 'saved places') + ' on this device';
+      btn.textContent = n ? ('Forget ' + count(n, 'saved place', 'saved places') + ' on this device') : FORGET_LABEL;
       btn.classList.remove('is-confirming');
     }
   }
@@ -606,6 +1010,7 @@
     if (!isObject(data)) return;
     if (data.kind === STORE_KIND) keep(data);
     else if (data.kind === SAVE_KIND) saveFor(data);
+    else if (data.kind === PROGRESS_KIND) recordProgressFromFrame(data);
   });
 
   // ---------------------------------------------------------------------------
@@ -643,6 +1048,56 @@
     $('another').addEventListener('click', function () { $('file').click(); });
     $('start').addEventListener('click', start);
     $('change').addEventListener('click', change);
+    if ($('keep-on-device')) {
+      $('keep-on-device').addEventListener('click', function () {
+        if (!current || !current.fingerprint) return;
+        var exists = shelfCache.some(function (r) { return r.fingerprint === current.fingerprint; });
+        if (exists) {
+          removeShelf(current.fingerprint).then(function () {
+            setText('shelf-said', 'Removed from this device.');
+            drawShelf();
+          }, function () { setText('shelf-said', 'Could not update files on this device.'); });
+        } else {
+          putShelf({
+            fingerprint: current.fingerprint,
+            name: current.name,
+            title: current.title,
+            kind: current.kind,
+            bytes: current.bytes,
+            size: current.bytes ? current.bytes.byteLength : 0,
+            savedAt: Date.now(),
+          }).then(function () {
+            setText('shelf-said', 'Kept on this device in Files on this device.');
+            drawShelf();
+          }, function (err) {
+            setText('shelf-said', (err && err.message) || 'Could not keep this file on this device.');
+          });
+        }
+      });
+    }
+    if ($('progress-opt-in')) {
+      $('progress-opt-in').addEventListener('change', function () {
+        setProgressOptIn(this.checked);
+        drawProgress();
+        syncForget();
+        if (this.checked) {
+          requestStoragePersist();
+          setText('progress-said', 'Score summaries will be kept in this browser on this device only.');
+        } else {
+          if ($('progress-persist-note')) $('progress-persist-note').hidden = true;
+          setText('progress-said', 'New score summaries will not be kept.');
+        }
+      });
+    }
+    if ($('save-progress')) $('save-progress').addEventListener('click', saveProgressFile);
+    if ($('load-progress')) $('load-progress').addEventListener('click', function () { if ($('progress-file')) $('progress-file').click(); });
+    if ($('progress-file')) {
+      $('progress-file').addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        this.value = '';
+        loadProgressFile(f);
+      });
+    }
     $('run-close').addEventListener('click', requestClose);
     $('run-again').addEventListener('click', function () { if (session && session.file) { download(session.file); note(saving(session.file.name)); } });
     if ($('run-share')) $('run-share').addEventListener('click', shareSaved);
@@ -657,14 +1112,16 @@
     $('forget').addEventListener('click', function () {
       if (session) return;
       var n = keptCount();
-      if (!n) {
+      var p = readProgress().length;
+      var opt = progressOptIn();
+      if (!n && !p && !opt) {
         resetForgetConfirm();
         setText('forget-said', 'This browser keeps no places for this page.');
         return;
       }
       if (!forgetConfirm) {
         forgetConfirm = true;
-        var ask = 'Tap again to forget ' + count(n, 'saved place', 'saved places');
+        var ask = n ? ('Tap again to forget ' + count(n, 'saved place', 'saved places')) : 'Tap again to forget everything kept';
         var btn = $('forget');
         if (btn) {
           btn.textContent = ask;
@@ -722,6 +1179,19 @@
     }
     wire();
     syncForget();
+    drawProgress();
+    drawShelf();
+    if (handoff && typeof handoff.take === 'function' && window.location && window.location.hash === (handoff.HASH || '#open-file')) {
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+      handoff.take().then(function (waiting) {
+        if (!waiting || !waiting.bytes) return;
+        choose({
+          name: waiting.name || 'practice-file.html',
+          size: waiting.bytes.byteLength,
+          arrayBuffer: function () { return Promise.resolve(waiting.bytes); },
+        });
+      }, function () {});
+    }
     window.addEventListener('pagehide', revokeAllDownloadUrls);
   }
   begin();

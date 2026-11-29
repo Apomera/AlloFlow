@@ -132,7 +132,7 @@ window.StemLab = window.StemLab || {
       '#allo-free-forms .ff-beacon-pulse { animation: ffBeaconPulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }',
       '#allo-free-forms .ff-aura-breathe { animation: ffAuraBreathe 3.4s ease-in-out infinite; }',
       '#allo-free-forms .ff-sheen-sweep { animation: ffSheenSweep 6.8s ease-in-out infinite; pointer-events: none; }',
-      '@media (prefers-reduced-motion: reduce) { #allo-free-forms .ff-orbit-drift, #allo-free-forms .ff-guide-flow, #allo-free-forms .ff-compass-drift, #allo-free-forms .ff-beacon-pulse, #allo-free-forms .ff-aura-breathe, #allo-free-forms .ff-sheen-sweep { animation: none !important; transform: none !important; } #allo-free-forms .ff-sheen-sweep { opacity: 0 !important; } #allo-free-forms .ff-beacon-pulse { opacity: 0.85 !important; } }',
+      '@media (prefers-reduced-motion: reduce) { #allo-free-forms .ff-card { transition: none !important; transform: none !important; } #allo-free-forms .ff-orbit-drift, #allo-free-forms .ff-guide-flow, #allo-free-forms .ff-compass-drift, #allo-free-forms .ff-beacon-pulse, #allo-free-forms .ff-aura-breathe, #allo-free-forms .ff-sheen-sweep { animation: none !important; transform: none !important; } #allo-free-forms .ff-sheen-sweep { opacity: 0 !important; } #allo-free-forms .ff-beacon-pulse { opacity: 0.85 !important; } }',
       '.theme-contrast #allo-free-forms .ff-deco-glow, .theme-contrast #allo-free-forms .ff-sheen-sweep { display: none !important; }',
       '.theme-contrast #allo-free-forms .ff-orbit-drift, .theme-contrast #allo-free-forms .ff-guide-flow, .theme-contrast #allo-free-forms .ff-compass-drift, .theme-contrast #allo-free-forms .ff-beacon-pulse, .theme-contrast #allo-free-forms .ff-aura-breathe { animation: none !important; transform: none !important; }',
       '@media (max-width: 900px) { #allo-free-forms .ff-split { flex-direction: column !important; } #allo-free-forms .ff-sidebar { width: 100% !important; max-height: 46vh; } #allo-free-forms .ff-stage { min-height: 380px; } }',
@@ -462,7 +462,7 @@ window.StemLab = window.StemLab || {
       '.recall{font-size:13px} .printbtn{position:fixed;top:12px;right:12px;padding:8px 14px;font-weight:700;border-radius:8px;border:1px solid #6d28d9;background:#7c3aed;color:#fff;cursor:pointer}',
       '@media print{.printbtn{display:none}}',
       '</style></head><body>',
-      '<button class="printbtn" onclick="window.print()">Print</button>',
+      '<button type="button" class="printbtn" onclick="window.print()">Print</button>',
       '<h1>🏛️ ' + _esc(title) + '</h1>',
       '<div class="sub">' + _esc((sc ? sc.name : 'Free Forms')) + (opts.generatedAt ? ' · ' + _esc(opts.generatedAt) : '') + ' · built by hand in AlloFlow Free Forms</div>',
       (safeSnap ? '<img class="snap" alt="3D view of the composition" src="' + safeSnap + '">' : ''),
@@ -570,10 +570,18 @@ window.StemLab = window.StemLab || {
       var aliveRef = React.useRef(true);
       var xpSentRef = React.useRef(Object.create(null));
       var hasAI = typeof ctx.callGemini === 'function';
+      var spkCoachState = React.useState(false); var speakingCoach = spkCoachState[0], setSpeakingCoach = spkCoachState[1];
+      var copyOutlineState = React.useState(''); var copiedOutline = copyOutlineState[0], setCopiedOutline = copyOutlineState[1];
+      var copyTimerRef = React.useRef(null);
 
       React.useEffect(function() {
         aliveRef.current = true;
-        return function() { aliveRef.current = false; };
+        return function() {
+          aliveRef.current = false;
+          clearTimeout(copyTimerRef.current);
+          try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        };
       }, []);
 
       // ── Undo safety net — every destructive/structural mutation snapshots
@@ -1028,8 +1036,116 @@ window.StemLab = window.StemLab || {
         } catch (e) { if (addToast) addToast('⚠️ ' + t('stem.freeforms.print_failed', 'Could not build the one-pager.'), 'error'); }
       };
 
+      var buildOutlineMarkdown = function() {
+        if (!doc) return '';
+        var scInfo = ffScaffold(doc.scaffold) || FF_SCAFFOLDS[0];
+        var lines = ['# ' + (doc.title || scInfo.name || 'My World of Forms'), ''];
+        lines.push('Form: ' + scInfo.name);
+        if (scInfo.grammar) lines.push('Spatial grammar: ' + scInfo.grammar);
+        lines.push('');
+        (Array.isArray(doc.groups) ? doc.groups : []).forEach(function(g) {
+          lines.push('## ' + (g.title || 'Group'));
+          var items = Array.isArray(g.items) ? g.items : [];
+          if (!items.length) {
+            lines.push('- (empty)');
+          } else {
+            items.forEach(function(it) {
+              var sculpted = (doc.nodeArt && doc.nodeArt[it.id]) ? ' [sculpted]' : '';
+              var note = it.note ? ' — ' + it.note : '';
+              lines.push('- ' + it.text + sculpted + note);
+            });
+          }
+          lines.push('');
+        });
+        if (!challenge && doc.assessment) {
+          var a = doc.assessment;
+          var sections = [
+            ['What is working', a.strengths],
+            ['Questions to consider', a.questions],
+            ['Next build steps', a.suggestions]
+          ];
+          var anyCoach = sections.some(function(pair) { return Array.isArray(pair[1]) && pair[1].length; });
+          if (anyCoach) {
+            lines.push('## Coaching feedback');
+            sections.forEach(function(pair) {
+              if (!Array.isArray(pair[1]) || !pair[1].length) return;
+              lines.push('### ' + pair[0]);
+              pair[1].forEach(function(s) { lines.push('- ' + s); });
+            });
+            lines.push('');
+          }
+        }
+        return lines.join('\n').trim() + '\n';
+      };
+
+      var doCopyOutline = function() {
+        var md = buildOutlineMarkdown();
+        if (!md) return;
+        var done = function(ok) {
+          if (!aliveRef.current) return;
+          var label = ok ? t('stem.freeforms.copied_outline', 'Copied!') : t('stem.freeforms.copy_outline_failed', 'Copy unavailable');
+          setCopiedOutline(label);
+          announceToSR(ok ? t('stem.freeforms.sr_outline_copied', 'Composition outline copied to clipboard.') : label);
+          if (addToast) addToast((ok ? '📋 ' : '⚠️ ') + label, ok ? 'success' : 'error');
+          clearTimeout(copyTimerRef.current);
+          copyTimerRef.current = setTimeout(function() { if (aliveRef.current) setCopiedOutline(''); }, 2400);
+        };
+        try {
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(md)).then(function(r) { done(r !== false); }, function() { done(false); });
+        } catch (_) {
+          done(false);
+        }
+      };
+
+      var stopCoachSpeech = function() {
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        if (aliveRef.current) setSpeakingCoach(false);
+      };
+
+      var toggleCoachSpeech = function() {
+        if (!doc || !doc.assessment) return;
+        if (speakingCoach) { stopCoachSpeech(); return; }
+        var a = doc.assessment;
+        var chunks = [];
+        if (Array.isArray(a.strengths) && a.strengths.length) chunks.push(t('stem.freeforms.strengths', 'What is working') + ': ' + a.strengths.join('. '));
+        if (Array.isArray(a.questions) && a.questions.length) chunks.push(t('stem.freeforms.questions', 'Questions to consider') + ': ' + a.questions.join('. '));
+        if (Array.isArray(a.suggestions) && a.suggestions.length) chunks.push(t('stem.freeforms.suggestions', 'Next build steps') + ': ' + a.suggestions.join('. '));
+        var text = chunks.join(' ');
+        if (!text) return;
+        stopCoachSpeech();
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          announceToSR(text);
+          return;
+        }
+        setSpeakingCoach(true);
+        var done = function() { if (aliveRef.current) setSpeakingCoach(false); };
+        try {
+          if (typeof ctx.handleSpeak === 'function') {
+            var res = ctx.handleSpeak(text);
+            if (res && typeof res.finally === 'function') { res.finally(done); return; }
+            if (res && typeof res.then === 'function') { res.then(done, done); return; }
+            return;
+          }
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            var sp = window.AlloSpeechPlayer.speak(text, { onEnd: done, onError: done });
+            if (sp && typeof sp.then === 'function') sp.then(done, done);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            var u = new SpeechSynthesisUtterance(text);
+            u.onend = done;
+            u.onerror = done;
+            window.speechSynthesis.speak(u);
+            return;
+          }
+        } catch (_) {}
+        announceToSR(text);
+        done();
+      };
+
       // ═══ UI ═══
-      var BTN = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5';
+      var BTN = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none cursor-pointer inline-flex items-center justify-center gap-1.5';
       var BTN_GHOST = BTN + ' bg-slate-800/80 border-slate-500 text-slate-100 hover:bg-slate-700 disabled:opacity-45 disabled:cursor-not-allowed';
       var BTN_HOT = BTN + ' bg-violet-600 border-violet-400 text-white hover:bg-violet-700 disabled:opacity-45 disabled:cursor-not-allowed shadow-sm';
       var GROUP_ACCENTS = ['#a78bfa', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#fb923c'];
@@ -1373,8 +1489,8 @@ window.StemLab = window.StemLab || {
         return h('div', { className: 'mb-3 flex flex-wrap items-center gap-2 bg-amber-950/75 border border-amber-500 rounded-xl p-2.5', role: 'alert' },
           h('div', { className: 'text-xs text-amber-100 flex-1 min-w-0' },
             '🏛️ ' + t('stem.freeforms.import_prompt', 'Import the organizer') + ' "' + String(pendingImport.main || '').slice(0, 60) + '"? ' + t('stem.freeforms.import_replaces', 'This replaces your current composition.')),
-          h('button', { className: BTN_HOT, onClick: function() { consumeImport(true); } }, t('stem.freeforms.import_yes', 'Import')),
-          h('button', { className: BTN_GHOST, onClick: function() { consumeImport(false); } }, t('stem.freeforms.import_no', 'Keep mine'))
+          h('button', { type: 'button', className: BTN_HOT, onClick: function() { consumeImport(true); } }, t('stem.freeforms.import_yes', 'Import')),
+          h('button', { type: 'button', className: BTN_GHOST, onClick: function() { consumeImport(false); } }, t('stem.freeforms.import_no', 'Keep mine'))
         );
       };
 
@@ -1417,7 +1533,7 @@ window.StemLab = window.StemLab || {
                 return h('button', {
                   key: ft.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
                   onClick: function() { setPickerCat(ft.id); },
-                  className: 'min-h-[38px] px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ' +
+                  className: 'min-h-[38px] px-3 py-1.5 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none cursor-pointer ' +
                     (active ? 'bg-violet-600 border-violet-300 text-white shadow-sm' : 'bg-slate-900/80 border-slate-600 text-slate-200 hover:bg-slate-800')
                 }, ft.label);
               })
@@ -1460,7 +1576,7 @@ window.StemLab = window.StemLab || {
         // Studio Workbench Header
         h('div', { className: 'ff-hero p-3 md:p-3.5 mb-3 space-y-2.5' },
           h('div', { className: 'flex flex-wrap items-center gap-2.5' },
-            !inChallenge ? h('button', { className: BTN_GHOST, onClick: backToPicker, 'aria-label': t('stem.freeforms.change_form', 'Change form') }, '← ' + t('stem.freeforms.forms', 'Forms')) : null,
+            !inChallenge ? h('button', { type: 'button', className: BTN_GHOST, onClick: backToPicker, 'aria-label': t('stem.freeforms.change_form', 'Change form') }, '← ' + t('stem.freeforms.forms', 'Forms')) : null,
             h('div', { className: 'ff-card-svg p-1 shrink-0 hidden sm:block' }, renderScaffoldBlueprint(sc.type, 'sm')),
             h('div', { className: 'flex-1 min-w-[160px]' },
               h('div', { className: 'flex flex-wrap items-center gap-2' },
@@ -1478,14 +1594,15 @@ window.StemLab = window.StemLab || {
           ),
           // Action toolbar row
           h('div', { className: 'flex flex-wrap items-center gap-2 pt-2 border-t border-slate-700/80' },
-            !inChallenge ? h('button', { className: BTN_GHOST, onClick: doUndo, disabled: !undoRef.current.length, 'aria-label': t('stem.freeforms.undo_tip', 'Undo the last change (Ctrl+Z)'), title: t('stem.freeforms.undo_tip', 'Undo the last change (Ctrl+Z)') }, '↩ ' + t('stem.freeforms.undo', 'Undo')) : null,
-            (modulesReady && !modulesFailed) ? h('button', { className: BTN_GHOST, onClick: doSnapshot, title: t('stem.freeforms.snapshot_tip', 'Save a picture of your 3D world') }, '📷 ' + t('stem.freeforms.snapshot', 'Snapshot')) : null,
-            !inChallenge ? h('button', { className: BTN_GHOST, onClick: doPrint, title: t('stem.freeforms.print_tip', 'Download a printable one-pager (snapshot + your ideas + coach feedback)') }, '🖨 ' + t('stem.freeforms.print', 'One-pager')) : null,
-            (!inChallenge && doc.arrangement) ? h('button', { className: BTN_GHOST, onClick: resetArrangement }, '↺ ' + t('stem.freeforms.reset_arrangement', 'Reset arrangement')) : null,
-            !inChallenge ? h('button', { className: BTN_GHOST, onClick: startChallenge, disabled: !recallEligible,
+            !inChallenge ? h('button', { type: 'button', className: BTN_GHOST, onClick: doUndo, disabled: !undoRef.current.length, 'aria-label': t('stem.freeforms.undo_tip', 'Undo the last change (Ctrl+Z)'), title: t('stem.freeforms.undo_tip', 'Undo the last change (Ctrl+Z)') }, '↩ ' + t('stem.freeforms.undo', 'Undo')) : null,
+            (modulesReady && !modulesFailed) ? h('button', { type: 'button', className: BTN_GHOST, onClick: doSnapshot, title: t('stem.freeforms.snapshot_tip', 'Save a picture of your 3D world') }, '📷 ' + t('stem.freeforms.snapshot', 'Snapshot')) : null,
+            !inChallenge ? h('button', { type: 'button', className: BTN_GHOST, onClick: doCopyOutline, title: t('stem.freeforms.copy_outline_tip', 'Copy your composition outline as Markdown') }, copiedOutline ? '✓ ' + copiedOutline : '📋 ' + t('stem.freeforms.copy_outline', 'Copy outline')) : null,
+            !inChallenge ? h('button', { type: 'button', className: BTN_GHOST, onClick: doPrint, title: t('stem.freeforms.print_tip', 'Download a printable one-pager (snapshot + your ideas + coach feedback)') }, '🖨 ' + t('stem.freeforms.print', 'One-pager')) : null,
+            (!inChallenge && doc.arrangement) ? h('button', { type: 'button', className: BTN_GHOST, onClick: resetArrangement }, '↺ ' + t('stem.freeforms.reset_arrangement', 'Reset arrangement')) : null,
+            !inChallenge ? h('button', { type: 'button', className: BTN_GHOST, onClick: startChallenge, disabled: !recallEligible,
               title: recallEligible ? t('stem.freeforms.recall_tip', 'Your ideas fall into a tray — put them back from memory') : t('stem.freeforms.recall_needs_more', 'Add at least 4 ideas across 2 groups first') },
               '🎯 ' + t('stem.freeforms.recall', 'Test yourself')) : null,
-            (!inChallenge && hasAI) ? h('button', { className: BTN_HOT + ' ml-auto', onClick: doAssess, disabled: assessBusy || stats.items < 3, 'aria-busy': assessBusy ? 'true' : 'false',
+            (!inChallenge && hasAI) ? h('button', { type: 'button', className: BTN_HOT + ' ml-auto', onClick: doAssess, disabled: assessBusy || stats.items < 3, 'aria-busy': assessBusy ? 'true' : 'false',
               title: stats.items < 3 ? t('stem.freeforms.assess_needs_items', 'Add at least 3 ideas first') : t('stem.freeforms.assess_tip', 'Ask the AI coach to look at your whole composition') },
               (assessBusy ? '… ' : '\u{1F9E0} ') + t('stem.freeforms.assess', 'Assess my composition')) : null
           )
@@ -1503,12 +1620,12 @@ window.StemLab = window.StemLab || {
               (checked.complete ? '🎉 ' : '') + checked.correct + '/' + checked.total + ' ' + t('stem.freeforms.recall_correct', 'correct') +
               (checked.complete ? ' — ' + t('stem.freeforms.recall_complete', 'you rebuilt your whole world!') : '')) : null,
             h('div', { className: 'flex flex-wrap gap-1.5 mb-2' },
-              h('button', { className: BTN_HOT, onClick: checkChallenge, disabled: !placedCount }, '✓ ' + t('stem.freeforms.recall_check', 'Check')),
-              h('button', { className: BTN_GHOST, onClick: retryChallenge }, '↺ ' + t('stem.freeforms.recall_retry', 'Retry')),
-              h('button', { className: BTN_GHOST, onClick: exitChallenge }, t('stem.freeforms.recall_exit', 'Exit'))
+              h('button', { type: 'button', className: BTN_HOT, onClick: checkChallenge, disabled: !placedCount }, '✓ ' + t('stem.freeforms.recall_check', 'Check')),
+              h('button', { type: 'button', className: BTN_GHOST, onClick: retryChallenge }, '↺ ' + t('stem.freeforms.recall_retry', 'Retry')),
+              h('button', { type: 'button', className: BTN_GHOST, onClick: exitChallenge }, t('stem.freeforms.recall_exit', 'Exit'))
             ),
             (hasAI && checked && !checked.complete && selectedId && challenge.answerKey[selectedId] && checked.results && checked.results[selectedId] !== 'correct')
-              ? h('button', { className: BTN_GHOST + ' w-full mb-1', onClick: doHint, disabled: hintBusy, 'aria-busy': hintBusy ? 'true' : 'false' },
+              ? h('button', { type: 'button', className: BTN_GHOST + ' w-full mb-1', onClick: doHint, disabled: hintBusy, 'aria-busy': hintBusy ? 'true' : 'false' },
                   (hintBusy ? '… ' : '💡 ') + t('stem.freeforms.recall_hint', 'Hint for the selected idea')) : null,
             h('div', { 'aria-live': 'polite' },
               hintText ? h('p', { className: 'text-xs text-amber-100 bg-amber-950/75 border border-amber-600 rounded-lg p-2.5 leading-snug' }, '💡 ' + hintText) : null),
@@ -1556,13 +1673,13 @@ window.StemLab = window.StemLab || {
                     onBlur: function(e) { var v = e.target.value.trim(); if (v && v !== g.title) renameGroup(g.id, v); }
                   }),
                   h('span', { className: 'ff-pill text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-200 border border-slate-600' }, (g.items || []).length),
-                  h('button', { className: 'min-h-[40px] min-w-[40px] rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-700', 'aria-label': t('stem.freeforms.delete_group', 'Delete group') + ' ' + g.title, onClick: function() { deleteGroup(g.id); } }, '\u{1F5D1}️')
+                  h('button', { type: 'button', className: 'min-h-[40px] min-w-[40px] rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-700', 'aria-label': t('stem.freeforms.delete_group', 'Delete group') + ' ' + g.title, onClick: function() { deleteGroup(g.id); } }, '\u{1F5D1}️')
                 ),
                 (g.items || []).map(function(it) {
                   var isSel = selectedId === it.id;
                   var hasArt = !!(doc.nodeArt && doc.nodeArt[it.id]);
                   return h('div', { key: it.id, className: 'flex items-center gap-1 mb-1 rounded-lg px-0.5 ' + (isSel ? 'bg-violet-900/55 ring-1 ring-violet-400' : 'hover:bg-slate-700/40') },
-                    h('button', {
+                    h('button', { type: 'button',
                       className: 'min-h-[40px] min-w-[34px] text-xs rounded-md', 'aria-pressed': isSel ? 'true' : 'false',
                       'aria-label': (isSel ? t('stem.freeforms.selected', 'Selected') + ': ' : t('stem.freeforms.select_idea', 'Select idea') + ': ') + it.text,
                       style: { color: hasArt ? '#fbbf24' : accent },
@@ -1573,7 +1690,7 @@ window.StemLab = window.StemLab || {
                       className: 'flex-1 min-w-0 bg-transparent border border-transparent focus:border-slate-500 rounded px-1 py-1 text-sm text-slate-100',
                       onBlur: function(e) { var v = e.target.value.trim(); if (v && v !== it.text) editItem(g.id, it.id, { text: v }); }
                     }),
-                    h('button', { className: 'min-h-[40px] min-w-[36px] rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-700 text-xs', 'aria-label': t('stem.freeforms.delete_idea', 'Delete idea') + ' ' + it.text, onClick: function() { deleteItem(g.id, it.id); } }, '✕')
+                    h('button', { type: 'button', className: 'min-h-[40px] min-w-[36px] rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-700 text-xs', 'aria-label': t('stem.freeforms.delete_idea', 'Delete idea') + ' ' + it.text, onClick: function() { deleteItem(g.id, it.id); } }, '✕')
                   );
                 }),
                 h('form', {
@@ -1585,7 +1702,7 @@ window.StemLab = window.StemLab || {
                 )
               );
             }),
-            h('button', { className: BTN_GHOST + ' w-full', onClick: addGroup }, '+ ' + t('stem.freeforms.add_group', 'Add a group')),
+            h('button', { type: 'button', className: BTN_GHOST + ' w-full', onClick: addGroup }, '+ ' + t('stem.freeforms.add_group', 'Add a group')),
             // selected-idea detail: note + sculpt
             selected ? h('div', { className: 'bg-violet-950/65 border border-violet-500 rounded-xl p-3 space-y-2' },
               h('div', { className: 'flex items-center justify-between gap-2' },
@@ -1613,7 +1730,7 @@ window.StemLab = window.StemLab || {
                 var SHAPE_ICONS = { box: '📦', sphere: '⚪', cylinder: '🛢', cone: '🔺', torus: '🍩' };
                 var mini = 'min-h-[40px] min-w-[40px] rounded-lg border border-slate-500 bg-slate-900 text-slate-100 text-xs font-bold hover:bg-slate-700 cursor-pointer';
                 var nudge = function(field, axis, delta, label) {
-                  return h('button', { key: field + axis + delta, className: mini, 'aria-label': label, title: label,
+                  return h('button', { type: 'button', key: field + axis + delta, className: mini, 'aria-label': label, title: label,
                     onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, field, axis, delta); }); } }, label.split(' ')[0]);
                 };
                 return h('div', { className: 'pt-2 border-t border-violet-700/60 space-y-1.5' },
@@ -1624,21 +1741,21 @@ window.StemLab = window.StemLab || {
                   // preset shelf — zero-AI quick starts (same recipes the AI emits)
                   !parts.length ? h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_presets', 'Preset shapes') },
                     (P3D.PRESETS || []).slice(0, 8).map(function(ps) {
-                      return h('button', { key: ps.id, className: mini, title: ps.label, 'aria-label': t('stem.freeforms.studio_place_preset', 'Place preset') + ' ' + ps.label,
+                      return h('button', { type: 'button', key: ps.id, className: mini, title: ps.label, 'aria-label': t('stem.freeforms.studio_place_preset', 'Place preset') + ' ' + ps.label,
                         onClick: function() { var r = P3D.getPreset(ps.id); if (r) { setSelPart(0); applyRecipe(selected.item.id, r, t('stem.freeforms.sr_sculpted', 'Sculpture placed')); } } }, ps.emoji);
                     })) : null,
                   // add-a-part row — the hand-building entry point
                   h('div', { className: 'flex flex-wrap gap-1 items-center', role: 'group', 'aria-label': t('stem.freeforms.studio_add_part', 'Add a part') },
                     h('span', { className: 'text-xs text-slate-300 font-bold px-1' }, '+'),
                     (P3D.SHAPES || []).map(function(shp) {
-                      return h('button', { key: shp, className: mini, title: t('stem.freeforms.studio_add', 'Add') + ' ' + shp, 'aria-label': t('stem.freeforms.studio_add', 'Add') + ' ' + shp,
+                      return h('button', { type: 'button', key: shp, className: mini, title: t('stem.freeforms.studio_add', 'Add') + ' ' + shp, 'aria-label': t('stem.freeforms.studio_add', 'Add') + ' ' + shp,
                         onClick: function() { doPartOp(function(P, r) { var n2 = P.addPart(r, shp); return n2; }); setSelPart(parts.length); } }, SHAPE_ICONS[shp] || shp);
                     })),
                   // part list + per-part controls (only when something exists)
                   parts.length ? h('div', { className: 'space-y-1.5' },
                     h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_parts', 'Parts') },
                       parts.map(function(p, i) {
-                        return h('button', { key: i, className: mini + (i === pi ? ' ring-2 ring-violet-400' : ''), 'aria-pressed': i === pi ? 'true' : 'false',
+                        return h('button', { type: 'button', key: i, className: mini + (i === pi ? ' ring-2 ring-violet-400' : ''), 'aria-pressed': i === pi ? 'true' : 'false',
                           'aria-label': t('stem.freeforms.studio_part', 'Part') + ' ' + (i + 1) + ': ' + p.shape,
                           style: { borderBottom: '3px solid ' + p.color },
                           onClick: function() { setSelPart(i); } }, SHAPE_ICONS[p.shape] || p.shape);
@@ -1652,20 +1769,20 @@ window.StemLab = window.StemLab || {
                       nudge('position', 2, -0.08, '↙ ' + t('stem.freeforms.studio_farther', 'Farther'))
                     ),
                     h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_shape_tools', 'Shape tools') },
-                      h('button', { className: mini, title: t('stem.freeforms.studio_bigger', 'Bigger'), 'aria-label': t('stem.freeforms.studio_bigger', 'Bigger'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 1.25); }); } }, '➕'),
-                      h('button', { className: mini, title: t('stem.freeforms.studio_smaller', 'Smaller'), 'aria-label': t('stem.freeforms.studio_smaller', 'Smaller'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 0.8); }); } }, '➖'),
-                      h('button', { className: mini, title: t('stem.freeforms.studio_spin', 'Spin'), 'aria-label': t('stem.freeforms.studio_spin', 'Spin'), onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, 'rotation', 1, 30); }); } }, '🔄'),
-                      h('button', { className: mini, title: t('stem.freeforms.studio_recolor', 'Change color'), 'aria-label': t('stem.freeforms.studio_recolor', 'Change color'), onClick: function() { doPartOp(function(P, r) { return P.recolorPart(r, pi); }); } }, '🎨'),
-                      h('button', { className: mini, title: t('stem.freeforms.studio_duplicate', 'Duplicate'), 'aria-label': t('stem.freeforms.studio_duplicate', 'Duplicate'), onClick: function() { doPartOp(function(P, r) { return P.duplicatePart(r, pi); }); } }, '⧉'),
-                      h('button', { className: mini, title: t('stem.freeforms.studio_remove_part', 'Remove part'), 'aria-label': t('stem.freeforms.studio_remove_part', 'Remove part'), onClick: function() { doPartOp(function(P, r) { return P.removePart(r, pi); }); setSelPart(Math.max(0, pi - 1)); } }, '✕')
+                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_bigger', 'Bigger'), 'aria-label': t('stem.freeforms.studio_bigger', 'Bigger'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 1.25); }); } }, '➕'),
+                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_smaller', 'Smaller'), 'aria-label': t('stem.freeforms.studio_smaller', 'Smaller'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 0.8); }); } }, '➖'),
+                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_spin', 'Spin'), 'aria-label': t('stem.freeforms.studio_spin', 'Spin'), onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, 'rotation', 1, 30); }); } }, '🔄'),
+                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_recolor', 'Change color'), 'aria-label': t('stem.freeforms.studio_recolor', 'Change color'), onClick: function() { doPartOp(function(P, r) { return P.recolorPart(r, pi); }); } }, '🎨'),
+                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_duplicate', 'Duplicate'), 'aria-label': t('stem.freeforms.studio_duplicate', 'Duplicate'), onClick: function() { doPartOp(function(P, r) { return P.duplicatePart(r, pi); }); } }, '⧉'),
+                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_remove_part', 'Remove part'), 'aria-label': t('stem.freeforms.studio_remove_part', 'Remove part'), onClick: function() { doPartOp(function(P, r) { return P.removePart(r, pi); }); setSelPart(Math.max(0, pi - 1)); } }, '✕')
                     )
                   ) : null,
                   // AI describe row — optional, same recipe format
                   hasAI ? h('div', { className: 'flex gap-1.5 pt-1' },
                     h('input', { id: 'ff-sculpt', value: sculptText, onChange: function(e) { setSculptText(e.target.value); }, placeholder: t('stem.freeforms.sculpt_label', 'Or describe it…') + ' ' + selected.item.text, 'aria-label': t('stem.freeforms.sculpt_label', 'Or describe it…'), className: 'flex-1 min-w-0 bg-slate-900 border border-slate-500 rounded-lg px-2 py-1.5 text-xs text-slate-100' }),
-                    h('button', { className: BTN_HOT, onClick: doSculpt, disabled: sculptBusy, 'aria-busy': sculptBusy ? 'true' : 'false' }, sculptBusy ? '…' : '✨ ' + t('stem.freeforms.sculpt', 'Sculpt'))
+                    h('button', { type: 'button', className: BTN_HOT, onClick: doSculpt, disabled: sculptBusy, 'aria-busy': sculptBusy ? 'true' : 'false' }, sculptBusy ? '…' : '✨ ' + t('stem.freeforms.sculpt', 'Sculpt'))
                   ) : null,
-                  parts.length ? h('button', { className: BTN_GHOST + ' w-full', onClick: doClearArt }, t('stem.freeforms.clear_art', 'Remove sculpture')) : null
+                  parts.length ? h('button', { type: 'button', className: BTN_GHOST + ' w-full', onClick: doClearArt }, t('stem.freeforms.clear_art', 'Remove sculpture')) : null
                 );
               })()
             ) : null
@@ -1688,17 +1805,26 @@ window.StemLab = window.StemLab || {
           h('span', null, '🖱️ ' + t('stem.freeforms.stage_hint', 'In the space: drag an idea to place it · drag the background to orbit · scroll to zoom · [ and ] move a selected idea between groups.'))
         ),
         // assessment cards (hidden during recall so the coach can't spoil answers)
-        (!inChallenge && doc.assessment) ? h('div', { className: 'mt-3 grid md:grid-cols-3 gap-3', 'aria-label': t('stem.freeforms.coach_heading', 'Coaching feedback') },
-          [['strengths', '\u{1F4AA}', t('stem.freeforms.strengths', 'What is working'), '#34d399'],
-           ['questions', '\u{1F914}', t('stem.freeforms.questions', 'Questions to consider'), '#fbbf24'],
-           ['suggestions', '\u{1F331}', t('stem.freeforms.suggestions', 'Next build steps'), '#a78bfa']].map(function(cfg) {
-            var list = doc.assessment[cfg[0]] || [];
-            if (!list.length) return null;
-            return h('div', { key: cfg[0], className: 'ff-surface rounded-2xl p-3.5', style: { borderTop: '3px solid ' + cfg[3] } },
-              h('div', { className: 'text-xs font-black text-white mb-2' }, cfg[1] + ' ' + cfg[2]),
-              h('ul', { className: 'space-y-1.5 pl-4 list-disc' }, list.map(function(s, i) { return h('li', { key: i, className: 'text-xs text-slate-200 leading-relaxed' }, s); }))
-            );
-          })
+        (!inChallenge && doc.assessment) ? h('div', { className: 'mt-3 space-y-2', 'aria-label': t('stem.freeforms.coach_heading', 'Coaching feedback') },
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-2 px-1' },
+            h('span', { className: 'text-xs font-black text-slate-200 uppercase tracking-wide' }, '🧠 ' + t('stem.freeforms.coach_heading', 'Coaching feedback')),
+            h('button', {
+              type: 'button', className: BTN_GHOST, 'aria-pressed': speakingCoach ? 'true' : 'false',
+              onClick: toggleCoachSpeech
+            }, speakingCoach ? '⏹ ' + t('stem.freeforms.stop_listen', 'Stop') : '🔊 ' + t('stem.freeforms.listen_coach', 'Listen to coach'))
+          ),
+          h('div', { className: 'grid md:grid-cols-3 gap-3' },
+            [['strengths', '\u{1F4AA}', t('stem.freeforms.strengths', 'What is working'), '#34d399'],
+             ['questions', '\u{1F914}', t('stem.freeforms.questions', 'Questions to consider'), '#fbbf24'],
+             ['suggestions', '\u{1F331}', t('stem.freeforms.suggestions', 'Next build steps'), '#a78bfa']].map(function(cfg) {
+              var list = doc.assessment[cfg[0]] || [];
+              if (!list.length) return null;
+              return h('div', { key: cfg[0], className: 'ff-surface rounded-2xl p-3.5', style: { borderTop: '3px solid ' + cfg[3] } },
+                h('div', { className: 'text-xs font-black text-white mb-2' }, cfg[1] + ' ' + cfg[2]),
+                h('ul', { className: 'space-y-1.5 pl-4 list-disc' }, list.map(function(s, i) { return h('li', { key: i, className: 'text-xs text-slate-200 leading-relaxed' }, s); }))
+              );
+            })
+          )
         ) : null
       );
 

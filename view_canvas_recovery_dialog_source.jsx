@@ -14,7 +14,21 @@ function _alloS2T(key, fallback, params) {
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (canvas-recovery-dialog).
+function _ensureCanvasRecoveryA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-canvas-recovery-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-canvas-recovery-a11y-css';
+  style.textContent =
+    '[data-canvas-recovery-dialog="true"] button,[data-canvas-recovery-dialog="true"] a,[data-canvas-recovery-dialog="true"] summary,[data-canvas-recovery-dialog="true"] [role="button"],[data-canvas-recovery-dialog="true"] input,[data-canvas-recovery-dialog="true"] select,[data-canvas-recovery-dialog="true"] textarea{touch-action:manipulation}' +
+    '[data-canvas-recovery-dialog="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-canvas-recovery-dialog="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-canvas-recovery-dialog="true"],[data-canvas-recovery-dialog="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureCanvasRecoveryA11yCss(); }, []);
   const { ALLO_WORKSPACE_RECOVERY, RefreshCw, _alloFormatWorkspaceBytes, alloModelStatus, approveAndRetryCanvasRecoveryStorage, canvasRecoveryBusyId, canvasRecoveryDecisionMade, canvasRecoveryDialogMode, canvasRecoveryDialogRef, canvasRecoveryEraseId, canvasRecoveryError, canvasRecoveryErrorCode, canvasRecoveryImportInputRef, canvasRecoveryRemoveMediaId, canvasRecoveryStore, canvasRecoveryStoreAuthoritative, canvasRecoveryVaultForm, canvasRecoveryVaultState, closeCanvasRecoveryDialog, continueWithoutCanvasRecovery, deleteCachedPdfRemediation, deleteCachedPdfRemediationEntry, deleteDictionaryCache, dictionaryCacheSummary, downloadKokoroModel, downloadWhisperModel, eraseCanvasRecoverySnapshot, exportCanvasRecoverySnapshot, handleCanvasRecoveryImport, isCanvas, lastPdfAuditResultRef, openCachedPdfRemediation, openCanvasDocumentHubDraft, openCanvasRecoveryManager, pdfActiveRemediationStorageKey, pdfAuditResult, pdfFixResult, pdfRemediationCacheEntries, pdfRemediationDeleteConfirm, refreshStorageManagerInventory, removeCanvasRecoverySnapshotMedia, renderCanvasRecoveryLockedScreen, renderCanvasRecoveryProtectionSection, renderEducatorAccessCodeSection, requestCanvasRecoveryErase, restoreCachedPdfRemediation, restoreCanvasWorkspaceSnapshot, retryCanvasRecoveryStorage, setCanvasRecoveryDialogMode, setCanvasRecoveryEraseId, setCanvasRecoveryRemoveMediaId, setCanvasRecoverySnapshotPinned, setPdfRemediationDeleteConfirm, setStorageRetentionPolicy, startFreshCanvasWorkspace, storageManagerInventory, t } = props;
   // A Deny is remembered for the visit, so a plain retry can no longer ask; offer the approval window.
   const needsStorageApproval = canvasRecoveryErrorCode === 'allo/approval-required' || canvasRecoveryErrorCode === 'allo/approval-denied' || canvasRecoveryErrorCode === 'allo/consent-timeout';
@@ -181,6 +195,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
         return;
       }
       if (event.key !== 'Tab') return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
       const items = getFocusable();
       if (!items.length) {
         event.preventDefault();
@@ -234,6 +249,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
 <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/75 p-4"
           role="presentation">
           <div ref={activeRecoveryDialogRef}
+            data-canvas-recovery-dialog="true"
             role="dialog"
             aria-modal="true"
             aria-labelledby="canvas-recovery-title"
@@ -747,7 +763,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                               onChange={(event) => setSnapshotQuery(event.target.value)}
                               onKeyDown={(event) => {
                                 if (event.key === 'Escape' && snapshotQuery) {
-                                  if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+                                  if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                                   event.preventDefault();
                                   event.stopPropagation();
                                   setSnapshotQuery('');

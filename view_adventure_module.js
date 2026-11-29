@@ -2849,6 +2849,8 @@ function AdventureView(props) {
         if (typeof opt === 'object' && opt?.audio) {
           const safeAudioUrl = String(opt.audio).trim();
           if (!/^(?:data:audio\/|blob:|https:\/\/)/i.test(safeAudioUrl)) return;
+          const _advMuted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted);
+          if (_advMuted) return;
           if (typeof stopPlayback === 'function') stopPlayback();
           const audio = new Audio(safeAudioUrl);
           optionAudioRef.current = audio;

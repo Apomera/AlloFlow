@@ -19308,10 +19308,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
 
       function BackBar(props) {
         return h('div', { className: 'flex items-center gap-3 bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white p-4 shadow border-b border-emerald-400/30' },
-          h('button', {
+          h('button', { type: 'button',
             onClick: function() { setView('menu'); upd('view', 'menu'); },
             'aria-label': __alloT('stem.nutritionlab.back_to_nutritionlab_menu', 'Back to NutritionLab menu'),
-            className: 'min-h-[44px] px-3.5 py-2 rounded-lg bg-black/25 hover:bg-black/40 border border-white/20 font-bold text-sm transition-colors focus:outline-none focus:ring-2 ring-white/70'
+            className: 'min-h-[44px] px-3.5 py-2 rounded-lg bg-black/25 hover:bg-black/40 border border-white/20 font-bold text-sm transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 ring-white/70'
           }, __alloT('stem.nutritionlab.menu', '← Menu')),
           h('span', { className: 'text-3xl', 'aria-hidden': 'true' }, props.icon),
           h('h1', { className: 'text-xl font-black flex-1 min-w-0' }, props.title)
@@ -19536,7 +19536,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
         var renderCard = function(c, isBig) {
           var visited = !!badges[c.id];
           var notReady = !c.ready;
-          return h('button', {
+          return h('button', { type: 'button',
             key: c.id,
             onClick: function() {
               if (notReady) {
@@ -19730,7 +19730,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             ),
             h('div', { className: 'flex-shrink-0 w-32 h-3 bg-slate-200 rounded-full overflow-hidden', 'aria-hidden': true },
               h('div', {
-                className: 'h-full nutritionlab-stripe-anim ' + (allDone ? 'bg-emerald-500' : 'bg-emerald-400') + ' transition-all',
+                className: 'h-full nutritionlab-stripe-anim ' + (allDone ? 'bg-emerald-500' : 'bg-emerald-400') + ' transition-all motion-reduce:transition-none',
                 style: { width: Math.round((visitedCount / totalCount) * 100) + '%' }
               })
             )
@@ -20148,7 +20148,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               h('div', { 'role': 'radiogroup', 'aria-label': __alloT('stem.nutritionlab.food_category', 'Food category'), className: 'flex flex-wrap gap-2' },
                 categories.map(function(cc) {
                   var sel = (category === cc.id);
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: cc.id,
                     onClick: function() { setCategory(cc.id); announce(__alloFill(__alloT('stem.nutritionlab.sr_showing', 'Showing {value1}'), { value1: cc.label })); },
                     role: 'radio',
@@ -20164,7 +20164,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-2' }, __alloT('stem.nutritionlab.tap_a_food_to_add_it_to_your_plate', 'Tap a food to add it to your plate')),
               h('div', { className: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2' },
                 visibleFoods.map(function(f) {
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: f.id,
                     onClick: function() { addFood(f.id); },
                     'aria-label': __alloFill(__alloT('stem.nutritionlab.a11y_add_to_plate_per_kilocalories_carbs_protein_fat', 'Add {value1} to plate. Per {value2}: {value3} kilocalories, {value4} carbs, {value5} protein, {value6} fat, {value7} fiber.'), { value1: f.name, value2: f.serving, value3: f.kcal, value4: f.c, value5: f.p, value6: f.f, value7: f.fib }),
@@ -20184,7 +20184,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               h('div', { className: 'flex items-center justify-between mb-3' },
                 h('h2', { className: 'text-base font-black text-slate-800' },
                   '🍽️ Your Plate · ' + plate.length + ' item' + (plate.length === 1 ? '' : 's')),
-                plate.length > 0 && h('button', {
+                plate.length > 0 && h('button', { type: 'button',
                   onClick: clearPlate,
                   className: 'px-3 py-1 rounded bg-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-300 transition focus:outline-none focus:ring-2 ring-slate-400'
                 }, __alloT('stem.nutritionlab.clear_plate', 'Clear plate'))
@@ -20201,7 +20201,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                           h('div', { className: 'text-[0.75rem] font-mono text-slate-700' },
                             'C ' + f.c + 'g · P ' + f.p + 'g · F ' + f.f + 'g · fib ' + f.fib + 'g · ' + f.kcal + ' kcal')
                         ),
-                        h('button', {
+                        h('button', { type: 'button',
                           onClick: function() { removeAt(idx); },
                           'aria-label': __alloFill(__alloT('stem.nutritionlab.a11y_remove', 'Remove {value1}'), { value1: f.name }),
                           className: 'px-2 py-1 rounded text-xs font-bold bg-rose-100 text-rose-900 hover:bg-rose-200 transition focus:outline-none focus:ring-2 ring-rose-400'
@@ -20409,7 +20409,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                 ),
                 h('div', { className: 'p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3' },
                   PRIORITIES.map(function(n) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: n.id,
                       onClick: function() {
                         var match = (VITAMINS.concat(MINERALS)).filter(function(x) { return x.id === n.id; })[0];
@@ -20455,7 +20455,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.nutritionlab.nutrient_categories', 'Nutrient categories'), className: 'flex flex-wrap gap-2' },
               tabs.map(function(t, tabIndex) {
                 var sel = (tab === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   role: 'tab',
                   id: 'nutrition-micro-tab-' + t.id,
@@ -20479,7 +20479,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             h('div', { className: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3' },
               current.data.map(function(item) {
                 var sel = picked && picked.id === item.id;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: item.id,
                   onClick: function() { setPicked(sel ? null : item); announce(sel ? 'Closed ' + item.name : 'Showing details for ' + item.name); },
                   'aria-pressed': sel ? 'true' : 'false',
@@ -21136,7 +21136,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.nutritionlab.energy_metabolism_sections', 'Energy metabolism sections'), className: 'flex flex-wrap gap-2' },
               tabs.map(function(t, tabIndex) {
                 var sel = (tab === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   role: 'tab',
                   id: 'nutrition-energy-tab-' + t.id,
@@ -21299,7 +21299,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                         h('span', { className: 'font-mono text-slate-700' }, d.pct + '%')
                       ),
                       h('div', { className: 'h-3 bg-slate-200 rounded-full overflow-hidden mb-1', 'aria-hidden': true },
-                        h('div', { className: 'h-full ' + d.color + ' transition-all', style: { width: d.pct + '%' } })
+                        h('div', { className: 'h-full ' + d.color + ' transition-all motion-reduce:transition-none', style: { width: d.pct + '%' } })
                       ),
                       h('div', { className: 'text-xs text-slate-700' }, d.note)
                     );
@@ -21536,7 +21536,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.nutritionlab.digestion_stages', 'Digestion stages'), className: 'flex flex-wrap gap-2' },
                 DIGESTION_STAGES.map(function(s, i) {
                   var sel = (stageIdx === i);
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: s.id,
                     role: 'tab',
                     id: 'nutrition-digestion-tab-' + s.id,
@@ -21665,7 +21665,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             ),
             // Nav buttons
             h('div', { className: 'flex justify-between items-center' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: prev,
                 'aria-disabled': stageIdx === 0 ? 'true' : 'false',
                 className: 'px-4 py-2 rounded-xl font-bold text-sm transition focus:outline-none focus:ring-4 ring-emerald-500/40 ' +
@@ -21673,7 +21673,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               }, __alloT('stem.nutritionlab.previous_stage', '← Previous stage')),
               h('div', { className: 'text-xs font-mono text-slate-700' },
                 'Stage ' + (stageIdx + 1) + ' / ' + DIGESTION_STAGES.length),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: next,
                 'aria-disabled': stageIdx === DIGESTION_STAGES.length - 1 ? 'true' : 'false',
                 className: 'px-4 py-2 rounded-xl font-bold text-sm transition focus:outline-none focus:ring-4 ring-emerald-500/40 ' +
@@ -21913,7 +21913,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                     else if (revealWrong) btnClass += 'bg-rose-100 border-rose-500 text-rose-900';
                     else if (sel) btnClass += 'bg-violet-100 border-violet-500 text-violet-900';
                     else btnClass += 'bg-white border-slate-500 hover:border-violet-400 text-slate-800';
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: ci,
                       onClick: function() { pick(ci); },
                       role: 'radio',
@@ -21937,13 +21937,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             ),
             // Nav
             h('div', { className: 'flex justify-between items-center' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: prevMyth,
                 'aria-disabled': idx === 0 ? 'true' : 'false',
                 className: 'px-4 py-2 rounded-xl font-bold text-sm transition focus:outline-none focus:ring-4 ring-violet-500/40 ' +
                   (idx === 0 ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'bg-violet-600 text-white hover:bg-violet-700')
               }, __alloT('stem.nutritionlab.previous', '← Previous')),
-              picked != null && idx + 1 < MYTHS.length && h('button', {
+              picked != null && idx + 1 < MYTHS.length && h('button', { type: 'button',
                 onClick: nextMyth,
                 className: 'px-5 py-2 rounded-xl font-bold text-sm bg-emerald-700 text-white hover:bg-emerald-800 transition focus:outline-none focus:ring-4 ring-emerald-500/40'
               }, __alloT('stem.nutritionlab.next_myth', 'Next myth →')),
@@ -22074,7 +22074,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               FOOD_MOOD.map(function(item) {
                 var sel = picked && picked.id === item.id;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: item.id,
                   onClick: function() { setPicked(sel ? null : item); announce(sel ? 'Closed ' + item.title : 'Showing ' + item.title); },
                   'aria-pressed': sel ? 'true' : 'false',
@@ -22231,11 +22231,11 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                   )
                 ),
                 h('div', { className: 'flex flex-col sm:flex-row gap-3 pt-2' },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { setConsented(true); announce(__alloT('stem.nutritionlab.sr_continuing_to_eating_disorder_awareness_module', 'Continuing to Eating Disorder Awareness module')); },
                     className: 'flex-1 px-5 py-3 rounded-xl bg-emerald-700 text-white font-black hover:bg-emerald-800 transition focus:outline-none focus:ring-4 ring-emerald-500/40'
                   }, __alloT('stem.nutritionlab.i_understand_continue', '✓ I understand — continue')),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { setView('menu'); upd('view', 'menu'); },
                     className: 'flex-1 px-5 py-3 rounded-xl bg-slate-200 text-slate-800 font-black hover:bg-slate-300 transition focus:outline-none focus:ring-4 ring-slate-500/40'
                   }, __alloT('stem.nutritionlab.take_me_back_to_the_menu', '← Take me back to the menu'))
@@ -22278,7 +22278,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.nutritionlab.module_sections', 'Module sections'), className: 'flex flex-wrap gap-2' },
               sections.map(function(s, tabIndex) {
                 var sel = (section === s.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: s.id,
                   role: 'tab',
                   id: 'nutrition-ed-tab-' + s.id,
@@ -22642,7 +22642,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.nutritionlab.maine_food_reality_sections', 'Maine Food Reality sections'), className: 'flex flex-wrap gap-2' },
               tabs.map(function(t, tabIndex) {
                 var sel = (tab === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   role: 'tab',
                   id: 'nutrition-maine-tab-' + t.id,
@@ -22952,7 +22952,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.nutritionlab.career_pathway_sections', 'Career Pathway sections'), className: 'flex flex-wrap gap-2' },
               tabs.map(function(t, tabIndex) {
                 var sel = (view === t.id);
-                return h('button', {
+                return h('button', { type: 'button',
                   key: t.id,
                   role: 'tab',
                   id: 'nutrition-career-tab-' + t.id,
@@ -23276,7 +23276,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                   );
                 })
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: reset,
                 className: 'w-full px-5 py-3 rounded-xl bg-emerald-700 text-white font-bold hover:bg-emerald-800 focus:outline-none focus:ring-2 ring-emerald-400'
               }, __alloT('stem.nutritionlab.build_another_day', '🔄 Build another day'))
@@ -23321,7 +23321,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                 h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
                   foods.map(function(f) {
                     var sel = pickedId === f.id;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: f.id,
                       onClick: function() { setPicks(meal, f.id); announce(f.name + ' chosen for ' + mealLabel); },
                       'aria-pressed': sel ? 'true' : 'false',
@@ -23341,7 +23341,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               );
             }),
             // See-my-day button
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() {
                 if (pickedCount < 4) { if (addToast) addToast('Pick one food for every meal first.', 'info'); return; }
                 upd('bmd_done', true);
@@ -23472,7 +23472,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                   })
                 )
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: startDd,
                 className: 'w-full px-5 py-3 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700 focus:outline-none focus:ring-2 ring-rose-400'
               }, __alloT('stem.nutritionlab.start_vignette_1_of_10', '🕵️ Start — vignette 1 of 10'))
@@ -23516,7 +23516,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                 } else {
                   bg = n.color + '12'; border = n.color + '60'; color = '#1e293b';
                 }
-                return h('button', {
+                return h('button', { type: 'button',
                   key: n.id, role: 'radio',
                   'aria-checked': picked ? 'true' : 'false',
                   'aria-label': n.label,
@@ -23556,12 +23556,12 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                       ddScore >= 6 ? ' — solid baseline. Reflexes worth building: vegan = always B12 supp, menstruating teen = check ferritin, postmenopausal = calcium + DEXA, Maine winter = vit D for everyone.' :
                       ' — these patterns take practice. The vignettes are designed to mimic the screening cues real clinicians use; re-read the rationales on misses, then retake.'
                     ),
-                    h('button', {
+                    h('button', { type: 'button',
                       onClick: function() { upd('ddIdx', -1); upd('ddShown', []); upd('ddScore', 0); upd('ddRounds', 0); upd('ddStreak', 0); },
                       className: 'mt-3 px-4 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-700'
                     }, __alloT('stem.nutritionlab.restart', '🔄 Restart'))
                   )
-                : h('button', {
+                : h('button', { type: 'button',
                     onClick: startDd,
                     className: 'px-4 py-2 rounded-lg bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 focus:outline-none focus:ring-2 ring-rose-400'
                   }, __alloT('stem.nutritionlab.next_vignette', '➡️ Next vignette'))
@@ -23934,7 +23934,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
 
         function tabBtn(t, tabIndex) {
           var sel = (tab === t.id);
-          return h('button', {
+          return h('button', { type: 'button',
             key: t.id,
             id: 'nutrition-hydration-tab-' + t.id,
             'aria-controls': 'nutrition-hydration-panel-' + t.id,
@@ -23942,7 +23942,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             onKeyDown: function(e) { hydrationTabKeyDown(e, tabIndex); },
             role: 'tab', 'aria-selected': sel ? 'true' : 'false',
             tabIndex: sel ? 0 : -1,
-            className: 'flex-1 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-colors focus:outline-none focus:ring-2 ring-sky-500 ' +
+            className: 'flex-1 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 ring-sky-500 ' +
               (sel ? 'bg-sky-700 text-white shadow' : 'bg-white text-slate-800 hover:bg-sky-50 border border-slate-500')
           }, t.icon + ' ' + t.label);
         }
@@ -24073,12 +24073,12 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                 h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.nutritionlab.urine_color', 'Urine color'), className: 'grid grid-cols-2 md:grid-cols-4 gap-3' },
                   URINE_COLORS.map(function(c, i) {
                     var sel = (urineIdx === i);
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: 'uc-' + i,
                       onClick: function() { setUrineIdx(i); },
                       role: 'radio', 'aria-checked': sel ? 'true' : 'false',
                       'aria-label': c.label + ' — ' + c.status,
-                      className: 'rounded-xl border-2 p-3 text-left transition-all focus:outline-none focus:ring-2 ring-sky-500 ' +
+                      className: 'rounded-xl border-2 p-3 text-left transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 ring-sky-500 ' +
                         (sel ? 'border-sky-600 ring-2 ring-sky-300 shadow-lg' : 'border-slate-300 hover:border-sky-400')
                     },
                       h('div', { style: { width: '100%', height: 36, background: c.hex, borderRadius: 6, border: '1px solid var(--allo-stem-border, #cbd5e1)' }, 'aria-hidden': 'true' }),
@@ -24682,7 +24682,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                             h('span', { className: 'font-mono text-slate-800' }, e.pct + '%')
                           ),
                           h('div', { className: 'h-3 rounded-full overflow-hidden bg-slate-200', 'aria-hidden': true },
-                            h('div', { className: 'h-full transition-all', style: { width: e.pct + '%', background: r.color } })
+                            h('div', { className: 'h-full transition-all motion-reduce:transition-none', style: { width: e.pct + '%', background: r.color } })
                           ),
                           h('div', { className: 'text-xs text-slate-700 mt-1 leading-snug' }, e.note)
                         );

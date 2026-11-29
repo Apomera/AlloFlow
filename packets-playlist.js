@@ -100,6 +100,8 @@
       glossaryText: '',
       stationMode: false,
       qrPublicKey: '',
+      wsFont: 'arial',
+      wsPageSize: 'letter',
     };
   }
 
@@ -123,11 +125,44 @@
     } catch (_) {}
   }
 
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      if (!ls || typeof ls.getItem !== 'function') return empty;
+      var raw = ls.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        form: '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function applySharedUdlDefaults(base) {
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) base.wsFont = normalizePrintFont(udl.fontFamily);
+    if (udl.pageSize) base.wsPageSize = normalizePageSize(udl.pageSize);
+    if (udl.bilingualLang) base.homeLanguages = [udl.bilingualLang];
+    return base;
+  }
+
   function recall() {
     var base = defaultState();
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) return applySharedUdlDefaults(base);
       var parsed = JSON.parse(raw, function (k, v) {
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       });
@@ -147,6 +182,8 @@
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.stationMode = !!parsed.stationMode;
       if (typeof parsed.qrPublicKey === 'string') base.qrPublicKey = parsed.qrPublicKey;
+      if (typeof parsed.wsFont === 'string') base.wsFont = normalizePrintFont(parsed.wsFont);
+      if (typeof parsed.wsPageSize === 'string') base.wsPageSize = normalizePageSize(parsed.wsPageSize);
     } catch (_) {}
     return base;
   }
@@ -462,6 +499,137 @@
     setText('batch-said', parts.join(' '));
   }
 
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+
+  function wsEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalizePrintFont(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+
+  function fontEntryFor(value) {
+    return WS_PRINT_FONTS[normalizePrintFont(value)] || WS_PRINT_FONTS.arial;
+  }
+
+  function normalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+
+  function getPrintOpts(overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var fontSel = $('f-ws-font');
+    var pageSel = $('f-ws-page-size');
+    var fontId = normalizePrintFont(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.wsFont))));
+    var pageSize = normalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.wsPageSize)));
+    return {
+      fontId: fontId,
+      font: fontEntryFor(fontId),
+      pageSize: pageSize
+    };
+  }
+
+  function syncPassportPrintStyle(opts) {
+    if (!document || !document.head) return;
+    var st = $('pl-print-page-style');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'pl-print-page-style';
+      document.head.appendChild(st);
+    }
+    var extra = opts.fontId === 'opendyslexic' ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;' : '';
+    st.textContent = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }\n'
+      + '.paper-pl-sheet { font-family: ' + opts.font.css + '; ' + extra + ' }';
+  }
+
+  function buildPrintablePassportHtml(resultArg, overrides) {
+    var res = resultArg || built;
+    var stages = (res && Array.isArray(res.stages) && res.stages.length)
+      ? res.stages
+      : (state && Array.isArray(state.stages) ? state.stages : []);
+    if (!stages.length) return '';
+    var opts = getPrintOpts(overrides);
+    var titleText = String((state && state.title) || '').trim() || 'Unit Learning Playlist';
+    var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = opts.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.45;';
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 10px; }',
+      '.ws-title { margin: 0; font-size: 1.35em; font-weight: 700; color: #000000; }',
+      '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-intro { margin: 8px 0 12px; padding: 8px 10px; border-left: 3px solid #000000; background: #ffffff; color: #000000; }',
+      '.ws-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }',
+      '.ws-stage { padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }',
+      '.ws-stage-name { margin: 0; font-weight: 700; font-size: 1.02em; color: #000000; }',
+      '.ws-stage-meta { font-size: 0.86em; font-weight: 600; color: #808080; }',
+      '.ws-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 600; font-size: 0.92em; margin-bottom: 6px; }',
+      '.ws-check { display: inline-flex; align-items: center; gap: 6px; }',
+      '.ws-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #000000; background: #ffffff; }',
+      '.ws-note { margin: 4px 0 0; font-size: 0.88em; color: #808080; }',
+      '.ws-foot { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed #000000; color: #000000; break-inside: avoid; }',
+      '@media print { body { padding: 0; } }'
+    ].join('\n');
+
+    var supportsLine = 'Complete each stage in order and check off your progress as you go.';
+    if (state && state.homeLanguages && state.homeLanguages.length) {
+      supportsLine += ' Home-language directions available in file: ' + state.homeLanguages.join(', ') + '.';
+    }
+    if (state && state.adaptiveScaffold) {
+      supportsLine += ' Step-by-step hints and stretch challenges are turned on.';
+    }
+
+    var body = [];
+    body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '">');
+    body.push('<header class="ws-head"><h1 class="ws-title">' + wsEsc(titleText + ' \u2014 Unit Passport') + '</h1><p class="ws-fields">Name: ________________________ &nbsp; Date: ______________</p></header>');
+    body.push('<p class="ws-intro">' + wsEsc(supportsLine) + '</p>');
+    body.push('<ol class="ws-stages">');
+    stages.forEach(function (st, idx) {
+      var countTxt = st.itemCount ? (st.itemCount + (st.itemCount === 1 ? ' item' : ' items')) : '';
+      var metaBits = [st.domain || '', countTxt].filter(Boolean);
+      body.push('<li class="ws-stage"><div class="ws-stage-head"><p class="ws-stage-name">Stage ' + (idx + 1) + ': ' + wsEsc(st.label || st.activity || 'Activity') + '</p>');
+      if (metaBits.length) body.push('<span class="ws-stage-meta">' + wsEsc(metaBits.join(' \u00b7 ')) + '</span>');
+      body.push('</div><div class="ws-checks">');
+      ['Started', 'Finished stage', 'Checked feedback'].forEach(function (lbl) {
+        body.push('<span class="ws-check"><span class="ws-box" aria-hidden="true"></span><span>' + wsEsc(lbl) + '</span></span>');
+      });
+      body.push('</div><p class="ws-note">My quick note or question: ________________________________________________</p></li>');
+    });
+    body.push('</ol>');
+    body.push('<div class="ws-foot"><span class="ws-check"><span class="ws-box" aria-hidden="true"></span><span>All ' + stages.length + ' stages completed and final work saved.</span></span><p class="ws-note">One support that helped me during this unit: ________________________________________</p></div>');
+    body.push('</main>');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + wsEsc(titleText) + ' \u2014 Unit Passport</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
+      + body.join('\n')
+      + '\n</body>\n</html>\n';
+  }
+
   function drawPaperSheet(result) {
     var sheet = $('paper-pl-sheet');
     var fold = $('paper-pl-fold');
@@ -472,6 +640,14 @@
       sheet.hidden = true;
       return;
     }
+
+    var opts = getPrintOpts();
+    if ($('f-ws-font') && $('f-ws-font').value !== opts.fontId) $('f-ws-font').value = opts.fontId;
+    if ($('f-ws-page-size') && $('f-ws-page-size').value !== opts.pageSize) $('f-ws-page-size').value = opts.pageSize;
+    syncPassportPrintStyle(opts);
+    sheet.setAttribute('data-font', opts.fontId);
+    sheet.setAttribute('data-page-size', opts.pageSize);
+    sheet.style.fontFamily = opts.font.css;
 
     var titleText = String(state.title || '').trim() || 'Unit Learning Playlist';
     var header = el('div', 'paper-pl-header');
@@ -525,6 +701,171 @@
 
     sheet.setAttribute('data-ready', '1');
     sheet.hidden = !(fold && fold.open);
+  }
+
+  var lazyScriptPromises = Object.create(null);
+  function loadLocalScript(file, attr, isReady) {
+    if (isReady()) return Promise.resolve(true);
+    if (lazyScriptPromises[file]) return lazyScriptPromises[file];
+    if (!document || typeof document.createElement !== 'function') return Promise.resolve(false);
+    lazyScriptPromises[file] = new Promise(function (resolve) {
+      var settled = false;
+      var finish = function () {
+        if (settled) return;
+        settled = true;
+        var ok = !!isReady();
+        if (!ok) delete lazyScriptPromises[file];
+        resolve(ok);
+      };
+      try {
+        var existing = document.querySelector && document.querySelector('script[' + attr + '="1"]');
+        if (existing) {
+          existing.addEventListener('load', finish);
+          existing.addEventListener('error', finish);
+          if (typeof window.setTimeout === 'function') window.setTimeout(finish, 4000);
+          return;
+        }
+        var sc = document.createElement('script');
+        sc.setAttribute('src', file);
+        sc.async = true;
+        sc.setAttribute(attr, '1');
+        sc.onload = finish;
+        sc.onerror = finish;
+        (document.head || document.documentElement || document.body).appendChild(sc);
+      } catch (_) {
+        delete lazyScriptPromises[file];
+        resolve(false);
+      }
+    });
+    return lazyScriptPromises[file];
+  }
+
+  function ensureDocxTools() {
+    var hasZip = function () {
+      return !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
+    };
+    var hasDocx = function () {
+      return !!(window.AlloPacketDocx
+        && typeof window.AlloPacketDocx.buildPlaylistPassportDocx === 'function'
+        && typeof window.AlloPacketDocx.downloadDocx === 'function');
+    };
+    return loadLocalScript('packets_zip.js', 'data-allo-zip', hasZip).then(function (zipOk) {
+      if (!zipOk) return null;
+      return loadLocalScript('packets_docx.js', 'data-allo-docx', hasDocx).then(function (docxOk) {
+        return docxOk ? window.AlloPacketDocx : null;
+      });
+    });
+  }
+
+  function buildPlaylistDocxPayload(overrides) {
+    if (!built || !Array.isArray(built.stages) || !built.stages.length) return null;
+    var opts = getPrintOpts(overrides);
+    var titleText = String(state.title || '').trim() || 'Unit Learning Playlist';
+    return {
+      title: titleText,
+      stages: built.stages.map(function (st, idx) {
+        var srcSt = (state.stages && state.stages[idx]) || {};
+        return {
+          label: st.label || srcSt.label || st.activity || ('Stage ' + (idx + 1)),
+          activity: st.activity || srcSt.activity || '',
+          domain: st.domain || srcSt.domain || '',
+          itemCount: st.itemCount || 0,
+          summary: st.summary || srcSt.summary || '',
+        };
+      }),
+      adaptiveScaffold: !!state.adaptiveScaffold,
+      homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
+      stationMode: !!state.stationMode,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+    };
+  }
+
+  function downloadPlaylistDocx(overrides) {
+    if (!built) buildNow();
+    var opts = getPrintOpts(overrides);
+    var payload = buildPlaylistDocxPayload(overrides);
+    if (!payload) {
+      announce('Build the unit playlist before downloading the Word passport.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-docx');
+    if (btn) btn.disabled = true;
+    announce('Preparing Word unit passport (.docx)...');
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib || !window.AlloPacketZip) {
+        announce('Could not load the Word passport builder. Load the page again.');
+        return false;
+      }
+      var res = docxLib.buildPlaylistPassportDocx(payload, {
+        zip: window.AlloPacketZip,
+        fontFamily: opts.font.docx,
+        pageSize: opts.pageSize,
+      });
+      if (docxLib.downloadDocx(res, window, document)) {
+        announce('Downloaded ' + res.filename + '.');
+        return true;
+      }
+      announce('This browser could not save the Word file.');
+      return false;
+    }).catch(function () {
+      announce('Could not create the Word unit passport.');
+      return false;
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
+  }
+
+  function downloadClassroomBundle(overrides) {
+    if (!built) buildNow();
+    if (!built || !built.html) {
+      announce('Build the unit playlist before downloading the classroom bundle.');
+      return Promise.resolve(false);
+    }
+    if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
+      announce('The zip helper did not load. Load the page again.');
+      return Promise.resolve(false);
+    }
+    var opts = getPrintOpts(overrides);
+    var payload = buildPlaylistDocxPayload(overrides);
+    var passportHtml = buildPrintablePassportHtml(built, overrides);
+    if (!payload || !passportHtml) {
+      announce('Build the unit playlist before downloading the classroom bundle.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-bundle');
+    if (btn) btn.disabled = true;
+    announce('Preparing classroom bundle (.zip)...');
+    return ensureDocxTools().then(function (docxLib) {
+      var docxBytes = null;
+      if (docxLib && typeof docxLib.buildPlaylistPassportDocx === 'function') {
+        var res = docxLib.buildPlaylistPassportDocx(payload, {
+          zip: window.AlloPacketZip,
+          filename: '03-Student-Passport-Editable.docx',
+          fontFamily: opts.font.docx,
+          pageSize: opts.pageSize,
+        });
+        if (res && res.bytes) docxBytes = res.bytes;
+      }
+      var zip = window.AlloPacketZip.create();
+      var enc = new TextEncoder();
+      zip.add('01-Unit-Playlist.html', enc.encode(built.html));
+      zip.add('02-Student-Passport-Printable.html', enc.encode(passportHtml));
+      if (docxBytes) zip.add('03-Student-Passport-Editable.docx', docxBytes);
+      var parts = zip.finish();
+      var stem = String(built.plain || built.name || 'unit-playlist').replace(/\.html$/i, '') || 'unit-playlist';
+      var zname = stem + '-classroom-bundle.zip';
+      downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
+      announce('Downloaded ' + zname + '.');
+      return true;
+    }).catch(function () {
+      announce('Could not create the classroom bundle.');
+      return false;
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
   }
 
   function buildNow() {
@@ -670,6 +1011,8 @@
     if (step === 2) drawStep2();
     if (step === 3) {
       $('f-title').value = state.title || '';
+      if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
+      if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
       buildNow();
     }
     if (focusHeading) {
@@ -864,6 +1207,22 @@
         try { window.print(); } catch (_) {}
       });
     }
+    var docxBtn = $('download-docx');
+    if (docxBtn) {
+      docxBtn.addEventListener('click', function () { downloadPlaylistDocx(); });
+    }
+    var bundleBtn = $('download-bundle');
+    if (bundleBtn) {
+      bundleBtn.addEventListener('click', function () { downloadClassroomBundle(); });
+    }
+    var refreshPrintOpts = function () {
+      if ($('f-ws-font')) state.wsFont = normalizePrintFont($('f-ws-font').value);
+      if ($('f-ws-page-size')) state.wsPageSize = normalizePageSize($('f-ws-page-size').value);
+      remember();
+      if (built) drawPaperSheet(built);
+    };
+    if ($('f-ws-font')) $('f-ws-font').addEventListener('change', refreshPrintOpts);
+    if ($('f-ws-page-size')) $('f-ws-page-size').addEventListener('change', refreshPrintOpts);
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
     $('reopen-file').addEventListener('change', function (e) {
@@ -917,10 +1276,23 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
+    if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
+    drawBilingualPills();
     wireEvents();
     gotoStep(1, false);
     checkHandoff();
   }
+
+  window.AlloPlaylistPrint = {
+    WS_PRINT_FONTS: WS_PRINT_FONTS,
+    getPrintOpts: getPrintOpts,
+    buildPrintablePassportHtml: buildPrintablePassportHtml,
+    buildDocxPayload: buildPlaylistDocxPayload,
+    downloadPlaylistDocx: downloadPlaylistDocx,
+    downloadClassroomBundle: downloadClassroomBundle,
+    getState: function () { return state; }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

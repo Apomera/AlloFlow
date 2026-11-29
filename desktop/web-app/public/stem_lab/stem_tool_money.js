@@ -3336,7 +3336,7 @@ window.StemLab = window.StemLab || {
                         type: 'button',
                         onClick: function () { sfxMoneyClick(); upd('tab', card.id); },
                         'aria-pressed': isActive,
-                        className: 'rounded-xl border p-3 text-left transition-all hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 ' +
+                        className: 'rounded-xl border p-3 text-left transition-all motion-reduce:transition-none hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 ' +
                           (isActive ? card.tone : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'),
                         style: { minHeight: 94 }
                       },
@@ -3415,7 +3415,7 @@ window.StemLab = window.StemLab || {
                       if (placed.length) markMoneyAnswerShown(coinCountItemId);
                       if (cart.length) markMoneyAnswerShown(groceryMathItemId);
                       upd('challengeMode', !d.challengeMode); upd('coinGuess', null); upd('coinGuessFb', null); upd('cartGuessSubtotal', null); upd('cartGuessTax', null); upd('cartGuessTotal', null); upd('cartCheckoutFb', null); },
-                      className: "px-3 py-1.5 rounded-lg text-xs font-black transition-all " + (d.challengeMode ? 'bg-amber-400 text-amber-900 ring-2 ring-amber-200 shadow-lg' : 'bg-black/20 text-white border border-white/30 hover:bg-black/30')
+                      className: "px-3 py-1.5 rounded-lg text-xs font-black transition-all motion-reduce:transition-none " + (d.challengeMode ? 'bg-amber-400 text-amber-900 ring-2 ring-amber-200 shadow-lg' : 'bg-black/20 text-white border border-white/30 hover:bg-black/30')
                     }, d.challengeMode ? '\uD83C\uDFAF Challenge ON' : '\uD83C\uDFAF Challenge Mode'),
                     // Grade selector
                     React.createElement("select", { value: grade, onChange: function (e) { upd('grade', e.target.value); resetExchangeContext(); upd('storeItems', null); upd('cart', []); resetGroceryCheckout(); resetCashierContext(); },
@@ -3466,7 +3466,7 @@ window.StemLab = window.StemLab || {
               React.createElement("div", { id: 'money-activity-list', className: "gap-1 bg-slate-100 rounded-xl p-1", style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))' }, role: 'tablist', 'aria-label': __alloT('stem.money.money_tool_sections', 'Money Tool sections') },
                 visibleMoneyTabs.map(function (t, tabIndex) {
                   return React.createElement("button", { type: 'button', key: t.id, id: 'money-tool-tab-' + t.id, onClick: function () { upd('tab', t.id); }, onKeyDown: function(event) { moveMoneyTab(event, tabIndex); }, role: 'tab', 'aria-selected': tab === t.id, 'aria-controls': 'money-tool-panel', tabIndex: tab === t.id ? 0 : -1,
-                    style: { minHeight: 44 }, className: "px-2 py-2 rounded-lg text-xs font-bold transition-all " + (tab === t.id ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-700 hover:text-emerald-700 hover:bg-white/60')
+                    style: { minHeight: 44 }, className: "px-2 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (tab === t.id ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-700 hover:text-emerald-700 hover:bg-white/60')
                   }, t.label);
                 })
               ),
@@ -3520,7 +3520,7 @@ window.StemLab = window.StemLab || {
                           upd('coinGuess', null); upd('coinGuessFb', null); // a new total, as removing a piece already did
                         },
                         'aria-label': __alloT('stem.money.add_coin', 'Add coin') + ': ' + coin.name + ' (' + fmt(coin.value) + ')',
-                        className: "flex flex-col items-center gap-1 group transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full",
+                        className: "flex flex-col items-center gap-1 group transition-transform motion-reduce:transition-none hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full",
                         title: coin.name + ' = ' + fmt(coin.value)
                       },
                         renderCoinVisual(coin, false),
@@ -3540,7 +3540,7 @@ window.StemLab = window.StemLab || {
                         },
                         'aria-label': __alloT('stem.money.add_bill', 'Add bill') + ': ' + bill.name + ' (' + fmt(bill.value) + ')',
                         title: bill.name + ' = ' + fmt(bill.value),
-                        className: "group transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-md"
+                        className: "group transition-transform motion-reduce:transition-none hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-md"
                       },
                         renderBillVisual(bill, false)
 
@@ -3559,9 +3559,9 @@ window.StemLab = window.StemLab || {
                         : React.createElement("span", { className: "text-lg font-black text-emerald-700" }, fmt(boardTotal)),
                       placed.length > 1 && React.createElement('button', { type: 'button', onClick: function () {
                         upd('placed', placed.slice().sort(function (a, b) { return b.value - a.value || (isPlacedBill(a) === isPlacedBill(b) ? 0 : isPlacedBill(a) ? -1 : 1); }));
-                      }, 'aria-label': __alloT('stem.money.organize_cash_aria', 'Organize cash from highest to lowest denomination'), className: 'px-2 py-1 rounded-md text-[0.625rem] font-bold text-slate-700 bg-slate-100 border border-slate-300 hover:bg-slate-200 transition-colors' }, __alloT('stem.money.organize_cash', '↕ Organize')),
+                      }, 'aria-label': __alloT('stem.money.organize_cash_aria', 'Organize cash from highest to lowest denomination'), className: 'px-2 py-1 rounded-md text-[0.625rem] font-bold text-slate-700 bg-slate-100 border border-slate-300 hover:bg-slate-200 transition-colors motion-reduce:transition-none' }, __alloT('stem.money.organize_cash', '↕ Organize')),
                       placed.length > 0 && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.clear', "Clear"), onClick: function () { upd('placed', []); upd('coinGuess', null); upd('coinGuessFb', null); },
-                        className: "transition-colors text-[0.6875rem] text-red-400 hover:text-red-800 font-bold"
+                        className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-red-400 hover:text-red-800 font-bold"
                       }, __alloT('stem.money.clear_2', "\u2715 Clear"))
                     )
                   ),
@@ -3623,7 +3623,7 @@ window.StemLab = window.StemLab || {
                                   upd('placed', pr.items.map(function (it, idx) { return { name: it.name, value: it.value, id: now + '-p' + idx }; }));
                                   upd('coinGuess', null); upd('coinGuessFb', null);
                                 },
-                                className: "px-2.5 py-1.5 rounded-full text-[0.6875rem] font-bold border border-emerald-400 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                                className: "px-2.5 py-1.5 rounded-full text-[0.6875rem] font-bold border border-emerald-400 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                               }, pr.label);
                             });
                           })()
@@ -3636,7 +3636,7 @@ window.StemLab = window.StemLab || {
                               upd('placed', placed.filter(function (_, idx) { return idx !== pi; }));
                               upd('coinGuess', null); upd('coinGuessFb', null);
                             }, title: 'Remove ' + p.name,
-                            className: "allo-money-placed-piece transition-all hover:scale-110 hover:opacity-70 cursor-pointer animate-in zoom-in fade-in duration-300"
+                            className: "allo-money-placed-piece transition-all motion-reduce:transition-none hover:scale-110 hover:opacity-70 cursor-pointer animate-in zoom-in fade-in duration-300"
                           },
                             isBill
                               ? (function () { var bd = cur.bills.find(function (k) { return k.name === p.name; }) || { name: p.name, value: p.value, color: '#85bb65' }; return renderBillVisual(bd, true); })()
@@ -3656,7 +3656,7 @@ window.StemLab = window.StemLab || {
                         upd('coinGuessFb', isRight ? { ok: true, msg: '\u2705 Correct! Total is ' + fmt(actual) + '!' } : { ok: false, msg: '\u274C Not quite. The total is ' + fmt(actual) + '. You guessed ' + fmt(guess || 0) + '.' });
                         if (!isRight) markMoneyAnswerShown(coinCountItemId);
                         if (isRight) awardMoneyXPOnce('coin-counting', [currency, placed.map(function (piece) { return piece.value; })], 10, 'coin counting challenge');
-                      }, disabled: d.coinGuess == null || !!(d.coinGuessFb && d.coinGuessFb.ok) || coinLocked, className: "px-4 py-2 bg-amber-700 text-white font-bold rounded-lg hover:bg-amber-800 transition-all text-xs disabled:opacity-40" }, d.coinGuessFb && d.coinGuessFb.ok ? __alloT('stem.money.solved', '\u2713 Solved') : __alloT('stem.money.check_2', '\u2714 Check'))
+                      }, disabled: d.coinGuess == null || !!(d.coinGuessFb && d.coinGuessFb.ok) || coinLocked, className: "px-4 py-2 bg-amber-700 text-white font-bold rounded-lg hover:bg-amber-800 transition-all motion-reduce:transition-none text-xs disabled:opacity-40" }, d.coinGuessFb && d.coinGuessFb.ok ? __alloT('stem.money.solved', '\u2713 Solved') : __alloT('stem.money.check_2', '\u2714 Check'))
                     ),
                     d.coinGuessFb && React.createElement("p", { className: "text-xs font-bold mt-2 " + (d.coinGuessFb.ok ? 'text-green-600' : 'text-red-500') }, d.coinGuessFb.msg),
                     coinLocked && moneyAnswerShownNotice('mt-2 text-slate-700')
@@ -3849,12 +3849,12 @@ window.StemLab = window.StemLab || {
                             onClick: function() { upd('crDifficulty', dm.id); },
                             'aria-pressed': active,
                             'aria-label': dm.label + ': ' + dm.sub,
-                            className: 'px-3 py-2 rounded-lg text-xs font-bold transition-all border-2 ' +
+                            className: 'px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border-2 ' +
                               (active
                                 ? (dm.id === 'easy' ? 'bg-emerald-700 text-white border-emerald-800 shadow-md'
                                   : dm.id === 'standard' ? 'bg-amber-600 text-zinc-900 border-amber-400 shadow-md'
                                   : 'bg-red-700 text-white border-red-500 shadow-md')
-                                : 'transition-colors bg-zinc-800 text-zinc-400 border-zinc-700 hover:border-zinc-500')
+                                : 'transition-colors motion-reduce:transition-none bg-zinc-800 text-zinc-400 border-zinc-700 hover:border-zinc-500')
                           },
                             React.createElement('div', null, dm.label),
                             React.createElement('div', { className: 'text-[0.625rem] font-normal opacity-80 mt-0.5' }, dm.sub)
@@ -3884,7 +3884,7 @@ window.StemLab = window.StemLab || {
                     ) : null,
                     React.createElement("div", { className: "text-center" },
                       React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.i_m_ready', "I'm Ready"), onClick: function() { upd('crIntro', false); genCashierRound(); },
-                        className: "px-8 py-3 bg-amber-500 text-zinc-900 font-black text-lg rounded-xl hover:bg-amber-400 hover:scale-105 transition-all shadow-[0_0_15px_rgba(251,191,36,0.5)]"
+                        className: "px-8 py-3 bg-amber-500 text-zinc-900 font-black text-lg rounded-xl hover:bg-amber-400 hover:scale-105 transition-all motion-reduce:transition-none shadow-[0_0_15px_rgba(251,191,36,0.5)]"
                       }, __alloT('stem.money.i_m_ready_2', "I'm Ready \u2192"))
                     )
                   ) : null,
@@ -3913,7 +3913,7 @@ window.StemLab = window.StemLab || {
                         [0, 1, 2].map(function (queueIndex) {
                           var queueDone = queueIndex < (crServed % 3);
                           var queueCurrent = queueIndex === (crServed % 3);
-                          return React.createElement('div', { key: 'queue-customer-' + queueIndex, className: 'w-9 h-9 rounded-full flex items-center justify-center text-sm font-black border-2 transition-colors ' + (queueDone ? 'bg-emerald-700 border-emerald-400 text-white' : queueCurrent ? 'bg-amber-400 border-amber-200 text-zinc-900' : 'bg-zinc-900 border-zinc-600 text-zinc-300') }, queueDone ? '\u2713' : queueCurrent ? (crCustomer.emoji || '\uD83D\uDE42') : '\u2022');
+                          return React.createElement('div', { key: 'queue-customer-' + queueIndex, className: 'w-9 h-9 rounded-full flex items-center justify-center text-sm font-black border-2 transition-colors motion-reduce:transition-none ' + (queueDone ? 'bg-emerald-700 border-emerald-400 text-white' : queueCurrent ? 'bg-amber-400 border-amber-200 text-zinc-900' : 'bg-zinc-900 border-zinc-600 text-zinc-300') }, queueDone ? '\u2713' : queueCurrent ? (crCustomer.emoji || '\uD83D\uDE42') : '\u2022');
                         })
                       )
                     ),
@@ -3958,7 +3958,7 @@ window.StemLab = window.StemLab || {
 
                       // Patience Bar
                       React.createElement("div", { className: "h-1 w-full bg-zinc-700 mb-4 rounded-full overflow-hidden" },
-                        React.createElement("div", { className: "h-full transition-all duration-100", style: { width: crPatiencePct + '%', backgroundColor: crPatiencePct > 50 ? '#34d399' : crPatiencePct > 20 ? '#fbbf24' : '#ef4444' } })
+                        React.createElement("div", { className: "h-full transition-all motion-reduce:transition-none duration-100", style: { width: crPatiencePct + '%', backgroundColor: crPatiencePct > 50 ? '#34d399' : crPatiencePct > 20 ? '#fbbf24' : '#ef4444' } })
                       ),
                       React.createElement("div", { className: "flex items-center gap-3 mb-4 relative z-0" },
                         React.createElement("div", { className: "w-12 h-12 rounded-full bg-zinc-700 flex items-center justify-center text-3xl shadow-inner border border-zinc-600" }, crCustomer.emoji),
@@ -4042,12 +4042,12 @@ window.StemLab = window.StemLab || {
                               onClick: function () { if (crBotTtsOn && typeof ctx.stopTTS === 'function') { try { ctx.stopTTS(); } catch (e) {} } upd('crBotTtsOn', !crBotTtsOn); },
                               'aria-pressed': crBotTtsOn,
                               title: crBotTtsOn ? 'Stop reading aloud' : 'Read aloud',
-                              className: 'text-[0.625rem] font-bold px-2 py-0.5 rounded ' + (crBotTtsOn ? 'bg-indigo-600 text-white' : 'transition-colors bg-zinc-800 text-zinc-300 hover:bg-zinc-700')
+                              className: 'text-[0.625rem] font-bold px-2 py-0.5 rounded ' + (crBotTtsOn ? 'bg-indigo-600 text-white' : 'transition-colors motion-reduce:transition-none bg-zinc-800 text-zinc-300 hover:bg-zinc-700')
                             }, crBotTtsOn ? '🔊 Voice on' : '🔈 Voice off'),
                             React.createElement("button", { type: 'button',
                               onClick: function () { upd('crBotMessage', null); },
                               title: __alloT('stem.money.dismiss', 'Dismiss'),
-                              className: 'transition-colors text-[0.625rem] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+                              className: 'transition-colors motion-reduce:transition-none text-[0.625rem] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                             }, __alloT('stem.money.dismiss_2', 'Dismiss'))
                           )
                         )
@@ -4124,7 +4124,7 @@ window.StemLab = window.StemLab || {
                         React.createElement("div", { className: "text-center bg-zinc-800 rounded-lg px-2 py-2 border border-zinc-700 shadow-inner w-20" }, React.createElement("p", { className: "text-zinc-500 text-[0.6875rem] uppercase font-bold" }, __alloT('stem.money.speed', "Speed")), React.createElement("p", { className: "text-sky-400 font-black text-lg leading-tight" }, "+" + crFb.speed)),
                         React.createElement("div", { className: "text-center bg-zinc-800 rounded-lg px-2 py-2 border border-amber-900/50 shadow-inner w-20" }, React.createElement("p", { className: "text-amber-500/70 text-[0.6875rem] uppercase font-bold" }, __alloT('stem.money.total_3', "Total")), React.createElement("p", { className: "text-amber-400 font-black text-lg leading-tight" }, "+" + crFb.score))
                       ),
-                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_customer', "Next Customer"), onClick: genCashierRound, className: "w-full py-4 bg-amber-500 text-zinc-900 font-black rounded-xl hover:bg-amber-400 hover:scale-105 transition-all text-sm shadow-[0_0_15px_rgba(251,191,36,0.3)] mt-2" }, __alloT('stem.money.next_customer_2', "Next Customer \u2192"))
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_customer', "Next Customer"), onClick: genCashierRound, className: "w-full py-4 bg-amber-500 text-zinc-900 font-black rounded-xl hover:bg-amber-400 hover:scale-105 transition-all motion-reduce:transition-none text-sm shadow-[0_0_15px_rgba(251,191,36,0.3)] mt-2" }, __alloT('stem.money.next_customer_2', "Next Customer \u2192"))
                     ) :
                     React.createElement("div", { className: "flex gap-2 relative z-20 mt-2" },
                       React.createElement("div", { className: "relative flex-1" },
@@ -4136,11 +4136,11 @@ window.StemLab = window.StemLab || {
                           onKeyDown: function(e) { if (!_moneyIgnoreKey(e) && e.key === 'Enter') submitCashierAnswer(); },
                           placeholder: __alloT('stem.money.total',"Total..."), autoFocus: true,
                           'aria-label': __alloT('stem.money.cashier_register_answer', 'Cashier register answer'),
-                          className: "w-full pl-12 pr-4 py-4 bg-zinc-800 border-2 border-zinc-400 rounded-xl text-zinc-100 font-mono text-xl font-bold focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-all shadow-inner"
+                          className: "w-full pl-12 pr-4 py-4 bg-zinc-800 border-2 border-zinc-400 rounded-xl text-zinc-100 font-mono text-xl font-bold focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-all motion-reduce:transition-none shadow-inner"
                         })
                       ),
                       React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.a11y_enter', 'ENTER'), onClick: submitCashierAnswer, disabled: !crAnswer,
-                        className: "px-6 bg-emerald-700 text-white font-black rounded-xl hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-md text-lg active:scale-95"
+                        className: "px-6 bg-emerald-700 text-white font-black rounded-xl hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all motion-reduce:transition-none shadow-md text-lg active:scale-95"
                       }, "ENTER")
                     )
                   ) : null,
@@ -4205,8 +4205,8 @@ window.StemLab = window.StemLab || {
                         )
                       ) : null,
                       React.createElement("div", { className: "flex flex-col items-center space-y-3 w-full" },
-                        React.createElement("button", { type: 'button', onClick: startCashierRush, className: "px-8 py-3 bg-amber-500 text-zinc-900 font-black text-lg rounded-xl hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(251,191,36,0.5)] w-full max-w-[280px]" }, __alloT('stem.money.play_again', "Play Again \u21BB")),
-                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.exit_emergency', "Exit Emergency"), onClick: function() { upd('crActive', false); }, className: "px-8 py-3 bg-transparent text-zinc-400 font-black text-sm rounded-xl hover:text-white hover:bg-zinc-800 transition-all w-full max-w-[280px] border border-zinc-700" }, __alloT('stem.money.exit_emergency_2', "Exit Emergency"))
+                        React.createElement("button", { type: 'button', onClick: startCashierRush, className: "px-8 py-3 bg-amber-500 text-zinc-900 font-black text-lg rounded-xl hover:bg-amber-400 transition-all motion-reduce:transition-none shadow-[0_0_15px_rgba(251,191,36,0.5)] w-full max-w-[280px]" }, __alloT('stem.money.play_again', "Play Again \u21BB")),
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.exit_emergency', "Exit Emergency"), onClick: function() { upd('crActive', false); }, className: "px-8 py-3 bg-transparent text-zinc-400 font-black text-sm rounded-xl hover:text-white hover:bg-zinc-800 transition-all motion-reduce:transition-none w-full max-w-[280px] border border-zinc-700" }, __alloT('stem.money.exit_emergency_2', "Exit Emergency"))
                       )
                     )
                   ) : null
@@ -4214,7 +4214,7 @@ window.StemLab = window.StemLab || {
                   // ── Header row: Recipe Mode toggle (middle+) ──
                 grade !== 'elementary' && React.createElement("div", { className: "flex items-center justify-between flex-wrap gap-2" },
                   React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.select_a_recipe', "Select a Recipe"), onClick: function () { upd('recipeMode', !recipeMode); upd('activeRecipe', null); },
-                    className: "px-3 py-1.5 rounded-lg text-xs font-black transition-all " + (recipeMode ? 'bg-purple-700 text-white ring-2 ring-purple-300 shadow-lg' : 'bg-white text-purple-600 border border-purple-600 hover:bg-purple-50')
+                    className: "px-3 py-1.5 rounded-lg text-xs font-black transition-all motion-reduce:transition-none " + (recipeMode ? 'bg-purple-700 text-white ring-2 ring-purple-300 shadow-lg' : 'bg-white text-purple-600 border border-purple-600 hover:bg-purple-50')
                   }, recipeMode ? '\uD83D\uDCCB Recipe Mode ON' : '\uD83D\uDCCB Recipe Mode')
                 ),
 
@@ -4225,7 +4225,7 @@ window.StemLab = window.StemLab || {
                   React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3" },
                     RECIPES.map(function (r, ri) {
                       return React.createElement("button", { type: 'button', key: ri, onClick: function () { upd('activeRecipe', activeRecipe === ri ? null : ri); upd('recipeFb', null); },
-                        className: "p-2 rounded-xl text-center transition-all border-2 " + (activeRecipe === ri ? 'border-purple-500 bg-purple-100 shadow-md' : 'border-slate-200 bg-white hover:border-purple-600')
+                        className: "p-2 rounded-xl text-center transition-all motion-reduce:transition-none border-2 " + (activeRecipe === ri ? 'border-purple-500 bg-purple-100 shadow-md' : 'border-slate-200 bg-white hover:border-purple-600')
                       },
                         React.createElement("span", { className: "text-2xl" }, r.icon),
                         React.createElement("p", { className: "text-[0.6875rem] font-bold text-slate-700 mt-0.5" }, r.name.replace(/^[^\s]+\s/, ''))
@@ -4263,8 +4263,8 @@ window.StemLab = window.StemLab || {
                         } else {
                           upd('recipeFb', { ok: false, msg: '\u274C Missing ' + result.missing.length + ' item(s): ' + result.missing.join(', ') });
                         }
-                      }, disabled: !!(d.recipeFb && d.recipeFb.ok), className: "flex-1 px-4 py-2 bg-purple-700 text-white font-bold rounded-xl hover:bg-purple-600 transition-all text-sm shadow-md disabled:opacity-50" }, d.recipeFb && d.recipeFb.ok ? __alloT('stem.money.solved', "\u2713 Solved") : __alloT('stem.money.check_recipe_cart_2', "\u2714 Check Recipe Cart")),
-                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.clear_3', "Clear"), onClick: function () { upd('cart', []); upd('recipeFb', null); resetGroceryCheckout(); }, className: "transition-colors px-3 py-2 text-xs text-red-400 hover:text-red-800 font-bold" }, __alloT('stem.money.clear_4', "Clear"))
+                      }, disabled: !!(d.recipeFb && d.recipeFb.ok), className: "flex-1 px-4 py-2 bg-purple-700 text-white font-bold rounded-xl hover:bg-purple-600 transition-all motion-reduce:transition-none text-sm shadow-md disabled:opacity-50" }, d.recipeFb && d.recipeFb.ok ? __alloT('stem.money.solved', "\u2713 Solved") : __alloT('stem.money.check_recipe_cart_2', "\u2714 Check Recipe Cart")),
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.clear_3', "Clear"), onClick: function () { upd('cart', []); upd('recipeFb', null); resetGroceryCheckout(); }, className: "transition-colors motion-reduce:transition-none px-3 py-2 text-xs text-red-400 hover:text-red-800 font-bold" }, __alloT('stem.money.clear_4', "Clear"))
                     ),
                     d.recipeFb && React.createElement("p", { className: "text-xs font-bold " + (d.recipeFb.ok ? 'text-green-600' : 'text-red-500') }, d.recipeFb.msg)
                   )
@@ -4275,7 +4275,7 @@ window.StemLab = window.StemLab || {
                   storeCats.map(function (cat) {
                     var catIcons = { All: '\uD83C\uDFEA', Produce: '\uD83E\uDD6C', Meat: '\uD83E\uDD69', Dairy: '\uD83E\uDDC0', Bakery: '\uD83C\uDF5E', Pantry: '\uD83E\uDD6B', Frozen: '\uD83E\uDDCA', Drinks: '\uD83E\uDD64', Snacks: '\uD83C\uDF6B' };
                     return React.createElement("button", { type: 'button', key: cat, onClick: function () { upd('storeCat', cat); },
-                      className: "px-2 py-1 rounded-full text-[0.6875rem] font-bold transition-all " + (storeCat === cat ? 'bg-orange-700 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-400 hover:bg-orange-50')
+                      className: "px-2 py-1 rounded-full text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (storeCat === cat ? 'bg-orange-700 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-400 hover:bg-orange-50')
                     }, (catIcons[cat] || '\uD83C\uDFEA') + ' ' + cat);
                   })
                 ),
@@ -4304,7 +4304,7 @@ window.StemLab = window.StemLab || {
                             },
                             'aria-pressed': active,
                             title: sd.title,
-                            className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold transition-all ' +
+                            className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold transition-all motion-reduce:transition-none ' +
                               (active ? 'bg-orange-700 text-white shadow-sm' : 'text-orange-800 hover:bg-orange-100')
                           }, sd.label);
                         })
@@ -4339,7 +4339,7 @@ window.StemLab = window.StemLab || {
                               }
                             },
                             disabled: checkoutActive,
-                            className: "w-full p-3 bg-white rounded-xl border text-left group transition-all " + (checkoutActive ? 'border-orange-100 opacity-45 cursor-not-allowed' : isAdding ? 'border-orange-400 ring-2 ring-orange-200 shadow-md' : 'border-orange-100 hover:border-orange-600 hover:shadow-md')
+                            className: "w-full p-3 bg-white rounded-xl border text-left group transition-all motion-reduce:transition-none " + (checkoutActive ? 'border-orange-100 opacity-45 cursor-not-allowed' : isAdding ? 'border-orange-400 ring-2 ring-orange-200 shadow-md' : 'border-orange-100 hover:border-orange-600 hover:shadow-md')
                           },
                             React.createElement("div", { className: "text-2xl mb-1" }, item.name.split(' ')[0]),
                             React.createElement("p", { className: "text-xs font-bold text-slate-700 truncate" }, item.name.substring(item.name.indexOf(' ') + 1)),
@@ -4347,15 +4347,15 @@ window.StemLab = window.StemLab || {
                               React.createElement("span", { className: "text-sm font-black text-emerald-700" }, fmt(displayPrice)),
                               isWeighed && React.createElement("span", { className: "text-[0.6875rem] text-orange-700 font-bold" }, "/" + item.pricePer)
                             ),
-                            React.createElement("span", { className: "text-[0.6875rem] font-bold " + (isWeighed ? 'text-orange-700' : 'transition-colors text-orange-700 group-hover:text-orange-800') }, isWeighed ? '\u2696 Enter weight' : '+ Add to cart')
+                            React.createElement("span", { className: "text-[0.6875rem] font-bold " + (isWeighed ? 'text-orange-700' : 'transition-colors motion-reduce:transition-none text-orange-700 group-hover:text-orange-800') }, isWeighed ? '\u2696 Enter weight' : '+ Add to cart')
                           ),
                           // Weight entry popup for per-lb items
                           isAdding && React.createElement("div", { className: "absolute z-20 left-0 right-0 -bottom-2 translate-y-full bg-white rounded-xl p-3 shadow-xl border-2 border-orange-300 space-y-2" },
                             React.createElement("p", { className: "text-[0.6875rem] font-bold text-orange-700 text-center" }, "How many " + item.pricePer + "s?"),
                             React.createElement("div", { className: "flex items-center gap-1.5" },
-                              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.decrease_item_weight', "Decrease item weight"), onClick: function () { upd('weightInput', Math.max(0.25, weightValue - 0.25)); upd('weightInputDraft', null); }, className: "transition-colors px-2 py-1 bg-slate-100 rounded-lg text-xs font-bold hover:bg-slate-200" }, "\u2212"),
+                              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.decrease_item_weight', "Decrease item weight"), onClick: function () { upd('weightInput', Math.max(0.25, weightValue - 0.25)); upd('weightInputDraft', null); }, className: "transition-colors motion-reduce:transition-none px-2 py-1 bg-slate-100 rounded-lg text-xs font-bold hover:bg-slate-200" }, "\u2212"),
                               React.createElement("input", { type: "number", step: "0.25", min: "0.25", value: moneyDraftValue('weightInputDraft', weightValue), 'aria-label': __alloT('stem.money.item_weight_in_pounds', 'Item weight in pounds'), onChange: function (e) { updateMoneyNumberDraft('weightInputDraft', 'weightInput', e.target.value, { min: 0.25 }); }, onBlur: function (e) { finishMoneyNumberDraft('weightInputDraft', 'weightInput', e.target.value, { min: 0.25 }, 1); }, className: "w-14 text-center px-1 py-1 border border-orange-600 rounded-lg text-xs font-bold focus:ring-2 focus:ring-orange-400 outline-none" }),
-                              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.increase_item_weight', "Increase item weight"), onClick: function () { upd('weightInput', weightValue + 0.25); upd('weightInputDraft', null); }, className: "transition-colors px-2 py-1 bg-slate-100 rounded-lg text-xs font-bold hover:bg-slate-200" }, "+"),
+                              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.increase_item_weight', "Increase item weight"), onClick: function () { upd('weightInput', weightValue + 0.25); upd('weightInputDraft', null); }, className: "transition-colors motion-reduce:transition-none px-2 py-1 bg-slate-100 rounded-lg text-xs font-bold hover:bg-slate-200" }, "+"),
                               React.createElement("span", { className: "text-[0.6875rem] text-slate-600 font-bold" }, item.pricePer)
                             ),
                             React.createElement("p", { className: "text-xs font-bold text-center text-emerald-700" }, "= " + fmt(displayPrice * weightValue)),
@@ -4367,7 +4367,7 @@ window.StemLab = window.StemLab || {
                               upd('weightItemIdx', null);
                               upd('weightInputDraft', null);
                               if (typeof addToast === 'function') addToast('Added ' + w + ' ' + item.pricePer + ' ' + item.name + '!', 'success');
-                            }, className: "w-full px-3 py-1.5 bg-orange-700 text-white text-xs font-bold rounded-lg hover:bg-orange-800 transition-all" }, __alloT('stem.money.add_to_cart_3', "\uD83D\uDED2 Add to Cart"))
+                            }, className: "w-full px-3 py-1.5 bg-orange-700 text-white text-xs font-bold rounded-lg hover:bg-orange-800 transition-all motion-reduce:transition-none" }, __alloT('stem.money.add_to_cart_3', "\uD83D\uDED2 Add to Cart"))
                           )
                         );
                       })
@@ -4409,7 +4409,7 @@ window.StemLab = window.StemLab || {
                               lastReceipt.returnedPieces && lastReceipt.returnedPieces.length ? React.createElement('p', { className: 'text-[0.625rem] text-slate-600' }, __alloT('stem.money.cash_drawer_returned', 'Cash drawer returned') + ': ' + lastReceipt.returnedPieces.map(function (piece) { return piece.count + '\u00D7 ' + piece.label; }).join(', ')) : null,
                               React.createElement('p', { className: 'rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-1.5 text-center text-[0.625rem] font-mono font-bold text-emerald-800' }, lastReceipt.hasTax ? lastReceipt.subtotalLabel + ' + ' + lastReceipt.taxLabel + ' = ' + lastReceipt.totalLabel : lastReceipt.subtotalLabel + ' = ' + lastReceipt.totalLabel)
                             ),
-                            React.createElement('button', { type: 'button', onClick: function () { upd('lastReceipt', null); }, className: 'w-full mt-3 px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition-colors' }, __alloT('stem.money.shop_again', 'Shop again'))
+                            React.createElement('button', { type: 'button', onClick: function () { upd('lastReceipt', null); }, className: 'w-full mt-3 px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition-colors motion-reduce:transition-none' }, __alloT('stem.money.shop_again', 'Shop again'))
                           )
                         : React.createElement("p", { className: "text-xs text-slate-600 text-center py-4" }, recipeMode && selectedRecipe ? "Shop for the recipe ingredients!" : "Cart is empty. Click items to add!"))
                       : React.createElement("div", { className: "space-y-1.5 max-h-[320px] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-emerald-500", role: 'region', tabIndex: 0, 'aria-label': __alloT('stem.money.current_cart_items', 'Current cart items') },
@@ -4431,7 +4431,7 @@ window.StemLab = window.StemLab || {
                                   if (!isWeighted && item.qty > 1) { upd('cart', cart.map(function (c, idx) { return idx === ci ? Object.assign({}, c, { qty: c.qty - 1 }) : c; })); }
                                   else { upd('cart', cart.filter(function (_, idx) { return idx !== ci; })); }
                                   upd('cartCheckoutFb', null); upd('recipeFb', null);
-                                }, className: "transition-colors ml-1 text-red-300 hover:text-red-500 text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed"
+                                }, className: "transition-colors motion-reduce:transition-none ml-1 text-red-300 hover:text-red-500 text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed"
                               }, "\u2715")
                             );
                           })
@@ -4469,15 +4469,15 @@ window.StemLab = window.StemLab || {
                         if (allOk) {
                           awardMoneyXPOnce('grocery-mental-math', [currency, cartReceiptSnapshot], 15, 'grocery mental math');
                         }
-                      }, disabled: d.cartGuessTotal == null || !!(d.cartCheckoutFb && d.cartCheckoutFb.ok) || groceryMathLocked, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all text-sm shadow-md disabled:opacity-40" }, d.cartCheckoutFb && d.cartCheckoutFb.ok ? __alloT('stem.money.solved', '\u2713 Solved') : __alloT('stem.money.check_my_math_2', '\uD83E\uDDE0 Check My Math')),
+                      }, disabled: d.cartGuessTotal == null || !!(d.cartCheckoutFb && d.cartCheckoutFb.ok) || groceryMathLocked, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all motion-reduce:transition-none text-sm shadow-md disabled:opacity-40" }, d.cartCheckoutFb && d.cartCheckoutFb.ok ? __alloT('stem.money.solved', '\u2713 Solved') : __alloT('stem.money.check_my_math_2', '\uD83E\uDDE0 Check My Math')),
                       d.cartCheckoutFb && React.createElement("p", { role: 'status', 'aria-live': 'polite', className: "text-xs font-bold " + (d.cartCheckoutFb.ok ? 'text-green-600' : 'text-red-500') }, d.cartCheckoutFb.msg),
                       groceryMathLocked && moneyAnswerShownNotice('text-slate-700'),
                       d.cartCheckoutFb && d.cartCheckoutFb.ok && React.createElement("button", { type: 'button', onClick: function () {
                         upd('checkoutActive', true); upd('checkoutStep', 'payment'); upd('checkoutEstimate', d.cartGuessTotal); upd('weightItemIdx', null);
                         upd('checkoutEstimateFb', { ok: true, msg: __alloT('stem.money.mental_math_verified', 'Mental math verified. Choose how to pay.') });
                         upd('checkoutPayment', null); upd('checkoutTender', null); upd('checkoutReturned', []); upd('checkoutChangeFb', null);
-                      }, className: "w-full px-4 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-black rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-all text-sm shadow-md" }, __alloT('stem.money.continue_to_payment', '\uD83D\uDCB3 Continue to Payment')),
-                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.clear_cart', "Clear Cart"), onClick: function () { upd('cart', []); upd('cartGuessSubtotal', null); upd('cartGuessTax', null); upd('cartGuessTotal', null); upd('cartCheckoutFb', null); resetGroceryCheckout(); }, className: "transition-colors w-full px-3 py-1.5 text-xs text-red-400 hover:text-red-800 font-bold" }, __alloT('stem.money.clear_cart_2', "Clear Cart"))
+                      }, className: "w-full px-4 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-black rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-all motion-reduce:transition-none text-sm shadow-md" }, __alloT('stem.money.continue_to_payment', '\uD83D\uDCB3 Continue to Payment')),
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.clear_cart', "Clear Cart"), onClick: function () { upd('cart', []); upd('cartGuessSubtotal', null); upd('cartGuessTax', null); upd('cartGuessTotal', null); upd('cartCheckoutFb', null); resetGroceryCheckout(); }, className: "transition-colors motion-reduce:transition-none w-full px-3 py-1.5 text-xs text-red-400 hover:text-red-800 font-bold" }, __alloT('stem.money.clear_cart_2', "Clear Cart"))
                     ),
                     // Complete Checkout Journey: estimate, choose payment, and make change.
                     (!challengeMode || checkoutActive) && cart.length > 0 && React.createElement("div", { className: "mt-3 pt-3 border-t border-emerald-200 space-y-2" },
@@ -4508,8 +4508,8 @@ window.StemLab = window.StemLab || {
                           upd('checkoutActive', true); upd('checkoutStep', 'estimate'); upd('checkoutEstimate', ''); upd('weightItemIdx', null);
                           upd('checkoutEstimateFb', null); upd('checkoutPayment', null); upd('checkoutTender', null);
                           upd('checkoutReturned', []); upd('checkoutChangeFb', null);
-                        }, className: "w-full px-4 py-3 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-black rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-all text-sm shadow-md" }, __alloT('stem.money.start_complete_checkout', '\uD83D\uDED2 Start Complete Checkout')),
-                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.clear_cart_3', "Clear Cart"), onClick: function () { upd('cart', []); resetGroceryCheckout(); }, className: "transition-colors w-full px-3 py-1.5 text-xs text-red-400 hover:text-red-800 font-bold" }, __alloT('stem.money.clear_cart_4', "Clear Cart"))
+                        }, className: "w-full px-4 py-3 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-black rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-all motion-reduce:transition-none text-sm shadow-md" }, __alloT('stem.money.start_complete_checkout', '\uD83D\uDED2 Start Complete Checkout')),
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.clear_cart_3', "Clear Cart"), onClick: function () { upd('cart', []); resetGroceryCheckout(); }, className: "transition-colors motion-reduce:transition-none w-full px-3 py-1.5 text-xs text-red-400 hover:text-red-800 font-bold" }, __alloT('stem.money.clear_cart_4', "Clear Cart"))
                       ) : React.createElement('div', { className: 'rounded-2xl border-2 border-teal-300 bg-white p-3 shadow-lg space-y-3' },
                         React.createElement('div', { className: 'flex items-center justify-between gap-2' },
                           React.createElement('div', null,
@@ -4573,7 +4573,7 @@ window.StemLab = window.StemLab || {
                               { id: 'debit', icon: '\uD83D\uDCB3', label: __alloT('stem.money.debit', 'Debit') },
                               { id: 'credit', icon: '\uD83C\uDFE6', label: __alloT('stem.money.credit', 'Credit') }
                             ].map(function (method) {
-                              return React.createElement('button', { key: method.id, type: 'button', 'aria-pressed': checkoutPayment === method.id, onClick: function () { upd('checkoutPayment', method.id); upd('checkoutTender', null); upd('checkoutReturned', []); upd('checkoutChangeFb', null); }, className: 'rounded-xl border-2 px-2 py-3 text-center transition-all ' + (checkoutPayment === method.id ? 'border-teal-500 bg-teal-50 shadow-md' : 'border-slate-200 bg-white hover:border-teal-300') },
+                              return React.createElement('button', { key: method.id, type: 'button', 'aria-pressed': checkoutPayment === method.id, onClick: function () { upd('checkoutPayment', method.id); upd('checkoutTender', null); upd('checkoutReturned', []); upd('checkoutChangeFb', null); }, className: 'rounded-xl border-2 px-2 py-3 text-center transition-all motion-reduce:transition-none ' + (checkoutPayment === method.id ? 'border-teal-500 bg-teal-50 shadow-md' : 'border-slate-200 bg-white hover:border-teal-300') },
                                 React.createElement('span', { 'aria-hidden': true, className: 'text-2xl' }, method.icon),
                                 React.createElement('p', { className: 'mt-1 text-[0.625rem] font-black text-slate-700' }, method.label)
                               );
@@ -4618,7 +4618,7 @@ window.StemLab = window.StemLab || {
                             React.createElement('div', { className: 'flex flex-wrap justify-center gap-1.5' },
                               checkoutReturnDenominations.map(function (denomination, denominationIndex) {
                                 var wouldOvershoot = checkoutReturnedTotal + denomination.value > checkoutChangeDue + (1 / changeScale / 2);
-                                return React.createElement('button', { key: 'checkout-denom-' + denominationIndex, type: 'button', disabled: wouldOvershoot || (checkoutChangeFb && checkoutChangeFb.ok), onClick: function () { upd('checkoutReturned', checkoutReturned.concat([denomination.value])); upd('checkoutChangeFb', null); }, className: 'min-w-14 rounded-lg border-2 px-2 py-2 text-[0.625rem] font-black transition-all disabled:opacity-35 ' + (denomination.isBill ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:border-emerald-500' : 'border-amber-300 bg-amber-50 text-amber-900 hover:border-amber-500') }, denomination.name + ' (' + fmt(denomination.value) + ')');
+                                return React.createElement('button', { key: 'checkout-denom-' + denominationIndex, type: 'button', disabled: wouldOvershoot || (checkoutChangeFb && checkoutChangeFb.ok), onClick: function () { upd('checkoutReturned', checkoutReturned.concat([denomination.value])); upd('checkoutChangeFb', null); }, className: 'min-w-14 rounded-lg border-2 px-2 py-2 text-[0.625rem] font-black transition-all motion-reduce:transition-none disabled:opacity-35 ' + (denomination.isBill ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:border-emerald-500' : 'border-amber-300 bg-amber-50 text-amber-900 hover:border-amber-500') }, denomination.name + ' (' + fmt(denomination.value) + ')');
                               })
                             ),
                             checkoutChangeFb ? React.createElement('p', { role: 'status', 'aria-live': 'polite', className: 'rounded-lg px-3 py-2 text-xs font-bold ' + (checkoutChangeFb.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-700') }, checkoutChangeFb.msg) : null,
@@ -4649,7 +4649,7 @@ window.StemLab = window.StemLab || {
                 !d.wpProblem && !d.wpLoading
                   ? React.createElement("div", { className: "text-center py-8" },
                       React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.generate_word_problem', "Generate Word Problem"), onClick: genWordProblem,
-                        className: "px-6 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold rounded-xl hover:from-violet-600 hover:to-purple-600 transition-all shadow-lg text-sm"
+                        className: "px-6 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold rounded-xl hover:from-violet-600 hover:to-purple-600 transition-all motion-reduce:transition-none shadow-lg text-sm"
                       }, __alloT('stem.money.generate_word_problem_2', "\u2728 Generate Word Problem"))
                     )
                   : d.wpLoading
@@ -4663,7 +4663,7 @@ window.StemLab = window.StemLab || {
                           React.createElement("p", { className: "text-sm text-slate-700 leading-relaxed" }, d.wpProblem.problem)
                         ),
                         d.wpProblem.hint && React.createElement("button", { type: 'button', onClick: function () { upd('wpShowHint', !d.wpShowHint); },
-                          className: "transition-colors text-xs font-bold text-amber-500 hover:text-amber-700"
+                          className: "transition-colors motion-reduce:transition-none text-xs font-bold text-amber-500 hover:text-amber-700"
                         }, d.wpShowHint ? '\uD83D\uDCA1 Hide Hint' : '\uD83D\uDCA1 Show Hint'),
                         d.wpShowHint && React.createElement("p", { className: "text-xs text-amber-800 bg-amber-50 p-3 rounded-lg border border-amber-200" }, d.wpProblem.hint),
                         React.createElement("div", { className: "flex items-center gap-3" },
@@ -4683,7 +4683,7 @@ window.StemLab = window.StemLab || {
                               if (isRight) awardMoneyXPOnce('ai-word-problem', [currency, d.wpProblem.problem, correct], 25, 'word problem solved');
                             },
                             disabled: !!(d.wpFeedback && d.wpFeedback.ok) || wordProblemLocked,
-                            className: "px-5 py-2 bg-violet-700 text-white font-bold rounded-xl hover:bg-violet-600 transition-all text-sm disabled:opacity-50"
+                            className: "px-5 py-2 bg-violet-700 text-white font-bold rounded-xl hover:bg-violet-600 transition-all motion-reduce:transition-none text-sm disabled:opacity-50"
                           }, d.wpFeedback && d.wpFeedback.ok ? __alloT('stem.money.solved', "\u2713 Solved") : __alloT('stem.money.check_6', "\u2714 Check"))
                         ),
                         d.wpFeedback && React.createElement("p", { className: "text-sm font-bold " + (d.wpFeedback.ok ? 'text-emerald-600' : 'text-red-500') }, d.wpFeedback.msg),
@@ -4693,7 +4693,7 @@ window.StemLab = window.StemLab || {
                           React.createElement("p", { className: "text-xs text-slate-600 leading-relaxed whitespace-pre-line" }, d.wpProblem.explanation)
                         ),
                         React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.new_problem', "New Problem"), onClick: genWordProblem,
-                          className: "px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all text-xs"
+                          className: "px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all motion-reduce:transition-none text-xs"
                         }, __alloT('stem.money.new_problem_2', "\u21BB New Problem"))
                       )
                   )
@@ -4707,14 +4707,14 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl p-5 border border-pink-200" },
                   React.createElement("h3", { className: "text-base font-bold text-pink-800 mb-3" }, __alloT('stem.money.tips_discounts_3', "\uD83D\uDCB3 Tips & Discounts")),
                   React.createElement("div", { className: "flex flex-wrap gap-2 mb-4" },
-                    React.createElement("button", { type: 'button', onClick: genTipProblem, className: "flex-1 px-4 py-2 rounded-xl text-xs font-bold transition-all " + ((d.tipMode || 'tip') === 'tip' ? 'bg-pink-700 text-white shadow-md' : 'bg-white text-pink-700 border border-pink-700 hover:bg-pink-50') }, __alloT('stem.money.tip_calculator', "\uD83C\uDF7D Tip Calculator")),
-                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.discount_shopping', "Discount Shopping"), onClick: genDiscountProblem, className: "flex-1 px-4 py-2 rounded-xl text-xs font-bold transition-all " + (d.tipMode === 'discount' ? 'bg-pink-700 text-white shadow-md' : 'bg-white text-pink-700 border border-pink-700 hover:bg-pink-50') }, __alloT('stem.money.discount_shopping_2', "\uD83C\uDFF7\uFE0F Discount Shopping"))
+                    React.createElement("button", { type: 'button', onClick: genTipProblem, className: "flex-1 px-4 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + ((d.tipMode || 'tip') === 'tip' ? 'bg-pink-700 text-white shadow-md' : 'bg-white text-pink-700 border border-pink-700 hover:bg-pink-50') }, __alloT('stem.money.tip_calculator', "\uD83C\uDF7D Tip Calculator")),
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.discount_shopping', "Discount Shopping"), onClick: genDiscountProblem, className: "flex-1 px-4 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + (d.tipMode === 'discount' ? 'bg-pink-700 text-white shadow-md' : 'bg-white text-pink-700 border border-pink-700 hover:bg-pink-50') }, __alloT('stem.money.discount_shopping_2', "\uD83C\uDFF7\uFE0F Discount Shopping"))
                   ),
                   // Tip mode
                   (d.tipMode || 'tip') === 'tip' && (!d.tipBill
                     ? React.createElement("div", { className: "text-center py-6" },
                         React.createElement("p", { className: "text-sm text-slate-600 mb-3" }, __alloT('stem.money.practice_calculating_restaurant_tips_a', "Practice calculating restaurant tips and splitting bills")),
-                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.generate_tip_problem', "Generate Tip Problem"), onClick: genTipProblem, className: "px-6 py-3 bg-gradient-to-r from-pink-700 to-rose-700 text-white font-bold rounded-xl hover:from-pink-600 hover:to-rose-600 transition-all shadow-lg text-sm" }, __alloT('stem.money.generate_tip_problem_2', "\u2728 Generate Tip Problem"))
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.generate_tip_problem', "Generate Tip Problem"), onClick: genTipProblem, className: "px-6 py-3 bg-gradient-to-r from-pink-700 to-rose-700 text-white font-bold rounded-xl hover:from-pink-600 hover:to-rose-600 transition-all motion-reduce:transition-none shadow-lg text-sm" }, __alloT('stem.money.generate_tip_problem_2', "\u2728 Generate Tip Problem"))
                       )
                     : React.createElement("div", { className: "space-y-4" },
                         React.createElement("div", { className: "bg-white rounded-xl p-4 shadow-sm border border-pink-100" },
@@ -4742,20 +4742,20 @@ window.StemLab = window.StemLab || {
                                 : { ok: false, msg: __alloT('stem.money.deep_tip_retry', 'Recheck the tip, add it to the bill, then divide by the number of diners. Use the percentage model if you want worked support.') }
                               );
                               if (isRight && d.percentLearningKey !== percentLearningKey('tip')) awardMoneyXPOnce('tip-calculation', [currency, d.tipBill, d.tipPct, d.tipDiners], 15, 'tip calculation');
-                            }, disabled: !!(d.tipFeedback && d.tipFeedback.ok) || tipLocked, className: "px-5 py-2 bg-pink-700 text-white font-bold rounded-xl hover:bg-pink-600 transition-all text-sm disabled:opacity-50"
+                            }, disabled: !!(d.tipFeedback && d.tipFeedback.ok) || tipLocked, className: "px-5 py-2 bg-pink-700 text-white font-bold rounded-xl hover:bg-pink-600 transition-all motion-reduce:transition-none text-sm disabled:opacity-50"
                           }, d.tipFeedback && d.tipFeedback.ok ? __alloT('stem.money.solved', "\u2713 Solved") : __alloT('stem.money.check_10', "\u2714 Check"))
                         ),
                         d.tipFeedback && React.createElement("p", { role: 'status', 'aria-live': 'polite', className: "text-sm font-bold " + (d.tipFeedback.ok ? 'text-emerald-700' : 'text-red-700') }, d.tipFeedback.msg),
                         tipLocked && moneyAnswerShownNotice('text-sm text-slate-700'),
                         renderPercentLearning('tip'),
-                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_problem_5', "Next Problem"), onClick: genTipProblem, className: "px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all text-xs" }, __alloT('stem.money.next_problem_6', "\u21BB Next Problem"))
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_problem_5', "Next Problem"), onClick: genTipProblem, className: "px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all motion-reduce:transition-none text-xs" }, __alloT('stem.money.next_problem_6', "\u21BB Next Problem"))
                       )
                   ),
                   // Discount mode
                   d.tipMode === 'discount' && (!d.discOriginal
                     ? React.createElement("div", { className: "text-center py-6" },
                         React.createElement("p", { className: "text-sm text-slate-600 mb-3" }, "Calculate sale prices with percentage discounts" + (gc.includePercent ? ' and coupons' : '')),
-                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.generate_discount_problem', "Generate Discount Problem"), onClick: genDiscountProblem, className: "px-6 py-3 bg-gradient-to-r from-pink-700 to-rose-700 text-white font-bold rounded-xl hover:from-pink-600 hover:to-rose-600 transition-all shadow-lg text-sm" }, __alloT('stem.money.generate_discount_problem_2', "\u2728 Generate Discount Problem"))
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.generate_discount_problem', "Generate Discount Problem"), onClick: genDiscountProblem, className: "px-6 py-3 bg-gradient-to-r from-pink-700 to-rose-700 text-white font-bold rounded-xl hover:from-pink-600 hover:to-rose-600 transition-all motion-reduce:transition-none shadow-lg text-sm" }, __alloT('stem.money.generate_discount_problem_2', "\u2728 Generate Discount Problem"))
                       )
                     : React.createElement("div", { className: "space-y-4" },
                         React.createElement("div", { className: "bg-white rounded-xl p-4 shadow-sm border border-pink-100" },
@@ -4785,13 +4785,13 @@ window.StemLab = window.StemLab || {
                                 : { ok: false, msg: __alloT('stem.money.deep_discount_retry', 'Find the percentage of the original price that remains, then subtract the coupon. Use the percentage model if you want worked support.') }
                               );
                               if (isRight && d.percentLearningKey !== percentLearningKey('discount')) awardMoneyXPOnce('discount-calculation', [currency, d.discOriginal, d.discPercent, d.discCoupon || 0], 15, 'discount calculation');
-                            }, disabled: !!(d.discFeedback && d.discFeedback.ok) || discountLocked, className: "px-5 py-2 bg-pink-700 text-white font-bold rounded-xl hover:bg-pink-600 transition-all text-sm disabled:opacity-50"
+                            }, disabled: !!(d.discFeedback && d.discFeedback.ok) || discountLocked, className: "px-5 py-2 bg-pink-700 text-white font-bold rounded-xl hover:bg-pink-600 transition-all motion-reduce:transition-none text-sm disabled:opacity-50"
                           }, d.discFeedback && d.discFeedback.ok ? __alloT('stem.money.solved', "\u2713 Solved") : __alloT('stem.money.check_12', "\u2714 Check"))
                         ),
                         d.discFeedback && React.createElement("p", { role: 'status', 'aria-live': 'polite', className: "text-sm font-bold " + (d.discFeedback.ok ? 'text-emerald-700' : 'text-red-700') }, d.discFeedback.msg),
                         discountLocked && moneyAnswerShownNotice('text-sm text-slate-700'),
                         renderPercentLearning('discount'),
-                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_problem_7', "Next Problem"), onClick: genDiscountProblem, className: "px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all text-xs" }, __alloT('stem.money.next_problem_8', "\u21BB Next Problem"))
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_problem_7', "Next Problem"), onClick: genDiscountProblem, className: "px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all motion-reduce:transition-none text-xs" }, __alloT('stem.money.next_problem_8', "\u21BB Next Problem"))
                       )
                   )
                 )
@@ -4914,7 +4914,7 @@ window.StemLab = window.StemLab || {
                         { id: 'borrow', icon: '\uD83C\uDFE6', label: __alloT('stem.money.borrow', 'Borrow'), amount: budgetBorrowCost, note: __alloT('stem.money.repay_next_month', 'repay next month') }
                       ].map(function (option) {
                         var selected = budgetEventChoice === option.id;
-                        return React.createElement('button', { key: option.id, type: 'button', disabled: budgetEventResolved || budgetUsed !== 100 || budgetIncome <= 0 || budgetEventCost <= 0, 'aria-pressed': selected, onClick: function () { chooseBudgetEventResponse(option.id); }, className: 'rounded-xl border-2 p-3 text-left transition-all disabled:cursor-not-allowed ' + (selected ? 'border-violet-500 bg-violet-100 shadow-md' : 'border-violet-100 bg-white hover:border-violet-300') + (budgetEventResolved && !selected ? ' opacity-45' : '') },
+                        return React.createElement('button', { key: option.id, type: 'button', disabled: budgetEventResolved || budgetUsed !== 100 || budgetIncome <= 0 || budgetEventCost <= 0, 'aria-pressed': selected, onClick: function () { chooseBudgetEventResponse(option.id); }, className: 'rounded-xl border-2 p-3 text-left transition-all motion-reduce:transition-none disabled:cursor-not-allowed ' + (selected ? 'border-violet-500 bg-violet-100 shadow-md' : 'border-violet-100 bg-white hover:border-violet-300') + (budgetEventResolved && !selected ? ' opacity-45' : '') },
                           React.createElement('span', { 'aria-hidden': true, className: 'text-2xl' }, option.icon),
                           React.createElement('p', { className: 'mt-1 text-xs font-black text-slate-800' }, option.label),
                           React.createElement('p', { className: 'text-sm font-black ' + (option.id === 'borrow' ? 'text-rose-700' : 'text-violet-700') }, fmt(option.amount)),
@@ -4956,7 +4956,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl p-4 border border-amber-200" },
                   React.createElement("div", { className: "flex items-center justify-between mb-3" },
                     React.createElement("h4", { className: "text-sm font-bold text-amber-800" }, __alloT('stem.money.fewest_coins_bills_challenge', "\uD83E\uDE99 Fewest Coins & Bills Challenge")),
-                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.make_this_amount_with_the_fewest_coins', "Make this amount with the FEWEST coins & bills"), onClick: genFewestCoinsChallenge, className: "px-3 py-1.5 bg-amber-700 text-white text-xs font-bold rounded-lg hover:bg-amber-800 transition-all" }, !d.fcTarget ? '\u2728 Start' : '\u21BB New')
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.make_this_amount_with_the_fewest_coins', "Make this amount with the FEWEST coins & bills"), onClick: genFewestCoinsChallenge, className: "px-3 py-1.5 bg-amber-700 text-white text-xs font-bold rounded-lg hover:bg-amber-800 transition-all motion-reduce:transition-none" }, !d.fcTarget ? '\u2728 Start' : '\u21BB New')
                   ),
                   d.fcTarget && React.createElement("div", { className: "space-y-3" },
                     React.createElement("div", { className: "bg-white rounded-xl p-4 text-center border border-amber-100" },
@@ -4970,7 +4970,7 @@ window.StemLab = window.StemLab || {
                         return React.createElement("button", { type: 'button', key: idx, onClick: function () {
                           upd('fcPlaced', [].concat(d.fcPlaced || [], [item.value]));
                           upd('fcFeedback', null);
-                        }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white border border-amber-600 hover:bg-amber-50 transition-all" }, (item.name || fmt(item.value)));
+                        }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white border border-amber-600 hover:bg-amber-50 transition-all motion-reduce:transition-none" }, (item.name || fmt(item.value)));
                       })
                     ),
                     // Placed items
@@ -4984,7 +4984,7 @@ window.StemLab = window.StemLab || {
                           return React.createElement("button", { type: 'button', key: pi, onClick: function () {
                             upd('fcPlaced', (d.fcPlaced || []).filter(function (_, idx) { return idx !== pi; }));
                             upd('fcFeedback', null);
-                          }, className: "px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[0.6875rem] font-bold hover:bg-red-100 hover:text-red-800 transition-all" }, fmt(v) + ' \u2715');
+                          }, className: "px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[0.6875rem] font-bold hover:bg-red-100 hover:text-red-800 transition-all motion-reduce:transition-none" }, fmt(v) + ' \u2715');
                         })
                       ),
                       React.createElement("div", { className: "flex gap-2" },
@@ -5001,8 +5001,8 @@ window.StemLab = window.StemLab || {
                             upd('fcFeedback', { ok: false, msg: '\u2705 Right amount, but ' + pieces + ' pieces. Can you do it in ' + d.fcOptimal + '?' });
                             awardMoneyXPOnce('fewest-coins', [currency, d.fcTarget], 10, 'fewest coins challenge');
                           }
-                        }, className: "flex-1 px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all text-xs" }, __alloT('stem.money.check_14', "\u2714 Check")),
-                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.reset_coin_selection', "Reset coin selection"), onClick: function () { upd('fcPlaced', []); upd('fcFeedback', null); }, className: "px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all text-xs" }, __alloT('stem.money.reset', "\u21BA Reset"))
+                        }, className: "flex-1 px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all motion-reduce:transition-none text-xs" }, __alloT('stem.money.check_14', "\u2714 Check")),
+                        React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.reset_coin_selection', "Reset coin selection"), onClick: function () { upd('fcPlaced', []); upd('fcFeedback', null); }, className: "px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all motion-reduce:transition-none text-xs" }, __alloT('stem.money.reset', "\u21BA Reset"))
                       ),
                       d.fcFeedback && React.createElement("p", { className: "text-xs font-bold mt-2 " + (d.fcFeedback.ok ? 'text-emerald-600' : 'text-red-500') }, d.fcFeedback.msg)
                     )
@@ -5013,13 +5013,13 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "bg-gradient-to-br from-teal-50 to-emerald-50 rounded-xl p-4 border border-teal-200" },
                   React.createElement("div", { className: "flex items-center justify-between mb-3" },
                     React.createElement("h4", { className: "text-sm font-bold text-teal-800" }, __alloT('stem.money.best_deal_unit_pricing', "\uD83D\uDED2 Best Deal: Unit Pricing")),
-                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_unit_price_problem', "Gen Unit Price Problem"), onClick: genUnitPriceProblem, className: "px-3 py-1.5 bg-teal-700 text-white text-xs font-bold rounded-lg hover:bg-teal-800 transition-all" }, !d.upItem ? '\u2728 Start' : '\u21BB New')
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_unit_price_problem', "Gen Unit Price Problem"), onClick: genUnitPriceProblem, className: "px-3 py-1.5 bg-teal-700 text-white text-xs font-bold rounded-lg hover:bg-teal-800 transition-all motion-reduce:transition-none" }, !d.upItem ? '\u2728 Start' : '\u21BB New')
                   ),
                   d.upItem && d.upA && d.upB && React.createElement("div", { className: "space-y-3" },
                     React.createElement("p", { className: "text-xs text-slate-600 text-center" }, "Which is the better deal for " + d.upItem.name + "?"),
                     React.createElement("div", { className: "grid grid-cols-2 gap-3" },
                       React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.option_a', "Option A"), disabled: unitPriceLocked, onClick: function () { upd('upAnswer', 'A'); upd('upFeedback', null); },
-                        className: "p-4 rounded-xl border-2 text-center transition-all hover:scale-[1.02] " + (d.upAnswer === 'A' ? 'border-teal-500 bg-teal-50 shadow-md' : 'border-slate-200 bg-white hover:border-teal-600')
+                        className: "p-4 rounded-xl border-2 text-center transition-all motion-reduce:transition-none hover:scale-[1.02] " + (d.upAnswer === 'A' ? 'border-teal-500 bg-teal-50 shadow-md' : 'border-slate-200 bg-white hover:border-teal-600')
                       },
                         React.createElement("p", { className: "text-2xl mb-1" }, d.upItem.name.split(' ')[0]),
                         React.createElement("p", { className: "text-lg font-black text-teal-700" }, fmt(d.upA.price)),
@@ -5027,7 +5027,7 @@ window.StemLab = window.StemLab || {
                         React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mt-1" }, __alloT('stem.money.option_a_2', 'Option A'))
                       ),
                       React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.option_b', "Option B"), disabled: unitPriceLocked, onClick: function () { upd('upAnswer', 'B'); upd('upFeedback', null); },
-                        className: "p-4 rounded-xl border-2 text-center transition-all hover:scale-[1.02] " + (d.upAnswer === 'B' ? 'border-teal-500 bg-teal-50 shadow-md' : 'border-slate-200 bg-white hover:border-teal-600')
+                        className: "p-4 rounded-xl border-2 text-center transition-all motion-reduce:transition-none hover:scale-[1.02] " + (d.upAnswer === 'B' ? 'border-teal-500 bg-teal-50 shadow-md' : 'border-slate-200 bg-white hover:border-teal-600')
                       },
                         React.createElement("p", { className: "text-2xl mb-1" }, d.upItem.name.split(' ')[0]),
                         React.createElement("p", { className: "text-lg font-black text-teal-700" }, fmt(d.upB.price)),
@@ -5047,7 +5047,7 @@ window.StemLab = window.StemLab || {
                       );
                       if (!isRight) markMoneyAnswerShown(unitPriceItemId);
                       if (isRight) awardMoneyXPOnce('unit-pricing', [currency, d.upItem.name, d.upA, d.upB], 15, 'unit pricing');
-                    }, disabled: unitPriceLocked, className: "w-full px-4 py-2 bg-teal-700 text-white font-bold rounded-xl hover:bg-teal-800 transition-all text-sm disabled:opacity-50" }, __alloT('stem.money.check_my_answer_2', "\u2714 Check My Answer")),
+                    }, disabled: unitPriceLocked, className: "w-full px-4 py-2 bg-teal-700 text-white font-bold rounded-xl hover:bg-teal-800 transition-all motion-reduce:transition-none text-sm disabled:opacity-50" }, __alloT('stem.money.check_my_answer_2', "\u2714 Check My Answer")),
                     d.upFeedback && React.createElement("p", { className: "text-xs font-bold " + (d.upFeedback.ok ? 'text-emerald-600' : 'text-red-500') }, d.upFeedback.msg),
                     unitPriceLocked && moneyAnswerShownNotice('text-slate-700')
                   )
@@ -5057,7 +5057,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl p-4 border border-indigo-200" },
                   React.createElement("div", { className: "flex items-center justify-between mb-3" },
                     React.createElement("h4", { className: "text-sm font-bold text-indigo-800" }, __alloT('stem.money.estimate_the_total', "\uD83E\uDDFE Estimate the Total")),
-                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_estimate_total', "Gen Estimate Total"), onClick: genEstimateTotal, className: "px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700 transition-all" }, !d.estItems ? '\u2728 Start' : '\u21BB New')
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_estimate_total', "Gen Estimate Total"), onClick: genEstimateTotal, className: "px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700 transition-all motion-reduce:transition-none" }, !d.estItems ? '\u2728 Start' : '\u21BB New')
                   ),
                   d.estItems && React.createElement("div", { className: "space-y-2" },
                     React.createElement("div", { className: "bg-white rounded-lg border border-indigo-100 p-3 space-y-1" },
@@ -5082,7 +5082,7 @@ window.StemLab = window.StemLab || {
                         if (ok) {
                           awardMoneyXPOnce('estimate-total', [currency, d.estItems, d.estTotal], 10, 'estimate total');
                         }
-                      }, disabled: estimateLocked, className: "px-4 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-all text-sm disabled:opacity-50" }, "\u2714")
+                      }, disabled: estimateLocked, className: "px-4 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-all motion-reduce:transition-none text-sm disabled:opacity-50" }, "\u2714")
                     ),
                     d.estFb && React.createElement("p", { className: "text-xs font-bold " + (d.estFb.ok ? 'text-green-600' : 'text-red-500') }, d.estFb.msg),
                     estimateLocked && moneyAnswerShownNotice('text-slate-700')
@@ -5093,7 +5093,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "bg-gradient-to-br from-rose-50 to-pink-50 rounded-xl p-4 border border-rose-200" },
                   React.createElement("div", { className: "flex items-center justify-between mb-3" },
                     React.createElement("h4", { className: "text-sm font-bold text-rose-800" }, __alloT('stem.money.check_the_change', "\uD83E\uDDD0 Check the Change")),
-                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.deep_new_change_check', 'Generate a change-check problem'), onClick: genChangeCheck, className: "px-3 py-1.5 bg-rose-700 text-white text-xs font-bold rounded-lg hover:bg-rose-600 transition-all" }, d.ccPrice == null ? '\u2728 Start' : '\u21BB New')
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.deep_new_change_check', 'Generate a change-check problem'), onClick: genChangeCheck, className: "px-3 py-1.5 bg-rose-700 text-white text-xs font-bold rounded-lg hover:bg-rose-600 transition-all motion-reduce:transition-none" }, d.ccPrice == null ? '\u2728 Start' : '\u21BB New')
                   ),
                   d.ccPrice != null && React.createElement("div", { className: "space-y-3" },
                     React.createElement("div", { className: "bg-white rounded-lg border border-rose-100 p-4 text-center space-y-1" },
@@ -5107,8 +5107,8 @@ window.StemLab = window.StemLab || {
                       React.createElement("p", { className: "text-xs font-bold text-rose-600 mt-2" }, __alloT('stem.money.is_this_the_right_change', "Is this the right change? \uD83E\uDD14"))
                     ),
                     React.createElement("div", { className: "grid grid-cols-2 gap-2" },
-                      React.createElement("button", { type: 'button', disabled: changeCheckLocked, onClick: function () { upd('ccAnswer', true); upd('ccFb', null); }, className: "py-2 rounded-xl font-bold text-sm transition-all " + (d.ccAnswer === true ? 'bg-green-700 text-white shadow-md' : 'bg-white border border-green-700 text-green-700 hover:bg-green-50') }, __alloT('stem.money.correct', "\u2705 Correct!")),
-                      React.createElement("button", { type: 'button', disabled: changeCheckLocked, onClick: function () { upd('ccAnswer', false); upd('ccFb', null); }, className: "py-2 rounded-xl font-bold text-sm transition-all " + (d.ccAnswer === false ? 'bg-red-700 text-white shadow-md' : 'bg-white border border-red-700 text-red-700 hover:bg-red-50') }, __alloT('stem.money.wrong', "\u274C Wrong!"))
+                      React.createElement("button", { type: 'button', disabled: changeCheckLocked, onClick: function () { upd('ccAnswer', true); upd('ccFb', null); }, className: "py-2 rounded-xl font-bold text-sm transition-all motion-reduce:transition-none " + (d.ccAnswer === true ? 'bg-green-700 text-white shadow-md' : 'bg-white border border-green-700 text-green-700 hover:bg-green-50') }, __alloT('stem.money.correct', "\u2705 Correct!")),
+                      React.createElement("button", { type: 'button', disabled: changeCheckLocked, onClick: function () { upd('ccAnswer', false); upd('ccFb', null); }, className: "py-2 rounded-xl font-bold text-sm transition-all motion-reduce:transition-none " + (d.ccAnswer === false ? 'bg-red-700 text-white shadow-md' : 'bg-white border border-red-700 text-red-700 hover:bg-red-50') }, __alloT('stem.money.wrong', "\u274C Wrong!"))
                     ),
                     d.ccAnswer != null && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.submit', "Submit"), onClick: function () {
                       if (changeCheckLocked) return;
@@ -5123,7 +5123,7 @@ window.StemLab = window.StemLab || {
                       if (correct) {
                         awardMoneyXPOnce('change-check', [currency, d.ccPrice, d.ccPaid, d.ccProposed], 12, 'change check');
                       }
-                    }, disabled: changeCheckLocked, className: "w-full px-4 py-2 bg-rose-700 text-white font-bold rounded-xl hover:bg-rose-600 transition-all text-sm disabled:opacity-50" }, __alloT('stem.money.submit_2', "\u2714 Submit")),
+                    }, disabled: changeCheckLocked, className: "w-full px-4 py-2 bg-rose-700 text-white font-bold rounded-xl hover:bg-rose-600 transition-all motion-reduce:transition-none text-sm disabled:opacity-50" }, __alloT('stem.money.submit_2', "\u2714 Submit")),
                     d.ccFb && React.createElement("p", { className: "text-xs font-bold " + (d.ccFb.ok ? 'text-green-600' : 'text-red-500') }, d.ccFb.msg),
                     changeCheckLocked && moneyAnswerShownNotice('text-slate-700')
                   )
@@ -5133,7 +5133,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "bg-gradient-to-br from-fuchsia-50 to-purple-50 rounded-xl p-4 border border-fuchsia-200" },
                   React.createElement("div", { className: "flex items-center justify-between mb-3" },
                     React.createElement("h4", { className: "text-sm font-bold text-fuchsia-800" }, __alloT('stem.money.coupon_stack', "\uD83C\uDFF7 Coupon Stack")),
-                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.original_price_2', "Original price:"), onClick: genCouponStack, className: "px-3 py-1.5 bg-fuchsia-700 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 transition-all" }, d.csOriginal == null ? '\u2728 Start' : '\u21BB New')
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.original_price_2', "Original price:"), onClick: genCouponStack, className: "px-3 py-1.5 bg-fuchsia-700 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 transition-all motion-reduce:transition-none" }, d.csOriginal == null ? '\u2728 Start' : '\u21BB New')
                   ),
                   d.csOriginal != null && React.createElement("div", { className: "space-y-3" },
                     React.createElement("div", { className: "bg-white rounded-lg border border-fuchsia-100 p-4 space-y-2" },
@@ -5158,7 +5158,7 @@ window.StemLab = window.StemLab || {
                         if (ok) {
                           awardMoneyXPOnce('coupon-stack', [currency, d.csOriginal, d.csDiscounts, d.csFinal], 15, 'coupon stack');
                         }
-                      }, disabled: couponStackLocked, className: "px-4 py-2 bg-fuchsia-700 text-white font-bold rounded-lg hover:bg-fuchsia-600 transition-all text-sm disabled:opacity-50" }, "\u2714")
+                      }, disabled: couponStackLocked, className: "px-4 py-2 bg-fuchsia-700 text-white font-bold rounded-lg hover:bg-fuchsia-600 transition-all motion-reduce:transition-none text-sm disabled:opacity-50" }, "\u2714")
                     ),
                     d.csFb && React.createElement("p", { className: "text-xs font-bold " + (d.csFb.ok ? 'text-green-600' : 'text-red-500') }, d.csFb.msg),
                     couponStackLocked && moneyAnswerShownNotice('text-slate-700')
@@ -5169,7 +5169,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "bg-gradient-to-br from-cyan-50 to-sky-50 rounded-xl p-4 border border-cyan-200" },
                   React.createElement("div", { className: "flex items-center justify-between mb-3" },
                     React.createElement("h4", { className: "text-sm font-bold text-cyan-800" }, __alloT('stem.money.word_problems_3', "\uD83D\uDCDD Word Problems")),
-                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_structured_problem_2', "Gen Structured Problem"), onClick: genStructuredProblem, className: "px-3 py-1.5 bg-cyan-700 text-white text-xs font-bold rounded-lg hover:bg-cyan-800 transition-all" }, !d.spText ? '\u2728 Start' : '\u21BB New')
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_structured_problem_2', "Gen Structured Problem"), onClick: genStructuredProblem, className: "px-3 py-1.5 bg-cyan-700 text-white text-xs font-bold rounded-lg hover:bg-cyan-800 transition-all motion-reduce:transition-none" }, !d.spText ? '\u2728 Start' : '\u21BB New')
                   ),
                   d.spText && d.spAnswers && React.createElement("div", { className: "space-y-3" },
                     React.createElement("div", { className: "bg-white rounded-lg border border-cyan-100 p-4" },
@@ -5203,7 +5203,7 @@ window.StemLab = window.StemLab || {
                       if (allOk) {
                         awardMoneyXPOnce('structured-word-problem', [currency, d.spText, d.spAnswers], 15, 'word problem');
                       }
-                    }, disabled: structuredLocked, className: "w-full px-4 py-2 bg-cyan-700 text-white font-bold rounded-xl hover:bg-cyan-800 transition-all text-sm disabled:opacity-50" }, __alloT('stem.money.check_my_answers_2', "\u2714 Check My Answers")),
+                    }, disabled: structuredLocked, className: "w-full px-4 py-2 bg-cyan-700 text-white font-bold rounded-xl hover:bg-cyan-800 transition-all motion-reduce:transition-none text-sm disabled:opacity-50" }, __alloT('stem.money.check_my_answers_2', "\u2714 Check My Answers")),
                     d.spFb && React.createElement("p", { className: "text-xs font-bold " + (d.spFb.ok ? 'text-green-600' : 'text-red-500') }, d.spFb.msg),
                     structuredLocked && moneyAnswerShownNotice('text-slate-700')
                   )
@@ -5215,7 +5215,7 @@ window.StemLab = window.StemLab || {
                     React.createElement("h4", { className: "text-sm font-bold text-amber-800" }, __alloT('stem.money.coin_drop', "\uD83E\uDE99 Coin Drop")),
                     React.createElement("div", { className: "flex items-center gap-2" },
                       cdStreak > 0 && React.createElement("span", { className: "px-2 py-0.5 bg-amber-100 rounded-full text-[0.6875rem] font-black text-amber-700" }, '\uD83D\uDD25 ' + cdStreak + ' streak'),
-                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.timer_running', "Timer running..."), onClick: genCoinDrop, className: "px-3 py-1.5 bg-amber-700 text-white text-xs font-bold rounded-lg hover:bg-amber-800 transition-all shadow-sm" }, cdTarget === 0 ? '\u2728 Start' : '\u21BB New')
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.timer_running', "Timer running..."), onClick: genCoinDrop, className: "px-3 py-1.5 bg-amber-700 text-white text-xs font-bold rounded-lg hover:bg-amber-800 transition-all motion-reduce:transition-none shadow-sm" }, cdTarget === 0 ? '\u2728 Start' : '\u21BB New')
                     )
                   ),
                   cdTarget > 0 && React.createElement("div", { className: "space-y-3" },
@@ -5275,7 +5275,7 @@ window.StemLab = window.StemLab || {
                             }
                           },
                           disabled: !!cdFb,
-                          className: "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all border-2 " + (wouldOvershoot && !cdFb ? 'border-red-600 bg-red-50 opacity-60' : 'border-amber-600 bg-white hover:border-amber-400 hover:shadow-md hover:scale-105') + (cdFb ? ' opacity-50 cursor-not-allowed' : '')
+                          className: "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all motion-reduce:transition-none border-2 " + (wouldOvershoot && !cdFb ? 'border-red-600 bg-red-50 opacity-60' : 'border-amber-600 bg-white hover:border-amber-400 hover:shadow-md hover:scale-105') + (cdFb ? ' opacity-50 cursor-not-allowed' : '')
                         },
                           React.createElement("div", {
                             className: "flex items-center justify-center rounded-full font-black text-white text-[0.6875rem]",
@@ -5289,11 +5289,11 @@ window.StemLab = window.StemLab || {
                     cdDropped.length > 0 && !cdFb && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.undo_last_coin', "Undo last coin"), onClick: function () {
                       var newDropped = cdDropped.slice(0, -1);
                       upd('cdDropped', newDropped);
-                    }, className: "transition-colors w-full px-3 py-1 text-xs text-slate-600 hover:text-slate-600 font-bold text-center" }, __alloT('stem.money.undo_last_coin_2', '\u21A9 Undo last coin')),
+                    }, className: "transition-colors motion-reduce:transition-none w-full px-3 py-1 text-xs text-slate-600 hover:text-slate-600 font-bold text-center" }, __alloT('stem.money.undo_last_coin_2', '\u21A9 Undo last coin')),
                     // Feedback
                     cdFb && React.createElement("div", { className: "space-y-2" },
                       React.createElement("p", { className: "text-xs font-bold text-center " + (cdFb.ok ? 'text-green-600' : 'text-red-500') }, cdFb.msg),
-                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_round', "Next Round"), onClick: genCoinDrop, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all text-sm shadow-md" }, __alloT('stem.money.next_round_2', '\u27A1 Next Round'))
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_round', "Next Round"), onClick: genCoinDrop, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all motion-reduce:transition-none text-sm shadow-md" }, __alloT('stem.money.next_round_2', '\u27A1 Next Round'))
                     )
                   )
                 ),
@@ -5312,7 +5312,7 @@ window.StemLab = window.StemLab || {
                     return React.createElement("button", { type: 'button', "aria-label": s.label.replace(/^[^\s]+\s/, ''), key: s.id, id: 'money-finance-tab-' + s.id, role: 'tab',
                       'aria-selected': finSub === s.id, 'aria-controls': 'money-finance-panel', tabIndex: finSub === s.id ? 0 : -1,
                       onKeyDown: function (event) { moveFinanceTab(event, index); }, onClick: function () { upd('finSub', s.id); },
-                      className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all " + (finSub === s.id ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg' : 'bg-white text-slate-600 border border-slate-400 hover:bg-blue-50')
+                      className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + (finSub === s.id ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg' : 'bg-white text-slate-600 border border-slate-400 hover:bg-blue-50')
                     }, s.label);
                   })
                 ),
@@ -5470,7 +5470,7 @@ window.StemLab = window.StemLab || {
                       return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.loan_amount', "Loan Amount"), key: k, onClick: function () {
                         upd('loanType', k); upd('loanAmt', loanPresets[k].amt); upd('loanRate', loanPresets[k].rate); upd('loanTerm', loanPresets[k].term);
                         clearMoneyDrafts(['loanAmtDraft', 'loanRateDraft', 'loanTermDraft']);
-                      }, className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all " + (loanType === k ? 'bg-rose-700 text-white shadow-md' : 'bg-white text-rose-700 border border-rose-700 hover:bg-rose-50') }, loanPresets[k].label);
+                      }, className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + (loanType === k ? 'bg-rose-700 text-white shadow-md' : 'bg-white text-rose-700 border border-rose-700 hover:bg-rose-50') }, loanPresets[k].label);
                     })
                   ),
                   // Controls
@@ -5563,7 +5563,7 @@ window.StemLab = window.StemLab || {
                       return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.target_amount_2', "Target Amount"), key: k, onClick: function () {
                         upd('sgGoal', k); upd('sgTarget', sgGoals[k].target); upd('sgHave', 0);
                         clearMoneyDrafts(['sgTargetDraft', 'sgHaveDraft']);
-                      }, className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all " + (sgGoal === k ? 'bg-emerald-700 text-white shadow-md' : 'bg-white text-emerald-700 border border-emerald-700 hover:bg-emerald-50') }, sgGoals[k].label);
+                      }, className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + (sgGoal === k ? 'bg-emerald-700 text-white shadow-md' : 'bg-white text-emerald-700 border border-emerald-700 hover:bg-emerald-50') }, sgGoals[k].label);
                     })
                   ),
                   // Controls
@@ -5631,7 +5631,7 @@ window.StemLab = window.StemLab || {
                 finSub === 'quiz' && React.createElement("div", financePanelProps("bg-gradient-to-br from-yellow-50 to-amber-50 rounded-xl p-5 border border-yellow-200 space-y-4"),
                   React.createElement("div", { className: "flex items-center justify-between" },
                     React.createElement("h3", { className: "text-base font-bold text-amber-800" }, __alloT('stem.money.financial_literacy_quiz', "\uD83E\uDDE0 Financial Literacy Quiz")),
-                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_fin_quiz', "Gen Fin Quiz"), onClick: genFinQuiz, className: "px-3 py-1.5 bg-amber-700 text-white text-xs font-bold rounded-lg hover:bg-amber-800 transition-all" }, d.fqIdx == null ? '\u2728 Start Quiz' : '\u21BB Next Question')
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_fin_quiz', "Gen Fin Quiz"), onClick: genFinQuiz, className: "px-3 py-1.5 bg-amber-700 text-white text-xs font-bold rounded-lg hover:bg-amber-800 transition-all motion-reduce:transition-none" }, d.fqIdx == null ? '\u2728 Start Quiz' : '\u21BB Next Question')
                   ),
                   d.fqIdx != null && (function () {
                     var fq = FIN_QUIZZES[d.fqIdx];
@@ -5649,9 +5649,9 @@ window.StemLab = window.StemLab || {
                           var isCorrect = ci === fq.correct;
                           var btnClass = revealed
                             ? (isCorrect ? 'border-green-500 bg-green-50 text-green-700' : (selected ? 'border-red-400 bg-red-50 text-red-700' : 'border-slate-200 bg-white text-slate-600'))
-                            : (selected ? 'border-amber-500 bg-amber-50 text-amber-700 shadow-md' : 'transition-colors border-slate-200 bg-white text-slate-600 hover:border-amber-600 hover:bg-amber-50');
+                            : (selected ? 'border-amber-500 bg-amber-50 text-amber-700 shadow-md' : 'transition-colors motion-reduce:transition-none border-slate-200 bg-white text-slate-600 hover:border-amber-600 hover:bg-amber-50');
                           return React.createElement("button", { type: 'button', key: ci, disabled: revealed, onClick: function () { upd('fqAnswer', ci); upd('fqFb', null); },
-                            className: "p-3 rounded-xl border-2 text-sm font-bold text-left transition-all " + btnClass
+                            className: "p-3 rounded-xl border-2 text-sm font-bold text-left transition-all motion-reduce:transition-none " + btnClass
                           }, String.fromCharCode(65 + ci) + '. ' + ch);
                         })
                       ),
@@ -5663,10 +5663,10 @@ window.StemLab = window.StemLab || {
                         if (ok) {
                           awardMoneyXPOnce('finance-quiz', [d.fqIdx, fq.q], 20, 'finance quiz');
                         }
-                      }, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all text-sm" }, __alloT('stem.money.submit_answer_2', "\u2714 Submit Answer")),
+                      }, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all motion-reduce:transition-none text-sm" }, __alloT('stem.money.submit_answer_2', "\u2714 Submit Answer")),
                       d.fqFb && React.createElement("div", { className: "rounded-lg p-3 text-xs font-medium leading-relaxed " + (d.fqFb.ok ? 'bg-green-50 border border-green-200 text-green-700' : 'bg-red-50 border border-red-200 text-red-700') }, d.fqFb.msg),
                       fqLocked && moneyAnswerShownNotice('text-slate-700'),
-                      d.fqFb && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_question', "Next Question"), onClick: genFinQuiz, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all text-sm" }, __alloT('stem.money.next_question_2', "\u27A1\uFE0F Next Question"))
+                      d.fqFb && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_question', "Next Question"), onClick: genFinQuiz, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all motion-reduce:transition-none text-sm" }, __alloT('stem.money.next_question_2', "\u27A1\uFE0F Next Question"))
                     );
                   })()
                 )
@@ -5871,20 +5871,20 @@ window.StemLab = window.StemLab || {
                 ),
                 showDollarLab && React.createElement('div', { className: 'mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2' },
                   React.createElement('div', { role: 'group', 'aria-label': __alloT('stem.money.choose_note_side', 'Choose which side of the one-dollar note to explore'), className: 'inline-flex rounded-lg border border-emerald-300 bg-emerald-50 p-1 self-start' },
-                    React.createElement('button', { type: 'button', 'aria-pressed': dollarSide === 'front', onClick: function () { sfxMoneyClick(); upd('dollarSide', 'front'); upd('dollarFeatureIndex', 0); }, className: 'px-3 py-1.5 rounded-md text-xs font-bold transition-colors ' + (dollarSide === 'front' ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-800 hover:bg-emerald-100') }, __alloT('stem.money.front_obverse', 'Front (obverse)')),
-                    React.createElement('button', { type: 'button', 'aria-pressed': dollarSide === 'back', onClick: function () { sfxMoneyClick(); upd('dollarSide', 'back'); upd('dollarFeatureIndex', 0); }, className: 'px-3 py-1.5 rounded-md text-xs font-bold transition-colors ' + (dollarSide === 'back' ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-800 hover:bg-emerald-100') }, __alloT('stem.money.back_reverse', 'Back (reverse)'))
+                    React.createElement('button', { type: 'button', 'aria-pressed': dollarSide === 'front', onClick: function () { sfxMoneyClick(); upd('dollarSide', 'front'); upd('dollarFeatureIndex', 0); }, className: 'px-3 py-1.5 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none ' + (dollarSide === 'front' ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-800 hover:bg-emerald-100') }, __alloT('stem.money.front_obverse', 'Front (obverse)')),
+                    React.createElement('button', { type: 'button', 'aria-pressed': dollarSide === 'back', onClick: function () { sfxMoneyClick(); upd('dollarSide', 'back'); upd('dollarFeatureIndex', 0); }, className: 'px-3 py-1.5 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none ' + (dollarSide === 'back' ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-800 hover:bg-emerald-100') }, __alloT('stem.money.back_reverse', 'Back (reverse)'))
                   ),
                   React.createElement('p', { className: 'text-[0.6875rem] text-slate-600' }, dollarSide === 'back' ? __alloT('stem.money.back_side_hint', 'Explore both sides of the Great Seal and their symbols.') : __alloT('stem.money.front_side_hint', 'Explore portrait, identifiers, seals, paper, and printing.'))
                 ),
                 showDollarLab && React.createElement('div', { className: 'mt-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5' },
                   React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
                     React.createElement('p', { className: 'text-[0.6875rem] font-bold uppercase tracking-wide text-emerald-800' }, __alloT('stem.money.feature_callouts', 'Feature callouts')),
-                    React.createElement('button', { type: 'button', disabled: dollarReducedMotion, onClick: function () { sfxMoneyClick(); upd('dollarAutoPlay', !dollarAutoPlayRequested); }, 'aria-pressed': dollarAutoPlay, className: 'px-2.5 py-1 rounded-md border text-[0.6875rem] font-bold transition-colors ' + (dollarReducedMotion ? 'border-slate-300 bg-slate-100 text-slate-600 cursor-not-allowed' : dollarAutoPlay ? 'border-amber-400 bg-amber-100 text-amber-900' : 'border-emerald-400 bg-white text-emerald-800 hover:bg-emerald-100') }, dollarReducedMotion ? __alloT('stem.money.auto_tour_reduced_motion', 'Auto tour off - reduced motion') : dollarAutoPlay ? __alloT('stem.money.stop_auto_tour', 'Pause auto tour') : __alloT('stem.money.start_auto_tour', 'Start auto tour'))
+                    React.createElement('button', { type: 'button', disabled: dollarReducedMotion, onClick: function () { sfxMoneyClick(); upd('dollarAutoPlay', !dollarAutoPlayRequested); }, 'aria-pressed': dollarAutoPlay, className: 'px-2.5 py-1 rounded-md border text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (dollarReducedMotion ? 'border-slate-300 bg-slate-100 text-slate-600 cursor-not-allowed' : dollarAutoPlay ? 'border-amber-400 bg-amber-100 text-amber-900' : 'border-emerald-400 bg-white text-emerald-800 hover:bg-emerald-100') }, dollarReducedMotion ? __alloT('stem.money.auto_tour_reduced_motion', 'Auto tour off - reduced motion') : dollarAutoPlay ? __alloT('stem.money.stop_auto_tour', 'Pause auto tour') : __alloT('stem.money.start_auto_tour', 'Start auto tour'))
                   ),
                   React.createElement('div', { className: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5' },
                     dollarFeatureGuide.map(function (feature, fi) {
                       var isSelected = !dollarAutoPlay && dollarFeatureIndex === fi;
-                      return React.createElement('button', { key: dollarSide + '-feature-' + fi, type: 'button', 'aria-pressed': isSelected, onClick: function () { sfxMoneyClick(); upd('dollarFeatureIndex', fi); upd('dollarAutoPlay', false); }, className: 'min-h-[38px] px-2 py-1.5 rounded-md border text-[0.625rem] font-bold leading-tight text-left transition-colors ' + (isSelected ? 'border-emerald-600 bg-emerald-700 text-white shadow-sm' : 'border-emerald-200 bg-white text-emerald-900 hover:border-emerald-400 hover:bg-emerald-100') },
+                      return React.createElement('button', { key: dollarSide + '-feature-' + fi, type: 'button', 'aria-pressed': isSelected, onClick: function () { sfxMoneyClick(); upd('dollarFeatureIndex', fi); upd('dollarAutoPlay', false); }, className: 'min-h-[38px] px-2 py-1.5 rounded-md border text-[0.625rem] font-bold leading-tight text-left transition-colors motion-reduce:transition-none ' + (isSelected ? 'border-emerald-600 bg-emerald-700 text-white shadow-sm' : 'border-emerald-200 bg-white text-emerald-900 hover:border-emerald-400 hover:bg-emerald-100') },
                         React.createElement('span', { className: 'inline-flex items-center justify-center w-4 h-4 rounded-full mr-1 text-[0.5625rem]', style: { background: feature.color, color: '#052e2b' } }, fi + 1),
                         feature.label
                       );

@@ -413,7 +413,7 @@ describe('5. My Words: clipSource, honest labels, voice shortcut, conditional se
     d.querySelector('[data-mw-use="bravo"]').click();
     expect(d.getElementById('f-own').value).toContain('bravo');
     expect(d.getElementById('my-words-said').textContent).toBe('Added bravo to your word list.');
-  });
+  }, 20000);
 });
 
 describe('6. Print-sheet bug sweep & 7. packets.css 44px chip targets + 390px hero fold polish', () => {

@@ -1,0 +1,973 @@
+#!/usr/bin/env node
+'use strict';
+
+// AP Environmental Science original items: Unit 3 (30 items) and Unit 4 (30 items) = 60 items.
+// Covers all CED topics 3.1-3.9 and 4.1-4.9 (>= 3 items each), with verified quantitative math.
+
+const APES_ITEMS_U3_U4 = [
+  // ================= UNIT 3: POPULATIONS (30 items, 3.1-3.9) =================
+  {
+    unit: 3, topicId: '3.1', practiceId: 'SP1', cognitiveProcess: 'compare', difficulty: 'foundational',
+    prompt: 'Raccoons forage on fruit, insects, eggs, and urban food waste across forests and suburbs, whereas giant pandas rely almost exclusively on bamboo in montane forests. How do these two species differ ecologically?',
+    answer: 'Raccoons are generalists with broad niches suited to changing habitats, whereas pandas are specialists vulnerable to habitat loss.',
+    distractors: [
+      'Raccoons are strict specialists requiring one food source, whereas pandas are generalists thriving in cities.',
+      'Both species are ecological specialists because both are mammals with backbone anatomy and high metabolic rates.',
+      'Giant pandas are invasive generalists that rapidly outcompete native omnivores after forest clearcutting.',
+    ],
+    rationale: 'Generalist species tolerate wide environmental conditions and varied diets, giving them an advantage in disturbed landscapes; specialist species have narrow resource requirements and face heightened extinction risk when habitats shift.',
+    wrongReasons: [
+      'the roles are reversed: raccoons have broad omnivorous niches and pandas have narrow bamboo-dependent niches.',
+      'taxonomic class does not define niche breadth; mammals include both broad generalists and narrow specialists.',
+      'giant pandas are endangered native specialists, not invasive generalists expanding into clearcut habitats.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.1', practiceId: 'SP5', cognitiveProcess: 'predict', difficulty: 'moderate',
+    prompt: 'When a wetland drainage project converts diverse seasonal marshes into dry agricultural ditches, which species shift is most predictable over the next decade?',
+    answer: 'Habitat-generalist birds and weeds expand while marsh-specialist amphibians decline sharply.',
+    distractors: [
+      'Obligate wetland specialists double in abundance because dry ditches eliminate aquatic predators.',
+      'Generalist species go extinct first because wide dietary tolerance prevents them from eating crop insects.',
+      'Both specialists and generalists maintain identical densities because drainage does not alter niche resources.',
+    ],
+    rationale: 'Habitat simplification favors generalists capable of exploiting altered conditions while removing the specific hydroperiods and microhabitats required by wetland specialists.',
+    wrongReasons: [
+      'obligate wetland amphibians need standing water for breeding and decline rather than double when marshes dry.',
+      'wide dietary tolerance is an advantage in disturbed agricultural habitats rather than a barrier to survival.',
+      'draining wetlands drastically transforms abiotic water availability and destroys specialized aquatic niches.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.1', practiceId: 'SP1', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'Under what environmental conditions do specialist species often hold a competitive advantage over generalists?',
+    answer: 'In stable ecosystems with predictable resources, where narrow specialization increases foraging efficiency.',
+    distractors: [
+      'Immediately following catastrophic wildfires when all established host plants have been burned away.',
+      'Inside rapidly expanding urban industrial zones where food sources change every week.',
+      'During severe multi-year droughts that wipe out the specialist sole host plant across its range.',
+    ],
+    rationale: 'When conditions remain stable and predictable, specialists often exploit their target resource more efficiently than generalists, reducing direct competition until disturbance disrupts that stability.',
+    wrongReasons: [
+      'catastrophic fire removes host plants and strongly favors fast-colonizing generalists over specialists.',
+      'unpredictable urban industrial zones reward flexible generalists rather than narrow specialists.',
+      'losing its sole host plant during drought threatens a specialist with local extinction rather than advantage.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.2', practiceId: 'SP1', cognitiveProcess: 'compare', difficulty: 'foundational',
+    prompt: 'African elephants mature late, produce single calves after 22 months of gestation, and invest years in parental care, whereas mosquitoes produce hundreds of eggs rapidly with no parental care. How are these life histories classified?',
+    answer: 'Elephants exemplify K-selected species near carrying capacity, while mosquitoes exemplify r-selected opportunistic species.',
+    distractors: [
+      'Elephants exemplify r-selected species with explosive booms, while mosquitoes exemplify K-selected competitors.',
+      'Both species are K-selected because both reproduce sexually and require liquid water to survive.',
+      'Mosquitoes are K-selected because high juvenile mortality proves strong parental investment per offspring.',
+    ],
+    rationale: 'K-selected species exhibit slow maturation, few offspring, high parental care, and high juvenile survival near carrying capacity; r-selected species exhibit rapid reproduction, many small offspring, and minimal parental care.',
+    wrongReasons: [
+      'the classification is reversed: elephants are classic K-strategists and mosquitoes are classic r-strategists.',
+      'sexual reproduction and water dependence occur across both r-selected and K-selected life-history strategies.',
+      'high juvenile mortality with large clutches and no parental care defines r-selection rather than K-selection.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.2', practiceId: 'SP7', cognitiveProcess: 'evaluate', difficulty: 'moderate',
+    prompt: 'Why are K-selected marine predators such as bluefin tuna and great white sharks much harder to recover from overfishing than r-selected anchovies?',
+    answer: 'Late reproductive maturity and small brood sizes yield slow population growth even after fishing quotas tighten.',
+    distractors: [
+      'K-selected fish cannot reproduce in saltwater once total population density drops below carrying capacity.',
+      'Anchovies invest decades of parental care per egg, which speeds up population rebound after overharvesting.',
+      'Overfishing removes only senescent non-reproductive sharks while leaving all juvenile cohorts untouched.',
+    ],
+    rationale: 'Because K-selected species take many years to reach sexual maturity and produce few offspring per reproductive cycle, depleted stocks rebuild very slowly compared with fast-maturing, high-fecundity r-selected forage fish.',
+    wrongReasons: [
+      'K-selected marine fish continue reproducing below carrying capacity, though severe depletion can cause Allee effects.',
+      'anchovies are r-selected broadcast spawners with little or no parental care, not decade-long caregivers.',
+      'commercial fishing often removes juveniles and prime reproductive adults before they replace themselves.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.2', practiceId: 'SP3', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Why do many successful invasive species display strongly r-selected traits alongside generalist tolerances?',
+    answer: 'Rapid maturation and high offspring output allow quick colonization of disturbed habitats before native competitors respond.',
+    distractors: [
+      'Slow maturation and ten-year intervals between single births help invaders overwhelm disturbed roadsides overnight.',
+      'Strict dependence on one rare native pollinator ensures invasive weeds spread across every continent rapidly.',
+      'Intensive multi-year parental care enables invasive annual plants to outlast deep volcanic lava flows.',
+    ],
+    rationale: 'High biotic potential (r-selected fast reproduction, abundant propagules) paired with broad environmental tolerances lets invasive species establish quickly after disturbance and outpace slower-growing natives.',
+    wrongReasons: [
+      'slow maturation and single births characterize K-selected species that struggle to boom quickly after disturbance.',
+      'narrow dependence on one rare pollinator would limit rather than accelerate continental spread.',
+      'annual plants do not provide multi-year parental care, and volcanic flows sterilize sites regardless.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.3', practiceId: 'SP2', cognitiveProcess: 'interpret', difficulty: 'foundational',
+    prompt: 'A survivorship curve plots the log of surviving individuals against relative age and stays nearly flat through youth and adulthood before dropping sharply in old age. Which curve type and example match this pattern?',
+    answer: 'Type I survivorship, typical of K-selected large mammals such as humans and Dall mountain sheep.',
+    distractors: [
+      'Type III survivorship, typical of marine oysters and sea turtles that lose most offspring as larvae.',
+      'Type II survivorship, typical of songbirds experiencing an identical probability of death at every age.',
+      'Type IV survivorship, typical of sterile hybrid plants that never experience mortality at any age.',
+    ],
+    rationale: 'Type I curves reflect high survival throughout early and middle life due to parental care and lower juvenile mortality, followed by steep mortality in senescence, characteristic of K-selected mammals.',
+    wrongReasons: [
+      'Type III curves drop sharply right after birth due to massive juvenile mortality, with high survival for the few that mature.',
+      'Type II curves appear as a straight diagonal line on a log-scale plot, representing constant age-independent mortality.',
+      'there is no Type IV immortal survivorship category in standard ecological survivorship models.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.3', practiceId: 'SP2', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'On a logarithmic survivorship graph, a songbird population forms a straight downward-sloping line from age zero to maximum lifespan. What demographic process produces this Type II curve?',
+    answer: 'Individuals face a roughly constant proportion of mortality across every age interval from fledgling to adult.',
+    distractors: [
+      'Zero birds die before reaching eighty percent of maximum lifespan, after which all die simultaneously.',
+      'Ninety-nine percent of chicks die in week one while adults live indefinitely with zero predation risk.',
+      'Population size doubles exponentially every year regardless of food supply or winter weather severity.',
+    ],
+    rationale: 'Because the vertical axis is logarithmic, a constant straight negative slope indicates a constant per-capita mortality rate across all age classes, which defines a Type II survivorship curve.',
+    wrongReasons: [
+      'flat survival followed by abrupt old-age mortality defines a Type I curve rather than a straight Type II line.',
+      'steep initial mortality followed by high adult survival produces a concave Type III curve, not a straight line.',
+      'a survivorship curve tracks cohort survival by age rather than exponential population growth over calendar years.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.3', practiceId: 'SP5', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'An oak tree drops 8,000 acorns in a mast year; 7,850 are eaten or rot in year one, 140 die as seedlings over the next five years, and 10 grow into canopy oaks living over 150 years. Which survivorship type fits this cohort?',
+    answer: 'Type III survivorship characterized by high early-life mortality and long survival once established.',
+    distractors: [
+      'Type I survivorship characterized by low infant mortality and high parental care of each individual acorn.',
+      'Type II survivorship characterized by equal fractional mortality in year one and year one hundred.',
+      'Logistic survivorship characterized by alternating exponential booms and diebacks every spring.',
+    ],
+    rationale: 'Over 98% of the cohort perishes in the earliest stage while the small fraction reaching mature sapling and canopy stages survives for decades—the hallmark of a Type III survivorship curve.',
+    wrongReasons: [
+      'Type I survivorship has high juvenile survival and parental protection, opposite to 98% first-year acorn loss.',
+      'mortality here is heavily concentrated in early life rather than constant across all ages as in Type II.',
+      'logistic describes density-dependent population growth curves rather than a standard survivorship curve class.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.4', practiceId: 'SP2', cognitiveProcess: 'interpret', difficulty: 'foundational',
+    prompt: 'After reindeer were introduced to a predator-free Alaskan island with abundant lichens, their herd grew rapidly past carrying capacity and then crashed sharply. What caused the dieback?',
+    answer: 'Overshoot depleted slow-growing winter lichens faster than regeneration, triggering severe starvation and resource collapse.',
+    distractors: [
+      'Reaching carrying capacity automatically turned lichen into toxic heavy metals within one winter week.',
+      'Carrying capacity permanently vanished because reindeer stopped needing water once numbers peaked.',
+      'Density-independent solar eclipses eliminated all reindeer simultaneously across the entire island.',
+    ],
+    rationale: 'When a population overshoots carrying capacity K, excessive grazing degrades renewable resources faster than they regenerate, reducing the habitat effective carrying capacity and causing a steep dieback.',
+    wrongReasons: [
+      'overgrazing physically exhausts lichen biomass rather than converting lichens into heavy metals.',
+      'carrying capacity declined because food was overexploited, not because reindeer stopped requiring water.',
+      'the classic island reindeer dieback was driven by density-dependent winter forage depletion rather than eclipses.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.4', practiceId: 'SP1', cognitiveProcess: 'distinguish', difficulty: 'moderate',
+    prompt: 'Which pair correctly separates a density-dependent limiting factor from a density-independent limiting factor in a wild deer population?',
+    answer: 'Chronic wasting disease transmission is density-dependent, whereas an unseasonal late-spring blizzard is density-independent.',
+    distractors: [
+      'A volcanic ashfall is density-dependent, whereas winter browse competition among deer is density-independent.',
+      'Intraspecific competition for nesting territory is density-independent, whereas a hurricane is density-dependent.',
+      'Both wildfire and parasitic tick outbreaks are strictly density-independent regardless of herd crowding.',
+    ],
+    rationale: 'Density-dependent factors (contagious disease, food competition, predation) intensify as population density rises, whereas density-independent factors (blizzards, hurricanes, ashfall) strike regardless of population density.',
+    wrongReasons: [
+      'volcanic ashfall is abiotic and density-independent, while browse competition intensifies with density.',
+      'territorial competition is density-dependent and hurricanes are density-independent—the pair is reversed.',
+      'parasitic and infectious transmission increases with host crowding, making tick/disease outbreaks density-dependent.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.4', practiceId: 'SP5', cognitiveProcess: 'infer', difficulty: 'moderate',
+    prompt: 'A wildlife reserve restores seasonal wetland ponds and reduces highway barriers, allowing a frog population to stabilize at 2,400 adults instead of its previous ceiling of 1,400 adults. What changed ecologically?',
+    answer: 'Expanded breeding habitat and connectivity increased the reserve carrying capacity for the frog population.',
+    distractors: [
+      'The frogs switched from logistic growth to permanent infinite exponential growth with no resource limits.',
+      'Frog biotic potential dropped to zero because restoration eliminated all genetic variation in the ponds.',
+      'The new ceiling proves frogs no longer experience predation, disease, or seasonal drought limits.',
+    ],
+    rationale: 'Carrying capacity K is not fixed forever; adding limiting resources such as breeding ponds and safe dispersal corridors raises the maximum population size the habitat can sustain.',
+    wrongReasons: [
+      'stabilizing at a higher ceiling of 2,400 reflects a higher carrying capacity K, not infinite exponential growth.',
+      'habitat restoration increases population viability rather than reducing biotic potential to zero.',
+      'stabilization at 2,400 confirms that limiting factors still bound the population at the new carrying capacity.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.5', practiceId: 'SP6', cognitiveProcess: 'calculate', difficulty: 'challenging',
+    prompt: 'A marsh bird population follows logistic growth with intrinsic growth rate r = 0.20 per year, carrying capacity K = 1,000 individuals, and current size N = 250 individuals. What is the instantaneous population growth rate dN/dt?',
+    answer: '37.5 individuals per year using dN/dt = rN(1 - N/K) = 0.20 x 250 x 0.75.',
+    distractors: [
+      '50.0 individuals per year because logistic growth ignores the (1 - N/K) environmental resistance term.',
+      '150.0 individuals per year using dN/dt = r(K - N) without multiplying by the fraction N/K.',
+      '12.5 individuals per year because growth rate slows by seventy-five percent whenever N is below K/2.',
+    ],
+    rationale: 'Substituting into the logistic equation dN/dt = rN(1 - N/K) yields 0.20 x 250 x (1 - 250/1000) = 50 x 0.75 = 37.5 individuals per year.',
+    wrongReasons: [
+      '50.0 is the unrestrained exponential rate rN and omits the density-dependent factor (1 - N/K) = 0.75.',
+      'multiplying r by (K - N) uses an incorrect formula instead of scaling rN by the unused capacity fraction (1 - N/K).',
+      'at N = 250, unused capacity is 75% (not 25%), so the population retains 75% of its exponential rate.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.5', practiceId: 'SP2', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'At what population size N does a logistically growing population achieve its maximum annual addition of new individuals (maximum sustainable yield in theory)?',
+    answer: 'At half of carrying capacity (N = K/2), where the product of reproducing adults and remaining resources peaks.',
+    distractors: [
+      'At full carrying capacity (N = K), where every available habitat niche is already completely occupied.',
+      'At N = 1 individual, because abundant unoccupied habitat maximizes total births immediately.',
+      'At N = 2K, because doubling carrying capacity doubles the number of surviving offspring per adult.',
+    ],
+    rationale: 'In the logistic model dN/dt = rN(1 - N/K), growth rate forms an inverted parabola peaking at N = K/2; below K/2 few adults reproduce, and near K resource scarcity slows net growth toward zero.',
+    wrongReasons: [
+      'at N = K, the term (1 - N/K) equals zero so net population growth dN/dt drops to zero.',
+      'although per-capita growth is highest near N = 1, having almost no breeding adults produces tiny absolute additions.',
+      'at N = 2K the population has overshot carrying capacity, making (1 - N/K) negative and causing rapid decline.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.5', practiceId: 'SP4', cognitiveProcess: 'evaluate', difficulty: 'moderate',
+    prompt: 'A lab culture of yeast grows in a J-shaped curve for 18 hours in fresh sugar broth, then levels off into an S-shaped plateau by hour 40. What best explains the transition from exponential to logistic growth?',
+    answer: 'Accumulating metabolic wastes and declining sugar concentrations reduce per-capita reproduction until births equal deaths.',
+    distractors: [
+      'Yeast cells voluntarily stop dividing at hour 18 to conserve sugar for unrelated bacterial species.',
+      'The flask glass expands exponentially until ambient oxygen cools the broth below freezing.',
+      'Genetic mutations transform all yeast cells into slow-growing K-selected trees after 18 hours.',
+    ],
+    rationale: 'Early abundant nutrients permit near-exponential (J-curve) expansion, but rising cell density depletes sugar and builds toxic ethanol waste, creating environmental resistance that bends growth into a logistic S-curve plateau.',
+    wrongReasons: [
+      'microbes do not consciously ration nutrients for other species; physiological resource limits slow division.',
+      'flask size and temperature remain controlled; internal nutrient depletion and waste buildup cause the plateau.',
+      'yeast remain unicellular fungi throughout the 40-hour assay rather than transforming into K-selected trees.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.6', practiceId: 'SP2', cognitiveProcess: 'interpret', difficulty: 'foundational',
+    prompt: 'A country age-structure diagram displays a very wide base in the 0-14 age cohorts and tapers sharply toward narrow cohorts above age 60. What demographic trajectory does this shape indicate?',
+    answer: 'Rapid population growth with strong population momentum as large youth cohorts enter reproductive years.',
+    distractors: [
+      'Immediate population shrinkage because few children exist to replace retiring workers.',
+      'Zero population growth because equal numbers of citizens occupy every five-year age bracket.',
+      'An aging post-industrial population burdened primarily by rising elderly pension dependency.',
+    ],
+    rationale: 'A wide-base pyramid signals high birth rates and a large prereproductive population; even if fertility falls soon, population momentum will keep total population growing as youth reach childbearing age.',
+    wrongReasons: [
+      'population shrinkage appears as an inverted or narrow-base diagram where youth cohorts are smaller than middle-aged cohorts.',
+      'zero population growth appears as a column-like rectangle with nearly equal cohorts through middle age.',
+      'aging post-industrial societies show narrower bases and wider upper cohorts rather than a steep broad base.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.6', practiceId: 'SP2', cognitiveProcess: 'predict', difficulty: 'moderate',
+    prompt: 'Country X has an age-structure diagram that is narrower in the 0-14 age groups than in the 35-54 age groups, with a broad top above age 65. Which socioeconomic challenge is Country X most likely to face over the next 25 years?',
+    answer: 'A shrinking working-age tax base supporting a growing proportion of retired elderly residents.',
+    distractors: [
+      'Severe overcrowding of elementary schools caused by surging total fertility rates above five children per woman.',
+      'Rapid deforestation driven by exploding youth cohorts clearing farmland for subsistence crops.',
+      'Shortages of pediatric vaccines caused by fifty percent of the nation being under age fifteen.',
+    ],
+    rationale: 'A constrictive (narrow-base) age pyramid indicates below-replacement fertility and population aging, raising the old-age dependency ratio and straining pension, healthcare, and labor systems.',
+    wrongReasons: [
+      'a narrower 0-14 base indicates declining elementary school enrollments and low fertility rather than TFR above 5.',
+      'shrinking youth cohorts are characteristic of urbanized post-industrial nations rather than youth-driven agricultural expansion.',
+      'having a smaller 0-14 base means youth make up a small share, not half, of the total population.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.6', practiceId: 'SP5', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'Why can a nation population continue increasing for several decades even after its total fertility rate drops to the replacement level of 2.1 children per woman?',
+    answer: 'Population momentum persists because a large existing cohort of young people is still entering reproductive ages.',
+    distractors: [
+      'Replacement fertility of 2.1 automatically causes crude death rates to drop to zero permanently.',
+      'Each woman must have four children before a census counts her household as reaching replacement.',
+      'Immigration bans mathematically double total population every ten years regardless of birth rates.',
+    ],
+    rationale: 'When prior high fertility created a wide youth base, a large number of young women enter childbearing years simultaneously; total births still exceed total deaths for decades even at 2.1 children per woman.',
+    wrongReasons: [
+      'crude death rates never reach zero permanently; mortality continues as cohorts age.',
+      'replacement-level fertility in industrialized countries is approximately 2.1 children per woman, not 4.',
+      'restricting immigration reduces rather than doubles population growth.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.7', practiceId: 'SP1', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'Why is replacement-level fertility approximately 2.1 children per woman in developed nations rather than exactly 2.0?',
+    answer: 'The extra 0.1 accounts for children and young adults who die before reaching reproductive age.',
+    distractors: [
+      'Biological sex ratios always produce ten female births for every single male birth globally.',
+      'Census agencies add an extra 0.1 child per family to compensate for undercounted livestock.',
+      'Every mother must replace herself, her partner, and one retired grandparent simultaneously.',
+    ],
+    rationale: 'Because a small fraction of offspring do not survive to reproductive age (and slightly more males than females are born), women need slightly more than 2.0 births on average to replace the parental generation.',
+    wrongReasons: [
+      'human sex ratios at birth are close to 105 males per 100 females, not 10 females per male.',
+      'total fertility rate measures live human births per woman and has nothing to do with livestock.',
+      'replacing two parents requires two surviving reproductive adults, not an additional grandparent.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.7', practiceId: 'SP3', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Across global demographic studies, which pair of social interventions correlates most consistently with lower total fertility rates?',
+    answer: 'Expanding secondary education for girls and improving access to voluntary family-planning healthcare.',
+    distractors: [
+      'Increasing infant mortality rates while restricting women from entering paid wage employment.',
+      'Expanding child agricultural labor requirements while delaying public sanitation infrastructure.',
+      'Eliminating primary schooling for girls while lowering the average age of first marriage.',
+    ],
+    rationale: 'Higher female educational attainment, economic opportunities, lower infant mortality, and accessible reproductive healthcare delay first childbirth and empower families to choose smaller family sizes.',
+    wrongReasons: [
+      'high infant mortality and restricted female employment historically encourage larger families rather than lower TFR.',
+      'dependence on child labor and poor sanitation correlate with higher fertility rates, not lower ones.',
+      'earlier marriage and lower female schooling consistently associate with higher total fertility rates.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.7', practiceId: 'SP5', cognitiveProcess: 'interpret', difficulty: 'moderate',
+    prompt: 'Why is replacement-level fertility typically higher (often 2.3 to 2.5 or more) in low-income countries with limited pediatric healthcare than in high-income countries?',
+    answer: 'Higher infant and child mortality means more births are needed so two children survive to reproductive age.',
+    distractors: [
+      'Women in low-income countries have a longer biological lifespan than women in high-income countries.',
+      'High-income countries exclude all male infants when computing national replacement fertility.',
+      'Warm tropical latitudes reduce human gestation length to four months, requiring extra births.',
+    ],
+    rationale: 'Replacement fertility depends on pre-reproductive survival; where infectious disease, malnutrition, or limited healthcare cause higher child mortality, average births per woman must exceed 2.1 to replace the parental cohort.',
+    wrongReasons: [
+      'average life expectancy is generally higher in high-income countries, and lifespan after menopause does not raise replacement TFR.',
+      'replacement fertility accounts for both sexes across all countries rather than excluding male infants.',
+      'human gestation length is biologically ~9 months across all latitudes and climates.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.8', practiceId: 'SP6', cognitiveProcess: 'calculate', difficulty: 'moderate',
+    prompt: 'A nation has a crude birth rate (CBR) of 28 births per 1,000 people and a crude death rate (CDR) of 8 deaths per 1,000 people, with zero net migration. What is its annual natural population growth rate?',
+    answer: '2.0% per year because (CBR - CDR) / 10 = (28 - 8) / 10 = 2.0%.',
+    distractors: [
+      '20.0% per year because subtracting crude death rate from crude birth rate gives the percentage directly.',
+      '3.6% per year because crude birth rate and crude death rate are added before dividing by ten.',
+      '0.2% per year because dividing 20 per 1,000 by 100 yields two-tenths of one percent.',
+    ],
+    rationale: 'CBR and CDR are reported per 1,000 residents, so converting to a percentage divides by 10: r = (28 - 8) / 10 = 20 / 10 = 2.0% per year.',
+    wrongReasons: [
+      '20 is per 1,000 residents (20/1000 = 2.0%), not 20 per 100 residents (20%).',
+      'deaths subtract from population growth rather than adding to births.',
+      '20 divided by 1,000 equals 0.02, which is 2.0% rather than 0.2%.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.8', practiceId: 'SP6', cognitiveProcess: 'calculate', difficulty: 'moderate',
+    prompt: 'Using the Rule of 70, approximately how many years will it take a city growing steadily at 2.5% per year to double in population?',
+    answer: '28 years because doubling time equals 70 divided by the annual percentage growth rate of 2.5.',
+    distractors: [
+      '175 years because doubling time multiplies 70 by the annual percentage growth rate of 2.5.',
+      '35 years because every growing city doubles in 35 years regardless of its annual rate.',
+      '2.8 years because 70 is divided by 25 rather than by the percentage value 2.5.',
+    ],
+    rationale: 'The Rule of 70 estimates exponential doubling time as Td = 70 / r(%), where r is the percentage growth rate, giving 70 / 2.5 = 28 years.',
+    wrongReasons: [
+      'multiplying 70 by 2.5 inverts the relationship—faster growth produces shorter doubling time, not longer.',
+      '35 years corresponds to a 2.0% growth rate (70 / 2.0), not a 2.5% rate.',
+      'using 25 instead of 2.5 misplaces the decimal point by a factor of ten.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.8', practiceId: 'SP6', cognitiveProcess: 'calculate', difficulty: 'challenging',
+    prompt: 'A region records a CBR of 18, immigration rate of 4, CDR of 9, and emigration rate of 3 (all per 1,000 people). What is the net annual population growth rate, and what is the approximate doubling time?',
+    answer: '1.0% annual growth rate, giving an approximate doubling time of 70 years.',
+    distractors: [
+      '10.0% annual growth rate, giving an approximate doubling time of 7 years.',
+      '0.4% annual growth rate, giving an approximate doubling time of 175 years.',
+      '2.2% annual growth rate, giving an approximate doubling time of 32 years.',
+    ],
+    rationale: 'Net growth rate = [(CBR + I) - (CDR + E)] / 10 = [(18 + 4) - (9 + 3)] / 10 = (22 - 12) / 10 = 1.0% per year. By the Rule of 70, doubling time = 70 / 1.0 = 70 years.',
+    wrongReasons: [
+      '10 per 1,000 equals 1.0%, not 10.0%; forgetting to divide by 10 overstates growth tenfold.',
+      '0.4% ignores natural increase or subtracts immigration instead of adding it to births.',
+      '2.2% counts births plus immigration (22/10) without subtracting deaths and emigration.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.8', practiceId: 'SP6', cognitiveProcess: 'calculate', difficulty: 'moderate',
+    prompt: 'An island nation population doubled in 35 years under steady exponential growth. According to the Rule of 70, what was its approximate average annual percentage growth rate?',
+    answer: '2.0% per year because r(%) = 70 / doubling time = 70 / 35 = 2.0%.',
+    distractors: [
+      '0.5% per year because dividing 35 by 70 yields the annual percentage growth rate.',
+      '3.5% per year because doubling time in decades equals the annual percentage growth rate.',
+      '7.0% per year because 70 is divided by 10 years rather than the 35-year doubling time.',
+    ],
+    rationale: 'Rearranging the Rule of 70 formula Td = 70 / r(%) solves for the percent growth rate: r(%) = 70 / Td = 70 / 35 = 2.0% average annual growth.',
+    wrongReasons: [
+      'dividing 35 by 70 inverts the Rule of 70 formula and yields 0.5% (which would take 140 years to double).',
+      'a 3.5% growth rate would double a population in 20 years (70 / 3.5), not 35 years.',
+      'dividing by 10 ignores the stated 35-year doubling period.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.8', practiceId: 'SP3', cognitiveProcess: 'evaluate', difficulty: 'moderate',
+    prompt: 'Why did global human population growth accelerate dramatically after 1800 despite Thomas Malthus warning that food supply could not keep pace?',
+    answer: 'Sanitation, vaccines, mechanized agriculture, and synthetic fertilizers sharply lowered death rates and expanded food output.',
+    distractors: [
+      'Global birth rates tripled overnight because human gestation decreased from nine months to four months.',
+      'Malthus overlooked that oceans cover zero percent of Earth surface, leaving infinite arable farmland.',
+      'Industrial nations outlawed all food preservation so households grew crops exclusively on rooftops.',
+    ],
+    rationale: 'Public health breakthroughs (clean water, sewage treatment, vaccines, antibiotics) reduced mortality steeply while agricultural innovations (mechanization, Haber-Bosch fertilizers, Green Revolution cultivars) raised effective human food carrying capacity.',
+    wrongReasons: [
+      'human biological gestation length did not change; falling mortality, not tripled fertility, drove the rapid expansion.',
+      'oceans cover roughly 71% of Earth, and technological productivity gains rather than infinite land drove food expansion.',
+      'food preservation, refrigeration, and transport expanded rather than restricted global food availability.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.9', practiceId: 'SP2', cognitiveProcess: 'interpret', difficulty: 'foundational',
+    prompt: 'During Stage 2 (transitional) of the Demographic Transition Model, why does a country experience its fastest rate of natural population increase?',
+    answer: 'Crude death rates fall sharply with improved sanitation and medicine while crude birth rates remain high.',
+    distractors: [
+      'Crude birth rates surge to twice pre-industrial levels while crude death rates climb even faster.',
+      'Both crude birth rates and crude death rates fall simultaneously to zero during early industrialization.',
+      'Crude death rates exceed crude birth rates because urbanization eliminates all clean drinking water.',
+    ],
+    rationale: 'In Stage 2, public health, sanitation, and food reliability rapidly reduce infant and adult mortality, but cultural norms and economic reliance on larger families keep birth rates high, opening a wide growth gap.',
+    wrongReasons: [
+      'Stage 2 growth is driven by falling death rates alongside persistently high birth rates, not surging death rates.',
+      'birth rates lag behind declining death rates; low birth and low death rates occur later in Stage 4.',
+      'when death rates exceed birth rates, population shrinks rather than growing rapidly.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.9', practiceId: 'SP1', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'What primary socioeconomic changes drive the decline in crude birth rates during Stage 3 (industrial) of the Demographic Transition Model?',
+    answer: 'Urbanization, higher female education and employment, lower child mortality, and wider access to contraception.',
+    distractors: [
+      'Return to subsistence farming where large families provide essential unpaid seasonal field labor.',
+      'Collapse of hospital networks that raises infant mortality above fifty percent across urban districts.',
+      'Complete elimination of secondary schools so teenagers marry and start families earlier.',
+    ],
+    rationale: 'As economies urbanize and industrialize, children shift from economic assets on farms to higher-cost dependents requiring schooling; female education, career access, and family planning lower desired family size.',
+    wrongReasons: [
+      'subsistence farming incentivizes high birth rates (Stages 1 and 2) rather than Stage 3 fertility decline.',
+      'lower, not higher, infant mortality gives parents confidence that fewer births will survive to adulthood.',
+      'expanding secondary schooling delays marriage and lowers birth rates rather than eliminating schools.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.9', practiceId: 'SP2', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'How do Stage 1 and Stage 4 of the Demographic Transition Model compare in both total population size and natural growth rate?',
+    answer: 'Both have low natural growth, but Stage 1 has high vital rates and small population while Stage 4 has low rates and large population.',
+    distractors: [
+      'Both have low birth and death rates, but Stage 1 has higher industrial GDP per capita than Stage 4.',
+      'Stage 1 exhibits rapid exponential growth whereas Stage 4 exhibits high birth rates and high infant mortality.',
+      'Both stages maintain identical crude birth rates near 45 per 1,000 while immigration drives all Stage 4 change.',
+    ],
+    rationale: 'In Stage 1, high CBR and high CDR cancel out at a small population; after rapid Stage 2-3 expansion, Stage 4 stabilizes again at low CBR and low CDR with a much larger total population.',
+    wrongReasons: [
+      'Stage 1 is pre-industrial with high birth and death rates and low industrial GDP, not low vital rates.',
+      'Stage 1 growth is slow and fluctuating due to high mortality, while Stage 4 has low birth and infant mortality rates.',
+      'Stage 4 crude birth rates are low (often 8-14 per 1,000), far below Stage 1 rates near 40-45 per 1,000.',
+    ],
+  },
+  {
+    unit: 3, topicId: '3.9', practiceId: 'SP5', cognitiveProcess: 'classify', difficulty: 'moderate',
+    prompt: 'Japan and several European nations currently report crude birth rates around 7-8 per 1,000 and crude death rates around 11-12 per 1,000, yielding negative natural increase. Which stage of the extended DTM fits these data?',
+    answer: 'Stage 5 (post-industrial decline), where sustained below-replacement fertility causes natural population decrease.',
+    distractors: [
+      'Stage 1 (pre-industrial), because low birth rates indicate widespread famine and lack of sanitation.',
+      'Stage 2 (transitional), because death rates exceeding birth rates produce rapid population doubling.',
+      'Stage 3 (industrial), because crude birth rates are still rising above 35 per 1,000 annually.',
+    ],
+    rationale: 'When TFR stays well below replacement (2.1) for decades and cohorts age, crude death rates surpass crude birth rates, placing highly developed economies into Stage 5 negative natural growth.',
+    wrongReasons: [
+      'Stage 1 has very high birth and death rates (>35 per 1,000), not ultra-low birth rates around 7-8 per 1,000.',
+      'Stage 2 has falling death rates well below high birth rates, generating rapid growth rather than decline.',
+      'Stage 3 still has birth rates above death rates with positive natural increase, unlike 7-8 vs. 11-12.',
+    ],
+  },
+
+  // ================= UNIT 4: EARTH SYSTEMS AND RESOURCES (30 items, 4.1-4.9) =================
+  {
+    unit: 4, topicId: '4.1', practiceId: 'SP2', cognitiveProcess: 'compare', difficulty: 'foundational',
+    prompt: 'Which set of geologic features forms where an oceanic lithospheric plate converges with and subducts beneath a less dense continental plate?',
+    answer: 'A deep ocean trench offshore paired with a coastal volcanic mountain arc and frequent deep earthquakes.',
+    distractors: [
+      'A mid-ocean spreading ridge generating new basaltic seafloor without any coastal volcanic activity.',
+      'A horizontal transform fault where plates slide past each other without trenches or subduction volcanoes.',
+      'A flat abyssal plain formed exclusively by glacial erosion on the continental interior.',
+    ],
+    rationale: 'Dense basaltic oceanic crust subducts beneath lighter granitic continental crust at convergent zones, carving a deep trench and triggering flux melting that builds volcanic arcs (such as the Andes) and deep earthquakes.',
+    wrongReasons: [
+      'mid-ocean ridges form at divergent boundaries pulling plates apart rather than convergent subduction zones.',
+      'transform boundaries produce shallow strike-slip earthquakes without oceanic trenches or volcanic arcs.',
+      'abyssal plains are flat deep-ocean sediment basins rather than active convergent plate margins.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'SP1', cognitiveProcess: 'classify', difficulty: 'foundational',
+    prompt: 'Along the San Andreas Fault in California, the Pacific Plate slides northwestward horizontally past the North American Plate. Which boundary type and primary hazard characterize this margin?',
+    answer: 'A transform plate boundary generating frequent shallow earthquakes without building a subduction volcanic arc.',
+    distractors: [
+      'A divergent plate boundary creating a wide volcanic seafloor spreading ridge through central California.',
+      'A continental-continental convergent zone lifting oceanic trenches high into the stratosphere.',
+      'A stationary hotspot plume where no horizontal plate motion or strike-slip faulting occurs.',
+    ],
+    rationale: 'Transform boundaries occur where two tectonic plates slide laterally past each other; accumulated elastic strain releases as frequent shallow earthquakes without creating or destroying crust.',
+    wrongReasons: [
+      'divergent boundaries pull crust apart to form rift valleys or spreading ridges rather than lateral strike-slip motion.',
+      'continental-continental convergence builds fold mountains like the Himalayas and lacks oceanic trenches.',
+      'hotspot volcanism occurs within plates (e.g., Hawaii) rather than along horizontal strike-slip transform faults.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'SP2', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'How do seafloor spreading at the Mid-Atlantic Ridge and subduction along the Pacific Ring of Fire keep Earth total surface area approximately constant?',
+    answer: 'New oceanic crust formed at divergent ridges is balanced by recycling of older lithosphere at subduction zones.',
+    distractors: [
+      'Transform faults continuously evaporate excess continental granite into upper-atmospheric dust.',
+      'Oceanic plates never move horizontally; only vertical tidal bulges shift coastal continents.',
+      'Subduction zones create twice as much new oceanic crust as divergent mid-ocean ridges destroy.',
+    ],
+    rationale: 'Plate tectonics recycles lithosphere: upwelling magma solidifies into new oceanic crust at divergent spreading centers while older, denser oceanic crust sinks back into the mantle at convergent subduction zones.',
+    wrongReasons: [
+      'transform faults conserve crust laterally and do not evaporate continental rock into atmospheric dust.',
+      'GPS and paleomagnetic data confirm horizontal tectonic plate motion at centimeters per year.',
+      'divergent ridges create new crust while subduction zones consume crust—the opposite of this distractor.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'SP1', cognitiveProcess: 'trace', difficulty: 'foundational',
+    prompt: 'Arrange the standard vertical soil horizons from the land surface downward toward solid unweathered bedrock.',
+    answer: 'O horizon (organic litter), A horizon (topsoil/humus), B horizon (subsoil accumulation), C horizon (weathered parent rock), then R bedrock.',
+    distractors: [
+      'R bedrock at the surface, followed downward by C parent rock, B subsoil, A topsoil, and O leaf litter.',
+      'B subsoil at the surface, followed by O organic litter, R solid bedrock, A topsoil, and C weathered rock.',
+      'A topsoil at the surface, directly above R unweathered granite, with O humus and B subsoil trapped below bedrock.',
+    ],
+    rationale: 'Soil develops from surface organic additions downward and bedrock weathering upward: O (organic matter), A (mineral topsoil mixed with humus), optional E (eluviation), B (illuviated subsoil), C (partially weathered parent material), and R (bedrock).',
+    wrongReasons: [
+      'this completely inverts the natural soil profile by placing solid bedrock above surface leaf litter.',
+      'solid bedrock (R) lies at the bottom of the profile, never sandwiched between O litter and A topsoil.',
+      'organic O litter accumulates at the very top of soils, never beneath unweathered bedrock.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'SP7', cognitiveProcess: 'evaluate', difficulty: 'moderate',
+    prompt: 'A sloped agricultural field loses 18 metric tons of topsoil per hectare each year to sheet and gully erosion after fall plowing leaves bare dirt over winter. Which practice directly reduces this erosion?',
+    answer: 'Planting winter cover crops and adopting contour no-till farming to shield soil with roots and residue.',
+    distractors: [
+      'Plowing straight furrows directly downhill so winter rain drains off the slope as quickly as possible.',
+      'Removing surrounding windbreak tree rows so stronger winds dry out moist surface soil rapidly.',
+      'Applying double doses of synthetic herbicide to keep the hillside completely free of living roots.',
+    ],
+    rationale: 'Cover crops and no-till residue intercept raindrop impact, anchor soil with living roots, and increase infiltration, while plowing along elevation contours slows overland runoff velocity.',
+    wrongReasons: [
+      'downhill furrows channel fast runoff and accelerate rill and gully erosion rather than reducing it.',
+      'removing windbreaks exposes dry topsoil to wind erosion rather than stabilizing the hillside.',
+      'eliminating living root networks removes soil binding and leaves bare ground highly vulnerable to erosion.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'SP1', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'Why is topsoil considered a slowly renewable resource that behaves as effectively nonrenewable on human farming timescales when severely eroded?',
+    answer: 'Natural rock weathering and organic humus accumulation typically require centuries to build just a few centimeters of fertile topsoil.',
+    distractors: [
+      'Parent bedrock stops weathering completely after agriculture begins anywhere inside a watershed.',
+      'Soil microbes convert fertile mineral topsoil permanently into synthetic plastic polymers within five years.',
+      'Gravity pulls all surface soil directly into Earth core whenever rainfall exceeds 500 mm per year.',
+    ],
+    rationale: 'Soil formation depends on slow physical, chemical, and biological weathering of parent material plus humus accumulation; intensive tillage erosion can strip soil orders of magnitude faster than nature replaces it.',
+    wrongReasons: [
+      'weathering continues slowly beneath farmland, but far too slowly to match rapid erosional losses.',
+      'soil microbes decompose organic matter into humus and nutrients rather than creating plastic polymers.',
+      'erosion moves topsoil laterally into streams and reservoirs rather than pulling it into Earth core.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'SP5', cognitiveProcess: 'compare', difficulty: 'foundational',
+    prompt: 'Compare water permeability and nutrient-holding capacity in a soil composed of 85% sand versus a soil composed of 75% clay.',
+    answer: 'Sandy soil has high permeability and low water/nutrient retention, whereas clay soil has low permeability and high retention.',
+    distractors: [
+      'Sandy soil blocks water drainage completely while clay soil drains rainwater faster than gravel.',
+      'Both sand and clay have identical pore sizes and identical cation-exchange capacities for plant nutrients.',
+      'Clay soil holds zero water or mineral ions because its tiny flat particles repel all dissolved cations.',
+    ],
+    rationale: 'Large sand grains create wide pore spaces for rapid drainage (high permeability) but low surface area; microscopic clay plates create tiny pores that slow drainage while their negatively charged surfaces retain water and nutrient cations.',
+    wrongReasons: [
+      'sand drains rapidly and clay drains very slowly—this option reverses both physical properties.',
+      'sand grains are ~50-2,000 micrometers while clay particles are <2 micrometers, creating vastly different pores and CEC.',
+      'negatively charged clay surfaces strongly attract and retain positively charged nutrient cations (Ca2+, K+, NH4+).',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'SP2', cognitiveProcess: 'interpret', difficulty: 'moderate',
+    prompt: 'A soil sample tests at 40% sand, 40% silt, and 20% clay on the USDA soil texture triangle. Why is this loam texture considered ideal for most food crops?',
+    answer: 'Balanced particle sizes provide adequate drainage and root aeration while retaining enough water and mineral nutrients.',
+    distractors: [
+      'Loam contains zero mineral particles and consists entirely of pure undecomposed pine needles.',
+      'The 20% clay fraction seals the soil completely so oxygen never reaches aerobic plant roots.',
+      'The 40% sand fraction dissolves into nitric acid each spring to supply unlimited nitrogen fertilizer.',
+    ],
+    rationale: 'Loam blends sand (aeration and drainage), silt (smooth structure and moisture), and clay (water and nutrient cation retention), avoiding both the droughty leaching of pure sand and the waterlogging of heavy clay.',
+    wrongReasons: [
+      'sand, silt, and clay are mineral particle classes; loam is a balanced mineral soil, not pure pine needles.',
+      '20% clay aids water and nutrient retention without sealing pores as 70-80% heavy clay can.',
+      'quartz sand is chemically inert silicate and does not dissolve into nitric acid fertilizer.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'SP4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'A soil test from an intensively farmed field reports a pH of 4.6 and low available calcium and phosphorus. Why does strongly acidic soil limit crop yields?',
+    answer: 'Low pH leaches essential base cations and increases toxic aluminum solubility that damages crop roots.',
+    distractors: [
+      'Acidic soil converts atmospheric oxygen directly into solid sodium chloride around plant stems.',
+      'Soil pH below 5.0 eliminates all water infiltration by fusing sand grains into solid glass.',
+      'Low pH causes crop leaves to reflect all visible sunlight so photosynthesis drops to zero.',
+    ],
+    rationale: 'Most crops thrive near pH 6.0-7.0; acidic soils allow H+ ions to displace Ca2+, Mg2+, and K+ from clay surfaces and mobilize Al3+ ions that stunt root growth and bind phosphorus.',
+    wrongReasons: [
+      'soil acidity does not convert oxygen into table salt around plant stems.',
+      'pH affects ion exchange and mineral solubility rather than fusing quartz sand into glass.',
+      'acidity impairs root nutrient uptake and chemistry rather than turning leaves reflective to sunlight.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'SP2', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'Why does air temperature decrease with altitude in the troposphere yet increase with altitude in the stratosphere?',
+    answer: 'The troposphere is warmed from below by Earth surface, whereas stratospheric ozone absorbs incoming UV radiation aloft.',
+    distractors: [
+      'The troposphere contains zero greenhouse gases while the stratosphere is warmed mainly by ocean currents.',
+      'Earth magnetic field heats the stratosphere directly while blocking all sunlight from reaching the troposphere.',
+      'Stratospheric nitrogen gas undergoes nuclear fusion at 30 km altitude, releasing continuous thermal energy.',
+    ],
+    rationale: 'Earth sunlit surface heats the bottom of the troposphere so temperature drops with height; above the tropopause, the stratospheric ozone layer absorbs high-energy ultraviolet solar radiation, creating a warming inversion with height.',
+    wrongReasons: [
+      'the troposphere holds most water vapor and greenhouse gases, and ocean currents operate in the hydrosphere, not the stratosphere.',
+      'visible sunlight passes through the atmosphere to warm the surface; magnetic fields do not heat the stratosphere.',
+      'nitrogen gas is chemically stable and does not undergo nuclear fusion in Earth atmosphere.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'SP1', cognitiveProcess: 'identify', difficulty: 'foundational',
+    prompt: 'Which gas composition accurately represents dry air in Earth lower troposphere?',
+    answer: 'Approximately 78% nitrogen (N2), 21% oxygen (O2), 0.9% argon, and ~0.04% carbon dioxide plus trace gases.',
+    distractors: [
+      'Approximately 78% oxygen (O2), 21% carbon dioxide (CO2), and 1% nitrogen gas.',
+      'Approximately 50% carbon dioxide (CO2), 40% nitrogen (N2), and 10% stratospheric ozone (O3).',
+      'Approximately 70% water vapor, 25% methane (CH4), and 5% sulfur dioxide (SO2).',
+    ],
+    rationale: 'Dry tropospheric air is overwhelmingly N2 (~78%) and O2 (~21%), with argon (~0.93%) and trace greenhouse gases including CO2 (~0.042% or ~420 ppm) exerting outsized climate influence.',
+    wrongReasons: [
+      'an atmosphere with 78% oxygen and 21% CO2 would be acutely flammable and toxic to humans.',
+      'CO2 is a trace gas (~0.04%), not 50% of dry air, and tropospheric ozone is measured in parts per billion.',
+      'dry air excludes water vapor by definition, and methane and SO2 occur in trace parts per million or billion.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'SP2', cognitiveProcess: 'classify', difficulty: 'moderate',
+    prompt: 'Which atmospheric layer contains nearly all Earth weather systems, cloud formation, and roughly 75-80% of total atmospheric mass?',
+    answer: 'The troposphere, extending from Earth surface up to roughly 8-18 km depending on latitude.',
+    distractors: [
+      'The thermosphere, where auroras form in ultra-thin ionized gas above 85 km altitude.',
+      'The mesosphere, where meteors burn up in the coldest middle zone between 50 and 85 km.',
+      'The exosphere, where scattered hydrogen atoms gradually escape into interplanetary space.',
+    ],
+    rationale: 'Gravity compresses most air molecules and almost all atmospheric water vapor into the lowest layer, the troposphere, where surface heating drives convection, clouds, and precipitation.',
+    wrongReasons: [
+      'the thermosphere has extremely low air density and lacks tropospheric weather systems.',
+      'the mesosphere lies above the stratosphere and contains negligible water vapor for weather clouds.',
+      'the exosphere is the outermost transition to space with almost no atmospheric mass.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'SP2', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'How do Hadley cells explain why major tropical rainforests cluster near the equator while many of Earth largest deserts lie near 30 degrees north and south latitude?',
+    answer: 'Warm moist air rises and precipitates at the equator, then cools, dries, and descends around 30 degrees latitude.',
+    distractors: [
+      'Cold dry air sinks directly onto the equator, while warm wet air rises continuously at 30 degrees latitude.',
+      'The Coriolis effect pushes all liquid ocean water onto 30-degree continents while draining equatorial seas.',
+      'Earth tilt eliminates all solar radiation near 30 degrees latitude during every month of the year.',
+    ],
+    rationale: 'Intense equatorial heating drives moist air upward, cooling adiabatically to drop heavy rain (ITCZ); the dried air flows poleward aloft and sinks near 30 degrees N/S, warming adiabatically and suppressing cloud formation.',
+    wrongReasons: [
+      'this reverses Hadley circulation: moist air rises at the equator and dry air sinks at 30 degrees.',
+      'Coriolis deflects moving winds and ocean currents rather than draining equatorial seas onto 30-degree land.',
+      '30-degree latitudes receive abundant intense solar radiation year-round, contributing to subtropical heat.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'SP2', cognitiveProcess: 'predict', difficulty: 'moderate',
+    prompt: 'Because of Earth eastward rotation and the Coriolis effect, in which direction are surface winds deflected in the Northern Hemisphere versus the Southern Hemisphere?',
+    answer: 'Deflected to the right of their direction of motion in the Northern Hemisphere and to the left in the Southern Hemisphere.',
+    distractors: [
+      'Deflected to the left in the Northern Hemisphere and directly upward into space in the Southern Hemisphere.',
+      'Deflected straight north at all latitudes regardless of pressure gradients or hemisphere.',
+      'Unaffected by Earth rotation unless wind speeds exceed 300 kilometers per hour in hurricanes.',
+    ],
+    rationale: 'As air flows from high to low pressure over a rotating sphere, faster eastward linear velocity near the equator creates an apparent rightward deflection in the Northern Hemisphere (forming northeast trade winds and westerlies) and leftward in the Southern Hemisphere.',
+    wrongReasons: [
+      'Northern Hemisphere deflection is rightward, not leftward, and Coriolis acts horizontally rather than launching air into space.',
+      'global wind belts blow from east to west (trades, polar easterlies) or west to east (westerlies), not straight north.',
+      'the Coriolis effect deflects all large-scale synoptic winds and ocean gyres at ordinary speeds.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'SP1', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Mid-latitude storms traveling across the contiguous United States generally move from west to east. Which global wind belt drives this pattern?',
+    answer: 'The prevailing westerlies operating between roughly 30 and 60 degrees north latitude.',
+    distractors: [
+      'The northeast trade winds blowing from east to west between the equator and 30 degrees north.',
+      'The polar easterlies blowing from the North Pole straight down to the Gulf of Mexico year-round.',
+      'The equatorial doldrums where calm rising air pushes hurricanes rapidly eastward across Kansas.',
+    ],
+    rationale: 'Air moving poleward from the 30-degree subtropical high toward the 60-degree subpolar low is deflected right in the Northern Hemisphere, creating prevailing westerlies that steer mid-latitude weather systems west to east.',
+    wrongReasons: [
+      'trade winds steer tropical systems from east to west between 0 and 30 degrees latitude, south of most US mid-latitudes.',
+      'polar easterlies dominate north of 60 degrees latitude rather than steering storms across the contiguous US.',
+      'the doldrums (ITCZ) lie near the equator and feature weak surface winds rather than eastward mid-latitude transport.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'SP2', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'What physical boundary defines a watershed (drainage basin), and why do upstream land-use changes affect downstream estuaries?',
+    answer: 'Highland ridgelines divide runoff into a shared river network, channeling upstream sediments and dissolved pollutants downstream.',
+    distractors: [
+      'Political county borders force groundwater and streams to stop moving whenever a river crosses a state line.',
+      'Watersheds include only underground volcanic magma chambers and exclude surface rainfall runoff.',
+      'Downstream estuaries pump salty ocean water uphill to set the elevation of mountain ridgelines.',
+    ],
+    rationale: 'A watershed is all land area whose topography drains surface runoff and shallow subsurface flow into a common stream, river, or estuary; pollutants or erosion entering anywhere upslope travel downstream.',
+    wrongReasons: [
+      'hydrologic divides follow natural elevation ridges rather than political county or state boundaries.',
+      'watersheds encompass surface drainage networks, soils, and shallow aquifers fed by precipitation, not magma chambers.',
+      'water flows downhill under gravity; estuaries do not pump ocean water uphill to form mountain ridges.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'SP5', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'Two identical 50-km2 watersheds receive 60 mm of rain in two hours. Watershed A is steep, clayey, and 45% paved; Watershed B is gently sloped, sandy, and 85% forested. How do their stream hydrographs compare?',
+    answer: 'Watershed A shows a sharper flash-flood peak and lower baseflow, whereas Watershed B shows a broader, lower peak.',
+    distractors: [
+      'Watershed B floods higher and faster because forest roots repel rainwater into paved storm culverts.',
+      'Both watersheds produce identical peak flows because both received exactly 60 mm of precipitation.',
+      'Watershed A experiences zero stream rise because steep clay slopes absorb water instantly.',
+    ],
+    rationale: 'Steep slopes, low-permeability clay, and impervious pavement route stormwater rapidly into channels (flashy high peak, low recharge); gentle sandy forested land promotes infiltration, damping flood peaks and sustaining baseflow.',
+    wrongReasons: [
+      'forest litter and roots promote infiltration and slow runoff rather than repelling rainwater.',
+      'watershed topography, soil permeability, and land cover strongly modify hydrograph timing and peak height for the same storm.',
+      'steep clay and paved surfaces restrict infiltration and generate rapid high runoff rather than absorbing water instantly.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'SP7', cognitiveProcess: 'evaluate', difficulty: 'moderate',
+    prompt: 'Why is maintaining vegetated riparian buffer strips along agricultural creeks an effective watershed-scale water quality practice?',
+    answer: 'Riparian roots and vegetation slow overland runoff, trap eroded sediment, and uptake dissolved nitrate before it enters streams.',
+    distractors: [
+      'Riparian trees channel fertilizer directly into creek beds so algae can consume agricultural soil faster.',
+      'Buffer strips pave creek banks with concrete so stream temperatures rise rapidly under full sunlight.',
+      'Riparian vegetation stops all precipitation from falling onto adjacent crop fields during summer.',
+    ],
+    rationale: 'Vegetated buffers along stream banks reduce runoff velocity, stabilize eroding banks, filter sediment-bound phosphorus, assimilate nitrate, and shade streams to maintain cooler dissolved-oxygen-rich water.',
+    wrongReasons: [
+      'buffers intercept and absorb nutrients rather than funneling fertilizer into creeks to stimulate algal blooms.',
+      'vegetated buffers provide natural shade and porous soil rather than concrete paving or warming.',
+      'stream-edge plants filter runoff after rain falls rather than preventing rainfall over nearby fields.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'SP1', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'What causes the Northern Hemisphere to experience summer in June and winter in December?',
+    answer: 'Earth 23.5-degree axial tilt leans the Northern Hemisphere toward the Sun in June, raising solar angle and daylight.',
+    distractors: [
+      'Earth elliptical orbit places the planet twenty million kilometers closer to the Sun every June.',
+      'The Sun nuclear fusion output drops by half every December and rebounds every May.',
+      'Ocean currents reverse direction every six months and push Earth axis into a horizontal plane.',
+    ],
+    rationale: 'Earth 23.5-degree axial tilt remains fixed in space as it orbits the Sun; when the Northern Hemisphere tilts toward the Sun in June, rays strike more directly (higher intensity per area) and daylight lasts longer.',
+    wrongReasons: [
+      'Earth is actually slightly closer to the Sun in early January (perihelion), proving orbital distance does not drive seasons.',
+      'solar luminosity stays nearly constant year-round rather than dropping by half in December.',
+      'ocean currents redistribute heat horizontally but cannot tilt Earth rotational axis.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'SP2', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'Why does a square meter of ground at the equator receive more annual solar energy (insolation) than a square meter at 65 degrees north latitude?',
+    answer: 'Higher solar incidence angle concentrates sunlight over a smaller area and passes through less atmosphere to scatter energy.',
+    distractors: [
+      'Equatorial land sits thousands of kilometers closer to the Sun than subpolar land along Earth orbit.',
+      'Atmospheric ozone exists only above 60 degrees latitude and reflects all visible light at the poles.',
+      'Earth rotates clockwise at the equator and counterclockwise at 65 degrees north, doubling daylight.',
+    ],
+    rationale: 'At low latitudes, incoming solar rays strike nearly perpendicular to Earth surface, concentrating energy per unit area and traversing a shorter atmospheric path than oblique high-latitude rays.',
+    wrongReasons: [
+      'Earth radius (~6,371 km) is negligible compared with the 150 million km distance to the Sun.',
+      'stratospheric ozone covers the globe (and absorbs UV, not all visible light); solar angle drives the latitude gradient.',
+      'Earth rotates in one direction (west to east) everywhere and averages 12 hours of daylight per day annually at all latitudes.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'SP2', cognitiveProcess: 'identify', difficulty: 'moderate',
+    prompt: 'On the March and September equinoxes, where does the Sun strike directly overhead at solar noon, and how long is daylight globally?',
+    answer: 'Directly overhead at the equator (0 degrees latitude), producing roughly 12 hours of daylight and 12 hours of darkness worldwide.',
+    distractors: [
+      'Directly overhead at the Tropic of Cancer (23.5 degrees N), giving the Arctic Circle 24 hours of continuous daylight.',
+      'Directly overhead at the Tropic of Capricorn (23.5 degrees S), giving the Northern Hemisphere its shortest day.',
+      'Directly overhead at the North Pole, eliminating nighttime across both hemispheres simultaneously.',
+    ],
+    rationale: 'At the vernal and autumnal equinoxes, Earth axial tilt is perpendicular to the Sun-Earth line, placing the subsolar point on the equator and dividing day and night nearly equally across all latitudes.',
+    wrongReasons: [
+      'overhead sun at 23.5 degrees N with 24-hour Arctic daylight describes the June solstice, not an equinox.',
+      'overhead sun at 23.5 degrees S describes the December solstice, not an equinox.',
+      'Earth 23.5-degree tilt never allows the Sun to stand directly overhead at either geographic pole.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.8', practiceId: 'SP2', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'Western slopes of the Cascade Mountains receive over 2,500 mm of annual rain, whereas eastern Washington less than 100 km away receives under 250 mm. What geographic mechanism creates this contrast?',
+    answer: 'Rain shadow effect: moist air rises and precipitates windward, then descends warm and dry down leeward slopes.',
+    distractors: [
+      'Coastal Coriolis reversal stops all atmospheric winds from crossing elevations above 500 meters.',
+      'High-altitude glaciers absorb all carbon dioxide on the eastern slope so clouds cannot condense.',
+      'Geothermal vents beneath eastern Washington boil away falling raindrops before they touch soil.',
+    ],
+    rationale: 'Moist Pacific air forced upward over windward mountains expands and cools adiabatically, condensing rain and snow; once over the crest, depleted air sinks and warms adiabatically, producing an arid leeward rain shadow.',
+    wrongReasons: [
+      'prevailing westerlies routinely cross the Cascades; moisture depletion and adiabatic warming create the dry east side.',
+      'glaciers do not remove CO2 to block cloud condensation; water vapor depletion creates the rain shadow.',
+      'arid eastern basins result from dry descending air rather than geothermal heating boiling rain in midair.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.8', practiceId: 'SP1', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'San Francisco and Wichita lie at nearly the same latitude, yet San Francisco has mild winters and cool summers while Wichita experiences hot summers and freezing winters. Why?',
+    answer: 'Water high specific heat moderates coastal Pacific air masses, whereas continental interiors heat and cool rapidly.',
+    distractors: [
+      'San Francisco sits at 4,000 meters elevation while Wichita lies below sea level beside a warm gulf.',
+      'Wichita receives twice as many hours of annual sunlight because Earth tilts away from California.',
+      'Ocean water has a lower specific heat than dry soil, allowing coastal air to change temperature faster.',
+    ],
+    rationale: 'Large ocean bodies absorb and release immense heat with little temperature change due to water high specific heat, buffering coastal climates compared with continental interiors far from maritime influence.',
+    wrongReasons: [
+      'San Francisco is near sea level and Wichita is ~400 m inland—the elevation claim is incorrect.',
+      'locations at the same latitude receive essentially the same geometric annual daylight duration.',
+      'water has a much higher specific heat than soil or rock, moderating rather than amplifying temperature swings.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.8', practiceId: 'SP2', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'How does the warm North Atlantic Drift (extension of the Gulf Stream) influence Western European climate compared with eastern Canada at the same latitude?',
+    answer: 'Warm surface currents transfer heat to prevailing westerly winds, keeping Western European winters noticeably milder.',
+    distractors: [
+      'Warm ocean currents block all Atlantic rainfall from reaching Ireland, Britain, and Norway.',
+      'Cold bottom currents rise along Western Europe to keep London frozen under sea ice every winter.',
+      'The Gulf Stream lowers solar insolation over eastern Canada by reflecting incoming summer sunlight.',
+    ],
+    rationale: 'Thermohaline and wind-driven ocean currents transport tropical heat poleward across the North Atlantic, warming air masses carried onto Western Europe by prevailing westerlies.',
+    wrongReasons: [
+      'warm Atlantic currents supply abundant moisture, giving Western Europe wet maritime climates rather than blocking rain.',
+      'the North Atlantic Drift carries warm surface water, keeping British and Norwegian ports largely ice-free.',
+      'ocean currents redistribute stored thermal energy rather than reflecting incoming sunlight above Canada.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.9', practiceId: 'SP2', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'During a strong El Nino event, trade winds across the equatorial Pacific weaken or reverse. What oceanographic and ecological effect occurs off the coast of Peru?',
+    answer: 'Warm surface water piles eastward, suppressing cold nutrient-rich upwelling and sharply reducing coastal fishery catches.',
+    distractors: [
+      'Cold deep upwelling doubles along Peru, triggering record anchovy blooms and severe coastal frosts.',
+      'The thermocline rises to the surface off Peru while Indonesia experiences catastrophic monsoonal flooding.',
+      'Trade winds accelerate westward to hurricane strength, exposing dry seafloor across the central Pacific.',
+    ],
+    rationale: 'Normally westward trade winds push warm water toward Indonesia and pull cold, nutrient-rich deep water up along South America; during El Nino, weakened trade winds let warm water surge eastward, deepening the thermocline and suppressing Peruvian upwelling.',
+    wrongReasons: [
+      'strong cold upwelling and abundant anchovies occur during normal and La Nina phases, whereas El Nino suppresses upwelling.',
+      'El Nino deepens the eastern Pacific thermocline and brings drought—not flooding—to Indonesia and northern Australia.',
+      'weakening, not hurricane-force westward acceleration, of equatorial trade winds initiates El Nino.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.9', practiceId: 'SP5', cognitiveProcess: 'predict', difficulty: 'moderate',
+    prompt: 'How do global precipitation anomalies typically shift during a strong El Nino winter compared with normal conditions?',
+    answer: 'Indonesia and northern Australia tend to experience drought, while coastal Peru and the southern United States turn wetter.',
+    distractors: [
+      'Indonesia experiences record flooding while coastal Peru and southern California suffer multi-year drought.',
+      'Every continent simultaneously receives zero rainfall because warm Pacific water halts ocean evaporation.',
+      'Antarctica melts completely in one winter while trade winds reverse the direction of Earth rotation.',
+    ],
+    rationale: 'Warm Pacific waters shift deep tropical convection eastward toward the central and eastern Pacific, bringing heavy rain and flooding to Peru and the southern US while leaving western Pacific regions (Indonesia/Australia) abnormally dry.',
+    wrongReasons: [
+      'wet Indonesia and dry coastal Peru/southern US characterize La Nina rather than El Nino.',
+      'warmer eastern Pacific waters actually increase local evaporation and shift rainfall patterns rather than halting rain globally.',
+      'El Nino is an ocean-atmosphere oscillation lasting months to a couple of years and does not melt all of Antarctica or alter Earth rotation.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.9', practiceId: 'SP2', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'During a La Nina phase of the ENSO cycle, how do Pacific trade winds and Peruvian coastal upwelling behave relative to neutral conditions?',
+    answer: 'Trade winds strengthen westward, pushing warm water farther toward Asia and intensifying cold nutrient upwelling off Peru.',
+    distractors: [
+      'Trade winds collapse completely, trapping stagnant warm nutrient-poor water along the entire Peruvian coast.',
+      'Warm equatorial water flows eastward over the Andes Mountains and into the Atlantic Ocean.',
+      'Ocean surface temperatures cool uniformly across both Indonesia and Peru until sea ice covers the equator.',
+    ],
+    rationale: 'La Nina amplifies the normal Walker circulation: stronger westward trade winds pile warmer water in the western Pacific (increasing rain in Indonesia/Australia) and enhance cold, nutrient-rich upwelling along South America.',
+    wrongReasons: [
+      'collapsed trade winds and warm nutrient-poor Peruvian waters describe El Nino, the opposite phase.',
+      'ocean currents are blocked by the South American continent and cannot flow over the Andes Mountains.',
+      'La Nina cools the central/eastern equatorial Pacific modestly (a few degrees C), never creating equatorial sea ice.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.9', practiceId: 'SP4', cognitiveProcess: 'interpret', difficulty: 'challenging',
+    prompt: 'Buoy data in the eastern equatorial Pacific record sea-surface temperatures 2.4 degrees Celsius above average, a deeper thermocline, and reduced surface chlorophyll-a concentrations. Which phenomenon is occurring?',
+    answer: 'An El Nino event suppressing nutrient upwelling and reducing phytoplankton primary productivity.',
+    distractors: [
+      'A La Nina event accelerating deep nitrate upwelling and fueling dense phytoplankton blooms.',
+      'Normal seasonal upwelling strengthened by abnormally cold Antarctic bottom water reaching the surface.',
+      'Stratospheric ozone recovery cooling the tropical Pacific thermocline by two degrees.',
+    ],
+    rationale: 'Anomalously warm eastern Pacific sea-surface temperatures, a depressed thermocline, and low chlorophyll-a (fewer phytoplankton due to cut-off deep nutrients) are the diagnostic signature of El Nino.',
+    wrongReasons: [
+      'La Nina cools eastern Pacific surface water, shoals the thermocline, and boosts chlorophyll-a via stronger upwelling.',
+      'temperatures 2.4 degrees C above average with low chlorophyll indicate suppressed, not strengthened, cold upwelling.',
+      'ozone recovery occurs in the stratosphere and does not drive eastern Pacific thermocline deepening.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.9', practiceId: 'SP3', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Why can commercial fishing fleets off Ecuador and Peru suffer economic losses during an El Nino year even when total solar energy at the ocean surface remains high?',
+    answer: 'Nutrients—not sunlight—limit tropical ocean phytoplankton, and blocked upwelling cuts off deep nitrogen and phosphorus.',
+    distractors: [
+      'Warmer surface water blocks visible sunlight from penetrating the top ten centimeters of the Pacific Ocean.',
+      'Anchovies migrate inland up freshwater mountain streams whenever coastal sea-surface temperature rises.',
+      'El Nino converts dissolved ocean oxygen directly into carbon dioxide gas along the equator.',
+    ],
+    rationale: 'In sunlit tropical waters, primary productivity is nutrient-limited; when El Nino deepens the thermocline and halts cold upwelling, surface waters become depleted of nitrate and phosphate, collapsing the marine food web.',
+    wrongReasons: [
+      'warmer water remains transparent to sunlight; lack of upwelled nutrients, not darkness, reduces phytoplankton.',
+      'marine anchovies cannot migrate inland up mountain streams; their stocks decline or disperse to cooler waters.',
+      'warmer water holds slightly less dissolved oxygen physically, but does not chemically turn O2 into CO2.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.9', practiceId: 'SP1', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'Why is the El Nino-Southern Oscillation (ENSO) studied as an example of coupled Earth systems rather than a purely oceanographic event?',
+    answer: 'Pacific sea-surface temperature shifts alter air pressure and trade winds, reinforcing ocean current changes.',
+    distractors: [
+      'ENSO is triggered exclusively by underwater volcanic eruptions that melt the seafloor every December.',
+      'ENSO affects only deep abyssal ocean sediments and has zero influence on continental rainfall or winds.',
+      'ENSO is driven solely by lunar gravity tides without any heat exchange between ocean and air.',
+    ],
+    rationale: 'ENSO exemplifies ocean-atmosphere coupling: sea-surface temperature anomalies shift atmospheric pressure gradients (Southern Oscillation) and trade wind strength, creating feedbacks that reshape global weather patterns.',
+    wrongReasons: [
+      'ENSO arises from dynamic tropical ocean-atmosphere interactions rather than annual seafloor volcanism.',
+      'ENSO profoundly affects continental precipitation, droughts, storm tracks, and winds worldwide.',
+      'lunar tides follow regular daily/monthly gravitational cycles rather than irregular multi-year ENSO oscillations.',
+    ],
+  },
+];
+
+module.exports = { APES_ITEMS_U3_U4 };

@@ -3379,7 +3379,7 @@
         fnMuted = !!window.__alloIsGlobalMuted();
       }
     } catch (e) { fnMuted = false; }
-    return fnMuted || (typeof window !== 'undefined' && !!window._alloGlobalMute);
+    return fnMuted || (typeof window !== 'undefined' && !!(window._alloGlobalMute || window.__alloGlobalMuted === true));
   }
 
   function speakNuclear(ctx, text) {

@@ -279,25 +279,37 @@ var _lazyIcon = function (name) {
   function _quizSpeakAloud(text, callTTSFn) {
     var clean = _quizPlain(text).replace(/\s+/g, ' ').trim();
     if (!clean) return;
+    var isMuted = function () {
+      return typeof window !== 'undefined' && (
+        (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted())
+        || !!window._alloGlobalMute || !!window.__alloGlobalMute || !!window.__alloMuted
+      );
+    };
     _quizStopDirectAudio();
+    if (isMuted()) return;
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
         window.AlloSpeechPlayer.speak(clean);
       } else if (typeof callTTSFn === 'function' || (typeof window !== 'undefined' && typeof window.callTTS === 'function')) {
         var tts = typeof callTTSFn === 'function' ? callTTSFn : window.callTTS;
         Promise.resolve(tts(clean)).then(function (url) {
+          var revokeUrl = function () { try { if (url && /^blob:/i.test(String(url))) URL.revokeObjectURL(url); } catch (_) {} };
+          if (isMuted()) { revokeUrl(); return; }
           if (typeof url === 'string' && /^(?:blob:|data:audio\/|https?:)/i.test(url) && typeof Audio === 'function') {
             _quizStopDirectAudio();
             var audio = new Audio(url);
             _quizDirectAudio = audio;
-            audio.onended = function () { if (_quizDirectAudio === audio) _quizDirectAudio = null; };
-            audio.onerror = function () { if (_quizDirectAudio === audio) _quizDirectAudio = null; };
-            try { Promise.resolve(audio.play()).catch(function () {}); } catch (_) {}
+            var finishAudio = function () { revokeUrl(); if (_quizDirectAudio === audio) _quizDirectAudio = null; };
+            audio.onended = finishAudio;
+            audio.onerror = finishAudio;
+            try { Promise.resolve(audio.play()).catch(finishAudio); } catch (_) { finishAudio(); }
           }
         }).catch(function () {});
       } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(clean));
+        if (!isMuted()) {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(clean));
+        }
       }
     } catch (_) {}
   }
@@ -835,13 +847,14 @@ var _lazyIcon = function (name) {
   function _quizHandleDialogKeyDown(event, dialogRef, closeDialog) {
     if (!event) return;
     if (event.key === 'Escape') {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
       closeDialog();
       return;
     }
     if (event.key !== 'Tab') return;
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     var dialog = dialogRef && dialogRef.current;
     var focusable = _quizFocusableElements(dialog);
     if (!dialog || focusable.length === 0) {
@@ -5837,7 +5850,7 @@ var _lazyIcon = function (name) {
     return <div className="bg-white p-5 rounded-xl border border-slate-300 shadow-sm"><div className="flex items-start gap-3 mb-3"><span className="flex-shrink-0 bg-slate-100 text-slate-600 w-6 h-6 rounded-full flex items-center justify-center text-xs mt-0.5">{p.itemNumber}</span><div className="flex-1 min-w-0"><div className="flex items-center justify-between gap-2 flex-wrap mb-1"><span className="inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700">{typeLabel}</span><div className="flex items-center gap-1.5 shrink-0"><QuizListenButton q={q} questionIdx={p.questionIdx} itemNumber={p.itemNumber} callTTS={p.callTTS} text={q.question || ''} />{p.flagButton}</div></div><p className="text-sm text-slate-800 leading-relaxed">{_quizRich(q.question || '')}</p><AssessmentQuestionSupport q={q} criteriaId={criteriaId} /></div></div>{q.type === 'fill-blank' && <p id={policyId} className="mb-2 text-sm text-slate-700">{_quizFillBlankInstruction(q)}</p>}{q.type === 'fill-blank' ? <input aria-label={_quizResponseLabel(p, _quizGradedCopy('a11y.fill_in_blank', 'Fill in the blank'))} type="text" value={response} {..._quizCompositionEvents} ref={responseFocusRef} aria-describedby={responseDescription} onChange={function (ev) {
         setResponse(ev.target.value);
       }} onKeyDown={function (ev) {
-        if (ev.key === 'Enter' && !_quizIsComposingText(ev)) {
+        if (ev.key === 'Enter' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !_quizIsComposingText(ev)) {
           ev.preventDefault();
           submitGrade();
         }
@@ -6728,7 +6741,20 @@ var _lazyIcon = function (name) {
     if (!questions || !questions.some(function (q) { return q && q.type === 'short-answer'; })) return null;
     return Object.assign({}, data, { questions: questions.map(function (q) { return q && q.type === 'short-answer' ? Object.assign({}, q, { type: 'shortAnswer' }) : q; }) });
   }
+  function _ensureQuizViewA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-quiz-view-a11y-css')) return;
+    var style = document.createElement('style');
+    style.id = 'allo-quiz-view-a11y-css';
+    style.textContent =
+      '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' +
+      '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+      '@media (forced-colors: active){[data-quiz-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+      '@media (prefers-reduced-motion: reduce){[data-quiz-view="true"],[data-quiz-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    document.head.appendChild(style);
+  }
   function QuizView(props) {
+    React.useEffect(function () { _ensureQuizViewA11yCss(); }, []);
     _quizPropT = typeof props.t === 'function' ? props.t : null;
     if (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') window.__alloUseBionic();
     var canonicalContent = React.useMemo(function () { return _quizCanonicalContent(props.generatedContent); }, [props.generatedContent]);
@@ -6777,7 +6803,7 @@ var _lazyIcon = function (name) {
     // field initializes from the newly selected attempt together.
     var contentIdentity = identity + ':' + storageRevision;
     if (restoreRecord && projectRestoreState !== restoreIdentity) return <div role="status">{_quizGradedCopy("quiz.ui.restoring_saved_assessment_responses", "Restoring saved assessment responses…")}</div>;
-    return <QuizTranslationContext.Provider value={_quizTranslationAttributes(props.generatedContent)}><div ref={previewRootRef} className="space-y-4">{(preview || props.isParentMode) && <section data-assessment-preview-controls className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white p-3 text-slate-800">{preview ? <p className="text-sm"><strong>{previewCopy('quiz.preview_banner_title', 'Student preview.')}</strong> {previewCopy('quiz.preview_banner_body', 'Responses are temporary. AI grading and submission are disabled.')}</p> : <p className="text-sm">{previewCopy('quiz.preview_parent_hint', "Check the questions and feedback settings from the learner's perspective.")}</p>}<button type="button" data-assessment-preview-toggle onClick={togglePreview} className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900">{preview ? previewCopy('quiz.exit_preview', 'Exit student preview') : previewCopy('quiz.preview_as_student', 'Preview as student')}</button></section>}<QuizViewContent key={contentIdentity + ':' + (preview ? previewNonce : 'actual') + ((!props.isTeacherMode && !props.isParentMode) || preview ? ':' + _quizFeedbackSignature(props.generatedContent?.data) : '')} {...contentProps} /></div></QuizTranslationContext.Provider>;
+    return <QuizTranslationContext.Provider value={_quizTranslationAttributes(props.generatedContent)}><div ref={previewRootRef} data-quiz-view="true" className="space-y-4">{(preview || props.isParentMode) && <section data-assessment-preview-controls className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white p-3 text-slate-800">{preview ? <p className="text-sm"><strong>{previewCopy('quiz.preview_banner_title', 'Student preview.')}</strong> {previewCopy('quiz.preview_banner_body', 'Responses are temporary. AI grading and submission are disabled.')}</p> : <p className="text-sm">{previewCopy('quiz.preview_parent_hint', "Check the questions and feedback settings from the learner's perspective.")}</p>}<button type="button" data-assessment-preview-toggle onClick={togglePreview} className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900">{preview ? previewCopy('quiz.exit_preview', 'Exit student preview') : previewCopy('quiz.preview_as_student', 'Preview as student')}</button></section>}<QuizViewContent key={contentIdentity + ':' + (preview ? previewNonce : 'actual') + ((!props.isTeacherMode && !props.isParentMode) || preview ? ':' + _quizFeedbackSignature(props.generatedContent?.data) : '')} {...contentProps} /></div></QuizTranslationContext.Provider>;
   }
   function QuizViewContent(props) {
     var authoringPropsRef = React.useRef(props);
@@ -7724,7 +7750,7 @@ var _lazyIcon = function (name) {
               return next;
             });
           }} onKeyDown={function (e) {
-            if (e.key === 'Enter' && !e.shiftKey && !_quizIsComposingText(e)) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !_quizIsComposingText(e)) {
               e.preventDefault();
               refineQuizImage(qIdx, target, optIdx);
             }
@@ -7749,7 +7775,7 @@ var _lazyIcon = function (name) {
     React.useEffect(function () {
       if (!quizGamesOpen) return;
       function dismiss(event) {
-        if (event.type === 'keydown') { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229)) { event.preventDefault(); closeQuizGames(); } }
+        if (event.type === 'keydown') { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); closeQuizGames(); } }
         else if (!quizGamesPanelRef.current?.contains(event.target) && !quizGamesButtonRef.current?.contains(event.target)) setQuizGamesOpen(false);
       }
       document.addEventListener('pointerdown', dismiss);
@@ -7990,7 +8016,7 @@ var _lazyIcon = function (name) {
     React.useEffect(function () {
       if (!isPresentationMode) return undefined;
       function onPresentationKeyDown(event) {
-        if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+        if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
         var target = event.target;
         var tag = target && target.tagName ? String(target.tagName).toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) return;
@@ -8165,7 +8191,7 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
     var explainerPanel = _aiExplainerEnabled && !isTeacherMode && !props.isParentMode ? <details key="ai-explainer" data-quiz-explainer className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 mb-6" aria-label={_quizGradedCopy("quiz.ui.ai_concept_explainer", "AI concept explainer")}><summary className="flex min-h-11 cursor-pointer items-center gap-2 mb-2"><span className="text-lg" aria-hidden="true">🤖</span><h4 className="font-bold text-sm text-indigo-900">{quizCopy('quiz.explainer_heading', "Don't know a concept? Ask for a quick explainer.")}</h4></summary><p className="text-xs text-indigo-800 mb-2">{quizCopy('quiz.explainer_description', "Type any concept from the quiz (or any prior knowledge you're unsure about). The AI will give you a 60-90 word explanation tuned to your grade level.")}</p><div className="flex items-stretch gap-2"><input aria-label={_quizGradedCopy("quiz.ui.concept_to_explain", "Concept to explain")} type="text" value={explainerInput} {..._quizCompositionEvents} onChange={function (ev) {
           setExplainerInput(ev.target.value);
         }} onKeyDown={function (ev) {
-          if (ev.key === 'Enter' && !_quizIsComposingText(ev)) {
+          if (ev.key === 'Enter' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !_quizIsComposingText(ev)) {
             ev.preventDefault();
             explainConcept(explainerInput);
           }

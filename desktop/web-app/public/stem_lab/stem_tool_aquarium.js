@@ -23260,7 +23260,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                     return React.createElement("button", { type: 'button',
                       key: route.id,
                       onClick: function () { navigateAquariumMode(route.mode); },
-                      className: "text-left rounded-xl border p-3 bg-gradient-to-br " + route.tone + " transition-all hover:-translate-y-0.5 hover:shadow-md " + (selectedRoute ? "ring-2 ring-cyan-400" : "")
+                      className: "text-left rounded-xl border p-3 bg-gradient-to-br " + route.tone + " transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-md " + (selectedRoute ? "ring-2 ring-cyan-400" : "")
                     },
                       React.createElement("div", { className: "flex items-center gap-2" },
                         React.createElement("span", { className: "text-lg", 'aria-hidden': 'true' }, route.icon),
@@ -23302,7 +23302,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                   type: "button",
                   'aria-pressed': mode === tab.id,
 
-                  className: "min-h-[48px] px-2 rounded-xl text-[0.75rem] font-black transition-all duration-200 flex flex-col items-center justify-center gap-0.5 " + (mode === tab.id ? tab.activeClass : "text-cyan-900 hover:text-sky-800 hover:bg-white/75")
+                  className: "min-h-[48px] px-2 rounded-xl text-[0.75rem] font-black transition-all motion-reduce:transition-none duration-200 flex flex-col items-center justify-center gap-0.5 " + (mode === tab.id ? tab.activeClass : "text-cyan-900 hover:text-sky-800 hover:bg-white/75")
 
                 }, React.createElement("span", { className: "text-base leading-none", 'aria-hidden': 'true' }, tab.icon), React.createElement("span", { className: "leading-tight" }, tab.label));
 
@@ -23371,7 +23371,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                 'aria-valuemax': 100,
                 'aria-valuenow': tutorialProgressPercent,
                 className: "mb-3 h-2 overflow-hidden rounded-full bg-cyan-100"
-              }, React.createElement("div", { className: "h-full rounded-full bg-cyan-600 transition-all", style: { width: tutorialProgressPercent + "%" } })),
+              }, React.createElement("div", { className: "h-full rounded-full bg-cyan-600 transition-all motion-reduce:transition-none", style: { width: tutorialProgressPercent + "%" } })),
               React.createElement("div", { className: "rounded-xl border border-cyan-200 bg-white p-3" },
                 React.createElement("div", { className: "mb-2 flex items-start justify-between gap-2" },
                   React.createElement("h4", { ref: tutorialHeadingRef, tabIndex: -1, 'data-aquarium-lesson-heading': currentTutorialLesson.id, className: "text-sm font-black text-slate-900" }, currentTutorialLesson.title),
@@ -23576,7 +23576,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
                     onClick: closeAnatomy,
 
-                    className: "ml-auto px-3 py-1 text-xs font-bold text-slate-300 bg-slate-800/60 hover:bg-slate-700/80 rounded-full transition-all border border-slate-600/30"
+                    className: "ml-auto px-3 py-1 text-xs font-bold text-slate-300 bg-slate-800/60 hover:bg-slate-700/80 rounded-full transition-all motion-reduce:transition-none border border-slate-600/30"
 
                   }, __alloT('stem.aquarium.close_2', "\u2715 Close"))
 
@@ -23618,7 +23618,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                     return React.createElement('button', { key: i, type: 'button', 'data-aquarium-anatomy-part': i,
                       'aria-pressed': active, 'aria-controls': anatomyId + '-detail', 'aria-describedby': active ? anatomyId + '-detail' : undefined,
                       onClick: function () { upd('anatomyHighlight', active ? null : i); },
-                      style: { minHeight: 44 }, className: 'flex items-center gap-2 px-2 py-1.5 rounded-lg text-left transition-all ' + (active ? 'bg-cyan-500/20 border border-cyan-400/40' : 'bg-slate-800/40 border border-transparent hover:bg-slate-700/40')
+                      style: { minHeight: 44 }, className: 'flex items-center gap-2 px-2 py-1.5 rounded-lg text-left transition-all motion-reduce:transition-none ' + (active ? 'bg-cyan-500/20 border border-cyan-400/40' : 'bg-slate-800/40 border border-transparent hover:bg-slate-700/40')
                     }, React.createElement('span', { 'aria-hidden': true, className: 'w-4 h-4 flex items-center justify-center rounded-full text-[0.6875rem] font-bold flex-shrink-0 ' + (active ? 'bg-cyan-400 text-slate-900' : 'bg-slate-600 text-slate-200') }, i + 1),
                        React.createElement('span', { style: { textDecoration: active ? 'underline' : undefined, textUnderlineOffset: 3 }, className: 'text-[0.6875rem] font-bold ' + (active ? 'text-cyan-300' : 'text-slate-200') }, part.name));
                   })
@@ -23692,7 +23692,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
                     },
 
-                    className: "w-full py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl hover:from-indigo-600 hover:to-purple-600 transition-all shadow-lg shadow-indigo-500/25 active:scale-[0.98]"
+                    className: "w-full py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl hover:from-indigo-600 hover:to-purple-600 transition-all motion-reduce:transition-none shadow-lg shadow-indigo-500/25 active:scale-[0.98]"
 
                   }, __alloT('stem.aquarium.i_studied_this_2_xp_2', "\uD83C\uDF93 I Studied This! (+2 XP)"))
 
@@ -23753,7 +23753,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
                     onClick: function () { initTank(tank.id); },
 
-                    className: "group rounded-2xl border-2 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-500/10 bg-white border-cyan-200 hover:border-cyan-500 overflow-hidden"
+                    className: "group rounded-2xl border-2 text-left transition-all motion-reduce:transition-none duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-500/10 bg-white border-cyan-200 hover:border-cyan-500 overflow-hidden"
 
                   },
 
@@ -24675,7 +24675,7 @@ React.createElement("div", { id: workspaceA11yId + '-aquarium-tank-clock', 'data
                         type: "button",
                         'aria-pressed': s.spd === 0 ? !simRunning : simRunning && simSpeed === s.spd,
 
-                        className: "min-h-[44px] px-3 py-1 text-xs font-bold rounded-lg transition-all " + ((s.spd === 0 ? !simRunning : simRunning && simSpeed === s.spd) ? "bg-cyan-700 text-white shadow-md shadow-cyan-500/25" : "bg-white text-slate-600 hover:bg-cyan-100 border border-slate-400")
+                        className: "min-h-[44px] px-3 py-1 text-xs font-bold rounded-lg transition-all motion-reduce:transition-none " + ((s.spd === 0 ? !simRunning : simRunning && simSpeed === s.spd) ? "bg-cyan-700 text-white shadow-md shadow-cyan-500/25" : "bg-white text-slate-600 hover:bg-cyan-100 border border-slate-400")
 
                       }, s.label);
 
@@ -24703,7 +24703,7 @@ React.createElement("div", { id: workspaceA11yId + '-aquarium-tank-clock', 'data
                       return React.createElement("button", { type: 'button',
                         key: lm.id,
                         onClick: function() { upd('tankLight', lm.id); sfxClick(); },
-                        className: "px-2 py-1 text-[0.6875rem] font-bold rounded-lg transition-all border " + (active ? lm.color + ' shadow-sm' : 'bg-white text-slate-700 border-slate-500 hover:bg-slate-100')
+                        className: "px-2 py-1 text-[0.6875rem] font-bold rounded-lg transition-all motion-reduce:transition-none border " + (active ? lm.color + ' shadow-sm' : 'bg-white text-slate-700 border-slate-500 hover:bg-slate-100')
                       }, lm.label);
                     })
                   )
@@ -25265,7 +25265,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-observe', 'data-a
 
                         onClick: function () { upd('chemTooltip', isActive ? null : p.key); },
 
-                        className: "rounded-lg p-2 text-center cursor-pointer transition-all hover:scale-105 focus-visible:ring-2 focus-visible:ring-cyan-600 border " + (isActive ? activeBg : cardBg)
+                        className: "rounded-lg p-2 text-center cursor-pointer transition-all motion-reduce:transition-none hover:scale-105 focus-visible:ring-2 focus-visible:ring-cyan-600 border " + (isActive ? activeBg : cardBg)
 
                       },
 
@@ -25514,7 +25514,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-decide', 'data-aq
                         }
 
                       },
-                      className: "flex-1 py-2.5 font-bold rounded-xl text-sm transition-all shadow-md " + (simRunning ? "bg-red-700 text-white hover:bg-red-600 shadow-red-500/25" : "bg-gradient-to-r from-cyan-700 to-blue-600 text-white hover:from-cyan-700 hover:to-blue-600 shadow-cyan-500/25")
+                      className: "flex-1 py-2.5 font-bold rounded-xl text-sm transition-all motion-reduce:transition-none shadow-md " + (simRunning ? "bg-red-700 text-white hover:bg-red-600 shadow-red-500/25" : "bg-gradient-to-r from-cyan-700 to-blue-600 text-white hover:from-cyan-700 hover:to-blue-600 shadow-cyan-500/25")
 
                     }, simRunning ? "\u23F8 Pause" : "\u25B6 Run Simulation"),
 
@@ -25522,7 +25522,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-decide', 'data-aq
 
                       onClick: function() { doWaterChange(waterChangePercent); },
 
-                      className: "min-h-[44px] px-3 py-2.5 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 font-bold rounded-xl text-xs hover:from-blue-100 hover:to-blue-200 transition-all border border-blue-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                      className: "min-h-[44px] px-3 py-2.5 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 font-bold rounded-xl text-xs hover:from-blue-100 hover:to-blue-200 transition-all motion-reduce:transition-none border border-blue-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-slate-900"
 
                     }, __alloT('stem.aquarium.water_2', "\uD83D\uDCA7 Water")),
 
@@ -25535,7 +25535,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-decide', 'data-aq
                         if (soundEnabled) stopAquaAmbient(true);
                         upd('soundEnabled', !soundEnabled);
                       },
-                      className: "min-h-[44px] px-3 py-2.5 font-bold rounded-xl text-xs transition-all border focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-slate-900 " + (soundEnabled ? "bg-cyan-50 text-cyan-800 border-cyan-600" : "bg-slate-100 text-slate-700 border-slate-500")
+                      className: "min-h-[44px] px-3 py-2.5 font-bold rounded-xl text-xs transition-all motion-reduce:transition-none border focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-slate-900 " + (soundEnabled ? "bg-cyan-50 text-cyan-800 border-cyan-600" : "bg-slate-100 text-slate-700 border-slate-500")
                     }, soundEnabled ? "\uD83D\uDD0A Sound" : "\uD83D\uDD07 Muted"),
 
                     React.createElement("label", { className: "flex min-h-[44px] items-center gap-2 rounded-xl border border-cyan-500 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900" },
@@ -25548,7 +25548,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-decide', 'data-aq
                       onClick: feedFish,
                       disabled: tankFish.length === 0,
 
-                      className: "px-3 py-2.5 font-bold rounded-xl text-xs transition-all border " + (tankFish.length === 0 ? "bg-slate-100 text-slate-600 border-slate-400 cursor-not-allowed" : "bg-gradient-to-r from-amber-50 to-amber-100 text-amber-800 hover:from-amber-100 hover:to-amber-200 border-amber-600")
+                      className: "px-3 py-2.5 font-bold rounded-xl text-xs transition-all motion-reduce:transition-none border " + (tankFish.length === 0 ? "bg-slate-100 text-slate-600 border-slate-400 cursor-not-allowed" : "bg-gradient-to-r from-amber-50 to-amber-100 text-amber-800 hover:from-amber-100 hover:to-amber-200 border-amber-600")
 
                     }, __alloT('stem.aquarium.flake_2', "\uD83C\uDF7D\uFE0F Flake")),
 
@@ -25558,7 +25558,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-decide', 'data-aq
 
                       disabled: tankFish.length === 0,
 
-                      className: "px-3 py-2.5 font-bold rounded-xl text-xs transition-all border " + (tankFish.length === 0 ? "bg-slate-100 text-slate-600 border-slate-400 cursor-not-allowed" : "bg-gradient-to-r from-red-50 to-red-100 text-red-800 hover:from-red-100 hover:to-red-200 border-red-600")
+                      className: "px-3 py-2.5 font-bold rounded-xl text-xs transition-all motion-reduce:transition-none border " + (tankFish.length === 0 ? "bg-slate-100 text-slate-600 border-slate-400 cursor-not-allowed" : "bg-gradient-to-r from-red-50 to-red-100 text-red-800 hover:from-red-100 hover:to-red-200 border-red-600")
 
                     }, __alloT('stem.aquarium.live_2', "\uD83E\uDD90 Live"))
 
@@ -25569,7 +25569,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-decide', 'data-aq
 
                       onClick: toggleLights,
 
-                      className: "flex-1 px-3 py-2 font-bold rounded-xl text-xs transition-all border " + (lightsOn ? "bg-gradient-to-r from-yellow-50 to-amber-50 text-amber-700 hover:from-yellow-100 hover:to-amber-100 border-amber-600" : "bg-gradient-to-r from-indigo-100 to-slate-100 text-indigo-700 hover:from-indigo-200 hover:to-slate-200 border-indigo-600")
+                      className: "flex-1 px-3 py-2 font-bold rounded-xl text-xs transition-all motion-reduce:transition-none border " + (lightsOn ? "bg-gradient-to-r from-yellow-50 to-amber-50 text-amber-700 hover:from-yellow-100 hover:to-amber-100 border-amber-600" : "bg-gradient-to-r from-indigo-100 to-slate-100 text-indigo-700 hover:from-indigo-200 hover:to-slate-200 border-indigo-600")
 
                     }, lightsOn ? "\uD83D\uDCA1 Lights On" : "\uD83C\uDF19 Lights Off"),
 
@@ -25577,7 +25577,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-decide', 'data-aq
 
                       onClick: function () { medicateFish(); },
 
-                      className: "flex-1 px-3 py-2 font-bold rounded-xl text-xs transition-all border " + (Object.keys(fishSickness).length > 0 ? "bg-gradient-to-r from-pink-50 to-rose-50 text-rose-700 hover:from-pink-100 hover:to-rose-100 border-rose-600 motion-safe:animate-pulse" : "bg-gradient-to-r from-slate-50 to-slate-100 text-slate-600 border-slate-400")
+                      className: "flex-1 px-3 py-2 font-bold rounded-xl text-xs transition-all motion-reduce:transition-none border " + (Object.keys(fishSickness).length > 0 ? "bg-gradient-to-r from-pink-50 to-rose-50 text-rose-700 hover:from-pink-100 hover:to-rose-100 border-rose-600 motion-safe:animate-pulse" : "bg-gradient-to-r from-slate-50 to-slate-100 text-slate-600 border-slate-400")
 
                     }, "\uD83D\uDC8A Medicate" + (Object.keys(fishSickness).length > 0 ? " (" + Object.keys(fishSickness).length + ")" : "")),
 
@@ -25585,7 +25585,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-decide', 'data-aq
 
                       onClick: cleanGlass,
 
-                      className: "flex-1 px-3 py-2 font-bold rounded-xl text-xs transition-all border " + (algaeLevel > 30 ? "bg-gradient-to-r from-lime-50 to-green-50 text-green-700 hover:from-lime-100 hover:to-green-100 border-green-600" : "bg-gradient-to-r from-slate-50 to-slate-100 text-slate-600 border-slate-400")
+                      className: "flex-1 px-3 py-2 font-bold rounded-xl text-xs transition-all motion-reduce:transition-none border " + (algaeLevel > 30 ? "bg-gradient-to-r from-lime-50 to-green-50 text-green-700 hover:from-lime-100 hover:to-green-100 border-green-600" : "bg-gradient-to-r from-slate-50 to-slate-100 text-slate-600 border-slate-400")
 
                     }, "\uD83E\uDDF9 Clean" + (algaeLevel > 15 ? " (" + Math.round(algaeLevel) + "%)" : ""))
 
@@ -25664,7 +25664,7 @@ React.createElement("div", { id: workspaceA11yId + '-aquarium-stock-selection', 
                         type: "button",
                         'aria-pressed': filterActive,
                         onClick: function () { upd('stockCatalogFilter', filterType); },
-                        className: "rounded-full border px-2 py-1 text-[0.5625rem] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 " + (filterActive ? "border-cyan-800 bg-cyan-800 text-white" : "border-slate-400 bg-white text-slate-800 hover:border-cyan-700 hover:bg-cyan-50")
+                        className: "rounded-full border px-2 py-1 text-[0.5625rem] font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 " + (filterActive ? "border-cyan-800 bg-cyan-800 text-white" : "border-slate-400 bg-white text-slate-800 hover:border-cyan-700 hover:bg-cyan-50")
                       }, filterType + " " + filterCount);
                     })
                   ),
@@ -25710,7 +25710,7 @@ React.createElement("div", { id: workspaceA11yId + '-aquarium-stock-selection', 
 
                         onClick: function () { addFish(sp.id); },
 
-                        className: "rounded-lg border px-2 py-1.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 disabled:cursor-not-allowed " + cardTone,
+                        className: "rounded-lg border px-2 py-1.5 text-left transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 disabled:cursor-not-allowed " + cardTone,
 
                         title: stockUnavailable ? capacityLabel : sp.fact
 
@@ -25753,7 +25753,7 @@ React.createElement("div", { id: workspaceA11yId + '-aquarium-stock-selection', 
 
                         onClick: function (event) { removeFish(idx, event.currentTarget); },
 
-                        className: "min-h-[44px] min-w-[44px] px-3 py-2 text-[0.6875rem] bg-cyan-100 text-cyan-800 rounded-full cursor-pointer hover:bg-red-100 hover:text-red-700 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700",
+                        className: "min-h-[44px] min-w-[44px] px-3 py-2 text-[0.6875rem] bg-cyan-100 text-cyan-800 rounded-full cursor-pointer hover:bg-red-100 hover:text-red-700 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700",
 
                         title: __alloT('stem.aquarium.click_to_remove', "Click to remove")
 
@@ -26202,7 +26202,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
 
                           key: pid + '-' + idx,
 
-                          className: "flex items-center gap-2 rounded-lg border bg-white/80 p-2 transition-all " + (selectedPlantId === pid ? "border-emerald-600 ring-2 ring-emerald-200" : "border-emerald-100 hover:border-emerald-300"),
+                          className: "flex items-center gap-2 rounded-lg border bg-white/80 p-2 transition-all motion-reduce:transition-none " + (selectedPlantId === pid ? "border-emerald-600 ring-2 ring-emerald-200" : "border-emerald-100 hover:border-emerald-300"),
 
                           role: 'group',
 
@@ -26263,7 +26263,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
                           key: ps.id,
                           role: "group",
                           'aria-label': ps.name + " catalog entry",
-                          className: "flex items-stretch gap-1 rounded-lg border p-1 transition-all " + (selectedPlantId === ps.id ? "border-emerald-600 bg-emerald-100 ring-1 ring-emerald-300" : "border-emerald-100 bg-white/70 hover:border-emerald-300")
+                          className: "flex items-stretch gap-1 rounded-lg border p-1 transition-all motion-reduce:transition-none " + (selectedPlantId === ps.id ? "border-emerald-600 bg-emerald-100 ring-1 ring-emerald-300" : "border-emerald-100 bg-white/70 hover:border-emerald-300")
                         },
                           React.createElement("button", {
                             type: "button",
@@ -26503,7 +26503,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
                           type: "button",
                           onClick: function () { answerPlantLearningCheck(optionIndex); },
                           'aria-pressed': !!wasSelected,
-                          className: "block w-full rounded border p-1.5 text-left text-[0.625rem] leading-relaxed transition-colors " + (wasSelected ? "border-violet-600 bg-violet-100 text-violet-950" : "border-violet-100 bg-white text-slate-700 hover:border-violet-400")
+                          className: "block w-full rounded border p-1.5 text-left text-[0.625rem] leading-relaxed transition-colors motion-reduce:transition-none " + (wasSelected ? "border-violet-600 bg-violet-100 text-violet-950" : "border-violet-100 bg-white text-slate-700 hover:border-violet-400")
                         }, String.fromCharCode(65 + optionIndex) + ". " + option);
                       })),
                       selectedPlantLearningAnswer && React.createElement("div", {
@@ -26648,7 +26648,7 @@ React.createElement("section", {
                                   React.createElement("button", { type: "button", onClick: function() { if (simRunning) { upd('simRunning', false); stopAquariumRuntime(false); } else { var missionSpeed = simSpeed || 1; updMulti({ simRunning: true, simSpeed: missionSpeed }); startAquaAmbient(); startAquaSimInterval(missionSpeed); } }, className: "rounded border border-emerald-200/30 px-2 py-1 text-[0.5rem] font-black " + (simRunning ? "bg-rose-400/20 text-rose-100" : "bg-emerald-300 text-emerald-950") }, simRunning ? "Pause observation" : "Run observation")
                                 ),
                                 !habitatMissionObservationControlled && React.createElement("div", { role: "alert", className: "mt-1.5 rounded-lg border border-rose-300/35 bg-rose-400/15 p-1.5 text-[0.4375rem] font-bold text-rose-100" }, "Confounded trial: the habitat changed after observation began. Evaluate to inspect the failed control criterion, or return to the mission board and retry."),
-                                React.createElement("div", { className: "mt-1.5 h-2 overflow-hidden rounded-full bg-slate-950/60", role: "progressbar", 'aria-label': __alloT('stem.aquarium.a11y_mission_observation_progress', 'Mission observation progress'), 'aria-valuemin': 0, 'aria-valuemax': activeHabitatMission.requiredTicks, 'aria-valuenow': Math.min(activeHabitatMission.requiredTicks, habitatMissionElapsedTicks) }, React.createElement("div", { className: "h-full bg-emerald-400 transition-all", style: { width: Math.min(100, habitatMissionElapsedTicks / activeHabitatMission.requiredTicks * 100) + '%' } })),
+                                React.createElement("div", { className: "mt-1.5 h-2 overflow-hidden rounded-full bg-slate-950/60", role: "progressbar", 'aria-label': __alloT('stem.aquarium.a11y_mission_observation_progress', 'Mission observation progress'), 'aria-valuemin': 0, 'aria-valuemax': activeHabitatMission.requiredTicks, 'aria-valuenow': Math.min(activeHabitatMission.requiredTicks, habitatMissionElapsedTicks) }, React.createElement("div", { className: "h-full bg-emerald-400 transition-all motion-reduce:transition-none", style: { width: Math.min(100, habitatMissionElapsedTicks / activeHabitatMission.requiredTicks * 100) + '%' } })),
                                 React.createElement("div", { className: "mt-1 flex flex-wrap justify-between gap-1 text-[0.4375rem] text-emerald-100" },
                                   React.createElement("span", null, habitatMissionElapsedTicks + "/" + activeHabitatMission.requiredTicks + " ticks"),
                                   React.createElement("span", null, "Vitality " + habitatMissionCurrent.vitality + " (" + (habitatMissionLiveEvaluation.deltas.vitality >= 0 ? "+" : "") + habitatMissionLiveEvaluation.deltas.vitality + ")"),
@@ -26782,7 +26782,7 @@ React.createElement("section", {
                                 if (!type) return null;
                                 var selected = item.id === selectedHabitatItemId;
                                 var halo = habitatOverlay === 'shelter' ? '0 0 0 ' + Math.round(8 + type.shelter * 0.55) + 'px rgba(52,211,153,.18)' : habitatOverlay === 'territory' ? '0 0 0 ' + Math.round(8 + type.territory * 0.6) + 'px rgba(245,158,11,.18)' : selected ? '0 0 0 4px rgba(240,171,252,.7)' : '0 3px 10px rgba(0,0,0,.35)';
-                                return React.createElement("button", { key: item.id, type: "button", onClick: function() { upd('selectedHabitatItemId', item.id); }, 'aria-pressed': selected, 'aria-label': "Select " + type.label + " at horizontal " + item.x.toFixed(1) + ", depth " + item.z.toFixed(1), className: "absolute flex items-center justify-center rounded-full border bg-slate-900/80 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300", style: { left: ((item.x + 5.5) / 11 * 100) + '%', top: ((item.z + 3) / 6 * 100) + '%', width: (30 * item.scale) + 'px', height: (30 * item.scale) + 'px', transform: 'translate(-50%, -50%) rotate(' + item.rotation + 'deg)', borderColor: selected ? '#f0abfc' : type.color, boxShadow: halo, zIndex: selected ? 8 : 5, fontSize: Math.max(14, 19 * item.scale) + 'px' } }, type.icon);
+                                return React.createElement("button", { key: item.id, type: "button", onClick: function() { upd('selectedHabitatItemId', item.id); }, 'aria-pressed': selected, 'aria-label': "Select " + type.label + " at horizontal " + item.x.toFixed(1) + ", depth " + item.z.toFixed(1), className: "absolute flex items-center justify-center rounded-full border bg-slate-900/80 transition-transform motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300", style: { left: ((item.x + 5.5) / 11 * 100) + '%', top: ((item.z + 3) / 6 * 100) + '%', width: (30 * item.scale) + 'px', height: (30 * item.scale) + 'px', transform: 'translate(-50%, -50%) rotate(' + item.rotation + 'deg)', borderColor: selected ? '#f0abfc' : type.color, boxShadow: halo, zIndex: selected ? 8 : 5, fontSize: Math.max(14, 19 * item.scale) + 'px' } }, type.icon);
                               }),
                               tankPlants.map(function(plantId, plantIndex) {
                                 var plantDef = plantCatalog.find(function(candidate) { return candidate.id === plantId; });
@@ -27351,7 +27351,7 @@ React.createElement("details", { id: workspaceA11yId + '-aquarium-systems-invest
                         type: "button",
                         onClick: function () { upd('ecosystemExchangeView', viewOption.id); },
                         'aria-pressed': ecosystemExchangeView === viewOption.id,
-                        className: "rounded-full border px-2 py-1 text-[0.5625rem] font-black transition-all " + (ecosystemExchangeView === viewOption.id ? "border-cyan-300 bg-cyan-400 text-slate-950" : "border-white/20 bg-white/5 text-cyan-100 hover:bg-white/10")
+                        className: "rounded-full border px-2 py-1 text-[0.5625rem] font-black transition-all motion-reduce:transition-none " + (ecosystemExchangeView === viewOption.id ? "border-cyan-300 bg-cyan-400 text-slate-950" : "border-white/20 bg-white/5 text-cyan-100 hover:bg-white/10")
                       }, viewOption.label);
                     }),
                     React.createElement("span", { className: "ml-1 text-[0.5625rem] font-bold text-cyan-200" }, ecosystemViewData.phaseLabel)
@@ -27631,7 +27631,7 @@ React.createElement("details", { id: workspaceA11yId + '-aquarium-systems-invest
                           },
                           'aria-label': vitalityItem.label + ", " + vitalityItem.type + ", score " + vitalityItem.score + " out of 100, status " + vitalityPalette.label + ", limiting factor " + vitalityItem.limiting + ", trend " + vitalityItem.trend,
                           'aria-pressed': vitalityItemSelected,
-                          className: "group rounded-xl border bg-white/5 p-2 text-left transition-all hover:-translate-y-0.5 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-fuchsia-300 " + vitalityPalette.border + (vitalityItemSelected ? " ring-2 ring-fuchsia-300/60 bg-fuchsia-300/10" : "")
+                          className: "group rounded-xl border bg-white/5 p-2 text-left transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-fuchsia-300 " + vitalityPalette.border + (vitalityItemSelected ? " ring-2 ring-fuchsia-300/60 bg-fuchsia-300/10" : "")
                         },
                           React.createElement("div", { className: "flex items-center gap-2" },
                             React.createElement("span", { className: "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-[4px]", style: { background: "conic-gradient(" + vitalityPalette.ring + " " + Math.max(0, Math.min(100, vitalityItem.score)) * 3.6 + "deg, rgba(71,85,105,0.55) 0deg)" }, 'aria-hidden': "true" },
@@ -27676,7 +27676,7 @@ React.createElement("details", { id: workspaceA11yId + '-aquarium-systems-invest
                       React.createElement("span", { className: "text-[0.5rem] font-bold text-cyan-200" }, "Stage " + (ecosystemInvestigationStage + 1) + " of 4")
                     ),
                     React.createElement("div", { className: "mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-800", role: "progressbar", 'aria-label': __alloT('stem.aquarium.a11y_controlled_investigation_progress', 'Controlled investigation progress'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': ecosystemInvestigationProgress, 'aria-valuetext': 'Stage ' + (ecosystemInvestigationStage + 1) + ' of 4: ' + ['Predict', 'Change one factor', 'Observe', 'Explain'][ecosystemInvestigationStage] },
-                      React.createElement("div", { className: "h-full rounded-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400 transition-all", style: { width: ecosystemInvestigationProgress + '%' } })
+                      React.createElement("div", { className: "h-full rounded-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400 transition-all motion-reduce:transition-none", style: { width: ecosystemInvestigationProgress + '%' } })
                     ),
                     React.createElement("ol", { className: "mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4", role: "list" },
                       [
@@ -28089,7 +28089,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                     },
 
-                    className: "px-3 py-2 text-xs font-bold rounded-lg border transition-all " + ((oceanScenario || 'free') === sc.id ? "bg-blue-700 text-white border-blue-600 shadow-md" : "bg-blue-50 text-blue-700 border-blue-600 hover:bg-blue-100")
+                    className: "px-3 py-2 text-xs font-bold rounded-lg border transition-all motion-reduce:transition-none " + ((oceanScenario || 'free') === sc.id ? "bg-blue-700 text-white border-blue-600 shadow-md" : "bg-blue-50 text-blue-700 border-blue-600 hover:bg-blue-100")
 
                   }, sc.label);
 
@@ -28119,7 +28119,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                     key: sp.id,
 
-                    className: "rounded-2xl p-3 border-2 text-center transition-all duration-300 shadow-sm " + (critical ? "border-red-300 bg-gradient-to-br from-red-50 to-red-100 shadow-red-500/10" : "border-slate-200/60 bg-gradient-to-br from-white to-slate-500 hover:shadow-md"),
+                    className: "rounded-2xl p-3 border-2 text-center transition-all motion-reduce:transition-none duration-300 shadow-sm " + (critical ? "border-red-300 bg-gradient-to-br from-red-50 to-red-100 shadow-red-500/10" : "border-slate-200/60 bg-gradient-to-br from-white to-slate-500 hover:shadow-md"),
 
                     style: critical ? { animation: 'aquaCriticalPulse 2s ease-in-out infinite' } : {}
 
@@ -28341,7 +28341,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                       onClick: function () { upd('meshSize', m); },
 
-                      className: "px-3 py-1 text-xs font-bold rounded-full transition-all " + (meshSize === m ? "bg-blue-700 text-white" : "bg-white text-blue-700 border border-blue-600 hover:bg-blue-50")
+                      className: "px-3 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none " + (meshSize === m ? "bg-blue-700 text-white" : "bg-white text-blue-700 border border-blue-600 hover:bg-blue-50")
 
                     }, m.charAt(0).toUpperCase() + m.slice(1));
 
@@ -28361,7 +28361,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                   React.createElement("button", { type: 'button', onClick: function () { upd('isOpenSeason', !isOpenSeason); },
 
-                    className: "px-4 py-1.5 text-xs font-bold rounded-full transition-all " + (isOpenSeason ? "bg-green-700 text-white" : "bg-red-100 text-red-700 border border-red-600")
+                    className: "px-4 py-1.5 text-xs font-bold rounded-full transition-all motion-reduce:transition-none " + (isOpenSeason ? "bg-green-700 text-white" : "bg-red-100 text-red-700 border border-red-600")
 
                   }, isOpenSeason ? "\uD83D\uDFE2 Open Season" : "\uD83D\uDD34 Closed Season")
 
@@ -28409,7 +28409,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                   onClick: stepOcean,
 
-                  className: "flex-1 py-2.5 bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-600 text-white font-bold rounded-xl text-sm hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-600/30 active:scale-[0.98]"
+                  className: "flex-1 py-2.5 bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-600 text-white font-bold rounded-xl text-sm hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 transition-all motion-reduce:transition-none shadow-lg shadow-blue-500/25 hover:shadow-blue-600/30 active:scale-[0.98]"
 
                 }, __alloT('stem.aquarium.advance_1_year_2', "\u23E9 Advance 1 Year")),
 
@@ -28417,7 +28417,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                   onClick: function () { stepOcean(5); },
 
-                  className: "px-4 py-2 bg-indigo-100 text-indigo-700 font-bold rounded-lg text-sm hover:bg-indigo-200 transition-all"
+                  className: "px-4 py-2 bg-indigo-100 text-indigo-700 font-bold rounded-lg text-sm hover:bg-indigo-200 transition-all motion-reduce:transition-none"
 
                 }, __alloT('stem.aquarium.advance_5_years', "Advance 5 Years")),
 
@@ -28425,7 +28425,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                   onClick: resetOcean,
 
-                  className: "px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all"
+                  className: "px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none"
 
                 }, __alloT('stem.aquarium.reset', "\u21BA Reset"))
 
@@ -28538,7 +28538,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                             if (prevSp.indexOf(sp.id) === -1) upd('speciesClicked', prevSp.concat([sp.id]));
                             upd('selectedSpecies', sp.id); openAnatomy(sp.id); sfxBubble();
                           },
-                          className: "px-2.5 py-1 bg-white/25 rounded-full text-[0.6875rem] text-white font-bold hover:bg-white/40 hover:shadow-lg transition-all duration-200 backdrop-blur-sm border border-white/10"
+                          className: "px-2.5 py-1 bg-white/25 rounded-full text-[0.6875rem] text-white font-bold hover:bg-white/40 hover:shadow-lg transition-all motion-reduce:transition-none duration-200 backdrop-blur-sm border border-white/10"
                         }, sp.icon + " " + sp.name);
                       }) : null,
                       expanded && zoneSpecies.length === 0 ? React.createElement("span", { className: "text-[0.6875rem] text-white/50 italic" }, __alloT('stem.aquarium.few_species_survive_here', "Few species survive here")) : null
@@ -28615,7 +28615,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                   onClick: generateQuiz,
 
-                  className: "flex-1 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-lg text-sm hover:from-indigo-600 hover:to-purple-600 transition-all shadow-md"
+                  className: "flex-1 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-lg text-sm hover:from-indigo-600 hover:to-purple-600 transition-all motion-reduce:transition-none shadow-md"
 
                 }, __alloT('stem.aquarium.marine_science_quiz_2', "\uD83E\uDDE0 Marine Science Quiz")),
 
@@ -28647,7 +28647,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                       'aria-disabled': answered,
 
-                      className: "py-2 px-3 text-xs font-bold rounded-lg border transition-all " + (answered ? (isCorrect ? "bg-green-100 border-green-400 text-green-800" : isChosen ? "bg-red-100 border-red-400 text-red-800" : "bg-slate-50 border-slate-200 text-slate-600") : "bg-white border-indigo-600 text-indigo-700 hover:bg-indigo-50 hover:border-indigo-400")
+                      className: "py-2 px-3 text-xs font-bold rounded-lg border transition-all motion-reduce:transition-none " + (answered ? (isCorrect ? "bg-green-100 border-green-400 text-green-800" : isChosen ? "bg-red-100 border-red-400 text-red-800" : "bg-slate-50 border-slate-200 text-slate-600") : "bg-white border-indigo-600 text-indigo-700 hover:bg-indigo-50 hover:border-indigo-400")
 
                     }, opt);
 
@@ -28711,7 +28711,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                       return React.createElement('button', {
                         key: a.id, type: 'button', 'data-aquarium-learn-item': a.id, 'aria-pressed': sel, 'aria-controls': libraryA11yId + '-learn-content',
                         onClick: function () { requestLibraryFocus('learn'); upd('libArticle', a.id); },
-                        className: 'w-full text-left rounded-xl border p-2.5 transition-all ' + (sel ? 'bg-emerald-700 text-white border-emerald-800 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-300')
+                        className: 'w-full text-left rounded-xl border p-2.5 transition-all motion-reduce:transition-none ' + (sel ? 'bg-emerald-700 text-white border-emerald-800 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-300')
                       },
                         React.createElement('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wide' }, a.category + ' \u00b7 ' + a.level + ' \u00b7 ' + a.readMinutes + ' min'),
                         React.createElement('div', { className: 'text-sm font-extrabold mt-0.5 leading-tight' }, a.title),
@@ -28881,7 +28881,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                           return React.createElement('button', {
                             key: s.id, type: 'button', 'data-aquarium-reference-item': s.id, 'aria-pressed': sel ? 'true' : 'false', 'aria-controls': libraryA11yId + '-reference-content',
                             onClick: function () { requestLibraryFocus('reference'); upd('refSection', s.id); },
-                            className: 'w-full text-left rounded-xl border p-2.5 transition-all ' +
+                            className: 'w-full text-left rounded-xl border p-2.5 transition-all motion-reduce:transition-none ' +
                               (sel ? 'bg-sky-700 text-white border-sky-800 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300')
                           },
                             React.createElement('span', { className: 'block text-[0.75rem] font-black' }, s.title),
@@ -28999,7 +28999,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                       var answered = picked !== undefined;
                       var isCorrect = i === currentQ.correct;
                       var isPicked = picked === i;
-                      var cls = 'text-left text-[12.5px] rounded-xl border-2 p-2.5 font-medium transition-all ';
+                      var cls = 'text-left text-[12.5px] rounded-xl border-2 p-2.5 font-medium transition-all motion-reduce:transition-none ';
                       if (!answered) {
                         cls += 'bg-white text-slate-800 border-slate-300 hover:border-amber-400 hover:bg-amber-50';
                       } else if (isCorrect) {
@@ -29228,7 +29228,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                               upd('waterParams', Object.assign({}, r.params));
                               waterScenarioFeedback[1]({ name: r.name, serial: ++waterScenarioSerial.current });
                             },
-                            className: 'w-full text-left rounded-lg border border-violet-200 p-2 hover:bg-violet-50 hover:border-violet-400 transition-colors'
+                            className: 'w-full text-left rounded-lg border border-violet-200 p-2 hover:bg-violet-50 hover:border-violet-400 transition-colors motion-reduce:transition-none'
                           },
                             React.createElement('div', { className: 'text-[11.5px] font-bold text-violet-900' }, r.name),
                             React.createElement('div', { className: 'text-[0.625rem] text-slate-600 mt-0.5 line-clamp-2' }, r.story)
@@ -29524,7 +29524,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                               upd('designerStock', stockList.concat([{ id: f.id, qty: 1 }]));
                             }
                           },
-                          className: 'w-full text-left rounded-lg border border-pink-200 p-1.5 hover:bg-pink-50 hover:border-pink-400 transition-colors'
+                          className: 'w-full text-left rounded-lg border border-pink-200 p-1.5 hover:bg-pink-50 hover:border-pink-400 transition-colors motion-reduce:transition-none'
                         },
                           React.createElement('div', { className: 'flex items-center gap-2' },
                             React.createElement('span', { className: 'inline-block w-4 h-4 rounded-full flex-shrink-0', style: { background: f.color, border: '1px solid ' + f.accent } }),
@@ -29548,7 +29548,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                               upd('designerPlants', plantList.concat([{ id: pl.id, qty: 1 }]));
                             }
                           },
-                          className: 'w-full text-left rounded-lg border border-green-200 p-1.5 hover:bg-green-50 hover:border-green-400 transition-colors'
+                          className: 'w-full text-left rounded-lg border border-green-200 p-1.5 hover:bg-green-50 hover:border-green-400 transition-colors motion-reduce:transition-none'
                         },
                           React.createElement('div', { className: 'flex items-center gap-2' },
                             React.createElement('span', { className: 'inline-block w-4 h-4 rounded flex-shrink-0', style: { background: pl.color } }),

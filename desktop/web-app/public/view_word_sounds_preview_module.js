@@ -5415,6 +5415,15 @@ function _wsHardAiBlocked(t) {
   }
   return false;
 }
+var WORD_SOUNDS_PREVIEW_A11Y_CSS_ID = 'allo-word-sounds-preview-a11y-css';
+function _ensureWordSoundsPreviewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(WORD_SOUNDS_PREVIEW_A11Y_CSS_ID)) return;
+  var style = document.createElement('style');
+  style.id = WORD_SOUNDS_PREVIEW_A11Y_CSS_ID;
+  style.textContent = ['[data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-word-sounds-preview="true"], [data-word-sounds-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
+  document.head.appendChild(style);
+}
 function WordSoundsPreviewView(props) {
   props = props && typeof props === 'object' ? props : {};
   function label(key, fallback, values) {
@@ -5586,6 +5595,7 @@ function WordSoundsPreviewView(props) {
     mounted: true
   };
   React.useEffect(function () {
+    _ensureWordSoundsPreviewA11yCss();
     launchRef.current.mounted = true;
     launchRef.current.launchingUntil = 0;
     return function () {
@@ -5974,6 +5984,7 @@ function WordSoundsPreviewView(props) {
     }
   };
   return /*#__PURE__*/React.createElement("div", {
+    "data-word-sounds-preview": "true",
     className: "space-y-6"
   }, launchError && /*#__PURE__*/React.createElement("p", {
     role: "alert",

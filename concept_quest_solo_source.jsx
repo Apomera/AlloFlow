@@ -1,8 +1,21 @@
 /* Solo orchestration keeps game rules, local persistence and AI narration separate. */
+function _ensureConceptQuestSoloA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-concept-quest-solo-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-concept-quest-solo-a11y-css';
+  style.textContent =
+    '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' +
+    '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function createConceptQuestSoloSession(engine, generatedContent, translate) {
   return window.AlloModules.ConceptQuestSoloEngine.createSession(engine, generatedContent, translate);
 }
 function ConceptQuestTargetedPractice({quest,value,onChange,t}) {
+  React.useEffect(() => { _ensureConceptQuestSoloA11yCss(); }, []);
   // Item text uses the Assess view's light markdown (Concept Quest opens from it); plain text without it.
   const cqMd = window.AlloModules?.QuizView?.markdown || { inline: v => v == null ? '' : String(v), block: v => v == null ? '' : String(v), plain: v => v == null ? '' : String(v) };
   // Explanations can be fact-check text carrying [[KEY:...]] markers; show only the reviewed words.
@@ -32,6 +45,7 @@ function _cqAiUsable(fn) {
   }
 }
 function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, appId, t, onClose }) {
+  React.useEffect(() => { _ensureConceptQuestSoloA11yCss(); }, []);
   // Item text uses the Assess view's light markdown (Concept Quest opens from it); plain text without it.
   const cqMd = window.AlloModules?.QuizView?.markdown || { inline: v => v == null ? '' : String(v), block: v => v == null ? '' : String(v), plain: v => v == null ? '' : String(v) };
   // Explanations can be fact-check text carrying [[KEY:...]] markers; show only the reviewed words.
@@ -248,6 +262,7 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
         return;
       }
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) return;
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(clean);
         u.onend = () => { if (soloMountedRef.current && speechTokenRef.current === token) setSpeakingSoloKey(''); };
@@ -326,7 +341,7 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
             }} className={buttonClass + ' border border-indigo-300 bg-white text-indigo-900 text-xs inline-flex items-center gap-1.5'}><span aria-hidden="true">{speakingSoloKey === 'encounter' ? '⏹' : '🔊'}</span><span>{speakingSoloKey === 'encounter' ? tr('solo_stop_audio','Stop') : tr('solo_listen','Listen')}</span></button>}
           </div>
           {quest.phase==='explore'?<div className="space-y-3"><p>{tr('solo_path_help','Choose a connected path. Encounters help you explore lesson ideas; treasure rooms hold useful items.')}</p><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{(currentRoom.neighbors||[]).map(id=>{const room=base.getRoom(quest,id);if(!room)return null;const locked=room.kind==='boss'&&quest.sigils.length<base.requiredSigils(quest);return <button type="button" key={id} data-solo-travel={id} disabled={locked} onClick={()=>travel(id)} className={buttonClass+' border-2 border-indigo-200 bg-white text-left'}><span className="block">{locked?'🔒':room.emoji} {room.name}</span><span className="mt-1 block text-xs font-normal text-slate-600">{locked?tr('solo_gate_locked','Collect {count} more sigils first.',{count:base.requiredSigils(quest)-quest.sigils.length}):quest.visited.includes(id)?tr('solo_revisit','Revisit location'):tr('solo_explore','Explore this location')}</span></button>;})}</div></div>:(!currentRoom.enemy || !item) ? <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><p className="font-bold">{tr('solo_encounter_missing','This encounter could not be loaded.')}</p><button type="button" onClick={()=>setConfirmation('restart')} className={buttonClass+' mt-3 bg-indigo-700 text-white'}>{tr('solo_restart','Restart adventure')}</button></div> : <>
-            {(() => { const enemyMax = Number(currentRoom.enemy.maxHp) || 0; const enemyHp = Math.max(0, Number(currentRoom.enemy.hp) || 0); const enemyPct = enemyMax > 0 ? Math.max(0, Math.min(100, (100 * enemyHp) / enemyMax)) : 0; return <div className="rounded-xl border border-fuchsia-200 bg-white p-4"><p className="text-lg font-black">{currentRoom.enemy.emoji} {currentRoom.enemy.name}</p><p className="mt-1 text-sm text-slate-600">{tr('solo_enemy_health','Encounter health: {current}/{maximum}',{current:enemyHp,maximum:enemyMax})}</p><div role="progressbar" aria-label={tr('solo_enemy_health_label','Encounter health')} aria-valuemin={0} aria-valuemax={Math.max(1, enemyMax)} aria-valuenow={enemyHp} className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-fuchsia-600" style={{width:enemyPct+'%'}}/></div></div>; })()}
+            {(() => { const enemyMax = Number(currentRoom.enemy.maxHp) || 0; const enemyHp = Math.max(0, Number(currentRoom.enemy.hp) || 0); const enemyPct = enemyMax > 0 ? Math.max(0, Math.min(100, (100 * enemyHp) / enemyMax)) : 0; return <div className="rounded-xl border border-fuchsia-200 bg-white p-4"><p className="text-lg font-black">{currentRoom.enemy.emoji} {currentRoom.enemy.name}</p><p className="mt-1 text-sm text-slate-600">{tr('solo_enemy_health','Encounter health: {current}/{maximum}',{current:enemyHp,maximum:enemyMax})}</p><div role="progressbar" aria-label={tr('solo_enemy_health_label','Encounter health')} aria-valuemin={0} aria-valuemax={Math.max(1, enemyMax)} aria-valuenow={enemyHp} aria-valuetext={tr('solo_enemy_health','Encounter health: {current}/{maximum}',{current:enemyHp,maximum:enemyMax})} className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-fuchsia-600" style={{width:enemyPct+'%'}}/></div></div>; })()}
             {quest.activeEvent&&<div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3"><strong>{cqMd.inline(quest.activeEvent.title)}</strong><p className="mt-1">{cqMd.inline(quest.activeEvent.description)}</p></div>}
             <fieldset className="space-y-3"><legend className="font-bold">{tr('solo_choose_ability','1. Choose an ability')}</legend><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{quest.abilities.map(ability=><button type="button" key={ability.id} onClick={()=>updateRun({abilityId:ability.id})} aria-pressed={active.abilityId===ability.id} className={buttonClass+' border-2 p-3 text-left '+(active.abilityId===ability.id?'border-indigo-600 bg-indigo-50':'border-slate-300 bg-white')}><span className="block">{ability.emoji} {gameLabel(ability)}</span><span className="mt-1 block text-xs font-normal text-slate-700">{gameLabel(ability,'description')}</span></button>)}</div></fieldset>
             <ConceptQuestSoloQuestion key={item.id} item={item} response={active.response} onChange={response=>updateRun({response})} guideOpen={!!active.response?.guideRevealed} onGuideOpen={()=>{}} t={t}/>

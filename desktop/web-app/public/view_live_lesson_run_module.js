@@ -974,8 +974,23 @@ function liveActivityPhaseLabel(phase) {
     closed: "Completed"
   }[phase] || "Activity";
 }
+function _ensureLiveLessonRunA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-live-lesson-run-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-live-lesson-run-a11y-css";
+  style.textContent = '[data-live-lesson-run] button,[data-live-lesson-run] a,[data-live-lesson-run] summary,[data-live-lesson-run] [role="button"],[data-live-lesson-run] input,[data-live-lesson-run] select,[data-live-lesson-run] textarea,[data-live-lesson-run] label{touch-action:manipulation}[data-live-lesson-run] :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}@media (forced-colors: active){[data-live-lesson-run] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-live-lesson-run],[data-live-lesson-run] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function LiveLessonRunPanel(props) {
   if (props && typeof props.t === "function") _alloW2PropT = props.t;
+  if (typeof React.useEffect === "function") {
+    React.useEffect(() => {
+      _ensureLiveLessonRunA11yCss();
+    }, []);
+  } else {
+    _ensureLiveLessonRunA11yCss();
+  }
   const {
     history,
     getStudentSafeResources,
@@ -2227,7 +2242,7 @@ function LiveLessonRunPanel(props) {
         placeholder: t("live_lesson.filter_steps_ph") || "Filter steps\u2026",
         onChange: (event) => setStepFilter(event.target.value),
         onKeyDown: (event) => {
-          if (event.isComposing || event.keyCode === 229) return;
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
           if (event.key === "Escape" && stepFilter) {
             event.preventDefault();
             event.stopPropagation();

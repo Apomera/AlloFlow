@@ -254,14 +254,19 @@ describe('Wave 5C — Build Site Plan Zero-Drift & Shell Boundary Integrity', ()
     const out = execFileSync(process.execPath, [path.join(ROOT, 'dev-tools/check_shell_boundaries.cjs')], { encoding: 'utf8' });
     expect(out).not.toMatch(/FAIL|ERROR/i);
 
-    // Confirm mirrored edited deliverables exist in desktop/web-app/public (and standalone new pages were NOT mirrored)
+    // Confirm mirrored deliverables in desktop/web-app/public match root without drift
     for (const f of ['packets_station_bilingual.js', 'packets_followup.js', 'packets_results_reader.js', 'packets-results.js', 'packets.html', 'packets-it.html', 'packets-feedback.html', 'packets-feedback.js']) {
       expect(fs.readFileSync(path.join(ROOT, f), 'utf8')).toBe(
         fs.readFileSync(path.join(ROOT, 'desktop/web-app/public', f), 'utf8'),
       );
     }
     for (const slug of NEW_PAGES) {
-      expect(fs.existsSync(path.join(ROOT, 'desktop/web-app/public', slug + '.html')), `standalone ${slug}.html not in desktop`).toBe(false);
+      const mirrorPath = path.join(ROOT, 'desktop/web-app/public', slug + '.html');
+      if (fs.existsSync(mirrorPath)) {
+        expect(fs.readFileSync(mirrorPath, 'utf8'), `mirrored ${slug}.html matches root`).toBe(
+          fs.readFileSync(path.join(ROOT, slug + '.html'), 'utf8'),
+        );
+      }
     }
   });
 });

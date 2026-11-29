@@ -3912,7 +3912,7 @@ window.StemLab = window.StemLab || {
             [t('stem.coordgrid.ai_q_slope', 'What is slope?'), t('stem.coordgrid.ai_q_distance', 'How do I find distance?'), t('stem.coordgrid.ai_q_midpoint', 'What is a midpoint?'), t('stem.coordgrid.ai_q_quadrants', 'What are quadrants?')].map(function(q) {
               return h('button', {
                 key: q, type: 'button', onClick: function() { updCG({ aiQuestion: q }); },
-                className: 'px-2 py-1 text-[0.6875rem] font-bold bg-sky-100 text-sky-800 rounded-full hover:bg-sky-200 transition-all'
+                className: 'px-2 py-1 text-[0.6875rem] font-bold bg-sky-100 text-sky-800 rounded-full hover:bg-sky-200 transition-all motion-reduce:transition-none'
               }, q);
             })
           ),
@@ -4108,7 +4108,7 @@ window.StemLab = window.StemLab || {
                 },
                 'aria-pressed': active,
                 'aria-label': fill(t('stem.coordgrid.quad_card_label', '{quad}: {desc}'), { quad: q.name, desc: q.desc }),
-                className: 'rounded-lg p-2 text-center transition-all border-2 ' + (active ? 'shadow-lg ring-2 ring-offset-1' : 'hover:shadow-md opacity-90 hover:opacity-100'),
+                className: 'rounded-lg p-2 text-center transition-all motion-reduce:transition-none border-2 ' + (active ? 'shadow-lg ring-2 ring-offset-1' : 'hover:shadow-md opacity-90 hover:opacity-100'),
                 style: { backgroundColor: q.soft, borderColor: q.color, color: q.ink }
               },
                 h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wider' }, q.name),
@@ -4165,7 +4165,7 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button',
                 onClick: doWalk,
                 'aria-label': t('stem.coordgrid.animate_walk_from_origin_to_this_point', 'Animate walk from origin to this point'),
-                className: 'ml-auto px-3 py-1 bg-purple-700 text-white text-xs font-bold rounded hover:bg-purple-800 transition-all'
+                className: 'ml-auto px-3 py-1 bg-purple-700 text-white text-xs font-bold rounded hover:bg-purple-800 transition-all motion-reduce:transition-none'
               }, t('stem.coordgrid.walk_it', '▶ Walk it')),
               h('label', { className: 'text-[0.6875rem] font-bold text-purple-700 flex items-center gap-1 cursor-pointer ml-2' },
                 h('input', { type: 'checkbox', checked: qtShowReflections, onChange: function() { updCG({ qtShowReflections: !qtShowReflections }); } }),
@@ -4525,7 +4525,7 @@ window.StemLab = window.StemLab || {
               ),
               chessPracticeOn && !chessChallenge && h('button', { type: 'button',
                 onClick: newChessChallenge,
-                className: 'w-full py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all shadow-md'
+                className: 'w-full py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none shadow-md'
               }, t('stem.coordgrid.start_a_challenge', '▶ Start a challenge')),
               chessPracticeOn && chessChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm font-bold text-amber-900' },
@@ -4622,7 +4622,7 @@ window.StemLab = window.StemLab || {
                 h('p', { className: 'text-sm font-bold text-emerald-800 mb-2' }, t('stem.coordgrid.ready_to_play', '⚓ Ready to play?')),
                 h('button', { type: 'button',
                   onClick: startBattleship, style: { minHeight: 44 },
-                  className: 'px-4 py-2 bg-emerald-700 text-white font-bold rounded-lg text-sm hover:bg-emerald-800 shadow-md transition-all'
+                  className: 'px-4 py-2 bg-emerald-700 text-white font-bold rounded-lg text-sm hover:bg-emerald-800 shadow-md transition-all motion-reduce:transition-none'
                 }, t('stem.coordgrid.start_new_game', '▶ Start new game'))
               )
             );
@@ -5111,7 +5111,7 @@ window.StemLab = window.StemLab || {
               cities.map(function(c) {
                 return h('button', { key: 'wcb-' + c.id, type: 'button', 'aria-pressed': c.id === worldCity, style: { minHeight: 32 },
                   onClick: function() { sfxClick(); updCG({ worldCity: c.id, worldClickLat: null, worldClickLon: null }); say(fill(t('stem.coordgrid.world_city_sr', '{city}: latitude {lat}, longitude {lon}.'), { city: c.name, lat: fmt(c.lat), lon: fmt(c.lon) })); },
-                  className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold transition-all ' +
+                  className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                     (c.id === worldCity ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-600 hover:bg-emerald-50')
                 }, c.name.split(',')[0]);
               })
@@ -5135,7 +5135,7 @@ window.StemLab = window.StemLab || {
               ),
               worldPracticeOn && !worldChallenge && h('button', { type: 'button',
                 onClick: newWorldChallenge,
-                className: 'w-full py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all shadow-md'
+                className: 'w-full py-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white font-bold rounded-lg text-sm hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none shadow-md'
               }, t('stem.coordgrid.start_a_challenge_2', '▶ Start a challenge')),
               worldPracticeOn && worldChallenge && h('div', { className: 'space-y-2' },
                 h('p', { className: 'text-sm font-bold text-amber-900' },
@@ -5203,7 +5203,7 @@ window.StemLab = window.StemLab || {
                 'aria-selected': mapScenario === s.id,
                 'aria-controls': 'coordinate-map-panel',
                 tabIndex: mapScenario === s.id ? 0 : -1,
-                className: 'min-h-[2.5rem] min-w-max flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400 ' +
+                className: 'min-h-[2.5rem] min-w-max flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-cyan-400 ' +
                   (mapScenario === s.id ? 'bg-white text-emerald-800 shadow-sm' : 'text-emerald-700 hover:text-emerald-900')
               }, s.icon + ' ' + s.label);
             })
@@ -5456,7 +5456,7 @@ window.StemLab = window.StemLab || {
         if (!task) return null;
         var lv = task.hint || 0;
         return h('div', { style: { marginTop: 8 } },
-          !task.done && lv < 2 && h('button', { type: 'button', 'aria-label': t('stem.coordgrid.hint', 'Hint'), onClick: onHint, style: { minHeight: 44, minWidth: 44 }, className: 'px-3 py-1.5 bg-amber-100 text-amber-800 font-bold rounded-lg text-[0.6875rem] hover:bg-amber-200 transition-all border border-amber-600' }, fill(t('stem.coordgrid.hint_n_of_2', '💡 Hint {n} of 2'), { n: lv + 1 })),
+          !task.done && lv < 2 && h('button', { type: 'button', 'aria-label': t('stem.coordgrid.hint', 'Hint'), onClick: onHint, style: { minHeight: 44, minWidth: 44 }, className: 'px-3 py-1.5 bg-amber-100 text-amber-800 font-bold rounded-lg text-[0.6875rem] hover:bg-amber-200 transition-all motion-reduce:transition-none border border-amber-600' }, fill(t('stem.coordgrid.hint_n_of_2', '💡 Hint {n} of 2'), { n: lv + 1 })),
           lv > 0 && h('div', { 'data-coordgrid-hints': lv, style: { marginTop: 6, fontSize: 13, color: GP.ink } },
             h('p', { style: { margin: 0 } }, '💡 ' + textFor(1)),
             lv >= 2 && h('p', { style: { margin: '4px 0 0' } }, '💡 ' + textFor(2))));
@@ -6793,11 +6793,11 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'flex gap-2 flex-wrap' },
             h('button', { type: 'button', onClick: toggleConnect, 'aria-pressed': connectMode,
               style: { minHeight: 44 },
-              className: 'flex-1 py-2 font-bold rounded-lg text-sm transition-all shadow-md ' + (connectMode ? 'bg-indigo-700 text-white ring-2 ring-indigo-300' : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-600')
+              className: 'flex-1 py-2 font-bold rounded-lg text-sm transition-all motion-reduce:transition-none shadow-md ' + (connectMode ? 'bg-indigo-700 text-white ring-2 ring-indigo-300' : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-600')
             }, connectMode ? t('stem.coordgrid.connect_on_btn', '✔ Connect points: on') : t('stem.coordgrid.connect_off_btn', '🔗 Connect points')),
             h('button', { type: 'button', 'aria-label': t('stem.coordgrid.clear', 'Clear'),
               onClick: clearGrid, style: { minHeight: 44 },
-              className: 'px-4 py-2 bg-slate-200 text-slate-800 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all'
+              className: 'px-4 py-2 bg-slate-200 text-slate-800 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none'
             }, t('stem.coordgrid.clear_2', '↺ Clear'))
           ),
 
@@ -6851,7 +6851,7 @@ window.StemLab = window.StemLab || {
                 }),
                 h('button', { type: 'button', onClick: function() { addFunc(funcInput); },
                   'aria-label': t('stem.coordgrid.add_function_to_the_grid', 'Add function to the grid'), style: { minHeight: 44 },
-                  className: 'px-3 py-1 bg-indigo-700 text-white text-xs font-bold rounded hover:bg-indigo-800 transition-all'
+                  className: 'px-3 py-1 bg-indigo-700 text-white text-xs font-bold rounded hover:bg-indigo-800 transition-all motion-reduce:transition-none'
                 }, t('stem.coordgrid.add', '+ Add'))
               ),
               h('div', { className: 'flex flex-wrap gap-1' },
@@ -6983,7 +6983,7 @@ window.StemLab = window.StemLab || {
               },
               'aria-label': t('stem.coordgrid.save_snapshot', 'Save snapshot'),
               style: { minWidth: 44, minHeight: 44 },
-              className: 'text-[0.6875rem] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-500 rounded-full px-2 py-0.5 transition-all'
+              className: 'text-[0.6875rem] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-500 rounded-full px-2 py-0.5 transition-all motion-reduce:transition-none'
             }, '\uD83D\uDCF8'),
             h('button', { type: 'button',
               onClick: function() {
@@ -6997,7 +6997,7 @@ window.StemLab = window.StemLab || {
               'aria-pressed': muted,
               title: muted ? t('stem.coordgrid.sounds_off_title', 'Sounds are off') : t('stem.coordgrid.sounds_on_title', 'Sounds are on'),
               style: { minWidth: 44, minHeight: 44 },
-              className: 'p-1 rounded-md text-base hover:bg-slate-100 transition-colors ' + (muted ? 'text-slate-600' : 'text-cyan-700')
+              className: 'p-1 rounded-md text-base hover:bg-slate-100 transition-colors motion-reduce:transition-none ' + (muted ? 'text-slate-600' : 'text-cyan-700')
             }, muted ? '\uD83D\uDD07' : '\uD83D\uDD0A'),
             h('button', { type: 'button',
               onClick: function() {
@@ -7026,7 +7026,7 @@ window.StemLab = window.StemLab || {
               'aria-label': t('stem.coordgrid.reset_everything', 'Reset everything'),
               title: t('stem.coordgrid.reset_all_points_lines_and_quadrant_to', 'Reset all points, lines, and quadrant tour'),
               style: { minHeight: 44 },
-              className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-all'
+              className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-all motion-reduce:transition-none'
             }, t('stem.coordgrid.reset', '\u21BA Reset'))
           )
         ),
@@ -7052,7 +7052,7 @@ window.StemLab = window.StemLab || {
                 color: activeTab ? (isContrast ? '#000000' : (isDark ? '#ffffff' : '#0c4a6e')) : GP.ink,
                 boxShadow: activeTab && !isContrast ? '0 1px 3px rgba(2, 6, 23, 0.14)' : 'none'
               },
-              className: 'py-2 px-2 rounded-lg text-xs font-bold transition-all'
+              className: 'py-2 px-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none'
             }, t2.icon + ' ' + t2.label);
           })
         ),
@@ -7193,7 +7193,7 @@ window.StemLab = window.StemLab || {
         // AI Tutor toggle + panel
         aiAvailable && !showAITutor && h('button', { type: 'button', 'aria-label': t('stem.coordgrid.ai_tutor', 'AI Tutor'), style: { minHeight: 44 },
           onClick: function() { sfxClick(); updCG({ showAITutor: true }); },
-          className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-600 hover:bg-sky-100 transition-all'
+          className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-600 hover:bg-sky-100 transition-all motion-reduce:transition-none'
         }, t('stem.coordgrid.ai_tutor_2', '\uD83E\uDD16 AI Tutor')),
         renderAITutor(),
 

@@ -4717,13 +4717,13 @@ dataRef.current = d;
 
                     },
 
-                    className: 'behaviorlab-level-card rounded-lg text-xs font-bold transition-all ' +
+                    className: 'behaviorlab-level-card rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
 
                       (isCurrent ? 'bg-amber-700 text-white shadow-lg shadow-amber-500/30' :
 
                         isComplete ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50' :
 
-                          unlocked ? 'transition-colors bg-slate-700 text-slate-100 hover:bg-slate-600 active:scale-[0.97]' :
+                          unlocked ? 'transition-colors motion-reduce:transition-none bg-slate-700 text-slate-100 hover:bg-slate-600 active:scale-[0.97]' :
 
                             'bg-slate-800 text-slate-200 cursor-not-allowed')
 
@@ -4968,7 +4968,7 @@ dataRef.current = d;
 
                             "aria-pressed": active,
 
-                            className: "px-2 py-0.5 rounded text-[0.625rem] font-bold " + (active ? 'bg-purple-600 text-white' : 'transition-colors bg-slate-700 text-purple-200 hover:bg-slate-600 border border-purple-500/30 active:scale-[0.97]')
+                            className: "px-2 py-0.5 rounded text-[0.625rem] font-bold " + (active ? 'bg-purple-600 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-700 text-purple-200 hover:bg-slate-600 border border-purple-500/30 active:scale-[0.97]')
 
                           }, L.label);
 
@@ -4984,7 +4984,7 @@ dataRef.current = d;
 
                         "aria-label": __alloT('stem.behaviorlab.generate_ai_at', 'Generate AI explanation at ') + ((LEVELS.find(function (L) { return L.id === aiLevel; }) || {}).label || 'Grade 5') + " level",
 
-                        className: "transition-colors px-2.5 py-1 rounded text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 active:scale-[0.97]"
+                        className: "transition-colors motion-reduce:transition-none px-2.5 py-1 rounded text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 active:scale-[0.97]"
 
                       }, aiLoading ? '\u23F3 Thinking...' : (aiText ? __alloT('stem.behaviorlab.re_explain', '\uD83D\uDD04 Re-explain') : __alloT('stem.behaviorlab.explain_btn', '\uD83E\uDDE0 Explain')))
 
@@ -5055,7 +5055,7 @@ dataRef.current = d;
 
                 },
 
-                className: "w-full py-3 rounded-xl bg-gradient-to-r from-amber-700 to-orange-700 text-white font-extrabold text-base shadow-lg shadow-amber-500/30 hover:from-amber-700 hover:to-orange-700 transition-all hover:scale-[1.02]"
+                className: "w-full py-3 rounded-xl bg-gradient-to-r from-amber-700 to-orange-700 text-white font-extrabold text-base shadow-lg shadow-amber-500/30 hover:from-amber-700 hover:to-orange-700 transition-all motion-reduce:transition-none hover:scale-[1.02]"
 
               }, __alloT('stem.behaviorlab.start_experiment_2', "\uD83D\uDE80 Start Experiment")),
 
@@ -5207,7 +5207,7 @@ dataRef.current = d;
 
                 onClick: function () { upd('blPhase', 'intro'); },
 
-                className: "text-xl hover:scale-110 transition-transform", 'aria-label': __alloT('stem.behaviorlab.back_to_level_select', 'Back to level select')
+                className: "text-xl hover:scale-110 transition-transform motion-reduce:transition-none", 'aria-label': __alloT('stem.behaviorlab.back_to_level_select', 'Back to level select')
 
               }, "\u2B05"),
 
@@ -5240,9 +5240,9 @@ dataRef.current = d;
                     'aria-pressed': blSpeed === sp,
                     onClick: function () { upd('blSpeed', sp); },
 
-                    className: "px-2.5 py-1 font-bold transition-all " +
+                    className: "px-2.5 py-1 font-bold transition-all motion-reduce:transition-none " +
 
-                      (blSpeed === sp ? 'bg-amber-700 text-white' : 'transition-colors bg-slate-800 text-slate-200 hover:bg-slate-700 active:scale-[0.97]')
+                      (blSpeed === sp ? 'bg-amber-700 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-800 text-slate-200 hover:bg-slate-700 active:scale-[0.97]')
 
                   }, sp + '\u00D7');
 
@@ -5256,9 +5256,9 @@ dataRef.current = d;
 
                 onClick: function () { upd('blSoundOn', !blSoundOn); },
 
-                className: "px-2 py-1 rounded-lg text-sm transition-all " +
+                className: "px-2 py-1 rounded-lg text-sm transition-all motion-reduce:transition-none " +
 
-                  (blSoundOn ? 'transition-colors bg-slate-700 text-white hover:bg-slate-600 active:scale-[0.97]' : 'transition-colors bg-slate-800 text-slate-200 hover:bg-slate-700 active:scale-[0.97]'),
+                  (blSoundOn ? 'transition-colors motion-reduce:transition-none bg-slate-700 text-white hover:bg-slate-600 active:scale-[0.97]' : 'transition-colors motion-reduce:transition-none bg-slate-800 text-slate-200 hover:bg-slate-700 active:scale-[0.97]'),
 
                 'aria-label': blSoundOn ? __alloT('stem.behaviorlab.mute', 'Mute') : __alloT('stem.behaviorlab.unmute', 'Unmute'), title: blSoundOn ? __alloT('stem.behaviorlab.sound_on', 'Sound On') : __alloT('stem.behaviorlab.sound_off', 'Sound Off')
 
@@ -5270,7 +5270,7 @@ dataRef.current = d;
 
                 onClick: function () { upd('blPaused', !blPaused); if (announceToSR) announceToSR(blPaused ? __alloT('stem.behaviorlab.sim_resumed', 'Simulation resumed') : __alloT('stem.behaviorlab.sim_paused', 'Simulation paused')); },
 
-                className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (blPaused ? 'bg-emerald-700 text-white' : 'transition-colors bg-slate-700 text-slate-100 hover:bg-slate-600 active:scale-[0.97]')
+                className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (blPaused ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-700 text-slate-100 hover:bg-slate-600 active:scale-[0.97]')
 
               }, blPaused ? __alloT('stem.behaviorlab.resume_btn', '\u25B6 Resume') : __alloT('stem.behaviorlab.pause_btn', '\u23F8 Pause'))
 
@@ -5455,7 +5455,7 @@ dataRef.current = d;
 
                     var showResult = blQuizAnswered;
 
-                    var btnClass = 'w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-all border ';
+                    var btnClass = 'w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-all motion-reduce:transition-none border ';
 
                     if (showResult && isCorrect) btnClass += 'bg-emerald-600/40 text-emerald-200 border-emerald-500/50';
 
@@ -5463,7 +5463,7 @@ dataRef.current = d;
 
                     else if (isSelected) btnClass += 'bg-indigo-600/40 text-indigo-200 border-indigo-400/50';
 
-                    else btnClass += 'transition-colors bg-slate-800/60 text-slate-100 border-slate-600/30 hover:bg-slate-700/60 active:scale-[0.97]';
+                    else btnClass += 'transition-colors motion-reduce:transition-none bg-slate-800/60 text-slate-100 border-slate-600/30 hover:bg-slate-700/60 active:scale-[0.97]';
 
                     return React.createElement("button", { type: "button", "aria-label": __alloT('stem.behaviorlab.quiz_answer_label', 'Quiz answer: ') + opt,
 
@@ -5575,7 +5575,7 @@ dataRef.current = d;
 
                 },
 
-                className: "w-full mt-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 hover:from-emerald-700 hover:to-teal-700 transition-all hover:scale-[1.02]"
+                className: "w-full mt-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 hover:from-emerald-700 hover:to-teal-700 transition-all motion-reduce:transition-none hover:scale-[1.02]"
 
               }, __alloT('stem.behaviorlab.next_level_2', "\u27A1\uFE0F Next Level"))
 
@@ -5851,7 +5851,7 @@ dataRef.current = d;
 
                   disabled: !blLastAction || blPhase !== 'running',
 
-                  className: "flex-1 py-2.5 rounded-xl font-bold text-sm transition-all " +
+                  className: "flex-1 py-2.5 rounded-xl font-bold text-sm transition-all motion-reduce:transition-none " +
 
                     (blLastAction && blPhase === 'running'
 
@@ -5907,7 +5907,7 @@ dataRef.current = d;
 
                       },
 
-                      className: "px-3 py-2 rounded-xl bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition-colors shadow-md active:scale-[0.97]"
+                      className: "px-3 py-2 rounded-xl bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition-colors motion-reduce:transition-none shadow-md active:scale-[0.97]"
 
                     }, opt[1]);
 
@@ -5943,7 +5943,7 @@ dataRef.current = d;
 
                 'aria-label': __alloT('stem.behaviorlab.target_behavior_selector', 'Target behavior selector'),
 
-                className: "transition-all px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-indigo-300 border border-indigo-500/30 cursor-pointer hover:shadow-md hover:-translate-y-0.5",
+                className: "transition-all motion-reduce:transition-none px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-indigo-300 border border-indigo-500/30 cursor-pointer hover:shadow-md hover:-translate-y-0.5",
 
                 style: Object.assign({}, glass)
 
@@ -5990,7 +5990,7 @@ dataRef.current = d;
 
                     React.createElement("div", {
 
-                      className: "px-3 py-2 rounded-xl text-xs font-bold text-center transition-all " +
+                      className: "px-3 py-2 rounded-xl text-xs font-bold text-center transition-all motion-reduce:transition-none " +
 
                         (isDone ? 'bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 shadow-md shadow-emerald-500/10' :
 
@@ -6356,7 +6356,7 @@ dataRef.current = d;
 
                   disabled: blCcPhase === 'pairing',
 
-                  className: "flex-1 py-2 rounded-xl font-bold text-xs transition-all " +
+                  className: "flex-1 py-2 rounded-xl font-bold text-xs transition-all motion-reduce:transition-none " +
 
                     (blCcPhase !== 'pairing' ? "bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-md hover:from-rose-700 hover:to-pink-700 hover:scale-[1.02]" : "bg-slate-700 text-slate-200 cursor-not-allowed")
 
@@ -6439,7 +6439,7 @@ dataRef.current = d;
 
                   disabled: blCcPhase !== 'pairing',
 
-                  className: "flex-1 py-2 rounded-xl font-bold text-xs transition-all " +
+                  className: "flex-1 py-2 rounded-xl font-bold text-xs transition-all motion-reduce:transition-none " +
 
                     (blCcPhase === 'pairing' ? "bg-gradient-to-r from-amber-700 to-yellow-700 text-white shadow-md hover:from-amber-700 hover:to-yellow-700 hover:scale-[1.02]" : "bg-slate-700 text-slate-200 cursor-not-allowed")
 
@@ -6542,7 +6542,7 @@ dataRef.current = d;
 
                       React.createElement("div", {
 
-                        className: "h-full rounded-full transition-all duration-500",
+                        className: "h-full rounded-full transition-all motion-reduce:transition-none duration-500",
 
                         style: {
 
@@ -6693,7 +6693,7 @@ dataRef.current = d;
 
                   },
 
-                  className: "px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-slate-700 text-slate-100 hover:bg-slate-600 transition-all border border-slate-600/40 active:scale-[0.97]"
+                  className: "px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-slate-700 text-slate-100 hover:bg-slate-600 transition-all motion-reduce:transition-none border border-slate-600/40 active:scale-[0.97]"
 
                 }, __alloT('stem.behaviorlab.export_csv', "\uD83D\uDCE5 Export CSV"))
 
@@ -6736,7 +6736,7 @@ dataRef.current = d;
                     // opacity-50 dropped the locked badges' label to 4.33:1 against
                     // the panel. Greyscale plus the 🔒 glyph already say "locked"
                     // without leaning on the alpha, so the dimming is gentler now.
-                    className: "text-center cursor-pointer transition-all " + (isCurrent ? 'scale-110' : '') + (earned ? '' : ' opacity-80 grayscale'),
+                    className: "text-center cursor-pointer transition-all motion-reduce:transition-none " + (isCurrent ? 'scale-110' : '') + (earned ? '' : ' opacity-80 grayscale'),
                     "aria-label": badge.name + ': ' + badge.desc + (earned ? __alloT('stem.behaviorlab.badge_earned', ' — Earned') : __alloT('stem.behaviorlab.badge_locked', ' — Locked')),
                     title: badge.name + ': ' + badge.desc + (earned ? __alloT('stem.behaviorlab.badge_earned_paren', ' (Earned)') : __alloT('stem.behaviorlab.badge_locked_paren', ' (locked)')),
                     onClick: function() { if (earned || isCurrent) { upd('blLevel', l.id); upd('blPhase', 'intro'); upd('blLevelScore', 0); upd('blTick', 0); } }
@@ -6811,7 +6811,7 @@ dataRef.current = d;
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-[0.6875rem] text-slate-200 font-bold uppercase tracking-wider" }, __alloT('stem.behaviorlab.beyond_pure_aba_neurodiversity_affirmi', "🧭 Beyond Pure ABA — neurodiversity-affirming + trauma-informed")),
                 React.createElement("button", { type: "button", onClick: function() { upd('blShowBeyond', !d.blShowBeyond); },
-                  className: "transition-colors text-[0.6875rem] text-purple-400 hover:text-purple-300"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-purple-400 hover:text-purple-300"
                 }, d.blShowBeyond ? __alloT('stem.behaviorlab.hide', 'Hide') : 'View →')
               ),
               d.blShowBeyond && React.createElement("div", null,
@@ -6912,7 +6912,7 @@ dataRef.current = d;
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-[0.6875rem] text-slate-200 font-bold uppercase tracking-wider" }, __alloT('stem.behaviorlab.schedule_comparison', "\uD83D\uDCC8 Schedule Comparison")),
                 React.createElement("button", { type: "button", onClick: function() { upd('blSchedCanvas', !blSchedCanvas); },
-                  className: "transition-colors text-[0.6875rem] text-amber-400 hover:text-amber-300"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-amber-400 hover:text-amber-300"
                 }, blSchedCanvas ? __alloT('stem.behaviorlab.hide', 'Hide') : __alloT('stem.behaviorlab.compare_schedules_arrow', 'Compare Schedules \u2192'))
               ),
               blSchedCanvas && React.createElement("div", null,
@@ -7085,18 +7085,18 @@ dataRef.current = d;
                 React.createElement("div", { className: "flex gap-2 mt-2 justify-center" },
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.behaviorlab.toggle_schedule_animation', "Toggle schedule animation"),
                     onClick: function() { upd('blSchedPaused', !blSchedPaused); },
-                    className: "px-3 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (blSchedPaused ? 'bg-amber-700 text-white' : 'bg-slate-700 text-slate-100')
+                    className: "px-3 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (blSchedPaused ? 'bg-amber-700 text-white' : 'bg-slate-700 text-slate-100')
                   }, blSchedPaused ? __alloT('stem.behaviorlab.play_btn', '\u25B6 Play') : __alloT('stem.behaviorlab.pause_btn2', '\u23F8 Pause')),
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.behaviorlab.reset_schedule_animation', "Reset schedule animation"),
                     onClick: function() { upd('blSchedTick', 0); upd('blSchedPaused', false); },
-                    className: "transition-colors px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-slate-700 text-slate-100 hover:bg-slate-600 focus:ring-2 focus:ring-cyan-400 focus:outline-none active:scale-[0.97]"
+                    className: "transition-colors motion-reduce:transition-none px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-slate-700 text-slate-100 hover:bg-slate-600 focus:ring-2 focus:ring-cyan-400 focus:outline-none active:scale-[0.97]"
                   }, __alloT('stem.behaviorlab.reset_2', '\u21BB Reset'))
                 ),
                 // Schedule details
                 React.createElement("div", { className: "grid grid-cols-2 gap-2 mt-3" },
                   SCHEDULE_TYPES.map(function(sch, si) {
                     return React.createElement("div", { key: si,
-                      className: "rounded-lg p-2 border transition-all hover:scale-[1.02]",
+                      className: "rounded-lg p-2 border transition-all motion-reduce:transition-none hover:scale-[1.02]",
                       style: { borderColor: sch.color + '60', background: sch.color + '10' }
                     },
                       React.createElement("div", { className: "flex items-center gap-1 mb-1" },
@@ -7123,7 +7123,7 @@ dataRef.current = d;
                 React.createElement("h4", { className: "text-[0.6875rem] text-slate-200 font-bold uppercase tracking-wider" }, __alloT('stem.behaviorlab.schedule_sleuth_identify_the_schedule_', "\uD83D\uDD75\uFE0F Schedule Sleuth \u2014 identify the schedule from its curve")),
                 React.createElement("button", { type: "button",
                   onClick: function() { upd('blShowSleuth', !d.blShowSleuth); },
-                  className: "transition-colors text-[0.6875rem] text-amber-400 hover:text-amber-300"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-amber-400 hover:text-amber-300"
                 }, d.blShowSleuth ? __alloT('stem.behaviorlab.hide', 'Hide') : __alloT('stem.behaviorlab.play_arrow', 'Play \u2192'))
               ),
               d.blShowSleuth && (function() {
@@ -7150,7 +7150,7 @@ dataRef.current = d;
                     React.createElement("button", { type: "button",
                       onClick: startRound,
                       "aria-label": __alloT('stem.behaviorlab.start_schedule_sleuth', "Start Schedule Sleuth"),
-                      className: "transition-colors px-4 py-2 rounded-lg bg-amber-700 text-white font-bold text-[0.6875rem] hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-300 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg bg-amber-700 text-white font-bold text-[0.6875rem] hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-300 active:scale-[0.97]"
                     }, __alloT('stem.behaviorlab.start_the_game', "\uD83D\uDD75\uFE0F Start the game"))
                   );
                 }
@@ -7371,7 +7371,7 @@ dataRef.current = d;
                     React.createElement("button", { type: "button",
                       onClick: startRound,
                       "aria-label": __alloT('stem.behaviorlab.next_round', "Next round"),
-                      className: "transition-colors px-4 py-1.5 rounded-lg bg-amber-700 text-white font-bold text-[0.6875rem] hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-300 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none px-4 py-1.5 rounded-lg bg-amber-700 text-white font-bold text-[0.6875rem] hover:bg-amber-800 focus:outline-none focus:ring-2 ring-amber-300 active:scale-[0.97]"
                     }, __alloT('stem.behaviorlab.next_round_2', "\u27A1\uFE0F Next round"))
                   )
                 );
@@ -7400,7 +7400,7 @@ dataRef.current = d;
                   var isActive = blMatrixIdx === m.id;
                   return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } },  key: m.id,
                     onClick: function() { upd('blMatrixIdx', isActive ? null : m.id); },
-                    className: "cursor-pointer rounded-xl p-2 border-2 text-center transition-all  hover:shadow-md hover:-translate-y-0.5" + (isActive ? 'scale-105 shadow-lg' : 'hover:scale-[1.02]'),
+                    className: "cursor-pointer rounded-xl p-2 border-2 text-center transition-all motion-reduce:transition-none  hover:shadow-md hover:-translate-y-0.5" + (isActive ? 'scale-105 shadow-lg' : 'hover:scale-[1.02]'),
                     style: { borderColor: isActive ? m.color : m.color + '40', background: isActive ? m.color + '20' : 'rgba(30,41,59,0.6)' }
                   },
                     React.createElement("div", { className: "text-xl mb-0.5" }, m.icon),
@@ -7416,7 +7416,7 @@ dataRef.current = d;
                   var isActive = blMatrixIdx === m.id;
                   return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } },  key: m.id,
                     onClick: function() { upd('blMatrixIdx', isActive ? null : m.id); },
-                    className: "cursor-pointer rounded-xl p-2 border-2 text-center transition-all  hover:shadow-md hover:-translate-y-0.5" + (isActive ? 'scale-105 shadow-lg' : 'hover:scale-[1.02]'),
+                    className: "cursor-pointer rounded-xl p-2 border-2 text-center transition-all motion-reduce:transition-none  hover:shadow-md hover:-translate-y-0.5" + (isActive ? 'scale-105 shadow-lg' : 'hover:scale-[1.02]'),
                     style: { borderColor: isActive ? m.color : m.color + '40', background: isActive ? m.color + '20' : 'rgba(30,41,59,0.6)' }
                   },
                     React.createElement("div", { className: "text-xl mb-0.5" }, m.icon),
@@ -7459,7 +7459,7 @@ dataRef.current = d;
                 React.createElement("h4", { className: "text-[0.6875rem] text-slate-200 font-bold uppercase tracking-wider" }, __alloT('stem.behaviorlab.operant_vs_classical_conditioning', "\uD83D\uDD2C Operant vs Classical Conditioning")),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.behaviorlab.aspect', "Aspect"),
                   onClick: function() { upd('blShowCondCompare', !blShowCondCompare); },
-                  className: "transition-colors text-[0.6875rem] text-violet-400 hover:text-violet-300"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-violet-400 hover:text-violet-300"
                 }, blShowCondCompare ? __alloT('stem.behaviorlab.hide', 'Hide') : __alloT('stem.behaviorlab.compare_arrow', 'Compare \u2192'))
               ),
               blShowCondCompare && React.createElement("div", null,
@@ -7516,7 +7516,7 @@ dataRef.current = d;
                     sc.options.map(function(opt, oi) {
                       var isSelected = blScenarioAnswer === oi;
                       var isRight = oi === sc.correct;
-                      var bgClass = !answered ? 'transition-colors bg-slate-800/40 border-slate-600 hover:border-slate-400 cursor-pointer' :
+                      var bgClass = !answered ? 'transition-colors motion-reduce:transition-none bg-slate-800/40 border-slate-600 hover:border-slate-400 cursor-pointer' :
                         isRight ? 'bg-emerald-900/30 border-emerald-500' :
                         isSelected && !isRight ? 'bg-red-900/30 border-red-500' : 'bg-slate-800/20 border-slate-700 opacity-40';
                       return React.createElement("button", { key: oi, type: "button",
@@ -7537,7 +7537,7 @@ dataRef.current = d;
                             if (addToast) addToast(__alloT('stem.behaviorlab.toast_scenario_wrong', '\u274C Not quite \u2014 read the explanation.'), 'info');
                           }
                         },
-                        className: "w-full text-left p-2 rounded-lg border text-[0.6875rem] transition-all " + bgClass,
+                        className: "w-full text-left p-2 rounded-lg border text-[0.6875rem] transition-all motion-reduce:transition-none " + bgClass,
                         disabled: answered
                       },
                         React.createElement("span", { className: "font-bold mr-1 " + (answered && isRight ? 'text-emerald-400' : answered && isSelected ? 'text-red-400' : 'text-slate-200') },
@@ -7562,7 +7562,7 @@ dataRef.current = d;
                         upd('blScenarioIdx', nextIdx);
                         upd('blScenarioAnswer', -1);
                       },
-                      className: "w-full py-1.5 rounded-lg text-[0.6875rem] font-bold bg-gradient-to-r from-red-600 to-amber-700 text-white hover:from-red-600 hover:to-amber-700 transition-all"
+                      className: "w-full py-1.5 rounded-lg text-[0.6875rem] font-bold bg-gradient-to-r from-red-600 to-amber-700 text-white hover:from-red-600 hover:to-amber-700 transition-all motion-reduce:transition-none"
                     }, blT('stem.behaviorlab.next_scenario', 'Next scenario \u2192 ({n}/{total})', { n: (blScenarioIdx + 1) % SCENARIO_CHALLENGES.length + 1, total: SCENARIO_CHALLENGES.length }))
                   )
                 );
@@ -7579,7 +7579,7 @@ dataRef.current = d;
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-[0.6875rem] text-slate-200 font-bold uppercase tracking-wider" }, __alloT('stem.behaviorlab.aba_history_timeline', "\uD83D\uDCC5 ABA History Timeline")),
                 React.createElement("button", { type: "button", onClick: function() { upd('blShowTimeline', !blShowTimeline); },
-                  className: "transition-colors text-[0.6875rem] text-blue-400 hover:text-blue-300"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-blue-400 hover:text-blue-300"
                 }, blShowTimeline ? __alloT('stem.behaviorlab.hide', 'Hide') : __alloT('stem.behaviorlab.explore_arrow', 'Explore \u2192'))
               ),
               blShowTimeline && React.createElement("div", { className: "relative ml-4" },
@@ -7626,13 +7626,13 @@ dataRef.current = d;
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-[0.6875rem] text-slate-200 font-bold uppercase tracking-wider" }, __alloT('stem.behaviorlab.quick_reference_cards', "\uD83D\uDCCB Quick Reference Cards")),
                 React.createElement("button", { type: "button", onClick: function() { upd('blShowQuickRef', !blShowQuickRef); },
-                  className: "transition-colors text-[0.6875rem] text-emerald-400 hover:text-emerald-300"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-emerald-400 hover:text-emerald-300"
                 }, blShowQuickRef ? __alloT('stem.behaviorlab.hide', 'Hide') : __alloT('stem.behaviorlab.view_arrow', 'View \u2192'))
               ),
               blShowQuickRef && React.createElement("div", { className: "grid grid-cols-2 gap-2" },
                 QUICK_REF_CARDS.map(function(card, ci) {
                   return React.createElement("div", { key: ci,
-                    className: "rounded-xl p-2.5 border transition-all hover:scale-[1.02]",
+                    className: "rounded-xl p-2.5 border transition-all motion-reduce:transition-none hover:scale-[1.02]",
                     style: { borderColor: card.color + '40', background: card.color + '08' }
                   },
                     React.createElement("div", { className: "flex items-center gap-1 mb-1" },
@@ -7653,7 +7653,7 @@ dataRef.current = d;
               React.createElement("div", { className: "flex items-center justify-between mb-2" },
                 React.createElement("h4", { className: "text-[0.6875rem] text-slate-200 font-bold uppercase tracking-wider" }, blT('stem.behaviorlab.aba_glossary_n', '\uD83D\uDCD6 ABA glossary ({n} terms)', { n: ABA_GLOSSARY.length })),
                 React.createElement("button", { type: "button", onClick: function() { upd('blShowGlossary', !d.blShowGlossary); },
-                  className: "transition-colors text-[0.6875rem] text-slate-200 hover:text-slate-100"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-slate-200 hover:text-slate-100"
                 }, d.blShowGlossary ? __alloT('stem.behaviorlab.hide', 'Hide') : __alloT('stem.behaviorlab.browse_arrow', 'Browse \u2192'))
               ),
               d.blShowGlossary && React.createElement("div", null,
@@ -7662,7 +7662,7 @@ dataRef.current = d;
                     var isActive = d.blGlossaryIdx === gli;
                     return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } },  key: gli,
                       onClick: function() { upd('blGlossaryIdx', isActive ? null : gli); },
-                      className: "cursor-pointer rounded-lg p-1.5 border transition-all " + (isActive ? 'bg-slate-700 border-amber-500/50' : 'transition-colors bg-slate-700/20 border-slate-700 hover:border-slate-500')
+                      className: "cursor-pointer rounded-lg p-1.5 border transition-all motion-reduce:transition-none " + (isActive ? 'bg-slate-700 border-amber-500/50' : 'transition-colors motion-reduce:transition-none bg-slate-700/20 border-slate-700 hover:border-slate-500')
                     },
                       React.createElement("div", { className: "text-[0.6875rem] font-bold " + (isActive ? 'text-amber-300' : 'text-slate-100') }, gl.term),
                       isActive && React.createElement("div", { className: "text-[0.6875rem] text-slate-200 mt-0.5" }, gl.def)
@@ -7691,7 +7691,7 @@ dataRef.current = d;
 
                 React.createElement("button", { type: "button", onClick: function() { upd('blShowMeasurement', !d.blShowMeasurement); },
 
-                  className: "transition-colors text-[0.6875rem] text-sky-400 hover:text-sky-300"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-sky-400 hover:text-sky-300"
 
                 }, d.blShowMeasurement ? __alloT('stem.behaviorlab.hide', 'Hide') : __alloT('stem.behaviorlab.browse_arrow', 'Browse \u2192'))
 
@@ -7717,7 +7717,7 @@ dataRef.current = d;
 
                       onClick: function() { upd('blMeasurementIdx', mmActive ? null : mmi); },
 
-                      className: "cursor-pointer rounded-lg p-2 border transition-all " + (mmActive ? 'bg-slate-700 border-sky-500/50' : 'transition-colors bg-slate-800/40 border-slate-700/40 hover:bg-slate-700/40'),
+                      className: "cursor-pointer rounded-lg p-2 border transition-all motion-reduce:transition-none " + (mmActive ? 'bg-slate-700 border-sky-500/50' : 'transition-colors motion-reduce:transition-none bg-slate-800/40 border-slate-700/40 hover:bg-slate-700/40'),
 
                       style: { minHeight: 44 }
 
@@ -7764,7 +7764,7 @@ dataRef.current = d;
 
                 React.createElement("button", { type: "button", onClick: function() { upd('blShowEthics', !d.blShowEthics); },
 
-                  className: "transition-colors text-[0.6875rem] text-pink-400 hover:text-pink-300"
+                  className: "transition-colors motion-reduce:transition-none text-[0.6875rem] text-pink-400 hover:text-pink-300"
 
                 }, d.blShowEthics ? __alloT('stem.behaviorlab.hide', 'Hide') : __alloT('stem.behaviorlab.browse_arrow', 'Browse \u2192'))
 

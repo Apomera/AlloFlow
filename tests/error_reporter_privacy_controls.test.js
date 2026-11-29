@@ -14,6 +14,8 @@ function boot(options = {}) {
   const w = new JSDOM('<html><body></body></html>', { url: options.url || 'https://app.example/work?view=lesson',
     runScripts: 'outside-only', virtualConsole: new VirtualConsole() }).window;
   windows.push(w);
+  // 2026-11-27 (Item 3.4): diagnostics panel is educator-only.
+  w.__alloPendingCoachPosture = 'educator';
   w.fetch = vi.fn(options.fetch || (async () => response({ ok: true, id: 'synthetic-receipt' })));
   w.open = vi.fn();
   w.document.execCommand = vi.fn(() => true);
@@ -76,30 +78,36 @@ describe('deployment-owned support destinations', () => {
     const { w, api, clipboard } = boot({ policy: { version: 1, enabled: false }, before: teacherView });
     expect(element(w, 'aer-review-confirm').disabled).toBe(true);
     element(w, 'aer-send').onclick();
-    includeFullLog(w);
+    expect(element(w, 'aer-include-log')).toBeNull();
     element(w, 'aer-copy').click();
     await flush();
     expect(w.fetch).not.toHaveBeenCalled();
     expect(w.open).not.toHaveBeenCalled();
-    expect(clipboard.writeText.mock.calls[0][0]).toContain(logText);
+    expect(clipboard.writeText).toHaveBeenCalledTimes(1);
     expect(api.getBuffer()[0].message).toBe(logText);
   });
 
-  it('sends the exact reviewed fields only to the configured HTTPS endpoint', async () => {
+  it('sends the exact reviewed choices-only v2 fields only to the configured HTTPS endpoint (2026-11-27 Item 3.4)', async () => {
     const endpoint = 'https://district.example/support/report';
     const { w, api } = boot({ policy: { version: 1, enabled: true, endpoint } });
     const stored = w.sessionStorage.getItem('alloflow_error_log');
-    edit(w, 'aer-report-what', 'Reviewed diagnostic text.');
-    edit(w, 'aer-report-steps', 'Reviewed steps.');
-    edit(w, 'aer-report-browser', 'Reviewed browser metadata.');
-    edit(w, 'aer-report-url', 'https://district.example/permitted-context');
+    const cat = element(w, 'aer-category');
+    cat.value = 'click';
+    cat.dispatchEvent(new w.Event('change', { bubbles: true }));
+    const area = element(w, 'aer-area');
+    area.value = 'reading';
+    area.dispatchEvent(new w.Event('change', { bubbles: true }));
     expect(w.fetch).not.toHaveBeenCalled();
     send(w);
     await flush();
     expect(w.fetch).toHaveBeenCalledTimes(1);
     expect(w.fetch.mock.calls[0][0]).toBe(endpoint);
-    expect(payload(w)).toEqual({ type: 'Bug Report', what: 'Reviewed diagnostic text.', steps: 'Reviewed steps.',
-      browser: 'Reviewed browser metadata.', url: 'https://district.example/permitted-context' });
+    expect(payload(w)).toMatchObject({
+      schema: 'bug_report_v2',
+      category: 'click',
+      area: 'reading',
+      url_path: '/work',
+    });
     expect(w.fetch.mock.calls[0][1]).toMatchObject({ redirect: 'error', credentials: 'omit',
       referrerPolicy: 'no-referrer', cache: 'no-store' });
     expect(w.sessionStorage.getItem('alloflow_error_log')).toBe(stored);
@@ -129,7 +137,7 @@ describe('deployment-owned support destinations', () => {
     expect(w.fetch).not.toHaveBeenCalled();
   });
 
-  it('does not follow redirect failures or open fallback automatically; disabled form fallback stays absent', async () => {
+  it('does not follow redirect failures or open fallback automatically; Google Form fallback stays permanently absent', async () => {
     const { w } = boot({ policy: { version: 1, enabled: true, endpoint: 'https://district.example/report' },
       fetch: async () => { throw new TypeError('redirect refused'); } });
     send(w); await flush();
@@ -138,61 +146,45 @@ describe('deployment-owned support destinations', () => {
     expect(w.open).not.toHaveBeenCalled();
   });
 
-  it('checks policy again on explicit fallback and exposes no stale external link for middle click', async () => {
+  it('never renders Google Form fallback even on server rejection (2026-11-27 Item 3.4)', async () => {
     const { w } = boot({ fetch: async () => ({ ok: false, json: async () => ({ ok: false }) }) });
     send(w); await flush();
-    const fallback = element(w, 'aer-report-form');
-    expect(fallback.tagName).toBe('BUTTON');
-    expect(fallback.hasAttribute('href')).toBe(false);
-    w.ALLOFLOW_SUPPORT_REPORTING_POLICY = { version: 1, enabled: false };
-    fallback.dispatchEvent(new w.MouseEvent('auxclick', { button: 1, bubbles: true }));
-    fallback.click();
-    expect(w.open).not.toHaveBeenCalled();
     expect(element(w, 'aer-report-form')).toBeNull();
+    expect(element(w, 'aer-feedback-link').getAttribute('href')).toBe('packets-feedback.html#from-app');
+    expect(w.open).not.toHaveBeenCalled();
     expect(w.fetch).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('exact outgoing-copy review', () => {
-  it('requires a confirmation and freezes the draft across new log captures', async () => {
+  it('requires a confirmation and freezes the choices-only snapshot across new log captures', async () => {
     const { w, api } = boot();
     expect(element(w, 'aer-send').disabled).toBe(true);
     element(w, 'aer-send').onclick();
     expect(w.fetch).not.toHaveBeenCalled();
-    const expected = element(w, 'aer-report-what').value;
+    const expected = element(w, 'aer-choices-preview').textContent;
     confirm(w);
     api.record('error', 'A later event that has not been reviewed.');
-    expect(element(w, 'aer-report-what').value).toBe(expected);
+    expect(element(w, 'aer-choices-preview').textContent).toBe(expected);
     expect(element(w, 'aer-review-confirm').checked).toBe(true);
     element(w, 'aer-send').click(); await flush();
-    expect(payload(w).what).toBe(expected);
-    expect(payload(w).what).not.toContain('later event');
+    expect(payload(w)).toEqual(JSON.parse(expected));
+    expect(JSON.stringify(payload(w))).not.toContain('later event');
   });
 
-  it('sanitizes programmatic edits at dispatch, shows the changed copy, and requires new confirmation', async () => {
-    const { w } = boot();
+  it('invalidates confirmation when category or area changes (2026-11-27 Item 3.4)', () => {
+    const { w } = boot({ before: teacherView });
     confirm(w);
-    element(w, 'aer-report-what').value = 'Authorization: Bearer ' + canary;
-    element(w, 'aer-send').onclick();
-    expect(w.fetch).not.toHaveBeenCalled();
+    expect(element(w, 'aer-review-confirm').checked).toBe(true);
+    const cat = element(w, 'aer-category');
+    cat.value = 'blank';
+    cat.dispatchEvent(new w.Event('change', { bubbles: true }));
     expect(element(w, 'aer-review-confirm').checked).toBe(false);
-    expect(element(w, 'aer-report-what').value).not.toContain(canary);
-    send(w); await flush();
-    expect(w.fetch).toHaveBeenCalledTimes(1);
-    expect(w.fetch.mock.calls[0][1].body).not.toContain(canary);
-  });
-
-  it('invalidates confirmation on a normal edit and updates diagnostics only by explicit refresh', () => {
-    const { w, api } = boot({ before: teacherView });
-    includeFullLog(w);
+    expect(element(w, 'aer-send').disabled).toBe(true);
     confirm(w);
-    edit(w, 'aer-report-what', 'Edited diagnostic.');
-    expect(element(w, 'aer-review-confirm').checked).toBe(false);
-    confirm(w);
-    api.record('error', 'Explicit refresh event.');
-    expect(element(w, 'aer-report-what').value).toBe('Edited diagnostic.');
-    element(w, 'aer-refresh-report').click();
-    expect(element(w, 'aer-report-what').value).toContain('Explicit refresh event.');
+    const area = element(w, 'aer-area');
+    area.value = 'math_stem';
+    area.dispatchEvent(new w.Event('change', { bubbles: true }));
     expect(element(w, 'aer-review-confirm').checked).toBe(false);
   });
 });
@@ -239,7 +231,6 @@ describe('credential scrubbing without altering clinical content', () => {
     expect(w.sessionStorage.getItem('alloflow_error_log')).not.toContain(canary.slice(0, 12));
     expect(JSON.stringify(api.getBuffer())).not.toContain(canary.slice(0, 12));
     expect(api.getBuffer().at(-1).api.sessionCount).toBe(12);
-    element(w, 'aer-refresh-report').click();
     element(w, 'aer-copy').click(); await flush();
     send(w); await flush();
     expect(w.fetch.mock.calls[0][1].body).not.toContain(canary.slice(0, 12));
@@ -251,16 +242,9 @@ describe('credential scrubbing without altering clinical content', () => {
     for (const [copied] of clipboard.writeText.mock.calls) expect(copied).not.toContain(canary.slice(0, 12));
   });
 
-  it('removes full credentials before input length caps can leave short credential prefixes', async () => {
+  it('removes full credentials before buffer length caps can leave short credential prefixes', async () => {
     const { w, api } = boot();
     const key = 'sk-proj-' + 'A'.repeat(40) + 'END';
-    expect(element(w, 'aer-report-browser').hasAttribute('maxlength')).toBe(false);
-    edit(w, 'aer-report-browser', 'x'.repeat(480) + key);
-    edit(w, 'aer-description', 'x'.repeat(1980) + key);
-    expect(element(w, 'aer-report-browser').value.length).toBeLessThanOrEqual(500);
-    expect(element(w, 'aer-description').value.length).toBeLessThanOrEqual(2000);
-    expect(element(w, 'aer-report-browser').value).not.toContain('sk-proj-');
-    expect(element(w, 'aer-description').value).not.toContain('sk-proj-');
     api.record('error', 'x'.repeat(1980) + key);
     expect(JSON.stringify(api.getBuffer())).not.toContain('sk-proj-');
     send(w); await flush();
@@ -281,7 +265,6 @@ describe('credential scrubbing without altering clinical content', () => {
       return true;
     });
     api.record('error', 'Authorization: Bearer ' + canary);
-    element(w, 'aer-refresh-report').click();
     element(w, 'aer-copy').click(); await flush();
     for (const tab of ['tts', 'session', 'search']) {
       element(w, 'aer-tab-' + tab).click();
@@ -321,7 +304,6 @@ describe('credential scrubbing without altering clinical content', () => {
     api.record('error', huge);
     expect(api.getBuffer().at(-1).message).toBe(omitted);
     expect(w.sessionStorage.getItem('alloflow_error_log')).not.toContain('Ordinary diagnostic prefix');
-    element(w, 'aer-refresh-report').click();
     element(w, 'aer-copy').click(); await flush();
     expect(clipboard.writeText.mock.calls[0][0]).not.toContain('Ordinary diagnostic prefix');
     expect(clipboard.writeText.mock.calls[0][0]).not.toContain(canary);

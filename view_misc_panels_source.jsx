@@ -146,7 +146,21 @@ function _createPdfDiffOperationManager(controllerFactory) {
   };
 }
 // ── PdfDiffViewer: PORTAL from AlloFlowANTI.txt L22149-L22512 ──
+function _ensureMiscPanelsA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-misc-panels-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-misc-panels-a11y-css';
+  style.textContent =
+    '[data-misc-panel="true"] button,[data-misc-panel="true"] a,[data-misc-panel="true"] summary,[data-misc-panel="true"] [role="button"],[data-misc-panel="true"] input,[data-misc-panel="true"] select,[data-misc-panel="true"] textarea{touch-action:manipulation}' +
+    '[data-misc-panel="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-misc-panel="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-misc-panel="true"],[data-misc-panel="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureMiscPanelsA11yCss(); }, []);
   // `t` is the host's i18n translator. It was missing from this destructure
   // and from the host's prop-passing block, so 2026-06-06 the live Canvas
   // crashed with `ReferenceError: t is not defined` (at the first `t(...)`
@@ -389,7 +403,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
           try {
             const el = document.querySelector('[data-chunk-id="' + id + '"]');
             if (!el) return;
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
             el.style.outline = '3px solid #f59e0b';
             el.style.outlineOffset = '2px';
             setTimeout(() => { try { el.style.outline = ''; el.style.outlineOffset = ''; } catch (_) {} }, 1500);
@@ -699,6 +713,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
             role="dialog"
             aria-modal="true"
             aria-labelledby="allo-diff-title"
+            data-misc-panel="true"
             tabIndex={-1}
             onKeyDown={(event) => containDiffFocus(event, diffDialogRef.current, _closeDiff)}
             className={`fixed inset-0 z-[300] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 theme-${theme}`}
@@ -844,7 +859,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                             data-chunk-id={c.id}
                             data-pair-id={c.pairId || ''}
                             onClick={() => toggleDiffChunk(c.id)}
-                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDiffChunk(c.id); } }}
+                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDiffChunk(c.id); } }}
                             className={`bg-emerald-100 text-emerald-900 no-underline rounded px-0.5 cursor-pointer hover:ring-2 hover:ring-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${baseCls}`}
                             title={c.rejected ? _alloS2T("misc_panels.ui.rejected_click_to_keep", "Rejected — click to keep") : _alloS2T("misc_panels.ui.added_during_remediation_click_to_reject", "Added during remediation — click to reject")}
                           >{c.value}</ins>
@@ -875,7 +890,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                             data-pair-id={c.pairId || ''}
                             data-ocr-confidence={_ocrTag ? _ocrTag.ocrConfidence : ''}
                             onClick={() => toggleDiffChunk(c.id)}
-                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDiffChunk(c.id); } }}
+                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDiffChunk(c.id); } }}
                             className={`${_delCls} rounded px-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${baseCls}`}
                             title={_delTitle}
                           >{c.value}{_ocrTag && _ocrTag.ocrConfidence === 'high' && (<sup aria-hidden="true" className="text-[8px] ml-0.5 text-rose-700">✓✓</sup>)}</del>
@@ -953,7 +968,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                 <div ref={diffConfirmRef} role="alertdialog" aria-modal="true" aria-labelledby="allo-diff-confirm-title" aria-describedby="allo-diff-confirm-message" tabIndex={-1}
                   onKeyDown={(event) => {
                     event.stopPropagation();
-                    if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; event.preventDefault(); finishDiffConfirmation(false); return; }
+                    if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); finishDiffConfirmation(false); return; }
                     containDiffFocus(event, diffConfirmRef.current, () => finishDiffConfirmation(false));
                   }}
                   className="w-full max-w-md rounded-2xl border-2 border-amber-300 bg-white p-5 shadow-2xl">
@@ -973,6 +988,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
 
 // ── GroupSessionModal: IIFE from AlloFlowANTI.txt L20282-L20596 ──
 function GroupSessionModal(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureMiscPanelsA11yCss(); }, []);
   const {
     activeSessionCode, addToast, appId,
     db, doc, dragOverResourceId, draggedResourceId,
@@ -1138,7 +1154,7 @@ function GroupSessionModal(props) { if (props && typeof props.t === 'function') 
             onMouseDown={e => { groupBackdropDownRef.current = (e.target === e.currentTarget); }}
             onClick={e => { const allow = groupBackdropDownRef.current !== false; groupBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) handleSetShowGroupModalToFalse(); }}
             data-help-key="group_modal_container">
-            <div ref={groupDialogRef} tabIndex={-1} onKeyDown={containGroupFocus} className="bg-white rounded-2xl shadow-2xl w-[95vw] h-[90vh] relative animate-in motion-reduce:animate-none zoom-in-95 duration-200 flex flex-col overflow-hidden" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="group-session-title" aria-describedby="group-session-description">
+            <div ref={groupDialogRef} tabIndex={-1} onKeyDown={containGroupFocus} className="bg-white rounded-2xl shadow-2xl w-[95vw] h-[90vh] relative animate-in motion-reduce:animate-none zoom-in-95 duration-200 flex flex-col overflow-hidden" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="group-session-title" aria-describedby="group-session-description" data-misc-panel="true">
                 <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b border-slate-200 bg-gradient-to-r from-purple-50 to-indigo-50 flex-shrink-0">
                     <div className="flex items-center gap-4">
                         <div className="bg-purple-600 p-3 rounded-xl shadow-md" aria-hidden="true">
@@ -1155,7 +1171,7 @@ function GroupSessionModal(props) { if (props && typeof props.t === 'function') 
                             value={newGroupName}
                             onChange={(e) => setNewGroupName(e.target.value)}
                             onKeyDown={(e) => {
-                                if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                 if (e.key === 'Enter' && newGroupName.trim()) {
                                     e.preventDefault();
                                     handleCreateGroup();
@@ -2223,6 +2239,7 @@ function plainStandardText(value, limit) {
 // the engine, a registered local snapshot provider, or an AI backend is
 // unavailable — absence of data never renders as a broken affordance.
 function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureMiscPanelsA11yCss(); }, []);
   const { addToast, gradeLevel, setSourceTopic, setSourceTone, setSourceVocabulary, setStandardInputValue, sourceVocabulary, studentInterests, t } = props;
   const [surpriseQuery, setSurpriseQuery] = React.useState('');
   // The seed box is the OTHER feature that lived here: it resolves a code or
@@ -2390,7 +2407,7 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
   };
   const resolvedMatch = resolution && resolution.status === 'resolved' && resolution.match;
   return (
-    <div className="rounded border border-violet-200 bg-violet-50/70 p-2 text-xs text-slate-700">
+    <div data-misc-panel="true" className="rounded border border-violet-200 bg-violet-50/70 p-2 text-xs text-slate-700">
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={rollTheDice} disabled={surpriseState === 'loading'}
           className="rounded bg-violet-700 px-2 py-1 font-bold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50">
@@ -2407,7 +2424,7 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
           type="text"
           value={surpriseQuery}
           onChange={(e) => setSurpriseQuery(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && resolveAndPropose()}
+          onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') resolveAndPropose(); }}
           placeholder={_alloS2T("misc_panels.ui.a_code_a_skill_or_a", "A code, a skill, or a goal — e.g. 3.OA.A.1, compare fractions")}
           aria-label={_alloS2T("misc_panels.ui.standard_code_skill_or_learning_goal", "Standard code, skill, or learning goal for surprise lesson directions")}
           className="flex-grow rounded border border-violet-300 p-1.5 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none"
@@ -2538,7 +2555,7 @@ function SourceDuplicateChoice({ info, onChoose, text }) {
     const buttons = () => Array.from(dialog.querySelectorAll('button'));
     buttons()[0].focus();
     const keydown = (event) => {
-      if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; event.preventDefault(); event.stopPropagation(); onChoose('skip'); }
+      if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); onChoose('skip'); }
       if (event.key === 'Tab') {
         const items = buttons();
         const index = items.indexOf(document.activeElement);
@@ -2627,7 +2644,7 @@ function SourceResearchDialog({ title, onClose, children, sourceText, busy, scro
     else if (!event.shiftKey && (document.activeElement === last || document.activeElement === ref.current)) { event.preventDefault(); first.focus(); }
   };
   const dialog = <div className="fixed inset-0 z-[10000] bg-black/40 flex items-center justify-center p-2 sm:p-4" onMouseDown={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
-    <section ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} onKeyDown={containFocus}
+    <section ref={ref} role="dialog" aria-modal="true" aria-label={title} data-misc-panel="true" tabIndex={-1} onKeyDown={containFocus}
       className="w-full max-w-2xl rounded-md bg-white text-slate-900 shadow-xl flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-600" style={{ maxHeight: 'calc(100dvh - 2rem)' }}>
       <header className="flex items-center justify-between gap-3 px-4 py-2 border-b border-slate-200 shrink-0">
         <h2 className="font-bold text-base">{title}</h2>
@@ -3201,6 +3218,7 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
 }
 
 function SourceGenPanel(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureMiscPanelsA11yCss(); }, []);
   const {
     addToast, aiStandardQuery, aiStandardRegion, gradeLevel,
     handleAddStandard, handleFindStandards, handleGenerateSource, handleRemoveStandard,
@@ -3526,7 +3544,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
     return String(sourceText(key, fallback, values)).replace(/\{(source|other)\}/g, (_, name) => values[name]);
   };
   return (
-                  <div data-source-writer className="p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3">
+                  <div data-source-writer data-misc-panel="true" className="p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3">
                       <div>
                         <h3 className="text-sm font-bold text-violet-950">{sourceText('input.write_source_heading', 'Write a new source passage with AI')}</h3>
                         <p data-source-writer-intro className="mt-1 text-xs text-violet-900">{existingSourceWords > 0
@@ -3545,7 +3563,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                           aria-label={t('common.topic_subject_aria')}
                           aria-describedby={topicFilledEarlier ? 'allo-source-topic-origin' : undefined}
                           className="w-full text-sm p-2 border border-indigo-200 rounded-md focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300"
-                          onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229) { e.preventDefault(); submitSource(); } }}
+                          onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); submitSource(); } }}
                           autoFocus
                         />
                         {topicFilledEarlier && (
@@ -3677,7 +3695,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                             type="text"
                                             value={aiStandardQuery}
                                             onChange={(e) => setAiStandardQuery(e.target.value)}
-                                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && aiTextAvailable) handleFindStandards(finderGrade); }}
+                                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && aiTextAvailable) handleFindStandards(finderGrade); }}
                                             placeholder={t('standards.finder_placeholder')}
                                             className="flex-grow text-xs border border-slate-400 rounded p-1.5 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300"
                                         />
@@ -3730,7 +3748,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                         type="text"
                                         value={standardInputValue}
                                         onChange={(e) => setStandardInputValue(e.target.value)}
-                                        onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') handleAddStandard(); }}
+                                        onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleAddStandard(); }}
                                         placeholder={t('standards.manual_placeholder')}
                                         className="flex-grow text-sm border-slate-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300 p-1.5"
                                     />
@@ -4020,7 +4038,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         const keepText = () => { setConfirmReplace(false); if (writeButtonRef.current) writeButtonRef.current.focus(); };
                         return (
                           <div data-source-replace-confirm role="alertdialog" aria-modal="false" aria-labelledby="allo-source-replace-title" aria-describedby="allo-source-replace-desc"
-                            onKeyDown={(e) => { if (e.key === 'Escape') { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); keepText(); } }}
+                            onKeyDown={(e) => { if (e.key === 'Escape') { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); keepText(); } }}
                             className="rounded-lg border-2 border-amber-400 bg-amber-50 p-3">
                             <h4 id="allo-source-replace-title" className="text-sm font-bold text-amber-950">{sourceText('input.replace_source_title', 'Replace your source text?')}</h4>
                             <p id="allo-source-replace-desc" className="mt-1 text-xs text-amber-950">{fill(sourceText('input.replace_source_body', 'Your source has {words} words. A new passage about “{topic}” will replace them. You can undo this afterwards.', values), values)}</p>
@@ -4049,6 +4067,7 @@ SourceGenPanel.getGradeMismatch = _getSourceGradeMismatch;
 
 // ── TourOverlay: JSX from AlloFlowANTI.txt L27802-L28035 ──
 function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+  React.useEffect(() => { _ensureMiscPanelsA11yCss(); }, []);
   const {
     botSpotlightPos, handleNextTourStep, handlePrevTourStep, handleSetRunTourToFalse,
     isBotVisible = true, isSpotlightMode, onJumpStep = null, onRefocusTarget = null, runTour, setIsSpotlightMode, setRunTour,
@@ -4324,6 +4343,12 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
         synth.speak(u);
       } catch (_) { if (ttsGenRef.current === gen) stopTourTts(); }
     };
+    const _tourIsMuted = () => {
+      try {
+        return typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted));
+      } catch (_) { return false; }
+    };
+    if (_tourIsMuted()) { stopTourTts(); return; }
     if (typeof window !== 'undefined' && typeof window.callTTS === 'function') {
       setTtsState('loading');
       try {
@@ -4331,6 +4356,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
         if (ttsGenRef.current !== gen) return;
         const blob = res && (res instanceof Blob ? res : (res.blob instanceof Blob ? res.blob : null));
         const directUrl = !blob && typeof res === 'string' ? res : (!blob && res && typeof res.url === 'string' ? res.url : null);
+        if (_tourIsMuted()) { stopTourTts(); return; }
         const url = blob ? URL.createObjectURL(blob) : directUrl;
         if (url) {
           if (blob) ttsUrlRef.current = url;
@@ -4625,6 +4651,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                 role="dialog"
                 aria-modal="true"
                 aria-label={tourAccessibleTitle}
+                data-misc-panel="true"
                 tabIndex={-1}
                 onKeyDown={containTourFocus}
                 onTouchStart={handleTourTouchStart}
@@ -5039,6 +5066,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                 data-tour-index-panel="true"
                                 aria-label={_alloS2T("misc_panels.ui.tour_index", "Tour index")}
                                 onKeyDown={(e) => {
+                                    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
                                     const panel = e.currentTarget;
                                     const links = Array.from(panel.querySelectorAll('a[data-tour-index-link]'));
@@ -5072,6 +5100,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                         value={tourIndexQuery}
                                         onChange={(e) => setTourIndexQuery(e.target.value)}
                                         onKeyDown={(e) => {
+                                            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                             if (e.key === 'Enter' && tourIndexSections.length > 0 && tourIndexSections[0].items.length > 0) {
                                                 e.preventDefault();
                                                 const firstHit = tourIndexSections[0].items[0];
@@ -5635,7 +5664,7 @@ function VolumeBuilderView(props) { if (props && typeof props.t === 'function') 
                                         <div className="flex gap-2 items-center">
                                             <input type="number" value={cubeAnswer}
                                                 onChange={(e) => setCubeAnswer(e.target.value)}
-                                                onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && cubeAnswer) checkCubeAnswer(); }}
+                                                onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && cubeAnswer) checkCubeAnswer(); }}
                                                 placeholder={t('volume_builder.answer_placeholder') || 'Enter volume...'}
                                                 className="flex-1 min-h-11 px-3 py-2 border border-amber-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-amber-500 outline-none bg-white"
                                                 aria-label={t('volume_builder.answer_aria') || 'Volume answer'}

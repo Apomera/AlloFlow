@@ -5087,7 +5087,10 @@ function PdfDiagnosticsLog(props) {
   const _copyText = async (text) => {
     let ok = false;
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        ok = !!(await window.alloCopyText(text));
+      }
+      if (!ok && typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
         ok = true;
       }
@@ -5194,7 +5197,7 @@ function PdfDiagnosticsLog(props) {
     // reject (NotAllowedError); the old `else`-gated fallback never ran in that case, so copy
     // "failed" with no fallback. Now ANY clipboard failure drops to the execCommand path.
     let ok = false;
-    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) { ok = false; }
+    try { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') ok = !!(await window.alloCopyText(text)); if (!ok && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) { ok = false; }
     if (!ok) {
       try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('aria-label', 'Temporary field for copying PDF diagnostics'); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (_) { ok = false; }
     }
@@ -5393,9 +5396,10 @@ function PdfAuditView(props) {
     title: __t("pdf_audit.toolbar.insert_link", "Insert link"), confirmText: __t("pdf_audit.toolbar.insert_link", "Insert link"), cancelText: __t("pdf_audit.fillable.cancel", "Cancel"),
     placeholder: __t("pdf_audit.ui.https_example_org_or_section", "https://example.org or #section"), inputType: 'url', maxLength: 2048,
     validate: (value) => {
-      const candidate = value.trim();
+      const candidate = String(value || '').trim().replace(/[\u0000-\u001F\u007F]+/g, '');
       if (!candidate) return 'Enter a link URL.';
-      const scheme = candidate.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
+      if (/^\/\//.test(candidate)) return 'Only web (http/https), mailto:, tel:, and internal links are allowed.';
+      const scheme = candidate.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
       return (!scheme || ['http', 'https', 'mailto', 'tel'].includes(scheme[1].toLowerCase()))
         ? null : 'Only web (http/https), mailto:, tel:, and internal links are allowed.';
     },
@@ -8589,7 +8593,7 @@ function PdfAuditView(props) {
       if (!found) { const blocks = d.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,figcaption,blockquote,caption,a'); for (const b of blocks) { if (norm(b.textContent).indexOf(needle) !== -1) { found = b; break; } } }
     } catch (_) {}
     if (!found) { addToast(t('pdf_audit.issue.spot_moved') || 'Couldn’t find that spot in the current preview (the text may have changed).', 'info'); return; }
-    try { found.scrollIntoView({ behavior: 'smooth', block: 'center' }); const prev = found.style.outline; found.style.outline = '3px solid #d97706'; found.style.outlineOffset = '2px'; setTimeout(() => { try { found.style.outline = prev; found.style.outlineOffset = ''; } catch (_) {} }, 2500); } catch (_) {}
+    try { found.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); const prev = found.style.outline; found.style.outline = '3px solid #d97706'; found.style.outlineOffset = '2px'; setTimeout(() => { try { found.style.outline = prev; found.style.outlineOffset = ''; } catch (_) {} }, 2500); } catch (_) {}
   };
   // Bridge to the Expert Workbench: prefill a targeted fix command (carrying the precise anchor when
   // there is one), open + scroll to it. Mirrors the tag-inspector 🛠 bridge.
@@ -8597,7 +8601,7 @@ function PdfAuditView(props) {
     const anchor = _issueAnchor(issue);
     const where = anchor ? (' at "' + anchor.slice(0, 60) + '"') : '';
     try { setExpertCommandInput('Fix this WCAG ' + (issue.wcag || '') + ' issue' + where + ': ' + (issue.issue || '')); } catch (_) {}
-    try { const wb = document.getElementById('allo-sec-workbench'); if (wb) { wb.open = true; wb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } catch (_) {}
+    try { const wb = document.getElementById('allo-sec-workbench'); if (wb) { wb.open = true; wb.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); } } catch (_) {}
     addToast(t('pdf_audit.issue.sent_workbench') || '🛠 Loaded into the Expert Workbench below — review and run it.', 'info');
   };
   // Peek the SOURCE of an issue WITHOUT opening the preview. Recovers the real HTML element from the
@@ -9168,8 +9172,8 @@ function PdfAuditView(props) {
     // not become a section heading. Captured here from the live element (same structure as the stored doc).
     let _badAnc = false; try { let _a = el.parentElement; while (_a) { if (/^(NAV|HEADER|FOOTER|ASIDE|FIGURE|FIGCAPTION)$/.test(_a.tagName)) { _badAnc = true; break; } _a = _a.parentElement; } } catch (_) {}
     _setIssueEdit((prev) => ({ ...prev, ['__region__']: { original: original, draft: original, intent: '', _region: true, tag: (el.tagName || '').toLowerCase(), preview: norm(el.textContent).slice(0, 140), badAncestor: _badAnc } }));
-    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const _prev = el.style.outline; el.style.outline = '3px solid #4f46e5'; el.style.outlineOffset = '2px'; setTimeout(() => { try { el.style.outline = _prev; el.style.outlineOffset = ''; } catch (_) {} }, 3000); } catch (_) {}
-    try { const p = document.getElementById('allo-region-editor'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+    try { el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); const _prev = el.style.outline; el.style.outline = '3px solid #4f46e5'; el.style.outlineOffset = '2px'; setTimeout(() => { try { el.style.outline = _prev; el.style.outlineOffset = ''; } catch (_) {} }, 3000); } catch (_) {}
+    try { const p = document.getElementById('allo-region-editor'); if (p) p.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); } catch (_) {}
     addToast(t('pdf_audit.region.selected') || '▭ Region selected — describe the change, then Apply with AI (scoped to just this block).', 'info');
   };
   _regionHandlerRef.current = _runRegionSelect;               // keep the iframe's once-bound listener calling the LATEST handler (never stale)
@@ -9450,13 +9454,13 @@ function PdfAuditView(props) {
     if (!d || !d.body) { addToast(t('pdf_audit.issue.preview_gone') || 'Open the preview to jump to an issue.', 'info'); return; }
     let el = null; try { el = d.querySelector(sel); } catch (_) {}
     if (!el) { addToast(t('pdf_audit.issue.spot_moved') || 'Couldn’t find that spot in the current preview (the text may have changed).', 'info'); return; }
-    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const prev = el.style.outline; el.style.outline = '3px solid #4f46e5'; el.style.outlineOffset = '2px'; setTimeout(() => { try { el.style.outline = prev; el.style.outlineOffset = ''; } catch (_) {} }, 2500); } catch (_) {}
+    try { el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); const prev = el.style.outline; el.style.outline = '3px solid #4f46e5'; el.style.outlineOffset = '2px'; setTimeout(() => { try { el.style.outline = prev; el.style.outlineOffset = ''; } catch (_) {} }, 2500); } catch (_) {}
   };
   const _axeToWorkbench = (v) => {
     const sel = _axeTarget(v);
     const where = sel ? (' at selector `' + sel.slice(0, 80) + '`') : '';
     try { setExpertCommandInput('Fix this accessibility issue (' + (v.id || '') + (v.wcag ? ', WCAG ' + v.wcag : '') + ')' + where + ': ' + (v.description || '')); } catch (_) {}
-    try { const wb = document.getElementById('allo-sec-workbench'); if (wb) { wb.open = true; wb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } catch (_) {}
+    try { const wb = document.getElementById('allo-sec-workbench'); if (wb) { wb.open = true; wb.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); } } catch (_) {}
     addToast(t('pdf_audit.issue.sent_workbench') || '🛠 Loaded into the Expert Workbench below — review and run it.', 'info');
   };
   const _axeActions = (v) => (
@@ -9889,6 +9893,7 @@ function PdfAuditView(props) {
             }
           }}
           onKeyDown={(e) => {
+            if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'Escape') {
               e.stopPropagation();
               if (!_modalDismissBusy) _requestCloseAudit();
@@ -10625,7 +10630,7 @@ body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;min-heigh
 .header .date{font-size:12px;color:#a5b4fc}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px 32px}
 .card{background:#1e293b;border-radius:12px;padding:20px;border:1px solid #334155}
-.card-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;font-weight:700;margin-bottom:8px}
+.card-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;font-weight:700;margin-bottom:8px}
 .card-value{font-size:36px;font-weight:900}
 .card-sub{font-size:11px;color:#94a3b8;margin-top:4px}
 .section{padding:0 32px 24px}
@@ -10648,7 +10653,7 @@ tr:hover{background:#1e293b50}
 </style></head><body>
 <div class="header">
   <div><h1>♿ Accessibility Review Dashboard</h1><div class="date">${date} · ${queue.length} documents analyzed · AlloFlow Pipeline · automated checks only, not a certification of conformance</div></div>
-  <button onclick="window.print()" style="background:white;color:#4f46e5;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer">🖨️ Print</button>
+  <button type="button" onclick="window.print()" style="background:white;color:#4f46e5;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer">🖨️ Print</button>
 </div>
 
 <div class="grid">
@@ -11302,7 +11307,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <span className="font-bold text-slate-600">{__t("pdf_audit.ui.audit_passes", "Audit Passes:")} {pdfAuditorCount}</span>
                         <span className="text-slate-600">{pdfAuditorCount <= 2 ? __t("pdf_audit.ui.fewer_checks", "Fewer checks") : pdfAuditorCount <= 5 ? __t("pdf_audit.ui.standard_effort", "Standard effort") : __t("pdf_audit.ui.more_checks", "More checks")}</span>
                       </div>
-                      <input data-help-key="pdf_audit_view_audit_passes_slider" type="range" min="1" max="10" value={pdfAuditorCount} onChange={(e) => setPdfAuditorCount(parseInt(e.target.value))} className="w-full" aria-label={t('pdf_audit.settings.audit_passes_aria') || 'Number of audit passes'} />
+                      <input data-help-key="pdf_audit_view_audit_passes_slider" type="range" min="1" max="10" value={pdfAuditorCount} onChange={(e) => setPdfAuditorCount(parseInt(e.target.value))} className="w-full" aria-label={t('pdf_audit.settings.audit_passes_aria') || 'Number of audit passes'} aria-valuetext={`${pdfAuditorCount} (${pdfAuditorCount <= 2 ? __t("pdf_audit.ui.fewer_checks", "Fewer checks") : pdfAuditorCount <= 5 ? __t("pdf_audit.ui.standard_effort", "Standard effort") : __t("pdf_audit.ui.more_checks", "More checks")})`} />
                       <div className="flex justify-between text-[11px] text-slate-600"><span>{__t("pdf_audit.ui.1_quick", "1 (quick)")}</span><span>{__t("pdf_audit.ui.5_default", "5 (default)")}</span><span>{__t("pdf_audit.ui.10_max", "10 (max)")}</span></div>
                     </div>
                     <div>
@@ -11310,7 +11315,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <span className="font-bold text-slate-600">{__t("pdf_audit.ui.target_score", "Target Score:")} {pdfTargetScore}</span>
                         <span className="text-slate-600">{__t("pdf_audit.ui.audit_target_not_a_conformance_guarantee", "Audit target, not a conformance guarantee")}</span>
                       </div>
-                      <input data-help-key="pdf_audit_view_target_score_slider" type="range" min="60" max="100" step="5" value={pdfTargetScore} onChange={(e) => setPdfTargetScore(parseInt(e.target.value))} className="w-full" aria-label={t('pdf_audit.settings.target_score_aria') || 'Target accessibility score'} />
+                      <input data-help-key="pdf_audit_view_target_score_slider" type="range" min="60" max="100" step="5" value={pdfTargetScore} onChange={(e) => setPdfTargetScore(parseInt(e.target.value))} className="w-full" aria-label={t('pdf_audit.settings.target_score_aria') || 'Target accessibility score'} aria-valuetext={`${pdfTargetScore}%`} />
                       {/* M10 (deep dive 2026-07-09): the label said "90 (default)" for 2+ weeks after the
                           default was raised to 95 (2026-06-23 maintainer ask). */}
                       <div className="flex justify-between text-[11px] text-slate-600"><span>{__t("pdf_audit.ui.60_min", "60 (min)")}</span><span>{__t("pdf_audit.ui.95_default", "95 (default)")}</span><span>100</span></div>
@@ -11320,7 +11325,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <span className="font-bold text-slate-600">{__t("pdf_audit.ui.max_fix_passes", "Max Fix Passes:")} {pdfAutoFixPasses}</span>
                         <span className="text-slate-600">{pdfAutoFixPasses === 0 ? __t("pdf_audit.ui.disabled", "Disabled") : pdfAutoFixPasses <= 3 ? __t("pdf_audit.ui.quick", "Quick") : pdfAutoFixPasses <= 5 ? __t("pdf_audit.ui.standard", "Standard") : pdfAutoFixPasses <= 8 ? __t("pdf_audit.ui.thorough", "Thorough") : __t("pdf_audit.ui.maximum", "Maximum")}</span>
                       </div>
-                      <input data-help-key="pdf_audit_view_max_fix_passes_slider" type="range" min="0" max="15" value={pdfAutoFixPasses} onChange={(e) => setPdfAutoFixPasses(parseInt(e.target.value))} className="w-full" aria-label={t('pdf_audit.settings.max_fix_passes_aria') || 'Max fix pass count'} />
+                      <input data-help-key="pdf_audit_view_max_fix_passes_slider" type="range" min="0" max="15" value={pdfAutoFixPasses} onChange={(e) => setPdfAutoFixPasses(parseInt(e.target.value))} className="w-full" aria-label={t('pdf_audit.settings.max_fix_passes_aria') || 'Max fix pass count'} aria-valuetext={`${pdfAutoFixPasses} (${pdfAutoFixPasses === 0 ? __t("pdf_audit.ui.disabled", "Disabled") : pdfAutoFixPasses <= 3 ? __t("pdf_audit.ui.quick", "Quick") : pdfAutoFixPasses <= 5 ? __t("pdf_audit.ui.standard", "Standard") : pdfAutoFixPasses <= 8 ? __t("pdf_audit.ui.thorough", "Thorough") : __t("pdf_audit.ui.maximum", "Maximum")})`} />
                       <div className="flex justify-between text-[11px] text-slate-600"><span>{__t("pdf_audit.ui.0_off", "0 (off)")}</span><span>{__t("pdf_audit.ui.8_default", "8 (default)")}</span><span>{__t("pdf_audit.ui.15_max", "15 (max)")}</span></div>
                     </div>
                     <label className="flex items-start gap-2 text-[11px] text-slate-700 cursor-pointer bg-indigo-50 rounded-lg p-2 border border-indigo-200">
@@ -11332,7 +11337,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <span className="font-bold text-slate-600">{__t("pdf_audit.ui.polish_passes", "Polish Passes:")} {pdfPolishPasses}</span>
                         <span className="text-slate-600">{pdfPolishPasses === 0 ? __t("pdf_audit.ui.none", "None") : pdfPolishPasses === 1 ? __t("pdf_audit.ui.standard", "Standard") : __t("pdf_audit.ui.extra_polish", "Extra polish")}</span>
                       </div>
-                      <input data-help-key="pdf_audit_view_polish_passes_slider" type="range" min="0" max="3" value={pdfPolishPasses} onChange={(e) => setPdfPolishPasses(parseInt(e.target.value))} className="w-full" aria-label={t('pdf_audit.settings.polish_passes_aria') || 'Polish pass count'} />
+                      <input data-help-key="pdf_audit_view_polish_passes_slider" type="range" min="0" max="3" value={pdfPolishPasses} onChange={(e) => setPdfPolishPasses(parseInt(e.target.value))} className="w-full" aria-label={t('pdf_audit.settings.polish_passes_aria') || 'Polish pass count'} aria-valuetext={`${pdfPolishPasses} (${pdfPolishPasses === 0 ? __t("pdf_audit.ui.none", "None") : pdfPolishPasses === 1 ? __t("pdf_audit.ui.standard", "Standard") : __t("pdf_audit.ui.extra_polish", "Extra polish")})`} />
                       <div className="flex justify-between text-[11px] text-slate-600"><span>0</span><span>{__t("pdf_audit.ui.2_default", "2 (default)")}</span><span>3</span></div>
                     </div>
                   </fieldset>
@@ -14326,8 +14331,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             banner.innerHTML = `<div style="background:#4f46e5;color:white;padding:12px 20px;font-family:system-ui;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:9999"><span style="font-weight:bold">📊 Accessibility Audit Report</span><span style="font-size:13px;opacity:0.95">Click <strong>Save as PDF</strong> or use <strong>Ctrl+P</strong></span><button type="button" onclick="document.getElementById('print-banner').remove();window.print()" style="margin-left:auto;background:white;color:#4f46e5;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px">📥 Save as PDF</button><button type="button" aria-label="Dismiss print banner" onclick="document.getElementById('print-banner').remove()" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.4);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px">✕</button></div>`;
                             w.document.body.insertBefore(banner, w.document.body.firstChild);
                             const ps = w.document.createElement('style'); ps.textContent = '@media print{#print-banner{display:none!important}}'; w.document.head.appendChild(ps);
+                            if (addToast) addToast(__t('toasts.report_opened_with_save_as', 'Report opened — use Save as PDF or Ctrl+P.'), 'success');
+                          } else {
+                            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                            safeDownloadBlob(blob, `a11y-audit-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.html`);
+                            if (addToast) addToast(__t('toasts.report_popup_blocked_downloaded', 'Pop-up blocked — downloaded the report HTML instead. Open it and press Ctrl+P to save as PDF.'), 'info');
                           }
-                          if (addToast) addToast(t('toasts.report_opened_with_save_as'), 'success');
                         }} className="w-full px-4 py-2.5 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.formatted_report_pdf", "📄 Formatted Report (PDF)")}</button>
                         <button type="button" onClick={() => {
                           let html;
@@ -14732,7 +14741,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       const el = document.getElementById('allo-guide-' + id);
                       if (!el) return;
                       el.open = true;
-                      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' });
                       const s = el.querySelector('summary'); if (s) s.focus();
                     };
                     const _usedGuides = _rfAll.map(_guideFor).filter((g, i, a) => g && a.indexOf(g) === i);
@@ -14894,7 +14903,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                   {pdfFixResult && pdfFixResult.accessibleHtml && <_PdfPreservationReview key={pdfDocumentEpoch} result={pdfFixResult} captureToken={_captureAsyncHtmlToken} commitMetadata={_commitAsyncHtmlIfCurrent} onWorkbench={command => {
                     setExpertCommandInput(command);
                     const section = document.getElementById('allo-sec-workbench');
-                    if (section) { section.open = true; section.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                    if (section) { section.open = true; section.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); }
                   }} />}
                   {/* ── Fix & Verify Results Panel ── */}
                   {pdfFixResult && (
@@ -14971,7 +14980,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   : (t('pdf_audit.dashboard.section_unavailable') || 'That section has nothing to show for this pass — everything else is below.'),
                                 'info'
                               );
-                              try { const _fb = document.getElementById('allo-sec-downloads'); if (_fb) _fb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+                              try { const _fb = document.getElementById('allo-sec-downloads'); if (_fb) { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) _fb.scrollIntoView({ behavior: 'auto', block: 'start' }); else _fb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } catch (_) {}
                               return;
                             }
                             _pdfWorkspaceJump(pdfModalRef.current, '#' + id);
@@ -15271,27 +15280,27 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         if (_n === 0) return null;
                         if (imgReviewIdx === null) return (
                           <div className="bg-violet-50/70 border border-violet-200 rounded-xl px-3 py-2 text-xs text-slate-700 flex items-center gap-2 flex-wrap" data-help-key="pdf_audit_img_review_panel">
-                            <span>🤖 {(_n === 1 ? (t('pdf_audit.imgreview.one') || 'AI looked at 1 image and described it.') : (t('pdf_audit.imgreview.many') || 'AI looked at ' + _n + ' images and described them.'))} {t('pdf_audit.imgreview.pitch') || 'Its descriptions are good but not infallible — a 30-second review catches what it got wrong.'}</span>
-                            <button type="button" onClick={() => { const items = _collectClassifiedImgs(pdfFixResult.accessibleHtml); if (!items.length) return; setImgReviewItems(items); setImgReviewIdx(0); setImgReviewDraft(items[0].alt); }} className="ml-auto px-2.5 py-1 bg-violet-600 text-white rounded-full text-[11px] font-bold hover:bg-violet-700 shrink-0">🔍 {t('pdf_audit.imgreview.start') || 'Review one by one'}</button>
+                            <span>🤖 {(_n === 1 ? __t('pdf_audit.imgreview.one', 'AI looked at 1 image and described it.') : __t('pdf_audit.imgreview.many', 'AI looked at ' + _n + ' images and described them.'))} {__t('pdf_audit.imgreview.pitch', 'Its descriptions are good but not infallible — a 30-second review catches what it got wrong.')}</span>
+                            <button type="button" onClick={() => { const items = _collectClassifiedImgs(pdfFixResult.accessibleHtml); if (!items.length) return; setImgReviewItems(items); setImgReviewIdx(0); setImgReviewDraft(items[0].alt); setTimeout(() => { try { document.getElementById('pdf-audit-imgreview-alt')?.focus(); } catch (_) {} }, 0); }} className="ml-auto px-2.5 py-1 bg-violet-600 text-white rounded-full text-[11px] font-bold hover:bg-violet-700 shrink-0">🔍 {__t('pdf_audit.imgreview.start', 'Review one by one')}</button>
                           </div>
                         );
                         const it = imgReviewItems[imgReviewIdx];
                         if (!it) { return null; }
                         const _advance = () => {
                           const next = imgReviewIdx + 1;
-                          if (next >= imgReviewItems.length) { setImgReviewIdx(null); setImgReviewItems([]); addToast(t('toasts.imgreview_done') || '✅ Image review complete — your edits are in the document and ride every download.', 'success'); }
+                          if (next >= imgReviewItems.length) { setImgReviewIdx(null); setImgReviewItems([]); addToast(__t('toasts.imgreview_done', '✅ Image review complete — your edits are in the document and ride every download.'), 'success'); }
                           else { setImgReviewIdx(next); setImgReviewDraft(imgReviewItems[next].alt); }
                         };
                         return (
-                          <div className="bg-white border-2 border-violet-300 rounded-xl p-3 text-xs" role="dialog" aria-label={t('pdf_audit.imgreview.aria') || 'Review AI image description'}>
+                          <div className="bg-white border-2 border-violet-300 rounded-xl p-3 text-xs" role="dialog" aria-modal="false" aria-label={__t('pdf_audit.imgreview.aria', 'Review AI image description')} onKeyDown={(e) => { if (e.key === 'Escape' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) { e.preventDefault(); e.stopPropagation(); setImgReviewIdx(null); setImgReviewItems([]); } }}>
                             <div className="flex items-center justify-between mb-2">
-                              <span className="font-black text-violet-800">🔍 {t('pdf_audit.imgreview.heading') || 'Image'} {imgReviewIdx + 1} / {imgReviewItems.length} <span className="ml-2 px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded font-bold uppercase text-[10px]">{it.kind}</span></span>
-                              <button type="button" onClick={() => { setImgReviewIdx(null); setImgReviewItems([]); }} className="min-h-8 min-w-8 px-2 py-1 rounded text-slate-700 hover:text-red-700 font-bold">✕ {t('pdf_audit.imgreview.close') || 'Close'}</button>
+                              <span className="font-black text-violet-800">🔍 {__t('pdf_audit.imgreview.heading', 'Image')} {imgReviewIdx + 1} / {imgReviewItems.length} <span className="ml-2 px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded font-bold uppercase text-[10px]">{it.kind}</span></span>
+                              <button type="button" onClick={() => { setImgReviewIdx(null); setImgReviewItems([]); }} className="min-h-8 min-w-8 px-2 py-1 rounded text-slate-700 hover:text-red-700 font-bold">✕ {__t('pdf_audit.imgreview.close', 'Close')}</button>
                             </div>
                             <div className="flex gap-3 flex-wrap">
                               {it.src && <img src={it.src} alt="" className="max-h-36 max-w-[220px] object-contain border border-slate-200 rounded-lg bg-slate-50" />}
                               <div className="flex-1 min-w-[240px]">
-                                <label htmlFor="pdf-audit-imgreview-alt" className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">{t('pdf_audit.imgreview.alt_label') || 'Description (what a screen reader says)'}</label>
+                                <label htmlFor="pdf-audit-imgreview-alt" className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">{__t('pdf_audit.imgreview.alt_label', 'Description (what a screen reader says)')}</label>
                                 <textarea id="pdf-audit-imgreview-alt" aria-label={t('pdf_audit.imgreview.alt_label') || 'Description (what a screen reader says)'} value={imgReviewDraft} onChange={(e) => setImgReviewDraft(e.target.value)} rows={3} className="w-full border border-slate-300 rounded-lg p-2 text-xs mt-0.5" />
                                 {(() => {
                                   // M20 (2026-07-13): live quality feedback on the DRAFT — the same heuristics
@@ -16105,15 +16114,15 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                     <label className="flex flex-col gap-0.5">
                                       <span className="text-[10px] font-bold text-slate-700">{__t("pdf_audit.ui.target_score_2", "🎯 Target score:")} <span className="font-mono">{pdfTargetScore}</span></span>
-                                      <input type="range" min="60" max="100" step="5" value={pdfTargetScore} onChange={(e) => setPdfTargetScore(parseInt(e.target.value))} className="w-full" />
+                                      <input type="range" min="60" max="100" step="5" value={pdfTargetScore} aria-valuetext={`${pdfTargetScore}%`} onChange={(e) => setPdfTargetScore(parseInt(e.target.value))} className="w-full" />
                                     </label>
                                     <label className="flex flex-col gap-0.5">
                                       <span className="text-[10px] font-bold text-slate-700">{__t("pdf_audit.ui.max_fix_passes_2", "🔧 Max fix passes:")} <span className="font-mono">{pdfAutoFixPasses}</span></span>
-                                      <input type="range" min="0" max="15" value={pdfAutoFixPasses} onChange={(e) => setPdfAutoFixPasses(parseInt(e.target.value))} className="w-full" />
+                                      <input type="range" min="0" max="15" value={pdfAutoFixPasses} aria-valuetext={`${pdfAutoFixPasses} (${pdfAutoFixPasses === 0 ? __t("pdf_audit.ui.disabled", "Disabled") : pdfAutoFixPasses <= 3 ? __t("pdf_audit.ui.quick", "Quick") : pdfAutoFixPasses <= 5 ? __t("pdf_audit.ui.standard", "Standard") : pdfAutoFixPasses <= 8 ? __t("pdf_audit.ui.thorough", "Thorough") : __t("pdf_audit.ui.maximum", "Maximum")})`} onChange={(e) => setPdfAutoFixPasses(parseInt(e.target.value))} className="w-full" />
                                     </label>
                                     <label className="flex flex-col gap-0.5">
                                       <span className="text-[10px] font-bold text-slate-700">{__t("pdf_audit.ui.polish_passes_2", "✨ Polish passes:")} <span className="font-mono">{pdfPolishPasses}</span></span>
-                                      <input type="range" min="0" max="3" value={pdfPolishPasses} onChange={(e) => setPdfPolishPasses(parseInt(e.target.value))} className="w-full" />
+                                      <input type="range" min="0" max="3" value={pdfPolishPasses} aria-valuetext={`${pdfPolishPasses} (${pdfPolishPasses === 0 ? __t("pdf_audit.ui.none", "None") : pdfPolishPasses === 1 ? __t("pdf_audit.ui.standard", "Standard") : __t("pdf_audit.ui.extra_polish", "Extra polish")})`} onChange={(e) => setPdfPolishPasses(parseInt(e.target.value))} className="w-full" />
                                     </label>
                                   </div>
                                   <button type="button"
@@ -16563,9 +16572,9 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               <div class="pane-header" style="display:flex;align-items:center;justify-content:space-between;padding:6px 12px;gap:6px">
                                 <span id="before-label" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Original PDF (Before)</span>
                                 <span style="display:flex;gap:6px;flex-shrink:0">
-                                ${_isPdfMagic ? '<button id="btn-vtag" onclick="toggleTaggedView()" style="padding:3px 8px;border-radius:6px;border:1px solid #86efac;background:transparent;color:#86efac;font-size:10px;font-weight:700;cursor:pointer" title="Swap this pane to the freshly generated TAGGED PDF — it should look identical to the original (tagging never changes the visual layer); this is how you verify nothing moved or vanished">⚖ Verify tagged</button>' : ''}
+                                ${_isPdfMagic ? '<button type="button" id="btn-vtag" onclick="toggleTaggedView()" style="padding:3px 8px;border-radius:6px;border:1px solid #86efac;background:transparent;color:#86efac;font-size:10px;font-weight:700;cursor:pointer" title="Swap this pane to the freshly generated TAGGED PDF — it should look identical to the original (tagging never changes the visual layer); this is how you verify nothing moved or vanished">⚖ Verify tagged</button>' : ''}
                                 <span style="padding:3px 8px;border-radius:6px;border:1px dashed #a78bfa;color:#c4b5fd;font-size:10px;font-weight:700" title="Click and drag a box over any region of the original page — the crop becomes an image you can describe (or let AI describe) and add to the remediated document. Great for rescuing diagrams, signatures, and anything extraction missed.">✂ Drag on the page to crop any region</span>
-                                ${_isPdfMagic ? '<button id="btn-crop" onclick="toggleCrop()" style="padding:3px 8px;border-radius:6px;border:1px solid #fca5a5;background:transparent;color:#fca5a5;font-size:10px;font-weight:700;cursor:pointer" title="Drag a rectangle on a page to clip that region into the remediated document (with alt text)">✂ Crop</button>' : ''}
+                                ${_isPdfMagic ? '<button type="button" id="btn-crop" onclick="toggleCrop()" style="padding:3px 8px;border-radius:6px;border:1px solid #fca5a5;background:transparent;color:#fca5a5;font-size:10px;font-weight:700;cursor:pointer" title="Drag a rectangle on a page to clip that region into the remediated document (with alt text)">✂ Crop</button>' : ''}
                                 </span>
                               </div>
                               <div id="before-pane" style="flex:1;overflow:auto;background:#525659;min-height:0;position:relative">
@@ -16787,9 +16796,9 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 bar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #475569;border-radius:10px;padding:10px 12px;display:flex;gap:8px;align-items:center;z-index:100;box-shadow:0 6px 24px rgba(0,0,0,.5)';
                                 bar.innerHTML = '<img src="' + dataUrl + '" alt="" style="height:44px;border-radius:6px;border:1px solid #475569;background:#fff">'
                                   + '<input id="crop-alt" type="text" placeholder="Describe this image (alt text — required)" aria-label="Alt text for the cropped image" style="width:280px;padding:7px 9px;border-radius:7px;border:1px solid #64748b;background:#0f172a;color:#e2e8f0;font-size:12px">'
-                                  + '<button id="crop-ai" title="Blank box: AI describes the image. With your draft: AI completes/improves it faithfully — review before adding." style="padding:7px 10px;border-radius:7px;border:1px solid #8b5cf6;background:#7c3aed;color:#fff;font-weight:700;font-size:12px;cursor:pointer">✨ AI describe</button>'
-                                  + '<button id="crop-add" style="padding:7px 12px;border-radius:7px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Add to document</button>'
-                                  + '<button onclick="_cropCleanup()" style="padding:7px 10px;border-radius:7px;border:1px solid #64748b;background:transparent;color:#cbd5e1;font-size:12px;cursor:pointer">Cancel</button>';
+                                  + '<button type="button" id="crop-ai" title="Blank box: AI describes the image. With your draft: AI completes/improves it faithfully — review before adding." style="padding:7px 10px;border-radius:7px;border:1px solid #8b5cf6;background:#7c3aed;color:#fff;font-weight:700;font-size:12px;cursor:pointer">✨ AI describe</button>'
+                                  + '<button type="button" id="crop-add" style="padding:7px 12px;border-radius:7px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Add to document</button>'
+                                  + '<button type="button" onclick="_cropCleanup()" style="padding:7px 10px;border-radius:7px;border:1px solid #64748b;background:transparent;color:#cbd5e1;font-size:12px;cursor:pointer">Cancel</button>';
                                 document.body.appendChild(bar);
                                 var _aiDescribe = function (done) {
                                   var altEl = document.getElementById('crop-alt');
@@ -16821,12 +16830,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     cap.textContent = alt;
                                     fig.appendChild(im); fig.appendChild(cap);
                                     (idoc.querySelector('main') || idoc.body).appendChild(fig);
-                                    fig.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                                    fig.scrollIntoView({ block: 'center', behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
                                   } catch (e) {}
                                   var persisted = false;
                                   try { if (window.opener && window.opener.__alloflowCompareCropInsert) { persisted = window.opener.__alloflowCompareCropInsert({ dataUrl: dataUrl, alt: alt, documentEpoch: ${JSON.stringify(_compareDocumentEpoch)}, ownerNonce: ${JSON.stringify(_compareOwnerNonce)} }) === true; } } catch (e) {}
                                   var sel0 = document.getElementById('crop-sel'); if (sel0) sel0.remove();
-                                  bar.innerHTML = '<span style="color:#86efac;font-size:12px;font-weight:700">✓ Added' + (persisted ? ' — saved into the remediated document. Re-export to include it.' : ' to this view only — the app window could not be reached; add it again from the editor to persist.') + '</span><button onclick="_cropCleanup()" style="margin-left:8px;padding:6px 10px;border-radius:7px;border:1px solid #64748b;background:transparent;color:#cbd5e1;font-size:12px;cursor:pointer">Close</button>';
+                                  bar.innerHTML = '<span style="color:#86efac;font-size:12px;font-weight:700">✓ Added' + (persisted ? ' — saved into the remediated document. Re-export to include it.' : ' to this view only — the app window could not be reached; add it again from the editor to persist.') + '</span><button type="button" onclick="_cropCleanup()" style="margin-left:8px;padding:6px 10px;border-radius:7px;border:1px solid #64748b;background:transparent;color:#cbd5e1;font-size:12px;cursor:pointer">Close</button>';
                                 };
                                 document.getElementById('crop-alt').focus();
                               });
@@ -17015,7 +17024,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                       const d = pdfPreviewRef.current && pdfPreviewRef.current.contentDocument;
                                       const el = d && d.body && d.body.querySelectorAll('table[data-allo-reconstructed]')[i];
                                       if (el) {
-                                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
                                         const prev = el.style.outline;
                                         el.style.outline = '3px solid #9333ea';
                                         setTimeout(() => { try { el.style.outline = prev; } catch (_) {} }, 2500);
@@ -17137,7 +17146,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                             const _what = n.warnings.length ? n.warnings.join(' and ') : 'improve clarity and accessibility';
                                             setExpertCommandInput('In the ' + n.role + ' block "' + _quote + '": ' + _what);
                                             const wb = document.getElementById('allo-sec-workbench');
-                                            if (wb) { wb.open = true; wb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                                            if (wb) { wb.open = true; wb.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); }
                                           } catch (_) {}
                                         }}
                                         className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 hover:bg-indigo-600 hover:text-white font-bold transition-colors"
@@ -17162,7 +17171,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             <p className="mb-2">{t('pdf_audit.gate.body') || 'The accessibility structure may not have survived saving:'} <span className="font-mono text-[11px]">{taggedGateIssue}</span></p>
                             <div className="flex gap-2 flex-wrap">
                               <button type="button" onClick={() => { try { const g = _taggedGateBytesRef.current; if (g) { safeDownloadBlob(new Blob([g.bytes], { type: 'application/pdf' }), g.fileName); _lastTaggedDeliveryRef.current = { withheld: false }; addToast(t('toasts.unverified_downloaded') || '⚠ Unverified tagged PDF downloaded (filename marked) — verify in PAC 2024 or a screen reader before distributing.', 'warning'); } } catch (_) {} setTaggedGateIssue(null); }} className="px-3 py-1.5 bg-white border border-amber-500 text-amber-800 rounded-lg font-bold hover:bg-amber-100">⬇ {t('pdf_audit.gate.anyway') || 'Download anyway (marked unverified)'}</button>
-                              <button type="button" onClick={() => { setTaggedGateIssue(null); try { const el = document.getElementById('allo-sec-downloads'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} }} className="px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold hover:bg-emerald-800">📝 {t('pdf_audit.gate.word_instead') || 'Use the Word or HTML download instead'}</button>
+                              <button type="button" onClick={() => { setTaggedGateIssue(null); try { const el = document.getElementById('allo-sec-downloads'); if (el) el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); } catch (_) {} }} className="px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold hover:bg-emerald-800">📝 {t('pdf_audit.gate.word_instead') || 'Use the Word or HTML download instead'}</button>
                               <button type="button" onClick={() => setTaggedGateIssue(null)} className="px-3 py-1.5 text-amber-700 font-bold hover:text-red-600">✕ {t('pdf_audit.gate.dismiss') || 'Dismiss'}</button>
                             </div>
                           </div>
@@ -17699,8 +17708,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 banner.innerHTML = `<div style="background:#4f46e5;color:white;padding:12px 20px;font-family:system-ui;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:9999"><span style="font-weight:bold">📊 Before/After Audit Report</span><button type="button" onclick="document.getElementById('print-banner').remove();window.print()" style="margin-left:auto;background:white;color:#4f46e5;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer">📥 Save as PDF</button><button type="button" aria-label="Dismiss print banner" onclick="document.getElementById('print-banner').remove()" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.4);padding:8px 12px;border-radius:6px;cursor:pointer">✕</button></div>`;
                                 w.document.body.insertBefore(banner, w.document.body.firstChild);
                                 const ps = w.document.createElement('style'); ps.textContent = '@media print{#print-banner{display:none!important}}'; w.document.head.appendChild(ps);
+                                addToast(__t('toasts.report_opened_with_save_as', 'Report opened — use Save as PDF or Ctrl+P.'), 'success');
+                              } else {
+                                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                                safeDownloadBlob(blob, `a11y-before-after-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.html`);
+                                addToast(__t('toasts.report_popup_blocked_downloaded', 'Pop-up blocked — downloaded the report HTML instead. Open it and press Ctrl+P to save as PDF.'), 'info');
                               }
-                              addToast(t('toasts.report_opened_with_save_as'), 'success');
                             }} data-help-key="pdf_audit_view_formatted_report_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors">{__t("pdf_audit.ui.formatted_report_pdf", "📄 Formatted Report (PDF)")}</button>
                             <button type="button" onClick={() => {
                               const _dlAi = pdfFixResult.afterScore; const _dlAxe = pdfFixResult.axeAudit?.score ?? null; const _dlBlended = (_dlAi != null ? _dlAi : _dlAxe); const _dlVerification = _verificationForExport(pdfFixResult);
@@ -17886,7 +17899,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
     <dt style="font-weight:bold">Payload hash (SHA-256)</dt><dd style="font-family:ui-monospace,monospace;word-break:break-all" id="aat-stored-hash">${hashHex}</dd>
   </dl>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-    <button id="aat-verify-btn" style="background:#4f46e5;color:white;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px">🔍 Verify integrity</button>
+    <button type="button" id="aat-verify-btn" style="background:#4f46e5;color:white;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px">🔍 Verify integrity</button>
     <span id="aat-verify-result" style="font-size:12px;color:#64748b">Click to recompute the hash and confirm the payload is unaltered.</span>
   </div>
   <details style="margin-top:16px">
@@ -18226,10 +18239,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           </button>
 
                           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-2 mb-0.5">{t('pdf_audit.export_menu.group_audio') || 'Audio narration'}</div>
-                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-audio'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.click(); } else if (addToast) addToast(t('toasts.audio_unavailable_now') || 'Audio is unavailable right now (a job may be running, or the voice service is off).', 'info'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.audio_title') || 'Spoken narration of the document (MP3/WAV).'}>
+                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-audio'); if (b) { b.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); b.click(); } else if (addToast) addToast(t('toasts.audio_unavailable_now') || 'Audio is unavailable right now (a job may be running, or the voice service is off).', 'info'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.audio_title') || 'Spoken narration of the document (MP3/WAV).'}>
                             🎧 {t('pdf_audit.export_menu.audio') || 'Audio narration (standard)'}
                           </button>
-                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-audio-sr'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.click(); } else if (addToast) addToast(t('toasts.audio_unavailable_now') || 'Audio is unavailable right now (a job may be running, or the voice service is off).', 'info'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.audio_sr_title') || 'Same voice, but announcing structure the way a screen reader would (heading levels, list counts, table rows, image alts).'}>
+                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-audio-sr'); if (b) { b.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); b.click(); } else if (addToast) addToast(t('toasts.audio_unavailable_now') || 'Audio is unavailable right now (a job may be running, or the voice service is off).', 'info'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.audio_sr_title') || 'Same voice, but announcing structure the way a screen reader would (heading levels, list counts, table rows, image alts).'}>
                             🦻 {t('pdf_audit.export_menu.audio_sr') || 'Audio (screen-reader style)'}
                           </button>
                         </div>
@@ -18477,7 +18490,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               <button type="button" onClick={async () => {
                                 const text = agentActivityLog.map(e => ((e && e.time ? e.time + ' ' : '') + ((e && e.text) || ''))).join('\n');
                                 let ok = false;
-                                try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) { ok = false; }
+                                try { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') ok = !!(await window.alloCopyText(text)); if (!ok && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) { ok = false; }
                                 if (!ok) { try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('aria-label', 'Temporary field for copying the agent activity log'); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (_) { ok = false; } }
                                 addToast(ok ? (__t("pdf_audit.ui.log_copied", "📋 Log copied (") + agentActivityLog.length + (" " + __t("pdf_audit.ui.events", "events)"))) : __t("pdf_audit.ui.could_not_copy_select_the_log", "Could not copy — select the log text manually."), ok ? 'success' : 'error');
                               }} className="text-[10px] text-cyan-300 hover:text-cyan-200 underline" title={__t("pdf_audit.ui.copy_the_full_agent_pipeline_log", "Copy the full agent/pipeline log to the clipboard")}>{__t("pdf_audit.ui.copy_log", "📋 Copy log")}</button>
@@ -19184,11 +19197,16 @@ Return ONLY the plain-language summary.`, false));
                                 const _safeLang = _escSum(lang);
                                 const _safeGradeLabel = _escSum(gradeLabel);
                                 const _safeName = _escSum(pendingPdfFile?.name || 'document');
+                                const _summaryDocHtml = `<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><title>Plain Language Summary: ${_safeLang}</title><style>body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;color:#1e293b;font-size:${level === '3' ? '18' : '16'}px;direction:${dir}}h1{color:#4f46e5;font-size:1.4rem;border-bottom:3px solid #6366f1;padding-bottom:0.5rem}h2{color:#4f46e5;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#4338ca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:12px;color:#475569}@media print{body{font-size:14px;max-width:100%}.no-print{display:none!important}}</style></head><body><main><div class="badge">📖 ${_safeLang} · ${_safeGradeLabel}</div><h1>${lang === 'English' ? 'Easy-to-Read Summary' : 'Summary'}</h1>${_summaryHtml}</main><footer class="footer"><p>Source: ${_safeName} · Generated ${new Date().toLocaleDateString()} by AlloFlow</p><button type="button" class="no-print" onclick="window.print()" style="margin-top:8px;padding:8px 16px;background:#4f46e5;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">🖨️ Print</button></footer></body></html>`;
                                 const win = window.open('', '_blank'); if (win) { try { win.opener = null; } catch (_) {} }
                                 if (win) {
-                                  win.document.write(`<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><title>Plain Language Summary: ${_safeLang}</title><style>body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;color:#1e293b;font-size:${level === '3' ? '18' : '16'}px;direction:${dir}}h1{color:#4f46e5;font-size:1.4rem;border-bottom:3px solid #6366f1;padding-bottom:0.5rem}h2{color:#4f46e5;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#4338ca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:11px;color:#94a3b8}@media print{body{font-size:14px;max-width:100%}}</style></head><body><div class="badge">📖 ${_safeLang} · ${_safeGradeLabel}</div><h1>${lang === 'English' ? 'Easy-to-Read Summary' : 'Summary'}</h1>${_summaryHtml}<div class="footer"><p>Source: ${_safeName} · Generated ${new Date().toLocaleDateString()} by AlloFlow</p><button onclick="window.print()" style="margin-top:8px;padding:8px 16px;background:#4f46e5;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">🖨️ Print</button></div></body></html>`);
+                                  win.document.write(_summaryDocHtml);
                                   win.document.close();
                                   _toastForRemediationOperation(_easyReadOperation, `📖 ${lang} summary generated!`, 'success');
+                                } else {
+                                  const blob = new Blob([_summaryDocHtml], { type: 'text/html;charset=utf-8' });
+                                  safeDownloadBlob(blob, `plain-language-summary-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}.html`);
+                                  _toastForRemediationOperation(_easyReadOperation, __t('toasts.summary_popup_blocked_downloaded', `Pop-up blocked — downloaded the ${lang} summary HTML instead.`), 'info');
                                 }
                               }
                             } catch (e) {
@@ -19215,7 +19233,7 @@ Return ONLY the plain-language summary.`, false));
           className="allo-docsuite fixed inset-0 z-[210] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog" aria-modal="true" aria-labelledby="pdf-close-confirm-title"
           onClick={(e) => { if (e.target === e.currentTarget) setShowCloseConfirm(false); }}
-          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setShowCloseConfirm(false); } }}
+          onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setShowCloseConfirm(false); } }}
           tabIndex={-1}
           ref={closeConfirmTrapRef} /* M23: shared Tab trap; the hook focuses the first button and restores focus on close */
         >
@@ -19261,7 +19279,7 @@ Return ONLY the plain-language summary.`, false));
             aria-modal="true"
             aria-labelledby="pdf-action-confirm-title"
             aria-describedby="pdf-action-confirm-description"
-            onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settlePdfConfirmation(false); } }}
+            onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settlePdfConfirmation(false); } }}
             className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border-2 border-amber-300"
           >
             <h3 id="pdf-action-confirm-title" className="text-lg font-bold text-slate-900 mb-2">{pdfConfirmRequest.title}</h3>
@@ -19300,7 +19318,7 @@ Return ONLY the plain-language summary.`, false));
       {pdfPreviewOpen && pdfFixResult && (
         <div className="allo-docsuite fixed inset-0 z-[70] bg-black/50 flex items-stretch" role="dialog" aria-modal="true" aria-label={t('pdf_audit.preview.modal_aria') || 'Accessible document preview and editor'}
           ref={pdfPreviewTrapRef} tabIndex={-1}
-          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); } }}>
+          onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); } }}>
           <div className="flex flex-1 m-4 gap-0 animate-in motion-reduce:animate-none fade-in duration-200">
             {/* Left panel: controls */}
             <div className="w-72 bg-white rounded-l-2xl border-2 border-r-0 border-indigo-600 p-4 flex flex-col gap-3 overflow-y-auto shrink-0">
@@ -19404,7 +19422,7 @@ Return ONLY the plain-language summary.`, false));
                   const blocks = _leafBlocks();
                   const el = blocks && blocks[item.blockIndex];
                   if (!el) return null;
-                  try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (outline) { el.style.outline = '3px solid #f59e0b'; el.style.outlineOffset = '2px'; setTimeout(() => { try { el.style.outline = ''; el.style.outlineOffset = ''; } catch (_) {} }, 2200); } } catch (_) {}
+                  try { el.scrollIntoView({ block: 'center', behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); if (outline) { el.style.outline = '3px solid #f59e0b'; el.style.outlineOffset = '2px'; setTimeout(() => { try { el.style.outline = ''; el.style.outlineOffset = ''; } catch (_) {} }, 2200); } } catch (_) {}
                   return el;
                 };
                 const _apply = (item, replacement) => {
@@ -19738,7 +19756,7 @@ Return ONLY the plain-language summary.`, false));
                 <div className="text-[11px] font-bold text-slate-600 uppercase tracking-widest mb-1">{__t("pdf_audit.ui.font_size", "Font Size:")} {pdfPreviewFontSize}px</div>
                 <input type="range" min="12" max="28" value={pdfPreviewFontSize}
                   onChange={(e) => { const v = parseInt(e.target.value); setPdfPreviewFontSize(v); setTimeout(() => updatePdfPreview(undefined, v), 50); }}
-                  className="w-full" aria-label={t('pdf_audit.preview.font_size_aria') || 'Font size'} />
+                  className="w-full" aria-label={t('pdf_audit.preview.font_size_aria') || 'Font size'} aria-valuetext={`${pdfPreviewFontSize}px`} />
                 <div className="flex justify-between text-[11px] text-slate-600"><span>12px</span><span>28px</span></div>
               </div>
 
@@ -19970,7 +19988,7 @@ Return ONLY the plain-language summary.`, false));
                 panel.setAttribute('aria-label', 'Screen reader simulator');
                 panel.style.cssText = 'position:fixed;top:0;right:0;width:350px;height:100vh;background:rgba(15,23,42,0.97);color:#e2e8f0;overflow-y:auto;z-index:99999;padding:16px;font-family:monospace;font-size:12px;line-height:1.6;border-left:3px solid #7c3aed;';
                 window._srAnnouncements = announcements;
-                panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #334155"><strong style="color:#c4b5fd;font-size:14px">🔊 Screen Reader View</strong><div><button type="button" id="sr-read-all" style="background:#7c3aed;color:white;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:bold;margin-right:4px">▶ Read All</button><button type="button" id="sr-stop" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-right:4px">⏹ Stop</button><button type="button" aria-label="Close screen reader view" onclick="this.closest(\'#sr-simulator-panel\').remove()" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">✕</button></div></div>'
+                panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #334155"><strong style="color:#c4b5fd;font-size:14px">🔊 Screen Reader View</strong><div><button type="button" id="sr-read-all" aria-pressed="false" style="background:#7c3aed;color:white;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:bold;margin-right:4px">▶ Read All</button><button type="button" id="sr-stop" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-right:4px">⏹ Stop</button><button type="button" id="sr-close" aria-label="Close screen reader view" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">✕</button></div></div>'
                   + '<div style="font-size:10px;color:#cbd5e1;margin-bottom:8px">Select any item to hear it. "Read All" reads the entire document as a screen reader would.</div>'
                   + announcements.map((a, idx) => {
                     const colors = { landmark: '#c4b5fd', heading: '#fbbf24', text: '#cbd5e1', image: '#38bdf8', figure: '#38bdf8', table: '#34d399', link: '#93c5fd', list: '#fdba74', listitem: '#cbd5e1', interactive: '#f9a8d4' };
@@ -20005,58 +20023,75 @@ Return ONLY the plain-language summary.`, false));
                 });
                 const readAllBtn = doc.getElementById('sr-read-all');
                 const stopBtn = doc.getElementById('sr-stop');
+                const closeSrBtn = doc.getElementById('sr-close');
+                let reading = false;
+                let stopRequested = false;
+                let currentAudio = null;
+                let stopCurrent = null;
+                const stopSimulation = () => {
+                  stopRequested = true;
+                  if (currentAudio) { try { currentAudio.pause(); } catch(_) {} }
+                  if (typeof stopCurrent === 'function') stopCurrent();
+                };
+                const closeSimulation = () => {
+                  stopSimulation();
+                  try { panel.remove(); } catch (_) {}
+                };
+                if (closeSrBtn) closeSrBtn.onclick = closeSimulation;
+                panel.addEventListener('keydown', (e) => {
+                  if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.stopPropagation(); closeSimulation(); }
+                });
                 if (readAllBtn && callTTS) {
-                  let reading = false;
-                  let stopRequested = false;
-                  let currentAudio = null;
-                  let stopCurrent = null;
                   readAllBtn.onclick = async () => {
                     if (reading || _srIsMuted()) return;
                     reading = true; stopRequested = false;
+                    readAllBtn.setAttribute('aria-pressed', 'true');
                     readAllBtn.textContent = '▶ Reading...';
                     readAllBtn.style.background = '#16a34a';
-                    for (let i = 0; i < announcements.length; i++) {
-                      if (stopRequested || _srIsMuted()) break;
-                      const items = panel.querySelectorAll('[data-sr-idx]');
-                      items.forEach(el => el.style.background = 'none');
-                      if (items[i]) { items[i].style.background = '#7c3aed33'; items[i].scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-                      // callTTS returns a blob URL; wrap in <audio> + await ended.
-                      // Without this the URL is discarded and the sim runs silent.
-                      let url = null;
-                      try { url = await callTTS(announcements[i].text); } catch(e) { warnLog && warnLog('[pdf-audit announcement] callTTS failed for item ' + i + ':', e); }
-                      if (stopRequested || _srIsMuted()) { if (url) { try { URL.revokeObjectURL(url); } catch(_) {} } break; }
-                      if (url) {
-                        await new Promise(resolve => {
-                          let settled = false;
-                          const audio = new Audio(url);
-                          currentAudio = audio;
-                          const done = () => {
-                            if (settled) return;
-                            settled = true;
-                            try { audio.pause(); } catch(_) {}
-                            try { URL.revokeObjectURL(url); } catch(_) {}
-                            if (currentAudio === audio) currentAudio = null;
-                            if (stopCurrent === done) stopCurrent = null;
-                            resolve();
-                          };
-                          stopCurrent = done;
-                          audio.addEventListener('ended', done);
-                          audio.addEventListener('error', done);
-                          audio.play().catch(done);
-                        });
+                    try {
+                      for (let i = 0; i < announcements.length; i++) {
+                        if (stopRequested || _srIsMuted() || !panel.isConnected) break;
+                        const items = panel.querySelectorAll('[data-sr-idx]');
+                        items.forEach(el => el.style.background = 'none');
+                        if (items[i]) { items[i].style.background = '#7c3aed33'; items[i].scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); }
+                        // callTTS returns a blob URL; wrap in <audio> + await ended.
+                        // Without this the URL is discarded and the sim runs silent.
+                        let url = null;
+                        try { url = await callTTS(announcements[i].text); } catch(e) { warnLog && warnLog('[pdf-audit announcement] callTTS failed for item ' + i + ':', e); }
+                        if (stopRequested || _srIsMuted() || !panel.isConnected) { if (url) { try { URL.revokeObjectURL(url); } catch(_) {} } break; }
+                        if (url) {
+                          await new Promise(resolve => {
+                            let settled = false;
+                            const audio = new Audio(url);
+                            currentAudio = audio;
+                            const done = () => {
+                              if (settled) return;
+                              settled = true;
+                              try { audio.pause(); } catch(_) {}
+                              try { URL.revokeObjectURL(url); } catch(_) {}
+                              if (currentAudio === audio) currentAudio = null;
+                              if (stopCurrent === done) stopCurrent = null;
+                              resolve();
+                            };
+                            stopCurrent = done;
+                            audio.addEventListener('ended', done);
+                            audio.addEventListener('error', done);
+                            audio.play().catch(done);
+                          });
+                        }
+                        if (!stopRequested && panel.isConnected) await new Promise(r => setTimeout(r, 300));
                       }
-                      if (!stopRequested) await new Promise(r => setTimeout(r, 300));
+                    } finally {
+                      reading = false;
+                      try {
+                        readAllBtn.setAttribute('aria-pressed', 'false');
+                        readAllBtn.textContent = '▶ Read All';
+                        readAllBtn.style.background = '#7c3aed';
+                        panel.querySelectorAll('[data-sr-idx]').forEach(el => el.style.background = 'none');
+                      } catch (_) {}
                     }
-                    reading = false;
-                    readAllBtn.textContent = '▶ Read All';
-                    readAllBtn.style.background = '#7c3aed';
-                    panel.querySelectorAll('[data-sr-idx]').forEach(el => el.style.background = 'none');
                   };
-                  if (stopBtn) stopBtn.onclick = () => {
-                    stopRequested = true;
-                    if (currentAudio) { try { currentAudio.pause(); } catch(_) {} }
-                    if (typeof stopCurrent === 'function') stopCurrent();
-                  };
+                  if (stopBtn) stopBtn.onclick = stopSimulation;
                 }
                 addToast(t('toasts.screen_reader_view_opened_shows'), 'info');
               }} className={`w-full px-3 py-2 rounded-lg text-xs font-bold border transition-all flex items-center gap-2 bg-white border-slate-200 text-slate-600 hover:border-violet-300 hover:text-violet-700`}>{__t("pdf_audit.ui.screen_reader_simulator", "🔊 Screen Reader Simulator")}</button>
@@ -20071,7 +20106,7 @@ Return ONLY the plain-language summary.`, false));
                       <input type="text" id="pdf-preview-img-prompt" placeholder={t('pdf_audit.ai_image.prompt_placeholder') || 'Describe an image to generate...'}
                         aria-label={t('pdf_audit.ai_image.prompt_aria') || 'Image generation prompt'}
                         className="w-full text-[11px] p-1.5 border border-slate-400 rounded-lg outline-none focus:ring-2 focus:ring-indigo-300"
-                        onKeyDown={(e) => { if (e.key === 'Enter') document.getElementById('pdf-preview-gen-img-btn')?.click(); }} />
+                        onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return; if (e.key === 'Enter') document.getElementById('pdf-preview-gen-img-btn')?.click(); }} />
                       <button type="button" id="pdf-preview-gen-img-btn" onClick={async () => {
                         const prompt = String(document.getElementById('pdf-preview-img-prompt')?.value || '').trim().slice(0, 1000);
                         if (!prompt) return;
@@ -20670,6 +20705,7 @@ Return ONLY the plain-language summary.`, false));
                           resolve(accepted === true);
                         };
                         const onKeyDown = (event) => {
+                          if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                           if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(false); return; }
                           if (event.key !== 'Tab') return;
                           const buttons = [cancel, confirm].filter((button) => !button.disabled);
@@ -20844,30 +20880,36 @@ Return ONLY the plain-language summary.`, false));
                           const codeEl = block && block.querySelector('code');
                           if (!codeEl) return;
                           const txt = codeEl.textContent || '';
-                          let copied = false;
-                          try {
-                            const win = doc.defaultView;
-                            if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-                              Promise.resolve(win.navigator.clipboard.writeText(txt)).catch(() => {});
-                              copied = true;
-                            }
-                          } catch (_) {}
-                          if (!copied) {
-                            // Fallback: select-and-execCommand
+                          const orig = copyBtn.getAttribute('data-orig-label') || copyBtn.textContent;
+                          copyBtn.setAttribute('data-orig-label', orig);
+                          const _fallbackCopy = () => {
                             try {
                               const range = doc.createRange();
                               range.selectNodeContents(codeEl);
                               const sel = doc.getSelection();
                               sel.removeAllRanges(); sel.addRange(range);
-                              copied = doc.execCommand('copy');
+                              const ok = doc.execCommand('copy');
                               sel.removeAllRanges();
-                            } catch (_) {}
+                              return !!ok;
+                            } catch (_) { return false; }
+                          };
+                          const _finishCopy = (ok) => {
+                            const finalOk = ok || _fallbackCopy();
+                            announce(finalOk ? __t("pdf_audit.ui.code_copied_to_clipboard", "Code copied to clipboard") : __t("pdf_audit.ui.copy_failed", "Copy failed"));
+                            copyBtn.textContent = finalOk ? '✓ Copied' : '✗ Failed';
+                            setTimeout(() => { try { copyBtn.textContent = orig; } catch (_) {} }, 1500);
+                          };
+                          const win = doc.defaultView;
+                          const hostCopy = (typeof window !== 'undefined' && typeof window.alloCopyText === 'function')
+                            ? window.alloCopyText
+                            : (win && typeof win.alloCopyText === 'function' ? win.alloCopyText : null);
+                          if (hostCopy) {
+                            Promise.resolve(hostCopy(txt)).then((ok) => _finishCopy(!!ok), () => _finishCopy(false));
+                          } else if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+                            Promise.resolve(win.navigator.clipboard.writeText(txt)).then(() => _finishCopy(true), () => _finishCopy(false));
+                          } else {
+                            _finishCopy(false);
                           }
-                          announce(copied ? __t("pdf_audit.ui.code_copied_to_clipboard", "Code copied to clipboard") : __t("pdf_audit.ui.copy_failed", "Copy failed"));
-                          // Brief visual feedback
-                          const orig = copyBtn.textContent;
-                          copyBtn.textContent = copied ? '✓ Copied' : '✗ Failed';
-                          setTimeout(() => { try { copyBtn.textContent = orig; } catch (_) {} }, 1500);
                           return;
                         }
                         const ctrlBtn = t.closest('.allo-block-controls button[data-action]');
@@ -21535,7 +21577,7 @@ Return ONLY the plain-language summary.`, false));
                       const newBlock = sent && sent.nextElementSibling;
                       if (sent) sent.remove();
                       if (newBlock) {
-                        try { newBlock.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+                        try { newBlock.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); } catch (e) {}
                         if (newBlock.matches && newBlock.matches('[data-allo-block]')) {
                           if (!newBlock.hasAttribute('tabindex')) newBlock.setAttribute('tabindex', '-1');
                           setTimeout(() => { try { newBlock.focus({ preventScroll: false }); } catch (e) {} }, 60);
@@ -21628,6 +21670,7 @@ Return ONLY the plain-language summary.`, false));
 
                     // Roving keyboard navigation across all picker buttons (works across categories + Recent).
                     const _onPickerKey = (e) => {
+                      if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                       if (!insertBlockPickerRef.current) return;
                       const buttons = Array.from(insertBlockPickerRef.current.querySelectorAll('button[data-allo-pick]'));
                       if (buttons.length === 0) return;
@@ -22334,7 +22377,7 @@ Return ONLY the plain-language summary.`, false));
                     c.removeAttribute('data-allo-placeholder-dropzone');
                     c.removeAttribute('ondragover'); c.removeAttribute('ondragleave'); c.removeAttribute('ondrop');
                     try { if (window.__alloflowOnPdfPreviewMutated) window.__alloflowOnPdfPreviewMutated(); } catch (_) {}
-                    try { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
+                    try { target.scrollIntoView({ block: 'center', behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); } catch (_) {}
                     addToast(t('toasts.extracted_image_inserted') || '🖼 Inserted into the first open image slot — drag a thumbnail instead if you want a different spot.', 'success');
                   } catch (e) { addToast((__t("pdf_audit.ui.insert_failed", "Insert failed:") + " ") + (e?.message || __t("pdf_audit.ui.unknown_error", "unknown error")), 'error'); }
                 };
@@ -22457,11 +22500,11 @@ Return ONLY the plain-language summary.`, false));
                   const savedRange = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
                   const url = await promptForPdfLink();
                   if (url && savedRange && savedRange.commonAncestorContainer?.isConnected) {
-                    const _safeUrl = String(url).trim();
-                    const _urlScheme = _safeUrl.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-                    const _urlOk = _safeUrl.startsWith('#') || (!/^\s*\/\//.test(_safeUrl) && (!_urlScheme || ['http', 'https', 'mailto', 'tel'].includes(_urlScheme[1].toLowerCase())));
+                    const _safeUrl = String(url).trim().replace(/[\u0000-\u001F\u007F]+/g, '');
+                    const _urlScheme = _safeUrl.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+                    const _urlOk = _safeUrl.length > 0 && (_safeUrl.startsWith('#') || (!/^\/\//.test(_safeUrl) && (!_urlScheme || ['http', 'https', 'mailto', 'tel'].includes(_urlScheme[1].toLowerCase()))));
                     if (!_urlOk) {
-                      addToast && addToast(t('toasts.link_url_blocked') || 'Only web (https/http), mailto:, tel:, and #anchor links are allowed.', 'error');
+                      addToast && addToast(__t('toasts.link_url_blocked', 'Only web (https/http), mailto:, tel:, and #anchor links are allowed.'), 'error');
                       return;
                     }
                     selection.removeAllRanges(); selection.addRange(savedRange);
@@ -22520,7 +22563,7 @@ Return ONLY the plain-language summary.`, false));
               {pdfFieldCandidates && (
                 <div className="allo-docsuite fixed inset-0 z-[300] bg-slate-900/70 flex items-center justify-center p-4" role="presentation" onClick={() => setPdfFieldCandidates(null)}>
                   <div role="dialog" aria-modal="true" aria-label={t('pdf_audit.fillable.pdf_panel_aria') || 'Review detected PDF form fields'} className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}
-                    ref={pdfFieldsTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setPdfFieldCandidates(null); } }}>
+                    ref={pdfFieldsTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setPdfFieldCandidates(null); } }}>
                     <div className="px-4 py-3 border-b border-slate-200">
                       <div className="text-sm font-black text-slate-800">📝 {(t('pdf_audit.fillable.pdf_panel_heading') || 'Blanks found on the original pages — review before placing fields')}</div>
                       <div className="text-[11px] text-slate-600 mt-0.5">{pdfFieldCandidates.length} {t('pdf_audit.fillable.pdf_found') || 'blanks across'} {new Set(pdfFieldCandidates.map((c) => c.page)).size} {t('pdf_audit.fillable.pdf_pages') || 'page(s)'} — {t('pdf_audit.fillable.pdf_note') || 'fields go exactly where the blanks print. ~ marks position-estimated ones.'}</div>
@@ -22579,7 +22622,7 @@ Return ONLY the plain-language summary.`, false));
               {fillableCandidates && (
                 <div className="allo-docsuite fixed inset-0 z-[300] bg-slate-900/70 flex items-center justify-center p-4" role="presentation" onClick={() => setFillableCandidates(null)}>
                   <div role="dialog" aria-modal="true" aria-label={t('pdf_audit.fillable.panel_aria') || 'Review detected form fields'} className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}
-                    ref={fillableTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setFillableCandidates(null); } }}>
+                    ref={fillableTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setFillableCandidates(null); } }}>
                     <div className="px-4 py-3 border-b border-slate-200">
                       <div className="text-sm font-black text-slate-800">📝 {(t('pdf_audit.fillable.panel_heading') || 'Detected blanks — review before converting')}</div>
                       <div className="text-[11px] text-slate-600 mt-0.5">{fillableCandidates.filter((c) => c.kind === 'text').length} {t('pdf_audit.fillable.text_fields') || 'text fields'} · {fillableCandidates.filter((c) => c.kind === 'checkbox').length} {t('pdf_audit.fillable.checkboxes') || 'checkboxes'} — {t('pdf_audit.fillable.panel_note') || 'uncheck any false positives; edit labels (screen readers announce them).'}</div>
@@ -22619,7 +22662,7 @@ Return ONLY the plain-language summary.`, false));
               {showPlainCompare && pdfFixResult && pdfFixResult._plainLanguage && (
                 <div className="allo-docsuite fixed inset-0 z-[300] bg-slate-900/70 flex items-center justify-center p-4" role="presentation" onClick={() => setShowPlainCompare(false)}>
                   <div role="dialog" aria-modal="true" aria-label={t('pdf_audit.plain.compare_aria') || 'Original and plain-language version, side by side'} className="bg-white rounded-2xl shadow-2xl w-full h-full max-w-[1400px] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}
-                    ref={plainCompareTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setShowPlainCompare(false); } }}>
+                    ref={plainCompareTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setShowPlainCompare(false); } }}>
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200">
                       <span className="text-sm font-black text-slate-800">⚖ {t('pdf_audit.plain.compare_heading') || 'Original ↔ Plain language'}</span>
                       <div className="flex items-center gap-2">
@@ -22649,7 +22692,7 @@ Return ONLY the plain-language summary.`, false));
               {showTranslationCompare && pdfFixResult && pdfFixResult._translation && (
                 <div className="allo-docsuite fixed inset-0 z-[300] bg-slate-900/70 flex items-center justify-center p-4" role="presentation" onClick={() => setShowTranslationCompare(false)}>
                   <div role="dialog" aria-modal="true" aria-label={t('pdf_audit.translate.compare_aria') || 'Original and translated document, side by side'} className="bg-white rounded-2xl shadow-2xl w-full h-full max-w-[1400px] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}
-                    ref={translateCompareTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setShowTranslationCompare(false); } }}>
+                    ref={translateCompareTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setShowTranslationCompare(false); } }}>
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200">
                       <span className="text-sm font-black text-slate-800">⚖ {(t('pdf_audit.translate.compare_heading') || 'Original ↔ ') + pdfFixResult._translation.lang}</span>
                       <div className="flex items-center gap-2">
@@ -22705,7 +22748,7 @@ Return ONLY the plain-language summary.`, false));
                   </div>
                   {_rgn.preview && (<div className="text-[11px] text-indigo-700 bg-white/70 border border-indigo-200 rounded px-2 py-1 truncate" title={_rgn.preview}>“{_rgn.preview}”</div>)}
                   <input aria-label={t('pdf_audit.region.intent_aria') || 'Describe the change for this selected block'} value={_rgn.intent || ''} onChange={(e) => { const v = e.target.value; _setIssueEdit((prev) => ({ ...prev, ['__region__']: { ...prev['__region__'], intent: v } })); }}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && typeof processExpertCommand === 'function' && (_rgn.intent || '').trim() && !_rgn.saving) { e.preventDefault(); _applyScopedIntent(null, '__region__'); } }}
+                    onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return; if (e.key === 'Enter' && typeof processExpertCommand === 'function' && (_rgn.intent || '').trim() && !_rgn.saving) { e.preventDefault(); _applyScopedIntent(null, '__region__'); } }}
                     placeholder={t('pdf_audit.region.intent_ph') || 'Describe the change for this block — e.g. “make this a bulleted list”, “turn this into a callout”, “simplify the wording”'}
                     className="w-full text-xs border border-indigo-300 rounded-lg p-2 bg-white text-slate-800 placeholder:text-slate-500" />
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -22772,11 +22815,11 @@ Return ONLY the plain-language summary.`, false));
                           var savedRange = selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
                           var url = await promptForPdfLink();
                           if (url && savedRange && savedRange.commonAncestorContainer && savedRange.commonAncestorContainer.isConnected) {
-                            var _safeUrl = String(url).trim();
-                            var _urlScheme = _safeUrl.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-                            var _urlOk = _safeUrl.startsWith('#') || (!/^\s*\/\//.test(_safeUrl) && (!_urlScheme || ['http', 'https', 'mailto', 'tel'].includes(_urlScheme[1].toLowerCase())));
+                            var _safeUrl = String(url).trim().replace(/[\u0000-\u001F\u007F]+/g, '');
+                            var _urlScheme = _safeUrl.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+                            var _urlOk = _safeUrl.length > 0 && (_safeUrl.startsWith('#') || (!/^\/\//.test(_safeUrl) && (!_urlScheme || ['http', 'https', 'mailto', 'tel'].includes(_urlScheme[1].toLowerCase()))));
                             if (!_urlOk) {
-                              if (typeof addToast === 'function') addToast(t('toasts.link_url_blocked') || 'Only web (https/http), mailto:, tel:, and #anchor links are allowed.', 'error');
+                              if (typeof addToast === 'function') addToast(__t('toasts.link_url_blocked', 'Only web (https/http), mailto:, tel:, and #anchor links are allowed.'), 'error');
                               return;
                             }
                             selection.removeAllRanges(); selection.addRange(savedRange); cw && cw.focus();

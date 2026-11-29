@@ -36,9 +36,103 @@
   var currentStep = 1;
   var lastInspected = null;
   var builtResult = null;
+  var builtAllowReadAloud = false;
   var previewUrl = '';
   var previewSession = null;
   var batchNames = [];
+
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_FALLBACK = {
+    es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee con atenci\u00f3n y completa cada actividad. Puedes tomar tu tiempo y revisar tu trabajo.' },
+    fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement et compl\u00e8te chaque activit\u00e9. Tu peux prendre ton temps et v\u00e9rifier ton travail.' },
+    zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u5e76\u5b8c\u6210\u6bcf\u4e00\u9879\u4efb\u52a1\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\uff0c\u4e5f\u53ef\u4ee5\u68c0\u67e5\u7b54\u6848\u3002' },
+    ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0623\u0643\u0645\u0644 \u0643\u0644 \u0646\u0634\u0627\u0637. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.' },
+    vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc k\u1ef9 v\u00e0 ho\u00e0n th\u00e0nh t\u1eebng ho\u1ea1t \u0111\u1ed9ng. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.' },
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o e complete cada atividade. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.' }
+  };
+
+  function wsEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function wsNormalizeFontFamily(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+  function wsFontEntry(value) {
+    return WS_PRINT_FONTS[wsNormalizeFontFamily(value)] || WS_PRINT_FONTS.arial;
+  }
+  function wsNormalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+  function wsNormalizeBilingualLang(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().slice(0, 8);
+    if (s.indexOf('-') > 0) s = s.split('-')[0];
+    return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
+  }
+  function wsBilingualPack(langCode) {
+    var code = wsNormalizeBilingualLang(langCode);
+    if (!code) return null;
+    var fb = WS_BILINGUAL_FALLBACK[code];
+    var mod = bilingual || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
+    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var str = src && src.strings ? src.strings : null;
+    return {
+      code: code,
+      name: (src && src.name) || (fb && fb.name) || code,
+      nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
+      dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
+      directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
+      directionsText: (str && str.intro) || (fb && fb.directionsText) || ''
+    };
+  }
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', bilingualLang: '' };
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      if (!ls || typeof ls.getItem !== 'function') return empty;
+      var raw = ls.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function applySharedUdlDefaults(base) {
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) base.wsFont = wsNormalizeFontFamily(udl.fontFamily);
+    if (udl.pageSize) base.wsPageSize = wsNormalizePageSize(udl.pageSize);
+    if (udl.bilingualLang) base.homeLanguages = [udl.bilingualLang];
+    return base;
+  }
 
   function stopPreview() {
     if (previewSession && typeof previewSession.stop === 'function') {
@@ -95,10 +189,14 @@
       mode: 'practice',
       form: 'Form A',
       timeMin: '',
+      allowReadAloudInCheck: false,
       homeLanguages: [],
       glossaryText: '',
       stationMode: false,
       qrPublicKey: '',
+      wsFont: 'arial',
+      wsPageSize: 'letter',
+      wsReflection: false,
     };
   }
 
@@ -114,12 +212,16 @@
     var base = defaultState();
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) return applySharedUdlDefaults(base);
       var parsed = JSON.parse(raw, function (k, v) {
         return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
       });
       if (!parsed || typeof parsed !== 'object') return base;
       return Object.assign(base, parsed, {
+        allowReadAloudInCheck: !!parsed.allowReadAloudInCheck,
+        wsFont: wsNormalizeFontFamily(parsed.wsFont),
+        wsPageSize: wsNormalizePageSize(parsed.wsPageSize),
+        wsReflection: !!parsed.wsReflection,
         homeLanguages: Array.isArray(parsed.homeLanguages) ? parsed.homeLanguages : [],
       });
     } catch (_) {
@@ -255,6 +357,13 @@
     if ($('check-opts')) $('check-opts').hidden = state.mode !== 'probe' || !canCheck;
     if ($('f-form')) $('f-form').value = state.form || 'Form A';
     if ($('f-time-min')) $('f-time-min').value = state.timeMin || '';
+    if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
+  }
+
+  function syncPrintOptionControls() {
+    if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state && state.wsFont);
+    if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state && state.wsPageSize);
+    if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!(state && state.wsReflection);
   }
 
   function syncStep2() {
@@ -323,25 +432,115 @@
     return out;
   }
 
+  function getCompilePrintOpts(overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var fontSel = $('f-ws-font');
+    var pageSel = $('f-ws-page-size');
+    var keyBox = $('f-paper-comp-key');
+    var refBox = $('f-ws-reflection');
+    var fontId = wsNormalizeFontFamily(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.wsFont))));
+    var pageSize = wsNormalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.wsPageSize)));
+    var answerKey = o.answerKey !== undefined ? !!o.answerKey : (o.answerKeyOn !== undefined ? !!o.answerKeyOn : (!keyBox || !!keyBox.checked));
+    var selfReflection = o.selfReflection !== undefined ? !!o.selfReflection : (refBox ? !!refBox.checked : !!(state && state.wsReflection));
+    var rawLangs = [];
+    if (Array.isArray(o.homeLanguages)) rawLangs = o.homeLanguages.slice();
+    else if (o.bilingualLang) rawLangs = [o.bilingualLang];
+    else if (state && Array.isArray(state.homeLanguages)) rawLangs = state.homeLanguages.slice();
+    var bilingualLangs = [];
+    rawLangs.forEach(function (c) {
+      var norm = wsNormalizeBilingualLang(c);
+      if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
+    });
+    var bilingualPacks = bilingualLangs.map(wsBilingualPack).filter(Boolean);
+    return {
+      fontId: fontId,
+      font: wsFontEntry(fontId),
+      pageSize: pageSize,
+      answerKey: answerKey,
+      selfReflection: selfReflection,
+      bilingualLangs: bilingualLangs,
+      bilingualPacks: bilingualPacks,
+      bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
+      bilingual: bilingualPacks.length ? bilingualPacks[0] : null
+    };
+  }
+
+  function wsSelfReflectionHtml(enabled) {
+    if (!enabled) return '';
+    return '<aside class="ws-self-reflect" data-self-reflection="true" aria-label="Student self-reflection">'
+      + '<p class="ws-self-reflect-head">How did this feel?</p>'
+      + '<div class="ws-self-reflect-checks">'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Felt confident</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Needed a little help</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Want more practice</span>'
+      + '</div>'
+      + '<p class="ws-self-reflect-prompt">One thing I noticed or want to ask:</p>'
+      + '<div class="ws-self-reflect-line" aria-label="writing line"></div>'
+      + '</aside>';
+  }
+
+  function appendSelfReflectionDom(host) {
+    if (!host) return;
+    var aside = el('aside', 'ws-self-reflect');
+    aside.setAttribute('data-self-reflection', 'true');
+    aside.setAttribute('aria-label', 'Student self-reflection');
+    aside.appendChild(el('p', 'ws-self-reflect-head', 'How did this feel?'));
+    var checks = el('div', 'ws-self-reflect-checks');
+    ['Felt confident', 'Needed a little help', 'Want more practice'].forEach(function (lbl) {
+      var ci = el('span', 'ws-check-item');
+      var cb = el('span', 'ws-checkbox');
+      cb.setAttribute('aria-hidden', 'true');
+      ci.appendChild(cb);
+      ci.appendChild(document.createTextNode(' ' + lbl));
+      checks.appendChild(ci);
+    });
+    aside.appendChild(checks);
+    aside.appendChild(el('p', 'ws-self-reflect-prompt', 'One thing I noticed or want to ask:'));
+    var line = el('div', 'ws-self-reflect-line');
+    line.setAttribute('aria-label', 'writing line');
+    aside.appendChild(line);
+    host.appendChild(aside);
+  }
+
   function drawPaperSheet(res, insp) {
     var sheet = $('paper-comp-sheet');
     var fold = $('paper-comp-fold');
-    var keyBox = $('f-paper-comp-key');
     var docxBtn = $('download-docx');
+    var wsBtn = $('download-worksheet');
+    var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
     if (!res || !insp || !insp.ok || !Array.isArray(insp.items) || !insp.items.length) {
       sheet.setAttribute('data-ready', '0');
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
+      if (wsBtn) wsBtn.hidden = true;
+      if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
+
+    var opts = getCompilePrintOpts();
+    sheet.setAttribute('data-font', opts.fontId);
+    sheet.setAttribute('data-page-size', opts.pageSize);
+    sheet.setAttribute('data-self-reflection', opts.selfReflection ? 'true' : 'false');
+    if (opts.bilingualLang) sheet.setAttribute('data-bilingual-lang', opts.bilingualLang);
+    else sheet.removeAttribute('data-bilingual-lang');
 
     var titleText = state.title || insp.title || 'Offline Activity';
     var header = el('div', 'paper-comp-header');
     header.appendChild(el('h4', 'paper-comp-title', titleText));
     header.appendChild(el('p', 'paper-comp-fields', 'Name: ________________________   Date: ______________'));
     sheet.appendChild(header);
+
+    opts.bilingualPacks.forEach(function (pack) {
+      var biBox = el('div', 'paper-comp-card');
+      biBox.setAttribute('lang', pack.code);
+      biBox.setAttribute('dir', pack.dir);
+      biBox.setAttribute('data-bilingual-lang', pack.code);
+      biBox.appendChild(el('p', 'paper-comp-sub', pack.directionsHeading));
+      biBox.appendChild(el('p', '', pack.directionsText));
+      sheet.appendChild(biBox);
+    });
 
     var kind = res.kind;
     var items = insp.items;
@@ -503,7 +702,9 @@
       });
     }
 
-    if (keyEntries.length && (!keyBox || keyBox.checked)) {
+    if (opts.selfReflection) appendSelfReflectionDom(sheet);
+
+    if (keyEntries.length && opts.answerKey) {
       var keySec = el('div', 'paper-comp-key');
       keySec.appendChild(el('h4', '', 'Teacher Answer Key \u2014 ' + titleText));
       var kul = el('ul', 'paper-comp-key-list');
@@ -515,6 +716,227 @@
     sheet.setAttribute('data-ready', '1');
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
+    if (wsBtn) wsBtn.hidden = false;
+    if (bundleBtn) bundleBtn.hidden = !(zipLib && typeof zipLib.create === 'function');
+  }
+
+  function buildPrintableCompileHtml(res, insp, overrides) {
+    if (!res || !insp || !insp.ok || !Array.isArray(insp.items) || !insp.items.length) return '';
+    var opts = getCompilePrintOpts(overrides);
+    var titleText = state.title || insp.title || 'Offline Activity';
+    var kind = res.kind;
+    var items = insp.items;
+    var keyEntries = [];
+
+    var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = opts.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.45;';
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
+      '.ws-title { margin: 0; font-size: 1.4em; font-weight: 700; color: #000000; }',
+      '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-bilingual-box { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.ws-prompt { margin: 8px 0 6px; font-weight: 700; color: #000000; }',
+      '.ws-sub { margin: 8px 0 4px; font-weight: 700; font-size: 0.95em; color: #000000; }',
+      '.ws-body { margin: 8px 0 0; line-height: 1.85; white-space: pre-wrap; color: #000000; }',
+      '.ws-bank { margin-top: 10px; padding: 8px 10px; border: 1.5px dashed #000000; background: #ffffff; break-inside: avoid; }',
+      '.ws-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }',
+      '.ws-chips li { padding: 3px 8px; border: 1px solid #000000; background: #ffffff; color: #000000; font-weight: 600; font-size: 0.92em; }',
+      '.ws-qs { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 10px; }',
+      '.ws-q { break-inside: avoid; }',
+      '.ws-choices { margin: 5px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }',
+      '.ws-choices li { display: flex; align-items: flex-start; gap: 6px; }',
+      '.ws-box { display: inline-block; width: 13px; height: 13px; margin-top: 2px; border: 1.5px solid #000000; background: #ffffff; flex: none; }',
+      '.ws-card { margin-top: 10px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
+      '.ws-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }',
+      '.ws-lines { display: grid; gap: 10px; margin-top: 8px; }',
+      '.ws-line { border-bottom: 1.5px solid #000000; height: 22px; }',
+      '.ws-seq-row { display: grid; grid-template-columns: 24px 1fr; gap: 6px; align-items: end; margin-top: 6px; }',
+      '.ws-passage { margin: 8px 0; padding: 8px 10px; border: 1px solid #000000; background: #ffffff; white-space: pre-wrap; color: #000000; }',
+      '.ws-key { break-before: page; page-break-before: always; padding-top: 4px; }',
+      '.ws-key h2 { margin: 0 0 6px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #808080; }',
+      '.ws-key-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }',
+      '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
+      '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #000000; margin-bottom: 8px; }',
+      '.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }',
+      '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
+      '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
+      '@media print { body { padding: 0; } }'
+    ].join('\n');
+
+    var writeLinesHtml = function (n) {
+      var arr = ['<div class="ws-lines">'];
+      for (var i = 0; i < n; i++) arr.push('<div class="ws-line"></div>');
+      arr.push('</div>');
+      return arr.join('');
+    };
+    var choicesHtml = function (choices) {
+      var arr = ['<ul class="ws-choices">'];
+      (Array.isArray(choices) ? choices : []).forEach(function (ch) {
+        arr.push('<li><span class="ws-box" aria-hidden="true"></span><span>' + wsEsc(ch) + '</span></li>');
+      });
+      arr.push('</ul>');
+      return arr.join('');
+    };
+
+    var body = [];
+    body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '"' + (opts.bilingualLang ? ' data-bilingual-lang="' + wsEsc(opts.bilingualLang) + '"' : '') + '>');
+    body.push('<header class="ws-head"><h1 class="ws-title">' + wsEsc(titleText) + '</h1><p class="ws-fields">Name: ________________________ &nbsp; Date: ______________</p></header>');
+
+    opts.bilingualPacks.forEach(function (pack) {
+      body.push('<div class="ws-bilingual-box" lang="' + wsEsc(pack.code) + '" dir="' + wsEsc(pack.dir) + '" data-bilingual-lang="' + wsEsc(pack.code) + '">');
+      body.push('<p class="ws-bilingual-head">' + wsEsc(pack.directionsHeading) + '</p>');
+      body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
+      body.push('</div>');
+    });
+
+    if (kind === 'quiz') {
+      body.push('<ol class="ws-qs">');
+      items.forEach(function (it, idx) {
+        body.push('<li class="ws-q"><span>' + wsEsc(it.prompt || '') + '</span>');
+        if (Array.isArray(it.choices) && it.choices.length) body.push(choicesHtml(it.choices));
+        else body.push(writeLinesHtml(2));
+        body.push('</li>');
+        if (it.answer) keyEntries.push('Item ' + (idx + 1) + ': ' + it.answer);
+      });
+      body.push('</ol>');
+    } else if (kind === 'cloze') {
+      var cl = items[0];
+      if (cl.prompt) body.push('<p class="ws-prompt">' + wsEsc(cl.prompt) + '</p>');
+      if (Array.isArray(cl.wordBank) && cl.wordBank.length) {
+        body.push('<div class="ws-bank"><p class="ws-sub">Word Bank</p><ul class="ws-chips">');
+        cl.wordBank.forEach(function (w) { body.push('<li>' + wsEsc(w) + '</li>'); });
+        body.push('</ul></div>');
+      }
+      var segText = (Array.isArray(cl.segments) ? cl.segments : []).map(function (seg) {
+        return seg.type === 'blank' ? (' (' + (seg.blankIndex + 1) + ') ______________ ') : wsEsc(seg.text || '');
+      }).join('');
+      body.push('<p class="ws-body">' + segText + '</p>');
+      (Array.isArray(cl.blanks) ? cl.blanks : []).forEach(function (b, idx) {
+        if (b && b.answer) keyEntries.push('Blank ' + (idx + 1) + ': ' + b.answer);
+      });
+    } else if (kind === 'concept_sort') {
+      var cs = items[0];
+      if (cs.prompt) body.push('<p class="ws-prompt">' + wsEsc(cs.prompt) + '</p>');
+      var cats = Array.isArray(cs.categories) ? cs.categories : [];
+      var cards = Array.isArray(cs.cards) ? cs.cards : [];
+      var catNames = Object.create(null);
+      body.push('<div class="ws-grid">');
+      cats.forEach(function (c) {
+        catNames[c.id] = c.label;
+        body.push('<div class="ws-card"><p class="ws-sub">' + wsEsc(c.label) + '</p>' + writeLinesHtml(4) + '</div>');
+      });
+      body.push('</div>');
+      if (cards.length) {
+        body.push('<div class="ws-bank"><p class="ws-sub">Cards to sort</p><ul class="ws-chips">');
+        mixForPaper(cards).forEach(function (cd) { body.push('<li>' + wsEsc(cd.text) + '</li>'); });
+        body.push('</ul></div>');
+        cards.forEach(function (cd) { keyEntries.push(cd.text + ' \u2192 ' + (catNames[cd.category] || cd.category)); });
+      }
+    } else if (kind === 'timeline') {
+      var sq = items[0];
+      if (sq.prompt) body.push('<p class="ws-prompt">' + wsEsc(sq.prompt) + '</p>');
+      var steps = Array.isArray(sq.steps) ? sq.steps : [];
+      steps.forEach(function (_, idx) {
+        body.push('<div class="ws-seq-row"><span><strong>' + (idx + 1) + '.</strong></span><span class="ws-line"></span></div>');
+      });
+      if (steps.length) {
+        body.push('<div class="ws-bank"><p class="ws-sub">Events / steps to order</p><ul class="ws-chips">');
+        mixForPaper(steps).forEach(function (st, idx) {
+          body.push('<li>' + wsEsc(String.fromCharCode(65 + (idx % 26)) + '. ' + (st.label ? st.label + ': ' : '') + st.text) + '</li>');
+        });
+        body.push('</ul></div>');
+        steps.forEach(function (st, idx) { keyEntries.push((idx + 1) + '. ' + (st.label ? st.label + ': ' : '') + st.text); });
+      }
+    } else if (kind === 'writing') {
+      var tw = items[0];
+      if (tw.passage) {
+        body.push('<div class="ws-passage">');
+        if (tw.passageTitle) body.push('<p class="ws-sub">' + wsEsc(tw.passageTitle) + '</p>');
+        body.push(wsEsc(tw.passage) + '</div>');
+      }
+      if (tw.prompt) body.push('<p class="ws-prompt">' + wsEsc(tw.prompt) + '</p>');
+      if (Array.isArray(tw.wordBank) && tw.wordBank.length) {
+        body.push('<div class="ws-bank"><p class="ws-sub">Word Bank</p><ul class="ws-chips">');
+        tw.wordBank.forEach(function (w) { body.push('<li>' + wsEsc(w) + '</li>'); });
+        body.push('</ul></div>');
+      }
+      if (Array.isArray(tw.frames) && tw.frames.length) {
+        body.push('<div class="ws-card"><p class="ws-sub">Optional Sentence Frames</p><ul>');
+        tw.frames.forEach(function (f) { body.push('<li>' + wsEsc(f) + '</li>'); });
+        body.push('</ul></div>');
+      }
+      body.push(writeLinesHtml(8));
+      if (Array.isArray(tw.checklist) && tw.checklist.length) {
+        body.push('<p class="ws-sub">Self-Check Rubric</p>' + choicesHtml(tw.checklist));
+      }
+    } else if (kind === 'anchor_chart') {
+      var ac = items[0];
+      (Array.isArray(ac.sections) ? ac.sections : []).forEach(function (sec) {
+        body.push('<div class="ws-card"><p class="ws-sub">' + wsEsc(sec.heading) + '</p>');
+        if (sec.summary) body.push('<p>' + wsEsc(sec.summary) + '</p>');
+        if (Array.isArray(sec.bullets) && sec.bullets.length) {
+          body.push('<ul>');
+          sec.bullets.forEach(function (b) { body.push('<li>' + wsEsc(b) + '</li>'); });
+          body.push('</ul>');
+        }
+        if (sec.example) body.push('<p>Example: ' + wsEsc(sec.example) + '</p>');
+        if (sec.takeaway) body.push('<p>Key takeaway: ' + wsEsc(sec.takeaway) + '</p>');
+        body.push('</div>');
+      });
+      var checks = Array.isArray(ac.selfCheck) ? ac.selfCheck : [];
+      if (checks.length) {
+        body.push('<p class="ws-sub">Quick Self-Check</p><ol class="ws-qs">');
+        checks.forEach(function (q, idx) {
+          body.push('<li class="ws-q"><span>' + wsEsc(q.prompt) + '</span>');
+          if (Array.isArray(q.choices) && q.choices.length) body.push(choicesHtml(q.choices));
+          body.push('</li>');
+          if (q.answer) keyEntries.push('Check ' + (idx + 1) + ': ' + q.answer);
+        });
+        body.push('</ol>');
+      }
+    } else if (kind === 'adventure') {
+      var adv = items[0];
+      (Array.isArray(adv.scenes) ? adv.scenes : []).forEach(function (sc, idx) {
+        body.push('<div class="ws-card"><p class="ws-sub">Scene ' + (idx + 1) + ': ' + wsEsc(sc.title) + '</p>');
+        if (sc.text) body.push('<p>' + wsEsc(sc.text) + '</p>');
+        if (sc.puzzle && sc.puzzle.prompt) {
+          body.push('<p class="ws-prompt">Challenge: ' + wsEsc(sc.puzzle.prompt) + '</p>');
+          if (Array.isArray(sc.puzzle.choices) && sc.puzzle.choices.length) body.push(choicesHtml(sc.puzzle.choices));
+          else body.push(writeLinesHtml(1));
+          if (sc.puzzle.answer) keyEntries.push('Scene ' + (idx + 1) + ' (' + sc.title + '): ' + sc.puzzle.answer);
+        }
+        if (Array.isArray(sc.choices) && sc.choices.length) {
+          body.push(choicesHtml(sc.choices.map(function (c) { return c.label || c.text || ''; }).filter(Boolean)));
+        }
+        body.push('</div>');
+      });
+    }
+
+    if (opts.selfReflection) body.push(wsSelfReflectionHtml(true));
+
+    if (opts.answerKey && keyEntries.length) {
+      body.push('<section class="ws-key"><h2>Teacher Answer Key \u2014 ' + wsEsc(titleText) + '</h2>');
+      body.push('<p class="ws-key-note">For the teacher \u2014 keep apart from the student copy.</p><ul class="ws-key-list">');
+      keyEntries.forEach(function (line) { body.push('<li>' + wsEsc(line) + '</li>'); });
+      body.push('</ul></section>');
+    }
+    body.push('</main>');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<title>' + wsEsc(titleText) + '</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
 
   var lazyScriptPromises = Object.create(null);
@@ -571,15 +993,38 @@
     });
   }
 
-  function buildCompileDocxPayload(res, insp) {
+  function buildCompileDocxOptions(overrides) {
+    var opts = getCompilePrintOpts(overrides);
+    return {
+      zip: window.AlloPacketZip,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
+      selfReflection: opts.selfReflection
+    };
+  }
+
+  function buildCompileDocxPayload(res, insp, overrides) {
     if (!res || !insp || !insp.ok || !Array.isArray(insp.items) || !insp.items.length) return null;
-    var keyBox = $('f-paper-comp-key');
-    var answerKeyOn = !keyBox || !!keyBox.checked;
+    var opts = getCompilePrintOpts(overrides);
+    var answerKeyOn = opts.answerKey;
     var titleText = state.title || insp.title || 'Offline Activity';
     var kind = res.kind;
     var items = insp.items;
     var sections = [];
     var keyEntries = [];
+
+    if (opts.bilingualPacks.length) {
+      sections.push({
+        heading: 'Home-Language Directions',
+        type: 'boxes',
+        columns: 1,
+        items: opts.bilingualPacks.map(function (p) {
+          return { title: p.directionsHeading, detail: p.directionsText };
+        }),
+      });
+    }
 
     if (kind === 'quiz') {
       sections.push({
@@ -753,14 +1198,45 @@
       }
     }
 
+    if (opts.selfReflection) {
+      sections.push({
+        heading: 'How did this feel?',
+        type: 'boxes',
+        columns: 1,
+        items: [{
+          title: '\u2610 Felt confident    \u2610 Needed a little help    \u2610 Want more practice',
+          detail: 'One thing I noticed or want to ask:',
+          writeLines: 1,
+        }],
+      });
+    }
+
     return {
       title: titleText,
       subtitle: KIND_LABELS[kind] || kind || '',
       kind: kind || 'compiled',
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
       sections: sections,
       answerKey: keyEntries.length ? [{ heading: 'Answers', lines: keyEntries }] : [],
       answerKeyOn: answerKeyOn,
+      selfReflection: opts.selfReflection,
     };
+  }
+
+  function downloadCompileWorksheetHtml() {
+    if (!builtResult) buildPacket();
+    var html = buildPrintableCompileHtml(builtResult, lastInspected);
+    if (!html) {
+      announce('Compile an activity first to download a printable worksheet.');
+      return false;
+    }
+    var fname = fileStem(state.title, '') + '-worksheet.html';
+    triggerDownload(fname, html, 'text/html;charset=utf-8');
+    announce('Downloaded ' + fname + '.');
+    return true;
   }
 
   function downloadCompileDocx() {
@@ -778,7 +1254,8 @@
         announce('Could not load the Word handout builder. Load the page again.');
         return false;
       }
-      var res = docxLib.buildGeneralHandoutDocx(payload, { zip: window.AlloPacketZip });
+      var docxOpts = buildCompileDocxOptions();
+      var res = docxLib.buildGeneralHandoutDocx(payload, docxOpts);
       if (docxLib.downloadDocx(res, window, document)) {
         announce('Downloaded ' + res.filename + '.');
         return true;
@@ -793,6 +1270,64 @@
       return ok;
     });
   }
+
+  function downloadCompileClassroomBundle() {
+    if (!builtResult || builtAllowReadAloud !== Boolean(state.allowReadAloudInCheck)) buildPacket();
+    if (!builtResult || !builtResult.html || !lastInspected || !lastInspected.ok) {
+      announce('Compile an activity first to download a classroom bundle.');
+      return Promise.resolve(false);
+    }
+    if (!zipLib || typeof zipLib.create !== 'function') {
+      announce('The zip helper did not load. Load the page again.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-bundle');
+    if (btn) btn.disabled = true;
+    announce('Preparing classroom bundle (.zip)...');
+    var finishBundle = function (docxEntry) {
+      try {
+        var zip = zipLib.create();
+        var enc = new TextEncoder();
+        var studentHtml = buildPrintableCompileHtml(builtResult, lastInspected, { answerKey: false });
+        var teacherHtml = buildPrintableCompileHtml(builtResult, lastInspected, { answerKey: true });
+        zip.add('01-Interactive-Packet.html', enc.encode(builtResult.html));
+        zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
+        zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
+        if (docxEntry && docxEntry.bytes) {
+          zip.add(docxEntry.name, docxEntry.bytes);
+        }
+        var parts = zip.finish();
+        var zname = fileStem(state.title, '') + '-classroom-bundle.zip';
+        triggerDownload(zname, new Blob(parts, { type: 'application/zip' }), 'application/zip');
+        announce('Downloaded ' + zname + '.');
+        return true;
+      } catch (_) {
+        announce('Could not create the classroom bundle.');
+        return false;
+      }
+    };
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib) return finishBundle(null);
+      var payload = buildCompileDocxPayload(builtResult, lastInspected);
+      var docxOpts = Object.assign(buildCompileDocxOptions(), { filename: '04-Worksheet-Editable.docx' });
+      var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
+      return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+    }, function () {
+      return finishBundle(null);
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
+  }
+
+  window.AlloCompilePrint = {
+    getPrintOpts: getCompilePrintOpts,
+    buildPrintableHtml: function (overrides) { return buildPrintableCompileHtml(builtResult, lastInspected, overrides); },
+    buildDocxPayload: function (overrides) { return buildCompileDocxPayload(builtResult, lastInspected, overrides); },
+    buildDocxOptions: buildCompileDocxOptions,
+    downloadWorksheetHtml: downloadCompileWorksheetHtml,
+    downloadClassroomBundle: downloadCompileClassroomBundle
+  };
 
   function buildPacket() {
     var prob = $('build-problem');
@@ -810,6 +1345,37 @@
       var mins = Number(state.timeMin);
       var teacherCode = String(($('f-teacher-code') && $('f-teacher-code').value) || '').trim();
       var singleName = batchNames.length === 1 ? batchNames[0] : '';
+      var allowCheckReadAloud = Boolean(state.allowReadAloudInCheck);
+      var effectiveChoiceBuilder = choiceBuilder && typeof choiceBuilder.buildChoicePacket === 'function'
+        ? Object.assign({}, choiceBuilder, {
+          buildChoicePacket: function (cfg) {
+            return choiceBuilder.buildChoicePacket(Object.assign({}, cfg, {
+              allowReadAloudInCheck: allowCheckReadAloud,
+            }));
+          },
+        })
+        : choiceBuilder;
+      var effectiveLoader = loader && typeof loader.buildHtml === 'function'
+        ? Object.assign({}, loader, {
+          buildHtml: function (lesson, buildOpts) {
+            if (lesson && lesson.mode === 'probe') {
+              var nextLesson = Object.assign({}, lesson);
+              var nextCheck = Object.assign({}, lesson.check || {});
+              var nextOpts = Object.assign({}, buildOpts || {});
+              if (allowCheckReadAloud) {
+                nextCheck.readAloudAccommodation = true;
+                nextOpts.readAloud = true;
+              } else {
+                delete nextCheck.readAloudAccommodation;
+                nextOpts.readAloud = false;
+              }
+              nextLesson.check = nextCheck;
+              return loader.buildHtml(nextLesson, nextOpts);
+            }
+            return loader.buildHtml(lesson, buildOpts);
+          },
+        })
+        : loader;
       builtResult = compiler.compileActivityPacket({
         artifact: state.jsonText,
         kind: state.kindOverride !== 'auto' ? state.kindOverride : undefined,
@@ -818,17 +1384,19 @@
         form: state.form || 'Form A',
         timeLimitS: state.mode === 'probe' && mins > 0 ? Math.round(mins * 60) : null,
         teacherCode: state.mode === 'probe' && teacherCode ? teacherCode : undefined,
+        allowReadAloudInCheck: allowCheckReadAloud,
         homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
         bilingualGlossary: Object.keys(gloss).length ? gloss : undefined,
         stationMode: !!state.stationMode,
         qrPublicKey: String(state.qrPublicKey || '').trim() || undefined,
         learner: singleName || undefined,
-        loader: loader,
-        choiceBuilder: choiceBuilder,
+        loader: effectiveLoader,
+        choiceBuilder: effectiveChoiceBuilder,
         choiceAdapters: choiceAdapters,
         qrCrypto: qrCrypto,
         stationBilingual: bilingual,
       });
+      builtAllowReadAloud = allowCheckReadAloud;
 
       if (making) making.hidden = true;
       var report = verify && typeof verify.verifyPacket === 'function' ? verify.verifyPacket(builtResult.html) : null;
@@ -878,11 +1446,16 @@
     var rows = [
       ['Compiled activity', KIND_LABELS[builtResult.kind] || builtResult.kind],
       ['Mode', builtResult.mode === 'probe' ? 'Check (scrambled answers, one try)' : 'Practice / exploration'],
+    ];
+    if (builtResult.mode === 'probe') {
+      rows.push(['Read aloud (Check)', state.allowReadAloudInCheck ? 'Allowed (accommodation recorded in results)' : 'Off']);
+    }
+    rows.push(
       ['Items / parts', String(builtResult.unitCount)],
       ['Sanitizer strip summary', sr.promptFieldsStripped.length + ' prompt/model fields, ' + sr.urlsStripped + ' web addresses, ' + sr.externalImagesConverted + ' external images converted'],
       ['Languages', state.homeLanguages.length ? 'English + ' + state.homeLanguages.join(', ').toUpperCase() : 'English'],
-      ['Station Mode & Sealed QR', (state.stationMode ? 'Station Mode on' : 'Standard') + (String(state.qrPublicKey || '').trim() ? ' + Sealed QR enabled' : '')],
-    ];
+      ['Station Mode & Sealed QR', (state.stationMode ? 'Station Mode on' : 'Standard') + (String(state.qrPublicKey || '').trim() ? ' + Sealed QR enabled' : '')]
+    );
     rows.forEach(function (pair) {
       dl.appendChild(el('dt', '', pair[0]));
       dl.appendChild(el('dd', '', pair[1]));
@@ -1054,6 +1627,8 @@
     }
     reopenPending = null;
     if (link) link.hidden = true;
+    var reopenParts = verifyCore && typeof verifyCore.readParts === 'function' ? verifyCore.readParts(text) : null;
+    var reopenReadAloud = !!(reopenParts && reopenParts.manifest && reopenParts.manifest.check && reopenParts.manifest.check.readAloudAccommodation === true);
     state = {
       sampleId: '',
       jsonText: res.artifact ? JSON.stringify(res.artifact, null, 2) : '',
@@ -1062,10 +1637,14 @@
       mode: res.mode,
       form: res.form || 'Form A',
       timeMin: res.timeLimitS ? String(Math.round(res.timeLimitS / 60)) : '',
+      allowReadAloudInCheck: reopenReadAloud,
       homeLanguages: res.homeLanguages || [],
       glossaryText: formatGlossaryText(res.bilingualGlossary),
       stationMode: !!res.stationMode,
       qrPublicKey: res.qrPublicKey || '',
+      wsFont: state ? wsNormalizeFontFamily(state.wsFont) : 'arial',
+      wsPageSize: state ? wsNormalizePageSize(state.wsPageSize) : 'letter',
+      wsReflection: state ? !!state.wsReflection : false,
     };
     if ($('f-batch-names')) $('f-batch-names').value = res.learner || '';
     batchNames = parseBatchNames(res.learner || '');
@@ -1138,6 +1717,8 @@
     }
 
     state = recall();
+    syncPrintOptionControls();
+    drawBilingualPills();
     if ($('loading')) $('loading').hidden = true;
     if ($('reopen')) $('reopen').hidden = false;
 
@@ -1193,6 +1774,11 @@
     });
     if ($('f-form')) $('f-form').addEventListener('input', function () { state.form = $('f-form').value.trim().slice(0, 40) || 'Form A'; remember(); });
     if ($('f-time-min')) $('f-time-min').addEventListener('input', function () { state.timeMin = $('f-time-min').value; remember(); });
+    if ($('f-check-read-aloud')) $('f-check-read-aloud').addEventListener('change', function () {
+      state.allowReadAloudInCheck = !!$('f-check-read-aloud').checked;
+      remember();
+      if (currentStep === 3 && builtResult) buildPacket();
+    });
     if ($('f-glossary')) $('f-glossary').addEventListener('input', function () { state.glossaryText = $('f-glossary').value; remember(); });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; remember(); updateSupportsNow(); });
     if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.trim(); remember(); updateSupportsNow(); });
@@ -1228,6 +1814,16 @@
         if (builtResult && lastInspected) drawPaperSheet(builtResult, lastInspected);
       });
     }
+    var onPrintOptChange = function () {
+      if ($('f-ws-font')) state.wsFont = wsNormalizeFontFamily($('f-ws-font').value);
+      if ($('f-ws-page-size')) state.wsPageSize = wsNormalizePageSize($('f-ws-page-size').value);
+      if ($('f-ws-reflection')) state.wsReflection = !!$('f-ws-reflection').checked;
+      remember();
+      if (builtResult && lastInspected) drawPaperSheet(builtResult, lastInspected);
+    };
+    if ($('f-ws-font')) $('f-ws-font').addEventListener('change', onPrintOptChange);
+    if ($('f-ws-page-size')) $('f-ws-page-size').addEventListener('change', onPrintOptChange);
+    if ($('f-ws-reflection')) $('f-ws-reflection').addEventListener('change', onPrintOptChange);
     var paperBtn = $('print-paper-comp');
     if (paperBtn) {
       paperBtn.addEventListener('click', function () {
@@ -1240,9 +1836,17 @@
         try { window.print(); } catch (_) {}
       });
     }
+    var wsBtn = $('download-worksheet');
+    if (wsBtn) {
+      wsBtn.addEventListener('click', function () { downloadCompileWorksheetHtml(); });
+    }
     var docxBtn = $('download-docx');
     if (docxBtn) {
       docxBtn.addEventListener('click', function () { downloadCompileDocx(); });
+    }
+    var bundleBtn = $('download-bundle');
+    if (bundleBtn) {
+      bundleBtn.addEventListener('click', function () { downloadCompileClassroomBundle(); });
     }
 
     if ($('f-batch-names')) {
@@ -1300,6 +1904,9 @@
       if (ho && typeof ho.clearSavedQrPublicKey === 'function') ho.clearSavedQrPublicKey();
       stopPreview();
       state = defaultState();
+      syncPrintOptionControls();
+      drawBilingualPills();
+      syncModeUi();
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
       if ($('f-batch-names')) $('f-batch-names').value = '';
       batchNames = [];
@@ -1310,6 +1917,7 @@
 
     window.addEventListener('pagehide', stopPreview);
     goStep(1, false);
+    syncModeUi();
     checkHandoffDraft();
   }
 

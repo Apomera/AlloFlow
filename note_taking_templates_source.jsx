@@ -30,6 +30,23 @@ function _ntAiUsable(kind, fn) {
 }
 const _ntSanitizeUntrusted = (val) => String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
 const _ntFenceUntrusted = (tag, val) => '<UNTRUSTED_' + tag + '>\n' + _ntSanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
+function _ensureNoteTakingA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-notetaking-a11y-css')) return;
+  const st = document.createElement('style');
+  st.id = 'allo-notetaking-a11y-css';
+  const scopes = ['[data-note-taking-dialog="true"]', '[data-help-key="cornell_notes_panel"]', '[data-help-key="lab_report_panel"]', '[data-help-key="reading_response_panel"]', '[data-help-key="double_entry_panel"]'];
+  const controls = ['button', 'a', 'input', 'select', 'textarea', 'summary'];
+  const touchSel = scopes.flatMap((s) => controls.map((c) => s + ' ' + c)).join(',');
+  const focusSel = scopes.flatMap((s) => controls.map((c) => s + ' ' + c + ':focus-visible')).join(',');
+  const motionSel = scopes.flatMap((s) => [s, s + ' *', s + ' *::before', s + ' *::after']).join(',');
+  st.textContent =
+    touchSel + '{touch-action:manipulation;}' +
+    focusSel + '{outline:2px solid #4f46e5;outline-offset:2px;}' +
+    '@media (forced-colors: active){' + focusSel + '{outline:2px solid Highlight;outline-offset:2px;}}' +
+    '@media (prefers-reduced-motion: reduce){' + motionSel + '{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+  document.head.appendChild(st);
+}
 const _genId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const _ntWrapT = (rawT) => (k, fb, params) => {
   const p = (fb && typeof fb === 'object') ? fb : params;
@@ -455,7 +472,7 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
   const inputText = props.inputText || '';
   const mounted = React.useRef(true), current = React.useRef(null), feedbackRequest = React.useRef(0);
   current.current = { id:generatedContent?.id, draft:_notesDraftFingerprint(templateType, generatedContent?.data || {}), allowed:!!callGemini, sourceScope:_notesSourceScope(inputText) };
-  React.useEffect(() => { mounted.current=true; return () => { mounted.current=false; feedbackRequest.current++; }; }, []);
+  React.useEffect(() => { _ensureNoteTakingA11yCss(); mounted.current=true; return () => { mounted.current=false; feedbackRequest.current++; }; }, []);
   React.useEffect(() => { feedbackRequest.current++; setIsLoading(false); setXpEarned(0); }, [generatedContent?.id, props.activeProfileId, props.previewMode, !!callGemini]);
   const t = _ntWrapT(props.t);
 
@@ -675,6 +692,7 @@ const _NoteListenButton = ({ getText, t, resourceId, kind }) => { if (typeof t =
       setSpeaking(true);
       Promise.resolve(player.speak(spoken)).then(res => { if (res === null && ourId === null) finished(); }, finished);
     } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+      if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) return;
       setSpeaking(true);
       window.speechSynthesis.cancel();
       const u = new window.SpeechSynthesisUtterance(spoken);
@@ -1976,10 +1994,11 @@ function _useNoteDialogFocus(isOpen, dialogRef, onClose) {
         }
         return true;
       });
+    _ensureNoteTakingA11yCss();
     (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
       if (event.defaultPrevented) return;
-      if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
+      if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!isTopTrap()) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current(); return; }
       if (event.key !== 'Tab') return;
@@ -2011,7 +2030,7 @@ const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => { if
   return (
     <div className="fixed inset-0 z-[270] flex items-center justify-center p-4" role="presentation">
       <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div ref={dialogRef} tabIndex={-1} className="allo-docsuite relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="note-insights-modal-title" aria-describedby="note-insights-modal-subtitle">
+      <div ref={dialogRef} tabIndex={-1} data-note-taking-dialog="true" className="allo-docsuite relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="note-insights-modal-title" aria-describedby="note-insights-modal-subtitle">
         <div className="flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-violet-50">
           <div>
             <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">{_alloW2T("note_taking.ui.note_taking_insights", "Note-Taking Insights")}</div>
@@ -2176,6 +2195,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
         return;
       }
       try { popup.opener = null; } catch (_) {}
+      try { popup.opener = null; } catch (_) {}
       popup.document.open();
       popup.document.write(html);
       popup.document.close();
@@ -2206,7 +2226,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
         onClick={onClose}
         aria-hidden="true"
       />
-      <div ref={notebookDialogRef} tabIndex={-1} className="allo-docsuite nt-notebook-print relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="notebook-dialog-title" aria-describedby="notebook-dialog-description" inert={insightsOpen ? true : undefined} aria-hidden={insightsOpen ? 'true' : undefined}>
+      <div ref={notebookDialogRef} tabIndex={-1} data-note-taking-dialog="true" className="allo-docsuite nt-notebook-print relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="notebook-dialog-title" aria-describedby="notebook-dialog-description" inert={insightsOpen ? true : undefined} aria-hidden={insightsOpen ? 'true' : undefined}>
         <div className="flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-50 via-sky-50 to-violet-50">
           <div>
             <div className="text-xs font-bold text-indigo-700 uppercase tracking-wider">{_alloW2T("note_taking.ui.my_notebook", "My Notebook")}</div>

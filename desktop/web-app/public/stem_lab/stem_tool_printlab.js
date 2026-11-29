@@ -1687,6 +1687,43 @@
       __alloPLCtx = ctx;
       var React = ctx.React, h = React.createElement;
       var isContrast = !!ctx.isContrast;
+      function speakPrintLabText(text) {
+        var clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.printlab.audio_muted', 'Audio is muted in top bar'), 'info');
+            return;
+          }
+        } catch (e) {}
+        if (typeof ctx.handleSpeak === 'function') {
+          try { ctx.handleSpeak(clean); return; } catch (e) {}
+        }
+        try {
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            window.AlloSpeechPlayer.speak(clean);
+            return;
+          }
+        } catch (e) {}
+        try {
+          if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+          }
+        } catch (e) {}
+      }
+      function copyPrintLabText(text, onDone) {
+        Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text))
+          .then(function () {
+            if (typeof onDone === 'function') onDone(true);
+            if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.printlab.summary_copied', 'Print handoff summary copied to clipboard'), 'success');
+          })
+          .catch(function () {
+            if (typeof onDone === 'function') onDone(false);
+            if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.printlab.copy_failed', 'Copy failed — use Download review handoff'), 'warning');
+          });
+      }
       var _plPlainObj = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
       var _plStr = function (v, fb) { return typeof v === 'string' ? v : (fb || ''); };
       var stored = (ctx.toolData && _plPlainObj(ctx.toolData.printLab)) ? ctx.toolData.printLab : {};
@@ -3492,6 +3529,21 @@
             sourceContext && sourceContext.sourceTool==='geometryWorld' && h('p',{className:'text-xs leading-5 text-slate-200'},'Unzip the package and open model.stl in your slicer. For staff review, share model.stl and review.alloflow-print.json from that same folder. The ZIP also includes the block source.'),
             h('button', { type: 'button', disabled: !title.trim() || needsPreflight, 'aria-disabled':downloadBusy?'true':undefined, 'aria-describedby':needsPreflight?'print-lab-download-prerequisite':!title.trim()?'print-lab-title-prerequisite':undefined,'data-print-download':'handoff', onClick: downloadHandoff, className: 'min-h-[44px] w-full rounded-xl bg-cyan-700 px-4 text-sm font-black text-white disabled:opacity-50'+(downloadBusy?' opacity-60':'') }, downloadBusy && downloadFeedback.kind==='handoff'?'Preparing review handoff…':'Download review handoff'),
             h('button', { type: 'button', disabled: needsPreflight, 'aria-disabled':downloadBusy?'true':undefined,'aria-describedby':needsPreflight?'print-lab-download-prerequisite':undefined,'data-print-download':'stl', onClick: exportStl, className: 'min-h-[44px] w-full rounded-xl border border-cyan-400 px-4 text-sm font-black text-cyan-100 disabled:opacity-50'+(downloadBusy?' opacity-60':'') }, downloadBusy && downloadFeedback.kind==='stl'?'Preparing STL…':'Optional STL export'),
+            h('button', { type: 'button', onClick: function () {
+              var summaryLines = [
+                'Print Lab — Handoff Summary',
+                'Model title: ' + (title.trim() || 'Untitled model'),
+                'Format: ' + format + ' | Scale: ' + unitMm + ' mm per unit',
+                'Material study: ' + chosenMaterial.name + ' | Nozzle: ' + profile.nozzleMm + ' mm',
+                'Preflight: ' + (report ? report.status : 'Not run'),
+                'AI participation: ' + aiUse + (aiUse !== 'NONE' && aiDisclosure.trim() ? (' — ' + aiDisclosure.trim()) : '')
+              ];
+              if (description.trim()) summaryLines.push('Purpose: ' + description.trim());
+              if (studentNote.trim()) summaryLines.push('Design note: ' + studentNote.trim());
+              copyPrintLabText(summaryLines.join('\n'), function (ok) {
+                if (typeof announce === 'function') announce(ok ? 'Print handoff summary copied to clipboard.' : 'Could not copy handoff summary.');
+              });
+            }, className: 'min-h-[44px] w-full rounded-xl border border-slate-500 px-4 text-sm font-bold text-slate-100' }, __alloT('stem.printlab.copy_handoff_summary', '📋 Copy handoff summary')),
             h('div', { 'data-print-download-feedback': true, 'data-print-download-state': downloadFeedback ? downloadFeedback.status : 'idle', className: downloadFeedback ? 'rounded-xl border border-slate-500 bg-slate-950 p-3' : undefined },
               h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'text-sm leading-6 text-white' }, downloadFeedback ? downloadFeedback.message : ''),
               downloadBusy && h('button', { type: 'button', onClick: cancelDownload, className: 'mt-2 min-h-[44px] rounded-lg border border-slate-400 px-3 text-sm font-bold text-white' }, 'Cancel preparation')),
@@ -3620,7 +3672,15 @@
               h('span', {
                 className: 'rounded-full px-2.5 py-1 text-[0.6875rem] font-black uppercase tracking-wider',
                 style: preflightBadgeStyle
-              }, 'Preflight: ' + preflightStatus)
+              }, 'Preflight: ' + preflightStatus),
+              h('button', {
+                type: 'button',
+                onClick: function () {
+                  speakPrintLabText('Print Lab, step ' + (activeStepIdx + 1) + ' of 4: ' + activeTab + '. Format ' + format + ', printer bed ' + bedW + ' by ' + bedD + ' by ' + bedH + ' millimeters, material ' + chosenMaterial.name + ', preflight status ' + preflightStatus + '.');
+                },
+                className: 'rounded-full px-2.5 py-1 text-[0.6875rem] font-bold',
+                style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.72)', color: isContrast ? '#ffff00' : '#bae6fd', border: isContrast ? '1px solid #ffff00' : '1px solid rgba(56,189,248,0.45)', cursor: 'pointer' }
+              }, __alloT('stem.printlab.listen_status', '🔊 Listen'))
             )
           )
         ),

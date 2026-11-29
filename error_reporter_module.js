@@ -51,20 +51,12 @@ function _alloS2T(key, fallback, params) {
     return;
   }
 
-  // ── Google Form configuration (extracted from FB_PUBLIC_LOAD_DATA_) ──
-  var FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSd9dJexeOjd6fvFio9V0Jd45FDpuL7cSQNnm-BLmqyTwrPrhg/viewform?usp=pp_url';
-  var ENTRY_TYPE   = '640908447';   // Type of Issue (Bug Report / Feature Request / Other)
-  var ENTRY_WHAT   = '234547532';   // What happened? (the error log)
-  var ENTRY_STEPS  = '1969020676';  // Steps to Reproduce / What were you doing?
-  var ENTRY_BROWSER = '937961519';  // Browser & Device
+  // 2026-11-27 (Item 3.4): Google Form fallback removed. Written adult feedback routes to packets-feedback.html.
+  var FEEDBACK_PAGE_URL = 'packets-feedback.html#from-app';
 
-  // Primary submit path: the community Cloudflare Worker → PRIVATE KV. Bug reports carry error
-  // logs + free text that can include FERPA-sensitive data, so they go to private KV, NOT the
-  // public repo. If the worker is unreachable, offer the separate Google Form
-  // (private responses Sheet) and make clear that it still requires submission.
+  // Primary submit path: the community Cloudflare Worker -> PRIVATE KV (14-day retention, choices-only v2 schema).
   var SUBMIT_URL = 'https://alloflow-catalog-submit.aaron-pomeranz.workers.dev/submitBug';
   var SUBMIT_TIMEOUT_MS = 20000;
-  var DESCRIPTION_MAX_LENGTH = 2000;
   var MAX_DIAGNOSTIC_TEXT_CHARS = 64 * 1024;
   var OMITTED_DIAGNOSTIC_TEXT = '[Diagnostic text omitted because it exceeds the supported size limit.]';
 
@@ -75,8 +67,8 @@ function _alloS2T(key, fallback, params) {
     var blocked = { valid: false, enabled: false, endpoint: '', allowGoogleFormFallback: false, signature: 'invalid' };
     try {
       if (!Object.prototype.hasOwnProperty.call(window, 'ALLOFLOW_SUPPORT_REPORTING_POLICY')) {
-        return { valid: true, enabled: true, endpoint: SUBMIT_URL, allowGoogleFormFallback: true,
-          signature: JSON.stringify([true, SUBMIT_URL, true]) };
+        return { valid: true, enabled: true, endpoint: SUBMIT_URL, allowGoogleFormFallback: false,
+          signature: JSON.stringify([true, SUBMIT_URL, false]) };
       }
       var value = window.ALLOFLOW_SUPPORT_REPORTING_POLICY;
       if (!value || typeof value !== 'object' || Array.isArray(value)) return blocked;
@@ -102,9 +94,8 @@ function _alloS2T(key, fallback, params) {
       if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash
           || endpoint.trim() !== endpoint || /[?#]/.test(endpoint)) return blocked;
       endpoint = parsed.href;
-      var allowForm = data.enabled && data.allowGoogleFormFallback === true;
-      return { valid: true, enabled: data.enabled, endpoint: endpoint, allowGoogleFormFallback: allowForm,
-        signature: JSON.stringify([data.enabled, endpoint, allowForm]) };
+      return { valid: true, enabled: data.enabled, endpoint: endpoint, allowGoogleFormFallback: false,
+        signature: JSON.stringify([data.enabled, endpoint, false]) };
     } catch (_) { return blocked; }
   }
 
@@ -785,72 +776,103 @@ function _alloS2T(key, fallback, params) {
     }
     return false;
   }
+  // 2026-11-27 (Item 3.4): choices-only / zero-typed-text problem reporter helpers.
   var REPORT_CATEGORIES = [
-    ['', 'Choose one (optional)'],
     ['click', 'A button or control did not work'],
     ['blank', 'The page went blank, froze or would not load'],
     ['audio', 'Read-aloud or audio did not work'],
     ['looks', 'Something looks wrong or is confusing'],
     ['other', 'Something else']
   ];
-  function categoryLabel() {
-    for (var i = 1; i < REPORT_CATEGORIES.length; i++) if (REPORT_CATEGORIES[i][0] === reportCategory) return REPORT_CATEGORIES[i][1];
-    return '';
-  }
-
-  function ensureReportDraft() {
-    if (reportDraft && reportDraftFullLog && !fullLogRequested()) {
-      reportDraft = null;
-      reportDraftFullLog = false;
-      reviewedSignature = '';
-    }
-    if (!reportDraft) reportDraft = buildCapturedReportPayload();
-    return reportDraft;
-  }
-  function resetReportDraft() {
-    reportDraft = buildCapturedReportPayload();
-    reviewedSignature = '';
-    if (panel) OUTGOING_FIELDS.forEach(function (spec) {
-      var field = panel.querySelector('#' + spec[0]);
-      if (field) field.value = reportDraft[spec[1]];
-    });
-  }
-
-  var OUTGOING_FIELDS = [
-    ['aer-report-what', 'whatHappened', 'Diagnostics to include', 8000, 8],
-    ['aer-report-steps', 'stepsRepro', 'Context and steps to include', 4000, 3],
-    ['aer-report-browser', 'browserDevice', 'Browser and device details', 500, 2],
-    ['aer-report-url', 'url', 'Page URL to include', 500, 2]
+  var REPORT_AREAS = [
+    ['reading', 'Reading / adapted text'],
+    ['word_sounds', 'Word Sounds / Packets'],
+    ['math_stem', 'Math / STEM tools'],
+    ['aac_symbols', 'Symbol Studio / AAC'],
+    ['clinical', 'Report Writer / BehaviorLens'],
+    ['settings_audio', 'Settings / voice / audio'],
+    ['other', 'Other tool or screen']
   ];
-  function captureOutgoingDraft() {
-    if (!panel || submission.status === 'sending' || submission.status === 'saved') return false;
-    var draft = ensureReportDraft();
-    var sanitized = false;
-    OUTGOING_FIELDS.forEach(function (spec) {
-      var field = panel.querySelector('#' + spec[0]);
-      if (!field) return;
-      var clean = redactOutgoing(field.value).slice(0, spec[3]);
-      if (draft[spec[1]] !== clean) {
-        draft[spec[1]] = clean;
-        reviewedSignature = '';
-      }
-      if (field.value !== clean) { field.value = clean; reviewedSignature = ''; sanitized = true; }
+  var reportArea = 'other';
+
+  function canReport() {
+    if (quietStudentView()) return false;
+    if (document.body && document.body.classList.contains('alloflow-launchpad-active')) return false;
+    try {
+      var role = String(window.__alloActiveRole || window.__alloPendingCoachPosture || '').toLowerCase();
+      if (role === 'student' || role === 'independent') return false;
+    } catch (_) {}
+    if (reporterPosture() !== 'educator') return false;
+    return true;
+  }
+
+  function browserFamilyOf() {
+    try {
+      var ua = String((navigator && navigator.userAgent) || '');
+      if (/\bEdg\//i.test(ua)) return 'edge';
+      if (/\bFirefox\//i.test(ua)) return 'firefox';
+      if (/\bChrome\//i.test(ua) && !/\bEdg\//i.test(ua)) return 'chrome';
+      if (/\bSafari\//i.test(ua) && !/\bChrome\//i.test(ua)) return 'safari';
+    } catch (_) {}
+    return 'other';
+  }
+  function deviceKindOf() {
+    try {
+      var ua = String((navigator && navigator.userAgent) || '');
+      var touch = Number(navigator && navigator.maxTouchPoints) || 0;
+      if (/iPad|Tablet/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1)) return 'tablet';
+      if (/Mobi|Android.*Mobile|iPhone/i.test(ua)) return 'phone';
+      if (/Windows|Macintosh|Linux|CrOS/i.test(ua)) return 'computer';
+    } catch (_) {}
+    return 'unknown';
+  }
+  function safeUrlPathOnly() {
+    try {
+      var u = new URL(window.location.href);
+      if (u.protocol === 'blob:') u = new URL(u.pathname);
+      var p = String(u.pathname || '/').replace(/[^a-z0-9_./-]/gi, '').slice(0, 120);
+      return p.charAt(0) === '/' ? p : '/' + p;
+    } catch (_) { return '/'; }
+  }
+  function buildErrorCodes() {
+    var codes = [];
+    var push = function (c) {
+      var clean = String(c || '').replace(/[^a-z0-9_.:-]/gi, '').slice(0, 48);
+      if (clean && codes.indexOf(clean) < 0 && codes.length < 10) codes.push(clean);
+    };
+    buffer.forEach(function (e) {
+      if (!e || e.load !== LOAD_ID) return;
+      if (e.api && e.api.kind) push('api:' + e.api.kind + (e.api.httpStatus ? ':' + e.api.httpStatus : ''));
+      else if (e.source === 'module-loader') push('cdn:module_fail');
+      else if (e.level === 'error') push('js:' + String(e.source || 'error').replace(/[^a-z0-9_-]/gi, '').slice(0, 24));
     });
-    return sanitized;
+    return codes;
+  }
+  var reportDraftSnapshot = null;
+  function ensureDraftSnapshot() {
+    if (!reportDraftSnapshot) {
+      reportDraftSnapshot = {
+        error_count: Math.min(500, buffer.filter(countsTowardBadge).length),
+        error_codes: buildErrorCodes(),
+      };
+    }
+    return reportDraftSnapshot;
   }
   function buildReportPayload() {
-    captureDescriptionDraft();
-    captureOutgoingDraft();
-    var draft = ensureReportDraft();
-    var description = redactOutgoing(descriptionDraft.trim()).slice(0, DESCRIPTION_MAX_LENGTH);
-    var chosen = categoryLabel();
-    var told = (chosen ? 'Problem: ' + chosen + '\n' : '') + description;
+    var cat = REPORT_CATEGORIES.some(function (c) { return c[0] === reportCategory; }) ? reportCategory : 'other';
+    var area = REPORT_AREAS.some(function (a) { return a[0] === reportArea; }) ? reportArea : 'other';
+    var buildTag = String((window.__alloBuildStamp && window.__alloBuildStamp.hash) || APP_BUILD_TAG || 'web').replace(/[^a-z0-9._-]/gi, '').slice(0, 32) || 'web';
+    var snap = ensureDraftSnapshot();
     return {
-      typeOfIssue: 'Bug Report',
-      whatHappened: redactOutgoing((told ? '== What happened? ==\n' + told + '\n\n' : '') + draft.whatHappened).slice(0, 16000),
-      stepsRepro: redactOutgoing(draft.stepsRepro).slice(0, 4000),
-      browserDevice: redactSecrets(draft.browserDevice).slice(0, 500),
-      url: redactOutgoing(draft.url).slice(0, 500)
+      schema: 'bug_report_v2',
+      category: cat,
+      area: area,
+      build: buildTag,
+      browser_family: browserFamilyOf(),
+      device_kind: deviceKindOf(),
+      url_path: safeUrlPathOnly(),
+      error_count: snap.error_count,
+      error_codes: snap.error_codes.slice(),
     };
   }
   function payloadSignature(policy) {
@@ -864,49 +886,20 @@ function _alloS2T(key, fallback, params) {
     if (checkbox) checkbox.checked = !!confirmed;
     var send = panel.querySelector('#aer-send');
     if (send) send.disabled = submission.status === 'sending' || submission.status === 'saved' || !confirmed;
-    // The footer is not re-rendered on a checkbox change, so the hint toggles here.
     var hint = panel.querySelector('#aer-send-hint');
     var needsConfirm = needsReviewConfirmation(policy, confirmed);
     if (hint) hint.hidden = !needsConfirm;
     if (send) { if (needsConfirm) send.setAttribute('aria-describedby', 'aer-send-hint'); else send.removeAttribute('aria-describedby'); }
   }
-  // Send is greyed out until the review box is checked; without saying so, the
-  // button looked broken (reported 2026-10-28).
   function needsReviewConfirmation(policy, confirmed) {
     return policy.enabled && !confirmed && submission.status !== 'sending' && submission.status !== 'saved';
   }
-  function sanitizeReviewDraft() {
-    var changed = captureDescriptionDraft();
-    if (captureOutgoingDraft()) changed = true;
-    var cleanedDescription = redactOutgoing(descriptionDraft);
-    if (cleanedDescription !== descriptionDraft) { descriptionDraft = cleanedDescription; changed = true; }
-    var draft = ensureReportDraft();
-    OUTGOING_FIELDS.forEach(function (spec) {
-      var cleaned = redactOutgoing(draft[spec[1]]).slice(0, spec[3]);
-      if (cleaned !== draft[spec[1]]) { draft[spec[1]] = cleaned; changed = true; }
-      var field = panel && panel.querySelector('#' + spec[0]);
-      if (field && field.value !== cleaned) field.value = cleaned;
-    });
-    var description = panel && panel.querySelector('#aer-description');
-    if (description && description.value !== descriptionDraft) description.value = descriptionDraft;
-    if (changed) {
-      reviewedSignature = '';
-      reviewNotice = 'Credentials or personal details were removed. Review the updated fields and confirm again before sending.';
-    }
-    return changed;
-  }
-
-  function buildPrefilledFormUrl() {
-    var policy = getSupportReportingPolicy();
-    if (!policy.enabled || !policy.allowGoogleFormFallback || !reviewedSignature
-        || reviewedSignature !== payloadSignature(policy)) return '';
-    var p = buildReportPayload();
-    return FORM_BASE +
-      '&entry.' + ENTRY_TYPE    + '=' + encodeURIComponent(p.typeOfIssue) +
-      '&entry.' + ENTRY_WHAT    + '=' + encodeURIComponent(p.whatHappened) +
-      '&entry.' + ENTRY_STEPS   + '=' + encodeURIComponent(p.stepsRepro) +
-      '&entry.' + ENTRY_BROWSER + '=' + encodeURIComponent(p.browserDevice);
-  }
+  function sanitizeReviewDraft() { return false; }
+  function buildPrefilledFormUrl() { return ''; }
+  var OUTGOING_FIELDS = [];
+  var DESCRIPTION_MAX_LENGTH = 2000;
+  function captureOutgoingDraft() { return false; }
+  function resetReportDraft() { reportDraftSnapshot = null; reviewedSignature = ''; }
 
   // ── DOM UI ──
   var badge = null;
@@ -1033,11 +1026,7 @@ function _alloS2T(key, fallback, params) {
   function updateBadge() {
     var errCount = buffer.filter(countsTowardBadge).length;
     if (!document.body) return; // still booting
-    if (document.body && document.body.classList.contains('alloflow-launchpad-active')) {
-      if (badge) badge.style.display = 'none';
-      return;
-    }
-    if (errCount === 0 || quietStudentView()) {
+    if (!canReport() || errCount === 0) {
       if (badge) badge.style.display = 'none';
       return;
     }
@@ -1701,53 +1690,37 @@ function _alloS2T(key, fallback, params) {
   }
 
   function descriptionHtml() {
-    var locked = submission.status === 'sending' || submission.status === 'saved';
-    return '<div style="margin:0 0 16px;">' +
-      '<label for="aer-description" style="display:block;margin-bottom:6px;font:700 14px/1.4 system-ui,sans-serif;color:#1e293b;">' +
-        escapeHtml(_errT('error_reporter_description_label', 'What happened? (optional)')) + '</label>' +
-      '<textarea id="aer-description" rows="3" aria-describedby="aer-description-help"' + (locked ? ' readonly' : '') +
-        ' placeholder="' + escapeHtml(_errT('error_reporter_description_placeholder', 'What were you doing? What did you expect, and what happened instead?')) + '"' +
-        ' style="display:block;box-sizing:border-box;width:100%;min-height:84px;max-height:220px;resize:vertical;padding:9px 10px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#0f172a;font:16px/1.45 system-ui,sans-serif;">' + escapeHtml(descriptionDraft) + '</textarea>' +
-      '<p id="aer-description-help" style="margin:6px 0 0;font:12px/1.5 system-ui,sans-serif;color:#475569;">' +
-        escapeHtml(quietStudentView()
-          ? _errT('error_reporter_student_description_help', 'Do not include names or other personal details. Up to 2,000 characters.')
-          : _errT('error_reporter_description_help', 'Do not include student details or other private information. Up to 2,000 characters.')) + '</p>' +
-      '</div>';
+    // 2026-11-27 (Item 3.4): zero-typed-text in-app reporter; written adult feedback routes to packets-feedback.html.
+    return '';
   }
 
   function outgoingReviewHtml() {
-    var draft = ensureReportDraft();
     var locked = submission.status === 'sending' || submission.status === 'saved';
     var policy = getSupportReportingPolicy();
     displayedPolicySignature = policy.signature;
-    var teacherView = reporterPosture() === 'educator';
-    var full = fullLogRequested();
+    var payload = buildReportPayload();
     return '<section aria-label="Outgoing support report" style="margin:16px 0;padding:12px;border:1px solid #94a3b8;border-radius:8px;background:#fff;">' +
-      '<h3 style="margin:0 0 8px;font:700 14px/1.4 system-ui,sans-serif;">Review the report to send</h3>' +
+      '<h3 style="margin:0 0 8px;font:700 14px/1.4 system-ui,sans-serif;">Send a choices-only problem report</h3>' +
+      '<p id="aer-privacy-scope" style="margin:0 0 10px;padding:8px 10px;border-radius:6px;background:#f0fdfa;color:#134e4a;font:12px/1.5 system-ui,sans-serif;">' +
+        'Choices and allowlisted technical facts only — no typed text, no console log upload, no country, and kept for at most 14 days.</p>' +
       '<label for="aer-category" style="display:block;margin-top:4px;font:700 12px/1.5 system-ui,sans-serif;">What kind of problem?</label>' +
-      '<select id="aer-category"' + (locked ? ' disabled' : '') + ' style="display:block;margin-top:4px;padding:6px 8px;border:1px solid #64748b;border-radius:6px;background:#fff;color:#0f172a;font:15px/1.4 system-ui,sans-serif;">' +
-        REPORT_CATEGORIES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === reportCategory ? ' selected' : '') + '>' + escapeHtml(c[1]) + '</option>'; }).join('') +
+      '<select id="aer-category"' + (locked ? ' disabled' : '') + ' style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #64748b;border-radius:6px;background:#fff;color:#0f172a;font:15px/1.4 system-ui,sans-serif;">' +
+        REPORT_CATEGORIES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === payload.category ? ' selected' : '') + '>' + escapeHtml(c[1]) + '</option>'; }).join('') +
       '</select>' +
-      '<p id="aer-privacy-scope" style="margin:10px 0 0;padding:8px 10px;border-radius:6px;background:#f0fdfa;color:#134e4a;font:12px/1.5 system-ui,sans-serif;">' +
-        escapeHtml(full
-          ? 'This report includes the technical log. Email addresses, phone numbers, ID numbers, birth dates, street addresses and names after Mr., Ms. or Dr. are removed automatically; check the fields below for anything else private.'
-          : 'This report includes technical details only, never text from the app or its log. Email addresses, phone numbers, ID numbers and similar details are also removed from anything you type.') + '</p>' +
-      (teacherView ? '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font:13px/1.5 system-ui,sans-serif;"><input id="aer-include-log" type="checkbox"' +
-        (locked ? ' disabled' : '') + (full ? ' checked' : '') + '><span>Include the technical log (helps fix the problem; personal details are removed automatically)</span></label>' : '') +
-      '<p style="font:12px/1.5 system-ui,sans-serif;">Report type: Bug Report. Your optional description above and the fields below are the complete report. Edit or remove private information; edits do not change the captured log. New events are not added to this draft automatically.</p>' +
-      '<p id="aer-support-destination" style="font:12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;">' +
+      '<label for="aer-area" style="display:block;margin-top:10px;font:700 12px/1.5 system-ui,sans-serif;">Which part of AlloFlow were you using?</label>' +
+      '<select id="aer-area"' + (locked ? ' disabled' : '') + ' style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #64748b;border-radius:6px;background:#fff;color:#0f172a;font:15px/1.4 system-ui,sans-serif;">' +
+        REPORT_AREAS.map(function (a) { return '<option value="' + a[0] + '"' + (a[0] === payload.area ? ' selected' : '') + '>' + escapeHtml(a[1]) + '</option>'; }).join('') +
+      '</select>' +
+      '<p id="aer-support-destination" style="margin:10px 0 6px;font:12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;">' +
         escapeHtml(policy.enabled ? 'Support destination: ' + policy.endpoint : policy.valid ? 'External support reporting is disabled by this deployment. Local diagnostics and Copy log remain available.' : 'External support reporting is unavailable because the deployment policy is invalid. Local diagnostics and Copy log remain available.') + '</p>' +
-      OUTGOING_FIELDS.map(function (spec) {
-        return '<label for="' + spec[0] + '" style="display:block;margin-top:10px;font:700 12px/1.5 system-ui,sans-serif;">' + spec[2] + '</label>' +
-          '<textarea id="' + spec[0] + '" rows="' + spec[4] + '"' + (locked ? ' readonly' : '') +
-          ' style="box-sizing:border-box;width:100%;padding:8px;border:1px solid #64748b;border-radius:6px;background:#fff;color:#0f172a;font:16px/1.5 system-ui,sans-serif;">' + escapeHtml(draft[spec[1]]) + '</textarea>';
-      }).join('') +
-      '<button id="aer-refresh-report" type="button"' + (locked ? ' disabled' : '') + ' style="margin-top:10px;padding:8px;">Update report from current log</button>' +
+      '<p style="margin:8px 0 4px;font:700 12px/1.5 system-ui,sans-serif;color:#1e293b;">Exact data that will be sent (read-only):</p>' +
+      '<pre id="aer-choices-preview" style="margin:0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#0f172a;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;">' + escapeHtml(JSON.stringify(payload, null, 2)) + '</pre>' +
+      '<p style="margin:10px 0 0;font:12px/1.5 system-ui,sans-serif;color:#475569;">Need to write a short note for the developers? <a id="aer-feedback-link" href="' + FEEDBACK_PAGE_URL + '" target="_blank" rel="noopener noreferrer" style="color:#0f766e;font-weight:700;">Use Send feedback</a> (scrubbed in your browser; never include student details).</p>' +
       '<p id="aer-review-notice" role="status" style="font:12px/1.5 system-ui,sans-serif;color:#854d0e;">' + escapeHtml(reviewNotice) + '</p>' +
       '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font:13px/1.5 system-ui,sans-serif;"><input id="aer-review-confirm" type="checkbox"' +
         (locked || !policy.enabled ? ' disabled' : '') +
         (reviewedSignature && reviewedSignature === payloadSignature(policy) ? ' checked' : '') +
-      '><span><strong>Required to send:</strong> I reviewed this report and am permitted to send these fields to the support destination shown above.</span></label></section>';
+      '><span><strong>Required to send:</strong> I reviewed the choices-only fields above and am permitted to send them to the support destination shown.</span></label></section>';
   }
 
   function submissionFooterHtml() {
@@ -1789,8 +1762,7 @@ function _alloS2T(key, fallback, params) {
       refreshPanelIfOpen();
       return;
     }
-    var p = buildReportPayload();
-    var payload = { type: p.typeOfIssue, what: p.whatHappened, steps: p.stepsRepro, browser: p.browserDevice, url: p.url };
+    var payload = buildReportPayload();
     var attempt = { controller: typeof AbortController === 'function' ? new AbortController() : null, timer: null };
     activeSubmission = attempt;
     submission = { status: 'sending', id: '', savedAt: '', message: '', formOpened: false };
@@ -1939,6 +1911,7 @@ function _alloS2T(key, fallback, params) {
 
   var panelBackgroundNodes = [];
   function openPanel(tab) {
+    if (!canReport()) { closePanel(); return; }
     syncPostureDraft();
     if (tab === 'tts' || tab === 'errors' || tab === 'session' || tab === 'search' || tab === 'compat') activeTab = tab;
     if (panel) {
@@ -2124,7 +2097,14 @@ function _alloS2T(key, fallback, params) {
       } catch (_) { flash('Copy failed'); }
     };
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        Promise.resolve(window.alloCopyText(text)).then(function (ok) {
+          if (ok) { flash('Copied ✓'); return; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { flash('Copied ✓'); }).catch(fallback);
+          } else fallback();
+        }).catch(fallback);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () { flash('Copied ✓'); }).catch(fallback);
       } else fallback();
     } catch (_) { fallback(); }
@@ -2210,7 +2190,7 @@ function _alloS2T(key, fallback, params) {
       refreshPanelIfOpen();
     };
     if ($('aer-copy')) $('aer-copy').onclick = function () {
-      var p = buildReportPayload();
+      var p = buildCapturedReportPayload();
       var text = redactOutgoing('== AlloFlow Error Report ==\n' +
         'Type: ' + p.typeOfIssue + '\n' +
         'Browser: ' + p.browserDevice + '\n\n' +
@@ -2237,12 +2217,20 @@ function _alloS2T(key, fallback, params) {
       }
 
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            var copyBtnOk = $('aer-copy');
-            if (copyBtnOk) copyBtnOk.textContent = _alloS2T("error_reporter.ui.copied", "Copied ✓");
-            setTimeout(function () { if ($('aer-copy')) $('aer-copy').textContent = _alloS2T("error_reporter.ui.copy_log", "Copy log"); }, 1500);
-          }).catch(function () {
+        var onLogCopied = function () {
+          var copyBtnOk = $('aer-copy');
+          if (copyBtnOk) copyBtnOk.textContent = _alloS2T("error_reporter.ui.copied", "Copied ✓");
+          setTimeout(function () { if ($('aer-copy')) $('aer-copy').textContent = _alloS2T("error_reporter.ui.copy_log", "Copy log"); }, 1500);
+        };
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+          Promise.resolve(window.alloCopyText(text)).then(function (ok) {
+            if (ok) { onLogCopied(); return; }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(onLogCopied).catch(function () { copyFallback(text); });
+            } else copyFallback(text);
+          }).catch(function () { copyFallback(text); });
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onLogCopied).catch(function () {
             copyFallback(text);
           });
         } else {
@@ -2329,17 +2317,14 @@ function _alloS2T(key, fallback, params) {
     // Either choice changes what is sent, so the draft is rebuilt and must be confirmed again.
     if ($('aer-category')) $('aer-category').onchange = function () {
       if (submission.status === 'sending' || submission.status === 'saved') return;
-      captureDescriptionDraft();
       reportCategory = this.value;
       reviewedSignature = '';
       refreshPanelIfOpen();
     };
-    if ($('aer-include-log')) $('aer-include-log').onchange = function () {
+    if ($('aer-area')) $('aer-area').onchange = function () {
       if (submission.status === 'sending' || submission.status === 'saved') return;
-      captureDescriptionDraft();
-      includeTechnicalLog = this.checked;
-      resetReportDraft();
-      reviewNotice = '';
+      reportArea = this.value;
+      reviewedSignature = '';
       refreshPanelIfOpen();
     };
     if ($('aer-send')) $('aer-send').onclick = submitReport;
@@ -2356,32 +2341,13 @@ function _alloS2T(key, fallback, params) {
     if ($('aer-new-report')) $('aer-new-report').onclick = function () {
       if (submission.status !== 'saved') return;
       submission = { status: 'idle', id: '', savedAt: '', message: '', formOpened: false };
-      descriptionDraft = '';
-      includeTechnicalLog = false;
-      reportCategory = '';
-      resetReportDraft();
+      reportCategory = 'other';
+      reportArea = 'other';
+      reportDraftSnapshot = null;
+      reviewedSignature = '';
       reviewNotice = '';
-      if ($('aer-description')) $('aer-description').value = '';
       refreshPanelIfOpen();
-      if ($('aer-description')) $('aer-description').focus();
-    };
-    if ($('aer-report-form')) $('aer-report-form').onclick = function (event) {
-      var policy = getSupportReportingPolicy();
-      if (!policy.enabled || !policy.allowGoogleFormFallback || !reviewedSignature
-          || reviewedSignature !== payloadSignature(policy)) {
-        if (event) event.preventDefault();
-        reviewedSignature = '';
-        reviewNotice = 'The report or support policy changed. Review it again before using an external report form.';
-        refreshPanelIfOpen();
-        return false;
-      }
-      if (submission.formOpened) return;
-      submission.formOpened = true;
-      // A form in another tab has its own Submit action. Never treat opening it
-      // as a successful report or put the captured log in its public URL.
-      var status = $('aer-submit-status');
-      if (status) status.appendChild(document.createTextNode(' This app cannot confirm a submission made in that form.'));
-      window.open(FORM_BASE, '_blank', 'noopener,noreferrer');
+      if ($('aer-category')) $('aer-category').focus();
     };
   }
 
@@ -2389,6 +2355,7 @@ function _alloS2T(key, fallback, params) {
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.ErrorReporter = {
     record: record,
+    canReport: canReport,
     setIncludeWarns: function (v) { includeWarns = !!v; prefs.includeWarns = includeWarns; persistPrefs(); },
     getBuffer: function () { return buffer.map(function (entry) { return sanitizeDiagnosticValue(entry); }); },
     clearBuffer: function () { buffer.length = 0; resetReportDraft(); persistBuffer(); updateBadge(); refreshPanelIfOpen(); },
@@ -2396,7 +2363,7 @@ function _alloS2T(key, fallback, params) {
     redactSecrets: redactSecrets,
     openPanel: openPanel,
     // The host calls this when the view changes, so the badge and an open panel follow it.
-    refreshView: function () { syncPostureDraft(); updateBadge(); refreshPanelIfOpen(); },
+    refreshView: function () { syncPostureDraft(); updateBadge(); if (!canReport()) closePanel(); else refreshPanelIfOpen(); },
     // Direct deep-link to the read-aloud/TTS trace tab (AI backend settings
     // exposes this so the log is reachable with ZERO captured errors — a
     // stuck read-aloud rarely throws, it just stalls).
@@ -2409,15 +2376,47 @@ function _alloS2T(key, fallback, params) {
     // Manual entry always opens the report form, even after visiting another
     // diagnostics tab. Repeated entry must not toggle the dialog closed.
     openManualReport: function () {
+      if (!canReport()) {
+        closePanel();
+        if (!document.body) return;
+        _ensureErrorReporterA11yCss();
+        panelTrigger = document.activeElement;
+        panel = document.createElement('div');
+        panel.id = 'allo-err-panel';
+        panel.tabIndex = -1;
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+        panel.setAttribute('aria-label', 'Something not working?');
+        panel.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
+        var card = document.createElement('div');
+        card.style.cssText = 'background:#fff;color:#0f172a;border-radius:14px;padding:20px 24px;max-width:380px;width:100%;font:500 15px/1.5 system-ui,sans-serif;box-shadow:0 20px 40px rgba(15,23,42,0.25)';
+        var msg = document.createElement('p');
+        msg.style.cssText = 'margin:0 0 16px;font-weight:700';
+        msg.textContent = 'Something not working? Tell your teacher.';
+        var btn = document.createElement('button');
+        btn.id = 'aer-close';
+        btn.type = 'button';
+        btn.textContent = 'Close';
+        btn.style.cssText = 'min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:#1d4ed8;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer';
+        btn.onclick = closePanel;
+        card.appendChild(msg);
+        card.appendChild(btn);
+        panel.appendChild(card);
+        panel.onclick = function (ev) { if (ev.target === panel) closePanel(); };
+        panel.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePanel(); });
+        document.body.appendChild(panel);
+        btn.focus();
+        return;
+      }
       openPanel('errors');
       var reportPanel = panel;
-      var description = reportPanel && reportPanel.querySelector('#aer-description');
-      if (description) description.focus();
+      var firstField = reportPanel && (reportPanel.querySelector('#aer-category') || reportPanel.querySelector('#aer-close'));
+      if (firstField) firstField.focus();
       // A settings dialog that launched us may restore its old focus as it
       // closes. Repair that handoff without moving focus inside this dialog.
       var restoreReportFocus = function () {
         if (panel !== reportPanel || activeTab !== 'errors' || !reportPanel || reportPanel.contains(document.activeElement)) return;
-        var field = reportPanel.querySelector('#aer-description');
+        var field = reportPanel.querySelector('#aer-category') || reportPanel.querySelector('#aer-close');
         if (field) field.focus();
       };
       if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(restoreReportFocus);

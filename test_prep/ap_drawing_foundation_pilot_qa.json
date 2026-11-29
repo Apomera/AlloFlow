@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "1.0.0",
+  "packId": "ap-drawing-foundation-pilot",
+  "libraryId": "ap-drawing-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "hardFindingCount": 0,
+  "totalFindings": 0,
+  "metrics": {
+    "itemCount": 200,
+    "bankCount": 40,
+    "answerDistribution": [
+      50,
+      50,
+      50,
+      50
+    ],
+    "unitCounts": {
+      "ap-draw-u1": 40,
+      "ap-draw-u2": 40,
+      "ap-draw-u3": 40,
+      "ap-draw-u4": 40,
+      "ap-draw-u5": 40
+    },
+    "topicCount": 25,
+    "expectedTopicCount": 25,
+    "minItemsPerTopic": 8,
+    "chapterCount": 5,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "kcTiedOrLongerPercent": 0,
+    "flashcardCount": 20,
+    "workshopCount": 4,
+    "frameworkCheckCount": 7,
+    "artHistoryOverlapCount": 0,
+    "art3dOverlapCount": 0,
+    "mojibakeCount": 0,
+    "brokenPunctCount": 0,
+    "doubledWordCount": 0
+  },
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent.",
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 5 Drawing Studio & Portfolio Domains, 25 topics (1.1-5.5, >= 8 items/topic), and 3 skills are covered.",
+      "status": "pass"
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 50/50/50/50 A-D distribution, zero KC warningCodes, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "status": "pass"
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars; every flashcard back >= 80 chars.",
+      "status": "pass"
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and studio skill.",
+      "status": "pass"
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (5 chapters, 20 sections, 20 checks, 20 cards, 5 aids, 5 diagrams, 5 quick ref, 30 glossary, 6 playbooks, 4 portfolio workshops, 10 sessions, 3 40-MCQ forms, routes) match declared counts.",
+      "status": "pass"
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and portfolio workshops meet structural, accessibility, uniqueness, and depth invariants.",
+      "status": "pass"
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (College Board, NGA, Met, Getty) and native-original provenance markers are complete.",
+      "status": "pass"
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review.",
+      "status": "pass"
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared.",
+      "status": "pass"
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent AP Drawing subject-expert review remains pending and release-blocking.",
+      "status": "pass"
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official.",
+      "status": "pass"
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.",
+      "status": "pass"
+    },
+    {
+      "id": "framework-verification",
+      "description": "Programmatic verification of AP Drawing portfolio structure, limits, and 25-topic matrix passes 100%.",
+      "status": "pass"
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero duplicate/high-similarity prompts within AP Drawing AND zero overlaps (Jaccard >= 0.80) against AP Art History or AP 3-D Art and Design.",
+      "status": "pass"
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero advisories.",
+      "status": "pass"
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass"
+    }
+  ],
+  "findings": [],
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "efa90aca35f3cab28252cb173c611ef17fc3f6c3424cc29b0199f9c7964b45c9",
+      "deploySha256": "efa90aca35f3cab28252cb173c611ef17fc3f6c3424cc29b0199f9c7964b45c9"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "bf0ac65141cac0ea00447ea443540c9aaee3af7561fa94e246976f0b3e47fa43",
+      "deploySha256": "bf0ac65141cac0ea00447ea443540c9aaee3af7561fa94e246976f0b3e47fa43"
+    }
+  ],
+  "assets": {
+    "pack": {
+      "path": "test_prep/ap_drawing_foundation_pilot.json",
+      "sha256": "efa90aca35f3cab28252cb173c611ef17fc3f6c3424cc29b0199f9c7964b45c9",
+      "bytes": 824916
+    },
+    "library": {
+      "path": "test_prep/ap_drawing_foundation_pilot_learning_library.json",
+      "sha256": "bf0ac65141cac0ea00447ea443540c9aaee3af7561fa94e246976f0b3e47fa43",
+      "bytes": 462698
+    }
+  }
+}

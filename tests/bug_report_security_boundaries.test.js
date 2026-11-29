@@ -3,7 +3,19 @@ import { ReadableStream } from 'node:stream/web';
 import worker from '../catalog/cloudflare-worker/src/index.js';
 
 const MAX_BYTES = 1_048_576;
-const RETENTION_SECONDS = 30 * 24 * 60 * 60;
+// 2026-11-27 (Item 3.4): bug-report retention tightened from 30 days to 14 days, and /submitBug accepts strictly allowlisted bug_report_v2 JSON.
+const RETENTION_SECONDS = 14 * 24 * 60 * 60;
+const VALID_V2 = {
+  schema: 'bug_report_v2',
+  category: 'click',
+  area: 'reading',
+  build: 'test-build',
+  browser_family: 'chrome',
+  device_kind: 'computer',
+  url_path: '/app/',
+  error_count: 1,
+  error_codes: ['js:app'],
+};
 const NOW = Date.parse('2026-10-24T16:00:00.123Z');
 const receipt = 'bug:1792857600123:abcdef12';
 const token = 'synthetic-private-review-token';
@@ -84,21 +96,21 @@ describe('bug-report bounded request ingestion', () => {
     expect(kv.put).not.toHaveBeenCalled();
   });
 
-  it('accepts exactly the byte ceiling without persisting ignored padding', async () => {
+  it('accepts exactly the byte ceiling without persisting extraneous whitespace', async () => {
     const kv = fakeKv();
-    const base = JSON.stringify({ what: 'Synthetic exact boundary', padding: '' });
-    const body = JSON.stringify({ what: 'Synthetic exact boundary', padding: ' '.repeat(MAX_BYTES - encoder.encode(base).byteLength) });
+    const base = JSON.stringify(VALID_V2);
+    const body = base + ' '.repeat(MAX_BYTES - encoder.encode(base).byteLength);
     expect(encoder.encode(body).byteLength).toBe(MAX_BYTES);
     const response = await post(body, kv);
     expect(response.status).toBe(201);
     expectPrivate(response);
-    expect(JSON.parse(kv.put.mock.calls[0][1]).what).toBe('Synthetic exact boundary');
+    expect(JSON.parse(kv.put.mock.calls[0][1]).category).toBe('click');
     expect(JSON.parse(kv.put.mock.calls[0][1])).not.toHaveProperty('padding');
   });
 
   it('uses UTF-8 bytes rather than UTF-16 length for the cap', async () => {
     const kv = fakeKv();
-    const body = JSON.stringify({ what: 'Synthetic Unicode bound', padding: '😀'.repeat(MAX_BYTES / 4) });
+    const body = JSON.stringify({ ...VALID_V2, padding: '😀'.repeat(MAX_BYTES / 4) });
     expect(body.length).toBeLessThan(MAX_BYTES);
     expect(encoder.encode(body).byteLength).toBeGreaterThan(MAX_BYTES);
     const response = await post(body, kv);
@@ -106,19 +118,23 @@ describe('bug-report bounded request ingestion', () => {
     expect(kv.put).not.toHaveBeenCalled();
   });
 
-  it('decodes split multibyte characters correctly across stream boundaries', async () => {
+  it('decodes split multibyte characters correctly across stream boundaries (and rejects free-text payload cleanly)', async () => {
     const kv = fakeKv();
-    const description = 'Synthetic café 🧠 description';
-    const bytes = encoder.encode(JSON.stringify({ what: description }));
-    const firstNonAscii = bytes.findIndex(value => value > 127);
-    const request = streamPost([bytes.slice(0, firstNonAscii + 1), bytes.slice(firstNonAscii + 1, firstNonAscii + 4), bytes.slice(firstNonAscii + 4)], kv);
+    const bytes = encoder.encode(JSON.stringify(VALID_V2));
+    const mid = Math.floor(bytes.length / 2);
+    const request = streamPost([bytes.slice(0, mid), bytes.slice(mid)], kv);
     expect((await request.response).status).toBe(201);
-    expect(JSON.parse(kv.put.mock.calls[0][1]).what).toBe(description);
+    expect(JSON.parse(kv.put.mock.calls[0][1]).category).toBe('click');
+    // Multibyte UTF-8 in a free-text legacy body is decoded cleanly without 400 and refused with 422.
+    const legacyBytes = encoder.encode(JSON.stringify({ what: 'Synthetic café 🧠 description' }));
+    const firstNonAscii = legacyBytes.findIndex(value => value > 127);
+    const legacyReq = streamPost([legacyBytes.slice(0, firstNonAscii + 1), legacyBytes.slice(firstNonAscii + 1, firstNonAscii + 4), legacyBytes.slice(firstNonAscii + 4)], fakeKv());
+    expect((await legacyReq.response).status).toBe(422);
   });
 
   it.each([new Uint8Array([0xc3, 0x28]), new Uint8Array([0xe2, 0x82])])('rejects malformed/truncated UTF-8 instead of accepting replacement characters %#', async bytes => {
     const kv = fakeKv();
-    const request = streamPost([encoder.encode('{"what":"'), bytes], kv);
+    const request = streamPost([encoder.encode('{"schema":"'), bytes], kv);
     const response = await request.response;
     expect(response.status).toBe(400);
     expectPrivate(response);
@@ -133,7 +149,7 @@ describe('bug-report bounded request ingestion', () => {
       await streamPost([], kv, jsonHeaders, { readError: new Error(secret) }).response,
     ];
     kv.put.mockRejectedValueOnce(new Error(secret));
-    responses.push(await post({ what: 'Synthetic storage failure' }, kv));
+    responses.push(await post(VALID_V2, kv));
     expect(responses.map(response => response.status)).toEqual([400, 400, 502]);
     for (const response of responses) {
       expectPrivate(response);
@@ -146,14 +162,14 @@ describe('bug-report bounded request ingestion', () => {
 
   it.each(['application/jsonp', 'text/plain; application/json', 'application/x-application/json', 'application/json; charset=iso-8859-1', 'application/json, text/html'])('rejects misleading or unsupported content types: %s', async contentType => {
     const kv = fakeKv();
-    const response = await post({ what: 'Synthetic media type check' }, kv, { 'Content-Type': contentType });
+    const response = await post(VALID_V2, kv, { 'Content-Type': contentType });
     expect(response.status).toBe(415);
     expectPrivate(response);
     expect(kv.put).not.toHaveBeenCalled();
   });
 
   it.each(['application/json', 'Application/JSON; charset=UTF-8', 'application/json; charset="utf-8"'])('accepts the JSON/UTF-8 media type: %s', async contentType => {
-    const response = await post({ what: 'Synthetic media type check' }, fakeKv(), { 'Content-Type': contentType });
+    const response = await post(VALID_V2, fakeKv(), { 'Content-Type': contentType });
     expect(response.status).toBe(201);
     expectPrivate(response);
   });
@@ -168,18 +184,22 @@ describe('bug-report bounded request ingestion', () => {
 });
 
 describe('server-owned bug-report retention', () => {
-  it('expires only the newly stored report after 30 days and ignores client retention overrides', async () => {
+  it('expires only the newly stored report after 14 days and refuses client retention overrides', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(NOW);
     const legacy = JSON.stringify({ what: 'Synthetic legacy report' });
     const kv = fakeKv([[receipt, legacy]]);
-    const response = await post({ what: 'Synthetic new report', expires_at: '2100-01-01T00:00:00Z', submitted_at: '2100-01-01', expirationTtl: 1, expiration: 1, retention_days: 9999 }, kv);
+    // Extra client retention override keys are rejected (422) under the strict allowlist; clean v2 payload gets 14-day TTL.
+    const overrideRes = await post({ ...VALID_V2, expires_at: '2100-01-01T00:00:00Z', retention_days: 9999 }, kv);
+    expect(overrideRes.status).toBe(422);
+    const response = await post(VALID_V2, kv);
     expect(response.status).toBe(201);
     const result = await response.json();
     const [id, serialized, options] = kv.put.mock.calls[0];
     const stored = JSON.parse(serialized);
     expect(id).toBe(result.id);
     expect(options.expirationTtl).toBe(RETENTION_SECONDS);
-    expect(stored.submitted_at).toBe(new Date(NOW).toISOString());
+    // 2026-11-27 (Item 3.4): submitted_at is rounded to the hour to avoid fine-grained timing correlation.
+    expect(stored.submitted_at).toBe(new Date(Math.floor(NOW / 3600000) * 3600000).toISOString());
     expect(stored.expires_at).toBe(new Date(NOW + RETENTION_SECONDS * 1000).toISOString());
     expect(stored).not.toHaveProperty('retention_days');
     expect(stored).not.toHaveProperty('expirationTtl');
@@ -188,7 +208,7 @@ describe('server-owned bug-report retention', () => {
     expect(result).toMatchObject({ ok: true, pii_findings_count: 0 });
     const inboxResponse = await worker.fetch(new Request('https://worker.test/bugs', { headers: { Authorization: `Bearer ${token}` } }), envFor(kv));
     expect(inboxResponse.status).toBe(200);
-    expect((await inboxResponse.json()).reports.some(report => report.id === id && report.what === stored.what)).toBe(true);
+    expect((await inboxResponse.json()).reports.some(report => report.id === id && report.category === stored.category)).toBe(true);
   });
 });
 

@@ -114,6 +114,7 @@ module.exports = {
     var picked = null;
     var pickedFrom = -1;
     var lastSubmitted = null;
+    var matchedBoxes = [];
     var defaultOldHow = 'Tap a letter to pick it up, then tap a box to put it there. Tap a filled box to take the letter out.';
     var howText = (!L.word_scramble_how || L.word_scramble_how === defaultOldHow)
       ? 'Tap a letter to pick it up, then tap a box to put it there. Tap a filled box to move it, or tap Put back to return it.'
@@ -210,7 +211,7 @@ module.exports = {
       on: { click: function (e) {
         if (locked() || picked == null || pickedFrom < 0) return;
         var out = picked, fromBi = pickedFrom;
-        boxes[fromBi] = null; picked = null; pickedFrom = -1; lastSubmitted = null;
+        boxes[fromBi] = null; picked = null; pickedFrom = -1; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== fromBi; });
         draw();
         ctx.announce(ctx.fmt(L.word_scramble_removed, { letter: up(out), n: fromBi + 1 }));
         if (byKey(e) && tiles[out] && tiles[out].btn) { try { tiles[out].btn.focus(); } catch (_) {} }
@@ -222,24 +223,24 @@ module.exports = {
     target.split('').forEach(function (ch, i) {
       if (fixed(ch)) { boxList.appendChild(ctx.el('li', { 'aria-hidden': 'true', 'data-fixed': '', style: 'display:flex;align-items:center;font-size:1.5rem;font-weight:700' }, [written[i] === ' ' ? ' ' : written[i]])); return; }
       var bi = boxEls.length;
-      var btn = ctx.el('button', { type: 'button', class: 'slot', 'data-ws-box': String(bi), style: 'min-width:var(--ws-box-w,60px);min-height:var(--ws-box-h,64px);font-size:1.5rem;font-weight:700',
+      var btn = ctx.el('button', { type: 'button', class: 'slot', 'data-ws-box': String(bi), 'data-box-n': String(bi + 1), style: 'min-width:var(--ws-box-w,60px);min-height:var(--ws-box-h,64px);font-size:1.5rem;font-weight:700',
         on: { click: function (e) { if (dragged()) return; onBox(bi, e); }, pointerdown: function (e) { if (boxes[bi] != null) dragStart(e, boxes[bi], 'box', bi); } } });
       boxList.appendChild(ctx.el('li', {}, [btn]));
       boxEls.push(btn);
     });
     var wordLine = ctx.el('p', { class: 'letters', hidden: true, text: ctx.fmt(L.word_scramble_word, { word: written }) });
-    var showWord = ctx.el('button', { type: 'button', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
+    var showWord = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
       if (locked() || ctx.check || ctx.attempts() <= 0) return;
       var on = wordLine.hidden;
       if (on) ctx.support('wordShown');
       wordLine.hidden = !on;
       showWord.setAttribute('aria-pressed', on ? 'true' : 'false');
     } }, text: L.word_scramble_show_word });
-    var clearAll = function () { picked = null; pickedFrom = -1; for (var i = 0; i < n; i++) boxes[i] = null; };
+    var clearAll = function () { picked = null; pickedFrom = -1; matchedBoxes = []; for (var i = 0; i < n; i++) boxes[i] = null; };
     var clearBtn = ctx.el('button', { type: 'button', on: { click: function () {
       if (locked()) return;
       clearAll(); lastSubmitted = null; draw(); ctx.announce(L.word_scramble_cleared);
-      if (tiles[0] && tiles[0].btn) { try { tiles[0].btn.focus(); } catch (_) {} }
+      if (!ctx.noFocus && tiles[0] && tiles[0].btn) { try { tiles[0].btn.focus({ preventScroll: true }); } catch (_) { try { tiles[0].btn.focus(); } catch (_) {} } }
     } }, text: L.word_scramble_clear });
     var checkBtn = ctx.el('button', { type: 'button', class: 'primary', on: { click: function () { onCheck(); } }, text: L.word_scramble_check });
 
@@ -251,19 +252,26 @@ module.exports = {
       tray.style.borderRadius = holdingFromBox ? '16px' : '';
       tiles.forEach(function (t, ti) {
         t.li.hidden = boxes.indexOf(ti) >= 0;
-        t.btn.setAttribute('aria-pressed', picked === ti && pickedFrom < 0 ? 'true' : 'false');
+        var on = picked === ti && pickedFrom < 0;
+        t.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        t.btn.style.transform = on ? 'translateY(-6px) scale(1.08)' : '';
+        t.btn.style.boxShadow = on ? '0 0 0 3px var(--card), 0 0 0 7px var(--accent)' : '';
+        t.btn.style.outline = on ? '3px solid var(--focus)' : '';
+        t.btn.style.outlineOffset = on ? '2px' : '';
         if (locked()) t.btn.setAttribute('aria-disabled', 'true');
       });
       boxEls.forEach(function (btn, bi) {
         var ti = boxes[bi];
         var lifted = holdingFromBox && pickedFrom === bi && ti != null;
+        var matched = matchedBoxes.indexOf(bi) >= 0 && ti != null;
         btn.textContent = ti == null ? '' : up(ti);
         if (ti != null) btn.setAttribute('aria-pressed', lifted ? 'true' : 'false');
         else btn.removeAttribute('aria-pressed');
+        if (matched) btn.setAttribute('data-ws-matched', 'true'); else btn.removeAttribute('data-ws-matched');
         btn.style.borderStyle = ti == null ? 'dashed' : 'solid';
-        btn.style.borderColor = ti == null ? (holding ? 'var(--accent)' : 'var(--muted)') : 'var(--accent)';
-        btn.style.background = lifted ? 'var(--accent)' : (ti == null && holding ? 'var(--soft)' : '');
-        btn.style.color = lifted ? 'var(--accent-ink)' : '';
+        btn.style.borderColor = matched ? 'var(--ok)' : (ti == null ? (holding ? 'var(--accent)' : 'var(--muted)') : 'var(--accent)');
+        btn.style.background = lifted ? 'var(--accent)' : matched ? 'var(--ok-bg)' : (ti == null && holding ? 'var(--soft)' : '');
+        btn.style.color = lifted ? 'var(--accent-ink)' : matched ? 'var(--ok)' : '';
         btn.style.transform = lifted ? 'translateY(-6px) scale(1.08)' : '';
         btn.style.boxShadow = lifted ? '0 0 0 3px var(--card), 0 0 0 7px var(--accent)'
           : (ti == null && holding ? '0 0 0 3px var(--accent)' : (holdingFromBox && ti != null ? '0 0 0 2px var(--accent)' : ''));
@@ -314,7 +322,7 @@ module.exports = {
         var moved = picked, fromBi = pickedFrom, other = boxes[bi];
         boxes[bi] = moved;
         boxes[fromBi] = other;
-        picked = null; pickedFrom = -1; lastSubmitted = null;
+        picked = null; pickedFrom = -1; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== bi && x !== fromBi; });
         draw();
         ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(moved), n: bi + 1 }));
         if (byKey(e)) nextFocus().focus();
@@ -339,8 +347,20 @@ module.exports = {
         retryText: L.word_scramble_retry,
         missedText: ctx.fmt(L.word_scramble_missed, { word: written }),
       });
-      // A first miss clears the answer and frees every tile (checkScramble).
-      if (outcome === 'retry') { clearAll(); draw(); if (tiles[0]) tiles[0].btn.focus(); }
+      // Keep matched letters in place (per-letter coaching) and return only mismatched tiles to the tray.
+      if (outcome === 'retry') {
+        picked = null; pickedFrom = -1; matchedBoxes = [];
+        for (var bi = 0; bi < n; bi++) {
+          var placedTi = boxes[bi];
+          if (placedTi != null && item.letters[placedTi] === target[places[bi]]) matchedBoxes.push(bi);
+          else boxes[bi] = null;
+        }
+        draw();
+        if (!ctx.noFocus) {
+          var firstFree = tiles.filter(function (t, ti) { return boxes.indexOf(ti) < 0; })[0];
+          if (firstFree && firstFree.btn && typeof firstFree.btn.focus === 'function') { try { firstFree.btn.focus({ preventScroll: true }); } catch (_) { try { firstFree.btn.focus(); } catch (_) {} } }
+        }
+      }
     };
 
     if (typeof ctx.keys === 'function') {
@@ -354,10 +374,10 @@ module.exports = {
           draw();
           if (wasBox >= 0) {
             ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(drop), n: wasBox + 1 }));
-            if (boxEls[wasBox]) { try { boxEls[wasBox].focus(); } catch (_) {} }
+            if (boxEls[wasBox]) { try { boxEls[wasBox].focus({ preventScroll: true }); } catch (_) { try { boxEls[wasBox].focus(); } catch (_) {} } }
           } else {
             ctx.announce(ctx.fmt(L.word_scramble_dropped, { letter: up(drop) }));
-            if (tiles[drop] && tiles[drop].btn) { try { tiles[drop].btn.focus(); } catch (_) {} }
+            if (tiles[drop] && tiles[drop].btn) { try { tiles[drop].btn.focus({ preventScroll: true }); } catch (_) { try { tiles[drop].btn.focus(); } catch (_) {} } }
           }
           return true;
         }

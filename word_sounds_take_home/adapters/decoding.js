@@ -81,15 +81,21 @@ module.exports = {
       var name = 'Picture ' + (i + 1);
       // The picture's number, the key 1-9 that chooses it (2026-11-13).
       var number = i < 9 ? ctx.el('span', { 'aria-hidden': 'true', 'data-key-number': '', style: 'position:absolute;top:6px;inset-inline-start:6px;min-width:28px;height:28px;line-height:26px;border-radius:14px;border:1px solid var(--accent-ink);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem;text-align:center', text: String(i + 1) }) : null;
-      var pick = ctx.el('button', { type: 'button', 'aria-label': name, style: 'position:relative;width:100%;display:flex;justify-content:center;background:#fff',
+      var pick = ctx.el('button', { type: 'button', 'aria-label': name, style: 'position:relative;width:100%;display:flex;justify-content:center',
         on: { click: function () {
           if (ctx.isDone() || pick.getAttribute('aria-disabled') === 'true') return;
           var outcome = ctx.answer(choice.text, right, {
             correctText: ctx.L.decoding_correct,
             missedText: ctx.fmt(ctx.L.decoding_missed, { word: item.printed }),
           });
-          if (outcome !== 'correct') { box.classList.add('tried'); pick.setAttribute('aria-disabled', 'true'); }
-        } } }, [number, ctx.el('img', { class: 'picture', src: src || '', alt: '', style: 'max-width:min(100%,160px);height:auto;object-fit:contain' })]);
+          if (outcome !== 'correct') {
+            box.classList.add('tried'); pick.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && !ctx.noFocus) {
+              var nx = cards.filter(function (c) { return c.pick.getAttribute('aria-disabled') !== 'true'; })[0];
+              if (nx && nx.pick && typeof nx.pick.focus === 'function') { try { nx.pick.focus({ preventScroll: true }); } catch (_) { try { nx.pick.focus(); } catch (_) {} } }
+            }
+          }
+        } } }, [number, ctx.el('img', { class: 'picture', src: src || '', alt: '', style: 'max-width:min(100%,160px);height:auto;object-fit:contain;background:#fff;border-radius:10px;padding:4px' })]);
       var box = ctx.el('li', { class: 'choice' }, [pick]);
       cards.push({ box: box, pick: pick, right: right, text: choice.text });
       list.appendChild(box);
@@ -103,6 +109,19 @@ module.exports = {
       ]));
     }
     ctx.root.appendChild(list);
+    if (typeof ctx.keys === 'function') {
+      ctx.keys(function (key) {
+        if (ctx.isDone()) return false;
+        var k = String(key == null ? '' : key);
+        if (/^[1-9]$/.test(k)) {
+          var hit = cards[Number(k) - 1];
+          if (!hit || !hit.pick || hit.pick.disabled || hit.pick.getAttribute('aria-disabled') === 'true') return false;
+          hit.pick.click();
+          return true;
+        }
+        return false;
+      });
+    }
     return {
       reveal: function () {
         cards.forEach(function (c) {

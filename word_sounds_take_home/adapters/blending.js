@@ -68,8 +68,36 @@ module.exports = {
       return { text: text, audio: clip };
     });
     if (missing.length) return { missing: missing };
-    return { item: { target: word, instruction: instruction, question: question, sounds: sounds, choices: choices,
-      answerAudio: [answerClip] } };
+    return { item: { target: word, phonemes: labels, instruction: instruction, question: question, sounds: sounds, choices: choices,
+      wordAudio: answerClip, answerAudio: [answerClip] } };
+  },
+  helpSteps: function (item, ctx) {
+    var timings = (ctx && ctx.timings) || { blendNormalGapMs: 600, blendCloserGapMs: 250, modelBoxGapMs: 380 };
+    var phonemes = Array.isArray(item.phonemes) ? item.phonemes : [];
+    var sounds = Array.isArray(item.sounds) ? item.sounds : [];
+    var wordClip = item.wordAudio || (Array.isArray(item.answerAudio) ? item.answerAudio[0] : null);
+    var choices = Array.isArray(item.choices) ? item.choices : [];
+    var targetLow = String(item.target || '').toLowerCase();
+    var rightIdx = -1;
+    for (var i = 0; i < choices.length; i++) {
+      if (String(choices[i] && choices[i].text || '').toLowerCase() === targetLow) { rightIdx = i; break; }
+    }
+    var wrongIdx = ctx && typeof ctx.closestWrongIndex === 'function' ? ctx.closestWrongIndex(choices, item.target) : -1;
+    if (wrongIdx < 0) { for (var j = 0; j < choices.length; j++) if (j !== rightIdx) { wrongIdx = j; break; } }
+    var keepChoices = rightIdx >= 0 && wrongIdx >= 0 ? [rightIdx, wrongIdx].sort(function (a, b) { return a - b; }) : null;
+    var firstTwo = Math.min(2, sounds.length);
+    return [
+      { id: 'again', label: 'Listen again', announce: 'Listen again', audio: sounds.slice(), gapMs: timings.blendNormalGapMs || 600 },
+      { id: 'slower', label: 'Slower', announce: 'Slower', audio: sounds.slice(), gapMs: timings.blendCloserGapMs || 250 },
+      { id: 'cue', label: 'Here is the first sound', announce: 'Here is the first sound',
+        audio: sounds.slice(0, firstTwo), gapMs: 120,
+        boxes: phonemes.map(function (p, idx) { return { index: idx, lit: idx < firstTwo, filled: idx < firstTwo, label: idx < firstTwo ? p : '', clip: idx < firstTwo ? (sounds[idx] || null) : null }; }),
+        keepChoices: keepChoices },
+      { id: 'model', label: 'Watch and listen', announce: 'Watch and listen',
+        audio: sounds.slice().concat(wordClip ? [wordClip] : []), gapMs: timings.modelBoxGapMs || 380,
+        boxes: phonemes.map(function (p, idx) { return { index: idx, lit: true, filled: true, label: p, clip: sounds[idx] || null }; }),
+        clearAfter: true },
+    ];
   },
   render: function (item, ctx) {
     var doc = ctx.root.ownerDocument;
@@ -82,7 +110,10 @@ module.exports = {
       if (timer != null) { try { win.clearTimeout(timer); } catch (_) {} timer = null; }
     };
     var mark = function (index) {
-      cards.forEach(function (c, i) { c.box.style.outline = i === index ? '4px solid var(--accent)' : ''; c.box.style.outlineOffset = i === index ? '2px' : ''; });
+      cards.forEach(function (c, i) {
+        if (i === index) c.box.setAttribute('data-hearing', String(i + 1));
+        else c.box.removeAttribute('data-hearing');
+      });
     };
     var onDocStop = function (e) {
       if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
@@ -145,7 +176,13 @@ module.exports = {
             correctText: ctx.L.blending_correct,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.blending_missed, { word: item.target }) : ctx.L.blending_missed_no_letters,
           });
-          if (outcome !== 'correct') { box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true'); }
+          if (outcome !== 'correct') {
+            box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && !ctx.noFocus) {
+              var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
+              if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
+            }
+          }
         } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: shownWord }) : ctx.fmt(ctx.L.blending_option_n, { n: n })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       cards.push({ box: box, choose: choose, right: String(choice.text).toLowerCase() === String(item.target).toLowerCase() });
@@ -159,7 +196,6 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('soundReplays'); run(soundSteps()); } }, text: ctx.L.blending_hear_sounds }),
       hear ? hear.button : ctx.el('button', { type: 'button', on: { click: function () { ctx.support('optionReplays'); run(optionSteps(600)); } }, text: ctx.L.blending_play_all }),
-      ctx.el('button', { type: 'button', 'data-stop-audio': '', on: { click: function () { halt(); if (typeof ctx.stop === 'function') ctx.stop(); } }, text: ctx.L.stop_audio || 'Stop audio' }),
       hear ? hear.note : null,
     ]));
     ctx.root.appendChild(list);

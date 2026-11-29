@@ -14,7 +14,7 @@ beforeAll(() => {
   loadAlloModule('immersive_reader_module.js');
   Reader = window.AlloModules.FocusReaderOverlay;
 });
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); });
 afterEach(() => {
   if (root) act(() => root.unmount());
   root = null; host?.remove(); host = null;

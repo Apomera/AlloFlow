@@ -21,6 +21,7 @@
     var demoQrSlot = $('demo-qr-slot');
     var demoQrCaption = $('demo-qr-caption');
     var demoUnlockBtn = $('demo-unlock');
+    var demoDownloadPngBtn = $('demo-download-png');
     var demoWrongBtn = $('demo-wrong-key');
     var demoTamperBtn = $('demo-tamper');
 
@@ -44,6 +45,7 @@
     var copyPubBtn = $('copy-pub');
     var saveKeyBtn = $('save-key');
     var clearKeyBtn = $('clear-key');
+    var forgetBrowserKeyBtn = $('forget-browser-key');
 
     var sealDrop = $('seal-drop');
     var sealStationChk = $('seal-station-mode');
@@ -77,6 +79,7 @@
 
     var activeKey = null; // { kind, version, label, createdAt, fingerprint, publicKey, secretKey, readOnly }
     var keySaved = false;
+    var keyInBrowser = false;
     var sealedWithUnsavedKey = false;
     // 2026-11-23: the public key was copied out of this tab (a colleague may seal files with it), so the private key
     // is the only way to read those results, saved or not.
@@ -308,11 +311,14 @@
         keyUnsavedTag.textContent = activeKey.sample ? 'Sample key, for trying this page' : 'Private key not saved yet';
       }
       if (saveKeyBtn && activeKey.sample) saveKeyBtn.hidden = true;
+      if (forgetBrowserKeyBtn) forgetBrowserKeyBtn.hidden = !keyInBrowser || !!activeKey.sample || readOnly;
       if (keySaveHint) {
         keySaveHint.textContent = activeKey.sample
           ? 'This is a sample key, for trying this page with made-up students. It cannot be saved and cannot be used for files you give to students. Press Clear key from tab, then make your own key.'
           : readOnly
           ? 'Public key only: you can attach this key to student files in step 2. Unlocking student QR codes in step 3 needs the lead teacher\'s private key file (.json).'
+          : keyInBrowser
+          ? 'Saved in this browser for one-toggle QR makers and instant scanning here. Press Save private key (.json) if you want a backup for another computer.'
           : 'Save the private key file in your private teacher folder if you plan to scan results later or in a new tab. Closing this tab clears the key from memory.';
       }
       updateSaveNudge();
@@ -338,9 +344,18 @@
         activeKey = Q.generateKeyPair(keyLabelInput ? keyLabelInput.value : '');
         activeKey.readOnly = false;
         keySaved = false;
+        keyInBrowser = false;
         sealedWithUnsavedKey = false;
         publicKeyCopied = false;
         renderKey();
+        if (HANDOFF && typeof HANDOFF.saveAutoQrKey === 'function') {
+          HANDOFF.saveAutoQrKey(activeKey, Q).then(function () {
+            if (activeKey && !activeKey.sample) {
+              keyInBrowser = true;
+              renderKey();
+            }
+          }, function () {});
+        }
         setStatus(keyStatus, 'Created a new teacher key (Key ID ' + activeKey.fingerprint + '). Save the private key file if you will collect results later.', 'ok');
       } catch (err) {
         setStatus(keyStatus, (err && err.message) || 'Could not generate a teacher key in this browser.', 'warn');
@@ -423,10 +438,19 @@
           readOnly: false,
         };
         keySaved = true;
+        keyInBrowser = false;
         sealedWithUnsavedKey = false;
         publicKeyCopied = false;
         dropArmed = '';
         renderKey();
+        if (HANDOFF && typeof HANDOFF.saveAutoQrKey === 'function') {
+          HANDOFF.saveAutoQrKey(activeKey, Q).then(function () {
+            if (activeKey && !activeKey.sample && !activeKey.readOnly) {
+              keyInBrowser = true;
+              renderKey();
+            }
+          }, function () {});
+        }
         setStatus(keyStatus, 'Loaded teacher key (Key ID ' + activeKey.fingerprint + ').', 'ok');
       }, function () {
         setStatus(keyStatus, 'Could not read the selected key file.', 'warn');
@@ -441,12 +465,27 @@
         keyPubInput.select();
         setStatus(keyStatus, 'Public key selected. Press Ctrl+C (or Cmd+C) to copy.', '');
       };
+      var onKeyCopied = function () {
+        if (!activeKey.sample) publicKeyCopied = true;
+        setStatus(keyStatus, 'Public key copied (Key ID ' + activeKey.fingerprint + ').' + (unsavedPrivateKey() ? ' Save the private key file too: it is the only way to read the results.' : ''), unsavedPrivateKey() ? 'warn' : 'ok');
+      };
+      var execFallback = function () {
+        try {
+          var d = root.document;
+          if (d && d.body && typeof d.execCommand === 'function') {
+            var ta = d.createElement('textarea');
+            ta.value = activeKey.publicKey; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            d.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = d.execCommand('copy');
+            d.body.removeChild(ta);
+            if (ok) { onKeyCopied(); return; }
+          }
+        } catch (_) {}
+        fallback();
+      };
       try {
-        root.navigator.clipboard.writeText(activeKey.publicKey).then(function () {
-          if (!activeKey.sample) publicKeyCopied = true;
-          setStatus(keyStatus, 'Public key copied (Key ID ' + activeKey.fingerprint + ').' + (unsavedPrivateKey() ? ' Save the private key file too: it is the only way to read the results.' : ''), unsavedPrivateKey() ? 'warn' : 'ok');
-        }, fallback);
-      } catch (_) { fallback(); }
+        root.navigator.clipboard.writeText(activeKey.publicKey).then(onKeyCopied, execFallback);
+      } catch (_) { execFallback(); }
     });
 
     saveKeyBtn.addEventListener('click', function () {
@@ -476,12 +515,33 @@
       stopCamera();
       activeKey = null;
       keySaved = false;
+      keyInBrowser = false;
       sealedWithUnsavedKey = false;
       publicKeyCopied = false;
       if (demoPanel) demoPanel.hidden = true;
       renderKey();
       setStatus(keyStatus, 'Cleared the teacher key from this tab.', '');
     });
+    if (forgetBrowserKeyBtn) {
+      forgetBrowserKeyBtn.addEventListener('click', function () {
+        if (!confirmDrop('forget', 'Forget key in this browser')) return;
+        stopCamera();
+        var done = function () {
+          activeKey = null;
+          keySaved = false;
+          keyInBrowser = false;
+          sealedWithUnsavedKey = false;
+          publicKeyCopied = false;
+          renderKey();
+          setStatus(keyStatus, 'Removed the saved class key from this browser.', '');
+        };
+        if (HANDOFF && typeof HANDOFF.clearAutoQrKey === 'function') {
+          HANDOFF.clearAutoQrKey().then(done, done);
+        } else {
+          done();
+        }
+      });
+    }
 
     // --- Live Sample Demo (Dr. Katie Novak / IT reviewer 1-click walkthrough) ---
     function makeSampleResults() {
@@ -559,7 +619,7 @@
         var samples = makeSampleResults();
         demoCodes = samples.map(function (r) { return Q.sealResult(r, activeKey.publicKey).code; });
         clearNode(demoQrSlot);
-        demoQrSlot.appendChild(Q.qrImgEl(doc, demoCodes[0], 'Sample sealed QR code for BlueHeron7 (Key ID ' + activeKey.fingerprint + ')'));
+        demoQrSlot.appendChild(Q.qrImgEl(doc, demoCodes[0], 'Sample sealed QR code for BlueHeron7 (Key ID ' + activeKey.fingerprint + ')', 5));
         if (demoQrCaption) demoQrCaption.textContent = 'BlueHeron7 — Key ID ' + activeKey.fingerprint + ' (' + demoCodes[0].length + ' chars)';
         demoPanel.hidden = false;
         announce('Sample sealed QR ready for Key ID ' + activeKey.fingerprint + '.');
@@ -572,6 +632,14 @@
       demoUnlockBtn.addEventListener('click', function () {
         if (!demoCodes.length) return;
         ingestText(demoCodes.join('\n'), false);
+      });
+    }
+    if (demoDownloadPngBtn) {
+      demoDownloadPngBtn.addEventListener('click', function () {
+        if (!demoCodes.length) return;
+        var png = Q.qrPngDataUrl(demoCodes[0], 5);
+        downloadBlob('sample-sealed-qr__BlueHeron7.png', png.bytes, 'image/png');
+        setStatus(collectStatus, 'Saved sample-sealed-qr__BlueHeron7.png. Try opening it with Scan QR photo below.', 'ok');
       });
     }
     if (demoWrongBtn) {
@@ -1042,27 +1110,83 @@
     var hasCamera = !!(root.navigator && root.navigator.mediaDevices && typeof root.navigator.mediaDevices.getUserMedia === 'function');
     var scanCanvas = null;
 
-    // The pixels of a video frame, an image or a bitmap, at most maxSide on its long side.
-    function pixelsOf(src, w, h, maxSide) {
+    // The pixels of a video frame, an image or a bitmap, optionally center-cropped and scaled to at most maxSide.
+    function pixelsOf(src, w, h, maxSide, cropFrac) {
       if (!(w > 0) || !(h > 0)) return null;
-      var k = Math.min(1, maxSide / Math.max(w, h));
-      var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      var sx = 0, sy = 0, sw = w, sh = h;
+      if (cropFrac > 0 && cropFrac < 1) {
+        var side = Math.max(1, Math.round(Math.min(w, h) * cropFrac));
+        sx = Math.max(0, Math.floor((w - side) / 2));
+        sy = Math.max(0, Math.floor((h - side) / 2));
+        sw = Math.min(w - sx, side);
+        sh = Math.min(h - sy, side);
+      }
+      var k = Math.min(1, maxSide / Math.max(sw, sh));
+      var cw = Math.max(1, Math.round(sw * k)), ch = Math.max(1, Math.round(sh * k));
       if (!scanCanvas) scanCanvas = doc.createElement('canvas');
       scanCanvas.width = cw;
       scanCanvas.height = ch;
       var g = scanCanvas.getContext('2d', { willReadFrequently: true });
       if (!g) return null;
-      g.drawImage(src, 0, 0, cw, ch);
+      g.imageSmoothingEnabled = k < 1;
+      g.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
       return g.getImageData(0, 0, cw, ch);
+    }
+    function stretchContrast(px) {
+      var d = new Uint8ClampedArray(px.data.length);
+      var lo = 255, hi = 0, i;
+      for (i = 0; i < px.data.length; i += 4) {
+        var lum = (px.data[i] * 77 + px.data[i + 1] * 150 + px.data[i + 2] * 29) >> 8;
+        if (lum < lo) lo = lum;
+        if (lum > hi) hi = lum;
+      }
+      var span = Math.max(1, hi - lo);
+      for (i = 0; i < px.data.length; i += 4) {
+        var y = (px.data[i] * 77 + px.data[i + 1] * 150 + px.data[i + 2] * 29) >> 8;
+        var v = Math.max(0, Math.min(255, Math.round((y - lo) * 255 / span)));
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      return d;
+    }
+    function flipHorizontal(data, w, h) {
+      var out = new Uint8ClampedArray(data.length);
+      for (var y = 0; y < h; y++) {
+        var rowOff = y * w * 4;
+        for (var x = 0; x < w; x++) {
+          var srcI = rowOff + (w - 1 - x) * 4;
+          var dstI = rowOff + x * 4;
+          out[dstI] = data[srcI]; out[dstI + 1] = data[srcI + 1]; out[dstI + 2] = data[srcI + 2]; out[dstI + 3] = 255;
+        }
+      }
+      return out;
     }
     function readWithJsQr(src, w, h, fromPhoto) {
       if (!hasJsQr) return [];
       try {
-        var px = pixelsOf(src, w, h, fromPhoto ? 2000 : 1280);
+        var px = pixelsOf(src, w, h, fromPhoto ? 2000 : 1280, 1);
         if (!px) return [];
-        // A photo may be dark on light or light on dark; a camera frame of a screen is dark on light.
-        var got = root.jsQR(px.data, px.width, px.height, { inversionAttempts: fromPhoto ? 'attemptBoth' : 'dontInvert' });
-        return got && got.data ? [String(got.data)] : [];
+        var got = root.jsQR(px.data, px.width, px.height, { inversionAttempts: 'attemptBoth' });
+        if (got && got.data) return [String(got.data)];
+        var crop = pixelsOf(src, w, h, 1000, 0.68);
+        if (crop) {
+          got = root.jsQR(crop.data, crop.width, crop.height, { inversionAttempts: 'attemptBoth' });
+          if (got && got.data) return [String(got.data)];
+          var cropBoosted = stretchContrast(crop);
+          got = root.jsQR(cropBoosted, crop.width, crop.height, { inversionAttempts: 'attemptBoth' });
+          if (got && got.data) return [String(got.data)];
+          if (!fromPhoto) {
+            var flipped = flipHorizontal(cropBoosted, crop.width, crop.height);
+            got = root.jsQR(flipped, crop.width, crop.height, { inversionAttempts: 'attemptBoth' });
+            if (got && got.data) return [String(got.data)];
+          }
+        }
+        if (fromPhoto) {
+          var boosted = stretchContrast(px);
+          got = root.jsQR(boosted, px.width, px.height, { inversionAttempts: 'attemptBoth' });
+          if (got && got.data) return [String(got.data)];
+        }
+        return [];
       } catch (_) { return []; }
     }
     // The text of each QR code found in src, as a promise of a list (empty when none is found).
@@ -1151,10 +1275,19 @@
               if (val === lastCamCode && now - lastCamAt < 3500) continue;
               lastCamCode = val;
               lastCamAt = now;
-              ingestText(val, true);
+              if (!/^AFQR1:/i.test(val)) {
+                showCamToast('Saw a regular QR code, not an AlloFlow result code (expected AFQR1:).');
+                continue;
+              }
+              var resCam = ingestText(val, true);
+              if (resCam && resCam.added > 0 && camBox) {
+                camBox.classList.add('is-hit');
+                root.setTimeout(function () { if (camBox) camBox.classList.remove('is-hit'); }, 900);
+              }
             }
           }, function () { busy = false; });
         }, 250);
+        showCamToast('Scanning... hold the student\'s QR code steady inside the frame.');
         setStatus(collectStatus, 'Camera started. Hold a student\'s sealed QR code in front of the lens.', '');
       }, function () {
         if (gen !== camGen) return;
@@ -1253,6 +1386,23 @@
       renderCollected();
       setStatus(collectStatus, 'Cleared collected results from this tab.', '');
     });
+
+    if (HANDOFF && typeof HANDOFF.getAutoQrKey === 'function') {
+      HANDOFF.getAutoQrKey(Q).then(function (savedKey) {
+        if (!savedKey || activeKey) return;
+        activeKey = Object.assign({}, savedKey, { readOnly: false });
+        keySaved = false;
+        keyInBrowser = true;
+        sealedWithUnsavedKey = false;
+        publicKeyCopied = false;
+        renderKey();
+        setStatus(keyStatus, 'Class key ready in this browser (Key ID ' + activeKey.fingerprint + '). You can scan student QR codes right away.', 'ok');
+        if (root.location && /^#scan(?:=|$)/i.test(root.location.hash) && camToggleBtn) {
+          try { camToggleBtn.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); } catch (_) {}
+          try { camToggleBtn.focus(); } catch (_) {}
+        }
+      }, function () {});
+    }
 
     if (root.location && root.location.hash === '#seal-batch' && HANDOFF && typeof HANDOFF.take === 'function') {
       try {

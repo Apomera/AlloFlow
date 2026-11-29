@@ -21,6 +21,14 @@ function fmtInfo(template, params) {
   });
   return out;
 }
+function _ensureInfoModalA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-info-modal-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-info-modal-a11y-css";
+  style.textContent = '[data-info-modal="true"] :where(button,a,summary,[role="tab"],input,select,textarea,label){touch-action:manipulation}[data-info-modal="true"] :where(button,a,summary,[role="tab"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors:active){[data-info-modal="true"] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}[data-info-modal="true"]{border:1px solid CanvasText!important}}@media (prefers-reduced-motion:reduce){[data-info-modal="true"],[data-info-modal="true"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+  document.head.appendChild(style);
+}
 const OSS_CREDITS = [
   {
     group: "App framework",
@@ -1501,6 +1509,15 @@ function AtlasHighlight({ text, query }) {
 function copyAtlasLinkText(text) {
   const value = String(text || "");
   if (!value) return Promise.resolve(false);
+  if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+    return Promise.resolve(window.alloCopyText(value)).then((ok) => {
+      if (ok) return true;
+      if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(value).then(() => true).catch(() => copyAtlasLinkFallback(value));
+      }
+      return copyAtlasLinkFallback(value);
+    }).catch(() => copyAtlasLinkFallback(value));
+  }
   if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
     return navigator.clipboard.writeText(value).then(() => true).catch(() => copyAtlasLinkFallback(value));
   }
@@ -1898,7 +1915,7 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools }) {
       onChange: (event) => setAtlasQuery(event.target.value),
       onKeyDown: (event) => {
         if (event.key === "Escape" && atlasQuery) {
-          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
           event.preventDefault();
           event.stopPropagation();
           clearSearch();
@@ -2133,7 +2150,8 @@ function InfoModal({
     });
   };
   const reporter = typeof window !== "undefined" && window.AlloModules && window.AlloModules.ErrorReporter;
-  const openReportFromInfo = reporter && typeof reporter.openManualReport === "function" ? () => {
+  const reporterAllowed = !reporter || typeof reporter.canReport !== "function" || reporter.canReport();
+  const openReportFromInfo = reporter && reporterAllowed && typeof reporter.openManualReport === "function" ? () => {
     handleSetShowInfoModalToFalse();
     window.requestAnimationFrame(() => {
       try {
@@ -2245,7 +2263,7 @@ function InfoModal({
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === "function" && topTrap.root.contains(dialog))) return;
       if (event.key === "Escape") {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         const escapeClearTarget = event.target?.closest?.('[data-info-modal-escape-clears="true"]');
         if (escapeClearTarget?.value) return;
         event.preventDefault();
@@ -2254,6 +2272,7 @@ function InfoModal({
         return;
       }
       if (event.key !== "Tab") return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) {
         event.preventDefault();
@@ -2273,6 +2292,7 @@ function InfoModal({
         first.focus();
       }
     };
+    _ensureInfoModalA11yCss();
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
@@ -2410,7 +2430,7 @@ function InfoModal({
     const categoryName = featureCategoryNames[feature.category] || feature.category || "";
     return [feature.title, feature.desc, categoryName, feature.englishTitle, ...feature.aliases || []].some((value) => String(value || "").toLocaleLowerCase().includes(normalizedFeatureQuery));
   });
-  return /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200", onClick: handleSetShowInfoModalToFalse }, /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, className: "allo-docsuite bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2", role: "dialog", "aria-modal": "true", "aria-labelledby": "info-modal-title", "aria-describedby": "info-modal-description", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("p", { id: "info-modal-description", className: "sr-only" }, t("about.modal_description") || "About AlloFlow, a map of its tools, guides to major features, privacy information, and open-source credits."), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-700 px-4 py-3 sm:p-4 text-white flex justify-between items-center gap-3 shrink-0" }, /* @__PURE__ */ React.createElement("h3", { id: "info-modal-title", className: "min-w-0 font-bold text-lg leading-tight flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Layers, { size: 20, className: "shrink-0", "aria-hidden": "true" }), " ", t("about.title") || "About AlloFlow"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowInfoModalToFalse, className: "min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-indigo-600 focus:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { ref: tabListRef, className: "flex border-b border-slate-200 bg-slate-50 shrink-0 overflow-x-auto overscroll-x-contain scroll-px-2", role: "tablist", "aria-orientation": "horizontal", "aria-label": t("about.title") || "About AlloFlow" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200", onClick: handleSetShowInfoModalToFalse }, /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-info-modal": "true", tabIndex: -1, className: "allo-docsuite bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2", role: "dialog", "aria-modal": "true", "aria-labelledby": "info-modal-title", "aria-describedby": "info-modal-description", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("p", { id: "info-modal-description", className: "sr-only" }, t("about.modal_description") || "About AlloFlow, a map of its tools, guides to major features, privacy information, and open-source credits."), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-700 px-4 py-3 sm:p-4 text-white flex justify-between items-center gap-3 shrink-0" }, /* @__PURE__ */ React.createElement("h3", { id: "info-modal-title", className: "min-w-0 font-bold text-lg leading-tight flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Layers, { size: 20, className: "shrink-0", "aria-hidden": "true" }), " ", t("about.title") || "About AlloFlow"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowInfoModalToFalse, className: "min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-indigo-600 focus:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { ref: tabListRef, className: "flex border-b border-slate-200 bg-slate-50 shrink-0 overflow-x-auto overscroll-x-contain scroll-px-2", role: "tablist", "aria-orientation": "horizontal", "aria-label": t("about.title") || "About AlloFlow" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2604,7 +2624,7 @@ function InfoModal({
       onChange: (event) => setFeatureQuery(event.target.value),
       onKeyDown: (event) => {
         if (event.key === "Escape" && featureQuery) {
-          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
           event.preventDefault();
           event.stopPropagation();
           setFeatureQuery("");

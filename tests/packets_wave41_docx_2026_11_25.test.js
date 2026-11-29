@@ -146,9 +146,10 @@ describe('Wave 41: packets_docx.js OOXML .docx generator', () => {
     expect(studentPart).not.toContain('frog');
     expect(keyPart).toContain('frog');
 
-    // Toggle answerKeyOn: false omits page break & teacher key, and 1-row header when no classPeriod/score
+    // Toggle answerKeyOn: false with teacherReadAloud: false omits page break & teacher key, and 1-row header when no classPeriod/score
     const noKey = Docx.buildWordSoundsDocx(Object.assign({}, baseModel, {
       answerKeyOn: false,
+      teacherReadAloud: false,
       headerFields: { classPeriod: false, score: false },
     }));
     const noKeyXml = inspectDocx(noKey).byName['word/document.xml'];
@@ -156,6 +157,17 @@ describe('Wave 41: packets_docx.js OOXML .docx generator', () => {
     expect(noKeyXml).not.toContain('Teacher Answer Key');
     expect(noKeyXml).not.toContain('Class / Period:');
     expect(noKeyXml).not.toContain('Score:');
+
+    // Default teacherReadAloud (true) appends a separate Teacher Read-Aloud Script page for listening activities when answerKeyOn: false
+    const withReadAloud = Docx.buildWordSoundsDocx(Object.assign({}, baseModel, {
+      answerKeyOn: false,
+      headerFields: { classPeriod: false, score: false },
+    }));
+    const readAloudXml = inspectDocx(withReadAloud).byName['word/document.xml'];
+    expect(readAloudXml).toContain('<w:br w:type="page"/>');
+    expect(readAloudXml).toContain('Teacher Read-Aloud Script');
+    expect(readAloudXml.split('<w:br w:type="page"/>')[0]).not.toContain('frog');
+    expect(readAloudXml.split('<w:br w:type="page"/>')[1]).toContain('frog');
   });
 
   it('scales font sizes and writing line heights across compact (10pt), standard (11pt), and primary (13.5pt)', () => {

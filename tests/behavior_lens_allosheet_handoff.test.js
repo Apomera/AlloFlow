@@ -415,7 +415,8 @@ describe('BehaviorLens -> AlloSheet review UI contract', () => {
     expect(hostSource).toContain('onOpenAlloSheet: (artifact) =>');
     expect(hostSource).toContain('const bridge = window.AlloSheetHostBridge;');
     expect(hostSource).toContain('bridge.open({ theme, artifact })');
-    expect(hostSource).toContain("addToast('AlloSheet is still loading. Try again in a moment.', 'error')");
+    // 2026-11-27: AlloFlowANTI.txt localized the AlloSheet loading toast via t('toasts.allosheet_loading').
+    expect(hostSource).toContain("addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error')");
   });
 
   it.each(['delivered', 'unmount'])('renders the preview and retains protected controls through %s', async outcome => {

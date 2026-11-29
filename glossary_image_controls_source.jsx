@@ -97,6 +97,7 @@ async function prepareGlossaryMulberry(result, signal) {
     img.src = source;
   });
   const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 640; canvas.height = 688;
   const ctx = canvas.getContext('2d');
   if (!ctx || !image.naturalWidth || !image.naturalHeight) throw new Error('The symbol image could not be opened.');
@@ -160,6 +161,7 @@ async function prepareOfflineGlossarySymbol(hit, signal) {
     img.src = source;
   });
   const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 640; canvas.height = 688;
   const ctx = canvas.getContext('2d');
   if (!ctx || !image.naturalWidth || !image.naturalHeight) throw new Error('The offline picture could not be opened.');
@@ -214,6 +216,7 @@ async function prepareGlossaryPhoto(choice, signal) {
   const width = Math.min(960, image.naturalWidth);
   const height = Math.round(image.naturalHeight * (width / image.naturalWidth));
   const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('The photo could not be opened.');
   ctx.font = '13px sans-serif';

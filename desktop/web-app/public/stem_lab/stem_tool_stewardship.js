@@ -1320,7 +1320,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
     } catch (e) { fnMuted = false; }
     var flagMuted = false;
     try {
-      if (typeof window !== 'undefined') flagMuted = !!window._alloGlobalMute;
+      if (typeof window !== 'undefined') flagMuted = !!(window._alloGlobalMute || window.__alloGlobalMuted === true);
     } catch (e) { flagMuted = false; }
     return fnMuted || flagMuted;
   }

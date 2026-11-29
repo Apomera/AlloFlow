@@ -74336,16 +74336,27 @@
       }
     },
     "relieved": {
-      "batch": 54,
-      "order": [],
+      "batch": 62,
+      "add": [
+        {
+          "id": "relieved|a|x1",
+          "def": "Glad and calm because a worry, problem, or danger has ended",
+          "example": "He felt relieved when he found his lost keys.",
+          "source": "alloflow"
+        }
+      ],
+      "order": [
+        "relieved|a|x1"
+      ],
+      "keepOnlyOrdered": true,
       "senses": {
         "relieved|a|w1": {
           "verdict": "reject",
-          "reason": "Rare use of a word form; for young readers it is a form of \"relieve\", which the bank finds through \"relieve\"."
+          "reason": "Replaced by plain classroom feeling sense relieved|a|x1"
         },
         "relieved|a|w2": {
           "verdict": "reject",
-          "reason": "Rare use of a word form; for young readers it is a form of \"relieve\", which the bank finds through \"relieve\"."
+          "reason": "Replaced by plain classroom feeling sense relieved|a|x1"
         }
       }
     },
@@ -141829,9 +141840,120 @@
           "reason": "too hard to read: \"compounded with -self\", \"agent\"; the adjective meaning covers it"
         }
       }
+    },
+    "bug": {
+      "batch": 62,
+      "order": [
+        "bug|n|2",
+        "bug|n|1",
+        "bug|v|2"
+      ],
+      "senses": {
+        "bug|n|2": {
+          "verdict": "fixed",
+          "def": "A small insect or spider, such as an ant or a beetle",
+          "example": "A tiny bug crawled across the leaf."
+        },
+        "bug|n|1": {
+          "verdict": "good"
+        },
+        "bug|v|2": {
+          "verdict": "good"
+        }
+      }
+    },
+    "independence": {
+      "batch": 62,
+      "add": [
+        {
+          "id": "independence|n|x1",
+          "def": "Freedom of a country or people to govern themselves without control by another country",
+          "example": "The nation celebrated its independence each year.",
+          "source": "alloflow"
+        }
+      ],
+      "order": [
+        "independence|n|x1",
+        "independence|n|1",
+        "independence|n|2"
+      ],
+      "senses": {
+        "independence|n|1": {
+          "verdict": "good"
+        },
+        "independence|n|2": {
+          "verdict": "good"
+        }
+      }
+    },
+    "credit": {
+      "batch": 62,
+      "add": [
+        {
+          "id": "credit|n|x1",
+          "def": "Points a student earns for passing a class, needed to graduate",
+          "example": "You earn one credit for passing this science class.",
+          "source": "alloflow"
+        }
+      ],
+      "order": [
+        "credit|n|1",
+        "credit|n|2",
+        "credit|n|x1",
+        "credit|v|1"
+      ],
+      "senses": {
+        "credit|n|1": {
+          "verdict": "good"
+        },
+        "credit|n|2": {
+          "verdict": "good"
+        },
+        "credit|v|1": {
+          "verdict": "good"
+        }
+      }
+    },
+    "disappointed": {
+      "batch": 62,
+      "order": [
+        "disappointed|a|e1"
+      ],
+      "keepOnlyOrdered": true,
+      "senses": {
+        "disappointed|a|e1": {
+          "verdict": "fixed",
+          "def": "Sad or let down because something did not happen the way you hoped",
+          "example": "She felt disappointed when the outdoor game was rained out."
+        },
+        "disappointed|a|e2": {
+          "verdict": "reject",
+          "reason": "Starter audit 2026-11-28: archaic marriage-proposal sense"
+        }
+      }
+    },
+    "attendance": {
+      "batch": 62,
+      "add": [
+        {
+          "id": "attendance|n|x1",
+          "def": "Being present at school, class, or an event, and the record of who is there",
+          "example": "The teacher takes attendance at the start of every class.",
+          "source": "alloflow"
+        }
+      ],
+      "order": [
+        "attendance|n|x1",
+        "attendance|n|2"
+      ],
+      "senses": {
+        "attendance|n|2": {
+          "verdict": "good"
+        }
+      }
     }
   },
-  "updated": "2026-11-23",
+  "updated": "2026-11-28",
   "senseFixes": {
     "abandoning|n|1": {
       "def": "The act of leaving someone or something behind and not coming back",
@@ -148144,6 +148266,34 @@
     "zone|v|1": {
       "def": "If you ___ an area, you divide it into parts and give each part a use",
       "reason": "Blank fit, 2026-11-23: grammar: divide into it"
+    },
+    "seal|n|1": {
+      "def": "A sea mammal with smooth fur and flippers that swims in ocean water",
+      "reason": "Starter audit 2026-11-28: typo \"lives in watch\" -> water"
+    },
+    "distinguish|v|1": {
+      "def": "To see or point out how two things are different from each other",
+      "reason": "Starter audit 2026-11-28: garbled \"To be trying to make something easy to sort the item out\""
+    },
+    "outline|v|2": {
+      "def": "To give the main points or a short plan of something",
+      "reason": "Starter audit 2026-11-28: awkward \"To be summarizing something\""
+    },
+    "indicate|v|1": {
+      "def": "To point to something or show that it is there",
+      "reason": "Starter audit 2026-11-28: garbled \"To point something out or they point to it\""
+    },
+    "indicate|v|2": {
+      "def": "To be a sign of something or show what will happen",
+      "reason": "Starter audit 2026-11-28: garbled \"; they show something\""
+    },
+    "shy|a|1": {
+      "def": "Quiet and nervous around new people or in front of a group",
+      "reason": "Starter audit 2026-11-28: clearer classroom wording than \"Easily frightened, afraid, or careful\""
+    },
+    "relieve|v|2": {
+      "reject": true,
+      "reason": "Starter audit 2026-11-28: non-classroom bathroom sense (\"To urinate\")"
     }
   },
   "blankFitOk": {

@@ -92,11 +92,47 @@ function _promptIsolateSiblings(dialog) {
     });
   };
 }
+const _PROMPT_DIALOG_A11Y_CSS = `
+[data-prompt-dialog="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-prompt-dialog="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-prompt-dialog="true"] .allo-docsuite {
+    border: 1px solid CanvasText !important;
+  }
+  [data-prompt-dialog="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-prompt-dialog="true"],
+  [data-prompt-dialog="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+function _ensurePromptDialogA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-prompt-dialog-a11y-css")) return;
+  const s = document.createElement("style");
+  s.id = "allo-prompt-dialog-a11y-css";
+  s.textContent = _PROMPT_DIALOG_A11Y_CSS;
+  document.head.appendChild(s);
+}
 function _promptUseFocusTrap(ref, isOpen, onEscape) {
   const onEscapeRef = React.useRef(onEscape);
   onEscapeRef.current = onEscape;
   React.useEffect(() => {
     if (!isOpen || !ref || !ref.current || typeof document === "undefined") return void 0;
+    _ensurePromptDialogA11yCss();
     const dialog = ref.current;
     const previousFocus = document.activeElement;
     const trapStack = typeof window !== "undefined" ? window.__alloFocusTrapStack || (window.__alloFocusTrapStack = []) : null;
@@ -129,7 +165,7 @@ function _promptUseFocusTrap(ref, isOpen, onEscape) {
       }
     }
     const onDocumentKeyDown = (event) => {
-      if (!dialog.isConnected || !isTopTrap()) return;
+      if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.key === "Escape") {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
         if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -325,6 +361,7 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
+      "data-prompt-dialog": "true",
       role: "presentation",
       className: "fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none",
       onMouseDown: (e) => {

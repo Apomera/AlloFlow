@@ -246,6 +246,7 @@ describe('Project Settings accessibility', () => {
     const external = vi.spyOn(window, 'open').mockImplementation(() => null);
     const { dialog } = await renderDialog();
     await act(async () => [...dialog.querySelectorAll('button')].find(button => button.textContent.includes('Report a problem or send feedback')).click());
-    expect(external).toHaveBeenCalledExactlyOnceWith('https://docs.google.com/forms/d/e/1FAIpQLSd9dJexeOjd6fvFio9V0Jd45FDpuL7cSQNnm-BLmqyTwrPrhg/viewform', '_blank', 'noopener,noreferrer');
+    // 2026-11-27 (Item 3.4): Google Form fallback removed; adult feedback routes to packets-feedback.html#from-app.
+    expect(external).toHaveBeenCalledExactlyOnceWith('packets-feedback.html#from-app', '_blank', 'noopener,noreferrer');
   });
 });

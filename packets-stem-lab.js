@@ -76,11 +76,28 @@
     }).join('\n');
   }
 
+  function cleanHintSeg(val) {
+    return String(val == null ? '' : val).replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
+  }
+
+  function extractStemHint(parts) {
+    var rest = [];
+    var hint = '';
+    (Array.isArray(parts) ? parts : []).forEach(function (seg) {
+      var m = /^hint\s*=\s*(.+)$/i.exec(seg || '');
+      if (m && m[1].trim()) hint = m[1].trim();
+      else rest.push(seg);
+    });
+    return { parts: rest, hint: hint };
+  }
+
   function formatCircuitQuestions(items) {
     return (Array.isArray(items) ? items : []).map(function (it) {
       var cols = [it.prompt || '', it.questionKind === 'mc' ? 'mc' : 'numeric', it.answer || ''];
       if (it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length) cols.push(it.choices.join('; '));
       else if (it.unit) { cols.push(''); cols.push(it.unit); }
+      var h = cleanHintSeg(it.hint);
+      if (h) cols.push('hint=' + h);
       return cols.join(' | ');
     }).join('\n');
   }
@@ -101,7 +118,8 @@
       { id: 'b2', label: 'Bulb 2', resistance: Math.max(1, Number(r2) || 3), branch: topo === 'parallel' ? 1 : 0 },
     ];
     return splitLines(text).slice(0, 12).map(function (line, i) {
-      var p = line.split('|').map(function (s) { return s.trim(); });
+      var ext = extractStemHint(line.split('|').map(function (s) { return s.trim(); }));
+      var p = ext.parts;
       var prompt = p[0] || '';
       var kind = String(p[1] || 'numeric').toLowerCase() === 'mc' ? 'mc' : 'numeric';
       var ans = p[2] || '';
@@ -109,7 +127,7 @@
       var unit = p[4] || '';
       if (!prompt || !ans || ans === '?') return null;
       if (kind === 'mc' && choices.length < 2) return null;
-      return {
+      var out = {
         id: 'cir-' + (i + 1),
         word: 'Circuit Item ' + (i + 1),
         prompt: prompt,
@@ -123,6 +141,8 @@
         answer: ans,
         tolerance: 0.05,
       };
+      if (ext.hint) out.hint = ext.hint;
+      return out;
     }).filter(Boolean);
   }
 
@@ -130,20 +150,23 @@
     return (Array.isArray(items) ? items : []).map(function (it) {
       var cols = [it.prompt || '', it.questionKind === 'mc' ? 'mc' : 'numeric', it.answer || ''];
       if (it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length) cols.push(it.choices.join('; '));
+      var h = cleanHintSeg(it.hint);
+      if (h) cols.push('hint=' + h);
       return cols.join(' | ');
     }).join('\n');
   }
 
   function parseDataQuestions(text, unit) {
     return splitLines(text).slice(0, 12).map(function (line, i) {
-      var p = line.split('|').map(function (s) { return s.trim(); });
+      var ext = extractStemHint(line.split('|').map(function (s) { return s.trim(); }));
+      var p = ext.parts;
       var prompt = p[0] || '';
       var kind = String(p[1] || 'numeric').toLowerCase() === 'mc' ? 'mc' : 'numeric';
       var ans = p[2] || '';
       var choices = p[3] ? p[3].split(';').map(function (c) { return c.trim(); }).filter(Boolean) : [];
       if (!prompt || !ans || ans === '?') return null;
       if (kind === 'mc' && choices.length < 2) return null;
-      return {
+      var out = {
         id: 'dat-' + (i + 1),
         word: 'Data Item ' + (i + 1),
         prompt: prompt,
@@ -153,6 +176,8 @@
         answer: ans,
         tolerance: 0.1,
       };
+      if (ext.hint) out.hint = ext.hint;
+      return out;
     }).filter(Boolean);
   }
 
@@ -176,22 +201,27 @@
       } else {
         spec = 'classify=' + (it.angleDeg || 90);
       }
-      return [mode, it.prompt || '', spec].join(' | ');
+      var cols = [mode, it.prompt || '', spec];
+      var h = cleanHintSeg(it.hint);
+      if (h) cols.push('hint=' + h);
+      return cols.join(' | ');
     }).join('\n');
   }
 
   function parseGeometryTasks(text) {
     return splitLines(text).slice(0, 12).map(function (line, i) {
-      var p = line.split('|').map(function (s) { return s.trim(); });
+      var ext = extractStemHint(line.split('|').map(function (s) { return s.trim(); }));
+      var p = ext.parts;
       var mode = String(p[0] || '').toLowerCase();
       var prompt = p[1] || '';
       var spec = String(p[2] || '').toLowerCase();
       if (!prompt || !spec) return null;
+      var out = null;
       if (mode === 'tiles') {
         var aM = /area\s*=\s*(\d+)/.exec(spec);
         var pM = /perim\s*=\s*(\d+)/.exec(spec);
         if (!aM && !pM) return null;
-        return {
+        out = {
           id: 'geo-' + (i + 1),
           word: 'Grid Task ' + (i + 1),
           prompt: prompt,
@@ -202,13 +232,12 @@
           targetArea: aM ? Number(aM[1]) : undefined,
           targetPerimeter: pM ? Number(pM[1]) : undefined,
         };
-      }
-      if (mode === 'dims') {
+      } else if (mode === 'dims') {
         var shape = spec.indexOf('triangle') >= 0 ? 'triangle' : 'rectangle';
         var daM = /area\s*=\s*([0-9.]+)/.exec(spec);
         var dpM = /perim\s*=\s*([0-9.]+)/.exec(spec);
         if (!daM && !dpM) return null;
-        return {
+        out = {
           id: 'geo-' + (i + 1),
           word: 'Dimensions Task ' + (i + 1),
           prompt: prompt,
@@ -221,12 +250,11 @@
           targetArea: daM ? Number(daM[1]) : undefined,
           targetPerimeter: dpM ? Number(dpM[1]) : undefined,
         };
-      }
-      if (mode === 'angle') {
+      } else if (mode === 'angle') {
         var bM = /build\s*=\s*(\d+)/.exec(spec);
         var cM = /classify\s*=\s*(\d+)/.exec(spec);
         if (bM) {
-          return {
+          out = {
             id: 'geo-' + (i + 1),
             word: 'Angle Builder ' + (i + 1),
             prompt: prompt,
@@ -235,10 +263,9 @@
             startDeg: 30,
             targetDeg: Number(bM[1]),
           };
-        }
-        if (cM) {
+        } else if (cM) {
           var deg = Number(cM[1]);
-          return {
+          out = {
             id: 'geo-' + (i + 1),
             word: 'Angle Classifier ' + (i + 1),
             prompt: prompt,
@@ -249,7 +276,113 @@
           };
         }
       }
-      return null;
+      if (out && ext.hint) out.hint = ext.hint;
+      return out;
+    }).filter(Boolean);
+  }
+
+  function formatForcesTasks(items) {
+    return (Array.isArray(items) ? items : []).map(function (it) {
+      var mode = it.machineMode === 'ramp' ? 'ramp' : 'lever';
+      var cols;
+      if (mode === 'lever') {
+        var lm = it.leftMass != null ? it.leftMass : 6;
+        var ld = it.leftDist != null ? it.leftDist : 2;
+        var rm = it.rightMass != null ? it.rightMass : 2;
+        var rd = it.rightDist != null ? it.rightDist : 2;
+        var tgt = it.targetType ? it.targetType : '?';
+        var flags = ['L=' + lm + 'x' + ld, 'R=' + rm + 'x' + rd, 'target=' + tgt];
+        if (it.leftLocked === false) flags.push('freeL');
+        if (it.rightLocked === true) flags.push('lockR');
+        if (it.rightMassLocked === true) flags.push('lockRM');
+        if (it.rightDistLocked === true) flags.push('lockRD');
+        cols = ['lever', it.prompt || '', flags.join(',')];
+      } else {
+        var kind = it.questionKind === 'mc' ? 'mc' : 'numeric';
+        var ans = it.answer != null && it.answer !== '' ? String(it.answer) : '?';
+        var spec = 'len=' + (it.startLength != null ? it.startLength : 4)
+          + ',ht=' + (it.startHeight != null ? it.startHeight : 2)
+          + ',load=' + (it.loadForce != null ? it.loadForce : 24);
+        cols = ['ramp', it.prompt || '', kind, ans];
+        if (kind === 'mc' && Array.isArray(it.choices) && it.choices.length) {
+          cols.push(it.choices.join('; '));
+          cols.push(spec);
+        } else {
+          cols.push(spec);
+          if (it.unit) cols.push('unit=' + it.unit);
+        }
+      }
+      var h = cleanHintSeg(it.hint);
+      if (h) cols.push('hint=' + h);
+      return cols.join(' | ');
+    }).join('\n');
+  }
+
+  function parseForcesTasks(text) {
+    return splitLines(text).slice(0, 12).map(function (line, i) {
+      var ext = extractStemHint(line.split('|').map(function (s) { return s.trim(); }));
+      var p = ext.parts;
+      var mode = String(p[0] || '').toLowerCase();
+      var prompt = p[1] || '';
+      if (!prompt) return null;
+      var out = null;
+      if (mode === 'lever') {
+        var spec = String(p[2] || '');
+        var lM = /l\s*=\s*(\d+)\s*x\s*(\d+)/i.exec(spec);
+        var rM = /r\s*=\s*(\d+)\s*x\s*(\d+)/i.exec(spec);
+        var tM = /target\s*=\s*([a-z_?]+)/i.exec(spec);
+        var target = tM ? tM[1].toLowerCase() : 'balance';
+        if (target === '?') return null;
+        if (target !== 'left_heavy' && target !== 'right_heavy') target = 'balance';
+        out = {
+          id: 'frc-' + (i + 1),
+          word: 'Lever Task ' + (i + 1),
+          prompt: prompt,
+          machineMode: 'lever',
+          leftMass: lM ? Math.max(1, Math.min(10, Number(lM[1]))) : 6,
+          leftDist: lM ? Math.max(1, Math.min(4, Number(lM[2]))) : 2,
+          leftLocked: !/\bfreeL\b/i.test(spec),
+          rightMass: rM ? Math.max(1, Math.min(10, Number(rM[1]))) : 2,
+          rightDist: rM ? Math.max(1, Math.min(4, Number(rM[2]))) : 2,
+          rightLocked: /\blockR\b/i.test(spec),
+          rightMassLocked: /\blockRM\b/i.test(spec),
+          rightDistLocked: /\blockRD\b/i.test(spec),
+          targetType: target,
+        };
+      } else if (mode === 'ramp') {
+        var kind = String(p[2] || 'numeric').toLowerCase() === 'mc' ? 'mc' : 'numeric';
+        var ans = p[3] || '';
+        if (!ans || ans === '?') return null;
+        var choices = [];
+        var specStr = '';
+        var unit = '';
+        for (var j = 4; j < p.length; j++) {
+          var seg = p[j] || '';
+          if (/^unit\s*=/i.test(seg)) unit = seg.replace(/^unit\s*=\s*/i, '').trim();
+          else if (/\blen\s*=|\bht\s*=|\bload\s*=/i.test(seg)) specStr = seg;
+          else if (kind === 'mc' && seg.indexOf(';') >= 0) choices = seg.split(';').map(function (c) { return c.trim(); }).filter(Boolean);
+        }
+        if (kind === 'mc' && choices.length < 2) return null;
+        var lenM = /len\s*=\s*(\d+)/i.exec(specStr);
+        var htM = /ht\s*=\s*(\d+)/i.exec(specStr);
+        var loadM = /load\s*=\s*(\d+)/i.exec(specStr);
+        out = {
+          id: 'frc-' + (i + 1),
+          word: 'Ramp Task ' + (i + 1),
+          prompt: prompt,
+          machineMode: 'ramp',
+          startLength: lenM ? Math.max(2, Math.min(12, Number(lenM[1]))) : 4,
+          startHeight: htM ? Math.max(1, Math.min(6, Number(htM[1]))) : 2,
+          loadForce: loadM ? Math.max(4, Math.min(120, Number(loadM[1]))) : 24,
+          questionKind: kind,
+          choices: choices,
+          unit: unit,
+          answer: ans,
+          tolerance: 0.1,
+        };
+      }
+      if (out && ext.hint) out.hint = ext.hint;
+      return out;
     }).filter(Boolean);
   }
 
@@ -263,6 +396,7 @@
     var cir = stem.starterById('circuit_series_basics');
     var dat = stem.starterById('data_plant_growth');
     var geo = stem.starterById('geom_area_perimeter');
+    var frc = stem.starterById('forces_simple_machines');
     return {
       starterId: cir.id,
       activity: cir.activity,
@@ -270,11 +404,16 @@
       adaptiveScaffold: false,
       form: 'Form A',
       timeMin: '',
+      allowReadAloudInCheck: false,
       title: cir.title,
       homeLanguages: [],
       glossaryText: '',
       stationMode: false,
       qrPublicKey: '',
+      wsForm: 'A',
+      wsEasier: false,
+      wsFont: 'arial',
+      wsPageSize: 'letter',
       circuit: {
         topology: cir.items[0].topology,
         voltage: cir.items[0].voltage,
@@ -291,6 +430,10 @@
       },
       geometry: {
         qsText: formatGeometryTasks(geo.items),
+      },
+      forces: {
+        qsText: frc ? formatForcesTasks(frc.items) : '',
+        stretchItems: (frc && frc.stretchItems) || [],
       },
     };
   }
@@ -321,6 +464,11 @@
       state.geometry = {
         qsText: formatGeometryTasks(starter.items),
       };
+    } else if (starter.activity === 'stem_forces_lever') {
+      state.forces = {
+        qsText: formatForcesTasks(starter.items),
+        stretchItems: starter.stretchItems || [],
+      };
     }
     remember();
   }
@@ -329,17 +477,59 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
   }
 
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      if (!ls || typeof ls.getItem !== 'function') return empty;
+      var raw = ls.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var frmRaw = typeof parsed.form === 'string' ? parsed.form.trim().toLowerCase() : '';
+      var frm = frmRaw === 'a' ? 'A' : (frmRaw === 'b' ? 'B' : (frmRaw === 'c' ? 'C' : (frmRaw === 'mix' ? 'mix' : '')));
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        form: frm,
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function applySharedUdlDefaults(base) {
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) base.wsFont = wsNormalizeFontFamily(udl.fontFamily);
+    if (udl.pageSize) base.wsPageSize = wsNormalizePageSize(udl.pageSize);
+    if (udl.form) base.wsForm = wsNormalizeForm(udl.form);
+    if (udl.bilingualLang) base.homeLanguages = [udl.bilingualLang];
+    return base;
+  }
+
   function recall() {
     var base = defaultState();
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) return applySharedUdlDefaults(base);
       var parsed = JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
       if (!parsed || typeof parsed !== 'object') return base;
       return Object.assign(base, parsed, {
+        allowReadAloudInCheck: !!parsed.allowReadAloudInCheck,
+        wsForm: wsNormalizeForm(parsed.wsForm),
+        wsEasier: !!parsed.wsEasier,
+        wsFont: wsNormalizeFontFamily(parsed.wsFont),
+        wsPageSize: wsNormalizePageSize(parsed.wsPageSize),
         circuit: Object.assign(base.circuit, parsed.circuit || {}),
         data: Object.assign(base.data, parsed.data || {}),
         geometry: Object.assign(base.geometry, parsed.geometry || {}),
+        forces: Object.assign(base.forces, parsed.forces || {}),
         homeLanguages: Array.isArray(parsed.homeLanguages) ? parsed.homeLanguages : [],
       });
     } catch (_) {
@@ -359,6 +549,9 @@
       extra.datasetCsv = state.data.csvText;
       extra.datasetTitle = state.data.datasetTitle || state.title;
       extra.unit = state.data.unit;
+    } else if (act === 'stem_forces_lever') {
+      items = parseForcesTasks(state.forces.qsText);
+      if (state.forces.stretchItems && state.forces.stretchItems.length) extra.stretchItems = state.forces.stretchItems;
     } else {
       items = parseGeometryTasks(state.geometry.qsText);
     }
@@ -373,6 +566,7 @@
       form: state.form || 'Form A',
       timeLimitS: state.mode === 'probe' && mins > 0 ? Math.round(mins * 60) : null,
       teacherCode: state.mode === 'probe' && teacherCode ? teacherCode : undefined,
+      allowReadAloudInCheck: Boolean(state.allowReadAloudInCheck),
       items: items,
       homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
       bilingualGlossary: Object.keys(gloss).length ? gloss : undefined,
@@ -389,9 +583,54 @@
     return '';
   }
 
+  function validateStemMcLines(activity, text) {
+    var lines = splitLines(text).slice(0, 12);
+    for (var i = 0; i < lines.length; i++) {
+      var lineNum = i + 1;
+      var ext = extractStemHint(lines[i].split('|').map(function (s) { return s.trim(); }));
+      var p = ext.parts;
+      var kind = '', ans = '', choicesRaw = '';
+      if (activity === 'stem_circuit' || activity === 'stem_data_explorer') {
+        kind = String(p[1] || 'numeric').toLowerCase();
+        ans = String(p[2] || '').trim();
+        choicesRaw = p[3] || '';
+      } else if (activity === 'stem_forces_lever') {
+        if (String(p[0] || '').toLowerCase() !== 'ramp') continue;
+        kind = String(p[2] || 'numeric').toLowerCase();
+        ans = String(p[3] || '').trim();
+        choicesRaw = p[5] || '';
+      } else {
+        continue;
+      }
+      if (kind !== 'mc') continue;
+      var choices = String(choicesRaw).split(';').map(function (c) { return c.trim(); }).filter(Boolean);
+      if (choices.length < 2) {
+        return 'Line ' + lineNum + ': a multiple-choice question needs at least 2 choices separated by ;.';
+      }
+      var seen = Object.create(null);
+      for (var j = 0; j < choices.length; j++) {
+        var low = choices[j].toLowerCase();
+        if (seen[low]) return 'Line ' + lineNum + ': remove duplicate choice "' + choices[j] + '".';
+        seen[low] = true;
+      }
+      if (!ans || ans === '?') {
+        return 'Line ' + lineNum + ': enter the correct answer so it matches one of the choices.';
+      }
+      if (!seen[ans.toLowerCase()]) {
+        return 'Line ' + lineNum + ': the answer "' + ans + '" must match one of the choices.';
+      }
+    }
+    return '';
+  }
+
   function validateStep2() {
     var p1 = validateStep1();
     if (p1) return p1;
+    var mcErr = '';
+    if (state.activity === 'stem_circuit') mcErr = validateStemMcLines('stem_circuit', state.circuit.qsText);
+    else if (state.activity === 'stem_data_explorer') mcErr = validateStemMcLines('stem_data_explorer', state.data.qsText);
+    else if (state.activity === 'stem_forces_lever') mcErr = validateStemMcLines('stem_forces_lever', state.forces.qsText);
+    if (mcErr) return mcErr;
     var cfg = buildLabConfig();
     if (state.activity === 'stem_data_explorer') {
       var parsed = stem.parseCsvDataset(state.data.csvText);
@@ -440,6 +679,7 @@
     $('f-adaptive').checked = !!state.adaptiveScaffold;
     $('f-form').value = state.form || 'Form A';
     $('f-time-min').value = state.timeMin === '' ? '' : String(state.timeMin);
+    if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
   }
 
   function updateLiveCalculations() {
@@ -461,6 +701,11 @@
       var st = stem.computeDatasetStats(parsed.rows, 'ALL');
       var dqs = parseDataQuestions(state.data.qsText, state.data.unit);
       setText('dat-live-calc', parsed.rows.length + ' rows parsed (Mean: ' + (st.mean != null ? st.mean : '-') + ', Median: ' + (st.median != null ? st.median : '-') + ', Range: ' + (st.range != null ? st.range : '-') + ') | ' + dqs.length + ' questions ready.');
+    } else if (state.activity === 'stem_forces_lever') {
+      var fqs = parseForcesTasks(state.forces.qsText);
+      var leverCount = fqs.filter(function (x) { return x.machineMode === 'lever'; }).length;
+      var rampCount = fqs.filter(function (x) { return x.machineMode === 'ramp'; }).length;
+      setText('frc-live-calc', fqs.length + ' forces & machines tasks ready (' + leverCount + ' lever, ' + rampCount + ' ramp).');
     } else {
       var gqs = parseGeometryTasks(state.geometry.qsText);
       setText('geo-live-calc', gqs.length + ' geometry tasks ready.');
@@ -506,6 +751,7 @@
     $('ed-circuit').hidden = state.activity !== 'stem_circuit';
     $('ed-data').hidden = state.activity !== 'stem_data_explorer';
     $('ed-geometry').hidden = state.activity !== 'stem_geometry_grid';
+    if ($('ed-forces')) $('ed-forces').hidden = state.activity !== 'stem_forces_lever';
 
     $('f-cir-topo').value = state.circuit.topology || 'series';
     $('f-cir-volts').value = String(state.circuit.voltage || 6);
@@ -519,6 +765,7 @@
     $('f-dat-qs').value = state.data.qsText || '';
 
     $('f-geo-qs').value = state.geometry.qsText || '';
+    if ($('f-frc-qs')) $('f-frc-qs').value = (state.forces && state.forces.qsText) || '';
 
     $('f-glossary').value = state.glossaryText || '';
     $('f-station-mode').checked = !!state.stationMode;
@@ -576,6 +823,241 @@
 
   var builtCfg = null;
 
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_FALLBACK = {
+    es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee con atenci\u00f3n los datos del laboratorio y responde cada pregunta. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos en casa revisando cada paso del laboratorio.' },
+    fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement les donn\u00e9es du laboratoire et r\u00e9ponds \u00e0 chaque question. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble \u00e0 la maison en revoyant chaque \u00e9tape.' },
+    zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u5b9e\u9a8c\u6570\u636e\u5e76\u56de\u7b54\u6bcf\u4e00\u9898\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\uff0c\u4e5f\u53ef\u4ee5\u68c0\u67e5\u7b54\u6848\u3002', familyNoteHeading: '\u5bb6\u957f\u8bf4\u660e', familyNote: '\u8bf7\u5728\u5bb6\u4e0e\u5b69\u5b50\u4e00\u8d77\u590d\u4e60\u5b9e\u9a8c\u6b65\u9aa4\u3002' },
+    ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0645\u062e\u062a\u0628\u0631 \u0628\u0639\u0646\u0627\u064a\u0629 \u062b\u0645 \u0623\u062c\u0628 \u0639\u0646 \u0643\u0644 \u0633\u0624\u0627\u0644. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.', familyNoteHeading: '\u0645\u0644\u0627\u062d\u0638\u0629 \u0644\u0644\u0623\u0633\u0631\u0629', familyNote: '\u062a\u062f\u0631\u0628\u0648\u0627 \u0645\u0639\u064b\u0627 \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644 \u0639\u0644\u0649 \u062e\u0637\u0648\u0627\u062a \u0627\u0644\u0645\u062e\u062a\u0628\u0631.' },
+    vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc k\u1ef9 d\u1eef li\u1ec7u th\u00ed nghi\u1ec7m v\u00e0 tr\u1ea3 l\u1eddi t\u1eebng c\u00e2u h\u1ecfi. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.', familyNoteHeading: 'Ghi ch\u00fa cho gia \u0111\u00ecnh', familyNote: 'H\u00e3y c\u00f9ng con \u00f4n l\u1ea1i t\u1eebng b\u01b0\u1edbc th\u00ed nghi\u1ec7m \u1edf nh\u00e0.' },
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o os dados do laborat\u00f3rio e responda a cada pergunta. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos em casa revisando cada etapa do laborat\u00f3rio.' }
+  };
+  var ANGLE_CLASS_CHOICES = ['Acute (< 90 deg)', 'Right (90 deg)', 'Obtuse (91-179 deg)', 'Straight (180 deg)'];
+
+  function wsEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function wsNormalizeForm(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase();
+    if (s === 'b' || s === 'form b') return 'B';
+    if (s === 'c' || s === 'form c') return 'C';
+    if (s === 'mix' || s === 'mixed' || s === 'form mix') return 'mix';
+    return 'A';
+  }
+  function wsFormBadgeLabel(form) {
+    var f = wsNormalizeForm(form);
+    if (f === 'B') return 'Form B';
+    if (f === 'C') return 'Form C';
+    if (f === 'mix') return 'Mix';
+    return '';
+  }
+  function wsNormalizeFontFamily(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+  function wsFontEntry(value) {
+    return WS_PRINT_FONTS[wsNormalizeFontFamily(value)] || WS_PRINT_FONTS.arial;
+  }
+  function wsNormalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+  function wsNormalizeBilingualLang(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().slice(0, 8);
+    if (s.indexOf('-') > 0) s = s.split('-')[0];
+    return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
+  }
+  function wsBilingualPack(langCode) {
+    var code = wsNormalizeBilingualLang(langCode);
+    if (!code) return null;
+    var fb = WS_BILINGUAL_FALLBACK[code];
+    var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
+    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var str = src && src.strings ? src.strings : null;
+    return {
+      code: code,
+      name: (src && src.name) || (fb && fb.name) || code,
+      nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
+      dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
+      directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
+      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      familyNoteHeading: (str && str.family_note_heading) || (fb && fb.familyNoteHeading) || 'Family note',
+      familyNote: (str && str.family_note) || (fb && fb.familyNote) || ''
+    };
+  }
+  function fnv1a32(text) {
+    var h = 2166136261 >>> 0;
+    var s = String(text || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul ? Math.imul(h, 16777619) : ((h * 16777619) >>> 0);
+    }
+    return (h >>> 0) || 1;
+  }
+  function makeSeededPrng(seedStr) {
+    var st = fnv1a32(seedStr);
+    return function () {
+      st = (st + 0x6D2B79F5) >>> 0;
+      var t = st;
+      t = Math.imul ? Math.imul(t ^ (t >>> 15), t | 1) : (((t ^ (t >>> 15)) * (t | 1)) >>> 0);
+      t ^= t + (Math.imul ? Math.imul(t ^ (t >>> 7), t | 61) : (((t ^ (t >>> 7)) * (t | 61)) >>> 0));
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function seededShuffle(arr, seedStr) {
+    var out = Array.isArray(arr) ? arr.slice() : [];
+    if (out.length < 2) return out;
+    var rng = makeSeededPrng(seedStr);
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+  function sameArrOrder(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function shuffleForForm(list, form, seedBase) {
+    var src = Array.isArray(list) ? list.slice() : [];
+    var f = wsNormalizeForm(form);
+    if (f === 'A' || src.length < 2) return src;
+    var base = String(seedBase || 'stem');
+    var formB = seededShuffle(src, base + '|form:B');
+    if (sameArrOrder(formB, src)) formB = src.slice(1).concat(src.slice(0, 1));
+    if (f === 'B') return formB;
+    if (f === 'C') {
+      var formC = seededShuffle(src, base + '|form:C');
+      if (sameArrOrder(formC, src) || sameArrOrder(formC, formB)) {
+        formC = src.slice().reverse();
+        if (sameArrOrder(formC, src) || sameArrOrder(formC, formB)) {
+          formC = formB.slice(1).concat(formB.slice(0, 1));
+        }
+      }
+      return formC;
+    }
+    var formMix = seededShuffle(src, base + '|form:mix');
+    if (sameArrOrder(formMix, src)) formMix = src.slice(1).concat(src.slice(0, 1));
+    return formMix;
+  }
+  function trimChoicesEasier(arr, isRightFn, seedStr) {
+    if (!Array.isArray(arr) || arr.length <= 2) return Array.isArray(arr) ? arr.slice() : [];
+    var rightItem = null;
+    var wrongs = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (isRightFn(arr[i])) {
+        if (rightItem === null) rightItem = arr[i];
+      } else {
+        wrongs.push(arr[i]);
+      }
+    }
+    if (rightItem === null || !wrongs.length) return arr.slice();
+    var pickIdx = fnv1a32(seedStr || 'easier') % wrongs.length;
+    var wrongItem = wrongs[pickIdx];
+    return arr.filter(function (c) { return c === rightItem || c === wrongItem; });
+  }
+  function getStemPrintOpts(cfg, overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var formSel = $('f-ws-form');
+    var easierBox = $('f-ws-easier');
+    var fontSel = $('f-ws-font');
+    var pageSel = $('f-ws-page-size');
+    var keyBox = $('f-paper-stem-key');
+    var form = wsNormalizeForm(o.form !== undefined ? o.form : (formSel ? formSel.value : (state && state.wsForm)));
+    var easier = o.easier !== undefined ? !!o.easier : (easierBox ? !!easierBox.checked : !!(state && state.wsEasier));
+    var fontId = wsNormalizeFontFamily(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.wsFont))));
+    var pageSize = wsNormalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.wsPageSize)));
+    var answerKey = o.answerKey !== undefined ? !!o.answerKey : (o.answerKeyOn !== undefined ? !!o.answerKeyOn : (!keyBox || !!keyBox.checked));
+    var rawLangs = [];
+    if (Array.isArray(o.homeLanguages)) rawLangs = o.homeLanguages.slice();
+    else if (o.bilingualLang) rawLangs = [o.bilingualLang];
+    else if (cfg && Array.isArray(cfg.homeLanguages)) rawLangs = cfg.homeLanguages.slice();
+    else if (state && Array.isArray(state.homeLanguages)) rawLangs = state.homeLanguages.slice();
+    var bilingualLangs = [];
+    rawLangs.forEach(function (c) {
+      var norm = wsNormalizeBilingualLang(c);
+      if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
+    });
+    var bilingualPacks = bilingualLangs.map(wsBilingualPack).filter(Boolean);
+    var formSeed = o.formSeed != null && String(o.formSeed).trim() !== '' ? String(o.formSeed).trim() : (cfg && cfg.title ? cfg.title : 'stem');
+    return {
+      form: form,
+      formBadge: wsFormBadgeLabel(form),
+      formSeed: formSeed,
+      easier: easier,
+      fontId: fontId,
+      font: wsFontEntry(fontId),
+      pageSize: pageSize,
+      answerKey: answerKey,
+      bilingualLangs: bilingualLangs,
+      bilingualPacks: bilingualPacks,
+      bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
+      bilingual: bilingualPacks.length ? bilingualPacks[0] : null
+    };
+  }
+
+  function prepareStemPrintData(cfg, opts) {
+    if (!cfg) return null;
+    var rawItems = Array.isArray(cfg.items) ? cfg.items.slice() : [];
+    var seedBase = opts.formSeed + '|' + (cfg.activity || 'stem');
+    var ordered = opts.form !== 'A' ? shuffleForForm(rawItems, opts.form, seedBase + ':items') : rawItems;
+    var items = ordered.map(function (it, idx) {
+      var next = Object.assign({}, it);
+      if (next.questionKind === 'mc' && Array.isArray(next.choices) && next.choices.length) {
+        var ch = next.choices.slice();
+        if (opts.form !== 'A' && ch.length > 1) {
+          ch = shuffleForForm(ch, opts.form, seedBase + ':ch:' + idx + ':' + (next.prompt || ''));
+        }
+        if (opts.easier && ch.length > 2) {
+          var want = String(next.answer || '').trim().toLowerCase();
+          ch = trimChoicesEasier(ch, function (c) {
+            return String(c || '').trim().toLowerCase() === want;
+          }, seedBase + ':easy:' + (next.prompt || '') + ':' + idx);
+        }
+        next.choices = ch;
+      } else if (next.geoMode === 'angle' && next.targetType === 'classify_angle') {
+        var aCh = ANGLE_CLASS_CHOICES.slice();
+        if (opts.form !== 'A') {
+          aCh = shuffleForForm(aCh, opts.form, seedBase + ':ach:' + idx + ':' + (next.prompt || ''));
+        }
+        if (opts.easier && aCh.length > 2) {
+          var wantAngle = String(next.answer || (stem && stem.classifyAngleDeg ? stem.classifyAngleDeg(next.angleDeg) : '')).trim().toLowerCase();
+          aCh = trimChoicesEasier(aCh, function (c) {
+            return String(c || '').trim().toLowerCase().indexOf(wantAngle) === 0;
+          }, seedBase + ':aeasy:' + (next.prompt || '') + ':' + idx);
+        }
+        next.printChoices = aCh;
+      }
+      return next;
+    });
+    return {
+      activity: cfg.activity,
+      title: cfg.title || 'STEM Lab Recording Sheet',
+      items: items,
+      rawFirst: rawItems[0] || {},
+      datasetCsv: cfg.datasetCsv || cfg.csvText || (state && state.data ? state.data.csvText : '') || '',
+      datasetTitle: cfg.datasetTitle || cfg.title || 'Lab Data',
+      unit: cfg.unit || (state && state.data ? state.data.unit : '') || ''
+    };
+  }
+
   function appendPaperChoices(parent, choices) {
     var ul = el('ul', 'paper-stem-choices');
     (Array.isArray(choices) ? choices : []).forEach(function (ch) {
@@ -592,27 +1074,56 @@
   function drawPaperSheet(cfg, res) {
     var sheet = $('paper-stem-sheet');
     var fold = $('paper-stem-fold');
-    var keyBox = $('f-paper-stem-key');
     var docxBtn = $('download-docx');
+    var wsBtn = $('download-worksheet');
+    var cerBtn = $('download-cer');
+    var cerDocxBtn = $('download-cer-docx');
+    var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
     if (!cfg || !res) {
       sheet.setAttribute('data-ready', '0');
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
+      if (wsBtn) wsBtn.hidden = true;
+      if (cerBtn) cerBtn.hidden = true;
+      if (cerDocxBtn) cerDocxBtn.hidden = true;
+      if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
 
+    var opts = getStemPrintOpts(cfg);
+    var prep = prepareStemPrintData(cfg, opts);
+    if (!prep) return;
+
+    sheet.setAttribute('data-form', opts.form);
+    sheet.setAttribute('data-easier', opts.easier ? '1' : '0');
+    sheet.setAttribute('data-font', opts.fontId);
+    sheet.setAttribute('data-page-size', opts.pageSize);
+    if (opts.bilingualLang) sheet.setAttribute('data-bilingual-lang', opts.bilingualLang);
+    else sheet.removeAttribute('data-bilingual-lang');
+
     var header = el('div', 'paper-stem-header');
-    header.appendChild(el('h4', 'paper-stem-title', cfg.title || 'STEM Lab Recording Sheet'));
+    header.appendChild(el('h4', 'paper-stem-title', prep.title));
+    if (opts.formBadge) header.appendChild(el('span', 'ws-form-badge', opts.formBadge));
     header.appendChild(el('p', 'paper-stem-fields', 'Name: ________________________   Date: ______________'));
     sheet.appendChild(header);
 
-    var items = Array.isArray(cfg.items) ? cfg.items : [];
+    opts.bilingualPacks.forEach(function (pack) {
+      var biBox = el('div', 'ws-bilingual-box');
+      biBox.setAttribute('lang', pack.code);
+      biBox.setAttribute('dir', pack.dir);
+      biBox.setAttribute('data-bilingual-lang', pack.code);
+      biBox.appendChild(el('p', 'paper-stem-sub', pack.directionsHeading));
+      biBox.appendChild(el('p', '', pack.directionsText));
+      sheet.appendChild(biBox);
+    });
+
+    var items = prep.items;
     var keyEntries = [];
 
-    if (cfg.activity === 'stem_circuit') {
-      var first = items[0] || {};
+    if (prep.activity === 'stem_circuit') {
+      var first = prep.rawFirst || items[0] || {};
       var topo = first.topology === 'parallel' ? 'Parallel' : 'Series';
       var volts = Number(first.voltage) || Number(state.circuit.voltage) || 6;
       var bulbs = Array.isArray(first.bulbs) ? first.bulbs : [];
@@ -660,12 +1171,12 @@
         keyEntries.push('Item ' + (idx + 1) + ': ' + it.answer + (it.unit ? ' ' + it.unit : ''));
       });
       sheet.appendChild(qList);
-    } else if (cfg.activity === 'stem_data_explorer') {
-      var parsed = stem.parseCsvDataset(cfg.csvText || state.data.csvText || '');
+    } else if (prep.activity === 'stem_data_explorer') {
+      var parsed = stem.parseCsvDataset(prep.datasetCsv);
       var stats = stem.computeDatasetStats(parsed.rows, 'ALL');
-      var unit = cfg.unit || state.data.unit || '';
+      var unit = prep.unit;
 
-      sheet.appendChild(el('p', 'paper-stem-sub', 'Dataset: ' + (cfg.datasetTitle || cfg.title || 'Lab Data') + (unit ? ' (' + unit + ')' : '')));
+      sheet.appendChild(el('p', 'paper-stem-sub', 'Dataset: ' + prep.datasetTitle + (unit ? ' (' + unit + ')' : '')));
       if (parsed.rows.length) {
         var dTbl = el('table', 'paper-stem-table');
         var dHead = el('thead');
@@ -706,6 +1217,46 @@
         keyEntries.push('Item ' + (idx + 1) + ': ' + it.answer + (it.unit ? ' ' + it.unit : ''));
       });
       sheet.appendChild(dqList);
+    } else if (prep.activity === 'stem_forces_lever') {
+      sheet.appendChild(el('div', 'paper-stem-spec',
+        'Simple Machines Reference: Lever Balance => Left Force x Left Distance = Right Force x Right Distance | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.'));
+      sheet.appendChild(el('p', 'paper-stem-sub', 'Forces & Simple Machines Trial Log'));
+      var fTbl = el('table', 'paper-stem-table');
+      var fHead = el('thead');
+      var fhr = el('tr');
+      ['Task', 'Left (Force x Dist) or Ramp L/H', 'Right (Force x Dist) or IMA', 'Balanced / Effort Force'].forEach(function (h) { fhr.appendChild(el('th', '', h)); });
+      fHead.appendChild(fhr);
+      fTbl.appendChild(fHead);
+      var fBody = el('tbody');
+      items.forEach(function (it, idx) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', String(idx + 1) + '. ' + (it.machineMode === 'ramp' ? 'Inclined Plane' : 'Lever')));
+        tr.appendChild(el('td', '', it.machineMode === 'ramp' ? ('Load: ' + (it.loadForce || 24) + ' N') : ('L: ' + (it.leftMass || 6) + ' x ' + (it.leftDist || 2))));
+        tr.appendChild(el('td', '', '\u00a0'));
+        tr.appendChild(el('td', '', '\u00a0'));
+        fBody.appendChild(tr);
+      });
+      fTbl.appendChild(fBody);
+      sheet.appendChild(fTbl);
+
+      var fqList = el('ol', 'paper-stem-qs');
+      items.forEach(function (it, idx) {
+        var li = el('li', 'paper-stem-q');
+        li.appendChild(el('span', '', it.prompt || ''));
+        if (it.machineMode === 'ramp' && it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length) {
+          appendPaperChoices(li, it.choices);
+          keyEntries.push('Task ' + (idx + 1) + ': ' + it.answer);
+        } else if (it.machineMode === 'ramp') {
+          li.appendChild(el('p', 'paper-stem-ans', 'Answer: ____________________' + (it.unit ? ' ' + it.unit : '')));
+          keyEntries.push('Task ' + (idx + 1) + ': ' + it.answer + (it.unit ? ' ' + it.unit : ''));
+        } else {
+          var lt = (Number(it.leftMass) || 6) * (Number(it.leftDist) || 2);
+          li.appendChild(el('p', 'paper-stem-ans', 'Right Weight: ______   Right Notch: ______   Torque (L = R): ______'));
+          keyEntries.push('Task ' + (idx + 1) + ' (Lever): Match torque ' + lt + ' (Left ' + (it.leftMass || 6) + ' x ' + (it.leftDist || 2) + ' = ' + lt + ')');
+        }
+        fqList.appendChild(li);
+      });
+      sheet.appendChild(fqList);
     } else {
       var hasTiles = items.some(function (it) { return it.geoMode === 'tiles'; });
       var hasAngle = items.some(function (it) { return it.geoMode === 'angle'; });
@@ -729,7 +1280,7 @@
         var li = el('li', 'paper-stem-q');
         li.appendChild(el('span', '', it.prompt || ''));
         if (it.geoMode === 'angle' && it.targetType === 'classify_angle') {
-          appendPaperChoices(li, ['Acute (< 90 deg)', 'Right (90 deg)', 'Obtuse (91-179 deg)', 'Straight (180 deg)']);
+          appendPaperChoices(li, it.printChoices || ANGLE_CLASS_CHOICES);
           keyEntries.push('Task ' + (idx + 1) + ': ' + (it.answer || stem.classifyAngleDeg(it.angleDeg)) + ' (' + it.angleDeg + ' deg)');
         } else if (it.geoMode === 'angle') {
           li.appendChild(el('p', 'paper-stem-ans', 'Sketch angle & label measure: ________ degrees'));
@@ -746,9 +1297,9 @@
       sheet.appendChild(gqList);
     }
 
-    if (keyEntries.length && (!keyBox || keyBox.checked)) {
+    if (keyEntries.length && opts.answerKey) {
       var keySec = el('div', 'paper-stem-key');
-      keySec.appendChild(el('h4', '', 'Teacher Answer Key \u2014 ' + (cfg.title || 'STEM Lab')));
+      keySec.appendChild(el('h4', '', 'Teacher Answer Key \u2014 ' + prep.title + (opts.formBadge ? ' (' + opts.formBadge + ')' : '')));
       var kul = el('ul', 'paper-stem-key-list');
       keyEntries.forEach(function (line) { kul.appendChild(el('li', '', line)); });
       keySec.appendChild(kul);
@@ -758,6 +1309,215 @@
     sheet.setAttribute('data-ready', '1');
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
+    if (wsBtn) wsBtn.hidden = false;
+    if (cerBtn) cerBtn.hidden = false;
+    if (cerDocxBtn) cerDocxBtn.hidden = false;
+    if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
+  }
+
+  function buildPrintableStemHtml(cfg, overrides) {
+    var activeCfg = cfg || builtCfg || (state ? buildLabConfig() : null);
+    var opts = getStemPrintOpts(activeCfg, overrides);
+    var prep = prepareStemPrintData(activeCfg, opts);
+    if (!prep) return '';
+    var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = opts.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.45;';
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
+      '.ws-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }',
+      '.ws-title { margin: 0; font-size: 1.4em; font-weight: 700; color: #000000; }',
+      '.ws-form-badge { display: inline-block; padding: 2px 8px; border: 1.5px solid #000000; font-weight: 700; font-size: 0.9em; background: #ffffff; color: #000000; }',
+      '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-bilingual-box { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.ws-spec { margin: 8px 0; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
+      '.ws-sub { margin: 10px 0 4px; font-weight: 700; font-size: 0.96em; color: #000000; }',
+      '.ws-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 0.92em; }',
+      '.ws-table th, .ws-table td { padding: 5px 8px; border: 1px solid #000000; text-align: left; background: #ffffff; color: #000000; }',
+      '.ws-table th { font-weight: 700; border-bottom: 2px solid #000000; }',
+      '.ws-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 10px; }',
+      '.ws-stat { padding: 6px 8px; border: 1px solid #000000; font-weight: 700; }',
+      '.ws-grid { display: grid; grid-template-columns: repeat(6, 28px); border-top: 1.5px solid #000000; border-left: 1.5px solid #000000; width: fit-content; margin: 6px 0 10px; }',
+      '.ws-cell { width: 28px; height: 28px; border-right: 1.5px solid #000000; border-bottom: 1.5px solid #000000; }',
+      '.ws-qs { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 10px; }',
+      '.ws-q { break-inside: avoid; }',
+      '.ws-choices { margin: 5px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }',
+      '.ws-choices li { display: flex; align-items: flex-start; gap: 6px; }',
+      '.ws-box { display: inline-block; width: 13px; height: 13px; margin-top: 2px; border: 1.5px solid #000000; background: #ffffff; flex: none; }',
+      '.ws-ans { margin: 6px 0 0; font-weight: 600; }',
+      '.ws-key { break-before: page; page-break-before: always; padding-top: 4px; }',
+      '.ws-key h2 { margin: 0 0 6px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #808080; }',
+      '.ws-key-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }',
+      '@media print { body { padding: 0; } }'
+    ].join('\n');
+
+    var choicesHtml = function (list) {
+      var out = ['<ul class="ws-choices">'];
+      (Array.isArray(list) ? list : []).forEach(function (ch) {
+        out.push('<li class="ws-choice-item"><span class="ws-box" aria-hidden="true"></span><span>' + wsEsc(ch) + '</span></li>');
+      });
+      out.push('</ul>');
+      return out.join('');
+    };
+
+    var body = [];
+    var keyEntries = [];
+    body.push('<main class="ws-sheet" data-form="' + wsEsc(opts.form) + '" data-easier="' + (opts.easier ? '1' : '0') + '" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '"' + (opts.bilingualLang ? ' data-bilingual-lang="' + wsEsc(opts.bilingualLang) + '"' : '') + '>');
+    body.push('<header class="ws-head"><div class="ws-title-row"><h1 class="ws-title">' + wsEsc(prep.title) + '</h1>');
+    if (opts.formBadge) body.push('<span class="ws-form-badge">' + wsEsc(opts.formBadge) + '</span>');
+    body.push('</div><p class="ws-fields">Name: ________________________ &nbsp; Date: ______________</p></header>');
+
+    opts.bilingualPacks.forEach(function (pack) {
+      body.push('<div class="ws-bilingual-box" lang="' + wsEsc(pack.code) + '" dir="' + wsEsc(pack.dir) + '" data-bilingual-lang="' + wsEsc(pack.code) + '">');
+      body.push('<p class="ws-bilingual-head">' + wsEsc(pack.directionsHeading) + '</p>');
+      body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
+      body.push('</div>');
+    });
+
+    var items = prep.items;
+    if (prep.activity === 'stem_circuit') {
+      var first = prep.rawFirst || items[0] || {};
+      var topo = first.topology === 'parallel' ? 'Parallel' : 'Series';
+      var volts = Number(first.voltage) || (state && state.circuit ? Number(state.circuit.voltage) : 6) || 6;
+      var bulbs = Array.isArray(first.bulbs) ? first.bulbs : [];
+      var r1 = bulbs[0] ? bulbs[0].resistance : ((state && state.circuit ? Number(state.circuit.r1) : 3) || 3);
+      var r2 = bulbs[1] ? bulbs[1].resistance : ((state && state.circuit ? Number(state.circuit.r2) : 3) || 3);
+      var solved = stem.solveCircuit({
+        topology: topo.toLowerCase(),
+        voltage: volts,
+        switches: [],
+        bulbs: [{ id: 'b1', resistance: r1, branch: 0 }, { id: 'b2', resistance: r2, branch: topo === 'Parallel' ? 1 : 0 }],
+      });
+      body.push('<div class="ws-spec">' + wsEsc('Circuit Setup: ' + topo + ' circuit | Battery: ' + volts + ' V | Bulb 1: ' + r1 + ' ohms | Bulb 2: ' + r2 + ' ohms. Reference: I = V / R; Series R = R1 + R2; Parallel 1/R = 1/R1 + 1/R2.') + '</div>');
+      body.push('<p class="ws-sub">Circuit Trial Observation Log</p>');
+      body.push('<table class="ws-table"><thead><tr><th>Trial</th><th>Switches Closed</th><th>Bulbs Lit</th><th>Total R (ohms)</th><th>Current I (A)</th></tr></thead><tbody>');
+      ['1. All open', '2. One closed', '3. All closed'].forEach(function (lbl) {
+        body.push('<tr><td>' + wsEsc(lbl) + '</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>');
+      });
+      body.push('</tbody></table>');
+      keyEntries.push('All switches closed reference: Total R = ' + solved.totalResistance + ' ohms, Total I = ' + solved.totalCurrent + ' A.');
+      body.push('<ol class="ws-qs">');
+      items.forEach(function (it, idx) {
+        body.push('<li class="ws-q"><span class="ws-q-prompt">' + wsEsc(it.prompt || '') + '</span>');
+        if (it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length) {
+          body.push(choicesHtml(it.choices));
+        } else {
+          body.push('<p class="ws-ans">Answer: ____________________' + (it.unit ? ' ' + wsEsc(it.unit) : '') + '</p>');
+        }
+        body.push('</li>');
+        keyEntries.push('Item ' + (idx + 1) + ': ' + it.answer + (it.unit ? ' ' + it.unit : ''));
+      });
+      body.push('</ol>');
+    } else if (prep.activity === 'stem_data_explorer') {
+      var parsed = stem.parseCsvDataset(prep.datasetCsv);
+      var stats = stem.computeDatasetStats(parsed.rows, 'ALL');
+      var unit = prep.unit;
+      body.push('<p class="ws-sub">' + wsEsc('Dataset: ' + prep.datasetTitle + (unit ? ' (' + unit + ')' : '')) + '</p>');
+      if (parsed.rows.length) {
+        body.push('<table class="ws-table"><thead><tr><th>Label</th><th>Group</th><th>' + wsEsc('Value' + (unit ? ' (' + unit + ')' : '')) + '</th></tr></thead><tbody>');
+        parsed.rows.slice(0, 24).forEach(function (r) {
+          body.push('<tr><td>' + wsEsc(r.label || '') + '</td><td>' + wsEsc(r.group || '') + '</td><td>' + wsEsc(r.value) + '</td></tr>');
+        });
+        body.push('</tbody></table>');
+      }
+      body.push('<p class="ws-sub">Summary Statistics Workspace</p><div class="ws-stats">');
+      ['Count: ______', 'Min: ______', 'Max: ______', 'Range: ______', 'Median: ______', 'Mean: ______'].forEach(function (lbl) {
+        body.push('<div class="ws-stat">' + wsEsc(lbl) + '</div>');
+      });
+      body.push('</div>');
+      keyEntries.push('Dataset stats (all rows): Count ' + stats.count + ', Min ' + stats.min + ', Max ' + stats.max + ', Range ' + stats.range + ', Median ' + stats.median + ', Mean ' + stats.mean + '.');
+      body.push('<ol class="ws-qs">');
+      items.forEach(function (it, idx) {
+        body.push('<li class="ws-q"><span class="ws-q-prompt">' + wsEsc(it.prompt || '') + '</span>');
+        if (it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length) {
+          body.push(choicesHtml(it.choices));
+        } else {
+          body.push('<p class="ws-ans">Answer: ____________________' + (it.unit ? ' ' + wsEsc(it.unit) : '') + '</p>');
+        }
+        body.push('</li>');
+        keyEntries.push('Item ' + (idx + 1) + ': ' + it.answer + (it.unit ? ' ' + it.unit : ''));
+      });
+      body.push('</ol>');
+    } else if (prep.activity === 'stem_forces_lever') {
+      body.push('<div class="ws-spec">Simple Machines Reference: Lever Balance =&gt; Left Force x Left Distance = Right Force x Right Distance | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.</div>');
+      body.push('<p class="ws-sub">Forces &amp; Simple Machines Trial Log</p>');
+      body.push('<table class="ws-table"><thead><tr><th>Task</th><th>Setup</th><th>Torque or IMA</th><th>Balanced / Effort</th></tr></thead><tbody>');
+      items.forEach(function (it, idx) {
+        var setup = it.machineMode === 'ramp'
+          ? ('Ramp (Load: ' + (it.loadForce || 24) + ' N)')
+          : ('Lever (Left: ' + (it.leftMass || 6) + ' at notch ' + (it.leftDist || 2) + ')');
+        body.push('<tr><td>' + wsEsc((idx + 1) + '.') + '</td><td>' + wsEsc(setup) + '</td><td>&nbsp;</td><td>&nbsp;</td></tr>');
+      });
+      body.push('</tbody></table>');
+      body.push('<ol class="ws-qs">');
+      items.forEach(function (it, idx) {
+        body.push('<li class="ws-q"><span class="ws-q-prompt">' + wsEsc(it.prompt || '') + '</span>');
+        if (it.machineMode === 'ramp' && it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length) {
+          body.push(choicesHtml(it.choices));
+          keyEntries.push('Task ' + (idx + 1) + ': ' + it.answer);
+        } else if (it.machineMode === 'ramp') {
+          body.push('<p class="ws-ans">Answer: ____________________' + (it.unit ? ' ' + wsEsc(it.unit) : '') + '</p>');
+          keyEntries.push('Task ' + (idx + 1) + ': ' + it.answer + (it.unit ? ' ' + it.unit : ''));
+        } else {
+          var lt = (Number(it.leftMass) || 6) * (Number(it.leftDist) || 2);
+          body.push('<p class="ws-ans">Right Weight: ________ &nbsp; Right Notch: ________ &nbsp; Balanced Torque: ________</p>');
+          keyEntries.push('Task ' + (idx + 1) + ' (Lever): Match torque ' + lt + ' (Left ' + (it.leftMass || 6) + ' x ' + (it.leftDist || 2) + ' = ' + lt + ')');
+        }
+        body.push('</li>');
+      });
+      body.push('</ol>');
+    } else {
+      var hasTiles = items.some(function (it) { return it.geoMode === 'tiles'; });
+      var hasAngle = items.some(function (it) { return it.geoMode === 'angle'; });
+      if (hasAngle) {
+        body.push('<div class="ws-spec">Angle Reference: Acute (&lt; 90 deg) | Right (= 90 deg) | Obtuse (91 to 179 deg) | Straight (= 180 deg).</div>');
+      }
+      if (hasTiles) {
+        body.push('<p class="ws-sub">Unit-Square Workspace Grid (6 by 5; each square = 1 sq unit)</p><div class="ws-grid" aria-hidden="true">');
+        for (var ci = 0; ci < 30; ci++) body.push('<div class="ws-cell"></div>');
+        body.push('</div>');
+      }
+      body.push('<ol class="ws-qs">');
+      items.forEach(function (it, idx) {
+        body.push('<li class="ws-q"><span class="ws-q-prompt">' + wsEsc(it.prompt || '') + '</span>');
+        if (it.geoMode === 'angle' && it.targetType === 'classify_angle') {
+          body.push(choicesHtml(it.printChoices || ANGLE_CLASS_CHOICES));
+          keyEntries.push('Task ' + (idx + 1) + ': ' + (it.answer || stem.classifyAngleDeg(it.angleDeg)) + ' (' + it.angleDeg + ' deg)');
+        } else if (it.geoMode === 'angle') {
+          body.push('<p class="ws-ans">Sketch angle &amp; label measure: ________ degrees</p>');
+          keyEntries.push('Task ' + (idx + 1) + ': Build ' + it.targetDeg + ' degrees (' + stem.classifyAngleDeg(it.targetDeg) + ')');
+        } else {
+          body.push('<p class="ws-ans">Dimensions / Sketch notes: ________________ &nbsp; Area: ______ sq units &nbsp; Perimeter: ______ units</p>');
+          var parts = [];
+          if (it.targetArea != null) parts.push('Area = ' + it.targetArea + ' sq units');
+          if (it.targetPerimeter != null) parts.push('Perimeter = ' + it.targetPerimeter + ' units');
+          keyEntries.push('Task ' + (idx + 1) + ' (' + (it.shape || 'grid') + '): ' + parts.join(', '));
+        }
+        body.push('</li>');
+      });
+      body.push('</ol>');
+    }
+
+    if (opts.answerKey && keyEntries.length) {
+      body.push('<section class="ws-key"><h2>Teacher Answer Key \u2014 ' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</h2>');
+      body.push('<p class="ws-key-note">For the teacher \u2014 keep apart from the student copy.</p><ul class="ws-key-list">');
+      keyEntries.forEach(function (line) { body.push('<li>' + wsEsc(line) + '</li>'); });
+      body.push('</ul></section>');
+    }
+    body.push('</main>');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<title>' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
 
   var lazyScriptPromises = Object.create(null);
@@ -803,7 +1563,8 @@
     };
     var hasDocx = function () {
       return !!(window.AlloPacketDocx
-        && typeof window.AlloPacketDocx.buildGeneralHandoutDocx === 'function'
+        && (typeof window.AlloPacketDocx.buildGeneralHandoutDocx === 'function'
+          || typeof window.AlloPacketDocx.buildCerLabReportDocx === 'function')
         && typeof window.AlloPacketDocx.downloadDocx === 'function');
     };
     return loadLocalScript('packets_zip.js', 'data-allo-zip', hasZip).then(function (zipOk) {
@@ -814,16 +1575,40 @@
     });
   }
 
-  function buildStemDocxPayload(cfg) {
-    if (!cfg) return null;
-    var keyBox = $('f-paper-stem-key');
-    var answerKeyOn = !keyBox || !!keyBox.checked;
-    var items = Array.isArray(cfg.items) ? cfg.items : [];
+  function buildStemDocxOptions(cfg, overrides) {
+    var opts = getStemPrintOpts(cfg, overrides);
+    return {
+      zip: window.AlloPacketZip,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual
+    };
+  }
+
+  function buildStemDocxPayload(cfg, overrides) {
+    var activeCfg = cfg || builtCfg || (state ? buildLabConfig() : null);
+    if (!activeCfg) return null;
+    var opts = getStemPrintOpts(activeCfg, overrides);
+    var prep = prepareStemPrintData(activeCfg, opts);
+    if (!prep) return null;
+    var items = prep.items;
     var sections = [];
     var keyEntries = [];
 
-    if (cfg.activity === 'stem_circuit') {
-      var first = items[0] || {};
+    if (opts.bilingualPacks.length) {
+      sections.push({
+        heading: 'Home-Language Directions',
+        type: 'boxes',
+        columns: 1,
+        items: opts.bilingualPacks.map(function (p) {
+          return { title: p.directionsHeading, detail: p.directionsText };
+        }),
+      });
+    }
+
+    if (prep.activity === 'stem_circuit') {
+      var first = prep.rawFirst || items[0] || {};
       var topo = first.topology === 'parallel' ? 'Parallel' : 'Series';
       var volts = Number(first.voltage) || Number(state.circuit.voltage) || 6;
       var bulbs = Array.isArray(first.bulbs) ? first.bulbs : [];
@@ -872,14 +1657,14 @@
           }),
         });
       }
-    } else if (cfg.activity === 'stem_data_explorer') {
-      var parsed = stem.parseCsvDataset(cfg.datasetCsv || state.data.csvText || '');
+    } else if (prep.activity === 'stem_data_explorer') {
+      var parsed = stem.parseCsvDataset(prep.datasetCsv);
       var stats = stem.computeDatasetStats(parsed.rows, 'ALL');
-      var unit = cfg.unit || state.data.unit || '';
+      var unit = prep.unit;
 
       if (parsed.rows.length) {
         sections.push({
-          heading: 'Dataset: ' + (cfg.datasetTitle || cfg.title || 'Lab Data') + (unit ? ' (' + unit + ')' : ''),
+          heading: 'Dataset: ' + prep.datasetTitle + (unit ? ' (' + unit + ')' : ''),
           type: 'table',
           columns: ['Label', 'Group', 'Value' + (unit ? ' (' + unit + ')' : '')],
           rows: parsed.rows.slice(0, 24).map(function (r) {
@@ -907,6 +1692,48 @@
               choices: it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length ? it.choices.slice() : undefined,
               writeLines: 2,
             };
+          }),
+        });
+      }
+    } else if (prep.activity === 'stem_forces_lever') {
+      sections.push({
+        heading: 'Simple Machines Formulas',
+        type: 'boxes',
+        columns: 1,
+        items: [{
+          title: 'Balanced Forces & Mechanical Advantage',
+          detail: 'Lever Torque = Force x Distance (Balanced when Left Torque = Right Torque) | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.',
+        }],
+      });
+      sections.push({
+        heading: 'Forces & Machines Trial Log',
+        type: 'table',
+        columns: ['Task', 'Setup', 'Torque or IMA', 'Balanced / Effort'],
+        rows: items.map(function (it, idx) {
+          return [
+            String(idx + 1) + '.',
+            it.machineMode === 'ramp' ? ('Ramp (Load: ' + (it.loadForce || 24) + ' N)') : ('Lever (Left: ' + (it.leftMass || 6) + ' at notch ' + (it.leftDist || 2) + ')'),
+            '',
+            '',
+          ];
+        }),
+      });
+      if (items.length) {
+        sections.push({
+          heading: 'Forces & Simple Machines Tasks',
+          type: 'questions',
+          items: items.map(function (it, idx) {
+            if (it.machineMode === 'ramp' && it.questionKind === 'mc' && Array.isArray(it.choices) && it.choices.length) {
+              keyEntries.push('Task ' + (idx + 1) + ': ' + it.answer);
+              return { prompt: it.prompt || '', choices: it.choices.slice(), writeLines: 1 };
+            }
+            if (it.machineMode === 'ramp') {
+              keyEntries.push('Task ' + (idx + 1) + ': ' + it.answer + (it.unit ? ' ' + it.unit : ''));
+              return { prompt: (it.prompt || '') + (it.unit ? ' (unit: ' + it.unit + ')' : ''), writeLines: 2 };
+            }
+            var lt = (Number(it.leftMass) || 6) * (Number(it.leftDist) || 2);
+            keyEntries.push('Task ' + (idx + 1) + ' (Lever): Match torque ' + lt + ' (Left ' + (it.leftMass || 6) + ' x ' + (it.leftDist || 2) + ' = ' + lt + ')');
+            return { prompt: (it.prompt || '') + ' (Record Right Weight, Right Notch, and Torque)', writeLines: 2 };
           }),
         });
       }
@@ -945,7 +1772,7 @@
               keyEntries.push('Task ' + (idx + 1) + ': ' + (it.answer || stem.classifyAngleDeg(it.angleDeg)) + ' (' + it.angleDeg + ' deg)');
               return {
                 prompt: it.prompt || '',
-                choices: ['Acute (< 90 deg)', 'Right (90 deg)', 'Obtuse (91-179 deg)', 'Straight (180 deg)'],
+                choices: (it.printChoices || ANGLE_CLASS_CHOICES).slice(),
               };
             }
             if (it.geoMode === 'angle') {
@@ -963,14 +1790,34 @@
     }
 
     if (!sections.length) return null;
+    var subBase = stem.ADAPTERS[prep.activity] ? stem.ADAPTERS[prep.activity].title : 'STEM Lab';
     return {
-      title: cfg.title || 'STEM Lab Recording Sheet',
-      subtitle: stem.ADAPTERS[cfg.activity] ? stem.ADAPTERS[cfg.activity].title : 'STEM Lab',
-      kind: cfg.activity || 'stem-lab',
+      title: prep.title,
+      subtitle: opts.formBadge ? (subBase + ' \u2014 ' + opts.formBadge) : subBase,
+      kind: prep.activity || 'stem-lab',
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
       sections: sections,
-      answerKey: keyEntries.length ? [{ heading: 'Lab Answers', lines: keyEntries }] : [],
-      answerKeyOn: answerKeyOn,
+      answerKey: keyEntries.length ? [{ heading: 'Lab Answers' + (opts.formBadge ? ' (' + opts.formBadge + ')' : ''), lines: keyEntries }] : [],
+      answerKeyOn: opts.answerKey,
     };
+  }
+
+  function downloadStemWorksheetHtml() {
+    if (!built || !builtCfg) buildNow();
+    if (!builtCfg) {
+      announce('Build a STEM lab first to download a printable worksheet.');
+      return false;
+    }
+    var html = buildPrintableStemHtml(builtCfg);
+    if (!html) return false;
+    var slugBase = (built && built.plain ? built.plain.replace(/\.html$/i, '') : 'stem-lab');
+    var fname = slugBase + '-worksheet.html';
+    downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+    announce('Downloaded ' + fname + '.');
+    return true;
   }
 
   function downloadStemDocx() {
@@ -988,7 +1835,7 @@
         announce('Could not load the Word lab handout builder. Load the page again.');
         return false;
       }
-      var res = docxLib.buildGeneralHandoutDocx(payload, { zip: window.AlloPacketZip });
+      var res = docxLib.buildGeneralHandoutDocx(payload, buildStemDocxOptions(builtCfg));
       if (docxLib.downloadDocx(res, window, document)) {
         announce('Downloaded ' + res.filename + '.');
         return true;
@@ -1003,6 +1850,387 @@
       return ok;
     });
   }
+
+  function downloadStemClassroomBundle() {
+    if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== Boolean(state.allowReadAloudInCheck)) buildNow();
+    if (!built || !built.html || !builtCfg) {
+      announce('Build a STEM lab first to download a classroom bundle.');
+      return Promise.resolve(false);
+    }
+    if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
+      announce('The zip helper did not load. Load the page again.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-bundle');
+    if (btn) btn.disabled = true;
+    announce('Preparing classroom bundle (.zip)...');
+    var finishBundle = function (docxEntry) {
+      try {
+        var zip = window.AlloPacketZip.create();
+        var enc = new TextEncoder();
+        var studentHtml = buildPrintableStemHtml(builtCfg, { answerKey: false });
+        var teacherHtml = buildPrintableStemHtml(builtCfg, { answerKey: true });
+        zip.add('01-Interactive-Packet.html', enc.encode(built.html));
+        zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
+        zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
+        if (docxEntry && docxEntry.bytes) {
+          zip.add(docxEntry.name, docxEntry.bytes);
+        }
+        var parts = zip.finish();
+        var slugBase = (built.plain ? built.plain.replace(/\.html$/i, '') : 'stem-lab');
+        var zname = slugBase + '-classroom-bundle.zip';
+        downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
+        announce('Downloaded ' + zname + '.');
+        return true;
+      } catch (_) {
+        announce('Could not create the classroom bundle.');
+        return false;
+      }
+    };
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib) return finishBundle(null);
+      var payload = buildStemDocxPayload(builtCfg);
+      var docxOpts = Object.assign(buildStemDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
+      var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
+      return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+    }, function () {
+      return finishBundle(null);
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
+  }
+
+  function buildStemCerPayload(cfgOrOpts, overrides) {
+    var hasDirectScenario = !!(cfgOrOpts && typeof cfgOrOpts === 'object'
+      && (typeof cfgOrOpts.scenario === 'string' || (!Array.isArray(cfgOrOpts.items) && !cfgOrOpts.datasetCsv && (cfgOrOpts.title || cfgOrOpts.activity)))
+      && overrides === undefined);
+    var cfg = hasDirectScenario ? (builtCfg || (state ? buildLabConfig() : null)) : (cfgOrOpts || builtCfg || (state ? buildLabConfig() : null));
+    var extra = hasDirectScenario ? cfgOrOpts : (overrides && typeof overrides === 'object' ? overrides : {});
+    var opts = getStemPrintOpts(cfg, extra);
+    var prep = cfg ? prepareStemPrintData(cfg, opts) : null;
+
+    var activity = String(extra.activity || (prep && prep.activity) || (cfg && cfg.activity) || (state && state.activity) || 'stem_circuit');
+    var activityLabel = (stem && stem.ADAPTERS && stem.ADAPTERS[activity] && stem.ADAPTERS[activity].title)
+      ? stem.ADAPTERS[activity].title
+      : (activity === 'stem_data_explorer' ? 'Data & Graph Explorer'
+        : activity === 'stem_geometry_grid' ? 'Geometry Area, Perimeter & Angle Lab'
+        : activity === 'stem_forces_lever' ? 'Forces & Simple Machines Lab'
+        : 'Simple Circuit Lab');
+    var title = String(extra.title != null ? extra.title : ((prep && prep.title) || (cfg && cfg.title) || (state && state.title) || activityLabel)).replace(/\s+/g, ' ').trim() || activityLabel;
+
+    var scenario = typeof extra.scenario === 'string' && extra.scenario.trim() ? extra.scenario.trim() : '';
+    var investigationQuestion = typeof extra.investigationQuestion === 'string' && extra.investigationQuestion.trim() ? extra.investigationQuestion.trim() : '';
+    var dataColumns = [];
+    var dataRows = [];
+    var items = prep && Array.isArray(prep.items) ? prep.items : [];
+
+    if (activity === 'stem_circuit') {
+      var first = (prep && prep.rawFirst) || items[0] || {};
+      var topo = first.topology === 'parallel' ? 'Parallel' : 'Series';
+      var volts = Number(first.voltage) || (state && state.circuit ? Number(state.circuit.voltage) : 6) || 6;
+      var bulbs = Array.isArray(first.bulbs) ? first.bulbs : [];
+      var r1 = bulbs[0] ? bulbs[0].resistance : ((state && state.circuit ? Number(state.circuit.r1) : 3) || 3);
+      var r2 = bulbs[1] ? bulbs[1].resistance : ((state && state.circuit ? Number(state.circuit.r2) : 3) || 3);
+      if (!scenario) {
+        scenario = topo + ' circuit (' + volts + ' V battery, Bulb 1: ' + r1 + ' ohms, Bulb 2: ' + r2 + ' ohms). Test switch positions and record resistance and current (I = V / R).';
+      }
+      if (!investigationQuestion) {
+        investigationQuestion = (items[0] && items[0].prompt) || 'How do switch positions and circuit layout affect bulb brightness, total resistance, and current?';
+      }
+      dataColumns = ['Trial', 'Switches Closed', 'Bulbs Lit', 'Total R (ohms)', 'Current I (A)'];
+      dataRows = [
+        ['1. All open', '', '', '', ''],
+        ['2. One closed', '', '', '', ''],
+        ['3. All closed', '', '', '', ''],
+        ['4. Extra trial', '', '', '', ''],
+      ];
+    } else if (activity === 'stem_data_explorer') {
+      var csvRaw = (prep && prep.datasetCsv) || (state && state.data ? state.data.csvText : '') || '';
+      var parsed = stem && typeof stem.parseCsvDataset === 'function' ? stem.parseCsvDataset(csvRaw) : { rows: [] };
+      var unit = (prep && prep.unit) || (state && state.data ? state.data.unit : '') || '';
+      var dsTitle = (prep && prep.datasetTitle) || title;
+      if (!scenario) {
+        scenario = 'Dataset: ' + dsTitle + (unit ? ' (' + unit + ')' : '') + (parsed.rows.length ? ' — ' + parsed.rows.length + ' observations' : '') + '. Compare groups, calculate summary statistics (min, max, range, median, mean), and cite data evidence.';
+      }
+      if (!investigationQuestion) {
+        investigationQuestion = (items[0] && items[0].prompt) || 'What pattern or difference do the measurements show across groups in this dataset?';
+      }
+      dataColumns = ['Group / Condition', 'Count', 'Min / Max' + (unit ? ' (' + unit + ')' : ''), 'Median / Mean', 'Observation'];
+      var seenGroups = Object.create(null);
+      var groupNames = [];
+      (parsed.rows || []).forEach(function (r) {
+        var g = String((r && r.group) || '').trim();
+        if (g && !seenGroups[g] && groupNames.length < 4) { seenGroups[g] = true; groupNames.push(g); }
+      });
+      if (groupNames.length) {
+        groupNames.forEach(function (g) { dataRows.push([g, '', '', '', '']); });
+      }
+      while (dataRows.length < 4) dataRows.push(['', '', '', '', '']);
+    } else if (activity === 'stem_forces_lever') {
+      if (!scenario) {
+        scenario = 'Balanced Forces & Simple Machines Lab \u2014 test lever torque (Force x Distance) around a center fulcrum and inclined plane ideal mechanical advantage (IMA = Length / Height, Effort = Load / IMA).';
+      }
+      if (!investigationQuestion) {
+        investigationQuestion = (items[0] && items[0].prompt) || 'How do distance from a fulcrum and ramp length affect the effort force needed to move or balance a load?';
+      }
+      dataColumns = ['Trial / Machine', 'Setup (Mass/Notch or L/H)', 'Torque or IMA', 'Balance / Effort (N)', 'Observation'];
+      dataRows = [
+        ['1. Lever', '', '', '', ''],
+        ['2. Lever', '', '', '', ''],
+        ['3. Ramp', '', '', '', ''],
+        ['4. Ramp', '', '', '', ''],
+      ];
+    } else {
+      if (!scenario) {
+        scenario = activityLabel + ' — explore unit-square area, orthogonal perimeter, shape dimensions, and angle measures to test geometric relationships.';
+      }
+      if (!investigationQuestion) {
+        investigationQuestion = (items[0] && items[0].prompt) || 'How do dimensions, side lengths, or angle measures change area, perimeter, or angle classification?';
+      }
+      dataColumns = ['Task / Shape', 'Dimensions or Angle', 'Area (sq units)', 'Perimeter (units)', 'Observation'];
+      dataRows = [
+        ['1.', '', '', '', ''],
+        ['2.', '', '', '', ''],
+        ['3.', '', '', '', ''],
+        ['4.', '', '', '', ''],
+      ];
+    }
+
+    return {
+      title: title,
+      activity: activity,
+      activityLabel: activityLabel,
+      scenario: scenario,
+      investigationQuestion: investigationQuestion,
+      dataColumns: dataColumns,
+      dataRows: dataRows,
+      fontFamily: opts.font.docx,
+      fontId: opts.fontId,
+      fontCss: opts.font.css,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
+      bilingualPacks: opts.bilingualPacks,
+      selfReflection: !!extra.selfReflection,
+    };
+  }
+
+  function buildStemCerReportHtml(cfgOrOpts, overrides) {
+    var p = buildStemCerPayload(cfgOrOpts, overrides);
+    if (!p) return '';
+    var pageRule = '@page { size: ' + (p.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = p.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.48;';
+
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0 auto; max-width: 780px; padding: 14px 18px; font-family: ' + p.fontCss + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.cer-head { border-bottom: 2px solid #000000; padding-bottom: 10px; margin-bottom: 12px; }',
+      '.cer-kicker { margin: 0 0 2px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #000000; }',
+      '.cer-title { margin: 0 0 8px; font-size: 20px; font-weight: 700; color: #000000; }',
+      '.cer-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; font-weight: 700; }',
+      '.cer-meta-field { display: inline-flex; align-items: baseline; gap: 8px; flex: 1 1 200px; }',
+      '.cer-meta-line { flex: 1 1 auto; border-bottom: 1.5px solid #000000; min-width: 100px; height: 15px; }',
+      '.ws-bilingual-box { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 13px; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 13px; color: #000000; }',
+      '.cer-scenario { margin: 8px 0 12px; padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; color: #000000; font-size: 13px; break-inside: avoid; }',
+      '.cer-section { margin: 12px 0; padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
+      '.cer-section-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #000000; }',
+      '.cer-hint { margin: 0 0 6px; font-size: 12px; color: #808080; }',
+      '.cer-starter { margin: 0 0 6px; font-size: 13px; font-style: italic; color: #000000; }',
+      '.cer-question { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #000000; }',
+      '.cer-line { height: 26px; border-bottom: 1.5px solid #000000; margin-bottom: 6px; }',
+      '.cer-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }',
+      '.cer-table th, .cer-table td { border: 1px solid #000000; padding: 6px 8px; text-align: left; background: #ffffff; color: #000000; height: 28px; }',
+      '.cer-table th { font-weight: 700; border-bottom: 2px solid #000000; }',
+      '.cer-check-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }',
+      '.cer-check-item { display: flex; align-items: flex-start; gap: 8px; }',
+      '.cer-box { display: inline-block; width: 13px; height: 13px; margin-top: 2px; border: 1.5px solid #000000; background: #ffffff; flex: none; }',
+      '.cer-reflect { margin-top: 10px; border-top: 1px solid #808080; padding-top: 8px; }',
+      '.cer-reflect-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0; font-size: 13px; }',
+      '.cer-reflect-item { display: inline-flex; align-items: center; gap: 6px; }',
+      '@media print { body { margin: 0; max-width: none; padding: 0; } }',
+    ].join('\n');
+
+    var body = [];
+    body.push('<main class="cer-sheet" data-activity="' + wsEsc(p.activity) + '" data-font="' + wsEsc(p.fontId) + '" data-page-size="' + wsEsc(p.pageSize) + '"' + (p.bilingualLang ? ' data-bilingual-lang="' + wsEsc(p.bilingualLang) + '"' : '') + '>');
+    body.push('<header class="cer-head">'
+      + '<p class="cer-kicker">CER Lab Report \u2014 ' + wsEsc(p.activityLabel) + '</p>'
+      + '<h1 class="cer-title">' + wsEsc(p.title) + '</h1>'
+      + '<div class="cer-meta">'
+      + '<span class="cer-meta-field"><span>Name:</span><span class="cer-meta-line"></span></span>'
+      + '<span class="cer-meta-field"><span>Date:</span><span class="cer-meta-line"></span></span>'
+      + '</div></header>');
+
+    (p.bilingualPacks || []).forEach(function (pack) {
+      body.push('<div class="ws-bilingual-box" lang="' + wsEsc(pack.code) + '" dir="' + wsEsc(pack.dir) + '" data-bilingual-lang="' + wsEsc(pack.code) + '">');
+      body.push('<p class="ws-bilingual-head">' + wsEsc(pack.directionsHeading) + '</p>');
+      body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
+      body.push('</div>');
+    });
+
+    body.push('<div class="cer-scenario" data-cer-part="scenario"><strong>Lab Context:</strong> ' + wsEsc(p.scenario) + '</div>');
+
+    body.push('<section class="cer-section" data-cer-part="question">'
+      + '<h2 class="cer-section-title">1. Investigation Question &amp; Prediction</h2>'
+      + '<p class="cer-question">' + wsEsc(p.investigationQuestion) + '</p>'
+      + '<p class="cer-starter">Prediction starter: "I predict that __________________ will happen because __________________."</p>'
+      + '<div class="cer-line"></div><div class="cer-line"></div>'
+      + '</section>');
+
+    var thHtml = p.dataColumns.map(function (col) { return '<th>' + wsEsc(col) + '</th>'; }).join('');
+    var trHtml = p.dataRows.map(function (row) {
+      return '<tr>' + row.map(function (cell) { return '<td>' + (cell ? wsEsc(cell) : '&nbsp;') + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    body.push('<section class="cer-section" data-cer-part="data">'
+      + '<h2 class="cer-section-title">2. Data &amp; Observations</h2>'
+      + '<p class="cer-hint">Record what you measure, count, or observe. Include exact numbers and units.</p>'
+      + '<table class="cer-table"><thead><tr>' + thHtml + '</tr></thead><tbody>' + trHtml + '</tbody></table>'
+      + '</section>');
+
+    body.push('<section class="cer-section" data-cer-part="claim">'
+      + '<h2 class="cer-section-title">3. Claim</h2>'
+      + '<p class="cer-hint">Write one clear sentence answering the investigation question.</p>'
+      + '<p class="cer-starter">Sentence starter: "Based on our investigation, I claim that..."</p>'
+      + '<div class="cer-line"></div><div class="cer-line"></div>'
+      + '</section>');
+
+    body.push('<section class="cer-section" data-cer-part="evidence">'
+      + '<h2 class="cer-section-title">4. Evidence</h2>'
+      + '<p class="cer-hint">Cite specific numbers, measurements, units, or observations from your data table.</p>'
+      + '<p class="cer-starter">Sentence starter: "My data shows that..."</p>'
+      + '<div class="cer-line"></div><div class="cer-line"></div><div class="cer-line"></div>'
+      + '</section>');
+
+    body.push('<section class="cer-section" data-cer-part="reasoning">'
+      + '<h2 class="cer-section-title">5. Reasoning</h2>'
+      + '<p class="cer-hint">Explain the science or math rule that connects your evidence to your claim.</p>'
+      + '<p class="cer-starter">Sentence starter: "This evidence supports my claim because..."</p>'
+      + '<div class="cer-line"></div><div class="cer-line"></div><div class="cer-line"></div>'
+      + '</section>');
+
+    var selfCheckItems = [
+      'My claim directly answers the investigation question.',
+      'My evidence includes specific numbers, units, or observations from the lab.',
+      'My reasoning explains why the evidence supports my claim.',
+      'I checked my units, labels, and calculations.',
+    ];
+    var reflectBlock = '';
+    if (p.selfReflection) {
+      reflectBlock = '<div class="cer-reflect" data-self-reflection="true">'
+        + '<p class="cer-question">How did this feel?</p>'
+        + '<div class="cer-reflect-row">'
+        + '<span class="cer-reflect-item"><span class="cer-box" aria-hidden="true"></span><span>Felt confident</span></span>'
+        + '<span class="cer-reflect-item"><span class="cer-box" aria-hidden="true"></span><span>Needed a little help</span></span>'
+        + '<span class="cer-reflect-item"><span class="cer-box" aria-hidden="true"></span><span>Want more practice</span></span>'
+        + '</div>'
+        + '<p class="cer-starter">One thing I noticed or want to ask:</p><div class="cer-line"></div>'
+        + '</div>';
+    }
+    body.push('<section class="cer-section" data-cer-part="self-check">'
+      + '<h2 class="cer-section-title">Self-Check</h2>'
+      + '<ul class="cer-check-list">'
+      + selfCheckItems.map(function (item) {
+        return '<li class="cer-check-item"><span class="cer-box" aria-hidden="true"></span><span>' + wsEsc(item) + '</span></li>';
+      }).join('')
+      + '</ul>'
+      + reflectBlock
+      + '</section>');
+
+    body.push('</main>');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<title>' + wsEsc(p.title) + ' \u2014 CER Lab Report</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
+  }
+
+  function downloadStemCerHtml(overrides) {
+    if (!built || !builtCfg) buildNow();
+    if (!builtCfg) {
+      announce('Build a STEM lab first to download a CER Lab Report.');
+      return false;
+    }
+    var html = buildStemCerReportHtml(builtCfg, overrides);
+    if (!html) return false;
+    var slugBase = (built && built.plain ? built.plain.replace(/\.html$/i, '') : 'stem-lab');
+    var fname = slugBase + '-cer-lab-report.html';
+    downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+    announce('Downloaded ' + fname + '.');
+    return true;
+  }
+
+  function downloadStemCerDocx(overrides) {
+    if (!built || !builtCfg) buildNow();
+    if (!builtCfg) {
+      announce('Build a STEM lab first to download a CER Lab Report Word file.');
+      return Promise.resolve(false);
+    }
+    var cerPayload = buildStemCerPayload(builtCfg, overrides);
+    var docxArgs = {
+      title: cerPayload.title,
+      activity: cerPayload.activity,
+      scenario: cerPayload.scenario,
+      fontFamily: cerPayload.fontFamily,
+      pageSize: cerPayload.pageSize,
+      bilingualLang: cerPayload.bilingualLang,
+      selfReflection: cerPayload.selfReflection,
+    };
+    var btn = $('download-cer-docx');
+    if (btn) btn.disabled = true;
+    announce('Preparing CER Lab Report (.docx)...');
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib || typeof docxLib.buildCerLabReportDocx !== 'function' || !window.AlloPacketZip) {
+        announce('Could not load the CER Lab Report Word builder. Load the page again.');
+        return false;
+      }
+      var slugBase = (built && built.plain ? built.plain.replace(/\.html$/i, '') : 'stem-lab');
+      var res = docxLib.buildCerLabReportDocx(docxArgs, {
+        zip: window.AlloPacketZip,
+        filename: slugBase + '-cer-lab-report.docx',
+        fontFamily: docxArgs.fontFamily,
+        pageSize: docxArgs.pageSize,
+        bilingualLang: docxArgs.bilingualLang,
+        selfReflection: docxArgs.selfReflection,
+      });
+      if (res && typeof docxLib.downloadDocx === 'function' && docxLib.downloadDocx(res, window, document)) {
+        announce('Downloaded ' + res.filename + '.');
+        return true;
+      }
+      if (res && res.bytes) {
+        downloadBlob(new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), res.filename || (slugBase + '-cer-lab-report.docx'));
+        announce('Downloaded ' + (res.filename || (slugBase + '-cer-lab-report.docx')) + '.');
+        return true;
+      }
+      announce('This browser could not save the Word file.');
+      return false;
+    }, function () {
+      announce('Could not create the CER Lab Report Word file.');
+      return false;
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
+  }
+
+  window.AlloStemLabPrint = {
+    getPrintOpts: getStemPrintOpts,
+    prepareData: prepareStemPrintData,
+    buildPrintableHtml: buildPrintableStemHtml,
+    buildDocxPayload: buildStemDocxPayload,
+    buildDocxOptions: buildStemDocxOptions,
+    buildStemCerPayload: buildStemCerPayload,
+    buildStemCerReportHtml: buildStemCerReportHtml,
+    downloadWorksheetHtml: downloadStemWorksheetHtml,
+    downloadStemCerHtml: downloadStemCerHtml,
+    downloadStemCerDocx: downloadStemCerDocx,
+    downloadClassroomBundle: downloadStemClassroomBundle
+  };
 
   function buildNow() {
     resetPreview();
@@ -1049,12 +2277,23 @@
       };
       addRow('Lab workbench', actTitle);
       addRow('Mode', modeLabel);
+      if (res.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck ? 'Allowed (accommodation recorded in results)' : 'Off');
       addRow('Items', String(res.itemCount));
       addRow('File size', fileSize(res.bytes));
       addRow('Home languages', cfg.homeLanguages && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ') : 'English only');
       addRow('Station Mode', cfg.stationMode ? 'On (shared-device kiosk reset)' : 'Off');
       addRow('Sealed QR', cfg.qrPublicKey ? 'Enabled' : 'Off');
       addRow('Network access', 'None (connect-src none)');
+      if (res.goDeeper && res.goDeeper.url) {
+        rows.appendChild(el('dt', '', 'Go deeper (full app)'));
+        var ddLink = el('dd', '', '');
+        var aLab = el('a', '', res.goDeeper.label || 'Open full lab in AlloFlow');
+        aLab.href = res.goDeeper.url;
+        aLab.target = '_blank';
+        aLab.rel = 'noopener noreferrer';
+        ddLink.appendChild(aLab);
+        rows.appendChild(ddLink);
+      }
 
       if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         previewUrl = URL.createObjectURL(new Blob([res.html], { type: 'text/html;charset=utf-8' }));
@@ -1144,6 +2383,10 @@
     if (step === 2) drawStep2();
     if (step === 3) {
       $('f-title').value = state.title || '';
+      if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
+      if ($('f-ws-easier')) $('f-ws-easier').checked = !!state.wsEasier;
+      if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
+      if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
       buildNow();
     }
     if (focusHeading) {
@@ -1198,6 +2441,16 @@
     state.form = res.form || 'Form A';
     state.timeMin = res.timeLimitS ? Math.round(res.timeLimitS / 60) : '';
     state.adaptiveScaffold = !!res.adaptiveScaffold;
+    if (res.allowReadAloudInCheck !== undefined) {
+      state.allowReadAloudInCheck = !!res.allowReadAloudInCheck;
+    } else if (verifyCore && typeof verifyCore.readParts === 'function') {
+      try {
+        var rParts = verifyCore.readParts(u8);
+        state.allowReadAloudInCheck = !!(rParts && rParts.lesson && rParts.lesson.check && rParts.lesson.check.readAloudAccommodation === true);
+      } catch (_) { state.allowReadAloudInCheck = false; }
+    } else {
+      state.allowReadAloudInCheck = false;
+    }
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || {});
     state.stationMode = !!res.stationMode;
@@ -1221,6 +2474,8 @@
       };
     } else if (res.activity === 'stem_geometry_grid') {
       state.geometry = { qsText: formatGeometryTasks(res.items) };
+    } else if (res.activity === 'stem_forces_lever') {
+      state.forces = { qsText: formatForcesTasks(res.items), stretchItems: [] };
     }
     if ($('f-batch-names')) $('f-batch-names').value = res.learner || '';
     if ($('f-teacher-code')) $('f-teacher-code').value = '';
@@ -1301,6 +2556,12 @@
     $('f-adaptive').addEventListener('change', function (e) { state.adaptiveScaffold = !!e.target.checked; remember(); });
     bindInput('f-form', function (v) { state.form = v; });
     bindInput('f-time-min', function (v) { state.timeMin = v; });
+    if ($('f-check-read-aloud')) {
+      $('f-check-read-aloud').addEventListener('change', function (e) {
+        state.allowReadAloudInCheck = !!e.target.checked;
+        remember();
+      });
+    }
 
     bindInput('f-cir-topo', function (v) { state.circuit.topology = v; });
     bindInput('f-cir-volts', function (v) { state.circuit.voltage = Number(v) || 6; });
@@ -1314,6 +2575,7 @@
     bindInput('f-dat-qs', function (v) { state.data.qsText = v; });
 
     bindInput('f-geo-qs', function (v) { state.geometry.qsText = v; });
+    bindInput('f-frc-qs', function (v) { state.forces.qsText = v; });
 
     bindInput('f-glossary', function (v) { state.glossaryText = v; });
     bindInput('f-qr-key', function (v) { state.qrPublicKey = v; });
@@ -1365,6 +2627,18 @@
         if (built && builtCfg) drawPaperSheet(builtCfg, built);
       });
     }
+    var refreshPrintOpts = function () {
+      if ($('f-ws-form')) state.wsForm = wsNormalizeForm($('f-ws-form').value);
+      if ($('f-ws-easier')) state.wsEasier = !!$('f-ws-easier').checked;
+      if ($('f-ws-font')) state.wsFont = wsNormalizeFontFamily($('f-ws-font').value);
+      if ($('f-ws-page-size')) state.wsPageSize = wsNormalizePageSize($('f-ws-page-size').value);
+      remember();
+      if (built && builtCfg) drawPaperSheet(builtCfg, built);
+    };
+    ['f-ws-form', 'f-ws-easier', 'f-ws-font', 'f-ws-page-size'].forEach(function (id) {
+      var ctrl = $(id);
+      if (ctrl) ctrl.addEventListener('change', refreshPrintOpts);
+    });
     var paperBtn = $('print-paper-stem');
     if (paperBtn) {
       paperBtn.addEventListener('click', function () {
@@ -1377,9 +2651,25 @@
         try { window.print(); } catch (_) {}
       });
     }
+    var wsBtn = $('download-worksheet');
+    if (wsBtn) {
+      wsBtn.addEventListener('click', function () { downloadStemWorksheetHtml(); });
+    }
     var docxBtn = $('download-docx');
     if (docxBtn) {
       docxBtn.addEventListener('click', function () { downloadStemDocx(); });
+    }
+    var cerBtn = $('download-cer');
+    if (cerBtn) {
+      cerBtn.addEventListener('click', function () { downloadStemCerHtml(); });
+    }
+    var cerDocxBtn = $('download-cer-docx');
+    if (cerDocxBtn) {
+      cerDocxBtn.addEventListener('click', function () { downloadStemCerDocx(); });
+    }
+    var bundleBtn = $('download-bundle');
+    if (bundleBtn) {
+      bundleBtn.addEventListener('click', function () { downloadStemClassroomBundle(); });
     }
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
@@ -1418,7 +2708,10 @@
     });
   }
 
+  var started = false;
   function start() {
+    if (started) return;
+    started = true;
     stem = window.AlloPacketStemLab || null;
     loader = window.AlloWordSoundsTakeHome || null;
     bilingualMod = window.AlloPacketStationBilingual || null;
@@ -1431,6 +2724,10 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
+    if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
+    if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
+    drawBilingualPills();
     wireEvents();
     gotoStep(1, false);
     checkHandoff();

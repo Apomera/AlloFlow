@@ -71,7 +71,8 @@ describe('BehaviorLens app shell and visualization accessibility', () => {
     const svgContexts = lines.flatMap((line, index) =>
       line.includes("h('svg'") ? [lines.slice(index, index + 8).join(' ')] : []
     );
-    expect(svgContexts).toHaveLength(14);
+    // 14 original authored SVGs + 1 accessible Direct Behavior Rating (0-10) progress chart SVG.
+    expect(svgContexts).toHaveLength(15);
     for (const context of svgContexts) {
       // A graph whose points are buttons (ABA manual entry) is a group; otherwise an image.
       expect(context).toMatch(/role:\s*(?:['"](?:img|group)['"]|[^,?]*\?\s*['"](?:img|group)['"]\s*:\s*['"](?:img|group)['"])/);

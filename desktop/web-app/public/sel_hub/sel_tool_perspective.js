@@ -3117,10 +3117,64 @@ window.SelHub = window.SelHub || {
       // ══════════════════════════════════════════════════════════
       var content = caseContent || scenContent || swapContent || storiesContent || exercisesContent || biasContent || emContent || hfContent || journalContent || guidedJContent || respondContent || coachContent || progressContent;
 
-      return h('div', { style: { display: 'flex', flexDirection: 'column', height: '100%' } },
+      var _pspBuildSummary = function() {
+        var hist = Array.isArray(d.history) ? d.history : [];
+        var jEntries = Array.isArray(d.journalEntries) ? d.journalEntries : [];
+        var lines = [
+          'Perspective Taking Studio — Summary',
+          'Current tab: ' + activeTab + ' | Practice rounds: ' + hist.length + ' | Journal entries: ' + jEntries.length
+        ];
+        if (jEntries.length) {
+          lines.push('', 'RECENT REFLECTIONS:');
+          jEntries.slice(-5).reverse().forEach(function(item) {
+            var txt = typeof item === 'string' ? item : (item && (item.text || item.entry || item.note) || '');
+            if (txt) lines.push('- ' + String(txt).trim());
+          });
+        }
+        return lines.join('\n');
+      };
+      var _pspToast = (ctx && typeof ctx.addToast === 'function') ? ctx.addToast : function() {};
+      var _pspAnn = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+      var _pspSpeak = function() {
+        var clean = _pspBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _pspToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _pspCopy = function() {
+        var body = _pspBuildSummary();
+        var okFn = function() { _pspToast('Perspective summary copied to clipboard', 'success'); _pspAnn('Perspective summary copied to clipboard.'); };
+        var errFn = function() { _pspToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _pspDownload = function() {
+        try {
+          var blob = new Blob([_pspBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-perspective-summary.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          _pspToast('Downloaded sel-perspective-summary.txt', 'success'); _pspAnn('Perspective summary downloaded.');
+        } catch (_) { _pspToast('Could not download file', 'warning'); }
+      };
+      var _pspUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _pspBd('#475569'), background: _pspBg('#1e293b'), color: _pspFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+      return h('div', { 'data-sel-perspective': 'true', style: { display: 'flex', flexDirection: 'column', height: '100%' } },
+        h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-perspective], [data-sel-perspective] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('perspective', h, ctx) : null),
         tabBar,
         heroBand,
+        h('div', { role: 'group', 'aria-label': 'Read aloud and export Perspective summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+          h('button', { type: 'button', onClick: _pspSpeak, style: _pspUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _pspCopy, style: _pspUdlBtn }, '📋 Copy summary'),
+          h('button', { type: 'button', onClick: _pspDownload, style: _pspUdlBtn }, '⬇ Download .txt')
+        ),
         // Surface 988 / Crisis Text Line block when any AI-input turn was tier-3.
         (d._lastTier >= 3 && window.SelHub && window.SelHub.renderCrisisResources) && window.SelHub.renderCrisisResources(h, band),
         badgePopup,

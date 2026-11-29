@@ -11818,6 +11818,67 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       }
     }
 
+    function speakAqText(text) {
+      var clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      try {
+        if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+          setLearningNotice({ kind: 'info', message: 'Audio is muted in top bar.' });
+          aqAnnounce('Audio is muted in top bar.');
+          return;
+        }
+      } catch (_) {}
+      if (ctx && typeof ctx.handleSpeak === 'function') {
+        try { ctx.handleSpeak(clean); return; } catch (_) {}
+      }
+      try {
+        if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+          window.AlloSpeechPlayer.speak(clean);
+          return;
+        }
+      } catch (_) {}
+      try {
+        if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
+        if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+        }
+      } catch (_) {}
+    }
+
+    function buildAqPortfolioSummaryText() {
+      var portfolio = currentLearningPortfolio();
+      var completedTopics = Object.keys(portfolio.completedTopics || {}).length;
+      var notesCount = Object.keys(portfolio.topicNotes || {}).filter(function(k) { return String(portfolio.topicNotes[k] || '').trim(); }).length;
+      var expCount = Array.isArray(portfolio.ecosystemExperiments) ? portfolio.ecosystemExperiments.length : 0;
+      var lines = [
+        'Aquaculture Lab — Learning Portfolio Summary',
+        'Exported: ' + String(portfolio.exportedAt || '').slice(0, 10),
+        'Topics completed: ' + completedTopics + ' | Topic notes: ' + notesCount + ' | Saved experiments: ' + expCount
+      ];
+      if (notesCount > 0) {
+        lines.push('', 'NOTES:');
+        Object.keys(portfolio.topicNotes || {}).forEach(function(k) {
+          var v = String(portfolio.topicNotes[k] || '').trim();
+          if (v) lines.push('- ' + k + ': ' + v);
+        });
+      }
+      return lines.join('\n');
+    }
+
+    function copyPortfolioSummary() {
+      var text = buildAqPortfolioSummaryText();
+      Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text))
+        .then(function() {
+          setLearningNotice({ kind: 'success', message: 'Portfolio summary copied to clipboard.' });
+          aqAnnounce('Aquaculture portfolio summary copied to clipboard.');
+        })
+        .catch(function() {
+          setLearningNotice({ kind: 'error', message: 'Could not copy summary. Use Printable portfolio or Download backup.' });
+          aqAnnounce('Could not copy Aquaculture portfolio summary.');
+        });
+    }
+
     function handlePortfolioImport(event) {
       var input = event.target;
       var file = input && input.files && input.files[0];
@@ -12428,6 +12489,16 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                   style: { minHeight: 44, padding: '9px 11px', borderRadius: 8, cursor: 'pointer',
                     background: '#fde68a', color: '#2a1900', border: '1px solid #fef3c7', fontSize: 12, fontWeight: 900 } },
                   'Download backup'),
+                h('button', { type: 'button', className: 'aq-btn', onClick: function() { speakAqText(buildAqPortfolioSummaryText()); },
+                  'aria-describedby': 'aq-portfolio-help',
+                  style: { minHeight: 44, padding: '9px 11px', borderRadius: 8, cursor: 'pointer',
+                    background: '#163f3b', color: '#f8fafc', border: '1px solid #789b97', fontSize: 12, fontWeight: 900 } },
+                  __alloT('stem.aquaculture.listen_portfolio', '🔊 Listen')),
+                h('button', { type: 'button', className: 'aq-btn', onClick: copyPortfolioSummary,
+                  'aria-describedby': 'aq-portfolio-help',
+                  style: { minHeight: 44, padding: '9px 11px', borderRadius: 8, cursor: 'pointer',
+                    background: '#163f3b', color: '#f8fafc', border: '1px solid #789b97', fontSize: 12, fontWeight: 900 } },
+                  __alloT('stem.aquaculture.copy_portfolio', '📋 Copy summary')),
                 h('label', { className: 'aq-btn',
                   style: { display: 'inline-flex', alignItems: 'center', minHeight: 44, boxSizing: 'border-box', padding: '9px 11px',
                     borderRadius: 8, cursor: 'pointer', background: '#163f3b', color: '#f8fafc', border: '1px solid #789b97', fontSize: 12, fontWeight: 900 } },

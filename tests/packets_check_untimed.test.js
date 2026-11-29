@@ -225,7 +225,8 @@ describe('the maker page offers it folded, for the ready checks', () => {
   });
   it('the choice is not kept between visits, and the file name says untimed', () => {
     // 2026-11-14 (T1/makers2): defaults() also resets readyTitle and learner alongside untimed: false.
-    expect(js).toContain("title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, untimed: false, learner: '' };");
+    // 2026-11-26 (Wave K): Wave 56 added stationMode: false to defaults() (never persisted either).
+    expect(js).toContain("title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, untimed: false, learner: '', stationMode: false };");
     expect(js).not.toMatch(/untimed: state\.untimed/);
     // 2026-11-14 (T4): ready check file name appends -edited when questions were removed in Try it.
     expect(js).toContain("(state.untimed ? '-untimed' : '') + (edited ? '-edited' : '') + '.html'");

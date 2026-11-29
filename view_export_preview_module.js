@@ -52,6 +52,32 @@ function _kwlMarkdownLines(d, esc, teacherCopy, t) {
 function _builderPrefersReducedMotion() {
   return !!document.querySelector(".reduce-motion") || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
+function _isSafeBuilderLinkUrl(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return false;
+  const normalized = trimmed.replace(/[\u0000-\u001F\u007F]+/g, "");
+  if (!normalized) return false;
+  if (normalized.startsWith("#")) return true;
+  if (/^\/\//.test(normalized)) return false;
+  const schemeMatch = normalized.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+  if (!schemeMatch) return true;
+  return ["http", "https", "mailto", "tel"].includes(schemeMatch[1].toLowerCase());
+}
+function _scrubBuilderInlineStyle(cssText) {
+  const raw = String(cssText || "");
+  if (!raw.trim()) return "";
+  return raw.split(";").map((decl) => decl.trim()).filter((decl) => {
+    if (!decl) return false;
+    const colon = decl.indexOf(":");
+    if (colon <= 0) return false;
+    const prop = decl.slice(0, colon).trim().toLowerCase();
+    const val = decl.slice(colon + 1).trim();
+    const normVal = val.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+    if (!prop || prop === "behavior" || prop === "-moz-binding" || prop === "position" || prop === "z-index") return false;
+    if (/url\s*\(|expression\s*\(|@import|javascript:|vbscript:|data:/i.test(normVal)) return false;
+    return true;
+  }).join("; ");
+}
 let _harperPromise = null;
 function _ensureHarper() {
   if (_harperPromise) return _harperPromise;
@@ -4793,6 +4819,14 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-dialog [aria-label="Document status bar"] summary { min-height:44px; }
   .allo-docsuite .builder-compact-format button { min-width:36px; }
 }
+.allo-docsuite .builder-dialog button, .allo-docsuite .builder-dialog a, .allo-docsuite .builder-dialog summary, .allo-docsuite .builder-dialog [role="tab"], .allo-docsuite .builder-dialog [role="button"], .allo-docsuite .builder-dialog [role="radio"], .allo-docsuite .builder-dialog [role="slider"], .allo-docsuite .builder-dialog input, .allo-docsuite .builder-dialog select, .allo-docsuite .builder-dialog textarea, .allo-docsuite .builder-dialog label { touch-action:manipulation; }
+.allo-docsuite .builder-dialog :focus-visible { outline:2px solid #4f46e5; outline-offset:2px; }
+@media (forced-colors: active) {
+  .allo-docsuite .builder-dialog :focus-visible { outline:2px solid Highlight !important; outline-offset:2px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .allo-docsuite .builder-dialog, .allo-docsuite .builder-dialog * { animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
 `;
 function _builderCleanMarkdownRoot(doc, options = {}) {
   if (!doc?.body) throw new Error("The editable preview is not ready.");
@@ -5707,6 +5741,10 @@ function ExportPreviewView(props) {
   const documentSourceLabel = isRemediationDocument ? builderText("export_preview.ui.remediated_document", "Remediated document") : Array.isArray(builderResourceIds) ? builderText("export_preview.ui.current_lesson", "Current lesson") : builderText("export_preview.ui.history_selection", "History selection");
   const [previewDocumentTitle, setPreviewDocumentTitle] = React.useState(() => _builderVisibleDocumentTitle(null, exportConfig?.title || exportConfig?.docTitle || exportConfig?.lessonTitle));
   const [confirmDeletePresetKey, setConfirmDeletePresetKey] = React.useState("");
+  const [wordArtPreset, setWordArtPreset] = React.useState("goldFoil");
+  const [wordArtSize, setWordArtSize] = React.useState("L");
+  const [wordArtAlign, setWordArtAlign] = React.useState("center");
+  const wordArtInputRef = React.useRef(null);
   React.useEffect(() => {
     if (isRemediationDocument && exportPreviewMode === "worksheet") setExportPreviewMode("print");
   }, [isRemediationDocument, exportPreviewMode, setExportPreviewMode]);
@@ -6332,7 +6370,7 @@ function ExportPreviewView(props) {
   }, [closeBuilderMenu]);
   React.useEffect(() => {
     if (!showExportPreview || !mobileSettingsOpen || isFocusMode) return;
-    if (window.matchMedia("(max-width:1023px)").matches) {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width:1023px)").matches) {
       const timer = window.setTimeout(() => document.querySelector("#builder-settings-panel button")?.focus(), 0);
       return () => window.clearTimeout(timer);
     }
@@ -6364,7 +6402,7 @@ function ExportPreviewView(props) {
     if (!dialog.contains(document.activeElement)) (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
       if (event.target?.closest?.("[data-builder-tool-search]")) return;
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         if (dialog.getAttribute("data-builder-settings-open") === "true") {
@@ -6415,13 +6453,14 @@ function ExportPreviewView(props) {
     });
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         closeImageDialog();
         return;
       }
       if (event.key !== "Tab") return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) {
         event.preventDefault();
@@ -7029,6 +7068,7 @@ ${pageCss}
     };
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
       closeWordCountDetails(true);
@@ -7064,7 +7104,7 @@ ${pageCss}
       resumeTrackedEditingView(true);
       restoreEditorSelection();
       const tracking = doc.body?.getAttribute("data-allo-track-changes") === "1";
-      const inlineCommands = /* @__PURE__ */ new Set(["bold", "italic", "underline", "strikeThrough", "subscript", "superscript", "fontSize", "fontName", "foreColor", "hiliteColor", "removeFormat"]);
+      const inlineCommands = /* @__PURE__ */ new Set(["bold", "italic", "underline", "strikeThrough", "subscript", "superscript", "fontSize", "fontName", "foreColor", "hiliteColor", "removeFormat", "createLink"]);
       const blockCommands = /* @__PURE__ */ new Set(["justifyLeft", "justifyCenter", "justifyRight", "justifyFull"]);
       const structureCommands = /* @__PURE__ */ new Set(["insertUnorderedList", "insertOrderedList"]);
       const labels = {
@@ -7079,6 +7119,7 @@ ${pageCss}
         foreColor: "Text color changed",
         hiliteColor: "Highlight color changed",
         removeFormat: "Formatting cleared",
+        createLink: "Hyperlink changed",
         justifyLeft: "Paragraph aligned left",
         justifyCenter: "Paragraph centered",
         justifyRight: "Paragraph aligned right",
@@ -8697,6 +8738,7 @@ ${pageCss}
     if (!editingCitationId) return void 0;
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
       closeCitationEditor(true);
@@ -9209,10 +9251,18 @@ ${pageCss}
     const prefersReducedMotion = _builderPrefersReducedMotion();
     foundNode.parentElement?.scrollIntoView({ behavior: prefersReducedMotion ? "instant" : "smooth", block: "center" });
     findCursorRef.current = { node: foundNode, offset: foundAt + needle.length };
-    setFindMatchState((previous) => {
-      const current = direction > 0 ? previous.current >= totalMatches ? 1 : previous.current + 1 : previous.current <= 1 ? totalMatches : previous.current - 1;
-      return { count: totalMatches, current };
-    });
+    let exactCurrent = 1;
+    let runningMatches = 0;
+    for (let i = 0; i < nodes.length; i += 1) {
+      const nodeHits = findMatchesInText(nodes[i].nodeValue, needle);
+      if (nodes[i] === foundNode) {
+        const hitIdx = nodeHits.indexOf(foundAt);
+        exactCurrent = runningMatches + (hitIdx >= 0 ? hitIdx + 1 : 1);
+        break;
+      }
+      runningMatches += nodeHits.length;
+    }
+    setFindMatchState({ count: totalMatches, current: exactCurrent });
   }, [findQuery, exportPreviewRef, addToast, collectFindTextNodes, countFindMatches, findMatchesInText]);
   const findNextInPreview = React.useCallback(() => findInPreview(1), [findInPreview]);
   const findPreviousInPreview = React.useCallback(() => findInPreview(-1), [findInPreview]);
@@ -9306,6 +9356,7 @@ ${pageCss}
         } catch (_) {
         }
       } else refreshTrackedChanges();
+      findCursorRef.current = { node: null, offset: 0 };
       setFindDocumentRevision((value) => value + 1);
       setFindMatchState({ count: countFindMatches(doc, needle), current: 0 });
       addToast && addToast(tracking ? builderText("export_preview.ui.recorded", "Recorded") + " " + count + (" " + builderText("export_preview.ui.replacement", "replacement")) + (count === 1 ? "" : "s") + (" " + builderText("export_preview.ui.as_tracked_changes", "as tracked changes.")) : builderText("export_preview.ui.replaced", "Replaced") + " " + count + (" " + builderText("export_preview.ui.occurrence", "occurrence")) + (count === 1 ? "" : "s") + ".", "success");
@@ -9792,6 +9843,7 @@ ${pageCss}
     try {
       try {
         delete doc.__alloPasteGuard;
+        delete doc.__alloBuilderDocInit;
       } catch (_) {
       }
       doc.open();
@@ -10041,6 +10093,7 @@ ${pageCss}
     const dialog = backupDialogRef.current;
     const timer = window.setTimeout(() => dialog?.querySelector("[data-backup-cancel]")?.focus(), 0);
     const onKeyDown = (event) => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -12875,7 +12928,8 @@ ${pageCss}
           disabled: usingReadingSettings,
           className: "flex-1 accent-indigo-600 disabled:opacity-60",
           "data-help-key": "doc_builder_font_size_slider",
-          "aria-label": t("a11y.font_size")
+          "aria-label": t("a11y.font_size"),
+          "aria-valuetext": builderText("export_preview.ui.font_size_px", "{v1} pixels", { v1: exportConfig.fontSize })
         }
       ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono text-slate-600 w-8" }, exportConfig.fontSize, "px")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 mt-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 shrink-0" }, builderText("export_preview.ui.line_spacing", "Line spacing:")), /* @__PURE__ */ React.createElement(
         "input",
@@ -12889,7 +12943,8 @@ ${pageCss}
           disabled: usingReadingSettings,
           className: "flex-1 accent-indigo-600 disabled:opacity-60",
           "data-export-line-height": true,
-          "aria-label": builderText("export_preview.ui.document_line_spacing", "Document line spacing")
+          "aria-label": builderText("export_preview.ui.document_line_spacing", "Document line spacing"),
+          "aria-valuetext": builderText("export_preview.ui.line_spacing_value", "{v1} times line height", { v1: (Number(exportConfig.lineHeight) || 1.5).toFixed(1) })
         }
       ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono text-slate-600 w-8" }, (Number(exportConfig.lineHeight) || 1.5).toFixed(1))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 mt-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 shrink-0" }, builderText("export_preview.ui.letter_spacing", "Letter spacing:")), /* @__PURE__ */ React.createElement(
         "input",
@@ -12903,7 +12958,8 @@ ${pageCss}
           disabled: usingReadingSettings,
           className: "flex-1 accent-indigo-600 disabled:opacity-60",
           "data-export-letter-spacing": true,
-          "aria-label": builderText("export_preview.ui.document_letter_spacing", "Document letter spacing")
+          "aria-label": builderText("export_preview.ui.document_letter_spacing", "Document letter spacing"),
+          "aria-valuetext": builderText("export_preview.ui.letter_spacing_em", "{v1} em letter spacing", { v1: (Number(exportConfig.letterSpacing) || 0).toFixed(2) })
         }
       ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono text-slate-600 w-10" }, (Number(exportConfig.letterSpacing) || 0).toFixed(2), "em"))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 mt-2 text-[11px] text-slate-700 cursor-pointer", "data-export-bionic-toggle": true }, /* @__PURE__ */ React.createElement(
         "input",
@@ -12968,94 +13024,49 @@ ${pageCss}
         const v = t("export_preview.worksheet_math_compact");
         return typeof v === "string" && v.trim() && v !== "export_preview.worksheet_math_compact" ? v : "Compact math: less room to show work";
       })()))), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600 mt-2" }, builderText("export_preview.ui.ctrl_1_2_3_headings_ctrl", "\u2328 Ctrl+1/2/3 = headings \xB7 Ctrl+K = link \xB7 Ctrl+Shift+L = list \xB7 Ctrl+Shift+G = word count")))),
-      /* @__PURE__ */ React.createElement("details", { className: "rounded-lg border border-slate-300 p-2" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-xs font-bold text-slate-700" }, builderText("export_preview.ui.word_art", "Word Art")), /* @__PURE__ */ React.createElement("div", { className: "bg-gradient-to-br from-amber-50 to-rose-50 rounded-lg border border-amber-200 p-2 space-y-2" }, /* @__PURE__ */ React.createElement("input", { type: "text", id: "wordart-text-input", placeholder: t("placeholders.word_art_text_input"), defaultValue: "", className: "w-full text-xs border border-amber-300 rounded px-2 py-1.5 bg-white focus:border-amber-500 outline-none", "aria-label": t("a11y.word_art_text") }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold text-slate-600 uppercase mb-1" }, builderText("export_preview.ui.style", "Style")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-1", role: "radiogroup", "aria-label": t("a11y.word_art_style"), onKeyDown: handleRadioGroupKeyDown }, [["goldFoil", "\u2728", "Gold"], ["neonGlow", "\u{1F4A1}", "Neon"], ["retroArcade", "\u{1F579}\uFE0F", "Retro"], ["chalkboard", "\u{1F58D}\uFE0F", "Chalk"], ["embossed", "\u{1F3DB}\uFE0F", "3D"], ["rainbow", "\u{1F308}", "Rainbow"]].map(([key, emoji, label], i) => /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("details", { className: "rounded-lg border border-slate-300 p-2" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-xs font-bold text-slate-700" }, builderText("export_preview.ui.word_art", "Word Art")), /* @__PURE__ */ React.createElement("div", { className: "bg-gradient-to-br from-amber-50 to-rose-50 rounded-lg border border-amber-200 p-2 space-y-2" }, /* @__PURE__ */ React.createElement("input", { ref: wordArtInputRef, type: "text", id: "wordart-text-input", placeholder: builderText("placeholders.word_art_text_input", "Type display heading text\u2026"), defaultValue: "", className: "w-full text-xs border border-amber-300 rounded px-2 py-1.5 bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500 outline-none", "aria-label": builderText("a11y.word_art_text", "Word art text") }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold text-slate-600 uppercase mb-1" }, builderText("export_preview.ui.style", "Style")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-1", role: "radiogroup", "aria-label": builderText("a11y.word_art_style", "Word art style"), onKeyDown: handleRadioGroupKeyDown }, [["goldFoil", "\u2728", "Gold"], ["neonGlow", "\u{1F4A1}", "Neon"], ["retroArcade", "\u{1F579}\uFE0F", "Retro"], ["chalkboard", "\u{1F58D}\uFE0F", "Chalk"], ["embossed", "\u{1F3DB}\uFE0F", "3D"], ["rainbow", "\u{1F308}", "Rainbow"]].map(([key, emoji, label]) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key,
           type: "button",
           role: "radio",
-          "aria-checked": i === 0,
-          tabIndex: i === 0 ? 0 : -1,
+          "aria-checked": wordArtPreset === key,
+          tabIndex: wordArtPreset === key ? 0 : -1,
           "data-wa-preset": key,
           className: "wordart-preset-btn text-[10px] font-bold py-1.5 px-1 rounded-md border text-slate-700 transition-all",
-          style: i === 0 ? { background: "#b45309", color: "white", borderColor: "#b45309" } : { background: "white", borderColor: "#fcd34d" },
-          onClick: (e) => {
-            const parent = e.currentTarget.parentElement;
-            if (!parent) return;
-            parent.querySelectorAll(".wordart-preset-btn").forEach((b) => {
-              b.setAttribute("aria-checked", "false");
-              b.tabIndex = -1;
-              b.style.background = "white";
-              b.style.color = "";
-              b.style.borderColor = "#fcd34d";
-            });
-            e.currentTarget.setAttribute("aria-checked", "true");
-            e.currentTarget.tabIndex = 0;
-            e.currentTarget.style.background = "#b45309";
-            e.currentTarget.style.color = "white";
-            e.currentTarget.style.borderColor = "#f59e0b";
-          }
+          style: wordArtPreset === key ? { background: "#b45309", color: "white", borderColor: "#b45309" } : { background: "white", borderColor: "#fcd34d" },
+          onClick: () => setWordArtPreset(key)
         },
         emoji,
         " ",
         label
-      )))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold text-slate-600 uppercase mb-1" }, builderText("export_preview.ui.size_2", "Size")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-0.5", role: "radiogroup", "aria-label": t("a11y.word_art_size"), onKeyDown: handleRadioGroupKeyDown }, ["S", "M", "L", "XL"].map((s) => /* @__PURE__ */ React.createElement(
+      )))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold text-slate-600 uppercase mb-1" }, builderText("export_preview.ui.size_2", "Size")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-0.5", role: "radiogroup", "aria-label": builderText("a11y.word_art_size", "Word art size"), onKeyDown: handleRadioGroupKeyDown }, ["S", "M", "L", "XL"].map((s) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: s,
           type: "button",
           role: "radio",
-          "aria-checked": s === "L",
-          tabIndex: s === "L" ? 0 : -1,
+          "aria-checked": wordArtSize === s,
+          tabIndex: wordArtSize === s ? 0 : -1,
           "data-wa-size": s,
           className: "wordart-size-btn flex-1 text-[10px] font-bold py-1 rounded border border-slate-400 transition-all",
-          style: s === "L" ? { background: "#4f46e5", color: "white", borderColor: "#4f46e5" } : { background: "white", color: "#475569" },
-          onClick: (e) => {
-            const parent = e.currentTarget.parentElement;
-            if (!parent) return;
-            parent.querySelectorAll(".wordart-size-btn").forEach((b) => {
-              b.setAttribute("aria-checked", "false");
-              b.tabIndex = -1;
-              b.style.background = "white";
-              b.style.color = "#475569";
-              b.style.borderColor = "#e2e8f0";
-            });
-            e.currentTarget.setAttribute("aria-checked", "true");
-            e.currentTarget.tabIndex = 0;
-            e.currentTarget.style.background = "#4f46e5";
-            e.currentTarget.style.color = "white";
-            e.currentTarget.style.borderColor = "#4f46e5";
-          }
+          style: wordArtSize === s ? { background: "#4f46e5", color: "white", borderColor: "#4f46e5" } : { background: "white", color: "#475569" },
+          onClick: () => setWordArtSize(s)
         },
         s
-      )))), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold text-slate-600 uppercase mb-1" }, builderText("export_preview.ui.align", "Align")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-0.5", role: "radiogroup", "aria-label": t("a11y.word_art_alignment"), onKeyDown: handleRadioGroupKeyDown }, [["left", "\u21E4"], ["center", "\u21D4"], ["right", "\u21E5"]].map(([a, icon]) => /* @__PURE__ */ React.createElement(
+      )))), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold text-slate-600 uppercase mb-1" }, builderText("export_preview.ui.align", "Align")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-0.5", role: "radiogroup", "aria-label": builderText("a11y.word_art_alignment", "Word art alignment"), onKeyDown: handleRadioGroupKeyDown }, [["left", "\u21E4"], ["center", "\u21D4"], ["right", "\u21E5"]].map(([a, icon]) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: a,
           type: "button",
           role: "radio",
-          "aria-checked": a === "center",
-          tabIndex: a === "center" ? 0 : -1,
+          "aria-checked": wordArtAlign === a,
+          tabIndex: wordArtAlign === a ? 0 : -1,
           "data-wa-align": a,
           "aria-label": builderText("export_preview.ui.align_2", "Align {v1}", { v1: a }),
           className: "wordart-align-btn flex-1 text-[10px] font-bold py-1 rounded border border-slate-400 transition-all",
-          style: a === "center" ? { background: "#4f46e5", color: "white", borderColor: "#4f46e5" } : { background: "white", color: "#475569" },
-          onClick: (e) => {
-            const parent = e.currentTarget.parentElement;
-            if (!parent) return;
-            parent.querySelectorAll(".wordart-align-btn").forEach((b) => {
-              b.setAttribute("aria-checked", "false");
-              b.tabIndex = -1;
-              b.style.background = "white";
-              b.style.color = "#475569";
-              b.style.borderColor = "#e2e8f0";
-            });
-            e.currentTarget.setAttribute("aria-checked", "true");
-            e.currentTarget.tabIndex = 0;
-            e.currentTarget.style.background = "#4f46e5";
-            e.currentTarget.style.color = "white";
-            e.currentTarget.style.borderColor = "#4f46e5";
-          }
+          style: wordArtAlign === a ? { background: "#4f46e5", color: "white", borderColor: "#4f46e5" } : { background: "white", color: "#475569" },
+          onClick: () => setWordArtAlign(a)
         },
         icon
       ))))), /* @__PURE__ */ React.createElement(
@@ -13063,18 +13074,15 @@ ${pageCss}
         {
           type: "button",
           onClick: () => {
-            const textInput = document.getElementById("wordart-text-input");
+            const textInput = wordArtInputRef.current || document.getElementById("wordart-text-input");
             const text = textInput && textInput.value ? textInput.value.trim() : "";
             if (!text) {
               addToast(builderText("export_preview.ui.please_enter_word_art_text_first", "Please enter word art text first"), "info");
               return;
             }
-            const presetBtn = document.querySelector('.wordart-preset-btn[aria-checked="true"]');
-            const sizeBtn = document.querySelector('.wordart-size-btn[aria-checked="true"]');
-            const alignBtn = document.querySelector('.wordart-align-btn[aria-checked="true"]');
-            const preset = presetBtn ? presetBtn.getAttribute("data-wa-preset") : "goldFoil";
-            const size = sizeBtn ? sizeBtn.getAttribute("data-wa-size") : "L";
-            const align = alignBtn ? alignBtn.getAttribute("data-wa-align") : "center";
+            const preset = wordArtPreset || "goldFoil";
+            const size = wordArtSize || "L";
+            const align = wordArtAlign || "center";
             const iframe = exportPreviewRef.current;
             const doc = iframe && iframe.contentDocument;
             if (!doc || !doc.body) {
@@ -13302,9 +13310,9 @@ ${pageCss}
               if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
               if (e.key === "Enter" && epTextAiReady && !isGeneratingStyle && exportStylePrompt.trim()) runSafeCustomStyle();
             },
-            placeholder: t("placeholders.describe_style_preset"),
+            placeholder: builderText("placeholders.describe_style_preset", "Describe a custom style (e.g., bold science magazine)\u2026"),
             className: "flex-1 text-[11px] p-1.5 border border-slate-400 rounded-lg outline-none focus:ring-2 focus:ring-indigo-300 disabled:bg-slate-50",
-            "aria-label": t("a11y.custom_export_style")
+            "aria-label": builderText("a11y.custom_export_style", "Custom export style description")
           }
         ), /* @__PURE__ */ React.createElement(
           "button",
@@ -13661,11 +13669,13 @@ ${pageCss}
       setFindQuery(e.target.value);
       findCursorRef.current = { node: null, offset: 0 };
     }, onKeyDown: (e) => {
+      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter") {
         e.preventDefault();
         e.shiftKey ? findPreviousInPreview() : findNextInPreview();
       }
     }, placeholder: builderText("export_preview.ui.find", "Find"), className: "min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: findPreviousInPreview, disabled: !findQuery.trim(), className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40", "aria-label": t("export_preview.accessibility.find_previous_match") || "Find previous match" }, builderText("export_preview.ui.prev", "Prev")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: findNextInPreview, disabled: !findQuery.trim(), className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40", "aria-label": t("export_preview.accessibility.find_next_match") || "Find next match" }, builderText("export_preview.ui.next", "Next")), /* @__PURE__ */ React.createElement("span", { className: "min-w-16 px-1 text-[10px] font-semibold text-slate-500", role: "status", "aria-live": "polite" }, findMatchState.count ? `${findMatchState.current || 0} of ${findMatchState.count}` : builderText("export_preview.ui.0_matches", "0 matches"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "builder-replace", className: "sr-only" }, builderText("export_preview.replace_with", "Replace with")), /* @__PURE__ */ React.createElement("input", { id: "builder-replace", value: replaceQuery, onChange: (e) => setReplaceQuery(e.target.value), onKeyDown: (e) => {
+      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter") {
         e.preventDefault();
         replaceCurrentInPreview();
@@ -13703,7 +13713,7 @@ ${pageCss}
         title: formatPainterActive ? builderText("export_preview.ui.apply_copied_formatting_to_the_current", "Apply copied formatting to the current selection") : builderText("export_preview.ui.copy_formatting_from_the_current_selection", "Copy formatting from the current selection")
       },
       formatPainterActive ? builderText("export_preview.ui.apply_format", "Apply format") : builderText("export_preview.ui.format_painter", "Format Painter")
-    ), formatPainterActive && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-medium text-amber-800", role: "status" }, builderText("export_preview.ui.select_the_destination_then_choose_apply", "Select the destination, then choose Apply format.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: cancelFormatPainter, className: "min-h-8 rounded px-2 text-[10px] font-bold text-slate-600 hover:bg-slate-200", "aria-label": t("export_preview.accessibility.cancel_format_painter") || "Cancel Format Painter" }, builderText("export_preview.crop_cancel", "Cancel"))), /* @__PURE__ */ React.createElement("details", { id: "builder-styles-manager", className: "relative shrink-0" }, /* @__PURE__ */ React.createElement("summary", { className: "flex min-h-8 cursor-pointer list-none items-center rounded border border-slate-300 bg-white px-2 text-[10px] font-bold text-slate-700 hover:border-indigo-500 hover:bg-indigo-50" }, builderText("export_preview.ui.manage_styles", "Manage styles")), /* @__PURE__ */ React.createElement("div", { className: "absolute right-0 top-full z-[80] mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-300 bg-white p-2 shadow-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-black text-slate-800" }, builderText("export_preview.ui.custom_styles", "Custom styles")), /* @__PURE__ */ React.createElement("p", { className: "text-[9px] text-slate-500" }, builderText("export_preview.ui.saved_on_this_device", "Saved on this device \xB7"), " ", customBuilderStyles.length, "/12")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: saveSelectionAsCustomStyle, className: "rounded bg-indigo-700 px-2 py-1.5 text-[10px] font-bold text-white hover:bg-indigo-800" }, builderText("export_preview.ui.save_selection_as_style", "Save selection as style"))), /* @__PURE__ */ React.createElement("div", { role: "group", className: "mt-2 max-h-56 space-y-1 overflow-y-auto", "aria-label": t("export_preview.accessibility.saved_custom_styles") || "Saved custom styles" }, customBuilderStyles.length ? customBuilderStyles.map((styleOption) => /* @__PURE__ */ React.createElement("div", { key: styleOption.id, className: "flex items-center gap-1 rounded border border-slate-200 bg-slate-50 p-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => applyBuilderStyle(styleOption.id), className: "min-w-0 flex-1 truncate rounded px-2 py-1.5 text-left text-[10px] font-bold text-slate-700 hover:bg-indigo-100 hover:text-indigo-800", title: builderText("export_preview.ui.apply", "Apply") + " " + styleOption.label }, styleOption.label), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => deleteCustomBuilderStyle(styleOption.id), className: "rounded px-1.5 py-1 text-[9px] font-bold text-rose-700 hover:bg-rose-100", "aria-label": builderText("export_preview.ui.delete_custom_style", "Delete custom style") + " " + styleOption.label }, builderText("export_preview.ui.delete_2", "Delete")))) : /* @__PURE__ */ React.createElement("p", { className: "rounded border border-dashed border-slate-300 p-2 text-[10px] text-slate-500" }, builderText("export_preview.ui.place_the_caret_in_a_styled", "Place the caret in a styled paragraph or heading, then save it for reuse.")))))), "                ", /* @__PURE__ */ React.createElement("div", { className: "px-2 py-1 bg-white border-b border-slate-200 flex items-center gap-0.5 flex-wrap shrink-0", role: "toolbar", onKeyDown: _handleBuilderToolbarKeyDown, "aria-label": t("a11y.text_formatting") }, [
+    ), formatPainterActive && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-medium text-amber-800", role: "status" }, builderText("export_preview.ui.select_the_destination_then_choose_apply", "Select the destination, then choose Apply format.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: cancelFormatPainter, className: "min-h-8 rounded px-2 text-[10px] font-bold text-slate-600 hover:bg-slate-200", "aria-label": t("export_preview.accessibility.cancel_format_painter") || "Cancel Format Painter" }, builderText("export_preview.crop_cancel", "Cancel"))), /* @__PURE__ */ React.createElement("details", { id: "builder-styles-manager", className: "relative shrink-0" }, /* @__PURE__ */ React.createElement("summary", { className: "flex min-h-8 cursor-pointer list-none items-center rounded border border-slate-300 bg-white px-2 text-[10px] font-bold text-slate-700 hover:border-indigo-500 hover:bg-indigo-50" }, builderText("export_preview.ui.manage_styles", "Manage styles")), /* @__PURE__ */ React.createElement("div", { className: "absolute right-0 top-full z-[80] mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-300 bg-white p-2 shadow-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-black text-slate-800" }, builderText("export_preview.ui.custom_styles", "Custom styles")), /* @__PURE__ */ React.createElement("p", { className: "text-[9px] text-slate-500" }, builderText("export_preview.ui.saved_on_this_device", "Saved on this device \xB7"), " ", customBuilderStyles.length, "/12")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: saveSelectionAsCustomStyle, className: "rounded bg-indigo-700 px-2 py-1.5 text-[10px] font-bold text-white hover:bg-indigo-800" }, builderText("export_preview.ui.save_selection_as_style", "Save selection as style"))), /* @__PURE__ */ React.createElement("div", { role: "group", className: "mt-2 max-h-56 space-y-1 overflow-y-auto", "aria-label": t("export_preview.accessibility.saved_custom_styles") || "Saved custom styles" }, customBuilderStyles.length ? customBuilderStyles.map((styleOption) => /* @__PURE__ */ React.createElement("div", { key: styleOption.id, className: "flex items-center gap-1 rounded border border-slate-200 bg-slate-50 p-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => applyBuilderStyle(styleOption.id), className: "min-w-0 flex-1 truncate rounded px-2 py-1.5 text-left text-[10px] font-bold text-slate-700 hover:bg-indigo-100 hover:text-indigo-800", title: builderText("export_preview.ui.apply", "Apply") + " " + styleOption.label }, styleOption.label), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => deleteCustomBuilderStyle(styleOption.id), className: "rounded px-1.5 py-1 text-[9px] font-bold text-rose-700 hover:bg-rose-100", "aria-label": builderText("export_preview.ui.delete_custom_style", "Delete custom style") + " " + styleOption.label }, builderText("export_preview.ui.delete_2", "Delete")))) : /* @__PURE__ */ React.createElement("p", { className: "rounded border border-dashed border-slate-300 p-2 text-[10px] text-slate-500" }, builderText("export_preview.ui.place_the_caret_in_a_styled", "Place the caret in a styled paragraph or heading, then save it for reuse.")))))), "                ", /* @__PURE__ */ React.createElement("div", { className: "px-2 py-1 bg-white border-b border-slate-200 flex items-center gap-0.5 flex-wrap shrink-0", role: "toolbar", onKeyDown: _handleBuilderToolbarKeyDown, "aria-label": builderText("a11y.text_formatting", "Text formatting") }, [
       { cmd: "bold", icon: "B", label: builderText("export_preview.ui.bold", "Bold"), style: "font-bold" },
       { cmd: "italic", icon: "I", label: builderText("export_preview.ui.italic", "Italic"), style: "italic" },
       { cmd: "underline", icon: "U", label: builderText("export_preview.ui.underline", "Underline"), style: "underline" },
@@ -13755,7 +13765,7 @@ ${pageCss}
         onClick: () => runEditorCommand("insertUnorderedList"),
         "aria-pressed": formatState.unorderedList,
         className: `w-8 h-8 rounded text-xs transition-colors border ${formatState.unorderedList ? "bg-indigo-700 text-white border-indigo-700 shadow-inner" : "text-slate-600 border-transparent hover:bg-indigo-100 hover:text-indigo-700"}`,
-        "aria-label": t("a11y.bullet_list"),
+        "aria-label": builderText("a11y.bullet_list", "Bullet list"),
         title: t("export_preview.accessibility.bullet_list") || "Bullet list"
       },
       "\u2022"
@@ -13806,21 +13816,34 @@ ${pageCss}
             validate: (value) => {
               const candidate = value.trim();
               if (!candidate) return "Enter a link URL.";
-              const scheme = candidate.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-              return !scheme || ["http", "https", "mailto", "tel"].includes(scheme[1].toLowerCase()) ? null : "Only web (http/https), mailto:, tel:, and internal links are allowed.";
+              return _isSafeBuilderLinkUrl(candidate) ? null : "Only web (http/https), mailto:, tel:, and internal links are allowed.";
             }
           });
           if (!url) return;
-          const _u = url.trim();
-          const _schemeMatch = _u.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-          const _okScheme = !_schemeMatch || ["http", "https", "mailto", "tel"].includes(_schemeMatch[1].toLowerCase());
-          if (!_okScheme) return;
+          const _u = String(url).trim().replace(/[\u0000-\u001F\u007F]+/g, "");
+          if (!_isSafeBuilderLinkUrl(_u)) return;
           if (savedRange && savedRange.commonAncestorContainer?.isConnected) {
             selection.removeAllRanges();
             selection.addRange(savedRange);
             exportPreviewRef.current?.contentWindow?.focus();
           }
-          doc.execCommand("createLink", false, _u);
+          const tracking = doc.body?.getAttribute("data-allo-track-changes") === "1";
+          if (tracking) {
+            const result = _builderTrackInlineFormatting(doc, "createLink", _u, "Hyperlink changed", () => doc.execCommand("createLink", false, _u));
+            if (result.direct) doc.execCommand("createLink", false, _u);
+            else if (!result.ok && result.error) addToast && addToast(result.error, result.blocked ? "info" : "error");
+            refreshTrackedChanges();
+          } else {
+            doc.execCommand("createLink", false, _u);
+          }
+          try {
+            if (doc.body) {
+              doc.body.setAttribute("data-allo-user-edited", "1");
+              doc.body.dispatchEvent(new (doc.defaultView?.Event || Event)("input", { bubbles: true }));
+            }
+          } catch (_) {
+          }
+          refreshFormattingState();
         },
         className: "w-8 h-8 rounded text-[11px] text-slate-600 hover:bg-indigo-100 transition-colors",
         "aria-label": t("export_preview.accessibility.insert_link") || "Insert link",
@@ -13834,6 +13857,8 @@ ${pageCss}
         onClick: async () => {
           const doc = exportPreviewRef.current?.contentDocument;
           if (!doc) return;
+          const eqSel = doc.getSelection?.();
+          const eqSavedRange = eqSel?.rangeCount ? eqSel.getRangeAt(0).cloneRange() : null;
           try {
             if (!(window.AlloMathInput && window.AlloMathInput.ready && window.AlloMathInput.ready()) && window.__alloLoadPlugin) {
               addToast(builderText("export_preview.ui.opening_the_equation_editor", "Opening the equation editor\u2026"), "info");
@@ -13853,12 +13878,74 @@ ${pageCss}
               }
             } catch (_) {
             }
+            let cleanMath = String(eq.mathml).trim();
+            try {
+              const mp = new DOMParser().parseFromString("<body>" + cleanMath + "</body>", "text/html");
+              mp.querySelectorAll("script,iframe,object,embed,style,link,meta,form,foreignObject").forEach((n) => n.remove());
+              mp.querySelectorAll("*").forEach((el) => {
+                Array.from(el.attributes || []).forEach((a) => {
+                  const an = a.name.toLowerCase();
+                  const av = String(a.value || "").replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+                  if (an.startsWith("on") || /^(?:javascript|vbscript|data):/.test(av)) el.removeAttribute(a.name);
+                });
+              });
+              const mNode = mp.querySelector("math");
+              cleanMath = mNode ? mNode.outerHTML : mp.body.innerHTML;
+            } catch (_) {
+            }
             const escAttr = (s) => String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-            let mathHtml = String(eq.mathml).trim();
             const attrs = ' data-allo-latex="' + escAttr(eq.latex) + '"' + (spoken ? ' aria-label="' + escAttr(spoken) + '"' : "") + ' class="allo-math-authored"';
-            mathHtml = /^<math[\s>]/i.test(mathHtml) ? mathHtml.replace(/^<math\b/i, () => "<math" + attrs) : "<math" + attrs + ">" + mathHtml + "</math>";
-            doc.execCommand("insertHTML", false, mathHtml + "\u200B");
-            addToast(builderText("export_preview.ui.equation_inserted", "Equation inserted"), "success");
+            const mathHtml = /^<math[\s>]/i.test(cleanMath) ? cleanMath.replace(/^<math\b/i, () => "<math" + attrs) : "<math" + attrs + ">" + cleanMath + "</math>";
+            const liveDoc = exportPreviewRef.current?.contentDocument;
+            if (!liveDoc || liveDoc !== doc) return;
+            try {
+              const s2 = liveDoc.getSelection?.();
+              if (eqSavedRange && eqSavedRange.commonAncestorContainer?.isConnected && s2) {
+                s2.removeAllRanges();
+                s2.addRange(eqSavedRange);
+              }
+              exportPreviewRef.current?.contentWindow?.focus();
+            } catch (_) {
+            }
+            let inserted = false;
+            try {
+              inserted = Boolean(liveDoc.execCommand("insertHTML", false, mathHtml + "\u200B"));
+            } catch (_) {
+            }
+            if (!inserted) {
+              const holder = liveDoc.createElement("div");
+              holder.innerHTML = mathHtml;
+              const mathEl = holder.firstElementChild;
+              if (mathEl) {
+                const s3 = liveDoc.getSelection?.();
+                if (s3 && s3.rangeCount > 0) {
+                  const r3 = s3.getRangeAt(0);
+                  r3.deleteContents();
+                  const zwsp = liveDoc.createTextNode("\u200B");
+                  r3.insertNode(zwsp);
+                  r3.insertNode(mathEl);
+                  r3.setStartAfter(zwsp);
+                  r3.collapse(true);
+                  s3.removeAllRanges();
+                  s3.addRange(r3);
+                } else {
+                  (liveDoc.querySelector("main") || liveDoc.body)?.appendChild(mathEl);
+                }
+                inserted = true;
+              }
+            }
+            if (inserted) {
+              try {
+                if (liveDoc.body) {
+                  liveDoc.body.setAttribute("data-allo-user-edited", "1");
+                  liveDoc.body.dispatchEvent(new (liveDoc.defaultView?.Event || Event)("input", { bubbles: true }));
+                }
+              } catch (_) {
+              }
+              addToast(builderText("export_preview.ui.equation_inserted", "Equation inserted"), "success");
+            } else {
+              addToast(builderText("export_preview.ui.could_not_insert_the_equation", "Could not insert the equation."), "error");
+            }
           } catch (e) {
             addToast(builderText("export_preview.ui.could_not_insert_the_equation", "Could not insert the equation."), "error");
           }
@@ -13945,6 +14032,7 @@ ${pageCss}
       if (e.target.value) runEditorCommand("insertText", e.target.value);
       e.target.value = "";
     }, className: "h-8 rounded border border-slate-300 bg-white px-1 text-[11px] text-slate-700", "aria-label": t("export_preview.accessibility.insert_symbol") || "Insert symbol" }, /* @__PURE__ */ React.createElement("option", { value: "", disabled: true }, builderText("export_preview.ui.symbol", "Symbol")), /* @__PURE__ */ React.createElement("option", { value: "\u2014" }, builderText("export_preview.ui.em_dash", "Em dash \u2014")), /* @__PURE__ */ React.createElement("option", { value: "\u2013" }, builderText("export_preview.ui.en_dash", "En dash \u2013")), /* @__PURE__ */ React.createElement("option", { value: "\xA9" }, builderText("export_preview.ui.copyright", "Copyright \xA9")), /* @__PURE__ */ React.createElement("option", { value: "\xB0" }, builderText("export_preview.ui.degree", "Degree \xB0")), /* @__PURE__ */ React.createElement("option", { value: "\xB1" }, builderText("export_preview.ui.plus_minus", "Plus/minus \xB1")), /* @__PURE__ */ React.createElement("option", { value: "\u2192" }, builderText("export_preview.ui.arrow", "Arrow \u2192"))))), tableContext.active ? /* @__PURE__ */ React.createElement("div", { id: "builder-table-context-tools", className: "flex flex-wrap items-center gap-1 rounded border border-emerald-300 bg-emerald-50 px-2 py-1", role: "toolbar", onKeyDown: _handleBuilderToolbarKeyDown, "aria-label": t("export_preview.accessibility.selected_table_tools") || "Selected table tools" }, /* @__PURE__ */ React.createElement("span", { id: "builder-table-context-heading", className: "mr-1 text-[10px] font-black uppercase tracking-wide text-emerald-800" }, builderText("export_preview.ui.selected_table", "Selected table \xB7"), " ", tableContext.rows, " ", builderText("export_preview.ui.rows", "rows \xD7"), " ", tableContext.columns, " ", builderText("export_preview.ui.columns_2", "columns")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (e) => e.preventDefault(), onClick: () => editSelectedTable("add-row"), className: "h-7 rounded border border-emerald-500 bg-white px-2 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100" }, builderText("export_preview.ui.add_row", "Add row")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (e) => e.preventDefault(), onClick: () => editSelectedTable("add-column"), className: "h-7 rounded border border-emerald-500 bg-white px-2 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100" }, builderText("export_preview.ui.add_column", "Add column")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (e) => e.preventDefault(), onClick: () => editSelectedTable("remove-row"), disabled: tableContext.headerCell || tableContext.rows <= (tableContext.hasHeader ? 2 : 1), className: "h-7 rounded border border-slate-400 bg-white px-2 text-[10px] font-bold text-slate-700 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40" }, builderText("export_preview.ui.remove_row", "Remove row")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (e) => e.preventDefault(), onClick: () => editSelectedTable("remove-column"), disabled: tableContext.columns <= 1, className: "h-7 rounded border border-slate-400 bg-white px-2 text-[10px] font-bold text-slate-700 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40" }, builderText("export_preview.ui.remove_column", "Remove column"))) : /* @__PURE__ */ React.createElement("div", { className: "flex items-center rounded border border-dashed border-slate-300 px-2 py-1 text-[10px] text-slate-500" }, builderText("export_preview.ui.place_the_caret_in_a_table", "Place the caret in a table to edit rows and columns.")))), (toolSearchOpen || !ribbonCollapsed && activeRibbonTab === "layout") && /* @__PURE__ */ React.createElement("div", { id: "builder-ribbon-panel-layout", role: "tabpanel", "aria-labelledby": "builder-ribbon-tab-layout", className: "shrink-0 border-b border-slate-200 bg-white" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-stretch gap-2 px-2 py-1.5", role: "group", "aria-label": t("export_preview.accessibility.document_layout_tools") || "Document layout tools" }, /* @__PURE__ */ React.createElement("fieldset", { className: "flex min-w-72 flex-1 flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1" }, /* @__PURE__ */ React.createElement("legend", { className: "px-1 text-[10px] font-black uppercase tracking-wider text-slate-600" }, builderText("export_preview.ui.page_setup", "Page setup")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1 text-[10px] font-semibold text-slate-600" }, builderText("export_preview.paper_size", "Paper size"), /* @__PURE__ */ React.createElement("select", { value: pageSetup.size, onChange: (event) => applyPageSetup({ ...pageSetup, size: event.target.value }, { commit: true }), className: "h-7 rounded border border-slate-400 bg-white px-1.5 text-[11px] text-slate-700", "aria-label": t("export_preview.accessibility.paper_size") || "Paper size" }, /* @__PURE__ */ React.createElement("option", { value: "letter" }, builderText("export_preview.ui.letter_8_5_x_11_in", "Letter (8.5 x 11 in)")), /* @__PURE__ */ React.createElement("option", { value: "legal" }, builderText("export_preview.ui.legal_8_5_x_14_in", "Legal (8.5 x 14 in)")), /* @__PURE__ */ React.createElement("option", { value: "a4" }, builderText("export_preview.ui.a4_8_27_x_11_69", "A4 (8.27 x 11.69 in)")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1", role: "group", "aria-label": t("export_preview.accessibility.page_orientation") || "Page orientation" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-semibold text-slate-600" }, builderText("export_preview.ui.orientation", "Orientation")), ["portrait", "landscape"].map((orientation) => /* @__PURE__ */ React.createElement("button", { key: orientation, type: "button", onClick: () => applyPageSetup({ ...pageSetup, orientation }, { commit: true }), "aria-pressed": pageSetup.orientation === orientation, className: `h-7 rounded border px-2 text-[10px] font-bold capitalize ${pageSetup.orientation === orientation ? "border-indigo-700 bg-indigo-700 text-white" : "border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"}` }, orientation))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1", role: "group", "aria-label": t("export_preview.accessibility.page_margins") || "Page margins" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-semibold text-slate-600" }, builderText("export_preview.ui.margins_2", "Margins")), [["0.5in", "Narrow"], ["1in", "Normal"], ["1.5in", "Wide"]].map(([margin, label]) => /* @__PURE__ */ React.createElement("button", { key: margin, type: "button", onClick: () => applyPageSetup({ ...pageSetup, margin }), "aria-pressed": pageSetup.margin === margin, className: `h-7 rounded border px-2 text-[10px] font-bold ${pageSetup.margin === margin ? "border-indigo-700 bg-indigo-700 text-white" : "border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"}`, title: t("export_preview.accessibility.value1_margins_value2", { value1: label, value2: margin }) || `${label} margins (${margin})` }, label))), /* @__PURE__ */ React.createElement("span", { className: "w-full text-[10px] text-slate-500", role: "status", "aria-live": "polite" }, _BUILDER_PAGE_SIZES[pageSetup.size]?.label || builderText("export_preview.ui.letter", "Letter"), " \xB7 ", _builderPageDimensions(pageSetup).width, " x ", _builderPageDimensions(pageSetup).height, " ", builderText("export_preview.ui.in", "in \xB7"), " ", pageSetup.margin, " ", builderText("export_preview.ui.margins_3", "margins"))), /* @__PURE__ */ React.createElement("fieldset", { className: "flex min-w-80 flex-[1.35] flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1", "aria-describedby": "builder-page-elements-help" }, /* @__PURE__ */ React.createElement("legend", { className: "px-1 text-[10px] font-black uppercase tracking-wider text-slate-600" }, builderText("export_preview.ui.header_footer", "Header & footer")), /* @__PURE__ */ React.createElement("label", { className: "flex min-w-44 flex-1 items-center gap-1 text-[10px] font-semibold text-slate-600" }, builderText("export_preview.ui.header", "Header"), /* @__PURE__ */ React.createElement("input", { value: pageElements.headerText, maxLength: 120, onChange: (event) => setPageElements((config) => ({ ...config, headerText: event.target.value })), placeholder: t("export_preview.accessibility.document_title") || "Document title", className: "h-7 min-w-24 flex-1 rounded border border-slate-400 bg-white px-1.5 text-[11px]", "aria-label": t("export_preview.accessibility.header_text") || "Header text" })), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1 text-[10px] font-semibold text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, builderText("export_preview.header_alignment", "Header alignment")), /* @__PURE__ */ React.createElement("select", { value: pageElements.headerAlignment, onChange: (event) => setPageElements((config) => ({ ...config, headerAlignment: event.target.value })), className: "h-7 rounded border border-slate-400 bg-white px-1 text-[11px]", "aria-label": t("export_preview.accessibility.header_alignment") || "Header alignment" }, /* @__PURE__ */ React.createElement("option", { value: "left" }, "Align left"), /* @__PURE__ */ React.createElement("option", { value: "center" }, builderText("export_preview.ui.center", "Center")), /* @__PURE__ */ React.createElement("option", { value: "right" }, "Align right"))), /* @__PURE__ */ React.createElement("label", { className: "flex min-w-44 flex-1 items-center gap-1 text-[10px] font-semibold text-slate-600" }, builderText("export_preview.ui.footer", "Footer"), /* @__PURE__ */ React.createElement("input", { value: pageElements.footerText, maxLength: 160, onChange: (event) => setPageElements((config) => ({ ...config, footerText: event.target.value })), placeholder: t("export_preview.accessibility.optional_footer") || "Optional footer", className: "h-7 min-w-24 flex-1 rounded border border-slate-400 bg-white px-1.5 text-[11px]", "aria-label": t("export_preview.accessibility.footer_text") || "Footer text" })), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1 text-[10px] font-semibold text-slate-600" }, builderText("export_preview.page_numbers", "Page numbers"), /* @__PURE__ */ React.createElement("select", { value: pageElements.pageNumbers, onChange: (event) => setPageElements((config) => ({ ...config, pageNumbers: event.target.value })), className: "h-7 rounded border border-slate-400 bg-white px-1 text-[11px]", "aria-label": t("export_preview.accessibility.page_numbers") || "Page numbers" }, /* @__PURE__ */ React.createElement("option", { value: "none" }, builderText("export_preview.ui.none", "None")), /* @__PURE__ */ React.createElement("option", { value: "left" }, "Bottom left"), /* @__PURE__ */ React.createElement("option", { value: "center" }, builderText("export_preview.ui.bottom_center", "Bottom center")), /* @__PURE__ */ React.createElement("option", { value: "right" }, "Bottom right"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => applyPageElements(), className: "h-7 rounded bg-indigo-700 px-2.5 text-[10px] font-bold text-white hover:bg-indigo-800" }, builderText("export_preview.ui.apply", "Apply")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clearPageElements, className: "h-7 rounded border border-slate-400 bg-white px-2 text-[10px] font-bold text-slate-700 hover:bg-red-50 hover:text-red-700" }, builderText("export_preview.ui.clear", "Clear")), /* @__PURE__ */ React.createElement("span", { id: "builder-page-elements-help", className: "w-full text-[10px] text-slate-500" }, builderText("export_preview.ui.headers_and_footers_repeat_on_printed", "Headers and footers repeat on printed and PDF pages; automatic page numbers update during print."))), /* @__PURE__ */ React.createElement("fieldset", { className: "flex min-w-80 flex-[1.15] flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1", "aria-describedby": "builder-section-help" }, /* @__PURE__ */ React.createElement("legend", { className: "px-1 text-[10px] font-black uppercase tracking-wider text-slate-600" }, builderText("export_preview.ui.sections", "Sections")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => jumpToDocumentSection(pageMetrics.activeSection - 1), disabled: pageMetrics.activeSection <= 0, className: "h-7 min-w-7 rounded border border-slate-300 bg-white px-1.5 text-[10px] font-bold text-slate-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40", "aria-label": t("export_preview.accessibility.previous_section") || "Previous section" }, "\u2190"), /* @__PURE__ */ React.createElement("span", { className: "min-w-20 text-center text-[10px] font-bold text-slate-700", role: "status" }, builderText("export_preview.ui.section", "Section"), " ", pageMetrics.activeSection + 1, " ", builderText("export_preview.ui.of", "of"), " ", pageMetrics.documentSections.length), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => jumpToDocumentSection(pageMetrics.activeSection + 1), disabled: pageMetrics.activeSection >= pageMetrics.documentSections.length - 1, className: "h-7 min-w-7 rounded border border-slate-300 bg-white px-1.5 text-[10px] font-bold text-slate-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40", "aria-label": t("export_preview.accessibility.next_section") || "Next section" }, "\u2192"), /* @__PURE__ */ React.createElement("label", { className: "flex min-w-48 flex-1 items-center gap-1 text-[10px] font-semibold text-slate-600" }, builderText("export_preview.ui.name", "Name"), /* @__PURE__ */ React.createElement("input", { value: sectionNameDraft, maxLength: 80, onChange: (event) => setSectionNameDraft(event.target.value), onBlur: commitSectionName, onKeyDown: (event) => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (event.key === "Enter") {
         event.preventDefault();
         event.currentTarget.blur();
@@ -14063,6 +14151,7 @@ ${pageCss}
           }
           try {
             delete doc.__alloPasteGuard;
+            delete doc.__alloBuilderDocInit;
           } catch (_) {
           }
           doc.open();
@@ -14296,24 +14385,37 @@ ${pageCss}
         "aria-valuenow": navigationPaneWidth,
         tabIndex: 0,
         onKeyDown: (event) => {
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
             setNavigationPaneWidth((width) => Math.max(180, Math.min(420, width + (event.key === "ArrowRight" ? 16 : -16))));
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            setNavigationPaneWidth(180);
+          } else if (event.key === "End") {
+            event.preventDefault();
+            setNavigationPaneWidth(420);
           }
         },
         onPointerDown: (event) => {
           event.preventDefault();
+          try {
+            rulerDragCleanupRef.current?.();
+          } catch (_) {
+          }
           const startX = event.clientX;
           const startWidth = navigationPaneWidth;
           const onMove = (moveEvent) => setNavigationPaneWidth(Math.max(180, Math.min(420, startWidth + moveEvent.clientX - startX)));
-          const onUp = () => {
+          const cleanup = () => {
             window.removeEventListener("pointermove", onMove);
-            window.removeEventListener("pointerup", onUp);
-            window.removeEventListener("pointercancel", onUp);
+            window.removeEventListener("pointerup", cleanup);
+            window.removeEventListener("pointercancel", cleanup);
+            if (rulerDragCleanupRef.current === cleanup) rulerDragCleanupRef.current = null;
           };
+          rulerDragCleanupRef.current = cleanup;
           window.addEventListener("pointermove", onMove);
-          window.addEventListener("pointerup", onUp, { once: true });
-          window.addEventListener("pointercancel", onUp, { once: true });
+          window.addEventListener("pointerup", cleanup, { once: true });
+          window.addEventListener("pointercancel", cleanup, { once: true });
         },
         className: "absolute inset-y-0 right-0 w-2 cursor-col-resize bg-transparent hover:bg-indigo-300 focus:bg-indigo-300 focus:outline-none",
         title: t("export_preview.accessibility.drag_or_use_arrow_keys_to_resize_navigation") || "Drag or use arrow keys to resize navigation"
@@ -14421,11 +14523,15 @@ ${pageCss}
                     const n = a.name.toLowerCase();
                     const v = String(a.value || "").replace(/[\u0000-\u0020]+/g, "");
                     const vl = v.toLowerCase();
-                    const isUrlAttr = /^(?:href|src|xlink:href|action|formaction|poster|data)$/.test(n);
+                    const isUrlAttr = /^(?:href|src|xlink:href|action|formaction|poster|data|background)$/.test(n);
                     const isSafeDataImg = (n === "src" || n === "poster") && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(vl);
-                    if (n.startsWith("on") || n === "srcdoc" || n === "srcset" || n === "contenteditable" || /^data-allo-(change|comment)-/.test(n)) {
+                    if (n.startsWith("on") || n === "srcdoc" || n === "srcset" || n === "contenteditable" || /^data-allo-(?:change|comment|crop)-/.test(n) || n === "data-allo-user-edited") {
                       el.removeAttribute(a.name);
-                    } else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(vl) || /^data:/.test(vl) && !isSafeDataImg)) {
+                    } else if (n === "style") {
+                      const cleanedStyle = _scrubBuilderInlineStyle(a.value);
+                      if (cleanedStyle) el.setAttribute("style", cleanedStyle);
+                      else el.removeAttribute("style");
+                    } else if (isUrlAttr && (/^(?:javascript|vbscript|file):/.test(vl) || /^data:/.test(vl) && !isSafeDataImg)) {
                       el.removeAttribute(a.name);
                     }
                   }
@@ -14726,7 +14832,7 @@ async function updateExportPreview(deps) {
     warnLog("[Export preview] getExportPreviewHTML threw:", err);
     if (_exportPreviewErrorRef.current !== msg) {
       _exportPreviewErrorRef.current = msg;
-      addToast && addToast(t("toasts.preview_failed_render_document_pipeline"), "error");
+      addToast && addToast(_builderSafeT(t, "toasts.preview_failed_render_document_pipeline", "Could not render the document preview."), "error");
     }
     const escapedMsg = msg.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]);
     html = `<!DOCTYPE html><html><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2"><h2>Preview error</h2><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></body></html>`;
@@ -14735,12 +14841,18 @@ async function updateExportPreview(deps) {
     if (iframe.contentWindow) iframe.contentWindow.__alloflowBuilderPreview = true;
   } catch (_) {
   }
+  try {
+    delete doc.__alloBuilderDocInit;
+  } catch (_) {
+  }
   doc.open();
   doc.write(html);
   doc.close();
   iframe.__alloLastRenderedState = _snapshotRenderState();
   iframe.dispatchEvent?.(new Event("alloflow-builder-document-written"));
   iframe.__alloInitializeBuilderDocument = (doc2) => {
+    if (!doc2 || doc2.__alloBuilderDocInit) return;
+    doc2.__alloBuilderDocInit = true;
     try {
       const _interactive = deps.interactivePreviewMode !== void 0 ? !!deps.interactivePreviewMode : !!iframe.__alloInteractivePreviewMode;
       doc2.designMode = _interactive ? "off" : "on";
@@ -14767,6 +14879,11 @@ async function updateExportPreview(deps) {
             }, 500);
           }
         });
+      } catch (_) {
+      }
+      try {
+        const prevEditStyle = doc2.getElementById("allo-builder-edit-css");
+        if (prevEditStyle) prevEditStyle.remove();
       } catch (_) {
       }
       const editStyle = doc2.createElement("style");
@@ -14864,6 +14981,15 @@ ${_pageCss}
         }
         if (e.key === "Escape") {
           if (e.isComposing || e.keyCode === 229) return;
+          try {
+            const _cropFloat = doc2.getElementById("allo-crop-btn");
+            if (_cropFloat) {
+              e.preventDefault();
+              _cropFloat.remove();
+              return;
+            }
+          } catch (_) {
+          }
           try {
             e.preventDefault();
             const _parentDoc = window.parent && window.parent.document;
@@ -15103,16 +15229,42 @@ ${_pageCss}
             _runKeyboardFormat("formatBlock", "<p>", "Style changed to Normal", "block");
           } else if (e.key === "k" || e.key === "K") {
             e.preventDefault();
-            var url = prompt(t("toasts.link_url_prompt") || "Enter link URL:");
-            if (url) {
-              var _ku = String(url).trim();
-              var _kScheme = _ku.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-              var _kOk = _ku.startsWith("#") || !/^\s*\/\//.test(_ku) && (!_kScheme || ["http", "https", "mailto", "tel"].includes(_kScheme[1].toLowerCase()));
-              if (!_kOk) {
+            var _kSel = doc2.getSelection && doc2.getSelection();
+            var _kRange = _kSel && _kSel.rangeCount ? _kSel.getRangeAt(0).cloneRange() : null;
+            var _applyKLink = function(url2) {
+              if (!url2) return;
+              var _ku = String(url2).trim().replace(/[\u0000-\u001F\u007F]+/g, "");
+              if (!_isSafeBuilderLinkUrl(_ku)) {
                 addToast && addToast(t("toasts.link_url_blocked") || "Only web (https/http), mailto:, tel:, and #anchor links are allowed.", "error");
                 return;
               }
+              try {
+                if (_kRange && _kRange.commonAncestorContainer && _kRange.commonAncestorContainer.isConnected) {
+                  var _s2 = doc2.getSelection && doc2.getSelection();
+                  if (_s2) {
+                    _s2.removeAllRanges();
+                    _s2.addRange(_kRange);
+                  }
+                }
+                if (doc2.defaultView && typeof doc2.defaultView.focus === "function") doc2.defaultView.focus();
+              } catch (_) {
+              }
               _runKeyboardFormat("createLink", _ku, "Hyperlink changed", "inline");
+            };
+            var _kPromptMsg = t("toasts.link_url_prompt") || "Enter link URL:";
+            if (typeof window !== "undefined" && window.AlloFlowUX && typeof window.AlloFlowUX.prompt === "function") {
+              Promise.resolve(window.AlloFlowUX.prompt(_kPromptMsg, "", {
+                title: t("export_preview.insert_link") || "Insert link",
+                confirmText: t("export_preview.insert_link") || "Insert link",
+                cancelText: t("common.cancel") || "Cancel",
+                placeholder: "https://example.org or #section",
+                inputType: "url",
+                maxLength: 2048
+              })).then(_applyKLink, function() {
+              });
+            } else {
+              var url = typeof prompt === "function" ? prompt(_kPromptMsg) : null;
+              _applyKLink(url);
             }
           } else if (e.shiftKey && (e.key === "l" || e.key === "L")) {
             e.preventDefault();
@@ -15224,6 +15376,9 @@ ${_pageCss}
         wrapper.addEventListener("pointerup", () => {
           _dragging = false;
         });
+        wrapper.addEventListener("pointercancel", () => {
+          _dragging = false;
+        });
         let _closed = false;
         let _bgState = [];
         const _close = (restore = true) => {
@@ -15283,7 +15438,18 @@ ${_pageCss}
           }
           const moves = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] };
           const d = moves[e.key];
-          if (!d || sel.style.display === "none") return;
+          if (!d) return;
+          if (sel.style.display === "none") {
+            if (!pic.clientWidth || !pic.clientHeight) return;
+            const initW = Math.max(16, Math.round(pic.clientWidth * 0.6));
+            const initH = Math.max(16, Math.round(pic.clientHeight * 0.6));
+            sel.style.left = Math.round((pic.clientWidth - initW) / 2) + "px";
+            sel.style.top = Math.round((pic.clientHeight - initH) / 2) + "px";
+            sel.style.width = initW + "px";
+            sel.style.height = initH + "px";
+            sel.style.display = "block";
+            _status(_builderSafeT(t, "export_preview.crop_keyboard_started", "Selection started \u2014 use arrow keys to move, Shift+arrows to resize, then Apply Crop."));
+          }
           e.preventDefault();
           e.stopPropagation();
           let L = parseFloat(sel.style.left) || 0, T = parseFloat(sel.style.top) || 0;

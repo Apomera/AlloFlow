@@ -1,0 +1,321 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-precalculus-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "AP Precalculus Course and Exam Description, Effective Fall 2023 (Exam-Assessed Units 1-3), Course Framework V.1",
+    "itemCount": 320,
+    "units": {
+      "declaredCount": 3,
+      "representedCount": 3,
+      "missing": [],
+      "itemsPerUnit": {
+        "polynomial-and-rational-functions": 112,
+        "exponential-and-logarithmic-functions": 106,
+        "trigonometric-and-polar-functions": 102
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 44,
+      "representedCount": 44,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 44,
+      "minItemsPerDeclaredTopic": 6,
+      "medianItemsPerDeclaredTopic": 7,
+      "itemsPerTopic": {
+        "1.1": 8,
+        "1.2": 8,
+        "1.3": 8,
+        "1.4": 8,
+        "1.5": 8,
+        "1.6": 8,
+        "1.7": 8,
+        "1.8": 8,
+        "1.9": 8,
+        "1.10": 8,
+        "1.11": 8,
+        "1.12": 8,
+        "1.13": 8,
+        "1.14": 8,
+        "2.1": 8,
+        "2.2": 7,
+        "2.3": 8,
+        "2.4": 8,
+        "2.5": 8,
+        "2.6": 6,
+        "2.7": 6,
+        "2.8": 7,
+        "2.9": 7,
+        "2.10": 7,
+        "2.11": 7,
+        "2.12": 7,
+        "2.13": 7,
+        "2.14": 6,
+        "2.15": 7,
+        "3.1": 6,
+        "3.2": 6,
+        "3.3": 6,
+        "3.4": 6,
+        "3.5": 6,
+        "3.6": 8,
+        "3.7": 7,
+        "3.8": 6,
+        "3.9": 7,
+        "3.10": 7,
+        "3.11": 7,
+        "3.12": 7,
+        "3.13": 8,
+        "3.14": 7,
+        "3.15": 8
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 320,
+      "counts": {
+        "0": 80,
+        "1": 80,
+        "2": 80,
+        "3": 80
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 320,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 38.1,
+      "keyLongerByQuarterSharePercent": 0.3,
+      "distractorRationaleCount": 960,
+      "distinctDistractorRationaleCount": 960,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 3,
+      "sections": 18,
+      "knowledgeChecks": 18,
+      "flashcards": 18,
+      "memoryAids": 6,
+      "diagrams": 6,
+      "diagramPlacements": 6,
+      "glossaryTerms": 27,
+      "constructedResponseWorkshops": 4,
+      "topicDiagnosticRoutes": 18,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 8,
+      "spacedReviewPlans": 6,
+      "sourceCatalog": 5
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 3,
+      "sectionCount": 18,
+      "sectionsPerChapter": 6
+    },
+    "crossReferences": {
+      "checked": 1091,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "ap-precalculus-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-26T00:00:00.000Z",
+  "packId": "ap-precalculus-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [
+    {
+      "check": "independent-human-review",
+      "asset": "pack",
+      "recordId": "",
+      "message": "Before public release, obtain independent AP Precalculus subject-expert, rights, accessibility, production, field-testing, psychometric, and current-CED review.",
+      "requiresHumanJudgment": true
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent."
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 3 exam-assessed AP Precalculus units, 44 official exam topics, public weight ranges, and 3 Mathematical Practices are represented."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 80/80/80/80 A-D distribution, zero KC lexical leakage, and choice-length parity (< 1.25x)."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and MP practice."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native study layers (3 chapters, 18 sections, 18 checks, 18 cards, 6 aids, 6 diagrams, 6 quick ref, 27 glossary, 6 playbooks, 4 FRQ workshops, 8 sessions, routes) match declared counts."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Native chapters, sections, diagrams, and FRQ workshops meet structural, accessibility, uniqueness, and depth invariants."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references (College Board, OpenStax, NIST DLMF) and native-original provenance markers are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared."
+    },
+    {
+      "id": "expert-review-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Independent AP Precalculus subject-expert review remains pending and release-blocking."
+    },
+    {
+      "id": "psychometric-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official."
+    },
+    {
+      "id": "text-hygiene",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero glued-word prose defects across pack and library."
+    },
+    {
+      "id": "quantitative-verification",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Programmatic verification of >= 87 AP Precalculus math routines passes 100%."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero exact or conservative high-similarity (Jaccard >= 0.82) duplicate prompt pairs exist intra-pack or against AP Calculus AB/BC."
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories."
+    },
+    {
+      "id": "deployment-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Source and deployment mirrors are byte-identical when present."
+    }
+  ],
+  "metrics": {
+    "itemCount": 320,
+    "unitCount": 3,
+    "officialTopicCount": 44,
+    "topicCoveragePercent": 100,
+    "unitCounts": {
+      "polynomial-and-rational-functions": 112,
+      "exponential-and-logarithmic-functions": 106,
+      "trigonometric-and-polar-functions": 102
+    },
+    "practiceCounts": {
+      "MP3": 82,
+      "MP2": 82,
+      "MP1": 156
+    },
+    "answerCounts": {
+      "A": 80,
+      "B": 80,
+      "C": 80,
+      "D": 80
+    },
+    "chapterCount": 3,
+    "sectionCount": 18,
+    "knowledgeCheckCount": 18,
+    "flashcardCount": 18,
+    "memoryAidCount": 6,
+    "diagramCount": 6,
+    "quickReferenceCount": 6,
+    "glossaryTermCount": 27,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 4,
+    "topicDiagnosticRouteCount": 18,
+    "studySessionCount": 8,
+    "spacedReviewPlanCount": 6,
+    "richLessonPrototypeCount": 3,
+    "nearDuplicatePairCount": 0,
+    "crossPackCalcOverlapCount": 0,
+    "verifiedMathCheckCount": 91,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0,
+    "brokenPunctCount": 0
+  },
+  "inputs": {
+    "packSha256": "fd4f2a3980ceb58c6bf597256a1980ce02954fa8f4a251f36285ffaa68ab3de6",
+    "learningLibrarySha256": "44dc97c5ca9139a2969f51b69fcdc9a2da1a88ef888c38aff5ac929665aa6616",
+    "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-precalculus-course-and-exam-description.pdf",
+    "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-precalculus",
+    "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-precalculus/exam"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "fd4f2a3980ceb58c6bf597256a1980ce02954fa8f4a251f36285ffaa68ab3de6",
+      "deploySha256": "fd4f2a3980ceb58c6bf597256a1980ce02954fa8f4a251f36285ffaa68ab3de6"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "44dc97c5ca9139a2969f51b69fcdc9a2da1a88ef888c38aff5ac929665aa6616",
+      "deploySha256": "44dc97c5ca9139a2969f51b69fcdc9a2da1a88ef888c38aff5ac929665aa6616"
+    }
+  ],
+  "releaseBlockers": [
+    "Independent AP Precalculus subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and current-CED/policy reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

@@ -11261,14 +11261,98 @@
         function crossingText(crossing) {
           return crossing.worst ? 'Lowest safety factor ' + formatSF(crossing.worst.sf) + ' at ' + (crossing.worst.position * 100).toFixed(1) + '% of span; ' + crossing.worst.mode + ' governs' + (crossing.worst.member ? ' at ' + crossing.worst.member : '') + '.' : 'No member demand at the tested positions.';
         }
+        function buildPortfolioText() {
+          var statusLine = !hasDemand
+            ? 'NO APPLIED LOAD — no member demand in this model; apply a load to compare safety margins.'
+            : !isFinite(sf)
+              ? 'NO MEMBER DEMAND — the applied load acts at the supports in this model; move the vehicle onto the span to compare safety margins.'
+              : status === 'safe'
+                ? 'SAFE — governing safety factor ' + formatSF(sf) + ' (' + governs + '; both modeled checks >= 2.0)'
+                : status === 'marginal'
+                  ? 'MARGINAL — governing safety factor ' + formatSF(sf) + ' (' + governs + '; below the classroom target of 2.0)'
+                  : 'FAILED — governing safety factor ' + formatSF(sf) + ' (' + governs + ' limit exceeded)';
+          var trussName = ({ warren: 'Warren', pratt: 'Pratt', howe: 'Howe', ktruss: 'K-truss' }[settings.trussStyle] || 'Warren') + ' truss, ' + settings.nBays + ' bays';
+          var lines = [
+            (d.designName || 'My Bridge Design') + ' — Bridge Lab Engineering Portfolio',
+            'Status: ' + statusLine,
+            '',
+            'DESIGN PARAMETERS',
+            '- Bridge type: ' + trussName,
+            '- Span: ' + settings.span + ' m | Height: ' + settings.height + ' m',
+            '- Load mode: ' + (gov.loadMode === 'vehicle'
+              ? ('Moving vehicle — ' + settings.vehicleLoad + ' kN at ' + (settings.vehiclePos * 100).toFixed(1) + '% of span (' + (settings.vehiclePos * settings.span).toFixed(2) + ' m from left support)')
+              : ('Uniform top-joint loads — ' + settings.loadPerJoint + ' kN per top joint')),
+            '- Total applied load (W): ' + a.W.toFixed(1) + ' kN',
+            '- Member cross-section: ' + settings.crossSectionMm2 + ' mm^2 (' + (settings.crossSectionMm2 / 100).toFixed(0) + ' cm^2), solid square',
+            '- Lateral bracing: Every ' + gov.braceEvery + ' bay' + (gov.braceEvery === 1 ? '' : 's') + '; longest top-chord unbraced interval ' + gov.unbracedLenM.toFixed(2) + ' m',
+            '- Material: ' + mat.name + ' (yield ' + mat.yieldMPa + ' MPa, E = ' + mat.modulusGPa + ' GPa)',
+            '',
+            'STRESS & BUCKLING ANALYSIS',
+            '- Analysis method: ' + method,
+            '- Support reactions: Left ' + a.reactionsLeft.toFixed(1) + ' kN upward, Right ' + a.reactionsRight.toFixed(1) + ' kN upward',
+            '- Max bending moment: ' + a.Mmax.toFixed(1) + ' kN*m | Max chord force: ' + a.maxChord.toFixed(1) + ' kN | Max web force: ' + a.maxDiag.toFixed(1) + ' kN',
+            '- Max stress: ' + gov.maxStress.toFixed(1) + ' MPa',
+            '- Yield safety factor: ' + formatSF(gov.safetyFactor) + ' | Buckling safety factor: ' + formatSF(gov.bucklingMargin) + ' | Governing safety factor: ' + formatSF(sf),
+            '- Governing compression member: ' + (hasDemand && gov.compressionCases.length ? (gov.governingCompression.id + '; effective length ' + (gov.governingLengthMm / 1000).toFixed(2) + ' m; Euler capacity ' + gov.pcrKN.toFixed(1) + ' kN (pinned ends, K = 1)') : 'No compression demand'),
+            '',
+            'QUANTITIES (ONE PLANAR TRUSS)',
+            '- Total member length: ' + a.totalLen.toFixed(1) + ' m | Estimated mass: ' + massKg.toFixed(0) + ' kg | Estimated material cost: $' + costUsd.toFixed(0)
+          ];
+          if (d.designNotes && String(d.designNotes).trim()) {
+            lines.push('', 'DESIGN NOTES', String(d.designNotes).trim());
+          }
+          if ((d.designPrediction && String(d.designPrediction).trim()) || (d.designObservation && String(d.designObservation).trim())) {
+            lines.push('', 'CURRENT DESIGN REASONING');
+            if (d.designPrediction && String(d.designPrediction).trim()) lines.push('Prediction: ' + String(d.designPrediction).trim());
+            if (d.designObservation && String(d.designObservation).trim()) lines.push('Observation: ' + String(d.designObservation).trim());
+          }
+          if (currentCrossing) {
+            lines.push('', 'CURRENT DESIGN CROSSING TEST', crossingText(currentCrossing));
+          }
+          if (observations.length) {
+            lines.push('', 'INQUIRY OBSERVATIONS (' + observations.length + ')');
+            observations.slice(0, 8).forEach(function (obs, idx) {
+              var note = obs.note ? (' — ' + String(obs.note).trim()) : '';
+              lines.push((idx + 1) + '. SF ' + recordedFactor(obs.governingSF) + ', span ' + recordedValue(obs.span, ' m') + note);
+            });
+          }
+          return lines.join('\n');
+        }
+        function copyPortfolioText() {
+          var text = buildPortfolioText();
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text))
+            .then(function () { if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.bridgelab.portfolio_copied', 'Engineering portfolio copied to clipboard'), 'success'); })
+            .catch(function () { if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.bridgelab.copy_failed', 'Copy failed — try Download .txt'), 'warning'); });
+        }
+        function downloadPortfolioText() {
+          try {
+            var text = buildPortfolioText();
+            var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = 'bridge-lab-portfolio.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+            if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.bridgelab.portfolio_downloaded', 'Downloaded bridge-lab-portfolio.txt'), 'success');
+          } catch (e) {
+            if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.bridgelab.download_failed', 'Could not download file'), 'warning');
+          }
+        }
         return h('div', { style: { padding: 16 } },
           h('div', { className: 'no-print', style: { padding: 12, borderRadius: 10, background: 'rgba(245,158,11,0.10)', borderTop: '1px solid rgba(245,158,11,0.4)', borderRight: '1px solid rgba(245,158,11,0.4)', borderBottom: '1px solid rgba(245,158,11,0.4)', borderLeft: '3px solid ' + AMBER, marginBottom: 12, fontSize: 12.5, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.65 } },
             h('strong', null, __alloT('stem.bridgelab.bridge_design_specification_sheet', '🖨 Bridge design specification sheet. ')),
             __alloT('stem.bridgelab.print_evidence_portfolio', 'An engineering portfolio with the current design, saved trial comparisons, and your Inquiry evidence. Print or save as PDF to keep the inputs, calculations, predictions, observations, and explanations together.')
           ),
-          h('div', { className: 'no-print', style: { marginBottom: 14, textAlign: 'center' } },
+          h('div', { className: 'no-print', style: { marginBottom: 14, display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' } },
             h('button', { type: 'button', onClick: function() { try { window.print(); } catch (e) {} },
-              style: { padding: '8px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #b45309 0%, #c2410c 100%)', color: '#fff', fontWeight: 800, fontSize: 13 } }, __alloT('stem.bridgelab.print_save_as_pdf', '🖨 Print / Save as PDF'))
+              style: { padding: '8px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #b45309 0%, #c2410c 100%)', color: '#fff', fontWeight: 800, fontSize: 13 } }, __alloT('stem.bridgelab.print_save_as_pdf', '🖨 Print / Save as PDF')),
+            h('button', { type: 'button', onClick: copyPortfolioText,
+              style: { padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.45)', cursor: 'pointer', background: 'rgba(245,158,11,0.12)', color: 'var(--allo-stem-text, #fef3c7)', fontWeight: 700, fontSize: 13 } }, __alloT('stem.bridgelab.copy_portfolio', '📋 Copy portfolio')),
+            h('button', { type: 'button', onClick: downloadPortfolioText,
+              style: { padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text, #f1f5f9)', fontWeight: 700, fontSize: 13 } }, __alloT('stem.bridgelab.download_portfolio', '⬇ Download .txt'))
           ),
           h('style', null,
             '@media print { html, body { background: #fff !important; color: #0f172a !important; } body * { visibility: hidden !important; } ' +

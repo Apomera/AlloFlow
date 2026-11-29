@@ -5,7 +5,7 @@
   "packId": "ap-statistics-foundation-pilot",
   "version": "0.3.0-internal-preview",
   "title": "AP Statistics Foundation Pilot Learning Library",
-  "description": "A text-first, independently authored AP Statistics foundation library with five unit chapters, section-linked practice routes, guided study routes, original unit quick references, retrieval checks, study cards, memory aids, and explicitly unscored FRQ-planning workshops. It is not released, official, calibrated, or score-predictive.",
+  "description": "A text-first, independently authored AP Statistics foundation library paired with 460 original practice items across five unit chapters, fifteen section-linked practice routes, guided study routes, original unit quick references, retrieval checks, study cards, memory aids, and explicitly unscored FRQ-planning workshops. It is not released, official, calibrated, or score-predictive.",
   "status": "preview",
   "visibility": "internal",
   "released": false,
@@ -18,7 +18,7 @@
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-statistics-course-and-exam-description.pdf?course=852",
     "officialCourseUrl": "https://apcentral.collegeboard.org/courses/ap-statistics",
     "pilotVersion": "ap-statistics-foundation-v3",
-    "pilotNote": "A 240-item foundation sampler across the five revised Fall 2026 units, with two hundred forty original single-choice items, fifteen section-linked practice routes, four guided study routes, five original unit quick references, native chapters, and nine unscored constructed-response planning workshops.",
+    "pilotNote": "A 460-item foundation sampler across the five revised Fall 2026 units (92 per unit, minimum five items per topic across all 55 topics), with four hundred sixty original single-choice items, fifteen section-linked practice routes, four guided study routes, five original unit quick references, native chapters, and nine unscored constructed-response planning workshops.",
     "skills": [
       {
         "id": "practice-1",
@@ -654,8 +654,20 @@
               "ap-statistics-foundation-pilot-item-102",
               "ap-statistics-foundation-pilot-item-103",
               "ap-statistics-foundation-pilot-item-104",
+              "ap-statistics-foundation-pilot-item-241",
+              "ap-statistics-foundation-pilot-item-243",
+              "ap-statistics-foundation-pilot-item-245",
+              "ap-statistics-foundation-pilot-item-247",
+              "ap-statistics-foundation-pilot-item-381",
+              "ap-statistics-foundation-pilot-item-382",
+              "ap-statistics-foundation-pilot-item-383",
               "ap-statistics-foundation-pilot-item-201",
-              "ap-statistics-foundation-pilot-item-202"
+              "ap-statistics-foundation-pilot-item-202",
+              "ap-statistics-foundation-pilot-item-242",
+              "ap-statistics-foundation-pilot-item-244",
+              "ap-statistics-foundation-pilot-item-246",
+              "ap-statistics-foundation-pilot-item-248",
+              "ap-statistics-foundation-pilot-item-384"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-001",
@@ -667,42 +679,66 @@
               "ap-statistics-foundation-pilot-item-101",
               "ap-statistics-foundation-pilot-item-102",
               "ap-statistics-foundation-pilot-item-103",
-              "ap-statistics-foundation-pilot-item-104"
+              "ap-statistics-foundation-pilot-item-104",
+              "ap-statistics-foundation-pilot-item-241",
+              "ap-statistics-foundation-pilot-item-243",
+              "ap-statistics-foundation-pilot-item-245",
+              "ap-statistics-foundation-pilot-item-247",
+              "ap-statistics-foundation-pilot-item-381",
+              "ap-statistics-foundation-pilot-item-382",
+              "ap-statistics-foundation-pilot-item-383"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-201",
-              "ap-statistics-foundation-pilot-item-202"
+              "ap-statistics-foundation-pilot-item-202",
+              "ap-statistics-foundation-pilot-item-242",
+              "ap-statistics-foundation-pilot-item-244",
+              "ap-statistics-foundation-pilot-item-246",
+              "ap-statistics-foundation-pilot-item-248",
+              "ap-statistics-foundation-pilot-item-384"
             ],
             "topicCounts": {
-              "1.1": 3,
-              "1.2": 2,
-              "1.3": 2,
-              "1.4": 3
+              "1.1": 6,
+              "1.2": 5,
+              "1.3": 5,
+              "1.4": 6
             },
             "topicItemIds": {
               "1.1": [
                 "ap-statistics-foundation-pilot-item-001",
                 "ap-statistics-foundation-pilot-item-101",
-                "ap-statistics-foundation-pilot-item-201"
+                "ap-statistics-foundation-pilot-item-241",
+                "ap-statistics-foundation-pilot-item-381",
+                "ap-statistics-foundation-pilot-item-201",
+                "ap-statistics-foundation-pilot-item-242"
               ],
               "1.2": [
                 "ap-statistics-foundation-pilot-item-002",
-                "ap-statistics-foundation-pilot-item-102"
+                "ap-statistics-foundation-pilot-item-102",
+                "ap-statistics-foundation-pilot-item-243",
+                "ap-statistics-foundation-pilot-item-382",
+                "ap-statistics-foundation-pilot-item-244"
               ],
               "1.3": [
                 "ap-statistics-foundation-pilot-item-003",
-                "ap-statistics-foundation-pilot-item-103"
+                "ap-statistics-foundation-pilot-item-103",
+                "ap-statistics-foundation-pilot-item-245",
+                "ap-statistics-foundation-pilot-item-383",
+                "ap-statistics-foundation-pilot-item-246"
               ],
               "1.4": [
                 "ap-statistics-foundation-pilot-item-004",
                 "ap-statistics-foundation-pilot-item-104",
-                "ap-statistics-foundation-pilot-item-202"
+                "ap-statistics-foundation-pilot-item-247",
+                "ap-statistics-foundation-pilot-item-202",
+                "ap-statistics-foundation-pilot-item-248",
+                "ap-statistics-foundation-pilot-item-384"
               ]
             },
-            "itemCount": 10,
+            "itemCount": 22,
             "foundationItemCount": 4,
-            "depthItemCount": 4,
-            "transferItemCount": 2,
+            "depthItemCount": 11,
+            "transferItemCount": 7,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -954,8 +990,23 @@
               "ap-statistics-foundation-pilot-item-108",
               "ap-statistics-foundation-pilot-item-158",
               "ap-statistics-foundation-pilot-item-159",
+              "ap-statistics-foundation-pilot-item-249",
+              "ap-statistics-foundation-pilot-item-251",
+              "ap-statistics-foundation-pilot-item-253",
+              "ap-statistics-foundation-pilot-item-254",
+              "ap-statistics-foundation-pilot-item-256",
+              "ap-statistics-foundation-pilot-item-385",
+              "ap-statistics-foundation-pilot-item-386",
+              "ap-statistics-foundation-pilot-item-387",
               "ap-statistics-foundation-pilot-item-203",
-              "ap-statistics-foundation-pilot-item-204"
+              "ap-statistics-foundation-pilot-item-204",
+              "ap-statistics-foundation-pilot-item-250",
+              "ap-statistics-foundation-pilot-item-252",
+              "ap-statistics-foundation-pilot-item-255",
+              "ap-statistics-foundation-pilot-item-257",
+              "ap-statistics-foundation-pilot-item-258",
+              "ap-statistics-foundation-pilot-item-388",
+              "ap-statistics-foundation-pilot-item-389"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-005",
@@ -970,45 +1021,75 @@
               "ap-statistics-foundation-pilot-item-107",
               "ap-statistics-foundation-pilot-item-108",
               "ap-statistics-foundation-pilot-item-158",
-              "ap-statistics-foundation-pilot-item-159"
+              "ap-statistics-foundation-pilot-item-159",
+              "ap-statistics-foundation-pilot-item-249",
+              "ap-statistics-foundation-pilot-item-251",
+              "ap-statistics-foundation-pilot-item-253",
+              "ap-statistics-foundation-pilot-item-254",
+              "ap-statistics-foundation-pilot-item-256",
+              "ap-statistics-foundation-pilot-item-385",
+              "ap-statistics-foundation-pilot-item-386",
+              "ap-statistics-foundation-pilot-item-387"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-203",
-              "ap-statistics-foundation-pilot-item-204"
+              "ap-statistics-foundation-pilot-item-204",
+              "ap-statistics-foundation-pilot-item-250",
+              "ap-statistics-foundation-pilot-item-252",
+              "ap-statistics-foundation-pilot-item-255",
+              "ap-statistics-foundation-pilot-item-257",
+              "ap-statistics-foundation-pilot-item-258",
+              "ap-statistics-foundation-pilot-item-388",
+              "ap-statistics-foundation-pilot-item-389"
             ],
             "topicCounts": {
-              "1.5": 2,
-              "1.6": 4,
-              "1.7": 4,
-              "1.8": 3
+              "1.5": 5,
+              "1.6": 7,
+              "1.7": 9,
+              "1.8": 7
             },
             "topicItemIds": {
               "1.5": [
                 "ap-statistics-foundation-pilot-item-005",
-                "ap-statistics-foundation-pilot-item-105"
+                "ap-statistics-foundation-pilot-item-105",
+                "ap-statistics-foundation-pilot-item-249",
+                "ap-statistics-foundation-pilot-item-385",
+                "ap-statistics-foundation-pilot-item-250"
               ],
               "1.6": [
                 "ap-statistics-foundation-pilot-item-006",
                 "ap-statistics-foundation-pilot-item-106",
                 "ap-statistics-foundation-pilot-item-158",
-                "ap-statistics-foundation-pilot-item-203"
+                "ap-statistics-foundation-pilot-item-251",
+                "ap-statistics-foundation-pilot-item-386",
+                "ap-statistics-foundation-pilot-item-203",
+                "ap-statistics-foundation-pilot-item-252"
               ],
               "1.7": [
                 "ap-statistics-foundation-pilot-item-007",
                 "ap-statistics-foundation-pilot-item-020",
                 "ap-statistics-foundation-pilot-item-107",
-                "ap-statistics-foundation-pilot-item-159"
+                "ap-statistics-foundation-pilot-item-159",
+                "ap-statistics-foundation-pilot-item-253",
+                "ap-statistics-foundation-pilot-item-254",
+                "ap-statistics-foundation-pilot-item-387",
+                "ap-statistics-foundation-pilot-item-255",
+                "ap-statistics-foundation-pilot-item-388"
               ],
               "1.8": [
                 "ap-statistics-foundation-pilot-item-008",
                 "ap-statistics-foundation-pilot-item-108",
-                "ap-statistics-foundation-pilot-item-204"
+                "ap-statistics-foundation-pilot-item-256",
+                "ap-statistics-foundation-pilot-item-204",
+                "ap-statistics-foundation-pilot-item-257",
+                "ap-statistics-foundation-pilot-item-258",
+                "ap-statistics-foundation-pilot-item-389"
               ]
             },
-            "itemCount": 13,
+            "itemCount": 28,
             "foundationItemCount": 5,
-            "depthItemCount": 6,
-            "transferItemCount": 2,
+            "depthItemCount": 14,
+            "transferItemCount": 9,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -1271,10 +1352,27 @@
               "ap-statistics-foundation-pilot-item-162",
               "ap-statistics-foundation-pilot-item-163",
               "ap-statistics-foundation-pilot-item-164",
+              "ap-statistics-foundation-pilot-item-259",
+              "ap-statistics-foundation-pilot-item-261",
+              "ap-statistics-foundation-pilot-item-263",
+              "ap-statistics-foundation-pilot-item-265",
+              "ap-statistics-foundation-pilot-item-267",
+              "ap-statistics-foundation-pilot-item-391",
+              "ap-statistics-foundation-pilot-item-395",
               "ap-statistics-foundation-pilot-item-205",
               "ap-statistics-foundation-pilot-item-206",
               "ap-statistics-foundation-pilot-item-207",
-              "ap-statistics-foundation-pilot-item-208"
+              "ap-statistics-foundation-pilot-item-208",
+              "ap-statistics-foundation-pilot-item-260",
+              "ap-statistics-foundation-pilot-item-262",
+              "ap-statistics-foundation-pilot-item-264",
+              "ap-statistics-foundation-pilot-item-266",
+              "ap-statistics-foundation-pilot-item-268",
+              "ap-statistics-foundation-pilot-item-390",
+              "ap-statistics-foundation-pilot-item-392",
+              "ap-statistics-foundation-pilot-item-393",
+              "ap-statistics-foundation-pilot-item-394",
+              "ap-statistics-foundation-pilot-item-396"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-009",
@@ -1299,20 +1397,37 @@
               "ap-statistics-foundation-pilot-item-161",
               "ap-statistics-foundation-pilot-item-162",
               "ap-statistics-foundation-pilot-item-163",
-              "ap-statistics-foundation-pilot-item-164"
+              "ap-statistics-foundation-pilot-item-164",
+              "ap-statistics-foundation-pilot-item-259",
+              "ap-statistics-foundation-pilot-item-261",
+              "ap-statistics-foundation-pilot-item-263",
+              "ap-statistics-foundation-pilot-item-265",
+              "ap-statistics-foundation-pilot-item-267",
+              "ap-statistics-foundation-pilot-item-391",
+              "ap-statistics-foundation-pilot-item-395"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-205",
               "ap-statistics-foundation-pilot-item-206",
               "ap-statistics-foundation-pilot-item-207",
-              "ap-statistics-foundation-pilot-item-208"
+              "ap-statistics-foundation-pilot-item-208",
+              "ap-statistics-foundation-pilot-item-260",
+              "ap-statistics-foundation-pilot-item-262",
+              "ap-statistics-foundation-pilot-item-264",
+              "ap-statistics-foundation-pilot-item-266",
+              "ap-statistics-foundation-pilot-item-268",
+              "ap-statistics-foundation-pilot-item-390",
+              "ap-statistics-foundation-pilot-item-392",
+              "ap-statistics-foundation-pilot-item-393",
+              "ap-statistics-foundation-pilot-item-394",
+              "ap-statistics-foundation-pilot-item-396"
             ],
             "topicCounts": {
-              "1.9": 5,
-              "1.10": 5,
-              "1.11": 5,
-              "1.12": 5,
-              "1.13": 5
+              "1.9": 9,
+              "1.10": 8,
+              "1.11": 8,
+              "1.12": 8,
+              "1.13": 9
             },
             "topicItemIds": {
               "1.9": [
@@ -1320,41 +1435,58 @@
                 "ap-statistics-foundation-pilot-item-019",
                 "ap-statistics-foundation-pilot-item-109",
                 "ap-statistics-foundation-pilot-item-160",
-                "ap-statistics-foundation-pilot-item-205"
+                "ap-statistics-foundation-pilot-item-259",
+                "ap-statistics-foundation-pilot-item-391",
+                "ap-statistics-foundation-pilot-item-205",
+                "ap-statistics-foundation-pilot-item-260",
+                "ap-statistics-foundation-pilot-item-390"
               ],
               "1.10": [
                 "ap-statistics-foundation-pilot-item-010",
                 "ap-statistics-foundation-pilot-item-018",
                 "ap-statistics-foundation-pilot-item-110",
                 "ap-statistics-foundation-pilot-item-161",
-                "ap-statistics-foundation-pilot-item-206"
+                "ap-statistics-foundation-pilot-item-261",
+                "ap-statistics-foundation-pilot-item-206",
+                "ap-statistics-foundation-pilot-item-262",
+                "ap-statistics-foundation-pilot-item-392"
               ],
               "1.11": [
                 "ap-statistics-foundation-pilot-item-011",
                 "ap-statistics-foundation-pilot-item-012",
                 "ap-statistics-foundation-pilot-item-111",
                 "ap-statistics-foundation-pilot-item-162",
-                "ap-statistics-foundation-pilot-item-207"
+                "ap-statistics-foundation-pilot-item-263",
+                "ap-statistics-foundation-pilot-item-207",
+                "ap-statistics-foundation-pilot-item-264",
+                "ap-statistics-foundation-pilot-item-393"
               ],
               "1.12": [
                 "ap-statistics-foundation-pilot-item-013",
                 "ap-statistics-foundation-pilot-item-014",
                 "ap-statistics-foundation-pilot-item-112",
                 "ap-statistics-foundation-pilot-item-163",
-                "ap-statistics-foundation-pilot-item-208"
+                "ap-statistics-foundation-pilot-item-265",
+                "ap-statistics-foundation-pilot-item-208",
+                "ap-statistics-foundation-pilot-item-266",
+                "ap-statistics-foundation-pilot-item-394"
               ],
               "1.13": [
                 "ap-statistics-foundation-pilot-item-015",
                 "ap-statistics-foundation-pilot-item-016",
                 "ap-statistics-foundation-pilot-item-017",
                 "ap-statistics-foundation-pilot-item-113",
-                "ap-statistics-foundation-pilot-item-164"
+                "ap-statistics-foundation-pilot-item-164",
+                "ap-statistics-foundation-pilot-item-267",
+                "ap-statistics-foundation-pilot-item-395",
+                "ap-statistics-foundation-pilot-item-268",
+                "ap-statistics-foundation-pilot-item-396"
               ]
             },
-            "itemCount": 25,
+            "itemCount": 42,
             "foundationItemCount": 11,
-            "depthItemCount": 10,
-            "transferItemCount": 4,
+            "depthItemCount": 17,
+            "transferItemCount": 14,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -1829,9 +1961,22 @@
               "ap-statistics-foundation-pilot-item-117",
               "ap-statistics-foundation-pilot-item-166",
               "ap-statistics-foundation-pilot-item-167",
+              "ap-statistics-foundation-pilot-item-269",
+              "ap-statistics-foundation-pilot-item-271",
+              "ap-statistics-foundation-pilot-item-273",
+              "ap-statistics-foundation-pilot-item-275",
+              "ap-statistics-foundation-pilot-item-397",
+              "ap-statistics-foundation-pilot-item-398",
+              "ap-statistics-foundation-pilot-item-401",
               "ap-statistics-foundation-pilot-item-209",
               "ap-statistics-foundation-pilot-item-210",
-              "ap-statistics-foundation-pilot-item-211"
+              "ap-statistics-foundation-pilot-item-211",
+              "ap-statistics-foundation-pilot-item-270",
+              "ap-statistics-foundation-pilot-item-272",
+              "ap-statistics-foundation-pilot-item-274",
+              "ap-statistics-foundation-pilot-item-276",
+              "ap-statistics-foundation-pilot-item-399",
+              "ap-statistics-foundation-pilot-item-400"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-021",
@@ -1845,46 +1990,72 @@
               "ap-statistics-foundation-pilot-item-116",
               "ap-statistics-foundation-pilot-item-117",
               "ap-statistics-foundation-pilot-item-166",
-              "ap-statistics-foundation-pilot-item-167"
+              "ap-statistics-foundation-pilot-item-167",
+              "ap-statistics-foundation-pilot-item-269",
+              "ap-statistics-foundation-pilot-item-271",
+              "ap-statistics-foundation-pilot-item-273",
+              "ap-statistics-foundation-pilot-item-275",
+              "ap-statistics-foundation-pilot-item-397",
+              "ap-statistics-foundation-pilot-item-398",
+              "ap-statistics-foundation-pilot-item-401"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-209",
               "ap-statistics-foundation-pilot-item-210",
-              "ap-statistics-foundation-pilot-item-211"
+              "ap-statistics-foundation-pilot-item-211",
+              "ap-statistics-foundation-pilot-item-270",
+              "ap-statistics-foundation-pilot-item-272",
+              "ap-statistics-foundation-pilot-item-274",
+              "ap-statistics-foundation-pilot-item-276",
+              "ap-statistics-foundation-pilot-item-399",
+              "ap-statistics-foundation-pilot-item-400"
             ],
             "topicCounts": {
-              "2.1": 3,
-              "2.2": 2,
-              "2.3": 4,
-              "2.4": 4
+              "2.1": 6,
+              "2.2": 6,
+              "2.3": 7,
+              "2.4": 7
             },
             "topicItemIds": {
               "2.1": [
                 "ap-statistics-foundation-pilot-item-021",
                 "ap-statistics-foundation-pilot-item-114",
-                "ap-statistics-foundation-pilot-item-209"
+                "ap-statistics-foundation-pilot-item-269",
+                "ap-statistics-foundation-pilot-item-397",
+                "ap-statistics-foundation-pilot-item-209",
+                "ap-statistics-foundation-pilot-item-270"
               ],
               "2.2": [
                 "ap-statistics-foundation-pilot-item-022",
-                "ap-statistics-foundation-pilot-item-115"
+                "ap-statistics-foundation-pilot-item-115",
+                "ap-statistics-foundation-pilot-item-271",
+                "ap-statistics-foundation-pilot-item-398",
+                "ap-statistics-foundation-pilot-item-272",
+                "ap-statistics-foundation-pilot-item-399"
               ],
               "2.3": [
                 "ap-statistics-foundation-pilot-item-023",
                 "ap-statistics-foundation-pilot-item-116",
                 "ap-statistics-foundation-pilot-item-166",
-                "ap-statistics-foundation-pilot-item-210"
+                "ap-statistics-foundation-pilot-item-273",
+                "ap-statistics-foundation-pilot-item-210",
+                "ap-statistics-foundation-pilot-item-274",
+                "ap-statistics-foundation-pilot-item-400"
               ],
               "2.4": [
                 "ap-statistics-foundation-pilot-item-024",
                 "ap-statistics-foundation-pilot-item-117",
                 "ap-statistics-foundation-pilot-item-167",
-                "ap-statistics-foundation-pilot-item-211"
+                "ap-statistics-foundation-pilot-item-275",
+                "ap-statistics-foundation-pilot-item-401",
+                "ap-statistics-foundation-pilot-item-211",
+                "ap-statistics-foundation-pilot-item-276"
               ]
             },
-            "itemCount": 13,
+            "itemCount": 26,
             "foundationItemCount": 4,
-            "depthItemCount": 6,
-            "transferItemCount": 3,
+            "depthItemCount": 13,
+            "transferItemCount": 9,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -2137,8 +2308,21 @@
               "ap-statistics-foundation-pilot-item-168",
               "ap-statistics-foundation-pilot-item-169",
               "ap-statistics-foundation-pilot-item-170",
+              "ap-statistics-foundation-pilot-item-277",
+              "ap-statistics-foundation-pilot-item-279",
+              "ap-statistics-foundation-pilot-item-280",
+              "ap-statistics-foundation-pilot-item-282",
+              "ap-statistics-foundation-pilot-item-284",
+              "ap-statistics-foundation-pilot-item-402",
+              "ap-statistics-foundation-pilot-item-405",
               "ap-statistics-foundation-pilot-item-212",
-              "ap-statistics-foundation-pilot-item-213"
+              "ap-statistics-foundation-pilot-item-213",
+              "ap-statistics-foundation-pilot-item-278",
+              "ap-statistics-foundation-pilot-item-281",
+              "ap-statistics-foundation-pilot-item-283",
+              "ap-statistics-foundation-pilot-item-285",
+              "ap-statistics-foundation-pilot-item-403",
+              "ap-statistics-foundation-pilot-item-404"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-025",
@@ -2154,46 +2338,72 @@
               "ap-statistics-foundation-pilot-item-121",
               "ap-statistics-foundation-pilot-item-168",
               "ap-statistics-foundation-pilot-item-169",
-              "ap-statistics-foundation-pilot-item-170"
+              "ap-statistics-foundation-pilot-item-170",
+              "ap-statistics-foundation-pilot-item-277",
+              "ap-statistics-foundation-pilot-item-279",
+              "ap-statistics-foundation-pilot-item-280",
+              "ap-statistics-foundation-pilot-item-282",
+              "ap-statistics-foundation-pilot-item-284",
+              "ap-statistics-foundation-pilot-item-402",
+              "ap-statistics-foundation-pilot-item-405"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-212",
-              "ap-statistics-foundation-pilot-item-213"
+              "ap-statistics-foundation-pilot-item-213",
+              "ap-statistics-foundation-pilot-item-278",
+              "ap-statistics-foundation-pilot-item-281",
+              "ap-statistics-foundation-pilot-item-283",
+              "ap-statistics-foundation-pilot-item-285",
+              "ap-statistics-foundation-pilot-item-403",
+              "ap-statistics-foundation-pilot-item-404"
             ],
             "topicCounts": {
-              "2.5": 3,
-              "2.6": 4,
-              "2.7": 4,
-              "2.8": 3
+              "2.5": 6,
+              "2.6": 8,
+              "2.7": 7,
+              "2.8": 6
             },
             "topicItemIds": {
               "2.5": [
                 "ap-statistics-foundation-pilot-item-025",
                 "ap-statistics-foundation-pilot-item-118",
-                "ap-statistics-foundation-pilot-item-168"
+                "ap-statistics-foundation-pilot-item-168",
+                "ap-statistics-foundation-pilot-item-277",
+                "ap-statistics-foundation-pilot-item-402",
+                "ap-statistics-foundation-pilot-item-278"
               ],
               "2.6": [
                 "ap-statistics-foundation-pilot-item-026",
                 "ap-statistics-foundation-pilot-item-119",
                 "ap-statistics-foundation-pilot-item-169",
-                "ap-statistics-foundation-pilot-item-212"
+                "ap-statistics-foundation-pilot-item-279",
+                "ap-statistics-foundation-pilot-item-280",
+                "ap-statistics-foundation-pilot-item-212",
+                "ap-statistics-foundation-pilot-item-281",
+                "ap-statistics-foundation-pilot-item-403"
               ],
               "2.7": [
                 "ap-statistics-foundation-pilot-item-027",
                 "ap-statistics-foundation-pilot-item-028",
                 "ap-statistics-foundation-pilot-item-120",
-                "ap-statistics-foundation-pilot-item-170"
+                "ap-statistics-foundation-pilot-item-170",
+                "ap-statistics-foundation-pilot-item-282",
+                "ap-statistics-foundation-pilot-item-283",
+                "ap-statistics-foundation-pilot-item-404"
               ],
               "2.8": [
                 "ap-statistics-foundation-pilot-item-029",
                 "ap-statistics-foundation-pilot-item-121",
-                "ap-statistics-foundation-pilot-item-213"
+                "ap-statistics-foundation-pilot-item-284",
+                "ap-statistics-foundation-pilot-item-405",
+                "ap-statistics-foundation-pilot-item-213",
+                "ap-statistics-foundation-pilot-item-285"
               ]
             },
-            "itemCount": 14,
+            "itemCount": 27,
             "foundationItemCount": 5,
-            "depthItemCount": 7,
-            "transferItemCount": 2,
+            "depthItemCount": 14,
+            "transferItemCount": 8,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -2452,9 +2662,27 @@
               "ap-statistics-foundation-pilot-item-171",
               "ap-statistics-foundation-pilot-item-172",
               "ap-statistics-foundation-pilot-item-173",
+              "ap-statistics-foundation-pilot-item-286",
+              "ap-statistics-foundation-pilot-item-289",
+              "ap-statistics-foundation-pilot-item-290",
+              "ap-statistics-foundation-pilot-item-292",
+              "ap-statistics-foundation-pilot-item-295",
+              "ap-statistics-foundation-pilot-item-406",
+              "ap-statistics-foundation-pilot-item-408",
+              "ap-statistics-foundation-pilot-item-410",
               "ap-statistics-foundation-pilot-item-214",
               "ap-statistics-foundation-pilot-item-215",
-              "ap-statistics-foundation-pilot-item-216"
+              "ap-statistics-foundation-pilot-item-216",
+              "ap-statistics-foundation-pilot-item-287",
+              "ap-statistics-foundation-pilot-item-288",
+              "ap-statistics-foundation-pilot-item-291",
+              "ap-statistics-foundation-pilot-item-293",
+              "ap-statistics-foundation-pilot-item-294",
+              "ap-statistics-foundation-pilot-item-296",
+              "ap-statistics-foundation-pilot-item-407",
+              "ap-statistics-foundation-pilot-item-409",
+              "ap-statistics-foundation-pilot-item-411",
+              "ap-statistics-foundation-pilot-item-412"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-030",
@@ -2476,18 +2704,36 @@
               "ap-statistics-foundation-pilot-item-125",
               "ap-statistics-foundation-pilot-item-171",
               "ap-statistics-foundation-pilot-item-172",
-              "ap-statistics-foundation-pilot-item-173"
+              "ap-statistics-foundation-pilot-item-173",
+              "ap-statistics-foundation-pilot-item-286",
+              "ap-statistics-foundation-pilot-item-289",
+              "ap-statistics-foundation-pilot-item-290",
+              "ap-statistics-foundation-pilot-item-292",
+              "ap-statistics-foundation-pilot-item-295",
+              "ap-statistics-foundation-pilot-item-406",
+              "ap-statistics-foundation-pilot-item-408",
+              "ap-statistics-foundation-pilot-item-410"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-214",
               "ap-statistics-foundation-pilot-item-215",
-              "ap-statistics-foundation-pilot-item-216"
+              "ap-statistics-foundation-pilot-item-216",
+              "ap-statistics-foundation-pilot-item-287",
+              "ap-statistics-foundation-pilot-item-288",
+              "ap-statistics-foundation-pilot-item-291",
+              "ap-statistics-foundation-pilot-item-293",
+              "ap-statistics-foundation-pilot-item-294",
+              "ap-statistics-foundation-pilot-item-296",
+              "ap-statistics-foundation-pilot-item-407",
+              "ap-statistics-foundation-pilot-item-409",
+              "ap-statistics-foundation-pilot-item-411",
+              "ap-statistics-foundation-pilot-item-412"
             ],
             "topicCounts": {
-              "2.9": 5,
-              "2.10": 7,
-              "2.11": 5,
-              "2.12": 4
+              "2.9": 10,
+              "2.10": 12,
+              "2.11": 10,
+              "2.12": 7
             },
             "topicItemIds": {
               "2.9": [
@@ -2495,7 +2741,12 @@
                 "ap-statistics-foundation-pilot-item-031",
                 "ap-statistics-foundation-pilot-item-122",
                 "ap-statistics-foundation-pilot-item-171",
-                "ap-statistics-foundation-pilot-item-214"
+                "ap-statistics-foundation-pilot-item-286",
+                "ap-statistics-foundation-pilot-item-406",
+                "ap-statistics-foundation-pilot-item-214",
+                "ap-statistics-foundation-pilot-item-287",
+                "ap-statistics-foundation-pilot-item-288",
+                "ap-statistics-foundation-pilot-item-407"
               ],
               "2.10": [
                 "ap-statistics-foundation-pilot-item-032",
@@ -2504,26 +2755,39 @@
                 "ap-statistics-foundation-pilot-item-035",
                 "ap-statistics-foundation-pilot-item-123",
                 "ap-statistics-foundation-pilot-item-172",
-                "ap-statistics-foundation-pilot-item-215"
+                "ap-statistics-foundation-pilot-item-289",
+                "ap-statistics-foundation-pilot-item-290",
+                "ap-statistics-foundation-pilot-item-408",
+                "ap-statistics-foundation-pilot-item-215",
+                "ap-statistics-foundation-pilot-item-291",
+                "ap-statistics-foundation-pilot-item-409"
               ],
               "2.11": [
                 "ap-statistics-foundation-pilot-item-036",
                 "ap-statistics-foundation-pilot-item-037",
                 "ap-statistics-foundation-pilot-item-038",
                 "ap-statistics-foundation-pilot-item-124",
-                "ap-statistics-foundation-pilot-item-173"
+                "ap-statistics-foundation-pilot-item-173",
+                "ap-statistics-foundation-pilot-item-292",
+                "ap-statistics-foundation-pilot-item-410",
+                "ap-statistics-foundation-pilot-item-293",
+                "ap-statistics-foundation-pilot-item-294",
+                "ap-statistics-foundation-pilot-item-411"
               ],
               "2.12": [
                 "ap-statistics-foundation-pilot-item-039",
                 "ap-statistics-foundation-pilot-item-040",
                 "ap-statistics-foundation-pilot-item-125",
-                "ap-statistics-foundation-pilot-item-216"
+                "ap-statistics-foundation-pilot-item-295",
+                "ap-statistics-foundation-pilot-item-216",
+                "ap-statistics-foundation-pilot-item-296",
+                "ap-statistics-foundation-pilot-item-412"
               ]
             },
-            "itemCount": 21,
+            "itemCount": 39,
             "foundationItemCount": 11,
-            "depthItemCount": 7,
-            "transferItemCount": 3,
+            "depthItemCount": 15,
+            "transferItemCount": 13,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -3002,9 +3266,23 @@
               "ap-statistics-foundation-pilot-item-128",
               "ap-statistics-foundation-pilot-item-129",
               "ap-statistics-foundation-pilot-item-130",
+              "ap-statistics-foundation-pilot-item-297",
+              "ap-statistics-foundation-pilot-item-298",
+              "ap-statistics-foundation-pilot-item-300",
+              "ap-statistics-foundation-pilot-item-302",
+              "ap-statistics-foundation-pilot-item-413",
+              "ap-statistics-foundation-pilot-item-414",
+              "ap-statistics-foundation-pilot-item-415",
+              "ap-statistics-foundation-pilot-item-418",
               "ap-statistics-foundation-pilot-item-217",
               "ap-statistics-foundation-pilot-item-218",
-              "ap-statistics-foundation-pilot-item-219"
+              "ap-statistics-foundation-pilot-item-219",
+              "ap-statistics-foundation-pilot-item-299",
+              "ap-statistics-foundation-pilot-item-301",
+              "ap-statistics-foundation-pilot-item-303",
+              "ap-statistics-foundation-pilot-item-304",
+              "ap-statistics-foundation-pilot-item-416",
+              "ap-statistics-foundation-pilot-item-417"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-041",
@@ -3020,51 +3298,79 @@
               "ap-statistics-foundation-pilot-item-127",
               "ap-statistics-foundation-pilot-item-128",
               "ap-statistics-foundation-pilot-item-129",
-              "ap-statistics-foundation-pilot-item-130"
+              "ap-statistics-foundation-pilot-item-130",
+              "ap-statistics-foundation-pilot-item-297",
+              "ap-statistics-foundation-pilot-item-298",
+              "ap-statistics-foundation-pilot-item-300",
+              "ap-statistics-foundation-pilot-item-302",
+              "ap-statistics-foundation-pilot-item-413",
+              "ap-statistics-foundation-pilot-item-414",
+              "ap-statistics-foundation-pilot-item-415",
+              "ap-statistics-foundation-pilot-item-418"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-217",
               "ap-statistics-foundation-pilot-item-218",
-              "ap-statistics-foundation-pilot-item-219"
+              "ap-statistics-foundation-pilot-item-219",
+              "ap-statistics-foundation-pilot-item-299",
+              "ap-statistics-foundation-pilot-item-301",
+              "ap-statistics-foundation-pilot-item-303",
+              "ap-statistics-foundation-pilot-item-304",
+              "ap-statistics-foundation-pilot-item-416",
+              "ap-statistics-foundation-pilot-item-417"
             ],
             "topicCounts": {
-              "3.1": 3,
-              "3.2": 2,
-              "3.3": 4,
-              "3.4": 3,
-              "3.5": 3
+              "3.1": 5,
+              "3.2": 5,
+              "3.3": 8,
+              "3.4": 6,
+              "3.5": 5
             },
             "topicItemIds": {
               "3.1": [
                 "ap-statistics-foundation-pilot-item-041",
                 "ap-statistics-foundation-pilot-item-126",
+                "ap-statistics-foundation-pilot-item-297",
+                "ap-statistics-foundation-pilot-item-413",
                 "ap-statistics-foundation-pilot-item-217"
               ],
               "3.2": [
                 "ap-statistics-foundation-pilot-item-042",
-                "ap-statistics-foundation-pilot-item-127"
+                "ap-statistics-foundation-pilot-item-127",
+                "ap-statistics-foundation-pilot-item-298",
+                "ap-statistics-foundation-pilot-item-414",
+                "ap-statistics-foundation-pilot-item-299"
               ],
               "3.3": [
                 "ap-statistics-foundation-pilot-item-043",
                 "ap-statistics-foundation-pilot-item-044",
                 "ap-statistics-foundation-pilot-item-128",
-                "ap-statistics-foundation-pilot-item-218"
+                "ap-statistics-foundation-pilot-item-300",
+                "ap-statistics-foundation-pilot-item-415",
+                "ap-statistics-foundation-pilot-item-218",
+                "ap-statistics-foundation-pilot-item-301",
+                "ap-statistics-foundation-pilot-item-416"
               ],
               "3.4": [
                 "ap-statistics-foundation-pilot-item-045",
                 "ap-statistics-foundation-pilot-item-046",
-                "ap-statistics-foundation-pilot-item-129"
+                "ap-statistics-foundation-pilot-item-129",
+                "ap-statistics-foundation-pilot-item-302",
+                "ap-statistics-foundation-pilot-item-303",
+                "ap-statistics-foundation-pilot-item-417"
               ],
               "3.5": [
                 "ap-statistics-foundation-pilot-item-047",
                 "ap-statistics-foundation-pilot-item-130",
-                "ap-statistics-foundation-pilot-item-219"
+                "ap-statistics-foundation-pilot-item-418",
+                "ap-statistics-foundation-pilot-item-219",
+                "ap-statistics-foundation-pilot-item-304"
               ]
             },
-            "itemCount": 15,
+            "itemCount": 29,
             "foundationItemCount": 7,
-            "depthItemCount": 5,
-            "transferItemCount": 3,
+            "depthItemCount": 13,
+            "transferItemCount": 9,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -3321,9 +3627,24 @@
               "ap-statistics-foundation-pilot-item-179",
               "ap-statistics-foundation-pilot-item-180",
               "ap-statistics-foundation-pilot-item-181",
+              "ap-statistics-foundation-pilot-item-305",
+              "ap-statistics-foundation-pilot-item-307",
+              "ap-statistics-foundation-pilot-item-309",
+              "ap-statistics-foundation-pilot-item-311",
+              "ap-statistics-foundation-pilot-item-313",
+              "ap-statistics-foundation-pilot-item-419",
+              "ap-statistics-foundation-pilot-item-422",
               "ap-statistics-foundation-pilot-item-220",
               "ap-statistics-foundation-pilot-item-221",
-              "ap-statistics-foundation-pilot-item-222"
+              "ap-statistics-foundation-pilot-item-222",
+              "ap-statistics-foundation-pilot-item-306",
+              "ap-statistics-foundation-pilot-item-308",
+              "ap-statistics-foundation-pilot-item-310",
+              "ap-statistics-foundation-pilot-item-312",
+              "ap-statistics-foundation-pilot-item-314",
+              "ap-statistics-foundation-pilot-item-420",
+              "ap-statistics-foundation-pilot-item-421",
+              "ap-statistics-foundation-pilot-item-423"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-048",
@@ -3342,54 +3663,84 @@
               "ap-statistics-foundation-pilot-item-178",
               "ap-statistics-foundation-pilot-item-179",
               "ap-statistics-foundation-pilot-item-180",
-              "ap-statistics-foundation-pilot-item-181"
+              "ap-statistics-foundation-pilot-item-181",
+              "ap-statistics-foundation-pilot-item-305",
+              "ap-statistics-foundation-pilot-item-307",
+              "ap-statistics-foundation-pilot-item-309",
+              "ap-statistics-foundation-pilot-item-311",
+              "ap-statistics-foundation-pilot-item-313",
+              "ap-statistics-foundation-pilot-item-419",
+              "ap-statistics-foundation-pilot-item-422"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-220",
               "ap-statistics-foundation-pilot-item-221",
-              "ap-statistics-foundation-pilot-item-222"
+              "ap-statistics-foundation-pilot-item-222",
+              "ap-statistics-foundation-pilot-item-306",
+              "ap-statistics-foundation-pilot-item-308",
+              "ap-statistics-foundation-pilot-item-310",
+              "ap-statistics-foundation-pilot-item-312",
+              "ap-statistics-foundation-pilot-item-314",
+              "ap-statistics-foundation-pilot-item-420",
+              "ap-statistics-foundation-pilot-item-421",
+              "ap-statistics-foundation-pilot-item-423"
             ],
             "topicCounts": {
-              "3.6": 4,
-              "3.7": 3,
-              "3.8": 5,
-              "3.9": 2,
-              "3.10": 4
+              "3.6": 7,
+              "3.7": 6,
+              "3.8": 8,
+              "3.9": 5,
+              "3.10": 7
             },
             "topicItemIds": {
               "3.6": [
                 "ap-statistics-foundation-pilot-item-048",
                 "ap-statistics-foundation-pilot-item-131",
                 "ap-statistics-foundation-pilot-item-178",
-                "ap-statistics-foundation-pilot-item-220"
+                "ap-statistics-foundation-pilot-item-305",
+                "ap-statistics-foundation-pilot-item-419",
+                "ap-statistics-foundation-pilot-item-220",
+                "ap-statistics-foundation-pilot-item-306"
               ],
               "3.7": [
                 "ap-statistics-foundation-pilot-item-049",
                 "ap-statistics-foundation-pilot-item-132",
-                "ap-statistics-foundation-pilot-item-179"
+                "ap-statistics-foundation-pilot-item-179",
+                "ap-statistics-foundation-pilot-item-307",
+                "ap-statistics-foundation-pilot-item-308",
+                "ap-statistics-foundation-pilot-item-420"
               ],
               "3.8": [
                 "ap-statistics-foundation-pilot-item-050",
                 "ap-statistics-foundation-pilot-item-051",
                 "ap-statistics-foundation-pilot-item-133",
                 "ap-statistics-foundation-pilot-item-180",
-                "ap-statistics-foundation-pilot-item-221"
+                "ap-statistics-foundation-pilot-item-309",
+                "ap-statistics-foundation-pilot-item-221",
+                "ap-statistics-foundation-pilot-item-310",
+                "ap-statistics-foundation-pilot-item-421"
               ],
               "3.9": [
                 "ap-statistics-foundation-pilot-item-052",
-                "ap-statistics-foundation-pilot-item-134"
+                "ap-statistics-foundation-pilot-item-134",
+                "ap-statistics-foundation-pilot-item-311",
+                "ap-statistics-foundation-pilot-item-422",
+                "ap-statistics-foundation-pilot-item-312"
               ],
               "3.10": [
                 "ap-statistics-foundation-pilot-item-053",
                 "ap-statistics-foundation-pilot-item-135",
                 "ap-statistics-foundation-pilot-item-181",
-                "ap-statistics-foundation-pilot-item-222"
+                "ap-statistics-foundation-pilot-item-313",
+                "ap-statistics-foundation-pilot-item-222",
+                "ap-statistics-foundation-pilot-item-314",
+                "ap-statistics-foundation-pilot-item-423"
               ]
             },
-            "itemCount": 18,
+            "itemCount": 33,
             "foundationItemCount": 6,
-            "depthItemCount": 9,
-            "transferItemCount": 3,
+            "depthItemCount": 16,
+            "transferItemCount": 11,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -3644,8 +3995,23 @@
               "ap-statistics-foundation-pilot-item-139",
               "ap-statistics-foundation-pilot-item-140",
               "ap-statistics-foundation-pilot-item-182",
+              "ap-statistics-foundation-pilot-item-315",
+              "ap-statistics-foundation-pilot-item-317",
+              "ap-statistics-foundation-pilot-item-319",
+              "ap-statistics-foundation-pilot-item-321",
+              "ap-statistics-foundation-pilot-item-323",
+              "ap-statistics-foundation-pilot-item-425",
+              "ap-statistics-foundation-pilot-item-427",
               "ap-statistics-foundation-pilot-item-223",
-              "ap-statistics-foundation-pilot-item-224"
+              "ap-statistics-foundation-pilot-item-224",
+              "ap-statistics-foundation-pilot-item-316",
+              "ap-statistics-foundation-pilot-item-318",
+              "ap-statistics-foundation-pilot-item-320",
+              "ap-statistics-foundation-pilot-item-322",
+              "ap-statistics-foundation-pilot-item-324",
+              "ap-statistics-foundation-pilot-item-424",
+              "ap-statistics-foundation-pilot-item-426",
+              "ap-statistics-foundation-pilot-item-428"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-054",
@@ -3662,50 +4028,80 @@
               "ap-statistics-foundation-pilot-item-138",
               "ap-statistics-foundation-pilot-item-139",
               "ap-statistics-foundation-pilot-item-140",
-              "ap-statistics-foundation-pilot-item-182"
+              "ap-statistics-foundation-pilot-item-182",
+              "ap-statistics-foundation-pilot-item-315",
+              "ap-statistics-foundation-pilot-item-317",
+              "ap-statistics-foundation-pilot-item-319",
+              "ap-statistics-foundation-pilot-item-321",
+              "ap-statistics-foundation-pilot-item-323",
+              "ap-statistics-foundation-pilot-item-425",
+              "ap-statistics-foundation-pilot-item-427"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-223",
-              "ap-statistics-foundation-pilot-item-224"
+              "ap-statistics-foundation-pilot-item-224",
+              "ap-statistics-foundation-pilot-item-316",
+              "ap-statistics-foundation-pilot-item-318",
+              "ap-statistics-foundation-pilot-item-320",
+              "ap-statistics-foundation-pilot-item-322",
+              "ap-statistics-foundation-pilot-item-324",
+              "ap-statistics-foundation-pilot-item-424",
+              "ap-statistics-foundation-pilot-item-426",
+              "ap-statistics-foundation-pilot-item-428"
             ],
             "topicCounts": {
-              "3.11": 2,
-              "3.12": 2,
-              "3.13": 2,
-              "3.14": 4,
-              "3.15": 5
+              "3.11": 5,
+              "3.12": 5,
+              "3.13": 5,
+              "3.14": 7,
+              "3.15": 8
             },
             "topicItemIds": {
               "3.11": [
                 "ap-statistics-foundation-pilot-item-054",
-                "ap-statistics-foundation-pilot-item-136"
+                "ap-statistics-foundation-pilot-item-136",
+                "ap-statistics-foundation-pilot-item-315",
+                "ap-statistics-foundation-pilot-item-316",
+                "ap-statistics-foundation-pilot-item-424"
               ],
               "3.12": [
                 "ap-statistics-foundation-pilot-item-055",
-                "ap-statistics-foundation-pilot-item-137"
+                "ap-statistics-foundation-pilot-item-137",
+                "ap-statistics-foundation-pilot-item-317",
+                "ap-statistics-foundation-pilot-item-425",
+                "ap-statistics-foundation-pilot-item-318"
               ],
               "3.13": [
                 "ap-statistics-foundation-pilot-item-056",
-                "ap-statistics-foundation-pilot-item-138"
+                "ap-statistics-foundation-pilot-item-138",
+                "ap-statistics-foundation-pilot-item-319",
+                "ap-statistics-foundation-pilot-item-320",
+                "ap-statistics-foundation-pilot-item-426"
               ],
               "3.14": [
                 "ap-statistics-foundation-pilot-item-057",
                 "ap-statistics-foundation-pilot-item-058",
                 "ap-statistics-foundation-pilot-item-139",
-                "ap-statistics-foundation-pilot-item-223"
+                "ap-statistics-foundation-pilot-item-321",
+                "ap-statistics-foundation-pilot-item-427",
+                "ap-statistics-foundation-pilot-item-223",
+                "ap-statistics-foundation-pilot-item-322"
               ],
               "3.15": [
                 "ap-statistics-foundation-pilot-item-059",
                 "ap-statistics-foundation-pilot-item-060",
                 "ap-statistics-foundation-pilot-item-140",
                 "ap-statistics-foundation-pilot-item-182",
-                "ap-statistics-foundation-pilot-item-224"
+                "ap-statistics-foundation-pilot-item-323",
+                "ap-statistics-foundation-pilot-item-224",
+                "ap-statistics-foundation-pilot-item-324",
+                "ap-statistics-foundation-pilot-item-428"
               ]
             },
-            "itemCount": 15,
+            "itemCount": 30,
             "foundationItemCount": 7,
-            "depthItemCount": 6,
-            "transferItemCount": 2,
+            "depthItemCount": 13,
+            "transferItemCount": 10,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -4184,8 +4580,21 @@
               "ap-statistics-foundation-pilot-item-183",
               "ap-statistics-foundation-pilot-item-184",
               "ap-statistics-foundation-pilot-item-185",
+              "ap-statistics-foundation-pilot-item-325",
+              "ap-statistics-foundation-pilot-item-327",
+              "ap-statistics-foundation-pilot-item-328",
+              "ap-statistics-foundation-pilot-item-330",
+              "ap-statistics-foundation-pilot-item-429",
+              "ap-statistics-foundation-pilot-item-430",
+              "ap-statistics-foundation-pilot-item-432",
               "ap-statistics-foundation-pilot-item-225",
-              "ap-statistics-foundation-pilot-item-226"
+              "ap-statistics-foundation-pilot-item-226",
+              "ap-statistics-foundation-pilot-item-326",
+              "ap-statistics-foundation-pilot-item-329",
+              "ap-statistics-foundation-pilot-item-331",
+              "ap-statistics-foundation-pilot-item-332",
+              "ap-statistics-foundation-pilot-item-431",
+              "ap-statistics-foundation-pilot-item-433"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-061",
@@ -4202,16 +4611,29 @@
               "ap-statistics-foundation-pilot-item-174",
               "ap-statistics-foundation-pilot-item-183",
               "ap-statistics-foundation-pilot-item-184",
-              "ap-statistics-foundation-pilot-item-185"
+              "ap-statistics-foundation-pilot-item-185",
+              "ap-statistics-foundation-pilot-item-325",
+              "ap-statistics-foundation-pilot-item-327",
+              "ap-statistics-foundation-pilot-item-328",
+              "ap-statistics-foundation-pilot-item-330",
+              "ap-statistics-foundation-pilot-item-429",
+              "ap-statistics-foundation-pilot-item-430",
+              "ap-statistics-foundation-pilot-item-432"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-225",
-              "ap-statistics-foundation-pilot-item-226"
+              "ap-statistics-foundation-pilot-item-226",
+              "ap-statistics-foundation-pilot-item-326",
+              "ap-statistics-foundation-pilot-item-329",
+              "ap-statistics-foundation-pilot-item-331",
+              "ap-statistics-foundation-pilot-item-332",
+              "ap-statistics-foundation-pilot-item-431",
+              "ap-statistics-foundation-pilot-item-433"
             ],
             "topicCounts": {
-              "4.1": 6,
-              "4.2": 5,
-              "4.3": 4
+              "4.1": 9,
+              "4.2": 10,
+              "4.3": 9
             },
             "topicItemIds": {
               "4.1": [
@@ -4220,26 +4642,39 @@
                 "ap-statistics-foundation-pilot-item-141",
                 "ap-statistics-foundation-pilot-item-174",
                 "ap-statistics-foundation-pilot-item-183",
-                "ap-statistics-foundation-pilot-item-225"
+                "ap-statistics-foundation-pilot-item-325",
+                "ap-statistics-foundation-pilot-item-429",
+                "ap-statistics-foundation-pilot-item-225",
+                "ap-statistics-foundation-pilot-item-326"
               ],
               "4.2": [
                 "ap-statistics-foundation-pilot-item-063",
                 "ap-statistics-foundation-pilot-item-064",
                 "ap-statistics-foundation-pilot-item-142",
                 "ap-statistics-foundation-pilot-item-184",
-                "ap-statistics-foundation-pilot-item-226"
+                "ap-statistics-foundation-pilot-item-327",
+                "ap-statistics-foundation-pilot-item-328",
+                "ap-statistics-foundation-pilot-item-430",
+                "ap-statistics-foundation-pilot-item-226",
+                "ap-statistics-foundation-pilot-item-329",
+                "ap-statistics-foundation-pilot-item-431"
               ],
               "4.3": [
                 "ap-statistics-foundation-pilot-item-065",
                 "ap-statistics-foundation-pilot-item-066",
                 "ap-statistics-foundation-pilot-item-143",
-                "ap-statistics-foundation-pilot-item-185"
+                "ap-statistics-foundation-pilot-item-185",
+                "ap-statistics-foundation-pilot-item-330",
+                "ap-statistics-foundation-pilot-item-432",
+                "ap-statistics-foundation-pilot-item-331",
+                "ap-statistics-foundation-pilot-item-332",
+                "ap-statistics-foundation-pilot-item-433"
               ]
             },
-            "itemCount": 15,
+            "itemCount": 28,
             "foundationItemCount": 6,
-            "depthItemCount": 7,
-            "transferItemCount": 2,
+            "depthItemCount": 14,
+            "transferItemCount": 8,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -4493,9 +4928,22 @@
               "ap-statistics-foundation-pilot-item-186",
               "ap-statistics-foundation-pilot-item-187",
               "ap-statistics-foundation-pilot-item-188",
+              "ap-statistics-foundation-pilot-item-333",
+              "ap-statistics-foundation-pilot-item-334",
+              "ap-statistics-foundation-pilot-item-336",
+              "ap-statistics-foundation-pilot-item-339",
+              "ap-statistics-foundation-pilot-item-340",
+              "ap-statistics-foundation-pilot-item-434",
+              "ap-statistics-foundation-pilot-item-437",
               "ap-statistics-foundation-pilot-item-227",
               "ap-statistics-foundation-pilot-item-228",
-              "ap-statistics-foundation-pilot-item-229"
+              "ap-statistics-foundation-pilot-item-229",
+              "ap-statistics-foundation-pilot-item-335",
+              "ap-statistics-foundation-pilot-item-337",
+              "ap-statistics-foundation-pilot-item-338",
+              "ap-statistics-foundation-pilot-item-341",
+              "ap-statistics-foundation-pilot-item-435",
+              "ap-statistics-foundation-pilot-item-436"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-067",
@@ -4513,17 +4961,30 @@
               "ap-statistics-foundation-pilot-item-146",
               "ap-statistics-foundation-pilot-item-186",
               "ap-statistics-foundation-pilot-item-187",
-              "ap-statistics-foundation-pilot-item-188"
+              "ap-statistics-foundation-pilot-item-188",
+              "ap-statistics-foundation-pilot-item-333",
+              "ap-statistics-foundation-pilot-item-334",
+              "ap-statistics-foundation-pilot-item-336",
+              "ap-statistics-foundation-pilot-item-339",
+              "ap-statistics-foundation-pilot-item-340",
+              "ap-statistics-foundation-pilot-item-434",
+              "ap-statistics-foundation-pilot-item-437"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-227",
               "ap-statistics-foundation-pilot-item-228",
-              "ap-statistics-foundation-pilot-item-229"
+              "ap-statistics-foundation-pilot-item-229",
+              "ap-statistics-foundation-pilot-item-335",
+              "ap-statistics-foundation-pilot-item-337",
+              "ap-statistics-foundation-pilot-item-338",
+              "ap-statistics-foundation-pilot-item-341",
+              "ap-statistics-foundation-pilot-item-435",
+              "ap-statistics-foundation-pilot-item-436"
             ],
             "topicCounts": {
-              "4.4": 5,
-              "4.5": 7,
-              "4.6": 5
+              "4.4": 9,
+              "4.5": 12,
+              "4.6": 9
             },
             "topicItemIds": {
               "4.4": [
@@ -4531,7 +4992,11 @@
                 "ap-statistics-foundation-pilot-item-068",
                 "ap-statistics-foundation-pilot-item-144",
                 "ap-statistics-foundation-pilot-item-186",
-                "ap-statistics-foundation-pilot-item-227"
+                "ap-statistics-foundation-pilot-item-333",
+                "ap-statistics-foundation-pilot-item-334",
+                "ap-statistics-foundation-pilot-item-434",
+                "ap-statistics-foundation-pilot-item-227",
+                "ap-statistics-foundation-pilot-item-335"
               ],
               "4.5": [
                 "ap-statistics-foundation-pilot-item-069",
@@ -4540,20 +5005,29 @@
                 "ap-statistics-foundation-pilot-item-080",
                 "ap-statistics-foundation-pilot-item-145",
                 "ap-statistics-foundation-pilot-item-187",
-                "ap-statistics-foundation-pilot-item-228"
+                "ap-statistics-foundation-pilot-item-336",
+                "ap-statistics-foundation-pilot-item-228",
+                "ap-statistics-foundation-pilot-item-337",
+                "ap-statistics-foundation-pilot-item-338",
+                "ap-statistics-foundation-pilot-item-435",
+                "ap-statistics-foundation-pilot-item-436"
               ],
               "4.6": [
                 "ap-statistics-foundation-pilot-item-072",
                 "ap-statistics-foundation-pilot-item-073",
                 "ap-statistics-foundation-pilot-item-146",
                 "ap-statistics-foundation-pilot-item-188",
-                "ap-statistics-foundation-pilot-item-229"
+                "ap-statistics-foundation-pilot-item-339",
+                "ap-statistics-foundation-pilot-item-340",
+                "ap-statistics-foundation-pilot-item-437",
+                "ap-statistics-foundation-pilot-item-229",
+                "ap-statistics-foundation-pilot-item-341"
               ]
             },
-            "itemCount": 17,
+            "itemCount": 30,
             "foundationItemCount": 8,
-            "depthItemCount": 6,
-            "transferItemCount": 3,
+            "depthItemCount": 13,
+            "transferItemCount": 9,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -4807,9 +5281,27 @@
               "ap-statistics-foundation-pilot-item-189",
               "ap-statistics-foundation-pilot-item-190",
               "ap-statistics-foundation-pilot-item-191",
+              "ap-statistics-foundation-pilot-item-342",
+              "ap-statistics-foundation-pilot-item-344",
+              "ap-statistics-foundation-pilot-item-345",
+              "ap-statistics-foundation-pilot-item-348",
+              "ap-statistics-foundation-pilot-item-350",
+              "ap-statistics-foundation-pilot-item-438",
+              "ap-statistics-foundation-pilot-item-440",
+              "ap-statistics-foundation-pilot-item-442",
               "ap-statistics-foundation-pilot-item-230",
               "ap-statistics-foundation-pilot-item-231",
-              "ap-statistics-foundation-pilot-item-232"
+              "ap-statistics-foundation-pilot-item-232",
+              "ap-statistics-foundation-pilot-item-343",
+              "ap-statistics-foundation-pilot-item-346",
+              "ap-statistics-foundation-pilot-item-347",
+              "ap-statistics-foundation-pilot-item-349",
+              "ap-statistics-foundation-pilot-item-351",
+              "ap-statistics-foundation-pilot-item-352",
+              "ap-statistics-foundation-pilot-item-439",
+              "ap-statistics-foundation-pilot-item-441",
+              "ap-statistics-foundation-pilot-item-443",
+              "ap-statistics-foundation-pilot-item-444"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-074",
@@ -4826,49 +5318,85 @@
               "ap-statistics-foundation-pilot-item-150",
               "ap-statistics-foundation-pilot-item-189",
               "ap-statistics-foundation-pilot-item-190",
-              "ap-statistics-foundation-pilot-item-191"
+              "ap-statistics-foundation-pilot-item-191",
+              "ap-statistics-foundation-pilot-item-342",
+              "ap-statistics-foundation-pilot-item-344",
+              "ap-statistics-foundation-pilot-item-345",
+              "ap-statistics-foundation-pilot-item-348",
+              "ap-statistics-foundation-pilot-item-350",
+              "ap-statistics-foundation-pilot-item-438",
+              "ap-statistics-foundation-pilot-item-440",
+              "ap-statistics-foundation-pilot-item-442"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-230",
               "ap-statistics-foundation-pilot-item-231",
-              "ap-statistics-foundation-pilot-item-232"
+              "ap-statistics-foundation-pilot-item-232",
+              "ap-statistics-foundation-pilot-item-343",
+              "ap-statistics-foundation-pilot-item-346",
+              "ap-statistics-foundation-pilot-item-347",
+              "ap-statistics-foundation-pilot-item-349",
+              "ap-statistics-foundation-pilot-item-351",
+              "ap-statistics-foundation-pilot-item-352",
+              "ap-statistics-foundation-pilot-item-439",
+              "ap-statistics-foundation-pilot-item-441",
+              "ap-statistics-foundation-pilot-item-443",
+              "ap-statistics-foundation-pilot-item-444"
             ],
             "topicCounts": {
-              "4.7": 4,
-              "4.8": 3,
-              "4.9": 4,
-              "4.10": 5
+              "4.7": 9,
+              "4.8": 8,
+              "4.9": 7,
+              "4.10": 10
             },
             "topicItemIds": {
               "4.7": [
                 "ap-statistics-foundation-pilot-item-074",
                 "ap-statistics-foundation-pilot-item-147",
                 "ap-statistics-foundation-pilot-item-189",
-                "ap-statistics-foundation-pilot-item-230"
+                "ap-statistics-foundation-pilot-item-342",
+                "ap-statistics-foundation-pilot-item-344",
+                "ap-statistics-foundation-pilot-item-438",
+                "ap-statistics-foundation-pilot-item-230",
+                "ap-statistics-foundation-pilot-item-343",
+                "ap-statistics-foundation-pilot-item-439"
               ],
               "4.8": [
                 "ap-statistics-foundation-pilot-item-075",
                 "ap-statistics-foundation-pilot-item-148",
-                "ap-statistics-foundation-pilot-item-231"
+                "ap-statistics-foundation-pilot-item-345",
+                "ap-statistics-foundation-pilot-item-440",
+                "ap-statistics-foundation-pilot-item-231",
+                "ap-statistics-foundation-pilot-item-346",
+                "ap-statistics-foundation-pilot-item-347",
+                "ap-statistics-foundation-pilot-item-441"
               ],
               "4.9": [
                 "ap-statistics-foundation-pilot-item-076",
                 "ap-statistics-foundation-pilot-item-077",
                 "ap-statistics-foundation-pilot-item-149",
-                "ap-statistics-foundation-pilot-item-190"
+                "ap-statistics-foundation-pilot-item-190",
+                "ap-statistics-foundation-pilot-item-348",
+                "ap-statistics-foundation-pilot-item-442",
+                "ap-statistics-foundation-pilot-item-349"
               ],
               "4.10": [
                 "ap-statistics-foundation-pilot-item-078",
                 "ap-statistics-foundation-pilot-item-079",
                 "ap-statistics-foundation-pilot-item-150",
                 "ap-statistics-foundation-pilot-item-191",
-                "ap-statistics-foundation-pilot-item-232"
+                "ap-statistics-foundation-pilot-item-350",
+                "ap-statistics-foundation-pilot-item-232",
+                "ap-statistics-foundation-pilot-item-351",
+                "ap-statistics-foundation-pilot-item-352",
+                "ap-statistics-foundation-pilot-item-443",
+                "ap-statistics-foundation-pilot-item-444"
               ]
             },
-            "itemCount": 16,
+            "itemCount": 34,
             "foundationItemCount": 6,
-            "depthItemCount": 7,
-            "transferItemCount": 3,
+            "depthItemCount": 15,
+            "transferItemCount": 13,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -5323,7 +5851,15 @@
               "ap-statistics-foundation-pilot-item-151",
               "ap-statistics-foundation-pilot-item-156",
               "ap-statistics-foundation-pilot-item-192",
-              "ap-statistics-foundation-pilot-item-233"
+              "ap-statistics-foundation-pilot-item-353",
+              "ap-statistics-foundation-pilot-item-354",
+              "ap-statistics-foundation-pilot-item-355",
+              "ap-statistics-foundation-pilot-item-445",
+              "ap-statistics-foundation-pilot-item-447",
+              "ap-statistics-foundation-pilot-item-233",
+              "ap-statistics-foundation-pilot-item-356",
+              "ap-statistics-foundation-pilot-item-357",
+              "ap-statistics-foundation-pilot-item-446"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-081",
@@ -5333,13 +5869,21 @@
             "depthItemIds": [
               "ap-statistics-foundation-pilot-item-151",
               "ap-statistics-foundation-pilot-item-156",
-              "ap-statistics-foundation-pilot-item-192"
+              "ap-statistics-foundation-pilot-item-192",
+              "ap-statistics-foundation-pilot-item-353",
+              "ap-statistics-foundation-pilot-item-354",
+              "ap-statistics-foundation-pilot-item-355",
+              "ap-statistics-foundation-pilot-item-445",
+              "ap-statistics-foundation-pilot-item-447"
             ],
             "transferItemIds": [
-              "ap-statistics-foundation-pilot-item-233"
+              "ap-statistics-foundation-pilot-item-233",
+              "ap-statistics-foundation-pilot-item-356",
+              "ap-statistics-foundation-pilot-item-357",
+              "ap-statistics-foundation-pilot-item-446"
             ],
             "topicCounts": {
-              "5.1": 7
+              "5.1": 15
             },
             "topicItemIds": {
               "5.1": [
@@ -5349,13 +5893,21 @@
                 "ap-statistics-foundation-pilot-item-151",
                 "ap-statistics-foundation-pilot-item-156",
                 "ap-statistics-foundation-pilot-item-192",
-                "ap-statistics-foundation-pilot-item-233"
+                "ap-statistics-foundation-pilot-item-353",
+                "ap-statistics-foundation-pilot-item-354",
+                "ap-statistics-foundation-pilot-item-355",
+                "ap-statistics-foundation-pilot-item-445",
+                "ap-statistics-foundation-pilot-item-447",
+                "ap-statistics-foundation-pilot-item-233",
+                "ap-statistics-foundation-pilot-item-356",
+                "ap-statistics-foundation-pilot-item-357",
+                "ap-statistics-foundation-pilot-item-446"
               ]
             },
-            "itemCount": 7,
+            "itemCount": 15,
             "foundationItemCount": 3,
-            "depthItemCount": 3,
-            "transferItemCount": 1,
+            "depthItemCount": 8,
+            "transferItemCount": 4,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -5609,8 +6161,25 @@
               "ap-statistics-foundation-pilot-item-193",
               "ap-statistics-foundation-pilot-item-194",
               "ap-statistics-foundation-pilot-item-195",
+              "ap-statistics-foundation-pilot-item-358",
+              "ap-statistics-foundation-pilot-item-359",
+              "ap-statistics-foundation-pilot-item-363",
+              "ap-statistics-foundation-pilot-item-364",
+              "ap-statistics-foundation-pilot-item-365",
+              "ap-statistics-foundation-pilot-item-448",
+              "ap-statistics-foundation-pilot-item-450",
+              "ap-statistics-foundation-pilot-item-451",
               "ap-statistics-foundation-pilot-item-234",
-              "ap-statistics-foundation-pilot-item-235"
+              "ap-statistics-foundation-pilot-item-235",
+              "ap-statistics-foundation-pilot-item-360",
+              "ap-statistics-foundation-pilot-item-361",
+              "ap-statistics-foundation-pilot-item-362",
+              "ap-statistics-foundation-pilot-item-366",
+              "ap-statistics-foundation-pilot-item-367",
+              "ap-statistics-foundation-pilot-item-368",
+              "ap-statistics-foundation-pilot-item-449",
+              "ap-statistics-foundation-pilot-item-452",
+              "ap-statistics-foundation-pilot-item-453"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-083",
@@ -5629,15 +6198,32 @@
               "ap-statistics-foundation-pilot-item-165",
               "ap-statistics-foundation-pilot-item-193",
               "ap-statistics-foundation-pilot-item-194",
-              "ap-statistics-foundation-pilot-item-195"
+              "ap-statistics-foundation-pilot-item-195",
+              "ap-statistics-foundation-pilot-item-358",
+              "ap-statistics-foundation-pilot-item-359",
+              "ap-statistics-foundation-pilot-item-363",
+              "ap-statistics-foundation-pilot-item-364",
+              "ap-statistics-foundation-pilot-item-365",
+              "ap-statistics-foundation-pilot-item-448",
+              "ap-statistics-foundation-pilot-item-450",
+              "ap-statistics-foundation-pilot-item-451"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-234",
-              "ap-statistics-foundation-pilot-item-235"
+              "ap-statistics-foundation-pilot-item-235",
+              "ap-statistics-foundation-pilot-item-360",
+              "ap-statistics-foundation-pilot-item-361",
+              "ap-statistics-foundation-pilot-item-362",
+              "ap-statistics-foundation-pilot-item-366",
+              "ap-statistics-foundation-pilot-item-367",
+              "ap-statistics-foundation-pilot-item-368",
+              "ap-statistics-foundation-pilot-item-449",
+              "ap-statistics-foundation-pilot-item-452",
+              "ap-statistics-foundation-pilot-item-453"
             ],
             "topicCounts": {
-              "5.2": 7,
-              "5.3": 10
+              "5.2": 15,
+              "5.3": 19
             },
             "topicItemIds": {
               "5.2": [
@@ -5647,7 +6233,15 @@
                 "ap-statistics-foundation-pilot-item-152",
                 "ap-statistics-foundation-pilot-item-157",
                 "ap-statistics-foundation-pilot-item-193",
-                "ap-statistics-foundation-pilot-item-234"
+                "ap-statistics-foundation-pilot-item-358",
+                "ap-statistics-foundation-pilot-item-359",
+                "ap-statistics-foundation-pilot-item-448",
+                "ap-statistics-foundation-pilot-item-450",
+                "ap-statistics-foundation-pilot-item-234",
+                "ap-statistics-foundation-pilot-item-360",
+                "ap-statistics-foundation-pilot-item-361",
+                "ap-statistics-foundation-pilot-item-362",
+                "ap-statistics-foundation-pilot-item-449"
               ],
               "5.3": [
                 "ap-statistics-foundation-pilot-item-085",
@@ -5659,13 +6253,22 @@
                 "ap-statistics-foundation-pilot-item-165",
                 "ap-statistics-foundation-pilot-item-194",
                 "ap-statistics-foundation-pilot-item-195",
-                "ap-statistics-foundation-pilot-item-235"
+                "ap-statistics-foundation-pilot-item-363",
+                "ap-statistics-foundation-pilot-item-364",
+                "ap-statistics-foundation-pilot-item-365",
+                "ap-statistics-foundation-pilot-item-451",
+                "ap-statistics-foundation-pilot-item-235",
+                "ap-statistics-foundation-pilot-item-366",
+                "ap-statistics-foundation-pilot-item-367",
+                "ap-statistics-foundation-pilot-item-368",
+                "ap-statistics-foundation-pilot-item-452",
+                "ap-statistics-foundation-pilot-item-453"
               ]
             },
-            "itemCount": 17,
+            "itemCount": 34,
             "foundationItemCount": 8,
-            "depthItemCount": 7,
-            "transferItemCount": 2,
+            "depthItemCount": 15,
+            "transferItemCount": 11,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -5923,11 +6526,30 @@
               "ap-statistics-foundation-pilot-item-198",
               "ap-statistics-foundation-pilot-item-199",
               "ap-statistics-foundation-pilot-item-200",
+              "ap-statistics-foundation-pilot-item-369",
+              "ap-statistics-foundation-pilot-item-370",
+              "ap-statistics-foundation-pilot-item-371",
+              "ap-statistics-foundation-pilot-item-375",
+              "ap-statistics-foundation-pilot-item-376",
+              "ap-statistics-foundation-pilot-item-377",
+              "ap-statistics-foundation-pilot-item-454",
+              "ap-statistics-foundation-pilot-item-457",
+              "ap-statistics-foundation-pilot-item-458",
               "ap-statistics-foundation-pilot-item-236",
               "ap-statistics-foundation-pilot-item-237",
               "ap-statistics-foundation-pilot-item-238",
               "ap-statistics-foundation-pilot-item-239",
-              "ap-statistics-foundation-pilot-item-240"
+              "ap-statistics-foundation-pilot-item-240",
+              "ap-statistics-foundation-pilot-item-372",
+              "ap-statistics-foundation-pilot-item-373",
+              "ap-statistics-foundation-pilot-item-374",
+              "ap-statistics-foundation-pilot-item-378",
+              "ap-statistics-foundation-pilot-item-379",
+              "ap-statistics-foundation-pilot-item-380",
+              "ap-statistics-foundation-pilot-item-455",
+              "ap-statistics-foundation-pilot-item-456",
+              "ap-statistics-foundation-pilot-item-459",
+              "ap-statistics-foundation-pilot-item-460"
             ],
             "foundationItemIds": [
               "ap-statistics-foundation-pilot-item-088",
@@ -5950,18 +6572,37 @@
               "ap-statistics-foundation-pilot-item-197",
               "ap-statistics-foundation-pilot-item-198",
               "ap-statistics-foundation-pilot-item-199",
-              "ap-statistics-foundation-pilot-item-200"
+              "ap-statistics-foundation-pilot-item-200",
+              "ap-statistics-foundation-pilot-item-369",
+              "ap-statistics-foundation-pilot-item-370",
+              "ap-statistics-foundation-pilot-item-371",
+              "ap-statistics-foundation-pilot-item-375",
+              "ap-statistics-foundation-pilot-item-376",
+              "ap-statistics-foundation-pilot-item-377",
+              "ap-statistics-foundation-pilot-item-454",
+              "ap-statistics-foundation-pilot-item-457",
+              "ap-statistics-foundation-pilot-item-458"
             ],
             "transferItemIds": [
               "ap-statistics-foundation-pilot-item-236",
               "ap-statistics-foundation-pilot-item-237",
               "ap-statistics-foundation-pilot-item-238",
               "ap-statistics-foundation-pilot-item-239",
-              "ap-statistics-foundation-pilot-item-240"
+              "ap-statistics-foundation-pilot-item-240",
+              "ap-statistics-foundation-pilot-item-372",
+              "ap-statistics-foundation-pilot-item-373",
+              "ap-statistics-foundation-pilot-item-374",
+              "ap-statistics-foundation-pilot-item-378",
+              "ap-statistics-foundation-pilot-item-379",
+              "ap-statistics-foundation-pilot-item-380",
+              "ap-statistics-foundation-pilot-item-455",
+              "ap-statistics-foundation-pilot-item-456",
+              "ap-statistics-foundation-pilot-item-459",
+              "ap-statistics-foundation-pilot-item-460"
             ],
             "topicCounts": {
-              "5.4": 10,
-              "5.5": 14
+              "5.4": 19,
+              "5.5": 24
             },
             "topicItemIds": {
               "5.4": [
@@ -5973,8 +6614,17 @@
                 "ap-statistics-foundation-pilot-item-175",
                 "ap-statistics-foundation-pilot-item-196",
                 "ap-statistics-foundation-pilot-item-197",
+                "ap-statistics-foundation-pilot-item-369",
+                "ap-statistics-foundation-pilot-item-370",
+                "ap-statistics-foundation-pilot-item-371",
+                "ap-statistics-foundation-pilot-item-454",
                 "ap-statistics-foundation-pilot-item-236",
-                "ap-statistics-foundation-pilot-item-237"
+                "ap-statistics-foundation-pilot-item-237",
+                "ap-statistics-foundation-pilot-item-372",
+                "ap-statistics-foundation-pilot-item-373",
+                "ap-statistics-foundation-pilot-item-374",
+                "ap-statistics-foundation-pilot-item-455",
+                "ap-statistics-foundation-pilot-item-456"
               ],
               "5.5": [
                 "ap-statistics-foundation-pilot-item-091",
@@ -5988,15 +6638,25 @@
                 "ap-statistics-foundation-pilot-item-198",
                 "ap-statistics-foundation-pilot-item-199",
                 "ap-statistics-foundation-pilot-item-200",
+                "ap-statistics-foundation-pilot-item-375",
+                "ap-statistics-foundation-pilot-item-376",
+                "ap-statistics-foundation-pilot-item-377",
+                "ap-statistics-foundation-pilot-item-457",
+                "ap-statistics-foundation-pilot-item-458",
                 "ap-statistics-foundation-pilot-item-238",
                 "ap-statistics-foundation-pilot-item-239",
-                "ap-statistics-foundation-pilot-item-240"
+                "ap-statistics-foundation-pilot-item-240",
+                "ap-statistics-foundation-pilot-item-378",
+                "ap-statistics-foundation-pilot-item-379",
+                "ap-statistics-foundation-pilot-item-380",
+                "ap-statistics-foundation-pilot-item-459",
+                "ap-statistics-foundation-pilot-item-460"
               ]
             },
-            "itemCount": 24,
+            "itemCount": 43,
             "foundationItemCount": 9,
-            "depthItemCount": 10,
-            "transferItemCount": 5,
+            "depthItemCount": 19,
+            "transferItemCount": 15,
             "studyMove": "Complete one foundation item, explain the statistical target in your own words, then use a depth item and a transfer item to apply the same reasoning in a new context."
           },
           "references": [
@@ -6390,11 +7050,11 @@
   "practiceRouting": {
     "mode": "section-linked-item-routes",
     "sectionCount": 15,
-    "itemCount": 240,
-    "uniqueItemCount": 240,
+    "itemCount": 460,
+    "uniqueItemCount": 460,
     "foundationItemCount": 100,
-    "depthItemCount": 100,
-    "transferItemCount": 40,
+    "depthItemCount": 210,
+    "transferItemCount": 150,
     "sectionsWithDepth": 15,
     "sectionsWithTransfer": 15,
     "topicDrillMapCount": 55
@@ -6442,48 +7102,158 @@
       "title": "Mixed transfer: new context, same reasoning",
       "mode": "guided-transfer",
       "learnerPurpose": "Practice transferring AP Statistics reasoning across unfamiliar contexts and unit boundaries.",
-      "estimatedMinutes": 45,
+      "estimatedMinutes": 90,
       "itemIds": [
         "ap-statistics-foundation-pilot-item-201",
         "ap-statistics-foundation-pilot-item-202",
+        "ap-statistics-foundation-pilot-item-242",
+        "ap-statistics-foundation-pilot-item-244",
+        "ap-statistics-foundation-pilot-item-246",
+        "ap-statistics-foundation-pilot-item-248",
+        "ap-statistics-foundation-pilot-item-384",
         "ap-statistics-foundation-pilot-item-203",
         "ap-statistics-foundation-pilot-item-204",
+        "ap-statistics-foundation-pilot-item-250",
+        "ap-statistics-foundation-pilot-item-252",
+        "ap-statistics-foundation-pilot-item-255",
+        "ap-statistics-foundation-pilot-item-257",
+        "ap-statistics-foundation-pilot-item-258",
+        "ap-statistics-foundation-pilot-item-388",
+        "ap-statistics-foundation-pilot-item-389",
         "ap-statistics-foundation-pilot-item-205",
         "ap-statistics-foundation-pilot-item-206",
         "ap-statistics-foundation-pilot-item-207",
         "ap-statistics-foundation-pilot-item-208",
+        "ap-statistics-foundation-pilot-item-260",
+        "ap-statistics-foundation-pilot-item-262",
+        "ap-statistics-foundation-pilot-item-264",
+        "ap-statistics-foundation-pilot-item-266",
+        "ap-statistics-foundation-pilot-item-268",
+        "ap-statistics-foundation-pilot-item-390",
+        "ap-statistics-foundation-pilot-item-392",
+        "ap-statistics-foundation-pilot-item-393",
+        "ap-statistics-foundation-pilot-item-394",
+        "ap-statistics-foundation-pilot-item-396",
         "ap-statistics-foundation-pilot-item-209",
         "ap-statistics-foundation-pilot-item-210",
         "ap-statistics-foundation-pilot-item-211",
+        "ap-statistics-foundation-pilot-item-270",
+        "ap-statistics-foundation-pilot-item-272",
+        "ap-statistics-foundation-pilot-item-274",
+        "ap-statistics-foundation-pilot-item-276",
+        "ap-statistics-foundation-pilot-item-399",
+        "ap-statistics-foundation-pilot-item-400",
         "ap-statistics-foundation-pilot-item-212",
         "ap-statistics-foundation-pilot-item-213",
+        "ap-statistics-foundation-pilot-item-278",
+        "ap-statistics-foundation-pilot-item-281",
+        "ap-statistics-foundation-pilot-item-283",
+        "ap-statistics-foundation-pilot-item-285",
+        "ap-statistics-foundation-pilot-item-403",
+        "ap-statistics-foundation-pilot-item-404",
         "ap-statistics-foundation-pilot-item-214",
         "ap-statistics-foundation-pilot-item-215",
         "ap-statistics-foundation-pilot-item-216",
+        "ap-statistics-foundation-pilot-item-287",
+        "ap-statistics-foundation-pilot-item-288",
+        "ap-statistics-foundation-pilot-item-291",
+        "ap-statistics-foundation-pilot-item-293",
+        "ap-statistics-foundation-pilot-item-294",
+        "ap-statistics-foundation-pilot-item-296",
+        "ap-statistics-foundation-pilot-item-407",
+        "ap-statistics-foundation-pilot-item-409",
+        "ap-statistics-foundation-pilot-item-411",
+        "ap-statistics-foundation-pilot-item-412",
         "ap-statistics-foundation-pilot-item-217",
         "ap-statistics-foundation-pilot-item-218",
         "ap-statistics-foundation-pilot-item-219",
+        "ap-statistics-foundation-pilot-item-299",
+        "ap-statistics-foundation-pilot-item-301",
+        "ap-statistics-foundation-pilot-item-303",
+        "ap-statistics-foundation-pilot-item-304",
+        "ap-statistics-foundation-pilot-item-416",
+        "ap-statistics-foundation-pilot-item-417",
         "ap-statistics-foundation-pilot-item-220",
         "ap-statistics-foundation-pilot-item-221",
         "ap-statistics-foundation-pilot-item-222",
+        "ap-statistics-foundation-pilot-item-306",
+        "ap-statistics-foundation-pilot-item-308",
+        "ap-statistics-foundation-pilot-item-310",
+        "ap-statistics-foundation-pilot-item-312",
+        "ap-statistics-foundation-pilot-item-314",
+        "ap-statistics-foundation-pilot-item-420",
+        "ap-statistics-foundation-pilot-item-421",
+        "ap-statistics-foundation-pilot-item-423",
         "ap-statistics-foundation-pilot-item-223",
         "ap-statistics-foundation-pilot-item-224",
+        "ap-statistics-foundation-pilot-item-316",
+        "ap-statistics-foundation-pilot-item-318",
+        "ap-statistics-foundation-pilot-item-320",
+        "ap-statistics-foundation-pilot-item-322",
+        "ap-statistics-foundation-pilot-item-324",
+        "ap-statistics-foundation-pilot-item-424",
+        "ap-statistics-foundation-pilot-item-426",
+        "ap-statistics-foundation-pilot-item-428",
         "ap-statistics-foundation-pilot-item-225",
         "ap-statistics-foundation-pilot-item-226",
+        "ap-statistics-foundation-pilot-item-326",
+        "ap-statistics-foundation-pilot-item-329",
+        "ap-statistics-foundation-pilot-item-331",
+        "ap-statistics-foundation-pilot-item-332",
+        "ap-statistics-foundation-pilot-item-431",
+        "ap-statistics-foundation-pilot-item-433",
         "ap-statistics-foundation-pilot-item-227",
         "ap-statistics-foundation-pilot-item-228",
         "ap-statistics-foundation-pilot-item-229",
+        "ap-statistics-foundation-pilot-item-335",
+        "ap-statistics-foundation-pilot-item-337",
+        "ap-statistics-foundation-pilot-item-338",
+        "ap-statistics-foundation-pilot-item-341",
+        "ap-statistics-foundation-pilot-item-435",
+        "ap-statistics-foundation-pilot-item-436",
         "ap-statistics-foundation-pilot-item-230",
         "ap-statistics-foundation-pilot-item-231",
         "ap-statistics-foundation-pilot-item-232",
+        "ap-statistics-foundation-pilot-item-343",
+        "ap-statistics-foundation-pilot-item-346",
+        "ap-statistics-foundation-pilot-item-347",
+        "ap-statistics-foundation-pilot-item-349",
+        "ap-statistics-foundation-pilot-item-351",
+        "ap-statistics-foundation-pilot-item-352",
+        "ap-statistics-foundation-pilot-item-439",
+        "ap-statistics-foundation-pilot-item-441",
+        "ap-statistics-foundation-pilot-item-443",
+        "ap-statistics-foundation-pilot-item-444",
         "ap-statistics-foundation-pilot-item-233",
+        "ap-statistics-foundation-pilot-item-356",
+        "ap-statistics-foundation-pilot-item-357",
+        "ap-statistics-foundation-pilot-item-446",
         "ap-statistics-foundation-pilot-item-234",
         "ap-statistics-foundation-pilot-item-235",
+        "ap-statistics-foundation-pilot-item-360",
+        "ap-statistics-foundation-pilot-item-361",
+        "ap-statistics-foundation-pilot-item-362",
+        "ap-statistics-foundation-pilot-item-366",
+        "ap-statistics-foundation-pilot-item-367",
+        "ap-statistics-foundation-pilot-item-368",
+        "ap-statistics-foundation-pilot-item-449",
+        "ap-statistics-foundation-pilot-item-452",
+        "ap-statistics-foundation-pilot-item-453",
         "ap-statistics-foundation-pilot-item-236",
         "ap-statistics-foundation-pilot-item-237",
         "ap-statistics-foundation-pilot-item-238",
         "ap-statistics-foundation-pilot-item-239",
-        "ap-statistics-foundation-pilot-item-240"
+        "ap-statistics-foundation-pilot-item-240",
+        "ap-statistics-foundation-pilot-item-372",
+        "ap-statistics-foundation-pilot-item-373",
+        "ap-statistics-foundation-pilot-item-374",
+        "ap-statistics-foundation-pilot-item-378",
+        "ap-statistics-foundation-pilot-item-379",
+        "ap-statistics-foundation-pilot-item-380",
+        "ap-statistics-foundation-pilot-item-455",
+        "ap-statistics-foundation-pilot-item-456",
+        "ap-statistics-foundation-pilot-item-459",
+        "ap-statistics-foundation-pilot-item-460"
       ],
       "stepOrder": [
         "Identify the statistical target.",
@@ -6504,7 +7274,7 @@
       "title": "Inference decisions: proportions and means",
       "mode": "guided-inference",
       "learnerPurpose": "Compare categorical and quantitative inference choices while keeping parameters and conditions visible.",
-      "estimatedMinutes": 55,
+      "estimatedMinutes": 95,
       "itemIds": [
         "ap-statistics-foundation-pilot-item-041",
         "ap-statistics-foundation-pilot-item-042",
@@ -6601,7 +7371,95 @@
         "ap-statistics-foundation-pilot-item-229",
         "ap-statistics-foundation-pilot-item-230",
         "ap-statistics-foundation-pilot-item-231",
-        "ap-statistics-foundation-pilot-item-232"
+        "ap-statistics-foundation-pilot-item-232",
+        "ap-statistics-foundation-pilot-item-297",
+        "ap-statistics-foundation-pilot-item-298",
+        "ap-statistics-foundation-pilot-item-299",
+        "ap-statistics-foundation-pilot-item-300",
+        "ap-statistics-foundation-pilot-item-301",
+        "ap-statistics-foundation-pilot-item-302",
+        "ap-statistics-foundation-pilot-item-303",
+        "ap-statistics-foundation-pilot-item-304",
+        "ap-statistics-foundation-pilot-item-305",
+        "ap-statistics-foundation-pilot-item-306",
+        "ap-statistics-foundation-pilot-item-307",
+        "ap-statistics-foundation-pilot-item-308",
+        "ap-statistics-foundation-pilot-item-309",
+        "ap-statistics-foundation-pilot-item-310",
+        "ap-statistics-foundation-pilot-item-311",
+        "ap-statistics-foundation-pilot-item-312",
+        "ap-statistics-foundation-pilot-item-313",
+        "ap-statistics-foundation-pilot-item-314",
+        "ap-statistics-foundation-pilot-item-315",
+        "ap-statistics-foundation-pilot-item-316",
+        "ap-statistics-foundation-pilot-item-317",
+        "ap-statistics-foundation-pilot-item-318",
+        "ap-statistics-foundation-pilot-item-319",
+        "ap-statistics-foundation-pilot-item-320",
+        "ap-statistics-foundation-pilot-item-321",
+        "ap-statistics-foundation-pilot-item-322",
+        "ap-statistics-foundation-pilot-item-323",
+        "ap-statistics-foundation-pilot-item-324",
+        "ap-statistics-foundation-pilot-item-325",
+        "ap-statistics-foundation-pilot-item-326",
+        "ap-statistics-foundation-pilot-item-327",
+        "ap-statistics-foundation-pilot-item-328",
+        "ap-statistics-foundation-pilot-item-329",
+        "ap-statistics-foundation-pilot-item-330",
+        "ap-statistics-foundation-pilot-item-331",
+        "ap-statistics-foundation-pilot-item-332",
+        "ap-statistics-foundation-pilot-item-333",
+        "ap-statistics-foundation-pilot-item-334",
+        "ap-statistics-foundation-pilot-item-335",
+        "ap-statistics-foundation-pilot-item-336",
+        "ap-statistics-foundation-pilot-item-337",
+        "ap-statistics-foundation-pilot-item-338",
+        "ap-statistics-foundation-pilot-item-339",
+        "ap-statistics-foundation-pilot-item-340",
+        "ap-statistics-foundation-pilot-item-341",
+        "ap-statistics-foundation-pilot-item-342",
+        "ap-statistics-foundation-pilot-item-343",
+        "ap-statistics-foundation-pilot-item-344",
+        "ap-statistics-foundation-pilot-item-345",
+        "ap-statistics-foundation-pilot-item-346",
+        "ap-statistics-foundation-pilot-item-347",
+        "ap-statistics-foundation-pilot-item-348",
+        "ap-statistics-foundation-pilot-item-349",
+        "ap-statistics-foundation-pilot-item-350",
+        "ap-statistics-foundation-pilot-item-351",
+        "ap-statistics-foundation-pilot-item-352",
+        "ap-statistics-foundation-pilot-item-413",
+        "ap-statistics-foundation-pilot-item-414",
+        "ap-statistics-foundation-pilot-item-415",
+        "ap-statistics-foundation-pilot-item-416",
+        "ap-statistics-foundation-pilot-item-417",
+        "ap-statistics-foundation-pilot-item-418",
+        "ap-statistics-foundation-pilot-item-419",
+        "ap-statistics-foundation-pilot-item-420",
+        "ap-statistics-foundation-pilot-item-421",
+        "ap-statistics-foundation-pilot-item-422",
+        "ap-statistics-foundation-pilot-item-423",
+        "ap-statistics-foundation-pilot-item-424",
+        "ap-statistics-foundation-pilot-item-425",
+        "ap-statistics-foundation-pilot-item-426",
+        "ap-statistics-foundation-pilot-item-427",
+        "ap-statistics-foundation-pilot-item-428",
+        "ap-statistics-foundation-pilot-item-429",
+        "ap-statistics-foundation-pilot-item-430",
+        "ap-statistics-foundation-pilot-item-431",
+        "ap-statistics-foundation-pilot-item-432",
+        "ap-statistics-foundation-pilot-item-433",
+        "ap-statistics-foundation-pilot-item-434",
+        "ap-statistics-foundation-pilot-item-435",
+        "ap-statistics-foundation-pilot-item-436",
+        "ap-statistics-foundation-pilot-item-437",
+        "ap-statistics-foundation-pilot-item-438",
+        "ap-statistics-foundation-pilot-item-439",
+        "ap-statistics-foundation-pilot-item-440",
+        "ap-statistics-foundation-pilot-item-441",
+        "ap-statistics-foundation-pilot-item-442",
+        "ap-statistics-foundation-pilot-item-443",
+        "ap-statistics-foundation-pilot-item-444"
       ],
       "stepOrder": [
         "Name the parameter.",
@@ -10477,7 +11335,54 @@
         "ap-statistics-foundation-pilot-item-202",
         "ap-statistics-foundation-pilot-item-203",
         "ap-statistics-foundation-pilot-item-204",
-        "ap-statistics-foundation-pilot-item-205"
+        "ap-statistics-foundation-pilot-item-205",
+        "ap-statistics-foundation-pilot-item-206",
+        "ap-statistics-foundation-pilot-item-207",
+        "ap-statistics-foundation-pilot-item-208",
+        "ap-statistics-foundation-pilot-item-241",
+        "ap-statistics-foundation-pilot-item-242",
+        "ap-statistics-foundation-pilot-item-243",
+        "ap-statistics-foundation-pilot-item-244",
+        "ap-statistics-foundation-pilot-item-245",
+        "ap-statistics-foundation-pilot-item-246",
+        "ap-statistics-foundation-pilot-item-247",
+        "ap-statistics-foundation-pilot-item-248",
+        "ap-statistics-foundation-pilot-item-249",
+        "ap-statistics-foundation-pilot-item-250",
+        "ap-statistics-foundation-pilot-item-251",
+        "ap-statistics-foundation-pilot-item-252",
+        "ap-statistics-foundation-pilot-item-253",
+        "ap-statistics-foundation-pilot-item-254",
+        "ap-statistics-foundation-pilot-item-255",
+        "ap-statistics-foundation-pilot-item-256",
+        "ap-statistics-foundation-pilot-item-257",
+        "ap-statistics-foundation-pilot-item-258",
+        "ap-statistics-foundation-pilot-item-259",
+        "ap-statistics-foundation-pilot-item-260",
+        "ap-statistics-foundation-pilot-item-261",
+        "ap-statistics-foundation-pilot-item-262",
+        "ap-statistics-foundation-pilot-item-263",
+        "ap-statistics-foundation-pilot-item-264",
+        "ap-statistics-foundation-pilot-item-265",
+        "ap-statistics-foundation-pilot-item-266",
+        "ap-statistics-foundation-pilot-item-267",
+        "ap-statistics-foundation-pilot-item-268",
+        "ap-statistics-foundation-pilot-item-381",
+        "ap-statistics-foundation-pilot-item-382",
+        "ap-statistics-foundation-pilot-item-383",
+        "ap-statistics-foundation-pilot-item-384",
+        "ap-statistics-foundation-pilot-item-385",
+        "ap-statistics-foundation-pilot-item-386",
+        "ap-statistics-foundation-pilot-item-387",
+        "ap-statistics-foundation-pilot-item-388",
+        "ap-statistics-foundation-pilot-item-389",
+        "ap-statistics-foundation-pilot-item-390",
+        "ap-statistics-foundation-pilot-item-391",
+        "ap-statistics-foundation-pilot-item-392",
+        "ap-statistics-foundation-pilot-item-393",
+        "ap-statistics-foundation-pilot-item-394",
+        "ap-statistics-foundation-pilot-item-395",
+        "ap-statistics-foundation-pilot-item-396"
       ],
       "mixedPracticeItemIds": [
         "ap-statistics-foundation-pilot-item-001",
@@ -10491,9 +11396,15 @@
         "ap-statistics-foundation-pilot-item-009",
         "ap-statistics-foundation-pilot-item-010",
         "ap-statistics-foundation-pilot-item-011",
-        "ap-statistics-foundation-pilot-item-012"
+        "ap-statistics-foundation-pilot-item-012",
+        "ap-statistics-foundation-pilot-item-241",
+        "ap-statistics-foundation-pilot-item-246",
+        "ap-statistics-foundation-pilot-item-252",
+        "ap-statistics-foundation-pilot-item-257",
+        "ap-statistics-foundation-pilot-item-262",
+        "ap-statistics-foundation-pilot-item-268"
       ],
-      "purpose": "Consolidate \"Unit 1: Exploring One-Variable Data and Collecting Data\" (One-Variable Data and Collecting Data) across 3 lessons and 45 linked internal practice items, pairing chapter review with mixed retrieval.",
+      "purpose": "Consolidate \"Unit 1: Exploring One-Variable Data and Collecting Data\" (One-Variable Data and Collecting Data) across 3 lessons and 92 linked internal practice items, pairing chapter review with mixed retrieval.",
       "status": "internal-unit-review-route",
       "reviewStatus": "source-reviewed-editorial-pass",
       "releaseEligible": false
@@ -10554,7 +11465,54 @@
         "ap-statistics-foundation-pilot-item-210",
         "ap-statistics-foundation-pilot-item-211",
         "ap-statistics-foundation-pilot-item-212",
-        "ap-statistics-foundation-pilot-item-213"
+        "ap-statistics-foundation-pilot-item-213",
+        "ap-statistics-foundation-pilot-item-214",
+        "ap-statistics-foundation-pilot-item-215",
+        "ap-statistics-foundation-pilot-item-216",
+        "ap-statistics-foundation-pilot-item-269",
+        "ap-statistics-foundation-pilot-item-270",
+        "ap-statistics-foundation-pilot-item-271",
+        "ap-statistics-foundation-pilot-item-272",
+        "ap-statistics-foundation-pilot-item-273",
+        "ap-statistics-foundation-pilot-item-274",
+        "ap-statistics-foundation-pilot-item-275",
+        "ap-statistics-foundation-pilot-item-276",
+        "ap-statistics-foundation-pilot-item-277",
+        "ap-statistics-foundation-pilot-item-278",
+        "ap-statistics-foundation-pilot-item-279",
+        "ap-statistics-foundation-pilot-item-280",
+        "ap-statistics-foundation-pilot-item-281",
+        "ap-statistics-foundation-pilot-item-282",
+        "ap-statistics-foundation-pilot-item-283",
+        "ap-statistics-foundation-pilot-item-284",
+        "ap-statistics-foundation-pilot-item-285",
+        "ap-statistics-foundation-pilot-item-286",
+        "ap-statistics-foundation-pilot-item-287",
+        "ap-statistics-foundation-pilot-item-288",
+        "ap-statistics-foundation-pilot-item-289",
+        "ap-statistics-foundation-pilot-item-290",
+        "ap-statistics-foundation-pilot-item-291",
+        "ap-statistics-foundation-pilot-item-292",
+        "ap-statistics-foundation-pilot-item-293",
+        "ap-statistics-foundation-pilot-item-294",
+        "ap-statistics-foundation-pilot-item-295",
+        "ap-statistics-foundation-pilot-item-296",
+        "ap-statistics-foundation-pilot-item-397",
+        "ap-statistics-foundation-pilot-item-398",
+        "ap-statistics-foundation-pilot-item-399",
+        "ap-statistics-foundation-pilot-item-400",
+        "ap-statistics-foundation-pilot-item-401",
+        "ap-statistics-foundation-pilot-item-402",
+        "ap-statistics-foundation-pilot-item-403",
+        "ap-statistics-foundation-pilot-item-404",
+        "ap-statistics-foundation-pilot-item-405",
+        "ap-statistics-foundation-pilot-item-406",
+        "ap-statistics-foundation-pilot-item-407",
+        "ap-statistics-foundation-pilot-item-408",
+        "ap-statistics-foundation-pilot-item-409",
+        "ap-statistics-foundation-pilot-item-410",
+        "ap-statistics-foundation-pilot-item-411",
+        "ap-statistics-foundation-pilot-item-412"
       ],
       "mixedPracticeItemIds": [
         "ap-statistics-foundation-pilot-item-021",
@@ -10568,9 +11526,15 @@
         "ap-statistics-foundation-pilot-item-029",
         "ap-statistics-foundation-pilot-item-030",
         "ap-statistics-foundation-pilot-item-031",
-        "ap-statistics-foundation-pilot-item-032"
+        "ap-statistics-foundation-pilot-item-032",
+        "ap-statistics-foundation-pilot-item-269",
+        "ap-statistics-foundation-pilot-item-274",
+        "ap-statistics-foundation-pilot-item-280",
+        "ap-statistics-foundation-pilot-item-285",
+        "ap-statistics-foundation-pilot-item-290",
+        "ap-statistics-foundation-pilot-item-296"
       ],
-      "purpose": "Consolidate \"Unit 2: Probability, Random Variables, and Probability Distributions\" (Probability and Random Variables) across 3 lessons and 45 linked internal practice items, pairing chapter review with mixed retrieval.",
+      "purpose": "Consolidate \"Unit 2: Probability, Random Variables, and Probability Distributions\" (Probability and Random Variables) across 3 lessons and 92 linked internal practice items, pairing chapter review with mixed retrieval.",
       "status": "internal-unit-review-route",
       "reviewStatus": "source-reviewed-editorial-pass",
       "releaseEligible": false
@@ -10631,7 +11595,54 @@
         "ap-statistics-foundation-pilot-item-218",
         "ap-statistics-foundation-pilot-item-219",
         "ap-statistics-foundation-pilot-item-220",
-        "ap-statistics-foundation-pilot-item-221"
+        "ap-statistics-foundation-pilot-item-221",
+        "ap-statistics-foundation-pilot-item-222",
+        "ap-statistics-foundation-pilot-item-223",
+        "ap-statistics-foundation-pilot-item-224",
+        "ap-statistics-foundation-pilot-item-297",
+        "ap-statistics-foundation-pilot-item-298",
+        "ap-statistics-foundation-pilot-item-299",
+        "ap-statistics-foundation-pilot-item-300",
+        "ap-statistics-foundation-pilot-item-301",
+        "ap-statistics-foundation-pilot-item-302",
+        "ap-statistics-foundation-pilot-item-303",
+        "ap-statistics-foundation-pilot-item-304",
+        "ap-statistics-foundation-pilot-item-305",
+        "ap-statistics-foundation-pilot-item-306",
+        "ap-statistics-foundation-pilot-item-307",
+        "ap-statistics-foundation-pilot-item-308",
+        "ap-statistics-foundation-pilot-item-309",
+        "ap-statistics-foundation-pilot-item-310",
+        "ap-statistics-foundation-pilot-item-311",
+        "ap-statistics-foundation-pilot-item-312",
+        "ap-statistics-foundation-pilot-item-313",
+        "ap-statistics-foundation-pilot-item-314",
+        "ap-statistics-foundation-pilot-item-315",
+        "ap-statistics-foundation-pilot-item-316",
+        "ap-statistics-foundation-pilot-item-317",
+        "ap-statistics-foundation-pilot-item-318",
+        "ap-statistics-foundation-pilot-item-319",
+        "ap-statistics-foundation-pilot-item-320",
+        "ap-statistics-foundation-pilot-item-321",
+        "ap-statistics-foundation-pilot-item-322",
+        "ap-statistics-foundation-pilot-item-323",
+        "ap-statistics-foundation-pilot-item-324",
+        "ap-statistics-foundation-pilot-item-413",
+        "ap-statistics-foundation-pilot-item-414",
+        "ap-statistics-foundation-pilot-item-415",
+        "ap-statistics-foundation-pilot-item-416",
+        "ap-statistics-foundation-pilot-item-417",
+        "ap-statistics-foundation-pilot-item-418",
+        "ap-statistics-foundation-pilot-item-419",
+        "ap-statistics-foundation-pilot-item-420",
+        "ap-statistics-foundation-pilot-item-421",
+        "ap-statistics-foundation-pilot-item-422",
+        "ap-statistics-foundation-pilot-item-423",
+        "ap-statistics-foundation-pilot-item-424",
+        "ap-statistics-foundation-pilot-item-425",
+        "ap-statistics-foundation-pilot-item-426",
+        "ap-statistics-foundation-pilot-item-427",
+        "ap-statistics-foundation-pilot-item-428"
       ],
       "mixedPracticeItemIds": [
         "ap-statistics-foundation-pilot-item-041",
@@ -10645,9 +11656,15 @@
         "ap-statistics-foundation-pilot-item-049",
         "ap-statistics-foundation-pilot-item-050",
         "ap-statistics-foundation-pilot-item-051",
-        "ap-statistics-foundation-pilot-item-052"
+        "ap-statistics-foundation-pilot-item-052",
+        "ap-statistics-foundation-pilot-item-297",
+        "ap-statistics-foundation-pilot-item-302",
+        "ap-statistics-foundation-pilot-item-308",
+        "ap-statistics-foundation-pilot-item-313",
+        "ap-statistics-foundation-pilot-item-318",
+        "ap-statistics-foundation-pilot-item-324"
       ],
-      "purpose": "Consolidate \"Unit 3: Inference for Categorical Data: Proportions\" (Inference for Proportions) across 3 lessons and 45 linked internal practice items, pairing chapter review with mixed retrieval.",
+      "purpose": "Consolidate \"Unit 3: Inference for Categorical Data: Proportions\" (Inference for Proportions) across 3 lessons and 92 linked internal practice items, pairing chapter review with mixed retrieval.",
       "status": "internal-unit-review-route",
       "reviewStatus": "source-reviewed-editorial-pass",
       "releaseEligible": false
@@ -10708,7 +11725,54 @@
         "ap-statistics-foundation-pilot-item-226",
         "ap-statistics-foundation-pilot-item-227",
         "ap-statistics-foundation-pilot-item-228",
-        "ap-statistics-foundation-pilot-item-229"
+        "ap-statistics-foundation-pilot-item-229",
+        "ap-statistics-foundation-pilot-item-230",
+        "ap-statistics-foundation-pilot-item-231",
+        "ap-statistics-foundation-pilot-item-232",
+        "ap-statistics-foundation-pilot-item-325",
+        "ap-statistics-foundation-pilot-item-326",
+        "ap-statistics-foundation-pilot-item-327",
+        "ap-statistics-foundation-pilot-item-328",
+        "ap-statistics-foundation-pilot-item-329",
+        "ap-statistics-foundation-pilot-item-330",
+        "ap-statistics-foundation-pilot-item-331",
+        "ap-statistics-foundation-pilot-item-332",
+        "ap-statistics-foundation-pilot-item-333",
+        "ap-statistics-foundation-pilot-item-334",
+        "ap-statistics-foundation-pilot-item-335",
+        "ap-statistics-foundation-pilot-item-336",
+        "ap-statistics-foundation-pilot-item-337",
+        "ap-statistics-foundation-pilot-item-338",
+        "ap-statistics-foundation-pilot-item-339",
+        "ap-statistics-foundation-pilot-item-340",
+        "ap-statistics-foundation-pilot-item-341",
+        "ap-statistics-foundation-pilot-item-342",
+        "ap-statistics-foundation-pilot-item-343",
+        "ap-statistics-foundation-pilot-item-344",
+        "ap-statistics-foundation-pilot-item-345",
+        "ap-statistics-foundation-pilot-item-346",
+        "ap-statistics-foundation-pilot-item-347",
+        "ap-statistics-foundation-pilot-item-348",
+        "ap-statistics-foundation-pilot-item-349",
+        "ap-statistics-foundation-pilot-item-350",
+        "ap-statistics-foundation-pilot-item-351",
+        "ap-statistics-foundation-pilot-item-352",
+        "ap-statistics-foundation-pilot-item-429",
+        "ap-statistics-foundation-pilot-item-430",
+        "ap-statistics-foundation-pilot-item-431",
+        "ap-statistics-foundation-pilot-item-432",
+        "ap-statistics-foundation-pilot-item-433",
+        "ap-statistics-foundation-pilot-item-434",
+        "ap-statistics-foundation-pilot-item-435",
+        "ap-statistics-foundation-pilot-item-436",
+        "ap-statistics-foundation-pilot-item-437",
+        "ap-statistics-foundation-pilot-item-438",
+        "ap-statistics-foundation-pilot-item-439",
+        "ap-statistics-foundation-pilot-item-440",
+        "ap-statistics-foundation-pilot-item-441",
+        "ap-statistics-foundation-pilot-item-442",
+        "ap-statistics-foundation-pilot-item-443",
+        "ap-statistics-foundation-pilot-item-444"
       ],
       "mixedPracticeItemIds": [
         "ap-statistics-foundation-pilot-item-061",
@@ -10722,9 +11786,15 @@
         "ap-statistics-foundation-pilot-item-069",
         "ap-statistics-foundation-pilot-item-070",
         "ap-statistics-foundation-pilot-item-071",
-        "ap-statistics-foundation-pilot-item-072"
+        "ap-statistics-foundation-pilot-item-072",
+        "ap-statistics-foundation-pilot-item-325",
+        "ap-statistics-foundation-pilot-item-330",
+        "ap-statistics-foundation-pilot-item-336",
+        "ap-statistics-foundation-pilot-item-341",
+        "ap-statistics-foundation-pilot-item-346",
+        "ap-statistics-foundation-pilot-item-352"
       ],
-      "purpose": "Consolidate \"Unit 4: Inference for Quantitative Data: Means\" (Inference for Means) across 3 lessons and 45 linked internal practice items, pairing chapter review with mixed retrieval.",
+      "purpose": "Consolidate \"Unit 4: Inference for Quantitative Data: Means\" (Inference for Means) across 3 lessons and 92 linked internal practice items, pairing chapter review with mixed retrieval.",
       "status": "internal-unit-review-route",
       "reviewStatus": "source-reviewed-editorial-pass",
       "releaseEligible": false
@@ -10785,7 +11855,54 @@
         "ap-statistics-foundation-pilot-item-234",
         "ap-statistics-foundation-pilot-item-235",
         "ap-statistics-foundation-pilot-item-236",
-        "ap-statistics-foundation-pilot-item-237"
+        "ap-statistics-foundation-pilot-item-237",
+        "ap-statistics-foundation-pilot-item-238",
+        "ap-statistics-foundation-pilot-item-239",
+        "ap-statistics-foundation-pilot-item-240",
+        "ap-statistics-foundation-pilot-item-353",
+        "ap-statistics-foundation-pilot-item-354",
+        "ap-statistics-foundation-pilot-item-355",
+        "ap-statistics-foundation-pilot-item-356",
+        "ap-statistics-foundation-pilot-item-357",
+        "ap-statistics-foundation-pilot-item-358",
+        "ap-statistics-foundation-pilot-item-359",
+        "ap-statistics-foundation-pilot-item-360",
+        "ap-statistics-foundation-pilot-item-361",
+        "ap-statistics-foundation-pilot-item-362",
+        "ap-statistics-foundation-pilot-item-363",
+        "ap-statistics-foundation-pilot-item-364",
+        "ap-statistics-foundation-pilot-item-365",
+        "ap-statistics-foundation-pilot-item-366",
+        "ap-statistics-foundation-pilot-item-367",
+        "ap-statistics-foundation-pilot-item-368",
+        "ap-statistics-foundation-pilot-item-369",
+        "ap-statistics-foundation-pilot-item-370",
+        "ap-statistics-foundation-pilot-item-371",
+        "ap-statistics-foundation-pilot-item-372",
+        "ap-statistics-foundation-pilot-item-373",
+        "ap-statistics-foundation-pilot-item-374",
+        "ap-statistics-foundation-pilot-item-375",
+        "ap-statistics-foundation-pilot-item-376",
+        "ap-statistics-foundation-pilot-item-377",
+        "ap-statistics-foundation-pilot-item-378",
+        "ap-statistics-foundation-pilot-item-379",
+        "ap-statistics-foundation-pilot-item-380",
+        "ap-statistics-foundation-pilot-item-445",
+        "ap-statistics-foundation-pilot-item-446",
+        "ap-statistics-foundation-pilot-item-447",
+        "ap-statistics-foundation-pilot-item-448",
+        "ap-statistics-foundation-pilot-item-449",
+        "ap-statistics-foundation-pilot-item-450",
+        "ap-statistics-foundation-pilot-item-451",
+        "ap-statistics-foundation-pilot-item-452",
+        "ap-statistics-foundation-pilot-item-453",
+        "ap-statistics-foundation-pilot-item-454",
+        "ap-statistics-foundation-pilot-item-455",
+        "ap-statistics-foundation-pilot-item-456",
+        "ap-statistics-foundation-pilot-item-457",
+        "ap-statistics-foundation-pilot-item-458",
+        "ap-statistics-foundation-pilot-item-459",
+        "ap-statistics-foundation-pilot-item-460"
       ],
       "mixedPracticeItemIds": [
         "ap-statistics-foundation-pilot-item-081",
@@ -10799,9 +11916,15 @@
         "ap-statistics-foundation-pilot-item-089",
         "ap-statistics-foundation-pilot-item-090",
         "ap-statistics-foundation-pilot-item-091",
-        "ap-statistics-foundation-pilot-item-092"
+        "ap-statistics-foundation-pilot-item-092",
+        "ap-statistics-foundation-pilot-item-353",
+        "ap-statistics-foundation-pilot-item-358",
+        "ap-statistics-foundation-pilot-item-364",
+        "ap-statistics-foundation-pilot-item-369",
+        "ap-statistics-foundation-pilot-item-374",
+        "ap-statistics-foundation-pilot-item-380"
       ],
-      "purpose": "Consolidate \"Unit 5: Regression Analysis\" (Regression Analysis) across 3 lessons and 45 linked internal practice items, pairing chapter review with mixed retrieval.",
+      "purpose": "Consolidate \"Unit 5: Regression Analysis\" (Regression Analysis) across 3 lessons and 92 linked internal practice items, pairing chapter review with mixed retrieval.",
       "status": "internal-unit-review-route",
       "reviewStatus": "source-reviewed-editorial-pass",
       "releaseEligible": false

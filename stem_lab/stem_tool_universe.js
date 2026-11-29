@@ -3065,7 +3065,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
           type: 'button',
           'aria-label': __alloT('stem.universe.a11y_dismiss_tutorial_and_start_exploring', 'Dismiss tutorial and start exploring'),
           onClick: function() { dismissHandlerRef.current(); },
-          className: 'mt-4 min-h-11 w-full rounded-xl bg-gradient-to-r from-violet-700 to-indigo-700 px-4 py-2 text-sm font-bold text-white shadow-lg transition-colors hover:from-violet-700 hover:to-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2'
+          className: 'mt-4 min-h-11 w-full rounded-xl bg-gradient-to-r from-violet-700 to-indigo-700 px-4 py-2 text-sm font-bold text-white shadow-lg transition-colors motion-reduce:transition-none hover:from-violet-700 hover:to-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2'
         }, '\uD83C\uDF20 Start Exploring!')
       )
     );
@@ -9022,7 +9022,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       if (opening && cfg.touch) uniTouch(cfg.touch);
                       playBeep();
                     },
-                    className: "w-full text-left rounded-lg px-2.5 py-2 border transition-colors",
+                    className: "w-full text-left rounded-lg px-2.5 py-2 border transition-colors motion-reduce:transition-none",
                     style: on
                       ? { background: cfg.accent + '1f', borderColor: cfg.accent, boxShadow: '0 0 14px -6px ' + cfg.accent }
                       : { background: dk ? 'rgba(148,163,184,0.07)' : 'rgba(255,255,255,0.9)', borderColor: dk ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.2)' }
@@ -9306,7 +9306,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
               React.createElement("div", { className: "uni-brand-row relative flex flex-wrap items-center gap-3" },
 
-                React.createElement("button", { type: "button", onClick: function () { if (window._universeCleanupAll) window._universeCleanupAll(); setStemLabTool(null); }, className: "uni-back-button transition-colors p-1.5 rounded-lg", style: { background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(226,232,240,0.16)' }, 'aria-label': __alloT('stem.universe.a11y_back_to_tools', 'Back to tools') }, universeIcon("back",20)),
+                React.createElement("button", { type: "button", onClick: function () { if (window._universeCleanupAll) window._universeCleanupAll(); setStemLabTool(null); }, className: "uni-back-button transition-colors motion-reduce:transition-none p-1.5 rounded-lg", style: { background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(226,232,240,0.16)' }, 'aria-label': __alloT('stem.universe.a11y_back_to_tools', 'Back to tools') }, universeIcon("back",20)),
 
                 h("div",{className:"uni-brand-mark","aria-hidden":"true"},
                   h("svg",{width:32,height:32,viewBox:"0 0 44 44","aria-hidden":"true"},
@@ -9452,7 +9452,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
                 React.createElement("button", { type: "button", "aria-label": isPlaying ? __alloT('stem.universe.a11y_pause_cosmic_timeline_playback', 'Pause cosmic timeline playback') : __alloT('stem.universe.a11y_play_cosmic_timeline_playback', 'Play cosmic timeline playback'), "aria-pressed": isPlaying ? "true" : "false",
 
-                  onClick: togglePlayback, className: "min-h-11 px-3 py-2 rounded-lg text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 " + (isPlaying ? "bg-red-700 text-white" : "transition-colors bg-violet-600 text-white hover:bg-violet-700") + " transition-all"
+                  onClick: togglePlayback, className: "min-h-11 px-3 py-2 rounded-lg text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 " + (isPlaying ? "bg-red-700 text-white" : "transition-colors motion-reduce:transition-none bg-violet-600 text-white hover:bg-violet-700") + " transition-all motion-reduce:transition-none"
 
                 }, isPlaying ? "⏸ Pause" : "▶ Play"),
 
@@ -9636,7 +9636,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     onClick: function () { var isNewEpoch = visitedEpochIds.indexOf(ep.id) === -1; visitTime(ep.t); if (isNewEpoch && typeof awardStemXP === 'function') awardStemXP('universe_explore', 5, 'Visited epoch: ' + ep.name); },
                     'aria-pressed': isCurrent,
 
-                    className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all hover:scale-105 " + (isCurrent ? "shadow-sm" : "bg-white text-slate-600 border border-slate-400 hover:border-violet-600"),
+                    className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none hover:scale-105 " + (isCurrent ? "shadow-sm" : "bg-white text-slate-600 border border-slate-400 hover:border-violet-600"),
 
                     style: isCurrent ? { backgroundColor: ep.border, color: readableTextOn(ep.border) } : {}
 
@@ -10069,7 +10069,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                         React.createElement("span", { className: "text-[0.625rem] font-black text-emerald-200" }, evidenceThreadsMastered.length + "/" + COSMIC_EVIDENCE_THREADS.length)
                       ),
                       React.createElement("div", { className: "h-1.5 rounded-full bg-slate-800 overflow-hidden" },
-                        React.createElement("div", { className: "h-full rounded-full bg-emerald-300 transition-all", style: { width: Math.min(100, (evidenceThreadsMastered.length / COSMIC_EVIDENCE_THREADS.length) * 100) + '%' } })
+                        React.createElement("div", { className: "h-full rounded-full bg-emerald-300 transition-all motion-reduce:transition-none", style: { width: Math.min(100, (evidenceThreadsMastered.length / COSMIC_EVIDENCE_THREADS.length) * 100) + '%' } })
                       )
                     )
                   ),
@@ -10134,7 +10134,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     href: engine.link,
                     target: "_blank",
                     rel: "noreferrer",
-                    className: "block rounded-lg border p-2.5 transition-all hover:-translate-y-0.5 hover:bg-slate-900",
+                    className: "block rounded-lg border p-2.5 transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:bg-slate-900",
                     style: { borderColor: 'rgba(148,163,184,0.2)', background: 'rgba(15,23,42,0.78)' }
                   },
                     React.createElement("div", { className: "flex items-center gap-2 mb-1" },
@@ -10163,7 +10163,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "ml-auto text-[0.6875rem] font-bold " + (isDark ? 'text-slate-300' : 'text-slate-600') }, completedChallenges.length + " of " + CHALLENGES.length + " challenges earned")
               ),
               React.createElement("div", { className: "w-full rounded-full h-2.5 overflow-hidden", style: { background: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(139,92,246,0.15)' } },
-                React.createElement("div", { className: "h-2.5 rounded-full transition-all", style: { width: Math.max(1, Math.min(100, (completedChallenges.length / CHALLENGES.length) * 100)) + '%', background: 'linear-gradient(90deg, #8b5cf6, #6366f1 55%, #38bdf8)', boxShadow: '0 0 14px -2px rgba(139,92,246,0.85)' } })
+                React.createElement("div", { className: "h-2.5 rounded-full transition-all motion-reduce:transition-none", style: { width: Math.max(1, Math.min(100, (completedChallenges.length / CHALLENGES.length) * 100)) + '%', background: 'linear-gradient(90deg, #8b5cf6, #6366f1 55%, #38bdf8)', boxShadow: '0 0 14px -2px rgba(139,92,246,0.85)' } })
               ),
               React.createElement("div", { role: "list", "aria-label": __alloT('stem.universe.a11y_cosmic_research_challenges', 'Cosmic research challenges'), className: "flex flex-wrap gap-1.5 mt-2.5" },
                 CHALLENGES.map(function(ch) {
@@ -10173,7 +10173,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     role: "listitem",
                     "aria-label": __alloFill(__alloT('stem.universe.a11y_worth_research_points', '{name}, {desc}, worth {rp} research points. {value1}'), { name: ch.name, desc: ch.desc, rp: ch.rp, value1: done ? __alloT('stem.universe.a11y_earned', 'Earned.') : __alloT('stem.universe.a11y_not_yet_earned', 'Not yet earned.') }),
                     title: __alloFill(__alloT('stem.universe.a11y_rp', '{name}: {desc} ({rp} RP)'), { name: ch.name, desc: ch.desc, rp: ch.rp }),
-                    className: "flex items-center justify-center rounded-lg cursor-default transition-all",
+                    className: "flex items-center justify-center rounded-lg cursor-default transition-all motion-reduce:transition-none",
                     style: done
                       ? { width: '30px', height: '30px', fontSize: '16px', background: 'rgba(139,92,246,0.14)', border: '1px solid rgba(139,92,246,0.55)', boxShadow: '0 0 12px -4px rgba(139,92,246,0.9)' }
                       : { width: '30px', height: '30px', fontSize: '16px', background: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(100,116,139,0.06)', border: '1px dashed ' + (isDark ? 'rgba(148,163,184,0.28)' : 'rgba(100,116,139,0.28)'), filter: 'grayscale(1)', opacity: 0.42 }
@@ -10204,7 +10204,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
                       if (typeof announceToSR === 'function') announceToSR('Opened ' + uniVisible.length + ' topics.');
                     },
-                    className: "min-h-11 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                    className: "min-h-11 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                     style: { background: 'rgba(99,102,241,0.12)', color: isDark ? '#c7d2fe' : '#4338ca', border: '1px solid rgba(99,102,241,0.35)' }
                   }, "Open these " + uniVisible.length),
 
@@ -10217,7 +10217,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       updMulti(patch);
                       if (typeof announceToSR === 'function') announceToSR(__alloT('stem.universe.sr_all_topics_collapsed', 'All topics collapsed.'));
                     },
-                    className: "min-h-11 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                    className: "min-h-11 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                     style: { background: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(100,116,139,0.1)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') }
                   }, "Collapse all")
                 )
@@ -10239,7 +10239,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                   type: "button",
                   "aria-label": __alloT('stem.universe.a11y_clear_the_topic_search_and_group_filter', 'Clear the topic search and group filter'),
                   onClick: function () { updMulti({ uniQuery: '', uniGroup: 'all' }); },
-                  className: "min-h-11 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                  className: "min-h-11 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                   style: { background: 'rgba(244,63,94,0.12)', color: isDark ? '#fda4af' : '#be123c', border: '1px solid rgba(244,63,94,0.35)' }
                 }, "Clear")
               ),
@@ -10253,7 +10253,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     type: "button",
                     'aria-pressed': on ? 'true' : 'false',
                     onClick: function () { upd('uniGroup', on ? 'all' : g.id); },
-                    className: "px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                    className: "px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                     style: on
                       ? { background: '#4f46e5', color: '#ffffff', border: '1px solid #4f46e5' }
                       : { background: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(255,255,255,0.9)', color: isDark ? '#cbd5e1' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.26)' : 'rgba(100,116,139,0.26)') }
@@ -10274,7 +10274,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                         "aria-expanded": open,
                         "aria-label": (open ? __alloFill(__alloT('stem.universe.a11y_go_to_open_topic', 'Go to open topic: {label}'), { label: s.label }) : __alloFill(__alloT('stem.universe.a11y_open_topic', 'Open topic: {label}'), { label: s.label })),
                         onClick: function () { uniGoTo(s); },
-                        className: "uni-topic-card px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                        className: "uni-topic-card px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                         style: open
                           ? { background: 'rgba(79,70,229,0.16)', color: isDark ? '#c7d2fe' : '#3730a3', border: '1px solid rgba(79,70,229,0.5)' }
                           : { background: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(248,250,252,0.95)', color: isDark ? '#cbd5e1' : '#475569', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.22)') }
@@ -10289,7 +10289,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-amber-300' : 'text-amber-700') }, "\u2B50 Star Lifecycle \u2014 Birth to Death"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_star_lifecycle_section', 'Toggle star lifecycle section'),
                   onClick: function() { upd('showStarLife', !d.showStarLife);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-amber-500 hover:text-amber-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-amber-500 hover:text-amber-700"
                 }, d.showStarLife ? 'Hide' : 'Explore \u2192')
               ),
               d.showStarLife && React.createElement("div", { className: "space-y-2" },
@@ -10298,7 +10298,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 STAR_STAGES.map(function(stage, si) {
                   var isActive = d.starStage === si;
                   return React.createElement("div", { key: si,
-                    className: "rounded-lg border transition-all " + (isActive
+                    className: "rounded-lg border transition-all motion-reduce:transition-none " + (isActive
                       ? (isDark ? 'bg-slate-700 border-amber-500' : 'bg-white border-amber-400 shadow-md')
                       : (isDark ? 'bg-slate-700/50 border-slate-600 hover:border-slate-500' : 'bg-white/50 border-amber-100 hover:border-amber-300'))
                   },
@@ -10317,7 +10317,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       ),
                       React.createElement("button", { type: "button", "aria-label": __alloFill(__alloT('stem.universe.a11y_listen_to_stage_description', 'Listen to {name} stage description'), { name: stage.name }),
                         onClick: function() { speakText(stage.name + '. ' + stage.desc); },
-                        className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-amber-300' : 'text-amber-800') + " mt-1"
+                        className: "transition-colors motion-reduce:transition-none text-[0.6875rem] " + (isDark ? 'text-amber-300' : 'text-amber-800') + " mt-1"
                       }, "🔊 Listen")
                     )
                   );
@@ -10332,7 +10332,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-blue-300' : 'text-blue-700') }, "\uD83D\uDCCA Hertzsprung-Russell Diagram"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_hertzsprung_russell_diagram', 'Toggle Hertzsprung-Russell diagram'),
                   onClick: function() { upd('showHR', !d.showHR);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-blue-500 hover:text-blue-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-blue-500 hover:text-blue-700"
                 }, d.showHR ? 'Hide' : 'View \u2192')
               ),
               d.showHR && React.createElement("div", null,
@@ -10374,7 +10374,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-emerald-300' : 'text-emerald-700') }, "\uD83D\uDCCF Cosmic Distance Ladder"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_cosmic_distance_ladder_section', 'Toggle cosmic distance ladder section'),
                   onClick: function() { upd('showDistance', !d.showDistance);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-emerald-500 hover:text-emerald-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-emerald-500 hover:text-emerald-700"
                 }, d.showDistance ? 'Hide' : 'Explore \u2192')
               ),
               d.showDistance && renderDistanceLab(),
@@ -10410,7 +10410,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-purple-300' : 'text-purple-700') }, "\uD83D\uDD73 Dark Energy & Dark Matter"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_dark_energy_and_dark_matter_section', 'Toggle dark energy and dark matter section'),
                   onClick: function() { upd('showDark', !d.showDark);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-purple-500 hover:text-purple-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-purple-500 hover:text-purple-700"
                 }, d.showDark ? 'Hide' : 'Learn \u2192')
               ),
               d.showDark && React.createElement("div", { className: "space-y-2" },
@@ -10457,7 +10457,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-yellow-300' : 'text-yellow-700') }, "\uD83E\uDD14 What If? \u2014 Cosmic Thought Experiments"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_cosmic_thought_experiments_section', 'Toggle cosmic thought experiments section'),
                   onClick: function() { upd('showWhatIf', !d.showWhatIf);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-yellow-500 hover:text-yellow-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-yellow-500 hover:text-yellow-700"
                 }, d.showWhatIf ? 'Hide' : 'Think \u2192')
               ),
               d.showWhatIf && React.createElement("div", { className: "space-y-2" },
@@ -10476,7 +10476,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     shown && React.createElement("div", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-300' : 'text-slate-600') }, wi.a),
                     shown && React.createElement("button", { type: "button", "aria-label": __alloFill(__alloT('stem.universe.a11y_listen_to_thought_experiment', 'Listen to thought experiment: {q}'), { q: wi.q }),
                       onClick: function() { speakText(wi.q + ' ' + wi.a); },
-                      className: "transition-colors mt-1 text-[0.6875rem] " + (isDark ? 'text-yellow-300' : 'text-yellow-800')
+                      className: "transition-colors motion-reduce:transition-none mt-1 text-[0.6875rem] " + (isDark ? 'text-yellow-300' : 'text-yellow-800')
                     }, "🔊 Listen")
                   );
                 })
@@ -10498,7 +10498,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_ask_cosmos_tutor', 'Ask Cosmos Tutor'),
                   onClick: function() { askCosmosTutor(d.aiQuestion); },
                   disabled: d.aiLoading,
-                  className: "px-3 py-1.5 rounded-lg text-xs font-bold text-white " + (d.aiLoading ? 'bg-gray-400' : 'transition-colors bg-violet-600 hover:bg-violet-700')
+                  className: "px-3 py-1.5 rounded-lg text-xs font-bold text-white " + (d.aiLoading ? 'bg-gray-400' : 'transition-colors motion-reduce:transition-none bg-violet-600 hover:bg-violet-700')
                 }, d.aiLoading ? "\u23F3" : "Ask")
               ),
               React.createElement("div", { className: "flex flex-wrap gap-1 mb-2" },
@@ -10508,14 +10508,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                   'What is the CMB?',
                   'Will the universe end?'
                 ].map(function(q, qi) {
-                  return React.createElement("button", { type: "button", "aria-label": __alloFill(__alloT('stem.universe.a11y_ask_cosmos_tutor_2', 'Ask cosmos tutor: {q}'), { q: q }), key: qi, onClick: function() { askCosmosTutor(q); }, className: "text-[0.6875rem] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 hover:bg-violet-200 transition-colors" }, q);
+                  return React.createElement("button", { type: "button", "aria-label": __alloFill(__alloT('stem.universe.a11y_ask_cosmos_tutor_2', 'Ask cosmos tutor: {q}'), { q: q }), key: qi, onClick: function() { askCosmosTutor(q); }, className: "text-[0.6875rem] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 hover:bg-violet-200 transition-colors motion-reduce:transition-none" }, q);
                 })
               ),
               _uniAiAnswer && React.createElement("div", { className: "bg-white rounded-lg p-2 text-xs text-slate-700 border border-violet-100 relative" },
                 React.createElement("div", null, _uniAiAnswer),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_read_ai_cosmos_tutor_answer_aloud', 'Read AI cosmos tutor answer aloud'),
                   onClick: function() { speakText(_uniAiAnswer); },
-                  className: "transition-colors absolute top-1 right-1 text-violet-400 hover:text-violet-600",
+                  className: "transition-colors motion-reduce:transition-none absolute top-1 right-1 text-violet-400 hover:text-violet-600",
                   title: t('stem.universe.read_aloud','Read aloud')
                 }, "\uD83D\uDD0A")
               )
@@ -10528,7 +10528,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-orange-300' : 'text-orange-700') }, "\u2697 Origin of the Elements"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_element_origins_section', 'Toggle element origins section'),
                   onClick: function() { upd('showElements', !d.showElements); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-orange-500 hover:text-orange-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-orange-500 hover:text-orange-700"
                 }, d.showElements ? 'Hide' : 'Explore \u2192')
               ),
               d.showElements && renderElementSort(),
@@ -10563,7 +10563,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-sky-300' : 'text-sky-700') }, "\uD83C\uDF0C Cosmic Structure Hierarchy"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_cosmic_structures_section', 'Toggle cosmic structures section'),
                   onClick: function() { upd('showStructures', !d.showStructures); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-sky-500 hover:text-sky-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-sky-500 hover:text-sky-700"
                 }, d.showStructures ? 'Hide' : 'View \u2192')
               ),
               d.showStructures && renderZoomOut(),
@@ -10599,7 +10599,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-teal-300' : 'text-teal-700') }, "\uD83D\uDD2D Telescopes & Observatories"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_telescopes_and_observatories_section', 'Toggle telescopes and observatories section'),
                   onClick: function() { upd('showTelescopes', !d.showTelescopes); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-teal-500 hover:text-teal-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-teal-500 hover:text-teal-700"
                 }, d.showTelescopes ? 'Hide' : 'View \u2192')
               ),
               d.showTelescopes && renderTelescopeLab(),
@@ -10634,7 +10634,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-pink-300' : 'text-pink-700') }, "\uD83E\uDDE0 Cosmic Quiz"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_cosmic_quiz_section', 'Toggle cosmic quiz section'),
                   onClick: function() { upd('showQuiz', !d.showQuiz); if (!d.quizIdx && d.quizIdx !== 0) updMulti({ quizIdx: 0, quizScore: 0, quizAnswered: false }); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-pink-500 hover:text-pink-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-pink-500 hover:text-pink-700"
                 }, d.showQuiz ? 'Hide' : 'Quiz Me! \u2192')
               ),
               d.showQuiz && (function() {
@@ -10656,7 +10656,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     ),
                     React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_try_the_cosmic_quiz_again_with_a_new_set_of_que', 'Try the cosmic quiz again with a new set of questions'),
                       onClick: function() { updMulti({ quizIdx: 0, quizScore: 0, quizAnswered: false, quizSelected: null, quizSeed: seed + 1, quizResponses: {}, quizReviewDeck: null, quizReviewTarget: null, quizReviewQuestion: null }); },
-                      className: "transition-colors mt-2 px-3 py-2 min-h-11 text-[0.6875rem] font-bold text-white bg-pink-700 rounded-lg hover:bg-pink-600"
+                      className: "transition-colors motion-reduce:transition-none mt-2 px-3 py-2 min-h-11 text-[0.6875rem] font-bold text-white bg-pink-700 rounded-lg hover:bg-pink-600"
                     }, "\uD83D\uDD04 New questions")
                   );
                 }
@@ -10682,7 +10682,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       var opt = cq.options[origIdx];
                       var isCorrect = pos === view.correctPos;
                       var wasSelected = selected === pos;
-                      var btnClass = "text-[0.6875rem] min-h-11 py-2 px-2.5 rounded-lg border font-medium text-left transition-all ";
+                      var btnClass = "text-[0.6875rem] min-h-11 py-2 px-2.5 rounded-lg border font-medium text-left transition-all motion-reduce:transition-none ";
                       if (answered) {
                         if (isCorrect) btnClass += (isDark ? 'bg-green-900 border-green-500 text-green-200' : 'bg-green-100 border-green-500 text-green-800');
                         else if (wasSelected) btnClass += (isDark ? 'bg-red-900 border-red-500 text-red-200' : 'bg-red-100 border-red-500 text-red-800');
@@ -10728,7 +10728,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                         updMulti(patch);
 
                       },
-                      className: "transition-colors mt-2 px-3 py-2 min-h-11 text-[0.6875rem] font-bold text-white bg-pink-700 rounded-lg hover:bg-pink-600"
+                      className: "transition-colors motion-reduce:transition-none mt-2 px-3 py-2 min-h-11 text-[0.6875rem] font-bold text-white bg-pink-700 rounded-lg hover:bg-pink-600"
                     }, qi + 1 >= deck.length ? "See results \u2192" : "Next question \u2192")
                   )
                 );
@@ -10742,7 +10742,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, "\uD83D\uDD22 Numbers of the Universe"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_numbers_of_the_universe_section', 'Toggle numbers of the universe section'),
                   onClick: function() { upd('showNumbers', !d.showNumbers); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-indigo-500 hover:text-indigo-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-indigo-500 hover:text-indigo-700"
                 }, d.showNumbers ? 'Hide' : 'View \u2192')
               ),
               d.showNumbers && renderEstimateGame(),
@@ -10777,7 +10777,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, "\uD83D\uDCC5 Cosmic Calendar (Carl Sagan)"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_cosmic_calendar_section', 'Toggle cosmic calendar section'),
                   onClick: function() { upd('showCalendar', !d.showCalendar); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-indigo-500 hover:text-indigo-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-indigo-500 hover:text-indigo-700"
                 }, d.showCalendar ? 'Hide' : 'View \u2192')
               ),
               d.showCalendar && renderCalendarGuess(),
@@ -10813,7 +10813,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-violet-300' : 'text-violet-700') }, "\uD83C\uDF0C Types of Galaxies"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_galaxy_types_section', 'Toggle galaxy types section'),
                   onClick: function() { upd('showGalaxyTypes', !d.showGalaxyTypes); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-violet-500 hover:text-violet-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-violet-500 hover:text-violet-700"
                 }, d.showGalaxyTypes ? 'Hide' : 'View \u2192')
               ),
               d.showGalaxyTypes && renderGalaxySort(),
@@ -10850,7 +10850,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold text-orange-400" }, "\uD83D\uDD73 Black Hole Anatomy"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_black_hole_anatomy_section', 'Toggle black hole anatomy section'),
                   onClick: function() { upd('showBlackHole', !d.showBlackHole); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-orange-400 hover:text-orange-300"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-orange-400 hover:text-orange-300"
                 }, d.showBlackHole ? 'Hide' : 'Explore \u2192')
               ),
               d.showBlackHole && renderHorizonLab(),
@@ -10886,7 +10886,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-green-300' : 'text-green-700') }, "\uD83D\uDC7D Drake Equation \u2014 Are We Alone?"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_drake_equation_section', 'Toggle Drake equation section'),
                   onClick: function() { upd('showDrake', !d.showDrake); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-green-500 hover:text-green-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-green-500 hover:text-green-700"
                 }, d.showDrake ? 'Hide' : 'Calculate \u2192')
               ),
               d.showDrake && React.createElement("div", null,
@@ -10935,7 +10935,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("button", { "aria-label": __alloT('stem.universe.a11y_toggle_hubble_inquiry_section', 'Toggle Hubble inquiry section'), type: "button",
                   onClick: function() { upd('showHubbleInquiry', !d.showHubbleInquiry); },
                   'aria-expanded': d.showHubbleInquiry ? 'true' : 'false',
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-indigo-500 hover:text-indigo-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-indigo-500 hover:text-indigo-700"
                 }, d.showHubbleInquiry ? 'Hide' : 'Explore \u2192')
               ),
               d.showHubbleInquiry && (function() {
@@ -11074,7 +11074,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-red-300' : 'text-red-700') }, "\uD83D\uDCA5 Types of Supernovae"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_supernovae_types_section', 'Toggle supernovae types section'),
                   onClick: function() { upd('showSupernovae', !d.showSupernovae); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-red-500 hover:text-red-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-red-500 hover:text-red-700"
                 }, d.showSupernovae ? 'Hide' : 'Learn \u2192')
               ),
               d.showSupernovae && renderSupernovaHunt(),
@@ -11110,7 +11110,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-cyan-300' : 'text-cyan-700') }, "\uD83D\uDD2D Famous Astronomers"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_famous_astronomers_timeline', 'Toggle famous astronomers timeline'),
                   onClick: function() { upd('showAstronomers', !d.showAstronomers); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-cyan-500 hover:text-cyan-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-cyan-500 hover:text-cyan-700"
                 }, d.showAstronomers ? 'Hide' : 'View \u2192')
               ),
               d.showAstronomers && renderHistoryTimeline(ASTRONOMERS, 'astPick', '#06b6d4', 1500, 2030, true),
@@ -11143,7 +11143,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-fuchsia-300' : 'text-fuchsia-700') }, "\uD83C\uDF20 The Observable Universe"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_observable_universe_section', 'Toggle observable universe section'),
                   onClick: function() { upd('showObservable', !d.showObservable); },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-fuchsia-500 hover:text-fuchsia-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-fuchsia-500 hover:text-fuchsia-700"
                 }, d.showObservable ? 'Hide' : 'Learn \u2192')
               ),
               d.showObservable && React.createElement("div", { className: "space-y-2" },
@@ -11203,7 +11203,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-emerald-300' : 'text-emerald-700') }, "\uD83C\uDF0D Exoplanet Types"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_exoplanet_types_section', 'Toggle exoplanet types section'),
                   onClick: function() { upd('showExoplanets', !d.showExoplanets);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-emerald-500 hover:text-emerald-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-emerald-500 hover:text-emerald-700"
                 }, d.showExoplanets ? 'Hide' : 'Explore \u2192')
               ),
               d.showExoplanets && React.createElement("div", null,
@@ -11239,7 +11239,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       React.createElement("div", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-600') }, ep2.desc),
                       React.createElement("button", { type: "button", "aria-label": __alloFill(__alloT('stem.universe.a11y_listen_to_description', 'Listen to {name} description'), { name: ep2.name }),
                         onClick: function(e) { uniTouch('exoplanets'); e.stopPropagation(); speakText(ep2.name + '. ' + ep2.desc); },
-                        className: "transition-colors mt-1 text-[0.6875rem] " + (isDark ? 'text-emerald-300 hover:text-emerald-200' : 'text-emerald-700 hover:text-emerald-800')
+                        className: "transition-colors motion-reduce:transition-none mt-1 text-[0.6875rem] " + (isDark ? 'text-emerald-300 hover:text-emerald-200' : 'text-emerald-700 hover:text-emerald-800')
                       }, "\uD83D\uDD0A Listen")
                     );
                   })
@@ -11254,7 +11254,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-blue-300' : 'text-blue-700') }, "\uD83D\uDE80 Space Missions Timeline"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_space_missions_timeline_section', 'Toggle space missions timeline section'),
                   onClick: function() { upd('showMissions', !d.showMissions);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-blue-500 hover:text-blue-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-blue-500 hover:text-blue-700"
                 }, d.showMissions ? 'Hide' : 'Explore \u2192')
               ),
               d.showMissions && renderHistoryTimeline(SPACE_MISSIONS, 'missionPick', '#3b82f6', 1955, 2025, false),
@@ -11290,7 +11290,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-amber-300' : 'text-amber-700') }, "\uD83E\uDD14 The Fermi Paradox \u2014 Where Is Everybody?"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_fermi_paradox_section', 'Toggle Fermi paradox section'),
                   onClick: function() { upd('showFermi', !d.showFermi);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-amber-500 hover:text-amber-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-amber-500 hover:text-amber-700"
                 }, d.showFermi ? 'Hide' : 'Think \u2192')
               ),
               d.showFermi && renderFermiTask()
@@ -11303,7 +11303,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold text-indigo-400" }, "\uD83D\uDD2E Gravitational Lensing"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_gravitational_lensing_section', 'Toggle gravitational lensing section'),
                   onClick: function() { upd('showLensing', !d.showLensing);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-indigo-400 hover:text-indigo-300"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-indigo-400 hover:text-indigo-300"
                 }, d.showLensing ? 'Hide' : 'Explore \u2192')
               ),
               d.showLensing && React.createElement("div", { className: "space-y-2" },
@@ -11341,7 +11341,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-rose-300' : 'text-rose-700') }, "\u2753 Unsolved Cosmic Mysteries"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_unsolved_cosmic_mysteries_section', 'Toggle unsolved cosmic mysteries section'),
                   onClick: function() { upd('showMysteries', !d.showMysteries);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-rose-500 hover:text-rose-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-rose-500 hover:text-rose-700"
                 }, d.showMysteries ? 'Hide' : 'Explore \u2192')
               ),
               d.showMysteries && renderMysteryTask()
@@ -11354,7 +11354,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-purple-300' : 'text-purple-700') }, "\uD83C\uDF10 Multiverse Theories"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_multiverse_theories_section', 'Toggle multiverse theories section'),
                   onClick: function() { upd('showMultiverse', !d.showMultiverse);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-purple-500 hover:text-purple-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-purple-500 hover:text-purple-700"
                 }, d.showMultiverse ? 'Hide' : 'Explore \u2192')
               ),
               d.showMultiverse && renderMultiverseTask()
@@ -11367,7 +11367,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold text-red-400" }, "\uD83D\uDD34 Redshift & Blueshift \u2014 Motion vs Expanding Space"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_redshift_and_blueshift_section', 'Toggle redshift and blueshift section'),
                   onClick: function() { upd('showRedshift', !d.showRedshift);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-red-400 hover:text-red-300"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-red-400 hover:text-red-300"
                 }, d.showRedshift ? 'Hide' : 'Explore \u2192')
               ),
               d.showRedshift && React.createElement("div", { className: "space-y-2" },
@@ -11645,7 +11645,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 ),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_listen_to_explanation', 'Listen to explanation'),
                   onClick: function() { speakText('Redshift means light is shifted to longer wavelengths. Nearby redshift can come from ordinary motion away from us, while blueshift can come from motion toward us. For distant galaxies, cosmological redshift is usually the bigger idea: expanding space stretches the light while it travels. Hubble found that farther galaxies tend to have larger redshifts, which is evidence that the universe is expanding.'); },
-                  className: "transition-colors mt-1 text-[0.6875rem] text-red-400 hover:text-red-300"
+                  className: "transition-colors motion-reduce:transition-none mt-1 text-[0.6875rem] text-red-400 hover:text-red-300"
                 }, "\uD83D\uDD0A Listen to explanation")
               )
             ),
@@ -11657,7 +11657,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-pink-300' : 'text-pink-700') }, "\uD83C\uDF1F Stellar Nurseries \u2014 Where Stars Are Born"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_stellar_nurseries_section', 'Toggle stellar nurseries section'),
                   onClick: function() { upd('showNurseries', !d.showNurseries);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-pink-500 hover:text-pink-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-pink-500 hover:text-pink-700"
                 }, d.showNurseries ? 'Hide' : 'Explore \u2192')
               ),
               d.showNurseries && React.createElement("div", null,
@@ -11680,7 +11680,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       React.createElement("div", { className: "text-[0.6875rem] font-medium " + (isDark ? 'text-pink-300' : 'text-pink-700') }, "\u2B50 Features: " + sn.features),
                       React.createElement("button", { type: "button", "aria-label": __alloFill(__alloT('stem.universe.a11y_listen_to_stellar_nursery', 'Listen to {name} stellar nursery'), { name: sn.name }),
                         onClick: function(e) { uniTouch('nurseries'); e.stopPropagation(); speakText(sn.name + '. ' + sn.desc); },
-                        className: "transition-colors mt-1 text-[0.6875rem] " + (isDark ? 'text-pink-300 hover:text-pink-200' : 'text-pink-700 hover:text-pink-800')
+                        className: "transition-colors motion-reduce:transition-none mt-1 text-[0.6875rem] " + (isDark ? 'text-pink-300 hover:text-pink-200' : 'text-pink-700 hover:text-pink-800')
                       }, "\uD83D\uDD0A Listen")
                     );
                   })
@@ -11695,7 +11695,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-cyan-300' : 'text-cyan-700') }, "\uD83C\uDF00 Planetary Nebulae \u2014 Beautiful Stellar Deaths"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_planetary_nebulae_gallery_section', 'Toggle planetary nebulae gallery section'),
                   onClick: function() { upd('showPNebulae', !d.showPNebulae);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-cyan-500 hover:text-cyan-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-cyan-500 hover:text-cyan-700"
                 }, d.showPNebulae ? 'Hide' : 'Gallery \u2192')
               ),
               d.showPNebulae && uniSpotlight({
@@ -11732,7 +11732,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-orange-300' : 'text-orange-700') }, "\u2604 Cosmic Catastrophes"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_cosmic_catastrophes_section', 'Toggle cosmic catastrophes section'),
                   onClick: function() { upd('showCatastrophes', !d.showCatastrophes);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-orange-500 hover:text-orange-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-orange-500 hover:text-orange-700"
                 }, d.showCatastrophes ? 'Hide' : 'Explore \u2192')
               ),
               d.showCatastrophes && React.createElement("div", null,
@@ -11754,7 +11754,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       ),
                       React.createElement("button", { type: "button", "aria-label": __alloFill(__alloT('stem.universe.a11y_listen_to_catastrophe', 'Listen to {name} catastrophe'), { name: cc.name }),
                         onClick: function(e) { uniTouch('catastrophes'); e.stopPropagation(); speakText(cc.name + '. ' + cc.desc); },
-                        className: "transition-colors mt-1 text-[0.6875rem] " + (isDark ? 'text-orange-300 hover:text-orange-200' : 'text-orange-700 hover:text-orange-800')
+                        className: "transition-colors motion-reduce:transition-none mt-1 text-[0.6875rem] " + (isDark ? 'text-orange-300 hover:text-orange-200' : 'text-orange-700 hover:text-orange-800')
                       }, "\uD83D\uDD0A Listen")
                     );
                   })
@@ -11769,7 +11769,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold text-indigo-400" }, "\uD83C\uDF08 The Electromagnetic Spectrum in Astronomy"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_electromagnetic_spectrum_section', 'Toggle electromagnetic spectrum section'),
                   onClick: function() { upd('showSpectrum', !d.showSpectrum);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-indigo-400 hover:text-indigo-300"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-indigo-400 hover:text-indigo-300"
                 }, d.showSpectrum ? 'Hide' : 'Explore \u2192')
               ),
               d.showSpectrum && React.createElement("div", null,
@@ -11790,7 +11790,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     var isActive = d.spectrumIdx === emi;
                     return React.createElement("div", {
                       key: emi,
-                      className: "rounded-lg p-2 border transition-all " + (isActive ? 'bg-slate-700 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500')
+                      className: "rounded-lg p-2 border transition-all motion-reduce:transition-none " + (isActive ? 'bg-slate-700 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500')
                     },
                       React.createElement("button", { type: "button", 'aria-expanded': isActive ? 'true' : 'false', onClick: function() { uniTouch('spectrum'); upd('spectrumIdx', isActive ? null : emi); playBeep(); }, className: "w-full text-left flex items-center gap-2" },
                         React.createElement("span", { className: "w-3 h-3 rounded-full flex-shrink-0", 'aria-hidden': 'true', style: { background: em.color } }),
@@ -11815,7 +11815,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-violet-300' : 'text-violet-700') }, "\uD83D\uDD0D Scale of the Universe \u2014 Powers of 10"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_scale_of_the_universe_section', 'Toggle scale of the universe section'),
                   onClick: function() { upd('showScale', !d.showScale);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-violet-500 hover:text-violet-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-violet-500 hover:text-violet-700"
                 }, d.showScale ? 'Hide' : 'Zoom \u2192')
               ),
               d.showScale && (function () {
@@ -11910,7 +11910,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                             title: b.hint,
                             'aria-pressed': on ? 'true' : 'false',
                             onClick: function () { setDir(b.dir); },
-                            className: "min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-black transition-colors",
+                            className: "min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-black transition-colors motion-reduce:transition-none",
                             style: on
                               ? { background: '#7c3aed', color: '#ffffff', border: '1px solid #7c3aed' }
                               : { background: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(139,92,246,0.08)', color: isDark ? '#ddd6fe' : '#6d28d9', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(139,92,246,0.32)') }
@@ -11936,7 +11936,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                           type: "button",
                           'aria-label': __alloFill(__alloT('stem.universe.a11y_zoom_to', 'Zoom to {n}, {s}'), { n: o.n, s: o.s }),
                           onClick: function () { pushPow(o.p + 0.55, o.n); },
-                          className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                          className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                           style: here
                             ? { background: o.c, color: '#0b1020', border: '1px solid ' + o.c }
                             : { background: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(255,255,255,0.85)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.28)' : 'rgba(100,116,139,0.28)') }
@@ -11975,7 +11975,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                           onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },
                           key: csi,
                           onClick: function () { upd('scaleIdx', csi); pushPow(cs2.power + 0.55, cs2.name); playBeep(); },
-                          className: "relative pl-8 py-1 cursor-pointer rounded-r transition-colors " + (isActive ? (isDark ? 'bg-slate-700' : 'bg-violet-100') : (isDark ? 'hover:bg-slate-700/60' : 'hover:bg-violet-50'))
+                          className: "relative pl-8 py-1 cursor-pointer rounded-r transition-colors motion-reduce:transition-none " + (isActive ? (isDark ? 'bg-slate-700' : 'bg-violet-100') : (isDark ? 'hover:bg-slate-700/60' : 'hover:bg-violet-50'))
                         },
                           React.createElement("div", { "aria-hidden": "true", className: "absolute left-1.5 top-2 w-3 h-3 rounded-full border-2 " + (isActive ? 'bg-violet-500 border-violet-500' : (isDark ? 'border-slate-500 bg-slate-700' : 'border-violet-300 bg-white')) }),
                           React.createElement("div", { className: "flex items-center gap-1.5" },
@@ -11999,7 +11999,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, "\uD83C\uDF08 Spectral Classification \u2014 OBAFGKM"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_spectral_classification_section', 'Toggle spectral classification section'),
                   onClick: function() { upd('showSpectral', !d.showSpectral);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-indigo-500 hover:text-indigo-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-indigo-500 hover:text-indigo-700"
                 }, d.showSpectral ? 'Hide' : 'Classify \u2192')
               ),
               d.showSpectral && renderStarlightLab(),
@@ -12009,7 +12009,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 // Color bar
                 React.createElement("div", { className: "uni-spectral-bar flex rounded-lg overflow-hidden mb-2 h-2" },
                   SPECTRAL_CLASSES.map(function(sc, sci) {
-                    return React.createElement("div", { role: "button", tabIndex: 0, "aria-pressed": (Number.isInteger(d.spectralIdx) && d.spectralIdx >= 0 && d.spectralIdx < SPECTRAL_CLASSES.length ? d.spectralIdx : 4) === sci, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },  key: sci, className: "flex-1 cursor-pointer hover:h-3 transition-all", style: { background: sc.color }, title: sc.class + ' (' + sc.colorName + ')',
+                    return React.createElement("div", { role: "button", tabIndex: 0, "aria-pressed": (Number.isInteger(d.spectralIdx) && d.spectralIdx >= 0 && d.spectralIdx < SPECTRAL_CLASSES.length ? d.spectralIdx : 4) === sci, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },  key: sci, className: "flex-1 cursor-pointer hover:h-3 transition-all motion-reduce:transition-none", style: { background: sc.color }, title: sc.class + ' (' + sc.colorName + ')',
                       onClick: function() { uniTouch('spectral'); updMulti({ spectralIdx: sci, starTemp: SPECTRAL_CLASS_TEMPS[sci] }); playBeep(); }
                     });
                   })
@@ -12022,7 +12022,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 (function() {
                   var idx = (Number.isInteger(d.spectralIdx) && d.spectralIdx >= 0 && d.spectralIdx < SPECTRAL_CLASSES.length) ? d.spectralIdx : 4; // Default to G (Sun)
                   var sc = SPECTRAL_CLASSES[idx];
-                  return React.createElement("div", { className: (isDark ? 'bg-slate-700 border-slate-600' : 'bg-white border-indigo-100') + " rounded-xl p-3 border-2 transition-all", style: { borderColor: sc.color } },
+                  return React.createElement("div", { className: (isDark ? 'bg-slate-700 border-slate-600' : 'bg-white border-indigo-100') + " rounded-xl p-3 border-2 transition-all motion-reduce:transition-none", style: { borderColor: sc.color } },
                     React.createElement("div", { className: "flex items-center gap-3 mb-2" },
                       React.createElement("div", { className: "w-12 h-12 rounded-full flex items-center justify-center text-xl font-black shadow-lg", style: { background: universeReadableInk(sc.color).bg, color: universeReadableInk(sc.color).ink, boxShadow: '0 0 20px ' + sc.color + '60' } }, sc.class),
                       React.createElement("div", { className: "flex-1" },
@@ -12047,7 +12047,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     sc.class === 'G' && React.createElement("div", { className: "mt-1 text-[0.6875rem] font-bold " + (isDark ? "text-amber-300" : "text-amber-800") }, "\u2600\uFE0F Our Sun is a G2V star!"),
                     React.createElement("button", { type: "button", "aria-label": __alloFill(__alloT('stem.universe.a11y_listen_to_class_star_description', 'Listen to class {spectralClass} star description'), { spectralClass: sc.class }),
                       onClick: function() { speakText('Class ' + sc.class + ' stars. ' + sc.colorName + '. Temperature: ' + sc.temp + '. ' + sc.desc); },
-                      className: "mt-1 text-[0.6875rem] " + (isDark ? 'text-indigo-400' : 'text-indigo-500') + "transition-colors  hover:text-indigo-600"
+                      className: "mt-1 text-[0.6875rem] " + (isDark ? 'text-indigo-400' : 'text-indigo-500') + "transition-colors motion-reduce:transition-none  hover:text-indigo-600"
                     }, "\uD83D\uDD0A Listen")
                   );
                 })(),
@@ -12058,7 +12058,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     var inkPair = universeReadableInk(sc.color);
                     return React.createElement("button", { "aria-label": __alloFill(__alloT('stem.universe.a11y_select_spectral_class', 'Select spectral class {spectralClass}'), { spectralClass: sc.class }), type: "button", key: sci, "aria-pressed": isActive,
                       onClick: function() { uniTouch('spectral'); updMulti({ spectralIdx: sci, starTemp: SPECTRAL_CLASS_TEMPS[sci] }); playBeep(); },
-                      className: "w-8 h-8 rounded-full text-xs font-black transition-all " + (isActive ? 'ring-2 ring-offset-2 ring-white scale-110' : ''),
+                      className: "w-8 h-8 rounded-full text-xs font-black transition-all motion-reduce:transition-none " + (isActive ? 'ring-2 ring-offset-2 ring-white scale-110' : ''),
                       style: { background: inkPair.bg, color: inkPair.ink }
                     }, sc.class);
                   })
@@ -12073,7 +12073,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-green-300' : 'text-green-700') }, "\u2696 Gravity Calculator \u2014 What Would You Weigh?"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_gravity_calculator_section', 'Toggle gravity calculator section'),
                   onClick: function() { upd('showGravity', !d.showGravity);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-green-500 hover:text-green-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-green-500 hover:text-green-700"
                 }, d.showGravity ? 'Hide' : 'Calculate \u2192')
               ),
               d.showGravity && React.createElement("div", null, (function () {
@@ -12115,7 +12115,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-sky-300' : 'text-sky-700') }, "\uD83D\uDCF7 Famous Space Images That Changed Everything"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_famous_space_images_section', 'Toggle famous space images section'),
                   onClick: function() { upd('showImages', !d.showImages);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-sky-500 hover:text-sky-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-sky-500 hover:text-sky-700"
                 }, d.showImages ? 'Hide' : 'View \u2192')
               ),
               d.showImages && React.createElement("div", null,
@@ -12123,7 +12123,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("div", { className: "space-y-2" },
                   FAMOUS_IMAGES.map(function(fi, fii) {
                     var isActive = d.imageIdx === fii, panelId = 'uni-image-panel-' + fii;
-                    return React.createElement("div", { key: fii, className: "uni-image-item rounded-lg border transition-all " + (isActive
+                    return React.createElement("div", { key: fii, className: "uni-image-item rounded-lg border transition-all motion-reduce:transition-none " + (isActive
                         ? (isDark ? 'bg-slate-700 border-sky-500' : 'bg-white border-sky-400 shadow-md')
                         : (isDark ? 'bg-slate-700/50 border-slate-600' : 'bg-white/50 border-sky-100')) },
                       React.createElement("button", { type: "button", className: "uni-image-head", "aria-expanded": isActive, "aria-controls": panelId,
@@ -12136,7 +12136,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                         famousImageArt(fi),
                         React.createElement("div", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-300' : 'text-slate-600') }, fi.desc),
                         React.createElement("div", { className: "text-[0.6875rem] font-bold " + (isDark ? 'text-sky-300' : 'text-sky-700') }, "💡 Impact: " + fi.impact),
-                        React.createElement("button", { type: "button", className: "uni-toggle transition-colors text-[0.6875rem]",
+                        React.createElement("button", { type: "button", className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem]",
                           onClick: function(e) { e.stopPropagation(); speakText(fi.name + '. ' + fi.desc + '. Impact: ' + fi.impact); } },
                           React.createElement("span", { "aria-hidden": "true" }, "🔊 "), "Listen", React.createElement("span", { className: "uni-sr" }, " to the " + fi.name + " description"))
                       )
@@ -12153,7 +12153,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-amber-300' : 'text-amber-700') }, "\uD83C\uDFC1 Cosmic Speed Comparison"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_cosmic_speed_comparison_section', 'Toggle cosmic speed comparison section'),
                   onClick: function() { upd('showSpeeds', !d.showSpeeds);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-amber-500 hover:text-amber-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-amber-500 hover:text-amber-700"
                 }, d.showSpeeds ? 'Hide' : 'Race \u2192')
               ),
               d.showSpeeds && h('div', null, renderSpeedRace(), uniSpotlight({
@@ -12188,7 +12188,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-teal-300' : 'text-teal-700') }, "\uD83E\uDDD1\u200D\uD83D\uDD2C Citizen Science \u2014 You Can Do Real Astronomy!"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_citizen_science_section', 'Toggle citizen science section'),
                   onClick: function() { upd('showCitizenSci', !d.showCitizenSci);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-teal-500 hover:text-teal-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-teal-500 hover:text-teal-700"
                 }, d.showCitizenSci ? 'Hide' : 'Join \u2192')
               ),
               d.showCitizenSci && uniSpotlight({
@@ -12225,7 +12225,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 React.createElement("span", { className: "uni-title text-xs font-bold " + (isDark ? 'text-stone-300' : 'text-stone-700') }, "\uD83D\uDCD6 Cosmology Glossary"),
                 React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_toggle_cosmology_glossary_section', 'Toggle cosmology glossary section'),
                   onClick: function() { upd('showGlossary', !d.showGlossary);  },
-                  className: "uni-toggle transition-colors text-[0.6875rem] text-stone-500 hover:text-stone-700"
+                  className: "uni-toggle transition-colors motion-reduce:transition-none text-[0.6875rem] text-stone-500 hover:text-stone-700"
                 }, d.showGlossary ? 'Hide' : 'Browse \u2192')
               ),
               d.showGlossary && React.createElement("div", null,
@@ -12235,7 +12235,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                     var isActive = d.glossaryIdx === gli;
                     return React.createElement("div", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },  key: gli,
                       onClick: function() { uniTouch('glossary'); upd('glossaryIdx', isActive ? null : gli); },
-                      className: "cursor-pointer rounded-lg p-2 border transition-all " + (isActive
+                      className: "cursor-pointer rounded-lg p-2 border transition-all motion-reduce:transition-none " + (isActive
                         ? (isDark ? 'bg-slate-700 border-stone-500' : 'bg-white border-stone-300 shadow-sm')
                         : (isDark ? 'bg-slate-700/30 border-slate-700 hover:border-slate-500' : 'bg-white/50 border-stone-100 hover:border-stone-300'))
                     },
@@ -12295,7 +12295,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                         key: s.id, type: "button",
                         'aria-label': __alloFill(__alloT('stem.universe.a11y_return_to', 'Return to {label}'), { label: s.label }),
                         onClick: function () { uniGoTo(s); },
-                        className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                        className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                         style: { background: 'rgba(99,102,241,0.14)', color: isDark ? '#c7d2fe' : '#3730a3', border: '1px solid rgba(99,102,241,0.4)' }
                       }, s.label);
                     })
@@ -12311,7 +12311,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                         key: s.id, type: "button",
                         'aria-label': __alloFill(__alloT('stem.universe.a11y_open', 'Open {label}'), { label: s.label }),
                         onClick: function () { uniGoTo(s); },
-                        className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                        className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                         style: { background: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(248,250,252,0.95)', color: isDark ? '#cbd5e1' : '#475569', border: '1px dashed ' + (isDark ? 'rgba(148,163,184,0.4)' : 'rgba(100,116,139,0.4)') }
                       }, "+ " + s.label);
                     })
@@ -12325,7 +12325,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                         type: "button",
                         'aria-label': __alloT('stem.universe.a11y_reset_all_universe_explorer_progress', 'Reset all Universe Explorer progress'),
                         onClick: function () { upd('uniConfirmReset', true); },
-                        className: "min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                        className: "min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                         style: { background: 'transparent', color: isDark ? '#fda4af' : '#be123c', border: '1px solid rgba(244,63,94,0.45)' }
                       }, "\u21BA Reset my progress")
                     : React.createElement("div", { role: "alertdialog", 'aria-label': __alloT('stem.universe.a11y_confirm_reset', 'Confirm reset'), className: "rounded-lg border p-2.5", style: { borderColor: 'rgba(244,63,94,0.5)', background: isDark ? 'rgba(76,5,25,0.4)' : 'rgba(255,241,242,0.95)' } },
@@ -12376,14 +12376,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                               if (ccv) ccv.dataset.time = '0';
                               if (typeof announceToSR === 'function') announceToSR(__alloT('stem.universe.sr_progress_reset_everything_is_back_to_the_start_of', 'Progress reset. Everything is back to the start of cosmic history.'));
                             },
-                            className: "min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-black text-white transition-colors",
+                            className: "min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-black text-white transition-colors motion-reduce:transition-none",
                             style: { background: '#be123c', border: '1px solid #be123c' }
                           }, "Yes, erase everything"),
                           React.createElement("button", {
                             type: "button",
                             'aria-label': __alloT('stem.universe.a11y_keep_my_progress', 'Keep my progress'),
                             onClick: function () { upd('uniConfirmReset', false); },
-                            className: "min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors",
+                            className: "min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none",
                             style: { background: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(255,255,255,0.95)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.3)') }
                           }, "Keep my progress")
                         )
@@ -12420,7 +12420,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
             // Snapshot button
             React.createElement("div", { className: "flex mt-3" },
 
-              React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_save_snapshot_of_current_universe_state', 'Save snapshot of current universe state'), onClick: function () { setToolSnapshots(function (prev) { return prev.concat([{ id: 'uni-' + Date.now(), tool: 'universe', label: t('stem.universe.universe', 'Universe: ') + epoch.name, data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-full hover:from-violet-600 hover:to-indigo-600 shadow-md hover:shadow-lg transition-all" }, "\uD83D\uDCF8 Snapshot")
+              React.createElement("button", { type: "button", "aria-label": __alloT('stem.universe.a11y_save_snapshot_of_current_universe_state', 'Save snapshot of current universe state'), onClick: function () { setToolSnapshots(function (prev) { return prev.concat([{ id: 'uni-' + Date.now(), tool: 'universe', label: t('stem.universe.universe', 'Universe: ') + epoch.name, data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-full hover:from-violet-600 hover:to-indigo-600 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none" }, "\uD83D\uDCF8 Snapshot")
 
             )
 

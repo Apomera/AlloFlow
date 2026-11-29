@@ -12,6 +12,8 @@ function boot(snapshot, trace = []) {
   const dom = new JSDOM('<html><body></body></html>', {url:'https://example.test/app/',runScripts:'outside-only',virtualConsole:new VirtualConsole()});
   const w = dom.window;
   windows.push(w);
+  // 2026-11-27 (Item 3.4): diagnostics panel is educator-only.
+  w.__alloPendingCoachPosture = 'educator';
   w.__alloBuildStamp = {hash:'4173754e12',surface:'canvas',hostLoaderRevision:'2026-10-21-stall-v1'};
   w.__alloModuleSnapshot = () => snapshot;
   w.__alloModuleLoadTrace = trace;
@@ -101,15 +103,13 @@ it('redacts the complete assignment-bearing URL fragment from diagnostic metadat
   expect(JSON.stringify(w.AlloModules.ErrorReporter.getBuffer())).not.toContain('PRIVATE_ASSIGNMENT_CANARY');
 });
 
-it('redacts the fragment in the teacher-view full log too', () => {
+it('keeps full-log upload removed and never includes URL fragment in educator view (2026-11-27 Item 3.4)', () => {
   const w = boot({ failed: [], pending: [], queued: [] });
-  w.__alloPendingCoachPosture = 'educator';
   w.history.replaceState({}, '', '/app/#allo_pack=PRIVATE_ASSIGNMENT_CANARY');
   w.AlloModules.ErrorReporter.record('warn', 'Tool wait exceeded15s', '', 'module-loader', 0, 0);
   w.AlloModules.ErrorReporter.openPanel('errors');
-  w.document.getElementById('aer-include-log').click();
+  expect(w.document.getElementById('aer-include-log')).toBeNull();
   const text = report(w);
   expect(text).not.toContain('PRIVATE_ASSIGNMENT_CANARY');
-  expect(text).toContain('URL: https://example.test/app/#[redacted]');
-  expect(text).toContain('URL fragment omitted.');
+  expect(text).toContain('Page: https://example.test/app/\n');
 });

@@ -104,7 +104,9 @@ async function expectClosedVerified(html) {
   expect(report.counts.look).toBe(0);
   expect(report.counts.notExpected).toBe(0);
   expect(html).toContain("connect-src 'none'");
-  expect(html.split('http').length - 1).toBe(html.split('http-equiv').length - 1);
+  // 2026-11-27 (Item 2.1): STEM quick check packets include one plain https://alloflow.dev/<slug> "Go deeper" link (no query params).
+  const goDeeperMatches = html.match(/https:\/\/alloflow\.dev\/[a-z0-9/-]+/gi) || [];
+  expect(html.split('http').length - 1).toBe((html.split('http-equiv').length - 1) + goDeeperMatches.length);
   return report;
 }
 
@@ -527,7 +529,15 @@ describe('Wave 5A — #5 Static, CSP, A11y, US English, Contrast & siteBuild.pla
     for (const jf of jsFiles) {
       const src = fs.readFileSync(path.join(ROOT, jf), 'utf8');
       expect(src, `${jf} unsafe sink`).not.toMatch(/\b(innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\s*\(|new\s+Function)\b/);
-      expect(src, `${jf} network URL`).not.toMatch(/https?:\/\//i);
+      // 2026-11-27 (Item 2.1/2.2): packets_starter_packs.js carries plain https://alloflow.dev/<slug> Go Deeper / appHome links only.
+      if (jf === 'packets_starter_packs.js') {
+        const urls = src.match(/https?:\/\/[^\s"'`<>)]+/gi) || [];
+        for (const u of urls) {
+          expect(u, `${jf} unexpected URL ${u}`).toMatch(/^https:\/\/alloflow\.dev\/[a-z0-9/-]+$/i);
+        }
+      } else {
+        expect(src, `${jf} network URL`).not.toMatch(/https?:\/\//i);
+      }
       expect(src, `${jf} British spelling`).not.toMatch(BRITISH);
     }
 

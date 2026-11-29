@@ -51,6 +51,18 @@ function _alloS2T(key, fallback, params) {
 // live class. These helpers are intentionally pure: no React state, browser
 // storage, network calls, transient UIDs, or raw learner work cross the API.
 const _smBlockedKey = (key) => key === '__proto__' || key === 'constructor' || key === 'prototype';
+const _ensureSessionModalA11yCss = () => {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-session-modal-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-session-modal-a11y-css';
+  style.textContent =
+    '[data-session-modal="true"] button,[data-session-modal="true"] a,[data-session-modal="true"] summary,[data-session-modal="true"] [role="switch"],[data-session-modal="true"] [role="button"],[data-session-modal="true"] input,[data-session-modal="true"] select,[data-session-modal="true"] textarea{touch-action:manipulation}' +
+    '[data-session-modal="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-session-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-session-modal="true"],[data-session-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+};
 const _smHasOwn = (obj, key) => !!obj && typeof obj === 'object' && !_smBlockedKey(key) && Object.prototype.hasOwnProperty.call(obj, key);
 
 const _smSafeJoinUrl = (raw) => {
@@ -554,6 +566,7 @@ function SessionModal({
   React.useEffect(function () {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
+    _ensureSessionModalA11yCss();
     const previousFocus = document.activeElement;
     const trapStack = window.__alloFocusTrapStack || (window.__alloFocusTrapStack = []);
     const trap = { root: dialog };
@@ -613,6 +626,7 @@ function SessionModal({
         event.preventDefault(); event.stopPropagation(); closeHandlerRef.current && closeHandlerRef.current(); return;
       }
       if (event.key !== 'Tab') return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
       const firstItem = focusable[0], lastItem = focusable[focusable.length - 1];
@@ -746,6 +760,7 @@ function SessionModal({
       return;
     }
     try { popup.opener = null; } catch (_) {}
+    try { popup.opener = null; } catch (_) {}
     const escapeHtml = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const sanitizeSvgGraph = (svg) => _smSanitizeQrSvg(svg);
     const safeCode = String(activeSessionCode || '').replace(/[^A-Z0-9-]/gi, '');
@@ -764,7 +779,7 @@ function SessionModal({
 
   return (
     <div className={`fixed inset-0 bg-black/80 z-[260] flex items-center justify-center animate-in fade-in duration-200 motion-reduce:animate-none ${isProjectionMode ? 'p-0' : 'p-4'}`} role="presentation" onClick={handleSetShowSessionModalToFalse}>
-      <div ref={dialogRef} tabIndex={-1} className={`allo-docsuite bg-white shadow-2xl text-center w-full overflow-y-auto relative animate-in zoom-in-95 duration-200 motion-reduce:animate-none ${isProjectionMode ? 'h-screen max-w-none rounded-none p-6 sm:p-10' : 'max-h-[90vh] max-w-md rounded-2xl p-5 sm:p-8'}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="alloflow-session-modal-title" aria-describedby="alloflow-session-modal-description">
+      <div ref={dialogRef} tabIndex={-1} className={`allo-docsuite bg-white shadow-2xl text-center w-full overflow-y-auto relative animate-in zoom-in-95 duration-200 motion-reduce:animate-none ${isProjectionMode ? 'h-screen max-w-none rounded-none p-6 sm:p-10' : 'max-h-[90vh] max-w-md rounded-2xl p-5 sm:p-8'}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="alloflow-session-modal-title" aria-describedby="alloflow-session-modal-description" data-session-modal="true">
         {!isLocalOnly && liveJoinUrl && !isCanvasManagedBackend && <button type="button" aria-pressed={isProjectionMode} onClick={() => setIsProjectionMode(value => !value)} className="absolute top-4 left-4 z-10 min-h-11 flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-indigo-400" aria-label={isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode")}>
           {isProjectionMode ? <Minimize size={16} aria-hidden="true"/> : <Maximize size={16} aria-hidden="true"/>} <span className="hidden sm:inline">{isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode")}</span>
         </button>}

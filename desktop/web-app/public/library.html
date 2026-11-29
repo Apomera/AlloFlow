@@ -97,9 +97,19 @@
             border-color: #cbd5e1;
         }
 
+        :where(button, a, summary, input, select, textarea, label) {
+            touch-action: manipulation;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            .filter-btn, .lesson-card, .download-btn { transition: none !important; }
+            .filter-btn, .lesson-card, .download-btn { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
             .lesson-card:hover { transform: none !important; }
+        }
+
+        @media (forced-colors: active) {
+            .filter-btn, .lesson-card, .download-btn, .back-to-top { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; box-shadow: none !important; }
+            .filter-btn.active { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }
+            :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
         }
 
         .lesson-badge {
@@ -1729,7 +1739,7 @@
         const packSearch = document.getElementById('pack-search');
         if (packSearch) {
             packSearch.addEventListener('keydown', function (event) {
-                if (event.isComposing || event.keyCode === 229) return;
+                if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.key === 'Escape' && packSearch.value) {
                     event.preventDefault();
                     packSearch.value = '';

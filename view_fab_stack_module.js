@@ -921,7 +921,7 @@ function FabStack(props) {
   };
   const handlePanelKeyDown = (event) => {
     if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
-    if (event.key === "Tab" && panelRef.current && panelRef.current.isConnected) {
+    if (event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey && panelRef.current && panelRef.current.isConnected) {
       const isMobileSheet = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767px)").matches;
       if (!isMobileSheet) return;
       const focusable = Array.from(panelRef.current.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
@@ -963,6 +963,9 @@ function FabStack(props) {
           --alloflow-fab-bottom: max(calc(32px + env(safe-area-inset-bottom, 0px)), var(--alloflow-fab-footer-clearance, 0px), var(--alloflow-host-corner-clear, 0px));
           bottom: var(--alloflow-fab-bottom) !important;
           transition-property: opacity, transform;
+        }
+        .alloflow-fab-stack :where(button, a, summary, input, select, textarea, label) {
+          touch-action: manipulation;
         }
 
         .alloflow-student-tools-panel {
@@ -1108,6 +1111,10 @@ function FabStack(props) {
           .alloflow-student-tool[aria-pressed="true"] {
             outline: 2px solid Highlight;
             outline-offset: -3px;
+          }
+          .alloflow-fab-stack :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+            outline: 2px solid Highlight !important;
+            outline-offset: 2px !important;
           }
         }
       `), isFabExpanded && /* @__PURE__ */ React.createElement(

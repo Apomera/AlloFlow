@@ -42,9 +42,10 @@
 .pack-directory :focus-visible { outline:3px solid #2563eb; outline-offset:3px; }
 @media(max-width:1000px) { .pack-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .pack-filters { grid-template-columns:1fr 1fr; } }
 @media(max-width:600px) { .pack-grid, .pack-filters { grid-template-columns:1fr; } .pack-topic { padding:18px; } }
-@media(prefers-reduced-motion:reduce) { .pack-directory, .pack-directory * { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+@media(prefers-reduced-motion:reduce) { .pack-directory, .pack-directory * { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
 @media(forced-colors:active) {
   .pack-filters, .pack-topic, .pack-gemini-help, .pack-sources, .pack-core-route { background:Canvas; color:CanvasText; border:1px solid CanvasText; }
   .pack-actions .pack-open { background:Highlight; color:HighlightText; border-color:Highlight; }
   .pack-directory :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important; }
 }
+:where(button, a, summary, input, select, textarea, label) { touch-action:manipulation; }

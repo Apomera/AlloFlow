@@ -25,7 +25,8 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
       // Uses non-heading span elements so heading hierarchy stays untouched
       expect(doc.querySelectorAll('details.top-menu > nav h1, details.top-menu > nav h2, details.top-menu > nav h3, details.top-menu > nav h4')).toHaveLength(0);
     }
-    expect(menuPages.length).toBe(22);
+    // 2026-11-28: packets-sound-check.html now includes the shared Switch maker menu too (22 -> 23).
+    expect(menuPages.length).toBe(23);
 
     const baseCss = fs.readFileSync(path.join(ROOT, 'packets.css'), 'utf8');
     expect(baseCss).toMatch(/\.top-menu-label\s*\{[^}]*grid-column:\s*1 \/ -1/);
@@ -43,8 +44,8 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     expect(moreFold.tagName).toBe('DETAILS');
     expect(moreFold.hasAttribute('open')).toBe(false);
     const secondaryBtns = [...moreFold.querySelectorAll('button')].map((b) => b.id);
-    // Wave 42 adds 'export-docx' (Word progress report .docx) and Wave 43 adds 'export-student-docx' inside the collapsed #take-more-exports fold.
-    expect(secondaryBtns).toEqual(['save-udl-csv', 'save-bundle', 'export-mtss', 'export-docx', 'export-student-docx']);
+    // Wave 42 adds 'export-docx' (Word progress report .docx), Wave 43 adds 'export-student-docx', and Wave 60 adds 'export-all-student-docx' inside the collapsed #take-more-exports fold.
+    expect(secondaryBtns).toEqual(['save-udl-csv', 'save-bundle', 'export-mtss', 'export-docx', 'export-student-docx', 'export-all-student-docx']);
 
     const resCss = fs.readFileSync(path.join(ROOT, 'packets-results.css'), 'utf8');
     const beforePrint = resCss.split('@media print')[0];

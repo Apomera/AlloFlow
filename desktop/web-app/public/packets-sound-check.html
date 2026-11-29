@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Adaptive Sound Skills Check</title>
+<meta name="description" content="A short adaptive sound-skills check across seven phonological and phonemic steps. Runs without AI. No account. Saves results for Add up results.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-sound-check.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_verify_core.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_reopen.js" defer></script>
+<script src="packet_sound_check_builder.js" defer></script>
+<script src="packets-sound-check.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>Switch maker</summary>
+      <nav aria-label="Other Packets tools">
+        <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
+        <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html" aria-current="page">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
+        <a href="packets-vocab.html">Vocabulary</a>
+        <a href="packets-math-practice.html">Math Fact Practice</a>
+        <a href="packets-check.html">Math Check</a>
+        <a href="packets-read-along.html">Read-Along</a>
+        <a href="packets-symbol-runner.html">Symbol Runner</a>
+        <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
+        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+        <a href="packets-maze.html">Maze Reading</a>
+        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
+        <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
+        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+        <a href="packets-aac.html">AAC Boards</a>
+        <a href="packets-sel.html">Focus &amp; UDL Toolkits</a>
+        <span class="top-menu-label" aria-hidden="true">Playlists, Library &amp; Results</span>
+        <a href="packets-playlist.html">Unit Playlists</a>
+        <a href="packets-packs.html">Starter Pack Library</a>
+        <a href="packets-compile.html">Compile Activity</a>
+        <a href="packets-present-export.html">Present &amp; print</a>
+        <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-sound-skills-guide.html">How sound skills grow</a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Nothing you choose leaves your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>This page runs completely in this browser tab with fixed branching rules and no network requests.</li>
+      <li>Nothing is kept on a server. Results are saved only when you press Save results CSV or Save results JSON.</li>
+      <li>There are no cookies, no trackers, and no accounts.</li>
+      <li>This page loads eleven files from this site: the page, three stylesheets, six scripts, and the tab icon.</li>
+    </ul>
+    <p>The rule this page gives your browser: <code class="rule-text" data-show-rule>Content-Security-Policy near the top of this page.</code></p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <p class="kicker">Phonological &amp; phonemic awareness</p>
+    <h1>Adaptive Sound Skills Check</h1>
+    <p class="lead">Find which sound skill is already quick, which skill is accurate but still slow, and which skill to teach next — in about 3 minutes.</p>
+    <p class="standards-tag">Typical grades K–2 · CCSS RF.K.2, RF.1.2 · Informal check, no published scores · <a href="packets-sound-skills-guide.html">Read: How sound skills grow</a></p>
+
+    <section id="sc-setup" class="sheet" aria-labelledby="sc-setup-title">
+      <h2 id="sc-setup-title">Set up this check</h2>
+      <div class="sc-grid">
+        <div class="field">
+          <label for="sc-adj">Student code name (first word)</label>
+          <select id="sc-adj"></select>
+        </div>
+        <div class="field">
+          <label for="sc-animal">Student code name (second word)</label>
+          <select id="sc-animal"></select>
+        </div>
+      </div>
+      <div class="sc-grid">
+        <div class="field">
+          <label for="sc-form">Version (matched forms)</label>
+          <select id="sc-form">
+            <option value="A">Form A</option>
+            <option value="B">Form B</option>
+            <option value="C">Form C</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sc-start">Starting skill level</label>
+          <select id="sc-start">
+            <option value="1">Level 1 — Words and syllables</option>
+            <option value="2">Level 2 — Rhyme and word families</option>
+            <option value="3" selected>Level 3 — Beginning sounds (typical start)</option>
+            <option value="4">Level 4 — Ending and middle sounds</option>
+            <option value="5">Level 5 — Blending and breaking 3 sounds</option>
+            <option value="6">Level 6 — Consonant blends</option>
+            <option value="7">Level 7 — Sound swaps and vowel changes</option>
+          </select>
+        </div>
+      </div>
+      <fieldset class="sc-mode-box">
+        <legend>How will you run this check?</legend>
+        <label class="sc-radio">
+          <input type="radio" name="sc-mode" value="adult" checked>
+          <span><strong>Adult-led (2-second rule)</strong> — You read each prompt aloud and tap <em>Quick (&lt; 2 s)</em>, <em>Slow (2+ s)</em>, or <em>Missed</em>.</span>
+        </label>
+        <label class="sc-radio">
+          <input type="radio" name="sc-mode" value="student">
+          <span><strong>Student 4-choice mode</strong> — The student hears or reads the prompt and taps one of four large choices.</span>
+        </label>
+      </fieldset>
+      <div class="field sc-lang-field">
+        <label for="sc-lang">Home-language directions (optional)</label>
+        <select id="sc-lang">
+          <option value="">English only</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="pt">Português (Portuguese)</option>
+          <option value="fr">Français (French)</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="vi">Tiếng Việt (Vietnamese)</option>
+          <option value="zh">中文 (Chinese)</option>
+        </select>
+        <p class="hint">Adds direction notes for families and students; English sound prompts stay in English.</p>
+      </div>
+      <div class="sc-qr-anchor"><span id="sc-qr-anchor"></span></div>
+      <p class="actions">
+        <button type="button" class="btn btn-primary" id="sc-begin">Start check</button>
+        <button type="button" class="btn" id="sc-save-offline">Save offline check file (.html)</button>
+        <button type="button" class="btn btn-text" id="sc-open-btn">Open a file I made</button>
+        <input type="file" id="sc-open-file" accept=".html,text/html" hidden>
+      </p>
+      <p id="sc-setup-said" class="hint" role="status"></p>
+    </section>
+
+    <section id="sc-run" class="sheet" aria-labelledby="sc-run-level" hidden>
+      <div class="sc-run-head">
+        <h2 id="sc-run-level" tabindex="-1">Level 3 — Beginning sounds</h2>
+        <p id="sc-run-meta" class="hint"></p>
+        <button type="button" class="btn btn-small" id="sc-bi-toggle" aria-pressed="true" hidden></button>
+      </div>
+      <p id="sc-bi-run" class="sc-bi-note" hidden></p>
+      <div class="sc-prompt-card">
+        <p id="sc-prompt-text" class="sc-prompt"></p>
+        <p id="sc-answer-hint" class="sc-expected" hidden></p>
+        <p class="sc-prompt-tools">
+          <button type="button" class="btn btn-small" id="sc-speak">Read prompt aloud (device voice)</button>
+          <span id="sc-timer" class="sc-timer" aria-live="off">0.0 s</span>
+        </p>
+      </div>
+      <div id="sc-adult-controls" class="sc-adult-row">
+        <button type="button" class="btn btn-primary" id="sc-btn-quick">Quick (&lt; 2 s)</button>
+        <button type="button" class="btn" id="sc-btn-slow">Slow (2+ s)</button>
+        <button type="button" class="btn" id="sc-btn-missed">Missed</button>
+      </div>
+      <div id="sc-student-choices" class="sc-choices" role="group" aria-label="Answer choices" hidden></div>
+      <p class="sc-run-foot">
+        <button type="button" class="btn btn-text btn-small" id="sc-stop">Stop check now</button>
+      </p>
+    </section>
+
+    <section id="sc-done" class="sheet" aria-labelledby="sc-done-title" hidden>
+      <h2 id="sc-done-title" tabindex="-1">Check summary</h2>
+      <p id="sc-bi-done" class="sc-bi-note" hidden></p>
+      <p id="sc-done-lead" class="lead"></p>
+      <div id="sc-levels-summary" class="sc-summary-list"></div>
+      <div id="sc-next-box" class="sc-next-card"></div>
+      <div id="sc-qr-wrap" class="sc-qr-box" hidden>
+        <p id="sc-qr-head" class="hint"></p>
+        <div id="sc-qr-img"></div>
+        <p id="sc-qr-note" class="hint"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="sc-save-csv">Save results CSV</button>
+        <button type="button" class="btn" id="sc-save-json">Save results JSON</button>
+        <button type="button" class="btn" id="sc-print-summary">Print summary</button>
+        <a class="btn" href="packets-make.html" id="sc-make-practice">Make Word Sounds practice</a>
+        <button type="button" class="btn btn-text" id="sc-restart">Check another student</button>
+      </div>
+      <p id="sc-done-said" class="hint" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p class="door-foot-links">
+      <a href="packets.html">AlloFlow Packets</a>
+      <a href="packets-sound-skills-guide.html">How sound skills grow</a>
+      <a href="packets-results.html">Add up results</a>
+      <a href="packets-feedback.html#from-packets-sound-check">Send feedback</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

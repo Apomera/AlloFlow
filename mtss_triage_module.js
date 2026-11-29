@@ -343,6 +343,25 @@ function mtssAnnounce(message) {
   } catch (_) {
   }
 }
+const MTSS_TRIAGE_A11Y_CSS_ID = "allo-mtss-triage-a11y-css";
+function _ensureMtssTriageA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById(MTSS_TRIAGE_A11Y_CSS_ID)) return;
+  const style = document.createElement("style");
+  style.id = MTSS_TRIAGE_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    "@media (forced-colors: active) {",
+    '  [data-mtss-triage="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-mtss-triage="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    "}",
+    "@media (prefers-reduced-motion: reduce) {",
+    '  [data-mtss-triage="true"], [data-mtss-triage="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    "}"
+  ].join("\n");
+  document.head.appendChild(style);
+}
 const MTSS_TIER_META = {
   1: { label: "Tier 1 — at/above benchmark", cls: "bg-green-50 border-green-300 text-green-900" },
   2: { label: "Tier 2 — flagged for team review", cls: "bg-amber-50 border-amber-300 text-amber-900" },
@@ -397,6 +416,7 @@ function MtssTriagePanel(props) {
   React.useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || typeof document === "undefined") return void 0;
+    _ensureMtssTriageA11yCss();
     const previousFocus = document.activeElement;
     const trapStack = window.__alloFocusTrapStack || (window.__alloFocusTrapStack = []);
     const trap = { root: dialog };
@@ -464,7 +484,7 @@ function MtssTriagePanel(props) {
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
-      if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229) return;
+      if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -645,6 +665,7 @@ function MtssTriagePanel(props) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
+      "data-mtss-triage": "true",
       className: "fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4",
       style: { zIndex: 260 },
       role: "presentation",
@@ -670,7 +691,7 @@ function MtssTriagePanel(props) {
         "data-help-key": "mtss_tab",
         onClick: () => setTab(tb.id),
         onKeyDown: (e) => {
-          if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229) return;
+          if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           let next = null;
           if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
           else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;
@@ -768,7 +789,7 @@ function MtssTriagePanel(props) {
         value: boardQuery,
         onChange: (e) => setBoardQuery(e.target.value),
         onKeyDown: (e) => {
-          if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229) return;
+          if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "Escape" && boardQuery) {
             e.preventDefault();
             e.stopPropagation();

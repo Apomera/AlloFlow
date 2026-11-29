@@ -20,6 +20,7 @@
   var RATE = 22050;          // samples a second in the kept file: enough for s, f and th
   var PAD_MS = 90;           // kept before and after the word when the quiet is trimmed
   var FADE_MS = 8;
+  var SEQUENCE_GAP_MS = 400; // gap between sounds in "Play the sounds"
   var PICTURES_PAGE = 'packets-pictures.html';
   var VOICE_PAGE = 'packets-voice.html';
   var TEXT = {
@@ -36,11 +37,32 @@
     set: 'Set the sounds',
     backToDictionary: "Use the dictionary's sounds",
     removeSounds: 'Remove my sounds',
-    editorHint: 'Choose each sound in order, then check the letters for each sound.',
+    editorHint: 'Check each sound in order, play it to hear it, then check the letters for each sound.',
     firstGuess: 'A first guess from the letters. Check each sound in order, then the letters for each sound.',
     soundN: 'Sound {n}',
     removeSoundN: 'Remove sound {n}',
-    addSound: 'Add a sound',
+    addSound: '+ Add Sound',
+    hideBank: 'Hide sound bank',
+    playSounds: 'Play the sounds',
+    stopSounds: 'Stop sounds',
+    suggestSounds: 'Suggest the sounds',
+    suggestLoaded: 'Suggested sounds loaded. Check them, then press Keep these sounds.',
+    suggestFailed: 'Could not suggest sounds for this word.',
+    bankHint: 'Click a sound to add it, drag it onto a chip to replace it, or hover for teaching tips.',
+    bankIpa: '/ʃ/ IPA',
+    bankLetters: 'Aa letters',
+    bankLabelStyle: 'Sound label style',
+    showSpellings: 'Show spellings for {sound}',
+    moveEarlier: 'Move {sound} earlier',
+    moveLater: 'Move {sound} later',
+    playSound: 'Play sound {sound}',
+    noSoundRecording: 'No recording is available for {sound}.',
+    noSequenceRecording: 'No sound recordings are available yet.',
+    playingSequence: 'Playing {n}.',
+    addedSound: '{sound} added as sound {n}.',
+    replacedSound: '{sound} replaced sound {n}.',
+    movedSound: 'Moved {sound} to sound {n}.',
+    removedOneSound: 'Removed {sound}.',
     letters: 'Letters for each sound',
     lettersHint: 'One group of letters for each sound, with a space between: {example}',
     lettersUnknown: 'Type the letters for each sound, with a space between.',
@@ -262,7 +284,99 @@
     function open(host, word, options) {
       var opts = options || {};
       var id = 'wp-' + (++serial);
-      var state = { entry: null, editing: false, rec: null, audio: null, gone: false };
+      var state = { entry: null, editing: false, rec: null, audio: null, seqTimer: 0, seqRun: 0, gone: false };
+      var bankData = env.phonemeBank || (root && (root.AlloPhonemeBankData || (root.AlloModules && root.AlloModules.PhonemeBankData))) || null;
+      var rememberedMode = 'ipa';
+      var readLabelMode = function () {
+        if (typeof env.getLabelMode === 'function') {
+          try {
+            var v = env.getLabelMode();
+            if (v === 'ipa' || v === 'letters') return v;
+          } catch (_) {}
+        }
+        return rememberedMode;
+      };
+      var writeLabelMode = function (mode) {
+        rememberedMode = mode === 'letters' ? 'letters' : 'ipa';
+        if (typeof env.setLabelMode === 'function') {
+          try { env.setLabelMode(rememberedMode); } catch (_) {}
+        }
+      };
+      var resolveBankDisplay = function (key) {
+        if (bankData && typeof bankData.resolveDisplay === 'function') return bankData.resolveDisplay(key);
+        return { ipa: String(key || ''), graphemes: [String(key || '')], keyWord: example[key] || '' };
+      };
+      var guideFor = function (key) {
+        return (bankData && bankData.PHONEME_GUIDE && bankData.PHONEME_GUIDE[key]) || null;
+      };
+      var toCore = function (key) {
+        if (bankData && typeof bankData.toCoreLabel === 'function') {
+          return bankData.toCoreLabel(key, inventory, core && core.PHONEME_BANK_MATCHES);
+        }
+        return String(key || '');
+      };
+      var bankGraph = function (key) {
+        if (bankData && typeof bankData.displayGrapheme === 'function') return bankData.displayGrapheme(key);
+        return key === 'oo_short' ? 'ŏŏ' : key === 'schwa' ? 'ə' : String(key || '');
+      };
+      var phonemeCategories = function () {
+        if (bankData && bankData.PHONEME_BANK) return Object.keys(bankData.PHONEME_BANK).map(function (cat) { return [cat, bankData.PHONEME_BANK[cat]]; });
+        return groups.map(function (g) { return [g[0], g[1].map(function (r) { return r[0]; })]; });
+      };
+      var stopSequence = function () {
+        state.seqRun++;
+        if (state.seqTimer) { clearTimeout(state.seqTimer); state.seqTimer = 0; }
+      };
+      var playOneUri = function (uri) {
+        return new Promise(function (resolve, reject) {
+          if (typeof uri !== 'string' || uri.slice(0, 11).toLowerCase() !== 'data:audio/') { reject(new Error('bad audio')); return; }
+          var Player = root.Audio;
+          if (typeof Player !== 'function') { reject(new Error('no player')); return; }
+          var audio = new Player(uri);
+          state.audio = audio;
+          var done = false;
+          var finish = function () { if (!done) { done = true; resolve(true); } };
+          audio.onended = finish;
+          audio.onerror = finish;
+          try {
+            var going = audio.play();
+            if (going && typeof going.then === 'function') {
+              going.then(function () {
+                // In test environments (jsdom) without media playback events, settle quickly after play() resolves.
+                if (typeof audio.duration !== 'number' || !isFinite(audio.duration)) setTimeout(finish, 0);
+              }, function (err) { if (!done) { done = true; reject(err); } });
+            } else {
+              if (typeof audio.duration !== 'number' || !isFinite(audio.duration)) setTimeout(finish, 0);
+            }
+          } catch (err) {
+            if (!done) { done = true; reject(err); }
+          }
+        });
+      };
+      var playPhoneme = function (label, silentMissing) {
+        stopAudio();
+        if (typeof env.phonemeClip !== 'function') {
+          if (!silentMissing) said(soundsPart, fmt(TEXT.noSoundRecording, { sound: soundName(label) }));
+          return Promise.resolve(false);
+        }
+        return Promise.resolve().then(function () {
+          return env.phonemeClip(label, function (mb) { said(soundsPart, fmt(TEXT.gettingSounds, { mb: mb })); });
+        }).then(function (uri) {
+          if (state.gone) return false;
+          if (!uri) {
+            if (!silentMissing) said(soundsPart, fmt(TEXT.noSoundRecording, { sound: soundName(label) }));
+            return false;
+          }
+          return playOneUri(uri).then(function () { return true; }, function () {
+            return typeof env.playable === 'function'
+              ? env.playable(uri).then(playOneUri).then(function () { return true; }, function () { return false; })
+              : false;
+          });
+        }, function () {
+          if (!silentMissing) said(soundsPart, fmt(TEXT.noSoundRecording, { sound: soundName(label) }));
+          return false;
+        });
+      };
       var panel = el('div', 'wp');
       panel.id = id;
       panel.setAttribute('role', 'group');
@@ -385,12 +499,75 @@
         var guessed = !(entry && entry.sounds) && !dict;
         var list = start.length ? start : ['a'];
         var lettersTouched = false;
+        var bankOpen = false;
+        var labelMode = readLabelMode();
+        var expandedKey = '';
+        var dragged = null; // { kind: 'chip', index } | { kind: 'bank', label }
         var form = el('div', 'wp-editor');
         form.appendChild(el('p', 'hint', guessed ? TEXT.firstGuess : TEXT.editorHint));
         var picks = el('ol', 'wp-picks');
+        picks.setAttribute('aria-label', 'Sounds in ' + word);
+        picks.addEventListener('dragover', function (event) {
+          if (!dragged) return;
+          event.preventDefault();
+          picks.classList.add('is-drop-target');
+        });
+        picks.addEventListener('dragleave', function (event) {
+          if (event.target === picks) picks.classList.remove('is-drop-target');
+        });
+        picks.addEventListener('drop', function (event) {
+          if (!dragged) return;
+          event.preventDefault();
+          picks.classList.remove('is-drop-target');
+          if (dragged.kind === 'bank' && list.length < (limits.sounds || 24)) {
+            list.push(dragged.label);
+            var addedAt = list.length;
+            said(soundsPart, fmt(TEXT.addedSound, { sound: soundName(dragged.label), n: addedAt }));
+            dragged = null;
+            drawPicks(addedAt - 1);
+            suggest();
+          }
+          dragged = null;
+        });
         form.appendChild(picks);
-        var add = button(TEXT.addSound, 'btn-text');
-        form.appendChild(add);
+
+        var toolsRow = el('div', 'wp-editor-tools');
+        var playSeqBtn = button(TEXT.playSounds, '');
+        playSeqBtn.setAttribute('data-wp', 'play-sequence');
+        var addToggle = button(TEXT.addSound, 'btn-text');
+        addToggle.setAttribute('data-wp', 'add-sound-toggle');
+        addToggle.setAttribute('aria-expanded', 'false');
+        toolsRow.appendChild(playSeqBtn);
+        toolsRow.appendChild(addToggle);
+        if (typeof env.suggestSounds === 'function') {
+          var suggestBtn = button(TEXT.suggestSounds, 'btn-text');
+          suggestBtn.setAttribute('data-wp', 'suggest-sounds');
+          suggestBtn.addEventListener('click', function () {
+            suggestBtn.disabled = true;
+            Promise.resolve().then(function () { return env.suggestSounds(word); }).then(function (suggested) {
+              suggestBtn.disabled = false;
+              if (state.gone || !state.editing) return;
+              var mapped = (Array.isArray(suggested) ? suggested : []).map(toCore).filter(function (lbl) { return !inventory.length || inventory.indexOf(lbl) >= 0; }).slice(0, limits.sounds || 24);
+              if (!mapped.length) { said(soundsPart, TEXT.suggestFailed); return; }
+              list = mapped;
+              lettersTouched = false;
+              drawPicks(0);
+              suggest();
+              said(soundsPart, TEXT.suggestLoaded);
+            }, function () {
+              suggestBtn.disabled = false;
+              said(soundsPart, TEXT.suggestFailed);
+            });
+          });
+          toolsRow.appendChild(suggestBtn);
+        }
+        form.appendChild(toolsRow);
+
+        var bankBox = el('div', 'wp-bank');
+        bankBox.setAttribute('data-wp', 'phoneme-bank');
+        bankBox.hidden = true;
+        form.appendChild(bankBox);
+
         var letterId = id + '-letters', hintId = id + '-letters-hint';
         var field = el('div', 'field wp-field');
         var label = el('label', '', TEXT.letters);
@@ -426,54 +603,328 @@
           hint.textContent = chunks ? fmt(TEXT.lettersHint, { example: text }) : TEXT.lettersUnknown;
           if (!lettersTouched) input.value = text;
         };
-        var drawPicks = function (focusAt) {
+
+        var playSequence = function () {
+          if (state.seqTimer) {
+            stopSequence();
+            stopAudio();
+            playSeqBtn.textContent = TEXT.playSounds;
+            return;
+          }
+          stopSequence();
+          stopAudio();
+          if (!list.length) return;
+          var runId = ++state.seqRun;
+          var items = list.slice();
+          var playedAny = false;
+          playSeqBtn.textContent = TEXT.stopSounds;
+          said(soundsPart, fmt(TEXT.playingSequence, { n: count(items.length, 'sound') }));
+          var step = function (i) {
+            if (state.gone || !state.editing || state.seqRun !== runId) {
+              playSeqBtn.textContent = TEXT.playSounds;
+              return;
+            }
+            if (i >= items.length) {
+              state.seqTimer = 0;
+              playSeqBtn.textContent = TEXT.playSounds;
+              if (!playedAny) said(soundsPart, TEXT.noSequenceRecording);
+              return;
+            }
+            playPhoneme(items[i], true).then(function (ok) {
+              if (ok) playedAny = true;
+              if (state.gone || !state.editing || state.seqRun !== runId) {
+                playSeqBtn.textContent = TEXT.playSounds;
+                return;
+              }
+              if (i + 1 >= items.length) {
+                state.seqTimer = 0;
+                playSeqBtn.textContent = TEXT.playSounds;
+                if (!playedAny) said(soundsPart, TEXT.noSequenceRecording);
+                return;
+              }
+              state.seqTimer = setTimeout(function () {
+                state.seqTimer = 0;
+                step(i + 1);
+              }, SEQUENCE_GAP_MS);
+            });
+          };
+          step(0);
+        };
+        playSeqBtn.addEventListener('click', playSequence);
+
+        var drawBank = function () {
+          bankBox.textContent = '';
+          if (!bankOpen) { bankBox.hidden = true; return; }
+          bankBox.hidden = false;
+          var headRow = el('div', 'wp-bank-head');
+          headRow.appendChild(el('span', 'hint', TEXT.bankHint));
+          var modeGroup = el('div', 'wp-bank-mode');
+          modeGroup.setAttribute('role', 'group');
+          modeGroup.setAttribute('aria-label', TEXT.bankLabelStyle);
+          var ipaBtn = el('button', '', TEXT.bankIpa);
+          ipaBtn.type = 'button';
+          ipaBtn.setAttribute('data-wp', 'label-mode-ipa');
+          ipaBtn.setAttribute('aria-pressed', String(labelMode === 'ipa'));
+          ipaBtn.addEventListener('click', function () {
+            labelMode = 'ipa';
+            writeLabelMode('ipa');
+            drawPicks();
+            drawBank();
+          });
+          var lettersBtn = el('button', '', TEXT.bankLetters);
+          lettersBtn.type = 'button';
+          lettersBtn.setAttribute('data-wp', 'label-mode-letters');
+          lettersBtn.setAttribute('aria-pressed', String(labelMode === 'letters'));
+          lettersBtn.addEventListener('click', function () {
+            labelMode = 'letters';
+            writeLabelMode('letters');
+            drawPicks();
+            drawBank();
+          });
+          modeGroup.appendChild(ipaBtn);
+          modeGroup.appendChild(lettersBtn);
+          headRow.appendChild(modeGroup);
+          bankBox.appendChild(headRow);
+
+          var catHints = (bankData && bankData.CATEGORY_HINTS) || {};
+          phonemeCategories().forEach(function (pair) {
+            var cat = pair[0], keys = pair[1];
+            var sec = el('div', 'wp-bank-cat');
+            var h = el('h5', 'wp-bank-cat-title', cat);
+            if (catHints[cat]) h.title = catHints[cat];
+            sec.appendChild(h);
+            var grid = el('div', 'wp-bank-grid');
+            keys.forEach(function (bankKey) {
+              var coreLabel = toCore(bankKey);
+              if (inventory.length && inventory.indexOf(coreLabel) < 0) return;
+              var disp = resolveBankDisplay(bankKey);
+              var guide = guideFor(bankKey) || guideFor(coreLabel);
+              var graph = bankGraph(bankKey);
+              var ipaLabel = '/' + disp.ipa + '/';
+              var lead = labelMode === 'ipa' ? ipaLabel : graph;
+              var caption = labelMode === 'ipa' ? graph : ipaLabel;
+              var itemWrap = el('div', 'wp-bank-item');
+              var card = el('div', 'wp-bank-card');
+
+              var playBtn = el('button', 'wp-bank-play', String.fromCodePoint ? String.fromCodePoint(0x1F50A) : 'Play');
+              playBtn.type = 'button';
+              playBtn.setAttribute('data-wp', 'bank-play');
+              playBtn.setAttribute('data-sound', coreLabel);
+              playBtn.setAttribute('aria-label', (guide ? guide.label : soundName(coreLabel)) + ' — ' + fmt(TEXT.playSound, { sound: soundName(coreLabel) }));
+              playBtn.title = guide ? guide.label + ' (' + guide.ipa + ') — ' + guide.examples : fmt(TEXT.playSound, { sound: soundName(coreLabel) });
+              playBtn.addEventListener('click', function () { stopSequence(); playPhoneme(coreLabel, false); });
+              card.appendChild(playBtn);
+
+              var addBtn = el('button', 'wp-bank-add');
+              addBtn.type = 'button';
+              addBtn.setAttribute('data-wp', 'bank-add');
+              addBtn.setAttribute('data-bank-key', bankKey);
+              addBtn.setAttribute('data-sound', coreLabel);
+              addBtn.setAttribute('draggable', 'true');
+              addBtn.setAttribute('aria-label', 'Add ' + (guide ? guide.label : soundName(coreLabel)) + ' (' + ipaLabel + ')');
+              addBtn.title = guide
+                ? guide.label + ': ' + guide.tip + (guide.confusesWith && guide.confusesWith.length ? ' Often confused with: ' + guide.confusesWith.join(', ') + '.' : '')
+                : 'Add ' + ipaLabel + ' (' + graph + ')';
+              addBtn.appendChild(el('span', 'wp-bank-lead', lead));
+              addBtn.appendChild(el('span', 'wp-bank-sub', caption));
+              addBtn.disabled = list.length >= (limits.sounds || 24);
+              addBtn.addEventListener('click', function () {
+                if (list.length >= (limits.sounds || 24)) return;
+                list.push(coreLabel);
+                var pos = list.length;
+                said(soundsPart, fmt(TEXT.addedSound, { sound: soundName(coreLabel), n: pos }));
+                drawPicks();
+                suggest();
+                if (list.length >= (limits.sounds || 24)) drawBank();
+              });
+              addBtn.addEventListener('dragstart', function (event) {
+                dragged = { kind: 'bank', label: coreLabel };
+                if (event.dataTransfer) {
+                  try { event.dataTransfer.effectAllowed = 'copy'; event.dataTransfer.setData('text/plain', coreLabel); } catch (_) {}
+                }
+              });
+              addBtn.addEventListener('dragend', function () { dragged = null; picks.classList.remove('is-drop-target'); });
+              card.appendChild(addBtn);
+
+              var hasSpellings = Array.isArray(disp.graphemes) && (disp.graphemes.length > 1 || !!disp.keyWord);
+              if (hasSpellings) {
+                var isExp = expandedKey === bankKey;
+                var moreBtn = el('button', 'wp-bank-more', isExp ? '▴' : '⋯');
+                moreBtn.type = 'button';
+                moreBtn.setAttribute('data-wp', 'bank-spellings');
+                moreBtn.setAttribute('data-bank-key', bankKey);
+                moreBtn.setAttribute('aria-expanded', String(isExp));
+                moreBtn.setAttribute('aria-label', fmt(TEXT.showSpellings, { sound: ipaLabel }));
+                moreBtn.title = fmt(TEXT.showSpellings, { sound: ipaLabel });
+                moreBtn.addEventListener('click', function () {
+                  expandedKey = isExp ? '' : bankKey;
+                  drawBank();
+                  var refocus = bankBox.querySelector('[data-wp="bank-spellings"][data-bank-key="' + bankKey + '"]');
+                  if (refocus) refocus.focus();
+                });
+                card.appendChild(moreBtn);
+              }
+              itemWrap.appendChild(card);
+
+              if (expandedKey === bankKey) {
+                var tray = el('div', 'wp-bank-spellings');
+                tray.appendChild(el('strong', '', ipaLabel));
+                if (disp.keyWord) tray.appendChild(doc.createTextNode(' · as in ' + disp.keyWord));
+                if (guide && guide.tip) tray.appendChild(el('div', '', guide.tip));
+                var spList = el('div', 'wp-bank-spellings-list');
+                disp.graphemes.forEach(function (g) { spList.appendChild(el('span', 'wp-bank-spellings-pill', g)); });
+                tray.appendChild(spList);
+                itemWrap.appendChild(tray);
+              }
+              grid.appendChild(itemWrap);
+            });
+            sec.appendChild(grid);
+            bankBox.appendChild(sec);
+          });
+        };
+
+        var drawPicks = function (focusIndex, focusPart) {
           picks.textContent = '';
           list.forEach(function (labelNow, index) {
-            var item = el('li');
-            var selectId = id + '-sound-' + index;
-            var name = el('label', 'sr-only', fmt(TEXT.soundN, { n: index + 1 }));
-            name.setAttribute('for', selectId);
-            var select = el('select');
-            select.id = selectId;
-            groups.forEach(function (group) {
-              var box = doc.createElement('optgroup');
-              box.label = group[0];
-              group[1].forEach(function (row) {
-                var option = el('option', '', describe(row[0]));
-                option.value = row[0];
-                box.appendChild(option);
-              });
-              select.appendChild(box);
+            var disp = resolveBankDisplay(labelNow);
+            var guide = guideFor(labelNow);
+            var graph = bankGraph(labelNow);
+            var ipaLabel = '/' + disp.ipa + '/';
+            var lead = labelMode === 'ipa' ? ipaLabel : graph;
+            var caption = labelMode === 'ipa' ? graph : ipaLabel;
+            var spokenName = soundName(labelNow);
+
+            var item = el('li', 'wp-chip');
+            item.setAttribute('aria-label', spokenName + ', ' + fmt(TEXT.soundN, { n: index + 1 }) + ' of ' + list.length);
+            item.setAttribute('data-sound', labelNow);
+            item.setAttribute('draggable', 'true');
+            item.title = guide ? guide.label + ' (' + guide.ipa + ') — ' + guide.examples : describe(labelNow);
+            item.addEventListener('dragstart', function (event) {
+              dragged = { kind: 'chip', index: index, label: labelNow };
+              if (event.dataTransfer) {
+                try { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', labelNow); } catch (_) {}
+              }
             });
-            select.value = labelNow;
-            select.addEventListener('change', function () { list[index] = select.value; suggest(); });
-            var remove = button(String.fromCharCode(215), 'wp-x', fmt(TEXT.removeSoundN, { n: index + 1 }));
-            remove.disabled = list.length < 2;
-            remove.addEventListener('click', function () {
-              list.splice(index, 1);
-              drawPicks(Math.min(index, list.length - 1));
+            item.addEventListener('dragover', function (event) {
+              if (!dragged) return;
+              event.preventDefault();
+              event.stopPropagation();
+              item.classList.add('is-drag-over');
+            });
+            item.addEventListener('dragleave', function () { item.classList.remove('is-drag-over'); });
+            item.addEventListener('drop', function (event) {
+              if (!dragged) return;
+              event.preventDefault();
+              event.stopPropagation();
+              item.classList.remove('is-drag-over');
+              picks.classList.remove('is-drop-target');
+              if (dragged.kind === 'chip' && dragged.index !== index) {
+                var moved = list.splice(dragged.index, 1)[0];
+                list.splice(index, 0, moved);
+                said(soundsPart, fmt(TEXT.movedSound, { sound: soundName(moved), n: index + 1 }));
+                dragged = null;
+                drawPicks(index, 'play-sound');
+                suggest();
+              } else if (dragged.kind === 'bank') {
+                list[index] = dragged.label;
+                said(soundsPart, fmt(TEXT.replacedSound, { sound: soundName(dragged.label), n: index + 1 }));
+                dragged = null;
+                drawPicks(index, 'play-sound');
+                suggest();
+              }
+              dragged = null;
+            });
+            item.addEventListener('dragend', function () { dragged = null; item.classList.remove('is-drag-over'); picks.classList.remove('is-drop-target'); });
+
+            item.appendChild(el('span', 'wp-chip-num', String(index + 1)));
+
+            var playBtn = el('button', 'wp-chip-btn', String.fromCodePoint ? String.fromCodePoint(0x1F50A) : 'Play');
+            playBtn.type = 'button';
+            playBtn.setAttribute('data-wp', 'play-sound');
+            playBtn.setAttribute('data-sound', labelNow);
+            playBtn.setAttribute('aria-label', fmt(TEXT.playSound, { sound: spokenName }));
+            playBtn.title = fmt(TEXT.playSound, { sound: spokenName });
+            playBtn.addEventListener('click', function () { stopSequence(); playPhoneme(labelNow, false); });
+            item.appendChild(playBtn);
+
+            var lbl = el('span', 'wp-chip-label');
+            lbl.appendChild(el('span', 'wp-chip-lead', lead));
+            lbl.appendChild(el('span', 'wp-chip-sub', caption));
+            item.appendChild(lbl);
+
+            var left = el('button', 'wp-chip-btn', '◀');
+            left.type = 'button';
+            left.setAttribute('data-wp', 'move-earlier');
+            left.setAttribute('aria-label', fmt(TEXT.moveEarlier, { sound: spokenName }));
+            left.disabled = index === 0;
+            left.addEventListener('click', function () {
+              if (index <= 0) return;
+              var moved = list.splice(index, 1)[0];
+              list.splice(index - 1, 0, moved);
+              said(soundsPart, fmt(TEXT.movedSound, { sound: soundName(moved), n: index }));
+              drawPicks(index - 1, 'move-earlier');
               suggest();
             });
-            item.appendChild(name);
-            item.appendChild(select);
+            item.appendChild(left);
+
+            var right = el('button', 'wp-chip-btn', '▶');
+            right.type = 'button';
+            right.setAttribute('data-wp', 'move-later');
+            right.setAttribute('aria-label', fmt(TEXT.moveLater, { sound: spokenName }));
+            right.disabled = index === list.length - 1;
+            right.addEventListener('click', function () {
+              if (index >= list.length - 1) return;
+              var moved = list.splice(index, 1)[0];
+              list.splice(index + 1, 0, moved);
+              said(soundsPart, fmt(TEXT.movedSound, { sound: soundName(moved), n: index + 2 }));
+              drawPicks(index + 1, 'move-later');
+              suggest();
+            });
+            item.appendChild(right);
+
+            var remove = button(String.fromCharCode(215), 'wp-x', fmt(TEXT.removeSoundN, { n: index + 1 }) + ': ' + spokenName);
+            remove.setAttribute('data-wp', 'remove-sound');
+            remove.disabled = list.length < 2;
+            remove.addEventListener('click', function () {
+              var gone = list.splice(index, 1)[0];
+              said(soundsPart, fmt(TEXT.removedOneSound, { sound: soundName(gone) }));
+              drawPicks(Math.min(index, list.length - 1), 'play-sound');
+              suggest();
+              if (bankOpen) drawBank();
+            });
             item.appendChild(remove);
             picks.appendChild(item);
           });
-          add.disabled = list.length >= (limits.sounds || 24);
-          if (focusAt != null && focusAt >= 0) { var target = picks.querySelectorAll('select')[focusAt]; if (target) target.focus(); }
+          addToggle.disabled = !bankOpen && list.length >= (limits.sounds || 24);
+          if (focusIndex != null && focusIndex >= 0) {
+            var chips = picks.querySelectorAll('.wp-chip');
+            var chip = chips[focusIndex];
+            if (chip) {
+              var target = focusPart ? chip.querySelector('[data-wp="' + focusPart + '"]') : chip.querySelector('button');
+              if (target && !target.disabled) target.focus();
+              else {
+                var fallback = chip.querySelector('button:not(:disabled)');
+                if (fallback) fallback.focus();
+              }
+            }
+          }
         };
-        add.addEventListener('click', function () {
-          list.push(list[list.length - 1] || 'a');
-          drawPicks(list.length - 1);
-          suggest();
+
+        addToggle.addEventListener('click', function () {
+          bankOpen = !bankOpen;
+          addToggle.setAttribute('aria-expanded', String(bankOpen));
+          addToggle.textContent = bankOpen ? TEXT.hideBank : TEXT.addSound;
+          drawBank();
         });
         input.addEventListener('input', function () { lettersTouched = true; problem.textContent = ''; });
-        cancel.addEventListener('click', function () { state.editing = false; drawSounds('change-sounds'); });
+        cancel.addEventListener('click', function () { stopSequence(); stopAudio(); state.editing = false; drawSounds('change-sounds'); });
         keep.addEventListener('click', function () {
           var spelling = readLetters();
           if (!spelling) { input.focus(); return; }
+          stopSequence();
+          stopAudio();
           keep.disabled = true;
-          put({ sounds: { sounds: list.slice(), spelling: spelling } }, soundsPart, TEXT.keptSounds).then(function (stored) {
+          put({ sounds: { sounds: list.slice(), spelling: spelling, confirmedBy: 'teacher', confirmedAt: new Date().toISOString() } }, soundsPart, TEXT.keptSounds).then(function (stored) {
             keep.disabled = false;
             if (!stored) return;
             state.editing = false;
@@ -498,7 +949,7 @@
           var at = 0;
           return groupsTyped.map(function (text, index) { var row = { text: text, start: index, size: 1, at: at }; at += text.length; return row; });
         };
-        drawPicks(0);
+        drawPicks(0, 'play-sound');
         suggest();
       }
 
@@ -754,9 +1205,11 @@
       drawSounds();
       drawClip();
       drawPicture();
+      if (opts.openEditor && canKeep) openEditor();
       return {
         root: panel,
         word: word,
+        openSoundsEditor: function () { if (!state.gone && !state.editing) openEditor(); },
         // The entry changed (here, or in another tab): redraw, but never under the teacher's hands.
         update: function (entry) {
           state.entry = isObject(entry) ? entry : null;
@@ -769,6 +1222,7 @@
         focus: function () { title.focus(); },
         destroy: function () {
           state.gone = true;
+          stopSequence();
           stopAudio();
           endRecording();
           if (panel.parentNode) panel.parentNode.removeChild(panel);

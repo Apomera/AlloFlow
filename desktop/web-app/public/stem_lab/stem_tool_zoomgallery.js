@@ -1301,6 +1301,32 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacy()); }); return; }
         done(legacy());
       }
+      function downloadNotes() {
+        var text = notesText();
+        var ok = false;
+        try {
+          if (typeof document !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+            var slug = current && current.id ? String(current.id).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 32) : 'notes';
+            var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'zoom-gallery-' + (slug || 'notes') + '.txt';
+            a.rel = 'noopener';
+            if (document.body) document.body.appendChild(a);
+            a.click();
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!mountedRef.current) return;
+        var msg = ok ? t('stem.zoomGallery.notes_downloaded', 'Downloaded .txt!') : t('stem.zoomGallery.notes_download_failed', 'Download unavailable');
+        setCopied(msg);
+        say(msg);
+        clearTimeout(copiedTimerRef.current);
+        copiedTimerRef.current = setTimeout(function () { if (mountedRef.current) setCopied(''); }, 2200);
+      }
       function askCoach() {
         if (!current || !mem || busy) return;
         if (!aiOn) { setNote(current.id, { feedback: nextReflect() }); bumpSlice('coachCount'); return; }
@@ -1570,7 +1596,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               mem.feedback,
               speakBtn('feedback', mem.feedback) ? h('div', { style: { marginTop: 8 } }, speakBtn('feedback', mem.feedback)) : null) : null,
             h('div', { key: 'row', style: { display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' } },
-              h('button', { type: 'button', style: btnBase, onClick: copyNotes }, copied || W('copy_notes')),
+              h('button', { type: 'button', style: btnBase, onClick: copyNotes }, W('copy_notes')),
+              h('button', { type: 'button', style: btnBase, onClick: downloadNotes }, '⬇ ' + t('stem.zoomGallery.download_notes', 'Download .txt')),
+              copied ? h('span', { role: 'status', style: { fontSize: '0.75rem', fontWeight: 700, color: P.ok } }, copied) : null,
               h('span', { style: { fontSize: '0.6875rem', color: P.dim } }, I('notes_saved')))
           ];
         }
@@ -1578,7 +1606,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
           // Micro progress bar across the 3 Notice-Wonder-Coach stages
           h('div', { style: { height: 5, borderRadius: 999, background: P.bg, border: '1px solid ' + P.softLine, overflow: 'hidden' }, 'aria-hidden': 'true' },
-            h('div', { style: { width: Math.round((doneCount / 3) * 100) + '%', height: '100%', background: theme === 'contrast' ? P.ok : 'linear-gradient(90deg, ' + P.accent + ', ' + P.ok + ')', transition: 'width 0.2s ease' } })
+            h('div', { style: { width: Math.round((doneCount / 3) * 100) + '%', height: '100%', background: theme === 'contrast' ? P.ok : 'linear-gradient(90deg, ' + P.accent + ', ' + P.ok + ')', transition: ctx.reduceMotion ? 'none' : 'width 0.2s ease' } })
           ),
           h('div', { role: 'tablist', 'aria-label': t('stem.zoomGallery.steps_aria', WIN.steps_aria), style: { display: 'flex', gap: 4 } }, tabBtn('notice', W('step_notice')), tabBtn('wonder', W('step_wonder')), tabBtn('coach', W('step_coach'))),
           body

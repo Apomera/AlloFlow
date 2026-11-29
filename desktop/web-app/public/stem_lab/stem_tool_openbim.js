@@ -575,7 +575,7 @@
     }).join('');
     var questions = (recipe.reviewQuestions || []).map(function (item) { return '<li>' + escape(item) + '</li>'; }).join('');
     var proxyNote = recipe.architectureStudio ? '<p><strong>Architecture Studio handoff:</strong> ' + escape(recipe.architectureStudio.blockCount) + ' source blocks export as approximate, unclassified proxy boxes.</p>' : '';
-    popup.document.write('<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>' + escape(recipe.name) + '</title><style>@page{margin:.55in}body{font:12px/1.5 system-ui,sans-serif;color:#172033;max-width:900px;margin:auto}h1{font-size:28px}h2{font-size:17px}header{border-bottom:3px solid #155e75}table{width:100%;border-collapse:collapse}th,td{text-align:left;border:1px solid #a8b4c5;padding:7px;vertical-align:top}.notice{margin-top:18px;padding:12px;background:#eef6f8;border:1px solid #88b8c3}@media print{button{display:none}}</style></head><body><header><p>AlloFlow OpenBIM Companion</p><h1>' + escape(recipe.name) + '</h1><p>' + escape(recipe.brief) + '</p></header><h2>Spatial plan</h2>' + storeys + '<h2>Semantic element inventory</h2><table><thead><tr><th scope="col">IFC class</th><th scope="col">Name</th><th scope="col">Count</th><th scope="col">Storey</th></tr></thead><tbody>' + elements + '</tbody></table>' + proxyNote + '<h2>Questions for the next review</h2><ul>' + questions + '</ul><div class="notice"><strong>Concept-model boundary:</strong> ' + escape(recipe.interoperability.limitations) + '</div><p>Prepared for IFC4 exchange. Continue in Bonsai using the exported recipe and IfcOpenShell starter script.</p><button onclick="window.print()">Print this project brief</button></body></html>');
+    popup.document.write('<!doctype html><html lang="' + String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') + '"' + (document.documentElement.dir === 'rtl' ? ' dir="rtl"' : '') + '><head><title>' + escape(recipe.name) + '</title><style>@page{margin:.55in}body{font:12px/1.5 system-ui,sans-serif;color:#172033;max-width:900px;margin:auto}h1{font-size:28px}h2{font-size:17px}header{border-bottom:3px solid #155e75}table{width:100%;border-collapse:collapse}th,td{text-align:left;border:1px solid #a8b4c5;padding:7px;vertical-align:top}.notice{margin-top:18px;padding:12px;background:#eef6f8;border:1px solid #88b8c3}@media print{button{display:none}}</style></head><body><header><p>AlloFlow OpenBIM Companion</p><h1>' + escape(recipe.name) + '</h1><p>' + escape(recipe.brief) + '</p></header><h2>Spatial plan</h2>' + storeys + '<h2>Semantic element inventory</h2><table><thead><tr><th scope="col">IFC class</th><th scope="col">Name</th><th scope="col">Count</th><th scope="col">Storey</th></tr></thead><tbody>' + elements + '</tbody></table>' + proxyNote + '<h2>Questions for the next review</h2><ul>' + questions + '</ul><div class="notice"><strong>Concept-model boundary:</strong> ' + escape(recipe.interoperability.limitations) + '</div><p>Prepared for IFC4 exchange. Continue in Bonsai using the exported recipe and IfcOpenShell starter script.</p><button type="button" onclick="window.print()">Print this project brief</button></body></html>');
     popup.document.close();
     return true;
   }
@@ -618,11 +618,53 @@
       var update = function (patch) { if (typeof ctx.updateMulti === 'function') ctx.updateMulti('openBim', patch); };
       var draftSeqRef = React.useRef(0);
       var mountedRef = React.useRef(true);
+      var _obSpeakState = React.useState('');
+      var speakingKey = _obSpeakState[0], setSpeakingKey = _obSpeakState[1];
+      function stopBimSpeech() {
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+        if (mountedRef.current) setSpeakingKey('');
+      }
+      function toggleBimSpeak(key, text) {
+        if (!text) return;
+        if (speakingKey === key) { stopBimSpeech(); return; }
+        stopBimSpeech();
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          announce(text);
+          return;
+        }
+        setSpeakingKey(key);
+        var done = function () { if (mountedRef.current) setSpeakingKey(function (cur) { return cur === key ? '' : cur; }); };
+        try {
+          if (typeof ctx.handleSpeak === 'function') {
+            var res = ctx.handleSpeak(text);
+            if (res && typeof res.finally === 'function') { res.finally(done); return; }
+            if (res && typeof res.then === 'function') { res.then(done, done); return; }
+            return;
+          }
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            var sp = window.AlloSpeechPlayer.speak(text, { onEnd: done, onError: done });
+            if (sp && typeof sp.then === 'function') sp.then(done, done);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            var u = new SpeechSynthesisUtterance(text);
+            u.onend = done;
+            u.onerror = done;
+            window.speechSynthesis.speak(u);
+            return;
+          }
+        } catch (_) {}
+        announce(text);
+        done();
+      }
       React.useEffect(function () {
         mountedRef.current = true;
         return function () {
           mountedRef.current = false;
           draftSeqRef.current += 1;
+          try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
         };
       }, []);
       var brief = state.brief || SAMPLE_BRIEFS[0];
@@ -681,6 +723,7 @@
           key: opts.key,
           type: 'button', onClick: onClick, disabled: !!opts.disabled,
           'aria-label': opts.ariaLabel || label,
+          'aria-pressed': opts.ariaPressed,
           style: {
             border: opts.primary ? primaryBorder : (isContrast ? '2px solid #ffff00' : '1px solid ' + colors.border),
             borderRadius: 9, padding: opts.compact ? '6px 10px' : '9px 14px',
@@ -689,7 +732,7 @@
             color: opts.primary ? primaryInk : colors.ink,
             fontSize: opts.compact ? 12 : 13, fontWeight: 800,
             cursor: opts.disabled ? 'not-allowed' : 'pointer', opacity: opts.disabled ? 0.55 : 1,
-            transition: 'transform .14s ease, border-color .14s ease'
+            transition: ctx.reduceMotion ? 'none' : 'transform .14s ease, border-color .14s ease'
           }
         }, label);
       };
@@ -775,6 +818,39 @@
         if (!approved) return;
         var ok = downloadText(slug(approved.name) + '-ifcopenshell.py', buildIfcPython(approved), 'text/x-python;charset=utf-8');
         toast(ok ? 'IfcOpenShell starter script downloaded.' : 'This browser could not download the script.', ok ? 'success' : 'error');
+      }
+
+      function copyBriefMarkdown() {
+        if (!approved) return;
+        var lines = [
+          '# ' + approved.name,
+          '',
+          'Brief: ' + approved.brief,
+          'Schema: ' + approved.ifcSchema + ' · Units: ' + approved.units,
+          '',
+          '## Spatial plan'
+        ];
+        (approved.storeys || []).forEach(function (st) {
+          lines.push('- ' + st.name + ' (+' + Number(st.elevationMetres || 0).toFixed(1) + ' m): ' + (st.spaces || []).join(', '));
+        });
+        lines.push('', '## Semantic element inventory');
+        (approved.elements || []).forEach(function (item) {
+          lines.push('- ' + item.name + ' (' + item.ifcClass + ') × ' + item.count + ' — ' + item.storey + ': ' + item.reason);
+        });
+        if (approved.reviewQuestions && approved.reviewQuestions.length) {
+          lines.push('', '## Review questions');
+          approved.reviewQuestions.forEach(function (q) { lines.push('- ' + q); });
+        }
+        lines.push('', 'Concept-model boundary: ' + (approved.interoperability && approved.interoperability.limitations || 'Educational concept model only.'));
+        var md = lines.join('\n') + '\n';
+        var done = function (ok) {
+          var msg = ok ? 'Project brief & inventory copied to clipboard.' : 'Copy unavailable; use Download or Print instead.';
+          toast(msg, ok ? 'success' : 'error');
+          announce(msg);
+        };
+        try {
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(md)).then(function (r) { done(r !== false); }, function () { done(false); });
+        } catch (_) { done(false); }
       }
 
       function importRecipeFile(event) {
@@ -1019,7 +1095,8 @@
               el('select', { value: requestedStoreys, onChange: function (event) { update({ requestedStoreys: Number(event.target.value) }); }, style: { display: 'block', marginTop: 4, minWidth: 150, padding: '8px 10px', border: '1px solid ' + colors.border, borderRadius: 8, background: colors.panel, color: colors.ink } },
                 [1, 2, 3].map(function (count) { return el('option', { key: count, value: count }, count + (count === 1 ? ' storey' : ' storeys')); }))),
             button(state.aiBusy ? 'Drafting...' : (aiAvailable ? 'Draft with Gemini' : 'Draft proposal'), function () { draft(true); }, { primary: true, disabled: state.aiBusy || plain(brief, 1200).length < 15 }),
-            aiAvailable && button('Use rules-based planner', function () { draft(false); }, { disabled: state.aiBusy })
+            aiAvailable && button('Use rules-based planner', function () { draft(false); }, { disabled: state.aiBusy }),
+            button(speakingKey === 'brief' ? '⏹ Stop' : '🔊 Listen to brief', function () { toggleBimSpeak('brief', plain(brief, 1200)); }, { ariaPressed: speakingKey === 'brief' ? 'true' : 'false', disabled: !plain(brief, 1200) })
           ),
           el('p', { style: { color: colors.soft, fontSize: 11.5, lineHeight: 1.45, margin: '10px 0 0' } }, aiAvailable ? 'Gemini may propose a structure, but AlloFlow filters it to an IFC class allowlist and nothing is approved automatically.' : 'The offline planner remains fully usable. Connect Gemini later for more nuanced space suggestions.')
         ),
@@ -1074,7 +1151,12 @@
             el('ul', { style: { margin: 0, paddingLeft: 19, color: colors.soft, fontSize: 12, lineHeight: 1.55 } }, proposal.assumptions.map(function (item) { return el('li', { key: item }, item); }))
           ),
           card(
-            el('h3', { style: { margin: '0 0 7px', color: colors.ink, fontSize: 16 } }, 'Model-readiness questions'),
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 7 } },
+              el('h3', { style: { margin: 0, color: colors.ink, fontSize: 16 } }, 'Model-readiness questions'),
+              button(speakingKey === 'questions' ? '⏹ Stop' : '🔊 Listen', function () {
+                toggleBimSpeak('questions', 'Model-readiness questions for ' + proposal.name + '. ' + readiness.checks.concat(readiness.questions).join(' '));
+              }, { compact: true, ariaPressed: speakingKey === 'questions' ? 'true' : 'false' })
+            ),
             readiness.checks.length > 0 && el('p', { style: { margin: '0 0 7px', color: colors.teal, fontSize: 12, lineHeight: 1.5, fontWeight: 750 } }, readiness.checks.join(' ')),
             el('ul', { style: { margin: 0, paddingLeft: 19, color: colors.soft, fontSize: 12, lineHeight: 1.55 } }, readiness.questions.map(function (item) { return el('li', { key: item }, item); })),
             el('p', { style: { margin: '8px 0 0', color: colors.gold, fontSize: 11, lineHeight: 1.45 } }, 'These prompts support review; they are not code or safety checks.')
@@ -1118,6 +1200,7 @@
           el('div', { style: { display: 'grid', gap: 8, marginTop: 13 } },
             button('Download OpenBIM recipe (.json)', exportRecipe, { primary: true }),
             button('Download IfcOpenShell starter (.py)', exportPython),
+            button('📋 Copy brief & inventory (.md)', copyBriefMarkdown),
             button('Print project brief', function () { if (!printProject(approved)) toast('Allow pop-ups to print the project brief.', 'error'); }),
             button('Return to review', function () { update({ stage: 'review' }); })
           )

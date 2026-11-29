@@ -26,6 +26,7 @@
 <script src="word_practice_core.js" defer></script>
 <script src="word_practice_media.js" defer></script>
 <script src="symbol_runner_core.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
 <script src="packet_symbol_runner_builder.js" defer></script>
 <script src="packets-symbol-runner.js" defer></script>
 </head>
@@ -43,6 +44,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -50,9 +53,9 @@
         <a href="packets-symbol-runner.html" aria-current="page">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -63,6 +66,7 @@
         <a href="packets-compile.html">Compile Activity</a>
         <a href="packets-present-export.html">Present &amp; print</a>
         <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
       </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -341,6 +345,17 @@
         <p id="sr-after-code" hidden>The answers screen inside the file opens with your teacher code. This page has not kept the code.</p>
       </div>
 
+      <details class="batch" id="station-bilingual-fold">
+        <summary>Shared-device Station Mode &amp; home-language bridge</summary>
+        <div class="batch-body">
+          <div class="block">
+            <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared-Device Station Mode</span></label>
+            <span class="hint" id="station-mode-hint">15-student encrypted QR deck for shared classroom iPads/Chromebooks — clears between students with zero browser storage.</span>
+          </div>
+          <div class="block" id="bilingual-langs"></div>
+        </div>
+      </details>
+
       <details class="batch" id="sr-batch">
         <summary>Put student code names in the file</summary>
         <div class="batch-body">
@@ -366,10 +381,31 @@
       <details class="why sr-more" id="sr-more">
         <summary>More things to make from these symbols</summary>
         <p class="hint">Each one is saved as its own file. Printed sheets have no sound.</p>
+        <div class="field-row sr-print-opts">
+          <div class="field">
+            <label for="f-ws-font">Print font</label>
+            <select id="f-ws-font">
+              <option value="arial" selected>Arial (Default)</option>
+              <option value="lexend">Lexend</option>
+              <option value="atkinson">Atkinson Hyperlegible</option>
+              <option value="opendyslexic">OpenDyslexic</option>
+              <option value="andika">Andika (SIL)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-ws-page-size">Page size</label>
+            <select id="f-ws-page-size">
+              <option value="letter" selected>US Letter</option>
+              <option value="a4">A4</option>
+            </select>
+          </div>
+        </div>
         <div class="sr-export-bar">
           <button type="button" class="btn btn-small" id="sr-save-ran-grid">A sheet of 40 to print (5 by 8)</button>
           <button type="button" class="btn btn-small" id="sr-save-flashcards">Flashcards to print</button>
           <button type="button" class="btn btn-small" id="sr-save-ccc">Cover, copy, compare sheet to print</button>
+          <button type="button" class="btn btn-small" id="sr-save-docx">Download Word (.docx)</button>
+          <button type="button" class="btn btn-small" id="download-bundle">Download classroom bundle (.zip)</button>
           <button type="button" class="btn btn-small" id="sr-save-pptx">Slides, one symbol on each (.pptx)</button>
           <button type="button" class="btn btn-small" id="sr-open-present-export">Open the words in Present &amp; print word cards</button>
         </div>

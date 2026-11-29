@@ -128,7 +128,7 @@ window.StemLab = window.StemLab || {
         fnMuted = !!window.__alloIsGlobalMuted();
       }
     } catch (e) { fnMuted = false; }
-    var flagMuted = (typeof window !== 'undefined') && !!window._alloGlobalMute;
+    var flagMuted = (typeof window !== 'undefined') && !!(window._alloGlobalMute || window.__alloGlobalMuted === true);
     return fnMuted || flagMuted;
   }
   var _audioCtx = null;
@@ -1455,9 +1455,21 @@ window.StemLab = window.StemLab || {
       var isTeacher = ctx.isTeacherMode === true;
       // Student AI-off: no window.callGemini alias; AI controls render only when the host says text AI is usable.
       var _anglesAiFn = ctx.callGemini;
-      var _anglesAiOn = ctx.aiAvailable !== false && typeof _anglesAiFn === 'function' && !_anglesAiFn._alloQrBlocked && (typeof window.__alloAiUsable === 'function' ? !!window.__alloAiUsable('text', _anglesAiFn) : !((window.__alloStudentAiDisabled === true && !isTeacher) || window.__alloAiSecretsLocked === true));
-      var aiAllowed = ctx.aiHintsEnabled !== false && ctx.aiAvailable !== false;
-      var callGemini = aiAllowed && _anglesAiOn ? _anglesAiFn : null;
+      var _anglesEnvBlocked = typeof window !== 'undefined' && !!(window.__alloStudentAiDisabled || window.__alloAiSecretsLocked);
+      var _anglesCheckHostAi = function(fn) {
+        if (ctx.aiAvailable === false || ctx.aiHintsEnabled === false || typeof fn !== 'function' || fn._alloQrBlocked || _anglesEnvBlocked) return false;
+        if (typeof window !== 'undefined' && typeof window.__alloAiUsable !== 'undefined') {
+          var usable = false;
+          try {
+            usable = typeof window.__alloAiUsable === 'function' ? !!window.__alloAiUsable('text', fn) : !!window.__alloAiUsable;
+          } catch (e) { usable = false; }
+          if (!usable) return false;
+        }
+        return true;
+      };
+      var _anglesAiOn = _anglesCheckHostAi(_anglesAiFn);
+      var aiAllowed = ctx.aiHintsEnabled !== false && ctx.aiAvailable !== false && !_anglesEnvBlocked;
+      var callGemini = _anglesAiOn ? _anglesAiFn : null;
       var announce = function(msg) {
         if (!msg) return;
         if (typeof ctx.announceToSR === 'function') { try { ctx.announceToSR(msg); return; } catch (e) { /* fall through */ } }
@@ -1581,6 +1593,14 @@ window.StemLab = window.StemLab || {
       var dragRef = React.useRef(null);
       // Last protractor placement state seen during a drag, so a snap is announced once.
       var snapRef = React.useRef({ onV: false, aligned: false });
+      var _mountedRef = React.useRef(true);
+      React.useEffect(function() {
+        _mountedRef.current = true;
+        return function() {
+          _mountedRef.current = false;
+          if (typeof window !== 'undefined') window.__anglesAiInFlight = false;
+        };
+      }, []);
       // Phones: the level's core tabs plus "More" (view state only, not saved).
       var NARROW_MQ = '(max-width: 639px)';
       var narrowState = React.useState(function() { try { return !!(window.matchMedia && window.matchMedia(NARROW_MQ).matches); } catch (e) { return false; } });
@@ -2266,9 +2286,15 @@ window.StemLab = window.StemLab || {
         var prompt = 'You are a friendly math tutor in a kids\' angle explorer game. ' + desc +
           ' Give 2-3 SHORT, encouraging tips about angles. Include one fun real-world angle fact. '
           + 'Keep it fun for ages 8-14. Return JSON: { "tips": ["tip1","tip2","tip3"], "funFact": "..." }';
-        Promise.resolve(callGemini(prompt, true, false, 0.8)).then(function(resp) {
-          if (thisReqId !== window.__anglesAiReqId) return;
-          window.__anglesAiInFlight = false;
+        var req;
+        try {
+          req = callGemini(prompt, true, false, 0.8);
+        } catch (syncErr) {
+          req = Promise.reject(syncErr);
+        }
+        Promise.resolve(req).then(function(resp) {
+          if (thisReqId === window.__anglesAiReqId) window.__anglesAiInFlight = false;
+          if (!_mountedRef.current || thisReqId !== window.__anglesAiReqId) return;
           try {
             var parsed = typeof resp === 'string' ? JSON.parse(resp.replace(/```json\s*/g, '').replace(/```/g, '').trim()) : resp;
             var text = '';
@@ -2277,8 +2303,8 @@ window.StemLab = window.StemLab || {
             upd({ aiAdvice: text || offlineCoachText || t('stem.angles.ai_fallback', 'Try exploring different angles!'), aiLoading: false });
           } catch (e) { upd({ aiAdvice: (typeof resp === 'string' && resp.trim()) ? resp : offlineCoachText, aiLoading: false }); }
         }).catch(function() {
-          if (thisReqId !== window.__anglesAiReqId) return;
-          window.__anglesAiInFlight = false;
+          if (thisReqId === window.__anglesAiReqId) window.__anglesAiInFlight = false;
+          if (!_mountedRef.current || thisReqId !== window.__anglesAiReqId) return;
           upd({ aiAdvice: offlineCoachText || t('stem.angles.ai_error', '⚠️ Could not reach the AI tutor. Try again later!'), aiLoading: false });
         });
       };
@@ -2916,7 +2942,7 @@ window.StemLab = window.StemLab || {
       // ── One rule on every tab: a wrong answer gets named feedback and another
       //    try; after two tries a "Show the answer" button (no credit) and, when
       //    the host allows AI, a nudge from ctx.getHint. Nothing reveals itself.
-      var canAskAi = typeof ctx.getHint === 'function' && aiAllowed;
+      var canAskAi = _anglesCheckHostAi(ctx.getHint);
       var tryMoreText = function(tries) {
         return tries >= 2 && allowReveal ? t('stem.angles.try_again_or_show', 'Try again, or show the answer below.') : t('stem.angles.try_again', 'Try again.');
       };
@@ -2934,6 +2960,7 @@ window.StemLab = window.StemLab || {
             onClick: function() {
               try {
                 ctx.getHint('protractor', String(ai.q), String(ai.wrong == null ? '' : ai.wrong), String(ai.right), tries, function(text) {
+                  if (!_mountedRef.current) return;
                   var s = String(text || '').slice(0, 600);
                   if (!s) return;
                   ai.save(s); announce(s);

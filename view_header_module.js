@@ -1169,6 +1169,7 @@ function HeaderBar(props) {
   const readingThemeOrder = normalizedReadingThemeFavorites.concat(readingThemeBaseOrder.filter((id) => !normalizedReadingThemeFavorites.includes(id)));
   const selectedReadingThemeIsFavorite = normalizedReadingThemeFavorites.includes(readingTheme);
   const handleReadingThemeKeyDown = (event, currentTheme) => {
+    if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key;
     if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(key)) return;
     event.preventDefault();
@@ -1215,6 +1216,7 @@ function HeaderBar(props) {
       if (engineStatusRef.current && !engineStatusRef.current.contains(event.target)) setShowEngineStatus(false);
     };
     const onKeyDown = (event) => {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") setShowEngineStatus(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -1451,7 +1453,43 @@ function HeaderBar(props) {
             .allo-reading-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
             .allo-reading-theme-grid .allo-reading-theme-swatch > span:last-child { overflow: visible !important; text-overflow: clip !important; white-space: normal !important; }
           }
-          @media (prefers-reduced-motion: reduce) { .allo-premium-header, .allo-premium-header * { transition-duration: .01ms !important; } }
+          .allo-premium-header :where(button, a, summary, input, select, textarea, label),
+          .allo-header-settings-dialog :where(button, a, summary, input, select, textarea, label),
+          [aria-labelledby="header-documents-dialog-title"] :where(button, a, summary, input, select, textarea, label),
+          [data-live-status-dialog="true"] :where(button, a, summary, input, select, textarea, label),
+          [aria-labelledby="header-join-session-title"] :where(button, a, summary, input, select, textarea, label),
+          [aria-labelledby="header-setup-options-title"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
+          .allo-header-settings-dialog :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+          [aria-labelledby="header-documents-dialog-title"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+          [data-live-status-dialog="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+          [aria-labelledby="header-join-session-title"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+          [aria-labelledby="header-setup-options-title"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+          @media (forced-colors: active) {
+            .allo-header-settings-dialog,
+            [aria-labelledby="header-documents-dialog-title"],
+            [data-live-status-dialog="true"],
+            [aria-labelledby="header-join-session-title"],
+            [aria-labelledby="header-setup-options-title"] { border: 1px solid CanvasText !important; }
+            .allo-premium-header :focus-visible,
+            .allo-header-settings-dialog :focus-visible,
+            [aria-labelledby="header-documents-dialog-title"] :focus-visible,
+            [data-live-status-dialog="true"] :focus-visible,
+            [aria-labelledby="header-join-session-title"] :focus-visible,
+            [aria-labelledby="header-setup-options-title"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .allo-premium-header, .allo-premium-header *,
+            .allo-header-settings-dialog, .allo-header-settings-dialog *,
+            [aria-labelledby="header-documents-dialog-title"], [aria-labelledby="header-documents-dialog-title"] *,
+            [data-live-status-dialog="true"], [data-live-status-dialog="true"] *,
+            [aria-labelledby="header-join-session-title"], [aria-labelledby="header-join-session-title"] *,
+            [aria-labelledby="header-setup-options-title"], [aria-labelledby="header-setup-options-title"] * {
+              animation-duration: .01ms !important;
+              animation-iteration-count: 1 !important;
+              transition-duration: .01ms !important;
+              scroll-behavior: auto !important;
+            }
+          }
         `), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[1600px] mx-auto relative" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0" : "allo-expanded-shell" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar-brand" : "allo-expanded-brand-bar" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "contents" : "allo-expanded-brand-copy" }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 shrink-0 items-center gap-3" }, /* @__PURE__ */ React.createElement("h1", { className: `${headerCollapsed ? "text-xl md:text-2xl" : "text-2xl md:text-3xl"} font-black tracking-tight flex min-w-0 shrink-0 items-center gap-3 ${theme === "contrast" ? "text-yellow-400" : "text-white drop-shadow-sm"}` }, /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center justify-center ${theme === "contrast" ? "" : `${headerCollapsed ? "p-1 rounded-xl" : "p-1.5 rounded-2xl"} bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-200/30`}`, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Layers, { className: headerCollapsed ? "w-7 h-7" : "w-8 h-8", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-brand-name ${theme === "contrast" ? "" : "bg-gradient-to-r from-amber-300 via-orange-300 to-orange-400 bg-clip-text text-transparent"}` }, t("header.app_name"))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: `hidden 2xl:flex items-center gap-1 ml-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === "contrast" ? "border-yellow-400 bg-black" : "bg-white/10 border-white/20"}` }, /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-green-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.equitable"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-teal-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.accessible"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-purple-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.scaffolded"))))), !headerCollapsed && /* @__PURE__ */ React.createElement("p", { className: `allo-expanded-tagline font-medium italic opacity-90 ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, t("header.tagline")), headerCollapsed ? /* @__PURE__ */ React.createElement("div", { className: "allo-premium-context-block flex flex-col justify-center leading-tight" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: `allo-premium-context-line text-[11px] font-black uppercase tracking-[.14em] ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, compactRoleLabel, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " / ", compactContextLabel)), /* @__PURE__ */ React.createElement("div", { ref: engineStatusRef, className: "relative inline-flex" }, /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2373,7 +2411,7 @@ function HeaderBar(props) {
       )
     )
   ), showTextSettings && _headerPortal(
-    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowTextSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _textSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-text-settings-title", className: `allo-header-settings-dialog fixed top-28 right-20 w-72 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h4", { id: "header-text-settings-title", className: "font-bold text-sm" }, t("settings.text.header")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetFontSize, "data-help-key": "header_settings_text_reset", className: `text-xs font-bold flex items-center gap-1 ${_skin.action}` }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10 }), " ", t("header.reset_size_spacing") || "Reset size & spacing"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowTextSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close text settings" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-text-font-family", className: `text-xs font-bold flex items-center gap-1 ${_skin.label}` }, t("settings.text.font_family")), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowTextSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _textSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-text-settings-title", className: `allo-header-settings-dialog fixed top-28 right-20 w-72 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h2", { id: "header-text-settings-title", className: "font-bold text-sm" }, t("settings.text.header")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetFontSize, "data-help-key": "header_settings_text_reset", className: `text-xs font-bold flex items-center gap-1 ${_skin.action}` }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10 }), " ", t("header.reset_size_spacing") || "Reset size & spacing"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowTextSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close text settings" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-text-font-family", className: `text-xs font-bold flex items-center gap-1 ${_skin.label}` }, t("settings.text.font_family")), /* @__PURE__ */ React.createElement(
       "select",
       {
         id: "header-text-font-family",
@@ -2442,6 +2480,7 @@ function HeaderBar(props) {
         max: "48",
         step: "1",
         value: sliderFontSize,
+        "aria-valuetext": `${sliderFontSize}px`,
         onChange: (e) => setSliderFontSize(parseInt(e.target.value)),
         className: "flex-grow h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
       }
@@ -2454,6 +2493,7 @@ function HeaderBar(props) {
         max: "2.5",
         step: "0.1",
         value: lineHeight,
+        "aria-valuetext": `${lineHeight}x`,
         onChange: (e) => setLineHeight(parseFloat(e.target.value)),
         "data-help-key": "header_settings_text_line_height",
         className: "w-full h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
@@ -2467,6 +2507,7 @@ function HeaderBar(props) {
         max: "0.2",
         step: "0.01",
         value: letterSpacing,
+        "aria-valuetext": `${letterSpacing}em`,
         onChange: (e) => setLetterSpacing(parseFloat(e.target.value)),
         "data-help-key": "header_settings_text_spacing",
         className: "w-full h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
@@ -2550,7 +2591,7 @@ function HeaderBar(props) {
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: `shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${singleKeyShortcuts ? "bg-indigo-500" : theme === "contrast" ? "bg-yellow-400" : "bg-slate-500"}` }, /* @__PURE__ */ React.createElement("span", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${singleKeyShortcuts ? "left-6" : "left-1"}` }))
     )))))
   ), showVoiceSettings && _headerPortal(
-    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowVoiceSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _voiceSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-voice-settings-title", className: `allo-header-settings-dialog fixed top-28 right-4 w-64 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h4", { id: "header-voice-settings-title", className: "font-bold text-sm" }, t("settings.voice.label")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowVoiceSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close voice and audio settings" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: `rounded-lg border p-2 ${_skin.surface}` }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-voice-input-engine", className: `text-xs uppercase font-bold ${_skin.label} block mb-1` }, t("header.voice_input") || "Voice input"), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowVoiceSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _voiceSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-voice-settings-title", className: `allo-header-settings-dialog fixed top-28 right-4 w-64 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h2", { id: "header-voice-settings-title", className: "font-bold text-sm" }, t("settings.voice.label")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowVoiceSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close voice and audio settings" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: `rounded-lg border p-2 ${_skin.surface}` }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-voice-input-engine", className: `text-xs uppercase font-bold ${_skin.label} block mb-1` }, t("header.voice_input") || "Voice input"), /* @__PURE__ */ React.createElement(
       "select",
       {
         id: "header-voice-input-engine",
@@ -2673,6 +2714,7 @@ function HeaderBar(props) {
         max: "2",
         step: "0.1",
         value: voiceSpeed,
+        "aria-valuetext": `${voiceSpeed}x`,
         onChange: (e) => setVoiceSpeed(parseFloat(e.target.value)),
         "data-help-key": "header_settings_voice_speed",
         className: "w-full accent-indigo-600 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer"
@@ -2686,6 +2728,7 @@ function HeaderBar(props) {
         max: "1",
         step: "0.1",
         value: Number.isFinite(Number(voiceVolume)) ? voiceVolume : 1,
+        "aria-valuetext": `${Math.round((Number.isFinite(Number(voiceVolume)) ? Number(voiceVolume) : 1) * 100)}%`,
         onChange: (e) => setVoiceVolume(parseFloat(e.target.value)),
         "data-help-key": "header_settings_voice_volume",
         className: "w-full accent-indigo-600 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer"

@@ -39,6 +39,19 @@ const formatDuration = (totalSeconds) => {
   const s = Math.max(0, Math.floor(totalSeconds || 0));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 };
+function _ensureVideoLibraryA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-video-library-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-video-library-a11y-css";
+  style.textContent = [
+    '[data-video-library="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-video-library="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-video-library="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-video-library="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-video-library="true"], [data-video-library="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join("\n");
+  document.head.appendChild(style);
+}
 function VideoLibraryOverlay({ onClose, t }) {
   const noop = () => null;
   const _w = typeof window !== "undefined" ? window : {};
@@ -197,21 +210,35 @@ function VideoLibraryOverlay({ onClose, t }) {
     const text = (Array.isArray(lines) ? lines : []).map((s) => String(s || "").trim()).filter(Boolean).join("\n");
     if (!text) return;
     try {
-      if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        Promise.resolve(navigator.clipboard.writeText(text)).then(() => {
-          if (!mountedRef.current) return;
-          setTranscriptCopied(true);
-          if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-          copyTimerRef.current = setTimeout(() => {
-            if (mountedRef.current) setTranscriptCopied(false);
-          }, 2e3);
+      const markTranscriptCopied = () => {
+        if (!mountedRef.current) return;
+        setTranscriptCopied(true);
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => {
+          if (mountedRef.current) setTranscriptCopied(false);
+        }, 2e3);
+      };
+      if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+        Promise.resolve(window.alloCopyText(text)).then((ok) => {
+          if (ok) {
+            markTranscriptCopied();
+            return;
+          }
+          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            Promise.resolve(navigator.clipboard.writeText(text)).then(markTranscriptCopied).catch(() => {
+            });
+          }
         }).catch(() => {
+        });
+      } else if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        Promise.resolve(navigator.clipboard.writeText(text)).then(markTranscriptCopied).catch(() => {
         });
       }
     } catch (_) {
     }
   };
   React.useEffect(() => {
+    _ensureVideoLibraryA11yCss();
     const dialog = rootRef.current;
     if (!dialog || typeof document === "undefined") return void 0;
     const previousFocus = document.activeElement;
@@ -292,13 +319,13 @@ function VideoLibraryOverlay({ onClose, t }) {
       if (!dialog.isConnected || e.defaultPrevented) return;
       if (trapStack && trapStack[trapStack.length - 1] !== trap) return;
       if (e.key === "Escape") {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         e.preventDefault();
         e.stopPropagation();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
         return;
       }
-      if (e.key !== "Tab") return;
+      if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) {
         e.preventDefault();
@@ -448,6 +475,7 @@ function VideoLibraryOverlay({ onClose, t }) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
+      "data-video-library": "true",
       className: "fixed inset-0 z-[210] flex items-center justify-center p-4",
       style: { background: "rgba(15,23,42,0.72)" },
       role: "presentation"

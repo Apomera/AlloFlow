@@ -2248,7 +2248,7 @@ const AE_STYLES = `
 .ae-tour-step-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .ae-btn-small{min-height:36px;padding:4px 10px;font-size:12px}
 .ae-shell{--ae-navy:#10233f;--ae-blue:#1d4ed8;--ae-ink:#172033;--ae-muted:#5b667a;--ae-line:#d8deea;--ae-bg:#f4f7fb;--ae-white:#fff;color:var(--ae-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.45}
-.ae-shell *{box-sizing:border-box}.ae-overlay{position:fixed;inset:0;z-index:270;background:rgba(7,18,38,.62);display:flex;align-items:center;justify-content:center;padding:12px}.ae-workspace{width:min(1480px,100%);height:min(94vh,980px);background:var(--ae-bg);border-radius:22px;box-shadow:0 30px 80px rgba(7,18,38,.35);overflow:hidden;display:flex;flex-direction:column}.ae-standalone{min-height:100vh;min-height:100dvh;background:var(--ae-bg)}.ae-standalone .ae-workspace{width:100%;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;border-radius:0;box-shadow:none}
+.ae-shell *{box-sizing:border-box}.ae-shell :where(button,a,summary,[role="button"],[role="tab"],[role="menuitem"],input,select,textarea,label){touch-action:manipulation}.ae-overlay{position:fixed;inset:0;z-index:270;background:rgba(7,18,38,.62);display:flex;align-items:center;justify-content:center;padding:12px}.ae-workspace{width:min(1480px,100%);height:min(94vh,980px);background:var(--ae-bg);border-radius:22px;box-shadow:0 30px 80px rgba(7,18,38,.35);overflow:hidden;display:flex;flex-direction:column}.ae-standalone{min-height:100vh;min-height:100dvh;background:var(--ae-bg)}.ae-standalone .ae-workspace{width:100%;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;border-radius:0;box-shadow:none}
 .ae-top{background:linear-gradient(120deg,#10233f,#173e70);color:#fff;padding:14px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between}.ae-brand{display:flex;gap:12px;align-items:center;min-width:0}.ae-mark{width:42px;height:42px;border-radius:13px;background:#fff;color:#173e70;display:grid;place-items:center;font-size:22px;font-weight:900;flex:0 0 auto}.ae-brand h1{font-size:19px;line-height:1.2;margin:0}.ae-brand p{margin:2px 0 0;color:#d9e8ff;font-size:12px}.ae-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.ae-role{display:flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);padding:3px;border-radius:11px}.ae-role button{border:0;background:transparent;color:#e7f0ff;padding:7px 12px;min-height:44px;border-radius:8px;font-weight:700}.ae-role button[aria-pressed=true]{background:#fff;color:#173e70}.ae-close{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;min-width:44px;min-height:44px;font-size:20px}.ae-top button:focus-visible,.ae-shell button:focus-visible,.ae-shell input:focus-visible,.ae-shell select:focus-visible,.ae-shell textarea:focus-visible,.ae-shell a:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
 .ae-local-banner{background:#fff7d6;border-bottom:1px solid #e3ca69;padding:8px 20px;font-size:12px;color:#60480a;display:flex;gap:8px;align-items:flex-start}.ae-local-banner strong{white-space:nowrap}.ae-sample{background:#ecfeff;border-bottom-color:#67e8f9;color:#164e63}.ae-remote-banner{background:#ecfdf5;border-bottom-color:#86efac;color:#14532d;align-items:center}.ae-remote-banner.ae-sync-error{background:#fff1f2;border-bottom-color:#fda4af;color:#881337}.ae-remote-banner .ae-btn{min-height:32px;padding:4px 9px;margin-left:auto;font-size:11px}.ae-tabs{background:#fff;border-bottom:1px solid var(--ae-line);display:flex;gap:2px;padding:0 14px;overflow-x:auto}.ae-tab{border:0;background:transparent;color:#4b5870;padding:12px 13px;min-height:48px;white-space:nowrap;font-weight:750;border-bottom:3px solid transparent}.ae-tab[aria-selected=true]{color:#173e70;border-bottom-color:#2563eb;background:#f8fbff}.ae-main{padding:20px;overflow:auto;flex:1}.ae-page{max-width:1320px;margin:0 auto}.ae-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}.ae-heading h2{font-size:22px;margin:0 0 4px}.ae-heading p{margin:0;color:var(--ae-muted);font-size:13px}.ae-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ae-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}.ae-span-4{grid-column:span 4}.ae-span-5{grid-column:span 5}.ae-span-6{grid-column:span 6}.ae-span-7{grid-column:span 7}.ae-span-8{grid-column:span 8}.ae-span-12{grid-column:span 12}.ae-card{background:#fff;border:1px solid var(--ae-line);border-radius:16px;padding:16px;box-shadow:0 3px 12px rgba(19,41,75,.05)}.ae-card h3{font-size:16px;margin:0 0 5px}.ae-card h4{font-size:14px;margin:14px 0 6px}.ae-sub{color:var(--ae-muted);font-size:12px;margin:0}.ae-note{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a5f;padding:10px 12px;border-radius:11px;font-size:12px}.ae-warn{background:#fff8e8;border-color:#f2cc72;color:#624409}.ae-danger{background:#fff1f2;border-color:#fda4af;color:#881337}.ae-ok{background:#ecfdf5;border-color:#86efac;color:#14532d}.ae-btn{border:1px solid #b8c2d2;background:#fff;color:#24324a;border-radius:10px;padding:8px 12px;min-height:44px;font-weight:750;cursor:pointer}.ae-btn:hover{background:#f4f7fb}.ae-btn-primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.ae-btn-primary:hover{background:#1e40af}.ae-btn-danger{background:#be123c;border-color:#be123c;color:#fff}.ae-btn-quiet{border-color:transparent;background:transparent}.ae-btn:disabled{opacity:.5;cursor:not-allowed}.ae-link{color:#1d4ed8;font-weight:700}.ae-field{display:block;margin-bottom:12px}.ae-field>span,.ae-legend-label{display:block;font-size:12px;font-weight:800;color:#38465e;margin-bottom:5px}.ae-input,.ae-select,.ae-textarea{width:100%;border:1px solid #aeb9ca;background:#fff;color:#172033;border-radius:10px;min-height:44px;padding:9px 10px;font:inherit}.ae-textarea{min-height:100px;resize:vertical}.ae-help{font-size:11px;color:#69758a;margin-top:4px}.ae-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.ae-field-wide{grid-column:1/-1}.ae-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0}.ae-check input{width:24px;height:24px;flex:0 0 auto;margin-top:1px}.ae-chips{display:flex;gap:6px;flex-wrap:wrap}.ae-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;border:1px solid #c7d0de;background:#f6f8fb}.ae-chip-good{background:#dcfce7;border-color:#86efac;color:#166534}.ae-chip-bad{background:#ffe4e6;border-color:#fda4af;color:#9f1239}.ae-chip-amber{background:#fef3c7;border-color:#facc15;color:#713f12}.ae-chip-blue{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a}.ae-chip-purple{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}.ae-chip-neutral{background:#f1f5f9;color:#475569}.ae-stat{border-left:4px solid #2563eb;padding:6px 10px}.ae-stat strong{display:block;font-size:20px}.ae-stat span{font-size:11px;color:var(--ae-muted)}
 .ae-local-banner.ae-sync-error{background:#fff1f2;border-bottom-color:#fda4af;color:#881337}.ae-preview-banner{background:#eef2ff;border-bottom-color:#a5b4fc;color:#312e81}.ae-save-state{margin-left:auto;white-space:nowrap;border:1px solid currentColor;border-radius:999px;padding:2px 8px;font-weight:800}.ae-local-banner .ae-btn{min-height:32px;padding:4px 9px;font-size:11px}.ae-operation-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 20px;background:#eff6ff;border-bottom:1px solid #bfdbfe;color:#1e3a5f;font-size:12px}.ae-operation-success{background:#ecfdf5;border-bottom-color:#86efac;color:#14532d}.ae-operation-error{background:#fff1f2;border-bottom-color:#fda4af;color:#881337}.ae-operation-notice .ae-btn{min-height:44px;padding:8px 12px}.ae-tour{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 20px;background:#f5f3ff;border-bottom:1px solid #c4b5fd;color:#3b1d72}.ae-tour p{margin:3px 0 0;font-size:12px}.ae-tour .ae-actions{flex:0 0 auto}.ae-review-heading{margin:0 0 6px}.ae-review-heading:focus{outline:3px solid #fbbf24;outline-offset:3px;border-radius:4px}.ae-review-facts{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:5px 12px;margin:10px 0}.ae-review-facts dt{font-weight:800}.ae-review-facts dd{margin:0;overflow-wrap:anywhere}
@@ -2374,7 +2374,7 @@ const AE_STYLES = `
 .theme-contrast .ae-shell .ae-setup-path-selected,[data-ae-theme=contrast] .ae-shell .ae-setup-path-selected{box-shadow:0 0 0 3px #fbbf24;border-color:#fbbf24}
 .theme-contrast .ae-shell .ae-onboarding-progress:after,[data-ae-theme=contrast] .ae-shell .ae-onboarding-progress:after{background:linear-gradient(90deg,#fbbf24 50%,#333 50%)}
 .theme-contrast .ae-shell .ae-btn:focus-visible,.theme-contrast .ae-shell .ae-tab:focus-visible,.theme-contrast .ae-shell .ae-input:focus-visible,.theme-contrast .ae-shell .ae-select:focus-visible,.theme-contrast .ae-shell .ae-textarea:focus-visible,.theme-contrast .ae-shell .ae-row-btn:focus-visible,.theme-contrast .ae-shell .ae-link:focus-visible,[data-ae-theme=contrast] .ae-shell .ae-btn:focus-visible,[data-ae-theme=contrast] .ae-shell .ae-tab:focus-visible,[data-ae-theme=contrast] .ae-shell .ae-input:focus-visible,[data-ae-theme=contrast] .ae-shell .ae-select:focus-visible,[data-ae-theme=contrast] .ae-shell .ae-textarea:focus-visible,[data-ae-theme=contrast] .ae-shell .ae-row-btn:focus-visible,[data-ae-theme=contrast] .ae-shell .ae-link:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
-@media(forced-colors:active){.ae-shell .ae-btn,.ae-shell .ae-tab,.ae-shell .ae-chip,.ae-shell .ae-card{border:1px solid ButtonText}.ae-shell .ae-tab[aria-selected=true]{border-bottom:3px solid Highlight}}
+@media(forced-colors:active){.ae-shell .ae-btn,.ae-shell .ae-tab,.ae-shell .ae-chip,.ae-shell .ae-card{border:1px solid ButtonText}.ae-shell .ae-tab[aria-selected=true]{border-bottom:3px solid Highlight}.ae-shell :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}}
 @media(prefers-reduced-motion:reduce){.ae-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 `;
 
@@ -2385,7 +2385,7 @@ function AeLocalOnboarding({ onChoose }) {
   const firstRef = React.useRef(null);
   React.useEffect(() => { if (firstRef.current) firstRef.current.focus(); }, []);
   const trapTab = (event) => {
-    if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
+    if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); return; }
     if (event.key !== 'Tab') return;
     event.stopPropagation();
@@ -2442,8 +2442,8 @@ function AeReleaseReview({ state, onCancel, onConfirm }) {
     if (busy && dialogRef.current && typeof dialogRef.current.focus === 'function') dialogRef.current.focus();
   }, [busy]);
   const trapFocus = (event) => {
+    if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') {
-      if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
       event.preventDefault(); event.stopPropagation(); if (!busy) onCancel(); return;
     }
     if (event.key !== 'Tab') return;
@@ -2508,8 +2508,8 @@ function AeNotificationReview({ state, onRecipientChange, onContinue, onCancel, 
     if (busy && dialogRef.current && typeof dialogRef.current.focus === 'function') dialogRef.current.focus();
   }, [busy]);
   const trapFocus = (event) => {
+    if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') {
-      if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
       event.preventDefault(); event.stopPropagation(); if (!busy) onCancel(); return;
     }
     if (event.key !== 'Tab') return;
@@ -2556,8 +2556,8 @@ function AeActionReview({ review, onCancel, onConfirm }) {
     return () => { if (returnFocus && typeof returnFocus.focus === 'function' && document.contains(returnFocus)) returnFocus.focus(); };
   }, [review.token]);
   const trapFocus = (event) => {
+    if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') {
-      if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
       event.preventDefault(); event.stopPropagation(); onCancel(); return;
     }
     if (event.key !== 'Tab') return;
@@ -3042,7 +3042,7 @@ function AeSampleEvaluationRehearsal({ workspace, setSelectedTeacherId, setRole,
     setTab(targetTab);
     if (step === 9 && !annualComplete) setTimeout(() => {
       const composer = document.getElementById('ae-annual-rating-composer');
-      if (composer && typeof composer.scrollIntoView === 'function') composer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (composer && typeof composer.scrollIntoView === 'function') composer.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' });
     }, 0);
   };
   const prepareRealWorkspace = () => {
@@ -3050,7 +3050,7 @@ function AeSampleEvaluationRehearsal({ workspace, setSelectedTeacherId, setRole,
     setTab('audit');
     setTimeout(() => {
       const transition = document.getElementById('ae-sample-to-real-transition');
-      if (transition && typeof transition.scrollIntoView === 'function') transition.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (transition && typeof transition.scrollIntoView === 'function') transition.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
     }, 0);
   };
   return <section className="ae-card ae-span-12" id="ae-sample-rehearsal" tabIndex={-1} aria-labelledby="ae-rehearsal-title">
@@ -3079,7 +3079,7 @@ function AeRealWorkLaunch({ workspace, setTab, onAddEducator }) {
     setTab(next.id === 'roster' ? 'staff' : 'about');
     if (next.id === 'path') setTimeout(() => {
       const setup = document.getElementById('ae-record-path-setup');
-      if (setup && typeof setup.scrollIntoView === 'function') setup.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (setup && typeof setup.scrollIntoView === 'function') setup.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' });
     }, 0);
   };
   return <section className="ae-card ae-span-12" aria-labelledby="ae-real-launch-title">
@@ -5638,9 +5638,8 @@ function EducatorEvaluationPanel(props) {
     });
     if (!shellRoot.contains(document.activeElement)) (focusable()[0] || dialog).focus();
     const keydown = (event) => {
-      if (event.defaultPrevented || !dialog.isConnected || !isTopTrap() || dialog.closest('[inert],[aria-hidden="true"]')) return;
+      if (event.defaultPrevented || event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !dialog.isConnected || !isTopTrap() || dialog.closest('[inert],[aria-hidden="true"]')) return;
       if (event.key === 'Escape') {
-        if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
         event.preventDefault(); event.stopPropagation(); requestCloseRef.current(); return;
       }
       if (event.key !== 'Tab') return;
@@ -6511,7 +6510,7 @@ function EducatorEvaluationPanel(props) {
   React.useEffect(() => {
     if (!practiceOpen) return undefined;
     const onDown = (event) => { if (practiceRef.current && !practiceRef.current.contains(event.target)) setPracticeOpen(false); };
-    const onKey = (event) => { if (event.key === 'Escape') { event.stopPropagation(); setPracticeOpen(false); } };
+    const onKey = (event) => { if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape') { event.stopPropagation(); setPracticeOpen(false); } };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey, true);
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey, true); };
@@ -7117,7 +7116,7 @@ function EducatorEvaluationPanel(props) {
     ? reflection
     : { status: 'idle', text: '', teacherId: selectedTeacher ? selectedTeacher.id : '', requestId: 0 };
   const blockRemoteMutation = (event) => { if (!isRemote || !remotePanelUnavailable) return; event.preventDefault(); event.stopPropagation(); };
-  const tabKey = (event, index) => { if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault(); let next = index; if (event.key === 'ArrowRight') next = (index + 1) % tabs.length; if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length; if (event.key === 'Home') next = 0; if (event.key === 'End') next = tabs.length - 1; setTab(tabs[next][0]); requestAnimationFrame(() => { const el = document.getElementById('ae-tab-' + tabs[next][0]); if (el) el.focus(); }); };
+  const tabKey = (event, index) => { if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault(); let next = index; if (event.key === 'ArrowRight') next = (index + 1) % tabs.length; if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length; if (event.key === 'Home') next = 0; if (event.key === 'End') next = tabs.length - 1; setTab(tabs[next][0]); requestAnimationFrame(() => { const el = document.getElementById('ae-tab-' + tabs[next][0]); if (el) el.focus(); }); };
 
   const retryLocalRecovery = () => {
     const result = aeReadLocalWorkspace();

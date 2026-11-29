@@ -1,0 +1,235 @@
+{
+  "format": "alloflow-cat-pool-index/1",
+  "version": 1,
+  "totalPools": 10,
+  "wordsPerPool": 96,
+  "totalDistinctWords": 960,
+  "tiers": [
+    {
+      "tier": 1,
+      "id": "cvc",
+      "name": "Short vowel CVC words",
+      "shortName": "Short CVC",
+      "b": -2.2,
+      "activities": [
+        "blending",
+        "segmentation",
+        "mapping"
+      ],
+      "activityNames": [
+        "Sound Blending",
+        "Sound Breaking",
+        "Word Mapping"
+      ],
+      "description": "Three-sound short-vowel words with one letter per sound (for example: cat, sun, hop)."
+    },
+    {
+      "tier": 2,
+      "id": "digraphs",
+      "name": "Consonant digraphs and doubled endings",
+      "shortName": "Digraphs",
+      "b": -1.5,
+      "activities": [
+        "mapping",
+        "blending",
+        "isolation"
+      ],
+      "activityNames": [
+        "Word Mapping",
+        "Sound Blending",
+        "First & Last Sounds"
+      ],
+      "description": "Short-vowel words with consonant digraphs (sh, ch, th, wh, ck, ng) or doubled endings (ff, ll, ss)."
+    },
+    {
+      "tier": 3,
+      "id": "blends",
+      "name": "Consonant blends (short vowels)",
+      "shortName": "Blends",
+      "b": -0.9,
+      "activities": [
+        "blending",
+        "segmentation",
+        "mapping"
+      ],
+      "activityNames": [
+        "Sound Blending",
+        "Sound Breaking",
+        "Word Mapping"
+      ],
+      "description": "One-syllable short-vowel words with beginning or ending consonant blends (for example: frog, plant, lamp)."
+    },
+    {
+      "tier": 4,
+      "id": "silent_e",
+      "name": "Silent-e long vowels",
+      "shortName": "Silent-e",
+      "b": -0.3,
+      "activities": [
+        "mapping",
+        "orthography",
+        "substitution"
+      ],
+      "activityNames": [
+        "Word Mapping",
+        "Sight & Spell",
+        "Sound Swap"
+      ],
+      "description": "One-syllable words where a final silent e signals a long vowel sound (for example: make, home, kite)."
+    },
+    {
+      "tier": 5,
+      "id": "vowel_teams_r",
+      "name": "Vowel teams and r-controlled vowels",
+      "shortName": "Vowel teams & r",
+      "b": 0.3,
+      "activities": [
+        "mapping",
+        "orthography",
+        "blending"
+      ],
+      "activityNames": [
+        "Word Mapping",
+        "Sight & Spell",
+        "Sound Blending"
+      ],
+      "description": "One-syllable words with common vowel teams (ai, ay, ee, ea, oa, oo) or r-controlled vowels (ar, or, er, ir, ur)."
+    },
+    {
+      "tier": 6,
+      "id": "complex_spellings",
+      "name": "Diphthongs, soft c/g, and complex spellings",
+      "shortName": "Complex patterns",
+      "b": 0.9,
+      "activities": [
+        "orthography",
+        "mapping",
+        "substitution"
+      ],
+      "activityNames": [
+        "Sight & Spell",
+        "Word Mapping",
+        "Sound Swap"
+      ],
+      "description": "One-syllable words with diphthongs (ou, ow, oi, oy, aw, au), igh, -dge, -tch, silent letters (kn, wr), or soft c/g."
+    },
+    {
+      "tier": 7,
+      "id": "two_syllable",
+      "name": "Two-syllable words and consonant-le",
+      "shortName": "Two syllables",
+      "b": 1.5,
+      "activities": [
+        "syllables",
+        "mapping",
+        "orthography"
+      ],
+      "activityNames": [
+        "Syllable Split",
+        "Word Mapping",
+        "Sight & Spell"
+      ],
+      "description": "Two-syllable words combining closed, open, vowel-team, or consonant-le syllables (for example: sunset, rabbit, candle)."
+    },
+    {
+      "tier": 8,
+      "id": "multisyllable",
+      "name": "Multisyllabic words and affixes",
+      "shortName": "3+ syllables",
+      "b": 2.2,
+      "activities": [
+        "syllables",
+        "orthography",
+        "mapping"
+      ],
+      "activityNames": [
+        "Syllable Split",
+        "Sight & Spell",
+        "Word Mapping"
+      ],
+      "description": "Longer three- and four-syllable words with common prefixes and suffixes (for example: adventure, invention, important)."
+    }
+  ],
+  "pools": [
+    {
+      "id": "pool-01",
+      "label": "Pool 1",
+      "file": "pool-01.json",
+      "words": 96,
+      "bytes": 909875,
+      "sha256": "9efd0b7931110045498f04d2df9f06a9ee16a33a3d1cf6486cf3e51966656ff3"
+    },
+    {
+      "id": "pool-02",
+      "label": "Pool 2",
+      "file": "pool-02.json",
+      "words": 96,
+      "bytes": 908573,
+      "sha256": "8d0b91a1481df46f695b4fa5b53d4a564020f347c177dac1a474ecc159564235"
+    },
+    {
+      "id": "pool-03",
+      "label": "Pool 3",
+      "file": "pool-03.json",
+      "words": 96,
+      "bytes": 896232,
+      "sha256": "b1c8ea2190c4a6d06e1bba29bdeabd2222c6d6bf05da3f24edd12a75f9584805"
+    },
+    {
+      "id": "pool-04",
+      "label": "Pool 4",
+      "file": "pool-04.json",
+      "words": 96,
+      "bytes": 918422,
+      "sha256": "e9201d268474e06ddea3c6e4dfa5205121ca8e347b9a1c1f882d49e09b3d3246"
+    },
+    {
+      "id": "pool-05",
+      "label": "Pool 5",
+      "file": "pool-05.json",
+      "words": 96,
+      "bytes": 906732,
+      "sha256": "29e66093eca1dd6585e895592de2f161697724d29bb66e6e3ce079e621520bbb"
+    },
+    {
+      "id": "pool-06",
+      "label": "Pool 6",
+      "file": "pool-06.json",
+      "words": 96,
+      "bytes": 905265,
+      "sha256": "ecc9b5b72802fa9ddddb7ef589581c36f3130cbf7f78c74604aa47dc28b3bf86"
+    },
+    {
+      "id": "pool-07",
+      "label": "Pool 7",
+      "file": "pool-07.json",
+      "words": 96,
+      "bytes": 903877,
+      "sha256": "ac5e11d734c17e86adcee597e0c98a821160e9fe2dc94e442ccdbaff66bf7451"
+    },
+    {
+      "id": "pool-08",
+      "label": "Pool 8",
+      "file": "pool-08.json",
+      "words": 96,
+      "bytes": 906104,
+      "sha256": "78e057660a90c4e0976d05c46bd995d8ad6125a24b5b6d2b5db075214981bdeb"
+    },
+    {
+      "id": "pool-09",
+      "label": "Pool 9",
+      "file": "pool-09.json",
+      "words": 96,
+      "bytes": 915889,
+      "sha256": "d49c88b196d10407bd705a7c10e27b386d6ce8c9ccdf57d359e2183e327c88a3"
+    },
+    {
+      "id": "pool-10",
+      "label": "Pool 10",
+      "file": "pool-10.json",
+      "words": 96,
+      "bytes": 909140,
+      "sha256": "5653b1b80792d8730e075e18e33bbc94648a5cec1393360eba651f0e12c56681"
+    }
+  ]
+}

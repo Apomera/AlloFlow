@@ -3969,7 +3969,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
 
             return h('div', null,
-              h('button', { 'aria-label': t('stem.fireecology.back_to_all_nations', 'Back to All Nations'),
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.back_to_all_nations', 'Back to All Nations'),
                 onClick: function() { upd('selectedNation', null); },
                 style: { background: 'none', border: 'none', color: tint('#f97316'), cursor: 'pointer', fontSize: 14, marginBottom: 12, padding: 0 }
               }, t('stem.fireecology.back_to_all_nations_2', '\u2190 Back to All Nations')),
@@ -4143,7 +4143,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
               INDIGENOUS_FIRE_NATIONS.map(function(nation) {
                 var viewed = nationsViewed[nation.id];
-                return h('button', { key: nation.id,
+                return h('button', { type: 'button', key: nation.id,
                   onClick: function() { upd('selectedNation', nation.id); },
                   style: {
                     background: viewed ? nation.color + '18' : 'var(--allo-stem-deeper, #0f172a)',
@@ -4186,7 +4186,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
 
             return h('div', null,
-              h('button', { 'aria-label': t('stem.fireecology.back_to_all_ecosystems', 'Back to All Ecosystems'),
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.back_to_all_ecosystems', 'Back to All Ecosystems'),
                 onClick: function() { upd('selectedEcosystem', null); },
                 style: { background: 'none', border: 'none', color: tint('#f97316'), cursor: 'pointer', fontSize: 14, marginBottom: 12, padding: 0 }
               }, t('stem.fireecology.back_to_all_ecosystems_2', '\u2190 Back to All Ecosystems')),
@@ -4286,7 +4286,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
               FIRE_ECOSYSTEMS.map(function(eco) {
                 var viewed = ecosystemsViewed[eco.id];
-                return h('button', { key: eco.id,
+                return h('button', { type: 'button', key: eco.id,
                   onClick: function() { upd('selectedEcosystem', eco.id); },
                   style: {
                     background: viewed ? eco.color + '18' : 'var(--allo-stem-deeper, #0f172a)',
@@ -4782,7 +4782,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             renderCanvas(),
 
             // Comparison mode toggle
-            h('button', { 'aria-label': __alloT('stem.fireecology.a11y_toggle_cultural_burn_and_suppression_comparison', 'Toggle cultural-burn and suppression comparison'),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.fireecology.a11y_toggle_cultural_burn_and_suppression_comparison', 'Toggle cultural-burn and suppression comparison'),
               className: 'fireecology-compare-toggle',
               'aria-pressed': comparisonMode,
               // Forest A IS the main forest, so Forest B must start from the same state.
@@ -4823,17 +4823,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
             // Action buttons
             h('div', { style: { display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' } },
-              h('button', { 'aria-label': t('stem.fireecology.cultural_burn_10_yrs', 'Cultural Burn (+10 yrs)'),
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.cultural_burn_10_yrs', 'Cultural Burn (+10 yrs)'),
                 className: 'fireecology-sim-action', 'data-scenario': 'cultural',
                 disabled: playbackActive,
                 onClick: function() { advanceDecade('culturalBurn'); }
               }, t('stem.fireecology.cultural_burn_10_yrs_2', '\uD83D\uDD25 Cultural Burn (+10 yrs)')),
-              h('button', { 'aria-label': t('stem.fireecology.prescribed_burn_10_yrs', 'Prescribed Burn (+10 yrs)'),
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.prescribed_burn_10_yrs', 'Prescribed Burn (+10 yrs)'),
                 className: 'fireecology-sim-action', 'data-scenario': 'prescribed',
                 disabled: playbackActive,
                 onClick: function() { advanceDecade('prescribe'); }
               }, t('stem.fireecology.prescribed_burn_10_yrs_2', '\uD83D\uDCCB Prescribed Burn (+10 yrs)')),
-              h('button', { 'aria-label': t('stem.fireecology.suppress_fire_10_yrs', 'Suppress Fire (+10 yrs)'),
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.suppress_fire_10_yrs', 'Suppress Fire (+10 yrs)'),
                 className: 'fireecology-sim-action', 'data-scenario': 'suppression',
                 disabled: playbackActive,
                 onClick: function() { advanceDecade('suppress'); }
@@ -4841,7 +4841,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
 
             // Reset
-            h('button', { 'aria-label': t('stem.fireecology.reset_forest', 'Reset Forest'),
+            h('button', { type: 'button', 'aria-label': t('stem.fireecology.reset_forest', 'Reset Forest'),
               onClick: function() {
                 cancelFireVisualPlayback(fireSessionId);
                 stopFireAmbient(fireSessionId);
@@ -4862,7 +4862,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             comparisonMode ? h('section', { className: 'fireecology-compare-panel', 'aria-labelledby': 'fireecology-compare-title' },
               h('h3', { id: 'fireecology-compare-title', className: 'fireecology-compare-heading' }, t('stem.fireecology.side_by_side_cultural_burn_vs_suppress', '\u2194\uFE0F Side-by-Side: Cultural Burn vs. Suppression')),
               h('p', { className: 'fireecology-compare-intro' }, t('stem.fireecology.click_to_advance_both_forests_10_years', 'Click to advance both forests 10 years \u2014 one managed with cultural burning, one with total fire suppression.')),
-              h('button', { disabled: playbackActive, onClick: function() {
+              h('button', { type: 'button', disabled: playbackActive, onClick: function() {
                   // Both forests step through the same fireSimAdvance as the main simulator.
                   var newA = fireSimAdvance(sim, 'culturalBurn').next;
                   newA.visualEvent.subject = 'Forest A in the comparison';
@@ -5126,7 +5126,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               slider('Fuel Moisture Content', burnFuelMoisture, 2, 40, 1, '%', 'burnFuelMoisture', '#22c55e')
             ),
 
-            h('button', { 'aria-label': t('stem.fireecology.evaluate_burn_plan', 'Compare Classroom Conditions'),
+            h('button', { type: 'button', 'aria-label': t('stem.fireecology.evaluate_burn_plan', 'Compare Classroom Conditions'),
               onClick: evaluateBurn,
               style: { width: '100%', padding: '14px 20px', borderRadius: 10, border: 'none', cursor: 'pointer', background: '#c2410c', color: '#fff', fontWeight: 700, fontSize: 16, marginBottom: 16 }
             }, t('stem.fireecology.evaluate_burn_plan_2', '\uD83D\uDD25 Compare Classroom Conditions')),
@@ -5200,7 +5200,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!concept) { return null; } // (removed setState-in-render upd)
 
             return h('div', null,
-              h('button', { 'aria-label': t('stem.fireecology.back_to_concepts', 'Back to Concepts'),
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.back_to_concepts', 'Back to Concepts'),
                 onClick: function() { upd('selectedScience', null); },
                 style: { background: 'none', border: 'none', color: tint('#f97316'), cursor: 'pointer', fontSize: 14, marginBottom: 12, padding: 0 }
               }, t('stem.fireecology.back_to_concepts_2', '\u2190 Back to Concepts')),
@@ -5491,7 +5491,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('div', null,
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 } },
               FIRE_SCIENCE.map(function(concept) {
-                return h('button', { key: concept.id,
+                return h('button', { type: 'button', key: concept.id,
                   onClick: function() { upd('selectedScience', concept.id); },
                   style: {
                     background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 12,
@@ -5638,7 +5638,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var border = !answered ? 'var(--allo-stem-border, #334155)' :
                              (isCorrect ? '#22c55e' : (isSelected ? '#ef4444' : '#334155'));
 
-                return h('button', { 'aria-label': 'Answer ' + String.fromCharCode(65 + ci) + ': ' + choice,
+                return h('button', { type: 'button', 'aria-label': 'Answer ' + String.fromCharCode(65 + ci) + ': ' + choice,
                   key: ci,
                   onClick: function() { selectAnswer(ci); },
                   disabled: answered,
@@ -5670,7 +5670,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ) : null,
 
               quizAnswer >= 0 ? h('div', { style: { marginTop: 12 } },
-                h('button', { 'aria-label': t('stem.fireecology.next_question', 'Next Question'),
+                h('button', { type: 'button', 'aria-label': t('stem.fireecology.next_question', 'Next Question'),
                   onClick: nextQuestion,
                   style: { padding: '10px 24px', borderRadius: 8, border: 'none', cursor: 'pointer', background: '#c2410c', color: '#fff', fontWeight: 700, fontSize: 14 }
                 }, t('stem.fireecology.next_question_2', 'Next Question \u2192'))
@@ -5748,7 +5748,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 },
                 onFocus: function(e) { e.target.style.boxShadow = '0 0 0 2px #f97316'; }, onBlur: function(e) { e.target.style.boxShadow = 'none'; }
               }),
-              h('button', { onClick: askAI,
+              h('button', { type: 'button', onClick: askAI,
                 disabled: aiLoading,
                 style: {
                   padding: '10px 18px', borderRadius: 8, border: 'none', cursor: 'pointer',
@@ -6079,7 +6079,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
 
             return h('div', null,
-              h('button', { 'aria-label': t('stem.fireecology.back_to_case_studies', 'Back to Case Studies'),
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.back_to_case_studies', 'Back to Case Studies'),
                 onClick: function() { upd('selectedCase', null); },
                 style: { background: 'none', border: 'none', color: tint('#f97316'), cursor: 'pointer', fontSize: 14, marginBottom: 12, padding: 0 }
               }, t('stem.fireecology.back_to_case_studies_2', '\u2190 Back to Case Studies')),
@@ -6212,7 +6212,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
               CASE_STUDIES.map(function(cs) {
                 var viewed = casesViewed[cs.id];
-                return h('button', { key: cs.id,
+                return h('button', { type: 'button', key: cs.id,
                   onClick: function() { upd('selectedCase', cs.id); },
                   style: {
                     background: viewed ? cs.color + '18' : 'var(--allo-stem-canvas, #0f172a)',
@@ -6286,7 +6286,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           color: on ? tint(sc.color) : 'var(--allo-stem-text, #e2e8f0)' } }, sc.label);
                     })));
               })(),
-              h('button', { 'aria-label': t('stem.fireecology.calculate_carbon_impact', 'Calculate Carbon Impact'),
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.calculate_carbon_impact', 'Calculate Carbon Impact'),
                 onClick: calculate,
                 style: { width: '100%', padding: '12px 20px', borderRadius: 10, border: 'none', cursor: 'pointer', background: '#c2410c', color: '#fff', fontWeight: 700, fontSize: 15, marginTop: 12 }
               }, t('stem.fireecology.calculate_carbon_impact_2', '\u2601\uFE0F Calculate Carbon Impact'))
@@ -7264,12 +7264,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: 20 } }, '🔍'),
                 h('strong', { style: { color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 14 } }, t('stem.fireecology.ai_land_reading_2', 'AI Land Reading')),
                 h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 6 } },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: readLand,
                     'aria-label': t('stem.fireecology.read_again', 'Read again'),
                     style: { background: 'var(--allo-stem-button-bg, var(--allo-stem-panel, #1e293b))', border: '1px solid #38bdf8', color: 'var(--allo-stem-button-text, var(--allo-stem-text, #e2e8f0))', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }
                   }, t('stem.fireecology.re_read', '↻ Re-read')),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: dismissAIRead,
                     'aria-label': t('stem.fireecology.dismiss_reading', 'Dismiss reading'),
                     style: { background: 'var(--allo-stem-button-bg, var(--allo-stem-panel, #1e293b))', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-button-text, var(--allo-stem-text, #e2e8f0))', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }
@@ -7330,7 +7330,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { fontSize: 11, color: tint('#a855f7'), fontWeight: 700, letterSpacing: 0.5, textTransform: 'uppercase' } }, t('stem.fireecology.vocabulary', 'Vocabulary')),
                   h('h3', { id: 'fireecology-glossary-title', style: { margin: '2px 0 0', color: '#fff', fontSize: 20 } }, t('stem.fireecology.wabanaki_vocabulary_in_this_sim', 'Wabanaki vocabulary in this sim'))
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: closeGlossary,
                   'aria-label': t('stem.fireecology.close_glossary', 'Close glossary'),
                   style: {
@@ -7429,7 +7429,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('h3', { id: 'fireecology-deep-dive-title-' + def.id, style: { margin: '2px 0 0', color: '#fff', fontSize: 20 } }, def.name),
                   dd.bilingual ? h('div', { style: { color: tint(def.color), fontSize: 13, marginTop: 4, fontStyle: 'italic' } }, dd.bilingual) : null
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: closeDeepDive,
                   'aria-label': t('stem.fireecology.close_deep_dive', 'Close deep-dive'),
                   style: {
@@ -7718,7 +7718,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   t('stem.fireecology.this_sim_is_built_on_documented_wabana_v2', 'This sim draws on documented Wabanaki practice (Penobscot, Passamaquoddy, Maliseet, Mi\'kmaq, Abenaki) and on the sources named in each zone. It is a simple 8-year classroom model, so its numbers are the sim\'s own, not measurements.')
                 ),
                 h('div', { style: { marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' } },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: openGlossary,
                     'aria-label': t('stem.fireecology.open_wabanaki_vocabulary_glossary', 'Open Wabanaki vocabulary glossary'),
                     style: {
@@ -7755,7 +7755,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.5, marginBottom: 4 } }, __alloT('stem.fireecology.' + (z.descKey || (z.id + '_desc')), z.desc)),
                     z.culturalUse ? h('div', { style: { color: tint('#fbbf24'), fontSize: 12, marginBottom: 8 } }, '✨ ' + z.culturalUse) : null,
-                    z.deepDive ? h('button', {
+                    z.deepDive ? h('button', { type: 'button',
                       id: 'fireecology-deep-dive-trigger-setup-' + z.id,
                       onClick: function() { openDeepDive(z.id, 'fireecology-deep-dive-trigger-setup-' + z.id); },
                       'aria-label': t('stem.fireecology.cultural_deep_dive_2', '📚 Cultural deep-dive →') + ': ' + z.name,
@@ -7780,7 +7780,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   Object.keys(MOSAIC_DIFFICULTIES).map(function(dkey) {
                     var diff = MOSAIC_DIFFICULTIES[dkey];
                     var picked = (m.difficulty || 'steward') === dkey;
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: dkey,
                       onClick: function() { setMosaic({ difficulty: dkey }); },
                       'aria-label': 'Set difficulty: ' + diff.label,
@@ -7811,7 +7811,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 '. You get ' + (MOSAIC_DIFFICULTIES[m.difficulty || 'steward'] || MOSAIC_DIFFICULTIES.steward).hoursPerYear + ' total stewardship hours per year, split half-and-half across the two phases. Cultural burn, pile burn, and coppice only happen in the Cold Season. Hand thinning, rest, and seed scatter (post-burn) work in either. Both phases of one year, then a weather or community event fires and the land drifts to the next year.'
               ),
 
-              h('button', {
+              h('button', { type: 'button',
                 'data-mosaic-action': 'start', onClick: startCampaign,
                 'aria-label': t('stem.fireecology.begin_8_year_stewardship', '🧩 Begin 8-year Stewardship'),
                 style: {
@@ -7977,8 +7977,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ),
               h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 } },
-                h('button', { 'data-mosaic-action': 'reset', onClick: resetCampaign, 'aria-label': t('stem.fireecology.new_mosaic_new_conditions', '↻ New mosaic, new conditions'), style: { padding: '10px 16px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #cbd5e1)', fontWeight: 700 } }, t('stem.fireecology.new_mosaic_new_conditions', '↻ New mosaic, new conditions')),
-                h('button', {
+                h('button', { type: 'button', 'data-mosaic-action': 'reset', onClick: resetCampaign, 'aria-label': t('stem.fireecology.new_mosaic_new_conditions', '↻ New mosaic, new conditions'), style: { padding: '10px 16px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #cbd5e1)', fontWeight: 700 } }, t('stem.fireecology.new_mosaic_new_conditions', '↻ New mosaic, new conditions')),
+                h('button', { type: 'button',
                   'data-mosaic-action': 'replay', onClick: function() { startCampaign({ seed: m.seed, difficulty: m.difficulty }); },
                   'aria-label': t('stem.fireecology.replay_same_conditions', '🔁 Replay same conditions'),
                   title: t('stem.fireecology.same_seed_same_starting_state_same_yea', 'Same seed = same starting state + same yearly events. Try a different stewardship plan.'),
@@ -8108,7 +8108,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('div', { key: i, style: { margin: '6px 0 0', color: tint('#e9d5ff'), fontSize: 13, lineHeight: 1.5 } }, mosaicLandNoteText(g));
                 })
               ) : null,
-              h('button', {
+              h('button', { type: 'button',
                 'data-mosaic-action': 'review-next', onClick: advanceFromReview,
                 style: {
                   width: '100%', padding: '12px 20px', borderRadius: 10,
@@ -8148,7 +8148,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   : 'approaching its fire-return window') +
                 '. A cultural burn (8 hours) is the highest-leverage move you can make this year. You have ' + m.hoursPerYear + ' hours to spend; try one good burn plus one supporting action.'
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { setMosaic({ firstTipDismissed: true }); },
                 'aria-label': t('stem.fireecology.dismiss_tip', 'Dismiss tip'),
                 style: { background: 'transparent', border: 'none', color: tint('#a855f7'), cursor: 'pointer', fontSize: 16,
@@ -8193,7 +8193,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { fontSize: 20, fontWeight: 800, color: tint('#a855f7') } }, m.continuityWins)
                 ),
                 h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
-                  callGemini ? h('button', {
+                  callGemini ? h('button', { type: 'button',
                     onClick: readLand,
                     disabled: m.aiReadLoading,
                     'aria-label': readLandLabel,
@@ -8205,7 +8205,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       opacity: m.aiReadLoading ? 0.6 : 1
                     }
                   }, readLandLabel) : null,
-                  h('button', {
+                  h('button', { type: 'button',
                     'data-mosaic-action': 'end-season', onClick: endPhase,
                     'aria-label': endLabel + (isWarm ? ' Begin Cold Season.' : ' Resolve the year.'),
                     style: {
@@ -8242,7 +8242,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { style: { fontSize: 10.5, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                         def.fireReturn >= 50 ? 'burns almost never' : 'wants fire every ' + def.fireReturn + 'y')
                     ),
-                    def.deepDive ? h('button', {
+                    def.deepDive ? h('button', { type: 'button',
                       className: 'fireecology-deepdive-btn',
                       id: 'fireecology-deep-dive-trigger-year-' + z.id,
                       onClick: function() { openDeepDive(z.id, 'fireecology-deep-dive-trigger-year-' + z.id); },
@@ -8290,7 +8290,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         : (t.season === 'cold' ? 'Cold Season work' : 'Warm Season work');
                       var seasonTag = t.season === 'any' ? '' : (t.season === 'cold' ? ' ❄' : ' ☼');
                       var techniqueLabel = t.icon + ' ' + t.name + ' (' + t.hours + 'h)' + seasonTag;
-                      return h('button', { key: t.id, 'data-fe-mosaic-technique': t.id, 'data-fe-mosaic-zone': z.id,
+                      return h('button', { type: 'button', key: t.id, 'data-fe-mosaic-technique': t.id, 'data-fe-mosaic-zone': z.id,
                         className: 'fireecology-technique',
                         onClick: function() { applyTechnique(t.id, z.id); },
                         disabled: disabled,
@@ -8793,7 +8793,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   Object.keys(GAME_DIFFICULTIES).map(function(key) {
                     var gd = GAME_DIFFICULTIES[key];
                     var active = gameDifficulty === key;
-                    return h('button', { 'aria-label': t('stem.fireecology.start_game', 'Start Game'), key: key, onClick: function() { upd('gameDifficulty', key); },
+                    return h('button', { type: 'button', 'aria-label': t('stem.fireecology.start_game', 'Start Game'), key: key, onClick: function() { upd('gameDifficulty', key); },
                       style: { padding: '10px 16px', borderRadius: 8, border: '2px solid ' + (active ? '#f97316' : '#334155'), background: active ? '#431407' : '#0f172a', color: active ? '#fb923c' : '#94a3b8', cursor: 'pointer', fontSize: 13, fontWeight: active ? 700 : 500, maxWidth: 200 }
                     },
                       h('div', { style: { fontWeight: 700 } }, gd.label),
@@ -8801,7 +8801,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     );
                   })
                 ),
-                h('button', { 'aria-label': t('stem.fireecology.begin_the_challenge', 'Begin the Challenge'), onClick: startGame,
+                h('button', { type: 'button', 'aria-label': t('stem.fireecology.begin_the_challenge', 'Begin the Challenge'), onClick: startGame,
                   style: { padding: '14px 40px', borderRadius: 10, border: 'none', cursor: 'pointer', background: '#c2410c', color: '#fff', fontWeight: 700, fontSize: 18 }
                 }, t('stem.fireecology.begin_the_challenge_2', '\uD83D\uDD25 Begin the Challenge'))
               )
@@ -8821,7 +8821,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('p', { style: { color: '#c7d2fe', fontSize: 14, lineHeight: 1.6, marginBottom: 16 } }, pendingDecision.desc),
                 pendingDecision.choices.map(function(ch, ci) {
-                  return h('button', { 'aria-label': t('stem.fireecology.resolve_decision', 'Resolve Decision'), key: ci, onClick: function() { resolveDecision(ci); },
+                  return h('button', { type: 'button', 'aria-label': t('stem.fireecology.resolve_decision', 'Resolve Decision'), key: ci, onClick: function() { resolveDecision(ci); },
                     style: { display: 'block', width: '100%', padding: 14, marginBottom: 10, borderRadius: 10, border: '2px solid #4f46e544', background: 'var(--allo-stem-canvas, #0f172a)', textAlign: 'left', cursor: 'pointer', transition: 'all 0.2s' }
                   },
                     h('div', { style: { fontWeight: 700, color: '#e0e7ff', fontSize: 14, marginBottom: 2 } }, ch.label),
@@ -8956,7 +8956,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ) : null,
 
-              h('button', { 'aria-label': t('stem.fireecology.play_again', 'Play Again'), onClick: function() { updMulti({ gameActive: false, gameState: null, gameEvent: null, gameScore: 0, gameOver: false, gameHistory: [], pendingDecision: null }); },
+              h('button', { type: 'button', 'aria-label': t('stem.fireecology.play_again', 'Play Again'), onClick: function() { updMulti({ gameActive: false, gameState: null, gameEvent: null, gameScore: 0, gameOver: false, gameHistory: [], pendingDecision: null }); },
                 style: { width: '100%', padding: '14px 20px', borderRadius: 10, border: 'none', cursor: 'pointer', background: '#c2410c', color: '#fff', fontWeight: 700, fontSize: 16 }
               }, t('stem.fireecology.play_again_2', '\uD83D\uDD04 Play Again'))
             );
@@ -9029,7 +9029,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 { action: 'educate', label: t('stem.fireecology.educate', '\uD83C\uDFEB Educate'), desc: t('stem.fireecology.village_support', 'Community fire workshops'), color: '#f472b6' },
                 { action: 'nothing', label: t('stem.fireecology.do_nothing', '\u23F8\uFE0F Do Nothing'), desc: t('stem.fireecology.fuel_accumulates', 'Let the decade pass'), color: '#ef4444' }
               ].map(function(opt) {
-                return h('button', { key: opt.action, onClick: function() { gameAdvance(opt.action); },
+                return h('button', { type: 'button', key: opt.action, onClick: function() { gameAdvance(opt.action); },
                   style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '2px solid ' + opt.color + '33', borderRadius: 10, padding: 10, cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s' }
                 },
                   h('div', { style: { fontWeight: 700, color: tint(opt.color), fontSize: 13, marginBottom: 2 } }, opt.label),
@@ -9119,7 +9119,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('strong', { style: { color: tintDark('#f97316') } }, t('stem.fireecology.did_you_know', 'Did You Know? ')),
               fact
             ),
-            h('button', { 'aria-label': t('stem.fireecology.next_fact', 'Next fact'), className: 'fireecology-fact-next',
+            h('button', { type: 'button', 'aria-label': t('stem.fireecology.next_fact', 'Next fact'), className: 'fireecology-fact-next',
               onClick: function() {
                 var newIdx = (factIdx + 1) % FIRE_FACTS.length;
                 upd('factIdx', newIdx);
@@ -9374,7 +9374,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('button', {
                     key: pr.id, type: 'button', 'aria-pressed': active,
                     onClick: function () { setIQ({ fuel: pr.fuel, interval: pr.interval, drought: pr.drought }); },
-                    className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-colors ' + (active ? 'bg-orange-700 text-white border-orange-800' : 'bg-orange-50 text-orange-900 border-orange-300 hover:bg-orange-100')
+                    className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-colors motion-reduce:transition-none ' + (active ? 'bg-orange-700 text-white border-orange-800' : 'bg-orange-50 text-orange-900 border-orange-300 hover:bg-orange-100')
                   }, pr.label);
                 })
               ),
@@ -9390,12 +9390,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ),
               h('div', { className: 'flex gap-2 items-center flex-wrap' },
-                h('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ f: iq.fuel, i: iq.interval, d: iq.drought, st: state }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-300' }, t('stem.fireecology.log_2', '📋 Log')),
-                h('button', { onClick: function() { setIQ({ fuel: 8, interval: 30, drought: 4, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-500' }, t('stem.fireecology.reset', '↺ Reset'))
+                h('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ f: iq.fuel, i: iq.interval, d: iq.drought, st: state }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-300' }, t('stem.fireecology.log_2', '📋 Log')),
+                h('button', { type: 'button', onClick: function() { setIQ({ fuel: 8, interval: 30, drought: 4, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-500' }, t('stem.fireecology.reset', '↺ Reset'))
               ),
               h('textarea', { value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, 'aria-label': t('stem.fireecology.hypothesis_input', 'Fire regime hypothesis'), placeholder: t('stem.fireecology.hypothesis_how_does_drought_magnify_fu', 'Hypothesis: How does drought magnify fuel-load risk?'),
                 className: 'w-full text-[0.75rem] border border-slate-500 rounded p-2 font-mono leading-snug bg-white text-slate-800', rows: 3 }),
-              !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, t('stem.fireecology.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
+              !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, t('stem.fireecology.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
               iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-50 border border-amber-200 text-[0.6875rem] text-slate-700 leading-relaxed' },
                 h('ul', { className: 'list-disc pl-5 space-y-1' },
                   h('li', null, t('stem.fireecology.cultural_burns_used_5_10_yr_intervals_', 'Compare intervals only after naming the ecosystem, season, and stewardship objective.')),

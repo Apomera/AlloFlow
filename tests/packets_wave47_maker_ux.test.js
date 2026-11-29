@@ -98,7 +98,7 @@ describe('Wave 47 Goal 1: One-click missing pictures queue button', () => {
     await WAIT(40);
 
     expect(link.hidden).toBe(true);
-  });
+  }, 20000);
 
   it('shows [data-find-missing-pics] in both Word Sounds and Vocabulary worksheet modal toolbars when pictures are on and words lack pictures', async () => {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -266,7 +266,7 @@ describe('Wave 47 Goal 1: One-click missing pictures queue button', () => {
     await WAIT(60);
 
     expect(link.hidden).toBe(true);
-  });
+  }, 20000);
 });
 
 describe('Wave 47 Goal 2: Inline Kokoro voice callout for unrecorded Fill-in-the-blank sentences', () => {

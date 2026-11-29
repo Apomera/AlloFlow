@@ -329,13 +329,28 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 }
 
 @media (forced-colors: active) {
-  .chart-line, .chart-goal, .chart-ring, .chart-axis, .chart-aim, .chart-aim-end, .chart-paper { stroke: CanvasText; }
-  .chart-point { fill: CanvasText; }
+  .chart-line, .chart-goal, .chart-ring, .chart-axis, .chart-aim, .chart-aim-end, .chart-paper, .help-chart-pct, .help-chart-lvl { stroke: CanvasText; }
+  .chart-point, .help-chart-dot-pct, .help-chart-dot-lvl { fill: CanvasText; }
   .chart-paper { fill: Canvas; }
   .chart-scale, .chart-value, .chart-goal-label, .chart-paper-label { fill: CanvasText; }
   .drop.is-over { border-width: 4px; }
-  .followup-card, .udl-group-card, .udl-group-block, .mtss-huddle-card, .mtss-tier-block, .mtss-suggested, .progress-sheet, .progress-block { border-color: CanvasText; }
+  .followup-card, .udl-group-card, .udl-group-block, .mtss-huddle-card, .mtss-tier-block, .mtss-suggested, .progress-sheet, .progress-block, .help-needed-section, .help-chart-wrap { border-color: CanvasText; }
 }
+
+/* 2026-11-27 (Help ladder Sec 3 & Sec 4.6): Help needed + Reading comprehension report styling */
+.help-needed-section { margin-top: 1.5rem; padding: clamp(1rem, 2.5vw, 1.35rem); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.help-needed-section > .learner-sub { margin-top: 0; }
+.help-chart-wrap { margin-top: 1rem; padding: 0.75rem 0.9rem; background: var(--note); border: 1px solid var(--line); border-radius: 10px; max-width: 34rem; }
+.help-chart-wrap svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.help-chart-pct { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.help-chart-lvl { stroke: var(--ink); stroke-width: 2.25; fill: none; stroke-dasharray: 5, 3; stroke-linejoin: round; stroke-linecap: round; }
+.help-chart-dot-pct { fill: var(--accent); }
+.help-chart-dot-lvl { fill: var(--ink); }
+.help-words-fold { margin-top: 0.75rem; }
+.help-words-fold > summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 600; color: var(--ink); cursor: pointer; }
+.open-mark-group { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
+.open-mark-group .btn { min-height: 2.25rem; padding: 0.25rem 0.65rem; font-size: 0.85rem; }
+.open-mark-group .btn.is-on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
 
 /* Print: black on white, a line at the top that says what this is and when it was printed, no controls */
 @media print {

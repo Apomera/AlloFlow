@@ -331,7 +331,8 @@ describe('O6 Letter Trace start tip, O16 Hear the letter', () => {
     // Lowercase l: one stroke down from (140, 38) in the 280 px box (jsdom reports a 0 px box, so a point is its client position).
     const made = await build({ activities: ['letter_tracing'], tracingCases: 'lowercase', words: ['lamp'] });
     const t = open(made.html);
-    const note = () => t.d.querySelector('#app p[aria-live="polite"]').textContent;
+    // 2026-11-26 (Wave K): Wave 48 added a hidden halfway banner <p aria-live="polite"> before the activity in #app, so target [data-trace-note][aria-live="polite"].
+    const note = () => t.d.querySelector('#app p[data-trace-note][aria-live="polite"]').textContent;
     stroke(t, [140, 40], [140, 200]);
     expect(note()).toBe('Looks good! Press I traced it when you are ready.');
     t.button('Start again').click();
@@ -354,7 +355,7 @@ describe('O6 Letter Trace start tip, O16 Hear the letter', () => {
     const made = await build({ activities: ['letter_tracing'], tracingCases: 'capital', words: ['top'] });
     const t = open(made.html);
     stroke(t, [20, 250], [100, 250]);
-    expect(t.d.querySelector('#app p[aria-live="polite"]').textContent).toBe('Start at the green dot 1.');
+    expect(t.d.querySelector('#app p[data-trace-note][aria-live="polite"]').textContent).toBe('Start at the green dot 1.');
   });
 
   it('"Hear the letter" is there only with the letter\'s clip', () => {

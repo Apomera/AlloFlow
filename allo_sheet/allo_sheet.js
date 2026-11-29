@@ -1310,12 +1310,12 @@
     var review = byId('artifactReview');
     if (review.hidden) return;
     if (event.key === 'Escape') {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       cancelArtifact();
       return;
     }
-    if (event.key !== 'Tab') return;
+    if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     var focusable = Array.prototype.filter.call(
       review.querySelectorAll('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'),
       function (control) { return !control.hidden; }
@@ -3483,6 +3483,7 @@
     if (casebookUi) workbookTabs.push({ name: 'casebook', button: byId('casebookTab') });
     workbookTabs.forEach(function (tab, index) {
       tab.button.addEventListener('keydown', function (event) {
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         var nextIndex = null;
         if (event.key === 'ArrowRight') nextIndex = (index + 1) % workbookTabs.length;
         if (event.key === 'ArrowLeft') nextIndex = (index - 1 + workbookTabs.length) % workbookTabs.length;
@@ -3496,6 +3497,7 @@
     });
     document.querySelectorAll('.table-scroll[tabindex]').forEach(function (scroller) {
       scroller.addEventListener('keydown', function (event) {
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.target !== scroller || event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
         if (scroller.scrollWidth <= scroller.clientWidth) return;
         event.preventDefault();
@@ -3558,7 +3560,7 @@
       .forEach(function (id) { byId(id).addEventListener('change', markAnalysisStale); });
     byId('analysisFilterValue').addEventListener('input', markAnalysisStale);
     byId('analysisFilterValue').addEventListener('keydown', function (event) {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape' && this.value) {
         event.preventDefault();
         this.value = '';
@@ -3573,7 +3575,7 @@
     });
     byId('newSheetForm').addEventListener('submit', createBlankSheet);
     byId('newSheetForm').addEventListener('keydown', function (event) {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape' && !this.hidden) {
         event.preventDefault();
         setNewSheetFormOpen(false);

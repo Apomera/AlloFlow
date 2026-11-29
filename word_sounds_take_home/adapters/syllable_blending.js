@@ -206,14 +206,24 @@ module.exports = {
       var choose = ctx.el('button', { type: 'button', class: 'primary',
         'aria-label': ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_choose_word, { word: choice.text }) : ctx.fmt(ctx.L.syllable_blending_choose_option, { n: n }),
         on: { click: function () {
-          if (ctx.isDone() || choose.getAttribute('aria-disabled') === 'true') return;
+          if (ctx.isDone()) return;
+          if (choose.getAttribute('aria-disabled') === 'true') {
+            if (!delivered && !card.tried) ctx.announce(ctx.L.syllable_blending_listen_first);
+            return;
+          }
           var right = String(choice.text || '').trim().toLowerCase() === String(item.target || '').trim().toLowerCase();
           var outcome = ctx.answer(choice.text, right, {
             correctText: ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_correct, { word: answerText }) : ctx.L.syllable_blending_correct_no_letters,
             retryText: ctx.L.syllable_blending_try_again,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_missed, { word: answerText }) : ctx.L.syllable_blending_missed_no_letters,
           });
-          if (outcome !== 'correct') { card.tried = true; box.classList.add('tried'); setState(); }
+          if (outcome !== 'correct') {
+            card.tried = true; box.classList.add('tried'); setState();
+            if (outcome === 'retry' && !ctx.noFocus) {
+              var nx = cards.filter(function (c) { return !c.tried; })[0];
+              if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
+            }
+          }
         } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: choice.text }) : ctx.fmt(ctx.L.syllable_blending_option_n, { n: n })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       card.box = box; card.choose = choose; card.listen = listen;
@@ -241,6 +251,12 @@ module.exports = {
           halt();
           if (typeof ctx.stop === 'function') ctx.stop();
           return active;
+        }
+        if (!ctx.isDone() && /^[1-9]$/.test(k)) {
+          var hit = cards[Number(k) - 1];
+          if (!hit || !hit.choose || hit.choose.disabled || hit.choose.getAttribute('aria-disabled') === 'true') return false;
+          hit.choose.click();
+          return true;
         }
         return false;
       });

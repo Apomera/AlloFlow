@@ -124,7 +124,7 @@ describe('Wave 40A: CTOPP-style Printable Teacher Record & Scoring Sheet', () =>
     expect(html).toContain("script-src 'none'");
     expect(html).not.toMatch(/https?:\/\//i);
     expect(html).toContain('Teacher Record &amp; Scoring Sheet');
-    expect(html).toContain('Slow (0.8x)');
+    expect(html).toContain('Slow (0.75x)');
     expect(html).toContain('5s auto-advance');
     expect(html).toContain('Sound gap: 1.0s');
     // Scored activities get 1 / 0 bubbles and subtotals; Letter Trace is unscored practice only!
@@ -155,7 +155,7 @@ describe('Wave 40A: CTOPP-style Printable Teacher Record & Scoring Sheet', () =>
     expect(printCount).toBe(1);
     const sheet = d.getElementById('pc-audio-score-sheet');
     expect(sheet.textContent).toContain('Short Vowel Check — Teacher Record & Scoring Sheet');
-    expect(sheet.textContent).toContain('Slow (0.8x)');
+    expect(sheet.textContent).toContain('Slow (0.75x)');
     expect(sheet.querySelectorAll('.pc-score-bub').length).toBeGreaterThanOrEqual(6);
 
     // Offline Audio Companion HTML also has #print-scoring + embedded #print-record!
@@ -251,9 +251,9 @@ describe('Wave 40C: Read-Along Worksheet Audio Companion', () => {
     opened.push(w);
     w.scrollTo = () => {};
 
-    // Keeps exact 15 initial head stylesheets+scripts and documents lazy-loaded print-cards in proof!
+    // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js to packets-read-along.html (15 -> 16 initial head stylesheets+scripts).
     const headAssets = [...d.querySelectorAll('link[rel="stylesheet"][href], script[src]')];
-    expect(headAssets).toHaveLength(15);
+    expect(headAssets).toHaveLength(16);
     expect(d.querySelector('details.proof').textContent).toContain('packets-print-cards.js');
     expect(d.getElementById('worksheet-audio')).toBeTruthy();
 

@@ -4,6 +4,7 @@
   'use strict';
 
   var STORE_KEY = 'alloflow-packets-maze/1';
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
   var TRY_PAGE = 'packets-try.html';
   var MAX_STUDENTS = 40;
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
@@ -90,6 +91,10 @@
       timeMin: 3,
       untimed: false,
       includeWarmup: true,
+      discontinueAfter3Errors: false,
+      paperFont: 'arial',
+      paperPageSize: 'letter',
+      wsReflection: false,
       overrides: {},
       homeLanguages: [],
       glossaryText: '',
@@ -102,16 +107,72 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
   }
 
+  function readSharedUdlDefaults() {
+    try {
+      var raw = localStorage.getItem(SHARED_UDL_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      var out = {};
+      var rawFont = parsed.fontFamily != null ? parsed.fontFamily : parsed.font;
+      if (typeof rawFont === 'string' && rawFont.trim()) out.fontFamily = normalizePrintFont(rawFont);
+      if (typeof parsed.pageSize === 'string' && parsed.pageSize.trim()) out.pageSize = normalizePageSize(parsed.pageSize);
+      if (typeof parsed.form === 'string') {
+        var fm = /^(?:form\s*)?(AA|BB|CC|DD|[A-Z])$/i.exec(parsed.form.trim());
+        if (fm) out.form = 'Form ' + fm[1].toUpperCase();
+      }
+      var rawLang = parsed.bilingualLang != null ? parsed.bilingualLang
+        : (Array.isArray(parsed.homeLanguages) && parsed.homeLanguages.length ? parsed.homeLanguages[0] : '');
+      var normLang = normalizeBilingualLang(rawLang);
+      if (normLang) out.bilingualLang = normLang;
+      return out;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function syncPaperControls() {
+    if (!state) return;
+    var fontSel = $('f-paper-font');
+    if (fontSel) fontSel.value = normalizePrintFont(state.paperFont);
+    var pageSel = $('f-paper-page-size');
+    if (pageSel) pageSel.value = normalizePageSize(state.paperPageSize);
+    syncPaperFormSelect($('f-paper-form'), state.form);
+    var refBox = $('f-ws-reflection');
+    if (refBox) refBox.checked = !!state.wsReflection;
+  }
+
   function recall() {
     var base = defaultState();
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) {
+        var shared = readSharedUdlDefaults();
+        if (shared) {
+          if (shared.fontFamily) base.paperFont = shared.fontFamily;
+          if (shared.pageSize) base.paperPageSize = shared.pageSize;
+          if (shared.form) base.form = shared.form;
+          if (shared.bilingualLang) base.homeLanguages = [shared.bilingualLang];
+        }
+        return base;
+      }
       var parsed = JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
-      if (!parsed || typeof parsed !== 'object') return base;
+      if (!parsed || typeof parsed !== 'object') {
+        var sharedFallback = readSharedUdlDefaults();
+        if (sharedFallback) {
+          if (sharedFallback.fontFamily) base.paperFont = sharedFallback.fontFamily;
+          if (sharedFallback.pageSize) base.paperPageSize = sharedFallback.pageSize;
+          if (sharedFallback.form) base.form = sharedFallback.form;
+          if (sharedFallback.bilingualLang) base.homeLanguages = [sharedFallback.bilingualLang];
+        }
+        return base;
+      }
       var next = Object.assign(base, parsed);
       if (!next.overrides || typeof next.overrides !== 'object' || Array.isArray(next.overrides)) next.overrides = {};
       if (!Array.isArray(next.homeLanguages)) next.homeLanguages = [];
+      next.wsReflection = !!next.wsReflection;
       return next;
     } catch (_) {
       return base;
@@ -133,6 +194,21 @@
       gen.stats.totalWords + ' words total (' + gen.stats.sentenceOneWords + ' in intact sentence 1) \u2192 ' +
       gen.stats.targetCount + ' Maze blanks at every ' + gen.everyN + 'th eligible word.'
     );
+    var warnEl = $('passage-length-warn');
+    if (warnEl) {
+      var isTimedCheck = state.mode === 'probe' && !state.untimed;
+      var mins = Math.max(1, Math.min(30, Number(state.timeMin) || 3));
+      var risk = isTimedCheck && typeof maze.checkLengthRisk === 'function'
+        ? maze.checkLengthRisk(gen.stats.targetCount, mins * 60)
+        : null;
+      if (risk && risk.short) {
+        warnEl.textContent = 'Short for a ' + mins + '-minute check: this passage has ' + gen.stats.targetCount + ' blanks (' + gen.stats.totalWords + ' words). Fast readers may finish before time runs out, which caps their score. Add more text (aim for at least ' + risk.recommendedBlanks + ' blanks, about ' + risk.recommendedWords + '+ words) or pick a shorter clock.';
+        warnEl.hidden = false;
+      } else {
+        warnEl.textContent = '';
+        warnEl.hidden = true;
+      }
+    }
   }
 
   function updateSupportsSummary() {
@@ -150,7 +226,13 @@
     var opts = [{ key: 'all', label: 'All (' + maze.passages().length + ')', aria: 'All readability bands (' + maze.passages().length + ' passages)' }];
     if (typeof maze.benchmarkBands === 'function') {
       maze.benchmarkBands().forEach(function (b) {
-        opts.push({ key: b.bandKey, label: b.gradeBand, aria: b.gradeBand + ' (Forms A, B, and C)' });
+        var forms = Array.isArray(b.forms) ? b.forms : [];
+        var firstForm = forms[0] ? (forms[0].form || String(forms[0])) : '';
+        var lastForm = forms.length > 1 && forms[forms.length - 1] ? (forms[forms.length - 1].form || String(forms[forms.length - 1])) : '';
+        var formLabel = forms.length > 1 && firstForm && lastForm
+          ? ' (Forms ' + firstForm + ' to ' + lastForm + ')'
+          : firstForm ? ' (Form ' + firstForm + ')' : '';
+        opts.push({ key: b.bandKey, label: b.gradeBand, aria: b.gradeBand + formLabel });
       });
     }
     opts.forEach(function (opt) {
@@ -213,10 +295,12 @@
     var isProbe = state.mode === 'probe';
     $('check-opts').hidden = !isProbe;
     $('f-form').value = state.form || 'Form A';
+    syncPaperFormSelect($('f-paper-form'), state.form);
     $('f-time-min').value = String(state.timeMin || 3);
     $('f-time-min').disabled = !!state.untimed;
     $('f-untimed').checked = !!state.untimed;
     $('f-warmup').checked = state.includeWarmup !== false;
+    if ($('f-discontinue-3')) $('f-discontinue-3').checked = !!state.discontinueAfter3Errors;
     updatePassageStats();
   }
 
@@ -242,6 +326,7 @@
         lbl.className = 'pill' + (cb.checked ? ' is-on' : '');
         remember();
         updateSupportsSummary();
+        if (built) drawPaperSheet(currentGenerated(), built);
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', lang.nativeName));
@@ -475,6 +560,7 @@
     $('save').hidden = true;
     $('try').hidden = true;
     if ($('download-docx')) $('download-docx').hidden = true;
+    if ($('download-bundle')) $('download-bundle').hidden = true;
     $('after-save').hidden = true;
     $('making').hidden = false;
     setText('making-line', 'Building the Maze file in this browser tab...');
@@ -487,7 +573,7 @@
       var gloss = parseGlossaryText(state.glossaryText);
       var mins = Math.max(1, Math.min(30, Number(state.timeMin) || 3));
       var res = maze.buildMazePacket({
-        title: state.title || 'CBM-Maze Reading Probe',
+        title: state.title || 'Maze Reading Check',
         passage: state.passage,
         generated: gen,
         everyN: state.everyN,
@@ -496,6 +582,7 @@
         timeLimitS: state.untimed ? null : mins * 60,
         untimed: !!state.untimed,
         includeWarmup: state.includeWarmup !== false,
+        discontinueAfter3Errors: !!state.discontinueAfter3Errors,
         teacherCode: state.mode === 'probe' && teacherCode ? teacherCode : undefined,
         homeLanguages: state.homeLanguages.length ? state.homeLanguages : undefined,
         bilingualGlossary: Object.keys(gloss).length ? gloss : undefined,
@@ -530,7 +617,10 @@
       addRow('Timing', timingText);
       addRow('Maze blanks', res.itemCount + ' blanks (every ' + state.everyN + 'th eligible word; first sentence intact)');
       if (res.warmupCount) addRow('Warm-up', res.warmupCount + ' practice items before the clock');
-      addRow('Scoring', 'measure: maze_correct_3m | net score = max(0, correct - incorrect)');
+      if (res.mode === 'probe' && state.discontinueAfter3Errors) {
+        addRow('Ceiling rule', 'Flag 3 consecutive errors (non-destructive; records ceiling item)');
+      }
+      addRow('Scoring', 'measure: maze_correct_3m | net = max(0, correct - incorrect) | early-finish proration (>=20s)');
       addRow('Home languages', state.homeLanguages.length ? state.homeLanguages.join(', ') : 'English only');
       addRow('Station Mode', state.stationMode ? 'On (shared-device kiosk reset)' : 'Off');
       addRow('Sealed QR', String(state.qrPublicKey || '').trim() ? 'Enabled' : 'Off');
@@ -554,6 +644,204 @@
     }
   }
 
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_FALLBACK = {
+    es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee el pasaje en silencio. En cada grupo entre par\u00e9ntesis, encierra en un c\u00edrculo la palabra que tiene m\u00e1s sentido en la oraci\u00f3n.' },
+    fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis le passage en silence. Pour chaque groupe entre parenth\u00e8ses, entoure le mot qui a le plus de sens dans la phrase.' },
+    zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u9ed8\u8bfb\u77ed\u6587\u3002\u5728\u6bcf\u4e2a\u62ec\u53f7\u8bcd\u7ec4\u4e2d\uff0c\u5708\u51fa\u6700\u7b26\u5408\u53e5\u610f\u7684\u4e00\u4e2a\u8bcd\u3002' },
+    ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0627\u0644\u0646\u0635 \u0628\u0647\u062f\u0648\u0621. \u0641\u064a \u0643\u0644 \u0645\u062c\u0645\u0648\u0639\u0629 \u0628\u064a\u0646 \u0642\u0648\u0633\u064a\u0646\u060c \u0636\u0639 \u062f\u0627\u0626\u0631\u0629 \u062d\u0648\u0644 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0623\u0646\u0633\u0628 \u0644\u0645\u0639\u0646\u0649 \u0627\u0644\u062c\u0645\u0644\u0629.' },
+    vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc th\u1ea7m \u0111o\u1ea1n v\u0103n. \u1ede m\u1ed7i nh\u00f3m t\u1eeb trong ngo\u1eb7c, khoanh tr\u00f2n m\u1ed9t t\u1eeb ph\u00f9 h\u1ee3p nh\u1ea5t v\u1edbi ngh\u0129a c\u1ee7a c\u00e2u.' },
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia o texto em sil\u00eancio. Em cada grupo entre par\u00eanteses, circule a palavra que faz mais sentido na frase.' }
+  };
+
+  function wsEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalizePrintFont(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+
+  function fontEntryFor(value) {
+    return WS_PRINT_FONTS[normalizePrintFont(value)] || WS_PRINT_FONTS.arial;
+  }
+
+  function normalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+
+  function normalizeBilingualLang(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().slice(0, 8);
+    if (s.indexOf('-') > 0) s = s.split('-')[0];
+    return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
+  }
+
+  function bilingualPack(langCode) {
+    var code = normalizeBilingualLang(langCode);
+    if (!code) return null;
+    var fb = WS_BILINGUAL_FALLBACK[code];
+    var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
+    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var str = src && src.strings ? src.strings : null;
+    return {
+      code: code,
+      name: (src && src.name) || (fb && fb.name) || code,
+      nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
+      dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
+      directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
+      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      familyNoteHeading: (str && str.family_note_heading) || 'Family note',
+      familyNote: (str && str.family_note) || ''
+    };
+  }
+
+  function normalizePaperForm(raw) {
+    var s = String(raw || '').trim();
+    var m = /^(?:form\s*)?([A-Z]{1,2})$/i.exec(s);
+    return m ? ('Form ' + m[1].toUpperCase()) : (s || 'Form A');
+  }
+
+  function syncPaperFormSelect(sel, rawForm) {
+    var norm = normalizePaperForm(rawForm);
+    if (!sel) return norm;
+    var found = false;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === norm) { found = true; break; }
+    }
+    if (!found && norm) {
+      var custom = sel.querySelector('option[data-custom-form="1"]');
+      if (!custom) {
+        custom = document.createElement('option');
+        custom.setAttribute('data-custom-form', '1');
+        sel.appendChild(custom);
+      }
+      custom.value = norm;
+      custom.textContent = norm;
+      found = true;
+    }
+    if (found) sel.value = norm;
+    return norm;
+  }
+
+  function getPaperPrintOpts(overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var fontSel = $('f-paper-font');
+    var pageSel = $('f-paper-page-size');
+    var densitySel = $('f-docx-density');
+    var keyBox = $('f-paper-key');
+    var formSel = $('f-paper-form');
+    var refBox = $('f-ws-reflection');
+    var fontId = normalizePrintFont(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.paperFont))));
+    var pageSize = normalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.paperPageSize)));
+    var rawDen = o.density !== undefined ? o.density : (densitySel ? densitySel.value : 'standard');
+    var density = (rawDen === 'primary' || rawDen === 'compact') ? rawDen : 'standard';
+    var includeKey = o.answerKey !== undefined ? !!o.answerKey : (o.answerKeyOn !== undefined ? !!o.answerKeyOn : (!keyBox || !!keyBox.checked));
+    var selfReflection = o.selfReflection !== undefined ? !!o.selfReflection : (refBox ? !!refBox.checked : !!(state && state.wsReflection));
+    var rawForm = o.form !== undefined ? o.form : (formSel && formSel.value ? formSel.value : (state && state.form));
+    var formLabel = normalizePaperForm(rawForm);
+    var rawLangs = [];
+    if (Array.isArray(o.homeLanguages)) rawLangs = o.homeLanguages.slice();
+    else if (o.bilingualLang) rawLangs = [o.bilingualLang];
+    else if (state && Array.isArray(state.homeLanguages)) rawLangs = state.homeLanguages.slice();
+    var bilingualLangs = [];
+    rawLangs.forEach(function (c) {
+      var norm = normalizeBilingualLang(c);
+      if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
+    });
+    var bilingualPacks = bilingualLangs.map(bilingualPack).filter(Boolean);
+    return {
+      fontId: fontId,
+      font: fontEntryFor(fontId),
+      pageSize: pageSize,
+      density: density,
+      includeKey: includeKey,
+      selfReflection: selfReflection,
+      formLabel: formLabel,
+      bilingualLangs: bilingualLangs,
+      bilingualPacks: bilingualPacks,
+      bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
+      bilingual: bilingualPacks.length ? bilingualPacks[0] : null,
+      keyOnly: !!o.keyOnly
+    };
+  }
+
+  function wsSelfReflectionHtml(enabled) {
+    if (!enabled) return '';
+    return '<aside class="ws-self-reflect" data-self-reflection="true" aria-label="Student self-reflection">'
+      + '<p class="ws-self-reflect-head">How did this feel?</p>'
+      + '<div class="ws-self-reflect-checks">'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Felt confident</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Needed a little help</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Want more practice</span>'
+      + '</div>'
+      + '<p class="ws-self-reflect-prompt">One thing I noticed or want to ask:</p>'
+      + '<div class="ws-self-reflect-line" aria-label="writing line"></div>'
+      + '</aside>';
+  }
+
+  function appendSelfReflectionDom(host) {
+    if (!host) return;
+    var aside = el('aside', 'ws-self-reflect');
+    aside.setAttribute('data-self-reflection', 'true');
+    aside.setAttribute('aria-label', 'Student self-reflection');
+    aside.appendChild(el('p', 'ws-self-reflect-head', 'How did this feel?'));
+    var checks = el('div', 'ws-self-reflect-checks');
+    ['Felt confident', 'Needed a little help', 'Want more practice'].forEach(function (lbl) {
+      var ci = el('span', 'ws-check-item');
+      var cb = el('span', 'ws-checkbox');
+      cb.setAttribute('aria-hidden', 'true');
+      ci.appendChild(cb);
+      ci.appendChild(document.createTextNode(' ' + lbl));
+      checks.appendChild(ci);
+    });
+    aside.appendChild(checks);
+    aside.appendChild(el('p', 'ws-self-reflect-prompt', 'One thing I noticed or want to ask:'));
+    var line = el('div', 'ws-self-reflect-line');
+    line.setAttribute('aria-label', 'writing line');
+    aside.appendChild(line);
+    host.appendChild(aside);
+  }
+
+  function syncMazePrintPageStyle(opts) {
+    if (!document || !document.head) return;
+    var st = $('maze-print-page-style');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'maze-print-page-style';
+      document.head.appendChild(st);
+    }
+    var extra = opts.fontId === 'opendyslexic' ? 'letter-spacing: 0.03em; word-spacing: 0.1em;' : '';
+    st.textContent = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }\n'
+      + '.paper-maze-sheet { font-family: ' + opts.font.css + '; ' + extra + ' }\n'
+      + '.paper-maze-bilingual { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; }\n'
+      + '.paper-maze-bilingual[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }\n'
+      + '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }\n'
+      + '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }\n'
+      + '.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #000000; margin-bottom: 8px; }\n'
+      + '.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }\n'
+      + '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }\n'
+      + '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }\n'
+      + '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }';
+  }
+
   function drawPaperSheet(gen, res) {
     var host = $('paper-maze-sheet');
     if (!host) return;
@@ -562,19 +850,40 @@
       host.removeAttribute('data-ready');
       host.hidden = true;
       if ($('download-docx')) $('download-docx').hidden = true;
+      if ($('download-bundle')) $('download-bundle').hidden = true;
       return;
     }
-    var includeKey = !$('f-paper-key') || !!$('f-paper-key').checked;
+    var opts = getPaperPrintOpts();
+    var fontSel = $('f-paper-font');
+    if (fontSel && fontSel.value !== opts.fontId) fontSel.value = opts.fontId;
+    var pageSizeSel = $('f-paper-page-size');
+    if (pageSizeSel && pageSizeSel.value !== opts.pageSize) pageSizeSel.value = opts.pageSize;
+    var includeKey = opts.includeKey;
+    var pageSize = opts.pageSize;
+    var density = opts.density;
     var mins = Math.max(1, Math.min(30, Number(state.timeMin) || 3));
     var timeLabel = res.mode === 'probe'
       ? (state.untimed ? 'Untimed accommodation' : (mins + ' minutes'))
       : 'Untimed practice';
-    var formLabel = res.mode === 'probe' && state.form ? String(state.form).trim() : '';
+    var paperFormSel = $('f-paper-form');
+    var normForm = syncPaperFormSelect(paperFormSel, state.form);
+    var formLabel = res.mode === 'probe'
+      ? (paperFormSel && paperFormSel.value ? paperFormSel.value : normForm)
+      : (paperFormSel && paperFormSel.value ? paperFormSel.value : '');
+
+    syncMazePrintPageStyle(opts);
+    host.setAttribute('data-font', opts.fontId);
+    host.setAttribute('data-page-size', pageSize);
+    host.setAttribute('data-density', density);
+    host.setAttribute('data-form', formLabel);
+    if (opts.bilingualLang) host.setAttribute('data-bilingual-lang', opts.bilingualLang);
+    else host.removeAttribute('data-bilingual-lang');
+    host.style.fontFamily = opts.font.css;
 
     var page1 = el('section', 'paper-maze-student');
     var head = el('div', 'paper-maze-header');
     head.appendChild(el('h4', 'paper-maze-title', (res.lesson && res.lesson.title) || state.title || 'Reading Maze'));
-    head.appendChild(el('p', 'paper-maze-meta', (formLabel ? formLabel + ' \u00b7 ' : '') + timeLabel + ' \u00b7 ' + gen.items.length + ' blanks'));
+    head.appendChild(el('p', 'paper-maze-meta', (formLabel ? formLabel + ' \u00b7 ' : '') + timeLabel + ' \u00b7 ' + gen.items.length + ' blanks \u00b7 ' + (pageSize === 'a4' ? 'A4' : 'US Letter')));
     page1.appendChild(head);
 
     var fields = el('p', 'paper-maze-fields');
@@ -588,6 +897,16 @@
       'Directions: Read the passage quietly. At each bracketed box, circle the one word that makes the best sense in the sentence.' +
       (res.mode === 'probe' && !state.untimed ? ' Work steadily until the ' + mins + '-minute timer ends.' : '')
     ));
+
+    opts.bilingualPacks.forEach(function (pack) {
+      var biBox = el('div', 'paper-maze-bilingual');
+      biBox.setAttribute('lang', pack.code);
+      biBox.setAttribute('dir', pack.dir);
+      biBox.setAttribute('data-bilingual-lang', pack.code);
+      biBox.appendChild(el('p', 'paper-maze-bilingual-head', pack.directionsHeading));
+      biBox.appendChild(el('p', 'paper-maze-bilingual-text', pack.directionsText));
+      page1.appendChild(biBox);
+    });
 
     if (res.mode === 'probe' && state.includeWarmup !== false && Array.isArray(maze.WARMUP_ITEMS) && maze.WARMUP_ITEMS.length) {
       var warm = el('div', 'paper-maze-warmup');
@@ -610,6 +929,7 @@
       if (idx === gen.items.length - 1 && it.after) body.appendChild(document.createTextNode(it.after));
     });
     page1.appendChild(body);
+    if (opts.selfReflection) appendSelfReflectionDom(page1);
     host.appendChild(page1);
 
     if (includeKey) {
@@ -619,8 +939,11 @@
       tally.appendChild(el('span', '', 'Correct: ______'));
       tally.appendChild(el('span', '', 'Incorrect: ______'));
       tally.appendChild(el('span', '', 'Maze net (Correct \u2212 Incorrect, floor 0): ______'));
+      tally.appendChild(el('span', '', 'Elapsed seconds (if finished early): ______'));
+      tally.appendChild(el('span', '', '3-consecutive-error ceiling item (if reached): ______'));
       page2.appendChild(tally);
-      var keyList = el('ol', 'paper-maze-key-list');
+      page2.appendChild(el('p', 'hint', 'Early-finish proration: if all blanks are completed before ' + (mins * 60) + 's and elapsed >= 20s, prorated net = round(net \u00d7 ' + (mins * 60) + ' \u00f7 seconds).'));
+      var keyList = el('ol', gen.items.length > 60 ? 'paper-maze-key-list paper-maze-key-list-dense' : 'paper-maze-key-list');
       gen.items.forEach(function (it) {
         var li = el('li', '');
         li.appendChild(el('strong', '', it.blankNum + '. ' + it.answer));
@@ -635,8 +958,119 @@
 
     host.setAttribute('data-ready', '1');
     if ($('download-docx')) $('download-docx').hidden = false;
+    if ($('download-bundle')) $('download-bundle').hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
     var fold = $('paper-maze-fold');
     host.hidden = !(fold && fold.open);
+  }
+
+  function buildPrintableMazeHtml(genArg, resArg, overrides) {
+    var gen = genArg || currentGenerated();
+    var res = resArg || built;
+    if (!gen || !Array.isArray(gen.items) || !gen.items.length) return '';
+    var opts = getPaperPrintOpts(overrides);
+    var mins = Math.max(1, Math.min(30, Number(state && state.timeMin) || 3));
+    var isProbe = !res || res.mode === 'probe';
+    var timeLabel = isProbe
+      ? (state && state.untimed ? 'Untimed accommodation' : (mins + ' minutes'))
+      : 'Untimed practice';
+    var title = (res && res.lesson && res.lesson.title) || (state && state.title) || 'Reading Maze';
+    var formLabel = opts.formLabel || '';
+    var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = opts.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.9;'
+      : 'line-height: 1.8;';
+    var baseSize = opts.density === 'primary' ? '16px' : (opts.density === 'compact' ? '12.5px' : '14px');
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: ' + baseSize + '; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 10px; }',
+      '.ws-title { margin: 0; font-size: 1.35em; font-weight: 700; color: #000000; }',
+      '.ws-meta { margin: 0; font-size: 0.9em; font-weight: 600; color: #808080; }',
+      '.ws-fields { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0; font-weight: 600; color: #000000; }',
+      '.ws-dir { margin: 8px 0; padding: 6px 10px; border-left: 3px solid #000000; background: #ffffff; color: #000000; }',
+      '.ws-bilingual-box { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.ws-warmup { margin: 10px 0; padding: 8px 10px; border: 1.5px dashed #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-warmup-lbl { margin: 0 0 4px; font-size: 0.85em; font-weight: 700; text-transform: uppercase; color: #808080; }',
+      '.ws-passage { margin-top: 10px; white-space: pre-wrap; color: #000000; }',
+      '.ws-blank { display: inline; font-weight: 700; padding: 1px 5px; border: 1px solid #000000; background: #ffffff; color: #000000; white-space: nowrap; }',
+      '.ws-key { padding-top: 4px; color: #000000; }',
+      '.ws-key-break { break-before: page; page-break-before: always; }',
+      '.ws-key h2 { margin: 0 0 8px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
+      '.ws-tally { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; font-weight: 700; color: #000000; }',
+      '.ws-note { margin: 4px 0 8px; font-size: 0.88em; color: #808080; }',
+      '.ws-key-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(' + (gen.items.length > 60 ? 4 : 3) + ', minmax(0, 1fr)); gap: ' + (gen.items.length > 60 ? '2px 10px' : '4px 12px') + '; font-size: ' + (gen.items.length > 60 ? '0.82em' : '0.92em') + '; line-height: ' + (gen.items.length > 60 ? '1.35' : '1.5') + '; }',
+      '.ws-key-list li { padding: ' + (gen.items.length > 60 ? '1.5px 0' : '3px 0') + '; border-bottom: 1px solid #808080; }',
+      '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
+      '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #000000; margin-bottom: 8px; }',
+      '.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }',
+      '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
+      '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
+      '@media print { body { padding: 0; } }'
+    ].join('\n');
+
+    var body = [];
+    body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '" data-density="' + wsEsc(opts.density) + '" data-form="' + wsEsc(formLabel) + '"' + (opts.bilingualLang ? ' data-bilingual-lang="' + wsEsc(opts.bilingualLang) + '"' : '') + '>');
+
+    if (!opts.keyOnly) {
+      body.push('<header class="ws-head"><h1 class="ws-title">' + wsEsc(title) + '</h1><p class="ws-meta">' + wsEsc((formLabel ? formLabel + ' \u00b7 ' : '') + timeLabel + ' \u00b7 ' + gen.items.length + ' blanks \u00b7 ' + (opts.pageSize === 'a4' ? 'A4' : 'US Letter')) + '</p></header>');
+      body.push('<p class="ws-fields"><span>Name or code: ________________________</span><span>Date: ________________</span></p>');
+      body.push('<p class="ws-dir">Directions: Read the passage quietly. At each bracketed box, circle the one word that makes the best sense in the sentence.' + (isProbe && !(state && state.untimed) ? (' Work steadily until the ' + mins + '-minute timer ends.') : '') + '</p>');
+      opts.bilingualPacks.forEach(function (pack) {
+        body.push('<div class="ws-bilingual-box" lang="' + wsEsc(pack.code) + '" dir="' + wsEsc(pack.dir) + '" data-bilingual-lang="' + wsEsc(pack.code) + '">');
+        body.push('<p class="ws-bilingual-head">' + wsEsc(pack.directionsHeading) + '</p>');
+        body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
+        body.push('</div>');
+      });
+      if (isProbe && (!state || state.includeWarmup !== false) && Array.isArray(maze.WARMUP_ITEMS) && maze.WARMUP_ITEMS.length) {
+        var warmParts = [];
+        maze.WARMUP_ITEMS.forEach(function (wi, idx) {
+          if (idx > 0) warmParts.push(' ');
+          if (wi.before) warmParts.push(wsEsc(wi.before));
+          warmParts.push('<span class="ws-blank">( ' + wsEsc(wi.choices.join(' / ')) + ' )</span>');
+          if (wi.after) warmParts.push(wsEsc(wi.after));
+        });
+        body.push('<div class="ws-warmup"><p class="ws-warmup-lbl">Warm-up practice (does not count)</p><p>' + warmParts.join('') + '</p></div>');
+      }
+      var passParts = [];
+      gen.items.forEach(function (it, idx) {
+        if (it.before) passParts.push(wsEsc(it.before));
+        passParts.push('<span class="ws-blank">' + wsEsc(it.blankNum + '. ( ' + it.choices.join(' / ') + ' )') + '</span>');
+        if (idx === gen.items.length - 1 && it.after) passParts.push(wsEsc(it.after));
+      });
+      body.push('<div class="ws-passage">' + passParts.join('') + '</div>');
+      if (opts.selfReflection) body.push(wsSelfReflectionHtml(true));
+    }
+
+    if (opts.includeKey || opts.keyOnly) {
+      body.push('<section class="ws-key' + (opts.keyOnly ? '' : ' ws-key-break') + '">');
+      body.push('<h2>Teacher scoring key: ' + wsEsc(title) + (formLabel ? ' (' + wsEsc(formLabel) + ')' : '') + '</h2>');
+      body.push('<div class="ws-tally"><span>Correct: ______</span><span>Incorrect: ______</span><span>Maze net (Correct \u2212 Incorrect, floor 0): ______</span><span>Elapsed seconds: ______</span><span>3-consecutive-error ceiling item: ______</span></div>');
+      body.push('<p class="ws-note">Early-finish proration: if all blanks are completed before ' + (mins * 60) + 's and elapsed >= 20s, prorated net = round(net \u00d7 ' + (mins * 60) + ' \u00f7 seconds).</p>');
+      body.push('<ol class="ws-key-list">');
+      gen.items.forEach(function (it) {
+        var others = it.choices.filter(function (c) { return c.toLowerCase() !== String(it.answer || '').toLowerCase(); });
+        body.push('<li><strong>' + wsEsc(it.blankNum + '. ' + it.answer) + '</strong>' + (others.length ? wsEsc(' (' + others.join(', ') + ')') : '') + '</li>');
+      });
+      body.push('</ol>');
+      body.push('<p class="ws-note">For the teacher \u2014 keep apart from the student copy.</p>');
+      body.push('</section>');
+    }
+    body.push('</main>');
+
+    var docTitle = opts.keyOnly ? (title + ' \u2014 Teacher Key') : (title + ' \u2014 Reading Maze');
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + wsEsc(docTitle) + '</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
+      + body.join('\n')
+      + '\n</body>\n</html>\n';
   }
 
   var zipLoadPromise = null;
@@ -731,58 +1165,139 @@
     return paras.filter(function (p) { return p.length > 0; });
   }
 
-  function downloadDocx() {
-    if (!built) return;
+  function buildMazeDocxModelAndOpts(genArg, resArg, overrides) {
+    var gen = genArg || currentGenerated();
+    var res = resArg || built;
+    if (!gen || !Array.isArray(gen.items) || !gen.items.length || !res) return null;
+    var opts = getPaperPrintOpts(overrides);
+    var mins = Math.max(1, Math.min(30, Number(state.timeMin) || 3));
+    var timeLimitLabel = res.mode === 'probe'
+      ? (state.untimed ? 'Untimed accommodation' : (mins + ' minutes'))
+      : 'Untimed practice';
+    var formLabel = opts.formLabel || (res.mode === 'probe' && state.form ? String(state.form).trim() : '');
+    var title = (res.lesson && res.lesson.title) || state.title || 'Reading Maze';
+    var wordCount = (gen.stats && Number(gen.stats.totalWords)) || 0;
+    var warmup = (res.mode === 'probe' && state.includeWarmup !== false && Array.isArray(maze.WARMUP_ITEMS) && maze.WARMUP_ITEMS.length)
+      ? maze.WARMUP_ITEMS.slice()
+      : [];
+    var biDirSuffix = opts.bilingualPacks.length
+      ? ('  |  ' + opts.bilingualPacks.map(function (p) { return p.directionsHeading + ': ' + p.directionsText; }).join('  |  '))
+      : '';
+    var directions = 'Directions: Read the passage quietly. At each bold bracketed group, circle the one word that makes the best sense in the sentence.'
+      + (res.mode === 'probe' && !state.untimed ? ' Work steadily until the ' + mins + '-minute timer ends.' : '')
+      + biDirSuffix;
+    var stem = (res.plain || 'reading-maze').replace(/\.html$/i, '');
+    var payload = {
+      title: title,
+      formLabel: formLabel,
+      timeLimitLabel: timeLimitLabel,
+      wordCount: wordCount,
+      directions: directions,
+      warmup: warmup,
+      paragraphs: mazeParagraphsFromGenerated(gen),
+      items: gen.items,
+      density: opts.density,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
+      answerKeyOn: opts.includeKey,
+      selfReflection: opts.selfReflection,
+    };
+    var docxOpts = {
+      zip: window.AlloPacketZip,
+      filename: (overrides && overrides.filename) || (stem + '-maze-worksheet.docx'),
+      density: opts.density,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
+      selfReflection: opts.selfReflection,
+    };
+    return { payload: payload, options: docxOpts, opts: opts, stem: stem };
+  }
+
+  function downloadDocx(overrides) {
+    if (!built) return Promise.resolve(false);
     var gen = currentGenerated();
-    if (!gen || !Array.isArray(gen.items) || !gen.items.length) return;
+    var builtDocx = buildMazeDocxModelAndOpts(gen, built, overrides);
+    if (!builtDocx) return Promise.resolve(false);
     var btn = $('download-docx');
     var prevText = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Building Word file...'; }
     var restore = function () {
       if (btn) { btn.disabled = false; btn.textContent = prevText || 'Download Word (.docx)'; }
     };
-    Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
+    return Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
       var zipMod = mods[0], docxMod = mods[1];
-      var includeKey = !$('f-paper-key') || !!$('f-paper-key').checked;
-      var mins = Math.max(1, Math.min(30, Number(state.timeMin) || 3));
-      var timeLimitLabel = built.mode === 'probe'
-        ? (state.untimed ? 'Untimed accommodation' : (mins + ' minutes'))
-        : 'Untimed practice';
-      var formLabel = built.mode === 'probe' && state.form ? String(state.form).trim() : '';
-      var title = (built.lesson && built.lesson.title) || state.title || 'Reading Maze';
-      var wordCount = (gen.stats && Number(gen.stats.totalWords)) || 0;
-      var warmup = (built.mode === 'probe' && state.includeWarmup !== false && Array.isArray(maze.WARMUP_ITEMS) && maze.WARMUP_ITEMS.length)
-        ? maze.WARMUP_ITEMS.slice()
-        : [];
-      var directions = 'Directions: Read the passage quietly. At each bold bracketed group, circle the one word that makes the best sense in the sentence.' +
-        (built.mode === 'probe' && !state.untimed ? ' Work steadily until the ' + mins + '-minute timer ends.' : '');
-      var densityVal = $('f-docx-density') ? $('f-docx-density').value : 'standard';
-      var density = (densityVal === 'primary' || densityVal === 'compact') ? densityVal : 'standard';
-      var stem = (built.plain || 'reading-maze').replace(/\.html$/i, '');
-      var result = docxMod.buildMazeWorksheetDocx({
-        title: title,
-        formLabel: formLabel,
-        timeLimitLabel: timeLimitLabel,
-        wordCount: wordCount,
-        directions: directions,
-        warmup: warmup,
-        paragraphs: mazeParagraphsFromGenerated(gen),
-        items: gen.items,
-        density: density,
-        answerKeyOn: includeKey,
-      }, { zip: zipMod, filename: stem + '-maze-worksheet.docx', density: density });
+      builtDocx.options.zip = zipMod;
+      var result = docxMod.buildMazeWorksheetDocx(builtDocx.payload, builtDocx.options);
       var ok = docxMod.downloadDocx(result, window, document);
       restore();
       if (!ok) {
         $('build-problem').hidden = false;
         setText('build-problem-text', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
-        return;
+        return false;
       }
       announce('Downloaded ' + result.filename + '.');
+      return true;
     }, function (err) {
       restore();
       $('build-problem').hidden = false;
       setText('build-problem-text', 'Could not create the Word file (' + ((err && err.message) || 'unknown error') + ').');
+      return false;
+    });
+  }
+
+  function downloadMazeClassroomBundle(overrides) {
+    if (!built) buildNow();
+    var gen = currentGenerated();
+    if (!built || !built.html || !gen || !Array.isArray(gen.items) || !gen.items.length) {
+      announce('Build the Maze file first to download a classroom bundle.');
+      return Promise.resolve(false);
+    }
+    if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
+      announce('The zip helper did not load. Load the page again.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-bundle');
+    if (btn) btn.disabled = true;
+    announce('Preparing classroom bundle (.zip)...');
+    var finishBundle = function (docxEntry) {
+      try {
+        var zip = window.AlloPacketZip.create();
+        var enc = new TextEncoder();
+        var studentHtml = buildPrintableMazeHtml(gen, built, Object.assign({}, overrides || {}, { answerKey: false, keyOnly: false }));
+        var keyHtml = buildPrintableMazeHtml(gen, built, Object.assign({}, overrides || {}, { answerKey: true, keyOnly: true }));
+        zip.add('01-Interactive-Packet.html', enc.encode(built.html));
+        zip.add('02-Maze-Student-Worksheet.html', enc.encode(studentHtml));
+        zip.add('03-Maze-Teacher-Key.html', enc.encode(keyHtml));
+        if (docxEntry && docxEntry.bytes) {
+          zip.add(docxEntry.name, docxEntry.bytes);
+        }
+        var parts = zip.finish();
+        var stem = (built.plain || 'reading-maze').replace(/\.html$/i, '');
+        var zname = stem + '-classroom-bundle.zip';
+        downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
+        announce('Downloaded ' + zname + '.');
+        return true;
+      } catch (_) {
+        announce('Could not create the classroom bundle.');
+        return false;
+      }
+    };
+    return Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
+      var zipMod = mods[0], docxMod = mods[1];
+      var builtDocx = buildMazeDocxModelAndOpts(gen, built, Object.assign({}, overrides || {}, { filename: '04-Maze-Editable.docx' }));
+      if (!builtDocx || !docxMod) return finishBundle(null);
+      builtDocx.options.zip = zipMod;
+      var docxRes = docxMod.buildMazeWorksheetDocx(builtDocx.payload, builtDocx.options);
+      return finishBundle(docxRes && docxRes.bytes ? { name: '04-Maze-Editable.docx', bytes: docxRes.bytes } : null);
+    }, function () {
+      return finishBundle(null);
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
     });
   }
 
@@ -868,6 +1383,11 @@
 
   function showReopenNote(line, notes, page) {
     setText('reopen-line', line);
+    var lineEl = $('reopen-line');
+    if (lineEl) {
+      lineEl.setAttribute('role', 'status');
+      lineEl.setAttribute('aria-live', 'polite');
+    }
     var ul = $('reopen-list');
     ul.textContent = '';
     (notes || []).forEach(function (n) { ul.appendChild(el('li', '', n)); });
@@ -911,6 +1431,7 @@
     state.overrides = res.overrides || {};
     state.form = res.form || 'Form A';
     state.untimed = !!res.untimed;
+    state.discontinueAfter3Errors = !!res.discontinueAfter3Errors;
     state.timeMin = res.timeLimitS ? Math.max(1, Math.round(res.timeLimitS / 60)) : 3;
     state.includeWarmup = res.includeWarmup !== false;
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
@@ -940,11 +1461,89 @@
     reader.readAsArrayBuffer(file);
   }
 
+  function extractMazeFormLetter(raw) {
+    var m = /^(?:form\s*)?(AA|BB|CC|DD|[A-Z])$/i.exec(String(raw || '').trim());
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  function applyCbmMazeDraft(draft) {
+    if (!draft || typeof draft !== 'object' || draft.kind !== 'cbm_maze') return false;
+    var formLetter = extractMazeFormLetter(draft.recommendedForm) || extractMazeFormLetter(draft.form) || 'B';
+    var formLabel = 'Form ' + formLetter;
+    var passages = maze && typeof maze.passages === 'function' ? maze.passages() : [];
+    var currentPassage = passages.filter(function (p) { return p && p.id === state.passageId; })[0] || null;
+    var requestedBand = typeof draft.bandKey === 'string' && /^(?:2-3|4-5|6-8|9-12|hilo-6-12)$/.test(draft.bandKey.trim()) ? draft.bandKey.trim() : '';
+    var targetBand = requestedBand || (currentPassage ? currentPassage.bandKey : '');
+    var matched = null;
+    if (targetBand) {
+      matched = passages.filter(function (p) {
+        return p && p.bandKey === targetBand && String(p.form || '').toUpperCase() === formLetter;
+      })[0] || null;
+    }
+    if (!matched) {
+      matched = passages.filter(function (p) {
+        return p && String(p.form || '').toUpperCase() === formLetter;
+      })[0] || null;
+    }
+    if (requestedBand && matched && matched.bandKey === requestedBand) activeBandFilter = requestedBand;
+    state.mode = 'practice';
+    state.form = formLabel;
+    if (matched) {
+      state.passageId = matched.id;
+      state.passage = matched.passage;
+      state.everyN = matched.everyN || maze.DEFAULT_EVERY_N;
+      state.overrides = {};
+      activeBlankIdx = -1;
+    }
+    var cleanTitle = typeof draft.title === 'string' && draft.title.trim()
+      ? draft.title.replace(/\s+/g, ' ').trim().slice(0, 80)
+      : ('Maze Practice — ' + formLabel);
+    state.title = cleanTitle;
+    if ($('f-title')) $('f-title').value = state.title;
+    remember();
+    gotoStep(1, false);
+    syncPaperControls();
+
+    var studentCodes = [];
+    if (Array.isArray(draft.studentCodes)) {
+      draft.studentCodes.forEach(function (code) {
+        var c = String(code || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (c && studentCodes.indexOf(c) < 0 && studentCodes.length < 40) studentCodes.push(c);
+      });
+    }
+    var lastFormLetter = extractMazeFormLetter(draft.lastForm);
+    var focusSummary = typeof draft.focusSummary === 'string' ? draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';
+    var bannerLine = 'Follow-up ready: Maze Practice on parallel Form ' + formLetter + '.';
+    var notes = [];
+    if (studentCodes.length) notes.push('Students: ' + studentCodes.join(', ') + '.');
+    if (lastFormLetter) notes.push('Rotated from Form ' + lastFormLetter + ' to parallel Form ' + formLetter + '.');
+    if (draft.ceilingFlagged) notes.push('Note: 3-consecutive-error caution was recorded on the previous check.');
+    if (focusSummary) notes.push('Focus: ' + focusSummary + (/[.!?]$/.test(focusSummary) ? '' : '.'));
+    if (matched) notes.push('Passage selected: ' + matched.title + ' (' + formLabel + ').');
+    showReopenNote(bannerLine, notes, null);
+    announce(bannerLine);
+    return true;
+  }
+
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
-    if (!handoff || typeof handoff.take !== 'function') return;
+    if (!handoff) return;
     var h = window.location ? window.location.hash : '';
-    if (h !== (handoff.HASH || '#open-file')) return;
+    var draftHash = handoff.DRAFT_HASH || '#import-draft';
+    if (h === draftHash && typeof handoff.takeDraft === 'function') {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      handoff.takeDraft().then(function (draft) {
+        if (draft && draft.kind === 'cbm_maze') {
+          applyCbmMazeDraft(draft);
+        } else {
+          showReopenNote('The follow-up draft is not here any more. Choose a passage and mode below.', [], null);
+        }
+      }, function () {
+        showReopenNote('This browser could not bring the follow-up draft over. Choose a passage and mode below.', [], null);
+      });
+      return;
+    }
+    if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
       if (file && file.bytes) handleReopenBytes(file.bytes, file.name);
@@ -969,14 +1568,18 @@
       });
     }
 
-    $('f-form').addEventListener('input', function (e) { state.form = e.target.value; remember(); });
-    $('f-time-min').addEventListener('input', function (e) { state.timeMin = Number(e.target.value) || 3; remember(); });
+    $('f-form').addEventListener('input', function (e) { state.form = e.target.value; syncPaperFormSelect($('f-paper-form'), state.form); remember(); });
+    $('f-time-min').addEventListener('input', function (e) { state.timeMin = Number(e.target.value) || 3; remember(); updatePassageStats(); });
     $('f-untimed').addEventListener('change', function (e) {
       state.untimed = !!e.target.checked;
       $('f-time-min').disabled = state.untimed;
       remember();
+      updatePassageStats();
     });
     $('f-warmup').addEventListener('change', function (e) { state.includeWarmup = !!e.target.checked; remember(); });
+    if ($('f-discontinue-3')) {
+      $('f-discontinue-3').addEventListener('change', function (e) { state.discontinueAfter3Errors = !!e.target.checked; remember(); });
+    }
 
     $('f-every-n').addEventListener('change', function (e) {
       state.everyN = Number(e.target.value) || maze.DEFAULT_EVERY_N;
@@ -1042,6 +1645,40 @@
         if (built) drawPaperSheet(currentGenerated(), built);
       });
     }
+    if ($('f-paper-form')) {
+      $('f-paper-form').addEventListener('change', function (e) {
+        state.form = e.target.value || 'Form A';
+        if ($('f-form')) $('f-form').value = state.form;
+        remember();
+        if (built) drawPaperSheet(currentGenerated(), built);
+      });
+    }
+    if ($('f-paper-font')) {
+      $('f-paper-font').addEventListener('change', function (e) {
+        state.paperFont = normalizePrintFont(e.target.value);
+        remember();
+        if (built) drawPaperSheet(currentGenerated(), built);
+      });
+    }
+    if ($('f-paper-page-size')) {
+      $('f-paper-page-size').addEventListener('change', function (e) {
+        state.paperPageSize = e.target.value === 'a4' ? 'a4' : 'letter';
+        remember();
+        if (built) drawPaperSheet(currentGenerated(), built);
+      });
+    }
+    if ($('f-docx-density')) {
+      $('f-docx-density').addEventListener('change', function () {
+        if (built) drawPaperSheet(currentGenerated(), built);
+      });
+    }
+    if ($('f-ws-reflection')) {
+      $('f-ws-reflection').addEventListener('change', function (e) {
+        state.wsReflection = !!e.target.checked;
+        remember();
+        if (built) drawPaperSheet(currentGenerated(), built);
+      });
+    }
     if ($('print-paper-maze')) {
       $('print-paper-maze').addEventListener('click', function () {
         if (!built) return;
@@ -1050,7 +1687,10 @@
       });
     }
     if ($('download-docx')) {
-      $('download-docx').addEventListener('click', downloadDocx);
+      $('download-docx').addEventListener('click', function () { downloadDocx(); });
+    }
+    if ($('download-bundle')) {
+      $('download-bundle').addEventListener('click', function () { downloadMazeClassroomBundle(); });
     }
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
@@ -1086,6 +1726,9 @@
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
       setText('forget-said', 'Choices removed on this device.');
       gotoStep(1, false);
+      syncPaperControls();
+      drawBilingualPills();
+      updateSupportsSummary();
     });
   }
 
@@ -1107,8 +1750,23 @@
     state = recall();
     wireEvents();
     gotoStep(1, false);
+    syncPaperControls();
+    drawBilingualPills();
+    updateSupportsSummary();
     checkHandoff();
   }
+
+  window.AlloMazePrint = {
+    WS_PRINT_FONTS: WS_PRINT_FONTS,
+    getPrintOpts: getPaperPrintOpts,
+    buildPrintableMazeHtml: buildPrintableMazeHtml,
+    buildDocxModelAndOpts: buildMazeDocxModelAndOpts,
+    downloadDocx: downloadDocx,
+    downloadClassroomBundle: downloadMazeClassroomBundle,
+    applyDraft: applyCbmMazeDraft,
+    checkHandoff: checkHandoff,
+    getState: function () { return state; }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

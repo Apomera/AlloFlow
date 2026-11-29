@@ -26,6 +26,7 @@
 <script src="packets_reopen.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_zip.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
 <script src="packets-read-along.js" defer></script>
 </head>
 <body>
@@ -42,6 +43,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -49,9 +52,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -62,6 +65,7 @@
         <a href="packets-compile.html">Compile Activity</a>
         <a href="packets-present-export.html">Present &amp; print</a>
         <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
       </nav>
     </details>
     <a class="top-link" href="packets.html">All Packets pages</a>
@@ -81,7 +85,7 @@
       <li>The program that runs the voice comes from this site (or AlloFlow's CDN at alloflow-cdn.pages.dev when hosted on a mirror without the engine files), and the page checks it before running it.</li>
       <li>If you press Record on a sentence, this page asks for this device's microphone to record your voice inside this tab. Your recording stays on this device, is not stored and is not uploaded.</li>
       <li>The passage and the recordings stay on this page only while it is open. They are not stored and not uploaded. They go only into the file you save.</li>
-      <li>This page loads its files from this site: the page itself, five stylesheets (packets.css, packets-make.css, packets-voice.css, packets-read-along.css, packets-read-along-print.css), ten scripts (packets-page.js, word_sounds_take_home_loader.js, packet_read_along_builder.js, syllable_table_en.js, packets_voice_engine.js, packets_verify_core.js, packets_reopen.js, packets_handoff.js, packets_zip.js, packets-read-along.js) and the tab icon. When you record or use the computer voice, it also loads packets_audio_kit.js and lame.min.js from this site to make recordings smaller. When you open Preview &amp; customize worksheet or Worksheet audio player, it also loads packets-print-cards.css, packets-print-cards.js, and packets_docx.js from this site. When you tick Parts of speech, Word meanings or Offline word pictures in step 4, it also loads the word lists and picture sets for them from this site (packets_vocab_bank_en.js and its word lists, word_sounds_symbols_en.js, reading_symbols_ext_en.js, word_picture_semantic_en.js, word_picture_matcher.js, packets_my_words.js and the picture sets).</li>
+      <li>This page loads its files from this site: the page itself, five stylesheets (packets.css, packets-make.css, packets-voice.css, packets-read-along.css, packets-read-along-print.css), eleven scripts (packets-page.js, word_sounds_take_home_loader.js, packet_read_along_builder.js, syllable_table_en.js, packets_voice_engine.js, packets_verify_core.js, packets_reopen.js, packets_handoff.js, packets_zip.js, packets_station_bilingual.js, packets-read-along.js) and the tab icon. When you record or use the computer voice, it also loads packets_audio_kit.js and lame.min.js from this site to make recordings smaller. When you open Preview &amp; customize worksheet or Worksheet audio player, it also loads packets-print-cards.css, packets-print-cards.js, and packets_docx.js from this site. When you tick Parts of speech, Word meanings or Offline word pictures in step 4, it also loads the word lists and picture sets for them from this site (packets_vocab_bank_en.js and its word lists, word_sounds_symbols_en.js, reading_symbols_ext_en.js, word_picture_semantic_en.js, word_picture_matcher.js, packets_my_words.js and the picture sets).</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p id="can-title">The file you save can:</p>
@@ -109,6 +113,7 @@
   <div class="wrap wrap-narrow">
     <h1>Make a read-along</h1>
     <p class="scope">Type or paste a passage. A computer voice records it one sentence at a time, and you save one file that reads it to a student with each sentence highlighted as it is read. Listening practice: nothing is scored.</p>
+    <p class="standards-tag">Practices CCSS RF.1.4–RF.5.4 (reading fluency).</p>
 
     <noscript><p class="note note-problem">This page needs JavaScript. Nothing is sent anywhere.</p></noscript>
 
@@ -145,9 +150,9 @@
         <textarea id="f-text" rows="8" maxlength="6000" aria-describedby="text-hint text-said"></textarea>
         <span class="hint" id="text-said" role="status"></span>
         <span class="ra-stats" id="passage-stats" hidden></span>
-        <details class="ra-readability" id="passage-readability" hidden style="margin:6px 0 10px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:0.9rem;">
-          <summary style="cursor:pointer;font-weight:700;color:#1e293b;" id="passage-readability-summary">Reading level check (teacher only)</summary>
-          <div id="passage-readability-body" style="margin-top:8px;line-height:1.5;color:#334155;"></div>
+        <details class="ra-readability" id="passage-readability" hidden>
+          <summary id="passage-readability-summary">Reading level check (teacher only)</summary>
+          <div id="passage-readability-body"></div>
         </details>
         <p class="row">
           <button type="button" class="btn btn-small" id="passage-load">Load passage from a .txt or .md file</button>
@@ -303,8 +308,39 @@
       <details class="more ra-check-questions" id="check-questions-panel">
         <summary><span class="more-name">Comprehension check-in questions (optional)</span><span class="more-now" id="check-questions-now">None added</span></summary>
         <div class="more-body">
-          <p class="hint">Add up to 6 gentle check-in questions for the end of the passage and the printable worksheet. Nothing is graded or sent anywhere.</p>
+          <p class="hint">Add up to 10 comprehension questions tied to pages and sentences of the passage. Nothing is sent anywhere.</p>
           <div class="ra-sup-form">
+            <div class="field">
+              <label for="chk-help-mode">Help on comprehension questions</label>
+              <select id="chk-help-mode" aria-describedby="chk-help-mode-hint">
+                <option value="standard">Standard (gentle retry)</option>
+                <option value="practice">Practice (4-step help ladder)</option>
+                <option value="dynamic">Dynamic check (record which help step worked)</option>
+                <option value="check">Check (no help, 1 answer, no right or wrong shown)</option>
+              </select>
+              <span class="hint" id="chk-help-mode-hint">Runs without AI. No account. On a miss in Practice or Dynamic check, steps go: Listen again, Look back, Fewer choices, Show me.</span>
+            </div>
+            <div class="field">
+              <label for="chk-phase">Phase label (optional)</label>
+              <input type="text" id="chk-phase" maxlength="60" autocomplete="off" placeholder="e.g. Baseline, Teaching, Check-in" aria-describedby="chk-phase-hint">
+              <span class="hint" id="chk-phase-hint">Shown on the teacher report and CSV to group sessions over time.</span>
+            </div>
+            <div class="field">
+              <label for="chk-skill">Skill label (optional)</label>
+              <div class="row">
+                <select id="chk-skill">
+                  <option value="">No skill label</option>
+                  <option value="main_idea">Main idea</option>
+                  <option value="key_detail">Key detail</option>
+                  <option value="sequence">Sequence</option>
+                  <option value="vocabulary_in_context">Vocabulary in context</option>
+                  <option value="inference">Inference</option>
+                  <option value="authors_purpose">Author's purpose</option>
+                </select>
+                <button type="button" class="btn btn-small" id="chk-starter">Insert starter</button>
+              </div>
+              <span class="hint">Question starters fill the prompt box without AI.</span>
+            </div>
             <div class="field block">
               <label for="chk-prompt">Question prompt</label>
               <textarea id="chk-prompt" rows="2" maxlength="240" placeholder="e.g. Why did the fox hide in the tall grass?" aria-describedby="chk-prompt-hint"></textarea>
@@ -314,8 +350,17 @@
               <label for="chk-kind">Question type</label>
               <select id="chk-kind">
                 <option value="mc">Multiple choice</option>
+                <option value="tf">True or false</option>
+                <option value="order">Put in order (3 to 4 events)</option>
                 <option value="open">Open response</option>
               </select>
+            </div>
+            <div class="field">
+              <label for="chk-page">Show after page</label>
+              <select id="chk-page" aria-describedby="chk-page-hint">
+                <option value="">Last page (default)</option>
+              </select>
+              <span class="hint" id="chk-page-hint">The student sees this question at the end of the chosen page, before Next.</span>
             </div>
             <div id="chk-mc-fields" class="ra-chk-mc">
               <div class="field block">
@@ -333,12 +378,38 @@
                 </select>
               </div>
             </div>
+            <div id="chk-tf-fields" class="ra-chk-tf" hidden>
+              <div class="field">
+                <label for="chk-tf-answer">Correct answer</label>
+                <select id="chk-tf-answer">
+                  <option value="0">True</option>
+                  <option value="1">False</option>
+                </select>
+              </div>
+            </div>
+            <div id="chk-order-fields" class="ra-chk-order" hidden>
+              <div class="field block">
+                <label for="chk-events">Events in the right order (3 to 4, one per line)</label>
+                <textarea id="chk-events" rows="4" maxlength="500" placeholder="First event&#10;Second event&#10;Third event" aria-describedby="chk-events-hint"></textarea>
+                <span class="hint" id="chk-events-hint">Type events in the correct order. The student file starts them scrambled and grades exact order.</span>
+              </div>
+            </div>
+            <fieldset class="field block" id="chk-evidence-wrap">
+              <legend>Evidence sentences (optional)</legend>
+              <p class="hint" id="chk-evidence-hint">Select the sentence or sentences that hold the answer. Used for Look back help.</p>
+              <div id="chk-evidence-list" class="radios radios-stack"></div>
+            </fieldset>
             <p class="row">
               <button type="button" class="btn btn-primary btn-small" id="chk-add">Add question</button>
+              <button type="button" class="btn btn-small" id="chk-suggest" hidden>Suggest questions</button>
+            </p>
+            <p class="ra-print-opt" id="chk-no-ai-wrap" hidden>
+              <label class="radio"><input type="checkbox" id="chk-no-ai"> <span>Passage is not for AI suggestions</span></label>
             </p>
             <p id="chk-said" class="hint" role="status"></p>
             <p id="chk-problem" class="actions-note" role="alert"></p>
           </div>
+          <ol id="chk-drafts" class="voice-rows ra-support-rows" aria-label="Suggested draft questions (not checked)" hidden></ol>
           <ol id="chk-list" class="voice-rows ra-support-rows" aria-label="Comprehension check-in questions"></ol>
         </div>
       </details>
@@ -355,6 +426,9 @@
         <button type="button" class="btn" id="print" hidden>Print on paper</button>
         <button type="button" class="btn" id="preview-worksheet" hidden>Preview &amp; customize worksheet</button>
         <button type="button" class="btn" id="download-worksheet" hidden>Download worksheet</button>
+        <button type="button" class="btn" id="download-docx" hidden>Download editable Word worksheet (.docx)</button>
+        <button type="button" class="btn" id="download-cornell" hidden>Cornell Notes &amp; Reading Response (.html)</button>
+        <button type="button" class="btn" id="download-cornell-docx" hidden>Cornell Notes (.docx)</button>
         <button type="button" class="btn" id="worksheet-audio" hidden>Worksheet audio player</button>
         <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         <button type="button" class="btn btn-primary" id="save" hidden>Save the file</button>
@@ -504,6 +578,17 @@
             <label class="radio ra-preview-toggle" id="preview-syl-wrap" hidden><input type="checkbox" id="preview-syl"> <span>Show syllable dots</span></label>
           </div>
           <div class="ra-preview-card" id="preview-card" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="batch" id="station-bilingual-fold">
+        <summary>Shared-device Station Mode &amp; home-language bridge</summary>
+        <div class="batch-body">
+          <div class="block">
+            <label class="radio"><input type="checkbox" id="f-station-mode" aria-describedby="station-mode-hint"> <span>Shared-Device Station Mode</span></label>
+            <span class="hint" id="station-mode-hint">15-student encrypted QR deck for shared classroom iPads/Chromebooks — clears between students with zero browser storage.</span>
+          </div>
+          <div class="block" id="bilingual-langs"></div>
         </div>
       </details>
 

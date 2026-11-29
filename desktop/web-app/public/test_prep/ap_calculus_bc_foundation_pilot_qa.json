@@ -1,0 +1,403 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-calculus-bc-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "",
+    "itemCount": 360,
+    "units": {
+      "declaredCount": 10,
+      "representedCount": 10,
+      "missing": [],
+      "itemsPerUnit": {
+        "limits-and-continuity": 24,
+        "differentiation-definition-and-fundamental-properties": 20,
+        "differentiation-composite-implicit-inverse-functions": 16,
+        "contextual-applications-of-differentiation": 18,
+        "analytical-applications-of-differentiation": 22,
+        "integration-and-accumulation-of-change": 44,
+        "differential-equations": 32,
+        "applications-of-integration": 30,
+        "parametric-equations-polar-coordinates-and-vector-valued-functions": 68,
+        "infinite-sequences-and-series": 86
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 111,
+      "representedCount": 111,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 111,
+      "minItemsPerDeclaredTopic": 1,
+      "medianItemsPerDeclaredTopic": 3,
+      "itemsPerTopic": {
+        "1.1": 1,
+        "1.2": 1,
+        "1.3": 2,
+        "1.4": 1,
+        "1.5": 1,
+        "1.6": 3,
+        "1.7": 1,
+        "1.8": 2,
+        "1.9": 1,
+        "1.10": 1,
+        "1.11": 2,
+        "1.12": 1,
+        "1.13": 1,
+        "1.14": 2,
+        "1.15": 2,
+        "1.16": 2,
+        "2.1": 1,
+        "2.2": 3,
+        "2.3": 1,
+        "2.4": 3,
+        "2.5": 2,
+        "2.6": 1,
+        "2.7": 2,
+        "2.8": 3,
+        "2.9": 2,
+        "2.10": 2,
+        "3.1": 3,
+        "3.2": 3,
+        "3.3": 3,
+        "3.4": 3,
+        "3.5": 2,
+        "3.6": 2,
+        "4.1": 2,
+        "4.2": 3,
+        "4.3": 1,
+        "4.4": 2,
+        "4.5": 3,
+        "4.6": 3,
+        "4.7": 4,
+        "5.1": 3,
+        "5.2": 1,
+        "5.3": 1,
+        "5.4": 2,
+        "5.5": 3,
+        "5.6": 2,
+        "5.7": 3,
+        "5.8": 1,
+        "5.9": 1,
+        "5.10": 1,
+        "5.11": 3,
+        "5.12": 1,
+        "6.1": 1,
+        "6.2": 3,
+        "6.3": 2,
+        "6.4": 3,
+        "6.5": 1,
+        "6.6": 1,
+        "6.7": 1,
+        "6.8": 1,
+        "6.9": 2,
+        "6.10": 3,
+        "6.11": 8,
+        "6.12": 7,
+        "6.13": 8,
+        "6.14": 3,
+        "7.1": 1,
+        "7.2": 2,
+        "7.3": 2,
+        "7.4": 3,
+        "7.5": 8,
+        "7.6": 3,
+        "7.7": 3,
+        "7.8": 1,
+        "7.9": 9,
+        "8.1": 3,
+        "8.2": 3,
+        "8.3": 1,
+        "8.4": 2,
+        "8.5": 2,
+        "8.6": 1,
+        "8.7": 2,
+        "8.8": 3,
+        "8.9": 1,
+        "8.10": 1,
+        "8.11": 2,
+        "8.12": 1,
+        "8.13": 8,
+        "9.1": 7,
+        "9.2": 8,
+        "9.3": 7,
+        "9.4": 7,
+        "9.5": 7,
+        "9.6": 9,
+        "9.7": 8,
+        "9.8": 8,
+        "9.9": 7,
+        "10.1": 5,
+        "10.2": 6,
+        "10.3": 5,
+        "10.4": 5,
+        "10.5": 5,
+        "10.6": 6,
+        "10.7": 5,
+        "10.8": 6,
+        "10.9": 5,
+        "10.10": 6,
+        "10.11": 7,
+        "10.12": 6,
+        "10.13": 7,
+        "10.14": 6,
+        "10.15": 6
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 360,
+      "counts": {
+        "0": 90,
+        "1": 90,
+        "2": 90,
+        "3": 90
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 360,
+      "keyCycleSharePercent": 18.4,
+      "keyLongestSharePercent": 29.7,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 1080,
+      "distinctDistractorRationaleCount": 1080,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 10,
+      "sections": 30,
+      "knowledgeChecks": 30,
+      "flashcards": 30,
+      "memoryAids": 10,
+      "diagrams": 10,
+      "diagramPlacements": 10,
+      "glossaryTerms": 40,
+      "constructedResponseWorkshops": 6,
+      "topicDiagnosticRoutes": 30,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 10,
+      "sourceCatalog": 6
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 10,
+      "sectionCount": 30,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 1245,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "ap-calculus-bc-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-26T00:00:00.000Z",
+  "packId": "ap-calculus-bc-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [
+    {
+      "check": "independent-human-review",
+      "asset": "pack",
+      "recordId": "",
+      "message": "Before public release, obtain independent AP Calculus BC subject-expert, rights, accessibility, production, field-testing, psychometric, and current-CED review.",
+      "requiresHumanJudgment": true
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent."
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 10 AP Calculus BC CED units, 111 official exam topics, public weight ranges, and 4 Mathematical Practices are represented."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 90/90/90/90 A-D distribution, zero KC lexical leakage, and choice-length parity (< 1.25x)."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and MP practice."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native study layers (10 chapters, 30 sections, 30 checks, 30 cards, 10 aids, 10 diagrams, 10 quick ref, 40 glossary, 6 playbooks, 6 FRQ workshops, 10 sessions, routes) match declared counts."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Native chapters, sections, diagrams, and FRQ workshops meet structural, accessibility, uniqueness, and depth invariants."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references (College Board, OpenStax Vol 1/2, NIST DLMF) and native-original provenance markers are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared."
+    },
+    {
+      "id": "expert-review-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Independent AP Calculus BC subject-expert review remains pending and release-blocking."
+    },
+    {
+      "id": "psychometric-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official."
+    },
+    {
+      "id": "text-hygiene",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero glued-word prose defects across pack and library."
+    },
+    {
+      "id": "quantitative-verification",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Programmatic verification of >= 100 AP Calculus BC math routines passes 100%."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero exact or high-similarity duplicate prompts within BC AND zero duplicates (Jaccard >= 0.80) against AP Calculus AB and AP Precalculus."
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories."
+    },
+    {
+      "id": "deployment-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Source and deployment mirrors are byte-identical when present."
+    }
+  ],
+  "metrics": {
+    "itemCount": 360,
+    "unitCount": 10,
+    "officialTopicCount": 111,
+    "topicCoveragePercent": 100,
+    "unitCounts": {
+      "limits-and-continuity": 24,
+      "differentiation-definition-and-fundamental-properties": 20,
+      "differentiation-composite-implicit-inverse-functions": 16,
+      "contextual-applications-of-differentiation": 18,
+      "analytical-applications-of-differentiation": 22,
+      "integration-and-accumulation-of-change": 44,
+      "differential-equations": 32,
+      "applications-of-integration": 30,
+      "parametric-equations-polar-coordinates-and-vector-valued-functions": 68,
+      "infinite-sequences-and-series": 86
+    },
+    "practiceCounts": {
+      "MP2": 47,
+      "MP4": 41,
+      "MP1": 188,
+      "MP3": 84
+    },
+    "answerCounts": {
+      "A": 90,
+      "B": 90,
+      "C": 90,
+      "D": 90
+    },
+    "chapterCount": 10,
+    "sectionCount": 30,
+    "knowledgeCheckCount": 30,
+    "flashcardCount": 30,
+    "memoryAidCount": 10,
+    "diagramCount": 10,
+    "quickReferenceCount": 10,
+    "glossaryTermCount": 40,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 6,
+    "topicDiagnosticRouteCount": 30,
+    "studySessionCount": 10,
+    "spacedReviewPlanCount": 10,
+    "richLessonPrototypeCount": 10,
+    "nearDuplicatePairCount": 0,
+    "crossPackAbOverlapCount": 0,
+    "verifiedMathCheckCount": 110,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0,
+    "brokenPunctCount": 0
+  },
+  "inputs": {
+    "packSha256": "0d4b949e4b7054085a60d535b44df139c38b81eaaba8e229e26e0c38003452af",
+    "learningLibrarySha256": "ec3cd6aed2864f923c3f9cab6538308d592e12ae5bfbcf9e0973bdbbea48d57a",
+    "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf",
+    "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-calculus-bc",
+    "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-calculus-bc/exam"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "0d4b949e4b7054085a60d535b44df139c38b81eaaba8e229e26e0c38003452af",
+      "deploySha256": "0d4b949e4b7054085a60d535b44df139c38b81eaaba8e229e26e0c38003452af"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "ec3cd6aed2864f923c3f9cab6538308d592e12ae5bfbcf9e0973bdbbea48d57a",
+      "deploySha256": "ec3cd6aed2864f923c3f9cab6538308d592e12ae5bfbcf9e0973bdbbea48d57a"
+    }
+  ],
+  "releaseBlockers": [
+    "Independent AP Calculus BC subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and current-CED/policy reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

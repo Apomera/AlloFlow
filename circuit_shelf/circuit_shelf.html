@@ -96,6 +96,7 @@
   :root[data-theme="contrast"] select,
   :root[data-theme="contrast"] textarea { border-color: var(--line) !important; }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (forced-colors: active) {
     :root, :root[data-theme="dark"], :root[data-theme="light"], :root[data-theme="contrast"] {
       --bg: Canvas; --panel: Canvas; --panel2: Canvas; --stage: Canvas;
@@ -451,6 +452,7 @@
   tabOrder.forEach(function (k, idx) {
     tabs[k].addEventListener('click', function () { if (current) setStep(k); });
     tabs[k].addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!current) return;
       var nextIdx = -1;
       if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabOrder.length;

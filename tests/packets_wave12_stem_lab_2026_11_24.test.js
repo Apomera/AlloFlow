@@ -165,10 +165,20 @@ describe('Wave 12 Mini-STEM Lab static invariants, CSP, a11y, US spelling, and s
     expect(css).not.toMatch(british);
     expect(css).not.toMatch(urls);
 
+    // 2026-11-27 (Item 2.1): packet_stem_lab_builder.js carries 4 plain https://alloflow.dev/<slug> "Go deeper" lab links (no query params, no other external URLs).
+    const allowedGoDeeper = new Set([
+      'https://alloflow.dev/circuit',
+      'https://alloflow.dev/data-lab',
+      'https://alloflow.dev/geometry-world',
+      'https://alloflow.dev/machine-lab',
+    ]);
     for (const name of jsFiles) {
       const src = readRoot(name);
       expect(src, `${name} sinks`).not.toMatch(sinks);
-      expect(src, `${name} urls`).not.toMatch(urls);
+      const foundUrls = src.match(/https?:\/\/[^\s"'`<>)]+/gi) || [];
+      for (const u of foundUrls) {
+        expect(allowedGoDeeper.has(u), `${name} unexpected url ${u}`).toBe(true);
+      }
       expect(src, `${name} product name`).not.toContain('AlloFlow Packets');
       expect(src, `${name} british`).not.toMatch(british);
       expect(src, `${name} promise`).not.toMatch(promise);
@@ -188,10 +198,10 @@ describe('Wave 12 Mini-STEM Lab static invariants, CSP, a11y, US spelling, and s
 });
 
 describe('Wave 12 verifyPacket (closed, look=0, notExpected=0) across all 3 STEM labs', () => {
-  it('passes verifyPacket cleanly for all 6 starter labs in Practice & Check, Adaptive, Bilingual RTL, Station Mode, Sealed QR, and attachQrKey', () => {
+  it('passes verifyPacket cleanly for all 8 starter labs in Practice & Check, Adaptive, Bilingual RTL, Station Mode, Sealed QR, and attachQrKey', () => {
     const keys = qrCrypto.generateKeyPair('STEM Teacher');
     const allStarters = stem.starters();
-    expect(allStarters.length).toBe(6);
+    expect(allStarters.length).toBe(8);
 
     for (const st of allStarters) {
       for (const mode of ['practice', 'probe']) {
@@ -677,5 +687,66 @@ describe('Wave 12 educator maker page (packets-stem-lab.html) & reopen round-tri
     const geoQsVal = doc.getElementById('f-geo-qs').value;
     expect(geoQsVal).not.toContain('undefined');
     expect(geoQsVal).toContain('area=?');
+  });
+
+  it('Item 2.1: reframes STEM quick checks and renders plain offline-safe alloflow.dev Go deeper links on end screens (rejecting non-alloflow/query URLs)', () => {
+    const html = readRoot('packets-stem-lab.html');
+    expect(html).toContain('<title>Make STEM quick checks</title>');
+    expect(html).toContain('<h1>Make STEM quick checks</h1>');
+
+    const expectedByAct = {
+      stem_circuit: 'https://alloflow.dev/circuit',
+      stem_data_explorer: 'https://alloflow.dev/data-lab',
+      stem_geometry_grid: 'https://alloflow.dev/geometry-world',
+      stem_forces_lever: 'https://alloflow.dev/machine-lab',
+    };
+    for (const [act, wantUrl] of Object.entries(expectedByAct)) {
+      const st = stem.starters().find((s) => s.activity === act);
+      const built = stem.buildStemLabPacket({
+        title: st.title,
+        activity: act,
+        mode: 'practice',
+        items: [st.items[0]],
+        datasetCsv: st.datasetCsv,
+        unit: st.unit,
+        loader,
+      });
+      expect(built.goDeeper.url).toBe(wantUrl);
+      const rep = verifyCore.verifyPacket(built.html);
+      expect(rep.result, `${act} closed`).toBe('closed');
+      expect(rep.counts.look, `${act} look`).toBe(0);
+      expect(rep.counts.notExpected, `${act} notExpected`).toBe(0);
+    }
+
+    // Complete a 1-item circuit quick check -> end screen renders plain Go deeper link with no query params
+    const cir = stem.starterById('circuit_series_basics');
+    const oneItem = stem.buildStemLabPacket({
+      title: 'Quick Circuit Check',
+      activity: 'stem_circuit',
+      mode: 'practice',
+      items: [cir.items[0]],
+      loader,
+    });
+    const app = bootPacket(oneItem.html);
+    app.start('Pine2');
+    app.doc.querySelector('[data-cir-choice="0"]').click();
+    app.doc.querySelector('[data-next]').click();
+    const link = app.doc.querySelector('[data-go-deeper] a');
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toBe('https://alloflow.dev/circuit');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.getAttribute('href')).not.toContain('?');
+    app.dom.window.close();
+
+    // Non-alloflow.dev or query-bearing URLs are rejected by goDeeper resolver (falls back to clean default)
+    const badAttempt = stem.buildStemLabPacket({
+      title: 'Bad Link Guard',
+      activity: 'stem_circuit',
+      mode: 'practice',
+      items: [cir.items[0]],
+      goDeeper: { url: 'https://alloflow.dev/circuit?student=Alice' },
+      loader,
+    });
+    expect(badAttempt.goDeeper.url).toBe('https://alloflow.dev/circuit');
   });
 });

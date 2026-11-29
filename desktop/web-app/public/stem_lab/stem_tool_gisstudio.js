@@ -4112,6 +4112,31 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         } catch (_) {}
       };
       var callGemini = ctx.callGemini;
+      function speakGisText(text) {
+        var clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            announce(__alloT('stem.gisstudio.audio_muted', 'Audio is muted in top bar.'));
+            return;
+          }
+        } catch (_) {}
+        if (typeof ctx.handleSpeak === 'function') {
+          try { ctx.handleSpeak(clean); return; } catch (_) {}
+        }
+        try {
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            window.AlloSpeechPlayer.speak(clean);
+            return;
+          }
+        } catch (_) {}
+        try {
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+          }
+        } catch (_) {}
+      }
       var t = typeof ctx.t === 'function' ? ctx.t : function (_key, fallback) { return fallback; };
       var localeInfo = resolveGISLocale({
         locale: ctx.locale || ctx.lang,
@@ -7528,7 +7553,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printEvidenceReport() {
-          var reportWindow = window.open('', '_blank');
+          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
           if (!reportWindow) {
             announce(__alloT('stem.gisstudio.sr_the_print_window_was_blocked_download_the_accessi', 'The print window was blocked. Download the accessible report instead.'));
             return;
@@ -7597,7 +7622,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printRemoteSensingReport() {
-          var reportWindow = window.open('', '_blank');
+          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
           if (!reportWindow) {
             announce(__alloT('stem.gisstudio.sr_the_print_window_was_blocked_download_the_accessi_2', 'The print window was blocked. Download the accessible remote-sensing report instead.'));
             return;
@@ -7689,7 +7714,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printComposerPackage() {
-          var reportWindow = window.open('', '_blank');
+          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
           if (!reportWindow) {
             setComposerStatus('The print window was blocked. Download the accessible map package instead.');
             return;
@@ -7800,7 +7825,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printStoryMapReport() {
-          var reportWindow = window.open('', '_blank');
+          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
           if (!reportWindow) { setStoryStatus('The print window was blocked. Download the story-map report instead.'); return; }
           reportWindow.opener = null; reportWindow.document.open(); reportWindow.document.write(buildStoryMapReport({ story: storyMap, rows: composerRows, generated: display.dateTime(new Date()) }, localeInfo)); reportWindow.document.close(); reportWindow.focus();
           window.setTimeout(function () { reportWindow.print(); }, 250); persist('gisStoryMapExported', true); announce(__alloT('stem.gisstudio.sr_print_ready_story_map_opened', 'Print-ready story map opened.'));
@@ -7820,7 +7845,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printDataQualityReport() {
-          var reportWindow = window.open('', '_blank');
+          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
           if (!reportWindow) { setQualityStatus('The print window was blocked. Download the quality review instead.'); return; }
           reportWindow.opener = null; reportWindow.document.open(); reportWindow.document.write(buildDataQualityReport({ review: qualityReview, reviewState: qualityReviewState }, localeInfo)); reportWindow.document.close(); reportWindow.focus(); window.setTimeout(function () { reportWindow.print(); }, 250); persist('gisQualityReviewed', true); announce(__alloT('stem.gisstudio.sr_print_ready_data_quality_review_opened', 'Print-ready data quality review opened.'));
         }
@@ -7837,7 +7862,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printInvestigationPacket() {
-          var reportWindow = window.open('', '_blank');
+          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
           if (!reportWindow) { setPacketStatus('The print window was blocked. Download the packet instead.'); return; }
           reportWindow.opener = null; reportWindow.document.open(); reportWindow.document.write(buildInvestigationPacketReport(investigationPacketModel(), localeInfo)); reportWindow.document.close(); reportWindow.focus(); window.setTimeout(function () { reportWindow.print(); }, 250); persist('gisInvestigationPacketStarted', true); persist('gisInvestigationPacketExported', true); announce(__alloT('stem.gisstudio.sr_print_ready_investigation_packet_opened', 'Print-ready Investigation Packet opened.'));
         }
@@ -7882,7 +7907,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
 
         function printTeacherReview() {
-          var reportWindow = window.open('', '_blank');
+          var reportWindow = window.open('', '_blank'); if (reportWindow) { try { reportWindow.opener = null; } catch (_) {} }
           if (!reportWindow) { setTeacherReviewStatus('The print window was blocked. Download the teacher review instead.'); return; }
           reportWindow.opener = null; reportWindow.document.open(); reportWindow.document.write(buildTeacherReviewReport({ review: teacherReview }, localeInfo)); reportWindow.document.close(); reportWindow.focus(); window.setTimeout(function () { reportWindow.print(); }, 250); persist('gisTeacherReviewStarted', true); announce(__alloT('stem.gisstudio.sr_print_ready_teacher_review_opened', 'Print-ready teacher review opened.'));
         }
@@ -7953,6 +7978,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('textarea', { value: comparisonObservation, onChange: function (event) { setComparisonObservation(event.target.value); }, rows: 3, placeholder: __alloT('stem.gisstudio.ui_i_observe_evidence_from_the_left_map_evidence', 'I observe... Evidence from the left map... Evidence from the right map... A limitation is...'), style: { width: '100%', boxSizing: 'border-box', padding: 10, borderRadius: 8, border: '1px solid #3f6b82', background: '#071827', color: '#fff' } })),
               h('p', { style: { margin: '8px 0', color: '#fcd34d', fontSize: 10 } }, __alloT('stem.gisstudio.ui_describe_what_the_maps_show_treat_explanations', 'Describe what the maps show. Treat explanations as hypotheses unless other evidence supports causation.')),
               h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                h('button', { type: 'button', onClick: function () {
+                  var model = makeEvidenceModel();
+                  speakGisText(model.title + '. ' + model.observation + ' ' + model.analysis);
+                }, style: Object.assign({}, primary, { background: '#0f4c5c' }) }, __alloT('stem.gisstudio.ui_listen_evidence', '🔊 Listen')),
                 h('button', { type: 'button', onClick: downloadEvidenceReport, style: primary }, __alloT('stem.gisstudio.ui_download_accessible_report', 'Download accessible report')),
                 h('button', { type: 'button', onClick: printEvidenceReport, style: Object.assign({}, primary, { background: '#155e75' }) }, __alloT('stem.gisstudio.ui_print_or_save_as_pdf', 'Print or save as PDF')))),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(330px,1fr))', gap: 12 } },

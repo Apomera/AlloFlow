@@ -92,6 +92,7 @@
   .about-storage summary { min-height: 44px; display: inline-flex; align-items: center;
                            cursor: pointer; font-size: .85rem; font-weight: 600; }
   #saved-data-size { font-weight: 600; margin: 0 0 8px; }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
@@ -1658,7 +1659,7 @@
       overlay.appendChild(box);
       document.body.appendChild(overlay);
       var onKeyDown = function (ev) {
-        if (ev.isComposing || ev.keyCode === 229) return;
+        if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         if (ev.key === 'Escape') {
           ev.preventDefault();
           finish(false);

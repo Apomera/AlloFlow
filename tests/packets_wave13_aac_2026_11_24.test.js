@@ -117,7 +117,9 @@ describe('Wave 13 Offline AAC static invariants, CSP, a11y, US spelling, and sit
     expect(csp).toContain("style-src 'self'");
     expect(csp).toContain("img-src 'self' data:");
     expect(csp).toContain("media-src data:");
-    expect(csp).toContain("connect-src 'none'");
+    // 2026-11-27 (Item 2.7): widened connect-src to 'self' and added 3 offline SymbolBank scripts
+    // (word_sounds_symbols_en.js, reading_symbols_ext_en.js, symbol_bank.js) for the "Find a symbol" picker.
+    expect(csp).toContain("connect-src 'self'");
     expect(csp).toContain("form-action 'none'");
     expect(csp).toContain("base-uri 'none'");
     const beforeCsp = html.slice(0, cspMatch.index).replace(/^[\s\S]*?<head>/i, '');
@@ -143,8 +145,9 @@ describe('Wave 13 Offline AAC static invariants, CSP, a11y, US spelling, and sit
     // Exact file count & MB estimate check
     const refs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/gi)].map((m) => m[1]);
     const loadedFiles = ['packets-aac.html', ...refs];
-    expect(loadedFiles.length).toBe(14);
-    expect(html).toContain('<span id="file-count">fourteen</span>');
+    // 2026-11-27 (Item 2.7): 14 -> 17 files after adding word_sounds_symbols_en.js, reading_symbols_ext_en.js, symbol_bank.js
+    expect(loadedFiles.length).toBe(17);
+    expect(html).toContain('<span id="file-count">seventeen</span>');
     const totalBytes = loadedFiles.reduce((sum, f) => sum + fs.statSync(path.join(ROOT, f)).size, 0);
     const actualMb = totalBytes / (1024 * 1024);
     const mbMatch = html.match(/about\s+([0-9.]+)\s+MB/i);

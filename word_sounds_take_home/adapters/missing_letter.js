@@ -77,15 +77,19 @@ module.exports = {
       return ctx.el('li', { class: 'slot', style: (i === item.hiddenIndex ? 'border-style:dashed;border-color:var(--accent);' : 'border-style:solid;') + 'min-width:clamp(36px,11vw,56px);min-height:clamp(44px,12vw,60px)' },
         [i === item.hiddenIndex ? '?' : l]);
     });
-    var srWord = ctx.el('p', { class: 'sr' });
+    var srWord = ctx.el('p', { class: 'sr', role: 'status', 'aria-live': 'polite' });
     var updateWord = function (letter) {
-      slots[item.hiddenIndex].textContent = letter ? cased(letter) : '?';
+      var hs = slots[item.hiddenIndex];
+      hs.textContent = letter ? cased(letter) : '?';
+      hs.style.borderStyle = letter ? 'solid' : 'dashed';
+      hs.style.background = letter ? 'var(--soft)' : '';
+      hs.style.color = letter ? 'var(--accent)' : '';
       srWord.textContent = ctx.fmt(ctx.L.missing_letter_word_sr, { letters: item.letters.map(function (l, i) {
         return i === item.hiddenIndex ? (letter ? cased(letter) : ctx.L.missing_letter_blank) : l;
       }).filter(function (l) { return String(l).trim(); }).join(', ') });
     };
     var shownWord = ctx.el('p', { class: 'letters', hidden: true, text: ctx.fmt(ctx.L.missing_letter_word_is, { word: wordText }) });
-    var showButton = ctx.el('button', { type: 'button', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
+    var showButton = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
       if (ctx.isDone() || ctx.check || ctx.attempts() <= 0) return;
       var on = shownWord.hidden;
       shownWord.hidden = !on;
@@ -125,7 +129,7 @@ module.exports = {
         if (wasOnCheck && !ctx.noFocus) {
           var nextChoice = cards.filter(function (c) { return !c.tried; })[0];
           if (nextChoice && nextChoice.button && typeof nextChoice.button.focus === 'function') {
-            try { nextChoice.button.focus(); } catch (_) {}
+            try { nextChoice.button.focus({ preventScroll: true }); } catch (_) { try { nextChoice.button.focus(); } catch (_) {} }
           }
         }
       }
@@ -165,11 +169,17 @@ module.exports = {
           check.click();
           return true;
         }
+        if (/^[1-9]$/.test(k)) {
+          var numHit = cards[Number(k) - 1];
+          if (!numHit || numHit.tried || !numHit.button || numHit.button.disabled || numHit.button.getAttribute('aria-disabled') === 'true') return false;
+          select(numHit.letter);
+          return true;
+        }
         if (k.length === 1) {
           var lc = k.toLowerCase();
           var hit = cards.filter(function (c) { return c.letter === lc; })[0];
-          if (hit) {
-            if (!hit.tried) select(hit.letter);
+          if (hit && !hit.tried) {
+            select(hit.letter);
             return true;
           }
         }

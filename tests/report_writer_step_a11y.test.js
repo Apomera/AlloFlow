@@ -74,7 +74,8 @@ describe('the step bar', () => {
       expect(b.disabled).toBe(false);
       expect(b.getAttribute('aria-disabled')).toBe('true');
     }
-    expect(five.getAttribute('aria-label')).toBe('Step 5: Fact Chunk Review. Not available yet: Add scores, background or observations first.');
+    // 2026-11-27 (Priority 4.2): Step 5 visible label changed from "Fact Chunk Review" to "Confirm the facts".
+    expect(five.getAttribute('aria-label')).toBe('Step 5: Confirm the facts. Not available yet: Add scores, background or observations first.');
     expect(six.getAttribute('aria-label')).toMatch(/Not available yet: Verify at least one fact in Fact Review first\.$/);
     expect(nine.getAttribute('aria-label')).toMatch(/Not available yet: Generate the report first\.$/);
     expect(ui.steps()[0].getAttribute('aria-disabled')).toBeNull();

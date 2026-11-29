@@ -4477,7 +4477,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               '.print-btn { padding: 8px 16px; background: #0e7490; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }' +
               '@media print { .print-btn { display: none; } body { margin: 0; padding: 16px; } }' +
             '</style></head><body>' +
-            '<button class="print-btn" onclick="window.print()">🖨️ Print this packet</button>' +
+            '<button type="button" class="print-btn" onclick="window.print()">🖨️ Print this packet</button>' +
             '<h1>📱 Digital Wellbeing Check-in</h1>' +
             '<div class="meta">Generated ' + escHtml(dateStr) + ' · This is a self-check, not a clinical diagnosis.</div>' +
             '<h2>Overall</h2>' +
@@ -6754,9 +6754,56 @@ var EDUCATOR_GUIDES_DIGITAL = [
         default:              content = renderSelfCheck();
       }
 
+      var _dwBuildSummary = function() {
+        var checks = (d.selfCheckAnswers && typeof d.selfCheckAnswers === 'object') ? Object.keys(d.selfCheckAnswers).length : 0;
+        var goals = Array.isArray(d.toolkitGoals) ? d.toolkitGoals : [];
+        var lines = [
+          'Digital Wellbeing Lab — Summary',
+          'Current tab: ' + activeTab + ' | Self-check items answered: ' + checks + ' | Toolkit commitments: ' + goals.length
+        ];
+        if (goals.length) lines.push('Commitments: ' + goals.map(function(g) { return typeof g === 'string' ? g : (g && (g.label || g.title || g.text) || ''); }).filter(Boolean).join(', '));
+        return lines.join('\n');
+      };
+      var _dwToast = typeof addToast === 'function' ? addToast : function() {};
+      var _dwAnn = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+      var _dwSpeak = function() {
+        var clean = _dwBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloMuted || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _dwToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _dwCopy = function() {
+        var body = _dwBuildSummary();
+        var okFn = function() { _dwToast('Digital wellbeing summary copied to clipboard', 'success'); _dwAnn('Digital wellbeing summary copied to clipboard.'); };
+        var errFn = function() { _dwToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _dwDownload = function() {
+        try {
+          var blob = new Blob([_dwBuildSummary()], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url; link.download = 'sel-digital-wellbeing.txt';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+          _dwToast('Downloaded sel-digital-wellbeing.txt', 'success'); _dwAnn('Digital wellbeing summary downloaded.');
+        } catch (_) { _dwToast('Could not download file', 'warning'); }
+      };
+      var _dwUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _dwC('#cbd5e1'), background: _dwC('#ffffff'), color: _dwC('#0f172a'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { className: 'dw-root', style: { fontFamily: 'system-ui, -apple-system, sans-serif', color: _dwC('#0f172a') } },
         renderHeader(),
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('digitalWellbeing', h, ctx) : null),
+        h('div', { role: 'group', 'aria-label': 'Read aloud and export Digital Wellbeing summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+          h('button', { type: 'button', onClick: _dwSpeak, style: _dwUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _dwCopy, style: _dwUdlBtn }, '📋 Copy summary'),
+          h('button', { type: 'button', onClick: _dwDownload, style: _dwUdlBtn }, '⬇ Download .txt')
+        ),
         content,
         renderBadgePopup()
       );

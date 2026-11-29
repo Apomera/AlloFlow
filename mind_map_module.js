@@ -2753,7 +2753,9 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
         h('button', { type: 'button', onClick: function () {
             var txt = 'UNIT OUTLINE — ' + (unit.title || 'Untitled') + (unit.essentialQuestion ? ' (“' + unit.essentialQuestion + '”)' : '') + '\n\n' +
               outline.order.map(function (nid, i) { var n = nodeById[nid]; var it = n && resolveLesson(n.lessonId); return (i + 1) + '. ' + (it ? (it.title || typeLabel(it.type)) : 'Planned lesson') + (it ? '  [' + typeLabel(it.type) + ']' : ''); }).join('\n');
-            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+              Promise.resolve(window.alloCopyText(txt)).then(function (ok) { addToast(ok !== false ? (t('throughline.copied') || 'Outline copied') : (t('throughline.copy_failed') || 'Copy failed'), ok !== false ? 'success' : 'error'); }, function () { addToast(t('throughline.copy_failed') || 'Copy failed', 'error'); });
+            } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
               Promise.resolve(navigator.clipboard.writeText(txt)).then(function () { addToast(t('throughline.copied') || 'Outline copied', 'success'); }, function () { addToast(t('throughline.copy_failed') || 'Copy failed', 'error'); });
             } else { addToast(t('throughline.copy_failed') || 'Copy failed', 'error'); }
           },

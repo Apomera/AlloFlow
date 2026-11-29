@@ -11781,6 +11781,32 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         else Object.keys(obj).forEach(function(k) { upd(k, obj[k]); });
       };
       var addToast = ctx.addToast || function(msg) { console.log('[AutoRepair]', msg); };
+      function speakArText(text) {
+        var clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            addToast(__alloT('stem.autorepair.audio_muted', 'Audio is muted in top bar'));
+            return;
+          }
+        } catch (_) {}
+        if (typeof ctx.handleSpeak === 'function') {
+          try { ctx.handleSpeak(clean); return; } catch (_) {}
+        }
+        try {
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            window.AlloSpeechPlayer.speak(clean);
+            return;
+          }
+        } catch (_) {}
+        try {
+          if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+          }
+        } catch (_) {}
+      }
 
       // ── Theme palette (mirrors firstresponse / roadready garage-aesthetic) ──
       // WCAG 2.1 AA pass:
@@ -19036,7 +19062,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function copyCSV(csvText) {
           var csv = csvText || arBuildServiceCSV(entries);
-          if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+          if (!(window.StemLab && typeof window.StemLab.writeClipboard === 'function') && (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function')) {
             addToast('Clipboard unavailable in this environment');
             arAnnounce(__alloT('stem.autorepair.sr_clipboard_unavailable_use_download_csv_instead', 'Clipboard unavailable. Use Download CSV instead.'));
             return;
@@ -19140,7 +19166,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: { color: T.text }
                 }, 'Your maintenance history'),
                 h('p', { style: { margin: 0, color: T.muted, fontSize: 13, lineHeight: 1.6 } },
-                  'Record DIY and shop service in one clear ledger for future repairs, ownership decisions, and resale documentation.')
+                  'Record DIY and shop service in one clear ledger for future repairs, ownership decisions, and resale documentation.'),
+                h('div', { 'data-ar-print-hide': 'true', style: { marginTop: 8 } },
+                  h('button', {
+                    type: 'button',
+                    'data-ar-focusable': true,
+                    onClick: function() {
+                      var summary = 'Vehicle maintenance history. ' + entries.length + (entries.length === 1 ? ' service record' : ' service records') +
+                        (entries.length ? (', total documented spend ' + totalSpent.toFixed(2) + ' dollars') : '') +
+                        (latestServiceDate ? (', latest service ' + latestServiceDate) : '') +
+                        (latestOdometer > 0 ? (', latest odometer ' + latestOdometer.toLocaleString() + ' miles') : '') + '.';
+                      speakArText(summary);
+                    },
+                    style: { padding: '6px 12px', minHeight: 36, borderRadius: 8, cursor: 'pointer', background: T.card, color: T.text, border: '1px solid ' + T.border, fontSize: 12, fontWeight: 700 }
+                  }, __alloT('stem.autorepair.listen_log_summary', '🔊 Listen to summary')))
               ),
               h('span', {
                 className: 'ar-log-hero-icon',

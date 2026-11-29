@@ -395,12 +395,12 @@ describe('2. Student offline runtime polish', () => {
     return { w: dom.window, d: dom.window.document, saved };
   }
 
-  it('ships phone #lt-stop docking CSS, clearer voice-speed hint, and folded More reading tools', () => {
+  it('ships stable non-jumping phone .lt-bar CSS, clearer voice-speed hint, and folded More reading tools', () => {
     const html = buildWordSoundsHtml();
     const { d } = mountPacket(html);
     const css = d.querySelector('style').textContent;
-    expect(css).toContain('[data-step] .lt-bar{flex-wrap:wrap}');
-    expect(css).toContain('@media (max-width:480px){[data-step] [data-player-stop-audio]{flex-basis:100%}}');
+    expect(css).toContain('@media (max-width:480px){[data-step] .lt-bar{min-height:48px;margin:0 0 8px;flex-wrap:nowrap;justify-content:flex-end}[data-step] [data-player-stop-audio]{flex:0 0 auto;padding:6px 10px;font-size:.9rem;white-space:nowrap}}');
+    expect(css).not.toContain('[data-step] [data-player-stop-audio]{flex-basis:100%}');
 
     // Open Reading Tools panel
     const openBtn = d.querySelector('[data-tools-open]');
@@ -790,7 +790,8 @@ describe('4. Results page -> next-packet loop UX', () => {
     expect(page.$('prev-learner').disabled).toBe(true);
     expect(page.$('next-learner').disabled).toBe(false);
 
-    const fold = page.$('learner-body').querySelector('details.check-missed-fold');
+    // 2026-11-26 (Wave K): Math fluency breakdown fold (.math-error-fold) also uses .check-missed-fold and sits above Missed items on checks.
+    const fold = page.$('learner-body').querySelector('details.check-missed-fold:not(.math-error-fold)');
     expect(fold).toBeTruthy();
     expect(fold.open).toBe(false);
     expect(fold.querySelector('summary').textContent).toBe('Missed items on checks (2)');

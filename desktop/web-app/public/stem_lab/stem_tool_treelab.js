@@ -7,6 +7,13 @@
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"treeLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"treeLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"treeLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
     document.head.appendChild(st);
   })();
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-treelab-a11y-css')) return;
+    var a11ySt = document.createElement('style');
+    a11ySt.id = 'allo-treelab-a11y-css';
+    a11ySt.textContent = '[data-stem-tool-shell="treeLab"] :where(button,a,summary,input,select,textarea,label),.allo-tree-grove :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="treeLab"] :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible,.allo-tree-grove :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+    document.head.appendChild(a11ySt);
+  })();
 (function() {
   if (typeof document === 'undefined') return;
   if (document.getElementById('allo-stem-motion-reduce-css')) return;
@@ -6250,7 +6257,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
 
       function handleFullScreenKey(e) {
-        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'Escape' || e.key === 'Esc') {
           e.preventDefault();
           e.stopPropagation();
@@ -14383,7 +14390,7 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
               ref: selected ? function (node) { revealTabNode(node, null); } : undefined,
               onClick: function () { activateChapter(t.id, null); },
               onKeyDown: function (e) {
-                if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+                if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
                 var k = e.key;
                 if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
                 e.preventDefault();

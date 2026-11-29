@@ -92,4 +92,31 @@
   .kw { flex: 1 1 auto; }
   .ka { flex: 0 0 auto; font-weight: 700; }
   .paper-caution { margin: 0; padding: 2mm 3mm; border: 0.4mm solid #000000; font-weight: 700; break-inside: avoid; }
+
+  /* Parity options: print density, answer key toggle, and Letter/A4 page size */
+  @page letter-page { size: letter portrait; margin: 12mm 15mm; }
+  @page a4-page { size: A4 portrait; margin: 12mm 15mm; }
+  #paper[data-page-size="letter"] { page: letter-page; }
+  #paper[data-page-size="a4"] { page: a4-page; }
+  #paper[data-include-key="false"] .paper-teacher, .paper-teacher[hidden] { display: none !important; }
+
+  #paper[data-density="primary"] .paper-title { font-size: 21pt; }
+  #paper[data-density="primary"] .paper-how, #paper[data-density="primary"] .paper-time { font-size: 16pt; }
+  #paper[data-density="primary"] .pi-stack { height: 45mm; }
+  #paper[data-density="primary"] .pi-tall { height: 55mm; }
+  #paper[data-density="primary"] .pi-line { height: 22.5mm; }
+  #paper[data-density="primary"] .pi-pair { height: 30mm; }
+  #paper[data-density="primary"] .ps, #paper[data-density="primary"] .pdv { font-size: 27pt; }
+  #paper[data-density="primary"] .pl { font-size: 24pt; }
+  #paper[data-density="primary"] .pp { height: 19mm; font-size: 31pt; }
+
+  #paper[data-density="compact"] .paper-title { font-size: 15pt; margin-bottom: 3mm; }
+  #paper[data-density="compact"] .paper-how, #paper[data-density="compact"] .paper-time { font-size: 12pt; }
+  #paper[data-density="compact"] .pi-stack { height: 30.6mm; }
+  #paper[data-density="compact"] .pi-tall { height: 37.4mm; }
+  #paper[data-density="compact"] .pi-line { height: 15.3mm; }
+  #paper[data-density="compact"] .pi-pair { height: 20.4mm; }
+  #paper[data-density="compact"] .ps, #paper[data-density="compact"] .pdv { font-size: 19pt; }
+  #paper[data-density="compact"] .pl { font-size: 17pt; }
+  #paper[data-density="compact"] .pp { height: 13mm; font-size: 22pt; }
 }

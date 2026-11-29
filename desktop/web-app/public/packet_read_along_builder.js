@@ -664,16 +664,74 @@
     }
     return count ? out : null;
   }
-  function cleanQuestions(raw) {
+  var MAX_QUESTIONS = 10;
+  var QUESTION_SKILLS = [
+    { id: 'main_idea', label: 'Main idea' },
+    { id: 'key_detail', label: 'Key detail' },
+    { id: 'sequence', label: 'Sequence' },
+    { id: 'vocabulary_in_context', label: 'Vocabulary in context' },
+    { id: 'inference', label: 'Inference' },
+    { id: 'authors_purpose', label: "Author's purpose" },
+  ];
+  var QUESTION_SKILL_IDS = QUESTION_SKILLS.map(function (s) { return s.id; });
+  var QUESTION_SKILL_MAP = {
+    'main idea': 'main_idea', main_idea: 'main_idea',
+    'key detail': 'key_detail', key_detail: 'key_detail',
+    sequence: 'sequence',
+    'vocabulary in context': 'vocabulary_in_context', vocabulary_in_context: 'vocabulary_in_context',
+    inference: 'inference',
+    "author's purpose": 'authors_purpose', 'authors purpose': 'authors_purpose', authors_purpose: 'authors_purpose',
+  };
+  var QUESTION_STARTERS = {
+    main_idea: ['What is this page mostly about?', 'Which sentence best tells the main idea?'],
+    key_detail: ['Which detail from the passage tells us ...?', 'What did the character do when ...?'],
+    sequence: ['What happened after ...?', 'Put these events in the order they happened.'],
+    vocabulary_in_context: ['What does the word ... mean in this sentence?', 'Which clue in the sentence helps explain the word ...?'],
+    inference: ['Why do you think ...?', 'What can you tell about ... from this part?'],
+    authors_purpose: ['Why did the author include ...?', 'What does the author want the reader to notice?'],
+  };
+  function cleanSkill(v) {
+    if (typeof v !== 'string') return '';
+    var key = v.trim().toLowerCase().replace(/\s+/g, ' ');
+    return Object.prototype.hasOwnProperty.call(QUESTION_SKILL_MAP, key) ? QUESTION_SKILL_MAP[key] : '';
+  }
+  function cleanQuestionSource(v) {
+    var s = typeof v === 'string' ? v.trim().toLowerCase() : '';
+    if (s === 'teacher') return 'teacher';
+    if (s === 'suggested, teacher checked' || s === 'suggested_teacher_checked') return 'suggested, teacher checked';
+    return '';
+  }
+  function cleanReadAlongHelpPlan(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var mode = typeof raw.mode === 'string' ? raw.mode.trim().toLowerCase() : '';
+    if (!mode || mode === 'standard') return null;
+    if (mode !== 'practice' && mode !== 'dynamic' && mode !== 'check' && mode !== 'custom') return null;
+    var shortLadder = raw.shortLadder === true;
+    if (mode === 'check') return { mode: 'check', before: false, afterMiss: false, afterItem: false, shortLadder: false };
+    if (mode === 'practice') return { mode: 'practice', before: true, afterMiss: true, afterItem: true, shortLadder: shortLadder };
+    if (mode === 'dynamic') return { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, shortLadder: shortLadder };
+    return {
+      mode: 'custom',
+      before: raw.before === true,
+      afterMiss: raw.afterMiss !== false,
+      afterItem: raw.afterItem !== false,
+      shortLadder: shortLadder,
+    };
+  }
+  function cleanQuestions(raw, opts) {
     if (!Array.isArray(raw) || !raw.length) return [];
+    var maxPage = opts && Number(opts.maxPage) > 0 ? Math.floor(Number(opts.maxPage)) : 0;
+    var maxSent = opts && Number(opts.maxSentences) > 0 ? Math.floor(Number(opts.maxSentences)) : 0;
     var out = [];
-    for (var i = 0; i < raw.length && out.length < 6; i++) {
+    for (var i = 0; i < raw.length && out.length < MAX_QUESTIONS; i++) {
       var q = raw[i];
       if (!q || typeof q !== 'object' || Array.isArray(q)) continue;
       var prompt = clipKey(q.prompt).slice(0, 240);
       if (!prompt) continue;
       var id = (typeof q.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(q.id.trim())) ? q.id.trim() : ('q' + (out.length + 1));
-      var kind = q.kind === 'mc' ? 'mc' : 'open';
+      var rawKind = typeof q.kind === 'string' ? q.kind.trim().toLowerCase() : '';
+      var kind = rawKind === 'mc' || rawKind === 'tf' || rawKind === 'order' ? rawKind : 'open';
+      var item = null;
       if (kind === 'mc') {
         var rawChoices = Array.isArray(q.choices) ? q.choices : [];
         var choices = [];
@@ -684,10 +742,43 @@
         if (choices.length < 2) continue;
         var ans = Math.floor(Number(q.answer));
         if (!isFinite(ans) || ans < 0 || ans >= choices.length) ans = 0;
-        out.push({ id: id, prompt: prompt, kind: 'mc', choices: choices, answer: ans });
+        item = { id: id, prompt: prompt, kind: 'mc', choices: choices, answer: ans };
+      } else if (kind === 'tf') {
+        var tfAns = (q.answer === 1 || q.answer === false || String(q.answer).trim().toLowerCase() === 'false') ? 1 : 0;
+        item = { id: id, prompt: prompt, kind: 'tf', choices: ['True', 'False'], answer: tfAns };
+      } else if (kind === 'order') {
+        var rawEvents = Array.isArray(q.events) ? q.events : (Array.isArray(q.choices) ? q.choices : []);
+        var events = [];
+        for (var ei = 0; ei < rawEvents.length && events.length < 4; ei++) {
+          var ev = clipKey(rawEvents[ei]).slice(0, 140);
+          if (ev) events.push(ev);
+        }
+        if (events.length < 3) continue;
+        item = { id: id, prompt: prompt, kind: 'order', events: events };
       } else {
-        out.push({ id: id, prompt: prompt, kind: 'open' });
+        item = { id: id, prompt: prompt, kind: 'open' };
       }
+      if (q.page != null && q.page !== '') {
+        var pg = Math.floor(Number(q.page));
+        if (isFinite(pg) && pg >= 1) item.page = maxPage ? Math.min(maxPage, pg) : pg;
+      }
+      if (Array.isArray(q.evidence) && q.evidence.length) {
+        var evList = [];
+        for (var vi = 0; vi < q.evidence.length && evList.length < 8; vi++) {
+          var idx = Math.floor(Number(q.evidence[vi]));
+          if (!isFinite(idx) || idx < 0) continue;
+          if (maxSent && idx >= maxSent) continue;
+          if (evList.indexOf(idx) < 0) evList.push(idx);
+        }
+        evList.sort(function (a, b) { return a - b; });
+        if (evList.length) item.evidence = evList;
+      }
+      var sk = cleanSkill(q.skill);
+      if (sk) item.skill = sk;
+      var src = cleanQuestionSource(q.source);
+      if (src) item.source = src;
+      if (typeof q.audio === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(q.audio.trim())) item.audio = q.audio.trim();
+      out.push(item);
     }
     return out;
   }
@@ -801,7 +892,10 @@
     var posStyle = cleanPosStyle(o.posStyle);
     var posPalette = cleanPosPalette(o.posPalette);
     var defaultTools = cleanDefaultTools(o.defaultTools);
-    var questions = cleanQuestions(o.questions);
+    var helpPlan = cleanReadAlongHelpPlan(o.helpPlan);
+    var phase = clipKey(o.phase).slice(0, 60);
+    var questionsRaw = o.questions;
+    var questionClipsIn = o.questionClips && typeof o.questionClips === 'object' ? o.questionClips : {};
     var posLookup = isEn && typeof o.posLookup === 'function' ? o.posLookup : null;
     var posFn = !isEn ? null : (typeof o.partsOfSpeech === 'function' ? o.partsOfSpeech : (o.partsOfSpeech === true ? function (s) { return posText(s, posLookup, { extended: posExtended }); } : null));
     var dictFn = isEn && typeof o.dictionary === 'function' ? o.dictionary : (isEs && (typeof o.dictionary === 'function' ? o.dictionary : (o.dictionary === true || o.esGloss === true ? esGlossFor : null)));
@@ -849,6 +943,23 @@
     };
     var title = text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Read along';
     var pages = pagesOf(sentences, { pageMode: pageMode });
+    var questions = cleanQuestions(questionsRaw, { maxPage: pages.length, maxSentences: sentences.length });
+    var questionsByPage = pages.map(function () { return []; });
+    questions.forEach(function (q) {
+      var qCopy = Object.assign({}, q);
+      var qAudioRaw = Object.prototype.hasOwnProperty.call(questionClipsIn, q.id) ? questionClipsIn[q.id]
+        : (Object.prototype.hasOwnProperty.call(questionClipsIn, q.prompt) ? questionClipsIn[q.prompt] : null);
+      if (qAudioRaw) {
+        var qUri = typeof qAudioRaw === 'string' ? qAudioRaw : (qAudioRaw && typeof qAudioRaw.uri === 'string' ? qAudioRaw.uri : '');
+        var qSrc = qAudioRaw && typeof qAudioRaw === 'object' ? qAudioRaw.source : 'computer';
+        if (qUri) {
+          var gotQ = supportClipFor('q:' + q.prompt, qUri, qSrc);
+          if (gotQ.id) qCopy.audio = gotQ.id;
+        }
+      }
+      var targetPageIdx = (qCopy.page >= 1 && qCopy.page <= pages.length) ? (qCopy.page - 1) : (pages.length - 1);
+      questionsByPage[targetPageIdx].push(qCopy);
+    });
     var pageOffsets = [];
     var cursorLine = 0;
     pages.forEach(function (pg) { pageOffsets.push(cursorLine); cursorLine += pg.length; });
@@ -926,7 +1037,8 @@
         if (posStyle !== 'underline') raw.posStyle = posStyle;
         if (posScheme === 'custom' && posPalette) raw.posPalette = posPalette;
       }
-      if (i === pages.length - 1 && questions.length) raw.questions = questions;
+      if (pageOffsets[i] > 0) raw.lineOffset = pageOffsets[i];
+      if (questionsByPage[i] && questionsByPage[i].length) raw.questions = questionsByPage[i];
       var pageGloss = (dictFn || picFn) ? glossaryFor(page, dictFn, picFn, addImage, dictSeen, sylOpts) : null;
       var pageSups = normalizedSupportsByPage[i];
       if (pageSups && pageSups.length) {
@@ -970,6 +1082,7 @@
       if (raw.posStyle && !finalItem.posStyle) finalItem.posStyle = raw.posStyle;
       if (raw.posPalette && !finalItem.posPalette) finalItem.posPalette = raw.posPalette;
       if (raw.questions && !finalItem.questions) finalItem.questions = raw.questions;
+      if (raw.lineOffset > 0 && !finalItem.lineOffset) finalItem.lineOffset = raw.lineOffset;
       if (posExtended && Array.isArray(finalItem.lines) && Array.isArray(raw.lines)) {
         for (var li = 0; li < finalItem.lines.length; li++) {
           var rawPos = raw.lines[li] && raw.lines[li].pos;
@@ -985,8 +1098,10 @@
     if (studentMic) lesson.studentMic = true;
     if (deviceVoice) lesson.deviceVoice = true;
     if (defaultTools) lesson.defaultTools = defaultTools;
+    if (helpPlan) lesson.helpPlan = helpPlan;
+    if (phase) lesson.phase = phase;
     lesson.activityTitles[ACTIVITY] = adapter.title;
-    lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks, Object.keys(audio).map(function (id) { return audio[id].length; }), Object.keys(images).map(function (id) { return images[id].length; }), studentMic ? 1 : 0, deviceVoice ? 1 : 0, simpleBar ? 1 : 0, lang, defaultTools || null, posScheme, posStyle, posPalette || null, posExtended ? 1 : 0, questions.length ? questions : null]));
+    lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks, Object.keys(audio).map(function (id) { return audio[id].length; }), Object.keys(images).map(function (id) { return images[id].length; }), studentMic ? 1 : 0, deviceVoice ? 1 : 0, simpleBar ? 1 : 0, lang, defaultTools || null, posScheme, posStyle, posPalette || null, posExtended ? 1 : 0, questions.length ? questions : null, helpPlan || null, phase || '']));
     var dictCount = Object.keys(dictSeen).length;
     var picCount = Object.keys(images).length;
     return { lesson: lesson, sentences: sentences.length, pages: pages.length, pageMode: pageMode, lang: lang, recorded: recorded, missing: sentences.length - recorded,
@@ -1092,7 +1207,13 @@
     if (introNoVoice) htmlLabels.intro_no_voice = introNoVoice;
     if (lang !== 'en') htmlLabels.lang = lang;
     if (isRtlLang(lang)) htmlLabels.dir = 'rtl';
-    var html = loader.buildHtml(lesson, { core: NO_ANSWERS, labels: htmlLabels, attributions: credits });
+    var buildOpts = { core: NO_ANSWERS, labels: htmlLabels, attributions: credits };
+    if (o.stationMode === true) buildOpts.stationMode = true;
+    if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
+    if (o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
+    var sb = o.stationBilingual || (typeof globalThis !== 'undefined' && globalThis.AlloPacketStationBilingual) || null;
+    if (sb && (buildOpts.stationMode || buildOpts.homeLanguages || buildOpts.bilingualGlossary)) buildOpts.stationBilingual = sb;
+    var html = loader.buildHtml(lesson, buildOpts);
     var readAlongMeta = { builder: VERSION, sentences: made.sentences, pages: made.pages, recordings: recTotal, withoutRecording: made.missing, sentencesWithSyllables: made.syllables ? made.syllables.sentences : 0 };
     if (made.pageMode && made.pageMode !== 'auto') readAlongMeta.pageMode = made.pageMode;
     if (lang !== 'en') readAlongMeta.lang = lang;
@@ -1155,14 +1276,31 @@
     var savedPosStyle = cleanPosStyle(raMeta.posStyle);
     var savedPosPalette = null;
     var savedQuestions = [];
+    var questionClips = {};
     items.forEach(function (item, itemIdx) {
       var pageBaseLine = sentences.length;
       if (item && item.posScheme && savedPosScheme === 'default') savedPosScheme = cleanPosScheme(item.posScheme);
       if (item && item.posStyle && savedPosStyle === 'underline') savedPosStyle = cleanPosStyle(item.posStyle);
       if (item && item.posPalette && !savedPosPalette) savedPosPalette = cleanPosPalette(item.posPalette);
       if (item && Array.isArray(item.questions) && item.questions.length) {
+        var audioByPrompt = Object.create(null);
+        item.questions.forEach(function (qRaw) {
+          if (qRaw && typeof qRaw.audio === 'string' && qRaw.prompt) audioByPrompt[clipKey(qRaw.prompt).slice(0, 240)] = qRaw.audio;
+        });
         var cleanedQ = cleanQuestions(item.questions);
-        if (cleanedQ.length) savedQuestions = cleanedQ;
+        cleanedQ.forEach(function (qItem) {
+          if (savedQuestions.length >= MAX_QUESTIONS) return;
+          if (!qItem.page && itemIdx < items.length - 1) qItem.page = itemIdx + 1;
+          var qCid = audioByPrompt[qItem.prompt] || '';
+          if (qCid && Object.prototype.hasOwnProperty.call(audio, qCid)) {
+            var qUri = audio[qCid];
+            if (typeof qUri === 'string' && qUri.length <= MAX_CLIP_CHARS && CLIP.test(qUri)) {
+              var qSrc = supTeacherClipIds ? (supTeacherClipIds.indexOf(qCid) >= 0 ? 'teacher' : 'computer') : (teacherOnly ? 'teacher' : 'computer');
+              questionClips[qItem.prompt] = { uri: qUri, source: qSrc };
+            }
+          }
+          savedQuestions.push(qItem);
+        });
       }
       if (item && item.glossary && typeof item.glossary === 'object') {
         Object.keys(item.glossary).forEach(function (gk) {
@@ -1266,12 +1404,20 @@
       posPalette: savedPosPalette,
       posExtended: Boolean(raMeta.posExtended || hasExtendedPos),
       defaultTools: cleanDefaultTools(lesson.defaultTools),
+      helpPlan: cleanReadAlongHelpPlan(lesson.helpPlan),
+      phase: typeof lesson.phase === 'string' ? clipKey(lesson.phase).slice(0, 60) : '',
       questions: savedQuestions,
       dictionary: Boolean(raMeta.dictionaryWords || hasDefEntries),
       pictures: Boolean(raMeta.pictureWords || (lesson.images && Object.keys(lesson.images).length)),
       studentMic: Boolean(lesson.studentMic === true || raMeta.studentMic === true),
       deviceVoice: Boolean(lesson.deviceVoice === true || raMeta.deviceVoice === true),
       simpleBar: Boolean(raMeta.simpleBar === true || items.some(function (it) { return it && it.simpleBar === true; })),
+      stationMode: Boolean(lesson.stationMode === true || manifest.stationMode === true),
+      homeLanguages: (function () {
+        var b = lesson.bilingual;
+        var list = b && typeof b === 'object' ? (Array.isArray(b.languages) ? b.languages : (Array.isArray(b.langs) ? b.langs : (Array.isArray(b.codes) ? b.codes : (b.packs && typeof b.packs === 'object' ? Object.keys(b.packs) : [])))) : (Array.isArray(lesson.homeLanguages) ? lesson.homeLanguages : []);
+        return list.filter(function (c) { return typeof c === 'string' && /^[a-z]{2,8}$/i.test(c); }).map(function (c) { return c.toLowerCase(); });
+      })(),
       voice: voice,
       learner: codeName(manifest.learner || ''),
       clips: clips,
@@ -1279,6 +1425,7 @@
       timings: timings,
       customSupports: customSupports,
       glossaryAudio: glossaryAudio,
+      questionClips: questionClips,
       recordings: Object.keys(clips).length,
     };
   }
@@ -1312,9 +1459,10 @@
     });
   }
 
-  var api = { VERSION: VERSION, ACTIVITY: ACTIVITY, MAX_CHARS: MAX_CHARS, MAX_SENTENCES: MAX_SENTENCES, MAX_SENTENCE_CHARS: MAX_SENTENCE_CHARS, PAGE_SENTENCES: PAGE_SENTENCES, PAGE_CHARS: PAGE_CHARS, MAX_CLIP_CHARS: MAX_CLIP_CHARS,
+  var api = { VERSION: VERSION, ACTIVITY: ACTIVITY, MAX_CHARS: MAX_CHARS, MAX_SENTENCES: MAX_SENTENCES, MAX_SENTENCE_CHARS: MAX_SENTENCE_CHARS, PAGE_SENTENCES: PAGE_SENTENCES, PAGE_CHARS: PAGE_CHARS, MAX_CLIP_CHARS: MAX_CLIP_CHARS, MAX_QUESTIONS: MAX_QUESTIONS,
+    QUESTION_SKILLS: QUESTION_SKILLS, QUESTION_STARTERS: QUESTION_STARTERS,
     SPANISH_GLOSSES: SPANISH_GLOSSES, esGlossFor: esGlossFor,
-    cleanPageMode: cleanPageMode, cleanLang: cleanLang, isRtlLang: isRtlLang, cleanPosScheme: cleanPosScheme, cleanPosStyle: cleanPosStyle, cleanPosPalette: cleanPosPalette, cleanDefaultTools: cleanDefaultTools, cleanQuestions: cleanQuestions,
+    cleanPageMode: cleanPageMode, cleanLang: cleanLang, isRtlLang: isRtlLang, cleanPosScheme: cleanPosScheme, cleanPosStyle: cleanPosStyle, cleanPosPalette: cleanPosPalette, cleanDefaultTools: cleanDefaultTools, cleanQuestions: cleanQuestions, cleanSkill: cleanSkill, cleanReadAlongHelpPlan: cleanReadAlongHelpPlan,
     splitPassage: splitPassage, sentenceCount: sentenceCount, syllabifySpanish: syllabifySpanish, syllabifyLine: syllabifyLine, syllableText: syllableText, posText: posText, computeWordTimings: computeWordTimings, glossaryFor: glossaryFor, pagesOf: pagesOf, clipKey: clipKey, supportSpeechText: supportSpeechText, lessonFromReadAlong: lessonFromReadAlong, buildReadAlongPacket: buildReadAlongPacket, readBack: readBack, codeName: codeName, withCodeName: withCodeName };
   root.AlloPacketReadAlong = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -8737,9 +8737,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       // Breadcrumb back-button helper
       function backBtn(targetView, targetSub, label) {
-        return h('button', {
+        return h('button', { type: 'button',
           onClick: function() { upd({ view: targetView, sub: targetSub }); },
-          className: 'transition-colors inline-flex items-center gap-1 text-xs font-bold text-indigo-300 hover:text-indigo-200 mb-3',
+          className: 'transition-colors motion-reduce:transition-none inline-flex items-center gap-1 text-xs font-bold text-indigo-300 hover:text-indigo-200 mb-3',
           'aria-label': 'Back to ' + (label || 'previous')
         }, '← ' + (label || 'Back'));
       }
@@ -8892,10 +8892,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('h2', { className: 'text-2xl font-black text-cyan-200 mb-4' }, __alloT('stem.assessmentliteracy.cognitive_assessment_literacy_2', '\uD83E\uDDE0 Cognitive Assessment Literacy')),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
             subs.map(function(x) {
-              return h('button', {
+              return h('button', { type: 'button',
                 key: x.id,
                 onClick: function() { upd({ sub: x.id }); },
-                className: 'transition-colors text-left p-4 rounded-xl bg-slate-800/60 border border-cyan-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-cyan-400 focus:outline-none'
+                className: 'transition-colors motion-reduce:transition-none text-left p-4 rounded-xl bg-slate-800/60 border border-cyan-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-cyan-400 focus:outline-none'
               },
                 h('div', { className: 'text-2xl mb-1' }, x.icon),
                 h('div', { className: 'text-sm font-bold text-cyan-200 mb-1' }, x.label),
@@ -9021,7 +9021,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-2' },
             CHC_BROAD.map(function(b) {
               var sel = battery.indexOf(b.code) >= 0;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: b.code,
                 onClick: function() { toggle(b.code); },
                 'aria-pressed': sel,
@@ -9033,10 +9033,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           h('div', { className: 'flex items-center gap-3 pt-2' },
-            callGemini && h('button', {
+            callGemini && h('button', { type: 'button',
               onClick: runCritique,
               disabled: loading || battery.length < 2,
-              className: 'px-5 py-2 rounded-xl font-bold text-sm ' + (loading || battery.length < 2 ? 'bg-slate-700 text-slate-300' : 'transition-colors bg-cyan-700 text-white hover:bg-cyan-800')
+              className: 'px-5 py-2 rounded-xl font-bold text-sm ' + (loading || battery.length < 2 ? 'bg-slate-700 text-slate-300' : 'transition-colors motion-reduce:transition-none bg-cyan-700 text-white hover:bg-cyan-800')
             }, loading ? 'Thinking…' : '\u2728 Critique my battery'),
             h('span', { className: 'text-xs text-slate-300' }, battery.length + ' / ' + CHC_BROAD.length + ' broad abilities selected')
           ),
@@ -9044,7 +9044,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h3', { className: 'text-sm font-black text-cyan-300 mb-2' }, __alloT('stem.assessmentliteracy.critique', 'Critique')),
             h('pre', { className: 'text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed' }, critique),
             h('div', { className: 'mt-3 no-print' },
-              h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-cyan-500/40 text-white text-xs font-bold hover:bg-slate-700' }, __alloT('stem.assessmentliteracy.print_battery_critique_save_as_pdf', '\uD83D\uDDA8 Print battery + critique / Save as PDF'))
+              h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-cyan-500/40 text-white text-xs font-bold hover:bg-slate-700' }, __alloT('stem.assessmentliteracy.print_battery_critique_save_as_pdf', '\uD83D\uDDA8 Print battery + critique / Save as PDF'))
             )
           )
         );
@@ -9365,9 +9365,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               )
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: nextRound,
-              className: 'transition-colors w-full py-3 rounded-xl bg-cyan-700 text-white font-bold text-sm hover:bg-cyan-800 focus:outline-none focus:ring-2 ring-cyan-300'
+              className: 'transition-colors motion-reduce:transition-none w-full py-3 rounded-xl bg-cyan-700 text-white font-bold text-sm hover:bg-cyan-800 focus:outline-none focus:ring-2 ring-cyan-300'
             }, __alloT('stem.assessmentliteracy.start_vignette_1_of_12', '\uD83D\uDD75\uFE0F Start \u2014 vignette 1 of 12'))
           );
         }
@@ -9405,7 +9405,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               } else {
                 bg = iss.color + '12'; border = iss.color + '60'; color = '#e2e8f0';
               }
-              return h('button', {
+              return h('button', { type: 'button',
                 key: ii, role: 'radio',
                 'aria-checked': picked ? 'true' : 'false',
                 disabled: biasAnswered,
@@ -9443,14 +9443,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     biasScore >= 7 ? ' \u2014 solid baseline. Re-read the vignettes you missed; bias categories overlap, so naming the *primary* one takes practice.' :
                     ' \u2014 these distinctions are subtle. Re-read each vignette + coaching block, then retake. Pattern recognition for validity issues comes from many examples.'
                   ),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { upd({ alBiasIdx: -1, alBiasShown: [], alBiasScore: 0, alBiasRounds: 0, alBiasStreak: 0 }); },
-                    className: 'transition-colors mt-2 px-4 py-1.5 rounded-lg bg-cyan-700 text-white font-bold text-xs hover:bg-cyan-800'
+                    className: 'transition-colors motion-reduce:transition-none mt-2 px-4 py-1.5 rounded-lg bg-cyan-700 text-white font-bold text-xs hover:bg-cyan-800'
                   }, __alloT('stem.assessmentliteracy.restart', '\uD83D\uDD04 Restart'))
                 )
-              : h('button', {
+              : h('button', { type: 'button',
                   onClick: nextRound,
-                  className: 'transition-colors mt-1 px-4 py-2 rounded-lg bg-cyan-700 text-white font-bold text-sm hover:bg-cyan-800 focus:outline-none focus:ring-2 ring-cyan-300'
+                  className: 'transition-colors motion-reduce:transition-none mt-1 px-4 py-2 rounded-lg bg-cyan-700 text-white font-bold text-sm hover:bg-cyan-800 focus:outline-none focus:ring-2 ring-cyan-300'
                 }, __alloT('stem.assessmentliteracy.next_vignette', '\u27A1\uFE0F Next vignette'))
           )
         );
@@ -9515,7 +9515,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               CHC_BROAD.filter(function(b) { return SAMPLE_ITEMS[b.code]; }).map(function(b) {
                 var items = SAMPLE_ITEMS[b.code];
-                return h('button', {
+                return h('button', { type: 'button',
                   key: b.code,
                   onClick: function() { upd({ sampleArea: b.code }); },
                   className: 'text-left p-4 rounded-xl bg-slate-800/60 border-2 border-cyan-500/30 hover:border-cyan-400 hover:bg-slate-700/60 focus:ring-2 focus:ring-cyan-400 focus:outline-none transition'
@@ -9536,7 +9536,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         return h('div', { className: 'max-w-3xl mx-auto p-4 md:p-6 space-y-3' },
           h('div', { className: 'flex flex-wrap gap-2 no-print' },
-            h('button', { onClick: function() { upd({ sampleArea: null }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, __alloT('stem.assessmentliteracy.all_areas', '← All areas')),
+            h('button', { type: 'button', onClick: function() { upd({ sampleArea: null }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, __alloT('stem.assessmentliteracy.all_areas', '← All areas')),
             backBtn('cognitive', null, 'Cognitive menu')
           ),
           h('h2', { className: 'text-2xl font-black text-cyan-200' }, '🧪 ' + focusedBroad.code + ' — ' + focusedBroad.name + ' Sample Items'),
@@ -9594,7 +9594,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               broadList.map(function(b) {
                 var narrows = CHC_NARROW[b.code] || [];
-                return h('button', {
+                return h('button', { type: 'button',
                   key: b.code,
                   onClick: function() { upd({ narrowBroad: b.code }); },
                   className: 'text-left p-4 rounded-xl bg-slate-800/60 border-2 border-cyan-500/30 hover:border-cyan-400 hover:bg-slate-700/60 focus:ring-2 focus:ring-cyan-400 focus:outline-none transition'
@@ -9627,7 +9627,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         return h('div', { className: 'max-w-4xl mx-auto p-4 md:p-6 space-y-3' },
           h('div', { className: 'flex flex-wrap gap-2 no-print' },
-            h('button', { onClick: function() { upd({ narrowBroad: null }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, __alloT('stem.assessmentliteracy.all_broad_abilities', '← All broad abilities')),
+            h('button', { type: 'button', onClick: function() { upd({ narrowBroad: null }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, __alloT('stem.assessmentliteracy.all_broad_abilities', '← All broad abilities')),
             backBtn('cognitive', null, 'Cognitive menu')
           ),
           h('section', { className: 'p-4 rounded-xl bg-gradient-to-br from-cyan-900/40 to-blue-900/40 border-2 border-cyan-500/40' },
@@ -9783,7 +9783,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             }),
             h('div', { className: 'no-print' },
-              h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-violet-500/40 text-white text-xs font-bold hover:bg-slate-700' }, __alloT('stem.assessmentliteracy.print_objectives_for_syllabus', '\uD83D\uDDA8 Print objectives for syllabus'))
+              h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-violet-500/40 text-white text-xs font-bold hover:bg-slate-700' }, __alloT('stem.assessmentliteracy.print_objectives_for_syllabus', '\uD83D\uDDA8 Print objectives for syllabus'))
             )
           );
         }
@@ -9843,7 +9843,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             }),
             h('div', { className: 'no-print' },
-              h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-violet-500/40 text-white text-xs font-bold hover:bg-slate-700' }, __alloT('stem.assessmentliteracy.print_rubric', '\uD83D\uDDA8 Print rubric'))
+              h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-violet-500/40 text-white text-xs font-bold hover:bg-slate-700' }, __alloT('stem.assessmentliteracy.print_rubric', '\uD83D\uDDA8 Print rubric'))
             )
           );
         }
@@ -9862,10 +9862,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('p', { className: 'text-xs text-slate-300 mb-4 leading-relaxed' }, __alloT('stem.assessmentliteracy.everything_you_need_to_adopt_this_tool', 'Everything you need to adopt this tool in a Psychology, Education, School Psychology, or Industrial/Organizational Psych course. The content is built for undergraduate and graduate teaching; pick what fits your level.')),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
             tsubs.map(function(x) {
-              return h('button', {
+              return h('button', { type: 'button',
                 key: x.id,
                 onClick: function() { upd({ sub: x.id }); },
-                className: 'transition-colors text-left p-4 rounded-xl bg-slate-800/60 border border-violet-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-violet-400 focus:outline-none'
+                className: 'transition-colors motion-reduce:transition-none text-left p-4 rounded-xl bg-slate-800/60 border border-violet-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-violet-400 focus:outline-none'
               },
                 h('div', { className: 'text-2xl mb-1' }, x.icon),
                 h('div', { className: 'text-sm font-bold text-violet-200 mb-1' }, x.label),
@@ -9928,7 +9928,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             );
           }),
           h('div', { className: 'pt-4 no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-stone-500/40 text-white text-xs font-bold hover:bg-slate-700' }, __alloT('stem.assessmentliteracy.print_glossary', '\uD83D\uDDA8 Print glossary'))
+            h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-stone-500/40 text-white text-xs font-bold hover:bg-slate-700' }, __alloT('stem.assessmentliteracy.print_glossary', '\uD83D\uDDA8 Print glossary'))
           )
         );
       }
@@ -9978,7 +9978,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         })[state];
         return h('div', { className: 'max-w-4xl mx-auto p-4 md:p-6' },
           h('header', { className: 'mb-4 flex items-center gap-3' },
-            ArrowLeft && h('button', { onClick: function() { upd({ view: null, sub: null }); }, className: 'transition-colors p-2 hover:bg-slate-100 rounded-lg' }, h(ArrowLeft, { size: 18 })),
+            ArrowLeft && h('button', { type: 'button', onClick: function() { upd({ view: null, sub: null }); }, className: 'transition-colors motion-reduce:transition-none p-2 hover:bg-slate-100 rounded-lg' }, h(ArrowLeft, { size: 18 })),
             h('h1', { className: 'text-xl font-black text-teal-200' }, __alloT('stem.assessmentliteracy.reliability_inquiry_sandbox_capstone', '🔬 Reliability Inquiry — Sandbox Capstone'))
           ),
           h('div', { style: { padding: 16, borderRadius: 12, background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
@@ -10099,18 +10099,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             h('div', { className: 'flex gap-2 mb-3' },
-              h('button', { onClick: function() {
+              h('button', { type: 'button', onClick: function() {
                 var t = new Date().toISOString().slice(11, 19);
                 setIQ({ log: iq.log.concat([{ t: t, r: iq.reliability.toFixed(2), sem: iq.sem, obs: iq.observed, stk: iq.stakes, ci: ciLow.toFixed(0) + '-' + ciHigh.toFixed(0), state: sm.label }]) });
               }, className: 'flex-1 px-3 py-2 rounded text-xs font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.log_this_configuration', '📋 Log this configuration')),
-              h('button', { onClick: function() { setIQ({ reliability: 0.85, sem: 5, observed: 100, stakes: 5 }); }, className: 'px-3 py-2 rounded text-xs', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.reset', 'Reset'))
+              h('button', { type: 'button', onClick: function() { setIQ({ reliability: 0.85, sem: 5, observed: 100, stakes: 5 }); }, className: 'px-3 py-2 rounded text-xs', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.reset', 'Reset'))
             ),
             iq.log.length > 0 && h('div', { className: 'p-2 rounded text-xs font-mono mb-3', style: { background: '#0a0a1a', maxHeight: 100, overflow: 'auto', border: '1px solid #1e293b' } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · r=' + e.r + ' SEM=' + e.sem + ' obs=' + e.obs + ' stk=' + e.stk + ' → CI ' + e.ci); })
             ),
             h('label', { htmlFor: 'al-reliability-hypothesis', className: 'block text-xs font-bold opacity-85 mb-1' }, __alloT('stem.assessmentliteracy.your_hypothesis_which_slider_should_we', 'Your hypothesis (which slider should weigh most when stakes are high?)')),
             h('textarea', { id: 'al-reliability-hypothesis', value: iq.hypothesis, onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, rows: 3, placeholder: __alloT('stem.assessmentliteracy.e_g_for_special_education_eligibility_', 'e.g., for special education eligibility we should never act on r<.90 even if the point estimate looks clear...'), className: 'w-full p-2 rounded text-xs mb-3', style: { background: '#0a0a1a', border: '1px solid ' + sm.border, color: '#e8f0f5', resize: 'vertical' } }),
-            !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-3 py-2 rounded text-xs font-bold mb-3', style: { background: '#0a0a1a', color: sm.color, border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
+            !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-3 py-2 rounded text-xs font-bold mb-3', style: { background: '#0a0a1a', color: sm.color, border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
             iq.stuckRevealed && h('div', { className: 'p-3 rounded text-xs mb-3', style: { background: '#0a0a1a', border: '1px dashed ' + sm.border, lineHeight: 1.6 } },
               h('div', { className: 'font-bold mb-2', style: { color: sm.color } }, __alloT('stem.assessmentliteracy.open_questions_no_answer_key', 'Open questions (no answer key)')),
               h('ul', { className: 'pl-5 m-0 space-y-1' },
@@ -10170,7 +10170,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 [1, 2, 3, 4, 5].map(function(v) {
                   var labels = ['Very Inaccurate', 'Moderately Inaccurate', 'Neither', 'Moderately Accurate', 'Very Accurate'];
                   var selected = cur === v;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: v,
                     role: 'radio',
                     'aria-checked': selected,
@@ -10183,9 +10183,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           })
         ),
         h('div', { className: 'flex justify-end pt-2' },
-          h('button', {
+          h('button', { type: 'button',
             onClick: submit,
-            className: 'transition-colors px-5 py-2 rounded-xl font-bold text-sm bg-purple-600 text-white hover:bg-purple-700'
+            className: 'transition-colors motion-reduce:transition-none px-5 py-2 rounded-xl font-bold text-sm bg-purple-600 text-white hover:bg-purple-700'
           }, 'Calculate profile')
         )
       );
@@ -10244,10 +10244,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'flex items-center gap-3 mb-3' },
             h('label', { className: 'text-xs font-bold text-slate-300' }, 'Noise level (±points):'),
             [5, 10, 15, 20].map(function(n) {
-              return h('button', {
+              return h('button', { type: 'button',
                 key: n,
                 onClick: function() { setNoise(n); },
-                className: 'px-3 py-1 rounded text-xs font-bold ' + (noise === n ? 'bg-rose-600 text-white' : 'transition-colors bg-slate-700 text-slate-200 hover:bg-slate-600')
+                className: 'px-3 py-1 rounded text-xs font-bold ' + (noise === n ? 'bg-rose-600 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-700 text-slate-200 hover:bg-slate-600')
               }, '±' + n);
             })
           ),
@@ -10274,9 +10274,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { upd({ sub: 'inventory', big5Answers: {}, big5Result: null }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, 'Retake inventory'),
-          h('button', { onClick: function() { upd({ sub: 'critique' }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-purple-600 text-white text-xs font-bold hover:bg-purple-700' }, 'See MBTI critique →'),
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-800 border border-purple-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print / PDF')
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'inventory', big5Answers: {}, big5Result: null }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, 'Retake inventory'),
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'critique' }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-purple-600 text-white text-xs font-bold hover:bg-purple-700' }, 'See MBTI critique →'),
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-800 border border-purple-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print / PDF')
         )
       );
     }
@@ -10493,9 +10493,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('section', { className: 'p-4 rounded-xl bg-amber-900/30 border border-amber-500/40' },
             h('p', { className: 'text-xs text-slate-200 leading-relaxed' }, 'To compare self vs. peer ratings, first take your own Big 5 inventory. Then return here, ask someone who knows you well to rate the same 30 items, and enter their ratings.')
           ),
-          h('button', {
+          h('button', { type: 'button',
             onClick: function() { upd({ sub: 'inventory' }); },
-            className: 'transition-colors px-5 py-2 rounded-xl font-bold text-sm bg-purple-600 text-white hover:bg-purple-700'
+            className: 'transition-colors motion-reduce:transition-none px-5 py-2 rounded-xl font-bold text-sm bg-purple-600 text-white hover:bg-purple-700'
           }, 'Take self-rated inventory first →')
         );
       }
@@ -10538,7 +10538,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 [1, 2, 3, 4, 5].map(function(v) {
                   var labels = ['Very Inaccurate', 'Moderately Inaccurate', 'Neither', 'Moderately Accurate', 'Very Accurate'];
                   var selected = cur === v;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: v,
                     role: 'radio',
                     'aria-checked': selected,
@@ -10551,9 +10551,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           })
         ),
         h('div', { className: 'flex justify-end pt-2' },
-          h('button', {
+          h('button', { type: 'button',
             onClick: pSubmit,
-            className: 'transition-colors px-5 py-2 rounded-xl font-bold text-sm bg-purple-600 text-white hover:bg-purple-700'
+            className: 'transition-colors motion-reduce:transition-none px-5 py-2 rounded-xl font-bold text-sm bg-purple-600 text-white hover:bg-purple-700'
           }, 'Compare peer vs. self →')
         )
       );
@@ -10629,8 +10629,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         h('div', { className: 'flex gap-2' },
-          h('button', { onClick: function() { upd({ sub: 'peer', peerAnswers: {}, peerResult: null }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, 'Add another peer rater'),
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 no-print' }, '\uD83D\uDDA8 Print / Save as PDF')
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'peer', peerAnswers: {}, peerResult: null }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, 'Add another peer rater'),
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 no-print' }, '\uD83D\uDDA8 Print / Save as PDF')
         )
       );
     }
@@ -10664,7 +10664,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var tm = traitMeta[t];
               var facets = BIG5_FACETS[t] || [];
               var myScore = s.big5Result ? s.big5Result[t] : null;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: t,
                 onClick: function() { upd({ facetTrait: t }); },
                 className: 'text-left p-4 rounded-xl border-2 hover:bg-slate-700/60 focus:ring-2 focus:ring-purple-400 focus:outline-none transition',
@@ -10698,7 +10698,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       return h('div', { className: 'max-w-4xl mx-auto p-4 md:p-6 space-y-3' },
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { upd({ facetTrait: null }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 All traits'),
+          h('button', { type: 'button', onClick: function() { upd({ facetTrait: null }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 All traits'),
           backBtn('personality', null, 'Personality menu')
         ),
         h('section', { className: 'p-5 rounded-xl border-2', style: { borderColor: tmF.color + 'aa', background: 'linear-gradient(135deg, ' + tmF.color + '22, rgba(15,23,42,0.6))' } },
@@ -10755,10 +10755,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('p', { className: 'text-xs text-slate-300 mb-4 leading-relaxed' }, 'Take a real inventory, see what the same data looks like under two frameworks, watch MBTI\'s binary system break under realistic measurement noise, and leave with a working vocabulary for evaluating the next personality test someone hands you.'),
       h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
         subs.map(function(x) {
-          return h('button', {
+          return h('button', { type: 'button',
             key: x.id,
             onClick: function() { upd({ sub: x.id }); },
-            className: 'transition-colors text-left p-4 rounded-xl bg-slate-800/60 border border-purple-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-purple-400 focus:outline-none'
+            className: 'transition-colors motion-reduce:transition-none text-left p-4 rounded-xl bg-slate-800/60 border border-purple-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-purple-400 focus:outline-none'
           },
             h('div', { className: 'text-2xl mb-1' }, x.icon),
             h('div', { className: 'text-sm font-bold text-purple-200 mb-1' }, x.label),
@@ -10768,7 +10768,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ),
       s.big5Result && h('div', { className: 'mt-4 p-3 rounded-lg bg-purple-900/30 border border-purple-500/30 text-xs text-purple-200' },
         'You have a saved Big 5 profile. ',
-        h('button', { onClick: function() { upd({ sub: 'result' }); }, className: 'underline font-bold' }, 'View it →')
+        h('button', { type: 'button', onClick: function() { upd({ sub: 'result' }); }, className: 'underline font-bold' }, 'View it →')
       )
     );
   }
@@ -10817,7 +10817,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 [1, 2, 3, 4, 5].map(function(v) {
                   var labels = ['Strongly Dislike', 'Dislike', 'Unsure', 'Like', 'Strongly Like'];
                   var selected = cur === v;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: v,
                     role: 'radio',
                     'aria-checked': selected,
@@ -10830,9 +10830,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           })
         ),
         h('div', { className: 'flex justify-end pt-2' },
-          h('button', {
+          h('button', { type: 'button',
             onClick: submit,
-            className: 'transition-colors px-5 py-2 rounded-xl font-bold text-sm bg-emerald-700 text-white hover:bg-emerald-800'
+            className: 'transition-colors motion-reduce:transition-none px-5 py-2 rounded-xl font-bold text-sm bg-emerald-700 text-white hover:bg-emerald-800'
           }, 'Get my Holland code')
         )
       );
@@ -11065,18 +11065,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             placeholder: 'Optional focus — or leave blank',
             className: 'w-full p-2 rounded bg-slate-900/60 border border-slate-600 text-xs text-slate-100 placeholder-slate-500 mb-2'
           }),
-          h('button', {
+          h('button', { type: 'button',
             onClick: explore,
             disabled: loading,
-            className: 'px-4 py-2 rounded-lg text-xs font-bold ' + (loading ? 'bg-slate-700 text-slate-300' : 'transition-colors bg-emerald-700 text-white hover:bg-emerald-800')
+            className: 'px-4 py-2 rounded-lg text-xs font-bold ' + (loading ? 'bg-slate-700 text-slate-300' : 'transition-colors motion-reduce:transition-none bg-emerald-700 text-white hover:bg-emerald-800')
           }, loading ? 'Thinking…' : '\u2728 Explore occupations'),
           result && h('pre', { className: 'text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed mt-3 p-3 rounded bg-slate-900/60' }, result)
         ),
 
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { upd({ sub: 'inventory', riasecAnswers: {}, riasecResult: null, occupationResult: '' }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, 'Retake'),
-          h('button', { onClick: function() { upd({ sub: 'critique' }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, 'Compare with clickbait →'),
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print / PDF')
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'inventory', riasecAnswers: {}, riasecResult: null, occupationResult: '' }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, 'Retake'),
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'critique' }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, 'Compare with clickbait →'),
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print / PDF')
         )
       );
     }
@@ -11171,7 +11171,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 [1, 2, 3, 4, 5, 6].map(function(v) {
                   var labels = ['Not at all like me', 'Not like me', 'A little like me', 'Somewhat like me', 'Like me', 'Very much like me'];
                   var selected = cur === v;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: v,
                     role: 'radio',
                     'aria-checked': selected,
@@ -11186,9 +11186,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           })
         ),
         h('div', { className: 'flex justify-end pt-2' },
-          h('button', {
+          h('button', { type: 'button',
             onClick: sSubmit,
-            className: 'transition-colors px-5 py-2 rounded-xl font-bold text-sm bg-emerald-700 text-white hover:bg-emerald-800'
+            className: 'transition-colors motion-reduce:transition-none px-5 py-2 rounded-xl font-bold text-sm bg-emerald-700 text-white hover:bg-emerald-800'
           }, 'See my values profile')
         )
       );
@@ -11232,9 +11232,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { upd({ sub: 'values', schwartzAnswers: {}, schwartzResult: null }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, 'Retake'),
-          s.riasecResult && h('button', { onClick: function() { upd({ sub: 'result' }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, 'Compare with my Holland code →'),
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print / PDF')
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'values', schwartzAnswers: {}, schwartzResult: null }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, 'Retake'),
+          s.riasecResult && h('button', { type: 'button', onClick: function() { upd({ sub: 'result' }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, 'Compare with my Holland code →'),
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print / PDF')
         )
       );
     }
@@ -11293,7 +11293,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('section', { className: 'p-3 rounded-xl bg-slate-800/60 border border-emerald-500/30 space-y-2' },
           h('div', { className: 'flex justify-between items-baseline' },
             h('h3', { className: 'text-xs font-black text-emerald-200 uppercase tracking-wider' }, 'Filter \u2014 ' + filtered.length + ' of ' + CAREER_REGISTRY.length + ' shown'),
-            anyFilter && h('button', { onClick: clearF, className: 'transition-colors text-xs text-emerald-400 underline hover:text-emerald-300' }, 'Clear all')
+            anyFilter && h('button', { type: 'button', onClick: clearF, className: 'transition-colors motion-reduce:transition-none text-xs text-emerald-400 underline hover:text-emerald-300' }, 'Clear all')
           ),
           h('input', {
             type: 'text', value: f.search || '',
@@ -11310,7 +11310,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var cl = CAREER_CLUSTERS[k];
                 var active = f.cluster === k;
                 var count = CAREER_REGISTRY.filter(function(c) { return c.cluster === k; }).length;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: k,
                   onClick: function() { setF({ cluster: active ? null : k }); },
                   'aria-pressed': active,
@@ -11331,7 +11331,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex flex-wrap gap-1' },
               ['R','I','A','S','E','C'].map(function(k) {
                 var active = f.riasec === k;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: k,
                   onClick: function() { setF({ riasec: active ? null : k }); },
                   'aria-pressed': active,
@@ -11347,7 +11347,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex flex-wrap gap-1' },
               Object.keys(EDUCATION_TIERS).map(function(k) {
                 var active = f.education === k;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: k,
                   onClick: function() { setF({ education: active ? null : k }); },
                   'aria-pressed': active,
@@ -11392,9 +11392,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // RIASEC quick-fit from saved profile
           s.riasecResult && h('div', { className: 'pt-1 border-t border-slate-700/60' },
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { setF({ riasec: s.riasecResult.code.charAt(0) }); },
-              className: 'transition-colors text-xs text-emerald-300 underline hover:text-emerald-200'
+              className: 'transition-colors motion-reduce:transition-none text-xs text-emerald-300 underline hover:text-emerald-200'
             }, '\u2728 Filter to my Holland code (' + s.riasecResult.code + ') \u2014 letter ' + s.riasecResult.code.charAt(0))
           ),
           // CONSTRAINT TAGS \u2014 lifestyle filters
@@ -11405,7 +11405,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var tag = CONSTRAINT_TAGS[tagKey];
                 var current = f.constraints || [];
                 var active = current.indexOf(tagKey) !== -1;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: tagKey,
                   onClick: function() {
                     var next = active ? current.filter(function(x) { return x !== tagKey; }) : current.concat([tagKey]);
@@ -11430,8 +11430,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }).join(', ')
           ),
           h('div', { className: 'flex gap-2' },
-            h('button', { onClick: function() { upd({ sub: 'compare' }); }, className: 'transition-colors px-2 py-1 rounded bg-amber-700 text-white text-xs font-bold hover:bg-amber-800' }, 'View comparison \u2192'),
-            h('button', { onClick: function() { upd({ compareIds: [] }); }, className: 'transition-colors px-2 py-1 rounded bg-slate-700 text-slate-200 text-xs hover:bg-slate-600' }, 'Clear')
+            h('button', { type: 'button', onClick: function() { upd({ sub: 'compare' }); }, className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded bg-amber-700 text-white text-xs font-bold hover:bg-amber-800' }, 'View comparison \u2192'),
+            h('button', { type: 'button', onClick: function() { upd({ compareIds: [] }); }, className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded bg-slate-700 text-slate-200 text-xs hover:bg-slate-600' }, 'Clear')
           )
         ),
 
@@ -11450,7 +11450,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 style: { borderColor: inCompare ? '#f59e0b' : cl.color + '44' }
               },
                 h('div', { className: 'flex justify-between items-start gap-2 mb-1' },
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { upd({ sub: 'detail', careerId: c.id }); window.scrollTo && window.scrollTo(0, 0); },
                     className: 'text-left flex-1 focus:ring-2 focus:ring-emerald-400 focus:outline-none rounded'
                   },
@@ -11466,7 +11466,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('span', null, '\uD83C\uDF93 ' + ed.label.split(' ').slice(0, 2).join(' '))
                     )
                   ),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() {
                       var picks = (s.compareIds || []).slice();
                       if (inCompare) {
@@ -11515,9 +11515,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       return h('div', { className: 'max-w-3xl mx-auto p-4 md:p-6 space-y-4' },
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { upd({ sub: 'explorer' }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 Explorer'),
-          h('button', { onClick: function() { upd({ sub: null }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 Career menu'),
-          h('button', { onClick: function() { upd({ sub: 'network', networkRootId: detailCareer.id }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, '\uD83D\uDD78 See in network')
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'explorer' }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 Explorer'),
+          h('button', { type: 'button', onClick: function() { upd({ sub: null }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 Career menu'),
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'network', networkRootId: detailCareer.id }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, '\uD83D\uDD78 See in network')
         ),
 
         // HERO
@@ -11592,7 +11592,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('h3', { className: 'text-sm font-black text-emerald-200 mb-2' }, '\uD83D\uDEE0 Core skills (click to see related careers)'),
           h('div', { className: 'flex flex-wrap gap-1' },
             detailCareer.skills.map(function(sk, i) {
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { upd({ sub: 'skills', skillFilter: sk }); },
                 className: 'px-2 py-1 rounded-full text-xs bg-emerald-900/40 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-800/60 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition',
@@ -11632,7 +11632,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         CAREER_ACCOMMODATIONS[detailCareer.id] && h('section', { className: 'p-4 rounded-xl bg-slate-800/60 border-2 border-cyan-500/40' },
           h('div', { className: 'flex justify-between items-baseline mb-2' },
             h('h3', { className: 'text-sm font-black text-cyan-200' }, '\u267F Accommodation considerations by disability domain'),
-            h('button', { onClick: function() { upd({ sub: 'accessibility' }); }, className: 'transition-colors text-xs text-cyan-300 underline hover:text-cyan-200' }, 'Browse domains \u2192')
+            h('button', { type: 'button', onClick: function() { upd({ sub: 'accessibility' }); }, className: 'transition-colors motion-reduce:transition-none text-xs text-cyan-300 underline hover:text-cyan-200' }, 'Browse domains \u2192')
           ),
           h('p', { className: 'text-xs text-slate-400 mb-3 italic' }, 'Specific to ' + detailCareer.title + ' \u2014 what accommodations are commonly used, where genuine barriers exist, and which sub-specialties suit different disability profiles. Honest, not aspirational.'),
           h('div', { className: 'space-y-2' },
@@ -11659,7 +11659,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             relatedCareers.map(function(r) {
               var rcl = CAREER_CLUSTERS[r.cluster] || { color: '#666', icon: '?' };
               var rgc = (r.growth || 0) >= 7 ? '#10b981' : (r.growth || 0) >= 0 ? '#94a3b8' : '#ef4444';
-              return h('button', {
+              return h('button', { type: 'button',
                 key: r.id,
                 onClick: function() { upd({ careerId: r.id }); window.scrollTo && window.scrollTo(0, 0); },
                 className: 'text-left p-2 rounded-lg bg-slate-900/60 border border-slate-600 hover:border-emerald-400 hover:bg-slate-800/80 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition'
@@ -11683,7 +11683,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         // ACTIONS
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', {
+          h('button', { type: 'button',
             onClick: function() {
               var picks = (s.compareIds || []).slice();
               if (dInCompare) {
@@ -11696,10 +11696,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
               upd({ compareIds: picks });
             },
-            className: 'flex-1 py-2 rounded-lg text-xs font-bold ' + (dInCompare ? 'transition-colors bg-amber-700 text-white hover:bg-amber-800' : 'transition-colors bg-slate-700 text-white hover:bg-slate-600')
+            className: 'flex-1 py-2 rounded-lg text-xs font-bold ' + (dInCompare ? 'transition-colors motion-reduce:transition-none bg-amber-700 text-white hover:bg-amber-800' : 'transition-colors motion-reduce:transition-none bg-slate-700 text-white hover:bg-slate-600')
           }, dInCompare ? '\u2713 In compare' : '\u2696 Add to compare'),
-          (s.compareIds && s.compareIds.length > 1) && h('button', { onClick: function() { upd({ sub: 'compare' }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-amber-700 text-white text-xs font-bold hover:bg-amber-800' }, 'View comparison (' + s.compareIds.length + ') \u2192'),
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print profile')
+          (s.compareIds && s.compareIds.length > 1) && h('button', { type: 'button', onClick: function() { upd({ sub: 'compare' }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-amber-700 text-white text-xs font-bold hover:bg-amber-800' }, 'View comparison (' + s.compareIds.length + ') \u2192'),
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-800 border border-emerald-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print profile')
         )
       );
     }
@@ -11767,8 +11767,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       return h('div', { className: 'max-w-5xl mx-auto p-4 md:p-6 space-y-3' },
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
           backBtn('career', null, 'Career menu'),
-          h('button', { onClick: function() { upd({ sub: 'explorer' }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 Explorer'),
-          h('button', { onClick: function() { upd({ sub: 'detail', careerId: root.id }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, '\uD83D\uDC41 See root detail')
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'explorer' }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 Explorer'),
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'detail', careerId: root.id }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, '\uD83D\uDC41 See root detail')
         ),
         h('h2', { className: 'text-2xl font-black text-emerald-200' }, '\uD83D\uDD78 Career Network'),
         h('p', { className: 'text-xs text-slate-300 leading-relaxed' },
@@ -11917,16 +11917,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'space-y-2' },
             h('div', null,
               h('div', { className: 'text-xs font-black text-emerald-300 mb-1' }, '\u2B50 Root'),
-              h('button', { onClick: function() { upd({ sub: 'detail', careerId: root.id }); }, className: 'transition-colors text-xs text-slate-100 underline hover:text-emerald-200' }, root.title)
+              h('button', { type: 'button', onClick: function() { upd({ sub: 'detail', careerId: root.id }); }, className: 'transition-colors motion-reduce:transition-none text-xs text-slate-100 underline hover:text-emerald-200' }, root.title)
             ),
             neighbors.length > 0 && h('div', null,
               h('div', { className: 'text-xs font-black text-emerald-300 mb-1' }, '\uD83D\uDD17 Direct neighbors (' + neighbors.length + ')'),
               h('div', { className: 'flex flex-wrap gap-1' },
                 neighbors.map(function(n) {
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: n.id,
                     onClick: function() { upd({ networkRootId: n.id }); },
-                    className: 'transition-colors px-2 py-0.5 rounded text-xs bg-emerald-900/40 border border-emerald-500/30 text-emerald-200 hover:bg-emerald-800/50'
+                    className: 'transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-xs bg-emerald-900/40 border border-emerald-500/30 text-emerald-200 hover:bg-emerald-800/50'
                   }, n.title);
                 })
               )
@@ -11935,10 +11935,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'text-xs font-black text-slate-400 mb-1' }, '\u25EF 2-hop neighbors (' + twoHops.length + ')'),
               h('div', { className: 'flex flex-wrap gap-1' },
                 twoHops.map(function(n) {
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: n.id,
                     onClick: function() { upd({ networkRootId: n.id }); },
-                    className: 'transition-colors px-2 py-0.5 rounded text-xs bg-slate-700/60 border border-slate-600 text-slate-200 hover:bg-slate-600'
+                    className: 'transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-xs bg-slate-700/60 border border-slate-600 text-slate-200 hover:bg-slate-600'
                   }, n.title);
                 })
               )
@@ -11963,7 +11963,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('h2', { className: 'text-2xl font-black text-emerald-200' }, '\u2696\uFE0F Side-by-Side Comparison'),
           h('div', { className: 'p-6 rounded-lg bg-slate-800/60 border border-emerald-500/30 text-sm text-slate-200 leading-relaxed' },
             h('p', { className: 'mb-3' }, 'No careers selected yet. Use the ', h('strong', { className: 'text-emerald-300' }, '\u2696 Add to compare'), ' button on any career card or detail page to build a comparison set (up to 3 at a time).'),
-            h('button', { onClick: function() { upd({ sub: 'explorer' }); }, className: 'transition-colors px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, '\uD83D\uDDFA Open Career Explorer \u2192')
+            h('button', { type: 'button', onClick: function() { upd({ sub: 'explorer' }); }, className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800' }, '\uD83D\uDDFA Open Career Explorer \u2192')
           )
         );
       }
@@ -11994,8 +11994,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       return h('div', { className: 'max-w-5xl mx-auto p-4 md:p-6 space-y-3' },
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
           backBtn('career', null, 'Career menu'),
-          h('button', { onClick: function() { upd({ sub: 'explorer' }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 Explorer'),
-          h('button', { onClick: function() { upd({ compareIds: [] }); addToast({ message: 'Comparison cleared.', type: 'info' }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\uD83D\uDDD1 Clear all')
+          h('button', { type: 'button', onClick: function() { upd({ sub: 'explorer' }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 Explorer'),
+          h('button', { type: 'button', onClick: function() { upd({ compareIds: [] }); addToast({ message: 'Comparison cleared.', type: 'info' }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\uD83D\uDDD1 Clear all')
         ),
         h('h2', { className: 'text-2xl font-black text-emerald-200' }, '\u2696\uFE0F Side-by-Side Comparison'),
         h('p', { className: 'text-xs text-slate-300' }, 'Comparing ' + compareCareers.length + ' career' + (compareCareers.length === 1 ? '' : 's') + '. Add up to 3 at a time. Use the explorer to add more.'),
@@ -12012,10 +12012,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var cl = CAREER_CLUSTERS[c.cluster] || { color: '#666' };
                   return h('th', { key: c.id, className: 'p-3 text-left', scope: 'col', style: { borderLeft: '2px solid ' + cl.color + '88' } },
                     h('div', { className: 'flex items-baseline gap-2 mb-1' },
-                      h('button', { onClick: function() { upd({ sub: 'detail', careerId: c.id }); }, className: 'transition-colors text-sm font-black text-emerald-200 underline hover:text-emerald-100' }, c.title),
-                      h('button', {
+                      h('button', { type: 'button', onClick: function() { upd({ sub: 'detail', careerId: c.id }); }, className: 'transition-colors motion-reduce:transition-none text-sm font-black text-emerald-200 underline hover:text-emerald-100' }, c.title),
+                      h('button', { type: 'button',
                         onClick: function() { upd({ compareIds: compareIds.filter(function(x) { return x !== c.id; }) }); },
-                        className: 'transition-colors text-xs text-rose-400 hover:text-rose-300',
+                        className: 'transition-colors motion-reduce:transition-none text-xs text-rose-400 hover:text-rose-300',
                         title: __alloT('stem.assessmentliteracy.remove_from_comparison','Remove from comparison')
                       }, '\u2715')
                     )
@@ -12101,7 +12101,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('p', { className: 'text-xs text-slate-300 mb-2' }, 'These are the transferable skills. If you build them in one of these careers, they carry to the others.'),
           h('div', { className: 'flex flex-wrap gap-1' },
             sharedSkills.map(function(sk, i) {
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { upd({ sub: 'skills', skillFilter: sk }); },
                 className: 'px-2 py-1 rounded-full text-xs bg-emerald-700 text-white font-bold hover:bg-emerald-800 transition'
@@ -12148,7 +12148,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors px-4 py-2 rounded-lg bg-slate-800 border border-emerald-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print comparison')
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg bg-slate-800 border border-emerald-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print comparison')
         )
       );
     }
@@ -12219,7 +12219,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: 24 }, 'aria-hidden': 'true' }, '\uD83C\uDFAF'),
                 h('div', null,
                   h('div', { className: 'text-xs uppercase tracking-wider text-slate-300' }, 'Destination'),
-                  h('button', { onClick: function() { upd({ sub: 'detail', careerId: dest.id }); }, className: 'transition-colors text-2xl font-black text-emerald-100 underline hover:text-emerald-200' }, dest.title)
+                  h('button', { type: 'button', onClick: function() { upd({ sub: 'detail', careerId: dest.id }); }, className: 'transition-colors motion-reduce:transition-none text-2xl font-black text-emerald-100 underline hover:text-emerald-200' }, dest.title)
                 )
               ),
               h('div', { className: 'grid grid-cols-2 md:grid-cols-3 gap-2 text-xs text-slate-200' },
@@ -12238,7 +12238,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 lower.map(function(r) {
                   var rcl = CAREER_CLUSTERS[r.cluster] || { color: '#666' };
                   var red = EDUCATION_TIERS[r.education] || { label: r.education };
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: r.id,
                     onClick: function() { upd({ sub: 'detail', careerId: r.id }); },
                     className: 'w-full text-left p-2 rounded bg-slate-900/60 border border-slate-600 hover:bg-slate-800/80 hover:border-emerald-500/50 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition'
@@ -12262,7 +12262,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'space-y-1' },
                 sideways.map(function(r) {
                   var rcl = CAREER_CLUSTERS[r.cluster] || { color: '#666' };
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: r.id,
                     onClick: function() { upd({ sub: 'detail', careerId: r.id }); },
                     className: 'w-full text-left p-2 rounded bg-slate-900/60 border border-slate-600 hover:bg-slate-800/80 hover:border-emerald-500/50 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition'
@@ -12287,7 +12287,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 higher.map(function(r) {
                   var rcl = CAREER_CLUSTERS[r.cluster] || { color: '#666' };
                   var red = EDUCATION_TIERS[r.education] || { label: r.education };
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: r.id,
                     onClick: function() { upd({ sub: 'detail', careerId: r.id }); },
                     className: 'w-full text-left p-2 rounded bg-slate-900/60 border border-slate-600 hover:bg-slate-800/80 hover:border-emerald-500/50 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition'
@@ -12362,7 +12362,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           filterText && h('div', { className: 'text-xs text-slate-400 mt-1' },
             matchingSkills.length + ' skill' + (matchingSkills.length === 1 ? '' : 's') + ' match "' + filterText + '"',
             ' \u00B7 ',
-            h('button', { onClick: function() { upd({ skillFilter: '' }); }, className: 'transition-colors text-emerald-400 underline hover:text-emerald-300' }, 'Clear')
+            h('button', { type: 'button', onClick: function() { upd({ skillFilter: '' }); }, className: 'transition-colors motion-reduce:transition-none text-emerald-400 underline hover:text-emerald-300' }, 'Clear')
           )
         ),
 
@@ -12376,7 +12376,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
             selectedSkill.careers.sort(function(a, b) { return (b.pay || 0) - (a.pay || 0); }).map(function(c) {
               var cl = CAREER_CLUSTERS[c.cluster] || { color: '#666', icon: '?' };
-              return h('button', {
+              return h('button', { type: 'button',
                 key: c.id,
                 onClick: function() { upd({ sub: 'detail', careerId: c.id }); },
                 className: 'text-left p-2 rounded-lg bg-slate-900/60 border border-slate-600 hover:border-emerald-400 hover:bg-slate-800/80 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition'
@@ -12407,7 +12407,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var entry = skillIndex[k];
               var size = entry.careers.length;
               var weight = size >= 10 ? 'lg' : size >= 6 ? 'md' : 'sm';
-              return h('button', {
+              return h('button', { type: 'button',
                 key: k,
                 onClick: function() { upd({ skillFilter: entry.name }); },
                 className: 'rounded-full font-bold transition bg-emerald-900/40 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-800/60',
@@ -12429,7 +12429,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'space-y-1 max-h-96 overflow-y-auto pr-2' },
             matchingSkills.slice(0, 200).map(function(k) {
               var entry = skillIndex[k];
-              return h('button', {
+              return h('button', { type: 'button',
                 key: k,
                 onClick: function() { upd({ skillFilter: entry.name }); },
                 className: 'w-full text-left p-2 rounded bg-slate-900/40 border border-slate-700 hover:border-emerald-500/50 hover:bg-slate-800/60 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition'
@@ -12552,8 +12552,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('section', { className: 'p-3 rounded-xl bg-slate-800/60 border border-emerald-500/30' },
           h('h3', { className: 'text-xs font-black text-emerald-200 mb-2 uppercase tracking-wider' }, 'What the AI will see about you'),
           h('ul', { className: 'text-xs text-slate-200 space-y-1' },
-            h('li', null, h('strong', null, 'Holland code: '), s.riasecResult ? s.riasecResult.code : h('em', { className: 'text-slate-400' }, 'not taken yet \u2014 ' , h('button', { onClick: function() { upd({ sub: 'inventory' }); }, className: 'underline text-emerald-300' }, 'take RIASEC'))),
-            h('li', null, h('strong', null, 'Top Schwartz values: '), s.schwartzResult && s.schwartzResult.ranked ? s.schwartzResult.ranked.slice(0, 3).join(', ') : h('em', { className: 'text-slate-400' }, 'not taken yet \u2014 ' , h('button', { onClick: function() { upd({ sub: 'values' }); }, className: 'underline text-emerald-300' }, 'take values inventory'))),
+            h('li', null, h('strong', null, 'Holland code: '), s.riasecResult ? s.riasecResult.code : h('em', { className: 'text-slate-400' }, 'not taken yet \u2014 ' , h('button', { type: 'button', onClick: function() { upd({ sub: 'inventory' }); }, className: 'underline text-emerald-300' }, 'take RIASEC'))),
+            h('li', null, h('strong', null, 'Top Schwartz values: '), s.schwartzResult && s.schwartzResult.ranked ? s.schwartzResult.ranked.slice(0, 3).join(', ') : h('em', { className: 'text-slate-400' }, 'not taken yet \u2014 ' , h('button', { type: 'button', onClick: function() { upd({ sub: 'values' }); }, className: 'underline text-emerald-300' }, 'take values inventory'))),
             h('li', null, h('strong', null, 'Big 5 profile: '), s.big5Result ? 'O=' + s.big5Result.O + ', C=' + s.big5Result.C + ', E=' + s.big5Result.E + ', A=' + s.big5Result.A + ', N=' + s.big5Result.N : h('em', { className: 'text-slate-400' }, '(optional \u2014 take in Personality module)')),
             h('li', null, h('strong', null, 'Careers in compare set: '), (s.compareIds && s.compareIds.length > 0) ? s.compareIds.length + ' career' + (s.compareIds.length === 1 ? '' : 's') : h('em', { className: 'text-slate-400' }, 'none yet')),
             h('li', null, h('strong', null, 'Constraints flagged: '), (s.explorerFilters && s.explorerFilters.constraints && s.explorerFilters.constraints.length > 0) ? s.explorerFilters.constraints.length + ' lifestyle filter' + (s.explorerFilters.constraints.length === 1 ? '' : 's') : h('em', { className: 'text-slate-400' }, 'none yet'))
@@ -12603,14 +12603,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         // Run + response
         h('div', { className: 'flex flex-wrap gap-2' },
-          callGemini && h('button', {
+          callGemini && h('button', { type: 'button',
             onClick: runCoach,
             disabled: loading,
-            className: 'flex-1 py-3 rounded-xl text-sm font-black ' + (loading ? 'bg-slate-700 text-slate-300' : 'transition-colors bg-emerald-700 text-white hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-400 focus:outline-none')
+            className: 'flex-1 py-3 rounded-xl text-sm font-black ' + (loading ? 'bg-slate-700 text-slate-300' : 'transition-colors motion-reduce:transition-none bg-emerald-700 text-white hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-400 focus:outline-none')
           }, loading ? '\ud83e\udd14 Coach is thinking\u2026' : '\u2728 Coach me'),
-          response && h('button', {
+          response && h('button', { type: 'button',
             onClick: function() { upd({ coachResponse: '' }); },
-            className: 'transition-colors px-4 py-3 rounded-xl bg-slate-700 text-white text-xs font-bold hover:bg-slate-600'
+            className: 'transition-colors motion-reduce:transition-none px-4 py-3 rounded-xl bg-slate-700 text-white text-xs font-bold hover:bg-slate-600'
           }, 'Clear response')
         ),
 
@@ -12652,7 +12652,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var c2 = CAREER_CLUSTERS[k];
               var dp = CLUSTER_DEEPDIVE[k];
               var count = CAREER_REGISTRY.filter(function(c) { return c.cluster === k; }).length;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: k,
                 onClick: function() { upd({ clusterPickerKey: k }); },
                 className: 'text-left p-4 rounded-xl border-2 hover:bg-slate-700/60 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition',
@@ -12675,9 +12675,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       return h('div', { className: 'max-w-4xl mx-auto p-4 md:p-6 space-y-4' },
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { upd({ clusterPickerKey: null }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 All clusters'),
+          h('button', { type: 'button', onClick: function() { upd({ clusterPickerKey: null }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 All clusters'),
           backBtn('career', null, 'Career menu'),
-          h('button', {
+          h('button', { type: 'button',
             onClick: function() { upd({ sub: 'explorer', explorerFilters: { cluster: selectedClusterKey } }); },
             className: 'px-3 py-1.5 rounded-lg text-white text-xs font-bold',
             style: { background: cl.color }
@@ -12740,10 +12740,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'text-xs font-black text-emerald-300 mb-1' }, ed ? ed.label : tierKey),
                 h('div', { className: 'flex flex-wrap gap-1' },
                   picks.map(function(c) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: c.id,
                       onClick: function() { upd({ sub: 'detail', careerId: c.id }); },
-                      className: 'transition-colors px-2 py-1 rounded text-xs bg-slate-800 border border-slate-600 hover:border-emerald-400 text-slate-100',
+                      className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-xs bg-slate-800 border border-slate-600 hover:border-emerald-400 text-slate-100',
                       title: c.title + ' \u2014 $' + (c.pay || 0).toLocaleString()
                     }, c.title + ' ($' + Math.round((c.pay || 0) / 1000) + 'K)');
                   })
@@ -12802,7 +12802,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
             Object.keys(ACCOMMODATION_DOMAINS).map(function(dk) {
               var d = ACCOMMODATION_DOMAINS[dk];
-              return h('button', {
+              return h('button', { type: 'button',
                 key: dk,
                 onClick: function() { upd({ accessibilityDomain: dk }); },
                 className: 'text-left p-4 rounded-xl border-2 hover:bg-slate-700/60 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition',
@@ -12844,7 +12844,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       return h('div', { className: 'max-w-4xl mx-auto p-4 md:p-6 space-y-4' },
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { upd({ accessibilityDomain: null }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 All domains'),
+          h('button', { type: 'button', onClick: function() { upd({ accessibilityDomain: null }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\u2190 All domains'),
           backBtn('career', null, 'Career menu')
         ),
 
@@ -12903,7 +12903,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
             strongFits.map(function(c) {
               var cl = CAREER_CLUSTERS[c.cluster] || { color: '#666', icon: '?' };
-              return h('button', {
+              return h('button', { type: 'button',
                 key: c.id,
                 onClick: function() { upd({ sub: 'detail', careerId: c.id }); },
                 className: 'text-left p-2 rounded-lg bg-slate-900/60 border border-slate-600 hover:border-emerald-400 hover:bg-slate-800/80 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition'
@@ -12931,7 +12931,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
             hardFits.map(function(c) {
               var cl = CAREER_CLUSTERS[c.cluster] || { color: '#666', icon: '?' };
-              return h('button', {
+              return h('button', { type: 'button',
                 key: c.id,
                 onClick: function() { upd({ sub: 'detail', careerId: c.id }); },
                 className: 'text-left p-2 rounded-lg bg-slate-900/60 border border-slate-600 hover:border-rose-400 hover:bg-slate-800/80 focus:ring-2 focus:ring-rose-400 focus:outline-none transition'
@@ -12990,7 +12990,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'networking', label: '\ud83e\udd1d Networking' },
             { key: 'outreach', label: '\ud83d\udce7 Cold outreach' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ clSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (clSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -13141,7 +13141,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'craftsmanship', label: '\ud83d\udee0 Mastery + craft' },
             { key: 'integration', label: '\ud83d\udd04 Integrating it' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ mnSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (mnSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -13248,7 +13248,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'encore', label: '\ud83c\udf1f Encore careers' },
             { key: 'phasing', label: '\ud83d\udcc9 Phasing down' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ saxSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (saxSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -13354,7 +13354,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'mindset', label: '\ud83e\udde0 Mindset shifts' },
             { key: 'caveats', label: '\u26a0 Honest caveats' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ rsSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (rsSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -13460,7 +13460,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'caregiving', label: '\ud83d\udc75 Caregiving' },
             { key: 'dual_career', label: '\ud83e\udd1d Dual-career couples' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ fwSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (fwSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -13567,7 +13567,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'social', label: '\ud83d\udc65 Social skills' },
             { key: 'imposter', label: '\ud83c\udfad Imposter syndrome' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ eiSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (eiSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -13676,7 +13676,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'platforms', label: '\ud83c\udf10 Where to be' },
             { key: 'mistakes', label: '\u26a0 Mistakes' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ pbSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (pbSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -13780,7 +13780,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'fields', label: '\ud83c\udfaf By field' },
             { key: 'future', label: '\ud83d\udd2e Future-proofing' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ aiSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (aiSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -13909,7 +13909,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'nerves', label: '\ud83d\ude30 Managing nerves' },
             { key: 'qa', label: '\u2753 Q+A handling' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ psSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (psSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14046,7 +14046,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'argument', label: '\ud83d\udcac Evaluating arguments' },
             { key: 'practice', label: '\ud83c\udfc3 Practice it daily' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ ctSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (ctSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14180,7 +14180,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'conflict', label: '\u26a1 Conflict' },
             { key: 'difficult', label: '\ud83d\ude2c Difficult conversations' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ wcSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (wcSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14302,7 +14302,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'become', label: '\ud83c\udf93 Becoming mentor' },
             { key: 'sponsorship', label: '\ud83d\ude80 Sponsorship dynamics' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ mtSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (mtSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14406,7 +14406,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'insurance', label: '\ud83d\udee1 Insurance' },
             { key: 'investing', label: '\ud83d\udcc8 Investing basics' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ pfSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (pfSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14529,7 +14529,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'sabotage', label: '\u26a0 Self-sabotage' },
             { key: 'pdp', label: '\ud83d\udcc8 Career-long PDP' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ gpSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (gpSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14708,7 +14708,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         h('div', { className: 'flex flex-wrap gap-1' },
           Object.keys(CE_BY_FIELD).map(function(k) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: k,
               onClick: function() { upd({ ceField: k }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (ceField === k ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14762,7 +14762,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'prevent', label: '\ud83d\udee1 Prevention' },
             { key: 'recover', label: '\ud83c\udf31 Recovery' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ boSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (boSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14867,7 +14867,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'tools', label: '\ud83d\udee0 Tools' },
             { key: 'meetings', label: '\ud83d\udc65 Meeting hygiene' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ tmSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (tmSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -14985,7 +14985,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'principles', label: '\u2713 6 principles' },
             { key: 'practice', label: '\ud83d\udee0 In practice' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ tiSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (tiSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -15072,7 +15072,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'language', label: '\ud83d\udde3 Language access' },
             { key: 'pitfalls', label: '\u26a0 Common pitfalls' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ cuSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (cuSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -15192,7 +15192,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'pathways', label: '\ud83d\udee4 Common pathways' },
             { key: 'mistakes', label: '\u26a0 Mistakes to avoid' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ ccSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (ccSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -15326,7 +15326,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'youth', label: '\ud83e\uddd2 Youth-specific' },
             { key: 'resources', label: '\ud83d\udcde Resources + hotlines' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ mhfaSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (mhfaSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -15456,7 +15456,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'validity', label: '\u2713 Validity' },
             { key: 'pitfalls', label: '\u26a0 Pitfalls' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ statSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (statSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -15743,7 +15743,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         h('div', { className: 'flex flex-wrap gap-1' },
           Object.keys(FREE_TOOLS).map(function(k) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: k,
               onClick: function() { upd({ ftCategory: k }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (ftCategory === k ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -15789,7 +15789,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'work', label: '\ud83d\udcbc Workplace' },
             { key: 'disclosure', label: '\ud83e\udd14 Disclosure decisions' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ saSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (saSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -15910,7 +15910,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'third_month', label: '\ud83c\udfc3 Days 61-90' },
             { key: 'mistakes', label: '\u26a0 Common mistakes' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ f90Section: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (f90Section === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -16014,7 +16014,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'engagement', label: '\ud83d\udcac Engagement' },
             { key: 'jobsearch', label: '\ud83d\udd0d Job-search mode' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ liSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (liSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -16138,7 +16138,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'harassment', label: '\ud83d\udeab Harassment' },
             { key: 'resources', label: '\ud83d\udcda Resources' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ wpSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (wpSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -16453,7 +16453,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { key: 'resume', label: '\ud83d\udcc4 Resume scaffolds' },
             { key: 'after', label: '\u2709\ufe0f After interview' }
           ].map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.key,
               onClick: function() { upd({ ivSection: t.key }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (ivSection === t.key ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -16563,7 +16563,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('div', { className: 'flex flex-wrap gap-1' },
           Object.keys(biasContent).map(function(k) {
             var b = biasContent[k];
-            return h('button', {
+            return h('button', { type: 'button',
               key: k,
               onClick: function() { upd({ biasSection: k }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (biasSection === k ? 'bg-cyan-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -16770,7 +16770,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           Object.keys(negData).map(function(k) {
             var d = negData[k];
             var active = negSection === k;
-            return h('button', {
+            return h('button', { type: 'button',
               key: k,
               onClick: function() { upd({ negSection: k }); },
               className: 'px-2 py-1.5 rounded text-xs font-bold transition ' + (active ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -17157,7 +17157,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'space-y-1' },
               altLower.map(function(alt) {
                 var ed = EDUCATION_TIERS[alt.education] || { label: alt.education };
-                return h('button', {
+                return h('button', { type: 'button',
                   key: alt.id,
                   onClick: function() { setRoi({ roiCareerId: alt.id }); window.scrollTo && window.scrollTo(0, 0); },
                   className: 'w-full text-left p-2 rounded bg-slate-900/60 border border-slate-600 hover:border-amber-400 transition'
@@ -17289,7 +17289,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var arr = byCluster[k];
               var maxCl = Math.max.apply(null, Object.keys(byCluster).map(function(x) { return byCluster[x].length; }));
               return h('div', { key: k, className: 'flex items-center gap-2' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { upd({ sub: 'explorer', explorerFilters: { cluster: k } }); },
                   className: 'w-48 text-left text-xs font-bold hover:underline flex items-center gap-1 truncate',
                   style: { color: cl.color },
@@ -17314,7 +17314,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
             topGrowth.map(function(c) {
               var cl = CAREER_CLUSTERS[c.cluster] || { color: '#666' };
-              return h('button', {
+              return h('button', { type: 'button',
                 key: c.id,
                 onClick: function() { upd({ sub: 'detail', careerId: c.id }); },
                 className: 'text-left p-2 rounded bg-slate-900/60 border border-slate-600 hover:border-emerald-400 transition'
@@ -17339,7 +17339,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
             bottomGrowth.map(function(c) {
               var cl = CAREER_CLUSTERS[c.cluster] || { color: '#666' };
-              return h('button', {
+              return h('button', { type: 'button',
                 key: c.id,
                 onClick: function() { upd({ sub: 'detail', careerId: c.id }); },
                 className: 'text-left p-2 rounded bg-slate-900/60 border border-slate-600 hover:border-rose-400 transition'
@@ -17365,7 +17365,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             topPay.map(function(c) {
               var cl = CAREER_CLUSTERS[c.cluster] || { color: '#666' };
               var ed = EDUCATION_TIERS[c.education] || { label: c.education };
-              return h('button', {
+              return h('button', { type: 'button',
                 key: c.id,
                 onClick: function() { upd({ sub: 'detail', careerId: c.id }); },
                 className: 'text-left p-2 rounded bg-slate-900/60 border border-slate-600 hover:border-emerald-400 transition'
@@ -17397,10 +17397,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'flex flex-wrap gap-1' },
                   pool.map(function(c) {
                     var cl = CAREER_CLUSTERS[c.cluster] || { color: '#666' };
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: c.id,
                       onClick: function() { upd({ sub: 'detail', careerId: c.id }); },
-                      className: 'transition-colors px-2 py-1 rounded text-xs bg-slate-800 border border-slate-600 hover:border-emerald-400 text-slate-100',
+                      className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-xs bg-slate-800 border border-slate-600 hover:border-emerald-400 text-slate-100',
                       title: c.title + ' \u2014 $' + (c.pay || 0).toLocaleString() + ', ' + ((c.growth || 0) > 0 ? '+' : '') + (c.growth || 0) + '%'
                     },
                       h('span', { style: { color: cl.color, marginRight: 4 } }, cl.icon),
@@ -17506,10 +17506,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('p', { className: 'text-xs text-slate-300 mb-4 leading-relaxed' }, 'The Holland RIASEC model is the foundation of modern career interest assessment — used by O*NET, the Strong Interest Inventory, and most school/college counseling offices. Take the short form, get your code, then see why most popular "career quizzes" fall short.'),
       h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
         subs.filter(function(x) { return callGemini || x.id !== 'coach'; }).map(function(x) {
-          return h('button', {
+          return h('button', { type: 'button',
             key: x.id,
             onClick: function() { upd({ sub: x.id }); },
-            className: 'transition-colors text-left p-4 rounded-xl bg-slate-800/60 border border-emerald-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-emerald-400 focus:outline-none'
+            className: 'transition-colors motion-reduce:transition-none text-left p-4 rounded-xl bg-slate-800/60 border border-emerald-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-emerald-400 focus:outline-none'
           },
             h('div', { className: 'text-2xl mb-1' }, x.icon),
             h('div', { className: 'text-sm font-bold text-emerald-200 mb-1' }, x.label),
@@ -17519,7 +17519,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ),
       s.riasecResult && h('div', { className: 'mt-4 p-3 rounded-lg bg-emerald-900/30 border border-emerald-500/30 text-xs text-emerald-200' },
         'You have a saved Holland code: ', h('strong', null, s.riasecResult.code), '. ',
-        h('button', { onClick: function() { upd({ sub: 'result' }); }, className: 'underline font-bold' }, 'View →')
+        h('button', { type: 'button', onClick: function() { upd({ sub: 'result' }); }, className: 'underline font-bold' }, 'View →')
       )
     );
   }
@@ -17591,9 +17591,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       };
 
       return h('div', { className: 'max-w-3xl mx-auto p-4 md:p-6 space-y-4' },
-        h('button', {
+        h('button', { type: 'button',
           onClick: function() { upd({ sub: 'tests', employerTest: null, practiceItems: [], practiceFeedback: '' }); },
-          className: 'transition-colors inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-amber-200 mb-1'
+          className: 'transition-colors motion-reduce:transition-none inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-amber-200 mb-1'
         }, '← All tests'),
         h('h2', { className: 'text-2xl font-black text-amber-200' }, test.name),
         h('p', { className: 'text-xs text-slate-300 italic' }, test.full),
@@ -17627,10 +17627,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         callGemini && h('section', { className: 'p-4 rounded-xl bg-gradient-to-br from-amber-900/40 to-orange-900/40 border border-amber-500/30' },
           h('h3', { className: 'text-sm font-black text-amber-200 mb-2' }, '\uD83C\uDFAE Practice mode'),
           h('p', { className: 'text-xs text-slate-300 mb-3' }, 'Generate AI-written items in the style of this test. Not real items (proprietary) — but items that probe the same dimensions the real test probes. Use them to get familiar with the format and check your consistency before test day.'),
-          h('button', {
+          h('button', { type: 'button',
             onClick: loadPractice,
             disabled: practiceLoading,
-            className: 'px-4 py-2 rounded-lg text-xs font-bold ' + (practiceLoading ? 'bg-slate-700 text-slate-300' : 'transition-colors bg-amber-700 text-white hover:bg-amber-800')
+            className: 'px-4 py-2 rounded-lg text-xs font-bold ' + (practiceLoading ? 'bg-slate-700 text-slate-300' : 'transition-colors motion-reduce:transition-none bg-amber-700 text-white hover:bg-amber-800')
           }, practiceLoading ? 'Generating…' : (practice.length ? '\uD83D\uDD04 Regenerate' : '\u2728 Generate practice items')),
           practiceFeedback && h('div', { className: 'mt-3 p-3 rounded bg-rose-900/30 text-xs text-rose-200' }, practiceFeedback),
           practice.length > 0 && h('pre', { className: 'text-xs text-slate-100 whitespace-pre-wrap font-sans leading-relaxed mt-3 p-3 rounded bg-slate-900/70 max-h-96 overflow-y-auto' }, practice[0])
@@ -17645,10 +17645,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p', { className: 'text-xs text-slate-300 mb-4' }, 'Pick a test you\'re preparing for. You\'ll get the dimensions measured, evidence quality, why employers use it, strategy notes, and the option to generate AI-written practice items in that test\'s style.'),
         h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
           EMPLOYER_TESTS.map(function(t) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: t.id,
               onClick: function() { upd({ sub: 'test', employerTest: t.id, practiceItems: [], practiceFeedback: '' }); announceSR('Opened ' + t.name); },
-              className: 'transition-colors text-left p-4 rounded-xl bg-slate-800/60 border border-amber-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-amber-400 focus:outline-none'
+              className: 'transition-colors motion-reduce:transition-none text-left p-4 rounded-xl bg-slate-800/60 border border-amber-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-amber-400 focus:outline-none'
             },
               h('div', { className: 'text-sm font-black text-amber-200 mb-1' }, t.name),
               h('div', { className: 'text-xs text-slate-300 italic mb-2' }, t.full),
@@ -17820,7 +17820,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'grid grid-cols-2 md:grid-cols-3 gap-2' },
                 BEHAVIORAL_COMPETENCIES.map(function(c) {
                   var sel = compId === c.id;
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: c.id,
                     onClick: function() { upd({ interviewCompetency: c.id, interviewQuestion: '', interviewAnswer: '', interviewCritique: '' }); },
                     className: 'text-left p-2 rounded border-2 transition text-xs focus:ring-2 focus:ring-amber-400 focus:outline-none ' + (sel ? 'bg-amber-900/50 border-amber-400 text-amber-100' : 'bg-slate-900/40 border-slate-600 text-slate-200 hover:border-amber-500/50')
@@ -17837,10 +17837,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 className: 'w-full p-2 rounded bg-slate-900/60 border border-slate-600 text-xs text-slate-100'
               })
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: genQuestion,
               disabled: qLoading || !compId,
-              className: 'px-5 py-2 rounded-xl font-bold text-sm no-print ' + (qLoading || !compId ? 'bg-slate-700 text-slate-300' : 'transition-colors bg-amber-700 text-white hover:bg-amber-800')
+              className: 'px-5 py-2 rounded-xl font-bold text-sm no-print ' + (qLoading || !compId ? 'bg-slate-700 text-slate-300' : 'transition-colors motion-reduce:transition-none bg-amber-700 text-white hover:bg-amber-800')
             }, qLoading ? 'Thinking…' : '\u2728 Generate interview question')
           ),
           q && h('div', { className: 'mt-4 p-3 rounded bg-slate-900/70' },
@@ -17859,10 +17859,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }),
             h('div', { className: 'flex justify-between items-center text-xs text-slate-300' },
               h('span', null, ans.length + ' characters'),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: critiqueAnswer,
                 disabled: cLoading || ans.length < 50,
-                className: 'px-4 py-2 rounded-lg font-bold no-print ' + (cLoading || ans.length < 50 ? 'bg-slate-700 text-slate-300' : 'transition-colors bg-amber-700 text-white hover:bg-amber-800')
+                className: 'px-4 py-2 rounded-lg font-bold no-print ' + (cLoading || ans.length < 50 ? 'bg-slate-700 text-slate-300' : 'transition-colors motion-reduce:transition-none bg-amber-700 text-white hover:bg-amber-800')
               }, cLoading ? 'Thinking…' : '\u2728 Critique my answer')
             )
           ),
@@ -17960,10 +17960,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ),
       h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
         subs.map(function(x) {
-          return h('button', {
+          return h('button', { type: 'button',
             key: x.id,
             onClick: function() { upd({ sub: x.id }); },
-            className: 'transition-colors text-left p-4 rounded-xl bg-slate-800/60 border border-amber-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-amber-400 focus:outline-none'
+            className: 'transition-colors motion-reduce:transition-none text-left p-4 rounded-xl bg-slate-800/60 border border-amber-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-amber-400 focus:outline-none'
           },
             h('div', { className: 'text-2xl mb-1' }, x.icon),
             h('div', { className: 'text-sm font-bold text-amber-200 mb-1' }, x.label),
@@ -18276,7 +18276,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           )
         ),
         h('div', { className: 'no-print' },
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print current settings / Save as PDF')
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print current settings / Save as PDF')
         )
       );
     }
@@ -18357,9 +18357,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'text-sm font-bold text-amber-300 mb-2' }, '\u26A0\uFE0F Three-prong reminder'),
             h('p', { className: 'text-xs text-slate-200 leading-relaxed' }, 'Real eligibility requires (1) category match + (2) adverse educational impact + (3) need for specialized instruction. This game tests *category match only* \u2014 the easier of the three calls. Real teams must document all three.')
           ),
-          h('button', {
+          h('button', { type: 'button',
             onClick: nextRound,
-            className: 'transition-colors w-full py-3 rounded-xl bg-sky-700 text-white font-bold text-sm hover:bg-sky-800 focus:outline-none focus:ring-2 ring-sky-300'
+            className: 'transition-colors motion-reduce:transition-none w-full py-3 rounded-xl bg-sky-700 text-white font-bold text-sm hover:bg-sky-800 focus:outline-none focus:ring-2 ring-sky-300'
           }, '\uD83C\uDFAF Start \u2014 vignette 1 of 12')
         );
       }
@@ -18397,7 +18397,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             } else {
               bg = 'rgba(14,165,233,0.10)'; border = 'rgba(14,165,233,0.40)'; color = '#e2e8f0';
             }
-            return h('button', {
+            return h('button', { type: 'button',
               key: opt.code, role: 'radio',
               'aria-checked': picked ? 'true' : 'false',
               disabled: elgAnswered,
@@ -18430,14 +18430,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   elgScore >= 7 ? ' \u2014 solid baseline. The most-confused categories are usually AU vs SLI (language delay without the autism social-communication profile) and HI vs D (functional access vs total impairment).' :
                   ' \u2014 these distinctions take real practice. Re-read the IDEA Categories module + the rationale on misses, then retake. Pattern recognition for category matching comes from many cases.'
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { upd({ elgIdx: -1, elgShown: [], elgScore: 0, elgRounds: 0, elgStreak: 0 }); },
-                  className: 'transition-colors mt-2 px-4 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-xs hover:bg-sky-800'
+                  className: 'transition-colors motion-reduce:transition-none mt-2 px-4 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-xs hover:bg-sky-800'
                 }, '\uD83D\uDD04 Restart')
               )
-            : h('button', {
+            : h('button', { type: 'button',
                 onClick: nextRound,
-                className: 'transition-colors mt-1 px-4 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm hover:bg-sky-800 focus:outline-none focus:ring-2 ring-sky-300'
+                className: 'transition-colors motion-reduce:transition-none mt-1 px-4 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm hover:bg-sky-800 focus:outline-none focus:ring-2 ring-sky-300'
               }, '\u27A1\uFE0F Next vignette')
         )
       );
@@ -18591,7 +18591,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
           IDEA_CATEGORIES.concat([IDEA_DEVDELAY]).map(function(c) {
             var selected = cat && cat.code === c.code;
-            return h('button', {
+            return h('button', { type: 'button',
               key: c.code,
               onClick: function() { upd({ ideaCategoryFocus: c.code }); },
               className: 'p-3 rounded-lg text-left transition focus:ring-2 focus:ring-sky-400 focus:outline-none ' + (selected ? 'bg-sky-700 text-white' : 'bg-slate-800/60 border border-sky-500/30 text-slate-200 hover:bg-slate-700/60')
@@ -19110,7 +19110,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'grid grid-cols-2 gap-2' },
               HANDOUT_TONE_OPTIONS.map(function(opt) {
                 var sel = hTone === opt.id;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: opt.id,
                   onClick: function() { upd({ handoutTone: opt.id }); },
                   className: 'text-left p-2 rounded border-2 transition text-xs focus:ring-2 focus:ring-sky-400 focus:outline-none ' + (sel ? 'bg-sky-900/50 border-sky-400 text-sky-100' : 'bg-slate-900/40 border-slate-600 text-slate-200 hover:border-sky-500/50')
@@ -19121,10 +19121,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })
             )
           ),
-          callGemini && h('button', {
+          callGemini && h('button', { type: 'button',
             onClick: genHandout,
             disabled: hLoading || !hStudent || !hFindings,
-            className: 'w-full py-2 rounded-xl font-bold text-sm no-print ' + (hLoading || !hStudent || !hFindings ? 'bg-slate-700 text-slate-300' : 'transition-colors bg-sky-700 text-white hover:bg-sky-800')
+            className: 'w-full py-2 rounded-xl font-bold text-sm no-print ' + (hLoading || !hStudent || !hFindings ? 'bg-slate-700 text-slate-300' : 'transition-colors motion-reduce:transition-none bg-sky-700 text-white hover:bg-sky-800')
           }, hLoading ? 'Generating…' : '\u2728 Generate parent handout')
         ),
 
@@ -19134,8 +19134,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'mt-3 space-y-2 no-print' },
             h('div', { className: 'text-xs text-slate-300 italic' }, 'Review the draft carefully. Personalize for the specific family. Check for accuracy against your full eval report. Adjust tone as needed.'),
             h('div', { className: 'flex gap-2' },
-              h('button', { onClick: genHandout, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\uD83D\uDD04 Regenerate'),
-              h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-sky-700 text-white text-xs font-bold hover:bg-sky-800' }, '\uD83D\uDDA8 Print / Save as PDF')
+              h('button', { type: 'button', onClick: genHandout, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '\uD83D\uDD04 Regenerate'),
+              h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-sky-700 text-white text-xs font-bold hover:bg-sky-800' }, '\uD83D\uDDA8 Print / Save as PDF')
             )
           )
         )
@@ -19309,7 +19309,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         h('div', { className: 'no-print' },
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print IEP meeting facilitation guide')
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print IEP meeting facilitation guide')
         )
       );
     }
@@ -19446,7 +19446,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         h('div', { className: 'no-print' },
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print transition planning guide')
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print transition planning guide')
         )
       );
     }
@@ -19573,7 +19573,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         h('div', { className: 'no-print' },
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print goal-writing guide')
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print goal-writing guide')
         )
       );
     }
@@ -19622,7 +19622,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         h('div', { className: 'no-print' },
-          h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print report-writing guide')
+          h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print report-writing guide')
         )
       );
     }
@@ -19717,7 +19717,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
           CASE_VIGNETTES.map(function(c) {
             var selected = selId === c.id;
-            return h('button', {
+            return h('button', { type: 'button',
               key: c.id,
               onClick: function() { selectCase(c.id); },
               className: 'text-left p-3 rounded-lg border-2 transition focus:ring-2 focus:ring-sky-400 focus:outline-none ' + (selected ? 'bg-sky-900/50 border-sky-400' : 'bg-slate-800/60 border-slate-600 hover:border-sky-500/50')
@@ -19741,7 +19741,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
             CASE_DOMAIN_OPTIONS.map(function(opt) {
               var sel = domains.indexOf(opt.id) >= 0;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: opt.id,
                 onClick: function() { toggleDomain(opt.id); },
                 'aria-pressed': sel,
@@ -19750,10 +19750,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           h('div', { className: 'flex items-center gap-3 mt-3 no-print' },
-            callGemini && h('button', {
+            callGemini && h('button', { type: 'button',
               onClick: runCritique,
               disabled: loading || domains.length === 0,
-              className: 'px-4 py-2 rounded-lg text-xs font-bold ' + (loading || domains.length === 0 ? 'bg-slate-700 text-slate-300' : 'transition-colors bg-sky-700 text-white hover:bg-sky-800')
+              className: 'px-4 py-2 rounded-lg text-xs font-bold ' + (loading || domains.length === 0 ? 'bg-slate-700 text-slate-300' : 'transition-colors motion-reduce:transition-none bg-sky-700 text-white hover:bg-sky-800')
             }, loading ? 'Thinking…' : '\u2728 Get AI critique of my plan'),
             h('span', { className: 'text-xs text-slate-300' }, domains.length + ' / ' + CASE_DOMAIN_OPTIONS.length + ' domains selected')
           )
@@ -19771,7 +19771,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'text-xs text-slate-200 leading-relaxed' }, selCase && selCase.evidence_check)
           ),
           h('div', { className: 'mt-3 no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'transition-colors w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print case + my plan + critique')
+            h('button', { type: 'button', onClick: function() { window.print && window.print(); }, className: 'transition-colors motion-reduce:transition-none w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print case + my plan + critique')
           )
         )
       );
@@ -19954,7 +19954,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('p', { className: 'text-xs text-amber-200 italic' }, '⚠ This is education, not a substitute for the actual DSM-5-TR + clinical training. Use this as a starting reference, not a diagnostic tool.'),
           h('div', { className: 'space-y-2' },
             DSM_CONDITIONS.map(function(c, i) {
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 onClick: function() { upd({ dsmIdx: i }); },
                 className: 'w-full text-left p-3 rounded-lg bg-slate-800/60 border border-sky-500/30 hover:border-sky-400 hover:bg-slate-700/60 focus:ring-2 focus:ring-sky-400 focus:outline-none transition'
@@ -19970,7 +19970,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // Condition detail view
       return h('div', { className: 'max-w-3xl mx-auto p-4 md:p-6 space-y-3' },
         h('div', { className: 'flex flex-wrap gap-2 no-print' },
-          h('button', { onClick: function() { upd({ dsmIdx: -1 }); }, className: 'transition-colors px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '← All conditions'),
+          h('button', { type: 'button', onClick: function() { upd({ dsmIdx: -1 }); }, className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold hover:bg-slate-600' }, '← All conditions'),
           backBtn('schoolpsych', null, 'School Psych menu')
         ),
         h('section', { className: 'p-5 rounded-xl bg-gradient-to-br from-sky-900/40 to-blue-900/40 border-2 border-sky-500/40' },
@@ -20256,10 +20256,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ),
       h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
         subs.filter(function(x) { return callGemini || x.id !== 'handout'; }).map(function(x) {
-          return h('button', {
+          return h('button', { type: 'button',
             key: x.id,
             onClick: function() { upd({ sub: x.id, ideaCategoryFocus: null }); },
-            className: 'transition-colors text-left p-4 rounded-xl bg-slate-800/60 border border-sky-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-sky-400 focus:outline-none'
+            className: 'transition-colors motion-reduce:transition-none text-left p-4 rounded-xl bg-slate-800/60 border border-sky-500/30 hover:bg-slate-700/60 focus:ring-2 focus:ring-sky-400 focus:outline-none'
           },
             h('div', { className: 'text-2xl mb-1' }, x.icon),
             h('div', { className: 'text-sm font-bold text-sky-200 mb-1' }, x.label),
@@ -20359,9 +20359,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('strong', { className: 'text-amber-300' }, 'Reminder \u2014 reliability \u2260 validity. '),
           'A test can be highly reliable (consistent) but measure the wrong construct (low validity). And a test with old norms or unreported reliability voids both. This game tests reliability + use-case fit; validity belongs to a different sleuth.'
         ),
-        h('button', {
+        h('button', { type: 'button',
           onClick: startRs,
-          className: 'transition-colors w-full py-3 rounded-xl bg-sky-700 text-white font-bold text-sm hover:bg-sky-800 focus:outline-none focus:ring-2 ring-sky-300'
+          className: 'transition-colors motion-reduce:transition-none w-full py-3 rounded-xl bg-sky-700 text-white font-bold text-sm hover:bg-sky-800 focus:outline-none focus:ring-2 ring-sky-300'
         }, '\uD83D\uDD75\uFE0F Start \u2014 vignette 1 of 10')
       );
     }
@@ -20402,7 +20402,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           } else {
             bg = vi.color + '15'; border = vi.color + '60'; color = '#e2e8f0';
           }
-          return h('button', {
+          return h('button', { type: 'button',
             key: vi.id, role: 'radio',
             'aria-checked': picked ? 'true' : 'false',
             'aria-label': vi.label,
@@ -20439,14 +20439,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 rsScore >= 6 ? ' \u2014 solid baseline. The four reflexes worth building: high-stakes needs r \u2265 0.90, screening can use r \u2265 0.75, old norms void everything, unreported reliability = treat as zero.' :
                 ' \u2014 these distinctions matter at IEP team meetings and parent re-eval requests. Re-read the rationales on misses, then retake.'
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { upd({ rsIdx: -1, rsShown: [], rsScore: 0, rsRounds: 0, rsStreak: 0 }); },
-                className: 'transition-colors mt-2 px-4 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-xs hover:bg-sky-800'
+                className: 'transition-colors motion-reduce:transition-none mt-2 px-4 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-xs hover:bg-sky-800'
               }, '\uD83D\uDD04 Restart')
             )
-          : h('button', {
+          : h('button', { type: 'button',
               onClick: startRs,
-              className: 'transition-colors mt-1 px-4 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm hover:bg-sky-800 focus:outline-none focus:ring-2 ring-sky-300'
+              className: 'transition-colors motion-reduce:transition-none mt-1 px-4 py-2 rounded-lg bg-sky-700 text-white font-bold text-sm hover:bg-sky-800 focus:outline-none focus:ring-2 ring-sky-300'
             }, '\u27A1\uFE0F Next vignette')
       )
     );
@@ -20557,8 +20557,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           )
         ),
         h('div', { className: 'flex gap-2' },
-          h('button', { onClick: reset, className: 'transition-colors flex-1 py-2 rounded-lg bg-fuchsia-700 text-white text-sm font-bold hover:bg-fuchsia-800' }, '\uD83D\uDD04 Replay (new order)'),
-          h('button', { onClick: function() { upd({ view: 'menu', sub: null }); }, className: 'transition-colors flex-1 py-2 rounded-lg bg-slate-700 text-white text-sm font-bold hover:bg-slate-600' }, 'Main menu')
+          h('button', { type: 'button', onClick: reset, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-fuchsia-700 text-white text-sm font-bold hover:bg-fuchsia-800' }, '\uD83D\uDD04 Replay (new order)'),
+          h('button', { type: 'button', onClick: function() { upd({ view: 'menu', sub: null }); }, className: 'transition-colors motion-reduce:transition-none flex-1 py-2 rounded-lg bg-slate-700 text-white text-sm font-bold hover:bg-slate-600' }, 'Main menu')
         )
       );
     }
@@ -20627,7 +20627,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var picked = user === opt.v;
           var showCorrect = reveal && opt.v === sc.verdict;
           var showWrong = reveal && picked && opt.v !== sc.verdict;
-          return h('button', {
+          return h('button', { type: 'button',
             key: opt.v,
             disabled: reveal,
             onClick: function() { pick(opt.v); },
@@ -20635,7 +20635,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               (showCorrect ? 'bg-emerald-700 border-emerald-800 text-white' :
                showWrong ? 'bg-rose-600 border-rose-600 text-white' :
                picked ? 'bg-' + opt.color + '-700/50 border-' + opt.color + '-400 text-white' :
-               'transition-colors bg-slate-800/60 border-slate-600 text-slate-100 hover:bg-slate-700/60')
+               'transition-colors motion-reduce:transition-none bg-slate-800/60 border-slate-600 text-slate-100 hover:bg-slate-700/60')
           },
             h('div', { className: 'text-sm font-black mb-1' }, opt.label),
             h('div', { className: 'text-xs opacity-90' }, opt.desc)
@@ -20653,9 +20653,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ),
 
       reveal && h('div', { className: 'flex justify-end' },
-        h('button', {
+        h('button', { type: 'button',
           onClick: next,
-          className: 'transition-colors px-5 py-2 rounded-xl font-bold text-sm bg-fuchsia-700 text-white hover:bg-fuchsia-800'
+          className: 'transition-colors motion-reduce:transition-none px-5 py-2 rounded-xl font-bold text-sm bg-fuchsia-700 text-white hover:bg-fuchsia-800'
         }, idx + 1 >= total ? 'See results \u2192' : 'Next item \u2192')
       )
     );

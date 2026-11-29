@@ -46,8 +46,14 @@ const STUDENT_SAVE_ANIMATION_CSS = `
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
 }
 .student-save-history-pulse { animation: student-save-history-pulse 2s infinite; }
+[data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
+[data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+@media (forced-colors: active) {
+  [data-student-save-adventure="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   .student-save-history-pulse { animation: none; }
+  [data-student-save-adventure="true"], [data-student-save-adventure="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 `;
 function getStudentSaveThemeStyles(themeContext = {}) {
@@ -245,6 +251,7 @@ function StudentSaveAdventurePanel({
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("style", null, STUDENT_SAVE_ANIMATION_CSS), /* @__PURE__ */ React.createElement(
     "section",
     {
+      "data-student-save-adventure": "true",
       className: cx(styles.savePanel, "rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in slide-in-from-left-4 motion-reduce:animate-none shadow-lg"),
       "aria-labelledby": saveTitleId
     },
@@ -291,7 +298,7 @@ function StudentSaveAdventurePanel({
       " ",
       tr("common.submit", "Submit")
     ))
-  ), adventureAvailable && /* @__PURE__ */ React.createElement("section", { className: cx(styles.adventurePanel, "rounded-3xl shadow-lg overflow-hidden shrink-0 mb-4"), "aria-labelledby": adventureTitleId }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.adventureHeader, "p-3 flex justify-between items-center") }, /* @__PURE__ */ React.createElement("div", { id: adventureTitleId, className: cx("text-sm font-bold flex items-center gap-2", styles.adventureTitle) }, /* @__PURE__ */ React.createElement(MapIcon, { size: 16, "aria-hidden": "true" }), " ", tr("adventure.title", "Adventure")), safePoints >= rawUnlockXp && /* @__PURE__ */ React.createElement("span", { className: cx("text-[11px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1", styles.unlockedBadge), role: "status" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 10, "aria-hidden": "true" }), " ", tr("adventure.unlocked", "Unlocked"))), /* @__PURE__ */ React.createElement("div", { className: "p-4" }, safePoints < rawUnlockXp ? /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center gap-3 mb-2", styles.muted) }, /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Lock, { size: 20 })), /* @__PURE__ */ React.createElement("div", { className: "text-xs" }, /* @__PURE__ */ React.createElement("strong", { className: cx("block", styles.adventureTitle) }, tr("adventure.locked_status", "Adventure locked")), tr("adventure.earn", "Earn"), " ", /* @__PURE__ */ React.createElement("span", { className: cx("font-bold", styles.accentText) }, rawUnlockXp, " XP"), " ", tr("adventure.to_unlock", "to unlock"))), /* @__PURE__ */ React.createElement(
+  ), adventureAvailable && /* @__PURE__ */ React.createElement("section", { "data-student-save-adventure": "true", className: cx(styles.adventurePanel, "rounded-3xl shadow-lg overflow-hidden shrink-0 mb-4"), "aria-labelledby": adventureTitleId }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.adventureHeader, "p-3 flex justify-between items-center") }, /* @__PURE__ */ React.createElement("div", { id: adventureTitleId, className: cx("text-sm font-bold flex items-center gap-2", styles.adventureTitle) }, /* @__PURE__ */ React.createElement(MapIcon, { size: 16, "aria-hidden": "true" }), " ", tr("adventure.title", "Adventure")), safePoints >= rawUnlockXp && /* @__PURE__ */ React.createElement("span", { className: cx("text-[11px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1", styles.unlockedBadge), role: "status" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 10, "aria-hidden": "true" }), " ", tr("adventure.unlocked", "Unlocked"))), /* @__PURE__ */ React.createElement("div", { className: "p-4" }, safePoints < rawUnlockXp ? /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center gap-3 mb-2", styles.muted) }, /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Lock, { size: 20 })), /* @__PURE__ */ React.createElement("div", { className: "text-xs" }, /* @__PURE__ */ React.createElement("strong", { className: cx("block", styles.adventureTitle) }, tr("adventure.locked_status", "Adventure locked")), tr("adventure.earn", "Earn"), " ", /* @__PURE__ */ React.createElement("span", { className: cx("font-bold", styles.accentText) }, rawUnlockXp, " XP"), " ", tr("adventure.to_unlock", "to unlock"))), /* @__PURE__ */ React.createElement(
     "div",
     {
       className: cx("w-full rounded-full h-2.5 overflow-hidden", styles.progressTrack),

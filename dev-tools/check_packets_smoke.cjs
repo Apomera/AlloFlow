@@ -224,8 +224,13 @@ async function main() {
       const runs = async (page, frame, where) => {
         const bad = watch(page);
         try {
-          await frame.waitForSelector('#learner-name', { timeout: 20000 });
-          await frame.fill('#learner-name', 'Smoke');
+          await frame.waitForSelector('#learner-adj, #learner-name', { state: 'attached', timeout: 20000 });
+          if (await frame.locator('#learner-adj').count()) {
+            await frame.selectOption('#learner-adj', { index: 1 });
+            await frame.selectOption('#learner-animal', { index: 1 });
+          } else {
+            await frame.fill('#learner-name', 'Smoke');
+          }
           await frame.click('#app button.primary');
           await page.waitForTimeout(800);
           const state = await frame.evaluate(async () => {
@@ -279,8 +284,13 @@ async function main() {
       let page = await context.newPage();
       let bad = watch(page);
       await page.goto('file:///' + file.replace(/\\/g, '/'), { waitUntil: 'load' });
-      await page.waitForSelector('#learner-name', { timeout: 20000 });
-      await page.fill('#learner-name', 'Smoke');
+      await page.waitForSelector('#learner-adj, #learner-name', { state: 'attached', timeout: 20000 });
+      if (await page.locator('#learner-adj').count()) {
+        await page.selectOption('#learner-adj', { index: 1 });
+        await page.selectOption('#learner-animal', { index: 1 });
+      } else {
+        await page.fill('#learner-name', 'Smoke');
+      }
       await page.click('#app button.primary');
       let code = '';
       for (let step = 0; step < 80 && !code; step++) {

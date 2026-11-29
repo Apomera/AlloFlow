@@ -4328,6 +4328,47 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         setKL({ klUnits: next });
         klAnnounce(next === 'C' ? __alloT('stem.kitchenlab.sr_units_c', 'Temperatures now shown in Celsius.') : __alloT('stem.kitchenlab.sr_units_f', 'Temperatures now shown in Fahrenheit.'));
       }
+      function klSpeakText(text) {
+        var clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            klAnnounce(__alloT('stem.kitchenlab.audio_muted', 'Audio is muted in top bar.'));
+            return;
+          }
+        } catch (e) {}
+        if (typeof ctx.handleSpeak === 'function') {
+          try { ctx.handleSpeak(clean); return; } catch (e) {}
+        }
+        try {
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            window.AlloSpeechPlayer.speak(clean);
+            return;
+          }
+        } catch (e) {}
+        try {
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+          }
+        } catch (e) {}
+      }
+      function klDownloadText(text, filename, srMsg) {
+        try {
+          var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = filename || 'kitchen-lab-notes.txt';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+          klAnnounce(srMsg || ('Downloaded ' + (filename || 'kitchen-lab-notes.txt')));
+        } catch (e) {
+          klAnnounce(__alloT('stem.kitchenlab.sr_download_failed', 'Could not download text file.'));
+        }
+      }
       function setKL(patch) {
         if (typeof setLabToolData !== 'function') return;
         setLabToolData(function(prev) {
@@ -6352,11 +6393,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   };
                   if (typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(function(ok) { done(ok !== false); }).catch(function() { done(legacyCopy(text)); }); return; }
                   if (legacyCopy(text)) { done(true); return; }
-                  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function() { done(true); }).catch(function() { done(false); }); return; }
-                  done(false);
+                  Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function() { done(true); }).catch(function() { done(false); });
                 },
                 style: { padding: '6px 12px', background: 'rgba(15,23,42,0.7)', color: '#fde68a', border: '1px solid rgba(251,146,60,0.45)', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer' } },
                 d.klPortfolioCopied === 'ok' ? '✓ Portfolio copied' : '📄 Copy my portfolio'),
+              h('button', { type: 'button',
+                onClick: function() { klDownloadText(portfolioText(d, units), 'kitchen-lab-portfolio.txt', 'Portfolio downloaded as text.'); },
+                style: { padding: '6px 12px', background: 'rgba(15,23,42,0.7)', color: '#bae6fd', border: '1px solid rgba(125,211,252,0.45)', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer' } },
+                __alloT('stem.kitchenlab.download_portfolio', '⬇ Download .txt')),
               d.klPortfolioCopied === 'fail' && d.klPortfolioText ? h('textarea', { readOnly: true, value: d.klPortfolioText, 'aria-label': __alloT('stem.kitchenlab.portfolio_text','Portfolio text'), rows: 6, onFocus: function(e) { e.target.select(); }, onCopy: function() { setKL({ klPortfolioCopied: 'ok' }); },
                 style: { width: '100%', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 11, background: 'rgba(15,23,42,0.7)', color: '#e2e8f0', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 8, padding: 8 } }) : null);
           })(),
@@ -6766,8 +6810,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 };
                 if (typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(function(ok) { done(ok !== false); }).catch(function() { done(legacyCopy(text)); }); return; }
                 if (legacyCopy(text)) { done(true); return; }
-                if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function() { done(true); }).catch(function() { done(false); }); return; }
-                done(false);
+                Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function() { done(true); }).catch(function() { done(false); });
               },
               style: { padding: '6px 12px', background: 'rgba(15,23,42,0.7)', color: '#fde68a', border: '1px solid rgba(251,146,60,0.45)', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer' } },
               d.klWorksheetCopied === 'ok' ? '✓ Class set copied' : '📋 Copy a class set (5 cases)')));
@@ -7959,12 +8002,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 };
                 if (typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(function(ok) { done(ok !== false); }).catch(function() { done(legacyCopy(text)); }); return; }
                 if (legacyCopy(text)) { done(true); return; }
-                if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function() { done(true); }).catch(function() { done(false); }); return; }
-                done(false);
+                Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function() { done(true); }).catch(function() { done(false); });
               },
               style: { padding: '12px 20px', background: 'transparent', color: '#bae6fd',
                 border: '1px solid rgba(125,211,252,0.45)', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' } },
               d.klReportCopied === 'ok' ? __alloT('stem.kitchenlab.report_copied', '✓ Report copied') : __alloT('stem.kitchenlab.copy_cook_report', '📋 Copy cook report')),
+            h('button', { type: 'button', onClick: function() { klSpeakText(cookReport(rec, d, units)); },
+              style: { padding: '12px 18px', background: 'transparent', color: '#fde68a',
+                border: '1px solid rgba(251,191,36,0.45)', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' } },
+              __alloT('stem.kitchenlab.listen_report', '🔊 Listen')),
+            h('button', { type: 'button', onClick: function() { klDownloadText(cookReport(rec, d, units), 'kitchen-lab-cook-report.txt', __alloT('stem.kitchenlab.sr_report_downloaded', 'Cook report downloaded as text.')); },
+              style: { padding: '12px 18px', background: 'transparent', color: '#cbd5e1',
+                border: '1px solid rgba(148,163,184,0.45)', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' } },
+              __alloT('stem.kitchenlab.download_cook_report', '⬇ Download .txt')),
             !inTournament ? h('button', { type: 'button', onClick: function() { setKL({ recipePhase: 'idle', recipeActiveId: null, klReportCopied: null,
                 competitionActive: false, competitionConstraints: [], competitionDeadline: null }); },
               style: { padding: '12px 24px', background: 'transparent', color: '#fde68a',

@@ -493,7 +493,7 @@ Return only JSON: {"terms": ["term"]}`;
             <label className="block text-xs font-bold" htmlFor={id + '-word-suggest'}>{say(t('source_start.suggest_label'), 'Need ideas? Suggest words for a topic')}
               <input id={id + '-word-suggest'} data-source-word-suggest-topic type="text" value={topic} maxLength={300} disabled={blocked}
                 aria-describedby={id + '-word-suggest-help'} onChange={event => { setTopic(event.target.value); setSuggestNote(''); }}
-                onKeyDown={event => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); suggestWords(); } }} className={fieldClass} />
+                onKeyDown={event => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); suggestWords(); } }} className={fieldClass} />
             </label>
             <p id={id + '-word-suggest-help'} className="m-0 mt-1 text-xs leading-relaxed text-slate-700">{suggestRoom < 1
               ? say(t('source_start.suggest_full'), 'Your list already has 40 entries.')
@@ -1190,7 +1190,14 @@ function UniversalSettingsPanel(props) {
     }
     const showCopied = () => addToast((t('standards_finder.toast_attached_copied') || 'Standard attached; direction copied — paste it into your topic or source field.'), 'success');
     const showManual = () => addToast((t('standards_finder.toast_attached_manual') || 'Standard attached. Copy the direction text manually.'), 'info');
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(brief)).then((ok) => {
+        if (ok) { showCopied(); return; }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          Promise.resolve(navigator.clipboard.writeText(brief)).then(showCopied, showManual);
+        } else { showManual(); }
+      }, showManual);
+    } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       Promise.resolve(navigator.clipboard.writeText(brief)).then(showCopied, showManual);
     } else {
       showManual();
@@ -1440,7 +1447,7 @@ function UniversalSettingsPanel(props) {
                                             type="text"
                                             value={aiStandardQuery}
                                             onChange={(e) => setAiStandardQuery(e.target.value)}
-                                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && aiTextAvailable) handleFindStandards(gradeLevel); }}
+                                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && aiTextAvailable) handleFindStandards(gradeLevel); }}
                                             placeholder={(t('standards.describe_skill_placeholder', { grade: gradeLevel }) || `Describe skill (e.g. "identify main idea") for ${gradeLevel}...`)}
                                             className={`${SIDEBAR_PANEL_UI.control} min-w-0 flex-grow text-xs`}
                                         />
@@ -1497,7 +1504,7 @@ function UniversalSettingsPanel(props) {
                                                 setStandardInputValue(e.target.value);
                                                 setLocalResolution(null);
                                             }}
-                                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') handleAddStandard(); }}
+                                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleAddStandard(); }}
                                             placeholder={t('standards.manual_placeholder')}
                                             className={`${SIDEBAR_PANEL_UI.control} min-w-0 flex-grow`}
                                         />
@@ -3064,7 +3071,7 @@ function SourceView(props) {
           <h3 id="source-refine-title" className="font-bold text-slate-900">{say('source_view.refine_title', 'Ask AI to adjust this text')}</h3>
           <p className="mt-1 text-xs text-slate-600">{say('source_view.refine_desc', 'You get a suggested rewrite to review. Your text changes only if you use it.')}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <input type="text" data-source-refine-input value={refineInstruction} onChange={(event) => setRefineInstruction(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); suggestRewrite(); } }} aria-label={say('source_view.refine_label', 'What should change?')} placeholder={say('source_view.refine_placeholder', 'For example: shorten to about 300 words')} className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-slate-400 px-3" />
+            <input type="text" data-source-refine-input value={refineInstruction} onChange={(event) => setRefineInstruction(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); suggestRewrite(); } }} aria-label={say('source_view.refine_label', 'What should change?')} placeholder={say('source_view.refine_placeholder', 'For example: shorten to about 300 words')} className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-slate-400 px-3" />
             <button type="button" data-source-refine-go disabled={refining || !refineInstruction.trim()} onClick={suggestRewrite} className="min-h-11 rounded-lg border border-violet-700 bg-white px-3 font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-60">{refining ? say('source_view.refining', 'Writing a suggestion…') : say('source_view.refine_go', 'Suggest a rewrite')}</button>
           </div>
         </section>
@@ -3135,7 +3142,7 @@ function SourceInputPanel(props) {
                                       onChange={(e) => setUrlSearchQuery(e.target.value)}
                                       placeholder={t('wizard.topic_find_placeholder', { grade: gradeLevel }) || `e.g. Photosynthesis for ${gradeLevel}...`}
                                       className="flex-grow text-sm p-2 border border-indigo-600 rounded-md focus:ring-2 focus:ring-indigo-200"
-                                      onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && aiTextAvailable) handleAiUrlSearch(); }}
+                                      onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && aiTextAvailable) handleAiUrlSearch(); }}
                                       autoFocus
                                   />
                                   <button type="button"
@@ -3204,7 +3211,7 @@ function SourceInputPanel(props) {
                                   onChange={(e) => setUrlToFetch(e.target.value)}
                                   placeholder={t('common.url_placeholder')}
                                   className="flex-grow text-sm p-2 border border-indigo-600 rounded-md focus:ring-2 focus:ring-indigo-200"
-                                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') handleUrlFetch(); }}
+                                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleUrlFetch(); }}
                                   autoFocus
                                 />
                                 <button type="button"
@@ -3978,7 +3985,7 @@ function QuizPanel(props) {
               <button type="button" onClick={deleteSelectedPreset} disabled={!selectedPresetId} className="px-2 text-xs font-semibold rounded border border-rose-200 text-rose-700 bg-white disabled:opacity-40">{qzText('presets_delete', 'Delete')}</button>
             </div>}
             <div className="flex gap-2">
-              <input aria-label={qzText('preset_name_aria', 'New preset name')} value={presetName} onChange={(event) => setPresetName(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); savePreset(); } }} maxLength="50" placeholder={qzText('preset_name_placeholder', 'e.g. Friday concept check')} className="flex-1 min-w-0 text-xs border-slate-300 rounded-md p-2 bg-white" />
+              <input aria-label={qzText('preset_name_aria', 'New preset name')} value={presetName} onChange={(event) => setPresetName(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); savePreset(); } }} maxLength="50" placeholder={qzText('preset_name_placeholder', 'e.g. Friday concept check')} className="flex-1 min-w-0 text-xs border-slate-300 rounded-md p-2 bg-white" />
               <button type="button" onClick={savePreset} disabled={assessedTotal <= 0} className="px-3 text-xs font-bold rounded bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40">{qzText('preset_save', 'Save')}</button>
             </div>
             {presetStatus && <p role="status" className="text-xs text-slate-600">{presetStatus}</p>}
@@ -5172,11 +5179,20 @@ function GeneratorActionsView(props) {
               #tour-generator-actions > :where([id^="tour-tool-"],[id^="ui-tool-"]) > div:first-child > button:first-child {
                 min-height: 48px;
               }
+              #tour-generator-actions :where(button,a,summary,[role="button"],input,select,textarea,label) {
+                touch-action: manipulation;
+              }
+              #tour-generator-actions :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
+                outline: 2px solid #4f46e5;
+                outline-offset: 2px;
+              }
               @media (prefers-reduced-motion: reduce) {
                 #tour-generator-actions > :where([id^="tour-tool-"],[id^="ui-tool-"]) { transition: none !important; }
+                #tour-generator-actions, #tour-generator-actions * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
               }
               @media (forced-colors: active) {
                 #tour-generator-actions > :where([id^="tour-tool-"],[id^="ui-tool-"]) { border: 1px solid CanvasText !important; }
+                #tour-generator-actions :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
               }
             `}</style>
             {!guidedMode && (() => {
@@ -5830,7 +5846,7 @@ function SourceChangeControl({ t, inputText, sourceRecord, setSourceReplacement 
       </button>
       {asking && (
         <div data-source-change-confirm role="alertdialog" aria-modal="false" aria-labelledby="source-change-title" aria-describedby="source-change-desc"
-          onKeyDown={(event) => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229)) { event.preventDefault(); event.stopPropagation(); keep(); } }}
+          onKeyDown={(event) => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); keep(); } }}
           className="basis-full w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-left text-xs text-amber-950">
           <h3 id="source-change-title" className="text-sm font-bold">{say('sidebar.source_change_title', 'Choose a different source?')}</h3>
           <p id="source-change-desc" className="mt-1">{inUse
@@ -6084,7 +6100,7 @@ function SourceInputShellView(props) {
   if (typeof window !== 'undefined') window.__alloOpenPdfProjectFile = openPdfProjectFile;
   return (
 <div style={{display: isGuidedToolVisible('source-input') ? undefined : 'none'}} id="tour-input-panel" data-help-key="source_input" className={`bg-white rounded-3xl shadow-indigo-500/10 border transition-all motion-reduce:transition-none overflow-hidden shrink-0 ${activeView === 'input' ? 'border-indigo-600 shadow-indigo-500/20' : 'border-slate-200 hover:border-indigo-200'}`}>
-            <style>{'.allo-source-action-grid{display:grid;min-width:0;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.allo-source-action-grid>button,.allo-source-action-grid>label{min-height:44px;justify-content:center;text-align:center}'}</style>
+            <style>{'.allo-source-action-grid{display:grid;min-width:0;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.allo-source-action-grid>button,.allo-source-action-grid>label{min-height:44px;justify-content:center;text-align:center}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors:active){#tour-input-panel :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}@media (prefers-reduced-motion:reduce){#tour-input-panel,#tour-input-panel *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'}</style>
             <div className="border-b border-slate-100 bg-slate-50 p-4">
               <h2 id="source-ready-title" tabIndex={-1} className="m-0 text-sm font-semibold text-slate-700">
                 <button type="button" aria-expanded={expandedTools.includes('source-input')} onClick={() => toggleTool('source-input')} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-start hover:bg-indigo-50 focus-visible:outline-indigo-600">

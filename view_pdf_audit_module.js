@@ -669,7 +669,7 @@ var X = _lazyIcon('X');
   return Object.freeze({ version: 1, guides: GUIDES, guideFor: guideFor, guideById: guideById, guidesForRun: guidesForRun, unsureOption: UNSURE, sourceContext: sourceContext, wcagRefs: wcagRefs });
 });
 
-const _PDF_WORKSPACE_CSS = '.allo-docsuite.pdf-workspace { --pw-bg:#fff; --pw-ink:#17243b; --pw-muted:#475569; --pw-line:#cbd5e1; --pw-soft:#f1f5f9; --pw-accent:#3730a3; --pw-active:#eef2ff; padding:16px; }\n.allo-docsuite.pdf-workspace[data-workspace-theme="dark"] { --pw-bg:#111827; --pw-ink:#f1f5f9; --pw-muted:#cbd5e1; --pw-line:#64748b; --pw-soft:#1e293b; --pw-accent:#c7d2fe; --pw-active:#272653; }\n.allo-docsuite.pdf-workspace[data-workspace-theme="contrast"] { --pw-bg:#000; --pw-ink:#fff; --pw-muted:#fff; --pw-line:#fff; --pw-soft:#000; --pw-accent:#ffeb3b; --pw-active:#000; }\n.pdf-workspace .pdf-workspace-shell { width:100%; max-width:1060px; max-height:94vh; max-height:94dvh; border:1px solid var(--pw-line); border-radius:20px; overflow-y:auto; overflow-x:clip; background:var(--pw-bg); color:var(--pw-ink); scrollbar-gutter:stable; scroll-padding-top:260px; }\n.pdf-workspace .pdf-workspace-header { position:sticky; top:0; z-index:30; background:var(--pw-bg); color:var(--pw-ink); padding:20px 24px 12px; border-bottom:1px solid var(--pw-line); text-align:start; }\n.pdf-workspace .pdf-workspace-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }\n.pdf-workspace .pdf-workspace-identity { min-width:0; }\n.pdf-workspace .pdf-workspace-eyebrow { color:var(--pw-muted); font-size:11px; font-weight:700; letter-spacing:.04em; margin:0 0 4px; }\n.pdf-workspace .pdf-workspace-identity h2 { font-size:20px; font-weight:750; line-height:1.3; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-window-actions { display:flex; align-items:center; flex-shrink:0; }\n.pdf-workspace .pdf-workspace-window-actions button { min-width:44px; min-height:44px; background:var(--pw-bg); color:var(--pw-ink); border-color:var(--pw-line); box-shadow:none; }\n.pdf-workspace .pdf-workspace-stages { display:flex; margin:18px 0 14px; padding:0; gap:8px; list-style:none; }\n.pdf-workspace .pdf-workspace-stages li { display:flex; align-items:center; gap:7px; flex:1; font-size:12px; font-weight:600; line-height:1.3; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-step-number { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; border:1px solid var(--pw-line); width:26px; height:26px; border-radius:50%; font-size:11px; }\n.pdf-workspace .pdf-workspace-stages [aria-current="step"] { color:var(--pw-accent); font-weight:800; }\n.pdf-workspace .pdf-workspace-stages [aria-current="step"] .pdf-workspace-step-number { color:var(--pw-accent); border:2px solid var(--pw-accent); background:var(--pw-active); }\n.pdf-workspace .pdf-workspace-status { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background:var(--pw-soft); border:1px solid var(--pw-line); border-inline-start:4px solid var(--pw-muted); border-radius:10px; }\n.pdf-workspace .pdf-workspace-status[data-tone="working"] { border-inline-start-color:var(--pw-accent); }\n.pdf-workspace .pdf-workspace-status[data-tone="attention"] { border-inline-start-color:#b45309; }\n.pdf-workspace .pdf-workspace-status[data-tone="ready"] { border-inline-start-color:#15803d; }\n.pdf-workspace .pdf-workspace-status-title { margin:0; font-size:14px; font-weight:750; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-status-detail { margin:3px 0 0; max-width:75ch; font-size:12px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-primary { flex-shrink:0; background:var(--pw-accent); color:var(--pw-bg); padding:10px 14px; min-height:44px; border:1px solid var(--pw-accent); border-radius:8px; font-weight:700; font-size:12px; }\n.pdf-workspace .pdf-workspace-nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }\n.pdf-workspace .pdf-workspace-nav button { color:var(--pw-accent); font-size:12px; font-weight:650; padding:7px 10px; border-radius:6px; min-height:44px; }\n.pdf-workspace .pdf-workspace-nav button:hover { background:var(--pw-active); text-decoration:underline; }\n.pdf-workspace .pdf-workspace-sources { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:24px; text-align:start; }\n.pdf-workspace .pdf-workspace-sources button { padding:14px; border:1px solid var(--pw-line); border-radius:12px; background:var(--pw-bg); color:var(--pw-ink); text-align:start; }\n.pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { border:2px solid var(--pw-accent); padding:13px; background:var(--pw-active); }\n.pdf-workspace .pdf-workspace-sources strong { display:block; font-size:14px; }\n.pdf-workspace .pdf-workspace-sources span { display:block; margin-top:4px; font-size:11px; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-manual { border:1px solid var(--pw-line); border-radius:12px; margin:12px 0; padding:12px 16px; color:var(--pw-ink); background:var(--pw-bg); text-align:start; }\n.pdf-workspace .pdf-workspace-manual > summary { font-weight:700; font-size:13px; cursor:pointer; min-height:44px; padding:10px 0; }\n.pdf-workspace .pdf-workspace-manual > div { flex-wrap:wrap; margin-top:14px; }\n.pdf-workspace .pdf-workspace-afterfix { display:grid; grid-template-columns:auto minmax(160px,1fr); align-items:center; gap:8px 14px; margin:14px 0; max-width:600px; text-align:start; font-size:12px; font-weight:700; }\n.pdf-workspace .pdf-workspace-afterfix select { min-height:44px; padding:9px 12px; border:1px solid var(--pw-line); border-radius:8px; color:var(--pw-ink); background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-afterfix small { grid-column:1 / -1; font-size:11px; font-weight:400; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-batch-row { flex-wrap:wrap; text-align:start; padding:10px 12px; gap:8px; }\n.pdf-workspace .pdf-workspace-batch-name { min-width:120px; overflow-wrap:anywhere; white-space:normal; }\n.pdf-workspace .pdf-workspace-batch-status { display:flex; flex-direction:column; font-size:11px; min-width:140px; }\n.pdf-workspace .pdf-workspace-batch-status span { font-weight:400; }\n.pdf-workspace .pdf-workspace-batch-queue { max-height:320px; }\n.pdf-workspace .pdf-workspace-header :focus-visible, .pdf-workspace .pdf-workspace-sources :focus-visible, .pdf-workspace .pdf-workspace-manual :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n.pdf-workspace button:disabled { cursor:not-allowed; }\n@media(max-width:600px) {\n .allo-docsuite.pdf-workspace { padding:0; }\n .pdf-workspace .pdf-workspace-shell { max-height:100vh; max-height:100dvh; border-radius:0; scroll-padding-top:280px; }\n .pdf-workspace .pdf-workspace-header { padding:12px; }\n .pdf-workspace .pdf-workspace-identity h2 { font-size:16px; }\n .pdf-workspace .pdf-workspace-eyebrow { font-size:10px; }\n .pdf-workspace .pdf-workspace-eyebrow span { display:none; }\n .pdf-workspace .pdf-workspace-stages { margin:10px 0; }\n .pdf-workspace .pdf-workspace-stages li { flex:0; position:relative; }\n .pdf-workspace .pdf-workspace-stages li > span:last-child { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }\n .pdf-workspace .pdf-workspace-stages [aria-current="step"] { flex:1; }\n .pdf-workspace .pdf-workspace-stages [aria-current="step"] > span:last-child { position:static; width:auto; height:auto; margin:0; overflow:visible; clip:auto; white-space:normal; display:inline; }\n .pdf-workspace .pdf-workspace-step-number { width:22px; height:22px; }\n .pdf-workspace .pdf-workspace-status { flex-wrap:wrap; padding:10px; gap:8px; }\n .pdf-workspace .pdf-workspace-status-detail { font-size:11px; }\n .pdf-workspace .pdf-workspace-primary { padding:8px 12px; min-height:44px; }\n .pdf-workspace .pdf-workspace-nav { gap:0; }\n .pdf-workspace .pdf-workspace-nav button { padding:7px; font-size:11px; }\n .pdf-workspace .pdf-workspace-sources { gap:6px; margin-bottom:18px; }\n .pdf-workspace .pdf-workspace-sources button { padding:10px 8px; }\n .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { padding:9px 7px; }\n .pdf-workspace .pdf-workspace-sources strong { font-size:12px; }\n .pdf-workspace .pdf-workspace-sources span { font-size:10px; }\n .pdf-workspace .pdf-workspace-shell > .p-8, .pdf-workspace .pdf-workspace-shell > .p-12 { padding:16px; }\n .pdf-workspace .pdf-workspace-afterfix { grid-template-columns:1fr; }\n}\n@media(max-height:550px) {\n .pdf-workspace .pdf-workspace-header { position:relative; }\n .pdf-workspace .pdf-workspace-shell { scroll-padding-top:12px; }\n}\n@media(prefers-reduced-motion:reduce) { .pdf-workspace *, .pdf-workspace *::before, .pdf-workspace *::after { animation-duration:0s !important; transition-duration:0s !important; scroll-behavior:auto !important; } }\n.pdf-workspace .pdf-workspace-results { padding:20px 24px; }\n@media(max-width:600px) { .pdf-workspace .pdf-workspace-results { padding:14px; } }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-results [aria-labelledby="pdf-audit-title"] { padding:0; }\n .pdf-workspace .pdf-workspace-results button.whitespace-nowrap { white-space:normal; max-width:100%; }\n}\n.pdf-workspace .pdf-workspace-sources .pdf-workspace-selected { display:inline; font-size:inherit; color:inherit; margin:0; }\n\n.pdf-workspace .pdf-workspace-batch-filters { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; text-align:start; }\n.pdf-workspace .pdf-workspace-batch-filters button { border:1px solid var(--pw-line); border-radius:8px; background:var(--pw-bg); color:var(--pw-ink); padding:7px 10px; min-height:44px; font-size:12px; }\n.pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"] { border:2px solid var(--pw-accent); padding:6px 9px; background:var(--pw-active); color:var(--pw-accent); font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-error { flex-basis:100%; min-width:0; border-top:1px solid var(--pw-line); padding-top:6px; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-batch-error summary { cursor:pointer; min-height:44px; padding:10px 0; font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-error p { margin:4px 0; line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap; }\n.pdf-workspace .pdf-workspace-batch-empty { padding:12px; text-align:start; color:var(--pw-muted); font-size:12px; }\n.pdf-workspace .pdf-workspace-batch-filters :focus-visible, .pdf-workspace .pdf-workspace-batch-queue :focus-visible, .pdf-workspace .pdf-workspace-batch-progress :focus-visible { outline:3px solid var(--pw-accent); outline-offset:2px; }\n\n.pdf-workspace .pdf-workspace-batch-actions { flex-wrap:wrap; }\n.pdf-workspace .pdf-workspace-batch-actions > button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }\n\n.pdf-workspace .pdf-workspace-recovery { margin:10px 0; padding:10px 12px; border:1px solid var(--pw-line); border-inline-start:4px solid var(--pw-accent); border-radius:8px; background:var(--pw-soft); color:var(--pw-ink); text-align:start; font-size:12px; }\n.pdf-workspace .pdf-workspace-recovery[data-tone="attention"] { border-inline-start-color:#b45309; }\n.pdf-workspace .pdf-workspace-recovery p { margin:3px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-recovery button { min-height:44px; border:1px solid var(--pw-line); border-radius:6px; padding:8px 12px; margin-top:6px; color:var(--pw-accent); }\n.pdf-workspace .pdf-workspace-batch-review { flex-basis:100%; min-width:0; border-top:1px solid var(--pw-line); color:var(--pw-ink); overflow-wrap:anywhere; }\n.pdf-workspace .pdf-workspace-batch-review summary { min-height:44px; padding:10px 0; cursor:pointer; font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-review p { margin:6px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-batch-review dl > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:3px 0; }\n.pdf-workspace .pdf-workspace-batch-review ul { padding-inline-start:20px; list-style:disc; }\n.pdf-workspace .pdf-workspace-batch-review li { margin:6px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-recovery :focus-visible { outline:3px solid var(--pw-accent); outline-offset:2px; }\n\n.pdf-workspace .pdf-workspace-settings { text-align:start; margin:14px 0; padding:16px; border:1px solid var(--pw-line); border-radius:12px; background:var(--pw-soft); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-settings summary { min-height:44px; padding:10px 0; font-size:14px; font-weight:750; cursor:pointer; }\n.pdf-workspace .pdf-workspace-settings p { font-size:13px; line-height:1.55; margin:12px 0; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-settings fieldset { min-width:0; margin-top:18px; padding:14px; border:1px solid var(--pw-line); border-radius:10px; background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-settings legend { font-size:14px; font-weight:750; padding:0 6px; }\n.pdf-workspace .pdf-workspace-settings fieldset > div, .pdf-workspace .pdf-workspace-settings fieldset > label { margin-bottom:16px; }\n.pdf-workspace .pdf-workspace-settings fieldset > :last-child { margin-bottom:0; }\n.pdf-workspace .pdf-workspace-settings div, .pdf-workspace .pdf-workspace-settings label, .pdf-workspace .pdf-workspace-settings select { font-size:13px; line-height:1.55; }\n.pdf-workspace .pdf-workspace-settings .flex { flex-wrap:wrap; gap:4px 12px; }\n.pdf-workspace .pdf-workspace-settings input[type=range] { min-height:44px; }\n.pdf-workspace .pdf-workspace-settings select { min-height:44px; }\n.pdf-workspace .pdf-workspace-pacing { display:flex; gap:10px; align-items:flex-start; padding:12px; margin:12px 0; border:1px solid var(--pw-line); border-radius:8px; background:var(--pw-active); color:var(--pw-ink); font-size:13px; text-align:start; }\n.pdf-workspace .pdf-workspace-pacing input { margin-top:4px; width:18px; height:18px; flex-shrink:0; }\n.pdf-workspace .pdf-workspace-pacing span span, .pdf-workspace .pdf-workspace-pacing small { display:block; margin-top:5px; font-size:13px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-window-actions { gap:6px; }\n.pdf-workspace .pdf-workspace-log-button { min-width:44px; min-height:44px; }\n.pdf-workspace .pdf-workspace-log-button > span:last-child:not(:nth-child(2)) { display:none; }\n.pdf-workspace .pdf-workspace-identity { flex:1; }\n.pdf-workspace .pdf-workspace-outcome { border-color:var(--pw-line); background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-outcome[data-tone=attention] { border-color:#b45309; }\n.pdf-workspace .pdf-workspace-outcome[data-tone=ready] { border-color:#15803d; }\n.pdf-workspace .pdf-workspace-evidence { border:1px solid var(--pw-line); border-radius:8px; padding:12px; }\n.pdf-workspace .pdf-workspace-evidence > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-evidence-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }\n.pdf-workspace .pdf-workspace-wait-details { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-settings :focus-visible, .pdf-workspace .pdf-workspace-evidence :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-settings { padding:12px; }\n .pdf-workspace .pdf-workspace-settings fieldset { padding:12px; }\n .pdf-workspace .pdf-workspace-log-button { padding:6px; }\n .pdf-workspace .pdf-workspace-log-button > span:first-child { display:none; }\n .pdf-workspace .pdf-workspace-eyebrow { max-width:160px; }\n}\n\n.pdf-workspace-audit-wait { max-width: 36rem; margin: .75rem auto; padding: .75rem; border: 1px solid var(--pw-line); border-radius: .75rem; background: var(--pw-soft); color: var(--pw-ink); font-size: .875rem; line-height: 1.5; }\n.pdf-workspace-audit-wait p { margin: 0; }\n\n.pdf-workspace [data-help-key="pdf_audit_stop"] { background:var(--pw-bg); color:var(--pw-ink); border-color:var(--pw-line); }\n\n.pdf-workspace .pdf-workspace-repairs { width:100%; min-width:0; border:1px solid var(--pw-line); border-radius:10px; padding:12px 14px; background:var(--pw-soft); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-repairs > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-repairs > p { font-size:13px; line-height:1.5; color:var(--pw-muted); margin:10px 0; max-width:75ch; }\n.pdf-workspace .pdf-workspace-repair-actions { display:flex; flex-wrap:wrap; gap:10px; }\n.pdf-workspace .pdf-workspace-repair-actions > button { max-width:100%; white-space:normal; }\n.pdf-workspace .pdf-workspace-repairs :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n\n.pdf-workspace .pdf-workspace-review { background:var(--pw-bg); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-review-list { display:flex; flex-direction:column; gap:8px; margin:10px 0; padding:0; list-style:none; }\n.pdf-workspace .pdf-workspace-review-row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; padding:12px; background:var(--pw-soft); border:1px solid var(--pw-line); color:var(--pw-ink); border-radius:8px; font-size:13px; line-height:1.5; }\n.pdf-workspace .pdf-workspace-review-actions { display:flex; flex-wrap:wrap; gap:6px; margin-inline-start:auto; }\n.pdf-workspace .pdf-workspace-review-actions button, .pdf-workspace .pdf-workspace-reviewed > button { min-height:44px; padding:6px 10px; border:1px solid var(--pw-line); border-radius:6px; background:var(--pw-bg); color:var(--pw-ink); font-size:12px; font-weight:650; white-space:normal; }\n.pdf-workspace .pdf-workspace-reviewed { margin-top:12px; padding-top:8px; border-top:1px solid var(--pw-line); }\n.pdf-workspace .pdf-workspace-reviewed > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-review :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n.pdf-workspace [data-testid="pdf-verification-engine-list"] { font-size:12px; line-height:1.5; gap:8px; margin-top:12px; }\n.pdf-workspace [data-testid="pdf-verification-engine-list"] > li { min-width:0; overflow-wrap:anywhere; }\n.pdf-workspace #pdf-verification-status details { font-size:13px; line-height:1.5; }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-review-actions { width:100%; margin-inline-start:0; }\n .pdf-workspace .pdf-workspace-review-actions button { min-height:44px; flex:1; }\n}\n@media(forced-colors:active) {\n .allo-docsuite.pdf-workspace { --pw-bg:Canvas; --pw-ink:CanvasText; --pw-muted:CanvasText; --pw-line:CanvasText; --pw-soft:Canvas; --pw-accent:Highlight; --pw-active:Canvas; }\n .pdf-workspace .pdf-workspace-primary, .pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"], .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { background:Highlight; color:HighlightText; border-color:Highlight; }\n .pdf-workspace :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important; }\n}';
+const _PDF_WORKSPACE_CSS = '.allo-docsuite.pdf-workspace { --pw-bg:#fff; --pw-ink:#17243b; --pw-muted:#475569; --pw-line:#cbd5e1; --pw-soft:#f1f5f9; --pw-accent:#3730a3; --pw-active:#eef2ff; padding:16px; }\n.allo-docsuite.pdf-workspace[data-workspace-theme="dark"] { --pw-bg:#111827; --pw-ink:#f1f5f9; --pw-muted:#cbd5e1; --pw-line:#64748b; --pw-soft:#1e293b; --pw-accent:#c7d2fe; --pw-active:#272653; }\n.allo-docsuite.pdf-workspace[data-workspace-theme="contrast"] { --pw-bg:#000; --pw-ink:#fff; --pw-muted:#fff; --pw-line:#fff; --pw-soft:#000; --pw-accent:#ffeb3b; --pw-active:#000; }\n.pdf-workspace .pdf-workspace-shell { width:100%; max-width:1060px; max-height:94vh; max-height:94dvh; border:1px solid var(--pw-line); border-radius:20px; overflow-y:auto; overflow-x:clip; background:var(--pw-bg); color:var(--pw-ink); scrollbar-gutter:stable; scroll-padding-top:260px; }\n.pdf-workspace .pdf-workspace-header { position:sticky; top:0; z-index:30; background:var(--pw-bg); color:var(--pw-ink); padding:20px 24px 12px; border-bottom:1px solid var(--pw-line); text-align:start; }\n.pdf-workspace .pdf-workspace-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }\n.pdf-workspace .pdf-workspace-identity { min-width:0; }\n.pdf-workspace .pdf-workspace-eyebrow { color:var(--pw-muted); font-size:11px; font-weight:700; letter-spacing:.04em; margin:0 0 4px; }\n.pdf-workspace .pdf-workspace-identity h2 { font-size:20px; font-weight:750; line-height:1.3; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-window-actions { display:flex; align-items:center; flex-shrink:0; }\n.pdf-workspace .pdf-workspace-window-actions button { min-width:44px; min-height:44px; background:var(--pw-bg); color:var(--pw-ink); border-color:var(--pw-line); box-shadow:none; }\n.pdf-workspace .pdf-workspace-stages { display:flex; margin:18px 0 14px; padding:0; gap:8px; list-style:none; }\n.pdf-workspace .pdf-workspace-stages li { display:flex; align-items:center; gap:7px; flex:1; font-size:12px; font-weight:600; line-height:1.3; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-step-number { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; border:1px solid var(--pw-line); width:26px; height:26px; border-radius:50%; font-size:11px; }\n.pdf-workspace .pdf-workspace-stages [aria-current="step"] { color:var(--pw-accent); font-weight:800; }\n.pdf-workspace .pdf-workspace-stages [aria-current="step"] .pdf-workspace-step-number { color:var(--pw-accent); border:2px solid var(--pw-accent); background:var(--pw-active); }\n.pdf-workspace .pdf-workspace-status { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background:var(--pw-soft); border:1px solid var(--pw-line); border-inline-start:4px solid var(--pw-muted); border-radius:10px; }\n.pdf-workspace .pdf-workspace-status[data-tone="working"] { border-inline-start-color:var(--pw-accent); }\n.pdf-workspace .pdf-workspace-status[data-tone="attention"] { border-inline-start-color:#b45309; }\n.pdf-workspace .pdf-workspace-status[data-tone="ready"] { border-inline-start-color:#15803d; }\n.pdf-workspace .pdf-workspace-status-title { margin:0; font-size:14px; font-weight:750; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-status-detail { margin:3px 0 0; max-width:75ch; font-size:12px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-primary { flex-shrink:0; background:var(--pw-accent); color:var(--pw-bg); padding:10px 14px; min-height:44px; border:1px solid var(--pw-accent); border-radius:8px; font-weight:700; font-size:12px; }\n.pdf-workspace .pdf-workspace-nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }\n.pdf-workspace .pdf-workspace-nav button { color:var(--pw-accent); font-size:12px; font-weight:650; padding:7px 10px; border-radius:6px; min-height:44px; }\n.pdf-workspace .pdf-workspace-nav button:hover { background:var(--pw-active); text-decoration:underline; }\n.pdf-workspace .pdf-workspace-sources { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:24px; text-align:start; }\n.pdf-workspace .pdf-workspace-sources button { padding:14px; border:1px solid var(--pw-line); border-radius:12px; background:var(--pw-bg); color:var(--pw-ink); text-align:start; }\n.pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { border:2px solid var(--pw-accent); padding:13px; background:var(--pw-active); }\n.pdf-workspace .pdf-workspace-sources strong { display:block; font-size:14px; }\n.pdf-workspace .pdf-workspace-sources span { display:block; margin-top:4px; font-size:11px; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-manual { border:1px solid var(--pw-line); border-radius:12px; margin:12px 0; padding:12px 16px; color:var(--pw-ink); background:var(--pw-bg); text-align:start; }\n.pdf-workspace .pdf-workspace-manual > summary { font-weight:700; font-size:13px; cursor:pointer; min-height:44px; padding:10px 0; }\n.pdf-workspace .pdf-workspace-manual > div { flex-wrap:wrap; margin-top:14px; }\n.pdf-workspace .pdf-workspace-afterfix { display:grid; grid-template-columns:auto minmax(160px,1fr); align-items:center; gap:8px 14px; margin:14px 0; max-width:600px; text-align:start; font-size:12px; font-weight:700; }\n.pdf-workspace .pdf-workspace-afterfix select { min-height:44px; padding:9px 12px; border:1px solid var(--pw-line); border-radius:8px; color:var(--pw-ink); background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-afterfix small { grid-column:1 / -1; font-size:11px; font-weight:400; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-batch-row { flex-wrap:wrap; text-align:start; padding:10px 12px; gap:8px; }\n.pdf-workspace .pdf-workspace-batch-name { min-width:120px; overflow-wrap:anywhere; white-space:normal; }\n.pdf-workspace .pdf-workspace-batch-status { display:flex; flex-direction:column; font-size:11px; min-width:140px; }\n.pdf-workspace .pdf-workspace-batch-status span { font-weight:400; }\n.pdf-workspace .pdf-workspace-batch-queue { max-height:320px; }\n.pdf-workspace .pdf-workspace-header :focus-visible, .pdf-workspace .pdf-workspace-sources :focus-visible, .pdf-workspace .pdf-workspace-manual :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n.pdf-workspace :where(button, a, summary, input, select, textarea, label) { touch-action:manipulation; }\n.pdf-workspace button:disabled { cursor:not-allowed; }\n@media(max-width:600px) {\n .allo-docsuite.pdf-workspace { padding:0; }\n .pdf-workspace .pdf-workspace-shell { max-height:100vh; max-height:100dvh; border-radius:0; scroll-padding-top:280px; }\n .pdf-workspace .pdf-workspace-header { padding:12px; }\n .pdf-workspace .pdf-workspace-identity h2 { font-size:16px; }\n .pdf-workspace .pdf-workspace-eyebrow { font-size:10px; }\n .pdf-workspace .pdf-workspace-eyebrow span { display:none; }\n .pdf-workspace .pdf-workspace-stages { margin:10px 0; }\n .pdf-workspace .pdf-workspace-stages li { flex:0; position:relative; }\n .pdf-workspace .pdf-workspace-stages li > span:last-child { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }\n .pdf-workspace .pdf-workspace-stages [aria-current="step"] { flex:1; }\n .pdf-workspace .pdf-workspace-stages [aria-current="step"] > span:last-child { position:static; width:auto; height:auto; margin:0; overflow:visible; clip:auto; white-space:normal; display:inline; }\n .pdf-workspace .pdf-workspace-step-number { width:22px; height:22px; }\n .pdf-workspace .pdf-workspace-status { flex-wrap:wrap; padding:10px; gap:8px; }\n .pdf-workspace .pdf-workspace-status-detail { font-size:11px; }\n .pdf-workspace .pdf-workspace-primary { padding:8px 12px; min-height:44px; }\n .pdf-workspace .pdf-workspace-nav { gap:0; }\n .pdf-workspace .pdf-workspace-nav button { padding:7px; font-size:11px; }\n .pdf-workspace .pdf-workspace-sources { gap:6px; margin-bottom:18px; }\n .pdf-workspace .pdf-workspace-sources button { padding:10px 8px; }\n .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { padding:9px 7px; }\n .pdf-workspace .pdf-workspace-sources strong { font-size:12px; }\n .pdf-workspace .pdf-workspace-sources span { font-size:10px; }\n .pdf-workspace .pdf-workspace-shell > .p-8, .pdf-workspace .pdf-workspace-shell > .p-12 { padding:16px; }\n .pdf-workspace .pdf-workspace-afterfix { grid-template-columns:1fr; }\n}\n@media(max-height:550px) {\n .pdf-workspace .pdf-workspace-header { position:relative; }\n .pdf-workspace .pdf-workspace-shell { scroll-padding-top:12px; }\n}\n@media(prefers-reduced-motion:reduce) { .pdf-workspace *, .pdf-workspace *::before, .pdf-workspace *::after { animation-duration:0s !important; transition-duration:0s !important; scroll-behavior:auto !important; } }\n.pdf-workspace .pdf-workspace-results { padding:20px 24px; }\n@media(max-width:600px) { .pdf-workspace .pdf-workspace-results { padding:14px; } }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-results [aria-labelledby="pdf-audit-title"] { padding:0; }\n .pdf-workspace .pdf-workspace-results button.whitespace-nowrap { white-space:normal; max-width:100%; }\n}\n.pdf-workspace .pdf-workspace-sources .pdf-workspace-selected { display:inline; font-size:inherit; color:inherit; margin:0; }\n\n.pdf-workspace .pdf-workspace-batch-filters { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; text-align:start; }\n.pdf-workspace .pdf-workspace-batch-filters button { border:1px solid var(--pw-line); border-radius:8px; background:var(--pw-bg); color:var(--pw-ink); padding:7px 10px; min-height:44px; font-size:12px; }\n.pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"] { border:2px solid var(--pw-accent); padding:6px 9px; background:var(--pw-active); color:var(--pw-accent); font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-error { flex-basis:100%; min-width:0; border-top:1px solid var(--pw-line); padding-top:6px; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-batch-error summary { cursor:pointer; min-height:44px; padding:10px 0; font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-error p { margin:4px 0; line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap; }\n.pdf-workspace .pdf-workspace-batch-empty { padding:12px; text-align:start; color:var(--pw-muted); font-size:12px; }\n.pdf-workspace .pdf-workspace-batch-filters :focus-visible, .pdf-workspace .pdf-workspace-batch-queue :focus-visible, .pdf-workspace .pdf-workspace-batch-progress :focus-visible { outline:3px solid var(--pw-accent); outline-offset:2px; }\n\n.pdf-workspace .pdf-workspace-batch-actions { flex-wrap:wrap; }\n.pdf-workspace .pdf-workspace-batch-actions > button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }\n\n.pdf-workspace .pdf-workspace-recovery { margin:10px 0; padding:10px 12px; border:1px solid var(--pw-line); border-inline-start:4px solid var(--pw-accent); border-radius:8px; background:var(--pw-soft); color:var(--pw-ink); text-align:start; font-size:12px; }\n.pdf-workspace .pdf-workspace-recovery[data-tone="attention"] { border-inline-start-color:#b45309; }\n.pdf-workspace .pdf-workspace-recovery p { margin:3px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-recovery button { min-height:44px; border:1px solid var(--pw-line); border-radius:6px; padding:8px 12px; margin-top:6px; color:var(--pw-accent); }\n.pdf-workspace .pdf-workspace-batch-review { flex-basis:100%; min-width:0; border-top:1px solid var(--pw-line); color:var(--pw-ink); overflow-wrap:anywhere; }\n.pdf-workspace .pdf-workspace-batch-review summary { min-height:44px; padding:10px 0; cursor:pointer; font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-review p { margin:6px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-batch-review dl > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:3px 0; }\n.pdf-workspace .pdf-workspace-batch-review ul { padding-inline-start:20px; list-style:disc; }\n.pdf-workspace .pdf-workspace-batch-review li { margin:6px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-recovery :focus-visible { outline:3px solid var(--pw-accent); outline-offset:2px; }\n\n.pdf-workspace .pdf-workspace-settings { text-align:start; margin:14px 0; padding:16px; border:1px solid var(--pw-line); border-radius:12px; background:var(--pw-soft); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-settings summary { min-height:44px; padding:10px 0; font-size:14px; font-weight:750; cursor:pointer; }\n.pdf-workspace .pdf-workspace-settings p { font-size:13px; line-height:1.55; margin:12px 0; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-settings fieldset { min-width:0; margin-top:18px; padding:14px; border:1px solid var(--pw-line); border-radius:10px; background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-settings legend { font-size:14px; font-weight:750; padding:0 6px; }\n.pdf-workspace .pdf-workspace-settings fieldset > div, .pdf-workspace .pdf-workspace-settings fieldset > label { margin-bottom:16px; }\n.pdf-workspace .pdf-workspace-settings fieldset > :last-child { margin-bottom:0; }\n.pdf-workspace .pdf-workspace-settings div, .pdf-workspace .pdf-workspace-settings label, .pdf-workspace .pdf-workspace-settings select { font-size:13px; line-height:1.55; }\n.pdf-workspace .pdf-workspace-settings .flex { flex-wrap:wrap; gap:4px 12px; }\n.pdf-workspace .pdf-workspace-settings input[type=range] { min-height:44px; }\n.pdf-workspace .pdf-workspace-settings select { min-height:44px; }\n.pdf-workspace .pdf-workspace-pacing { display:flex; gap:10px; align-items:flex-start; padding:12px; margin:12px 0; border:1px solid var(--pw-line); border-radius:8px; background:var(--pw-active); color:var(--pw-ink); font-size:13px; text-align:start; }\n.pdf-workspace .pdf-workspace-pacing input { margin-top:4px; width:18px; height:18px; flex-shrink:0; }\n.pdf-workspace .pdf-workspace-pacing span span, .pdf-workspace .pdf-workspace-pacing small { display:block; margin-top:5px; font-size:13px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-window-actions { gap:6px; }\n.pdf-workspace .pdf-workspace-log-button { min-width:44px; min-height:44px; }\n.pdf-workspace .pdf-workspace-log-button > span:last-child:not(:nth-child(2)) { display:none; }\n.pdf-workspace .pdf-workspace-identity { flex:1; }\n.pdf-workspace .pdf-workspace-outcome { border-color:var(--pw-line); background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-outcome[data-tone=attention] { border-color:#b45309; }\n.pdf-workspace .pdf-workspace-outcome[data-tone=ready] { border-color:#15803d; }\n.pdf-workspace .pdf-workspace-evidence { border:1px solid var(--pw-line); border-radius:8px; padding:12px; }\n.pdf-workspace .pdf-workspace-evidence > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-evidence-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }\n.pdf-workspace .pdf-workspace-wait-details { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-settings :focus-visible, .pdf-workspace .pdf-workspace-evidence :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-settings { padding:12px; }\n .pdf-workspace .pdf-workspace-settings fieldset { padding:12px; }\n .pdf-workspace .pdf-workspace-log-button { padding:6px; }\n .pdf-workspace .pdf-workspace-log-button > span:first-child { display:none; }\n .pdf-workspace .pdf-workspace-eyebrow { max-width:160px; }\n}\n\n.pdf-workspace-audit-wait { max-width: 36rem; margin: .75rem auto; padding: .75rem; border: 1px solid var(--pw-line); border-radius: .75rem; background: var(--pw-soft); color: var(--pw-ink); font-size: .875rem; line-height: 1.5; }\n.pdf-workspace-audit-wait p { margin: 0; }\n\n.pdf-workspace [data-help-key="pdf_audit_stop"] { background:var(--pw-bg); color:var(--pw-ink); border-color:var(--pw-line); }\n\n.pdf-workspace .pdf-workspace-repairs { width:100%; min-width:0; border:1px solid var(--pw-line); border-radius:10px; padding:12px 14px; background:var(--pw-soft); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-repairs > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-repairs > p { font-size:13px; line-height:1.5; color:var(--pw-muted); margin:10px 0; max-width:75ch; }\n.pdf-workspace .pdf-workspace-repair-actions { display:flex; flex-wrap:wrap; gap:10px; }\n.pdf-workspace .pdf-workspace-repair-actions > button { max-width:100%; white-space:normal; }\n.pdf-workspace .pdf-workspace-repairs :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n\n.pdf-workspace .pdf-workspace-review { background:var(--pw-bg); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-review-list { display:flex; flex-direction:column; gap:8px; margin:10px 0; padding:0; list-style:none; }\n.pdf-workspace .pdf-workspace-review-row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; padding:12px; background:var(--pw-soft); border:1px solid var(--pw-line); color:var(--pw-ink); border-radius:8px; font-size:13px; line-height:1.5; }\n.pdf-workspace .pdf-workspace-review-actions { display:flex; flex-wrap:wrap; gap:6px; margin-inline-start:auto; }\n.pdf-workspace .pdf-workspace-review-actions button, .pdf-workspace .pdf-workspace-reviewed > button { min-height:44px; padding:6px 10px; border:1px solid var(--pw-line); border-radius:6px; background:var(--pw-bg); color:var(--pw-ink); font-size:12px; font-weight:650; white-space:normal; }\n.pdf-workspace .pdf-workspace-reviewed { margin-top:12px; padding-top:8px; border-top:1px solid var(--pw-line); }\n.pdf-workspace .pdf-workspace-reviewed > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-review :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n.pdf-workspace [data-testid="pdf-verification-engine-list"] { font-size:12px; line-height:1.5; gap:8px; margin-top:12px; }\n.pdf-workspace [data-testid="pdf-verification-engine-list"] > li { min-width:0; overflow-wrap:anywhere; }\n.pdf-workspace #pdf-verification-status details { font-size:13px; line-height:1.5; }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-review-actions { width:100%; margin-inline-start:0; }\n .pdf-workspace .pdf-workspace-review-actions button { min-height:44px; flex:1; }\n}\n@media(forced-colors:active) {\n .allo-docsuite.pdf-workspace { --pw-bg:Canvas; --pw-ink:CanvasText; --pw-muted:CanvasText; --pw-line:CanvasText; --pw-soft:Canvas; --pw-accent:Highlight; --pw-active:Canvas; }\n .pdf-workspace .pdf-workspace-primary, .pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"], .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { background:Highlight; color:HighlightText; border-color:Highlight; }\n .pdf-workspace :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important; }\n}';
 function _pdfWorkspaceText(t, key, fallback) {
   const full = "pdf_audit.workspace." + key;
   const text = typeof t === "function" ? t(full) : "";
@@ -6309,7 +6309,10 @@ function PdfDiagnosticsLog(props) {
   const _copyText = async (text) => {
     let ok = false;
     try {
-      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+        ok = !!await window.alloCopyText(text);
+      }
+      if (!ok && typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
         ok = true;
       }
@@ -6416,7 +6419,8 @@ function PdfDiagnosticsLog(props) {
     const text = rows.map((e) => "[" + _time(e) + "] " + (e.level === "warn" ? "WARN " : "debug ") + e.msg).join("\n");
     let ok = false;
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof window !== "undefined" && typeof window.alloCopyText === "function") ok = !!await window.alloCopyText(text);
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
         ok = true;
       }
@@ -6782,9 +6786,10 @@ function PdfAuditView(props) {
     inputType: "url",
     maxLength: 2048,
     validate: (value) => {
-      const candidate = value.trim();
+      const candidate = String(value || "").trim().replace(/[\u0000-\u001F\u007F]+/g, "");
       if (!candidate) return "Enter a link URL.";
-      const scheme = candidate.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
+      if (/^\/\//.test(candidate)) return "Only web (http/https), mailto:, tel:, and internal links are allowed.";
+      const scheme = candidate.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
       return !scheme || ["http", "https", "mailto", "tel"].includes(scheme[1].toLowerCase()) ? null : "Only web (http/https), mailto:, tel:, and internal links are allowed.";
     }
   }), [promptForPdfText]);
@@ -10156,7 +10161,7 @@ function PdfAuditView(props) {
       return;
     }
     try {
-      found.scrollIntoView({ behavior: "smooth", block: "center" });
+      found.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
       const prev = found.style.outline;
       found.style.outline = "3px solid #d97706";
       found.style.outlineOffset = "2px";
@@ -10181,7 +10186,7 @@ function PdfAuditView(props) {
       const wb = document.getElementById("allo-sec-workbench");
       if (wb) {
         wb.open = true;
-        wb.scrollIntoView({ behavior: "smooth", block: "start" });
+        wb.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       }
     } catch (_) {
     }
@@ -10782,7 +10787,7 @@ function PdfAuditView(props) {
     }
     _setIssueEdit((prev) => ({ ...prev, ["__region__"]: { original, draft: original, intent: "", _region: true, tag: (el.tagName || "").toLowerCase(), preview: norm(el.textContent).slice(0, 140), badAncestor: _badAnc } }));
     try {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
       const _prev = el.style.outline;
       el.style.outline = "3px solid #4f46e5";
       el.style.outlineOffset = "2px";
@@ -10797,7 +10802,7 @@ function PdfAuditView(props) {
     }
     try {
       const p = document.getElementById("allo-region-editor");
-      if (p) p.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (p) p.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     } catch (_) {
     }
     addToast(t("pdf_audit.region.selected") || "\u25AD Region selected \u2014 describe the change, then Apply with AI (scoped to just this block).", "info");
@@ -11104,7 +11109,7 @@ function PdfAuditView(props) {
       return;
     }
     try {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
       const prev = el.style.outline;
       el.style.outline = "3px solid #4f46e5";
       el.style.outlineOffset = "2px";
@@ -11129,7 +11134,7 @@ function PdfAuditView(props) {
       const wb = document.getElementById("allo-sec-workbench");
       if (wb) {
         wb.open = true;
-        wb.scrollIntoView({ behavior: "smooth", block: "start" });
+        wb.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       }
     } catch (_) {
     }
@@ -11608,6 +11613,7 @@ function PdfAuditView(props) {
         }
       },
       onKeyDown: (e) => {
+        if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Escape") {
           e.stopPropagation();
           if (!_modalDismissBusy) _requestCloseAudit();
@@ -12253,7 +12259,7 @@ body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;min-heigh
 .header .date{font-size:12px;color:#a5b4fc}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px 32px}
 .card{background:#1e293b;border-radius:12px;padding:20px;border:1px solid #334155}
-.card-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;font-weight:700;margin-bottom:8px}
+.card-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;font-weight:700;margin-bottom:8px}
 .card-value{font-size:36px;font-weight:900}
 .card-sub{font-size:11px;color:#94a3b8;margin-top:4px}
 .section{padding:0 32px 24px}
@@ -12276,7 +12282,7 @@ tr:hover{background:#1e293b50}
 </style></head><body>
 <div class="header">
   <div><h1>\u267F Accessibility Review Dashboard</h1><div class="date">${date} \xB7 ${queue.length} documents analyzed \xB7 AlloFlow Pipeline \xB7 automated checks only, not a certification of conformance</div></div>
-  <button onclick="window.print()" style="background:white;color:#4f46e5;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer">\u{1F5A8}\uFE0F Print</button>
+  <button type="button" onclick="window.print()" style="background:white;color:#4f46e5;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer">\u{1F5A8}\uFE0F Print</button>
 </div>
 
 <div class="grid">
@@ -12764,7 +12770,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
         } catch (_) {
         }
       }
-    }, className: "w-full px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl font-black text-base hover:from-indigo-700 hover:to-violet-700 transition-all motion-reduce:transition-none shadow-xl disabled:opacity-50 disabled:cursor-not-allowed" }, _oneClickOperationBusy ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "animate-spin motion-reduce:animate-none inline-block mr-2", "aria-hidden": "true" }, "\u23F3"), pdfAuditLoading ? t("pdf_audit.one_click.auditing") || "Auditing document\u2026" : pdfFixLoading ? pdfFixStep || t("pdf_audit.one_click.remediating") || "Remediating document\u2026" : pdfAutoContinueRunning ? t("pdf_audit.one_click.verifying") || "Verifying improvements\u2026" : t("pdf_audit.one_click.finishing") || "Finishing remediation\u2026", /* @__PURE__ */ React.createElement("span", { className: "block text-[11px] font-bold opacity-80 mt-0.5" }, t("pdf_audit.one_click.wait") || "Keep this window open \u2014 duplicate starts are disabled")) : /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2728 ", t("pdf_audit.one_click.label") || "Make Accessible", " ", /* @__PURE__ */ React.createElement("span", { className: "block text-[11px] font-bold opacity-80 mt-0.5" }, t("pdf_audit.one_click.badge") || "fully automatic \u2014 audit, fix, verify, repeat to target"))), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-600 mt-2 text-center" }, t("pdf_audit.one_click.desc") || 'One click runs the whole pipeline hands-free with the default settings; downloads are ready at the end. Prefer control? Use "Run Audit" below, review the results, then click Fix & Verify yourself.', typeof startPipelineTour === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => startPipelineTour("triage"), className: "ml-2 text-indigo-600 underline font-bold hover:text-indigo-800", "data-help-ignore": "true" }, "\u2728 ", t("pdf_audit.tour.triage_cta") || "60-second tour")), /* @__PURE__ */ React.createElement("details", { className: "text-left mt-2 text-[11px] text-slate-500" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-center hover:text-slate-700" }, "\u2139\uFE0F ", t("pdf_audit.title2.summary") || "Why schools are required to do this (ADA Title II)"), /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 px-2" }, t("pdf_audit.title2.body") || "The US Department of Justice\u2019s ADA Title II rule requires WCAG 2.1 AA digital accessibility from state and local government entities \u2014 including public schools, districts, and universities. In April 2026, DOJ extended the compliance deadlines to April 2027 (entities serving 50,000+) and April 2028 (smaller entities), citing in part that automated and AI remediation tools are not yet reliable enough at scale. That caution is why AlloFlow pairs AI with deterministic checks, verifies its own output, and never claims conformance without evidence \u2014 every document you fix now is one fewer at the deadline. (Informational, not legal advice.)"))), /* @__PURE__ */ React.createElement("details", { "data-help-key": "pdf_audit_view_settings_panel", className: "pdf-workspace-settings" }, /* @__PURE__ */ React.createElement("summary", null, _pdfWorkspaceText(t, "advanced_settings", "Advanced pipeline settings")), /* @__PURE__ */ React.createElement("p", null, __t("pdf_audit.ui.settings_are_kept_for_the_current", "Settings are kept for the current run. Saved batches resume with their original pacing choice.")), /* @__PURE__ */ React.createElement("fieldset", { disabled: _modalDismissBusy || pdfAuditLoading }, /* @__PURE__ */ React.createElement("legend", null, __t("pdf_audit.ui.quality_effort", "Quality & effort")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, __t("pdf_audit.ui.audit_passes", "Audit Passes:"), " ", pdfAuditorCount), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, pdfAuditorCount <= 2 ? __t("pdf_audit.ui.fewer_checks", "Fewer checks") : pdfAuditorCount <= 5 ? __t("pdf_audit.ui.standard_effort", "Standard effort") : __t("pdf_audit.ui.more_checks", "More checks"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_audit_passes_slider", type: "range", min: "1", max: "10", value: pdfAuditorCount, onChange: (e) => setPdfAuditorCount(parseInt(e.target.value)), className: "w-full", "aria-label": t("pdf_audit.settings.audit_passes_aria") || "Number of audit passes" }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.1_quick", "1 (quick)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.5_default", "5 (default)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.10_max", "10 (max)")))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, __t("pdf_audit.ui.target_score", "Target Score:"), " ", pdfTargetScore), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, __t("pdf_audit.ui.audit_target_not_a_conformance_guarantee", "Audit target, not a conformance guarantee"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_target_score_slider", type: "range", min: "60", max: "100", step: "5", value: pdfTargetScore, onChange: (e) => setPdfTargetScore(parseInt(e.target.value)), className: "w-full", "aria-label": t("pdf_audit.settings.target_score_aria") || "Target accessibility score" }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.60_min", "60 (min)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.95_default", "95 (default)")), /* @__PURE__ */ React.createElement("span", null, "100"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, __t("pdf_audit.ui.max_fix_passes", "Max Fix Passes:"), " ", pdfAutoFixPasses), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, pdfAutoFixPasses === 0 ? __t("pdf_audit.ui.disabled", "Disabled") : pdfAutoFixPasses <= 3 ? __t("pdf_audit.ui.quick", "Quick") : pdfAutoFixPasses <= 5 ? __t("pdf_audit.ui.standard", "Standard") : pdfAutoFixPasses <= 8 ? __t("pdf_audit.ui.thorough", "Thorough") : __t("pdf_audit.ui.maximum", "Maximum"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_max_fix_passes_slider", type: "range", min: "0", max: "15", value: pdfAutoFixPasses, onChange: (e) => setPdfAutoFixPasses(parseInt(e.target.value)), className: "w-full", "aria-label": t("pdf_audit.settings.max_fix_passes_aria") || "Max fix pass count" }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.0_off", "0 (off)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.8_default", "8 (default)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.15_max", "15 (max)")))), /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 text-[11px] text-slate-700 cursor-pointer bg-indigo-50 rounded-lg p-2 border border-indigo-200" }, /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_auto_continue_toggle", type: "checkbox", checked: pdfAutoContinue, onChange: (e) => setPdfAutoContinue(e.target.checked), className: "mt-0.5 rounded", "aria-label": t("pdf_audit.settings.auto_continue_aria") || "Auto-continue remediation until target score" }), /* @__PURE__ */ React.createElement("span", null, "\u{1F501} ", /* @__PURE__ */ React.createElement("b", null, __t("pdf_audit.ui.auto_continue", "Auto-continue")), " ", __t("pdf_audit.ui.until_score", "until score \u2265"), " ", /* @__PURE__ */ React.createElement("b", null, pdfTargetScore), " ", __t("pdf_audit.ui.runs_up_to_3_extra_rounds", "\u2014 runs up to 3 extra rounds of fixes automatically, stopping early when no more progress is possible."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, __t("pdf_audit.ui.polish_passes", "Polish Passes:"), " ", pdfPolishPasses), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, pdfPolishPasses === 0 ? __t("pdf_audit.ui.none", "None") : pdfPolishPasses === 1 ? __t("pdf_audit.ui.standard", "Standard") : __t("pdf_audit.ui.extra_polish", "Extra polish"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_polish_passes_slider", type: "range", min: "0", max: "3", value: pdfPolishPasses, onChange: (e) => setPdfPolishPasses(parseInt(e.target.value)), className: "w-full", "aria-label": t("pdf_audit.settings.polish_passes_aria") || "Polish pass count" }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, "0"), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.2_default", "2 (default)")), /* @__PURE__ */ React.createElement("span", null, "3")))), /* @__PURE__ */ React.createElement("fieldset", { disabled: _modalDismissBusy || pdfAuditLoading }, /* @__PURE__ */ React.createElement("legend", null, __t("pdf_audit.ui.scanned_documents", "Scanned documents")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] mb-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, t("pdf_audit.settings.ocr_lang") || "Scanned-doc OCR language"), !pdfOcrLanguage && /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, t("pdf_audit.settings.ocr_auto") || "Auto-detect")), /* @__PURE__ */ React.createElement("select", { "data-help-key": "pdf_audit_view_ocr_language", value: pdfOcrLanguage || "", onChange: (e) => setPdfOcrLanguage(e.target.value), "aria-label": t("pdf_audit.settings.ocr_lang_aria") || "OCR language for scanned documents", className: "w-full text-[12px] border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-slate-700" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "\u{1F310} ", t("pdf_audit.settings.ocr_auto_long") || "Auto-detect (recommended)"), OCR_LANG_OPTIONS.map((o) => /* @__PURE__ */ React.createElement("option", { key: o.code, value: o.code }, o.label))), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-500 mt-0.5" }, t("pdf_audit.settings.ocr_lang_hint") || "Only affects scanned/image PDFs. Set the language so OCR reads non-English text accurately (helps ELL documents). Auto-detect works for most."))), /* @__PURE__ */ React.createElement("fieldset", { disabled: _modalDismissBusy || pdfAuditLoading }, /* @__PURE__ */ React.createElement("legend", null, __t("pdf_audit.ui.ai_connection_recovery", "AI connection & recovery")), /* @__PURE__ */ React.createElement(_PdfPacingPreference, { t, value: pdfExtraRequestPacing, onChange: setPdfExtraRequestPacing, disabled: _modalDismissBusy || pdfAuditLoading }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] mb-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, _pdfWorkspaceText(t, "recovery_budget", "Pause after repeated AI service delays")), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, Number(pdfStormBudgetMinutes) > 0 ? Number(pdfStormBudgetMinutes) + " " + (t("pdf_audit.settings.storm_budget_minutes") || "min") : t("pdf_audit.settings.storm_budget_unbounded") || "Keep waiting")), /* @__PURE__ */ React.createElement("select", { "data-help-key": "pdf_audit_view_storm_budget", value: String(Number(pdfStormBudgetMinutes) || 0), onChange: (e) => setPdfStormBudgetMinutes(Math.max(0, Number(e.target.value) || 0)), "aria-label": _pdfWorkspaceText(t, "recovery_budget_aria", "Recovery waiting allowance before pausing AI remediation"), className: "w-full text-[12px] border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-slate-700" }, [10, 18, 30, 45].map((m) => /* @__PURE__ */ React.createElement("option", { key: m, value: String(m) }, m + " " + (t("pdf_audit.settings.storm_budget_minutes_long") || "minutes") + (m === 18 ? " (" + (t("pdf_audit.settings.storm_budget_default") || "default") + ")" : ""))), /* @__PURE__ */ React.createElement("option", { value: "0" }, t("pdf_audit.settings.storm_budget_unbounded_long") || "Keep waiting (no budget)")), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-500 mt-0.5" }, _pdfWorkspaceText(t, "recovery_budget_hint", "Counts elapsed recovery waits after AI service errors. Preventive pacing and request processing do not count. When the allowance is used, AI remediation pauses; your latest version is kept for Resume."))))), /* @__PURE__ */ React.createElement("details", { "data-help-key": "pdf_audit_view_branding_panel", className: "bg-slate-50 rounded-lg border border-slate-400 overflow-hidden mb-3" }, /* @__PURE__ */ React.createElement("summary", { className: "px-3 py-2 text-[11px] font-bold text-slate-600 uppercase tracking-widest cursor-pointer hover:bg-slate-100 transition-colors" }, __t("pdf_audit.ui.output_style_branding_optional", "\u2728 Output Style & Branding (optional)")), /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-bold text-slate-600 uppercase mb-0.5" }, t("pdf_audit.brand.heading") || "Brand Colors"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-600 mb-1" }, t("pdf_audit.brand.where_from") || "Where do the colors come from?"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement(
+    }, className: "w-full px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl font-black text-base hover:from-indigo-700 hover:to-violet-700 transition-all motion-reduce:transition-none shadow-xl disabled:opacity-50 disabled:cursor-not-allowed" }, _oneClickOperationBusy ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "animate-spin motion-reduce:animate-none inline-block mr-2", "aria-hidden": "true" }, "\u23F3"), pdfAuditLoading ? t("pdf_audit.one_click.auditing") || "Auditing document\u2026" : pdfFixLoading ? pdfFixStep || t("pdf_audit.one_click.remediating") || "Remediating document\u2026" : pdfAutoContinueRunning ? t("pdf_audit.one_click.verifying") || "Verifying improvements\u2026" : t("pdf_audit.one_click.finishing") || "Finishing remediation\u2026", /* @__PURE__ */ React.createElement("span", { className: "block text-[11px] font-bold opacity-80 mt-0.5" }, t("pdf_audit.one_click.wait") || "Keep this window open \u2014 duplicate starts are disabled")) : /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2728 ", t("pdf_audit.one_click.label") || "Make Accessible", " ", /* @__PURE__ */ React.createElement("span", { className: "block text-[11px] font-bold opacity-80 mt-0.5" }, t("pdf_audit.one_click.badge") || "fully automatic \u2014 audit, fix, verify, repeat to target"))), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-600 mt-2 text-center" }, t("pdf_audit.one_click.desc") || 'One click runs the whole pipeline hands-free with the default settings; downloads are ready at the end. Prefer control? Use "Run Audit" below, review the results, then click Fix & Verify yourself.', typeof startPipelineTour === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => startPipelineTour("triage"), className: "ml-2 text-indigo-600 underline font-bold hover:text-indigo-800", "data-help-ignore": "true" }, "\u2728 ", t("pdf_audit.tour.triage_cta") || "60-second tour")), /* @__PURE__ */ React.createElement("details", { className: "text-left mt-2 text-[11px] text-slate-500" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-center hover:text-slate-700" }, "\u2139\uFE0F ", t("pdf_audit.title2.summary") || "Why schools are required to do this (ADA Title II)"), /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 px-2" }, t("pdf_audit.title2.body") || "The US Department of Justice\u2019s ADA Title II rule requires WCAG 2.1 AA digital accessibility from state and local government entities \u2014 including public schools, districts, and universities. In April 2026, DOJ extended the compliance deadlines to April 2027 (entities serving 50,000+) and April 2028 (smaller entities), citing in part that automated and AI remediation tools are not yet reliable enough at scale. That caution is why AlloFlow pairs AI with deterministic checks, verifies its own output, and never claims conformance without evidence \u2014 every document you fix now is one fewer at the deadline. (Informational, not legal advice.)"))), /* @__PURE__ */ React.createElement("details", { "data-help-key": "pdf_audit_view_settings_panel", className: "pdf-workspace-settings" }, /* @__PURE__ */ React.createElement("summary", null, _pdfWorkspaceText(t, "advanced_settings", "Advanced pipeline settings")), /* @__PURE__ */ React.createElement("p", null, __t("pdf_audit.ui.settings_are_kept_for_the_current", "Settings are kept for the current run. Saved batches resume with their original pacing choice.")), /* @__PURE__ */ React.createElement("fieldset", { disabled: _modalDismissBusy || pdfAuditLoading }, /* @__PURE__ */ React.createElement("legend", null, __t("pdf_audit.ui.quality_effort", "Quality & effort")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, __t("pdf_audit.ui.audit_passes", "Audit Passes:"), " ", pdfAuditorCount), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, pdfAuditorCount <= 2 ? __t("pdf_audit.ui.fewer_checks", "Fewer checks") : pdfAuditorCount <= 5 ? __t("pdf_audit.ui.standard_effort", "Standard effort") : __t("pdf_audit.ui.more_checks", "More checks"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_audit_passes_slider", type: "range", min: "1", max: "10", value: pdfAuditorCount, onChange: (e) => setPdfAuditorCount(parseInt(e.target.value)), className: "w-full", "aria-label": t("pdf_audit.settings.audit_passes_aria") || "Number of audit passes", "aria-valuetext": `${pdfAuditorCount} (${pdfAuditorCount <= 2 ? __t("pdf_audit.ui.fewer_checks", "Fewer checks") : pdfAuditorCount <= 5 ? __t("pdf_audit.ui.standard_effort", "Standard effort") : __t("pdf_audit.ui.more_checks", "More checks")})` }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.1_quick", "1 (quick)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.5_default", "5 (default)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.10_max", "10 (max)")))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, __t("pdf_audit.ui.target_score", "Target Score:"), " ", pdfTargetScore), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, __t("pdf_audit.ui.audit_target_not_a_conformance_guarantee", "Audit target, not a conformance guarantee"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_target_score_slider", type: "range", min: "60", max: "100", step: "5", value: pdfTargetScore, onChange: (e) => setPdfTargetScore(parseInt(e.target.value)), className: "w-full", "aria-label": t("pdf_audit.settings.target_score_aria") || "Target accessibility score", "aria-valuetext": `${pdfTargetScore}%` }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.60_min", "60 (min)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.95_default", "95 (default)")), /* @__PURE__ */ React.createElement("span", null, "100"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, __t("pdf_audit.ui.max_fix_passes", "Max Fix Passes:"), " ", pdfAutoFixPasses), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, pdfAutoFixPasses === 0 ? __t("pdf_audit.ui.disabled", "Disabled") : pdfAutoFixPasses <= 3 ? __t("pdf_audit.ui.quick", "Quick") : pdfAutoFixPasses <= 5 ? __t("pdf_audit.ui.standard", "Standard") : pdfAutoFixPasses <= 8 ? __t("pdf_audit.ui.thorough", "Thorough") : __t("pdf_audit.ui.maximum", "Maximum"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_max_fix_passes_slider", type: "range", min: "0", max: "15", value: pdfAutoFixPasses, onChange: (e) => setPdfAutoFixPasses(parseInt(e.target.value)), className: "w-full", "aria-label": t("pdf_audit.settings.max_fix_passes_aria") || "Max fix pass count", "aria-valuetext": `${pdfAutoFixPasses} (${pdfAutoFixPasses === 0 ? __t("pdf_audit.ui.disabled", "Disabled") : pdfAutoFixPasses <= 3 ? __t("pdf_audit.ui.quick", "Quick") : pdfAutoFixPasses <= 5 ? __t("pdf_audit.ui.standard", "Standard") : pdfAutoFixPasses <= 8 ? __t("pdf_audit.ui.thorough", "Thorough") : __t("pdf_audit.ui.maximum", "Maximum")})` }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.0_off", "0 (off)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.8_default", "8 (default)")), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.15_max", "15 (max)")))), /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 text-[11px] text-slate-700 cursor-pointer bg-indigo-50 rounded-lg p-2 border border-indigo-200" }, /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_auto_continue_toggle", type: "checkbox", checked: pdfAutoContinue, onChange: (e) => setPdfAutoContinue(e.target.checked), className: "mt-0.5 rounded", "aria-label": t("pdf_audit.settings.auto_continue_aria") || "Auto-continue remediation until target score" }), /* @__PURE__ */ React.createElement("span", null, "\u{1F501} ", /* @__PURE__ */ React.createElement("b", null, __t("pdf_audit.ui.auto_continue", "Auto-continue")), " ", __t("pdf_audit.ui.until_score", "until score \u2265"), " ", /* @__PURE__ */ React.createElement("b", null, pdfTargetScore), " ", __t("pdf_audit.ui.runs_up_to_3_extra_rounds", "\u2014 runs up to 3 extra rounds of fixes automatically, stopping early when no more progress is possible."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, __t("pdf_audit.ui.polish_passes", "Polish Passes:"), " ", pdfPolishPasses), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, pdfPolishPasses === 0 ? __t("pdf_audit.ui.none", "None") : pdfPolishPasses === 1 ? __t("pdf_audit.ui.standard", "Standard") : __t("pdf_audit.ui.extra_polish", "Extra polish"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "pdf_audit_view_polish_passes_slider", type: "range", min: "0", max: "3", value: pdfPolishPasses, onChange: (e) => setPdfPolishPasses(parseInt(e.target.value)), className: "w-full", "aria-label": t("pdf_audit.settings.polish_passes_aria") || "Polish pass count", "aria-valuetext": `${pdfPolishPasses} (${pdfPolishPasses === 0 ? __t("pdf_audit.ui.none", "None") : pdfPolishPasses === 1 ? __t("pdf_audit.ui.standard", "Standard") : __t("pdf_audit.ui.extra_polish", "Extra polish")})` }), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, "0"), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.2_default", "2 (default)")), /* @__PURE__ */ React.createElement("span", null, "3")))), /* @__PURE__ */ React.createElement("fieldset", { disabled: _modalDismissBusy || pdfAuditLoading }, /* @__PURE__ */ React.createElement("legend", null, __t("pdf_audit.ui.scanned_documents", "Scanned documents")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] mb-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, t("pdf_audit.settings.ocr_lang") || "Scanned-doc OCR language"), !pdfOcrLanguage && /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, t("pdf_audit.settings.ocr_auto") || "Auto-detect")), /* @__PURE__ */ React.createElement("select", { "data-help-key": "pdf_audit_view_ocr_language", value: pdfOcrLanguage || "", onChange: (e) => setPdfOcrLanguage(e.target.value), "aria-label": t("pdf_audit.settings.ocr_lang_aria") || "OCR language for scanned documents", className: "w-full text-[12px] border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-slate-700" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "\u{1F310} ", t("pdf_audit.settings.ocr_auto_long") || "Auto-detect (recommended)"), OCR_LANG_OPTIONS.map((o) => /* @__PURE__ */ React.createElement("option", { key: o.code, value: o.code }, o.label))), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-500 mt-0.5" }, t("pdf_audit.settings.ocr_lang_hint") || "Only affects scanned/image PDFs. Set the language so OCR reads non-English text accurately (helps ELL documents). Auto-detect works for most."))), /* @__PURE__ */ React.createElement("fieldset", { disabled: _modalDismissBusy || pdfAuditLoading }, /* @__PURE__ */ React.createElement("legend", null, __t("pdf_audit.ui.ai_connection_recovery", "AI connection & recovery")), /* @__PURE__ */ React.createElement(_PdfPacingPreference, { t, value: pdfExtraRequestPacing, onChange: setPdfExtraRequestPacing, disabled: _modalDismissBusy || pdfAuditLoading }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] mb-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, _pdfWorkspaceText(t, "recovery_budget", "Pause after repeated AI service delays")), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, Number(pdfStormBudgetMinutes) > 0 ? Number(pdfStormBudgetMinutes) + " " + (t("pdf_audit.settings.storm_budget_minutes") || "min") : t("pdf_audit.settings.storm_budget_unbounded") || "Keep waiting")), /* @__PURE__ */ React.createElement("select", { "data-help-key": "pdf_audit_view_storm_budget", value: String(Number(pdfStormBudgetMinutes) || 0), onChange: (e) => setPdfStormBudgetMinutes(Math.max(0, Number(e.target.value) || 0)), "aria-label": _pdfWorkspaceText(t, "recovery_budget_aria", "Recovery waiting allowance before pausing AI remediation"), className: "w-full text-[12px] border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-slate-700" }, [10, 18, 30, 45].map((m) => /* @__PURE__ */ React.createElement("option", { key: m, value: String(m) }, m + " " + (t("pdf_audit.settings.storm_budget_minutes_long") || "minutes") + (m === 18 ? " (" + (t("pdf_audit.settings.storm_budget_default") || "default") + ")" : ""))), /* @__PURE__ */ React.createElement("option", { value: "0" }, t("pdf_audit.settings.storm_budget_unbounded_long") || "Keep waiting (no budget)")), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-500 mt-0.5" }, _pdfWorkspaceText(t, "recovery_budget_hint", "Counts elapsed recovery waits after AI service errors. Preventive pacing and request processing do not count. When the allowance is used, AI remediation pauses; your latest version is kept for Resume."))))), /* @__PURE__ */ React.createElement("details", { "data-help-key": "pdf_audit_view_branding_panel", className: "bg-slate-50 rounded-lg border border-slate-400 overflow-hidden mb-3" }, /* @__PURE__ */ React.createElement("summary", { className: "px-3 py-2 text-[11px] font-bold text-slate-600 uppercase tracking-widest cursor-pointer hover:bg-slate-100 transition-colors" }, __t("pdf_audit.ui.output_style_branding_optional", "\u2728 Output Style & Branding (optional)")), /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-bold text-slate-600 uppercase mb-0.5" }, t("pdf_audit.brand.heading") || "Brand Colors"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-600 mb-1" }, t("pdf_audit.brand.where_from") || "Where do the colors come from?"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -14502,8 +14508,12 @@ Return ONLY JSON:
         const ps = w.document.createElement("style");
         ps.textContent = "@media print{#print-banner{display:none!important}}";
         w.document.head.appendChild(ps);
+        if (addToast) addToast(__t("toasts.report_opened_with_save_as", "Report opened \u2014 use Save as PDF or Ctrl+P."), "success");
+      } else {
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        safeDownloadBlob(blob, `a11y-audit-${(pendingPdfFile?.name || "document").replace(/\.pdf$/i, "")}-${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.html`);
+        if (addToast) addToast(__t("toasts.report_popup_blocked_downloaded", "Pop-up blocked \u2014 downloaded the report HTML instead. Open it and press Ctrl+P to save as PDF."), "info");
       }
-      if (addToast) addToast(t("toasts.report_opened_with_save_as"), "success");
     }, className: "w-full px-4 py-2.5 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center gap-2" }, __t("pdf_audit.ui.formatted_report_pdf", "\u{1F4C4} Formatted Report (PDF)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       let html;
       try {
@@ -14801,7 +14811,7 @@ Return ONLY JSON:
         const el = document.getElementById("allo-guide-" + id);
         if (!el) return;
         el.open = true;
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
         const s = el.querySelector("summary");
         if (s) s.focus();
       };
@@ -14830,7 +14840,7 @@ Return ONLY JSON:
       const section = document.getElementById("allo-sec-workbench");
       if (section) {
         section.open = true;
-        section.scrollIntoView({ behavior: "smooth", block: "start" });
+        section.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       }
     } }), pdfFixResult && /* @__PURE__ */ React.createElement("div", { className: "pdf-workspace-outcome mt-4 rounded-2xl border-2 p-5 space-y-4", "data-tone": _workspaceState.tone }, (() => {
       const _v = _docPipeline && typeof _docPipeline.distributionVerdict === "function" ? _docPipeline.distributionVerdict(pdfFixResult, { targetScore: pdfTargetScore, inProgress: _remediationInFlight }) : null;
@@ -14872,7 +14882,10 @@ Return ONLY JSON:
             );
             try {
               const _fb = document.getElementById("allo-sec-downloads");
-              if (_fb) _fb.scrollIntoView({ behavior: "smooth", block: "start" });
+              if (_fb) {
+                if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) _fb.scrollIntoView({ behavior: "auto", block: "start" });
+                else _fb.scrollIntoView({ behavior: "smooth", block: "start" });
+              }
             } catch (_) {
             }
             return;
@@ -15094,13 +15107,19 @@ Return ONLY JSON:
     }, disabled: _modalDismissBusy, className: "px-2.5 py-1 bg-violet-600 text-white rounded-full text-[11px] font-bold shrink-0 " + (_remediationBusy || pdfAutoContinueRunning ? "opacity-40 cursor-not-allowed" : "hover:bg-violet-700"), title: _remediationBusy || pdfAutoContinueRunning ? t("pdf_audit.whatnow.materials_running_title") || "Remediation is still running \u2014 closing now would interrupt it. Click \u201CStop after this round\u201D first." : t("pdf_audit.whatnow.materials_title") || "Open the content tools with this document as the source \u2014 glossary, quiz, leveled text, lesson plan, games: everything generates from the same accessible text." }, "\u2728 ", t("pdf_audit.whatnow.materials") || "Make learning materials")), (() => {
       const _n = ((pdfFixResult.accessibleHtml || "").match(/data-allo-kind="/g) || []).length;
       if (_n === 0) return null;
-      if (imgReviewIdx === null) return /* @__PURE__ */ React.createElement("div", { className: "bg-violet-50/70 border border-violet-200 rounded-xl px-3 py-2 text-xs text-slate-700 flex items-center gap-2 flex-wrap", "data-help-key": "pdf_audit_img_review_panel" }, /* @__PURE__ */ React.createElement("span", null, "\u{1F916} ", _n === 1 ? t("pdf_audit.imgreview.one") || "AI looked at 1 image and described it." : t("pdf_audit.imgreview.many") || "AI looked at " + _n + " images and described them.", " ", t("pdf_audit.imgreview.pitch") || "Its descriptions are good but not infallible \u2014 a 30-second review catches what it got wrong."), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      if (imgReviewIdx === null) return /* @__PURE__ */ React.createElement("div", { className: "bg-violet-50/70 border border-violet-200 rounded-xl px-3 py-2 text-xs text-slate-700 flex items-center gap-2 flex-wrap", "data-help-key": "pdf_audit_img_review_panel" }, /* @__PURE__ */ React.createElement("span", null, "\u{1F916} ", _n === 1 ? __t("pdf_audit.imgreview.one", "AI looked at 1 image and described it.") : __t("pdf_audit.imgreview.many", "AI looked at " + _n + " images and described them."), " ", __t("pdf_audit.imgreview.pitch", "Its descriptions are good but not infallible \u2014 a 30-second review catches what it got wrong.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
         const items = _collectClassifiedImgs(pdfFixResult.accessibleHtml);
         if (!items.length) return;
         setImgReviewItems(items);
         setImgReviewIdx(0);
         setImgReviewDraft(items[0].alt);
-      }, className: "ml-auto px-2.5 py-1 bg-violet-600 text-white rounded-full text-[11px] font-bold hover:bg-violet-700 shrink-0" }, "\u{1F50D} ", t("pdf_audit.imgreview.start") || "Review one by one"));
+        setTimeout(() => {
+          try {
+            document.getElementById("pdf-audit-imgreview-alt")?.focus();
+          } catch (_) {
+          }
+        }, 0);
+      }, className: "ml-auto px-2.5 py-1 bg-violet-600 text-white rounded-full text-[11px] font-bold hover:bg-violet-700 shrink-0" }, "\u{1F50D} ", __t("pdf_audit.imgreview.start", "Review one by one")));
       const it = imgReviewItems[imgReviewIdx];
       if (!it) {
         return null;
@@ -15110,16 +15129,23 @@ Return ONLY JSON:
         if (next >= imgReviewItems.length) {
           setImgReviewIdx(null);
           setImgReviewItems([]);
-          addToast(t("toasts.imgreview_done") || "\u2705 Image review complete \u2014 your edits are in the document and ride every download.", "success");
+          addToast(__t("toasts.imgreview_done", "\u2705 Image review complete \u2014 your edits are in the document and ride every download."), "success");
         } else {
           setImgReviewIdx(next);
           setImgReviewDraft(imgReviewItems[next].alt);
         }
       };
-      return /* @__PURE__ */ React.createElement("div", { className: "bg-white border-2 border-violet-300 rounded-xl p-3 text-xs", role: "dialog", "aria-label": t("pdf_audit.imgreview.aria") || "Review AI image description" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-black text-violet-800" }, "\u{1F50D} ", t("pdf_audit.imgreview.heading") || "Image", " ", imgReviewIdx + 1, " / ", imgReviewItems.length, " ", /* @__PURE__ */ React.createElement("span", { className: "ml-2 px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded font-bold uppercase text-[10px]" }, it.kind)), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      return /* @__PURE__ */ React.createElement("div", { className: "bg-white border-2 border-violet-300 rounded-xl p-3 text-xs", role: "dialog", "aria-modal": "false", "aria-label": __t("pdf_audit.imgreview.aria", "Review AI image description"), onKeyDown: (e) => {
+        if (e.key === "Escape" && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) {
+          e.preventDefault();
+          e.stopPropagation();
+          setImgReviewIdx(null);
+          setImgReviewItems([]);
+        }
+      } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-black text-violet-800" }, "\u{1F50D} ", __t("pdf_audit.imgreview.heading", "Image"), " ", imgReviewIdx + 1, " / ", imgReviewItems.length, " ", /* @__PURE__ */ React.createElement("span", { className: "ml-2 px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded font-bold uppercase text-[10px]" }, it.kind)), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
         setImgReviewIdx(null);
         setImgReviewItems([]);
-      }, className: "min-h-8 min-w-8 px-2 py-1 rounded text-slate-700 hover:text-red-700 font-bold" }, "\u2715 ", t("pdf_audit.imgreview.close") || "Close")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 flex-wrap" }, it.src && /* @__PURE__ */ React.createElement("img", { src: it.src, alt: "", className: "max-h-36 max-w-[220px] object-contain border border-slate-200 rounded-lg bg-slate-50" }), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-[240px]" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "pdf-audit-imgreview-alt", className: "text-[11px] font-bold text-slate-700 uppercase tracking-wider" }, t("pdf_audit.imgreview.alt_label") || "Description (what a screen reader says)"), /* @__PURE__ */ React.createElement("textarea", { id: "pdf-audit-imgreview-alt", "aria-label": t("pdf_audit.imgreview.alt_label") || "Description (what a screen reader says)", value: imgReviewDraft, onChange: (e) => setImgReviewDraft(e.target.value), rows: 3, className: "w-full border border-slate-300 rounded-lg p-2 text-xs mt-0.5" }), (() => {
+      }, className: "min-h-8 min-w-8 px-2 py-1 rounded text-slate-700 hover:text-red-700 font-bold" }, "\u2715 ", __t("pdf_audit.imgreview.close", "Close"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 flex-wrap" }, it.src && /* @__PURE__ */ React.createElement("img", { src: it.src, alt: "", className: "max-h-36 max-w-[220px] object-contain border border-slate-200 rounded-lg bg-slate-50" }), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-[240px]" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "pdf-audit-imgreview-alt", className: "text-[11px] font-bold text-slate-700 uppercase tracking-wider" }, __t("pdf_audit.imgreview.alt_label", "Description (what a screen reader says)")), /* @__PURE__ */ React.createElement("textarea", { id: "pdf-audit-imgreview-alt", "aria-label": t("pdf_audit.imgreview.alt_label") || "Description (what a screen reader says)", value: imgReviewDraft, onChange: (e) => setImgReviewDraft(e.target.value), rows: 3, className: "w-full border border-slate-300 rounded-lg p-2 text-xs mt-0.5" }), (() => {
         const _aqFn = typeof window !== "undefined" && window.AlloModules && window.AlloModules.createDocPipeline && window.AlloModules.createDocPipeline.altQuality || null;
         let _q = null;
         try {
@@ -15430,7 +15456,7 @@ Return ONLY JSON:
       } catch (error) {
         addToast(__t("pdf_audit.ui.auto_fix_failed", "Auto-fix failed:") + " " + (error && error.message || error), "error");
       }
-    }, className: "text-[11px] bg-indigo-600 text-white px-2.5 py-1 rounded-full font-bold hover:bg-indigo-700 transition-colors cursor-pointer focus:ring-2 focus:ring-indigo-400", "aria-label": __t("pdf_audit.ui.auto_fix_accessibility_violations", "Auto-fix {v1} accessibility violations", { v1: pdfFixResult.axeAudit.totalViolations }) }, __t("pdf_audit.ui.auto_fix", "\u{1F527} Auto-fix"), " ", pdfFixResult.axeAudit.totalViolations, " ", __t("pdf_audit.ui.violation", "violation"), pdfFixResult.axeAudit.totalViolations !== 1 ? "s" : "", pdfAutoContinue ? " " + __t("pdf_audit.ui.auto_continue_on", "(auto-continue on)") : ""), pdfFixResult.axeAudit.totalViolations > 0 && !pdfFixLoading && /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-full hover:bg-indigo-100 transition-colors", title: __t("pdf_audit.ui.auto_continue_until_score", "Auto-continue until score \u2265 {v1}", { v1: pdfTargetScore }) }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: pdfAutoContinue, onChange: (e) => setPdfAutoContinue(e.target.checked), className: "rounded", "aria-label": t("pdf_audit.settings.auto_continue_aria") || "Auto-continue remediation until target score" }), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.auto_continue_2", "\u{1F501} Auto-continue"))), !pdfFixLoading && pdfFixResult && pdfFixResult.accessibleHtml && /* @__PURE__ */ React.createElement("details", { className: "basis-full mt-2 text-[11px]" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-indigo-700 hover:underline inline-block" }, __t("pdf_audit.ui.re_run_with_new_settings", "\u2699 Re-run with new settings")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 p-3 bg-indigo-50 border border-indigo-200 rounded-lg space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-700" }, __t("pdf_audit.ui.adjust_settings_re_run_remediation_on", "Adjust settings + re-run remediation on the current accessible HTML \u2014 no re-extraction, no lost work. Manual chunk accept/reject decisions are preserved.")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex flex-col gap-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold text-slate-700" }, __t("pdf_audit.ui.target_score_2", "\u{1F3AF} Target score:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono" }, pdfTargetScore)), /* @__PURE__ */ React.createElement("input", { type: "range", min: "60", max: "100", step: "5", value: pdfTargetScore, onChange: (e) => setPdfTargetScore(parseInt(e.target.value)), className: "w-full" })), /* @__PURE__ */ React.createElement("label", { className: "flex flex-col gap-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold text-slate-700" }, __t("pdf_audit.ui.max_fix_passes_2", "\u{1F527} Max fix passes:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono" }, pdfAutoFixPasses)), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "15", value: pdfAutoFixPasses, onChange: (e) => setPdfAutoFixPasses(parseInt(e.target.value)), className: "w-full" })), /* @__PURE__ */ React.createElement("label", { className: "flex flex-col gap-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold text-slate-700" }, __t("pdf_audit.ui.polish_passes_2", "\u2728 Polish passes:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono" }, pdfPolishPasses)), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "3", value: pdfPolishPasses, onChange: (e) => setPdfPolishPasses(parseInt(e.target.value)), className: "w-full" }))), /* @__PURE__ */ React.createElement(
+    }, className: "text-[11px] bg-indigo-600 text-white px-2.5 py-1 rounded-full font-bold hover:bg-indigo-700 transition-colors cursor-pointer focus:ring-2 focus:ring-indigo-400", "aria-label": __t("pdf_audit.ui.auto_fix_accessibility_violations", "Auto-fix {v1} accessibility violations", { v1: pdfFixResult.axeAudit.totalViolations }) }, __t("pdf_audit.ui.auto_fix", "\u{1F527} Auto-fix"), " ", pdfFixResult.axeAudit.totalViolations, " ", __t("pdf_audit.ui.violation", "violation"), pdfFixResult.axeAudit.totalViolations !== 1 ? "s" : "", pdfAutoContinue ? " " + __t("pdf_audit.ui.auto_continue_on", "(auto-continue on)") : ""), pdfFixResult.axeAudit.totalViolations > 0 && !pdfFixLoading && /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-full hover:bg-indigo-100 transition-colors", title: __t("pdf_audit.ui.auto_continue_until_score", "Auto-continue until score \u2265 {v1}", { v1: pdfTargetScore }) }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: pdfAutoContinue, onChange: (e) => setPdfAutoContinue(e.target.checked), className: "rounded", "aria-label": t("pdf_audit.settings.auto_continue_aria") || "Auto-continue remediation until target score" }), /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.auto_continue_2", "\u{1F501} Auto-continue"))), !pdfFixLoading && pdfFixResult && pdfFixResult.accessibleHtml && /* @__PURE__ */ React.createElement("details", { className: "basis-full mt-2 text-[11px]" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-indigo-700 hover:underline inline-block" }, __t("pdf_audit.ui.re_run_with_new_settings", "\u2699 Re-run with new settings")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 p-3 bg-indigo-50 border border-indigo-200 rounded-lg space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-700" }, __t("pdf_audit.ui.adjust_settings_re_run_remediation_on", "Adjust settings + re-run remediation on the current accessible HTML \u2014 no re-extraction, no lost work. Manual chunk accept/reject decisions are preserved.")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex flex-col gap-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold text-slate-700" }, __t("pdf_audit.ui.target_score_2", "\u{1F3AF} Target score:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono" }, pdfTargetScore)), /* @__PURE__ */ React.createElement("input", { type: "range", min: "60", max: "100", step: "5", value: pdfTargetScore, "aria-valuetext": `${pdfTargetScore}%`, onChange: (e) => setPdfTargetScore(parseInt(e.target.value)), className: "w-full" })), /* @__PURE__ */ React.createElement("label", { className: "flex flex-col gap-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold text-slate-700" }, __t("pdf_audit.ui.max_fix_passes_2", "\u{1F527} Max fix passes:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono" }, pdfAutoFixPasses)), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "15", value: pdfAutoFixPasses, "aria-valuetext": `${pdfAutoFixPasses} (${pdfAutoFixPasses === 0 ? __t("pdf_audit.ui.disabled", "Disabled") : pdfAutoFixPasses <= 3 ? __t("pdf_audit.ui.quick", "Quick") : pdfAutoFixPasses <= 5 ? __t("pdf_audit.ui.standard", "Standard") : pdfAutoFixPasses <= 8 ? __t("pdf_audit.ui.thorough", "Thorough") : __t("pdf_audit.ui.maximum", "Maximum")})`, onChange: (e) => setPdfAutoFixPasses(parseInt(e.target.value)), className: "w-full" })), /* @__PURE__ */ React.createElement("label", { className: "flex flex-col gap-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold text-slate-700" }, __t("pdf_audit.ui.polish_passes_2", "\u2728 Polish passes:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono" }, pdfPolishPasses)), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "3", value: pdfPolishPasses, "aria-valuetext": `${pdfPolishPasses} (${pdfPolishPasses === 0 ? __t("pdf_audit.ui.none", "None") : pdfPolishPasses === 1 ? __t("pdf_audit.ui.standard", "Standard") : __t("pdf_audit.ui.extra_polish", "Extra polish")})`, onChange: (e) => setPdfPolishPasses(parseInt(e.target.value)), className: "w-full" }))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -15713,9 +15739,9 @@ Return ONLY JSON:
                               <div class="pane-header" style="display:flex;align-items:center;justify-content:space-between;padding:6px 12px;gap:6px">
                                 <span id="before-label" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Original PDF (Before)</span>
                                 <span style="display:flex;gap:6px;flex-shrink:0">
-                                ${_isPdfMagic ? '<button id="btn-vtag" onclick="toggleTaggedView()" style="padding:3px 8px;border-radius:6px;border:1px solid #86efac;background:transparent;color:#86efac;font-size:10px;font-weight:700;cursor:pointer" title="Swap this pane to the freshly generated TAGGED PDF \u2014 it should look identical to the original (tagging never changes the visual layer); this is how you verify nothing moved or vanished">\u2696 Verify tagged</button>' : ""}
+                                ${_isPdfMagic ? '<button type="button" id="btn-vtag" onclick="toggleTaggedView()" style="padding:3px 8px;border-radius:6px;border:1px solid #86efac;background:transparent;color:#86efac;font-size:10px;font-weight:700;cursor:pointer" title="Swap this pane to the freshly generated TAGGED PDF \u2014 it should look identical to the original (tagging never changes the visual layer); this is how you verify nothing moved or vanished">\u2696 Verify tagged</button>' : ""}
                                 <span style="padding:3px 8px;border-radius:6px;border:1px dashed #a78bfa;color:#c4b5fd;font-size:10px;font-weight:700" title="Click and drag a box over any region of the original page \u2014 the crop becomes an image you can describe (or let AI describe) and add to the remediated document. Great for rescuing diagrams, signatures, and anything extraction missed.">\u2702 Drag on the page to crop any region</span>
-                                ${_isPdfMagic ? '<button id="btn-crop" onclick="toggleCrop()" style="padding:3px 8px;border-radius:6px;border:1px solid #fca5a5;background:transparent;color:#fca5a5;font-size:10px;font-weight:700;cursor:pointer" title="Drag a rectangle on a page to clip that region into the remediated document (with alt text)">\u2702 Crop</button>' : ""}
+                                ${_isPdfMagic ? '<button type="button" id="btn-crop" onclick="toggleCrop()" style="padding:3px 8px;border-radius:6px;border:1px solid #fca5a5;background:transparent;color:#fca5a5;font-size:10px;font-weight:700;cursor:pointer" title="Drag a rectangle on a page to clip that region into the remediated document (with alt text)">\u2702 Crop</button>' : ""}
                                 </span>
                               </div>
                               <div id="before-pane" style="flex:1;overflow:auto;background:#525659;min-height:0;position:relative">
@@ -15937,9 +15963,9 @@ Return ONLY JSON:
                                 bar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #475569;border-radius:10px;padding:10px 12px;display:flex;gap:8px;align-items:center;z-index:100;box-shadow:0 6px 24px rgba(0,0,0,.5)';
                                 bar.innerHTML = '<img src="' + dataUrl + '" alt="" style="height:44px;border-radius:6px;border:1px solid #475569;background:#fff">'
                                   + '<input id="crop-alt" type="text" placeholder="Describe this image (alt text \u2014 required)" aria-label="Alt text for the cropped image" style="width:280px;padding:7px 9px;border-radius:7px;border:1px solid #64748b;background:#0f172a;color:#e2e8f0;font-size:12px">'
-                                  + '<button id="crop-ai" title="Blank box: AI describes the image. With your draft: AI completes/improves it faithfully \u2014 review before adding." style="padding:7px 10px;border-radius:7px;border:1px solid #8b5cf6;background:#7c3aed;color:#fff;font-weight:700;font-size:12px;cursor:pointer">\u2728 AI describe</button>'
-                                  + '<button id="crop-add" style="padding:7px 12px;border-radius:7px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Add to document</button>'
-                                  + '<button onclick="_cropCleanup()" style="padding:7px 10px;border-radius:7px;border:1px solid #64748b;background:transparent;color:#cbd5e1;font-size:12px;cursor:pointer">Cancel</button>';
+                                  + '<button type="button" id="crop-ai" title="Blank box: AI describes the image. With your draft: AI completes/improves it faithfully \u2014 review before adding." style="padding:7px 10px;border-radius:7px;border:1px solid #8b5cf6;background:#7c3aed;color:#fff;font-weight:700;font-size:12px;cursor:pointer">\u2728 AI describe</button>'
+                                  + '<button type="button" id="crop-add" style="padding:7px 12px;border-radius:7px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Add to document</button>'
+                                  + '<button type="button" onclick="_cropCleanup()" style="padding:7px 10px;border-radius:7px;border:1px solid #64748b;background:transparent;color:#cbd5e1;font-size:12px;cursor:pointer">Cancel</button>';
                                 document.body.appendChild(bar);
                                 var _aiDescribe = function (done) {
                                   var altEl = document.getElementById('crop-alt');
@@ -15971,12 +15997,12 @@ Return ONLY JSON:
                                     cap.textContent = alt;
                                     fig.appendChild(im); fig.appendChild(cap);
                                     (idoc.querySelector('main') || idoc.body).appendChild(fig);
-                                    fig.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                                    fig.scrollIntoView({ block: 'center', behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
                                   } catch (e) {}
                                   var persisted = false;
                                   try { if (window.opener && window.opener.__alloflowCompareCropInsert) { persisted = window.opener.__alloflowCompareCropInsert({ dataUrl: dataUrl, alt: alt, documentEpoch: ${JSON.stringify(_compareDocumentEpoch)}, ownerNonce: ${JSON.stringify(_compareOwnerNonce)} }) === true; } } catch (e) {}
                                   var sel0 = document.getElementById('crop-sel'); if (sel0) sel0.remove();
-                                  bar.innerHTML = '<span style="color:#86efac;font-size:12px;font-weight:700">\u2713 Added' + (persisted ? ' \u2014 saved into the remediated document. Re-export to include it.' : ' to this view only \u2014 the app window could not be reached; add it again from the editor to persist.') + '</span><button onclick="_cropCleanup()" style="margin-left:8px;padding:6px 10px;border-radius:7px;border:1px solid #64748b;background:transparent;color:#cbd5e1;font-size:12px;cursor:pointer">Close</button>';
+                                  bar.innerHTML = '<span style="color:#86efac;font-size:12px;font-weight:700">\u2713 Added' + (persisted ? ' \u2014 saved into the remediated document. Re-export to include it.' : ' to this view only \u2014 the app window could not be reached; add it again from the editor to persist.') + '</span><button type="button" onclick="_cropCleanup()" style="margin-left:8px;padding:6px 10px;border-radius:7px;border:1px solid #64748b;background:transparent;color:#cbd5e1;font-size:12px;cursor:pointer">Close</button>';
                                 };
                                 document.getElementById('crop-alt').focus();
                               });
@@ -16149,7 +16175,7 @@ Return ONLY JSON:
         const d = pdfPreviewRef.current && pdfPreviewRef.current.contentDocument;
         const el = d && d.body && d.body.querySelectorAll("table[data-allo-reconstructed]")[i];
         if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
           const prev = el.style.outline;
           el.style.outline = "3px solid #9333ea";
           setTimeout(() => {
@@ -16248,7 +16274,7 @@ Return ONLY JSON:
               const wb = document.getElementById("allo-sec-workbench");
               if (wb) {
                 wb.open = true;
-                wb.scrollIntoView({ behavior: "smooth", block: "start" });
+                wb.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
               }
             } catch (_) {
             }
@@ -16274,7 +16300,7 @@ Return ONLY JSON:
       setTaggedGateIssue(null);
       try {
         const el = document.getElementById("allo-sec-downloads");
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (el) el.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       } catch (_) {
       }
     }, className: "px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold hover:bg-emerald-800" }, "\u{1F4DD} ", t("pdf_audit.gate.word_instead") || "Use the Word or HTML download instead"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setTaggedGateIssue(null), className: "px-3 py-1.5 text-amber-700 font-bold hover:text-red-600" }, "\u2715 ", t("pdf_audit.gate.dismiss") || "Dismiss"))), fidelityGateIssue && /* @__PURE__ */ React.createElement("div", { className: "w-full mt-2 bg-orange-50 border-2 border-orange-400 rounded-xl p-3 text-xs text-orange-900", role: "alert" }, /* @__PURE__ */ React.createElement("div", { className: "font-black mb-1" }, "\u26A0 ", t("pdf_audit.fidelity_gate.heading") || "Review the content before distributing this document"), /* @__PURE__ */ React.createElement("p", { className: "mb-2" }, t("pdf_audit.fidelity_gate.body") || "The remediated document may be missing source content", " \u2014 ", /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, fidelityGateIssue), ". ", t("pdf_audit.fidelity_gate.body2") || "A tagged PDF will look complete but could be missing text. Open the Diff to compare it against the original first."), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
@@ -16743,8 +16769,12 @@ Return ONLY JSON:
         const ps = w.document.createElement("style");
         ps.textContent = "@media print{#print-banner{display:none!important}}";
         w.document.head.appendChild(ps);
+        addToast(__t("toasts.report_opened_with_save_as", "Report opened \u2014 use Save as PDF or Ctrl+P."), "success");
+      } else {
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        safeDownloadBlob(blob, `a11y-before-after-${(pendingPdfFile?.name || "document").replace(/\.pdf$/i, "")}-${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.html`);
+        addToast(__t("toasts.report_popup_blocked_downloaded", "Pop-up blocked \u2014 downloaded the report HTML instead. Open it and press Ctrl+P to save as PDF."), "info");
       }
-      addToast(t("toasts.report_opened_with_save_as"), "success");
     }, "data-help-key": "pdf_audit_view_formatted_report_btn", className: "w-full px-4 py-2 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors" }, __t("pdf_audit.ui.formatted_report_pdf", "\u{1F4C4} Formatted Report (PDF)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       const _dlAi = pdfFixResult.afterScore;
       const _dlAxe = pdfFixResult.axeAudit?.score ?? null;
@@ -16944,7 +16974,7 @@ Return ONLY JSON:
     <dt style="font-weight:bold">Payload hash (SHA-256)</dt><dd style="font-family:ui-monospace,monospace;word-break:break-all" id="aat-stored-hash">${hashHex}</dd>
   </dl>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-    <button id="aat-verify-btn" style="background:#4f46e5;color:white;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px">\u{1F50D} Verify integrity</button>
+    <button type="button" id="aat-verify-btn" style="background:#4f46e5;color:white;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px">\u{1F50D} Verify integrity</button>
     <span id="aat-verify-result" style="font-size:12px;color:#64748b">Click to recompute the hash and confirm the payload is unaltered.</span>
   </div>
   <details style="margin-top:16px">
@@ -17274,13 +17304,13 @@ Return ONLY JSON:
     }, "data-help-key": "pdf_audit_alt_formats_odt_btn", className: "w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2", title: t("pdf_audit.export_menu.odt_title") || "OpenDocument Text \u2014 opens natively in LibreOffice and Google Docs (and Word)." }, "\u{1F4C4} ", t("pdf_audit.export_menu.odt") || "ODT (LibreOffice / Google Docs)"), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-2 mb-0.5" }, t("pdf_audit.export_menu.group_audio") || "Audio narration"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
       const b = document.getElementById("allo-export-audio");
       if (b) {
-        b.scrollIntoView({ behavior: "smooth", block: "center" });
+        b.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
         b.click();
       } else if (addToast) addToast(t("toasts.audio_unavailable_now") || "Audio is unavailable right now (a job may be running, or the voice service is off).", "info");
     }, className: "w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2", title: t("pdf_audit.export_menu.audio_title") || "Spoken narration of the document (MP3/WAV)." }, "\u{1F3A7} ", t("pdf_audit.export_menu.audio") || "Audio narration (standard)"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
       const b = document.getElementById("allo-export-audio-sr");
       if (b) {
-        b.scrollIntoView({ behavior: "smooth", block: "center" });
+        b.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
         b.click();
       } else if (addToast) addToast(t("toasts.audio_unavailable_now") || "Audio is unavailable right now (a job may be running, or the voice service is off).", "info");
     }, className: "w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2", title: t("pdf_audit.export_menu.audio_sr_title") || "Same voice, but announcing structure the way a screen reader would (heading levels, list counts, table rows, image alts)." }, "\u{1F9BB} ", t("pdf_audit.export_menu.audio_sr") || "Audio (screen-reader style)"))), _docPipeline && Array.isArray(_docPipeline.palettePresets) && _docPipeline.palettePresets.length > 0 && pdfFixResult && pdfFixResult.accessibleHtml && /* @__PURE__ */ React.createElement("details", { className: "bg-white border-2 border-violet-200 rounded-xl group" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer p-3 text-[11px] font-bold text-violet-700 uppercase tracking-widest flex items-center gap-2 list-none select-none hover:bg-violet-50 rounded-xl" }, /* @__PURE__ */ React.createElement("span", { className: "inline-block transition-transform group-open:rotate-90 text-violet-400", "aria-hidden": "true" }, "\u25B8"), "\u{1F3A8} ", t("pdf_audit.palette.heading") || "Document colours", _appliedPalette && /* @__PURE__ */ React.createElement("span", { className: "text-[10px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded-full normal-case font-bold" }, _appliedPalette.name), _appliedPalette && typeof _appliedPalette.worst === "number" && /* @__PURE__ */ React.createElement("span", { className: "ml-auto text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-bold normal-case", title: t("pdf_audit.palette.badge_title") || "Contrast is guaranteed: every text/surface pair was clamped to meet WCAG (4.5:1 body text, 3:1 large text + UI)." }, "\u2713 ", t("pdf_audit.palette.badge") || "contrast guaranteed", " ", __t("pdf_audit.ui.worst", "(worst"), " ", _appliedPalette.worst, ":1)")), /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-600" }, t("pdf_audit.palette.lead") || "Recolour the document with a vetted palette. Contrast is GUARANTEED \u2014 each colour is automatically nudged to meet WCAG before it is applied, and links keep their underline so colour never carries meaning alone."), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5" }, _docPipeline.palettePresets.map((preset) => /* @__PURE__ */ React.createElement(
@@ -17439,7 +17469,8 @@ Return ONLY JSON:
       const text = agentActivityLog.map((e) => (e && e.time ? e.time + " " : "") + (e && e.text || "")).join("\n");
       let ok = false;
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
+        if (typeof window !== "undefined" && typeof window.alloCopyText === "function") ok = !!await window.alloCopyText(text);
+        if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
           ok = true;
         }
@@ -18158,6 +18189,7 @@ Return ONLY the plain-language summary.`, false));
           const _safeLang = _escSum(lang);
           const _safeGradeLabel = _escSum(gradeLabel);
           const _safeName = _escSum(pendingPdfFile?.name || "document");
+          const _summaryDocHtml = `<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><title>Plain Language Summary: ${_safeLang}</title><style>body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;color:#1e293b;font-size:${level === "3" ? "18" : "16"}px;direction:${dir}}h1{color:#4f46e5;font-size:1.4rem;border-bottom:3px solid #6366f1;padding-bottom:0.5rem}h2{color:#4f46e5;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#4338ca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:12px;color:#475569}@media print{body{font-size:14px;max-width:100%}.no-print{display:none!important}}</style></head><body><main><div class="badge">\u{1F4D6} ${_safeLang} \xB7 ${_safeGradeLabel}</div><h1>${lang === "English" ? "Easy-to-Read Summary" : "Summary"}</h1>${_summaryHtml}</main><footer class="footer"><p>Source: ${_safeName} \xB7 Generated ${(/* @__PURE__ */ new Date()).toLocaleDateString()} by AlloFlow</p><button type="button" class="no-print" onclick="window.print()" style="margin-top:8px;padding:8px 16px;background:#4f46e5;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">\u{1F5A8}\uFE0F Print</button></footer></body></html>`;
           const win = window.open("", "_blank");
           if (win) {
             try {
@@ -18166,9 +18198,13 @@ Return ONLY the plain-language summary.`, false));
             }
           }
           if (win) {
-            win.document.write(`<!DOCTYPE html><html${_langAttr} dir="${dir}"><head><meta charset="UTF-8"><title>Plain Language Summary: ${_safeLang}</title><style>body{font-family:'Lexend',system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1.5rem;line-height:1.8;color:#1e293b;font-size:${level === "3" ? "18" : "16"}px;direction:${dir}}h1{color:#4f46e5;font-size:1.4rem;border-bottom:3px solid #6366f1;padding-bottom:0.5rem}h2{color:#4f46e5;font-size:1.1rem;margin-top:1.5rem}li{margin-bottom:0.5rem}p{margin-bottom:1rem}.badge{display:inline-flex;gap:6px;align-items:center;background:#e0e7ff;color:#4338ca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:1rem}.footer{margin-top:2rem;padding-top:1rem;border-top:2px solid #e2e8f0;font-size:11px;color:#94a3b8}@media print{body{font-size:14px;max-width:100%}}</style></head><body><div class="badge">\u{1F4D6} ${_safeLang} \xB7 ${_safeGradeLabel}</div><h1>${lang === "English" ? "Easy-to-Read Summary" : "Summary"}</h1>${_summaryHtml}<div class="footer"><p>Source: ${_safeName} \xB7 Generated ${(/* @__PURE__ */ new Date()).toLocaleDateString()} by AlloFlow</p><button onclick="window.print()" style="margin-top:8px;padding:8px 16px;background:#4f46e5;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer">\u{1F5A8}\uFE0F Print</button></div></body></html>`);
+            win.document.write(_summaryDocHtml);
             win.document.close();
             _toastForRemediationOperation(_easyReadOperation, `\u{1F4D6} ${lang} summary generated!`, "success");
+          } else {
+            const blob = new Blob([_summaryDocHtml], { type: "text/html;charset=utf-8" });
+            safeDownloadBlob(blob, `plain-language-summary-${(pendingPdfFile?.name || "document").replace(/\.pdf$/i, "")}.html`);
+            _toastForRemediationOperation(_easyReadOperation, __t("toasts.summary_popup_blocked_downloaded", `Pop-up blocked \u2014 downloaded the ${lang} summary HTML instead.`), "info");
           }
         }
       } catch (e) {
@@ -18187,6 +18223,7 @@ Return ONLY the plain-language summary.`, false));
           if (e.target === e.currentTarget) setShowCloseConfirm(false);
         },
         onKeyDown: (e) => {
+          if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "Escape") {
             e.stopPropagation();
             setShowCloseConfirm(false);
@@ -18241,6 +18278,7 @@ Return ONLY the plain-language summary.`, false));
           "aria-labelledby": "pdf-action-confirm-title",
           "aria-describedby": "pdf-action-confirm-description",
           onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Escape") {
               e.preventDefault();
               e.stopPropagation();
@@ -18288,6 +18326,7 @@ Return ONLY the plain-language summary.`, false));
         ref: pdfPreviewTrapRef,
         tabIndex: -1,
         onKeyDown: (e) => {
+          if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "Escape") {
             e.stopPropagation();
             _cancelRemediationOperationPrefix("preview-");
@@ -18396,7 +18435,7 @@ Return ONLY the plain-language summary.`, false));
           const el = blocks && blocks[item.blockIndex];
           if (!el) return null;
           try {
-            el.scrollIntoView({ block: "center", behavior: "smooth" });
+            el.scrollIntoView({ block: "center", behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             if (outline) {
               el.style.outline = "3px solid #f59e0b";
               el.style.outlineOffset = "2px";
@@ -18765,7 +18804,8 @@ Return ONLY JSON:
             setTimeout(() => updatePdfPreview(void 0, v), 50);
           },
           className: "w-full",
-          "aria-label": t("pdf_audit.preview.font_size_aria") || "Font size"
+          "aria-label": t("pdf_audit.preview.font_size_aria") || "Font size",
+          "aria-valuetext": `${pdfPreviewFontSize}px`
         }
       ), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[11px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, "12px"), /* @__PURE__ */ React.createElement("span", null, "28px"))), /* @__PURE__ */ React.createElement("details", { className: "group" }, /* @__PURE__ */ React.createElement("summary", { className: "text-[11px] font-bold text-slate-600 uppercase tracking-widest mb-1 cursor-pointer hover:text-indigo-600 transition-colors list-none flex items-center justify-between" }, /* @__PURE__ */ React.createElement("span", null, __t("pdf_audit.ui.word_art", "\u2728 Word Art")), /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 group-open:hidden" }, "\u25B8"), /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 hidden group-open:inline" }, "\u25BE")), /* @__PURE__ */ React.createElement("div", { className: "bg-gradient-to-br from-amber-50 to-rose-50 rounded-lg border border-amber-600 p-2 space-y-2 mt-2" }, /* @__PURE__ */ React.createElement("input", { type: "text", id: "pdf-wordart-text-input", placeholder: t("pdf_audit.wordart.text_placeholder") || "Your word art text...", defaultValue: "", className: "w-full text-xs border border-amber-300 rounded px-2 py-1.5 bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500 outline-none", "aria-label": t("pdf_audit.wordart.text_aria") || "Word art text" }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-bold text-slate-600 uppercase mb-1" }, __t("pdf_audit.ui.style", "Style")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-1", role: "radiogroup" }, [["goldFoil", "\u2728", "Gold"], ["neonGlow", "\u{1F4A1}", "Neon"], ["retroArcade", "\u{1F579}\uFE0F", "Retro"], ["chalkboard", "\u{1F58D}\uFE0F", "Chalk"], ["embossed", "\u{1F3DB}\uFE0F", "3D"], ["rainbow", "\u{1F308}", "Rainbow"]].map(([key, emoji, label], i) => /* @__PURE__ */ React.createElement(
         "button",
@@ -19050,7 +19090,7 @@ Return ONLY JSON:
         panel.setAttribute("aria-label", "Screen reader simulator");
         panel.style.cssText = "position:fixed;top:0;right:0;width:350px;height:100vh;background:rgba(15,23,42,0.97);color:#e2e8f0;overflow-y:auto;z-index:99999;padding:16px;font-family:monospace;font-size:12px;line-height:1.6;border-left:3px solid #7c3aed;";
         window._srAnnouncements = announcements;
-        panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #334155"><strong style="color:#c4b5fd;font-size:14px">\u{1F50A} Screen Reader View</strong><div><button type="button" id="sr-read-all" style="background:#7c3aed;color:white;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:bold;margin-right:4px">\u25B6 Read All</button><button type="button" id="sr-stop" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-right:4px">\u23F9 Stop</button><button type="button" aria-label="Close screen reader view" onclick="this.closest('#sr-simulator-panel').remove()" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">\u2715</button></div></div><div style="font-size:10px;color:#cbd5e1;margin-bottom:8px">Select any item to hear it. "Read All" reads the entire document as a screen reader would.</div>` + announcements.map((a, idx) => {
+        panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #334155"><strong style="color:#c4b5fd;font-size:14px">\u{1F50A} Screen Reader View</strong><div><button type="button" id="sr-read-all" aria-pressed="false" style="background:#7c3aed;color:white;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:bold;margin-right:4px">\u25B6 Read All</button><button type="button" id="sr-stop" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-right:4px">\u23F9 Stop</button><button type="button" id="sr-close" aria-label="Close screen reader view" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">\u2715</button></div></div><div style="font-size:10px;color:#cbd5e1;margin-bottom:8px">Select any item to hear it. "Read All" reads the entire document as a screen reader would.</div>' + announcements.map((a, idx) => {
           const colors = { landmark: "#c4b5fd", heading: "#fbbf24", text: "#cbd5e1", image: "#38bdf8", figure: "#38bdf8", table: "#34d399", link: "#93c5fd", list: "#fdba74", listitem: "#cbd5e1", interactive: "#f9a8d4" };
           return '<button type="button" data-sr-idx="' + idx + '" style="display:block;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid #1e293b;padding:4px 6px;font:inherit;color:' + (colors[a.type] || "#e2e8f0") + `;cursor:pointer;border-radius:4px" onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='transparent'">` + _viewEscapeGeneratedText(a.text) + "</button>";
         }).join("") + '<div style="margin-top:12px;padding:8px;background:#1e293b;border-radius:6px;font-size:10px;color:#cbd5e1">Total: ' + announcements.length + " announcements | " + announcements.filter((a) => a.type === "heading").length + " headings | " + announcements.filter((a) => a.type === "image" || a.type === "figure").length + " images | " + announcements.filter((a) => a.type === "table").length + " tables | " + announcements.filter((a) => a.type === "link").length + " links | " + announcements.filter((a) => a.type === "landmark").length + " landmarks | " + announcements.filter((a) => a.type === "interactive").length + " interactive</div>";
@@ -19091,83 +19131,108 @@ Return ONLY JSON:
         });
         const readAllBtn = doc.getElementById("sr-read-all");
         const stopBtn = doc.getElementById("sr-stop");
+        const closeSrBtn = doc.getElementById("sr-close");
+        let reading = false;
+        let stopRequested = false;
+        let currentAudio = null;
+        let stopCurrent = null;
+        const stopSimulation = () => {
+          stopRequested = true;
+          if (currentAudio) {
+            try {
+              currentAudio.pause();
+            } catch (_) {
+            }
+          }
+          if (typeof stopCurrent === "function") stopCurrent();
+        };
+        const closeSimulation = () => {
+          stopSimulation();
+          try {
+            panel.remove();
+          } catch (_) {
+          }
+        };
+        if (closeSrBtn) closeSrBtn.onclick = closeSimulation;
+        panel.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeSimulation();
+          }
+        });
         if (readAllBtn && callTTS) {
-          let reading = false;
-          let stopRequested = false;
-          let currentAudio = null;
-          let stopCurrent = null;
           readAllBtn.onclick = async () => {
             if (reading || _srIsMuted()) return;
             reading = true;
             stopRequested = false;
+            readAllBtn.setAttribute("aria-pressed", "true");
             readAllBtn.textContent = "\u25B6 Reading...";
             readAllBtn.style.background = "#16a34a";
-            for (let i = 0; i < announcements.length; i++) {
-              if (stopRequested || _srIsMuted()) break;
-              const items = panel.querySelectorAll("[data-sr-idx]");
-              items.forEach((el) => el.style.background = "none");
-              if (items[i]) {
-                items[i].style.background = "#7c3aed33";
-                items[i].scrollIntoView({ behavior: "smooth", block: "center" });
-              }
-              let url = null;
-              try {
-                url = await callTTS(announcements[i].text);
-              } catch (e) {
-                warnLog && warnLog("[pdf-audit announcement] callTTS failed for item " + i + ":", e);
-              }
-              if (stopRequested || _srIsMuted()) {
-                if (url) {
-                  try {
-                    URL.revokeObjectURL(url);
-                  } catch (_) {
-                  }
+            try {
+              for (let i = 0; i < announcements.length; i++) {
+                if (stopRequested || _srIsMuted() || !panel.isConnected) break;
+                const items = panel.querySelectorAll("[data-sr-idx]");
+                items.forEach((el) => el.style.background = "none");
+                if (items[i]) {
+                  items[i].style.background = "#7c3aed33";
+                  items[i].scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
                 }
-                break;
-              }
-              if (url) {
-                await new Promise((resolve) => {
-                  let settled = false;
-                  const audio = new Audio(url);
-                  currentAudio = audio;
-                  const done = () => {
-                    if (settled) return;
-                    settled = true;
-                    try {
-                      audio.pause();
-                    } catch (_) {
-                    }
+                let url = null;
+                try {
+                  url = await callTTS(announcements[i].text);
+                } catch (e) {
+                  warnLog && warnLog("[pdf-audit announcement] callTTS failed for item " + i + ":", e);
+                }
+                if (stopRequested || _srIsMuted() || !panel.isConnected) {
+                  if (url) {
                     try {
                       URL.revokeObjectURL(url);
                     } catch (_) {
                     }
-                    if (currentAudio === audio) currentAudio = null;
-                    if (stopCurrent === done) stopCurrent = null;
-                    resolve();
-                  };
-                  stopCurrent = done;
-                  audio.addEventListener("ended", done);
-                  audio.addEventListener("error", done);
-                  audio.play().catch(done);
-                });
+                  }
+                  break;
+                }
+                if (url) {
+                  await new Promise((resolve) => {
+                    let settled = false;
+                    const audio = new Audio(url);
+                    currentAudio = audio;
+                    const done = () => {
+                      if (settled) return;
+                      settled = true;
+                      try {
+                        audio.pause();
+                      } catch (_) {
+                      }
+                      try {
+                        URL.revokeObjectURL(url);
+                      } catch (_) {
+                      }
+                      if (currentAudio === audio) currentAudio = null;
+                      if (stopCurrent === done) stopCurrent = null;
+                      resolve();
+                    };
+                    stopCurrent = done;
+                    audio.addEventListener("ended", done);
+                    audio.addEventListener("error", done);
+                    audio.play().catch(done);
+                  });
+                }
+                if (!stopRequested && panel.isConnected) await new Promise((r) => setTimeout(r, 300));
               }
-              if (!stopRequested) await new Promise((r) => setTimeout(r, 300));
-            }
-            reading = false;
-            readAllBtn.textContent = "\u25B6 Read All";
-            readAllBtn.style.background = "#7c3aed";
-            panel.querySelectorAll("[data-sr-idx]").forEach((el) => el.style.background = "none");
-          };
-          if (stopBtn) stopBtn.onclick = () => {
-            stopRequested = true;
-            if (currentAudio) {
+            } finally {
+              reading = false;
               try {
-                currentAudio.pause();
+                readAllBtn.setAttribute("aria-pressed", "false");
+                readAllBtn.textContent = "\u25B6 Read All";
+                readAllBtn.style.background = "#7c3aed";
+                panel.querySelectorAll("[data-sr-idx]").forEach((el) => el.style.background = "none");
               } catch (_) {
               }
             }
-            if (typeof stopCurrent === "function") stopCurrent();
           };
+          if (stopBtn) stopBtn.onclick = stopSimulation;
         }
         addToast(t("toasts.screen_reader_view_opened_shows"), "info");
       }, className: `w-full px-3 py-2 rounded-lg text-xs font-bold border transition-all flex items-center gap-2 bg-white border-slate-200 text-slate-600 hover:border-violet-300 hover:text-violet-700` }, __t("pdf_audit.ui.screen_reader_simulator", "\u{1F50A} Screen Reader Simulator")), callImagen && /* @__PURE__ */ React.createElement("details", { className: "group" }, /* @__PURE__ */ React.createElement("summary", { className: "text-[11px] font-bold text-slate-600 uppercase tracking-widest cursor-pointer hover:text-indigo-600 transition-colors flex items-center gap-1" }, __t("pdf_audit.ui.ai_image_tools", "\u{1F5BC}\uFE0F AI Image Tools"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 group-open:hidden" }, "\u25B8")), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 space-y-2 bg-slate-50 rounded-lg p-2 border border-slate-400" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
@@ -19179,6 +19244,7 @@ Return ONLY JSON:
           "aria-label": t("pdf_audit.ai_image.prompt_aria") || "Image generation prompt",
           className: "w-full text-[11px] p-1.5 border border-slate-400 rounded-lg outline-none focus:ring-2 focus:ring-indigo-300",
           onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
             if (e.key === "Enter") document.getElementById("pdf-preview-gen-img-btn")?.click();
           }
         }
@@ -19845,6 +19911,7 @@ Return ONLY JSON:
               resolve(accepted === true);
             };
             const onKeyDown = (event) => {
+              if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
               if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
@@ -20081,37 +20148,42 @@ Return ONLY JSON:
               const codeEl = block2 && block2.querySelector("code");
               if (!codeEl) return;
               const txt = codeEl.textContent || "";
-              let copied = false;
-              try {
-                const win = doc.defaultView;
-                if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === "function") {
-                  Promise.resolve(win.navigator.clipboard.writeText(txt)).catch(() => {
-                  });
-                  copied = true;
-                }
-              } catch (_) {
-              }
-              if (!copied) {
+              const orig = copyBtn.getAttribute("data-orig-label") || copyBtn.textContent;
+              copyBtn.setAttribute("data-orig-label", orig);
+              const _fallbackCopy = () => {
                 try {
                   const range = doc.createRange();
                   range.selectNodeContents(codeEl);
                   const sel = doc.getSelection();
                   sel.removeAllRanges();
                   sel.addRange(range);
-                  copied = doc.execCommand("copy");
+                  const ok = doc.execCommand("copy");
                   sel.removeAllRanges();
+                  return !!ok;
                 } catch (_) {
+                  return false;
                 }
+              };
+              const _finishCopy = (ok) => {
+                const finalOk = ok || _fallbackCopy();
+                announce(finalOk ? __t("pdf_audit.ui.code_copied_to_clipboard", "Code copied to clipboard") : __t("pdf_audit.ui.copy_failed", "Copy failed"));
+                copyBtn.textContent = finalOk ? "\u2713 Copied" : "\u2717 Failed";
+                setTimeout(() => {
+                  try {
+                    copyBtn.textContent = orig;
+                  } catch (_) {
+                  }
+                }, 1500);
+              };
+              const win = doc.defaultView;
+              const hostCopy = typeof window !== "undefined" && typeof window.alloCopyText === "function" ? window.alloCopyText : win && typeof win.alloCopyText === "function" ? win.alloCopyText : null;
+              if (hostCopy) {
+                Promise.resolve(hostCopy(txt)).then((ok) => _finishCopy(!!ok), () => _finishCopy(false));
+              } else if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === "function") {
+                Promise.resolve(win.navigator.clipboard.writeText(txt)).then(() => _finishCopy(true), () => _finishCopy(false));
+              } else {
+                _finishCopy(false);
               }
-              announce(copied ? __t("pdf_audit.ui.code_copied_to_clipboard", "Code copied to clipboard") : __t("pdf_audit.ui.copy_failed", "Copy failed"));
-              const orig = copyBtn.textContent;
-              copyBtn.textContent = copied ? "\u2713 Copied" : "\u2717 Failed";
-              setTimeout(() => {
-                try {
-                  copyBtn.textContent = orig;
-                } catch (_) {
-                }
-              }, 1500);
               return;
             }
             const ctrlBtn = t2.closest(".allo-block-controls button[data-action]");
@@ -21012,7 +21084,7 @@ Return ONLY JSON:
           if (sent) sent.remove();
           if (newBlock) {
             try {
-              newBlock.scrollIntoView({ behavior: "smooth", block: "center" });
+              newBlock.scrollIntoView({ behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
             } catch (e) {
             }
             if (newBlock.matches && newBlock.matches("[data-allo-block]")) {
@@ -21122,6 +21194,7 @@ Return ONLY JSON:
           return out && out !== key ? out : _CAT_LABELS[cat];
         };
         const _onPickerKey = (e) => {
+          if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (!insertBlockPickerRef.current) return;
           const buttons = Array.from(insertBlockPickerRef.current.querySelectorAll("button[data-allo-pick]"));
           if (buttons.length === 0) return;
@@ -21889,7 +21962,7 @@ Return ONLY JSON:
             } catch (_) {
             }
             try {
-              target.scrollIntoView({ block: "center", behavior: "smooth" });
+              target.scrollIntoView({ block: "center", behavior: typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             } catch (_) {
             }
             addToast(t("toasts.extracted_image_inserted") || "\u{1F5BC} Inserted into the first open image slot \u2014 drag a thumbnail instead if you want a different spot.", "success");
@@ -22063,11 +22136,11 @@ Return ONLY JSON:
             const savedRange = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
             const url = await promptForPdfLink();
             if (url && savedRange && savedRange.commonAncestorContainer?.isConnected) {
-              const _safeUrl = String(url).trim();
-              const _urlScheme = _safeUrl.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-              const _urlOk = _safeUrl.startsWith("#") || !/^\s*\/\//.test(_safeUrl) && (!_urlScheme || ["http", "https", "mailto", "tel"].includes(_urlScheme[1].toLowerCase()));
+              const _safeUrl = String(url).trim().replace(/[\u0000-\u001F\u007F]+/g, "");
+              const _urlScheme = _safeUrl.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+              const _urlOk = _safeUrl.length > 0 && (_safeUrl.startsWith("#") || !/^\/\//.test(_safeUrl) && (!_urlScheme || ["http", "https", "mailto", "tel"].includes(_urlScheme[1].toLowerCase())));
               if (!_urlOk) {
-                addToast && addToast(t("toasts.link_url_blocked") || "Only web (https/http), mailto:, tel:, and #anchor links are allowed.", "error");
+                addToast && addToast(__t("toasts.link_url_blocked", "Only web (https/http), mailto:, tel:, and #anchor links are allowed."), "error");
                 return;
               }
               selection.removeAllRanges();
@@ -22208,6 +22281,7 @@ Return ONLY JSON:
           ref: pdfFieldsTrapRef,
           tabIndex: -1,
           onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Escape") {
               e.stopPropagation();
               setPdfFieldCandidates(null);
@@ -22266,6 +22340,7 @@ Return ONLY JSON:
           ref: fillableTrapRef,
           tabIndex: -1,
           onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Escape") {
               e.stopPropagation();
               setFillableCandidates(null);
@@ -22308,6 +22383,7 @@ Return ONLY JSON:
           ref: plainCompareTrapRef,
           tabIndex: -1,
           onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Escape") {
               e.stopPropagation();
               setShowPlainCompare(false);
@@ -22327,6 +22403,7 @@ Return ONLY JSON:
           ref: translateCompareTrapRef,
           tabIndex: -1,
           onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Escape") {
               e.stopPropagation();
               setShowTranslationCompare(false);
@@ -22382,6 +22459,7 @@ Return ONLY JSON:
               _setIssueEdit((prev) => ({ ...prev, ["__region__"]: { ...prev["__region__"], intent: v } }));
             },
             onKeyDown: (e) => {
+              if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
               if (e.key === "Enter" && typeof processExpertCommand === "function" && (_rgn.intent || "").trim() && !_rgn.saving) {
                 e.preventDefault();
                 _applyScopedIntent(null, "__region__");
@@ -22477,11 +22555,11 @@ Return ONLY JSON:
                     var savedRange = selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
                     var url = await promptForPdfLink();
                     if (url && savedRange && savedRange.commonAncestorContainer && savedRange.commonAncestorContainer.isConnected) {
-                      var _safeUrl = String(url).trim();
-                      var _urlScheme = _safeUrl.match(/^\s*([a-zA-Z][a-zA-Z0-9+.-]*)\s*:/);
-                      var _urlOk = _safeUrl.startsWith("#") || !/^\s*\/\//.test(_safeUrl) && (!_urlScheme || ["http", "https", "mailto", "tel"].includes(_urlScheme[1].toLowerCase()));
+                      var _safeUrl = String(url).trim().replace(/[\u0000-\u001F\u007F]+/g, "");
+                      var _urlScheme = _safeUrl.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+                      var _urlOk = _safeUrl.length > 0 && (_safeUrl.startsWith("#") || !/^\/\//.test(_safeUrl) && (!_urlScheme || ["http", "https", "mailto", "tel"].includes(_urlScheme[1].toLowerCase())));
                       if (!_urlOk) {
-                        if (typeof addToast === "function") addToast(t("toasts.link_url_blocked") || "Only web (https/http), mailto:, tel:, and #anchor links are allowed.", "error");
+                        if (typeof addToast === "function") addToast(__t("toasts.link_url_blocked", "Only web (https/http), mailto:, tel:, and #anchor links are allowed."), "error");
                         return;
                       }
                       selection.removeAllRanges();

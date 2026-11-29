@@ -112,10 +112,10 @@ describe('in the workflow', () => {
     expect(results.violations.map(v => v.id)).toEqual([]);
     await click(Array.from(host.querySelectorAll('button')).find(b => b.textContent === 'Update score facts'));
     expect(host.textContent).not.toMatch(/no longer match Step 4/);
-    // The refreshed fact must be verified again; the background fact keeps its verification.
-    expect(host.querySelectorAll('button[aria-label="Verify and lock this fact chunk"]')).toHaveLength(1);
+    // 2026-11-27 (Priority 4.2): scores entered/updated by the clinician are
+    // verified automatically, while background facts keep their verification.
+    expect(host.querySelectorAll('button[aria-label="Verify and lock this fact chunk"]')).toHaveLength(0);
     expect(host.textContent).toContain('reading concerns');
-    await click(host.querySelector('button[aria-label="Verify and lock this fact chunk"]'));
     await click(steps()[7]);
     await click(host.querySelector('button[aria-label="Generate report"]'));
     for (let i = 0; i < 300 && host.querySelector('button[aria-label="Generate report"]').getAttribute('aria-busy') === 'true'; i++) {

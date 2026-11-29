@@ -18,6 +18,9 @@
     var QR_PREFIX = 'AFQR1:';
     var HKDF_INFO = 'alloflow-packet-qr-v1';
     var MAX_QR_PLAINTEXT = 1050;
+    // 2026-11-28: once a result needs compaction (level >= 1), keep truncated payloads <= 680 B (~Version 17)
+    // so 45-56 blank Maze checks scan reliably on 720p Chromebook webcams instead of jumping to Version 24-25.
+    var SCAN_QR_PLAINTEXT = 680;
 
     function utf8Encode(str) {
       var s = String(str == null ? '' : str);
@@ -302,26 +305,32 @@
     function compactScore(sc) {
       var o = {};
       var put = function (k, v, dflt) { if (v != null && v !== dflt) o[k] = v; };
-      var unit = qrText(sc.scoreUnit, 40);
+      var unit = qrText(sc.scoreUnit != null ? sc.scoreUnit : sc.unit, 40);
+      var rawScore = sc.score != null ? sc.score : (sc.value != null ? sc.value : null);
+      var ic = sc.itemsCorrect != null ? sc.itemsCorrect : sc.correct;
+      var ia = sc.itemsAttempted != null ? sc.itemsAttempted : sc.attempted;
       put('m', qrText(sc.measure, 40), '');
-      put('s', sc.score != null ? sc.score : null, null);
+      put('s', rawScore, null);
       put('u', QR_UNITS.indexOf(unit) > 0 ? QR_UNITS.indexOf(unit) : unit, '');
       put('dc', sc.digitsCorrect != null ? sc.digitsCorrect : null, null);
       put('dp', sc.digitsPossible != null ? sc.digitsPossible : null, null);
-      put('ic', Number(sc.itemsCorrect) || 0, 0);
-      put('ia', Number(sc.itemsAttempted) || 0, 0);
+      put('ic', Number(ic) || 0, 0);
+      put('ia', Number(ia) || 0, 0);
       put('tl', sc.timeLimitS != null ? sc.timeLimitS : null, null);
       put('el', Number(sc.elapsedS) || 0, 0);
       put('hd', Number(sc.hiddenS) || 0, 0);
       put('ps', Number(sc.pausedS) || 0, 0);
       put('pn', Number(sc.pauses) || 0, 0);
       put('dh', Number(sc.directionsHeard) || 0, 0);
-      put('cm', qrText(sc.completion, 24), '');
+      put('cm', qrText(sc.completion === 'stopped' ? 'ended_early' : sc.completion, 24), '');
       put('pr', sc.prorated ? 1 : 0, 0);
       put('nr', qrText(sc.noScoreReason, 32), '');
       put('sv', sc.scoringVersion != null ? sc.scoringVersion : 3, 3);
       put('fv', sc.formVersion != null ? sc.formVersion : 2, 2);
       put('at', Number(sc.attempt) || 1, 1);
+      if (sc.estimatedTier != null && isFinite(Number(sc.estimatedTier))) o.et = Math.round(Number(sc.estimatedTier));
+      if (sc.teachNextTier != null && isFinite(Number(sc.teachNextTier))) o.nt = Math.round(Number(sc.teachNextTier));
+      if (sc.teachNextLevel != null && isFinite(Number(sc.teachNextLevel))) o.nl = Math.round(Number(sc.teachNextLevel));
       if (Array.isArray(sc.flags) && sc.flags.length) o.fl = sc.flags.slice(0, 8).map(function (x) { return qrText(x, 24); });
       if (Array.isArray(sc.tools) && sc.tools.length) o.tl2 = sc.tools.slice(0, 8).map(function (x) { return qrText(x, 24); });
       if (sc.untimed) { o.un = 1; if (sc.usualTimeLimitS != null) o.ut = sc.usualTimeLimitS; }
@@ -362,6 +371,46 @@
         if (it.n != null && Number(it.n) > 0 && Number(it.n) !== i + 1) x.n = Number(it.n);
         if (practice && typeof it.practice === 'string' && it.practice !== 'practice') x.p = qrText(it.practice, 24);
         if (it.flag) x.f = qrText(it.flag, 24);
+        if (it.helpMode) x.hm = qrText(it.helpMode, 20);
+        if (it.helpLevel !== '' && it.helpLevel != null && isFinite(Number(it.helpLevel))) {
+          x.hl = Math.max(0, Math.min(5, Math.round(Number(it.helpLevel))));
+        }
+        var ssList = Array.isArray(it.stepsSeen)
+          ? it.stepsSeen.slice(0, 8).map(function (s) { return qrText(s, 20); }).filter(Boolean)
+          : (typeof it.stepsSeen === 'string' && it.stepsSeen.trim()
+            ? it.stepsSeen.split('>').map(function (s) { return qrText(s.trim(), 20); }).filter(Boolean).slice(0, 8)
+            : []);
+        if (ssList.length) x.ss = ssList;
+        if (it.modeledFirst === true) x.mf = 1;
+        if (it.soundSource === 'teacher' || it.soundSource === 'dictionary') x.so = it.soundSource.charAt(0);
+        if (it.phase) x.ph = qrText(it.phase, 60);
+        if (Array.isArray(it.questionMeta) && it.questionMeta.length) {
+          var qmPacked = [];
+          it.questionMeta.slice(0, 12).forEach(function (qm) {
+            if (!qm || typeof qm !== 'object') return;
+            var qss = Array.isArray(qm.stepsSeen)
+              ? qm.stepsSeen.slice(0, 8).map(function (s) { return qrText(s, 20); }).filter(Boolean)
+              : (typeof qm.stepsSeen === 'string' && qm.stepsSeen.trim()
+                ? qm.stepsSeen.split('>').map(function (s) { return qrText(s.trim(), 20); }).filter(Boolean).slice(0, 8)
+                : []);
+            var qhl = (qm.helpLevel !== '' && qm.helpLevel != null && isFinite(Number(qm.helpLevel)))
+              ? Math.max(0, Math.min(5, Math.round(Number(qm.helpLevel))))
+              : -1;
+            qmPacked.push(qrTrimRow([
+              Math.max(1, Math.round(Number(qm.n) || (qmPacked.length + 1))),
+              qrText(qm.id, 40),
+              Math.max(1, Math.round(Number(qm.page) || 1)),
+              qrText(qm.kind || 'open', 16),
+              qrText(qm.skill, 40),
+              qrText(qm.helpMode, 20),
+              qhl,
+              qss.length ? qss : 0,
+              qrText(qm.source, 40),
+              qrText(qm.prompt, 80),
+            ], 4));
+          });
+          if (qmPacked.length) x.qm = qmPacked;
+        }
         D += digit(it.digitsCorrect, x, 'dc') + digit(it.digitsPossible, x, 'dp');
         var dflt = (practice ? 'p' : '') + seq[key][practice ? 1 : 0]++;
         var full = qrText(it.itemId, 80);
@@ -422,27 +471,35 @@
         base.rs = [recall.length, Math.round(recall.length % 2 ? recall[mid] : (recall[mid - 1] + recall[mid]) / 2)];
       }
       var fits = function () { return utf8Encode(JSON.stringify(base)).length <= MAX_QR_PLAINTEXT; };
+      var fitsScan = function () { return utf8Encode(JSON.stringify(base)).length <= SCAN_QR_PLAINTEXT; };
       var wording = function (i, timed) { return [ids[i], rows[i][0], rows[i][1], rows[i][2]].concat(timed ? [rows[i][3]] : []); };
       if (anySup) { base.S = supKeys; base.P = P; }
       base.R = items.map(function (_, i) { return qrTrimRow(wording(i, true), 0); });
       if (fits()) return { payload: base, truncated: false, level: 0 };
       base.c = 1;
       base.R = items.map(function (_, i) { return qrTrimRow(wording(i, false), 0); });
-      if (fits()) return { payload: base, truncated: true, level: 1 };
+      if (fitsScan()) return { payload: base, truncated: true, level: 1 };
       base.c = 2;
       if (anyRole) base.O = O;
+      if (anyX) {
+        Object.keys(X).forEach(function (xi) {
+          if (X[xi] && Array.isArray(X[xi].qm)) {
+            X[xi].qm = X[xi].qm.map(function (row) { return qrTrimRow(row.slice(0, 9), 4); });
+          }
+        });
+      }
       var listed = [];
       items.forEach(function (_, i) { if (!plain[i]) listed.push(i); });
       base.R = listed.map(function (i) { return qrTrimRow([i].concat(wording(i, false)), 1); });
       base.cn = [items.length - listed.length, 0];
       if (fits()) {
-        // The wording of as many first-try items as still fit, in order.
+        // The wording of as many first-try items as still fit within the webcam-friendly scan cap, in order.
         var misses = 0;
         for (var pi = 0; pi < items.length && misses < 3; pi++) {
           if (!plain[pi]) continue;
           base.R.push(qrTrimRow([pi].concat(wording(pi, false)), 1));
           base.cn = [items.length - base.R.length, 0];
-          if (fits()) misses = 0;
+          if (fitsScan()) misses = 0;
           else { base.R.pop(); base.cn = [items.length - base.R.length, 0]; misses++; }
         }
         return { payload: base, truncated: true, level: 2 };
@@ -900,6 +957,41 @@
         practice: practice ? (typeof x.p === 'string' && x.p ? x.p : 'practice') : null,
         flag: typeof x.f === 'string' ? x.f : '',
       };
+      if (typeof x.hm === 'string' && x.hm) item.helpMode = x.hm.slice(0, 20);
+      if (x.hl !== '' && x.hl != null && isFinite(Number(x.hl))) {
+        item.helpLevel = Math.max(0, Math.min(5, Math.round(Number(x.hl))));
+      }
+      if (Array.isArray(x.ss) && x.ss.length) {
+        item.stepsSeen = x.ss.slice(0, 8).map(function (s) { return String(s || '').slice(0, 20); }).filter(Boolean);
+      }
+      if (x.mf === 1 || x.mf === true) item.modeledFirst = true;
+      if (x.so === 't' || x.so === 'teacher') item.soundSource = 'teacher';
+      else if (x.so === 'd' || x.so === 'dictionary') item.soundSource = 'dictionary';
+      if (typeof x.ph === 'string' && x.ph) item.phase = x.ph.slice(0, 60);
+      if (Array.isArray(x.qm) && x.qm.length) {
+        var qmOut = [];
+        x.qm.slice(0, 12).forEach(function (row) {
+          if (!Array.isArray(row)) return;
+          var entry = {
+            n: Math.max(1, Math.round(Number(row[0]) || (qmOut.length + 1))),
+            id: row[1] ? String(row[1]).slice(0, 40) : '',
+            page: Math.max(1, Math.round(Number(row[2]) || 1)),
+            kind: row[3] ? String(row[3]).slice(0, 16) : 'open',
+            prompt: row[9] ? String(row[9]).slice(0, 240) : '',
+          };
+          if (row[4]) entry.skill = String(row[4]).slice(0, 40);
+          if (row[5]) entry.helpMode = String(row[5]).slice(0, 20);
+          if (row[6] != null && Number(row[6]) >= 0 && isFinite(Number(row[6]))) {
+            entry.helpLevel = Math.max(0, Math.min(5, Math.round(Number(row[6]))));
+          }
+          if (Array.isArray(row[7]) && row[7].length) {
+            entry.stepsSeen = row[7].slice(0, 8).map(function (s) { return String(s || '').slice(0, 20); }).filter(Boolean);
+          }
+          if (row[8]) entry.source = String(row[8]).slice(0, 40);
+          qmOut.push(entry);
+        });
+        if (qmOut.length) item.questionMeta = qmOut;
+      }
       if (!d) item.qrNoWording = true;
       if (D) {
         var dc = D.charAt(2 * i), dp = D.charAt(2 * i + 1);
@@ -1000,6 +1092,9 @@
         attempt: Number(sc.at) || 1, flags: Array.isArray(sc.fl) ? sc.fl : [], tools: Array.isArray(sc.tl2) ? sc.tl2 : [],
       };
       if (sc.un) { out.score.untimed = true; out.score.usualTimeLimitS = sc.ut != null ? sc.ut : null; }
+      if (sc.et != null) out.score.estimatedTier = Number(sc.et);
+      if (sc.nt != null) out.score.teachNextTier = Number(sc.nt);
+      if (sc.nl != null) out.score.teachNextLevel = Number(sc.nl);
     }
     return out;
   }

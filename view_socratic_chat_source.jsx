@@ -22,6 +22,20 @@
  * Icons (from window globals): MessageCircleQuestion, Volume2, Mic,
  * Maximize2, Minimize2, X, RefreshCw, Send
  */
+function _ensureSocraticChatA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-socratic-chat-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-socratic-chat-a11y-css';
+  style.textContent = [
+    '[data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-socratic-chat="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-socratic-chat="true"] { border: 1px solid CanvasText !important; } [data-socratic-chat="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-socratic-chat="true"], [data-socratic-chat="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function SocraticChat({
   alloBotRef = null,
   chatStyles = {},
@@ -72,7 +86,9 @@ function SocraticChat({
   isDictatingRef.current = !!isSocraticDictating;
   const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
   const bt = s => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
-  React.useEffect(() => () => {
+  React.useEffect(() => {
+    _ensureSocraticChatA11yCss();
+    return () => {
     if (spokeViaSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
       try { window.speechSynthesis.cancel(); } catch (_) {}
       spokeViaSynthRef.current = false;
@@ -87,6 +103,7 @@ function SocraticChat({
     } else if (typeof document !== 'undefined') {
       try { document.querySelector('[data-help-key="socratic_toggle"]')?.focus(); } catch (_) {}
     }
+    };
   }, []);
 
   // Theme-aware classes: fall back to the original teal-on-white styling when
@@ -240,6 +257,7 @@ function SocraticChat({
   return (
     <div
       ref={socraticChatRef}
+      data-socratic-chat="true"
       tabIndex={-1}
       className={`fixed z-[110] ${_container} rounded-2xl flex flex-col overflow-hidden animate-in motion-reduce:animate-none slide-in-from-bottom-10 fade-in duration-300 ${isSocraticExpanded ? 'w-[48rem] h-[44rem]' : 'w-80 h-[28rem]'} max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)]`}
       role="dialog"
@@ -247,7 +265,7 @@ function SocraticChat({
       aria-labelledby={titleId}
       aria-describedby={descId}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || isComposingRef.current) && typeof handleSetShowSocraticChatToFalse === 'function') {
+        if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || isComposingRef.current) && typeof handleSetShowSocraticChatToFalse === 'function') {
           e.stopPropagation();
           handleSetShowSocraticChatToFalse();
         }

@@ -1820,11 +1820,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
         bigCards.concat(miniCards).forEach(function(c) { cardById[c.id] = c; });
         var renderCard = function(c, isBig) {
           var visited = !!badges[c.id];
-          return h('button', {
+          return h('button', { type: 'button',
             key: c.id, 'data-bikelab-card': c.id,
             onClick: function() { goto(c.id); },
             'aria-label': (mastered[c.id] ? __alloAriaFill(__alloT('stem.bikelab.a11y_mastered', '{title} (mastered)'), { title: c.title }) : (visited ? __alloAriaFill(__alloT('stem.bikelab.a11y_explored', '{title} (explored)'), { title: c.title }) : c.title + '')),
-            className: 'relative min-w-0 break-words text-left flex flex-col justify-start bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all border-2 ' + (visited ? 'border-emerald-600' : 'border-slate-200') + ' hover:border-slate-400 overflow-hidden group focus:outline-none focus:ring-4 ' + c.ring,
+            className: 'relative min-w-0 break-words text-left flex flex-col justify-start bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all motion-reduce:transition-none border-2 ' + (visited ? 'border-emerald-600' : 'border-slate-200') + ' hover:border-slate-400 overflow-hidden group focus:outline-none focus:ring-4 ' + c.ring,
             style: { overflowWrap: 'anywhere' }
           },
             visited && h('span', {
@@ -2036,9 +2036,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       // ─────────────────────────────────────────────────────
       function BackBar(props) {
         return h('div', { className: 'flex items-center justify-between p-4 bg-white border-b border-slate-200 shadow-sm' },
-          h('button', {
+          h('button', { type: 'button',
             onClick: function() { goto('menu'); },
-            className: 'flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors'
+            className: 'flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors motion-reduce:transition-none'
           }, h('span', null, '←'), t('stem.bikelab.bikelab_menu', ' BikeLab Menu')),
           h('div', { className: 'flex items-center gap-2' },
             h('span', { className: 'text-2xl' }, props.icon),
@@ -2994,7 +2994,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('p', { id: 'bikelab-ride-canvas-description', className: 'sr-only' }, 'A rider on a ' + bike.name + ' on ' + terrain.name + ', going ' + mph.toFixed(1) + ' miles per hour. Arrows show the forces along the road: your push forward, and the air, the tires and the hill pushing back. The same numbers are in the “Where does my power go?” table below. Use Start, Reset, the Gear and Effort sliders and More settings to change the ride.'),
                 h('canvas', { ref: canvasRef, width: 900, height: 440, className: 'bikelab-fit-canvas w-full block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300', role: 'img', tabIndex: 0, 'data-bikelab-canvas': 'true', style: { width: '100%', height: 'auto', aspectRatio: '900 / 440', borderRadius: 12, border: '1px solid rgba(148,163,184,0.26)', boxShadow: 'inset 0 0 44px rgba(14,165,233,0.08)' }, 'aria-label': t('stem.bikelab.physics_sandbox_canvas_v2', 'Physics Sandbox: a rider on a bike with arrows for the push from the legs, the air, the tires and the hill.'), 'aria-describedby': 'bikelab-ride-canvas-description' }),
                 // Fullscreen toggle (top-right)
-                h('button', {
+                h('button', { type: 'button',
                   'aria-label': t('stem.bikelab.toggle_fullscreen_for_the_physics_sand', 'Toggle fullscreen for the physics sandbox'),
                   title: t('stem.bikelab.fullscreen', 'Fullscreen'), className: 'bikelab-fs-btn',
                   onClick: function() {
@@ -3015,22 +3015,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 }, '⛶')
               ),
               h('div', { className: 'flex flex-wrap gap-2', 'data-bikelab-ride-buttons': 'true' },
-                h('button', {
+                h('button', { type: 'button',
                   disabled: locked, 'data-bikelab-start': 'true',
                   onClick: function() { setRunning(!running); },
-                  className: 'flex-1 py-2.5 px-4 rounded-xl font-bold transition-colors shadow ' + (locked ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : running ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-700 hover:bg-emerald-800 text-white')
+                  className: 'flex-1 py-2.5 px-4 rounded-xl font-bold transition-colors motion-reduce:transition-none shadow ' + (locked ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : running ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-700 hover:bg-emerald-800 text-white')
                 }, running ? '⏸ Pause' : (v > 0.1 ? '▶ Keep riding' : '▶ Start')),
-                h('button', {
+                h('button', { type: 'button',
                   disabled: locked,
                   onClick: function() { setRunning(false); reset(); },
-                  className: 'py-2.5 px-4 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors'
+                  className: 'py-2.5 px-4 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors motion-reduce:transition-none'
                 }, t('stem.bikelab.reset', '↺ Reset')),
-                h('button', {
+                h('button', { type: 'button',
                   disabled: locked,
                   onClick: function() { setCoasting(!coasting); },
                   'aria-pressed': coasting,
                   title: t('stem.bikelab.coast_title_v2', 'Stop pedaling and watch the air, the tires and the hill slow the bike on their own.'),
-                  className: 'py-2.5 px-4 rounded-xl font-bold transition-colors ' + (coasting ? 'bg-amber-700 text-white' : 'bg-slate-200 text-slate-600')
+                  className: 'py-2.5 px-4 rounded-xl font-bold transition-colors motion-reduce:transition-none ' + (coasting ? 'bg-amber-700 text-white' : 'bg-slate-200 text-slate-600')
                 }, coasting ? '🦶 Coasting (legs still)' : '🦶 Stop pedaling')
               ),
               h('div', { className: 'bikelab-control-card bg-white rounded-xl p-4 shadow border border-slate-400', 'data-bikelab-controls': 'true' },
@@ -3138,10 +3138,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     h('div', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wider mb-2' }, t('stem.bikelab.bike', 'Bike')),
                     h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-1.5' },
                       BIKES.map(function(b) {
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: b.id, disabled: locked, 'aria-pressed': bikeId === b.id ? 'true' : 'false',
                           onClick: function() { setBikeId(b.id); upd('sandboxBikeId', b.id); },
-                          className: 'w-full flex items-center gap-2 p-2 rounded-lg border-2 text-left transition-colors ' + (bikeId === b.id ? 'border-cyan-500 bg-cyan-50' : 'border-slate-200 hover:border-slate-300')
+                          className: 'w-full flex items-center gap-2 p-2 rounded-lg border-2 text-left transition-colors motion-reduce:transition-none ' + (bikeId === b.id ? 'border-cyan-500 bg-cyan-50' : 'border-slate-200 hover:border-slate-300')
                         },
                           h('span', { className: 'text-xl', 'aria-hidden': 'true' }, b.icon),
                           h('div', { className: 'flex-1 min-w-0' },
@@ -3155,10 +3155,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     h('div', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wider mb-2' }, t('stem.bikelab.road_v2', 'Road')),
                     h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-1.5' },
                       TERRAINS.map(function(tr) {
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: tr.id, disabled: locked, 'aria-pressed': terrainId === tr.id ? 'true' : 'false',
                           onClick: function() { setTerrainId(tr.id); upd('sandboxTerrainId', tr.id); },
-                          className: 'w-full flex items-center gap-2 p-2 rounded-lg border-2 text-left transition-colors ' + (terrainId === tr.id ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-slate-300')
+                          className: 'w-full flex items-center gap-2 p-2 rounded-lg border-2 text-left transition-colors motion-reduce:transition-none ' + (terrainId === tr.id ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-slate-300')
                         },
                           h('span', { className: 'text-xl', 'aria-hidden': 'true' }, tr.icon),
                           h('div', { className: 'text-sm font-bold text-slate-800' }, tr.name)
@@ -3187,15 +3187,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                   h('div', null,
                     h('div', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wider mb-2' }, 'Show on the picture'),
                     h('div', { className: 'flex flex-wrap gap-2' },
-                      h('button', {
+                      h('button', { type: 'button',
                         onClick: function() { setShowVectors(!showVectors); upd('sandboxShowVectors', !showVectors); },
                         'aria-pressed': showVectors,
-                        className: 'py-2.5 px-4 rounded-xl font-bold transition-colors ' + (showVectors ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600')
+                        className: 'py-2.5 px-4 rounded-xl font-bold transition-colors motion-reduce:transition-none ' + (showVectors ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600')
                       }, t('stem.bikelab.force_arrows_v2', '→ Force arrows')),
-                      h('button', {
+                      h('button', { type: 'button',
                         onClick: function() { setShowGraph(!showGraph); upd('sandboxShowEnergyGraph', !showGraph); },
                         'aria-pressed': showGraph,
-                        className: 'py-2.5 px-4 rounded-xl font-bold transition-colors ' + (showGraph ? 'bg-pink-700 text-white' : 'bg-slate-200 text-slate-600')
+                        className: 'py-2.5 px-4 rounded-xl font-bold transition-colors motion-reduce:transition-none ' + (showGraph ? 'bg-pink-700 text-white' : 'bg-slate-200 text-slate-600')
                       }, t('stem.bikelab.energy_graph', '📈 Energy Graph'))),
                     h('div', { className: 'text-xs text-slate-600 mt-1' }, 'With the arrows off, ribbons show the air flowing past the rider.'))
                 )
@@ -3356,7 +3356,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 return h('button', {
                   key: b.id, type: 'button', 'aria-pressed': bikeId === b.id ? 'true' : 'false',
                   onClick: function() { setBikeId(b.id); upd('gearingBikeId', b.id); },
-                  className: 'flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-colors ' + (bikeId === b.id ? 'border-violet-500 bg-violet-50' : 'border-slate-500 bg-white hover:border-slate-700')
+                  className: 'flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-colors motion-reduce:transition-none ' + (bikeId === b.id ? 'border-violet-500 bg-violet-50' : 'border-slate-500 bg-white hover:border-slate-700')
                 },
                   bikeId === b.id && h('span', { 'aria-hidden': 'true', 'data-gear-bike-check': 'true', className: 'font-black text-violet-800' }, '✓'),
                   h('span', { className: 'text-xl' }, b.icon),
@@ -3375,10 +3375,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     h('div', { className: 'text-sm font-bold text-slate-700 mb-2' }, 'Chainring (front): ' + chainringT + 'T'),
                     h('div', { className: 'flex gap-2 flex-wrap' },
                       bike.chainringT.map(function(t, i) {
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: i,
                           onClick: function() { setRingIdx(i); },
-                          className: 'w-12 h-12 rounded-full border-2 font-black transition-colors ' + (ringIdx === i ? 'border-violet-700 bg-violet-600 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-slate-700')
+                          className: 'w-12 h-12 rounded-full border-2 font-black transition-colors motion-reduce:transition-none ' + (ringIdx === i ? 'border-violet-700 bg-violet-600 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-slate-700')
                         }, t);
                       })
                     )
@@ -3387,10 +3387,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     h('div', { className: 'text-sm font-bold text-slate-700 mb-2' }, 'Cassette cog (rear): ' + cogT + 'T'),
                     h('div', { className: 'flex gap-1 flex-wrap' },
                       bike.cassetteT.map(function(t, i) {
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: i,
                           onClick: function() { setCogIdx(i); },
-                          className: 'w-10 h-10 rounded-full border-2 font-bold text-sm transition-colors ' + (cogIdx === i ? 'border-fuchsia-800 bg-fuchsia-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-slate-700')
+                          className: 'w-10 h-10 rounded-full border-2 font-bold text-sm transition-colors motion-reduce:transition-none ' + (cogIdx === i ? 'border-fuchsia-800 bg-fuchsia-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-slate-700')
                         }, t);
                       })
                     ),
@@ -3563,7 +3563,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                   // The bar nearest the slider (85 rpm, the default, lit no bar at all before).
                   var isCurrent = pt.c === 40 + 10 * Math.round((cadence - 40) / 10);
                   return h('div', { key: i, className: 'flex-1 flex flex-col items-center justify-end' },
-                    h('div', { className: 'w-full rounded-t transition-all duration-300 ' + (isCurrent ? 'bg-violet-700' : 'bg-violet-200'),
+                    h('div', { className: 'w-full rounded-t transition-all motion-reduce:transition-none duration-300 ' + (isCurrent ? 'bg-violet-700' : 'bg-violet-200'),
                       'data-cadence-bar': pt.c, style: { height: Math.max(4, Math.round(pct * 84)) + 'px' } },
                       isCurrent && h('div', { className: 'text-xs font-bold text-white text-center pt-1' }, pt.v.toFixed(0))
                     ),
@@ -3745,10 +3745,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
                 REPAIR_JOBS.map(function(j) {
                   var isDone = completed[j.id];
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: j.id,
                     onClick: function() { startJob(j.id); },
-                    className: 'text-left bg-white rounded-xl shadow hover:shadow-lg border-2 transition-all overflow-hidden ' + (isDone ? 'border-emerald-400' : 'border-slate-200 hover:border-slate-400')
+                    className: 'text-left bg-white rounded-xl shadow hover:shadow-lg border-2 transition-all motion-reduce:transition-none overflow-hidden ' + (isDone ? 'border-emerald-400' : 'border-slate-200 hover:border-slate-400')
                   },
                     h('div', { className: 'p-5 flex items-start gap-3' },
                      h('div', { className: 'flex-1 min-w-0' },
@@ -3844,13 +3844,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     h('div', { className: 'text-xs text-slate-600' }, 'Step ' + (step + 1) + ' of ' + job.steps.length)
                   )
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: exitJob,
                   className: 'text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-lg font-bold'
                 }, t('stem.bikelab.exit_job', 'Exit Job'))
               ),
               h('div', { className: 'w-full h-2 bg-slate-100 rounded-full overflow-hidden' },
-                h('div', { className: 'h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500',
+                h('div', { className: 'h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all motion-reduce:transition-none duration-500',
                   style: { width: progressPct + '%' } })
               )
             ),
@@ -3859,9 +3859,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               h('div', { className: 'bikelab-repair-step bg-gradient-to-br from-indigo-600 to-blue-600 rounded-xl shadow-lg text-white p-5' },
                 h('div', { className: 'flex items-start justify-between gap-3 mb-1' },
                   h('div', { className: 'text-xs font-bold uppercase tracking-wider opacity-80' }, t('stem.bikelab.current_step', 'Current Step')),
-                  callTTS && h('button', {
+                  callTTS && h('button', { type: 'button',
                     onClick: function() { speak(currStep.label + '. ' + currStep.instruction); },
-                    className: 'bg-white/15 hover:bg-white/25 backdrop-blur px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors shrink-0',
+                    className: 'bg-white/15 hover:bg-white/25 backdrop-blur px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors motion-reduce:transition-none shrink-0',
                     title: t('stem.bikelab.read_this_step_aloud', 'Read this step aloud')
                   }, h('span', null, '🔊'), h('span', null, t('stem.bikelab.read_aloud', 'Read Aloud')))
                 ),
@@ -3908,7 +3908,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                       onDragEnd: function() { setDragged(null); },
                       onClick: function() { handleDrop(t); },
                       onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleDrop(t); } },
-                      className: 'w-20 h-20 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-slate-400 cursor-pointer flex flex-col items-center justify-center gap-1 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-600 ' + (dragged === t ? 'opacity-40 scale-95' : stepDone ? 'opacity-60' : '')
+                      className: 'w-20 h-20 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-slate-400 cursor-pointer flex flex-col items-center justify-center gap-1 transition-all motion-reduce:transition-none active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-600 ' + (dragged === t ? 'opacity-40 scale-95' : stepDone ? 'opacity-60' : '')
                     },
                       h('svg', { viewBox: '-24 -24 48 48', width: 40, height: 40, 'aria-hidden': 'true', focusable: 'false' }, repairToolArt(h, t)),
                       h('span', { className: 'text-xs font-bold text-slate-700 capitalize' }, t.replace(/-/g, ' '))
@@ -3919,14 +3919,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               ),
               // Step controls
               h('div', { className: 'bikelab-repair-nav flex items-center gap-3' },
-                h('button', {
+                h('button', { type: 'button',
                   onClick: prevStep,
                   disabled: step === 0,
                   className: 'px-4 py-2 rounded-lg font-bold text-sm ' + (step === 0 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-slate-200 hover:bg-slate-300 text-slate-700')
                 }, t('stem.bikelab.previous_step', '← Previous Step')),
                 h('div', { className: 'flex-1 text-center text-sm text-slate-600' },
                   'Step ' + (step + 1) + ' / ' + job.steps.length),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() { if (advancingRef.current) return; if (stepDone) { goOn(); return; } skippedRef.current = true; nextStep(); },
                   className: 'px-4 py-2 rounded-lg font-bold text-sm bg-amber-700 hover:bg-amber-800 text-white'
                 }, stepDone ? (lastStep ? 'Finish the steps →' : 'Next step →') : lastStep ? 'Skip and end practice' : 'Skip Step →')
@@ -4102,10 +4102,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-600 mb-2' }, t('stem.bikelab.bike_type', 'Bike Type')),
                     h('div', { className: 'grid grid-cols-3 gap-2' },
                       [['road', '🏁 Road'], ['hybrid', '🚴 Hybrid'], ['mtb', '⛰️ MTB']].map(function(opt) {
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: opt[0], 'aria-pressed': bikeType === opt[0] ? 'true' : 'false',
                           onClick: function() { setBikeType(opt[0]); upd('fitBikeType', opt[0]); },
-                          className: 'py-2 rounded-lg border-2 font-bold text-sm transition-colors ' + (bikeType === opt[0] ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')
+                          className: 'py-2 rounded-lg border-2 font-bold text-sm transition-colors motion-reduce:transition-none ' + (bikeType === opt[0] ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')
                         }, opt[1]);
                       })
                     )
@@ -4114,10 +4114,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-600 mb-2' }, 'Riding style'),
                     h('div', { className: 'grid grid-cols-3 gap-2' },
                       [['low', 'Relaxed'], ['medium', 'Regular'], ['high', 'Racing']].map(function(opt) {
-                        return h('button', {
+                        return h('button', { type: 'button',
                           key: opt[0], 'aria-pressed': flexibility === opt[0] ? 'true' : 'false',
                           onClick: function() { setFlexibility(opt[0]); upd('fitFlexibility', opt[0]); },
-                          className: 'py-2 rounded-lg border-2 font-bold text-xs transition-colors ' + (flexibility === opt[0] ? 'border-fuchsia-800 bg-fuchsia-700 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')
+                          className: 'py-2 rounded-lg border-2 font-bold text-xs transition-colors motion-reduce:transition-none ' + (flexibility === opt[0] ? 'border-fuchsia-800 bg-fuchsia-700 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')
                         }, opt[1]);
                       })
                     ),
@@ -4424,10 +4424,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-600 mb-2' }, t('stem.bikelab.surface', 'Surface')),
                 h('div', { className: 'grid grid-cols-2 gap-1' },
                   Object.keys(SURFACES).map(function(k) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: k,
                       onClick: function() { setSurf(k); upd('brakingSurface', k); },
-                      className: 'py-1.5 rounded border-2 text-xs font-bold transition-colors ' + (surf === k ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')
+                      className: 'py-1.5 rounded border-2 text-xs font-bold transition-colors motion-reduce:transition-none ' + (surf === k ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')
                     }, SURFACES[k].label);
                   })
                 ),
@@ -4437,10 +4437,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-600 mb-2' }, t('stem.bikelab.brake_used', 'Brake Used')),
                 h('div', { className: 'grid grid-cols-3 gap-1' },
                   [['front', 'Front'], ['both', 'Both'], ['rear', 'Rear']].map(function(opt) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: opt[0],
                       onClick: function() { setBrakeSplit(opt[0]); upd('brakingSplit', opt[0]); },
-                      className: 'py-1.5 rounded border-2 text-xs font-bold transition-colors ' + (brakeSplit === opt[0] ? 'border-rose-700 bg-rose-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')
+                      className: 'py-1.5 rounded border-2 text-xs font-bold transition-colors motion-reduce:transition-none ' + (brakeSplit === opt[0] ? 'border-rose-700 bg-rose-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')
                     }, opt[1]);
                   })
                 ),
@@ -4816,7 +4816,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                   h('span', { className: 'text-slate-600' }, Object.keys(answers).length + ' answered'))
               ),
               h('div', { className: 'w-full h-2 bg-slate-100 rounded-full overflow-hidden' },
-                h('div', { className: 'h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all',
+                h('div', { className: 'h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all motion-reduce:transition-none',
                   style: { width: (((idx + 1) / QUESTIONS.length) * 100) + '%' } })
               )
             ),
@@ -4829,11 +4829,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                   if (hasAnswered && c.correct) borderColor = 'border-emerald-500 bg-emerald-50';
                   else if (hasAnswered && isPicked && !c.correct) borderColor = 'border-rose-500 bg-rose-50';
                   else if (isPicked) borderColor = 'border-indigo-500 bg-indigo-50';
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: c.id,
                     onClick: function() { pickChoice(c.id); },
                     disabled: hasAnswered,
-                    className: 'text-left p-4 rounded-xl border-2 transition-all ' + borderColor + (hasAnswered ? ' cursor-default' : ' cursor-pointer')
+                    className: 'text-left p-4 rounded-xl border-2 transition-all motion-reduce:transition-none ' + borderColor + (hasAnswered ? ' cursor-default' : ' cursor-pointer')
                   },
                     c.svg && signalSvg(c.svg),
                     h('div', { className: 'text-sm font-medium text-slate-700 mt-2' }, c.label),
@@ -4848,7 +4848,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               )
             ),
             h('div', { className: 'flex items-center gap-3' },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: goPrev,
                 disabled: idx === 0,
                 className: 'px-4 py-2 rounded-lg font-bold text-sm ' + (idx === 0 ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-slate-200 hover:bg-slate-300 text-slate-700')
@@ -4861,7 +4861,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                     disabled: !hasAnswered,
                     className: 'px-4 py-2 rounded-lg font-bold text-sm ' + (!hasAnswered ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-emerald-700 hover:bg-emerald-800 text-white')
                   }, 'See your results')
-                : h('button', {
+                : h('button', { type: 'button',
                     onClick: goNext,
                     disabled: !hasAnswered,
                     className: 'px-4 py-2 rounded-lg font-bold text-sm ' + (!hasAnswered ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-emerald-700 hover:bg-emerald-800 text-white')
@@ -5274,7 +5274,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 'You have ridden ' + Math.round(posRef.current) + ' of ' + COURSE_LENGTH + ' meters at ' + (velRef.current * 2.237).toFixed(1) + ' miles per hour. ' + (posRef.current < 205 ? 'A stop sign is ' + Math.round(205 - posRef.current) + ' meters ahead.' : posRef.current < 280 ? 'Oak Hill starts in ' + Math.round(280 - posRef.current) + ' meters.' : posRef.current < 380 ? 'You are climbing Oak Hill.' : posRef.current < 450 ? 'You are going downhill. A wet stretch is ' + Math.round(450 - posRef.current) + ' meters ahead.' : posRef.current < 520 ? 'The road is wet.' : 'The school is just ahead.')),
               h('canvas', { ref: canvasRef, width: 1000, height: 380, 'aria-describedby': 'bikelab-neighborhood-description', className: 'bikelab-fit-canvas w-full block', role: 'img', 'aria-label': t('stem.bikelab.neighborhood_ride_canvas_v2', 'Neighborhood ride: a rider on a street with a stop sign and a cross street, a hill and a wet stretch on the way to school. Use the gear and brake buttons below, or the arrow keys and Space.') }),
               // Fullscreen toggle for the neighborhood ride
-              h('button', {
+              h('button', { type: 'button',
                 'aria-label': t('stem.bikelab.toggle_fullscreen_for_the_neighborhood', 'Toggle fullscreen for the neighborhood ride'),
                 title: t('stem.bikelab.fullscreen_2', 'Fullscreen'), className: 'bikelab-fs-btn',
                 onClick: function() {
@@ -5296,12 +5296,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             ),
             // Ride pad: everything a rider needs while moving sits right under the scene, in thumb reach on a phone
             h('div', { className: 'bikelab-ride-pad', 'data-bikelab-ride-pad': 'true' },
-              h('button', {
+              h('button', { type: 'button',
                 'aria-label': t('stem.bikelab.shift_to_a_lower_gear_easier_pedaling_', 'Shift to a lower gear (easier pedaling, less top speed)'),
                 onClick: function() { setGear(function(g) { return Math.max(0.2, +(g - 0.1).toFixed(2)); }); },
-                className: 'rounded-xl font-bold bg-violet-100 hover:bg-violet-200 text-violet-800 text-sm shadow-sm transition-colors px-2'
+                className: 'rounded-xl font-bold bg-violet-100 hover:bg-violet-200 text-violet-800 text-sm shadow-sm transition-colors motion-reduce:transition-none px-2'
               }, t('stem.bikelab.easier_gear_v2', '↓ Easier gear')),
-              h('button', {
+              h('button', { type: 'button',
                 'aria-label': braking ? __alloT('stem.bikelab.a11y_brake_engaged_release_space_to_stop_braking', 'Brake engaged. Release Space to stop braking.') : __alloT('stem.bikelab.a11y_brake_hold_space_or_click_to_brake', 'Brake. Hold Space or click to brake.'),
                 'aria-pressed': braking, 'data-bikelab-brake': 'true',
                 onMouseDown: function() { setBraking(true); },
@@ -5315,26 +5315,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 onKeyUp: function(e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setBraking(false); } },
                 onBlur: function() { setBraking(false); },
                 style: { touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', background: braking ? '#881337' : '#be123c', color: '#ffffff' },
-                className: 'rounded-xl font-black transition-colors shadow px-2'
+                className: 'rounded-xl font-black transition-colors motion-reduce:transition-none shadow px-2'
               }, braking ? '🛑 BRAKING' : '🛑 Hold to brake'),
-              h('button', {
+              h('button', { type: 'button',
                 'aria-label': t('stem.bikelab.shift_to_a_higher_gear_more_top_speed_', 'Shift to a higher gear (more top speed, harder pedaling)'),
                 onClick: function() { setGear(function(g) { return Math.min(1.0, +(g + 0.1).toFixed(2)); }); },
-                className: 'rounded-xl font-bold bg-violet-100 hover:bg-violet-200 text-violet-800 text-sm shadow-sm transition-colors px-2'
+                className: 'rounded-xl font-bold bg-violet-100 hover:bg-violet-200 text-violet-800 text-sm shadow-sm transition-colors motion-reduce:transition-none px-2'
               }, t('stem.bikelab.harder_gear_v2', '↑ Harder gear'))
             ),
             h('div', { className: 'flex flex-wrap items-center gap-2' },
-              !finished && h('button', {
+              !finished && h('button', { type: 'button',
                 onClick: function() { setRunning(!running); }, 'data-bikelab-ride-start': 'true',
-                className: 'flex-1 py-2.5 px-4 rounded-lg font-bold transition-colors shadow ' + (running ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-700 hover:bg-emerald-800 text-white')
+                className: 'flex-1 py-2.5 px-4 rounded-lg font-bold transition-colors motion-reduce:transition-none shadow ' + (running ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-700 hover:bg-emerald-800 text-white')
               }, running ? '⏸ Pause' : (posRef.current > 0 && posRef.current < COURSE_LENGTH ? '▶ Resume' : '▶ Start Ride')),
-              finished && h('button', {
+              finished && h('button', { type: 'button',
                 onClick: function() { reset(); setRunning(true); }, 'data-bikelab-ride-start': 'true',
-                className: 'flex-1 py-2.5 px-4 rounded-lg font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors shadow'
+                className: 'flex-1 py-2.5 px-4 rounded-lg font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors motion-reduce:transition-none shadow'
               }, t('stem.bikelab.ride_again', '↻ Ride Again')),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { setRunning(false); reset(); },
-                className: 'py-2 px-4 rounded-lg font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm transition-colors'
+                className: 'py-2 px-4 rounded-lg font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm transition-colors motion-reduce:transition-none'
               }, t('stem.bikelab.reset_2', '↺ Reset')),
               h('div', { className: 'text-sm font-bold text-slate-700', 'data-bikelab-ride-status': 'true' },
                 'Gear: ' + rideGearWord + ' · ' + gearRatioFor(bike, gear).toFixed(2) + ' : 1',
@@ -5392,10 +5392,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('summary', { className: 'bikelab-disclosure cursor-pointer text-sm font-bold text-indigo-800 py-3' }, 'Change the bike'),
                 h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-1' },
                   BIKES.map(function(b) {
-                    return h('button', {
+                    return h('button', { type: 'button',
                       key: b.id, 'aria-pressed': bikeId === b.id ? 'true' : 'false',
                       onClick: function() { setBikeId(b.id); upd('rideBikeId', b.id); },
-                      className: 'flex items-center gap-1 px-1.5 py-1 rounded border text-xs transition-colors ' + (bikeId === b.id ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300')
+                      className: 'flex items-center gap-1 px-1.5 py-1 rounded border text-xs transition-colors motion-reduce:transition-none ' + (bikeId === b.id ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-bold' : 'border-slate-200 text-slate-600 hover:border-slate-300')
                     }, h('span', { 'aria-hidden': 'true' }, b.icon), h('span', { className: 'truncate' }, b.name.split(' ')[0]));
                   })
                 ),
@@ -5957,12 +5957,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                       h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-600 mb-1' }, t('stem.bikelab.common_issues', 'Common Issues')),
                       h('p', { className: 'text-sm text-slate-700 leading-relaxed' }, selected.issues)
                     ),
-                    selected.repairJob && h('button', {
+                    selected.repairJob && h('button', { type: 'button',
                       onClick: function() {
                         upd('repairJobId', selected.repairJob);
                         goto('repair');
                       },
-                      className: 'w-full py-2.5 px-4 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm transition-colors shadow'
+                      className: 'w-full py-2.5 px-4 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm transition-colors motion-reduce:transition-none shadow'
                     }, t('stem.bikelab.open_related_repair_job', '🔧 Open related repair job →'))
                   )
                 ),
@@ -5977,10 +5977,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                       ),
                       h('div', { className: 'flex flex-wrap gap-1 pl-5' },
                         parts.map(function(p) {
-                          return h('button', {
+                          return h('button', { type: 'button',
                             key: p.id,
                             onClick: function() { setSelectedId(p.id); upd('partsLastId', p.id); },
-                            className: 'text-xs px-2 py-0.5 rounded border transition-colors ' + (selectedId === p.id ? 'border-indigo-700 bg-indigo-600 text-white font-bold' : 'border-slate-500 bg-white text-slate-700 hover:border-slate-700')
+                            className: 'text-xs px-2 py-0.5 rounded border transition-colors motion-reduce:transition-none ' + (selectedId === p.id ? 'border-indigo-700 bg-indigo-600 text-white font-bold' : 'border-slate-500 bg-white text-slate-700 hover:border-slate-700')
                           }, p.name);
                         })
                       )
@@ -6591,7 +6591,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             onClick: function() { pickAnswer(ans); },
             disabled: gameMode !== 'playing',
             'aria-label': label,
-            className: 'flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 ' + color + ' shadow-lg transition-all ' + (gameMode === 'playing' ? 'hover:scale-105 active:scale-95 cursor-pointer' : 'opacity-50 cursor-not-allowed')
+            className: 'flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 ' + color + ' shadow-lg transition-all motion-reduce:transition-none ' + (gameMode === 'playing' ? 'hover:scale-105 active:scale-95 cursor-pointer' : 'opacity-50 cursor-not-allowed')
           },
             icon,
             h('span', { className: 'font-bold text-sm' }, label)
@@ -6621,7 +6621,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               gameMode === 'idle' ? h('div', { className: 'text-center' },
                 h('div', { className: 'text-3xl mb-2' }, '✋'),
                 h('p', { className: 'text-slate-700 mb-4 max-w-md' }, t('stem.bikelab.a_traffic_situation_will_appear_press_', 'A traffic situation will appear. Press the matching hand signal as fast as you can. 10 rounds. Best correct-only average is your personal best.')),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: startGame,
                   className: 'px-6 py-3 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow-lg'
                 }, t('stem.bikelab.start_drill', '▶ Start Drill'))
@@ -6638,7 +6638,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('p', { className: 'text-sm text-slate-700' },
                   results.filter(function(r) { return r.correct; }).length + ' of ' + ROUND_COUNT + ' correct · avg ' + (avgCorrect ? (avgCorrect / 1000).toFixed(2) + 's' : '—')
                 ),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: startGame,
                   className: 'mt-3 px-5 py-2 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow'
                 }, t('stem.bikelab.run_again', '↻ Run Again'))

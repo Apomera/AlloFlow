@@ -761,14 +761,65 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
       var setStemLabTool = ctx.setStemLabTool;
       var announceToSR = (typeof ctx.announceToSR === 'function') ? ctx.announceToSR : srAnnounce;
       var awardXP = function(n, why) { if (ctx.awardXP) ctx.awardXP('parentingLab', n, why); };
-      var isDark = !!ctx.isDark || !!ctx.isContrast;
+      var isContrast = !!ctx.isContrast;
+      var isDark = !isContrast && !!ctx.isDark;
 
       var d = labToolData.parentingLab || {};
       function setPL(patch) {
+        if (typeof setLabToolData !== 'function') return;
         setLabToolData(function(prev) {
           var prior = (prev && prev.parentingLab) || {};
           return Object.assign({}, prev, { parentingLab: Object.assign({}, prior, patch) });
         });
+      }
+
+      function stopPLSpeech() {
+        try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      function speakPLCard(cardId, text) {
+        var isStopping = d.speakingCardId === cardId;
+        stopPLSpeech();
+        if (isStopping) {
+          setPL({ speakingCardId: null });
+          announceToSR(__alloT('stem.parentingLab.speech_stopped_sr', 'Read aloud stopped.'));
+          return;
+        }
+        if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) {
+          setPL({ speakingCardId: null });
+          announceToSR(__alloT('stem.parentingLab.audio_muted_sr', 'Audio is muted.'));
+          return;
+        }
+        var clear = function() {
+          if (typeof setLabToolData !== 'function') return;
+          setLabToolData(function(prev) {
+            var prior = (prev && prev.parentingLab) || {};
+            if (prior.speakingCardId !== cardId) return prev;
+            return Object.assign({}, prev, { parentingLab: Object.assign({}, prior, { speakingCardId: null }) });
+          });
+        };
+        setPL({ speakingCardId: cardId });
+        try {
+          if (typeof ctx.handleSpeak === 'function') {
+            var r = ctx.handleSpeak(text, 'pl:' + cardId);
+            if (r && typeof r.then === 'function') r.then(clear, clear);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            var p = window.AlloSpeechPlayer.speak(text, { onEnd: clear });
+            if (p && typeof p.then === 'function') p.then(clear, clear);
+            return;
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+            var utt = new window.SpeechSynthesisUtterance(text);
+            utt.onend = clear;
+            utt.onerror = clear;
+            window.speechSynthesis.speak(utt);
+            return;
+          }
+        } catch (_) {}
+        announceToSR(text);
+        clear();
       }
 
       var view = d.view || 'menu';           // 'menu' | 'm1' | 'm2' | 'm3'
@@ -781,10 +832,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
       var movesDone = d.movesDone || {};      // moveId -> { pick, correct }
       var movesCurrent = d.movesCurrent || 0;
 
-      // Palette — calm, warm; readable in dark and light hosts.
-      var pal = isDark
-        ? { text: '#f1f5f9', muted: '#94a3b8', card: 'rgba(244,63,94,0.07)', border: 'rgba(244,63,94,0.25)', panel: 'rgba(15,23,42,0.6)', accent: '#fb7185', btn: '#be123c' }
-        : { text: '#1e293b', muted: '#475569', card: 'rgba(244,63,94,0.05)', border: 'rgba(244,63,94,0.25)', panel: '#ffffff', accent: '#be123c', btn: '#be123c' };
+      // Palette — calm, warm; readable in light, dark, and high-contrast hosts.
+      var pal = isContrast
+        ? { text: '#ffffff', muted: '#e5e7eb', card: '#000000', border: '#ffff00', panel: '#000000', accent: '#ffff00', btn: '#ffff00', btnText: '#000000' }
+        : isDark
+          ? { text: '#f1f5f9', muted: '#94a3b8', card: 'rgba(244,63,94,0.07)', border: 'rgba(244,63,94,0.25)', panel: 'rgba(15,23,42,0.6)', accent: '#fb7185', btn: '#be123c', btnText: '#ffffff' }
+          : { text: '#1e293b', muted: '#475569', card: 'rgba(244,63,94,0.05)', border: 'rgba(244,63,94,0.25)', panel: '#ffffff', accent: '#be123c', btn: '#be123c', btnText: '#ffffff' };
 
       function badgeChip(key, size) {
         var b = BADGES[key]; if (!b) return null;
@@ -807,7 +860,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           if (view === 'menu') { if (typeof setStemLabTool === 'function') setStemLabTool(null); }
           else { setPL({ view: 'menu' }); announceToSR(__alloT('stem.parentingLab.back_menu_sr', 'Back to the Parenting Lab menu.')); }
         },
-        className: 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold border transition-colors',
+        className: 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold border transition-colors motion-reduce:transition-none',
         style: { background: pal.panel, borderColor: pal.border, color: pal.text },
         'aria-label': view === 'menu' ? __alloT('stem.parentingLab.back_tools', 'Back to STEAM Lab tools') : __alloT('stem.parentingLab.back_menu', 'Back to Parenting Lab menu')
       }, view === 'menu' ? '← ' + __alloT('stem.parentingLab.tools', 'Tools') : '← ' + __alloT('stem.parentingLab.menu', 'Menu'));
@@ -870,7 +923,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
                 // Guidance cards (practical how-to, e.g., meeting prep) carry no
                 // evidence entry on purpose — a source line would imply one study
                 // "proves" what is really synthesized practice guidance.
-                ev.source ? h('p', { className: 'text-[0.6875rem] mt-2 font-semibold', style: { color: pal.muted } }, __alloT('stem.parentingLab.source', 'Source') + ': ' + ev.source + ' — ' + ev.note) : null
+                ev.source ? h('p', { className: 'text-[0.6875rem] mt-2 font-semibold', style: { color: pal.muted } }, __alloT('stem.parentingLab.source', 'Source') + ': ' + ev.source + ' — ' + ev.note) : null,
+                h('div', { className: 'mt-3 flex justify-end' },
+                  h('button', {
+                    type: 'button',
+                    'data-pl-speak': c.id,
+                    'aria-pressed': d.speakingCardId === c.id,
+                    style: d.speakingCardId === c.id
+                      ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
+                      : { background: pal.card, color: pal.text, borderColor: pal.border, minHeight: 44 },
+                    onClick: function() {
+                      var bodyText = Array.isArray(c.body) ? c.body.join(' ') : String(c.body || '');
+                      speakPLCard(c.id, c.title + '. ' + bodyText);
+                    },
+                    className: 'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none'
+                  }, d.speakingCardId === c.id ? ('⏹ ' + __alloT('stem.parentingLab.stop_btn', 'Stop')) : ('🔊 ' + __alloT('stem.parentingLab.listen_btn', 'Listen')))
+                )
               )
             );
           })
@@ -906,7 +974,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           badgeLegend(),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm1' }); announceToSR(__alloT('stem.parentingLab.m1_open_sr', 'Opened module one: warmth and structure.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -919,7 +987,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm2' }); announceToSR(__alloT('stem.parentingLab.m2_open_sr', 'Opened module two: attachment.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -932,7 +1000,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm3' }); announceToSR(__alloT('stem.parentingLab.m3_open_sr', 'Opened module three: the R C T core.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -945,7 +1013,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm4' }); announceToSR(__alloT('stem.parentingLab.m4_open_sr', 'Opened module four: PRIDE skills studio.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -958,7 +1026,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm5' }); announceToSR(__alloT('stem.parentingLab.m5_open_sr', 'Opened module five: A B C at home.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -971,7 +1039,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm6' }); announceToSR(__alloT('stem.parentingLab.m6_open_sr', 'Opened module six: discipline evidence.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -984,7 +1052,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm7' }); announceToSR(__alloT('stem.parentingLab.m7_open_sr', 'Opened module seven: myths versus literature.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -997,7 +1065,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm8' }); announceToSR(__alloT('stem.parentingLab.m8_open_sr', 'Opened module eight: adolescents.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -1010,7 +1078,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm9' }); announceToSR(__alloT('stem.parentingLab.m9_open_sr', 'Opened module nine: getting help and partnering with school.')); },
-            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all hover:shadow-md',
+            className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',
             style: { background: pal.panel, border: '2px solid ' + pal.border, color: pal.text }
           },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
@@ -1066,7 +1134,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
                   key: o.id, type: 'button',
                   disabled: !!svDone,
                   onClick: function() { pickServe(o.id); },
-                  className: 'text-left rounded-xl px-3 py-2 text-sm border-2 transition-colors disabled:cursor-default',
+                  className: 'text-left rounded-xl px-3 py-2 text-sm border-2 transition-colors motion-reduce:transition-none disabled:cursor-default',
                   style: revealStyle
                 }, (svDone && isReturn ? '✓ ' : '') + o.text);
               })
@@ -1150,7 +1218,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
                 key: s.id, type: 'button',
                 disabled: !!itDone,
                 onClick: function() { pickOpt(s.id); },
-                className: 'rounded-lg px-3 py-1.5 text-xs font-bold border-2 transition-colors disabled:cursor-default',
+                className: 'rounded-lg px-3 py-1.5 text-xs font-bold border-2 transition-colors motion-reduce:transition-none disabled:cursor-default',
                 style: style
               }, (itDone && isAnswer ? '✓ ' : '') + s.label);
             })
@@ -1335,7 +1403,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
                   role: 'checkbox', 'aria-checked': on,
                   onClick: function() { togglePrep(item.id); },
                   onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePrep(item.id); } },
-                  className: 'text-left rounded-xl px-3 py-2 text-sm border-2 transition-colors flex items-start gap-2',
+                  className: 'text-left rounded-xl px-3 py-2 text-sm border-2 transition-colors motion-reduce:transition-none flex items-start gap-2',
                   style: on
                     ? { background: 'rgba(5,150,105,0.1)', borderColor: 'rgba(5,150,105,0.45)', color: pal.text }
                     : { background: pal.panel, borderColor: pal.border, color: pal.text }
@@ -1344,7 +1412,95 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
                   h('span', null, item.text)
                 );
               })
-            )
+            ),
+            (function() {
+              function buildPrepSheet() {
+                var cites = (labToolData && Array.isArray(labToolData._alloCitations)) ? labToolData._alloCitations.filter(function(c) { return c && typeof c === 'object'; }) : [];
+                var lines = [
+                  'School Meeting Prep Checklist (Science of Parenting Lab)',
+                  '========================================================',
+                  'Completed: ' + Object.keys(prepDone).length + ' / ' + M9_CHECKLIST.length,
+                  ''
+                ];
+                M9_CHECKLIST.forEach(function(item) {
+                  lines.push((prepDone[item.id] ? '[x] ' : '[ ] ') + item.text);
+                });
+                if (cites.length) {
+                  lines.push('', 'Saved Citations from Education Law Navigator:');
+                  cites.forEach(function(c) {
+                    lines.push('- ' + (c.citation || ((c.short || '') + ' § ' + (c.section || ''))) + (c.heading ? (' — ' + String(c.heading).replace(/^§\s*[\d.]+\s*/, '')) : ''));
+                  });
+                }
+                lines.push('', 'Note: Practical meeting-prep checklist for orientation only — not clinical or legal advice.');
+                return lines.join('\n');
+              }
+              return h('div', { className: 'mt-3 pt-3 flex flex-wrap items-center gap-2', style: { borderTop: '1px solid ' + pal.border } },
+                h('button', {
+                  type: 'button', 'data-pl-prep-export': 'copy',
+                  style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 },
+                  onClick: function() {
+                    var txt = buildPrepSheet();
+                    var ok = function() {
+                      var msg = __alloT('stem.parentingLab.prep_copied_sr', 'Meeting-prep checklist copied.');
+                      setPL({ prepExportNotice: msg });
+                      announceToSR(msg);
+                    };
+                    var fail = function() {
+                      var msg = __alloT('stem.parentingLab.prep_copy_fail_sr', 'Clipboard unavailable. Use Download .txt instead.');
+                      setPL({ prepExportNotice: msg });
+                      announceToSR(msg);
+                    };
+                    try {
+                      var p = (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(txt);
+                      if (p && typeof p.then === 'function') p.then(ok, fail);
+                      else ok();
+                      return;
+                    } catch (_) {}
+                    fail();
+                  },
+                  className: 'rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none'
+                }, '📋 ' + __alloT('stem.parentingLab.copy_prep', 'Copy prep sheet')),
+                h('button', {
+                  type: 'button', 'data-pl-prep-export': 'download',
+                  style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 },
+                  onClick: function() {
+                    var txt = buildPrepSheet();
+                    try {
+                      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                        var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+                        var url = URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'school-meeting-prep-checklist.txt';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        var msg = __alloT('stem.parentingLab.prep_downloaded_sr', 'Meeting-prep checklist downloaded (.txt).');
+                        setPL({ prepExportNotice: msg });
+                        announceToSR(msg);
+                        return;
+                      }
+                    } catch (_) {}
+                    var failMsg = __alloT('stem.parentingLab.prep_download_fail_sr', 'Download unavailable in this environment.');
+                    setPL({ prepExportNotice: failMsg });
+                    announceToSR(failMsg);
+                  },
+                  className: 'rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none'
+                }, '⬇ ' + __alloT('stem.parentingLab.download_prep', 'Download .txt')),
+                Object.keys(prepDone).length > 0 && h('button', {
+                  type: 'button',
+                  style: { background: 'transparent', borderColor: pal.border, color: pal.muted, minHeight: 44 },
+                  onClick: function() {
+                    var msg = __alloT('stem.parentingLab.prep_reset_sr', 'Checklist cleared for your next meeting.');
+                    setPL({ prepDone: {}, prepExportNotice: msg });
+                    announceToSR(msg);
+                  },
+                  className: 'rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none'
+                }, '↺ ' + __alloT('stem.parentingLab.reset_prep', 'Reset checklist')),
+                d.prepExportNotice && h('span', { role: 'status', 'aria-live': 'polite', className: 'text-xs font-bold', style: { color: pal.accent } }, d.prepExportNotice)
+              );
+            })()
           )
         );
       }
@@ -1390,7 +1546,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
                 role: 'radio', 'aria-checked': on,
                 onClick: function() { pickDial(dialKey, o.v); },
                 onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickDial(dialKey, o.v); } },
-                className: 'rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors',
+                className: 'rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors motion-reduce:transition-none',
                 style: on
                   ? { background: pal.btn, color: '#fff', borderColor: pal.btn }
                   : { background: pal.panel, color: pal.text, borderColor: pal.border }

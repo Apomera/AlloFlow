@@ -16,6 +16,42 @@
  *
  * Icons (from window globals): Trophy
  */
+const _GLOBAL_LEVEL_UP_A11Y_CSS = `
+[data-global-level-up="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-global-level-up="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-global-level-up="true"] .allo-docsuite {
+    border: 1px solid CanvasText !important;
+  }
+  [data-global-level-up="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-global-level-up="true"],
+  [data-global-level-up="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+function _ensureGlobalLevelUpA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-global-level-up-a11y-css')) return;
+  const s = document.createElement('style');
+  s.id = 'allo-global-level-up-a11y-css';
+  s.textContent = _GLOBAL_LEVEL_UP_A11Y_CSS;
+  document.head.appendChild(s);
+}
+
 function GlobalLevelUpModal({
   AnimatedNumber,
   ConfettiExplosion,
@@ -37,6 +73,7 @@ function GlobalLevelUpModal({
   React.useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
+    _ensureGlobalLevelUpA11yCss();
     const previousFocus = document.activeElement;
     const isolatedSiblings = [];
     const seenSiblings = new Set();
@@ -82,9 +119,10 @@ function GlobalLevelUpModal({
     (continueButtonRef.current || dialog).focus();
 
     const handleKeyDown = (event) => {
-      if (!dialog.isConnected) return;
-      if (event.isComposing || event.keyCode === 229) return;
+      if (!dialog.isConnected || event.defaultPrevented) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -137,6 +175,7 @@ function GlobalLevelUpModal({
   const xpRemaining = Math.max(0, xpMax - xpValue);
   return (
     <div
+      data-global-level-up="true"
       role="presentation"
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-500 motion-reduce:animate-none"
       onMouseDown={(event) => { pointerStartedInsideRef.current = event.target !== event.currentTarget; }}

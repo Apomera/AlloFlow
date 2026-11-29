@@ -288,21 +288,28 @@ describe('Interval Grid', () => {
 
 describe('Latency Recorder', () => {
   it('names its inputs, passes focus between Present and Response, and announces each trial', async () => {
-    await mount(M.LatencyRecorder, { onSaveSession: vi.fn() });
-    expect(byLabel('Behavior')).toBeTruthy();                              // was "eg Responding to name"
-    expect(byLabel('Goal (seconds)')).toBeTruthy();                        // was "eg 3"
-    expect(document.activeElement).toBe(document.body);                    // opening it takes no focus
-    await focusAndClick(byLabel('Present Stimulus'));
-    expect(document.activeElement.hasAttribute('data-bl-latency-primary')).toBe(true);   // was the page
-    expect(document.activeElement.textContent).toMatch(/Response/);
-    await advance(2000);
-    await click(document.activeElement);
-    expect(document.activeElement.getAttribute('aria-label')).toBe('Present Stimulus');
-    expect(document.body.textContent).toContain('Trial 1: 2.0 seconds');
-    await focusAndClick(byLabel('Present Stimulus'));
-    await focusAndClick(byLabel('No Response'));
-    expect(document.activeElement.getAttribute('aria-label')).toBe('Present Stimulus');
-    expect(document.body.textContent).toContain('Trial 2: no response');
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await mount(M.LatencyRecorder, { onSaveSession: vi.fn() });
+      expect(byLabel('Behavior')).toBeTruthy();                              // was "eg Responding to name"
+      expect(byLabel('Goal (seconds)')).toBeTruthy();                        // was "eg 3"
+      expect(document.activeElement).toBe(document.body);                    // opening it takes no focus
+      await focusAndClick(byLabel('Present Stimulus'));
+      expect(document.activeElement.hasAttribute('data-bl-latency-primary')).toBe(true);   // was the page
+      expect(document.activeElement.textContent).toMatch(/Response/);
+      await advance(2000);
+      await click(document.activeElement);
+      expect(document.activeElement.getAttribute('aria-label')).toBe('Present Stimulus');
+      expect(document.body.textContent).toContain('Trial 1: 2.0 seconds');
+      await focusAndClick(byLabel('Present Stimulus'));
+      await focusAndClick(byLabel('No Response'));
+      expect(document.activeElement.getAttribute('aria-label')).toBe('Present Stimulus');
+      expect(document.body.textContent).toContain('Trial 2: no response');
+      const dupKeyWarnings = errorSpy.mock.calls.filter(args => args.some(a => typeof a === 'string' && a.includes('same key')));
+      expect(dupKeyWarnings).toEqual([]);
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });
 

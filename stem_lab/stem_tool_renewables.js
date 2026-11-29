@@ -10060,7 +10060,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // Reusable: back-bar
       function backBar(title) {
         return h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' } },
-          h('button', { 'data-rn-focusable': true,
+          h('button', { type: 'button', 'data-rn-focusable': true,
             'aria-label': __alloT('stem.renewables.back_to_renewables_lab_menu', 'Back to Renewables Lab menu'),
             onClick: function() { upd('view', 'menu'); rnAnnounce(__alloT('stem.renewables.sr_back_to_menu', 'Back to menu')); },
             style: btn({ padding: '6px 12px', fontSize: 12 })
@@ -10348,7 +10348,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var totalQ2 = QUIZ.length;
             var masteredCount2 = QUIZ.filter(function (q) { return !!mastery2[q.id]; }).length;
             var pct2 = totalQ2 > 0 ? Math.round((masteredCount2 / totalQ2) * 100) : 0;
-            return h('button', {
+            return h('button', { type: 'button',
               onClick: function () { upd('view', 'mastery'); },
               'aria-label': __alloFill(__alloT('stem.renewables.a11y_open_energy_mastery_of_quiz_questions_mastered', 'Open Energy Mastery — {value1} of {value2} quiz questions mastered'), { value1: masteredCount2, value2: totalQ2 }),
               'data-rn-focusable': true,
@@ -10382,7 +10382,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
             visibleRenewablesTiles.map(function(tile) {
               var visited = !!modulesVisited[tile.id];
-              return h('div', { key: tile.id, role: 'listitem' }, h('button', { 'data-rn-focusable': true,
+              return h('div', { key: tile.id, role: 'listitem' }, h('button', { type: 'button', 'data-rn-focusable': true,
                 'aria-label': tile.label + (visited ? ' (visited)' : ''),
                 onClick: function() {
                   upd('view', tile.id);
@@ -10515,7 +10515,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function tabBtn(id, label) {
           var active = solarPvMode === id;
-          return h('button', { 'data-rn-focusable': true, role: 'tab',
+          return h('button', { type: 'button', 'data-rn-focusable': true, role: 'tab',
             'aria-selected': active ? 'true' : 'false',
             onClick: function() { upd('solarPvMode', id); rnAnnounce(label + ' view'); },
             style: btn({
@@ -11028,10 +11028,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: 18, color: T.text, marginTop: 6 } }, pct + '%'),
               h('div', { style: { fontSize: 14, color: T.accentHi, fontWeight: 700, marginTop: 8 } }, label)),
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              h('button', { 'data-rn-focusable': true,
+              h('button', { type: 'button', 'data-rn-focusable': true,
                 onClick: function() { upd('quizState', { idx: 0, score: 0, answered: false, lastChoice: null }); rnAnnounce(__alloT('stem.renewables.sr_quiz_reset', 'Quiz reset')); },
                 style: btn() }, __alloT('stem.renewables.try_again', '🔄 Try again')),
-              h('button', { 'data-rn-focusable': true,
+              h('button', { type: 'button', 'data-rn-focusable': true,
                 onClick: function() { upd('view', 'menu'); },
                 style: btnPrimary() }, __alloT('stem.renewables.back_to_menu', '← Back to menu'))),
             (function() { if (pct >= 70) awardBadge('renewables_quiz_pass', 'Quiz Passed (70%+)'); return null; })(),
@@ -11078,7 +11078,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (correct) { bg = (isDark || isContrast) ? '#064e3b' : '#d1fae5'; bd = T.accent; }
                 else if (picked) { bg = (isDark || isContrast) ? '#7f1d1d' : '#fee2e2'; bd = T.danger; }
               } else if (picked) { bg = T.cardAlt; bd = T.accentHi; }
-              return h('button', { key: i, 'data-rn-focusable': true,
+              return h('button', { type: 'button', key: i, 'data-rn-focusable': true,
                 disabled: quizState.answered,
                 'aria-label': 'Choice ' + (i + 1) + ': ' + c + (quizState.answered && correct ? ' (correct answer)' : '') + (quizState.answered && picked && !correct ? ' (your answer, incorrect)' : ''),
                 onClick: function() {
@@ -11129,7 +11129,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: 12, fontWeight: 700, color: T.accentHi, marginBottom: 4 } }, 'Why:'),
               h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.55 } }, q.why))
           ),
-          quizState.answered && h('button', { 'data-rn-focusable': true,
+          quizState.answered && h('button', { type: 'button', 'data-rn-focusable': true,
             onClick: function() {
               upd('quizState', { idx: qIdx + 1, score: quizState.score || 0, answered: false, lastChoice: null });
             },
@@ -11247,7 +11247,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               )
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: startRs,
               style: { width: '100%', padding: '12px 18px', borderRadius: 10, border: 'none', background: T.accent, color: '#fff', fontSize: 13, fontWeight: 800, cursor: 'pointer' }
             }, __alloT('stem.renewables.start_site_1_of_10', '🕵️ Start — site 1 of 10'))
@@ -11286,7 +11286,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               } else {
                 bg = s.color + '15'; border = s.color + '55'; color = T.text;
               }
-              return h('button', { key: s.id, role: 'radio',
+              return h('button', { type: 'button', key: s.id, role: 'radio',
                 'aria-checked': picked ? 'true' : 'false',
                 'aria-label': s.label,
                 disabled: rsAns,
@@ -11324,12 +11324,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     rsScore >= 6 ? ' — solid baseline. Reflexes worth building: open flat windy = onshore wind, sunny + transmission line = utility solar, existing waste stream = biomass, dispatchability needed = hydro.' :
                     ' — these decisions take practice. Re-read the rationales on misses; siting is fundamentally about matching the resource to the location\'s natural endowments.'
                   ),
-                  h('button', {
+                  h('button', { type: 'button',
                     onClick: function() { upd('rsIdx', -1); upd('rsShown', []); upd('rsScore', 0); upd('rsRounds', 0); upd('rsStreak', 0); },
                     style: { marginTop: 8, padding: '6px 12px', borderRadius: 8, border: 'none', background: T.accent, color: '#fff', fontSize: 11, fontWeight: 700, cursor: 'pointer' }
                   }, __alloT('stem.renewables.restart', '🔄 Restart'))
                 )
-              : h('button', {
+              : h('button', { type: 'button',
                   onClick: startRs,
                   style: { padding: '8px 14px', borderRadius: 8, border: 'none', background: T.accent, color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                 }, __alloT('stem.renewables.next_site', '➡️ Next site'))
@@ -11550,27 +11550,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: 13, color: T.text, lineHeight: 1.5 } }, storageHint))
           ),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 } },
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               onClick: function() {
                 updMulti({ mixSolar: 0, mixWind: 0, mixHydro: 7, mixGeo: 0, mixNuclear: 19, mixGas: 36 });
                 rnAnnounce(__alloT('stem.renewables.sr_loaded_2024_us_grid_average', 'Loaded: 2024 US grid average'));
               }, style: btn() }, __alloT('stem.renewables.load_2024_us_grid', 'Load: 2024 US grid')),
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               onClick: function() {
                 updMulti({ mixSolar: 30, mixWind: 35, mixHydro: 20, mixGeo: 5, mixNuclear: 5, mixGas: 5 });
                 rnAnnounce(__alloT('stem.renewables.sr_loaded_2050_net_zero_scenario', 'Loaded: 2050 net-zero scenario'));
               }, style: btn() }, __alloT('stem.renewables.load_2050_net_zero', 'Load: 2050 net-zero')),
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               onClick: function() {
                 updMulti({ mixSolar: 0, mixWind: 56, mixHydro: 1, mixGeo: 0, mixNuclear: 0, mixGas: 9 });
                 rnAnnounce(__alloT('stem.renewables.sr_loaded_denmark_wind_heavy', 'Loaded: Denmark wind-heavy'));
               }, style: btn() }, __alloT('stem.renewables.load_denmark_mix', 'Load: Denmark mix')),
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               onClick: function() {
                 updMulti({ mixSolar: 0, mixWind: 0, mixHydro: 70, mixGeo: 30, mixNuclear: 0, mixGas: 0 });
                 rnAnnounce(__alloT('stem.renewables.sr_loaded_iceland_renewable', 'Loaded: Iceland renewable'));
               }, style: btn() }, __alloT('stem.renewables.load_iceland', 'Load: Iceland')),
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               onClick: function() {
                 updMulti({ mixSolar: 30, mixWind: 30, mixHydro: 10, mixGeo: 5, mixNuclear: 10, mixGas: 15 });
                 rnAnnounce(__alloT('stem.renewables.sr_reset_to_default', 'Reset to default'));
@@ -12269,7 +12269,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h3', { style: { margin: '0 0 8px', fontSize: 14, color: T.text } }, __alloT('stem.renewables.pick_your_service_area', '🗺 Pick your service area')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 } },
               INSTALLER_AREAS.map(function(area) {
-                return h('button', { key: area.id, 'data-rn-focusable': true,
+                return h('button', { type: 'button', key: area.id, 'data-rn-focusable': true,
                   onClick: function() { startInstaller(area.id); },
                   style: { textAlign: 'left', padding: 14, borderRadius: 12, background: T.card, border: '2px solid ' + T.border, cursor: 'pointer', color: T.text } },
                   h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 } },
@@ -12313,7 +12313,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: 14, fontWeight: 700, color: T.text, marginBottom: 4 } }, lastEvent.headline),
               h('p', { style: { margin: 0, fontSize: 12, color: T.muted, lineHeight: 1.55 } }, lastEvent.text)
             ),
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               onClick: continueToNextYear,
               style: { width: '100%', padding: '12px 18px', borderRadius: 10, border: 'none', background: T.accent, color: '#053920', fontSize: 14, fontWeight: 800, cursor: 'pointer' } },
               '▶ Continue to Year ' + (inst.year + 1)),
@@ -12368,7 +12368,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               onClick: resetInstaller,
               style: { width: '100%', padding: '12px 18px', borderRadius: 10, border: 'none', background: T.accent, color: '#053920', fontSize: 14, fontWeight: 800, cursor: 'pointer' } },
               __alloT('stem.renewables.run_a_new_campaign', '🔁 Run a new campaign')),
@@ -12409,7 +12409,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               (inst.leads || []).map(function(l) {
                 var type = INSTALLER_LEAD_TYPES.find(function(t){return t.id===l.typeId;}) || INSTALLER_LEAD_TYPES[0];
                 var isPicked = !!l.picked;
-                return h('button', { key: l.id, 'data-rn-focusable': true,
+                return h('button', { type: 'button', key: l.id, 'data-rn-focusable': true,
                   onClick: function() { togglePickLead(l.id); },
                   'aria-pressed': isPicked,
                   style: { textAlign: 'left', padding: 10, borderRadius: 8, background: isPicked ? 'rgba(16,185,129,0.12)' : T.cardAlt, border: '2px solid ' + (isPicked ? T.accent : T.border), cursor: 'pointer', color: T.text } },
@@ -12444,7 +12444,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h3', { style: { margin: '0 0 8px', fontSize: 14, color: T.accentHi } }, __alloT('stem.renewables.panel_supplier', '🏭 Panel supplier')),
               INSTALLER_SUPPLIERS.map(function(s) {
                 var picked = s.id === inst.supplierId;
-                return h('button', { key: s.id, 'data-rn-focusable': true,
+                return h('button', { type: 'button', key: s.id, 'data-rn-focusable': true,
                   onClick: function() { setSupplier(s.id); },
                   style: { display: 'block', width: '100%', textAlign: 'left', padding: 10, borderRadius: 8, marginTop: 6, background: picked ? 'rgba(16,185,129,0.12)' : T.cardAlt, border: '2px solid ' + (picked ? T.accent : T.border), cursor: 'pointer', color: T.text } },
                   h('div', { style: { fontSize: 12, fontWeight: 800, color: T.accentHi, marginBottom: 2 } }, s.icon + ' ' + s.name),
@@ -12478,7 +12478,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           pickedCount === 0
             ? h('div', { style: { padding: 12, borderRadius: 10, background: T.cardAlt, border: '1px dashed ' + T.warm, color: T.warm, textAlign: 'center', fontSize: 12 } },
                 __alloT('stem.renewables.pick_at_least_one_lead_to_bid_on_befor', '⚠ Pick at least one lead to bid on before advancing the year.'))
-            : h('button', { 'data-rn-focusable': true,
+            : h('button', { type: 'button', 'data-rn-focusable': true,
                 onClick: advanceYear,
                 style: { width: '100%', padding: '14px 18px', borderRadius: 12, border: 'none', background: T.accent, color: '#053920', fontSize: 15, fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(16,185,129,0.3)' } },
                 '▶ Run Year ' + (inst.year + 1) + ' (resolve bids + roll event + end-of-year P&L)'),
@@ -12497,12 +12497,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: 12, fontWeight: 800, color: T.accentHi, marginBottom: 2 } }, label),
             h('div', { style: { fontSize: 10, color: T.dim, lineHeight: 1.4, marginBottom: 8 } }, hint),
             h('div', { style: { display: 'flex', gap: 6, alignItems: 'center' } },
-              h('button', { 'data-rn-focusable': true,
+              h('button', { type: 'button', 'data-rn-focusable': true,
                 onClick: function() { adj(role, -1); },
                 'aria-label': __alloFill(__alloT('stem.renewables.a11y_fire_one', 'Fire one {value1}'), { value1: role.slice(0, -1) }),
                 style: { width: 32, height: 32, borderRadius: 6, border: '1px solid ' + T.border, background: T.card, color: T.text, cursor: current > 0 ? 'pointer' : 'not-allowed', fontWeight: 800 }, disabled: current === 0 }, '−'),
               h('div', { style: { flex: 1, textAlign: 'center', fontSize: 20, fontWeight: 800, color: T.text, fontFamily: 'monospace' } }, current),
-              h('button', { 'data-rn-focusable': true,
+              h('button', { type: 'button', 'data-rn-focusable': true,
                 onClick: function() { adj(role, +1); },
                 'aria-label': __alloFill(__alloT('stem.renewables.a11y_hire_one', 'Hire one {value1}'), { value1: role.slice(0, -1) }),
                 style: { width: 32, height: 32, borderRadius: 6, border: '1px solid ' + T.border, background: T.card, color: T.text, cursor: 'pointer', fontWeight: 800 } }, '+')
@@ -12711,7 +12711,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 8 } },
               AI_SCENARIOS.map(function(s) {
                 var picked = aiScenarioId === s.id;
-                return h('div', { key: s.id, role: 'listitem' }, h('button', { 'data-rn-focusable': true,
+                return h('div', { key: s.id, role: 'listitem' }, h('button', { type: 'button', 'data-rn-focusable': true,
                   'aria-label': s.title + (picked ? ' (selected)' : ''),
                   'aria-pressed': picked ? 'true' : 'false',
                   onClick: function() { selectScenario(s.id); },
@@ -12749,7 +12749,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }),
             h('div', { style: { marginTop: 6, fontSize: 11, color: T.dim, marginBottom: 10 } },
               aiResponse.length, __alloT('stem.renewables.characters_aim_for_300_800', ' characters. Aim for ~300–800.')),
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               'aria-label': aiLoadingCritique ? 'Getting critique' : 'Get critique of your design',
               'aria-busy': aiLoadingCritique ? 'true' : 'false',
               disabled: aiLoadingCritique || !aiResponse.trim(),
@@ -13308,7 +13308,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 } },
             DIAGRAM_TABS.map(function(t, tabIndex) {
               var picked = current === t.id;
-              return h('button', { key: t.id, role: 'tab',
+              return h('button', { type: 'button', key: t.id, role: 'tab',
                 id: 'renewables-diagram-tab-' + t.id,
                 'aria-controls': 'renewables-diagram-panel-' + t.id,
                 'aria-selected': picked ? 'true' : 'false',
@@ -13508,7 +13508,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 } },
             PLANT_FILTERS.map(function(f) {
               var active = plantFilter === f.id;
-              return h('button', { key: f.id, 'data-rn-focusable': true,
+              return h('button', { type: 'button', key: f.id, 'data-rn-focusable': true,
                 'aria-pressed': active ? 'true' : 'false',
                 onClick: function() { upd('plantFilter', f.id); rnAnnounce(__alloFill(__alloT('stem.renewables.sr_filtered_to', 'Filtered to {value1}'), { value1: f.label })); },
                 style: btn({
@@ -13856,7 +13856,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })
             ),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' } },
-              h('button', { 'data-rn-focusable': true,
+              h('button', { type: 'button', 'data-rn-focusable': true,
                 onClick: function() {
                   var allOn = {};
                   PRINT_OPTIONS.forEach(function(o) { allOn[o.kind] = true; });
@@ -13865,7 +13865,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 },
                 style: btn({ padding: '6px 12px', fontSize: 12 })
               }, __alloT('stem.renewables.select_all', 'Select all')),
-              h('button', { 'data-rn-focusable': true,
+              h('button', { type: 'button', 'data-rn-focusable': true,
                 onClick: function() {
                   var allOff = {};
                   PRINT_OPTIONS.forEach(function(o) { allOff[o.kind] = false; });
@@ -13876,7 +13876,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, __alloT('stem.renewables.clear_all', 'Clear all'))
             )
           ),
-          h('button', { 'data-rn-focusable': true,
+          h('button', { type: 'button', 'data-rn-focusable': true,
             'aria-label': __alloT('stem.renewables.generate_print_pack_with_selected_sect', 'Generate print pack with selected sections'),
             disabled: !anySelected,
             onClick: generatePack,
@@ -14010,7 +14010,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           h('div', { style: { marginTop: 14, padding: 12, borderRadius: 10, background: T.cardAlt, border: '1px dashed ' + T.accent } },
-            h('button', { 'data-rn-focusable': true,
+            h('button', { type: 'button', 'data-rn-focusable': true,
               onClick: function () { upd({ view: 'quiz', quizState: { idx: 0, score: 0, answered: false, lastChoice: null } }); },
               style: btnPrimary({ width: '100%' })
             }, masteredCount === 0 ? '📝 Take the 18-question quiz to start'

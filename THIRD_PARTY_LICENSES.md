@@ -68,13 +68,23 @@ row below.
   and the Apache/GPL NOTICES section below.
 - **veraPDF** is dual-licensed **GPLv3+ / MPLv2**; AlloFlow **elects the MPL-2.0**
   option for it.
-- **Share-alike content** — Mulberry Symbols, OpenMoji, Wiktionary data, the NAWL
+- **Share-alike content** — Mulberry Symbols (3.6.1), OpenMoji (17.0.0), Wiktionary data, the NAWL
   word list and the HYG star catalog are **CC BY-SA 4.0**; the OpenStreetMap city
   data in SkySchool is **ODbL 1.0** (attribution and share-alike for the database).
+  The shared offline symbol bank (`symbol_bank.js`, combining `word_sounds_symbols_en.js`
+  and `reading_symbols_ext_en.js` with `reading_symbols/en-ext-*.json` shards) serves
+  Mulberry Symbols and OpenMoji offline across Reading, Symbol Studio, and Packets AAC.
   When a teacher exports an AAC board or material that incorporates them, the
   incorporated symbols/text remain under CC BY-SA and any adaptation of them must be
   shared alike, with attribution preserved. AlloFlow uses them as-is and credits the
   source per item.
+- **Optional non-commercial pictograms (ARASAAC, free builds only)** — When a free
+  deployment explicitly sets `ALLOFLOW_ALLOW_NC_SYMBOLS = true`, `symbol_bank.js` may
+  query the ARASAAC API (`https://arasaac.org`, Sergio Palao / Government of Aragon) as
+  an online miss fallback. ARASAAC pictograms are licensed under **CC BY-NC-SA 4.0**
+  (non-commercial). They are never bundled in offline packets or commercial builds, and
+  whenever displayed or exported they carry the notice: *"Not for sale: contains ARASAAC
+  pictures licensed for non-commercial use."*
 
 ## Modifications to third-party components
 

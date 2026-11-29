@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "packId": "psat-nmsqt-foundation-pilot",
+  "libraryId": "psat-nmsqt-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "summary": {
+    "itemCount": 200,
+    "unitCount": 8,
+    "unitCounts": {
+      "psat-rw-craft-structure": 25,
+      "psat-rw-information-ideas": 25,
+      "psat-rw-standard-conventions": 25,
+      "psat-rw-expression-ideas": 25,
+      "psat-math-algebra": 30,
+      "psat-math-advanced": 25,
+      "psat-math-problem-data": 25,
+      "psat-math-geometry-trig": 20
+    },
+    "officialTopicCount": 16,
+    "coveredTopicCount": 16,
+    "bankCount": 40,
+    "chapterCount": 8,
+    "sectionCount": 16,
+    "knowledgeCheckCount": 16,
+    "kcAnswerDistribution": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "kcTiedOrLongerCount": 0,
+    "kcTiedOrLongerRate": 0,
+    "flashcardCount": 16,
+    "workshopCount": 4,
+    "verifiedMathSelectionIndexRoutineCount": 102,
+    "actOverlapCount": 0,
+    "satOverlapCount": 0,
+    "answerDistribution": [
+      50,
+      50,
+      50,
+      50
+    ],
+    "hardFindingCount": 0,
+    "totalFindingCount": 0
+  },
+  "assets": {
+    "packSha256": "0ce148aa63259dcc6916273be071bb0145760b6b5551625db56440c7a1e1878f",
+    "librarySha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "0ce148aa63259dcc6916273be071bb0145760b6b5551625db56440c7a1e1878f",
+      "deploySha256": "0ce148aa63259dcc6916273be071bb0145760b6b5551625db56440c7a1e1878f"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574",
+      "deploySha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574"
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 8 Digital PSAT/NMSQT domains (100 R&W + 100 Math = 200 items), 40 banks, 16 topics, and 4 practices are covered.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every item and KC has 4 distinct choices, valid key, exact [50,50,50,50] item & [4,4,4,4] KC A-D balance, 0% KC tied rate, 0 warningCodes, and < 1.25x choice-length parity.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 110 chars and 4 distinct option-specific explanations >= 10 words; every KC rationale >= 85 chars; every flashcard back >= 80 chars.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and practice.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (8 ch, 16 sec, 16 KCs, 16 cards, 8 aids, 8 diagrams, 8 quickRef, 28 glossary, 6 playbooks, 4 workshops, 16 routes, 8 sessions, 8 spaced, 8 unit routes, 3 ladders, 3 forms) match exact counts.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and 4 unscored workshops meet structural, accessibility, and uniqueness invariants.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (satsuite.collegeboard.org, OpenStax) and native-original provenance markers are complete.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Non-official disclaimer, zero copyrighted items, and release gates remain closed pending review.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, handsFreeContentCompatible=true, and essentialVisual=false gates are declared.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent subject-expert review remains pending and release-blocking.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and unofficial.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "quantitative-verification",
+      "description": "Programmatic Node verification of >= 40 PSAT/NMSQT Math & Selection-Index routines passes 100%.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts (Jaccard >= 0.80) within PSAT/NMSQT AND zero overlaps with ACT Enhanced or Digital SAT.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports structurally-complete with zero unresolved refs, empty layers, or test-wiseness advisories.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass",
+      "findingCount": 0
+    }
+  ],
+  "findings": []
+}

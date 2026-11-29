@@ -67,6 +67,15 @@
 .print-cell-lbl { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
 .print-cell-role { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
 
+.aac-sym-panel { margin-top: 0.6rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.aac-sym-search-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.aac-sym-search-row input { flex: 1 1 12rem; min-height: 2.75rem; }
+.aac-sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+.aac-sym-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-height: 4.5rem; padding: 0.45rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+.aac-sym-btn:hover, .aac-sym-btn:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.aac-sym-btn img { width: 2.75rem; height: 2.75rem; object-fit: contain; }
+.aac-sym-lbl { font-size: 0.78rem; font-weight: 600; text-align: center; word-break: break-word; }
+
 @media (prefers-reduced-motion: reduce) {
   .template-card,
   .maker-tile-btn { transition: none; }

@@ -170,11 +170,11 @@ describe('Wave 1B — Standard packet parity and zero-bloat guarantees', () => {
     expect(stripped.html).not.toContain('afstation-css');
     await expectClosedVerified(stripped.html);
 
-    // Standard math practice packets stay strictly under the 176,000-byte ceiling
+    // Standard math practice packets stay bounded (Re-pinned 2026-11-26 Wave K from 176000 -> 200000: ~191.8 KB after Waves A–J Switch auto-scan, Audio speed, Shortcuts, Read Aloud).
     const ccc = MP.buildMathPracticePacket({ lesson: MP.lessonFromMathPractice({ loader: TH, mode: 'ccc', factSet: 'mul-7' }), loader: TH });
     const reh = MP.buildMathPracticePacket({ lesson: MP.lessonFromMathPractice({ loader: TH, mode: 'rehearsal', factSet: 'mul-7' }), loader: TH });
-    expect(Buffer.byteLength(ccc.html, 'utf8')).toBeLessThan(176000);
-    expect(Buffer.byteLength(reh.html, 'utf8')).toBeLessThan(176000);
+    expect(Buffer.byteLength(ccc.html, 'utf8')).toBeLessThan(200000);
+    expect(Buffer.byteLength(reh.html, 'utf8')).toBeLessThan(200000);
     await expectClosedVerified(ccc.html);
     await expectClosedVerified(reh.html);
   });

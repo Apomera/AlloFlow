@@ -35,6 +35,25 @@ function _wsHardAiBlocked(t) {
   return false;
 }
 
+var WORD_SOUNDS_PREVIEW_A11Y_CSS_ID = 'allo-word-sounds-preview-a11y-css';
+function _ensureWordSoundsPreviewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(WORD_SOUNDS_PREVIEW_A11Y_CSS_ID)) return;
+  var style = document.createElement('style');
+  style.id = WORD_SOUNDS_PREVIEW_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-word-sounds-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-word-sounds-preview="true"], [data-word-sounds-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function WordSoundsPreviewView(props) {
   props = props && typeof props === 'object' ? props : {};
   function label(key, fallback, values) {
@@ -155,6 +174,7 @@ function WordSoundsPreviewView(props) {
   var launchRef = React.useRef({ context: launchContext, launchingUntil: 0, mounted: true });
   if (launchRef.current.context !== launchContext) launchRef.current = { context: launchContext, launchingUntil: 0, mounted: true };
   React.useEffect(function () {
+    _ensureWordSoundsPreviewA11yCss();
     launchRef.current.mounted = true;
     launchRef.current.launchingUntil = 0;
     return function () { launchRef.current.mounted = false; };
@@ -465,7 +485,7 @@ function WordSoundsPreviewView(props) {
     }
   };
   return (
-                  <div className="space-y-6">{launchError && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{launchError}</p>}
+                  <div data-word-sounds-preview="true" className="space-y-6">{launchError && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{launchError}</p>}
                     <div className="bg-gradient-to-br from-violet-50 to-indigo-50 p-6 rounded-2xl border border-violet-200 text-center">
                       <div className="text-4xl mb-3" aria-hidden="true">🎵</div>
                       <h3 className="text-lg font-bold text-slate-800 mb-2">{generatedContent?.title || label('modal_title', 'Word Sounds')}</h3>

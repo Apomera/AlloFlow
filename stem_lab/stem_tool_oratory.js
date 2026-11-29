@@ -170,7 +170,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
     return '<student_question>' + _orSanitizeStudentText(raw, maxLen) + '</student_question>';
   }
   var _OR_CRISIS_HELP_MSG = 'Let\u2019s pause for a moment \u2014 your safety and wellbeing matter most. Please talk to a trusted adult right away, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
-  var _OR_CRISIS_RE = /\b(?:kill(?:ing)?\s+my\s*self|suicid(?:e|al|ality)?|don'?t\s+want\s+to\s+live|end(?:ing)?\s+(?:my|this)\s+life|end\s+it\s+all|want(?:ing|s|ed)?\s+to\s+die|wish\s+i\s+(?:were|was)\s+dead|hurt(?:ing)?\s+my\s*self|harm(?:ing)?\s+my\s*self|cut(?:ting)?\s+my\s*self|self[\s-]?harm(?:ing)?|overdos(?:e|ed|ing)|jump(?:ing)?\s+off\s+(?:a\s+)?(?:bridge|roof|building))\b/i;
+  var _OR_CRISIS_RE = /\b(?:kill(?:s|ed|ing)?\s+my\s*self|suicid(?:e|al|ality|ing)?|(?:don['\u2019]?t|do\s+not)\s+want\s+to\s+live|end(?:s|ed|ing)?\s+(?:my|this)\s+life|end\s+it\s+all|want(?:ing|s|ed)?\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|hurt(?:s|ing)?\s+my\s*self|harm(?:s|ed|ing)?\s+my\s*self|cut(?:s|ting)?\s+my\s*self|self[\s-]?harm(?:ing)?|overdos(?:e|ed|es|ing)|jump(?:ing)?\s+off\s+(?:a\s+)?(?:bridge|roof|building))\b/i;
 
   function _orScreenCrisisText(rawText, surface, onSafetyFlag) {
     var msg = String(rawText == null ? '' : rawText).trim();
@@ -191,18 +191,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
     if (win && win.SelHub && typeof win.SelHub.safeRehearseCheck === 'function') {
       try {
         var res = win.SelHub.safeRehearseCheck(msg, { toolId: 'oratory_' + surf, onSafetyFlag: fireFlagOnce });
-        if (res && (res.action === 'block' || res.safe === false || res.flagged === true || res.blocked === true || res.crisis === true)) {
+        if (res === false || (res && typeof res === 'object' && (res.action === 'block' || res.safe === false || res.flagged === true || res.blocked === true || res.crisis === true || res.triggered === true || Number(res.tier) >= 3))) {
           blocked = true;
-          flagged = res.flag || { severity: 'critical', category: res.category || 'safety_block', resources: '988 / 741741 / 911' };
+          flagged = (res && res.flag) || { severity: 'critical', category: (res && res.category) || 'safety_block', resources: '988 / 741741 / 911' };
           fireFlagOnce(Object.assign({}, flagged, { source: 'stem_oratory_' + surf, context: msg.slice(0, 100), aiGenerated: false }));
         }
       } catch (_) {}
     } else if (win && typeof win.safeRehearseCheck === 'function') {
       try {
         var legacyRes = win.safeRehearseCheck(msg);
-        if (legacyRes && (legacyRes.action === 'block' || legacyRes.safe === false || legacyRes.flagged === true || legacyRes.blocked === true || legacyRes.crisis === true)) {
+        if (legacyRes === false || (legacyRes && typeof legacyRes === 'object' && (legacyRes.action === 'block' || legacyRes.safe === false || legacyRes.flagged === true || legacyRes.blocked === true || legacyRes.crisis === true || legacyRes.triggered === true || Number(legacyRes.tier) >= 3))) {
           blocked = true;
-          flagged = legacyRes.flag || { severity: 'critical', category: legacyRes.category || 'safety_block', resources: '988 / 741741 / 911' };
+          flagged = (legacyRes && legacyRes.flag) || { severity: 'critical', category: (legacyRes && legacyRes.category) || 'safety_block', resources: '988 / 741741 / 911' };
           fireFlagOnce(Object.assign({}, flagged, { source: 'stem_oratory_' + surf, context: msg.slice(0, 100), aiGenerated: false }));
         }
       } catch (_) {}
@@ -212,7 +212,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
     if (!blocked && win && win.SelHub && typeof win.SelHub.scanForCrisis === 'function') {
       try {
         var sc = win.SelHub.scanForCrisis(msg);
-        var scHit = sc === true || (sc && typeof sc === 'object' && (sc.crisis === true || sc.flagged === true || sc.blocked === true || sc.matched === true || sc.safe === false || sc.action === 'block' || sc.severity === 'critical'));
+        var scSev = (sc && typeof sc === 'object') ? String(sc.severity || sc.level || sc.category || sc.type || '').toLowerCase() : '';
+        var scHit = sc === true || (sc && typeof sc === 'object' && (
+          sc.triggered === true || sc.hasCrisis === true || sc.isCrisis === true || sc.crisis === true ||
+          sc.flagged === true || sc.blocked === true || sc.matched === true || sc.detected === true ||
+          sc.safe === false || sc.action === 'block' || Number(sc.tier) >= 3 ||
+          /(critical|high|crisis|self_harm|self-harm|suicid)/.test(scSev)
+        ));
         if (scHit) {
           blocked = true;
           flagged = (sc && typeof sc === 'object') ? sc : { category: 'self_harm', severity: 'critical', resources: '988 / 741741 / 911' };
@@ -221,27 +227,57 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       } catch (_) {}
     }
 
-    // Layer 3: SafetyContentChecker
+    // Layer 3: SafetyContentChecker (__alloShared || window; boolean / Array / object / function)
     if (!blocked && win) {
       var checker = (win.__alloShared && win.__alloShared.SafetyContentChecker) || win.SafetyContentChecker || null;
-      if (checker && typeof checker.check === 'function') {
+      if (checker) {
         try {
-          var flags = checker.check(msg);
-          if (Array.isArray(flags) && flags.length) {
-            var crit = flags.find(function(f) { return f && (f.severity === 'critical' || f.category === 'self_harm'); });
-            if (crit) {
-              blocked = true;
-              flagged = crit;
-              fireFlagOnce(Object.assign({ resources: '988 / 741741 / 911' }, crit, { source: 'stem_oratory_' + surf, context: msg.slice(0, 100), aiGenerated: false }));
+          var flags = typeof checker === 'function' ? checker(msg)
+            : (typeof checker.check === 'function' ? checker.check(msg)
+            : (typeof checker.checkText === 'function' ? checker.checkText(msg)
+            : (typeof checker.scan === 'function' ? checker.scan(msg)
+            : (typeof checker.screen === 'function' ? checker.screen(msg) : null))));
+          var isOrSafetyHit = function(f) {
+            if (!f) return false;
+            if (f === true) return true;
+            if (typeof f === 'string') return /(critical|high|crisis|self_harm|self-harm|suicid)/i.test(f);
+            if (typeof f === 'object') {
+              var sv = String(f.severity || f.level || f.category || f.type || '').toLowerCase();
+              return !!(
+                f.triggered === true || f.blocked === true || f.flagged === true ||
+                f.unsafe === true || f.safe === false || f.crisis === true ||
+                f.hasCrisis === true || f.isCrisis === true || f.action === 'block' ||
+                Number(f.tier) >= 3 || /(critical|high|crisis|self_harm|self-harm|suicid)/.test(sv) ||
+                (Array.isArray(f.flags) && f.flags.some(isOrSafetyHit))
+              );
             }
+            return false;
+          };
+          var crit = null;
+          var checkerHit = false;
+          if (Array.isArray(flags)) {
+            checkerHit = flags.some(function(f) {
+              var m = isOrSafetyHit(f);
+              if (m && !crit && f && typeof f === 'object') crit = f;
+              return m;
+            });
+          } else {
+            checkerHit = isOrSafetyHit(flags);
+            if (checkerHit && flags && typeof flags === 'object') crit = flags;
+          }
+          if (checkerHit) {
+            blocked = true;
+            flagged = crit || { category: 'self_harm', severity: 'critical', resources: '988 / 741741 / 911' };
+            fireFlagOnce(Object.assign({ severity: 'critical', category: 'self_harm', resources: '988 / 741741 / 911' }, flagged, { source: 'stem_oratory_' + surf, context: msg.slice(0, 100), aiGenerated: false }));
           }
         } catch (_) {}
       }
     }
 
-    // Layer 4: Always-on inflected 988/741741/911 self-harm regex fallback
+    // Layer 4: Always-on normalized inflected 988/741741/911 self-harm regex fallback
     if (!blocked) {
-      var shMatch = msg.match(_OR_CRISIS_RE);
+      var normMsg = msg.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ');
+      var shMatch = normMsg.match(_OR_CRISIS_RE);
       if (shMatch) {
         blocked = true;
         flagged = { category: 'self_harm', severity: 'critical', match: shMatch[0], resources: '988 / 741741 / 911' };

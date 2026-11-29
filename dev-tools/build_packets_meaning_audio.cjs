@@ -58,9 +58,67 @@ function spokenText(def) {
 const keyOf = (def) => crypto.createHash('sha256').update('alloflow-meaning|' + shownText(def), 'utf8').digest('hex').slice(0, 16);
 const bucketOf = (key) => 'm-' + (parseInt(key.slice(0, 4), 16) % BUCKETS).toString(16).padStart(4, '0');
 
+// Curated Fill-in-the-blank (___) sentences from starter packs (packets_starter_packs.js and packets_word_starters.js),
+// converted with packet_vocab_builder.js's blankSentence() so Kokoro can pre-record starter Fill-in-the-blank items.
+function collectStarterBlankSentences(root = ROOT) {
+  const out = [];
+  const builderPath = path.join(root, 'packet_vocab_builder.js');
+  if (!fs.existsSync(builderPath)) return out;
+  const vocabBuilder = require(builderPath);
+  if (!vocabBuilder || typeof vocabBuilder.blankSentence !== 'function') return out;
+
+  const pushEntry = (packId, entry) => {
+    if (!entry || typeof entry !== 'object') return;
+    const word = String(entry.word || '').trim();
+    const example = String(entry.example || '').trim();
+    if (!word || !example) return;
+    const res = vocabBuilder.blankSentence(example, word, {
+      base: entry.base || word,
+      pos: entry.pos || ''
+    });
+    const ask = res && res.ask ? shownText(res.ask) : '';
+    if (!ask || !/_{2,}/.test(ask)) return;
+    out.push({
+      id: word.toLowerCase() + '|starter|' + packId,
+      word: word.toLowerCase(),
+      text: ask,
+      part: 'starter',
+      rank: 0,
+      checked: true,
+      source: packId
+    });
+  };
+
+  const starterPacksPath = path.join(root, 'packets_starter_packs.js');
+  if (fs.existsSync(starterPacksPath)) {
+    const starterPacks = require(starterPacksPath);
+    const packs = starterPacks && Array.isArray(starterPacks.PACKS) ? starterPacks.PACKS : [];
+    for (const pack of packs) {
+      const entries = pack && pack.draft && pack.draft.kind === 'vocab' && Array.isArray(pack.draft.entries)
+        ? pack.draft.entries
+        : [];
+      for (const entry of entries) pushEntry(String(pack.id || 'starter_pack'), entry);
+    }
+  }
+
+  const wordStartersPath = path.join(root, 'packets_word_starters.js');
+  if (fs.existsSync(wordStartersPath)) {
+    const wordStarters = require(wordStartersPath);
+    const list = wordStarters && Array.isArray(wordStarters.LIST) ? wordStarters.LIST : [];
+    for (const set of list) {
+      const words = set && Array.isArray(set.words) ? set.words : [];
+      for (const entry of words) pushEntry(String(set.id || 'word_starter'), entry);
+    }
+  }
+
+  return out;
+}
+
 // Every meaning of the bank, as the vocabulary maker loads it: core (packets_vocab/en-N.json, in part order, with the
-// ranked wrong answers as positions in that order) and extended (packets_vocab_ext/*.json). One entry per text.
-function collectMeanings(root = ROOT) {
+// ranked wrong answers as positions in that order) and extended (packets_vocab_ext/*.json). Also collects starter
+// Fill-in-the-blank (___) sentences from packets_starter_packs.js / packets_word_starters.js in starterBlanks (and
+// merges them into meanings when opts.includeStarterBlanks is true, which main() enables). One entry per text.
+function collectMeanings(root = ROOT, opts = {}) {
   const core = [], byText = new Map();
   const parts = fs.readdirSync(path.join(root, 'packets_vocab')).filter((n) => /^en-\d+\.json$/.test(n)).sort((a, b) => parseInt(a.slice(3), 10) - parseInt(b.slice(3), 10));
   const take = (word, r, part, rank) => {
@@ -84,7 +142,18 @@ function collectMeanings(root = ROOT) {
     const part = name === 'phrases.json' ? 'phrase' : 'ext';
     for (const [word, senses] of JSON.parse(fs.readFileSync(path.join(root, 'packets_vocab_ext', name), 'utf8')).words) for (const r of senses) take(word, r, part, 0);
   }
-  return { meanings: [...byText.values()], core };
+  const starterByText = new Map();
+  for (const starter of collectStarterBlankSentences(root)) {
+    const text = shownText(starter.text);
+    if (!text) continue;
+    if (!starterByText.has(text)) starterByText.set(text, { key: keyOf(text), text, senses: [] });
+    starterByText.get(text).senses.push(starter);
+    if (opts && opts.includeStarterBlanks) {
+      if (!byText.has(text)) byText.set(text, { key: keyOf(text), text, senses: [] });
+      byText.get(text).senses.push(starter);
+    }
+  }
+  return { meanings: [...byText.values()], core, starterBlanks: [...starterByText.values()] };
 }
 
 // The pilot: whole questions, so a listener hears what a student hears. The most common checked core words, each with
@@ -237,13 +306,16 @@ function parseArgs(argv) {
 
 async function main(argv) {
   const o = parseArgs(argv);
-  const collected = collectMeanings();
+  const collected = collectMeanings(ROOT, { includeStarterBlanks: true });
   const all = collected.meanings;
   if (o.plan) {
     const chars = all.reduce((n, m) => n + spokenText(m.text).length, 0), secs = chars / CHARS_PER_SECOND + all.length * 0.3;
-    const parts = { core: 0, ext: 0, phrase: 0 };
-    for (const m of all) parts[m.senses[0].part]++;
-    console.log('meanings (one per text): ' + all.length + ' (core ' + parts.core + ', extended ' + parts.ext + ', phrases ' + parts.phrase + '; checked ' + all.filter((m) => m.senses.some((s) => s.checked)).length + ')');
+    const parts = { core: 0, ext: 0, phrase: 0, starter: 0 };
+    for (const m of all) {
+      const p = m.senses[0] && m.senses[0].part;
+      parts[p] = (parts[p] || 0) + 1;
+    }
+    console.log('meanings (one per text): ' + all.length + ' (core ' + parts.core + ', extended ' + parts.ext + ', phrases ' + parts.phrase + ', starter ' + parts.starter + '; checked ' + all.filter((m) => m.senses.some((s) => s.checked)).length + ')');
     console.log('speech about ' + (secs / 3600).toFixed(1) + ' h; at ' + o.bitrate + ' kbps about ' + Math.round(secs * o.bitrate / 8 * 1.34 / 1024) + ' MB in the store (' + (secs / all.length * o.bitrate / 8 * 1.34).toFixed(0) + ' KB a meaning)');
     if (fs.existsSync(path.join(o.out, 'index.json'))) { const st = openStore(o.out); console.log('in the store now: ' + st.done.size + '; still to make: ' + all.filter((m) => !st.done.has(m.key)).length); }
     return 0;
@@ -332,7 +404,7 @@ async function main(argv) {
   }
 }
 
-module.exports = { STORE_FORMAT, SHARD_FORMAT, BUCKETS, URI_PREFIX, DEFAULT_OUT, shownText, spokenText, keyOf, bucketOf, collectMeanings, pilotOf, openStore, listenPage, parseArgs };
+module.exports = { STORE_FORMAT, SHARD_FORMAT, BUCKETS, URI_PREFIX, DEFAULT_OUT, shownText, spokenText, keyOf, bucketOf, collectStarterBlankSentences, collectMeanings, pilotOf, openStore, listenPage, parseArgs };
 if (require.main === module) {
   main(process.argv.slice(2)).then((code) => process.exit(code || 0), (error) => { console.error(error.message); process.exit(1); });
 }

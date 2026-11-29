@@ -69,7 +69,28 @@ window.StemLab = window.StemLab || {
   // ── Audio (auto-injected, SD-27 global-mute aware) ──
   function isFgGlobalMuted() {
     try { if (typeof window !== 'undefined' && typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true; } catch (e) {}
-    return !!(typeof window !== 'undefined' && window._alloGlobalMute);
+    return !!(typeof window !== 'undefined' && (window._alloGlobalMute || window.__alloGlobalMuted === true));
+  }
+  var _fgMountState = { seq: 0, mounted: true, hasMountedDom: false, node: null };
+  function _fgRootRef(node) {
+    if (node) {
+      if (_fgMountState.node !== node || !_fgMountState.mounted) {
+        _fgMountState.seq += 1;
+      }
+      _fgMountState.node = node;
+      _fgMountState.hasMountedDom = true;
+      _fgMountState.mounted = true;
+    } else {
+      _fgMountState.seq += 1;
+      _fgMountState.mounted = false;
+      _fgMountState.node = null;
+    }
+  }
+  function _isFgMounted(reqSeq, reqNode) {
+    if (reqNode && reqNode.isConnected === false) return false;
+    if (typeof reqSeq === 'number' && _fgMountState.seq !== reqSeq) return false;
+    if (!_fgMountState.hasMountedDom) return true;
+    return !!_fgMountState.mounted;
   }
   var _funcgrAC = null;
   function getFuncgrAC() { if (isFgGlobalMuted()) return null; if (!_funcgrAC) { try { _funcgrAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_funcgrAC && _funcgrAC.state === "suspended") { try { _funcgrAC.resume(); } catch(e) {} } return _funcgrAC; }
@@ -2327,7 +2348,7 @@ window.StemLab = window.StemLab || {
       var fgHostAiUsable = true;
       try {
         if (typeof window !== 'undefined' && typeof window.__alloAiUsable !== 'undefined') {
-          fgHostAiUsable = typeof window.__alloAiUsable === 'function' ? !!window.__alloAiUsable() : !!window.__alloAiUsable;
+          fgHostAiUsable = typeof window.__alloAiUsable === 'function' ? !!window.__alloAiUsable('text', rawCallGemini) : !!window.__alloAiUsable;
         }
       } catch (e) { fgHostAiUsable = false; }
       var fgAiAllowed = (typeof rawCallGemini === 'function')
@@ -2340,7 +2361,6 @@ window.StemLab = window.StemLab || {
       var callGemini = fgAiAllowed ? rawCallGemini : null;
       var callTTS = ctx.callTTS;
       var callImagen = ctx.callImagen;
-      var callGeminiVision = ctx.callGeminiVision;
       var gradeLevel = ctx.gradeLevel;
       var srOnly = ctx.srOnly;
       var a11yClick = ctx.a11yClick;
@@ -3328,6 +3348,7 @@ window.StemLab = window.StemLab || {
             else if (k === 'l' || k === 'L') { e.preventDefault(); upd('showLearn', !d.showLearn); }
           }
           return React.createElement("div", {
+              ref: _fgRootRef,
               className: "max-w-5xl mx-auto animate-in fade-in duration-200" + (reduceMotion ? " fg-reduce-motion" : ""),
               role: "region",
               "aria-label": __alloT('stem.funcgrapher.function_grapher_keyboard_shortcuts_1_', "Function Grapher. Keyboard shortcuts: 1 through 9 pick a function type, D derivative, A area, T table, L learn."),
@@ -3676,7 +3697,7 @@ window.StemLab = window.StemLab || {
                     x: shiftLeft ? rxPx - 12 : rxPx,
                     y: ryPx - 12,
                     textAnchor: shiftLeft ? "end" : "middle",
-                    fill: (isContrast || isDark) ? "#fca5a5" : "#dc2626",
+                    fill: isContrast ? "#ff8080" : isDark ? "#fca5a5" : "#dc2626",
                     style: { fontSize: fgFs(12), fontWeight: 'bold', paintOrder: 'stroke', stroke: isContrast ? 'none' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: 3.5, strokeLinejoin: 'round' }
                   }, r.toFixed(2))
                 );
@@ -3697,7 +3718,7 @@ window.StemLab = window.StemLab || {
                   !hideYIntAnswer && React.createElement("text", {
                     x: yxPx + 12,
                     y: nearOrigin ? yyPx + 18 : yyPx + 4,
-                    fill: (isContrast || isDark) ? "#4ade80" : "#15803d",
+                    fill: isContrast ? "#80ff80" : isDark ? "#4ade80" : "#15803d",
                     style: { fontSize: fgFs(12), fontWeight: 'bold', paintOrder: 'stroke', stroke: isContrast ? 'none' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: 3.5, strokeLinejoin: 'round' }
                   }, "(0, " + yIntercept.toFixed(1) + ")")
                 );
@@ -3706,7 +3727,7 @@ window.StemLab = window.StemLab || {
               // Critical points (local max / min) — pulsing violet/cyan extremum tracking beacons (non-spoiler)
               critPts.map(function (cp, i) {
                 var isMax = cp.kind === 'max';
-                var color = isMax ? ((isContrast || isDark) ? '#c084fc' : '#a855f7') : ((isContrast || isDark) ? '#22d3ee' : '#0891b2');
+                var color = isMax ? (isContrast ? '#ff80ff' : isDark ? '#c084fc' : '#a855f7') : (isContrast ? '#00ffff' : isDark ? '#22d3ee' : '#0891b2');
                 var cxPx = toSX(cp.x), cyPx = toSY(cp.y);
                 return React.createElement("g", { key: 'cp' + i },
                   !isContrast && !fgQuizLeaks && !(hideYIntAnswer && cp.x === 0) && React.createElement("circle", { className: "fg-beacon-pulse", cx: cxPx, cy: cyPx, r: 9.5, fill: "none", stroke: color, strokeWidth: 1.5 }),
@@ -4094,7 +4115,7 @@ window.StemLab = window.StemLab || {
               React.createElement("button", { type: "button", onClick: function() {
                 if (d.aiExplainLoading) return;
                 var offlineSummary = FUNCGRAPHER_ENGINE.buildOfflineFuncCoach(d.type, d.a, d.b, d.c, eqStr, d.aiLevel || 'grade5', null).summary;
-                if (typeof callGemini !== 'function') {
+                if (!fgAiAllowed) {
                   setLabToolData(function(prev) { return Object.assign({}, prev, { funcGrapher: Object.assign({}, DEFAULT_FG, prev && prev.funcGrapher, { aiExplainLoading: false, aiExplain: offlineSummary }) }); });
                   if (typeof announceToSR === 'function') announceToSR(__alloT('stem.funcgrapher.sr_explanation_ready', 'Explanation ready.'));
                   return;
@@ -4108,18 +4129,24 @@ window.StemLab = window.StemLab || {
                   'Y-intercept: ' + yIntercept.toFixed(2) + '. ' +
                   'Visible range: x=[' + xR.xMin + ',' + xR.xMax + '], y=[' + yR.yMin + ',' + yR.yMax + ']. ' +
                   'Describe the shape, key features, and what happens as x increases. Use simple language.';
-                callGemini(prompt, true, false, 0.7).then(function(resp) {
+                var reqSeq = _fgMountState.seq;
+                var reqNode = _fgMountState.node;
+                var req;
+                try { req = callGemini(prompt, true, false, 0.7); } catch (syncErr) { req = Promise.reject(syncErr); }
+                Promise.resolve(req).then(function(resp) {
+                  if (!_isFgMounted(reqSeq, reqNode)) return;
                   var txt = (typeof resp === 'string' && resp.trim()) ? resp.trim() : offlineSummary;
                   upd('aiExplain', txt);
                   upd('aiExplainLoading', false);
                 }).catch(function() {
+                  if (!_isFgMounted(reqSeq, reqNode)) return;
                   upd('aiExplain', offlineSummary);
                   upd('aiExplainLoading', false);
                 });
               }, disabled: d.aiExplainLoading, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.aiExplainLoading ? 'bg-purple-700 text-white cursor-wait' : 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-600 shadow-md') }, d.aiExplainLoading ? t('stem.funcgrapher.thinking', '\u23F3 Thinking...') : t('stem.funcgrapher.explain_this_graph', '\u2728 Explain This Graph')),
               d.aiExplain && React.createElement("div", { className: "mt-2 p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900 leading-relaxed" },
                 React.createElement("div", { className: "flex items-center gap-1.5 mb-1" },
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-purple-600 uppercase tracking-wider" }, typeof callGemini === 'function' ? __alloT('stem.funcgrapher.ai_explanation', "\uD83E\uDDE0 AI Explanation") : t('stem.funcgrapher.offline_coach_badge', "\uD83E\uDDE0 Offline Function Coach")),
+                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-purple-600 uppercase tracking-wider" }, fgAiAllowed ? __alloT('stem.funcgrapher.ai_explanation', "\uD83E\uDDE0 AI Explanation") : t('stem.funcgrapher.offline_coach_badge', "\uD83E\uDDE0 Offline Function Coach")),
                   typeof callTTS === 'function' && React.createElement("button", {
                     type: "button",
                     "data-funcgrapher-explain-read": "true",
@@ -4905,7 +4932,7 @@ window.StemLab = window.StemLab || {
                 if (typeof announceToSR === 'function') announceToSR(__alloT('stem.funcgrapher.sr_explanation_ready', 'Explanation ready.'));
               }
               function explain() {
-                if (typeof callGemini !== 'function') { applyOfflineTutor(aiLevel); return; }
+                if (!fgAiAllowed) { applyOfflineTutor(aiLevel); return; }
                 upd('aiLoading', true); upd('aiError', ''); upd('aiTutorText', '');
                 var lv = LEVELS.find(function (L) { return L.id === aiLevel; }) || LEVELS[1];
                 // eqStr is the graphed equation for every family (sqrt, log and rational
@@ -4914,12 +4941,18 @@ window.StemLab = window.StemLab || {
                   + 'Function: ' + eqStr + '. Type: ' + d.type + '. '
                   + 'In 3 short sentences: (1) What the graph looks like. (2) Which coefficient changes the graph in what way. (3) One real-world situation this function models. '
                   + 'No markdown, no bullets, no headings. Plain prose.';
-                callGemini(prompt, false, false, 0.5).then(function (resp) {
+                var reqSeq = _fgMountState.seq;
+                var reqNode = _fgMountState.node;
+                var req;
+                try { req = callGemini(prompt, false, false, 0.5); } catch (syncErr) { req = Promise.reject(syncErr); }
+                Promise.resolve(req).then(function (resp) {
+                  if (!_isFgMounted(reqSeq, reqNode)) return;
                   var cleaned = String(resp || '').trim();
                   if (!cleaned) cleaned = FUNCGRAPHER_ENGINE.buildOfflineFuncCoach(d.type, d.a, d.b, d.c, eqStr, aiLevel, null).summary;
                   upd('aiTutorText', cleaned); upd('aiLoading', false);
                   if (typeof announceToSR === 'function') announceToSR(__alloT('stem.funcgrapher.sr_explanation_ready', 'Explanation ready.'));
                 }).catch(function () {
+                  if (!_isFgMounted(reqSeq, reqNode)) return;
                   applyOfflineTutor(aiLevel);
                 });
               }

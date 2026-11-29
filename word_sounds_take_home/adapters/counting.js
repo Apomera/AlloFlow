@@ -36,8 +36,11 @@ module.exports = {
     var prompt = env.bankClip('instructions', 'inst_counting');
     if (!prompt) missing.push('question');
     if (missing.length) return { missing: missing };
-    var item = { target: target, wordAudio: wordAudio, promptAudio: prompt,
+    var labels = phonemes.map(function (p) { return env.label(p); }).filter(Boolean);
+    var phonemeClips = labels.map(function (lbl) { return env.phonemeClip(lbl) || null; });
+    var item = { target: target, phonemes: labels, wordAudio: wordAudio, promptAudio: prompt,
       introAudio: [prompt, wordAudio], answerAudio: [wordAudio] };
+    if (phonemeClips.some(Boolean)) item.phonemeClips = phonemeClips;
     // Fewer numbers (countingChoices), when the board has them and the answer is among them.
     var board = w.activityItems && w.activityItems.counting;
     var full = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11+'];
@@ -45,6 +48,26 @@ module.exports = {
     if (shown && shown.length >= 2 && shown.length < full.length && shown.indexOf(target) >= 0 &&
       shown.every(function (v, i) { return full.indexOf(v) >= 0 && shown.indexOf(v) === i; })) item.values = shown;
     return { item: item };
+  },
+  helpSteps: function (item, ctx) {
+    var timings = (ctx && ctx.timings) || { slowRate: 0.7, slowFallbackGapMs: 250, modelBoxGapMs: 380 };
+    var phonemes = Array.isArray(item.phonemes) ? item.phonemes : [];
+    var clips = (Array.isArray(item.phonemeClips) ? item.phonemeClips : []).filter(Boolean);
+    var wordClip = item.wordAudio || (Array.isArray(item.answerAudio) ? item.answerAudio[0] : null);
+    var n = phonemes.length || Number(item.target) || 0;
+    var countBoxes = phonemes.length ? phonemes : Array.apply(null, Array(n)).map(function (_, i) { return String(i + 1); });
+    return [
+      { id: 'again', label: 'Listen again', announce: 'Listen again', audio: wordClip ? [wordClip] : [] },
+      { id: 'slower', label: 'Slower', announce: 'Slower', audio: wordClip ? [wordClip] : [],
+        rate: timings.slowRate || 0.7, fallbackAudio: clips.slice(), fallbackGapMs: timings.slowFallbackGapMs || 250 },
+      { id: 'cue', label: 'Here is the first sound', announce: 'Here is the first sound',
+        audio: clips.length ? [clips[0]] : [],
+        boxes: countBoxes.map(function (p, idx) { return { index: idx, lit: idx === 0, filled: idx === 0, label: idx === 0 ? p : '', clip: idx === 0 ? (clips[0] || null) : null }; }) },
+      { id: 'model', label: 'Watch and listen', announce: 'Watch and listen',
+        audio: clips.slice().concat(wordClip ? [wordClip] : []), gapMs: timings.modelBoxGapMs || 380,
+        boxes: countBoxes.map(function (p, idx) { return { index: idx, lit: true, filled: true, label: p, clip: (item.phonemeClips && item.phonemeClips[idx]) || null }; }),
+        showCount: n, clearAfter: true },
+    ];
   },
   render: function (item, ctx) {
     var values = item.values && item.values.length ? item.values : ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11+'];
@@ -62,7 +85,13 @@ module.exports = {
             correctText: ctx.fmt(ctx.L.counting_correct, { count: countText(item.target) }),
             missedText: ctx.fmt(ctx.L.counting_missed, { count: countText(item.target) }),
           });
-          if (outcome !== 'correct') { box.classList.add('tried'); button.setAttribute('aria-disabled', 'true'); }
+          if (outcome !== 'correct') {
+            box.classList.add('tried'); button.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && !ctx.noFocus) {
+              var nx = cards.filter(function (c) { return c.button.getAttribute('aria-disabled') !== 'true'; })[0];
+              if (nx && nx.button && typeof nx.button.focus === 'function') { try { nx.button.focus({ preventScroll: true }); } catch (_) { try { nx.button.focus(); } catch (_) {} } }
+            }
+          }
         } } }, [v]);
       // data-key: the number key that presses it (the same as its label, also when fewer numbers are shown).
       var box = ctx.el('li', { class: 'choice solo', style: 'padding:4px', 'data-key': /^[1-9]$/.test(v) ? v : false }, [button]);
@@ -73,7 +102,7 @@ module.exports = {
       ctx.keys(function (key) {
         if (ctx.isDone()) return false;
         var k = String(key == null ? '' : key);
-        var targetVal = k === '0' ? '10' : (k === '+' || k === '=') ? '11+' : '';
+        var targetVal = /^[1-9]$/.test(k) ? k : k === '0' ? '10' : (k === '+' || k === '=') ? '11+' : '';
         if (!targetVal) return false;
         var hit = cards.filter(function (c) { return c.value === targetVal; })[0];
         if (!hit || hit.button.disabled || hit.button.getAttribute('aria-disabled') === 'true') return false;
@@ -85,7 +114,6 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: ctx.L.hear_question }),
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: ctx.L.hear_word }),
-      ctx.el('button', { type: 'button', 'data-stop-audio': '', on: { click: function () { if (typeof ctx.stop === 'function') ctx.stop(); } }, text: ctx.L.stop_audio || 'Stop audio' }),
     ]));
     ctx.root.appendChild(list);
     return {

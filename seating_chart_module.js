@@ -16,10 +16,10 @@
     console.log('[CDN] SeatingChart already loaded, skipping');
     return;
   }
-  if (!document.getElementById("seating-chart-a11y")) {
+  if (typeof document !== "undefined" && document.head && typeof document.getElementById === "function" && typeof document.createElement === "function" && !document.getElementById("seating-chart-a11y")) {
     var _s = document.createElement("style");
     _s.id = "seating-chart-a11y";
-    _s.textContent = ".seating-map-item:focus-visible > rect { stroke: #0f172a !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #0f172a); } @media (forced-colors: active) { .seating-map-item:focus-visible > rect { stroke: Highlight !important; stroke-width: 3px !important; filter: none !important; } } @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }";
+    _s.textContent = "[data-seating-chart-dialog='true'] button, [data-seating-chart-dialog='true'] a, [data-seating-chart-dialog='true'] input, [data-seating-chart-dialog='true'] select, [data-seating-chart-dialog='true'] textarea, [data-seating-chart-dialog='true'] [role='button'] { touch-action: manipulation; } [data-seating-chart-dialog='true'] :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } .seating-map-item:focus-visible > rect { stroke: #0f172a !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #0f172a); } @media (forced-colors: active) { [data-seating-chart-dialog='true'] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } .seating-map-item:focus-visible > rect { stroke: Highlight !important; stroke-width: 3px !important; filter: none !important; } } @media (prefers-reduced-motion: reduce) { [data-seating-chart-dialog='true'], [data-seating-chart-dialog='true'] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }";
     document.head.appendChild(_s);
   }
   (function() {
@@ -823,7 +823,7 @@ function _useSeatingFocusTrap(rootRef, active, onEscape) {
       var topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === "function" && topTrap.root.contains(root))) return;
       if (event.key === "Escape") {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onEscapeRef.current === "function") onEscapeRef.current();
@@ -1248,6 +1248,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
       undoRoomEdit();
       return;
     }
+    if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
     if (!selectedItem) return;
     const step = evt.shiftKey ? 5 : 1;
     let dx = 0, dy = 0;
@@ -1407,6 +1408,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
         role: "dialog",
         "aria-modal": "true",
         "aria-label": tr("Seating Chart"),
+        "data-seating-chart-dialog": "true",
         onClick: (e) => e.stopPropagation(),
         className: "allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden"
       },
@@ -1453,6 +1455,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
             if (layout && trimmed !== layout.name) patchLayout({ name: trimmed });
           },
           onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Enter") e.currentTarget.blur();
           },
           className: "px-2 py-0.5 rounded border border-slate-400 text-xs w-36"
@@ -1537,7 +1540,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                 else setSelectedItem(s.id);
               },
               onKeyDown: (e) => {
-                if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229) return;
+                if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                 if ((e.key === "Enter" || e.key === " ") && (mode === "assign" || mode === "live")) {
                   e.preventDefault();
                   if (mode === "assign") assignToSeat(s.id);
@@ -1581,7 +1584,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
             value: listQuery,
             onChange: (e) => setListQuery(e.target.value),
             onKeyDown: (e) => {
-              if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+              if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
               if (e.key === "Escape" && listQuery) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -1666,7 +1669,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
           value: trayQuery,
           onChange: (e) => setTrayQuery(e.target.value),
           onKeyDown: (e) => {
-            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Escape" && trayQuery) {
               e.preventDefault();
               e.stopPropagation();
@@ -1736,7 +1739,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
             if (e.target === e.currentTarget && allow) setConfirmState(null);
           }
         },
-        /* @__PURE__ */ React.createElement("div", { ref: confirmRef, tabIndex: -1, role: "alertdialog", "aria-modal": "true", "aria-label": confirmState.message, onClick: (e) => e.stopPropagation(), className: "allo-docsuite bg-white rounded-xl shadow-2xl p-5 max-w-sm w-full" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700 font-medium" }, confirmState.message), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 justify-end mt-4" }, /* @__PURE__ */ React.createElement("button", { type: "button", autoFocus: true, "data-safe-default": "true", onClick: () => setConfirmState(null), className: btn + " min-h-11 bg-slate-100 text-slate-700 hover:bg-slate-200" }, t && t("common.cancel") || tr("Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+        /* @__PURE__ */ React.createElement("div", { ref: confirmRef, tabIndex: -1, role: "alertdialog", "aria-modal": "true", "aria-label": confirmState.message, "data-seating-chart-dialog": "true", onClick: (e) => e.stopPropagation(), className: "allo-docsuite bg-white rounded-xl shadow-2xl p-5 max-w-sm w-full" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700 font-medium" }, confirmState.message), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 justify-end mt-4" }, /* @__PURE__ */ React.createElement("button", { type: "button", autoFocus: true, "data-safe-default": "true", onClick: () => setConfirmState(null), className: btn + " min-h-11 bg-slate-100 text-slate-700 hover:bg-slate-200" }, t && t("common.cancel") || tr("Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
           const fn = confirmState.onYes;
           setConfirmState(null);
           if (fn) fn();

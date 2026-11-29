@@ -381,6 +381,22 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
         const persistedAfterReset = JSON.parse(localStorage.getItem('alloflow_test_prep_study_checklists_v1') || '{}');
         expect(Object.keys(persistedAfterReset[spec.packId] || {}).length).toBe(0);
 
+        // Wave-29 Spaced Review safe two-step Reset review progress (Cancel preserves, Confirm resets)
+        await click(findButton('Study sessions'));
+        const spacedStageCheck = host.querySelector('[data-test-prep-spaced-stage]');
+        expect(spacedStageCheck).toBeTruthy();
+        await click(spacedStageCheck);
+        expect(spacedStageCheck.checked).toBe(true);
+        const spacedResetBtn = host.querySelector('[data-test-prep-spaced-reset="true"]');
+        expect(spacedResetBtn).toBeTruthy();
+        await click(spacedResetBtn);
+        await click(host.querySelector('[data-test-prep-spaced-cancel-reset="true"]'));
+        expect(host.querySelector('[data-test-prep-spaced-stage]').checked).toBe(true);
+        await click(host.querySelector('[data-test-prep-spaced-reset="true"]'));
+        await click(host.querySelector('[data-test-prep-spaced-confirm-reset="true"]'));
+        expect(host.querySelector('[data-test-prep-spaced-stage]').checked).toBe(false);
+        expect(host.querySelector('[data-test-prep-spaced-reset="true"]')).toBeFalsy();
+
         // 8c. Chapter Knowledge Checks "Needs review" filter + "Retry missed"
         await click(findButton('Chapters'));
         const openChapterBtn = Array.from(host.querySelectorAll('button')).find((b) => /Open chapter|Read chapter/i.test(b.textContent || ''));
@@ -507,11 +523,13 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     host = document.createElement('div');
     document.body.appendChild(host);
     root = ReactDOMClient.createRoot(host);
+    const practiceToasts = [];
 
     await act(async () => {
       root.render(React.createElement(Component, {
         isOpen: true,
         onClose: () => {},
+        addToast: (message) => { practiceToasts.push(String(message || '')); },
         internalQaMode: true,
         internalQaPackIds: [spec.packId],
       }));
@@ -521,6 +539,21 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await waitUntil(() => Boolean(host.querySelector('select[aria-label="Domain focus domain"]')), 'Domain focus dropdown');
     const domainOpt = host.querySelector(`select[aria-label="Domain focus domain"] option[value="${weakDomainId}"]`);
     expect(domainOpt && domainOpt.textContent).toMatch(/— \d+% \(\d+\/\d+\)/);
+    // Wave-26 one-click Weakest domain quick-start button on Practice Setup
+    const weakestDomainBtn = host.querySelector('[data-test-prep-weakest-domain-start="true"]');
+    expect(weakestDomainBtn).toBeTruthy();
+    expect(weakestDomainBtn.textContent).toContain('Practice weakest domain:');
+    expect(weakestDomainBtn.textContent).toContain('(0%)');
+    // Wave-28 Custom Quiz Builder: Select weak domains (<80%) + Wave-31 Clear domains
+    expect(host.querySelector('[data-test-prep-custom-clear-domains="true"]')).toBeFalsy();
+    const selectWeakDomainsBtn = host.querySelector('[data-test-prep-custom-select-weak-domains="true"]');
+    expect(selectWeakDomainsBtn).toBeTruthy();
+    await click(selectWeakDomainsBtn);
+    expect(host.textContent).toContain('across 1 selected domains.');
+    const clearCustomDomainsBtn = host.querySelector('[data-test-prep-custom-clear-domains="true"]');
+    expect(clearCustomDomainsBtn).toBeTruthy();
+    await click(clearCustomDomainsBtn);
+    expect(host.querySelector('[data-test-prep-custom-clear-domains="true"]')).toBeFalsy();
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-tab="progress"]')), 'Progress tab button');
     await click(host.querySelector('[data-test-prep-tab="progress"]'));
 
@@ -566,7 +599,25 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     const shortcutBar = host.querySelector('[data-test-prep-shortcut-bar="true"]');
     expect(shortcutBar).toBeTruthy();
     expect(shortcutBar.textContent).toContain('scratchpad');
+    expect(host.querySelector('[data-test-prep-shortcut-scratchpad="true"]')).toBeTruthy();
     expect(shortcutBar.textContent).toContain('reference aid');
+    expect(shortcutBar.textContent).toContain('R reference');
+    expect(shortcutBar.textContent).toContain('B save');
+    expect(host.querySelector('[data-test-prep-shortcut-bookmark="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-shortcut-read-explanation="true"]')).toBeTruthy();
+    expect(shortcutBar.textContent).toContain('clear strike-outs');
+    expect(shortcutBar.textContent).toContain('hands-free');
+
+    // Wave-30 Press 'r' -> toggles in-practice reference aid drawer open and closed
+    expect(host.querySelector('#test-prep-practice-reference-drawer')).toBeFalsy();
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('#test-prep-practice-reference-drawer')).toBeTruthy();
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('#test-prep-practice-reference-drawer')).toBeFalsy();
 
     // Press 's' -> opens scratchpad; verify keydown inside <textarea> does NOT trigger choice selection; press 's' on document -> closes it
     expect(host.querySelector('#test-prep-practice-scratchpad')).toBeFalsy();
@@ -604,7 +655,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     expect(host.querySelector('[data-test-prep-shortcut-bar="true"]')).toBeFalsy();
     expect(host.querySelector('[role="dialog"]')).toBeTruthy();
 
-    // Press Shift+A -> strikes out option A; Clear strike-outs restores all struck-out options in one click
+    // Press Shift+A -> strikes out option A; Clear strike-outs restores all struck-out options in one click; Wave-23 'x' clears strike-outs via keyboard
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'A', shiftKey: true, bubbles: true, cancelable: true }));
     });
@@ -612,6 +663,14 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     const clearStrikeoutsBtn = host.querySelector('[data-test-prep-clear-strikeouts="true"]');
     expect(clearStrikeoutsBtn).toBeTruthy();
     await click(clearStrikeoutsBtn);
+    expect(host.querySelector('button[aria-label="Strike out option A"]')).toBeTruthy();
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'A', shiftKey: true, bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('button[aria-label="Restore option A"]')).toBeTruthy();
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true, cancelable: true }));
+    });
     expect(host.querySelector('button[aria-label="Strike out option A"]')).toBeTruthy();
 
     // Press ']' -> raises speech speed to 110%; '[' -> returns to 100%
@@ -642,6 +701,36 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     });
     await waitUntil(() => Boolean(findButton('Next question')), 'Enter checked answer');
     expect(host.querySelector('[data-test-prep-session-tally="true"]')).toBeTruthy();
+    // Wave-32 Press 'b' after check -> toggles Save / Bookmark off and back on
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true, cancelable: true }));
+    });
+    expect(host.textContent).toContain('Save for review');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true, cancelable: true }));
+    });
+    expect(host.textContent).toContain('Remove from review');
+    // Wave-34 Press 'e' after check -> reads explanation aloud via SpeechSynthesis
+    {
+      const spokenExp = [];
+      const origSynth = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
+      const origUtt = globalThis.SpeechSynthesisUtterance;
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: { cancel: () => {}, speak: (u) => { spokenExp.push(String((u && u.text) || '')); if (u && u.onend) u.onend(); } },
+      });
+      globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; this.rate = 1; } };
+      try {
+        await act(async () => {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true, cancelable: true }));
+        });
+        expect(spokenExp.length).toBeGreaterThanOrEqual(1);
+      } finally {
+        if (origSynth) Object.defineProperty(window, 'speechSynthesis', origSynth);
+        else delete window.speechSynthesis;
+        globalThis.SpeechSynthesisUtterance = origUtt;
+      }
+    }
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
     });
@@ -663,33 +752,166 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(findButton('Finish practice'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-result-missed-review="true"]')), 'Completion missed-item review card');
     expect(host.querySelector('[data-test-prep-result-missed-review="true"]').textContent).toContain('Supported answer:');
+    // Wave-35 Practice Results Incorrect only filter + Export missed (.md)
+    const resultsIncorrectOnlyCb = host.querySelector('[data-test-prep-results-incorrect-only="true"]');
+    expect(resultsIncorrectOnlyCb).toBeTruthy();
+    expect(resultsIncorrectOnlyCb.checked).toBe(false);
+    expect(host.querySelectorAll('[data-test-prep-result-item]').length).toBe(2);
+    expect(host.querySelector('[data-test-prep-results-filter-status="true"]').textContent).toContain('Showing all 2 questions');
+    await click(resultsIncorrectOnlyCb);
+    expect(host.querySelector('[data-test-prep-results-incorrect-only="true"]').checked).toBe(true);
+    const filteredResultItems = Array.from(host.querySelectorAll('[data-test-prep-result-item]'));
+    expect(filteredResultItems.length).toBeGreaterThanOrEqual(1);
+    expect(filteredResultItems.every((li) => li.getAttribute('data-test-prep-result-correct') === 'false')).toBe(true);
+    expect(host.querySelector('[data-test-prep-results-filter-status="true"]').textContent).toMatch(/Showing \d+ missed of 2 questions/);
     // Wave-7 zero-AI Completion Read summary & Save missed for review buttons
     const resultReadBtn = host.querySelector('[data-test-prep-result-read="true"]');
     expect(resultReadBtn).toBeTruthy();
-    expect(host.querySelector('[data-test-prep-result-copy="true"]')).toBeTruthy();
-    const saveMissedBtn = host.querySelector('[data-test-prep-save-session-missed="true"]');
+    const resultsCopySummaryBtn = host.querySelector('[data-test-prep-results-copy-summary="true"]');
+    expect(resultsCopySummaryBtn).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-result-copy="true"]')).toBe(resultsCopySummaryBtn);
+    {
+      const copiedSummaries = [];
+      const origResClip = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (txt) => { copiedSummaries.push(txt); } },
+      });
+      try {
+        await click(resultsCopySummaryBtn);
+        await waitUntil(() => copiedSummaries.length === 1, 'Wave-39 Practice Results Copy summary');
+        expect(copiedSummaries[0]).toContain('# ');
+        expect(copiedSummaries[0]).toContain('**Score:**');
+        expect(copiedSummaries[0]).toContain('**Missed:**');
+        expect(copiedSummaries[0]).toContain('## Domain Breakdown');
+        await waitUntil(() => practiceToasts.includes('Session summary copied.'), 'Wave-39 Session summary copied toast');
+      } finally {
+        if (origResClip) Object.defineProperty(navigator, 'clipboard', origResClip);
+        else delete navigator.clipboard;
+      }
+    }
+    const saveMissedBtn = host.querySelector('[data-test-prep-results-save-missed="true"]');
     expect(saveMissedBtn).toBeTruthy();
+    expect(saveMissedBtn.getAttribute('data-test-prep-save-session-missed')).toBe('true');
     if (!saveMissedBtn.disabled) {
       await click(saveMissedBtn);
       expect(host.querySelector('[data-test-prep-save-session-missed="true"]').textContent).toContain('Missed saved for review');
+      expect(practiceToasts.some((m) => /Saved \d+ missed questions? for review\./.test(m))).toBe(true);
     }
-    expect(host.querySelector('[data-test-prep-export-session-missed="true"]')).toBeTruthy();
-    const retryMissedBtn = host.querySelector('[data-test-prep-retry-session-missed="true"]');
+    const exportMissedResultsBtn = host.querySelector('[data-test-prep-results-export-missed-md="true"]');
+    expect(exportMissedResultsBtn).toBeTruthy();
+    expect(exportMissedResultsBtn.getAttribute('data-test-prep-export-session-missed')).toBe('true');
+    {
+      const capturedMissedMd = [];
+      const origCreate = URL.createObjectURL;
+      const origRevoke = URL.revokeObjectURL;
+      URL.createObjectURL = (blob) => { capturedMissedMd.push(blob); return 'blob:wave35-missed'; };
+      URL.revokeObjectURL = () => {};
+      try {
+        await click(exportMissedResultsBtn);
+        expect(capturedMissedMd.length).toBe(1);
+        expect(practiceToasts).toContain('Missed questions exported.');
+      } finally {
+        URL.createObjectURL = origCreate;
+        URL.revokeObjectURL = origRevoke;
+      }
+    }
+    const retryMissedBtn = host.querySelector('[data-test-prep-results-retry-missed="true"]');
     expect(retryMissedBtn).toBeTruthy();
+    expect(retryMissedBtn.getAttribute('data-test-prep-retry-session-missed')).toBe('true');
     await click(retryMissedBtn);
     await waitUntil(() => host.textContent.includes('Missed-item retry'), 'Launched missed-item retry from completion screen');
+    expect(practiceToasts.some((m) => /Starting retry session with \d+ missed questions?\./.test(m))).toBe(true);
     expect(host.textContent).toContain('Question 1 of');
+    // Wave-39 Practice Session UDL Text Size Toggle (shared testPrepReadingScale)
+    const practiceTextSizeBtn = host.querySelector('[data-test-prep-practice-text-size="true"]');
+    expect(practiceTextSizeBtn).toBeTruthy();
+    expect(practiceTextSizeBtn.textContent).toContain('Text: Normal');
+    await click(practiceTextSizeBtn);
+    expect(host.querySelector('[data-test-prep-practice-text-size="true"]').textContent).toContain('Text: Large');
+    expect(host.querySelector('section[data-test-prep-reading-scale="large"]')).toBeTruthy();
+    expect(practiceToasts).toContain('Reading text size set to Large.');
+    await click(host.querySelector('[data-test-prep-practice-text-size="true"]'));
+    expect(host.querySelector('[data-test-prep-practice-text-size="true"]').textContent).toContain('Text: Extra Large');
+    expect(host.querySelector('section[data-test-prep-reading-scale="xlarge"]')).toBeTruthy();
+    expect(practiceToasts).toContain('Reading text size set to Extra Large.');
+    await click(host.querySelector('[data-test-prep-practice-text-size="true"]'));
+    expect(host.querySelector('[data-test-prep-practice-text-size="true"]').textContent).toContain('Text: Normal');
+    expect(practiceToasts).toContain('Reading text size set to Normal.');
+    // Wave-40 Practice Shortcut T -> Cycle UDL Text Size + Shortcuts (?) legend entry
+    await click(host.querySelector('[data-test-prep-shortcuts-toggle="true"]'));
+    expect(host.querySelector('[data-test-prep-shortcut-text-size="true"]')).toBeTruthy();
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-test-prep-practice-text-size="true"]').textContent).toContain('Text: Large');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-test-prep-practice-text-size="true"]').textContent).toContain('Text: Extra Large');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-test-prep-practice-text-size="true"]').textContent).toContain('Text: Normal');
 
-    // Return to Practice Setup to verify Wave-11 Saved-question queue drawer & Custom Quiz presets + Wave-14 Quick 10-Q warm-up
+    // Return to Practice Setup to verify Wave-11 Saved-question queue drawer & Custom Quiz presets + Wave-14 Quick 10-Q warm-up + Wave-22 Practice Setup bank filter
     await click(findButton('Practice options'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-custom-quiz-preset="10"]')), 'Custom quiz 10 Qs preset');
+    const bankFilterInput = host.querySelector('[data-test-prep-bank-filter="true"]');
+    expect(bankFilterInput).toBeTruthy();
+    const totalBanksCount = host.querySelectorAll('[data-test-prep-practice-bank]').length;
+    // Wave-40 Practice Setup UDL Estimated Time Badges
+    const estTimeBadges = Array.from(host.querySelectorAll('[data-test-prep-practice-est-time="true"]'));
+    expect(estTimeBadges.length).toBeGreaterThanOrEqual(totalBanksCount + 2);
+    expect(estTimeBadges.every((el) => /^~\d+ min$/.test(el.textContent.trim()))).toBe(true);
+    expect(totalBanksCount).toBeGreaterThan(6);
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(bankFilterInput, 'Bank 2');
+      bankFilterInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const filteredBanksCount = host.querySelectorAll('[data-test-prep-practice-bank]').length;
+    expect(filteredBanksCount).toBeGreaterThanOrEqual(1);
+    expect(filteredBanksCount).toBeLessThan(totalBanksCount);
+    const clearBankFilterBtn = host.querySelector('[data-test-prep-bank-search-clear="true"]');
+    expect(clearBankFilterBtn).toBeTruthy();
+    expect(clearBankFilterBtn.getAttribute('data-test-prep-bank-filter-clear')).toBe('true');
+    await click(clearBankFilterBtn);
+    expect(host.querySelector('[data-test-prep-bank-search-clear="true"]')).toBeFalsy();
+    expect(host.querySelectorAll('[data-test-prep-practice-bank]').length).toBe(totalBanksCount);
+    // Wave-34 Practice Setup Unseen only bank filter checkbox
+    const unseenBankCb = host.querySelector('[data-test-prep-bank-unseen-only="true"]');
+    expect(unseenBankCb).toBeTruthy();
+    expect(unseenBankCb.checked).toBe(false);
+    await click(unseenBankCb);
+    expect(host.querySelector('[data-test-prep-bank-unseen-only="true"]').checked).toBe(true);
+    expect(host.querySelectorAll('[data-test-prep-practice-bank]').length).toBeLessThanOrEqual(totalBanksCount);
+    const clearUnseenBtn = host.querySelector('[data-test-prep-bank-search-clear="true"]');
+    expect(clearUnseenBtn).toBeTruthy();
+    await click(clearUnseenBtn);
+    expect(host.querySelector('[data-test-prep-bank-unseen-only="true"]').checked).toBe(false);
+    expect(host.querySelectorAll('[data-test-prep-practice-bank]').length).toBe(totalBanksCount);
     expect(host.querySelector('[data-test-prep-quick-warmup="true"]')).toBeTruthy();
     await click(host.querySelector('[data-test-prep-custom-quiz-preset="10"]'));
     expect(host.querySelector('input[aria-label="Custom quiz question count"]').value).toBe('10');
     expect(host.querySelector('[data-test-prep-saved-queue-drawer="true"]')).toBeTruthy();
-    await click(host.querySelector('[data-test-prep-clear-saved-queue="true"]'));
-    await click(host.querySelector('[data-test-prep-confirm-clear-saved="true"]'));
+    expect(host.querySelector('[data-test-prep-export-saved-queue="true"]')).toBeTruthy();
+    // Wave-31 Saved Questions two-step Clear saved (Cancel preserves; Confirm clears active pack only)
+    const clearSavedAllBtn = host.querySelector('[data-test-prep-saved-clear-all="true"]');
+    expect(clearSavedAllBtn).toBeTruthy();
+    await click(clearSavedAllBtn);
+    expect(host.querySelector('[data-test-prep-saved-confirm-clear="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-saved-cancel-clear="true"]'));
+    expect(host.querySelector('[data-test-prep-saved-queue-drawer="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-saved-clear-all="true"]'));
+    await click(host.querySelector('[data-test-prep-saved-confirm-clear="true"]'));
     expect(host.querySelector('[data-test-prep-saved-queue-drawer="true"]')).toBeFalsy();
+    expect(host.querySelector('[data-test-prep-export-saved-queue="true"]')).toBeFalsy();
+    // Wave-35 Practice Setup one-click Start next unseen bank
+    const startNextUnseenBtn = host.querySelector('[data-test-prep-start-next-unseen-bank="true"]');
+    expect(startNextUnseenBtn).toBeTruthy();
+    await click(startNextUnseenBtn);
+    await waitUntil(() => host.textContent.includes('Question 1 of'), 'Launched first unseen practice bank via one-click button');
 
     // Return to Progress -> Accuracy by domain -> one-click Practice launches Domain focus set
     await click(host.querySelector('[data-test-prep-tab="progress"]'));
@@ -707,11 +929,49 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await waitUntil(() => host.textContent.includes('Domain focus:'), 'Launched Domain focus from Accuracy by domain table');
   }, 60_000);
 
+  it('toggles Hide timer / Show timer without pausing during timed simulation (Wave 37)', async () => {
+    const spec = REPRESENTATIVE_PACKS[2];
+    mountRealPack(spec);
+    const simToasts = [];
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = ReactDOMClient.createRoot(host);
+    await act(async () => {
+      root.render(React.createElement(Component, {
+        isOpen: true,
+        onClose: () => {},
+        addToast: (message) => { simToasts.push(String(message || '')); },
+        internalQaMode: true,
+        internalQaPackIds: [spec.packId],
+      }));
+    });
+    await waitUntil(() => Boolean(host.querySelector(`[data-test-prep-pack-id="${spec.packId}"]`)), 'Audiology pack card');
+    await click(host.querySelector(`[data-test-prep-pack-id="${spec.packId}"] button`));
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-tab="practice"]')), 'Practice tab');
+    await click(host.querySelector('[data-test-prep-tab="practice"]'));
+    await waitUntil(() => Boolean(findButton('Start timed simulation')), 'Practice Setup timed simulation button');
+    await click(findButton('Start timed simulation'));
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-practice-toggle-timer="true"]')), 'Timed simulation hide/show timer toggle');
+    expect(host.querySelector('[role="timer"]')).toBeTruthy();
+    const timerToggleBtn = host.querySelector('[data-test-prep-practice-toggle-timer="true"]');
+    expect(timerToggleBtn.getAttribute('aria-pressed')).toBe('false');
+    await click(timerToggleBtn);
+    expect(host.querySelector('[role="timer"]')).toBeFalsy();
+    expect(host.querySelector('[data-test-prep-practice-timer-hidden="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-practice-toggle-timer="true"]').getAttribute('aria-pressed')).toBe('true');
+    expect(simToasts).toContain('Timer hidden.');
+    await click(host.querySelector('[data-test-prep-practice-toggle-timer="true"]'));
+    expect(host.querySelector('[role="timer"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-practice-timer-hidden="true"]')).toBeFalsy();
+    expect(simToasts).toContain('Timer visible.');
+  }, 60_000);
+
   it('reads flashcards aloud via Read card button and R keyboard shortcut before and after reveal', async () => {
     const spec = REPRESENTATIVE_PACKS[0];
     const { libData } = mountRealPack(spec);
     const spoken = [];
     const spokenRates = [];
+    const toasts = [];
     const callTTS = async (text, _voice, rate) => {
       spoken.push(text);
       spokenRates.push(rate);
@@ -724,6 +984,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       root.render(React.createElement(Component, {
         isOpen: true,
         onClose: () => {},
+        addToast: (message) => { toasts.push(String(message || '')); },
         callTTS,
         internalQaMode: true,
         internalQaPackIds: [spec.packId],
@@ -733,6 +994,56 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(host.querySelector(`[data-test-prep-pack-id="${spec.packId}"] button`));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-tab="library"]')), 'Learning library tab');
     await click(host.querySelector('[data-test-prep-tab="library"]'));
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-diagrams-export-md="true"]')), 'Wave-35 Export diagrams (.md) button');
+    {
+      const capturedDiag = [];
+      const origCreate = URL.createObjectURL;
+      const origRevoke = URL.revokeObjectURL;
+      URL.createObjectURL = (blob) => { capturedDiag.push(blob); return 'blob:wave35-diagrams'; };
+      URL.revokeObjectURL = () => {};
+      try {
+        await click(host.querySelector('[data-test-prep-diagrams-export-md="true"]'));
+        expect(capturedDiag.length).toBe(1);
+        expect(toasts).toContain('Diagrams exported.');
+      } finally {
+        URL.createObjectURL = origCreate;
+        URL.revokeObjectURL = origRevoke;
+      }
+    }
+    // Wave-38 Diagrams browse tab: Filter diagrams + Clear filter + live count
+    const diagramsModeBtn = Array.from(host.querySelectorAll('button[aria-pressed]')).find((b) => b.textContent.trim() === 'Diagrams');
+    expect(diagramsModeBtn).toBeTruthy();
+    await click(diagramsModeBtn);
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-diagrams-search="true"]')), 'Wave-38 Filter diagrams input');
+    const diagSearchInput = host.querySelector('[data-test-prep-diagrams-search="true"]');
+    expect(host.querySelector('[data-test-prep-diagrams-clear-filter="true"]')).toBeFalsy();
+    const totalDiagCards = host.querySelectorAll('[data-test-prep-diagram-card]').length;
+    expect(totalDiagCards).toBeGreaterThan(1);
+    expect(host.textContent).toContain(`Showing ${totalDiagCards} of ${totalDiagCards} diagrams`);
+    const firstDiagTitle = (host.querySelector('[data-test-prep-diagram-card] h5')?.textContent || '').trim().split(/\s+/).slice(0, 2).join(' ');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(diagSearchInput, firstDiagTitle || 'diagram');
+      diagSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const filteredDiagCards = host.querySelectorAll('[data-test-prep-diagram-card]').length;
+    expect(filteredDiagCards).toBeGreaterThanOrEqual(1);
+    expect(filteredDiagCards).toBeLessThanOrEqual(totalDiagCards);
+    expect(host.textContent).toContain(`Showing ${filteredDiagCards} of ${totalDiagCards} diagrams`);
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(diagSearchInput, 'zzqx-no-diagram-matches');
+      diagSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.querySelectorAll('[data-test-prep-diagram-card]').length).toBe(0);
+    expect(host.textContent).toContain(`Showing 0 of ${totalDiagCards} diagrams`);
+    expect(host.querySelector('[data-test-prep-diagrams-show-all="true"]')).toBeTruthy();
+    const diagClearBtn = host.querySelector('[data-test-prep-diagrams-clear-filter="true"]');
+    expect(diagClearBtn).toBeTruthy();
+    await click(diagClearBtn);
+    expect(host.querySelector('[data-test-prep-diagrams-clear-filter="true"]')).toBeFalsy();
+    expect(host.querySelectorAll('[data-test-prep-diagram-card]').length).toBe(totalDiagCards);
+    expect(toasts).toContain('Diagrams filter cleared.');
     await waitUntil(() => Boolean(findButton('Flashcards')), 'Flashcards mode button');
     await click(findButton('Flashcards'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-flashcard-read="true"]')), 'Read card button');
@@ -748,7 +1059,12 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     expect(host.textContent).toContain('· shuffled');
     await click(host.querySelector('[data-test-prep-flashcard-shuffle="true"]'));
     expect(host.querySelector('[data-test-prep-flashcard-shuffle="true"]').getAttribute('aria-pressed')).toBe('false');
-    // Wave-10 Flashcard keyboard shortcuts: 's' toggles shuffle, ']'/'[' adjust speed
+    // Wave-10/29 Flashcard keyboard shortcuts: 's' toggles shuffle (Shift+S ignored), ']'/'[' adjust speed
+    expect(host.querySelector('[data-test-prep-flashcard-shortcuts-hint="true"]').textContent).toContain('shuffle');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'S', shiftKey: true, bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-test-prep-flashcard-shuffle="true"]').getAttribute('aria-pressed')).toBe('false');
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true, cancelable: true }));
     });
@@ -768,9 +1084,27 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(readBtn);
     await waitUntil(() => spoken.length >= 1, 'Read card TTS call');
     expect(spoken[0]).toMatch(/^Flashcard prompt\./);
-    // Wave-16/19 Flashcard Add note, Export deck (.md), & Clear filters controls
+    // Wave-16/19/25 Flashcard Add note, Copy card, Export deck (.md), & Clear filters controls
     expect(host.querySelector('[data-test-prep-flashcard-note="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-flashcard-copy="true"]')).toBeTruthy();
     expect(host.querySelector('[data-test-prep-flashcards-export="true"]')).toBeTruthy();
+    {
+      const copiedFc = [];
+      const origFcClip = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (txt) => { copiedFc.push(txt); } },
+      });
+      try {
+        await click(host.querySelector('[data-test-prep-flashcard-copy="true"]'));
+        await waitUntil(() => copiedFc.length === 1, 'Flashcard pre-reveal copy');
+        expect(copiedFc[0].length).toBeGreaterThan(5);
+        expect(copiedFc[0]).not.toContain('\nAnswer: ');
+      } finally {
+        if (origFcClip) Object.defineProperty(navigator, 'clipboard', origFcClip);
+        else delete navigator.clipboard;
+      }
+    }
     expect(host.querySelector('[data-test-prep-flashcard-shortcuts-hint="true"]').textContent).toContain('N note');
     const needsRevCb = host.querySelector('[data-test-prep-flashcard-needs-review="true"]');
     expect(needsRevCb).toBeTruthy();
@@ -789,28 +1123,199 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     });
     await waitUntil(() => spoken.length >= 2, 'Read answer TTS call');
     expect(spoken[1]).toMatch(/^Flashcard answer\./);
+    {
+      const copiedFcRev = [];
+      const origFcRevClip = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (txt) => { copiedFcRev.push(txt); } },
+      });
+      try {
+        await click(host.querySelector('[data-test-prep-flashcard-copy="true"]'));
+        await waitUntil(() => copiedFcRev.length === 1, 'Flashcard post-reveal copy');
+        expect(copiedFcRev[0]).toContain('\nAnswer: ');
+      } finally {
+        if (origFcRevClip) Object.defineProperty(navigator, 'clipboard', origFcRevClip);
+        else delete navigator.clipboard;
+      }
+    }
 
-    // Memory aids Read aid & Wave-16 Add note buttons
+    // Wave-28 Flashcards safe two-step Reset schedule after rating a card + Wave-33 mastery ratings in .md export
+    expect(host.querySelector('[data-test-prep-flashcards-reset-schedule="true"]')).toBeFalsy();
+    await click(findButton('Know it'));
+    expect(host.textContent).toContain('1 marked Know');
+    {
+      const capturedBlobs = [];
+      const origCreate = URL.createObjectURL;
+      const origRevoke = URL.revokeObjectURL;
+      URL.createObjectURL = (blob) => { capturedBlobs.push(blob); return 'blob:wave33-fc'; };
+      URL.revokeObjectURL = () => {};
+      try {
+        await click(host.querySelector('[data-test-prep-flashcards-export="true"]'));
+        expect(capturedBlobs.length).toBe(1);
+        const fcMd = await capturedBlobs[0].text();
+        expect(fcMd).toContain('_Mastery: Know it_');
+      } finally {
+        URL.createObjectURL = origCreate;
+        URL.revokeObjectURL = origRevoke;
+      }
+    }
+    // Wave-37 Flashcards Filter by mastery + Show all cards empty-state recovery
+    const masteryFilterSelect = host.querySelector('[data-test-prep-flashcards-mastery-filter="true"]');
+    expect(masteryFilterSelect).toBeTruthy();
+    expect(masteryFilterSelect.value).toBe('all');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      setter.call(masteryFilterSelect, 'know');
+      masteryFilterSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(host.textContent).toContain('1 of 1 matching cards');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      setter.call(masteryFilterSelect, 'again');
+      masteryFilterSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const showAllCardsBtn = host.querySelector('[data-test-prep-flashcards-show-all="true"]');
+    expect(showAllCardsBtn).toBeTruthy();
+    await click(showAllCardsBtn);
+    expect(host.querySelector('[data-test-prep-flashcards-mastery-filter="true"]').value).toBe('all');
+    expect(host.querySelector('[data-test-prep-flashcards-show-all="true"]')).toBeFalsy();
+
+    const resetFcScheduleBtn = host.querySelector('[data-test-prep-flashcards-reset-schedule="true"]');
+    expect(resetFcScheduleBtn).toBeTruthy();
+    await click(resetFcScheduleBtn);
+    const confirmResetFcBtn = host.querySelector('[data-test-prep-flashcards-confirm-reset="true"]');
+    expect(confirmResetFcBtn).toBeTruthy();
+    await click(confirmResetFcBtn);
+    expect(host.textContent).toContain('0 marked Know');
+    expect(host.querySelector('[data-test-prep-flashcards-reset-schedule="true"]')).toBeFalsy();
+
+    // Memory aids Read aid, Add note, Wave-20 Export memory aids (.md), & Wave-24 Copy aid buttons
     await click(findButton('Memory aids'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-memory-aid-read]')), 'Memory aid read button');
     expect(host.querySelector('[data-test-prep-memory-aid-note]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-memory-aid-copy]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-memory-aids-export="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-memory-aids-export-md="true"]')).toBeTruthy();
+    // Wave-37 Memory aids Filter search + Clear filter
+    const maSearchInput = host.querySelector('[data-test-prep-memory-aids-search="true"]');
+    expect(maSearchInput).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-memory-aids-clear-filter="true"]')).toBeFalsy();
+    const totalMaCards = host.querySelectorAll('[data-test-prep-memory-aid-read]').length;
+    expect(totalMaCards).toBeGreaterThan(1);
+    const firstMaTitle = (host.querySelector('[data-test-prep-memory-aid-read]')?.closest('article')?.querySelector('h5')?.textContent || '').trim().split(/\s+/).slice(0, 2).join(' ');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(maSearchInput, firstMaTitle || 'memory');
+      maSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const filteredMaCards = host.querySelectorAll('[data-test-prep-memory-aid-read]').length;
+    expect(filteredMaCards).toBeGreaterThanOrEqual(1);
+    expect(filteredMaCards).toBeLessThanOrEqual(totalMaCards);
+    expect(host.textContent).toContain(`Showing ${filteredMaCards} of ${totalMaCards} source-reviewed memory aids`);
+    const maClearBtn = host.querySelector('[data-test-prep-memory-aids-clear-filter="true"]');
+    expect(maClearBtn).toBeTruthy();
+    await click(maClearBtn);
+    expect(host.querySelector('[data-test-prep-memory-aids-clear-filter="true"]')).toBeFalsy();
+    expect(host.querySelectorAll('[data-test-prep-memory-aid-read]').length).toBe(totalMaCards);
+    expect(toasts).toContain('Memory aids filter cleared.');
     await click(host.querySelector('[data-test-prep-memory-aid-read]'));
     await waitUntil(() => spoken.length >= 3, 'Memory aid TTS call');
     expect(spoken[2]).toMatch(/^Memory aid\./);
 
-    // Quick reference Read reference aloud & Wave-17 Export sheet (.md) buttons
+    // Quick reference Read reference aloud, Wave-17 Export sheet (.md), Wave-23 Add note, Wave-24 Copy card, & Wave-36 Filter quick ref
     await click(findButton('Quick reference'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-quickref-read]')), 'Quick reference read button');
+    const qrSearchInput = host.querySelector('[data-test-prep-quickref-search="true"]');
+    expect(qrSearchInput).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-quickref-clear-filter="true"]')).toBeFalsy();
+    const totalQrCards = host.querySelectorAll('[data-test-prep-quick-ref]').length;
+    expect(totalQrCards).toBeGreaterThan(3);
+    const firstQrTitle = (host.querySelector('[data-test-prep-quick-ref] h5')?.textContent || '').trim().split(/\s+/).slice(0, 2).join(' ');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(qrSearchInput, firstQrTitle || 'ethics');
+      qrSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const filteredQrCards = host.querySelectorAll('[data-test-prep-quick-ref]').length;
+    expect(filteredQrCards).toBeGreaterThanOrEqual(1);
+    expect(filteredQrCards).toBeLessThanOrEqual(totalQrCards);
+    expect(host.textContent).toContain(`Showing ${filteredQrCards} of ${totalQrCards} quick reference cards`);
+    const qrClearBtn = host.querySelector('[data-test-prep-quickref-clear-filter="true"]');
+    expect(qrClearBtn).toBeTruthy();
+    await click(qrClearBtn);
+    expect(host.querySelector('[data-test-prep-quickref-clear-filter="true"]')).toBeFalsy();
+    expect(host.querySelectorAll('[data-test-prep-quick-ref]').length).toBe(totalQrCards);
+    expect(toasts).toContain('Quick reference filter cleared.');
     expect(host.querySelector('[data-test-prep-quickref-export="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-quickref-copy]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-quickref-note]')).toBeTruthy();
     await click(host.querySelector('[data-test-prep-quickref-read]'));
     await waitUntil(() => spoken.length >= 4, 'Quick reference TTS call');
     expect(spoken[3].length).toBeGreaterThan(20);
 
-    // Misconception playbooks Read playbook, Export playbooks (.md), & Add note buttons
+    // Misconception playbooks Read playbook, Wave-25 Copy playbook, Export playbooks (.md), & Add note buttons
     await click(findButton('Misconception playbooks'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-playbook-read]')), 'Playbook read button');
+    // Wave-37 Playbooks Filter search + Clear filter
+    const pbSearchInput = host.querySelector('[data-test-prep-playbooks-search="true"]');
+    expect(pbSearchInput).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-playbooks-clear-filter="true"]')).toBeFalsy();
+    const totalPbCards = host.querySelectorAll('[data-test-prep-playbook]').length;
+    expect(totalPbCards).toBeGreaterThan(1);
+    const firstPbTitle = (host.querySelector('[data-test-prep-playbook] h5')?.textContent || '').trim().split(/\s+/).slice(0, 2).join(' ');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(pbSearchInput, firstPbTitle || 'error');
+      pbSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const filteredPbCards = host.querySelectorAll('[data-test-prep-playbook]').length;
+    expect(filteredPbCards).toBeGreaterThanOrEqual(1);
+    expect(filteredPbCards).toBeLessThanOrEqual(totalPbCards);
+    expect(host.textContent).toContain(`Showing ${filteredPbCards} of ${totalPbCards} playbooks`);
+    const pbClearBtn = host.querySelector('[data-test-prep-playbooks-clear-filter="true"]');
+    expect(pbClearBtn).toBeTruthy();
+    await click(pbClearBtn);
+    expect(host.querySelector('[data-test-prep-playbooks-clear-filter="true"]')).toBeFalsy();
+    expect(host.querySelectorAll('[data-test-prep-playbook]').length).toBe(totalPbCards);
+    expect(toasts).toContain('Playbooks filter cleared.');
     expect(host.querySelector('[data-test-prep-playbooks-export="true"]')).toBeTruthy();
+    // Wave-34 Playbooks Export playbooks (.md)
+    const pbExportBtn = host.querySelector('[data-test-prep-playbooks-export-md="true"]');
+    expect(pbExportBtn).toBeTruthy();
+    {
+      const capturedPb = [];
+      const origCreate = URL.createObjectURL;
+      const origRevoke = URL.revokeObjectURL;
+      URL.createObjectURL = (blob) => { capturedPb.push(blob); return 'blob:wave34-pb'; };
+      URL.revokeObjectURL = () => {};
+      try {
+        await click(pbExportBtn);
+        expect(capturedPb.length).toBe(1);
+        expect(toasts).toContain('Playbooks exported.');
+      } finally {
+        URL.createObjectURL = origCreate;
+        URL.revokeObjectURL = origRevoke;
+      }
+    }
+    expect(host.querySelector('[data-test-prep-playbook-copy]')).toBeTruthy();
     expect(host.querySelector('[data-test-prep-playbook-note]')).toBeTruthy();
+    {
+      const copiedPb = [];
+      const origPbClip = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (txt) => { copiedPb.push(txt); } },
+      });
+      try {
+        await click(host.querySelector('[data-test-prep-playbook-copy]'));
+        await waitUntil(() => copiedPb.length === 1, 'Playbook Copy playbook');
+        expect(copiedPb[0]).toContain('# ');
+      } finally {
+        if (origPbClip) Object.defineProperty(navigator, 'clipboard', origPbClip);
+        else delete navigator.clipboard;
+      }
+    }
     await click(host.querySelector('[data-test-prep-playbook-read]'));
     await waitUntil(() => spoken.length >= 5, 'Playbook TTS call');
     expect(spoken[4]).toMatch(/^Misconception playbook\./);
@@ -818,20 +1323,63 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     // Written-response workshops Read prompt button + Wave-13 auto-persisted draft & export/clear controls
     await click(findButton(libData.workshopLabel || 'Written-response workshops'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-workshop-read]')), 'Workshop read button');
+    // Wave-38 Workshops Filter workshops + Clear filter + live count
+    const wsSearchInput = host.querySelector('[data-test-prep-workshops-search="true"]');
+    expect(wsSearchInput).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-workshops-clear-filter="true"]')).toBeFalsy();
+    const totalWsCards = host.querySelectorAll('[data-test-prep-workshop-read]').length;
+    expect(totalWsCards).toBeGreaterThan(1);
+    const firstWsTitle = (host.querySelector('[data-test-prep-workshop-read]')?.closest('article')?.querySelector('h5')?.textContent || '').trim().split(/\s+/).slice(0, 2).join(' ');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(wsSearchInput, firstWsTitle || 'response');
+      wsSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const filteredWsCards = host.querySelectorAll('[data-test-prep-workshop-read]').length;
+    expect(filteredWsCards).toBeGreaterThanOrEqual(1);
+    expect(filteredWsCards).toBeLessThanOrEqual(totalWsCards);
+    expect(host.querySelector('[data-test-prep-workshops-filter-status="true"]').textContent).toContain(`Showing ${filteredWsCards} of ${totalWsCards}`);
+    const wsClearBtn = host.querySelector('[data-test-prep-workshops-clear-filter="true"]');
+    expect(wsClearBtn).toBeTruthy();
+    await click(wsClearBtn);
+    expect(host.querySelector('[data-test-prep-workshops-clear-filter="true"]')).toBeFalsy();
+    expect(host.querySelectorAll('[data-test-prep-workshop-read]').length).toBe(totalWsCards);
+    expect(toasts).toContain('Workshops filter cleared.');
     await click(host.querySelector('[data-test-prep-workshop-read]'));
     await waitUntil(() => spoken.length >= 6, 'Workshop TTS call');
     expect(spoken[5]).toMatch(/^Written-response workshop\./);
     const wsTextarea = host.querySelector('textarea[id^="workshop-draft-"]');
     expect(wsTextarea).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-workshop-copy-draft]').disabled).toBe(true);
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
       setter.call(wsTextarea, 'Persisted draft outline for clinical review.');
       wsTextarea.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(localStorage.getItem('alloflow_test_prep_workshop_drafts_v1')).toContain('Persisted draft outline');
+    expect(host.querySelector('[data-test-prep-workshop-copy-draft]').disabled).toBe(false);
     expect(host.querySelector('[data-test-prep-workshop-export-draft]').disabled).toBe(false);
+    // Wave-30 Workshops two-step Clear all drafts + Wave-32 Export drafts (.md)
+    expect(host.querySelector('[data-test-prep-workshops-export-md="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-workshops-clear-all="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-workshops-clear-all="true"]'));
+    expect(host.querySelector('[data-test-prep-workshops-confirm-clear="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-workshops-cancel-clear="true"]'));
+    expect(wsTextarea.value).toBe('Persisted draft outline for clinical review.');
     await click(host.querySelector('[data-test-prep-workshop-clear-draft]'));
     expect(wsTextarea.value).toBe('');
+    expect(host.querySelector('[data-test-prep-workshop-copy-draft]').disabled).toBe(true);
+    expect(host.querySelector('[data-test-prep-workshops-clear-all="true"]')).toBeFalsy();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+      setter.call(wsTextarea, 'Second draft for Wave-30 bulk clear.');
+      wsTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.querySelector('[data-test-prep-workshops-clear-all="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-workshops-clear-all="true"]'));
+    await click(host.querySelector('[data-test-prep-workshops-confirm-clear="true"]'));
+    expect(wsTextarea.value).toBe('');
+    expect(host.querySelector('[data-test-prep-workshops-clear-all="true"]')).toBeFalsy();
 
     // Glossary A-Z quick-jump letter strip & Add note button
     const glossaryBtn = findButton('Glossary');
@@ -844,8 +1392,54 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
         expect(letterBtns[0].getAttribute('aria-pressed')).toBe('true');
         await click(host.querySelector('[data-test-prep-glossary-letter="all"]'));
       }
+      expect(host.querySelector('[data-test-prep-glossary-copy]')).toBeTruthy();
       expect(host.querySelector('[data-test-prep-glossary-note]')).toBeTruthy();
       expect(host.querySelector('[data-test-prep-glossary-export="true"]')).toBeTruthy();
+      {
+        const origCreate = URL.createObjectURL;
+        const origRevoke = URL.revokeObjectURL;
+        URL.createObjectURL = () => 'blob:wave33-glossary';
+        URL.revokeObjectURL = () => {};
+        try {
+          await click(host.querySelector('[data-test-prep-glossary-export="true"]'));
+          expect(toasts).toContain('Glossary exported.');
+        } finally {
+          URL.createObjectURL = origCreate;
+          URL.revokeObjectURL = origRevoke;
+        }
+      }
+      // Wave-29 Glossary filter result count & Clear filter button
+      const glossSearchInput = host.querySelector('input[type="search"][aria-controls="native-glossary-results"]');
+      expect(glossSearchInput).toBeTruthy();
+      expect(host.querySelector('[data-test-prep-glossary-clear-filter="true"]')).toBeFalsy();
+      await act(async () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(glossSearchInput, 'a');
+        glossSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      const glossFilterCount = host.querySelector('[data-test-prep-glossary-filter-count="true"]');
+      expect(glossFilterCount && glossFilterCount.textContent).toMatch(/Showing [\d,]+ of [\d,]+ terms/);
+      const glossClearFilterBtn = host.querySelector('[data-test-prep-glossary-clear-filter="true"]');
+      expect(glossClearFilterBtn).toBeTruthy();
+      await click(glossClearFilterBtn);
+      expect(glossSearchInput.value).toBe('');
+      expect(host.querySelector('[data-test-prep-glossary-clear-filter="true"]')).toBeFalsy();
+      {
+        const copiedGloss = [];
+        const origGlossClip = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (txt) => { copiedGloss.push(txt); } },
+        });
+        try {
+          await click(host.querySelector('[data-test-prep-glossary-copy]'));
+          await waitUntil(() => copiedGloss.length === 1, 'Glossary Copy term');
+          expect(copiedGloss[0]).toContain(': ');
+        } finally {
+          if (origGlossClip) Object.defineProperty(navigator, 'clipboard', origGlossClip);
+          else delete navigator.clipboard;
+        }
+      }
     }
 
     // Practice toolbar Explanations mode cycles full -> core -> off -> full and persists
@@ -865,11 +1459,36 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     expect(expBtn().getAttribute('data-test-prep-explanations-mode')).toBe('full');
     expect(localStorage.getItem('alloflow_test_prep_hands_free_explanations_v1')).toBe('on');
 
-    // Post-check Read explanation button & E keyboard shortcut (zero-AI)
+    // Post-check Read explanation & Wave-22 Copy explanation button + E keyboard shortcut (zero-AI)
     const firstRadio = host.querySelector('input[type="radio"]');
     await click(firstRadio);
     await click(findButton('Check answer'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-read-explanation="true"]')), 'Post-check Read explanation button');
+    const copyItemBtn = host.querySelector('[data-test-prep-copy-item="true"]');
+    expect(copyItemBtn).toBeTruthy();
+    const copiedTexts = [];
+    const origClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (txt) => { copiedTexts.push(txt); } },
+    });
+    try {
+      await click(copyItemBtn);
+      await waitUntil(() => copiedTexts.length === 1, 'Copy explanation copied text');
+      expect(copiedTexts[0]).toContain('Question:');
+      expect(copiedTexts[0]).toContain('Supported answer:');
+      expect(copiedTexts[0]).toContain('Explanation:');
+      // Wave-27 keyboard shortcut 'c' copies post-check explanation
+      await act(async () => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true, cancelable: true }));
+      });
+      await waitUntil(() => copiedTexts.length === 2, 'C shortcut copied explanation');
+      expect(copiedTexts[1]).toContain('Question:');
+      expect(copiedTexts[1]).toContain('Supported answer:');
+    } finally {
+      if (origClipboard) Object.defineProperty(navigator, 'clipboard', origClipboard);
+      else delete navigator.clipboard;
+    }
     const spokenBeforeExp = spoken.length;
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true, cancelable: true }));
@@ -892,6 +1511,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       notesArea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
     });
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-annotation-card]')), 'Saved note card via Ctrl+Enter');
+    expect(host.querySelector('[data-test-prep-notes-copy="true"]')).toBeTruthy();
     expect(host.querySelector('[data-test-prep-notes-export="true"]')).toBeTruthy();
     await click(host.querySelector('[data-test-prep-notes-kind-filter="highlight"]'));
     expect(host.querySelectorAll('[data-test-prep-annotation-card]').length).toBe(0);
@@ -901,6 +1521,16 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(host.querySelector('[data-test-prep-annotation-read]'));
     await waitUntil(() => spoken.length > spokenBeforeNote, 'Read note aloud TTS call');
     expect(spoken[spoken.length - 1]).toContain('Thiamine deficiency note');
+    // Wave-31 Study Notes two-step Clear pack notes (Cancel preserves; Confirm clears active pack only)
+    expect(host.querySelector('[data-test-prep-notes-clear-all="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-notes-clear-all="true"]'));
+    expect(host.querySelector('[data-test-prep-notes-confirm-clear="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-notes-cancel-clear="true"]'));
+    expect(host.querySelectorAll('[data-test-prep-annotation-card]').length).toBe(1);
+    await click(host.querySelector('[data-test-prep-notes-clear-all="true"]'));
+    await click(host.querySelector('[data-test-prep-notes-confirm-clear="true"]'));
+    expect(host.querySelectorAll('[data-test-prep-annotation-card]').length).toBe(0);
+    expect(host.querySelector('[data-test-prep-notes-clear-all="true"]')).toBeFalsy();
 
     // Chapters: Knowledge-check Read check (before checking) & Read explanation (after checking) remain enabled & zero-AI
     await click(host.querySelector('[data-test-prep-tab="library"]'));
@@ -909,13 +1539,82 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await waitUntil(() => Boolean(Array.from(host.querySelectorAll('button')).find((b) => /Open chapter|Read chapter/i.test(b.textContent || ''))), 'Open chapter button');
     await click(Array.from(host.querySelectorAll('button')).find((b) => /Open chapter|Read chapter/i.test(b.textContent || '')));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-chapter-check-read]')), 'Chapter check read button');
-    // Wave-18 Chapter Export study sheet & Mark all sections complete
+    // Wave-18 Chapter Export study sheet, Wave-23 Copy study sheet, & Mark all sections complete
     expect(host.querySelector('[data-test-prep-chapter-export="true"]')).toBeTruthy();
+    const copyStudySheetBtn = host.querySelector('[data-test-prep-chapter-copy="true"]');
+    expect(copyStudySheetBtn).toBeTruthy();
+    const copiedChapterSheets = [];
+    const origChClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (txt) => { copiedChapterSheets.push(txt); } },
+    });
+    try {
+      await click(copyStudySheetBtn);
+      await waitUntil(() => copiedChapterSheets.length === 1, 'Copy study sheet copied Markdown');
+      expect(copiedChapterSheets[0]).toContain('# ');
+    } finally {
+      if (origChClipboard) Object.defineProperty(navigator, 'clipboard', origChClipboard);
+      else delete navigator.clipboard;
+    }
+    // Wave-38 Chapter Reader UDL Estimated reading time badge (~200 wpm, minimum 1 min)
+    const readingTimeBadge = host.querySelector('[data-test-prep-chapter-reading-time="true"]');
+    expect(readingTimeBadge).toBeTruthy();
+    const readingWords = Number(readingTimeBadge.getAttribute('data-test-prep-chapter-reading-words'));
+    const readingMinutes = Number(readingTimeBadge.getAttribute('data-test-prep-chapter-reading-minutes'));
+    expect(readingWords).toBeGreaterThan(0);
+    expect(readingMinutes).toBe(Math.max(1, Math.round(readingWords / 200)));
+    expect(readingTimeBadge.textContent).toBe(`~${readingMinutes} min read`);
+    expect(readingTimeBadge.getAttribute('aria-label')).toContain('Estimated reading time: about');
+    // Wave-39 Chapter Reader UDL Text Size Toggle (Normal -> Large -> Extra Large -> Normal)
+    const chTextSizeBtn = host.querySelector('[data-test-prep-chapter-text-size="true"]');
+    expect(chTextSizeBtn).toBeTruthy();
+    expect(chTextSizeBtn.textContent).toContain('Text: Normal');
+    await click(chTextSizeBtn);
+    expect(host.querySelector('[data-test-prep-chapter-text-size="true"]').textContent).toContain('Text: Large');
+    expect(host.querySelector('article[data-test-prep-reading-scale="large"]')).toBeTruthy();
+    expect(toasts).toContain('Reading text size set to Large.');
+    await click(host.querySelector('[data-test-prep-chapter-text-size="true"]'));
+    expect(host.querySelector('[data-test-prep-chapter-text-size="true"]').textContent).toContain('Text: Extra Large');
+    expect(host.querySelector('article[data-test-prep-reading-scale="xlarge"]')).toBeTruthy();
+    expect(toasts).toContain('Reading text size set to Extra Large.');
+    await click(host.querySelector('[data-test-prep-chapter-text-size="true"]'));
+    expect(host.querySelector('[data-test-prep-chapter-text-size="true"]').textContent).toContain('Text: Normal');
+    expect(toasts).toContain('Reading text size set to Normal.');
     const markAllBtn = host.querySelector('[data-test-prep-chapter-mark-all="true"]');
     expect(markAllBtn).toBeTruthy();
     await click(markAllBtn);
     expect(host.querySelector('[data-test-prep-chapter-mark-all="true"]')).toBeFalsy();
+    // Wave-27 Reset chapter progress resets sections and restores Mark all sections complete, then re-mark complete for Wave-23 check
+    const resetChapterBtn = host.querySelector('[data-test-prep-chapter-reset-progress="true"]');
+    expect(resetChapterBtn).toBeTruthy();
+    await click(resetChapterBtn);
+    expect(host.querySelector('[data-test-prep-chapter-reset-progress="true"]')).toBeFalsy();
+    const restoredMarkAllBtn = host.querySelector('[data-test-prep-chapter-mark-all="true"]');
+    expect(restoredMarkAllBtn).toBeTruthy();
+    await click(restoredMarkAllBtn);
+    expect(host.querySelector('[data-test-prep-chapter-mark-all="true"]')).toBeFalsy();
     // Wave-10 per-section Read section button speaks individual lesson without AI
+    // Wave-40 Chapter Reader Single-Section Copy section button
+    const sectionCopyBtn = host.querySelector('[data-test-prep-section-copy="true"]');
+    expect(sectionCopyBtn).toBeTruthy();
+    {
+      const copiedSections = [];
+      const origSecClip = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (txt) => { copiedSections.push(txt); } },
+      });
+      try {
+        await click(sectionCopyBtn);
+        await waitUntil(() => copiedSections.length === 1, 'Wave-40 Chapter section copied Markdown');
+        expect(copiedSections[0]).toContain('## ');
+        await waitUntil(() => toasts.includes('Section copied.'), 'Wave-40 Section copied toast');
+      } finally {
+        if (origSecClip) Object.defineProperty(navigator, 'clipboard', origSecClip);
+        else delete navigator.clipboard;
+      }
+    }
     const sectionReadBtn = host.querySelector('[data-test-prep-chapter-section-read]');
     expect(sectionReadBtn).toBeTruthy();
     const spokenBeforeSec = spoken.length;
@@ -939,16 +1638,142 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await waitUntil(() => spoken.length > spokenBeforeCheckExp, 'Chapter check post-reveal explanation TTS');
     expect(spoken[spoken.length - 1]).toMatch(/^(?:Correct\.|Review the reasoning\.)/);
 
-    // Chapter Reader bottom Next chapter footer navigates seamlessly to Chapter 2
-    const nextChFooterBtn = host.querySelector('[data-test-prep-chapter-footer-next="true"]');
-    expect(nextChFooterBtn && !nextChFooterBtn.disabled).toBe(true);
+    // Wave-39 Chapter Reader Quick Previous / Next chapter navigation
+    const prevChBtn = host.querySelector('[data-test-prep-chapter-prev="true"]');
+    const nextChBtn = host.querySelector('[data-test-prep-chapter-next="true"]');
+    expect(prevChBtn && prevChBtn.disabled).toBe(true);
+    expect(nextChBtn && !nextChBtn.disabled).toBe(true);
+    expect(host.querySelector('[data-test-prep-chapter-footer-next="true"]')).toBe(nextChBtn);
     const ch1Title = host.querySelector('#native-chapter-title').textContent;
-    await click(nextChFooterBtn);
+    await click(nextChBtn);
     await waitUntil(() => host.querySelector('#native-chapter-title').textContent !== ch1Title, 'Navigated to next chapter via footer');
+    const prevChBtnCh2 = host.querySelector('[data-test-prep-chapter-prev="true"]');
+    expect(prevChBtnCh2 && !prevChBtnCh2.disabled).toBe(true);
+    await click(prevChBtnCh2);
+    await waitUntil(() => host.querySelector('#native-chapter-title').textContent === ch1Title, 'Navigated back to previous chapter via footer');
 
-    // Study sessions: Read session button speaks title, duration, and steps without AI
+    // Wave-23 Chapters Catalog "Hide completed chapters" toggle hides completed Chapter 1 and resets via Clear filter
+    await click(findButton('Back to chapter catalog'));
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-hide-completed-chapters="true"]')), 'Hide completed chapters checkbox');
+    const allChaptersBeforeHide = host.querySelectorAll('article').length;
+    const hideCompletedCb = host.querySelector('[data-test-prep-hide-completed-chapters="true"]');
+    expect(hideCompletedCb.checked).toBe(false);
+    await click(hideCompletedCb);
+    expect(host.querySelector('[data-test-prep-hide-completed-chapters="true"]').checked).toBe(true);
+    expect(host.querySelectorAll('article').length).toBe(allChaptersBeforeHide - 1);
+    const clearChFilterBtn = host.querySelector('[data-test-prep-clear-chapters-filter="true"]');
+    expect(clearChFilterBtn).toBeTruthy();
+    await click(clearChFilterBtn);
+    expect(host.querySelector('[data-test-prep-hide-completed-chapters="true"]').checked).toBe(false);
+    expect(host.querySelectorAll('article').length).toBe(allChaptersBeforeHide);
+    // Wave-32 Chapters two-step Reset all chapters (Cancel preserves; Confirm resets pack chapter progress)
+    expect(host.querySelector('[data-test-prep-chapters-reset-all="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-chapters-reset-all="true"]'));
+    expect(host.querySelector('[data-test-prep-chapters-confirm-reset="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-chapters-cancel-reset="true"]'));
+    expect(host.querySelector('[data-test-prep-chapters-reset-all="true"]')).toBeTruthy();
+    await click(host.querySelector('[data-test-prep-chapters-reset-all="true"]'));
+    await click(host.querySelector('[data-test-prep-chapters-confirm-reset="true"]'));
+    expect(host.querySelector('[data-test-prep-chapters-reset-all="true"]')).toBeFalsy();
+
+    // Study sessions: Read session, Wave-25 Copy session, Add note, Wave-20 Export plan (.md), & Wave-24 Spaced-review Hide completed topics
     await click(findButton('Study sessions'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-study-session-read]')), 'Study session read button');
+    // Wave-38 Study Sessions Filter sessions + Clear filter + live count
+    const sessSearchInput = host.querySelector('[data-test-prep-sessions-search="true"]');
+    expect(sessSearchInput).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-sessions-clear-filter="true"]')).toBeFalsy();
+    const totalSessCards = host.querySelectorAll('[data-test-prep-study-session]').length;
+    expect(totalSessCards).toBeGreaterThan(1);
+    expect(host.textContent).toContain(`Showing ${totalSessCards} of ${totalSessCards} study sessions`);
+    const firstSessTitle = (host.querySelector('[data-test-prep-study-session] h5')?.textContent || '').trim().split(/\s+/).slice(0, 2).join(' ');
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(sessSearchInput, firstSessTitle || 'session');
+      sessSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const filteredSessCards = host.querySelectorAll('[data-test-prep-study-session]').length;
+    expect(filteredSessCards).toBeGreaterThanOrEqual(1);
+    expect(filteredSessCards).toBeLessThanOrEqual(totalSessCards);
+    expect(host.textContent).toContain(`Showing ${filteredSessCards} of ${totalSessCards} study sessions`);
+    const sessClearBtn = host.querySelector('[data-test-prep-sessions-clear-filter="true"]');
+    expect(sessClearBtn).toBeTruthy();
+    await click(sessClearBtn);
+    expect(host.querySelector('[data-test-prep-sessions-clear-filter="true"]')).toBeFalsy();
+    expect(host.querySelectorAll('[data-test-prep-study-session]').length).toBe(totalSessCards);
+    expect(toasts).toContain('Study sessions filter cleared.');
+    expect(host.querySelector('[data-test-prep-study-sessions-export="true"]')).toBeTruthy();
+    // Wave-34 Study Sessions Export sessions (.md)
+    const sessExportBtn = host.querySelector('[data-test-prep-sessions-export-md="true"]');
+    expect(sessExportBtn).toBeTruthy();
+    {
+      const capturedSessMd = [];
+      const origCreate = URL.createObjectURL;
+      const origRevoke = URL.revokeObjectURL;
+      URL.createObjectURL = (blob) => { capturedSessMd.push(blob); return 'blob:wave34-sess'; };
+      URL.revokeObjectURL = () => {};
+      try {
+        await click(sessExportBtn);
+        expect(capturedSessMd.length).toBe(1);
+        expect(toasts).toContain('Study sessions exported.');
+      } finally {
+        URL.createObjectURL = origCreate;
+        URL.revokeObjectURL = origRevoke;
+      }
+    }
+    expect(host.querySelector('[data-test-prep-study-session-copy]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-study-session-note]')).toBeTruthy();
+    {
+      const copiedSess = [];
+      const origSessClip = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (txt) => { copiedSess.push(txt); } },
+      });
+      try {
+        await click(host.querySelector('[data-test-prep-study-session-copy]'));
+        await waitUntil(() => copiedSess.length === 1, 'Study session Copy session');
+        expect(copiedSess[0]).toContain('# ');
+      } finally {
+        if (origSessClip) Object.defineProperty(navigator, 'clipboard', origSessClip);
+        else delete navigator.clipboard;
+      }
+    }
+    const hideSpacedCb = host.querySelector('[data-test-prep-hide-completed-spaced="true"]');
+    expect(hideSpacedCb).toBeTruthy();
+    expect(hideSpacedCb.checked).toBe(false);
+    const spacedRowsBefore = host.querySelectorAll('[data-test-prep-spaced-plan]').length;
+    const firstSpacedRow = host.querySelector('[data-test-prep-spaced-plan]');
+    if (firstSpacedRow && spacedRowsBefore > 1) {
+      for (const stageBox of Array.from(firstSpacedRow.querySelectorAll('[data-test-prep-spaced-stage]'))) {
+        if (!stageBox.checked) await click(stageBox);
+      }
+      await click(host.querySelector('[data-test-prep-hide-completed-spaced="true"]'));
+      expect(host.querySelector('[data-test-prep-hide-completed-spaced="true"]').checked).toBe(true);
+      expect(host.querySelectorAll('[data-test-prep-spaced-plan]').length).toBe(spacedRowsBefore - 1);
+      await click(host.querySelector('[data-test-prep-hide-completed-spaced="true"]'));
+      expect(host.querySelectorAll('[data-test-prep-spaced-plan]').length).toBe(spacedRowsBefore);
+    }
+    // Wave-33 Spaced Review Export review plan (.md)
+    const spacedExportBtn = host.querySelector('[data-test-prep-spaced-export-md="true"]');
+    expect(spacedExportBtn).toBeTruthy();
+    {
+      const capturedSpaced = [];
+      const origCreate = URL.createObjectURL;
+      const origRevoke = URL.revokeObjectURL;
+      URL.createObjectURL = (blob) => { capturedSpaced.push(blob); return 'blob:wave33-spaced'; };
+      URL.revokeObjectURL = () => {};
+      try {
+        await click(spacedExportBtn);
+        expect(capturedSpaced.length).toBe(1);
+        const spacedMd = await capturedSpaced[0].text();
+        expect(spacedMd).toContain('Spaced Review Plan');
+        expect(toasts).toContain('Spaced review plan exported.');
+      } finally {
+        URL.createObjectURL = origCreate;
+        URL.revokeObjectURL = origRevoke;
+      }
+    }
     // Global header read-aloud speed control persists rate & applies to read-aloud calls
     const globalFaster = host.querySelector('[data-test-prep-global-rate-faster="true"]');
     const globalReset = host.querySelector('[data-test-prep-global-rate-reset="true"]');
@@ -984,11 +1809,55 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     expect(spoken[spoken.length - 1]).toMatch(/^Practice progress for /);
     expect(spoken[spoken.length - 1]).not.toMatch(/\bAI\b|clarification/i);
 
-    // Explore tab: zero-AI exam-pack search filter narrows cards and Clear filter restores all packs
+    // Explore tab: zero-AI exam-pack search filter, category pill counts, Wave-22 sort, & Wave-26 In-progress + AP subject filters
     await click(host.querySelector('[data-test-prep-tab="explore"]'));
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-catalog-search="true"]')), 'Explore pack search input');
     const allPackCardsCount = host.querySelectorAll('[data-test-prep-pack-id]').length;
     expect(allPackCardsCount).toBeGreaterThan(3);
+    // Wave-36 Explore Packs portfolio summary badge
+    const exploreSummaryBadge = host.querySelector('[data-test-prep-explore-progress-summary="true"]');
+    expect(exploreSummaryBadge).toBeTruthy();
+    expect(exploreSummaryBadge.textContent).toMatch(new RegExp(`\\d+ of ${allPackCardsCount} packs started · [\\d,]+ total questions`));
+    const catalogSortSelect = host.querySelector('[data-test-prep-catalog-sort="true"]');
+    expect(catalogSortSelect).toBeTruthy();
+    const inProgressCb = host.querySelector('[data-test-prep-catalog-in-progress="true"]');
+    expect(inProgressCb).toBeTruthy();
+    expect(inProgressCb.checked).toBe(false);
+    expect(host.querySelector('[data-test-prep-explore-reset-filters="true"]')).toBeFalsy();
+    await click(inProgressCb);
+    expect(host.querySelector('[data-test-prep-catalog-in-progress="true"]').checked).toBe(true);
+    const inProgressCardsCount = host.querySelectorAll('[data-test-prep-pack-id]').length;
+    expect(inProgressCardsCount).toBeGreaterThanOrEqual(1);
+    expect(inProgressCardsCount).toBeLessThan(allPackCardsCount);
+    const exploreResetBtn = host.querySelector('[data-test-prep-explore-reset-filters="true"]');
+    expect(exploreResetBtn).toBeTruthy();
+    await click(exploreResetBtn);
+    expect(host.querySelector('[data-test-prep-explore-reset-filters="true"]')).toBeFalsy();
+    expect(host.querySelector('[data-test-prep-catalog-in-progress="true"]').checked).toBe(false);
+    expect(host.querySelectorAll('[data-test-prep-pack-id]').length).toBe(allPackCardsCount);
+    const apSubjectPills = Array.from(host.querySelectorAll('[data-test-prep-ap-subject-filter]'));
+    if (apSubjectPills.length > 0) {
+      expect(apSubjectPills.every((pill) => /\(\d+\)/.test(pill.textContent || ''))).toBe(true);
+    }
+    const categoryPills = Array.from(host.querySelectorAll('[data-test-prep-catalog-category]'));
+    if (categoryPills.length > 0) {
+      expect(categoryPills.every((pill) => /\(\d+\)/.test(pill.textContent || ''))).toBe(true);
+    }
+    const setSelectVal = (select, value) => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+      setter.call(select, value);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    await act(async () => { setSelectVal(catalogSortSelect, 'az'); });
+    const azTitles = Array.from(host.querySelectorAll('[data-test-prep-pack-id] h4')).map((h) => (h.textContent || '').trim());
+    expect(azTitles).toEqual([...azTitles].sort((a, b) => a.localeCompare(b, 'en-US')));
+    await act(async () => { setSelectVal(catalogSortSelect, 'most-questions'); });
+    // Wave-33 Explore Packs In progress first sort
+    expect(catalogSortSelect.querySelector('option[value="in-progress-first"]')).toBeTruthy();
+    await act(async () => { setSelectVal(catalogSortSelect, 'in-progress-first'); });
+    const firstInProgCard = host.querySelector('[data-test-prep-pack-id]');
+    expect(firstInProgCard).toBeTruthy();
+    await act(async () => { setSelectVal(catalogSortSelect, 'default'); });
     const catalogInput = host.querySelector('[data-test-prep-catalog-search="true"]');
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
@@ -998,9 +1867,81 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     const filteredCardsCount = host.querySelectorAll('[data-test-prep-pack-id]').length;
     expect(filteredCardsCount).toBeGreaterThanOrEqual(1);
     expect(filteredCardsCount).toBeLessThan(allPackCardsCount);
+    expect(host.querySelector('[data-test-prep-explore-progress-summary="true"]').textContent).toContain(`of ${filteredCardsCount} packs started`);
     await click(host.querySelector('[data-test-prep-catalog-clear="true"]'));
     expect(host.querySelectorAll('[data-test-prep-pack-id]').length).toBe(allPackCardsCount);
   }, 60_000);
+
+  it('filters Explore AP packs cleanly by Wave-26 AP subject-group pills when > 6 AP packs are visible', async () => {
+    const apEntries = baseManifest.entries.filter((e) => /^ap-/i.test(String(e.id || '')));
+    expect(apEntries.length).toBeGreaterThan(6);
+    const existingAdmissions = baseManifest.entries.filter((e) => /^(?:digital-sat|act-|psat-)/i.test(String(e.id || '')));
+    const syntheticAdmissions = existingAdmissions.length ? [] : [{
+      id: 'digital-sat-foundation-pilot',
+      title: 'Digital SAT Independent Foundation Pilot',
+      shortTitle: 'Digital SAT Pilot',
+      description: 'Unofficial Digital SAT foundation pilot.',
+      portfolioCategory: 'k12-college-readiness',
+      visibility: 'internal',
+      itemCount: 240,
+      url: './test_prep/digital_sat_foundation_pilot.json',
+    }];
+    const k12Entries = [...apEntries, ...existingAdmissions, ...syntheticAdmissions];
+    const manifestBytes = Buffer.from(JSON.stringify({
+      schemaVersion: 1,
+      catalogVersion: 'smoke-ap-subjects',
+      categories: baseManifest.categories,
+      entries: [...baseManifest.entries, ...syntheticAdmissions],
+    }), 'utf8');
+    global.fetch = window.fetch = vi.fn(async (url) => {
+      if (String(url || '').includes('pack_manifest.json')) return responseBytes(manifestBytes);
+      return responseBytes(Buffer.from('{}'), 404);
+    });
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = ReactDOMClient.createRoot(host);
+    await act(async () => {
+      root.render(React.createElement(Component, {
+        isOpen: true,
+        onClose: () => {},
+        internalQaMode: true,
+        internalQaPackIds: k12Entries.map((e) => e.id),
+      }));
+    });
+    await waitUntil(() => Boolean(host.querySelector('[data-test-prep-ap-subject-filter="sciences"]')), 'Wave-26 AP subject filter pills');
+    const pills = Array.from(host.querySelectorAll('[data-test-prep-ap-subject-filter]'));
+    expect(pills.length).toBe(7);
+    const caPill = host.querySelector('[data-test-prep-ap-subject-filter="college-admissions"]');
+    expect(caPill).toBeTruthy();
+    expect(caPill.textContent).toContain('College Admissions');
+    const wlPill = host.querySelector('[data-test-prep-ap-subject-filter="world-languages"]');
+    expect(wlPill).toBeTruthy();
+    expect(wlPill.textContent).toContain('World Languages');
+    const histPill = host.querySelector('[data-test-prep-ap-subject-filter="history-social"]');
+    expect(histPill).toBeTruthy();
+    expect(histPill.textContent).toContain('History, Social & Arts');
+    // Verify 100% of AP packs in manifest map to one of the 5 subject groups (zero unmapped)
+    const summedGroupCounts = pills
+      .filter((p) => p.getAttribute('data-test-prep-ap-subject-filter') !== 'all')
+      .reduce((sum, p) => sum + Number((p.textContent || '').match(/\((\d+)\)/)?.[1] || 0), 0);
+    expect(summedGroupCounts).toBe(k12Entries.length);
+    expect(pills.every((p) => /\(\d+\)/.test(p.textContent || ''))).toBe(true);
+    const totalBefore = host.querySelectorAll('[data-test-prep-pack-id]').length;
+    await click(host.querySelector('[data-test-prep-ap-subject-filter="sciences"]'));
+    expect(host.querySelector('[data-test-prep-ap-subject-filter="sciences"]').getAttribute('aria-pressed')).toBe('true');
+    const sciIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
+    expect(sciIds.length).toBeGreaterThanOrEqual(4);
+    expect(sciIds.length).toBeLessThan(totalBefore);
+    expect(sciIds.every((id) => /^ap-(?:biology|chemistry|physics|environmental)/.test(id))).toBe(true);
+    await click(host.querySelector('[data-test-prep-ap-subject-filter="college-admissions"]'));
+    expect(host.querySelector('[data-test-prep-ap-subject-filter="college-admissions"]').getAttribute('aria-pressed')).toBe('true');
+    const caIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
+    expect(caIds.length).toBeGreaterThanOrEqual(1);
+    expect(caIds.every((id) => /^(?:digital-sat|act-|psat-)/i.test(id))).toBe(true);
+    await click(host.querySelector('[data-test-prep-catalog-clear="true"]'));
+    expect(host.querySelector('[data-test-prep-ap-subject-filter="all"]').getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelectorAll('[data-test-prep-pack-id]').length).toBe(totalBefore);
+  }, 30_000);
 
   it('runs zero-AI hands-free flashcards (flip, pre-reveal guard, rate, next card, stop) over browser speech', async () => {
     const spec = REPRESENTATIVE_PACKS[0];

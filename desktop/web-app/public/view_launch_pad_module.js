@@ -261,7 +261,11 @@ function LaunchPadView(props) {
     setReportLoadStatus('loading');
     ensureLaunchPadUtilityModule('ErrorReporter', 'error_reporter_module.js', 'ErrorReporter', '__alloLaunchPadErrorReporterPromise', 'data-alloflow-launchpad-error-reporter').then(function (reporter) {
       if (!launchPadRef.current || !launchPadRef.current.isConnected) return;
-      if (reporter && typeof reporter.openManualReport === 'function') reporter.openManualReport();else if (reporter && typeof reporter.openPanel === 'function') {
+      if (reporter && typeof reporter.canReport === 'function' && !reporter.canReport()) {
+        try {
+          window.open('packets-feedback.html#from-app', '_blank', 'noopener,noreferrer');
+        } catch (_) {}
+      } else if (reporter && typeof reporter.openManualReport === 'function') reporter.openManualReport();else if (reporter && typeof reporter.openPanel === 'function') {
         reporter.openPanel('errors');
         var description = document.getElementById('aer-description');
         if (description) description.focus();
@@ -1245,6 +1249,10 @@ function LaunchPadView(props) {
             .lp-voice-disclosure[open] > summary::after { content: '−'; }
             .lp-lang-trigger:focus-visible, .lp-lang-item:focus-visible, .lp-mic-actions button:focus-visible, .lp-download-button:focus-visible, .lp-ai-settings:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
             .lp-voice-disclosure > summary:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
+            .lp-extra-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-top: -8px; }
+            .lp-extra-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid rgba(148,163,184,.24); border-radius: 999px; background: rgba(15,23,42,.55); color: #dbe4f3; font-size: 0.8125rem; font-weight: 700; text-decoration: none; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+            .lp-extra-link:hover { background: rgba(30,41,67,.92); border-color: rgba(165,180,252,.48); color: #ffffff; text-decoration: underline; }
+            .lp-extra-link:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
             .lp-lang-trigger, .lp-lang-item, .lp-mic-actions button, .lp-download-button, .lp-ai-settings { min-height: 44px; }
             @media (max-width: 680px), (max-height: 820px) { .lp-root { justify-content: flex-start !important; } }
             @media (max-width: 680px) {
@@ -1708,7 +1716,20 @@ function LaunchPadView(props) {
   }, copy('launch_pad.learn_independently', 'Learn independently')), lastDoor === 'adult' && /*#__PURE__*/React.createElement("span", {
     id: "launch-pad-adult-last",
     className: "lp-role-last"
-  }, copy('roles.last_time', 'Last time')))), /*#__PURE__*/React.createElement("section", {
+  }, copy('roles.last_time', 'Last time')))), /*#__PURE__*/React.createElement("nav", {
+    className: "lp-extra-links",
+    "aria-label": copy('launch_pad.more_ways_label', 'More ways to start')
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "lp-extra-link",
+    href: "https://alloflow.dev/packets.html",
+    target: "_blank",
+    rel: "noopener noreferrer"
+  }, copy('launch_pad.packets_link', 'Quick practice files (no account)')), /*#__PURE__*/React.createElement("a", {
+    className: "lp-extra-link",
+    href: "https://alloflow.dev/packs",
+    target: "_blank",
+    rel: "noopener noreferrer"
+  }, copy('launch_pad.library_link', 'Ready-made lessons'))), /*#__PURE__*/React.createElement("section", {
     className: "lp-voice-setup",
     "aria-labelledby": "launch-pad-offline-voice-title"
   }, /*#__PURE__*/React.createElement("details", {

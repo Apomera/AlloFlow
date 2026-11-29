@@ -2678,6 +2678,51 @@ window.SelHub = window.SelHub || {
           (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('teamwork', h, ctx) : null),
           tabBar,
           heroBand,
+          (function() {
+            var buildTxt = function() {
+              var hist = Array.isArray(d.history) ? d.history : [];
+              var lines = ['Teamwork Studio — Summary', 'Current tab: ' + activeTab + ' | Practice records: ' + hist.length];
+              if (d.selectedRole) lines.push('Selected role: ' + d.selectedRole);
+              if (d.commStyle) lines.push('Communication style: ' + d.commStyle);
+              return lines.join('\n');
+            };
+            var toast = typeof addToast === 'function' ? addToast : function() {};
+            var ann = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+            var speak = function() {
+              var clean = buildTxt().replace(/\s+/g, ' ').trim();
+              try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { toast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+              if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+              try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+              try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+            };
+            var copy = function() {
+              var body = buildTxt();
+              var okFn = function() { toast('Teamwork summary copied to clipboard', 'success'); ann('Teamwork summary copied to clipboard.'); };
+              var errFn = function() { toast('Copy failed — try Download .txt', 'warning'); };
+              if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+            };
+            var dl = function() {
+              try {
+                var blob = new Blob([buildTxt()], { type: 'text/plain;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a'); link.href = url; link.download = 'sel-teamwork-summary.txt';
+                document.body.appendChild(link); link.click(); document.body.removeChild(link);
+                setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                toast('Downloaded sel-teamwork-summary.txt', 'success'); ann('Teamwork summary downloaded.');
+              } catch (_) { toast('Could not download file', 'warning'); }
+            };
+            var bStyle = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _teaBd('#475569'), background: _teaBg('#1e293b'), color: _teaFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+            return h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export Teamwork summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 12px 10px' } },
+              h('button', { type: 'button', onClick: speak, style: bStyle }, '🔊 Listen'),
+              h('button', { type: 'button', onClick: copy, style: bStyle }, '📋 Copy summary'),
+              h('button', { type: 'button', onClick: dl, style: bStyle }, '⬇ Download .txt')
+            );
+          })(),
           // Surface 988 / Crisis Text Line block when any AI-input turn was tier-3.
           // Persists across tab navigation until reset.
           (d._lastTier >= 3 && window.SelHub && window.SelHub.renderCrisisResources) && window.SelHub.renderCrisisResources(h, band),

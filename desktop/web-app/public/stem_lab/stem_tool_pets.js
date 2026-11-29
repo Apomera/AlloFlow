@@ -3911,6 +3911,53 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       else Object.keys(obj).forEach(function(k) { upd(k, obj[k]); });
     };
     var addToast = ctx.addToast || function(msg) { console.log('[Pets]', msg); };
+    function speakPetsText(text) {
+      var clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      try {
+        if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+          addToast(__alloT('stem.pets.audio_muted', 'Audio is muted in top bar'), 'info');
+          return;
+        }
+      } catch (e) {}
+      if (typeof ctx.handleSpeak === 'function') {
+        try { ctx.handleSpeak(clean); return; } catch (e) {}
+      }
+      try {
+        if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+          window.AlloSpeechPlayer.speak(clean);
+          return;
+        }
+      } catch (e) {}
+      try {
+        if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
+        if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+        }
+      } catch (e) {}
+    }
+    function copyPetsText(text, label) {
+      Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text))
+        .then(function () { addToast(label || __alloT('stem.pets.copied', 'Copied to clipboard'), 'success'); })
+        .catch(function () { addToast(__alloT('stem.pets.copy_failed', 'Copy failed — try Download .txt'), 'warning'); });
+    }
+    function downloadPetsText(text, filename) {
+      try {
+        var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = filename || 'pets-lab-plan.txt';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+        addToast(__alloT('stem.pets.downloaded', 'Downloaded ') + (filename || 'pets-lab-plan.txt'), 'success');
+      } catch (e) {
+        addToast(__alloT('stem.pets.download_failed', 'Could not download file'), 'warning');
+      }
+    }
 
     // ── XP ──
     // The host keeps awardStemXP module-local and hands it to plugins as
@@ -13298,6 +13345,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         upd('actionPlan', []);
         petsAnnounce(__alloT('stem.pets.sr_plan_cleared', 'Plan cleared.'));
       }
+      function buildActionPlanText() {
+        var lines = ['Pets Lab — Take Action Plan (' + plan.count + ' of ' + plan.max + ' chosen)', ''];
+        if (plan.ready) {
+          plan.chosen.forEach(function(id, idx) {
+            var found = null;
+            Object.keys(TAKE_ACTION).forEach(function(scale) {
+              TAKE_ACTION[scale].forEach(function(item) { if (item.id === id) found = item; });
+            });
+            if (found) {
+              lines.push((idx + 1) + '. ' + found.what);
+              lines.push('   How: ' + found.how);
+              lines.push('   Why: ' + found.impact);
+            }
+          });
+        } else {
+          lines.push('No actions committed yet. Pick up to ' + plan.max + ' actions across At home, At school, In your community, or In civic life.');
+        }
+        return lines.join('\n');
+      }
 
       function actionList(title, items) {
 
@@ -13373,13 +13439,32 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               plan.scales > 1
                 ? 'These span ' + plan.scales + ' different scales \u2014 personal and beyond. Welfare changes at both, and the second kind outlasts you.'
                 : 'All at one scale. That is a fine place to start; the community and civic cards change things your own household cannot.'),
-            h('button', {
-              type: 'button',
-              className: 'petslab-action-clear',
-              'data-pets-focusable': true,
-              onClick: clearPlan,
-              style: btn({ padding: '6px 11px', fontSize: 11 })
-            }, 'Clear my plan'))),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
+              h('button', {
+                type: 'button',
+                'data-pets-focusable': true,
+                onClick: function() { speakPetsText(buildActionPlanText()); },
+                style: btn({ padding: '6px 11px', fontSize: 11 })
+              }, __alloT('stem.pets.listen_plan', '🔊 Listen')),
+              h('button', {
+                type: 'button',
+                'data-pets-focusable': true,
+                onClick: function() { copyPetsText(buildActionPlanText(), __alloT('stem.pets.plan_copied', 'Action plan copied to clipboard')); },
+                style: btn({ padding: '6px 11px', fontSize: 11 })
+              }, __alloT('stem.pets.copy_plan', '📋 Copy plan')),
+              h('button', {
+                type: 'button',
+                'data-pets-focusable': true,
+                onClick: function() { downloadPetsText(buildActionPlanText(), 'pets-action-plan.txt'); },
+                style: btn({ padding: '6px 11px', fontSize: 11 })
+              }, __alloT('stem.pets.download_plan', '⬇ Download .txt')),
+              h('button', {
+                type: 'button',
+                className: 'petslab-action-clear',
+                'data-pets-focusable': true,
+                onClick: clearPlan,
+                style: btn({ padding: '6px 11px', fontSize: 11 })
+              }, 'Clear my plan')))),
         actionList('🏠 At home', TAKE_ACTION.home),
         actionList('🏫 At school', TAKE_ACTION.school),
         actionList('🌲 In your community', TAKE_ACTION.community),

@@ -37,6 +37,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -44,9 +46,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html" aria-current="page">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -195,6 +197,10 @@
           <div class="field">
             <label for="f-check-time">Optional time limit (minutes, leave blank for untimed)</label>
             <input type="number" id="f-check-time" min="0" max="60" step="1" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint"> <span>Allow Read Aloud accommodation in Check mode</span></label>
+            <span class="hint" id="check-read-aloud-hint">Off by default in Check mode; turn on only as a student read-aloud accommodation (recorded in Check results).</span>
           </div>
         </div>
       </fieldset>
@@ -471,11 +477,21 @@
         <summary>Print paper worksheet &amp; organizer</summary>
         <div class="paper-choice-controls">
           <p class="hint">Print a clean black-and-white paper backup with no grade label matching your Concept Sort, Sequencing timeline, Tiered Writing organizer, or UDL Choice Board.</p>
+          <fieldset class="paper-choice-bar" id="ws-print-options">
+            <legend class="sr-only">Worksheet print options</legend>
+            <label class="choice-check" for="f-ws-form"><span>Worksheet form</span> <select id="f-ws-form"><option value="A" selected>Form A (Original)</option><option value="B">Form B (Shuffled)</option><option value="C">Form C (Shuffled)</option><option value="mix">Mix (Seeded)</option></select></label>
+            <label class="choice-check" for="f-ws-easier"><input type="checkbox" id="f-ws-easier"> <span>Easier (2-choice)</span></label>
+            <label class="choice-check" for="f-ws-font"><span>Print font</span> <select id="f-ws-font"><option value="arial" selected>Arial (Default)</option><option value="lexend">Lexend</option><option value="atkinson">Atkinson Hyperlegible</option><option value="opendyslexic">OpenDyslexic</option><option value="andika">Andika (SIL)</option></select></label>
+            <label class="choice-check" for="f-ws-page-size"><span>Page size</span> <select id="f-ws-page-size"><option value="letter" selected>US Letter</option><option value="a4">A4</option></select></label>
+            <label class="choice-check" for="f-docx-density"><span>Print size</span> <select id="f-docx-density"><option value="standard" selected>Standard</option><option value="primary">Large print (K-1)</option><option value="compact">Compact</option></select></label>
+            <label class="choice-check" for="f-ws-reflection"><input type="checkbox" id="f-ws-reflection"> <span>Include student self-reflection footer</span></label>
+          </fieldset>
           <div class="paper-choice-bar">
-            <label class="choice-check"><input type="checkbox" id="f-paper-choice-key" checked> <span>Include teacher answer key on Page 2</span></label>
-            <label class="choice-check"><span>Print size</span> <select id="f-docx-density"><option value="standard" selected>Standard</option><option value="primary">Large print (K-1)</option><option value="compact">Compact</option></select></label>
+            <label class="choice-check" for="f-paper-choice-key"><input type="checkbox" id="f-paper-choice-key" checked> <span>Include teacher answer key on Page 2</span></label>
             <button type="button" class="btn btn-small" id="print-paper-choice">Print paper worksheet</button>
+            <button type="button" class="btn btn-small" id="download-worksheet" hidden>Download worksheet (.html)</button>
             <button type="button" class="btn btn-small" id="download-docx" hidden>Download Word (.docx)</button>
+            <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
           </div>
         </div>
       </details>

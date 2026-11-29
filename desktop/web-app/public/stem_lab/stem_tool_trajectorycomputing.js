@@ -2899,7 +2899,38 @@
                 if (typeof ctx.announceToSR === 'function') ctx.announceToSR(result.diagnostics.length + t('stem.trajectorycomputing.compiler_diagnostics_found', ' compiler diagnostics found.'));
               }
             }),
-            action('Restore training listing', function () { reviseFrom('program', { code: STARTER_PROGRAM, diagnosticCursor: 0 }); }, true)
+            action('Restore training listing', function () { reviseFrom('program', { code: STARTER_PROGRAM, diagnosticCursor: 0 }); }, true),
+            action('📋 Copy listing', function () {
+              var done = function (ok) {
+                var msg = ok ? t('stem.trajectorycomputing.listing_copied', 'Program listing copied to clipboard.') : t('stem.trajectorycomputing.copy_unavailable', 'Copy unavailable; use Download instead.');
+                if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+                if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+              };
+              try {
+                Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(String(code || ''))).then(function (r) { done(r !== false); }, function () { done(false); });
+              } catch (_) { done(false); }
+            }, true),
+            action('⬇ Download .for', function () {
+              var ok = false;
+              try {
+                if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+                  var blob = new Blob([String(code || '')], { type: 'text/plain;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'trajectory-listing.for';
+                  a.rel = 'noopener';
+                  if (document.body) document.body.appendChild(a);
+                  a.click();
+                  if (a.parentNode) a.parentNode.removeChild(a);
+                  setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                  ok = true;
+                }
+              } catch (_) {}
+              var msg = ok ? t('stem.trajectorycomputing.listing_downloaded', 'Program listing downloaded.') : t('stem.trajectorycomputing.download_unavailable', 'Download unavailable in this browser.');
+              if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+              if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+            }, true)
           )
         );
       }
@@ -3302,6 +3333,40 @@
             d.batchRunId && h('p', { className: 'tc-next-cue' }, h('strong', null, t('stem.trajectorycomputing.run_record', 'Run record: ')), d.batchRunId + t('stem.trajectorycomputing.requires_fresh_readback', '. This run requires its own read-back and verification signoff.')),
             h('h3', null, t('stem.trajectorycomputing.line_printer_output', 'Line-printer output')),
             h('pre', { className: 'tc-printout' }, d.printout || formatPrintout(EXPECTED)),
+            h('div', { className: 'tc-row', style: { marginBottom: 12 } },
+              action('📋 Copy printout', function () {
+                var text = String(d.printout || formatPrintout(EXPECTED));
+                var done = function (ok) {
+                  var msg = ok ? t('stem.trajectorycomputing.printout_copied', 'Line-printer output copied to clipboard.') : t('stem.trajectorycomputing.copy_unavailable', 'Copy unavailable; use Download instead.');
+                  if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+                  if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+                };
+                try {
+                  Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function (r) { done(r !== false); }, function () { done(false); });
+                } catch (_) { done(false); }
+              }, true),
+              action('⬇ Download .txt', function () {
+                var ok = false;
+                try {
+                  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+                    var blob = new Blob([String(d.printout || formatPrintout(EXPECTED))], { type: 'text/plain;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'trajectory-printout.txt';
+                    a.rel = 'noopener';
+                    if (document.body) document.body.appendChild(a);
+                    a.click();
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                    ok = true;
+                  }
+                } catch (_) {}
+                var msg = ok ? t('stem.trajectorycomputing.printout_downloaded', 'Line-printer output downloaded.') : t('stem.trajectorycomputing.download_unavailable', 'Download unavailable in this browser.');
+                if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+                if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+              }, true)
+            ),
             renderChart(),
             h('section', { className: 'tc-readback-box', 'aria-labelledby': 'tc-readback-title' },
               h('p', { className: 'tc-kicker', style: { color: '#9b3e21' } }, t('stem.trajectorycomputing.output_interpretation_human_read_back', 'Output interpretation / human read-back')),

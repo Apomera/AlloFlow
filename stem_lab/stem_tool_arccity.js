@@ -3667,7 +3667,7 @@
           if (!exportEnabled) { announceArc(ctx, t('arccity.export_disabled', 'Enable export first.')); return; }
           try {
             var txt = teacherSummaryText(teacherSummary(byLevel, badges));
-            Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText ? window.navigator.clipboard.writeText(value) : Promise.reject(new Error('Clipboard unavailable')); })(txt)).then(function () {
+            Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(txt)).then(function () {
               announceArc(ctx, t('arccity.copied', 'Summary copied to clipboard.'));
             }, function () {
               announceArc(ctx, t('arccity.copy_fail', 'Copy failed — select and copy the summary text manually.'));

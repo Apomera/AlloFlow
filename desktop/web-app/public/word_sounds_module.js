@@ -6072,6 +6072,10 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
     finally { if (current()) { setBusy(false); setOperation(null); } }
   };
   const preview = async (indices, original = false) => {
+    if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute))) {
+      setStatus(tr('word_sounds.app_sound_muted', 'App sound is muted. Unmute sound to hear recordings.'));
+      return;
+    }
     ownPlayback(); const token = epoch.current; setBusy(true); setStatus(tr('word_sounds.syllable_rec_playing', 'Playing recordings…')); setOperation('preview');
     const context = libraryContext.current;
     const current = () => live.current && epoch.current === token && libraryContext.current === context;
@@ -6245,6 +6249,10 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
     if (wordSoundsSyllableEditorPlayback?.owner === audioRef) wordSoundsSyllableEditorPlayback = null;
   }, [word, language]);
   const hearWord = async () => {
+    if (typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? window.__alloIsGlobalMuted() : !!(window.__alloGlobalMute || window._alloGlobalMute))) {
+      setNotice(tr("word_sounds.app_sound_muted", "App sound is muted. Unmute sound to hear recordings."));
+      return;
+    }
     wordSoundsSyllableEditorPlayback?.stop();
     const epoch = ++previewEpoch.current;
     const contextKey = draftKey;
@@ -20861,6 +20869,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
       ]);
       const playSynthesizedSound = (type, intensity = 0) => {
         try {
+          if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (!audioCtxRef.current || audioCtxRef.current.state === "closed") {
             audioCtxRef.current = new AudioContext();

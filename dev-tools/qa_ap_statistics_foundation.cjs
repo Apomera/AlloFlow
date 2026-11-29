@@ -5,6 +5,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
 const { buildApBlueprintCoverage } = require('./ap_blueprint_coverage_core.cjs');
+const { UNIT1_ITEMS } = require('./ap_statistics_deepening_unit1.cjs');
+const { UNIT2_ITEMS } = require('./ap_statistics_deepening_unit2.cjs');
+const { UNIT3_ITEMS } = require('./ap_statistics_deepening_unit3.cjs');
+const { UNIT4_ITEMS } = require('./ap_statistics_deepening_unit4.cjs');
+const { UNIT5_ITEMS } = require('./ap_statistics_deepening_unit5.cjs');
+const {
+  WAVE7_UNIT1_ITEMS,
+  WAVE7_UNIT2_ITEMS,
+  WAVE7_UNIT3_ITEMS,
+} = require('./ap_statistics_deepening_wave7_u1_u3.cjs');
+const {
+  WAVE7_UNIT4_ITEMS,
+  WAVE7_UNIT5_ITEMS,
+} = require('./ap_statistics_deepening_wave7_u4_u5.cjs');
 
 const root = path.resolve(__dirname, '..');
 const packPath = path.join(root, 'test_prep', 'ap_statistics_foundation_pilot.json');
@@ -21,23 +35,82 @@ function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
+function tokenize(text) {
+  return new Set(
+    String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w.length >= 3)
+  );
+}
+
+function jaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const t of a) if (b.has(t)) inter += 1;
+  return inter / (a.size + b.size - inter);
+}
+
 const findings = [];
 const expectedUnitCounts = {
-  'exploring-one-variable-data-and-collecting-data': 48,
-  'probability-random-variables-and-probability-distributions': 48,
-  'inference-for-categorical-data-proportions': 48,
-  'inference-for-quantitative-data-means': 48,
-  'regression-analysis': 48,
+  'exploring-one-variable-data-and-collecting-data': 92,
+  'probability-random-variables-and-probability-distributions': 92,
+  'inference-for-categorical-data-proportions': 92,
+  'inference-for-quantitative-data-means': 92,
+  'regression-analysis': 92,
 };
+// Run all programmatic statistical mathCheck routines across Wave-0 and Wave-7 modules
+const allDeepeningItems = [
+  ...UNIT1_ITEMS, ...UNIT2_ITEMS, ...UNIT3_ITEMS, ...UNIT4_ITEMS, ...UNIT5_ITEMS,
+  ...WAVE7_UNIT1_ITEMS, ...WAVE7_UNIT2_ITEMS, ...WAVE7_UNIT3_ITEMS, ...WAVE7_UNIT4_ITEMS, ...WAVE7_UNIT5_ITEMS,
+];
+let verifiedMathRoutineCount = 0;
+let wave7MathRoutineCount = 0;
+const wave7Set = new Set([
+  ...WAVE7_UNIT1_ITEMS, ...WAVE7_UNIT2_ITEMS, ...WAVE7_UNIT3_ITEMS, ...WAVE7_UNIT4_ITEMS, ...WAVE7_UNIT5_ITEMS,
+]);
+for (const raw of allDeepeningItems) {
+  if (typeof raw.mathCheck === 'function') {
+    try {
+      raw.mathCheck();
+      verifiedMathRoutineCount += 1;
+      if (wave7Set.has(raw)) wave7MathRoutineCount += 1;
+    } catch (err) {
+      findings.push({ code: 'math-verification', topicId: raw.topicId, message: err.message });
+    }
+  }
+}
+if (verifiedMathRoutineCount < 95 || wave7MathRoutineCount < 25) {
+  findings.push({ code: 'math-routine-count', verifiedMathRoutineCount, wave7MathRoutineCount });
+}
 const topics = new Set((pack.domains || []).flatMap((domain) => {
   const unit = (pack.blueprint && pack.blueprint.officialFrameworkTopicIds || []).filter((id) => String(id).startsWith(String(domain.id).slice(0, 1)));
   return unit;
 }));
 const itemIds = new Set();
+const seenPrompts = new Map();
 const answerCounts = [0, 0, 0, 0];
 for (const item of pack.items || []) {
   if (itemIds.has(item.id)) findings.push({ code: 'duplicate-item-id', itemId: item.id });
   itemIds.add(item.id);
+  const normalizedPrompt = String(item.prompt || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (seenPrompts.has(normalizedPrompt)) {
+    findings.push({ code: 'duplicate-prompt', itemId: item.id, duplicateOf: seenPrompts.get(normalizedPrompt) });
+  } else {
+    seenPrompts.set(normalizedPrompt, item.id);
+  }
+  {
+    const textFields = [
+      item.prompt,
+      ...(Array.isArray(item.choices) ? item.choices : []),
+      item.rationale,
+      ...(Array.isArray(item.choiceRationales) ? item.choiceRationales : []),
+    ];
+    const hasMojibake = textFields.some((value) => /\s\?\s|\d\?\d|[a-zA-Z]\?[a-zA-Z]|\uFFFD/.test(String(value || '')));
+    if (hasMojibake) findings.push({ code: 'mojibake-question-mark', itemId: item.id });
+  }
   if (!Array.isArray(item.choices) || item.choices.length !== 4) findings.push({ code: 'choice-count', itemId: item.id });
   if (item.answerIndex < 0 || item.answerIndex > 3) findings.push({ code: 'answer-index', itemId: item.id });
   else answerCounts[item.answerIndex] += 1;
@@ -66,10 +139,24 @@ const declaredTopicIds = new Set(pack.blueprint && pack.blueprint.officialFramew
 const topicCounts = Object.fromEntries((pack.items || []).flatMap((item) => item.topicIds || []).map((topicId) => [topicId, ((pack.items || []).filter((candidate) => (candidate.topicIds || []).includes(topicId))).length]));
 for (const topicId of declaredTopicIds) if (!representedTopicIds.has(topicId)) findings.push({ code: 'missing-topic', topicId });
 for (const [unitId, count] of Object.entries(unitCounts)) if (count !== expectedUnitCounts[unitId]) findings.push({ code: 'unit-balance', unitId, actual: count, expected: expectedUnitCounts[unitId] });
-for (const topicId of declaredTopicIds) if ((topicCounts[topicId] || 0) < 2) findings.push({ code: 'topic-depth', topicId, actual: topicCounts[topicId] || 0, expectedMinimum: 2 });
-if (answerCounts.some((count) => count !== 60)) findings.push({ code: 'answer-balance', actual: answerCounts, expected: [60, 60, 60, 60] });
+for (const topicId of declaredTopicIds) if ((topicCounts[topicId] || 0) < 5) findings.push({ code: 'topic-depth', topicId, actual: topicCounts[topicId] || 0, expectedMinimum: 5 });
+if (answerCounts.some((count) => count !== 115)) findings.push({ code: 'answer-balance', actual: answerCounts, expected: [115, 115, 115, 115] });
 if (pack.id !== 'ap-statistics-foundation-pilot') findings.push({ code: 'pack-identity' });
-  if ((pack.items || []).length !== 240) findings.push({ code: 'item-count', actual: (pack.items || []).length });
+if ((pack.items || []).length !== 460) findings.push({ code: 'item-count', actual: (pack.items || []).length });
+if ((pack.sections || []).length !== 92) findings.push({ code: 'bank-count', actual: (pack.sections || []).length, expected: 92 });
+// Near-duplicate prompt check for all deepened items (241..460) against all 460 items (Jaccard >= 0.80)
+{
+  const tokenSets = (pack.items || []).map((it) => ({ id: it.id, toks: tokenize(it.prompt) }));
+  for (let i = 0; i < tokenSets.length; i += 1) {
+    for (let j = i + 1; j < tokenSets.length; j += 1) {
+      if (i < 240 && j < 240) continue;
+      const sim = jaccard(tokenSets[i].toks, tokenSets[j].toks);
+      if (sim >= 0.80) {
+        findings.push({ code: 'near-duplicate-prompt', a: tokenSets[i].id, b: tokenSets[j].id, similarity: Number(sim.toFixed(3)) });
+      }
+    }
+  }
+}
 if ((pack.domains || []).length !== 5) findings.push({ code: 'unit-count', actual: (pack.domains || []).length });
 if ((library.chapters || []).length !== 5) findings.push({ code: 'chapter-count', actual: (library.chapters || []).length });
 if ((library.summary && library.summary.sections) !== 15) findings.push({ code: 'section-count', actual: library.summary && library.summary.sections });
@@ -120,7 +207,7 @@ if (pack.releaseEligible !== false || library.releaseEligible !== false) finding
 const report = {
   blueprintCoverage: buildApBlueprintCoverage({ pack, library }),
   schemaVersion: 1,
-  qaVersion: 'ap-statistics-foundation-qa-v3',
+  qaVersion: 'ap-statistics-foundation-qa-v4',
   reportId: 'ap-statistics-foundation-qa',
   generatedAt: '2026-08-20T00:00:00.000Z',
   packId: pack.id,
@@ -139,6 +226,8 @@ const report = {
     representedTopicCount: representedTopicIds.size,
     minimumItemsPerTopic: Math.min(...Array.from(declaredTopicIds, (topicId) => topicCounts[topicId] || 0)),
     answerPositionCounts: answerCounts,
+    verifiedMathRoutineCount,
+    wave7MathRoutineCount,
     chapterCount: library.chapters.length,
     sectionCount: library.summary.sections,
     knowledgeCheckCount: library.summary.knowledgeChecks,

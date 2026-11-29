@@ -134,7 +134,46 @@ const CURATED_READING_EXT = [
   { file: 'wash_hands_,_to.svg', label: 'wash', words: ['wash', 'washes', 'washing', 'washed'] },
   { file: 'wear_helmet_,_to.svg', label: 'wear', words: ['wear', 'wears', 'wearing', 'wore', 'worn'] },
   { file: 'wipe_table_,_to.svg', label: 'wipe', words: ['wipe', 'wipes', 'wiping', 'wiped'] },
+
+  // 2026-11-27 (Item 2.7): additional unambiguous, non-rated vendored Mulberry symbols for reading & AAC coverage
+  { file: 'front.svg', label: 'front', words: ['front'] },
+  { file: 'light.svg', label: 'light', words: ['light', 'lighter', 'lightest'] },
+  { file: 'coach.svg', label: 'coach', words: ['coach', 'coaches'] },
+  { file: 'jelly.svg', label: 'jelly', words: ['jelly', 'jellies'] },
+  { file: 'gum.svg', label: 'gum', words: ['gum'] },
+  { file: 'file.svg', label: 'file', words: ['file', 'files', 'folder', 'folders'] },
+  { file: 'paste.svg', label: 'paste', words: ['paste', 'pasting', 'pasted'] },
+  { file: 'save.svg', label: 'save', words: ['save', 'saves', 'saving', 'saved'] },
+  { file: 'calf.svg', label: 'calf', words: ['calf', 'calves'] },
+  { file: 'even.svg', label: 'even', words: ['even'] },
+  { file: 'zoom_,_to.svg', label: 'zoom', words: ['zoom', 'zooms', 'zooming', 'zoomed'] },
+  { file: 'set_timer_,_to.svg', label: 'timer', words: ['timer', 'timers'] },
+  { file: 'brush_hair_,_to.svg', label: 'hairbrush', words: ['hairbrush'] },
+  { file: 'wash_clothes_,_to.svg', label: 'laundry', words: ['laundry'] },
+  { file: 'post_letter_,_to.svg', label: 'post', words: ['post', 'posts', 'posting', 'posted'] },
+  { file: 'set_table_,_to.svg', label: 'tableware', words: ['tableware'] },
+  { file: 'use_computer_,_to.svg', label: 'typewriter', words: ['keyboarding'] },
 ];
+
+// Read Mulberry's symbol-info.csv to guarantee rated symbols are never emitted even when expanding from a full release.
+function loadRatedMulberryFiles() {
+  const csvPath = path.join(MUL_VENDOR, 'symbol-info.csv');
+  const rated = new Set();
+  if (!fs.existsSync(csvPath)) return rated;
+  const lines = read(csvPath).split(/\r?\n/);
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line) continue;
+    // Columns: id,category,grammar,rated,tags,EN,...
+    const cols = line.split(',');
+    const ratedCol = String(cols[3] || '').trim().toLowerCase();
+    const enName = String(cols[5] || '').trim().replace(/^"|"$/g, '');
+    if (ratedCol && ratedCol !== '0' && ratedCol !== 'false' && ratedCol !== 'no' && enName) {
+      rated.add(enName.replace(/\s+/g, '_') + '.svg');
+    }
+  }
+  return rated;
+}
 
 function compute() {
   const symTool = require(path.join(ROOT, 'dev-tools/build_word_sounds_symbols.cjs'));
@@ -151,8 +190,14 @@ function compute() {
   const missingFiles = [];
   const refusedFiles = [];
 
+  const ratedMulberry = loadRatedMulberryFiles();
+
   for (const item of CURATED_READING_EXT) {
     const file = item.file;
+    if (!isOpenMoji(file) && ratedMulberry.has(file)) {
+      refusedFiles.push({ file, why: 'rated_symbol_excluded' });
+      continue;
+    }
     const diskPath = isOpenMoji(file)
       ? path.join(OM_DIR, file.slice(OM_PREFIX.length))
       : path.join(MUL_DIR, file);

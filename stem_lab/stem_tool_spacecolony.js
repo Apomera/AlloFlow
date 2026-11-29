@@ -2073,12 +2073,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!onDevice && window._kokoroTTS) {
               try {
                 window._kokoroTTS.speak(text2, null, 0.95).then(function (url) {
-                  if (url) {
-                    var audio = new Audio(url);
-                    audio.playbackRate = 0.95;
-                    audio.volume = 0.8;
-                    audio.play().catch(function (e) { console.warn('[Colony TTS] Kokoro playback failed:', e); });
-                  }
+                  var revokeUrl = function () { try { if (url && /^blob:/i.test(String(url))) URL.revokeObjectURL(url); } catch (_) {} };
+                  if (!url) return;
+                  if (colonyQuiet()) { revokeUrl(); return; }
+                  var audio = new Audio(url);
+                  audio.playbackRate = 0.95;
+                  audio.volume = 0.8;
+                  audio.onended = revokeUrl;
+                  audio.onerror = revokeUrl;
+                  audio.play().catch(function (e) { revokeUrl(); console.warn('[Colony TTS] Kokoro playback failed:', e); });
                 }).catch(function (e) { console.warn('[Colony TTS] Kokoro generation failed:', e); });
                 return; // Kokoro will handle it
               } catch (e) { console.warn('[Colony TTS] Kokoro exception:', e); }
@@ -3242,7 +3245,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return React.createElement('div', { className: 'bg-gradient-to-b from-slate-900 to-indigo-950 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-hidden', 'data-spacecolony-root': 'true', tabIndex: -1, style: {width:'100%',minWidth:0,boxSizing:'border-box',alignSelf:'flex-start',flex:'0 0 auto'} },
             React.createElement('div', { className: 'sc-workbench-hero flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5 p-3.5 rounded-2xl border border-cyan-500/30', style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.92), rgba(14,42,68,0.88))', boxShadow: '0 8px 24px rgba(2,6,23,0.35)' } },
               React.createElement('div', { className: 'flex items-center gap-3 min-w-0 flex-wrap' },
-                React.createElement('button', { type: 'button', onClick: function () { upd('selectedTool', null); }, 'aria-label': t('stem.spacecolony.back_to_colony_overview', 'Back to colony overview'), title: t('stem.spacecolony.back', 'Back'), className: 'transition-colors grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-600 bg-slate-800 text-slate-200 hover:border-indigo-400 hover:text-white text-lg' }, '\u2190'),
+                React.createElement('button', { type: 'button', onClick: function () { upd('selectedTool', null); }, 'aria-label': t('stem.spacecolony.back_to_colony_overview', 'Back to colony overview'), title: t('stem.spacecolony.back', 'Back'), className: 'transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-600 bg-slate-800 text-slate-200 hover:border-indigo-400 hover:text-white text-lg' }, '\u2190'),
                 scDomeEmblem,
                 React.createElement('div', { style: { minWidth: 0 } },
                   React.createElement('div', { className: 'flex items-center gap-2 flex-wrap mb-0.5' },
@@ -3269,7 +3272,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return React.createElement('div', { key: r[1], className: 'flex items-center gap-0.5', title: r[1] + ': ' + r[2] },
                     React.createElement('span', { className: 'text-xs' }, r[0]),
                     React.createElement('div', { className: 'relative w-10 h-2.5 rounded-full overflow-hidden', style: { backgroundColor: r[4] + '40' } },
-                      React.createElement('div', { className: 'h-full rounded-full transition-all duration-500', style: { width: pct + '%', backgroundColor: r[3], animation: 'kp-barFill 0.8s ease-out' } })
+                      React.createElement('div', { className: 'h-full rounded-full transition-all motion-reduce:transition-none duration-500', style: { width: pct + '%', backgroundColor: r[3], animation: 'kp-barFill 0.8s ease-out' } })
                     ),
                     React.createElement('span', { className: 'text-xs font-bold', style: { color: r[3], minWidth: '16px' } }, r[2])
                   );
@@ -3332,7 +3335,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     type: 'button',
                     'aria-pressed': isSelected,
                     onClick: function () { upd('colonyMissionProfile', profile.id); },
-                    className: 'min-h-[11rem] rounded-2xl border-2 p-4 text-left transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-cyan-300',
+                    className: 'min-h-[11rem] rounded-2xl border-2 p-4 text-left transition-all motion-reduce:transition-none hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-cyan-300',
                     style: { background: isSelected ? 'linear-gradient(145deg, ' + profile.accent + '25, #0f172a)' : '#0f172a', borderColor: isSelected ? profile.accent : '#334155', boxShadow: isSelected ? '0 14px 30px ' + profile.accent + '18' : 'none' }
                   },
                     React.createElement('div', { className: 'flex items-start justify-between gap-2' },
@@ -3375,8 +3378,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           type: 'button',
                           'aria-pressed': (d.colonyGrade || '6-8') === gl,
                           onClick: function () { upd('colonyGrade', gl); },
-                          className: 'min-h-11 px-2 py-1 rounded-lg text-xs font-bold border transition-all ' +
-                            ((d.colonyGrade || '6-8') === gl ? 'border-green-400 bg-green-900 text-green-200' : 'transition-colors border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500')
+                          className: 'min-h-11 px-2 py-1 rounded-lg text-xs font-bold border transition-all motion-reduce:transition-none ' +
+                            ((d.colonyGrade || '6-8') === gl ? 'border-green-400 bg-green-900 text-green-200' : 'transition-colors motion-reduce:transition-none border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500')
                         }, gl);
                       })
                     ),
@@ -3389,14 +3392,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         type: 'button',
                         'aria-pressed': (d.colonyMode || 'mcq') === 'mcq',
                         onClick: function () { upd('colonyMode', 'mcq'); },
-                        className: 'flex-1 min-h-11 px-2 py-2 rounded-lg text-xs font-bold border-2 transition-all ' +
+                        className: 'flex-1 min-h-11 px-2 py-2 rounded-lg text-xs font-bold border-2 transition-all motion-reduce:transition-none ' +
                           ((d.colonyMode || 'mcq') === 'mcq' ? 'border-indigo-400 bg-indigo-900 text-indigo-200' : 'border-slate-600 bg-slate-900 text-slate-200')
                       }, t('stem.spacecolony.mcq', '\uD83D\uDCCB MCQ')),
                       React.createElement('button', {
                         type: 'button',
                         'aria-pressed': (d.colonyMode || 'mcq') === 'freeResponse',
                         onClick: function () { upd('colonyMode', 'freeResponse'); },
-                        className: 'flex-1 min-h-11 px-2 py-2 rounded-lg text-xs font-bold border-2 transition-all ' +
+                        className: 'flex-1 min-h-11 px-2 py-2 rounded-lg text-xs font-bold border-2 transition-all motion-reduce:transition-none ' +
                           ((d.colonyMode || 'mcq') === 'freeResponse' ? 'border-purple-400 bg-purple-900 text-purple-200' : 'border-slate-600 bg-slate-900 text-slate-200')
                       }, t('stem.spacecolony.free_response', '\u270D\uFE0F Free Response'))
                     ),
@@ -3411,7 +3414,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         type: 'button',
                         'aria-pressed': !!d.colonyTTS,
                         onClick: function () { if (d.colonyTTS) colonyStopSpeech(); upd('colonyTTS', !(d.colonyTTS)); },
-                        className: 'flex-1 min-h-11 px-2 py-2 rounded-lg text-xs font-bold border-2 transition-all ' +
+                        className: 'flex-1 min-h-11 px-2 py-2 rounded-lg text-xs font-bold border-2 transition-all motion-reduce:transition-none ' +
                           (d.colonyTTS ? 'border-green-400 bg-green-900 text-green-200' : 'border-slate-600 bg-slate-900 text-slate-200')
                       }, d.colonyTTS ? '\uD83D\uDD0A ON' : '\uD83D\uDD07 OFF')
                     ),
@@ -3498,7 +3501,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   if (d.colonyTTS) colonySpeak('Mission log. Colony established on ' + String(colonyWorldName).replace(' (fictional)', '') + '. Six settlers are ready to begin construction. Good luck, Commander.', 'narrator');
                   if (addToast) addToast('\uD83D\uDE80 Colony established!', 'success');
                 },
-                className: 'w-full sm:w-auto min-h-14 px-8 py-4 bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 text-slate-950 rounded-2xl text-base md:text-lg font-black hover:shadow-lg hover:shadow-cyan-500/25 transition-all tracking-tight'
+                className: 'w-full sm:w-auto min-h-14 px-8 py-4 bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 text-slate-950 rounded-2xl text-base md:text-lg font-black hover:shadow-lg hover:shadow-cyan-500/25 transition-all motion-reduce:transition-none tracking-tight'
               }, t('stem.spacecolony.launch_colony_mission', '\uD83D\uDE80 Launch Life-Support Mission'))
             ),
             // PLAYING
@@ -3650,7 +3653,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             if (addToast) addToast('\uD83D\uDCC2 ' + mission.title + ': +' + mission.reward.amount + ' ' + mission.reward.resource, 'success');
                             if (typeof addXP === 'function') addXP(20, 'Kepler dossier: ' + mission.title);
                           },
-                          className: 'mt-2 w-full rounded-lg px-2 py-2 text-xs font-black transition-all',
+                          className: 'mt-2 w-full rounded-lg px-2 py-2 text-xs font-black transition-all motion-reduce:transition-none',
                           style: canClaim ? { background: chapter.color, color: '#020617' } : { background: '#1e293b', color: '#94a3b8' }
                         }, mission.complete ? 'Claim finding · +' + mission.reward.amount + ' ' + mission.reward.resource : mission.progress)
                       );
@@ -3737,9 +3740,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     )
                   ),
                   (function(){ var adv = getAdvisorMessage(); return adv ? React.createElement('div', { className: 'bg-indigo-900/30 rounded-lg p-2 mb-3 border border-indigo-700/30 flex items-center gap-2' }, React.createElement('span', { className: 'text-lg' }, (adv.settler||{}).icon||'\uD83D\uDCA1'), React.createElement('div', { className: 'text-xs text-indigo-300 flex-1' }, React.createElement('span', { className: 'font-bold text-indigo-200' }, ((adv.settler||{}).name||'Advisor') + ': '), adv.msg)) : null; })(),
-                  React.createElement('button', {
+                  React.createElement('button', { type: 'button',
                     onClick: function() { upd('turnPhase', 'day'); upd('actionPoints', maxAP); upd('builtThisTurn', false); upd('dawnData', null); scAnnounce('Day ' + turn + ' begins. ' + maxAP + ' action points available.'); if (d.colonyTTS) colonySpeak('Day ' + turn + ' begins. You have ' + maxAP + ' action points.', 'narrator'); },
-                    className: 'w-full py-3 rounded-xl text-sm font-bold text-amber-900 transition-all hover:scale-[1.02]',
+                    className: 'w-full py-3 rounded-xl text-sm font-bold text-amber-900 transition-all motion-reduce:transition-none hover:scale-[1.02]',
                     style: { background: 'linear-gradient(135deg, #f59e0b, #fbbf24)', boxShadow: '0 4px 15px rgba(245,158,11,0.3)' }
                   }, '\u2600\uFE0F Begin Day \u2014 ' + maxAP + ' Actions Available')
                 )
@@ -3748,15 +3751,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               React.createElement('style', null, '#spacecolony-fs-workspace:fullscreen,#spacecolony-fs-workspace:-webkit-full-screen{box-sizing:border-box;display:flex;flex-direction:column;width:100vw;height:100vh;overflow:hidden;padding:12px;background:#020617;color:#e2e8f0}#spacecolony-fs-workspace:fullscreen #spacecolony-fs-wrap,#spacecolony-fs-workspace:-webkit-full-screen #spacecolony-fs-wrap{flex:1;min-height:0}#spacecolony-fs-workspace:fullscreen #spacecolony-fs-wrap canvas,#spacecolony-fs-workspace:-webkit-full-screen #spacecolony-fs-wrap canvas{width:100%;height:100%;max-height:none;margin-bottom:0;object-fit:contain}'),
               React.createElement('div', { className: 'flex flex-wrap justify-between items-center gap-2 mb-1' },
                 React.createElement('div', { className: 'flex gap-1 items-center', role: 'toolbar', 'aria-label': t('stem.spacecolony.map_navigation_controls', 'Map navigation controls') },
-                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamX', Math.max(0, camX - 10)); }, 'aria-label': t('stem.spacecolony.scroll_left', 'Scroll Left'), className: 'transition-colors px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.scroll_left', 'Scroll Left') }, '\u2190'),
-                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamY', Math.max(0, camY - 10)); }, 'aria-label': t('stem.spacecolony.scroll_up', 'Scroll Up'), className: 'transition-colors px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.scroll_up', 'Scroll Up') }, '\u2191'),
-                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamY', camY + 10); }, 'aria-label': t('stem.spacecolony.scroll_down', 'Scroll Down'), className: 'transition-colors px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.scroll_down', 'Scroll Down') }, '\u2193'),
-                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamX', camX + 10); }, 'aria-label': t('stem.spacecolony.scroll_right', 'Scroll Right'), className: 'transition-colors px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.scroll_right', 'Scroll Right') }, '\u2192'),
-                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamX', Math.max(0, mapData.colonyPos.x - 6)); upd('colonyCamY', Math.max(0, mapData.colonyPos.y - 6)); }, 'aria-label': t('stem.spacecolony.center_on_colony', 'Center on Colony'), className: 'transition-colors px-2 py-1 bg-indigo-700 text-white rounded text-xs hover:bg-indigo-600 active:scale-[0.97]', title: t('stem.spacecolony.center_on_colony', 'Center on Colony') }, '\uD83C\uDFE0'),
+                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamX', Math.max(0, camX - 10)); }, 'aria-label': t('stem.spacecolony.scroll_left', 'Scroll Left'), className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.scroll_left', 'Scroll Left') }, '\u2190'),
+                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamY', Math.max(0, camY - 10)); }, 'aria-label': t('stem.spacecolony.scroll_up', 'Scroll Up'), className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.scroll_up', 'Scroll Up') }, '\u2191'),
+                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamY', camY + 10); }, 'aria-label': t('stem.spacecolony.scroll_down', 'Scroll Down'), className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.scroll_down', 'Scroll Down') }, '\u2193'),
+                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamX', camX + 10); }, 'aria-label': t('stem.spacecolony.scroll_right', 'Scroll Right'), className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.scroll_right', 'Scroll Right') }, '\u2192'),
+                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyCamX', Math.max(0, mapData.colonyPos.x - 6)); upd('colonyCamY', Math.max(0, mapData.colonyPos.y - 6)); }, 'aria-label': t('stem.spacecolony.center_on_colony', 'Center on Colony'), className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-indigo-700 text-white rounded text-xs hover:bg-indigo-600 active:scale-[0.97]', title: t('stem.spacecolony.center_on_colony', 'Center on Colony') }, '\uD83C\uDFE0'),
                   React.createElement('span', { className: 'text-slate-600 mx-1' }, '|'),
-                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyZoom', Math.min(3.0, colonyZoom * 1.25)); }, 'aria-label': t('stem.spacecolony.zoom_in', 'Zoom In'), className: 'transition-colors px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 font-bold active:scale-[0.97]', title: t('stem.spacecolony.zoom_in', 'Zoom In') }, '+'),
-                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyZoom', Math.max(0.4, colonyZoom * 0.8)); }, 'aria-label': t('stem.spacecolony.zoom_out', 'Zoom Out'), className: 'transition-colors px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 font-bold active:scale-[0.97]', title: t('stem.spacecolony.zoom_out', 'Zoom Out') }, '\u2212'),
-                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyZoom', 1.0); }, 'aria-label': t('stem.spacecolony.reset_zoom', 'Reset Zoom'), className: 'transition-colors px-1.5 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.reset_zoom', 'Reset Zoom') }, '1:1'),
+                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyZoom', Math.min(3.0, colonyZoom * 1.25)); }, 'aria-label': t('stem.spacecolony.zoom_in', 'Zoom In'), className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 font-bold active:scale-[0.97]', title: t('stem.spacecolony.zoom_in', 'Zoom In') }, '+'),
+                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyZoom', Math.max(0.4, colonyZoom * 0.8)); }, 'aria-label': t('stem.spacecolony.zoom_out', 'Zoom Out'), className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 font-bold active:scale-[0.97]', title: t('stem.spacecolony.zoom_out', 'Zoom Out') }, '\u2212'),
+                  React.createElement('button', { type: 'button', onClick: function () { upd('colonyZoom', 1.0); }, 'aria-label': t('stem.spacecolony.reset_zoom', 'Reset Zoom'), className: 'transition-colors motion-reduce:transition-none px-1.5 py-1 bg-slate-700 text-white rounded text-xs hover:bg-slate-600 active:scale-[0.97]', title: t('stem.spacecolony.reset_zoom', 'Reset Zoom') }, '1:1'),
                   React.createElement('span', { className: 'text-xs text-slate-600 ml-1' }, Math.round(colonyZoom * 100) + '%'),
                 React.createElement('span', { className: 'text-xs text-slate-600 ml-2 hidden sm:inline' }, t('stem.spacecolony.wasd_pan_zoom_esc_clear_h_home', 'WASD pan \u2022 +/- zoom \u2022 Esc clear \u2022 H home'))
                 ),
@@ -3786,7 +3789,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }),
                 React.createElement('p', { id: 'spacecolony-map-tile-keys', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } },
                   t('stem.spacecolony.map_tile_keys', 'Enter selects the tile in the middle of the view. Shift plus an arrow key moves the selection one tile.')),
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   'aria-label': t('stem.spacecolony.toggle_fullscreen_for_the_colony_map', 'Toggle fullscreen for the colony map and navigation controls'),
                   title: t('stem.spacecolony.fullscreen', 'Fullscreen'),
                   onClick: function() {
@@ -3888,7 +3891,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     React.createElement('span', { className: 'text-sm font-bold text-white' }, selectedTile.tile.icon + ' ' + selectedTile.tile.name),
                     React.createElement('span', { className: 'text-xs text-slate-600 ml-2' }, '(' + selectedTile.x + ',' + selectedTile.y + ')' + (selectedTile.tile.res !== 'none' ? ' +' + selectedTile.tile.res : '') + (selectedTile.tile.hasAnomaly ? ' \u26A0\uFE0F Anomaly detected!' : ''))
                   ),
-                  selectedTile.tile.hasAnomaly && selectedTile.tile.explored && !d.anomalyLoading && React.createElement('button', {
+                  selectedTile.tile.hasAnomaly && selectedTile.tile.explored && !d.anomalyLoading && React.createElement('button', { type: 'button',
                     onClick: function () {
                       upd('anomalyLoading', true);
                       var terrainType = selectedTile.tile.type;
@@ -3920,7 +3923,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     },
                     className: 'px-3 py-1 bg-purple-600 text-white rounded-lg text-xs font-bold'
                   }, d.anomalyLoading ? '\u23F3' : '\u2728 Investigate Anomaly'),
-                  !selectedTile.tile.explored && turnPhase === 'day' && actionPoints >= 1 && React.createElement('button', {
+                  !selectedTile.tile.explored && turnPhase === 'day' && actionPoints >= 1 && React.createElement('button', { type: 'button',
                     onClick: function () {
                       if (!spendAP(1)) return;
                       var nm = JSON.parse(JSON.stringify(mapData));
@@ -3962,7 +3965,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               d.anomalyResult && React.createElement('div', { className: 'bg-gradient-to-r from-purple-900 to-violet-900 rounded-xl p-3 border border-purple-600 mb-3' },
                 React.createElement('div', { className: 'flex justify-between items-center mb-1' },
                   React.createElement('h4', { className: 'text-sm font-bold text-purple-200' }, (d.anomalyResult.emoji || '\u2728') + ' ' + d.anomalyResult.title),
-                  React.createElement('button', { onClick: function () { upd('anomalyResult', null); }, className: 'text-purple-400 text-xs' }, '\u2715')
+                  React.createElement('button', { type: 'button', onClick: function () { upd('anomalyResult', null); }, className: 'text-purple-400 text-xs' }, '\u2715')
                 ),
                 React.createElement('p', { className: 'text-xs text-purple-100 leading-relaxed' }, d.anomalyResult.description),
                 d.anomalyResult.observation && React.createElement('div', { className: 'mt-2 rounded-lg bg-slate-950/60 border border-purple-700 px-3 py-2 text-xs text-purple-100' }, React.createElement('span', { className: 'font-black text-purple-300' }, 'OBSERVATION: '), d.anomalyResult.observation),
@@ -3982,29 +3985,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('div', { className: 'px-3 pt-3 pb-2 flex items-center justify-between' },
                   React.createElement('div', { className: 'flex items-center gap-2' },
                     React.createElement('span', { className: 'text-xs font-bold uppercase tracking-wider text-slate-600' }, t('stem.spacecolony.actions', 'Actions')),
-                    React.createElement('div', { className: 'flex gap-1' }, Array.from({length:maxAP},function(_,i){return React.createElement('div',{key:i,className:'w-4 h-4 rounded-full transition-all duration-300',style:{background:i<actionPoints?'linear-gradient(135deg,#818cf8,#6366f1)':'#1e293b',boxShadow:i<actionPoints?'0 0 8px rgba(99,102,241,0.5)':'none',border:i<actionPoints?'2px solid #a5b4fc':'2px solid #334155'}})})),
+                    React.createElement('div', { className: 'flex gap-1' }, Array.from({length:maxAP},function(_,i){return React.createElement('div',{key:i,className:'w-4 h-4 rounded-full transition-all motion-reduce:transition-none duration-300',style:{background:i<actionPoints?'linear-gradient(135deg,#818cf8,#6366f1)':'#1e293b',boxShadow:i<actionPoints?'0 0 8px rgba(99,102,241,0.5)':'none',border:i<actionPoints?'2px solid #a5b4fc':'2px solid #334155'}})})),
                     React.createElement('span', { className: 'text-xs font-bold', style: { color: actionPoints > 0 ? '#818cf8' : '#475569' } }, actionPoints + '/' + maxAP)
                   ),
-                  React.createElement('button', { onClick: function() { upd('turnPhase', 'dusk'); scAnnounce('Day ' + turn + ' ended. Dusk phase.'); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105', style: { background: 'linear-gradient(135deg, #312e81, #4c1d95)', color: '#c4b5fd', border: '1px solid #6366f140' } }, t('stem.spacecolony.end_day', '\uD83C\uDF19 End Day'))
+                  React.createElement('button', { type: 'button', onClick: function() { upd('turnPhase', 'dusk'); scAnnounce('Day ' + turn + ' ended. Dusk phase.'); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: { background: 'linear-gradient(135deg, #312e81, #4c1d95)', color: '#c4b5fd', border: '1px solid #6366f140' } }, t('stem.spacecolony.end_day', '\uD83C\uDF19 End Day'))
                 ),
                 React.createElement('div', { className: 'px-3 pb-3 grid grid-cols-4 gap-1.5' },
-                  React.createElement('button', { onClick: function() { if(actionPoints<1){if(addToast)addToast('No AP!','error');return;} if(!selectedTile||selectedTile.tile.explored){if(addToast)addToast('Select an unexplored tile!','info');return;} spendAP(1); var nm=JSON.parse(JSON.stringify(mapData)); var er2=1+(researchQueue.indexOf('gravimetrics')>=0?1:0); var newlyExplored2=0; for(var dy2=-er2;dy2<=er2;dy2++)for(var dx2=-er2;dx2<=er2;dx2++){var ni2=(selectedTile.y+dy2)*mapSize+(selectedTile.x+dx2);if(ni2>=0&&ni2<nm.tiles.length){if(!nm.tiles[ni2].explored)newlyExplored2++;nm.tiles[ni2].explored=true;}} upd('colonyMap',nm); var exploreStats2=Object.assign({},stats); exploreStats2.tilesExplored=(exploreStats2.tilesExplored||0)+newlyExplored2; upd('colonyStats',exploreStats2); var nr=Object.assign({},resources); var ec2=(activePolicy==='militarist')?0:2; nr.energy=Math.max(0,nr.energy-ec2); var tb={plains:'food',mountain:'materials',volcanic:'energy',ice:'water',desert:'materials',ocean:'water',radiation:'science'}; var br=tb[selectedTile.tile.type]; if(br&&nr[br]!==undefined)nr[br]+=2; var pkK=selectedTile.x+','+selectedTile.y; var pkp=mapPickups[pkK]; if(pkp){nr[pkp.res]=(nr[pkp.res]||0)+pkp.amt;var npk=Object.assign({},mapPickups);delete npk[pkK];upd('mapPickups',npk);if(addToast)addToast((pkp.rarity==='epic'?'\u2B50 EPIC: ':pkp.rarity==='rare'?'\u2728 RARE: ':'')+pkp.label,'info');} upd('colonyRes',nr); if(addToast)addToast('Explored '+selectedTile.tile.name+'!'+(br?' +2 '+br:''),'info'); }, disabled: actionPoints<1||turnPhase!=='day', className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all '+(actionPoints>=1?'transition-colors hover:bg-indigo-900/50 hover:scale-105 active:scale-[0.97]':'opacity-40'), style:{background:'#1e293b',border:'1px solid #33415560'} }, React.createElement('span',{className:'text-lg'},'\uD83D\uDDFA\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-slate-300'},t('stem.spacecolony.explore', 'Explore')), React.createElement('span',{className:'text-xs text-indigo-400'},t('stem.spacecolony.1_ap', '1 AP'))),
-                  React.createElement('button', { onClick: function() { if(builtThisTurn){if(addToast)addToast('1 build per turn!','info');return;} if(actionPoints<1){if(addToast)addToast('No AP!','error');return;} upd('showBuild',!d.showBuild); }, disabled: actionPoints<1||builtThisTurn, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all '+(actionPoints>=1&&!builtThisTurn?'transition-colors hover:bg-amber-900/30 hover:scale-105 active:scale-[0.97]':'opacity-40'), style:{background:'#1e293b',border:'1px solid #92400e40'} }, React.createElement('span',{className:'text-lg'},'\uD83C\uDFD7\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-amber-300'},t('stem.spacecolony.build', 'Build')), React.createElement('span',{className:'text-xs text-amber-500'},builtThisTurn?'Done':'1 AP'), React.createElement('span',{className:'text-xs text-slate-200'},buildings.length+'/'+buildingDefs.length)),
-                  React.createElement('button', { onClick: function() { if(actionPoints<1){if(addToast)addToast('No AP!','error');return;} upd('showResearch',!d.showResearch); }, disabled: actionPoints<1, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all '+(actionPoints>=1?'transition-colors hover:bg-violet-900/30 hover:scale-105 active:scale-[0.97]':'opacity-40'), style:{background:'#1e293b',border:'1px solid #4c1d9540'} }, React.createElement('span',{className:'text-lg'},'\uD83E\uDDEC'), React.createElement('span',{className:'text-xs font-bold text-violet-300'},t('stem.spacecolony.research', 'Research')), React.createElement('span',{className:'text-xs text-violet-500'},t('stem.spacecolony.1_ap_2', '1 AP')), React.createElement('span',{className:'text-xs text-slate-200'},researchQueue.length+'/10')),
-                  React.createElement('button', { onClick: function() { upd('showSettlers',!d.showSettlers); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all hover:bg-teal-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #0d948440'} }, React.createElement('span',{className:'text-lg'},'\uD83D\uDC65'), React.createElement('span',{className:'text-xs font-bold text-teal-300'},t('stem.spacecolony.crew', 'Crew')), React.createElement('span',{className:'text-xs text-teal-500'},t('stem.spacecolony.free', 'Free')), React.createElement('span',{className:'text-xs text-slate-200'},settlers.length+' pop')),
-                  (buildings.length>=2||activePolicy)&&React.createElement('button', { onClick: function() { upd('showPolicy',!d.showPolicy); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all hover:bg-emerald-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #16a34a40'} }, React.createElement('span',{className:'text-lg'},'\uD83C\uDFDB\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-emerald-300'},'Gov'), React.createElement('span',{className:'text-xs text-emerald-500'},t('stem.spacecolony.free_2', 'Free'))),
-                  (greatScientists.length>0||buildings.length>=5)&&React.createElement('button', { onClick: function() { upd('showGreatSci',!d.showGreatSci); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all hover:bg-yellow-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #ca8a0440'} }, React.createElement('span',{className:'text-lg'},'\uD83E\uDD16'), React.createElement('span',{className:'text-xs font-bold text-yellow-300'},t('stem.spacecolony.mentors', 'Mentors')), React.createElement('span',{className:'text-xs text-slate-200'},greatScientists.length+'/'+greatSciDefs.length)),
-                  (era!=='survival')&&React.createElement('button', { onClick: function() { if(actionPoints<2){if(addToast)addToast('Expeditions cost 2 AP!','error');return;} upd('showExpeditions',!d.showExpeditions); }, disabled:actionPoints<2, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all '+(actionPoints>=2?'transition-colors hover:bg-cyan-900/30 hover:scale-105 active:scale-[0.97]':'opacity-40'), style:{background:'#1e293b',border:'1px solid #06b6d440'} }, React.createElement('span',{className:'text-lg'},'\u26F5'), React.createElement('span',{className:'text-xs font-bold text-cyan-300'},t('stem.spacecolony.expedition', 'Expedition')), React.createElement('span',{className:'text-xs text-cyan-500'},t('stem.spacecolony.2_ap', '2 AP'))),
-                  (era!=='survival')&&React.createElement('button', { onClick: function() { upd('showWonders',!d.showWonders); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all hover:bg-amber-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #b4540040'} }, React.createElement('span',{className:'text-lg'},'\uD83C\uDFDB\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-amber-200'},t('stem.spacecolony.wonders', 'Wonders')), React.createElement('span',{className:'text-xs text-amber-500'},t('stem.spacecolony.free_3', 'Free')))
+                  React.createElement('button', { type: 'button', onClick: function() { if(actionPoints<1){if(addToast)addToast('No AP!','error');return;} if(!selectedTile||selectedTile.tile.explored){if(addToast)addToast('Select an unexplored tile!','info');return;} spendAP(1); var nm=JSON.parse(JSON.stringify(mapData)); var er2=1+(researchQueue.indexOf('gravimetrics')>=0?1:0); var newlyExplored2=0; for(var dy2=-er2;dy2<=er2;dy2++)for(var dx2=-er2;dx2<=er2;dx2++){var ni2=(selectedTile.y+dy2)*mapSize+(selectedTile.x+dx2);if(ni2>=0&&ni2<nm.tiles.length){if(!nm.tiles[ni2].explored)newlyExplored2++;nm.tiles[ni2].explored=true;}} upd('colonyMap',nm); var exploreStats2=Object.assign({},stats); exploreStats2.tilesExplored=(exploreStats2.tilesExplored||0)+newlyExplored2; upd('colonyStats',exploreStats2); var nr=Object.assign({},resources); var ec2=(activePolicy==='militarist')?0:2; nr.energy=Math.max(0,nr.energy-ec2); var tb={plains:'food',mountain:'materials',volcanic:'energy',ice:'water',desert:'materials',ocean:'water',radiation:'science'}; var br=tb[selectedTile.tile.type]; if(br&&nr[br]!==undefined)nr[br]+=2; var pkK=selectedTile.x+','+selectedTile.y; var pkp=mapPickups[pkK]; if(pkp){nr[pkp.res]=(nr[pkp.res]||0)+pkp.amt;var npk=Object.assign({},mapPickups);delete npk[pkK];upd('mapPickups',npk);if(addToast)addToast((pkp.rarity==='epic'?'\u2B50 EPIC: ':pkp.rarity==='rare'?'\u2728 RARE: ':'')+pkp.label,'info');} upd('colonyRes',nr); if(addToast)addToast('Explored '+selectedTile.tile.name+'!'+(br?' +2 '+br:''),'info'); }, disabled: actionPoints<1||turnPhase!=='day', className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none '+(actionPoints>=1?'transition-colors motion-reduce:transition-none hover:bg-indigo-900/50 hover:scale-105 active:scale-[0.97]':'opacity-40'), style:{background:'#1e293b',border:'1px solid #33415560'} }, React.createElement('span',{className:'text-lg'},'\uD83D\uDDFA\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-slate-300'},t('stem.spacecolony.explore', 'Explore')), React.createElement('span',{className:'text-xs text-indigo-400'},t('stem.spacecolony.1_ap', '1 AP'))),
+                  React.createElement('button', { type: 'button', onClick: function() { if(builtThisTurn){if(addToast)addToast('1 build per turn!','info');return;} if(actionPoints<1){if(addToast)addToast('No AP!','error');return;} upd('showBuild',!d.showBuild); }, disabled: actionPoints<1||builtThisTurn, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none '+(actionPoints>=1&&!builtThisTurn?'transition-colors motion-reduce:transition-none hover:bg-amber-900/30 hover:scale-105 active:scale-[0.97]':'opacity-40'), style:{background:'#1e293b',border:'1px solid #92400e40'} }, React.createElement('span',{className:'text-lg'},'\uD83C\uDFD7\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-amber-300'},t('stem.spacecolony.build', 'Build')), React.createElement('span',{className:'text-xs text-amber-500'},builtThisTurn?'Done':'1 AP'), React.createElement('span',{className:'text-xs text-slate-200'},buildings.length+'/'+buildingDefs.length)),
+                  React.createElement('button', { type: 'button', onClick: function() { if(actionPoints<1){if(addToast)addToast('No AP!','error');return;} upd('showResearch',!d.showResearch); }, disabled: actionPoints<1, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none '+(actionPoints>=1?'transition-colors motion-reduce:transition-none hover:bg-violet-900/30 hover:scale-105 active:scale-[0.97]':'opacity-40'), style:{background:'#1e293b',border:'1px solid #4c1d9540'} }, React.createElement('span',{className:'text-lg'},'\uD83E\uDDEC'), React.createElement('span',{className:'text-xs font-bold text-violet-300'},t('stem.spacecolony.research', 'Research')), React.createElement('span',{className:'text-xs text-violet-500'},t('stem.spacecolony.1_ap_2', '1 AP')), React.createElement('span',{className:'text-xs text-slate-200'},researchQueue.length+'/10')),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showSettlers',!d.showSettlers); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none hover:bg-teal-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #0d948440'} }, React.createElement('span',{className:'text-lg'},'\uD83D\uDC65'), React.createElement('span',{className:'text-xs font-bold text-teal-300'},t('stem.spacecolony.crew', 'Crew')), React.createElement('span',{className:'text-xs text-teal-500'},t('stem.spacecolony.free', 'Free')), React.createElement('span',{className:'text-xs text-slate-200'},settlers.length+' pop')),
+                  (buildings.length>=2||activePolicy)&&React.createElement('button', { type: 'button', onClick: function() { upd('showPolicy',!d.showPolicy); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none hover:bg-emerald-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #16a34a40'} }, React.createElement('span',{className:'text-lg'},'\uD83C\uDFDB\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-emerald-300'},'Gov'), React.createElement('span',{className:'text-xs text-emerald-500'},t('stem.spacecolony.free_2', 'Free'))),
+                  (greatScientists.length>0||buildings.length>=5)&&React.createElement('button', { type: 'button', onClick: function() { upd('showGreatSci',!d.showGreatSci); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none hover:bg-yellow-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #ca8a0440'} }, React.createElement('span',{className:'text-lg'},'\uD83E\uDD16'), React.createElement('span',{className:'text-xs font-bold text-yellow-300'},t('stem.spacecolony.mentors', 'Mentors')), React.createElement('span',{className:'text-xs text-slate-200'},greatScientists.length+'/'+greatSciDefs.length)),
+                  (era!=='survival')&&React.createElement('button', { type: 'button', onClick: function() { if(actionPoints<2){if(addToast)addToast('Expeditions cost 2 AP!','error');return;} upd('showExpeditions',!d.showExpeditions); }, disabled:actionPoints<2, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none '+(actionPoints>=2?'transition-colors motion-reduce:transition-none hover:bg-cyan-900/30 hover:scale-105 active:scale-[0.97]':'opacity-40'), style:{background:'#1e293b',border:'1px solid #06b6d440'} }, React.createElement('span',{className:'text-lg'},'\u26F5'), React.createElement('span',{className:'text-xs font-bold text-cyan-300'},t('stem.spacecolony.expedition', 'Expedition')), React.createElement('span',{className:'text-xs text-cyan-500'},t('stem.spacecolony.2_ap', '2 AP'))),
+                  (era!=='survival')&&React.createElement('button', { type: 'button', onClick: function() { upd('showWonders',!d.showWonders); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none hover:bg-amber-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #b4540040'} }, React.createElement('span',{className:'text-lg'},'\uD83C\uDFDB\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-amber-200'},t('stem.spacecolony.wonders', 'Wonders')), React.createElement('span',{className:'text-xs text-amber-500'},t('stem.spacecolony.free_3', 'Free')))
                 ),
                 React.createElement('div', { className: 'px-3 pb-2 flex gap-1.5 flex-wrap' },
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showAchievements',!d.showAchievements); }, 'aria-label': 'Toggle achievements panel. ' + Object.keys(achievements).length + ' of ' + achievementDefs.length + ' achievements earned.', 'aria-pressed': d.showAchievements ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all hover:scale-105', style: d.showAchievements ? { background: 'linear-gradient(135deg, #9f1239, #881337)', color: '#fecdd3', border: '1px solid #f43f5e', boxShadow: '0 0 8px rgba(244,63,94,0.3)' } : { background: '#1e293b', color: '#fb7185', border: '1px solid #f43f5e30' } }, '\uD83C\uDFC5 ' + Object.keys(achievements).length + '/' + achievementDefs.length),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showJournal',!d.showJournal); }, 'aria-label': 'Toggle science journal. ' + scienceJournal.length + ' entries.', 'aria-pressed': d.showJournal ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all hover:scale-105', style: d.showJournal ? { background: 'linear-gradient(135deg, #166534, #14532d)', color: '#86efac', border: '1px solid #22c55e', boxShadow: '0 0 8px rgba(34,197,94,0.3)' } : { background: '#1e293b', color: '#4ade80', border: '1px solid #22c55e30' } }, '\uD83D\uDCD6 ' + scienceJournal.length),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showEvidenceBoard',!d.showEvidenceBoard); }, 'aria-label': 'Toggle evidence board. ' + fieldEvidence.length + ' observations.', 'aria-pressed': d.showEvidenceBoard ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all hover:scale-105', style: d.showEvidenceBoard ? { background: 'linear-gradient(135deg, #7c2d12, #431407)', color: '#fed7aa', border: '1px solid #fb923c' } : { background: '#1e293b', color: '#fdba74', border: '1px solid #fb923c30' } }, '\uD83D\uDCCB Evidence ' + fieldEvidence.length),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showFounderForge',!d.showFounderForge); }, 'aria-label': 'Toggle Founder Forge. ' + activeArtifacts.length + ' active generated artifacts.', 'aria-pressed': d.showFounderForge ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all hover:scale-105', style: d.showFounderForge ? { background: 'linear-gradient(135deg, #86198f, #4a044e)', color: '#f5d0fe', border: '1px solid #e879f9' } : { background: '#1e293b', color: '#f0abfc', border: '1px solid #e879f930' } }, '\uD83D\uDDFF Forge ' + activeArtifacts.length + '/3'),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showCouncil',!d.showCouncil); }, 'aria-label': t('stem.spacecolony.toggle_science_council','Toggle science council'), 'aria-pressed': d.showCouncil ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all hover:scale-105', style: d.showCouncil ? { background: 'linear-gradient(135deg, #155e75, #312e81)', color: '#a5f3fc', border: '1px solid #22d3ee' } : { background: '#1e293b', color: '#67e8f9', border: '1px solid #22d3ee30' } }, '\uD83C\uDFDB\uFE0F Council'),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showDossier',!d.showDossier); }, 'aria-label': 'Toggle planetary dossier. ' + campaignClaimedCount + ' of ' + campaignMissionCount + ' findings claimed.', 'aria-pressed': d.showDossier ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all hover:scale-105', style: d.showDossier ? { background: 'linear-gradient(135deg, #5b21b6, #312e81)', color: '#ddd6fe', border: '1px solid #a78bfa' } : { background: '#1e293b', color: '#c4b5fd', border: '1px solid #a78bfa30' } }, '\uD83D\uDCC2 Dossier ' + campaignClaimedCount + '/' + campaignMissionCount),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showRoverPanel',!d.showRoverPanel); }, 'aria-label': 'Toggle rover panel. ' + rovers.length + ' rovers available.', 'aria-pressed': d.showRoverPanel ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all hover:scale-105', style: d.showRoverPanel ? { background: 'linear-gradient(135deg, #164e63, #155e75)', color: '#67e8f9', border: '1px solid #06b6d4', boxShadow: '0 0 8px rgba(6,182,212,0.3)' } : { background: '#1e293b', color: '#22d3ee', border: '1px solid #06b6d430' } }, '\uD83D\uDE99 ' + rovers.length + ' rovers')
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showAchievements',!d.showAchievements); }, 'aria-label': 'Toggle achievements panel. ' + Object.keys(achievements).length + ' of ' + achievementDefs.length + ' achievements earned.', 'aria-pressed': d.showAchievements ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showAchievements ? { background: 'linear-gradient(135deg, #9f1239, #881337)', color: '#fecdd3', border: '1px solid #f43f5e', boxShadow: '0 0 8px rgba(244,63,94,0.3)' } : { background: '#1e293b', color: '#fb7185', border: '1px solid #f43f5e30' } }, '\uD83C\uDFC5 ' + Object.keys(achievements).length + '/' + achievementDefs.length),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showJournal',!d.showJournal); }, 'aria-label': 'Toggle science journal. ' + scienceJournal.length + ' entries.', 'aria-pressed': d.showJournal ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showJournal ? { background: 'linear-gradient(135deg, #166534, #14532d)', color: '#86efac', border: '1px solid #22c55e', boxShadow: '0 0 8px rgba(34,197,94,0.3)' } : { background: '#1e293b', color: '#4ade80', border: '1px solid #22c55e30' } }, '\uD83D\uDCD6 ' + scienceJournal.length),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showEvidenceBoard',!d.showEvidenceBoard); }, 'aria-label': 'Toggle evidence board. ' + fieldEvidence.length + ' observations.', 'aria-pressed': d.showEvidenceBoard ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showEvidenceBoard ? { background: 'linear-gradient(135deg, #7c2d12, #431407)', color: '#fed7aa', border: '1px solid #fb923c' } : { background: '#1e293b', color: '#fdba74', border: '1px solid #fb923c30' } }, '\uD83D\uDCCB Evidence ' + fieldEvidence.length),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showFounderForge',!d.showFounderForge); }, 'aria-label': 'Toggle Founder Forge. ' + activeArtifacts.length + ' active generated artifacts.', 'aria-pressed': d.showFounderForge ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showFounderForge ? { background: 'linear-gradient(135deg, #86198f, #4a044e)', color: '#f5d0fe', border: '1px solid #e879f9' } : { background: '#1e293b', color: '#f0abfc', border: '1px solid #e879f930' } }, '\uD83D\uDDFF Forge ' + activeArtifacts.length + '/3'),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showCouncil',!d.showCouncil); }, 'aria-label': t('stem.spacecolony.toggle_science_council','Toggle science council'), 'aria-pressed': d.showCouncil ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showCouncil ? { background: 'linear-gradient(135deg, #155e75, #312e81)', color: '#a5f3fc', border: '1px solid #22d3ee' } : { background: '#1e293b', color: '#67e8f9', border: '1px solid #22d3ee30' } }, '\uD83C\uDFDB\uFE0F Council'),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showDossier',!d.showDossier); }, 'aria-label': 'Toggle planetary dossier. ' + campaignClaimedCount + ' of ' + campaignMissionCount + ' findings claimed.', 'aria-pressed': d.showDossier ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showDossier ? { background: 'linear-gradient(135deg, #5b21b6, #312e81)', color: '#ddd6fe', border: '1px solid #a78bfa' } : { background: '#1e293b', color: '#c4b5fd', border: '1px solid #a78bfa30' } }, '\uD83D\uDCC2 Dossier ' + campaignClaimedCount + '/' + campaignMissionCount),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showRoverPanel',!d.showRoverPanel); }, 'aria-label': 'Toggle rover panel. ' + rovers.length + ' rovers available.', 'aria-pressed': d.showRoverPanel ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showRoverPanel ? { background: 'linear-gradient(135deg, #164e63, #155e75)', color: '#67e8f9', border: '1px solid #06b6d4', boxShadow: '0 0 8px rgba(6,182,212,0.3)' } : { background: '#1e293b', color: '#22d3ee', border: '1px solid #06b6d430' } }, '\uD83D\uDE99 ' + rovers.length + ' rovers')
                 )
               ),
               // ══ DUSK PHASE OVERLAY ══
@@ -4035,7 +4038,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })(),
                   React.createElement('div', { className: 'bg-black/30 rounded-xl p-4 mb-4 text-center border border-indigo-800/30' },
                     React.createElement('div', { className: 'text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2' }, t('stem.spacecolony.fate_roll', '\uD83C\uDFB2 Fate Roll')),
-                    !fateRoll && React.createElement('button', { type: 'button', disabled: !forecastLocked, title: forecastLocked ? undefined : 'Make a prediction first', onClick: function() { if (!forecastLocked) return; var roll=performFateRoll(); upd('fateAnimating',true); upd('fateRoll',roll); setTimeout(function(){upd('fateAnimating',false);},1500); }, className: 'px-6 py-3 rounded-xl text-sm font-bold text-white transition-all hover:scale-105', style: { background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', boxShadow: '0 4px 15px rgba(99,102,241,0.4)', animation: forecastLocked ? 'kp-pulse 2s infinite' : 'none', opacity: forecastLocked ? 1 : 0.5, cursor: forecastLocked ? 'pointer' : 'not-allowed' } }, t('stem.spacecolony.roll_the_dice', '\uD83C\uDFB2 Roll the Dice!')),
+                    !fateRoll && React.createElement('button', { type: 'button', disabled: !forecastLocked, title: forecastLocked ? undefined : 'Make a prediction first', onClick: function() { if (!forecastLocked) return; var roll=performFateRoll(); upd('fateAnimating',true); upd('fateRoll',roll); setTimeout(function(){upd('fateAnimating',false);},1500); }, className: 'px-6 py-3 rounded-xl text-sm font-bold text-white transition-all motion-reduce:transition-none hover:scale-105', style: { background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', boxShadow: '0 4px 15px rgba(99,102,241,0.4)', animation: forecastLocked ? 'kp-pulse 2s infinite' : 'none', opacity: forecastLocked ? 1 : 0.5, cursor: forecastLocked ? 'pointer' : 'not-allowed' } }, t('stem.spacecolony.roll_the_dice', '\uD83C\uDFB2 Roll the Dice!')),
                     fateRoll && React.createElement('div', { style: { animation: fateAnimating ? 'kp-fateRoll 1.5s ease-out' : 'none' } },
                       React.createElement('div', { className: 'text-5xl mb-2', style: { filter: fateAnimating ? 'blur(2px)' : 'none', transition: 'filter 0.5s' } }, fateRoll.result.icon),
                       React.createElement('div', { className: 'text-3xl font-black mb-1 tracking-tight', style: { color: fateRoll.result.color, textShadow: '0 0 20px ' + fateRoll.result.color + '60' } }, fateRoll.modified),
@@ -4044,7 +4047,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       React.createElement('div', { className: 'mt-3 text-xs text-slate-300 bg-indigo-950/50 rounded-lg p-2 border border-indigo-800/30' }, fateRoll.result.type==='disaster'?'\uD83D\uDCA5 Catastrophe! Heavy resource losses.':fateRoll.result.type==='hazard'?'\u26A0\uFE0F Hazard damaged some resources.':fateRoll.result.type==='challenge'?'\uD83C\uDFAF A challenge, but you weathered it.':fateRoll.result.type==='calm'?'\u2600\uFE0F Peaceful day. All nominal.':fateRoll.result.type==='discovery'?'\uD83D\uDD0D Settlers discovered something valuable!':fateRoll.result.type==='windfall'?'\uD83C\uDF81 Windfall! Extra resources!':fateRoll.result.type==='settlers'?'\uD83D\uDE80 Transport brought new colonists!':'\u2B50 LEGENDARY boon!')
                     )
                   ),
-                  fateRoll && !fateAnimating && React.createElement('button', {
+                  fateRoll && !fateAnimating && React.createElement('button', { type: 'button',
                     onClick: function () {
                       var nt = turn + 1; var nr2 = Object.assign({}, resources);
                     var _preRes = { food: nr2.food, energy: nr2.energy, water: nr2.water, materials: nr2.materials, science: nr2.science };
@@ -4655,7 +4658,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     } else upd('colonyForecastResult', null);
                     upd('colonyForecastGuess', null);
                   },
-                  disabled: d.colonyEventLoading, className: 'w-full py-3 rounded-xl text-sm font-bold transition-all hover:scale-[1.02]', style: { background: d.colonyEventLoading ? '#334155' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', color: d.colonyEventLoading ? '#94a3b8' : '#e0e7ff', boxShadow: d.colonyEventLoading ? 'none' : '0 4px 15px rgba(99,102,241,0.3)' }
+                  disabled: d.colonyEventLoading, className: 'w-full py-3 rounded-xl text-sm font-bold transition-all motion-reduce:transition-none hover:scale-[1.02]', style: { background: d.colonyEventLoading ? '#334155' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', color: d.colonyEventLoading ? '#94a3b8' : '#e0e7ff', boxShadow: d.colonyEventLoading ? 'none' : '0 4px 15px rgba(99,102,241,0.3)' }
                   }, d.colonyEventLoading ? '\u23F3 Processing...' : '\u2728 Continue to Dawn'),
                   (function() { return null; })()
                 )
@@ -4665,9 +4668,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 className: 'bg-gradient-to-r from-slate-800/95 to-indigo-900/95 rounded-xl p-3 border border-indigo-500/30 mb-3 relative',
                 style: { animation: 'fadeIn 0.3s ease-out' }
               },
-                React.createElement('button', {
+                React.createElement('button', { type: 'button',
                   onClick: function () { upd('turnSummary', null); },
-                  className: 'transition-colors absolute top-1 right-2 text-slate-400 hover:text-white text-sm', title: t('stem.spacecolony.dismiss', 'Dismiss')
+                  className: 'transition-colors motion-reduce:transition-none absolute top-1 right-2 text-slate-400 hover:text-white text-sm', title: t('stem.spacecolony.dismiss', 'Dismiss')
                 }, '\u2715'),
                 React.createElement('div', { className: 'text-xs font-bold text-indigo-300 mb-1.5' }, '\uD83D\uDCCB Turn ' + d.turnSummary.turn + ' Report'),
                 React.createElement('div', { className: 'grid grid-cols-5 gap-1 mb-1.5' },
@@ -4693,7 +4696,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               ),
               React.createElement('div', { className: 'flex gap-1 mb-3 flex-wrap' },
-                selectedTile && selectedTile.tile.explored && selectedTile.tile.type !== 'colony' && React.createElement('button', {
+                selectedTile && selectedTile.tile.explored && selectedTile.tile.type !== 'colony' && React.createElement('button', { type: 'button',
                   onClick: function () {
                     var tKey = selectedTile.x + ',' + selectedTile.y;
                     if (!tileImprovements[tKey] && resources.materials >= 8) {
@@ -4716,7 +4719,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   React.createElement('span', { className: 'text-xs font-black', style: { color: terraform >= 100 ? '#4ade80' : terraform >= 50 ? '#34d399' : '#6ee7b7', textShadow: '0 0 8px rgba(52,211,153,0.4)' } }, terraform + '%')
                 ),
                 React.createElement('div', { className: 'w-full rounded-full h-4 overflow-hidden', style: { background: '#1e293b', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.3)' } },
-                  React.createElement('div', { className: 'h-4 rounded-full transition-all', style: { width: terraform + '%', background: terraform >= 100 ? 'linear-gradient(90deg, #4ade80, #22d3ee)' : terraform >= 50 ? 'linear-gradient(90deg, #10b981, #14b8a6)' : 'linear-gradient(90deg, #6366f1, #10b981)', boxShadow: '0 0 12px rgba(16,185,129,0.4)', animation: 'kp-barFill 1.5s ease-out' } })
+                  React.createElement('div', { className: 'h-4 rounded-full transition-all motion-reduce:transition-none', style: { width: terraform + '%', background: terraform >= 100 ? 'linear-gradient(90deg, #4ade80, #22d3ee)' : terraform >= 50 ? 'linear-gradient(90deg, #10b981, #14b8a6)' : 'linear-gradient(90deg, #6366f1, #10b981)', boxShadow: '0 0 12px rgba(16,185,129,0.4)', animation: 'kp-barFill 1.5s ease-out' } })
                 ),
                 React.createElement('div', { className: 'text-xs text-slate-200 mt-1' },
                   terraform >= 100 ? '\uD83C\uDF89 VICTORY! The planet is habitable! Your colony is self-sustaining!' :
@@ -4775,7 +4778,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('p', { className: 'text-xs text-slate-300 leading-relaxed' }, colonyEvent.description),
                 colonyEvent.lesson && React.createElement('div', { className: 'mt-2 bg-indigo-950/80 rounded-lg px-3 py-2 text-xs text-indigo-300 border border-indigo-800/50 backdrop-blur-sm' }, React.createElement('span', { className: 'font-bold text-indigo-200' }, t('stem.spacecolony.science_2', '\uD83D\uDCDA Science: ')), colonyEvent.lesson),
                 React.createElement('div', { className: 'grid gap-2 mt-3' }, (colonyEvent.choices || []).map(function (ch, ci2) {
-                  return React.createElement('button', {
+                  return React.createElement('button', { type: 'button',
                     key: ci2, onClick: function () {
                       var ef2 = ch.effects || {}; var nr3 = Object.assign({}, resources);
                       Object.keys(ef2).forEach(function (k) { if (k === 'morale') { upd('colonySettlers', settlers.map(function (s3) { return Object.assign({}, s3, { morale: Math.max(0, Math.min(100, s3.morale + (ef2.morale || 0))) }); })); } else if (nr3[k] !== undefined) nr3[k] = Math.max(0, nr3[k] + ef2[k]); });
@@ -4788,7 +4791,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }
                       if (addToast) addToast(ch.outcome, ef2.morale > 0 ? 'success' : ef2.morale < 0 ? 'warning' : 'info');
                       if (typeof addXP === 'function') addXP(15, 'Kepler Colony: Decision made');
-                    }, className: 'w-full text-left p-3 rounded-xl border-2 border-slate-600 hover:border-indigo-400 transition-all text-xs text-slate-200 hover:scale-[1.02]', style: { background: 'linear-gradient(135deg, #1e293b, #312e81)' }
+                    }, className: 'w-full text-left p-3 rounded-xl border-2 border-slate-600 hover:border-indigo-400 transition-all motion-reduce:transition-none text-xs text-slate-200 hover:scale-[1.02]', style: { background: 'linear-gradient(135deg, #1e293b, #312e81)' }
                   },
                     React.createElement('div', { className: 'font-bold text-white' }, ch.label),
                     React.createElement('div', { className: 'text-xs text-slate-200 mt-1 flex gap-2 flex-wrap' },
@@ -4805,7 +4808,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('p', { className: 'text-xs text-indigo-100 mb-3' }, d.activeDilemma.description),
                 React.createElement('div', { className: 'grid gap-2' },
                   (d.activeDilemma.choices || []).map(function (ch2, ci2) {
-                    return React.createElement('button', {
+                    return React.createElement('button', { type: 'button',
                       key: ci2,
                       onClick: function () {
                         // Apply value shifts
@@ -4855,7 +4858,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         var nl27 = gameLog.slice(); nl27.push('\uD83C\uDFDB\uFE0F Decision: ' + ch2.text.substring(0, 50)); upd('colonyLog', nl27);
                         if (typeof addXP === 'function') addXP(15, 'Governance: ' + d.activeDilemma.title);
                       },
-                      className: 'p-3 rounded-xl border-2 text-xs transition-all text-left hover:scale-[1.01]',
+                      className: 'p-3 rounded-xl border-2 text-xs transition-all motion-reduce:transition-none text-left hover:scale-[1.01]',
                       style: { background: 'linear-gradient(135deg, #1e1b4b, #312e81)', borderColor: '#4f46e8', color: '#c7d2fe' }
                     },
                       React.createElement('div', { className: 'font-bold text-xs text-indigo-200 mb-1' }, String.fromCharCode(65 + ci2) + '. ' + ch2.text),
@@ -4881,7 +4884,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               d.dilemmaResult && React.createElement('div', { className: 'bg-indigo-950 rounded-xl p-3 border border-indigo-700 mb-3' },
                 React.createElement('div', { className: 'flex justify-between items-center mb-1' },
                   React.createElement('span', { className: 'text-xs font-bold text-indigo-300' }, t('stem.spacecolony.decision_made', '\uD83C\uDFDB\uFE0F Decision Made')),
-                  React.createElement('button', { onClick: function () { upd('dilemmaResult', null); upd('dilemmaNarration', null); }, className: 'text-indigo-500 text-xs' }, '\u2715')
+                  React.createElement('button', { type: 'button', onClick: function () { upd('dilemmaResult', null); upd('dilemmaNarration', null); }, className: 'text-indigo-500 text-xs' }, '\u2715')
                 ),
                 React.createElement('p', { className: 'text-xs text-indigo-200 mb-1' }, d.dilemmaResult.outcome),
                 d.dilemmaNarration && React.createElement('div', { className: 'bg-indigo-900/30 rounded-lg p-2 mt-1 border-l-2 border-indigo-500' },
@@ -4915,7 +4918,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('p', { className: 'text-xs text-red-100 mb-2 font-bold' }, d.activeDisaster.question),
                 React.createElement('div', { className: 'grid grid-cols-3 gap-2' },
                   (d.activeDisaster.options || []).map(function (opt3, oi3) {
-                    return React.createElement('button', {
+                    return React.createElement('button', { type: 'button',
                       key: oi3,
                       onClick: function () {
                         var correct4 = oi3 === d.activeDisaster.correctIndex;
@@ -4943,7 +4946,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         }
                         upd('activeDisaster', null);
                       },
-                      className: 'p-2 rounded-xl border-2 text-xs transition-all hover:scale-[1.01]',
+                      className: 'p-2 rounded-xl border-2 text-xs transition-all motion-reduce:transition-none hover:scale-[1.01]',
                       style: { background: 'linear-gradient(135deg, #450a0a, #7f1d1d)', borderColor: '#dc2626', color: '#fecaca' }
                     }, String.fromCharCode(65 + oi3) + '. ' + opt3);
                   })
@@ -4964,7 +4967,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // MCQ Mode
                 maintChallenge.options && React.createElement('div', { className: 'grid grid-cols-3 gap-2' },
                   maintChallenge.options.map(function (opt, oi) {
-                    return React.createElement('button', {
+                    return React.createElement('button', { type: 'button',
                       key: oi,
                       onClick: function () {
                         var correct = oi === maintChallenge.correctIndex;
@@ -4991,7 +4994,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         upd('maintExplanation', { text: maintChallenge.explanation, correct: correct, answer: maintChallenge.options[maintChallenge.correctIndex] });
                         upd('maintChallenge', null);
                       },
-                      className: 'p-2 rounded-xl border-2 text-xs transition-all text-left hover:scale-[1.01]',
+                      className: 'p-2 rounded-xl border-2 text-xs transition-all motion-reduce:transition-none text-left hover:scale-[1.01]',
                       style: { background: 'linear-gradient(135deg, #451a03, #78350f)', borderColor: '#b45309', color: '#fde68a' }
                     }, String.fromCharCode(65 + oi) + '. ' + opt);
                   })
@@ -5006,7 +5009,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     placeholder: t('stem.spacecolony.type_your_answer', 'Type your answer...'),
                     className: 'flex-1 px-3 py-2 bg-amber-950 border-2 border-amber-600 rounded-xl text-xs text-white focus:border-amber-400'
                   }),
-                  React.createElement('button', {
+                  React.createElement('button', { type: 'button',
                     id: 'kepler-maint-btn',
                     onClick: function () {
                       var grade2 = colonyGradeFreeResponse(d.maintInput || '', maintChallenge.answer || '');
@@ -5037,7 +5040,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   React.createElement('span', { className: 'text-xs font-bold ' + (d.maintExplanation.correct ? 'text-green-400' : 'text-red-400') },
                     d.maintExplanation.correct ? '\u2705 Correct!' : '\u274C Incorrect \u2014 Answer: ' + d.maintExplanation.answer
                   ),
-                  React.createElement('button', { onClick: function () { upd('maintExplanation', null); }, className: 'text-slate-600 text-xs' }, '\u2715')
+                  React.createElement('button', { type: 'button', onClick: function () { upd('maintExplanation', null); }, className: 'text-slate-600 text-xs' }, '\u2715')
                 ),
                 React.createElement('p', { className: 'text-xs text-slate-300 leading-relaxed' }, '\uD83D\uDCDA ' + d.maintExplanation.text)
               ),
@@ -5056,11 +5059,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var canAff = !isBuilt && !gateLocked && hasPrereqs && Object.keys(bd.cost).every(function (k) { return resources[k] >= bd.cost[k]; }) && turnPhase === 'day' && actionPoints >= 1 && !builtThisTurn;
                   var tierColors = { 1: { bg: 'linear-gradient(135deg, #0f172a, #1e293b)', border: '#475569', glow: 'rgba(100,116,139,0.2)' }, 2: { bg: 'linear-gradient(135deg, #172554, #1e1b4b)', border: '#6366f1', glow: 'rgba(99,102,241,0.2)' }, 3: { bg: 'linear-gradient(135deg, #4a1d96, #312e81)', border: '#8b5cf6', glow: 'rgba(139,92,246,0.3)' }, 4: { bg: 'linear-gradient(135deg, #78350f, #451a03)', border: '#f59e0b', glow: 'rgba(245,158,11,0.3)' } };
                   var tc = tierColors[bd.tier] || tierColors[1];
-                  return React.createElement('div', { key: bd.id, className: 'p-2 rounded-xl border-2 transition-all ' + (isBuilt ? '' : canAff ? 'hover:scale-[1.02] cursor-pointer' : gateLocked ? '' : 'opacity-40'), style: { background: isBuilt ? 'linear-gradient(135deg, #064e3b, #065f46)' : canAff ? tc.bg : '#0f172a', borderColor: isBuilt ? '#10b981' : canAff ? tc.border : '#1e293b', boxShadow: isBuilt ? '0 0 12px rgba(16,185,129,0.2)' : canAff ? '0 0 10px ' + tc.glow : 'none' } },
+                  return React.createElement('div', { key: bd.id, className: 'p-2 rounded-xl border-2 transition-all motion-reduce:transition-none ' + (isBuilt ? '' : canAff ? 'hover:scale-[1.02] cursor-pointer' : gateLocked ? '' : 'opacity-40'), style: { background: isBuilt ? 'linear-gradient(135deg, #064e3b, #065f46)' : canAff ? tc.bg : '#0f172a', borderColor: isBuilt ? '#10b981' : canAff ? tc.border : '#1e293b', boxShadow: isBuilt ? '0 0 12px rgba(16,185,129,0.2)' : canAff ? '0 0 10px ' + tc.glow : 'none' } },
                     React.createElement('div', { className: 'flex items-center justify-between' },
                       React.createElement('span', null, React.createElement('span', { className: 'text-base' }, bd.icon), React.createElement('span', { className: 'text-xs font-bold text-white ml-1' }, bd.name), isBuilt && React.createElement('span', { className: 'ml-1 text-xs ' + ((buildingEff[bd.id] !== undefined ? buildingEff[bd.id] : 100) >= 75 ? 'text-green-400' : 'text-amber-400') },
                         '\u2705 ' + (buildingEff[bd.id] !== undefined ? buildingEff[bd.id] : 100) + '%')),
-                      canAff && React.createElement('button', {
+                      canAff && React.createElement('button', { type: 'button',
                         onClick: function () {
                           // In-flight guard: scienceGate shared with research / wonders.
                           if (d.scienceGateLoading || d.scienceGate) return;
@@ -5115,7 +5118,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // MCQ Mode
                 scienceGate && scienceGate.options && React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
                   scienceGate.options.map(function (opt2, oi2) {
-                    return React.createElement('button', {
+                    return React.createElement('button', { type: 'button',
                       key: oi2,
                       onClick: function () {
                         var correct3 = oi2 === scienceGate.correctIndex;
@@ -5160,7 +5163,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         upd('gateExplanation', { text: (!correct3 && Array.isArray(scienceGate.whys) && scienceGate.whys[oi2] ? scienceGate.whys[oi2] + ' ' : '') + (scienceGate.explanation || ''), correct: correct3, answer: scienceGate.options[scienceGate.correctIndex] });
                         upd('scienceGate', null);
                       },
-                      className: 'p-3 rounded-xl border-2 border-purple-700 bg-purple-950 text-purple-100 text-xs hover:border-purple-400 transition-all text-left'
+                      className: 'p-3 rounded-xl border-2 border-purple-700 bg-purple-950 text-purple-100 text-xs hover:border-purple-400 transition-all motion-reduce:transition-none text-left'
                     }, String.fromCharCode(65 + oi2) + '. ' + opt2);
                   })
                 ),
@@ -5174,7 +5177,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     onKeyDown: function (e) { if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') { var btn = document.getElementById('kepler-gate-btn'); if (btn) btn.click(); } },
                     placeholder: t('stem.spacecolony.type_your_answer_2', 'Type your answer...'), className: 'flex-1 px-3 py-2 bg-purple-950 border-2 border-purple-500 rounded-xl text-xs text-white focus:border-purple-400'
                   }),
-                  React.createElement('button', {
+                  React.createElement('button', { type: 'button',
                     id: 'kepler-gate-btn', onClick: function () {
                       var grade = colonyGradeFreeResponse(d.scienceGateInput || '', scienceGate.rubric || scienceGate.answer);
                       var correct = grade.ok;
@@ -5204,14 +5207,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       upd('scienceGate', null);
                     }, className: 'px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold'
                   }, t('stem.spacecolony.submit_2', '\u2705 Submit')),
-                  React.createElement('button', { onClick: function () { upd('scienceGate', null); }, className: 'px-3 py-2 bg-slate-700 text-slate-300 rounded-xl text-xs' }, '\u2715')
+                  React.createElement('button', { type: 'button', onClick: function () { upd('scienceGate', null); }, className: 'px-3 py-2 bg-slate-700 text-slate-300 rounded-xl text-xs' }, '\u2715')
                 ),
                 // Build narration
                 d.buildNarration && React.createElement('div', { className: 'rounded-xl p-3 border mb-3 relative overflow-hidden', style: { background: 'linear-gradient(135deg, #052e16, #064e3b)', borderColor: '#16a34a', boxShadow: '0 0 15px rgba(22,163,106,0.2)', animation: 'kp-fadeIn 0.5s ease-out' } },
                   React.createElement('div', { className: 'absolute -right-6 -top-6 text-5xl opacity-10', style: { filter: 'blur(3px)' } }, '\uD83C\uDFD7\uFE0F'),
                   React.createElement('div', { className: 'flex justify-between items-center mb-1' },
                     React.createElement('span', { className: 'text-xs font-bold', style: { color: '#4ade80', textShadow: '0 0 8px rgba(74,222,128,0.3)' } }, t('stem.spacecolony.construction_report', '\uD83C\uDFD7\uFE0F Construction Report')),
-                    React.createElement('button', { onClick: function () { upd('buildNarration', null); }, className: 'text-green-500 text-xs hover:text-green-300 transition-colors' }, '\u2715')
+                    React.createElement('button', { type: 'button', onClick: function () { upd('buildNarration', null); }, className: 'text-green-500 text-xs hover:text-green-300 transition-colors motion-reduce:transition-none' }, '\u2715')
                   ),
                   React.createElement('p', { className: 'text-xs text-green-100 italic leading-relaxed' }, '\uD83C\uDFA4 ' + d.buildNarration)
                 ),
@@ -5229,7 +5232,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('div', { className: 'grid grid-cols-4 gap-2' },
                   achievementDefs.map(function(ad) {
                     var unlocked = achievements[ad.id];
-                    return React.createElement('div', { key: ad.id, className: 'rounded-lg p-2 text-center transition-all ' + (unlocked ? 'hover:scale-[1.05]' : ''),
+                    return React.createElement('div', { key: ad.id, className: 'rounded-lg p-2 text-center transition-all motion-reduce:transition-none ' + (unlocked ? 'hover:scale-[1.05]' : ''),
                       style: unlocked ? { background: 'linear-gradient(135deg, #78350f, #451a03)', border: '1px solid #f59e0b', boxShadow: '0 0 10px rgba(245,158,11,0.2)' } : { background: '#0f172a', border: '1px solid #1e293b', opacity: 0.4 }
                     },
                       React.createElement('div', { className: 'text-xl', style: unlocked ? { animation: 'kp-float 4s infinite' } : { filter: 'grayscale(1)' } }, ad.icon),
@@ -5245,14 +5248,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('div', { className: 'grid grid-cols-3 gap-2' }, settlers.map(function (st, si2) {
                   var roleColors = { Botanist: '#22c55e', Engineer: '#f59e0b', Geologist: '#a78bfa', Medic: '#ef4444', Chemist: '#06b6d4', Physicist: '#818cf8', Xenobiologist: '#10b981', Roboticist: '#f97316', Surgeon: '#f43f5e', Pilot: '#38bdf8', Astrophysicist: '#c084fc', Tactician: '#fbbf24' };
                   var rc = roleColors[st.role] || '#94a3b8';
-                  return React.createElement('div', { key: si2, className: 'rounded-xl p-2 text-center transition-all hover:scale-[1.03]', style: { background: 'linear-gradient(135deg, #0f172a, #1e293b)', border: '1px solid ' + rc + '30', boxShadow: '0 0 8px ' + rc + '15' } },
+                  return React.createElement('div', { key: si2, className: 'rounded-xl p-2 text-center transition-all motion-reduce:transition-none hover:scale-[1.03]', style: { background: 'linear-gradient(135deg, #0f172a, #1e293b)', border: '1px solid ' + rc + '30', boxShadow: '0 0 8px ' + rc + '15' } },
                     React.createElement('div', { className: 'text-2xl', style: { filter: st.health < 30 ? 'grayscale(0.5)' : 'none', animation: st.morale > 80 ? 'kp-float 4s infinite' : 'none' } }, st.icon),
                     React.createElement('div', { className: 'text-xs font-bold text-white mt-1' }, st.name),
                     React.createElement('div', { className: 'text-xs font-bold', style: { color: rc } }, st.role),
                     React.createElement('div', { className: 'mt-1 grid grid-cols-2 gap-1 text-xs' },
-                      React.createElement('div', null, React.createElement('span', { style: { color: st.morale > 60 ? '#4ade80' : '#fbbf24' } }, '\u2764 ' + st.morale), React.createElement('div', { className: 'w-full rounded-full h-1.5 mt-0.5', style: { background: '#1e293b' } }, React.createElement('div', { className: 'h-1.5 rounded-full transition-all', style: { width: st.morale + '%', background: st.morale > 60 ? 'linear-gradient(90deg, #22c55e, #4ade80)' : 'linear-gradient(90deg, #f59e0b, #fbbf24)', animation: 'kp-barFill 1s ease-out' } }))),
-                      React.createElement('div', null, React.createElement('span', { style: { color: st.health > 50 ? '#22d3ee' : '#ef4444' } }, '\u2695 ' + st.health), React.createElement('div', { className: 'w-full rounded-full h-1.5 mt-0.5', style: { background: '#1e293b' } }, React.createElement('div', { className: 'h-1.5 rounded-full transition-all', style: { width: st.health + '%', background: st.health > 50 ? 'linear-gradient(90deg, #06b6d4, #22d3ee)' : 'linear-gradient(90deg, #ef4444, #f87171)', animation: 'kp-barFill 1s ease-out' } }))),
-                      _aiUsable('text', callGemini) && React.createElement('button', {
+                      React.createElement('div', null, React.createElement('span', { style: { color: st.morale > 60 ? '#4ade80' : '#fbbf24' } }, '\u2764 ' + st.morale), React.createElement('div', { className: 'w-full rounded-full h-1.5 mt-0.5', style: { background: '#1e293b' } }, React.createElement('div', { className: 'h-1.5 rounded-full transition-all motion-reduce:transition-none', style: { width: st.morale + '%', background: st.morale > 60 ? 'linear-gradient(90deg, #22c55e, #4ade80)' : 'linear-gradient(90deg, #f59e0b, #fbbf24)', animation: 'kp-barFill 1s ease-out' } }))),
+                      React.createElement('div', null, React.createElement('span', { style: { color: st.health > 50 ? '#22d3ee' : '#ef4444' } }, '\u2695 ' + st.health), React.createElement('div', { className: 'w-full rounded-full h-1.5 mt-0.5', style: { background: '#1e293b' } }, React.createElement('div', { className: 'h-1.5 rounded-full transition-all motion-reduce:transition-none', style: { width: st.health + '%', background: st.health > 50 ? 'linear-gradient(90deg, #06b6d4, #22d3ee)' : 'linear-gradient(90deg, #ef4444, #f87171)', animation: 'kp-barFill 1s ease-out' } }))),
+                      _aiUsable('text', callGemini) && React.createElement('button', { type: 'button',
                         onClick: function () {
                           // In-flight guard: prevents double-click from issuing a second
                           // callGemini before the first resolves (would orphan tokens and
@@ -5266,7 +5269,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             
                           }).catch(function () { upd('settlerChatLoading', false); });
                         },
-                        className: 'transition-colors mt-1 col-span-2 px-2 py-0.5 rounded bg-indigo-800 text-indigo-300 text-[0.6875rem] hover:bg-indigo-900 active:scale-[0.97]', style: { fontSize: '0.75rem' }
+                        className: 'transition-colors motion-reduce:transition-none mt-1 col-span-2 px-2 py-0.5 rounded bg-indigo-800 text-indigo-300 text-[0.6875rem] hover:bg-indigo-900 active:scale-[0.97]', style: { fontSize: '0.75rem' }
                       }, t('stem.spacecolony.talk', '\uD83D\uDCAC Talk'))
                     )
                   );
@@ -5295,7 +5298,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           var nl16 = gameLog.slice(); nl16.push('\uD83C\uDFDB\uFE0F Policy: ' + pol2.name); upd('colonyLog', nl16);
                         }
                       },
-                      className: 'p-3 rounded-xl border-2 text-left transition-all ' + (!isActive && policyCooldownRemaining > 0 ? 'cursor-not-allowed opacity-45' : 'hover:scale-[1.02]'),
+                      className: 'p-3 rounded-xl border-2 text-left transition-all motion-reduce:transition-none ' + (!isActive && policyCooldownRemaining > 0 ? 'cursor-not-allowed opacity-45' : 'hover:scale-[1.02]'),
                       style: isActive ? { background: 'linear-gradient(135deg, #064e3b, #065f46)', borderColor: '#10b981', boxShadow: '0 0 15px rgba(16,185,129,0.25)', animation: 'kp-glow 3s infinite' } : { background: 'linear-gradient(135deg, #0f172a, #1e293b)', borderColor: '#94a3b8' }
                     },
                       React.createElement('div', { className: 'flex items-center gap-1 mb-1' },
@@ -5515,7 +5518,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var isAdopted = traditions.indexOf(td3.id) >= 0;
                     var canAdopt = !isAdopted && resources.science >= 10;
                     return React.createElement('div', {
-                      key: td3.id, className: 'p-2 rounded-xl border flex items-center justify-between transition-all ' + (canAdopt && !isAdopted ? 'hover:scale-[1.01]' : ''),
+                      key: td3.id, className: 'p-2 rounded-xl border flex items-center justify-between transition-all motion-reduce:transition-none ' + (canAdopt && !isAdopted ? 'hover:scale-[1.01]' : ''),
                       style: isAdopted ? { background: 'linear-gradient(135deg, #451a03, #422006)', borderColor: '#ca8a04', boxShadow: '0 0 10px rgba(202,138,4,0.15)' } : canAdopt ? { background: 'linear-gradient(135deg, #0f172a, #1e293b)', borderColor: '#94a3b8' } : { background: '#0f172a', borderColor: '#1e293b', opacity: 0.5 }
                     },
                       React.createElement('div', { className: 'flex items-center gap-2 flex-1' },
@@ -5530,7 +5533,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           isAdopted && React.createElement('div', { className: 'text-xs text-amber-300 mt-0.5 italic' }, '\uD83D\uDCDA ' + td3.fact)
                         )
                       ),
-                      !isAdopted && React.createElement('button', {
+                      !isAdopted && React.createElement('button', { type: 'button',
                         onClick: function () {
                           if (canAdopt) {
                             var nr15 = Object.assign({}, resources); nr15.science -= 10; upd('colonyRes', nr15);
@@ -5568,7 +5571,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('div', { className: 'absolute -right-6 -top-6 text-5xl opacity-10', style: { filter: 'blur(3px)' } }, '\uD83C\uDF0D'),
                 React.createElement('div', { className: 'flex justify-between items-center mb-1' },
                   React.createElement('span', { className: 'text-xs font-bold', style: { color: '#fbbf24', textShadow: '0 0 8px rgba(251,191,36,0.3)' } }, t('stem.spacecolony.cultural_integration', '\uD83C\uDF0D Cultural Integration')),
-                  React.createElement('button', { onClick: function () { upd('tradNarration', null); }, className: 'text-amber-500 text-xs hover:text-amber-300 transition-colors' }, '\u2715')
+                  React.createElement('button', { type: 'button', onClick: function () { upd('tradNarration', null); }, className: 'text-amber-500 text-xs hover:text-amber-300 transition-colors motion-reduce:transition-none' }, '\u2715')
                 ),
                 React.createElement('p', { className: 'text-xs text-amber-100 italic leading-relaxed' }, '\uD83C\uDFA4 ' + d.tradNarration)
               ),
@@ -5588,7 +5591,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       React.createElement('div', { className: 'text-xs text-slate-200 capitalize' }, vk3),
                       React.createElement('div', { className: 'w-full bg-slate-700 rounded-full h-1.5 mt-1' },
                         React.createElement('div', {
-                          className: 'h-1.5 rounded-full transition-all ' + (val > 60 ? 'bg-green-500' : val > 40 ? 'bg-amber-500' : 'bg-red-500'),
+                          className: 'h-1.5 rounded-full transition-all motion-reduce:transition-none ' + (val > 60 ? 'bg-green-500' : val > 40 ? 'bg-amber-500' : 'bg-red-500'),
                           style: { width: val + '%' }
                         })
                       ),
@@ -5633,7 +5636,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var eraReady = rd2.era === 'expansion' ? (era !== 'survival') : rd2.era === 'prosperity' ? (era === 'prosperity' || era === 'transcendence') : rd2.era === 'transcendence' ? era === 'transcendence' : true;
                     var eraGradients = { expansion: 'linear-gradient(135deg, #172554, #1e1b4b)', prosperity: 'linear-gradient(135deg, #312e81, #4a1d96)', transcendence: 'linear-gradient(135deg, #4a1d96, #831843)' };
                     return React.createElement('div', {
-                      key: rd2.id, className: 'p-2 rounded-xl border flex items-center justify-between transition-all ' + (eraReady && canResearch ? 'hover:scale-[1.01]' : ''),
+                      key: rd2.id, className: 'p-2 rounded-xl border flex items-center justify-between transition-all motion-reduce:transition-none ' + (eraReady && canResearch ? 'hover:scale-[1.01]' : ''),
                       style: isResearched ? { background: 'linear-gradient(135deg, #2e1065, #4c1d95)', borderColor: '#8b5cf6', boxShadow: '0 0 10px rgba(139,92,246,0.2)' } : eraReady && canResearch ? { background: eraGradients[rd2.era] || '#0f172a', borderColor: '#6366f140' } : { background: '#0f172a', borderColor: '#1e293b', opacity: 0.4 }
                     },
                       React.createElement('div', { className: 'flex items-center gap-2' },
@@ -5647,7 +5650,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           eraReady && !prereqReady && React.createElement('div', { className: 'text-xs text-amber-300' }, '\u2192 First research: ' + (rd2.requires || []).join(' + '))
                         )
                       ),
-                      !isResearched && eraReady && _aiUsable('text', callGemini) && React.createElement('button', {
+                      !isResearched && eraReady && _aiUsable('text', callGemini) && React.createElement('button', { type: 'button',
                         onClick: function () {
                           // In-flight guard: scienceGate is shared with wonders / building MCQ.
                           // A second click while one is loading would clobber scienceGate.
@@ -5685,13 +5688,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 greatScientists.length === 0 && React.createElement('div', { className: 'text-center text-slate-600 text-xs py-4' }, t('stem.spacecolony.no_great_scientists_yet_maintain_high_', 'No Great Scientists yet. Maintain high science reserves!')),
                 React.createElement('div', { className: 'grid grid-cols-3 gap-2' },
                   greatScientists.map(function (gs4, gi) {
-                    return React.createElement('div', { key: gi, className: 'rounded-xl p-2 text-center transition-all hover:scale-[1.03]', style: { background: 'linear-gradient(135deg, #451a03, #1c1917)', border: '1px solid #ca8a0440', boxShadow: '0 0 10px rgba(202,138,4,0.15)' } },
+                    return React.createElement('div', { key: gi, className: 'rounded-xl p-2 text-center transition-all motion-reduce:transition-none hover:scale-[1.03]', style: { background: 'linear-gradient(135deg, #451a03, #1c1917)', border: '1px solid #ca8a0440', boxShadow: '0 0 10px rgba(202,138,4,0.15)' } },
                       React.createElement('div', { className: 'text-2xl', style: { animation: 'kp-float 5s infinite' } }, gs4.icon),
                       React.createElement('div', { className: 'text-xs font-bold mt-1', style: { color: '#fde68a', textShadow: '0 0 6px rgba(253,230,138,0.3)' } }, gs4.name),
                       React.createElement('div', { className: 'text-xs text-cyan-400' }, t('stem.spacecolony.ai_simulation', '\uD83E\uDD16 AI Simulation')),
                       React.createElement('div', { className: 'text-xs text-yellow-400' }, '+' + gs4.amount + ' ' + gs4.bonus + '/turn'),
                       React.createElement('div', { className: 'text-xs text-slate-200 mt-1 italic' }, gs4.fact),
-                      _aiUsable('text', callGemini) && React.createElement('button', {
+                      _aiUsable('text', callGemini) && React.createElement('button', { type: 'button',
                         onClick: function () {
                           // In-flight guard: avoid stacking mentor calls.
                           if (d.mentorChatLoading) return;
@@ -5701,7 +5704,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             if (d.colonyTTS) colonySpeak(mentorResult, gs4.specialty === 'biology' || gs4.name === 'Mae Jemison' || gs4.name === 'Rachel Carson' || gs4.name === 'Rosalind Franklin' || gs4.name === 'Ada Lovelace' ? 'female' : 'narrator');
                           }).catch(function () { upd('mentorChatLoading', null); });
                         },
-                        className: 'transition-colors mt-1 w-full py-1 rounded-lg bg-yellow-800 text-yellow-200 text-[0.6875rem] font-bold hover:bg-yellow-900 active:scale-[0.97]', style: { fontSize: '0.75rem' }
+                        className: 'transition-colors motion-reduce:transition-none mt-1 w-full py-1 rounded-lg bg-yellow-800 text-yellow-200 text-[0.6875rem] font-bold hover:bg-yellow-900 active:scale-[0.97]', style: { fontSize: '0.75rem' }
                       }, d.mentorChatLoading === gs4.name ? '\u23F3...' : '\uD83D\uDCAC Consult')
                     );
                   })
@@ -5709,7 +5712,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 d.mentorChat && React.createElement('div', { className: 'mt-2 rounded-xl p-3', style: { background: 'linear-gradient(135deg, #451a03, #422006)', border: '1px solid #ca8a04', boxShadow: '0 0 15px rgba(202,138,4,0.2)', animation: 'kp-fadeIn 0.5s ease-out' } },
                   React.createElement('div', { className: 'flex justify-between items-center mb-1' },
                     React.createElement('span', { className: 'text-xs font-bold text-yellow-300' }, d.mentorChat.icon + ' ' + d.mentorChat.name + ' (AI)'),
-                    React.createElement('button', { onClick: function () { upd('mentorChat', null); }, className: 'text-yellow-500 text-xs' }, '\u2715')
+                    React.createElement('button', { type: 'button', onClick: function () { upd('mentorChat', null); }, className: 'text-yellow-500 text-xs' }, '\u2715')
                   ),
                   React.createElement('p', { className: 'text-xs text-yellow-100 leading-relaxed italic' }, '\u201C' + d.mentorChat.text + '\u201D')
                 ),
@@ -5765,7 +5768,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         var hypothesisLog = gameLog.slice(); hypothesisLog.push('\uD83D\uDCCB Working model: ' + hypothesis.title); upd('colonyLog', hypothesisLog);
                         if (addToast) addToast((wasUnchosen ? 'Working model adopted: ' : 'Working model revised: ') + hypothesis.title, 'info');
                         if (wasUnchosen && typeof addXP === 'function') addXP(20, 'Kepler Colony: Evidence-based model');
-                      }, className: 'w-full rounded-lg px-2 py-1.5 text-xs font-bold transition-colors ' + (isWorking ? 'bg-emerald-900/50 text-emerald-300' : canChoose ? 'bg-orange-800 text-orange-100 hover:bg-orange-700' : 'bg-slate-800 text-slate-300') },
+                      }, className: 'w-full rounded-lg px-2 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none ' + (isWorking ? 'bg-emerald-900/50 text-emerald-300' : canChoose ? 'bg-orange-800 text-orange-100 hover:bg-orange-700' : 'bg-slate-800 text-slate-300') },
                         isWorking ? '\u2713 Current working model' : fieldEvidence.length < 2 ? 'Need 2 observations' : 'Adopt working model'
                       )
                     );
@@ -6003,7 +6006,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   React.createElement('span', { className: 'text-xs font-bold text-indigo-300' },
                     (settlers[d.talkSettler] ? settlers[d.talkSettler].icon + ' ' + settlers[d.talkSettler].name : '') + ' says:'
                   ),
-                  React.createElement('button', { onClick: function () { upd('settlerChat', null); }, className: 'text-indigo-400 text-xs' }, '\u2715')
+                  React.createElement('button', { type: 'button', onClick: function () { upd('settlerChat', null); }, className: 'text-indigo-400 text-xs' }, '\u2715')
                 ),
                 React.createElement('p', { className: 'text-xs text-indigo-200 leading-relaxed italic' },
                   d.settlerChatLoading ? '\u23F3 Thinking...' : d.settlerChat
@@ -6019,7 +6022,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   [['food', 'energy'], ['energy', 'materials'], ['materials', 'science'], ['water', 'food'], ['science', 'energy']].map(function (pair) {
                     var from = pair[0]; var to = pair[1];
                     var icons = { food: '\uD83C\uDF3E', energy: '\u26A1', water: '\uD83D\uDCA7', materials: '\uD83E\uDEA8', science: '\uD83D\uDD2C' };
-                    return React.createElement('button', {
+                    return React.createElement('button', { type: 'button',
                       key: from + to,
                       onClick: function () {
                         if (resources[from] >= 5) {
@@ -6028,7 +6031,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         }
                       },
                       disabled: resources[from] < 5,
-                      className: 'px-2 py-1 rounded-lg text-xs border ' + (resources[from] >= 5 ? 'transition-colors border-slate-600 bg-slate-900 text-slate-300 hover:border-indigo-500' : 'border-slate-700 bg-slate-900/50 text-slate-600')
+                      className: 'px-2 py-1 rounded-lg text-xs border ' + (resources[from] >= 5 ? 'transition-colors motion-reduce:transition-none border-slate-600 bg-slate-900 text-slate-300 hover:border-indigo-500' : 'border-slate-700 bg-slate-900/50 text-slate-600')
                     }, icons[from] + '\u2192' + icons[to]);
                   })
                 )
@@ -6042,7 +6045,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     React.createElement('span', { className: 'text-xs text-cyan-400 font-bold' }, activeExpedition.turnsLeft + ' turns left')
                   ),
                   React.createElement('div', { className: 'w-full h-3 rounded-full overflow-hidden', style: { background: '#0f172a' } },
-                    React.createElement('div', { className: 'h-3 rounded-full transition-all', style: { width: ((activeExpedition.totalTurns - activeExpedition.turnsLeft) / activeExpedition.totalTurns * 100) + '%', background: 'linear-gradient(90deg, #06b6d4, #22d3ee)', animation: 'kp-barFill 1s ease-out', boxShadow: '0 0 8px rgba(6,182,212,0.4)' } })
+                    React.createElement('div', { className: 'h-3 rounded-full transition-all motion-reduce:transition-none', style: { width: ((activeExpedition.totalTurns - activeExpedition.turnsLeft) / activeExpedition.totalTurns * 100) + '%', background: 'linear-gradient(90deg, #06b6d4, #22d3ee)', animation: 'kp-barFill 1s ease-out', boxShadow: '0 0 8px rgba(6,182,212,0.4)' } })
                   ),
                   React.createElement('div', { className: 'mt-1 text-xs text-cyan-400/60' }, t('stem.spacecolony.crew_is_exploring_results_on_completio', 'Crew is exploring... Results on completion.'))
                 ),
@@ -6054,7 +6057,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     { type: 'Orbital Scan', icon: '\uD83D\uDE80', desc: t('stem.spacecolony.launch_satellite_for_planetary_survey', 'Launch satellite for planetary survey.'), cost: { energy: 15, science: 10 }, turns: 4, color: '#06b6d4' }
                   ].map(function(exp) {
                     var canLaunch = Object.keys(exp.cost).every(function(k) { return resources[k] >= exp.cost[k]; }) && actionPoints >= 2;
-                    return React.createElement('button', { key: exp.type, onClick: function() {
+                    return React.createElement('button', { type: 'button', key: exp.type, onClick: function() {
                       if (!canLaunch) return;
                       if (!spendAP(2)) return;
                       var nr = Object.assign({}, resources); Object.keys(exp.cost).forEach(function(k) { nr[k] -= exp.cost[k]; }); upd('colonyRes', nr);
@@ -6062,7 +6065,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       var nl = gameLog.slice(); nl.push('\u26F5 Launched: ' + exp.type); upd('colonyLog', nl);
                       if (addToast) addToast('\u26F5 ' + exp.type + ' launched! Returns in ' + exp.turns + ' turns.', 'success');
                     }, disabled: !canLaunch,
-                      className: 'p-2.5 rounded-xl text-left transition-all ' + (canLaunch ? 'hover:scale-[1.02]' : ''),
+                      className: 'p-2.5 rounded-xl text-left transition-all motion-reduce:transition-none ' + (canLaunch ? 'hover:scale-[1.02]' : ''),
                       style: canLaunch ? { background: 'linear-gradient(135deg, #0f172a, #164e63)', border: '1px solid ' + exp.color + '40', boxShadow: '0 0 8px ' + exp.color + '15' } : { background: '#0f172a', border: '1px solid #1e293b', opacity: 0.4 }
                     },
                       React.createElement('div', { className: 'flex items-center gap-1.5 mb-1' },
@@ -6077,7 +6080,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 d.expResult && React.createElement('div', { className: 'mt-2 rounded-xl p-3', style: { background: 'linear-gradient(135deg, #0c4a6e, #164e63)', border: '1px solid #06b6d4', animation: 'kp-fadeIn 0.5s ease-out' } },
                   React.createElement('div', { className: 'flex justify-between items-center mb-1' },
                     React.createElement('span', { className: 'text-xs font-bold text-cyan-200' }, (d.expResult.emoji || '\u26F5') + ' ' + d.expResult.title),
-                    React.createElement('button', { onClick: function() { upd('expResult', null); }, className: 'text-cyan-400 text-xs' }, '\u2715')
+                    React.createElement('button', { type: 'button', onClick: function() { upd('expResult', null); }, className: 'text-cyan-400 text-xs' }, '\u2715')
                   ),
                   React.createElement('p', { className: 'text-xs text-cyan-100 leading-relaxed italic' }, d.expResult.narrative),
                   d.expResult.observation && React.createElement('div', { className: 'mt-2 rounded-lg bg-slate-950/60 border border-cyan-800 px-3 py-2 text-xs text-cyan-100' }, React.createElement('span', { className: 'font-black text-cyan-300' }, 'OBSERVATION: '), d.expResult.observation),
@@ -6094,7 +6097,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var progress = wonders[wd.id + '_progress'] || 0;
                     var eraOk = wd.era === 'prosperity' ? (era === 'prosperity' || era === 'transcendence') : wd.era === 'transcendence' ? era === 'transcendence' : true;
                     var canAfford = eraOk && !isComplete && Object.keys(wd.cost).every(function(k) { return resources[k] >= wd.cost[k]; });
-                    return React.createElement('div', { key: wd.id, className: 'rounded-xl p-3 transition-all ' + (isComplete ? '' : canAfford ? 'hover:scale-[1.01]' : ''),
+                    return React.createElement('div', { key: wd.id, className: 'rounded-xl p-3 transition-all motion-reduce:transition-none ' + (isComplete ? '' : canAfford ? 'hover:scale-[1.01]' : ''),
                       style: isComplete ? { background: 'linear-gradient(135deg, #78350f, #92400e)', border: '2px solid #f59e0b', boxShadow: '0 0 20px rgba(245,158,11,0.3)', animation: 'kp-glow 3s infinite' } : canAfford ? { background: 'linear-gradient(135deg, #1c1917, #292524)', border: '1px solid #78350f' } : { background: '#0f172a', border: '1px solid #1e293b', opacity: 0.5 }
                     },
                       React.createElement('div', { className: 'flex items-center justify-between mb-1' },
@@ -6106,7 +6109,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           )
                         ),
                         isComplete ? React.createElement('span', { className: 'text-xs font-bold px-2 py-0.5 rounded-full', style: { background: '#f59e0b30', color: '#fbbf24', border: '1px solid #f59e0b' } }, t('stem.spacecolony.complete', '\u2728 COMPLETE')) :
-                        (canAfford && _aiUsable('text', callGemini)) ? React.createElement('button', {
+                        (canAfford && _aiUsable('text', callGemini)) ? React.createElement('button', { type: 'button',
                           onClick: function() {
                             // In-flight guard: scienceGate shared with research / building MCQ.
                             if (d.scienceGateLoading || d.scienceGate || !_aiUsable('text', callGemini)) return;
@@ -6148,7 +6151,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   rovers.map(function (rv3, ri) {
                     var rvDef3 = getRoverDef(rv3.type);
                     var isSelected = selectedRover === rv3.id;
-                    return React.createElement('div', { key: rv3.id, role: 'button', tabIndex: 0, 'aria-label': (isSelected ? 'Deselect ' : 'Select ') + rvDef3.name + ' rover at ' + rv3.x + ',' + rv3.y, 'aria-pressed': isSelected, onKeyDown: function(e) { if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); upd('selectedRover', isSelected ? null : rv3.id); } }, className: 'rounded-lg p-2 flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.01]', onClick: function() { upd('selectedRover', isSelected ? null : rv3.id); },
+                    return React.createElement('div', { key: rv3.id, role: 'button', tabIndex: 0, 'aria-label': (isSelected ? 'Deselect ' : 'Select ') + rvDef3.name + ' rover at ' + rv3.x + ',' + rv3.y, 'aria-pressed': isSelected, onKeyDown: function(e) { if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); upd('selectedRover', isSelected ? null : rv3.id); } }, className: 'rounded-lg p-2 flex items-center gap-2 cursor-pointer transition-all motion-reduce:transition-none hover:scale-[1.01]', onClick: function() { upd('selectedRover', isSelected ? null : rv3.id); },
                       style: isSelected ? { background: 'linear-gradient(135deg, #164e63, #155e75)', border: '1px solid #06b6d4', boxShadow: '0 0 10px rgba(6,182,212,0.2)' } : { background: '#0f172a', border: '1px solid #1e293b' }
                     },
                       React.createElement('span', { className: 'text-xl' }, rvDef3.icon),
@@ -6162,15 +6165,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           React.createElement('span', { className: 'text-xs text-emerald-400' }, '\uD83D\uDC63 ' + rv3.movesLeft + '/' + rvDef3.maxMoves + ' moves')
                         )
                       ),
-                      React.createElement('button', { onClick: function(e) { e.stopPropagation(); refuelRover(rv3.id); }, className: 'px-1.5 py-0.5 rounded text-xs font-bold', style: { background: '#164e63', color: '#67e8f9', border: '1px solid #06b6d440' } }, t('stem.spacecolony.4', '\u26FD +4'))
+                      React.createElement('button', { type: 'button', onClick: function(e) { e.stopPropagation(); refuelRover(rv3.id); }, className: 'px-1.5 py-0.5 rounded text-xs font-bold', style: { background: '#164e63', color: '#67e8f9', border: '1px solid #06b6d440' } }, t('stem.spacecolony.4', '\u26FD +4'))
                     );
                   })
                 ),
                 React.createElement('div', { className: 'grid grid-cols-3 gap-1.5' },
                   roverDefs.map(function (rd4) {
                     var canBuild2 = Object.keys(rd4.cost).every(function(k) { return resources[k] >= rd4.cost[k]; });
-                    return React.createElement('button', { key: rd4.type, onClick: function() { if(canBuild2) buildRover(rd4.type); }, disabled: !canBuild2,
-                      className: 'p-2 rounded-lg text-center transition-all ' + (canBuild2 ? 'hover:scale-[1.03]' : ''),
+                    return React.createElement('button', { type: 'button', key: rd4.type, onClick: function() { if(canBuild2) buildRover(rd4.type); }, disabled: !canBuild2,
+                      className: 'p-2 rounded-lg text-center transition-all motion-reduce:transition-none ' + (canBuild2 ? 'hover:scale-[1.03]' : ''),
                       style: canBuild2 ? { background: 'linear-gradient(135deg, #0f172a, #164e63)', border: '1px solid ' + rd4.color + '40', color: rd4.color } : { background: '#0f172a', border: '1px solid #1e293b', color: '#94a3b8' }
                     },
                       React.createElement('div', { className: 'text-lg' }, rd4.icon),
@@ -6193,9 +6196,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('h4', { className: 'text-xs font-bold text-indigo-400 uppercase mb-1 flex items-center gap-1' }, t('stem.spacecolony.mission_log', '\uD83D\uDCDC Mission Log')),
                 gameLog.slice(-8).reverse().map(function (log, li) { return React.createElement('div', { key: li, className: 'text-xs py-0.5 border-b border-slate-800/50', style: { color: li === 0 ? '#c4b5fd' : '#94a3b8', animation: li === 0 ? 'kp-fadeIn 0.5s ease-out' : 'none' } }, log); })
               ),
-              React.createElement('button', {
+              React.createElement('button', { type: 'button',
                 onClick: function () { upd('colonyPhase', 'setup'); upd('colony', null); upd('colonyMap', null); upd('colonyTurn', 0); upd('colonyEvent', null); upd('scienceGate', null); upd('colonyLog', []); upd('colonyMissionEnd', null); upd('colonyEvacuated', []); upd('colonyTally', null); if (addToast) addToast('Colony reset', 'info'); },
-                className: 'mt-2 w-full py-2 rounded-xl text-xs font-bold transition-all hover:scale-[1.01]',
+                className: 'mt-2 w-full py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none hover:scale-[1.01]',
                 style: { background: 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#94a3b8', border: '1px solid #334155', boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }
               }, t('stem.spacecolony.abandon_start_new', '\u267B Abandon & Start New'))
             )),
@@ -6279,8 +6282,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 React.createElement('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 } },
-                  React.createElement('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ o: iq.o2, w: iq.water, c: iq.co2, h: iq.humidity, r: iq.radiation, b: balanceScore.toFixed(0), st: state }]).slice(-8) }); }, style: { minHeight: 44, padding: '4px 12px', background: '#1e293b', color: '#cbd5e1', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, t('stem.spacecolony.log', '\uD83D\uDCCB Log')),
-                  React.createElement('button', { onClick: function() { setIQ({ o2: 80, water: 75, co2: 70, humidity: 50, radiation: 60, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { minHeight: 44, padding: '4px 12px', background: 'transparent', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 12, cursor: 'pointer' } }, t('stem.spacecolony.reset', '\u21BA Reset'))
+                  React.createElement('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ o: iq.o2, w: iq.water, c: iq.co2, h: iq.humidity, r: iq.radiation, b: balanceScore.toFixed(0), st: state }]).slice(-8) }); }, style: { minHeight: 44, padding: '4px 12px', background: '#1e293b', color: '#cbd5e1', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, t('stem.spacecolony.log', '\uD83D\uDCCB Log')),
+                  React.createElement('button', { type: 'button', onClick: function() { setIQ({ o2: 80, water: 75, co2: 70, humidity: 50, radiation: 60, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { minHeight: 44, padding: '4px 12px', background: 'transparent', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 12, cursor: 'pointer' } }, t('stem.spacecolony.reset', '\u21BA Reset'))
                 ),
                 (iq.log || []).length > 0 && React.createElement('table', { style: { fontSize: 12, width: '100%', borderCollapse: 'collapse', color: '#cbd5e1', marginBottom: 10 } },
                   React.createElement('thead', null, React.createElement('tr', { style: { background: '#1e293b' } },
@@ -6298,7 +6301,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 React.createElement('textarea', { 'aria-label': t('stem.spacecolony.space_colony_subsystem_hypothesis','Space colony subsystem hypothesis'), value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, placeholder: t('stem.spacecolony.hypothesis_free_text_which_subsystem_i', 'Hypothesis (free text): Which subsystem is the bottleneck for thriving? Can you sacrifice one and still thrive?'),
                   style: { width: '100%', minHeight: 60, padding: 6, background: '#1e293b', color: '#e2e8f0', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 12, fontFamily: 'monospace', marginBottom: 10 }, rows: 3 }),
-                !iq.stuckRevealed && React.createElement('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, style: { minHeight: 44, padding: '4px 12px', background: 'rgba(251,191,36,0.15)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.5)', borderRadius: 4, fontSize: 12, fontWeight: 'bold', cursor: 'pointer', marginBottom: 10 } }, t('stem.spacecolony.stuck_show_open_prompts', '\uD83E\uDD14 Stuck \u2014 show open prompts')),
+                !iq.stuckRevealed && React.createElement('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { minHeight: 44, padding: '4px 12px', background: 'rgba(251,191,36,0.15)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.5)', borderRadius: 4, fontSize: 12, fontWeight: 'bold', cursor: 'pointer', marginBottom: 10 } }, t('stem.spacecolony.stuck_show_open_prompts', '\uD83E\uDD14 Stuck \u2014 show open prompts')),
                 iq.stuckRevealed && React.createElement('div', { style: { padding: 10, background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.3)', borderRadius: 4, fontSize: 12, color: '#cbd5e1', marginBottom: 10 } },
                   React.createElement('ul', { style: { margin: 0, paddingLeft: 18 } },
                     React.createElement('li', null, t('stem.spacecolony.set_one_subsystem_to_100_and_the_rest_', 'Set one subsystem to 100% and the rest to 50%. Compare to all-uniform 60%.')),

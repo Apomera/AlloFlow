@@ -108,14 +108,17 @@ const VOICE_MAX_BYTES = 500 * 1024;
 // every component (Sidebar focus pulse, Undo button flash, future
 // uses). Idempotent — re-running the IIFE skips if already present.
 (function injectAnnotationSuiteStyles() {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
   if (document.getElementById('alloflow-anno-suite-styles')) return;
   const s = document.createElement('style');
   s.id = 'alloflow-anno-suite-styles';
   s.textContent = '@keyframes alloflow-anno-pulse { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }\n' +
     '@keyframes alloflow-undo-flash { 0% { background-color: rgba(99,102,241,0.55); transform: scale(0.94); } 60% { background-color: rgba(99,102,241,0.25); } 100% { background-color: transparent; transform: scale(1); } }\n' +
     '.alloflow-undo-flash { animation: alloflow-undo-flash 0.45s ease-out; }\n' +
-    '@media (prefers-reduced-motion: reduce) { .alloflow-undo-flash { animation: none !important; } }';
+    '[data-annotation-suite] button,[data-annotation-suite] a,[data-annotation-suite] input,[data-annotation-suite] select,[data-annotation-suite] textarea,[data-annotation-suite] summary,[data-annotation-suite] [role="button"]{touch-action:manipulation;}\n' +
+    '[data-annotation-suite] button:focus-visible,[data-annotation-suite] a:focus-visible,[data-annotation-suite] input:focus-visible,[data-annotation-suite] select:focus-visible,[data-annotation-suite] textarea:focus-visible,[data-annotation-suite] summary:focus-visible,[data-annotation-suite] [role="button"]:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}\n' +
+    '@media (forced-colors: active){[data-annotation-suite] button:focus-visible,[data-annotation-suite] a:focus-visible,[data-annotation-suite] input:focus-visible,[data-annotation-suite] select:focus-visible,[data-annotation-suite] textarea:focus-visible,[data-annotation-suite] summary:focus-visible,[data-annotation-suite] [role="button"]:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}\n' +
+    '@media (prefers-reduced-motion: reduce) { .alloflow-undo-flash { animation: none !important; } [data-annotation-suite],[data-annotation-suite] *,[data-annotation-suite] *::before,[data-annotation-suite] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;} }';
   document.head.appendChild(s);
 })();
 
@@ -303,7 +306,7 @@ function announceAnnotationMove(message) {
 
 function makeKeyboardMoveHandler(annotation, hostFinder, onMove, onActivate) {
   return function (e) {
-    if (e && (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || (e.nativeEvent && e.nativeEvent.keyCode === 229))) return;
+    if (e && (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || (e.nativeEvent && e.nativeEvent.keyCode === 229) || e.ctrlKey || e.metaKey || e.altKey)) return;
     if ((e.key === 'Enter' || e.key === ' ') && onActivate) {
       e.preventDefault();
       onActivate();
@@ -497,7 +500,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove }) {
         }}
         onKeyDown={function (e) {
           if (e && (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229)) return;
-          if (e.key === 'Escape' || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); commit(); }
+          if ((e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); commit(); }
         }}
         placeholder={t("placeholders.type_note")}
         rows={3}
@@ -1852,7 +1855,7 @@ function focusAnnotation(hostEl, a) {
   if (typeof fy === 'number' && typeof hostEl.scrollTo === 'function') {
     // Scroll so the focus point sits ~30% from the top of the visible area.
     const targetTop = Math.max(0, fy - (hostEl.clientHeight || 0) * 0.30);
-    try { hostEl.scrollTo({ top: targetTop, behavior: 'smooth' }); }
+    try { hostEl.scrollTo({ top: targetTop, behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); }
     catch (_) { hostEl.scrollTop = targetTop; }
   }
   // Pulse: drop a temporary ring at the focus point that fades out.
@@ -1987,12 +1990,13 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
   const mineCount = isTeacher ? counts.teacher : counts.student;
   return (
     <div
+      data-annotation-suite="true"
       className="fixed top-16 right-3 z-[60] bg-white border border-slate-300 rounded-xl shadow-2xl flex flex-col"
       style={{ width: 300, maxHeight: 'calc(100vh - 120px)' }}
       role="region"
       aria-labelledby="annotation-list-title"
       onKeyDown={function (e) {
-        if (e && (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229)) return;
+        if (e && (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey)) return;
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();

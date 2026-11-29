@@ -378,9 +378,26 @@ describe('older results files', () => {
 });
 
 describe('the learner label', () => {
-  it('is asked for as a code name or first name', () => {
+  // 2026-11-27 (Item 2.5): students pick a two-word code name from dropdowns instead of typing a real name.
+  it('is asked for as a two-word code name from dropdowns with no free-text name box', () => {
     const t = open();
-    expect(t.d.querySelector('label[for="learner-name"]').textContent).toBe('Your code name or first name');
+    expect(t.d.getElementById('learner-name').type).toBe('hidden');
+    const adj = t.d.getElementById('learner-adj');
+    const animal = t.d.getElementById('learner-animal');
+    expect(adj && adj.tagName).toBe('SELECT');
+    expect(animal && animal.tagName).toBe('SELECT');
+    expect(adj.options.length).toBeGreaterThanOrEqual(45);
+    expect(animal.options.length).toBeGreaterThanOrEqual(50);
+    expect(t.d.querySelector('label[for="learner-adj"]').textContent).toBe('Your code name or first name');
+    expect(adj.getAttribute('aria-label')).toBe('Pick an adjective');
+    expect(animal.getAttribute('aria-label')).toBe('Pick an animal');
+    const firstAdj = adj.options[1].value;
+    const firstAnimal = animal.options[1].value;
+    adj.value = firstAdj;
+    adj.dispatchEvent(new t.w.Event('change'));
+    animal.value = firstAnimal;
+    animal.dispatchEvent(new t.w.Event('change'));
+    expect(t.d.getElementById('learner-name').value).toBe(firstAdj + ' ' + firstAnimal);
   });
   it('is pre-filled from #learner=, decoded, trimmed and capped at 60 like typed input', () => {
     const t = open({ hash: '#learner=Blue%20Heron7' });

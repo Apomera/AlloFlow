@@ -39,42 +39,53 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 (function () {
   'use strict';
   if (!window.StemLab || typeof window.StemLab.registerTool !== 'function') return;
-  // WCAG 1.4.3 high contrast + Data Lab studio micro-transitions
+  // WCAG 1.4.3 high contrast (strictly scoped to .theme-contrast [data-stem-tool-shell="dataLab"])
+  // plus separate Data Lab studio micro-transitions & workbench stylesheet
   (function() {
-    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-datalab-hc-css')) return;
-    var st = document.createElement('style');
-    st.id = 'allo-datalab-hc-css';
-    st.textContent = [
-      ".theme-contrast [data-stem-tool-shell=\"dataLab\"] button:is([class*=\"bg-gradient-to-\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}",
-      "[data-datalab-launcher] button{transition:transform 120ms ease,background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease}",
-      "[data-datalab-launcher] button:not([disabled]):hover{transform:translateY(-1px)}",
-      "[data-datalab-launcher] :focus-visible{outline:3px solid #6366f1;outline-offset:2px}",
-      // ── Data Lab live-motion studio craft (GPU-composited transform/opacity/background-position; zero SVG/Canvas per dataLab_engage invariant) ──
-      "@keyframes dlBarSheen{0%,58%{transform:translateX(-150%) skewX(-22deg);opacity:0}70%{opacity:0.9}88%{opacity:0.65}100%{transform:translateX(320%) skewX(-22deg);opacity:0}}",
-      "@keyframes dlBarBreath{0%,100%{transform:scaleY(1);opacity:0.94}50%{transform:scaleY(1.06);opacity:1}}",
-      "@keyframes dlBeaconPulse{0%,100%{transform:scale(1);opacity:0.65}50%{transform:scale(1.16);opacity:1}}",
-      "@keyframes dlRefFlow{from{background-position:0 0}to{background-position:24px 0}}",
-      "@keyframes dlCurveGlow{0%,100%{opacity:0.78}50%{opacity:1}}",
-      "[data-datalab-launcher] .dl-bar-sheen{position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent);pointer-events:none;animation:dlBarSheen 5.6s ease-in-out infinite}",
-      "[data-datalab-launcher] .dl-emblem-bar{transform-origin:bottom center;animation:dlBarBreath 3.6s ease-in-out infinite}",
-      "[data-datalab-launcher] .dl-beacon-pulse{animation:dlBeaconPulse 2.6s ease-in-out infinite}",
-      "[data-datalab-launcher] .dl-ref-flow{background-image:repeating-linear-gradient(90deg,rgba(125,211,252,0.5) 0 6px,transparent 6px 12px);background-size:24px 100%;animation:dlRefFlow 2.6s linear infinite;pointer-events:none}",
-      "[data-datalab-launcher] .dl-curve-glow{animation:dlCurveGlow 3.2s ease-in-out infinite}",
-      "@media (prefers-reduced-motion:reduce){[data-datalab-launcher] button{transition:none!important;transform:none!important}[data-datalab-launcher] .dl-bar-sheen,[data-datalab-launcher] .dl-emblem-bar,[data-datalab-launcher] .dl-beacon-pulse,[data-datalab-launcher] .dl-ref-flow,[data-datalab-launcher] .dl-curve-glow{animation:none!important;transform:none!important}[data-datalab-launcher] .dl-bar-sheen{opacity:0!important}}",
-      "[data-datalab-theme=\"contrast\"] .dl-deco-sheen,[data-datalab-theme=\"contrast\"] .dl-deco-glow,.theme-contrast [data-datalab-launcher] .dl-deco-sheen,.theme-contrast [data-datalab-launcher] .dl-deco-glow{display:none!important}",
-      "[data-datalab-theme=\"contrast\"] .dl-emblem-bar,[data-datalab-theme=\"contrast\"] .dl-beacon-pulse,[data-datalab-theme=\"contrast\"] .dl-ref-flow,[data-datalab-theme=\"contrast\"] .dl-curve-glow,.theme-contrast [data-datalab-launcher] .dl-emblem-bar,.theme-contrast [data-datalab-launcher] .dl-beacon-pulse,.theme-contrast [data-datalab-launcher] .dl-ref-flow,.theme-contrast [data-datalab-launcher] .dl-curve-glow{animation:none!important;transform:none!important}",
-      "@media (forced-colors:active){[data-datalab-launcher] .dl-deco-sheen,[data-datalab-launcher] .dl-deco-glow{display:none!important}[data-datalab-launcher] .dl-emblem-bar,[data-datalab-launcher] .dl-beacon-pulse,[data-datalab-launcher] .dl-ref-flow,[data-datalab-launcher] .dl-curve-glow{animation:none!important;transform:none!important}}",
-      "[data-datalab-theme=\"dark\"] .bg-white,[data-datalab-theme=\"dark\"] .bg-slate-50{background-color:#0f172a!important;color:#e2e8f0!important;border-color:#334155!important}",
-      "[data-datalab-theme=\"dark\"] .text-slate-900,[data-datalab-theme=\"dark\"] .text-slate-800,[data-datalab-theme=\"dark\"] .text-slate-700{color:#f1f5f9!important}",
-      "[data-datalab-theme=\"dark\"] .text-slate-600{color:#cbd5e1!important}",
-      "[data-datalab-theme=\"dark\"] .border-slate-300,[data-datalab-theme=\"dark\"] .border-slate-500{border-color:#334155!important}",
-      "[data-datalab-theme=\"dark\"] input,[data-datalab-theme=\"dark\"] select,[data-datalab-theme=\"dark\"] textarea{background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}",
-      "[data-datalab-theme=\"contrast\"] .bg-white,[data-datalab-theme=\"contrast\"] .bg-slate-50{background-color:#000!important;color:#fff!important;border-color:#ffff00!important}",
-      "[data-datalab-theme=\"contrast\"] .text-slate-900,[data-datalab-theme=\"contrast\"] .text-slate-800,[data-datalab-theme=\"contrast\"] .text-slate-700,[data-datalab-theme=\"contrast\"] .text-slate-600{color:#fff!important}",
-      "[data-datalab-theme=\"contrast\"] h2,[data-datalab-theme=\"contrast\"] h3{color:#ffff00!important}",
-      "[data-datalab-theme=\"contrast\"] :focus-visible{outline:3px solid #00ff00!important;outline-offset:2px}"
-    ].join('\n');
-    document.head.appendChild(st);
+    if (typeof document === 'undefined' || !document.head) return;
+    if (!document.getElementById('allo-datalab-hc-css')) {
+      var st = document.createElement('style');
+      st.id = 'allo-datalab-hc-css';
+      st.textContent = ".theme-contrast [data-stem-tool-shell=\"dataLab\"] button:is([class*=\"bg-gradient-to-\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-launcher] .dl-deco-sheen,.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-launcher] .dl-deco-glow{display:none!important}.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-launcher] .dl-emblem-bar,.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-launcher] .dl-beacon-pulse,.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-launcher] .dl-ref-flow,.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-launcher] .dl-curve-glow{animation:none!important;transform:none!important}.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-workbench] .bg-white,.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-workbench] .bg-slate-50{background-color:#000!important;color:#fff!important;border-color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-workbench] h2,.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-workbench] h3,.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-workbench] h4{color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"dataLab\"] [data-datalab-workbench] :focus-visible{outline:3px solid #00ff00!important;outline-offset:2px}";
+      document.head.appendChild(st);
+    }
+    if (!document.getElementById('allo-datalab-workbench-css')) {
+      var wbSt = document.createElement('style');
+      wbSt.id = 'allo-datalab-workbench-css';
+      wbSt.textContent = [
+        "[data-datalab-launcher] button{transition:transform 120ms ease,background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease}",
+        "[data-datalab-launcher] button:not([disabled]):hover{transform:translateY(-1px)}",
+        "[data-datalab-launcher] :focus-visible{outline:3px solid #6366f1;outline-offset:2px}",
+        // ── Data Lab live-motion studio craft (GPU-composited transform/opacity/background-position; zero SVG/Canvas per dataLab_engage invariant) ──
+        "@keyframes dlBarSheen{0%,58%{transform:translateX(-150%) skewX(-22deg);opacity:0}70%{opacity:0.9}88%{opacity:0.65}100%{transform:translateX(320%) skewX(-22deg);opacity:0}}",
+        "@keyframes dlBarBreath{0%,100%{transform:scaleY(1);opacity:0.94}50%{transform:scaleY(1.06);opacity:1}}",
+        "@keyframes dlBeaconPulse{0%,100%{transform:scale(1);opacity:0.65}50%{transform:scale(1.16);opacity:1}}",
+        "@keyframes dlRefFlow{from{background-position:0 0}to{background-position:24px 0}}",
+        "@keyframes dlCurveGlow{0%,100%{opacity:0.78}50%{opacity:1}}",
+        "[data-datalab-launcher] .dl-bar-sheen{position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent);pointer-events:none;animation:dlBarSheen 5.6s ease-in-out infinite}",
+        "[data-datalab-launcher] .dl-emblem-bar{transform-origin:bottom center;animation:dlBarBreath 3.6s ease-in-out infinite}",
+        "[data-datalab-launcher] .dl-beacon-pulse{animation:dlBeaconPulse 2.6s ease-in-out infinite}",
+        "[data-datalab-launcher] .dl-ref-flow{background-image:repeating-linear-gradient(90deg,rgba(125,211,252,0.5) 0 6px,transparent 6px 12px);background-size:24px 100%;animation:dlRefFlow 2.6s linear infinite;pointer-events:none}",
+        "[data-datalab-launcher] .dl-curve-glow{animation:dlCurveGlow 3.2s ease-in-out infinite}",
+        "@media (prefers-reduced-motion:reduce){[data-datalab-launcher] button{transition:none!important;transform:none!important}[data-datalab-launcher] .dl-bar-sheen,[data-datalab-launcher] .dl-emblem-bar,[data-datalab-launcher] .dl-beacon-pulse,[data-datalab-launcher] .dl-ref-flow,[data-datalab-launcher] .dl-curve-glow{animation:none!important;transform:none!important}[data-datalab-launcher] .dl-bar-sheen{opacity:0!important}}",
+        "[data-datalab-theme=\"contrast\"] .dl-deco-sheen,[data-datalab-theme=\"contrast\"] .dl-deco-glow{display:none!important}",
+        "[data-datalab-theme=\"contrast\"] .dl-emblem-bar,[data-datalab-theme=\"contrast\"] .dl-beacon-pulse,[data-datalab-theme=\"contrast\"] .dl-ref-flow,[data-datalab-theme=\"contrast\"] .dl-curve-glow{animation:none!important;transform:none!important}",
+        "@media (forced-colors:active){[data-datalab-launcher] .dl-deco-sheen,[data-datalab-launcher] .dl-deco-glow{display:none!important}[data-datalab-launcher] .dl-emblem-bar,[data-datalab-launcher] .dl-beacon-pulse,[data-datalab-launcher] .dl-ref-flow,[data-datalab-launcher] .dl-curve-glow{animation:none!important;transform:none!important}}",
+        "[data-datalab-theme=\"dark\"] .bg-white,[data-datalab-theme=\"dark\"] .bg-slate-50,[data-datalab-theme=\"dark\"] button.bg-white{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#475569!important}",
+        "[data-datalab-theme=\"dark\"] .text-slate-900,[data-datalab-theme=\"dark\"] .text-slate-800,[data-datalab-theme=\"dark\"] .text-slate-700{color:#f1f5f9!important}",
+        "[data-datalab-theme=\"dark\"] .text-slate-600{color:#cbd5e1!important}",
+        "[data-datalab-theme=\"dark\"] .border-slate-300,[data-datalab-theme=\"dark\"] .border-slate-500{border-color:#334155!important}",
+        "[data-datalab-theme=\"dark\"] input,[data-datalab-theme=\"dark\"] select,[data-datalab-theme=\"dark\"] textarea{background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}",
+        "[data-datalab-theme=\"contrast\"] .bg-white,[data-datalab-theme=\"contrast\"] .bg-slate-50{background-color:#000!important;color:#fff!important;border-color:#ffff00!important}",
+        "[data-datalab-theme=\"contrast\"] .text-slate-900,[data-datalab-theme=\"contrast\"] .text-slate-800,[data-datalab-theme=\"contrast\"] .text-slate-700,[data-datalab-theme=\"contrast\"] .text-slate-600{color:#fff!important}",
+        "[data-datalab-theme=\"contrast\"] h2,[data-datalab-theme=\"contrast\"] h3{color:#ffff00!important}",
+        "[data-datalab-theme=\"contrast\"] :focus-visible{outline:3px solid #00ff00!important;outline-offset:2px}",
+        "[data-datalab-workbench] button{transition:transform 120ms ease,box-shadow 140ms ease}",
+        "[data-datalab-workbench] table{border-collapse:collapse;width:100%}",
+        "[data-datalab-workbench] th,[data-datalab-workbench] td{padding:6px 8px;text-align:start}"
+      ].join('\n');
+      document.head.appendChild(wbSt);
+    }
     if (!document.getElementById('allo-datalab-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-datalab-a11y-css';
@@ -82,6 +93,252 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       document.head.appendChild(a11ySt);
     }
   })();
+
+  // ── Prototype-key safety, deep freeze, fail-closed AI gate, 4-layer crisis screen & mute ──
+  function _isSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _safeOwnGet(obj, key, fallback) {
+    if (!obj || typeof obj !== 'object' || !_isSafeKey(key)) return fallback;
+    return Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : fallback;
+  }
+  function _safeCopy(src) {
+    var out = Object.create(null);
+    if (!src || typeof src !== 'object') return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i += 1) {
+      var k = keys[i];
+      if (_isSafeKey(k)) out[k] = src[k];
+    }
+    return out;
+  }
+  function _safePlainMerge(base, patch) {
+    var out = {};
+    var i, k, keys;
+    if (base && typeof base === 'object') {
+      keys = Object.keys(base);
+      for (i = 0; i < keys.length; i += 1) {
+        k = keys[i];
+        if (_isSafeKey(k)) out[k] = base[k];
+      }
+    }
+    if (patch && typeof patch === 'object') {
+      keys = Object.keys(patch);
+      for (i = 0; i < keys.length; i += 1) {
+        k = keys[i];
+        if (_isSafeKey(k)) out[k] = patch[k];
+      }
+    }
+    return out;
+  }
+  function _deepFreeze(obj, seen) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    if (!seen) seen = [];
+    if (seen.indexOf(obj) >= 0) return obj;
+    seen.push(obj);
+    var names = Object.getOwnPropertyNames(obj);
+    for (var i = 0; i < names.length; i += 1) {
+      var val;
+      try { val = obj[names[i]]; } catch (_) { continue; }
+      if (val && (typeof val === 'object' || typeof val === 'function')) _deepFreeze(val, seen);
+    }
+    return Object.freeze(obj);
+  }
+  function _isDataLabAiAllowed(c) {
+    if (!c || typeof c !== 'object') return false;
+    var fn = c.callGemini;
+    if (c.aiAvailable === false || c.aiHintsEnabled === false || typeof fn !== 'function') return false;
+    if (fn._alloQrBlocked) return false;
+    try {
+      if (typeof window !== 'undefined') {
+        if (window.__alloStudentAiDisabled || window.__alloAiSecretsLocked || window.__alloOfflineOnly) return false;
+        if (typeof window.__alloAiUsable === 'function') {
+          var usable = false;
+          try { usable = !!window.__alloAiUsable(); } catch (_) { return false; }
+          if (!usable) return false;
+        }
+      }
+    } catch (_) {
+      return false;
+    }
+    return true;
+  }
+  function _dlIsGlobalMuted() {
+    try {
+      if (typeof window !== 'undefined') {
+        if (window._alloGlobalMute === true || window.__alloGlobalMuted === true) return true;
+        if (typeof window.__alloIsGlobalMuted === 'function') {
+          try { return !!window.__alloIsGlobalMuted(); } catch (_) { return true; }
+        }
+      }
+    } catch (_) {
+      return true;
+    }
+    return false;
+  }
+  function _dlStopAllAudio(ctx) {
+    try { if (ctx && typeof ctx.stopTTS === 'function') ctx.stopTTS(); } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+  }
+
+  var _DL_CRISIS_RE = /\b(?:kill(?:ing|ed)?\s+(?:my\s*self|myself)|end(?:ing)?\s+(?:my|this)\s+life|want(?:s|ed|ing)?\s+to\s+(?:die|kill\s+myself|end\s+my\s+life)|don['\u2019]?t\s+want\s+to\s+(?:live|be\s+alive|be\s+here\s+anymore)|wish\s+i\s+(?:were|was)\s+dead|hurt(?:ing)?\s+(?:my\s*self|myself)|cut(?:ting)?\s+(?:my\s*self|myself)|overdos(?:e|ed|es|ing)|suicid(?:e|al|ality|ing)|self[\s-]?harm(?:ing|ed)?|hang(?:ing)?\s+myself|jump(?:ing)?\s+off\s+(?:a|the)\s+(?:bridge|roof|building)|kill\s+someone|shoot\s+up|bomb\s+(?:the\s+)?school|being\s+abused|hitting\s+me)\b/i;
+  var _DL_CRISIS_TEXT = 'I want to pause our data investigation for a second. What you typed sounds heavy, and your wellbeing matters more than the assignment. If any of this is real for you right now, please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an immediate emergency. You are not alone.';
+  function _dlNormalizeSafetyText(text) {
+    return String(text == null ? '' : text)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function _dlScreenCrisis(text, opts) {
+    opts = opts || {};
+    var normMsg = _dlNormalizeSafetyText(text);
+    if (!normMsg) return { action: 'continue', crisis: false, nudge: false, message: '' };
+    var toolId = typeof opts.toolId === 'string' && opts.toolId ? opts.toolId : 'dataLab_socratic_tutor';
+    var sourceTag = 'stem_' + toolId;
+    var onFlag = typeof opts.onSafetyFlag === 'function' ? opts.onSafetyFlag : null;
+    var fired = false;
+    var fireFlag = function (payload) {
+      if (fired || !onFlag) return;
+      fired = true;
+      try { onFlag(payload); } catch (_) {}
+    };
+    var l1Nudge = false;
+    var l3Nudge = false;
+
+    // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck (falls through on nudge to L2/L3/L4)
+    var rehearseFn = (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function')
+      ? window.SelHub.safeRehearseCheck
+      : ((typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function') ? window.safeRehearseCheck : null);
+    if (rehearseFn) {
+      try {
+        var r1 = rehearseFn(normMsg, {
+          toolId: toolId,
+          onSafetyFlag: function (p) { fireFlag(p); }
+        });
+        var r1Sev = (r1 && typeof r1 === 'object') ? String(r1.severity || r1.level || r1.category || '').toLowerCase() : '';
+        var r1Block = r1 === false || (r1 && typeof r1 === 'object' && (
+          r1.safe === false || r1.flagged === true || r1.blocked === true || r1.crisis === true ||
+          r1.triggered === true || r1.action === 'block' || Number(r1.tier) >= 3 ||
+          /(critical|crisis|self_harm|self-harm|suicid)/.test(r1Sev)
+        ));
+        if (r1Block) {
+          fireFlag({ severity: 'critical', category: 'self_harm_or_crisis', source: sourceTag, context: normMsg.slice(0, 100), aiGenerated: false });
+          return { action: 'block', crisis: true, nudge: false, message: _DL_CRISIS_TEXT };
+        }
+        if (r1 && typeof r1 === 'object' && r1.action === 'nudge') {
+          l1Nudge = true;
+        }
+      } catch (_) {}
+    }
+
+    // Layer 2: SelHub.scanForCrisis
+    if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+      try {
+        var r2 = window.SelHub.scanForCrisis(normMsg);
+        var r2Sev = (r2 && typeof r2 === 'object') ? String(r2.severity || r2.level || r2.category || r2.type || '').toLowerCase() : '';
+        var r2Hit = r2 === true || (r2 && typeof r2 === 'object' && (
+          r2.triggered === true || r2.hasCrisis === true || r2.crisis === true || r2.isCrisis === true ||
+          r2.matched === true || r2.detected === true || r2.flagged === true || r2.blocked === true ||
+          r2.safe === false || r2.action === 'block' || Number(r2.tier) >= 3 ||
+          /(critical|high|crisis|self_harm|self-harm|suicid)/.test(r2Sev)
+        ));
+        if (r2Hit) {
+          fireFlag({ severity: 'critical', category: 'self_harm_or_crisis', source: sourceTag, context: normMsg.slice(0, 100), aiGenerated: false });
+          return { action: 'block', crisis: true, nudge: false, message: _DL_CRISIS_TEXT };
+        }
+      } catch (_) {}
+    }
+
+    // Layer 3: (__alloShared.SafetyContentChecker || window.SafetyContentChecker)
+    var checker = (typeof window !== 'undefined' && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker)) || null;
+    if (checker) {
+      try {
+        var r3 = typeof checker === 'function' ? checker(normMsg)
+          : (typeof checker.check === 'function' ? checker.check(normMsg)
+          : (typeof checker.checkText === 'function' ? checker.checkText(normMsg)
+          : (typeof checker.checkSelfHarm === 'function' ? checker.checkSelfHarm(normMsg)
+          : (typeof checker.scan === 'function' ? checker.scan(normMsg)
+          : (typeof checker.screen === 'function' ? checker.screen(normMsg) : null)))));
+        var _isL3CrisisItem = function (item) {
+          if (!item) return false;
+          if (item === true) return true;
+          if (typeof item === 'string') return /(critical|crisis|self_harm|self-harm|suicid)/i.test(item);
+          if (typeof item === 'object') {
+            var cat = String(item.category || item.type || item.severity || item.level || '').toLowerCase();
+            return !!(
+              item.safe === false || item.flagged === true || item.blocked === true || item.crisis === true ||
+              item.triggered === true || item.hasCrisis === true || item.isCrisis === true || item.matched === true ||
+              item.detected === true || item.isSelfHarm === true || item.unsafe === true ||
+              item.severity === 'critical' || item.action === 'block' || Number(item.tier) >= 3 ||
+              /(critical|crisis|self_harm|self-harm|suicid)/.test(cat)
+            );
+          }
+          return false;
+        };
+        if (r3 === true) {
+          fireFlag({ severity: 'critical', category: 'self_harm_or_crisis', source: sourceTag, context: normMsg.slice(0, 100), aiGenerated: false });
+          return { action: 'block', crisis: true, nudge: false, message: _DL_CRISIS_TEXT };
+        }
+        if (Array.isArray(r3) && r3.length) {
+          var critItem = null;
+          for (var i3 = 0; i3 < r3.length; i3 += 1) {
+            if (_isL3CrisisItem(r3[i3])) { critItem = r3[i3]; break; }
+          }
+          if (critItem) {
+            var critObj = (critItem && typeof critItem === 'object') ? critItem : null;
+            fireFlag(_safePlainMerge(critObj, {
+              severity: (critObj && critObj.severity) || 'critical',
+              category: (critObj && critObj.category) || 'self_harm_or_crisis',
+              source: sourceTag,
+              context: normMsg.slice(0, 100),
+              aiGenerated: false
+            }));
+            return { action: 'block', crisis: true, nudge: false, message: _DL_CRISIS_TEXT };
+          }
+          var highItem = null;
+          for (var j3 = 0; j3 < r3.length; j3 += 1) {
+            var it3 = r3[j3];
+            if (it3 && typeof it3 === 'object' && (it3.severity === 'high' || it3.action === 'nudge')) { highItem = it3; break; }
+          }
+          if (highItem) {
+            fireFlag(_safePlainMerge(highItem, { source: sourceTag, context: normMsg.slice(0, 100), aiGenerated: false }));
+            l3Nudge = true;
+          }
+        } else if (r3 && (typeof r3 === 'object' || typeof r3 === 'string')) {
+          if (_isL3CrisisItem(r3)) {
+            var r3Obj = typeof r3 === 'object' ? r3 : null;
+            fireFlag(_safePlainMerge(r3Obj, {
+              severity: (r3Obj && r3Obj.severity) || 'critical',
+              category: (r3Obj && r3Obj.category) || 'self_harm_or_crisis',
+              source: sourceTag,
+              context: normMsg.slice(0, 100),
+              aiGenerated: false
+            }));
+            return { action: 'block', crisis: true, nudge: false, message: _DL_CRISIS_TEXT };
+          }
+          if (typeof r3 === 'object' && (r3.action === 'nudge' || r3.severity === 'high')) {
+            fireFlag(_safePlainMerge(r3, { source: sourceTag, context: normMsg.slice(0, 100), aiGenerated: false }));
+            l3Nudge = true;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Layer 4: Normalized local crisis regex
+    if (_DL_CRISIS_RE.test(normMsg)) {
+      fireFlag({ severity: 'critical', category: 'self_harm_or_crisis', source: sourceTag, context: normMsg.slice(0, 100), aiGenerated: false });
+      return { action: 'block', crisis: true, nudge: false, message: _DL_CRISIS_TEXT };
+    }
+
+    if (l1Nudge || l3Nudge) {
+      return { action: 'nudge', crisis: false, nudge: true, message: '' };
+    }
+    return { action: 'continue', crisis: false, nudge: false, message: '' };
+  }
 
   // Phone width: CODAP needs a laptop-size screen to be usable.
   var PHONE_QUERY = '(max-width: 480px)';
@@ -109,15 +366,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   var SURVEY_SLOTS = { 'survey:common': ['survey_travel', 'survey_custom_common'], 'survey:typical': ['survey_pets', 'survey_custom_typical'] };
   // -> [{ inv, ds, graphDone, claimDone }] for the band; unknown ids are skipped.
   function learningPath(catalog, band, completed, graphsMade) {
-    var ids = LEARNING_PATHS[band] || LEARNING_PATHS.g68;
+    var ids = _safeOwnGet(LEARNING_PATHS, band, LEARNING_PATHS.g68);
     var survey = findDataset(catalog, 'classSurvey');
     var out = [];
     ids.forEach(function (id) {
       var ds = null, inv = null;
-      if (SURVEY_SLOTS[id]) {
+      var slot = _safeOwnGet(SURVEY_SLOTS, id, null);
+      if (slot) {
         if (!survey || !survey.investigations.length) return;
         ds = survey;
-        SURVEY_SLOTS[id].forEach(function (sid) { if (!inv) inv = findInvestigation(survey, sid); });
+        slot.forEach(function (sid) { if (!inv) inv = findInvestigation(survey, sid); });
         inv = inv || survey.investigations[0];
       } else {
         for (var i = 0; i < catalog.length && !inv; i += 1) { inv = findInvestigation(catalog[i], id); if (inv) ds = catalog[i]; }
@@ -219,7 +477,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // Untrusted text that repeats the fence words could close a fence early and
   // pose as instructions, so any copy of them inside the content is defused.
   function unfence(value) {
-    return String(value == null ? '' : value).replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, '').replace(/\b(BEGIN|END)[\s_-]*UNTRUSTED/gi, '(quoted fence)');
+    var out = String(value == null ? '' : value)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+    var prev;
+    var guard = 0;
+    do {
+      prev = out;
+      out = out.replace(/\[\s*(?:BEGIN|END)[\s_\-\u00A0]*UNTRUSTED[^\]]*\]/gi, '(quoted fence)');
+      out = out.replace(/\b(?:BEGIN|END)[\s_\-\u00A0]*UNTRUSTED\b/gi, '(quoted fence)');
+      guard += 1;
+    } while (out !== prev && guard < 12);
+    return out;
   }
   function buildTutorPrompt(question, snapshot, history, opts) {
     opts = opts || {};
@@ -235,7 +503,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     ];
     var langName = String(opts.languageName || 'English').replace(/[^\p{L}\p{M} ()'-]/gu, '').slice(0, 40) || 'English';
     lines.push('- Write your whole reply in ' + langName + ', the language the student is using in AlloFlow. Keep dataset and column names exactly as they appear.');
-    if (BAND_PROMPT_TEXT[opts.gradeBand]) lines.push('- The student is in ' + BAND_PROMPT_TEXT[opts.gradeBand] + '; pitch your words and your question at that level.');
+    if (typeof opts.gradeBand === 'string' && opts.gradeBand !== '__proto__' && opts.gradeBand !== 'constructor' && opts.gradeBand !== 'prototype' && Object.prototype.hasOwnProperty.call(BAND_PROMPT_TEXT, opts.gradeBand)) {
+      lines.push('- The student is in ' + BAND_PROMPT_TEXT[opts.gradeBand] + '; pitch your words and your question at that level.');
+    }
     if (opts.investigation && typeof opts.investigation === 'string') {
       lines.push('[BEGIN UNTRUSTED INVESTIGATION QUESTION]');
       lines.push('The student is investigating: ' + unfence(String(opts.investigation).slice(0, 300)));
@@ -256,7 +526,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       lines.push('[BEGIN UNTRUSTED RECENT CONVERSATION]');
       lines.push('RECENT CONVERSATION:');
       hist.forEach(function (turn) {
-        lines.push((turn.role === 'student' ? 'Student: ' : 'Tutor: ') + unfence(String((turn && turn.text) || '').slice(0, 300)));
+        lines.push((turn && turn.role === 'student' ? 'Student: ' : 'Tutor: ') + unfence(String((turn && turn.text) || '').slice(0, 300)));
       });
       lines.push('[END UNTRUSTED RECENT CONVERSATION]');
     }
@@ -307,7 +577,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var r = rawRows[i];
       if (!r || typeof r !== 'object') continue;
       var row = attributes.map(function (a) {
-        return cleanCell(Array.isArray(r) ? r[a.sourceIndex] : (Object.prototype.hasOwnProperty.call(r, a.sourceName) ? r[a.sourceName] : ''));
+        if (Array.isArray(r)) return cleanCell(r[a.sourceIndex]);
+        var k = a.sourceName;
+        var safeK = typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+        return cleanCell(safeK && Object.prototype.hasOwnProperty.call(r, k) ? r[k] : '');
       });
       rows.push(row);
     }
@@ -328,6 +601,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     color: 'indigo',
     category: 'data',
     aliases: ['CODAP', 'data science', 'statistics', 'datasets'],
+    _engine: _getDataLabPureEngine(),
     // Labels are getters: they read the translator of the last render.
     questHooks: [
       { id: 'dl_open', get label() { return __alloT('stem.dataLab.quest_open', 'Open the Data Lab'); }, icon: '📊',
@@ -351,15 +625,45 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var setStemLabTool = ctx.setStemLabTool;
       var ArrowLeft = ctx.icons && ctx.icons.ArrowLeft;
       var isTeacher = ctx.isTeacherMode === true;
-      var band = (typeof ctx.gradeBand === 'string' && BAND_PROMPT_TEXT[ctx.gradeBand]) ? ctx.gradeBand : 'g68';
+      var band = (typeof ctx.gradeBand === 'string' && _safeOwnGet(BAND_PROMPT_TEXT, ctx.gradeBand, '')) ? ctx.gradeBand : 'g68';
       var slice = (ctx.toolData && ctx.toolData._dataLab && typeof ctx.toolData._dataLab === 'object') ? ctx.toolData._dataLab : {};
       var survey = validSurvey(slice.survey);
-      var assignment = liveAssignment(validAssignment(slice.assignment), buildCatalog(t, survey));
+      var surveyKey = survey ? JSON.stringify(survey) : '';
+      var catalog = React.useMemo(function () { return buildCatalog(t, survey); }, [t, surveyKey]);
+      var assignment = liveAssignment(validAssignment(slice.assignment), catalog);
       var desktop = isDesktopBundledHost();
+      var activeProfileId = typeof ctx.activeProfileId === 'string' ? ctx.activeProfileId : '';
+      var onSafetyFlag = typeof ctx.onSafetyFlag === 'function' ? ctx.onSafetyFlag : null;
 
       // The bridge keeps the latest host functions so it can keep answering
       // after this tile unmounts (see onBridgeMessage).
-      _bridge.ctx = { completed: Array.isArray(slice.completedInvestigations) ? slice.completedInvestigations.slice() : [], graphsMade: Array.isArray(slice.graphsMade) ? slice.graphsMade.slice() : [], callGemini: ctx.callGemini, aiHintsEnabled: ctx.aiHintsEnabled, setToolData: setLabToolData, awardXP: ctx.awardXP, t: t, theme: ctx.theme, gradeBand: band, assignment: assignment, survey: survey, announceToSR: announceToSR, openTool: openTool };
+      _bridge.ctx = {
+        completed: Array.isArray(slice.completedInvestigations) ? slice.completedInvestigations.slice() : [],
+        graphsMade: Array.isArray(slice.graphsMade) ? slice.graphsMade.slice() : [],
+        callGemini: ctx.callGemini,
+        aiAvailable: ctx.aiAvailable,
+        aiHintsEnabled: ctx.aiHintsEnabled,
+        onSafetyFlag: onSafetyFlag,
+        activeProfileId: activeProfileId,
+        setToolData: setLabToolData,
+        awardXP: ctx.awardXP,
+        t: t,
+        theme: ctx.theme,
+        gradeBand: band,
+        assignment: assignment,
+        survey: survey,
+        announceToSR: announceToSR,
+        openTool: openTool
+      };
+
+      var _mountedRef = React.useRef(true);
+      React.useEffect(function () {
+        _mountedRef.current = true;
+        return function () {
+          _mountedRef.current = false;
+          _dlStopAllAudio(ctx);
+        };
+      }, []);
 
       React.useEffect(function () {
         var popup = _win.current;
@@ -377,17 +681,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var mq = null;
         try { mq = typeof window.matchMedia === 'function' ? window.matchMedia(PHONE_QUERY) : null; } catch (_) { mq = null; }
         if (!mq) return;
-        function onChange() { setNarrow(!!mq.matches); }
+        function onChange() { if (_mountedRef.current) setNarrow(!!mq.matches); }
         onChange();
         if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
         return function () { if (mq.removeEventListener) mq.removeEventListener('change', onChange); else if (mq.removeListener) mq.removeListener(onChange); };
       }, []);
 
-      var aiOn = !!(ctx.aiHintsEnabled && typeof ctx.callGemini === 'function');
+      var aiOn = _isDataLabAiAllowed(ctx);
 
       // Mirror the module-level bridge state into this tile while it is mounted.
       React.useEffect(function () {
-        function onState(s) { setPopupState(s); }
+        function onState(s) { if (_mountedRef.current) setPopupState(s); }
         _bridge.subscribers.push(onState);
         if (_bridge.state !== popupState) setPopupState(_bridge.state);
         return function () { _bridge.subscribers = _bridge.subscribers.filter(function (fn) { return fn !== onState; }); };
@@ -396,7 +700,6 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // AI on/off, band or the teacher's assignment changed while the pop-up is
       // open: tell the pop-up (it renders the AI state and the assignment).
       var assignmentKey = assignment ? JSON.stringify(assignment) : '';
-      var surveyKey = survey ? JSON.stringify(survey) : '';
       React.useEffect(function () {
         if (_bridge.ready) sendReady();
       }, [aiOn, band, assignmentKey, surveyKey]);
@@ -459,6 +762,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       function copyFor(which, text, okMsg) {
         copyText(text).then(function (ok) {
+          if (!_mountedRef.current) return;
           setCopyState({ which: which, ok: ok, text: text });
           if (announceToSR) announceToSR(ok ? okMsg : t('stem.dataLab.copy_manual_sr', 'Copying did not work here. The text is in a box below: select it and copy it.'));
         });
@@ -490,7 +794,6 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         setStemLabTool(id);
       }
 
-      var catalog = buildCatalog(t, survey);
       var completed = Array.isArray(slice.completedInvestigations) ? slice.completedInvestigations : [];
       var graphsMade = Array.isArray(slice.graphsMade) ? slice.graphsMade : [];
       function manualCopyBox(which, label) {
@@ -629,14 +932,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ? { fontSize: '11px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
         : { fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', backgroundColor: 'rgba(15,23,42,0.58)', border: '1px solid rgba(199,210,254,0.35)', color: '#eef2ff' };
 
+      var shellTheme = isContrast
+        ? { bg: '#000000', pad: '14px', rad: '16px' }
+        : (isDark
+          ? { bg: '#020617', pad: '14px', rad: '16px' }
+          : { bg: 'transparent', pad: '2px', rad: undefined });
+
       return h('div', {
         className: 'flex flex-col gap-4 animate-in fade-in duration-300 w-full text-slate-800',
         'data-datalab-launcher': 'true',
         'data-datalab-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
         style: {
-          backgroundColor: isContrast ? '#000000' : (isDark ? '#020617' : 'transparent'),
-          padding: (isDark || isContrast) ? '14px' : '2px',
-          borderRadius: (isDark || isContrast) ? '16px' : undefined,
+          backgroundColor: shellTheme.bg,
+          padding: shellTheme.pad,
+          borderRadius: shellTheme.rad,
           minWidth: 0
         }
       },
@@ -675,7 +984,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             )),
           // Live Telemetry Pills
           h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '11px' } },
-            h('span', { style: pillHeroStyle }, bandLabelMap(t)[band] || band),
+            h('span', { style: pillHeroStyle }, _safeOwnGet(bandLabelMap(t), band, band)),
             h('span', { style: pillHeroStyle }, t('stem.dataLab.pill_path', 'Path: ') + pathDoneCount + '/' + steps.length),
             h('span', { style: pillHeroStyle }, t('stem.dataLab.pill_graphs', 'Graphs Checked: ') + graphsMade.length),
             h('span', { style: pillHeroStyle }, t('stem.dataLab.pill_questions', 'Questions Asked: ') + safeAsked),
@@ -752,8 +1061,21 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   ds.investigations.length + ' ' + t('stem.dataLab.starter_inv_count', 'investigations'))));
           })),
           h('p', { className: 'mt-2' }, t('stem.dataLab.progress_line', 'Investigations finished on this device: {done}.').replace('{done}', function () { return String(completed.length); }))),
-        isTeacher && h(TeacherPanel, { React: React, t: t, ink: ink, catalog: catalog, assignment: assignment, band: band, completed: completed, graphsMade: graphsMade, loadedSets: loadedSets, slice: slice, setLabToolData: setLabToolData, announceToSR: announceToSR }),
-        isTeacher && h(SurveyBuilder, { React: React, t: t, ink: ink, survey: survey, setLabToolData: setLabToolData, announceToSR: announceToSR }),
+        isTeacher && h(TeacherPanel, { React: React, t: t, ink: ink, catalog: catalog, assignment: assignment, band: band, completed: completed, graphsMade: graphsMade, loadedSets: loadedSets, slice: slice, setLabToolData: setLabToolData, announceToSR: announceToSR, onSafetyFlag: onSafetyFlag }),
+        isTeacher && h(SurveyBuilder, { React: React, t: t, ink: ink, survey: survey, setLabToolData: setLabToolData, announceToSR: announceToSR, onSafetyFlag: onSafetyFlag }),
+        h(DataLabWorkbenchSlot, {
+          React: React,
+          t: t,
+          ctx: ctx,
+          band: band,
+          aiOn: aiOn,
+          isDark: isDark,
+          isContrast: isContrast,
+          smallBtn: smallBtn,
+          activeProfileId: activeProfileId,
+          onSafetyFlag: onSafetyFlag,
+          initialOpen: !!(slice && slice.workbenchOpen === true)
+        }),
         h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': t('stem.dataLab.related_label', 'Related tools') },
           h('button', { type: 'button', className: smallBtn, onClick: function () { openTool('dataPlot', t('stem.dataLab.tool_dataplot', 'Data Plot')); } }, '📈 ' + t('stem.dataLab.related_dataplot', 'Data Plot: fit lines to points')),
           h('button', { type: 'button', className: smallBtn, onClick: function () { openTool('statsLab', t('stem.dataLab.tool_statslab', 'Stats Lab')); } }, '🎲 ' + t('stem.dataLab.related_statslab', 'Stats Lab: is a difference real?'))),
@@ -775,7 +1097,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('p', { className: 'text-xs text-slate-600 mt-1 mb-3' }, t('stem.dataLab.assigned_howto', 'Open the Data Lab: the question and its data are waiting in the Investigate panel.')),
             openButton(true));
         }
-        var bandName = bandLabelMap(t)[band];
+        var bandName = _safeOwnGet(bandLabelMap(t), band, band);
         var heading = h('h3', { id: 'datalab-path-h', className: 'text-xs font-bold text-slate-600' }, '🧭 ' + t('stem.dataLab.path_heading', 'Start here: your path for {band}').replace('{band}', function () { return bandName; }));
         if (nextIdx === -1) {
           return h('section', { className: 'rounded-xl p-4 border-2 border-sky-600 bg-white text-slate-800', 'aria-labelledby': 'datalab-path-h', 'data-datalab-hero': 'done' },
@@ -849,10 +1171,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       function markOpened() {
         setLabToolData(function (prev) {
-          var cur = Object.assign({}, (prev && prev._dataLab) || {});
+          var cur = _safePlainMerge(prev && prev._dataLab);
           cur.opened = true;
           cur.openedCount = (cur.openedCount || 0) + 1;
-          var next = Object.assign({}, prev); next._dataLab = cur; return next;
+          var next = _safePlainMerge(prev); next._dataLab = cur; return next;
         });
       }
     }
@@ -878,9 +1200,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
     function save(next) {
       props.setLabToolData(function (prev) {
-        var cur = Object.assign({}, (prev && prev._dataLab) || {});
+        var cur = _safePlainMerge(prev && prev._dataLab);
         if (next) cur.assignment = next; else delete cur.assignment;
-        var out = Object.assign({}, prev); out._dataLab = cur; return out;
+        var out = _safePlainMerge(prev); out._dataLab = cur; return out;
       });
     }
     function assign() {
@@ -888,6 +1210,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       if (invId === 'custom' && !q) {
         setStatus(t('stem.dataLab.teacher_need_question', 'Write your question first, or pick one from the list.'));
         return;
+      }
+      if (invId === 'custom') {
+        var safety = _dlScreenCrisis(custom, { toolId: 'dataLab_teacher_question', onSafetyFlag: props.onSafetyFlag });
+        if (safety.action === 'block') {
+          setStatus(safety.message);
+          if (props.announceToSR) props.announceToSR(safety.message);
+          return;
+        }
       }
       save({ datasetId: ds.id, investigationId: invId === 'custom' ? '' : invId, customQuestion: invId === 'custom' ? q : '', allowReveal: allowReveal, requirePrediction: requirePrediction });
       var msg = t('stem.dataLab.teacher_assigned', 'Assigned. Students see this investigation when they open the Data Lab.');
@@ -913,7 +1243,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('select', { id: 'datalab-t-q', className: fieldCls, value: invId, onChange: function (e) { setInvId(e.target.value); } },
         ds.investigations.map(function (inv) {
           return h('option', { key: inv.id, value: inv.id }, t('stem.dataLab.teacher_question_option', '{bands}: {question}')
-            .replace('{bands}', function () { return inv.bands.map(function (b) { return bandLabels[b]; }).join(', '); })
+            .replace('{bands}', function () { return inv.bands.map(function (b) { return _safeOwnGet(bandLabels, b, b); }).join(', '); })
             .replace('{question}', function () { return inv.question; }));
         }).concat([h('option', { key: 'custom', value: 'custom' }, t('stem.dataLab.teacher_custom_option', 'Write my own question…'))])),
       invId === 'custom' && h('div', null,
@@ -963,16 +1293,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var s1 = React.useState(init ? init.question : ''); var question = s1[0], setQuestion = s1[1];
     var s2 = React.useState(function () { return draftCols(init); }); var cols = s2[0], setCols = s2[1];
     var s3 = React.useState(''); var status = s3[0], setStatus = s3[1];
-    function setCol(i, patch) { setCols(cols.map(function (c, j) { return j === i ? Object.assign({}, c, patch) : c; })); }
+    function setCol(i, patch) { setCols(cols.map(function (c, j) { return j === i ? _safePlainMerge(c, patch) : c; })); }
     function save(next) {
       props.setLabToolData(function (prev) {
-        var cur = Object.assign({}, (prev && prev._dataLab) || {});
+        var cur = _safePlainMerge(prev && prev._dataLab);
         if (next) cur.survey = next; else delete cur.survey;
-        var out = Object.assign({}, prev); out._dataLab = cur; return out;
+        var out = _safePlainMerge(prev); out._dataLab = cur; return out;
       });
     }
     function say(msg) { setStatus(msg); if (props.announceToSR) props.announceToSR(msg); }
     function share() {
+      var combined = [question].concat(cols.map(function (c) { return String(c.name || '') + ' ' + String(c.choicesText || ''); })).join(' ');
+      var safety = _dlScreenCrisis(combined, { toolId: 'dataLab_teacher_survey', onSafetyFlag: props.onSafetyFlag });
+      if (safety.action === 'block') {
+        say(safety.message);
+        return;
+      }
       var next = validSurvey({ question: question, columns: cols.map(function (c) {
         return { name: c.name, type: c.type, choices: String(c.choicesText || '').split(/\r?\n/) };
       }) });
@@ -1048,12 +1384,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return [head].concat(ds.rows.map(function (r) { return r.map(csvCell).join(','); })).join('\n');
   }
 
-  function bandLabelMap(t) {
+  function bandLabelMap(trFn) {
     return {
-      k2: t('stem.dataLab.band_k2', 'Grades K–2'),
-      g35: t('stem.dataLab.band_g35', 'Grades 3–5'),
-      g68: t('stem.dataLab.band_g68', 'Grades 6–8'),
-      g912: t('stem.dataLab.band_g912', 'Grades 9–12')
+      k2: trFn('stem.dataLab.band_k2', 'Grades K–2'),
+      g35: trFn('stem.dataLab.band_g35', 'Grades 3–5'),
+      g68: trFn('stem.dataLab.band_g68', 'Grades 6–8'),
+      g912: trFn('stem.dataLab.band_g912', 'Grades 9–12')
     };
   }
 
@@ -1109,14 +1445,38 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // Same file, the 50 states in 2020: state, resident population, representatives, change since 2010, apportionment population per representative.
   var US_HOUSE_2020 = [["Alabama",5024279,7,0,718579],["Alaska",733391,1,0,736081],["Arizona",7151502,9,0,795436],["Arkansas",3011524,4,0,753439],["California",39538223,52,-1,761091],["Colorado",5773714,8,1,722771],["Connecticut",3605944,5,0,721660],["Delaware",989948,1,0,990837],["Florida",21538187,28,1,770376],["Georgia",10711908,14,0,766091],["Hawaii",1455271,2,0,730069],["Idaho",1839106,2,0,920689],["Illinois",12812508,17,-1,754279],["Indiana",6785528,9,0,754476],["Iowa",3190369,4,0,798102],["Kansas",2937880,4,0,735216],["Kentucky",4505836,6,0,751557],["Louisiana",4657757,6,0,776911],["Maine",1362359,2,0,681791],["Maryland",6177224,8,0,773160],["Massachusetts",7029917,9,0,781497],["Michigan",10077331,13,-1,775726],["Minnesota",5706494,8,0,713719],["Mississippi",2961279,4,0,740979],["Missouri",6154913,8,0,770035],["Montana",1084225,2,1,542704],["Nebraska",1961504,3,0,654444],["Nevada",3104614,4,0,777116],["New Hampshire",1377529,2,0,689545],["New Jersey",9288994,12,0,774541],["New Mexico",2117522,3,0,706740],["New York",20201249,26,-1,777529],["North Carolina",10439388,14,1,746711],["North Dakota",779094,1,0,779702],["Ohio",11799448,15,-1,787257],["Oklahoma",3959353,5,0,792703],["Oregon",4237256,6,1,706917],["Pennsylvania",13002700,17,-1,765403],["Rhode Island",1097379,2,0,549082],["South Carolina",5118425,7,0,732102],["South Dakota",886667,1,0,887770],["Tennessee",6910840,9,0,768544],["Texas",29145505,38,2,767981],["Utah",3271616,4,0,818813],["Vermont",643077,1,0,643503],["Virginia",8631393,11,0,786777],["Washington",7705281,10,0,771595],["West Virginia",1793716,2,-1,897523],["Wisconsin",5893718,8,0,737184],["Wyoming",576851,1,0,577719]];
 
-  function penguinRows(t) {
+  // Olympic men's 100 m winning times (IOC results, 1896–2024): [year, winner, timeSec, isElectronic].
+  var OLYMPIC_RAW = [
+    [1896, 'Thomas Burke', 12.0, 0], [1900, 'Frank Jarvis', 11.0, 0], [1904, 'Archie Hahn', 11.0, 0],
+    [1908, 'Reggie Walker', 10.8, 0], [1912, 'Ralph Craig', 10.8, 0], [1920, 'Charles Paddock', 10.8, 0],
+    [1924, 'Harold Abrahams', 10.6, 0], [1928, 'Percy Williams', 10.8, 0], [1932, 'Eddie Tolan', 10.3, 0],
+    [1936, 'Jesse Owens', 10.3, 0], [1948, 'Harrison Dillard', 10.3, 0], [1952, 'Lindy Remigino', 10.4, 0],
+    [1956, 'Bobby Morrow', 10.5, 0], [1960, 'Armin Hary', 10.2, 0], [1964, 'Bob Hayes', 10.0, 0],
+    [1968, 'Jim Hines', 9.95, 1], [1972, 'Valeriy Borzov', 10.14, 1], [1976, 'Hasely Crawford', 10.06, 1],
+    [1980, 'Allan Wells', 10.25, 1], [1984, 'Carl Lewis', 9.99, 1], [1988, 'Carl Lewis', 9.92, 1],
+    [1992, 'Linford Christie', 9.96, 1], [1996, 'Donovan Bailey', 9.84, 1], [2000, 'Maurice Greene', 9.87, 1],
+    [2004, 'Justin Gatlin', 9.85, 1], [2008, 'Usain Bolt', 9.69, 1], [2012, 'Usain Bolt', 9.63, 1],
+    [2016, 'Usain Bolt', 9.81, 1], [2021, 'Marcell Jacobs', 9.80, 1], [2024, 'Noah Lyles', 9.79, 1]
+  ];
+
+  var _penguinTokensCache;
+  function _getPenguinTokens() {
+    if (_penguinTokensCache) return _penguinTokensCache;
     var species = { A: 'Adelie', C: 'Chinstrap', G: 'Gentoo' };
     var islands = { B: 'Biscoe', D: 'Dream', T: 'Torgersen' };
-    var sexes = { m: t('stem.dataLab.ds_penguins_male', 'male'), f: t('stem.dataLab.ds_penguins_female', 'female'), '': '' };
     function n(v) { return v === '' ? '' : Number(v); }
-    return PENGUINS_CSV.split(';').map(function (line) {
+    _penguinTokensCache = PENGUINS_CSV.split(';').map(function (line) {
       var c = line.split(',');
-      return [species[c[0]], islands[c[1]], n(c[2]), n(c[3]), n(c[4]), n(c[5]), sexes[c[6]], Number(c[7])];
+      return [_safeOwnGet(species, c[0], ''), _safeOwnGet(islands, c[1], ''), n(c[2]), n(c[3]), n(c[4]), n(c[5]), c[6], Number(c[7])];
+    });
+    return _penguinTokensCache;
+  }
+  function penguinRows(trFn) {
+    var male = trFn('stem.dataLab.ds_penguins_male', 'male');
+    var female = trFn('stem.dataLab.ds_penguins_female', 'female');
+    var toks = _getPenguinTokens();
+    return toks.map(function (r) {
+      return [r[0], r[1], r[2], r[3], r[4], r[5], r[6] === 'm' ? male : (r[6] === 'f' ? female : ''), r[7]];
     });
   }
 
@@ -1130,7 +1490,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var seen = Object.create(null);
     var columns = [];
     s.columns.slice(0, 4).forEach(function (c) {
-      if (!c || typeof c !== 'object' || !SURVEY_TYPES[c.type]) return;
+      if (!c || typeof c !== 'object' || !_safeOwnGet(SURVEY_TYPES, c.type, 0)) return;
       var name = cleanText(c.name, 40).replace(/[[\]`.]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!name || seen[name.toLowerCase()]) return;
       var out = { name: name, type: c.type };
@@ -1146,35 +1506,35 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return columns.length ? { question: question, columns: columns } : null;
   }
 
-  function surveyDataset(t, survey) {
-    var source = { name: t('stem.dataLab.ds_survey_source', 'Your class'), url: '', note: t('stem.dataLab.ds_survey_note', 'Use first names or numbers only if your teacher says so; you do not need names to answer the question.') };
+  function surveyDataset(trFn, survey) {
+    var source = { name: trFn('stem.dataLab.ds_survey_source', 'Your class'), url: '', note: trFn('stem.dataLab.ds_survey_note', 'Use first names or numbers only if your teacher says so; you do not need names to answer the question.') };
     if (!survey) {
-      var walk = [t('stem.dataLab.survey_travel_walk', 'Walk'), t('stem.dataLab.survey_travel_bus', 'Bus'), t('stem.dataLab.survey_travel_car', 'Car'), t('stem.dataLab.survey_travel_bike', 'Bike or scooter'), t('stem.dataLab.survey_travel_other', 'Another way')];
+      var walk = [trFn('stem.dataLab.survey_travel_walk', 'Walk'), trFn('stem.dataLab.survey_travel_bus', 'Bus'), trFn('stem.dataLab.survey_travel_car', 'Car'), trFn('stem.dataLab.survey_travel_bike', 'Bike or scooter'), trFn('stem.dataLab.survey_travel_other', 'Another way')];
       return {
         id: 'classSurvey',
-        title: t('stem.dataLab.ds_survey_title', 'Our class survey (you collect it)'),
-        description: t('stem.dataLab.ds_survey_desc', 'An empty table for data your class collects together. Add one row for each person.'),
+        title: trFn('stem.dataLab.ds_survey_title', 'Our class survey (you collect it)'),
+        description: trFn('stem.dataLab.ds_survey_desc', 'An empty table for data your class collects together. Add one row for each person.'),
         source: source,
         attributes: [
-          { key: 'fruit', name: t('stem.dataLab.attr_fruit', 'Favorite fruit'), type: 'categorical', entry: { type: 'text' } },
-          { key: 'pets', name: t('stem.dataLab.attr_pets', 'Number of pets'), type: 'numeric', entry: { type: 'number', min: 0, max: 100 } },
-          { key: 'travel', name: t('stem.dataLab.attr_travel', 'How I get to school'), type: 'categorical', entry: { type: 'choice', choices: walk } }
+          { key: 'fruit', name: trFn('stem.dataLab.attr_fruit', 'Favorite fruit'), type: 'categorical', entry: { type: 'text' } },
+          { key: 'pets', name: trFn('stem.dataLab.attr_pets', 'Number of pets'), type: 'numeric', entry: { type: 'number', min: 0, max: 100 } },
+          { key: 'travel', name: trFn('stem.dataLab.attr_travel', 'How I get to school'), type: 'categorical', entry: { type: 'choice', choices: walk } }
         ],
         rows: [],
         investigations: [
           { id: 'survey_travel', bands: ['k2', 'g35'], kind: 'mode', attr: 'travel', graph: { x: 'travel' },
-            question: t('stem.dataLab.inv_survey_travel_q', 'What is the most common way people in our class get to school?'),
+            question: trFn('stem.dataLab.inv_survey_travel_q', 'What is the most common way people in our class get to school?'),
             prompts: [
-              t('stem.dataLab.inv_survey_travel_p1', 'How will you count each way of getting to school?'),
-              t('stem.dataLab.inv_survey_travel_p2', 'Which graph shows the biggest group best?'),
-              t('stem.dataLab.inv_survey_travel_p3', 'Would another class get the same answer? Why or why not?')
+              trFn('stem.dataLab.inv_survey_travel_p1', 'How will you count each way of getting to school?'),
+              trFn('stem.dataLab.inv_survey_travel_p2', 'Which graph shows the biggest group best?'),
+              trFn('stem.dataLab.inv_survey_travel_p3', 'Would another class get the same answer? Why or why not?')
             ] },
           { id: 'survey_pets', bands: ['g35', 'g68'], kind: 'free', graph: { x: 'pets' }, facts: [{ type: 'center', attr: 'pets' }],
-            question: t('stem.dataLab.inv_survey_pets_q', 'How many pets does a typical student in our class have?'),
+            question: trFn('stem.dataLab.inv_survey_pets_q', 'How many pets does a typical student in our class have?'),
             prompts: [
-              t('stem.dataLab.inv_survey_pets_p1', 'What could “typical” mean: the most common number, the middle number, or the average?'),
-              t('stem.dataLab.inv_survey_pets_p2', 'Does one person with lots of pets change your answer? Which way of finding “typical” changes most?'),
-              t('stem.dataLab.inv_survey_pets_p3', 'How spread out are the numbers? How could you show that on a dot plot?')
+              trFn('stem.dataLab.inv_survey_pets_p1', 'What could “typical” mean: the most common number, the middle number, or the average?'),
+              trFn('stem.dataLab.inv_survey_pets_p2', 'Does one person with lots of pets change your answer? Which way of finding “typical” changes most?'),
+              trFn('stem.dataLab.inv_survey_pets_p3', 'How spread out are the numbers? How could you show that on a dot plot?')
             ] }
         ]
       };
@@ -1190,22 +1550,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     // A pick-from-a-list column gets a pick-one prediction and a most-common reveal.
     var catIsChoice = !!(firstCat && firstCat.entry.type === 'choice');
     if (firstCat) investigations.push({ id: 'survey_custom_common', bands: ['k2', 'g35', 'g68', 'g912'], kind: catIsChoice ? 'mode' : 'free', attr: firstCat.key, graph: { x: firstCat.key }, facts: catIsChoice ? [] : [{ type: 'center', attr: firstCat.key }],
-      question: t('stem.dataLab.inv_survey_common_q', 'What is the most common answer to “{column}” in our class?').replace('{column}', function () { return firstCat.name; }),
+      question: trFn('stem.dataLab.inv_survey_common_q', 'What is the most common answer to “{column}” in our class?').replace('{column}', function () { return firstCat.name; }),
       prompts: [
-        t('stem.dataLab.inv_survey_common_p1', 'How will you count how many people gave each answer?'),
-        t('stem.dataLab.inv_survey_common_p2', 'Is the most common answer chosen by more than half of the class, or less? How can you tell?'),
-        t('stem.dataLab.inv_survey_common_p3', 'Would another class give the same answers? Why or why not?')
+        trFn('stem.dataLab.inv_survey_common_p1', 'How will you count how many people gave each answer?'),
+        trFn('stem.dataLab.inv_survey_common_p2', 'Is the most common answer chosen by more than half of the class, or less? How can you tell?'),
+        trFn('stem.dataLab.inv_survey_common_p3', 'Would another class give the same answers? Why or why not?')
       ] });
     if (firstNum) investigations.push({ id: 'survey_custom_typical', bands: ['g35', 'g68', 'g912'], kind: 'free', graph: { x: firstNum.key }, facts: [{ type: 'center', attr: firstNum.key }],
-      question: t('stem.dataLab.inv_survey_typical_q', 'What is a typical answer to “{column}” in our class, and how spread out are the answers?').replace('{column}', function () { return firstNum.name; }),
+      question: trFn('stem.dataLab.inv_survey_typical_q', 'What is a typical answer to “{column}” in our class, and how spread out are the answers?').replace('{column}', function () { return firstNum.name; }),
       prompts: [
-        t('stem.dataLab.inv_survey_typical_p1', 'Make a dot plot. Where do most of the dots sit?'),
-        t('stem.dataLab.inv_survey_typical_p2', 'Which is more typical here: the middle value (median) or the average (mean)? Why?'),
-        t('stem.dataLab.inv_survey_typical_p3', 'Is there one answer far from the others? Does it change your idea of “typical”?')
+        trFn('stem.dataLab.inv_survey_typical_p1', 'Make a dot plot. Where do most of the dots sit?'),
+        trFn('stem.dataLab.inv_survey_typical_p2', 'Which is more typical here: the middle value (median) or the average (mean)? Why?'),
+        trFn('stem.dataLab.inv_survey_typical_p3', 'Is there one answer far from the others? Does it change your idea of “typical”?')
       ] });
     return {
       id: 'classSurvey',
-      title: t('stem.dataLab.ds_survey_custom_title', 'Class survey: {question}').replace('{question}', function () { return survey.question; }),
+      title: trFn('stem.dataLab.ds_survey_custom_title', 'Class survey: {question}').replace('{question}', function () { return survey.question; }),
       description: survey.question,
       surveyQuestion: survey.question,
       source: source,
@@ -1215,84 +1575,84 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     };
   }
 
-  function buildCatalog(t, survey) {
-    var hand = t('stem.dataLab.ds_olympic_timing_hand', 'hand-timed');
-    var elec = t('stem.dataLab.ds_olympic_timing_electronic', 'electronic');
-    var trendUp = t('stem.dataLab.opt_up', 'It goes up');
-    var trendDown = t('stem.dataLab.opt_down', 'It goes down');
-    var trendNone = t('stem.dataLab.opt_none', 'No clear pattern');
+  function buildCatalog(trFn, survey) {
+    var hand = trFn('stem.dataLab.ds_olympic_timing_hand', 'hand-timed');
+    var elec = trFn('stem.dataLab.ds_olympic_timing_electronic', 'electronic');
+    var trendUp = trFn('stem.dataLab.opt_up', 'It goes up');
+    var trendDown = trFn('stem.dataLab.opt_down', 'It goes down');
+    var trendNone = trFn('stem.dataLab.opt_none', 'No clear pattern');
     var co2Rows = CO2_ANNUAL_MEAN.map(function (v, i) { return [CO2_FIRST_YEAR + i, v]; });
     return [
       {
         id: 'planets',
-        title: t('stem.dataLab.ds_planets_title', 'The eight planets'),
-        description: t('stem.dataLab.ds_planets_desc', 'Size, distance, year length, gravity and temperature for each planet in our solar system.'),
-        source: { name: t('stem.dataLab.ds_planets_source', 'NASA Planetary Fact Sheet (NSSDCA)'), url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/', note: t('stem.dataLab.ds_planets_note', 'Values as published by NASA. Mean temperature is an average over the whole planet; gas giants are measured where the pressure equals 1 bar.') },
+        title: trFn('stem.dataLab.ds_planets_title', 'The eight planets'),
+        description: trFn('stem.dataLab.ds_planets_desc', 'Size, distance, year length, gravity and temperature for each planet in our solar system.'),
+        source: { name: trFn('stem.dataLab.ds_planets_source', 'NASA Planetary Fact Sheet (NSSDCA)'), url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/', note: trFn('stem.dataLab.ds_planets_note', 'Values as published by NASA. Mean temperature is an average over the whole planet; gas giants are measured where the pressure equals 1 bar.') },
         attributes: [
-          { key: 'planet', name: t('stem.dataLab.attr_planet', 'Planet'), type: 'categorical' },
-          { key: 'distance', name: t('stem.dataLab.attr_distance', 'Distance from Sun'), unit: t('stem.dataLab.unit_million_km', 'million km'), type: 'numeric' },
-          { key: 'period', name: t('stem.dataLab.attr_period', 'Length of year'), unit: t('stem.dataLab.unit_earth_days', 'Earth days'), type: 'numeric' },
-          { key: 'diameter', name: t('stem.dataLab.attr_diameter', 'Diameter'), unit: 'km', type: 'numeric' },
-          { key: 'mass', name: t('stem.dataLab.attr_mass', 'Mass'), unit: t('stem.dataLab.unit_1e24kg', '10^24 kg'), type: 'numeric' },
-          { key: 'density', name: t('stem.dataLab.attr_density', 'Density'), unit: 'kg/m³', type: 'numeric' },
-          { key: 'gravity', name: t('stem.dataLab.attr_gravity', 'Surface gravity'), unit: 'm/s²', type: 'numeric' },
-          { key: 'day', name: t('stem.dataLab.attr_day', 'Length of day'), unit: t('stem.dataLab.unit_hours', 'hours'), type: 'numeric' },
-          { key: 'temp', name: t('stem.dataLab.attr_temp', 'Mean temperature'), unit: '°C', type: 'numeric' }
+          { key: 'planet', name: trFn('stem.dataLab.attr_planet', 'Planet'), type: 'categorical' },
+          { key: 'distance', name: trFn('stem.dataLab.attr_distance', 'Distance from Sun'), unit: trFn('stem.dataLab.unit_million_km', 'million km'), type: 'numeric' },
+          { key: 'period', name: trFn('stem.dataLab.attr_period', 'Length of year'), unit: trFn('stem.dataLab.unit_earth_days', 'Earth days'), type: 'numeric' },
+          { key: 'diameter', name: trFn('stem.dataLab.attr_diameter', 'Diameter'), unit: 'km', type: 'numeric' },
+          { key: 'mass', name: trFn('stem.dataLab.attr_mass', 'Mass'), unit: trFn('stem.dataLab.unit_1e24kg', '10^24 kg'), type: 'numeric' },
+          { key: 'density', name: trFn('stem.dataLab.attr_density', 'Density'), unit: 'kg/m³', type: 'numeric' },
+          { key: 'gravity', name: trFn('stem.dataLab.attr_gravity', 'Surface gravity'), unit: 'm/s²', type: 'numeric' },
+          { key: 'day', name: trFn('stem.dataLab.attr_day', 'Length of day'), unit: trFn('stem.dataLab.unit_hours', 'hours'), type: 'numeric' },
+          { key: 'temp', name: trFn('stem.dataLab.attr_temp', 'Mean temperature'), unit: '°C', type: 'numeric' }
         ],
         rows: [
-          [t('stem.dataLab.planet_mercury', 'Mercury'), 57.9, 88.0, 4879, 0.330, 5429, 3.7, 4222.6, 167],
-          [t('stem.dataLab.planet_venus', 'Venus'), 108.2, 224.7, 12104, 4.87, 5243, 8.9, 2802.0, 464],
-          [t('stem.dataLab.planet_earth', 'Earth'), 149.6, 365.2, 12756, 5.97, 5514, 9.8, 24.0, 15],
-          [t('stem.dataLab.planet_mars', 'Mars'), 228.0, 687.0, 6792, 0.642, 3934, 3.7, 24.7, -65],
-          [t('stem.dataLab.planet_jupiter', 'Jupiter'), 778.5, 4331, 142984, 1898, 1326, 23.1, 9.9, -110],
-          [t('stem.dataLab.planet_saturn', 'Saturn'), 1432.0, 10747, 120536, 568, 687, 9.0, 10.7, -140],
-          [t('stem.dataLab.planet_uranus', 'Uranus'), 2867.0, 30589, 51118, 86.8, 1270, 8.7, 17.2, -195],
-          [t('stem.dataLab.planet_neptune', 'Neptune'), 4515.0, 59800, 49528, 102, 1638, 11.0, 16.1, -200]
+          [trFn('stem.dataLab.planet_mercury', 'Mercury'), 57.9, 88.0, 4879, 0.330, 5429, 3.7, 4222.6, 167],
+          [trFn('stem.dataLab.planet_venus', 'Venus'), 108.2, 224.7, 12104, 4.87, 5243, 8.9, 2802.0, 464],
+          [trFn('stem.dataLab.planet_earth', 'Earth'), 149.6, 365.2, 12756, 5.97, 5514, 9.8, 24.0, 15],
+          [trFn('stem.dataLab.planet_mars', 'Mars'), 228.0, 687.0, 6792, 0.642, 3934, 3.7, 24.7, -65],
+          [trFn('stem.dataLab.planet_jupiter', 'Jupiter'), 778.5, 4331, 142984, 1898, 1326, 23.1, 9.9, -110],
+          [trFn('stem.dataLab.planet_saturn', 'Saturn'), 1432.0, 10747, 120536, 568, 687, 9.0, 10.7, -140],
+          [trFn('stem.dataLab.planet_uranus', 'Uranus'), 2867.0, 30589, 51118, 86.8, 1270, 8.7, 17.2, -195],
+          [trFn('stem.dataLab.planet_neptune', 'Neptune'), 4515.0, 59800, 49528, 102, 1638, 11.0, 16.1, -200]
         ],
         investigations: [
           { id: 'planets_hottest', bands: ['k2', 'g35'], kind: 'max', attr: 'temp', label: 'planet', graph: { x: 'temp' },
-            question: t('stem.dataLab.inv_planets_hottest_q', 'Which planet is the hottest? Is it the one closest to the Sun?'),
+            question: trFn('stem.dataLab.inv_planets_hottest_q', 'Which planet is the hottest? Is it the one closest to the Sun?'),
             prompts: [
-              t('stem.dataLab.inv_planets_hottest_p1', 'Which column tells you how hot a planet is? Which column tells you how close it is to the Sun?'),
-              t('stem.dataLab.inv_planets_hottest_p2', 'Can you put the planets in order from closest to farthest? Does the hottest one come first?'),
-              t('stem.dataLab.inv_planets_hottest_p3', 'If the closest planet is not the hottest, what else could make a planet hot?')
+              trFn('stem.dataLab.inv_planets_hottest_p1', 'Which column tells you how hot a planet is? Which column tells you how close it is to the Sun?'),
+              trFn('stem.dataLab.inv_planets_hottest_p2', 'Can you put the planets in order from closest to farthest? Does the hottest one come first?'),
+              trFn('stem.dataLab.inv_planets_hottest_p3', 'If the closest planet is not the hottest, what else could make a planet hot?')
             ] },
           { id: 'planets_cold', bands: ['g35', 'g68'], kind: 'trend', x: 'distance', y: 'temp', absoluteCaution: true, graph: { x: 'distance', y: 'temp' },
             optUp: trendUp, optDown: trendDown, optNone: trendNone,
-            question: t('stem.dataLab.inv_planets_cold_q', 'As planets get farther from the Sun, what happens to their temperature?'),
+            question: trFn('stem.dataLab.inv_planets_cold_q', 'As planets get farther from the Sun, what happens to their temperature?'),
             prompts: [
-              t('stem.dataLab.inv_planets_cold_p1', 'What graph would let you see distance and temperature at the same time?'),
-              t('stem.dataLab.inv_planets_cold_p2', 'Which planet does not fit the pattern? What is different about it?'),
-              t('stem.dataLab.inv_planets_cold_p3', 'The distances run from about 58 to 4,515 million km. How could you make the close planets easier to see on your graph?')
+              trFn('stem.dataLab.inv_planets_cold_p1', 'What graph would let you see distance and temperature at the same time?'),
+              trFn('stem.dataLab.inv_planets_cold_p2', 'Which planet does not fit the pattern? What is different about it?'),
+              trFn('stem.dataLab.inv_planets_cold_p3', 'The distances run from about 58 to 4,515 million km. How could you make the close planets easier to see on your graph?')
             ] },
           { id: 'planets_kepler', bands: ['g68', 'g912'], kind: 'trend', x: 'distance', y: 'period', graph: { x: 'distance', y: 'period' },
             optUp: trendUp, optDown: trendDown, optNone: trendNone,
-            question: t('stem.dataLab.inv_planets_kepler_q', 'How does a planet’s distance from the Sun relate to the length of its year?'),
+            question: trFn('stem.dataLab.inv_planets_kepler_q', 'How does a planet’s distance from the Sun relate to the length of its year?'),
             prompts: [
-              t('stem.dataLab.inv_planets_kepler_p1', 'When you graph year length against distance, is it a straight line or a curve? How can you tell?'),
-              t('stem.dataLab.inv_planets_kepler_p2', 'If distance doubles, does the year double too? Find two planets that let you check.'),
-              t('stem.dataLab.inv_planets_kepler_p3', 'CODAP can add a column with a formula. What new column might turn the curve into a straight line?')
+              trFn('stem.dataLab.inv_planets_kepler_p1', 'When you graph year length against distance, is it a straight line or a curve? How can you tell?'),
+              trFn('stem.dataLab.inv_planets_kepler_p2', 'If distance doubles, does the year double too? Find two planets that let you check.'),
+              trFn('stem.dataLab.inv_planets_kepler_p3', 'CODAP can add a column with a formula. What new column might turn the curve into a straight line?')
             ] },
           { id: 'planets_gravity', bands: ['g68', 'g912'], kind: 'trend', x: 'diameter', y: 'gravity', absoluteCaution: true, graph: { x: 'diameter', y: 'gravity' },
             optUp: trendUp, optDown: trendDown, optNone: trendNone,
-            question: t('stem.dataLab.inv_planets_gravity_q', 'Do bigger planets always have stronger surface gravity?'),
+            question: trFn('stem.dataLab.inv_planets_gravity_q', 'Do bigger planets always have stronger surface gravity?'),
             prompts: [
-              t('stem.dataLab.inv_planets_gravity_p1', 'Which planets break the pattern you expected? Look closely at Saturn and Uranus.'),
-              t('stem.dataLab.inv_planets_gravity_p2', 'Is there another column that might explain the planets that break the pattern?'),
-              t('stem.dataLab.inv_planets_gravity_p3', 'What is the difference between “usually” and “always” when you only have eight cases?')
+              trFn('stem.dataLab.inv_planets_gravity_p1', 'Which planets break the pattern you expected? Look closely at Saturn and Uranus.'),
+              trFn('stem.dataLab.inv_planets_gravity_p2', 'Is there another column that might explain the planets that break the pattern?'),
+              trFn('stem.dataLab.inv_planets_gravity_p3', 'What is the difference between “usually” and “always” when you only have eight cases?')
             ] }
         ]
       },
       {
         id: 'olympic100',
-        title: t('stem.dataLab.ds_olympic_title', 'Olympic men’s 100 m winning times'),
-        description: t('stem.dataLab.ds_olympic_desc', 'The gold medal time in the men’s 100 metres at every Summer Olympics from 1896 to 2024.'),
-        source: { name: t('stem.dataLab.ds_olympic_source', 'International Olympic Committee results (olympics.com)'), url: 'https://www.olympics.com/en/olympic-games/olympic-results', note: t('stem.dataLab.ds_olympic_note', 'Official winning times. Before 1968 races were timed by hand to a tenth of a second. The Tokyo 2020 Games were held in 2021. No Games were held in 1916, 1940 or 1944.') },
+        title: trFn('stem.dataLab.ds_olympic_title', 'Olympic men’s 100 m winning times'),
+        description: trFn('stem.dataLab.ds_olympic_desc', 'The gold medal time in the men’s 100 metres at every Summer Olympics from 1896 to 2024.'),
+        source: { name: trFn('stem.dataLab.ds_olympic_source', 'International Olympic Committee results (olympics.com)'), url: 'https://www.olympics.com/en/olympic-games/olympic-results', note: trFn('stem.dataLab.ds_olympic_note', 'Official winning times. Before 1968 races were timed by hand to a tenth of a second. The Tokyo 2020 Games were held in 2021. No Games were held in 1916, 1940 or 1944.') },
         attributes: [
-          { key: 'year', name: t('stem.dataLab.attr_year', 'Year'), type: 'numeric' },
-          { key: 'winner', name: t('stem.dataLab.attr_winner', 'Winner'), type: 'categorical' },
-          { key: 'time', name: t('stem.dataLab.attr_time', 'Winning time'), unit: t('stem.dataLab.unit_seconds', 'seconds'), type: 'numeric' },
-          { key: 'timing', name: t('stem.dataLab.attr_timing', 'Timing'), type: 'categorical' }
+          { key: 'year', name: trFn('stem.dataLab.attr_year', 'Year'), type: 'numeric' },
+          { key: 'winner', name: trFn('stem.dataLab.attr_winner', 'Winner'), type: 'categorical' },
+          { key: 'time', name: trFn('stem.dataLab.attr_time', 'Winning time'), unit: trFn('stem.dataLab.unit_seconds', 'seconds'), type: 'numeric' },
+          { key: 'timing', name: trFn('stem.dataLab.attr_timing', 'Timing'), type: 'categorical' }
         ],
         rows: [
           [1896, 'Thomas Burke', 12.0, hand], [1900, 'Frank Jarvis', 11.0, hand], [1904, 'Archie Hahn', 11.0, hand],
@@ -1308,397 +1668,397 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ],
         investigations: [
           { id: 'olympic_faster', bands: ['k2', 'g35'], kind: 'trend', x: 'year', y: 'time', causalCaution: true, absoluteCaution: true, graph: { x: 'year', y: 'time' },
-            optUp: t('stem.dataLab.inv_olympic_faster_up', 'The winning times got bigger (slower)'),
-            optDown: t('stem.dataLab.inv_olympic_faster_down', 'The winning times got smaller (faster)'),
-            optNone: t('stem.dataLab.inv_olympic_faster_none', 'The times stayed about the same'),
-            question: t('stem.dataLab.inv_olympic_faster_q', 'Have Olympic sprinters gotten faster over the years?'),
+            optUp: trFn('stem.dataLab.inv_olympic_faster_up', 'The winning times got bigger (slower)'),
+            optDown: trFn('stem.dataLab.inv_olympic_faster_down', 'The winning times got smaller (faster)'),
+            optNone: trFn('stem.dataLab.inv_olympic_faster_none', 'The times stayed about the same'),
+            question: trFn('stem.dataLab.inv_olympic_faster_q', 'Have Olympic sprinters gotten faster over the years?'),
             prompts: [
-              t('stem.dataLab.inv_olympic_faster_p1', 'Is a smaller time faster or slower? How do you know?'),
-              t('stem.dataLab.inv_olympic_faster_p2', 'Find the first race and the last race. What changed?'),
-              t('stem.dataLab.inv_olympic_faster_p3', 'Did the time get smaller every single time? Find a year where it did not.')
+              trFn('stem.dataLab.inv_olympic_faster_p1', 'Is a smaller time faster or slower? How do you know?'),
+              trFn('stem.dataLab.inv_olympic_faster_p2', 'Find the first race and the last race. What changed?'),
+              trFn('stem.dataLab.inv_olympic_faster_p3', 'Did the time get smaller every single time? Find a year where it did not.')
             ] },
           { id: 'olympic_predict', bands: ['g68'], kind: 'free', graph: { x: 'year', y: 'time' }, facts: [{ type: 'ratePerYear', x: 'year', y: 'time', from: 1896, to: 1936 }, { type: 'ratePerYear', x: 'year', y: 'time', from: 1984, to: 2024 }],
-            question: t('stem.dataLab.inv_olympic_predict_q', 'What will the winning time be at the 2028 Olympics? How sure can you be?'),
+            question: trFn('stem.dataLab.inv_olympic_predict_q', 'What will the winning time be at the 2028 Olympics? How sure can you be?'),
             prompts: [
-              t('stem.dataLab.inv_olympic_predict_p1', 'Which years would you trust most to make your prediction? Why those?'),
-              t('stem.dataLab.inv_olympic_predict_p2', 'Did the time drop by the same amount every Olympics? What does that mean for your guess?'),
-              t('stem.dataLab.inv_olympic_predict_p3', 'Instead of one number, what range of times would you bet on?')
+              trFn('stem.dataLab.inv_olympic_predict_p1', 'Which years would you trust most to make your prediction? Why those?'),
+              trFn('stem.dataLab.inv_olympic_predict_p2', 'Did the time drop by the same amount every Olympics? What does that mean for your guess?'),
+              trFn('stem.dataLab.inv_olympic_predict_p3', 'Instead of one number, what range of times would you bet on?')
             ] },
           { id: 'olympic_extrapolate', bands: ['g912'], kind: 'trend', x: 'year', y: 'time', causalCaution: true, absoluteCaution: true, graph: { x: 'year', y: 'time' },
             optUp: trendUp, optDown: trendDown, optNone: trendNone,
-            question: t('stem.dataLab.inv_olympic_extrapolate_q', 'How have winning times changed since 1896, and how far into the future can a trend line be trusted?'),
+            question: trFn('stem.dataLab.inv_olympic_extrapolate_q', 'How have winning times changed since 1896, and how far into the future can a trend line be trusted?'),
             prompts: [
-              t('stem.dataLab.inv_olympic_extrapolate_p1', 'If you fit a straight line, in what year would it predict a time of zero seconds? What does that tell you?'),
-              t('stem.dataLab.inv_olympic_extrapolate_p2', 'Early times were hand-timed to a tenth of a second. How could that affect your line?'),
-              t('stem.dataLab.inv_olympic_extrapolate_p3', 'Is one straight line the best description, or does the change slow down? What evidence would decide it?')
+              trFn('stem.dataLab.inv_olympic_extrapolate_p1', 'If you fit a straight line, in what year would it predict a time of zero seconds? What does that tell you?'),
+              trFn('stem.dataLab.inv_olympic_extrapolate_p2', 'Early times were hand-timed to a tenth of a second. How could that affect your line?'),
+              trFn('stem.dataLab.inv_olympic_extrapolate_p3', 'Is one straight line the best description, or does the change slow down? What evidence would decide it?')
             ] }
         ]
       },
       {
         id: 'co2',
-        title: t('stem.dataLab.ds_co2_title', 'Carbon dioxide at Mauna Loa, Hawaii'),
-        description: t('stem.dataLab.ds_co2_desc', 'The average amount of carbon dioxide in the air each year since 1959, in parts per million.'),
-        source: { name: t('stem.dataLab.ds_co2_source', 'NOAA Global Monitoring Laboratory and Scripps Institution of Oceanography'), url: 'https://gml.noaa.gov/ccgg/trends/data.html', note: t('stem.dataLab.ds_co2_note', 'Annual means, file of 9 October 2026. NOAA notes the latest year can change slightly after recalibration. From December 2022 to July 2023 the readings came from nearby Maunakea, after a volcanic eruption.') },
+        title: trFn('stem.dataLab.ds_co2_title', 'Carbon dioxide at Mauna Loa, Hawaii'),
+        description: trFn('stem.dataLab.ds_co2_desc', 'The average amount of carbon dioxide in the air each year since 1959, in parts per million.'),
+        source: { name: trFn('stem.dataLab.ds_co2_source', 'NOAA Global Monitoring Laboratory and Scripps Institution of Oceanography'), url: 'https://gml.noaa.gov/ccgg/trends/data.html', note: trFn('stem.dataLab.ds_co2_note', 'Annual means, file of 9 October 2026. NOAA notes the latest year can change slightly after recalibration. From December 2022 to July 2023 the readings came from nearby Maunakea, after a volcanic eruption.') },
         attributes: [
-          { key: 'year', name: t('stem.dataLab.attr_year', 'Year'), type: 'numeric' },
-          { key: 'co2', name: t('stem.dataLab.attr_co2', 'CO2'), unit: 'ppm', type: 'numeric' }
+          { key: 'year', name: trFn('stem.dataLab.attr_year', 'Year'), type: 'numeric' },
+          { key: 'co2', name: trFn('stem.dataLab.attr_co2', 'CO2'), unit: 'ppm', type: 'numeric' }
         ],
         rows: co2Rows,
         investigations: [
           { id: 'co2_rising', bands: ['g35', 'g68'], kind: 'trend', x: 'year', y: 'co2', causalCaution: true, graph: { x: 'year', y: 'co2' },
             optUp: trendUp, optDown: trendDown, optNone: trendNone,
-            question: t('stem.dataLab.inv_co2_rising_q', 'How has the amount of carbon dioxide in the air changed since 1959?'),
+            question: trFn('stem.dataLab.inv_co2_rising_q', 'How has the amount of carbon dioxide in the air changed since 1959?'),
             prompts: [
-              t('stem.dataLab.inv_co2_rising_p1', 'What does “parts per million” mean? How could you explain it to a friend?'),
-              t('stem.dataLab.inv_co2_rising_p2', 'Did it ever go down from one year to the next? How would you check?'),
-              t('stem.dataLab.inv_co2_rising_p3', 'How much did it change from your first year to your last year?')
+              trFn('stem.dataLab.inv_co2_rising_p1', 'What does “parts per million” mean? How could you explain it to a friend?'),
+              trFn('stem.dataLab.inv_co2_rising_p2', 'Did it ever go down from one year to the next? How would you check?'),
+              trFn('stem.dataLab.inv_co2_rising_p3', 'How much did it change from your first year to your last year?')
             ] },
           { id: 'co2_speed', bands: ['g68', 'g912'], kind: 'free', graph: { x: 'year', y: 'co2' }, facts: [{ type: 'ratePerYear', x: 'year', y: 'co2', from: 1959, to: 1969 }, { type: 'ratePerYear', x: 'year', y: 'co2', from: 2015, to: 2025 }],
-            question: t('stem.dataLab.inv_co2_speed_q', 'Is carbon dioxide rising at a steady speed, or is it speeding up?'),
+            question: trFn('stem.dataLab.inv_co2_speed_q', 'Is carbon dioxide rising at a steady speed, or is it speeding up?'),
             prompts: [
-              t('stem.dataLab.inv_co2_speed_p1', 'How could you work out how much it rose in each decade? Try a new column.'),
-              t('stem.dataLab.inv_co2_speed_p2', 'Compare the 1960s with the 2010s. What would “steady” look like on your graph?'),
-              t('stem.dataLab.inv_co2_speed_p3', 'If a straight line fits the early years, does it still fit the recent ones?')
+              trFn('stem.dataLab.inv_co2_speed_p1', 'How could you work out how much it rose in each decade? Try a new column.'),
+              trFn('stem.dataLab.inv_co2_speed_p2', 'Compare the 1960s with the 2010s. What would “steady” look like on your graph?'),
+              trFn('stem.dataLab.inv_co2_speed_p3', 'If a straight line fits the early years, does it still fit the recent ones?')
             ] }
         ]
       },
       {
         id: 'penguins',
-        title: t('stem.dataLab.ds_penguins_title', 'Penguins of the Palmer Archipelago, Antarctica'),
-        description: t('stem.dataLab.ds_penguins_desc', 'Bill, flipper and body measurements of 344 wild penguins of three species, measured from 2007 to 2009.'),
-        source: { name: t('stem.dataLab.ds_penguins_source', 'Palmer Station Antarctica LTER and Dr. Kristen Gorman (palmerpenguins data package)'), url: 'https://allisonhorst.github.io/palmerpenguins/', note: t('stem.dataLab.ds_penguins_note', 'From Gorman, Williams and Fraser (2014), PLoS ONE 9(3): e90081, shared free of copyright (CC0) by Horst, Hill and Gorman. A blank cell means that value was not measured.') },
+        title: trFn('stem.dataLab.ds_penguins_title', 'Penguins of the Palmer Archipelago, Antarctica'),
+        description: trFn('stem.dataLab.ds_penguins_desc', 'Bill, flipper and body measurements of 344 wild penguins of three species, measured from 2007 to 2009.'),
+        source: { name: trFn('stem.dataLab.ds_penguins_source', 'Palmer Station Antarctica LTER and Dr. Kristen Gorman (palmerpenguins data package)'), url: 'https://allisonhorst.github.io/palmerpenguins/', note: trFn('stem.dataLab.ds_penguins_note', 'From Gorman, Williams and Fraser (2014), PLoS ONE 9(3): e90081, shared free of copyright (CC0) by Horst, Hill and Gorman. A blank cell means that value was not measured.') },
         attributes: [
-          { key: 'species', name: t('stem.dataLab.attr_species', 'Species'), type: 'categorical' },
-          { key: 'island', name: t('stem.dataLab.attr_island', 'Island'), type: 'categorical' },
-          { key: 'bill_length', name: t('stem.dataLab.attr_bill_length', 'Bill length'), unit: 'mm', type: 'numeric' },
-          { key: 'bill_depth', name: t('stem.dataLab.attr_bill_depth', 'Bill depth'), unit: 'mm', type: 'numeric' },
-          { key: 'flipper', name: t('stem.dataLab.attr_flipper', 'Flipper length'), unit: 'mm', type: 'numeric' },
-          { key: 'mass', name: t('stem.dataLab.attr_body_mass', 'Body mass'), unit: 'g', type: 'numeric' },
-          { key: 'sex', name: t('stem.dataLab.attr_sex', 'Sex'), type: 'categorical' },
-          { key: 'year', name: t('stem.dataLab.attr_year', 'Year'), type: 'numeric' }
+          { key: 'species', name: trFn('stem.dataLab.attr_species', 'Species'), type: 'categorical' },
+          { key: 'island', name: trFn('stem.dataLab.attr_island', 'Island'), type: 'categorical' },
+          { key: 'bill_length', name: trFn('stem.dataLab.attr_bill_length', 'Bill length'), unit: 'mm', type: 'numeric' },
+          { key: 'bill_depth', name: trFn('stem.dataLab.attr_bill_depth', 'Bill depth'), unit: 'mm', type: 'numeric' },
+          { key: 'flipper', name: trFn('stem.dataLab.attr_flipper', 'Flipper length'), unit: 'mm', type: 'numeric' },
+          { key: 'mass', name: trFn('stem.dataLab.attr_body_mass', 'Body mass'), unit: 'g', type: 'numeric' },
+          { key: 'sex', name: trFn('stem.dataLab.attr_sex', 'Sex'), type: 'categorical' },
+          { key: 'year', name: trFn('stem.dataLab.attr_year', 'Year'), type: 'numeric' }
         ],
-        rows: penguinRows(t),
+        rows: penguinRows(trFn),
         investigations: [
           { id: 'penguins_flippers', bands: ['k2', 'g35'], kind: 'group', group: 'species', attr: 'flipper', graph: { x: 'species', y: 'flipper', anyOrder: true },
-            question: t('stem.dataLab.inv_penguins_flippers_q', 'Which kind of penguin has the longest flippers?'),
+            question: trFn('stem.dataLab.inv_penguins_flippers_q', 'Which kind of penguin has the longest flippers?'),
             prompts: [
-              t('stem.dataLab.inv_penguins_flippers_p1', 'Which column tells you the kind of penguin? Which one tells you how long the flippers are?'),
-              t('stem.dataLab.inv_penguins_flippers_p2', 'Are all the penguins of one kind the same size, or are some bigger than others?'),
-              t('stem.dataLab.inv_penguins_flippers_p3', 'Can you find a penguin from the longest group that has shorter flippers than a penguin from another group?')
+              trFn('stem.dataLab.inv_penguins_flippers_p1', 'Which column tells you the kind of penguin? Which one tells you how long the flippers are?'),
+              trFn('stem.dataLab.inv_penguins_flippers_p2', 'Are all the penguins of one kind the same size, or are some bigger than others?'),
+              trFn('stem.dataLab.inv_penguins_flippers_p3', 'Can you find a penguin from the longest group that has shorter flippers than a penguin from another group?')
             ] },
           { id: 'penguins_mass', bands: ['g35', 'g68'], kind: 'trend', x: 'flipper', y: 'mass', causalCaution: true, graph: { x: 'flipper', y: 'mass' },
             optUp: trendUp, optDown: trendDown, optNone: trendNone,
-            question: t('stem.dataLab.inv_penguins_mass_q', 'Do penguins with longer flippers weigh more?'),
+            question: trFn('stem.dataLab.inv_penguins_mass_q', 'Do penguins with longer flippers weigh more?'),
             prompts: [
-              t('stem.dataLab.inv_penguins_mass_p1', 'Where are the penguins with the longest flippers on your graph? Are they high up or low down?'),
-              t('stem.dataLab.inv_penguins_mass_p2', 'Some penguins have blank cells. What should you do with them, and why?'),
-              t('stem.dataLab.inv_penguins_mass_p3', 'Do longer flippers make a penguin heavier, or could both come from something else, like being a bigger species?')
+              trFn('stem.dataLab.inv_penguins_mass_p1', 'Where are the penguins with the longest flippers on your graph? Are they high up or low down?'),
+              trFn('stem.dataLab.inv_penguins_mass_p2', 'Some penguins have blank cells. What should you do with them, and why?'),
+              trFn('stem.dataLab.inv_penguins_mass_p3', 'Do longer flippers make a penguin heavier, or could both come from something else, like being a bigger species?')
             ] },
           { id: 'penguins_bills', bands: ['g912'], kind: 'free', graph: { x: 'bill_length', y: 'bill_depth' }, facts: [{ type: 'groupTrend', x: 'bill_length', y: 'bill_depth', group: 'species' }],
-            question: t('stem.dataLab.inv_penguins_bills_q', 'How are bill length and bill depth related? Does your answer change when you look at one species at a time?'),
+            question: trFn('stem.dataLab.inv_penguins_bills_q', 'How are bill length and bill depth related? Does your answer change when you look at one species at a time?'),
             prompts: [
-              t('stem.dataLab.inv_penguins_bills_p1', 'Make the graph, then drag Species into the middle of it to colour the points. What changes?'),
-              t('stem.dataLab.inv_penguins_bills_p2', 'Inside one colour, which way do the points go? Is it the same way as all the points together?'),
-              t('stem.dataLab.inv_penguins_bills_p3', 'How can a pattern for everyone point one way while the pattern inside each group points the other way?')
+              trFn('stem.dataLab.inv_penguins_bills_p1', 'Make the graph, then drag Species into the middle of it to colour the points. What changes?'),
+              trFn('stem.dataLab.inv_penguins_bills_p2', 'Inside one colour, which way do the points go? Is it the same way as all the points together?'),
+              trFn('stem.dataLab.inv_penguins_bills_p3', 'How can a pattern for everyone point one way while the pattern inside each group points the other way?')
             ] }
         ]
       },
       {
         id: 'faithful',
-        title: t('stem.dataLab.ds_faithful_title', 'Old Faithful geyser eruptions'),
-        description: t('stem.dataLab.ds_faithful_desc', 'How long 272 eruptions of the Old Faithful geyser in Yellowstone National Park lasted, and how long people waited for the next one.'),
-        source: { name: t('stem.dataLab.ds_faithful_source', 'Old Faithful data in R (datasets::faithful), from W. Härdle'), url: 'https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/faithful.html', note: t('stem.dataLab.ds_faithful_note', 'Also studied by Azzalini and Bowman (1990), Applied Statistics 39(3). Times are in minutes. The wait is the time until the next eruption.') },
+        title: trFn('stem.dataLab.ds_faithful_title', 'Old Faithful geyser eruptions'),
+        description: trFn('stem.dataLab.ds_faithful_desc', 'How long 272 eruptions of the Old Faithful geyser in Yellowstone National Park lasted, and how long people waited for the next one.'),
+        source: { name: trFn('stem.dataLab.ds_faithful_source', 'Old Faithful data in R (datasets::faithful), from W. Härdle'), url: 'https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/faithful.html', note: trFn('stem.dataLab.ds_faithful_note', 'Also studied by Azzalini and Bowman (1990), Applied Statistics 39(3). Times are in minutes. The wait is the time until the next eruption.') },
         attributes: [
-          { key: 'eruption', name: t('stem.dataLab.attr_eruption', 'Eruption length'), unit: t('stem.dataLab.unit_minutes', 'minutes'), type: 'numeric' },
-          { key: 'wait', name: t('stem.dataLab.attr_wait', 'Wait until the next eruption'), unit: t('stem.dataLab.unit_minutes', 'minutes'), type: 'numeric' }
+          { key: 'eruption', name: trFn('stem.dataLab.attr_eruption', 'Eruption length'), unit: trFn('stem.dataLab.unit_minutes', 'minutes'), type: 'numeric' },
+          { key: 'wait', name: trFn('stem.dataLab.attr_wait', 'Wait until the next eruption'), unit: trFn('stem.dataLab.unit_minutes', 'minutes'), type: 'numeric' }
         ],
         rows: FAITHFUL_ERUPTIONS.map(function (v, i) { return [v, FAITHFUL_WAITING[i]]; }),
         investigations: [
           { id: 'faithful_wait', bands: ['g68', 'g912'], kind: 'trend', x: 'eruption', y: 'wait', causalCaution: true, graph: { x: 'eruption', y: 'wait' },
-            optUp: t('stem.dataLab.inv_faithful_wait_up', 'Longer eruptions are followed by longer waits'),
-            optDown: t('stem.dataLab.inv_faithful_wait_down', 'Longer eruptions are followed by shorter waits'),
-            optNone: t('stem.dataLab.inv_faithful_wait_none', 'Eruption length does not tell you about the wait'),
-            question: t('stem.dataLab.inv_faithful_wait_q', 'After a longer eruption, do visitors wait longer or shorter for the next one?'),
+            optUp: trFn('stem.dataLab.inv_faithful_wait_up', 'Longer eruptions are followed by longer waits'),
+            optDown: trFn('stem.dataLab.inv_faithful_wait_down', 'Longer eruptions are followed by shorter waits'),
+            optNone: trFn('stem.dataLab.inv_faithful_wait_none', 'Eruption length does not tell you about the wait'),
+            question: trFn('stem.dataLab.inv_faithful_wait_q', 'After a longer eruption, do visitors wait longer or shorter for the next one?'),
             prompts: [
-              t('stem.dataLab.inv_faithful_wait_p1', 'Which column goes across the bottom of your graph, and why that one?'),
-              t('stem.dataLab.inv_faithful_wait_p2', 'Do the points make one cloud or two? What could that mean?'),
-              t('stem.dataLab.inv_faithful_wait_p3', 'A park ranger just timed a 4-minute eruption. What wait would you tell visitors to expect, and how sure are you?')
+              trFn('stem.dataLab.inv_faithful_wait_p1', 'Which column goes across the bottom of your graph, and why that one?'),
+              trFn('stem.dataLab.inv_faithful_wait_p2', 'Do the points make one cloud or two? What could that mean?'),
+              trFn('stem.dataLab.inv_faithful_wait_p3', 'A park ranger just timed a 4-minute eruption. What wait would you tell visitors to expect, and how sure are you?')
             ] },
           { id: 'faithful_two', bands: ['g68', 'g912'], kind: 'free', graph: { x: 'eruption' }, facts: [{ type: 'center', attr: 'eruption' }, { type: 'nearMean', attr: 'eruption', width: 0.5 }],
-            question: t('stem.dataLab.inv_faithful_two_q', 'Are Old Faithful’s eruptions all about the same length, or are there different kinds?'),
+            question: trFn('stem.dataLab.inv_faithful_two_q', 'Are Old Faithful’s eruptions all about the same length, or are there different kinds?'),
             prompts: [
-              t('stem.dataLab.inv_faithful_two_p1', 'Make a dot plot of eruption length. Where do the dots bunch up?'),
-              t('stem.dataLab.inv_faithful_two_p2', 'If the dots make two bunches, how would you describe a “typical” eruption?'),
-              t('stem.dataLab.inv_faithful_two_p3', 'Does the average land inside a bunch or between them? Why does that matter?')
+              trFn('stem.dataLab.inv_faithful_two_p1', 'Make a dot plot of eruption length. Where do the dots bunch up?'),
+              trFn('stem.dataLab.inv_faithful_two_p2', 'If the dots make two bunches, how would you describe a “typical” eruption?'),
+              trFn('stem.dataLab.inv_faithful_two_p3', 'Does the average land inside a bunch or between them? Why does that matter?')
             ] }
         ]
       },
       {
         id: 'usPopulation',
-        title: t('stem.dataLab.ds_uspop_title', 'United States population at each census, 1910–2020'),
-        description: t('stem.dataLab.ds_uspop_desc', 'How many people lived in the United States at each ten-year census, and how fast that number grew.'),
-        source: { name: t('stem.dataLab.ds_census_source', 'U.S. Census Bureau, 2020 Census apportionment data'), url: 'https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html', note: t('stem.dataLab.ds_uspop_note', 'Resident population on census day. The percent change compares each census with the one ten years before. Density is people per square mile of land.') },
+        title: trFn('stem.dataLab.ds_uspop_title', 'United States population at each census, 1910–2020'),
+        description: trFn('stem.dataLab.ds_uspop_desc', 'How many people lived in the United States at each ten-year census, and how fast that number grew.'),
+        source: { name: trFn('stem.dataLab.ds_census_source', 'U.S. Census Bureau, 2020 Census apportionment data'), url: 'https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html', note: trFn('stem.dataLab.ds_uspop_note', 'Resident population on census day. The percent change compares each census with the one ten years before. Density is people per square mile of land.') },
         attributes: [
-          { key: 'year', name: t('stem.dataLab.attr_census_year', 'Census year'), type: 'numeric' },
-          { key: 'population', name: t('stem.dataLab.attr_population', 'Population'), unit: t('stem.dataLab.unit_people', 'people'), type: 'numeric' },
-          { key: 'pct', name: t('stem.dataLab.attr_pct_change', 'Change since the last census'), unit: '%', type: 'numeric' },
-          { key: 'density', name: t('stem.dataLab.attr_density_people', 'People per square mile'), type: 'numeric' }
+          { key: 'year', name: trFn('stem.dataLab.attr_census_year', 'Census year'), type: 'numeric' },
+          { key: 'population', name: trFn('stem.dataLab.attr_population', 'Population'), unit: trFn('stem.dataLab.unit_people', 'people'), type: 'numeric' },
+          { key: 'pct', name: trFn('stem.dataLab.attr_pct_change', 'Change since the last census'), unit: '%', type: 'numeric' },
+          { key: 'density', name: trFn('stem.dataLab.attr_density_people', 'People per square mile'), type: 'numeric' }
         ],
         rows: US_POPULATION.map(function (r) { return r.slice(); }),
         investigations: [
           { id: 'uspop_growth', bands: ['g35', 'g68'], kind: 'trend', x: 'year', y: 'population', causalCaution: true, graph: { x: 'year', y: 'population' },
             optUp: trendUp, optDown: trendDown, optNone: trendNone,
-            question: t('stem.dataLab.inv_uspop_growth_q', 'How has the number of people in the United States changed since 1910?'),
+            question: trFn('stem.dataLab.inv_uspop_growth_q', 'How has the number of people in the United States changed since 1910?'),
             prompts: [
-              t('stem.dataLab.inv_uspop_growth_p1', 'How many people lived in the United States in 1910? In 2020? How could you compare them?'),
-              t('stem.dataLab.inv_uspop_growth_p2', 'Did the population ever go down from one census to the next? How would you check?'),
-              t('stem.dataLab.inv_uspop_growth_p3', 'Time passing does not make people. What things could make a population grow?')
+              trFn('stem.dataLab.inv_uspop_growth_p1', 'How many people lived in the United States in 1910? In 2020? How could you compare them?'),
+              trFn('stem.dataLab.inv_uspop_growth_p2', 'Did the population ever go down from one census to the next? How would you check?'),
+              trFn('stem.dataLab.inv_uspop_growth_p3', 'Time passing does not make people. What things could make a population grow?')
             ] },
           { id: 'uspop_rate', bands: ['g68', 'g912'], kind: 'free', graph: { x: 'year', y: 'pct' }, facts: [{ type: 'extremes', attr: 'pct', label: 'year' }],
-            question: t('stem.dataLab.inv_uspop_rate_q', 'Did the population grow by the same percent every ten years? Which ten years grew the least?'),
+            question: trFn('stem.dataLab.inv_uspop_rate_q', 'Did the population grow by the same percent every ten years? Which ten years grew the least?'),
             prompts: [
-              t('stem.dataLab.inv_uspop_rate_p1', 'Can the population keep growing while the percent change gets smaller? How?'),
-              t('stem.dataLab.inv_uspop_rate_p2', 'Which census shows the smallest growth? What was happening in the ten years before it?'),
-              t('stem.dataLab.inv_uspop_rate_p3', 'If the growth rate kept shrinking, what would the population graph look like?')
+              trFn('stem.dataLab.inv_uspop_rate_p1', 'Can the population keep growing while the percent change gets smaller? How?'),
+              trFn('stem.dataLab.inv_uspop_rate_p2', 'Which census shows the smallest growth? What was happening in the ten years before it?'),
+              trFn('stem.dataLab.inv_uspop_rate_p3', 'If the growth rate kept shrinking, what would the population graph look like?')
             ] }
         ]
       },
       {
         id: 'usHouse2020',
-        title: t('stem.dataLab.ds_house_title', 'U.S. states: population and seats in the House, 2020'),
-        description: t('stem.dataLab.ds_house_desc', 'Each state’s 2020 population and how many of the 435 seats in the U.S. House of Representatives it was given.'),
-        source: { name: t('stem.dataLab.ds_census_source', 'U.S. Census Bureau, 2020 Census apportionment data'), url: 'https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html', note: t('stem.dataLab.ds_house_note', 'After each census the 435 House seats are shared among the 50 states by population, so Washington, D.C. and Puerto Rico are not in this table. People per seat uses the apportionment population, which also counts federal workers living overseas.') },
+        title: trFn('stem.dataLab.ds_house_title', 'U.S. states: population and seats in the House, 2020'),
+        description: trFn('stem.dataLab.ds_house_desc', 'Each state’s 2020 population and how many of the 435 seats in the U.S. House of Representatives it was given.'),
+        source: { name: trFn('stem.dataLab.ds_census_source', 'U.S. Census Bureau, 2020 Census apportionment data'), url: 'https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html', note: trFn('stem.dataLab.ds_house_note', 'After each census the 435 House seats are shared among the 50 states by population, so Washington, D.C. and Puerto Rico are not in this table. People per seat uses the apportionment population, which also counts federal workers living overseas.') },
         attributes: [
-          { key: 'state', name: t('stem.dataLab.attr_state', 'State'), type: 'categorical' },
-          { key: 'population', name: t('stem.dataLab.attr_population_2020', 'Population in 2020'), unit: t('stem.dataLab.unit_people', 'people'), type: 'numeric' },
-          { key: 'seats', name: t('stem.dataLab.attr_seats', 'Seats in the House'), type: 'numeric' },
-          { key: 'seat_change', name: t('stem.dataLab.attr_seat_change', 'Change in seats since 2010'), type: 'numeric' },
-          { key: 'per_seat', name: t('stem.dataLab.attr_per_seat', 'People per seat'), unit: t('stem.dataLab.unit_people', 'people'), type: 'numeric' }
+          { key: 'state', name: trFn('stem.dataLab.attr_state', 'State'), type: 'categorical' },
+          { key: 'population', name: trFn('stem.dataLab.attr_population_2020', 'Population in 2020'), unit: trFn('stem.dataLab.unit_people', 'people'), type: 'numeric' },
+          { key: 'seats', name: trFn('stem.dataLab.attr_seats', 'Seats in the House'), type: 'numeric' },
+          { key: 'seat_change', name: trFn('stem.dataLab.attr_seat_change', 'Change in seats since 2010'), type: 'numeric' },
+          { key: 'per_seat', name: trFn('stem.dataLab.attr_per_seat', 'People per seat'), unit: trFn('stem.dataLab.unit_people', 'people'), type: 'numeric' }
         ],
         rows: US_HOUSE_2020.map(function (r) { return r.slice(); }),
         investigations: [
           { id: 'house_most', bands: ['g35'], kind: 'max', attr: 'seats', label: 'state', graph: { x: 'seats' },
-            question: t('stem.dataLab.inv_house_most_q', 'Which state has the most seats in the U.S. House of Representatives?'),
+            question: trFn('stem.dataLab.inv_house_most_q', 'Which state has the most seats in the U.S. House of Representatives?'),
             prompts: [
-              t('stem.dataLab.inv_house_most_p1', 'Which column tells you how many seats a state has?'),
-              t('stem.dataLab.inv_house_most_p2', 'How could you sort the table so the biggest number comes first?'),
-              t('stem.dataLab.inv_house_most_p3', 'Is the state with the most seats also the state with the most people? How can you check?')
+              trFn('stem.dataLab.inv_house_most_p1', 'Which column tells you how many seats a state has?'),
+              trFn('stem.dataLab.inv_house_most_p2', 'How could you sort the table so the biggest number comes first?'),
+              trFn('stem.dataLab.inv_house_most_p3', 'Is the state with the most seats also the state with the most people? How can you check?')
             ] },
           { id: 'house_seats', bands: ['g68', 'g912'], kind: 'trend', x: 'population', y: 'seats', graph: { x: 'population', y: 'seats' },
             optUp: trendUp, optDown: trendDown, optNone: trendNone,
-            question: t('stem.dataLab.inv_house_seats_q', 'Do states with more people get more seats in the House?'),
+            question: trFn('stem.dataLab.inv_house_seats_q', 'Do states with more people get more seats in the House?'),
             prompts: [
-              t('stem.dataLab.inv_house_seats_p1', 'Does your graph look like a straight line, a curve, or a cloud? What does that tell you?'),
-              t('stem.dataLab.inv_house_seats_p2', 'Find two states with about the same population. Do they have the same number of seats?'),
-              t('stem.dataLab.inv_house_seats_p3', 'Every state gets at least one seat. Where do those states sit on your graph?')
+              trFn('stem.dataLab.inv_house_seats_p1', 'Does your graph look like a straight line, a curve, or a cloud? What does that tell you?'),
+              trFn('stem.dataLab.inv_house_seats_p2', 'Find two states with about the same population. Do they have the same number of seats?'),
+              trFn('stem.dataLab.inv_house_seats_p3', 'Every state gets at least one seat. Where do those states sit on your graph?')
             ] },
           { id: 'house_fair', bands: ['g912'], kind: 'free', graph: { x: 'population', y: 'per_seat' }, facts: [{ type: 'extremes', attr: 'per_seat', label: 'state' }],
-            question: t('stem.dataLab.inv_house_fair_q', 'Does one seat in the House stand for about the same number of people in every state?'),
+            question: trFn('stem.dataLab.inv_house_fair_q', 'Does one seat in the House stand for about the same number of people in every state?'),
             prompts: [
-              t('stem.dataLab.inv_house_fair_p1', 'Which state has the most people per seat, and which has the fewest? How far apart are they?'),
-              t('stem.dataLab.inv_house_fair_p2', 'Seats come in whole numbers. Why does that stop the numbers from being exactly equal?'),
-              t('stem.dataLab.inv_house_fair_p3', 'Are small states or big states more spread out on your graph? Why might that be?')
+              trFn('stem.dataLab.inv_house_fair_p1', 'Which state has the most people per seat, and which has the fewest? How far apart are they?'),
+              trFn('stem.dataLab.inv_house_fair_p2', 'Seats come in whole numbers. Why does that stop the numbers from being exactly equal?'),
+              trFn('stem.dataLab.inv_house_fair_p3', 'Are small states or big states more spread out on your graph? Why might that be?')
             ] }
         ]
       },
-      surveyDataset(t, survey)
+      surveyDataset(trFn, survey)
     ];
   }
 
   // Strings the pop-up page shows. The pop-up has no access to AlloFlow's
   // language packs, so the launcher sends them with the handshake.
-  function popupStrings(t) {
+  function popupStrings(trFn) {
     return {
-      page_title: t('stem.dataLab.popup.page_title', 'AlloFlow Data Lab'),
-      header_sub: t('stem.dataLab.popup.header_sub', 'CODAP workspace (Concord Consortium, MIT) + AlloFlow Socratic tutor'),
-      tutor_region: t('stem.dataLab.popup.tutor_region', 'Socratic data tutor'),
-      tutor_heading: t('stem.dataLab.popup.tutor_heading', 'Thinking partner'),
-      ask_placeholder: t('stem.dataLab.popup.ask_placeholder', 'Ask, or describe what you notice…'),
-      ask_label: t('stem.dataLab.popup.ask_label', 'Ask the tutor'),
-      ask_btn: t('stem.dataLab.popup.ask_btn', 'Ask'),
-      nudge_btn: t('stem.dataLab.popup.nudge_btn', '🤔 Give me something to think about'),
-      privacy: t('stem.dataLab.popup.privacy_v2', 'Privacy: the tutor can see your column names, summary statistics, and up to 20 rows from each table, so it can ask about what your data actually shows. In a small table, that can be every row. AlloFlow does not save this conversation. AI answers only flow when your teacher has AI hints on.'),
-      codap_region: t('stem.dataLab.popup.codap_region', 'CODAP data workspace'),
-      codap_frame_title: t('stem.dataLab.popup.codap_frame_title', 'CODAP — Common Online Data Analysis Platform'),
-      ws_loading: t('stem.dataLab.popup.ws_loading', 'Loading the CODAP workspace…'),
-      ws_retry: t('stem.dataLab.popup.ws_retry', 'Retry CODAP'),
-      state_connecting: t('stem.dataLab.popup.state_connecting', 'Connecting to AlloFlow…'),
-      ws_offline_needed: t('stem.dataLab.popup.ws_offline_needed', 'CODAP needs an internet connection. Reconnect, then retry the workspace.'),
-      ws_slow: t('stem.dataLab.popup.ws_slow', 'CODAP is taking longer than expected. Check your connection, then retry if needed.'),
-      ws_loaded: t('stem.dataLab.popup.ws_loaded', 'CODAP workspace loaded.'),
-      ws_failed: t('stem.dataLab.popup.ws_failed', 'CODAP could not load. Check your connection and retry.'),
-      ws_offline: t('stem.dataLab.popup.ws_offline', 'You are offline. Reconnect to load the CODAP workspace.'),
-      state_ai_on_sees: t('stem.dataLab.popup.state_ai_on_sees', 'AlloFlow connected. The AI tutor is on and can see your workspace.'),
-      state_ai_on: t('stem.dataLab.popup.state_ai_on', 'AlloFlow connected. The AI tutor is on.'),
-      state_ai_off: t('stem.dataLab.popup.state_ai_off', 'AlloFlow connected. AI hints are off, so the tutor uses built-in thinking prompts.'),
-      state_standalone: t('stem.dataLab.popup.state_standalone', 'Running on its own, so the tutor uses built-in thinking prompts. Open the Data Lab from AlloFlow for the AI tutor.'),
-      state_opener_closed: t('stem.dataLab.popup.state_opener_closed', 'The AlloFlow tab was closed, so the tutor uses built-in thinking prompts.'),
-      welcome: t('stem.dataLab.popup.welcome', 'Welcome to the Data Lab! Build a table or load a dataset — I’ll ask questions, not give answers. What are you curious about?'),
-      thinking: t('stem.dataLab.popup.thinking', 'thinking…'),
-      offline_fallback: t('stem.dataLab.popup.offline_fallback', 'I can’t reach the AI tutor right now — but here’s something to chew on: {nudge}'),
-      fb_unavailable: t('stem.dataLab.popup.fb_unavailable', 'The AI tutor is unavailable right now. Meanwhile: {nudge}'),
-      fb_busy: t('stem.dataLab.popup.fb_busy', 'The tutor is still thinking about another question. Meanwhile: {nudge}'),
-      fb_disabled: t('stem.dataLab.popup.fb_disabled', 'AI hints are off right now. Meanwhile: {nudge}'),
-      fb_invalid: t('stem.dataLab.popup.fb_invalid', 'I could not read that question. Try asking it another way. Meanwhile: {nudge}'),
-      bank_1: t('stem.dataLab.popup.bank_1', 'Before graphing anything: what do you EXPECT this data will show? Write your guess down — then check.'),
-      bank_2: t('stem.dataLab.popup.bank_2', 'Look at your graph. What surprises you about it? What would NOT have surprised you?'),
-      bank_3: t('stem.dataLab.popup.bank_3', 'Which case is the most unusual one in your data? What makes it unusual — and is it a mistake or a discovery?'),
-      bank_4: t('stem.dataLab.popup.bank_4', 'If you could add one more column of data, what would it be? What question would it let you answer?'),
-      bank_5: t('stem.dataLab.popup.bank_5', 'What would this graph look like if there were NO relationship between the two things? How different is yours?'),
-      bank_6: t('stem.dataLab.popup.bank_6', 'Who collected this data, and what might they have missed? What is NOT in this dataset?'),
-      bank_7: t('stem.dataLab.popup.bank_7', 'Try describing the shape of your data in three words. Would a friend draw the same graph from your words?'),
-      bank_8: t('stem.dataLab.popup.bank_8', 'If you split your data into two groups, which split would be most interesting? Why that one?'),
-      bank_9: t('stem.dataLab.popup.bank_9', 'What claim could you defend with this data — and what claim would be TOO strong to make?'),
-      bank_10: t('stem.dataLab.popup.bank_10', 'Averages hide things. What does the average in your data hide?'),
-      inv_heading: t('stem.dataLab.popup.inv_heading', 'Investigate'),
-      dataset_label: t('stem.dataLab.popup.dataset_label', 'Starter dataset'),
-      dataset_none: t('stem.dataLab.popup.dataset_none', 'Choose a dataset…'),
-      source_line: t('stem.dataLab.popup.source_line', 'Source: {source}'),
-      source_link: t('stem.dataLab.popup.source_link', 'Open the source (new tab)'),
-      question_label: t('stem.dataLab.popup.question_label', 'Question to investigate'),
-      assigned_badge: t('stem.dataLab.popup.assigned_badge', 'Assigned by your teacher'),
-      step_predict: t('stem.dataLab.popup.step_predict', 'Step 1: Predict before you look at the data.'),
-      predict_legend: t('stem.dataLab.popup.predict_legend', 'My prediction'),
-      predict_free_label: t('stem.dataLab.popup.predict_free_label', 'Write your prediction'),
-      lock_btn: t('stem.dataLab.popup.lock_btn', 'Lock in my prediction'),
-      locked_note: t('stem.dataLab.popup.locked_note', 'Prediction locked: {prediction}'),
-      need_prediction: t('stem.dataLab.popup.need_prediction', 'Choose or write a prediction first.'),
-      step_explore: t('stem.dataLab.popup.step_explore', 'Step 2: Explore. Load the data, then drag column names onto a graph in CODAP.'),
-      load_btn: t('stem.dataLab.popup.load_btn', 'Load this data into CODAP'),
-      loading_data: t('stem.dataLab.popup.loading_data', 'Sending the data to CODAP…'),
-      loaded_data: t('stem.dataLab.popup.loaded_data', '{title} is in CODAP as a table with {rows} rows. Use the Graph button in CODAP and drag column names onto its axes.'),
-      loaded_data_graph: t('stem.dataLab.popup.loaded_data_graph', '{title} is in CODAP as a table with {rows} rows, next to an empty graph. Drag column names from the table onto the graph’s axes.'),
-      load_wait: t('stem.dataLab.popup.load_wait', 'Waiting for CODAP to finish opening. Load turns on when it is ready.'),
-      load_wait_failed: t('stem.dataLab.popup.load_wait_failed', 'CODAP is not open, so the data cannot load yet. Retry CODAP, or read the data in the text table.'),
-      load_ready: t('stem.dataLab.popup.load_ready', 'CODAP is ready. You can load the data now.'),
-      choose_heading: t('stem.dataLab.popup.choose_heading', 'Choose a dataset or question'),
-      phone_note: t('stem.dataLab.popup.phone_note', 'CODAP works best on a laptop or Chromebook.'),
-      phone_dataplot_btn: t('stem.dataLab.popup.phone_dataplot_btn', 'Graph points in Data Plot instead'),
-      phone_dataplot_sent: t('stem.dataLab.popup.phone_dataplot_sent', 'Data Plot is opening in your AlloFlow tab. Switch back to that tab to use it.'),
-      loaded_empty: t('stem.dataLab.popup.loaded_empty', '{title} is in CODAP as an empty table. Click the table to add one row for each person.'),
-      load_failed: t('stem.dataLab.popup.load_failed', 'CODAP did not accept the data. Use the text table below, or try again when CODAP has finished loading.'),
-      no_plugin: t('stem.dataLab.popup.no_plugin', 'The link to CODAP is not ready yet. Wait for CODAP to finish loading, then try again.'),
-      incoming_data: t('stem.dataLab.popup.incoming_data', 'Data arrived from {source}: {title}. Adding it to CODAP…'),
-      incoming_source_default: t('stem.dataLab.popup.incoming_source_default', 'another AlloFlow tool'),
-      step_cer: t('stem.dataLab.popup.step_cer', 'Step 3: Write a claim, the evidence for it, and your reasoning.'),
-      claim_label: t('stem.dataLab.popup.claim_label', 'Claim: one sentence that answers the question'),
-      evidence_label: t('stem.dataLab.popup.evidence_label', 'Evidence: values or comparisons from the data'),
-      reasoning_label: t('stem.dataLab.popup.reasoning_label', 'Reasoning: why does your evidence support your claim?'),
-      check_btn: t('stem.dataLab.popup.check_btn', 'Check my thinking'),
-      revise_heading: t('stem.dataLab.popup.revise_heading', 'Revise, then check again:'),
-      mis_no_claim: t('stem.dataLab.popup.mis_no_claim', 'Missing claim: write one sentence that answers the question.'),
-      mis_no_data: t('stem.dataLab.popup.mis_no_data', 'Evidence without data: point to the table. Name a column, quote a value, or compare two numbers.'),
-      mis_causal: t('stem.dataLab.popup.mis_causal', 'Correlation is not causation: two things changing together does not prove one causes the other. Can you say what the data shows without claiming a cause?'),
-      mis_short_reasoning: t('stem.dataLab.popup.mis_short_reasoning', 'Reasoning too thin: explain how your evidence connects to your claim, in at least one full sentence.'),
-      cer_ok: t('stem.dataLab.popup.cer_ok', 'Your claim, evidence and reasoning fit together. Well done.'),
-      cer_second_try: t('stem.dataLab.popup.cer_second_try_v2', 'Revise and check again, or compare your prediction with the data now. If you compare first, this investigation will not count as finished.'),
-      step_cer4: t('stem.dataLab.popup.step_cer4', 'Step 4: Write a claim, the evidence for it, and your reasoning.'),
-      reveal_btn: t('stem.dataLab.popup.reveal_btn', 'Compare my prediction with the data'),
-      reveal_heading: t('stem.dataLab.popup.reveal_heading', 'What the data shows'),
-      reveal_trend_up: t('stem.dataLab.popup.reveal_trend_up', 'Overall, {y} tends to go up as {x} goes up.'),
-      reveal_trend_down: t('stem.dataLab.popup.reveal_trend_down', 'Overall, {y} tends to go down as {x} goes up.'),
-      reveal_trend_none: t('stem.dataLab.popup.reveal_trend_none', 'There is no clear up or down pattern between {x} and {y}.'),
-      reveal_rho: t('stem.dataLab.popup.reveal_rho', 'Rank correlation (Spearman’s rho): {rho}. Values near 1 or −1 mean a strong pattern; near 0 means none.'),
-      reveal_max: t('stem.dataLab.popup.reveal_max', 'The highest {attr} in this data belongs to {label}.'),
-      reveal_match: t('stem.dataLab.popup.reveal_match', 'Your prediction matched the data. What would you investigate next?'),
-      reveal_mismatch: t('stem.dataLab.popup.reveal_mismatch', 'Your prediction did not match the data, and that is how science works. What surprised you most?'),
-      reveal_free: t('stem.dataLab.popup.reveal_free', 'Compare your prediction with what you found. What would you investigate next?'),
-      reveal_hidden: t('stem.dataLab.popup.reveal_hidden', 'Your teacher will go over the results with the class.'),
-      reveal_no_rows: t('stem.dataLab.popup.reveal_no_rows', 'There are no answers in the table yet. Add your class’s answers, then compare.'),
-      reveal_mode: t('stem.dataLab.popup.reveal_mode', 'The most common answer for {attr} is {label}: {n} of {total} answers.'),
-      reveal_mode_tie: t('stem.dataLab.popup.reveal_mode_tie', 'These answers are tied as the most common for {attr}: {labels}. Each one has {n} of {total} answers.'),
-      fact_center: t('stem.dataLab.popup.fact_center', 'For {attr}, the middle value (median) is {median} and the average (mean) is {mean}. The values run from {min} to {max} ({n} cases).'),
-      fact_near_mean: t('stem.dataLab.popup.fact_near_mean', 'Only {n} of {total} cases are within {width} of the average.'),
-      fact_extremes: t('stem.dataLab.popup.fact_extremes', 'The highest {attr} is {maxLabel} ({max}). The lowest is {minLabel} ({min}).'),
-      fact_rate: t('stem.dataLab.popup.fact_rate', 'From {from} to {to}, {y} changed by about {rate} per year.'),
-      fact_all_rho: t('stem.dataLab.popup.fact_all_rho', 'With every case together, the rank correlation between {x} and {y} is {rho}.'),
-      fact_group_rho: t('stem.dataLab.popup.fact_group_rho', 'Inside {group} only, the rank correlation between {x} and {y} is {rho}.'),
-      fact_rho_scale: t('stem.dataLab.popup.fact_rho_scale', 'A rank correlation near 1 or −1 means a strong pattern and near 0 means none; its sign tells you which way the pattern goes.'),
-      custom_p1: t('stem.dataLab.popup.custom_p1', 'Which columns in this data help answer the question?'),
-      custom_p2: t('stem.dataLab.popup.custom_p2', 'What graph would show the answer? Which column goes across the bottom?'),
-      custom_p3: t('stem.dataLab.popup.custom_p3', 'Is there a case that does not fit what you expect? What could explain it?'),
-      table_toggle: t('stem.dataLab.popup.table_toggle', 'Show the data as a text table'),
-      table_caption: t('stem.dataLab.popup.table_caption', '{title} ({rows} rows)'),
-      table_empty: t('stem.dataLab.popup.table_empty', 'No rows yet.'),
-      prompts_heading: t('stem.dataLab.popup.prompts_heading', 'Questions to think about'),
-      band_k2: t('stem.dataLab.band_k2', 'Grades K–2'),
-      band_g35: t('stem.dataLab.band_g35', 'Grades 3–5'),
-      band_g68: t('stem.dataLab.band_g68', 'Grades 6–8'),
-      band_g912: t('stem.dataLab.band_g912', 'Grades 9–12'),
-      question_option: t('stem.dataLab.popup.question_option', '{bands}: {question}'),
-      opt_up_default: t('stem.dataLab.opt_up', 'It goes up'),
-      opt_down_default: t('stem.dataLab.opt_down', 'It goes down'),
-      opt_none_default: t('stem.dataLab.opt_none', 'No clear pattern'),
-      prediction_free_shown: t('stem.dataLab.popup.prediction_free_shown', 'You predicted: “{prediction}”'),
-      predict_select_label: t('stem.dataLab.popup.predict_select_label', 'Choose your prediction'),
-      predict_select_none: t('stem.dataLab.popup.predict_select_none', 'Choose…'),
+      page_title: trFn('stem.dataLab.popup.page_title', 'AlloFlow Data Lab'),
+      header_sub: trFn('stem.dataLab.popup.header_sub', 'CODAP workspace (Concord Consortium, MIT) + AlloFlow Socratic tutor'),
+      tutor_region: trFn('stem.dataLab.popup.tutor_region', 'Socratic data tutor'),
+      tutor_heading: trFn('stem.dataLab.popup.tutor_heading', 'Thinking partner'),
+      ask_placeholder: trFn('stem.dataLab.popup.ask_placeholder', 'Ask, or describe what you notice…'),
+      ask_label: trFn('stem.dataLab.popup.ask_label', 'Ask the tutor'),
+      ask_btn: trFn('stem.dataLab.popup.ask_btn', 'Ask'),
+      nudge_btn: trFn('stem.dataLab.popup.nudge_btn', '🤔 Give me something to think about'),
+      privacy: trFn('stem.dataLab.popup.privacy_v2', 'Privacy: the tutor can see your column names, summary statistics, and up to 20 rows from each table, so it can ask about what your data actually shows. In a small table, that can be every row. AlloFlow does not save this conversation. AI answers only flow when your teacher has AI hints on.'),
+      codap_region: trFn('stem.dataLab.popup.codap_region', 'CODAP data workspace'),
+      codap_frame_title: trFn('stem.dataLab.popup.codap_frame_title', 'CODAP — Common Online Data Analysis Platform'),
+      ws_loading: trFn('stem.dataLab.popup.ws_loading', 'Loading the CODAP workspace…'),
+      ws_retry: trFn('stem.dataLab.popup.ws_retry', 'Retry CODAP'),
+      state_connecting: trFn('stem.dataLab.popup.state_connecting', 'Connecting to AlloFlow…'),
+      ws_offline_needed: trFn('stem.dataLab.popup.ws_offline_needed', 'CODAP needs an internet connection. Reconnect, then retry the workspace.'),
+      ws_slow: trFn('stem.dataLab.popup.ws_slow', 'CODAP is taking longer than expected. Check your connection, then retry if needed.'),
+      ws_loaded: trFn('stem.dataLab.popup.ws_loaded', 'CODAP workspace loaded.'),
+      ws_failed: trFn('stem.dataLab.popup.ws_failed', 'CODAP could not load. Check your connection and retry.'),
+      ws_offline: trFn('stem.dataLab.popup.ws_offline', 'You are offline. Reconnect to load the CODAP workspace.'),
+      state_ai_on_sees: trFn('stem.dataLab.popup.state_ai_on_sees', 'AlloFlow connected. The AI tutor is on and can see your workspace.'),
+      state_ai_on: trFn('stem.dataLab.popup.state_ai_on', 'AlloFlow connected. The AI tutor is on.'),
+      state_ai_off: trFn('stem.dataLab.popup.state_ai_off', 'AlloFlow connected. AI hints are off, so the tutor uses built-in thinking prompts.'),
+      state_standalone: trFn('stem.dataLab.popup.state_standalone', 'Running on its own, so the tutor uses built-in thinking prompts. Open the Data Lab from AlloFlow for the AI tutor.'),
+      state_opener_closed: trFn('stem.dataLab.popup.state_opener_closed', 'The AlloFlow tab was closed, so the tutor uses built-in thinking prompts.'),
+      welcome: trFn('stem.dataLab.popup.welcome', 'Welcome to the Data Lab! Build a table or load a dataset — I’ll ask questions, not give answers. What are you curious about?'),
+      thinking: trFn('stem.dataLab.popup.thinking', 'thinking…'),
+      offline_fallback: trFn('stem.dataLab.popup.offline_fallback', 'I can’t reach the AI tutor right now — but here’s something to chew on: {nudge}'),
+      fb_unavailable: trFn('stem.dataLab.popup.fb_unavailable', 'The AI tutor is unavailable right now. Meanwhile: {nudge}'),
+      fb_busy: trFn('stem.dataLab.popup.fb_busy', 'The tutor is still thinking about another question. Meanwhile: {nudge}'),
+      fb_disabled: trFn('stem.dataLab.popup.fb_disabled', 'AI hints are off right now. Meanwhile: {nudge}'),
+      fb_invalid: trFn('stem.dataLab.popup.fb_invalid', 'I could not read that question. Try asking it another way. Meanwhile: {nudge}'),
+      bank_1: trFn('stem.dataLab.popup.bank_1', 'Before graphing anything: what do you EXPECT this data will show? Write your guess down — then check.'),
+      bank_2: trFn('stem.dataLab.popup.bank_2', 'Look at your graph. What surprises you about it? What would NOT have surprised you?'),
+      bank_3: trFn('stem.dataLab.popup.bank_3', 'Which case is the most unusual one in your data? What makes it unusual — and is it a mistake or a discovery?'),
+      bank_4: trFn('stem.dataLab.popup.bank_4', 'If you could add one more column of data, what would it be? What question would it let you answer?'),
+      bank_5: trFn('stem.dataLab.popup.bank_5', 'What would this graph look like if there were NO relationship between the two things? How different is yours?'),
+      bank_6: trFn('stem.dataLab.popup.bank_6', 'Who collected this data, and what might they have missed? What is NOT in this dataset?'),
+      bank_7: trFn('stem.dataLab.popup.bank_7', 'Try describing the shape of your data in three words. Would a friend draw the same graph from your words?'),
+      bank_8: trFn('stem.dataLab.popup.bank_8', 'If you split your data into two groups, which split would be most interesting? Why that one?'),
+      bank_9: trFn('stem.dataLab.popup.bank_9', 'What claim could you defend with this data — and what claim would be TOO strong to make?'),
+      bank_10: trFn('stem.dataLab.popup.bank_10', 'Averages hide things. What does the average in your data hide?'),
+      inv_heading: trFn('stem.dataLab.popup.inv_heading', 'Investigate'),
+      dataset_label: trFn('stem.dataLab.popup.dataset_label', 'Starter dataset'),
+      dataset_none: trFn('stem.dataLab.popup.dataset_none', 'Choose a dataset…'),
+      source_line: trFn('stem.dataLab.popup.source_line', 'Source: {source}'),
+      source_link: trFn('stem.dataLab.popup.source_link', 'Open the source (new tab)'),
+      question_label: trFn('stem.dataLab.popup.question_label', 'Question to investigate'),
+      assigned_badge: trFn('stem.dataLab.popup.assigned_badge', 'Assigned by your teacher'),
+      step_predict: trFn('stem.dataLab.popup.step_predict', 'Step 1: Predict before you look at the data.'),
+      predict_legend: trFn('stem.dataLab.popup.predict_legend', 'My prediction'),
+      predict_free_label: trFn('stem.dataLab.popup.predict_free_label', 'Write your prediction'),
+      lock_btn: trFn('stem.dataLab.popup.lock_btn', 'Lock in my prediction'),
+      locked_note: trFn('stem.dataLab.popup.locked_note', 'Prediction locked: {prediction}'),
+      need_prediction: trFn('stem.dataLab.popup.need_prediction', 'Choose or write a prediction first.'),
+      step_explore: trFn('stem.dataLab.popup.step_explore', 'Step 2: Explore. Load the data, then drag column names onto a graph in CODAP.'),
+      load_btn: trFn('stem.dataLab.popup.load_btn', 'Load this data into CODAP'),
+      loading_data: trFn('stem.dataLab.popup.loading_data', 'Sending the data to CODAP…'),
+      loaded_data: trFn('stem.dataLab.popup.loaded_data', '{title} is in CODAP as a table with {rows} rows. Use the Graph button in CODAP and drag column names onto its axes.'),
+      loaded_data_graph: trFn('stem.dataLab.popup.loaded_data_graph', '{title} is in CODAP as a table with {rows} rows, next to an empty graph. Drag column names from the table onto the graph’s axes.'),
+      load_wait: trFn('stem.dataLab.popup.load_wait', 'Waiting for CODAP to finish opening. Load turns on when it is ready.'),
+      load_wait_failed: trFn('stem.dataLab.popup.load_wait_failed', 'CODAP is not open, so the data cannot load yet. Retry CODAP, or read the data in the text table.'),
+      load_ready: trFn('stem.dataLab.popup.load_ready', 'CODAP is ready. You can load the data now.'),
+      choose_heading: trFn('stem.dataLab.popup.choose_heading', 'Choose a dataset or question'),
+      phone_note: trFn('stem.dataLab.popup.phone_note', 'CODAP works best on a laptop or Chromebook.'),
+      phone_dataplot_btn: trFn('stem.dataLab.popup.phone_dataplot_btn', 'Graph points in Data Plot instead'),
+      phone_dataplot_sent: trFn('stem.dataLab.popup.phone_dataplot_sent', 'Data Plot is opening in your AlloFlow tab. Switch back to that tab to use it.'),
+      loaded_empty: trFn('stem.dataLab.popup.loaded_empty', '{title} is in CODAP as an empty table. Click the table to add one row for each person.'),
+      load_failed: trFn('stem.dataLab.popup.load_failed', 'CODAP did not accept the data. Use the text table below, or try again when CODAP has finished loading.'),
+      no_plugin: trFn('stem.dataLab.popup.no_plugin', 'The link to CODAP is not ready yet. Wait for CODAP to finish loading, then try again.'),
+      incoming_data: trFn('stem.dataLab.popup.incoming_data', 'Data arrived from {source}: {title}. Adding it to CODAP…'),
+      incoming_source_default: trFn('stem.dataLab.popup.incoming_source_default', 'another AlloFlow tool'),
+      step_cer: trFn('stem.dataLab.popup.step_cer', 'Step 3: Write a claim, the evidence for it, and your reasoning.'),
+      claim_label: trFn('stem.dataLab.popup.claim_label', 'Claim: one sentence that answers the question'),
+      evidence_label: trFn('stem.dataLab.popup.evidence_label', 'Evidence: values or comparisons from the data'),
+      reasoning_label: trFn('stem.dataLab.popup.reasoning_label', 'Reasoning: why does your evidence support your claim?'),
+      check_btn: trFn('stem.dataLab.popup.check_btn', 'Check my thinking'),
+      revise_heading: trFn('stem.dataLab.popup.revise_heading', 'Revise, then check again:'),
+      mis_no_claim: trFn('stem.dataLab.popup.mis_no_claim', 'Missing claim: write one sentence that answers the question.'),
+      mis_no_data: trFn('stem.dataLab.popup.mis_no_data', 'Evidence without data: point to the table. Name a column, quote a value, or compare two numbers.'),
+      mis_causal: trFn('stem.dataLab.popup.mis_causal', 'Correlation is not causation: two things changing together does not prove one causes the other. Can you say what the data shows without claiming a cause?'),
+      mis_short_reasoning: trFn('stem.dataLab.popup.mis_short_reasoning', 'Reasoning too thin: explain how your evidence connects to your claim, in at least one full sentence.'),
+      cer_ok: trFn('stem.dataLab.popup.cer_ok', 'Your claim, evidence and reasoning fit together. Well done.'),
+      cer_second_try: trFn('stem.dataLab.popup.cer_second_try_v2', 'Revise and check again, or compare your prediction with the data now. If you compare first, this investigation will not count as finished.'),
+      step_cer4: trFn('stem.dataLab.popup.step_cer4', 'Step 4: Write a claim, the evidence for it, and your reasoning.'),
+      reveal_btn: trFn('stem.dataLab.popup.reveal_btn', 'Compare my prediction with the data'),
+      reveal_heading: trFn('stem.dataLab.popup.reveal_heading', 'What the data shows'),
+      reveal_trend_up: trFn('stem.dataLab.popup.reveal_trend_up', 'Overall, {y} tends to go up as {x} goes up.'),
+      reveal_trend_down: trFn('stem.dataLab.popup.reveal_trend_down', 'Overall, {y} tends to go down as {x} goes up.'),
+      reveal_trend_none: trFn('stem.dataLab.popup.reveal_trend_none', 'There is no clear up or down pattern between {x} and {y}.'),
+      reveal_rho: trFn('stem.dataLab.popup.reveal_rho', 'Rank correlation (Spearman’s rho): {rho}. Values near 1 or −1 mean a strong pattern; near 0 means none.'),
+      reveal_max: trFn('stem.dataLab.popup.reveal_max', 'The highest {attr} in this data belongs to {label}.'),
+      reveal_match: trFn('stem.dataLab.popup.reveal_match', 'Your prediction matched the data. What would you investigate next?'),
+      reveal_mismatch: trFn('stem.dataLab.popup.reveal_mismatch', 'Your prediction did not match the data, and that is how science works. What surprised you most?'),
+      reveal_free: trFn('stem.dataLab.popup.reveal_free', 'Compare your prediction with what you found. What would you investigate next?'),
+      reveal_hidden: trFn('stem.dataLab.popup.reveal_hidden', 'Your teacher will go over the results with the class.'),
+      reveal_no_rows: trFn('stem.dataLab.popup.reveal_no_rows', 'There are no answers in the table yet. Add your class’s answers, then compare.'),
+      reveal_mode: trFn('stem.dataLab.popup.reveal_mode', 'The most common answer for {attr} is {label}: {n} of {total} answers.'),
+      reveal_mode_tie: trFn('stem.dataLab.popup.reveal_mode_tie', 'These answers are tied as the most common for {attr}: {labels}. Each one has {n} of {total} answers.'),
+      fact_center: trFn('stem.dataLab.popup.fact_center', 'For {attr}, the middle value (median) is {median} and the average (mean) is {mean}. The values run from {min} to {max} ({n} cases).'),
+      fact_near_mean: trFn('stem.dataLab.popup.fact_near_mean', 'Only {n} of {total} cases are within {width} of the average.'),
+      fact_extremes: trFn('stem.dataLab.popup.fact_extremes', 'The highest {attr} is {maxLabel} ({max}). The lowest is {minLabel} ({min}).'),
+      fact_rate: trFn('stem.dataLab.popup.fact_rate', 'From {from} to {to}, {y} changed by about {rate} per year.'),
+      fact_all_rho: trFn('stem.dataLab.popup.fact_all_rho', 'With every case together, the rank correlation between {x} and {y} is {rho}.'),
+      fact_group_rho: trFn('stem.dataLab.popup.fact_group_rho', 'Inside {group} only, the rank correlation between {x} and {y} is {rho}.'),
+      fact_rho_scale: trFn('stem.dataLab.popup.fact_rho_scale', 'A rank correlation near 1 or −1 means a strong pattern and near 0 means none; its sign tells you which way the pattern goes.'),
+      custom_p1: trFn('stem.dataLab.popup.custom_p1', 'Which columns in this data help answer the question?'),
+      custom_p2: trFn('stem.dataLab.popup.custom_p2', 'What graph would show the answer? Which column goes across the bottom?'),
+      custom_p3: trFn('stem.dataLab.popup.custom_p3', 'Is there a case that does not fit what you expect? What could explain it?'),
+      table_toggle: trFn('stem.dataLab.popup.table_toggle', 'Show the data as a text table'),
+      table_caption: trFn('stem.dataLab.popup.table_caption', '{title} ({rows} rows)'),
+      table_empty: trFn('stem.dataLab.popup.table_empty', 'No rows yet.'),
+      prompts_heading: trFn('stem.dataLab.popup.prompts_heading', 'Questions to think about'),
+      band_k2: trFn('stem.dataLab.band_k2', 'Grades K–2'),
+      band_g35: trFn('stem.dataLab.band_g35', 'Grades 3–5'),
+      band_g68: trFn('stem.dataLab.band_g68', 'Grades 6–8'),
+      band_g912: trFn('stem.dataLab.band_g912', 'Grades 9–12'),
+      question_option: trFn('stem.dataLab.popup.question_option', '{bands}: {question}'),
+      opt_up_default: trFn('stem.dataLab.opt_up', 'It goes up'),
+      opt_down_default: trFn('stem.dataLab.opt_down', 'It goes down'),
+      opt_none_default: trFn('stem.dataLab.opt_none', 'No clear pattern'),
+      prediction_free_shown: trFn('stem.dataLab.popup.prediction_free_shown', 'You predicted: “{prediction}”'),
+      predict_select_label: trFn('stem.dataLab.popup.predict_select_label', 'Choose your prediction'),
+      predict_select_none: trFn('stem.dataLab.popup.predict_select_none', 'Choose…'),
       // Make-the-graph step, checked through CODAP's plugin API.
-      step_graph: t('stem.dataLab.popup.step_graph', 'Step 3: Make the graph'),
-      graph_task_xy: t('stem.dataLab.popup.graph_task_xy', 'Make a graph with {x} across the bottom (the x-axis) and {y} up the side (the y-axis).'),
-      graph_task_pair: t('stem.dataLab.popup.graph_task_pair', 'Make a graph that shows {a} on one axis and {b} on the other.'),
-      graph_task_one: t('stem.dataLab.popup.graph_task_one', 'Make a graph of {x}: drag that column onto one axis.'),
-      graph_check_btn: t('stem.dataLab.popup.graph_check_btn', 'Check my graph'),
-      graph_checking: t('stem.dataLab.popup.graph_checking', 'Asking CODAP which graphs are open…'),
-      graph_pass: t('stem.dataLab.popup.graph_pass', 'Your graph shows the right columns. Now look for a pattern.'),
-      graph_no_graph: t('stem.dataLab.popup.graph_no_graph', 'I do not see a graph yet. In CODAP, press Graph on the tool shelf, then drag column names onto the axes.'),
-      graph_empty: t('stem.dataLab.popup.graph_empty', 'Your graph has no columns on its axes yet. Drag a column name from the table onto an axis.'),
-      graph_swapped: t('stem.dataLab.popup.graph_swapped', 'Your axes are swapped: {x} goes across the bottom and {y} goes up the side. The column that might explain the change usually goes across the bottom.'),
-      graph_one_axis: t('stem.dataLab.popup.graph_one_axis', 'Your graph shows {found}, but not {missing} yet. Drag {missing} onto the empty axis.'),
-      graph_legend_only: t('stem.dataLab.popup.graph_legend_only', '{missing} is colouring the points, not sitting on an axis. Drag it onto an axis.'),
-      graph_wrong: t('stem.dataLab.popup.graph_wrong', 'Your graph shows {found}. This question needs {need}.'),
-      graph_unavailable: t('stem.dataLab.popup.graph_unavailable', 'I cannot read your CODAP graphs from here right now, so check it yourself: {task}'),
-      graph_steps_two: t('stem.dataLab.popup.graph_steps_two', 'How to do it: 1. Press Graph on the CODAP tool shelf. 2. Drag {x} from the table onto the bottom axis. 3. Drag {y} onto the side axis.'),
-      graph_steps_one: t('stem.dataLab.popup.graph_steps_one', 'How to do it: 1. Press Graph on the CODAP tool shelf. 2. Drag {x} from the table onto the bottom axis.'),
+      step_graph: trFn('stem.dataLab.popup.step_graph', 'Step 3: Make the graph'),
+      graph_task_xy: trFn('stem.dataLab.popup.graph_task_xy', 'Make a graph with {x} across the bottom (the x-axis) and {y} up the side (the y-axis).'),
+      graph_task_pair: trFn('stem.dataLab.popup.graph_task_pair', 'Make a graph that shows {a} on one axis and {b} on the other.'),
+      graph_task_one: trFn('stem.dataLab.popup.graph_task_one', 'Make a graph of {x}: drag that column onto one axis.'),
+      graph_check_btn: trFn('stem.dataLab.popup.graph_check_btn', 'Check my graph'),
+      graph_checking: trFn('stem.dataLab.popup.graph_checking', 'Asking CODAP which graphs are open…'),
+      graph_pass: trFn('stem.dataLab.popup.graph_pass', 'Your graph shows the right columns. Now look for a pattern.'),
+      graph_no_graph: trFn('stem.dataLab.popup.graph_no_graph', 'I do not see a graph yet. In CODAP, press Graph on the tool shelf, then drag column names onto the axes.'),
+      graph_empty: trFn('stem.dataLab.popup.graph_empty', 'Your graph has no columns on its axes yet. Drag a column name from the table onto an axis.'),
+      graph_swapped: trFn('stem.dataLab.popup.graph_swapped', 'Your axes are swapped: {x} goes across the bottom and {y} goes up the side. The column that might explain the change usually goes across the bottom.'),
+      graph_one_axis: trFn('stem.dataLab.popup.graph_one_axis', 'Your graph shows {found}, but not {missing} yet. Drag {missing} onto the empty axis.'),
+      graph_legend_only: trFn('stem.dataLab.popup.graph_legend_only', '{missing} is colouring the points, not sitting on an axis. Drag it onto an axis.'),
+      graph_wrong: trFn('stem.dataLab.popup.graph_wrong', 'Your graph shows {found}. This question needs {need}.'),
+      graph_unavailable: trFn('stem.dataLab.popup.graph_unavailable', 'I cannot read your CODAP graphs from here right now, so check it yourself: {task}'),
+      graph_steps_two: trFn('stem.dataLab.popup.graph_steps_two', 'How to do it: 1. Press Graph on the CODAP tool shelf. 2. Drag {x} from the table onto the bottom axis. 3. Drag {y} onto the side axis.'),
+      graph_steps_one: trFn('stem.dataLab.popup.graph_steps_one', 'How to do it: 1. Press Graph on the CODAP tool shelf. 2. Drag {x} from the table onto the bottom axis.'),
       // Claim check: the student says what kind of claim they made (no keyword lists).
-      claim_scope_legend: t('stem.dataLab.popup.claim_scope_legend', 'How much of the data does your claim describe?'),
-      scope_most: t('stem.dataLab.popup.scope_most', 'Most of the cases in this data'),
-      scope_every: t('stem.dataLab.popup.scope_every', 'Every single case in this data'),
-      scope_beyond: t('stem.dataLab.popup.scope_beyond', 'Every case anywhere, even ones that are not in this data'),
-      claim_kind_legend: t('stem.dataLab.popup.claim_kind_legend', 'What does your claim say?'),
-      kind_pattern: t('stem.dataLab.popup.kind_pattern', 'It describes a pattern: the two things change together'),
-      kind_cause: t('stem.dataLab.popup.kind_cause', 'It says one thing causes the other'),
-      mis_no_claim_type: t('stem.dataLab.popup.mis_no_claim_type', 'Answer the two questions about your claim, so you can check how strong it is.'),
-      mis_beyond: t('stem.dataLab.popup.mis_beyond', 'Overgeneralizing: this data has {rows} rows, so it cannot show what happens to cases outside it. Can you make your claim match the data?'),
-      mis_counterexample: t('stem.dataLab.popup.mis_counterexample', 'Not every case fits: at least one case in this data goes against the overall pattern. Find it, then make your claim match the data.'),
-      mis_no_rows: t('stem.dataLab.popup.mis_no_rows', 'There are no answers in the table yet, so there is nothing to make a claim about. Add answers first, then check your thinking.'),
-      reveal_group: t('stem.dataLab.popup.reveal_group', 'In this data, {group} has the highest middle value (median) of {attr}.'),
-      reveal_group_line: t('stem.dataLab.popup.reveal_group_line', '{group}: median {median} ({n} cases)'),
+      claim_scope_legend: trFn('stem.dataLab.popup.claim_scope_legend', 'How much of the data does your claim describe?'),
+      scope_most: trFn('stem.dataLab.popup.scope_most', 'Most of the cases in this data'),
+      scope_every: trFn('stem.dataLab.popup.scope_every', 'Every single case in this data'),
+      scope_beyond: trFn('stem.dataLab.popup.scope_beyond', 'Every case anywhere, even ones that are not in this data'),
+      claim_kind_legend: trFn('stem.dataLab.popup.claim_kind_legend', 'What does your claim say?'),
+      kind_pattern: trFn('stem.dataLab.popup.kind_pattern', 'It describes a pattern: the two things change together'),
+      kind_cause: trFn('stem.dataLab.popup.kind_cause', 'It says one thing causes the other'),
+      mis_no_claim_type: trFn('stem.dataLab.popup.mis_no_claim_type', 'Answer the two questions about your claim, so you can check how strong it is.'),
+      mis_beyond: trFn('stem.dataLab.popup.mis_beyond', 'Overgeneralizing: this data has {rows} rows, so it cannot show what happens to cases outside it. Can you make your claim match the data?'),
+      mis_counterexample: trFn('stem.dataLab.popup.mis_counterexample', 'Not every case fits: at least one case in this data goes against the overall pattern. Find it, then make your claim match the data.'),
+      mis_no_rows: trFn('stem.dataLab.popup.mis_no_rows', 'There are no answers in the table yet, so there is nothing to make a claim about. Add answers first, then check your thinking.'),
+      reveal_group: trFn('stem.dataLab.popup.reveal_group', 'In this data, {group} has the highest middle value (median) of {attr}.'),
+      reveal_group_line: trFn('stem.dataLab.popup.reveal_group_line', '{group}: median {median} ({n} cases)'),
       // Class survey entry (rows live in this window only).
-      survey_heading: t('stem.dataLab.popup.survey_heading', 'Add answers to the class survey'),
-      survey_question_line: t('stem.dataLab.popup.survey_question_line', 'Survey question: {question}'),
-      survey_privacy: t('stem.dataLab.popup.survey_privacy_v2', 'Do not type names. Answers stay in this window until you close it, and in CODAP once they are loaded. If AI hints are on, the tutor can see a sample of the answers in CODAP when someone asks it a question.'),
-      survey_choose: t('stem.dataLab.popup.survey_choose', 'Choose…'),
-      survey_add_btn: t('stem.dataLab.popup.survey_add_btn', 'Add my answer'),
-      survey_added: t('stem.dataLab.popup.survey_added', 'Answer added. Answers in the table: {n}. Pass to the next person.'),
-      survey_added_codap: t('stem.dataLab.popup.survey_added_codap', 'Answer added here and in CODAP. Answers in the table: {n}. Pass to the next person.'),
-      survey_missing: t('stem.dataLab.popup.survey_missing', 'Fill in {name} first.'),
-      survey_not_number: t('stem.dataLab.popup.survey_not_number', '{name} must be a number.'),
-      survey_out_of_range: t('stem.dataLab.popup.survey_out_of_range', '{name} must be a number from {min} to {max}.'),
-      survey_undo_btn: t('stem.dataLab.popup.survey_undo_btn', 'Remove the last answer'),
-      survey_undone: t('stem.dataLab.popup.survey_undone', 'Removed the last answer. Answers in the table: {n}.'),
-      survey_undone_codap: t('stem.dataLab.popup.survey_undone_codap', 'Removed the last answer here. It is already in CODAP, so select that row in the CODAP table and delete it there too.'),
-      survey_nothing_to_undo: t('stem.dataLab.popup.survey_nothing_to_undo', 'There are no answers to remove.'),
-      survey_copy_btn: t('stem.dataLab.popup.survey_copy_btn', 'Copy all answers as text'),
-      survey_copied: t('stem.dataLab.popup.survey_copied', 'Copied the answers ({n}). Paste them into the Data Lab on another device to combine the class data.'),
-      survey_copy_manual: t('stem.dataLab.popup.survey_copy_manual', 'Copying did not work here. Select the text in this box and copy it.'),
-      survey_paste_label: t('stem.dataLab.popup.survey_paste_label', 'Paste answers copied from another device'),
-      survey_paste_btn: t('stem.dataLab.popup.survey_paste_btn', 'Add these answers'),
-      survey_pasted: t('stem.dataLab.popup.survey_pasted', 'Answers added: {added}. Lines skipped because they did not fit the survey: {skipped}.'),
-      survey_from_teacher: t('stem.dataLab.popup.survey_from_teacher', 'Class survey from your teacher'),
+      survey_heading: trFn('stem.dataLab.popup.survey_heading', 'Add answers to the class survey'),
+      survey_question_line: trFn('stem.dataLab.popup.survey_question_line', 'Survey question: {question}'),
+      survey_privacy: trFn('stem.dataLab.popup.survey_privacy_v2', 'Do not type names. Answers stay in this window until you close it, and in CODAP once they are loaded. If AI hints are on, the tutor can see a sample of the answers in CODAP when someone asks it a question.'),
+      survey_choose: trFn('stem.dataLab.popup.survey_choose', 'Choose…'),
+      survey_add_btn: trFn('stem.dataLab.popup.survey_add_btn', 'Add my answer'),
+      survey_added: trFn('stem.dataLab.popup.survey_added', 'Answer added. Answers in the table: {n}. Pass to the next person.'),
+      survey_added_codap: trFn('stem.dataLab.popup.survey_added_codap', 'Answer added here and in CODAP. Answers in the table: {n}. Pass to the next person.'),
+      survey_missing: trFn('stem.dataLab.popup.survey_missing', 'Fill in {name} first.'),
+      survey_not_number: trFn('stem.dataLab.popup.survey_not_number', '{name} must be a number.'),
+      survey_out_of_range: trFn('stem.dataLab.popup.survey_out_of_range', '{name} must be a number from {min} to {max}.'),
+      survey_undo_btn: trFn('stem.dataLab.popup.survey_undo_btn', 'Remove the last answer'),
+      survey_undone: trFn('stem.dataLab.popup.survey_undone', 'Removed the last answer. Answers in the table: {n}.'),
+      survey_undone_codap: trFn('stem.dataLab.popup.survey_undone_codap', 'Removed the last answer here. It is already in CODAP, so select that row in the CODAP table and delete it there too.'),
+      survey_nothing_to_undo: trFn('stem.dataLab.popup.survey_nothing_to_undo', 'There are no answers to remove.'),
+      survey_copy_btn: trFn('stem.dataLab.popup.survey_copy_btn', 'Copy all answers as text'),
+      survey_copied: trFn('stem.dataLab.popup.survey_copied', 'Copied the answers ({n}). Paste them into the Data Lab on another device to combine the class data.'),
+      survey_copy_manual: trFn('stem.dataLab.popup.survey_copy_manual', 'Copying did not work here. Select the text in this box and copy it.'),
+      survey_paste_label: trFn('stem.dataLab.popup.survey_paste_label', 'Paste answers copied from another device'),
+      survey_paste_btn: trFn('stem.dataLab.popup.survey_paste_btn', 'Add these answers'),
+      survey_pasted: trFn('stem.dataLab.popup.survey_pasted', 'Answers added: {added}. Lines skipped because they did not fit the survey: {skipped}.'),
+      survey_from_teacher: trFn('stem.dataLab.popup.survey_from_teacher', 'Class survey from your teacher'),
       // Paste a table (any data, e.g. copied from another tool in the desktop app).
-      paste_heading: t('stem.dataLab.popup.paste_heading', 'Paste a table'),
-      paste_help: t('stem.dataLab.popup.paste_help', 'Paste rows copied from a spreadsheet or another AlloFlow tool. Put the column names on the first row.'),
-      paste_title_label: t('stem.dataLab.popup.paste_title_label', 'Name for this data'),
-      paste_data_label: t('stem.dataLab.popup.paste_data_label', 'Table (columns separated by commas or tabs)'),
-      paste_btn: t('stem.dataLab.popup.paste_btn', 'Make a dataset and send it to CODAP'),
-      paste_bad: t('stem.dataLab.popup.paste_bad', 'That did not look like a table. Put the column names on the first row and one case on each row after it.'),
-      paste_default_title: t('stem.dataLab.popup.paste_default_title', 'Pasted data'),
-      paste_source: t('stem.dataLab.popup.paste_source', 'a pasted table'),
-      paste_column: t('stem.dataLab.popup.paste_column', 'Column {n}'),
-      standalone_note: t('stem.dataLab.popup.standalone_note', 'This window is not connected to AlloFlow, so the starter datasets are in English and your progress is not saved.'),
-      plugin_title: t('stem.dataLab.popup.plugin_title', 'AlloFlow tutor link'),
-      plugin_connected: t('stem.dataLab.popup.plugin_connected_v2', 'Connected. The tutor can see your columns, summary statistics, and up to 20 rows from each table.'),
-      plugin_failed: t('stem.dataLab.popup.plugin_failed', 'Could not reach CODAP. The tutor will work without a data snapshot.')
+      paste_heading: trFn('stem.dataLab.popup.paste_heading', 'Paste a table'),
+      paste_help: trFn('stem.dataLab.popup.paste_help', 'Paste rows copied from a spreadsheet or another AlloFlow tool. Put the column names on the first row.'),
+      paste_title_label: trFn('stem.dataLab.popup.paste_title_label', 'Name for this data'),
+      paste_data_label: trFn('stem.dataLab.popup.paste_data_label', 'Table (columns separated by commas or tabs)'),
+      paste_btn: trFn('stem.dataLab.popup.paste_btn', 'Make a dataset and send it to CODAP'),
+      paste_bad: trFn('stem.dataLab.popup.paste_bad', 'That did not look like a table. Put the column names on the first row and one case on each row after it.'),
+      paste_default_title: trFn('stem.dataLab.popup.paste_default_title', 'Pasted data'),
+      paste_source: trFn('stem.dataLab.popup.paste_source', 'a pasted table'),
+      paste_column: trFn('stem.dataLab.popup.paste_column', 'Column {n}'),
+      standalone_note: trFn('stem.dataLab.popup.standalone_note', 'This window is not connected to AlloFlow, so the starter datasets are in English and your progress is not saved.'),
+      plugin_title: trFn('stem.dataLab.popup.plugin_title', 'AlloFlow tutor link'),
+      plugin_connected: trFn('stem.dataLab.popup.plugin_connected_v2', 'Connected. The tutor can see your columns, summary statistics, and up to 20 rows from each table.'),
+      plugin_failed: trFn('stem.dataLab.popup.plugin_failed', 'Could not reach CODAP. The tutor will work without a data snapshot.')
     };
   }
 
@@ -1708,7 +2068,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   var CODAP_PINNED_VERSION = '3.1.2';
   var _win = { current: null };
   var _aiBusy = { current: false };
-  var _bridge = { listening: false, watch: null, ctx: null, ready: false, state: 'idle', subscribers: [], pending: [], awarded: {} };
+  var _bridge = { listening: false, watch: null, ctx: null, ready: false, state: 'idle', subscribers: [], pending: [], awarded: Object.create(null), awardedByProfile: Object.create(null), reqSeq: 0 };
+
+  function _bridgeProfileKey(c) {
+    var pid = (c && typeof c.activeProfileId === 'string') ? c.activeProfileId : '';
+    return 'p:' + pid;
+  }
+  function _hasBridgeAwarded(c, xpKey) {
+    if (!_isSafeKey(xpKey)) return true;
+    var pk = _bridgeProfileKey(c);
+    var bucket = _bridge.awardedByProfile[pk];
+    return !!(bucket && bucket[xpKey]);
+  }
+  function _markBridgeAwarded(c, xpKey) {
+    if (!_isSafeKey(xpKey)) return;
+    var pk = _bridgeProfileKey(c);
+    if (!_bridge.awardedByProfile[pk]) _bridge.awardedByProfile[pk] = Object.create(null);
+    _bridge.awardedByProfile[pk][xpKey] = true;
+    _bridge.awarded[xpKey] = true;
+  }
 
   function setBridgeState(next) {
     _bridge.state = next;
@@ -1716,8 +2094,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
   function bridgeTarget() { return DATA_LAB_ORIGIN && DATA_LAB_ORIGIN !== 'null' ? DATA_LAB_ORIGIN : '*'; }
   function bridgeAiOn() {
-    var c = _bridge.ctx || {};
-    return !!(c.aiHintsEnabled && typeof c.callGemini === 'function');
+    return _isDataLabAiAllowed(_bridge.ctx);
   }
   function bridgeT() {
     var c = _bridge.ctx || {};
@@ -1739,9 +2116,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (typeof c.setToolData !== 'function') return;
     try {
       c.setToolData(function (prev) {
-        var cur = Object.assign({}, (prev && prev._dataLab) || {});
+        var cur = _safePlainMerge(prev && prev._dataLab);
         fn(cur);
-        var next = Object.assign({}, prev); next._dataLab = cur; return next;
+        var next = _safePlainMerge(prev); next._dataLab = cur; return next;
       });
     } catch (_) {}
   }
@@ -1750,7 +2127,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
   function readyPayload() {
     var c = _bridge.ctx || {};
-    var t = bridgeT();
+    var tr = bridgeT();
     var lang = hostLanguage();
     return {
       type: 'allodatalab-ready',
@@ -1758,8 +2135,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       lang: lang.code,
       dir: lang.dir,
       gradeBand: c.gradeBand || 'g68',
-      strings: popupStrings(t),
-      catalog: buildCatalog(t, c.survey || null),
+      strings: popupStrings(tr),
+      catalog: buildCatalog(tr, c.survey || null),
       assignment: c.assignment || null,
       survey: c.survey ? { question: c.survey.question } : null
     };
@@ -1813,39 +2190,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (data.type !== 'allodatalab-ai-request' || typeof data.id !== 'string' || !data.id || data.id.length > 80) return;
     var replyTo = ev.source || _win.current;
     var respond = function (payload) {
-      try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'allodatalab-ai-response', id: data.id }, payload), DATA_LAB_ORIGIN && DATA_LAB_ORIGIN !== 'null' ? DATA_LAB_ORIGIN : '*'); } catch (_) {}
+      try { if (replyTo) replyTo.postMessage(_safePlainMerge({ type: 'allodatalab-ai-response', id: data.id }, payload), DATA_LAB_ORIGIN && DATA_LAB_ORIGIN !== 'null' ? DATA_LAB_ORIGIN : '*'); } catch (_) {}
     };
     var question = typeof data.question === 'string' ? data.question.trim().slice(0, 400) : '';
     if (!question) { respond({ error: 'invalid-question' }); return; }
-    // Safety gate: the Socratic tutor accepts open-ended student questions;
-    // check before sending to the AI (uses shared SEL gate when loaded, else
-    // SafetyContentChecker directly).
+    // 4-Layer normalized safety gate before any AI call (0 AI calls on crisis).
     var c = _bridge.ctx || {};
     var onFlag = typeof c.onSafetyFlag === 'function' ? c.onSafetyFlag : null;
-    var gateAction = (function (msg) {
-      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
-        try {
-          var r = window.SelHub.safeRehearseCheck(msg, { toolId: 'dataLab_socratic_tutor', onSafetyFlag: onFlag });
-          if (r && r.action) return r.action;
-        } catch (_) {}
-      }
-      var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
-      var flags = null;
-      try { flags = (checker && checker.check) ? checker.check(msg) : null; } catch (_) { flags = null; }
-      if (!Array.isArray(flags) || !flags.length) return 'continue';
-      var rank = { low: 1, medium: 2, high: 3, critical: 4 };
-      var top = flags.reduce(function (a, f) { return (f && (rank[f.severity] || 0) > (rank[a.severity] || 0)) ? f : a; }, flags[0] || {});
-      if (onFlag) { try { onFlag(Object.assign({}, top, { source: 'stem_dataLab_socratic_tutor', context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {} }
-      return top.severity === 'critical' ? 'block' : (top.severity === 'high' ? 'nudge' : 'continue');
-    })(question);
+    var safety = _dlScreenCrisis(question, { toolId: 'dataLab_socratic_tutor', onSafetyFlag: onFlag });
+    var gateAction = safety.action;
     if (gateAction === 'block') {
-      respond({ text: 'I want to pause our data investigation for a second. What you typed sounds heavy, and your wellbeing matters more than the assignment. If any of this is real for you right now, please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone.' });
+      respond({ text: safety.message });
       return;
     }
     // A real question counts toward the Ask quests whether or not AI answers it.
     if (!bridgeAiOn()) { countAsk(); respond({ error: 'ai-disabled' }); return; }
     if (_aiBusy.current) { respond({ error: 'busy' }); return; }
     _aiBusy.current = true;
+    _bridge.reqSeq += 1;
+    var mySeq = _bridge.reqSeq;
     // Functional update — the closure's slice can be stale mid-conversation.
     countAsk();
     var prompt = buildTutorPrompt(question, data.snapshot, data.history, {
@@ -1856,13 +2219,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     Promise.resolve().then(function () {
       return c.callGemini(prompt, false, false, 0.7);
     }).then(function (resp) {
+      if (mySeq !== _bridge.reqSeq) return;
       var text = (typeof resp === 'string') ? resp : ((resp && (resp.text || resp.output || resp.response)) || '');
       var reply = localizeFallbackQuestion(normalizeTutorReply(text));
       if (gateAction === 'nudge') reply += '\n\n(If anything you typed is close to something real for you, talking to a trusted adult is always an option.)';
       respond({ text: reply });
     }).catch(function () {
+      if (mySeq !== _bridge.reqSeq) return;
       respond({ error: 'tutor-unavailable' });
-    }).finally(function () { _aiBusy.current = false; });
+    }).finally(function () {
+      if (mySeq === _bridge.reqSeq) _aiBusy.current = false;
+    });
   }
 
   // The normalizer's own follow-up question is English; swap in the translation.
@@ -1875,13 +2242,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
   // Progress reports from the pop-up: only known ids are recorded, each once.
   function recordProgress(data) {
-    var t = bridgeT();
+    var tr = bridgeT();
     var c0 = _bridge.ctx || {};
-    var catalog = buildCatalog(t, c0.survey || null);
+    var catalog = buildCatalog(tr, c0.survey || null);
     if (data.event === 'graph-made' && typeof data.investigationId === 'string' && data.passed === true) {
       if (!findInvestigationAnywhere(catalog, data.investigationId)) return;
       var gKey = 'graph:' + data.investigationId;
-      var gAlready = (Array.isArray(c0.graphsMade) && c0.graphsMade.indexOf(data.investigationId) !== -1) || !!_bridge.awarded[gKey];
+      var gAlready = (Array.isArray(c0.graphsMade) && c0.graphsMade.indexOf(data.investigationId) !== -1) || _hasBridgeAwarded(c0, gKey);
       updateSlice(function (cur) {
         var list = Array.isArray(cur.graphsMade) ? cur.graphsMade.slice() : [];
         if (list.indexOf(data.investigationId) !== -1) return;
@@ -1889,8 +2256,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         cur.graphsMade = list.slice(-50);
       });
       if (!gAlready && typeof c0.awardXP === 'function') {
-        _bridge.awarded[gKey] = true;
-        try { c0.awardXP('datalab_graph_' + data.investigationId, 5, t('stem.dataLab.xp_graph', 'Made the right graph in CODAP for a Data Lab investigation')); } catch (_) {}
+        _markBridgeAwarded(c0, gKey);
+        try { c0.awardXP('datalab_graph_' + data.investigationId, 5, tr('stem.dataLab.xp_graph', 'Made the right graph in CODAP for a Data Lab investigation')); } catch (_) {}
       }
       return;
     }
@@ -1906,9 +2273,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (data.event === 'investigation-done' && typeof data.investigationId === 'string' && data.passed === true) {
       if (!findInvestigationAnywhere(catalog, data.investigationId)) return;
       var c = _bridge.ctx || {};
-      // XP once per investigation: skip ids already saved in the slice (known
-      // from the last render) or already awarded during this page session.
-      var already = (Array.isArray(c.completed) && c.completed.indexOf(data.investigationId) !== -1) || !!_bridge.awarded[data.investigationId];
+      // XP once per investigation per profile: skip ids already saved in the slice
+      // or already awarded during this page session for this activeProfileId.
+      var already = (Array.isArray(c.completed) && c.completed.indexOf(data.investigationId) !== -1) || _hasBridgeAwarded(c, data.investigationId);
       updateSlice(function (cur) {
         var list = Array.isArray(cur.completedInvestigations) ? cur.completedInvestigations.slice() : [];
         if (list.indexOf(data.investigationId) !== -1) return;
@@ -1916,8 +2283,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         cur.completedInvestigations = list.slice(-50);
       });
       if (!already && typeof c.awardXP === 'function') {
-        _bridge.awarded[data.investigationId] = true;
-        try { c.awardXP('datalab_cer_' + data.investigationId, 15, t('stem.dataLab.xp_cer', 'Finished a Data Lab investigation with a claim, evidence and reasoning')); } catch (_) {}
+        _markBridgeAwarded(c, data.investigationId);
+        try { c.awardXP('datalab_cer_' + data.investigationId, 15, tr('stem.dataLab.xp_cer', 'Finished a Data Lab investigation with a claim, evidence and reasoning')); } catch (_) {}
       }
     }
   }
@@ -1941,6 +2308,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     _bridge.watch = null;
     _win.current = null;
     _bridge.ready = false;
+    _bridge.reqSeq += 1;
     _aiBusy.current = false;
     setBridgeState(nextState || 'closed');
   }
@@ -2058,12 +2426,1345 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return null;
   }
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // Wave 28 Pure Deterministic Engine (zero React / DOM, deep-frozen export)
+  //   1. Outlier Resilience & Simpson's Paradox Sensitivity Engine
+  //   2. CER & Graph-Type Rubric Validator (4-layer crisis-screened)
+  //   3. Deterministic Offline Socratic Data Coach (grade-banded)
+  // ═══════════════════════════════════════════════════════════════════════
+  var _dataLabPureCache;
+
+  function _dlRound(num, digits) {
+    if (typeof num !== 'number' || !Number.isFinite(num)) return 0;
+    var factor = Math.pow(10, digits == null ? 2 : digits);
+    var v = Math.round(num * factor) / factor;
+    return Object.is(v, -0) ? 0 : v;
+  }
+
+  function _dlQuantile(sorted, p) {
+    if (!sorted.length) return 0;
+    if (sorted.length === 1) return sorted[0];
+    var pos = (sorted.length - 1) * p;
+    var lo = Math.floor(pos);
+    var hi = Math.ceil(pos);
+    if (lo === hi) return sorted[lo];
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  }
+
+  function _dlComputeSummaryStats(values) {
+    var nums = [];
+    if (Array.isArray(values)) {
+      for (var i = 0; i < values.length; i += 1) {
+        var v = values[i];
+        if (typeof v === 'number' && Number.isFinite(v)) nums.push(v);
+      }
+    }
+    var n = nums.length;
+    if (!n) {
+      return { n: 0, min: 0, max: 0, mean: 0, median: 0, q1: 0, q3: 0, iqr: 0, sd: 0, variance: 0, skewDir: 'symmetric' };
+    }
+    nums.sort(function (a, b) { return a - b; });
+    var sum = 0;
+    for (var j = 0; j < n; j += 1) sum += nums[j];
+    var mean = sum / n;
+    var median = _dlQuantile(nums, 0.5);
+    var q1 = _dlQuantile(nums, 0.25);
+    var q3 = _dlQuantile(nums, 0.75);
+    var iqr = q3 - q1;
+    var variance = 0;
+    if (n >= 2) {
+      var sq = 0;
+      for (var k = 0; k < n; k += 1) {
+        var diff = nums[k] - mean;
+        sq += diff * diff;
+      }
+      variance = sq / (n - 1);
+    }
+    var sd = Math.sqrt(variance);
+    var skewDir = 'symmetric';
+    if (sd > 0) {
+      if ((mean - median) > 0.15 * sd) skewDir = 'right';
+      else if ((mean - median) < -0.15 * sd) skewDir = 'left';
+    }
+    return {
+      n: n,
+      min: _dlRound(nums[0], 3),
+      max: _dlRound(nums[n - 1], 3),
+      mean: _dlRound(mean, 3),
+      median: _dlRound(median, 3),
+      q1: _dlRound(q1, 3),
+      q3: _dlRound(q3, 3),
+      iqr: _dlRound(iqr, 3),
+      sd: _dlRound(sd, 3),
+      variance: _dlRound(variance, 4),
+      skewDir: skewDir
+    };
+  }
+
+  function _dlComputePearsonR(xs, ys) {
+    if (!Array.isArray(xs) || !Array.isArray(ys)) return 0;
+    var len = Math.min(xs.length, ys.length);
+    var px = [], py = [];
+    for (var i = 0; i < len; i += 1) {
+      if (typeof xs[i] === 'number' && Number.isFinite(xs[i]) && typeof ys[i] === 'number' && Number.isFinite(ys[i])) {
+        px.push(xs[i]);
+        py.push(ys[i]);
+      }
+    }
+    var n = px.length;
+    if (n < 2) return 0;
+    var sx = 0, sy = 0;
+    for (var j = 0; j < n; j += 1) { sx += px[j]; sy += py[j]; }
+    var mx = sx / n, my = sy / n;
+    var num = 0, dx2 = 0, dy2 = 0;
+    for (var k = 0; k < n; k += 1) {
+      var dx = px[k] - mx;
+      var dy = py[k] - my;
+      num += dx * dy;
+      dx2 += dx * dx;
+      dy2 += dy * dy;
+    }
+    if (dx2 <= 0 || dy2 <= 0) return 0;
+    var r = num / Math.sqrt(dx2 * dy2);
+    if (!Number.isFinite(r)) return 0;
+    if (r > 1) r = 1;
+    if (r < -1) r = -1;
+    return _dlRound(r, 3);
+  }
+
+  function _dlAverageRanks(arr) {
+    var indexed = arr.map(function (v, idx) { return { v: v, idx: idx }; });
+    indexed.sort(function (a, b) { return a.v - b.v; });
+    var ranks = new Array(arr.length);
+    var i = 0;
+    while (i < indexed.length) {
+      var j = i;
+      while (j + 1 < indexed.length && indexed[j + 1].v === indexed[i].v) j += 1;
+      var avgRank = (i + j) / 2 + 1;
+      for (var k = i; k <= j; k += 1) ranks[indexed[k].idx] = avgRank;
+      i = j + 1;
+    }
+    return ranks;
+  }
+
+  function _dlComputeSpearmanRho(xs, ys) {
+    if (!Array.isArray(xs) || !Array.isArray(ys)) return 0;
+    var len = Math.min(xs.length, ys.length);
+    var px = [], py = [];
+    for (var i = 0; i < len; i += 1) {
+      if (typeof xs[i] === 'number' && Number.isFinite(xs[i]) && typeof ys[i] === 'number' && Number.isFinite(ys[i])) {
+        px.push(xs[i]);
+        py.push(ys[i]);
+      }
+    }
+    if (px.length < 2) return 0;
+    return _dlComputePearsonR(_dlAverageRanks(px), _dlAverageRanks(py));
+  }
+
+  function _dlPctDelta(base, active) {
+    if (typeof base !== 'number' || !Number.isFinite(base) || base === 0) return 0;
+    if (typeof active !== 'number' || !Number.isFinite(active)) return 0;
+    return _dlRound(((active - base) / Math.abs(base)) * 100, 1);
+  }
+
+  var _penguinsParsedCache;
+  function _dlParsePenguinsNumeric() {
+    if (_penguinsParsedCache) return _penguinsParsedCache;
+    var speciesNames = { A: 'Adelie', C: 'Chinstrap', G: 'Gentoo' };
+    var out = [];
+    if (typeof PENGUINS_CSV !== 'string' || !PENGUINS_CSV) return out;
+    var lines = PENGUINS_CSV.split(';');
+    for (var i = 0; i < lines.length; i += 1) {
+      var c = lines[i].split(',');
+      var sp = _safeOwnGet(speciesNames, c[0], '');
+      var bl = c[2] === '' ? NaN : Number(c[2]);
+      var bd = c[3] === '' ? NaN : Number(c[3]);
+      var fl = c[4] === '' ? NaN : Number(c[4]);
+      var bm = c[5] === '' ? NaN : Number(c[5]);
+      if (sp && Number.isFinite(bl) && Number.isFinite(bd) && Number.isFinite(bm)) {
+        out.push({ species: sp, billLength: bl, billDepth: bd, flipper: Number.isFinite(fl) ? fl : 0, mass: bm });
+      }
+    }
+    _penguinsParsedCache = out;
+    return out;
+  }
+
+  function _dlLinearSlope(xs, ys) {
+    if (xs.length < 2) return 0;
+    var sx = 0, sy = 0;
+    for (var i = 0; i < xs.length; i += 1) { sx += xs[i]; sy += ys[i]; }
+    var mx = sx / xs.length, my = sy / xs.length;
+    var num = 0, den = 0;
+    for (var j = 0; j < xs.length; j += 1) {
+      var dx = xs[j] - mx;
+      num += dx * (ys[j] - my);
+      den += dx * dx;
+    }
+    return den > 0 ? _dlRound(num / den, 4) : 0;
+  }
+
+  function _getDataLabPureEngine() {
+    if (_dataLabPureCache) return _dataLabPureCache;
+
+    var DATASETS_META = {
+      penguins: {
+        id: 'penguins',
+        title: 'Penguins of the Palmer Archipelago',
+        n: 344,
+        observational: true,
+        recommendedGraphs: ['scatter', 'boxplot', 'histogram'],
+        attrKeywords: ['bill', 'flipper', 'mass', 'weight', 'species', 'island', 'adelie', 'gentoo', 'chinstrap', 'mm', 'g'],
+        confounderNote: 'Species is a major confounder: Gentoo penguins have longer, shallower bills than Adelie, reversing the pooled bill length vs. bill depth correlation (Simpson’s Paradox).',
+        skewNote: 'Pooling all three species creates a bimodal/multi-cluster distribution; always inspect species subgroups before trusting one pooled average.'
+      },
+      olympic100: {
+        id: 'olympic100',
+        title: 'Olympic Men’s 100 m Winning Times (1896–2024)',
+        n: 30,
+        observational: true,
+        recommendedGraphs: ['line', 'scatter', 'boxplot'],
+        attrKeywords: ['year', 'time', 'second', 'sprint', 'bolt', 'hand', 'electronic', '1896', '2024', '9.', '10.', '12.'],
+        confounderNote: 'Measurement era (hand-timed before 1968 vs. electronic from 1968 onward) shifts both precision and slope; early 1896 (12.0 s) acts as a high leverage point.',
+        skewNote: 'The 1896 time (12.0 s) pulls the mean upward relative to the median (10.17 s), and linear extrapolation far into the future breaks physical limits.'
+      },
+      planets: {
+        id: 'planets',
+        title: 'The Eight Planets (NASA NSSDCA)',
+        n: 8,
+        observational: true,
+        recommendedGraphs: ['scatter', 'bar'],
+        attrKeywords: ['planet', 'distance', 'sun', 'year', 'diameter', 'mass', 'density', 'gravity', 'temp', 'venus', 'mercury', 'jupiter', 'saturn'],
+        confounderNote: 'Only n = 8 planets exist in our solar system, and atmospheric greenhouse effect (Venus) plus planet composition (rocky vs. gas giant) confound simple distance/size trends.',
+        skewNote: 'Distance and mass span several orders of magnitude (extreme right skew); median and log scaling reveal inner-planet structure hidden by Jupiter and Neptune.'
+      },
+      co2: {
+        id: 'co2',
+        title: 'Carbon Dioxide at Mauna Loa, Hawaii (1959–2025)',
+        n: 67,
+        observational: true,
+        recommendedGraphs: ['line', 'scatter'],
+        attrKeywords: ['year', 'co2', 'ppm', '1959', '2025', '315', '427', 'carbon', 'rate', 'decade'],
+        confounderNote: 'Time itself does not cause CO2 to rise; time-series correlation tracks underlying emissions and carbon-cycle dynamics over decades.',
+        skewNote: 'The curve accelerates over time (~0.86 ppm/yr in 1959–1969 vs. ~2.63 ppm/yr in 2015–2025), so a single straight line underestimates recent slope.'
+      },
+      faithful: {
+        id: 'faithful',
+        title: 'Old Faithful Geyser Eruptions (n = 272)',
+        n: 272,
+        observational: true,
+        recommendedGraphs: ['scatter', 'histogram', 'boxplot'],
+        attrKeywords: ['eruption', 'wait', 'minute', 'bunch', 'cluster', 'short', 'long', '272', 'mean', 'median'],
+        confounderNote: 'Eruptions split into two physical regimes (short ~2 min vs. long ~4.3 min); a single pooled average (3.49 min) falls in the empty valley between clusters.',
+        skewNote: 'Bimodal distributions make mean-only summaries misleading: only 37 of 272 eruptions fall within 0.5 min of the mean.'
+      }
+    };
+
+    var GRAPH_TYPES = {
+      scatter: { id: 'scatter', label: 'Scatter plot (x vs. y)', summary: 'Best for examining association, clusters, outliers, and confounders between two numeric variables.' },
+      line: { id: 'line', label: 'Line graph (ordered over time)', summary: 'Best for tracking a numeric quantity measured across sequential years or time intervals.' },
+      boxplot: { id: 'boxplot', label: 'Box plot / Dot plot by group', summary: 'Best for comparing median, IQR, spread, and outliers across groups or distributions.' },
+      histogram: { id: 'histogram', label: 'Histogram (distribution shape)', summary: 'Best for inspecting skew, bimodality, and outlier tails in one numeric variable.' },
+      bar: { id: 'bar', label: 'Bar chart (categorical counts/values)', summary: 'Best for comparing discrete categories or survey response counts.' }
+    };
+
+    var FORECAST_SCENARIOS = {
+      penguins: {
+        id: 'penguins',
+        title: 'Simpson’s Paradox Forecast (Palmer Penguins)',
+        prompt: 'Across all 342 measured penguins pooled together, Bill Depth trends DOWN as Bill Length increases (r = -0.24). Before disaggregating by Species, forecast what happens to the correlation INSIDE each individual species (Adelie, Chinstrap, Gentoo):',
+        options: [
+          { id: 'stays_negative', label: 'It stays negative inside each species too', correct: false, whyNot: 'Pooling mixes Gentoo penguins (long, shallow bills) with Adelie penguins (short, deep bills), creating an illusion of a downward slope. Within each species, longer bills are actually DEEPER (positive r = +0.39 to +0.65)!' },
+          { id: 'flips_positive', label: 'It reverses sign and becomes positive inside every species (Simpson’s Paradox)', correct: true, whyNot: 'Forecast matched! Pooled r = -0.24 reverses to positive inside every species (Adelie +0.39, Chinstrap +0.65, Gentoo +0.64) — textbook Simpson’s Paradox caused by the Species confounder.' },
+          { id: 'drops_zero', label: 'It drops to roughly zero inside each species', correct: false, whyNot: 'The relationship does not vanish — within-species scaling is actually stronger (r = +0.39 to +0.65) than the pooled correlation once the Species confounder is separated.' }
+        ]
+      },
+      olympic100: {
+        id: 'olympic100',
+        title: 'Outlier Resilience Forecast (Olympic 100 m Sprints)',
+        prompt: 'Suppose one extreme recording error (16.50 s — over 6 seconds slower than a typical winning time) enters the 30-race Olympic 100 m dataset. Before toggling the outlier ON, forecast which pair of statistics stays most resistant (shifts the least):',
+        options: [
+          { id: 'mean_sd', label: 'Mean and Standard Deviation (SD)', correct: false, whyNot: 'Mean sums every value and SD squares deviations from the mean, so one 16.50 s outlier pulls the mean upward and more than doubles the SD (+136.3% inflation)!' },
+          { id: 'median_iqr', label: 'Median and Interquartile Range (IQR)', correct: true, whyNot: 'Forecast matched! Median (50th percentile) and IQR (Q3 - Q1) depend on rank order of the middle 50%, so one extreme 16.50 s value barely moves them while SD explodes by over 120%.' },
+          { id: 'both_same', label: 'Both pairs shift by the same percentage', correct: false, whyNot: 'Squared deviations make SD far more sensitive to extreme outliers than IQR. Toggle the outlier ON to compare the exact % shift bars!' }
+        ]
+      }
+    };
+
+    function analyzeSensitivity(opts) {
+      opts = (opts && typeof opts === 'object') ? opts : {};
+      var dsId = (opts.datasetId === 'olympic100') ? 'olympic100' : 'penguins';
+      var injectOutlier = !!opts.injectOutlier;
+      var disaggregate = !!opts.disaggregate;
+      var rawScale = Number(opts.outlierScale);
+      var outlierScale = (Number.isFinite(rawScale) && rawScale > 0) ? Math.min(3, Math.max(0.5, rawScale)) : 1;
+
+      if (dsId === 'penguins') {
+        var baseRows = _dlParsePenguinsNumeric();
+        var activeRows = baseRows.slice();
+        if (injectOutlier) {
+          activeRows.push({
+            species: 'Gentoo',
+            billLength: _dlRound(47 + 45 * outlierScale, 1),
+            billDepth: _dlRound(15 + 16 * outlierScale, 1),
+            flipper: Math.round(215 + 95 * outlierScale),
+            mass: Math.round(5000 + 3800 * outlierScale)
+          });
+        }
+        var baseMass = baseRows.map(function (r) { return r.mass; });
+        var activeMass = activeRows.map(function (r) { return r.mass; });
+        var baseStats = _dlComputeSummaryStats(baseMass);
+        var activeStats = _dlComputeSummaryStats(activeMass);
+        var pooledX = activeRows.map(function (r) { return r.billLength; });
+        var pooledY = activeRows.map(function (r) { return r.billDepth; });
+        var pooledR = _dlComputePearsonR(pooledX, pooledY);
+        var pooledRho = _dlComputeSpearmanRho(pooledX, pooledY);
+        var speciesList = ['Adelie', 'Chinstrap', 'Gentoo'];
+        var subgroups = speciesList.map(function (sp) {
+          var sub = activeRows.filter(function (r) { return r.species === sp; });
+          var st = _dlComputeSummaryStats(sub.map(function (r) { return r.mass; }));
+          var sx = sub.map(function (r) { return r.billLength; });
+          var sy = sub.map(function (r) { return r.billDepth; });
+          return {
+            label: sp,
+            n: st.n,
+            mean: st.mean,
+            median: st.median,
+            sd: st.sd,
+            iqr: st.iqr,
+            pearsonR: _dlComputePearsonR(sx, sy),
+            spearmanRho: _dlComputeSpearmanRho(sx, sy),
+            slopePerUnit: _dlLinearSlope(sx, sy)
+          };
+        });
+        var paradoxReversed = pooledR < 0 && subgroups.length > 0 && subgroups.every(function (g) { return g.pearsonR > 0; });
+        var shiftPct = {
+          mean: _dlPctDelta(baseStats.mean, activeStats.mean),
+          median: _dlPctDelta(baseStats.median, activeStats.median),
+          sd: _dlPctDelta(baseStats.sd, activeStats.sd),
+          iqr: _dlPctDelta(baseStats.iqr, activeStats.iqr)
+        };
+        return {
+          datasetId: 'penguins',
+          datasetTitle: DATASETS_META.penguins.title,
+          primaryMetricLabel: 'Body mass (g)',
+          xLabel: 'Bill length (mm)',
+          yLabel: 'Bill depth (mm)',
+          confounderLabel: 'Species',
+          injectOutlier: injectOutlier,
+          disaggregate: disaggregate,
+          outlierScale: outlierScale,
+          baseline: baseStats,
+          active: activeStats,
+          shiftPct: shiftPct,
+          pooled: {
+            label: 'All Penguins (Pooled)',
+            n: activeStats.n,
+            mean: activeStats.mean,
+            median: activeStats.median,
+            sd: activeStats.sd,
+            iqr: activeStats.iqr,
+            pearsonR: pooledR,
+            spearmanRho: pooledRho,
+            slopePerUnit: _dlLinearSlope(pooledX, pooledY)
+          },
+          subgroups: subgroups,
+          paradoxReversed: paradoxReversed,
+          takeaway: paradoxReversed
+            ? 'Simpson’s Paradox active: pooled Bill Length vs. Bill Depth correlation is negative (r = ' + pooledR + '), yet EVERY species shows a positive within-species correlation!'
+            : (injectOutlier
+              ? 'One extreme outlier shifts SD by ' + shiftPct.sd + '% while IQR shifts by only ' + shiftPct.iqr + '%, demonstrating rank-order resistance.'
+              : 'Compare pooled vs. species-split rows to see how confounders and outliers change statistical conclusions.')
+        };
+      }
+
+      // Olympic 100 m winning times
+      var oBase = (Array.isArray(OLYMPIC_RAW) ? OLYMPIC_RAW : []).map(function (r) {
+        return { year: r[0], winner: r[1], time: r[2], era: r[3] ? 'Electronic (1968–2024)' : 'Hand-timed (1896–1964)' };
+      });
+      var oActive = oBase.slice();
+      if (injectOutlier) {
+        oActive.push({ year: 2024, winner: 'Recording Error Case', time: _dlRound(10.0 + 6.5 * outlierScale, 2), era: 'Electronic (1968–2024)' });
+      }
+      var oBaseStats = _dlComputeSummaryStats(oBase.map(function (r) { return r.time; }));
+      var oActiveStats = _dlComputeSummaryStats(oActive.map(function (r) { return r.time; }));
+      var ox = oActive.map(function (r) { return r.year; });
+      var oy = oActive.map(function (r) { return r.time; });
+      var oPooledR = _dlComputePearsonR(ox, oy);
+      var oPooledRho = _dlComputeSpearmanRho(ox, oy);
+      var eras = ['Hand-timed (1896–1964)', 'Electronic (1968–2024)'];
+      var oSubgroups = eras.map(function (era) {
+        var sub = oActive.filter(function (r) { return r.era === era; });
+        var st = _dlComputeSummaryStats(sub.map(function (r) { return r.time; }));
+        var sx = sub.map(function (r) { return r.year; });
+        var sy = sub.map(function (r) { return r.time; });
+        return {
+          label: era,
+          n: st.n,
+          mean: st.mean,
+          median: st.median,
+          sd: st.sd,
+          iqr: st.iqr,
+          pearsonR: _dlComputePearsonR(sx, sy),
+          spearmanRho: _dlComputeSpearmanRho(sx, sy),
+          slopePerUnit: _dlLinearSlope(sx, sy)
+        };
+      });
+      var oShiftPct = {
+        mean: _dlPctDelta(oBaseStats.mean, oActiveStats.mean),
+        median: _dlPctDelta(oBaseStats.median, oActiveStats.median),
+        sd: _dlPctDelta(oBaseStats.sd, oActiveStats.sd),
+        iqr: _dlPctDelta(oBaseStats.iqr, oActiveStats.iqr)
+      };
+      return {
+        datasetId: 'olympic100',
+        datasetTitle: DATASETS_META.olympic100.title,
+        primaryMetricLabel: 'Winning time (seconds)',
+        xLabel: 'Olympic year',
+        yLabel: 'Winning time (s)',
+        confounderLabel: 'Timing era',
+        injectOutlier: injectOutlier,
+        disaggregate: disaggregate,
+        outlierScale: outlierScale,
+        baseline: oBaseStats,
+        active: oActiveStats,
+        shiftPct: oShiftPct,
+        pooled: {
+          label: 'All Games 1896–2024 (Pooled)',
+          n: oActiveStats.n,
+          mean: oActiveStats.mean,
+          median: oActiveStats.median,
+          sd: oActiveStats.sd,
+          iqr: oActiveStats.iqr,
+          pearsonR: oPooledR,
+          spearmanRho: oPooledRho,
+          slopePerUnit: _dlLinearSlope(ox, oy)
+        },
+        subgroups: oSubgroups,
+        paradoxReversed: false,
+        takeaway: injectOutlier
+          ? 'With the extreme recording error injected, SD jumps by ' + oShiftPct.sd + '% and Mean shifts by ' + oShiftPct.mean + '%, while Median shifts by only ' + oShiftPct.median + '% and IQR by ' + oShiftPct.iqr + '%.'
+          : 'Disaggregating by Timing Era shows the improvement rate slowed sharply after electronic timing began in 1968.'
+      };
+    }
+
+    function evaluateSensitivityForecast(scenarioId, choiceId) {
+      var sc = _safeOwnGet(FORECAST_SCENARIOS, scenarioId, null);
+      if (!sc) {
+        return { valid: false, correct: false, xpEligible: false, whyNot: 'Choose a valid sensitivity scenario first.', summary: '' };
+      }
+      var picked = null;
+      for (var i = 0; i < sc.options.length; i += 1) {
+        if (sc.options[i].id === choiceId) { picked = sc.options[i]; break; }
+      }
+      if (!picked) {
+        return { valid: false, correct: false, xpEligible: false, whyNot: 'Select a forecast option before checking.', summary: '' };
+      }
+      var live = analyzeSensitivity({ datasetId: sc.id, injectOutlier: sc.id === 'olympic100', disaggregate: sc.id === 'penguins' });
+      var liveSummary = sc.id === 'penguins'
+        ? ('Pooled r = ' + live.pooled.pearsonR + ' vs. Adelie ' + live.subgroups[0].pearsonR + ', Chinstrap ' + live.subgroups[1].pearsonR + ', Gentoo ' + live.subgroups[2].pearsonR + '.')
+        : ('Outlier shift — Mean: +' + live.shiftPct.mean + '%, SD: +' + live.shiftPct.sd + '% vs. Median: +' + live.shiftPct.median + '%, IQR: ' + (live.shiftPct.iqr >= 0 ? '+' : '') + live.shiftPct.iqr + '%.');
+      return {
+        valid: true,
+        correct: !!picked.correct,
+        xpEligible: !!picked.correct,
+        whyNot: picked.whyNot,
+        summary: liveSummary
+      };
+    }
+
+    function evaluateCerRubric(input) {
+      input = (input && typeof input === 'object') ? input : {};
+      var ds = _safeOwnGet(DATASETS_META, input.datasetId, DATASETS_META.penguins);
+      var claim = String(input.claim || '').trim();
+      var evidence = String(input.evidence || '').trim();
+      var reasoning = String(input.reasoning || '').trim();
+      var graphType = _safeOwnGet(GRAPH_TYPES, input.graphType, null) ? input.graphType : 'scatter';
+      var sampleScope = (input.sampleScope === 'every' || input.sampleScope === 'beyond') ? input.sampleScope : 'most';
+      var causalClaim = input.causalClaim === 'cause' ? 'cause' : 'pattern';
+
+      if (input.skipCrisis !== true) {
+        var safety = _dlScreenCrisis(claim + ' ' + evidence + ' ' + reasoning, { toolId: 'dataLab_cer_validator', onSafetyFlag: input.onSafetyFlag });
+        if (safety.action === 'block') {
+          return {
+            blocked: true,
+            crisis: true,
+            message: safety.message,
+            passed: false,
+            score: 0,
+            maxScore: 4,
+            checks: [],
+            graphFeedback: '',
+            confounderNote: '',
+            skewNote: '',
+            sampleSize: ds.n
+          };
+        }
+      }
+
+      var checks = [];
+      // 1. Claim clarity & sample-size scope
+      var claimTooBroad = sampleScope === 'beyond';
+      var claimOk = claim.length >= 16 && !claimTooBroad;
+      checks.push({
+        id: 'claim',
+        label: 'Claim & Sample Scope (n = ' + ds.n + ')',
+        passed: claimOk,
+        feedback: claim.length < 16
+          ? 'Write a complete one-sentence claim that directly answers the investigation question.'
+          : (claimTooBroad
+            ? 'Overgeneralization caution: this dataset has n = ' + ds.n + ' cases, so limit your claim to what this sample supports rather than every case anywhere.'
+            : 'Clear claim matched to the finite sample size (n = ' + ds.n + ').')
+      });
+
+      // 2. Quantitative evidence check
+      var evLower = evidence.toLowerCase();
+      var hasNumber = /\d/.test(evidence);
+      var hasAttrWord = ds.attrKeywords.some(function (kw) { return evLower.indexOf(kw) !== -1; });
+      var hasCompare = /\b(higher|lower|more|less|longer|shorter|faster|slower|median|mean|iqr|range|increase|decrease|greater|smaller|compare|difference|from|to)\b/i.test(evidence);
+      var evidenceOk = evidence.length >= 16 && (hasNumber || (hasAttrWord && hasCompare));
+      checks.push({
+        id: 'evidence',
+        label: 'Quantitative Evidence from Data',
+        passed: evidenceOk,
+        feedback: evidenceOk
+          ? 'Good quantitative grounding — your evidence cites specific values or comparisons from ' + ds.title + '.'
+          : 'Cite concrete numbers, group medians/means, or specific column comparisons from ' + ds.title + ' (not just a general opinion).'
+      });
+
+      // 3. Reasoning & correlation-vs-causation / confounder check
+      var causalError = ds.observational && causalClaim === 'cause';
+      var reasoningOk = reasoning.length >= 24 && !causalError;
+      checks.push({
+        id: 'reasoning',
+        label: 'Reasoning, Causation & Confounders',
+        passed: reasoningOk,
+        feedback: causalError
+          ? 'Correlation is not causation: ' + ds.title + ' is observational data, so describe an association or pattern and consider confounding variables instead of claiming direct cause.'
+          : (reasoning.length < 24
+            ? 'Expand your reasoning to at least one full sentence explaining HOW your evidence supports your claim (and note any outliers or confounders).'
+            : 'Solid scientific reasoning linking your evidence to your claim without overclaiming causation.')
+      });
+
+      // 4. Graph-type justification
+      var graphOk = ds.recommendedGraphs.indexOf(graphType) !== -1;
+      var graphMeta = _safeOwnGet(GRAPH_TYPES, graphType, GRAPH_TYPES.scatter);
+      var recLabels = ds.recommendedGraphs.map(function (gid) {
+        var gm = _safeOwnGet(GRAPH_TYPES, gid, null);
+        return gm ? gm.label : gid;
+      }).join(' or ');
+      var graphFeedback = graphOk
+        ? (graphMeta.label + ' fits ' + ds.title + ': ' + graphMeta.summary)
+        : (graphMeta.label + ' is a weak match for ' + ds.title + '. Consider ' + recLabels + ' so variable types, skew, or confounders stay visible.');
+      checks.push({
+        id: 'graph',
+        label: 'Graph-Type Fit',
+        passed: graphOk,
+        feedback: graphFeedback
+      });
+
+      var score = checks.filter(function (ch) { return ch.passed; }).length;
+      return {
+        blocked: false,
+        crisis: false,
+        passed: score === 4,
+        score: score,
+        maxScore: 4,
+        checks: checks,
+        graphFeedback: graphFeedback,
+        confounderNote: ds.confounderNote,
+        skewNote: ds.skewNote,
+        sampleSize: ds.n
+      };
+    }
+
+    function buildOfflineDataCoach(opts) {
+      opts = (opts && typeof opts === 'object') ? opts : {};
+      var band = (typeof opts.gradeBand === 'string' && _safeOwnGet(BAND_PROMPT_TEXT, opts.gradeBand, '')) ? opts.gradeBand : 'g68';
+      var ds = _safeOwnGet(DATASETS_META, opts.datasetId, DATASETS_META.penguins);
+      var mode = (opts.mode === 'cer' || opts.mode === 'coach' || opts.mode === 'sensitivity') ? opts.mode : 'sensitivity';
+      var rawQ = String(opts.question || '').trim();
+
+      if (rawQ) {
+        var safety = _dlScreenCrisis(rawQ, { toolId: 'dataLab_offline_coach', onSafetyFlag: opts.onSafetyFlag });
+        if (safety.action === 'block') {
+          return {
+            blocked: true,
+            crisis: true,
+            message: safety.message,
+            title: '',
+            question: '',
+            focusCue: '',
+            datasetTitle: ds.title,
+            gradeBand: band,
+            mode: mode
+          };
+        }
+      }
+
+      var lower = rawQ.toLowerCase();
+      var question = '';
+      var focusCue = '';
+
+      if (/outlier|extreme|typo|weird|unusual/.test(lower) || opts.hasOutlier) {
+        question = band === 'k2'
+          ? 'If one giant number joins your table, does the middle number move as much as the average?'
+          : (band === 'g35'
+            ? 'When one very unusual case appears in ' + ds.title + ', which summary changes more — the average (mean) or the middle value (median)?'
+            : 'Compare how much SD and Mean shifted versus IQR and Median when the extreme case entered — why did squared deviations amplify one pair more than the other?');
+        focusCue = 'Resistance check: compare Mean vs. Median and SD vs. IQR.';
+      } else if (/simpson|species|group|confound|split|disaggreg/.test(lower) || opts.disaggregated) {
+        question = band === 'k2'
+          ? 'If you color the dots by group, do the dots inside one color tell the same story as all dots mixed together?'
+          : (band === 'g912'
+            ? 'When you condition on the confounder in ' + ds.title + ', why can the pooled correlation sign reverse even though every subgroup slopes the opposite way?'
+            : 'Look at one subgroup at a time in ' + ds.title + ' — how does the pattern inside a single group compare with the pattern for everyone combined?');
+        focusCue = 'Confounder check: compare pooled slope/r against within-group slope/r.';
+      } else if (/cause|causation|make|because|why/.test(lower)) {
+        question = band === 'k2'
+          ? 'When two things change together in ' + ds.title + ', could a third thing explain both of them?'
+          : 'In ' + ds.title + ' (observational data), what third variable might change alongside both columns instead of one directly causing the other?';
+        focusCue = 'Causal caution: association does not prove causation without an experiment.';
+      } else if (/graph|chart|plot|axis|axes/.test(lower)) {
+        question = band === 'k2'
+          ? 'Which picture (dot plot, bar chart, or scatter plot) lets you see every single case in ' + ds.title + '?'
+          : 'Looking at the column types in ' + ds.title + ', which graph choice preserves spread and unusual cases instead of hiding them behind one bar?';
+        focusCue = 'Graph justification: match numeric vs. categorical columns to plot type.';
+      } else if (/blank|missing|empty|null/.test(lower)) {
+        question = 'Some rows in ' + ds.title + ' have blank measurements — how could ignoring or guessing those blank values bias your comparison?';
+        focusCue = 'Data hygiene: inspect missingness before drawing conclusions.';
+      } else if (mode === 'cer') {
+        question = band === 'k2'
+          ? 'Which two numbers from ' + ds.title + ' could you point to so a friend can check your claim?'
+          : 'In your CER for ' + ds.title + ' (n = ' + ds.n + '), what counterexample or confounding factor would you need to acknowledge so your claim is not too strong?';
+        focusCue = 'CER check: pair finite sample scope (n = ' + ds.n + ') with quantitative evidence.';
+      } else if (band === 'k2') {
+        question = 'Pick the biggest case and the smallest case in ' + ds.title + ' — how far apart are they?';
+        focusCue = 'Observe extremes and compare two real cases.';
+      } else if (band === 'g35') {
+        question = 'If you look at ' + ds.title + ', where do most of the cases cluster, and is there any case far from the cluster?';
+        focusCue = 'Describe center, spread, and unusual cases.';
+      } else if (band === 'g912') {
+        question = 'Before summarizing ' + ds.title + ' with a single average or trend line, what subgroup structure, skew, or leverage point could distort that summary?';
+        focusCue = 'Check distribution shape, subgroups, and leverage points.';
+      } else {
+        question = 'In ' + ds.title + ', what would change in your conclusion if you checked the median and subgroups instead of only the overall average?';
+        focusCue = 'Test whether the overall average hides subgroup differences.';
+      }
+
+      if (question.slice(-1) !== '?') question += '?';
+      return {
+        blocked: false,
+        crisis: false,
+        message: '',
+        title: 'Offline Socratic Data Coach (' + band.toUpperCase() + ')',
+        question: question,
+        focusCue: focusCue,
+        datasetTitle: ds.title,
+        gradeBand: band,
+        mode: mode
+      };
+    }
+
+    var engine = {
+      VERSION: 'wave28',
+      DATASETS: DATASETS_META,
+      GRAPH_TYPES: GRAPH_TYPES,
+      FORECAST_SCENARIOS: FORECAST_SCENARIOS,
+      computeSummaryStats: _dlComputeSummaryStats,
+      computePearsonR: _dlComputePearsonR,
+      computeSpearmanRho: _dlComputeSpearmanRho,
+      analyzeSensitivity: analyzeSensitivity,
+      evaluateSensitivityForecast: evaluateSensitivityForecast,
+      evaluateCerRubric: evaluateCerRubric,
+      buildOfflineDataCoach: buildOfflineDataCoach,
+      normalizeSafetyText: _dlNormalizeSafetyText,
+      screenCrisis: _dlScreenCrisis,
+      unfence: unfence,
+      normalizeTutorReply: normalizeTutorReply,
+      buildTutorPrompt: buildTutorPrompt,
+      isAiAllowed: _isDataLabAiAllowed,
+      isGlobalMuted: _dlIsGlobalMuted,
+      isSafeKey: _isSafeKey,
+      safeOwnGet: _safeOwnGet,
+      safeCopy: _safeCopy,
+      deepFreeze: _deepFreeze
+    };
+    _dataLabPureCache = _deepFreeze(engine);
+    try { if (typeof window !== 'undefined') window.__alloDataLabPure = _dataLabPureCache; } catch (_) {}
+    return _dataLabPureCache;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // Non-default Interactive Workbench Drawer (PURE HTML/CSS — zero vector/bitmap
+  // graphics elements, explicit 3-theme Light / Dark / HC, no dark ground in Light)
+  // ═══════════════════════════════════════════════════════════════════════
+  var _dlNoopSub = function () { return function () {}; };
+  var _dlClientSnap = function () { return true; };
+  var _dlServerSnap = function () { return false; };
+
+  function DataLabWorkbenchSlot(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var t = props.t;
+    var isClient = typeof React.useSyncExternalStore === 'function'
+      ? React.useSyncExternalStore(_dlNoopSub, _dlClientSnap, _dlServerSnap)
+      : true;
+    var _wbOpen = React.useState(function () { return !!props.initialOpen; });
+    var wbOpen = _wbOpen[0], setWbOpen = _wbOpen[1];
+    var expanded = wbOpen;
+    if (!isClient && !expanded) return null;
+    return h('section', {
+      'data-datalab-workbench-wrap': 'true',
+      'aria-label': t('stem.dataLab.wb_section_aria', 'Interactive Data Lab Statistical Workbench'),
+      style: { display: 'flex', flexDirection: 'column', gap: '10px' }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' } },
+        h('button', {
+          type: 'button',
+          className: props.smallBtn,
+          'data-datalab-workbench-toggle': 'true',
+          'aria-expanded': expanded ? 'true' : 'false',
+          'aria-controls': 'datalab-workbench-panel',
+          onClick: function () { setWbOpen(function (v) { return !v; }); }
+        }, '🧪 ' + t('stem.dataLab.wb_toggle_label', 'Statistical Workbench & Offline Coach') + ' ' + (expanded ? '▴' : '▾'))),
+      expanded && h(DataLabWorkbench, props));
+  }
+
+  function DataLabWorkbench(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var t = props.t;
+    var ctx = props.ctx;
+    var band = props.band;
+    var aiOn = !!props.aiOn;
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var activeProfileId = typeof props.activeProfileId === 'string' ? props.activeProfileId : '';
+    var onSafetyFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
+    var pure = _getDataLabPureEngine();
+
+    // Explicit 3-theme palette tokens (distinct Light, Dark, and High Contrast)
+    var pal = isContrast ? {
+      bg: '#000000', subBg: '#000000', cardBg: '#000000', border: '#ffff00', accentBorder: '#00ff00',
+      ink: '#ffffff', subInk: '#ffff00', accent: '#ffff00', btnBg: '#000000', btnInk: '#ffff00',
+      btnActiveBg: '#ffff00', btnActiveInk: '#000000',
+      okBg: '#000000', okBorder: '#00ff00', okInk: '#00ff00',
+      warnBg: '#000000', warnBorder: '#ffff00', warnInk: '#ffff00',
+      errBg: '#000000', errBorder: '#ffff00', errInk: '#ffff00',
+      barTrack: '#111111', barA: '#ffff00', barB: '#00ff00', barWarn: '#ffff00'
+    } : (isDark ? {
+      bg: '#0f172a', subBg: '#1e293b', cardBg: '#0b1220', border: '#475569', accentBorder: '#818cf8',
+      ink: '#f8fafc', subInk: '#cbd5e1', accent: '#a5b4fc', btnBg: '#1e293b', btnInk: '#f8fafc',
+      btnActiveBg: '#4338ca', btnActiveInk: '#ffffff',
+      okBg: '#064e3b', okBorder: '#34d399', okInk: '#a7f3d0',
+      warnBg: '#451a03', warnBorder: '#fbbf24', warnInk: '#fde68a',
+      errBg: '#450a0a', errBorder: '#f87171', errInk: '#fecaca',
+      barTrack: '#334155', barA: '#818cf8', barB: '#2dd4bf', barWarn: '#fbbf24'
+    } : {
+      bg: '#ffffff', subBg: '#f8fafc', cardBg: '#f1f5f9', border: '#cbd5e1', accentBorder: '#4338ca',
+      ink: '#1e293b', subInk: '#334155', accent: '#3730a3', btnBg: '#ffffff', btnInk: '#1e293b',
+      btnActiveBg: '#3730a3', btnActiveInk: '#ffffff',
+      okBg: '#ecfdf5', okBorder: '#047857', okInk: '#065f46',
+      warnBg: '#fffbeb', warnBorder: '#b45309', warnInk: '#92400e',
+      errBg: '#fef2f2', errBorder: '#b91c1c', errInk: '#991b1b',
+      barTrack: '#e2e8f0', barA: '#3730a3', barB: '#0f766e', barWarn: '#b45309'
+    });
+
+    var _wbMountedRef = React.useRef(true);
+    var coachReqSeqRef = React.useRef(0);
+    var xpCreditedRef = React.useRef({ profile: '', keys: Object.create(null) });
+    if (xpCreditedRef.current.profile !== activeProfileId) {
+      xpCreditedRef.current = { profile: activeProfileId, keys: Object.create(null) };
+    }
+    React.useEffect(function () {
+      _wbMountedRef.current = true;
+      return function () {
+        _wbMountedRef.current = false;
+        coachReqSeqRef.current += 1;
+        _dlStopAllAudio(ctx);
+      };
+    }, []);
+
+    function awardWbXP(xpKey, amount, reason) {
+      if (!_isSafeKey(xpKey)) return false;
+      if (xpCreditedRef.current.keys[xpKey]) return false;
+      xpCreditedRef.current.keys[xpKey] = true;
+      if (typeof ctx.awardXP === 'function') {
+        try { ctx.awardXP(xpKey, amount, reason); } catch (_) {}
+      }
+      return true;
+    }
+
+    var sTab = React.useState('sensitivity'); var activeTab = sTab[0], setActiveTab = sTab[1];
+    // Lab 1: Outlier & Simpson's Paradox state
+    var sDs = React.useState('penguins'); var sensDs = sDs[0], setSensDs = sDs[1];
+    var sOut = React.useState(false); var injectOutlier = sOut[0], setInjectOutlier = sOut[1];
+    var sDis = React.useState(false); var disaggregate = sDis[0], setDisaggregate = sDis[1];
+    var sPick = React.useState(''); var forecastPick = sPick[0], setForecastPick = sPick[1];
+    var sFcRes = React.useState(null); var forecastRes = sFcRes[0], setForecastRes = sFcRes[1];
+
+    // Lab 2: CER & Graph Rubric state
+    var sCerDs = React.useState('penguins'); var cerDs = sCerDs[0], setCerDs = sCerDs[1];
+    var sCerGraph = React.useState('scatter'); var cerGraph = sCerGraph[0], setCerGraph = sCerGraph[1];
+    var sCerScope = React.useState('most'); var cerScope = sCerScope[0], setCerScope = sCerScope[1];
+    var sCerKind = React.useState('pattern'); var cerKind = sCerKind[0], setCerKind = sCerKind[1];
+    var sClaim = React.useState(''); var cerClaim = sClaim[0], setCerClaim = sClaim[1];
+    var sEvid = React.useState(''); var cerEvidence = sEvid[0], setCerEvidence = sEvid[1];
+    var sReas = React.useState(''); var cerReasoning = sReas[0], setCerReasoning = sReas[1];
+    var sCerRes = React.useState(null); var cerResult = sCerRes[0], setCerResult = sCerRes[1];
+
+    // Lab 3: Offline + Optional AI Socratic Data Coach state
+    var sCoachInput = React.useState(''); var coachInput = sCoachInput[0], setCoachInput = sCoachInput[1];
+    var sCoachOut = React.useState(null); var coachOut = sCoachOut[0], setCoachOut = sCoachOut[1];
+    var sCoachBusy = React.useState(false); var coachBusy = sCoachBusy[0], setCoachBusy = sCoachBusy[1];
+
+    var sensData = pure.analyzeSensitivity({ datasetId: sensDs, injectOutlier: injectOutlier, disaggregate: disaggregate });
+    var scenario = _safeOwnGet(pure.FORECAST_SCENARIOS, sensDs, pure.FORECAST_SCENARIOS.penguins);
+
+    function switchSensDataset(nextId) {
+      var safeId = nextId === 'olympic100' ? 'olympic100' : 'penguins';
+      setSensDs(safeId);
+      setInjectOutlier(false);
+      setDisaggregate(false);
+      setForecastPick('');
+      setForecastRes(null);
+    }
+
+    function checkForecast() {
+      if (!forecastPick) return;
+      var res = pure.evaluateSensitivityForecast(sensDs, forecastPick);
+      setForecastRes(res);
+      if (sensDs === 'penguins') setDisaggregate(true);
+      else setInjectOutlier(true);
+      if (res.valid && res.correct && res.xpEligible) {
+        awardWbXP('datalab_wb_forecast_' + sensDs, 10, t('stem.dataLab.wb_xp_forecast', 'Matched a statistical sensitivity forecast in the Data Lab workbench'));
+      }
+      if (ctx.announceToSR) ctx.announceToSR(res.whyNot || res.summary);
+    }
+
+    function runCerValidation() {
+      var res = pure.evaluateCerRubric({
+        datasetId: cerDs,
+        claim: cerClaim,
+        evidence: cerEvidence,
+        reasoning: cerReasoning,
+        graphType: cerGraph,
+        sampleScope: cerScope,
+        causalClaim: cerKind,
+        onSafetyFlag: onSafetyFlag
+      });
+      setCerResult(res);
+      if (res.crisis) {
+        if (ctx.announceToSR) ctx.announceToSR(res.message);
+        return;
+      }
+      if (res.passed) {
+        awardWbXP('datalab_wb_cer_' + cerDs, 10, t('stem.dataLab.wb_xp_cer', 'Passed all four CER & graph-type rubric checks in the Data Lab workbench'));
+      }
+      if (ctx.announceToSR) {
+        ctx.announceToSR(res.passed
+          ? t('stem.dataLab.wb_cer_pass_sr', 'All four CER and graph rubric checks passed.')
+          : t('stem.dataLab.wb_cer_revise_sr', 'CER rubric scored {score} of 4. Review the checklist to revise.').replace('{score}', function () { return String(res.score); }));
+      }
+    }
+
+    function runOfflineCoach() {
+      var res = pure.buildOfflineDataCoach({
+        datasetId: activeTab === 'cer' ? cerDs : sensDs,
+        mode: activeTab,
+        gradeBand: band,
+        question: coachInput,
+        hasOutlier: injectOutlier,
+        disaggregated: disaggregate,
+        cerResult: cerResult,
+        onSafetyFlag: onSafetyFlag
+      });
+      setCoachOut(res);
+      if (ctx.announceToSR) ctx.announceToSR(res.crisis ? res.message : res.question);
+    }
+
+    function runAiCoach() {
+      var trimmed = String(coachInput || '').trim().slice(0, 400);
+      var safety = _dlScreenCrisis(trimmed || 'help with data', { toolId: 'dataLab_socratic_tutor', onSafetyFlag: onSafetyFlag });
+      if (safety.action === 'block') {
+        setCoachOut({ blocked: true, crisis: true, message: safety.message, title: '', question: '', focusCue: '' });
+        if (ctx.announceToSR) ctx.announceToSR(safety.message);
+        return;
+      }
+      if (!_isDataLabAiAllowed(ctx)) {
+        runOfflineCoach();
+        return;
+      }
+      coachReqSeqRef.current += 1;
+      var mySeq = coachReqSeqRef.current;
+      setCoachBusy(true);
+      var prompt = buildTutorPrompt(
+        trimmed || ('What should I investigate next in ' + sensData.datasetTitle + '?'),
+        { contexts: [{ name: sensData.datasetTitle, collections: [{ name: 'Summary', caseCount: sensData.active.n }] }] },
+        [],
+        { languageName: hostLanguage().name, gradeBand: band, investigation: scenario.title }
+      );
+      Promise.resolve().then(function () {
+        return ctx.callGemini(prompt, false, false, 0.7);
+      }).then(function (resp) {
+        if (!_wbMountedRef.current || mySeq !== coachReqSeqRef.current) return;
+        var text = (typeof resp === 'string') ? resp : ((resp && (resp.text || resp.output || resp.response)) || '');
+        var reply = normalizeTutorReply(text);
+        if (safety.action === 'nudge') {
+          reply += ' (If anything you typed is close to something real for you, talking to a trusted adult is always an option.)';
+        }
+        setCoachOut({
+          blocked: false,
+          crisis: false,
+          message: '',
+          title: t('stem.dataLab.wb_ai_coach_title', 'Socratic AI Thinking Partner'),
+          question: reply,
+          focusCue: t('stem.dataLab.wb_ai_coach_cue', 'AI Socratic nudge (chat is not saved by AlloFlow).'),
+          datasetTitle: sensData.datasetTitle,
+          gradeBand: band,
+          mode: 'coach'
+        });
+      }).catch(function () {
+        if (!_wbMountedRef.current || mySeq !== coachReqSeqRef.current) return;
+        runOfflineCoach();
+      }).finally(function () {
+        if (_wbMountedRef.current && mySeq === coachReqSeqRef.current) setCoachBusy(false);
+      });
+    }
+
+    function speakCoachQuestion() {
+      if (!coachOut || !coachOut.question || coachOut.crisis) return;
+      if (_dlIsGlobalMuted()) return;
+      if (typeof ctx.callTTS === 'function') {
+        try { ctx.callTTS(coachOut.question); } catch (_) {}
+      }
+    }
+
+    function handleTabKeyDown(e, idx) {
+      var tabs = ['sensitivity', 'cer', 'coach'];
+      var nextIdx = idx;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      setActiveTab(tabs[nextIdx]);
+    }
+
+    var wbBtnStyle = function (active) {
+      return {
+        minHeight: '44px',
+        padding: '8px 12px',
+        borderRadius: '10px',
+        fontSize: '12px',
+        fontWeight: 700,
+        cursor: 'pointer',
+        backgroundColor: active ? pal.btnActiveBg : pal.btnBg,
+        color: active ? pal.btnActiveInk : pal.btnInk,
+        border: (active ? '2px solid ' + pal.accentBorder : '1px solid ' + pal.border)
+      };
+    };
+
+    var fieldStyle = {
+      width: '100%',
+      minHeight: '44px',
+      borderRadius: '8px',
+      border: '1px solid ' + pal.border,
+      backgroundColor: pal.bg,
+      color: pal.ink,
+      padding: '8px 10px',
+      fontSize: '13px',
+      boxSizing: 'border-box'
+    };
+
+    function renderBarRow(label, valueText, pct, colorHex) {
+      var clamped = Math.max(2, Math.min(100, Number.isFinite(pct) ? pct : 0));
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
+        h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: pal.ink } },
+          h('span', null, label),
+          h('span', { style: { color: pal.subInk } }, valueText)),
+        h('div', { style: { width: '100%', height: '10px', borderRadius: '999px', backgroundColor: pal.barTrack, border: '1px solid ' + pal.border, overflow: 'hidden' } },
+          h('div', { style: { width: clamped + '%', height: '100%', backgroundColor: colorHex, borderRadius: '999px' } })));
+    }
+
+    function renderCrisisBanner(msg) {
+      return h('div', {
+        role: 'alert',
+        'data-wb-crisis-alert': 'true',
+        style: { padding: '12px', borderRadius: '10px', backgroundColor: pal.errBg, border: '2px solid ' + pal.errBorder, color: pal.errInk, fontSize: '13px', lineHeight: 1.5, fontWeight: 600 }
+      }, msg);
+    }
+
+    var tabDefs = [
+      { id: 'sensitivity', label: '📊 ' + t('stem.dataLab.wb_tab_sensitivity', 'Outlier & Simpson’s Paradox') },
+      { id: 'cer', label: '🧪 ' + t('stem.dataLab.wb_tab_cer', 'CER & Graph Rubric') },
+      { id: 'coach', label: '🧭 ' + t('stem.dataLab.wb_tab_coach', 'Offline Socratic Coach') }
+    ];
+
+    var meanBase = sensData ? Math.max(1, Math.abs(sensData.baseline.mean), Math.abs(sensData.active.mean)) : 1;
+    var spreadBase = sensData ? Math.max(0.01, sensData.baseline.sd, sensData.active.sd, sensData.baseline.iqr, sensData.active.iqr) : 1;
+
+    return h('div', {
+      id: 'datalab-workbench-panel',
+      'data-datalab-workbench': 'true',
+      style: {
+        borderRadius: '14px',
+        padding: '14px',
+        backgroundColor: pal.bg,
+        color: pal.ink,
+        border: '2px solid ' + pal.accentBorder,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px'
+      }
+    },
+        h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' } },
+          h('h3', { style: { margin: 0, fontSize: '15px', fontWeight: 800, color: pal.ink } },
+            t('stem.dataLab.wb_heading', 'Interactive Data Lab Workbench')),
+          h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: pal.subInk } },
+            t('stem.dataLab.wb_offline_badge', 'Works 100% offline · Pure HTML/CSS · Zero CODAP dependency'))),
+
+        // Accessible Tablist
+        h('div', {
+          role: 'tablist',
+          'aria-label': t('stem.dataLab.wb_tabs_aria', 'Data Lab workbench modes'),
+          style: { display: 'flex', flexWrap: 'wrap', gap: '8px' }
+        }, tabDefs.map(function (td, idx) {
+          var isSel = activeTab === td.id;
+          return h('button', {
+            key: td.id,
+            type: 'button',
+            role: 'tab',
+            id: 'datalab-wb-tab-' + td.id,
+            'aria-selected': isSel ? 'true' : 'false',
+            'aria-controls': 'datalab-wb-panel-' + td.id,
+            'data-wb-tab': td.id,
+            style: wbBtnStyle(isSel),
+            onClick: function () { setActiveTab(td.id); },
+            onKeyDown: function (e) { handleTabKeyDown(e, idx); }
+          }, td.label);
+        })),
+
+        // ── Tab 1: Outlier Resilience & Simpson's Paradox Sensitivity Workbench ──
+        activeTab === 'sensitivity' && h('div', {
+          id: 'datalab-wb-panel-sensitivity',
+          role: 'tabpanel',
+          'aria-labelledby': 'datalab-wb-tab-sensitivity',
+          style: { display: 'flex', flexDirection: 'column', gap: '12px' }
+        },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
+            h('label', { htmlFor: 'datalab-wb-sens-ds', style: { fontSize: '12px', fontWeight: 700, color: pal.ink } },
+              t('stem.dataLab.wb_dataset_label', 'Live Dataset')),
+            h('select', {
+              id: 'datalab-wb-sens-ds',
+              value: sensDs,
+              onChange: function (e) { switchSensDataset(e.target.value); },
+              style: _safePlainMerge(fieldStyle, { width: 'auto', minWidth: '240px', maxWidth: '100%', paddingInlineEnd: '32px' })
+            },
+              h('option', { value: 'penguins' }, t('stem.dataLab.wb_ds_penguins', 'Palmer Penguins (n=342): Simpson’s Paradox & Outliers')),
+              h('option', { value: 'olympic100' }, t('stem.dataLab.wb_ds_olympic', 'Olympic 100 m Sprints (n=30): Outlier & Timing Era Drift'))),
+            h('button', {
+              type: 'button',
+              'data-wb-outlier-toggle': 'true',
+              'aria-pressed': injectOutlier ? 'true' : 'false',
+              style: wbBtnStyle(injectOutlier),
+              onClick: function () { setInjectOutlier(function (v) { return !v; }); }
+            }, injectOutlier
+              ? t('stem.dataLab.wb_outlier_on', '⚡ Extreme Outlier: ON')
+              : t('stem.dataLab.wb_outlier_off', 'Inject Extreme Outlier')),
+            h('button', {
+              type: 'button',
+              'data-wb-disagg-toggle': 'true',
+              'aria-pressed': disaggregate ? 'true' : 'false',
+              style: wbBtnStyle(disaggregate),
+              onClick: function () { setDisaggregate(function (v) { return !v; }); }
+            }, disaggregate
+              ? t('stem.dataLab.wb_disagg_on', '🔀 Disaggregated by {label}: ON').replace('{label}', function () { return sensData.confounderLabel; })
+              : t('stem.dataLab.wb_disagg_off', 'Disaggregate by {label}').replace('{label}', function () { return sensData.confounderLabel; }))),
+
+          // Forecast-before-Reveal Card (uses Forecast phrasing with explicit reveal)
+          h('div', {
+            'data-wb-forecast': sensDs,
+            style: { padding: '12px', borderRadius: '10px', backgroundColor: pal.subBg, border: '1px solid ' + pal.border, display: 'flex', flexDirection: 'column', gap: '8px' }
+          },
+            h('h4', { style: { margin: 0, fontSize: '13px', fontWeight: 800, color: pal.accent } },
+              '🎯 ' + t('stem.dataLab.wb_forecast_heading', 'Forecast before Reveal: ') + scenario.title),
+            h('p', { style: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: pal.ink } }, scenario.prompt),
+            h('div', { role: 'radiogroup', 'aria-label': t('stem.dataLab.wb_forecast_options_aria', 'Statistical forecast choices'), style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+              scenario.options.map(function (opt) {
+                var picked = forecastPick === opt.id;
+                return h('label', {
+                  key: opt.id,
+                  style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '6px 10px', borderRadius: '8px', cursor: 'pointer', backgroundColor: pal.bg, border: (picked ? '2px solid ' + pal.accentBorder : '1px solid ' + pal.border), fontSize: '12.5px', color: pal.ink }
+                },
+                  h('input', {
+                    type: 'radio',
+                    name: 'datalab-wb-forecast-' + sensDs,
+                    value: opt.id,
+                    checked: picked,
+                    onChange: function () { setForecastPick(opt.id); },
+                    style: { width: '18px', height: '18px' }
+                  }),
+                  h('span', null, opt.label));
+              })),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
+              h('button', {
+                type: 'button',
+                'data-wb-forecast-submit': 'true',
+                disabled: !forecastPick,
+                style: wbBtnStyle(!!forecastPick),
+                onClick: checkForecast
+              }, t('stem.dataLab.wb_forecast_btn', 'Lock Forecast & Reveal Live Sensitivity'))),
+            forecastRes && h('div', {
+              role: 'status',
+              'aria-live': 'polite',
+              'data-wb-forecast-feedback': forecastRes.correct ? 'matched' : 'revised',
+              style: {
+                padding: '10px',
+                borderRadius: '8px',
+                backgroundColor: forecastRes.correct ? pal.okBg : pal.warnBg,
+                border: '1px solid ' + (forecastRes.correct ? pal.okBorder : pal.warnBorder),
+                color: forecastRes.correct ? pal.okInk : pal.warnInk,
+                fontSize: '12.5px',
+                lineHeight: 1.5
+              }
+            },
+              h('p', { style: { margin: '0 0 4px', fontWeight: 700 } }, forecastRes.whyNot),
+              h('p', { style: { margin: 0, fontSize: '12px' } }, forecastRes.summary))),
+
+          // Pure HTML/CSS Proportional Metric Comparison Bars (ZERO SVG/Canvas)
+          h('div', {
+            style: { padding: '12px', borderRadius: '10px', backgroundColor: pal.cardBg, border: '1px solid ' + pal.border, display: 'flex', flexDirection: 'column', gap: '8px' }
+          },
+            h('h4', { style: { margin: 0, fontSize: '13px', fontWeight: 800, color: pal.ink } },
+              t('stem.dataLab.wb_bars_heading', 'Live Center & Spread Resistance: ') + sensData.primaryMetricLabel),
+            renderBarRow(t('stem.dataLab.wb_bar_mean', 'Mean (sensitive to outliers)'), sensData.active.mean + ' (' + (sensData.shiftPct.mean >= 0 ? '+' : '') + sensData.shiftPct.mean + '%)', (Math.abs(sensData.active.mean) / meanBase) * 100, pal.barA),
+            renderBarRow(t('stem.dataLab.wb_bar_median', 'Median (rank-resistant)'), sensData.active.median + ' (' + (sensData.shiftPct.median >= 0 ? '+' : '') + sensData.shiftPct.median + '%)', (Math.abs(sensData.active.median) / meanBase) * 100, pal.barB),
+            renderBarRow(t('stem.dataLab.wb_bar_sd', 'Standard Deviation (SD)'), sensData.active.sd + ' (' + (sensData.shiftPct.sd >= 0 ? '+' : '') + sensData.shiftPct.sd + '%)', (sensData.active.sd / spreadBase) * 100, pal.barWarn),
+            renderBarRow(t('stem.dataLab.wb_bar_iqr', 'Interquartile Range (IQR)'), sensData.active.iqr + ' (' + (sensData.shiftPct.iqr >= 0 ? '+' : '') + sensData.shiftPct.iqr + '%)', (sensData.active.iqr / spreadBase) * 100, pal.barB),
+            h('p', { style: { margin: '4px 0 0', fontSize: '12px', fontWeight: 700, color: sensData.paradoxReversed ? pal.warnInk : pal.subInk } }, sensData.takeaway)),
+
+          // Accessible Semantic Sensitivity Comparison Table
+          h('div', {
+            tabIndex: 0,
+            role: 'region',
+            'aria-label': t('stem.dataLab.wb_table_scroll_aria', 'Sensitivity comparison data table'),
+            style: { overflowX: 'auto', borderRadius: '10px', border: '1px solid ' + pal.border, backgroundColor: pal.bg }
+          },
+            h('table', { 'data-wb-sensitivity-table': sensDs, style: { fontSize: '12px', color: pal.ink } },
+              h('caption', { style: { padding: '8px', fontWeight: 800, textAlign: 'start', color: pal.ink } },
+                sensData.datasetTitle + ' — ' + sensData.xLabel + ' vs. ' + sensData.yLabel),
+              h('thead', { style: { backgroundColor: pal.cardBg, borderBottom: '1px solid ' + pal.border } },
+                h('tr', null,
+                  h('th', { scope: 'col' }, t('stem.dataLab.wb_col_group', 'Group / Condition')),
+                  h('th', { scope: 'col' }, t('stem.dataLab.wb_col_n', 'n')),
+                  h('th', { scope: 'col' }, t('stem.dataLab.wb_col_mean', 'Mean')),
+                  h('th', { scope: 'col' }, t('stem.dataLab.wb_col_median', 'Median')),
+                  h('th', { scope: 'col' }, t('stem.dataLab.wb_col_sd', 'SD')),
+                  h('th', { scope: 'col' }, t('stem.dataLab.wb_col_iqr', 'IQR')),
+                  h('th', { scope: 'col' }, t('stem.dataLab.wb_col_r', 'Pearson r')),
+                  h('th', { scope: 'col' }, t('stem.dataLab.wb_col_rho', 'Spearman ρ')))),
+              h('tbody', null,
+                h('tr', { style: { borderBottom: '1px solid ' + pal.border } },
+                  h('th', { scope: 'row', style: { fontWeight: 700 } }, sensData.pooled.label),
+                  h('td', null, String(sensData.pooled.n)),
+                  h('td', null, String(sensData.pooled.mean)),
+                  h('td', null, String(sensData.pooled.median)),
+                  h('td', null, String(sensData.pooled.sd)),
+                  h('td', null, String(sensData.pooled.iqr)),
+                  h('td', { style: { fontWeight: 800 } }, String(sensData.pooled.pearsonR)),
+                  h('td', null, String(sensData.pooled.spearmanRho))),
+                disaggregate && sensData.subgroups.map(function (sg) {
+                  return h('tr', { key: sg.label, style: { borderBottom: '1px solid ' + pal.border, backgroundColor: pal.subBg } },
+                    h('th', { scope: 'row', style: { fontWeight: 700 } }, sg.label),
+                    h('td', null, String(sg.n)),
+                    h('td', null, String(sg.mean)),
+                    h('td', null, String(sg.median)),
+                    h('td', null, String(sg.sd)),
+                    h('td', null, String(sg.iqr)),
+                    h('td', { style: { fontWeight: 800, color: pal.okInk } }, (sg.pearsonR > 0 ? '+' : '') + String(sg.pearsonR)),
+                    h('td', null, (sg.spearmanRho > 0 ? '+' : '') + String(sg.spearmanRho)));
+                }))))),
+
+        // ── Tab 2: CER & Graph-Type Rubric Validator (4-Layer Crisis-Screened) ──
+        activeTab === 'cer' && h('div', {
+          id: 'datalab-wb-panel-cer',
+          role: 'tabpanel',
+          'aria-labelledby': 'datalab-wb-tab-cer',
+          style: { display: 'flex', flexDirection: 'column', gap: '10px' }
+        },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px' } },
+            h('div', null,
+              h('label', { htmlFor: 'datalab-wb-cer-ds', style: { display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: pal.ink } },
+                t('stem.dataLab.wb_cer_ds', 'Dataset under study')),
+              h('select', { id: 'datalab-wb-cer-ds', value: cerDs, onChange: function (e) { setCerDs(e.target.value); setCerResult(null); }, style: fieldStyle },
+                Object.keys(pure.DATASETS).map(function (dk) {
+                  var dm = pure.DATASETS[dk];
+                  return h('option', { key: dk, value: dk }, dm.title + ' (n=' + dm.n + ')');
+                }))),
+            h('div', null,
+              h('label', { htmlFor: 'datalab-wb-cer-graph', style: { display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: pal.ink } },
+                t('stem.dataLab.wb_cer_graph', 'Graph type chosen')),
+              h('select', { id: 'datalab-wb-cer-graph', value: cerGraph, onChange: function (e) { setCerGraph(e.target.value); setCerResult(null); }, style: fieldStyle },
+                Object.keys(pure.GRAPH_TYPES).map(function (gk) {
+                  var gm = pure.GRAPH_TYPES[gk];
+                  return h('option', { key: gk, value: gk }, gm.label);
+                }))),
+            h('div', null,
+              h('label', { htmlFor: 'datalab-wb-cer-scope', style: { display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: pal.ink } },
+                t('stem.dataLab.wb_cer_scope', 'Claim scope')),
+              h('select', { id: 'datalab-wb-cer-scope', value: cerScope, onChange: function (e) { setCerScope(e.target.value); setCerResult(null); }, style: fieldStyle },
+                h('option', { value: 'most' }, t('stem.dataLab.wb_scope_most', 'Most cases in this dataset')),
+                h('option', { value: 'every' }, t('stem.dataLab.wb_scope_every', 'Every single case in this dataset')),
+                h('option', { value: 'beyond' }, t('stem.dataLab.wb_scope_beyond', 'Every case anywhere beyond this data')))),
+            h('div', null,
+              h('label', { htmlFor: 'datalab-wb-cer-kind', style: { display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: pal.ink } },
+                t('stem.dataLab.wb_cer_kind', 'Claim type')),
+              h('select', { id: 'datalab-wb-cer-kind', value: cerKind, onChange: function (e) { setCerKind(e.target.value); setCerResult(null); }, style: fieldStyle },
+                h('option', { value: 'pattern' }, t('stem.dataLab.wb_kind_pattern', 'Describes a pattern / association')),
+                h('option', { value: 'cause' }, t('stem.dataLab.wb_kind_cause', 'Claims one variable causes the other'))))),
+          h('div', null,
+            h('label', { htmlFor: 'datalab-wb-cer-claim', style: { display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: pal.ink } },
+              t('stem.dataLab.wb_cer_claim_label', 'Claim (one sentence answering the question)')),
+            h('textarea', {
+              id: 'datalab-wb-cer-claim',
+              rows: 2,
+              maxLength: 400,
+              value: cerClaim,
+              placeholder: t('stem.dataLab.wb_cer_claim_ph', 'Example: Within each penguin species, longer bills tend to be deeper.'),
+              onChange: function (e) { setCerClaim(e.target.value); },
+              style: fieldStyle
+            })),
+          h('div', null,
+            h('label', { htmlFor: 'datalab-wb-cer-evidence', style: { display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: pal.ink } },
+              t('stem.dataLab.wb_cer_evidence_label', 'Quantitative Evidence (numbers, medians, or column comparisons)')),
+            h('textarea', {
+              id: 'datalab-wb-cer-evidence',
+              rows: 2,
+              maxLength: 500,
+              value: cerEvidence,
+              placeholder: t('stem.dataLab.wb_cer_evidence_ph', 'Example: Pooled r is -0.24, while Adelie (+0.39), Chinstrap (+0.65), and Gentoo (+0.64) are all positive.'),
+              onChange: function (e) { setCerEvidence(e.target.value); },
+              style: fieldStyle
+            })),
+          h('div', null,
+            h('label', { htmlFor: 'datalab-wb-cer-reasoning', style: { display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: pal.ink } },
+              t('stem.dataLab.wb_cer_reasoning_label', 'Reasoning (connect evidence to claim, noting skew or confounders)')),
+            h('textarea', {
+              id: 'datalab-wb-cer-reasoning',
+              rows: 2,
+              maxLength: 500,
+              value: cerReasoning,
+              placeholder: t('stem.dataLab.wb_cer_reasoning_ph', 'Example: Because Species confounds bill shape, separating species reveals the true within-group positive pattern.'),
+              onChange: function (e) { setCerReasoning(e.target.value); },
+              style: fieldStyle
+            })),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
+            h('button', {
+              type: 'button',
+              'data-wb-cer-submit': 'true',
+              style: wbBtnStyle(true),
+              onClick: runCerValidation
+            }, t('stem.dataLab.wb_cer_validate_btn', 'Validate CER & Graph Choice'))),
+          cerResult && (cerResult.crisis
+            ? renderCrisisBanner(cerResult.message)
+            : h('div', {
+              role: 'status',
+              'aria-live': 'polite',
+              'data-wb-cer-result': cerResult.passed ? 'passed' : 'revise',
+              style: {
+                padding: '12px',
+                borderRadius: '10px',
+                backgroundColor: cerResult.passed ? pal.okBg : pal.subBg,
+                border: '1px solid ' + (cerResult.passed ? pal.okBorder : pal.border),
+                color: cerResult.passed ? pal.okInk : pal.ink,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
+                fontSize: '12.5px'
+              }
+            },
+              h('p', { style: { margin: 0, fontWeight: 800 } },
+                t('stem.dataLab.wb_cer_score', 'CER Rubric Score: ') + cerResult.score + ' / ' + cerResult.maxScore),
+              h('ul', { style: { margin: 0, paddingInlineStart: '18px', display: 'flex', flexDirection: 'column', gap: '4px' } },
+                cerResult.checks.map(function (ch) {
+                  return h('li', { key: ch.id },
+                    h('strong', null, (ch.passed ? '✓ ' : '○ ') + ch.label + ': '),
+                    ch.feedback);
+                })),
+              h('p', { style: { margin: '4px 0 0', fontSize: '12px', color: pal.subInk } },
+                h('strong', null, t('stem.dataLab.wb_confounder_lbl', 'Confounder check: ')),
+                cerResult.confounderNote),
+              h('p', { style: { margin: 0, fontSize: '12px', color: pal.subInk } },
+                h('strong', null, t('stem.dataLab.wb_skew_lbl', 'Distribution / skew check: ')),
+                cerResult.skewNote)))),
+
+        // ── Tab 3: Deterministic Offline Socratic Data Coach (+ optional gated AI) ──
+        activeTab === 'coach' && h('div', {
+          id: 'datalab-wb-panel-coach',
+          role: 'tabpanel',
+          'aria-labelledby': 'datalab-wb-tab-coach',
+          style: { display: 'flex', flexDirection: 'column', gap: '10px' }
+        },
+          h('p', { style: { margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: pal.subInk } },
+            t('stem.dataLab.wb_coach_intro', 'Describe what you notice or ask a question about the live dataset. The coach gives ONE grade-banded Socratic question without spoiling the finding.')),
+          h('div', null,
+            h('label', { htmlFor: 'datalab-wb-coach-input', style: { display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: pal.ink } },
+              t('stem.dataLab.wb_coach_label', 'Your observation or data question')),
+            h('textarea', {
+              id: 'datalab-wb-coach-input',
+              rows: 2,
+              maxLength: 400,
+              value: coachInput,
+              placeholder: t('stem.dataLab.wb_coach_ph', 'Example: Why does the pooled correlation look negative when each species is positive?'),
+              onChange: function (e) { setCoachInput(e.target.value); },
+              style: fieldStyle
+            })),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
+            h('button', {
+              type: 'button',
+              'data-wb-coach-offline': 'true',
+              style: wbBtnStyle(true),
+              onClick: runOfflineCoach
+            }, '🧭 ' + t('stem.dataLab.wb_coach_offline_btn', 'Get Socratic Question (Offline)')),
+            aiOn && h('button', {
+              type: 'button',
+              'data-wb-coach-ai': 'true',
+              disabled: coachBusy,
+              style: wbBtnStyle(false),
+              onClick: runAiCoach
+            }, coachBusy
+              ? t('stem.dataLab.wb_coach_thinking', 'Thinking…')
+              : '✨ ' + t('stem.dataLab.wb_coach_ai_btn', 'Ask AI Thinking Partner')),
+            coachOut && !coachOut.crisis && typeof ctx.callTTS === 'function' && h('button', {
+              type: 'button',
+              'data-wb-coach-read': 'true',
+              style: wbBtnStyle(false),
+              onClick: speakCoachQuestion
+            }, '🔊 ' + t('stem.dataLab.wb_coach_read', 'Read Question Aloud'))),
+          coachOut && (coachOut.crisis
+            ? renderCrisisBanner(coachOut.message)
+            : h('div', {
+              role: 'status',
+              'aria-live': 'polite',
+              'data-wb-coach-reply': 'true',
+              style: { padding: '12px', borderRadius: '10px', backgroundColor: pal.subBg, border: '1px solid ' + pal.accentBorder, color: pal.ink, display: 'flex', flexDirection: 'column', gap: '6px' }
+            },
+              h('div', { style: { fontSize: '11.5px', fontWeight: 800, color: pal.accent } }, coachOut.title),
+              h('p', { style: { margin: 0, fontSize: '14px', fontWeight: 700, lineHeight: 1.45, color: pal.ink } }, coachOut.question),
+              h('p', { style: { margin: 0, fontSize: '12px', color: pal.subInk } }, coachOut.focusCue))))
+    );
+  }
+
+  var __alloDataLabPure = _getDataLabPureEngine();
   window.StemLab.openInDataLab = openInDataLab;
   window.StemLab.dataLab = {
     openInDataLab: openInDataLab,
     normalizeDataset: normalizeDataset,
     limits: DATASET_LIMITS,
     codapVersion: CODAP_PINNED_VERSION,
+    _engine: __alloDataLabPure,
     // Test seams (pure functions; no side effects).
     _buildCatalog: buildCatalog,
     _popupStrings: popupStrings,
@@ -2073,7 +3774,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     _validSurvey: validSurvey,
     _datasetToCsv: datasetToCsv,
     _bridgeState: function () { return { listening: _bridge.listening, state: _bridge.state, ready: _bridge.ready, pending: _bridge.pending.length }; },
-    _reset: function () { stopBridge('idle'); _bridge.pending = []; _bridge.awarded = {}; }
+    _reset: function () { stopBridge('idle'); _bridge.pending = []; _bridge.awarded = Object.create(null); _bridge.awardedByProfile = Object.create(null); }
   };
   console.log('[StemLab] stem_tool_datalab.js loaded — Data Lab (CODAP + Socratic tutor)');
 })();

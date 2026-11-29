@@ -249,7 +249,13 @@
     var label = function (sound) { return typeof sound === 'string' && /^[a-z_]{1,10}$/.test(sound); };
     var sounds = given.sounds.slice();
     if (!sounds.length || sounds.length > LIMITS.sounds || !sounds.every(label)) throw fail('bad_sounds', 'A word has 1 to ' + LIMITS.sounds + ' sounds, each one a sound the word list knows.');
-    var out = { sounds: sounds, alternates: [], source: 'teacher' };
+    var out = {
+      sounds: sounds,
+      alternates: [],
+      source: 'teacher',
+      confirmedBy: 'teacher',
+      confirmedAt: isoDate(given.confirmedAt)
+    };
     if (Array.isArray(given.alternates)) {
       out.alternates = given.alternates.filter(function (list) { return Array.isArray(list) && list.length && list.length <= LIMITS.sounds && list.every(label); }).slice(0, 8).map(function (list) { return list.slice(); });
     }

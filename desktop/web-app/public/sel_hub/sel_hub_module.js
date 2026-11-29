@@ -4804,7 +4804,7 @@
           + body
           + '</body></html>';
         var win = null;
-        try { win = window.open('', '_blank'); } catch (e) {}
+        try { win = window.open('', '_blank'); if (win) win.opener = null; } catch (e) {}
         if (!win || !win.document) {
           setPacketSavedNotice('Print was blocked by the browser. Try Download text instead.');
           return;

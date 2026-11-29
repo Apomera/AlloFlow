@@ -851,19 +851,43 @@ function WalkthroughCopilotPanel(props) { if (typeof props?.t === "function") _a
   }
 
   function copyText(text, what) {
+    const onCopied = () => {
+      if (mountedRef.current && what && !wcopIsBlockedKey(what)) setCopiedMap((prev) => Object.assign({}, prev, { [what]: true }));
+      wcopAnnounce(what + (" " + _alloF2T("walkthrough_copilot.ui.copied", "copied.")));
+    };
+    const onFail = () => wcopAnnounce(_alloF2T("walkthrough_copilot.ui.could_not_copy_select_the_text", "Could not copy. Select the text and copy manually."));
+    const tryExecFallback = () => {
+      let ta = null;
+      try {
+        if (typeof document === 'undefined' || !document.body) { onFail(); return; }
+        ta = document.createElement('textarea');
+        ta.value = text;
+        ta.readOnly = true;
+        ta.setAttribute('aria-hidden', 'true');
+        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = !!document.execCommand('copy');
+        if (ok) onCopied(); else onFail();
+      } catch (_) { onFail(); }
+      finally { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); }
+    };
     try {
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        Promise.resolve(window.alloCopyText(text)).then((ok) => {
+          if (ok) { onCopied(); return; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied, tryExecFallback);
+          } else { tryExecFallback(); }
+        }, tryExecFallback);
+        return;
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(
-          () => {
-            if (mountedRef.current && what && !wcopIsBlockedKey(what)) setCopiedMap((prev) => Object.assign({}, prev, { [what]: true }));
-            wcopAnnounce(what + (" " + _alloF2T("walkthrough_copilot.ui.copied", "copied.")));
-          },
-          () => wcopAnnounce(_alloF2T("walkthrough_copilot.ui.could_not_copy_select_the_text", "Could not copy. Select the text and copy manually."))
-        );
+        navigator.clipboard.writeText(text).then(onCopied, tryExecFallback);
         return;
       }
     } catch (err) { /* fall through */ }
-    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.could_not_copy_select_the_text", "Could not copy. Select the text and copy manually."));
+    tryExecFallback();
   }
 
   const connected = !!connection.execUrl && !!connection.token && connection.verified !== false;

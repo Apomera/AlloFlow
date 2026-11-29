@@ -948,7 +948,8 @@ function _alloF2T(key, english, params) {
       if (!text) return;
       var done = function () { if (addToast) addToast((what || _alloF2T("cinematic_studio.ui.prompt", "Prompt")) + (" " + _alloF2T("cinematic_studio.ui.copied", "copied")), 'success'); announce((what || _alloF2T("cinematic_studio.ui.prompt", "Prompt")) + (" " + _alloF2T("cinematic_studio.ui.copied_to_clipboard", "copied to clipboard"))); };
       try {
-        if (navigator && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done, trigger); }); }
+        if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(function (ok) { if (ok !== false) done(); else fallbackCopy(text, done, trigger); }, function () { fallbackCopy(text, done, trigger); }); }
+        else if (navigator && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done, trigger); }); }
         else fallbackCopy(text, done, trigger);
       } catch (_) { fallbackCopy(text, done, trigger); }
     }

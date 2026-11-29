@@ -153,6 +153,7 @@ describe('the page', () => {
 });
 
 describe('every Packets page links to it', () => {
+  // 2026-11-26 (Wave K): parsing all 30+ Packets HTML pages in JSDOM needs >5s under parallel Vitest load.
   it('from its footer, with that page chosen (the preview frame has no footer)', () => {
     for (const name of readdirSync(ROOT).filter((f) => /^packets[\w-]*\.html$/.test(f) && f !== 'packets-feedback.html' && f !== 'packets-try.html')) {
       const doc = new JSDOM(read(name)).window.document;
@@ -160,5 +161,5 @@ describe('every Packets page links to it', () => {
       expect(link, name).toBeTruthy();
       expect(link.getAttribute('href'), name).toBe('packets-feedback.html#from-' + name.replace(/\.html$/, ''));
     }
-  });
+  }, 20000);
 });

@@ -1,13 +1,14 @@
 // Life Skills & Transition Simulation Packets builder, curated starter sets, and self-contained student adapters.
 // Plain UMD script for browser pages (window.AlloPacketLifeSkills) and Node (module.exports).
-// Five pure DOM/CSS real-world domains: Making Change & Budgeting, Transit Schedules,
-// Kitchen & Home Safety, Laundry & Care Sorting, and Community & Emergency Signs.
+// Six pure DOM/CSS real-world domains: Making Change & Budgeting, Transit Schedules,
+// Kitchen & Home Safety, Laundry & Care Sorting, Community & Emergency Signs, and Calendar & Appointment Planning.
 // Deterministic local builder: no network calls, no browser storage, no markup strings.
 (function (root) {
   'use strict';
 
   var VERSION = 1;
-  var ACTIVITIES = ['life_money', 'life_transit', 'life_kitchen', 'life_laundry', 'life_signs'];
+  var ACTIVITIES = ['life_money', 'life_transit', 'life_kitchen', 'life_laundry', 'life_signs', 'life_calendar'];
+  var MIX_DEFAULT_ACTIVITIES = ['life_money', 'life_transit', 'life_kitchen', 'life_laundry', 'life_signs'];
 
   var EXTRA_CSS = [
     '.ls-wrap{display:grid;gap:14px}',
@@ -47,6 +48,11 @@
     '.lt-table caption{text-align:start;padding:8px 12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}',
     '.lt-table th,.lt-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}',
     '.lt-table thead th{background:var(--soft);font-weight:700}',
+    '.lt-table th[data-lt-col],.lt-table th[data-lt-row],.lt-table td[data-lt-cell]{cursor:pointer}',
+    '.lt-table .is-hi-row,.lt-table .is-hi-col{background:var(--soft)}',
+    '.lt-table .is-hi-cell{background:var(--accent);color:var(--accent-ink);font-weight:800}',
+    '.lt-table th:focus-visible,.lt-table td:focus-visible,.lk-seq-row:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}',
+    '[data-lm-running-total][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
     '@media (max-width:480px){.lt-table{font-size:.84rem}.lt-table th,.lt-table td{padding:7px 6px;white-space:normal}}',
     /* Shared Accessible Choices */
     '.ls-choices{display:grid;gap:8px;list-style:none;margin:0;padding:0}',
@@ -86,8 +92,23 @@
     '.lg-sign-sym{font-size:2rem;line-height:1;font-weight:700}',
     '.lg-sign-head{margin:0;font-size:1.55rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}',
     '.lg-sign-sub{margin:0;font-size:1rem;font-weight:600}',
+    /* Calendar, Schedule & Appointments */
+    '.lc-cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--soft);border:2px solid var(--line)}',
+    '.lc-view-badge{padding:4px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.86rem}',
+    '.lc-period{font-weight:800;font-size:1.02rem}',
+    '.lc-card{overflow-x:auto;border:2px solid var(--line);border-radius:12px;background:var(--card)}',
+    '.lc-table{width:100%;border-collapse:collapse;font-size:.94rem;font-variant-numeric:tabular-nums}',
+    '.lc-table caption{text-align:start;padding:8px 12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}',
+    '.lc-table th,.lc-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}',
+    '.lc-table thead th{background:var(--soft);font-weight:700}',
+    '.lc-table tbody tr[data-lc-event]{cursor:pointer}',
+    '.lc-table tbody tr[data-lc-event]:hover{background:var(--soft)}',
+    '.lc-table tbody tr.is-hi-row{background:var(--accent);color:var(--accent-ink);font-weight:700}',
+    '.lc-table tbody tr.is-hi-row th,.lc-table tbody tr.is-hi-row td{color:var(--accent-ink)}',
+    '.lc-table tbody tr[data-lc-event]:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}',
+    '@media (max-width:480px){.lc-table{font-size:.84rem}.lc-table th,.lc-table td{padding:7px 6px}}',
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}',
-    '@media (forced-colors:active){.lm-denom,.lt-table-wrap,.lk-card,.lk-seq-row,.ll-garment,.lg-placard{border:2px solid CanvasText}.lm-chip,.ll-badge,.lm-budget-item,.ls-choice-btn,.ll-bin-btn{border:2px solid ButtonText}.lm-budget-item[aria-pressed=true],.ls-choice-btn[aria-pressed=true],.ll-bin-btn[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
+    '@media (forced-colors:active){.lm-denom,.lt-table-wrap,.lc-card,.lc-cal-bar,.lk-card,.lk-seq-row,.ll-garment,.lg-placard{border:2px solid CanvasText}.lm-chip,.ll-badge,.lm-budget-item,.ls-choice-btn,.ll-bin-btn{border:2px solid ButtonText}.lm-budget-item[aria-pressed=true],.ls-choice-btn[aria-pressed=true],.ll-bin-btn[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}.lt-table .is-hi-cell,.lc-table tbody tr.is-hi-row,[data-lm-running-total][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.ls-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '[data-read-aloud-btn]{min-height:44px;min-width:44px;padding:6px 12px;font-size:.92rem;border-radius:10px}',
     '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
@@ -158,35 +179,6 @@
     }
   }
 
-  function withSpeechManifest(html) {
-    var tag = '<script type="application/json" id="packet-manifest">';
-    var start = typeof html === 'string' ? html.indexOf(tag) : -1;
-    if (start < 0) return html;
-    var bodyStart = start + tag.length;
-    var end = html.indexOf('</script>', bodyStart);
-    if (end < 0) return html;
-    try {
-      var obj = JSON.parse(html.slice(bodyStart, end), function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
-      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return html;
-      obj.speech = {
-        engine: 'speechSynthesis',
-        localOnly: true,
-        when: 'only when the learner presses Read aloud',
-      };
-      var json = JSON.stringify(obj)
-        .replace(/</g, '\\u003c')
-        .replace(/>/g, '\\u003e')
-        .replace(/&/g, '\\u0026')
-        .replace(/\u2028/g, '\\u2028')
-        .replace(/\u2029/g, '\\u2029');
-      return html.slice(0, bodyStart) + json + html.slice(end);
-    } catch (_) {
-      return html;
-    }
-  }
-
   // ---------------------------------------------------------------------------
   // Adapter 1: Making Change & Budgeting (life_money)
   // ---------------------------------------------------------------------------
@@ -230,6 +222,7 @@
       var requiredIds = Array.isArray(item.requiredIds) ? item.requiredIds.slice() : [];
       var storeItems = Array.isArray(item.storeItems) ? item.storeItems : [];
       var picked = [];
+      var showRunningTotal = false;
 
       var header = ctx.el('div', { class: 'lm-receipt' }, [
         ctx.el('div', { class: 'lm-receipt-cell' }, [
@@ -306,7 +299,22 @@
         text: ctx.check ? 'Submit basket' : 'Check budget',
       });
 
-      wrap.appendChild(ctx.el('div', { class: 'ls-actions' }, [submitBtn, clearBtn, hintBtn]));
+      var runningBtn = !ctx.check ? ctx.el('button', {
+        type: 'button',
+        'data-lm-running-total': '',
+        'aria-pressed': 'false',
+        on: { click: function () {
+          if (locked) return;
+          showRunningTotal = !showRunningTotal;
+          runningBtn.setAttribute('aria-pressed', showRunningTotal ? 'true' : 'false');
+          runningBtn.textContent = showRunningTotal ? 'Hide running basket total' : 'Show running basket total';
+          if (showRunningTotal) ctx.support('runningTotal');
+          paintBudget(true);
+        } },
+        text: 'Show running basket total',
+      }) : null;
+
+      wrap.appendChild(ctx.el('div', { class: 'ls-actions' }, [submitBtn, clearBtn, runningBtn, hintBtn]));
       if (hintBox) wrap.appendChild(hintBox);
       ctx.root.appendChild(wrap);
 
@@ -319,6 +327,7 @@
           row.btn.disabled = locked;
         });
         clearBtn.disabled = locked || picked.length === 0;
+        if (runningBtn) runningBtn.disabled = locked;
         submitBtn.disabled = locked;
         var activeEl = ctx.root.ownerDocument && ctx.root.ownerDocument.activeElement;
         if (activeEl && activeEl.disabled && ctx.root.contains(activeEl) && !locked) {
@@ -331,6 +340,12 @@
             + (diff >= 0 ? (fmtCents(diff) + ' left under ' + fmtCents(budgetCents)) : (fmtCents(-diff) + ' over ' + fmtCents(budgetCents)));
           readout.textContent = doneLine;
           if (say) ctx.announce(doneLine);
+        } else if (!ctx.check && showRunningTotal) {
+          var over = total > budgetCents;
+          readout.className = over ? 'ls-readout ls-readout-warn' : 'ls-readout';
+          var runLine = 'Running basket total: ' + fmtCents(total) + ' (' + picked.length + (picked.length === 1 ? ' item' : ' items') + ') \u00b7 Budget: ' + fmtCents(budgetCents);
+          readout.textContent = runLine;
+          if (say) ctx.announce(runLine);
         } else {
           readout.className = 'ls-readout';
           var line = picked.length + (picked.length === 1 ? ' item' : ' items') + ' selected \u00b7 Budget: ' + fmtCents(budgetCents);
@@ -501,16 +516,82 @@
     wrap.appendChild(ctx.el('p', { class: 'ls-prompt', 'data-ls-prompt': '', text: item.prompt || 'Use the schedule to pick the right departure.' }));
 
     if (stops.length && runs.length) {
-      var headRow = ctx.el('tr', {}, [ctx.el('th', { scope: 'col', text: 'Run' })].concat(stops.map(function (st) {
-        return ctx.el('th', { scope: 'col', text: st });
+      var hiRow = -1, hiCol = -1;
+      var colHeads = [];
+      var rowHeads = [];
+      var cellGrid = [];
+      var paintTableHi = function (note) {
+        colHeads.forEach(function (th, ci) {
+          th.classList.toggle('is-hi-col', ci === hiCol);
+        });
+        rowHeads.forEach(function (th, ri) {
+          th.classList.toggle('is-hi-row', ri === hiRow);
+        });
+        cellGrid.forEach(function (rCells, ri) {
+          rCells.forEach(function (td, ci) {
+            td.classList.toggle('is-hi-row', ri === hiRow);
+            td.classList.toggle('is-hi-col', ci === hiCol);
+            td.classList.toggle('is-hi-cell', ri === hiRow && ci === hiCol);
+          });
+        });
+        if (note) ctx.announce(note);
+      };
+      var bindCellKey = function (fn) {
+        return function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
+        };
+      };
+      var headRow = ctx.el('tr', {}, [ctx.el('th', { scope: 'col', text: 'Run' })].concat(stops.map(function (st, ci) {
+        var toggleCol = function () {
+          if (hiRow === -1 && hiCol === ci) { hiCol = -1; paintTableHi('Cleared schedule highlight.'); return; }
+          hiRow = -1; hiCol = ci;
+          paintTableHi('Highlighted stop column: ' + st + '.');
+        };
+        var th = ctx.el('th', {
+          scope: 'col',
+          tabindex: '0',
+          'data-lt-col': String(ci),
+          on: { click: toggleCol, keydown: bindCellKey(toggleCol) },
+          text: st,
+        });
+        colHeads.push(th);
+        return th;
       })));
-      var bodyRows = runs.map(function (run) {
-        return ctx.el('tr', {}, [ctx.el('th', { scope: 'row', text: run.label || '' })].concat((run.times || []).map(function (tm) {
-          return ctx.el('td', { text: tm });
-        })));
+      var bodyRows = runs.map(function (run, ri) {
+        var toggleRow = function () {
+          if (hiRow === ri && hiCol === -1) { hiRow = -1; paintTableHi('Cleared schedule highlight.'); return; }
+          hiRow = ri; hiCol = -1;
+          paintTableHi('Highlighted row: ' + (run.label || ('Run ' + (ri + 1))) + '.');
+        };
+        var rTh = ctx.el('th', {
+          scope: 'row',
+          tabindex: '0',
+          'data-lt-row': String(ri),
+          on: { click: toggleRow, keydown: bindCellKey(toggleRow) },
+          text: run.label || '',
+        });
+        rowHeads.push(rTh);
+        var rCells = [];
+        var tds = (run.times || []).map(function (tm, ci) {
+          var toggleCell = function () {
+            if (hiRow === ri && hiCol === ci) { hiRow = -1; hiCol = -1; paintTableHi('Cleared schedule highlight.'); return; }
+            hiRow = ri; hiCol = ci;
+            paintTableHi('Highlighted ' + (run.label || ('Run ' + (ri + 1))) + ' at ' + (stops[ci] || ('Stop ' + (ci + 1))) + ': ' + tm + '.');
+          };
+          var td = ctx.el('td', {
+            tabindex: '0',
+            'data-lt-cell': ri + '-' + ci,
+            on: { click: toggleCell, keydown: bindCellKey(toggleCell) },
+            text: tm,
+          });
+          rCells.push(td);
+          return td;
+        });
+        cellGrid.push(rCells);
+        return ctx.el('tr', {}, [rTh].concat(tds));
       });
       var tbl = ctx.el('table', { class: 'lt-table', 'data-lt-schedule': '' }, [
-        ctx.el('caption', { text: (item.route || 'Transit') + ' timetable' }),
+        ctx.el('caption', { text: (item.route || 'Transit') + ' timetable (tap any time, stop, or run to highlight)' }),
         ctx.el('thead', {}, [headRow]),
         ctx.el('tbody', {}, bodyRows),
       ]);
@@ -668,12 +749,12 @@
       var listEl = ctx.el('ol', { class: 'lk-seq-list', 'data-lk-seq': '' });
       wrap.appendChild(listEl);
 
-      var moveStep = function (idx, dir) {
+      var moveStep = function (idx, dir, focusKind) {
         if (locked) return;
         var next = idx + dir;
         if (next < 0 || next >= order.length) return;
         var tmp = order[idx]; order[idx] = order[next]; order[next] = tmp;
-        paintSeq(true, next, dir < 0 ? 'up' : 'down');
+        paintSeq(true, next, focusKind || (dir < 0 ? 'up' : 'down'));
       };
 
       var submitSeq = ctx.el('button', {
@@ -686,9 +767,14 @@
           if (ctx.check) { ctx.answer(got); return; }
           var want = String(item.targetOrder || rawSteps.map(function (s, i) { return String(s.id || ('s' + (i + 1))); }).join('>'));
           var ok = got === want;
+          var wantIds = want.split('>');
+          var rightSlots = 0;
+          for (var wi = 0; wi < order.length; wi++) {
+            if (order[wi].id === wantIds[wi]) rightSlots++;
+          }
           ctx.answer(got, ok, {
             correctText: item.explain || 'Every step is in the right order.',
-            retryText: 'Check which step must happen first and last, adjust the order, and try again.',
+            retryText: rightSlots + ' of ' + order.length + ' steps in the right slot. Check which step must happen first and last, adjust the order, and try again.',
             missedText: item.explain || ('Correct order: ' + rawSteps.map(function (s, i) { return (i + 1) + '. ' + (s.text || s); }).join(' ')),
           });
         } },
@@ -719,24 +805,43 @@
           });
           upBtn.disabled = locked || idx === 0;
           downBtn.disabled = locked || idx === order.length - 1;
-          var li = ctx.el('li', { class: 'lk-seq-row', 'data-lk-step': st.id }, [
+          var li = ctx.el('li', {
+            class: 'lk-seq-row',
+            tabindex: locked ? '-1' : '0',
+            'data-lk-step': st.id,
+            'aria-label': 'Step ' + (idx + 1) + ' of ' + order.length + ': ' + st.text + '. Press ArrowUp or ArrowDown to reorder.',
+            on: {
+              keydown: function (e) {
+                if (locked) return;
+                if (e.key === 'ArrowUp' && idx > 0) {
+                  e.preventDefault();
+                  moveStep(idx, -1, e.target === li ? 'row' : 'up');
+                } else if (e.key === 'ArrowDown' && idx < order.length - 1) {
+                  e.preventDefault();
+                  moveStep(idx, 1, e.target === li ? 'row' : 'down');
+                }
+              },
+            },
+          }, [
             ctx.el('span', { class: 'lk-seq-num', 'aria-hidden': 'true', text: String(idx + 1) }),
             ctx.el('span', { class: 'lk-seq-text', text: st.text }),
             ctx.el('div', { class: 'lk-seq-btns' }, [upBtn, downBtn]),
           ]);
-          rowCtrls.push({ up: upBtn, down: downBtn });
+          rowCtrls.push({ row: li, up: upBtn, down: downBtn });
           listEl.appendChild(li);
         });
         submitSeq.disabled = locked;
         if (typeof focusIdx === 'number' && rowCtrls[focusIdx] && !locked) {
           var ctrl = rowCtrls[focusIdx];
-          var targetBtn = preferDir === 'up'
-            ? (!ctrl.up.disabled ? ctrl.up : ctrl.down)
-            : (!ctrl.down.disabled ? ctrl.down : ctrl.up);
-          try { if (targetBtn && !targetBtn.disabled) targetBtn.focus(); else submitSeq.focus(); } catch (_) {}
+          var targetEl = preferDir === 'row'
+            ? ctrl.row
+            : preferDir === 'up'
+              ? (!ctrl.up.disabled ? ctrl.up : ctrl.down)
+              : (!ctrl.down.disabled ? ctrl.down : ctrl.up);
+          try { if (targetEl && !targetEl.disabled) targetEl.focus(); else submitSeq.focus(); } catch (_) {}
         }
         var line = 'Order: ' + order.map(function (s, i) { return (i + 1) + '. ' + s.text; }).join(' | ');
-        readout.textContent = 'Arrange the ' + order.length + ' steps from first to last.';
+        readout.textContent = 'Arrange the ' + order.length + ' steps from first to last (use buttons or ArrowUp/ArrowDown).';
         if (say) ctx.announce(line);
       };
       paintSeq(false);
@@ -1163,195 +1268,222 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Self-contained Read Aloud wrapper for all 5 Life Skills adapters
+  // Adapter 6: Calendar, Schedule & Appointment Planning (life_calendar)
+  // ---------------------------------------------------------------------------
+  function renderLifeCalendar(item, ctx) {
+    var chosen = '';
+    var locked = false;
+    var view = item.view === 'month' ? 'month' : 'week';
+    var events = Array.isArray(item.events) ? item.events : [];
+    var choices = Array.isArray(item.choices) ? item.choices : [];
+
+    var wrap = ctx.el('div', { class: 'ls-wrap', 'data-life': 'calendar', 'data-lc-view': view });
+    wrap.appendChild(ctx.el('div', { class: 'lc-cal-bar' }, [
+      ctx.el('span', { class: 'lc-view-badge', text: view === 'month' ? 'Monthly Calendar' : 'Weekly Calendar' }),
+      ctx.el('span', { class: 'lc-period', text: item.periodLabel || (view === 'month' ? 'Monthly Schedule' : 'Weekly Schedule') }),
+      item.serviceNote ? ctx.el('span', { class: 'ls-sub', text: item.serviceNote }) : null,
+    ]));
+    wrap.appendChild(ctx.el('p', { class: 'ls-prompt', 'data-ls-prompt': '', text: item.prompt || 'Use the calendar to answer the question.' }));
+    if (item.scenario) wrap.appendChild(ctx.el('p', { class: 'ls-sub', text: item.scenario }));
+
+    if (events.length) {
+      var hiRow = -1;
+      var rowEls = [];
+      var paintCalHi = function (note) {
+        rowEls.forEach(function (tr, ri) {
+          var on = ri === hiRow;
+          tr.classList.toggle('is-hi-row', on);
+          if (on) tr.setAttribute('data-lc-selected', '1');
+          else tr.removeAttribute('data-lc-selected');
+        });
+        if (note) ctx.announce(note);
+      };
+      var bodyRows = events.map(function (ev, ri) {
+        var toggleRow = function () {
+          if (hiRow === ri) {
+            hiRow = -1;
+            paintCalHi('Cleared calendar highlight.');
+            return;
+          }
+          hiRow = ri;
+          paintCalHi('Highlighted ' + (ev.day || 'event') + (ev.time ? ', ' + ev.time : '') + ': ' + (ev.title || '') + '.');
+        };
+        var tr = ctx.el('tr', {
+          tabindex: '0',
+          'data-lc-event': String(ri),
+          on: {
+            click: toggleRow,
+            keydown: function (e) {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRow(); }
+            },
+          },
+        }, [
+          ctx.el('th', { scope: 'row', text: ev.day || '' }),
+          ctx.el('td', { text: ev.time || '' }),
+          ctx.el('td', { text: ev.title || '' }),
+          ctx.el('td', { text: ev.note || '' }),
+        ]);
+        rowEls.push(tr);
+        return tr;
+      });
+      var tbl = ctx.el('table', { class: 'lc-table', 'data-lc-calendar': '' }, [
+        ctx.el('caption', { text: (item.periodLabel || 'Calendar') + ' (tap or press Enter on any event row to highlight)' }),
+        ctx.el('thead', {}, [
+          ctx.el('tr', {}, [
+            ctx.el('th', { scope: 'col', text: 'Date / Day' }),
+            ctx.el('th', { scope: 'col', text: 'Time' }),
+            ctx.el('th', { scope: 'col', text: 'Event' }),
+            ctx.el('th', { scope: 'col', text: 'Details' }),
+          ]),
+        ]),
+        ctx.el('tbody', {}, bodyRows),
+      ]);
+      wrap.appendChild(ctx.el('div', { class: 'lc-card', tabindex: '0', role: 'region', 'aria-label': 'Calendar and appointment schedule' }, [tbl]));
+    }
+
+    var readout = ctx.el('p', { class: 'ls-readout', 'data-lc-readout': '', 'aria-live': 'polite', text: 'Select an option below.' });
+    wrap.appendChild(readout);
+
+    var choiceList = ctx.el('div', { class: 'ls-choices', role: 'group', 'aria-label': 'Calendar answer choices' });
+    var btns = [];
+    choices.forEach(function (ch) {
+      var cid = String(ch.id != null ? ch.id : ch.label);
+      var b = ctx.el('button', {
+        type: 'button',
+        class: 'ls-choice-btn',
+        'data-ls-choice': cid,
+        'aria-pressed': 'false',
+        on: { click: function () { if (locked) return; chosen = cid; paint(true); } },
+        text: ch.label || cid,
+      });
+      btns.push({ btn: b, id: cid, label: ch.label || cid });
+      choiceList.appendChild(b);
+    });
+    wrap.appendChild(choiceList);
+
+    var hintBox = null, hintBtn = null;
+    if (!ctx.check && item.hint) {
+      hintBox = ctx.el('p', { class: 'ls-hint-box', 'data-ls-hint': '', hidden: true, text: item.hint });
+      hintBtn = ctx.el('button', {
+        type: 'button',
+        'data-ls-hint-btn': '',
+        'aria-expanded': 'false',
+        on: { click: function () {
+          var show = hintBox.hidden;
+          hintBox.hidden = !show;
+          hintBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+          if (show) ctx.support('hint');
+        } },
+        text: 'Show hint',
+      });
+    }
+
+    var submitBtn = ctx.el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-ls-submit': '',
+      on: { click: function () {
+        if (locked || ctx.isDone()) return;
+        if (!chosen) {
+          var msg = 'Choose an option from the calendar first.';
+          if (typeof ctx.feedback === 'function') ctx.feedback(msg);
+          else { readout.textContent = msg; ctx.announce(msg); }
+          return;
+        }
+        if (ctx.check) { ctx.answer(chosen); return; }
+        var want = String(item.targetId || item.target);
+        var ok = chosen === want;
+        var rightObj = btns.find(function (r) { return r.id === want; });
+        ctx.answer(chosen, ok, {
+          correctText: item.explain || ('Correct. ' + (rightObj ? rightObj.label : chosen) + ' fits the calendar.'),
+          retryText: item.retryHint || 'Review the dates, times, and any travel or prep notes on the calendar, then try again.',
+          missedText: item.explain || ('Matching choice: ' + (rightObj ? rightObj.label : want) + '.'),
+        });
+      } },
+      text: ctx.check ? 'Submit choice' : 'Check answer',
+    });
+
+    wrap.appendChild(ctx.el('div', { class: 'ls-actions' }, [submitBtn, hintBtn]));
+    if (hintBox) wrap.appendChild(hintBox);
+    ctx.root.appendChild(wrap);
+
+    var paint = function (say) {
+      var lbl = '';
+      btns.forEach(function (r) {
+        var on = r.id === chosen;
+        if (on) lbl = r.label;
+        r.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        r.btn.disabled = locked;
+      });
+      submitBtn.disabled = locked;
+      var line = lbl ? ('Selected: ' + lbl) : 'Select an option below.';
+      readout.textContent = line;
+      if (say) ctx.announce(line);
+    };
+    paint(false);
+
+    return {
+      reveal: function () {
+        locked = true;
+        if (!ctx.check) {
+          var want = String(item.targetId || item.target || '');
+          btns.forEach(function (r) { if (r.id === want) r.btn.classList.add('ls-right'); });
+        }
+        paint(false);
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared Read Aloud wrapper for all 6 Life Skills adapters (delegates to ctx.readAloud)
   // ---------------------------------------------------------------------------
   function lifeReadAloudWrapper(origRender, activityId) {
     return function (item, ctx) {
       var handle = origRender(item, ctx) || {};
-      var root = ctx && ctx.root;
-      if (!root) return handle;
-      var L = (ctx && ctx.L) || {};
-      var doc = root.ownerDocument;
-      var view = doc && doc.defaultView;
-      var synth = view && view.speechSynthesis && typeof view.speechSynthesis.speak === 'function' ? view.speechSynthesis : null;
-      var speaking = false;
-      var gen = 0;
-      var obs = null;
-      var readBtn = null;
-
-      var disconnectObs = function () {
-        if (obs) { try { obs.disconnect(); } catch (_) {} obs = null; }
-      };
-
-      var setBtnState = function (active) {
-        speaking = !!active;
-        if (readBtn) {
-          readBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
-          readBtn.textContent = speaking ? 'Stop reading' : 'Read aloud';
-        }
-        if (!speaking) disconnectObs();
-      };
-
-      var stopSpeech = function () {
-        gen++;
-        var was = speaking;
-        setBtnState(false);
-        if (synth && (was || synth.speaking || synth.pending)) {
-          try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (_) {}
-        }
-      };
-
-      var readRate = function () {
-        var attr = doc && doc.documentElement ? String(doc.documentElement.getAttribute('data-audio-speed') || '').trim().toLowerCase() : '';
-        if (attr === 'slow') return 0.75;
-        var n = Number(attr);
-        if (attr && isFinite(n) && n >= 0.5 && n <= 2) return n;
-        if (typeof ctx.speedRate === 'function') {
-          var sr = Number(ctx.speedRate());
-          if (isFinite(sr) && sr > 0 && sr !== 1) return sr;
-        }
-        if (typeof ctx.slow === 'function' && ctx.slow()) return 0.75;
-        return 1.0;
-      };
-
-      var getVisiblePromptText = function () {
-        var parts = [];
-        var add = function (s) {
-          var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-          if (t && parts.indexOf(t) < 0) parts.push(t);
-        };
-        if (activityId === 'life_transit') {
-          add(item && item.route);
-          add(item && item.serviceNote);
-          add((item && item.prompt) || 'Use the schedule to pick the right departure.');
-          add(L.life_transit_directions);
-        } else if (activityId === 'life_kitchen') {
-          add(item && item.area);
-          add((item && item.prompt) || 'Choose the safe action.');
-          add(item && item.scenario);
-          add(L.life_kitchen_directions);
-        } else if (activityId === 'life_laundry') {
-          add((item && item.prompt) || 'Sort each garment into the right laundry load.');
-          add(L.life_laundry_directions);
-        } else if (activityId === 'life_signs') {
-          if (item && item.signTitle) add('Sign: ' + item.signTitle);
-          add(item && item.signSub);
-          add((item && item.prompt) || 'What should you do when you see this sign?');
-          if (item && item.location) add('Location: ' + item.location);
-          add(L.life_signs_directions);
-        } else {
-          add((item && item.prompt) || 'Count the bills and coins.');
-          add(L.life_money_directions);
-        }
-        return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
-      };
-
-      var cleanup = function () {
-        disconnectObs();
-        if (doc) {
-          doc.removeEventListener('keydown', onKeyDown);
-          doc.removeEventListener('click', onDocClick, true);
-        }
-        if (view) {
-          view.removeEventListener('pagehide', onUnload);
-          view.removeEventListener('beforeunload', onUnload);
-        }
-      };
-
-      var onKeyDown = function (ev) {
-        if (!root.isConnected) { cleanup(); return; }
-        var k = ev && ev.key;
-        if ((k === 'Escape' || k === 'Esc') && speaking) stopSpeech();
-      };
-
-      var onDocClick = function (ev) {
-        if (!root.isConnected) { cleanup(); return; }
-        if (!speaking || !ev || !ev.target) return;
-        var t = ev.target.closest ? ev.target.closest('button') : null;
-        if (!t || t === readBtn) return;
-        if (t.hasAttribute('data-stop-audio') || /stop audio/i.test(String(t.textContent || ''))) {
-          stopSpeech();
-        }
-      };
-
-      var onUnload = function () {
-        stopSpeech();
-        cleanup();
-      };
-
-      if (synth && doc) {
-        doc.addEventListener('keydown', onKeyDown);
-        doc.addEventListener('click', onDocClick, true);
-      }
-      if (synth && view) {
-        view.addEventListener('pagehide', onUnload);
-        view.addEventListener('beforeunload', onUnload);
-      }
-
-      var speakNow = function () {
-        if (!synth) return;
-        if (speaking) { stopSpeech(); return; }
-        var text = getVisiblePromptText();
-        if (!text) return;
-        if (typeof ctx.support === 'function') ctx.support('readAloud');
-        gen++;
-        var mine = gen;
-        try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (_) {}
-        var Utter = typeof view.SpeechSynthesisUtterance === 'function' ? view.SpeechSynthesisUtterance : null;
-        var u = Utter ? new Utter(text) : { text: text, rate: 1.0, lang: 'en-US' };
-        u.rate = readRate();
-        var lang = (doc && doc.documentElement && doc.documentElement.lang) || 'en-US';
-        u.lang = lang;
-        try {
-          if (typeof synth.getVoices === 'function') {
-            var voices = synth.getVoices() || [];
-            var want = String(lang).toLowerCase().split('-')[0];
-            var local = voices.filter(function (v) {
-              return v && v.localService === true && String(v.lang || '').toLowerCase().replace('_', '-').indexOf(want) === 0;
-            })[0];
-            if (local) { u.voice = local; u.lang = local.lang || lang; }
+      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
+      if (activityId === 'life_signs' && ctx.check && ctx.readAloudAccommodation !== true) return handle;
+      var L = ctx.L || {};
+      return ctx.readAloud({
+        handle: handle,
+        rowClass: 'ls-read-row',
+        wrapSelector: '.ls-wrap',
+        anchorSelectors: ['.lk-card', '[data-ls-prompt]'],
+        getText: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          if (activityId === 'life_transit') {
+            add(item && item.route);
+            add(item && item.serviceNote);
+            add((item && item.prompt) || 'Use the schedule to pick the right departure.');
+            add(L.life_transit_directions);
+          } else if (activityId === 'life_calendar') {
+            add(item && item.periodLabel);
+            add(item && item.serviceNote);
+            add((item && item.prompt) || 'Use the calendar to answer the question.');
+            add(item && item.scenario);
+            add(L.life_calendar_directions);
+          } else if (activityId === 'life_kitchen') {
+            add(item && item.area);
+            add((item && item.prompt) || 'Choose the safe action.');
+            add(item && item.scenario);
+            add(L.life_kitchen_directions);
+          } else if (activityId === 'life_laundry') {
+            add((item && item.prompt) || 'Sort each garment into the right laundry load.');
+            add(L.life_laundry_directions);
+          } else if (activityId === 'life_signs') {
+            if ((!ctx.check || ctx.readAloudAccommodation === true) && item && item.signTitle) add('Sign: ' + item.signTitle);
+            add(item && item.signSub);
+            add((item && item.prompt) || 'What should you do when you see this sign?');
+            if (item && item.location) add('Location: ' + item.location);
+            add(L.life_signs_directions);
+          } else {
+            add((item && item.prompt) || 'Count the bills and coins.');
+            add(L.life_money_directions);
           }
-        } catch (_) {}
-        u.onend = function () { if (mine === gen) setBtnState(false); };
-        u.onerror = function () { if (mine === gen) setBtnState(false); };
-        setBtnState(true);
-        if (view && typeof view.MutationObserver === 'function' && doc && doc.body) {
-          disconnectObs();
-          obs = new view.MutationObserver(function () {
-            if (!root.isConnected) { stopSpeech(); cleanup(); }
-          });
-          try { obs.observe(doc.getElementById('app') || doc.body, { childList: true, subtree: true }); } catch (_) {}
-        }
-        try {
-          synth.speak(u);
-        } catch (_) {
-          if (mine === gen) setBtnState(false);
-        }
-      };
-
-      readBtn = ctx.el('button', {
-        type: 'button',
-        'data-read-aloud-btn': '',
-        'aria-pressed': 'false',
-        hidden: !synth,
-        on: { click: speakNow },
-        text: 'Read aloud',
-      });
-
-      var row = ctx.el('div', { class: 'ls-read-row' }, [readBtn]);
-      var wrap = root.querySelector('.ls-wrap') || root;
-      var anchor = wrap.querySelector('.lk-card') || wrap.querySelector('[data-ls-prompt]');
-      if (anchor && anchor.parentNode === wrap) {
-        wrap.insertBefore(row, anchor.nextSibling);
-      } else {
-        wrap.insertBefore(row, wrap.firstChild);
-      }
-
-      var origReveal = handle && typeof handle.reveal === 'function' ? handle.reveal : null;
-      return Object.assign({}, handle, {
-        reveal: function () {
-          stopSpeech();
-          if (origReveal) return origReveal.apply(handle, arguments);
+          return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
         },
       });
     };
@@ -1596,6 +1728,45 @@
       },
       render: wrapLifeRender(renderLifeSigns, 'life_signs'),
     },
+    life_calendar: {
+      id: 'life_calendar',
+      title: 'Calendar, Schedule & Appointments',
+      labels: {
+        life_calendar_title: 'Calendar, Schedule & Appointments',
+        life_calendar_directions: 'Read the calendar events and times carefully, then choose the best answer.',
+        life_calendar_practice_wrong: 'Expected choice: {answer}.',
+      },
+      prepare: function (raw) {
+        var ans = str(raw.targetId || raw.target, 60);
+        if (!ans) return { missing: ['targetId'] };
+        var cleanEvents = (Array.isArray(raw.events) ? raw.events : []).map(function (ev) {
+          return {
+            day: str(ev && ev.day, 40),
+            time: str(ev && ev.time, 40),
+            title: str(ev && ev.title, 80),
+            note: str(ev && ev.note, 80),
+          };
+        });
+        return {
+          item: {
+            id: str(raw.id, 40) || 'lc-1',
+            word: str(raw.word || raw.periodLabel || 'Calendar', 60),
+            view: raw.view === 'month' ? 'month' : 'week',
+            periodLabel: str(raw.periodLabel || 'Weekly Calendar', 60),
+            serviceNote: str(raw.serviceNote || '', 80),
+            scenario: str(raw.scenario || '', 240),
+            events: cleanEvents,
+            prompt: str(raw.prompt || 'Use the calendar to answer the question.', 240),
+            choices: clone(raw.choices || []),
+            answer: ans,
+          },
+        };
+      },
+      score: function (item, expected, given) {
+        return { correct: String(given || '').trim() === String(expected || '').trim() };
+      },
+      render: wrapLifeRender(renderLifeCalendar, 'life_calendar'),
+    },
   };
 
   // ---------------------------------------------------------------------------
@@ -1673,7 +1844,7 @@
         {
           id: 'tr1', skill: 'transit', word: 'Route 14 Morning',
           route: 'Route 14 \u00b7 Library Line', serviceNote: 'Weekday Morning',
-          prompt: 'Your shift at City Library starts at 9:15 AM. Which bus should you board at Oak Station to arrive on time?',
+          prompt: 'Your shift at City Library starts at 9:15 AM. Which bus should you board at Oak Station to arrive closest to 9:15 AM without being late?',
           stops: ['Oak Station', 'Central Hub', 'City Library'],
           runs: [
             { label: 'Bus A', times: ['8:10 AM', '8:25 AM', '8:40 AM'] },
@@ -2021,6 +2192,119 @@
       ],
     },
     {
+      id: 'ls_calendar_planning',
+      activity: 'life_calendar',
+      gradeBand: 'Grades 6-12 / Transition',
+      name: 'Calendar, Schedule & Appointments',
+      title: 'Calendar & Appointment Planning',
+      summary: 'Read weekly and monthly calendars, spot double-bookings and open slots, compute leave-by times, and track bill, medication, and library due dates.',
+      adaptiveHints: {
+        calendar: 'Scan each day and start/end time carefully. For leave-by times, subtract both travel time and your prep buffer from the appointment start time.',
+      },
+      adaptiveExamples: {
+        calendar: 'Worked example: 2:00 PM clinic visit - 25 min bus - 15 min prep = leave home by 1:20 PM.',
+      },
+      items: [
+        {
+          id: 'cal1', skill: 'calendar', word: 'Appointment Time',
+          view: 'week', periodLabel: 'Week of Oct 12', serviceNote: 'Weekly Appointment Schedule',
+          events: [
+            { day: 'Mon Oct 12', time: '9:30 AM - 10:15 AM', title: 'Job Coach Check-In', note: 'Room 204' },
+            { day: 'Tue Oct 13', time: '1:00 PM - 2:00 PM', title: 'Dental Cleaning', note: 'Maple Dental' },
+            { day: 'Thu Oct 15', time: '3:30 PM - 4:30 PM', title: 'Volunteer Orientation', note: 'Food Bank' },
+            { day: 'Fri Oct 16', time: '10:00 AM - 11:00 AM', title: 'Bank Account Setup', note: 'Main Branch' },
+          ],
+          prompt: 'When is your Dental Cleaning appointment on this weekly schedule?',
+          choices: [
+            { id: 'mon', label: 'Monday, Oct 12 at 9:30 AM' },
+            { id: 'tue', label: 'Tuesday, Oct 13 from 1:00 PM to 2:00 PM' },
+            { id: 'thu', label: 'Thursday, Oct 15 at 3:30 PM' },
+          ],
+          targetId: 'tue', target: 'tue',
+          hint: 'Tap the Dental Cleaning row to highlight its day and time on the calendar.',
+          explain: 'Dental Cleaning is scheduled on Tuesday, Oct 13 from 1:00 PM to 2:00 PM at Maple Dental.',
+        },
+        {
+          id: 'cal2', skill: 'calendar', word: 'Double-Booking & Open Slot',
+          view: 'week', periodLabel: 'Week of Oct 19', serviceNote: 'Double-Booking & Open Slot Check',
+          scenario: 'You need to book a 1-hour haircut on Wednesday without overlapping another event.',
+          events: [
+            { day: 'Wed Oct 21', time: '9:00 AM - 10:30 AM', title: 'Work Shift', note: 'Green Grocer' },
+            { day: 'Wed Oct 21', time: '10:00 AM - 11:00 AM', title: 'Physical Therapy', note: 'Overlap Alert' },
+            { day: 'Wed Oct 21', time: '1:00 PM - 2:00 PM', title: 'Lunch with Mentor', note: 'Cafe 5th' },
+            { day: 'Wed Oct 21', time: '4:00 PM - 5:00 PM', title: 'Evening Class', note: 'Adult Ed' },
+          ],
+          prompt: 'Which Wednesday time slot is completely open for a 1-hour haircut, and which events are double-booked?',
+          choices: [
+            { id: 'slot_230', label: '2:30 PM - 3:30 PM is open; Work Shift and Physical Therapy overlap at 10:00 AM' },
+            { id: 'slot_10', label: '10:00 AM - 11:00 AM is open; Lunch and Evening Class overlap' },
+            { id: 'slot_4', label: '4:00 PM - 5:00 PM is open; no events overlap on Wednesday' },
+          ],
+          targetId: 'slot_230', target: 'slot_230',
+          hint: 'Compare end times and start times: Work Shift ends at 10:30 AM while Physical Therapy starts at 10:00 AM. Look for a 1-hour gap after 2:00 PM.',
+          explain: 'Work Shift (9:00-10:30 AM) overlaps Physical Therapy (10:00-11:00 AM), and 2:30 PM - 3:30 PM is open between Lunch and Evening Class.',
+        },
+        {
+          id: 'cal3', skill: 'calendar', word: 'Leave-By Time',
+          view: 'week', periodLabel: 'Thursday, Oct 22', serviceNote: 'Leave-By Time Calculation',
+          scenario: 'Bus ride takes 25 minutes and you need a 15-minute check-in and prep buffer.',
+          events: [
+            { day: 'Thu Oct 22', time: '11:30 AM - 12:15 PM', title: 'Lunch at Home', note: 'Kitchen' },
+            { day: 'Thu Oct 22', time: '2:00 PM - 2:45 PM', title: 'Clinic Checkup', note: '25 min bus + 15 min prep' },
+            { day: 'Thu Oct 22', time: '5:00 PM - 6:00 PM', title: 'Grocery Pickup', note: 'Corner Market' },
+          ],
+          prompt: 'Your Clinic Checkup starts at 2:00 PM. With a 25-minute bus ride and a 15-minute prep buffer, what is the latest time you should leave home?',
+          choices: [
+            { id: 't120', label: '1:20 PM (40 minutes before 2:00 PM)' },
+            { id: 't135', label: '1:35 PM (25 minutes before 2:00 PM)' },
+            { id: 't145', label: '1:45 PM (15 minutes before 2:00 PM)' },
+          ],
+          targetId: 't120', target: 't120',
+          hint: 'Add travel time (25 min) + prep buffer (15 min) = 40 minutes. Subtract 40 minutes from 2:00 PM.',
+          explain: '25 minutes travel + 15 minutes prep buffer = 40 minutes total. 2:00 PM minus 40 minutes is 1:20 PM.',
+        },
+        {
+          id: 'cal4', skill: 'calendar', word: 'Due Date Tracking',
+          view: 'month', periodLabel: 'November Due Dates', serviceNote: 'Monthly Bills, Medication & Library Dates',
+          scenario: 'Today is Tuesday, November 10. You need to act on whichever deadline comes up first.',
+          events: [
+            { day: 'Thu Nov 12', time: 'By 5:00 PM', title: 'Library Books Due', note: 'Return or renew' },
+            { day: 'Sun Nov 15', time: 'By 8:00 PM', title: 'Electric Bill Due', note: 'Auto-pay check' },
+            { day: 'Wed Nov 18', time: 'By 6:00 PM', title: 'Medication Refill Pickup', note: 'Oak Pharmacy' },
+            { day: 'Fri Nov 27', time: 'All Day', title: 'Rent Payment Due', note: 'Property Office' },
+          ],
+          prompt: 'Today is Tuesday, November 10. Which due date arrives first, and how many days away is it?',
+          choices: [
+            { id: 'lib', label: 'Library Books Due on Thursday, Nov 12 (2 days away)' },
+            { id: 'med', label: 'Medication Refill Pickup on Wednesday, Nov 18 (8 days away)' },
+            { id: 'bill', label: 'Electric Bill Due on Sunday, Nov 15 (5 days away)' },
+          ],
+          targetId: 'lib', target: 'lib',
+          hint: 'Count forward from Nov 10: Nov 12 is 2 days away, Nov 15 is 5 days away, and Nov 18 is 8 days away.',
+          explain: 'Library Books Due on Nov 12 arrives first (2 days after Nov 10), before the Electric Bill (Nov 15) and Medication Refill (Nov 18).',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'cal-st1', word: 'Medication Refill Leave-By',
+          view: 'month', periodLabel: 'December Planning', serviceNote: 'Pharmacy Cutoff & Buffer',
+          scenario: 'Pharmacy closes at 6:00 PM. Walk takes 15 minutes and pickup line buffer is 10 minutes.',
+          events: [
+            { day: 'Mon Dec 7', time: '9:00 AM - 3:00 PM', title: 'Work Shift', note: 'Downtown' },
+            { day: 'Mon Dec 7', time: 'Closes 6:00 PM', title: 'Medication Refill Cutoff', note: '15 min walk + 10 min buffer' },
+            { day: 'Thu Dec 10', time: 'By 5:00 PM', title: 'Phone Bill Due', note: 'Online portal' },
+          ],
+          prompt: 'Stretch Challenge: The pharmacy closes at 6:00 PM. Allowing 15 minutes to walk and a 10-minute buffer, by what time should you leave to pick up your medication refill?',
+          choices: [
+            { id: 's535', label: '5:35 PM (25 minutes before closing)' },
+            { id: 's545', label: '5:45 PM (15 minutes before closing)' },
+            { id: 's550', label: '5:50 PM (10 minutes before closing)' },
+          ],
+          targetId: 's535', target: 's535',
+        },
+      ],
+    },
+    {
       id: 'ls_community_mix',
       activity: 'mixed',
       gradeBand: 'Grades 6-12 / Transition',
@@ -2034,35 +2318,56 @@
   // ---------------------------------------------------------------------------
   // Plain-text custom scenario editor parser/formatter
   // ---------------------------------------------------------------------------
+  function cleanMetaVal(v) {
+    return str(v, 240).replace(/\|/g, '/').trim();
+  }
+
+  function appendMetaSegments(cols, it) {
+    if (!it || typeof it !== 'object') return cols;
+    var svc = cleanMetaVal(it.serviceNote);
+    var scn = cleanMetaVal(it.scenario);
+    var loc = cleanMetaVal(it.location);
+    var hnt = cleanMetaVal(it.hint);
+    var exp = cleanMetaVal(it.explain);
+    if (svc) cols.push('service=' + svc);
+    if (scn) cols.push('scenario=' + scn);
+    if (loc) cols.push('location=' + loc);
+    if (hnt) cols.push('hint=' + hnt);
+    if (exp) cols.push('explain=' + exp);
+    return cols;
+  }
+
   function formatItemsText(activity, items) {
     var list = Array.isArray(items) ? items : [];
     if (activity === 'life_money') {
       return list.map(function (it) {
         if (it.task === 'budget') {
           var inv = (it.storeItems || []).map(function (s) { return s.name + '=' + (s.cents / 100).toFixed(2) + (s.required ? '*' : ''); }).join(', ');
-          return ['budget', (it.budgetCents / 100).toFixed(2), 'min=' + (it.minItems || 2), inv, it.prompt || ''].join(' | ');
+          return appendMetaSegments(['budget', (it.budgetCents / 100).toFixed(2), 'min=' + (it.minItems || 2), inv, it.prompt || ''], it).join(' | ');
         }
         if (it.task === 'make_change') {
-          return ['change', ((Number(it.costCents) || 0) / 100).toFixed(2), ((Number(it.paidCents) || 0) / 100).toFixed(2), it.prompt || '', it.hint || ''].filter(Boolean).join(' | ');
+          var chCols = ['change', ((Number(it.costCents) || 0) / 100).toFixed(2), ((Number(it.paidCents) || 0) / 100).toFixed(2), it.prompt || ''];
+          return appendMetaSegments(chCols, it).join(' | ');
         }
         var payCents = it.targetCents != null ? Number(it.targetCents) : Number(it.costCents);
-        return ['pay', isFinite(payCents) ? (payCents / 100).toFixed(2) : '?', it.prompt || '', it.hint || ''].filter(Boolean).join(' | ');
+        var payCols = ['pay', isFinite(payCents) ? (payCents / 100).toFixed(2) : '?', it.prompt || ''];
+        return appendMetaSegments(payCols, it).join(' | ');
       }).join('\n');
     }
     if (activity === 'life_transit') {
       return list.map(function (it) {
         var ch = (it.choices || []).map(function (c) { return (c.id === (it.targetId || it.target) ? '*' : '') + c.label; }).join('; ');
         var runs = (it.runs || []).map(function (r) { return r.label + '=' + (r.times || []).join(','); }).join(' / ');
-        return [it.route || 'Route', (it.stops || []).join(','), runs, it.prompt || '', ch].join(' | ');
+        return appendMetaSegments([it.route || 'Route', (it.stops || []).join(','), runs, it.prompt || '', ch], it).join(' | ');
       }).join('\n');
     }
     if (activity === 'life_kitchen') {
       return list.map(function (it) {
         if (it.task === 'sequence') {
-          return ['sequence', it.area || 'Kitchen', it.prompt || '', (it.steps || []).map(function (s) { return s.text || s; }).join('; ')].join(' | ');
+          return appendMetaSegments(['sequence', it.area || 'Kitchen', it.prompt || '', (it.steps || []).map(function (s) { return s.text || s; }).join('; ')], it).join(' | ');
         }
         var ch = (it.choices || []).map(function (c) { return (c.id === (it.targetId || it.target) ? '*' : '') + c.label; }).join('; ');
-        return ['decision', it.area || 'Kitchen', it.prompt || '', ch].join(' | ');
+        return appendMetaSegments(['decision', it.area || 'Kitchen', it.prompt || '', ch], it).join(' | ');
       }).join('\n');
     }
     if (activity === 'life_laundry') {
@@ -2078,16 +2383,28 @@
         if (it.task === 'setting') {
           var g = it.garment || {};
           var ch = (it.choices || []).map(function (c) { return (c.id === (it.targetId || it.target) ? '*' : '') + c.label; }).join('; ');
-          return ['setting', (g.name || 'Garment') + fmtGarmentMeta(g), it.prompt || '', ch].join(' | ');
+          return appendMetaSegments(['setting', (g.name || 'Garment') + fmtGarmentMeta(g), it.prompt || '', ch], it).join(' | ');
         }
         var gs = (it.garments || []).map(function (g) { return g.name + fmtGarmentMeta(g) + '=' + (g.basket || '?'); }).join('; ');
-        return ['sort', it.prompt || 'Sort garments into loads.', gs].join(' | ');
+        return appendMetaSegments(['sort', it.prompt || 'Sort garments into loads.', gs], it).join(' | ');
       }).join('\n');
     }
     if (activity === 'life_signs') {
       return list.map(function (it) {
         var ch = (it.choices || []).map(function (c) { return (c.id === (it.targetId || it.target) ? '*' : '') + c.label; }).join('; ');
-        return [it.tone || 'info', it.signTitle || 'SIGN', it.signSub || '', it.prompt || '', ch].join(' | ');
+        return appendMetaSegments([it.tone || 'info', it.signTitle || 'SIGN', it.signSub || '', it.prompt || '', ch], it).join(' | ');
+      }).join('\n');
+    }
+    if (activity === 'life_calendar') {
+      return list.map(function (it) {
+        var view = it.view === 'month' ? 'month' : 'week';
+        var evs = (it.events || []).map(function (ev) {
+          var segs = [str(ev && ev.day, 40), str(ev && ev.time, 40), str(ev && ev.title, 80)];
+          if (ev && ev.note) segs.push(str(ev.note, 80));
+          return segs.join(' @ ');
+        }).join('; ');
+        var ch = (it.choices || []).map(function (c) { return (c.id === (it.targetId || it.target) ? '*' : '') + c.label; }).join('; ');
+        return appendMetaSegments([view, it.periodLabel || 'Weekly Calendar', evs, it.prompt || '', ch], it).join(' | ');
       }).join('\n');
     }
     return '';
@@ -2114,11 +2431,91 @@
     return { choices: choices, targetId: targetId };
   }
 
+  function extractMetaParts(rawParts) {
+    var parts = [];
+    var meta = {};
+    (Array.isArray(rawParts) ? rawParts : []).forEach(function (seg) {
+      var m = /^(hint|explain|scenario|service|serviceNote|location)\s*=\s*(.+)$/i.exec(seg || '');
+      if (m) {
+        var k = m[1].toLowerCase();
+        var v = m[2].trim();
+        if (!v) return;
+        if (k === 'service' || k === 'servicenote') meta.serviceNote = v;
+        else meta[k] = v;
+      } else {
+        parts.push(seg);
+      }
+    });
+    return { parts: parts, meta: meta };
+  }
+
+  function applyParsedMeta(obj, meta) {
+    if (!obj || !meta) return obj;
+    if (meta.hint && !obj.hint) obj.hint = meta.hint;
+    if (meta.explain) obj.explain = meta.explain;
+    if (meta.scenario) obj.scenario = meta.scenario;
+    if (meta.serviceNote) obj.serviceNote = meta.serviceNote;
+    if (meta.location) obj.location = meta.location;
+    return obj;
+  }
+
+  function validateItemsText(activity, text) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 16);
+    for (var i = 0; i < lines.length; i++) {
+      var lineNum = i + 1;
+      var splitRes = extractMetaParts(lines[i].split('|').map(function (p) { return p.trim(); }));
+      var parts = splitRes.parts;
+      var choiceCol = null;
+      if (activity === 'life_transit') {
+        choiceCol = parts[4] || '';
+      } else if (activity === 'life_kitchen') {
+        var kKind = String(parts[0] || '').toLowerCase();
+        if (kKind === 'sequence') continue;
+        choiceCol = parts[3] != null ? parts[3] : (parts[2] || '');
+      } else if (activity === 'life_laundry') {
+        var lKind = String(parts[0] || '').toLowerCase();
+        if (lKind !== 'setting') continue;
+        choiceCol = parts[3] || '';
+      } else if (activity === 'life_signs') {
+        choiceCol = parts[4] || '';
+      } else if (activity === 'life_calendar') {
+        choiceCol = parts[4] || '';
+      } else {
+        continue;
+      }
+      var rawChoices = String(choiceCol || '').split(';').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (rawChoices.length < 2) {
+        return 'Line ' + lineNum + ': enter at least 2 choices separated by ;.';
+      }
+      var starCount = 0;
+      var seen = Object.create(null);
+      for (var j = 0; j < rawChoices.length; j++) {
+        var entry = rawChoices[j];
+        var isRight = entry.charAt(0) === '*';
+        if (isRight) starCount++;
+        var lbl = (isRight ? entry.slice(1) : entry).trim();
+        if (!lbl) return 'Line ' + lineNum + ': each choice must have text.';
+        var low = lbl.toLowerCase();
+        if (seen[low]) return 'Line ' + lineNum + ': remove duplicate choice "' + lbl + '".';
+        seen[low] = true;
+      }
+      if (starCount === 0) {
+        return 'Line ' + lineNum + ': mark one correct choice with *.';
+      }
+      if (starCount > 1) {
+        return 'Line ' + lineNum + ': mark only one correct choice with * (found ' + starCount + ').';
+      }
+    }
+    return '';
+  }
+
   function parseItemsText(activity, text) {
     var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 16);
     var out = [];
     lines.forEach(function (line, i) {
-      var parts = line.split('|').map(function (p) { return p.trim(); });
+      var splitRes = extractMetaParts(line.split('|').map(function (p) { return p.trim(); }));
+      var parts = splitRes.parts;
+      var meta = splitRes.meta;
       if (activity === 'life_money') {
         var kind = String(parts[0] || '').toLowerCase();
         if (kind === 'budget') {
@@ -2140,36 +2537,36 @@
             storeItems.push({ id: sid, name: eq[0].trim(), cents: cents, required: required });
           });
           if (storeItems.length < 2) return;
-          out.push({
+          out.push(applyParsedMeta({
             id: 'lm-' + (i + 1), skill: 'money', word: 'Budget $' + (bc / 100).toFixed(2),
             task: 'budget', budgetCents: bc, minItems: minItems, requiredIds: reqIds,
             storeItems: storeItems, prompt: prompt || ('Stay within $' + (bc / 100).toFixed(2) + ' and pick at least ' + minItems + ' items.'),
             target: '<=$' + (bc / 100).toFixed(2),
-          });
+          }, meta));
         } else if (kind === 'change') {
           var cost = parseDollarsToCents(parts[1]);
           var paid = parseDollarsToCents(parts[2]);
           if (!isFinite(cost) || !isFinite(paid) || paid < cost) return;
           var diff = paid - cost;
-          out.push({
+          out.push(applyParsedMeta({
             id: 'lm-' + (i + 1), skill: 'money', word: 'Change $' + (diff / 100).toFixed(2),
             task: 'make_change', costCents: cost, paidCents: paid, targetCents: diff,
             target: '$' + (diff / 100).toFixed(2),
             prompt: parts[3] || ('Total is $' + (cost / 100).toFixed(2) + ' and paid $' + (paid / 100).toFixed(2) + '. Count the exact change.'),
-            hint: parts[4] || undefined,
-          });
+            hint: meta.hint || parts[4] || undefined,
+          }, meta));
         } else {
           var amt = parseDollarsToCents(kind === 'pay' ? parts[1] : parts[0]);
           if (!isFinite(amt) || amt <= 0) return;
           var pr = kind === 'pay' ? parts[2] : parts[1];
-          var ht = kind === 'pay' ? parts[3] : parts[2];
-          out.push({
+          var ht = meta.hint || (kind === 'pay' ? parts[3] : parts[2]);
+          out.push(applyParsedMeta({
             id: 'lm-' + (i + 1), skill: 'money', word: 'Pay $' + (amt / 100).toFixed(2),
             task: 'exact_pay', costCents: amt, targetCents: amt,
             target: '$' + (amt / 100).toFixed(2),
             prompt: pr || ('Place exact bills and coins totaling $' + (amt / 100).toFixed(2) + '.'),
             hint: ht || undefined,
-          });
+          }, meta));
         }
       } else if (activity === 'life_transit') {
         var route = parts[0] || 'Bus Route';
@@ -2182,11 +2579,11 @@
         var promptT = parts[3] || 'Choose the departure that matches the trip goal.';
         var parsedCh = parseStarChoices(parts[4] || '');
         if (!stops.length || !runs.length || parsedCh.choices.length < 2) return;
-        out.push({
+        out.push(applyParsedMeta({
           id: 'lt-' + (i + 1), skill: 'transit', word: route, route: route,
           stops: stops, runs: runs, prompt: promptT,
           choices: parsedCh.choices, targetId: parsedCh.targetId, target: parsedCh.targetId,
-        });
+        }, meta));
       } else if (activity === 'life_kitchen') {
         var kKind = String(parts[0] || '').toLowerCase();
         var area = parts[1] || 'Kitchen & Home';
@@ -2197,34 +2594,34 @@
             return t ? { id: 's' + (si + 1), text: t } : null;
           }).filter(Boolean);
           if (stList.length < 2) return;
-          out.push({
+          out.push(applyParsedMeta({
             id: 'lk-' + (i + 1), skill: 'kitchen', word: area + ' Steps',
             task: 'sequence', area: area, prompt: prK, steps: stList,
             targetOrder: stList.map(function (s) { return s.id; }).join('>'),
             target: stList.map(function (s) { return s.id; }).join('>'),
-          });
+          }, meta));
         } else {
           var chK = parseStarChoices(parts[3] || parts[2] || '');
           if (chK.choices.length < 2) return;
-          out.push({
+          out.push(applyParsedMeta({
             id: 'lk-' + (i + 1), skill: 'kitchen', word: area + ' Safety',
             task: 'decision', area: area, prompt: prK,
             choices: chK.choices, targetId: chK.targetId, target: chK.targetId,
-          });
+          }, meta));
         }
       } else if (activity === 'life_laundry') {
         var parseGarmentSpec = function (spec) {
           var gm = /^([^(]+?)(?:\(([^)]*)\))?$/.exec(String(spec || '').trim());
           var gName = gm ? gm[1].trim() : String(spec || '').trim();
-          var meta = gm && gm[2] != null ? gm[2].trim() : '';
+          var metaTxt = gm && gm[2] != null ? gm[2].trim() : '';
           var gColor = '', gBadges = [];
-          if (meta) {
-            var colon = meta.indexOf(':');
+          if (metaTxt) {
+            var colon = metaTxt.indexOf(':');
             if (colon >= 0) {
-              gColor = meta.slice(0, colon).trim();
-              gBadges = meta.slice(colon + 1).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+              gColor = metaTxt.slice(0, colon).trim();
+              gBadges = metaTxt.slice(colon + 1).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
             } else {
-              gBadges = meta.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+              gBadges = metaTxt.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
             }
           }
           return { name: gName, color: gColor, badges: gBadges };
@@ -2236,11 +2633,11 @@
           var prL = parts[2] || 'Choose the matching washer and dryer setting.';
           var chL = parseStarChoices(parts[3] || '');
           if (chL.choices.length < 2) return;
-          out.push({
+          out.push(applyParsedMeta({
             id: 'll-' + (i + 1), skill: 'laundry', word: parsedG.name, task: 'setting',
             garment: parsedG, prompt: prL,
             choices: chL.choices, targetId: chL.targetId, target: chL.targetId,
-          });
+          }, meta));
         } else {
           var prS = parts[1] || 'Sort each garment into the right laundry load.';
           var gRaw = parts[2] || '';
@@ -2260,11 +2657,11 @@
             garments.push({ id: 'g' + (gi + 1), name: gp.name, color: gp.color, badges: gp.badges, basket: bk });
           });
           if (!garments.length || hasBadBasket) return;
-          out.push({
+          out.push(applyParsedMeta({
             id: 'll-' + (i + 1), skill: 'laundry', word: 'Sort Load ' + (i + 1), task: 'sort',
             prompt: prS, baskets: baskets, garments: garments,
             target: garments.map(function (g) { return g.id + '=' + g.basket; }).join(';'),
-          });
+          }, meta));
         }
       } else if (activity === 'life_signs') {
         var tone = /^(exit|danger|caution|info|crosswalk|emergency)$/i.test(parts[0] || '') ? parts[0].toLowerCase() : 'info';
@@ -2274,11 +2671,27 @@
         var chG = parseStarChoices(parts[4] || '');
         if (chG.choices.length < 2) return;
         var symMap = { exit: '\u2192', danger: '\u26a0', caution: '\u26a0', info: '\u2139', crosswalk: '\u25c8', emergency: '\u260e' };
-        out.push({
+        out.push(applyParsedMeta({
           id: 'lg-' + (i + 1), skill: 'signs', word: sTitle, tone: tone,
           symbol: symMap[tone] || '', signTitle: sTitle, signSub: sSub,
           prompt: prG, choices: chG.choices, targetId: chG.targetId, target: chG.targetId,
-        });
+        }, meta));
+      } else if (activity === 'life_calendar') {
+        var cView = String(parts[0] || '').toLowerCase() === 'month' ? 'month' : 'week';
+        var period = parts[1] || (cView === 'month' ? 'Monthly Calendar' : 'Weekly Calendar');
+        var events = String(parts[2] || '').split(';').map(function (seg) {
+          var ep = seg.split('@').map(function (s) { return s.trim(); });
+          if (ep.length < 3 || !ep[0] || !ep[2]) return null;
+          return { day: ep[0], time: ep[1] || '', title: ep[2], note: ep[3] || '' };
+        }).filter(Boolean);
+        var prC = parts[3] || 'Use the calendar to answer the question.';
+        var chC = parseStarChoices(parts[4] || '');
+        if (!events.length || chC.choices.length < 2) return;
+        out.push(applyParsedMeta({
+          id: 'lc-' + (i + 1), skill: 'calendar', word: period, view: cView,
+          periodLabel: period, events: events, prompt: prC,
+          choices: chC.choices, targetId: chC.targetId, target: chC.targetId,
+        }, meta));
       }
     });
     return out;
@@ -2299,7 +2712,7 @@
   }
 
   function mixedDefaultBlocks() {
-    return ACTIVITIES.map(function (act) {
+    return MIX_DEFAULT_ACTIVITIES.map(function (act) {
       var st = defaultStarterFor(act);
       return { activity: act, items: [clone(st.items[0])] };
     });
@@ -2401,6 +2814,7 @@
       feedback: { correct: [], retry: null },
     };
     if (mode === 'probe') {
+      var isSignsOnly = blocks.length > 0 && blocks.every(function (b) { return b && b.activity === 'life_signs'; });
       lesson.form = str(cfg.form || 'Form A', 40);
       lesson.timeLimitS = Number(cfg.timeLimitS) > 0 ? Math.round(Number(cfg.timeLimitS)) : null;
       lesson.check = {
@@ -2410,6 +2824,12 @@
         scoringVersion: 1,
         formVersion: 1,
       };
+      if (cfg.allowReadAloudInCheck === true) {
+        lesson.check.readAloudAccommodation = true;
+        lesson.readAloud = true;
+      } else if (cfg.allowReadAloudInCheck === false || isSignsOnly) {
+        lesson.readAloud = false;
+      }
     } else if (adaptiveOn) {
       var hints = {}, examples = {};
       STARTER_SETS.forEach(function (s) {
@@ -2438,6 +2858,21 @@
     var loader = resolveLoader(opts.loader);
     var lesson = opts.lesson && Array.isArray(opts.lesson.blocks) ? clone(opts.lesson) : lessonFromLifeSkills(opts);
     var isProbe = lesson.mode === 'probe';
+    var isSignsOnly = Array.isArray(lesson.blocks) && lesson.blocks.length > 0 && lesson.blocks.every(function (b) { return b && b.activity === 'life_signs'; });
+    if (isProbe) {
+      if (opts.allowReadAloudInCheck === true) {
+        lesson.check = Object.assign({}, lesson.check || {}, { readAloudAccommodation: true });
+        lesson.readAloud = true;
+      } else if (opts.allowReadAloudInCheck === false) {
+        if (lesson.check) delete lesson.check.readAloudAccommodation;
+        lesson.readAloud = false;
+      } else if (isSignsOnly && !(lesson.check && lesson.check.readAloudAccommodation === true)) {
+        lesson.readAloud = false;
+      }
+    }
+    var readAloudOn = !isProbe
+      ? true
+      : (opts.allowReadAloudInCheck === true || (opts.allowReadAloudInCheck !== false && lesson.readAloud !== false && (!isSignsOnly || (lesson.check && lesson.check.readAloudAccommodation === true))));
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
     var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
@@ -2447,6 +2882,7 @@
       extraAdapters: isProbe ? undefined : ADAPTERS,
       adapters: isProbe ? ADAPTERS : undefined,
       core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
+      readAloud: readAloudOn,
       extraCss: EXTRA_CSS,
       labels: opts.labels,
       teacherCode: opts.teacherCode,
@@ -2459,7 +2895,7 @@
       stationBilingual: opts.stationBilingual || root.AlloPacketStationBilingual,
     };
 
-    var baseHtml = withSpeechManifest(loader.buildHtml(lesson, buildOpts));
+    var baseHtml = loader.buildHtml(lesson, buildOpts);
     var cleanLearner = codeName(opts.learner || '');
     var html = cleanLearner ? withCodeName(baseHtml, cleanLearner) : baseHtml;
     var activity = lesson.blocks.length > 1 ? 'mixed' : (lesson.blocks[0] ? lesson.blocks[0].activity : 'life_money');
@@ -2554,6 +2990,7 @@
     defaultStarterFor: defaultStarterFor,
     mixedDefaultBlocks: mixedDefaultBlocks,
     parseItemsText: parseItemsText,
+    validateItemsText: validateItemsText,
     formatItemsText: formatItemsText,
     lessonFromLifeSkills: lessonFromLifeSkills,
     buildLifeSkillsPacket: buildLifeSkillsPacket,

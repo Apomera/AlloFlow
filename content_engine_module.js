@@ -3974,6 +3974,11 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
                       if (url?.startsWith('blob:') && !window.__alloTtsCacheOwnsUrl?.(url)) URL.revokeObjectURL(url);
                       return;
                   }
+                  const _ceMuted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted));
+                  if (_ceMuted) {
+                      if (url?.startsWith('blob:') && !window.__alloTtsCacheOwnsUrl?.(url)) URL.revokeObjectURL(url);
+                      return;
+                  }
                   if (url) {
                       audioUrl = url; audio = new Audio(url); audio.playbackRate = voiceSpeed || 1;
                       await audio.play();

@@ -69,6 +69,14 @@ function _alloE2T(key, fallback, params) {
     } catch (_) {
     }
   }
+  function _ensureHumanitiesLaneA11yCss() {
+    if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+    if (document.getElementById("allo-research-lane-humanities-a11y-css")) return;
+    var style = document.createElement("style");
+    style.id = "allo-research-lane-humanities-a11y-css";
+    style.textContent = '[data-research-lane="humanities"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,label){touch-action:manipulation}[data-research-lane="humanities"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #be185d;outline-offset:2px}@media (forced-colors:active){[data-research-lane="humanities"] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}[data-research-lane="humanities"] [role="dialog"]{border:1px solid CanvasText!important}}@media (prefers-reduced-motion:reduce){[data-research-lane="humanities"],[data-research-lane="humanities"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+    document.head.appendChild(style);
+  }
   var H = window.ResearchHub.helpers || {};
   var isPlausibleProse = H.isPlausibleProse || function() {
     return { ok: true };
@@ -5408,6 +5416,9 @@ function _alloE2T(key, fallback, params) {
     var _loopback = useState(null);
     var loopback = _loopback[0];
     var setLoopback = _loopback[1];
+    useEffect(function() {
+      _ensureHumanitiesLaneA11yCss();
+    }, []);
     var jumpStage = useCallback(function(toStage, preloadChipId) {
       if (toStage === activeStage) return;
       var toIdx = STAGE_KEYS.indexOf(toStage);
@@ -5497,7 +5508,7 @@ function _alloE2T(key, fallback, params) {
       activeStage,
       ask: activeStage === "positionality_reckoning" ? null : ctx.ask
     });
-    return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "14px" } }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { "data-research-lane": "humanities", style: { display: "flex", flexDirection: "column", gap: "14px" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

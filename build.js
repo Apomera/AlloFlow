@@ -703,6 +703,11 @@ const MODULES = [
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
+        name: 'BehaviorLensLearning',
+        filename: 'behavior_lens_learning_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
         name: 'AlloSheetTransferAdapter',
         filename: 'allo_sheet/transfer_adapter.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'

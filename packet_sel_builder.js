@@ -1,17 +1,19 @@
 // Private SEL Check-In, Executive Function & "First-Then" Toolkit Packets builder and self-contained student adapters.
 // Plain UMD script for browser pages (window.AlloPacketSel) and Node (module.exports).
-// Four privacy-first, non-clinical, non-scored student toolkits:
-//   - sel_first_then: Visual First-Then & Multi-Step Task Checklist
-//   - sel_focus_timer: Visual Focus & Break Timer
+// Four privacy-first, non-clinical, non-scored student toolkits plus Step-by-Step Task Breakdown:
+//   - sel_first_then  : Visual First-Then & Multi-Step Task Checklist
+//   - sel_task_chunks : Step-by-Step Task Breakdown ("Chunk It") Checklist with Focus Mode & Step Timer
+//   - sel_focus_timer : Visual Focus & Break Timer
 //   - sel_calm_toolkit: Calm-Down & Self-Regulation Strategy Cards
-//   - sel_udl_reflect: Metacognitive UDL Reflection & Goal Check
+//   - sel_udl_reflect : Metacognitive UDL Reflection & Goal Check
 // Reflections and check-in feelings stay private on the student's screen by default unless explicitly opted in.
 // Deterministic local builder: no network calls, no browser storage, no markup strings.
 (function (root) {
   'use strict';
 
   var VERSION = 1;
-  var ACTIVITIES = ['sel_first_then', 'sel_focus_timer', 'sel_calm_toolkit', 'sel_udl_reflect'];
+  var ACTIVITIES = ['sel_first_then', 'sel_task_chunks', 'sel_focus_timer', 'sel_calm_toolkit', 'sel_udl_reflect'];
+  var CORE_MIXED_ACTIVITIES = ['sel_first_then', 'sel_focus_timer', 'sel_calm_toolkit', 'sel_udl_reflect'];
 
   var EXTRA_CSS = [
     '.sel-wrap{display:grid;gap:14px}',
@@ -27,6 +29,13 @@
     '.ft-box{padding:14px;border:2.5px solid var(--line);border-radius:14px;background:var(--card);display:grid;gap:6px;align-content:start}',
     '.ft-box-first{border-color:var(--accent)}',
     '.ft-box-then{border-color:var(--ok);background:var(--ok-bg)}',
+    '.ft-box-then.is-unlocked{box-shadow:0 0 0 3px var(--ok)}',
+    '.ft-unlock-note{margin:4px 0 0;padding:6px 10px;border-radius:10px;background:var(--card);border:1.5px solid var(--ok);font-weight:700;font-size:.92rem}',
+    '.ft-unlock-note[hidden]{display:none}',
+    '.ft-step-row{display:flex;align-items:stretch;gap:6px}',
+    '.ft-step-row .ft-step-btn{flex:1 1 auto;width:auto}',
+    '.ft-custom-ctrls{display:flex;gap:4px;align-items:center;flex:0 0 auto}',
+    '.ft-custom-ctrls button{min-height:44px;min-width:44px;padding:6px 8px;font-weight:700}',
     '.ft-kicker{margin:0;font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}',
     '.ft-title{margin:0;font-size:1.2rem;font-weight:700;line-height:1.3}',
     '.ft-arrow{align-self:center;font-size:1.6rem;font-weight:800;color:var(--accent)}',
@@ -40,6 +49,27 @@
     '.ft-step-btn[aria-pressed=true] .ft-step-txt{text-decoration:line-through;opacity:.82}',
     '.ft-add-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '.ft-add-row input{flex:1 1 200px;min-height:44px;width:auto;max-width:none;min-width:0}',
+    /* Step-by-Step Task Breakdown (Chunk It) */
+    '.ck-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}',
+    '.ck-task-title{margin:0;font-size:1.12rem;font-weight:800}',
+    '.ck-focus-btn{min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}',
+    '.ck-focus-btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:none}',
+    '.ck-focus-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.ck-spotlight{padding:16px;border:3px solid var(--accent);border-radius:14px;background:var(--soft);display:grid;gap:10px}',
+    '.ck-spotlight[hidden]{display:none}',
+    '.ck-spotlight-kicker{margin:0;font-size:.84rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}',
+    '.ck-spotlight-note{margin:0;font-size:.9rem;color:var(--muted)}',
+    '.ck-min-badge{margin-inline-start:auto;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:.84rem;font-weight:700;white-space:nowrap}',
+    '.ck-timer-box{padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);display:grid;gap:8px}',
+    '.ck-timer-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
+    '.ck-timer-lbl{margin:0;font-weight:700;font-size:.94rem}',
+    '.ck-clock{margin:0;font-size:1.75rem;font-weight:800;font-variant-numeric:tabular-nums}',
+    '.ck-timer-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}',
+    '.ck-timer-fill{display:block;height:100%;background:var(--accent);transition:width .2s linear}',
+    '.ck-milestone{margin:0;padding:10px 14px;border-radius:12px;border:2px solid var(--ok);background:var(--ok-bg);font-weight:700;font-size:.96rem}',
+    '.ck-milestone[hidden]{display:none}',
+    '.ck-milestone.is-complete{box-shadow:0 0 0 3px var(--ok)}',
+    '.ck-min-inp{width:5.5rem;flex:0 0 auto;min-height:44px}',
     /* Focus & Break Timer */
     '.tm-stage{padding:18px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);display:grid;gap:12px;text-align:center}',
     '.tm-phase{margin:0;font-size:.9rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}',
@@ -50,6 +80,9 @@
     '.tm-presets button{min-height:44px;min-width:54px;font-weight:700}',
     '.tm-presets button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:none}',
     '.tm-presets button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.tm-adj-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}',
+    '.tm-adj-row button{min-height:44px;min-width:74px;font-weight:700}',
+    '.tm-stage[data-tm-heads-up]{border-color:var(--warn)}',
     /* Calm-Down & Strategy Cards */
     '.cm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}',
     '.cm-state-btn{min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:center}',
@@ -66,6 +99,12 @@
     '.cm-breath-fill{display:block;height:100%;background:var(--accent);transition:width .25s ease}',
     '.cm-break-card{padding:18px;border:3px solid var(--accent);border-radius:14px;background:var(--soft);text-align:center;display:grid;gap:8px}',
     '.cm-break-title{margin:0;font-size:1.3rem;font-weight:800}',
+    '.cm-body-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}',
+    '.cm-body-btn{min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:start}',
+    '.cm-body-btn[aria-pressed=true]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent);outline:none}',
+    '.cm-body-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.cm-body-match{padding:12px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--soft);display:grid;gap:8px}',
+    '.cm-body-match[hidden]{display:none}',
     /* UDL Reflection */
     '.ur-chips{display:flex;flex-wrap:wrap;gap:8px}',
     '.ur-chip{min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}',
@@ -76,13 +115,13 @@
     '.ur-field textarea{width:100%;min-height:74px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}',
     '.sel-consent{display:flex;align-items:center;min-height:48px;gap:12px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font-size:.94rem;line-height:1.4;cursor:pointer}',
     '.sel-consent input{width:22px;height:22px;min-width:22px;min-height:22px;flex:0 0 auto;margin:0;accent-color:var(--accent)}',
-    '@media (prefers-reduced-motion:reduce){.ft-bar-fill,.tm-bar-fill,.cm-breath-fill{transition:none}}',
-    '@media (forced-colors:active){.ft-box,.tm-stage,.cm-panel,.cm-break-card,.sel-privacy,.sel-consent{border:2px solid CanvasText}.ft-step-btn,.cm-state-btn,.ur-chip{border:2px solid ButtonText}.ft-step-btn[aria-pressed=true]{border-color:Highlight}.ft-bar,.tm-bar,.cm-breath-meter{border:1px solid CanvasText}.ft-bar-fill,.tm-bar-fill,.cm-breath-fill,.cm-state-btn[aria-pressed=true],.ft-step-btn[aria-pressed=true] .ft-check,.cm-tabs button[aria-pressed=true],.ur-chip[aria-pressed=true],.tm-presets button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
+    '@media (prefers-reduced-motion:reduce){.ft-bar-fill,.tm-bar-fill,.cm-breath-fill,.ck-timer-fill{transition:none}}',
+    '@media (forced-colors:active){.ft-box,.tm-stage,.cm-panel,.cm-break-card,.sel-privacy,.sel-consent,.ck-spotlight,.ck-timer-box,.ck-milestone{border:2px solid CanvasText}.ft-step-btn,.cm-state-btn,.ur-chip,.ck-focus-btn{border:2px solid ButtonText}.ft-step-btn[aria-pressed=true]{border-color:Highlight}.ft-bar,.tm-bar,.cm-breath-meter,.ck-timer-bar{border:1px solid CanvasText}.ft-bar-fill,.tm-bar-fill,.cm-breath-fill,.ck-timer-fill,.ck-focus-btn[aria-pressed=true],.cm-state-btn[aria-pressed=true],.ft-step-btn[aria-pressed=true] .ft-check,.cm-tabs button[aria-pressed=true],.ur-chip[aria-pressed=true],.tm-presets button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.sel-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '[data-read-aloud-btn]{min-height:44px;min-width:44px;padding:6px 12px;font-size:.92rem;border-radius:10px}',
     '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
     '[data-read-aloud-btn]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
-    '@media print{.progress,.ft-bar,.sel-readout,.sel-privacy,.sel-read-row,[data-read-aloud-btn],.sel-actions button,.ft-add-row,.tm-presets,.cm-tabs,.sel-consent{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0}.ft-board,.ft-steps,.cm-break-card{break-inside:avoid}}',
+    '@media print{.progress,.ft-bar,.sel-readout,.sel-privacy,.sel-read-row,[data-read-aloud-btn],.sel-actions button,.ft-add-row,.tm-presets,.cm-tabs,.sel-consent,.ck-focus-btn,.ck-timer-box,.ck-milestone{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0}.ft-board,.ft-steps,.cm-break-card{break-inside:avoid}}',
   ].join('\n');
 
   function str(v, max) {
@@ -148,35 +187,6 @@
     }
   }
 
-  function withSpeechManifest(html) {
-    var tag = '<script type="application/json" id="packet-manifest">';
-    var start = typeof html === 'string' ? html.indexOf(tag) : -1;
-    if (start < 0) return html;
-    var bodyStart = start + tag.length;
-    var end = html.indexOf('</script>', bodyStart);
-    if (end < 0) return html;
-    try {
-      var obj = JSON.parse(html.slice(bodyStart, end), function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
-      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return html;
-      obj.speech = {
-        engine: 'speechSynthesis',
-        localOnly: true,
-        when: 'only when the learner presses Read aloud',
-      };
-      var json = JSON.stringify(obj)
-        .replace(/</g, '\\u003c')
-        .replace(/>/g, '\\u003e')
-        .replace(/&/g, '\\u0026')
-        .replace(/\u2028/g, '\\u2028')
-        .replace(/\u2029/g, '\\u2029');
-      return html.slice(0, bodyStart) + json + html.slice(end);
-    } catch (_) {
-      return html;
-    }
-  }
-
   // ---------------------------------------------------------------------------
   // Adapter 1: Visual "First-Then" & Multi-Step Task Checklist (sel_first_then)
   // ---------------------------------------------------------------------------
@@ -189,16 +199,19 @@
     var wrap = ctx.el('div', { class: 'sel-wrap', 'data-sel': 'first_then' });
     wrap.appendChild(ctx.el('p', { class: 'sel-prompt', text: item.prompt || 'Use your First-Then board and check off each step as you finish it.' }));
 
+    var unlockNote = ctx.el('p', { class: 'ft-unlock-note', 'data-ft-unlock-note': '', hidden: true });
+    var thenBox = ctx.el('div', { class: 'ft-box ft-box-then', 'data-ft-then': '' }, [
+      ctx.el('p', { class: 'ft-kicker', text: 'Then' }),
+      ctx.el('p', { class: 'ft-title', text: item.thenLabel || 'Take a short break or choice time' }),
+      unlockNote,
+    ]);
     var board = ctx.el('div', { class: 'ft-board', role: 'region', 'aria-label': 'First-Then visual schedule' }, [
       ctx.el('div', { class: 'ft-box ft-box-first', 'data-ft-first': '' }, [
         ctx.el('p', { class: 'ft-kicker', text: 'First' }),
         ctx.el('p', { class: 'ft-title', text: item.firstLabel || 'Finish my task steps' }),
       ]),
       ctx.el('div', { class: 'ft-arrow', 'aria-hidden': 'true', text: '\u2192' }),
-      ctx.el('div', { class: 'ft-box ft-box-then', 'data-ft-then': '' }, [
-        ctx.el('p', { class: 'ft-kicker', text: 'Then' }),
-        ctx.el('p', { class: 'ft-title', text: item.thenLabel || 'Take a short break or choice time' }),
-      ]),
+      thenBox,
     ]);
     wrap.appendChild(board);
 
@@ -268,7 +281,8 @@
     wrap.appendChild(ctx.el('div', { class: 'sel-actions' }, [doneBtn, resetBtn]));
     ctx.root.appendChild(wrap);
 
-    var paint = function (say, focusIdx) {
+    var wasAllDone = false;
+    var paint = function (say, focusIdx, extraNote) {
       while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
       var btns = [];
       var doneCount = 0;
@@ -290,7 +304,51 @@
         ]);
         btn.disabled = locked;
         btns.push(btn);
-        listEl.appendChild(ctx.el('li', {}, [btn]));
+        if (st.custom) {
+          var upB = ctx.el('button', {
+            type: 'button',
+            'data-ft-up': st.id,
+            'aria-label': 'Move custom step up: ' + st.text,
+            disabled: locked || idx === 0,
+            on: { click: function () {
+              if (locked || idx <= 0) return;
+              var tmp = steps[idx - 1]; steps[idx - 1] = steps[idx]; steps[idx] = tmp;
+              paint(true, idx - 1, 'Moved step up: ' + st.text + '.');
+            } },
+            text: '\u2191',
+          });
+          var downB = ctx.el('button', {
+            type: 'button',
+            'data-ft-down': st.id,
+            'aria-label': 'Move custom step down: ' + st.text,
+            disabled: locked || idx === steps.length - 1,
+            on: { click: function () {
+              if (locked || idx >= steps.length - 1) return;
+              var tmp = steps[idx + 1]; steps[idx + 1] = steps[idx]; steps[idx] = tmp;
+              paint(true, idx + 1, 'Moved step down: ' + st.text + '.');
+            } },
+            text: '\u2193',
+          });
+          var delB = ctx.el('button', {
+            type: 'button',
+            'data-ft-del': st.id,
+            'aria-label': 'Remove custom step: ' + st.text,
+            disabled: locked,
+            on: { click: function () {
+              if (locked) return;
+              var removed = steps.splice(idx, 1)[0];
+              paint(true, Math.min(idx, steps.length - 1), 'Removed custom step: ' + (removed ? removed.text : '') + '.');
+            } },
+            text: '\u00d7',
+          });
+          var row = ctx.el('div', { class: 'ft-step-row', 'data-ft-custom-row': st.id }, [
+            btn,
+            ctx.el('div', { class: 'ft-custom-ctrls' }, [upB, downB, delB]),
+          ]);
+          listEl.appendChild(ctx.el('li', {}, [row]));
+        } else {
+          listEl.appendChild(ctx.el('li', {}, [btn]));
+        }
       });
       if (typeof focusIdx === 'number' && btns[focusIdx] && !locked) {
         try { btns[focusIdx].focus(); } catch (_) {}
@@ -301,16 +359,433 @@
       addBtn.disabled = locked || steps.length >= 12;
       resetBtn.disabled = locked || doneCount === 0;
       doneBtn.disabled = locked;
-      var line = doneCount === steps.length
-        ? ('All ' + steps.length + ' steps done. Time for: ' + (item.thenLabel || 'your next activity') + '.')
+      var allDone = steps.length > 0 && doneCount === steps.length;
+      thenBox.classList.toggle('is-unlocked', allDone);
+      if (allDone) {
+        thenBox.setAttribute('data-ft-unlocked', '1');
+        unlockNote.hidden = false;
+        unlockNote.textContent = '\u2728 Unlocked! You finished every First step — time for: ' + (item.thenLabel || 'your next activity') + '.';
+      } else {
+        thenBox.removeAttribute('data-ft-unlocked');
+        unlockNote.hidden = true;
+        unlockNote.textContent = '';
+      }
+      var justUnlocked = allDone && !wasAllDone;
+      wasAllDone = allDone;
+      var line = allDone
+        ? ('All ' + steps.length + ' steps done. THEN unlocked! Time for: ' + (item.thenLabel || 'your next activity') + '.')
         : (doneCount + ' of ' + steps.length + ' steps done.');
       readout.textContent = line;
-      if (say) ctx.announce(line);
+      if (say) ctx.announce(extraNote ? (extraNote + ' ' + line) : (justUnlocked ? ('Celebration! ' + line) : line));
     };
     paint(false);
 
     return {
       reveal: function () { locked = true; paint(false); },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Adapter 1B: Step-by-Step Task Breakdown / "Chunk It" Checklist (sel_task_chunks)
+  // ---------------------------------------------------------------------------
+  function renderTaskChunks(item, ctx) {
+    var win = ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
+    var rawSteps = Array.isArray(item.steps) && item.steps.length
+      ? item.steps
+      : [
+        { text: 'Read the directions and gather materials', minutes: 2 },
+        { text: 'Complete the first section', minutes: 5 },
+        { text: 'Take a 1-minute stretch break', minutes: 1 },
+        { text: 'Finish the remaining questions', minutes: 5 },
+        { text: 'Review my work and turn it in', minutes: 2 },
+      ];
+    var steps = rawSteps.map(function (st, i) {
+      if (typeof st === 'string') return { id: 'k' + (i + 1), text: st, minutes: 0, done: false, custom: false };
+      var mins = Math.max(0, Math.min(60, Math.round(Number(st && st.minutes) || 0)));
+      return { id: 'k' + (i + 1), text: String((st && st.text) || ''), minutes: mins, done: false, custom: false };
+    }).filter(function (s) { return !!s.text; });
+    var focusOnly = item.defaultFocusOnly === true;
+    var locked = false;
+
+    var timerRunning = false;
+    var timerStepIdx = 0;
+    var timerTotalSec = (steps[0] && steps[0].minutes > 0 ? steps[0].minutes : 3) * 60;
+    var timerLeftSec = timerTotalSec;
+    var timerInterval = null;
+    var timerNote = '';
+    var milestoneMsg = '';
+
+    var fmtClock = function (sec) {
+      var s = Math.max(0, Math.floor(sec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+    };
+
+    var stopStepTimer = function () {
+      timerRunning = false;
+      if (timerInterval != null && win && win.clearInterval) win.clearInterval(timerInterval);
+      timerInterval = null;
+    };
+
+    var nextOpenIndex = function () {
+      for (var i = 0; i < steps.length; i++) {
+        if (!steps[i].done) return i;
+      }
+      return -1;
+    };
+
+    var syncTimerToStep = function (idx, announceChange) {
+      if (idx < 0 || !steps[idx]) return;
+      stopStepTimer();
+      timerStepIdx = idx;
+      var mins = steps[idx].minutes > 0 ? steps[idx].minutes : 3;
+      timerTotalSec = mins * 60;
+      timerLeftSec = timerTotalSec;
+      timerNote = 'Step ' + (idx + 1) + ' timer ready (' + mins + ' min).';
+      if (announceChange) ctx.announce(timerNote);
+    };
+
+    var wrap = ctx.el('div', { class: 'sel-wrap', 'data-sel': 'task_chunks' });
+    wrap.appendChild(ctx.el('p', { class: 'sel-prompt', text: item.prompt || 'Break your task into small steps and check off one chunk at a time.' }));
+
+    var focusBtn = ctx.el('button', {
+      type: 'button',
+      id: 'sel-chunk-focus',
+      class: 'ck-focus-btn',
+      'data-ck-focus-toggle': '',
+      'aria-pressed': focusOnly ? 'true' : 'false',
+      on: {
+        click: function () {
+          if (locked) return;
+          focusOnly = !focusOnly;
+          ctx.support('efChunkFocus');
+          var ni = nextOpenIndex();
+          var msg = focusOnly
+            ? (ni >= 0
+              ? ('Current Step Only mode on. Spotlight on Step ' + (ni + 1) + ' of ' + steps.length + ': ' + steps[ni].text + '.')
+              : 'Current Step Only mode on. All steps are complete.')
+            : 'Current Step Only mode off. Showing all ' + steps.length + ' steps.';
+          paint(true, null, msg);
+        },
+      },
+      text: focusOnly ? 'Current Step Only: On' : 'Current Step Only: Off',
+    });
+
+    var headRow = ctx.el('div', { class: 'ck-head' }, [
+      ctx.el('p', { class: 'ck-task-title', 'data-ck-title': '', text: item.taskTitle || 'Step-by-Step Task Plan' }),
+      focusBtn,
+    ]);
+    wrap.appendChild(headRow);
+
+    var barFill = ctx.el('span', { class: 'ft-bar-fill' });
+    wrap.appendChild(ctx.el('div', { class: 'ft-bar', 'aria-hidden': 'true' }, [barFill]));
+    var progressReadout = ctx.el('p', { class: 'sel-readout', 'data-ck-progress': '', 'aria-live': 'polite' });
+    wrap.appendChild(progressReadout);
+
+    var milestoneEl = ctx.el('p', { class: 'ck-milestone', 'data-ck-milestone': '', 'aria-live': 'polite', hidden: true });
+    wrap.appendChild(milestoneEl);
+
+    var spotlightBox = ctx.el('div', { class: 'ck-spotlight', 'data-ck-spotlight': '', hidden: !focusOnly });
+    wrap.appendChild(spotlightBox);
+
+    // Built-in Step Timer linked to current step's estimated minutes
+    var timerLbl = ctx.el('p', { class: 'ck-timer-lbl', 'data-ck-timer-label': '' });
+    var clockEl = ctx.el('p', { class: 'ck-clock', 'data-ck-clock': '' });
+    var timerFill = ctx.el('span', { class: 'ck-timer-fill' });
+    var timerStatus = ctx.el('p', { class: 'sel-sub', 'data-ck-timer-status': '', 'aria-live': 'polite' });
+    var timerToggleBtn = ctx.el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-ck-timer-toggle': '',
+      on: {
+        click: function () {
+          if (locked) return;
+          if (timerRunning) {
+            stopStepTimer();
+            timerNote = 'Step ' + (timerStepIdx + 1) + ' timer paused at ' + fmtClock(timerLeftSec) + '.';
+            paintTimer(true);
+            return;
+          }
+          if (timerLeftSec <= 0) timerLeftSec = timerTotalSec;
+          timerRunning = true;
+          ctx.support('efChunkTimer');
+          timerNote = 'Step ' + (timerStepIdx + 1) + ' timer started for ' + fmtClock(timerLeftSec) + '.';
+          if (win && win.setInterval) {
+            timerInterval = win.setInterval(function () {
+              if (!timerRunning) return;
+              timerLeftSec = Math.max(0, timerLeftSec - 1);
+              if (timerLeftSec === 0) {
+                stopStepTimer();
+                timerNote = 'Step ' + (timerStepIdx + 1) + ' timer finished. Check off this chunk when ready or take a quick breath.';
+                paintTimer(true);
+                return;
+              }
+              if (timerTotalSec >= 60 && timerLeftSec === Math.floor(timerTotalSec / 2)) {
+                timerNote = 'Halfway through Step ' + (timerStepIdx + 1) + ' timer (' + fmtClock(timerLeftSec) + ' left). Steady pace.';
+                paintTimer(true);
+                return;
+              }
+              if (timerTotalSec > 60 && timerLeftSec === 60) {
+                timerNote = '1 minute left on Step ' + (timerStepIdx + 1) + ' timer.';
+                paintTimer(true);
+                return;
+              }
+              if (timerTotalSec > 30 && timerLeftSec === 30) {
+                timerNote = '30 seconds left on Step ' + (timerStepIdx + 1) + ' timer.';
+                paintTimer(true);
+                return;
+              }
+              paintTimer(false);
+            }, 1000);
+          }
+          paintTimer(true);
+        },
+      },
+      text: 'Start step timer',
+    });
+    var timerResetBtn = ctx.el('button', {
+      type: 'button',
+      'data-ck-timer-reset': '',
+      on: {
+        click: function () {
+          if (locked) return;
+          stopStepTimer();
+          timerLeftSec = timerTotalSec;
+          timerNote = 'Step ' + (timerStepIdx + 1) + ' timer reset to ' + fmtClock(timerLeftSec) + '.';
+          paintTimer(true);
+        },
+      },
+      text: 'Reset timer',
+    });
+    var timerBox = ctx.el('div', { class: 'ck-timer-box', 'data-ck-timer': '' }, [
+      ctx.el('div', { class: 'ck-timer-top' }, [timerLbl, clockEl]),
+      ctx.el('div', { class: 'ck-timer-bar', 'aria-hidden': 'true' }, [timerFill]),
+      timerStatus,
+      ctx.el('div', { class: 'sel-actions' }, [timerToggleBtn, timerResetBtn]),
+    ]);
+    wrap.appendChild(timerBox);
+
+    var listEl = ctx.el('ul', { class: 'ft-steps', 'data-ck-steps': '' });
+    wrap.appendChild(listEl);
+
+    var uid = String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
+    var addInput = ctx.el('input', {
+      id: 'ck-add-' + uid,
+      type: 'text',
+      maxlength: '90',
+      autocomplete: 'off',
+      placeholder: 'Optional personal chunk (stays on this screen)',
+      'data-ck-add-input': '',
+      on: { keydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); addBtn.click(); } } },
+    });
+    var addMinInput = ctx.el('input', {
+      id: 'ck-add-min-' + uid,
+      type: 'number',
+      min: '1',
+      max: '60',
+      step: '1',
+      class: 'ck-min-inp',
+      placeholder: 'min',
+      'aria-label': 'Optional minutes for personal chunk',
+      'data-ck-add-min': '',
+    });
+    var addBtn = ctx.el('button', {
+      type: 'button',
+      'data-ck-add-btn': '',
+      on: {
+        click: function () {
+          if (locked || steps.length >= 12) return;
+          var txt = String(addInput.value || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+          if (!txt) return;
+          var mins = Math.max(0, Math.min(60, Math.round(Number(addMinInput.value) || 0)));
+          steps.push({ id: 'kc' + (steps.length + 1), text: txt, minutes: mins, done: false, custom: true });
+          addInput.value = '';
+          addMinInput.value = '';
+          paint(true, steps.length - 1, 'Added personal chunk.');
+        },
+      },
+      text: 'Add chunk',
+    });
+    wrap.appendChild(ctx.el('div', { class: 'ft-add-row' }, [
+      ctx.el('label', { class: 'sr', for: 'ck-add-' + uid, text: 'Add a personal chunk step' }),
+      addInput,
+      addMinInput,
+      addBtn,
+    ]));
+
+    var doneBtn = ctx.el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-sel-done': '',
+      on: {
+        click: function () {
+          if (locked || ctx.isDone()) return;
+          stopStepTimer();
+          var doneCount = steps.filter(function (s) { return s.done; }).length;
+          ctx.support('efTaskChunks');
+          // Never export student-typed custom step text — only non-sensitive counts.
+          if (typeof ctx.checkNote === 'function') {
+            ctx.checkNote('summary', { t: doneCount + ' of ' + steps.length + ' chunks checked; tool: task_chunks' });
+          }
+          ctx.practice('traced', 'Great pacing. ' + doneCount + ' of ' + steps.length + ' task chunks completed.');
+        },
+      },
+      text: 'Finish task plan',
+    });
+    var resetBtn = ctx.el('button', {
+      type: 'button',
+      'data-ck-reset': '',
+      on: {
+        click: function () {
+          if (locked) return;
+          steps.forEach(function (s) { s.done = false; });
+          milestoneMsg = '';
+          syncTimerToStep(0, false);
+          paint(true, 0, 'All chunks unchecked.');
+        },
+      },
+      text: 'Uncheck all',
+    });
+    wrap.appendChild(ctx.el('div', { class: 'sel-actions' }, [doneBtn, resetBtn]));
+    ctx.root.appendChild(wrap);
+
+    var toggleStep = function (idx) {
+      if (locked || !steps[idx]) return;
+      steps[idx].done = !steps[idx].done;
+      var doneCount = steps.filter(function (s) { return s.done; }).length;
+      if (steps[idx].done) {
+        if (doneCount === steps.length) {
+          stopStepTimer();
+          milestoneMsg = 'All ' + steps.length + ' chunks complete! Calm, steady focus paid off.';
+        } else if (doneCount === Math.ceil(steps.length / 2)) {
+          milestoneMsg = 'Halfway milestone: ' + doneCount + ' of ' + steps.length + ' chunks complete. Keep your steady pace.';
+        } else {
+          milestoneMsg = 'Step ' + (idx + 1) + ' complete (' + doneCount + ' of ' + steps.length + ' done). One steady chunk at a time.';
+        }
+        var ni = nextOpenIndex();
+        if (ni >= 0 && !timerRunning) syncTimerToStep(ni, false);
+      } else {
+        milestoneMsg = '';
+      }
+      paint(true, focusOnly ? null : idx);
+    };
+
+    var paintTimer = function (say) {
+      var st = steps[timerStepIdx] || steps[0];
+      var estMins = st && st.minutes > 0 ? st.minutes : 3;
+      timerLbl.textContent = st
+        ? ('Step ' + (timerStepIdx + 1) + ' timer (' + estMins + ' min): ' + st.text)
+        : 'Step timer';
+      clockEl.textContent = fmtClock(timerLeftSec);
+      var pct = timerTotalSec > 0 ? Math.round(((timerTotalSec - timerLeftSec) / timerTotalSec) * 100) : 0;
+      timerFill.style.width = pct + '%';
+      timerToggleBtn.textContent = timerRunning ? 'Pause timer' : (timerLeftSec < timerTotalSec && timerLeftSec > 0 ? 'Resume timer' : 'Start step timer');
+      timerToggleBtn.disabled = locked;
+      timerResetBtn.disabled = locked || (!timerRunning && timerLeftSec === timerTotalSec);
+      var stLine = timerNote || (timerRunning ? ('Running Step ' + (timerStepIdx + 1) + ' timer: ' + fmtClock(timerLeftSec) + ' remaining.') : ('Ready: ' + fmtClock(timerLeftSec) + ' for Step ' + (timerStepIdx + 1) + '.'));
+      timerStatus.textContent = stLine;
+      if (say) ctx.announce(stLine);
+    };
+
+    var paint = function (say, focusIdx, extraNote) {
+      var doneCount = steps.filter(function (s) { return s.done; }).length;
+      var total = steps.length;
+      var allDone = total > 0 && doneCount === total;
+      var ni = nextOpenIndex();
+
+      focusBtn.setAttribute('aria-pressed', focusOnly ? 'true' : 'false');
+      focusBtn.textContent = focusOnly ? 'Current Step Only: On' : 'Current Step Only: Off';
+      focusBtn.disabled = locked;
+
+      var pct = total ? Math.round((doneCount / total) * 100) : 0;
+      barFill.style.width = pct + '%';
+      var progressLine = allDone
+        ? ('All ' + total + ' of ' + total + ' steps complete.')
+        : ('Step ' + (ni + 1) + ' of ' + total + ' \u2014 ' + doneCount + ' of ' + total + ' done.');
+      progressReadout.textContent = progressLine;
+
+      milestoneEl.hidden = !milestoneMsg;
+      milestoneEl.textContent = milestoneMsg;
+      milestoneEl.className = 'ck-milestone' + (allDone ? ' is-complete' : '');
+      if (allDone) milestoneEl.setAttribute('data-ck-all-done', '1');
+      else milestoneEl.removeAttribute('data-ck-all-done');
+
+      spotlightBox.textContent = '';
+      if (focusOnly) {
+        spotlightBox.hidden = false;
+        listEl.hidden = true;
+        if (ni >= 0 && steps[ni]) {
+          var cur = steps[ni];
+          spotlightBox.appendChild(ctx.el('p', { class: 'ck-spotlight-kicker', text: 'Current Focus \u2014 Step ' + (ni + 1) + ' of ' + total }));
+          var spotBtn = ctx.el('button', {
+            type: 'button',
+            class: 'ft-step-btn',
+            'data-ck-spotlight-step': cur.id,
+            'aria-pressed': 'false',
+            disabled: locked,
+            on: { click: function () { toggleStep(ni); } },
+          }, [
+            ctx.el('span', { class: 'ft-check', 'aria-hidden': 'true', text: '' }),
+            ctx.el('span', { class: 'ft-step-txt', text: (ni + 1) + '. ' + cur.text }),
+            cur.minutes > 0 ? ctx.el('span', { class: 'ck-min-badge', text: cur.minutes + ' min' }) : ctx.el('span', { class: 'sr', text: '' }),
+          ]);
+          spotlightBox.appendChild(spotBtn);
+          var remainingAfter = total - doneCount - 1;
+          spotlightBox.appendChild(ctx.el('p', {
+            class: 'ck-spotlight-note',
+            text: remainingAfter > 0
+              ? (remainingAfter + ' later ' + (remainingAfter === 1 ? 'step is' : 'steps are') + ' tucked away while you focus on this one.')
+              : 'This is the final step of your plan.',
+          }));
+        } else {
+          spotlightBox.appendChild(ctx.el('p', { class: 'ck-spotlight-kicker', text: 'All Steps Complete' }));
+          spotlightBox.appendChild(ctx.el('p', { class: 'sel-sub', text: 'Every chunk is checked off. Press Finish task plan when ready.' }));
+        }
+      } else {
+        spotlightBox.hidden = true;
+        listEl.hidden = false;
+      }
+
+      while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+      var btns = [];
+      steps.forEach(function (st, idx) {
+        var bChildren = [
+          ctx.el('span', { class: 'ft-check', 'aria-hidden': 'true', text: st.done ? '\u2713' : '' }),
+          ctx.el('span', { class: 'ft-step-txt', text: (idx + 1) + '. ' + st.text }),
+        ];
+        if (st.minutes > 0) {
+          bChildren.push(ctx.el('span', { class: 'ck-min-badge', 'data-ck-min': String(st.minutes), text: st.minutes + ' min' }));
+        }
+        var btn = ctx.el('button', {
+          type: 'button',
+          class: 'ft-step-btn',
+          'data-ck-step': st.id,
+          'aria-pressed': st.done ? 'true' : 'false',
+          disabled: locked,
+          on: { click: function () { toggleStep(idx); } },
+        }, bChildren);
+        btns.push(btn);
+        listEl.appendChild(ctx.el('li', {}, [btn]));
+      });
+
+      if (typeof focusIdx === 'number' && btns[focusIdx] && !locked && !focusOnly) {
+        try { btns[focusIdx].focus(); } catch (_) {}
+      }
+      addInput.disabled = locked || steps.length >= 12;
+      addMinInput.disabled = locked || steps.length >= 12;
+      addBtn.disabled = locked || steps.length >= 12;
+      resetBtn.disabled = locked || doneCount === 0;
+      doneBtn.disabled = locked;
+      paintTimer(false);
+      if (say) ctx.announce(extraNote || milestoneMsg || progressLine);
+    };
+
+    paint(false);
+
+    return {
+      stop: stopStepTimer,
+      reveal: function () { stopStepTimer(); locked = true; paint(false); },
     };
   }
 
@@ -327,6 +802,7 @@
     var running = false;
     var completedBlocks = 0;
     var intervalId = null;
+    var headsUp = '';
     var locked = false;
 
     var fmtClock = function (sec) {
@@ -376,6 +852,41 @@
       presetRow.appendChild(pb);
     });
 
+    var adjustMinutes = function (deltaMin) {
+      if (locked) return;
+      if (!running && leftSec === totalSec) {
+        if (phase === 'focus') {
+          focusMin = Math.max(1, Math.min(30, focusMin + deltaMin));
+          totalSec = focusMin * 60;
+        } else {
+          breakMin = Math.max(1, Math.min(15, breakMin + deltaMin));
+          totalSec = breakMin * 60;
+        }
+        leftSec = totalSec;
+        headsUp = '';
+        paint(true, (phase === 'focus' ? 'Focus' : 'Break') + ' timer adjusted to ' + fmtClock(leftSec) + '.');
+        return;
+      }
+      var nextLeft = Math.max(10, Math.min(30 * 60, leftSec + deltaMin * 60));
+      leftSec = nextLeft;
+      if (leftSec > totalSec) totalSec = leftSec;
+      headsUp = leftSec <= 30 ? '30' : leftSec <= 60 ? '60' : '';
+      paint(true, 'Time remaining adjusted to ' + fmtClock(leftSec) + '.');
+    };
+    var minusMinBtn = ctx.el('button', {
+      type: 'button',
+      'data-tm-adj': '-1',
+      on: { click: function () { adjustMinutes(-1); } },
+      text: '\u22121 min',
+    });
+    var plusMinBtn = ctx.el('button', {
+      type: 'button',
+      'data-tm-adj': '1',
+      on: { click: function () { adjustMinutes(1); } },
+      text: '+1 min',
+    });
+    var adjRow = ctx.el('div', { class: 'tm-adj-row', role: 'group', 'aria-label': 'Adjust timer by 1 minute' }, [minusMinBtn, plusMinBtn]);
+
     var startPauseBtn = ctx.el('button', {
       type: 'button',
       class: 'primary',
@@ -387,7 +898,7 @@
           paint(true, 'Timer paused at ' + fmtClock(leftSec) + '.');
           return;
         }
-        if (leftSec <= 0) { leftSec = totalSec; }
+        if (leftSec <= 0) { leftSec = totalSec; headsUp = ''; }
         running = true;
         ctx.support('focusTimer');
         if (win && win.setInterval) {
@@ -396,10 +907,21 @@
             leftSec = Math.max(0, leftSec - 1);
             if (leftSec === 0) {
               stopClock();
+              headsUp = '';
               completedBlocks++;
               paint(true, phase === 'focus'
                 ? 'Focus block finished. You can take a ' + breakMin + '-minute break now.'
                 : 'Break finished. Ready when you are.');
+              return;
+            }
+            if (leftSec === 60 && totalSec > 60) {
+              headsUp = '60';
+              paint(true, 'Heads-up: 1 minute left in this ' + (phase === 'focus' ? 'focus block.' : 'calm break.'));
+              return;
+            }
+            if (leftSec === 30 && totalSec > 30) {
+              headsUp = '30';
+              paint(true, 'Heads-up: 30 seconds left. Get ready to wrap up.');
               return;
             }
             paint(false);
@@ -416,6 +938,7 @@
       on: { click: function () {
         if (locked) return;
         stopClock();
+        headsUp = '';
         phase = phase === 'focus' ? 'break' : 'focus';
         totalSec = (phase === 'focus' ? focusMin : breakMin) * 60;
         leftSec = totalSec;
@@ -432,6 +955,7 @@
         var doc = ctx.root.ownerDocument;
         var hadFocus = doc && doc.activeElement === resetBtn;
         stopClock();
+        headsUp = '';
         leftSec = totalSec;
         paint(true, 'Timer reset to ' + fmtClock(leftSec) + '.');
         if (hadFocus && !locked) { try { startPauseBtn.focus(); } catch (_) {} }
@@ -454,7 +978,8 @@
       text: 'Finish focus block',
     });
 
-    wrap.appendChild(ctx.el('div', { class: 'tm-stage' }, [phaseEl, clockEl, barWrap, presetRow]));
+    var stageEl = ctx.el('div', { class: 'tm-stage', 'data-tm-stage': '' }, [phaseEl, clockEl, barWrap, presetRow, adjRow]);
+    wrap.appendChild(stageEl);
     wrap.appendChild(readout);
     wrap.appendChild(ctx.el('div', { class: 'sel-actions' }, [startPauseBtn, switchBtn, resetBtn, doneBtn]));
     ctx.root.appendChild(wrap);
@@ -464,10 +989,14 @@
       clockEl.textContent = fmtClock(leftSec);
       var elapsedPct = totalSec > 0 ? Math.round(((totalSec - leftSec) / totalSec) * 100) : 0;
       fillEl.style.width = elapsedPct + '%';
+      if (headsUp) stageEl.setAttribute('data-tm-heads-up', headsUp);
+      else stageEl.removeAttribute('data-tm-heads-up');
       presetBtns.forEach(function (p) {
         p.btn.setAttribute('aria-pressed', String(phase === 'focus' && p.mins === focusMin));
         p.btn.disabled = locked || running;
       });
+      minusMinBtn.disabled = locked || (!running && leftSec === totalSec ? (phase === 'focus' ? focusMin <= 1 : breakMin <= 1) : leftSec <= 10);
+      plusMinBtn.disabled = locked || (!running && leftSec === totalSec ? (phase === 'focus' ? focusMin >= 30 : breakMin >= 15) : leftSec >= 30 * 60);
       startPauseBtn.textContent = running ? 'Pause timer' : (leftSec < totalSec && leftSec > 0 ? 'Resume timer' : 'Start timer');
       startPauseBtn.disabled = locked;
       switchBtn.textContent = phase === 'focus' ? ('Switch to ' + breakMin + '-min break') : ('Switch to ' + focusMin + '-min focus');
@@ -493,7 +1022,8 @@
     var win = ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
     var locked = false;
     var chosenState = ''; // Private in-memory ONLY unless student opts in
-    var activeCard = 'breath';
+    var hasCustomBodyCues = Array.isArray(item.bodyCues) && item.bodyCues.length > 0;
+    var activeCard = hasCustomBodyCues ? 'body_check' : 'breath';
     var usedStrategies = Object.create(null);
 
     var STATES = [
@@ -537,6 +1067,7 @@
       { id: 'ground', label: '5-4-3-2-1 grounding' },
       { id: 'stretch', label: 'Quiet stretch' },
       { id: 'break_card', label: 'Ask for a break card' },
+      { id: 'body_check', label: 'Body check' },
     ];
     var tabBtns = [];
     var tabRow = ctx.el('div', { class: 'cm-tabs', role: 'group', 'aria-label': 'Self-regulation strategy cards' });
@@ -558,43 +1089,65 @@
     });
     wrap.appendChild(tabRow);
 
-    // Card 1: Paced breathing
+    // Card 1: Paced breathing (per-phase exact timing: 4s / 2s / 4s / 2s + polite SR announcements)
     var BREATH_STEPS = [
-      { cue: 'Breathe in slowly (4)', pct: 100 },
-      { cue: 'Hold gently (2)', pct: 100 },
-      { cue: 'Breathe out slowly (4)', pct: 25 },
-      { cue: 'Rest quietly (2)', pct: 25 },
+      { cue: 'Breathe in slowly (4s)', sec: 4, pct: 100 },
+      { cue: 'Hold gently (2s)', sec: 2, pct: 100 },
+      { cue: 'Breathe out slowly (4s)', sec: 4, pct: 25 },
+      { cue: 'Rest quietly (2s)', sec: 2, pct: 25 },
     ];
-    var breathIdx = 0, breathRounds = 0, breathTimer = null, breathAutoBtn = null;
+    var breathIdx = 0, breathRounds = 0, breathTimer = null, breathAuto = false, breathAutoBtn = null;
     var stopBreath = function () {
-      if (breathTimer != null && win && win.clearInterval) win.clearInterval(breathTimer);
+      breathAuto = false;
+      if (breathTimer != null && win && win.clearTimeout) win.clearTimeout(breathTimer);
       breathTimer = null;
-      if (breathAutoBtn) breathAutoBtn.textContent = 'Auto pace';
+      if (breathAutoBtn) {
+        breathAutoBtn.textContent = 'Auto pace';
+        breathAutoBtn.setAttribute('aria-pressed', 'false');
+      }
     };
     var breathCue = ctx.el('p', { class: 'cm-breath-cue', 'data-cm-breath-cue': '', text: BREATH_STEPS[0].cue });
     var breathFill = ctx.el('span', { class: 'cm-breath-fill' });
     breathFill.style.width = '25%';
     var breathCountEl = ctx.el('p', { class: 'sel-sub', 'data-cm-breath-rounds': '', text: 'Completed rounds: 0' });
-    var stepBreath = function (say) {
-      usedStrategies.breathing = true;
-      ctx.support('calmBreath');
-      breathIdx = (breathIdx + 1) % BREATH_STEPS.length;
-      if (breathIdx === 0) breathRounds++;
+    var paintBreathStep = function (say) {
       breathCue.textContent = BREATH_STEPS[breathIdx].cue;
       breathFill.style.width = BREATH_STEPS[breathIdx].pct + '%';
       breathCountEl.textContent = 'Completed rounds: ' + breathRounds;
       if (say) ctx.announce(BREATH_STEPS[breathIdx].cue);
     };
-    var breathNextBtn = ctx.el('button', { type: 'button', class: 'primary', 'data-cm-breath-step': '', on: { click: function () { if (!locked) stepBreath(true); } }, text: 'Next breath step' });
+    var stepBreath = function (say) {
+      usedStrategies.breathing = true;
+      ctx.support('calmBreath');
+      breathIdx = (breathIdx + 1) % BREATH_STEPS.length;
+      if (breathIdx === 0) breathRounds++;
+      paintBreathStep(say);
+    };
+    var scheduleBreathPhase = function () {
+      if (!breathAuto || locked || !win || !win.setTimeout) return;
+      var waitMs = Math.max(1000, (BREATH_STEPS[breathIdx].sec || 2) * 1000);
+      breathTimer = win.setTimeout(function () {
+        breathTimer = null;
+        if (!breathAuto || locked) return;
+        stepBreath(true);
+        scheduleBreathPhase();
+      }, waitMs);
+    };
+    var breathNextBtn = ctx.el('button', { type: 'button', class: 'primary', 'data-cm-breath-step': '', on: { click: function () { if (!locked) { stopBreath(); stepBreath(true); } } }, text: 'Next breath step' });
     breathAutoBtn = ctx.el('button', {
       type: 'button',
       'data-cm-breath-auto': '',
+      'aria-pressed': 'false',
       on: { click: function () {
         if (locked) return;
-        if (breathTimer != null) { stopBreath(); return; }
-        stepBreath(true);
+        if (breathAuto) { stopBreath(); return; }
+        breathAuto = true;
         breathAutoBtn.textContent = 'Pause pace';
-        if (win && win.setInterval) breathTimer = win.setInterval(function () { stepBreath(false); }, 3000);
+        breathAutoBtn.setAttribute('aria-pressed', 'true');
+        usedStrategies.breathing = true;
+        ctx.support('calmBreath');
+        paintBreathStep(true);
+        scheduleBreathPhase();
       } },
       text: 'Auto pace',
     });
@@ -715,10 +1268,97 @@
       ctx.el('div', { class: 'sel-actions' }, [breakUsedBtn]),
     ]);
 
+    // Card 5: Interactive Body Check (interoception cue -> matching regulation strategy)
+    var inferBodyCard = function (cueTxt, choiceTxt) {
+      var s = String((cueTxt || '') + ' ' + (choiceTxt || '')).toLowerCase();
+      if (/breath|heart|calm/.test(s)) return 'breath';
+      if (/shoulder|stretch|hand|push|wall|wiggl/.test(s)) return 'stretch';
+      if (/eye|rest|break|walk|tired/.test(s)) return 'break_card';
+      return 'ground';
+    };
+    var DEFAULT_BODY_CUES = [
+      { cue: 'Fast heart', choice: 'Take 4 slow breaths', card: 'breath' },
+      { cue: 'Tight shoulders', choice: 'Roll and drop shoulders', card: 'stretch' },
+      { cue: 'Butterflies', choice: 'Drink water and try 5-4-3-2-1 grounding', card: 'ground' },
+      { cue: 'Tired eyes', choice: 'Rest eyes for 1 minute with a quiet break', card: 'break_card' },
+      { cue: 'Wiggly hands', choice: 'Quiet desk stretches or squeeze stress ball', card: 'stretch' },
+      { cue: 'Calm breath', choice: 'Steady and ready to keep learning', card: 'breath' },
+    ];
+    var BODY_CUES = hasCustomBodyCues
+      ? item.bodyCues.map(function (r) {
+        return {
+          cue: String((r && r.cue) || '').trim(),
+          choice: String((r && r.choice) || '').trim(),
+          card: (r && r.card) || inferBodyCard(r && r.cue, r && r.choice),
+        };
+      }).filter(function (r) { return !!r.cue; })
+      : DEFAULT_BODY_CUES;
+    var selectedBodyIdx = -1;
+    var bodyMatchText = ctx.el('p', { class: 'sel-prompt', 'data-cm-body-match-text': '' });
+    var bodyGoBtn = ctx.el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-cm-body-go': '',
+      on: { click: function () {
+        if (locked || selectedBodyIdx < 0 || !BODY_CUES[selectedBodyIdx]) return;
+        var targetCard = BODY_CUES[selectedBodyIdx].card || 'breath';
+        activeCard = targetCard;
+        paintCards();
+        ctx.announce('Opened matching strategy: ' + targetCard.replace('_', ' ') + '.');
+      } },
+      text: 'Open matching tool',
+    });
+    var bodyMatchBox = ctx.el('div', { class: 'cm-body-match', 'data-cm-body-match': '', hidden: true }, [bodyMatchText, bodyGoBtn]);
+    var bodyGrid = ctx.el('div', { class: 'cm-body-grid', role: 'group', 'aria-label': 'Body cues' });
+    var bodyCueBtns = [];
+    var paintBodyCheck = function (say) {
+      bodyCueBtns.forEach(function (b, bi) {
+        b.setAttribute('aria-pressed', bi === selectedBodyIdx ? 'true' : 'false');
+        b.disabled = locked;
+      });
+      bodyGoBtn.disabled = locked;
+      if (selectedBodyIdx >= 0 && BODY_CUES[selectedBodyIdx]) {
+        var row = BODY_CUES[selectedBodyIdx];
+        var cardObj = CARDS.find(function (c) { return c.id === row.card; });
+        bodyMatchBox.hidden = false;
+        bodyMatchText.textContent = row.cue + ' \u2192 Try: ' + (row.choice || 'Take a calm pause');
+        bodyGoBtn.textContent = cardObj ? ('Try ' + cardObj.label) : 'Open matching tool';
+        if (say) ctx.announce(bodyMatchText.textContent);
+      } else {
+        bodyMatchBox.hidden = true;
+      }
+    };
+    BODY_CUES.forEach(function (row, bi) {
+      var bb = ctx.el('button', {
+        type: 'button',
+        class: 'cm-body-btn',
+        'data-cm-body-cue': String(bi),
+        'aria-pressed': 'false',
+        on: { click: function () {
+          if (locked) return;
+          selectedBodyIdx = selectedBodyIdx === bi ? -1 : bi;
+          if (selectedBodyIdx >= 0) {
+            usedStrategies.body_check = true;
+            ctx.support('calmBodyCheck');
+          }
+          paintBodyCheck(true);
+        } },
+        text: row.cue,
+      });
+      bodyCueBtns.push(bb);
+      bodyGrid.appendChild(bb);
+    });
+    var bodyPanel = ctx.el('div', { class: 'cm-panel', 'data-cm-panel': 'body_check', hidden: activeCard !== 'body_check' }, [
+      ctx.el('p', { class: 'sel-sub', text: 'Tap a body cue you notice right now to see a matching regulation strategy (stays private on this screen).' }),
+      bodyGrid,
+      bodyMatchBox,
+    ]);
+
     wrap.appendChild(breathPanel);
     wrap.appendChild(groundPanel);
     wrap.appendChild(stretchPanel);
     wrap.appendChild(breakPanel);
+    wrap.appendChild(bodyPanel);
 
     // Explicit opt-in consent box (default OFF)
     var consentId = 'cm-share-' + String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
@@ -782,6 +1422,7 @@
       groundPanel.hidden = activeCard !== 'ground';
       stretchPanel.hidden = activeCard !== 'stretch';
       breakPanel.hidden = activeCard !== 'break_card';
+      bodyPanel.hidden = activeCard !== 'body_check';
       breathNextBtn.disabled = locked;
       breathAutoBtn.disabled = locked;
       breakUsedBtn.disabled = locked;
@@ -789,6 +1430,7 @@
       doneBtn.disabled = locked;
       paintGround();
       paintStretch();
+      paintBodyCheck(false);
     };
     paintState(false);
     paintCards();
@@ -950,213 +1592,69 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Self-contained Read Aloud wrapper (ZERO outer closures for serialization!)
+  // Shared Read Aloud wrapper (delegates to ctx.readAloud; zero outer closures)
   // ---------------------------------------------------------------------------
   function selReadAloudWrapper(origRender, activityId) {
     return function (item, ctx) {
       var handle = origRender(item, ctx) || {};
-      var root = ctx && ctx.root;
-      if (!root) return handle;
-      var doc = root.ownerDocument;
-      var view = doc && doc.defaultView;
-      var synth = view && view.speechSynthesis && typeof view.speechSynthesis.speak === 'function' ? view.speechSynthesis : null;
-      var speaking = false;
-      var gen = 0;
-      var obs = null;
-      var readBtn = null;
-
-      var disconnectObs = function () {
-        if (obs) { try { obs.disconnect(); } catch (_) {} obs = null; }
-      };
-
-      var setBtnState = function (active) {
-        speaking = !!active;
-        if (readBtn) {
-          readBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
-          readBtn.textContent = speaking ? 'Stop reading' : 'Read aloud';
-        }
-        if (!speaking) disconnectObs();
-      };
-
-      var stopSpeech = function () {
-        gen++;
-        var was = speaking;
-        setBtnState(false);
-        if (synth && (was || synth.speaking || synth.pending)) {
-          try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (_) {}
-        }
-      };
-
-      var readRate = function () {
-        var attr = doc && doc.documentElement ? String(doc.documentElement.getAttribute('data-audio-speed') || '').trim().toLowerCase() : '';
-        if (attr === 'slow') return 0.75;
-        var n = Number(attr);
-        if (attr && isFinite(n) && n >= 0.5 && n <= 2) return n;
-        if (typeof ctx.speedRate === 'function') {
-          var sr = Number(ctx.speedRate());
-          if (isFinite(sr) && sr > 0 && sr !== 1) return sr;
-        }
-        if (typeof ctx.slow === 'function' && ctx.slow()) return 0.75;
-        return 1.0;
-      };
-
-      var getVisiblePromptText = function () {
-        var parts = [];
-        var add = function (s) {
-          var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-          if (t && parts.indexOf(t) < 0) parts.push(t);
-        };
-        var promptEl = root.querySelector('.sel-prompt');
-        add((promptEl && promptEl.textContent) || (item && item.prompt) || '');
-        if (activityId === 'sel_first_then') {
-          add('First: ' + ((item && item.firstLabel) || 'Finish my task steps'));
-          add('Then: ' + ((item && item.thenLabel) || 'Take a short break or choice time'));
-        } else if (activityId === 'sel_focus_timer') {
-          var phaseEl = root.querySelector('[data-tm-phase]');
-          if (phaseEl && phaseEl.textContent) add(phaseEl.textContent);
-        } else if (activityId === 'sel_calm_toolkit') {
-          var panels = root.querySelectorAll('[data-cm-panel]');
-          for (var i = 0; i < panels.length; i++) {
-            var p = panels[i];
-            if (p.hidden) continue;
-            var pid = p.getAttribute('data-cm-panel');
-            if (pid === 'breath') {
-              var cue = p.querySelector('[data-cm-breath-cue]');
-              if (cue) add(cue.textContent);
-            } else if (pid === 'ground') {
-              add('5-4-3-2-1 grounding');
-              var gs = p.querySelector('.sel-sub');
-              if (gs) add(gs.textContent);
-            } else if (pid === 'stretch') {
-              add('Quiet stretch');
-              var ss = p.querySelector('.sel-sub');
-              if (ss) add(ss.textContent);
-            } else if (pid === 'break_card') {
-              var bt = p.querySelector('.cm-break-title');
-              var bs = p.querySelector('.sel-sub');
-              if (bt) add(bt.textContent);
-              if (bs) add(bs.textContent);
+      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
+      var root = ctx.root;
+      return ctx.readAloud({
+        handle: handle,
+        rowClass: 'sel-read-row',
+        wrapSelector: '.sel-wrap',
+        anchorSelectors: ['.sel-prompt'],
+        getText: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          var promptEl = root && root.querySelector('.sel-prompt');
+          add((promptEl && promptEl.textContent) || (item && item.prompt) || '');
+          if (activityId === 'sel_first_then') {
+            add('First: ' + ((item && item.firstLabel) || 'Finish my task steps'));
+            add('Then: ' + ((item && item.thenLabel) || 'Take a short break or choice time'));
+          } else if (activityId === 'sel_task_chunks') {
+            var ckTitle = root && root.querySelector('[data-ck-title]');
+            if (ckTitle && ckTitle.textContent) add(ckTitle.textContent);
+            var ckProg = root && root.querySelector('[data-ck-progress]');
+            if (ckProg && ckProg.textContent) add(ckProg.textContent);
+            var spot = root && root.querySelector('[data-ck-spotlight-step]');
+            if (spot && !spot.closest('[hidden]')) add(spot.textContent);
+          } else if (activityId === 'sel_focus_timer') {
+            var phaseEl = root && root.querySelector('[data-tm-phase]');
+            if (phaseEl && phaseEl.textContent) add(phaseEl.textContent);
+          } else if (activityId === 'sel_calm_toolkit') {
+            var panels = root ? root.querySelectorAll('[data-cm-panel]') : [];
+            for (var i = 0; i < panels.length; i++) {
+              var p = panels[i];
+              if (p.hidden) continue;
+              var pid = p.getAttribute('data-cm-panel');
+              if (pid === 'breath') {
+                var cue = p.querySelector('[data-cm-breath-cue]');
+                if (cue) add(cue.textContent);
+              } else if (pid === 'ground') {
+                add('5-4-3-2-1 grounding');
+                var gs = p.querySelector('.sel-sub');
+                if (gs) add(gs.textContent);
+              } else if (pid === 'stretch') {
+                add('Quiet stretch');
+                var ss = p.querySelector('.sel-sub');
+                if (ss) add(ss.textContent);
+              } else if (pid === 'break_card') {
+                var bt = p.querySelector('.cm-break-title');
+                var bs = p.querySelector('.sel-sub');
+                if (bt) add(bt.textContent);
+                if (bs) add(bs.textContent);
+              }
             }
+          } else if (activityId === 'sel_udl_reflect') {
+            add((item && item.goalQuestion) || 'What goal did I work on?');
+            add((item && item.supportsQuestion) || 'Which learning support helped me most today?');
+            add((item && item.nextQuestion) || 'My next step');
           }
-        } else if (activityId === 'sel_udl_reflect') {
-          add((item && item.goalQuestion) || 'What goal did I work on?');
-          add((item && item.supportsQuestion) || 'Which learning support helped me most today?');
-          add((item && item.nextQuestion) || 'My next step');
-        }
-        return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
-      };
-
-      var cleanup = function () {
-        disconnectObs();
-        if (doc) {
-          doc.removeEventListener('keydown', onKeyDown);
-          doc.removeEventListener('click', onDocClick, true);
-        }
-        if (view) {
-          view.removeEventListener('pagehide', onUnload);
-          view.removeEventListener('beforeunload', onUnload);
-        }
-      };
-
-      var onKeyDown = function (ev) {
-        if (!root.isConnected) { cleanup(); return; }
-        var k = ev && ev.key;
-        if ((k === 'Escape' || k === 'Esc') && speaking) stopSpeech();
-      };
-
-      var onDocClick = function (ev) {
-        if (!root.isConnected) { cleanup(); return; }
-        if (!speaking || !ev || !ev.target) return;
-        var t = ev.target.closest ? ev.target.closest('button') : null;
-        if (!t || t === readBtn) return;
-        if (t.hasAttribute('data-stop-audio') || /stop audio/i.test(String(t.textContent || ''))) {
-          stopSpeech();
-        }
-      };
-
-      var onUnload = function () {
-        stopSpeech();
-        cleanup();
-      };
-
-      if (synth && doc) {
-        doc.addEventListener('keydown', onKeyDown);
-        doc.addEventListener('click', onDocClick, true);
-      }
-      if (synth && view) {
-        view.addEventListener('pagehide', onUnload);
-        view.addEventListener('beforeunload', onUnload);
-      }
-
-      var speakNow = function () {
-        if (!synth) return;
-        if (speaking) { stopSpeech(); return; }
-        var text = getVisiblePromptText();
-        if (!text) return;
-        if (typeof ctx.support === 'function') ctx.support('readAloud');
-        gen++;
-        var mine = gen;
-        try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (_) {}
-        var Utter = typeof view.SpeechSynthesisUtterance === 'function' ? view.SpeechSynthesisUtterance : null;
-        var u = Utter ? new Utter(text) : { text: text, rate: 1.0, lang: 'en-US' };
-        u.rate = readRate();
-        var lang = (doc && doc.documentElement && doc.documentElement.lang) || 'en-US';
-        u.lang = lang;
-        try {
-          if (typeof synth.getVoices === 'function') {
-            var voices = synth.getVoices() || [];
-            var want = String(lang).toLowerCase().split('-')[0];
-            var local = voices.filter(function (v) {
-              return v && v.localService === true && String(v.lang || '').toLowerCase().replace('_', '-').indexOf(want) === 0;
-            })[0];
-            if (local) { u.voice = local; u.lang = local.lang || lang; }
-          }
-        } catch (_) {}
-        u.onend = function () { if (mine === gen) setBtnState(false); };
-        u.onerror = function () { if (mine === gen) setBtnState(false); };
-        setBtnState(true);
-        if (view && typeof view.MutationObserver === 'function' && doc && doc.body) {
-          disconnectObs();
-          obs = new view.MutationObserver(function () {
-            if (!root.isConnected) { stopSpeech(); cleanup(); }
-          });
-          try { obs.observe(doc.getElementById('app') || doc.body, { childList: true, subtree: true }); } catch (_) {}
-        }
-        try {
-          synth.speak(u);
-        } catch (_) {
-          if (mine === gen) setBtnState(false);
-        }
-      };
-
-      readBtn = ctx.el('button', {
-        type: 'button',
-        'data-read-aloud-btn': '',
-        'aria-pressed': 'false',
-        hidden: !synth,
-        on: { click: speakNow },
-        text: 'Read aloud',
-      });
-
-      var row = ctx.el('div', { class: 'sel-read-row' }, [readBtn]);
-      var wrap = root.querySelector('.sel-wrap') || root;
-      var anchor = wrap.querySelector('.sel-prompt');
-      if (anchor && anchor.parentNode === wrap) {
-        wrap.insertBefore(row, anchor.nextSibling);
-      } else {
-        wrap.insertBefore(row, wrap.firstChild);
-      }
-
-      var origReveal = handle && typeof handle.reveal === 'function' ? handle.reveal : null;
-      var origStop = handle && typeof handle.stop === 'function' ? handle.stop : null;
-      return Object.assign({}, handle, {
-        stop: function () {
-          stopSpeech();
-          if (origStop) return origStop.apply(handle, arguments);
-        },
-        reveal: function () {
-          stopSpeech();
-          if (origReveal) return origReveal.apply(handle, arguments);
+          return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
         },
       });
     };
@@ -1177,6 +1675,12 @@
       title: 'First-Then & Task Checklist',
       labels: { sel_first_then_title: 'First-Then & Task Checklist' },
       render: wrapSelRender(renderFirstThen, 'sel_first_then'),
+    },
+    sel_task_chunks: {
+      id: 'sel_task_chunks',
+      title: 'Step-by-Step Task Breakdown (Chunk It)',
+      labels: { sel_task_chunks_title: 'Step-by-Step Task Breakdown' },
+      render: wrapSelRender(renderTaskChunks, 'sel_task_chunks'),
     },
     sel_focus_timer: {
       id: 'sel_focus_timer',
@@ -1226,6 +1730,29 @@
           'Start with the first question or section',
           'Use a reading tool or example if I get stuck',
           'Review my work and save or turn it in',
+        ],
+        questions: clone(PRIVACY_QUESTIONS),
+      }],
+    },
+    {
+      id: 'sel_task_chunks_routine',
+      activity: 'sel_task_chunks',
+      gradeBand: 'Grades 2-12',
+      name: 'Step-by-Step Task Breakdown ("Chunk It")',
+      title: 'Chunk It Task Breakdown Checklist',
+      summary: 'Break an assignment into 5 manageable timed steps with a Current Step Only spotlight toggle and built-in step timer.',
+      items: [{
+        id: 'ck-1',
+        word: 'Chunk It Task Plan',
+        prompt: 'Break your assignment into small, doable chunks. Use Current Step Only mode if you want to focus on one step at a time.',
+        taskTitle: 'Independent Assignment Plan',
+        defaultFocusOnly: false,
+        steps: [
+          { text: 'Read the directions and gather materials', minutes: 2 },
+          { text: 'Underline or list the main goal of the task', minutes: 3 },
+          { text: 'Complete the first half of the work', minutes: 8 },
+          { text: 'Take a 1-minute quiet stretch and check pace', minutes: 1 },
+          { text: 'Finish the remaining section and review my work', minutes: 5 },
         ],
         questions: clone(PRIVACY_QUESTIONS),
       }],
@@ -1315,7 +1842,7 @@
   }
 
   function mixedDefaultBlocks() {
-    return ACTIVITIES.map(function (act) {
+    return CORE_MIXED_ACTIVITIES.map(function (act) {
       var st = defaultStarterFor(act);
       return { activity: act, items: [clone(st.items[0])] };
     });
@@ -1429,6 +1956,7 @@
 
     var buildOpts = {
       extraAdapters: ADAPTERS,
+      readAloud: true,
       extraCss: EXTRA_CSS,
       labels: Object.assign({
         intro: 'This offline toolkit is here to help you plan, pace, and reset. Nothing here is graded, and personal notes stay private on this screen unless you choose to share them.',
@@ -1441,7 +1969,7 @@
       stationBilingual: opts.stationBilingual || root.AlloPacketStationBilingual,
     };
 
-    var baseHtml = withSpeechManifest(loader.buildHtml(lesson, buildOpts));
+    var baseHtml = loader.buildHtml(lesson, buildOpts);
     var cleanLearner = codeName(opts.learner || '');
     var html = cleanLearner ? withCodeName(baseHtml, cleanLearner) : baseHtml;
     var activity = lesson.blocks.length > 1 ? 'mixed' : (lesson.blocks[0] ? lesson.blocks[0].activity : 'sel_first_then');

@@ -3282,10 +3282,63 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         plTimersRef.current.push(id);
         return id;
       }
+      function stopPlayLabSpeech() {
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (e) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      function speakPlayLabText(text) {
+        var clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            if (typeof addToast === 'function') addToast(__alloT('stem.playlab.audio_muted', 'Audio is muted in top bar'), 'info');
+            return;
+          }
+        } catch (e) {}
+        if (typeof ctx.handleSpeak === 'function') {
+          try { ctx.handleSpeak(clean); return; } catch (e) {}
+        }
+        try {
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            window.AlloSpeechPlayer.speak(clean);
+            return;
+          }
+        } catch (e) {}
+        try {
+          if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.cancel();
+            var utter = new SpeechSynthesisUtterance(clean);
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+      }
+      function copyPlayLabText(text) {
+        Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text))
+          .then(function () { if (typeof addToast === 'function') addToast(__alloT('stem.playlab.gameplan_copied', 'Gameplan notes copied to clipboard'), 'success'); })
+          .catch(function () { if (typeof addToast === 'function') addToast(__alloT('stem.playlab.copy_failed', 'Copy failed — try Download .txt'), 'warning'); });
+      }
+      function downloadPlayLabText(text, filename) {
+        try {
+          var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = filename || 'playlab-gameplan.txt';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+          if (typeof addToast === 'function') addToast(__alloT('stem.playlab.gameplan_downloaded', 'Downloaded ' + (filename || 'playlab-gameplan.txt')), 'success');
+        } catch (e) {
+          if (typeof addToast === 'function') addToast(__alloT('stem.playlab.download_failed', 'Could not download file'), 'warning');
+        }
+      }
       React.useEffect(function() {
         mountedRef.current = true;
         return function() {
           mountedRef.current = false;
+          stopPlayLabSpeech();
           plTimersRef.current.forEach(function(id) { clearTimeout(id); });
           plTimersRef.current = [];
         };
@@ -6571,6 +6624,36 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                     : r.type === 'cut' ? plFill(__alloT('stem.playlab.s_film_cut', 'Cut out ({def})'), { def: plSoccerRole(r.cut.role) })
                     : plFill(__alloT('stem.playlab.s_film_shot', 'Shot from {m} m'), { m: plNum(r.goalDist) });
                 };
+                var sPromptText = d.runActive ? __alloT('stem.playlab.s_watch', 'Watch the runner and the nearest defender when the ball arrives.')
+                  : soccerMove.read ? plFill(__alloT('stem.playlab.s_prompt_ready', 'You chose the pass to {who}. Will he be onside when the pass is played? Will he get there before a defender? Run the move to test it.'), { who: soccerMove.read.runnerId })
+                  : __alloT('stem.playlab.s_prompt_pick', 'Each white dashed arrow is a run. Pick the pass you think makes the best chance. Watch the red offside line: a runner past it when the ball is played is offside.');
+                var sSpeakText = concept.label + ' vs ' + soccerShape.label + '. ' + (so
+                  ? [plSoccerVerdict(so), plSoccerWhy(soccerMove.read), plSoccerBest(so)].filter(Boolean).join(' ')
+                  : sPromptText);
+                var buildSoccerGameplan = function() {
+                  var lines = [
+                    'Play Lab — Soccer Gameplan',
+                    'Formation: ' + formationDef.label + ' | Move: ' + concept.label + ' vs ' + soccerShape.label,
+                    'Status: ' + (d.runActive ? 'Live now' : (so ? 'Move over' : 'Ready to run')),
+                    ''
+                  ];
+                  if (so) {
+                    lines.push('Verdict: ' + plSoccerVerdict(so));
+                    lines.push('Why: ' + plSoccerWhy(soccerMove.read));
+                    if (so.type === 'shot') lines.push('xG: ' + so.xG.toFixed(2) + ' (about ' + Math.round(so.xG * 100) + ' goals per 100 shots)');
+                    if (plSoccerBest(so)) lines.push(plSoccerBest(so));
+                  } else {
+                    lines.push('Prompt: ' + sPromptText);
+                  }
+                  if (soccerRevealed) {
+                    lines.push('', 'FILM ROOM PASSES:');
+                    soccerMove.reads.forEach(function(r) {
+                      lines.push('- ' + r.runnerId + ' (' + plSoccerOptWord(concept.id, r.id) + '): ' + sRowWord(r) + (r.type === 'shot' ? (' | xG ' + r.xG.toFixed(2)) : ''));
+                    });
+                    if (sMatch) lines.push('', sMatch.label + ': ' + sMatch.reason);
+                  }
+                  return lines.join('\n');
+                };
                 return h('section', { className: 'playlab-gameplan-card', 'data-playlab-gameplan': 'true', 'aria-labelledby': 'pl-gameplan-heading' },
                   h('div', { className: 'playlab-gameplan-top' },
                     h('div', null,
@@ -6578,6 +6661,11 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                       h('h3', { id: 'pl-gameplan-heading', className: 'playlab-gameplan-title' }, concept.label + ' vs ' + soccerShape.label)),
                     h('div', { className: 'playlab-status-pill', role: 'status', 'aria-live': 'polite' },
                       d.runActive ? __alloT('stem.playlab.status_live', 'Live now') : (so ? __alloT('stem.playlab.s_status_over', 'Move over') : __alloT('stem.playlab.status_ready', 'Ready to run')))
+                  ),
+                  h('div', { className: 'playlab-choice-row', style: { marginBottom: 8 } },
+                    h('button', { type: 'button', className: 'playlab-goal-btn', 'data-pl-focusable': 'true', onClick: function() { speakPlayLabText(sSpeakText); } }, __alloT('stem.playlab.listen_film', '🔊 Listen')),
+                    h('button', { type: 'button', className: 'playlab-goal-btn', 'data-pl-focusable': 'true', onClick: function() { copyPlayLabText(buildSoccerGameplan()); } }, __alloT('stem.playlab.copy_gameplan', '📋 Copy gameplan')),
+                    h('button', { type: 'button', className: 'playlab-goal-btn', 'data-pl-focusable': 'true', onClick: function() { downloadPlayLabText(buildSoccerGameplan(), 'playlab-soccer-gameplan.txt'); } }, __alloT('stem.playlab.download_gameplan', '⬇ Download .txt'))
                   ),
                   plCelebNode,
                   so ? h('div', { className: 'playlab-verdict ' + (sGood ? 'is-good' : 'is-bad'), 'data-playlab-verdict': 'soccer', 'data-playlab-soccer-result': so.type },
@@ -6589,10 +6677,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                           : __alloT('stem.playlab.s_xg_weak', 'A weak chance.'))) : null,
                       h('p', null, plSoccerBest(so)),
                       so.counted === false ? h('p', { className: 'playlab-note' }, __alloT('stem.playlab.repeat_no_credit_soccer_v2', 'You already ran this exact pass, so it does not count again. Change the pass, the move, the formation or the defense.')) : null)
-                    : h('p', { className: 'playlab-gameplan-copy' },
-                        d.runActive ? __alloT('stem.playlab.s_watch', 'Watch the runner and the nearest defender when the ball arrives.')
-                          : soccerMove.read ? plFill(__alloT('stem.playlab.s_prompt_ready', 'You chose the pass to {who}. Will he be onside when the pass is played? Will he get there before a defender? Run the move to test it.'), { who: soccerMove.read.runnerId })
-                          : __alloT('stem.playlab.s_prompt_pick', 'Each white dashed arrow is a run. Pick the pass you think makes the best chance. Watch the red offside line: a runner past it when the ball is played is offside.')),
+                    : h('p', { className: 'playlab-gameplan-copy' }, sPromptText),
                   soccerRevealed
                     ? h('div', { className: 'playlab-film', 'data-playlab-film': 'true' },
                         h('table', { className: 'playlab-film-table' },
@@ -6661,13 +6746,56 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               var matchup = (revealed && !Object.keys(safeCustomPositions).length) ? getMatchup(play, coverage) : null;
               var suggestions = (o && !o.success && matchup && matchup.grade !== 'great') ? suggestPlaysForCoverage(coverage).filter(function(s) { return s.id !== play.id; }) : [];
               var epa = (o && revealed) ? computeEPA(ytgNow, d.down || 1, o) : null;
+              var fDefLabel = mysteryHidden ? __alloT('stem.playlab.mystery_title_def', 'Mystery defense') : coverage.label;
+              var fPromptText = d.runActive ? __alloT('stem.playlab.watch_the_gap', 'Watch the gap between the receiver and the nearest defender when the ball arrives.')
+                : sim.isRun ? __alloT('stem.playlab.prompt_run', 'Blockers take defenders out of the play. Any free defender who reaches the runner’s path first makes the tackle.')
+                : sim.read ? plFill(__alloT('stem.playlab.prompt_ready', 'You chose {who}. A catch needs a gap of {need} yards from the nearest defender when the ball arrives. Run the play to test it.'), { who: plWho(sim.read.id), need: plNum(PL_MODEL.OPEN_YD) })
+                : plFill(__alloT('stem.playlab.prompt_pick', 'Each receiver runs the yellow route. Defenders (red) try to get to the ball first. A catch needs a gap of {need} yards.'), { need: plNum(PL_MODEL.OPEN_YD) });
+              var fSpeakText = play.label + ' vs ' + fDefLabel + '. ' + (o
+                ? [plVerdictText(o), plWhyText(sim.read), plBestText(o)].filter(Boolean).join(' ')
+                : fPromptText);
+              var buildFootballGameplan = function() {
+                var lines = [
+                  'Play Lab — Football Gameplan',
+                  'Play: ' + play.label + ' vs ' + fDefLabel,
+                  'Situation: Down ' + (d.down || 1) + ' | ' + ytgNow + ' yd to goal',
+                  'Status: ' + (d.runActive ? 'Live now' : (o ? 'Play over' : 'Ready to run')),
+                  ''
+                ];
+                if (o) {
+                  lines.push('Verdict: ' + plVerdictText(o));
+                  lines.push('Why: ' + plWhyText(sim.read));
+                  if (plBestText(o)) lines.push(plBestText(o));
+                } else {
+                  lines.push('Prompt: ' + fPromptText);
+                }
+                if (revealed) {
+                  lines.push('', 'FILM ROOM READS:');
+                  sim.reads.forEach(function(r) {
+                    var res = r.run ? ((r.yards > 0 ? '+' : '') + r.yards + ' yd')
+                      : r.sacked ? 'Too slow: sack'
+                      : r.open ? ('Open (' + (r.yards > 0 ? '+' : '') + r.yards + ' yd)')
+                      : 'Covered';
+                    var gapStr = (r.run || r.sacked || !isFinite(r.gapYd)) ? 'n/a' : (plNum(r.gapYd) + ' yd gap');
+                    lines.push('- ' + plWho(r.id) + ': ' + plNum(r.routeYd) + ' yd route, ' + plNum(r.run ? r.routeT : r.release) + ' s, ' + gapStr + ' -> ' + res);
+                  });
+                  if (matchup) lines.push('', matchup.label + ': ' + matchup.reason);
+                  if (epa) lines.push('Expected points: ' + epa.preEP.toFixed(1) + ' before -> ' + epa.postEP.toFixed(1) + ' after (' + (epa.dEPA >= 0 ? '+' : '') + epa.dEPA.toFixed(1) + ')');
+                }
+                return lines.join('\n');
+              };
               return h('section', { className: 'playlab-gameplan-card', 'data-playlab-gameplan': 'true', 'aria-labelledby': 'pl-gameplan-heading' },
                 h('div', { className: 'playlab-gameplan-top' },
                   h('div', null,
                     h('div', { className: 'playlab-kicker' }, revealed ? __alloT('stem.playlab.film_room', 'Film room') : __alloT('stem.playlab.your_call', 'Your call')),
-                    h('h3', { id: 'pl-gameplan-heading', className: 'playlab-gameplan-title' }, play.label + ' vs ' + (mysteryHidden ? __alloT('stem.playlab.mystery_title_def', 'Mystery defense') : coverage.label))),
+                    h('h3', { id: 'pl-gameplan-heading', className: 'playlab-gameplan-title' }, play.label + ' vs ' + fDefLabel)),
                   h('div', { className: 'playlab-status-pill', role: 'status', 'aria-live': 'polite' },
                     d.runActive ? __alloT('stem.playlab.status_live', 'Live now') : (o ? __alloT('stem.playlab.status_over', 'Play over') : __alloT('stem.playlab.status_ready', 'Ready to run')))
+                ),
+                h('div', { className: 'playlab-choice-row', style: { marginBottom: 8 } },
+                  h('button', { type: 'button', className: 'playlab-goal-btn', 'data-pl-focusable': 'true', onClick: function() { speakPlayLabText(fSpeakText); } }, __alloT('stem.playlab.listen_film', '🔊 Listen')),
+                  h('button', { type: 'button', className: 'playlab-goal-btn', 'data-pl-focusable': 'true', onClick: function() { copyPlayLabText(buildFootballGameplan()); } }, __alloT('stem.playlab.copy_gameplan', '📋 Copy gameplan')),
+                  h('button', { type: 'button', className: 'playlab-goal-btn', 'data-pl-focusable': 'true', onClick: function() { downloadPlayLabText(buildFootballGameplan(), 'playlab-football-gameplan.txt'); } }, __alloT('stem.playlab.download_gameplan', '⬇ Download .txt'))
                 ),
                 plCelebNode,
                 mysteryResultNode,
@@ -6676,11 +6804,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                     h('p', null, plWhyText(sim.read)),
                     plBestText(o) ? h('p', null, plBestText(o)) : null,
                     !o.counted ? h('p', { className: 'playlab-note' }, __alloT('stem.playlab.repeat_no_credit', 'You already ran this exact call, so it does not count again. Change the play, the defense or the target.')) : null)
-                  : h('p', { className: 'playlab-gameplan-copy' },
-                      d.runActive ? __alloT('stem.playlab.watch_the_gap', 'Watch the gap between the receiver and the nearest defender when the ball arrives.')
-                        : sim.isRun ? __alloT('stem.playlab.prompt_run', 'Blockers take defenders out of the play. Any free defender who reaches the runner’s path first makes the tackle.')
-                        : sim.read ? plFill(__alloT('stem.playlab.prompt_ready', 'You chose {who}. A catch needs a gap of {need} yards from the nearest defender when the ball arrives. Run the play to test it.'), { who: plWho(sim.read.id), need: plNum(PL_MODEL.OPEN_YD) })
-                        : plFill(__alloT('stem.playlab.prompt_pick', 'Each receiver runs the yellow route. Defenders (red) try to get to the ball first. A catch needs a gap of {need} yards.'), { need: plNum(PL_MODEL.OPEN_YD) })),
+                  : h('p', { className: 'playlab-gameplan-copy' }, fPromptText),
                 revealed
                   ? h('div', { className: 'playlab-film', 'data-playlab-film': 'true' },
                       h('table', { className: 'playlab-film-table' },

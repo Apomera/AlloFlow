@@ -29,7 +29,18 @@ function _alloS2T(key, fallback, params) {
 // Edit this file, then rebuild its CDN module: node _build_first_wave_view_modules.js ColdPathScreens
 
 // Extracted from AlloFlowANTI.txt (gemini-bridge-view).
+function _ensureColdPathScreensA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-cold-path-screens-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-cold-path-screens-a11y-css';
+  style.textContent = '[data-cold-path-screen="true"] button,[data-cold-path-screen="true"] a,[data-cold-path-screen="true"] summary,[data-cold-path-screen="true"] [role="button"],[data-cold-path-screen="true"] input,[data-cold-path-screen="true"] select,[data-cold-path-screen="true"] textarea,[data-cold-path-screen="true"] label{touch-action:manipulation}' + '[data-cold-path-screen="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-cold-path-screen="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-cold-path-screen="true"],[data-cold-path-screen="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function _useColdPathDialogLock(dialogRef, onEscape) {
+  React.useEffect(() => {
+    _ensureColdPathScreensA11yCss();
+  }, []);
   const hostHook = typeof window !== 'undefined' && window.__alloHooks && typeof window.__alloHooks.useFocusTrap === 'function' ? window.__alloHooks.useFocusTrap : null;
   const fallbackNoop = React.useCallback(() => {}, []);
   const onEscapeRef = React.useRef(onEscape);
@@ -148,6 +159,9 @@ function _coldPathAiUsable(kind, fn) {
 }
 function GeminiBridgeView(props) {
   if (props && typeof props.t === 'function') _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureColdPathScreensA11yCss();
+  }, []);
   const {
     Copy,
     Terminal,
@@ -169,6 +183,7 @@ function GeminiBridgeView(props) {
     copyTimerRef.current = setTimeout(() => setCopiedKey(''), 2000);
   };
   return /*#__PURE__*/React.createElement("div", {
+    "data-cold-path-screen": "true",
     className: "space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-slate-900 text-slate-100 p-6 rounded-xl border border-slate-700 shadow-lg font-mono relative"
@@ -238,6 +253,9 @@ function GeminiBridgeView(props) {
 // Extracted from AlloFlowANTI.txt (saved-math-assessment-view).
 function SavedMathAssessmentView(props) {
   if (props && typeof props.t === 'function') _alloS2PropT = props.t;
+  React.useEffect(() => {
+    _ensureColdPathScreensA11yCss();
+  }, []);
   const {
     formatInlineText,
     generatedContent,
@@ -266,6 +284,7 @@ function SavedMathAssessmentView(props) {
   const hasScore = Number.isFinite(data.score) && Number.isFinite(data.total) && data.total > 0;
   const scorePct = hasScore ? Number.isFinite(data.percentage) ? Math.round(data.percentage) : Math.round(data.score / data.total * 100) : null;
   return /*#__PURE__*/React.createElement("section", {
+    "data-cold-path-screen": "true",
     "aria-labelledby": "saved-math-assessment-title",
     className: "max-w-4xl mx-auto space-y-5 p-4 sm:p-6"
   }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("p", {
@@ -634,6 +653,7 @@ function StemArtworkHandoffView(props) {
     }
   }, /*#__PURE__*/React.createElement("div", {
     ref: stemArtworkHandoffRef,
+    "data-cold-path-screen": "true",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -756,6 +776,7 @@ function SessionStartOptionsView(props) {
     }
   }, /*#__PURE__*/React.createElement("div", {
     ref: sessionStartOptionsRef,
+    "data-cold-path-screen": "true",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -892,6 +913,7 @@ function TranslateModalView(props) {
     }
   }, /*#__PURE__*/React.createElement("div", {
     ref: translateModalRef,
+    "data-cold-path-screen": "true",
     tabIndex: -1,
     className: "allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative border-4 border-indigo-100 transition-all motion-reduce:transition-none animate-in motion-reduce:animate-none zoom-in-95 duration-200",
     role: "dialog",

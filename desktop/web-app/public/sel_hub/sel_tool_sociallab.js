@@ -662,7 +662,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         if (!mountedRef.current || roleplayEpochRef.current !== epoch) return;
         setChatLoading(false);
         if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-        scrollTimerRef.current = setTimeout(function() { if (mountedRef.current && chatEndRef.current && chatEndRef.current.scrollIntoView) chatEndRef.current.scrollIntoView({ behavior: 'smooth' }); }, 100);
+        scrollTimerRef.current = setTimeout(function() { if (mountedRef.current && chatEndRef.current && chatEndRef.current.scrollIntoView) chatEndRef.current.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); }, 100);
       }, [callGemini, hasAI, aiScenario, chatHistory, gradeBand, rapport, addToast, _slCheckSafety]);
 
       // ── Get AI Feedback on Roleplay ──
@@ -755,7 +755,8 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       // ── Menu ──
       if (mode === 'menu' && slTs && slTs.editing) return slTs.renderEditor();
       if (mode === 'menu') {
-        return h('div', { style: { maxWidth: '650px', margin: '0 auto', padding: '20px' } },
+        return h('div', { 'data-sel-sociallab': 'true', style: { maxWidth: '650px', margin: '0 auto', padding: '20px' } },
+          h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-sociallab], [data-sel-sociallab] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
           (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('sociallab', h, ctx) : null),
           h('div', { style: { textAlign: 'center', marginBottom: '24px' } },
             h('div', { 'aria-hidden': 'true', style: { fontSize: '48px', marginBottom: '8px' } }, '🎭'),

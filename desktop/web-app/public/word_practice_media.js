@@ -1207,23 +1207,30 @@ const getCore = () => root.AlloWordPracticeCore;
     }
     return true;
   }
+  const SAFE_HTML_IMG_RE = /^data:image\/(?:png|jpeg|jpg|gif|webp|svg\+xml);(?:base64|charset=utf-8),/i;
   function safeHtmlImg(source) {
     const raw = source && typeof source === 'object' ? (source.src || source.dataUri || '') : source;
     const s = String(raw || '').trim();
-    // Same https rule as core.safePicture: cards show these, so printables keep them.
-    if (/^https:\/\/[^\s"'<>\\]+$/i.test(s) && s.length <= 2048) return s;
-    if (!s || !/^data:image\//i.test(s)) return '';
-    const core = getCore();
-    if (s.length > ((core.LIMITS && core.LIMITS.pictureChars) || (6 * 1024 * 1024))) return '';
-    if (!/^data:image\/svg\+xml[;,]/i.test(s)) {
-      return core.safePicture(s);
+    // Offline printables must never emit remote URLs (http:, https:, //, file:, blob:, javascript:, or non-image data:).
+    if (!s || !SAFE_HTML_IMG_RE.test(s)) return '';
+    const core = typeof getCore === 'function' ? getCore() : null;
+    const maxChars = (core && core.LIMITS && core.LIMITS.pictureChars) || (6 * 1024 * 1024);
+    if (s.length > maxChars) return '';
+    if (!/^data:image\/svg\+xml;/i.test(s)) {
+      if (!/;base64,/i.test(s)) return '';
+      if (core && typeof core.safePicture === 'function') {
+        const checked = core.safePicture(s);
+        return checked && SAFE_HTML_IMG_RE.test(checked) ? checked : '';
+      }
+      const b64 = s.slice(s.indexOf(',') + 1).replace(/\s+/g, '');
+      return b64.length >= 16 && b64.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(b64) ? s : '';
     }
     const comma = s.indexOf(',');
     if (comma < 0) return '';
     const header = s.slice(0, comma);
     const body = s.slice(comma + 1);
     let decoded = '';
-    if (/;base64$/i.test(header) || /;base64;/i.test(header)) {
+    if (/;base64$/i.test(header)) {
       const cleaned = body.replace(/\s+/g, '');
       if (!cleaned || cleaned.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(cleaned)) return '';
       try { decoded = atob(cleaned); } catch (_) { return ''; }
@@ -2231,7 +2238,7 @@ const getCore = () => root.AlloWordPracticeCore;
     return Object.prototype.hasOwnProperty.call(WS_ACT_FRIENDLY_SOUND, s) ? '/' + WS_ACT_FRIENDLY_SOUND[s] + '/' : '/' + s + '/';
   }
   function _wsIsPic(uri) {
-    return typeof uri === 'string' && /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml)[;,]/i.test(uri);
+    return !!safeHtmlImg(uri);
   }
   function _wsSvgUri(svg) {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(svg));
@@ -2724,10 +2731,11 @@ const getCore = () => root.AlloWordPracticeCore;
     const usedWords = [], usedPics = Object.create(null);
     const picTag = (word, rawEntry, neutralAlt, small) => {
       const p = resolveWordPic(word, rawEntry);
-      if (!p || !p.uri) return '';
+      const safeUri = p && p.uri ? safeHtmlImg(p.uri) : '';
+      if (!safeUri) return '';
       const k = String(word || '').trim().toLowerCase();
       if (!usedPics[k]) { usedPics[k] = p; usedWords.push(k); }
-      return '<img class="' + (small ? 'ws-pic-sm' : 'ws-pic') + '" src="' + escHtml(p.uri) + '" alt="' + escHtml(neutralAlt || word) + '">';
+      return '<img class="' + (small ? 'ws-pic-sm' : 'ws-pic') + '" src="' + escHtml(safeUri) + '" alt="' + escHtml(neutralAlt || word) + '">';
     };
 
     const keyBlocks = [];

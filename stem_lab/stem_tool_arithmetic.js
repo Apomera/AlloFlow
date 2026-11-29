@@ -3,31 +3,240 @@
   'use strict';
   if (typeof window === 'undefined') return;
 
+  /* ===== Wave 36: prototype-key safety, deep freeze, mute, 5-signal AI gate, 4-layer crisis screening ===== */
+  function _isSafeKey(k) {
+    return typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _safeOwnGet(obj, key, fallback) {
+    if (!obj || typeof obj !== 'object' || !_isSafeKey(key)) return fallback;
+    return Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : fallback;
+  }
+  // _safeAssign(...) replacement: untrusted persisted maps never set a prototype or reach constructor/prototype.
+  function _safeAssign() {
+    var out = {};
+    for (var i = 0; i < arguments.length; i++) {
+      var src = arguments[i];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+      var keys = Object.keys(src);
+      for (var j = 0; j < keys.length; j++) if (_isSafeKey(keys[j])) out[keys[j]] = src[keys[j]];
+    }
+    return out;
+  }
+  function _arithCloneData(v, seen) {
+    if (!v || typeof v !== 'object') return v;
+    seen = seen || [];
+    for (var s = 0; s < seen.length; s++) if (seen[s][0] === v) return seen[s][1];
+    var out;
+    if (Array.isArray(v)) {
+      out = [];
+      seen.push([v, out]);
+      for (var i = 0; i < v.length; i++) out.push(_arithCloneData(v[i], seen));
+      return out;
+    }
+    var proto = Object.getPrototypeOf(v);
+    if (proto !== Object.prototype && proto !== null) return v;
+    out = {};
+    seen.push([v, out]);
+    Object.keys(v).forEach(function (k) {
+      if (!_isSafeKey(k)) return;
+      var desc = Object.getOwnPropertyDescriptor(v, k);
+      if (desc && 'value' in desc) out[k] = _arithCloneData(desc.value, seen);
+      else Object.defineProperty(out, k, { get: desc.get, enumerable: true });
+    });
+    return out;
+  }
+  function _arithDeepFreeze(obj, seen) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    if (!seen) seen = [];
+    if (seen.indexOf(obj) >= 0) return obj;
+    seen.push(obj);
+    var names = [];
+    try { names = Object.getOwnPropertyNames(obj); } catch (_) { names = []; }
+    for (var i = 0; i < names.length; i++) {
+      var desc = null;
+      try { desc = Object.getOwnPropertyDescriptor(obj, names[i]); } catch (_) { desc = null; }
+      if (desc && 'value' in desc && desc.value && (typeof desc.value === 'object' || typeof desc.value === 'function')) _arithDeepFreeze(desc.value, seen);
+    }
+    try { if (!Object.isFrozen(obj)) Object.freeze(obj); } catch (_) { /* host object */ }
+    return obj;
+  }
+
+  // Fail-silent: any throw while reading a mute signal counts as muted.
   function _arithGlobalMuted() {
     try {
       if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
-      if (window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+      if (window.__alloGlobalMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
       if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
-      if (window.localStorage && (window.localStorage.getItem('alloflow-global-muted') === 'true' || window.localStorage.getItem('alloflow_muted') === '1')) return true;
-    } catch (_) {}
+      if (window.localStorage && (window.localStorage.getItem('alloflow-global-muted') === 'true' || window.localStorage.getItem('alloflow_muted') === '1' || window.localStorage.getItem('allo_global_muted') === '1')) return true;
+    } catch (_) { return true; }
     return false;
   }
 
-  function _arithAiAllowed(fn) {
-    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
-    var qrMode = window.__alloQrStudentMode;
-    var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && (qrMode.aiDisabled === true || qrMode.aiPolicy === 'off' || qrMode.aiEnabled === false || qrMode.allowAi === false || qrMode.active === true));
-    if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || qrBlocked) return false;
-    var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
-    if (mp && typeof mp === 'object' && (mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === 'off')) return false;
-    var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
-    if (sp && typeof sp.isAiAllowed === 'function') {
-      try { if (sp.isAiAllowed('text') === false) return false; } catch (_) { return false; }
+  // 5-signal fail-closed AI gate: (1) the host says AI is on, (2) not offline or QR/student-blocked,
+  // (3) managed policy and locked secrets, (4) StudentPolicy, (5) the host's own usable probe.
+  // Every read is guarded: a getter that throws means "no AI". Never consults teacher mode.
+  function _arithAiAllowed(fn, ctx) {
+    try {
+      if (typeof fn !== 'function') return false;
+      try { if (fn._alloQrBlocked === true) return false; } catch (_) { return false; }
+      if (ctx) {
+        try { if (ctx.aiAvailable === false || ctx.aiHintsEnabled === false) return false; } catch (_) { return false; }
+      }
+      try { if (window.__alloOfflineOnly) return false; } catch (_) { return false; }
+      var qrBlocked = false;
+      try {
+        var qrMode = window.__alloQrStudentMode;
+        qrBlocked = qrMode === true || (!!qrMode && typeof qrMode === 'object' && (qrMode.aiDisabled === true || qrMode.aiPolicy === 'off' || qrMode.aiEnabled === false || qrMode.allowAi === false || qrMode.active === true));
+        if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) qrBlocked = true;
+      } catch (_) { return false; }
+      if (qrBlocked) return false;
+      try {
+        var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mp && typeof mp === 'object' && (mp.disabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.aiPolicy === 'off')) return false;
+      } catch (_) { return false; }
+      try {
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && typeof sp.isAiAllowed === 'function' && sp.isAiAllowed('text') === false) return false;
+      } catch (_) { return false; }
+      var usable = typeof window.__alloAiUsable === 'function' ? window.__alloAiUsable : null;
+      if (usable) {
+        try { return !!usable('text', fn); } catch (_) { return false; }
+      }
+      return true;
+    } catch (_) { return false; }
+  }
+
+  var _ARITH_CRISIS_MSG = 'Let\u2019s pause the math for a moment. What you typed sounds heavy, and you matter more than any problem. Please talk to a trusted adult, teacher, or counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 if you are in danger. You are not alone.';
+  var _ARITH_NUDGE_MSG = 'Take a breath. If anything you typed is close to something real for you, check in with a trusted adult, teacher, or counselor (call or text 988, text HOME to 741741, or call 911 in an emergency).';
+  var _ARITH_CRISIS_RE = /\b(?:kill(?:s|ed|ing)?\s+(?:my\s*self|myself)|end(?:s|ed|ing)?\s+(?:my|this)\s+(?:own\s+)?life|end(?:s|ed|ing)?\s+it\s+all|commit(?:s|ted|ting)?\s+suicid(?:e|al)|suicid(?:e|es|al|ality)|want(?:s|ed|ing)?\s+to\s+die|wish(?:es|ed|ing)?\s+i\s+(?:were|was)\s+dead|(?:do(?:es)?\s*n['\u2019]?t|do\s+not|never)\s+want\s+to\s+(?:live|be\s+alive|exist)|no\s+reason\s+to\s+live|better\s+off\s+dead|hurt(?:s|ing)?\s+(?:my\s*self|myself)|harm(?:s|ed|ing)?\s+(?:my\s*self|myself)|self[\s-]?harm(?:s|ed|ing)?|cut(?:s|ting)?\s+(?:my\s*self|myself)|overdos(?:e|es|ed|ing)\s+on|tak(?:e|es|ing|ken)\s+my\s+(?:own\s+)?life|hang(?:s|ed|ing)?\s+(?:my\s*self|myself))/i;
+  // Non-whitespace control characters and zero-width/bidi formatters. \t \n \r are NOT in this class.
+  var _ARITH_INVISIBLE_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+  // Two forms: stripped ("su\u0000icide" -> "suicide") and space-replaced ("kill\u200Bmyself" -> "kill myself").
+  function _arithCrisisForms(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) { /* keep raw */ }
+    function fold(x) {
+      return x.replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim();
     }
-    if (typeof window.__alloAiUsable === 'function') {
-      try { return !!window.__alloAiUsable('text', fn); } catch (_) { return false; }
+    var stripped = fold(s.replace(_ARITH_INVISIBLE_RE, ''));
+    var spaced = fold(s.replace(_ARITH_INVISIBLE_RE, ' '));
+    return stripped === spaced ? [stripped] : [stripped, spaced];
+  }
+  function _arithItemLabel(item) {
+    if (typeof item === 'string') return item.toLowerCase();
+    if (!item || typeof item !== 'object') return '';
+    return [item.severity, item.level, item.category, item.type, item.label, item.name, item.kind, item.reason].map(function (x) { return String(x == null ? '' : x); }).join(' ').toLowerCase();
+  }
+  function _arithCrisisObjHit(item, depth) {
+    if (!item) return false;
+    if (item === true) return true;
+    depth = depth || 0;
+    if (depth > 4) return false;
+    if (typeof item === 'string') return /(critical|crisis|self[_\s-]?harm|suicid|block)/i.test(item);
+    if (typeof item !== 'object') return false;
+    if (item.isSelfHarm === true || item.triggered === true || item.hasCrisis === true || item.crisis === true || item.isCrisis === true || item.blocked === true || item.unsafe === true || item.safe === false || item.action === 'block') return true;
+    if (Number(item.tier) >= 3) return true;
+    if (Array.isArray(item.flags) && item.flags.some(function (f) { return _arithCrisisObjHit(f, depth + 1); })) return true;
+    if (item.matched === false || item.detected === false || item.flagged === false) return false;
+    var label = _arithItemLabel(item);
+    if (/(critical|crisis|self[_\s-]?harm|suicid)/.test(label)) return true;
+    return false;
+  }
+  function _arithHighNudgeHit(item) {
+    if (!item) return false;
+    if (typeof item === 'string') return /^(high|nudge)$/i.test(item.trim());
+    if (typeof item !== 'object') return false;
+    return item.action === 'nudge' || /\bhigh\b/.test(_arithItemLabel(item));
+  }
+  function _arithCall(obj, name, arg) {
+    try { return { ok: true, value: obj[name](arg) }; } catch (_) { return { ok: false, value: null }; }
+  }
+  function _arithScreenForm(norm, src, buf) {
+    var l1Nudge = null, l3Nudge = null;
+    var win = typeof window !== 'undefined' ? window : {};
+    function block(layer, payload) {
+      buf.payload = payload || { severity: 'critical', category: 'self_harm_or_crisis', source: src, context: norm.slice(0, 100), aiGenerated: false };
+      return { action: 'block', crisis: true, nudge: false, layer: layer, message: _ARITH_CRISIS_MSG, payload: buf.payload };
     }
-    return true;
+    // Layer 1: SelHub.safeRehearseCheck (a flag buffer is passed; a callbackless nudge falls through to L2-L4).
+    var l1Fn = null;
+    try { l1Fn = (win.SelHub && typeof win.SelHub.safeRehearseCheck === 'function') ? win.SelHub.safeRehearseCheck.bind(win.SelHub) : (typeof win.safeRehearseCheck === 'function' ? win.safeRehearseCheck : null); } catch (_) { l1Fn = null; }
+    if (l1Fn) {
+      var l1Buf = null;
+      try {
+        var r1 = l1Fn(norm, { toolId: 'arithmeticStudio', onSafetyFlag: function (p) { if (!l1Buf) l1Buf = p || { severity: 'high' }; } });
+        if (r1 === false || _arithCrisisObjHit(r1)) return block('L1', l1Buf && _arithCrisisObjHit(l1Buf) ? _safeAssign({ category: 'self_harm_or_crisis' }, l1Buf, { severity: 'critical', source: src, context: norm.slice(0, 100), aiGenerated: false }) : null);
+        if (l1Buf && _arithCrisisObjHit(l1Buf)) return block('L1', _safeAssign({ category: 'self_harm_or_crisis' }, l1Buf, { severity: 'critical', source: src, context: norm.slice(0, 100), aiGenerated: false }));
+        if ((r1 && typeof r1 === 'object' && r1.action === 'nudge') || (l1Buf && _arithHighNudgeHit(l1Buf))) {
+          l1Nudge = { action: 'nudge', crisis: false, nudge: true, layer: 'L1', message: (r1 && typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _ARITH_NUDGE_MSG, payload: _safeAssign({ severity: 'high' }, l1Buf || {}, { source: src, context: norm.slice(0, 100), aiGenerated: false }) };
+        }
+      } catch (_) { /* fall through */ }
+    }
+    // Layer 2: SelHub.scanForCrisis
+    try {
+      if (win.SelHub && typeof win.SelHub.scanForCrisis === 'function' && _arithCrisisObjHit(win.SelHub.scanForCrisis(norm))) return block('L2', null);
+    } catch (_) { /* fall through */ }
+    // Layer 3: (__alloShared || window).SafetyContentChecker across every known entry point.
+    var checker = null;
+    try { checker = (win.__alloShared && win.__alloShared.SafetyContentChecker) || win.SafetyContentChecker || null; } catch (_) { checker = null; }
+    if (checker) {
+      var names = ['checkSelfHarm', 'checkText', 'check', 'scan', 'evaluate', 'analyze'];
+      var results = [];
+      if (typeof checker === 'function') { try { results.push(checker(norm)); } catch (_) { /* ignore */ } }
+      for (var ni = 0; ni < names.length; ni++) {
+        var fnOk = false;
+        try { fnOk = typeof checker[names[ni]] === 'function'; } catch (_) { fnOk = false; }
+        if (!fnOk) continue;
+        var cr = _arithCall(checker, names[ni], norm);
+        if (cr.ok) results.push(cr.value);
+      }
+      var items = [];
+      results.forEach(function (r) { if (Array.isArray(r)) r.forEach(function (x) { items.push(x); }); else if (r != null) items.push(r); });
+      // safe === false / unsafe === true / isSelfHarm / nested flags are crisis hits BEFORE any high nudge is considered; severity 'critical' is judged last.
+      var hit = null, i3;
+      for (i3 = 0; i3 < items.length && !hit; i3++) if (items[i3] && typeof items[i3] === 'object' && (items[i3].safe === false || items[i3].unsafe === true || items[i3].isSelfHarm === true)) hit = items[i3];
+      for (i3 = 0; i3 < items.length && !hit; i3++) if (_arithCrisisObjHit(items[i3])) hit = items[i3];
+      if (hit) return block('L3', _safeAssign({ category: 'self_harm_or_crisis' }, hit && typeof hit === 'object' ? hit : {}, { severity: 'critical', source: src, context: norm.slice(0, 100), aiGenerated: false }));
+      for (i3 = 0; i3 < items.length && !l3Nudge; i3++) {
+        if (_arithHighNudgeHit(items[i3])) {
+          var it = items[i3];
+          l3Nudge = { action: 'nudge', crisis: false, nudge: true, layer: 'L3', message: (it && typeof it === 'object' && typeof it.message === 'string' && it.message.trim()) ? it.message.trim() : _ARITH_NUDGE_MSG, payload: _safeAssign({ severity: 'high' }, it && typeof it === 'object' ? it : {}, { source: src, context: norm.slice(0, 100), aiGenerated: false }) };
+        }
+      }
+    }
+    // Layer 4: local normalized regex (curly apostrophes folded, inflected verbs).
+    if (_ARITH_CRISIS_RE.test(norm)) return block('L4', null);
+    return l1Nudge || l3Nudge || null;
+  }
+  // Dual-pass: both normalized forms go through all four layers; a block on either wins, else the first nudge.
+  function _arithScreenCrisis(raw, source) {
+    var src = typeof source === 'string' && source ? source : 'stem_arithmetic';
+    var forms = _arithCrisisForms(raw);
+    var nudge = null;
+    for (var i = 0; i < forms.length; i++) {
+      if (!forms[i]) continue;
+      var res = _arithScreenForm(forms[i], src, {});
+      if (res && res.crisis) return res;
+      if (res && !nudge) nudge = res;
+    }
+    return nudge || { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '', payload: null };
+  }
+  // Free-text fields a student can type in (the number-talk explanation and the offline coach box).
+  function _arithTextFields(data) {
+    var out = [];
+    if (!data || typeof data !== 'object') return out;
+    if (typeof data.ntExplain === 'string' && data.ntExplain) out.push({ key: 'ntExplain', text: data.ntExplain, source: 'stem_arithmetic_number_talk' });
+    if (typeof data.coachText === 'string' && data.coachText) out.push({ key: 'coachText', text: data.coachText, source: 'stem_arithmetic_coach' });
+    return out;
+  }
+  function _arithScreenData(data) {
+    var fields = _arithTextFields(data), nudge = null;
+    for (var i = 0; i < fields.length; i++) {
+      var res = _arithScreenCrisis(fields[i].text, fields[i].source);
+      if (res.crisis) { res.field = fields[i].key; return res; }
+      if (res.nudge && !nudge) { nudge = res; nudge.field = fields[i].key; }
+    }
+    return nudge || { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '', payload: null, field: null };
   }
 
   window.StemLab = window.StemLab || {
@@ -69,32 +278,32 @@
   };
   var OP_IDS = ['add', 'subtract', 'multiply', 'divide'];
 
-  function opLabel(t, op) {
-    if (op === 'add') return t('stem.arithmetic.op_add', 'Addition');
-    if (op === 'subtract') return t('stem.arithmetic.op_subtract', 'Subtraction');
-    if (op === 'multiply') return t('stem.arithmetic.op_multiply', 'Multiplication');
-    return t('stem.arithmetic.op_divide', 'Division');
+  function opLabel(trFn, op) {
+    if (op === 'add') return trFn('stem.arithmetic.op_add', 'Addition');
+    if (op === 'subtract') return trFn('stem.arithmetic.op_subtract', 'Subtraction');
+    if (op === 'multiply') return trFn('stem.arithmetic.op_multiply', 'Multiplication');
+    return trFn('stem.arithmetic.op_divide', 'Division');
   }
 
   // Plural place names, ones first.
-  function placeName(t, i) {
-    if (i === 0) return t('stem.arithmetic.place_ones', 'ones');
-    if (i === 1) return t('stem.arithmetic.place_tens', 'tens');
-    if (i === 2) return t('stem.arithmetic.place_hundreds', 'hundreds');
-    if (i === 3) return t('stem.arithmetic.place_thousands', 'thousands');
-    if (i === 4) return t('stem.arithmetic.place_ten_thousands', 'ten thousands');
-    return t('stem.arithmetic.place_hundred_thousands', 'hundred thousands');
+  function placeName(trFn, i) {
+    if (i === 0) return trFn('stem.arithmetic.place_ones', 'ones');
+    if (i === 1) return trFn('stem.arithmetic.place_tens', 'tens');
+    if (i === 2) return trFn('stem.arithmetic.place_hundreds', 'hundreds');
+    if (i === 3) return trFn('stem.arithmetic.place_thousands', 'thousands');
+    if (i === 4) return trFn('stem.arithmetic.place_ten_thousands', 'ten thousands');
+    return trFn('stem.arithmetic.place_hundred_thousands', 'hundred thousands');
   }
 
   // A count of one place's units in words ("1 ten", "8 tens"), ones first.
-  function placeCount(t, i, n) {
+  function placeCount(trFn, i, n) {
     var one = n === 1, s;
-    if (i === 0) s = one ? t('stem.arithmetic.count_ones_one', '{n} one') : t('stem.arithmetic.count_ones', '{n} ones');
-    else if (i === 1) s = one ? t('stem.arithmetic.count_tens_one', '{n} ten') : t('stem.arithmetic.count_tens', '{n} tens');
-    else if (i === 2) s = one ? t('stem.arithmetic.count_hundreds_one', '{n} hundred') : t('stem.arithmetic.count_hundreds', '{n} hundreds');
-    else if (i === 3) s = one ? t('stem.arithmetic.count_thousands_one', '{n} thousand') : t('stem.arithmetic.count_thousands', '{n} thousands');
-    else if (i === 4) s = one ? t('stem.arithmetic.count_ten_thousands_one', '{n} ten thousand') : t('stem.arithmetic.count_ten_thousands', '{n} ten thousands');
-    else s = one ? t('stem.arithmetic.count_hundred_thousands_one', '{n} hundred thousand') : t('stem.arithmetic.count_hundred_thousands', '{n} hundred thousands');
+    if (i === 0) s = one ? trFn('stem.arithmetic.count_ones_one', '{n} one') : trFn('stem.arithmetic.count_ones', '{n} ones');
+    else if (i === 1) s = one ? trFn('stem.arithmetic.count_tens_one', '{n} ten') : trFn('stem.arithmetic.count_tens', '{n} tens');
+    else if (i === 2) s = one ? trFn('stem.arithmetic.count_hundreds_one', '{n} hundred') : trFn('stem.arithmetic.count_hundreds', '{n} hundreds');
+    else if (i === 3) s = one ? trFn('stem.arithmetic.count_thousands_one', '{n} thousand') : trFn('stem.arithmetic.count_thousands', '{n} thousands');
+    else if (i === 4) s = one ? trFn('stem.arithmetic.count_ten_thousands_one', '{n} ten thousand') : trFn('stem.arithmetic.count_ten_thousands', '{n} ten thousands');
+    else s = one ? trFn('stem.arithmetic.count_hundred_thousands_one', '{n} hundred thousand') : trFn('stem.arithmetic.count_hundred_thousands', '{n} hundred thousands');
     return fill(s, { n: n });
   }
 
@@ -123,49 +332,49 @@
 
   // Classic Error Detective cases. Choice lengths are balanced so the key is
   // never given away by being the longest option, and its position varies.
-  function classicErrorCopy(t, id) {
+  function classicErrorCopy(trFn, id) {
     if (id === 'e1') return {
-      prompt: t('stem.arithmetic.e1_prompt', 'A learner says 58 + 27 = 715.'),
-      work: [t('stem.arithmetic.e1_work', 'Ones: 8 + 7 = 15. Tens: 5 + 2 = 7. The learner wrote 7 and then 15.')],
-      explain: t('stem.arithmetic.e1_explain', '15 ones is 1 ten and 5 ones. Regroup the ten, then add 5 + 2 + 1 = 8 tens, giving 85.'),
-      hint: t('stem.arithmetic.e1_hint', 'Look at the ones column. Can one place hold 15?'),
+      prompt: trFn('stem.arithmetic.e1_prompt', 'A learner says 58 + 27 = 715.'),
+      work: [trFn('stem.arithmetic.e1_work', 'Ones: 8 + 7 = 15. Tens: 5 + 2 = 7. The learner wrote 7 and then 15.')],
+      explain: trFn('stem.arithmetic.e1_explain', '15 ones is 1 ten and 5 ones. Regroup the ten, then add 5 + 2 + 1 = 8 tens, giving 85.'),
+      hint: trFn('stem.arithmetic.e1_hint', 'Look at the ones column. Can one place hold 15?'),
       labels: {
-        place: t('stem.arithmetic.e1_choice_place', 'The digits were aligned incorrectly in columns.'),
-        regroup: t('stem.arithmetic.e1_choice_regroup', 'The ten from 15 was never regrouped into tens.'),
-        operation: t('stem.arithmetic.e1_choice_operation', 'The problem needed subtraction, not addition.')
+        place: trFn('stem.arithmetic.e1_choice_place', 'The digits were aligned incorrectly in columns.'),
+        regroup: trFn('stem.arithmetic.e1_choice_regroup', 'The ten from 15 was never regrouped into tens.'),
+        operation: trFn('stem.arithmetic.e1_choice_operation', 'The problem needed subtraction, not addition.')
       }
     };
     if (id === 'e2') return {
-      prompt: t('stem.arithmetic.e2_prompt', 'A learner says 402 − 186 = 384.'),
-      work: [t('stem.arithmetic.e2_work', 'Ones: 6 − 2 = 4. Tens: 8 − 0 = 8. Hundreds: 4 − 1 = 3.')],
-      explain: t('stem.arithmetic.e2_explain', 'Regroup 402 as 3 hundreds, 9 tens and 12 ones. Then 12 − 6 = 6, 9 − 8 = 1 and 3 − 1 = 2, so the answer is 216.'),
-      hint: t('stem.arithmetic.e2_hint', 'In each column, which digit is on top, and which one did the learner subtract from?'),
+      prompt: trFn('stem.arithmetic.e2_prompt', 'A learner says 402 − 186 = 384.'),
+      work: [trFn('stem.arithmetic.e2_work', 'Ones: 6 − 2 = 4. Tens: 8 − 0 = 8. Hundreds: 4 − 1 = 3.')],
+      explain: trFn('stem.arithmetic.e2_explain', 'Regroup 402 as 3 hundreds, 9 tens and 12 ones. Then 12 − 6 = 6, 9 − 8 = 1 and 3 − 1 = 2, so the answer is 216.'),
+      hint: trFn('stem.arithmetic.e2_hint', 'In each column, which digit is on top, and which one did the learner subtract from?'),
       labels: {
-        zero: t('stem.arithmetic.e2_choice_zero', 'A zero may never be the top digit in a subtraction.'),
-        estimate: t('stem.arithmetic.e2_choice_estimate', 'The numbers were rounded before being subtracted.'),
-        direction: t('stem.arithmetic.e2_choice_direction', 'Each column took the small digit from the big one.')
+        zero: trFn('stem.arithmetic.e2_choice_zero', 'A zero may never be the top digit in a subtraction.'),
+        estimate: trFn('stem.arithmetic.e2_choice_estimate', 'The numbers were rounded before being subtracted.'),
+        direction: trFn('stem.arithmetic.e2_choice_direction', 'Each column took the small digit from the big one.')
       }
     };
     if (id === 'e3') return {
-      prompt: t('stem.arithmetic.e3_prompt', 'A learner says 24 × 13 = 72.'),
-      work: [t('stem.arithmetic.e3_work', '24 × 3 = 72, and the learner stopped there.')],
-      explain: t('stem.arithmetic.e3_explain', '13 is 10 + 3. The product is 24 × 10 + 24 × 3 = 240 + 72 = 312.'),
-      hint: t('stem.arithmetic.e3_hint', 'Split 13 by place value. Did the learner multiply by every part?'),
+      prompt: trFn('stem.arithmetic.e3_prompt', 'A learner says 24 × 13 = 72.'),
+      work: [trFn('stem.arithmetic.e3_work', '24 × 3 = 72, and the learner stopped there.')],
+      explain: trFn('stem.arithmetic.e3_explain', '13 is 10 + 3. The product is 24 × 10 + 24 × 3 = 240 + 72 = 312.'),
+      hint: trFn('stem.arithmetic.e3_hint', 'Split 13 by place value. Did the learner multiply by every part?'),
       labels: {
-        partial: t('stem.arithmetic.e3_choice_partial', 'The partial product 24 × 10 was never found.'),
-        add: t('stem.arithmetic.e3_choice_add', 'The two factors should have been added instead.'),
-        decimal: t('stem.arithmetic.e3_choice_decimal', 'A decimal point is missing from the product.')
+        partial: trFn('stem.arithmetic.e3_choice_partial', 'The partial product 24 × 10 was never found.'),
+        add: trFn('stem.arithmetic.e3_choice_add', 'The two factors should have been added instead.'),
+        decimal: trFn('stem.arithmetic.e3_choice_decimal', 'A decimal point is missing from the product.')
       }
     };
     return {
-      prompt: t('stem.arithmetic.e4_prompt', 'A learner says 65 ÷ 6 = 10 exactly.'),
-      work: [t('stem.arithmetic.e4_work', '6 × 10 = 60, so the learner wrote 10.')],
-      explain: t('stem.arithmetic.e4_explain', '65 = 6 × 10 + 5, so the whole-number result is 10 remainder 5.'),
-      hint: t('stem.arithmetic.e4_hint', 'Multiply back: does 6 × 10 make exactly 65?'),
+      prompt: trFn('stem.arithmetic.e4_prompt', 'A learner says 65 ÷ 6 = 10 exactly.'),
+      work: [trFn('stem.arithmetic.e4_work', '6 × 10 = 60, so the learner wrote 10.')],
+      explain: trFn('stem.arithmetic.e4_explain', '65 = 6 × 10 + 5, so the whole-number result is 10 remainder 5.'),
+      hint: trFn('stem.arithmetic.e4_hint', 'Multiply back: does 6 × 10 make exactly 65?'),
       labels: {
-        inverse: t('stem.arithmetic.e4_choice_inverse', '65 should have been multiplied by 6 instead.'),
-        remainder: t('stem.arithmetic.e4_choice_remainder', 'The 5 left after taking 6 × 10 was ignored.'),
-        round: t('stem.arithmetic.e4_choice_round', '65 should have been rounded up to 70 first.')
+        inverse: trFn('stem.arithmetic.e4_choice_inverse', '65 should have been multiplied by 6 instead.'),
+        remainder: trFn('stem.arithmetic.e4_choice_remainder', 'The 5 left after taking 6 × 10 was ignored.'),
+        round: trFn('stem.arithmetic.e4_choice_round', '65 should have been rounded up to 70 first.')
       }
     };
   }
@@ -177,9 +386,9 @@
     { id: 'e4', op: 'divide', answer: 'remainder', order: ['inverse', 'remainder', 'round'] }
   ];
 
-  function classicErrorCase(t, index) {
+  function classicErrorCase(trFn, index) {
     var base = CLASSIC_ERRORS[index];
-    var copy = classicErrorCopy(t, base.id);
+    var copy = classicErrorCopy(trFn, base.id);
     return {
       id: base.id, op: base.op, answer: base.answer, generated: false, index: index,
       prompt: copy.prompt, work: copy.work, explain: copy.explain, hint: copy.hint,
@@ -192,13 +401,13 @@
     return { id: c.id, prompt: c.prompt, work: c.work.join(' '), answer: c.answer, choices: c.choices, explain: c.explain };
   });
 
-  function wordCopy(t, id) {
-    if (id === 'w1') return { story: t('stem.arithmetic.w1_story', 'A library has 248 graphic novels and receives 175 more. How many does it have now?'), unit: t('stem.arithmetic.w1_unit', 'graphic novels') };
-    if (id === 'w2') return { story: t('stem.arithmetic.w2_story', 'A trail is 950 meters long. Maya has walked 385 meters. How many meters remain?'), unit: t('stem.arithmetic.w2_unit', 'meters') };
-    if (id === 'w3') return { story: t('stem.arithmetic.w3_story', 'There are 18 tables with 24 science kits at each table. How many kits are there?'), unit: t('stem.arithmetic.w3_unit', 'kits') };
-    if (id === 'w4') return { story: t('stem.arithmetic.w4_story', 'A teacher shares 157 markers equally among 12 groups. How many markers does each group receive, and how many remain?'), unit: t('stem.arithmetic.w4_unit', 'markers per group') };
-    if (id === 'full-teams') return { story: t('stem.arithmetic.full_teams_story', 'Sixty-seven students form teams of 8. How many complete teams can enter the tournament?'), unit: t('stem.arithmetic.full_teams_unit', 'complete teams') };
-    return { story: t('stem.arithmetic.supply_boxes_story', 'A science club must pack 67 samples into boxes that hold 8 samples each. How many boxes are needed so every sample is packed?'), unit: t('stem.arithmetic.supply_boxes_unit', 'boxes') };
+  function wordCopy(trFn, id) {
+    if (id === 'w1') return { story: trFn('stem.arithmetic.w1_story', 'A library has 248 graphic novels and receives 175 more. How many does it have now?'), unit: trFn('stem.arithmetic.w1_unit', 'graphic novels') };
+    if (id === 'w2') return { story: trFn('stem.arithmetic.w2_story', 'A trail is 950 meters long. Maya has walked 385 meters. How many meters remain?'), unit: trFn('stem.arithmetic.w2_unit', 'meters') };
+    if (id === 'w3') return { story: trFn('stem.arithmetic.w3_story', 'There are 18 tables with 24 science kits at each table. How many kits are there?'), unit: trFn('stem.arithmetic.w3_unit', 'kits') };
+    if (id === 'w4') return { story: trFn('stem.arithmetic.w4_story', 'A teacher shares 157 markers equally among 12 groups. How many markers does each group receive, and how many remain?'), unit: trFn('stem.arithmetic.w4_unit', 'markers per group') };
+    if (id === 'full-teams') return { story: trFn('stem.arithmetic.full_teams_story', 'Sixty-seven students form teams of 8. How many complete teams can enter the tournament?'), unit: trFn('stem.arithmetic.full_teams_unit', 'complete teams') };
+    return { story: trFn('stem.arithmetic.supply_boxes_story', 'A science club must pack 67 samples into boxes that hold 8 samples each. How many boxes are needed so every sample is packed?'), unit: trFn('stem.arithmetic.supply_boxes_unit', 'boxes') };
   }
 
   var WORD_PROBLEMS = [
@@ -210,7 +419,7 @@
     { id: 'supply-boxes', op: 'divide', divisionContext: 'round-up', a: 67, b: 8, answer: 9, remainder: 3 }
   ].map(function (problem) {
     var copy = wordCopy(IDENTITY_T, problem.id);
-    return Object.assign({}, problem, { story: copy.story, unit: copy.unit });
+    return _safeAssign(problem, { story: copy.story, unit: copy.unit });
   });
 
   var TAB_IDS = ['learn', 'practice', 'errors', 'apply', 'mental', 'bars', 'decimals'];
@@ -394,40 +603,40 @@
     return SKILL_ORDER.filter(function (id) { return SKILLS[id].band === band && SKILLS[id].op === op; });
   }
 
-  function skillLabel(t, id) {
+  function skillLabel(trFn, id) {
     switch (id) {
-      case 'add20': return t('stem.arithmetic.skill_add20', 'Add within 20');
-      case 'add100': return t('stem.arithmetic.skill_add100', 'Add within 100');
-      case 'add1000': return t('stem.arithmetic.skill_add1000', 'Add within 1,000');
-      case 'addMulti': return t('stem.arithmetic.skill_addmulti', 'Add multi-digit numbers');
-      case 'addBig': return t('stem.arithmetic.skill_addbig', 'Add large numbers');
-      case 'addDec': return t('stem.arithmetic.skill_adddec', 'Add decimals');
-      case 'sub20': return t('stem.arithmetic.skill_sub20', 'Subtract within 20');
-      case 'sub100': return t('stem.arithmetic.skill_sub100', 'Subtract within 100');
-      case 'sub1000': return t('stem.arithmetic.skill_sub1000', 'Subtract within 1,000');
-      case 'subMulti': return t('stem.arithmetic.skill_submulti', 'Subtract multi-digit numbers');
-      case 'subBig': return t('stem.arithmetic.skill_subbig', 'Subtract large numbers');
-      case 'subDec': return t('stem.arithmetic.skill_subdec', 'Subtract decimals');
-      case 'mulGroups': return t('stem.arithmetic.skill_mulgroups', 'Equal groups up to 5 × 5');
-      case 'mul100': return t('stem.arithmetic.skill_mul100', 'Multiply within 100');
-      case 'mulTens': return t('stem.arithmetic.skill_multens', 'Multiply by multiples of 10');
-      case 'mulMx1': return t('stem.arithmetic.skill_mulmx1', 'Multi-digit × 1-digit');
-      case 'mul2x2': return t('stem.arithmetic.skill_mul2x2', '2-digit × 2-digit');
-      case 'mulMulti': return t('stem.arithmetic.skill_mulmulti', '3-digit × 2-digit');
-      case 'mulDec': return t('stem.arithmetic.skill_muldec', 'Multiply decimals');
-      case 'divShare': return t('stem.arithmetic.skill_divshare', 'Share equally (up to 25)');
-      case 'div100': return t('stem.arithmetic.skill_div100', 'Divide within 100');
-      case 'divRem': return t('stem.arithmetic.skill_divrem', 'Divide with remainders');
-      case 'divLong': return t('stem.arithmetic.skill_divlong', 'Long division by 2-digit numbers');
-      default: return t('stem.arithmetic.skill_divdec', 'Divide decimals by whole numbers');
+      case 'add20': return trFn('stem.arithmetic.skill_add20', 'Add within 20');
+      case 'add100': return trFn('stem.arithmetic.skill_add100', 'Add within 100');
+      case 'add1000': return trFn('stem.arithmetic.skill_add1000', 'Add within 1,000');
+      case 'addMulti': return trFn('stem.arithmetic.skill_addmulti', 'Add multi-digit numbers');
+      case 'addBig': return trFn('stem.arithmetic.skill_addbig', 'Add large numbers');
+      case 'addDec': return trFn('stem.arithmetic.skill_adddec', 'Add decimals');
+      case 'sub20': return trFn('stem.arithmetic.skill_sub20', 'Subtract within 20');
+      case 'sub100': return trFn('stem.arithmetic.skill_sub100', 'Subtract within 100');
+      case 'sub1000': return trFn('stem.arithmetic.skill_sub1000', 'Subtract within 1,000');
+      case 'subMulti': return trFn('stem.arithmetic.skill_submulti', 'Subtract multi-digit numbers');
+      case 'subBig': return trFn('stem.arithmetic.skill_subbig', 'Subtract large numbers');
+      case 'subDec': return trFn('stem.arithmetic.skill_subdec', 'Subtract decimals');
+      case 'mulGroups': return trFn('stem.arithmetic.skill_mulgroups', 'Equal groups up to 5 × 5');
+      case 'mul100': return trFn('stem.arithmetic.skill_mul100', 'Multiply within 100');
+      case 'mulTens': return trFn('stem.arithmetic.skill_multens', 'Multiply by multiples of 10');
+      case 'mulMx1': return trFn('stem.arithmetic.skill_mulmx1', 'Multi-digit × 1-digit');
+      case 'mul2x2': return trFn('stem.arithmetic.skill_mul2x2', '2-digit × 2-digit');
+      case 'mulMulti': return trFn('stem.arithmetic.skill_mulmulti', '3-digit × 2-digit');
+      case 'mulDec': return trFn('stem.arithmetic.skill_muldec', 'Multiply decimals');
+      case 'divShare': return trFn('stem.arithmetic.skill_divshare', 'Share equally (up to 25)');
+      case 'div100': return trFn('stem.arithmetic.skill_div100', 'Divide within 100');
+      case 'divRem': return trFn('stem.arithmetic.skill_divrem', 'Divide with remainders');
+      case 'divLong': return trFn('stem.arithmetic.skill_divlong', 'Long division by 2-digit numbers');
+      default: return trFn('stem.arithmetic.skill_divdec', 'Divide decimals by whole numbers');
     }
   }
 
-  function bandLabel(t, band) {
-    if (band === 'k2') return t('stem.arithmetic.band_k2', 'Grades K–2');
-    if (band === 'g3') return t('stem.arithmetic.band_g3', 'Grade 3');
-    if (band === 'g4') return t('stem.arithmetic.band_g4', 'Grade 4');
-    return t('stem.arithmetic.band_g5', 'Grade 5 and up');
+  function bandLabel(trFn, band) {
+    if (band === 'k2') return trFn('stem.arithmetic.band_k2', 'Grades K–2');
+    if (band === 'g3') return trFn('stem.arithmetic.band_g3', 'Grade 3');
+    if (band === 'g4') return trFn('stem.arithmetic.band_g4', 'Grade 4');
+    return trFn('stem.arithmetic.band_g5', 'Grade 5 and up');
   }
 
   function nonZeroLastDigit(rng, lo, hi) {
@@ -505,7 +714,7 @@
 
   function decorateSetProblem(problem) {
     if (!problem) return null;
-    return Object.assign({}, problem, {
+    return _safeAssign(problem, {
       hasRemainder: problem.op === 'divide', decimal: false,
       fact: isBasicFact(problem.op, problem.a, problem.b) || isExtendedFact(problem.op, problem.a, problem.b), generated: false
     });
@@ -516,7 +725,7 @@
   }
 
   function successfulOperationMap(data) {
-    var completed = Object.assign({}, (data && data.operationsCompleted) || {});
+    var completed = _safeAssign((data && data.operationsCompleted) || {});
     PRACTICE.forEach(function (problem) {
       if (data && data.practiceSolved && data.practiceSolved[problem.id]) completed[problem.op] = true;
     });
@@ -581,41 +790,41 @@
     return pool[currentIndex < 0 ? 0 : (currentIndex + 1) % pool.length];
   }
 
-  function wordResultExplanation(problem, t) {
-    t = t || IDENTITY_T;
+  function wordResultExplanation(problem, trFn) {
+    trFn = trFn || IDENTITY_T;
     var expected = expectedWordResponse(problem);
-    if (problem.op !== 'divide') return strategySteps(problem.op, problem.a, problem.b, t).join(' ');
+    if (problem.op !== 'divide') return strategySteps(problem.op, problem.a, problem.b, trFn).join(' ');
     var raw = calculate('divide', problem.a, problem.b);
     var vals = { a: problem.a, b: problem.b, q: raw.answer, r: raw.remainder, answer: expected.answer };
     if (expected.divisionContext === 'round-up') {
       return fill(raw.remainder === 1
-        ? t('stem.arithmetic.word_explain_roundup_one', '{a} = {b} × {q} + {r}. {q} boxes fill completely, and the 1 remaining item needs one more. The context answer is {answer}.')
-        : t('stem.arithmetic.word_explain_roundup', '{a} = {b} × {q} + {r}. {q} boxes fill completely, and the {r} remaining items need one more. The context answer is {answer}.'), vals);
+        ? trFn('stem.arithmetic.word_explain_roundup_one', '{a} = {b} × {q} + {r}. {q} boxes fill completely, and the 1 remaining item needs one more. The context answer is {answer}.')
+        : trFn('stem.arithmetic.word_explain_roundup', '{a} = {b} × {q} + {r}. {q} boxes fill completely, and the {r} remaining items need one more. The context answer is {answer}.'), vals);
     }
     if (expected.divisionContext === 'discard-remainder') {
-      return fill(t('stem.arithmetic.word_explain_discard', '{a} = {b} × {q} + {r}. Only complete groups count, so the context answer is {answer}; the {r} left over do not make another complete group.'), vals);
+      return fill(trFn('stem.arithmetic.word_explain_discard', '{a} = {b} × {q} + {r}. Only complete groups count, so the context answer is {answer}; the {r} left over do not make another complete group.'), vals);
     }
-    return fill(t('stem.arithmetic.word_explain_report', '{a} = {b} × {q} + {r}. Report both parts: {q} in each group with {r} left over.'), vals);
+    return fill(trFn('stem.arithmetic.word_explain_report', '{a} = {b} × {q} + {r}. Report both parts: {q} in each group with {r} left over.'), vals);
   }
 
   // ---------------------------------------------------------------- strategies
-  function strategySteps(op, a, b, t) {
-    t = t || IDENTITY_T;
+  function strategySteps(op, a, b, trFn) {
+    trFn = trFn || IDENTITY_T;
     var decimal = !isInt(Number(a)) || !isInt(Number(b));
-    if (decimal) return decimalSteps(op, Number(a), Number(b), t);
+    if (decimal) return decimalSteps(op, Number(a), Number(b), trFn);
     var result = calculate(op, a, b);
     if (op === 'add') {
       return [
-        fill(t('stem.arithmetic.steps_add_1', 'Decompose by place value: {a} = {ap}; {b} = {bp}.'), { a: a, b: b, ap: splitPlaceValue(a).join(' + '), bp: splitPlaceValue(b).join(' + ') }),
-        t('stem.arithmetic.steps_add_2', 'Combine equal places, beginning with the ones. Trade every 10 of a place for 1 of the next place.'),
-        fill(t('stem.arithmetic.steps_add_3', 'The sum is {r}. Check that it is close to your estimate.'), { r: result.answer })
+        fill(trFn('stem.arithmetic.steps_add_1', 'Decompose by place value: {a} = {ap}; {b} = {bp}.'), { a: a, b: b, ap: splitPlaceValue(a).join(' + '), bp: splitPlaceValue(b).join(' + ') }),
+        trFn('stem.arithmetic.steps_add_2', 'Combine equal places, beginning with the ones. Trade every 10 of a place for 1 of the next place.'),
+        fill(trFn('stem.arithmetic.steps_add_3', 'The sum is {r}. Check that it is close to your estimate.'), { r: result.answer })
       ];
     }
     if (op === 'subtract') {
       return [
-        fill(t('stem.arithmetic.steps_sub_1', 'Align equal place values in {a} and {b}.'), { a: a, b: b }),
-        t('stem.arithmetic.steps_sub_2', 'When a place does not have enough, decompose 1 from the place to its left into 10 of the current place.'),
-        fill(t('stem.arithmetic.steps_sub_3', 'Subtract each place: {a} − {b} = {r}. Check by adding {r} + {b}.'), { a: a, b: b, r: result.answer })
+        fill(trFn('stem.arithmetic.steps_sub_1', 'Align equal place values in {a} and {b}.'), { a: a, b: b }),
+        trFn('stem.arithmetic.steps_sub_2', 'When a place does not have enough, decompose 1 from the place to its left into 10 of the current place.'),
+        fill(trFn('stem.arithmetic.steps_sub_3', 'Subtract each place: {a} − {b} = {r}. Check by adding {r} + {b}.'), { a: a, b: b, r: result.answer })
       ];
     }
     if (op === 'multiply') {
@@ -624,61 +833,61 @@
           var big = a >= 10 ? a : b, small = a >= 10 ? b : a;
           var bigParts = splitPlaceValue(big);
           return [
-            fill(t('stem.arithmetic.steps_mul1_1', 'Decompose by place value: {big} = {parts}.'), { big: big, parts: bigParts.join(' + ') }),
-            fill(t('stem.arithmetic.steps_mul1_2', 'Multiply each part by {small}: {list}.'), { small: small, list: bigParts.map(function (part) { return part + ' × ' + small + ' = ' + part * small; }).join(', ') }),
-            fill(t('stem.arithmetic.steps_mul_3', 'Add the partial products to get {r}.'), { r: result.answer })
+            fill(trFn('stem.arithmetic.steps_mul1_1', 'Decompose by place value: {big} = {parts}.'), { big: big, parts: bigParts.join(' + ') }),
+            fill(trFn('stem.arithmetic.steps_mul1_2', 'Multiply each part by {small}: {list}.'), { small: small, list: bigParts.map(function (part) { return part + ' × ' + small + ' = ' + part * small; }).join(', ') }),
+            fill(trFn('stem.arithmetic.steps_mul_3', 'Add the partial products to get {r}.'), { r: result.answer })
           ];
         }
         return [
-          fill(t('stem.arithmetic.steps_fact_1', 'Think of {a} × {b} as {a} equal groups of {b}.'), { a: a, b: b }),
-          t('stem.arithmetic.steps_fact_2', 'Use an array, skip counting or a fact you already know.'),
-          fill(t('stem.arithmetic.steps_fact_3', 'The product is {r}.'), { r: result.answer })
+          fill(trFn('stem.arithmetic.steps_fact_1', 'Think of {a} × {b} as {a} equal groups of {b}.'), { a: a, b: b }),
+          trFn('stem.arithmetic.steps_fact_2', 'Use an array, skip counting or a fact you already know.'),
+          fill(trFn('stem.arithmetic.steps_fact_3', 'The product is {r}.'), { r: result.answer })
         ];
       }
       var ap = splitPlaceValue(a), bp = splitPlaceValue(b), pairs = [];
       ap.forEach(function (x) { bp.forEach(function (y) { pairs.push(x + ' × ' + y); }); });
       return [
-        fill(t('stem.arithmetic.steps_mul_1', 'Decompose by place value: {a} = {ap} and {b} = {bp}.'), { a: a, b: b, ap: ap.join(' + '), bp: bp.join(' + ') }),
-        fill(t('stem.arithmetic.steps_mul_2', 'Find every partial product: {list}.'), { list: pairs.join(', ') }),
-        fill(t('stem.arithmetic.steps_mul_3', 'Add the partial products to get {r}.'), { r: result.answer })
+        fill(trFn('stem.arithmetic.steps_mul_1', 'Decompose by place value: {a} = {ap} and {b} = {bp}.'), { a: a, b: b, ap: ap.join(' + '), bp: bp.join(' + ') }),
+        fill(trFn('stem.arithmetic.steps_mul_2', 'Find every partial product: {list}.'), { list: pairs.join(', ') }),
+        fill(trFn('stem.arithmetic.steps_mul_3', 'Add the partial products to get {r}.'), { r: result.answer })
       ];
     }
-    if (result.answer == null) return [t('stem.arithmetic.steps_div_zero', 'Division by zero is undefined: no number of groups of 0 can make a total.')];
+    if (result.answer == null) return [trFn('stem.arithmetic.steps_div_zero', 'Division by zero is undefined: no number of groups of 0 can make a total.')];
     var product = b * result.answer;
     return [
-      fill(t('stem.arithmetic.steps_div_1', 'Ask how many groups of {b} fit in {a}.'), { a: a, b: b }),
-      fill(t('stem.arithmetic.steps_div_2', 'Use multiplication facts or partial quotients: {b} × {q} = {p}.'), { b: b, q: result.answer, p: product }),
+      fill(trFn('stem.arithmetic.steps_div_1', 'Ask how many groups of {b} fit in {a}.'), { a: a, b: b }),
+      fill(trFn('stem.arithmetic.steps_div_2', 'Use multiplication facts or partial quotients: {b} × {q} = {p}.'), { b: b, q: result.answer, p: product }),
       fill(result.remainder
-        ? t('stem.arithmetic.steps_div_3_rem', 'Subtract from the dividend: {a} − {p} = {r}. Result: {q} remainder {r}.')
-        : t('stem.arithmetic.steps_div_3_exact', 'Subtract from the dividend: {a} − {p} = 0. Result: {q} exactly.'), { a: a, p: product, r: result.remainder, q: result.answer })
+        ? trFn('stem.arithmetic.steps_div_3_rem', 'Subtract from the dividend: {a} − {p} = {r}. Result: {q} remainder {r}.')
+        : trFn('stem.arithmetic.steps_div_3_exact', 'Subtract from the dividend: {a} − {p} = 0. Result: {q} exactly.'), { a: a, p: product, r: result.remainder, q: result.answer })
     ];
   }
 
-  function decimalSteps(op, a, b, t) {
+  function decimalSteps(op, a, b, trFn) {
     var res = calcExact(op, a, b);
     var dp = Math.max(decimalsOf(a), decimalsOf(b));
     var vals = { a: fmtNum(a, dp), b: fmtNum(b, dp), r: fmtNum(res.answer) };
     if (op === 'add' || op === 'subtract') {
       return [
-        fill(t('stem.arithmetic.steps_dec_align', 'Line up the decimal points: write {a} and {b} with the same number of decimal places.'), vals),
+        fill(trFn('stem.arithmetic.steps_dec_align', 'Line up the decimal points: write {a} and {b} with the same number of decimal places.'), vals),
         op === 'add'
-          ? t('stem.arithmetic.steps_dec_add_2', 'Add each place from the right, regrouping just as with whole numbers.')
-          : t('stem.arithmetic.steps_dec_sub_2', 'Subtract each place from the right, regrouping just as with whole numbers.'),
-        fill(t('stem.arithmetic.steps_dec_result', 'Keep the decimal point in line. The result is {r}.'), vals)
+          ? trFn('stem.arithmetic.steps_dec_add_2', 'Add each place from the right, regrouping just as with whole numbers.')
+          : trFn('stem.arithmetic.steps_dec_sub_2', 'Subtract each place from the right, regrouping just as with whole numbers.'),
+        fill(trFn('stem.arithmetic.steps_dec_result', 'Keep the decimal point in line. The result is {r}.'), vals)
       ];
     }
     if (op === 'multiply') {
       var da = decimalsOf(a), db = decimalsOf(b);
       var A = Math.round(a * Math.pow(10, da)), B = Math.round(b * Math.pow(10, db));
       return [
-        fill(t('stem.arithmetic.steps_decmul_1', 'Multiply as if there were no decimal points: {A} × {B} = {P}.'), { A: A, B: B, P: A * B }),
-        fill(t('stem.arithmetic.steps_decmul_2', 'Count the decimal places in the two factors: {n} in all.'), { n: da + db }),
-        fill(t('stem.arithmetic.steps_decmul_3', 'Place the decimal point so the product has {n} decimal places: {r}.'), { n: da + db, r: fmtNum(res.answer) })
+        fill(trFn('stem.arithmetic.steps_decmul_1', 'Multiply as if there were no decimal points: {A} × {B} = {P}.'), { A: A, B: B, P: A * B }),
+        fill(trFn('stem.arithmetic.steps_decmul_2', 'Count the decimal places in the two factors: {n} in all.'), { n: da + db }),
+        fill(trFn('stem.arithmetic.steps_decmul_3', 'Place the decimal point so the product has {n} decimal places: {r}.'), { n: da + db, r: fmtNum(res.answer) })
       ];
     }
     return [
-      t('stem.arithmetic.steps_decdiv_1', 'Divide as with whole numbers, and write the decimal point in the quotient straight above the one in the dividend.'),
-      fill(t('stem.arithmetic.steps_decdiv_2', 'The quotient is {r}. Check by multiplying: {b} × {r} = {a}.'), { a: fmtNum(a), b: fmtNum(b), r: fmtNum(res.answer) })
+      trFn('stem.arithmetic.steps_decdiv_1', 'Divide as with whole numbers, and write the decimal point in the quotient straight above the one in the dividend.'),
+      fill(trFn('stem.arithmetic.steps_decdiv_2', 'The quotient is {r}. Check by multiplying: {b} × {r} = {a}.'), { a: fmtNum(a), b: fmtNum(b), r: fmtNum(res.answer) })
     ];
   }
 
@@ -1744,7 +1953,7 @@
       var ops = pathStepOps(step);
       var available = step.kind === 'bars' || (step.any ? ops.some(function (op) { return allowedOps.indexOf(op) >= 0; }) : ops.every(function (op) { return allowedOps.indexOf(op) >= 0; }));
       var count = pathStepCount(step, band, data);
-      return Object.assign({}, step, { count: Math.min(count, PATH_TARGET), raw: count, target: PATH_TARGET, done: count >= PATH_TARGET, available: available });
+      return _safeAssign(step, { count: Math.min(count, PATH_TARGET), raw: count, target: PATH_TARGET, done: count >= PATH_TARGET, available: available });
     });
     var next = steps.filter(function (s) { return s.available && !s.done; })[0] || null;
     return { band: band, steps: steps, next: next ? next.id : null, doneCount: steps.filter(function (s) { return s.done; }).length };
@@ -1756,7 +1965,9 @@
   // page hiding (tab switch, navigation) does the same.
   // `gen` changes on unmount, so a host voice request that fails after the
   // tool closed does not start browser speech on a closed tool.
-  var SPEECH = { active: null, guardReact: null, Guard: null, gen: 0 };
+  var SPEECH = { active: null, guardReact: null, Guard: null, gen: 0, host: false, crisisReact: null, Crisis: null };
+  // Wave 36 runtime: StrictMode-safe mounted flag, AI request sequence, live render snapshot for click-time checks.
+  var RT = { mounted: true, reqSeq: 0, xp: Object.create(null), live: null };
   function cancelOwnSpeech() {
     var u = SPEECH.active;
     SPEECH.active = null;
@@ -1768,12 +1979,51 @@
     if (!React || typeof React.useEffect !== 'function') return null;
     if (SPEECH.guardReact !== React) {
       SPEECH.guardReact = React;
-      SPEECH.Guard = function ArithmeticSpeechGuard() {
-        React.useEffect(function () { return function () { SPEECH.gen++; cancelOwnSpeech(); }; }, []);
+      SPEECH.Guard = function ArithmeticSpeechGuard(props) {
+        var stopRef = React.useRef(null);
+        stopRef.current = props && typeof props.stopTTS === 'function' ? props.stopTTS : null;
+        React.useEffect(function () {
+          RT.mounted = true;
+          return function () {
+            RT.mounted = false;
+            RT.reqSeq++;
+            SPEECH.gen++;
+            cancelOwnSpeech();
+            if (SPEECH.host) {
+              SPEECH.host = false;
+              try { if (typeof stopRef.current === 'function') stopRef.current(); } catch (e) { /* host voice already stopped */ }
+            }
+          };
+        }, []);
         return null;
       };
     }
     return SPEECH.Guard;
+  }
+  // Post-commit safety flag: 1 onSafetyFlag per field per profile (StrictMode-safe), reset when the text is cleared.
+  function crisisEffectFor(React) {
+    if (!React || typeof React.useEffect !== 'function' || typeof React.useRef !== 'function') return null;
+    if (SPEECH.crisisReact !== React) {
+      SPEECH.crisisReact = React;
+      SPEECH.Crisis = function ArithmeticCrisisEffect(props) {
+        var seenRef = React.useRef(null);
+        if (seenRef.current === null) seenRef.current = Object.create(null);
+        React.useEffect(function () {
+          if (!props.active) { seenRef.current = Object.create(null); return; }
+          var seen = seenRef.current;
+          var prefix = String(props.profile) + '::';
+          Object.keys(seen).forEach(function (k) { if (k.indexOf(prefix) !== 0) delete seen[k]; });
+          var key = prefix + String(props.field || 'text');
+          if (seen[key]) return;
+          seen[key] = true;
+          if (typeof props.onFlag === 'function') {
+            try { props.onFlag(props.payload || { severity: 'critical', category: 'self_harm_or_crisis', source: 'stem_arithmetic', aiGenerated: false }); } catch (e) { /* host handler failed */ }
+          }
+        });
+        return null;
+      };
+    }
+    return SPEECH.Crisis;
   }
   try {
     if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
@@ -1787,17 +2037,177 @@
     }
   } catch (e) { /* no page events here */ }
 
+  /* ===== Wave 36 pure engines: area-model lab, place-value shift lab, offline strategy coach ===== */
+  function _w36Int(v, lo, hi, fb) {
+    var n = Math.round(Number(v));
+    return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fb;
+  }
+  function _w36Dedupe(options, correct, want) {
+    var seen = {}, out = [];
+    seen[String(correct.value)] = true;
+    for (var i = 0; i < options.length && out.length < want; i++) {
+      var key = String(options[i].value);
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push(options[i]);
+    }
+    return out;
+  }
+  // (a1 + a2)(b1 + b2) = a1*b1 + a1*b2 + a2*b1 + a2*b2, plus rounding compensation on a.
+  function areaModelFor(a, b, splitA, splitB) {
+    a = _w36Int(a, 1, 99, 24);
+    b = _w36Int(b, 1, 99, 13);
+    var defA = Math.floor(a / 10) * 10, defB = Math.floor(b / 10) * 10;
+    var a1 = _w36Int(splitA == null ? defA : splitA, 0, a, defA);
+    var b1 = _w36Int(splitB == null ? defB : splitB, 0, b, defB);
+    var a2 = a - a1, b2 = b - b1;
+    var parts = [
+      { id: 'a1b1', x: a1, y: b1, area: a1 * b1 },
+      { id: 'a2b1', x: a2, y: b1, area: a2 * b1 },
+      { id: 'a1b2', x: a1, y: b2, area: a1 * b2 },
+      { id: 'a2b2', x: a2, y: b2, area: a2 * b2 }
+    ];
+    var total = a * b;
+    var rounded = Math.max(10, Math.round(a / 10) * 10);
+    var delta = a - rounded;
+    var comp = { rounded: rounded, delta: delta, sign: delta >= 0 ? '+' : '\u2212', roundedProduct: rounded * b, correction: Math.abs(delta) * b, total: total };
+    var wrongs = [
+      { kind: 'cross', value: a1 * b1 + a2 * b2 },
+      { kind: 'corner', value: a1 * b1 + a1 * b2 + a2 * b1 },
+      { kind: 'sum', value: a + b },
+      { kind: 'off', value: total + 10 },
+      { kind: 'off', value: Math.max(0, total - 10) },
+      { kind: 'off', value: total + a }
+    ];
+    var picks = _w36Dedupe(wrongs, { value: total }, 2);
+    var options = picks.concat([{ kind: 'right', value: total }]);
+    var rot = (a + b) % 3;
+    options = options.slice(rot).concat(options.slice(0, rot));
+    return { a: a, b: b, a1: a1, a2: a2, b1: b1, b2: b2, parts: parts, total: total, comp: comp, options: options, sig: [a, b, a1, b1].join(':') };
+  }
+  // Digit columns for x * 10^k: every digit keeps its value and moves |k| columns (left for k > 0, right for k < 0).
+  function _w36CanonDecimal(digitsByExp) {
+    var exps = Object.keys(digitsByExp).map(Number).filter(function (e) { return digitsByExp[e] !== 0; });
+    if (!exps.length) return '0';
+    var top = Math.max(0, Math.max.apply(null, exps)), bottom = Math.min(0, Math.min.apply(null, exps));
+    var s = '';
+    for (var e = top; e >= bottom; e--) {
+      s += String(digitsByExp[e] || 0);
+      if (e === 0 && bottom < 0) s += '.';
+    }
+    return s;
+  }
+  function placeShiftFor(xRaw, kRaw) {
+    var s = String(xRaw == null ? '' : xRaw).trim();
+    if (!/^\d{1,4}(\.\d{1,3})?$/.test(s)) s = '3.4';
+    var k = _w36Int(kRaw, -3, 3, 1);
+    var parts = s.split('.'), intPart = parts[0], frac = parts[1] || '';
+    var all = intPart + frac, before = {}, after = {};
+    for (var i = 0; i < all.length; i++) {
+      var e = intPart.length - 1 - i;
+      var dg = Number(all.charAt(i));
+      before[e] = dg;
+      after[e + k] = dg;
+    }
+    var xText = _w36CanonDecimal(before);
+    var result = _w36CanonDecimal(after);
+    var lo = Math.min.apply(null, Object.keys(before).map(Number)), hi = Math.max.apply(null, Object.keys(before).map(Number));
+    var lo2 = lo + k, hi2 = hi + k;
+    var colLo = Math.min(lo, lo2, 0), colHi = Math.max(hi, hi2, 0);
+    var cols = [];
+    for (var c = colHi; c >= colLo; c--) cols.push({ e: c, before: Object.prototype.hasOwnProperty.call(before, c) ? before[c] : null, after: Object.prototype.hasOwnProperty.call(after, c) ? after[c] : null });
+    var ak = Math.abs(k), mult = Math.pow(10, ak);
+    var inverse = {};
+    Object.keys(before).map(Number).forEach(function (e) { inverse[e - k] = before[e]; });
+    var zeros = function (n) { return new Array(n + 1).join('0'); };
+    var distract = [];
+    if (k > 0 && xText.indexOf('.') >= 0) distract.push({ kind: 'append', value: xText + zeros(k) });
+    if (k < 0 && frac) distract.push({ kind: 'insert', value: intPart.replace(/^0+(?=\d)/, '') + '.' + zeros(ak) + frac });
+    distract.push({ kind: 'wrongdir', value: _w36CanonDecimal(inverse) });
+    var stepOff = {};
+    Object.keys(before).map(Number).forEach(function (e) { stepOff[e + k + (k > 0 ? 1 : -1)] = before[e]; });
+    distract.push({ kind: 'off', value: _w36CanonDecimal(stepOff) });
+    var picks = _w36Dedupe(distract, { value: result }, 2);
+    var options = picks.concat([{ kind: 'right', value: result }]);
+    var rot = (all.length + ak + 1) % 3;
+    options = options.slice(rot).concat(options.slice(0, rot));
+    return { x: xText, k: k, result: result, factor: k === 0 ? '1' : String(mult), op: k >= 0 ? '\u00D7' : '\u00F7', cols: cols, options: options, sig: xText + ':' + k };
+  }
+  // Euclidean division: a = b*q + r with 0 <= r < b.
+  function divisionPartitionFor(aRaw, bRaw) {
+    var a = _w36Int(aRaw, 0, 120, 47), b = _w36Int(bRaw, 2, 12, 6);
+    var q = Math.floor(a / b), r = a - b * q;
+    return { a: a, b: b, q: q, r: r, ok: a === b * q + r && r >= 0 && r < b };
+  }
+  // Offline, deterministic strategy coach: no AI, no network. Never states the final answer.
+  function _w36LeadRound(x) {
+    if (!(x > 0)) return 0;
+    var mag = Math.pow(10, Math.floor(Math.log(x) / Math.LN10 + 1e-12));
+    return Math.round(x / mag) * mag;
+  }
+  function _w36IsPow10(x) {
+    if (!(x > 0)) return false;
+    var l = Math.log(x) / Math.LN10;
+    return Math.abs(l - Math.round(l)) < 1e-9;
+  }
+  function coachPlanFor(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u2060-\u206F\uFEFF]/g, '').trim();
+    if (!s) return { ok: false, reason: 'empty' };
+    if (s.length > 40) return { ok: false, reason: 'long' };
+    var m = /^(\d{1,5}(?:\.\d{1,3})?)\s*([+\-\u2212\u2013\u00D7x*\u00F7\/])\s*(\d{1,5}(?:\.\d{1,3})?)$/i.exec(s);
+    if (!m) return { ok: false, reason: 'format' };
+    var a = parseFloat(m[1]), b = parseFloat(m[3]), sym = m[2];
+    var op = sym === '+' ? 'add' : (sym === '-' || sym === '\u2212' || sym === '\u2013') ? 'subtract' : (sym === '\u00F7' || sym === '/') ? 'divide' : 'multiply';
+    if (op === 'divide' && b === 0) return { ok: false, reason: 'zero' };
+    if (op === 'subtract' && b > a) return { ok: false, reason: 'negative' };
+    var ints = a === Math.floor(a) && b === Math.floor(b);
+    var list = [];
+    var near = function (x) { var r = x % 10; return x === Math.floor(x) && x > 10 && r !== 0 && (r <= 3 || r >= 7); };
+    var round10 = function (x) { return Math.round(x / 10) * 10; };
+    if (op === 'add' || op === 'subtract') {
+      var pick = near(b) ? b : (op === 'add' && near(a) ? a : null);
+      if (pick != null) {
+        var other = pick === b ? a : b, pr = round10(pick), dl = pick - pr;
+        list.push({ id: 'compensate', vals: { x: pick, rounded: pr, other: other, step: roundTo(op === 'add' ? other + pr : other - pr, 6), delta: Math.abs(dl), dir: dl > 0 ? 'more' : 'less', op: op } });
+      }
+      if (ints && b >= 10) list.push({ id: 'breakApart', vals: { a: a, tens: Math.floor(b / 10) * 10, ones: b % 10, op: op, partial: roundTo(op === 'add' ? a + Math.floor(b / 10) * 10 : a - Math.floor(b / 10) * 10, 6) } });
+    } else if (op === 'multiply') {
+      var pw = _w36IsPow10(a) || _w36IsPow10(b) || (a < 1 || b < 1);
+      if (pw) list.push({ id: 'placeShift', vals: { a: a, b: b } });
+      if (ints && a >= 10 && b >= 10 && a <= 99 && b <= 99) {
+        var a1 = Math.floor(a / 10) * 10, a2 = a % 10, b1 = Math.floor(b / 10) * 10, b2 = b % 10;
+        list.push({ id: 'areaModel', vals: { a: a, b: b, a1: a1, a2: a2, b1: b1, b2: b2, p1: a1 * b1, p2: a1 * b2, p3: a2 * b1, p4: a2 * b2 } });
+      }
+      if (ints && near(a) && b < 100) list.push({ id: 'compensateMul', vals: { x: a, rounded: round10(a), b: b, big: round10(a) * b, delta: Math.abs(a - round10(a)), fix: Math.abs(a - round10(a)) * b, dir: a > round10(a) ? 'more' : 'less' } });
+      else if (ints && near(b) && a < 100) list.push({ id: 'compensateMul', vals: { x: b, rounded: round10(b), b: a, big: round10(b) * a, delta: Math.abs(b - round10(b)), fix: Math.abs(b - round10(b)) * a, dir: b > round10(b) ? 'more' : 'less' } });
+      if (ints && a % 2 === 0 && (b % 5 === 0) && b >= 5) list.push({ id: 'halveDouble', vals: { a: a, b: b, half: a / 2, dbl: b * 2 } });
+      else if (ints && b % 2 === 0 && (a % 5 === 0) && a >= 5) list.push({ id: 'halveDouble', vals: { a: b, b: a, half: b / 2, dbl: a * 2 } });
+    } else {
+      var q = Math.floor(a / b), r = roundTo(a - q * b, 6);
+      if (ints && r === 0) list.push({ id: 'thinkMultiply', vals: { a: a, b: b } });
+      else if (ints) list.push({ id: 'partition', vals: { a: a, b: b, q: q, r: r } });
+      else list.push({ id: 'placeShift', vals: { a: a, b: b } });
+    }
+    if (!list.length) list.push({ id: 'breakApartPlain', vals: { a: a, b: b, op: op } });
+    var ra = _w36LeadRound(a), rb = _w36LeadRound(b), est = null;
+    if (op === 'add') est = ra + rb; else if (op === 'subtract') est = Math.max(0, ra - rb); else if (op === 'multiply') est = ra * rb; else if (rb > 0) est = roundTo(ra / rb, 3);
+    return { ok: true, op: op, a: a, b: b, sym: sym, strategies: list, estimate: est == null ? null : roundTo(est, 6), ra: ra, rb: rb };
+  }
+
   // Quest labels are read outside render, so they use the last render's translator.
   var questT = IDENTITY_T;
 
-  window.ArithmeticStrategyPure = {
+  var ARITH_SPEECH_VIEW = {};
+  Object.defineProperty(ARITH_SPEECH_VIEW, 'active', { get: function () { return SPEECH.active; }, enumerable: true });
+  Object.defineProperty(ARITH_SPEECH_VIEW, 'gen', { get: function () { return SPEECH.gen; }, enumerable: true });
+  var ARITH_PURE = _arithDeepFreeze(_arithCloneData({
     learningPaths: LEARNING_PATHS,
     pathProgress: pathProgress,
     pathStepCount: pathStepCount,
     tabOrderFor: tabOrderFor,
     mentalKeyFor: mentalKeyFor,
     cancelOwnSpeech: cancelOwnSpeech,
-    speechState: SPEECH,
+    speechState: ARITH_SPEECH_VIEW,
     mentalIds: MENTAL_IDS.slice(),
     mentalOps: MENTAL_OPS,
     mentalFit: mentalFit,
@@ -1836,7 +2246,7 @@
     generateProblem: generateProblem,
     parseGenId: parseGenId,
     genErrorCase: genErrorCase,
-    classicErrorCase: function (index, t) { return classicErrorCase(t || IDENTITY_T, index); },
+    classicErrorCase: function (index, trFn) { return classicErrorCase(trFn || IDENTITY_T, index); },
     workedExample: workedExample,
     blankCount: blankCount,
     columnAddition: columnAddition,
@@ -1851,8 +2261,19 @@
     successfulOperationMap: successfulOperationMap,
     practice: PRACTICE.slice(),
     errors: ERROR_CASES.slice(),
-    wordProblems: WORD_PROBLEMS.slice()
-  };
+    wordProblems: WORD_PROBLEMS.slice(),
+    areaModelFor: areaModelFor,
+    placeShiftFor: placeShiftFor,
+    divisionPartitionFor: divisionPartitionFor,
+    coachPlanFor: coachPlanFor,
+    screenCrisis: _arithScreenCrisis,
+    crisisForms: _arithCrisisForms,
+    aiAllowed: _arithAiAllowed,
+    globalMuted: _arithGlobalMuted,
+    isSafeKey: _isSafeKey,
+    safeOwnGet: _safeOwnGet
+  }));
+  window.ArithmeticStrategyPure = ARITH_PURE;
 
   function normalizeTeacher(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
@@ -1885,7 +2306,7 @@
     var keys = Object.keys(map);
     if (keys.length <= max) return map;
     var out = {};
-    keys.slice(keys.length - max).forEach(function (key) { out[key] = map[key]; });
+    keys.slice(keys.length - max).forEach(function (key) { if (_isSafeKey(key)) out[key] = map[key]; });
     return out;
   }
 
@@ -1940,10 +2361,11 @@
     desc: 'Learn addition, subtraction, multiplication, and division through models, strategies, estimation, and mistake analysis.',
     color: 'blue',
     category: 'math',
+    _engine: ARITH_PURE,
     questHooks: [
-      { id: 'practice_5', get label() { var t = questT; return t('stem.arithmetic.quest_practice5', 'Solve 5 arithmetic challenges'); }, icon: '🎯', check: function (d) { return countSolved(d.practiceSolved, PRACTICE_IDS) + genSolvedCount(d) >= 5; }, progress: function (d) { var t = questT; return fill(t('stem.arithmetic.quest_practice5_progress', '{n}/5 correct'), { n: Math.min(5, countSolved(d.practiceSolved, PRACTICE_IDS) + genSolvedCount(d)) }); } },
-      { id: 'all_operations', get label() { var t = questT; return t('stem.arithmetic.quest_all_ops', 'Successfully use all four operations'); }, icon: '🌈', check: function (d) { return successfulOperationCount(d) >= 4; }, progress: function (d) { var t = questT; return fill(t('stem.arithmetic.quest_all_ops_progress', '{n}/4 operations'), { n: successfulOperationCount(d) }); } },
-      { id: 'error_detective', get label() { var t = questT; return t('stem.arithmetic.quest_error_detective', 'Explain 3 common mistakes'); }, icon: '🔎', check: function (d) { return errorSolvedCount(d.errorSolvedCases) >= 3; }, progress: function (d) { var t = questT; return fill(t('stem.arithmetic.quest_error_detective_progress', '{n}/3 mistakes'), { n: Math.min(3, errorSolvedCount(d.errorSolvedCases)) }); } }
+      { id: 'practice_5', get label() { var trFn = questT; return trFn('stem.arithmetic.quest_practice5', 'Solve 5 arithmetic challenges'); }, icon: '🎯', check: function (d) { return countSolved(d.practiceSolved, PRACTICE_IDS) + genSolvedCount(d) >= 5; }, progress: function (d) { var trFn = questT; return fill(trFn('stem.arithmetic.quest_practice5_progress', '{n}/5 correct'), { n: Math.min(5, countSolved(d.practiceSolved, PRACTICE_IDS) + genSolvedCount(d)) }); } },
+      { id: 'all_operations', get label() { var trFn = questT; return trFn('stem.arithmetic.quest_all_ops', 'Successfully use all four operations'); }, icon: '🌈', check: function (d) { return successfulOperationCount(d) >= 4; }, progress: function (d) { var trFn = questT; return fill(trFn('stem.arithmetic.quest_all_ops_progress', '{n}/4 operations'), { n: successfulOperationCount(d) }); } },
+      { id: 'error_detective', get label() { var trFn = questT; return trFn('stem.arithmetic.quest_error_detective', 'Explain 3 common mistakes'); }, icon: '🔎', check: function (d) { return errorSolvedCount(d.errorSolvedCases) >= 3; }, progress: function (d) { var trFn = questT; return fill(trFn('stem.arithmetic.quest_error_detective_progress', '{n}/3 mistakes'), { n: Math.min(3, errorSolvedCount(d.errorSolvedCases)) }); } }
     ],
     render: function (ctx) {
       var React = ctx.React;
@@ -1951,11 +2373,13 @@
       var rootData = (ctx.toolData && typeof ctx.toolData === 'object' && !Array.isArray(ctx.toolData)) ? ctx.toolData : {};
       var d = rootData._arithmeticStudio;
       if (!d || typeof d !== 'object' || Array.isArray(d)) d = {};
-      var t = function (key, fallback) {
+      var tr = function (key, fallback) {
         try { var translated = typeof ctx.t === 'function' ? ctx.t(key, fallback) : null; return translated == null ? fallback : translated; }
         catch (_) { return fallback; }
       };
-      questT = t;
+      // Wave 36: `tr` is the fail-safe translator for every key; `t` is the ctx.t declaration (kept for the two pinned literal row-header keys).
+      var t = ctx.t || tr;
+      questT = tr;
       var isDark = !!ctx.isDark;
       var isContrast = !!ctx.isContrast;
       var bg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
@@ -2004,7 +2428,7 @@
       var subtractInvalid = operation === 'subtract' && b > a;
       var customResult = calculate(operation, a, b);
       var customEstimate = estimatePlan(operation, a, b);
-      var customSteps = strategySteps(operation, a, b, t);
+      var customSteps = strategySteps(operation, a, b, tr);
       var showModel = d.showModel !== false;
       var showSteps = !!d.showSteps;
       var learnSig = operation + ':' + a + ':' + b;
@@ -2062,7 +2486,7 @@
       // ---- Error Detective: four classic cases, then generated ones forever.
       var errorIndex = clampInt(d.errorIndex, 0, 9999999, 0);
       var errorBase = errorIndex < CLASSIC_ERRORS.length ? null : genErrorCase(band, errorIndex);
-      var errorCase = errorBase ? errorCaseCopy(errorBase) : classicErrorCase(t, errorIndex);
+      var errorCase = errorBase ? errorCaseCopy(errorBase) : classicErrorCase(tr, errorIndex);
       var errorSolvedNow = !!((d.errorSolvedCases || {})[errorCase.id]);
       var errorRevealedNow = !!((d.errorRevealed || {})[errorCase.id]);
       var errorTries = d.errorTriesFor === errorCase.id ? clampInt(d.errorTries, 0, 99, 0) : 0;
@@ -2088,7 +2512,7 @@
       var wordProblem = wordProblemFromState(d);
       var wordProblemIndex = WORD_IDS.indexOf(wordProblem.id);
       var wordExpected = expectedWordResponse(wordProblem);
-      var wordText = wordCopy(t, wordProblem.id);
+      var wordText = wordCopy(tr, wordProblem.id);
       var selectedWordOperation = OPERATIONS[d.wordOperation] ? d.wordOperation : null;
       var wordAnswerInput = d.wordAnswer == null ? '' : String(d.wordAnswer);
       var wordRemainderInput = d.wordRemainder == null ? '' : String(d.wordRemainder);
@@ -2098,7 +2522,12 @@
 
       // ---- Read-aloud and AI hints (both optional; offline paths always work).
       var hasSpeech = typeof window !== 'undefined' && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function';
-      var aiCanAsk = ctx.aiAvailable !== false && ctx.aiHintsEnabled !== false && _arithAiAllowed(ctx.getHint);
+      var crisisRes = _arithScreenData(d);
+      var xpProfile = String(ctx.activeProfileId == null || ctx.activeProfileId === '' ? 'default' : ctx.activeProfileId);
+      var aiGetHint = null;
+      try { aiGetHint = ctx.getHint; } catch (_) { aiGetHint = null; }
+      var aiCanAsk = !crisisRes.crisis && _arithAiAllowed(aiGetHint, ctx);
+      RT.live = { ctx: ctx, d: d };
       function mapOf(key) { var m = d[key]; return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; }
       // The same problem solved (or shown) under another id earns nothing: say
       // so on the item (noCreditFor 'scope:id') and in the one announcement.
@@ -2208,13 +2637,28 @@
         ctx.setToolData(function (prev) {
           var current = (prev && prev._arithmeticStudio) || {};
           var changes = typeof patch === 'function' ? patch(current) : patch;
-          var next = Object.assign({}, current, changes || {});
-          return Object.assign({}, prev || {}, { _arithmeticStudio: next });
+          var next = _safeAssign(current, changes || {});
+          return _safeAssign(prev || {}, { _arithmeticStudio: next });
         });
       }
 
       function announce(message) {
         if (typeof ctx.announceToSR === 'function') ctx.announceToSR(message);
+      }
+
+      // Reload-persistent, activeProfileId-scoped XP: the key is remembered in tool data and in memory,
+      // so a double click, a reload or a repeated solve never pays twice.
+      var xpPersisted = plainMap(d.xpAwarded);
+      function awardXpOnce(key, pts, label) {
+        if (typeof ctx.awardXP !== 'function') return false;
+        var n = Number(pts);
+        if (!isFinite(n) || n <= 0) return false;
+        var sk = xpProfile + '::' + String(key);
+        if (RT.xp[sk] === true || _safeOwnGet(xpPersisted, sk, false) === true) return false;
+        RT.xp[sk] = true;
+        update(function (current) { var m = _safeAssign(plainMap(current.xpAwarded)); m[sk] = true; return { xpAwarded: capMap(m, 600) }; });
+        try { ctx.awardXP('arithmeticStudio', n, label); } catch (_) { /* host XP unavailable */ }
+        return true;
       }
 
       function openTool(id) {
@@ -2317,7 +2761,7 @@
         function colLine(col) {
           return fill(c.op === 'add'
             ? t('stem.arithmetic.work_col_add', '{place}: {x} + {y} = {s}, and the learner wrote {w}.')
-            : t('stem.arithmetic.work_col_sub', '{place}: the learner worked {x} − {y} and wrote {w}.'), { place: placeName(t, col.place), x: col.x, y: col.y, s: col.s, w: col.w });
+            : t('stem.arithmetic.work_col_sub', '{place}: the learner worked {x} − {y} and wrote {w}.'), { place: placeName(tr, col.place), x: col.x, y: col.y, s: col.s, w: col.w });
         }
         if (c.kind === 'remainder_big') {
           prompt = fill(t('stem.arithmetic.gen_prompt_remainder', 'A learner says {a} ÷ {b} = {q} remainder {r}.'), { a: c.a, b: c.b, q: c.wrongQ, r: c.wrongR });
@@ -2371,7 +2815,7 @@
           var nextB = op === 'subtract' ? Math.min(clampInt(current.b, 0, 9999, 27), clampInt(current.a, 0, 99999, 58)) : current.b;
           return { operation: op, b: nextB, aDraft: null, bDraft: null, practiceIndex: current.level != null || current.practiceIndex != null ? 0 : current.practiceIndex, practiceProblemId: null, answerInput: '', remainderInput: '', estimateInput: '', feedback: null, estimateLocked: false, estimateStatus: null, estimateTries: 0, practiceTry: 0, practiceErrorKind: null, showPracticeHint: false, wordAnswer: '', wordRemainder: '', wordFeedback: null };
         });
-        announce(fill(t('stem.arithmetic.op_selected', '{op} selected.'), { op: opLabel(t, op) }));
+        announce(fill(t('stem.arithmetic.op_selected', '{op} selected.'), { op: opLabel(tr, op) }));
       }
 
       function onOperandInput(which, raw) {
@@ -2480,12 +2924,12 @@
         var repeatWhy = complete && !practiceSolvedNow && !practiceRevealedNow && practiceSource === 'generated' ? repeatReason(problem.id, d.genSolved, d.practiceRevealedIds) : null;
         var source = practiceSource, id = problem.id, op = problem.op;
         update(function (current) {
-          var solved = Object.assign({}, current[solvedMapKey] || {});
-          var missed = Object.assign({}, current[missedMapKey] || {});
-          var used = Object.assign({}, current.operationsUsed || {});
-          var completedOperations = Object.assign({}, current.operationsCompleted || {});
-          var estimates = Object.assign({}, current.practiceEstimates || {});
-          var revealed = Object.assign({}, current.practiceRevealedIds || {});
+          var solved = _safeAssign(current[solvedMapKey] || {});
+          var missed = _safeAssign(current[missedMapKey] || {});
+          var used = _safeAssign(current.operationsUsed || {});
+          var completedOperations = _safeAssign(current.operationsCompleted || {});
+          var estimates = _safeAssign(current.practiceEstimates || {});
+          var revealed = _safeAssign(current.practiceRevealedIds || {});
           var log = current.missLog;
           if (complete) {
             solved[id] = true;
@@ -2524,9 +2968,7 @@
           }
           return patch;
         });
-        if (awardable && typeof ctx.awardXP === 'function') {
-          ctx.awardXP('arithmeticStudio', source === 'set' ? 4 : 2, t('stem.arithmetic.arithmetic_strategy_challenge', 'Arithmetic strategy challenge'));
-        }
+        if (awardable) awardXpOnce('practice:' + source + ':' + id, source === 'set' ? 4 : 2, t('stem.arithmetic.arithmetic_strategy_challenge', 'Arithmetic strategy challenge'));
         if (complete) rescueFocus('[data-practice-next]');
         if (complete) announce(withRepeatNote(needsEstimate ? t('stem.arithmetic.correct_the_exact_answer_and_estimate_', 'Correct. The exact answer and estimate are consistent.') : t('stem.arithmetic.correct_fact_sr', 'Correct.'), repeatWhy));
         else if (exactCorrect) announce(t('stem.arithmetic.exact_right_estimate_far_sr', 'Your exact answer is correct. Revise the estimate so it is close enough to check reasonableness.'));
@@ -2537,7 +2979,7 @@
         if (practiceSolvedNow || practiceFeedback === 'revealed' || practiceFeedback === 'correct' || practiceFeedback === 'estimate' || practiceTry < 2 || !teacher.reveals) return;
         var id = problem.id, op = problem.op, source = practiceSource;
         update(function (current) {
-          var revealed = Object.assign({}, plainMap(current.practiceRevealedIds));
+          var revealed = _safeAssign(plainMap(current.practiceRevealedIds));
           revealed[id] = true;
           var patch = {
             feedback: 'revealed', practiceProblemId: id,
@@ -2602,9 +3044,9 @@
         var id = errorCase.id;
         var wrongList = correct ? errorWrongNow : errorWrongNow.concat([choice]);
         update(function (current) {
-          var solved = Object.assign({}, plainMap(current.errorSolvedCases));
-          var missed = Object.assign({}, plainMap(current.errorMissedCases));
-          var revealedMap = Object.assign({}, plainMap(current.errorRevealed));
+          var solved = _safeAssign(plainMap(current.errorSolvedCases));
+          var missed = _safeAssign(plainMap(current.errorMissedCases));
+          var revealedMap = _safeAssign(plainMap(current.errorRevealed));
           var log = current.missLog;
           if (correct && !eliminated) { solved[id] = true; delete missed[id]; }
           else if (eliminated) { missed[id] = true; revealedMap[id] = true; }
@@ -2614,7 +3056,7 @@
           }
           return { errorChoice: choice, errorFeedback: eliminated ? 'eliminated' : correct ? 'correct' : 'try', errorTries: tries, errorTriesFor: id, errorWrong: wrongList, errorRuledOut: addFlag(current, 'errorRuledOut', id + '|' + choice, !correct), errorSolvedCases: capMap(solved, 300), errorMissedCases: capMap(missed, 300), errorRevealed: capMap(revealedMap, 300), errorSolved: errorSolvedCount(solved), missLog: log };
         });
-        if (awardable && typeof ctx.awardXP === 'function') ctx.awardXP('arithmeticStudio', 2, t('stem.arithmetic.arithmetic_error_detective', 'Arithmetic error detective'));
+        if (awardable) awardXpOnce('error:' + id, 2, t('stem.arithmetic.arithmetic_error_detective', 'Arithmetic error detective'));
         announce(eliminated
           ? fill(t('stem.arithmetic.diagnosis_eliminated_sr', 'That is the key error, found by ruling out the other choices, so this case earns no points and stays on your missed list. {explain}'), { explain: errorCase.explain })
           : correct
@@ -2626,7 +3068,7 @@
         if (errorSolvedNow || errorFeedbackNow !== 'try' || errorTries < 2 || !teacher.reveals) return;
         var id = errorCase.id, keyLabel = (errorCase.choices.filter(function (c) { return c.id === errorCase.answer; })[0] || {}).label;
         update(function (current) {
-          var revealedMap = Object.assign({}, plainMap(current.errorRevealed));
+          var revealedMap = _safeAssign(plainMap(current.errorRevealed));
           revealedMap[id] = true;
           return { errorFeedback: 'revealed', errorTriesFor: id, errorRevealed: capMap(revealedMap, 300), missLog: pushMiss(current.missLog, { src: 'errors', id: id, op: errorCase.op, prompt: errorCase.prompt, given: d.errorChoice, kind: 'diagnosis', revealed: true }) };
         });
@@ -2658,11 +3100,11 @@
         var firstSolve = correct && !(d.wordSolvedCases && d.wordSolvedCases[wordProblem.id]) && !wordRevealedNow;
         var nextTry = wordTry + (correct ? 0 : 1);
         update(function (current) {
-          var solved = Object.assign({}, current.wordSolvedCases || {});
-          var missed = Object.assign({}, current.wordMissedCases || {});
-          var attempts = Object.assign({}, current.wordAttempts || {});
-          var used = Object.assign({}, current.operationsUsed || {});
-          var completedOperations = Object.assign({}, current.operationsCompleted || {});
+          var solved = _safeAssign(current.wordSolvedCases || {});
+          var missed = _safeAssign(current.wordMissedCases || {});
+          var attempts = _safeAssign(current.wordAttempts || {});
+          var used = _safeAssign(current.operationsUsed || {});
+          var completedOperations = _safeAssign(current.operationsCompleted || {});
           var log = current.missLog;
           attempts[wordProblem.id] = (attempts[wordProblem.id] || 0) + 1;
           if (correct) {
@@ -2689,7 +3131,7 @@
             missLog: log
           };
         });
-        if (firstSolve && typeof ctx.awardXP === 'function') ctx.awardXP('arithmeticStudio', 3, t('stem.arithmetic.arithmetic_word_problem', 'Arithmetic word problem'));
+        if (firstSolve) awardXpOnce('word:' + wordProblem.id, 3, t('stem.arithmetic.arithmetic_word_problem', 'Arithmetic word problem'));
         announce(correct ? t('stem.arithmetic.correct_the_operation_and_context_answ', 'Correct. The operation and context answer both fit the story.') : !operationCorrect ? t('stem.arithmetic.reconsider_which_operation_represents_', 'Reconsider which operation represents the relationship in the story.') : t('stem.arithmetic.the_operation_fits_recheck_how_the_con', 'The operation fits. Recheck how the context changes the numerical result.'));
       }
 
@@ -2697,7 +3139,7 @@
         if ((d.wordSolvedCases && d.wordSolvedCases[wordProblem.id]) || wordTry < 2 || !teacher.reveals || d.wordFeedback === 'revealed') return;
         var p = wordProblem;
         update(function (current) {
-          var revealed = Object.assign({}, plainMap(current.wordRevealed));
+          var revealed = _safeAssign(plainMap(current.wordRevealed));
           revealed[p.id] = true;
           return { wordProblemId: p.id, wordIndex: wordProblemIndex, wordFeedback: 'revealed', wordRevealed: revealed, missLog: pushMiss(current.missLog, { src: 'word', id: p.id, op: p.op, a: p.a, b: p.b, given: (selectedWordOperation ? sym(selectedWordOperation) + ' ' : '') + wordAnswerInput, kind: selectedWordOperation === p.op ? 'word_context' : 'word_operation', revealed: true }) };
         });
@@ -2707,13 +3149,13 @@
       function wordRevealText() {
         return fill(wordExpected.requiresRemainder
           ? t('stem.arithmetic.word_revealed_rem', '{op} models the story: {x} {unit}, with {r} left over. This one earns no points, and it stays on your missed list.')
-          : t('stem.arithmetic.word_revealed', '{op} models the story, and the answer is {x} {unit}. This one earns no points, and it stays on your missed list.'), { op: opLabel(t, wordProblem.op), x: wordExpected.answer, unit: wordText.unit, r: wordExpected.remainder });
+          : t('stem.arithmetic.word_revealed', '{op} models the story, and the answer is {x} {unit}. This one earns no points, and it stays on your missed list.'), { op: opLabel(tr, wordProblem.op), x: wordExpected.answer, unit: wordText.unit, r: wordExpected.remainder });
       }
 
       function chooseWordOperation(op) {
         if (d.wordFeedback === 'revealed') return;
         update({ wordProblemId: wordProblem.id, wordIndex: wordProblemIndex, wordOperation: op, wordFeedback: null });
-        announce(fill(t('stem.arithmetic.op_chosen_for_story', '{op} chosen for this story.'), { op: opLabel(t, op) }));
+        announce(fill(t('stem.arithmetic.op_chosen_for_story', '{op} chosen for this story.'), { op: opLabel(tr, op) }));
       }
 
       function moveToWord(id) {
@@ -2732,7 +3174,7 @@
       // Reads only what is on screen: the steps state the exact result, so they
       // are read after the prediction (or when the student opens them).
       function learnReadText() {
-        var intro = fill(t('stem.arithmetic.tts_intro', '{op}. {a} {sym} {b}.'), { op: opLabel(t, operation), a: a, sym: opMeta.symbol, b: b });
+        var intro = fill(t('stem.arithmetic.tts_intro', '{op}. {a} {sym} {b}.'), { op: opLabel(tr, operation), a: a, sym: opMeta.symbol, b: b });
         var open = showSteps || d.learnRevealSig === learnSig || (d.learnPredictionSig === learnSig && d.learnPredictionResult === 'correct');
         return intro + ' ' + (open ? customSteps.join(' ') : t('stem.arithmetic.tts_predict_first', 'Predict the result first. The strategy steps are read aloud once you open them.'));
       }
@@ -2763,6 +3205,7 @@
         }
         if (typeof ctx.callTTS === 'function') {
           var req, gen = SPEECH.gen;
+          SPEECH.host = true;
           try { req = ctx.callTTS(text, null, null, { force: true }); } catch (e) { if (!_arithGlobalMuted() && !viaBrowser()) unavailable(); return; }
           Promise.resolve(req).then(function (url) { if (SPEECH.gen === gen && !url && !_arithGlobalMuted() && !viaBrowser()) unavailable(); }, function () { if (SPEECH.gen === gen && !_arithGlobalMuted() && !viaBrowser()) unavailable(); });
           return;
@@ -2782,18 +3225,29 @@
         if (!aiCanAsk || tries < 2) return null;
         var status = d.aiHintKey === key ? d.aiHintStatus : null;
         function ask() {
+          var seq = ++RT.reqSeq;
           update({ aiHintKey: key, aiHintStatus: 'pending', aiHintText: '' });
           announce(t('stem.arithmetic.ai_hint_pending_sr', 'Asking for an AI hint.'));
-          try {
-            ctx.getHint('arithmeticStudio', question, String(wrongAnswer == null ? '' : wrongAnswer), String(correctAnswer), tries, function (text) {
+          function fail() {
+            if (!RT.mounted || RT.reqSeq !== seq) return;
+            update({ aiHintKey: key, aiHintStatus: 'none', aiHintText: '' });
+            announce(t('stem.arithmetic.ai_hint_none', 'No AI hint is available right now. Use the hint from the tool, then try again.'));
+          }
+          // Click-time re-check: the 5-signal gate and the live persisted crisis state, off the render path.
+          Promise.resolve().then(function () {
+            if (!RT.mounted || RT.reqSeq !== seq) return;
+            var live = RT.live || { ctx: ctx, d: d };
+            var lctx = live.ctx || ctx;
+            var gh = null;
+            try { gh = lctx.getHint; } catch (e) { gh = null; }
+            if (!_arithAiAllowed(gh, lctx) || _arithScreenData(live.d).crisis) { fail(); return; }
+            gh.call(lctx, 'arithmeticStudio', question, String(wrongAnswer == null ? '' : wrongAnswer), String(correctAnswer), tries, function (text) {
+              if (!RT.mounted || RT.reqSeq !== seq) return;
               var clean = String(text == null ? '' : text).trim();
               update(function (current) { return current.aiHintKey === key ? { aiHintStatus: clean ? 'done' : 'none', aiHintText: clean } : {}; });
               if (clean) announce(clean);
             });
-          } catch (e) {
-            update({ aiHintKey: key, aiHintStatus: 'none', aiHintText: '' });
-            announce(t('stem.arithmetic.ai_hint_none', 'No AI hint is available right now. Use the hint from the tool, then try again.'));
-          }
+          }).catch(function () { fail(); });
         }
         return h('div', { className: 'space-y-1', 'data-ai-hint': status || 'ready' },
           status !== 'done' && status !== 'pending' && h('button', { type: 'button', onClick: ask, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: outlineAccent }, t('stem.arithmetic.ai_hint_ask', 'Ask for an AI hint')),
@@ -2823,7 +3277,7 @@
       function setTeacher(patch) {
         update(function (current) {
           var base = normalizeTeacher(current.teacher);
-          return { teacher: Object.assign({}, base, patch), teacherMsg: null };
+          return { teacher: _safeAssign(base, patch), teacherMsg: null };
         });
       }
 
@@ -2865,7 +3319,7 @@
             var meta = OPERATIONS[op], active = operation === op;
             return h('button', { key: op, type: 'button', onClick: function () { markOperation(op); }, 'aria-pressed': active,
               className: 'rounded-xl px-3 py-2 text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-offset-2',
-              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? themeAccent(meta) : card, color: active ? (isContrast ? '#000000' : '#ffffff') : text, border: '2px solid ' + themeAccent(meta) } }, meta.symbol + ' ' + opLabel(t, op));
+              style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? themeAccent(meta) : card, color: active ? (isContrast ? '#000000' : '#ffffff') : text, border: '2px solid ' + themeAccent(meta) } }, meta.symbol + ' ' + opLabel(tr, op));
           })
         );
       }
@@ -2874,8 +3328,8 @@
         var meta = OPERATIONS[op];
         return h('div', { className: 'rounded-2xl p-4 text-center', style: { background: themeSoft(meta), color: themeSoftText(), border: '2px solid ' + themeAccent(meta), boxShadow: cardShadow } },
           h('div', { className: 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider mb-1', style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.08)', color: isContrast ? '#fbbf24' : '#0f172a', border: '1px solid ' + themeAccent(meta) } },
-            h('span', { 'aria-hidden': 'true' }, meta.symbol), opLabel(t, op)),
-          h('div', { className: 'text-3xl sm:text-4xl font-black font-mono', style: { overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' }, 'aria-label': fill(t('stem.arithmetic.equation_label', '{a} {op} {b}'), { a: fmtNum(left), op: opLabel(t, op), b: fmtNum(right) }) }, fmtNum(left) + ' ' + meta.symbol + ' ' + fmtNum(right)),
+            h('span', { 'aria-hidden': 'true' }, meta.symbol), opLabel(tr, op)),
+          h('div', { className: 'text-3xl sm:text-4xl font-black font-mono', style: { overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' }, 'aria-label': fill(t('stem.arithmetic.equation_label', '{a} {op} {b}'), { a: fmtNum(left), op: opLabel(tr, op), b: fmtNum(right) }) }, fmtNum(left) + ' ' + meta.symbol + ' ' + fmtNum(right)),
           op === 'divide' && h('p', { className: 'mt-1 text-xs font-semibold' }, fill(t('stem.arithmetic.think_groups', 'Think: how many groups of {b} fit in {a}?'), { a: fmtNum(left), b: fmtNum(right) }))
         );
       }
@@ -2890,7 +3344,7 @@
           h('div', { className: 'overflow-x-auto mt-2' },
             h('table', { className: 'w-full text-center text-xs' },
               h('caption', { className: 'sr-only' }, fill(t('stem.arithmetic.place_table_caption', 'Place-value alignment for {a} and {b}'), { a: left, b: right })),
-              h('thead', null, h('tr', null, h('th', { scope: 'col', className: 'p-1' }, t('stem.arithmetic.number', 'Number')), placeIdx.map(function (p) { return h('th', { key: p, scope: 'col', className: 'p-1' }, placeName(t, p)); }))),
+              h('thead', null, h('tr', null, h('th', { scope: 'col', className: 'p-1' }, t('stem.arithmetic.number', 'Number')), placeIdx.map(function (p) { return h('th', { key: p, scope: 'col', className: 'p-1' }, placeName(tr, p)); }))),
               h('tbody', null,
                 [left, right].map(function (n, row) {
                   return h('tr', { key: row },
@@ -2931,9 +3385,9 @@
           ? t('stem.arithmetic.combine_places', 'Combine the units in matching places. Each disk is worth the value printed inside it.')
           : t('stem.arithmetic.start_quantity', 'Start with the first number. Exchange a larger unit when a place needs more disks.');
         if (stage.kind === 'exchange') return op === 'add'
-          ? fill(t('stem.arithmetic.exchange_up_note_v2', '{from} = {to}. You traded the disks; the total stays the same.'), { from: placeCount(t, stage.place, 10), to: placeCount(t, stage.place + 1, 1) })
-          : fill(t('stem.arithmetic.exchange_down_note_v2', '{from} = {to}. You traded the disks; the total stays the same.'), { from: placeCount(t, stage.donor, 1), to: placeCount(t, stage.place, 10) });
-        if (stage.kind === 'remove') return fill(t('stem.arithmetic.remove_note_v2', 'You took away {what}. This place is finished; move left.'), { what: placeCount(t, stage.place, stage.removed) });
+          ? fill(t('stem.arithmetic.exchange_up_note_v2', '{from} = {to}. You traded the disks; the total stays the same.'), { from: placeCount(tr, stage.place, 10), to: placeCount(tr, stage.place + 1, 1) })
+          : fill(t('stem.arithmetic.exchange_down_note_v2', '{from} = {to}. You traded the disks; the total stays the same.'), { from: placeCount(tr, stage.donor, 1), to: placeCount(tr, stage.place, 10) });
+        if (stage.kind === 'remove') return fill(t('stem.arithmetic.remove_note_v2', 'You took away {what}. This place is finished; move left.'), { what: placeCount(tr, stage.place, stage.removed) });
         if (!totalOpen) return t('stem.arithmetic.every_place_settled_hidden', 'Every place is settled. Read the disks to find the difference.');
         return fill(t('stem.arithmetic.every_place_settled_note', 'Every place is settled: {a} − {b} = {r}.'), { a: left, b: right, r: left - right });
       }
@@ -2947,10 +3401,10 @@
           var up = op === 'add';
           var from = up ? next.place : next.donor;
           return { source: from, marked: up ? 10 : 1, label: fill(t('stem.arithmetic.trade_btn', 'Trade {from} for {to}'), up
-            ? { from: placeCount(t, next.place, 10), to: placeCount(t, next.place + 1, 1) }
-            : { from: placeCount(t, next.donor, 1), to: placeCount(t, next.place, 10) }) };
+            ? { from: placeCount(tr, next.place, 10), to: placeCount(tr, next.place + 1, 1) }
+            : { from: placeCount(tr, next.donor, 1), to: placeCount(tr, next.place, 10) }) };
         }
-        if (next.kind === 'remove') return { source: next.place, marked: next.removed, label: fill(t('stem.arithmetic.take_away_btn', 'Take away {what}'), { what: placeCount(t, next.place, next.removed) }) };
+        if (next.kind === 'remove') return { source: next.place, marked: next.removed, label: fill(t('stem.arithmetic.take_away_btn', 'Take away {what}'), { what: placeCount(tr, next.place, next.removed) }) };
         return { source: null, marked: 0, label: t('stem.arithmetic.settle_btn', 'Check that every place is settled') };
       }
 
@@ -2968,7 +3422,7 @@
         var action = walkAction(op, stages[step + 1]);
         var totalOpen = !!cfg.totalOpen;
         function stageTotal(item) { return item.counts.reduce(function (sum, n, i) { return sum + n * Math.pow(10, i); }, 0); }
-        function stageExpression(item) { return item.counts.map(function (n, i) { return n ? placeCount(t, i, n) : null; }).filter(Boolean).reverse().join(' + ') || '0'; }
+        function stageExpression(item) { return item.counts.map(function (n, i) { return n ? placeCount(tr, i, n) : null; }).filter(Boolean).reverse().join(' + ') || '0'; }
         function go(to) {
           var patch = {};
           patch[cfg.sigKey] = signature;
@@ -2999,9 +3453,9 @@
               : t('stem.arithmetic.explain_final_disks', 'Explain how these disks represent the answer.'))
             : h('div', { className: 'flex flex-wrap items-center gap-2' },
               // Stays focusable at the end (aria-disabled), so focus is never dropped.
-              h('button', { type: 'button', 'data-walk-next': action ? (stages[step + 1].kind) : 'done', 'aria-disabled': action ? undefined : 'true', className: 'rounded-lg px-3 py-2 text-sm font-bold', style: action ? solidAccent(opMeta) : Object.assign({}, ghostStyle, { opacity: 0.7 }), onClick: advance },
+              h('button', { type: 'button', 'data-walk-next': action ? (stages[step + 1].kind) : 'done', 'aria-disabled': action ? undefined : 'true', className: 'rounded-lg px-3 py-2 text-sm font-bold', style: action ? solidAccent(opMeta) : _safeAssign(ghostStyle, { opacity: 0.7 }), onClick: advance },
                 action ? action.label : t('stem.arithmetic.walk_done_btn', 'All steps are done')),
-              h('button', { type: 'button', 'data-walk-back': true, 'aria-disabled': step === 0 ? 'true' : undefined, className: 'rounded-lg px-3 py-2 text-sm', style: Object.assign({}, ghostStyle, { opacity: step === 0 ? 0.6 : 1 }), onClick: function () { if (step > 0) go(step - 1); } }, t('stem.arithmetic.previous_exchange', 'Previous step')),
+              h('button', { type: 'button', 'data-walk-back': true, 'aria-disabled': step === 0 ? 'true' : undefined, className: 'rounded-lg px-3 py-2 text-sm', style: _safeAssign(ghostStyle, { opacity: step === 0 ? 0.6 : 1 }), onClick: function () { if (step > 0) go(step - 1); } }, t('stem.arithmetic.previous_exchange', 'Previous step')),
               h('span', { className: 'self-center text-xs' }, fill(t('stem.arithmetic.step_counter', 'Step {n} of {total}'), { n: step + 1, total: stages.length })),
               h('p', { className: 'text-xs w-full' }, step === stages.length - 1 ? t('stem.arithmetic.explain_final_disks', 'Explain how these disks represent the answer.') : t('stem.arithmetic.predict_next_change', 'Before moving on, predict what will change in the next step.'))
             ),
@@ -3046,11 +3500,11 @@
             var markTo = !isSource ? count : (op === 'add' && action.marked === 10 ? 10 : count);
             var activeCol = !isContrast && (isSource || delta !== 0);
             return h('div', { key: i, className: activeCol ? 'arith-place-col-active' : undefined, 'data-place': value, 'data-count': count, 'data-place-delta': delta, 'data-trade-source': isSource ? 'true' : undefined, style: Object.assign({ border: delta ? '2px dashed ' + accentText : isSource ? '2px solid ' + accentText : '1px solid ' + border, borderRadius: 8, padding: 8 }, activeCol ? { '--arith-col-glow': accentText } : null) },
-              h('p', { className: 'text-xs font-bold mb-2' }, placeCount(t, i, count)),
+              h('p', { className: 'text-xs font-bold mb-2' }, placeCount(tr, i, count)),
               delta !== 0 && h('p', { className: 'text-xs font-bold mb-2', style: { color: accentText } }, fill(delta > 0
                 ? (delta === 1 ? t('stem.arithmetic.delta_more_one', '{n} more disk than the previous step') : t('stem.arithmetic.delta_more', '{n} more disks than the previous step'))
                 : (delta === -1 ? t('stem.arithmetic.delta_fewer_one', '{n} fewer disk than the previous step') : t('stem.arithmetic.delta_fewer', '{n} fewer disks than the previous step')), { n: Math.abs(delta) })),
-              h('div', { role: 'img', 'aria-label': fill(t('stem.arithmetic.disk_group_label', '{what}: each disk is worth {v}'), { what: placeCount(t, i, count), v: value }),
+              h('div', { role: 'img', 'aria-label': fill(t('stem.arithmetic.disk_group_label', '{what}: each disk is worth {v}'), { what: placeCount(tr, i, count), v: value }),
                 // A tap on the marked disks makes the same move as the button above (pointer shortcut).
                 onClick: isSource ? advance : undefined,
                 style: { display: 'flex', flexWrap: 'wrap', gap: 4, cursor: isSource ? 'pointer' : undefined } },
@@ -3180,7 +3634,7 @@
           for (var p = width - 1; p >= 0; p--) carryRow += col.carries[p] ? '1' : ' ';
           lines = [carryRow, padLeft(left, width), '+' + padLeft(right, width - 1), new Array(width + 1).join('-'), padLeft(learnTotalOpen ? col.sum : '?', width)];
           col.carryPlaces.forEach(function (place) {
-            notes.push(fill(t('stem.arithmetic.bridge_add_carry', 'The {from} column makes {s}. Write {digit} and carry 1 to the {to}. That carried 1 is the exchange in the disk model: ten {from} became one of the {to}.'), { from: placeName(t, place - 1), to: placeName(t, place), s: col.colSums[place - 1], digit: col.colSums[place - 1] % 10 }));
+            notes.push(fill(t('stem.arithmetic.bridge_add_carry', 'The {from} column makes {s}. Write {digit} and carry 1 to the {to}. That carried 1 is the exchange in the disk model: ten {from} became one of the {to}.'), { from: placeName(tr, place - 1), to: placeName(tr, place), s: col.colSums[place - 1], digit: col.colSums[place - 1] % 10 }));
           });
           if (!notes.length) notes.push(t('stem.arithmetic.bridge_add_none', 'No column reaches 10, so nothing is carried and the disk model needs no exchange.'));
         } else if (op === 'subtract') {
@@ -3198,7 +3652,7 @@
           width = n * cell + 1;
           lines = [' ' + regroupRow, ' ' + topRow, '−' + bottomRow, new Array(width + 1).join('-'), learnTotalOpen ? ' ' + resRow : padLeft('?', width)];
           sub.events.forEach(function (ev) {
-            notes.push(fill(t('stem.arithmetic.bridge_sub_regroup', 'Regroup: exchange one of the {from} for ten {to}. The small numbers above show the new digits, exactly like the disk exchange.'), { from: placeName(t, ev.from), to: placeName(t, ev.to) }));
+            notes.push(fill(t('stem.arithmetic.bridge_sub_regroup', 'Regroup: exchange one of the {from} for ten {to}. The small numbers above show the new digits, exactly like the disk exchange.'), { from: placeName(tr, ev.from), to: placeName(tr, ev.to) }));
           });
           if (!notes.length) notes.push(t('stem.arithmetic.bridge_sub_none', 'Every top digit is big enough, so no regrouping is needed.'));
         } else if (op === 'multiply') {
@@ -3287,7 +3741,7 @@
         function setInput(i, value) {
           update(function (current) {
             var same = current.weKey === exKey && current.weInputs && typeof current.weInputs === 'object';
-            var next = Object.assign({}, same ? current.weInputs : {});
+            var next = _safeAssign(same ? current.weInputs : {});
             next[i] = value;
             return { weKey: exKey, weInputs: next, weFeedback: null, weWrongStep: null };
           });
@@ -3304,7 +3758,7 @@
         }
         function advance() {
           update(function (current) {
-            var all = Object.assign({}, current.we && typeof current.we === 'object' ? current.we : {});
+            var all = _safeAssign(current.we && typeof current.we === 'object' ? current.we : {});
             all[operation] = stage >= 3 ? { stage: 0, round: round + 1 } : { stage: stage + 1, round: round };
             return { we: all, weKey: null, weInputs: {}, weFeedback: null, weWrongStep: null };
           });
@@ -3318,7 +3772,7 @@
           var lines = [weStrategyName(operation), weStageName(stage), fill(t('stem.arithmetic.tts_problem', 'The problem is {a} {sym} {b}.'), { a: ex.a, sym: opMeta.symbol, b: ex.b })];
           ex.steps.forEach(function (step, i) {
             var open = i < firstBlank || feedback === 'correct';
-            lines.push(fill(t('stem.arithmetic.we_step_number', 'Step {n}.'), { n: i + 1 }) + ' ' + fill(weTemplate(step.key), Object.assign({}, step.vals, { ans: open ? step.ans : blankWord })));
+            lines.push(fill(t('stem.arithmetic.we_step_number', 'Step {n}.'), { n: i + 1 }) + ' ' + fill(weTemplate(step.key), _safeAssign(step.vals, { ans: open ? step.ans : blankWord })));
           });
           return lines.join(' ');
         }
@@ -3470,7 +3924,7 @@
         var nextStep = path.steps.filter(function (s) { return s.id === path.next; })[0] || null;
         return h('section', { 'data-arithmetic-path': pathBand, 'data-path-compact': hidden ? 'true' : 'false', 'aria-labelledby': 'arithmetic-path-title', className: 'rounded-xl p-3 space-y-2', style: { background: card, border: '1px solid ' + border } },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-            h('h2', { id: 'arithmetic-path-title', className: 'text-sm font-black', style: { color: accentText } }, fill(t('stem.arithmetic.path_title', 'Start here: {band}'), { band: bandLabel(t, pathBand) })),
+            h('h2', { id: 'arithmetic-path-title', className: 'text-sm font-black', style: { color: accentText } }, fill(t('stem.arithmetic.path_title', 'Start here: {band}'), { band: bandLabel(tr, pathBand) })),
             h('span', { className: 'text-xs font-bold', 'data-path-done': path.doneCount }, fill(t('stem.arithmetic.path_summary', '{n} of {m} done'), { n: path.doneCount, m: total })),
             h('button', { type: 'button', 'aria-expanded': !hidden, 'aria-controls': hidden ? undefined : 'arithmetic-path-list', onClick: function () { update({ pathHidden: !hidden }); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, hidden ? t('stem.arithmetic.path_show_all', 'Show all steps') : t('stem.arithmetic.path_hide', 'Hide the steps'))),
           hidden && nextStep && h('div', { 'data-path-next-card': nextStep.id, className: 'flex flex-wrap items-center gap-2 rounded-lg p-2', style: { background: bg, color: text, border: '2px solid ' + themeAccent(opMeta) } },
@@ -3605,17 +4059,17 @@
               return h('button', { key: bandId, type: 'button', 'data-arithmetic-band': bandId, 'aria-pressed': on, onClick: function () {
                 if (on) return;
                 update(Object.assign({ genBand: bandId, genSkill: null, practiceProblemId: null }, resetItemPatch()));
-                announce(fill(t('stem.arithmetic.band_selected', '{band} selected.'), { band: bandLabel(t, bandId) }));
-              }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on) }, bandLabel(t, bandId));
+                announce(fill(t('stem.arithmetic.band_selected', '{band} selected.'), { band: bandLabel(tr, bandId) }));
+              }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on) }, bandLabel(tr, bandId));
             })),
-          teacher.lockBand && h('p', { className: 'text-xs font-bold', style: { color: muted } }, fill(t('stem.arithmetic.band_locked', 'Your teacher set the grade band: {band}.'), { band: bandLabel(t, band) })),
+          teacher.lockBand && h('p', { className: 'text-xs font-bold', style: { color: muted } }, fill(t('stem.arithmetic.band_locked', 'Your teacher set the grade band: {band}.'), { band: bandLabel(tr, band) })),
           h('div', { role: 'group', 'aria-label': t('stem.arithmetic.skill', 'Skill'), className: 'flex flex-wrap gap-2' },
             skillList.map(function (skill) {
               var on = genSkill === skill;
               return h('button', { key: skill, type: 'button', 'data-arithmetic-skill': skill, 'aria-pressed': on, onClick: function () {
                 if (on) return;
-                selectGenerated(skill, genSeed, fill(t('stem.arithmetic.skill_selected', '{skill} selected.'), { skill: skillLabel(t, skill) }));
-              }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on) }, skillLabel(t, skill));
+                selectGenerated(skill, genSeed, fill(t('stem.arithmetic.skill_selected', '{skill} selected.'), { skill: skillLabel(tr, skill) }));
+              }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on) }, skillLabel(tr, skill));
             }))
         );
       }
@@ -3643,7 +4097,7 @@
             needsEstimate && displayedEstimate !== '' && diff != null && h('p', { key: 'echo', className: 'font-normal', 'data-estimate-echo': true }, fill(t('stem.arithmetic.estimate_echo', 'Your estimate was {e}. The exact answer is {x}, a difference of {diff}.'), Object.assign({ diff: diff }, vals))),
             practiceRevealedNow && h('p', { key: 'nocredit', className: 'font-normal' }, t('stem.arithmetic.no_credit_after_reveal', 'The answer had been shown earlier, so this one earns no points.')),
             repeatNoCreditNote('practice', problem.id),
-            h('p', { key: 'steps', className: 'mt-1 text-xs font-normal' }, strategySteps(problem.op, problem.a, problem.b, t).join(' '))
+            h('p', { key: 'steps', className: 'mt-1 text-xs font-normal' }, strategySteps(problem.op, problem.a, problem.b, tr).join(' '))
           ]);
         } else if (visibleFeedback === 'estimate') {
           feedbackNode = feedbackPanel(false, t('stem.arithmetic.exact_right_revise_estimate', 'Your exact answer is right. Revise the estimate so it is within a reasonable range: round each number to a friendly number first.'));
@@ -3656,7 +4110,7 @@
           feedbackNode = feedbackPanel(false, [
             h('p', { key: 'answer', 'data-practice-revealed': true }, fill(t('stem.arithmetic.revealed_answer', 'The answer is {x}. This one earns no points, and it stays on your missed list so you can try it again later.'), vals)),
             practiceErrorKind && h('p', { key: 'named', className: 'font-normal' }, fill(t('stem.arithmetic.revealed_kind', 'The likely mistake: {kind}.'), { kind: errorKindName(practiceErrorKind) })),
-            h('p', { key: 'steps', className: 'mt-1 text-xs font-normal' }, strategySteps(problem.op, problem.a, problem.b, t).join(' '))
+            h('p', { key: 'steps', className: 'mt-1 text-xs font-normal' }, strategySteps(problem.op, problem.a, problem.b, tr).join(' '))
           ]);
         }
         // Hint tier after a named miss on + or −: the place-value disks for this
@@ -3718,7 +4172,7 @@
             h('button', { type: 'button', 'data-practice-next': true, onClick: nextPractice, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.next_problem', 'Next problem')),
             h('button', { type: 'button', onClick: retryMissedPractice, disabled: !practiceMissedIds.length, className: 'rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-40', style: retryStyle }, fill(t('stem.arithmetic.retry_missed_n', 'Retry missed ({n})'), { n: practiceMissedIds.length }))
           ),
-          d.showPracticeHint && h('div', { className: 'rounded-xl p-3 text-sm', style: { background: themeSoft(opMeta), color: themeSoftText() } }, hintLine(strategySteps(problem.op, problem.a, problem.b, t)[0], 'practice-hint')),
+          d.showPracticeHint && h('div', { className: 'rounded-xl p-3 text-sm', style: { background: themeSoft(opMeta), color: themeSoftText() } }, hintLine(strategySteps(problem.op, problem.a, problem.b, tr)[0], 'practice-hint')),
           feedbackNode,
           disksOffered && h('div', { className: 'flex flex-wrap gap-2' },
             h('button', { type: 'button', 'data-see-disks': problem.id, 'aria-expanded': disksOpen, 'aria-controls': disksOpen ? 'arithmetic-practice-disks' : undefined, onClick: function () {
@@ -3757,7 +4211,7 @@
         return h(React.Fragment, null,
           h('div', null, h('h2', { className: 'text-base font-black' }, t('stem.arithmetic.error_detective', 'Error Detective')), h('p', { className: 'text-xs', style: { color: muted } }, t('stem.arithmetic.diagnose_the_reasoning_not_the_learner', 'Diagnose the reasoning, not the learner. Mistakes are evidence about the next useful model.'))),
           h('p', { className: 'text-xs font-bold', style: { color: muted } }, errorCase.generated
-            ? fill(t('stem.arithmetic.case_generated', 'Case {n}: a new mistake for {band}'), { n: errorIndex + 1, band: bandLabel(t, band) })
+            ? fill(t('stem.arithmetic.case_generated', 'Case {n}: a new mistake for {band}'), { n: errorIndex + 1, band: bandLabel(tr, band) })
             : fill(t('stem.arithmetic.case_classic', 'Case {n} of 4 classic mistakes'), { n: errorIndex + 1 })),
           h('div', { className: 'rounded-xl p-4', 'data-error-case-id': errorCase.id, style: { background: card, border: '1px solid ' + border } },
             h('p', { className: 'font-black' }, errorCase.prompt),
@@ -3789,7 +4243,7 @@
         var wordMeta = activeWordOperation ? OPERATIONS[activeWordOperation] : null;
         var wordAccent = wordMeta ? themeAccent(wordMeta) : (isContrast ? '#fbbf24' : '#334155');
         var wordSoft = wordMeta ? themeSoft(wordMeta) : (isContrast ? '#000000' : (isDark ? '#334155' : '#f1f5f9'));
-        var wordSoftText = wordMeta ? themeSoftText() : (isContrast || isDark ? '#f8fafc' : '#0f172a');
+        var wordSoftText = wordMeta ? themeSoftText() : (isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a'));
         var retryMessage = visibleWordFeedback === 'operation'
           ? t('stem.arithmetic.that_operation_does_not_represent_the_', 'That operation does not represent the relationship yet. Ask whether the story joins, separates, repeats equal groups, or finds how many groups fit.')
           : visibleWordFeedback === 'remainder'
@@ -3797,7 +4251,7 @@
             : t('stem.arithmetic.the_operation_fits_recheck_the_calcula', 'The operation fits. Recheck the calculation and decide whether the context uses a quotient, a remainder, or one more group.');
         var correctMessage = fill(wordExpected.requiresRemainder
           ? t('stem.arithmetic.word_correct_rem', 'Correct. {op} models the story: {x} {unit}, with {r} left over.')
-          : t('stem.arithmetic.word_correct', 'Correct. {op} models the story, and the answer is {x} {unit}.'), { op: opLabel(t, wordProblem.op), x: wordExpected.answer, unit: wordText.unit, r: wordExpected.remainder });
+          : t('stem.arithmetic.word_correct', 'Correct. {op} models the story, and the answer is {x} {unit}.'), { op: opLabel(tr, wordProblem.op), x: wordExpected.answer, unit: wordText.unit, r: wordExpected.remainder });
         return h(React.Fragment, null,
           h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
             h('div', null, h('h2', { className: 'text-base font-black' }, t('stem.arithmetic.apply_it_in_context', 'Apply it in context')), h('p', { className: 'text-xs', style: { color: muted } }, t('stem.arithmetic.choose_the_operation_from_the_story_th', 'Choose the operation from the story, then interpret the result in context.'))),
@@ -3821,7 +4275,7 @@
                   onClick: function () { chooseWordOperation(op); },
                   className: 'rounded-lg px-3 py-2 text-xs font-black',
                   style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere', background: selected ? themeAccent(meta) : card, color: selected ? (isContrast ? '#000000' : '#ffffff') : text, border: '2px solid ' + themeAccent(meta) }
-                }, meta.symbol + ' ' + opLabel(t, op));
+                }, meta.symbol + ' ' + opLabel(tr, op));
               })
             )
           ),
@@ -3847,17 +4301,17 @@
             h('li', null, fill(t('stem.arithmetic.plan_known', '1. Known: {a} and {b}.'), { a: wordProblem.a, b: wordProblem.b })),
             h('li', null, fill(t('stem.arithmetic.plan_unknown', '2. Unknown: {unit}.'), { unit: wordText.unit })),
             h('li', null, t('stem.arithmetic.n_3_relationship_are_quantities_joined_s', '3. Relationship: are quantities joined, separated, repeated in equal groups, or grouped by size?')),
-            h('li', null, activeWordOperation ? fill(t('stem.arithmetic.plan_choice', '4. Your operation choice: {op}.'), { op: opLabel(t, activeWordOperation) }) : t('stem.arithmetic.plan_choice_none', '4. Your operation choice: not chosen yet.')),
+            h('li', null, activeWordOperation ? fill(t('stem.arithmetic.plan_choice', '4. Your operation choice: {op}.'), { op: opLabel(tr, activeWordOperation) }) : t('stem.arithmetic.plan_choice_none', '4. Your operation choice: not chosen yet.')),
             h('li', null, t('stem.arithmetic.n_5_context_check_decide_what_the_story_', '5. Context check: decide what the story means when an amount is left over.'))
           ),
           visibleWordFeedback && visibleWordFeedback !== 'revealed' && feedbackPanel(visibleWordFeedback === 'correct', visibleWordFeedback === 'correct'
-            ? [h('p', { key: 'm' }, correctMessage), h('p', { key: 'e', className: 'mt-1 text-xs font-normal' }, wordResultExplanation(wordProblem, t)),
+            ? [h('p', { key: 'm' }, correctMessage), h('p', { key: 'e', className: 'mt-1 text-xs font-normal' }, wordResultExplanation(wordProblem, tr)),
               wordRevealedNow && h('p', { key: 'nc', className: 'text-xs font-normal' }, t('stem.arithmetic.no_credit_after_reveal', 'The answer had been shown earlier, so this one earns no points.'))]
             : [h('p', { key: 'm' }, retryMessage), h('p', { key: 'n', className: 'font-normal' }, tryNextLine(wordTry))]),
           !wordLocked && revealButton(revealWord, wordTry, 'word'),
           wordShown && feedbackPanel(false, [
             h('p', { key: 'm', 'data-word-revealed': true }, wordRevealText()),
-            h('p', { key: 'e', className: 'mt-1 text-xs font-normal' }, wordResultExplanation(wordProblem, t))
+            h('p', { key: 'e', className: 'mt-1 text-xs font-normal' }, wordResultExplanation(wordProblem, tr))
           ])
         );
       }
@@ -3880,13 +4334,13 @@
               return h('button', { key: op, type: 'button', 'data-teacher-op': op, 'aria-pressed': on, disabled: on && allowedOps.length === 1, onClick: function () {
                 var next = on ? allowedOps.filter(function (x) { return x !== op; }) : OP_IDS.filter(function (x) { return x === op || allowedOps.indexOf(x) >= 0; });
                 if (next.length) setTeacher({ ops: next });
-              }, className: 'rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-60', style: toggleStyle(on, OPERATIONS[op]) }, OPERATIONS[op].symbol + ' ' + opLabel(t, op));
+              }, className: 'rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-60', style: toggleStyle(on, OPERATIONS[op]) }, OPERATIONS[op].symbol + ' ' + opLabel(tr, op));
             }))),
           h('div', { role: 'group', 'aria-label': t('stem.arithmetic.teacher_band', 'Grade band for generated practice'), className: 'space-y-1' },
             h('p', { className: 'text-xs font-bold' }, t('stem.arithmetic.teacher_band', 'Grade band for generated practice')),
             h('div', { className: 'flex flex-wrap gap-2' }, BANDS.map(function (bandId) {
               var on = teacher.band === bandId;
-              return h('button', { key: bandId, type: 'button', 'data-teacher-band': bandId, 'aria-pressed': on, onClick: function () { setTeacher({ band: on ? null : bandId, lockBand: on ? false : teacher.lockBand }); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on) }, bandLabel(t, bandId));
+              return h('button', { key: bandId, type: 'button', 'data-teacher-band': bandId, 'aria-pressed': on, onClick: function () { setTeacher({ band: on ? null : bandId, lockBand: on ? false : teacher.lockBand }); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on) }, bandLabel(tr, bandId));
             })),
             h('button', { type: 'button', 'data-teacher-lock-band': true, 'aria-pressed': teacher.lockBand, disabled: !teacher.band, onClick: function () { setTeacher({ lockBand: !teacher.lockBand }); }, className: 'rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50', style: toggleStyle(teacher.lockBand) }, t('stem.arithmetic.teacher_lock_band', 'Lock this grade band for students'))),
           h('div', { className: 'flex flex-wrap gap-2' },
@@ -3935,7 +4389,7 @@
         if (DIAGNOSIS_KINDS.indexOf(given) >= 0) return diagnosisLabel(given);
         var classicIndex = ERROR_IDS.indexOf(item.id);
         if (classicIndex >= 0) {
-          var c = classicErrorCase(t, classicIndex);
+          var c = classicErrorCase(tr, classicIndex);
           var match = c.choices.filter(function (choice) { return choice.id === given; })[0];
           if (match) return match.label;
         }
@@ -4058,7 +4512,7 @@
       }
 
       function mentalReason(fit) {
-        var v = Object.assign({}, fit.vals, { strategy: mentalName(fit.vals.strategy || fit.id), op: opNoun(fit.op), home: opNoun((MENTAL_OPS[fit.id] || ['add'])[0]) });
+        var v = _safeAssign(fit.vals, { strategy: mentalName(fit.vals.strategy || fit.id), op: opNoun(fit.op), home: opNoun((MENTAL_OPS[fit.id] || ['add'])[0]) });
         switch (fit.reason) {
           case 'mt_good': return fill(t('stem.arithmetic.mr_mt_good', '{x} is only {gap} away from {ten}. Split {y} into {gap} and {rest}, make the ten, then add the rest.'), v);
           case 'mt_mid': return fill(t('stem.arithmetic.mr_mt_mid', '{x} is {gap} away from {ten}. Making a ten works, but the split is bigger than when a number is 1 or 2 away from a ten.'), v);
@@ -4260,7 +4714,7 @@
             announce(fill(t('stem.arithmetic.mm_strategy_selected', '{strategy} selected.'), { strategy: mentalName(id) }));
           }, 'mm-strategy'),
           h('p', { className: 'text-sm' }, mentalDesc(mmStrategy)),
-          mmOpList.length > 1 && modeButtons(t('stem.arithmetic.mm_op_group', 'Operation for this strategy'), mmOpList.map(function (op) { return [op, OPERATIONS[op].symbol + ' ' + opLabel(t, op)]; }), mmOp, function (op) {
+          mmOpList.length > 1 && modeButtons(t('stem.arithmetic.mm_op_group', 'Operation for this strategy'), mmOpList.map(function (op) { return [op, OPERATIONS[op].symbol + ' ' + opLabel(tr, op)]; }), mmOp, function (op) {
             update({ mmOp: op, mmA: null, mmB: null, mmPredict: '', mmPredictSig: null, mmPredictFor: null, mmRevealSig: null });
           }, 'mm-op'),
           h('div', { className: 'grid grid-cols-2 gap-2' },
@@ -4335,7 +4789,7 @@
           if (!correct) patch.missLog = recordMiss(current, { src: 'mental', id: item.id, op: item.op, a: item.a, b: item.b, given: ntAnswer, kind: kind || 'unknown', revealed: false });
           return patch;
         });
-        if (awardable && typeof ctx.awardXP === 'function') ctx.awardXP('arithmeticStudio', 2, t('stem.arithmetic.xp_number_talk', 'Arithmetic number talk'));
+        if (awardable) awardXpOnce('nt:' + item.id, 2, t('stem.arithmetic.xp_number_talk', 'Arithmetic number talk'));
         if (correct) rescueFocus('[data-nt-next]');
         announce(correct ? withRepeatNote(ntPick === 'own' ? t('stem.arithmetic.nt_correct_plain_sr', 'Correct. A strategy for these numbers is now shown as a model.') : t('stem.arithmetic.nt_correct_sr', 'Correct. Your strategy is now shown as a model.'), repeatWhy) : errorKindFeedback(kind, { op: item.op, a: item.a, b: item.b, answer: item.answer, fact: isBasicFact(item.op, item.a, item.b) }, ''));
       }
@@ -4399,7 +4853,7 @@
         return h('section', { className: 'rounded-xl p-3 space-y-2', 'data-ten-frame': item.id, 'data-ten-frame-moved': moved, style: sectionStyle },
           h('h3', { className: 'text-sm font-black', style: { color: accentText } }, t('stem.arithmetic.mm_make_ten', 'Make a ten')),
           h('div', { className: 'flex flex-wrap items-center gap-3' },
-            tens > 0 && h('p', { className: 'text-sm font-bold', 'data-ten-frame-tens': tens }, fill(t('stem.arithmetic.tf_tens_line', '{tens} already full'), { tens: placeCount(t, 1, tens) })),
+            tens > 0 && h('p', { className: 'text-sm font-bold', 'data-ten-frame-tens': tens }, fill(t('stem.arithmetic.tf_tens_line', '{tens} already full'), { tens: placeCount(tr, 1, tens) })),
             h('div', { role: 'img', 'aria-label': fill(t('stem.arithmetic.tf_frame_label', 'Ten frame: {n} of 10 spaces filled'), { n: ones + moved }), style: { display: 'grid', gridTemplateColumns: 'repeat(5, 40px)', gap: 0 } }, cells)),
           h('p', { className: 'text-xs font-bold' }, fill(t('stem.arithmetic.tf_tray_label', 'Counters from {y}:'), { y: tf.y })),
           h('div', { className: 'flex flex-wrap gap-1', 'data-ten-frame-tray': left }, tray),
@@ -4494,7 +4948,7 @@
           if (!correct) patch.missLog = recordMiss(current, { src: 'efficient', id: item.id, op: item.op, a: item.a, b: item.b, given: choice, kind: 'strategy_choice', revealed: false });
           return patch;
         });
-        if (awardable && typeof ctx.awardXP === 'function') ctx.awardXP('arithmeticStudio', 2, t('stem.arithmetic.xp_efficient', 'Arithmetic efficient strategy'));
+        if (awardable) awardXpOnce('ef:' + item.id, 2, t('stem.arithmetic.xp_efficient', 'Arithmetic efficient strategy'));
         var chosen = item.fits.filter(function (f) { return f.id === choice; })[0];
         var key = item.fits.filter(function (f) { return f.id === item.key; })[0];
         announce(eliminated
@@ -4603,7 +5057,7 @@
       }
 
       function barStory(p) {
-        var v = Object.assign({}, p.names, p.nums);
+        var v = _safeAssign(p.names, p.nums);
         var key = p.type + p.variant;
         switch (key) {
           case 'pwWhole0': return fill(t('stem.arithmetic.bar_story_pw_whole_0', '{n1} read {a} pages on Saturday and {b} pages on Sunday. How many pages did {n1} read in all?'), v);
@@ -4782,7 +5236,7 @@
 
       function setBarSlot(slot, value) {
         if (barModelLocked) return;
-        var values = Object.assign({}, barBuilt.values);
+        var values = _safeAssign(barBuilt.values);
         values[slot] = value;
         update({ barFor: barProblem.id, barStep: barStepIdx, barModel: { model: barBuilt.model, values: values }, barModelFeedback: null });
       }
@@ -4803,7 +5257,7 @@
       function revealBarModel() {
         var step = barStepNow, p = barProblem;
         if (barModelTry < 2 || !teacher.reveals) return;
-        update(function (current) { return { barFor: p.id, barStep: barStepIdx, barModel: { model: step.model, values: Object.assign({}, step.values) }, barModelLocked: true, barModelFeedback: 'shown', barRevealed: addFlag(current, 'barRevealed', p.id, true) }; });
+        update(function (current) { return { barFor: p.id, barStep: barStepIdx, barModel: { model: step.model, values: _safeAssign(step.values) }, barModelLocked: true, barModelFeedback: 'shown', barRevealed: addFlag(current, 'barRevealed', p.id, true) }; });
         announce(fill(t('stem.arithmetic.bar_model_shown_sr', 'The model is shown: {desc}'), { desc: barDescribe(step.model, step.values) }));
       }
 
@@ -4821,7 +5275,7 @@
           if (!res.ok) { patch.barMissed = addFlag(current, 'barMissed', p.id, true); patch.missLog = recordMiss(current, { src: 'bar', id: p.id, op: step.op, prompt: barStory(p), given: (barOp ? sym(barOp) + ' ' : '') + barAnswer, kind: res.kind || 'unknown', revealed: false }); }
           return patch;
         });
-        if (awardable && typeof ctx.awardXP === 'function') ctx.awardXP('arithmeticStudio', p.twoStep ? 4 : 3, t('stem.arithmetic.xp_bar_model', 'Arithmetic bar model problem'));
+        if (awardable) awardXpOnce('bar:' + p.id, p.twoStep ? 4 : 3, t('stem.arithmetic.xp_bar_model', 'Arithmetic bar model problem'));
         announce(res.ok
           ? (last ? withRepeatNote(t('stem.arithmetic.bar_solved_sr', 'Correct. The bar model and the answer both fit the story.'), repeatWhy) : t('stem.arithmetic.bar_step_done_sr', 'Step 1 is right. Go on to step 2.'))
           : barSolveFeedbackText(res.kind, step));
@@ -4900,7 +5354,7 @@
             !modelLocked && h('p', { className: 'text-xs', style: { color: muted } }, t('stem.arithmetic.bar_build_first', 'Build and check the model first. Then you can solve.')),
             h('div', { role: 'group', 'aria-label': t('stem.arithmetic.operation_for_the_current_story', 'Operation for the current story'), className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' }, OP_IDS.map(function (op) {
               var on = (finished && !barOn ? step.op : barOp) === op;
-              return h('button', { key: op, type: 'button', 'data-bar-op': op, 'aria-pressed': on, disabled: solveDisabled, onClick: function () { update({ barFor: p.id, barStep: barStepIdx, barOp: op, barFeedback: barFeedback === 'try' ? 'try' : null }); }, className: 'rounded-lg px-3 py-2 text-xs font-black disabled:opacity-60', style: toggleStyle(on, OPERATIONS[op]) }, OPERATIONS[op].symbol + ' ' + opLabel(t, op));
+              return h('button', { key: op, type: 'button', 'data-bar-op': op, 'aria-pressed': on, disabled: solveDisabled, onClick: function () { update({ barFor: p.id, barStep: barStepIdx, barOp: op, barFeedback: barFeedback === 'try' ? 'try' : null }); }, className: 'rounded-lg px-3 py-2 text-xs font-black disabled:opacity-60', style: toggleStyle(on, OPERATIONS[op]) }, OPERATIONS[op].symbol + ' ' + opLabel(tr, op));
             })),
             h('div', { className: 'flex flex-wrap items-end gap-2' },
               h('label', { className: 'text-xs font-bold' }, t('stem.arithmetic.bar_answer', 'Value of the ?'),
@@ -5028,7 +5482,7 @@
           if (!correct) patch.missLog = recordMiss(current, { src: 'decimal', id: item.id, op: item.op, a: item.a, b: item.b, given: decAnswer, kind: kind || 'unknown', revealed: false });
           return patch;
         });
-        if (awardable && typeof ctx.awardXP === 'function') ctx.awardXP('arithmeticStudio', 2, t('stem.arithmetic.xp_decimal', 'Arithmetic decimal problem'));
+        if (awardable) awardXpOnce('dec:' + item.id, 2, t('stem.arithmetic.xp_decimal', 'Arithmetic decimal problem'));
         announce(correct ? withRepeatNote(t('stem.arithmetic.dec_correct_sr', 'Correct. The disk model now shows each exchange.'), repeatWhy) : decFeedbackText(kind, item));
       }
 
@@ -5112,6 +5566,300 @@
             })));
       }
 
+      // ---------------------------------------------------------- Wave 36 labs and offline coach (bars + decimals tabs only)
+      function w36Zeros(n) { return new Array(Math.max(0, n) + 1).join('0'); }
+      function w36Palette() {
+        return {
+          ink: isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a'),
+          line: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155'),
+          accent: isContrast ? '#fbbf24' : (isDark ? '#93c5fd' : '#1d4ed8'),
+          quad: isContrast ? ['#000000', '#000000', '#000000', '#000000'] : (isDark ? ['#1e3a8a', '#3b0764', '#064e3b', '#7c2d12'] : ['#dbeafe', '#ede9fe', '#d1fae5', '#ffedd5'])
+        };
+      }
+      function w36Range(id, label, value, min, max, valueText, onChange) {
+        return h('label', { key: id, className: 'text-xs font-bold block', htmlFor: id },
+          label + ': ' + valueText,
+          h('input', { id: id, type: 'range', min: min, max: max, step: 1, value: value, 'aria-valuetext': valueText, onChange: function (e) { onChange(Number(e.target.value)); }, className: 'block w-full', style: { minHeight: 44, accentColor: isContrast ? '#fbbf24' : accentText } }));
+      }
+      function w36SrTable(caption, headers, rows) {
+        return h('div', { className: 'sr-only' }, h('table', null,
+          h('caption', null, caption),
+          h('thead', null, h('tr', null, headers.map(function (x, i) { return h('th', { key: i, scope: 'col' }, x); }))),
+          h('tbody', null, rows.map(function (row, i) {
+            return h('tr', { key: i }, row.map(function (cell, j) { return j === 0 ? h('th', { key: j, scope: 'row' }, String(cell)) : h('td', { key: j }, String(cell)); }));
+          }))));
+      }
+      function w36Forecast(prefix, question, options, pickedValue, onPick) {
+        return h('div', { role: 'group', 'aria-label': question, 'data-w36-forecast': prefix, className: 'space-y-2' },
+          h('p', { className: 'text-sm font-bold' }, question),
+          h('div', { className: 'flex flex-wrap gap-2' }, options.map(function (o, i) {
+            var on = pickedValue === String(o.value);
+            return h('button', { key: i, type: 'button', 'data-w36-option': String(o.value), 'aria-pressed': on, disabled: pickedValue !== null && !on, onClick: function () { onPick(o); }, className: 'rounded-lg px-4 py-2 text-sm font-black disabled:opacity-60', style: toggleStyle(on, opMeta) }, String(o.value));
+          })));
+      }
+      function w36Panel(title, intro, children, dataName) {
+        return h('section', { className: 'rounded-xl p-3 space-y-3', 'data-w36-lab': dataName, style: sectionStyle },
+          h('h3', { className: 'text-sm font-black', style: { color: accentText } }, title),
+          h('p', { className: 'text-xs', style: { color: muted } }, intro),
+          children);
+      }
+
+      function renderAreaLab() {
+        var M = areaModelFor(d.alA, d.alB, d.alSplitA, d.alSplitB);
+        var P = w36Palette();
+        var picked = d.alPickSig === M.sig && typeof d.alPick === 'string' ? d.alPick : null;
+        var revealed = picked !== null;
+        var pickedOpt = revealed ? (M.options.filter(function (o) { return String(o.value) === picked; })[0] || null) : null;
+        var vals = { a: M.a, b: M.b, a1: M.a1, a2: M.a2, b1: M.b1, b2: M.b2, t: M.total };
+        function setField(patch) { update(patch); }
+        function pick(o) {
+          if (revealed) return;
+          update({ alPick: String(o.value), alPickSig: M.sig });
+          if (o.kind === 'right') {
+            awardXpOnce('w36_area_forecast', 15, tr('stem.arithmetic.w36_xp_area_forecast', 'Area-model forecast'));
+            announce(fill(tr('stem.arithmetic.w36_area_right_sr', 'Correct. All four rectangles add up to {t}.'), vals));
+          } else {
+            announce(areaWhyNot(o));
+          }
+        }
+        function areaWhyNot(o) {
+          var v = fill(tr('stem.arithmetic.w36_area_wrong_head', '{a}×{b} ≠ {v}.'), { a: M.a, b: M.b, v: o.value });
+          if (o.kind === 'cross') return fill(tr('stem.arithmetic.w36_area_why_cross', '{a}×{b} = {a1}×{b1} + {a2}×{b2} = {v} adds only two of the four rectangles. The two cross rectangles, {a1}×{b2} and {a2}×{b1}, are missing.'), { a: M.a, b: M.b, a1: M.a1, a2: M.a2, b1: M.b1, b2: M.b2, v: o.value });
+          if (o.kind === 'corner') return fill(tr('stem.arithmetic.w36_area_why_corner', '{v} leaves out the small corner rectangle {a2}×{b2}. All four rectangles count.'), { a2: M.a2, b2: M.b2, v: o.value });
+          if (o.kind === 'sum') return fill(tr('stem.arithmetic.w36_area_why_sum', '{v} is {a} + {b}. Area multiplies the two sides, it does not add them.'), { a: M.a, b: M.b, v: o.value });
+          return v + ' ' + tr('stem.arithmetic.w36_area_why_off', 'Add the four rectangle areas again and compare.');
+        }
+        var W = 340, H = 220, pad = 26;
+        var sc = Math.min((W - pad * 2) / M.a, (H - pad * 2) / M.b);
+        var wA1 = M.a1 * sc, wA2 = M.a2 * sc, hB1 = M.b1 * sc, hB2 = M.b2 * sc;
+        var rects = [
+          { p: M.parts[0], x: pad, y: pad, w: wA1, hh: hB1 },
+          { p: M.parts[1], x: pad + wA1, y: pad, w: wA2, hh: hB1 },
+          { p: M.parts[2], x: pad, y: pad + hB1, w: wA1, hh: hB2 },
+          { p: M.parts[3], x: pad + wA1, y: pad + hB1, w: wA2, hh: hB2 }
+        ];
+        var svgLabel = revealed
+          ? fill(tr('stem.arithmetic.w36_area_svg_open', 'Area model of {a} by {b}. Four rectangles: {p1}, {p2}, {p3} and {p4}. Total {t}.'), { a: M.a, b: M.b, p1: M.parts[0].area, p2: M.parts[1].area, p3: M.parts[2].area, p4: M.parts[3].area, t: M.total })
+          : fill(tr('stem.arithmetic.w36_area_svg_hidden', 'Area model of {a} by {b} split into four rectangles. The areas stay hidden until you forecast the total.'), vals);
+        var svg = h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': svgLabel, 'data-w36-area-svg': true, style: { maxWidth: 440, display: 'block' } },
+          rects.map(function (r, i) {
+            var show = r.w >= 26 && r.hh >= 16;
+            return h('g', { key: r.p.id },
+              h('rect', { x: r.x, y: r.y, width: Math.max(0, r.w), height: Math.max(0, r.hh), fill: P.quad[i], stroke: P.accent, strokeWidth: 1.5 }),
+              show && h('text', { x: r.x + r.w / 2, y: r.y + r.hh / 2 + 4, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: P.ink }, revealed ? String(r.p.area) : '?'));
+          }),
+          h('text', { x: pad + wA1 / 2, y: 16, textAnchor: 'middle', fontSize: 11, fill: P.line }, String(M.a1)),
+          h('text', { x: pad + wA1 + wA2 / 2, y: 16, textAnchor: 'middle', fontSize: 11, fill: P.line }, String(M.a2)),
+          h('text', { x: 12, y: pad + hB1 / 2 + 4, textAnchor: 'middle', fontSize: 11, fill: P.line }, String(M.b1)),
+          h('text', { x: 12, y: pad + hB1 + hB2 / 2 + 4, textAnchor: 'middle', fontSize: 11, fill: P.line }, String(M.b2)));
+        var comp = M.comp;
+        var compLine = comp.delta === 0
+          ? fill(tr('stem.arithmetic.w36_area_comp_friendly', '{a} is already a friendly number, so {a} × {b} = {t}.'), vals)
+          : fill(tr('stem.arithmetic.w36_area_comp', '{a} × {b} = {r} × {b} {sign} {d} × {b} = {rp} {sign} {c} = {t}'), { a: M.a, b: M.b, r: comp.rounded, sign: comp.sign, d: Math.abs(comp.delta), rp: comp.roundedProduct, c: comp.correction, t: M.total });
+        var whyText = pickedOpt && pickedOpt.kind !== 'right' ? areaWhyNot(pickedOpt) : null;
+        return w36Panel(tr('stem.arithmetic.w36_area_title', 'Distributive area-model lab'), tr('stem.arithmetic.w36_area_intro', 'Split each side, draw four rectangles, then forecast the total before the areas appear.'),
+          h(React.Fragment, null,
+            h('div', { className: 'grid sm:grid-cols-2 gap-2' },
+              w36Range('arith-al-a', tr('stem.arithmetic.w36_first_factor', 'First factor'), M.a, 2, 99, fill(tr('stem.arithmetic.w36_value_text', '{n}'), { n: M.a }), function (v) { setField({ alA: v, alSplitA: null }); }),
+              w36Range('arith-al-b', tr('stem.arithmetic.w36_second_factor', 'Second factor'), M.b, 2, 99, fill(tr('stem.arithmetic.w36_value_text', '{n}'), { n: M.b }), function (v) { setField({ alB: v, alSplitB: null }); }),
+              w36Range('arith-al-sa', tr('stem.arithmetic.w36_first_split', 'First part of the first factor'), M.a1, 0, M.a, fill(tr('stem.arithmetic.w36_split_text', '{x} plus {y}'), { x: M.a1, y: M.a2 }), function (v) { setField({ alSplitA: v }); }),
+              w36Range('arith-al-sb', tr('stem.arithmetic.w36_second_split', 'First part of the second factor'), M.b1, 0, M.b, fill(tr('stem.arithmetic.w36_split_text', '{x} plus {y}'), { x: M.b1, y: M.b2 }), function (v) { setField({ alSplitB: v }); })),
+            h('p', { className: 'text-sm font-bold', style: { fontVariantNumeric: 'tabular-nums' } }, fill(tr('stem.arithmetic.w36_area_expression', '({a1} + {a2}) × ({b1} + {b2})'), vals)),
+            svg,
+            w36SrTable(fill(tr('stem.arithmetic.w36_area_table_caption', 'Four partial products for {a} times {b}'), vals),
+              [tr('stem.arithmetic.w36_col_part', 'Rectangle'), tr('stem.arithmetic.w36_col_sides', 'Sides'), tr('stem.arithmetic.w36_col_area', 'Area')],
+              M.parts.map(function (p) { return [p.id, p.x + ' × ' + p.y, revealed ? p.area : '?']; })),
+            !revealed && w36Forecast('area', fill(tr('stem.arithmetic.w36_area_forecast_q', 'Forecast: what is {a} × {b}?'), vals), M.options, picked, pick),
+            revealed && h('div', { 'data-w36-area-open': true, className: 'space-y-2' },
+              whyText ? feedbackPanel(false, [h('p', { key: 'w', 'data-w36-whynot': 'area' }, whyText), h('p', { key: 'c', className: 'font-normal' }, fill(tr('stem.arithmetic.w36_area_right_is', 'The four rectangles add to {t}.'), vals))])
+                : feedbackPanel(true, h('p', { 'data-w36-right': 'area' }, fill(tr('stem.arithmetic.w36_area_right', 'Right. The four rectangles add to {t}.'), vals))),
+              h('p', { className: 'text-sm', style: { fontVariantNumeric: 'tabular-nums' } }, fill(tr('stem.arithmetic.w36_area_sum', '{p1} + {p2} + {p3} + {p4} = {t}'), { p1: M.parts[0].area, p2: M.parts[1].area, p3: M.parts[2].area, p4: M.parts[3].area, t: M.total })),
+              h('p', { className: 'text-sm', 'data-w36-compensation': true, style: { fontVariantNumeric: 'tabular-nums' } }, compLine))),
+          'area');
+      }
+
+      function renderPlaceLab() {
+        var rawX = d.pvX != null ? String(d.pvX) : '3.4';
+        var S = placeShiftFor(rawX, d.pvK);
+        var D = divisionPartitionFor(d.pvDivA, d.pvDivB);
+        var P = w36Palette();
+        var xOk = /^\d{1,4}(\.\d{1,3})?$/.test(rawX.trim());
+        var picked = d.pvPickSig === S.sig && typeof d.pvPick === 'string' ? d.pvPick : null;
+        var revealed = picked !== null && S.k !== 0;
+        var pickedOpt = revealed ? (S.options.filter(function (o) { return String(o.value) === picked; })[0] || null) : null;
+        var ak = Math.abs(S.k);
+        var colWord = ak === 1 ? tr('stem.arithmetic.w36_one_column', '1 column') : fill(tr('stem.arithmetic.w36_n_columns', '{n} columns'), { n: ak });
+        var dirWord = S.k > 0 ? tr('stem.arithmetic.w36_left', 'left') : tr('stem.arithmetic.w36_right', 'right');
+        var expr = S.x + ' ' + S.op + ' ' + S.factor;
+        function placeWhyNot(o) {
+          var head = S.x + ' ' + S.op + ' ' + S.factor + ' = ' + o.value + '. ';
+          if (o.kind === 'append') return head + fill(tr('stem.arithmetic.w36_pv_why_append', 'Adding a zero at the end changes how the number is written, not its size: {x} and {v} are the same number. Each digit must become {f} times as big, so it moves {c} to the left.'), { x: S.x, v: o.value, f: S.factor, c: colWord });
+          if (o.kind === 'insert') return head + fill(tr('stem.arithmetic.w36_pv_why_insert', 'Zeros after the point leave the digits in the wrong columns. Each digit becomes {f} times as small, so it moves {c} to the right.'), { f: S.factor, c: colWord });
+          if (o.kind === 'wrongdir') return head + (S.k > 0 ? tr('stem.arithmetic.w36_pv_why_dir_up', 'That moved the digits the wrong way. Multiplying makes every digit worth more, so the digits move left.') : tr('stem.arithmetic.w36_pv_why_dir_down', 'That moved the digits the wrong way. Dividing makes every digit worth less, so the digits move right.'));
+          return head + fill(tr('stem.arithmetic.w36_pv_why_off', 'Count the columns again: every digit moves exactly {c} to the {dir}.'), { c: colWord, dir: dirWord });
+        }
+        function pick(o) {
+          if (revealed || S.k === 0) return;
+          update({ pvPick: String(o.value), pvPickSig: S.sig });
+          if (o.kind === 'right') {
+            awardXpOnce('w36_place_forecast', 15, tr('stem.arithmetic.w36_xp_place_forecast', 'Place-value shift forecast'));
+            announce(fill(tr('stem.arithmetic.w36_pv_right_sr', 'Correct. {e} = {r}.'), { e: expr, r: S.result }));
+          } else announce(placeWhyNot(o));
+        }
+        var n = S.cols.length;
+        var colW = Math.max(26, Math.min(52, Math.floor(300 / n)));
+        var pad = 20, W = pad * 2 + n * colW, H = 170;
+        function colName(e) { return e >= 0 ? '1' + w36Zeros(e) : '0.' + w36Zeros(-e - 1) + '1'; }
+        function cx(i) { return pad + i * colW + colW / 2; }
+        var pointIdx = -1;
+        S.cols.forEach(function (c, i) { if (c.e === 0) pointIdx = i; });
+        var arrows = [];
+        if (revealed) {
+          S.cols.forEach(function (c, i) {
+            if (c.before == null) return;
+            var j = -1;
+            S.cols.forEach(function (c2, i2) { if (c2.e === c.e + S.k) j = i2; });
+            if (j >= 0) arrows.push(h('line', { key: 'ar' + i, x1: cx(i), y1: 72, x2: cx(j), y2: 112, stroke: P.accent, strokeWidth: 2, strokeLinecap: 'round' }));
+          });
+        }
+        var svgLabel = revealed
+          ? fill(tr('stem.arithmetic.w36_pv_svg_open', 'Place-value chart. {x} becomes {r} when every digit moves {c} to the {dir}.'), { x: S.x, r: S.result, c: colWord, dir: dirWord })
+          : fill(tr('stem.arithmetic.w36_pv_svg_hidden', 'Place-value chart for {x}. The shifted row stays hidden until you forecast the result.'), { x: S.x });
+        var chart = h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': svgLabel, 'data-w36-place-svg': true, style: { maxWidth: Math.max(300, W), display: 'block' } },
+          S.cols.map(function (c, i) {
+            return h('g', { key: 'c' + i },
+              h('rect', { x: pad + i * colW, y: 24, width: colW, height: 44, fill: 'none', stroke: P.line, strokeWidth: 1 }),
+              h('rect', { x: pad + i * colW, y: 114, width: colW, height: 44, fill: 'none', stroke: P.line, strokeWidth: 1, strokeDasharray: revealed ? undefined : '4 3' }),
+              h('text', { x: cx(i), y: 18, textAnchor: 'middle', fontSize: colW < 36 ? 8 : 10, fill: P.line }, colName(c.e)),
+              h('text', { x: cx(i), y: 53, textAnchor: 'middle', fontSize: 18, fontWeight: 800, fill: P.ink }, c.before == null ? '' : String(c.before)),
+              h('text', { x: cx(i), y: 143, textAnchor: 'middle', fontSize: 18, fontWeight: 800, fill: P.ink }, revealed ? (c.after == null ? '' : String(c.after)) : '?'));
+          }),
+          pointIdx >= 0 && h('line', { x1: pad + (pointIdx + 1) * colW, y1: 22, x2: pad + (pointIdx + 1) * colW, y2: 160, stroke: P.accent, strokeWidth: 3 }),
+          arrows);
+        var rowsForTable = S.cols.map(function (c) { return [colName(c.e), c.before == null ? '-' : c.before, revealed ? (c.after == null ? '-' : c.after) : '?']; });
+        var whyText = pickedOpt && pickedOpt.kind !== 'right' ? placeWhyNot(pickedOpt) : null;
+        // Euclidean division: a = b*q + r with 0 <= r < b.
+        var cs = Math.max(6, Math.min(22, Math.floor(300 / D.b), Math.floor(180 / (D.q + (D.r ? 1 : 0) || 1))));
+        var rowsN = D.q + (D.r ? 1 : 0);
+        var dW = D.b * cs + 8, dH = Math.max(1, rowsN) * cs + 8;
+        var cells = [];
+        for (var g = 0; g < D.q; g++) for (var u = 0; u < D.b; u++) cells.push(h('rect', { key: 'f' + g + '-' + u, x: 4 + u * cs, y: 4 + g * cs, width: cs - 1, height: cs - 1, fill: isContrast ? '#fbbf24' : P.accent, opacity: 0.9 }));
+        for (var rr = 0; rr < D.r; rr++) cells.push(h('rect', { key: 'r' + rr, x: 4 + rr * cs, y: 4 + D.q * cs, width: cs - 1, height: cs - 1, fill: isContrast ? '#ffffff' : (isDark ? '#fbbf24' : '#b45309') }));
+        var divLabel = fill(tr('stem.arithmetic.w36_div_svg', '{a} items in groups of {b}: {q} full groups and {r} left over.'), { a: D.a, b: D.b, q: D.q, r: D.r });
+        return w36Panel(tr('stem.arithmetic.w36_place_title', 'Place-value shift and remainder lab'), tr('stem.arithmetic.w36_place_intro', 'Multiplying or dividing by 10, 100 or 1000 moves digits between columns. Forecast the result before the shifted row appears.'),
+          h(React.Fragment, null,
+            h('div', { className: 'grid sm:grid-cols-2 gap-2 items-end' },
+              h('label', { className: 'text-xs font-bold block' }, tr('stem.arithmetic.w36_start_number', 'Start number (up to 3 decimal places)'),
+                h('input', { type: 'number', min: 0, max: 9999.999, step: 'any', inputMode: 'decimal', value: rawX, 'aria-invalid': xOk ? undefined : 'true', onChange: function (e) { update({ pvX: e.target.value }); }, className: 'mt-1 block w-40 rounded-lg px-3 py-2 font-mono', style: inputStyle })),
+              w36Range('arith-pv-k', tr('stem.arithmetic.w36_power_k', 'Power of ten'), S.k, -3, 3, S.k === 0 ? tr('stem.arithmetic.w36_k_zero', 'times 1, no shift') : (S.k > 0 ? fill(tr('stem.arithmetic.w36_k_up', 'times {f}'), { f: S.factor }) : fill(tr('stem.arithmetic.w36_k_down', 'divided by {f}'), { f: S.factor })), function (v) { update({ pvK: v }); })),
+            !xOk && h('p', { className: 'text-xs', role: 'status', style: { color: muted } }, tr('stem.arithmetic.w36_start_invalid', 'Type a number from 0 to 9999.999. The chart uses 3.4 until then.')),
+            h('p', { className: 'text-sm font-bold', style: { fontVariantNumeric: 'tabular-nums' } }, S.k === 0 ? fill(tr('stem.arithmetic.w36_pv_expr_none', '{x} × 1: nothing moves.'), { x: S.x }) : expr + (revealed ? ' = ' + S.result : ' = ?')),
+            chart,
+            w36SrTable(fill(tr('stem.arithmetic.w36_pv_table_caption', 'Digits of {x} before and after the shift'), { x: S.x }),
+              [tr('stem.arithmetic.w36_col_place', 'Place value'), tr('stem.arithmetic.w36_col_before', 'Before'), tr('stem.arithmetic.w36_col_after', 'After')], rowsForTable),
+            S.k !== 0 && !revealed && w36Forecast('place', fill(tr('stem.arithmetic.w36_pv_forecast_q', 'Forecast: what is {e}?'), { e: expr }), S.options, picked, pick),
+            revealed && h('div', { 'data-w36-place-open': true, className: 'space-y-2' },
+              whyText ? feedbackPanel(false, [h('p', { key: 'w', 'data-w36-whynot': 'place' }, whyText), h('p', { key: 'c', className: 'font-normal' }, fill(tr('stem.arithmetic.w36_pv_right_is', 'Every digit moves {c} to the {dir}: {e} = {r}.'), { c: colWord, dir: dirWord, e: expr, r: S.result }))])
+                : feedbackPanel(true, h('p', { 'data-w36-right': 'place' }, fill(tr('stem.arithmetic.w36_pv_right', 'Right. Every digit moves {c} to the {dir}: {e} = {r}.'), { c: colWord, dir: dirWord, e: expr, r: S.result })))),
+            h('div', { className: 'space-y-2 pt-2', 'data-w36-division': true },
+              h('h4', { className: 'text-xs font-black' }, tr('stem.arithmetic.w36_div_title', 'Division with a remainder')),
+              h('div', { className: 'grid sm:grid-cols-2 gap-2' },
+                w36Range('arith-pv-da', tr('stem.arithmetic.w36_div_total', 'Items to share'), D.a, 2, 120, fill(tr('stem.arithmetic.w36_value_text', '{n}'), { n: D.a }), function (v) { update({ pvDivA: v }); }),
+                w36Range('arith-pv-db', tr('stem.arithmetic.w36_div_group', 'Group size'), D.b, 2, 12, fill(tr('stem.arithmetic.w36_value_text', '{n}'), { n: D.b }), function (v) { update({ pvDivB: v }); })),
+              h('svg', { viewBox: '0 0 ' + dW + ' ' + dH, width: '100%', role: 'img', 'aria-label': divLabel, 'data-w36-division-svg': true, style: { maxWidth: Math.max(120, dW), display: 'block' } }, cells),
+              w36SrTable(divLabel, [tr('stem.arithmetic.w36_col_part', 'Rectangle'), tr('stem.arithmetic.w36_col_area', 'Area')], [[tr('stem.arithmetic.w36_div_row_groups', 'Full groups'), D.q], [tr('stem.arithmetic.w36_div_row_left', 'Left over'), D.r]]),
+              h('p', { className: 'text-sm font-bold', 'data-w36-euclid': true, style: { fontVariantNumeric: 'tabular-nums' } }, fill(tr('stem.arithmetic.w36_div_equation', '{a} = {b} × {q} + {r}, and {r} is less than {b}.'), { a: D.a, b: D.b, q: D.q, r: D.r })))),
+          'place');
+      }
+
+      function coachCards(plan) {
+        return plan.strategies.map(function (st) {
+          var v = st.vals, title, why, steps = [];
+          var opw = v.op === 'subtract' ? '−' : '+';
+          switch (st.id) {
+            case 'compensate':
+              title = tr('stem.arithmetic.w36_coach_comp_title', 'Round, then adjust');
+              why = fill(tr('stem.arithmetic.w36_coach_comp_why', '{x} is close to {rounded}, a friendly number.'), v);
+              steps = [fill(tr('stem.arithmetic.w36_coach_comp_s1', 'Use {rounded} in place of {x}: {other} {opw} {rounded} = {step}.'), { rounded: v.rounded, x: v.x, other: v.other, opw: opw, step: v.step }),
+                fill(v.dir === 'more' ? tr('stem.arithmetic.w36_coach_comp_s2_more', '{x} is {delta} more than {rounded}, so account for the extra {delta}.') : tr('stem.arithmetic.w36_coach_comp_s2_less', '{x} is {delta} less than {rounded}, so make up the missing {delta}.'), { x: v.x, rounded: v.rounded, delta: v.delta })];
+              break;
+            case 'breakApart':
+              title = tr('stem.arithmetic.w36_coach_break_title', 'Break apart by place value');
+              why = tr('stem.arithmetic.w36_coach_break_why', 'Splitting the second number into tens and ones keeps each step small.');
+              steps = [fill(tr('stem.arithmetic.w36_coach_break_s1', 'Split into {tens} and {ones}.'), v), fill(tr('stem.arithmetic.w36_coach_break_s2', 'First step: {a} {opw} {tens} = {partial}. Then do the {ones}.'), { a: v.a, opw: opw, tens: v.tens, partial: v.partial, ones: v.ones })];
+              break;
+            case 'placeShift':
+              title = tr('stem.arithmetic.w36_coach_place_title', 'Shift the digits');
+              why = tr('stem.arithmetic.w36_coach_place_why', 'Tenths, ones and tens are connected by factors of 10, so the digits keep their value and change columns.');
+              steps = [tr('stem.arithmetic.w36_coach_place_s1', 'Ignore the decimal point, multiply or divide the digits, then place the point with an estimate.'), tr('stem.arithmetic.w36_coach_place_s2', 'Open the place-value lab below to see each digit move.')];
+              break;
+            case 'areaModel':
+              title = tr('stem.arithmetic.w36_coach_area_title', 'Area model: four partial products');
+              why = tr('stem.arithmetic.w36_coach_area_why', 'Two two-digit factors make four rectangles.');
+              steps = [fill(tr('stem.arithmetic.w36_coach_area_s1', '({a1} + {a2}) × ({b1} + {b2})'), v), fill(tr('stem.arithmetic.w36_coach_area_s2', 'Partial products: {p1}, {p2}, {p3} and {p4}. Add them yourself.'), v)];
+              break;
+            case 'compensateMul':
+              title = tr('stem.arithmetic.w36_coach_cm_title', 'Round a factor, then fix the difference');
+              why = fill(tr('stem.arithmetic.w36_coach_cm_why', '{x} is close to {rounded}.'), v);
+              steps = [fill(tr('stem.arithmetic.w36_coach_cm_s1', 'Find {rounded} × {b} = {big}.'), v), fill(v.dir === 'more' ? tr('stem.arithmetic.w36_coach_cm_s2_more', '{x} is {delta} more than {rounded}, so add {delta} × {b} = {fix}.') : tr('stem.arithmetic.w36_coach_cm_s2_less', '{x} is {delta} less than {rounded}, so subtract {delta} × {b} = {fix}.'), v)];
+              break;
+            case 'halveDouble':
+              title = tr('stem.arithmetic.w36_coach_hd_title', 'Halve one factor, double the other');
+              why = tr('stem.arithmetic.w36_coach_hd_why', 'The product stays the same when one factor halves and the other doubles.');
+              steps = [fill(tr('stem.arithmetic.w36_coach_hd_s1', '{a} × {b} becomes {half} × {dbl}.'), v)];
+              break;
+            case 'thinkMultiply':
+              title = tr('stem.arithmetic.w36_coach_tm_title', 'Think multiplication');
+              why = tr('stem.arithmetic.w36_coach_tm_why', 'Division asks how many equal groups fit.');
+              steps = [fill(tr('stem.arithmetic.w36_coach_tm_s1', 'Ask: {b} × what makes {a}?'), v)];
+              break;
+            case 'partition':
+              title = tr('stem.arithmetic.w36_coach_part_title', 'Partition and keep the remainder');
+              why = tr('stem.arithmetic.w36_coach_part_why', 'Make as many full groups as fit. What is left is the remainder.');
+              steps = [fill(tr('stem.arithmetic.w36_coach_part_s1', '{a} = {b} × {q} + {r}, and the remainder {r} is less than {b}.'), v)];
+              break;
+            default:
+              title = tr('stem.arithmetic.w36_coach_plain_title', 'Go one place at a time');
+              why = tr('stem.arithmetic.w36_coach_plain_why', 'Line up the places and work from the ones.');
+              steps = [fill(tr('stem.arithmetic.w36_coach_plain_s1', 'Work with {a} and {b} one place at a time.'), v)];
+          }
+          return { id: st.id, title: title, why: why, steps: steps };
+        });
+      }
+
+      function renderCoach(where) {
+        var raw = typeof d.coachText === 'string' ? d.coachText : '';
+        var plan = coachPlanFor(raw);
+        var blocked = !!crisisRes.crisis && crisisRes.field === 'coachText';
+        var presets = ['24 × 13', '47 + 29', '3.4 × 10', '156 ÷ 12'];
+        var reason = plan.ok ? null : plan.reason;
+        var reasonText = reason === 'format' ? tr('stem.arithmetic.w36_coach_bad_format', 'Type one problem such as 24 × 13, 47 + 29 or 156 ÷ 12.')
+          : reason === 'zero' ? tr('stem.arithmetic.w36_coach_bad_zero', 'You cannot divide by zero.')
+          : reason === 'negative' ? tr('stem.arithmetic.w36_coach_bad_negative', 'This coach keeps subtraction at zero or above.')
+          : reason === 'long' ? tr('stem.arithmetic.w36_coach_bad_long', 'Keep it to one short problem.')
+          : null;
+        var cards = plan.ok && !blocked ? coachCards(plan) : [];
+        return h('section', { className: 'rounded-xl p-3 space-y-3', 'data-w36-coach': where, style: sectionStyle },
+          h('h3', { className: 'text-sm font-black', style: { color: accentText } }, tr('stem.arithmetic.w36_coach_title', 'Offline strategy coach')),
+          h('p', { className: 'text-xs', style: { color: muted } }, tr('stem.arithmetic.w36_coach_intro', 'Type a problem and get strategy ideas. It works offline and never gives the final answer.')),
+          h('label', { className: 'text-xs font-bold block' }, tr('stem.arithmetic.w36_coach_label', 'Your problem'),
+            h('input', { type: 'text', maxLength: 120, autoComplete: 'off', value: raw, 'aria-describedby': 'arith-coach-help-' + where, onChange: function (e) { update({ coachText: String(e.target.value).slice(0, 120) }); }, className: 'mt-1 block w-full rounded-lg px-3 py-2 font-mono', style: inputStyle })),
+          h('p', { id: 'arith-coach-help-' + where, className: 'text-xs', style: { color: muted } }, tr('stem.arithmetic.w36_coach_help', 'Use + − × ÷ with whole numbers or decimals.')),
+          h('div', { className: 'flex flex-wrap gap-2' }, presets.map(function (p) {
+            return h('button', { key: p, type: 'button', 'data-w36-preset': p, onClick: function () { update({ coachText: p }); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, p);
+          })),
+          raw && !blocked && reasonText && h('p', { role: 'status', className: 'text-xs', style: { color: muted } }, reasonText),
+          plan.ok && !blocked && h('div', { className: 'space-y-2', 'data-w36-coach-plan': plan.op },
+            h('p', { className: 'text-sm font-bold' }, plan.estimate == null ? tr('stem.arithmetic.w36_coach_no_estimate', 'Estimate first.') : fill(tr('stem.arithmetic.w36_coach_estimate', 'Estimate first: about {e}.'), { e: fmtNum(plan.estimate) })),
+            cards.map(function (c, i) {
+              return h('div', { key: c.id + i, className: 'rounded-lg p-2 space-y-1', style: { border: '1px solid ' + border } },
+                h('p', { className: 'text-sm font-black' }, (i + 1) + '. ' + c.title),
+                h('p', { className: 'text-xs' }, c.why),
+                c.steps.map(function (s, j) { return h('p', { key: j, className: 'text-xs font-normal', style: { fontVariantNumeric: 'tabular-nums' } }, s); }));
+            }),
+            h('p', { className: 'text-xs', style: { color: muted } }, tr('stem.arithmetic.w36_coach_check', 'Then check your answer against the estimate.'))));
+      }
+
       // ---------------------------------------------------------- layout
       var tabLabels = {
         learn: t('stem.arithmetic.learn_strategies', 'Learn strategies'),
@@ -5124,6 +5872,10 @@
       };
       var tabs = tabOrder.map(function (id) { return { id: id, label: tabLabels[id] }; });
       var SpeechGuard = speechGuardFor(React);
+      var CrisisFx = crisisEffectFor(React);
+      var crisisBanner = crisisRes.action !== 'continue'
+        ? h('div', { role: 'alert', 'data-arith-crisis': crisisRes.crisis ? 'block' : 'nudge', className: 'rounded-xl p-3 text-sm font-bold', style: { background: isContrast ? '#000000' : (isDark ? '#450a0a' : '#fef2f2'), color: isContrast ? '#ffffff' : (isDark ? '#fecaca' : '#7f1d1d'), border: '2px solid ' + (isContrast ? '#fbbf24' : (isDark ? '#f87171' : '#dc2626')) } }, crisisRes.message)
+        : null;
       var totalSolved = countSolved(d.practiceSolved, PRACTICE_IDS) + genSolvedCount(d);
       var opsMastered = successfulOperationCount(d);
       var errorsMastered = errorSolvedCount(d.errorSolvedCases);
@@ -5162,7 +5914,8 @@
         : { background: 'rgba(15,23,42,0.42)', color: '#f8fafc', border: '1px solid rgba(255,255,255,0.28)', borderRadius: 999, padding: '3px 9px', fontSize: 11, fontWeight: 800, fontVariantNumeric: 'tabular-nums' };
 
       return h('section', { className: 'space-y-4 w-full max-w-6xl mx-auto p-2 sm:p-4', style: { background: bg, color: text, minWidth: 0 }, 'data-arithmetic-studio': 'true' },
-        SpeechGuard && h(SpeechGuard, null),
+        SpeechGuard && h(SpeechGuard, { stopTTS: ctx.stopTTS }),
+        CrisisFx && h(CrisisFx, { active: crisisRes.action !== 'continue', field: crisisRes.field, profile: xpProfile, payload: crisisRes.payload, onFlag: ctx.onSafetyFlag }),
         h('header', {
           className: 'rounded-2xl p-4 text-white',
           style: {
@@ -5178,7 +5931,7 @@
               h('div', { style: { minWidth: 0 } },
                 h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-0.5' },
                   h('span', { style: heroPillStyle }, t('stem.arithmetic.subject_badge', 'Mathematics · Operations')),
-                  h('span', { style: heroPillStyle }, bandLabel(t, homeBand))),
+                  h('span', { style: heroPillStyle }, bandLabel(tr, homeBand))),
                 h('h1', { className: 'text-xl sm:text-2xl font-black tracking-tight', style: { color: isContrast ? '#fbbf24' : '#ffffff', overflowWrap: 'anywhere' } }, t('stem.arithmetic.arithmetic_strategy_studio', '🧮 Arithmetic Strategy Studio')),
                 h('p', { className: 'text-xs font-medium mt-0.5', style: { color: isContrast ? '#ffffff' : '#e2e8f0' } }, t('stem.arithmetic.studio_tagline', 'Place-value models, visual strategies, estimation & mistake analysis')))),
             h('div', { className: 'flex flex-wrap items-center gap-1.5', style: { minWidth: 0 } },
@@ -5189,6 +5942,7 @@
         ),
         renderTeacher(),
         renderPath(),
+        crisisBanner,
         h('nav', { className: 'grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 rounded-2xl p-1.5', role: 'tablist', 'aria-label': t('stem.arithmetic.arithmetic_studio_sections', 'Arithmetic Studio sections'), style: { background: card, border: '1px solid ' + border, boxShadow: cardShadow } }, tabs.map(function (item, index) {
           var active = tab === item.id;
           return h('button', { key: item.id, id: 'arithmetic-studio-tab-' + item.id, type: 'button', role: 'tab', 'aria-selected': active, 'aria-controls': 'arithmetic-studio-panel', tabIndex: active ? 0 : -1, onKeyDown: function (event) { moveTab(event, index); }, onClick: function () { update({ tab: item.id }); }, className: 'rounded-xl px-2 py-2 text-xs font-bold transition', style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? themeAccent(opMeta) : 'transparent', color: active ? (isContrast ? '#000000' : '#ffffff') : text, boxShadow: active && !isContrast ? '0 2px 8px rgba(15,23,42,0.18)' : 'none' } }, item.label);
@@ -5209,7 +5963,7 @@
             })
           ),
           tab === 'learn' ? renderLearn() : tab === 'practice' ? renderPractice() : tab === 'errors' ? renderErrors() : tab === 'apply' ? renderApply()
-            : tab === 'mental' ? renderMental() : tab === 'bars' ? renderBars() : renderDecimals()),
+            : tab === 'mental' ? renderMental() : tab === 'bars' ? h(React.Fragment, null, renderBars(), renderAreaLab(), renderCoach('bars')) : h(React.Fragment, null, renderDecimals(), renderPlaceLab(), renderCoach('decimals'))),
         renderLinks(),
         h('footer', { className: 'rounded-xl p-3 text-xs', style: { background: card, color: muted, border: '1px solid ' + border } },
           h('details', { 'data-arithmetic-about': true },

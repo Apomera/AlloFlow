@@ -10447,7 +10447,7 @@ var geographyGroup = new THREE.Group();
               h('button', {
                 type: 'button',
                 onClick: function () { setStemLabTool(null); },
-                className: 'min-h-11 rounded-xl border px-3 py-2 text-xs font-black transition-colors focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none',
+                className: 'min-h-11 rounded-xl border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none',
                 style: contrast
                   ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                   : { backgroundColor: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(186,230,253,0.35)' },
@@ -10483,7 +10483,7 @@ var geographyGroup = new THREE.Group();
                     });
                     if (addToast) addToast('Weather snapshot saved.', 'success');
                   },
-                  className: 'min-h-11 rounded-xl border px-3 py-2 text-xs font-black transition-colors focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none',
+                  className: 'min-h-11 rounded-xl border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none',
                   style: contrast
                     ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                     : { backgroundColor: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(186,230,253,0.35)' }
@@ -10558,7 +10558,7 @@ var geographyGroup = new THREE.Group();
                 type: 'button',
                 'aria-pressed': onS,
                 onClick: function () { applyScenario(item.id); },
-                className: 'min-h-11 rounded-full px-3 py-1.5 text-[0.6875rem] font-bold border transition-colors ' + (onS ? 'bg-sky-700 text-white border-sky-700' : (dark ? 'bg-slate-900 text-sky-200 border-slate-700 hover:bg-slate-800' : 'bg-sky-50 text-sky-900 border-sky-300 hover:bg-sky-100'))
+                className: 'min-h-11 rounded-full px-3 py-1.5 text-[0.6875rem] font-bold border transition-colors motion-reduce:transition-none ' + (onS ? 'bg-sky-700 text-white border-sky-700' : (dark ? 'bg-slate-900 text-sky-200 border-slate-700 hover:bg-slate-800' : 'bg-sky-50 text-sky-900 border-sky-300 hover:bg-sky-100'))
               }, item.icon + ' ' + item.name);
             })
           )
@@ -14913,7 +14913,7 @@ var geographyGroup = new THREE.Group();
               : __alloT('stem.weathersystems.narrate_arrival_warmer', '{value1}: {value2}\u00B0 warmer in an hour, wind {value3} \u2192 {value4}.'),
               { value1: lead.name, value2: Math.abs(lead.tempChange), value3: cardinal(lead.windFrom), value4: cardinal(lead.windTo) });
         })();
-        var forecastButtonClass = 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:opacity-40 ';
+        var forecastButtonClass = 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:opacity-40 ';
         var forecastTimeControl = !geographicMode && !useLive && h('div', {
           className: 'pointer-events-auto flex flex-wrap items-center gap-1 rounded-xl border border-white/15 bg-slate-950/85 p-1.5 shadow-2xl backdrop-blur-md',
           role: 'group',
@@ -15186,7 +15186,7 @@ var geographyGroup = new THREE.Group();
                     h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[0.14em] text-cyan-200' }, 'Quick focus'),
                     h('div', { className: 'mt-1 grid grid-cols-2 gap-1' }, stageFocusOptions.map(function (option) {
                       var active = immersiveFocus === option.id;
-                      return h('button', { key: option.id, type: 'button', onClick: function () { applyImmersiveFocus(option.id); }, 'aria-pressed': active, className: 'min-h-11 rounded-lg border px-2 py-1.5 text-left text-[0.625rem] font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, option.label);
+                      return h('button', { key: option.id, type: 'button', onClick: function () { applyImmersiveFocus(option.id); }, 'aria-pressed': active, className: 'min-h-11 rounded-lg border px-2 py-1.5 text-left text-[0.625rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, option.label);
                     })),
                     !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': (immersiveFocusSpotlight ? 'Turn off' : 'Turn on') + ' the visual focus spotlight', 'data-weather-focus-spotlight-toggle': 'stage', className: 'mt-2 flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[0.625rem] font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? 'border-cyan-300/50 bg-cyan-300/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300') }, h('span', null, 'Visual spotlight'), h('span', { 'aria-hidden': true }, immersiveFocusSpotlight ? 'On' : 'Off'))
                   ),
@@ -15248,7 +15248,7 @@ var geographyGroup = new THREE.Group();
                         onClick: function () { setGeographicCameraPreset(view.id); },
                         'aria-label': view.label + ' camera view',
                         'aria-pressed': active,
-                        className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 disabled:opacity-40 ' + (active ? 'border-emerald-300 bg-emerald-300 text-emerald-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
+                        className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 disabled:opacity-40 ' + (active ? 'border-emerald-300 bg-emerald-300 text-emerald-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
                       }, h('span', { className: 'text-sm', 'aria-hidden': true }, view.icon), h('span', null, view.label));
                     }),
                     fullscreenToggleButton()
@@ -15283,7 +15283,7 @@ var geographyGroup = new THREE.Group();
         var stageLegendPill = immersiveStageMode && d.immersiveStageLegendCollapsed === true && h('button', { type: 'button', onClick: function () { update({ immersiveStageLegendCollapsed: false }); }, 'aria-expanded': false, 'data-weather-stage-legend-toggle': 'expand', className: 'pointer-events-auto min-h-11 rounded-xl border border-cyan-300/30 bg-slate-950/90 px-3 py-2 text-[0.6875rem] font-black text-cyan-100 shadow-2xl backdrop-blur-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200' }, 'Scene legend + focus \u25BE');
         if (d.immersiveStageLegendCollapsed === true) stageLegendPanel = false;
         function fullscreenToggleButton() {
-          return h('button', { type: 'button', onClick: toggleImmersiveFullscreen, 'aria-pressed': immersiveFullscreen, 'data-weather-fullscreen-toggle': true, 'aria-label': immersiveFullscreen ? 'Exit the fullscreen 3D view' : 'Open the 3D view fullscreen', className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 ' + (immersiveFullscreen ? 'border-amber-300 bg-amber-300 text-amber-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, h('span', { className: 'text-sm', 'aria-hidden': true }, immersiveFullscreen ? '\u2716' : '\u26F6'), h('span', null, immersiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'));
+          return h('button', { type: 'button', onClick: toggleImmersiveFullscreen, 'aria-pressed': immersiveFullscreen, 'data-weather-fullscreen-toggle': true, 'aria-label': immersiveFullscreen ? 'Exit the fullscreen 3D view' : 'Open the 3D view fullscreen', className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 ' + (immersiveFullscreen ? 'border-amber-300 bg-amber-300 text-amber-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, h('span', { className: 'text-sm', 'aria-hidden': true }, immersiveFullscreen ? '\u2716' : '\u26F6'), h('span', null, immersiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'));
         }
         return h('div', { className: 'mx-auto max-w-[1680px] space-y-4 p-3 sm:p-4', 'data-weather-immersive-lab': true, 'data-weather-stage-mode': immersiveStageMode ? 'on' : 'off', 'data-weather-presenter-mode': immersivePresenterMode ? 'on' : 'off', 'data-weather-scene-summary': immersiveSceneSummaryOpen ? 'on' : 'off', 'data-weather-checkpoint-runner': immersiveCheckpointRunnerOpen ? 'on' : 'off', 'data-weather-focus-spotlight': immersiveFocusSpotlight ? 'on' : 'off' },
           h('section', { className: 'overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-slate-950 via-indigo-950/90 to-cyan-950 text-white shadow-2xl' },
@@ -15396,7 +15396,7 @@ var geographyGroup = new THREE.Group();
                         onClick: function () { setImmersiveCameraPreset(view.id); },
                         'aria-label': view.label + ' camera view',
                         'aria-pressed': active,
-                        className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:opacity-40 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
+                        className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:opacity-40 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
                       }, h('span', { className: 'text-sm', 'aria-hidden': true }, view.icon), h('span', null, view.label));
                     }),
                     fullscreenToggleButton()
@@ -15531,8 +15531,8 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                      h('span', { className: 'rounded-full border border-cyan-300/30 bg-cyan-300/10 px-2.5 py-1 text-[0.625rem] font-black text-cyan-100', 'data-weather-audience-label': true }, immersiveAudienceMode === 'teacher' ? 'Teacher mode' : 'Student mode')
                    ),
                    h('div', { className: 'mt-3 grid grid-cols-2 gap-2', role: 'group', 'aria-label': __alloT('stem.weathersystems.a11y_immersive_audience_focus', 'Immersive audience focus') },
-                     h('button', { type: 'button', onClick: function () { setImmersiveAudienceMode('student'); }, 'aria-pressed': immersiveAudienceMode === 'student', className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveAudienceMode === 'student' ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-white hover:bg-white/10') }, 'Student focus'),
-                     h('button', { type: 'button', onClick: function () { setImmersiveAudienceMode('teacher'); }, 'aria-pressed': immersiveAudienceMode === 'teacher', className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveAudienceMode === 'teacher' ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-white hover:bg-white/10') }, 'Teacher tools')
+                     h('button', { type: 'button', onClick: function () { setImmersiveAudienceMode('student'); }, 'aria-pressed': immersiveAudienceMode === 'student', className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveAudienceMode === 'student' ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-white hover:bg-white/10') }, 'Student focus'),
+                     h('button', { type: 'button', onClick: function () { setImmersiveAudienceMode('teacher'); }, 'aria-pressed': immersiveAudienceMode === 'teacher', className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveAudienceMode === 'teacher' ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-white hover:bg-white/10') }, 'Teacher tools')
                    )
                  ),
                  h('section', { className: 'rounded-xl border border-emerald-300/25 bg-emerald-950/20 p-4', 'data-weather-scene-mode': true },
@@ -15566,7 +15566,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                       var progress = tourRun.steps.filter(function (item) { return item.id === step.id; })[0] || step;
                       return h('button', {
                         key: step.id, type: 'button', onClick: function () { openImmersiveTourStep(step.id); }, 'aria-pressed': active,
-                        className: 'min-h-11 rounded-lg border px-2 py-2 text-left text-[0.6875rem] font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
+                        className: 'min-h-11 rounded-lg border px-2 py-2 text-left text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
                       }, (progress.complete ? '\u2713 ' : '') + step.label);
                     })
                   ),
@@ -15643,7 +15643,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                               'aria-pressed': active,
                               'aria-controls': 'weather-inspector-' + panel.id,
                               'data-weather-inspector-view': panel.id,
-                              className: 'flex min-h-11 items-center justify-between gap-1.5 rounded-lg border px-2 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10')
+                              className: 'flex min-h-11 items-center justify-between gap-1.5 rounded-lg border px-2 py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10')
                             },
                               h('span', { className: 'flex min-w-0 items-center gap-1.5' }, h('span', { className: 'text-sm', 'aria-hidden': true }, panel.icon), h('span', { className: 'truncate text-[0.625rem] font-black' }, panel.label)),
                               h('span', { className: 'rounded-full border border-current/20 px-1.5 py-0.5 text-[0.5rem] font-black opacity-80', 'aria-hidden': true }, panel.badge)
@@ -15935,7 +15935,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                     )
                   ),
                   !geographicMode && h('p', { className: 'mt-1 text-[0.6875rem] leading-relaxed text-slate-300', role: 'status', 'aria-live': 'polite', 'data-weather-focus-status': true }, focusDetail.detail),
-                  !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': (immersiveFocusSpotlight ? 'Turn off' : 'Turn on') + ' the visual focus spotlight', 'data-weather-focus-spotlight-toggle': 'controls', className: 'mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? focusSpotlightTheme.state : 'border-white/10 bg-white/5 text-slate-300') },
+                  !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': (immersiveFocusSpotlight ? 'Turn off' : 'Turn on') + ' the visual focus spotlight', 'data-weather-focus-spotlight-toggle': 'controls', className: 'mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? focusSpotlightTheme.state : 'border-white/10 bg-white/5 text-slate-300') },
                     h('span', { className: 'flex min-w-0 items-center gap-2' },
                       h('span', { className: 'h-2.5 w-2.5 shrink-0 rounded-full shadow-[0_0_12px_currentColor]', style: { backgroundColor: focusSpotlightTheme.color }, 'aria-hidden': true }),
                       h('span', { className: 'min-w-0' }, h('span', { className: 'block text-[0.6875rem] font-black' }, 'Visual spotlight'), h('span', { className: 'block truncate text-[0.5625rem] font-medium opacity-80' }, 'Ground halo follows analysis focus'))
@@ -15961,7 +15961,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                           onClick: function () { applyGeographicAnalysisLens(lens.id, { geographicInvestigationStep: lens.id === 'context' ? 'orient' : lens.id === 'site' ? 'site' : 'terrain' }); },
                           'aria-pressed': active,
                           'aria-describedby': 'weather-geographic-analysis-status',
-                          className: 'group flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-col sm:justify-center sm:text-center xl:flex-row xl:justify-start xl:text-left 2xl:flex-col 2xl:justify-center 2xl:text-center ' + (active ? 'border-emerald-300 bg-emerald-300 text-emerald-950 shadow-lg shadow-emerald-950/30' : 'border-white/15 bg-white/5 text-slate-100 hover:border-emerald-300/40 hover:bg-white/10')
+                          className: 'group flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-col sm:justify-center sm:text-center xl:flex-row xl:justify-start xl:text-left 2xl:flex-col 2xl:justify-center 2xl:text-center ' + (active ? 'border-emerald-300 bg-emerald-300 text-emerald-950 shadow-lg shadow-emerald-950/30' : 'border-white/15 bg-white/5 text-slate-100 hover:border-emerald-300/40 hover:bg-white/10')
                         },
                           h('span', { className: 'text-xl leading-none', 'aria-hidden': true }, lens.icon),
                           h('span', { className: 'min-w-0' },
@@ -16064,7 +16064,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                         onClick: function () { openGeographicInvestigationStep(step.id); },
                         'aria-pressed': active,
                         'aria-describedby': active ? 'weather-geographic-investigation-prompt' : undefined,
-                        className: 'min-h-12 rounded-lg border px-3 py-2 text-left text-[0.6875rem] font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 disabled:cursor-not-allowed disabled:opacity-50 ' + (active ? 'border-emerald-300 bg-emerald-300 text-emerald-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:border-emerald-300/40 hover:bg-white/10')
+                        className: 'min-h-12 rounded-lg border px-3 py-2 text-left text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 disabled:cursor-not-allowed disabled:opacity-50 ' + (active ? 'border-emerald-300 bg-emerald-300 text-emerald-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:border-emerald-300/40 hover:bg-white/10')
                       },
                         h('span', { className: 'mr-1 opacity-70', 'aria-hidden': true }, (index + 1) + '.'),
                         step.label

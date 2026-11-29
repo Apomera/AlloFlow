@@ -156,6 +156,28 @@ function _alloE2T(key, fallback, params) {
   function announce(msg, priority) {
     try { if (typeof window !== 'undefined' && window.alloAnnounce) window.alloAnnounce(msg, priority || 'polite'); } catch (_) {}
   }
+  function _ensureEngineeringLaneA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-research-lane-engineering-a11y-css')) return;
+    var style = document.createElement('style');
+    style.id = 'allo-research-lane-engineering-a11y-css';
+    style.textContent = '[data-research-lane="engineering"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,label){touch-action:manipulation}'
+      + '[data-research-lane="engineering"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #b45309;outline-offset:2px}'
+      + '@media (forced-colors:active){[data-research-lane="engineering"] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}[data-research-lane="engineering"] [role="dialog"]{border:1px solid CanvasText!important}}'
+      + '@media (prefers-reduced-motion:reduce){[data-research-lane="engineering"],[data-research-lane="engineering"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+    document.head.appendChild(style);
+  }
+  function _ensureEngineeringLaneA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-research-lane-engineering-a11y-css')) return;
+    var style = document.createElement('style');
+    style.id = 'allo-research-lane-engineering-a11y-css';
+    style.textContent = '[data-research-lane="engineering"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,label){touch-action:manipulation}'
+      + '[data-research-lane="engineering"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #b45309;outline-offset:2px}'
+      + '@media (forced-colors:active){[data-research-lane="engineering"] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}[data-research-lane="engineering"] [role="dialog"]{border:1px solid CanvasText!important}}'
+      + '@media (prefers-reduced-motion:reduce){[data-research-lane="engineering"],[data-research-lane="engineering"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+    document.head.appendChild(style);
+  }
 
   var H = window.ResearchHub.helpers || {};
   var isPlausibleProse = H.isPlausibleProse || function () { return { ok: true }; };
@@ -1961,7 +1983,7 @@ function _alloE2T(key, fallback, params) {
               aria-label={t('engineering.material_label') || 'Add material'}
               onChange={function (e) { setMatInput(e.target.value); }}
               onKeyDown={function (e) {
-                if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
+                if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                 if (e.key === 'Enter') { e.preventDefault(); addMaterial(); }
               }}
               placeholder={t('engineering.material_ph') || 'cardboard, tape, foil…'}
@@ -3753,7 +3775,7 @@ function _alloE2T(key, fallback, params) {
             <input type="text" value={addingClaim} maxLength={500}
               aria-label={t('engineering.design_claim_label') || 'New design claim'}
               onChange={function (e) { setAddingClaim(e.target.value); }}
-              onKeyDown={function (e) { if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') addClaim(); }}
+              onKeyDown={function (e) { if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') addClaim(); }}
               placeholder={t('engineering.design_claim_ph') || 'A specific claim about the final design and its fitness…'}
               style={{ flex: 1, minHeight: '44px', padding: '6px 10px', borderRadius: '8px',
                 border: '1px solid #cbd5e1', fontSize: '12px', fontFamily: 'inherit' }} />
@@ -3851,6 +3873,7 @@ function _alloE2T(key, fallback, params) {
     if (STAGE_KEYS.indexOf(activeStage) === -1) activeStage = 'define_problem';
 
     var _loopback = useState(null); var loopback = _loopback[0]; var setLoopback = _loopback[1];
+    useEffect(function () { _ensureEngineeringLaneA11yCss(); }, []);
 
     var jumpStage = useCallback(function (toStage, preloadChipId) {
       if (toStage === activeStage) return;
@@ -3941,7 +3964,7 @@ function _alloE2T(key, fallback, params) {
     };
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div data-research-lane="engineering" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <button type="button" onClick={ctx.onExitLane}
           style={{ alignSelf: 'flex-start',
             minHeight: '44px', padding: '8px 12px', borderRadius: '999px',

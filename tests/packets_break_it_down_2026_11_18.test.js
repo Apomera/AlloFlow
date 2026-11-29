@@ -74,7 +74,8 @@ describe('Break it Down in the app\'s look', () => {
     p.button('Check').click();
     expect(p.said()).toBe('Put a sound in every box first.');
     p.boxes()[0].click();
-    expect(p.said()).toBe('Tap a sound to pick it up, then tap a box to put it there. Tap a filled box to take its sound out.');
+    // 2026-11-26 (Wave K): tapping a filled box now lifts/plays it so students can move it or tap Put back.
+    expect(p.said()).toBe('Tap a sound to pick it up, then tap a box to put it there. Tap a filled box to hear and move it, or tap Put back to return it.');
     const first = p.tiles()[0];
     first.click();
     expect(first.getAttribute('aria-pressed')).toBe('true');
@@ -88,8 +89,10 @@ describe('Break it Down in the app\'s look', () => {
     expect(p.boxes()[1].style.backgroundColor).toBe(first.style.backgroundColor);
     expect(first.parentNode.hidden).toBe(true);
     expect(p.boxes().some((b) => /var\(--accent\)/.test(b.style.boxShadow))).toBe(false);
-    // Tap the filled box: its sound goes back.
+    // Tap the filled box to lift it, then tap Put back to return its sound to the tray.
     p.boxes()[1].click();
+    expect(p.said()).toBe('Sound 1 selected. Choose another box to move it, or tap Put back.');
+    p.d.querySelector('[data-seg-put-back]').click();
     expect(p.said()).toBe('Sound 1 taken out of box 2.');
     expect(first.parentNode.hidden).toBe(false);
   });

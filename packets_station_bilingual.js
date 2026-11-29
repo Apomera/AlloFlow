@@ -716,6 +716,8 @@
       'speak sentence': 'speak_sentence',
       'backspace': 'backspace',
       'your code name or first name': 'learner_label',
+      'your code name': 'learner_label',
+      'pick your code name': 'learner_label',
       'name or initials (optional)': 'learner_label',
       'your name': 'learner_label',
     };

@@ -300,6 +300,15 @@ function udlwalkCopyText(text, addToast) {
   const done = () => addToast(_alloW2T("udlwalk.ui.feedback_copied_to_the_clipboard", "Feedback copied to the clipboard."), 'success');
   const fail = () => addToast(_alloW2T("udlwalk.ui.could_not_copy_select_and_copy", "Could not copy — select and copy the text manually."), 'warning');
   try {
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(text)).then((ok) => {
+        if (ok) { done(); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => { if (udlwalkExecCopy(text)) done(); else fail(); });
+        } else if (udlwalkExecCopy(text)) done(); else fail();
+      }).catch(() => { if (udlwalkExecCopy(text)) done(); else fail(); });
+      return;
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(() => {
         if (udlwalkExecCopy(text)) done(); else fail();

@@ -555,6 +555,25 @@ export function renderBugInbox(nonce = '') {
         if (!report || typeof report.id !== 'string' || !report.id) return;
         const normalized = {};
         fields.forEach(field => { normalized[field] = typeof report[field] === 'string' ? report[field] : ''; });
+        // 2026-11-27 (Item 3.4): render choices-only bug_report_v2 records cleanly alongside legacy records.
+        if (report.schema_version === '2.0' || (!normalized.what && typeof report.category === 'string')) {
+          const cat = typeof report.category === 'string' && report.category ? report.category : 'other';
+          const area = typeof report.area === 'string' && report.area ? report.area : 'other';
+          const errCount = Number.isFinite(Number(report.error_count)) ? Math.max(0, Math.floor(Number(report.error_count))) : 0;
+          const codes = Array.isArray(report.error_codes) ? report.error_codes.filter(c => typeof c === 'string' && c).slice(0, 10) : [];
+          if (!normalized.type) normalized.type = 'Bug Report (v2 · ' + cat + ')';
+          if (!normalized.what) normalized.what = 'Category: ' + cat + ' · Area: ' + area + ' · Errors: ' + errCount + (codes.length ? ' · Codes: ' + codes.join(', ') : '');
+          if (!normalized.steps) {
+            const build = typeof report.build === 'string' && report.build ? report.build : 'web';
+            const exp = typeof report.expires_at === 'string' && report.expires_at ? ' · Expires: ' + dateText(report.expires_at) : '';
+            normalized.steps = 'Choices-only report (no typed text). Build: ' + build + exp;
+          }
+          if (!normalized.browser) {
+            const bits = [report.browser_family, report.device_kind].filter(v => typeof v === 'string' && v);
+            normalized.browser = bits.join(' · ');
+          }
+          if (!normalized.url && typeof report.url_path === 'string') normalized.url = report.url_path;
+        }
         mergeSummary(normalized.id, report.review);
         if (!previousIds.has(normalized.id)) newCount += 1;
         next.set(normalized.id, normalized);

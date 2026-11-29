@@ -121,7 +121,7 @@
   });
   if (search) {
     search.addEventListener('keydown', function (event) {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape' && search.value) {
         event.preventDefault();
         search.value = '';
@@ -162,7 +162,7 @@
             if (!input.dataset.escBound) {
               input.dataset.escBound = '1';
               input.addEventListener('keydown', function (ev) {
-                if (ev.isComposing || ev.keyCode === 229) return;
+                if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
                 if (ev.key === 'Escape') {
                   ev.preventDefault();
                   fallback.hidden = true;

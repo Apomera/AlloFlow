@@ -466,7 +466,7 @@
             typeof setStemLabTool === 'function' && h('button', {
               type: 'button',
               onClick: returnToLab,
-              className: 'inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.98]',
+              className: 'inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.98]',
               style: {
                 backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.74)',
                 color: isContrast ? '#ffff00' : '#ffffff',
@@ -639,7 +639,7 @@
                   type: 'button',
                   'aria-pressed': active ? 'true' : 'false',
                   onClick: function () { setSelectedPdb(item.pdb); },
-                  className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400',
+                  className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400',
                   style: {
                     backgroundColor: active ? pal.chipActiveBg : pal.chipBg,
                     color: active ? pal.chipActiveText : pal.chipText,
@@ -666,7 +666,7 @@
             h('button', {
               type: 'button',
               onClick: function () { openShelf(); },
-              className: 'min-h-11 px-5 py-3 rounded-xl text-sm font-extrabold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.98]',
+              className: 'min-h-11 px-5 py-3 rounded-xl text-sm font-extrabold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.98]',
               style: {
                 backgroundColor: pal.ctaBg,
                 color: pal.ctaText,

@@ -330,10 +330,13 @@
         const styleEl = document.createElement('style');
         styleEl.id = 'bl-mobile-css';
         styleEl.textContent = `
-            /* BehaviorLens Mobile Responsive Overrides */
+            /* BehaviorLens Readability & Mobile Responsive Overrides */
+            .bl-root .text-xs {
+                font-size: 0.8125rem;
+                line-height: 1.4;
+            }
             @media (max-width: 768px) {
                 /* Touch target minimum for all BehaviorLens buttons */
-                .bl-root button,
                 .bl-root button {
                     min-height: 44px;
                     min-width: 44px;
@@ -1033,8 +1036,18 @@
             }
         };
         try {
+            const payload = String(text == null ? '' : text);
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+                return Promise.resolve(window.alloCopyText(payload)).then((ok) => {
+                    if (ok) return true;
+                    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                        return Promise.resolve(navigator.clipboard.writeText(payload)).then(() => true, () => viaTextarea());
+                    }
+                    return viaTextarea();
+                }, () => viaTextarea());
+            }
             if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                return Promise.resolve(navigator.clipboard.writeText(String(text == null ? '' : text))).then(() => true, () => viaTextarea());
+                return Promise.resolve(navigator.clipboard.writeText(payload)).then(() => true, () => viaTextarea());
             }
         } catch (e) { /* fall through */ }
         return Promise.resolve(viaTextarea());
@@ -1437,7 +1450,7 @@
 
     // ─── ABCModal ───────────────────────────────────────────────────────
     // Modal for adding/editing a single ABC data entry
-    const ABCModal = ({ entry, draft, onDraftChange, onDiscard, onSave, onClose, t, callGemini, studentName, addToast, targetBehaviors }) => {
+    const ABCModal = ({ entry, draft, onDraftChange, onDiscard, onSave, onClose, t, callGemini, studentName, addToast, targetBehaviors, recentEntries = [] }) => {
         const initial = entry || draft;
         const [antecedent, setAntecedent] = useState(initial?.antecedent || '');
         const [behavior, setBehavior] = useState(initial?.behavior || '');
@@ -1448,6 +1461,20 @@
         const [notes, setNotes] = useState(initial?.notes || '');
         const [setting, setSetting] = useState(initial?.setting || '');
         const [observer, setObserver] = useState(initial?.observer || '');
+
+        // Adaptive per-student quick-tap chips (most frequent past A / B / C values)
+        const studentChips = useMemo(() => {
+            const topFor = (field) => {
+                const counts = new Map();
+                (recentEntries || []).forEach(item => {
+                    const v = String(item && item[field] || '').trim();
+                    if (!v || v === 'Other') return;
+                    counts.set(v, (counts.get(v) || 0) + 1);
+                });
+                return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
+            };
+            return { antecedent: topFor('antecedent'), behavior: topFor('behavior'), consequence: topFor('consequence') };
+        }, [recentEntries]);
         const [entrySource, setEntrySource] = useState(initial?.source || 'manual');
         const initialOccurrenceRef = useRef(initial?.occurredAt || initial?.timestamp || new Date().toISOString());
         const toOccurrenceInput = (value) => {
@@ -1659,10 +1686,23 @@ Return ONLY valid JSON:
         };
 
         const renderCategoryPicker = (label, items, value, setValue, customVal, setCustomVal, icon) => {
+            const usual = studentChips[label] || [];
             return h('fieldset', { className: 'mb-4' },
                 h('legend', { className: 'block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide' },
-                    icon, ' ', t(`behavior_lens.abc.${label}`) || ({ antecedent: 'Before: what happened just before?', behavior: 'Behavior: what did you see or hear?', consequence: 'After: what happened next?' })[label],
+                    h('span', { 'aria-hidden': 'true' }, icon, ' '), t(`behavior_lens.abc.${label}`) || ({ antecedent: 'Before: what happened just before?', behavior: 'Behavior: what did you see or hear?', consequence: 'After: what happened next?' })[label],
                     h('span', { className: 'normal-case font-normal' }, ' ', tt('behavior_lens.abc.required', '(required)'))
+                ),
+                usual.length > 0 && h('div', { className: 'mb-2', 'data-bl-student-chips': label },
+                    h('span', { className: 'block text-xs font-semibold text-indigo-800 mb-1' }, tt('behavior_lens.abc.usual_chips', 'Usual for this student (tap to fill):')),
+                    h('div', { className: 'flex flex-wrap gap-1.5' },
+                        usual.map(item => h('button', {
+                            key: 'usual-' + item,
+                            type: 'button',
+                            'aria-pressed': value === item ? 'true' : 'false',
+                            onClick: () => setValue(item),
+                            className: `min-h-11 px-3 py-1.5 rounded-xl text-xs font-bold border-2 transition-colors ${value === item ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-indigo-50 text-indigo-900 border-indigo-300 hover:bg-indigo-100'}`
+                        }, item))
+                    )
                 ),
                 h('details', { className: 'mt-1' },
                     h('summary', { className: 'min-h-11 py-2 text-sm text-indigo-800 cursor-pointer' }, 'Choose a common example'),
@@ -1849,16 +1889,29 @@ Return ONLY valid JSON:
                             h('span', null, tt('behavior_lens.abc.high_intensity', 'High intensity'))
                         )
                     ),
-                    // Duration
-                    h('div', { className: 'mb-4' },
-                        h('label', { className: 'block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wide' },
-                            '⏱️ ', tt('behavior_lens.abc.duration_label', 'Duration (seconds)')
+                    // Duration (quick minutes presets + exact seconds input)
+                    h('div', { className: 'mb-4 space-y-2' },
+                        h('label', { className: 'block text-xs font-bold text-slate-600 uppercase tracking-wide' },
+                            h('span', { 'aria-hidden': 'true' }, '⏱️ '), tt('behavior_lens.abc.duration_label_min', 'Duration (quick minutes or exact seconds)')
+                        ),
+                        h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tt('behavior_lens.abc.duration_min_presets_aria', 'Quick duration in minutes'), 'data-bl-duration-minutes': true },
+                            [1, 2, 5, 10, 15].map(mins => {
+                                const secs = mins * 60;
+                                const active = Number(duration) === secs;
+                                return h('button', {
+                                    key: mins,
+                                    type: 'button',
+                                    'aria-pressed': active ? 'true' : 'false',
+                                    onClick: () => setDuration(String(secs)),
+                                    className: `min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${active ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`
+                                }, `${mins} min`);
+                            })
                         ),
                         h('input', {
                             type: 'number',
                             value: duration,
                             onChange: (e) => setDuration(e.target.value),
-                            placeholder: tt('behavior_lens.abc.duration_placeholder', 'Optional'),
+                            placeholder: tt('behavior_lens.abc.duration_placeholder', 'Optional (seconds)'),
                             'aria-label': 'Duration in seconds',
                             min: 0,
                             className: 'w-full text-sm border border-slate-400 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400'
@@ -2676,6 +2729,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 onDraftChange: setObservationDraft,
                 onDiscard: () => { setObservationDraft(null); setNewEntrySeed(null); setShowModal(false); if (returnToReview && onReturnToReview) onReturnToReview(); },
                 targetBehaviors,
+                recentEntries: entries,
                 onSave: handleSaveEntry,
                 onClose: () => { setShowModal(false); setEditEntry(null); if (returnToReview && onReturnToReview) onReturnToReview(); },
                 t,
@@ -2807,11 +2861,12 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 h('p', { className: 'whitespace-pre-wrap break-words' }, target.operationalDefinition))),
         recovered && requestedTarget && requestedTarget.id !== target?.id && h('p', { role: 'status', className: 'mt-2 text-amber-200' }, 'An unfinished recording was restored. Its original target and setup have been kept. Save or discard it before starting a different target.'));
 
-    const SupportStrategyWorkspace = ({ studentName, targetBehaviors = [], abcEntries, observationSessions, aiAnalysis, callGemini, t, addToast, onReviewTarget, onDefineTarget }) => {
+    const SupportStrategyWorkspace = ({ studentName, targetBehaviors = [], abcEntries, observationSessions, aiAnalysis, callGemini, t, addToast, onReviewTarget, onDefineTarget, onOpenBip }) => {
         const [reviewFilters] = useDurableToolState('observationReviewFilters', {});
         const emptyDraft = () => ({ id: '', targetId: reviewFilters?.targetId || '', strategy: '', owner: '', startDate: '', reviewDate: '', status: 'planned', reviewNotes: '' });
         const [draft, setDraft] = useDurableToolState('supportStrategyDraft', emptyDraft);
         const [plans, setPlans] = useDurableToolState('supportStrategies', []);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [error, setError] = useState('');
         const [statusMessage, setStatusMessage] = useState('');
         const runtime = getBehaviorLensWorkspaceRuntime();
@@ -2823,7 +2878,16 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             if (!target || !draft.strategy?.trim()) { setError('Choose a target and describe the support to try.'); return; }
             if (draft.startDate && draft.reviewDate && draft.reviewDate < draft.startDate) { setError('The review date must be on or after the start date.'); return; }
             const saved = { ...draft, id: draft.id || uid(), targetLabel: target.label, strategy: draft.strategy.trim(), owner: (draft.owner || '').trim(), updatedAt: new Date().toISOString() };
-            setPlans(previous => [saved, ...(previous || []).filter(plan => plan.id !== saved.id)]);
+            const nextPlans = [saved, ...(plans || []).filter(plan => plan.id !== saved.id)];
+            setPlans(nextPlans);
+            if (runtime && typeof runtime.mergeBipDocumentPatch === 'function') {
+                const existingAnt = Array.isArray(bipDocument?.antecedentStrategies) ? bipDocument.antecedentStrategies : [];
+                const mergedAnt = Array.from(new Set([saved.strategy, ...existingAnt]));
+                const patch = { antecedentStrategies: mergedAnt };
+                if (saved.owner) patch.teamOwner = saved.owner;
+                if (saved.reviewDate) patch.reviewDate = saved.reviewDate;
+                setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, patch, 'intervention'));
+            }
             setDraft(saved); setError(''); setStatusMessage('Support strategy saved in this student’s workspace.');
         };
         const active = useRef(true);
@@ -2840,8 +2904,13 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             h('label', { htmlFor: id, className: 'block text-sm font-bold text-slate-800 mb-1' }, label),
             h('input', { id, type, value: draft[key] || '', maxLength: type === 'text' ? 240 : undefined, onChange: event => update({ [key]: event.target.value }), className: fieldClass }));
         return h('section', { className: 'max-w-3xl mx-auto space-y-5', 'aria-labelledby': 'bl-support-title', 'data-bl-support-workspace': true },
-            h('header', null, h('h2', { id: 'bl-support-title', className: 'text-xl font-bold text-slate-900' }, 'Support strategies'),
-                h('p', { className: 'mt-2 text-sm text-slate-700' }, 'Record what the team will try, who will help, and when to review it alongside observations. Your draft stays with ' + (studentName || 'this student') + '.')),
+            h('header', { className: 'flex flex-wrap items-start justify-between gap-3' },
+                h('div', { className: 'min-w-0 flex-1' },
+                    h('h2', { id: 'bl-support-title', className: 'text-xl font-bold text-slate-900' }, 'Support strategies'),
+                    h('p', { className: 'mt-2 text-sm text-slate-700' }, 'Record what the team will try, who will help, and when to review it alongside observations. Your draft stays with ' + (studentName || 'this student') + '.')
+                ),
+                onOpenBip && h('button', { type: 'button', onClick: onOpenBip, className: 'min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100 shrink-0' }, tt('behavior_lens.bipdoc.open_from_support', 'Open Unified BIP Document'))
+            ),
             h('div', { className: 'rounded-xl border border-slate-300 bg-white p-4 space-y-4' },
                 h('h3', { className: 'font-bold text-slate-900' }, draft.id ? 'Update a strategy' : 'Plan a support strategy'),
                 h('div', null, h('label', { htmlFor: 'bl-support-target', className: 'block text-sm font-bold text-slate-800 mb-1' }, 'Target for this strategy'),
@@ -2885,6 +2954,695 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             h('details', { className: 'rounded-xl border border-slate-300 bg-white p-4' },
                 h('summary', { className: 'min-h-11 py-2 font-bold text-indigo-800 cursor-pointer' }, 'Optional: AI-assisted plan draft'),
                 h(InterventionPlanGenerator, { studentName, abcEntries, observationSessions, aiAnalysis, callGemini, t, addToast })));
+    };
+
+    // ─── UnifiedBipDocument (Item 4: Canonical Single BIP Document) ──────────
+    const UnifiedBipDocument = ({ studentName, targetBehaviors = [], aiAnalysis, onOpenTool, onSendToClassroom, onSendToReportWriter, t, addToast }) => {
+        const durableCtx = React.useContext(BehaviorLensToolStateContext);
+        const toolState = durableCtx?.state || {};
+        const [, setStoredBip] = useDurableToolState('bipDocument', null);
+        const runtime = getBehaviorLensWorkspaceRuntime();
+        const canonical = useMemo(() => (
+            runtime && typeof runtime.buildCanonicalBipDocument === 'function'
+                ? runtime.buildCanonicalBipDocument(toolState, targetBehaviors, aiAnalysis)
+                : { version: 1, status: 'draft', teamOwner: '', reviewDate: '', targetBehaviors: [], interviewSummary: '', hypothesis: { functionLabel: '', settingEvents: '', antecedent: '', behavior: '', consequence: '', teamConfirmed: false, notes: '' }, replacementBehavior: { skill: '', teachingPlan: '', promptFading: '' }, antecedentStrategies: [], reinforcementPlan: { reinforcers: '', schedule: '', responseToReplacement: '' }, responseProtocol: '', crisisSteps: [], goals: [], sources: {} }
+        ), [runtime, toolState, targetBehaviors, aiAnalysis]);
+
+        const [draft, setDraft] = useState(canonical);
+        const [savedBanner, setSavedBanner] = useState('');
+        const lastSyncRef = useRef(canonical.updatedAt || '');
+        useEffect(() => {
+            if ((canonical.updatedAt || '') !== lastSyncRef.current) {
+                lastSyncRef.current = canonical.updatedAt || '';
+                setDraft(canonical);
+            }
+        }, [canonical]);
+
+        const savePatch = (nextDoc) => {
+            const merged = runtime && typeof runtime.mergeBipDocumentPatch === 'function'
+                ? runtime.mergeBipDocumentPatch(toolState.bipDocument, nextDoc, 'bipdoc')
+                : { ...nextDoc, updatedAt: new Date().toISOString() };
+            lastSyncRef.current = merged.updatedAt || '';
+            setStoredBip(merged);
+            setDraft(merged);
+            setSavedBanner(tt('behavior_lens.bipdoc.saved_msg', 'Unified Behavior Support Plan saved to this student\'s workspace.'));
+            if (addToast) addToast(tt('behavior_lens.bipdoc.saved_toast', 'Unified BIP saved'), 'success');
+        };
+
+        const pullFromTools = () => {
+            if (!runtime || typeof runtime.buildCanonicalBipDocument !== 'function') return;
+            const fresh = runtime.buildCanonicalBipDocument({ ...toolState, bipDocument: null }, targetBehaviors, aiAnalysis);
+            const merged = runtime.mergeBipDocumentPatch(draft, {
+                targetBehaviors: draft.targetBehaviors.length ? draft.targetBehaviors : fresh.targetBehaviors,
+                interviewSummary: draft.interviewSummary || fresh.interviewSummary,
+                hypothesis: {
+                    functionLabel: draft.hypothesis.functionLabel || fresh.hypothesis.functionLabel,
+                    settingEvents: draft.hypothesis.settingEvents || fresh.hypothesis.settingEvents,
+                    antecedent: draft.hypothesis.antecedent || fresh.hypothesis.antecedent,
+                    behavior: draft.hypothesis.behavior || fresh.hypothesis.behavior,
+                    consequence: draft.hypothesis.consequence || fresh.hypothesis.consequence,
+                    teamConfirmed: draft.hypothesis.teamConfirmed,
+                    notes: draft.hypothesis.notes || fresh.hypothesis.notes
+                },
+                replacementBehavior: {
+                    skill: draft.replacementBehavior.skill || fresh.replacementBehavior.skill,
+                    teachingPlan: draft.replacementBehavior.teachingPlan || fresh.replacementBehavior.teachingPlan,
+                    promptFading: draft.replacementBehavior.promptFading || fresh.replacementBehavior.promptFading
+                },
+                antecedentStrategies: Array.from(new Set([...(draft.antecedentStrategies || []), ...(fresh.antecedentStrategies || [])])),
+                reinforcementPlan: {
+                    reinforcers: draft.reinforcementPlan.reinforcers || fresh.reinforcementPlan.reinforcers,
+                    schedule: draft.reinforcementPlan.schedule || fresh.reinforcementPlan.schedule,
+                    responseToReplacement: draft.reinforcementPlan.responseToReplacement || fresh.reinforcementPlan.responseToReplacement
+                },
+                crisisSteps: draft.crisisSteps.length ? draft.crisisSteps : fresh.crisisSteps,
+                goals: draft.goals.length ? draft.goals : fresh.goals,
+                teamOwner: draft.teamOwner || fresh.teamOwner,
+                reviewDate: draft.reviewDate || fresh.reviewDate
+            }, 'bipdoc');
+            setStoredBip(merged);
+            setDraft(merged);
+            setSavedBanner(tt('behavior_lens.bipdoc.pulled_msg', 'Pulled latest entries from your planning tools into this single BIP.'));
+        };
+
+        const completenessItems = [
+            { key: 'hypothesis', label: tt('behavior_lens.bipdoc.chk_hypothesis', 'Hypothesis'), done: Boolean(draft.hypothesis.functionLabel || draft.hypothesis.antecedent) },
+            { key: 'replacement', label: tt('behavior_lens.bipdoc.chk_replacement', 'Replacement skill'), done: Boolean(draft.replacementBehavior.skill) },
+            { key: 'antecedents', label: tt('behavior_lens.bipdoc.chk_antecedents', 'Antecedent supports'), done: (draft.antecedentStrategies || []).length > 0 },
+            { key: 'reinforcement', label: tt('behavior_lens.bipdoc.chk_reinforcement', 'Reinforcement'), done: Boolean(draft.reinforcementPlan.reinforcers || draft.reinforcementPlan.schedule) },
+            { key: 'crisis', label: tt('behavior_lens.bipdoc.chk_crisis', 'Crisis / safety'), done: (draft.crisisSteps || []).length > 0 },
+            { key: 'goals', label: tt('behavior_lens.bipdoc.chk_goals', 'Goals'), done: (draft.goals || []).length > 0 },
+            { key: 'review', label: tt('behavior_lens.bipdoc.chk_review', 'Review date'), done: Boolean(draft.reviewDate) }
+        ];
+        const completedCount = completenessItems.filter(i => i.done).length;
+
+        const formatPlainTextBip = () => {
+            const lines = [
+                'BEHAVIOR INTERVENTION PLAN (BIP)',
+                'Student: ' + (studentName || 'Active student'),
+                'Status: ' + (draft.status || 'draft') + ' | Team Owner: ' + (draft.teamOwner || 'Unassigned') + ' | Review Date: ' + (draft.reviewDate || 'Not set'),
+                '',
+                '1. TARGET BEHAVIORS',
+                ...(draft.targetBehaviors.length ? draft.targetBehaviors.map(b => '- ' + b) : ['- Not yet specified']),
+                '',
+                '2. HYPOTHESIS OF FUNCTION',
+                'Function: ' + (draft.hypothesis.functionLabel || 'Not yet specified') + (draft.hypothesis.teamConfirmed ? ' (Team confirmed)' : ''),
+                'Setting Events: ' + (draft.hypothesis.settingEvents || 'None recorded'),
+                'Antecedent / Trigger: ' + (draft.hypothesis.antecedent || 'None recorded'),
+                'Behavior: ' + (draft.hypothesis.behavior || 'None recorded'),
+                'Consequence: ' + (draft.hypothesis.consequence || 'None recorded'),
+                '',
+                '3. REPLACEMENT BEHAVIOR & TEACHING PLAN',
+                'Replacement Skill: ' + (draft.replacementBehavior.skill || 'Not yet specified'),
+                'Teaching Strategy: ' + (draft.replacementBehavior.teachingPlan || 'Not yet specified'),
+                'Prompt Fading: ' + (draft.replacementBehavior.promptFading || 'Not yet specified'),
+                '',
+                '4. ANTECEDENT & PREVENTION STRATEGIES',
+                ...(draft.antecedentStrategies.length ? draft.antecedentStrategies.map(s => '- ' + s) : ['- None listed']),
+                '',
+                '5. REINFORCEMENT PLAN',
+                'Reinforcers: ' + (draft.reinforcementPlan.reinforcers || 'Not yet specified'),
+                'Schedule: ' + (draft.reinforcementPlan.schedule || 'Not yet specified'),
+                'Response to Replacement: ' + (draft.reinforcementPlan.responseToReplacement || 'Not yet specified'),
+                '',
+                '6. RESPONSE PROTOCOL & SAFETY STEPS',
+                'Calm Response: ' + (draft.responseProtocol || 'Not yet specified'),
+                ...(draft.crisisSteps.length ? draft.crisisSteps.map(s => '- ' + s) : ['- No crisis steps listed']),
+                '',
+                '7. GOALS',
+                ...(draft.goals.length ? draft.goals.map((g, i) => `${i + 1}. ${g.text}${g.targetCriteria ? ' (' + g.targetCriteria + ')' : ''}`) : ['- None listed'])
+            ];
+            if (draft.interviewSummary) {
+                lines.push('', '8. INDIRECT INTERVIEW SUMMARY', draft.interviewSummary);
+            }
+            return lines.join('\n');
+        };
+
+        const fieldClass = 'min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-800';
+        const sectionClass = 'rounded-xl border border-slate-300 bg-white p-4 space-y-3';
+        const linkBtnClass = 'px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100';
+
+        return h('section', { className: 'max-w-4xl mx-auto space-y-5', 'aria-labelledby': 'bl-bipdoc-title', 'data-bl-bip-document': true },
+            h('header', { className: 'flex flex-wrap items-start justify-between gap-3' },
+                h('div', { className: 'min-w-0 flex-1' },
+                    h('h2', { id: 'bl-bipdoc-title', className: 'text-xl font-black text-slate-900' }, tt('behavior_lens.bipdoc.title', 'Unified Behavior Plan (BIP)')),
+                    h('p', { className: 'mt-1 text-sm text-slate-700' }, tt('behavior_lens.bipdoc.subtitle', 'One living plan document for {student}. Pulls from your FBA interview, hypothesis, support strategies, replacement plan, crisis steps, and goals — works 100% without AI.', { student: studentName || 'this student' }))
+                ),
+                h('div', { className: 'flex flex-wrap gap-2' },
+                    h('button', { type: 'button', onClick: pullFromTools, className: 'min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100' }, tt('behavior_lens.bipdoc.pull_btn', 'Pull from planning tools')),
+                    h('button', { type: 'button', onClick: () => blWriteClipboard(formatPlainTextBip(), addToast).then(ok => { if (ok && addToast) addToast(tt('behavior_lens.bipdoc.copied', 'Copied BIP to clipboard'), 'success'); }), className: 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50' }, tt('behavior_lens.bipdoc.copy_btn', 'Copy BIP')),
+                    h('button', { type: 'button', onClick: (e) => blPrintPanel(e.currentTarget), className: 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50' }, tt('behavior_lens.bipdoc.print_btn', 'Print BIP'))
+                )
+            ),
+            // Completeness overview
+            h('div', { className: 'rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-2' },
+                h('div', { className: 'flex items-center justify-between text-xs font-bold text-indigo-950' },
+                    h('span', null, tt('behavior_lens.bipdoc.completeness', 'Plan completeness: {done} of {total} core sections', { done: completedCount, total: completenessItems.length })),
+                    h('span', null, Math.round((completedCount / completenessItems.length) * 100) + '%')
+                ),
+                h('div', { className: 'flex flex-wrap gap-1.5' },
+                    completenessItems.map(item => h('span', {
+                        key: item.key,
+                        className: `px-2.5 py-0.5 rounded-full text-xs font-bold border ${item.done ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-white border-slate-300 text-slate-600'}`
+                    }, (item.done ? '✓ ' : '○ ') + item.label))
+                )
+            ),
+            savedBanner && h('p', { role: 'status', className: 'rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900' }, savedBanner),
+            // Metadata row
+            h('div', { className: sectionClass },
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3' },
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-status', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.status_label', 'Plan status')),
+                        h('select', { id: 'bl-bip-status', value: draft.status, onChange: e => setDraft(d => ({ ...d, status: e.target.value })), className: fieldClass },
+                            h('option', { value: 'draft' }, tt('behavior_lens.bipdoc.status_draft', 'Draft')),
+                            h('option', { value: 'active' }, tt('behavior_lens.bipdoc.status_active', 'Active')),
+                            h('option', { value: 'review_due' }, tt('behavior_lens.bipdoc.status_review', 'Review due')),
+                            h('option', { value: 'archived' }, tt('behavior_lens.bipdoc.status_archived', 'Archived'))
+                        )
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-owner', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.owner_label', 'Plan lead / team owner')),
+                        h('input', { id: 'bl-bip-owner', type: 'text', value: draft.teamOwner, onChange: e => setDraft(d => ({ ...d, teamOwner: e.target.value })), placeholder: tt('behavior_lens.bipdoc.owner_ph', 'e.g., Case manager or classroom teacher'), className: fieldClass })
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-review', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.review_label', 'Next team review date')),
+                        h('input', { id: 'bl-bip-review', type: 'date', value: draft.reviewDate, onChange: e => setDraft(d => ({ ...d, reviewDate: e.target.value })), className: fieldClass })
+                    )
+                )
+            ),
+            // Hypothesis section
+            h('div', { className: sectionClass },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('h3', { className: 'text-base font-bold text-slate-900' }, tt('behavior_lens.bipdoc.sec_hyp', '1. Hypothesis of Function')),
+                    onOpenTool && h('button', { type: 'button', onClick: () => onOpenTool('hypothesis'), className: linkBtnClass }, tt('behavior_lens.bipdoc.edit_in_hyp', 'Open Hypothesis Diagram'))
+                ),
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-fn', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.fn_label', 'Hypothesized function')),
+                        h('input', { id: 'bl-bip-fn', type: 'text', value: draft.hypothesis.functionLabel, onChange: e => setDraft(d => ({ ...d, hypothesis: { ...d.hypothesis, functionLabel: e.target.value } })), placeholder: tt('behavior_lens.bipdoc.fn_ph', 'e.g., Escape from multi-step writing tasks'), className: fieldClass })
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-setting', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.setting_label', 'Setting events')),
+                        h('input', { id: 'bl-bip-setting', type: 'text', value: draft.hypothesis.settingEvents, onChange: e => setDraft(d => ({ ...d, hypothesis: { ...d.hypothesis, settingEvents: e.target.value } })), placeholder: tt('behavior_lens.bipdoc.setting_ph', 'e.g., Poor sleep, schedule change, loud hallway'), className: fieldClass })
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-ant', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.ant_label', 'Antecedent / trigger')),
+                        h('input', { id: 'bl-bip-ant', type: 'text', value: draft.hypothesis.antecedent, onChange: e => setDraft(d => ({ ...d, hypothesis: { ...d.hypothesis, antecedent: e.target.value } })), className: fieldClass })
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-con', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.con_label', 'Maintaining consequence')),
+                        h('input', { id: 'bl-bip-con', type: 'text', value: draft.hypothesis.consequence, onChange: e => setDraft(d => ({ ...d, hypothesis: { ...d.hypothesis, consequence: e.target.value } })), className: fieldClass })
+                    )
+                ),
+                h('label', { className: 'inline-flex items-center gap-2 text-xs font-bold text-slate-800' },
+                    h('input', { type: 'checkbox', checked: draft.hypothesis.teamConfirmed, onChange: e => setDraft(d => ({ ...d, hypothesis: { ...d.hypothesis, teamConfirmed: e.target.checked } })) }),
+                    tt('behavior_lens.bipdoc.team_confirmed', 'Hypothesis confirmed by the school team (not an unreviewed AI draft)')
+                )
+            ),
+            // Replacement behavior & teaching
+            h('div', { className: sectionClass },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('h3', { className: 'text-base font-bold text-slate-900' }, tt('behavior_lens.bipdoc.sec_rep', '2. Replacement Behavior & Teaching Plan')),
+                    onOpenTool && h('button', { type: 'button', onClick: () => onOpenTool('replacebehavior'), className: linkBtnClass }, tt('behavior_lens.bipdoc.edit_in_rep', 'Open Replacement Planner'))
+                ),
+                h('div', null,
+                    h('label', { htmlFor: 'bl-bip-rep-skill', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.rep_skill', 'Functionally equivalent replacement skill')),
+                    h('input', { id: 'bl-bip-rep-skill', type: 'text', value: draft.replacementBehavior.skill, onChange: e => setDraft(d => ({ ...d, replacementBehavior: { ...d.replacementBehavior, skill: e.target.value } })), placeholder: tt('behavior_lens.bipdoc.rep_skill_ph', 'e.g., Hands teacher a 2-minute break card or asks for help'), className: fieldClass })
+                ),
+                h('div', null,
+                    h('label', { htmlFor: 'bl-bip-rep-teach', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.rep_teach', 'How staff will teach and prompt the skill')),
+                    h('textarea', { id: 'bl-bip-rep-teach', rows: 2, value: draft.replacementBehavior.teachingPlan, onChange: e => setDraft(d => ({ ...d, replacementBehavior: { ...d.replacementBehavior, teachingPlan: e.target.value } })), className: fieldClass })
+                )
+            ),
+            // Antecedent & reinforcement
+            h('div', { className: sectionClass },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('h3', { className: 'text-base font-bold text-slate-900' }, tt('behavior_lens.bipdoc.sec_ant', '3. Prevention Strategies & Reinforcement')),
+                    onOpenTool && h('div', { className: 'flex flex-wrap gap-1.5' },
+                        h('button', { type: 'button', onClick: () => onOpenTool('intervention'), className: linkBtnClass }, tt('behavior_lens.hub.support_strategies_title', 'Support strategies')),
+                        h('button', { type: 'button', onClick: () => onOpenTool('antecedentmod'), className: linkBtnClass }, tt('behavior_lens.bipdoc.edit_in_ant', 'Antecedent Planner'))
+                    )
+                ),
+                h('div', null,
+                    h('label', { htmlFor: 'bl-bip-ant-list', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.ant_list', 'Antecedent & classroom prevention supports (one per line)')),
+                    h('textarea', { id: 'bl-bip-ant-list', rows: 3, value: (draft.antecedentStrategies || []).join('\n'), onChange: e => setDraft(d => ({ ...d, antecedentStrategies: e.target.value.split('\n').map(s => s.trim()).filter(Boolean) })), placeholder: tt('behavior_lens.bipdoc.ant_list_ph', 'Visual first/then schedule\nChunk worksheet into 3 problems at a time\nOffer choice of work order'), className: fieldClass })
+                ),
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-reinf', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.reinf_label', 'Preferred reinforcers')),
+                        h('input', { id: 'bl-bip-reinf', type: 'text', value: draft.reinforcementPlan.reinforcers, onChange: e => setDraft(d => ({ ...d, reinforcementPlan: { ...d.reinforcementPlan, reinforcers: e.target.value } })), className: fieldClass })
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-bip-sched', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.sched_label', 'Reinforcement schedule')),
+                        h('input', { id: 'bl-bip-sched', type: 'text', value: draft.reinforcementPlan.schedule, onChange: e => setDraft(d => ({ ...d, reinforcementPlan: { ...d.reinforcementPlan, schedule: e.target.value } })), placeholder: tt('behavior_lens.bipdoc.sched_ph', 'e.g., Immediate praise + token every 5 minutes on task'), className: fieldClass })
+                    )
+                )
+            ),
+            // Response protocol, crisis, goals, interview summary
+            h('div', { className: sectionClass },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('h3', { className: 'text-base font-bold text-slate-900' }, tt('behavior_lens.bipdoc.sec_resp', '4. Response Protocol, Safety Steps & Goals')),
+                    onOpenTool && h('div', { className: 'flex flex-wrap gap-1.5' },
+                        h('button', { type: 'button', onClick: () => onOpenTool('crisis'), className: linkBtnClass }, tt('behavior_lens.crisis.title', 'Crisis Plan')),
+                        h('button', { type: 'button', onClick: () => onOpenTool('goals'), className: linkBtnClass }, tt('behavior_lens.goals.title', 'SMART Goal Builder')),
+                        h('button', { type: 'button', onClick: () => onOpenTool('fbainterview'), className: linkBtnClass }, tt('behavior_lens.interview.title', 'Structured FBA Interview'))
+                    )
+                ),
+                h('div', null,
+                    h('label', { htmlFor: 'bl-bip-resp', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.resp_label', 'Calm adult response when target behavior occurs')),
+                    h('textarea', { id: 'bl-bip-resp', rows: 2, value: draft.responseProtocol, onChange: e => setDraft(d => ({ ...d, responseProtocol: e.target.value })), className: fieldClass })
+                ),
+                h('div', null,
+                    h('label', { htmlFor: 'bl-bip-crisis', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.crisis_label', 'Crisis / safety steps (one per line)')),
+                    h('textarea', { id: 'bl-bip-crisis', rows: 2, value: (draft.crisisSteps || []).join('\n'), onChange: e => setDraft(d => ({ ...d, crisisSteps: e.target.value.split('\n').map(s => s.trim()).filter(Boolean) })), className: fieldClass })
+                ),
+                h('div', null,
+                    h('label', { htmlFor: 'bl-bip-goals', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.goals_label', 'Measurable BIP goals (one per line)')),
+                    h('textarea', { id: 'bl-bip-goals', rows: 2, value: (draft.goals || []).map(g => g.text).join('\n'), onChange: e => setDraft(d => ({ ...d, goals: e.target.value.split('\n').map(s => s.trim()).filter(Boolean).map((text, idx) => ({ id: 'bip-g-' + idx, text, targetCriteria: '', reviewDate: '' })) })), className: fieldClass })
+                ),
+                draft.interviewSummary && h('div', { className: 'rounded-lg border border-slate-200 bg-slate-50 p-3' },
+                    h('div', { className: 'text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.bipdoc.iv_summary_label', 'Linked indirect interview summary')),
+                    h('p', { className: 'text-xs text-slate-700 whitespace-pre-wrap' }, draft.interviewSummary)
+                )
+            ),
+            h('div', { className: 'flex flex-wrap gap-2' },
+                h('button', { type: 'button', onClick: () => savePatch(draft), className: 'min-h-11 rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-800' }, tt('behavior_lens.bipdoc.save_btn', 'Save Unified BIP')),
+                typeof onSendToClassroom === 'function' && h('button', { type: 'button', onClick: () => onSendToClassroom(draft), className: 'min-h-11 rounded-lg border border-emerald-500 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100' }, tt('behavior_lens.handoff.send_classroom_btn', 'Send accommodations to Classroom Lesson Tools (Names Stripped)')),
+                typeof onSendToReportWriter === 'function' && h('button', { type: 'button', onClick: () => onSendToReportWriter(draft), className: 'min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100' }, tt('behavior_lens.handoff.send_rw_btn', 'Send behavior section to Report Writer'))
+            )
+        );
+    };
+
+    // ─── DirectBehaviorRatingPanel (Item 6: 0-10 Daily Progress Monitoring) ─
+    const DirectBehaviorRatingPanel = ({ studentName, targetBehaviors = [], t, addToast }) => {
+        const [rawRatings, setRawRatings] = useDurableToolState('dbrRatings', []);
+        const runtime = getBehaviorLensWorkspaceRuntime();
+        const activeTargets = (targetBehaviors || []).filter(tb => tb && tb.active !== false);
+        const [selectedTargetId, setSelectedTargetId] = useState(() => activeTargets[0]?.id || '');
+        const [customTarget, setCustomTarget] = useState('');
+        const [dimension, setDimension] = useState('target_behavior');
+        const [periodLabel, setPeriodLabel] = useState('Math');
+        const [phase, setPhase] = useState('Intervention');
+        const [rating, setRating] = useState(5);
+        const [notes, setNotes] = useState('');
+        const [statusMsg, setStatusMsg] = useState('');
+
+        const ratings = useMemo(() => (
+            runtime && typeof runtime.normalizeDbrRatings === 'function'
+                ? runtime.normalizeDbrRatings(rawRatings, targetBehaviors)
+                : (Array.isArray(rawRatings) ? rawRatings : [])
+        ), [runtime, rawRatings, targetBehaviors]);
+
+        const activeTargetObj = activeTargets.find(tb => tb.id === selectedTargetId) || null;
+        const filterKey = selectedTargetId || customTarget.trim() || '';
+        const series = useMemo(() => (
+            runtime && typeof runtime.summarizeDbrSeries === 'function'
+                ? runtime.summarizeDbrSeries(ratings, filterKey)
+                : { points: ratings, count: ratings.length, mean: null, min: null, max: null, latest: null, trend: 'none' }
+        ), [runtime, ratings, filterKey]);
+
+        const saveRating = () => {
+            const label = activeTargetObj ? activeTargetObj.label : (customTarget.trim() || tt('behavior_lens.dbr.default_target', 'Daily target behavior'));
+            const now = new Date();
+            const entry = {
+                id: uid(),
+                occurredAt: now.toISOString(),
+                localDate: runtime ? runtime.localDayKey(now) : blLocalDateKey(now),
+                periodLabel: periodLabel.trim() || 'Class period',
+                targetId: activeTargetObj ? activeTargetObj.id : '',
+                targetLabel: label,
+                rating: Number(rating),
+                dimension,
+                phase: phase.trim() || 'Intervention',
+                notes: notes.trim()
+            };
+            setRawRatings(prev => [...(Array.isArray(prev) ? prev : []), entry]);
+            setNotes('');
+            setStatusMsg(tt('behavior_lens.dbr.saved_msg', 'Saved rating {r}/10 for {target} ({period}).', { r: entry.rating, target: label, period: entry.periodLabel }));
+            if (addToast) addToast(tt('behavior_lens.dbr.saved_toast', 'Daily rating saved'), 'success');
+        };
+
+        const undoLastRating = () => {
+            if (!Array.isArray(rawRatings) || rawRatings.length === 0) return;
+            const last = rawRatings[rawRatings.length - 1];
+            setRawRatings(prev => (Array.isArray(prev) ? prev.slice(0, -1) : []));
+            setStatusMsg(tt('behavior_lens.dbr.undone_msg', 'Removed last rating ({r}/10 for {period}).', { r: last?.rating ?? '-', period: last?.periodLabel || 'Class period' }));
+            if (addToast) addToast(tt('behavior_lens.dbr.undone_toast', 'Last daily rating removed'), 'info');
+        };
+
+        const downloadDbrCsv = () => {
+            if (!series.points.length) return;
+            const headers = ['Date', 'Period', 'Target', 'Dimension', 'Phase', 'Rating (0-10)', 'Notes'];
+            const rows = series.points.map(r => [
+                csvCell(r.localDate), csvCell(r.periodLabel), csvCell(r.targetLabel),
+                csvCell(r.dimension), csvCell(r.phase), csvCell(r.rating), csvCell(r.notes)
+            ].join(','));
+            const content = String.fromCharCode(0xFEFF) + [headers.join(','), ...rows].join('\n');
+            const safeName = String(studentName || 'student').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^\.+|\.+$/g, '') || 'student';
+            const blob = new Blob([content], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = blCreateDownloadLink();
+            a.href = url;
+            a.download = `behaviorlens_dbr_${safeName}_${blLocalDateKey(new Date())}.csv`;
+            if (a.click() !== false && addToast) addToast(tt('behavior_lens.dbr.csv_downloaded', 'Downloaded DBR CSV'), 'success');
+            URL.revokeObjectURL(url);
+        };
+
+        const periods = ['Morning', 'Math', 'Reading', 'Transitions', 'Afternoon', 'End of Day'];
+        const dimensions = [
+            { id: 'target_behavior', label: tt('behavior_lens.dbr.dim_target', 'Target Behavior (0 = none, 10 = constant)') },
+            { id: 'academic_engagement', label: tt('behavior_lens.dbr.dim_engage', 'Academic Engagement (0 = 0%, 10 = 100%)') },
+            { id: 'respectful_behavior', label: tt('behavior_lens.dbr.dim_respect', 'Respectful Behavior (0 = 0%, 10 = 100%)') },
+            { id: 'disruptive_behavior', label: tt('behavior_lens.dbr.dim_disrupt', 'Disruptive Behavior (0 = 0%, 10 = 100%)') },
+        ];
+        const fieldClass = 'min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-800';
+
+        // SVG graph coordinates (0-10 Y-axis)
+        const W = 560, H = 200, padL = 36, padR = 20, padT = 16, padB = 30;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const pts = series.points;
+        const xFor = (idx) => pts.length <= 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW;
+        const yFor = (val) => padT + plotH - (Math.max(0, Math.min(10, val)) / 10) * plotH;
+        const polyline = pts.map((p, i) => `${xFor(i).toFixed(1)},${yFor(p.rating).toFixed(1)}`).join(' ');
+
+        return h('section', { className: 'max-w-3xl mx-auto space-y-5', 'aria-labelledby': 'bl-dbr-title', 'data-bl-dbr-panel': true },
+            h('header', null,
+                h('h2', { id: 'bl-dbr-title', className: 'text-xl font-black text-slate-900' }, tt('behavior_lens.dbr.title', 'Direct Behavior Rating (0–10)')),
+                h('p', { className: 'mt-1 text-sm text-slate-700' }, tt('behavior_lens.dbr.subtitle', 'Fast end-of-period rating (0–10) for feasible daily progress monitoring (DBR-SIS). Kept separate from frequency counts and graphed automatically.'))
+            ),
+            h('div', { className: 'rounded-xl border border-slate-300 bg-white p-4 sm:p-5 space-y-4' },
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-dbr-target', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.target_label', 'Target behavior')),
+                        activeTargets.length > 0
+                            ? h('select', { id: 'bl-dbr-target', value: selectedTargetId, onChange: e => setSelectedTargetId(e.target.value), className: fieldClass },
+                                activeTargets.map(tb => h('option', { key: tb.id, value: tb.id }, tb.label)),
+                                h('option', { value: '' }, tt('behavior_lens.dbr.other_target', 'Other / custom target'))
+                            )
+                            : h('input', { id: 'bl-dbr-target', type: 'text', value: customTarget, onChange: e => setCustomTarget(e.target.value), placeholder: tt('behavior_lens.dbr.target_ph', 'e.g., Staying in seat during math'), className: fieldClass }),
+                        activeTargets.length > 0 && !selectedTargetId && h('input', { type: 'text', 'aria-label': tt('behavior_lens.dbr.custom_target_aria', 'Custom target behavior label'), value: customTarget, onChange: e => setCustomTarget(e.target.value), placeholder: tt('behavior_lens.dbr.target_ph', 'e.g., Staying in seat during math'), className: fieldClass + ' mt-2' })
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-dbr-dimension', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.dim_label', 'Rating scale')),
+                        h('select', { id: 'bl-dbr-dimension', value: dimension, onChange: e => setDimension(e.target.value), className: fieldClass },
+                            dimensions.map(d => h('option', { key: d.id, value: d.id }, d.label))
+                        )
+                    )
+                ),
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                    h('div', null,
+                        h('span', { className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.period_label', 'Class period or routine')),
+                        h('div', { className: 'flex flex-wrap gap-1.5' },
+                            periods.map(p => h('button', {
+                                key: p, type: 'button', 'aria-pressed': periodLabel === p ? 'true' : 'false',
+                                onClick: () => setPeriodLabel(p),
+                                className: `px-2.5 py-1.5 rounded-lg text-xs font-bold border ${periodLabel === p ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`
+                            }, p))
+                        )
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-dbr-phase', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.phase_label', 'Phase')),
+                        h('select', { id: 'bl-dbr-phase', value: phase, onChange: e => setPhase(e.target.value), className: fieldClass },
+                            ['Baseline', 'Intervention', 'Fading'].map(ph => h('option', { key: ph, value: ph }, ph))
+                        )
+                    )
+                ),
+                // 0-10 Slider + 1-tap buttons
+                h('div', { className: 'rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3' },
+                    h('div', { className: 'flex items-center justify-between' },
+                        h('label', { htmlFor: 'bl-dbr-slider', className: 'text-sm font-black text-slate-900' }, tt('behavior_lens.dbr.slider_label', 'End-of-period rating (0 to 10)')),
+                        h('span', { className: 'text-2xl font-black text-indigo-800', 'data-bl-dbr-value': rating }, `${rating} / 10`)
+                    ),
+                    h('input', {
+                        id: 'bl-dbr-slider',
+                        type: 'range',
+                        min: 0,
+                        max: 10,
+                        step: 1,
+                        value: rating,
+                        onChange: e => setRating(Number(e.target.value)),
+                        className: 'w-full accent-indigo-700 cursor-pointer'
+                    }),
+                    h('div', { className: 'grid grid-cols-6 sm:grid-cols-11 gap-1.5', role: 'group', 'aria-label': tt('behavior_lens.dbr.quick_tap_aria', 'Choose a rating from 0 to 10') },
+                        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => h('button', {
+                            key: n,
+                            type: 'button',
+                            'aria-pressed': rating === n ? 'true' : 'false',
+                            onClick: () => setRating(n),
+                            className: `min-h-11 rounded-lg text-xs font-black border transition-colors ${rating === n ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-indigo-50'}`
+                        }, String(n)))
+                    )
+                ),
+                h('div', { className: 'flex flex-col sm:flex-row gap-2' },
+                    h('input', { type: 'text', 'aria-label': tt('behavior_lens.dbr.notes_aria', 'Optional short note for this rating'), value: notes, onChange: e => setNotes(e.target.value), placeholder: tt('behavior_lens.dbr.notes_ph', 'Optional quick note (e.g., used break card once)'), className: fieldClass + ' flex-1' }),
+                    h('button', { type: 'button', onClick: saveRating, className: 'min-h-11 rounded-lg bg-indigo-700 px-5 py-2 text-sm font-bold text-white hover:bg-indigo-800 shrink-0' }, tt('behavior_lens.dbr.save_btn', 'Save rating'))
+                ),
+                statusMsg && h('p', { role: 'status', className: 'text-xs font-bold text-emerald-800' }, statusMsg)
+            ),
+            // Automatic DBR Progress Graph + Table
+            h('div', { className: 'rounded-xl border border-slate-300 bg-white p-4 sm:p-5 space-y-4', 'data-bl-dbr-chart': true },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('h3', { className: 'text-base font-bold text-slate-900' }, tt('behavior_lens.dbr.chart_title', 'DBR Progress Graph (0–10)')),
+                    series.count > 0 && h('div', { className: 'flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700' },
+                        h('span', { className: 'px-2.5 py-1 rounded-full bg-slate-100' }, tt('behavior_lens.dbr.stat_count', '{n} ratings', { n: series.count })),
+                        h('span', { className: 'px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900' }, tt('behavior_lens.dbr.stat_mean', 'Mean: {m}/10', { m: series.mean })),
+                        series.trend !== 'none' && h('span', { className: 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-900' }, tt('behavior_lens.dbr.stat_trend', 'Trend: {t}', { t: series.trend })),
+                        h('button', { type: 'button', onClick: undoLastRating, className: 'min-h-11 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50' }, tt('behavior_lens.dbr.undo_btn', 'Undo last')),
+                        h('button', { type: 'button', onClick: downloadDbrCsv, className: 'min-h-11 px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-900 hover:bg-indigo-100' }, tt('behavior_lens.dbr.csv_btn', 'Export CSV'))
+                    )
+                ),
+                pts.length === 0
+                    ? h('p', { className: 'text-sm text-slate-600' }, tt('behavior_lens.dbr.empty', 'Save your first 0–10 rating above to start your automatic progress graph.'))
+                    : h('div', { className: 'space-y-4' },
+                        h('svg', {
+                            viewBox: `0 0 ${W} ${H}`,
+                            role: 'img',
+                            'aria-label': tt('behavior_lens.dbr.chart_aria', 'Direct Behavior Rating progress chart for {target}: {count} rating(s), latest {latest} out of 10', {
+                                target: (activeTargetObj && activeTargetObj.label) || customTarget.trim() || tt('behavior_lens.dbr.default_target', 'Daily target behavior'),
+                                count: pts.length,
+                                latest: pts.length ? pts[pts.length - 1].rating : 0
+                            }),
+                            className: 'w-full h-auto border border-slate-200 rounded-lg bg-slate-50'
+                        },
+                            [0, 2, 5, 8, 10].map(tick => h('g', { key: tick },
+                                h('line', { x1: padL, x2: W - padR, y1: yFor(tick), y2: yFor(tick), stroke: '#cbd5e1', strokeDasharray: tick === 5 ? '4 4' : undefined }),
+                                h('text', { x: padL - 8, y: yFor(tick) + 4, textAnchor: 'end', fontSize: 11, fill: '#1e293b', fontWeight: 'bold' }, String(tick))
+                            )),
+                            pts.length > 1 && h('polyline', { fill: 'none', stroke: '#4338ca', strokeWidth: 2.5, points: polyline }),
+                            pts.map((p, idx) => h('g', { key: p.id },
+                                idx > 0 && pts[idx - 1].phase !== p.phase && h('line', { x1: (xFor(idx - 1) + xFor(idx)) / 2, x2: (xFor(idx - 1) + xFor(idx)) / 2, y1: padT, y2: H - padB, stroke: '#dc2626', strokeWidth: 1.5, strokeDasharray: '4 3' }),
+                                h('circle', { cx: xFor(idx), cy: yFor(p.rating), r: 5, fill: '#4338ca', stroke: '#ffffff', strokeWidth: 2 }),
+                                h('text', { x: xFor(idx), y: H - 10, textAnchor: 'middle', fontSize: 10, fill: '#334155' }, p.localDate.slice(5))
+                            ))
+                        ),
+                        h('div', { className: 'overflow-x-auto' },
+                            h('table', { className: 'w-full text-xs text-left border-collapse' },
+                                h('caption', { className: 'sr-only' }, tt('behavior_lens.dbr.table_caption', 'Direct Behavior Rating history for {student}', { student: studentName || 'student' })),
+                                h('thead', null,
+                                    h('tr', { className: 'border-b border-slate-300 text-slate-700' },
+                                        h('th', { scope: 'col', className: 'py-2 pr-3' }, tt('behavior_lens.dbr.col_date', 'Date')),
+                                        h('th', { scope: 'col', className: 'py-2 pr-3' }, tt('behavior_lens.dbr.col_period', 'Period')),
+                                        h('th', { scope: 'col', className: 'py-2 pr-3' }, tt('behavior_lens.dbr.col_phase', 'Phase')),
+                                        h('th', { scope: 'col', className: 'py-2 pr-3' }, tt('behavior_lens.dbr.col_rating', 'Rating')),
+                                        h('th', { scope: 'col', className: 'py-2' }, tt('behavior_lens.dbr.col_notes', 'Notes'))
+                                    )
+                                ),
+                                h('tbody', null,
+                                    pts.slice().reverse().slice(0, 15).map(p => h('tr', { key: p.id, className: 'border-b border-slate-100' },
+                                        h('td', { className: 'py-1.5 pr-3 font-medium text-slate-800' }, p.localDate),
+                                        h('td', { className: 'py-1.5 pr-3 text-slate-700' }, p.periodLabel),
+                                        h('td', { className: 'py-1.5 pr-3 text-slate-700' }, p.phase),
+                                        h('td', { className: 'py-1.5 pr-3 font-black text-indigo-800' }, `${p.rating}/10`),
+                                        h('td', { className: 'py-1.5 text-slate-600' }, p.notes || '-')
+                                    ))
+                                )
+                            )
+                        )
+                    )
+            )
+        );
+    };
+
+    // ─── StructuredFbaInterview (Item 7: Indirect Assessment for Staff, Family, Student) ─
+    const StructuredFbaInterview = ({ studentName, onOpenTool, t, addToast }) => {
+        const [rawInterviews, setRawInterviews] = useDurableToolState('fbaInterviews', []);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
+        const runtime = getBehaviorLensWorkspaceRuntime();
+        const interviews = useMemo(() => (
+            runtime && typeof runtime.normalizeFbaInterviews === 'function'
+                ? runtime.normalizeFbaInterviews(rawInterviews)
+                : (Array.isArray(rawInterviews) ? rawInterviews : [])
+        ), [runtime, rawInterviews]);
+
+        const [role, setRole] = useState('staff');
+        const emptyForm = (r) => ({
+            respondentRole: r,
+            respondentLabel: '',
+            interviewer: '',
+            interviewDate: runtime ? runtime.localDayKey(new Date()) : blLocalDateKey(new Date()),
+            strengths: '',
+            settingEvents: '',
+            triggers: '',
+            behaviorDescription: '',
+            aftermath: '',
+            whatHelps: '',
+            preferredBreaks: ''
+        });
+        const [form, setForm] = useState(() => emptyForm('staff'));
+        const [statusMsg, setStatusMsg] = useState('');
+
+        const switchRole = (nextRole) => {
+            setRole(nextRole);
+            setForm(prev => ({ ...prev, respondentRole: nextRole }));
+            setStatusMsg('');
+        };
+
+        const rolePrompts = {
+            staff: {
+                tabLabel: tt('behavior_lens.interview.tab_staff', 'Staff Interview'),
+                respondentPh: tt('behavior_lens.interview.staff_who_ph', 'e.g., 4th grade teacher, paraeducator'),
+                strengthsLabel: tt('behavior_lens.interview.staff_strengths', 'Student strengths, interests, and best routines'),
+                settingLabel: tt('behavior_lens.interview.staff_setting', 'Setting events (sleep, transitions, schedule changes, fatigue)'),
+                triggersLabel: tt('behavior_lens.interview.staff_triggers', 'Triggers: when and where does the behavior happen most?'),
+                aftermathLabel: tt('behavior_lens.interview.staff_after', 'What usually happens immediately afterward?'),
+                helpsLabel: tt('behavior_lens.interview.staff_helps', 'What has already been tried, and what works best?'),
+                breaksLabel: tt('behavior_lens.interview.staff_breaks', 'Preferred breaks, choices, or reinforcers')
+            },
+            family: {
+                tabLabel: tt('behavior_lens.interview.tab_family', 'Family Interview'),
+                respondentPh: tt('behavior_lens.interview.family_who_ph', 'e.g., Parent, guardian, grandparent'),
+                strengthsLabel: tt('behavior_lens.interview.family_strengths', 'What brings the student joy and pride at home?'),
+                settingLabel: tt('behavior_lens.interview.family_setting', 'Health, sleep, mornings, or home routines that affect the day'),
+                triggersLabel: tt('behavior_lens.interview.family_triggers', 'Situations that feel stressful or frustrating at home or school'),
+                aftermathLabel: tt('behavior_lens.interview.family_after', 'How does the student usually calm down or recover?'),
+                helpsLabel: tt('behavior_lens.interview.family_helps', 'Strategies that help at home and goals the family wants most'),
+                breaksLabel: tt('behavior_lens.interview.family_breaks', 'Favorite activities, comforts, or motivators')
+            },
+            student: {
+                tabLabel: tt('behavior_lens.interview.tab_student', 'Student Voice'),
+                respondentPh: tt('behavior_lens.interview.student_who_ph', 'Student (optional note on format, e.g., visual cards)'),
+                strengthsLabel: tt('behavior_lens.interview.student_strengths', 'What parts of school do you like best?'),
+                settingLabel: tt('behavior_lens.interview.student_setting', 'What makes a day feel harder right from the start?'),
+                triggersLabel: tt('behavior_lens.interview.student_triggers', 'Which classes, tasks, or times feel most frustrating or overwhelming?'),
+                aftermathLabel: tt('behavior_lens.interview.student_after', 'What usually happens when things get tough?'),
+                helpsLabel: tt('behavior_lens.interview.student_helps', 'How can adults tell you need help, and what actually helps?'),
+                breaksLabel: tt('behavior_lens.interview.student_breaks', 'What breaks, tools, or choices help you reset?')
+            }
+        };
+        const p = rolePrompts[role] || rolePrompts.staff;
+
+        const saveInterview = () => {
+            if (!form.triggers.trim() && !form.settingEvents.trim() && !form.whatHelps.trim() && !form.strengths.trim()) {
+                setStatusMsg(tt('behavior_lens.interview.need_input', 'Add at least one response before saving the interview.'));
+                return;
+            }
+            const now = new Date().toISOString();
+            const record = { ...form, id: uid(), respondentRole: role, createdAt: now, updatedAt: now };
+            setRawInterviews(prev => [record, ...(Array.isArray(prev) ? prev : [])]);
+            setForm(emptyForm(role));
+            setStatusMsg(tt('behavior_lens.interview.saved_msg', 'Saved {role} interview in this student\'s workspace.', { role: p.tabLabel }));
+            if (addToast) addToast(tt('behavior_lens.interview.saved_toast', 'Interview saved'), 'success');
+        };
+
+        const syncToBip = (record) => {
+            if (!runtime || typeof runtime.mergeBipDocumentPatch !== 'function') return;
+            const summaryLine = [
+                record.respondentRole.toUpperCase() + ' (' + (record.respondentLabel || record.interviewDate) + '):',
+                record.settingEvents ? 'Setting events: ' + record.settingEvents : '',
+                record.triggers ? 'Triggers: ' + record.triggers : '',
+                record.aftermath ? 'After: ' + record.aftermath : '',
+                record.whatHelps ? 'What helps: ' + record.whatHelps : ''
+            ].filter(Boolean).join(' ');
+            const existingSummary = bipDocument?.interviewSummary || '';
+            const nextSummary = existingSummary.includes(summaryLine) ? existingSummary : [existingSummary, summaryLine].filter(Boolean).join('\n');
+            const patch = {
+                interviewSummary: nextSummary,
+                hypothesis: {
+                    ...(bipDocument?.hypothesis || {}),
+                    settingEvents: (bipDocument?.hypothesis?.settingEvents || record.settingEvents),
+                    antecedent: (bipDocument?.hypothesis?.antecedent || record.triggers),
+                    consequence: (bipDocument?.hypothesis?.consequence || record.aftermath)
+                }
+            };
+            if (record.preferredBreaks && !(bipDocument?.reinforcementPlan?.reinforcers)) {
+                patch.reinforcementPlan = { ...(bipDocument?.reinforcementPlan || {}), reinforcers: record.preferredBreaks };
+            }
+            setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, patch, 'fbainterview'));
+            setStatusMsg(tt('behavior_lens.interview.synced_bip', 'Synced interview findings into the Unified BIP Document.'));
+            if (addToast) addToast(tt('behavior_lens.interview.synced_toast', 'Synced to Unified BIP'), 'success');
+        };
+
+        const fieldClass = 'min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-800';
+
+        return h('section', { className: 'max-w-3xl mx-auto space-y-5', 'aria-labelledby': 'bl-interview-title', 'data-bl-fba-interview': true },
+            h('header', { className: 'flex flex-wrap items-start justify-between gap-3' },
+                h('div', { className: 'min-w-0 flex-1' },
+                    h('h2', { id: 'bl-interview-title', className: 'text-xl font-black text-slate-900' }, tt('behavior_lens.interview.title', 'Structured FBA Interview')),
+                    h('p', { className: 'mt-1 text-sm text-slate-700' }, tt('behavior_lens.interview.subtitle', 'Indirect assessment for staff, family, and student voice (FACTS-inspired). Works completely offline and syncs straight into your Unified BIP.'))
+                ),
+                onOpenTool && h('button', { type: 'button', onClick: () => onOpenTool('bipdoc'), className: 'min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100 shrink-0' }, tt('behavior_lens.bipdoc.open_from_support', 'Open Unified BIP Document'))
+            ),
+            // Role tabs
+            h('div', { role: 'group', 'aria-label': tt('behavior_lens.interview.role_group_aria', 'Interview respondent'), className: 'flex flex-wrap gap-2' },
+                ['staff', 'family', 'student'].map(r => h('button', {
+                    key: r,
+                    type: 'button',
+                    'aria-pressed': role === r ? 'true' : 'false',
+                    onClick: () => switchRole(r),
+                    className: `min-h-11 px-4 py-2 rounded-xl text-sm font-bold border-2 transition-colors ${role === r ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`
+                }, rolePrompts[r].tabLabel))
+            ),
+            // Form
+            h('div', { className: 'rounded-xl border border-slate-300 bg-white p-4 sm:p-5 space-y-3' },
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3' },
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-iv-who', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.interview.who_label', 'Respondent role / label')),
+                        h('input', { id: 'bl-iv-who', type: 'text', value: form.respondentLabel, onChange: e => setForm(f => ({ ...f, respondentLabel: e.target.value })), placeholder: p.respondentPh, className: fieldClass })
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-iv-interviewer', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.interview.interviewer_label', 'Interviewer')),
+                        h('input', { id: 'bl-iv-interviewer', type: 'text', value: form.interviewer, onChange: e => setForm(f => ({ ...f, interviewer: e.target.value })), className: fieldClass })
+                    ),
+                    h('div', null,
+                        h('label', { htmlFor: 'bl-iv-date', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.interview.date_label', 'Interview date')),
+                        h('input', { id: 'bl-iv-date', type: 'date', value: form.interviewDate, onChange: e => setForm(f => ({ ...f, interviewDate: e.target.value })), className: fieldClass })
+                    )
+                ),
+                [
+                    ['strengths', p.strengthsLabel],
+                    ['settingEvents', p.settingLabel],
+                    ['triggers', p.triggersLabel],
+                    ['aftermath', p.aftermathLabel],
+                    ['whatHelps', p.helpsLabel],
+                    ['preferredBreaks', p.breaksLabel]
+                ].map(([key, label]) => h('div', { key },
+                    h('label', { htmlFor: 'bl-iv-' + key, className: 'block text-xs font-bold text-slate-700 mb-1' }, label),
+                    h('textarea', { id: 'bl-iv-' + key, rows: 2, value: form[key], onChange: e => setForm(f => ({ ...f, [key]: e.target.value })), className: fieldClass })
+                )),
+                statusMsg && h('p', { role: 'status', className: 'text-xs font-bold text-emerald-800' }, statusMsg),
+                h('button', { type: 'button', onClick: saveInterview, className: 'min-h-11 rounded-lg bg-indigo-700 px-5 py-2 text-sm font-bold text-white hover:bg-indigo-800' }, tt('behavior_lens.interview.save_btn', 'Save interview'))
+            ),
+            // Saved interviews list
+            h('div', { className: 'space-y-3' },
+                h('h3', { className: 'text-base font-bold text-slate-900' }, tt('behavior_lens.interview.saved_heading', 'Saved interviews ({n})', { n: interviews.length })),
+                interviews.length === 0
+                    ? h('p', { className: 'text-sm text-slate-600' }, tt('behavior_lens.interview.empty', 'No interviews saved yet for {student}.', { student: studentName || 'this student' }))
+                    : interviews.map(iv => h('article', { key: iv.id, 'data-bl-saved-interview': iv.id, className: 'rounded-xl border border-slate-300 bg-white p-4 space-y-2' },
+                        h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                            h('div', null,
+                                h('span', { className: 'inline-block px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-xs font-bold uppercase me-2' }, iv.respondentRole),
+                                h('span', { className: 'text-sm font-bold text-slate-900' }, iv.respondentLabel || iv.interviewDate),
+                                h('span', { className: 'text-xs text-slate-600 ms-2' }, iv.interviewDate)
+                            ),
+                            h('button', { type: 'button', onClick: () => syncToBip(iv), className: 'min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100' }, tt('behavior_lens.interview.sync_btn', 'Sync summary to Unified BIP'))
+                        ),
+                        iv.settingEvents && h('p', { className: 'text-xs text-slate-700' }, h('strong', null, tt('behavior_lens.interview.lbl_setting', 'Setting events: ')), iv.settingEvents),
+                        iv.triggers && h('p', { className: 'text-xs text-slate-700' }, h('strong', null, tt('behavior_lens.interview.lbl_triggers', 'Triggers: ')), iv.triggers),
+                        iv.aftermath && h('p', { className: 'text-xs text-slate-700' }, h('strong', null, tt('behavior_lens.interview.lbl_after', 'Aftermath: ')), iv.aftermath),
+                        iv.whatHelps && h('p', { className: 'text-xs text-slate-700' }, h('strong', null, tt('behavior_lens.interview.lbl_helps', 'What helps: ')), iv.whatHelps)
+                    ))
+            )
+        );
     };
 
     const LiveObsOverlay = ({ onClose, studentName, studentDraftId, onSaveSession, t, addToast, initialTarget, initialMethod }) => {
@@ -3477,7 +4235,20 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             h('p', { className: 'text-sm text-indigo-950' }, 'For systematic measurement, define a target below: count how often, time how long, time from a cue, or sample intervals. Example data opens in a separate practice workspace.'));
     };
 
-    const OverviewPanel = ({ abcEntries, observationSessions, aiAnalysis, studentName, targetBehaviors, t, onRecord, onEdit, onMeasure, onReport, onSupport, onUpdateSession, familyView }) => {
+    const OverviewPanel = ({ abcEntries, observationSessions, aiAnalysis, studentName, targetBehaviors, t, onRecord, onEdit, onMeasure, onReport, onSupport, onOpenDbr, onOpenBip, onUpdateSession, familyView }) => {
+        const overviewDurableCtx = React.useContext(BehaviorLensToolStateContext);
+        const overviewRuntime = getBehaviorLensWorkspaceRuntime();
+        const overviewToolState = overviewDurableCtx?.state || {};
+        const overviewDbrSeries = useMemo(() => (
+            overviewRuntime && typeof overviewRuntime.summarizeDbrSeries === 'function'
+                ? overviewRuntime.summarizeDbrSeries(overviewToolState.dbrRatings || [])
+                : { points: [], count: 0, mean: null, min: null, max: null, latest: null, trend: 'none' }
+        ), [overviewRuntime, overviewToolState.dbrRatings]);
+        const overviewBip = useMemo(() => (
+            overviewRuntime && typeof overviewRuntime.buildCanonicalBipDocument === 'function'
+                ? overviewRuntime.buildCanonicalBipDocument(overviewToolState, targetBehaviors, aiAnalysis)
+                : null
+        ), [overviewRuntime, overviewToolState, targetBehaviors, aiAnalysis]);
         const [presentation, setPresentation] = useDurableToolState('reviewPresentation', { mode: 'dashboard', measurement: 'notes', monochrome: false });
         const [reviewFilters, setReviewFilters] = useDurableToolState('observationReviewFilters', { dateRange: 14, targetId: '' });
         const reviewPage = Number.isInteger(reviewFilters?.page) && reviewFilters.page > 0 ? reviewFilters.page : 0;
@@ -3960,6 +4731,28 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         h('div', { className: 'mt-2 text-xs text-amber-800 font-bold' }, `${stats.peakRisk[1]} observations in this window`)
                     ),
 
+                )
+            ),
+            // Unified Direct Behavior Rating (0-10) & BIP Status cards (non-family review)
+            !familyView && (overviewDbrSeries.count > 0 || (overviewBip && (overviewBip.hypothesis.functionLabel || overviewBip.replacementBehavior.skill || overviewBip.antecedentStrategies.length > 0))) &&
+            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4', 'data-bl-overview-unified': true },
+                overviewDbrSeries.count > 0 && h('div', { className: 'bg-white rounded-xl border border-emerald-300 p-4 shadow-sm space-y-2', 'data-bl-overview-dbr': true },
+                    h('div', { className: 'flex items-center justify-between gap-2' },
+                        h('h3', { className: 'text-sm font-black text-emerald-900' }, tt('behavior_lens.overview.dbr_heading', 'Direct Behavior Rating (0–10)')),
+                        onOpenDbr && h('button', { type: 'button', onClick: onOpenDbr, className: 'min-h-11 rounded-lg border border-emerald-400 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100' }, tt('behavior_lens.overview.open_dbr_btn', 'Open DBR Graph'))
+                    ),
+                    h('p', { className: 'text-xs text-slate-700' }, tt('behavior_lens.overview.dbr_summary', '{count} ratings · Mean {mean}/10 · Latest {latest}/10 ({period})', { count: overviewDbrSeries.count, mean: overviewDbrSeries.mean, latest: overviewDbrSeries.latest?.rating ?? '-', period: overviewDbrSeries.latest?.periodLabel || 'Class period' })),
+                    overviewDbrSeries.trend !== 'none' && h('p', { className: 'text-xs font-bold text-emerald-800' }, tt('behavior_lens.overview.dbr_trend', 'Recent trend: {trend}', { trend: overviewDbrSeries.trend }))
+                ),
+                overviewBip && (overviewBip.hypothesis.functionLabel || overviewBip.replacementBehavior.skill || overviewBip.antecedentStrategies.length > 0) &&
+                h('div', { className: 'bg-white rounded-xl border border-indigo-300 p-4 shadow-sm space-y-2', 'data-bl-overview-bip': true },
+                    h('div', { className: 'flex items-center justify-between gap-2' },
+                        h('h3', { className: 'text-sm font-black text-indigo-900' }, tt('behavior_lens.overview.bip_heading', 'Unified Behavior Plan (BIP)')),
+                        onOpenBip && h('button', { type: 'button', onClick: onOpenBip, className: 'min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100' }, tt('behavior_lens.overview.open_bip_btn', 'Open Unified BIP'))
+                    ),
+                    overviewBip.hypothesis.functionLabel && h('p', { className: 'text-xs text-slate-700' }, h('strong', null, tt('behavior_lens.overview.bip_fn_lbl', 'Function: ')), overviewBip.hypothesis.functionLabel),
+                    overviewBip.replacementBehavior.skill && h('p', { className: 'text-xs text-slate-700' }, h('strong', null, tt('behavior_lens.overview.bip_rep_lbl', 'Replacement: ')), overviewBip.replacementBehavior.skill),
+                    h('p', { className: 'text-xs text-slate-600' }, tt('behavior_lens.overview.bip_meta', 'Status: {status} · {n} prevention supports · Review: {review}', { status: overviewBip.status || 'draft', n: overviewBip.antecedentStrategies.length, review: overviewBip.reviewDate || 'Not set' }))
                 )
             )
             ))
@@ -5204,7 +5997,26 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
 
     // ─── ExportPanel ────────────────────────────────────────────────────
     // Export behavioral data as JSON, CSV, or summary text
-    const ExportPanel = ({ abcEntries, observationSessions, studentName, aiAnalysis, t, onOpenAlloSheetReview }) => {
+    const ExportPanel = ({ abcEntries, observationSessions, studentName, targetBehaviors = [], aiAnalysis, t, onOpenAlloSheetReview }) => {
+        const exportDurableCtx = React.useContext(BehaviorLensToolStateContext);
+        const exportRuntime = getBehaviorLensWorkspaceRuntime();
+        const exportToolState = exportDurableCtx?.state || {};
+        const exportBip = useMemo(() => (
+            exportRuntime && typeof exportRuntime.buildCanonicalBipDocument === 'function'
+                ? exportRuntime.buildCanonicalBipDocument(exportToolState, targetBehaviors, aiAnalysis)
+                : null
+        ), [exportRuntime, exportToolState, targetBehaviors, aiAnalysis]);
+        const hasExportBip = !!(exportBip && (exportBip.hypothesis.functionLabel || exportBip.replacementBehavior.skill || exportBip.antecedentStrategies.length > 0 || exportBip.goals.length > 0));
+        const exportDbr = useMemo(() => (
+            exportRuntime && typeof exportRuntime.summarizeDbrSeries === 'function'
+                ? exportRuntime.summarizeDbrSeries(exportToolState.dbrRatings || [])
+                : { points: [], count: 0, mean: null, min: null, max: null, latest: null, trend: 'none' }
+        ), [exportRuntime, exportToolState.dbrRatings]);
+        const exportInterviews = useMemo(() => (
+            exportRuntime && typeof exportRuntime.normalizeFbaInterviews === 'function'
+                ? exportRuntime.normalizeFbaInterviews(exportToolState.fbaInterviews || [])
+                : []
+        ), [exportRuntime, exportToolState.fbaInterviews]);
         const [format, setFormat] = useState('json');
         const [dateRange, setDateRange] = useState('all');
 
@@ -5234,7 +6046,10 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
                     exportDate: new Date().toISOString(),
                     abcEntries: filteredAbc,
                     observationSessions: filteredObs,
-                    aiAnalysis: aiAnalysis || null
+                    aiAnalysis: aiAnalysis || null,
+                    bipDocument: hasExportBip ? exportBip : null,
+                    dbrRatings: exportDbr.points,
+                    fbaInterviews: exportInterviews
                 };
                 content = JSON.stringify(data, null, 2);
                 filename = `behaviorlens_${safeName}_${dateSuffix}.json`;
@@ -5272,12 +6087,51 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
                         ].join(',');
                     });
                 }
+                if (exportDbr.points.length > 0) {
+                    content += '\n\n' + ['DBR Date', 'Period', 'Target', 'Dimension', 'Phase', 'Rating (0-10)', 'Notes'].join(',');
+                    exportDbr.points.forEach(r => {
+                        content += '\n' + [
+                            csvEscape(r.localDate),
+                            csvEscape(r.periodLabel),
+                            csvEscape(r.targetLabel),
+                            csvEscape(r.dimension),
+                            csvEscape(r.phase),
+                            csvEscape(r.rating),
+                            csvEscape(r.notes)
+                        ].join(',');
+                    });
+                }
                 filename = `behaviorlens_${safeName}_${dateSuffix}.csv`;
                 type = 'text/csv';
             } else {
                 let text = `BehaviorLens Report — ${studentName || 'Student'}\n`;
                 text += `Exported: ${new Date().toLocaleString()}\n`;
                 text += '═'.repeat(50) + '\n\n';
+                if (hasExportBip) {
+                    text += `UNIFIED BEHAVIOR PLAN (BIP)\n` + '─'.repeat(30) + '\n';
+                    text += `Status: ${exportBip.status || 'draft'} | Lead: ${exportBip.teamOwner || 'Unassigned'} | Review: ${exportBip.reviewDate || 'Not set'}\n`;
+                    if (exportBip.hypothesis.functionLabel) text += `Hypothesized Function: ${exportBip.hypothesis.functionLabel}\n`;
+                    if (exportBip.replacementBehavior.skill) text += `Replacement Skill: ${exportBip.replacementBehavior.skill}\n`;
+                    if (exportBip.antecedentStrategies.length) text += `Prevention Supports: ${exportBip.antecedentStrategies.join('; ')}\n`;
+                    if (exportBip.reinforcementPlan.reinforcers) text += `Reinforcement: ${exportBip.reinforcementPlan.reinforcers}\n`;
+                    if (exportBip.goals.length) text += `Goals: ${exportBip.goals.map(g => g.text).join('; ')}\n`;
+                    text += '\n';
+                }
+                if (exportDbr.points.length > 0) {
+                    text += `DIRECT BEHAVIOR RATINGS (0-10) (${exportDbr.count} ratings, mean ${exportDbr.mean}/10)\n` + '─'.repeat(30) + '\n';
+                    exportDbr.points.forEach(r => {
+                        text += `  ${r.localDate} | ${r.periodLabel} | ${r.targetLabel} | ${r.phase}: ${r.rating}/10${r.notes ? ' (' + r.notes + ')' : ''}\n`;
+                    });
+                    text += '\n';
+                }
+                if (exportInterviews.length > 0) {
+                    text += `STRUCTURED FBA INTERVIEWS (${exportInterviews.length})\n` + '─'.repeat(30) + '\n';
+                    exportInterviews.forEach(iv => {
+                        text += `  [${iv.respondentRole.toUpperCase()}] ${iv.respondentLabel || iv.interviewDate}: `;
+                        text += [iv.settingEvents && 'Setting: ' + iv.settingEvents, iv.triggers && 'Triggers: ' + iv.triggers, iv.whatHelps && 'Helps: ' + iv.whatHelps].filter(Boolean).join(' | ') + '\n';
+                    });
+                    text += '\n';
+                }
                 text += `ABC DATA (${filteredAbc.length} entries)\n` + '─'.repeat(30) + '\n';
                 filteredAbc.forEach((e, i) => {
                     text += `\n#${i + 1}: ${abcEntryDay(e)} ${abcEntryClock(e, '(no time recorded)')}\n`;
@@ -5345,17 +6199,20 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
                     )
                 ),
                 // Preview
-                h('div', { className: 'bg-slate-50 rounded-lg p-4 border border-slate-100' },
+                h('div', { className: 'bg-slate-50 rounded-lg p-4 border border-slate-100', 'data-bl-export-preview': true },
                     h('div', { className: 'text-xs text-slate-600 space-y-1' },
                         h('div', null, `📋 ${filteredAbc.length} ABC entries`),
                         filteredAbc.filter(e => e.phase).length > 0 && h('div', null, `🏷️ ${filteredAbc.filter(e => e.phase).length} phase-tagged entries`),
                         h('div', null, `🔍 ${filteredObs.length} observation sessions`),
+                        hasExportBip && h('div', null, tt('behavior_lens.export.bip_included', '📑 Unified Behavior Plan (BIP) included')),
+                        exportDbr.count > 0 && h('div', null, tt('behavior_lens.export.dbr_included', '🎚️ {n} Direct Behavior Ratings (0–10, mean {m}/10)', { n: exportDbr.count, m: exportDbr.mean })),
+                        exportInterviews.length > 0 && h('div', null, tt('behavior_lens.export.interviews_included', '🗣️ {n} Structured FBA Interviews included', { n: exportInterviews.length })),
                         aiAnalysis && h('div', null, '🧠 AI analysis included')
                     )
                 ),
                 // Export button
                 h('button', { type: 'button', onClick: handleExport,
-                    disabled: filteredAbc.length === 0 && filteredObs.length === 0,
+                    disabled: filteredAbc.length === 0 && filteredObs.length === 0 && !hasExportBip && exportDbr.count === 0 && exportInterviews.length === 0,
                     className: 'w-full py-3 bg-gradient-to-r from-slate-700 to-slate-900 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
                 }, '📥 ' + (tt('behavior_lens.export.download', 'Download Export'))),
                 h('button', {
@@ -5409,6 +6266,31 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
                                 html += `<tr><td>${i + 1}</td><td>${esc(fmtDate(s.timestamp))}</td><td>${esc(s.method) || '—'}</td><td>${esc(fmtDuration(s.duration))}</td><td>${detail}</td></tr>`;
                             });
                             html += '</table>';
+                        }
+                        // Unified BIP, DBR (0-10), and FBA Interviews in Printable Portfolio
+                        if (hasExportBip) {
+                            html += `<h2>Unified Behavior Plan (BIP)</h2>`;
+                            html += `<p><strong>Status:</strong> ${esc(exportBip.status || 'draft')} | <strong>Lead:</strong> ${esc(exportBip.teamOwner || 'Unassigned')} | <strong>Review Date:</strong> ${esc(exportBip.reviewDate || 'Not set')}</p>`;
+                            if (exportBip.hypothesis.functionLabel) html += `<p><strong>Hypothesized Function:</strong> ${esc(exportBip.hypothesis.functionLabel)}</p>`;
+                            if (exportBip.replacementBehavior.skill) html += `<p><strong>Replacement Behavior:</strong> ${esc(exportBip.replacementBehavior.skill)}</p>`;
+                            if (exportBip.antecedentStrategies.length) html += `<p><strong>Prevention Supports:</strong> ${esc(exportBip.antecedentStrategies.join('; '))}</p>`;
+                            if (exportBip.reinforcementPlan.reinforcers) html += `<p><strong>Reinforcement Plan:</strong> ${esc(exportBip.reinforcementPlan.reinforcers)}</p>`;
+                            if (exportBip.goals.length) html += `<p><strong>Goals:</strong> ${esc(exportBip.goals.map(g => g.text).join('; '))}</p>`;
+                        }
+                        if (exportDbr.points.length > 0) {
+                            html += `<h2>Direct Behavior Ratings (0-10)</h2><p>Ratings: <strong>${exportDbr.count}</strong> | Mean: <strong>${esc(String(exportDbr.mean))}/10</strong></p><table><tr><th>Date</th><th>Period</th><th>Target</th><th>Phase</th><th>Rating</th><th>Notes</th></tr>`;
+                            exportDbr.points.forEach(r => {
+                                html += `<tr><td>${esc(r.localDate)}</td><td>${esc(r.periodLabel)}</td><td>${esc(r.targetLabel)}</td><td>${esc(r.phase)}</td><td>${esc(String(r.rating))}/10</td><td>${esc(r.notes || '-')}</td></tr>`;
+                            });
+                            html += '</table>';
+                        }
+                        if (exportInterviews.length > 0) {
+                            html += `<h2>Structured FBA Interviews (${exportInterviews.length})</h2><ul>`;
+                            exportInterviews.forEach(iv => {
+                                const summary = [iv.settingEvents && 'Setting: ' + iv.settingEvents, iv.triggers && 'Triggers: ' + iv.triggers, iv.whatHelps && 'Helps: ' + iv.whatHelps].filter(Boolean).join('; ');
+                                html += `<li><strong>${esc(iv.respondentRole.toUpperCase())} (${esc(iv.respondentLabel || iv.interviewDate)}):</strong> ${esc(summary)}</li>`;
+                            });
+                            html += '</ul>';
                         }
                         // AI Analysis
                         if (aiAnalysis) {
@@ -5833,8 +6715,26 @@ Analyze this document and return ONLY valid JSON:
             consequence: 'What happens after?',
             function: 'What need does it serve?'
         };
-        const [boxes, setBoxes] = useState(defaultBoxes);
+        const [boxes, setBoxes] = useDurableToolState('hypothesisBoxes', defaultBoxes);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [generating, setGenerating] = useState(false);
+
+        const saveHypothesisToBip = () => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.mergeBipDocumentPatch !== 'function') return;
+            const clean = (val, ph) => (val && val !== ph ? String(val).trim() : '');
+            setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, {
+                hypothesis: {
+                    settingEvents: clean(boxes.setting, defaultBoxes.setting),
+                    antecedent: clean(boxes.antecedent, defaultBoxes.antecedent),
+                    behavior: clean(boxes.behavior, defaultBoxes.behavior),
+                    consequence: clean(boxes.consequence, defaultBoxes.consequence),
+                    functionLabel: clean(boxes.function, defaultBoxes.function),
+                    teamConfirmed: true
+                }
+            }, 'hypothesis'));
+            if (addToast) addToast(tt('behavior_lens.hypothesis.saved_to_bip', 'Hypothesis saved to Unified BIP'), 'success');
+        };
 
         const handleGenerate = async () => {
             if (!callGemini) return;
@@ -5882,11 +6782,16 @@ Create a hypothesis diagram and return ONLY valid JSON:
         ];
 
         return h('div', { className: 'max-w-4xl mx-auto space-y-4' },
-            // AI generate button
-            callGemini && h('button', { type: 'button', onClick: handleGenerate,
-                disabled: generating || abcEntries.length < 2, 'aria-busy': generating,
-                className: 'w-full py-3 bg-gradient-to-r from-violet-500 to-purple-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all flex items-center justify-center gap-2'
-            }, generating ? '⏳ Generating...' : ('🧠 ' + (tt('behavior_lens.hypothesis.generate', 'Generate Hypothesis from Data')))),
+            // Save to Unified BIP (works offline) + optional AI generate button
+            h('div', { className: 'flex flex-wrap gap-2' },
+                h('button', { type: 'button', onClick: saveHypothesisToBip,
+                    className: 'min-h-11 px-4 py-2 rounded-xl border border-indigo-400 bg-indigo-50 text-xs font-bold text-indigo-900 hover:bg-indigo-100'
+                }, tt('behavior_lens.hypothesis.save_bip_btn', 'Save hypothesis to Unified BIP')),
+                callGemini && h('button', { type: 'button', onClick: handleGenerate,
+                    disabled: generating || abcEntries.length < 2, 'aria-busy': generating,
+                    className: 'flex-1 py-3 bg-gradient-to-r from-violet-500 to-purple-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all flex items-center justify-center gap-2'
+                }, generating ? '⏳ Generating...' : ('🧠 ' + (tt('behavior_lens.hypothesis.generate', 'Generate Hypothesis from Data'))))
+            ),
             // Diagram
             h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 shadow-sm' },
                 h('h3', { className: 'text-sm font-black text-slate-800 mb-6 text-center' }, '🔗 ' + (tt('behavior_lens.hypothesis.title', 'Functional Hypothesis Diagram'))),
@@ -5967,6 +6872,7 @@ Create a hypothesis diagram and return ONLY valid JSON:
         const [progressNotes, setProgressNotes] = useState('');
 
         const [savedGoals, setSavedGoals] = useDurableToolState('smartGoals', []);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
 
         const goalPreview = useMemo(() => {
             const parts = [specific, measurable, achievable, relevant, timeBound].filter(Boolean);
@@ -6015,11 +6921,19 @@ Generate 3 SMART behavioral goals and return ONLY valid JSON:
 
         const saveGoal = () => {
             if (!specific) return;
-            setSavedGoals(prev => [...prev, {
+            const newGoal = {
                 id: uid(), specific, measurable, achievable, relevant, timeBound,
                 preview: goalPreview, createdAt: new Date().toISOString(),
                 status: 'active', dataPoints: []
-            }]);
+            };
+            const nextGoals = [...(savedGoals || []), newGoal];
+            setSavedGoals(nextGoals);
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (runtime && typeof runtime.mergeBipDocumentPatch === 'function') {
+                const existingBipGoals = Array.isArray(bipDocument?.goals) ? bipDocument.goals : [];
+                const mergedGoals = [...existingBipGoals, { id: newGoal.id, text: newGoal.preview || newGoal.specific, targetCriteria: newGoal.measurable || '', reviewDate: newGoal.timeBound || '' }];
+                setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, { goals: mergedGoals }, 'goals'));
+            }
             setSpecific(''); setMeasurable(''); setAchievable(''); setRelevant(''); setTimeBound('');
             if (addToast) addToast(tt('behavior_lens.toast.goal_saved', 'Goal saved ✅'), 'success');
         };
@@ -7491,6 +8405,7 @@ Provide a brief impact interpretation and return ONLY valid JSON:
         ];
         const emptyPlan = { prevention: { triggers: '', staffActions: '', communication: '' }, deescalation: { triggers: '', staffActions: '', communication: '' }, emergency: { triggers: '', staffActions: '', communication: '' } };
         const [plan, setPlan] = useDurableToolState('crisisPlan', emptyPlan);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [contacts, setContacts] = useDurableToolState('crisisContacts', [{ id: 'initial-contact', name: '', role: '', phone: '' }]);
         const [lastReviewed, setLastReviewed] = useDurableToolState('crisisLastReviewed', null);
         const [draftedAt, setDraftedAt] = useDurableToolState('crisisDraftedAt', null);
@@ -7499,6 +8414,15 @@ Provide a brief impact interpretation and return ONLY valid JSON:
         const savePlan = () => {
             setLastReviewed(new Date().toISOString());
             setDraftedAt(null);
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (runtime && typeof runtime.mergeBipDocumentPatch === 'function') {
+                const steps = ['prevention', 'deescalation', 'emergency']
+                    .map(tier => plan?.[tier]?.staffActions?.trim() ? (tier.charAt(0).toUpperCase() + tier.slice(1) + ': ' + plan[tier].staffActions.trim()) : '')
+                    .filter(Boolean);
+                if (steps.length) {
+                    setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, { crisisSteps: steps }, 'crisis'));
+                }
+            }
             if (addToast) addToast(tt('behavior_lens.toast.crisis_plan_saved', 'Crisis plan saved'), 'success');
         };
 
@@ -10923,690 +11847,11 @@ Use professional, objective language. Do NOT use the student codename — use "t
 
     // ─── PracticeSandbox ────────────────────────────────────────────────
     // AI + pre-built scenario generator for PD / research practice
-    const PracticeSandbox = ({ onLoadScenario, abcEntries, callGemini, t, addToast }) => {
-        const [customFunc, setCustomFunc] = useState('escape');
-        const [customGrade, setCustomGrade] = useState('3-5');
-        const [customContext, setCustomContext] = useState('');
-        const [generating, setGenerating] = useState(false);
-        const [selectedPrebuilt, setSelectedPrebuilt] = useState(null);
-        const [collectionDays, setCollectionDays] = useState(14);
-        const [entryCount, setEntryCount] = useState(10);
-        const [observationCount, setObservationCount] = useState(2);
-        const [isComplex, setIsComplex] = useState(false);
-        const dayOptions = [7, 14, 30, 60, 90];
-        const entryOptions = [5, 10, 15, 20, 30];
-        const obsOptions = [1, 2, 3, 5];
-
-        // ── Phase Data Generation State ──
-        const [phaseLabel, setPhaseLabel] = useState('intervention');
-        const [interventionDesc, setInterventionDesc] = useState('');
-        const [expectedPattern, setExpectedPattern] = useState('improving');
-        const [phaseDays, setPhaseDays] = useState(14);
-        const [phaseEntries, setPhaseEntries] = useState(10);
-        const [phaseGenerating, setPhaseGenerating] = useState(false);
-        const phaseDayOptions = [7, 14, 30];
-        const phaseEntryOptions = [5, 10, 15, 20];
-
-        const functions = [
-            { id: 'escape', label: '🚪 Escape/Avoidance' },
-            { id: 'attention', label: '👋 Connection-Seeking' },
-            { id: 'sensory', label: '🌀 Sensory/Automatic' },
-            { id: 'tangible', label: '🎯 Tangible Access' }
-        ];
-        const grades = [
-            { id: 'K-2', label: (tt('behavior_lens.raw.k2_ages_58', 'K-2 (ages 5-8)')) },
-            { id: '3-5', label: '3-5 (ages 8-11)' },
-            { id: '6-8', label: '6-8 (ages 11-14)' },
-            { id: '9-12', label: '9-12 (ages 14-18)' }
-        ];
-
-        // ── 4 Pre-built classic scenarios ──
-        const prebuiltScenarios = useMemo(() => [
-            {
-                id: 'escape_work_refusal',
-                title: '🚪 Escape-Maintained Work Refusal',
-                desc: 'A 3rd grader who avoids difficult academic tasks through refusal and off-task behavior.',
-                backstory: 'This student struggles with multi-step math problems and reading comprehension tasks above their instructional level. Behaviors primarily occur during independent work time and escalate when redirected.',
-                entries: [
-                    { id: 'p1', timestamp: new Date(Date.now() - 14 * 86400000).toISOString(), behavior: 'Put head on desk and refused to start math worksheet', antecedent: 'Teacher distributed multi-step word problems', consequence: 'Teacher allowed student to work on easier problems', setting: 'Math class, independent work', intensity: 3, duration: '12 min', notes: '' },
-                    { id: 'p2', timestamp: new Date(Date.now() - 13 * 86400000).toISOString(), behavior: 'Said "I can\'t do this" and crumpled paper', antecedent: 'Reading comprehension passage distributed', consequence: 'Para read passage aloud to student', setting: 'ELA class', intensity: 4, duration: '5 min', notes: '' },
-                    { id: 'p3', timestamp: new Date(Date.now() - 11 * 86400000).toISOString(), behavior: 'Left seat to sharpen pencil 4 times in 10 minutes', antecedent: 'Writing assignment started', consequence: 'Teacher redirected each time', setting: 'ELA class, writing', intensity: 2, duration: '10 min', notes: 'Avoidance pattern' },
-                    { id: 'p4', timestamp: new Date(Date.now() - 10 * 86400000).toISOString(), behavior: 'Complained of stomachache, asked to go to nurse', antecedent: 'Math test announced', consequence: 'Sent to nurse, missed start of test', setting: 'Math class', intensity: 2, duration: '20 min', notes: 'Nurse found no symptoms' },
-                    { id: 'p5', timestamp: new Date(Date.now() - 8 * 86400000).toISOString(), behavior: 'Engaged cooperatively with math manipulatives', antecedent: 'Math lesson transitioned to hands-on activity', consequence: 'Teacher praised effort', setting: 'Math class, group work', intensity: 1, duration: '25 min', notes: 'Positive engagement' },
-                    { id: 'p6', timestamp: new Date(Date.now() - 7 * 86400000).toISOString(), behavior: 'Threw pencil across room', antecedent: 'Asked to redo incorrect problems on worksheet', consequence: 'Removed from class for 5 minutes', setting: 'Math class', intensity: 5, duration: '3 min', notes: 'Escalation after redirect' },
-                    { id: 'p7', timestamp: new Date(Date.now() - 5 * 86400000).toISOString(), behavior: 'Asked to work with partner instead of alone', antecedent: 'Independent reading assignment', consequence: 'Teacher allowed partner work', setting: 'ELA class', intensity: 1, duration: '2 min', notes: 'Appropriate request' },
-                    { id: 'p8', timestamp: new Date(Date.now() - 3 * 86400000).toISOString(), behavior: 'Shut down completely, would not respond to staff', antecedent: 'Substitute teacher gave unfamiliar assignment', consequence: 'Left alone, eventually rejoined after 15 min', setting: 'Science class', intensity: 4, duration: '15 min', notes: tt('behavior_lens.abc_ant_change_in_routine', 'Change in routine') },
-                    { id: 'p9', timestamp: new Date(Date.now() - 2 * 86400000).toISOString(), behavior: 'Completed modified worksheet with minimal prompting', antecedent: 'Teacher provided choice of 2 assignments', consequence: 'Earned 5 min free time', setting: 'Math class', intensity: 1, duration: '20 min', notes: 'Choice helped' },
-                    { id: 'p10', timestamp: new Date(Date.now() - 1 * 86400000).toISOString(), behavior: 'Argued with teacher about assignment length', antecedent: 'Long reading passage assigned', consequence: 'Teacher broke into smaller chunks', setting: 'ELA class', intensity: 3, duration: '8 min', notes: '' },
-                ],
-                observations: [
-                    { method: 'frequency', timer: 1800, frequency: 6, notes: 'Math class independent work — 6 off-task behaviors in 30 min' },
-                    { method: 'interval', timer: 1200, frequency: 0, intervals: '++--+-+---+-', notes: 'Partial interval: on-task in 5/12 intervals during ELA' },
-                ]
-            },
-            {
-                id: 'attention_disruption',
-                title: '👋 Connection-Seeking Behaviors',
-                desc: 'A 5th grader who uses behaviors to seek peer and adult connection.',
-                backstory: 'This student is socially motivated and seeks connection through attention-communicating behavior. They have limited positive peer relationships and thrive when given leadership roles or one-on-one attention.',
-                entries: [
-                    { id: 'a1', timestamp: new Date(Date.now() - 12 * 86400000).toISOString(), behavior: 'Made loud animal sounds during silent reading', antecedent: 'Class was working quietly', consequence: 'Peers laughed, teacher gave verbal warning', setting: 'ELA class, silent reading', intensity: 3, duration: '4 min', notes: 'Peers reinforced' },
-                    { id: 'a2', timestamp: new Date(Date.now() - 11 * 86400000).toISOString(), behavior: 'Fell out of chair intentionally', antecedent: 'Teacher was helping another student', consequence: 'Teacher came over to check on student', setting: 'Math class', intensity: 3, duration: '2 min', notes: '' },
-                    { id: 'a3', timestamp: new Date(Date.now() - 10 * 86400000).toISOString(), behavior: 'Called out answer without raising hand 7 times', antecedent: 'Teacher asked class questions during lesson', consequence: 'Teacher reminded about hand-raising each time', setting: 'Science class, whole group', intensity: 2, duration: '15 min', notes: '' },
-                    { id: 'a4', timestamp: new Date(Date.now() - 9 * 86400000).toISOString(), behavior: 'Led group activity cooperatively', antecedent: 'Assigned group leader role', consequence: 'Teacher praised leadership', setting: 'Social studies, group project', intensity: 1, duration: '30 min', notes: 'Positive when given role' },
-                    { id: 'a5', timestamp: new Date(Date.now() - 7 * 86400000).toISOString(), behavior: 'Poked peers and tapped desk repeatedly', antecedent: 'Sitting in back during lecture', consequence: 'Moved to front of room', setting: 'Math class, lecture', intensity: 3, duration: '10 min', notes: '' },
-                    { id: 'a6', timestamp: new Date(Date.now() - 6 * 86400000).toISOString(), behavior: 'Told elaborate story during morning meeting, wouldn\'t stop', antecedent: 'Share time with time limit', consequence: 'Teacher let student finish, discussed time limits after', setting: 'Morning meeting', intensity: 2, duration: '5 min', notes: '' },
-                    { id: 'a7', timestamp: new Date(Date.now() - 4 * 86400000).toISOString(), behavior: 'Helped new student navigate school', antecedent: 'Teacher asked student to be a buddy', consequence: 'Positive note home, teacher praise', setting: 'Hallway/lunch', intensity: 1, duration: '45 min', notes: 'Excellent pro-social behavior' },
-                    { id: 'a8', timestamp: new Date(Date.now() - 3 * 86400000).toISOString(), behavior: 'Sang loudly during independent work', antecedent: 'No direct attention for 10+ minutes', consequence: 'Teacher gave stern look, student stopped briefly then resumed', setting: 'ELA class', intensity: 3, duration: '8 min', notes: '' },
-                    { id: 'a9', timestamp: new Date(Date.now() - 1 * 86400000).toISOString(), behavior: 'Threw eraser at another student', antecedent: 'Peer ignored student\'s question', consequence: 'Sent to office, discussed with counselor', setting: 'Art class', intensity: 4, duration: '1 min', notes: 'Escalation' },
-                ],
-                observations: [
-                    { method: 'frequency', timer: 2400, frequency: 9, notes: 'Whole morning — 9 connection-seeking behaviors across 3 classes' },
-                    { method: 'frequency', timer: 1800, frequency: 2, notes: 'Afternoon with leadership role — only 2 minor incidents' },
-                ]
-            },
-            {
-                id: 'sensory_stimulation',
-                title: '🌀 Sensory Self-Regulation',
-                desc: 'A 1st grader with repetitive motor behaviors during unstructured and low-stimulation times.',
-                backstory: 'This student engages in hand-flapping, spinning objects, and rocking. Behaviors increase during transitions and low-structure time but decrease significantly with sensory input (fidgets, movement breaks). Note: stimming like this is usually self-regulation, not a problem behavior — the goal is to understand and support the sensory need, never to eliminate the stim. Intervene only if it causes injury or blocks the student\'s own access to learning, and then teach a safer regulation option rather than suppressing it.',
-                entries: [
-                    { id: 's1', timestamp: new Date(Date.now() - 10 * 86400000).toISOString(), behavior: 'Hand-flapping for extended period', antecedent: 'Waiting in line for lunch', consequence: 'No staff response', setting: 'Hallway, transition', intensity: 2, duration: '3 min', notes: '' },
-                    { id: 's2', timestamp: new Date(Date.now() - 9 * 86400000).toISOString(), behavior: 'Spinning a pencil and watching it intently', antecedent: 'Free time after finishing worksheet early', consequence: 'Allowed to continue', setting: 'Math class, free time', intensity: 1, duration: '10 min', notes: '' },
-                    { id: 's3', timestamp: new Date(Date.now() - 8 * 86400000).toISOString(), behavior: 'Rocking in chair during story time', antecedent: 'Teacher reading aloud, dim lights', consequence: 'Given weighted lap pad', setting: 'Carpet area, read-aloud', intensity: 2, duration: '15 min', notes: 'Reduced with lap pad' },
-                    { id: 's4', timestamp: new Date(Date.now() - 7 * 86400000).toISOString(), behavior: 'Humming continuously', antecedent: 'Silent work period', consequence: 'Peers complained, teacher moved student', setting: 'ELA class', intensity: 3, duration: '12 min', notes: '' },
-                    { id: 's5', timestamp: new Date(Date.now() - 6 * 86400000).toISOString(), behavior: 'Engaged appropriately with fidget tool', antecedent: 'Given sensory break BEFORE transition', consequence: 'Smooth transition to next class', setting: 'Between classes', intensity: 1, duration: '5 min', notes: 'Proactive sensory input worked' },
-                    { id: 's6', timestamp: new Date(Date.now() - 4 * 86400000).toISOString(), behavior: 'Bit shirt collar and chewed pencil eraser', antecedent: 'Standardized testing, long quiet period', consequence: 'Given chewy tube', setting: 'Testing room', intensity: 3, duration: '20 min', notes: 'Oral sensory seeking' },
-                    { id: 's7', timestamp: new Date(Date.now() - 3 * 86400000).toISOString(), behavior: 'Jumped and spun during recess without interacting with peers', antecedent: 'Open recess time', consequence: 'None — self-directed play', setting: 'Playground', intensity: 2, duration: '15 min', notes: 'Typical pattern' },
-                    { id: 's8', timestamp: new Date(Date.now() - 1 * 86400000).toISOString(), behavior: 'Hand-flapping increased significantly, knocked materials off desk', antecedent: 'Unexpected fire drill', consequence: 'Taken to calm corner with noise-canceling headphones', setting: 'Classroom after drill', intensity: 5, duration: '8 min', notes: 'Sensory overload from alarm' },
-                ],
-                observations: [
-                    { method: 'interval', timer: 1800, frequency: 0, intervals: '+-++-+++--+-', notes: '7/12 intervals with sensory behaviors during unstructured time' },
-                    { method: 'interval', timer: 1800, frequency: 0, intervals: '---+----+---', notes: '2/12 intervals with sensory behaviors AFTER movement break' },
-                ]
-            },
-            {
-                id: 'tangible_aggression',
-                title: '🎯 Tangible Access Challenges',
-                desc: 'A 7th grader who uses physical behavior to obtain desired items or activities.',
-                backstory: 'This student struggles with delayed gratification and perspective-taking. Has a history of getting their way through physical behavior. Responds well to clear token systems and when given scheduled access to preferred activities.',
-                entries: [
-                    { id: 't1', timestamp: new Date(Date.now() - 13 * 86400000).toISOString(), behavior: 'Grabbed phone from peer\'s hand', antecedent: 'Saw peer watching video during break', consequence: 'Phone confiscated from both, student sent to office', setting: 'Lunch break', intensity: 4, duration: '1 min', notes: '' },
-                    { id: 't2', timestamp: new Date(Date.now() - 11 * 86400000).toISOString(), behavior: 'Pushed student out of computer chair', antecedent: 'Wanted to use specific computer that was occupied', consequence: 'Lost computer privileges for the day', setting: 'Computer lab', intensity: 5, duration: '30 sec', notes: 'Immediate physical response' },
-                    { id: 't3', timestamp: new Date(Date.now() - 10 * 86400000).toISOString(), behavior: 'Used token board to request computer time appropriately', antecedent: 'Token board system introduced', consequence: 'Earned 10 min on preferred computer', setting: 'Computer lab', intensity: 1, duration: '1 min', notes: 'Token system working' },
-                    { id: 't4', timestamp: new Date(Date.now() - 8 * 86400000).toISOString(), behavior: 'Threatened peer: "Give me that or else"', antecedent: 'Peer had basketball student wanted at recess', consequence: 'Teacher mediated, practiced asking nicely', setting: 'Recess', intensity: 4, duration: '2 min', notes: '' },
-                    { id: 't5', timestamp: new Date(Date.now() - 7 * 86400000).toISOString(), behavior: 'Slammed fist on table when told wait time was 5 more minutes', antecedent: 'Told to wait for turn on tablet', consequence: 'Timer shown, visual countdown given', setting: 'Resource room', intensity: 3, duration: '3 min', notes: 'Visual timer helped de-escalate' },
-                    { id: 't6', timestamp: new Date(Date.now() - 5 * 86400000).toISOString(), behavior: 'Waited patiently for turn using visual timer', antecedent: 'Visual timer placed on desk showing 3 min wait', consequence: 'Earned bonus time, teacher praised', setting: 'Resource room', intensity: 1, duration: '3 min', notes: 'Great progress with visual support' },
-                    { id: 't7', timestamp: new Date(Date.now() - 4 * 86400000).toISOString(), behavior: 'Refused to return art supplies, held materials', antecedent: 'Clean-up time announced', consequence: 'Teacher offered first-to-use-tomorrow incentive', setting: 'Art class', intensity: 3, duration: '5 min', notes: '' },
-                    { id: 't8', timestamp: new Date(Date.now() - 2 * 86400000).toISOString(), behavior: 'Negotiated trade with peer using words', antecedent: 'Wanted peer\'s colored pencils', consequence: 'Successful trade, teacher praised problem-solving', setting: 'ELA class', intensity: 1, duration: '2 min', notes: 'Huge growth moment' },
-                    { id: 't9', timestamp: new Date(Date.now() - 1 * 86400000).toISOString(), behavior: 'Took food from another student\'s tray', antecedent: 'Saw preferred snack on peer\'s tray', consequence: 'Restorative conversation, practiced asking', setting: 'Cafeteria', intensity: 3, duration: '1 min', notes: 'Impulsive — not aggressive' },
-                ],
-                observations: [
-                    { method: 'frequency', timer: 7200, frequency: 4, notes: 'Full morning — 4 tangible-access incidents (2 physical, 2 verbal)' },
-                    { method: 'frequency', timer: 7200, frequency: 1, notes: 'Full morning WITH token system — 1 minor incident' },
-                ]
-            }
-        ], []);
-
-        const handleLoadPrebuilt = (scenario) => {
-            if (onLoadScenario) {
-                onLoadScenario({
-                    entries: scenario.entries,
-                    observations: scenario.observations,
-                    name: scenario.title
-                });
-                if (addToast) addToast(tt('behavior_lens.toast.loaded_n_v2', 'Loaded: {v1}', { v1: scenario.title }), 'success');
-            }
-        };
-
-        const handleCustomGenerate = async () => {
-            if (!callGemini) return;
-            setGenerating(true);
-            try {
-                const funcLabel = functions.find(f => f.id === customFunc)?.label || customFunc;
-                const complexClause = isComplex
-                    ? `\nCOMPLEXITY: Generate a COMPLEX scenario. Include:\n- At least 2 co-occurring behaviors (e.g., elopement + verbal aggression)\n- Environmental pattern shifts (behavior changes across settings like classroom vs. cafeteria)\n- A visible trend or regression pattern across the timeline (e.g., improvement after week 2, then regression)\n- At least one entry with staff disagreement on function\n- Varied consequence strategies showing what worked and what didn't`
-                    : '';
-                const prompt = `You are a BCBA creating realistic but FICTIONAL student behavioral data for educator training.
-${RESTORATIVE_PREAMBLE}
-
-Generate a complete practice scenario for a student in grade band ${customGrade} with a hypothesized behavioral function of ${funcLabel}.
-${customContext ? `Additional context: ${customContext}` : ''}
-${complexClause}
-
-Return a JSON object with this EXACT structure (no markdown, no explanation, ONLY valid JSON):
-{
-  "title": "Short scenario title",
-  "backstory": "2-3 sentence background",
-  "entries": [
-    {
-      "id": "e1",
-      "timestamp": "ISO date string (within last ${collectionDays} days)",
-      "behavior": "Observable, measurable description",
-      "antecedent": "What happened before",
-      "consequence": "What happened after",
-      "setting": "Where and when",
-      "intensity": 1-5,
-      "duration": "estimated duration",
-      "notes": "optional note"
-    }
-  ],
-  "observations": [
-    { "method": "frequency or interval", "timer": seconds, "frequency": count, "notes": "description" }
-  ]
-}
-
-Generate ${entryCount} entries and ${observationCount} observations. Include a mix of challenging behaviors AND positive moments. Use realistic school settings, specific measurable behaviors, and varied antecedents/consequences. Make timestamps spread across the last ${collectionDays} days.`;
-
-                const raw = await callGemini(prompt, true);
-                if (raw == null) return;
-                // Parse JSON from response (brace-counter, not greedy regex)
-                let data;
-                try {
-                    const obj = parseJsonBlobFromText(raw);
-                    data = obj || JSON.parse(raw);
-                } catch (parseErr) {
-                    throw new Error('Could not parse AI response as JSON');
-                }
-
-                if (data.entries && onLoadScenario) {
-                    onLoadScenario({
-                        entries: data.entries,
-                        observations: data.observations || [],
-                        name: data.title || 'AI-Generated Scenario'
-                    });
-                    if (addToast) addToast(tt('behavior_lens.toast.generated_n_v2', 'Generated: {v1} ✨', { v1: data.title || 'Custom Scenario' }), 'success');
-                }
-            } catch (err) {
-                warnLog('Custom scenario generation failed:', err);
-                if (addToast) addToast(tt('behavior_lens.toast.scenario_generation_failed_try_again', 'Scenario generation failed — try again'), 'error');
-            } finally { setGenerating(false); }
-        };
-
-        return h('div', { className: 'max-w-3xl mx-auto space-y-5' },
-            // Header
-            h('div', { className: 'text-center py-4' },
-                h('div', { className: 'text-4xl mb-2' }, '🎓'),
-                h('h2', { className: 'text-lg font-black text-slate-800', 'data-help-key': 'bl_practice_sandbox' }, tt('behavior_lens.ui.practice_sandbox', 'Practice Sandbox')),
-                h('p', { className: 'text-xs text-slate-600 max-w-lg mx-auto mt-1' },
-                    'Load realistic but FICTIONAL student data to practice ABA data collection and analysis. Perfect for professional development, pre-service training, or learning the tool before working with real students.'
-                ),
-                h('div', { className: 'mt-3 inline-block px-3 py-1.5 bg-amber-100 text-amber-700 rounded-full text-xs font-bold' }, '⚠️ All data is simulated — no real students')
-            ),
-
-            // Pre-built scenarios
-            h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
-                h('h3', { className: 'text-sm font-black text-slate-800 mb-3' }, '📚 Classic ABA Scenarios'),
-                h('p', { className: 'text-xs text-slate-600 mb-4' }, tt('behavior_lens.ui.prebuilt_scenarios_covering_the_4_functions_of_beh', 'Pre-built scenarios covering the 4 functions of behavior. Work offline — no AI needed.')),
-                h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
-                    prebuiltScenarios.map(sc =>
-                        h('div', {
-                            key: sc.id,
-                            className: `p-4 rounded-xl border-2 transition-all cursor-pointer ${selectedPrebuilt === sc.id ? 'border-blue-400 bg-blue-50/50' : 'border-slate-100 hover:border-blue-200 hover:bg-blue-50/20'}`
-                        },
-                            h('div', {
-                                role: 'button',
-                                tabIndex: 0,
-                                onKeyDown: (ev) => { if (!ev || ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setSelectedPrebuilt(selectedPrebuilt === sc.id ? null : sc.id); } },
-                                onClick: () => setSelectedPrebuilt(selectedPrebuilt === sc.id ? null : sc.id)
-                            },
-                                h('h4', { className: 'text-sm font-bold text-slate-800 mb-1' }, sc.title),
-                                h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, sc.desc),
-                                h('div', { className: 'flex gap-2 mt-2' },
-                                    h('span', { className: 'text-xs bg-slate-100 px-2 py-0.5 rounded-full text-slate-600' }, `${sc.entries.length} ABC entries`),
-                                    h('span', { className: 'text-xs bg-slate-100 px-2 py-0.5 rounded-full text-slate-600' }, `${sc.observations.length} observations`)
-                                )
-                            ),
-                            selectedPrebuilt === sc.id && h('div', { className: 'mt-3 pt-3 border-t border-slate-100' },
-                                h('p', { className: 'text-xs text-slate-600 italic leading-relaxed mb-3' }, sc.backstory),
-                                h('button', { type: 'button', "aria-label": "Load This Scenario",
-                                    onClick: () => handleLoadPrebuilt(sc),
-                                    className: 'w-full py-2 bg-gradient-to-r from-blue-700 to-blue-700 text-white rounded-lg text-xs font-bold shadow hover:shadow-md transition-all'
-                                }, '📥 Load This Scenario')
-                            )
-                        )
-                    )
-                )
-            ),
-
-            // AI Custom Scenario Generator
-            callGemini && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
-                h('h3', { className: 'text-sm font-black text-slate-800 mb-3' }, '🤖 AI Custom Scenario'),
-                h('p', { className: 'text-xs text-slate-600 mb-4' }, tt('behavior_lens.ui.generate_a_unique_scenario_tailored_to_your_traini', 'Generate a unique scenario tailored to your training needs.')),
-                h('div', { className: 'grid grid-cols-2 gap-3 mb-3' },
-                    h('div', null,
-                        h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, tt('behavior_lens.ui.behavioral_function', 'Behavioral Function')),
-                        h('select', {
-                            value: customFunc,
-                            onChange: e => setCustomFunc(e.target.value),
-                            'aria-label': 'Behavioral function',
-                            className: 'w-full px-3 py-2 border border-slate-400 rounded-lg text-sm'
-                        }, functions.map(f => h('option', { key: f.id, value: f.id }, f.label)))
-                    ),
-                    h('div', null,
-                        h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, tt('behavior_lens.ui.grade_band', 'Grade Band')),
-                        h('select', {
-                            value: customGrade,
-                            onChange: e => setCustomGrade(e.target.value),
-                            'aria-label': 'Grade band',
-                            className: 'w-full px-3 py-2 border border-slate-400 rounded-lg text-sm'
-                        }, grades.map(g => h('option', { key: g.id, value: g.id }, g.label)))
-                    )
-                ),
-                // ── Scenario Parameters ──
-                h('div', { className: 'mb-4 p-4 bg-gradient-to-br from-slate-50 to-indigo-50/30 rounded-xl border border-slate-400' },
-                    h('h4', { className: 'text-xs font-black text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5' }, '⚙️ Scenario Parameters'),
-                    h('div', { className: 'grid grid-cols-3 gap-3 mb-3' },
-                        // Collection Period
-                        h('div', null,
-                            h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, '📅 Collection Period'),
-                            h('select', {
-                                value: collectionDays,
-                                onChange: e => setCollectionDays(parseInt(e.target.value)),
-                                'aria-label': 'Collection period in days',
-                                className: 'w-full px-2 py-2 border border-slate-400 rounded-lg text-sm bg-white'
-                            }, dayOptions.map(d => h('option', { key: d, value: d }, d + ' days')))
-                        ),
-                        // Entry Count
-                        h('div', null,
-                            h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, '📝 ABC Entries'),
-                            h('select', {
-                                value: entryCount,
-                                onChange: e => setEntryCount(parseInt(e.target.value)),
-                                'aria-label': 'Number of ABC entries',
-                                className: 'w-full px-2 py-2 border border-slate-400 rounded-lg text-sm bg-white'
-                            }, entryOptions.map(n => h('option', { key: n, value: n }, n + ' entries')))
-                        ),
-                        // Observation Count
-                        h('div', null,
-                            h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, '🔬 Observations'),
-                            h('select', {
-                                value: observationCount,
-                                onChange: e => setObservationCount(parseInt(e.target.value)),
-                                'aria-label': 'Number of observation sessions',
-                                className: 'w-full px-2 py-2 border border-slate-400 rounded-lg text-sm bg-white'
-                            }, obsOptions.map(n => h('option', { key: n, value: n }, n + (n === 1 ? ' session' : ' sessions'))))
-                        )
-                    ),
-                    // Complexity Toggle
-                    h('button', {
-                        type: 'button',
-                        'aria-pressed': isComplex ? 'true' : 'false',
-                        'aria-label': isComplex ? 'Use standard scenario complexity' : 'Use complex scenario complexity',
-                        onClick: () => setIsComplex(prev => !prev),
-                        className: `flex items-center gap-3 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${isComplex ? 'bg-purple-50 border-purple-400' : 'bg-white border-slate-200 hover:border-slate-300'}`
-                    },
-                        h('div', { className: `w-9 h-5 rounded-full flex items-center transition-all ${isComplex ? 'bg-purple-500 justify-end' : 'bg-slate-300 justify-start'}` },
-                            h('div', { className: 'w-4 h-4 bg-white rounded-full shadow mx-0.5' })
-                        ),
-                        h('div', null,
-                            h('span', { className: 'text-xs font-bold text-slate-700' }, isComplex ? (tt('behavior_lens.sandbox.complex_scenario', '🧩 Complex Scenario')) : (tt('behavior_lens.sandbox.standard_scenario', '📋 Standard Scenario'))),
-                            h('p', { className: 'text-xs text-slate-600 mt-0.5' }, isComplex
-                                ? (tt('behavior_lens.sandbox.complex_desc', 'Co-occurring behaviors, environmental shifts, trend patterns'))
-                                : (tt('behavior_lens.sandbox.standard_desc', 'Single function, consistent setting, straightforward data'))
-                            )
-                        )
-                    )
-                ),
-                h('div', { className: 'mb-3' },
-                    h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, tt('behavior_lens.ui.additional_context_optional', 'Additional Context (optional)')),
-                    h('input', {
-                        type: 'text',
-                        value: customContext,
-                        onChange: e => setCustomContext(e.target.value),
-                        placeholder: tt('behavior_lens.ph.eg_student_with_autism_cooccurring_adhd_new_to_the', 'e.g. "student with autism", "co-occurring ADHD", "new to the school"'),
-                        'aria-label': 'Additional context for sandbox',
-                        className: 'w-full px-3 py-2 border border-slate-400 rounded-lg text-sm'
-                    })
-                ),
-                h('button', { type: 'button', onClick: handleCustomGenerate,
-                    disabled: generating, 'aria-busy': generating,
-                    className: 'w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
-                }, generating ? (tt('behavior_lens.sandbox.generating', '⏳ Generating Scenario...')) : (tt('behavior_lens.sandbox.generate_custom', '🧠 Generate Custom Scenario')))
-            ),
-
-            // ═══════ ADD PHASE DATA (visible when data is loaded) ═══════
-            (abcEntries && abcEntries.length > 0) && h('div', { className: 'bg-white rounded-xl border-2 border-emerald-200 p-5 shadow-sm' },
-                h('div', { className: 'flex items-center justify-between mb-3' },
-                    h('h3', { className: 'text-sm font-black text-slate-800 flex items-center gap-2' }, tt('behavior_lens.sandbox.add_phase_data', '📊 Add Phase Data')),
-                    h('span', { className: 'text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full font-bold' }, tt('behavior_lens.sandbox.entries_loaded_v2', '{n} entries loaded', { n: abcEntries.length }))
-                ),
-                h('p', { className: 'text-xs text-slate-600 mb-4' }, tt('behavior_lens.sandbox.add_phase_desc', 'Generate additional data representing a new phase (e.g., after implementing an intervention). New entries will be appended to existing data with timestamps continuing forward.')),
-
-                // Phase selector
-                h('div', { className: 'mb-3' },
-                    h('label', { className: 'text-xs font-bold text-slate-600 block mb-1.5' }, tt('behavior_lens.sandbox.phase_label', '🏷️ Phase Label')),
-                    h('div', { className: 'flex gap-2 flex-wrap' },
-                        [
-                            { id: 'intervention', label: '💊 Intervention', color: 'emerald' },
-                            { id: 'maintenance', label: '📈 Maintenance', color: 'blue' },
-                            { id: 'return_baseline', label: '🔄 Return to Baseline', color: 'amber' }
-                        ].map(p => h('button', { type: 'button', key: p.id,
-                            onClick: () => setPhaseLabel(p.id),
-                            className: `px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${phaseLabel === p.id
-                                ? `bg-${p.color}-100 text-${p.color}-700 border-2 border-${p.color}-400`
-                                : 'bg-slate-50 text-slate-600 border-2 border-transparent hover:border-slate-200'}`
-                        }, p.label))
-                    )
-                ),
-
-                // Intervention description
-                h('div', { className: 'mb-3' },
-                    h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, tt('behavior_lens.sandbox.intervention_desc_label', '📋 Intervention / Phase Description')),
-                    h('textarea', {
-                        value: interventionDesc,
-                        onChange: e => setInterventionDesc(e.target.value),
-                        placeholder: 'e.g., "Implemented token economy with 5-minute check-ins and visual schedule. Student earns stars for on-task behavior, exchangeable for 10 min preferred activity."',
-                        'aria-label': 'Intervention or phase description',
-                        rows: 3,
-                        className: 'w-full px-3 py-2 border border-slate-400 rounded-lg text-sm resize-none'
-                    })
-                ),
-
-                // Expected pattern
-                h('div', { className: 'mb-3' },
-                    h('label', { className: 'text-xs font-bold text-slate-600 block mb-1.5' }, tt('behavior_lens.sandbox.expected_pattern', '📉 Expected Pattern')),
-                    h('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
-                        [
-                            { id: 'improving', label: '📈 Improving', desc: 'Gradual decrease in problem behavior' },
-                            { id: 'stable', label: '➡️ Stable', desc: 'Behavior stays at similar levels' },
-                            { id: 'regressing', label: '📉 Regressing', desc: 'Behavior worsens over time' },
-                            { id: 'variable', label: '🔀 Variable', desc: 'Inconsistent — some good days, some bad' }
-                        ].map(p => h('button', { type: 'button', key: p.id,
-                            onClick: () => setExpectedPattern(p.id),
-                            className: `p-2 rounded-lg text-start transition-all ${expectedPattern === p.id
-                                ? 'bg-indigo-50 border-2 border-indigo-400'
-                                : 'bg-slate-50 border-2 border-transparent hover:border-slate-200'}`
-                        },
-                            h('div', { className: 'text-xs font-bold ' + (expectedPattern === p.id ? 'text-indigo-700' : 'text-slate-600') }, p.label),
-                            h('div', { className: 'text-xs ' + (expectedPattern === p.id ? 'text-indigo-500' : 'text-slate-600') }, p.desc)
-                        ))
-                    )
-                ),
-
-                // Parameters row
-                h('div', { className: 'grid grid-cols-2 gap-3 mb-4' },
-                    h('div', null,
-                        h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, tt('behavior_lens.sandbox.phase_duration', '📅 Phase Duration')),
-                        h('select', {
-                            value: phaseDays,
-                            onChange: e => setPhaseDays(parseInt(e.target.value)),
-                            'aria-label': 'Phase duration in days',
-                            className: 'w-full px-2 py-2 border border-slate-400 rounded-lg text-sm bg-white'
-                        }, phaseDayOptions.map(d => h('option', { key: d, value: d }, d + ' days')))
-                    ),
-                    h('div', null,
-                        h('label', { className: 'text-xs font-bold text-slate-600 block mb-1' }, tt('behavior_lens.sandbox.new_entries', '📝 New Entries')),
-                        h('select', {
-                            value: phaseEntries,
-                            onChange: e => setPhaseEntries(parseInt(e.target.value)),
-                            'aria-label': 'Number of new entries per phase',
-                            className: 'w-full px-2 py-2 border border-slate-400 rounded-lg text-sm bg-white'
-                        }, phaseEntryOptions.map(n => h('option', { key: n, value: n }, n + ' entries')))
-                    )
-                ),
-
-                // Summary preview
-                h('div', { className: 'mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100' },
-                    h('div', { className: 'text-xs font-bold text-slate-600 mb-1' }, tt('behavior_lens.sandbox.generation_preview', '📋 Generation Preview')),
-                    h('div', { className: 'text-xs text-slate-600' },
-                        `Will generate ${phaseEntries} new ${phaseLabel.replace('_', ' ')} entries spanning ${phaseDays} days, ` +
-                        `starting after your latest existing entry. Pattern: ${expectedPattern}. ` +
-                        `Total entries after: ${abcEntries.length + phaseEntries}.`
-                    )
-                ),
-
-                // Generate button
-                callGemini && h('button', { type: 'button', onClick: async () => {
-                        if (!callGemini || phaseGenerating) return;
-                        setPhaseGenerating(true);
-                        try {
-                            // Find the latest timestamp in existing data
-                            const timestamps = abcEntries.map(e => new Date(e.timestamp || e.date || 0).getTime()).filter(Number.isFinite);
-                            const latestTs = timestamps.length > 0 ? timestamps.reduce((m, v) => v > m ? v : m, -Infinity) : Date.now();
-                            const startDate = new Date(latestTs + 86400000); // day after last entry
-
-                            // Get last 5 entries for context
-                            const recentEntries = abcEntriesNewestFirst(abcEntries).slice(0, 5).map(e =>
-                                `[${new Date(e.timestamp || e.date || 0).toLocaleDateString()}] B: ${e.behavior} | A: ${e.antecedent} | C: ${e.consequence} | Intensity: ${intensityForPrompt(e.intensity)}`
-                            ).join('\n');
-
-                            const phaseLabels = { intervention: 'Intervention', maintenance: 'Maintenance', return_baseline: 'Return to Baseline' };
-                            const patternInstructions = {
-                                improving: 'Show a GRADUAL DECREASE in problem behavior frequency and intensity over the time period. Include occasional setback days but the overall trend should be clearly improving. Later entries should show more replacement behaviors and lower intensity.',
-                                stable: 'Keep behavior frequency and intensity roughly the SAME as the baseline data. No significant improvement or worsening.',
-                                regressing: 'Show an INCREASE in problem behavior frequency and intensity. Include escalation patterns and new challenging behaviors emerging.',
-                                variable: 'Show INCONSISTENT patterns — some days with significant improvement, others with regression. Include "good weeks" and "bad weeks" with no clear trend.'
-                            };
-
-                            const prompt = `You are a BCBA creating realistic but FICTIONAL student behavioral data for educator training.
-${RESTORATIVE_PREAMBLE}
-
-CONTEXT: The user has already collected BASELINE behavioral data. Now they are generating data for the ${phaseLabels[phaseLabel] || 'Intervention'} phase.
-
-Previous baseline data (last 5 entries):
-${recentEntries}
-
-${interventionDesc ? `INTERVENTION DESCRIPTION: ${interventionDesc}` : 'INTERVENTION: A general behavioral intervention has been implemented.'}
-
-EXPECTED PATTERN: ${patternInstructions[expectedPattern] || patternInstructions.improving}
-
-PHASE: ${phaseLabels[phaseLabel] || 'Intervention'}
-Start date: ${blLocalDateKey(startDate)}
-Duration: ${phaseDays} days
-
-Generate ${phaseEntries} ABC entries that CONTINUE the student's story during the ${phaseLabels[phaseLabel]} phase.
-
-Return ONLY valid JSON with this EXACT structure (no markdown, no explanation):
-{
-  "entries": [
-    {
-      "id": "phase_1",
-      "timestamp": "ISO date string (spread across the ${phaseDays}-day period starting from ${blLocalDateKey(startDate)})",
-      "behavior": "Observable, measurable description",
-      "antecedent": "What happened before",
-      "consequence": "What happened after — reference the intervention when relevant",
-      "setting": "Where and when",
-      "intensity": 1-5,
-      "duration": "estimated duration",
-      "notes": "optional note — may reference intervention effects",
-      "phase": "${phaseLabel}"
-    }
-  ]
-}
-
-Rules:
-- Include a mix of challenging and positive behaviors, weighted by the expected pattern
-- Reference the specific intervention in consequences when appropriate
-- Use realistic school settings consistent with the baseline data
-- Make timestamps spread across the ${phaseDays}-day period starting from ${blLocalDateKey(startDate)}
-- Include notes that reference intervention effectiveness where relevant
-- Each entry MUST have a "phase" field set to "${phaseLabel}"`;
-
-                            const raw = await callGemini(prompt, true);
-                            if (raw == null) return;
-                            let data;
-                            try {
-                                const obj = parseJsonBlobFromText(raw);
-                                data = obj || JSON.parse(raw);
-                            } catch (parseErr) {
-                                throw new Error('Could not parse AI response as JSON');
-                            }
-
-                            if (data.entries && data.entries.length > 0 && onLoadScenario) {
-                                // Tag existing entries with baseline phase if not already tagged
-                                const taggedExisting = abcEntries.map(e => e.phase ? e : Object.assign({}, e, { phase: 'baseline' }));
-                                // Ensure new entries have the phase tag
-                                const taggedNew = data.entries.map(e => Object.assign({}, e, { phase: e.phase || phaseLabel }));
-                                onLoadScenario({
-                                    entries: taggedExisting.concat(taggedNew),
-                                    append: true
-                                });
-                                if (addToast) addToast(`Added ${taggedNew.length} ${phaseLabels[phaseLabel]} entries ✨`, 'success');
-                            }
-                        } catch (err) {
-                            warnLog('Phase data generation failed:', err);
-                            if (addToast) addToast(t('toasts.phase_data_generation_failed_try'), 'error');
-                        } finally { setPhaseGenerating(false); }
-                    },
-                    disabled: phaseGenerating,
-                    className: 'w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
-                }, phaseGenerating ? '⏳ Generating Phase Data...' : '🧠 Generate Phase Data')
-            )
-        );
-    };
+    // PracticeSandbox lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
     // ─── ABAGlossary ────────────────────────────────────────────────────
     // Searchable glossary of ABA terms with definitions and examples
-    const ABAGlossary = ({ t }) => {
-        const [search, setSearch] = useState('');
-        const [expandedTerm, setExpandedTerm] = useState(null);
-
-        const terms = useMemo(() => [
-            { term: 'Antecedent', affirming: 'Trigger or Preceding Event', category: 'core', def: 'What happens immediately BEFORE a behavior occurs. This is the "trigger" or environmental event that sets the stage for the behavior.', example: 'The teacher says "Take out your math book" → student puts head on desk.' },
-            { term: 'Behavior', affirming: 'Observable Action', category: 'core', def: 'The observable, measurable action performed by the student. Must be described in terms anyone could see and count.', example: '"Threw pencil across the room" (observable) vs. "got angry" (not observable).' },
-            { term: 'Consequence', affirming: 'What Happened Next', category: 'core', def: 'What happens immediately AFTER the behavior. This is what maintains (reinforces) or reduces the behavior over time.', example: 'Student throws pencil → teacher removes the math worksheet (consequence = removal of demand).' },
-            { term: 'Function of Behavior', affirming: 'Purpose or Unmet Need', category: 'core', def: 'The PURPOSE that a behavior serves for the individual. All behavior communicates a need. The four functions are: Escape/Avoidance, Attention, Sensory/Automatic, and Tangible Access.', example: 'A student who screams when given difficult work likely has an ESCAPE function — the behavior helps them avoid the task.' },
-            { term: 'Replacement Behavior', affirming: 'Self-Regulation Strategy', category: 'intervention', def: 'A socially appropriate behavior that serves the SAME function as the problem behavior. Must be easier, faster, and more efficient than the problem behavior.', example: 'Instead of screaming to escape work (problem), teaching the student to raise a "break" card (replacement) — both serve escape function.' },
-            { term: 'Positive Reinforcement', affirming: 'Adding a Motivator', category: 'concepts', def: 'ADDING something desirable after a behavior to INCREASE the likelihood of that behavior occurring again.', example: 'Student raises hand → teacher calls on them and praises effort → student raises hand more often.' },
-            { term: 'Negative Reinforcement', affirming: 'Removing a Stressor', category: 'concepts', def: 'REMOVING something aversive after a behavior to INCREASE the likelihood of that behavior occurring again. (Note: "negative" means removal, NOT punishment.)', example: 'Student completes work → teacher removes requirement for homework → student works harder in class.' },
-            { term: 'Extinction', affirming: 'Planned Non-Reinforcement', category: 'concepts', def: 'Withholding reinforcement for a previously reinforced behavior. The behavior initially increases (extinction burst) before decreasing.', example: 'Student calls out for attention → teacher ignores calling out, only responds to raised hand → calling out eventually decreases.' },
-            { term: 'Extinction Burst', affirming: 'Temporary Intensity Increase', category: 'concepts', def: 'A temporary INCREASE in the frequency, duration, or intensity of a behavior when reinforcement is first withheld. This is normal and expected.', example: 'When teacher starts ignoring call-outs, student initially calls out louder and more frequently before the behavior decreases.' },
-            { term: 'Setting Events', affirming: 'Background Influences', category: 'assessment', def: 'Broader environmental or internal factors that make a behavior MORE or LESS likely. These are not direct triggers but set the stage.', example: 'Student didn\'t eat breakfast (setting event) → more likely to be irritable → easier to trigger → behavior occurs.' },
-            { term: 'Motivating Operations', affirming: 'What Makes Something Matter More', category: 'assessment', def: 'Conditions that change the value of a reinforcer and alter the frequency of behavior related to that reinforcer. Two types: Establishing Operations (increase value) and Abolishing Operations (decrease value).', example: 'Student hasn\'t eaten (EO) → food becomes more reinforcing → more likely to engage in behavior to access food.' },
-            { term: 'Functional Behavior Assessment (FBA)', affirming: 'Understanding the "Why"', category: 'assessment', def: 'A systematic process for identifying the PURPOSE (function) of a behavior. Includes interviews, direct observation, and data analysis to develop a hypothesis about why the behavior occurs.', example: 'Collecting ABC data, interviewing teachers, conducting observations → determining that a student\'s disruption serves an attention function.' },
-            { term: 'Behavior Intervention Plan (BIP)', affirming: 'Student Support Blueprint', category: 'assessment', def: 'A written plan based on the FBA that includes: prevention strategies, replacement behaviors, teaching strategies, and consequence-based procedures. The goal is to reduce problem behavior and increase appropriate behavior.', example: 'Based on FBA finding escape function: (1) modify task difficulty, (2) teach break request, (3) reinforce task completion, (4) don\'t remove work after problem behavior.' },
-            { term: 'ABC Data Collection', affirming: 'Observe–Describe–Respond Logging', category: 'data', def: 'Recording the Antecedent, Behavior, and Consequence for each behavioral incident. This is the foundation of understanding behavioral patterns.', example: 'A: Teacher said "clean up" | B: Student threw materials | C: Teacher cleaned up instead → Pattern: escape from clean-up demands.' },
-            { term: 'Frequency Recording', affirming: 'Counting How Often', category: 'data', def: 'Counting the number of times a behavior occurs within a specified time period. Best for behaviors with a clear start and end.', example: 'Student called out 12 times during a 45-minute class period = frequency of 12 (rate of 0.27 per minute).' },
-            { term: 'Duration Recording', affirming: 'Measuring How Long', category: 'data', def: 'Measuring how long a behavior lasts from start to finish. Best for behaviors that persist over time.', example: 'Student was out of seat for a total of 23 minutes during a 60-minute class period.' },
-            { term: 'Interval Recording', affirming: 'Time-Window Sampling', category: 'data', def: 'Dividing an observation period into equal intervals and recording whether the behavior occurred during each interval. Types: Whole interval (must occur entire interval) and Partial interval (must occur at any point).', example: 'A 30-minute observation divided into 2-minute intervals. Mark + if behavior occurred at any point in each interval.' },
-            { term: 'Token Economy', affirming: 'Positive Behavior Reward System', category: 'intervention', def: 'A system where students earn tokens (points, stickers, etc.) for displaying target behaviors, which can later be exchanged for preferred items or activities.', example: 'Student earns a star for each completed assignment. 5 stars = 10 minutes of choice time.' },
-            { term: 'Differential Reinforcement', affirming: 'Rewarding the Right Behavior', category: 'intervention', def: 'Reinforcing specific behaviors while withholding reinforcement for others. Types: DRA (alternative), DRI (incompatible), DRO (other), DRL (low rates).', example: 'DRA: Reinforce asking for a break (alternative) while not reinforcing screaming (problem behavior).' },
-            { term: 'Prompting', affirming: 'Supportive Cueing', category: 'intervention', def: 'Providing assistance to help a student perform a desired behavior. Types include: verbal, gestural, visual, model, and physical prompts.', example: 'Teacher points to the break card (gestural prompt) when student starts to get frustrated, before problem behavior occurs.' },
-            { term: 'Fading', affirming: 'Building Independence', category: 'intervention', def: 'Gradually reducing the level of assistance (prompts) as the student becomes more independent with the skill.', example: 'Week 1: Teacher hands student the break card (physical). Week 2: Teacher points to card (gestural). Week 3: Student uses card independently.' },
-            { term: 'Task Analysis', affirming: 'Step-by-Step Skill Breakdown', category: 'intervention', def: 'Breaking a complex skill or routine into smaller, teachable steps. Each step is taught and mastered before moving to the next.', example: 'Morning routine: (1) Put backpack in cubby (2) Turn in homework (3) Sit at desk (4) Start bell work.' },
-            { term: 'Generalization', affirming: 'Skill Transfer Across Settings', category: 'concepts', def: 'The ability to use a learned skill or behavior across different settings, people, materials, and times.', example: 'Student learns to use a break card in math class → also uses it in science, art, and with different teachers.' },
-            { term: 'Baseline', affirming: 'Starting Point Snapshot', category: 'data', def: 'The level of behavior BEFORE any intervention is implemented. Used as a comparison point to measure the effectiveness of the intervention.', example: 'Before BIP: 8 call-outs per class. After BIP: 2 call-outs per class. Baseline shows 75% reduction.' },
-            { term: 'Data-Based Decision Making', affirming: 'Using Evidence to Guide Next Steps', category: 'data', def: 'Using collected behavioral data to evaluate whether interventions are working and to make adjustments. Decisions should be based on data trends, not single incidents.', example: 'Review 2 weeks of data → off-task behavior decreasing by 30% → intervention is working, continue current plan.' },
-            // Expanded terms — measurement, ethics, crisis, advanced ABA
-            { term: 'Inter-Observer Agreement (IOA)', affirming: 'Data Reliability Check', category: 'data', def: 'A measure of how consistently two independent observers record the same behavior. High IOA (≥80%) indicates that the behavior definition is clear and data collection is reliable.', example: 'Two observers watch the same class. Observer A records 12 call-outs, Observer B records 11. IOA = 11/12 × 100 = 91.7%.' },
-            { term: 'Operational Definition', affirming: 'Observable & Measurable Description', def: 'A clear, specific description of a behavior in observable, measurable terms. Passes the Dead Man\'s Test (if a dead man can do it, it isn\'t behavior) and the Stranger Test (a stranger could identify it). Includes topography, frequency, duration, and examples/non-examples.' },
-            { term: 'Topography', affirming: 'Physical Form of Behavior', def: 'The physical shape or form of a behavior — what it literally looks like. For example, the topography of hitting might be \'closed fist striking another person\'s arm or torso.\' Topography describes the observable features without interpreting intent.' },
-            { term: 'Dead Man\'s Test', affirming: 'Active Behavior Check', def: 'A test proposed by Ogden Lindsley (1965): \'If a dead man can do it, it isn\'t behavior.\' Used to ensure that behavioral definitions describe active, observable actions rather than the absence of behavior. \'Not talking\' fails; \'sitting silently with head on desk\' passes.' },
-            { term: 'Latency', affirming: 'Response Time Measure', def: 'The time elapsed between a stimulus (such as a teacher direction) and the onset of the behavior. Latency recording helps measure how long it takes a student to begin responding after an instruction, transition efficiency, and response delays (a long latency can reflect disengagement, a lagging skill, or a refusal worth understanding — not just "slow compliance").' },
-            { term: 'Discrete Trial Training (DTT)', affirming: 'Structured Teaching Method', def: 'A structured ABA teaching method where each trial has a clear antecedent (discriminative stimulus), a student response, and a consequence (reinforcement or correction). Trials are repeated systematically to build fluency.' },
-            { term: 'Preference Assessment', affirming: 'Identifying Reinforcers', def: 'A systematic procedure to identify potential reinforcers for a student. Methods include Multiple Stimulus Without Replacement (MSWO), Paired Stimulus, and Free Operant observation. Results guide reinforcement selection for interventions.' },
-            { term: 'Treatment Integrity', affirming: 'Implementation Accuracy', def: 'The degree to which an intervention is implemented as designed. Measured by tracking whether each component of a BIP is carried out consistently. High integrity = reliable outcomes; low integrity = unreliable data.' },
-            { term: 'Social Validity', affirming: 'Meaningful & Acceptable Goals', def: 'The extent to which intervention goals, procedures, and outcomes are considered acceptable and meaningful by the student, family, and community. Validated through pre/post surveys and stakeholder feedback.' },
-            { term: 'Scatter Plot Analysis', affirming: 'Time-Based Pattern Detection', def: 'A data display that maps behavior occurrences across times of day and days of the week. Reveals temporal patterns (e.g., behavior peaks during 4th period) to guide antecedent modifications.' },
-            { term: 'Behavior Momentum', affirming: 'High-p Request Sequence', def: 'A strategy where a series of easy, high-probability (high-p) requests are given before a difficult, low-probability (low-p) request, so early success eases the student into the harder one. Best practice: use only for tasks the student has assented to and that serve their interest — it should reduce friction toward a reasonable request, not override a valid refusal.' },
-            { term: 'Shaping', affirming: 'Successive Approximations', def: 'The reinforcement of successive approximations toward a target behavior. Used when the desired behavior is not yet in the student\'s repertoire. Each step closer to the goal is reinforced until the full behavior is achieved.' },
-            { term: 'BCBA / BCaBA / RBT', affirming: 'ABA Credential Tiers', def: 'Board Certified Behavior Analyst (BCBA) — master\'s-level credential for independent practice. BCaBA — bachelor\'s-level supervised analyst. Registered Behavior Technician (RBT) — paraprofessional who implements behavior plans under BCBA supervision.' },
-            { term: 'Conditional Probability', affirming: 'Antecedent-Consequence Likelihood', def: 'The probability that a behavior will be followed by a specific consequence, OR that a given antecedent will precede the behavior. Used in functional analysis to identify maintaining variables. Values near 1.0 suggest strong contingency relationships.' },
-            { term: 'Cumulative Record', affirming: 'Running Response Total', def: 'A graph where each response adds to a running total, producing a line that only goes up or stays level, never down. The slope indicates response rate — steeper = faster responding. Invented by B.F. Skinner for operant research.' },
-            { term: 'Noncontingent Reinforcement (NCR)', affirming: 'Time-Based Reinforcer Delivery', def: 'Delivering reinforcement on a fixed time schedule regardless of behavior. Used to reduce the motivating operation for problem behavior by providing free access to the maintaining reinforcer, making the behavior unnecessary.' },
-            { term: 'Antecedent Modification', affirming: 'Proactive Environmental Change', def: 'Changing conditions BEFORE behavior occurs to prevent it. Includes strategies like visual schedules, structured transitions, choice-making, pre-teaching, and environmental rearrangement. Preferred as a first-line, least-restrictive intervention.' },
-            { term: 'Chaining', affirming: 'Linking Behavior Steps', def: 'Teaching a complex skill by breaking it into individual steps (task analysis) and linking them together. Forward chaining teaches step 1 first, backward chaining teaches the last step first, and total task chaining teaches all steps simultaneously each trial.' },
-            { term: 'Maintenance', affirming: 'Sustained Behavior Over Time', def: 'The extent to which a learned behavior persists after intervention is reduced or withdrawn. Maintenance probes — brief assessments conducted after a training phase — verify that skills remain in the student\'s repertoire without active teaching.' },
-            { term: 'Momentary Time Sampling', affirming: 'Point-in-Time Observation', def: 'An interval recording method where the observer checks whether the behavior is occurring at the exact moment the interval ends. Less precise than continuous recording but practical for classroom use. Best for high-frequency behaviors.' },
-            { term: 'Whole Interval Recording', affirming: 'Sustained Behavior Measure', def: 'An interval recording method where the behavior must occur for the ENTIRE interval to be scored as occurring. Tends to underestimate behavior. Best for behaviors you want to increase (e.g., on-task engagement).' },
-            { term: 'Partial Interval Recording', affirming: 'Any-Instance Measure', def: 'An interval recording method where the behavior is scored if it occurs at ANY point during the interval. Tends to overestimate behavior. Best for behaviors you want to decrease (e.g., stereotypy, aggression).' },
-            { term: 'Paired Stimulus Assessment', affirming: 'Two-Choice Preference Test', def: 'A preference assessment where items are presented in pairs and the student chooses one. Every item is paired with every other item across multiple rounds. Results are ranked by percentage of times each item was selected.' },
-            { term: 'MSWO (Multiple Stimulus Without Replacement)', affirming: 'Ranked-Choice Preference', def: 'A preference assessment where multiple items are presented simultaneously. After the student selects one, it is removed and the remaining items are re-presented. Produces a ranked hierarchy of preferred stimuli efficiently.' },
-            { term: 'Mand', affirming: 'Request / Demand', def: 'A verbal operant where the speaker requests something they want. The mand is controlled by a motivating operation (wanting something) and reinforced by getting that specific item. Example: A thirsty child says "water" and receives water.' },
-            { term: 'Tact', affirming: 'Label / Name', def: 'A verbal operant where the speaker labels or names something in the environment. Controlled by a non-verbal stimulus (seeing, hearing, etc.) and reinforced by social praise. Example: A child sees a dog and says "dog."' },
-            { term: 'Echoic', affirming: 'Vocal Imitation', def: 'A verbal operant where the speaker repeats what was heard. The response has point-to-point correspondence with the verbal stimulus. Example: Teacher says "ball" and child repeats "ball." Foundation for more complex verbal behavior.' },
-            { term: 'Intraverbal', affirming: 'Conversational Response', def: 'A verbal operant where the speaker responds to another person\'s words without point-to-point correspondence. Example: "What do you eat soup with?" → "A spoon." Critical for conversation, academics, and social skills.' },
-            { term: 'Establishing Operation (EO)', affirming: 'Value-Increasing Condition', def: 'A motivating operation that temporarily INCREASES the reinforcing value of a stimulus and INCREASES behaviors that have produced that stimulus. Example: Food deprivation is an EO that makes food more reinforcing and increases food-seeking behavior.' },
-            { term: 'Abolishing Operation (AO)', affirming: 'Value-Decreasing Condition', def: 'A motivating operation that temporarily DECREASES the reinforcing value of a stimulus and DECREASES behaviors that have produced it. Example: Having just eaten (satiation) is an AO that makes food less reinforcing.' },
-            { term: 'Stimulus Control', affirming: 'Environmental Signal', def: 'When a behavior occurs reliably in the presence of a specific stimulus (discriminative stimulus, SD) and not in its absence. Example: A student raises their hand when the teacher asks a question (SD) but not during independent work.' },
-            { term: 'Preference Assessment', affirming: 'Finding What Motivates', category: 'assessment', def: 'A systematic procedure to identify items, activities, or events that a student finds reinforcing. Types include free operant, paired stimulus, multiple stimulus.', example: 'Offering a student 5 different items and tracking which ones they approach/engage with most often across 3 sessions.' },
-            { term: 'Scatter Plot Analysis', affirming: 'Pattern-Over-Time Map', category: 'data', def: 'A data collection method that maps when behaviors occur across time intervals and days, revealing temporal patterns such as time-of-day or day-of-week correlations.', example: 'Plotting behavior on a grid: rows = time periods, columns = days. Darkened cells show most disruption happens between 10-11 AM on Mondays and Wednesdays.' },
-            { term: 'Behavioral Momentum', affirming: 'Easy–to–Hard Task Sequencing', category: 'intervention', def: 'Presenting a series of easy, high-probability requests before a difficult, low-probability request, so early success eases the student toward the harder one. Best practice: use only for tasks the student has assented to and that serve their interest — it should reduce friction toward a reasonable request, not override a valid refusal.', example: 'Teacher asks student to hand over a pencil (easy), then tell their name (easy), then open their math book (target demand).' },
-            { term: 'Response Cost', affirming: 'Removing Earned Privileges', category: 'concepts', def: 'A form of negative punishment where a previously earned reinforcer (points, tokens, privileges) is removed contingent on an undesired behavior. Used within a broader positive framework.', example: 'Student has 10 class points. Each instance of disruption removes 1 point. Student must maintain at least 5 to earn free time.' },
-            { term: 'Functional Communication Training (FCT)', affirming: 'Teaching How to Ask', category: 'intervention', def: 'Teaching an individual a communicative response (verbal, sign, picture exchange) that serves the SAME function as the problem behavior. One of the most evidence-based interventions.', example: 'Student screams when frustrated (function: escape). FCT teaches them to hold up a "break" card or say "I need help" instead.' },
-            { term: 'Visual Supports', affirming: 'Seeing Expectations Clearly', category: 'intervention', def: 'Any visual display that helps a student understand expectations, routines, or transitions. Includes visual schedules, social stories, choice boards, first-then boards, and graphic organizers.', example: 'A "First-Then" board showing: FIRST complete 5 math problems, THEN 5 minutes of drawing time.' },
-            { term: 'Social Skills Training', affirming: 'Learning People Skills', category: 'intervention', def: 'Direct instruction in social behaviors such as turn-taking, greetings, personal space, and conflict resolution. Often uses modeling, role-playing, video modeling, and reinforcement.', example: 'Teacher models greeting a classmate, student practices with a peer, then earns points for using greetings independently at recess.' },
-            { term: 'Chaining', affirming: 'Linking Steps Together', category: 'concepts', def: 'Teaching a complex behavior by breaking it into sequential steps and linking them together. Types: forward chaining (teach first step first), backward chaining (teach last step first), and total task presentation.', example: 'Handwashing: (1) Turn on water (2) Wet hands (3) Apply soap (4) Rub 20 sec (5) Rinse (6) Dry. Forward chaining: teach step 1, prompt the rest.' },
-            { term: 'Shaping', affirming: 'Reinforcing Closer Approximations', category: 'concepts', def: 'Reinforcing successive approximations toward a target behavior. Each step closer to the goal is reinforced until the full target behavior is achieved.', example: 'Target: student raises hand and waits. Step 1: reinforce any hand raise. Step 2: reinforce raising hand without calling out. Step 3: reinforce raising hand quietly and waiting to be called on.' },
-            { term: 'Antecedent Intervention', affirming: 'Preventing Before It Happens', category: 'intervention', def: 'Modifying the environment, task, or situation BEFORE a behavior occurs to prevent the problem behavior. Proactive rather than reactive.', example: 'Using a visual timer so student knows how long until a break, reducing transition-related anxiety and outbursts.' },
-            { term: 'De-escalation', affirming: 'Calming the Situation', category: 'intervention', def: 'Strategies used to reduce the intensity of a behavioral crisis. Includes maintaining calm body language, reducing verbal demands, providing space, and using empathetic statements.', example: 'Student begins throwing objects. Teacher calmly says "I can see you\'re upset. I\'m going to give you some space. I\'ll be right here when you\'re ready."' },
-            { term: 'Maintenance', affirming: 'Keeping Skills Over Time', category: 'concepts', def: 'The continued performance of a learned behavior after the intervention or training has been removed or reduced. A key goal of any behavior plan.', example: 'Student learned to use break cards 2 months ago. Even without daily reminders, they continue to use the card during frustrating tasks.' },
-            { term: 'Rate of Behavior', affirming: 'How Often Per Time Unit', category: 'data', def: 'The number of times a behavior occurs per unit of time (frequency divided by observation length). Allows comparison across observation periods of different lengths.', example: 'Student called out 15 times in a 45-min class = rate of 0.33 per minute. Compared to 6 times in a 30-min session = 0.20 per minute.' },
-            { term: 'Single-Subject Design', affirming: 'Tracking One Student Over Time', category: 'data', def: 'A research design that evaluates intervention effects by comparing a single individual\'s behavior across different conditions (e.g., baseline vs. intervention). Common in ABA.', example: 'A-B-A-B design: Collect baseline (A), implement intervention (B), withdraw (A), re-implement (B) to demonstrate experimental control.' },
-            { term: 'Ethical Considerations', affirming: 'Doing What\'s Right', category: 'concepts', def: 'Professional obligations including: using least restrictive interventions first, obtaining informed consent, maintaining confidentiality, ensuring cultural sensitivity, and basing decisions on data rather than assumptions.', example: 'Before implementing a response cost system, ensuring parents have given consent, the plan has been explained in their home language, and positive reinforcement is the primary strategy.' },
-            { term: 'Contingency Contract', affirming: 'Written Behavior Agreement', category: 'intervention', def: 'A written agreement between the student and teacher (and sometimes parents) that specifies the behavior expected, the reinforcement for meeting the goal, and consequences for not meeting it.', example: '"If Marcus completes 80% of his assignments this week, he earns 15 minutes of computer time on Friday." Signed by Marcus, teacher, and parent.' },
-            { term: 'Noncontingent Reinforcement (NCR)', affirming: 'Free Access to Preferred Things', category: 'intervention', def: 'Providing reinforcement on a fixed-time schedule regardless of behavior. Reduces motivation for problem behavior by making the maintaining reinforcer freely available.', example: 'Student disrupts class to get teacher attention. NCR: teacher provides 30 seconds of check-in attention every 10 minutes, regardless of behavior.' },
-        ], []);
-
-        const categories = { core: { label: '🔵 Core ABC', color: 'blue' }, assessment: { label: '🟣 Assessment', color: 'purple' }, data: { label: '🟢 Data Collection', color: 'green' }, intervention: { label: '🟠 Intervention', color: 'orange' }, concepts: { label: '⚪ Key Concepts', color: 'slate' } };
-
-        const filtered = search.trim()
-            ? terms.filter(t => t.term.toLowerCase().includes(search.toLowerCase()) || t.def.toLowerCase().includes(search.toLowerCase()) || (t.affirming && t.affirming.toLowerCase().includes(search.toLowerCase())))
-            : terms;
-
-        const catColors = { blue: 'bg-blue-100 text-blue-700', purple: 'bg-purple-100 text-purple-700', green: 'bg-green-100 text-green-700', orange: 'bg-orange-100 text-orange-700', slate: 'bg-slate-100 text-slate-600' };
-
-        return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
-            h('div', { className: 'text-center py-3' },
-                h('div', { className: 'text-4xl mb-2' }, '📖'),
-                h('h2', { className: 'text-lg font-black text-slate-800' }, tt('behavior_lens.ui.aba_concept_glossary', 'ABA Concept Glossary')),
-                h('p', { className: 'text-xs text-slate-600 mt-1' }, `${terms.length} essential terms for understanding Applied Behavior Analysis`)
-            ),
-            h('input', {
-                type: 'text',
-                value: search,
-                onChange: e => setSearch(e.target.value),
-                placeholder: tt('behavior_lens.ph.search_terms_eg_reinforcement_fba_data', '🔍 Search terms... (e.g. "reinforcement", "FBA", "data")'),
-                'aria-label': 'Search glossary terms',
-                className: 'w-full px-4 py-3 border border-slate-400 rounded-xl text-sm shadow-sm focus:ring-2 focus:ring-blue-300 outline-none'
-            }),
-            h('div', { className: 'bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600 leading-relaxed' },
-                h('span', { className: 'font-bold text-slate-700' }, 'About the plain-language labels: '),
-                'each term shows a plain-language name first and the clinical term in parentheses. The plain-language name is a communication aid — it does not make a procedure automatically affirming. Any strategy still has to be evaluated for assent, dignity, and the student\'s own interest.'
-            ),
-            // Category legend
-            h('div', { className: 'flex flex-wrap gap-2' },
-                Object.entries(categories).map(([k, v]) =>
-                    h('span', { key: k, className: `text-xs px-2 py-1 rounded-full font-bold ${catColors[v.color]}` }, v.label)
-                )
-            ),
-            h('div', { className: 'text-xs text-slate-600' }, `${filtered.length} terms`),
-            // Terms list
-            h('div', { className: 'space-y-2' },
-                filtered.map(term => {
-                    const cat = categories[term.category] || categories.concepts;
-                    const isOpen = expandedTerm === term.term;
-                    return h('div', {
-                        key: term.term,
-                        className: `bg-white rounded-xl border transition-all ${isOpen ? 'border-blue-300 shadow-md' : 'border-slate-100 shadow-sm hover:border-slate-200'}`
-                    },
-                        h('button', { type: 'button', onClick: () => setExpandedTerm(isOpen ? null : term.term),
-                            className: 'w-full text-start p-4 flex items-center justify-between'
-                        },
-                            h('div', { className: 'flex items-center gap-3' },
-                                h('span', { className: `text-xs px-2 py-0.5 rounded-full font-bold ${catColors[cat.color]}` }, cat.label.split(' ')[0]),
-                                term.affirming
-                                    ? h('div', null,
-                                        h('span', { className: 'text-sm font-bold text-emerald-700' }, term.affirming),
-                                        h('span', { className: 'text-xs text-slate-600 italic ms-1.5' }, `(${term.term})`)
-                                      )
-                                    : h('span', { className: 'text-sm font-bold text-slate-800' }, term.term)
-                            ),
-                            h('span', { className: 'text-slate-600 text-xs' }, isOpen ? '▴' : '▾')
-                        ),
-                        isOpen && h('div', { className: 'px-4 pb-4 pt-0' },
-                            h('p', { className: 'text-xs text-slate-600 leading-relaxed mb-3' }, term.def),
-                            h('div', { className: 'bg-blue-50 rounded-lg p-3 border border-blue-100' },
-                                h('div', { className: 'text-xs font-bold text-blue-600 mb-1' }, '💡 Example:'),
-                                h('p', { className: 'text-xs text-blue-800 leading-relaxed' }, term.example)
-                            )
-                        )
-                    );
-                })
-            )
-        );
-    };
+    // ABAGlossary lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
     // ─── Data Quality Utility ────────────────────────────────────────────
     const computeDataQuality = (entries, t) => {
@@ -11695,18 +11940,20 @@ Rules:
     };
 
     // ─── NextStepRecommender ────────────────────────────────────────────
-    const NextStepRecommender = ({ abcEntries, aiAnalysis, observationSessions, sessionHistory, selectedStudent, onOpenTool, t }) => {
+    const NextStepRecommender = ({ abcEntries, aiAnalysis, observationSessions, sessionHistory, selectedStudent, targetBehaviors = [], aiConsent = false, onOpenTool, t }) => {
         const [dismissed, setDismissed] = useState(false);
         if (dismissed) return null;
 
+        const hasDefinedTarget = (targetBehaviors || []).some(tb => tb && String(tb.operationalDefinition || '').trim());
         const FBA_STEPS = [
             { id: 1, check: () => !selectedStudent, label: tt('behavior_lens.fba.step_select_student', 'Select a Student'), desc: tt('behavior_lens.fba.step_select_student_desc', 'Choose or create a student profile to begin collecting data'), tool: null, icon: '👤' },
-            { id: 2, check: () => abcEntries.length === 0, label: tt('behavior_lens.fba.step_record_abc', 'Record ABC Data'), desc: tt('behavior_lens.fba.step_record_abc_desc', 'Start documenting Antecedent-Behavior-Consequence observations'), tool: 'abc', icon: '📋' },
-            { id: 3, check: () => abcEntries.length > 0 && abcEntries.length < 5, label: tt('behavior_lens.fba.step_collect_more', 'Collect More Data'), desc: tt('behavior_lens.fba.step_collect_more_desc_v2', 'You have {n} entries. Aim for 5+ across different days for reliable patterns.', { n: abcEntries.length }), tool: 'abc', icon: '📝' },
-            { id: 4, check: () => abcEntries.length >= 5 && !aiAnalysis, label: tt('behavior_lens.fba.step_ai_analysis', 'Run AI Pattern Analysis'), desc: tt('behavior_lens.fba.step_ai_analysis_desc', 'You have enough data! Let AI identify behavior patterns and potential functions'), tool: 'analysis', icon: '🧠' },
-            { id: 5, check: () => !!aiAnalysis && observationSessions.length === 0, label: tt('behavior_lens.fba.step_hypothesis', 'Build a Hypothesis'), desc: tt('behavior_lens.fba.step_hypothesis_desc', 'Create a visual hypothesis diagram linking triggers, behaviors, and consequences'), tool: 'hypothesis', icon: '🔗' },
-            { id: 6, check: () => !!aiAnalysis && sessionHistory.length === 0, label: tt('behavior_lens.fba.step_sessions', 'Track Intervention Sessions'), desc: tt('behavior_lens.fba.step_sessions_desc', 'Start tracking data on your intervention to measure effectiveness'), tool: 'sessiontracker', icon: '📈' },
-            { id: 7, check: () => sessionHistory.length > 0, label: tt('behavior_lens.fba.step_report', 'Generate a Progress Report'), desc: tt('behavior_lens.fba.step_report_desc', '🎉 Full FBA cycle data collected! Create a professional progress report'), tool: 'progressreport', icon: '📄' },
+            { id: 2, check: () => !hasDefinedTarget, label: tt('behavior_lens.fba.step_define_target', 'Define Target Behavior'), desc: tt('behavior_lens.fba.step_define_target_desc', 'Write an observable, measurable behavior definition before taking baseline data'), tool: 'opdef', icon: '🎯' },
+            { id: 3, check: () => abcEntries.length === 0, label: tt('behavior_lens.fba.step_record_abc', 'Record ABC Data'), desc: tt('behavior_lens.fba.step_record_abc_desc', 'Start documenting Antecedent-Behavior-Consequence observations'), tool: 'abc', icon: '📋' },
+            { id: 4, check: () => abcEntries.length > 0 && abcEntries.length < 5, label: tt('behavior_lens.fba.step_collect_more', 'Collect More Data'), desc: tt('behavior_lens.fba.step_collect_more_desc_v2', 'You have {n} entries. Aim for 5+ across different days for reliable patterns.', { n: abcEntries.length }), tool: 'abc', icon: '📝' },
+            { id: 5, check: () => abcEntries.length >= 5 && !aiAnalysis && observationSessions.length === 0, label: aiConsent ? tt('behavior_lens.fba.step_ai_analysis', 'Run AI Pattern Analysis') : tt('behavior_lens.fba.step_review_patterns_offline', 'Review Patterns in Your Data'), desc: aiConsent ? tt('behavior_lens.fba.step_ai_analysis_desc', 'You have enough data! Let AI identify behavior patterns and potential functions') : tt('behavior_lens.fba.step_review_patterns_offline_desc', 'Review triggers, timing, and consequences in Behavior Overview without turning on AI'), tool: aiConsent ? 'analysis' : 'overview', icon: aiConsent ? '🧠' : '📊' },
+            { id: 6, check: () => abcEntries.length >= 5 && sessionHistory.length === 0, label: tt('behavior_lens.fba.step_hypothesis', 'Build a Hypothesis'), desc: tt('behavior_lens.fba.step_hypothesis_desc', 'Create a visual hypothesis diagram linking triggers, behaviors, and consequences'), tool: 'hypothesis', icon: '🔗' },
+            { id: 7, check: () => sessionHistory.length === 0, label: tt('behavior_lens.fba.step_sessions', 'Track Intervention Sessions'), desc: tt('behavior_lens.fba.step_sessions_desc', 'Start tracking data on your intervention to measure effectiveness'), tool: 'sessiontracker', icon: '📈' },
+            { id: 8, check: () => sessionHistory.length > 0, label: tt('behavior_lens.fba.step_graph', 'Review Progress Graph'), desc: tt('behavior_lens.fba.step_graph_desc', 'Compare intervention data against baseline on your progress graph'), tool: 'abagraph', icon: '📊' },
         ];
 
         const currentStep = FBA_STEPS.find(s => s.check());
@@ -11925,7 +12172,7 @@ Rules:
     };
 
     // ─── SkillTracker & Mentorship ──────────────────────────────────────
-    const SkillTracker = ({ t, addToast, onOpenTool }) => {
+    const SkillTracker = ({ t, addToast, onOpenTool, ephemeralOnly = false }) => {
         const DOMAINS = [
             { id: 'data', label: 'Data Collection', icon: '📋', color: 'indigo',
               skills: [
@@ -11994,17 +12241,19 @@ Rules:
             { id: 'completionist', label: 'BehaviorLens Practitioner', icon: '🏆', desc: 'Complete all skills across all domains', req: 1.0 },
         ];
 
-        // Load/save progress
+        // Load/save progress (ephemeral in-memory only when opened in Learn & Practice)
         const storageKey = 'bl_skill_tracker';
         const [completed, setCompleted] = useState(() => {
+            if (ephemeralOnly) return [];
             try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { return []; }
         });
         const [expandedDomain, setExpandedDomain] = useState(null);
         const [showBadges, setShowBadges] = useState(false);
 
         useEffect(() => {
+            if (ephemeralOnly) return;
             try { localStorage.setItem(storageKey, JSON.stringify(completed)); } catch {}
-        }, [completed]);
+        }, [completed, ephemeralOnly]);
 
         const toggleSkill = (skillId) => {
             setCompleted(prev => {
@@ -12192,7 +12441,7 @@ Rules:
     };
     window.AlloModules.BehaviorLensWorkflowChecks = Object.freeze({ aiHypothesisCheck, targetDefinitionCheck });
 
-    const GuidedWorkflowHub = ({ setActivePanel, abcEntries, targetBehaviors, observationSessions, aiAnalysis, callGemini, alloBotRef, workflowTrack, setWorkflowTrack, workflowSubSteps, setWorkflowSubSteps, t, addToast }) => {
+    const GuidedWorkflowHub = ({ setActivePanel, abcEntries, targetBehaviors, observationSessions, aiAnalysis, aiConsent = false, callGemini, alloBotRef, workflowTrack, setWorkflowTrack, workflowSubSteps, setWorkflowSubSteps, t, addToast }) => {
         const [expandedStep, setExpandedStep] = useState(null);
         const [aiRec, setAiRec] = useState('');
         const [aiRecLoading, setAiRecLoading] = useState(false);
@@ -12236,37 +12485,70 @@ Rules:
         const TRACKS = {
             fba: {
                 id: 'fba', icon: '🗺️', title: (tt('behavior_lens.raw.full_fba', 'Full FBA')),
-                subtitle: '6 steps · Complete Functional Behavior Assessment',
+                subtitle: tt('behavior_lens.workflow.fba_subtitle_v2', '8 steps · Consent, definition, interviews, observation, hypothesis, BIP, and progress graph'),
                 gradient: 'from-blue-500 to-indigo-600',
                 steps: [
-                    { id: 'fba_1', num: 1, title: (tt('behavior_lens.raw.define_target_behavior', 'Define Target Behavior')), icon: '🎯', tool: 'abc', toolName: 'ABC Data',
-                      desc: 'Operationally define the behavior so it is observable and measurable.',
-                      tip: 'Ask: "Could two people independently agree on whether this behavior occurred?"',
+                    { id: 'fba_0', num: 1, title: tt('behavior_lens.workflow.fba_consent_title', 'Consent & Team Setup'), icon: '🛡️', tool: 'consent', toolName: tt('behavior_lens.consent.title', 'FERPA Consent Manager'),
+                      secondaryLinks: [{ id: 'teamnotes', label: tt('behavior_lens.hub.teamnotes_title', 'Team Notes') }],
+                      desc: tt('behavior_lens.workflow.fba_consent_desc', 'Confirm parent/guardian consent, clarify team roles, and document assessment scope before collecting data.'),
+                      tip: tt('behavior_lens.workflow.fba_consent_tip', 'Written parent/guardian consent is typically required before conducting an individualized FBA.'),
+                      autoCheck: () => null,
+                      subs: [
+                          { id: 'fba_0a', label: tt('behavior_lens.workflow.fba_consent_sub_a', 'Confirm parent/guardian permission or consent documentation') },
+                          { id: 'fba_0b', label: tt('behavior_lens.workflow.fba_consent_sub_b', 'Identify team members and assign observation responsibilities') },
+                      ] },
+                    { id: 'fba_1', num: 2, title: (tt('behavior_lens.raw.define_target_behavior', 'Define Target Behavior')), icon: '🎯', tool: 'opdef', toolName: tt('behavior_lens.hub.opdef_title', 'Operational Definition Builder'),
+                      desc: tt('behavior_lens.workflow.fba_define_desc', 'Operationally define the behavior so it is observable, measurable, and passes the Dead Man\'s Test.'),
+                      tip: tt('behavior_lens.workflow.fba_define_tip', 'Ask: "Could two people independently agree on whether this behavior occurred?"'),
                       autoCheck: () => targetDefinitionCheck(targetBehaviors, abcEntries),
                       subs: [
                           { id: 'fba_1a', label: (tt('behavior_lens.raw.write_an_observable_measurable_behavior_definition', 'Write an observable, measurable behavior definition')) },
                           { id: 'fba_1b', label: (tt('behavior_lens.raw.confirm_two_observers_could_agree_on_occurrence', 'Confirm two observers could agree on occurrence')) },
                           { id: 'fba_1c', label: (tt('behavior_lens.raw.select_the_primary_settings_for_data_collection', 'Select the primary setting(s) for data collection')) },
                       ] },
-                    { id: 'fba_2', num: 2, title: (tt('behavior_lens.raw.collect_baseline_data', 'Collect Baseline Data')), icon: '📊', tool: 'observation', toolName: 'Live Observation',
+                    { id: 'fba_indirect', num: 3, title: tt('behavior_lens.workflow.fba_indirect_title', 'Indirect Assessment & Interviews'), icon: '🗣️', tool: 'fbainterview', toolName: tt('behavior_lens.interview.title', 'Structured FBA Interview'),
+                      secondaryLinks: [{ id: 'familyvoice', label: tt('behavior_lens.hub.familyvoice_title', 'Family Voice') }, { id: 'record', label: tt('behavior_lens.record.title', 'Record Review') }, { id: 'teamnotes', label: tt('behavior_lens.hub.teamnotes_title', 'Team Notes') }],
+                      desc: tt('behavior_lens.workflow.fba_indirect_desc', 'Gather staff, family, and student perspectives and review existing IEP or school records to identify setting events and routines.'),
+                      tip: tt('behavior_lens.workflow.fba_indirect_tip', 'Indirect interviews narrow down when and where direct observations will be most informative.'),
+                      autoCheck: () => null,
+                      subs: [
+                          { id: 'fba_ia', label: tt('behavior_lens.workflow.fba_indirect_sub_a', 'Collect family and student perspectives on strengths, triggers, and routines') },
+                          { id: 'fba_ib', label: tt('behavior_lens.workflow.fba_indirect_sub_b', 'Interview classroom staff on setting events, antecedents, and consequences') },
+                          { id: 'fba_ic', label: tt('behavior_lens.workflow.fba_indirect_sub_c', 'Review relevant IEP, attendance, and prior support records') },
+                      ] },
+                    { id: 'fba_2', num: 4, title: (tt('behavior_lens.raw.collect_baseline_data', 'Collect Baseline Data')), icon: '📊', tool: 'observation', toolName: tt('behavior_lens.hub.obs_title', 'Live Observation'),
+                      secondaryLinks: [{ id: 'abc', label: tt('behavior_lens.hub.abc_title', 'ABC Data Collection') }],
                       desc: 'Gather data on frequency, duration, and intensity BEFORE intervention.',
                       tip: 'Collect 3–5 sessions across different days and settings for reliable baseline.',
-                      autoCheck: () => observationSessions.length >= 3 ? `✅ ${observationSessions.length} sessions recorded` : observationSessions.length > 0 ? `🔄 ${observationSessions.length}/3 sessions (need more)` : null,
+                      autoCheck: () => observationSessions.length >= 3 ? `✅ ${observationSessions.length} sessions recorded` : (observationSessions.length > 0 || abcEntries.length > 0) ? `🔄 ${observationSessions.length}/3 sessions · ${abcEntries.length} ABC notes` : null,
                       subs: [
                           { id: 'fba_2a', label: (tt('behavior_lens.raw.complete_at_least_3_observation_sessions', 'Complete at least 3 observation sessions')) },
                           { id: 'fba_2b', label: (tt('behavior_lens.raw.observe_across_multiple_settings_classroom_recess_etc', 'Observe across multiple settings (classroom, recess, etc.)')) },
                           { id: 'fba_2c', label: (tt('behavior_lens.raw.record_duration_and_intensity_for_each_incident', 'Record duration and intensity for each incident')) },
                       ] },
-                    { id: 'fba_3', num: 3, title: (tt('behavior_lens.raw.identify_patterns', 'Identify Patterns')), icon: '🔍', tool: 'analysis', toolName: 'AI Analysis',
-                      desc: 'Analyze ABC data to discover antecedent triggers and maintaining consequences.',
-                      tip: 'Use AI Analysis after 3+ entries to automatically detect patterns.',
-                      autoCheck: () => aiAnalysis ? '✅ AI Analysis completed' : abcEntries.length >= 3 ? '🔄 Ready for analysis — run AI Analysis' : null,
+                    { id: 'fba_3', num: 5, title: (tt('behavior_lens.raw.identify_patterns', 'Identify Patterns')), icon: '🔍',
+                      tool: aiConsent ? 'analysis' : 'overview',
+                      toolName: aiConsent ? tt('behavior_lens.hub.analysis_title', 'AI Pattern Analysis') : tt('behavior_lens.overview.title', 'Behavior Overview'),
+                      secondaryLinks: [
+                          { id: 'condprob', label: tt('behavior_lens.hub.condprob_title', 'Conditional Probability') },
+                          { id: 'scatterplot', label: tt('behavior_lens.hub.scatterplot_title', 'Scatterplot Analysis') },
+                          ...(aiConsent ? [{ id: 'overview', label: tt('behavior_lens.overview.title', 'Behavior Overview') }] : [])
+                      ],
+                      desc: tt('behavior_lens.workflow.fba_patterns_desc_v2', 'Review ABC data, timing, and conditional probability to discover triggers and maintaining consequences. Works without AI, with optional AI pattern analysis when enabled.'),
+                      tip: aiConsent
+                          ? tt('behavior_lens.workflow.fba_patterns_tip_ai', 'Compare offline charts (Overview, Conditional Probability, Scatterplot) alongside optional AI Analysis after 3+ entries.')
+                          : tt('behavior_lens.workflow.fba_patterns_tip_offline', 'AI is off: use Behavior Overview, Conditional Probability, and Scatterplot to spot antecedent and consequence patterns locally.'),
+                      autoCheck: () => aiAnalysis
+                          ? tt('behavior_lens.workflow.patterns_ai_done', '✅ AI Pattern Analysis completed (review alongside your team charts)')
+                          : abcEntries.length >= 3
+                              ? tt('behavior_lens.workflow.patterns_ready_offline', '🔄 {n} entries ready to review in Behavior Overview or Conditional Probability', { n: abcEntries.length })
+                              : null,
                       subs: [
-                          { id: 'fba_3a', label: (tt('behavior_lens.raw.run_ai_analysis_on_collected_data', 'Run AI Analysis on collected data')) },
+                          { id: 'fba_3a', label: tt('behavior_lens.workflow.fba_patterns_sub_a_v2', 'Review patterns in Behavior Overview, Conditional Probability, or optional AI Analysis') },
                           { id: 'fba_3b', label: (tt('behavior_lens.raw.review_the_most_common_antecedent_triggers', 'Review the most common antecedent triggers')) },
                           { id: 'fba_3c', label: (tt('behavior_lens.raw.review_the_most_common_consequence_patterns', 'Review the most common consequence patterns')) },
                       ] },
-                    { id: 'fba_4', num: 4, title: (tt('behavior_lens.raw.hypothesize_function', 'Hypothesize Function')), icon: '🧩', tool: 'hypothesis', toolName: 'Hypothesis Diagram',
+                    { id: 'fba_4', num: 6, title: (tt('behavior_lens.raw.hypothesize_function', 'Hypothesize Function')), icon: '🧩', tool: 'hypothesis', toolName: 'Hypothesis Diagram',
                       desc: 'Determine WHY the behavior occurs — Escape, Attention, Sensory, or Tangible.',
                       tip: 'A behavior can serve multiple functions. Consider whether function changes across settings.',
                       autoCheck: () => aiHypothesisCheck(aiAnalysis),
@@ -12275,7 +12557,8 @@ Rules:
                           { id: 'fba_4b', label: (tt('behavior_lens.raw.confirm_hypothesis_with_the_team_or_a_colleague', 'Confirm hypothesis with the team or a colleague')) },
                           { id: 'fba_4c', label: (tt('behavior_lens.raw.document_the_hypothesis_in_session_notes', 'Document the hypothesis in session notes')) },
                       ] },
-                    { id: 'fba_5', num: 5, title: (tt('behavior_lens.raw.design_intervention', 'Design Intervention')), icon: '📋', tool: 'intervention', toolName: 'Intervention Plan',
+                    { id: 'fba_5', num: 7, title: (tt('behavior_lens.raw.design_intervention', 'Design Intervention')), icon: '📋', tool: 'bipdoc', toolName: tt('behavior_lens.bipdoc.title', 'Unified Behavior Plan (BIP)'),
+                      secondaryLinks: [{ id: 'intervention', label: tt('behavior_lens.hub.support_strategies_title', 'Support strategies') }, { id: 'replacebehavior', label: tt('behavior_lens.hub.replacebehavior_title', 'Replacement Behavior Planner') }],
                       desc: 'Build a BIP addressing the function with replacement behaviors and reinforcement.',
                       tip: 'Replacement behaviors must serve the SAME function and be EASIER to perform.',
                       autoCheck: () => null,
@@ -12284,8 +12567,13 @@ Rules:
                           { id: 'fba_5b', label: (tt('behavior_lens.raw.plan_a_reinforcement_schedule_for_replacement_behaviors', 'Plan a reinforcement schedule for replacement behaviors')) },
                           { id: 'fba_5c', label: (tt('behavior_lens.raw.set_intervention_duration_eg_46_weeks', 'Set intervention duration (e.g., 4–6 weeks)')) },
                       ] },
-                    { id: 'fba_6', num: 6, title: (tt('behavior_lens.raw.monitor_adjust', 'Monitor & Adjust')), icon: '📈', tool: 'progress', toolName: 'Progress Narrative',
-                      desc: 'Compare ongoing data to baseline. Make data-driven decisions to adjust.',
+                    { id: 'fba_6', num: 8, title: (tt('behavior_lens.raw.monitor_adjust', 'Monitor & Adjust')), icon: '📈', tool: 'abagraph', toolName: tt('behavior_lens.hub.abagraph_title', 'ABA Graph Engine'),
+                      secondaryLinks: [
+                          { id: 'dbr', label: tt('behavior_lens.dbr.title', 'Direct Behavior Rating (0–10)') },
+                          { id: 'overview', label: tt('behavior_lens.overview.title', 'Behavior Overview') },
+                          { id: 'progressreport', label: tt('behavior_lens.hub.progressreport_title', 'Progress Reports') }
+                      ],
+                      desc: tt('behavior_lens.workflow.fba_monitor_desc_v2', 'Graph ongoing data against baseline, check fidelity, and share progress with the team and family.'),
                       tip: 'Allow 2–3 weeks before major changes, unless safety is a concern.',
                       autoCheck: () => null,
                       subs: [
@@ -12603,10 +12891,20 @@ Based on this progress, recommend the ONE most important next action. Be specifi
                                     );
                                 })
                             ),
-                            // Open tool button
-                            h('button', { type: 'button', onClick: () => setActivePanel(step.tool),
-                                className: `w-full py-2.5 bg-gradient-to-r ${track.gradient} text-white rounded-xl text-xs font-bold hover:opacity-90 transition-all shadow-sm active:scale-[0.98]`
-                            }, `→ Open ${step.toolName}`),
+                            // Open tool button + optional secondary tools
+                            h('div', { className: 'space-y-2' },
+                                h('button', { type: 'button', onClick: () => setActivePanel(step.tool),
+                                    className: `w-full py-2.5 bg-gradient-to-r ${track.gradient} text-white rounded-xl text-xs font-bold hover:opacity-90 transition-all shadow-sm active:scale-[0.98]`
+                                }, `→ Open ${step.toolName}`),
+                                Array.isArray(step.secondaryLinks) && step.secondaryLinks.length > 0 && h('div', { className: 'flex flex-wrap gap-2' },
+                                    step.secondaryLinks.map(link => h('button', {
+                                        key: link.id,
+                                        type: 'button',
+                                        onClick: () => setActivePanel(link.id),
+                                        className: 'px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors'
+                                    }, link.label))
+                                )
+                            ),
                             // ── Scenario Practice Card ──
                             (() => {
                                 const sc = SCENARIOS[step.id];
@@ -12675,7 +12973,7 @@ Provide a brief (3-4 sentence) personalized reflection. If correct, affirm their
                                             h('span', { className: 'font-bold' }, isCorrect ? '🎯 Correct! ' : '💡 Explanation: '),
                                             sc.explain
                                         ),
-                                        answered && callGemini && h('div', { className: 'space-y-2' },
+                                        answered && aiConsent && callGemini && h('div', { className: 'space-y-2' },
                                             !scenarioReflection[step.id] && h('button', { type: 'button', onClick: handleScenarioReflect,
                                                 disabled: scenarioReflLoading,
                                                 className: 'w-full py-2 bg-gradient-to-r from-violet-500 to-purple-600 text-white rounded-lg text-xs font-bold hover:opacity-90 disabled:opacity-50 transition-all'
@@ -12699,8 +12997,8 @@ Provide a brief (3-4 sentence) personalized reflection. If correct, affirm their
                     );
                 })
             ),
-            // "What's Next?" AI button
-            callGemini && h('div', { className: 'space-y-3' },
+            // "What's Next?" AI button (only shown when AI is enabled)
+            aiConsent && callGemini && h('div', { className: 'space-y-3' },
                 h('button', { type: 'button', onClick: handleWhatsNext,
                     disabled: aiRecLoading,
                     className: 'w-full py-3 bg-gradient-to-r from-purple-500 to-fuchsia-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-50 transition-all active:scale-[0.98]'
@@ -15133,6 +15431,7 @@ Example: ["strategy 1", "strategy 2", "strategy 3", "strategy 4"]`;
     const ReplacementBehaviorPlanner = ({ abcEntries, t, addToast, callGemini }) => {
         // Kept with the student's workspace (plans and their progress were lost on close).
         const [plans, setPlans] = useDurableToolState('replacementPlans', []);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [aiSuggestLoading, setAiSuggestLoading] = useState(false);
         const [form, setForm] = useState({
             targetBehavior: '',
@@ -15151,7 +15450,7 @@ Example: ["strategy 1", "strategy 2", "strategy 3", "strategy 4"]`;
 
         const handleAdd = () => {
             if (!form.targetBehavior.trim() || !form.replacement.trim()) return;
-            setPlans(prev => [...prev, {
+            const created = {
                 id: Date.now(),
                 ...form,
                 targetBehavior: form.targetBehavior.trim(),
@@ -15160,7 +15459,21 @@ Example: ["strategy 1", "strategy 2", "strategy 3", "strategy 4"]`;
                 reinforcement: form.reinforcement.trim(),
                 progress: 'not_started',
                 createdAt: new Date().toISOString(),
-            }]);
+            };
+            setPlans(prev => [...prev, created]);
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (runtime && typeof runtime.mergeBipDocumentPatch === 'function') {
+                const patch = {
+                    replacementBehavior: {
+                        skill: created.replacement,
+                        teachingPlan: created.teachingStrategy || bipDocument?.replacementBehavior?.teachingPlan || ''
+                    }
+                };
+                if (created.reinforcement) {
+                    patch.reinforcementPlan = { ...(bipDocument?.reinforcementPlan || {}), reinforcers: created.reinforcement };
+                }
+                setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, patch, 'replacebehavior'));
+            }
             setForm({ targetBehavior: '', function: 'escape', replacement: '', teachingStrategy: '', reinforcement: '' });
             if (addToast) addToast(tt('behavior_lens.toast.replacement_plan_added', 'Replacement plan added'), 'success');
         };
@@ -15706,6 +16019,7 @@ Example: ["give me a high five", "hand me that pencil", "say your name", "touch 
         const [analyzing, setAnalyzing] = useState(false);
         // Kept with the student's workspace (modifications and their status were lost on close).
         const [mods, setMods] = useDurableToolState('antecedentMods', []);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [newMod, setNewMod] = useState({ setting: '', change: '', rationale: '' });
 
         // Local antecedent analysis
@@ -15774,15 +16088,23 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
 
         const handleAddMod = () => {
             if (!newMod.change.trim()) return;
+            const settingVal = newMod.setting.trim() || 'General';
+            const changeVal = newMod.change.trim();
             setMods(prev => [...prev, {
                 id: Date.now(),
                 ...newMod,
-                setting: newMod.setting.trim() || 'General',
-                change: newMod.change.trim(),
+                setting: settingVal,
+                change: changeVal,
                 rationale: newMod.rationale.trim(),
                 status: 'planned',
                 createdAt: new Date().toISOString(),
             }]);
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (runtime && typeof runtime.mergeBipDocumentPatch === 'function') {
+                const label = settingVal && settingVal !== 'General' ? `[${settingVal}] ${changeVal}` : changeVal;
+                const existing = Array.isArray(bipDocument?.antecedentStrategies) ? bipDocument.antecedentStrategies : [];
+                setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, { antecedentStrategies: Array.from(new Set([label, ...existing])) }, 'antecedentmod'));
+            }
             setNewMod({ setting: '', change: '', rationale: '' });
             if (addToast) addToast(tt('behavior_lens.toast.modification_tracked', 'Modification tracked'), 'success');
         };
@@ -16103,443 +16425,7 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
     window.AlloModules = window.AlloModules || {};
     window.AlloModules.BehaviorLensCaseStudy = Object.freeze({ parseCaseStudyScore, caseStudyTotals });
 
-    const CaseStudyEngine = ({ callGemini, t, addToast }) => {
-        const [difficulty, setDifficulty] = useState(null);
-        const [selectedTemplate, setSelectedTemplate] = useState(null);
-        const [customPrompt, setCustomPrompt] = useState('');
-        const [narrative, setNarrative] = useState('');
-        const [abcData, setAbcData] = useState('');
-        const [sessionData, setSessionData] = useState('');
-        const [currentPhase, setCurrentPhase] = useState(0);
-        const [userResponses, setUserResponses] = useState({});
-        const [evaluations, setEvaluations] = useState({});
-        const [loading, setLoading] = useState(false);
-        const [caseActive, setCaseActive] = useState(false);
-        const [showResults, setShowResults] = useState(false);
-        const [overallScore, setOverallScore] = useState(null);
-
-        // Generate case narrative from template
-        const generateCase = async () => {
-            if (!callGemini) { if (addToast) addToast(tt('behavior_lens.toast.ai_not_available', 'AI not available'), 'error'); return; }
-            setLoading(true);
-            try {
-                const template = selectedTemplate;
-                const isCustom = template.id === 'custom';
-                const diffLabel = difficulty?.id || 'guided';
-
-                const prompt = `You are an ABA (Applied Behavior Analysis) professor creating a realistic case study for graduate students. Generate a comprehensive case study narrative.
-
-${isCustom ? `User's custom scenario: ${customPrompt}` : `Scenario type: ${template.scenario}
-Grade level: ${template.grade}
-Setting: ${template.setting}`}
-
-Difficulty level: ${diffLabel}
-${diffLabel === 'guided' ? 'Include clear indicators and straightforward patterns. The function should be relatively apparent from the data.' : ''}
-${diffLabel === 'independent' ? 'Include some ambiguity but enough data to support a clear hypothesis. Mix in some red herrings.' : ''}
-${diffLabel === 'expert' ? 'Include genuinely ambiguous patterns where multiple functions could be supported. Include confounding variables, setting events, and cultural considerations.' : ''}
-
-IMPORTANT: Use a fictional student name (never real names). Use person-first, strengths-based language throughout.
-
-Generate the following sections clearly separated:
-
-=== CASE NARRATIVE ===
-A 3-4 paragraph narrative describing:
-- Student background (age, grade, strengths, interests, cultural context)
-- Presenting concerns (described behaviorally, not with labels)
-- Environmental context (classroom setup, teacher style, peer dynamics)
-- Any relevant history or setting events
-
-=== ABC DATA ===
-Provide exactly 8 structured ABC entries in this format:
-Date | Setting | Antecedent | Behavior | Consequence | Duration/Intensity
-(Make them realistic and include patterns pointing to the target function, with some noise)
-
-=== SESSION DATA ===
-Provide 10 hypothetical baseline sessions with frequency counts:
-Session 1: [count]
-Session 2: [count]
-...
-(Include realistic variability — NOT a perfect trend)
-
-Respond ONLY with the three sections above. No preamble.`;
-
-                const result = await callGemini(prompt, false);
-                if (result == null) { setLoading(false); return; }
-                if (!result) throw new Error('Empty response');
-
-                // Parse sections
-                const narrativeMatch = result.match(/===\s*CASE NARRATIVE\s*===\s*([\s\S]*?)(?====\s*ABC DATA)/i);
-                const abcMatch = result.match(/===\s*ABC DATA\s*===\s*([\s\S]*?)(?====\s*SESSION DATA)/i);
-                const sessionMatch = result.match(/===\s*SESSION DATA\s*===\s*([\s\S]*?)$/i);
-
-                setNarrative(narrativeMatch ? narrativeMatch[1].trim() : result);
-                setAbcData(abcMatch ? abcMatch[1].trim() : 'ABC data not generated. Ask AI to elaborate.');
-                setSessionData(sessionMatch ? sessionMatch[1].trim() : 'Session data not generated.');
-                setCaseActive(true);
-                setCurrentPhase(0);
-                setUserResponses({});
-                setEvaluations({});
-                setShowResults(false);
-                setOverallScore(null);
-                if (addToast) addToast(tt('behavior_lens.toast.case_study_generated_begin_phase_1', 'Case study generated! Begin Phase 1.'), 'success');
-            } catch (err) {
-                warnLog('CaseStudyEngine error:', err);
-                if (addToast) addToast(tt('behavior_lens.toast.failed_to_generate_case_study_try_again', 'Failed to generate case study. Try again.'), 'error');
-            }
-            setLoading(false);
-        };
-
-        // Evaluate user response for current phase
-        const evaluatePhase = async (phaseIdx) => {
-            const phase = CASE_STUDY_PHASES[phaseIdx];
-            const userResp = userResponses[phase.id] || '';
-            if (!userResp.trim()) { if (addToast) addToast(tt('behavior_lens.toast.please_write_your_response_before_submitting', 'Please write your response before submitting.'), 'warning'); return; }
-            if (!callGemini) return;
-            setLoading(true);
-            try {
-                const diffLabel = difficulty?.id || 'guided';
-                const prompt = `You are an ABA professor evaluating a graduate student's response to a case study exercise.
-
-=== CASE NARRATIVE ===
-${narrative}
-
-=== ABC DATA ===
-${abcData}
-
-=== SESSION DATA ===
-${sessionData}
-
-=== PHASE: ${phase.label} ===
-Instructions given to the student:
-${phase.instruction}
-
-=== STUDENT'S RESPONSE ===
-${userResp}
-
-Difficulty level: ${diffLabel}
-
-Evaluate the student's response on these criteria (score each 1-5):
-1. **Accuracy** — Are the behavioral concepts correctly applied?
-2. **Completeness** — Did the student address all parts of the instructions?
-3. **Evidence-Based** — Does the response reference specific data from the case?
-4. **Professional Language** — Is person-first, strengths-based language used?
-5. **Clinical Reasoning** — Does the response show sound analytical thinking?
-
-${diffLabel === 'guided' ? 'Provide detailed corrective feedback and hints for improvement. Be encouraging and specific about what they did well.' : ''}
-${diffLabel === 'independent' ? 'Provide balanced feedback — note strengths and areas for improvement. Be specific but don\'t give away the "right" answer.' : ''}
-${diffLabel === 'expert' ? 'Provide a peer-review style evaluation. Acknowledge valid alternative interpretations. Challenge the student to consider additional perspectives.' : ''}
-
-Format your response as:
-SCORES: [accuracy]/5, [completeness]/5, [evidence]/5, [language]/5, [reasoning]/5
-OVERALL: [total]/25
-
-FEEDBACK:
-[Your detailed feedback here]
-
-${diffLabel === 'guided' ? '\nHINT FOR NEXT PHASE:\n[A helpful hint for what to focus on next]' : ''}`;
-
-                const result = await callGemini(prompt, false);
-                if (result == null) { setLoading(false); return; }
-                const score = parseCaseStudyScore(result);
-
-                setEvaluations(prev => ({ ...prev, [phase.id]: { text: result, score } }));
-                if (addToast) addToast(tt('behavior_lens.toast.phase_n_evaluated_n_v2', 'Phase {v1} evaluated! {v2}', { v1: phaseIdx + 1, v2: score ? score + '/25' : '' }), 'success');
-            } catch (err) {
-                warnLog('CaseStudy evaluation error:', err);
-                if (addToast) addToast(tt('behavior_lens.toast.evaluation_failed_try_again', 'Evaluation failed. Try again.'), 'error');
-            }
-            setLoading(false);
-        };
-
-        // Final reflection/debrief
-        const generateDebrief = async () => {
-            if (!callGemini) return;
-            setLoading(true);
-            try {
-                const allResponses = CASE_STUDY_PHASES.map(p => `### ${p.label}\n${userResponses[p.id] || '(not completed)'}\n\n### Evaluation\n${evaluations[p.id]?.text || '(not evaluated)'}`).join('\n\n---\n\n');
-                const totals = caseStudyTotals(CASE_STUDY_PHASES, evaluations);
-
-                const prompt = `You are an ABA professor providing an end-of-case reflection and debrief for a graduate student who just completed a 4-phase case study exercise.
-
-${allResponses}
-
-Total Score: ${totals.scored ? `${totals.total}/${totals.max} over ${totals.scored} scored phase(s)` : 'no phase was scored'}${totals.unscored.length ? ` (not scored: ${totals.unscored.join(', ')})` : ''}
-
-Provide a comprehensive but encouraging debrief that includes:
-1. **Strengths Demonstrated** — What did the student do particularly well across all phases?
-2. **Growth Areas** — Where should the student focus their studies? Be specific and constructive.
-3. **Clinical Takeaway** — One key clinical insight from this case that the student should remember.
-4. **Recommended Resources** — 2-3 specific topics or ABA concepts to review further.
-5. **Competency Assessment** — ${!totals.complete ? 'Not every phase was scored, so do not judge overall competency; comment on the scored phases only.' : totals.band === 'competent' ? 'The student has demonstrated competency.' : totals.band === 'developing' ? 'The student shows developing competency with some areas needing attention.' : 'The student would benefit from additional practice before working with real cases.'}
-
-Keep it encouraging and professional. Under 300 words.`;
-
-                const result = await callGemini(prompt, false);
-                if (result == null) { setLoading(false); return; }
-                setOverallScore({ total: totals.total, totals, debrief: result });
-                setShowResults(true);
-                if (addToast) addToast(tt('behavior_lens.toast.case_study_complete_review_your_debrief', 'Case study complete! Review your debrief.'), 'success');
-            } catch (err) {
-                warnLog('Debrief error:', err);
-            }
-            setLoading(false);
-        };
-
-        const resetCase = () => {
-            setCaseActive(false);
-            setNarrative('');
-            setAbcData('');
-            setSessionData('');
-            setCurrentPhase(0);
-            setUserResponses({});
-            setEvaluations({});
-            setShowResults(false);
-            setOverallScore(null);
-            setSelectedTemplate(null);
-            setDifficulty(null);
-        };
-
-        // ── Results view ──
-        if (showResults && overallScore) {
-            const totals = overallScore.totals || caseStudyTotals(CASE_STUDY_PHASES, evaluations);
-            const pct = totals.pct == null ? 0 : totals.pct;
-            const passed = totals.complete && totals.band === 'competent';
-            return h('div', { className: 'max-w-3xl mx-auto space-y-4' },
-                h('div', { className: `text-center py-8 rounded-2xl border-2 ${passed ? 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-300' : 'bg-gradient-to-br from-amber-50 to-orange-50 border-amber-300'}` },
-                    h('div', { className: 'text-6xl mb-3' }, passed ? '🏆' : '📚'),
-                    h('h2', { className: `text-2xl font-black ${passed ? 'text-green-800' : 'text-amber-800'}` }, passed ? 'Case Study Mastery!' : totals.complete && totals.band === 'developing' ? 'Developing: Keep Practicing' : 'Keep Practicing!'),
-                    h('p', { className: 'text-lg font-bold mt-2', 'data-case-total': 'true' }, totals.max > 0 ? `${totals.total}/${totals.max} (${pct}%)` : tt('behavior_lens.case.no_scores', 'No phase was scored')),
-                    totals.unscored.length > 0 && h('p', { role: 'status', 'data-case-unscored': 'true', className: 'text-xs text-amber-800 mt-1' }, tt('behavior_lens.case.unscored', 'Not scored: {list}. The feedback could not be read as a score; re-evaluate those phases for a complete result.', { list: totals.unscored.join(', ') })),
-                    h('div', { className: 'flex justify-center gap-3 mt-3' },
-                        CASE_STUDY_PHASES.map((p, i) => {
-                            const s = evaluations[p.id]?.score;
-                            const has = Number.isFinite(s);
-                            return h('div', { key: p.id, className: 'text-center' },
-                                h('div', { className: `w-12 h-12 rounded-full flex items-center justify-center text-sm font-black mx-auto ${!has ? 'bg-slate-100 text-slate-600' : s >= 20 ? 'bg-green-100 text-green-700' : s >= 15 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}` }, has ? s : 'n/a'),
-                                h('p', { className: 'text-xs text-slate-600 mt-1' }, `Phase ${i + 1}`)
-                            );
-                        })
-                    )
-                ),
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
-                    h('h3', { className: 'text-sm font-black text-slate-800 mb-3' }, '📝 Instructor Debrief'),
-                    h('div', { className: 'text-xs text-slate-700 whitespace-pre-wrap leading-relaxed' }, overallScore.debrief)
-                ),
-                // Phase-by-phase review
-                h('details', { className: 'bg-slate-50 rounded-xl border border-slate-400 p-4' },
-                    h('summary', { className: 'text-sm font-bold text-slate-700 cursor-pointer' }, '📋 Review All Phases'),
-                    h('div', { className: 'space-y-3 mt-3' },
-                        CASE_STUDY_PHASES.map((p, i) =>
-                            h('div', { key: p.id, className: 'bg-white rounded-lg p-3 border border-slate-400' },
-                                h('h4', { className: 'text-xs font-bold text-indigo-700 mb-1' }, `${p.icon} ${p.label}`),
-                                h('div', { className: 'text-xs text-slate-600 mb-2' },
-                                    h('strong', null, (tt('behavior_lens.raw.your_response', 'Your Response: '))),
-                                    userResponses[p.id] || '(not completed)'
-                                ),
-                                evaluations[p.id] && h('div', { className: 'text-xs text-purple-700 bg-purple-50 rounded-lg p-2 whitespace-pre-wrap' }, evaluations[p.id].text)
-                            )
-                        )
-                    )
-                ),
-                h('div', { className: 'flex gap-2' },
-                    h('button', { type: 'button', onClick: resetCase, className: 'flex-1 py-3 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700' }, '🔄 New Case Study'),
-                    h('button', { type: 'button', "aria-label": "Back", onClick: () => setShowResults(false), className: 'px-4 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-200' }, '← Back')
-                )
-            );
-        }
-
-        // ── Active case view ──
-        if (caseActive) {
-            const phase = CASE_STUDY_PHASES[currentPhase];
-            const hasEval = !!evaluations[phase.id];
-            const allEvaluated = CASE_STUDY_PHASES.every(p => evaluations[p.id]);
-
-            return h('div', { className: 'max-w-3xl mx-auto space-y-4' },
-                // Header
-                h('div', { className: 'flex items-center justify-between' },
-                    h('button', { type: 'button', onClick: resetCase, className: 'text-xs text-indigo-600 font-bold hover:underline' }, '← Exit Case Study'),
-                    h('div', { className: 'flex gap-1' },
-                        CASE_STUDY_PHASES.map((p, i) =>
-                            h('button', { type: 'button', 'aria-label': `Phase ${i + 1}: ${p.label}`, 'aria-current': i === currentPhase ? 'step' : undefined,
-                                key: p.id,
-                                onClick: () => setCurrentPhase(i),
-                                className: `w-8 h-8 rounded-full text-xs font-black flex items-center justify-center transition-all ${
-                                    i === currentPhase ? 'bg-indigo-600 text-white shadow-md scale-110'
-                                    : evaluations[p.id] ? 'bg-green-100 text-green-700 border-2 border-green-300'
-                                    : 'bg-slate-100 text-slate-600 border border-slate-400'
-                                }`
-                            }, i + 1)
-                        )
-                    ),
-                    h('span', { className: `text-xs font-bold px-2 py-1 rounded-full ${
-                        difficulty?.id === 'guided' ? 'bg-green-100 text-green-700'
-                        : difficulty?.id === 'independent' ? 'bg-amber-100 text-amber-700'
-                        : 'bg-red-100 text-red-700'
-                    }` }, difficulty?.label || '')
-                ),
-
-                // Phase title
-                h('div', { className: 'text-center py-2' },
-                    h('span', { className: 'text-3xl' }, phase.icon),
-                    h('h2', { className: 'text-lg font-black text-slate-800 mt-1' }, phase.label)
-                ),
-
-                // Case narrative (always visible, collapsible after first phase)
-                h('details', { open: currentPhase === 0, className: 'bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-4' },
-                    h('summary', { className: 'text-sm font-bold text-indigo-800 cursor-pointer' }, '📖 Case Narrative' + (currentPhase > 0 ? ' (click to review)' : '')),
-                    h('div', { className: 'text-xs text-slate-700 whitespace-pre-wrap leading-relaxed mt-2' }, narrative)
-                ),
-
-                // ABC data (visible in phases 1-2)
-                (currentPhase <= 1) && h('details', { open: currentPhase === 1, className: 'bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-200 p-4' },
-                    h('summary', { className: 'text-sm font-bold text-emerald-800 cursor-pointer' }, '📋 ABC Data Records'),
-                    h('div', { className: 'text-xs text-slate-700 whitespace-pre-wrap leading-relaxed mt-2 font-mono' }, abcData)
-                ),
-
-                // Session data (visible in phase 2-3)
-                (currentPhase >= 2) && h('details', { open: currentPhase === 2, className: 'bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-amber-200 p-4' },
-                    h('summary', { className: 'text-sm font-bold text-amber-800 cursor-pointer' }, '📊 Session Data (Baseline)'),
-                    h('div', { className: 'text-xs text-slate-700 whitespace-pre-wrap leading-relaxed mt-2 font-mono' }, sessionData)
-                ),
-
-                // Instructions
-                h('div', { className: 'bg-white rounded-xl border-2 border-indigo-200 p-4' },
-                    h('h3', { className: 'text-xs font-black text-indigo-700 mb-2' }, '📝 Your Task'),
-                    h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, phase.instruction)
-                ),
-
-                // User response area
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
-                    h('label', { htmlFor: 'behavior-lens-case-response-' + phase.id, className: 'text-xs font-bold text-slate-600 uppercase mb-2 block' }, tt('behavior_lens.ui.your_response', 'Your Response')),
-                    h('textarea', {
-                        id: 'behavior-lens-case-response-' + phase.id,
-                        value: userResponses[phase.id] || '',
-                        onChange: (e) => setUserResponses(prev => ({ ...prev, [phase.id]: e.target.value })),
-                        placeholder: tt('behavior_lens.ph.type_your_response_here_be_thorough_and_use_profes', 'Type your response here. Be thorough and use professional language...'),
-                        rows: 8,
-                        className: 'w-full text-xs border border-slate-400 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-y leading-relaxed'
-                    }),
-                    h('div', { className: 'flex justify-between items-center mt-2' },
-                        h('span', { className: 'text-xs text-slate-600' }, `${(userResponses[phase.id] || '').length} characters`),
-                        h('button', { type: 'button', "aria-label": "Evaluate Phase",
-                            onClick: () => evaluatePhase(currentPhase),
-                            disabled: loading || !(userResponses[phase.id] || '').trim(), 'aria-busy': loading,
-                            className: 'px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg text-xs font-bold hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 transition-all shadow-sm'
-                        }, loading ? '⏳ Evaluating...' : hasEval ? '🔄 Re-evaluate' : '📤 Submit for Evaluation')
-                    )
-                ),
-
-                // Evaluation result
-                hasEval && h('div', { className: 'bg-gradient-to-br from-purple-50 to-fuchsia-50 rounded-xl border border-purple-200 p-4' },
-                    h('div', { className: 'flex items-center justify-between mb-2' },
-                        h('h3', { className: 'text-sm font-bold text-purple-800' }, '🎓 Instructor Feedback'),
-                        evaluations[phase.id].score && h('span', { className: `text-sm font-black px-3 py-1 rounded-full ${
-                            evaluations[phase.id].score >= 20 ? 'bg-green-100 text-green-700'
-                            : evaluations[phase.id].score >= 15 ? 'bg-amber-100 text-amber-700'
-                            : 'bg-red-100 text-red-700'
-                        }` }, `${evaluations[phase.id].score}/25`)
-                    ),
-                    h('div', { className: 'text-xs text-purple-700 whitespace-pre-wrap leading-relaxed' }, evaluations[phase.id].text)
-                ),
-
-                // Navigation
-                h('div', { className: 'flex gap-2' },
-                    currentPhase > 0 && h('button', { type: 'button', "aria-label": "Previous Phase",
-                        onClick: () => setCurrentPhase(currentPhase - 1),
-                        className: 'px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-200'
-                    }, '← Previous Phase'),
-                    currentPhase < CASE_STUDY_PHASES.length - 1 && h('button', { type: 'button',
-                        onClick: () => setCurrentPhase(currentPhase + 1),
-                        className: 'flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700'
-                    }, `Next Phase: ${CASE_STUDY_PHASES[currentPhase + 1]?.label} →`),
-                    currentPhase === CASE_STUDY_PHASES.length - 1 && allEvaluated && h('button', { type: 'button', "aria-label": "Generate Debrief",
-                        onClick: generateDebrief,
-                        disabled: loading, 'aria-busy': loading,
-                        className: 'flex-1 py-2.5 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-xl text-xs font-bold hover:from-green-800 hover:to-emerald-700 shadow-lg'
-                    }, loading ? '⏳ Generating Debrief...' : '🏁 Complete Case Study & Get Debrief')
-                )
-            );
-        }
-
-        // ── Setup view (difficulty + template selection) ──
-        return h('div', { className: 'max-w-3xl mx-auto space-y-5' },
-            // Header
-            h('div', { className: 'text-center py-4' },
-                h('div', { className: 'text-5xl mb-3' }, '🎓'),
-                h('h2', { className: 'text-xl font-black text-slate-800' }, tt('behavior_lens.ui.aba_case_study_training', 'ABA Case Study Training')),
-                h('p', { className: 'text-sm text-slate-600 mt-1' }, tt('behavior_lens.ui.practice_clinical_reasoning_with_aigenerated_case', 'Practice clinical reasoning with AI-generated case studies. Get expert-level feedback on your responses.'))
-            ),
-
-            // How it works
-            h('div', { className: 'bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-4' },
-                h('h3', { className: 'text-xs font-bold text-indigo-800 mb-2' }, '📋 How It Works'),
-                h('div', { className: 'grid grid-cols-4 gap-2' },
-                    CASE_STUDY_PHASES.map((p, i) =>
-                        h('div', { key: p.id, className: 'text-center' },
-                            h('div', { className: 'text-2xl mb-1' }, p.icon),
-                            h('p', { className: 'text-xs font-bold text-indigo-700 leading-tight' }, p.label)
-                        )
-                    )
-                ),
-                h('p', { className: 'text-xs text-indigo-600 mt-2 text-center' }, tt('behavior_lens.ui.at_each_phase_you', 'At each phase you\'ll write your analysis, then receive AI evaluation with scoring and feedback.'))
-            ),
-
-            // Step 1: Difficulty
-            h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
-                h('h3', { className: 'text-sm font-bold text-slate-700 mb-3' }, '🎚️ Step 1: Select Difficulty'),
-                h('div', { className: 'grid grid-cols-3 gap-3' },
-                    CASE_STUDY_DIFFICULTY.map(d =>
-                        h('button', { type: 'button', key: d.id,
-                            onClick: () => setDifficulty(d),
-                            className: `text-start p-3 rounded-xl border-2 transition-all ${
-                                difficulty?.id === d.id ? 'border-indigo-400 bg-indigo-50 shadow-md' : 'border-slate-200 hover:border-indigo-600 bg-white'
-                            }`
-                        },
-                            h('p', { className: 'text-sm font-bold' }, d.label),
-                            h('p', { className: 'text-xs text-slate-600 mt-1 leading-relaxed' }, d.desc)
-                        )
-                    )
-                )
-            ),
-
-            // Step 2: Scenario
-            difficulty && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
-                h('h3', { className: 'text-sm font-bold text-slate-700 mb-3' }, '📄 Step 2: Choose Case Scenario'),
-                h('div', { className: 'grid grid-cols-2 gap-3' },
-                    CASE_TEMPLATES.map(tmpl =>
-                        h('button', { type: 'button', key: tmpl.id,
-                            onClick: () => setSelectedTemplate(tmpl),
-                            className: `text-start p-3 rounded-xl border-2 transition-all ${
-                                selectedTemplate?.id === tmpl.id ? 'border-indigo-400 bg-indigo-50 shadow-md' : 'border-slate-200 hover:border-indigo-600 bg-white'
-                            }`
-                        },
-                            h('div', { className: 'flex items-center gap-2 mb-1' },
-                                h('span', { className: 'text-xl' }, tmpl.icon),
-                                h('span', { className: 'text-xs font-bold text-slate-800' }, tmpl.label)
-                            ),
-                            h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, tmpl.scenario),
-                            tmpl.grade && h('p', { className: 'text-xs text-slate-600 mt-1' }, `${tmpl.grade} • ${tmpl.setting}`)
-                        )
-                    )
-                ),
-                selectedTemplate?.id === 'custom' && h('textarea', {
-                    value: customPrompt,
-                    onChange: (e) => setCustomPrompt(e.target.value),
-                    placeholder: tt('behavior_lens.ph.describe_the_scenario_you_want_to_practice_with', 'Describe the scenario you want to practice with...'),
-                    'aria-label': tt('behavior_lens.ui.custom_case_scenario', 'Custom case scenario'),
-                    rows: 3,
-                    className: 'w-full text-xs border border-slate-400 rounded-lg px-3 py-2 mt-3 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-300'
-                })
-            ),
-
-            // Generate button
-            difficulty && selectedTemplate && (selectedTemplate.id !== 'custom' || customPrompt.trim()) && h('button', { type: 'button', "aria-label": "Generate Case",
-                onClick: generateCase,
-                disabled: loading, 'aria-busy': loading,
-                className: 'w-full py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white rounded-xl font-black text-sm hover:from-indigo-700 hover:via-purple-700 hover:to-fuchsia-700 shadow-lg transition-all disabled:opacity-50'
-            }, loading ? '⏳ Generating Case Study...' : '🚀 Generate Case Study & Begin Training')
-        );
-    };
+    // CaseStudyEngine lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
 
     // ─── AlloBotChat ────────────────────────────────────────────────────
@@ -16744,200 +16630,7 @@ Respond helpfully and concisely as AlloBot:`;
 
     // ─── PDLearningPath ─────────────────────────────────────────────────
     // Guided onboarding with progress tracking for new users
-    const PD_MODULES = [
-        { id: 'intro', title: 'What is BehaviorLens?', tKey: 'behavior_lens.raw.what_is_behaviorlens', icon: '👋', desc: 'Overview of FBA-BIP process and how this tool helps', duration: '3 min' },
-        { id: 'abc101', title: 'ABC Data Collection 101', tKey: 'behavior_lens.raw.abc_data_collection_101', icon: '📋', desc: 'Learn to record antecedents, behaviors, and consequences', duration: '5 min', linkedTool: 'abc' },
-        { id: 'observation', title: 'Observation Methods', tKey: 'behavior_lens.raw.observation_methods', icon: '🔍', desc: 'Frequency, duration, interval, and latency recording', duration: '5 min', linkedTool: 'observation' },
-        { id: 'function', title: 'Identifying Function', tKey: 'behavior_lens.raw.identifying_function', icon: '🧠', desc: 'The 4 functions of behavior: Escape, Attention, Tangible, Sensory', duration: '4 min', linkedTool: 'hypothesis' },
-        { id: 'reinforcement', title: 'Reinforcement Schedules', tKey: 'behavior_lens.raw.reinforcement_schedules', icon: '⭐', desc: 'FR, VR, FI, VI, DRO — when and how to use each', duration: '5 min', linkedTool: 'token' },
-        { id: 'replacement', title: 'Replacement Behaviors', tKey: 'behavior_lens.raw.replacement_behaviors', icon: '🔄', desc: 'Choosing functionally equivalent alternatives', duration: '4 min', linkedTool: 'replacebehavior' },
-        { id: 'collaboration', title: 'Team Collaboration', tKey: 'behavior_lens.raw.team_collaboration', icon: '🤝', desc: 'When to consult BCBAs, share data, and build team plans', duration: '4 min', linkedTool: 'teamnotes' },
-        { id: 'ethics', title: 'Ethics & Cultural Humility', tKey: 'behavior_lens.raw.ethics_cultural_humility', icon: '🌍', desc: 'Bias awareness, cultural context, and restorative practices', duration: '5 min', linkedTool: 'cultural' },
-    ];
-
-    const PDLearningPath = ({ t, addToast, onOpenTool }) => {
-        // The practitioner's progress, kept on this device like the skill tracker's (it
-        // reset every time the panel opened, so the certificate could never be earned).
-        const [completedModules, setCompletedModules] = useState(() => { try { const v = JSON.parse(localStorage.getItem('bl_pd_learning_path') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } });
-        useEffect(() => { try { localStorage.setItem('bl_pd_learning_path', JSON.stringify(completedModules)); } catch {} }, [completedModules]);
-        const [activeModule, setActiveModule] = useState(null);
-        const [quizAnswers, setQuizAnswers] = useState({});
-
-        const MODULE_CONTENT = {
-            intro: {
-                sections: [
-                    { title: (tt('behavior_lens.raw.what_is_an_fba', 'What is an FBA?')), content: 'A Functional Behavior Assessment (FBA) is a systematic process for identifying WHY a behavior occurs. It looks at the relationship between the environment and behavior to determine what purpose (function) the behavior serves for the student.' },
-                    { title: (tt('behavior_lens.raw.what_is_a_bip', 'What is a BIP?')), content: 'A Behavior Intervention Plan (BIP) is the action plan built from FBA findings. It includes prevention strategies, replacement behaviors, teaching strategies, and how the team will respond to both appropriate and inappropriate behaviors.' },
-                    { title: (tt('behavior_lens.raw.how_behaviorlens_helps', 'How BehaviorLens Helps')), content: 'BehaviorLens provides 40+ interconnected tools that guide you through the entire FBA-BIP process: collecting data, analyzing patterns, building plans, and monitoring progress — all with AI-powered assistance.' },
-                ],
-                quiz: { q: tt('behavior_lens.quiz_fba_purpose', 'What is the primary purpose of an FBA?'), options: [tt('behavior_lens.quiz_opt_punish', 'To punish students'), tt('behavior_lens.quiz_opt_identify_why', 'To identify WHY a behavior occurs'), 'To diagnose disabilities', 'To rank student performance'], answer: 1 }
-            },
-            abc101: {
-                sections: [
-                    { title: (tt('behavior_lens.raw.the_abc_model', 'The ABC Model')), content: 'Every behavioral incident has three parts: the Antecedent (what happened before), the Behavior (what the student did), and the Consequence (what happened after). Recording all three helps reveal patterns.' },
-                    { title: (tt('behavior_lens.raw.writing_observable_behaviors', 'Writing Observable Behaviors')), content: 'Good: "Student threw pencil across room." Bad: "Student got angry." Behaviors must be observable and measurable — something anyone could see and count.' },
-                    { title: (tt('behavior_lens.raw.tips_for_quality_data', 'Tips for Quality Data')), content: 'Record as soon as possible after the incident. Include the time, setting, and any adults present. Be specific and objective. Avoid interpretations like "defiant" — describe what you actually saw.' },
-                ],
-                quiz: { q: 'Which is an observable behavior description?', options: ['"Was disrespectful"', '"Left seat 3 times during math"', '"Had a bad attitude"', '"Was non-compliant"'], answer: 1 }
-            },
-            function: {
-                sections: [
-                    { title: (tt('behavior_lens.raw.the_4_functions', 'The 4 Functions')), content: 'ALL behavior serves one or more functions: (1) Escape/Avoidance — get away from something aversive, (2) Attention — get noticed by adults or peers, (3) Tangible Access — get a desired item or activity, (4) Sensory/Automatic — the behavior itself feels good.' },
-                    { title: (tt('behavior_lens.raw.why_function_matters', 'Why Function Matters')), content: 'The same behavior (hitting) can serve different functions for different students. Without knowing the function, interventions are likely to fail or make things worse.' },
-                ],
-                quiz: { q: 'A student screams when asked to do math. Work is then removed. What is the likely function?', options: ['Attention', 'Sensory', 'Escape', 'Tangible'], answer: 2 }
-            },
-            observation: {
-                sections: [
-                    { title: (tt('behavior_lens.raw.choosing_an_observation_method', 'Choosing an Observation Method')), content: 'There are four core ways to measure behavior, each suited to different situations. Frequency counting tracks how often a behavior happens — ideal for discrete, countable actions like hand-raising or leaving the seat. Duration recording measures how long a behavior lasts from start to finish — useful for sustained behaviors like tantrums or on-task engagement. The best method depends on what you want to know: \"How often?\" → frequency. \"How long?\" → duration.' },
-                    { title: (tt('behavior_lens.raw.interval_and_latency_recording', 'Interval & Latency Recording')), content: 'Interval recording divides observation time into equal segments (e.g., every 30 seconds) and notes whether a behavior occurred within each interval. This works well in busy classrooms where continuous counting is impractical. Latency recording measures the time between a prompt and the student\'s response — helpful when you need to understand how quickly a student transitions or follows directions. Both methods give a fair snapshot without requiring constant attention.' },
-                    { title: (tt('behavior_lens.raw.collecting_data_with_care', 'Collecting Data with Care')), content: 'Remember: data collection is about understanding a student, not surveilling them. Keep notes objective (\"left seat 3 times\") rather than judgmental (\"was defiant\"). Record as soon as possible after observing. Be consistent with timing and settings so your data tells an honest story. And always ask: \"Am I capturing what matters to help this student succeed?\"' },
-                ],
-                quiz: { q: 'A student\'s tantrum lasts varying lengths of time. Which observation method would be most useful?', options: ['Frequency counting', 'Duration recording', 'Interval recording', 'Latency recording'], answer: 1 }
-            },
-            reinforcement: {
-                sections: [
-                    { title: (tt('behavior_lens.raw.what_is_reinforcement_really', 'What is Reinforcement, Really?')), content: 'At its core, reinforcement is anything that makes a behavior more likely to happen again. It\'s not a reward \"given\" by adults — it\'s defined by its effect on the student. If a student receives praise and then volunteers more, that praise was reinforcement. If the praise has no effect, it wasn\'t reinforcement for that student. This distinction matters: we need to discover what is genuinely motivating for each individual, not assume.' },
-                    { title: (tt('behavior_lens.raw.schedules_of_reinforcement', 'Schedules of Reinforcement')), content: 'Fixed Ratio (FR): Reinforce after a set number of responses (e.g., every 3rd correct answer). Variable Ratio (VR): Reinforce after an unpredictable number of responses — this creates the most sustained engagement. Fixed Interval (FI): Reinforce after a set time period. Variable Interval (VI): Reinforce at unpredictable time intervals. When teaching a NEW skill, reinforce every time (continuous schedule). As the skill builds, gradually thin to a variable schedule so motivation is maintained naturally.' },
-                    { title: (tt('behavior_lens.raw.differential_reinforcement', 'Differential Reinforcement: The Affirming Approach')), content: 'DRA (Differential Reinforcement of Alternative behavior) means reinforcing a specific positive alternative. DRO (Differential Reinforcement of Other behavior) means reinforcing the ABSENCE of a challenging behavior during a time window — celebrating calm moments. DRI (Differential Reinforcement of Incompatible behavior) means reinforcing something physically incompatible with the problem behavior. These strategies focus on building what we WANT to see rather than punishing what we don\'t. That shift in mindset — from \"stop doing that\" to \"let me help you do this instead\" — is the heart of affirming ABA.' },
-                ],
-                quiz: { q: 'Which reinforcement approach focuses on celebrating calm moments when the challenging behavior is NOT occurring?', options: ['DRA (Alternative)', 'DRI (Incompatible)', 'DRO (Other)', 'Fixed Ratio'], answer: 2 }
-            },
-            replacement: {
-                sections: [
-                    { title: (tt('behavior_lens.raw.what_is_a_replacement_behavior', 'What is a Replacement Behavior?')), content: 'A replacement behavior is a new skill that serves the SAME function as the challenging behavior but in a more socially appropriate way. If a student screams to escape work (escape function), a replacement might be teaching them to use a \"break card\" or say \"I need help.\" The key insight: the student\'s need is valid — they need a better way to communicate it. We\'re not eliminating the need; we\'re teaching a more effective path to meeting it.' },
-                    { title: (tt('behavior_lens.raw.choosing_effective_replacements', 'Choosing Effective Replacements')), content: 'An effective replacement behavior must be: (1) Functionally equivalent — it gets the student the same outcome. (2) Equally or MORE efficient — it should be easier and faster than the challenging behavior. (3) Already in the student\'s repertoire or quickly teachable. If the replacement behavior is harder than the challenging behavior, the student will default to what works. Meet the student where they are and build from there.' },
-                    { title: (tt('behavior_lens.raw.teaching_not_just_expecting', 'Teaching, Not Just Expecting')), content: 'We can\'t expect students to use skills they haven\'t been taught. Replacement behaviors need explicit instruction: model the skill, practice it when the student is calm, role-play scenarios, and provide immediate reinforcement when the student uses it. Think of it like teaching any academic skill — you wouldn\'t expect a student to read without instruction. Behavioral skills deserve the same patience and scaffolding.' },
-                ],
-                quiz: { q: 'What is the MOST important quality of an effective replacement behavior?', options: ['It must be quiet', 'It must serve the same function as the challenging behavior', 'It must be adult-directed', 'It must eliminate the original behavior immediately'], answer: 1 }
-            },
-            collaboration: {
-                sections: [
-                    { title: (tt('behavior_lens.raw.building_team_based_support', 'Building Team-Based Support')), content: 'Effective behavior support is never a solo endeavor. Teachers, paraprofessionals, counselors, families, and — when available — Board Certified Behavior Analysts (BCBAs) all bring unique perspectives. Each team member sees different contexts: the classroom teacher sees academic triggers, the lunch aide sees social dynamics, and families see the student in their most comfortable environment. Sharing observations across settings gives the fullest picture.' },
-                    { title: (tt('behavior_lens.raw.when_to_consult_specialists', 'When to Consult Specialists')), content: 'Consider reaching out to a BCBA or behavior specialist when: (1) You\'ve collected data and the function isn\'t clear. (2) Interventions aren\'t showing progress after 2-4 weeks. (3) Safety is a concern. (4) You need help designing a more intensive plan. (5) You want someone to do a reliability check on your data collection. There is no shame in asking for support — it\'s a sign of professionalism and care for the student.' },
-                    { title: (tt('behavior_lens.raw.partnering_with_families', 'Partnering with Families')), content: 'Families are experts on their child. When sharing behavioral data, lead with strengths: \"Here\'s what\'s going well, and here\'s where we\'re focusing next.\" Use plain language, not clinical jargon. Share data visually when possible — graphs and charts help families see patterns. Ask families what works at home. Their strategies may reveal reinforcers or calming techniques that transfer to school. Always approach families as partners, never as the \"problem.\"' },
-                ],
-                quiz: { q: 'When should you consider consulting a BCBA or behavior specialist?', options: ['Only after exhausting all your own ideas over 6+ months', 'When safety is a concern or data isn\'t clarifying the function', 'Never — teachers should handle behavior independently', 'Only when administration orders it'], answer: 1 }
-            },
-            ethics: {
-                sections: [
-                    { title: (tt('behavior_lens.raw.bias_and_behavior', 'Bias and Behavior: Looking Inward First')), content: 'Research consistently shows that students of color, students with disabilities, and students experiencing poverty are referred for behavioral intervention at disproportionate rates. Before recording a behavior, pause and ask: \"Am I observing this because it\'s genuinely impacting learning, or because it doesn\'t match my cultural expectations?\" A student avoiding eye contact may be showing respect in their culture, not defiance. A student who moves constantly may have sensory needs, not a behavior problem. Self-awareness is the first ethical obligation.' },
-                    { title: (tt('behavior_lens.raw.person_first_always', 'Person-First, Always')), content: 'Language shapes perception. Say \"a student who demonstrates difficulty with transitions\" instead of \"a non-compliant student.\" Say \"a student whose behavior communicates an unmet need\" instead of \"a behavior problem.\" This isn\'t political correctness — it\'s accuracy. The behavior is not the student. The behavior is information about what the student needs. When we use deficit-based language, we risk seeing the student as the problem instead of the environment, instruction, or support gap as the problem.' },
-                    { title: (tt('behavior_lens.raw.restorative_over_punitive', 'Restorative Over Punitive')), content: 'Traditional discipline (suspension, detention, loss of privileges) removes the student from the learning environment — the very place where we want them to build skills. Restorative approaches ask different questions: \"What happened? Who was affected? What needs to happen to make it right?\" These approaches maintain the student\'s dignity, preserve relationships, and — critically — teach the social-emotional skills that punitive approaches assume the student already has but is choosing not to use.' },
-                ],
-                quiz: { q: 'What should you ask YOURSELF before recording a behavioral concern?', options: ['\"How do I punish this effectively?\"', '\"Am I observing this because it impacts learning, or because it doesn\'t match my expectations?\"', '\"Which category of disability does this behavior suggest?\"', '\"Who else has complained about this student?\"'], answer: 1 }
-            },
-        };
-
-        const progress = PD_MODULES.length > 0 ? Math.round((completedModules.length / PD_MODULES.length) * 100) : 0;
-
-        const handleComplete = (modId) => {
-            if (!completedModules.includes(modId)) {
-                setCompletedModules(prev => [...prev, modId]);
-                if (addToast) addToast(tt('behavior_lens.toast.module_completed', 'Module completed! 🎓'), 'success');
-            }
-            setActiveModule(null);
-        };
-
-        const handleQuizAnswer = (modId, answerIdx) => {
-            const mod = MODULE_CONTENT[modId];
-            if (!mod?.quiz) return;
-            setQuizAnswers(prev => ({ ...prev, [modId]: answerIdx }));
-            if (answerIdx === mod.quiz.answer) {
-                if (addToast) addToast(tt('behavior_lens.toast.correct', 'Correct! ✅'), 'success');
-                handleComplete(modId);
-            } else {
-                if (addToast) addToast(tt('behavior_lens.toast.not_quite_try_again', 'Not quite — try again!'), 'warning');
-            }
-        };
-
-        if (activeModule) {
-            const mod = PD_MODULES.find(m => m.id === activeModule);
-            const modContent = MODULE_CONTENT[activeModule];
-            return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
-                h('button', { type: 'button', "aria-label": "Back to Learning Path", onClick: () => setActiveModule(null), className: 'text-xs text-indigo-600 font-bold hover:underline' }, '← Back to Learning Path'),
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 shadow-sm' },
-                    h('div', { className: 'flex items-center gap-3 mb-4' },
-                        h('span', { className: 'text-3xl' }, mod?.icon),
-                        h('div', null,
-                            h('h2', { className: 'text-lg font-black text-slate-800' }, mod?.title),
-                            h('span', { className: 'text-xs text-slate-600' }, mod?.duration)
-                        )
-                    ),
-                    modContent ? h('div', { className: 'space-y-4' },
-                        modContent.sections.map((s, i) =>
-                            h('div', { key: i, className: 'bg-slate-50 rounded-lg p-4 border border-slate-100' },
-                                h('h3', { className: 'text-sm font-bold text-slate-700 mb-2' }, s.title),
-                                h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, s.content)
-                            )
-                        ),
-                        modContent.quiz && h('div', { className: 'bg-indigo-50 rounded-xl p-4 border border-indigo-200 mt-4' },
-                            h('h3', { className: 'text-sm font-bold text-indigo-800 mb-3' }, '📝 Quick Check'),
-                            h('p', { className: 'text-xs font-medium text-indigo-700 mb-3' }, modContent.quiz.q),
-                            h('div', { className: 'space-y-2' },
-                                modContent.quiz.options.map((opt, i) =>
-                                    h('button', { type: 'button',
-                                        key: i,
-                                        onClick: () => handleQuizAnswer(activeModule, i),
-                                        className: `w-full text-start px-3 py-2 rounded-lg text-xs font-medium border transition-all ${quizAnswers[activeModule] === i ? (i === modContent.quiz.answer ? 'bg-green-100 border-green-600 text-green-800' : 'bg-red-100 border-red-600 text-red-800') : 'bg-white border-slate-200 hover:border-indigo-600'}`
-                                    }, opt)
-                                )
-                            )
-                        )
-                    ) : h('div', { className: 'bg-slate-50 rounded-lg p-6 text-center' },
-                        h('p', { className: 'text-sm text-slate-600' }, tt('behavior_lens.ui.read_through_the_module_content_above_then_click_c', 'Read through the module content above, then click Complete below.')),
-                        h('button', { type: 'button', onClick: () => handleComplete(activeModule), className: 'mt-3 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700' }, '✅ Mark Complete')
-                    ),
-                    mod?.linkedTool && onOpenTool && h('button', { type: 'button',
-                        onClick: () => onOpenTool(mod.linkedTool),
-                        className: 'mt-3 px-4 py-2 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold hover:bg-emerald-200 transition-all'
-                    }, `🔗 Try the ${mod.title} Tool`)
-                )
-            );
-        }
-
-        return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
-            h('div', { className: 'text-center py-3' },
-                h('div', { className: 'text-4xl mb-2' }, '🎓'),
-                h('h2', { className: 'text-lg font-black text-slate-800' }, tt('behavior_lens.ui.pd_learning_path', 'PD Learning Path')),
-                h('p', { className: 'text-xs text-slate-600 mt-1' }, tt('behavior_lens.ui.build_your_behavior_analysis_skills_step_by_step', 'Build your behavior analysis skills step by step'))
-            ),
-            h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
-                h('div', { className: 'flex items-center justify-between mb-2' },
-                    h('span', { className: 'text-xs font-bold text-slate-600' }, `Progress: ${completedModules.length}/${PD_MODULES.length} modules`),
-                    h('span', { className: 'text-xs font-bold text-indigo-600' }, `${progress}%`)
-                ),
-                h('div', { className: 'w-full bg-slate-100 rounded-full h-3 overflow-hidden' },
-                    h('div', { className: 'h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500', style: { width: `${progress}%` } })
-                ),
-                progress === 100 && h('div', { className: 'mt-3 text-center py-2 bg-gradient-to-r from-amber-100 to-yellow-100 rounded-lg border border-amber-200' },
-                    h('span', { className: 'text-sm font-black text-amber-800' }, '🏆 All modules completed! You earned your BehaviorLens Certificate!')
-                )
-            ),
-            h('div', { className: 'space-y-2' },
-                PD_MODULES.map((mod, i) => {
-                    const isComplete = completedModules.includes(mod.id);
-                    const isLocked = i > 0 && !completedModules.includes(PD_MODULES[i - 1].id) && !isComplete;
-                    return h('button', { type: 'button', key: mod.id,
-                        onClick: () => !isLocked && setActiveModule(mod.id),
-                        disabled: isLocked,
-                        className: `w-full text-start p-4 rounded-xl border-2 transition-all ${isComplete ? 'bg-green-50 border-green-600' : isLocked ? 'bg-slate-50 border-slate-100 opacity-50 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-indigo-600 hover:shadow-md'}`
-                    },
-                        h('div', { className: 'flex items-center gap-3' },
-                            h('div', { className: `w-10 h-10 rounded-xl flex items-center justify-center text-lg ${isComplete ? 'bg-green-100' : 'bg-slate-100'}` },
-                                isComplete ? '✅' : isLocked ? '🔒' : mod.icon
-                            ),
-                            h('div', { className: 'flex-1' },
-                                h('h3', { className: `text-sm font-bold ${isComplete ? 'text-green-700' : 'text-slate-800'}` }, `${i + 1}. ${mod.title}`),
-                                h('p', { className: 'text-xs text-slate-600' }, mod.desc)
-                            ),
-                            h('span', { className: 'text-xs text-slate-600 font-medium' }, mod.duration)
-                        )
-                    );
-                })
-            )
-        );
-    };
+    // PDLearningPath lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
     // ─── RiskScreening ─────────────────────────────────────────────────
     // Safety-reflection checklist with AI pattern detection. NOT a validated
@@ -17406,94 +17099,7 @@ Format as a professional, structured report with clear sections and headers. Kee
 
     // ─── ABAQuiz ───────────────────────────────────────────────────────
     // Knowledge check quiz with competency badge
-    const ABAQuiz = ({ t, addToast }) => {
-        const [currentQ, setCurrentQ] = useState(0);
-        const [answers, setAnswers] = useState([]);
-        const [showResults, setShowResults] = useState(false);
-
-        const QUESTIONS = [
-            { q: 'What does the "B" in ABC data stand for?', opts: ['Baseline', 'Behavior', 'Bias', 'Boundary'], answer: 1 },
-            { q: 'Which is NOT one of the 4 functions of behavior?', opts: ['Escape', 'Attention', 'Defiance', 'Sensory'], answer: 2 },
-            { q: tt('behavior_lens.quiz_replacement', 'What is a replacement behavior?'), opts: [tt('behavior_lens.quiz_opt_any_stops', 'Any behavior that stops the problem'), 'A socially appropriate behavior serving the SAME function', 'Ignoring the student', 'A consequence for misbehavior'], answer: 1 },
-            { q: 'What is an extinction burst?', opts: ['When the behavior disappears immediately', 'A temporary INCREASE in behavior when reinforcement is withheld', 'A type of punishment', 'When the student gives up'], answer: 1 },
-            { q: 'In a DRO schedule, reinforcement is delivered when:', opts: ['Every 5th response', 'The target behavior has NOT occurred for a set time', 'The student asks for it', 'A random interval passes'], answer: 1 },
-            { q: 'What does FBA stand for?', opts: ['Functional Behavior Assessment', 'First Behavior Attempt', 'Future Behavior Analysis', 'Fixed Behavior Approach'], answer: 0 },
-            { q: 'Person-first language means:', opts: ['Addressing the person directly', 'Putting the person before the disability label', 'Speaking in first person', 'Letting the person speak first'], answer: 1 },
-            { q: 'A setting event is:', opts: ['Where the behavior occurs', 'A broader condition making behavior more likely', 'The consequence of behavior', 'A behavior management technique'], answer: 1 },
-            { q: 'Which reinforcement schedule is MOST resistant to extinction?', opts: ['Fixed Ratio', 'Variable Ratio', 'Fixed Interval', 'Continuous'], answer: 1 },
-            { q: 'Cultural humility in behavior assessment means:', opts: ['Ignoring cultural differences', 'Recognizing how culture influences behavior interpretation', 'Only assessing students from your own culture', 'Using translated assessments'], answer: 1 },
-        ];
-
-        const handleAnswer = (idx) => {
-            const newAnswers = [...answers];
-            newAnswers[currentQ] = idx;
-            setAnswers(newAnswers);
-            if (currentQ < QUESTIONS.length - 1) {
-                setTimeout(() => setCurrentQ(currentQ + 1), 500);
-            } else {
-                setShowResults(true);
-            }
-        };
-
-        const score = answers.reduce((acc, ans, i) => acc + (ans === QUESTIONS[i].answer ? 1 : 0), 0);
-        const pct = Math.round((score / QUESTIONS.length) * 100);
-        const passed = pct >= 80;
-
-        if (showResults) {
-            return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
-                h('div', { className: `text-center py-6 rounded-xl border-2 ${passed ? 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-300' : 'bg-amber-50 border-amber-200'}` },
-                    h('div', { className: 'text-5xl mb-3' }, passed ? '🏆' : '📚'),
-                    h('h2', { className: `text-xl font-black ${passed ? 'text-green-800' : 'text-amber-800'}` }, passed ? 'Competency Badge Earned!' : 'Keep Learning!'),
-                    h('p', { className: 'text-lg font-bold mt-2' }, `${score}/${QUESTIONS.length} correct (${pct}%)`),
-                    h('p', { className: 'text-xs text-slate-600 mt-2' }, passed ? 'You demonstrate strong ABA knowledge. Share this badge with your team!' : 'Review the PD Learning Path modules and try again. You need 80% to earn the badge.')
-                ),
-                h('div', { className: 'space-y-2' },
-                    QUESTIONS.map((q, i) =>
-                        h('div', { key: i, className: `rounded-lg p-3 border ${answers[i] === q.answer ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}` },
-                            h('p', { className: 'text-xs font-medium text-slate-700' }, `${i + 1}. ${q.q}`),
-                            h('p', { className: 'text-xs mt-1' },
-                                answers[i] === q.answer ? `✅ ${q.opts[q.answer]}` : `❌ You said: ${q.opts[answers[i]]} → Correct: ${q.opts[q.answer]}`)
-                        )
-                    )
-                ),
-                h('div', { className: 'flex gap-2' },
-                    h('button', { type: 'button', "aria-label": "Copy Results",
-                        onClick: () => {
-                            const header = `ABA Knowledge Quiz Results\nScore: ${score}/${QUESTIONS.length} (${pct}%) — ${passed ? 'PASSED ✅' : 'NEEDS REVIEW'}\n${'─'.repeat(40)}`;
-                            const rows = QUESTIONS.map((q, i) => `${i + 1}. ${q.q}\n   ${answers[i] === q.answer ? '✅ Correct' : '❌ Incorrect'}: ${q.opts[answers[i]]}${answers[i] !== q.answer ? ` → Correct: ${q.opts[q.answer]}` : ''}`);
-                            blWriteClipboard([header, ...rows].join('\n'), addToast).then(() => { if (addToast) addToast(t('toasts.quiz_results_copied'), 'success'); });
-                        },
-                        className: 'flex-1 py-2 bg-slate-50 text-slate-700 border border-slate-400 rounded-xl font-bold text-sm hover:bg-slate-100 transition-all'
-                    }, '📋 Copy Results'),
-                    h('button', { type: 'button', "aria-label": "Retake Quiz", onClick: () => { setCurrentQ(0); setAnswers([]); setShowResults(false); }, className: 'flex-1 py-2 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700' }, '🔄 Retake Quiz')
-                )
-            );
-        }
-
-        const q = QUESTIONS[currentQ];
-        return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
-            h('div', { className: 'text-center py-3' },
-                h('div', { className: 'text-4xl mb-2' }, '🧪'),
-                h('h2', { className: 'text-lg font-black text-slate-800' }, tt('behavior_lens.ui.aba_knowledge_quiz', 'ABA Knowledge Quiz')),
-                h('p', { className: 'text-xs text-slate-600 mt-1' }, tt('behavior_lens.ui.test_your_behavioral_analysis_knowledge_80_to_earn', 'Test your behavioral analysis knowledge — 80% to earn your badge'))
-            ),
-            h('div', { className: 'bg-white rounded-xl border border-slate-400 p-2' },
-                h('div', { className: 'flex gap-1' },
-                    QUESTIONS.map((_, i) => h('div', { key: i, className: `flex-1 h-2 rounded-full ${i < currentQ ? (answers[i] === QUESTIONS[i].answer ? 'bg-green-400' : 'bg-red-300') : i === currentQ ? 'bg-indigo-400' : 'bg-slate-100'}` }))
-                )
-            ),
-            h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 shadow-sm' },
-                h('span', { className: 'text-xs text-slate-600 font-bold' }, `Question ${currentQ + 1} of ${QUESTIONS.length}`),
-                h('h3', { className: 'text-sm font-bold text-slate-800 mt-2 mb-4' }, q.q),
-                h('div', { className: 'space-y-2' }, q.opts.map((opt, i) =>
-                    h('button', { type: 'button',
-                        key: i, onClick: () => handleAnswer(i),
-                        className: `w-full text-start px-4 py-3 rounded-xl border-2 text-xs font-medium transition-all ${answers[currentQ] === i ? (i === q.answer ? 'bg-green-100 border-green-600' : 'bg-red-100 border-red-600') : 'bg-white border-slate-200 hover:border-indigo-600 hover:bg-indigo-50'}`
-                    }, opt)
-                ))
-            )
-        );
-    };
+    // ABAQuiz lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
     // ─── CompetingPathways ────────────────────────────────────────────────
     // Visual Competing Pathways Model builder for FBA/BIP planning
@@ -18114,255 +17720,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
 
     // ─── MIPractice ───────────────────────────────────────────────────────
     // Motivational Interviewing Practice Simulator
-    const MIPractice = ({ callGemini, t, addToast }) => {
-        const scenarios = [
-            { id: 'refusal', title: 'Work Refusal', icon: '📝', student: 'Jordan (8th grade)', desc: 'Refuses to start assignments, puts head on desk, says "this is stupid"', backstory: 'Jordan is an 8th grader who has started refusing to complete classwork. Academic skills are adequate but participation has dropped. Reports being bored and feeling like school is pointless. Has a good relationship with their art teacher but is resistant to other adults.' },
-            { id: 'attendance', title: 'Chronic Absence', icon: '🏠', student: 'Ava (10th grade)', desc: 'Missing 2-3 days per week, falling behind, avoiding specific classes', backstory: 'Ava is a 10th grader missing school frequently. Previously a B student but grades are slipping. Reports anxiety about certain classes and social situations. Parents are concerned but unsure how to help. Has a small friend group she connects with online.' },
-            { id: 'aggression', title: 'Peer Conflict', icon: '⚡', student: 'Darius (6th grade)', desc: 'Getting into arguments and occasional fights, recently moved schools', backstory: 'Darius is a 6th grader who recently transferred schools and is having trouble fitting in. Gets into verbal altercations quickly, especially when he perceives disrespect. Was well-liked at his previous school. Enjoys basketball and gaming. Lives with grandmother.' }
-        ];
-        const [selectedScenario, setSelectedScenario] = useState(null);
-        const [conversation, setConversation] = useState([]);
-        const [userInput, setUserInput] = useState('');
-        const [loading, setLoading] = useState(false);
-        const [scores, setScores] = useState([]);
-        const [sessionDone, setSessionDone] = useState(false);
-
-        const oarsLabels = { O: 'Open Questions', A: 'Affirmations', R: 'Reflections', S: 'Summaries' };
-        const oarsColors = { O: 'indigo', A: 'green', R: 'amber', S: 'purple' };
-
-        const startScenario = async (scenario) => {
-            setSelectedScenario(scenario);
-            setConversation([]);
-            setScores([]);
-            setSessionDone(false);
-            setLoading(true);
-            try {
-                const result = await callGemini(`You are roleplaying as ${scenario.student}, a student in a school setting.
-Backstory: ${scenario.backstory}
-Situation: ${scenario.desc}
-
-A school counselor/behavior specialist is about to begin a motivational interviewing conversation with you.
-
-RULES:
-1. Stay in character as the student. Be realistic — show some resistance but not impossibly so.
-2. Respond with 1-3 sentences as the student would naturally talk.
-3. Do NOT break character or provide coaching tips.
-4. Start with an opening line that reflects the student's current state/attitude.
-
-Respond ONLY as the student. Begin now.`);
-                if (result == null) { setLoading(false); return; }
-                setConversation([{ role: 'student', text: result }]);
-            } catch { if (addToast) addToast(t('toasts.failed_start_scenario'), 'error'); }
-            setLoading(false);
-        };
-
-        const sendMessage = async () => {
-            if (!userInput.trim() || loading || sessionDone) return;
-            const msg = userInput.trim();
-            setUserInput('');
-            const updatedConvo = [...conversation, { role: 'counselor', text: msg }];
-            setConversation(updatedConvo);
-            setLoading(true);
-            try {
-                const convoHistory = updatedConvo.map(c => `${c.role === 'student' ? selectedScenario.student : 'Counselor'}: ${c.text}`).join('\n');
-                const turnNum = scores.length + 1;
-                const result = await callGemini(`You are playing TWO roles in this exercise. Output your response in this EXACT format (with the labels on separate lines):
-
-STUDENT_RESPONSE: [your in-character response as ${selectedScenario.student}, 1-3 sentences]
-OARS_DETECTED: [comma-separated list of MI skills the counselor used in their last message: O=Open Question, A=Affirmation, R=Reflection, S=Summary. Write NONE if no MI skills detected]
-MI_QUALITY: [rate 1-5 how well the counselor's last message aligned with MI spirit — 1=confrontational/lecturing, 3=neutral, 5=excellent MI]
-BRIEF_TIP: [one sentence of private coaching feedback for the counselor about their last response]
-
-Context — ${selectedScenario.student}:
-${selectedScenario.backstory}
-
-Conversation so far:
-${convoHistory}
-
-${turnNum >= 8 ? 'Note: This conversation is getting long. If the student would naturally start to open up or shift, let that happen. Show some movement.' : ''}
-Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — show gradual change if the counselor is using good MI, remain resistant if they are lecturing or confrontational.`);
-                if (result == null) { setLoading(false); return; }
-
-                // Parse response
-                const studentMatch = result.match(/STUDENT_RESPONSE:\s*(.+?)(?=\nOARS_DETECTED:|$)/s);
-                const oarsMatch = result.match(/OARS_DETECTED:\s*(.+?)(?=\nMI_QUALITY:|$)/s);
-                const qualityMatch = result.match(/MI_QUALITY:\s*(\d)/);
-                const tipMatch = result.match(/BRIEF_TIP:\s*(.+?)$/s);
-
-                const studentResponse = studentMatch ? studentMatch[1].trim() : result.split('\n')[0];
-                const oarsStr = oarsMatch ? oarsMatch[1].trim() : 'NONE';
-                // A reply with no score is not scored (it was counted as 3/5).
-                const quality = qualityMatch && Number(qualityMatch[1]) >= 1 && Number(qualityMatch[1]) <= 5 ? Number(qualityMatch[1]) : null;
-                const tip = tipMatch ? tipMatch[1].trim() : '';
-
-                const detectedSkills = oarsStr === 'NONE' ? [] : oarsStr.split(',').map(s => s.trim().charAt(0).toUpperCase()).filter(s => 'OARS'.includes(s));
-
-                setConversation(prev => [...prev, { role: 'student', text: studentResponse }]);
-                setScores(prev => [...prev, { turn: turnNum, skills: detectedSkills, quality, tip }]);
-            } catch { if (addToast) addToast(t('toasts.ai_response_failed'), 'error'); }
-            setLoading(false);
-        };
-
-        const endSession = () => setSessionDone(true);
-
-        const getOverallScore = () => {
-            if (scores.length === 0) return { avg: 0, oarsCounts: { O: 0, A: 0, R: 0, S: 0 } };
-            const scored = scores.filter(s => s.quality != null);
-            const avg = scored.length ? scored.reduce((sum, s) => sum + s.quality, 0) / scored.length : 0;
-            const oarsCounts = { O: 0, A: 0, R: 0, S: 0 };
-            scores.forEach(s => s.skills.forEach(sk => { if (oarsCounts[sk] !== undefined) oarsCounts[sk]++; }));
-            return { avg, oarsCounts };
-        };
-
-        const exportTranscript = () => {
-            const sc = getOverallScore();
-            const lines = [
-                'MOTIVATIONAL INTERVIEWING PRACTICE — TRANSCRIPT',
-                '═'.repeat(50),
-                `Scenario: ${selectedScenario.title} (${selectedScenario.student})`,
-                `Date: ${new Date().toLocaleDateString()}`,
-                `Overall MI Quality: ${sc.avg.toFixed(1)} / 5.0`,
-                `OARS Profile: O=${sc.oarsCounts.O} A=${sc.oarsCounts.A} R=${sc.oarsCounts.R} S=${sc.oarsCounts.S}`,
-                '',
-                '── CONVERSATION ──',
-                ...conversation.map(c => `${c.role === 'student' ? selectedScenario.student : 'Counselor'}: ${c.text}`),
-                '',
-                '── TURN-BY-TURN FEEDBACK ──',
-                ...scores.map(s => `Turn ${s.turn}: Quality ${s.quality == null ? 'not scored' : s.quality + '/5'} | Skills: ${s.skills.length > 0 ? s.skills.join(', ') : 'none'} | ${s.tip}`)
-            ];
-            blWriteClipboard(lines.join('\n'), addToast).then(() => {
-                if (addToast) addToast(t('toasts.transcript_copied'), 'success');
-            });
-        };
-
-        // Scenario selection screen
-        if (!selectedScenario) {
-            return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
-                h('div', { className: 'text-center py-3' },
-                    h('div', { className: 'text-4xl mb-2' }, '🗣️'),
-                    h('h2', { className: 'text-lg font-black text-slate-800' }, 'MI Practice Simulator'),
-                    h('p', { className: 'text-xs text-slate-600 mt-1' }, 'Practice Motivational Interviewing skills with an AI-powered student simulation')
-                ),
-                h('div', { className: 'bg-teal-50 rounded-xl border border-teal-200 p-3 mb-2' },
-                    h('p', { className: 'text-xs text-teal-700 font-medium leading-relaxed' },
-                        '💡 OARS Framework — Open questions explore the student\'s perspective. Affirmations recognize strengths. Reflections mirror what the student says. Summaries tie it together. Avoid lecturing, closed questions, or giving unsolicited advice.'
-                    )
-                ),
-                h('h3', { className: 'text-xs font-bold text-slate-600' }, 'Choose a Scenario:'),
-                ...scenarios.map(sc => h('button', { type: 'button',
-                    key: sc.id,
-                    onClick: () => startScenario(sc),
-                    className: 'w-full text-start bg-white rounded-xl border border-slate-400 p-4 shadow-sm hover:shadow-md hover:border-teal-600 transition-all'
-                },
-                    h('div', { className: 'flex items-start gap-3' },
-                        h('span', { className: 'text-2xl' }, sc.icon),
-                        h('div', null,
-                            h('h4', { className: 'text-sm font-bold text-slate-800' }, `${sc.title} — ${sc.student}`),
-                            h('p', { className: 'text-xs text-slate-600 mt-0.5' }, sc.desc)
-                        )
-                    )
-                ))
-            );
-        }
-
-        const overall = getOverallScore();
-
-        // Active session or results
-        return h('div', { className: 'max-w-2xl mx-auto space-y-3' },
-            // Header
-            h('div', { className: 'flex items-center justify-between' },
-                h('div', { className: 'flex items-center gap-2' },
-                    h('button', { type: 'button', "aria-label": "Back", onClick: () => { setSelectedScenario(null); setConversation([]); setScores([]); setSessionDone(false); }, className: 'text-xs text-slate-600 hover:text-slate-700' }, '← Back'),
-                    h('span', { className: 'text-lg' }, selectedScenario.icon),
-                    h('div', null,
-                        h('h3', { className: 'text-sm font-bold text-slate-800' }, selectedScenario.title),
-                        h('p', { className: 'text-xs text-slate-600' }, selectedScenario.student)
-                    )
-                ),
-                scores.length > 0 && h('div', { className: 'text-end' },
-                    h('div', { className: `text-sm font-black ${overall.avg >= 4 ? 'text-green-600' : overall.avg >= 3 ? 'text-amber-600' : 'text-red-500'}` }, `${overall.avg.toFixed(1)} / 5`),
-                    h('div', { className: 'text-xs text-slate-600' }, 'MI Quality')
-                )
-            ),
-            // OARS tracker
-            scores.length > 0 && h('div', { className: 'grid grid-cols-4 gap-2' },
-                ...Object.entries(oarsLabels).map(([key, label]) =>
-                    h('div', { key, className: `bg-${oarsColors[key]}-50 rounded-lg border border-${oarsColors[key]}-200 p-2 text-center` },
-                        h('div', { className: `text-lg font-black text-${oarsColors[key]}-600` }, overall.oarsCounts[key]),
-                        h('div', { className: 'text-xs font-bold text-slate-600 uppercase' }, label)
-                    )
-                )
-            ),
-            // Conversation
-            h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm space-y-3', style: { maxHeight: 400, overflowY: 'auto' } },
-                ...conversation.map((msg, i) =>
-                    h('div', { key: i, className: `flex ${msg.role === 'counselor' ? 'justify-end' : 'justify-start'}` },
-                        h('div', { className: `max-w-[80%] px-3 py-2 rounded-xl text-xs ${msg.role === 'counselor' ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-800'}` },
-                            h('div', { className: `text-xs font-bold mb-0.5 ${msg.role === 'counselor' ? 'text-teal-200' : 'text-slate-600'}` }, msg.role === 'counselor' ? 'You (Counselor)' : selectedScenario.student),
-                            msg.text
-                        )
-                    )
-                ),
-                // Show latest turn feedback
-                scores.length > 0 && !sessionDone && h('div', { className: 'bg-purple-50 rounded-lg border border-purple-200 p-2 mt-2' },
-                    h('div', { className: 'flex items-center gap-2' },
-                        h('span', { className: `text-xs font-bold ${scores[scores.length - 1].quality >= 4 ? 'text-green-600' : scores[scores.length - 1].quality >= 3 ? 'text-amber-600' : 'text-red-500'}` }, `MI: ${scores[scores.length - 1].quality == null ? 'not scored' : scores[scores.length - 1].quality + '/5'}`),
-                        scores[scores.length - 1].skills.length > 0 && h('span', { className: 'text-xs text-purple-600 font-medium' }, `Skills: ${scores[scores.length - 1].skills.join(', ')}`),
-                    ),
-                    h('p', { className: 'text-xs text-purple-700 mt-1' }, scores[scores.length - 1].tip)
-                ),
-                loading && h('div', { className: 'text-center text-xs text-slate-600 py-2' }, '💬 typing...')
-            ),
-            // Input
-            !sessionDone && h('div', { className: 'flex gap-2' },
-                h('input', {
-                    type: 'text',
-                    value: userInput,
-                    onChange: e => setUserInput(e.target.value),
-                    onKeyDown: e => { if (!e || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') sendMessage(); },
-                    placeholder: 'Type your response as the counselor...',
-                    'aria-label': 'Counselor practice response',
-                    disabled: loading, 'aria-busy': loading,
-                    className: 'flex-1 border border-slate-400 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-teal-400 outline-none disabled:opacity-50'
-                }),
-                h('button', { type: 'button', onClick: sendMessage, disabled: loading || !userInput.trim(), 'aria-busy': loading, className: 'px-4 py-2 bg-teal-700 text-white rounded-xl font-bold text-sm hover:bg-teal-700 transition-all disabled:opacity-50' }, '→'),
-                conversation.length >= 4 && h('button', { type: 'button', "aria-label": "End", onClick: endSession, className: 'px-3 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-200 transition-all' }, '✓ End')
-            ),
-            // End session summary
-            sessionDone && h('div', { className: 'bg-gradient-to-br from-teal-50 to-green-50 rounded-xl border border-teal-200 p-4 space-y-3' },
-                h('h3', { className: 'text-sm font-black text-teal-800 text-center' }, '📊 Session Summary'),
-                h('div', { className: 'grid grid-cols-3 gap-2 text-center' },
-                    h('div', null,
-                        h('div', { className: 'text-lg font-black text-teal-700' }, scores.length),
-                        h('div', { className: 'text-xs text-slate-600 font-bold' }, 'TURNS')
-                    ),
-                    h('div', null,
-                        h('div', { className: `text-lg font-black ${overall.avg >= 4 ? 'text-green-600' : overall.avg >= 3 ? 'text-amber-600' : 'text-red-500'}` }, overall.avg.toFixed(1)),
-                        h('div', { className: 'text-xs text-slate-600 font-bold' }, 'AVG MI QUALITY')
-                    ),
-                    h('div', null,
-                        h('div', { className: 'text-lg font-black text-indigo-600' }, Object.values(overall.oarsCounts).reduce((a, b) => a + b, 0)),
-                        h('div', { className: 'text-xs text-slate-600 font-bold' }, 'TOTAL SKILLS')
-                    )
-                ),
-                // Turn by turn
-                h('div', { className: 'space-y-1' },
-                    ...scores.map((s, i) => h('div', { key: i, className: 'flex items-center gap-2 text-xs' },
-                        h('span', { className: 'text-slate-600 font-mono w-8' }, `T${s.turn}`),
-                        h('div', { className: 'flex-1 bg-white rounded px-2 py-1 flex items-center gap-2' },
-                            h('span', { className: `font-bold ${s.quality >= 4 ? 'text-green-600' : s.quality >= 3 ? 'text-amber-600' : 'text-red-500'}` }, s.quality == null ? 'not scored' : `${s.quality}/5`),
-                            h('span', { className: 'text-slate-600' }, s.skills.length > 0 ? s.skills.join(' ') : '—'),
-                            h('span', { className: 'text-slate-600 text-xs flex-1 text-end' }, s.tip)
-                        )
-                    ))
-                ),
-                h('div', { className: 'flex gap-2 pt-2' },
-                    h('button', { type: 'button', onClick: exportTranscript, className: 'flex-1 py-2 bg-white text-teal-700 border border-teal-600 rounded-xl font-bold text-sm hover:bg-teal-50 transition-all' }, '📋 Copy Transcript'),
-                    h('button', { type: 'button', "aria-label": "Retry Scenario", onClick: () => startScenario(selectedScenario), className: 'flex-1 py-2 bg-teal-700 text-white rounded-xl font-bold text-sm hover:bg-teal-700 transition-all' }, '🔄 Retry Scenario')
-                )
-            )
-        );
-    };
+    // MIPractice lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
 
     // ─── ReplacementBehavior ──────────────────────────────────────────────
@@ -20686,136 +20044,7 @@ Keep under 250 words. Use clear sections.`);
     };
 
     // ─── FunctionQuiz ───────────────────────────────────────────────────
-    const FunctionQuiz = ({ t, addToast }) => {
-        const [currentQuestion, setCurrentQuestion] = useState(0);
-        const [score, setScore] = useState(0);
-        const [showExplanation, setShowExplanation] = useState(false);
-        const [selectedAnswer, setSelectedAnswer] = useState(null);
-        const [quizFinished, setQuizFinished] = useState(false);
-
-        const questions = [
-            {
-                scenario: "During math, Sarah repeatedly drops her pencil and asks the teacher to pick it up. If the teacher ignores her, she taps her desk loudly until the teacher says 'Sarah, quiet down and get to work.'",
-                options: ['Attention', 'Escape', 'Tangible', 'Sensory'],
-                answer: 'Attention',
-                explanation: "The behavior reliably results in the teacher providing verbal and physical interaction (picking up pencil, reprimanding). Even negative interaction is attention."
-            },
-            {
-                scenario: "When presented with a reading comprehension worksheet, Leo tears the paper in half and throws it on the floor. He is sent to the principal's office.",
-                options: ['Attention', 'Escape', 'Tangible', 'Sensory'],
-                answer: 'Escape',
-                explanation: "Tearing the paper results in removal from the non-preferred reading task (sent to the office)."
-            },
-            {
-                scenario: "At recess, Maya cries and screams when told her turn on the swing is over. She stops crying immediately when the teacher lets her have 'two more minutes'.",
-                options: ['Attention', 'Escape', 'Tangible', 'Sensory'],
-                answer: 'Tangible',
-                explanation: "The crying is reinforced by gaining access to a preferred item/activity (the swing)."
-            },
-            {
-                scenario: "Even when alone in a quiet room with no demands, David repeatedly rocks back and forth and flaps his hands. He does this across all settings regardless of who is around.",
-                options: ['Attention', 'Escape', 'Tangible', 'Sensory'],
-                answer: 'Sensory',
-                explanation: "The behavior occurs across settings and without social mediation, suggesting automatic positive reinforcement (it feels good)."
-            },
-            {
-                scenario: "Whenever the class transitions to music, Chloe covers her ears and hums loudly. Sometimes the teacher lets her wear noise-canceling headphones.",
-                options: ['Attention', 'Escape', 'Tangible', 'Sensory'],
-                answer: 'Escape',
-                explanation: "While it looks sensory (covering ears), the function is escaping the overwhelming auditory stimulus of the music room."
-            }
-        ];
-
-        const handleAnswer = (option) => {
-            if (showExplanation) return;
-            setSelectedAnswer(option);
-            setShowExplanation(true);
-            if (option === questions[currentQuestion].answer) {
-                setScore(prev => prev + 1);
-            }
-        };
-
-        const nextQuestion = () => {
-            setShowExplanation(false);
-            setSelectedAnswer(null);
-            if (currentQuestion + 1 >= questions.length) {
-                setQuizFinished(true);
-            } else {
-                setCurrentQuestion(prev => prev + 1);
-            }
-        };
-
-        const restart = () => {
-            setCurrentQuestion(0);
-            setScore(0);
-            setShowExplanation(false);
-            setSelectedAnswer(null);
-            setQuizFinished(false);
-        };
-
-        if (quizFinished) {
-            return h('div', { className: 'max-w-2xl mx-auto text-center py-12 space-y-6 bg-white rounded-2xl shadow-sm border border-slate-400 p-8' },
-                h('div', { className: 'text-6xl mb-4' }, score >= 4 ? '🏆' : '📚'),
-                h('h2', { className: 'text-3xl font-black text-slate-800' }, 'Quiz Complete!'),
-                h('p', { className: 'text-xl text-slate-600' }, `You scored ${score} out of ${questions.length}`),
-                h('div', { className: 'w-full bg-slate-100 h-4 rounded-full mt-4 overflow-hidden' },
-                    h('div', { className: `h-full ${score >= 4 ? 'bg-emerald-500' : 'bg-amber-500'}`, style: { width: `${(score/questions.length)*100}%` } })
-                ),
-                h('p', { className: 'text-sm text-slate-600 mt-4' }, score >= 4 ? 'Excellent clinical reasoning!' : 'Keep practicing identifying the AC paradigm.'),
-                h('button', { type: 'button', "aria-label": "Take Quiz Again", onClick: restart, className: 'mt-8 px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors' }, 'Take Quiz Again')
-            );
-        }
-
-        const q = questions[currentQuestion];
-
-        return h('div', { className: 'max-w-3xl mx-auto space-y-6' },
-            h('div', { className: 'text-center mb-8' },
-                h('div', { className: 'inline-block bg-indigo-100 text-indigo-800 font-black text-xs px-3 py-1 rounded-full mb-3 uppercase tracking-widest' }, `Question ${currentQuestion + 1} of ${questions.length}`),
-                h('h2', { className: 'text-2xl font-black text-slate-800 flex items-center justify-center' }, 
-                    "What's the Function?",
-                    h(InfoTooltip, { text: "Behavioral function refers to the 'why' behind a behavior—what the student gets (like attention or tangible items) or avoids (like a difficult task or sensory input)." })
-                ),
-                h('p', { className: 'text-slate-600 text-sm mt-1' }, 'Read the scenario and identify the likely behavioral function.')
-            ),
-            h('div', { className: 'bg-white rounded-2xl p-8 border-2 border-indigo-100 shadow-sm relative overflow-hidden' },
-                h('div', { className: 'absolute top-0 left-0 w-2 h-full bg-indigo-500' }),
-                h('p', { className: 'text-lg text-slate-700 font-medium leading-relaxed italic' }, `"${q.scenario}"`)
-            ),
-            h('div', { className: 'grid grid-cols-2 gap-4' },
-                q.options.map(opt => {
-                    let btnClass = 'p-6 rounded-xl border-2 font-bold text-lg transition-all transform hover:-translate-y-1 text-center ';
-                    if (!showExplanation) {
-                        btnClass += 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-400 hover:shadow-md';
-                    } else {
-                        if (opt === q.answer) {
-                            btnClass += 'bg-emerald-50 border-emerald-500 text-emerald-800 scale-105 shadow-lg relative z-10';
-                        } else if (opt === selectedAnswer) {
-                            btnClass += 'bg-red-50 border-red-500 text-red-800 opacity-80';
-                        } else {
-                            btnClass += 'bg-slate-50 border-slate-200 text-slate-600 opacity-50';
-                        }
-                    }
-                    return h('button', { type: 'button',
-                        key: opt,
-                        onClick: () => handleAnswer(opt),
-                        disabled: showExplanation,
-                        className: btnClass
-                    }, opt);
-                })
-            ),
-            showExplanation && h('div', { className: `p-6 rounded-xl border ${selectedAnswer === q.answer ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} animate-fade-in-up` },
-                h('div', { className: 'flex justify-between items-start gap-4' },
-                    h('div', null,
-                        h('h4', { className: `font-black mb-2 ${selectedAnswer === q.answer ? 'text-emerald-800' : 'text-amber-800'}` }, 
-                            selectedAnswer === q.answer ? '✅ Correct!' : `❌ Incorrect. The answer is ${q.answer}.`
-                        ),
-                        h('p', { className: `text-sm ${selectedAnswer === q.answer ? 'text-emerald-700' : 'text-amber-700'}` }, q.explanation)
-                    ),
-                    h('button', { type: 'button', "aria-label": "Next Question", onClick: nextQuestion, className: `px-6 py-3 font-bold rounded-xl whitespace-nowrap ${selectedAnswer === q.answer ? 'bg-emerald-700 text-white hover:bg-emerald-700' : 'bg-amber-700 text-white hover:bg-amber-700'}` }, 'Next Question ➡️')
-                )
-            )
-        );
-    };
+    // FunctionQuiz lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
     // ─── PreferenceAssessmentWizard ─────────────────────────────────────
     // Free operant results: engagement with each item as a share of the WHOLE session
@@ -23498,7 +22727,7 @@ Example format: ["Turn on water", "Pump soap in hands", "Rub hands together for 
                     h('line', { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: '#1e293b', strokeWidth: 1.5 }),
                     h('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: '#1e293b', strokeWidth: 1.5 }),
                     // Y-axis ticks
-                    ...[0, 0.25, 0.5, 0.75, 1].map(pct => h('g', { key: pct },
+                    ...[0, 0.25, 0.5, 0.75, 1].map(pct => h('g', { key: 'ytick-' + pct },
                         h('line', { x1: padL - 3, y1: toGY(maxLat * pct), x2: padL + plotW, y2: toGY(maxLat * pct), stroke: '#f1f5f9', strokeWidth: pct === 0 ? 0 : 0.5 }),
                         h('text', { x: padL - 6, y: toGY(maxLat * pct) + 3, textAnchor: 'end', fontSize: 11, fill: '#475569' }, (maxLat * pct).toFixed(1))
                     )),
@@ -23516,7 +22745,7 @@ Example format: ["Turn on water", "Pump soap in hands", "Rub hands together for 
                     ...trials.map((tr, i) => {
                         if (tr.noResponse) {
                             // Red X for no-response
-                            return h('g', { key: i },
+                            return h('g', { key: 'trial-' + i },
                                 h('rect', { x: toGX(i) - barW / 2, y: padT, width: barW, height: plotH, fill: 'rgba(239, 68, 68, 0.08)', rx: 2 }),
                                 h('text', { x: toGX(i), y: padT + plotH / 2 + 4, textAnchor: 'middle', fontSize: 12, fontWeight: 'bold', fill: '#ef4444' }, '✗'),
                                 h('text', { x: toGX(i), y: padT + plotH + 10, textAnchor: 'middle', fontSize: 11, fill: '#475569' }, i + 1)
@@ -23524,7 +22753,7 @@ Example format: ["Turn on water", "Pump soap in hands", "Rub hands together for 
                         }
                         const barH = (tr.latency / maxLat) * plotH;
                         const meetsGoal = !isNaN(goalNum) && goalNum > 0 && tr.latency <= goalNum;
-                        return h('g', { key: i },
+                        return h('g', { key: 'trial-' + i },
                             h('rect', { x: toGX(i) - barW / 2, y: padT + plotH - barH, width: barW, height: barH, fill: meetsGoal ? '#22c55e' : '#6366f1', rx: 2, opacity: 0.85 }),
                             h('text', { x: toGX(i), y: padT + plotH - barH - 4, textAnchor: 'middle', fontSize: 11, fontWeight: 'bold', fill: meetsGoal ? '#16a34a' : '#4f46e5' }, `${tr.latency}s`),
                             h('text', { x: toGX(i), y: padT + plotH + 10, textAnchor: 'middle', fontSize: 11, fill: '#475569' }, i + 1)
@@ -26905,6 +26134,20 @@ Keep the language professional but accessible.`;
 
     // ─── ProgressReportGenerator ──────────────────────────────────────────
     const ProgressReportGenerator = ({ abcEntries, observationSessions, sessionHistory, aiAnalysis, targetBehaviors, studentProfile, selectedStudent, callGemini, addToast, t, initialScope, onBackToReview }) => {
+        const prDurableCtx = React.useContext(BehaviorLensToolStateContext);
+        const prRuntime = getBehaviorLensWorkspaceRuntime();
+        const prToolState = prDurableCtx?.state || {};
+        const prBip = useMemo(() => (
+            prRuntime && typeof prRuntime.buildCanonicalBipDocument === 'function'
+                ? prRuntime.buildCanonicalBipDocument(prToolState, targetBehaviors, aiAnalysis)
+                : null
+        ), [prRuntime, prToolState, targetBehaviors, aiAnalysis]);
+        const prHasBip = !!(prBip && (prBip.hypothesis.functionLabel || prBip.replacementBehavior.skill || prBip.antecedentStrategies.length > 0 || prBip.goals.length > 0));
+        const prDbr = useMemo(() => (
+            prRuntime && typeof prRuntime.summarizeDbrSeries === 'function'
+                ? prRuntime.summarizeDbrSeries(prToolState.dbrRatings || [])
+                : { points: [], count: 0, mean: null, min: null, max: null, latest: null, trend: 'none' }
+        ), [prRuntime, prToolState.dbrRatings]);
         const [audience, setAudience] = useState('parent'); // parent | iep | clinical
         const [dateRange, setDateRange] = useState(() => ({ 7: 'week', 14: 'fortnight', 30: 'month' })[initialScope?.dateRange] || 'all');
         const [targetId, setTargetId] = useState(initialScope?.targetId || '');
@@ -27202,6 +26445,39 @@ p { font-size: 12px; color: #475569; margin-bottom: 6px; }
                     html += `<h3>${esc(tt('bl.settings_label', 'Settings'))}</h3>`;
                     html += buildFreqTable(analytics.topSettings, 'Setting', analytics.totalEntries);
                 }
+            }
+
+            // ── Unified Behavior Plan (BIP) & Direct Behavior Ratings (0-10) ──
+            if (prHasBip) {
+                html += `<h2>📑 Unified Behavior Support Plan (BIP)</h2><div class="profile-grid">`;
+                if (prBip.hypothesis.functionLabel && audience !== 'parent') {
+                    html += `<div class="profile-item"><div class="label">Hypothesized Function</div><div class="value">${esc(prBip.hypothesis.functionLabel)}</div></div>`;
+                }
+                if (prBip.replacementBehavior.skill) {
+                    html += `<div class="profile-item"><div class="label">Replacement Skill</div><div class="value">${esc(prBip.replacementBehavior.skill)}</div></div>`;
+                }
+                if (prBip.antecedentStrategies.length > 0) {
+                    html += `<div class="profile-item"><div class="label">Classroom Prevention Supports</div><div class="value">${esc(prBip.antecedentStrategies.join('; '))}</div></div>`;
+                }
+                if (prBip.reinforcementPlan.reinforcers) {
+                    html += `<div class="profile-item"><div class="label">Positive Reinforcement</div><div class="value">${esc(prBip.reinforcementPlan.reinforcers)}</div></div>`;
+                }
+                if (prBip.goals.length > 0) {
+                    html += `<div class="profile-item"><div class="label">Goals</div><div class="value">${esc(prBip.goals.map(g => g.text).join('; '))}</div></div>`;
+                }
+                if (prBip.reviewDate) {
+                    html += `<div class="profile-item"><div class="label">Planned Review Date</div><div class="value">${esc(prBip.reviewDate)}</div></div>`;
+                }
+                html += `</div>`;
+            }
+            if (prDbr.count > 0) {
+                html += `<h2>🎚️ Direct Behavior Ratings (0–10)</h2>`;
+                html += `<p><strong>${prDbr.count}</strong> daily ratings recorded · Mean: <strong>${esc(String(prDbr.mean))}/10</strong>${prDbr.trend && prDbr.trend !== 'none' ? ` · Trend: <strong>${esc(prDbr.trend)}</strong>` : ''}.</p>`;
+                html += `<table><thead><tr><th>Date</th><th>Period</th><th>Target</th><th>Phase</th><th>Rating</th></tr></thead><tbody>`;
+                prDbr.points.slice(-15).forEach(r => {
+                    html += `<tr><td>${esc(r.localDate)}</td><td>${esc(r.periodLabel)}</td><td>${esc(r.targetLabel)}</td><td>${esc(r.phase)}</td><td><strong>${esc(String(r.rating))}/10</strong></td></tr>`;
+                });
+                html += `</tbody></table>`;
             }
 
             // ── Frequency Chart ──
@@ -29427,6 +28703,8 @@ IMPORTANT rules for expert keys:
         const [visitedPanels, setVisitedPanels] = useState(new Set());
         const [showWelcome, setShowWelcome] = useState(() => { try { return !localStorage.getItem('bl_onboarded'); } catch { return true; } });
         const [activeCat, setActiveCat] = useState(null);
+        const [offlineOnlyFilter, setOfflineOnlyFilter] = useState(false);
+        const [showWorkspaceStatus, setShowWorkspaceStatus] = useState(false);
         const fileInputRef = useRef(null);
         const compareFileInputRef = useRef(null);
         const [comparisonWorkspaces, setComparisonWorkspaces] = useState([]);
@@ -30300,14 +29578,24 @@ IMPORTANT rules for expert keys:
                 return null;
             }
             if (!sensitiveAiGateRef.current) sensitiveAiGateRef.current = privacy.createSensitivePromptGate({ onChange: setSensitiveAiReview });
+            const privateLabel = String(toolState?.privateStudentLabel || '').trim();
+            const mergedPeople = [
+                ...(privateLabel ? [{ name: privateLabel, role: 'Student' }] : []),
+                ...(Array.isArray(options?.people) ? options.people : [])
+            ];
+            let safePrompt = prompt;
+            if (privateLabel && typeof safePrompt === 'string') {
+                const escaped = privateLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                safePrompt = safePrompt.replace(new RegExp(escaped, 'gi'), '[Student]');
+            }
             try {
-                return await sensitiveAiGateRef.current.request(prompt, { studentName: selectedStudent, label: 'BehaviorLens', ...options });
+                return await sensitiveAiGateRef.current.request(safePrompt, { studentName: selectedStudent, label: 'BehaviorLens', ...options, people: mergedPeople });
             } catch (error) {
                 if (error && error.name === 'AbortError') return null;
                 if (addToast) addToast('The AI request could not be prepared safely. Nothing was sent.', 'warning');
                 return null;
             }
-        }, [selectedStudent, addToast]);
+        }, [selectedStudent, toolState, addToast]);
         const beginStudentAiRequest = (kind) => {
             const state = aiRequestContextRef.current;
             state.requests[kind] = (state.requests[kind] || 0) + 1;
@@ -31441,6 +30729,70 @@ Use professional language. Refer to "the student" (not the codename).`;
                     };
 
 
+        const [handoffFeedback, setHandoffFeedback] = useState('');
+        const sendPlanToClassroom = useCallback((explicitBip) => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.buildClassroomAccommodationsPreset !== 'function') return false;
+            const bip = explicitBip || runtime.buildCanonicalBipDocument(toolState, targetBehaviors, currentAnalysis);
+            const stripNames = [selectedStudent, toolState?.privateStudentLabel].filter(Boolean);
+            const preset = runtime.buildClassroomAccommodationsPreset(bip, stripNames);
+            if (!preset.antecedentSupports.length && !preset.replacementCue && !preset.responseCue) {
+                const msg = tt('behavior_lens.handoff.classroom_empty', 'Add at least one antecedent support or replacement skill in your Unified BIP before sending to classroom lesson tools.');
+                setHandoffFeedback(msg);
+                if (addToast) addToast(msg, 'info');
+                return false;
+            }
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('alloflow_classroom_accommodations_preset_v1', JSON.stringify(preset));
+                }
+            } catch (_) {}
+            try {
+                if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+                    window.dispatchEvent(new CustomEvent('alloflow:behavior-accommodations-applied', { detail: preset }));
+                }
+            } catch (_) {}
+            const msg = tt('behavior_lens.handoff.classroom_sent', 'Sent de-identified classroom accommodations ({n} prevention supports, names stripped) to AlloFlow lesson tools.', { n: preset.antecedentSupports.length });
+            setHandoffFeedback(msg);
+            if (addToast) addToast(msg, 'success');
+            return true;
+        }, [toolState, targetBehaviors, currentAnalysis, selectedStudent, addToast]);
+
+        const sendPlanToReportWriter = useCallback((explicitBip) => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.buildReportWriterBehaviorTransfer !== 'function') return false;
+            const bip = explicitBip || runtime.buildCanonicalBipDocument(toolState, targetBehaviors, currentAnalysis);
+            const dbrSummary = typeof runtime.summarizeDbrSeries === 'function' ? runtime.summarizeDbrSeries(toolState?.dbrRatings || []) : { count: 0, mean: null };
+            const stripNames = [selectedStudent, toolState?.privateStudentLabel].filter(Boolean);
+            const payload = runtime.buildReportWriterBehaviorTransfer(bip, {
+                abcCount: abcEntries.length,
+                obsCount: observationSessions.length,
+                dbrCount: dbrSummary.count,
+                dbrMean: dbrSummary.mean
+            }, stripNames);
+            if (!payload.factChunks.length) {
+                const msg = tt('behavior_lens.handoff.rw_empty', 'Add plan details (hypothesis, replacement skill, strategies, or goals) in your Unified BIP before sending to Report Writer.');
+                setHandoffFeedback(msg);
+                if (addToast) addToast(msg, 'info');
+                return false;
+            }
+            if (sensitiveWorkspace && typeof sensitiveWorkspace.transfer === 'function') {
+                try {
+                    sensitiveWorkspace.transfer('report-writer', payload);
+                    const msg = tt('behavior_lens.handoff.rw_sent', 'Sent de-identified behavior section ({n} structured facts) to Report Writer inside the protected workspace.', { n: payload.factChunks.length });
+                    setHandoffFeedback(msg);
+                    if (addToast) addToast(msg, 'success');
+                    return true;
+                } catch (err) {
+                    warnLog('Report Writer transfer failed:', err);
+                }
+            }
+            const msg = tt('behavior_lens.handoff.rw_unavailable', 'Protected Report Writer handoff requires an unlocked Sensitive Workspace session.');
+            setHandoffFeedback(msg);
+            if (addToast) addToast(msg, 'warning');
+            return false;
+        }, [toolState, targetBehaviors, currentAnalysis, selectedStudent, abcEntries.length, observationSessions.length, sensitiveWorkspace, addToast]);
+
         const startTargetMeasurement = targetOrId => {
             const target = typeof targetOrId === 'object' ? targetOrId : targetBehaviors.find(item => item.id === targetOrId);
             if (!selectedStudent || !target) { if (addToast) addToast(tt('behavior_lens.toast.choose_saved_target', 'Choose a saved target before measuring.'), 'info'); return; }
@@ -32234,6 +31586,27 @@ Use professional language. Refer to "the student" (not the codename).`;
                     color: 'orange',
                     badge: '🆕 New',
                 },
+                {
+                    id: 'bipdoc',
+                    icon: '📑',
+                    title: tt('behavior_lens.bipdoc.title', 'Unified Behavior Plan (BIP)'),
+                    desc: tt('behavior_lens.bipdoc.hub_desc', 'One living behavior support plan that pulls together hypothesis, replacement skill, antecedent supports, reinforcement, crisis steps, and goals'),
+                    color: 'indigo',
+                },
+                {
+                    id: 'dbr',
+                    icon: '🎚️',
+                    title: tt('behavior_lens.dbr.title', 'Direct Behavior Rating (0–10)'),
+                    desc: tt('behavior_lens.dbr.hub_desc', 'One-tap 0–10 end-of-period rating per target behavior with an automatic progress graph (DBR-SIS)'),
+                    color: 'emerald',
+                },
+                {
+                    id: 'fbainterview',
+                    icon: '🗣️',
+                    title: tt('behavior_lens.interview.title', 'Structured FBA Interview'),
+                    desc: tt('behavior_lens.interview.hub_desc', 'Short indirect assessment interview for staff, family, and student voice — syncs directly into your Unified BIP'),
+                    color: 'sky',
+                },
             ].filter(tool => !isParentMode || parentTools.includes(tool.id));
 
             const colorClasses = {
@@ -32347,15 +31720,15 @@ Use professional language. Refer to "the student" (not the codename).`;
                     h('label', { className: 'block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide' },
                         '👤 ', tt('behavior_lens.hub.select_student', 'Select Student')
                     ),
-                    // Role Selector
-                    !familyOnly && h('div', { className: 'flex items-center gap-2 mt-2 mb-1' },
+                    // Role Selector (synced with header role switcher)
+                    !familyOnly && h('div', { className: 'flex flex-wrap items-center gap-2 mt-2 mb-1' },
                         h('span', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wide' }, tt('behavior_lens.ui.your_role_2', 'Your Role:')),
                         ['teacher', 'parent', 'bcba'].map(role =>
                             h('button', { type: 'button', 'aria-label': role === 'bcba' ? 'Use specialist view' : role === 'parent' ? 'Use family view' : 'Use teacher view', 'aria-pressed': userRole === role,
                                 key: role,
                                 onClick: () => setUserRole(role),
                                 className: `px-2.5 py-1 rounded-full text-xs font-bold border-2 transition-all ${userRole === role ? (role === 'teacher' ? 'bg-indigo-100 border-indigo-400 text-indigo-700' : role === 'parent' ? 'bg-emerald-100 border-emerald-400 text-emerald-700' : 'bg-purple-100 border-purple-400 text-purple-700') : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
-                            }, role === 'teacher' ? '👩‍🏫 Teacher' : role === 'parent' ? '👪 Parent' : '📊 BCBA / Specialist')
+                            }, role === 'teacher' ? tt('behavior_lens.role.teacher', 'Teacher') : role === 'parent' ? tt('behavior_lens.role.family', 'Family') : tt('behavior_lens.role.specialist', 'Specialist'))
                         )
                     ),
                     isParentMode && selectedStudent
@@ -32450,13 +31823,41 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     h('span', null, `Load Demo (${sandboxDays}d / ${sandboxEntries} entries)`)
                                 )
                             )
-                        )
+                        ),
+                    // Item 11: Optional private label / initials stored ONLY inside the encrypted workspace
+                    selectedStudent && !isParentMode && h('div', { className: 'mt-3 pt-3 border-t border-slate-200', 'data-bl-private-label-field': true },
+                        h('label', { htmlFor: 'bl-private-student-label', className: 'block text-xs font-bold text-slate-700 mb-1' },
+                            tt('behavior_lens.student.private_label', 'Private initials or caseload label (optional)')
+                        ),
+                        h('input', {
+                            id: 'bl-private-student-label',
+                            type: 'text',
+                            maxLength: 48,
+                            value: toolState.privateStudentLabel || '',
+                            onChange: (e) => setToolState(prev => ({ ...(prev || {}), privateStudentLabel: e.target.value })),
+                            placeholder: tt('behavior_lens.student.private_label_ph', 'e.g., J.R. or Period 2 — stored only in this encrypted workspace, always stripped before AI'),
+                            'aria-label': 'Private student initials or label',
+                            className: 'w-full min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-800'
+                        })
+                    )
                 );
+            const cycleTabs = isParentMode
+                ? [['today', 'Today'], ['tools', 'All tools']]
+                : [
+                    ['today', 'Today'],
+                    ['record', tt('behavior_lens.cycle.tab_record', '1. Record')],
+                    ['review', tt('behavior_lens.cycle.tab_review', '2. Review')],
+                    ['plan', tt('behavior_lens.cycle.tab_plan', '3. Plan')],
+                    ['monitor', tt('behavior_lens.cycle.tab_monitor', '4. Monitor')],
+                    ['share', tt('behavior_lens.cycle.tab_share', '5. Share')],
+                    ['tools', 'All tools']
+                ];
             const hubNavigation = h('nav', { 'aria-label': 'Behavior Lens workspace', className: 'flex flex-wrap gap-2 mb-5' },
-                [['today', 'Today'], ['tools', 'All tools']].map(([id, label]) => h('button', {
+                cycleTabs.map(([id, label]) => h('button', {
                     key: id, type: 'button', 'aria-current': hubView === id ? 'page' : undefined,
-                    onClick: () => setHubView(id), className: 'min-h-11 rounded-lg px-4 py-2 text-sm font-bold ' + (hubView === id ? 'bg-indigo-100 text-indigo-900' : 'bg-white border border-slate-300 text-slate-700')
+                    onClick: () => setHubView(id), className: 'min-h-11 rounded-lg px-3.5 py-2 text-sm font-bold ' + (hubView === id ? 'bg-indigo-100 text-indigo-900 border border-indigo-300' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50')
                 }, label)));
+            const privateLabelDisplay = !isParentMode && String(toolState.privateStudentLabel || '').trim();
             if (hubView === 'today') {
                 const definitionDraft = toolState.operationalDefinitionDraft;
                 const hasDefinitionDraft = !!(definitionDraft && !definitionDraft.savedAt && (definitionDraft.label || definitionDraft.definition || definitionDraft.rawDesc));
@@ -32470,7 +31871,10 @@ Use professional language. Refer to "the student" (not the codename).`;
                 return h('div', { className: 'max-w-4xl mx-auto space-y-5', 'data-bl-today': true },
                     hubNavigation,
                     selectedStudent ? h('header', { className: 'flex flex-wrap items-end justify-between gap-3' },
-                        h('div', null, h('p', { className: 'text-sm text-slate-700' }, isParentMode ? 'Family workspace' : 'Student workspace'), h('h2', { className: 'text-2xl font-bold text-slate-900' }, selectedStudent)),
+                        h('div', null,
+                            h('p', { className: 'text-sm text-slate-700' }, isParentMode ? 'Family workspace' : 'Student workspace'),
+                            h('h2', { className: 'text-2xl font-bold text-slate-900' }, selectedStudent, privateLabelDisplay && h('span', { className: 'ms-2 inline-block align-middle rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-800', 'data-bl-private-label-badge': true }, privateLabelDisplay))
+                        ),
                         h('div', { className: 'flex flex-wrap gap-2 items-end' },
                             !isParentMode && currentNames.length > 1 && h('div', null,
                                 h('label', { htmlFor: 'bl-today-student', className: 'block text-sm text-slate-700 mb-1' }, 'Switch student'),
@@ -32530,7 +31934,30 @@ Use professional language. Refer to "the student" (not the codename).`;
                             h('p', { className: 'text-sm text-slate-700' }, fmtDate(entry.occurredAt || entry.timestamp)))),
                         h('div', { className: 'mt-4 flex flex-wrap gap-2' },
                             h('button', { type: 'button', onClick: () => launchHubTool(isParentMode ? 'familyvoice' : 'intervention'), className: actionClass }, isParentMode ? 'Share family perspectives' : 'Work on a support plan'),
+                            !isParentMode && h('button', { type: 'button', onClick: () => launchHubTool('bipdoc'), className: actionClass }, tt('behavior_lens.today.open_bipdoc', 'Unified BIP')),
+                            !isParentMode && h('button', { type: 'button', onClick: () => launchHubTool('dbr'), className: actionClass }, tt('behavior_lens.today.quick_dbr', 'Quick daily rating (0–10)')),
                             !isParentMode && h('button', { type: 'button', onClick: () => { setToolState(previous => ({ ...previous, reviewPresentation: { ...previous.reviewPresentation, mode: 'document' } })); launchHubTool('overview'); }, className: actionClass }, 'Prepare a progress review'))
+                    ),
+                    selectedStudent && !isParentMode && h('section', { className: cardClass, 'aria-labelledby': 'bl-today-fba-guide', 'data-bl-today-workflow': true },
+                        h('div', { className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-3' },
+                            h('div', { className: 'min-w-0 flex-1' },
+                                h('h3', { id: 'bl-today-fba-guide', className: 'text-base font-bold text-slate-900' }, tt('behavior_lens.today.fba_guide_title', 'Step-by-step FBA-to-BIP guide')),
+                                h('p', { className: 'mt-1 text-sm text-slate-700' }, (() => {
+                                    const completedSubs = Object.values(workflowSubSteps || {}).filter(Boolean).length;
+                                    return completedSubs > 0
+                                        ? tt('behavior_lens.today.fba_guide_progress', '{n} checklist items completed. Continue consent, definition, interviews, observations, hypothesis, support plan, and progress graphing.', { n: completedSubs })
+                                        : tt('behavior_lens.today.fba_guide_desc', 'Follow the standard sequence: consent, target definition, indirect interviews, direct observation, pattern review (works without AI), hypothesis, support plan, and progress graph.');
+                                })())
+                            ),
+                            h('button', {
+                                type: 'button',
+                                onClick: () => {
+                                    if (!workflowTrack) setWorkflowTrack('fba');
+                                    launchHubTool('fbaworkflow');
+                                },
+                                className: actionClass + ' shrink-0'
+                            }, tt('behavior_lens.today.open_fba_guide', 'Open FBA guide'))
+                        )
                     ),
                     !isParentMode && h('details', { className: 'rounded-xl border border-slate-300 bg-white p-4' },
                         h('summary', { className: 'min-h-11 py-2 text-sm font-bold text-slate-800' }, 'Workspace files and settings'),
@@ -32539,7 +31966,121 @@ Use professional language. Refer to "the student" (not the codename).`;
                             h('button', { type: 'button', onClick: handleSaveWorkspace, className: actionClass }, 'Download backup'),
                             h('button', { type: 'button', onClick: () => fileInputRef.current?.click(), className: actionClass }, 'Load workspace from file')),
                         h('input', { ref: fileInputRef, type: 'file', accept: '.json', onChange: handleLoadWorkspace, 'aria-label': 'Load BehaviorLens workspace JSON file', className: 'hidden' })),
+                    !isParentMode && h('div', { className: 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-700', 'data-bl-import-footer': true },
+                        h('span', null, tt('behavior_lens.workspace.import_privacy_note', 'Clinical records stay in the protected workspace. Other-tool references require an explicit import.')),
+                        h('button', { type: 'button', onClick: importOtherToolReferences, className: 'min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100' }, 'Import other-tool references')),
                     h('p', { className: 'text-sm text-slate-700' }, 'Find specialist tools, learning resources, and practice scenarios in All tools.')
+                );
+            }
+
+            // ── Item 1 & Item 8: 5-Step Behavior Cycle Workspaces (Record / Review / Plan / Monitor / Share) ──
+            if (['record', 'review', 'plan', 'monitor', 'share'].includes(hubView)) {
+                const cycleConfig = {
+                    record: {
+                        title: tt('behavior_lens.cycle.record_title', '1. Record — Define & Gather Data'),
+                        desc: tt('behavior_lens.cycle.record_desc', 'Confirm consent, define the target behavior, interview staff/family/student, and record direct observations in one unified place.'),
+                        primary: ['opdef', 'fbainterview', 'abc', 'consent'],
+                        more: ['observation', 'frequency', 'interval', 'latency', 'dtt', 'taskanalysis', 'ioacalc', 'prefassess', 'nlabc', 'voiceabc', 'batchimport', 'datasheet', 'sessionnotes', 'record']
+                    },
+                    review: {
+                        title: tt('behavior_lens.cycle.review_title', '2. Review — Spot Patterns & Form a Hypothesis'),
+                        desc: tt('behavior_lens.cycle.review_desc', 'Examine triggers, timing, and maintaining consequences offline first, then confirm your team hypothesis.'),
+                        primary: ['overview', 'condprob', 'scatterplot', 'hypothesis', 'analysis'],
+                        more: ['trends', 'heatmap', 'hotspot', 'triangulation', 'competingpathways', 'cantdowontdo', 'impact', 'cultural', 'biascheck', 'reframe', 'audit', 'qualitycheck', 'predict', 'caseload', 'compare']
+                    },
+                    plan: {
+                        title: tt('behavior_lens.cycle.plan_title', '3. Plan — Build One Unified Support Plan (BIP)'),
+                        desc: tt('behavior_lens.cycle.plan_desc', 'Assemble antecedent supports, replacement skills, reinforcement, crisis steps, and goals into one living BIP document.'),
+                        primary: ['bipdoc', 'intervention', 'replacebehavior', 'antecedentmod', 'crisis', 'goals'],
+                        more: ['bipgen', 'pocket', 'fcttemplate', 'contract', 'reinforcer', 'reinforcement', 'drstrategy', 'behaviormomentum', 'token', 'choice', 'traffic', 'cycle', 'deescalate', 'selfcheck', 'selfregulation', 'restorative', 'restitution', 'relmap', 'feasibility', 'mtss', 'riskscreen', 'iepgoals']
+                    },
+                    monitor: {
+                        title: tt('behavior_lens.cycle.monitor_title', '4. Monitor — Track Daily Progress & Fidelity'),
+                        desc: tt('behavior_lens.cycle.monitor_desc', 'Use 1-tap Direct Behavior Ratings (0–10) for feasible daily check-ins alongside single-case graphs and fidelity checks.'),
+                        primary: ['dbr', 'abagraph', 'progressmonitor', 'fidelity', 'effectsize'],
+                        more: ['sessiontracker', 'replacementbehavior', 'treatintegrity', 'scdmanager', 'cumrecord', 'gas', 'socialvalidity', 'maintenance', 'gamify']
+                    },
+                    share: {
+                        title: tt('behavior_lens.cycle.share_title', '5. Share — Send the Plan Into the Classroom & Reports'),
+                        desc: tt('behavior_lens.cycle.share_desc', 'Turn the finished BIP into de-identified classroom accommodations for AlloFlow lesson tools, a Report Writer behavior section, or team/family updates.'),
+                        primary: ['export', 'printreport', 'homenote', 'teamnotes', 'iepprep'],
+                        more: ['progressreport', 'progress', 'bcbahandoff', 'sharing', 'snapshot', 'commlog', 'familyvoice', 'homelog']
+                    }
+                };
+                const stage = cycleConfig[hubView];
+                const toolById = Object.fromEntries(tools.map(item => [item.id, item]));
+                const activeTargets = (targetBehaviors || []).filter(tb => tb && tb.active !== false);
+                const stageCardClass = 'rounded-xl border border-slate-300 bg-white p-4 flex flex-col justify-between gap-3';
+                const renderStageTool = (id) => {
+                    const tool = toolById[id];
+                    if (!tool) return null;
+                    const prerequisite = behaviorLensToolPrerequisite(tool.id, selectedStudent, abcEntries.length);
+                    const disabled = Boolean(tool.disabled || prerequisite);
+                    return h('div', { key: tool.id, className: stageCardClass },
+                        h('div', null,
+                            h('div', { className: 'flex items-center gap-2 mb-1' },
+                                h('span', { 'aria-hidden': 'true', className: 'text-lg' }, tool.icon),
+                                h('h4', { className: 'text-sm font-black text-slate-900' }, DualLabel(tool.title))
+                            ),
+                            h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, tool.desc)
+                        ),
+                        h('button', {
+                            type: 'button',
+                            disabled,
+                            onClick: () => launchHubTool(tool.id),
+                            className: `w-full min-h-11 rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${disabled ? 'border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed' : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`
+                        }, disabled ? (prerequisite || 'Add observations first') : `Open ${tool.title}`)
+                    );
+                };
+
+                return h('div', { className: 'max-w-4xl mx-auto space-y-5', 'data-bl-cycle-stage': hubView },
+                    hubNavigation,
+                    h('header', { className: 'rounded-xl border border-indigo-200 bg-indigo-50/70 p-4' },
+                        h('h2', { className: 'text-xl font-black text-slate-900' }, stage.title),
+                        h('p', { className: 'mt-1 text-sm text-slate-700' }, stage.desc)
+                    ),
+                    // Item 8: Unified Target-Aware Recorder on 1. Record
+                    hubView === 'record' && h('section', { className: 'rounded-xl border-2 border-indigo-300 bg-white p-4 sm:p-5 space-y-3', 'data-bl-unified-recorder': true, 'aria-labelledby': 'bl-unified-rec-title' },
+                        h('h3', { id: 'bl-unified-rec-title', className: 'text-base font-black text-slate-900' }, tt('behavior_lens.recorder.unified_title', 'Unified Recorder — Pick a target and start')),
+                        h('p', { className: 'text-xs text-slate-600' }, tt('behavior_lens.recorder.unified_desc', 'Each defined target already knows how it is measured (count, duration, latency, interval, or ABC note). Tap any target to launch the matching recorder immediately.')),
+                        activeTargets.length > 0
+                            ? h('div', { className: 'space-y-2' },
+                                activeTargets.map(target => h('div', { key: target.id, className: 'flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3' },
+                                    h('div', { className: 'min-w-0 flex-1' },
+                                        h('p', { className: 'text-sm font-bold text-slate-900' }, target.label),
+                                        h('p', { className: 'text-xs text-slate-600' }, tt('behavior_lens.recorder.mode_label', 'Measurement: {mode}', { mode: ({ count: 'Count occurrences', duration: 'Timed duration', latency: 'Latency (cue to response)', interval: 'Interval sampling', context: 'ABC context note' })[target.measurement] || 'Count occurrences' }))
+                                    ),
+                                    h('button', { type: 'button', onClick: () => startTargetMeasurement(target), className: 'min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800' }, tt('behavior_lens.recorder.start_btn', 'Start recording'))
+                                ))
+                            )
+                            : h('div', { className: 'flex flex-wrap gap-2' },
+                                [
+                                    ['abc', tt('behavior_lens.recorder.quick_abc', 'ABC Context Note')],
+                                    ['frequency', tt('behavior_lens.recorder.quick_count', 'Count (Frequency)')],
+                                    ['observation', tt('behavior_lens.recorder.quick_duration', 'Timed Duration / Live')],
+                                    ['interval', tt('behavior_lens.recorder.quick_interval', 'Interval Sampling')],
+                                    ['latency', tt('behavior_lens.recorder.quick_latency', 'Latency Timer')]
+                                ].map(([id, lbl]) => h('button', { key: id, type: 'button', onClick: () => launchHubTool(id), className: 'min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100' }, lbl))
+                            )
+                    ),
+                    // Item 3: Outbound BIP Handoff Card on 5. Share
+                    hubView === 'share' && h('section', { className: 'rounded-xl border-2 border-emerald-300 bg-emerald-50/50 p-4 sm:p-5 space-y-3', 'data-bl-outbound-handoff': true, 'aria-labelledby': 'bl-outbound-handoff-title' },
+                        h('h3', { id: 'bl-outbound-handoff-title', className: 'text-base font-black text-slate-900' }, tt('behavior_lens.handoff.card_title', 'Send the finished plan into the classroom and reports')),
+                        h('p', { className: 'text-xs text-slate-700' }, tt('behavior_lens.handoff.card_desc', 'Turn antecedent strategies and replacement skills from the Unified BIP into de-identified accommodations for AlloFlow lesson tools (with all names stripped), or send a structured behavior section straight to Report Writer inside the protected workspace.')),
+                        h('div', { className: 'flex flex-wrap gap-2' },
+                            h('button', { type: 'button', onClick: () => sendPlanToClassroom(), className: 'min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800' }, tt('behavior_lens.handoff.send_classroom_btn', 'Send accommodations to Classroom Lesson Tools (Names Stripped)')),
+                            h('button', { type: 'button', onClick: () => sendPlanToReportWriter(), className: 'min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800' }, tt('behavior_lens.handoff.send_rw_btn', 'Send behavior section to Report Writer')),
+                            h('button', { type: 'button', onClick: () => launchHubTool('bipdoc'), className: 'min-h-11 rounded-lg border border-slate-400 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50' }, tt('behavior_lens.bipdoc.open_from_support', 'Open Unified BIP Document'))
+                        ),
+                        handoffFeedback && h('p', { role: 'status', className: 'text-xs font-bold text-emerald-900' }, handoffFeedback)
+                    ),
+                    // Core stage tools
+                    h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' }, stage.primary.map(renderStageTool)),
+                    // Specialist shelf for this stage
+                    h('details', { className: 'rounded-xl border border-slate-300 bg-white p-4' },
+                        h('summary', { className: 'min-h-11 py-2 text-sm font-bold text-slate-800 cursor-pointer' }, tt('behavior_lens.cycle.more_tools', 'More specialist tools for this step ({n})', { n: stage.more.filter(id => toolById[id]).length })),
+                        h('div', { className: 'mt-3 grid grid-cols-1 md:grid-cols-2 gap-3' }, stage.more.map(renderStageTool))
+                    )
                 );
             }
 
@@ -32635,22 +32176,40 @@ Use professional language. Refer to "the student" (not the codename).`;
                         className: 'px-3 py-1.5 bg-amber-200 text-amber-800 rounded-lg text-xs font-bold hover:bg-amber-300 transition-all'
                     }, '🗑️ Clear Practice Data')
                 ),
-                // Full Student Summary card
+                // Full Student Summary card (clarifies when AI is off without looking broken)
                 !isParentMode && callGemini && selectedStudent && (abcEntries.length > 0 || observationSessions?.length > 0) &&
-                h('div', { className: `rounded-xl border-2 transition-all overflow-hidden ${fullSummary ? 'border-purple-300 bg-purple-50/30' : 'border-dashed border-purple-200 bg-white hover:border-purple-300'}` },
-                    h('button', { type: 'button', onClick: handleFullSummary,
-                        disabled: summaryLoading,
-                        className: 'w-full flex items-center justify-between p-4 text-start'
-                    },
-                        h('div', { className: 'flex items-center gap-3' },
-                            h('div', { className: 'w-10 h-10 rounded-xl bg-gradient-to-br from-purple-700 to-indigo-700 flex items-center justify-center text-white text-lg' }, '🧠'),
-                            h('div', null,
-                                h('h4', { className: 'text-sm font-black text-purple-800' }, tt('behavior_lens.ui.full_student_summary', 'Full Student Summary')),
-                                h('p', { className: 'text-xs text-purple-500' }, tt('behavior_lens.ui.aisynthesized_behavioral_profile_from_all_data_sou', 'AI-synthesized behavioral profile from all data sources'))
-                            )
+                h('div', { className: `rounded-xl border-2 transition-all overflow-hidden ${fullSummary ? 'border-purple-300 bg-purple-50/30' : !aiConsent ? 'border-slate-200 bg-slate-50/70' : 'border-dashed border-purple-200 bg-white hover:border-purple-300'}`, 'data-bl-full-summary-card': true },
+                    (!aiConsent && !fullSummary)
+                        ? h('div', { className: 'flex flex-wrap items-center justify-between gap-3 p-4' },
+                            h('div', { className: 'flex items-center gap-3 min-w-0' },
+                                h('div', { 'aria-hidden': 'true', className: 'w-10 h-10 rounded-xl bg-slate-200 flex items-center justify-center text-slate-600 text-lg shrink-0' }, '🧠'),
+                                h('div', { className: 'min-w-0' },
+                                    h('h4', { className: 'text-sm font-black text-slate-800' }, tt('behavior_lens.ui.full_student_summary', 'Full Student Summary')),
+                                    h('p', { className: 'text-xs text-slate-600' }, tt('behavior_lens.ui.full_summary_ai_off', 'AI is off. Turn on AI in the header to generate an AI-synthesized profile, or review your data offline in Behavior Overview.'))
+                                )
+                            ),
+                            h('button', {
+                                type: 'button',
+                                onClick: (event) => {
+                                    aiConsentOpenerRef.current = event.currentTarget;
+                                    setShowAiConsentModal(true);
+                                },
+                                className: 'min-h-11 px-3 py-1.5 rounded-lg border border-slate-400 bg-white text-xs font-bold text-slate-800 hover:bg-slate-100 shrink-0'
+                            }, tt('behavior_lens.ai.turn_on_ai', 'Turn on AI'))
+                        )
+                        : h('button', { type: 'button', onClick: handleFullSummary,
+                            disabled: summaryLoading,
+                            className: 'w-full flex items-center justify-between p-4 text-start'
+                        },
+                            h('div', { className: 'flex items-center gap-3' },
+                                h('div', { className: 'w-10 h-10 rounded-xl bg-gradient-to-br from-purple-700 to-indigo-700 flex items-center justify-center text-white text-lg' }, '🧠'),
+                                h('div', null,
+                                    h('h4', { className: 'text-sm font-black text-purple-800' }, tt('behavior_lens.ui.full_student_summary', 'Full Student Summary')),
+                                    h('p', { className: 'text-xs text-purple-500' }, tt('behavior_lens.ui.aisynthesized_behavioral_profile_from_all_data_sou', 'AI-synthesized behavioral profile from all data sources'))
+                                )
+                            ),
+                            h('span', { className: 'text-purple-700 text-xs font-bold' }, summaryLoading ? '⏳ Generating...' : fullSummary ? '▴ Collapse' : '▾ Generate')
                         ),
-                        h('span', { className: 'text-purple-700 text-xs font-bold' }, summaryLoading ? '⏳ Generating...' : fullSummary ? '▴ Collapse' : '▾ Generate')
-                    ),
                     fullSummary && h('div', { className: 'px-5 pb-5' },
                         h('div', { className: 'bg-white rounded-xl border border-purple-200 p-4 text-xs text-slate-700 whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto' }, fullSummary),
                         h('div', { className: 'flex gap-2 mt-3' },
@@ -32696,6 +32255,9 @@ Use professional language. Refer to "the student" (not the codename).`;
                         selfregulation: 'support',
                         sharing: 'utilities',
                         voiceabc: 'data',
+                        bipdoc: 'planning',
+                        dbr: 'data',
+                        fbainterview: 'data',
                     };
                     const categories = [
                         { key: 'data', label: '📋 Data Collection', icon: '📋' },
@@ -32708,17 +32270,97 @@ Use professional language. Refer to "the student" (not the codename).`;
                         { key: 'utilities', label: '🔧 Utilities', icon: '🔧' },
                     ];
 
+                    const AI_ONLY_TOOLS = new Set([
+                        'analysis', 'nlabc', 'voiceabc', 'alloBotChat', 'mipractice', 'obscoach',
+                        'predict', 'counseling', 'record', 'progress', 'progressreport',
+                        'iepgoals', 'iepprep', 'reframe', 'casestudy', 'qualitycheck'
+                    ]);
+                    const AI_OPTIONAL_TOOLS = new Set([
+                        'opdef', 'hypothesis', 'goals', 'contract', 'reinforcer', 'audit',
+                        'triangulation', 'crisis', 'homenote', 'fidelity', 'feasibility',
+                        'gas', 'pocket', 'hotspot', 'familyvoice', 'restitution', 'antecedentmod',
+                        'riskscreen', 'caseload', 'compare', 'mtss', 'printreport',
+                        'competingpathways', 'cantdowontdo', 'bipgen', 'fcttemplate',
+                        'replacebehavior', 'bcbahandoff', 'practicum', 'sandbox', 'fbaworkflow',
+                        'biascheck', 'ioacalc', 'taskanalysis', 'prefassess', 'socialvalidity',
+                        'scdmanager', 'token', 'traffic', 'cycle', 'selfcheck', 'selfregulation',
+                        'datasheet', 'homelog', 'snapshot', 'consent', 'behaviormomentum'
+                    ]);
+                    const TOOL_PLAIN_LANGUAGE = {
+                        abc: { plain: tt('behavior_lens.plain.abc', 'Log what happened before, during, and after'), synonyms: 'record incident triggers consequences notes log meltdown hitting crying elopement' },
+                        observation: { plain: tt('behavior_lens.plain.observation', 'Live timer for count, duration, intervals, or latency'), synonyms: 'timed observation stopwatch measure count duration timer live' },
+                        analysis: { plain: tt('behavior_lens.plain.analysis', 'AI summary of triggers and possible reasons'), synonyms: 'why does behavior happen function patterns ai analysis' },
+                        overview: { plain: tt('behavior_lens.plain.overview', 'Charts, trends, and summary of all saved records'), synonyms: 'dashboard charts graphs summary patterns review offline' },
+                        frequency: { plain: tt('behavior_lens.plain.frequency', 'Tap to count how many times it happens'), synonyms: 'tally counter how many times count clicks' },
+                        interval: { plain: tt('behavior_lens.plain.interval', 'Check at set time intervals (partial, whole, momentary)'), synonyms: 'time sampling timer intervals on task off task' },
+                        condprob: { plain: tt('behavior_lens.plain.condprob', 'How often it happens and when'), synonyms: 'how often it happens and when triggers probability pattern conditional' },
+                        ioacalc: { plain: tt('behavior_lens.plain.ioacalc', 'Check if two observers agree'), synonyms: 'check two observers agree reliability interobserver agreement ioa' },
+                        opdef: { plain: tt('behavior_lens.plain.opdef', 'Describe the target behavior clearly so anyone agrees'), synonyms: 'define target behavior observable measurable dead man test' },
+                        scatterplot: { plain: tt('behavior_lens.plain.scatterplot', 'See what time of day behavior happens most'), synonyms: 'time of day when does behavior happen schedule period blocks' },
+                        latency: { plain: tt('behavior_lens.plain.latency', 'Time how long it takes to start after a direction'), synonyms: 'how long to start delay response time compliance timer' },
+                        dtt: { plain: tt('behavior_lens.plain.dtt', 'Track structured practice trials and prompts'), synonyms: 'discrete trial training trials prompts teaching skill' },
+                        taskanalysis: { plain: tt('behavior_lens.plain.taskanalysis', 'Break a routine into small teachable steps'), synonyms: 'chaining steps routine checklist independent living' },
+                        prefassess: { plain: tt('behavior_lens.plain.prefassess', 'Find what motivates the student'), synonyms: 'rewards motivators likes reinforcers mswo paired choice' },
+                        reinforcer: { plain: tt('behavior_lens.plain.reinforcer', 'Identify motivating rewards and incentives'), synonyms: 'rewards motivators praise incentives preference' },
+                        fcttemplate: { plain: tt('behavior_lens.plain.fcttemplate', 'Teach a safer way to ask (like a break card)'), synonyms: 'break card help card ask for break communication replacement skill fct' },
+                        replacebehavior: { plain: tt('behavior_lens.plain.replacebehavior', 'Choose a safer skill that meets the same need'), synonyms: 'replacement skill alternative behavior break card what to teach instead' },
+                        replacementbehavior: { plain: tt('behavior_lens.plain.replacementbehavior', 'Track practice trials for the new skill'), synonyms: 'replacement skill progress trials independent prompting' },
+                        bipgen: { plain: tt('behavior_lens.plain.bipgen', 'Draft a complete behavior support plan'), synonyms: 'behavior intervention plan bip support plan accommodations strategies' },
+                        intervention: { plain: tt('behavior_lens.plain.intervention', 'Track support strategies, owners, and review dates'), synonyms: 'behavior plan support strategies accommodations bip follow through' },
+                        pocket: { plain: tt('behavior_lens.plain.pocket', 'One-page quick reference plan for classroom staff'), synonyms: 'one page bip cheat sheet sub plan quick reference' },
+                        hypothesis: { plain: tt('behavior_lens.plain.hypothesis', 'Map why the behavior happens (escape, attention, sensory, tangible)'), synonyms: 'why does it happen function escape attention tangible sensory pathway' },
+                        competingpathways: { plain: tt('behavior_lens.plain.competingpathways', 'Compare problem behavior against a replacement path'), synonyms: 'competing behavior pathway fba bip function replacement' },
+                        cantdowontdo: { plain: tt('behavior_lens.plain.cantdowontdo', 'Check whether it is a skill gap or motivation gap'), synonyms: 'skill deficit performance deficit motivation cannot will not' },
+                        abagraph: { plain: tt('behavior_lens.plain.abagraph', 'Line graph with baseline and intervention phases'), synonyms: 'graph chart line plot phase change jaba baseline progress' },
+                        scdmanager: { plain: tt('behavior_lens.plain.scdmanager', 'Compare before and after a support plan'), synonyms: 'single case design baseline reversal multiple baseline before after' },
+                        effectsize: { plain: tt('behavior_lens.plain.effectsize', 'Measure how much the support plan helped'), synonyms: 'did it work effectiveness tau-u nap pnd stats' },
+                        cumrecord: { plain: tt('behavior_lens.plain.cumrecord', 'Running total graph over time'), synonyms: 'cumulative frequency graph rate running total' },
+                        gas: { plain: tt('behavior_lens.plain.gas', 'Rate progress toward a goal on a 5-point scale'), synonyms: 'goal attainment scaling rubric progress scale' },
+                        drstrategy: { plain: tt('behavior_lens.plain.drstrategy', 'Reinforce positive alternatives (DRA, DRI, DRO, DRL)'), synonyms: 'differential reinforcement praise alternative incompatible behavior' },
+                        treatintegrity: { plain: tt('behavior_lens.plain.treatintegrity', 'Check if the plan is followed consistently'), synonyms: 'fidelity implementation checklist following the plan' },
+                        fidelity: { plain: tt('behavior_lens.plain.fidelity', 'Daily checklist to verify plan steps happen'), synonyms: 'implementation check consistency treatment integrity' },
+                        socialvalidity: { plain: tt('behavior_lens.plain.socialvalidity', 'Check if the plan feels workable for staff and family'), synonyms: 'acceptability teacher buy in family feedback tarf irp' },
+                        consent: { plain: tt('behavior_lens.plain.consent', 'Track parent permission and FERPA consent'), synonyms: 'permission form parent signature ferpa privacy release' },
+                        familyvoice: { plain: tt('behavior_lens.plain.familyvoice', 'Gather parent and family input on strengths and triggers'), synonyms: 'parent interview family input home context indirect assessment' },
+                        record: { plain: tt('behavior_lens.plain.record', 'Summarize existing IEP or evaluation notes'), synonyms: 'record review iep history indirect assessment background' },
+                        fbaworkflow: { plain: tt('behavior_lens.plain.fbaworkflow', 'Step-by-step checklist from FBA to BIP and graphing'), synonyms: 'step by step guide start fba bip rti workflow checklist' },
+                        crisis: { plain: tt('behavior_lens.plain.crisis', 'Safety steps for severe or unsafe moments'), synonyms: 'safety plan emergency meltdown aggressive elopement deescalation' },
+                        deescalate: { plain: tt('behavior_lens.plain.deescalate', 'Calm-down scripts and steps during escalation'), synonyms: 'calm down meltdown angry upset deescalation scripts' },
+                        cycle: { plain: tt('behavior_lens.plain.cycle', 'Spot early warning signs before a meltdown'), synonyms: 'escalation cycle calm trigger agitation peak recovery' },
+                        hotspot: { plain: tt('behavior_lens.plain.hotspot', 'Find which class periods or transitions are hardest'), synonyms: 'transitions schedule math reading recess lunch hardest times' },
+                        heatmap: { plain: tt('behavior_lens.plain.heatmap', '4-week calendar view of daily behavior incidents'), synonyms: 'calendar days weeks pattern heatmap' },
+                        token: { plain: tt('behavior_lens.plain.token', 'Visual star or token chart for a student'), synonyms: 'star chart sticker chart reward board student visual' },
+                        choice: { plain: tt('behavior_lens.plain.choice', 'Visual choices a student can tap or point to'), synonyms: 'break options calming choices visual board student' },
+                        traffic: { plain: tt('behavior_lens.plain.traffic', 'Green, yellow, red visual zone poster'), synonyms: 'zones regulation visual poster green yellow red' },
+                        homenote: { plain: tt('behavior_lens.plain.homenote', 'Write a supportive daily or weekly note home'), synonyms: 'parent email message home positive note family update' },
+                        homelog: { plain: tt('behavior_lens.plain.homelog', 'Simple log for parents to share home observations'), synonyms: 'parent log home behavior sleep medication routines' },
+                        export: { plain: tt('behavior_lens.plain.export', 'Download reports, CSV spreadsheets, or printable packets'), synonyms: 'download pdf csv report print share backup' },
+                        progressmonitor: { plain: tt('behavior_lens.plain.progressmonitor', 'Track daily counts against a goal line'), synonyms: 'aim line goal line daily graph trend progress' },
+                        trends: { plain: tt('behavior_lens.plain.trends', 'See whether behavior is improving or increasing'), synonyms: 'trend line chart graph over time' },
+                        batchimport: { plain: tt('behavior_lens.plain.batchimport', 'Upload past behavior data from a CSV file'), synonyms: 'upload spreadsheet csv excel import records' },
+                        bipdoc: { plain: tt('behavior_lens.plain.bipdoc', 'One single behavior plan combining every tool'), synonyms: 'unified bip single behavior plan document review share strategies goals crisis' },
+                        dbr: { plain: tt('behavior_lens.plain.dbr', 'Quick 0 to 10 rating at the end of a class period'), synonyms: 'direct behavior rating dbr 0 to 10 slider daily check progress monitor feasible' },
+                        fbainterview: { plain: tt('behavior_lens.plain.fbainterview', 'Short interview for teacher, family, and student'), synonyms: 'indirect assessment interview facts ask teacher parent student voice setting events triggers' },
+                    };
+
                     const handleToolOpen = launchHubTool;
 
                     const toggleFav = (id) => setFavorites(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
                     const toggleCat = (key) => setCollapsedCategories(prev => ({ ...prev, [key]: !prev[key] }));
 
-                    const toolsWithCat = tools.map(t => ({ ...t, cat: t.cat || catMap[t.id] || 'utilities' }));
-                    const lowerQ = searchQuery.toLowerCase();
+                    const toolsWithCat = tools.map(t => {
+                        const plainMeta = TOOL_PLAIN_LANGUAGE[t.id] || {};
+                        const aiMode = AI_ONLY_TOOLS.has(t.id) ? 'ai-only' : AI_OPTIONAL_TOOLS.has(t.id) ? 'ai-optional' : 'offline';
+                        return { ...t, cat: t.cat || catMap[t.id] || 'utilities', aiMode, plain: plainMeta.plain || '', synonyms: plainMeta.synonyms || '' };
+                    });
+                    const lowerQ = searchQuery.trim().toLowerCase();
+                    const searchTokens = lowerQ ? lowerQ.split(/\s+/).filter(Boolean) : [];
                     const filtered = toolsWithCat.filter(t => {
-                        const matchesSearch = !searchQuery || t.title.toLowerCase().includes(lowerQ) || t.desc.toLowerCase().includes(lowerQ);
+                        const haystack = `${t.title} ${t.desc} ${t.plain} ${t.synonyms}`.toLowerCase();
+                        const matchesSearch = !searchTokens.length || haystack.includes(lowerQ) || searchTokens.every(tok => haystack.includes(tok));
                         const matchesCat = !activeCat || t.cat === activeCat;
-                        return matchesSearch && matchesCat;
+                        const matchesOffline = !offlineOnlyFilter || t.aiMode !== 'ai-only';
+                        return matchesSearch && matchesCat && matchesOffline;
                     });
                     const favTools = toolsWithCat.filter(t => favorites.includes(t.id));
 
@@ -32729,10 +32371,22 @@ Use professional language. Refer to "the student" (not the codename).`;
                         const isDisabled = Boolean(tool.disabled || prerequisite);
                         const titleId = `bl-tool-${tool.id}-title`;
                         const descriptionId = `bl-tool-${tool.id}-description`;
+                        const showBadge = tool.badge && (aiConsent || !/AI Ready/i.test(String(tool.badge)));
+                        const aiBadgeLabel = tool.aiMode === 'offline'
+                            ? tt('behavior_lens.ai.badge_offline', 'Works without AI')
+                            : tool.aiMode === 'ai-optional'
+                                ? (aiConsent ? tt('behavior_lens.ai.badge_optional_on', 'Offline + AI assist') : tt('behavior_lens.ai.badge_optional_off', 'Works without AI'))
+                                : (aiConsent ? tt('behavior_lens.ai.badge_ai_on', 'Uses AI') : tt('behavior_lens.ai.badge_ai_off', 'Needs AI (AI is off)'));
+                        const aiBadgeClass = tool.aiMode === 'ai-only' && !aiConsent
+                            ? 'bg-slate-100 text-slate-700 border border-slate-300'
+                            : tool.aiMode === 'ai-only'
+                                ? 'bg-purple-50 text-purple-800 border border-purple-200'
+                                : 'bg-emerald-50 text-emerald-800 border border-emerald-200';
                         return h('article', {
                             key: tool.id,
                             'aria-labelledby': titleId,
                             'aria-describedby': descriptionId,
+                            'data-bl-ai-mode': tool.aiMode,
                             className: `relative text-start p-5 rounded-xl border-2 transition-all ${cc.border} bg-white shadow-sm ${isDisabled ? 'opacity-60' : cc.hover + ' hover:shadow-md'}`
                         },
                             h('button', {
@@ -32745,8 +32399,12 @@ Use professional language. Refer to "the student" (not the codename).`;
                             }, h('span', { 'aria-hidden': 'true' }, isFav ? '★' : '☆')),
                             h('div', { 'aria-hidden': 'true', className: `w-12 h-12 rounded-xl ${cc.icon} flex items-center justify-center text-2xl mb-3` }, tool.icon),
                             h('h3', { id: titleId, className: 'text-sm font-black text-slate-800 mb-1 pe-8' }, DualLabel(tool.title)),
+                            tool.plain && h('p', { className: 'text-xs font-semibold text-indigo-800 mb-1' }, tool.plain),
                             h('p', { id: descriptionId, className: 'text-xs text-slate-600 leading-relaxed' }, autoTip(tool.desc)),
-                            tool.badge && h('div', { className: `mt-3 inline-block text-xs font-bold px-2 py-0.5 rounded-full ${cc.bg} text-slate-600` }, tool.badge),
+                            h('div', { className: 'mt-3 flex flex-wrap items-center gap-1.5' },
+                                h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${aiBadgeClass}` }, aiBadgeLabel),
+                                showBadge && h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${cc.bg} text-slate-600` }, tool.badge)
+                            ),
                             h('button', {
                                 type: 'button',
                                 disabled: isDisabled,
@@ -32766,26 +32424,36 @@ Use professional language. Refer to "the student" (not the codename).`;
                                 type: 'text',
                                 value: searchQuery,
                                 onChange: (e) => setSearchQuery(e.target.value),
-                                placeholder: tt('behavior_lens.ph.search_81_tools', '🔍  Search 80+ tools…'),
+                                placeholder: tt('behavior_lens.ph.search_tools_plain', 'Search {count} tools by name or problem (e.g., "how often", "two observers", "break card")…', { count: tools.length }),
                                 'aria-label': 'Search BehaviorLens tools',
-                                className: 'w-full px-4 py-3 ps-10 bg-white rounded-xl border border-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm'
+                                className: 'w-full px-4 py-3 ps-4 bg-white rounded-xl border border-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm'
                             }),
                             searchQuery && h('button', { type: 'button',
                                 onClick: () => setSearchQuery(''),
                                 'aria-label': 'Close', className: 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600'
                             }, '✕')
                         ),
-                        // ── Category Filter Chips ──
+                        // ── Category & Offline Filter Chips ──
                         h('div', { className: 'flex flex-wrap gap-2' },
                             h('button', { type: 'button', "aria-label": "All",
-                                onClick: () => setActiveCat(null),
-                                className: `px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${!activeCat ? 'bg-indigo-100 border-indigo-400 text-indigo-700 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
+                                onClick: () => { setActiveCat(null); setOfflineOnlyFilter(false); },
+                                className: `px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${!activeCat && !offlineOnlyFilter ? 'bg-indigo-100 border-indigo-400 text-indigo-700 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
                             }, 'All'),
-                            categories.map(cat => h('button', { type: 'button', 'aria-label': cat.label, 'aria-pressed': activeCat === cat.key,
-                                key: 'chip-' + cat.key,
-                                onClick: () => setActiveCat(activeCat === cat.key ? null : cat.key),
-                                className: `flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${activeCat === cat.key ? 'bg-indigo-100 border-indigo-400 text-indigo-700 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
-                            }, h('span', { className: 'text-sm' }, cat.icon), cat.label.split(' ').slice(1).join(' ')))
+                            h('button', {
+                                type: 'button',
+                                'aria-pressed': offlineOnlyFilter ? 'true' : 'false',
+                                'data-bl-offline-filter': true,
+                                onClick: () => setOfflineOnlyFilter(v => !v),
+                                className: `px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${offlineOnlyFilter ? 'bg-emerald-100 border-emerald-500 text-emerald-900 shadow-sm' : 'bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-50'}`
+                            }, tt('behavior_lens.hub.filter_works_without_ai', 'Works without AI')),
+                            categories.map(cat => {
+                                const cleanCatLabel = cat.label.split(' ').slice(1).join(' ');
+                                return h('button', { type: 'button', 'aria-label': cleanCatLabel, 'aria-pressed': activeCat === cat.key,
+                                    key: 'chip-' + cat.key,
+                                    onClick: () => setActiveCat(activeCat === cat.key ? null : cat.key),
+                                    className: `flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${activeCat === cat.key ? 'bg-indigo-100 border-indigo-400 text-indigo-700 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
+                                }, h('span', { 'aria-hidden': 'true', className: 'text-sm' }, cat.icon), cleanCatLabel);
+                            })
                         ),
 
                         // ── Quick Launch Bar (BCBA-priority tools) ──
@@ -32893,12 +32561,14 @@ Use professional language. Refer to "the student" (not the codename).`;
                         ),
 
                         // ── Categorized Tool Grid (or search/filter results) ──
-                        (searchQuery || activeCat)
+                        (searchQuery || activeCat || offlineOnlyFilter)
                             ? h('div', null,
                                 h('div', { className: 'text-xs font-bold text-slate-600 mb-2' },
                                     searchQuery
-                                        ? `${filtered.length} result${filtered.length !== 1 ? 's' : ''} for "${searchQuery}"${activeCat ? ' in ' + categories.find(c => c.key === activeCat)?.label : ''}`
-                                        : `${filtered.length} tool${filtered.length !== 1 ? 's' : ''} in ${categories.find(c => c.key === activeCat)?.label || activeCat}`
+                                        ? `${filtered.length} result${filtered.length !== 1 ? 's' : ''} for "${searchQuery}"${activeCat ? ' in ' + categories.find(c => c.key === activeCat)?.label : ''}${offlineOnlyFilter ? ' · Works without AI' : ''}`
+                                        : offlineOnlyFilter && !activeCat
+                                            ? tt('behavior_lens.hub.filter_offline_count', '{n} tools work without AI', { n: filtered.length })
+                                            : `${filtered.length} tool${filtered.length !== 1 ? 's' : ''} in ${categories.find(c => c.key === activeCat)?.label || activeCat}${offlineOnlyFilter ? ' · Works without AI' : ''}`
                                 ),
                                 h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-4' }, filtered.map(renderCard))
                             )
@@ -32935,6 +32605,9 @@ Use professional language. Refer to "the student" (not the codename).`;
                                 onClick: () => fileInputRef.current?.click(),
                                 className: 'flex items-center gap-1.5 px-4 py-2 bg-emerald-50 border border-emerald-600 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all'
                             }, '📂 ', tt('behavior_lens.hub.load_workspace', 'Load Workspace')),
+                            !isParentMode && h('button', { type: 'button', onClick: importOtherToolReferences,
+                                className: 'flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all'
+                            }, 'Import other-tool references'),
                             h('input', { ref: fileInputRef, type: 'file', accept: '.json', onChange: handleLoadWorkspace, 'aria-label': 'Load BehaviorLens workspace JSON file', className: 'hidden' }),
                             h('input', { ref: compareFileInputRef, type: 'file', accept: '.json', multiple: true, onChange: handleLoadComparisonFiles, 'aria-label': 'Load BehaviorLens workspaces for comparison', className: 'hidden' }),
                             lastSavedAt && h('span', { className: 'text-xs text-slate-600 italic' }, `Last backup: ${new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
@@ -33058,10 +32731,7 @@ Use professional language. Refer to "the student" (not the codename).`;
             onKeyDown: handleBehaviorLensDialogKeyDown
         },
             h('div', { id: 'behavior-lens-live-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'bl-sr-only' }, _blAnnouncement),
-            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200 bg-indigo-50 px-4 py-2 text-sm text-indigo-950' },
-                h('span', null, 'Clinical records stay in the protected workspace. Other-tool references require an explicit import.'),
-                h('button', { type: 'button', onClick: importOtherToolReferences, className: 'min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 font-bold' }, 'Import other-tool references')),
-            // Top bar
+            // Top bar (calm header: active alerts visible, routine status in one menu, unified role switcher)
             h('div', { className: 'bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm shrink-0 z-10' },
                 h('div', { className: 'bl-app-header px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2' },
                     h('div', { className: 'flex items-center gap-3 min-w-0 flex-1' },
@@ -33133,6 +32803,9 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     alloBotChat: tt('behavior_lens.allobot_chat.title', 'Ask AlloBot'),
                                     skilltracker: 'Skill Tracker & Mentorship',
                                     heatmap: 'Behavior Timeline Heatmap',
+                                    bipdoc: tt('behavior_lens.bipdoc.title', 'Unified Behavior Plan (BIP)'),
+                                    dbr: tt('behavior_lens.dbr.title', 'Direct Behavior Rating (0–10)'),
+                                    fbainterview: tt('behavior_lens.interview.title', 'Structured FBA Interview'),
                                 })[activePanel] || ''
                             )
                         )
@@ -33140,8 +32813,9 @@ Use professional language. Refer to "the student" (not the codename).`;
                     h('button', { type: 'button', ref: behaviorLensCloseRef, 'aria-label': 'Close BehaviorLens', onClick: onClose,
                         className: 'shrink-0 ms-auto min-w-11 min-h-11 p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-colors' }, h(X, { size: 24, 'aria-hidden': 'true' })),
                     h('div', { className: 'w-full flex flex-wrap items-center gap-2' },
-                        // Data Quality Badge
+                        // Data Quality Badge (shown only when a student has logged ABC data)
                         selectedStudent && abcEntries.length > 0 && h(DataQualityBadge, { abcEntries, t }),
+                        // Active workspace warnings stay immediately visible
                         workspaceCapacityWarning && h('div', {
                             role: 'status',
                             'aria-label': 'BehaviorLens browser storage nearing capacity',
@@ -33160,35 +32834,65 @@ Use professional language. Refer to "the student" (not the codename).`;
                             className: 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-amber-50 border-amber-300 text-amber-800',
                             title: 'Local workspace changes are waiting for cloud synchronization'
                         }, 'Local changes pending'),
-                        // Cloud Sync Status Badge
-                        !sensitiveWorkspace && !isCanvasEnv && h('div', {
+                        // Active cloud sync issues stay immediately visible
+                        !sensitiveWorkspace && !isCanvasEnv && ['syncing', 'conflict', 'too-large', 'offline'].includes(cloudSync.syncStatus) && h('div', {
                             role: 'status',
                             'aria-label': cloudSync.syncStatus === 'too-large' ? 'Too large for cloud sync; saved in this browser' : cloudSync.syncStatus === 'conflict' ? 'Cloud sync conflict' : cloudSync.syncStatus === 'offline' ? (cloudSync.pendingSaveCount > 0 ? 'Cloud offline; local changes queued for retry' : 'Cloud offline; local storage active') : 'Cloud sync status',
                             className: `flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all ${
-                                cloudSync.syncStatus === 'synced' ? 'bg-sky-50 border-sky-200 text-sky-700' :
                                 cloudSync.syncStatus === 'syncing' ? 'bg-amber-50 border-amber-200 text-amber-700 animate-pulse motion-reduce:animate-none' :
                                 cloudSync.syncStatus === 'conflict' || cloudSync.syncStatus === 'too-large' ? 'bg-orange-50 border-orange-300 text-orange-700' :
-                                cloudSync.syncStatus === 'offline' ? 'bg-red-50 border-red-200 text-red-800' :
-                                'bg-slate-50 border-slate-200 text-slate-600'
+                                'bg-red-50 border-red-200 text-red-800'
                             }`,
-                            title: cloudSync.syncStatus === 'synced' ? 'Data synced to cloud' :
-                                   cloudSync.syncStatus === 'syncing' ? 'Syncing...' :
+                            title: cloudSync.syncStatus === 'syncing' ? 'Syncing...' :
                                    cloudSync.syncStatus === 'conflict' ? 'A newer cloud copy exists; choose which copy to keep' :
                                    cloudSync.syncStatus === 'too-large' ? 'This student\'s data is larger than one cloud copy can hold (1 MB). It is saved in this browser; export a backup to keep a copy.' :
-                                   cloudSync.syncStatus === 'offline' ? (cloudSync.pendingSaveCount > 0 ? 'Cloud offline — local changes queued for retry' : 'Cloud offline — using local storage') :
-                                   cloudSync.syncStatus === 'disabled' ? 'Cloud sync disabled' : 'Cloud sync idle'
+                                   (cloudSync.pendingSaveCount > 0 ? 'Cloud offline — local changes queued for retry' : 'Cloud offline — using local storage')
                         },
-                            cloudSync.syncStatus === 'synced' ? '☁️ Synced' :
                             cloudSync.syncStatus === 'syncing' ? 'Syncing' :
                             cloudSync.syncStatus === 'conflict' ? 'Conflict' :
                             cloudSync.syncStatus === 'too-large' ? 'Too large to sync' :
-                            cloudSync.syncStatus === 'offline' ? (cloudSync.pendingSaveCount > 0 ? '⚡ Queued' : '⚡ Offline') :
-                            '💾 Local'
+                            (cloudSync.pendingSaveCount > 0 ? '⚡ Queued' : '⚡ Offline')
                         ),
-                        isCanvasEnv && h('div', {
-                            className: 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-slate-50 border-slate-200 text-slate-600',
-                            title: (tt('behavior_lens.raw.canvas_environment_local_storage_only', 'Canvas environment — local storage only'))
-                        }, '💾 Local only'),
+                        // Consolidated Workspace Status menu (sync, storage, data quality in one calm control)
+                        h('div', { className: 'relative', 'data-bl-status-menu': true },
+                            h('button', {
+                                type: 'button',
+                                'aria-label': tt('behavior_lens.header.workspace_status_aria', 'Workspace status'),
+                                'aria-expanded': showWorkspaceStatus ? 'true' : 'false',
+                                onClick: () => setShowWorkspaceStatus(v => !v),
+                                className: 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors'
+                            },
+                                h('span', { 'aria-hidden': 'true', className: `w-2 h-2 rounded-full ${(workspaceCapacityWarning || localTabConflict || cloudSync.syncStatus === 'conflict' || cloudSync.syncStatus === 'offline') ? 'bg-amber-500' : 'bg-emerald-500'}` }),
+                                isCanvasEnv
+                                    ? tt('behavior_lens.header.status_local_only', 'Local only')
+                                    : !sensitiveWorkspace && cloudSync.syncStatus === 'synced'
+                                        ? tt('behavior_lens.header.status_synced', 'Synced')
+                                        : tt('behavior_lens.header.status_local', 'Protected local'),
+                                h('span', { 'aria-hidden': 'true' }, '▾')
+                            ),
+                            showWorkspaceStatus && h('div', {
+                                className: 'absolute left-0 top-9 z-50 w-72 max-w-[85vw] rounded-xl border border-slate-300 bg-white p-3 shadow-xl space-y-2.5 text-xs text-slate-700',
+                                onClick: e => e.stopPropagation()
+                            },
+                                h('div', { className: 'flex items-center justify-between border-b border-slate-100 pb-2' },
+                                    h('span', { className: 'font-bold text-slate-800' }, tt('behavior_lens.header.status_panel_title', 'Workspace status')),
+                                    h('button', { type: 'button', 'aria-label': tt('behavior_lens.header.close_status_aria', 'Close workspace status'), onClick: () => setShowWorkspaceStatus(false), className: 'text-slate-600 hover:text-slate-800 px-1' }, '✕')
+                                ),
+                                h('p', { role: 'status', className: 'text-xs text-slate-700' },
+                                    isCanvasEnv
+                                        ? tt('behavior_lens.raw.canvas_environment_local_storage_only', 'Canvas environment — local storage only')
+                                        : sensitiveWorkspace
+                                            ? tt('behavior_lens.header.status_protected_desc', 'Protected workspace stays on this device.')
+                                            : cloudSync.syncStatus === 'synced'
+                                                ? tt('behavior_lens.header.status_synced_desc', 'Data synced to cloud.')
+                                                : tt('behavior_lens.header.status_local_desc', 'Saved locally in this browser.')
+                                ),
+                                !isParentMode && h('div', { className: 'flex flex-wrap gap-2 pt-1 border-t border-slate-100' },
+                                    h('button', { type: 'button', onClick: () => { setShowWorkspaceStatus(false); importOtherToolReferences(); }, className: 'px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-800 hover:bg-slate-100' }, tt('behavior_lens.header.import_refs_short', 'Import references')),
+                                    h('button', { type: 'button', onClick: () => { setShowWorkspaceStatus(false); handleSaveWorkspace(); }, className: 'px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 font-bold text-indigo-800 hover:bg-indigo-100' }, tt('behavior_lens.hub.download_backup', 'Download backup'))
+                                )
+                            )
+                        ),
                         // ─── AI consent toggle (FERPA gate for Gemini API) ──
                         h('button', { type: 'button',
                             'aria-label': aiConsent ? 'AI is on — click to turn off' : 'AI is off — click to enable',
@@ -33207,13 +32911,33 @@ Use professional language. Refer to "the student" (not the codename).`;
                                 ? (tt('behavior_lens.ai.toggle_title_on', 'AI ON — student data is sent to Gemini for analysis. Click to turn off.'))
                                 : (tt('behavior_lens.ai.toggle_title_off', 'AI OFF — no student data leaves this browser. Click to enable.'))
                         }, aiConsent ? '🤖 AI: ON' : '🤖 AI: OFF'),
-                        // Parent Mode toggle
-                        activePanel === 'hub' && !familyOnly && h('button', { type: 'button', 'aria-label': 'Family Mode', 'aria-pressed': isParentMode,
-                            onClick: () => setUserRole(isParentMode ? lastStaffRoleRef.current : 'parent'),
-                            className: `px-3 py-1.5 rounded-full text-xs font-bold transition-all border ${isParentMode
-                                ? 'bg-blue-700 text-white border-blue-500 shadow-md'
-                                : 'bg-white text-slate-600 border-slate-200 hover:border-blue-600 hover:text-blue-500'}`
-                        }, isParentMode ? '👨‍👩‍👧 ' + (tt('behavior_lens.family_mode', 'Family Mode')) : '👨‍👩‍👧 ' + (tt('behavior_lens.family', 'Family'))),
+                        // Unified Role switcher (Teacher | Specialist | Family)
+                        activePanel === 'hub' && !familyOnly && h('div', {
+                            role: 'group',
+                            'aria-label': tt('behavior_lens.header.role_switcher_aria', 'Workspace role'),
+                            'data-bl-role-switcher': true,
+                            className: 'inline-flex items-center rounded-full border border-slate-300 bg-slate-50 p-0.5'
+                        },
+                            h('button', {
+                                type: 'button',
+                                'aria-pressed': userRole === 'teacher' ? 'true' : 'false',
+                                onClick: () => setUserRole('teacher'),
+                                className: `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${userRole === 'teacher' ? 'bg-indigo-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`
+                            }, tt('behavior_lens.role.teacher', 'Teacher')),
+                            h('button', {
+                                type: 'button',
+                                'aria-pressed': userRole === 'bcba' ? 'true' : 'false',
+                                onClick: () => setUserRole('bcba'),
+                                className: `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${userRole === 'bcba' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`
+                            }, tt('behavior_lens.role.specialist', 'Specialist')),
+                            h('button', {
+                                type: 'button',
+                                'aria-label': 'Family Mode',
+                                'aria-pressed': isParentMode,
+                                onClick: () => setUserRole(isParentMode ? lastStaffRoleRef.current : 'parent'),
+                                className: `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${isParentMode ? 'bg-blue-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`
+                            }, isParentMode ? tt('behavior_lens.family_mode', 'Family Mode') : tt('behavior_lens.family', 'Family'))
+                        ),
                         // Per-tool export button (all non-hub panels)
                         activePanel !== 'hub' && !isParentMode && h('div', { className: 'relative' },
                             h('button', { type: 'button', 'aria-label': 'Export this tool', 'aria-expanded': showExportMenu,
@@ -33316,6 +33040,8 @@ Use professional language. Refer to "the student" (not the codename).`;
                     onUpdateSession: isParentMode ? undefined : handleUpdateObsSession,
                     onReport: isParentMode ? undefined : () => openPanel('progressreport'),
                     onSupport: isParentMode ? undefined : () => openPanel('intervention'),
+                    onOpenDbr: isParentMode ? undefined : () => openPanel('dbr'),
+                    onOpenBip: isParentMode ? undefined : () => openPanel('bipdoc'),
                     key: activeStudentId || selectedStudent,
                     onRecord: isParentMode ? () => openPanel('homelog') : targetId => startAbcObservation(targetId, 'overview'),
                     onEdit: isParentMode ? undefined : entryId => {
@@ -33349,6 +33075,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                     abcEntries,
                     observationSessions,
                     studentName: selectedStudent,
+                    targetBehaviors,
                     aiAnalysis: currentAnalysis,
                     t,
                     onOpenAlloSheetReview: openAlloSheetHandoffReview
@@ -33535,6 +33262,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                     key: activeStudentId || selectedStudent,
                     targetBehaviors,
                     onDefineTarget: () => openPanel('opdef'),
+                    onOpenBip: () => openPanel('bipdoc'),
                     onReviewTarget: targetId => {
                         setToolState(previous => ({ ...previous, observationReviewFilters: { targetId, dateRange: 0, page: 0 } }));
                         openPanel('overview');
@@ -33547,6 +33275,31 @@ Use professional language. Refer to "the student" (not the codename).`;
                     t,
                     addToast
                 }),
+                activePanel === 'bipdoc' && h(UnifiedBipDocument, {
+                    key: activeStudentId || selectedStudent,
+                    studentName: selectedStudent,
+                    targetBehaviors,
+                    aiAnalysis: currentAnalysis,
+                    onOpenTool: launchHubTool,
+                    onSendToClassroom: sendPlanToClassroom,
+                    onSendToReportWriter: sendPlanToReportWriter,
+                    t,
+                    addToast
+                }),
+                activePanel === 'dbr' && h(DirectBehaviorRatingPanel, {
+                    key: activeStudentId || selectedStudent,
+                    studentName: selectedStudent,
+                    targetBehaviors,
+                    t,
+                    addToast
+                }),
+                activePanel === 'fbainterview' && h(StructuredFbaInterview, {
+                    key: activeStudentId || selectedStudent,
+                    studentName: selectedStudent,
+                    onOpenTool: launchHubTool,
+                    t,
+                    addToast
+                }),
                 activePanel === 'progress' && h(ProgressNarrativeGenerator, {
                     studentName: selectedStudent,
                     abcEntries,
@@ -33556,14 +33309,14 @@ Use professional language. Refer to "the student" (not the codename).`;
                     t,
                     addToast
                 }),
-                activePanel === 'sandbox' && h(PracticeSandbox, {
+                activePanel === 'sandbox' && h(BehaviorLensLearningSlot, { slotName: 'PracticeSandbox', slotProps: {
                     onLoadScenario: handleLoadScenario,
                     abcEntries,
                     callGemini: callGeminiWithContext,
                     t,
                     addToast
-                }),
-                activePanel === 'glossary' && h(ABAGlossary, { t }),
+                } }),
+                activePanel === 'glossary' && h(BehaviorLensLearningSlot, { slotName: 'ABAGlossary', slotProps: { t } }),
                 activePanel === 'fbaworkflow' && h(GuidedWorkflowHub, {
                     // Steps name 'observation' / 'analysis', which only launchHubTool opens
                     // (setActivePanel showed an empty panel) and it checks for a student.
@@ -33572,6 +33325,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                     targetBehaviors,
                     observationSessions,
                     aiAnalysis: currentAnalysis,
+                    aiConsent,
                     callGemini: callGeminiWithContext,
                     alloBotRef: null,
                     workflowTrack,
@@ -33720,24 +33474,24 @@ Use professional language. Refer to "the student" (not the codename).`;
                     t,
                     addToast
                 }),
-                activePanel === 'pdpath' && h(PDLearningPath, {
+                activePanel === 'pdpath' && h(BehaviorLensLearningSlot, { slotName: 'PDLearningPath', slotProps: {
                     t,
                     addToast,
                     onOpenTool: launchHubTool
-                }),
-                activePanel === 'abaquiz' && h(ABAQuiz, {
+                } }),
+                activePanel === 'abaquiz' && h(BehaviorLensLearningSlot, { slotName: 'ABAQuiz', slotProps: {
                     t,
                     addToast
-                }),
-                activePanel === 'functionquiz' && h(FunctionQuiz, {
+                } }),
+                activePanel === 'functionquiz' && h(BehaviorLensLearningSlot, { slotName: 'FunctionQuiz', slotProps: {
                     t,
                     addToast
-                }),
-                activePanel === 'casestudy' && h(CaseStudyEngine, {
+                } }),
+                activePanel === 'casestudy' && h(BehaviorLensLearningSlot, { slotName: 'CaseStudyEngine', slotProps: {
                     callGemini: callGeminiWithContext,
                     t,
                     addToast
-                }),
+                } }),
                 activePanel === 'bcbahandoff' && h(BCBAHandoff, {
                     studentName: selectedStudent,
                     abcEntries,
@@ -33767,12 +33521,12 @@ Use professional language. Refer to "the student" (not the codename).`;
                     t,
                     addToast
                 }),
-                activePanel === 'mipractice' && h(MIPractice, {
+                activePanel === 'mipractice' && h(BehaviorLensLearningSlot, { slotName: 'MIPractice', slotProps: {
                     // A fictional role-play: the open student's profile and notes are not sent.
                     callGemini: callGeminiGuarded,
                     t,
                     addToast
-                }),
+                } }),
                 activePanel === 'replacementbehavior' && h(ReplacementBehavior, {
                     t,
                     addToast
@@ -35005,17 +34759,471 @@ Use professional language. Refer to "the student" (not the codename).`;
     // Preserve the long-standing source-introspection contract used by the
     // focused BehaviorLens characterization suite.
     BehaviorLensRuntimeBoundary.toString = () => BehaviorLensApp.toString();
+    // ─── Standalone Zero-Setup Learn & Practice Workspace (Synthetic Data Only) ──
+    // Opens outside SensitiveWorkspace.Boundary with zero password, zero localStorage/sessionStorage
+    // reads or writes, zero Firebase calls, and zero Gemini AI calls so students and educators
+    // can learn ABA/FBA workflows and practice on realistic synthetic cases in under two minutes.
+    const createSyntheticPracticeCases = () => {
+        const makeDate = (daysAgo, hour, minute) => {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            d.setHours(hour, minute, 0, 0);
+            return d.toISOString();
+        };
+        const makeLocalDay = (daysAgo) => {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            return blLocalDateKey(d);
+        };
+        return {
+            maya_escape: {
+                id: 'maya_escape',
+                name: 'Maya (Synthetic Case - Math Escape)',
+                summary: 'Grade 4 synthetic case: leaving seat during independent multi-step math tasks; responds well to a visual break card.',
+                targetBehaviors: [
+                    {
+                        id: 'syn-tb-maya-1',
+                        label: 'Leaves assigned seat during math',
+                        measurement: 'count',
+                        active: true,
+                        operationalDefinition: 'Stands up and walks more than 3 feet away from desk during independent math work without teacher permission.'
+                    }
+                ],
+                abcEntries: [
+                    { id: 'syn-m1', occurredAt: makeDate(6, 9, 20), timestamp: makeDate(6, 9, 20), localDate: makeLocalDay(6), antecedent: 'Independent math worksheet handed out', behavior: 'Leaves assigned seat during math', consequence: 'Teacher paused worksheet and walked with student in hallway', setting: 'Room 104 - Math', intensity: 3, duration: 180, notes: 'Synthetic example entry.' },
+                    { id: 'syn-m2', occurredAt: makeDate(5, 9, 30), timestamp: makeDate(5, 9, 30), localDate: makeLocalDay(5), antecedent: 'Multi-step fraction word problem assigned', behavior: 'Leaves assigned seat during math', consequence: 'Sent to calm corner; worksheet removed', setting: 'Room 104 - Math', intensity: 3, duration: 240, notes: 'Synthetic example entry.' },
+                    { id: 'syn-m3', occurredAt: makeDate(4, 9, 15), timestamp: makeDate(4, 9, 15), localDate: makeLocalDay(4), antecedent: 'Independent math practice timer started', behavior: 'Leaves assigned seat during math', consequence: 'Teacher verbally redirected and shortened assignment', setting: 'Room 104 - Math', intensity: 2, duration: 120, notes: 'Synthetic example entry.' },
+                    { id: 'syn-m4', occurredAt: makeDate(3, 13, 10), timestamp: makeDate(3, 13, 10), localDate: makeLocalDay(3), antecedent: 'Quiet reading with partner choice', behavior: 'Asked for help with word', consequence: 'Peer assisted; stayed engaged', setting: 'Room 104 - Reading', intensity: 1, duration: 30, notes: 'Synthetic non-math comparison entry.' },
+                    { id: 'syn-m5', occurredAt: makeDate(2, 9, 25), timestamp: makeDate(2, 9, 25), localDate: makeLocalDay(2), antecedent: 'Independent math worksheet handed out', behavior: 'Leaves assigned seat during math', consequence: 'Prompted to use 2-minute break card; returned to finish 2 items', setting: 'Room 104 - Math', intensity: 2, duration: 90, notes: 'Synthetic intervention trial.' },
+                    { id: 'syn-m6', occurredAt: makeDate(1, 9, 20), timestamp: makeDate(1, 9, 20), localDate: makeLocalDay(1), antecedent: 'Multi-step fraction word problem assigned', behavior: 'Used break card appropriately', consequence: 'Received 2-minute break and specific praise', setting: 'Room 104 - Math', intensity: 1, duration: 120, notes: 'Synthetic replacement skill entry.' }
+                ],
+                observationSessions: [
+                    { id: 'syn-mo1', timestamp: makeDate(6, 9, 30), method: 'frequency', behavior: 'Leaves assigned seat during math', duration: 900, phase: 'Baseline', observer: 'Practice Observer', data: { count: 5, totalCount: 5 } },
+                    { id: 'syn-mo2', timestamp: makeDate(5, 9, 30), method: 'frequency', behavior: 'Leaves assigned seat during math', duration: 900, phase: 'Baseline', observer: 'Practice Observer', data: { count: 4, totalCount: 4 } },
+                    { id: 'syn-mo3', timestamp: makeDate(4, 9, 30), method: 'frequency', behavior: 'Leaves assigned seat during math', duration: 900, phase: 'Baseline', observer: 'Practice Observer', data: { count: 5, totalCount: 5 } },
+                    { id: 'syn-mo4', timestamp: makeDate(2, 9, 30), method: 'frequency', behavior: 'Leaves assigned seat during math', duration: 900, phase: 'Break Card', observer: 'Practice Observer', data: { count: 2, totalCount: 2 } },
+                    { id: 'syn-mo5', timestamp: makeDate(1, 9, 30), method: 'frequency', behavior: 'Leaves assigned seat during math', duration: 900, phase: 'Break Card', observer: 'Practice Observer', data: { count: 1, totalCount: 1 } }
+                ],
+                sessionHistory: [
+                    { id: 'syn-mh1', date: makeLocalDay(6), phase: 'Baseline', value: 5, behavior: 'Leaves assigned seat during math' },
+                    { id: 'syn-mh2', date: makeLocalDay(5), phase: 'Baseline', value: 4, behavior: 'Leaves assigned seat during math' },
+                    { id: 'syn-mh3', date: makeLocalDay(4), phase: 'Baseline', value: 5, behavior: 'Leaves assigned seat during math' },
+                    { id: 'syn-mh4', date: makeLocalDay(2), phase: 'Break Card', value: 2, behavior: 'Leaves assigned seat during math' },
+                    { id: 'syn-mh5', date: makeLocalDay(1), phase: 'Break Card', value: 1, behavior: 'Leaves assigned seat during math' }
+                ],
+                initialToolState: {
+                    dbrRatings: [
+                        { id: 'syn-dbr-1', occurredAt: makeDate(6, 10, 0), localDate: makeLocalDay(6), periodLabel: 'Math', targetId: 'syn-tb-maya-1', targetLabel: 'Leaves assigned seat during math', rating: 8, dimension: 'target_behavior', phase: 'Baseline', notes: 'Synthetic baseline rating' },
+                        { id: 'syn-dbr-2', occurredAt: makeDate(5, 10, 0), localDate: makeLocalDay(5), periodLabel: 'Math', targetId: 'syn-tb-maya-1', targetLabel: 'Leaves assigned seat during math', rating: 7, dimension: 'target_behavior', phase: 'Baseline', notes: 'Synthetic baseline rating' },
+                        { id: 'syn-dbr-3', occurredAt: makeDate(2, 10, 0), localDate: makeLocalDay(2), periodLabel: 'Math', targetId: 'syn-tb-maya-1', targetLabel: 'Leaves assigned seat during math', rating: 3, dimension: 'target_behavior', phase: 'Intervention', notes: 'Used break card twice' },
+                        { id: 'syn-dbr-4', occurredAt: makeDate(1, 10, 0), localDate: makeLocalDay(1), periodLabel: 'Math', targetId: 'syn-tb-maya-1', targetLabel: 'Leaves assigned seat during math', rating: 2, dimension: 'target_behavior', phase: 'Intervention', notes: 'Completed chunked math set' }
+                    ],
+                    fbaInterviews: [
+                        { id: 'syn-iv-1', respondentRole: 'staff', respondentLabel: '4th Grade Math Teacher (Synthetic)', interviewer: 'School Psych Trainee', interviewDate: makeLocalDay(7), strengths: 'Strong visual problem solver; enjoys helping peers', settingEvents: 'Fatigue after weekend or late arrival', triggers: 'Independent multi-step fraction worksheets', aftermath: 'Walks in hallway; math worksheet postponed', whatHelps: 'Chunking into 3 problems and offering a 2-minute break card', preferredBreaks: '2-minute hallway stretch or quiet drawing', createdAt: makeDate(7, 15, 0), updatedAt: makeDate(7, 15, 0) }
+                    ],
+                    bipDocument: {
+                        version: 1,
+                        status: 'active',
+                        teamOwner: 'Practice Team (Synthetic)',
+                        reviewDate: makeLocalDay(-14),
+                        targetBehaviors: ['Leaves assigned seat during math'],
+                        hypothesis: { functionLabel: 'Escape from independent multi-step math', settingEvents: 'Fatigue or schedule changes', antecedent: 'Independent math worksheet handed out', behavior: 'Leaves assigned seat during math', consequence: 'Worksheet paused / hallway walk', teamConfirmed: true },
+                        replacementBehavior: { skill: 'Hands teacher a 2-minute visual break card', teachingPlan: 'Model and rehearse break card use before math block' },
+                        antecedentStrategies: ['Chunk math worksheet into 3 problems at a time', 'Visual first/then card on desk'],
+                        reinforcementPlan: { reinforcers: 'Immediate 2-minute break + specific praise', schedule: 'Every independent break-card use during acquisition' },
+                        responseProtocol: 'Calmly point to break card without verbal debate; honor break immediately',
+                        crisisSteps: ['Offer quiet corner with 2-minute timer'],
+                        goals: [{ id: 'syn-g1', text: 'Use break card instead of leaving seat in 4 of 5 math periods' }]
+                    }
+                }
+            },
+            leo_attention: {
+                id: 'leo_attention',
+                name: 'Leo (Synthetic Case - Peer Attention)',
+                summary: 'Grade 6 synthetic case: calling out jokes during whole-group instruction when peers laugh; thrives with structured partner share roles.',
+                targetBehaviors: [
+                    {
+                        id: 'syn-tb-leo-1',
+                        label: 'Calls out without raising hand',
+                        measurement: 'count',
+                        active: true,
+                        operationalDefinition: 'Speaks aloud at conversational or louder volume during whole-group instruction without raising hand or being called on.'
+                    }
+                ],
+                abcEntries: [
+                    { id: 'syn-l1', occurredAt: makeDate(5, 10, 15), timestamp: makeDate(5, 10, 15), localDate: makeLocalDay(5), antecedent: 'Teacher lecturing whole group for 10+ minutes', behavior: 'Calls out without raising hand', consequence: 'Peers laughed; teacher stopped lesson to reprimand', setting: 'Room 208 - ELA', intensity: 2, duration: 15, notes: 'Synthetic example entry.' },
+                    { id: 'syn-l2', occurredAt: makeDate(4, 10, 25), timestamp: makeDate(4, 10, 25), localDate: makeLocalDay(4), antecedent: 'Silent reading wait time after instructions', behavior: 'Calls out without raising hand', consequence: 'Peers looked over and smiled; teacher called Leo\'s name', setting: 'Room 208 - ELA', intensity: 2, duration: 20, notes: 'Synthetic example entry.' },
+                    { id: 'syn-l3', occurredAt: makeDate(3, 14, 5), timestamp: makeDate(3, 14, 5), localDate: makeLocalDay(3), antecedent: 'Whole-group science demo', behavior: 'Calls out without raising hand', consequence: 'Peers chuckled; teacher had 1-on-1 hallway chat', setting: 'Science Lab', intensity: 3, duration: 60, notes: 'Synthetic example entry.' },
+                    { id: 'syn-l4', occurredAt: makeDate(2, 10, 20), timestamp: makeDate(2, 10, 20), localDate: makeLocalDay(2), antecedent: 'Assigned structured turn-and-talk host role', behavior: 'Raised hand to share group summary', consequence: 'Peer applause and teacher praise', setting: 'Room 208 - ELA', intensity: 1, duration: 30, notes: 'Synthetic replacement skill entry.' }
+                ],
+                observationSessions: [
+                    { id: 'syn-lo1', timestamp: makeDate(5, 10, 30), method: 'frequency', behavior: 'Calls out without raising hand', duration: 900, phase: 'Baseline', observer: 'Practice Observer', data: { count: 7, totalCount: 7 } },
+                    { id: 'syn-lo2', timestamp: makeDate(4, 10, 30), method: 'frequency', behavior: 'Calls out without raising hand', duration: 900, phase: 'Baseline', observer: 'Practice Observer', data: { count: 6, totalCount: 6 } },
+                    { id: 'syn-lo3', timestamp: makeDate(2, 10, 30), method: 'frequency', behavior: 'Calls out without raising hand', duration: 900, phase: 'Partner Share Role', observer: 'Practice Observer', data: { count: 2, totalCount: 2 } }
+                ],
+                sessionHistory: [
+                    { id: 'syn-lh1', date: makeLocalDay(5), phase: 'Baseline', value: 7, behavior: 'Calls out without raising hand' },
+                    { id: 'syn-lh2', date: makeLocalDay(4), phase: 'Baseline', value: 6, behavior: 'Calls out without raising hand' },
+                    { id: 'syn-lh3', date: makeLocalDay(2), phase: 'Partner Share Role', value: 2, behavior: 'Calls out without raising hand' }
+                ]
+            },
+            sam_sensory: {
+                id: 'sam_sensory',
+                name: 'Sam (Synthetic Case - Transition Overload)',
+                summary: 'Grade 2 synthetic case: covering ears and dropping to the floor during loud hallway transitions; benefits from noise-reducing headphones and a 2-minute early transition.',
+                targetBehaviors: [
+                    {
+                        id: 'syn-tb-sam-1',
+                        label: 'Drops to floor during hallway transition',
+                        measurement: 'duration',
+                        active: true,
+                        operationalDefinition: 'Sits or lies on the hallway floor while covering ears for 5 or more seconds during class line-up or passing periods.'
+                    }
+                ],
+                abcEntries: [
+                    { id: 'syn-s1', occurredAt: makeDate(5, 11, 45), timestamp: makeDate(5, 11, 45), localDate: makeLocalDay(5), antecedent: 'Bell rang and 3 classes entered loud hallway for lunch', behavior: 'Drops to floor during hallway transition', consequence: 'Class passed by; hallway became quiet after 3 minutes', setting: 'Main Hallway', intensity: 4, duration: 180, notes: 'Synthetic example entry.' },
+                    { id: 'syn-s2', occurredAt: makeDate(4, 14, 10), timestamp: makeDate(4, 14, 10), localDate: makeLocalDay(4), antecedent: 'Fire alarm announcement over loudspeaker before gym', behavior: 'Drops to floor during hallway transition', consequence: 'Aide waited quietly beside Sam until noise ended', setting: 'Gym Corridor', intensity: 4, duration: 240, notes: 'Synthetic example entry.' },
+                    { id: 'syn-s3', occurredAt: makeDate(2, 11, 43), timestamp: makeDate(2, 11, 43), localDate: makeLocalDay(2), antecedent: '2-minute early transition with headphones offered', behavior: 'Walked calmly to cafeteria with visual schedule', consequence: 'Arrived calmly and chose seat', setting: 'Main Hallway', intensity: 1, duration: 45, notes: 'Synthetic antecedent support entry.' }
+                ],
+                observationSessions: [
+                    { id: 'syn-so1', timestamp: makeDate(5, 11, 45), method: 'duration', behavior: 'Drops to floor during hallway transition', duration: 300, phase: 'Baseline', observer: 'Practice Observer', data: { totalDuration: 180 } },
+                    { id: 'syn-so2', timestamp: makeDate(4, 14, 10), method: 'duration', behavior: 'Drops to floor during hallway transition', duration: 300, phase: 'Baseline', observer: 'Practice Observer', data: { totalDuration: 240 } },
+                    { id: 'syn-so3', timestamp: makeDate(2, 11, 43), method: 'duration', behavior: 'Drops to floor during hallway transition', duration: 300, phase: 'Early Transition + Headphones', observer: 'Practice Observer', data: { totalDuration: 0 } }
+                ],
+                sessionHistory: [
+                    { id: 'syn-sh1', date: makeLocalDay(5), phase: 'Baseline', value: 180, behavior: 'Drops to floor during hallway transition' },
+                    { id: 'syn-sh2', date: makeLocalDay(4), phase: 'Baseline', value: 240, behavior: 'Drops to floor during hallway transition' },
+                    { id: 'syn-sh3', date: makeLocalDay(2), phase: 'Early Transition + Headphones', value: 0, behavior: 'Drops to floor during hallway transition' }
+                ]
+            }
+        };
+    };
+
+    const BehaviorLensLearningSlot = ({ slotName, slotProps }) => {
+        const [revision, setRevision] = useState(0);
+        const [timedOut, setTimedOut] = useState(false);
+        const registry = window.AlloModules && window.AlloModules.BehaviorLensLearning;
+        const Comp = registry && typeof registry[slotName] === 'function' ? registry[slotName] : null;
+        useEffect(() => {
+            if (Comp) return undefined;
+            setTimedOut(false);
+            const refresh = () => setRevision(v => v + 1);
+            window.addEventListener('alloflow:module-registry-changed', refresh);
+            try { if (typeof window.__alloLazyBehaviorLensLearning === 'function') window.__alloLazyBehaviorLensLearning(); } catch (_) {}
+            const timer = setTimeout(() => setTimedOut(true), 6000);
+            return () => {
+                clearTimeout(timer);
+                window.removeEventListener('alloflow:module-registry-changed', refresh);
+            };
+        }, [Comp, slotName, revision]);
+        if (Comp) return h(Comp, slotProps || {});
+        return h('div', {
+            role: 'status',
+            'aria-live': 'polite',
+            'data-behavior-lens-learning-slot': slotName,
+            className: 'bg-white rounded-2xl border border-slate-300 p-8 text-center shadow-sm space-y-3'
+        },
+            h('p', { className: 'text-sm font-bold text-slate-800' }, tt('behavior_lens.learning.loading', 'Loading BehaviorLens learning tool...')),
+            h('p', { className: 'text-xs text-slate-600' }, timedOut
+                ? tt('behavior_lens.learning.loading_slow', 'Still loading the training module. Check your connection or tap Retry.')
+                : tt('behavior_lens.learning.loading_sub', 'Training tools load on demand so clinical recording opens faster on phones.')),
+            h('button', {
+                type: 'button',
+                onClick: () => {
+                    setTimedOut(false);
+                    try { if (typeof window.__alloLazyBehaviorLensLearning === 'function') window.__alloLazyBehaviorLensLearning(true); } catch (_) {}
+                    setRevision(v => v + 1);
+                },
+                className: 'min-h-11 px-4 py-2 rounded-lg bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-800'
+            }, tt('behavior_lens.learning.retry', 'Retry loading'))
+        );
+    };
+
+    const BehaviorLensLearnPractice = ({ t, addToast, onClose, onOpenClinical }) => {
+        const casesRef = useRef(null);
+        if (!casesRef.current) casesRef.current = createSyntheticPracticeCases();
+        const cases = casesRef.current;
+
+        const [caseId, setCaseId] = useState('maya_escape');
+        const [activePanel, setActivePanel] = useState('hub');
+        useEffect(() => { try { if (typeof window.__alloLazyBehaviorLensLearning === 'function') window.__alloLazyBehaviorLensLearning(); } catch (_) {} }, []);
+        const [abcEntries, setAbcEntries] = useState(() => cases.maya_escape.abcEntries.slice());
+        const [deletedEntries, setDeletedEntries] = useState([]);
+        const [targetBehaviors, setTargetBehaviors] = useState(() => cases.maya_escape.targetBehaviors.slice());
+        const [observationSessions, setObservationSessions] = useState(() => cases.maya_escape.observationSessions.slice());
+        const [sessionHistory, setSessionHistory] = useState(() => cases.maya_escape.sessionHistory.slice());
+        const [workflowTrack, setWorkflowTrack] = useState('fba');
+        const [workflowSubSteps, setWorkflowSubSteps] = useState({});
+        const [practiceToolState, setPracticeToolState] = useState(() => ({ ...(cases.maya_escape.initialToolState || {}) }));
+        const [practiceCaseName, setPracticeCaseName] = useState(cases.maya_escape.name);
+
+        const activeCase = cases[caseId] || cases.maya_escape;
+        const switchCase = (nextId) => {
+            const c = cases[nextId] || cases.maya_escape;
+            setCaseId(c.id);
+            setPracticeCaseName(c.name);
+            setAbcEntries(c.abcEntries.slice());
+            setDeletedEntries([]);
+            setTargetBehaviors(c.targetBehaviors.slice());
+            setObservationSessions(c.observationSessions.slice());
+            setSessionHistory(c.sessionHistory.slice());
+            setPracticeToolState({ ...(c.initialToolState || {}) });
+            setWorkflowSubSteps({});
+        };
+
+        const handleLoadScenario = (scenarioData) => {
+            if (!scenarioData) return;
+            setPracticeCaseName((scenarioData.name || 'Synthetic Scenario') + ' (Synthetic)');
+            if (Array.isArray(scenarioData.entries)) setAbcEntries(scenarioData.entries.slice());
+            if (Array.isArray(scenarioData.targetBehaviors)) setTargetBehaviors(scenarioData.targetBehaviors.slice());
+            if (Array.isArray(scenarioData.observations)) setObservationSessions(scenarioData.observations.slice());
+            if (addToast) addToast(tt('behavior_lens.practice.scenario_loaded', 'Loaded synthetic practice scenario into memory.'), 'success');
+            setActivePanel('overview');
+        };
+
+        const durableContextValue = useMemo(() => ({
+            state: practiceToolState,
+            setState: setPracticeToolState,
+            studentId: 'synthetic-' + caseId
+        }), [practiceToolState, caseId]);
+
+        const practiceAllowedPanels = new Set([
+            'hub', 'fbaworkflow', 'sandbox', 'abaquiz', 'functionquiz', 'practicum', 'casestudy',
+            'pdpath', 'skilltracker', 'abaguide', 'glossary', 'opdef', 'abc', 'overview',
+            'condprob', 'scatterplot', 'abagraph', 'hypothesis', 'fbainterview', 'bipdoc', 'dbr'
+        ]);
+        const openPracticePanel = (panelId) => {
+            if (practiceAllowedPanels.has(panelId)) {
+                setActivePanel(panelId);
+            } else {
+                if (addToast) addToast(tt('behavior_lens.practice.clinical_only_hint', 'That clinical tool is available in the Protected Clinical Workspace. Opening Behavior Overview in practice mode.'), 'info');
+                setActivePanel('overview');
+            }
+        };
+
+        const sections = [
+            {
+                id: 'learn',
+                heading: tt('behavior_lens.practice.sec_learn', 'Learn the FBA-to-BIP process & ABA foundations'),
+                cards: [
+                    { id: 'fbaworkflow', icon: '🗺️', title: tt('behavior_lens.hub.fbaworkflow_title', 'FBA Workflow Guide'), desc: tt('behavior_lens.practice.card_fbaworkflow', 'Walk through all 8 standard steps with built-in classroom reasoning scenarios.') },
+                    { id: 'abaguide', icon: '📚', title: tt('behavior_lens.abaguide.title', 'ABA Quick Guide'), desc: tt('behavior_lens.practice.card_abaguide', 'Fast visual reference for functions of behavior, reinforcement, and measurement.') },
+                    { id: 'glossary', icon: '📖', title: tt('behavior_lens.hub.glossary_title', 'ABA Concept Glossary'), desc: tt('behavior_lens.practice.card_glossary', 'Plain-language and clinical definitions for core behavioral terms.') },
+                    { id: 'pdpath', icon: '🎓', title: tt('behavior_lens.practice.card_pdpath_title', 'PD Learning Path'), desc: tt('behavior_lens.practice.card_pdpath', 'Self-paced modules on FBA, ABC recording, and replacement behaviors.') },
+                    { id: 'skilltracker', icon: '🏅', title: tt('behavior_lens.practice.card_skill_title', 'Skill Tracker & Mentorship'), desc: tt('behavior_lens.practice.card_skill', 'Check off clinical competencies and track session XP in memory.') },
+                    { id: 'sandbox', icon: '🧪', title: tt('behavior_lens.hub.sandbox_title', 'Practice Sandbox'), desc: tt('behavior_lens.practice.card_sandbox', 'Load additional simulated student cases to explore different behavioral functions.') },
+                ]
+            },
+            {
+                id: 'quizzes',
+                heading: tt('behavior_lens.practice.sec_quizzes', 'Practice clinical reasoning & quizzes'),
+                cards: [
+                    { id: 'functionquiz', icon: '🔍', title: tt('behavior_lens.practice.card_fnquiz_title', 'Identify the Function Quiz'), desc: tt('behavior_lens.practice.card_fnquiz', 'Practice distinguishing Escape, Attention, Tangible, and Sensory patterns.') },
+                    { id: 'abaquiz', icon: '❓', title: tt('behavior_lens.practice.card_abaquiz_title', 'ABA Concept Quiz'), desc: tt('behavior_lens.practice.card_abaquiz', 'Quick knowledge checks with immediate explanations.') },
+                    { id: 'practicum', icon: '🏥', title: tt('behavior_lens.practice.card_practicum_title', 'Virtual Practicum'), desc: tt('behavior_lens.practice.card_practicum', 'Step through simulated case decisions without touching real student data.') },
+                    { id: 'casestudy', icon: '📑', title: tt('behavior_lens.practice.card_casestudy_title', 'Case Study Engine'), desc: tt('behavior_lens.practice.card_casestudy', 'Review multi-phase behavioral cases and reflect on clinical choices.') },
+                ]
+            },
+            {
+                id: 'handson',
+                heading: tt('behavior_lens.practice.sec_handson', 'Try the real tools on synthetic sample data'),
+                cards: [
+                    { id: 'opdef', icon: '🔬', title: tt('behavior_lens.hub.opdef_title', 'Operational Definition Builder'), desc: tt('behavior_lens.practice.card_opdef', 'Practice writing observable, measurable target definitions.') },
+                    { id: 'abc', icon: '📋', title: tt('behavior_lens.hub.abc_title', 'ABC Data Collection'), desc: tt('behavior_lens.practice.card_abc', 'Log simulated antecedent-behavior-consequence notes on the active sample case.') },
+                    { id: 'overview', icon: '📊', title: tt('behavior_lens.overview.title', 'Behavior Overview'), desc: tt('behavior_lens.practice.card_overview', 'Explore live charts and summaries built from the synthetic case.') },
+                    { id: 'condprob', icon: '📐', title: tt('behavior_lens.hub.condprob_title', 'Conditional Probability'), desc: tt('behavior_lens.practice.card_condprob', 'See how often behavior happens and when across triggers and consequences.') },
+                    { id: 'scatterplot', icon: '🗓️', title: tt('behavior_lens.hub.scatterplot_title', 'Scatterplot Analysis'), desc: tt('behavior_lens.practice.card_scatterplot', 'Spot what time of day synthetic incidents cluster.') },
+                    { id: 'abagraph', icon: '📈', title: tt('behavior_lens.hub.abagraph_title', 'ABA Graph Engine'), desc: tt('behavior_lens.practice.card_abagraph', 'Inspect baseline vs. intervention phase lines on a single-case graph.') },
+                    { id: 'hypothesis', icon: '🔗', title: tt('behavior_lens.hypothesis.title', 'Hypothesis Diagram'), desc: tt('behavior_lens.practice.card_hypothesis', 'Map trigger-behavior-consequence pathways for the synthetic student.') },
+                    { id: 'fbainterview', icon: '🗣️', title: tt('behavior_lens.interview.title', 'Structured FBA Interview'), desc: tt('behavior_lens.practice.card_interview', 'Practice staff, family, and student indirect assessment interviews.') },
+                    { id: 'bipdoc', icon: '📑', title: tt('behavior_lens.bipdoc.title', 'Unified Behavior Plan (BIP)'), desc: tt('behavior_lens.practice.card_bipdoc', 'Assemble a complete single-document BIP from synthetic case data.') },
+                    { id: 'dbr', icon: '🎚️', title: tt('behavior_lens.dbr.title', 'Direct Behavior Rating (0–10)'), desc: tt('behavior_lens.practice.card_dbr', 'Log a 0–10 end-of-period rating and inspect the automatic progress graph.') },
+                ]
+            }
+        ];
+
+        const noop = () => {};
+
+        return h(BehaviorLensToolStateContext.Provider, { value: durableContextValue },
+            h('div', {
+                className: 'bl-root fixed inset-0 z-[210] bg-slate-100 flex flex-col',
+                role: 'dialog',
+                'aria-modal': 'true',
+                'aria-labelledby': 'bl-practice-dialog-title',
+                'data-bl-learn-practice': 'true'
+            },
+                // Clear synthetic-only safety bar
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-950 shrink-0' },
+                    h('span', { className: 'font-bold' }, tt('behavior_lens.practice.banner', 'Learn & Practice Mode (Synthetic Data Only) — No password required. Nothing is saved to disk; do not enter real student names or records.')),
+                    h('div', { className: 'flex flex-wrap items-center gap-2' },
+                        typeof onOpenClinical === 'function' && h('button', {
+                            type: 'button',
+                            onClick: onOpenClinical,
+                            className: 'min-h-11 rounded-lg border border-indigo-500 bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800'
+                        }, tt('behavior_lens.practice.open_clinical', 'Switch to Protected Clinical Workspace')),
+                        typeof onClose === 'function' && h('button', {
+                            type: 'button',
+                            'aria-label': tt('behavior_lens.practice.close_aria', 'Close Learn and Practice'),
+                            onClick: onClose,
+                            className: 'min-h-11 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-amber-100'
+                        }, tt('behavior_lens.practice.close', 'Close'))
+                    )
+                ),
+                // Header
+                h('div', { className: 'bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0' },
+                    h('div', { className: 'flex items-center gap-3 min-w-0' },
+                        activePanel !== 'hub' && h('button', {
+                            type: 'button',
+                            'aria-label': tt('behavior_lens.practice.back_aria', 'Back to Learn and Practice tools'),
+                            onClick: () => setActivePanel('hub'),
+                            className: 'min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50'
+                        }, '←'),
+                        h('div', { className: 'min-w-0' },
+                            h('h2', { id: 'bl-practice-dialog-title', className: 'text-lg sm:text-xl font-black text-slate-900 truncate' }, tt('behavior_lens.practice.title', 'BehaviorLens: Learn & Practice')),
+                            h('p', { className: 'text-xs text-slate-600 truncate' }, practiceCaseName + ' · ' + abcEntries.length + ' ' + tt('behavior_lens.practice.abc_count', 'sample ABC notes') + ' · ' + observationSessions.length + ' ' + tt('behavior_lens.practice.obs_count', 'sample sessions'))
+                        )
+                    ),
+                    h('div', { className: 'flex flex-wrap items-center gap-2' },
+                        h('label', { htmlFor: 'bl-practice-case-select', className: 'text-xs font-bold text-slate-700' }, tt('behavior_lens.practice.case_label', 'Sample case:')),
+                        h('select', {
+                            id: 'bl-practice-case-select',
+                            'aria-label': tt('behavior_lens.practice.case_select_aria', 'Choose a synthetic practice case'),
+                            value: caseId,
+                            onChange: (e) => switchCase(e.target.value),
+                            className: 'min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800'
+                        }, Object.values(cases).map(c => h('option', { key: c.id, value: c.id }, c.name))),
+                        h('button', {
+                            type: 'button',
+                            onClick: () => switchCase(caseId),
+                            className: 'min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50'
+                        }, tt('behavior_lens.practice.reset_case', 'Reset sample data'))
+                    )
+                ),
+                // Main body
+                h('div', { className: 'flex-1 overflow-y-auto p-4 sm:p-6' },
+                    activePanel === 'hub' && h('div', { className: 'max-w-5xl mx-auto space-y-6' },
+                        h('div', { className: 'rounded-xl border border-indigo-200 bg-indigo-50/70 p-4' },
+                            h('p', { className: 'text-sm font-bold text-indigo-950' }, activeCase.name),
+                            h('p', { className: 'text-xs text-indigo-900 mt-1' }, activeCase.summary)
+                        ),
+                        sections.map(sec => h('section', { key: sec.id, className: 'space-y-3', 'aria-labelledby': 'bl-practice-sec-' + sec.id },
+                            h('h3', { id: 'bl-practice-sec-' + sec.id, className: 'text-base font-black text-slate-900' }, sec.heading),
+                            h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
+                                sec.cards.map(card => h('article', {
+                                    key: card.id,
+                                    'data-bl-practice-card': card.id,
+                                    className: 'rounded-xl border border-slate-300 bg-white p-4 shadow-sm flex flex-col justify-between gap-3'
+                                },
+                                    h('div', null,
+                                        h('div', { 'aria-hidden': 'true', className: 'text-2xl mb-2' }, card.icon),
+                                        h('h4', { className: 'text-sm font-black text-slate-900' }, card.title),
+                                        h('p', { className: 'text-xs text-slate-600 mt-1 leading-relaxed' }, card.desc)
+                                    ),
+                                    h('button', {
+                                        type: 'button',
+                                        onClick: () => openPracticePanel(card.id),
+                                        className: 'w-full min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100'
+                                    }, tt('behavior_lens.practice.open_tool_btn', 'Open {title}', { title: card.title }))
+                                ))
+                            )
+                        ))
+                    ),
+                    activePanel === 'fbaworkflow' && h(GuidedWorkflowHub, {
+                        setActivePanel: openPracticePanel,
+                        abcEntries,
+                        targetBehaviors,
+                        observationSessions,
+                        aiAnalysis: null,
+                        aiConsent: false,
+                        callGemini: null,
+                        alloBotRef: null,
+                        workflowTrack,
+                        setWorkflowTrack,
+                        workflowSubSteps,
+                        setWorkflowSubSteps,
+                        t,
+                        addToast
+                    }),
+                    activePanel === 'sandbox' && h(BehaviorLensLearningSlot, { slotName: 'PracticeSandbox', slotProps: { onLoadScenario: handleLoadScenario, abcEntries, callGemini: null, t, addToast } }),
+                    activePanel === 'abaguide' && h(ABAQuickGuide, { t }),
+                    activePanel === 'glossary' && h(BehaviorLensLearningSlot, { slotName: 'ABAGlossary', slotProps: { t } }),
+                    activePanel === 'pdpath' && h(BehaviorLensLearningSlot, { slotName: 'PDLearningPath', slotProps: { t, addToast, onOpenTool: openPracticePanel, ephemeralOnly: true } }),
+                    activePanel === 'skilltracker' && h(SkillTracker, { t, addToast, onOpenTool: openPracticePanel, ephemeralOnly: true }),
+                    activePanel === 'abaquiz' && h(BehaviorLensLearningSlot, { slotName: 'ABAQuiz', slotProps: { t, addToast } }),
+                    activePanel === 'functionquiz' && h(BehaviorLensLearningSlot, { slotName: 'FunctionQuiz', slotProps: { t, addToast } }),
+                    activePanel === 'practicum' && h(VirtualPracticum, { t, addToast, callGemini: null }),
+                    activePanel === 'casestudy' && h(BehaviorLensLearningSlot, { slotName: 'CaseStudyEngine', slotProps: { callGemini: null, t, addToast } }),
+                    activePanel === 'opdef' && h(OperationalDefinitionBuilder, {
+                        studentName: practiceCaseName,
+                        studentProfile: {},
+                        targetBehaviors,
+                        setTargetBehaviors,
+                        onRecord: () => openPracticePanel('abc'),
+                        onMeasure: () => openPracticePanel('overview'),
+                        callGemini: null,
+                        t,
+                        addToast
+                    }),
+                    activePanel === 'abc' && h(ABCDataPanel, {
+                        entries: abcEntries,
+                        setEntries: setAbcEntries,
+                        studentName: practiceCaseName,
+                        onAnalyze: () => openPracticePanel('overview'),
+                        analyzing: false,
+                        callGemini: null,
+                        targetBehaviors,
+                        setTargetBehaviors,
+                        deletedEntries,
+                        setDeletedEntries,
+                        appendAuditEvent: noop,
+                        userRole: 'teacher',
+                        recordWorkflowDiagnostic: noop,
+                        t,
+                        addToast
+                    }),
+                    activePanel === 'overview' && h(OverviewPanel, {
+                        familyView: false,
+                        onRecord: () => openPracticePanel('abc'),
+                        abcEntries,
+                        observationSessions,
+                        aiAnalysis: null,
+                        targetBehaviors,
+                        studentName: practiceCaseName,
+                        t
+                    }),
+                    activePanel === 'condprob' && h(ConditionalProbability, { abcEntries, t, addToast }),
+                    activePanel === 'scatterplot' && h(ScatterplotAnalysis, { abcEntries, t, addToast }),
+                    activePanel === 'abagraph' && h(ABAGraphEngine, { sessionHistory, phases: [], designType: 'AB', onExportData: noop, setActivePanel: openPracticePanel, t, addToast }),
+                    activePanel === 'hypothesis' && h(HypothesisDiagram, { abcEntries, aiAnalysis: null, studentName: practiceCaseName, callGemini: null, t, addToast }),
+                    activePanel === 'fbainterview' && h(StructuredFbaInterview, { studentName: practiceCaseName, onOpenTool: openPracticePanel, t, addToast }),
+                    activePanel === 'bipdoc' && h(UnifiedBipDocument, { studentName: practiceCaseName, targetBehaviors, aiAnalysis: null, onOpenTool: openPracticePanel, t, addToast }),
+                    activePanel === 'dbr' && h(DirectBehaviorRatingPanel, { studentName: practiceCaseName, targetBehaviors, t, addToast })
+                )
+            )
+        );
+    };
+
     const BehaviorLensProtectedBoundary = (props) => {
         const [revision, setRevision] = React.useState(0);
+        const [practiceOpen, setPracticeOpen] = React.useState(() => props && props.initialMode === 'practice');
         const api = window.AlloModules && window.AlloModules.SensitiveWorkspace;
         React.useEffect(() => {
+            if (practiceOpen) return undefined;
             const refresh = () => setRevision(value => value + 1);
             window.addEventListener('alloflow:module-registry-changed', refresh);
             if (!api || typeof api.Boundary !== 'function') {
                 try { window.__alloLazySensitiveWorkspace?.(); } catch (_) {}
             }
             return () => window.removeEventListener('alloflow:module-registry-changed', refresh);
-        }, [api, revision]);
+        }, [api, revision, practiceOpen]);
+        if (practiceOpen) {
+            return h(BehaviorLensLearnPractice, {
+                t: props && props.t,
+                addToast: props && props.addToast,
+                onClose: props && props.onClose,
+                onOpenClinical: () => setPracticeOpen(false)
+            });
+        }
         if (!api || typeof api.Boundary !== 'function') return h('div', {
             role: 'status', 'aria-live': 'polite', 'data-behavior-lens-protection': 'waiting',
             className: 'fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/75 p-6'
@@ -35026,12 +35234,39 @@ Use professional language. Refer to "the student" (not the codename).`;
                 setRevision(value => value + 1);
             } }, 'Retry loading'),
             typeof props.onClose === 'function' ? h('button', { type: 'button', className: 'ml-2 mt-4 min-h-11 rounded-lg border px-4 py-2 font-bold', onClick: props.onClose }, 'Close') : null));
-        return h(api.Boundary, { React, feature: 'behavior-lens', onClose: props.onClose,
-            children: session => h(BehaviorLensRuntimeBoundary, { ...props, sensitiveWorkspace: session }) });
+        return h(api.Boundary, {
+            React,
+            feature: 'behavior-lens',
+            onClose: props.onClose,
+            practiceDoor: {
+                title: tt('behavior_lens.practice.door_title', 'Just learning or practicing?'),
+                description: tt('behavior_lens.practice.door_desc', 'Open the Learn & Practice space with sample cases, ABA quizzes, and the guided FBA workflow. No password, recovery key, or real student records needed.'),
+                buttonLabel: tt('behavior_lens.practice.door_btn', 'Open Learn & Practice (Synthetic Only)'),
+                onOpen: () => setPracticeOpen(true)
+            },
+            children: session => h(BehaviorLensRuntimeBoundary, { ...props, sensitiveWorkspace: session })
+        });
     };
     BehaviorLensProtectedBoundary.displayName = 'BehaviorLens';
     BehaviorLensProtectedBoundary.toString = () => BehaviorLensApp.toString();
+    window.AlloModules.BehaviorLensLearningHelpers = Object.freeze({
+        tt,
+        warnLog,
+        blWriteClipboard,
+        blLocalDateKey,
+        RESTORATIVE_PREAMBLE,
+        abcEntriesNewestFirst,
+        intensityForPrompt,
+        parseJsonBlobFromText,
+        InfoTooltip,
+        CASE_STUDY_DIFFICULTY,
+        CASE_STUDY_PHASES,
+        CASE_TEMPLATES,
+        parseCaseStudyScore,
+        caseStudyTotals
+    });
     window.AlloModules.BehaviorLens = BehaviorLensProtectedBoundary;
+    window.AlloModules.BehaviorLensLearnPractice = BehaviorLensLearnPractice;
 
     debugLog("BehaviorLens module registered ✅");
 })();

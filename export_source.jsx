@@ -5328,7 +5328,7 @@ function flashcardExportImageAlt(item) {
                 <h1${titleLabel.attrs} style="margin-top:0; color: #3730a3; font-family: sans-serif;">${_escapeExportText(titleLabel.text)}</h1>
                 <p${instructionsLabel.attrs} style="color: #4338ca; font-family: sans-serif;">${_escapeExportText(instructionsLabel.text)}</p>
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; font-family: sans-serif;">
-                    <button${printLabel.attrs} onclick="window.print()" style="background: #4f46e5; color: white; border: none; padding: 8px 16px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">${_escapeExportText(printLabel.text)}</button>
+                    <button type="button"${printLabel.attrs} onclick="window.print()" style="background: #4f46e5; color: white; border: none; padding: 8px 16px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">${_escapeExportText(printLabel.text)}</button>
                     <button type="button" data-fc-action="toggle-bw" aria-pressed="${startBlackAndWhite ? 'true' : 'false'}" style="background: ${startBlackAndWhite ? '#0f172a' : '#fff'}; color: ${startBlackAndWhite ? '#fff' : '#0f172a'}; border: 1px solid #334155; padding: 8px 14px; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.black_and_white', 'Black & White'))}</button>
                     <button type="button" data-fc-action="shuffle" style="background: #fff; color: #3730a3; border: 1px solid #818cf8; padding: 8px 14px; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.study_shuffle', 'Shuffle'))}</button>
                     <button type="button" data-fc-action="flip-all" aria-pressed="false" style="background: #fff; color: #3730a3; border: 1px solid #818cf8; padding: 8px 14px; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer;">${_escapeExportText(uiText('flashcards.study_flip_all', 'Flip All'))}</button>
@@ -6089,9 +6089,10 @@ function flashcardExportImageAlt(item) {
         + '.agx-btn{min-height:44px;padding:8px 14px;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font:inherit;font-weight:700;cursor:pointer}'
         + '.agx-btn-primary{border-color:#4338ca;background:#4338ca;color:#fff}'
         + '.agx-btn:disabled,.agx-btn[aria-disabled="true"]{border-color:#94a3b8;background:#e2e8f0;color:#475569;cursor:not-allowed}'
+        + '.agx-dialog :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}'
         + '.agx-dialog :focus-visible{outline:3px solid #4338ca;outline-offset:2px}'
-        + '@media (forced-colors:active){.agx-format[data-selected="true"]{border-color:Highlight}.agx-btn:disabled{color:GrayText}.agx-dialog :focus-visible{outline-color:Highlight}}'
-        + '@media (prefers-reduced-motion:reduce){.agx-overlay,.agx-overlay *{transition:none!important;animation:none!important}}';
+        + '@media (forced-colors:active){.agx-dialog{border:1px solid CanvasText!important}.agx-format[data-selected="true"]{border-color:Highlight}.agx-btn:disabled{color:GrayText}.agx-dialog :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}}'
+        + '@media (prefers-reduced-motion:reduce){.agx-overlay,.agx-overlay *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}';
     let _gxActive = null;
     // In-page dialog built here (Canvas blocks window.confirm): focus trap,
     // Escape closes, and focus goes back to the button that opened it.
@@ -6099,7 +6100,7 @@ function flashcardExportImageAlt(item) {
         if (_gxActive) _gxActive.close(false);
         const doc = document;
         const returnTo = opener && typeof opener.focus === 'function' ? opener : doc.activeElement;
-        if (!doc.getElementById('allo-gx-style')) {
+        if (typeof doc.getElementById === 'function' && typeof doc.createElement === 'function' && !doc.getElementById('allo-gx-style')) {
             const style = doc.createElement('style');
             style.id = 'allo-gx-style';
             style.textContent = _GX_CSS;
@@ -6164,7 +6165,7 @@ function flashcardExportImageAlt(item) {
             return nodes.filter(node => node.type !== 'radio' || !node.name || node.checked || !nodes.some(other => other.type === 'radio' && other.name === node.name && other.checked));
         };
         overlay.addEventListener('keydown', (event) => {
-            if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); ui.close(); return; }
             if (event.key !== 'Tab') return;
             event.stopPropagation();

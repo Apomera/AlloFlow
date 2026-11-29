@@ -758,7 +758,7 @@ function _useSeatingFocusTrap(rootRef, active, onEscape) {
       var topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(root))) return;
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onEscapeRef.current === 'function') onEscapeRef.current();
@@ -1165,6 +1165,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
     if (mode !== 'edit' || view !== 'map' || !layout) return;
     if (evt.target && typeof evt.target.closest === 'function' && evt.target.closest('input, select, textarea, [contenteditable="true"], [contenteditable=""]')) return;
     if ((evt.ctrlKey || evt.metaKey) && (evt.key === 'z' || evt.key === 'Z')) { evt.preventDefault(); undoRoomEdit(); return; }
+    if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
     if (!selectedItem) return;
     const step = evt.shiftKey ? 5 : 1;
     let dx = 0, dy = 0;
@@ -1291,7 +1292,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
     <div className="fixed inset-0 z-[210] bg-black/60 flex items-center justify-center p-2 sm:p-4" role="presentation"
       onMouseDown={e => { panelBackdropDownRef.current = (e.target === e.currentTarget); }}
       onClick={e => { const allow = panelBackdropDownRef.current !== false; panelBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) onClose(); }}>
-      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr('Seating Chart')} onClick={e => e.stopPropagation()}
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr('Seating Chart')} data-seating-chart-dialog="true" onClick={e => e.stopPropagation()}
         className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center gap-3 px-5 py-3 border-b border-slate-100 bg-slate-50/70">
@@ -1385,7 +1386,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                   {tr('Layout name')}:
                   <input type="text" value={nameDraft} onChange={e => setNameDraft(e.target.value.slice(0, 60))}
                     onBlur={() => { const trimmed = nameDraft.trim() || 'Layout'; setNameDraft(trimmed); if (layout && trimmed !== layout.name) patchLayout({ name: trimmed }); }}
-                    onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                    onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') e.currentTarget.blur(); }}
                     className="px-2 py-0.5 rounded border border-slate-400 text-xs w-36" />
                 </label>
               </div>
@@ -1450,7 +1451,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                         <g key={s.id}
                           onPointerDown={e => startDrag(e, s, true)}
                           onClick={() => { if (mode === 'assign') { if (dragRef.current && dragRef.current.moved) return; assignToSeat(s.id); } else if (mode === 'live') liveTap(); else setSelectedItem(s.id); }}
-                          onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229) return; if ((e.key === 'Enter' || e.key === ' ') && (mode === 'assign' || mode === 'live')) { e.preventDefault(); if (mode === 'assign') assignToSeat(s.id); else liveTap(); } }}
+                          onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if ((e.key === 'Enter' || e.key === ' ') && (mode === 'assign' || mode === 'live')) { e.preventDefault(); if (mode === 'assign') assignToSeat(s.id); else liveTap(); } }}
                           onFocus={() => mode === 'edit' && setSelectedItem(s.id)}
                           tabIndex={0} role="button"
                           aria-label={tr('Seat {n}', { n: seatNumberOf[s.id] }) + ': ' + (name ? displayNameOf(name) : tr('empty')) + liveAria + (isOverlap ? ' — ' + tr('overlaps furniture') : '')}
@@ -1483,7 +1484,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                           value={listQuery}
                           onChange={e => setListQuery(e.target.value)}
                           onKeyDown={e => {
-                            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                             if (e.key === 'Escape' && listQuery) { e.preventDefault(); e.stopPropagation(); setListQuery(''); }
                           }}
                           aria-label={tr('Filter seats by number or student')}
@@ -1618,7 +1619,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
                           value={trayQuery}
                           onChange={e => setTrayQuery(e.target.value)}
                           onKeyDown={e => {
-                            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                             if (e.key === 'Escape' && trayQuery) { e.preventDefault(); e.stopPropagation(); setTrayQuery(''); }
                           }}
                           aria-label={tr('Filter unseated students')}
@@ -1748,7 +1749,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
           <div className="fixed inset-0 z-[220] bg-black/40 flex items-center justify-center p-4" role="presentation"
             onMouseDown={e => { confirmBackdropDownRef.current = (e.target === e.currentTarget); }}
             onClick={e => { const allow = confirmBackdropDownRef.current !== false; confirmBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) setConfirmState(null); }}>
-            <div ref={confirmRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-label={confirmState.message} onClick={e => e.stopPropagation()} className="allo-docsuite bg-white rounded-xl shadow-2xl p-5 max-w-sm w-full">
+            <div ref={confirmRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-label={confirmState.message} data-seating-chart-dialog="true" onClick={e => e.stopPropagation()} className="allo-docsuite bg-white rounded-xl shadow-2xl p-5 max-w-sm w-full">
               <p className="text-sm text-slate-700 font-medium">{confirmState.message}</p>
               <div className="flex gap-2 justify-end mt-4">
                 <button type="button" autoFocus data-safe-default="true" onClick={() => setConfirmState(null)} className={btn + ' min-h-11 bg-slate-100 text-slate-700 hover:bg-slate-200'}>{t && t('common.cancel') || tr('Cancel')}</button>

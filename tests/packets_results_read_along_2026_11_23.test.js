@@ -394,4 +394,27 @@ describe('the page: the group view, and what is saved', () => {
     expect(back.lines).toEqual(['Not scored', ANA_LINE]);
     expect(back.fold.querySelector('summary').textContent).toBe(FOLD_NAME);
   });
+
+  it('Section 4.6: shows by-skill & by-question comprehension report, persists teacher Right/Partly/Not yet open-response marks, and exports comprehension CSV', async () => {
+    const page = openPage();
+    await page.add([[files.anaJson, 'ana.json']]);
+    page.learner('Ana');
+    const comp = page.d.querySelector('[data-read-along-comp]');
+    expect(comp).toBeTruthy();
+    expect(comp.textContent).toContain('Reading comprehension');
+    expect(comp.textContent).toContain(TYPED);
+    // Open response has Right / Partly / Not yet teacher buttons
+    const partlyBtn = comp.querySelector('[data-open-mark="partly"]');
+    expect(partlyBtn).toBeTruthy();
+    expect(partlyBtn.getAttribute('aria-pressed')).toBe('false');
+    partlyBtn.click();
+    const updatedComp = page.d.querySelector('[data-read-along-comp]');
+    expect(updatedComp.querySelector('[data-open-mark="partly"]').getAttribute('aria-pressed')).toBe('true');
+    // Download comprehension CSV includes page, skill, type, prompt, answer, result, help_level, teacher_mark
+    updatedComp.querySelector('[data-read-along-comp-csv]').click();
+    const csvDl = page.downloads[page.downloads.length - 1];
+    expect(csvDl.name).toMatch(/^read-along-comprehension__/);
+    expect(csvDl.body).toContain('"page","skill","type","prompt","answer","result","help_level","help_label","tries","teacher_mark"');
+    expect(csvDl.body).toContain('"partly"');
+  });
 });

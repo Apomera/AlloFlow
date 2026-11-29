@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const sourcePath = path.join(process.cwd(), 'behavior_lens_module.js');
-const publicPath = path.join(process.cwd(), 'desktop/web-app', 'public', 'behavior_lens_module.js');
+// 2026-11-27: CaseStudyEngine moved into behavior_lens_learning_module.js during the lazy learning split.
+const sourcePath = path.join(process.cwd(), 'behavior_lens_learning_module.js');
+const publicPath = path.join(process.cwd(), 'desktop/web-app', 'public', 'behavior_lens_learning_module.js');
 
 describe('Behavior Lens case-study input accessibility', () => {
   it('associates the phase response label with its textarea and names the custom scenario prompt', () => {

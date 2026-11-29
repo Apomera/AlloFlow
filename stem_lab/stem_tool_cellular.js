@@ -2634,7 +2634,20 @@
             heading(t('stem.cellular.access_title', 'Hear and describe')),
             h('p', { key: 'desc', 'data-life-description': 'true', style: { margin: '0 0 8px', fontSize: '11px', color: C.text, lineHeight: 1.45 } }, describeLifeLong(dynamics, spatialScan)),
             h('div', { key: 'accBtns', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-              btn(t('stem.cellular.btn_read_desc', 'Read description'), function () { announce(describeLifeLong(dynamics, spatialScan)); }, { key: 'read' }),
+              btn(t('stem.cellular.btn_read_desc', 'Read description'), function () {
+                var descText = describeLifeLong(dynamics, spatialScan);
+                announce(descText);
+                try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+                try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+                if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) return;
+                try {
+                  if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(descText); return; }
+                  if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(descText); return; }
+                  if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+                    window.speechSynthesis.speak(new SpeechSynthesisUtterance(descText));
+                  }
+                } catch (_) {}
+              }, { key: 'read' }),
               btn(t('stem.cellular.btn_narrate', 'Narrate while running'), function () { setNarrate(function (v) { return !v; }); }, { key: 'narr', pressed: narrate, title: t('stem.cellular.btn_narrate_title', 'Speaks a short update every 10 generations while running.') }),
               btn(t('stem.cellular.btn_sound', 'Population sound'), function () { setSoundOn(function (v) { return !v; }); }, { key: 'snd', pressed: soundOn, title: t('stem.cellular.btn_sound_title', 'A short note each generation while running: higher means more live cells.') }),
               btn(t('stem.cellular.btn_play_history', 'Play population history'), playPopHistory, { key: 'hist' }))

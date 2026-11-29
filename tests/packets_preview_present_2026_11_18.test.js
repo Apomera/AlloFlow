@@ -106,7 +106,8 @@ describe('Present on the Preview page', () => {
     expect(p.where()).toBe('Question 1 of 3: Blend Sounds');
     expect(p.hide().getAttribute('aria-pressed')).toBe('true');
     const tab = p.$('try-tab');
-    expect([tab.hidden, tab.type, tab.getAttribute('aria-label'), tab.getAttribute('aria-expanded'), tab.getAttribute('aria-controls')]).toEqual([false, 'button', 'Top bar', 'false', 'try-top']);
+    // 2026-11-26 (Wave K): try-tab aria-label now reminds users that Escape exits Present mode.
+    expect([tab.hidden, tab.type, tab.getAttribute('aria-label'), tab.getAttribute('aria-expanded'), tab.getAttribute('aria-controls')]).toEqual([false, 'button', 'Top bar (press Escape to exit)', 'false', 'try-top']);
     tab.click();
     expect(p.body().contains('try-open')).toBe(true);
     expect(tab.getAttribute('aria-expanded')).toBe('true');

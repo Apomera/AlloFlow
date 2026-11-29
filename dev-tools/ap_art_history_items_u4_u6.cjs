@@ -1,0 +1,1201 @@
+#!/usr/bin/env node
+'use strict';
+
+// AP Art History Original Item Bank: Units 4-6 (74 items total)
+// Unit 4: Later Europe and Americas (34 items, topics 4.1-4.4)
+// Unit 5: Indigenous Americas (20 items, topics 5.1-5.4)
+// Unit 6: Africa (20 items, topics 6.1-6.4)
+
+const APAH_ITEMS_U4_U6 = [
+  // ===================== UNIT 4: LATER EUROPE & AMERICAS (34 ITEMS) =====================
+  {
+    unit: 4, topicId: '4.1', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did the eighteenth-century Enlightenment and excavations at Pompeii and Herculaneum reshape European art away from Rococo elegance toward Neoclassicism?',
+    answer: 'Artists revived crisp Greco-Roman geometry and stoic civic morality',
+    distractors: [
+      'Painters abandoned linear drawing to splash raw color over unprimed canvas',
+      'Architects replaced stone porticoes with irregular gothic timber cottages',
+      'Sculptors rejected classical proportion to copy medieval bronze reliquaries',
+    ],
+    rationale: 'Fresh archaeological discoveries in southern Italy paired with Enlightenment calls for reason and civic duty inspired Neoclassical masters like Jacques-Louis David and Thomas Jefferson to champion disciplined classical clarity.',
+    wrongReasons: [
+      'spontaneous poured color on unprimed canvas defines mid-twentieth-century Abstract Expressionism rather than eighteenth-century Neoclassicism.',
+      'Neoclassical architects favored symmetrical temple porticoes and domes rather than asymmetrical medieval cottages.',
+      'Enlightenment taste admired ancient Roman and Greek sculptural restraint rather than medieval gold-and-gem reliquary shrines.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Mary Cassatt\'s color print The Coiffure (1890-1891), a woman arranges her hair before a mirror within flattened patterned interiors and crisp contour lines. Which cross-cultural encounter directly inspired these compositional choices?',
+    answer: 'Nineteenth-century Parisian fascination with Japanese ukiyo-e woodblock prints',
+    distractors: [
+      'Direct patronage by Ming Chinese emperors requesting blue-and-white scrolls',
+      'Excavation of Paleolithic cave animals inside southern French caverns',
+      'Colonial Spanish enconchado shell workshops operating in Mexico City',
+    ],
+    rationale: 'After viewing the 1890 Paris exhibition of Japanese woodblocks (Japonisme), Cassatt mastered drypoint and aquatint to emulate ukiyo-e\'s quiet domestic subjects, tilted floors, flat decorative patterns, and crisp silhouettes.',
+    wrongReasons: [
+      'Cassatt worked in late nineteenth-century Paris influenced by Japanese Edo prints rather than Ming Chinese imperial commissions.',
+      'Paleolithic rock art featured untamed bison and horses on uneven stone rather than refined patterned Parisian dressing rooms.',
+      'Cassatt\'s drypoint-aquatint color prints derive from European intaglio and Japanese woodblock design rather than Mexican shell inlay.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'When Pablo Picasso painted Les Demoiselles d\'Avignon in 1907, two figures on the right display starkly faceted, striated mask-like faces that shatter smooth Renaissance modeling. Which non-Western visual source catalyzed this rupture?',
+    answer: 'African carved masks and ancient Iberian stone sculpture seen in Paris',
+    distractors: [
+      'Hawaiian royal feather cloaks displayed inside Versailles palace galleries',
+      'Classical Greek bronze athletes excavated from Athens during 1906',
+      'Dutch seventeenth-century floral still lifes hung in Amsterdam guild halls',
+    ],
+    rationale: 'Encountering African masks at the Trocadero ethnography museum alongside archaic Iberian reliefs emboldened Picasso to replace optical illusionism with conceptual geometric planes and simultaneous viewpoints.',
+    wrongReasons: [
+      'Hawaiian red-and-yellow feather capes inspired neither the angular scarred wooden mask planes nor the fractured brown-ochre palette of Picasso\'s canvas.',
+      'Picasso deliberately overturned serene Classical Greek symmetry and naturalism rather than imitating idealized fifth-century bronzes.',
+      'smooth optical Dutch floral illusions stand at the opposite pole from Picasso\'s aggressive proto-Cubist spatial fracturing.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'APAHS3', difficulty: 'moderate', cognitiveProcess: 'compare',
+    prompt: 'How did Paul Gauguin\'s Where Do We Come From? What Are We? Where Are We Going? (1897-1898) reflect both European modernist experimentation and colonial Pacific encounters?',
+    answer: 'It fused non-naturalistic symbolic color with romanticized Tahitian figures',
+    distractors: [
+      'It documented authentic Tahitian navigation charts with strict photographic accuracy',
+      'It revived academic Neoclassical marble drapery to praise French naval officers',
+      'It rejected human subjects entirely for pure black-and-white Suprematist squares',
+    ],
+    rationale: 'Working in French-colonized Tahiti, Gauguin flattened space and amplified glowing symbolic hues to ponder human mortality, even as his imagery projected European "primitivist" fantasies onto Polynesian life.',
+    wrongReasons: [
+      'Gauguin\'s allegorical mural prioritized moody personal symbolism over documentary accuracy or Micronesian stick charts.',
+      'Gauguin fled Parisian academic Neoclassicism and criticized colonial conformity rather than honoring French naval administrators.',
+      'non-objective geometric Suprematism emerged nearly two decades later in Russia under Kazimir Malevich.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Wifredo Lam\'s The Jungle (1943) crowds elongated masked beings, sugarcane stalks, and scissors inside a dense blue-green field. Which intertwined cultural worlds meet in Lam\'s canvas?',
+    answer: 'European Surrealist-Cubist form merged with Afro-Cuban Santeria spirituality',
+    distractors: [
+      'Italian High Renaissance fresco geometry merged with Roman Catholic altars',
+      'Edo Japanese woodblock waves merged with Dutch Protestant genre interiors',
+      'British Romantic shipwreck seascapes merged with Gothic architectural spires',
+    ],
+    rationale: 'Returning to Cuba from Paris, Lam united Picasso-inflected Cubist planes and Surrealist hybridity with Afro-Cuban orisha imagery and sugarcane labor history to confront colonial exploitation.',
+    wrongReasons: [
+      'The Jungle rejects Renaissance perspective and Catholic altar conventions in favor of dense modernist figuration and Afro-Cuban heritage.',
+      'neither Japanese woodblock waves nor tranquil Dutch interiors drive Lam\'s dense tropical sugarcane composition.',
+      'Lam\'s 1943 Caribbean modernism stems from Parisian avant-garde and Afro-Cuban cosmology rather than British Gothic Romanticism.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'APAHS2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'In The Two Fridas (1939), Frida Kahlo links two seated self-portraits via a shared blood vessel—one wearing a Victorian European lace dress, the other traditional Mexican Tehuana attire. What personal and cultural dynamic does this contrast express?',
+    answer: 'Tension between her mixed European-Indigenous heritage and post-revolutionary Mexican identity',
+    distractors: [
+      'Rejection of Mexican folk textiles in favor of impersonal steel minimalism',
+      'Nostalgic praise for Spanish royal colonial rule over twentieth-century Mexico',
+      'Satirical parody mocking Parisian Impressionist landscapes and tube pigments',
+    ],
+    rationale: 'Painted during her divorce from Diego Rivera, Kahlo\'s double self-portrait fuses Surrealist-inflected anatomical symbolism with post-revolutionary Mexicanidad celebrating Indigenous Tehuana dress alongside European ancestry.',
+    wrongReasons: [
+      'Kahlo embraced colorful traditional Tehuana textiles proudly rather than adopting austere industrial steel minimalism.',
+      'post-revolutionary Mexican artists celebrated Indigenous resilience and national sovereignty rather than mourning Spanish colonial rule.',
+      'the painting\'s intimate psychological iconography centers on identity and heartbreak rather than parodying Impressionist landscapes.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'APAHS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did early twentieth-century German Expressionists such as Ernst Ludwig Kirchner (Self-Portrait as a Soldier) adopt jagged contours, clashing acidic greens and reds, and rough woodblock-like angles?',
+    answer: 'To convey raw urban alienation and psychological trauma of modern war',
+    distractors: [
+      'To recreate smooth sunlit leisure along tranquil Parisian suburban rivers',
+      'To prove absolute loyalty to classical imperial German military academies',
+      'To replicate exact photographic tonal precision for medical surgery manuals',
+    ],
+    rationale: 'Die Brucke Expressionists distorted color and form intentionally—here depicting Kirchner with a severed painting hand to externalize acute psychological terror and artistic paralysis during World War I.',
+    wrongReasons: [
+      'bright sunny riverside leisure characterizes earlier French Impressionism rather than anxious wartime German Expressionism.',
+      'Kirchner\'s traumatized self-portrait exposed the horror of war rather than celebrating militaristic academy orthodoxy.',
+      'clashing non-naturalistic colors and jagged planes consciously rejected objective clinical photography.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'APAHS3', difficulty: 'challenging', cognitiveProcess: 'compare',
+    prompt: 'Compare Jose Maria Velasco\'s The Valley of Mexico from the Hillside of Santa Isabel (1882) with Thomas Cole\'s The Oxbow (1836). What shared nineteenth-century artistic impulse unites these two landscapes?',
+    answer: 'Panoramic naturalism embedding national identity and historical change into landscape',
+    distractors: [
+      'Non-objective geometric abstraction eliminating all recognizable sky and earth',
+      'Mechanical silkscreen repetition critiquing mass-market television celebrity culture',
+      'Subterranean earthwork trenches cut directly into remote desert salt flats',
+    ],
+    rationale: 'Both Cole and Velasco elevated panoramic landscape painting to national epic—Cole contrasting untamed New England wilderness with cultivated farms, and Velasco framing ancient Tenochtitlan\'s valley alongside modern railways and volcanoes.',
+    wrongReasons: [
+      'both nineteenth-century painters worked in meticulously observed naturalistic detail rather than non-objective abstraction.',
+      'commercial silkscreens and celebrity critique belong to 1960s Pop Art rather than nineteenth-century landscape traditions.',
+      'site-specific desert earthworks developed in the late 1960s rather than in nineteenth-century easel painting.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'In Jean-Honore Fragonard\'s The Swing (1767), pastel foliage frames a playful aristocratic woman kicking off her slipper toward a hidden admirer while an unsuspecting man pushes her. Which social audience commissioned this Rococo style?',
+    answer: 'Pre-revolutionary French aristocrats prizing sensual wit and intimate salon pleasure',
+    distractors: [
+      'Jacobin revolutionary committees demanding austere Roman civic self-sacrifice',
+      'Industrial British factory owners seeking gritty depictions of urban poverty',
+      'Puritan New England ministers prohibiting luxury silk and playful courtship',
+    ],
+    rationale: 'Rococo flourished inside aristocratic Parisian hotels and pleasure gardens under Louis XV, celebrating playful flirtation, curvilinear delicacy, and feathery brushwork tailored to elite leisure.',
+    wrongReasons: [
+      'Jacobin revolutionaries later condemned Rococo frivolity and championed Jacques-Louis David\'s stern Neoclassical heroism.',
+      'gritty depictions of industrial poverty emerged nearly a century later in nineteenth-century Realism rather than 1767 French salons.',
+      'strict Puritan austerity stood completely opposed to lush pastel silk dresses and eroticized garden intrigue.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'In Slave Ship (1840), J.M.W. Turner swirls blood-red sunset clouds and churning waves around shackled limbs and approaching sea creatures. What urgent moral purpose drove Turner\'s Romantic sublime seascape?',
+    answer: 'Confronting British viewers with the horrific atrocity of the Zong slave massacre',
+    distractors: [
+      'Promoting luxury passenger steamship voyages across calm Atlantic shipping lanes',
+      'Demonstrating calm Neoclassical contour clarity without emotional brushwork',
+      'Celebrating maritime insurance companies for maximizing colonial cargo profits',
+    ],
+    rationale: 'Exhibited in London during an international anti-slavery convention, Turner harnessed the terrifying Romantic sublime to indict slave traders who threw sick enslaved Africans overboard to collect insurance payouts.',
+    wrongReasons: [
+      'the violent crimson storm and floating manacles condemn human-trafficking horror rather than advertising leisure cruises.',
+      'Turner dissolved crisp academic outlines into turbulent impasto brushstrokes driven by raw emotional intensity.',
+      'Turner fiercely attacked the callous greed behind maritime insurance claims on human lives rather than praising profit.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'When Gustave Courbet painted The Stone Breakers (1849), why did his monumental canvas depicting two ragged anonymous road laborers shock the official Paris Salon?',
+    answer: 'He elevated unidealized working-class toil to the grand scale of history painting',
+    distractors: [
+      'He painted biblical angels floating in gold mosaic clouds above the workers',
+      'He used bright neon light tubes and video monitors inside wooden frames',
+      'He flattered wealthy aristocrats by depicting them picnicking beside silk tents',
+    ],
+    rationale: 'Academic hierarchy reserved monumental canvases for mythic heroes and kings; Courbet\'s gritty Realist portrayal of weary, torn-clothed laborers demanded serious social attention after the 1848 revolutions.',
+    wrongReasons: [
+      'Courbet famously refused to paint angels because he had never seen one, insisting strictly on observable material reality.',
+      'neon tubes and television installations belong to late twentieth-century new media art rather than 1849 oil painting.',
+      'Courbet rejected flattering aristocratic leisure scenes to focus unflinchingly on hard manual rural labor.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did Francisco Goya print the etching series The Disasters of War (including Y no hay remedio) depicting brutal executions during Napoleon\'s occupation of Spain rather than triumphant royal battles?',
+    answer: 'To bear unflinching witness to wartime cruelty stripped of patriotic glory',
+    distractors: [
+      'To advertise Napoleon\'s French military uniforms across Madrid newspapers',
+      'To honor medieval chivalry through serene gilded manuscript illuminations',
+      'To sell lighthearted pastoral scenes to wealthy British country estates',
+    ],
+    rationale: 'Shocked by atrocities committed during the Peninsular War, Goya used stark aquatint light and anonymous firing squads to expose inhumanity so harshly that the prints remained unpublished until decades after his death.',
+    wrongReasons: [
+      'Goya condemned the barbarity of French occupation and guerrilla bloodshed rather than promoting imperial uniforms.',
+      'his gritty monochromatic etchings shatter romantic chivalric illusions rather than mimicking medieval luxury manuscripts.',
+      'bound blindfolded corpses and smoking rifles directly oppose comforting pastoral country-house decoration.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Commissioned for a major Mexico City hotel, Diego Rivera\'s monumental fresco Dream of a Sunday Afternoon in Alameda Central Park crowds conquered Indigenous leaders, La Catrina, Frida Kahlo, and modern citizens into one sweeping stroll. What public goal guided Mexican Muralism?',
+    answer: 'Educating broad citizens in shared Mexican history and post-revolutionary identity',
+    distractors: [
+      'Restricting fine art strictly to small private galleries priced for foreign bankers',
+      'Replacing human narrative storytelling with blank monochrome white canvases',
+      'Celebrating Porfirio Diaz\'s dictatorship and European aristocratic dominance',
+    ],
+    rationale: 'Post-revolutionary Mexican muralists revived monumental public fresco to make four centuries of Indigenous heritage, colonial struggle, and revolutionary reform accessible to ordinary people in civic spaces.',
+    wrongReasons: [
+      'muralists explicitly opposed elitist private gallery art by painting vast, accessible public walls.',
+      'Rivera packed walls with recognizable historical portraits and folk symbols rather than non-objective monochrome fields.',
+      'Rivera satirized Porfirian elitism and championed workers, peasants, and Indigenous continuity.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Jacob Lawrence painted all sixty panels of The Migration of the Negro (1940-1941) simultaneously using the exact same limited palette of muted yellows, greens, blues, and browns across every board. How did this strategy strengthen his audience impact?',
+    answer: 'Visual rhythm unified sixty panels into one collective African American epic',
+    distractors: [
+      'Identical colors hid the human figures so viewers saw pure geometric grids',
+      'Matching pigments proved Lawrence copied European oil frescoes directly',
+      'Limited colors restricted the series strictly to one solitary wealthy patron',
+    ],
+    rationale: 'Applying one color at a time across all sixty tempera panels created sweeping visual cohesion and narrative momentum chronicling the Great Migration of Black families from the Jim Crow South to northern industrial cities.',
+    wrongReasons: [
+      'stylized expressive human figures, train stations, and captions remain clearly legible throughout the narrative sequence.',
+      'Lawrence painted in vibrant flat casein tempera inspired by Harlem visual rhythms rather than imitating Renaissance wet-plaster fresco.',
+      'the series reached broad national audiences through Fortune magazine and divided permanent collections in New York and Washington.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Kathe Kollwitz\'s 1919 woodcut Memorial Sheet for Karl Liebknecht, grieving workers huddle in heavy black-and-white horizontal bands over the slain socialist leader\'s body. Why did Kollwitz choose woodcut printmaking for this tribute?',
+    answer: 'Bold carved contrasts conveyed raw working-class grief and affordable circulation',
+    distractors: [
+      'Delicate pastel oil glazes flattered wealthy Prussian royal palace interiors',
+      'Mechanical silkscreen celebrity portraits mocked commercial television ads',
+      'Polished white marble carving revived serene ancient Roman imperial busts',
+    ],
+    rationale: 'Inspired by Ernst Barlach\'s carved immediacy, Kollwitz cut stark gouged woodblocks echoing Christian Lamentation compositions so inexpensive prints could reach mourning working-class Berliners directly.',
+    wrongReasons: [
+      'woodblock printing uses raw stark black ink rather than soft aristocratic pastel oil glazes.',
+      'Kollwitz created deeply empathetic postwar Expressionist woodcuts in 1919, decades before 1960s Pop silkscreens.',
+      'her medium is graphic relief printing on paper rather than classical marble portrait statuary.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'APAHS2', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'When Claes Oldenburg constructed his 1969 giant steel-and-aluminum Lipstick (Ascending) on Caterpillar Tracks at Yale University, why did he combine a feminine cosmetic tube with a military tank base?',
+    answer: 'Pop Art irony linked consumer vanity directly to Vietnam War militarism',
+    distractors: [
+      'Yale trustees commissioned an authentic bronze war memorial honoring generals',
+      'Oldenburg sought to promote luxury French makeup brands to college campuses',
+      'He modeled the monument on Thomas Jefferson\'s brick Neo-Palladian Monticello',
+    ],
+    rationale: 'Installed unexpectedly on Yale\'s plaza during anti-Vietnam War protests, Oldenburg\'s monumental Pop hybrid served both as a speaker\'s platform and as biting satire fusing American consumerism with war machinery.',
+    wrongReasons: [
+      'students and architecture allies secretly funded and installed the satirical sculpture without official trustee memorial endorsement.',
+      'combining a giant lipstick with caterpillar tank treads subverted commercial and military culture rather than advertising cosmetics.',
+      'Pop Art industrial steel satire deliberately clashed with Yale\'s solemn traditional brick-and-stone campus memorials.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did nineteenth-century structural innovations—specifically internal steel skeletons and passenger elevators—transform Louis Sullivan\'s Carson, Pirie, Scott and Company Building in Chicago?',
+    answer: 'Steel framing freed exterior walls for wide Chicago windows and botanical iron trim',
+    distractors: [
+      'Load-bearing granite arches eliminated ground-floor glass display windows entirely',
+      'Pointed stone flying buttresses braced ten stories of stained-glass church walls',
+      'Reinforced mudbrick walls forced upper floors to taper into stepped ziggurats',
+    ],
+    rationale: 'Internal steel framing carried structural weight safely upward, enabling Sullivan to express "form ever follows function" with vast plate-glass display windows, crisp horizontal office grids, and lush cast-iron Art Nouveau entrance ornament.',
+    wrongReasons: [
+      'removing thick load-bearing masonry walls actually expanded ground-floor commercial display windows dramatically.',
+      'Sullivan\'s modern department store used an internal iron-steel frame rather than medieval stone flying buttresses.',
+      'Chicago\'s commercial skyscraper frame used industrial steel and terracotta cladding rather than earthen mudbrick.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did the invention of early photography—including Louis Daguerre\'s crisp metallic daguerreotypes and Eadweard Muybridge\'s stop-motion sequences—most directly influence nineteenth-century painting?',
+    answer: 'Photography freed painters from literal copying and revealed instantaneous motion',
+    distractors: [
+      'Cameras immediately forced European museums to close all oil-painting galleries',
+      'Early daguerreotypes printed vivid full-color frescoes directly onto damp plaster',
+      'Photographers banned painters from studying cropped views or moving horses',
+    ],
+    rationale: 'With cameras capturing optical detail and split-second galloping hooves faster than the eye, painters like Degas and Monet felt liberated to explore fleeting atmospheric light, candid cropping, and expressive abstraction.',
+    wrongReasons: [
+      'painting flourished vigorously alongside photography, spurring Impressionism, Post-Impressionism, and modern abstraction.',
+      'early nineteenth-century daguerreotypes were monochrome silvered copper plates rather than full-color wall frescoes.',
+      'painters like Edgar Degas and Thomas Eakins eagerly studied Muybridge\'s sequential motion photographs to inform their work.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Le Corbusier\'s Villa Savoye (1929), reinforced concrete allowed the main living box to hover above the lawn on slender pillars while ribbon windows wrapped unbroken around all sides. Which architectural movement does this epitomize?',
+    answer: 'International Style modernism celebrating machine-age geometry and open plans',
+    distractors: [
+      'Organic Prairie architecture merging rough sandstone ledges with forest waterfalls',
+      'Gothic Revival masonry elevating pointed stone spires above timber cloisters',
+      'Beaux-Arts Neoclassicism crowning symmetrical marble facades with Corinthian domes',
+    ],
+    rationale: 'Villa Savoye physically realized Le Corbusier\'s Five Points of Architecture—pilotis, free facade, open floor plan, horizontal ribbon windows, and roof garden—becoming an icon of white-box International Style modernism.',
+    wrongReasons: [
+      'organic sandstone integration with a woodland waterfall characterizes Frank Lloyd Wright\'s Fallingwater rather than Le Corbusier\'s machine-age cube.',
+      'sleek white stucco, flat roofs, and concrete pilotis directly opposed medieval Gothic Revival spires and pointed arches.',
+      'Villa Savoye stripped away classical moldings, Corinthian capitals, and domes in favor of austere geometric planes.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did Mies van der Rohe and Philip Johnson\'s Seagram Building (1954-1958) in New York redefine mid-century corporate skyscraper design?',
+    answer: 'A bronze-and-glass curtain wall set behind an open plaza expressed structural purity',
+    distractors: [
+      'Swirling titanium curves hid every vertical beam beneath sculptural ribbons',
+      'Massive stone pyramids stepped inward to eliminate all exterior glass panels',
+      'Painted terracotta floral swags disguised the steel frame as a Gothic tower',
+    ],
+    rationale: 'Stepping the sleek amber-glass tower back from Park Avenue to gift an open granite plaza, Mies expressed "less is more" through exposed structural rhythm, non-structural bronze I-beam mullions, and refined International Style clarity.',
+    wrongReasons: [
+      'swirling CAD-modeled titanium curves characterize Frank Gehry\'s late twentieth-century Deconstructivism rather than Miesian minimalism.',
+      'the Seagram Building opens its facade almost entirely in bronze-tinted plate glass rather than solid masonry steps.',
+      'International Style modernism deliberately stripped away historicist terracotta ornament and Gothic Revival disguises.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Helen Frankenthaler\'s The Bay (1963), luminous blue acrylic spreads organically across raw canvas with soft bleeding edges and zero thick ridges. What painting technique produced this effect?',
+    answer: 'Soak-stain pouring thinned pigment directly into unprimed woven canvas',
+    distractors: [
+      'Scraping thick heavy oil impasto onto oak panels with steel palette knives',
+      'Pressing colored ink mechanically through photo-stenciled silkscreen mesh',
+      'Cutting painted paper sheets and pasting them over newsprint collages',
+    ],
+    rationale: 'Frankenthaler pioneered the soak-stain technique by pouring thinned paint onto unprimed canvas on the floor so color bonded into the fabric fibers themselves, bridging Abstract Expressionism to Color Field painting.',
+    wrongReasons: [
+      'thick sculpted impasto ridges define gestural painters like Willem de Kooning rather than Frankenthaler\'s flat soaked stains.',
+      'mechanical photo-silkscreen printing characterizes Andy Warhol\'s Pop Art rather than organic Color Field pouring.',
+      'cut-paper collage characterizes Synthetic Cubism or Matisse\'s late cutouts rather than raw-canvas liquid staining.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did Andy Warhol produce Marilyn Diptych (1962) using commercial photo-silkscreen printing across fifty repeating portraits—brightly colored on the left and fading to ghostly black on the right?',
+    answer: 'Mechanical repetition mirrored mass-media celebrity packaging and tragic mortality',
+    distractors: [
+      'Hand-ground mineral fresco pigments honored classical Greek marble statues',
+      'Spontaneous drip brushstrokes celebrated solitary Romantic wilderness',
+      'Silkscreen stencils were required by museums to prevent oil paint from cracking',
+    ],
+    rationale: 'Created shortly after Marilyn Monroe\'s death, Warhol\'s Factory silkscreen process deliberately echoed assembly-line advertising, contrasting garish manufactured stardom with blurred, fading black-and-white vulnerability.',
+    wrongReasons: [
+      'Warhol used industrial commercial ink screens on canvas rather than Renaissance mineral wall frescoes.',
+      'mechanical reproduction intentionally countered Abstract Expressionism\'s myth of solitary emotional brushstrokes.',
+      'Warhol chose silkscreen for its conceptual ties to commercial mass printing rather than museum paint conservation rules.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS5', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'An unattributed 1912 collage glues a real piece of printed oilcloth mimicking woven chair caning onto an oval canvas framed by rough hemp rope, topped with fractured charcoal letters and shaded planes. Which artistic breakthrough is demonstrated?',
+    answer: 'Synthetic Cubism introducing real everyday materials directly into fine art',
+    distractors: [
+      'Academic Realism polishing illusionistic portraits until zero brushstrokes show',
+      'High Baroque ceiling quadratura opening stone domes into heavenly clouds',
+      'Neoclassical history painting reviving crisp frieze-like Roman civic oaths',
+    ],
+    rationale: 'Following Picasso\'s Still Life with Chair Caning, Synthetic Cubism shattered the boundary between illusion and reality by pasting mass-produced commercial materials directly onto the picture plane.',
+    wrongReasons: [
+      'pasting coarse rope and factory oilcloth onto a fractured canvas deliberately disrupts seamless academic optical illusion.',
+      'quadratura ceiling frescoes painted illusionistic skies on church vaults rather than assembling tabletop mixed-media collages.',
+      'Neoclassical compositions maintained unified classical perspective and austere moral narratives rather than playful collage puns.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS6', difficulty: 'challenging', cognitiveProcess: 'attribute',
+    prompt: 'An unattributed 1930s painted canvas divides a white rectangular surface with crisp black horizontal and vertical lines enclosing pure blocks of primary red, yellow, and blue with zero diagonal lines or naturalistic objects. To which artist and movement does it belong?',
+    answer: 'Piet Mondrian and Dutch De Stijl neoplastic geometric abstraction',
+    distractors: [
+      'Claude Monet and French Impressionist atmospheric railway studies',
+      'Salvador Dali and illusionistic Surrealist dreamscapes of melting clocks',
+      'Francisco Goya and dark Romantic political aquatint war series',
+    ],
+    rationale: 'Piet Mondrian\'s De Stijl canvases (such as Composition with Red, Blue and Yellow) distilled art to universal spiritual harmony using strictly orthogonal black grids, white ground, and primary colors.',
+    wrongReasons: [
+      'Monet captured shimmering optical haze and everyday modern sites with loose dabs rather than flat orthogonal primary grids.',
+      'Dali rendered bizarre subconscious dreams with razor-sharp traditional perspective rather than pure non-objective geometry.',
+      'Goya etched gritty human suffering in monochrome shadow rather than composing abstract primary-color geometric harmonies.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Claude Monet\'s The Saint-Lazare Station (1877), billowing blue-white locomotive steam softens iron roof girders into shimmering pastel strokes. Which nineteenth-century innovation helped Impressionists paint such fleeting outdoor light directly?',
+    answer: 'Collapsible metal paint tubes and synthetic pigments enabling plein-air painting',
+    distractors: [
+      'Computer-aided titanium software modeling atmospheric vapor curves digitally',
+      'Medieval monastery scriptoria supplying hand-ground lapis lazuli for parchment',
+      'Heavy marble quarry chisels enabling rapid outdoor stone relief sketching',
+    ],
+    rationale: 'Portable tin paint tubes and vibrant new synthetic colors let Impressionists set easels directly inside bustling rail sheds and riverbanks to capture transient light and modern industrial steam.',
+    wrongReasons: [
+      'digital CAD modeling appeared over a century later in late twentieth-century architecture rather than 1870s oil painting.',
+      'Impressionists embraced modern industrial chemistry and canvas rather than medieval monastic manuscript illumination.',
+      'Monet painted rapid oil canvases capturing atmospheric color rather than carving heavy marble reliefs.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did Constantin Brancusi\'s blocky limestone sculpture The Kiss (1907-1908) retain the original rectangular geometry of the quarry block with minimal incised lines uniting the two lovers?',
+    answer: 'Direct carving honored truth to material and distilled essence over surface illusion',
+    distractors: [
+      'Brancusi lacked tools to polish stone beyond rough preliminary quarry marks',
+      'Roman emperors ordered compact block forms to fit inside crowded catacombs',
+      'Academic Paris juries demanded stiff unfinished cubes for salon medals',
+    ],
+    rationale: 'Rejecting Auguste Rodin\'s fluid bronze modeling, Brancusi embraced direct carving to fuse two embracing lovers permanently into one unified, elemental stone block expressing pure eternal union.',
+    wrongReasons: [
+      'Brancusi also created mirror-polished bronzes like Bird in Space; his raw stone geometry was a deliberate modernist choice.',
+      'The Kiss was carved in early twentieth-century Paris rather than ancient imperial Roman burial chambers.',
+      'conservative Parisian salon academies prized polished anatomical naturalism and initially mocked Brancusi\'s radical simplification.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'APAHS7', difficulty: 'foundational', cognitiveProcess: 'evaluate',
+    prompt: 'Why did Edouard Manet\'s Olympia (1863) provoke fierce outrage at the 1865 Paris Salon even though its reclining nude pose directly quoted Titian\'s revered Renaissance Venus of Urbino?',
+    answer: 'Cool modern gaze, flat lighting, and her Black attendant exposed class realities',
+    distractors: [
+      'Salon critics angrily rejected any European painting depicting female nudes',
+      'Manet glued industrial steel girders and neon lamps onto the oil canvas',
+      'Viewers protested that Olympia portrayed a victorious Napoleonic general',
+    ],
+    rationale: 'Instead of a submissive mythic goddess softened by golden chiaroscuro, Manet confronted bourgeois male viewers with an assertive contemporary Parisian sex worker, stark frontal lighting, and Laure—her Black attendant—disrupting comforting academic fantasy.',
+    wrongReasons: [
+      'the Paris Salon routinely celebrated idealized mythological female nudes such as Alexandre Cabanel\'s Birth of Venus.',
+      'Olympia is a traditional oil-on-canvas painting whose scandal arose from unflinching modern social realism and flattened brushwork.',
+      'the canvas reworks Venetian reclining-Venus conventions inside a Parisian bedroom rather than depicting military generals.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'APAHS7', difficulty: 'foundational', cognitiveProcess: 'evaluate',
+    prompt: 'When Marcel Duchamp submitted an inverted factory-made porcelain urinal signed "R. Mutt 1917" as Fountain, what foundational assumption of Western art did his Dada readymade overturn?',
+    answer: 'That artistic value depends on manual craft rather than conceptual selection',
+    distractors: [
+      'That modern industrial factories were incapable of glazing white ceramics cleanly',
+      'That European galleries preferred abstract geometry over recognizable portraits',
+      'That ancient Roman marble statues lacked anatomical balance or symmetry',
+    ],
+    rationale: 'By declaring an everyday mass-produced object art through intellectual choice, reorientation, and institutional placement, Duchamp launched conceptual art—shifting focus from hand skill to idea and context.',
+    wrongReasons: [
+      'Duchamp explicitly admired sleek industrial plumbing forms rather than criticizing porcelain factory glazing quality.',
+      'the provocative point targeted the definition of authorship and art institutions rather than debating geometric versus portrait styles.',
+      'Dada readymades challenged bourgeois gallery definitions of art during World War I rather than critiquing ancient Roman sculpture.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'APAHS7', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'How did Meret Oppenheim\'s 1936 Surrealist sculpture Object—a teacup, saucer, and spoon wrapped completely in Chinese gazelle fur—subvert everyday viewer expectations?',
+    answer: 'Combining refined tableware with tactile animal fur triggered uncanny sensory tension',
+    distractors: [
+      'Functional insulated fur kept luxury Parisian cafe tea steaming hot for hours',
+      'Minimalist steel welding honored industrial efficiency inside modern factories',
+      'Classical marble drapery celebrated aristocratic tea rituals at Versailles',
+    ],
+    rationale: 'Surrealists sought psychological jolts through irrational juxtapositions; pairing an intimate drinking vessel with soft fur instantly evokes conflicting feelings of sensual attraction and visceral repulsion.',
+    wrongReasons: [
+      'wrapping a cup and spoon in dense fur deliberately destroys its practical utility as drinkable tableware.',
+      'Oppenheim\'s poetic Surrealist assemblage contrasts sharply with sleek machined steel industrial minimalism.',
+      'her playful twentieth-century found-object fusion mocks polite bourgeois conventions rather than glorifying royal palaces.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'APAHS7', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'Why did Robert Smithson build Spiral Jetty (1970) out of 6,650 tons of black basalt rock jutting into Utah\'s remote Great Salt Lake instead of creating a gallery sculpture?',
+    answer: 'To embrace site specificity, natural entropy, and independence from gallery markets',
+    distractors: [
+      'To build an active commercial harbor pier for Utah industrial cargo barges',
+      'To preserve a pristine unchanged monument sealed permanently from weather',
+      'To replicate an ancient Egyptian granite pyramid for private collectors',
+    ],
+    rationale: 'Earthwork artists rejected portable commercial art commodities; Smithson welcomed fluctuating lake water, red algae, and salt-crystal crusts as active entropic collaborators continually reshaping the work.',
+    wrongReasons: [
+      'the coiled basalt jetty sits in a shallow remote salt arm unfit for commercial cargo shipping.',
+      'Smithson explicitly embraced natural decay, submersion, and salt encrustation rather than permanent static preservation.',
+      'Spiral Jetty is a low-lying spiral earthwork inspired by Utah geology and entropy rather than a closed royal stone pyramid.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'APAHS7', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'When Willem de Kooning exhibited Woman I (1950-1952) with ferocious slashed brushstrokes, wide staring eyes, and toothy grin, why did formalist critics initially debate its place in Abstract Expressionism?',
+    answer: 'Its aggressive figurative subject defied strict non-objective abstraction orthodoxy',
+    distractors: [
+      'Its glossy photographic polish looked indistinguishable from commercial fashion ads',
+      'Its calm pastel symmetry recalled eighteenth-century French Rococo swings',
+      'Its wooden frame contained blinking neon lights and live television screens',
+    ],
+    rationale: 'While critics like Clement Greenberg championed pure flatness without recognizable figures, de Kooning fused violent action-painting energy with ancient fertility idols and modern billboard smiles to create startling psychological tension.',
+    wrongReasons: [
+      'Woman I was scraped, repainted, and slashed fiercely for two years rather than rendered with glossy commercial slickness.',
+      'its harsh jagged colors and ferocious gaze stand completely opposite gentle pastel Rococo charm.',
+      'de Kooning painted strictly in oil on canvas rather than building electronic neon-and-video media installations.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'APAHS7', difficulty: 'challenging', cognitiveProcess: 'evaluate',
+    prompt: 'In Judy Chicago\'s monumental installation The Dinner Party (1974-1979), thirty-nine elaborate ceramic and embroidered place settings sit around a giant triangular table resting on a floor inscribed with 999 more women\'s names. What art-historical critique does its form enact?',
+    answer: 'It elevates marginalized domestic craft and restores erased women to Western history',
+    distractors: [
+      'It argues women artists should abandon textiles and work solely in cast bronze',
+      'It recreates Leonardo\'s Last Supper faithfully to praise male Renaissance patrons',
+      'It mocks feminist collaboration by insisting every plate was made in total isolation',
+    ],
+    rationale: 'Mobilizing hundreds of volunteers in china painting and needlework traditionally dismissed as "women\'s craft," Chicago built a ceremonial counter-monument contesting male-dominated art history canons.',
+    wrongReasons: [
+      'Chicago intentionally celebrated china painting and embroidery rather than rejecting craft media for traditional bronze.',
+      'the equilateral triangle of thirty-nine women subverts the all-male Last Supper tradition to center women\'s achievements.',
+      'hundreds of ceramicists, stitchers, and researchers collaborated publicly on the installation, rejecting the lone-genius myth.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'APAHS8', difficulty: 'challenging', cognitiveProcess: 'evaluate',
+    prompt: 'Which visual and contextual evidence best supports interpreting Thomas Jefferson\'s Monticello (1768-1809) as a complex monument to both Enlightenment ideals and American slavery?',
+    answer: 'Neo-Palladian Roman domes sit atop hidden subterranean enslaved service wings',
+    distractors: [
+      'Monticello used steel skyscrapers and open public plazas free of plantation labor',
+      'Jefferson rejected all European classical treatises to build a medieval castle',
+      'The villa functioned exclusively as an urban public library in downtown Boston',
+    ],
+    rationale: 'Inspired by Andrea Palladio and Roman republicanism, Jefferson crafted a brick-and-white-trim Enlightenment villa whose elegant hilltop symmetry relied directly on concealed dependency wings housing enslaved laborers.',
+    wrongReasons: [
+      'Monticello was an eighteenth-century brick plantation estate built and maintained by enslaved workers rather than a steel skyscraper.',
+      'Jefferson studied Andrea Palladio\'s classical architectural treatises and the Roman Pantheon closely rather than medieval castles.',
+      'Monticello was Jefferson\'s private Virginia mountaintop plantation residence rather than a municipal library in Boston.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'APAHS7', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'How do art historians interpret the stark contrast between the smooth sunlit stone walls and weeping figures in Maya Lin\'s conceptual precursors—such as Alfred Stieglitz\'s modernist photograph The Steerage (1907)?',
+    answer: 'Stieglitz turned an immigrant ship deck into pure abstract geometry and modern art',
+    distractors: [
+      'Stieglitz hand-painted bright oil colors over the negative to imitate Impressionism',
+      'Stieglitz staged hired Broadway actors inside a painted studio theatrical set',
+      'Stieglitz rejected geometric framing to catalog shipping cargo weight lists',
+    ],
+    rationale: 'In The Steerage, Stieglitz embraced "straight photography," framing the stark white gangplank, round straw hat, and diagonal funnel as an unretouched modernist composition elevating photography to fine art.',
+    wrongReasons: [
+      'Stieglitz rejected soft-focus painterly Pictorialism in favor of crisp, unmanipulated black-and-white straight photography.',
+      'he captured a candid moment aboard the ocean liner Kaiser Wilhelm II rather than directing costumed studio actors.',
+      'Stieglitz explicitly valued the scene\'s striking formal geometry of shapes and light over dry commercial shipping inventory.',
+    ],
+  },
+
+  // ===================== UNIT 5: INDIGENOUS AMERICAS (20 ITEMS) =====================
+  {
+    unit: 5, topicId: '5.1', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Positioned along highland trade crossroads in Peru around 900 BCE, Chavin de Huantar integrated lowland jungle jaguars, highland eagles, and coastal caimans into its carved stone Lanzon and reliefs. What cultural role did this visual blending serve?',
+    answer: 'It united diverse ecological regions into a shared Andean pilgrimage cult',
+    distractors: [
+      'It documented Spanish colonial treaties signed with Lima viceroys',
+      'It copied Greek Classical Doric columns imported across the Atlantic Ocean',
+      'It excluded highland residents from entering coastal trading settlements',
+    ],
+    rationale: 'Combining predator imagery from Amazonian rainforest, Andean peaks, and Pacific coast turned Chavin\'s subterranean acoustic sanctuary into a magnetic pan-Andean religious hub.',
+    wrongReasons: [
+      'Chavin de Huantar flourished roughly 2,400 years before Spanish colonizers arrived in Peru.',
+      'Chavin\'s subterranean galleries and contour-rivalry carvings evolved indigenously without ancient Mediterranean contact.',
+      'its broad ecological iconography welcomed pilgrims across highland and lowland networks rather than excluding highland groups.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.1', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In the nineteenth-century Great Lakes and Mid-Atlantic regions, Lenape women created densely beaded cloth Bandolier Bags using vibrant floral patterns made from tiny European glass seed beads. What cross-cultural dynamic do these bags demonstrate?',
+    answer: 'Creative Indigenous adaptation of imported trade materials to affirm prestige',
+    distractors: [
+      'Passive replacement of Indigenous artistry by factory-printed European garments',
+      'Strict colonial decrees banning floral beadwork across North American tribes',
+      'Direct survival of mortarless Inka stone masonry inside northeastern forests',
+    ],
+    rationale: 'Modeling the crossbody form loosely on military ammunition pouches while transforming imported Venetian glass beads into radiant Indigenous floral designs, Lenape artists forged powerful diplomatic and ceremonial regalia.',
+    wrongReasons: [
+      'Indigenous women designed, stitched, and imbued every floral composition with local aesthetic agency rather than passively wearing European factory clothes.',
+      'beadwork flourished across trade networks and intertribal exchange rather than disappearing under colonial floral bans.',
+      'Lenape bandolier bags are portable beaded textile regalia unrelated to Andean granite masonry.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.1', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'During excavations of the Mexica Templo Mayor in Tenochtitlan, archaeologists uncovered Olmec jade masks, Teotihuacan stone artifacts, and coastal marine shells buried inside ceremonial offering caches. What does this reveal about Mexica imperial culture?',
+    answer: 'Mexica rulers collected tribute and ancient relics to claim Mesoamerican lineage',
+    distractors: [
+      'Olmec sculptors worked side by side with Mexica priests during 1500 CE',
+      'Tenochtitlan remained an isolated farming village cut off from coastal trade',
+      'Spanish missionaries buried ancient Olmec masks beneath the temple to hide them',
+    ],
+    rationale: 'By burying reverently collected antiques from earlier Olmec and Teotihuacan empires alongside tribute from distant coasts, Mexica kings positioned Tenochtitlan as the rightful cosmic center of Mesoamerica.',
+    wrongReasons: [
+      'Olmec civilization flourished over two millennia before the Mexica empire; the masks were venerated antiquities rather than contemporary works.',
+      'imperial Tenochtitlan commanded vast Mesoamerican tribute and long-distance trade stretching to both oceans.',
+      'Mexica priests deposited these sacred offering caches beneath temple floors decades before Spanish conquest.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.1', practiceId: 'APAHS3', difficulty: 'challenging', cognitiveProcess: 'compare',
+    prompt: 'Compare the Painted Elk Hide by Eastern Shoshone artist Cotsiogo (c. 1890-1900) with earlier Plains biographical warrior robes. How did late nineteenth-century reservation conditions reshape Cotsiogo\'s imagery?',
+    answer: 'He blended sacred Sun Dance scenes with historic buffalo hunts appealing to collectors',
+    distractors: [
+      'He abandoned animal hides completely to paint abstract steel-frame skyscrapers',
+      'He erased all horses and tepees to mimic ancient Greek red-figure vases',
+      'He painted exclusively secret military plans hidden from every outside viewer',
+    ],
+    rationale: 'Working on the Wind River Reservation after bison herds vanished and federal authorities restricted ceremonies, Cotsiogo creatively merged memory of Sun Dance unity and buffalo hunts to preserve culture while earning income.',
+    wrongReasons: [
+      'Cotsiogo painted directly onto tanned elk hide using natural pigments and commercial dyes rather than painting urban skyscrapers.',
+      'horses, tepees, warriors, and bison remain central vivid elements of his dynamic narrative robe.',
+      'Cotsiogo adapted his compositions specifically to share Shoshone heritage with outside visitors while navigating federal bans.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.1', practiceId: 'APAHS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'At Cusco\'s Qorikancha (Temple of the Sun), Spanish colonial builders constructed the baroque Church of Santo Domingo directly atop the curved Inka granite foundations. What architectural lesson did the 1950 Cusco earthquake dramatize?',
+    answer: 'Inka mortarless interlocking masonry survived intact while colonial vaults collapsed',
+    distractors: [
+      'Spanish lime mortar walls proved far more resilient than local Andean stone',
+      'Both the Inka foundation and colonial church dissolved into mud during rain',
+      'European concrete domes preserved the entire upper church without a crack',
+    ],
+    rationale: 'Precision-cut Inka ashlar blocks wedged tightly without mortar flexed slightly and resettled during seismic tremors, leaving the ancient Qorikancha base standing proudly even as rigid Spanish colonial masonry crumbled.',
+    wrongReasons: [
+      'rigid mortared colonial walls fractured heavily in 1650 and 1950 earthquakes, whereas the underlying Inka stonework held firm.',
+      'Qorikancha was built of finely dressed hard granite and andesite blocks rather than fragile unfired mud.',
+      'the upper Spanish church used mortared stone arches rather than Roman concrete domes and suffered severe earthquake damage.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'APAHS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did Inka royal masons at Machu Picchu and Cusco construct monumental polygonal stone walls that required zero mortar yet resisted both knives between seams and severe Andean earthquakes?',
+    answer: 'By abrading individual stone blocks with hammerstones into tight interlocking angles',
+    distractors: [
+      'By pouring melted volcanic lava directly into wooden architectural forms',
+      'By bolting imported Spanish iron I-beams behind thin painted plaster veneer',
+      'By stacking hollow fired ceramic bricks glazed in cobalt blue enamel',
+    ],
+    rationale: 'Inka stonemasons shaped dense granite and limestone through painstaking pecking and grinding with harder river cobbles, slanting walls slightly inward and locking polygonal joints for seismic resilience.',
+    wrongReasons: [
+      'Inka walls consist of individually dressed natural rock blocks rather than cast molten volcanic lava.',
+      'Machu Picchu was built around 1450 CE before Spanish contact and used zero metal I-beams or plaster veneers.',
+      'the monumental walls are solid carved ashlar stone rather than glazed hollow ceramic bricks.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'APAHS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'The Inka Ruler\'s Feather Headdress and All-T\'oqapu Tunic showcase extraordinary Andean textile engineering. Which luxury natural fibers were spun and dyed to weave the elite All-T\'oqapu Tunic?',
+    answer: 'Fine highland camelid alpaca wool paired with coastal cotton warp threads',
+    distractors: [
+      'Imported Chinese mulberry silk blended with synthetic twentieth-century nylon',
+      'Beaten Polynesian paper mulberry bark stamped with dark volcanic soot',
+      'Hammered thin gold foil riveted directly onto stiff European oak panels',
+    ],
+    rationale: 'Chosen Inka weavers (acllas) combined durable coastal cotton warps with silky, vibrantly dyed highland alpaca fibers—visually uniting coastal and mountain zones of Tawantinsuyu inside one imperial garment.',
+    wrongReasons: [
+      'pre-Columbian Andean weaving used indigenous cotton and camelid fibers rather than Chinese silk or modern nylon.',
+      'beaten paper mulberry bark defines Oceanic tapa cloth rather than woven backstrap-loom Andean tunics.',
+      'the All-T\'oqapu Tunic is a supple woven textile rather than hammered metal sheets nailed onto wood.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Built beneath a towering natural sandstone overhang in southwestern Colorado around 1150 CE, Cliff Palace at Mesa Verde combined multi-story stone dwellings with recessed circular subterranean rooms. What architectural advantages did this recessed cliff setting provide?',
+    answer: 'Natural passive climate shelter plus defensive protection and sacred kiva space',
+    distractors: [
+      'Direct access to ocean trade harbors for launching wooden cargo galleons',
+      'Open flat grasslands allowing mobile hunters to drag stone rooms seasonally',
+      'Steep vaulted stained-glass windows focusing northern winter blizzards indoors',
+    ],
+    rationale: 'The overhanging cliff shaded sandstone rooms from fierce summer sun while letting low winter sun warm stone walls, safeguarding food stores and anchoring communal circular kivas below.',
+    wrongReasons: [
+      'Mesa Verde sits high on the arid Colorado Plateau hundreds of miles inland from any ocean harbor.',
+      'Cliff Palace is a permanent mortared sandstone village nestled inside a canyon alcove rather than portable nomadic dwellings.',
+      'Ancestral Puebloan architecture used small wooden-beamed openings and compact stone walls rather than Gothic stained-glass lancets.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Carved from fine limestone at Maya Yaxchilan around 725 CE, Lintel 25 shows Lady Xook kneeling before an undulating Vision Serpent emerging from blood-soaked paper in a basket. Where was this relief physically mounted?',
+    answer: 'Horizontally over a temple doorway so entering viewers looked upward at it',
+    distractors: [
+      'Flat beneath muddy river silt to reinforce agricultural irrigation dams',
+      'Inside a portable wooden shipping crate carried across Caribbean markets',
+      'Along an exterior European Gothic flying buttress above a rose window',
+    ],
+    rationale: 'Maya carved stone lintels spanned the upper doorways of elite masonry temples; worshippers walking into Structure 23 looked up directly at Lady Xook\'s bloodletting vision legitimizing King Shield Jaguar II.',
+    wrongReasons: [
+      'the finely carved hieroglyphic relief graced an aristocratic ceremonial doorway rather than utilitarian river-dam masonry.',
+      'monumental carved limestone lintels weighed hundreds of pounds and served as permanent architectural beams.',
+      'Yaxchilan was a Classic Maya city in Chiapas, Mexico, centuries prior to European Gothic cathedral architecture.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'APAHS5', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'An unattributed carved stone monolith from Peru displays intricate low-relief feline fangs, clawed hands, and swirling snake hair that visually shift into secondary faces when viewed upside down. What visual principle governs this composition?',
+    answer: 'Contour rivalry creating dual-reading sacred imagery through shared outlines',
+    distractors: [
+      'One-point Renaissance linear perspective receding smoothly to a horizon line',
+      'Atmospheric Impressionist color mixing dissolving every crisp contour line',
+      'Aniconic geometric tessellation avoiding all animal or anthropomorphic motifs',
+    ],
+    rationale: 'Classic Chavin de Huantar reliefs (such as the Raimondi Stela and Lanzon) employ contour rivalry—sharing incised lines so images flip perceptually between deities and predators during torchlit initiation rites.',
+    wrongReasons: [
+      'Chavin reliefs deliberately flatten figures into rhythmic, reversible incised patterns rather than Renaissance spatial recession.',
+      'deep crisp carved outlines define Chavin stonework rather than soft atmospheric painterly brushstrokes.',
+      'Chavin iconography abounds with stylized jaguars, serpents, and raptorial birds rather than excluding living motifs.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'The Mexica Templo Mayor rose in twin steep staircases to two summit shrines—blue-banded for Tlaloc (rain and agriculture) and red-banded for Huitzilopochtli (war and sun). What dual foundation of Mexica imperial power did these paired temples express?',
+    answer: 'Agricultural fertility sustained by rain alongside military tribute honoring the sun',
+    distractors: [
+      'Peaceful separation of Protestant churches from Catholic royal chapels',
+      'Rejection of farming in favor of exclusive ocean whaling expeditions',
+      'Equality between conquered subject towns and Spanish viceregal courts',
+    ],
+    rationale: 'Pairing Tlaloc (water/sustenance) with Huitzilopochtli (warfare/tribute) crowned Tenochtitlan\'s axis mundi with the twin cosmic engines—abundant harvests and military conquest—necessary to keep the Mexica empire alive.',
+    wrongReasons: [
+      'the Templo Mayor embodied indigenous Mexica cosmology prior to European arrival rather than Christian confessional splits.',
+      'Tenochtitlan thrived on chinampa wetland agriculture in Lake Texcoco rather than ocean whaling.',
+      'the temple asserted supreme Mexica imperial dominance over tribute states decades before Spanish conquest.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'At the base of Huitzilopochtli\'s staircase on the Templo Mayor lay the monumental circular Coyolxauhqui Stone depicting the dismembered moon goddess. How did this placement function during state ceremonies?',
+    answer: 'It re-enacted cosmic defeat as a stark political warning to rebellious subjects',
+    distractors: [
+      'It marked a shaded public fountain where merchants washed imported silk bolts',
+      'It served as a hidden floor cover concealing gold coins from Maya traders',
+      'It honored Coyolxauhqui as the triumphant supreme queen over Huitzilopochtli',
+    ],
+    rationale: 'Placing the defeated, dismembered sister at the foot of the war god\'s steps visually linked ritual sacrifices descending the stairs to Huitzilopochtli\'s mythic victory over enemies threatening Tenochtitlan.',
+    wrongReasons: [
+      'the sacred stepped precinct was a ritual state sanctuary rather than a commercial cloth-washing market plaza.',
+      'the ten-foot sculpted monolith stood openly in ceremonial view rather than acting as a secret coin-vault lid.',
+      'the relief explicitly depicts Coyolxauhqui vanquished and dismembered rather than triumphing over Huitzilopochtli.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Maya architecture at Yaxchilan, Lintel 25 shows Queen Lady Xook drawing a thorny cord through her tongue to summon an ancestral Vision Serpent. What political purpose did publicizing elite bloodletting serve?',
+    answer: 'Proving royal rulers actively sacrificed their own blood to sustain cosmic order',
+    distractors: [
+      'Advertising affordable household medical clinics for common Maya villagers',
+      'Protesting royal taxation by mocking the king\'s palace advisors publicly',
+      'Recording peaceful commercial wheat exports shipped to northern Europe',
+    ],
+    rationale: 'Classic Maya dynasties justified absolute political authority by performing painful, sacred bloodletting rituals on calendrical milestones to feed deities and commune directly with royal ancestors.',
+    wrongReasons: [
+      'royal bloodletting was an exalted spiritual obligation reserved for elites rather than an everyday community medical practice.',
+      'hieroglyphic texts and sumptuous regalia glorify King Shield Jaguar II and Lady Xook rather than criticizing royal taxation.',
+      'Classic Maya agriculture centered on maize, beans, and squash in Mesoamerica without transatlantic wheat trade.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Built high on an Andean mountain ridge for Emperor Pachacuti, Machu Picchu includes the carved solar hitching stone (Intihuatana), royal residences, and stepped agricultural terraces. What primary role did this site serve?',
+    answer: 'A seasonal royal estate uniting sacred astronomy, hospitality, and imperial prestige',
+    distractors: [
+      'A dense industrial factory port refining steel girders for Pacific fleets',
+      'An underground Christian monastery hidden during the seventeenth century',
+      'A flat desert marketplace built strictly for anonymous foreign caravan merchants',
+    ],
+    rationale: 'Machu Picchu served the Sapa Inka as a prestigious royal retreat where astronomical alignments, carefully framed sacred mountain peaks, and precision masonry proclaimed divine rule over nature.',
+    wrongReasons: [
+      'Machu Picchu sat atop a remote cloud-forest ridge with zero industrial steel foundries or ocean shipping piers.',
+      'the estate was constructed by the Inka around 1450 CE as an Indigenous Andean royal center before European arrival.',
+      'its restricted mountain terraces and refined royal quarters housed elite retainers rather than an open lowland bazaar.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'APAHS6', difficulty: 'challenging', cognitiveProcess: 'attribute',
+    prompt: 'An unattributed carved cedar mask from the Pacific Northwest features vivid red, black, and white formline painting; when concealed cords are pulled during a winter firelit feast, the bird\'s beak splits apart to reveal a serene human face inside. To which Indigenous tradition does this belong?',
+    answer: 'Kwakwaka\'wakw Transformation Mask performed during winter potlatch rites',
+    distractors: [
+      'Mende Sande Society glossy black Bundu helmet mask from Sierra Leone',
+      'Etruscan painted terracotta funerary sarcophagus from ancient Cerveteri',
+      'Ancestral Puebloan coiled black-on-black pottery vessel from New Mexico',
+    ],
+    rationale: 'Kwakwaka\'wakw master carvers crafted hinged cedar transformation masks whose sudden firelit reveals dramatized clan ancestry and the fluid boundary between animal spirits and human lineages during potlatch ceremonies.',
+    wrongReasons: [
+      'Mende Bundu masks are solid glossy black carved helmet masks lacking hinged formline bird beaks.',
+      'Etruscan funerary art produced static reclining clay couples rather than wearable kinetic cedar dance masks.',
+      'Puebloan black-on-black ware consists of burnished ceramic jars rather than painted wooden masquerade masks.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'APAHS7', difficulty: 'foundational', cognitiveProcess: 'evaluate',
+    prompt: 'Winding 1,300 feet along an Ohio ridge without containing human burials beneath its coils, Great Serpent Mound has prompted evolving archaeological debate. Which physical alignment strongly shapes modern interpretations?',
+    answer: 'The serpent\'s open jaws align directly toward the summer solstice sunset',
+    distractors: [
+      'Stone cuneiform tablets buried inside its tail list exact royal tribute totals',
+      'Medieval European maps confirm Norse sailors sculpted the earthen ridge',
+      'Poured Roman concrete curbs frame the mound along straight military roads',
+    ],
+    rationale: 'Radiocarbon revisions linking construction to Fort Ancient or Adena-influenced communities alongside precise solstice alignments suggest the effigy mound functioned as an astronomical and cosmological ceremonial monument.',
+    wrongReasons: [
+      'no cuneiform tablets exist in North America; interpretation relies on soil stratigraphy, radiocarbon dates, and solar orientation.',
+      'archaeological evidence confirms Indigenous Ohio Valley earthwork builders rather than medieval Norse voyagers.',
+      'Great Serpent Mound is sculpted exclusively from layered earth, clay, and stone without Roman concrete.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'APAHS7', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'Why did the 1978 accidental discovery of the Coyolxauhqui Stone by electrical utility workers in downtown Mexico City transform modern art history of the Mexica Empire?',
+    answer: 'It pinpointed the buried Templo Mayor and revealed seven nested building phases',
+    distractors: [
+      'It proved Tenochtitlan had actually stood in southern Peru beside Machu Picchu',
+      'It revealed Spanish colonizers left every Mexica pyramid untouched above ground',
+      'It confirmed the Mexica rejected stone carving in favor of oil canvas painting',
+    ],
+    rationale: 'Long thought lost beneath colonial buildings near the Zocalo, finding Coyolxauhqui launched systematic excavations uncovering seven superimposed temple rebuildings and over 100 rich ritual offering caches.',
+    wrongReasons: [
+      'the find anchored Tenochtitlan\'s exact sacred center right in Mexico City, thousands of miles north of Peru.',
+      'the Spanish had dismantled the upper Templo Mayor to build Mexico City\'s cathedral, burying lower stages underground.',
+      'the monumental carved stone disc and temple sculptures demonstrated formidable Mexica sculptural mastery.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'APAHS7', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'How did Maria and Julian Martinez\'s decision to sign their twentieth-century San Ildefonso black-on-black pottery vessels shift art-world perceptions of Native American ceramics?',
+    answer: 'Signing asserted individual fine-art authorship while supporting communal Pueblo income',
+    distractors: [
+      'Signing forced Pueblo potters to abandon ancestral clay coiling for plastic molds',
+      'Collectors refused to buy signed vessels because they preferred factory china',
+      'The Martinezes erased all traditional geometric motifs to copy Cubist portraits',
+    ],
+    rationale: 'By signing vessels—and generously signing neighbors\' pots too—Maria Martinez bridged communal Pueblo values with fine-art market recognition, elevating Indigenous ceramicists from anonymous "folk craft" to named masters.',
+    wrongReasons: [
+      'Maria Martinez preserved hand-coiled clay shaping, stone burnishing, and outdoor smothered firing rather than adopting plastic molds.',
+      'signed San Ildefonso blackware commanded strong museum and collector acclaim, revitalizing the Pueblo\'s local economy.',
+      'Julian Martinez adapted ancestral Puebloan Avanyu water-serpent and feather designs rather than copying European Cubism.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'APAHS7', difficulty: 'challenging', cognitiveProcess: 'evaluate',
+    prompt: 'Why do contemporary scholars reject nineteenth-century labels calling the Mexica Calendar Stone (Sun Stone) a mere everyday wall clock or calendar chart?',
+    answer: 'Its colossal horizontal design functioned as a cosmic sacrificial altar and imperial emblem',
+    distractors: [
+      'Because its carved basalt surface contains zero calendrical day signs or solar cycles',
+      'Because it was actually manufactured in nineteenth-century Madrid as a museum replica',
+      'Because Mexica astronomy tracked only seven-day European weeks rather than cycles',
+    ],
+    rationale: 'Though ringed with the twenty day signs and four past cosmic eras surrounding Tonatiuh/Tlaltecuhtli, the 24-ton basalt monolith likely lay flat as a ceremonial temalacatl celebrating cosmic renewal and Mexica rule.',
+    wrongReasons: [
+      'the stone prominently displays the twenty day signs and Five Suns cosmology while serving a far deeper ritual role than a simple clock.',
+      'excavated in Mexico City\'s main plaza in 1790, the monolith is an authentic pre-conquest Mexica imperial sculpture.',
+      'Mesoamerican civilizations maintained sophisticated 260-day ritual and 365-day solar calendars independent of European weeks.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'APAHS8', difficulty: 'challenging', cognitiveProcess: 'evaluate',
+    prompt: 'Which evidence best supports the art-historical claim that Indigenous American architectural sites were engineered as active participants in their surrounding natural landscapes?',
+    answer: 'Machu Picchu frames sacred peaks while Mesa Verde nestles inside cliff geology',
+    distractors: [
+      'Both sites flattened entire mountain ranges to erect uniform white steel cubes',
+      'Both sites relied exclusively on imported European marble quarries for walls',
+      'Both sites sealed off all exterior views behind windowless concrete bunkers',
+    ],
+    rationale: 'From Machu Picchu\'s carved stones mirroring Huayna Picchu\'s silhouette to Mesa Verde\'s cliff-embracing masonry and Great Serpent Mound\'s ridge alignment, Indigenous monuments harmonized architecture directly with sacred terrain.',
+    wrongReasons: [
+      'both sites adapted terraces and dwellings intimately to natural slopes and overhangs rather than bulldozing landscapes for modern steel boxes.',
+      'builders quarried local Andean granite and Colorado Plateau sandstone right onsite without European imports.',
+      'intentional sightlines toward sacred peaks, canyons, and solstices were foundational to Indigenous spatial design.',
+    ],
+  },
+
+  // ===================== UNIT 6: AFRICA (20 ITEMS) =====================
+  {
+    unit: 6, topicId: '6.1', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Built between 1000 and 1450 CE by Shona communities in southern Africa, Great Zimbabwe features sweeping elliptical granite enclosures and a tall Conical Tower assembled without mortar. What cultural context sustained this monument?',
+    answer: 'Prosperous cattle-and-gold trade networks linking interior southern Africa to the Indian Ocean',
+    distractors: [
+      'Temporary seasonal hunting camps lacking centralized Shona elite leadership',
+      'Roman imperial garrisons constructing brick aqueducts across southern Africa',
+      'Twentieth-century European colonial forts built using reinforced steel beams',
+    ],
+    rationale: 'Controlling fertile grazing lands and gold routes reaching Swahili coastal ports, Shona rulers marshaled skilled masons to erect monumental granite residences and granary-inspired towers asserting royal wealth.',
+    wrongReasons: [
+      'monumental coursed granite walls spanning hundreds of meters testify to settled, organized Shona urban elites rather than brief foraging camps.',
+      'ancient Roman legions never crossed sub-Saharan Africa or built dry-stone granite enclosures in Zimbabwe.',
+      'archaeological stratigraphy confirms indigenous Shona construction centuries before European colonial arrival.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'APAHS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Each spring in Mali, entire neighborhoods gather for the Crepissage festival to smooth fresh river-clay plaster onto the towering adobe facade of the Great Mosque of Djenne. How does this annual event shape the monument\'s meaning?',
+    answer: 'Collective yearly renewal binds earthen architecture directly to living community devotion',
+    distractors: [
+      'Seasonal replastering proves earthen brick cannot survive more than one week',
+      'Paid foreign contractors exclude local Djenne residents from touching the mosque',
+      'Plaster hides carved marble statues commissioned by medieval European knights',
+    ],
+    rationale: 'Rather than viewing architectural permanence as frozen stone, Djenne\'s community celebrates maintenance itself as a unifying civic and religious festival renewing both adobe walls and social solidarity.',
+    wrongReasons: [
+      'properly maintained Sudano-Sahelian adobe architecture endures for centuries while requiring rhythmic annual weather coating.',
+      'the Crepissage is a joyous town-wide collective effort involving local masons, women carrying water, and youth rather than foreign contractors.',
+      'as an active West African Islamic mosque, Djenne contains aniconic earthen forms rather than medieval European statues.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Among the Kuba people of the Democratic Republic of the Congo, carved hardwood Ndop statues portray kings seated cross-legged with smooth calm expressions and a specific geometric emblem (ibol) on the base. How does an Ndop function culturally?',
+    answer: 'As an idealized royal spirit double anchoring court history and dynastic memory',
+    distractors: [
+      'As a hyper-realistic aging portrait recording wrinkles and battlefield scars',
+      'As a disposable street mask burned immediately after one harvest dance',
+      'As a hollow ceramic storage jar used for measuring coastal salt taxes',
+    ],
+    rationale: 'Rather than copying literal facial blemishes, Kuba Ndop carvings embody idealized royal serenity, rubbed with palm oil to preserve the king\'s vital essence and identified uniquely through his personal ibol symbol.',
+    wrongReasons: [
+      'Kuba royal canons intentionally favored timeless idealized features over aged veristic likenesses.',
+      'Ndop figures were treasured permanent dynastic court sculptures guarded carefully inside royal shrines rather than burned.',
+      'they are solid carved hardwood royal effigies rather than hollow utilitarian salt-measuring jars.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Central Africa, Fang sculptors created smooth blackened wooden reliquary guardian figures (nlo byeri) with bulging muscular calves, calm introspective eyes, and childlike proportions perched atop bark containers holding ancestral bones. What cultural value do these balanced contrasts express?',
+    answer: 'Harmonic vitality uniting youthful life force with calm ancestral wisdom',
+    distractors: [
+      'Rigid geometric abstraction rejecting human anatomy across Central Africa',
+      'Royal battlefield aggression celebrating colonial European muskets',
+      'Comedic theatrical satire mocking village elders during market fairs',
+    ],
+    rationale: 'Combining infantile head proportions (new life) with developed adult muscles and serene, poised symmetry (elder wisdom), Fang byeri figures protected ancestral relics while embodying moral balance.',
+    wrongReasons: [
+      'byeri guardians model expressive, rounded human forms thoughtfully rather than rejecting figuration altogether.',
+      'these intimate ancestral reliquary guardians served mobile Fang lineage protection rather than glorifying colonial weapons.',
+      'the sculptures commanded solemn spiritual respect guarding sacred family bones rather than providing market comedy.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'APAHS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Carved around 1910-1914 by renowned Yoruba master Olowe of Ise, the Veranda Post of Enthroned King and Senior Wife shows the royal wife standing taller behind the seated king, clasping his throne. What does her larger scale communicate?',
+    answer: 'Her vital spiritual and political authority supporting and crowning the king',
+    distractors: [
+      'Accidental carving mistakes resulting from uneven tropical timber logs',
+      'A reversal of Yoruba hierarchy proving senior wives ruled without kings',
+      'Strict Western perspective shrinking the king because he sits far behind her',
+    ],
+    rationale: 'Using deliberate Yoruba hierarchical proportion, Olowe of Ise positioned the towering senior wife behind the king—acknowledging the indispensable power of royal women who crowned monarchs and sustained court stability.',
+    wrongReasons: [
+      'Olowe of Ise was celebrated across Yoruba kingdoms for extraordinary intentional carving control rather than accidental proportion errors.',
+      'the sculpture illustrates complementary royal power—the senior wife crowns and backs the seated king rather than replacing kingship.',
+      'the king sits directly in front of the senior wife, so her greater height expresses symbolic significance rather than optical distance.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Among the Asante people of Ghana, the Golden Stool (Sika Dwa Kofi) rests sideways on its own throne chair during state ceremonies and is never sat upon by any human ruler. What does this protocol signify?',
+    answer: 'The stool houses the sacred collective soul of the entire Asante nation',
+    distractors: [
+      'Soft gold leaf collapses rapidly if any person touches the wooden seat',
+      'European colonial governors outlawed kings from sitting on wooden benches',
+      'The stool served purely as a portable trade weight for measuring cocoa beans',
+    ],
+    rationale: 'Believed to have descended from heaven to unite the Asante confederacy, the Golden Stool outranks even the king himself; keeping it off bare earth and unseated honors the nation\'s enduring spiritual unity.',
+    wrongReasons: [
+      'the prohibition is strictly sacred and political—reflecting the stool\'s supreme spiritual status—rather than structural fragility.',
+      'Asante reverence for Sika Dwa Kofi originated centuries before British colonial rule and famously sparked the 1900 resistance when a governor demanded to sit on it.',
+      'the stool is the kingdom\'s paramount sacred emblem rather than an agricultural market scale.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'In Sierra Leone and Liberia, women of the Sande initiation society commission, wear, and perform glossy black Bundu (sowei) helmet masks featuring ringed necks, small serene mouths, and elaborate hairstyles. What audience purpose do these masks serve?',
+    answer: 'Teaching young female initiates ideals of moral composure, beauty, and social grace',
+    distractors: [
+      'Intimidating invading armies on royal battlefields during male cavalry charges',
+      'Recording exact photographic portraits of elderly European colonial governors',
+      'Decorating permanent indoor stone tombs closed to all living viewers',
+    ],
+    rationale: 'Uniquely danced by women in Africa, Sande masquerades mentor adolescent girls into adulthood—each visual feature encoding virtues like discretion (small mouth), health and prosperity (neck rings), and communal care (braided hair).',
+    wrongReasons: [
+      'Bundu masks belong to women\'s Sande educational and social initiation rites rather than male battlefield intimidation.',
+      'their idealized glossy features represent ancestral female spiritual ideals rather than realistic European portraits.',
+      'these wearable wooden helmet masks are activated in joyous public community dances rather than sealed inside stone tombs.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How does a Luba court specialist (Mbudye member) use a hand-held wooden lukasa memory board studded with colored beads, pins, and carved geometric ridges?',
+    answer: 'By touching tactile markers to recite royal genealogies, laws, and spatial histories',
+    distractors: [
+      'By rolling dice across painted grids during royal palace gambling tournaments',
+      'By stamping ink impressions onto parchment scrolls for European libraries',
+      'By hammering iron nails into the board to punish convicted village thieves',
+    ],
+    rationale: 'Acting as an interactive mnemonic map rather than fixed phonetic script, the lukasa\'s beads and ridges guide trained Luba elders in performing dynamic oral histories adapted to each political occasion.',
+    wrongReasons: [
+      'lukasa boards are sacred historical and political memory archives rather than recreational gambling games.',
+      'Luba court knowledge was transmitted through tactile oral recitation rather than ink printing onto European parchment.',
+      'hammering iron nails to seal legal oaths characterizes Kongo nkisi n\'kondi figures rather than Luba beaded memory boards.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Among the Baule people of Cote d\'Ivoire, an idealized wooden Portrait Mask (Mblo) honoring a respected community member such as Moya Yanso is danced publicly alongside the living honoree. What distinguishes this artistic tribute?',
+    answer: 'It honors inner moral character and civic virtue through joyful performed masquerade',
+    distractors: [
+      'It isolates an identical cast plaster death mask inside a locked museum drawer',
+      'It mocks unpopular elders publicly through grotesque caricatures and sharp fangs',
+      'It prohibits any music, dance costume, or audience participation during display',
+    ],
+    rationale: 'Baule Mblo portrait masks express graceful serenity—high forehead, downcast eyes, fine symmetry—and come alive through music, costume, and choreography celebrating a beloved citizen\'s moral contribution.',
+    wrongReasons: [
+      'Mblo masks are idealized tributes created while the honoree lives rather than literal plaster death casts.',
+      'their refined, serene aesthetic praises admired community figures rather than mocking them with grotesque features.',
+      'performance with dancers, drummers, and clapping spectators is central to activating a Baule portrait mask.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Zambia and Angola, male Chokwe dancers perform the Pwo (female ancestor) mask while wearing woven fiber bodysuits and mimicking women\'s graceful gestures. What community purpose does this masquerade honor?',
+    answer: 'Revering maternal ancestors and female fertility within matrilineal Chokwe society',
+    distractors: [
+      'Replacing female lineage authority with exclusive male dynastic succession',
+      'Celebrating ancient Egyptian pharaonic trade along the Mediterranean Sea',
+      'Advertising imported European porcelain dolls to nineteenth-century traders',
+    ],
+    rationale: 'Because Chokwe lineage traces through mothers, Pwo masquerades pay deeply respectful homage to idealized female ancestors, praying for fertility, prosperity, and harmonious community life.',
+    wrongReasons: [
+      'the Pwo performance honors and affirms matrilineal women\'s foundational social power rather than erasing it.',
+      'Chokwe masquerade traditions developed in Central-Southern Africa independently of ancient Nile pharaohs.',
+      'Pwo masks embody sacred ancestral ideals rather than functioning as commercial advertisements for European toys.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'APAHS6', difficulty: 'challenging', cognitiveProcess: 'attribute',
+    prompt: 'An unattributed wooden figure from Central Africa stands tensely with hands on hips, a reflective mirror sealing a sacred medicine pack over its abdomen, and dozens of hammered iron blades and nails bristling across its torso. To which culture and object type should it be attributed?',
+    answer: 'Kongo peoples\' nkisi n\'kondi power figure activated for oaths and justice',
+    distractors: [
+      'Akan royal Golden Stool symbolizing unified Asante state sovereignty',
+      'Dogon carved cliffside granary door recording cosmic creation myths',
+      'Shona carved soapstone bird atop Great Zimbabwe\'s royal hill enclosure',
+    ],
+    rationale: 'The abdominal bilongo medicinal cavity sealed with glass or shell and dense accumulation of hammered iron pegs are the unmistakable hallmarks of a Kongo nkisi n\'kondi witnessing legal treaties and healing vows.',
+    wrongReasons: [
+      'the Asante Golden Stool is a gold-sheathed curved royal stool never pierced with hammered iron blades.',
+      'Dogon architectural reliefs use carved wooden figures on granary doors rather than nail-studded freestanding power figures.',
+      'Great Zimbabwe\'s soapstone birds are smooth carved monolithic finials perched atop stone walls rather than nailed wooden figures.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'APAHS5', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'An unfamiliar tall wooden plank mask from Burkina Faso is painted with crisp black-and-white checkerboards, crescents, and concentric owl-like eyes topped by a sweeping crescent moon. How do these stark geometric patterns function during performance?',
+    answer: 'Bold high-contrast motifs stay vividly legible as dancers whirl rapidly outdoors',
+    distractors: [
+      'Tiny monochrome calligraphy letters require viewers to read paragraphs up close',
+      'Subtle atmospheric glazing blends the dancer invisibly into dim stone caves',
+      'Fixed stone brackets bolt the plank permanently onto palace courtyard floors',
+    ],
+    rationale: 'As seen in Bwa plank masks (nwantantay), stark black, white, and red geometric symbols encode moral lessons for initiates while flashing dramatically in bright sunlight during energetic spinning dances.',
+    wrongReasons: [
+      'the bold geometric emblems communicate visually to initiates from across sunlit village plazas rather than through fine written paragraphs.',
+      'bright high-contrast pigments maximize kinetic outdoor visibility rather than camouflaging dancers inside dark caves.',
+      'plank masks are bitten onto wooden mouthpieces and actively danced with fiber costumes rather than bolted statically to stone.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'APAHS7', difficulty: 'foundational', cognitiveProcess: 'evaluate',
+    prompt: 'For decades during the nineteenth century, European colonial writers falsely attributed Great Zimbabwe\'s monumental granite walls to Phoenicians or Queen of Sheba builders. How did rigorous twentieth-century archaeology overturn those myths?',
+    answer: 'Stratigraphic excavations linked the stonework directly to indigenous Shona artifacts',
+    distractors: [
+      'Excavated Roman coins proved Julius Caesar built the walls in 50 BCE',
+      'Carbon dating showed the granite boulders formed naturally without human tools',
+      'Local chronicles confirmed Victorian British engineers assembled the Conical Tower',
+    ],
+    rationale: 'Archaeologists including Gertrude Caton-Thompson demonstrated unbroken Shona ceramic strata, soapstone bird carvings, and local architectural continuity, exposing earlier foreign-origin claims as racist colonial fabrications.',
+    wrongReasons: [
+      'no Roman garrison ever built Great Zimbabwe; stratigraphic dates span c. 1000-1450 CE long after Caesar.',
+      'carefully coursed granite masonry and precision chevron walls are unmistakably engineered human architecture.',
+      'Great Zimbabwe stood centuries before British colonial expansion reached southern Africa in the late nineteenth century.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'APAHS7', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'Why do contemporary museum curators increasingly pair African masks like Aka elephant masks or Mende Bundu masks with video footage, sound recordings, and full raffia costumes?',
+    answer: 'Static glass cases isolate masks from the music, movement, and audience completing them',
+    distractors: [
+      'Because African masks crumble instantly unless exposed to bright video projectors',
+      'Because traditional communities prohibited viewing masks in any cultural context',
+      'Because masks lack sculptural craftsmanship worth studying on their own',
+    ],
+    rationale: 'In living African masquerade traditions, the carved wooden headpiece is only one element of a total multimedia performance uniting song, choreography, textile regalia, and community dialogue.',
+    wrongReasons: [
+      'multimedia context addresses interpretive distortion in static museums rather than physical wood preservation needs.',
+      'most masquerades like Mblo, Bwa, and Bundu were created specifically for vibrant public community performances.',
+      'African masks exhibit extraordinary sculptural mastery that becomes even richer when understood within full kinetic performance.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'APAHS7', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'How do modern art historians evaluate the Western museum legacy of the 1897 British punitive raid on the Kingdom of Benin?',
+    answer: 'As colonial military looting driving active international repatriation agreements today',
+    distractors: [
+      'As an open commercial art fair where Benin kings willingly sold all palace doors',
+      'As a harmless archaeological dig uncovering abandoned prehistoric ruins',
+      'As proof that Benin brass casters stopped working before Portuguese arrival',
+    ],
+    rationale: 'British troops burned the royal palace and seized thousands of ceremonial brass plaques and ivories as war spoils; today, museums in Europe and the United States are increasingly returning Benin Bronzes to Nigeria.',
+    wrongReasons: [
+      'historical records document violent military confiscation in 1897 rather than voluntary commercial sales by the Oba.',
+      'Benin City was a thriving living royal capital in 1897 rather than an abandoned ancient ruin.',
+      'Benin royal brass casting thrived for centuries and expanded dramatically with Portuguese brass trade manillas.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'APAHS8', difficulty: 'challenging', cognitiveProcess: 'evaluate',
+    prompt: 'A museum visitor remarks that African sculptural proportions—such as enlarged heads on Fang reliquary figures or Yoruba veranda posts—show a lack of anatomical observation. Which art-historical argument best refutes this assumption?',
+    answer: 'African masters intentionally emphasized the head as the seat of destiny and wisdom',
+    distractors: [
+      'African sculptors never saw real human figures clearly inside forest villages',
+      'Tropical wood splits automatically if heads are carved smaller than shoulders',
+      'Colonial treaties forced African workshops to enlarge heads for export tourists',
+    ],
+    rationale: 'Far from technical error, conceptual proportion across Yoruba, Fang, and Benin traditions deliberately enlarged the head—honored as the locus of intellect, spiritual character (ori), and leadership—to convey inner truth.',
+    wrongReasons: [
+      'traditional African artists possessed keen observation—demonstrated by ultra-naturalistic Ife bronzes—and chose stylization purposefully.',
+      'hardwood carving allows any anatomical ratio; enlarged heads reflect philosophical symbolism rather than wood-grain limits.',
+      'elevated head proportions predate European colonial arrival by centuries across indigenous African court and ritual arts.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'APAHS2', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'On a sixteenth-century brass Wall Plaque from Oba\'s Palace in Benin, tiny bearded Portuguese soldiers appear in the upper background behind the towering Oba and attendants. What historical relationship does this brass plaque illuminate?',
+    answer: 'Diplomatic trade with Portugal supplied abundant brass manillas enriching royal Benin art',
+    distractors: [
+      'Portuguese monarchs ruled Benin directly and designed every palace ceremony',
+      'Benin rulers conquered Lisbon and enslaved European bronze foundry masters',
+      'Benin had no brass casting tradition before nineteenth-century British railways',
+    ],
+    rationale: 'Benin already possessed sophisticated lost-wax metallurgy; trading pepper, ivory, and textiles with Portugal brought vast quantities of brass manilla rings that funded monumental palace plaque cycles.',
+    wrongReasons: [
+      'the Oba remained fully sovereign in the sixteenth century, portraying Portuguese visitors smaller as subordinate trade allies.',
+      'Benin never conquered Portugal; interactions centered on coastal diplomacy and mutually lucrative Atlantic commerce.',
+      'brass casting in Benin and neighboring Ife flourished centuries before nineteenth-century British railways.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'APAHS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In the Bamileke kingdoms of Cameroon, beaded Aka Elephant Masks combine imported multicolored European glass beads with traditional indigo cloth and cowrie shells. What do these imported luxury materials communicate when worn by royal Kuosi society members?',
+    answer: 'Elite access to long-distance trade networks reinforcing royal wealth and power',
+    distractors: [
+      'Rejection of royal hierarchy in favor of egalitarian village simplicity',
+      'Complete isolation of highland Cameroon from Atlantic and Indian Ocean trade',
+      'Religious bans prohibiting animal symbolism in West African masquerades',
+    ],
+    rationale: 'Covering the elephant mask—a creature symbolizing mighty royal strength—in costly trade beads and Indian Ocean cowrie shells broadcast the king\'s command over far-flung economic networks.',
+    wrongReasons: [
+      'Aka elephant masks belonged exclusively to elite royal Kuosi officials celebrating aristocratic status.',
+      'combining European glass beads with Indian Ocean cowries proves vibrant intercontinental trade reached Cameroon\'s grassfields.',
+      'the sweeping cloth ears and trunk explicitly celebrate elephant power as a central royal metaphor.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'APAHS3', difficulty: 'moderate', cognitiveProcess: 'compare',
+    prompt: 'Compare the Great Mosque of Djenne in Mali with the Great Mosque of Cordoba in Spain. How do both mosques illustrate Islam\'s adaptation to regional building cultures?',
+    answer: 'Each satisfies prayer orientation using local materials—Sahelian adobe versus Iberian stone',
+    distractors: [
+      'Both imported identical white Italian marble domes directly from Rome',
+      'Both eliminated the qibla prayer wall to adopt circular Buddhist stupa mounds',
+      'Djenne used steel beams while Cordoba relied on unbaked mudbrick toron sticks',
+    ],
+    rationale: 'Islamic architecture consistently preserves liturgical essentials (qibla wall oriented toward Mecca, mihrab niche, courtyard) while embracing regional building craft—mudbrick with wooden torons in Mali and stone-and-brick horseshoe arches in Spain.',
+    wrongReasons: [
+      'neither mosque imported Italian marble domes; both relied on ingenious local masonry traditions.',
+      'both monuments maintain clear qibla prayer walls and mihrabs oriented toward Mecca rather than Buddhist stupa forms.',
+      'the materials are reversed: Djenne is monumental earthen adobe with toron timbers, whereas Cordoba used stone, brick, and Roman spolia.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'APAHS4', difficulty: 'challenging', cognitiveProcess: 'analyze',
+    prompt: 'During the early twentieth century, European avant-garde painters like Picasso and Matisse collected Central and West African masks enthusiastically. How did their formalist reception differ from African communities\' own understanding of those works?',
+    answer: 'European modernists prized abstract geometry while stripping away ritual and social context',
+    distractors: [
+      'European painters performed authentic Mende and Fang initiation dances inside Paris studios',
+      'African sculptors copied Picasso\'s Cubist canvases to invent ceremonial masks',
+      'Both groups agreed masks existed solely to hang flat inside quiet white galleries',
+    ],
+    rationale: 'While African abstraction catalyzed European Cubism and Fauvism, Parisian modernists generally ignored the masks\' specific names, spiritual agency, dance choreography, and civic functions.',
+    wrongReasons: [
+      'Parisian modernists viewed looted or traded masks statically on studio walls without participating in African initiation ceremonies.',
+      'African sculptural abstraction predated European Cubism by centuries and inspired Picasso rather than vice versa.',
+      'living African masquerades were performed dynamically in community spaces rather than made for static white museum walls.',
+    ],
+  },
+];
+
+module.exports = { APAH_ITEMS_U4_U6 };

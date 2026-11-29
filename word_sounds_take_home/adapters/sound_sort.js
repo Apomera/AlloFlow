@@ -145,7 +145,10 @@ module.exports = {
       if (timer != null) { try { win.clearTimeout(timer); } catch (_) {} timer = null; }
     };
     var mark = function (index) {
-      cards.forEach(function (c, i) { c.box.style.outline = i === index ? '4px solid var(--accent)' : ''; c.box.style.outlineOffset = i === index ? '2px' : ''; });
+      cards.forEach(function (c, i) {
+        if (i === index) c.box.setAttribute('data-hearing', String(i + 1));
+        else c.box.removeAttribute('data-hearing');
+      });
     };
     var onDocStop = function (e) {
       if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
@@ -184,7 +187,9 @@ module.exports = {
     var heading = item.mode === 'rime'
       ? (ctx.showLetters ? T('heading_rime', { rime: '-' + item.rime }) : T('heading_rime_hidden'))
       : (ctx.showLetters ? T('heading_' + item.mode, { sound: typeof ctx.sound === 'function' ? ctx.sound(item.sound) : '/' + item.sound + '/' }) : T('heading_' + item.mode + '_hidden'));
-    var counter = ctx.el('p', { class: 'muted', text: T('found', { found: 0, total: total }) });
+    var counter = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', 'data-sort-counter': '',
+      style: 'position:sticky;top:0;z-index:2;background:var(--card);padding:6px 10px;border-radius:10px;border-bottom:1px solid var(--line);margin:8px 0;font-weight:600',
+      text: T('found', { found: 0, total: total }) });
     var memberText = item.chips.filter(function (c) { return c.member; }).map(function (c) { return c.text; }).join(', ');
     var list = ctx.el('ul', { class: 'choices' });
     item.chips.forEach(function (chip, i) {
@@ -201,13 +206,19 @@ module.exports = {
           if (chip.member) {
             card.found = true;
             found.push(chip.text);
-            box.classList.add('right');
+            if (ctx.check) {
+              box.setAttribute('data-picked', 'true');
+              box.style.borderColor = 'var(--accent)';
+              box.style.background = 'var(--soft)';
+            } else {
+              box.classList.add('right');
+            }
             choose.setAttribute('aria-disabled', 'true');
-            choose.setAttribute('aria-label', choose.getAttribute('aria-label') + ' ' + T('found_mark'));
+            if (!ctx.check) choose.setAttribute('aria-label', choose.getAttribute('aria-label') + ' ' + T('found_mark'));
             counter.textContent = T('found', { found: found.length, total: total });
             if (found.length >= total) {
               ctx.answer(found.join(', '), true, { correctText: T('correct') });
-            } else {
+            } else if (!ctx.check) {
               ctx.play(chip.audio);
               ctx.announce(ctx.showLetters ? T('match_word', { word: chip.text, found: found.length, total: total }) : T('match', { found: found.length, total: total }));
             }
@@ -218,10 +229,14 @@ module.exports = {
           card.tried = true;
           box.classList.add('tried');
           choose.setAttribute('aria-disabled', 'true');
-          ctx.answer(chip.text, false, {
+          var outcome = ctx.answer(chip.text, false, {
             retryText: ctx.showLetters ? T('no_match_word', { word: chip.text }) : T('no_match'),
             missedText: ctx.showLetters ? T('missed', { words: memberText }) : T('missed_no_letters'),
           });
+          if (outcome === 'retry' && !ctx.noFocus) {
+            var nx = cards.filter(function (c) { return !c.found && !c.tried; })[0];
+            if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
+          }
         } } }, [ctx.showLetters ? ctx.el('span', { class: 'letters', lang: 'en', text: chip.text }) : T('option_n', { n: n })]);
       var box = ctx.el('li', { class: 'choice' }, [listen, choose]);
       card.box = box; card.choose = choose;

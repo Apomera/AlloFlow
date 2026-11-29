@@ -365,6 +365,7 @@ const useGameDialogFocus = (dialogRef, initialFocusRef, onClose, active = true, 
   closeHandlerRef.current = onClose;
   useEffect(() => {
     if (!active) return void 0;
+    ensureGameHoverStyles();
     const dialog = dialogRef.current;
     if (!dialog) return void 0;
     const previousFocus = typeof document !== "undefined" ? document.activeElement : null;
@@ -372,7 +373,7 @@ const useGameDialogFocus = (dialogRef, initialFocusRef, onClose, active = true, 
     (initialFocusRef?.current || getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
       if (event.target?.closest?.('[role="dialog"]') !== dialog) return;
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         closeHandlerRef.current?.();
@@ -429,7 +430,10 @@ var GAME_HOVER_CSS = [
   ".theme-dark .allo-ghov-soft:hover{background-color:#334155 !important;}",
   ".theme-dark .allo-ghov-tint:hover{background-color:#3730a3 !important;}",
   ".theme-contrast .allo-ghov-soft:hover,.theme-contrast .allo-ghov-tint:hover{background-color:#000000 !important;outline:2px solid #ffff00;outline-offset:-2px;}",
-  ".allo-ghov-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}"
+  ".allo-ghov-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}",
+  '[role="dialog"] :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation;}',
+  '@media (forced-colors: active){[role="dialog"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}',
+  '@media (prefers-reduced-motion: reduce){[role="dialog"],[role="dialog"] *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}'
 ].join("\n");
 var ensureGameHoverStyles = function() {
   try {
@@ -727,6 +731,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
     }
   };
   const handleKeyDown = (e, index) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       handleCardClick(index);
@@ -929,6 +934,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
         "aria-labelledby": "memory-mode-dialog-title",
         "aria-describedby": "memory-mode-dialog-description",
         onKeyDown: (event) => {
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
           if (event.key === "Escape") {
             event.preventDefault();
             closeModeDialog();
@@ -1074,7 +1080,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     };
   };
   const handleTermKeyDown = (e, termId) => {
-    if (isChecked) return;
+    if (isChecked || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (keyboardSelectedTerm === termId) {
@@ -1089,7 +1095,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     }
   };
   const handleDefKeyDown = (e, defId) => {
-    if (isChecked) return;
+    if (isChecked || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       readMatchingSelection(rightCol.find((def) => def.id === defId)?.text);
@@ -1696,7 +1702,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     if (playSound) playSound("click");
   };
   const handleKeyDown = (e, index) => {
-    if (isWon) return;
+    if (isWon || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (keyboardLiftedIdx === index) {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -1829,7 +1835,8 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       value: imageSize,
       onChange: (e) => setImageSize(parseInt(e.target.value, 10) || 96),
       className: "w-20 accent-yellow-400",
-      "aria-label": t("timeline.game.image_size_label") || "Image size"
+      "aria-label": t("timeline.game.image_size_label") || "Image size",
+      "aria-valuetext": `${imageSize}px`
     }
   ), /* @__PURE__ */ React.createElement("span", { className: "font-bold w-7 text-end tabular-nums" }, imageSize)), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement("button", { ref: timelineCloseRef, type: "button", onClick: onClose, className: "min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-white", "aria-label": t("timeline.game.close_aria") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { className: "flex-grow overflow-y-auto p-6 bg-slate-100 relative custom-scrollbar" }, isWon && !answerRevealed && !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), answerRevealed && /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto mb-4 px-4 py-3 bg-slate-100 border border-slate-400 rounded-lg text-slate-700 text-sm font-medium text-center" }, "\u{1F441} ", t("timeline.game.answer_revealed_banner") || "Answer revealed \u2014 no points this round. Play again to try for a score."), /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto relative min-h-full pb-20" }, !isWon && /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-30 flex flex-col items-center gap-2 mb-8" }, /* @__PURE__ */ React.createElement("div", { className: `bg-white/90 backdrop-blur-sm px-6 py-2 rounded-full border border-indigo-100 shadow-sm text-indigo-600 text-xs font-bold uppercase tracking-wider flex items-center gap-2${reducedMotion ? "" : " animate-in motion-reduce:animate-none slide-in-from-top-2"}` }, /* @__PURE__ */ React.createElement(ArrowDown, { size: 14, "aria-hidden": "true" }), " ", t("timeline.game.arrange_instruction"), " ", /* @__PURE__ */ React.createElement(ArrowDown, { size: 14, "aria-hidden": "true" })), progressionLabel && /* @__PURE__ */ React.createElement("div", { className: `bg-indigo-600 text-white px-4 py-1.5 rounded-full text-xs font-bold flex flex-col items-center gap-0.5 shadow-md${reducedMotion ? "" : " animate-in motion-reduce:animate-none slide-in-from-top-3"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "opacity-70" }, t("timeline.order_by")), " ", progressionLabel), progressionLabelEn && progressionLabelEn !== progressionLabel && /* @__PURE__ */ React.createElement("div", { className: "text-xs font-normal italic opacity-80" }, progressionLabelEn)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" }, lastCorrectCount !== null && !isWon && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm" }, lastCorrectCount, " / ", items.length, " ", t("timeline.game.in_correct_position") || "in correct position"), bestScore > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm" }, t("timeline.game.best") || "Best", ": ", gamePointsLabel(t, bestScore)), hintsUsed > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm" }, t("timeline.game.hints_used", { n: hintsUsed }) || `${hintsUsed} hint${hintsUsed === 1 ? "" : "s"} used`)), !hintHidden && attempts === 0 && keyboardLiftedIdx === null && items.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", null, t("timeline.game.keyboard_hint") || "Keyboard: Enter to lift, \u2191/\u2193 to move, Enter to drop."), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setHintHidden(true), className: "min-w-11 min-h-11 rounded underline hover:text-slate-700 focus:ring-2 focus:ring-indigo-500", "aria-label": t("common.dismiss") || "Dismiss" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { className: "relative ps-8 sm:ps-0" }, /* @__PURE__ */ React.createElement("div", { className: "absolute left-3 sm:left-1/2 top-0 bottom-0 w-1.5 bg-indigo-100 rounded-full -translate-x-1/2 z-0" }), /* @__PURE__ */ React.createElement("div", { className: "space-y-6 sm:space-y-0", role: "list" }, items.map((item, idx) => {
     const colorClass = TIMELINE_PASTEL_COLORS[item.colorIdx % TIMELINE_PASTEL_COLORS.length];
@@ -2124,7 +2131,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     if (playSound) playSound("click");
   };
   const handleCardKeyDown = (e, item) => {
-    if (isChecked || lockedIds.has(item.id)) return;
+    if (isChecked || lockedIds.has(item.id) || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (keyboardSelectedItemId === item.id) {
@@ -2512,6 +2519,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             "aria-label": `${t("concept_sort.move_here") || "Move here"}: ${bucket.label}`,
             onClick: () => handleKeyboardMove(bucket.id),
             onKeyDown: (e) => {
+              if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
               if (e.key === "Escape") {
                 e.preventDefault();
                 e.stopPropagation();
@@ -2576,6 +2584,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           value: _imgScale,
           onChange: (e) => onImageScaleChange(parseFloat(e.target.value) || 1),
           "aria-label": `${t("concept_sort.image_scale_label") || "Card image size"}, ${_imgScale.toFixed(2)} times`,
+          "aria-valuetext": `${_imgScale.toFixed(2)}\xD7`,
           className: "w-20 sm:w-28 accent-indigo-600"
         }
       ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono text-indigo-700 min-w-[2.5em] text-end" }, _imgScale.toFixed(2), "\xD7")), /* @__PURE__ */ React.createElement(
@@ -2625,7 +2634,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             type: "text",
             value: newItemText,
             onChange: (e) => setNewItemText(e.target.value),
-            onKeyDown: (e) => e.key === "Enter" && handleAddItem(),
+            onKeyDown: (e) => e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddItem(),
             placeholder: t("concept_sort.add_item_placeholder"),
             className: "w-full text-xs text-center p-1 bg-transparent border-b border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 mb-2",
             "aria-label": t("concept_sort.add_item_placeholder")
@@ -3021,6 +3030,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
       "aria-describedby": "venn-victory-description",
       onKeyDown: (event) => {
         event.stopPropagation();
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           onClose();
@@ -3065,6 +3075,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
         onClick: (e) => e.stopPropagation(),
         onKeyDown: (event) => {
           event.stopPropagation();
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
           if (event.key === "Escape") {
             event.preventDefault();
             cancelKeyboardSelection();
@@ -3452,6 +3463,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
       "aria-describedby": "cause-effect-win-description",
       onKeyDown: (event) => {
         event.stopPropagation();
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           onClose();
@@ -3490,6 +3502,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
       onClick: (event) => event.stopPropagation(),
       onKeyDown: (event) => {
         event.stopPropagation();
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           cancelCauseEffectSelection();
@@ -3820,6 +3833,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
       "aria-describedby": "tchart-victory-description",
       onKeyDown: (event) => {
         event.stopPropagation();
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           onClose();
@@ -3858,6 +3872,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
       onClick: (event) => event.stopPropagation(),
       onKeyDown: (event) => {
         event.stopPropagation();
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           cancelTChartSelection();
@@ -4127,6 +4142,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
       "aria-describedby": "mb-victory-description",
       onKeyDown: (event) => {
         event.stopPropagation();
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           onClose();
@@ -4165,6 +4181,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
       onClick: (event) => event.stopPropagation(),
       onKeyDown: (event) => {
         event.stopPropagation();
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           cancelMultiBucketSelection();
@@ -4501,6 +4518,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
     }
   };
   const handleNodeKeyDown = (e, nodeId) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       e.stopPropagation();
@@ -4682,6 +4700,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
       "aria-labelledby": "pipeline-victory-title",
       "aria-describedby": "pipeline-victory-description",
       onKeyDown: (event) => {
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") {
           event.preventDefault();
           onClose();
@@ -5855,7 +5874,8 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
       className: "w-24 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600",
       title: t("bingo.pause_duration", { seconds: callDelay }),
       "data-help-key": "bingo_speed_slider",
-      "aria-label": t("bingo.speed")
+      "aria-label": t("bingo.speed"),
+      "aria-valuetext": t("bingo.pause_duration", { seconds: callDelay }) || `${callDelay}s`
     }
   ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono w-8 text-end" }, callDelay, "s")), /* @__PURE__ */ React.createElement(
     "button",
@@ -6104,7 +6124,8 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
 .visual-panel.adding-label { cursor: crosshair !important; }
 .visual-panel.adding-label::after { content: '+ Click to place label'; position: absolute; bottom: 50%; left: 50%; transform: translate(-50%, 50%); background: rgba(99,102,241,0.9); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; pointer-events: none; z-index: 10; animation: pulse 1.5s infinite; }
 .visual-grid-controls { display: flex; gap: 6px; align-items: center; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 6px; }
-.visual-grid-controls button { min-height: 32px; display: flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #475569; }
+.visual-grid-controls button { min-height: 32px; display: flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #475569; touch-action: manipulation; }
+.bridge-send-btn, .visual-panel-actions button, .visual-undo-redo button, .drawing-toolbar button, .drawing-toolbar .color-dot { touch-action: manipulation; }
 .visual-grid-controls button:hover { background: #eef2ff; border-color: #6366f1; color: #4f46e5; }
 .visual-grid-controls button.active { background: #4f46e5; color: white; border-color: #4f46e5; }
 .visual-label:hover .label-delete-btn { visibility: visible !important; }
@@ -6569,7 +6590,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       value: guess,
       onChange: (e) => setGuess(e.target.value),
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter") handleCheck();
       },
       className: `w-full text-center text-2xl font-black p-3 rounded-xl border-4 focus:ring-2 focus:ring-indigo-400 transition-all uppercase tracking-widest ${feedback === "correct" ? "border-green-500 bg-green-50 text-green-800" : feedback === "incorrect" ? "border-red-400 bg-red-50 text-red-800 motion-safe:animate-shake" : "border-indigo-200 focus:border-indigo-400 text-indigo-900 bg-white"}`,
@@ -7213,6 +7234,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
         onClick: (event) => event.stopPropagation(),
         onKeyDown: (event) => {
           event.stopPropagation();
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
           if (event.key === "Escape") {
             event.preventDefault();
             cancelMultiZoneSelection();
@@ -7248,6 +7270,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
         "aria-describedby": "multi-zone-win-description",
         onKeyDown: (event) => {
           event.stopPropagation();
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
           if (event.key === "Escape") {
             event.preventDefault();
             onClose();

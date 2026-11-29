@@ -243,7 +243,18 @@ function spedAnnounce(message) {
   } catch (_) {
   }
 }
+function _ensureSpedTimelinesA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-sped-timelines-a11y-css")) return;
+  const style = document.createElement("style");
+  style.id = "allo-sped-timelines-a11y-css";
+  style.textContent = '[data-sped-timelines="true"] button,[data-sped-timelines="true"] a,[data-sped-timelines="true"] summary,[data-sped-timelines="true"] [role="tab"],[data-sped-timelines="true"] [role="button"],[data-sped-timelines="true"] input,[data-sped-timelines="true"] select,[data-sped-timelines="true"] textarea,[data-sped-timelines="true"] label{touch-action:manipulation}[data-sped-timelines="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){[data-sped-timelines="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){[data-sped-timelines="true"],[data-sped-timelines="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function SpedTimelinesPanel(props) {
+  React.useEffect(() => {
+    _ensureSpedTimelinesA11yCss();
+  }, []);
   const { onClose, t, addToast = (() => {
   }), onOpenEligibility } = props;
   const tt = React.useCallback((key, fallback) => {
@@ -361,7 +372,7 @@ function SpedTimelinesPanel(props) {
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
-      if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229) return;
+      if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -601,7 +612,7 @@ function SpedTimelinesPanel(props) {
         if (allow && e.target === e.currentTarget && typeof onClose === "function") onClose();
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-help-key": "spedtl_panel", className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "spedtl-title", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "spedtl-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⏰"), " ", tt("spedtl.title", "SpEd Timelines")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tt("spedtl.subtitle", "Evaluation clocks, annuals, and triennials — student codes only, on this device."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("spedtl.close_aria", "Close SpEd Timelines") }, "✕")), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("spedtl.tabs_aria", "Timeline sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-sped-timelines": "true", tabIndex: -1, "data-help-key": "spedtl_panel", className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "spedtl-title", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "spedtl-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⏰"), " ", tt("spedtl.title", "SpEd Timelines")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tt("spedtl.subtitle", "Evaluation clocks, annuals, and triennials — student codes only, on this device."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("spedtl.close_aria", "Close SpEd Timelines") }, "✕")), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("spedtl.tabs_aria", "Timeline sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: tb.id,
@@ -614,7 +625,7 @@ function SpedTimelinesPanel(props) {
         "data-help-key": "spedtl_tab",
         onClick: () => setTab(tb.id),
         onKeyDown: (e) => {
-          if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229) return;
+          if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           let next = null;
           if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
           else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;
@@ -788,7 +799,7 @@ function SpedTimelinesPanel(props) {
         value: casesQuery,
         onChange: (e) => setCasesQuery(e.target.value),
         onKeyDown: (e) => {
-          if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229) return;
+          if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === "Escape" && casesQuery) {
             e.preventDefault();
             e.stopPropagation();

@@ -5,11 +5,21 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
 const { buildApBlueprintCoverage } = require('./ap_blueprint_coverage_core.cjs');
+const { round3U1U4, round4U1U4 } = require('./ap_calculus_ab_deepening_u1_u4.cjs');
+const { round3U5U8, round4U5U8 } = require('./ap_calculus_ab_deepening_u5_u8.cjs');
+const { verifyRound5Math } = require('./ap_calculus_ab_deepening_round5.cjs');
 
 const root = path.resolve(__dirname, '..');
 const packPath = path.join(root, 'test_prep', 'ap_calculus_ab_foundation_pilot.json');
 const libraryPath = path.join(root, 'test_prep', 'ap_calculus_ab_foundation_pilot_learning_library.json');
 const qaPath = path.join(root, 'test_prep', 'ap_calculus_ab_foundation_pilot_qa.json');
+const deployPackPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_calculus_ab_foundation_pilot.json');
+const deployLibraryPath = path.join(root, 'desktop', 'web-app', 'public', 'test_prep', 'ap_calculus_ab_foundation_pilot_learning_library.json');
+const PRE_MIRROR = process.argv.includes('--pre-mirror');
+const CROSS_PACK_PEERS = [
+  ['AP Calculus BC', path.join(root, 'test_prep', 'ap_calculus_bc_foundation_pilot.json')],
+  ['AP Precalculus', path.join(root, 'test_prep', 'ap_precalculus_foundation_pilot.json')],
+];
 const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
 const library = JSON.parse(fs.readFileSync(libraryPath, 'utf8'));
 const findings = [];
@@ -32,14 +42,14 @@ function countBy(values, selector) {
 }
 
 const expectedUnitCounts = {
-  'limits-and-continuity': 20,
-  'differentiation-definition-and-fundamental-properties': 20,
-  'differentiation-composite-implicit-inverse-functions': 20,
-  'contextual-applications-of-differentiation': 20,
-  'analytical-applications-of-differentiation': 20,
-  'integration-and-accumulation-of-change': 20,
-  'differential-equations': 20,
-  'applications-of-integration': 20,
+  'limits-and-continuity': 50,
+  'differentiation-definition-and-fundamental-properties': 50,
+  'differentiation-composite-implicit-inverse-functions': 50,
+  'contextual-applications-of-differentiation': 50,
+  'analytical-applications-of-differentiation': 50,
+  'integration-and-accumulation-of-change': 50,
+  'differential-equations': 50,
+  'applications-of-integration': 50,
 };
 const expectedPractices = new Set(['MP1', 'MP2', 'MP3', 'MP4']);
 const expectedRepresentations = new Set(['analytical', 'tabular', 'verbal', 'graphical-text']);
@@ -57,18 +67,24 @@ const selectedTopicIds = new Set(pack.blueprint?.selectedFrameworkTopicIds || []
 check(pack.id === 'ap-calculus-ab-foundation-pilot' && pack.version === '0.2.0-internal-preview', 'pack-identity', 'Pack identity or version is invalid.');
 check(pack.schemaVersion === 1 && pack.itemSchemaVersion === 2, 'pack-schema', 'Pack schema versions are invalid.');
 check(pack.status === 'preview' && pack.visibility === 'internal' && pack.released === false && pack.releaseEligible === false, 'release-boundary', 'Pack must remain an unreleased internal preview.');
-check(items.length === 160, 'item-count', 'The expanded foundation must contain 160 items.', { actual: items.length, expected: 160 });
+check(items.length === 400, 'item-count', 'The expanded foundation must contain 400 items.', { actual: items.length, expected: 400 });
 check((pack.domains || []).length === 8, 'unit-count', 'The pack must declare eight units.');
-check((pack.sections || []).length === 32 && (pack.sections || []).every((section) => section.itemIds?.length === 5), 'bank-inventory', 'The pack must contain thirty-two five-item internal banks.');
+check((pack.sections || []).length === 80 && (pack.sections || []).every((section) => section.itemIds?.length === 5), 'bank-inventory', 'The pack must contain eighty five-item internal banks.');
 check(selectedTopicIds.size === 66 && pack.blueprint?.foundationTopicRouteCount === 40, 'topic-blueprint', 'The selected framework-topic and foundation-route inventory is invalid.', { selectedTopics: selectedTopicIds.size, routes: pack.blueprint?.foundationTopicRouteCount });
 
 for (const [unitId, expected] of Object.entries(expectedUnitCounts)) {
-  check(unitCounts[unitId] === expected, 'unit-balance', 'Each unit must contain twenty items.', { unitId, actual: unitCounts[unitId] || 0, expected });
+  check(unitCounts[unitId] === expected, 'unit-balance', 'Each unit must contain fifty items.', { unitId, actual: unitCounts[unitId] || 0, expected });
 }
 
+const seenPrompts = new Map();
 for (const item of items) {
   check(!itemIds.has(item.id), 'duplicate-item-id', 'Item IDs must be unique.', { itemId: item.id });
   itemIds.add(item.id);
+  const normPrompt = String(item.prompt || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  check(!seenPrompts.has(normPrompt), 'duplicate-prompt', 'Item prompts must be unique after normalization.', { itemId: item.id, duplicateOf: seenPrompts.get(normPrompt) });
+  seenPrompts.set(normPrompt, item.id);
+  const textFields = [item.prompt, item.rationale, ...(item.choices || []), ...(item.choiceRationales || [])];
+  check(textFields.every((t) => !/\uFFFD/.test(String(t || '')) && !/[A-Za-z0-9]\?[A-Za-z0-9]/.test(String(t || ''))), 'mojibake-clean', 'Item text must not contain mojibake.', { itemId: item.id });
   check(item.type === 'single-choice' && item.taskForm === 'multiple-choice', 'item-type', 'Items must use the supported single-choice task form.', { itemId: item.id });
   check(Array.isArray(item.choices) && item.choices.length === 4 && new Set(item.choices).size === 4, 'choice-shape', 'Each item must have four unique choices.', { itemId: item.id });
   check(Number.isInteger(item.answerIndex) && item.answerIndex >= 0 && item.answerIndex <= 3, 'answer-index', 'Answer index must be between zero and three.', { itemId: item.id });
@@ -106,11 +122,42 @@ for (const item of items) {
   check(item.accessibility?.essentialVisual === false && item.accessibility?.textEquivalentProvided === true && item.accessibility?.mathNotationPlainTextCompatible === true && item.accessibility?.linearReadingOrder === true, 'item-accessibility', 'Item accessibility metadata is incomplete.', { itemId: item.id });
 }
 
-check(answerCounts.every((count) => count === 40), 'answer-balance', 'Correct-answer positions must be balanced.', { actual: answerCounts, expected: [40, 40, 40, 40] });
-check(calculatorCounts['calculator-not-required'] === 112 && calculatorCounts['calculator-permitted-practice'] === 48, 'calculator-balance', 'Calculator routing must contain 112 no-calculator and 48 calculator-permitted items.', { actual: calculatorCounts });
+check(answerCounts.every((count) => count === 100), 'answer-balance', 'Correct-answer positions must be balanced.', { actual: answerCounts, expected: [100, 100, 100, 100] });
+check(calculatorCounts['calculator-not-required'] === 280 && calculatorCounts['calculator-permitted-practice'] === 120, 'calculator-balance', 'Calculator routing must contain 280 no-calculator and 120 calculator-permitted items.', { actual: calculatorCounts });
 for (const practiceId of expectedPractices) check((practiceCounts[practiceId] || 0) > 0, 'practice-coverage', 'Every declared practice must be represented.', { practiceId });
 for (const representation of expectedRepresentations) check((representationCounts[representation] || 0) > 0, 'representation-coverage', 'Every declared representation must be represented.', { representation });
-for (const topicId of selectedTopicIds) check((topicCounts[topicId] || 0) >= 4, 'topic-depth', 'Every selected framework topic ID must have at least four routed items.', { topicId, actual: topicCounts[topicId] || 0 });
+for (const topicId of selectedTopicIds) check((topicCounts[topicId] || 0) >= 10, 'topic-depth', 'Every selected framework topic ID must have at least ten routed items.', { topicId, actual: topicCounts[topicId] || 0 });
+
+// Programmatic Node math verification across deepening routines (Rounds 3-4 + Round 5)
+const round34Checks = [...round3U1U4, ...round3U5U8, ...round4U1U4, ...round4U5U8].filter((s) => typeof s.verify === 'function').map((s) => ({ prompt: s.prompt, ok: s.verify() === true }));
+const round5Checks = verifyRound5Math();
+const allMathChecks = [...round34Checks, ...round5Checks];
+const failedMathChecks = allMathChecks.filter((c) => !c.ok);
+check(round5Checks.length >= 25 && failedMathChecks.length === 0, 'math-verification', 'All programmatic AB calculus math verification routines must pass (>= 25 new Round 5 routines).', { round5Count: round5Checks.length, totalVerifiedCount: allMathChecks.length, failedCount: failedMathChecks.length });
+
+// Cross-pack zero-overlap originality check vs AP Calculus BC & AP Precalculus
+const normPromptText = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const promptTokenSet = (v) => new Set((normPromptText(v).match(/[a-z0-9]+/g) || []).filter((t) => t.length > 2));
+const promptJaccard = (a, b) => { const x = promptTokenSet(a); const y = promptTokenSet(b); let hit = 0; for (const tok of x) if (y.has(tok)) hit += 1; const u = x.size + y.size - hit; return u ? hit / u : 0; };
+const crossPackOverlaps = [];
+const crossPackPeerSummary = [];
+for (const [peerLabel, peerPath] of CROSS_PACK_PEERS) {
+  if (!fs.existsSync(peerPath)) { crossPackPeerSummary.push({ peer: peerLabel, status: 'missing', items: 0, maxSimilarity: null }); continue; }
+  const peerItems = JSON.parse(fs.readFileSync(peerPath, 'utf8')).items || [];
+  const peerNorms = new Map(peerItems.map((it) => [normPromptText(it.prompt), it.id]));
+  let maxSim = 0;
+  for (const it of items) {
+    const np = normPromptText(it.prompt);
+    if (peerNorms.has(np)) crossPackOverlaps.push({ peer: peerLabel, left: it.id, right: peerNorms.get(np), similarity: 1 });
+    for (const peer of peerItems) {
+      const sim = promptJaccard(it.prompt, peer.prompt);
+      if (sim > maxSim) maxSim = sim;
+      if (sim >= 0.80) crossPackOverlaps.push({ peer: peerLabel, left: it.id, right: peer.id, similarity: Number(sim.toFixed(3)) });
+    }
+  }
+  crossPackPeerSummary.push({ peer: peerLabel, status: 'checked', items: peerItems.length, maxSimilarity: Number(maxSim.toFixed(3)) });
+}
+check(crossPackOverlaps.length === 0 && crossPackPeerSummary.every((p) => p.status === 'checked'), 'cross-pack-originality', 'Zero overlaps (>= 0.80 or exact) allowed with AP Calculus BC and AP Precalculus.', { overlapCount: crossPackOverlaps.length, sample: crossPackOverlaps.slice(0, 5) });
 
 const chapters = library.chapters || [];
 const sections = chapters.flatMap((chapter) => chapter.sections || []);
@@ -135,7 +182,7 @@ check(practiceRoutes.length === 24 && library.studyRoutes?.length === 4 && libra
 check(library.diagrams?.length === 8 && library.diagramPlacements?.length === 8, 'diagram-inventory', 'Optional reasoning-flow inventory is invalid.');
 check(library.constructedResponseWorkshops?.length === 8, 'workshop-inventory', 'Eight response-planning workshops are required.');
 check(library.summary?.topicRoutes === 40 && learningObjectiveIds.size === 40, 'objective-inventory', 'Forty topic routes and learning objectives are required.');
-check(routedItemIds.length === 160 && new Set(routedItemIds).size === 160 && routedItemIds.every((itemId) => itemIds.has(itemId)), 'practice-route-coverage', 'Section routes must cover every item exactly once.', { routed: routedItemIds.length, unique: new Set(routedItemIds).size });
+check(routedItemIds.length === 400 && new Set(routedItemIds).size === 400 && routedItemIds.every((itemId) => itemIds.has(itemId)), 'practice-route-coverage', 'Section routes must cover every item exactly once.', { routed: routedItemIds.length, unique: new Set(routedItemIds).size });
 check(diagnosticRoutes.length === 40 && diagnosticRouteIds.size === 40 && diagnosticSets.length === 120, 'diagnostic-inventory', 'The library must contain forty unique diagnostic routes and one hundred twenty diagnostic sets.', { routes: diagnosticRoutes.length, sets: diagnosticSets.length });
 check(remediationPlaybooks.length === 40 && remediationPlaybookIds.size === 40, 'remediation-inventory', 'The library must contain forty unique remediation playbooks.', { playbooks: remediationPlaybooks.length });
 check(library.summary?.diagnosticRoutes === 40 && library.summary?.diagnosticSets === 120 && library.summary?.remediationPlaybooks === 40, 'diagnostic-summary', 'Diagnostic and remediation summary counts are invalid.');
@@ -153,17 +200,17 @@ for (const item of items) {
 
 for (const topicRouteId of localTopicRouteIds) {
   const routeItems = items.filter((item) => item.topicRouteId === topicRouteId);
-  check(routeItems.length === 4, 'four-item-topic-route', 'Each local topic route must contain four items.', { topicRouteId, actual: routeItems.length });
-  check(routeItems.map((item) => item.difficulty).join('|') === 'foundational|moderate|moderate|advanced-foundation', 'topic-difficulty-progression', 'Topic routes must progress from foundation through depth to transfer.', { topicRouteId, actual: routeItems.map((item) => item.difficulty) });
-  check(routeItems.map((item) => item.cognitiveDemand).join('|') === 'low|moderate|moderate|high', 'topic-demand-progression', 'Topic routes must declare the intended cognitive-demand progression.', { topicRouteId, actual: routeItems.map((item) => item.cognitiveDemand) });
+  check(routeItems.length === 10, 'ten-item-topic-route', 'Each local topic route must contain ten items.', { topicRouteId, actual: routeItems.length });
+  check(routeItems.map((item) => item.difficulty).join('|') === 'foundational|moderate|moderate|advanced-foundation|foundational|moderate|moderate|advanced-foundation|foundational|moderate', 'topic-difficulty-progression', 'Topic routes must progress from foundation through depth to transfer.', { topicRouteId, actual: routeItems.map((item) => item.difficulty) });
+  check(routeItems.map((item) => item.cognitiveDemand).join('|') === 'low|moderate|moderate|high|low|moderate|moderate|high|low|moderate', 'topic-demand-progression', 'Topic routes must declare the intended cognitive-demand progression.', { topicRouteId, actual: routeItems.map((item) => item.cognitiveDemand) });
 }
 
 for (const route of diagnosticRoutes) {
   const routeItemIds = route.itemIds || [];
   const sets = route.diagnosticSets || [];
   const flattenedSetItems = sets.flatMap((set) => set.itemIds || []);
-  check(routeItemIds.length === 4 && new Set(routeItemIds).size === 4 && routeItemIds.every((itemId) => itemIds.has(itemId)), 'diagnostic-route-items', 'A diagnostic route must contain four unique known items.', { routeId: route.id });
-  check(sets.length === 3 && sets.map((set) => set.stage).join('|') === 'foundation|depth|transfer' && sets.map((set) => set.itemIds?.length).join('|') === '1|2|1', 'diagnostic-stage-shape', 'Diagnostic routes must use ordered one-two-one foundation, depth, and transfer sets.', { routeId: route.id });
+  check(routeItemIds.length === 10 && new Set(routeItemIds).size === 10 && routeItemIds.every((itemId) => itemIds.has(itemId)), 'diagnostic-route-items', 'A diagnostic route must contain ten unique known items.', { routeId: route.id });
+  check(sets.length === 3 && sets.map((set) => set.stage).join('|') === 'foundation|depth|transfer' && sets.map((set) => set.itemIds?.length).join('|') === '3|5|2', 'diagnostic-stage-shape', 'Diagnostic routes must use ordered three-five-two foundation, depth, and transfer sets.', { routeId: route.id });
   check(flattenedSetItems.join('|') === routeItemIds.join('|'), 'diagnostic-set-coverage', 'Diagnostic sets must cover the route items exactly once and in order.', { routeId: route.id });
   check(sets.every((set) => set.unscored === true && set.automatedScoring === false && set.officialScore === false && set.readinessInference === false && set.releaseEligible === false), 'diagnostic-set-boundary', 'Diagnostic sets must remain unscored, non-inferential, and unreleased.', { routeId: route.id });
   check(route.unscored === true && route.automatedScoring === false && route.officialScore === false && route.readinessInference === false && route.psychometricInference === false && route.releaseEligible === false, 'diagnostic-route-boundary', 'Diagnostic route boundaries are invalid.', { routeId: route.id });
@@ -205,6 +252,19 @@ check(pack.blueprint?.targetExamYear === 2027 && pack.blueprint?.examModeReferen
 check(pack.capabilities?.constructedResponseIncluded === false && pack.capabilities?.frqWorkshopsIncluded === true && pack.capabilities?.calculatorRoutingIncluded === true && pack.capabilities?.diagnosticRoutingIncluded === true && pack.capabilities?.remediationPlaybooksIncluded === true && pack.capabilities?.readinessInferenceIncluded === false, 'capabilities', 'Pack capability boundaries are invalid.');
 check(pack.rightsPolicy?.secureCollegeBoardContentUsed === false && pack.releaseGates?.releaseEligible === false && library.rightsPolicy?.secureCollegeBoardContentUsed === false && library.releaseGates?.releaseEligible === false, 'rights-release-gates', 'Rights or release gates are invalid.');
 
+const deploymentParity = (() => {
+  const inspect = (assetName, srcPath, depPath) => {
+    const srcSha = sha256(srcPath);
+    if (!fs.existsSync(depPath)) return { asset: assetName, status: 'not-present-prebuild', blocking: false, sourceSha256: srcSha, deploySha256: null };
+    const depSha = sha256(depPath);
+    const ok = depSha === srcSha;
+    if (!ok && PRE_MIRROR) return { asset: assetName, status: 'pending-mirror', blocking: false, sourceSha256: srcSha, deploySha256: depSha };
+    if (!ok) check(false, 'deployment-parity', assetName + ' deployment mirror is not byte-identical to source.');
+    return { asset: assetName, status: ok ? 'pass' : 'mismatch', blocking: !ok, sourceSha256: srcSha, deploySha256: depSha };
+  };
+  return [inspect('pack', packPath, deployPackPath), inspect('learning-library', libraryPath, deployLibraryPath)];
+})();
+
 const report = {
   blueprintCoverage: buildApBlueprintCoverage({ pack, library }),
   schemaVersion: 1,
@@ -219,7 +279,7 @@ const report = {
   advisories: [
     'Automated QA does not establish AP Calculus AB content validity, fairness, accessibility conformance, rights clearance, production readiness, score meaning, or psychometric quality.',
     'Independent AP Calculus AB subject-expert, rights, accessibility, field-testing, and psychometric review remain release-blocking.',
-    'The 160-item expanded foundation, its unscored diagnostic routes, and its remediation playbooks are not a complete AP exam form, official score, readiness measure, or psychometrically calibrated bank.',
+    'The 400-item expanded foundation, its unscored diagnostic routes, and its remediation playbooks are not a complete AP exam form, official score, readiness measure, or psychometrically calibrated bank.',
   ],
   metrics: {
     itemCount: items.length,
@@ -246,9 +306,13 @@ const report = {
     diagramCount: library.diagrams?.length || 0,
     diagramPlacementCount: library.diagramPlacements?.length || 0,
     constructedResponseWorkshopCount: library.constructedResponseWorkshops?.length || 0,
+    verifiedMathRoutineCount: allMathChecks.length,
+    round5VerifiedMathRoutineCount: round5Checks.length,
+    crossPackOverlapCount: crossPackOverlaps.length,
+    crossPackPeers: crossPackPeerSummary,
   },
   coverage: {
-    allSelectedTopicsRepresented: Array.from(selectedTopicIds).every((topicId) => (topicCounts[topicId] || 0) >= 4),
+    allSelectedTopicsRepresented: Array.from(selectedTopicIds).every((topicId) => (topicCounts[topicId] || 0) >= 10),
     allUnitsRepresented: Object.values(unitCounts).every((count) => count > 0),
     everyItemSectionRouted: routedItemIds.length === items.length && new Set(routedItemIds).size === items.length,
     everyTopicHasDiagnosticAndRemediation: diagnosticRoutes.length === 40 && remediationPlaybooks.length === 40,
@@ -260,7 +324,7 @@ const report = {
     officialExamUrl: pack.officialExamUrl,
     reviewedAt: '2026-08-25',
   },
-  deploymentParity: { sourceAndDeployCopiesCheckedByManifestBuilder: true, status: 'pending-manifest-build' },
+  deploymentParity,
   rightsBoundary: { officialItemsUsed: false, officialStimuliUsed: false, officialRubricsUsed: false, status: 'pending-independent-rights-review' },
   reviewBoundary: { subjectExpert: 'pending', accessibility: 'pending', production: 'pending', psychometric: 'not-started', releaseEligible: false },
 };
@@ -269,4 +333,4 @@ writeGeneratedFile(qaPath, JSON.stringify(report, null, 2) + '\n');
 if (findings.length) {
   throw new Error('[AP Calculus AB foundation QA] ' + findings.length + ' structural findings detected: ' + findings.slice(0, 5).map((finding) => finding.code).join(', '));
 }
-console.log('AP Calculus AB foundation QA pass: ' + items.length + ' items, ' + selectedTopicIds.size + ' selected framework topics, ' + chapters.length + ' chapters, 0 structural findings.');
+console.log('AP Calculus AB foundation QA pass: ' + items.length + ' items, ' + selectedTopicIds.size + ' selected framework topics, ' + chapters.length + ' chapters, ' + allMathChecks.length + ' verified math routines (' + round5Checks.length + ' new in Round 5), 0 cross-pack overlaps, 0 structural findings.');

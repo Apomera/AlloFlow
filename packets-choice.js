@@ -52,20 +52,40 @@
     return String(text || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
-  function parseCategoriesText(text) {
+  function extractIcons(list, keyProp) {
+    var map = {};
+    (Array.isArray(list) ? list : []).forEach(function (entry) {
+      if (!entry || typeof entry !== 'object') return;
+      var k = String(entry[keyProp] || '').trim().toLowerCase();
+      var ic = String(entry.icon || '').trim();
+      if (k && ic) map[k] = ic;
+    });
+    return map;
+  }
+
+  function parseCategoriesText(text, iconMap) {
+    var icons = iconMap && typeof iconMap === 'object' ? iconMap : null;
     return splitLines(text).slice(0, 4).map(function (line, i) {
       var parts = line.split('|').map(function (p) { return p.trim(); });
-      return { id: 'g' + (i + 1), label: parts[0] || '', description: parts[1] || '' };
+      var label = parts[0] || '';
+      var icon = parts[2] || (icons && label && Object.prototype.hasOwnProperty.call(icons, label.toLowerCase()) ? icons[label.toLowerCase()] : '');
+      var out = { id: 'g' + (i + 1), label: label, description: parts[1] || '' };
+      if (icon) out.icon = icon;
+      return out;
     }).filter(function (c) { return !!c.label; });
   }
 
   function formatCategoriesText(cats) {
     return (Array.isArray(cats) ? cats : []).map(function (c) {
-      return c.description ? (c.label + ' | ' + c.description) : c.label;
+      var cols = [c.label];
+      if (c.description || (c.icon && String(c.icon).indexOf('data:') !== 0)) cols.push(c.description || '');
+      if (c.icon && String(c.icon).indexOf('data:') !== 0) cols.push(c.icon);
+      return cols.join(' | ');
     }).join('\n');
   }
 
-  function parseCardsText(text, categories) {
+  function parseCardsText(text, categories, iconMap) {
+    var icons = iconMap && typeof iconMap === 'object' ? iconMap : null;
     var byLabel = Object.create(null);
     (categories || []).forEach(function (c) {
       byLabel[c.label.toLowerCase()] = c.id;
@@ -75,12 +95,14 @@
     return splitLines(text).slice(0, 12).map(function (line, i) {
       var parts = line.split('|').map(function (p) { return p.trim(); });
       var catKey = String(parts[1] || '').toLowerCase();
+      var cardText = parts[0] || '';
+      var icon = parts[3] || (icons && cardText && Object.prototype.hasOwnProperty.call(icons, cardText.toLowerCase()) ? icons[cardText.toLowerCase()] : '');
       return {
         id: 'c' + (i + 1),
-        text: parts[0] || '',
+        text: cardText,
         category: byLabel[catKey] || fallback,
         detail: parts[2] || '',
-        icon: parts[3] || '',
+        icon: icon,
       };
     }).filter(function (c) { return !!c.text && !!c.category; });
   }
@@ -171,17 +193,25 @@
       mode: 'practice',
       form: 'Form A',
       timeLimitMin: '',
+      allowReadAloudInCheck: false,
       title: tpl.title,
       homeLanguages: [],
       glossaryText: '',
       stationMode: false,
       qrPublicKey: '',
+      wsForm: 'A',
+      wsEasier: false,
+      wsFont: 'arial',
+      wsPageSize: 'letter',
+      wsReflection: false,
       sort: {
         topic: sortTpl.item.word,
         prompt: sortTpl.item.prompt,
         hint: sortTpl.item.hint || '',
         catsText: formatCategoriesText(sortTpl.item.categories),
         cardsText: formatCardsText(sortTpl.item.cards, sortTpl.item.categories),
+        catIcons: extractIcons(sortTpl.item.categories, 'label'),
+        cardIcons: extractIcons(sortTpl.item.cards, 'text'),
       },
       seq: {
         topic: seqTpl.item.word,
@@ -209,17 +239,25 @@
         sort: {
           title: pathByKind('concept_sort').title,
           summary: pathByKind('concept_sort').summary,
+          prompt: pathByKind('concept_sort').data.prompt || '',
+          hint: pathByKind('concept_sort').data.hint || '',
           catsText: formatCategoriesText(pathByKind('concept_sort').data.categories),
           cardsText: formatCardsText(pathByKind('concept_sort').data.cards, pathByKind('concept_sort').data.categories),
+          catIcons: extractIcons(pathByKind('concept_sort').data.categories, 'label'),
+          cardIcons: extractIcons(pathByKind('concept_sort').data.cards, 'text'),
         },
         seq: {
           title: pathByKind('sequence_order').title,
           summary: pathByKind('sequence_order').summary,
+          prompt: pathByKind('sequence_order').data.prompt || '',
+          hint: pathByKind('sequence_order').data.hint || '',
           stepsText: formatStepsText(pathByKind('sequence_order').data.steps),
         },
         cloze: {
           title: clozePath ? clozePath.title : 'Complete Key Statements',
           summary: clozePath ? clozePath.summary : 'Fill in key terms in short sentences.',
+          prompt: clozePath ? (clozePath.data.prompt || '') : '',
+          hint: clozePath ? (clozePath.data.hint || '') : '',
           bankText: clozePath ? (clozePath.data.wordBank || []).join(', ') : '',
           qsText: clozePath ? formatClozeQuestionsText(clozePath.data.questions) : '',
         },
@@ -227,7 +265,10 @@
           title: pathByKind('tiered_writing').title,
           summary: pathByKind('tiered_writing').summary,
           prompt: pathByKind('tiered_writing').data.prompt,
+          passageTitle: pathByKind('tiered_writing').data.passageTitle || '',
           passage: pathByKind('tiered_writing').data.passage || '',
+          minWords: pathByKind('tiered_writing').data.minWords || 12,
+          defaultLevel: pathByKind('tiered_writing').data.defaultLevel || 'frames',
           bankText: (pathByKind('tiered_writing').data.wordBank || []).join(', '),
           framesText: (pathByKind('tiered_writing').data.frames || []).join('\n'),
           startersText: (pathByKind('tiered_writing').data.starters || []).join('\n'),
@@ -250,6 +291,8 @@
         hint: tpl.item.hint || '',
         catsText: formatCategoriesText(tpl.item.categories),
         cardsText: formatCardsText(tpl.item.cards, tpl.item.categories),
+        catIcons: extractIcons(tpl.item.categories, 'label'),
+        cardIcons: extractIcons(tpl.item.cards, 'text'),
       };
     } else if (tpl.activity === 'sequence_order') {
       state.seq = {
@@ -282,19 +325,27 @@
           state.choice.sort = {
             title: p.title,
             summary: p.summary,
+            prompt: p.data.prompt || '',
+            hint: p.data.hint || '',
             catsText: formatCategoriesText(p.data.categories),
             cardsText: formatCardsText(p.data.cards, p.data.categories),
+            catIcons: extractIcons(p.data.categories, 'label'),
+            cardIcons: extractIcons(p.data.cards, 'text'),
           };
         } else if (p.kind === 'sequence_order') {
           state.choice.seq = {
             title: p.title,
             summary: p.summary,
+            prompt: p.data.prompt || '',
+            hint: p.data.hint || '',
             stepsText: formatStepsText(p.data.steps),
           };
         } else if (p.kind === 'cloze_short') {
           state.choice.cloze = {
             title: p.title,
             summary: p.summary,
+            prompt: p.data.prompt || '',
+            hint: p.data.hint || '',
             bankText: (p.data.wordBank || []).join(', '),
             qsText: formatClozeQuestionsText(p.data.questions),
           };
@@ -303,7 +354,10 @@
             title: p.title,
             summary: p.summary,
             prompt: p.data.prompt,
+            passageTitle: p.data.passageTitle || '',
             passage: p.data.passage || '',
+            minWords: p.data.minWords || 12,
+            defaultLevel: p.data.defaultLevel || 'frames',
             bankText: (p.data.wordBank || []).join(', '),
             framesText: (p.data.frames || []).join('\n'),
             startersText: (p.data.starters || []).join('\n'),
@@ -319,14 +373,56 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
   }
 
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      if (!ls || typeof ls.getItem !== 'function') return empty;
+      var raw = ls.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      var frmRaw = typeof parsed.form === 'string' ? parsed.form.trim().toLowerCase() : '';
+      var frm = frmRaw === 'a' ? 'A' : (frmRaw === 'b' ? 'B' : (frmRaw === 'c' ? 'C' : (frmRaw === 'mix' ? 'mix' : '')));
+      var bi = typeof parsed.bilingualLang === 'string' ? parsed.bilingualLang.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        form: frm,
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt') ? bi : '',
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function applySharedUdlDefaults(base) {
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) base.wsFont = wsNormalizeFontFamily(udl.fontFamily);
+    if (udl.pageSize) base.wsPageSize = wsNormalizePageSize(udl.pageSize);
+    if (udl.form) base.wsForm = wsNormalizeForm(udl.form);
+    if (udl.bilingualLang) base.homeLanguages = [udl.bilingualLang];
+    return base;
+  }
+
   function recall() {
     var base = defaultStateFromTemplates();
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) return applySharedUdlDefaults(base);
       var parsed = JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
       if (!parsed || typeof parsed !== 'object') return base;
-      return Object.assign(base, parsed, {
+      var merged = Object.assign(base, parsed, {
+        allowReadAloudInCheck: !!parsed.allowReadAloudInCheck,
+        wsForm: wsNormalizeForm(parsed.wsForm),
+        wsEasier: !!parsed.wsEasier,
+        wsFont: wsNormalizeFontFamily(parsed.wsFont),
+        wsPageSize: wsNormalizePageSize(parsed.wsPageSize),
+        wsReflection: !!parsed.wsReflection,
         sort: Object.assign(base.sort, parsed.sort || {}),
         seq: Object.assign(base.seq, parsed.seq || {}),
         write: Object.assign(base.write, parsed.write || {}),
@@ -338,6 +434,7 @@
           write: Object.assign(base.choice.write, (parsed.choice && parsed.choice.write) || {}),
         }),
       });
+      return merged;
     } catch (_) {
       return base;
     }
@@ -347,8 +444,8 @@
     var act = state.activity;
     var item = null;
     if (act === 'concept_sort') {
-      var cats = parseCategoriesText(state.sort.catsText);
-      var cards = parseCardsText(state.sort.cardsText, cats);
+      var cats = parseCategoriesText(state.sort.catsText, state.sort.catIcons);
+      var cards = parseCardsText(state.sort.cardsText, cats, state.sort.cardIcons);
       item = {
         id: 'cs-1',
         word: state.sort.topic || state.title || 'Concept Sort',
@@ -382,13 +479,20 @@
     } else {
       var pathways = [];
       if (state.choice.enabled.concept_sort) {
-        var cbCats = parseCategoriesText(state.choice.sort.catsText);
+        var cbCats = parseCategoriesText(state.choice.sort.catsText, state.choice.sort.catIcons);
         pathways.push({
           id: 'path_sort',
           kind: 'concept_sort',
           title: state.choice.sort.title || 'Sort the Concepts',
           summary: state.choice.sort.summary || 'Group cards into categories.',
-          data: { id: 'cb-cs', word: state.choice.topic, prompt: state.choice.sort.summary, categories: cbCats, cards: parseCardsText(state.choice.sort.cardsText, cbCats) },
+          data: {
+            id: 'cb-cs',
+            word: state.choice.topic,
+            prompt: state.choice.sort.prompt || state.choice.sort.summary,
+            hint: state.choice.sort.hint || '',
+            categories: cbCats,
+            cards: parseCardsText(state.choice.sort.cardsText, cbCats, state.choice.sort.cardIcons),
+          },
         });
       }
       if (state.choice.enabled.sequence_order) {
@@ -397,7 +501,13 @@
           kind: 'sequence_order',
           title: state.choice.seq.title || 'Order the Steps',
           summary: state.choice.seq.summary || 'Put the steps in order.',
-          data: { id: 'cb-sq', word: state.choice.topic, prompt: state.choice.seq.summary, steps: parseStepsText(state.choice.seq.stepsText) },
+          data: {
+            id: 'cb-sq',
+            word: state.choice.topic,
+            prompt: state.choice.seq.prompt || state.choice.seq.summary,
+            hint: state.choice.seq.hint || '',
+            steps: parseStepsText(state.choice.seq.stepsText),
+          },
         });
       }
       if (state.choice.enabled.cloze_short) {
@@ -406,7 +516,12 @@
           kind: 'cloze_short',
           title: state.choice.cloze.title || 'Complete the Statements',
           summary: state.choice.cloze.summary || 'Fill in key terms.',
-          data: { prompt: state.choice.cloze.summary, wordBank: splitComma(state.choice.cloze.bankText), questions: parseClozeQuestionsText(state.choice.cloze.qsText) },
+          data: {
+            prompt: state.choice.cloze.prompt || state.choice.cloze.summary,
+            hint: state.choice.cloze.hint || '',
+            wordBank: splitComma(state.choice.cloze.bankText),
+            questions: parseClozeQuestionsText(state.choice.cloze.qsText),
+          },
         });
       }
       if (state.choice.enabled.tiered_writing) {
@@ -419,8 +534,10 @@
             id: 'cb-tw',
             word: state.choice.topic,
             prompt: state.choice.write.prompt,
+            passageTitle: state.choice.write.passageTitle || '',
             passage: state.choice.write.passage,
-            minWords: 12,
+            minWords: Math.max(3, Math.min(250, Number(state.choice.write.minWords) || 12)),
+            defaultLevel: state.choice.write.defaultLevel || 'frames',
             wordBank: splitComma(state.choice.write.bankText),
             frames: splitLines(state.choice.write.framesText),
             starters: splitLines(state.choice.write.startersText),
@@ -444,6 +561,7 @@
       mode: builder.CHECK_CAPABLE[act] && state.mode === 'probe' ? 'probe' : 'practice',
       form: state.form || 'Form A',
       timeLimitS: mins > 0 ? Math.round(mins * 60) : null,
+      allowReadAloudInCheck: Boolean(state.allowReadAloudInCheck),
       items: [item],
       homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
       bilingualGlossary: parseGlossaryText(state.glossaryText),
@@ -528,6 +646,7 @@
     if (checkExtra) checkExtra.hidden = !(checkOk && state.mode === 'probe');
     if ($('f-check-form')) $('f-check-form').value = state.form || 'Form A';
     if ($('f-check-time')) $('f-check-time').value = state.timeLimitMin === '' ? '' : String(state.timeLimitMin);
+    if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
   }
 
   function updateParseNotes() {
@@ -698,6 +817,239 @@
 
   var builtCfg = null;
 
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt'];
+  var WS_BILINGUAL_FALLBACK = {
+    es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee con atenci\u00f3n y completa cada actividad. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos en casa. Su hijo o hija puede tomar su tiempo.' },
+    fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement et compl\u00e8te chaque activit\u00e9. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble \u00e0 la maison. Votre enfant peut avancer \u00e0 son rythme.' },
+    zh: { code: 'zh', name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', dir: 'ltr', directionsHeading: '\u7ec3\u4e60\u8bf4\u660e\uff08\u7b80\u4f53\u4e2d\u6587\uff09', directionsText: '\u8bf7\u4ed4\u7ec6\u9605\u8bfb\u5e76\u5b8c\u6210\u6bcf\u4e00\u9879\u4efb\u52a1\u3002\u4f60\u53ef\u4ee5\u6162\u6162\u6765\uff0c\u4e5f\u53ef\u4ee5\u68c0\u67e5\u7b54\u6848\u3002', familyNoteHeading: '\u5bb6\u957f\u8bf4\u660e', familyNote: '\u8bf7\u5728\u5bb6\u4e0e\u5b69\u5b50\u4e00\u8d77\u7ec3\u4e60\u3002\u5b69\u5b50\u53ef\u4ee5\u6309\u81ea\u5df1\u7684\u8282\u594f\u5b8c\u6210\u3002' },
+    ar: { code: 'ar', name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', directionsHeading: '\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (\u0627\u0644\u0639\u0631\u0628\u064a\u0629)', directionsText: '\u0627\u0642\u0631\u0623 \u0628\u0639\u0646\u0627\u064a\u0629 \u0648\u0623\u0643\u0645\u0644 \u0643\u0644 \u0646\u0634\u0627\u0637. \u064a\u0645\u0643\u0646\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0643 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0639\u0645\u0644\u0643.', familyNoteHeading: '\u0645\u0644\u0627\u062d\u0638\u0629 \u0644\u0644\u0623\u0633\u0631\u0629', familyNote: '\u062a\u062f\u0631\u0628\u0648\u0627 \u0645\u0639\u064b\u0627 \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644. \u064a\u0645\u0643\u0646 \u0644\u0637\u0641\u0644\u0643 \u0623\u062e\u0630 \u0648\u0642\u062a\u0647.' },
+    vi: { code: 'vi', name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', directionsHeading: 'H\u01b0\u1edbng d\u1eabn (Ti\u1ebfng Vi\u1ec7t)', directionsText: 'H\u00e3y \u0111\u1ecdc k\u1ef9 v\u00e0 ho\u00e0n th\u00e0nh t\u1eebng ho\u1ea1t \u0111\u1ed9ng. Em c\u00f3 th\u1ec3 l\u00e0m t\u1eeb t\u1eeb v\u00e0 ki\u1ec3m tra l\u1ea1i b\u00e0i.', familyNoteHeading: 'Ghi ch\u00fa cho gia \u0111\u00ecnh', familyNote: 'H\u00e3y c\u00f9ng con luy\u1ec7n t\u1eadp \u1edf nh\u00e0. Con c\u00f3 th\u1ec3 l\u00e0m theo nh\u1ecbp ri\u00eang.' },
+    pt: { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas', dir: 'ltr', directionsHeading: 'Instru\u00e7\u00f5es (Portugu\u00eas)', directionsText: 'Leia com aten\u00e7\u00e3o e complete cada atividade. Voc\u00ea pode levar o tempo que precisar e revisar seu trabalho.', familyNoteHeading: 'Nota para a fam\u00edlia', familyNote: 'Pratiquem juntos em casa. A crian\u00e7a pode trabalhar no pr\u00f3prio ritmo.' }
+  };
+
+  function wsEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function wsNormalizeForm(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase();
+    if (s === 'b' || s === 'form b') return 'B';
+    if (s === 'c' || s === 'form c') return 'C';
+    if (s === 'mix' || s === 'mixed' || s === 'form mix') return 'mix';
+    return 'A';
+  }
+  function wsFormBadgeLabel(form) {
+    var f = wsNormalizeForm(form);
+    if (f === 'B') return 'Form B';
+    if (f === 'C') return 'Form C';
+    if (f === 'mix') return 'Mix';
+    return '';
+  }
+  function wsNormalizeFontFamily(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+  function wsFontEntry(value) {
+    return WS_PRINT_FONTS[wsNormalizeFontFamily(value)] || WS_PRINT_FONTS.arial;
+  }
+  function wsNormalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+  function wsNormalizeBilingualLang(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().slice(0, 8);
+    if (s.indexOf('-') > 0) s = s.split('-')[0];
+    return WS_BILINGUAL_CODES.indexOf(s) >= 0 ? s : '';
+  }
+  function wsBilingualPack(langCode) {
+    var code = wsNormalizeBilingualLang(langCode);
+    if (!code) return null;
+    var fb = WS_BILINGUAL_FALLBACK[code];
+    var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
+    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var str = src && src.strings ? src.strings : null;
+    return {
+      code: code,
+      name: (src && src.name) || (fb && fb.name) || code,
+      nativeName: (src && src.nativeName) || (fb && fb.nativeName) || code,
+      dir: (src && src.dir === 'rtl') || (fb && fb.dir === 'rtl') ? 'rtl' : 'ltr',
+      directionsHeading: (str && str.directions_heading) || (fb && fb.directionsHeading) || 'Directions',
+      directionsText: (str && str.intro) || (fb && fb.directionsText) || '',
+      familyNoteHeading: (str && str.family_note_heading) || (fb && fb.familyNoteHeading) || 'Family note',
+      familyNote: (str && str.family_note) || (fb && fb.familyNote) || ''
+    };
+  }
+  function fnv1a32(text) {
+    var h = 2166136261 >>> 0;
+    var s = String(text || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul ? Math.imul(h, 16777619) : ((h * 16777619) >>> 0);
+    }
+    return (h >>> 0) || 1;
+  }
+  function makeSeededPrng(seedStr) {
+    var st = fnv1a32(seedStr);
+    return function () {
+      st = (st + 0x6D2B79F5) >>> 0;
+      var t = st;
+      t = Math.imul ? Math.imul(t ^ (t >>> 15), t | 1) : (((t ^ (t >>> 15)) * (t | 1)) >>> 0);
+      t ^= t + (Math.imul ? Math.imul(t ^ (t >>> 7), t | 61) : (((t ^ (t >>> 7)) * (t | 61)) >>> 0));
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function seededShuffle(arr, seedStr) {
+    var out = Array.isArray(arr) ? arr.slice() : [];
+    if (out.length < 2) return out;
+    var rng = makeSeededPrng(seedStr);
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+  function sameArrOrder(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function shuffleForForm(list, form, seedBase) {
+    var src = Array.isArray(list) ? list.slice() : [];
+    var f = wsNormalizeForm(form);
+    if (f === 'A' || src.length < 2) return src;
+    var base = String(seedBase || 'choice');
+    var formB = seededShuffle(src, base + '|form:B');
+    if (sameArrOrder(formB, src)) formB = src.slice(1).concat(src.slice(0, 1));
+    if (f === 'B') return formB;
+    if (f === 'C') {
+      var formC = seededShuffle(src, base + '|form:C');
+      if (sameArrOrder(formC, src) || sameArrOrder(formC, formB)) {
+        formC = src.slice().reverse();
+        if (sameArrOrder(formC, src) || sameArrOrder(formC, formB)) {
+          formC = formB.slice(1).concat(formB.slice(0, 1));
+        }
+      }
+      return formC;
+    }
+    var formMix = seededShuffle(src, base + '|form:mix');
+    if (sameArrOrder(formMix, src)) formMix = src.slice(1).concat(src.slice(0, 1));
+    return formMix;
+  }
+  function trimChoicesEasier(arr, isRightFn, seedStr) {
+    if (!Array.isArray(arr) || arr.length <= 2) return Array.isArray(arr) ? arr.slice() : [];
+    var rightItem = null;
+    var wrongs = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (isRightFn(arr[i])) {
+        if (rightItem === null) rightItem = arr[i];
+      } else {
+        wrongs.push(arr[i]);
+      }
+    }
+    if (rightItem === null || !wrongs.length) return arr.slice();
+    var pickIdx = fnv1a32(seedStr || 'easier') % wrongs.length;
+    var wrongItem = wrongs[pickIdx];
+    return arr.filter(function (c) { return c === rightItem || c === wrongItem; });
+  }
+  function getChoicePrintOpts(cfg, overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var formSel = $('f-ws-form');
+    var easierBox = $('f-ws-easier');
+    var fontSel = $('f-ws-font');
+    var pageSel = $('f-ws-page-size');
+    var keyBox = $('f-paper-choice-key');
+    var denSel = $('f-docx-density');
+    var refBox = $('f-ws-reflection');
+    var form = wsNormalizeForm(o.form !== undefined ? o.form : (formSel ? formSel.value : (state && state.wsForm)));
+    var easier = o.easier !== undefined ? !!o.easier : (easierBox ? !!easierBox.checked : !!(state && state.wsEasier));
+    var fontId = wsNormalizeFontFamily(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.wsFont))));
+    var pageSize = wsNormalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.wsPageSize)));
+    var answerKey = o.answerKey !== undefined ? !!o.answerKey : (o.answerKeyOn !== undefined ? !!o.answerKeyOn : (!keyBox || !!keyBox.checked));
+    var selfReflection = o.selfReflection !== undefined ? !!o.selfReflection : (refBox ? !!refBox.checked : !!(state && state.wsReflection));
+    var rawDen = o.density !== undefined ? o.density : (denSel ? denSel.value : 'standard');
+    var density = (rawDen === 'primary' || rawDen === 'compact') ? rawDen : 'standard';
+    var rawLangs = [];
+    if (Array.isArray(o.homeLanguages)) rawLangs = o.homeLanguages.slice();
+    else if (o.bilingualLang) rawLangs = [o.bilingualLang];
+    else if (cfg && Array.isArray(cfg.homeLanguages)) rawLangs = cfg.homeLanguages.slice();
+    else if (state && Array.isArray(state.homeLanguages)) rawLangs = state.homeLanguages.slice();
+    var bilingualLangs = [];
+    rawLangs.forEach(function (c) {
+      var norm = wsNormalizeBilingualLang(c);
+      if (norm && bilingualLangs.indexOf(norm) < 0) bilingualLangs.push(norm);
+    });
+    var bilingualPacks = bilingualLangs.map(wsBilingualPack).filter(Boolean);
+    var formSeed = o.formSeed != null && String(o.formSeed).trim() !== '' ? String(o.formSeed).trim() : (cfg && cfg.title ? cfg.title : 'choice');
+    return {
+      form: form,
+      formBadge: wsFormBadgeLabel(form),
+      formSeed: formSeed,
+      easier: easier,
+      fontId: fontId,
+      font: wsFontEntry(fontId),
+      pageSize: pageSize,
+      answerKey: answerKey,
+      selfReflection: selfReflection,
+      density: density,
+      bilingualLangs: bilingualLangs,
+      bilingualPacks: bilingualPacks,
+      bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
+      bilingual: bilingualPacks.length ? bilingualPacks[0] : null
+    };
+  }
+
+  function wsSelfReflectionHtml(enabled) {
+    if (!enabled) return '';
+    return '<aside class="ws-self-reflect" data-self-reflection="true" aria-label="Student self-reflection">'
+      + '<p class="ws-self-reflect-head">How did this feel?</p>'
+      + '<div class="ws-self-reflect-checks">'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Felt confident</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Needed a little help</span>'
+      + '<span class="ws-check-item"><span class="ws-checkbox" aria-hidden="true"></span> Want more practice</span>'
+      + '</div>'
+      + '<p class="ws-self-reflect-prompt">One thing I noticed or want to ask:</p>'
+      + '<div class="ws-self-reflect-line" aria-label="writing line"></div>'
+      + '</aside>';
+  }
+
+  function appendSelfReflectionDom(host) {
+    if (!host) return;
+    var aside = el('aside', 'ws-self-reflect');
+    aside.setAttribute('data-self-reflection', 'true');
+    aside.setAttribute('aria-label', 'Student self-reflection');
+    aside.appendChild(el('p', 'ws-self-reflect-head', 'How did this feel?'));
+    var checks = el('div', 'ws-self-reflect-checks');
+    ['Felt confident', 'Needed a little help', 'Want more practice'].forEach(function (lbl) {
+      var ci = el('span', 'ws-check-item');
+      var cb = el('span', 'ws-checkbox');
+      cb.setAttribute('aria-hidden', 'true');
+      ci.appendChild(cb);
+      ci.appendChild(document.createTextNode(' ' + lbl));
+      checks.appendChild(ci);
+    });
+    aside.appendChild(checks);
+    aside.appendChild(el('p', 'ws-self-reflect-prompt', 'One thing I noticed or want to ask:'));
+    var line = el('div', 'ws-self-reflect-line');
+    line.setAttribute('aria-label', 'writing line');
+    aside.appendChild(line);
+    host.appendChild(aside);
+  }
+
   function paperMixedOrder(list) {
     var src = Array.isArray(list) ? list.slice() : [];
     if (src.length < 2) return src;
@@ -713,6 +1065,151 @@
     return out;
   }
 
+  function prepareSortData(data, opts, seedTag) {
+    if (!data) return null;
+    var rawCats = Array.isArray(data.categories) ? data.categories.map(function (c) {
+      return { id: c.id || '', label: c.label || '', description: c.description || '' };
+    }) : [];
+    var rawCards = Array.isArray(data.cards) ? data.cards.map(function (c) {
+      return { id: c.id || '', text: c.text || '', detail: c.detail || '', category: c.category || '' };
+    }) : [];
+    var cats = opts.form !== 'A' ? shuffleForForm(rawCats, opts.form, seedTag + ':cats') : rawCats;
+    var bankCards = opts.form !== 'A'
+      ? shuffleForForm(rawCards, opts.form, seedTag + ':cards')
+      : paperMixedOrder(rawCards);
+    var keyCards = opts.form !== 'A' ? bankCards : rawCards;
+    var catNames = Object.create(null);
+    cats.forEach(function (c) { catNames[c.id] = c.label; });
+    if (opts.easier && cats.length > 2) {
+      bankCards = bankCards.map(function (card, ci) {
+        var catOpts = cats.map(function (c) { return c.label; });
+        var rightLabel = catNames[card.category] || card.category;
+        var orderedOpts = opts.form !== 'A' ? shuffleForForm(catOpts, opts.form, seedTag + ':catopt:' + ci) : catOpts;
+        var two = trimChoicesEasier(orderedOpts, function (lbl) {
+          return String(lbl).toLowerCase() === String(rightLabel).toLowerCase();
+        }, seedTag + ':easycat:' + card.text);
+        return Object.assign({}, card, { easierChoices: two });
+      });
+    }
+    return {
+      prompt: data.prompt || '',
+      categories: cats,
+      catNames: catNames,
+      bankCards: bankCards,
+      keyCards: keyCards
+    };
+  }
+
+  function prepareSequenceData(data, opts, seedTag) {
+    if (!data) return null;
+    var steps = (Array.isArray(data.steps) ? data.steps : []).map(function (st, idx) {
+      return { id: st.id || ('s' + (idx + 1)), label: st.label || '', text: st.text || '', order: typeof st.order === 'number' ? st.order : idx };
+    });
+    var bankSteps = opts.form !== 'A'
+      ? shuffleForForm(steps, opts.form, seedTag + ':steps')
+      : paperMixedOrder(steps);
+    var letterByKey = Object.create(null);
+    bankSteps.forEach(function (st, idx) {
+      letterByKey[st.order] = String.fromCharCode(65 + (idx % 26));
+    });
+    return {
+      prompt: data.prompt || '',
+      steps: steps,
+      bankSteps: bankSteps,
+      letterByOrder: letterByKey
+    };
+  }
+
+  function prepareClozeData(data, opts, seedTag) {
+    if (!data) return null;
+    var rawBank = Array.isArray(data.wordBank) ? data.wordBank.slice() : [];
+    var rawQs = (Array.isArray(data.questions) ? data.questions : []).map(function (q, idx) {
+      return {
+        id: q.id || ('q' + (idx + 1)),
+        text: q.text || '',
+        answers: Array.isArray(q.answers) ? q.answers.slice() : [],
+        choices: Array.isArray(q.choices) ? q.choices.slice() : []
+      };
+    });
+    var wordBank = opts.form !== 'A' ? shuffleForForm(rawBank, opts.form, seedTag + ':bank') : rawBank;
+    var questions = opts.form !== 'A' ? shuffleForForm(rawQs, opts.form, seedTag + ':qs') : rawQs;
+    questions = questions.map(function (q, qi) {
+      var ans0 = q.answers[0] || '';
+      var ch = q.choices.slice();
+      if (!ch.length && opts.easier && wordBank.length >= 2 && ans0) {
+        ch = wordBank.slice();
+        if (!ch.some(function (w) { return String(w).toLowerCase() === String(ans0).toLowerCase(); })) ch.unshift(ans0);
+      }
+      if (ch.length > 1 && opts.form !== 'A') {
+        ch = shuffleForForm(ch, opts.form, seedTag + ':qch:' + qi + ':' + q.text);
+      }
+      if (opts.easier && ch.length > 2 && ans0) {
+        ch = trimChoicesEasier(ch, function (c) {
+          return q.answers.some(function (a) { return String(a).toLowerCase() === String(c).toLowerCase(); });
+        }, seedTag + ':qeasy:' + q.text);
+      }
+      return Object.assign({}, q, { choices: ch });
+    });
+    return {
+      prompt: data.prompt || '',
+      wordBank: wordBank,
+      questions: questions
+    };
+  }
+
+  function prepareWritingData(data, opts, seedTag) {
+    if (!data) return null;
+    var bank = Array.isArray(data.wordBank) ? data.wordBank.slice() : [];
+    var starters = Array.isArray(data.starters) ? data.starters.slice() : [];
+    return {
+      prompt: data.prompt || '',
+      passageTitle: data.passageTitle || '',
+      passage: data.passage || '',
+      minWords: data.minWords || 0,
+      wordBank: opts.form !== 'A' ? shuffleForForm(bank, opts.form, seedTag + ':wbank') : bank,
+      frames: Array.isArray(data.frames) ? data.frames.slice() : [],
+      starters: opts.form !== 'A' ? shuffleForForm(starters, opts.form, seedTag + ':starters') : starters,
+      checklist: Array.isArray(data.checklist) ? data.checklist.slice() : []
+    };
+  }
+
+  function prepareChoicePrintData(cfg, opts) {
+    if (!hasPrintableChoiceContent(cfg)) return null;
+    var item = cfg.items[0];
+    var seedBase = opts.formSeed + '|' + (cfg.activity || 'choice');
+    var title = cfg.title || item.word || 'Practice Worksheet';
+    if (cfg.activity === 'concept_sort') {
+      return { activity: 'concept_sort', title: title, data: prepareSortData(item, opts, seedBase) };
+    }
+    if (cfg.activity === 'sequence_order') {
+      return { activity: 'sequence_order', title: title, data: prepareSequenceData(item, opts, seedBase) };
+    }
+    if (cfg.activity === 'tiered_writing') {
+      return { activity: 'tiered_writing', title: title, data: prepareWritingData(item, opts, seedBase) };
+    }
+    if (cfg.activity === 'choice_board') {
+      var rawPws = Array.isArray(item.pathways) ? item.pathways.slice() : [];
+      var orderedPws = opts.form !== 'A' ? shuffleForForm(rawPws, opts.form, seedBase + ':pathways') : rawPws;
+      var pathways = orderedPws.map(function (pw, pi) {
+        var pwSeed = seedBase + ':pw:' + (pw.id || pw.kind || pi);
+        var pData = null;
+        if (pw.kind === 'concept_sort') pData = prepareSortData(pw.data, opts, pwSeed);
+        else if (pw.kind === 'sequence_order') pData = prepareSequenceData(pw.data, opts, pwSeed);
+        else if (pw.kind === 'cloze_short') pData = prepareClozeData(pw.data, opts, pwSeed);
+        else if (pw.kind === 'tiered_writing') pData = prepareWritingData(pw.data, opts, pwSeed);
+        return { kind: pw.kind, title: pw.title || pw.kind, summary: pw.summary || '', data: pData };
+      });
+      return {
+        activity: 'choice_board',
+        title: title,
+        goal: item.goal || '',
+        prompt: item.prompt || 'Choose ONE pathway below to show what you learned. Check the box beside the option you choose.',
+        pathways: pathways
+      };
+    }
+    return null;
+  }
+
   function appendWritingLines(host, count) {
     var box = el('div', 'paper-choice-lines');
     for (var i = 0; i < count; i++) box.appendChild(el('div', 'paper-choice-line'));
@@ -723,30 +1220,34 @@
     if (!data) return;
     if (data.prompt) host.appendChild(el('p', 'paper-choice-prompt', data.prompt));
     var cats = Array.isArray(data.categories) ? data.categories : [];
-    var cards = Array.isArray(data.cards) ? data.cards : [];
-    var catNames = Object.create(null);
+    var bankCards = Array.isArray(data.bankCards) ? data.bankCards : [];
+    var keyCards = Array.isArray(data.keyCards) ? data.keyCards : bankCards;
+    var catNames = data.catNames || Object.create(null);
     var grid = el('div', 'paper-choice-cat-grid');
     cats.forEach(function (c) {
       catNames[c.id] = c.label;
       var box = el('div', 'paper-choice-cat-box');
       box.appendChild(el('p', 'paper-choice-sub', c.label));
       if (c.description) box.appendChild(el('p', 'paper-choice-note', c.description));
-      appendWritingLines(box, Math.max(3, Math.min(5, Math.ceil(cards.length / Math.max(1, cats.length)) + 1)));
+      appendWritingLines(box, Math.max(3, Math.min(5, Math.ceil(bankCards.length / Math.max(1, cats.length)) + 1)));
       grid.appendChild(box);
     });
     host.appendChild(grid);
 
-    if (cards.length) {
+    if (bankCards.length) {
       var bank = el('div', 'paper-choice-bank');
       bank.appendChild(el('p', 'paper-choice-sub', 'Cards to sort (write each card into a category box, or cut and sort)'));
       var chips = el('ul', 'paper-choice-chips');
-      paperMixedOrder(cards).forEach(function (card) {
-        chips.appendChild(el('li', '', card.text + (card.detail ? ' \u2014 ' + card.detail : '')));
+      bankCards.forEach(function (card) {
+        var extra = Array.isArray(card.easierChoices) && card.easierChoices.length === 2
+          ? (' [Choose: ' + card.easierChoices.join(' / ') + ']')
+          : '';
+        chips.appendChild(el('li', '', card.text + (card.detail ? ' \u2014 ' + card.detail : '') + extra));
       });
       bank.appendChild(chips);
       host.appendChild(bank);
 
-      cards.forEach(function (card) {
+      keyCards.forEach(function (card) {
         keyEntries.push((keyPrefix ? keyPrefix + ': ' : '') + card.text + ' \u2192 ' + (catNames[card.category] || card.category));
       });
     }
@@ -756,6 +1257,7 @@
     if (!data) return;
     if (data.prompt) host.appendChild(el('p', 'paper-choice-prompt', data.prompt));
     var steps = Array.isArray(data.steps) ? data.steps : [];
+    var bankSteps = Array.isArray(data.bankSteps) ? data.bankSteps : paperMixedOrder(steps);
     var grid = el('ol', 'paper-choice-seq-grid');
     steps.forEach(function (_, idx) {
       var row = el('li', 'paper-choice-seq-row');
@@ -769,7 +1271,7 @@
       var bank = el('div', 'paper-choice-bank');
       bank.appendChild(el('p', 'paper-choice-sub', 'Steps to put in order (write the step letter or text on the numbered lines above)'));
       var chips = el('ul', 'paper-choice-chips');
-      paperMixedOrder(steps).forEach(function (st, idx) {
+      bankSteps.forEach(function (st, idx) {
         var letter = String.fromCharCode(65 + (idx % 26));
         chips.appendChild(el('li', '', letter + '. ' + (st.label ? st.label + ': ' : '') + st.text));
       });
@@ -777,7 +1279,8 @@
       host.appendChild(bank);
 
       steps.forEach(function (st, idx) {
-        keyEntries.push((keyPrefix ? keyPrefix + ' ' : '') + (idx + 1) + '. ' + (st.label ? st.label + ': ' : '') + st.text);
+        var letter = data.letterByOrder && data.letterByOrder[st.order] ? ('(' + data.letterByOrder[st.order] + ') ') : '';
+        keyEntries.push((keyPrefix ? keyPrefix + ' ' : '') + (idx + 1) + '. ' + letter + (st.label ? st.label + ': ' : '') + st.text);
       });
     }
   }
@@ -798,8 +1301,15 @@
     if (qs.length) {
       var ol = el('ol', 'paper-choice-cloze');
       qs.forEach(function (q, idx) {
+        var li = el('li', '');
         var text = String(q.text || '').replace(/_{2,}|\[blank\]/gi, '______________');
-        ol.appendChild(el('li', '', text));
+        li.appendChild(document.createTextNode(text));
+        if (Array.isArray(q.choices) && q.choices.length) {
+          var chUl = el('ul', 'paper-choice-chips');
+          q.choices.forEach(function (c) { chUl.appendChild(el('li', '', '\u2610 ' + c)); });
+          li.appendChild(chUl);
+        }
+        ol.appendChild(li);
         var ans = Array.isArray(q.answers) ? q.answers.join(' / ') : '';
         if (ans) keyEntries.push((keyPrefix ? keyPrefix + ' ' : '') + 'Item ' + (idx + 1) + ': ' + ans);
       });
@@ -878,37 +1388,65 @@
   function drawPaperSheet(cfg, result) {
     var sheet = $('paper-choice-sheet');
     var fold = $('paper-choice-fold');
-    var keyBox = $('f-paper-choice-key');
     var docxBtn = $('download-docx');
+    var wsBtn = $('download-worksheet');
+    var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
     if (!cfg || !result || !hasPrintableChoiceContent(cfg)) {
       sheet.setAttribute('data-ready', '0');
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
+      if (wsBtn) wsBtn.hidden = true;
+      if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
 
-    var item = cfg.items[0];
+    var opts = getChoicePrintOpts(cfg);
+    var prep = prepareChoicePrintData(cfg, opts);
+    if (!prep) return;
+
+    sheet.setAttribute('data-form', opts.form);
+    sheet.setAttribute('data-easier', opts.easier ? '1' : '0');
+    sheet.setAttribute('data-font', opts.fontId);
+    sheet.setAttribute('data-page-size', opts.pageSize);
+    if (opts.bilingualLang) sheet.setAttribute('data-bilingual-lang', opts.bilingualLang);
+    else sheet.removeAttribute('data-bilingual-lang');
+
     var header = el('div', 'paper-choice-header');
-    header.appendChild(el('h4', 'paper-choice-title', cfg.title || item.word || 'Practice Worksheet'));
+    var titleNode = el('h4', 'paper-choice-title', prep.title);
+    header.appendChild(titleNode);
+    if (opts.formBadge) {
+      var badge = el('span', 'ws-form-badge', opts.formBadge);
+      header.appendChild(badge);
+    }
     header.appendChild(el('p', 'paper-choice-fields', 'Name: ________________________   Date: ______________'));
     sheet.appendChild(header);
 
+    opts.bilingualPacks.forEach(function (pack) {
+      var biBox = el('div', 'ws-bilingual-box');
+      biBox.setAttribute('lang', pack.code);
+      biBox.setAttribute('dir', pack.dir);
+      biBox.setAttribute('data-bilingual-lang', pack.code);
+      biBox.appendChild(el('p', 'paper-choice-sub', pack.directionsHeading));
+      biBox.appendChild(el('p', 'paper-choice-note', pack.directionsText));
+      sheet.appendChild(biBox);
+    });
+
     var keyEntries = [];
-    if (cfg.activity === 'concept_sort') {
-      renderSortPaper(sheet, item, keyEntries, '');
-    } else if (cfg.activity === 'sequence_order') {
-      renderSequencePaper(sheet, item, keyEntries, '');
-    } else if (cfg.activity === 'tiered_writing') {
-      renderWritingPaper(sheet, item, false);
-    } else if (cfg.activity === 'choice_board') {
-      if (item.goal) sheet.appendChild(el('p', 'paper-choice-goal', 'Learning Goal: ' + item.goal));
-      sheet.appendChild(el('p', 'paper-choice-prompt', item.prompt || 'Choose ONE pathway below to show what you learned. Check the box beside the option you choose.'));
-      (Array.isArray(item.pathways) ? item.pathways : []).forEach(function (pw, idx) {
+    if (prep.activity === 'concept_sort') {
+      renderSortPaper(sheet, prep.data, keyEntries, '');
+    } else if (prep.activity === 'sequence_order') {
+      renderSequencePaper(sheet, prep.data, keyEntries, '');
+    } else if (prep.activity === 'tiered_writing') {
+      renderWritingPaper(sheet, prep.data, false);
+    } else if (prep.activity === 'choice_board') {
+      if (prep.goal) sheet.appendChild(el('p', 'paper-choice-goal', 'Learning Goal: ' + prep.goal));
+      sheet.appendChild(el('p', 'paper-choice-prompt', prep.prompt));
+      prep.pathways.forEach(function (pw, idx) {
         var card = el('div', 'paper-choice-option');
         var head = el('div', 'paper-choice-option-head');
-        head.appendChild(el('p', 'paper-choice-sub', 'Option ' + (idx + 1) + ': ' + (pw.title || pw.kind)));
+        head.appendChild(el('p', 'paper-choice-sub', 'Option ' + (idx + 1) + ': ' + pw.title));
         var pick = el('span', 'paper-choice-option-pick');
         var bx = el('span', 'paper-choice-box');
         bx.setAttribute('aria-hidden', 'true');
@@ -916,7 +1454,7 @@
         pick.appendChild(el('span', '', 'I chose Option ' + (idx + 1)));
         head.appendChild(pick);
         card.appendChild(head);
-        var pPrefix = 'Option ' + (idx + 1) + ' (' + (pw.title || pw.kind) + ')';
+        var pPrefix = 'Option ' + (idx + 1) + ' (' + pw.title + ')';
         if (pw.kind === 'concept_sort') renderSortPaper(card, pw.data, keyEntries, pPrefix);
         else if (pw.kind === 'sequence_order') renderSequencePaper(card, pw.data, keyEntries, pPrefix);
         else if (pw.kind === 'cloze_short') renderClozePaper(card, pw.data, keyEntries, pPrefix);
@@ -925,9 +1463,11 @@
       });
     }
 
-    if (keyEntries.length && (!keyBox || keyBox.checked)) {
+    if (opts.selfReflection) appendSelfReflectionDom(sheet);
+
+    if (keyEntries.length && opts.answerKey) {
       var keySection = el('div', 'paper-choice-key');
-      keySection.appendChild(el('h4', '', 'Teacher Answer Key \u2014 ' + (cfg.title || item.word || 'Worksheet')));
+      keySection.appendChild(el('h4', '', 'Teacher Answer Key \u2014 ' + prep.title + (opts.formBadge ? ' (' + opts.formBadge + ')' : '')));
       var keyList = el('ul', 'paper-choice-key-list');
       keyEntries.forEach(function (line) { keyList.appendChild(el('li', '', line)); });
       keySection.appendChild(keyList);
@@ -937,6 +1477,226 @@
     sheet.setAttribute('data-ready', '1');
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
+    if (wsBtn) wsBtn.hidden = false;
+    if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
+  }
+
+  function buildPrintableChoiceHtml(cfg, overrides) {
+    var opts = getChoicePrintOpts(cfg, overrides);
+    var prep = prepareChoicePrintData(cfg, opts);
+    if (!prep) return '';
+    var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = opts.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.45;';
+    var baseSize = opts.density === 'primary' ? '16px' : (opts.density === 'compact' ? '12.5px' : '14px');
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: ' + baseSize + '; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
+      '.ws-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }',
+      '.ws-title { margin: 0; font-size: 1.4em; font-weight: 700; color: #000000; }',
+      '.ws-form-badge { display: inline-block; padding: 2px 8px; border: 1.5px solid #000000; font-weight: 700; font-size: 0.9em; background: #ffffff; color: #000000; }',
+      '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-bilingual-box { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid #000000; border-left: 4px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid #000000; border-right: 4px solid #000000; }',
+      '.ws-bilingual-head { margin: 0 0 3px; font-weight: 700; font-size: 0.92em; color: #000000; }',
+      '.ws-bilingual-text { margin: 0; font-size: 0.92em; color: #000000; }',
+      '.ws-goal { margin: 8px 0; padding: 6px 10px; border-left: 3px solid #000000; background: #ffffff; color: #000000; }',
+      '.ws-prompt { margin: 8px 0 6px; font-weight: 700; color: #000000; }',
+      '.ws-sub { margin: 0 0 4px; font-weight: 700; font-size: 0.95em; color: #000000; }',
+      '.ws-note { margin: 4px 0; font-size: 0.88em; color: #808080; }',
+      '.ws-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }',
+      '.ws-cat-box { padding: 8px 10px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
+      '.ws-bank { margin-top: 10px; padding: 8px 10px; border: 1.5px dashed #000000; background: #ffffff; break-inside: avoid; }',
+      '.ws-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }',
+      '.ws-chips li { padding: 3px 8px; border: 1px solid #000000; background: #ffffff; color: #000000; font-weight: 600; font-size: 0.92em; }',
+      '.ws-seq-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }',
+      '.ws-seq-row { display: grid; grid-template-columns: 24px 1fr; gap: 6px; align-items: end; }',
+      '.ws-line { border-bottom: 1.5px solid #000000; height: 22px; }',
+      '.ws-lines { display: grid; gap: 10px; margin-top: 8px; }',
+      '.ws-passage { margin: 8px 0; padding: 8px 10px; border: 1px solid #000000; background: #ffffff; white-space: pre-wrap; }',
+      '.ws-frames { margin: 8px 0; padding: 8px 10px; border: 1px solid #808080; background: #ffffff; break-inside: avoid; }',
+      '.ws-frames ul { margin: 4px 0 0; padding-left: 18px; }',
+      '.ws-check { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 5px; }',
+      '.ws-check li { display: flex; align-items: flex-start; gap: 6px; }',
+      '.ws-box { display: inline-block; width: 13px; height: 13px; margin-top: 2px; border: 1.5px solid #000000; background: #ffffff; flex: none; }',
+      '.ws-cloze { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; }',
+      '.ws-option { margin-top: 12px; padding: 10px 12px; border: 1.5px solid #000000; background: #ffffff; break-inside: avoid; }',
+      '.ws-option-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding-bottom: 6px; border-bottom: 1px solid #808080; }',
+      '.ws-key { break-before: page; page-break-before: always; padding-top: 4px; }',
+      '.ws-key h2 { margin: 0 0 6px; font-size: 1.2em; border-bottom: 2px solid #000000; padding-bottom: 4px; color: #000000; }',
+      '.ws-key-note { margin: 0 0 8px; font-size: 0.86em; color: #808080; }',
+      '.ws-key-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }',
+      '.ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid #000000; border-radius: 6px; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }',
+      '.ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #000000; margin-bottom: 8px; }',
+      '.ws-check-item { display: inline-flex; align-items: center; gap: 6px; }',
+      '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
+      '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
+      '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
+      '@media print { body { padding: 0; } }'
+    ].join('\n');
+
+    var keyEntries = [];
+    var writeLinesHtml = function (n) {
+      var arr = ['<div class="ws-lines">'];
+      for (var i = 0; i < n; i++) arr.push('<div class="ws-line"></div>');
+      arr.push('</div>');
+      return arr.join('');
+    };
+    var sortHtml = function (d, prefix) {
+      if (!d) return '';
+      var out = [];
+      if (d.prompt) out.push('<p class="ws-prompt">' + wsEsc(d.prompt) + '</p>');
+      out.push('<div class="ws-cat-grid">');
+      d.categories.forEach(function (c) {
+        out.push('<div class="ws-cat-box"><p class="ws-sub">' + wsEsc(c.label) + '</p>');
+        if (c.description) out.push('<p class="ws-note">' + wsEsc(c.description) + '</p>');
+        out.push(writeLinesHtml(Math.max(3, Math.min(5, Math.ceil(d.bankCards.length / Math.max(1, d.categories.length)) + 1))));
+        out.push('</div>');
+      });
+      out.push('</div>');
+      if (d.bankCards.length) {
+        out.push('<div class="ws-bank"><p class="ws-sub">Cards to sort (write each card into a category box, or cut and sort)</p><ul class="ws-chips">');
+        d.bankCards.forEach(function (card) {
+          var extra = Array.isArray(card.easierChoices) && card.easierChoices.length === 2
+            ? (' [Choose: ' + card.easierChoices.join(' / ') + ']')
+            : '';
+          out.push('<li class="ws-card-chip">' + wsEsc(card.text + (card.detail ? ' \u2014 ' + card.detail : '') + extra) + '</li>');
+        });
+        out.push('</ul></div>');
+        d.keyCards.forEach(function (card) {
+          keyEntries.push((prefix ? prefix + ': ' : '') + card.text + ' \u2192 ' + (d.catNames[card.category] || card.category));
+        });
+      }
+      return out.join('');
+    };
+    var seqHtml = function (d, prefix) {
+      if (!d) return '';
+      var out = [];
+      if (d.prompt) out.push('<p class="ws-prompt">' + wsEsc(d.prompt) + '</p>');
+      out.push('<ol class="ws-seq-list">');
+      d.steps.forEach(function (_, idx) {
+        out.push('<li class="ws-seq-row"><span><strong>' + (idx + 1) + '.</strong></span><span class="ws-line"></span></li>');
+      });
+      out.push('</ol>');
+      if (d.bankSteps.length) {
+        out.push('<div class="ws-bank"><p class="ws-sub">Steps to put in order (write the step letter or text on the numbered lines above)</p><ul class="ws-chips">');
+        d.bankSteps.forEach(function (st, idx) {
+          var letter = String.fromCharCode(65 + (idx % 26));
+          out.push('<li class="ws-step-chip">' + wsEsc(letter + '. ' + (st.label ? st.label + ': ' : '') + st.text) + '</li>');
+        });
+        out.push('</ul></div>');
+        d.steps.forEach(function (st, idx) {
+          var letter = d.letterByOrder && d.letterByOrder[st.order] ? ('(' + d.letterByOrder[st.order] + ') ') : '';
+          keyEntries.push((prefix ? prefix + ' ' : '') + (idx + 1) + '. ' + letter + (st.label ? st.label + ': ' : '') + st.text);
+        });
+      }
+      return out.join('');
+    };
+    var clozeHtml = function (d, prefix) {
+      if (!d) return '';
+      var out = [];
+      if (d.prompt) out.push('<p class="ws-prompt">' + wsEsc(d.prompt) + '</p>');
+      if (d.wordBank.length) {
+        out.push('<div class="ws-bank"><p class="ws-sub">Word Bank</p><ul class="ws-chips">');
+        d.wordBank.forEach(function (w) { out.push('<li>' + wsEsc(w) + '</li>'); });
+        out.push('</ul></div>');
+      }
+      if (d.questions.length) {
+        out.push('<ol class="ws-cloze">');
+        d.questions.forEach(function (q, idx) {
+          var text = String(q.text || '').replace(/_{2,}|\[blank\]/gi, '______________');
+          out.push('<li class="ws-cloze-item">' + wsEsc(text));
+          if (Array.isArray(q.choices) && q.choices.length) {
+            out.push('<ul class="ws-chips ws-choices">');
+            q.choices.forEach(function (c) { out.push('<li class="ws-choice-item">\u2610 ' + wsEsc(c) + '</li>'); });
+            out.push('</ul>');
+          }
+          out.push('</li>');
+          var ans = Array.isArray(q.answers) ? q.answers.join(' / ') : '';
+          if (ans) keyEntries.push((prefix ? prefix + ' ' : '') + 'Item ' + (idx + 1) + ': ' + ans);
+        });
+        out.push('</ol>');
+      }
+      return out.join('');
+    };
+    var writingHtml = function (d, compact) {
+      if (!d) return '';
+      var out = [];
+      if (d.passage) {
+        out.push('<div class="ws-passage">');
+        if (d.passageTitle) out.push('<p class="ws-sub">' + wsEsc(d.passageTitle) + '</p>');
+        out.push(wsEsc(d.passage) + '</div>');
+      }
+      if (d.prompt) out.push('<p class="ws-prompt">' + wsEsc(d.prompt) + '</p>');
+      if (d.minWords) out.push('<p class="ws-note">Aim for at least ' + wsEsc(d.minWords) + ' words. Use the word bank, sentence frames, or your own words.</p>');
+      if (d.wordBank.length) {
+        out.push('<div class="ws-bank"><p class="ws-sub">Academic Word Bank</p><ul class="ws-chips">');
+        d.wordBank.forEach(function (w) { out.push('<li>' + wsEsc(w) + '</li>'); });
+        out.push('</ul></div>');
+      }
+      if (d.frames.length || d.starters.length) {
+        out.push('<div class="ws-frames"><p class="ws-sub">' + wsEsc(d.frames.length ? 'Optional Sentence Frames (Level 1) or Starters (Level 2)' : 'Optional Sentence Starters') + '</p><ul>');
+        d.frames.forEach(function (f) { out.push('<li>' + wsEsc(f) + '</li>'); });
+        d.starters.slice(0, compact ? 2 : 4).forEach(function (s) { out.push('<li>' + wsEsc(s) + '</li>'); });
+        out.push('</ul></div>');
+      }
+      out.push(writeLinesHtml(compact ? 5 : 8));
+      if (d.checklist.length) {
+        out.push('<p class="ws-sub">Self-Check Rubric</p><ul class="ws-check">');
+        d.checklist.forEach(function (ch) { out.push('<li><span class="ws-box" aria-hidden="true"></span><span>' + wsEsc(ch) + '</span></li>'); });
+        out.push('</ul>');
+      }
+      return out.join('');
+    };
+
+    var body = [];
+    body.push('<main class="ws-sheet" data-form="' + wsEsc(opts.form) + '" data-easier="' + (opts.easier ? '1' : '0') + '" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '"' + (opts.bilingualLang ? ' data-bilingual-lang="' + wsEsc(opts.bilingualLang) + '"' : '') + '>');
+    body.push('<header class="ws-head"><div class="ws-title-row"><h1 class="ws-title">' + wsEsc(prep.title) + '</h1>');
+    if (opts.formBadge) body.push('<span class="ws-form-badge">' + wsEsc(opts.formBadge) + '</span>');
+    body.push('</div><p class="ws-fields">Name: ________________________ &nbsp; Date: ______________</p></header>');
+
+    opts.bilingualPacks.forEach(function (pack) {
+      body.push('<div class="ws-bilingual-box" lang="' + wsEsc(pack.code) + '" dir="' + wsEsc(pack.dir) + '" data-bilingual-lang="' + wsEsc(pack.code) + '">');
+      body.push('<p class="ws-bilingual-head">' + wsEsc(pack.directionsHeading) + '</p>');
+      body.push('<p class="ws-bilingual-text">' + wsEsc(pack.directionsText) + '</p>');
+      body.push('</div>');
+    });
+
+    if (prep.activity === 'concept_sort') body.push(sortHtml(prep.data, ''));
+    else if (prep.activity === 'sequence_order') body.push(seqHtml(prep.data, ''));
+    else if (prep.activity === 'tiered_writing') body.push(writingHtml(prep.data, false));
+    else if (prep.activity === 'choice_board') {
+      if (prep.goal) body.push('<p class="ws-goal"><strong>Learning Goal:</strong> ' + wsEsc(prep.goal) + '</p>');
+      body.push('<p class="ws-prompt">' + wsEsc(prep.prompt) + '</p>');
+      prep.pathways.forEach(function (pw, idx) {
+        var pPrefix = 'Option ' + (idx + 1) + ' (' + pw.title + ')';
+        body.push('<article class="ws-option"><div class="ws-option-head"><p class="ws-sub">Option ' + (idx + 1) + ': ' + wsEsc(pw.title) + '</p><span><span class="ws-box" aria-hidden="true"></span> I chose Option ' + (idx + 1) + '</span></div>');
+        if (pw.kind === 'concept_sort') body.push(sortHtml(pw.data, pPrefix));
+        else if (pw.kind === 'sequence_order') body.push(seqHtml(pw.data, pPrefix));
+        else if (pw.kind === 'cloze_short') body.push(clozeHtml(pw.data, pPrefix));
+        else if (pw.kind === 'tiered_writing') body.push(writingHtml(pw.data, true));
+        body.push('</article>');
+      });
+    }
+
+    if (opts.selfReflection) body.push(wsSelfReflectionHtml(true));
+
+    if (opts.answerKey && keyEntries.length) {
+      body.push('<section class="ws-key"><h2>Teacher Answer Key \u2014 ' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</h2>');
+      body.push('<p class="ws-key-note">For the teacher \u2014 keep apart from the student copy.</p><ul class="ws-key-list">');
+      keyEntries.forEach(function (line) { body.push('<li>' + wsEsc(line) + '</li>'); });
+      body.push('</ul></section>');
+    }
+    body.push('</main>');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<title>' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
 
   var lazyScriptPromises = Object.create(null);
@@ -993,126 +1753,136 @@
     });
   }
 
-  function prepareMixedCards(cards) {
-    return paperMixedOrder(cards || []).map(function (c) {
-      return {
-        text: c.text || '',
-        detail: c.detail || '',
-        category: c.category || '',
-      };
-    });
+  function buildChoiceDocxOptions(cfg, overrides) {
+    var opts = getChoicePrintOpts(cfg, overrides);
+    return {
+      zip: window.AlloPacketZip,
+      density: opts.density,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
+      selfReflection: opts.selfReflection
+    };
   }
 
-  function prepareMixedSteps(steps) {
-    var indexed = (Array.isArray(steps) ? steps : []).map(function (st, idx) {
-      return {
-        label: st.label || '',
-        text: st.text || '',
-        order: typeof st.order === 'number' ? st.order : idx,
-      };
-    });
-    return paperMixedOrder(indexed);
-  }
-
-  function buildChoiceDocxPayload(cfg) {
+  function buildChoiceDocxPayload(cfg, overrides) {
     if (!hasPrintableChoiceContent(cfg)) return null;
-    var item = cfg.items[0];
-    var keyBox = $('f-paper-choice-key');
-    var answerKeyOn = !keyBox || !!keyBox.checked;
-    var title = cfg.title || item.word || 'Practice Worksheet';
+    var opts = getChoicePrintOpts(cfg, overrides);
+    var prep = prepareChoicePrintData(cfg, opts);
+    if (!prep) return null;
+    var biDirSuffix = opts.bilingualPacks.length
+      ? ('  |  ' + opts.bilingualPacks.map(function (p) { return p.directionsHeading + ': ' + p.directionsText; }).join('  |  '))
+      : '';
+    var common = {
+      title: prep.title,
+      subtitle: opts.formBadge || '',
+      density: opts.density,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      bilingualLang: opts.bilingualLang,
+      bilingual: opts.bilingual,
+      answerKeyOn: opts.answerKey,
+      selfReflection: opts.selfReflection
+    };
 
-    if (cfg.activity === 'concept_sort') {
-      return {
-        title: title,
+    if (prep.activity === 'concept_sort') {
+      return Object.assign(common, {
         activity: 'concept_sort',
-        prompt: item.prompt || '',
-        categories: Array.isArray(item.categories) ? item.categories.map(function (c) {
-          return { id: c.id || '', label: c.label || '', description: c.description || '' };
-        }) : [],
-        cards: prepareMixedCards(item.cards),
-        answerKeyOn: answerKeyOn,
-      };
+        prompt: prep.data.prompt || '',
+        directions: 'Write each card from the bank into the matching category box below, or cut and sort.' + biDirSuffix,
+        categories: prep.data.categories,
+        cards: prep.data.bankCards.map(function (c) {
+          var extra = Array.isArray(c.easierChoices) && c.easierChoices.length === 2 ? (' [Choose: ' + c.easierChoices.join(' / ') + ']') : '';
+          return { text: c.text + extra, detail: c.detail || '', category: c.category || '' };
+        }),
+      });
     }
-    if (cfg.activity === 'sequence_order') {
-      return {
-        title: title,
+    if (prep.activity === 'sequence_order') {
+      return Object.assign(common, {
         activity: 'sequence_order',
-        prompt: item.prompt || '',
-        steps: prepareMixedSteps(item.steps),
-        answerKeyOn: answerKeyOn,
-      };
+        prompt: prep.data.prompt || '',
+        directions: 'Write the correct order number (1, 2, 3...) in the box beside each step.' + biDirSuffix,
+        steps: prep.data.bankSteps,
+      });
     }
-    if (cfg.activity === 'tiered_writing') {
-      return {
-        title: title,
+    if (prep.activity === 'tiered_writing') {
+      return Object.assign(common, {
         activity: 'tiered_writing',
-        prompt: item.prompt || '',
-        passageTitle: item.passageTitle || '',
-        passage: item.passage || '',
-        minWords: item.minWords || 0,
-        wordBank: Array.isArray(item.wordBank) ? item.wordBank.slice() : [],
-        frames: Array.isArray(item.frames) ? item.frames.slice() : [],
-        starters: Array.isArray(item.starters) ? item.starters.slice() : [],
+        prompt: prep.data.prompt || '',
+        directions: 'Read the writing prompt carefully. Use the sentence supports and word bank as needed.' + biDirSuffix,
+        passageTitle: prep.data.passageTitle || '',
+        passage: prep.data.passage || '',
+        minWords: prep.data.minWords || 0,
+        wordBank: prep.data.wordBank,
+        frames: prep.data.frames,
+        starters: prep.data.starters,
         writeLines: 8,
-        checklist: Array.isArray(item.checklist) ? item.checklist.slice() : [],
-        answerKeyOn: answerKeyOn,
-      };
+        checklist: prep.data.checklist,
+      });
     }
-    if (cfg.activity === 'choice_board') {
-      var pathways = (Array.isArray(item.pathways) ? item.pathways : []).map(function (pw) {
-        var data = pw && pw.data && typeof pw.data === 'object' ? pw.data : {};
+    if (prep.activity === 'choice_board') {
+      var pathways = prep.pathways.map(function (pw) {
         var cleanData = {};
         if (pw.kind === 'concept_sort') {
           cleanData = {
-            prompt: data.prompt || '',
-            categories: Array.isArray(data.categories) ? data.categories.map(function (c) {
-              return { id: c.id || '', label: c.label || '', description: c.description || '' };
-            }) : [],
-            cards: prepareMixedCards(data.cards),
+            prompt: pw.data.prompt || '',
+            categories: pw.data.categories,
+            cards: pw.data.bankCards.map(function (c) {
+              var extra = Array.isArray(c.easierChoices) && c.easierChoices.length === 2 ? (' [Choose: ' + c.easierChoices.join(' / ') + ']') : '';
+              return { text: c.text + extra, detail: c.detail || '', category: c.category || '' };
+            }),
           };
         } else if (pw.kind === 'sequence_order') {
-          cleanData = {
-            prompt: data.prompt || '',
-            steps: prepareMixedSteps(data.steps),
-          };
+          cleanData = { prompt: pw.data.prompt || '', steps: pw.data.bankSteps };
         } else if (pw.kind === 'cloze_short') {
           cleanData = {
-            prompt: data.prompt || '',
-            wordBank: Array.isArray(data.wordBank) ? data.wordBank.slice() : [],
-            questions: Array.isArray(data.questions) ? data.questions.map(function (q) {
-              return { text: q.text || '', answers: Array.isArray(q.answers) ? q.answers.slice() : [] };
-            }) : [],
+            prompt: pw.data.prompt || '',
+            wordBank: pw.data.wordBank,
+            questions: pw.data.questions.map(function (q) {
+              var choiceHint = Array.isArray(q.choices) && q.choices.length ? (' (' + q.choices.join(' / ') + ')') : '';
+              return { text: (q.text || '') + choiceHint, answers: q.answers };
+            }),
           };
         } else if (pw.kind === 'tiered_writing') {
           cleanData = {
-            prompt: data.prompt || '',
-            passageTitle: data.passageTitle || '',
-            passage: data.passage || '',
-            minWords: data.minWords || 0,
-            wordBank: Array.isArray(data.wordBank) ? data.wordBank.slice() : [],
-            frames: Array.isArray(data.frames) ? data.frames.slice() : [],
-            starters: Array.isArray(data.starters) ? data.starters.slice() : [],
+            prompt: pw.data.prompt || '',
+            passageTitle: pw.data.passageTitle || '',
+            passage: pw.data.passage || '',
+            minWords: pw.data.minWords || 0,
+            wordBank: pw.data.wordBank,
+            frames: pw.data.frames,
+            starters: pw.data.starters,
             writeLines: 5,
-            checklist: Array.isArray(data.checklist) ? data.checklist.slice() : [],
+            checklist: pw.data.checklist,
           };
         }
-        return {
-          kind: pw.kind || '',
-          title: pw.title || pw.kind || '',
-          summary: pw.summary || '',
-          data: cleanData,
-        };
+        return { kind: pw.kind, title: pw.title, summary: pw.summary, data: cleanData };
       });
-      return {
-        title: title,
+      return Object.assign(common, {
         activity: 'choice_board',
-        goal: item.goal || '',
-        prompt: item.prompt || '',
+        goal: prep.goal || '',
+        prompt: prep.prompt || '',
+        directions: 'Choose one option below to show what you learned. Check the box beside the option you choose.' + biDirSuffix,
         pathways: pathways,
-        answerKeyOn: answerKeyOn,
-      };
+      });
     }
     return null;
+  }
+
+  function downloadChoiceWorksheetHtml() {
+    if (!built || !builtCfg) buildNow();
+    if (!builtCfg || !hasPrintableChoiceContent(builtCfg)) {
+      announce('Build a worksheet with printable content first.');
+      return false;
+    }
+    var html = buildPrintableChoiceHtml(builtCfg);
+    if (!html) return false;
+    var slugBase = (built && built.plain ? built.plain.replace(/\.html$/i, '') : 'choice-worksheet');
+    var fname = slugBase + '-worksheet.html';
+    downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+    announce('Downloaded ' + fname + '.');
+    return true;
   }
 
   function downloadChoiceDocx() {
@@ -1130,10 +1900,8 @@
         announce('Could not load the Word worksheet builder. Load the page again.');
         return false;
       }
-      var denSel = $('f-docx-density');
-      var density = denSel && (denSel.value === 'primary' || denSel.value === 'compact') ? denSel.value : 'standard';
-      payload.density = density;
-      var res = docxLib.buildChoiceWorksheetDocx(payload, { zip: window.AlloPacketZip, density: density });
+      var docxOpts = buildChoiceDocxOptions(builtCfg);
+      var res = docxLib.buildChoiceWorksheetDocx(payload, docxOpts);
       if (docxLib.downloadDocx(res, window, document)) {
         announce('Downloaded ' + res.filename + '.');
         return true;
@@ -1148,6 +1916,66 @@
       return ok;
     });
   }
+
+  function downloadChoiceClassroomBundle() {
+    if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== Boolean(state.allowReadAloudInCheck)) buildNow();
+    if (!built || !built.html || !builtCfg || !hasPrintableChoiceContent(builtCfg)) {
+      announce('Build a worksheet first to download a classroom bundle.');
+      return Promise.resolve(false);
+    }
+    if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
+      announce('The zip helper did not load. Load the page again.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-bundle');
+    if (btn) btn.disabled = true;
+    announce('Preparing classroom bundle (.zip)...');
+    var finishBundle = function (docxEntry) {
+      try {
+        var zip = window.AlloPacketZip.create();
+        var enc = new TextEncoder();
+        var studentHtml = buildPrintableChoiceHtml(builtCfg, { answerKey: false });
+        var teacherHtml = buildPrintableChoiceHtml(builtCfg, { answerKey: true });
+        zip.add('01-Interactive-Packet.html', enc.encode(built.html));
+        zip.add('02-Worksheet-Student.html', enc.encode(studentHtml));
+        zip.add('03-Worksheet-With-Key.html', enc.encode(teacherHtml));
+        if (docxEntry && docxEntry.bytes) {
+          zip.add(docxEntry.name, docxEntry.bytes);
+        }
+        var parts = zip.finish();
+        var slugBase = (built.plain ? built.plain.replace(/\.html$/i, '') : 'choice-packet');
+        var zname = slugBase + '-classroom-bundle.zip';
+        downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
+        announce('Downloaded ' + zname + '.');
+        return true;
+      } catch (_) {
+        announce('Could not create the classroom bundle.');
+        return false;
+      }
+    };
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib) return finishBundle(null);
+      var payload = buildChoiceDocxPayload(builtCfg);
+      var docxOpts = Object.assign(buildChoiceDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
+      var docxRes = payload ? docxLib.buildChoiceWorksheetDocx(payload, docxOpts) : null;
+      return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+    }, function () {
+      return finishBundle(null);
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
+  }
+
+  window.AlloChoicePrint = {
+    getPrintOpts: getChoicePrintOpts,
+    prepareData: prepareChoicePrintData,
+    buildPrintableHtml: buildPrintableChoiceHtml,
+    buildDocxPayload: buildChoiceDocxPayload,
+    buildDocxOptions: buildChoiceDocxOptions,
+    downloadWorksheetHtml: downloadChoiceWorksheetHtml,
+    downloadClassroomBundle: downloadChoiceClassroomBundle
+  };
 
   function buildNow() {
     resetPreview();
@@ -1195,6 +2023,7 @@
       };
       addRow('Activity', actTitle);
       addRow('Mode', modeLabel);
+      if (result.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck ? 'Allowed (accommodation recorded in results)' : 'Off');
       addRow('File size', fileSize(result.bytes));
       addRow('Home languages', cfg.homeLanguages.length ? cfg.homeLanguages.join(', ') : 'English only');
       addRow('Station Mode', cfg.stationMode ? 'On (shared-device kiosk reset)' : 'Off');
@@ -1284,6 +2113,11 @@
     if (step === 2) drawStep2();
     if (step === 3) {
       $('f-title').value = state.title || '';
+      if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
+      if ($('f-ws-easier')) $('f-ws-easier').checked = !!state.wsEasier;
+      if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
+      if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
+      if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
       buildNow();
     }
     if (focusHeading) {
@@ -1321,6 +2155,7 @@
     state.title = res.title || state.title;
     state.form = res.form || 'Form A';
     state.timeLimitMin = res.timeLimitS ? Math.round(res.timeLimitS / 60) : '';
+    state.allowReadAloudInCheck = !!res.allowReadAloudInCheck;
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || []);
     state.stationMode = !!res.stationMode;
@@ -1334,6 +2169,8 @@
           hint: first.hint || '',
           catsText: formatCategoriesText(first.categories),
           cardsText: formatCardsText(first.cards, first.categories),
+          catIcons: extractIcons(first.categories, 'label'),
+          cardIcons: extractIcons(first.cards, 'text'),
         };
       } else if (res.activity === 'sequence_order') {
         state.seq = {
@@ -1357,6 +2194,7 @@
         };
       } else if (res.activity === 'choice_board') {
         applyTemplate({ id: '', activity: 'choice_board', title: res.title, item: first });
+        state.mode = res.mode || 'practice';
       }
     }
     if ($('f-batch-names')) $('f-batch-names').value = res.learner || '';
@@ -1384,6 +2222,12 @@
       return;
     }
     reopenPending = null;
+    if (res.allowReadAloudInCheck === undefined && verifyCore && typeof verifyCore.readParts === 'function') {
+      try {
+        var rParts = verifyCore.readParts(u8);
+        res.allowReadAloudInCheck = !!(rParts && rParts.lesson && rParts.lesson.check && rParts.lesson.check.readAloudAccommodation === true);
+      } catch (_) {}
+    }
     applyReopened(res);
     showReopenNote('Loaded "' + res.title + '" into the editor.', res.notes, null);
   }
@@ -1462,6 +2306,12 @@
 
     bindInput('f-check-form', function (v) { state.form = v; });
     bindInput('f-check-time', function (v) { state.timeLimitMin = v; });
+    if ($('f-check-read-aloud')) {
+      $('f-check-read-aloud').addEventListener('change', function (e) {
+        state.allowReadAloudInCheck = !!e.target.checked;
+        remember();
+      });
+    }
 
     bindInput('f-cs-topic', function (v) { state.sort.topic = v; });
     bindInput('f-cs-prompt', function (v) { state.sort.prompt = v; });
@@ -1584,6 +2434,19 @@
         if (built && builtCfg) drawPaperSheet(builtCfg, built);
       });
     }
+    var refreshPrintOpts = function () {
+      if ($('f-ws-form')) state.wsForm = wsNormalizeForm($('f-ws-form').value);
+      if ($('f-ws-easier')) state.wsEasier = !!$('f-ws-easier').checked;
+      if ($('f-ws-font')) state.wsFont = wsNormalizeFontFamily($('f-ws-font').value);
+      if ($('f-ws-page-size')) state.wsPageSize = wsNormalizePageSize($('f-ws-page-size').value);
+      if ($('f-ws-reflection')) state.wsReflection = !!$('f-ws-reflection').checked;
+      remember();
+      if (built && builtCfg) drawPaperSheet(builtCfg, built);
+    };
+    ['f-ws-form', 'f-ws-easier', 'f-ws-font', 'f-ws-page-size', 'f-docx-density', 'f-ws-reflection'].forEach(function (id) {
+      var ctrl = $(id);
+      if (ctrl) ctrl.addEventListener('change', refreshPrintOpts);
+    });
     var paperBtn = $('print-paper-choice');
     if (paperBtn) {
       paperBtn.addEventListener('click', function () {
@@ -1596,9 +2459,17 @@
         try { window.print(); } catch (_) {}
       });
     }
+    var wsBtn = $('download-worksheet');
+    if (wsBtn) {
+      wsBtn.addEventListener('click', function () { downloadChoiceWorksheetHtml(); });
+    }
     var docxBtn = $('download-docx');
     if (docxBtn) {
       docxBtn.addEventListener('click', function () { downloadChoiceDocx(); });
+    }
+    var bundleBtn = $('download-bundle');
+    if (bundleBtn) {
+      bundleBtn.addEventListener('click', function () { downloadChoiceClassroomBundle(); });
     }
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
@@ -1630,13 +2501,17 @@
       try { localStorage.removeItem(STORE_KEY); } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
       state = defaultStateFromTemplates();
+      if ($('f-ws-reflection')) $('f-ws-reflection').checked = false;
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
       setText('forget-said', 'Choices removed on this device.');
       gotoStep(1, false);
     });
   }
 
+  var started = false;
   function start() {
+    if (started) return;
+    started = true;
     builder = window.AlloPacketChoice || null;
     adapters = window.AlloPacketSortWriteAdapters || null;
     loader = window.AlloWordSoundsTakeHome || null;
@@ -1650,6 +2525,11 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
+    if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
+    if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
+    if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
+    drawBilingualPills();
     wireEvents();
     gotoStep(1, false);
     checkHandoff();

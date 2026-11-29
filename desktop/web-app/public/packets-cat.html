@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Adaptive Word Reading Check</title>
+<meta name="description" content="A short adaptive word reading check across eight decoding steps, drawing from 960 recorded words across ten pre-loaded mixed-level audio pools. Runs without AI. No account.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-sound-check.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_verify_core.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_reopen.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packet_cat_builder.js" defer></script>
+<script src="packets-cat.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>Switch maker</summary>
+      <nav aria-label="Other Packets tools">
+        <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
+        <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html" aria-current="page">Word Reading CAT</a>
+        <a href="packets-vocab.html">Vocabulary</a>
+        <a href="packets-math-practice.html">Math Fact Practice</a>
+        <a href="packets-check.html">Math Check</a>
+        <a href="packets-read-along.html">Read-Along</a>
+        <a href="packets-symbol-runner.html">Symbol Runner</a>
+        <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
+        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+        <a href="packets-maze.html">Maze Reading</a>
+        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
+        <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
+        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+        <a href="packets-aac.html">AAC Boards</a>
+        <a href="packets-sel.html">Focus &amp; UDL Toolkits</a>
+        <span class="top-menu-label" aria-hidden="true">Playlists, Library &amp; Results</span>
+        <a href="packets-playlist.html">Unit Playlists</a>
+        <a href="packets-packs.html">Starter Pack Library</a>
+        <a href="packets-compile.html">Compile Activity</a>
+        <a href="packets-present-export.html">Present &amp; print</a>
+        <a href="packets-results.html">Add up results</a>
+        <a href="packets-qr.html">Collect by sealed QR</a>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-sound-skills-guide.html">How sound skills grow</a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. One mixed-level audio pool loads before Start; zero network requests happen while the student works.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Before the student starts, this page fetches one mixed-level audio pool file (~900 KB, 96 recorded words across all eight decoding steps) from this site. Every student loads the same full-range pool regardless of reading level.</li>
+      <li>Once the pool is loaded, the adaptive branching engine runs strictly in browser memory with zero network requests during the check.</li>
+      <li>No student names, accounts, cookies, or trackers are used. Results stay on this device until you press Save results CSV or Save results JSON, or you can save the loaded pool as a standalone offline .html file.</li>
+      <li>This page loads twelve core files from this site (the page, three stylesheets, seven scripts, and the tab icon) plus the pool index and one chosen pool JSON file before Start.</li>
+    </ul>
+    <p>The rule this page gives your browser: <code class="rule-text" data-show-rule>Content-Security-Policy near the top of this page.</code></p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <p class="kicker">Adaptive decoding check (CAT)</p>
+    <h1>Adaptive Word Reading Check</h1>
+    <p class="lead">Find which decoding patterns are already quick and which pattern to teach next in 12 to 18 words, drawing from 960 recorded words across ten mixed-level audio pools.</p>
+    <p class="standards-tag">8 developmental decoding steps · CCSS RF.K.3–RF.3.3 · Informal adaptive skill finder, no published scores · <a href="packets-sound-skills-guide.html">Read: How sound skills grow</a></p>
+
+    <section id="cat-setup" class="sheet" aria-labelledby="cat-setup-title">
+      <h2 id="cat-setup-title">Set up this adaptive check</h2>
+      <div class="sc-grid">
+        <div class="field">
+          <label for="cat-adj">Student code name (first word)</label>
+          <select id="cat-adj"></select>
+        </div>
+        <div class="field">
+          <label for="cat-animal">Student code name (second word)</label>
+          <select id="cat-animal"></select>
+        </div>
+      </div>
+      <div class="sc-grid">
+        <div class="field">
+          <label for="cat-pool">Audio pool (10 disjoint mixed-level sets)</label>
+          <select id="cat-pool">
+            <option value="pool-01">Pool 1 (96 recorded words)</option>
+            <option value="pool-02">Pool 2 (96 recorded words)</option>
+            <option value="pool-03">Pool 3 (96 recorded words)</option>
+            <option value="pool-04">Pool 4 (96 recorded words)</option>
+            <option value="pool-05">Pool 5 (96 recorded words)</option>
+            <option value="pool-06">Pool 6 (96 recorded words)</option>
+            <option value="pool-07">Pool 7 (96 recorded words)</option>
+            <option value="pool-08">Pool 8 (96 recorded words)</option>
+            <option value="pool-09">Pool 9 (96 recorded words)</option>
+            <option value="pool-10">Pool 10 (96 recorded words)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cat-start">Starting decoding step</label>
+          <select id="cat-start">
+            <option value="1">Tier 1 — Short vowel CVC words</option>
+            <option value="2">Tier 2 — Consonant digraphs and doubled endings</option>
+            <option value="3" selected>Tier 3 — Consonant blends (typical start)</option>
+            <option value="4">Tier 4 — Silent-e long vowels</option>
+            <option value="5">Tier 5 — Vowel teams and r-controlled vowels</option>
+            <option value="6">Tier 6 — Diphthongs, soft c/g, and complex spellings</option>
+            <option value="7">Tier 7 — Two-syllable words and consonant-le</option>
+            <option value="8">Tier 8 — Multisyllabic words and affixes</option>
+          </select>
+        </div>
+      </div>
+      <fieldset class="sc-mode-box">
+        <legend>How will you run this check?</legend>
+        <label class="sc-radio">
+          <input type="radio" name="cat-mode" value="student" checked>
+          <span><strong>Student listen-and-pick mode</strong> — The student hears a real recorded word and picks the matching spelling from four choices (keys 1–4 also work).</span>
+        </label>
+        <label class="sc-radio">
+          <input type="radio" name="cat-mode" value="adult">
+          <span><strong>Adult-led oral reading mode</strong> — The word appears on screen; you tap <em>Quick (&lt; 2.5 s)</em>, <em>Slow (2.5+ s)</em>, or <em>Missed</em>.</span>
+        </label>
+      </fieldset>
+      <div class="field sc-lang-field">
+        <label for="cat-lang">Home-language directions (optional)</label>
+        <select id="cat-lang">
+          <option value="">English only</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="pt">Português (Portuguese)</option>
+          <option value="fr">Français (French)</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="vi">Tiếng Việt (Vietnamese)</option>
+          <option value="zh">中文 (Chinese)</option>
+        </select>
+        <p class="hint">Adds direction notes for families and students; English decoding words and audio stay in English.</p>
+      </div>
+      <div class="sc-qr-anchor"><span id="cat-qr-anchor"></span></div>
+      <p id="cat-pool-status" class="hint" role="status">Loading audio pool before Start…</p>
+      <p class="actions">
+        <button type="button" class="btn btn-primary" id="cat-begin" disabled>Start check</button>
+        <button type="button" class="btn" id="cat-save-offline" disabled>Save offline check file (.html)</button>
+        <button type="button" class="btn" id="cat-next-pool">Try next pool</button>
+        <button type="button" class="btn btn-text" id="cat-open-btn">Open a file I made</button>
+        <button type="button" class="btn btn-text" id="cat-local-pool-btn">Use a local pool JSON</button>
+        <input type="file" id="cat-open-file" accept=".html,text/html" hidden>
+        <input type="file" id="cat-local-pool-file" accept=".json,application/json" hidden>
+      </p>
+      <p id="cat-setup-said" class="hint" role="status"></p>
+
+      <details class="batch" id="cat-batch-box">
+        <summary>Make a class batch (.zip) — auto-rotate Pools 1–10</summary>
+        <div class="batch-body">
+          <p class="hint">Create one ready-to-open offline .html check per student with their code name pre-filled, plus a <code>Teacher-Pool-Key.csv</code> roster showing which pool each student received.</p>
+          <div class="field">
+            <label for="cat-batch-names">Student code names (one per line, up to 40)</label>
+            <textarea id="cat-batch-names" rows="5" placeholder="Amber Fox&#10;Cobalt Otter&#10;Dawn Heron"></textarea>
+          </div>
+          <label class="qr-check-opt">
+            <input type="checkbox" id="cat-batch-rotate" checked>
+            <span>Auto-rotate Pools 1–10 across students so neighboring desks get different word sets</span>
+          </label>
+          <div class="batch-row">
+            <button type="button" class="btn btn-primary" id="cat-batch-zip">Download class batch (.zip)</button>
+            <span id="cat-batch-status" class="hint" role="status"></span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="cat-run" class="sheet" aria-labelledby="cat-run-head" hidden>
+      <div class="sc-run-head">
+        <h2 id="cat-run-head" tabindex="-1">Word 1 of up to 18</h2>
+        <p id="cat-run-meta" class="hint"></p>
+        <button type="button" class="btn btn-small" id="cat-bi-toggle" aria-pressed="true" hidden></button>
+      </div>
+      <p id="cat-bi-run" class="sc-bi-note" hidden></p>
+      <div class="sc-prompt-card">
+        <p id="cat-prompt-text" class="sc-prompt"></p>
+        <p id="cat-run-note" class="hint" role="status" hidden></p>
+        <p class="sc-prompt-tools">
+          <button type="button" class="btn btn-small" id="cat-play">Hear word again (R)</button>
+          <button type="button" class="btn btn-small" id="cat-slow" aria-pressed="false">0.75× Slower</button>
+          <span id="cat-timer" class="sc-timer" aria-live="off">0.0 s</span>
+        </p>
+      </div>
+      <div id="cat-adult-controls" class="sc-adult-row" hidden>
+        <button type="button" class="btn btn-primary" id="cat-btn-quick">Quick (&lt; 2.5 s)</button>
+        <button type="button" class="btn" id="cat-btn-slow">Slow (2.5+ s)</button>
+        <button type="button" class="btn" id="cat-btn-missed">Missed</button>
+      </div>
+      <div id="cat-student-choices" class="sc-choices" role="group" aria-label="Word choices" hidden></div>
+      <p class="sc-run-foot">
+        <button type="button" class="btn btn-text btn-small" id="cat-skip-warm" hidden>Skip sound check</button>
+        <button type="button" class="btn btn-text btn-small" id="cat-stop">Stop check now</button>
+      </p>
+    </section>
+
+    <section id="cat-done" class="sheet" aria-labelledby="cat-done-title" hidden>
+      <h2 id="cat-done-title" tabindex="-1">Check summary</h2>
+      <p id="cat-bi-done" class="sc-bi-note" hidden></p>
+      <p id="cat-done-lead" class="lead"></p>
+      <div id="cat-tiers-summary" class="sc-summary-list"></div>
+      <div id="cat-next-box" class="sc-next-card"></div>
+      <div id="cat-qr-wrap" class="sc-qr-box" hidden>
+        <p id="cat-qr-head" class="hint"></p>
+        <div id="cat-qr-img"></div>
+        <p id="cat-qr-note" class="hint"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="cat-save-csv">Save results CSV</button>
+        <button type="button" class="btn" id="cat-save-json">Save results JSON</button>
+        <button type="button" class="btn" id="cat-print-summary">Print summary</button>
+        <a class="btn" href="packets-make.html" id="cat-make-practice">Make Word Sounds practice</a>
+        <button type="button" class="btn btn-text" id="cat-restart">Check another student</button>
+      </div>
+      <p id="cat-done-said" class="hint" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p class="door-foot-links">
+      <a href="packets.html">AlloFlow Packets</a>
+      <a href="packets-sound-skills-guide.html">How sound skills grow</a>
+      <a href="packets-results.html">Add up results</a>
+      <a href="packets-feedback.html#from-packets-cat">Send feedback</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

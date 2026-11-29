@@ -16700,7 +16700,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('section', { className: 'rounded-xl border p-4 space-y-3 ' + (dk ? 'bg-gradient-to-b from-slate-800 to-slate-900 border-amber-700/40' : 'bg-gradient-to-b from-white to-amber-50 border-amber-200'), id: 'beehive-field-guide', 'data-beehive-focus-panel': 'guide', tabIndex: -1, role: 'region', 'aria-labelledby': 'beehive-guide-title' },
             h('div', { className: 'flex items-center justify-between' },
               h('h2', { id: 'beehive-guide-title', tabIndex: -1, className: 'text-sm font-bold ' + (dk ? 'text-amber-300' : 'text-amber-800') }, '📖 Field Guide · ' + visibleSections.length + ' topics'),
-              h('button', { type: 'button', onClick: function() { upd('showGuide', false); }, className: 'grid min-h-[44px] min-w-[44px] place-items-center rounded text-[0.6875rem] ' + (dk ? 'transition-colors text-slate-300 hover:bg-slate-700' : 'transition-colors text-slate-600 hover:bg-slate-100'), 'aria-label': __alloT('stem.beehive.close_field_guide', 'Close field guide') }, '✕')),
+              h('button', { type: 'button', onClick: function() { upd('showGuide', false); }, className: 'grid min-h-[44px] min-w-[44px] place-items-center rounded text-[0.6875rem] ' + (dk ? 'transition-colors motion-reduce:transition-none text-slate-300 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none text-slate-600 hover:bg-slate-100'), 'aria-label': __alloT('stem.beehive.close_field_guide', 'Close field guide') }, '✕')),
             h('div', { className: 'grid gap-1 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center' },
               h('label', { htmlFor: 'beehive-guide-topic-select', className: 'text-[0.6875rem] font-bold ' + (dk ? 'text-slate-200' : 'text-slate-700') }, 'Jump to a topic'),
               h('select', { id: 'beehive-guide-topic-select', value: sec.id, onChange: function(event) { selectGuideSection(event.target.value); }, 'aria-controls': 'beehive-guide-panel', className: 'min-h-[44px] w-full rounded-lg border px-3 py-2 text-sm font-bold ' + (dk ? 'border-slate-600 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') },
@@ -16711,9 +16711,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { 'data-guide-quick-chips': 'true', role: 'group', 'aria-label': __alloT('stem.beehive.aria_suggested_field_guide_searches', 'Suggested field guide searches'), className: 'flex flex-wrap items-center gap-1.5' },
               ['Varroa', 'Waggle', 'Propolis', 'Pollination', 'Winter'].map(function(term) {
                 var chipActive = guideQuery === term.toLowerCase();
-                return h('button', { key: term, type: 'button', 'data-guide-quick-chip': term.toLowerCase(), 'aria-pressed': chipActive ? 'true' : 'false', onClick: function() { upd('guideQuery', chipActive ? '' : term); }, className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors ' + (chipActive ? 'border-amber-800 bg-amber-700 text-white' : (dk ? 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-50')) }, '🔎 ' + term);
+                return h('button', { key: term, type: 'button', 'data-guide-quick-chip': term.toLowerCase(), 'aria-pressed': chipActive ? 'true' : 'false', onClick: function() { upd('guideQuery', chipActive ? '' : term); }, className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (chipActive ? 'border-amber-800 bg-amber-700 text-white' : (dk ? 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-50')) }, '🔎 ' + term);
               }),
-              guideQuery.length > 0 && h('button', { type: 'button', 'data-guide-search-clear': 'true', onClick: function() { upd('guideQuery', ''); }, className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors ' + (dk ? 'border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800' : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200') }, '✕ Clear search')),
+              guideQuery.length > 0 && h('button', { type: 'button', 'data-guide-search-clear': 'true', onClick: function() { upd('guideQuery', ''); }, className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (dk ? 'border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800' : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200') }, '✕ Clear search')),
             h('p', { id: 'beehive-guide-navigation-help', className: 'text-[0.6875rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Choose a topic directly, or use the arrow keys in the scrollable topic tabs below.'),
             h('div', { className: 'flex gap-1.5 overflow-x-auto overscroll-x-contain pb-2', role: 'tablist', 'aria-label': __alloT('stem.beehive.field_guide_topics', 'Field guide topics') },
               visibleSections.map(function(s) {
@@ -16721,7 +16721,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('button', { type: 'button', key: s.id, id: 'beehive-guide-tab-' + s.id, role: 'tab', 'aria-selected': active ? 'true' : 'false', tabIndex: active ? 0 : -1, 'aria-controls': 'beehive-guide-panel', 'data-beehive-guide-tab': s.id,
                   onClick: function() { selectGuideSection(s.id); },
                   onKeyDown: function(event) { handleBeeTabKey(event, visibleSections.map(function(item) { return item.id; }), s.id, 'data-beehive-guide-tab', function(nextId) { selectGuideSection(nextId); }); },
-                  className: 'min-h-[44px] shrink-0 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-all ' +
+                  className: 'min-h-[44px] shrink-0 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                     (active ? (dk ? 'bg-amber-700 text-white' : 'bg-amber-700 text-white') : (dk ? 'bg-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-700' : 'bg-white text-slate-600 hover:text-slate-800 border border-slate-200')),
                   title: s.title + (s.teacher ? ' (teacher resource)' : '') },
                   h('span', { 'aria-hidden': 'true' }, s.icon), ' ', s.title);
@@ -16742,7 +16742,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   type: 'button',
                   'data-guide-open-science-view': linkedBeeView.id,
                   onClick: function() { selectBeeView(linkedBeeView.id, { showGuide: false, viewMode: 'beekeeper' }); },
-                  className: 'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors ' + (dk ? 'border-amber-600 bg-amber-950 text-amber-100 hover:bg-amber-900' : 'border-amber-300 bg-amber-100 text-amber-950 hover:bg-amber-200')
+                  className: 'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none ' + (dk ? 'border-amber-600 bg-amber-950 text-amber-100 hover:bg-amber-900' : 'border-amber-300 bg-amber-100 text-amber-950 hover:bg-amber-200')
                 }, linkedBeeView.icon + ' Open interactive ' + linkedBeeView.label + ' diagram')),
               h('div', { ref: _beeGuideScrollRef, 'data-beehive-guide-entries': sec.id, role: 'region', tabIndex: 0, 'aria-labelledby': 'beehive-guide-section-title', 'aria-describedby': 'beehive-guide-navigation-help', className: 'space-y-2 overflow-y-auto pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500', style: { maxHeight: '520px' } },
                 items.length === 0
@@ -17684,11 +17684,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (nextTab && nextTab.focus) nextTab.focus();
                   },
                   'aria-label': __alloAriaFill(__alloT('stem.beehive.a11y_explore_next_unvisited_layer', 'Explore next unvisited layer: {label}'), { label: nextUnexplored.label }),
-                  className: 'min-h-[44px] rounded-lg border border-amber-300/60 bg-amber-700/80 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300'
+                  className: 'min-h-[44px] rounded-lg border border-amber-300/60 bg-amber-700/80 px-3 py-1.5 text-xs font-bold text-white transition-colors motion-reduce:transition-none hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300'
                 }, 'Next: ' + nextUnexplored.emoji + ' ' + nextUnexplored.label + ' →'),
-                h('button', { type: 'button', onClick: function() { closeAccessibleBeePanel('inspection'); }, 'aria-label': __alloT('stem.beehive.a11y_return_to_colony_view_and_close_hive_inspector', 'Return to Colony View and close Hive Inspector'), className: 'min-h-[44px] rounded-lg bg-amber-800 px-3 py-1.5 text-xs font-bold transition-colors hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300' }, __alloT('stem.beehive.colony_view', '← Colony View')))),
+                h('button', { type: 'button', onClick: function() { closeAccessibleBeePanel('inspection'); }, 'aria-label': __alloT('stem.beehive.a11y_return_to_colony_view_and_close_hive_inspector', 'Return to Colony View and close Hive Inspector'), className: 'min-h-[44px] rounded-lg bg-amber-800 px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300' }, __alloT('stem.beehive.colony_view', '← Colony View')))),
             h('div', { 'data-inspector-progress-bar': 'true', 'aria-hidden': 'true', className: 'h-1.5 w-full overflow-hidden rounded-full bg-amber-950/80' },
-              h('div', { 'data-inspector-progress-fill': String(exploredPct), className: 'h-full rounded-full transition-all ' + (viewedCount >= layers.length ? 'bg-emerald-400' : 'bg-amber-300'), style: { width: exploredPct + '%' } })),
+              h('div', { 'data-inspector-progress-fill': String(exploredPct), className: 'h-full rounded-full transition-all motion-reduce:transition-none ' + (viewedCount >= layers.length ? 'bg-emerald-400' : 'bg-amber-300'), style: { width: exploredPct + '%' } })),
             // Layer tabs — proper ARIA tablist with keyboard navigation
             h('div', { className: 'flex gap-1 flex-wrap', role: 'tablist', 'aria-label': __alloT('stem.beehive.hive_inspection_layers', 'Hive inspection layers') },
               layers.map(function(l, li) {
@@ -17710,7 +17710,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var nextTab = document.getElementById('beehive-inspector-tab-' + nextLayer.id);
                     if (nextTab && nextTab.focus) nextTab.focus();
                   },
-                  className: 'flex min-h-[44px] items-center gap-1 rounded-lg px-2 py-1 text-[0.6875rem] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ' + (active ? 'bg-amber-700 text-white' : 'bg-amber-800/50 text-amber-300 hover:bg-amber-700/50')
+                  className: 'flex min-h-[44px] items-center gap-1 rounded-lg px-2 py-1 text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ' + (active ? 'bg-amber-700 text-white' : 'bg-amber-800/50 text-amber-300 hover:bg-amber-700/50')
                 }, h('span', { 'aria-hidden': 'true' }, l.emoji), l.label, viewedLayers.indexOf(l.id) !== -1 && h('span', { 'aria-hidden': 'true', className: 'ml-0.5 text-[0.625rem] text-emerald-300' }, '✓'));
               })),
             // Keep every tab's aria-controls target present. Inactive panels are
@@ -17772,14 +17772,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         onClick: function () { updI('aiLevel', L.id); },
                         'aria-label': 'Reading level: ' + L.label + (active ? ' (selected)' : ''),
                         'aria-pressed': active,
-                        className: 'px-2 py-1 rounded text-[0.6875rem] font-bold ' + (active ? 'bg-amber-500 text-amber-950' : 'transition-colors bg-amber-950 text-amber-300 border border-amber-500/40 hover:bg-amber-800')
+                        className: 'px-2 py-1 rounded text-[0.6875rem] font-bold ' + (active ? 'bg-amber-500 text-amber-950' : 'transition-colors motion-reduce:transition-none bg-amber-950 text-amber-300 border border-amber-500/40 hover:bg-amber-800')
                       }, L.label);
                     })
                   ),
                   h('button', { type: 'button',
                     onClick: explainI, disabled: aiLoading,
                     'aria-label': __alloFill(__alloT('stem.beehive.a11y_generate_ai_explanation_for', 'Generate AI explanation for {value1}'), { value1: layerLabel }),
-                    className: 'transition-colors px-2.5 py-1 rounded text-[0.6875rem] font-bold bg-amber-500 text-amber-950 hover:bg-amber-400 disabled:opacity-50'
+                    className: 'transition-colors motion-reduce:transition-none px-2.5 py-1 rounded text-[0.6875rem] font-bold bg-amber-500 text-amber-950 hover:bg-amber-400 disabled:opacity-50'
                   }, aiLoading ? '⏳' : (aiText ? '🔄' : '🧠 Explain'))
                 ),
                 aiError && h('p', { className: 'text-[0.6875rem] text-rose-300', role: 'alert' }, aiError),
@@ -39663,7 +39663,7 @@ var i = 0;
                     ? cell.label + ': occupied by ' + (takenLabel || 'a structure')
                     : 'Build ' + sType.label + ' at ' + cell.label,
                   title: taken ? (takenLabel || __alloT('stem.beehive.a11y_occupied', 'Occupied')) : cell.label,
-                  className: 'min-h-[44px] rounded-lg border px-1 py-1 text-[0.625rem] font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 '
+                  className: 'min-h-[44px] rounded-lg border px-1 py-1 text-[0.625rem] font-black transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 '
                     + (taken
                       ? (dk ? 'border-slate-700 bg-slate-900 text-slate-300 opacity-60' : 'border-slate-200 bg-slate-100 text-slate-600 opacity-70')
                       : (dk ? 'border-amber-600 bg-slate-900 text-amber-100 hover:bg-slate-800' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-100'))
@@ -39738,7 +39738,7 @@ var i = 0;
                     'data-dock-pause-toggle': 'true',
                     onClick: toggleQueenPause,
                     'aria-label': (queenPaused ? __alloT('stem.beehive.a11y_resume_colony_network_clock_from_quick_dock', 'Resume Colony Network clock from quick dock') : __alloT('stem.beehive.a11y_pause_colony_network_clock_from_quick_dock', 'Pause Colony Network clock from quick dock')),
-                    className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (queenPaused
+                    className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (queenPaused
                       ? 'border-emerald-600 bg-emerald-700 text-white hover:bg-emerald-800'
                       : (dk ? 'border-purple-600/60 bg-slate-900 text-purple-100 hover:bg-slate-800' : 'border-purple-300 bg-white text-purple-900 hover:bg-purple-100'))
                   }, queenPaused ? '▶ Resume' : '⏸ Pause'),
@@ -39747,7 +39747,7 @@ var i = 0;
                     'data-dock-step-cycle': 'true',
                     onClick: function() { if (!queenResult) advanceQueenDay(); },
                     'aria-label': (queenPaused ? __alloT('stem.beehive.a11y_step_forward_1_colony_network_cycle_while_staying_paused', 'Step forward 1 Colony Network cycle while staying paused') : __alloT('stem.beehive.a11y_step_forward_1_colony_network_cycle', 'Step forward 1 Colony Network cycle')),
-                    className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (dk ? 'border-amber-500/60 bg-amber-950/50 text-amber-100 hover:bg-amber-900/60' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100')
+                    className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (dk ? 'border-amber-500/60 bg-amber-950/50 text-amber-100 hover:bg-amber-900/60' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100')
                   }, '⏭ +1 Cycle'))),
               h('div', { className: 'grid grid-cols-3 gap-1.5 sm:min-w-[360px]', role: 'group', 'aria-label': __alloT('stem.beehive.a11y_essential_colony_network_responses', 'Essential Colony Network responses') },
                 shortcuts.map(function(action) {
@@ -39757,7 +39757,7 @@ var i = 0;
                   var preview = queenActionPreview(action);
                   var unavailableReason = readiness.reason;
                   var isRecommended = suggestedActionId === action.id;
-                  return h('button', { key: action.id, type: 'button', onClick: function() { if (!ready) { explainBeeUnavailable(action.label, unavailableReason); return; } queenAction(action.id); }, 'aria-disabled': ready ? undefined : 'true', 'data-unavailable-reason': ready ? undefined : unavailableReason, 'data-quick-command': action.id, 'data-command-ready': ready ? 'true' : 'false', 'data-rts-recommended': isRecommended ? 'true' : undefined, 'aria-label': action.label + '. ' + action.desc + '. Effect: ' + preview + '. Cost: ' + cost + '. ' + (ready ? 'Ready' : 'Unavailable. ' + unavailableReason), className: 'min-h-[64px] rounded-lg border px-2 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (ready ? (isRecommended ? (dk ? 'border-amber-400 bg-purple-950/70 text-purple-100 ring-1 ring-amber-400/70 hover:bg-purple-900/70' : 'border-purple-600 bg-purple-50 text-purple-950 ring-1 ring-purple-500/40 hover:bg-purple-100') : (dk ? 'border-purple-700 bg-slate-900 text-purple-100 hover:bg-slate-800' : 'border-purple-200 bg-white text-purple-900 hover:bg-purple-100')) : (dk ? 'border-slate-700 bg-slate-900/50 text-slate-500 opacity-60' : 'border-slate-200 bg-slate-50 text-slate-600 opacity-70')) },
+                  return h('button', { key: action.id, type: 'button', onClick: function() { if (!ready) { explainBeeUnavailable(action.label, unavailableReason); return; } queenAction(action.id); }, 'aria-disabled': ready ? undefined : 'true', 'data-unavailable-reason': ready ? undefined : unavailableReason, 'data-quick-command': action.id, 'data-command-ready': ready ? 'true' : 'false', 'data-rts-recommended': isRecommended ? 'true' : undefined, 'aria-label': action.label + '. ' + action.desc + '. Effect: ' + preview + '. Cost: ' + cost + '. ' + (ready ? 'Ready' : 'Unavailable. ' + unavailableReason), className: 'min-h-[64px] rounded-lg border px-2 py-2 text-center transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (ready ? (isRecommended ? (dk ? 'border-amber-400 bg-purple-950/70 text-purple-100 ring-1 ring-amber-400/70 hover:bg-purple-900/70' : 'border-purple-600 bg-purple-50 text-purple-950 ring-1 ring-purple-500/40 hover:bg-purple-100') : (dk ? 'border-purple-700 bg-slate-900 text-purple-100 hover:bg-slate-800' : 'border-purple-200 bg-white text-purple-900 hover:bg-purple-100')) : (dk ? 'border-slate-700 bg-slate-900/50 text-slate-500 opacity-60' : 'border-slate-200 bg-slate-50 text-slate-600 opacity-70')) },
                     h('span', { className: 'inline-flex items-center justify-center gap-1 text-base leading-none', 'aria-hidden': 'true' },
                       (function() {
                         var gKind = dockVis.glyphByCommand[action.id] || 'radar';
@@ -39791,7 +39791,7 @@ var i = 0;
                     'aria-label': action.label + '. ' + action.desc + '. Effect: ' + preview + '. Cost: ' + cost + '. ' + (isRecommended ? 'Suggested now. ' : '') + (ready ? 'Ready' : 'Unavailable. ' + unavailableReason),
                     title: action.label + ' — ' + preview + ' (' + (ready ? cost : unavailableReason) + ')',
                     onClick: function() { if (!ready) { explainBeeUnavailable(action.label, unavailableReason); return; } queenAction(action.id); },
-                    className: 'min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (ready ? (isRecommended ? (dk ? 'border-amber-400 bg-purple-950/70 text-amber-100 hover:bg-purple-900/70' : 'border-purple-600 bg-purple-100 text-purple-950 hover:bg-purple-200') : (dk ? 'border-purple-700/70 bg-slate-900 text-purple-100 hover:bg-slate-800' : 'border-purple-200 bg-white text-purple-900 hover:bg-purple-50')) : (dk ? 'border-slate-700 bg-slate-900/50 text-slate-400 opacity-65' : 'border-slate-200 bg-slate-100 text-slate-600 opacity-75'))
+                    className: 'min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (ready ? (isRecommended ? (dk ? 'border-amber-400 bg-purple-950/70 text-amber-100 hover:bg-purple-900/70' : 'border-purple-600 bg-purple-100 text-purple-950 hover:bg-purple-200') : (dk ? 'border-purple-700/70 bg-slate-900 text-purple-100 hover:bg-slate-800' : 'border-purple-200 bg-white text-purple-900 hover:bg-purple-50')) : (dk ? 'border-slate-700 bg-slate-900/50 text-slate-400 opacity-65' : 'border-slate-200 bg-slate-100 text-slate-600 opacity-75'))
                   },
                     h('span', { 'aria-hidden': 'true' }, action.icon),
                     h('span', null, action.label),
@@ -39824,7 +39824,7 @@ var i = 0;
                       if (!canBuild) { explainBeeUnavailable(st.label, gap); return; }
                       selectQueenBuild(stId);
                     },
-                    className: 'min-h-[44px] inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' +
+                    className: 'min-h-[44px] inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' +
                       (isSelected
                         ? 'border-amber-500 bg-amber-400 text-slate-950 shadow-sm'
                         : canBuild
@@ -39916,7 +39916,7 @@ var i = 0;
                   h('div', { className: 'flex items-center justify-between gap-2 text-[0.625rem] font-black uppercase tracking-wide ' + (dk ? 'text-slate-200' : 'text-slate-700') },
                     h('span', null, 'Raid pressure'), h('span', { 'data-rts-decision-pressure-value': 'true', className: 'tabular-nums' }, Math.round(Number(queenRival.pressure) || 0) + '% / 60 threshold')),
                   h('div', { 'data-rts-decision-pressure-track': 'true', className: 'mt-1.5 h-2.5 overflow-hidden rounded-full ' + (dk ? 'bg-slate-800' : 'bg-slate-200'), role: 'progressbar', 'aria-label': __alloT('stem.beehive.a11y_raid_pressure_toward_the_60_percent_threshold', 'Raid pressure toward the 60 percent threshold'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': decisionPressure, 'aria-valuetext': __alloAriaFill(__alloT('stem.beehive.a11y_percent_raid_pressure_60_percent_triggers_the_rival_raid', '{value} percent raid pressure; 60 percent triggers the rival raid window'), { value: Math.round(Number(queenRival.pressure) || 0) }) },
-                    h('span', { 'data-rts-decision-pressure-fill': 'true', className: 'block h-full rounded-full transition-all ' + (decision.tone === 'danger' ? 'bg-rose-500' : decision.tone === 'warning' ? 'bg-amber-400' : 'bg-cyan-500'), style: { width: decisionPressure + '%' } })),
+                    h('span', { 'data-rts-decision-pressure-fill': 'true', className: 'block h-full rounded-full transition-all motion-reduce:transition-none ' + (decision.tone === 'danger' ? 'bg-rose-500' : decision.tone === 'warning' ? 'bg-amber-400' : 'bg-cyan-500'), style: { width: decisionPressure + '%' } })),
                   h('p', { className: 'mt-1 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, decisionPressure >= 100 ? 'Threshold reached: protect the entrance before investing elsewhere.' : Math.max(0, 60 - Math.round(Number(queenRival.pressure) || 0)) + ' pressure points remain before the automatic raid threshold.')),
                 h('div', { 'data-rts-decision-timing': 'true', className: 'rounded-lg border p-2 ' + (dk ? 'border-white/10 bg-slate-950/35' : 'border-white/80 bg-white/70') },
                   h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wide ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Timing'),
@@ -39924,7 +39924,7 @@ var i = 0;
                   h('p', { className: 'mt-1 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Pause keeps this window open while you place a structure or review the strategy dock.'))),
               h('div', { 'data-rts-decision-response': 'true', className: 'mt-3 flex flex-col gap-2 rounded-lg border border-dashed p-2 sm:flex-row sm:items-center sm:justify-between ' + (dk ? 'border-white/20 bg-slate-950/25' : 'border-slate-300 bg-white/55') },
                 h('div', { className: 'min-w-0' }, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wide ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Recommended response'), h('div', { className: 'mt-0.5 text-[0.625rem] font-bold ' + (dk ? 'text-white' : 'text-slate-900') }, decision.action ? decision.action.label + ' · ' + decision.action.desc : decision.gap || 'Choose the response that best tests this forecast.'), decision.action && !decision.ready && h('p', { 'data-rts-recommended-unavailable': 'true', className: 'mt-1 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, decision.gap)),
-                decision.actionId && decision.ready && h('button', { type: 'button', 'data-rts-recommended-command': 'true', 'data-recommended-action': decision.actionId, onClick: function() { queenAction(decision.actionId); }, 'aria-label': __alloFill(__alloT('stem.beehive.a11y_use_recommended_response', 'Use recommended response: {value1}. {value2}'), { value1: decision.action.label, value2: decision.action.desc }), className: 'min-h-[44px] shrink-0 rounded-lg bg-purple-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors hover:bg-purple-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500' }, 'Use ' + decision.action.label))),
+                decision.actionId && decision.ready && h('button', { type: 'button', 'data-rts-recommended-command': 'true', 'data-recommended-action': decision.actionId, onClick: function() { queenAction(decision.actionId); }, 'aria-label': __alloFill(__alloT('stem.beehive.a11y_use_recommended_response', 'Use recommended response: {value1}. {value2}'), { value1: decision.action.label, value2: decision.action.desc }), className: 'min-h-[44px] shrink-0 rounded-lg bg-purple-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-purple-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500' }, 'Use ' + decision.action.label))),
             h('article', { 'data-rts-impact-kind': queenImpact ? queenImpact.kind : 'awaiting', className: 'mt-3 rounded-xl border p-3 ' + (dk ? 'border-white/10 bg-slate-950/35' : 'border-slate-200 bg-white') },
               h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
                 h('div', null,
@@ -39978,7 +39978,7 @@ var i = 0;
                       if (!orderReadiness.ready) { explainBeeUnavailable(orderAction.label, orderReadiness.reason); return; }
                       queenAction(orderId);
                     },
-                    className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ' + (orderReadiness.ready ? 'border-cyan-800 bg-cyan-800 text-white hover:bg-cyan-700' : (dk ? 'border-slate-700 bg-slate-900/70 text-slate-200' : 'border-slate-300 bg-white text-slate-700'))
+                    className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ' + (orderReadiness.ready ? 'border-cyan-800 bg-cyan-800 text-white hover:bg-cyan-700' : (dk ? 'border-slate-700 bg-slate-900/70 text-slate-200' : 'border-slate-300 bg-white text-slate-700'))
                   }, shortLabel);
                 }))),
             h('div', { 'data-rts-rival-intent': 'true', role: 'note', className: 'mt-3 flex flex-col gap-1 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between ' + (rivalIntent.tone === 'danger' ? (dk ? 'border-rose-700/50 bg-rose-950/30' : 'border-rose-200 bg-rose-50') : rivalIntent.tone === 'warning' ? (dk ? 'border-amber-700/50 bg-amber-950/30' : 'border-amber-200 bg-amber-50') : (dk ? 'border-slate-700 bg-slate-950/35' : 'border-slate-200 bg-white')) }, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.14em] ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Rival intent'), h('div', { className: 'text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, rivalIntent.label), h('p', { className: 'text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, rivalIntent.detail)),
@@ -39996,7 +39996,7 @@ var i = 0;
                       if (!doctrineScoutReadiness.ready) { explainBeeUnavailable(doctrineScoutAction.label, doctrineScoutReadiness.reason); return; }
                       queenAction('scout_rival');
                     },
-                    className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ' + (doctrineScoutReadiness.ready ? 'border-rose-700 bg-rose-700 text-white hover:bg-rose-600' : (dk ? 'border-slate-700 bg-slate-900/60 text-slate-300 opacity-75' : 'border-slate-300 bg-white text-slate-700 opacity-80'))
+                    className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ' + (doctrineScoutReadiness.ready ? 'border-rose-700 bg-rose-700 text-white hover:bg-rose-600' : (dk ? 'border-slate-700 bg-slate-900/60 text-slate-300 opacity-75' : 'border-slate-300 bg-white text-slate-700 opacity-80'))
                   }, rivalIntelKnown ? '↻ Refresh Intel' : '🔍 Scout Rival'),
                   h('span', { className: 'rounded-full px-2 py-1 text-[0.625rem] font-black uppercase tracking-wide ' + (rivalIntelKnown ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-white') }, rivalIntelKnown ? Math.round(queenRival.intel || 0) + '% intel' : 'Unscouted'))),
               h('p', { className: 'mt-1 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-700') }, rivalIntelKnown ? rivalDoctrineProfile.signature : 'Every rival plays one of three styles. Scout to find out which, before you commit guards or raids.'),
@@ -42363,7 +42363,7 @@ var i = 0;
                     h('p', { className: 'mt-0.5 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Use the checklist after writing. It supports self-review; it does not grade your ideas.')),
                   h('span', { className: 'self-start rounded-full px-2.5 py-1 text-[0.625rem] font-black ' + (reviewCompleted === 3 ? 'bg-emerald-700 text-white' : (dk ? 'bg-slate-800 text-slate-200' : 'bg-white text-slate-700')) }, reviewCompleted + ' / 3 ready')),
                 h('div', { className: 'mt-3 h-2 overflow-hidden rounded-full ' + (dk ? 'bg-slate-800' : 'bg-white'), role: 'progressbar', 'aria-label': __alloAriaFill(__alloT('stem.beehive.a11y_of_3_cer_self_review_checks_ready', '{reviewCompleted} of 3 CER self-review checks ready'), { reviewCompleted: reviewCompleted }), 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': reviewCompleted },
-                  h('span', { className: 'block h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all', style: { width: (reviewCompleted / 3 * 100) + '%' } })),
+                  h('span', { className: 'block h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all motion-reduce:transition-none', style: { width: (reviewCompleted / 3 * 100) + '%' } })),
                 h('div', { 'data-notebook-review-grid': 'true', className: 'mt-3 grid grid-cols-1 gap-2 lg:grid-cols-3', role: 'group', 'aria-label': __alloAriaFill(__alloT('stem.beehive.a11y_claim_evidence_reasoning_self_review', '{roleName} claim evidence reasoning self-review'), { roleName: roleName }) }, reviewItems.map(function(item) {
                   var checkId = 'beehive-review-' + viewMode + '-' + item.id;
                   var cueId = checkId + '-cue';
@@ -42378,7 +42378,7 @@ var i = 0;
                     h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.14em] ' + (reviewCompleted === 3 ? (dk ? 'text-emerald-300' : 'text-emerald-700') : (dk ? 'text-indigo-300' : 'text-indigo-600')) }, reviewCompleted === 3 ? 'Role reflection ready' : 'Next revision'),
                     h('div', { className: 'mt-0.5 text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, nextReviewItem ? (nextReviewItem.available ? 'Review your ' + nextReviewItem.id + ' against the cue.' : 'Write your ' + nextReviewItem.id + ' first.') : 'All three CER checks are ready.'),
                     h('p', { className: 'mt-0.5 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, nextReviewItem ? nextReviewItem.cue : 'Use the synthesis to connect this role with the other two perspectives.')),
-                  h('button', { type: 'button', 'data-beehive-review-next': nextReviewItem ? nextReviewItem.id : 'synthesis', onClick: function() { focusBeeNotebookWriting(nextReviewItem ? nextReviewItem.id : 'synthesis'); }, className: 'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-indigo-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400', 'aria-label': nextReviewItem ? 'Focus ' + nextReviewItem.id + ' writing area' : 'Focus cross-perspective synthesis writing area' }, nextReviewItem ? (nextReviewItem.available ? 'Review ' + nextReviewItem.id : 'Write ' + nextReviewItem.id) : 'Focus synthesis'))),
+                  h('button', { type: 'button', 'data-beehive-review-next': nextReviewItem ? nextReviewItem.id : 'synthesis', onClick: function() { focusBeeNotebookWriting(nextReviewItem ? nextReviewItem.id : 'synthesis'); }, className: 'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-indigo-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400', 'aria-label': nextReviewItem ? 'Focus ' + nextReviewItem.id + ' writing area' : 'Focus cross-perspective synthesis writing area' }, nextReviewItem ? (nextReviewItem.available ? 'Review ' + nextReviewItem.id : 'Write ' + nextReviewItem.id) : 'Focus synthesis'))),
               h('section', { 'data-beehive-notebook-portfolio': 'true', 'data-notebook-portfolio-complete': portfolioCompleted === 10 ? 'true' : 'false', className: 'bee-portfolio', 'aria-labelledby': 'beehive-notebook-portfolio-title' },
                 h('header', { className: 'bee-portfolio-heading' },
                   h('h3', { id: 'beehive-notebook-portfolio-title' }, 'Connect the three perspectives'),
@@ -43767,7 +43767,7 @@ var i = 0;
                 h('fieldset', { 'data-experiment-notebook-phase': 'analyze', className: 'mt-4' },
                   h('legend', { className: 'text-xs font-black ' + (dk ? 'text-indigo-200' : 'text-indigo-900') }, '2. Observe and explain'),
                   experimentComparison && h('div', { className: 'mt-2 flex justify-end' },
-                    h('button', { type: 'button', 'data-experiment-notebook-capture': 'true', onClick: captureExperimentComparisonEvidence, className: 'min-h-[44px] rounded-lg bg-indigo-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400', 'aria-label': __alloT('stem.beehive.a11y_insert_current_run_a_and_run_b_metrics_into_obs', 'Insert current Run A and Run B metrics into observations') }, 'Insert metric snapshot')),
+                    h('button', { type: 'button', 'data-experiment-notebook-capture': 'true', onClick: captureExperimentComparisonEvidence, className: 'min-h-[44px] rounded-lg bg-indigo-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400', 'aria-label': __alloT('stem.beehive.a11y_insert_current_run_a_and_run_b_metrics_into_obs', 'Insert current Run A and Run B metrics into observations') }, 'Insert metric snapshot')),
                   !experimentComparison && h('p', { className: 'mt-2 rounded-lg border p-2 text-[0.625rem] font-bold ' + (dk ? 'border-amber-700/35 text-amber-200' : 'border-amber-200 text-amber-800') }, 'Save Run A to unlock one-click comparison evidence.'),
                   h('div', { className: 'mt-2 grid gap-2' }, BEEHIVE_EXPERIMENT_NOTEBOOK_FIELDS.slice(4).map(renderField))),
                 h('fieldset', { 'data-experiment-notebook-review': 'true', 'data-review-complete': reviewCompleted === reviewItems.length ? 'true' : 'false', className: 'mt-4 rounded-xl border p-3 ' + cardTone },
@@ -43782,7 +43782,7 @@ var i = 0;
                   }))),
                 h('div', { className: 'mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between' },
                   h('p', { className: 'text-[0.625rem] font-semibold ' + bodyTone }, completed === notebookItemTotal ? 'All planning and writing items are filled. Revisit the self-review before sharing.' : 'You can return at any time; unfinished items stay saved.'),
-                  h('button', { type: 'button', 'data-beehive-copy-experiment': 'true', onClick: copyExperimentEvidenceRecord, className: 'inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400', 'aria-label': __alloT('stem.beehive.a11y_copy_guided_experiment_evidence_record', 'Copy guided experiment evidence record') }, 'Copy experiment record'))));
+                  h('button', { type: 'button', 'data-beehive-copy-experiment': 'true', onClick: copyExperimentEvidenceRecord, className: 'inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400', 'aria-label': __alloT('stem.beehive.a11y_copy_guided_experiment_evidence_record', 'Copy guided experiment evidence record') }, 'Copy experiment record'))));
           }
 
           function focusExperimentGuideTarget(selector, event) {
@@ -44281,7 +44281,7 @@ var i = 0;
                   h('div', null,
                     h('h4', { id: 'beehive-experiment-compare-title', className: 'text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, 'Experiment compare'),
                     h('p', { id: 'beehive-experiment-compare-description', className: 'mt-1 text-[0.625rem] leading-relaxed ' + bodyTone }, 'Save this colony as Run A, start a second colony as Run B, change one thing, and compare both on the same day. It is evidence for your reasoning, not an undo button.')),
-                  day > 0 && h('button', { type: 'button', 'data-experiment-baseline-save': 'save', onClick: saveExperimentBaseline, className: 'min-h-[44px] rounded-lg bg-sky-700 px-3 py-2 text-xs font-black text-white transition-colors hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500' }, 'Save current as Run A')),
+                  day > 0 && h('button', { type: 'button', 'data-experiment-baseline-save': 'save', onClick: saveExperimentBaseline, className: 'min-h-[44px] rounded-lg bg-sky-700 px-3 py-2 text-xs font-black text-white transition-colors motion-reduce:transition-none hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500' }, 'Save current as Run A')),
                 day === 0 && h('p', { className: 'mt-2 rounded-lg border p-2 text-[0.625rem] font-bold ' + (dk ? 'border-sky-700/40 bg-sky-950/25 text-sky-200' : 'border-sky-200 bg-sky-50 text-sky-800') }, 'Advance at least one day before saving Run A so there is an outcome to compare.'),
                 renderExperimentProtocol(),
                 renderExperimentNotebook(),
@@ -44411,10 +44411,10 @@ var i = 0;
                 renderExperimentActions(experimentComparison.current, 'Run B recent choices', 'current')),
               h('p', { id: 'beehive-experiment-evidence-prompt', 'data-experiment-evidence-prompt': 'true', className: 'mt-3 rounded-lg border p-2 text-[0.625rem] font-bold leading-relaxed ' + (dk ? 'border-sky-700/35 bg-sky-950/25 text-sky-200' : 'border-sky-200 bg-sky-50 text-sky-800') }, evidencePrompt),
               h('div', { className: 'mt-3 flex flex-wrap gap-2' },
-                experimentComparison.status === 'same-run' && h('button', { type: 'button', 'data-experiment-start-run-b': 'true', onClick: startExperimentRunB, className: 'min-h-[44px] rounded-lg bg-violet-700 px-3 py-2 text-xs font-black text-white transition-colors hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400', 'aria-label': __alloT('stem.beehive.a11y_reset_the_colony_and_start_a_separate_run_b_wit', 'Reset the colony and start a separate Run B with the same seed') }, 'Start separate Run B'),
-                experimentComparison.distinctRuns && (experimentComparison.planRegistration.status !== 'matched' || experimentComparison.current.capturedDay > experimentComparison.baseline.capturedDay) && bhExperimentPlanMissing(experimentNotebook).length === 0 && h('button', { type: 'button', 'data-experiment-restart-run-b': 'true', 'data-experiment-restart-run-b-plan': 'true', onClick: startExperimentRunB, className: 'min-h-[44px] rounded-lg bg-indigo-700 px-3 py-2 text-xs font-black text-white transition-colors hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400', 'aria-label': __alloT('stem.beehive.a11y_restart_run_b_and_record_the_complete_current_p', 'Restart Run B and record the complete current plan before the new run begins') }, 'Restart Run B with current plan'),
-                day > 0 && h('button', { type: 'button', 'data-experiment-baseline-save': 'replace', onClick: saveExperimentBaseline, className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-sky-700 text-sky-200 hover:bg-sky-950/40' : 'border-sky-300 text-sky-800 hover:bg-sky-50') }, 'Replace Run A with current'),
-                h('button', { type: 'button', 'data-experiment-baseline-clear': 'true', onClick: clearExperimentBaseline, className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100') }, 'Clear Run A')),
+                experimentComparison.status === 'same-run' && h('button', { type: 'button', 'data-experiment-start-run-b': 'true', onClick: startExperimentRunB, className: 'min-h-[44px] rounded-lg bg-violet-700 px-3 py-2 text-xs font-black text-white transition-colors motion-reduce:transition-none hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400', 'aria-label': __alloT('stem.beehive.a11y_reset_the_colony_and_start_a_separate_run_b_wit', 'Reset the colony and start a separate Run B with the same seed') }, 'Start separate Run B'),
+                experimentComparison.distinctRuns && (experimentComparison.planRegistration.status !== 'matched' || experimentComparison.current.capturedDay > experimentComparison.baseline.capturedDay) && bhExperimentPlanMissing(experimentNotebook).length === 0 && h('button', { type: 'button', 'data-experiment-restart-run-b': 'true', 'data-experiment-restart-run-b-plan': 'true', onClick: startExperimentRunB, className: 'min-h-[44px] rounded-lg bg-indigo-700 px-3 py-2 text-xs font-black text-white transition-colors motion-reduce:transition-none hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400', 'aria-label': __alloT('stem.beehive.a11y_restart_run_b_and_record_the_complete_current_p', 'Restart Run B and record the complete current plan before the new run begins') }, 'Restart Run B with current plan'),
+                day > 0 && h('button', { type: 'button', 'data-experiment-baseline-save': 'replace', onClick: saveExperimentBaseline, className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-sky-700 text-sky-200 hover:bg-sky-950/40' : 'border-sky-300 text-sky-800 hover:bg-sky-50') }, 'Replace Run A with current'),
+                h('button', { type: 'button', 'data-experiment-baseline-clear': 'true', onClick: clearExperimentBaseline, className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100') }, 'Clear Run A')),
               renderExperimentNotebook(),
               renderExperimentArchive());
           }
@@ -44578,7 +44578,7 @@ var i = 0;
                     announceBee('A new event recipe is ready: seed ' + nextSeed + '.', false);
                     if (addToast) addToast('New event recipe ready: seed ' + nextSeed + '.', 'success');
                   },
-                  className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-sky-700 bg-sky-950/35 text-sky-200 hover:bg-sky-900/45' : 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100'),
+                  className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-sky-700 bg-sky-950/35 text-sky-200 hover:bg-sky-900/45' : 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100'),
                   'aria-label': __alloT('stem.beehive.a11y_create_a_different_event_recipe_seed', 'Create a different event recipe seed') }, 'Use a different seed')),
               h('p', { id: 'beehive-seed-help', className: 'mt-2 text-[0.625rem] leading-relaxed ' + bodyTone },
                 day === 0
@@ -44852,7 +44852,7 @@ var i = 0;
               h('button', {
                 type: 'button',
                 onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
-                className: 'grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-xl border transition-colors ' + (dk ? 'border-slate-700 hover:bg-slate-700' : 'border-slate-200 hover:bg-slate-100'),
+                className: 'grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-xl border transition-colors motion-reduce:transition-none ' + (dk ? 'border-slate-700 hover:bg-slate-700' : 'border-slate-200 hover:bg-slate-100'),
                 style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined,
                 'aria-label': __alloT('stem.beehive.back', 'Back')
               }, ArrowLeft ? h(ArrowLeft, { size: 18, className: dk ? 'text-slate-200' : 'text-slate-600' }) : '\u2190'),
@@ -45094,7 +45094,7 @@ var i = 0;
                 return h('button', { key: hotspot.label, type: 'button', onClick: hotspot.action,
                   'aria-label': hotspot.label + ' \u2014 ' + hotspot.hint,
                   title: hotspot.label + ' \u2014 ' + hotspot.hint,
-                  className: 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/20 bg-slate-950/78 text-base text-white shadow-lg backdrop-blur-md transition-colors hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400' },
+                  className: 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/20 bg-slate-950/78 text-base text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400' },
                   h('span', { 'aria-hidden': 'true' }, hotspot.icon),
                   h('span', { className: 'sr-only' }, hotspot.label));
               })),
@@ -45105,7 +45105,7 @@ var i = 0;
                 'aria-keyshortcuts': 'P',
                 'aria-label': beekeeperMotionPaused ? __alloT('stem.beehive.a11y_resume_beekeeper_canvas_animation', 'Resume Beekeeper canvas animation') : __alloT('stem.beehive.a11y_pause_beekeeper_canvas_animation', 'Pause Beekeeper canvas animation'),
                 title: beekeeperMotionPaused ? __alloT('stem.beehive.a11y_resume_animation_p', 'Resume animation (P)') : __alloT('stem.beehive.a11y_pause_animation_p', 'Pause animation (P)'),
-                className: 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg border px-3 text-sm font-black text-white shadow-lg backdrop-blur-md transition-all ' + (beekeeperMotionPaused ? 'border-emerald-400/50 bg-emerald-700/92 hover:bg-emerald-800' : 'border-amber-400/45 bg-slate-950/78 hover:bg-slate-900')
+                className: 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg border px-3 text-sm font-black text-white shadow-lg backdrop-blur-md transition-all motion-reduce:transition-none ' + (beekeeperMotionPaused ? 'border-emerald-400/50 bg-emerald-700/92 hover:bg-emerald-800' : 'border-amber-400/45 bg-slate-950/78 hover:bg-slate-900')
               }, h('span', { 'aria-hidden': 'true' }, beekeeperMotionPaused ? '\u25B6' : '\u23F8'), h('span', { className: 'hidden sm:inline' }, beekeeperMotionPaused ? 'Resume motion' : 'Pause motion')),
               h('button', { type: 'button',
                 onClick: function() {
@@ -45122,7 +45122,7 @@ var i = 0;
                 },
                 'aria-label': __alloT('stem.beehive.toggle_fullscreen_canvas', 'Toggle fullscreen canvas'),
                 title: __alloT('stem.beehive.toggle_fullscreen', 'Toggle fullscreen'),
-                className: 'grid min-h-[44px] min-w-[44px] place-items-center rounded-lg border border-amber-400/45 bg-slate-950/78 text-xs font-bold text-amber-100 shadow-lg backdrop-blur-md transition-all hover:bg-slate-900',
+                className: 'grid min-h-[44px] min-w-[44px] place-items-center rounded-lg border border-amber-400/45 bg-slate-950/78 text-xs font-bold text-amber-100 shadow-lg backdrop-blur-md transition-all motion-reduce:transition-none hover:bg-slate-900',
                 style: { fontSize: '16px', lineHeight: 1, cursor: 'pointer' }
               }, '\u26F6')),
             // The interactive action dock above exposes every scene hotspot to pointer, keyboard, and touch users.
@@ -45293,7 +45293,7 @@ var i = 0;
               h('div', { className: 'mt-3 grid grid-cols-3 gap-2 select-none', style: { touchAction: 'none' } },
                 [{ key: 'ArrowLeft', label: 'Turn left', effect: 'Yaw left', icon: '←', keycap: 'A / ←' }, { key: ' ', label: 'Climb', effect: 'Gain altitude', icon: '↑', keycap: 'SPACE' }, { key: 'ArrowRight', label: 'Turn right', effect: 'Yaw right', icon: '→', keycap: 'D / →' }, { key: 'ArrowDown', label: 'Brake', effect: 'Reduce speed', icon: '▼', keycap: 'S / ↓' }, { key: 'ArrowUp', label: 'Thrust', effect: 'Gain speed', icon: '▲', keycap: 'W / ↑' }, { key: 'Shift', label: 'Descend', effect: 'Lose altitude', icon: '↓', keycap: 'SHIFT' }].map(function(control) {
                   function release() { setDroneControl(control.key, false); }
-                  return h('button', { key: control.label, type: 'button', disabled: dronePaused, 'data-flight-control': control.key === ' ' ? 'Space' : control.key, 'data-control-active': 'false', 'aria-label': control.label + ': ' + control.effect + '. Key: ' + control.keycap, onPointerDown: function(e) { e.preventDefault(); if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); setDroneControl(control.key, true); }, onPointerUp: release, onPointerCancel: release, onLostPointerCapture: release, onPointerLeave: release, onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { if (e.key === ' ') e.preventDefault(); setDroneControl(control.key, true); } }, onKeyUp: function(e) { if (e.key === 'Enter' || e.key === ' ') release(); }, onBlur: release, className: 'min-h-[58px] rounded-xl border px-2 py-2 text-[0.6875rem] font-black shadow-sm transition-all active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' + (dk ? 'border-indigo-700 bg-slate-900 text-indigo-200 hover:bg-slate-800' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-100') }, h('span', { className: 'block text-base leading-none', 'aria-hidden': 'true' }, control.icon), h('span', { className: 'mt-1 block' }, control.label), h('span', { className: 'mt-0.5 block text-[0.625rem] font-semibold opacity-70' }, control.effect), h('span', { className: 'mt-1 inline-flex rounded bg-slate-950/10 px-1.5 py-0.5 text-[0.625rem] font-black tracking-wide opacity-70' }, control.keycap));
+                  return h('button', { key: control.label, type: 'button', disabled: dronePaused, 'data-flight-control': control.key === ' ' ? 'Space' : control.key, 'data-control-active': 'false', 'aria-label': control.label + ': ' + control.effect + '. Key: ' + control.keycap, onPointerDown: function(e) { e.preventDefault(); if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); setDroneControl(control.key, true); }, onPointerUp: release, onPointerCancel: release, onLostPointerCapture: release, onPointerLeave: release, onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { if (e.key === ' ') e.preventDefault(); setDroneControl(control.key, true); } }, onKeyUp: function(e) { if (e.key === 'Enter' || e.key === ' ') release(); }, onBlur: release, className: 'min-h-[58px] rounded-xl border px-2 py-2 text-[0.6875rem] font-black shadow-sm transition-all motion-reduce:transition-none active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' + (dk ? 'border-indigo-700 bg-slate-900 text-indigo-200 hover:bg-slate-800' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-100') }, h('span', { className: 'block text-base leading-none', 'aria-hidden': 'true' }, control.icon), h('span', { className: 'mt-1 block' }, control.label), h('span', { className: 'mt-0.5 block text-[0.625rem] font-semibold opacity-70' }, control.effect), h('span', { className: 'mt-1 inline-flex rounded bg-slate-950/10 px-1.5 py-0.5 text-[0.625rem] font-black tracking-wide opacity-70' }, control.keycap));
                  })),
                renderDroneLiftReadout(),
                renderDroneMotionReadout(),
@@ -45366,7 +45366,7 @@ var i = 0;
                         'data-flight-spatial-camera-toggle': 'true',
                         onClick: toggleDroneCamera,
                         'aria-label': (instrumentSpatial.camera === 'chase' ? __alloT('stem.beehive.a11y_switch_3d_camera_to_cockpit_view', 'Switch 3D camera to cockpit view') : __alloT('stem.beehive.a11y_switch_3d_camera_to_chase_view', 'Switch 3D camera to chase view')),
-                        className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-sky-600 bg-sky-950/60 text-sky-100 hover:bg-sky-900/70' : 'border-sky-300 bg-white text-sky-900 hover:bg-sky-100')
+                        className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-sky-600 bg-sky-950/60 text-sky-100 hover:bg-sky-900/70' : 'border-sky-300 bg-white text-sky-900 hover:bg-sky-100')
                       }, instrumentSpatial.camera === 'chase' ? '\uD83C\uDFA5 Cockpit view' : '\uD83C\uDFA5 Chase view'))),
                   h('div', { 'data-beehive-flight-spatial-maneuver-card': 'true', role: 'note', 'aria-label': __alloT('stem.beehive.a11y_recommended_flight_correction', 'Recommended flight correction'), className: 'mt-3 rounded-lg border p-2.5 ' + (instrumentSpatial.state === 'danger' ? (dk ? 'border-rose-700/50 bg-rose-950/25' : 'border-rose-200 bg-rose-50') : instrumentSpatial.state === 'warning' ? (dk ? 'border-amber-700/50 bg-amber-950/25' : 'border-amber-200 bg-amber-50') : (dk ? 'border-sky-700/35 bg-sky-950/25' : 'border-sky-100 bg-white/80')) },
                     h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.14em] ' + (dk ? 'text-sky-300' : 'text-sky-800') }, 'Recommended correction'),
@@ -45491,7 +45491,7 @@ var i = 0;
                       h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider ' + (dk ? 'text-purple-300' : 'text-purple-700') }, 'Ready to play'),
                       h('div', { className: 'mt-0.5 text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, QUEEN_SCENARIOS[queenScenario].label + ' · ' + queenDifficultyCfg.label + ' vs ' + queenDifficultyCfg.rivalName + ' · ' + queenOpeningCfg.label)),
                     h('button', { type: 'button', onClick: startQueenGame, 'data-beehive-start-strategy': 'true',
-                      className: 'min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-white text-sm shadow-lg transition-all hover:scale-105 shrink-0 ' + (dk ? 'bg-gradient-to-r from-purple-600 to-amber-600 hover:from-purple-500 hover:to-amber-500' : 'bg-gradient-to-r from-purple-500 to-amber-500 hover:from-purple-600 hover:to-amber-600'),
+                      className: 'min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-white text-sm shadow-lg transition-all motion-reduce:transition-none hover:scale-105 shrink-0 ' + (dk ? 'bg-gradient-to-r from-purple-600 to-amber-600 hover:from-purple-500 hover:to-amber-500' : 'bg-gradient-to-r from-purple-500 to-amber-500 hover:from-purple-600 hover:to-amber-600'),
                       style: { boxShadow: '0 4px 16px rgba(147,51,234,0.4)' }
                     }, __alloT('stem.beehive.begin_your_reign', '👑 Begin Strategy Model'))),
                   h('section', { 'data-queen-field-brief': 'true', role: 'note', className: 'mx-auto max-w-2xl rounded-2xl border p-4 text-left ' + (queenFieldBrief.tone === 'success' ? (dk ? 'border-emerald-700/45 bg-emerald-950/25' : 'border-emerald-200 bg-emerald-50/80') : queenFieldBrief.tone === 'danger' ? (dk ? 'border-rose-700/45 bg-rose-950/25' : 'border-rose-200 bg-rose-50/80') : (dk ? 'border-amber-700/45 bg-amber-950/25' : 'border-amber-200 bg-amber-50/80')), 'aria-label': __alloT('stem.beehive.a11y_beekeeper_field_evidence_carried_into_colony_ne', 'Beekeeper field evidence carried into Colony Network') },
@@ -45515,13 +45515,13 @@ var i = 0;
                     })),
                   h('section', { 'data-queen-scenarios': 'true', className: 'mx-auto max-w-2xl rounded-xl border p-3 ' + (dk ? 'border-sky-700/40 bg-sky-950/20' : 'border-sky-200 bg-sky-50/70'), 'aria-label': __alloT('stem.beehive.a11y_choose_colony_network_scenario', 'Choose Colony Network scenario') },
                     h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider ' + (dk ? 'text-sky-300' : 'text-sky-800') }, 'Choose mission scenario'), h('span', { className: 'text-[0.625rem] font-bold ' + (dk ? 'text-slate-400' : 'text-slate-600') }, 'What problem are you solving?')),
-                    h('div', { 'data-mobile-rail': 'queen-scenarios', role: 'radiogroup', 'aria-label': __alloT('stem.beehive.a11y_colony_network_mission_scenario', 'Colony Network mission scenario'), className: 'mt-2 grid grid-flow-col auto-cols-[84%] gap-2 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-2 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-3 sm:overflow-visible sm:pb-0' }, Object.keys(QUEEN_SCENARIOS).map(function(id) { var option = QUEEN_SCENARIOS[id]; var selected = queenScenario === id; return h('button', { key: id, type: 'button', role: 'radio', 'data-queen-scenario': id, onClick: function() { chooseQueenScenario(id); }, onKeyDown: function(event) { handleBeeTabKey(event, Object.keys(QUEEN_SCENARIOS), id, 'data-queen-scenario', chooseQueenScenario); }, 'aria-checked': selected ? 'true' : 'false', tabIndex: selected ? 0 : -1, 'aria-label': option.label + ': ' + option.desc, className: 'snap-center rounded-xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:snap-none ' + (selected ? 'ring-2 ring-sky-500 ' + (dk ? 'border-sky-400 bg-sky-900/45' : 'border-sky-400 bg-sky-50') : (dk ? 'border-slate-700 bg-slate-900 hover:border-sky-600' : 'border-slate-200 bg-white hover:border-sky-300')) }, h('div', { className: 'text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, option.label), h('p', { className: 'mt-1 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, option.desc), selected && h('span', { className: 'mt-2 inline-flex rounded-full bg-sky-700 px-2 py-0.5 text-[0.625rem] font-black text-white' }, 'SELECTED')); })) ),
+                    h('div', { 'data-mobile-rail': 'queen-scenarios', role: 'radiogroup', 'aria-label': __alloT('stem.beehive.a11y_colony_network_mission_scenario', 'Colony Network mission scenario'), className: 'mt-2 grid grid-flow-col auto-cols-[84%] gap-2 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-2 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-3 sm:overflow-visible sm:pb-0' }, Object.keys(QUEEN_SCENARIOS).map(function(id) { var option = QUEEN_SCENARIOS[id]; var selected = queenScenario === id; return h('button', { key: id, type: 'button', role: 'radio', 'data-queen-scenario': id, onClick: function() { chooseQueenScenario(id); }, onKeyDown: function(event) { handleBeeTabKey(event, Object.keys(QUEEN_SCENARIOS), id, 'data-queen-scenario', chooseQueenScenario); }, 'aria-checked': selected ? 'true' : 'false', tabIndex: selected ? 0 : -1, 'aria-label': option.label + ': ' + option.desc, className: 'snap-center rounded-xl border p-3 text-left transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:snap-none ' + (selected ? 'ring-2 ring-sky-500 ' + (dk ? 'border-sky-400 bg-sky-900/45' : 'border-sky-400 bg-sky-50') : (dk ? 'border-slate-700 bg-slate-900 hover:border-sky-600' : 'border-slate-200 bg-white hover:border-sky-300')) }, h('div', { className: 'text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, option.label), h('p', { className: 'mt-1 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, option.desc), selected && h('span', { className: 'mt-2 inline-flex rounded-full bg-sky-700 px-2 py-0.5 text-[0.625rem] font-black text-white' }, 'SELECTED')); })) ),
                   h('section', { className: 'mx-auto max-w-2xl rounded-xl border p-3 ' + (dk ? 'border-purple-700/40 bg-slate-900/55' : 'border-purple-200 bg-white/75'), 'aria-label': __alloT('stem.beehive.a11y_choose_colony_network_difficulty', 'Choose Colony Network difficulty') },
                     h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider ' + (dk ? 'text-purple-300' : 'text-purple-800') }, 'Choose rival pressure'),
                     h('div', { 'data-mobile-rail': 'queen-difficulty', role: 'radiogroup', 'aria-label': __alloT('stem.beehive.a11y_colony_network_rival_pressure', 'Colony Network rival pressure'), style: { scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' }, className: 'mt-2 grid grid-flow-col auto-cols-[84%] gap-2 overflow-x-auto overscroll-x-contain scroll-px-1 snap-x snap-mandatory touch-pan-x pb-2 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-3 sm:overflow-visible sm:pb-0' }, Object.keys(QUEEN_DIFFICULTIES).map(function(id) {
                       var option = QUEEN_DIFFICULTIES[id];
                       var selected = queenDifficulty === id;
-                      return h('button', { key: id, type: 'button', role: 'radio', 'data-queen-difficulty': id, onClick: function() { chooseQueenDifficulty(id); }, onKeyDown: function(event) { handleBeeTabKey(event, Object.keys(QUEEN_DIFFICULTIES), id, 'data-queen-difficulty', chooseQueenDifficulty); }, 'aria-checked': selected ? 'true' : 'false', tabIndex: selected ? 0 : -1, 'aria-label': option.label + ': ' + option.desc + '. Rival: ' + option.rivalName, className: 'snap-center rounded-xl border p-3 text-left transition-all sm:snap-none ' + (selected ? 'ring-2 ring-purple-500 ' + (dk ? 'border-purple-400 bg-purple-900/45' : 'border-purple-400 bg-purple-50') : (dk ? 'border-slate-700 bg-slate-900 hover:border-purple-600' : 'border-slate-200 bg-white hover:border-purple-300')) },
+                      return h('button', { key: id, type: 'button', role: 'radio', 'data-queen-difficulty': id, onClick: function() { chooseQueenDifficulty(id); }, onKeyDown: function(event) { handleBeeTabKey(event, Object.keys(QUEEN_DIFFICULTIES), id, 'data-queen-difficulty', chooseQueenDifficulty); }, 'aria-checked': selected ? 'true' : 'false', tabIndex: selected ? 0 : -1, 'aria-label': option.label + ': ' + option.desc + '. Rival: ' + option.rivalName, className: 'snap-center rounded-xl border p-3 text-left transition-all motion-reduce:transition-none sm:snap-none ' + (selected ? 'ring-2 ring-purple-500 ' + (dk ? 'border-purple-400 bg-purple-900/45' : 'border-purple-400 bg-purple-50') : (dk ? 'border-slate-700 bg-slate-900 hover:border-purple-600' : 'border-slate-200 bg-white hover:border-purple-300')) },
                         h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, option.label), selected && h('span', { className: 'rounded-full bg-purple-600 px-2 py-0.5 text-[0.625rem] font-black text-white' }, 'SELECTED')),
                         h('div', { className: 'mt-1 text-[0.625rem] font-bold ' + (dk ? 'text-amber-300' : 'text-amber-700') }, 'vs ' + option.rivalName),
                         h('p', { className: 'mt-1 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, option.desc));
@@ -45533,7 +45533,7 @@ var i = 0;
                       var selected = queenOpening === id;
                       var openingRecord = queenDoctrineRecord(id);
                       var openingRecordLabel = openingRecord.matches ? openingRecord.wins + '/' + openingRecord.matches + ' wins' : 'No matches yet';
-                      return h('button', { key: id, type: 'button', role: 'radio', 'data-queen-opening': id, onClick: function() { chooseQueenOpening(id); }, onKeyDown: function(event) { handleBeeTabKey(event, Object.keys(QUEEN_OPENINGS), id, 'data-queen-opening', chooseQueenOpening); }, 'aria-checked': selected ? 'true' : 'false', tabIndex: selected ? 0 : -1, 'aria-label': option.label + ': ' + option.desc + '. ' + option.effect + '. Record: ' + openingRecordLabel, className: 'snap-center rounded-xl border p-3 text-left transition-all sm:snap-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' + (selected ? 'ring-2 ring-amber-500 ' + (dk ? 'border-amber-400 bg-amber-900/45' : 'border-amber-400 bg-amber-50') : (dk ? 'border-slate-700 bg-slate-900 hover:border-amber-600' : 'border-slate-200 bg-white hover:border-amber-300')) },
+                      return h('button', { key: id, type: 'button', role: 'radio', 'data-queen-opening': id, onClick: function() { chooseQueenOpening(id); }, onKeyDown: function(event) { handleBeeTabKey(event, Object.keys(QUEEN_OPENINGS), id, 'data-queen-opening', chooseQueenOpening); }, 'aria-checked': selected ? 'true' : 'false', tabIndex: selected ? 0 : -1, 'aria-label': option.label + ': ' + option.desc + '. ' + option.effect + '. Record: ' + openingRecordLabel, className: 'snap-center rounded-xl border p-3 text-left transition-all motion-reduce:transition-none sm:snap-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' + (selected ? 'ring-2 ring-amber-500 ' + (dk ? 'border-amber-400 bg-amber-900/45' : 'border-amber-400 bg-amber-50') : (dk ? 'border-slate-700 bg-slate-900 hover:border-amber-600' : 'border-slate-200 bg-white hover:border-amber-300')) },
                         h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, option.label), selected && h('span', { className: 'rounded-full bg-amber-500 px-2 py-0.5 text-[0.625rem] font-black text-slate-950' }, 'SELECTED')),
                         h('p', { className: 'mt-1 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, option.desc),
                         h('div', { className: 'mt-2 text-[0.625rem] font-black uppercase tracking-wide ' + (dk ? 'text-amber-300' : 'text-amber-700') }, option.effect),
@@ -45610,7 +45610,7 @@ var i = 0;
                           h('div', { className: 'text-[0.625rem] font-bold ' + (dk ? 'text-slate-300' : 'text-slate-600') }, metric[1]));
                       })),
                     h('div', { className: 'mt-3 flex h-3 overflow-hidden rounded-full bg-rose-800', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(queenTerritory), 'aria-label': __alloFill(__alloT('stem.beehive.a11y_rts_advantage_value', 'RTS advantage {value1} of 100 (a game score, not land or flowers owned)'), { value1: Math.round(queenTerritory) })},
-                      h('div', { className: 'h-full bg-gradient-to-r from-purple-700 to-amber-500 transition-all', style: { width: queenTerritory + '%' } })),
+                      h('div', { className: 'h-full bg-gradient-to-r from-purple-700 to-amber-500 transition-all motion-reduce:transition-none', style: { width: queenTerritory + '%' } })),
                     h('p', { className: 'mt-2 text-[0.6875rem] font-bold ' + (dk ? 'text-slate-300' : 'text-slate-600') },
                       (queenRival.intel || 0) > 0
                         ? 'Rival intel: power ' + Math.round(queenRival.strength) + ' · ' + queenRival.structures + ' structures · stores ' + Math.round(queenRival.stores)
@@ -45701,7 +45701,7 @@ var i = 0;
                                 if (!suggestedReady) { explainBeeUnavailable(suggestedAction.label, suggestedGap || queenCommandReadiness(suggestedAction).reason); return; }
                                 queenAction(suggestedAction.id);
                               },
-                              className: 'min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ' + (suggestedReady ? (dk ? 'border-cyan-400 bg-cyan-950/80 text-cyan-100 hover:bg-cyan-900' : 'border-cyan-700 bg-white text-cyan-900 shadow-sm hover:bg-cyan-100') : (dk ? 'border-slate-700 bg-slate-900/60 text-slate-300 opacity-75' : 'border-slate-300 bg-white/80 text-slate-600 opacity-80'))
+                              className: 'min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-black transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ' + (suggestedReady ? (dk ? 'border-cyan-400 bg-cyan-950/80 text-cyan-100 hover:bg-cyan-900' : 'border-cyan-700 bg-white text-cyan-900 shadow-sm hover:bg-cyan-100') : (dk ? 'border-slate-700 bg-slate-900/60 text-slate-300 opacity-75' : 'border-slate-300 bg-white/80 text-slate-600 opacity-80'))
                             }, (suggestedAction.icon ? suggestedAction.icon + ' ' : '') + 'Act now: ' + suggestedAction.label + ' (' + queenCostText(suggestedAction.cost) + ')'))),
                         h('div', { className: 'grid shrink-0 grid-cols-2 gap-2 text-center' },
                           h('div', { className: 'rounded-lg border px-3 py-2 ' + (dk ? 'border-white/10 bg-slate-950/40' : 'border-white bg-white/80') }, h('div', { className: 'text-sm font-black text-purple-500' }, '~' + raidEstimate), h('div', { className: 'text-[0.625rem] font-bold ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'raid damage')),
@@ -45817,13 +45817,13 @@ var i = 0;
                       h('div', { className: 'mt-3 border-t pt-3 ' + (dk ? 'border-amber-700/35' : 'border-amber-200') },
                         h('div', { className: 'text-[0.625rem] font-black ' + (dk ? 'text-amber-300' : 'text-amber-800') }, 'Place without the canvas'),
                         h('p', { className: 'mt-0.5 text-[0.625rem] ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Keyboard, touch, and switch users can choose the same reliable comb zones.'),
-                        h('div', { className: 'mt-2 grid grid-cols-3 gap-1.5', role: 'group', 'aria-label': __alloT('stem.beehive.a11y_keyboard_and_touch_placement_shortcuts', 'Keyboard and touch placement shortcuts') }, [{ label: 'Inner core', x: 0.18, y: 0.5 }, { label: 'Mid comb', x: 0.31, y: 0.38 }, { label: 'Outer edge', x: 0.44, y: 0.68 }].map(function(place) { return h('button', { key: place.label, type: 'button', 'data-placement-zone': place.label.toLowerCase().replace(/ /g, '-'), onClick: function() { buildQueenStructure(queenBuildMode, place.x, place.y); }, 'aria-label': __alloFill(__alloT('stem.beehive.a11y_place_in', 'Place {value1} in {value2}'), { value1: QUEEN_STRUCTURE_TYPES[queenBuildMode].label, value2: place.label }), className: 'min-h-[44px] rounded-lg border px-2 py-2 text-[0.625rem] font-black transition-all active:scale-95 ' + (dk ? 'border-amber-700 bg-amber-950/35 text-amber-200 hover:bg-amber-900/40' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100') }, place.label); }))))),
+                        h('div', { className: 'mt-2 grid grid-cols-3 gap-1.5', role: 'group', 'aria-label': __alloT('stem.beehive.a11y_keyboard_and_touch_placement_shortcuts', 'Keyboard and touch placement shortcuts') }, [{ label: 'Inner core', x: 0.18, y: 0.5 }, { label: 'Mid comb', x: 0.31, y: 0.38 }, { label: 'Outer edge', x: 0.44, y: 0.68 }].map(function(place) { return h('button', { key: place.label, type: 'button', 'data-placement-zone': place.label.toLowerCase().replace(/ /g, '-'), onClick: function() { buildQueenStructure(queenBuildMode, place.x, place.y); }, 'aria-label': __alloFill(__alloT('stem.beehive.a11y_place_in', 'Place {value1} in {value2}'), { value1: QUEEN_STRUCTURE_TYPES[queenBuildMode].label, value2: place.label }), className: 'min-h-[44px] rounded-lg border px-2 py-2 text-[0.625rem] font-black transition-all motion-reduce:transition-none active:scale-95 ' + (dk ? 'border-amber-700 bg-amber-950/35 text-amber-200 hover:bg-amber-900/40' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100') }, place.label); }))))),
                   // RTS controls replace the old turn-based Next Day button.
                   h('div', { className: 'flex flex-wrap gap-2' },
                     h('button', { type: 'button', onClick: toggleQueenPause, 'aria-label': queenPaused ? 'Resume Colony Network simulation' : 'Pause Colony Network simulation', 'aria-keyshortcuts': 'P',
                       className: 'flex-1 py-2.5 rounded-xl font-bold text-sm text-white shadow-sm ' + (queenPaused ? 'bg-emerald-600' : 'bg-purple-700') }, queenPaused ? 'Resume real-time simulation' : 'Pause simulation'),
                     h('button', { type: 'button', onClick: endQueenGame,
-                      className: 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all ' + (dk ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') }, __alloT('stem.beehive.end_game', 'End Game'))),
+                      className: 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all motion-reduce:transition-none ' + (dk ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') }, __alloT('stem.beehive.end_game', 'End Game'))),
                   // Event log (ARIA live region for screen readers)
                   queenEvents.length > 0 && h('div', { role: 'log', 'aria-live': 'off', 'aria-label': __alloT('stem.beehive.hive_events_log_latest_colony_events_a', 'Hive events log — latest colony events and alerts'), className: 'rounded-xl border p-3 max-h-32 overflow-y-auto ' + (dk ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200') },
                     h('div', { className: 'text-xs font-bold mb-1 ' + (dk ? 'text-slate-300' : 'text-slate-700') }, __alloT('stem.beehive.hive_events', '📋 Hive Events')),
@@ -45873,7 +45873,7 @@ var i = 0;
                 h('div', { className: 'flex-1 min-w-0' },
                   h('div', { className: 'text-xs font-bold ' + (dk ? 'text-amber-300' : 'text-amber-800') }, '🧬 Bee Stock: ' + activeSubspecies.name),
                   h('p', { className: 'text-[0.6875rem] truncate ' + (dk ? 'text-slate-300' : 'text-slate-600') }, activeSubspecies.note)),
-                h('button', { type: 'button', 'data-beehive-stock-change': 'true', onClick: function () { setStockPickerOpen(true); }, 'aria-expanded': 'false', 'aria-controls': 'beehive-stock-picker', className: 'min-h-[44px] px-3 py-2 rounded-lg text-[0.6875rem] font-bold ' + (dk ? 'transition-colors bg-amber-700 text-white hover:bg-amber-800' : 'transition-colors bg-amber-700 text-white hover:bg-amber-800') }, __alloT('stem.beehive.change', 'Change ▾')));
+                h('button', { type: 'button', 'data-beehive-stock-change': 'true', onClick: function () { setStockPickerOpen(true); }, 'aria-expanded': 'false', 'aria-controls': 'beehive-stock-picker', className: 'min-h-[44px] px-3 py-2 rounded-lg text-[0.6875rem] font-bold ' + (dk ? 'transition-colors motion-reduce:transition-none bg-amber-700 text-white hover:bg-amber-800' : 'transition-colors motion-reduce:transition-none bg-amber-700 text-white hover:bg-amber-800') }, __alloT('stem.beehive.change', 'Change ▾')));
             }
             return h('section', { id: 'beehive-stock-picker', className: 'rounded-2xl border-2 p-4 space-y-3 ' + (dk ? 'bg-gradient-to-br from-amber-900/40 to-yellow-900/30 border-amber-500/60' : 'bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-400'), role: 'region', 'aria-labelledby': 'beehive-stock-heading', 'aria-describedby': 'beehive-stock-description beehive-stock-current' },
               h('div', { className: 'flex items-start justify-between gap-2' },
@@ -45882,7 +45882,7 @@ var i = 0;
                   h('p', { id: 'beehive-stock-description', className: 'text-[0.6875rem] mt-0.5 ' + (dk ? 'text-slate-300' : 'text-slate-600') }, __alloT('stem.beehive.real_honeybees_come_in_distinct_geneti', 'Real honeybees come in distinct genetic lines, each adapted to different climates. Pick a subspecies — it will modify honey yield, winter survival, spring buildup, and varroa resistance throughout your colony\'s life.')),
                   h('p', { 'data-beehive-trait-legend': 'true', className: 'text-[0.6875rem] mt-0.5 ' + (dk ? 'text-slate-300' : 'text-slate-600') }, __alloT('stem.beehive.trait_legend', 'Longer bar = better for the beekeeper. Numbers are the model\u2019s multipliers: ×1.00 is average, and "mites ×0.60" means mites multiply at 60% of the usual rate.')),
                   h('p', { id: 'beehive-stock-current', role: 'status', className: 'text-[0.6875rem] mt-0.5 italic ' + (dk ? 'text-amber-300' : 'text-amber-800') }, 'Current selection: ' + activeSubspecies.emoji + ' ' + activeSubspecies.name + (d.subspecies ? '' : ' (default)'))),
-                d.subspecies && h('button', { type: 'button', onClick: function () { setStockPickerOpen(false); }, 'aria-label': __alloT('stem.beehive.collapse_stock_picker', 'Collapse stock picker'), 'aria-expanded': 'true', 'aria-controls': 'beehive-stock-picker', className: 'min-h-[44px] px-3 py-2 rounded text-[0.6875rem] font-bold ' + (dk ? 'transition-colors bg-slate-800 text-slate-300 hover:bg-slate-700' : 'transition-colors bg-white text-slate-600 hover:bg-slate-100 border border-slate-400') }, __alloT('stem.beehive.collapse', '▲ Collapse'))),
+                d.subspecies && h('button', { type: 'button', onClick: function () { setStockPickerOpen(false); }, 'aria-label': __alloT('stem.beehive.collapse_stock_picker', 'Collapse stock picker'), 'aria-expanded': 'true', 'aria-controls': 'beehive-stock-picker', className: 'min-h-[44px] px-3 py-2 rounded text-[0.6875rem] font-bold ' + (dk ? 'transition-colors motion-reduce:transition-none bg-slate-800 text-slate-300 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 hover:bg-slate-100 border border-slate-400') }, __alloT('stem.beehive.collapse', '▲ Collapse'))),
             h('div', { className: 'grid grid-cols-1 gap-2', role: 'radiogroup', 'aria-labelledby': 'beehive-stock-heading', 'aria-describedby': 'beehive-stock-description' },
               SUBSPECIES.map(function(s) {
                 var active = activeSubspecies.id === s.id;
@@ -45894,7 +45894,7 @@ var i = 0;
                     if (addToast) addToast(s.emoji + ' ' + s.name + ' bees established — ' + s.origin, 'success');
                     triggerBeekeeperAction('install', 'Installing ' + s.emoji + ' ' + s.name + ' bees into the hive.', s.emoji);
                   },
-                  className: 'text-left p-3 rounded-xl border transition-all ' +
+                  className: 'text-left p-3 rounded-xl border transition-all motion-reduce:transition-none ' +
                     (active
                       ? (dk ? 'bg-amber-900/50 border-amber-400 shadow-lg' : 'bg-amber-100 border-amber-500 shadow-md')
                       : (dk ? 'bg-slate-800 border-slate-700 hover:border-amber-500/60 hover:bg-slate-700' : 'bg-white border-slate-200 hover:border-amber-400 hover:shadow-sm'))
@@ -45982,7 +45982,7 @@ var i = 0;
                     announceBee('Apiary site selected: ' + s.name + '.', false);
                     if (addToast) addToast(s.emoji + ' Apiary placed at ' + s.name, 'success');
                   },
-                  className: 'text-left p-3 rounded-xl border transition-all ' +
+                  className: 'text-left p-3 rounded-xl border transition-all motion-reduce:transition-none ' +
                     (active
                       ? (dk ? 'bg-green-900/40 border-green-400 shadow-lg' : 'bg-green-100 border-green-500 shadow-md')
                       : (dk ? 'bg-slate-800 border-slate-700 hover:border-green-500/60 hover:bg-slate-700' : 'bg-white border-slate-200 hover:border-green-400 hover:shadow-sm'))
@@ -46030,20 +46030,20 @@ var i = 0;
                 h('div', null,
                   h('div', { className: 'text-xs font-bold ' + (dk ? 'text-amber-400' : 'text-amber-600') }, 'Getting Started · Step ' + (tutorialStep + 1) + '/' + TUTORIAL_STEPS.length),
                   h('h2', { id: 'beehive-tutorial-title', ref: _beeTutorialTitleRef, tabIndex: -1, className: 'rounded px-1 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 ' + (dk ? 'text-slate-100' : 'text-slate-800') }, TUTORIAL_STEPS[tutorialStep].title))),
-              h('button', { type: 'button', onClick: function() { finishBeeTutorial('Tutorial skipped. Focus moved to Next Day.'); }, 'aria-label': __alloT('stem.beehive.skip_tutorial', 'Skip tutorial'), className: 'min-h-[44px] text-[0.6875rem] px-3 py-2 rounded-lg ' + (dk ? 'transition-colors text-slate-300 hover:bg-slate-700' : 'transition-colors text-slate-600 hover:bg-slate-100') }, __alloT('stem.beehive.skip', 'Skip'))),
+              h('button', { type: 'button', onClick: function() { finishBeeTutorial('Tutorial skipped. Focus moved to Next Day.'); }, 'aria-label': __alloT('stem.beehive.skip_tutorial', 'Skip tutorial'), className: 'min-h-[44px] text-[0.6875rem] px-3 py-2 rounded-lg ' + (dk ? 'transition-colors motion-reduce:transition-none text-slate-300 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none text-slate-600 hover:bg-slate-100') }, __alloT('stem.beehive.skip', 'Skip'))),
             h('p', { id: 'beehive-tutorial-description', className: 'text-xs leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, TUTORIAL_STEPS[tutorialStep].text),
             // Progress dots
             h('div', { className: 'flex items-center justify-between' },
               h('div', { className: 'flex gap-1', role: 'progressbar', 'aria-label': __alloT('stem.beehive.a11y_tutorial_progress', 'Tutorial progress'), 'aria-valuemin': 1, 'aria-valuemax': TUTORIAL_STEPS.length, 'aria-valuenow': tutorialStep + 1 },
                 TUTORIAL_STEPS.map(function(_, si) {
-                  return h('div', { key: si, 'aria-hidden': 'true', className: 'w-2 h-2 rounded-full transition-all ' + (si === tutorialStep ? (dk ? 'bg-amber-400' : 'bg-amber-500') : si < tutorialStep ? (dk ? 'bg-amber-600' : 'bg-amber-300') : (dk ? 'bg-slate-600' : 'bg-slate-300')) });
+                  return h('div', { key: si, 'aria-hidden': 'true', className: 'w-2 h-2 rounded-full transition-all motion-reduce:transition-none ' + (si === tutorialStep ? (dk ? 'bg-amber-400' : 'bg-amber-500') : si < tutorialStep ? (dk ? 'bg-amber-600' : 'bg-amber-300') : (dk ? 'bg-slate-600' : 'bg-slate-300')) });
                 })),
               h('div', { className: 'flex gap-2' },
-                tutorialStep > 0 && h('button', { type: 'button', onClick: function() { moveBeeTutorial(tutorialStep - 1); }, className: 'min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold ' + (dk ? 'transition-colors bg-slate-700 text-slate-300 hover:bg-slate-600' : 'transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200') }, __alloT('stem.beehive.back_2', '← Back')),
+                tutorialStep > 0 && h('button', { type: 'button', onClick: function() { moveBeeTutorial(tutorialStep - 1); }, className: 'min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold ' + (dk ? 'transition-colors motion-reduce:transition-none bg-slate-700 text-slate-300 hover:bg-slate-600' : 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-600 hover:bg-slate-200') }, __alloT('stem.beehive.back_2', '← Back')),
                 h('button', { type: 'button', onClick: function() {
                   if (tutorialStep + 1 >= TUTORIAL_STEPS.length) { finishBeeTutorial('Tutorial complete. Focus moved to Next Day.'); }
                   else { moveBeeTutorial(tutorialStep + 1); }
-                }, className: 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold text-white ' + (dk ? 'transition-colors bg-amber-700 hover:bg-amber-800' : 'transition-colors bg-amber-700 hover:bg-amber-800') },
+                }, className: 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold text-white ' + (dk ? 'transition-colors motion-reduce:transition-none bg-amber-700 hover:bg-amber-800' : 'transition-colors motion-reduce:transition-none bg-amber-700 hover:bg-amber-800') },
                   tutorialStep + 1 >= TUTORIAL_STEPS.length ? '✓ Start Beekeeping!' : 'Next →')))),
 
           // ═══ YEAR-END REPORT CARD ═══
@@ -46237,7 +46237,7 @@ var i = 0;
                   if (awardStemXP) awardStemXP('beehive', 25 + grade * 5, 'Year ' + completedYears + ' complete');
                   playSfx(sfxSuccess);
                 },
-                className: 'w-full py-2.5 rounded-xl font-bold text-sm text-white shadow-md transition-all hover:shadow-lg ' + (dk ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500' : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600')
+                className: 'w-full py-2.5 rounded-xl font-bold text-sm text-white shadow-md transition-all motion-reduce:transition-none hover:shadow-lg ' + (dk ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500' : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600')
               }, '✓ Begin Year ' + (completedYears + 1) + ' →'));
           })(),
 
@@ -46334,7 +46334,7 @@ var i = 0;
           d.exportedReport && h('div', { className: 'rounded-xl border p-3 space-y-2 ' + (dk ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'), 'data-beehive-focus-panel': 'report', tabIndex: -1, role: 'region', 'aria-label': __alloAriaFill(__alloT('stem.beehive.a11y_report_export', '{title} export'), { title: d.exportedReportTitle || __alloT('stem.beehive.a11y_learning_record', 'Learning Record') }) },
             h('div', { className: 'flex items-center justify-between mb-1' },
               h('div', { className: 'text-xs font-bold ' + (dk ? 'text-amber-300' : 'text-amber-800') }, '\uD83D\uDCC4 ' + (d.exportedReportTitle || 'Learning Record') + ' \u2014 Copy Manually'),
-              h('button', { type: 'button', onClick: function() { updFn(function(b) { b.exportedReport = null; b.exportedReportTitle = null; }); }, className: 'text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors text-slate-300 hover:bg-slate-700' : 'transition-colors text-slate-600 hover:bg-slate-100'), 'aria-label': __alloT('stem.beehive.close_export', 'Close export') }, '✕')),
+              h('button', { type: 'button', onClick: function() { updFn(function(b) { b.exportedReport = null; b.exportedReportTitle = null; }); }, className: 'text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors motion-reduce:transition-none text-slate-300 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none text-slate-600 hover:bg-slate-100'), 'aria-label': __alloT('stem.beehive.close_export', 'Close export') }, '✕')),
             h('label', { htmlFor: 'beehive-export-report', className: 'block text-[0.6875rem] ' + (dk ? 'text-slate-400' : 'text-slate-600') }, __alloT('stem.beehive.select_all_text_below_ctrl_cmd_a_then_', 'Select all text below (Ctrl/Cmd+A), then copy:')),
             h('textarea', { id: 'beehive-export-report', readOnly: true, value: d.exportedReport, style: { width: '100%', height: '240px', fontFamily: 'monospace', fontSize: '0.875rem' },
               className: 'p-2 rounded border ' + (dk ? 'bg-slate-900 border-slate-600 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-800') })),
@@ -46450,17 +46450,17 @@ var i = 0;
                 h('h2', { id: 'beehive-quiz-title', className: 'text-sm font-bold ' + (dk ? 'text-indigo-300' : 'text-indigo-800') }, __alloT('stem.beehive.bee_knowledge_quiz_2', '🎓 Bee Knowledge Quiz')),
                 h('div', { className: 'flex items-center gap-3' },
                   h('span', { className: 'text-xs font-bold ' + (dk ? 'text-indigo-400' : 'text-indigo-600') }, 'Q' + (quizIdx + 1) + '/' + qs.length + ' · Score: ' + quizScore),
-                  h('button', { type: 'button', onClick: function() { closeAccessibleBeePanel('quiz'); }, className: 'grid min-h-[44px] min-w-[44px] place-items-center rounded text-[0.6875rem] ' + (dk ? 'transition-colors text-slate-300 hover:bg-slate-700' : 'transition-colors text-slate-600 hover:bg-slate-100'), 'aria-label': __alloT('stem.beehive.close_quiz', 'Close quiz') }, '✕'))),
+                  h('button', { type: 'button', onClick: function() { closeAccessibleBeePanel('quiz'); }, className: 'grid min-h-[44px] min-w-[44px] place-items-center rounded text-[0.6875rem] ' + (dk ? 'transition-colors motion-reduce:transition-none text-slate-300 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none text-slate-600 hover:bg-slate-100'), 'aria-label': __alloT('stem.beehive.close_quiz', 'Close quiz') }, '✕'))),
               // Progress bar
               h('div', { className: 'h-1.5 rounded-full overflow-hidden ' + (dk ? 'bg-slate-700' : 'bg-indigo-100'), role: 'progressbar', 'aria-label': __alloT('stem.beehive.a11y_quiz_progress', 'Quiz progress'), 'aria-valuemin': 1, 'aria-valuemax': qs.length, 'aria-valuenow': quizIdx + 1 },
-                h('div', { style: { width: Math.round((quizIdx + 1) / qs.length * 100) + '%' }, className: 'h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all' })),
+                h('div', { style: { width: Math.round((quizIdx + 1) / qs.length * 100) + '%' }, className: 'h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all motion-reduce:transition-none' })),
               // Question
               h('h3', { id: 'beehive-quiz-question', ref: _beeQuizQuestionRef, tabIndex: -1, className: 'text-sm font-bold ' + (dk ? 'text-slate-100' : 'text-slate-800') }, current.q),
               // Options
               !quizFeedback && h('div', { className: 'grid grid-cols-1 gap-2 sm:grid-cols-2', role: 'group', 'aria-labelledby': 'beehive-quiz-question' },
                 current.opts.map(function(opt, oi) {
                   return h('button', { key: oi, type: 'button', onClick: function() { answerQuiz(oi); },
-                    className: 'min-h-[44px] text-left p-3 rounded-xl border text-xs font-medium transition-all ' + (dk ? 'bg-slate-800 border-indigo-700/40 text-slate-200 hover:border-indigo-400 hover:bg-slate-700' : 'bg-white border-indigo-200 text-slate-700 hover:border-indigo-500 hover:shadow-md'),
+                    className: 'min-h-[44px] text-left p-3 rounded-xl border text-xs font-medium transition-all motion-reduce:transition-none ' + (dk ? 'bg-slate-800 border-indigo-700/40 text-slate-200 hover:border-indigo-400 hover:bg-slate-700' : 'bg-white border-indigo-200 text-slate-700 hover:border-indigo-500 hover:shadow-md'),
                     'aria-label': __alloFill(__alloT('stem.beehive.a11y_answer', 'Answer: {value1}'), { value1: opt })}, String.fromCharCode(65 + oi) + '. ' + opt);
                 })),
               // Feedback
@@ -46470,7 +46470,7 @@ var i = 0;
                   h('span', { className: 'text-xl', 'aria-hidden': 'true' }, quizFeedback.correct ? '✅' : '❌'),
                   h('span', { className: 'text-sm font-bold ' + (quizFeedback.correct ? (dk ? 'text-green-300' : 'text-green-800') : (dk ? 'text-red-300' : 'text-red-800')) }, quizFeedback.correct ? 'Correct!' : 'Not quite.')),
                 h('p', { className: 'text-xs leading-relaxed mb-3 ' + (dk ? 'text-slate-300' : 'text-slate-600') }, quizFeedback.explanation)),
-                h('button', { type: 'button', ref: _beeQuizNextRef, 'data-beehive-quiz-next': 'true', onClick: nextQuizQuestion, className: 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold text-white ' + (dk ? 'transition-colors bg-indigo-600 hover:bg-indigo-700' : 'transition-colors bg-indigo-500 hover:bg-indigo-600') },
+                h('button', { type: 'button', ref: _beeQuizNextRef, 'data-beehive-quiz-next': 'true', onClick: nextQuizQuestion, className: 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold text-white ' + (dk ? 'transition-colors motion-reduce:transition-none bg-indigo-600 hover:bg-indigo-700' : 'transition-colors motion-reduce:transition-none bg-indigo-500 hover:bg-indigo-600') },
                   quizIdx + 1 >= qs.length ? '🏁 See Results' : 'Next Question →')));
           })(),
 
@@ -46480,7 +46480,7 @@ var i = 0;
               h('div', null,
                 h('h2', { id: 'beehive-treatment-title', className: 'text-sm font-bold ' + (dk ? 'text-red-300' : 'text-red-800') }, __alloT('stem.beehive.integrated_pest_management_varroa', '\uD83E\uDDEA Integrated Pest Management - Varroa')),
                 h('div', { className: 'text-[0.6875rem] ' + (dk ? 'text-red-400' : 'text-red-600') }, 'Current model mite pressure: ' + varroaLevel + ' / 100 · Brood: ' + fmtPop(brood) + ' · Season: ' + seasonNames[season])),
-              h('button', { type: 'button', onClick: function() { upd('showTreatModal', false); }, 'aria-label': __alloT('stem.beehive.close_treatment_choices', 'Close treatment choices'), className: 'text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors text-slate-300 hover:bg-slate-700' : 'transition-colors text-slate-600 hover:bg-slate-100') }, '\u2715')),
+              h('button', { type: 'button', onClick: function() { upd('showTreatModal', false); }, 'aria-label': __alloT('stem.beehive.close_treatment_choices', 'Close treatment choices'), className: 'text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors motion-reduce:transition-none text-slate-300 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none text-slate-600 hover:bg-slate-100') }, '\u2715')),
             h('p', { id: 'beehive-treatment-intro', className: 'text-[0.6875rem] leading-relaxed ' + (dk ? 'text-amber-300' : 'text-amber-800') }, __alloT('stem.beehive.treatment_forecast_intro', 'Each card uses the current brood and season to forecast this model\'s result. Compare mite change, colony cost, and the safety and timing note before applying. In a real apiary, follow the product label and local guidance.')),
             (function() {
               var bestIpmId = null;
@@ -46525,7 +46525,7 @@ var i = 0;
                   'data-unavailable-reason': affordable ? undefined : treatmentUnavailable,
                   'aria-label': __alloFill(__alloT('stem.beehive.a11y_apply_treatment', 'Apply {value1} treatment'), { value1: t.label }),
                   'aria-describedby': treatmentDescriptionId,
-                  className: 'text-left p-3 rounded-xl border transition-all ' +
+                  className: 'text-left p-3 rounded-xl border transition-all motion-reduce:transition-none ' +
                     (affordable
                       ? (dk ? 'bg-slate-800 border-red-700/40 hover:border-red-500 hover:bg-slate-700' : 'bg-white border-red-200 hover:border-red-400 hover:shadow-md')
                       : (dk ? 'bg-slate-800/30 border-slate-700 opacity-50 cursor-not-allowed' : 'bg-slate-50 border-slate-200 opacity-50 cursor-not-allowed'))
@@ -46771,7 +46771,7 @@ var i = 0;
                       key: r.id,
                       title: r.emoji + ' ' + r.label + ': ' + Math.round(workers * pct / 100).toLocaleString() + ' (' + pct + '%) — ' + r.note,
                       style: { width: pct + '%', background: r.color },
-                      className: 'transition-all'
+                      className: 'transition-all motion-reduce:transition-none'
                     });
                   })
                 ),
@@ -46837,7 +46837,7 @@ var i = 0;
                     'aria-controls': 'beehive-stat-explanation-' + id,
                     'aria-label': label + ' — ' + valueStr + '. ' + explainer.status + (isOpen ? '. Hide explanation' : '. Show explanation'),
                     title: isOpen ? __alloAriaFill(__alloT('stem.beehive.a11y_hide_term_explanation', 'Hide {label} explanation'), { label: label.toLowerCase() }) : __alloAriaFill(__alloT('stem.beehive.a11y_what_is_term', 'What is {label}?'), { label: label.toLowerCase() }),
-                    className: 'bee-colony-meter transition-colors ' + (dk ? 'hover:bg-slate-800/60' : 'hover:bg-slate-100')
+                    className: 'bee-colony-meter transition-colors motion-reduce:transition-none ' + (dk ? 'hover:bg-slate-800/60' : 'hover:bg-slate-100')
                   },
                     h('div', { className: 'bee-colony-meter-line' },
                       h('span', { className: 'font-bold ' + color },
@@ -46845,7 +46845,7 @@ var i = 0;
                         emoji + ' ' + label),
                       h('span', { className: 'bee-colony-meter-reading ' + dangerCls }, valueStr)),
                     h('div', { 'aria-hidden': 'true', className: 'h-2.5 rounded-full overflow-hidden ' + (dk ? 'bg-slate-700' : 'bg-slate-200'), style: { boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)' } },
-                      h('div', { style: { width: widthPct + '%' }, className: 'h-full ' + gradientCls + ' rounded-full transition-all' })),
+                      h('div', { style: { width: widthPct + '%' }, className: 'h-full ' + gradientCls + ' rounded-full transition-all motion-reduce:transition-none' })),
                     h('span', { className: 'bee-colony-meter-status' }, explainer.status + ' · ' + (isOpen ? 'Hide explanation' : 'Show explanation'))
                   ),
                   h('div', {
@@ -47064,14 +47064,14 @@ var i = 0;
                 pool.length > 1 && h('button', { type: 'button',
                   onClick: function() { upd('reflectionIdx', rIdx + 1); upd('reflectionThink', false); },
                   title: __alloT('stem.beehive.show_another_reflection_question', 'Show another reflection question'),
-                  className: 'text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors text-indigo-300 hover:bg-indigo-900/40' : 'transition-colors text-indigo-700 hover:bg-indigo-100')
+                  className: 'text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors motion-reduce:transition-none text-indigo-300 hover:bg-indigo-900/40' : 'transition-colors motion-reduce:transition-none text-indigo-700 hover:bg-indigo-100')
                 }, __alloT('stem.beehive.another', 'Another →'))
               ),
               h('p', { className: 'text-xs leading-relaxed ' + (dk ? 'text-slate-100' : 'text-slate-700') }, prompt.q),
               h('button', { type: 'button',
                 onClick: function() { upd('reflectionThink', !showThink); },
                 'aria-expanded': showThink ? 'true' : 'false',
-                className: 'mt-2 text-[0.6875rem] font-bold flex items-center gap-1 ' + (dk ? 'transition-colors text-indigo-300 hover:text-indigo-200' : 'transition-colors text-indigo-700 hover:text-indigo-900')
+                className: 'mt-2 text-[0.6875rem] font-bold flex items-center gap-1 ' + (dk ? 'transition-colors motion-reduce:transition-none text-indigo-300 hover:text-indigo-200' : 'transition-colors motion-reduce:transition-none text-indigo-700 hover:text-indigo-900')
               }, (showThink ? '▼' : '▶') + ' ' + (showThink ? 'Hide hint' : 'Stuck? Anchor your thinking →')),
               showThink && h('p', { className: 'mt-1.5 text-[0.6875rem] leading-relaxed italic px-2 py-1.5 rounded ' + (dk ? 'bg-indigo-900/30 text-slate-200' : 'bg-white/60 text-slate-600') }, prompt.think)
             );
@@ -47134,7 +47134,7 @@ var i = 0;
                 h('div', { className: 'text-xs font-bold ' + (dk ? 'text-amber-300' : 'text-amber-800') }, '📔 Beekeeper\'s Journal · ' + journalEntries.length + ' entries'),
                 h('button', { type: 'button', onClick: function() { upd('journalExpanded', !expanded); },
                   'aria-label': expanded ? __alloT('stem.beehive.a11y_collapse_journal', 'Collapse journal') : __alloT('stem.beehive.a11y_expand_journal', 'Expand journal'),
-                  className: 'text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors text-amber-400 hover:bg-slate-700' : 'transition-colors text-amber-700 hover:bg-amber-100') },
+                  className: 'text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors motion-reduce:transition-none text-amber-400 hover:bg-slate-700' : 'transition-colors motion-reduce:transition-none text-amber-700 hover:bg-amber-100') },
                   expanded ? 'Show recent' : 'Show all')),
               h('div', { className: 'space-y-1.5' },
                 visible.map(function(e, ei) {
@@ -47319,7 +47319,7 @@ var i = 0;
                     announceBee('Run A is saved at Day ' + baseline.capturedDay + '. Separate Colony Run ' + nextRunSerial + ' started with Run A\'s seed ' + reset.simulationSeed + ', bee stock and site, plus ' + (baseline.experimentEnvironment ? 'saved garden forage.' : 'current garden forage; Run A\'s garden history is unverified.') + ' ' + (registration.complete ? 'The complete plan was recorded before the new run.' : 'The plan was incomplete when the new run began.'), false);
                     if (addToast) addToast('Run A retained. Recipe seed ' + reset.simulationSeed + ' replayed.', 'success');
                   },
-                  className: 'min-h-[48px] rounded-xl bg-amber-700 px-4 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400'
+                  className: 'min-h-[48px] rounded-xl bg-amber-700 px-4 py-3 text-sm font-bold text-white shadow-md transition-colors motion-reduce:transition-none hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400'
                 }, 'Replay Run A\'s recipe', h('span', { className: 'mt-1 block text-[0.625rem] font-semibold opacity-90' }, 'Seed ' + (collapseReplayBaseline ? collapseReplayBaseline.simulationSeed : simulationSeed) + ' · compare one changed choice')),
                 h('button', {
                   type: 'button', 'data-beehive-restart': 'fresh-seed',
@@ -47336,7 +47336,7 @@ var i = 0;
                     announceBee('Run A is saved at Day ' + baseline.capturedDay + '. Separate Colony Run ' + nextRunSerial + ' started with a different event recipe, seed ' + nextSeed + '. ' + (registration.complete ? 'The complete plan was recorded before the new run.' : 'The plan was incomplete when the new run began.'), false);
                     if (addToast) addToast('Run A saved. Different seed ready: ' + nextSeed + '.', 'success');
                   },
-                  className: 'min-h-[48px] rounded-xl border px-4 py-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-sky-700 bg-slate-900 text-sky-200 hover:bg-slate-800' : 'border-sky-300 bg-white text-sky-900 hover:bg-sky-100')
+                  className: 'min-h-[48px] rounded-xl border px-4 py-3 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-sky-700 bg-slate-900 text-sky-200 hover:bg-slate-800' : 'border-sky-300 bg-white text-sky-900 hover:bg-sky-100')
                 }, 'Use a new seed', h('span', { className: 'mt-1 block text-[0.625rem] font-semibold opacity-80' }, 'Begin a different event scenario')))
               )
             );
@@ -47433,7 +47433,7 @@ var i = 0;
                 h('button', { type: 'button',
                   onClick: function() { upd('showBadges', true); },
                   title: __alloT('stem.beehive.see_all_badges_and_their_requirements', 'See all badges and their requirements'),
-                  className: 'min-h-[44px] min-w-[44px] text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors text-amber-400 hover:bg-amber-900/40' : 'transition-colors text-amber-700 hover:bg-amber-100')
+                  className: 'min-h-[44px] min-w-[44px] text-[0.6875rem] px-2 py-0.5 rounded ' + (dk ? 'transition-colors motion-reduce:transition-none text-amber-400 hover:bg-amber-900/40' : 'transition-colors motion-reduce:transition-none text-amber-700 hover:bg-amber-100')
                 }, __alloT('stem.beehive.see_all', 'See all →'))
               ),
               h('div', { className: 'space-y-1.5' },
@@ -47462,7 +47462,7 @@ var i = 0;
                           p.isBinary ? (p.now > 0 ? '✓' : 'not yet') : (p.now + ' / ' + p.target))),
                       h('p', { className: 'text-[0.625rem] leading-snug ' + (dk ? 'text-slate-300' : 'text-slate-600') }, bd.desc),
                       h('div', { className: 'h-1 mt-1 rounded-full overflow-hidden ' + (dk ? 'bg-slate-700' : 'bg-slate-200') },
-                        h('div', { style: { width: pctDisplay + '%' }, className: 'h-full bg-gradient-to-r from-amber-900 to-yellow-900 rounded-full transition-all' }))
+                        h('div', { style: { width: pctDisplay + '%' }, className: 'h-full bg-gradient-to-r from-amber-900 to-yellow-900 rounded-full transition-all motion-reduce:transition-none' }))
                     ),
                     h('button', {
                       type: 'button',
@@ -47473,12 +47473,12 @@ var i = 0;
                         if (jump.selector && typeof document !== 'undefined') {
                           var target = document.querySelector(jump.selector);
                           if (target) {
-                            if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            if (target.scrollIntoView) target.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' });
                             if (target.focus) target.focus();
                           }
                         }
                       },
-                      className: 'min-h-[44px] shrink-0 rounded-lg border px-2 py-1 text-[0.6875rem] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' + (dk ? 'border-amber-600/60 bg-amber-950/60 text-amber-200 hover:bg-amber-900/60' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-100')
+                      className: 'min-h-[44px] shrink-0 rounded-lg border px-2 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' + (dk ? 'border-amber-600/60 bg-amber-950/60 text-amber-200 hover:bg-amber-900/60' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-100')
                     }, jump.label)
                   );
                 })
@@ -47569,9 +47569,9 @@ var i = 0;
             })(),
             // Primary actions row
             h('div', { className: 'flex gap-2 items-center' },
-              h('button', { id: 'beehive-next-day', type: 'button', onClick: advanceDay, 'aria-disabled': activeEvent ? 'true' : undefined, 'data-beehive-time-control': '1', 'data-unavailable-reason': activeEvent ? 'Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first' : undefined, 'aria-label': activeEvent ? 'Next day unavailable. Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first.' : 'Advance one day', className: 'flex min-h-[44px] flex-1 rounded-xl py-2.5 text-sm font-bold text-white shadow-sm transition-all ' + (activeEvent ? 'cursor-not-allowed opacity-60 ' : 'hover:scale-[1.01] hover:shadow-md ') + (isContrast ? 'bg-black border-2 border-white' : 'bg-gradient-to-r from-amber-800 to-amber-700 hover:from-amber-900 hover:to-amber-800'), style: { boxShadow: '0 2px 8px rgba(217,119,6,0.25)' } }, __alloT('stem.beehive.next_day_2', '\u23E9 Next Day')),
-              h('button', { type: 'button', onClick: function() { advanceDays(5); }, 'aria-disabled': activeEvent ? 'true' : undefined, 'data-beehive-time-control': '5', 'data-unavailable-reason': activeEvent ? 'Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first' : undefined, title: __alloT('stem.beehive.advance_up_to_5_days_pauses_if_a_colony_even','Advance up to 5 days; pauses if a colony event needs a decision'), 'aria-label': activeEvent ? 'Advance 5 days unavailable. Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first.' : 'Advance up to 5 days; pauses if an event needs a decision', className: 'min-h-[44px] rounded-xl px-3 py-2.5 text-sm font-bold transition-all ' + (activeEvent ? 'cursor-not-allowed opacity-60 ' : '') + (dk ? 'bg-amber-900/40 text-amber-300 hover:bg-amber-800/50' : 'bg-amber-100 text-amber-800 hover:bg-amber-200') }, __alloT('stem.beehive.5', '\u23ED 5 days')),
-              h('button', { type: 'button', onClick: function() { advanceDays(30); }, 'aria-disabled': activeEvent ? 'true' : undefined, 'data-beehive-time-control': '30', 'data-unavailable-reason': activeEvent ? 'Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first' : undefined, title: __alloT('stem.beehive.advance_up_to_30_days_pauses_if_a_colony_eve','Advance up to 30 days; pauses if a colony event needs a decision'), 'aria-label': activeEvent ? 'Advance 30 days unavailable. Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first.' : __alloT('stem.beehive.advance_30_days_1_month', 'Advance 30 days (1 month)'), className: 'min-h-[44px] rounded-xl px-3 py-2.5 text-sm font-bold transition-all ' + (activeEvent ? 'cursor-not-allowed opacity-60 ' : '') + (dk ? 'bg-amber-900/30 text-amber-400 hover:bg-amber-800/40' : 'bg-amber-50 text-amber-800 hover:bg-amber-100') }, __alloT('stem.beehive.30', '\u23ED 30 days'))
+              h('button', { id: 'beehive-next-day', type: 'button', onClick: advanceDay, 'aria-disabled': activeEvent ? 'true' : undefined, 'data-beehive-time-control': '1', 'data-unavailable-reason': activeEvent ? 'Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first' : undefined, 'aria-label': activeEvent ? 'Next day unavailable. Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first.' : 'Advance one day', className: 'flex min-h-[44px] flex-1 rounded-xl py-2.5 text-sm font-bold text-white shadow-sm transition-all motion-reduce:transition-none ' + (activeEvent ? 'cursor-not-allowed opacity-60 ' : 'hover:scale-[1.01] hover:shadow-md ') + (isContrast ? 'bg-black border-2 border-white' : 'bg-gradient-to-r from-amber-800 to-amber-700 hover:from-amber-900 hover:to-amber-800'), style: { boxShadow: '0 2px 8px rgba(217,119,6,0.25)' } }, __alloT('stem.beehive.next_day_2', '\u23E9 Next Day')),
+              h('button', { type: 'button', onClick: function() { advanceDays(5); }, 'aria-disabled': activeEvent ? 'true' : undefined, 'data-beehive-time-control': '5', 'data-unavailable-reason': activeEvent ? 'Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first' : undefined, title: __alloT('stem.beehive.advance_up_to_5_days_pauses_if_a_colony_even','Advance up to 5 days; pauses if a colony event needs a decision'), 'aria-label': activeEvent ? 'Advance 5 days unavailable. Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first.' : 'Advance up to 5 days; pauses if an event needs a decision', className: 'min-h-[44px] rounded-xl px-3 py-2.5 text-sm font-bold transition-all motion-reduce:transition-none ' + (activeEvent ? 'cursor-not-allowed opacity-60 ' : '') + (dk ? 'bg-amber-900/40 text-amber-300 hover:bg-amber-800/50' : 'bg-amber-100 text-amber-800 hover:bg-amber-200') }, __alloT('stem.beehive.5', '\u23ED 5 days')),
+              h('button', { type: 'button', onClick: function() { advanceDays(30); }, 'aria-disabled': activeEvent ? 'true' : undefined, 'data-beehive-time-control': '30', 'data-unavailable-reason': activeEvent ? 'Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first' : undefined, title: __alloT('stem.beehive.advance_up_to_30_days_pauses_if_a_colony_eve','Advance up to 30 days; pauses if a colony event needs a decision'), 'aria-label': activeEvent ? 'Advance 30 days unavailable. Acknowledge ' + (activeEvent.label || 'the active colony event') + ' first.' : __alloT('stem.beehive.advance_30_days_1_month', 'Advance 30 days (1 month)'), className: 'min-h-[44px] rounded-xl px-3 py-2.5 text-sm font-bold transition-all motion-reduce:transition-none ' + (activeEvent ? 'cursor-not-allowed opacity-60 ' : '') + (dk ? 'bg-amber-900/30 text-amber-400 hover:bg-amber-800/40' : 'bg-amber-50 text-amber-800 hover:bg-amber-100') }, __alloT('stem.beehive.30', '\u23ED 30 days'))
             ),
             // Management actions
             h('div', { 'data-live-management-actions': 'true', className: 'bee-management-controls' },
@@ -47628,7 +47628,7 @@ var i = 0;
                   return h('button', { key: btn.label, type: 'button', onClick: function() { if (!enabled) { explainBeeUnavailable(btn.label, btn.locked); return; } btn.onClick(); }, 'aria-disabled': enabled ? undefined : 'true', title: btn.tip,
                     'data-management-action': btn.label, 'data-management-choice': btn.choiceId || undefined, 'data-action-ready': enabled ? 'true' : 'false', 'data-management-recommended': isPriorityMove ? 'true' : undefined, 'data-unavailable-reason': enabled ? undefined : btn.locked, 'data-management-cost': costLabel,
                     'aria-label': (enabled ? __alloAriaFill(__alloT('stem.beehive.a11y_hive_action_ready', '{displayLabel}: {tip}. Effect: {effect}. Cost: {costLabel}. Ready.'), { displayLabel: displayLabel, tip: btn.tip, effect: btn.effect, costLabel: costLabel }) : __alloAriaFill(__alloT('stem.beehive.a11y_hive_action_locked', '{displayLabel}: {tip}. Effect: {effect}. Cost: {costLabel}. {locked}.'), { displayLabel: displayLabel, tip: btn.tip, effect: btn.effect, costLabel: costLabel, locked: btn.locked })),
-                    className: 'bee-live-action rounded-xl border transition-all ' + bg + (enabled ? ' hover:shadow-md hover:-translate-y-0.5' : ' cursor-not-allowed'),
+                    className: 'bee-live-action rounded-xl border transition-all motion-reduce:transition-none ' + bg + (enabled ? ' hover:shadow-md hover:-translate-y-0.5' : ' cursor-not-allowed'),
                     style: { backgroundColor: enabled ? (dk ? '#172b26' : '#fffef8') : (dk ? '#22392f' : '#eef2e7'), color: dk ? '#edf5e9' : '#233d37', borderColor: isPriorityMove ? (dk ? '#fbbf24' : '#b45309') : (dk ? '#3c554b' : '#d8dfd2'), boxShadow: isPriorityMove ? (dk ? '0 0 0 1px rgba(251,191,36,0.45), 0 2px 6px rgba(0,0,0,0.35)' : '0 0 0 1px rgba(180,83,9,0.35), 0 2px 6px rgba(180,83,9,0.12)') : (enabled ? (dk ? '0 1px 3px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.06)') : undefined) }
                   },
                     h('span', { className: 'bee-live-action-heading' }, h('span', { className: 'bee-live-action-icon', 'aria-hidden': 'true' }, btn.icon), h('span', null, displayLabel)),
@@ -47684,7 +47684,7 @@ var i = 0;
                         triggerBeekeeperAction('plant', action.label + ' applied.', action.emoji);
                       },
                       title: __alloAriaFill(__alloT('stem.beehive.a11y_desc_cost_ap', '{desc} (Cost: {cost} AP)'), { desc: action.desc, cost: action.cost }),
-                      className: 'min-h-[44px] text-left p-2 rounded-lg border transition-all ' + (dk ? 'bg-slate-800 border-emerald-700/30 hover:border-emerald-500/50 hover:bg-slate-700' : 'bg-white border-emerald-100 hover:border-emerald-400 hover:shadow-sm') + (actionPoints < action.cost ? ' opacity-40' : '') + (isPriorityEco ? (dk ? ' ring-2 ring-amber-400/80 border-amber-400/70' : ' ring-2 ring-emerald-700 border-emerald-700') : '')
+                      className: 'min-h-[44px] text-left p-2 rounded-lg border transition-all motion-reduce:transition-none ' + (dk ? 'bg-slate-800 border-emerald-700/30 hover:border-emerald-500/50 hover:bg-slate-700' : 'bg-white border-emerald-100 hover:border-emerald-400 hover:shadow-sm') + (actionPoints < action.cost ? ' opacity-40' : '') + (isPriorityEco ? (dk ? ' ring-2 ring-amber-400/80 border-amber-400/70' : ' ring-2 ring-emerald-700 border-emerald-700') : '')
                     },
                       h('div', { className: 'flex items-center gap-1' },
                         h('span', null, action.emoji),
@@ -47755,7 +47755,7 @@ var i = 0;
                       onClick: function () { upd2('aiLevel', L.id); },
                       'aria-label': 'Reading level: ' + L.label + (active ? ' (selected)' : ''),
                       'aria-pressed': active,
-                      className: 'px-2.5 py-1 rounded text-[0.6875rem] font-bold ' + (active ? 'bg-purple-600 text-white' : (dk ? 'bg-slate-800 text-purple-300 border border-purple-500/40' : 'transition-colors bg-white text-purple-700 border border-purple-200 hover:bg-purple-100'))
+                      className: 'px-2.5 py-1 rounded text-[0.6875rem] font-bold ' + (active ? 'bg-purple-600 text-white' : (dk ? 'bg-slate-800 text-purple-300 border border-purple-500/40' : 'transition-colors motion-reduce:transition-none bg-white text-purple-700 border border-purple-200 hover:bg-purple-100'))
                     }, L.label);
                   })
                 ),
@@ -47763,7 +47763,7 @@ var i = 0;
                   onClick: explain,
                   disabled: aiLoading,
                   'aria-label': 'Generate AI explanation for ' + viewLabel + ' at ' + ((LEVELS.find(function (L) { return L.id === aiLevel; }) || {}).label || 'Grade 5') + ' level',
-                  className: 'transition-colors px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50'
+                  className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50'
                 }, aiLoading ? '\u23F3 Thinking...' : (aiText ? '\uD83D\uDD04 Re-explain' : '\uD83E\uDDE0 Explain'))
               ),
               aiError && h('p', { className: 'text-[0.6875rem] text-rose-500', role: 'alert' }, aiError),
@@ -47825,7 +47825,7 @@ var i = 0;
                           ];
                         })
                       ];
-              return h('div', { key: sc.viewId, className: 'rounded-xl border p-3 transition-all hover:shadow-md flex flex-col justify-between gap-2.5 ' + (dk ? 'bg-slate-800 border-slate-700 hover:border-amber-600/40' : 'bg-white border-slate-200 hover:border-amber-300'), style: { boxShadow: dk ? '0 1px 3px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.05)' } },
+              return h('div', { key: sc.viewId, className: 'rounded-xl border p-3 transition-all motion-reduce:transition-none hover:shadow-md flex flex-col justify-between gap-2.5 ' + (dk ? 'bg-slate-800 border-slate-700 hover:border-amber-600/40' : 'bg-white border-slate-200 hover:border-amber-300'), style: { boxShadow: dk ? '0 1px 3px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.05)' } },
                 h('div', null,
                   h('svg', {
                     className: 'bee-science-card-diagram',
@@ -47844,7 +47844,7 @@ var i = 0;
                   type: 'button',
                   'data-science-card-open': sc.viewId,
                   'aria-pressed': isCurrentView,
-                  className: 'w-full min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold transition-colors text-left flex items-center justify-between gap-2 ' + (isCurrentView
+                  className: 'w-full min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none text-left flex items-center justify-between gap-2 ' + (isCurrentView
                     ? (dk ? 'bg-amber-500/20 text-amber-200 border-amber-400/60' : 'bg-amber-100 text-amber-950 border-amber-400')
                     : (dk ? 'bg-slate-900/80 text-amber-300 border-slate-600 hover:border-amber-400/60 hover:bg-slate-900' : 'bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100')),
                   onClick: function() {

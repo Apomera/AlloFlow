@@ -133,17 +133,25 @@ var _lazyIcon = function (name) {
       var aText = String(faq.answer || '').trim();
       var evText = String(faq.evidence || faq.quote || faq.sourceRef || '').trim();
       var full = ['Q: ' + qText, 'A: ' + aText, evText ? 'Source evidence: ' + evText : ''].filter(Boolean).join('\n');
-      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        Promise.resolve(navigator.clipboard.writeText(full)).then(function () {
-          if (!faqMountedRef.current) return;
-          setCopiedFaqIdx(idx);
-          announceFaq(label('faq.copied_sr', 'Copied question and answer to clipboard.'));
-          if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-          copyTimerRef.current = setTimeout(function () {
-            copyTimerRef.current = null;
-            if (faqMountedRef.current) setCopiedFaqIdx(function (cur) { return cur === idx ? -1 : cur; });
-          }, 2000);
+      var onFaqCopied = function () {
+        if (!faqMountedRef.current) return;
+        setCopiedFaqIdx(idx);
+        announceFaq(label('faq.copied_sr', 'Copied question and answer to clipboard.'));
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(function () {
+          copyTimerRef.current = null;
+          if (faqMountedRef.current) setCopiedFaqIdx(function (cur) { return cur === idx ? -1 : cur; });
+        }, 2000);
+      };
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        Promise.resolve(window.alloCopyText(full)).then(function (ok) {
+          if (ok) { onFaqCopied(); return; }
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            Promise.resolve(navigator.clipboard.writeText(full)).then(onFaqCopied).catch(function () {});
+          }
         }).catch(function () {});
+      } else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(full)).then(onFaqCopied).catch(function () {});
       }
     };
     var toggleFaq = function (idx) {

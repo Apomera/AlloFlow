@@ -58,10 +58,10 @@ const outputCode = `/**
     console.log('[CDN] SeatingChart already loaded, skipping');
     return;
   }
-  if (!document.getElementById("seating-chart-a11y")) {
+  if (typeof document !== "undefined" && document.head && typeof document.getElementById === "function" && typeof document.createElement === "function" && !document.getElementById("seating-chart-a11y")) {
     var _s = document.createElement("style");
     _s.id = "seating-chart-a11y";
-    _s.textContent = ".seating-map-item:focus-visible > rect { stroke: #0f172a !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #0f172a); } @media (forced-colors: active) { .seating-map-item:focus-visible > rect { stroke: Highlight !important; stroke-width: 3px !important; filter: none !important; } } @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }";
+    _s.textContent = "[data-seating-chart-dialog='true'] button, [data-seating-chart-dialog='true'] a, [data-seating-chart-dialog='true'] input, [data-seating-chart-dialog='true'] select, [data-seating-chart-dialog='true'] textarea, [data-seating-chart-dialog='true'] [role='button'] { touch-action: manipulation; } [data-seating-chart-dialog='true'] :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; } .seating-map-item:focus-visible > rect { stroke: #0f172a !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #0f172a); } @media (forced-colors: active) { [data-seating-chart-dialog='true'] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } .seating-map-item:focus-visible > rect { stroke: Highlight !important; stroke-width: 3px !important; filter: none !important; } } @media (prefers-reduced-motion: reduce) { [data-seating-chart-dialog='true'], [data-seating-chart-dialog='true'] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }";
     document.head.appendChild(_s);
   }
   (function() {

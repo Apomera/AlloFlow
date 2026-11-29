@@ -855,7 +855,19 @@ function MeetingDocsPanel(props) {
       }
       addToast(tt("meetdocs.copy_failed", "Could not copy automatically — use Download instead."), "warning");
     };
-    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      Promise.resolve(window.alloCopyText(payload)).then((ok) => {
+        if (ok) {
+          markCopied();
+          return;
+        }
+        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }, fallbackCopy);
+    } else if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
     } else {
       fallbackCopy();

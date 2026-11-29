@@ -2593,6 +2593,8 @@
       utter.lang = item.lang || document.documentElement.lang || 'en-US';
       utter.onend = onEnd;
       utter.onerror = onEnd;
+      var isMuted = (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)));
+      if (isMuted) { onEnd(); return; }
       window.speechSynthesis.speak(utter);
     }
 

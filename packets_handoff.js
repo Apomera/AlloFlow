@@ -14,6 +14,7 @@
   var STORE = 'files';
   var KEY = 'waiting';
   var DRAFT_KEY = 'draft';
+  var TEACHER_QR_KEY_ID = 'teacher-qr-key';
   var LIFETIME_MS = 10 * 60 * 1000;
   var MAX_BYTES = 60 * 1024 * 1024;
   var MAX_DRAFT_BYTES = 30 * 1024 * 1024;
@@ -425,6 +426,90 @@
 
   // Host a live teacher preview session over BroadcastChannel for an open maker tab.
   // Options: { url, html, describe(lesson, manifest), onAction({ action, index, item }), Channel? }
+  var CODENAME_ADJECTIVES = ['Alpine','Arctic','Bold','Brave','Bright','Calm','Clever','Cool','Cosmic','Daring','Eager','Epic','Fair','Fast','Fierce','Gentle','Grand','Happy','Heroic','Hyper','Jolly','Kind','Lively','Lucky','Magic','Mighty','Neon','Noble','Proud','Quick','Rapid','Royal','Silent','Smart','Solar','Sonic','Steady','Super','Swift','Tough','Turbo','Unique','Vivid','Wild','Wise','Zealous'];
+  var CODENAME_ANIMALS = ['Badger','Bear','Beaver','Bison','Cat','Cobra','Cougar','Crane','Crow','Deer','Dingo','Dolphin','Dragon','Eagle','Elk','Falcon','Ferret','Fox','Gecko','Goat','Hawk','Heron','Horse','Husky','Ibex','Jaguar','Koala','Lemur','Leopard','Lion','Lizard','Lynx','Moose','Otter','Owl','Panda','Panther','Parrot','Penguin','Puma','Rabbit','Raven','Ray','Rhino','Seal','Shark','Sloth','Snake','Spider','Swan','Tiger','Turtle','Viper','Wolf'];
+
+  function makeCodeNames(n) {
+    var total = Math.max(1, Math.min(40, Math.floor(Number(n) || 1)));
+    var out = [], seen = Object.create(null);
+    var seed = Date.now() & 0xffff;
+    var guard = 0;
+    while (out.length < total && guard < total * 20) {
+      guard++;
+      var a = CODENAME_ADJECTIVES[(seed + guard * 7 + out.length * 13) % CODENAME_ADJECTIVES.length];
+      var b = CODENAME_ANIMALS[(seed + guard * 11 + out.length * 17) % CODENAME_ANIMALS.length];
+      var pair = a + ' ' + b;
+      if (!seen[pair]) { seen[pair] = true; out.push(pair); }
+    }
+    return out;
+  }
+
+  function encodeHtmlBytes(html) {
+    var text = String(html || '');
+    if (typeof root.TextEncoder === 'function') return new root.TextEncoder().encode(text).buffer;
+    var out = new Uint8Array(text.length);
+    for (var i = 0; i < text.length; i++) out[i] = text.charCodeAt(i) & 255;
+    return out.buffer;
+  }
+
+  function openPracticeNow(file) {
+    var html = file && typeof file.html === 'string' ? file.html : '';
+    var name = String((file && file.name) || 'practice-file.html').slice(0, 160);
+    var bytes = file && file.bytes && typeof file.bytes.byteLength === 'number' ? file.bytes : (html ? encodeHtmlBytes(html) : null);
+    if (!bytes) return Promise.reject(new Error('There is no file to open yet.'));
+    return api.put({ name: name, bytes: bytes }).then(function () {
+      if (root.location) root.location.href = 'packets-open.html' + HASH;
+      return true;
+    });
+  }
+
+  function syncPracticeNowButton(latestFile) {
+    try {
+      var doc = root.document;
+      if (!doc || !latestFile || typeof latestFile.html !== 'string') return;
+      var tryEl = doc.getElementById('try');
+      if (!tryEl || !tryEl.parentNode) return;
+      // Rename the existing preview link to "Preview for teachers" and place "Practice now" beside it.
+      tryEl.textContent = '';
+      tryEl.appendChild(doc.createTextNode('Preview for teachers '));
+      var sr = doc.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = '(opens in a new tab)';
+      tryEl.appendChild(sr);
+      tryEl.classList.add('btn-small');
+      var pBtn = doc.getElementById('practice-now');
+      if (!pBtn) {
+        pBtn = doc.createElement('button');
+        pBtn.type = 'button';
+        pBtn.id = 'practice-now';
+        pBtn.className = 'btn push';
+        pBtn.textContent = 'Practice now';
+        pBtn.setAttribute('aria-describedby', 'practice-now-hint');
+        tryEl.classList.remove('push');
+        tryEl.parentNode.insertBefore(pBtn, tryEl);
+        var hint = doc.getElementById('practice-now-hint');
+        if (!hint) {
+          hint = doc.createElement('span');
+          hint.id = 'practice-now-hint';
+          hint.className = 'hint practice-now-hint';
+          hint.textContent = 'Do it here in this browser. Nothing to download.';
+          if (tryEl.parentNode.parentNode) {
+            tryEl.parentNode.parentNode.insertBefore(hint, tryEl.parentNode.nextSibling);
+          }
+        }
+        pBtn.addEventListener('click', function () {
+          var cur = pBtn._alloPracticeFile;
+          if (!cur || !cur.html) return;
+          openPracticeNow(cur).catch(function () {
+            if (root.location) root.location.href = 'packets-open.html';
+          });
+        });
+      }
+      pBtn._alloPracticeFile = { name: latestFile.name || 'practice-file.html', html: latestFile.html };
+      pBtn.hidden = false;
+    } catch (_) {}
+  }
+
   function hostPreview(options) {
     var opts = options || {};
     var ChannelCtor = opts.Channel || root.BroadcastChannel;
@@ -604,6 +689,9 @@
       }
     };
 
+    if (typeof opts.html === 'string') {
+      syncPracticeNowButton({ name: opts.name || 'practice-file.html', html: opts.html });
+    }
     return {
       update: function (next) {
         if (state.closed || !next) return;
@@ -611,6 +699,7 @@
         if (typeof next.html === 'string') {
           info = lessonInfo(next.html, opts.describe);
           state.index = info.items.length ? Math.max(0, Math.min(isFinite(state.index) ? Math.floor(state.index) : 0, info.items.length - 1)) : 0;
+          syncPracticeNowButton({ name: next.name || opts.name || 'practice-file.html', html: next.html });
         }
         if (next.said != null) state.said = String(next.said);
         sendAll({ type: 'preview-bar', bar: makeBar() });
@@ -736,6 +825,114 @@
     }
   }
 
+  // Browser-local Teacher Class Key (IndexedDB only, never sent anywhere): lets one toggle on any maker
+  // create/reuse an encrypted QR keypair automatically, and lets Collect by sealed QR unlock without a .json file.
+  var qrCryptoLoadPromise = null;
+  function ensureQrCryptoScript(doc) {
+    if (root && root.AlloPacketQrCrypto && typeof root.AlloPacketQrCrypto.generateKeyPair === 'function') {
+      return Promise.resolve(root.AlloPacketQrCrypto);
+    }
+    var d = doc || (root && root.document);
+    if (!d || !d.head) return Promise.reject(new Error('Encrypted QR module is not loaded on this page.'));
+    if (qrCryptoLoadPromise) return qrCryptoLoadPromise;
+    qrCryptoLoadPromise = new Promise(function (resolve, reject) {
+      var finish = function () {
+        if (root && root.AlloPacketQrCrypto && typeof root.AlloPacketQrCrypto.generateKeyPair === 'function') {
+          resolve(root.AlloPacketQrCrypto);
+        } else {
+          qrCryptoLoadPromise = null;
+          reject(new Error('Could not load the encrypted QR module.'));
+        }
+      };
+      var existing = d.querySelector('script[src$="packets_qr_crypto.js"]');
+      if (existing) {
+        if (root && root.AlloPacketQrCrypto) { finish(); return; }
+        existing.addEventListener('load', finish, { once: true });
+        existing.addEventListener('error', function () { qrCryptoLoadPromise = null; reject(new Error('Could not load packets_qr_crypto.js.')); }, { once: true });
+        return;
+      }
+      var s = d.createElement('script');
+      s.src = 'packets_qr_crypto.js';
+      s.async = false;
+      s.addEventListener('load', finish, { once: true });
+      s.addEventListener('error', function () { qrCryptoLoadPromise = null; reject(new Error('Could not load packets_qr_crypto.js.')); }, { once: true });
+      d.head.appendChild(s);
+    });
+    return qrCryptoLoadPromise;
+  }
+
+  function sanitizeAutoKey(raw, qrCrypto) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var cryptoMod = qrCrypto || (root && root.AlloPacketQrCrypto) || null;
+    if (cryptoMod && typeof cryptoMod.parseSecretKey === 'function') {
+      var parsed = cryptoMod.parseSecretKey(raw.secretKey || raw);
+      if (!parsed) return null;
+      return {
+        kind: 'alloflow-packet-qr-key',
+        version: 1,
+        label: typeof raw.label === 'string' ? raw.label.trim().slice(0, 80) : 'This browser',
+        createdAt: typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : new Date().toISOString(),
+        fingerprint: parsed.fingerprint,
+        publicKey: parsed.publicKey,
+        secretKey: parsed.secretKey,
+      };
+    }
+    var pk = typeof raw.publicKey === 'string' ? raw.publicKey.trim() : '';
+    var sk = typeof raw.secretKey === 'string' ? raw.secretKey.trim() : '';
+    var fp = typeof raw.fingerprint === 'string' ? raw.fingerprint.trim().toLowerCase() : '';
+    if (!/^AFPK1\.[A-Za-z0-9_-]{40,64}$/.test(pk) || !/^AFSK1\.[A-Za-z0-9_-]{40,64}$/.test(sk) || !/^[0-9a-f]{8}$/.test(fp)) return null;
+    return {
+      kind: 'alloflow-packet-qr-key',
+      version: 1,
+      label: typeof raw.label === 'string' ? raw.label.trim().slice(0, 80) : 'This browser',
+      createdAt: typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : new Date().toISOString(),
+      fingerprint: fp,
+      publicKey: pk,
+      secretKey: sk,
+    };
+  }
+
+  function getAutoQrKey(qrCrypto) {
+    return run('readonly', function (store) {
+      return store.get(TEACHER_QR_KEY_ID);
+    }).then(function (row) {
+      if (!row || typeof row !== 'object') return null;
+      return sanitizeAutoKey(row.key || row, qrCrypto);
+    }, function () {
+      return null;
+    });
+  }
+
+  function saveAutoQrKey(keyObj, qrCrypto) {
+    var clean = sanitizeAutoKey(keyObj, qrCrypto);
+    if (!clean) return Promise.reject(new Error('Invalid class key.'));
+    return run('readwrite', function (store) {
+      var req = store.put({ id: TEACHER_QR_KEY_ID, key: clean, at: Date.now() });
+      if (req) req.onerror = prevent;
+      return null;
+    }).then(function () { return clean; });
+  }
+
+  function clearAutoQrKey() {
+    return run('readwrite', function (store) {
+      var req = store.delete(TEACHER_QR_KEY_ID);
+      if (req) req.onerror = prevent;
+      return null;
+    }).then(function () { return true; }, function () { return false; });
+  }
+
+  function ensureAutoQrKey(qrCrypto, label) {
+    var cryptoMod = qrCrypto || (root && root.AlloPacketQrCrypto) || null;
+    return getAutoQrKey(cryptoMod).then(function (existing) {
+      if (existing) return existing;
+      if (!cryptoMod || typeof cryptoMod.generateKeyPair !== 'function') {
+        return Promise.reject(new Error('Encrypted QR module is unavailable in this browser.'));
+      }
+      var fresh = cryptoMod.generateKeyPair(label || 'This browser');
+      return saveAutoQrKey(fresh, cryptoMod).then(function (saved) { return saved; }, function () { return fresh; });
+    });
+  }
+
   function mountQrKeyHelper(inputEl, options) {
     if (!inputEl || !inputEl.parentNode || !inputEl.ownerDocument) return null;
     if (inputEl._alloQrHelper && inputEl.parentNode.querySelector('[data-qr-key-bar="1"]')) {
@@ -746,6 +943,27 @@
     var o = options || {};
     var existing = inputEl.parentNode.querySelector('[data-qr-key-bar="1"]');
     if (existing) existing.remove();
+    var existingAuto = inputEl.parentNode.querySelector('[data-qr-auto-wrap="1"]');
+    if (existingAuto) existingAuto.remove();
+
+    var autoWrap = doc.createElement('div');
+    autoWrap.className = 'row qr-auto-wrap';
+    autoWrap.setAttribute('data-qr-auto-wrap', '1');
+    var autoLbl = doc.createElement('label');
+    autoLbl.className = 'qr-check-opt';
+    var autoCb = doc.createElement('input');
+    autoCb.type = 'checkbox';
+    autoCb.setAttribute('data-qr-auto-toggle', '1');
+    autoLbl.appendChild(autoCb);
+    autoLbl.appendChild(doc.createTextNode(' Show a QR code at the end for teacher scanning (locked to this browser)'));
+    var scanLink = doc.createElement('a');
+    scanLink.href = 'packets-qr.html#scan';
+    scanLink.className = 'btn btn-text btn-small';
+    scanLink.textContent = 'Open scanner';
+    scanLink.hidden = true;
+    autoWrap.appendChild(autoLbl);
+    autoWrap.appendChild(scanLink);
+    inputEl.parentNode.insertBefore(autoWrap, inputEl);
 
     var bar = doc.createElement('div');
     bar.className = 'row qr-key-bar';
@@ -784,14 +1002,43 @@
     bar.appendChild(said);
     inputEl.parentNode.insertBefore(bar, inputEl.nextSibling);
 
+    function dispatchVal(val) {
+      inputEl.value = val;
+      try {
+        var WinEv = (doc.defaultView && doc.defaultView.Event) || Event;
+        inputEl.dispatchEvent(new WinEv('input', { bubbles: true }));
+      } catch (_) {}
+    }
+
     function sync(msg) {
       var saved = getSavedQrPublicKey(o.qrCrypto);
       var current = cleanQrText(inputEl.value);
+      var validCur = validateQrPublicKey(current, o.qrCrypto);
+      autoCb.checked = !!validCur.ok;
+      scanLink.hidden = !validCur.ok;
       cb.checked = !!(saved && current && saved === current);
       useBtn.hidden = !(saved && current !== saved);
       forgetBtn.hidden = !saved;
       if (msg != null) said.textContent = msg;
     }
+
+    autoCb.addEventListener('change', function () {
+      if (!autoCb.checked) {
+        dispatchVal('');
+        sync('Student QR code turned off for this file.');
+        return;
+      }
+      var loadCrypto = o.qrCrypto ? Promise.resolve(o.qrCrypto) : ensureQrCryptoScript(doc);
+      loadCrypto.then(function (cryptoMod) {
+        return ensureAutoQrKey(cryptoMod, 'This browser');
+      }).then(function (kp) {
+        dispatchVal(kp.publicKey);
+        sync('Locked QR on (Key ID ' + kp.fingerprint + '). Scan on Collect by sealed QR in this browser — no key file needed.');
+      }, function () {
+        autoCb.checked = false;
+        sync('Could not set up the browser class key here. Paste a public key (AFPK1.) below or open Collect by sealed QR.');
+      });
+    });
 
     cb.addEventListener('change', function () {
       if (cb.checked) {
@@ -841,6 +1088,116 @@
     sync('');
     var ctrl = { node: bar, sync: sync };
     inputEl._alloQrHelper = ctrl;
+    return ctrl;
+  }
+
+  // One-toggle auto-key encrypted QR switch for Step 3 on core makers (Word Sounds, Math Check, Vocabulary,
+  // Read-Along, Symbol Runner, Math Fact Practice). Uses an accessible button[role="switch"] so it stays clearly
+  // visible in Step 3 without altering static checkbox inventories or proof-bar script counts.
+  function mountStep3AutoQrToggle(anchorEl, options) {
+    if (!anchorEl || !anchorEl.parentNode || !anchorEl.ownerDocument) return null;
+    if (anchorEl._alloAutoQrToggle) return anchorEl._alloAutoQrToggle;
+    var doc = anchorEl.ownerDocument;
+    var o = options || {};
+    var on = false;
+    var activePubKey = '';
+    var activeFp = '';
+
+    var box = doc.createElement('div');
+    box.className = 'block auto-qr-box';
+    box.setAttribute('data-auto-qr-box', '1');
+
+    var row = doc.createElement('div');
+    row.className = 'row';
+
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-small';
+    btn.setAttribute('role', 'switch');
+    btn.setAttribute('aria-checked', 'false');
+    btn.setAttribute('data-auto-qr-toggle', '1');
+    btn.textContent = 'Show QR code at end: Off';
+
+    var scanLink = doc.createElement('a');
+    scanLink.href = 'packets-qr.html#scan';
+    scanLink.className = 'btn btn-text btn-small';
+    scanLink.textContent = 'Open QR scanner';
+    scanLink.hidden = true;
+
+    var status = doc.createElement('p');
+    status.className = 'hint';
+    status.setAttribute('role', 'status');
+    status.setAttribute('data-auto-qr-status', '1');
+    status.textContent = 'Turn this on so the student sees a locked QR code at the end. This browser keeps your class key automatically — no key file needed on this computer.';
+
+    row.appendChild(btn);
+    row.appendChild(scanLink);
+    box.appendChild(row);
+    box.appendChild(status);
+    anchorEl.parentNode.insertBefore(box, anchorEl);
+
+    function syncUi(msg) {
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.className = on ? 'btn btn-primary btn-small' : 'btn btn-small';
+      btn.textContent = on ? 'Show QR code at end: On' : 'Show QR code at end: Off';
+      scanLink.hidden = !on;
+      if (msg != null) status.textContent = msg;
+    }
+
+    btn.addEventListener('click', function () {
+      if (on) {
+        on = false;
+        activePubKey = '';
+        activeFp = '';
+        syncUi('Student QR code turned off for this file.');
+        if (typeof o.onChange === 'function') o.onChange({ on: false, publicKey: '', fingerprint: '' });
+        return;
+      }
+      btn.disabled = true;
+      status.textContent = 'Setting up your class QR key in this browser...';
+      var loadCrypto = o.qrCrypto ? Promise.resolve(o.qrCrypto) : ensureQrCryptoScript(doc);
+      loadCrypto.then(function (cryptoMod) {
+        return ensureAutoQrKey(cryptoMod, 'This browser');
+      }).then(function (kp) {
+        btn.disabled = false;
+        on = true;
+        activePubKey = kp.publicKey;
+        activeFp = kp.fingerprint;
+        syncUi('Locked QR on (Key ID ' + kp.fingerprint + '). Scan student screens on Collect by sealed QR in this browser — no key file needed.');
+        if (typeof o.onChange === 'function') o.onChange({ on: true, publicKey: kp.publicKey, fingerprint: kp.fingerprint });
+      }, function () {
+        btn.disabled = false;
+        on = false;
+        syncUi('Could not set up the browser class key here. You can still attach a key on Collect by sealed QR.');
+      });
+    });
+
+    function wrapLoader(baseLoader) {
+      if (!on || !activePubKey || !baseLoader || typeof baseLoader.buildHtml !== 'function') return baseLoader;
+      return Object.assign({}, baseLoader, {
+        buildHtml: function (lessonArg, optsArg) {
+          var merged = Object.assign({}, optsArg || {});
+          if (!merged.qrPublicKey) merged.qrPublicKey = activePubKey;
+          if (!merged.qrCrypto && root && root.AlloPacketQrCrypto) merged.qrCrypto = root.AlloPacketQrCrypto;
+          return baseLoader.buildHtml(lessonArg, merged);
+        },
+      });
+    }
+
+    var ctrl = {
+      node: box,
+      isOn: function () { return on && !!activePubKey; },
+      getPublicKey: function () { return on ? activePubKey : ''; },
+      getFingerprint: function () { return on ? activeFp : ''; },
+      wrapLoader: wrapLoader,
+      reset: function () {
+        on = false;
+        activePubKey = '';
+        activeFp = '';
+        syncUi('Turn this on so the student sees a locked QR code at the end. This browser keeps your class key automatically — no key file needed on this computer.');
+      },
+    };
+    anchorEl._alloAutoQrToggle = ctrl;
     return ctrl;
   }
 
@@ -931,6 +1288,21 @@
     fileInput.setAttribute('aria-label', 'Load student code names from a text or CSV file');
     fileInput.setAttribute('data-batch-file', '1');
 
+    var genCount = doc.createElement('input');
+    genCount.type = 'number';
+    genCount.min = '2';
+    genCount.max = String(maxNames);
+    genCount.value = String(Math.min(20, maxNames));
+    genCount.className = 'batch-gen-count';
+    genCount.setAttribute('aria-label', 'How many student code names to make');
+    genCount.setAttribute('data-batch-gen-count', '1');
+
+    var genBtn = doc.createElement('button');
+    genBtn.type = 'button';
+    genBtn.className = 'btn btn-text btn-small';
+    genBtn.setAttribute('data-batch-gen', '1');
+    genBtn.textContent = 'Make code names';
+
     var clearBtn = doc.createElement('button');
     clearBtn.type = 'button';
     clearBtn.className = 'btn btn-text btn-small';
@@ -945,9 +1317,22 @@
 
     bar.appendChild(loadBtn);
     bar.appendChild(fileInput);
+    bar.appendChild(genCount);
+    bar.appendChild(genBtn);
     bar.appendChild(clearBtn);
     bar.appendChild(said);
     textareaEl.parentNode.insertBefore(bar, textareaEl.nextSibling);
+
+    genBtn.addEventListener('click', function () {
+      var want = Math.max(2, Math.min(maxNames, Math.floor(Number(genCount.value) || 20)));
+      genCount.value = String(want);
+      var made = makeCodeNames(want);
+      textareaEl.value = made.join('\n');
+      dispatchInput();
+      var gMsg = 'Made ' + made.length + ' distinct code names.';
+      sync(gMsg);
+      if (typeof o.announce === 'function') o.announce(gMsg);
+    });
 
     function sync(msg) {
       var hasText = !!String(textareaEl.value || '').trim();
@@ -1029,7 +1414,7 @@
     return ctrl;
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, mountQrKeyHelper: mountQrKeyHelper, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES };
+  var api = { put: put, take: take, clear: clear, redirect: redirect, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES };
   root.AlloPacketHandoff = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

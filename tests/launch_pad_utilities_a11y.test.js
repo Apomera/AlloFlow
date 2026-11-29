@@ -18,7 +18,10 @@ describe('Launch-pad language and setup utility accessibility', () => {
     expect(source).toContain('ref={langTriggerRef}');
     expect(source).toContain("list.querySelector('button[aria-pressed=\"true\"]')");
     expect(source).toContain("if (event.key === 'Escape')");
-    expect(source).toContain('if (langTriggerRef.current) langTriggerRef.current.focus();');
+    // 2026-11-27: focus restoration moved into closeLanguageMenu() with an isConnected guard.
+    expect(source).toContain('var trigger = langTriggerRef.current;');
+    expect(source).toContain('trigger.focus();');
+    expect(source).toContain('closeLanguageMenu();');
     expect(source).toContain('document.removeEventListener');
   });
 

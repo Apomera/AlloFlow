@@ -1370,6 +1370,51 @@ window.SelHub = window.SelHub || {
 
           // Tabs (scrollable row)
           (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('strengths', h, ctx) : null),
+          (function() {
+            var buildTxt = function() {
+              var picked = Array.isArray(d.topStrengths) ? d.topStrengths : (Array.isArray(d.selectedStrengths) ? d.selectedStrengths : []);
+              var grat = Array.isArray(d.gratitudeEntries) ? d.gratitudeEntries : [];
+              var lines = ['Strengths Finder — My Strengths Summary', 'Current tab: ' + (tab || 'discover') + ' | Top strengths: ' + picked.length + ' | Gratitude entries: ' + grat.length];
+              if (picked.length) lines.push('My strengths: ' + picked.map(function(s) { return typeof s === 'string' ? s : (s && (s.name || s.label || s.id) || ''); }).filter(Boolean).join(', '));
+              return lines.join('\n');
+            };
+            var toast = typeof addToast === 'function' ? addToast : function() {};
+            var ann = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+            var speak = function() {
+              var clean = buildTxt().replace(/\s+/g, ' ').trim();
+              try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { toast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+              if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+              try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+              try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+            };
+            var copy = function() {
+              var body = buildTxt();
+              var okFn = function() { toast('Strengths summary copied to clipboard', 'success'); ann('Strengths summary copied to clipboard.'); };
+              var errFn = function() { toast('Copy failed — try Download .txt', 'warning'); };
+              if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+            };
+            var dl = function() {
+              try {
+                var blob = new Blob([buildTxt()], { type: 'text/plain;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a'); link.href = url; link.download = 'sel-strengths-summary.txt';
+                document.body.appendChild(link); link.click(); document.body.removeChild(link);
+                setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                toast('Downloaded sel-strengths-summary.txt', 'success'); ann('Strengths summary downloaded.');
+              } catch (_) { toast('Could not download file', 'warning'); }
+            };
+            var bStyle = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _strBd('#475569'), background: _strBg('#1e293b'), color: _strFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
+            return h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export Strengths summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', padding: '6px 14px 0' } },
+              h('button', { type: 'button', onClick: speak, style: bStyle }, '🔊 Listen'),
+              h('button', { type: 'button', onClick: copy, style: bStyle }, '📋 Copy summary'),
+              h('button', { type: 'button', onClick: dl, style: bStyle }, '⬇ Download .txt')
+            );
+          })(),
           h('div', { role: 'tablist', 'aria-label': 'Strengths Finder activities', style: { display: 'flex', overflowX: 'auto', borderBottom: '1px solid rgba(245,158,11,0.15)', background: 'rgba(15,23,42,0.8)', scrollbarWidth: 'none' } },
             strengthTabs.map(function(t) {
               var active = tab === t.id;
@@ -2482,7 +2527,7 @@ window.SelHub = window.SelHub || {
                 ) : null
               ),
               h('div', { style: { display: 'flex', gap: 6 } },
-                h('input', { type: 'text', 'aria-label': 'Ask the strengths coach', value: aiInput, onChange: function(e) { upd({ aiInput: e.target.value }); }, onKeyDown: function(e) { if (e.key === 'Enter' && aiInput.trim()) askAI(); }, placeholder: band === 'elementary' ? 'Ask me about your strengths...' : 'Ask about your strengths, growth areas, or how to apply them...', style: { flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 12 } }),
+                h('input', { type: 'text', 'aria-label': 'Ask the strengths coach', value: aiInput, onChange: function(e) { upd({ aiInput: e.target.value }); }, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && aiInput.trim()) askAI(); }, placeholder: band === 'elementary' ? 'Ask me about your strengths...' : 'Ask about your strengths, growth areas, or how to apply them...', style: { flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 12 } }),
                 h('button', { 'aria-label': aiLoading ? 'Strengths coach is responding' : 'Send question to strengths coach', onClick: askAI, disabled: aiLoading, style: { padding: '10px 16px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: aiLoading ? 'wait' : 'pointer' } }, aiLoading ? '\u23F3' : '\u2191')
               ),
               // Quick questions

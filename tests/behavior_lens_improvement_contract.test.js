@@ -167,7 +167,7 @@ describe('Behavior Lens improvement contracts', () => {
     // Since 2026-09-24 the export panel uses the shared csvCell, which also neutralises a
     // leading tab or carriage return and quotes every cell (its own escaper did neither).
     expect(source).toContain('const csvEscape = csvCell;');
-    expect(source).toContain("/^[=+\\-@\\t\\r]/.test(s)) s = \"'\" + s;");
+    expect(source).toContain("/^(?:[\\t\\r\\n ]*[=+\\-@|]|[\\t\\r\\n])/.test(s)) s = \"'\" + s;");
     expect(source).toContain("return '\"' + s.replace(/\"/g, '\"\"') + '\"';");
     expect(source).toContain('runtime.summarizeIntensity');
     expect(source).toContain('intensityN');

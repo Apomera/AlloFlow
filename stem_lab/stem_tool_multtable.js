@@ -1258,7 +1258,7 @@ window.StemLab = window.StemLab || {
     try {
       if (typeof window !== 'undefined' && typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
     } catch (e) { /* mute getter threw */ }
-    return !!(typeof window !== 'undefined' && window._alloGlobalMute);
+    return !!(typeof window !== 'undefined' && (window._alloGlobalMute || window.__alloGlobalMuted === true));
   }
   function getAudioCtx() {
     if (isMultTableGlobalMuted()) return null;
@@ -2344,9 +2344,19 @@ window.StemLab = window.StemLab || {
       }
 
       // ── AI hint: only through the host's guarded getHint, never raw callGemini ──
-      var aiCanAsk = typeof ctx.getHint === 'function' && ctx.aiHintsEnabled !== false && ctx.aiAvailable !== false && ctx.callGemini !== null &&
+      var _mtHostAiUsable = true;
+      if (typeof window !== 'undefined' && typeof window.__alloAiUsable !== 'undefined') {
+        try {
+          _mtHostAiUsable = typeof window.__alloAiUsable === 'function'
+            ? !!window.__alloAiUsable('text', typeof ctx.callGemini === 'function' ? ctx.callGemini : ctx.getHint)
+            : !!window.__alloAiUsable;
+        } catch (e) { _mtHostAiUsable = false; }
+      }
+      var aiCanAsk = typeof ctx.getHint === 'function' && !ctx.getHint._alloQrBlocked &&
+        ctx.aiHintsEnabled !== false && ctx.aiAvailable !== false && ctx.callGemini !== null &&
         !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled || window.__alloAiSecretsLocked)) &&
-        !(ctx.callGemini && ctx.callGemini._alloQrBlocked);
+        !(ctx.callGemini && ctx.callGemini._alloQrBlocked) &&
+        _mtHostAiUsable;
       function setAiHint(key, text) {
         setLabToolData(function(prev) {
           var ext = prev._multExt || {};

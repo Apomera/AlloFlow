@@ -11,11 +11,31 @@
   var React = window.React;
   if (!React) { console.error('[OnboardingCoach] React not found on window'); return; }
 
+var ONBOARDING_COACH_A11Y_CSS_ID = "allo-onboarding-coach-a11y-css";
+function _ensureOnboardingCoachA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById(ONBOARDING_COACH_A11Y_CSS_ID)) return;
+  var style = document.createElement("style");
+  style.id = ONBOARDING_COACH_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-onboarding-coach="true"], [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-onboarding-coach="true"]:focus-visible, [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    "@media (forced-colors: active) {",
+    '  [data-onboarding-coach="true"] [role="dialog"], [data-onboarding-coach="true"] [role="alertdialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-onboarding-coach="true"]:focus-visible, [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    "}",
+    "@media (prefers-reduced-motion: reduce) {",
+    '  [data-onboarding-coach="true"], [data-onboarding-coach="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    "}"
+  ].join("\n");
+  document.head.appendChild(style);
+}
 function useCoachDialogFocus(isOpen, dialogRef, onClose, initialFocusRef, fallbackReturnRef) {
   var closeRef = React.useRef(onClose);
   closeRef.current = onClose;
   React.useEffect(function() {
     if (!isOpen) return void 0;
+    _ensureOnboardingCoachA11yCss();
     var dialog = dialogRef.current;
     if (!dialog) return void 0;
     var previousFocus = document.activeElement;
@@ -69,7 +89,7 @@ function useCoachDialogFocus(isOpen, dialogRef, onClose, initialFocusRef, fallba
     (initial || getFocusable()[0] || dialog).focus();
     var onKeyDown = function(event) {
       if (event.defaultPrevented || !dialog.isConnected) return;
-      if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229) return;
+      if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       var topTrap = stack[stack.length - 1];
       if (topTrap && (topTrap.root || topTrap) !== dialog) return;
       if (event.key === "Escape") {
@@ -139,6 +159,9 @@ function OnboardingCoach(props) {
   var _mute = React.useState(false);
   var globalMuted = _mute[0];
   var setGlobalMuted = _mute[1];
+  React.useEffect(function() {
+    _ensureOnboardingCoachA11yCss();
+  }, []);
   React.useEffect(function() {
     if (!isOpen) return;
     var ao = window.AlloOnboarding;
@@ -637,6 +660,7 @@ function OnboardingCoach(props) {
       },
       "aria-label": t("onboarding.ask_allobot_aria") || "Open AlloBot onboarding help",
       "data-help-key": "onboarding_ask_allobot_button",
+      "data-onboarding-coach": "true",
       className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2",
       style: {
         position: props.embedded ? "relative" : "fixed",
@@ -678,6 +702,7 @@ function OnboardingCoach(props) {
       "aria-hidden": showConsent ? "true" : void 0,
       inert: showConsent ? "" : void 0,
       "data-help-key": "onboarding_panel",
+      "data-onboarding-coach": "true",
       style: {
         position: "fixed",
         inset: 0,
@@ -1223,7 +1248,7 @@ function OnboardingCoach(props) {
             },
             onKeyDown: function(e) {
               var composing = !!(e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229);
-              if (composing) return;
+              if (composing || e.ctrlKey || e.metaKey || e.altKey) return;
               if (e.key === "Escape" && inputText) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -1359,6 +1384,7 @@ function OnboardingCoach(props) {
     "div",
     {
       role: "presentation",
+      "data-onboarding-coach": "true",
       style: {
         position: "fixed",
         inset: 0,

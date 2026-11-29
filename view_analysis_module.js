@@ -86,7 +86,18 @@ function _analysisAiDoor(t) {
 // Georgia (font-serif on Windows) cannot stack two marks on one letter (Vietnamese ấ, ặ); such passages use serif fonts that can.
 const STACKED_MARK_SERIF = 'ui-serif, Cambria, "Times New Roman", "Noto Serif", Tinos, Georgia, serif';
 const needsStackedMarkFont = text => typeof text === 'string' && /[\u1EA0-\u1EF9]|[\u0300-\u036F]{2}/.test(text);
+function _ensureAnalysisViewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-analysis-view-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-analysis-view-a11y-css';
+  style.textContent = '[data-analysis-view="true"] button,[data-analysis-view="true"] a,[data-analysis-view="true"] summary,[data-analysis-view="true"] [role="button"],[data-analysis-view="true"] input,[data-analysis-view="true"] select,[data-analysis-view="true"] textarea{touch-action:manipulation}' + '[data-analysis-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-analysis-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-analysis-view="true"],[data-analysis-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function AnalysisView(props) {
+  React.useEffect(() => {
+    _ensureAnalysisViewA11yCss();
+  }, []);
   // State reads
   var t = props.t;
   var _bionicSub = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
@@ -1138,6 +1149,7 @@ function AnalysisView(props) {
           const langTag = codeFn ? codeFn(lang) : '';
           if (typeof langTag === 'string' && langTag.trim()) u.lang = langTag.trim();
         } catch (_) {}
+        if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) return;
         u.onend = () => {
           if (passageMountedRef.current) setSpeakingPassage(false);
         };
@@ -1193,6 +1205,7 @@ function AnalysisView(props) {
     return parts;
   };
   return /*#__PURE__*/React.createElement("div", {
+    "data-analysis-view": "true",
     className: "space-y-6"
   }, isTeacherMode ? readingRoleControl : readWithSupportsButton, isTeacherMode && needsRecheck && /*#__PURE__*/React.createElement("section", {
     "data-analysis-needs-recheck": true,
@@ -1804,7 +1817,7 @@ ${safeOriginalText}
     value: sourceRefineInstruction,
     onChange: e => setSourceRefineInstruction(e.target.value),
     onKeyDown: e => {
-      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter' && !analysisAiOff) handleAiRefineSource();
     },
     placeholder: t('analysis.refine_placeholder'),

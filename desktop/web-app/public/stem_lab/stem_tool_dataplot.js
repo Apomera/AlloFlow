@@ -4068,7 +4068,7 @@ window.StemLab = window.StemLab || {
       };
 
       // ── Common UI bits ──
-      var btnCls = function (on) { return 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all ' + (on ? 'bg-teal-700 text-white shadow' : 'bg-white text-teal-800 border border-teal-600 hover:bg-teal-50'); };
+      var btnCls = function (on) { return 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (on ? 'bg-teal-700 text-white shadow' : 'bg-white text-teal-800 border border-teal-600 hover:bg-teal-50'); };
       var chipStyle = { minHeight: 36, whiteSpace: 'normal', overflowWrap: 'anywhere' };
       var bigStyle = { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' };
       var card = function (props) { var rest = Array.prototype.slice.call(arguments, 1); return h.apply(null, ['div', Object.assign({ className: 'bg-white rounded-xl p-3 border border-slate-300 text-slate-800' }, props || {})].concat(rest)); };
@@ -4425,7 +4425,7 @@ window.StemLab = window.StemLab || {
             h('span', { className: 'text-xs font-bold text-slate-800' }, t('stem.dataplot.regression_label', 'Regression:')),
             REG_TYPES.map(function(rt) {
               return h('button', { key: rt, type: 'button', 'data-regression-model': rt, 'aria-pressed': regressionType === rt, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: function() { upd('regressionType', rt); say(fitOk[rt].ok ? fillT(t('stem.dataplot.sr_model_now', '{model} model: {eq}.'), { model: regName(rt), eq: equationText(rt, coefs[rt]) }) : fitWhyText(fitOk[rt])); },
-                className: 'px-2 py-0.5 rounded text-xs font-bold transition-all ' + (regressionType === rt ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-800 hover:bg-slate-200') + (fitOk[rt].ok ? '' : ' line-through')
+                className: 'px-2 py-0.5 rounded text-xs font-bold transition-all motion-reduce:transition-none ' + (regressionType === rt ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-800 hover:bg-slate-200') + (fitOk[rt].ok ? '' : ' line-through')
               }, regName(rt));
             })
           ),
@@ -4976,7 +4976,7 @@ window.StemLab = window.StemLab || {
               q.choices.map(function (o) {
                 var tried = (q.wrong || []).indexOf(o.id) >= 0, isAns = q.answered && (q.correct || q.shown) && o.id === String(q.answer);
                 return h('button', { key: o.id, type: 'button', 'data-dataplot-choice': o.id, disabled: q.answered || tried, style: bigStyle, onClick: function () { answerQuiz(o.id); },
-                  className: 'px-3 py-2 rounded-lg text-sm font-bold border-2 transition-all ' + (isAns ? 'bg-emerald-100 text-emerald-900 border-emerald-700' : tried ? 'bg-red-50 text-red-900 border-red-400 line-through' : 'bg-white text-slate-900 border-slate-400 hover:border-teal-600') }, o.label);
+                  className: 'px-3 py-2 rounded-lg text-sm font-bold border-2 transition-all motion-reduce:transition-none ' + (isAns ? 'bg-emerald-100 text-emerald-900 border-emerald-700' : tried ? 'bg-red-50 text-red-900 border-red-400 line-through' : 'bg-white text-slate-900 border-slate-400 hover:border-teal-600') }, o.label);
               }))
             : q.numeric ? h('div', { className: 'flex gap-2 items-end flex-wrap' },
                 h('label', { className: 'text-xs font-bold text-slate-900' }, t('stem.dataplot.your_answer', 'Your answer'),
@@ -5923,7 +5923,7 @@ window.StemLab = window.StemLab || {
             callGemini && h('div', { className: 'mt-3 pt-2 border-t border-pink-200' },
               h('div', { className: 'flex items-center gap-2 flex-wrap' },
                 h('span', { className: 'text-xs font-bold text-pink-900 uppercase' }, t('stem.dataplot.ai_data_coach', '🤖 AI data coach')),
-                h('button', { type: 'button', style: bigStyle, onClick: askAI, disabled: aiLoading || n < 2, className: 'ml-auto px-3 py-1 text-xs font-bold rounded-full transition-all ' + (aiLoading ? 'bg-pink-200 text-pink-800 cursor-wait' : 'bg-pink-700 text-white hover:bg-pink-800') + ' disabled:opacity-60' },
+                h('button', { type: 'button', style: bigStyle, onClick: askAI, disabled: aiLoading || n < 2, className: 'ml-auto px-3 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none ' + (aiLoading ? 'bg-pink-200 text-pink-800 cursor-wait' : 'bg-pink-700 text-white hover:bg-pink-800') + ' disabled:opacity-60' },
                   aiLoading ? t('stem.dataplot.ai_thinking', '⏳ Thinking...') : t('stem.dataplot.ai_ask', '✨ Ask me questions about my data'))),
               h('p', { className: 'text-xs text-slate-800 mt-1' }, t('stem.dataplot.ai_note', 'The coach asks questions; it does not give answers. It only sees summary numbers, not your names.')),
               aiInsight && h('ul', { className: 'list-disc pl-5 text-sm text-slate-900 mt-1 space-y-1', role: 'status' }, aiInsight.split('\n').filter(Boolean).map(function (q, i) { return h('li', { key: i }, q); })))),
@@ -6276,7 +6276,7 @@ window.StemLab = window.StemLab || {
           var buttons = e.currentTarget.parentNode.querySelectorAll('[role="tab"]');
           if (buttons[next]) buttons[next].focus();
           selectTab(dataPlotTabOrder[next]);
-        }, onClick: function() { selectTab(id); }, role: 'tab', 'aria-selected': active, className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' + (active ? 'bg-teal-700 text-white shadow-md' : 'bg-white text-teal-800 hover:bg-teal-50 border border-teal-600') },
+        }, onClick: function() { selectTab(id); }, role: 'tab', 'aria-selected': active, className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (active ? 'bg-teal-700 text-white shadow-md' : 'bg-white text-teal-800 hover:bg-teal-50 border border-teal-600') },
           h('span', { 'aria-hidden': 'true' }, TAB_ICON[id] + ' '), tabLabel(id));
       };
       var TAB_META = {

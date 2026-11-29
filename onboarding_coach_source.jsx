@@ -55,11 +55,32 @@
  * Source for built module: onboarding_coach_module.js (via
  * _build_onboarding_coach_module.js).
  */
+var ONBOARDING_COACH_A11Y_CSS_ID = 'allo-onboarding-coach-a11y-css';
+function _ensureOnboardingCoachA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(ONBOARDING_COACH_A11Y_CSS_ID)) return;
+  var style = document.createElement('style');
+  style.id = ONBOARDING_COACH_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-onboarding-coach="true"], [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-onboarding-coach="true"]:focus-visible, [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-onboarding-coach="true"] [role="dialog"], [data-onboarding-coach="true"] [role="alertdialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-onboarding-coach="true"]:focus-visible, [data-onboarding-coach="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-onboarding-coach="true"], [data-onboarding-coach="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function useCoachDialogFocus(isOpen, dialogRef, onClose, initialFocusRef, fallbackReturnRef) {
   var closeRef = React.useRef(onClose);
   closeRef.current = onClose;
   React.useEffect(function () {
     if (!isOpen) return undefined;
+    _ensureOnboardingCoachA11yCss();
     var dialog = dialogRef.current;
     if (!dialog) return undefined;
     var previousFocus = document.activeElement;
@@ -111,7 +132,7 @@ function useCoachDialogFocus(isOpen, dialogRef, onClose, initialFocusRef, fallba
     (initial || getFocusable()[0] || dialog).focus();
     var onKeyDown = function (event) {
       if (event.defaultPrevented || !dialog.isConnected) return;
-      if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229) return;
+      if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       var topTrap = stack[stack.length - 1];
       if (topTrap && (topTrap.root || topTrap) !== dialog) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current(); return; }
@@ -175,6 +196,8 @@ function OnboardingCoach(props) {
   var ttsEnabled = _tts[0]; var setTtsEnabled = _tts[1];
   var _mute = React.useState(false);
   var globalMuted = _mute[0]; var setGlobalMuted = _mute[1];
+
+  React.useEffect(function () { _ensureOnboardingCoachA11yCss(); }, []);
 
   React.useEffect(function () {
     if (!isOpen) return;
@@ -668,6 +691,7 @@ function OnboardingCoach(props) {
           onClick={function () { setIsOpen(true); }}
           aria-label={t('onboarding.ask_allobot_aria') || 'Open AlloBot onboarding help'}
           data-help-key="onboarding_ask_allobot_button"
+          data-onboarding-coach="true"
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2"
           style={{
             position: props.embedded ? 'relative' : 'fixed', bottom: props.embedded ? undefined : '24px', right: props.embedded ? undefined : '24px', zIndex: 9000,
@@ -698,6 +722,7 @@ function OnboardingCoach(props) {
           aria-hidden={showConsent ? 'true' : undefined}
           inert={showConsent ? '' : undefined}
           data-help-key="onboarding_panel"
+          data-onboarding-coach="true"
           style={{
             position: 'fixed', inset: 0, zIndex: 9100,
             background: 'rgba(15,23,42,0.7)', backdropFilter: 'blur(4px)',
@@ -1246,7 +1271,7 @@ function OnboardingCoach(props) {
                             onChange={function (e) { setInputText(e.target.value); }}
                             onKeyDown={function (e) {
                               var composing = !!(e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229);
-                              if (composing) return;
+                              if (composing || e.ctrlKey || e.metaKey || e.altKey) return;
                               if (e.key === 'Escape' && inputText) {
                                 e.preventDefault();
                                 e.stopPropagation();
@@ -1389,6 +1414,7 @@ function OnboardingCoach(props) {
       {showConsent && (
         <div
           role="presentation"
+          data-onboarding-coach="true"
           style={{
             position: 'fixed', inset: 0, zIndex: 9200,
             background: 'rgba(15,23,42,0.85)', backdropFilter: 'blur(6px)',

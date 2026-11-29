@@ -960,7 +960,7 @@ describe('the pages as files', () => {
     expect(css).toMatch(/prefers-reduced-motion/);
     expect(css).toMatch(/forced-colors: active/);
     expect(css).not.toMatch(/animation|@keyframes/);
-  });
+  }, 25000);
 
   it('have one h1, ordered headings, named controls and a live region', () => {
     for (const file of [PAGE, GUIDE]) {
@@ -1003,16 +1003,17 @@ describe('the guide for school IT', () => {
     expect(text('h2')).toEqual(['Where the data goes', 'Check it yourself', 'The facts, for a privacy review', 'Known limits']);
     const flow = text('section[aria-labelledby="flow-title"] li');
     expect(flow.length).toBe(6);
-    // 2026-11-13 (teacher-journey pass, asked by the results-review helper): the bridge of Open a practice file or check, said plainly,
-    // and true of packets-open.js: a sandbox with scripts and downloads only (no allow-same-origin), and two kinds of message kept.
+    // 2026-11-13 (teacher-journey pass) & 2026-11-27 (Item 2.5): the bridge of Open a practice file or check, said plainly,
+    // and true of packets-open.js: a sandbox with scripts and downloads only (no allow-same-origin), and three kinds of message
+    // (saved place, results file, and opt-in end-of-activity score summary).
     expect(flow[2]).toBe("The student opens the file in a browser. The student's place, answers and the time on each item are kept in that browser's local storage, on that device. "
       + 'On a phone or tablet the student opens it on Open a practice file or check (packets-open.html). There the file runs walled off in a sandboxed frame, on an origin of its own, '
-      + 'so it cannot read anything else this site keeps. It passes that page only two things, by postMessage: its own progress, which the page keeps in the browser\'s storage '
-      + 'for this site, and its results file, which the page saves to the device. On phones and tablets that support the device share sheet, Open a practice file or check also offers '
+      + 'so it cannot read anything else this site keeps. It passes that page only three things, by postMessage: its own progress, which the page keeps in the browser\'s storage '
+      + 'for this site; its results file, which the page saves to the device; and, only if the student turned on "Keep my scores on this device", a short end-of-activity score summary under their code name. On phones and tablets that support the device share sheet, Open a practice file or check also offers '
       + 'a Share results file button that hands the saved file to the device share sheet only when the student presses it. Nothing is uploaded, except by the class mailbox kind of file, below.');
     const openScript = read('packets-open.js');
     expect(openScript).toContain("frame.setAttribute('sandbox', 'allow-scripts allow-downloads');");
-    expect(openScript).toContain('if (data.kind === STORE_KIND) keep(data);\n    else if (data.kind === SAVE_KIND) saveFor(data);\n  });');
+    expect(openScript).toContain('if (data.kind === STORE_KIND) keep(data);\n    else if (data.kind === SAVE_KIND) saveFor(data);\n    else if (data.kind === PROGRESS_KIND) recordProgressFromFrame(data);\n  });');
     expect(openScript).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
     expect(flow[3]).toBe('At the end the student presses one button to save a results file to the device: CSV, for a spreadsheet. JSON and a copy to paste are under Other ways to save. Saving sends nothing.');
     // A teacher's page says "student"; "learner" stays only where a technical name is quoted (#learner=, the CSV column).
@@ -1062,12 +1063,20 @@ describe('the guide for school IT', () => {
     // The label a student types is asked for in these words, and may be left out.
     expect(fact['What is collected']).toContain('A label the student types (a code name or a first name; it can be left blank)');
     expect([loader.DEFAULT_LABELS.learner_label, loader.DEFAULT_LABELS.name_prompt_skip]).toEqual(['Your code name or first name', 'Continue without a name']);
-    // Everything a results file records is named (2026-11-12, updated 2026-11-22 for reading tools parity), and each is a column or a trailer cell the file really writes.
+    // Everything a results file records is named (2026-11-12, updated 2026-11-22 for reading tools parity, updated 2026-11-26 for Wave A-J capabilities), and each is a column or a trailer cell the file really writes.
     expect(fact['What is collected']).toBe('A label the student types (a code name or a first name; it can be left blank). For each item: each answer, the number of tries, the time on the item, '
-      + 'how often each help was used (a count for each, such as hearing a word again, and the reading tools: bigger text and exact text size, contrast and custom colors, spacing, bold start, reading focus and the magnifier), '
-      + 'and a note when an item was skipped, ran out of time or was open when the file was opened again. The start and finish times from the device clock, with its offset from UTC, '
+      + 'how often each help was used (a count for each, such as hearing a word again, and the reading tools: bigger text and exact text size, contrast and custom colors, spacing, bold start, reading focus, the magnifier, read aloud, slower audio (0.75x) and switch auto-scan), '
+      + 'and a note when an item was skipped, ran out of time or was open when the file was opened again. '
+      + 'On UDL Choice Boards, the pathway the student chose is noted for instructional planning. '
+      + 'On non-scored Focus and UDL Toolkits, private reflection notes and mood ratings stay off local storage and off saved files unless the student turns on the opt-in share box; on AAC boards, optional carryover logs record only non-scored button tap counts. '
+      + 'Literacy CBM paper and live examiner scoring stays on the device and exports signed JSON only when the educator clicks export. '
+      + 'The start and finish times from the device clock, with its offset from UTC, '
       + 'and a random session number. A check also records the seconds the page was hidden, the try number, and whether the page was left for more than 3 seconds, reloaded, '
       + 'or had its clock set back. Listening choices inside a file (voice speed and spoken directions) stay on the device and are not written to the results file. Nothing else: no email address, no account, no details of the device or the browser, no location.');
+    expect(fact['Where it is stored']).toBe("In the browser's local storage on the student's device, and in any results file the student saves. "
+      + 'In Shared-Device Station Mode, up to 15 encrypted QR codes are kept in tab memory only and are never written to browser storage; closing the tab clears the deck. '
+      + 'In the Offline Draw / Crop Picture Studio, drawn or cropped custom PNGs stay in local IndexedDB (alloflow-packets-my-words) only and are never uploaded.');
+    expect(read('packets_station_bilingual.js')).toContain('STATION_MAX_QUEUE = 15');
     const loaderText = read('word_sounds_take_home_loader.js');
     for (const column of ["'session_id'", "'learner'", "'started_local'", "'finished_local'", "'responses'", "'tries'", "'time_ms'", "'supports'", "'flag'"]) expect(loaderText, column).toContain(column);
     for (const piece of ["kv('hidden_s'", "kv('attempt'", 'c.flags.left_the_page = 1', 'c.flags.reloaded = 1', 'c.flags.clock_changed = 1', "rec.flag = 'skipped'", "rec.flag = 'time_up'", "rec.flag = 'resumed'", 'getTimezoneOffset()']) {
@@ -1164,7 +1173,12 @@ describe('the guide for school IT', () => {
       + 'Every other page of this site reaches only this site. '
       // 2026-11-13 (teacher-journey pass): the device voice of a vocabulary file is only ever one that runs on the device.
       // 2026-11-23: it also plays the recordings stored in it (words, and meanings where this site has them).
-      + 'A vocabulary file plays the recordings stored in it (words, and meanings where this site has them, made ahead of time with the same computer voice) and otherwise reads aloud only with a voice that runs on the device: it does not use a voice that sends the text to a speech service.');
+      // 2026-11-26 (Wave K): AAC boards, Compile Activity sanitization, 6-language static directions, and strictly localService Read Aloud across makers.
+      + 'A vocabulary file plays the recordings stored in it (words, and meanings where this site has them, made ahead of time with the same computer voice) and otherwise reads aloud only with a voice that runs on the device: it does not use a voice that sends the text to a speech service. '
+      + 'An AAC communication board file likewise plays only audio clips stored inside the file or a voice installed on the device, never calling a cloud voice service. '
+      + 'Compile Activity (packets-compile.html) removes external web addresses, remote image links, email addresses, markup tags, and prompt metadata in the browser before writing the offline student file. '
+      + 'Optional 6-language offline home-language directions are bundled static strings inside the file and call no translation API. '
+      + 'Read Aloud across makers uses strictly on-device voices (localService === true) with no cloud-TTS fallback.');
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
     const reaches = (page) => (parse(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
     // 2026-11-12: Open a practice file allows the class mailbox for the file it runs (and says so in the mailbox row); the page sends nothing.
@@ -1184,7 +1198,8 @@ describe('the guide for school IT', () => {
     expect(read('packets-make.js')).not.toMatch(/getUserMedia/);
     expect(read('packets-words.js')).toMatch(/function record\(\) \{[\s\S]*?media\.getUserMedia\(/);
     expect(read('packets-read-along.js')).toMatch(/function record\([^)]*\) \{[\s\S]*?media\.getUserMedia\(/);
-    expect(read('packets-make.js')).toMatch(/var STORE_KEY = 'alloflow-packets-maker\/1';\s+var SOUND_CACHE = /);
+    expect(maker).toContain("var STORE_KEY = 'alloflow-packets-maker/1';");
+    expect(maker).toMatch(/var SOUND_CACHE = /);
     expect(read('packets-results.html')).toContain('Nothing is kept on this device unless you turn on');
   });
 

@@ -2247,7 +2247,7 @@ window.StemLab = window.StemLab || {
                   return h('button', {
                     key: route.id,
                     type: 'button', onClick: function() { goSubtool(route.id); setTimeout(function() { var destination = document.getElementById('punnett-activity-' + route.id); if (destination) destination.focus(); }, 0); },
-                    className: 'punnett-touch-choice text-left rounded-lg border px-3 py-2 transition-all',
+                    className: 'punnett-touch-choice text-left rounded-lg border px-3 py-2 transition-all motion-reduce:transition-none',
                     style: { borderColor: active ? route.color : '#e2e8f0', background: active ? '#f5f3ff' : '#fff' },
                     'aria-current': active ? 'page' : undefined
                   },
@@ -2355,7 +2355,7 @@ window.StemLab = window.StemLab || {
                     id: 'punnett-activity-' + st.id,
                     onClick: function() { goSubtool(st.id); },
                     onKeyDown: function(event) { onActivityKeyDown(event, index); },
-                    className: 'punnett-activity-tab border transition-all ' +
+                    className: 'punnett-activity-tab border transition-all motion-reduce:transition-none ' +
                       (isActive ? 'bg-violet-700 text-white border-violet-700 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:border-violet-400 hover:bg-violet-50'),
                     title: st.desc,
                     'aria-current': isActive ? 'page' : undefined
@@ -2498,7 +2498,7 @@ window.StemLab = window.StemLab || {
                         }
                         if (announceToSR) announceToSR('Inheritance pattern: ' + info.label);
                       },
-                      className: 'punnett-touch-choice px-3 py-2 rounded-lg text-left text-xs font-bold transition-all border-2 ' +
+                      className: 'punnett-touch-choice px-3 py-2 rounded-lg text-left text-xs font-bold transition-all motion-reduce:transition-none border-2 ' +
                         (isActive ? 'bg-violet-700 text-white border-violet-700 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:border-violet-500'),
                       'aria-pressed': isActive
                     },
@@ -2522,7 +2522,7 @@ window.StemLab = window.StemLab || {
                         addToast('🧬 ' + preset.tip, 'success');
                         if (announceToSR) announceToSR('Loaded ' + preset.label);
                       },
-                      className: 'punnett-touch-choice flex-none px-3 py-2 rounded-lg text-[0.6875rem] font-bold border transition-all ' +
+                      className: 'punnett-touch-choice flex-none px-3 py-2 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
                         (selected ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-violet-700 border-violet-300 hover:bg-violet-100'),
                       'aria-pressed': selected
                     }, preset.label);
@@ -2796,7 +2796,7 @@ window.StemLab = window.StemLab || {
                         var cellEmoji = activePreset ? (p === 'Blended' || p === 'Codominant' ? (activePreset.blendEmoji || activePreset.domEmoji) : (p === 'Dominant' ? activePreset.domEmoji : activePreset.recEmoji)) : null;
                         return h('td', {
                           key: c,
-                          className: 'punnett-cell w-16 h-16 text-center border border-slate-400 relative transition-colors duration-300 ' + pc.bg,
+                          className: 'punnett-cell w-16 h-16 text-center border border-slate-400 relative transition-colors motion-reduce:transition-none duration-300 ' + pc.bg,
                           'aria-label': __alloAriaFill(__alloT('stem.punnett.a11y_with_genotype', '{value1} with {value2}: genotype {g}, {cellLabel}'), { value1: parent1Gametes[r], value2: parent2Gametes[c], g: g, cellLabel: cellLabel })
                         },
                           h('span', { className: 'text-lg font-bold ' + pc.text }, g),
@@ -2896,7 +2896,7 @@ window.StemLab = window.StemLab || {
                     var pc = phenoColor(p);
                     var emoji = (p === 'Blended' || p === 'Codominant') ? (activePreset.blendEmoji || activePreset.domEmoji) : (p === 'Dominant' ? activePreset.domEmoji : activePreset.recEmoji);
                     var label = (p === 'Blended' || p === 'Codominant') ? (activePreset.blendLabel || (inheritMode === 'incomplete' ? 'Intermediate' : 'Both expressed')) : (p === 'Dominant' ? activePreset.domLabel : activePreset.recLabel);
-                    return h('div', { key: i, className: 'text-center p-2 rounded-lg border-2 transition-all ' + pc.bg + ' ' + pc.border, style: { minWidth: '60px' } },
+                    return h('div', { key: i, className: 'text-center p-2 rounded-lg border-2 transition-all motion-reduce:transition-none ' + pc.bg + ' ' + pc.border, style: { minWidth: '60px' } },
                       h('span', { className: 'text-2xl block mb-1' }, emoji),
                       h('span', { className: 'text-[0.6875rem] font-bold block ' + pc.text }, g),
                       h('span', { className: 'text-[0.6875rem] block ' + pc.sub }, label)
@@ -2956,7 +2956,7 @@ window.StemLab = window.StemLab || {
                       }
                     },
                     'aria-pressed': isDihybrid,
-                    className: 'punnett-touch-choice px-3 py-2 text-[0.6875rem] font-bold rounded-lg border-2 transition-all ' +
+                    className: 'punnett-touch-choice px-3 py-2 text-[0.6875rem] font-bold rounded-lg border-2 transition-all motion-reduce:transition-none ' +
                       (isDihybrid ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-600')
                   }, isDihybrid ? '\uD83E\uDDEC Dihybrid ON (4\u00D74)' : '\uD83E\uDDEC Dihybrid Cross (4\u00D74)'),
                   isDihybrid && h('span', { className: 'text-[0.6875rem] text-slate-600' + onHostInk }, 'Two genes, 16 offspring combinations')
@@ -3143,7 +3143,7 @@ window.StemLab = window.StemLab || {
                             var newPresets = presetsUsed + 1;
                             upd('_presetsUsed', newPresets);
                           },
-                          className: 'punnett-touch-choice px-3 py-2 rounded-lg text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 border border-indigo-600 hover:bg-indigo-100 transition-all'
+                          className: 'punnett-touch-choice px-3 py-2 rounded-lg text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 border border-indigo-600 hover:bg-indigo-100 transition-all motion-reduce:transition-none'
                         }, dp.label);
                       })
                     )
@@ -3178,7 +3178,7 @@ window.StemLab = window.StemLab || {
                   var isActive = pedPreset === idx;
                   return h('button', { type: 'button', key: ped.id,
                     onClick: function() { updMulti({ _pedPreset: idx, _pedSolveAnswer: '', _pedSolveFeedback: null }); punnettSound('preset'); },
-                    className: 'punnett-touch-choice px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-all border ' +
+                    className: 'punnett-touch-choice px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none border ' +
                       (isActive ? 'bg-violet-700 text-white border-violet-700' : 'bg-white text-slate-700 border-slate-200 hover:border-violet-600'),
                     'aria-pressed': isActive
                   }, ped.label);
@@ -3392,7 +3392,7 @@ window.StemLab = window.StemLab || {
                           upd('_pedSolveFeedback', '\u274C Not quite. Look at: affected in every generation? More males? Carriers visible? Try again!');
                         }
                       },
-                      className: 'punnett-touch-choice px-3 py-2 text-[0.6875rem] font-bold rounded-lg border transition-all ' +
+                      className: 'punnett-touch-choice px-3 py-2 text-[0.6875rem] font-bold rounded-lg border transition-all motion-reduce:transition-none ' +
                         (isSelected ? (pedSolveFeedback && pedSolveFeedback.indexOf('\u2705') !== -1 ? 'bg-emerald-100 text-emerald-700 border-emerald-600' : 'bg-red-100 text-red-700 border-red-600') : 'bg-white text-slate-600 border-slate-200 hover:border-fuchsia-600'),
                       'aria-pressed': isSelected
                     }, opt.label);
@@ -3497,7 +3497,7 @@ window.StemLab = window.StemLab || {
                         awardXP('popSim', 10, 'Population Simulation');
                       }
                     },
-                    className: 'px-4 py-1.5 text-xs font-bold text-white rounded-lg transition-all ' + (popRunning ? 'bg-red-700 hover:bg-red-800' : 'bg-emerald-700 hover:bg-emerald-800')
+                    className: 'px-4 py-1.5 text-xs font-bold text-white rounded-lg transition-all motion-reduce:transition-none ' + (popRunning ? 'bg-red-700 hover:bg-red-800' : 'bg-emerald-700 hover:bg-emerald-800')
                   }, popRunning ? '\u23F8 Pause' : popCanResume ? '\u25B6 Resume' : '\u25B6 Simulate'),
                   h('button', { type: 'button', 'aria-label': __alloT('stem.punnett.a11y_reset_population_simulation', 'Reset population simulation'),
                     onClick: function() { updMulti({ popHistory: null, popRunning: false }); },
@@ -3703,7 +3703,7 @@ window.StemLab = window.StemLab || {
                   var detailId = 'punnett-trait-detail-' + globalIdx;
                   return h('article', {
                     key: idx,
-                    className: 'rounded-xl border overflow-hidden transition-all ' +
+                    className: 'rounded-xl border overflow-hidden transition-all motion-reduce:transition-none ' +
                       (isSelected ? 'bg-' + mc + '-50 border-' + mc + '-300 shadow-md' : 'bg-white border-slate-200 hover:border-' + mc + '-200')
                   },
                     h('button', {
@@ -3873,19 +3873,19 @@ window.StemLab = window.StemLab || {
                     h('div', { className: 'flex flex-wrap gap-1.5 mb-2' },
                       h('button', { type: 'button', 'aria-label': __alloT('stem.punnett.a11y_point_mutation', 'Point Mutation'),
                         onClick: function() { applyMutation('point'); },
-                        className: 'px-2.5 py-1.5 text-[0.6875rem] font-bold rounded-lg border bg-white text-orange-700 border-orange-600 hover:bg-orange-50 transition-all'
+                        className: 'px-2.5 py-1.5 text-[0.6875rem] font-bold rounded-lg border bg-white text-orange-700 border-orange-600 hover:bg-orange-50 transition-all motion-reduce:transition-none'
                       }, '\uD83D\uDD00 Point Mutation'),
                       h('button', { type: 'button', 'aria-label': __alloT('stem.punnett.a11y_insertion', 'Insertion'),
                         onClick: function() { applyMutation('insertion'); },
-                        className: 'px-2.5 py-1.5 text-[0.6875rem] font-bold rounded-lg border bg-white text-red-700 border-red-600 hover:bg-red-50 transition-all'
+                        className: 'px-2.5 py-1.5 text-[0.6875rem] font-bold rounded-lg border bg-white text-red-700 border-red-600 hover:bg-red-50 transition-all motion-reduce:transition-none'
                       }, '\u2795 Insertion'),
                       h('button', { type: 'button', 'aria-label': __alloT('stem.punnett.a11y_deletion', 'Deletion'),
                         onClick: function() { applyMutation('deletion'); },
-                        className: 'px-2.5 py-1.5 text-[0.6875rem] font-bold rounded-lg border bg-white text-red-700 border-red-600 hover:bg-red-50 transition-all'
+                        className: 'px-2.5 py-1.5 text-[0.6875rem] font-bold rounded-lg border bg-white text-red-700 border-red-600 hover:bg-red-50 transition-all motion-reduce:transition-none'
                       }, '\u2796 Deletion'),
                       mutOriginalDna && h('button', { type: 'button', 'aria-label': __alloT('stem.punnett.a11y_revert_to_original', 'Revert to Original'),
                         onClick: revertMutation,
-                        className: 'px-2.5 py-1.5 text-[0.6875rem] font-bold rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-600 hover:bg-emerald-100 transition-all'
+                        className: 'px-2.5 py-1.5 text-[0.6875rem] font-bold rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-600 hover:bg-emerald-100 transition-all motion-reduce:transition-none'
                       }, '\u21BA Revert to Original')
                     ),
 
@@ -3981,7 +3981,7 @@ window.StemLab = window.StemLab || {
                       quizSubmitLock.current.challenge = false; quizAdvanceLock.current.challenge = false;
                       navigateQuiz('challenge', false, { _chalDiff: diff, _chalIdx: 0, _chalScore: 0, _chalStreak: 0, _chalFeedback: null, _selectedOption: null });
                     },
-                    className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg border-2 transition-all ' +
+                    className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg border-2 transition-all motion-reduce:transition-none ' +
                       (chalDiff === diff ? 'bg-' + colors[diff] + '-700 text-white border-' + colors[diff] + '-700 shadow-md' : 'bg-white text-slate-600 border-slate-200 hover:border-' + colors[diff] + '-300')
                   }, labels[diff]);
                 })
@@ -4022,7 +4022,7 @@ window.StemLab = window.StemLab || {
                           _chalFeedback: isCorrect ? '\u2705 Correct!' + (newStreak >= 3 ? ' \u2B50 Streak bonus!' : '') : '\u274C Incorrect. Answer: ' + chalQuestions[chalIdx].a[chalQuestions[chalIdx].correct]
                         });
                       },
-                      className: 'px-3 py-2 text-xs font-bold rounded-lg border transition-all ' +
+                      className: 'px-3 py-2 text-xs font-bold rounded-lg border transition-all motion-reduce:transition-none ' +
                         (chalFeedback ? (i === chalQuestions[chalIdx].correct ? 'bg-emerald-100 text-emerald-700 border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200') : 'bg-white text-slate-700 border-slate-200 hover:border-violet-600 hover:bg-violet-50')
                     }, h('span', null, opt),
                       chalFeedback && d._selectedOption === i && h('span', { 'data-punnett-quiz-answer-note': 'true' }, 'Your answer'),
@@ -4043,7 +4043,7 @@ window.StemLab = window.StemLab || {
                           qObj.concept && h('button', {
                             type: 'button', 'data-punnett-vocab-term': qObj.concept,
                             onClick: function(event) { openVocabulary(event, qObj.concept); },
-                            className: 'px-2 py-1 bg-violet-50 text-violet-700 border border-violet-600 rounded font-bold text-[0.625rem] hover:bg-violet-100 transition-all'
+                            className: 'px-2 py-1 bg-violet-50 text-violet-700 border border-violet-600 rounded font-bold text-[0.625rem] hover:bg-violet-100 transition-all motion-reduce:transition-none'
                           }, '📖 Study ' + (PUNNETT_VOCAB[qObj.concept] ? PUNNETT_VOCAB[qObj.concept].term : qObj.concept) + ' (+5 RP)')
                         )
                       );
@@ -4091,14 +4091,14 @@ window.StemLab = window.StemLab || {
                   h('div', { className: 'bg-emerald-50 rounded-xl p-2 border border-emerald-200' },
                     h('p', { className: 'text-[0.6875rem] font-bold text-emerald-700 mb-1' }, '\uD83E\uDDEC Your Cell'),
                     h('div', { role: 'meter', 'aria-label': __alloT("stem.punnett.a11y_your_cell_health", 'Your cell health'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.max(0, Math.min(100, battleHP)), 'aria-valuetext': __alloAriaFill(__alloT('stem.punnett.a11y_hp_remaining', '{value1} HP remaining'), { value1: Math.max(0, Math.min(100, battleHP)) }), className: 'w-full bg-slate-200 rounded-full h-3 overflow-hidden' },
-                      h('div', { className: 'h-full rounded-full transition-all duration-500', style: { width: Math.max(0, battleHP) + '%', background: battleHP > 50 ? '#15803d' : battleHP > 25 ? '#b45309' : '#b91c1c' } })
+                      h('div', { className: 'h-full rounded-full transition-all motion-reduce:transition-none duration-500', style: { width: Math.max(0, battleHP) + '%', background: battleHP > 50 ? '#15803d' : battleHP > 25 ? '#b45309' : '#b91c1c' } })
                     ),
                     h('p', { className: 'text-[0.6875rem] font-bold text-emerald-700 mt-0.5' }, battleHP + ' HP')
                   ),
                   h('div', { className: 'bg-red-50 rounded-xl p-2 border border-red-200' },
                     h('p', { className: 'text-[0.6875rem] font-bold text-red-700 mb-1' }, '\uD83E\uDDA0 Mutation Virus'),
                     h('div', { role: 'meter', 'aria-label': __alloT("stem.punnett.a11y_mutation_virus_health", 'Mutation virus health'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.max(0, Math.min(100, battleEnemyHP)), 'aria-valuetext': __alloAriaFill(__alloT('stem.punnett.a11y_hp_remaining', '{value1} HP remaining'), { value1: Math.max(0, Math.min(100, battleEnemyHP)) }), className: 'w-full bg-slate-200 rounded-full h-3 overflow-hidden' },
-                      h('div', { className: 'bg-red-700 h-full rounded-full transition-all duration-500', style: { width: Math.max(0, battleEnemyHP) + '%' } })
+                      h('div', { className: 'bg-red-700 h-full rounded-full transition-all motion-reduce:transition-none duration-500', style: { width: Math.max(0, battleEnemyHP) + '%' } })
                     ),
                     h('p', { className: 'text-[0.6875rem] font-bold text-red-700 mt-0.5' }, battleEnemyHP + ' HP')
                   )
@@ -4138,7 +4138,7 @@ window.StemLab = window.StemLab || {
                             _battleFeedback: fb
                           });
                         },
-                        className: 'px-3 py-2 text-xs font-bold rounded-lg border transition-all ' +
+                        className: 'px-3 py-2 text-xs font-bold rounded-lg border transition-all motion-reduce:transition-none ' +
                           (battleFeedback ? (i === BATTLE_QS[battleRound].correct ? 'bg-emerald-100 text-emerald-700 border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200') : 'bg-white text-slate-700 border-slate-200 hover:border-red-600 hover:bg-red-50')
                       }, h('span', null, opt),
                         battleFeedback && d._selectedOption === i && h('span', { 'data-punnett-quiz-answer-note': 'true' }, 'Your answer'),
@@ -4159,7 +4159,7 @@ window.StemLab = window.StemLab || {
                             qObj.concept && h('button', {
                               type: 'button', 'data-punnett-vocab-term': qObj.concept,
                               onClick: function(event) { openVocabulary(event, qObj.concept); },
-                              className: 'px-2 py-1 bg-violet-50 text-violet-700 border border-violet-600 rounded font-bold text-[0.625rem] hover:bg-violet-100 transition-all'
+                              className: 'px-2 py-1 bg-violet-50 text-violet-700 border border-violet-600 rounded font-bold text-[0.625rem] hover:bg-violet-100 transition-all motion-reduce:transition-none'
                             }, '📖 Study ' + (PUNNETT_VOCAB[qObj.concept] ? PUNNETT_VOCAB[qObj.concept].term : qObj.concept) + ' (+5 RP)')
                           )
                         );
@@ -4423,12 +4423,12 @@ window.StemLab = window.StemLab || {
               h('button', {
                 type: 'button',
                 onClick: function() { setStemLabTool('dnaLab'); announceToSR(__alloT('stem.punnett.sr_opening_dna_lab', 'Opening DNA Lab')); },
-                className: 'px-3 py-1.5 text-xs font-bold text-fuchsia-700 bg-fuchsia-50 border border-fuchsia-700 rounded-full hover:bg-fuchsia-100 transition-all',
+                className: 'px-3 py-1.5 text-xs font-bold text-fuchsia-700 bg-fuchsia-50 border border-fuchsia-700 rounded-full hover:bg-fuchsia-100 transition-all motion-reduce:transition-none',
                 
               }, '\uD83E\uDDEC DNA Lab \u2192'),
               h('button', { type: 'button', 'aria-label': __alloT('stem.punnett.a11y_snapshot', 'Snapshot'),
                 onClick: takeSnapshot,
-                className: 'ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-700 to-purple-700 rounded-full hover:from-indigo-700 hover:to-purple-700 shadow-md hover:shadow-lg transition-all'
+                className: 'ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-700 to-purple-700 rounded-full hover:from-indigo-700 hover:to-purple-700 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none'
               }, '\uD83D\uDCF8 Snapshot')
             ),
 
@@ -4484,13 +4484,13 @@ window.StemLab = window.StemLab || {
                         addToast('✨ Concept Studied! +5 RP (' + vocabInfo.term + ')', 'success');
                         awardXP('studyVocab_' + termKey, 10, 'Study Vocab: ' + vocabInfo.term);
                       },
-                      className: 'w-full py-2.5 px-4 text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-xl hover:from-violet-700 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all'
+                      className: 'w-full py-2.5 px-4 text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-xl hover:from-violet-700 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none'
                     }, 'Study Term (+5 RP)') : h('div', null,
                       h('p', { className: 'text-xs text-emerald-700 font-bold mb-3' }, '✓ You have already studied this term!'),
                       h('button', {
                         type: 'button',
                         onClick: function() { upd('_studyConcept', null); },
-                        className: 'w-full py-2 px-4 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-all'
+                        className: 'w-full py-2 px-4 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-all motion-reduce:transition-none'
                       }, 'Close')
                     )
                   )

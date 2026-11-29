@@ -25,6 +25,42 @@
  *
  * Icons (read from window globals): AlertCircle, AlertTriangle, Info
  */
+const _CONFIRM_DIALOG_A11Y_CSS = `
+[data-confirm-dialog="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-confirm-dialog="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-confirm-dialog="true"] .allo-docsuite {
+    border: 1px solid CanvasText !important;
+  }
+  [data-confirm-dialog="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-confirm-dialog="true"],
+  [data-confirm-dialog="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+function _ensureConfirmDialogA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-confirm-dialog-a11y-css')) return;
+  const s = document.createElement('style');
+  s.id = 'allo-confirm-dialog-a11y-css';
+  s.textContent = _CONFIRM_DIALOG_A11Y_CSS;
+  document.head.appendChild(s);
+}
+
 function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t }) {
   const AlertCircle    = (window.AlloIcons && window.AlloIcons.AlertCircle)   || window.AlertCircle   || (() => null);
   const AlertTriangle  = (window.AlloIcons && window.AlloIcons.AlertTriangle) || window.AlertTriangle || AlertCircle;
@@ -106,6 +142,7 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
     const dialog = dialogRef.current;
     const backdrop = backdropRef.current;
     if (!dialog || !backdrop) return undefined;
+    _ensureConfirmDialogA11yCss();
     const previousFocus = document.activeElement;
     // Keep the accessibility tree modal as well as the keyboard interaction:
     // sibling app surfaces across ancestor containers up through document.body
@@ -156,8 +193,8 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
       return true;
     });
     const onKeyDown = (event) => {
-      if (!dialog.isConnected) return;
-      if (event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
+      if (!dialog.isConnected || event.defaultPrevented) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || !isTopTrap() || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handleCancelRef.current(); return; }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
@@ -197,6 +234,7 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
 
   return (
     <div
+      data-confirm-dialog="true"
       ref={backdropRef}
       role="presentation"
       className="fixed inset-0 z-[10050] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"

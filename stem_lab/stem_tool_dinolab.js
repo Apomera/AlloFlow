@@ -41,6 +41,12 @@ window.StemLab = window.StemLab || {
 
 (function () {
   'use strict';
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-dinolab-a11y-css')) {
+    var dinoA11ySt = document.createElement('style');
+    dinoA11ySt.id = 'allo-dinolab-a11y-css';
+    dinoA11ySt.textContent = '[data-stem-tool-shell="dinoLab"] :where(button,a,summary,input,select,textarea,label),.dinolab-root :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="dinoLab"] :is(button,input,select,textarea,summary,a,[tabindex]):focus-visible,.dinolab-root :is(button,input,select,textarea,summary,a,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media (prefers-reduced-motion:reduce){[data-stem-tool-shell="dinoLab"] *,.dinolab-root *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}';
+    document.head.appendChild(dinoA11ySt);
+  }
 
   // ── Theme tokens (STEAM Lab CSS custom properties, dark fallbacks) ──
   var T = {
@@ -18969,7 +18975,7 @@ var CLASSIFY_CASES = [
               resetToolTarget(); invalidate(); queuePoseSave();
             }, { passive: false });
             listen(canvas, 'keydown', function (event) { var changed = true;
-              if (!alive || contextLost || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+              if (!alive || contextLost || event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
               if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Enter',' '].indexOf(event.key) >= 0 && !ensureCameraInputPose()) return;
               if (event.key === 'ArrowLeft') pose.yaw -= .12; else if (event.key === 'ArrowRight') pose.yaw += .12;
               else if (event.key === 'ArrowUp') pose.pitch = Math.min(1.53, pose.pitch + .09); else if (event.key === 'ArrowDown') pose.pitch = Math.max(.12, pose.pitch - .09);
@@ -19792,7 +19798,7 @@ var CLASSIFY_CASES = [
         return el('div', props, children);
       }
       function pill(active, label, onClick, key) {
-        return el('button', { key: key, onClick: onClick, 'aria-pressed': active ? 'true' : 'false', 'aria-label': label, style: { padding: '6px 12px', borderRadius: 999, cursor: 'pointer', fontSize: 12, fontWeight: 600, boxShadow: active ? '0 1px 4px rgba(21,128,61,0.45)' : 'none', border: '1px solid ' + (active ? '#15803d' : T.border), background: active ? '#15803d' : 'transparent', color: active ? '#fff' : T.soft, whiteSpace: 'nowrap', marginRight: 6, marginBottom: 6 } }, label);
+        return el('button', { type: 'button', key: key, onClick: onClick, 'aria-pressed': active ? 'true' : 'false', 'aria-label': label, style: { padding: '6px 12px', borderRadius: 999, cursor: 'pointer', fontSize: 12, fontWeight: 600, boxShadow: active ? '0 1px 4px rgba(21,128,61,0.45)' : 'none', border: '1px solid ' + (active ? '#15803d' : T.border), background: active ? '#15803d' : 'transparent', color: active ? '#fff' : T.soft, whiteSpace: 'nowrap', marginRight: 6, marginBottom: 6 } }, label);
       }
       function statRow(label, value) {
         return el('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 10, padding: '4px 0', borderBottom: '1px solid ' + T.border, fontSize: 13 } }, el('span', { style: { color: T.soft } }, label), el('span', { style: { fontWeight: 600, textAlign: 'right' } }, value));
@@ -19827,8 +19833,8 @@ var CLASSIFY_CASES = [
           '.box{border-radius:8px;padding:10px;margin-top:8px;font-size:12.5px}.know{background:#e0f2fe;border:1px solid #7dd3fc}.unc{background:#fef3c7;border:1px solid #fcd34d}' +
           '.foot{margin-top:12px;font-size:11px;color:#64748b;text-align:center}' +
           '@media print{body{background:#fff;padding:0}.no-print{display:none}.card{border:1px solid #cbd5e1;box-shadow:none}}';
-        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(dn.common) + ' — Dino Lab card</title><style>' + css + '</style></head><body>' +
-          '<div class="bar no-print"><button onclick="window.print()">🖨️ Print this card</button><button onclick="window.close()">Close</button></div>' +
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>' + esc(dn.common) + ' — Dino Lab card</title><style>' + css + 'button{touch-action:manipulation}</style></head><body>' +
+          '<div class="bar no-print"><button type="button" onclick="window.print()">🖨️ Print this card</button><button type="button" onclick="window.close()">Close</button></div>' +
           '<div class="card">' +
           '<div><span class="per">' + esc(periodName(dn.period)) + '</span><div class="nm">' + esc(dn.common) + '</div></div>' +
           '<div class="sci">' + esc(dn.name) + '</div>' +
@@ -19880,8 +19886,8 @@ var CLASSIFY_CASES = [
           'table{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:6px}th{text-align:left;color:#475569;font-weight:600;width:42%;padding:1px 0}td{text-align:right;font-weight:600;padding:1px 0}' +
           '.fact{font-size:10px;color:#334155;border-top:1px solid #e2e8f0;padding-top:4px}' +
           '@media print{.no-print{display:none}}';
-        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dino Lab — species card deck</title><style>' + css + '</style></head><body>' +
-          '<div class="bar no-print"><button onclick="window.print()">🖨️ Print</button><button onclick="window.close()">Close</button> ' + list.length + ' cards · ' + esc(label) + ' · cut along the dashed lines, then sort by period, diet, or group.</div>' +
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Dino Lab — species card deck</title><style>' + css + 'button{touch-action:manipulation}</style></head><body>' +
+          '<div class="bar no-print"><button type="button" onclick="window.print()">🖨️ Print</button><button type="button" onclick="window.close()">Close</button> ' + list.length + ' cards · ' + esc(label) + ' · cut along the dashed lines, then sort by period, diet, or group.</div>' +
           '<div class="grid">' + cards + '</div></body></html>';
         openPrint(html, list.length + ' species cards opened for printing.', 'the card deck');
       }
@@ -19901,8 +19907,8 @@ var CLASSIFY_CASES = [
           '.meta{font-size:12px;color:#475569;margin-bottom:14px}.q{margin-bottom:12px;break-inside:avoid}.qt{font-weight:700}' +
           'ol.opts{margin:4px 0 0}ol.opts li{margin:2px 0}.k{margin-bottom:8px;font-size:12.5px}.k span{color:#475569}' +
           '@media print{.no-print{display:none}}';
-        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dino Lab — quiz worksheet</title><style>' + css + '</style></head><body>' +
-          '<div class="bar no-print">' + '<button onclick="document.body.classList.add(&quot;hide-key&quot;);window.print();document.body.classList.remove(&quot;hide-key&quot;)">🖨️ Print worksheet only</button>' + '<button onclick="window.print()">🖨️ Print with answer key</button>' + '<button onclick="window.close()">Close</button></div>' +
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Dino Lab — quiz worksheet</title><style>' + css + 'button{touch-action:manipulation}</style></head><body>' +
+          '<div class="bar no-print">' + '<button type="button" onclick="document.body.classList.add(&quot;hide-key&quot;);window.print();document.body.classList.remove(&quot;hide-key&quot;)">🖨️ Print worksheet only</button>' + '<button type="button" onclick="window.print()">🖨️ Print with answer key</button>' + '<button type="button" onclick="window.close()">Close</button></div>' +
           '<h1>Dino Lab quiz</h1><div class="meta">Name: ____________________&nbsp;&nbsp;&nbsp;Date: __________&nbsp;&nbsp;&nbsp;(' + QUIZ.length + ' questions)</div>' +
           qhtml + '<h2>Answer key</h2>' + khtml + '</body></html>';
         openPrint(html, 'Quiz worksheet and answer key opened for printing.', 'the quiz worksheet');
@@ -19959,7 +19965,7 @@ var CLASSIFY_CASES = [
       }
       var tabBar = el('div', { className: 'dinolab-tablist', role: 'tablist', 'aria-label': t('stem.dinolab.dino_lab_sections', 'Dino Lab sections'), 'aria-orientation': 'horizontal', style: { display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', gap: 4, padding: '10px 12px', borderBottom: '1px solid ' + T.border, background: T.deeper } }, TABS.map(function (tb, tabIndex) {
         var active = tab === tb.id;
-        return el('button', { key: tb.id, id: 'dinotab-' + tb.id, role: 'tab', 'data-tab-group': tabGroupFor(tb.id), title: tabGroupFor(tb.id) + ': ' + tb.label, tabIndex: active ? 0 : -1, 'aria-selected': active ? 'true' : 'false', 'aria-controls': 'dinopanel', 'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown Home End', onKeyDown: function (event) { handleTabKeyDown(event, tabIndex); }, onClick: function () { upd('tab', tb.id); announceToSR(tb.label + ' tab'); }, style: { flexShrink: 0, minHeight: 44, padding: '7px 11px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 12.5, fontWeight: active ? 700 : 500, boxShadow: active ? '0 1px 4px rgba(21,128,61,0.45)' : 'none', background: active ? '#15803d' : 'transparent', color: active ? '#fff' : T.soft, whiteSpace: 'nowrap' } }, tb.icon + ' ' + tb.label);
+        return el('button', { type: 'button', key: tb.id, id: 'dinotab-' + tb.id, role: 'tab', 'data-tab-group': tabGroupFor(tb.id), title: tabGroupFor(tb.id) + ': ' + tb.label, tabIndex: active ? 0 : -1, 'aria-selected': active ? 'true' : 'false', 'aria-controls': 'dinopanel', 'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown Home End', onKeyDown: function (event) { handleTabKeyDown(event, tabIndex); }, onClick: function () { upd('tab', tb.id); announceToSR(tb.label + ' tab'); }, style: { flexShrink: 0, minHeight: 44, padding: '7px 11px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 12.5, fontWeight: active ? 700 : 500, boxShadow: active ? '0 1px 4px rgba(21,128,61,0.45)' : 'none', background: active ? '#15803d' : 'transparent', color: active ? '#fff' : T.soft, whiteSpace: 'nowrap' } }, tb.icon + ' ' + tb.label);
       }));
       var dinoSeenCount = (d.seen && typeof d.seen === 'object' && !Array.isArray(d.seen)) ? Object.keys(d.seen).length : 0;
       var coachOpen = d.coachOpen === true;
@@ -20092,7 +20098,7 @@ var CLASSIFY_CASES = [
       function renderDetail(dn) {
         if (!dn) return null;
         return panel([
-          el('div', { key: 'hd', style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } }, el('div', { key: 'nm', style: { fontSize: 20, fontWeight: 800 } }, dn.common), el('div', { key: 'acts', style: { display: 'flex', gap: 6 } }, el('button', { onClick: function () { upd({ tab: 'compare', compareA: dn.id }); }, style: { fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 8, border: '1px solid ' + T.border, background: 'transparent', color: T.soft, cursor: 'pointer' } }, '⚖️ Compare'), el('button', { onClick: function () { printCard(dn); }, 'aria-label': 'Print a trading card for ' + dn.common, style: { fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 8, border: '1px solid ' + T.border, background: 'transparent', color: T.soft, cursor: 'pointer' } }, '🖨️ Card'))),
+          el('div', { key: 'hd', style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } }, el('div', { key: 'nm', style: { fontSize: 20, fontWeight: 800 } }, dn.common), el('div', { key: 'acts', style: { display: 'flex', gap: 6 } }, el('button', { type: 'button', onClick: function () { upd({ tab: 'compare', compareA: dn.id }); }, style: { fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 8, border: '1px solid ' + T.border, background: 'transparent', color: T.soft, cursor: 'pointer' } }, '⚖️ Compare'), el('button', { type: 'button', onClick: function () { printCard(dn); }, 'aria-label': 'Print a trading card for ' + dn.common, style: { fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 8, border: '1px solid ' + T.border, background: 'transparent', color: T.soft, cursor: 'pointer' } }, '🖨️ Card'))),
           el('div', { key: 'actions' }, specimenActions(dn)),
           el('div', { key: 'sci', style: { fontSize: 12, fontStyle: 'italic', color: T.soft } }, dn.name),
           el('div', { key: 'say', style: { fontSize: 12, color: T.soft, marginBottom: 8 } }, 'Say it: ' + dn.say + '  ·  Means: "' + dn.meaning + '"'),
@@ -20215,7 +20221,7 @@ var CLASSIFY_CASES = [
             el('div', { role: 'progressbar', 'aria-label': p.name + ' duration on the Mesozoic timeline', 'aria-valuemin': 0, 'aria-valuemax': spanTotal, 'aria-valuenow': periodDuration, 'aria-valuetext': periodSummary, style: { height: 10, borderRadius: 6, background: pColor(p.id) + '33', margin: '6px 0', overflow: 'hidden' } }, el('div', { style: { height: '100%', width: Math.max(8, widthPct) + '%', background: pColor(p.id) } })),
             el('div', { style: { fontSize: 12.5, color: T.text, marginBottom: 4 } }, p.headline),
             el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 6, marginBottom: 6 } }, el('div', { key: 'cl', style: { fontSize: 11.5, color: T.soft } }, '🌡️ ' + p.climate), el('div', { key: 'pl', style: { fontSize: 11.5, color: T.soft } }, '🌿 ' + p.plants), el('div', { key: 'se', style: { fontSize: 11.5, color: T.soft } }, '🌊 ' + p.sea)),
-            members.length ? el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 5 } }, members.map(function (dn) { return el('button', { key: dn.id, onClick: function () { upd({ tab: 'explore', selected: dn.id }); }, 'aria-label': 'Open ' + dn.common, style: { fontSize: 11, padding: '3px 9px', borderRadius: 999, cursor: 'pointer', border: '1px solid ' + T.border, background: T.deeper, color: T.text } }, dn.common); })) : el('div', { style: { fontSize: 11.5, color: T.soft, fontStyle: 'italic' } }, 'No non-bird dinosaurs after the asteroid. Birds carry on.')
+            members.length ? el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 5 } }, members.map(function (dn) { return el('button', { type: 'button', key: dn.id, onClick: function () { upd({ tab: 'explore', selected: dn.id }); }, 'aria-label': 'Open ' + dn.common, style: { fontSize: 11, padding: '3px 9px', borderRadius: 999, cursor: 'pointer', border: '1px solid ' + T.border, background: T.deeper, color: T.text } }, dn.common); })) : el('div', { style: { fontSize: 11.5, color: T.soft, fontStyle: 'italic' } }, 'No non-bird dinosaurs after the asteroid. Birds carry on.')
           );
         });
         return el('div', null, sectionTitle('⏳', 'Walk the Mesozoic', 'The "age of dinosaurs" spans more than 180 million years. Bar width shows how long each period lasted.'), panel(rows), panel([el('div', { key: 't', style: { fontSize: 13, fontWeight: 700, marginBottom: 4 } }, '🤯 Deep time check'), el('div', { key: 'b', style: { fontSize: 12.5, color: T.soft, lineHeight: 1.55 } }, 'Tyrannosaurus (about 66 million years ago) lived closer in time to you than to Stegosaurus (about 150 million years ago). About 84 million years separate these two dinosaurs.')], { marginTop: 12, background: 'rgba(168,85,247,0.10)', border: '1px solid rgba(168,85,247,0.35)' }));
@@ -20274,7 +20280,7 @@ var CLASSIFY_CASES = [
 
         var toggle = el('div', { style: { display: 'flex', gap: 6, marginBottom: 12 } }, [['year', '📅 Calendar year'], ['day', '🕛 24-hour clock']].map(function (o) {
           var on = scale === o[0];
-          return el('button', { key: o[0], onClick: function () { upd('dtScale', o[0]); }, 'aria-pressed': on ? 'true' : 'false', style: { fontSize: 12.5, fontWeight: 700, padding: '6px 12px', borderRadius: 999, cursor: 'pointer', border: '1px solid ' + (on ? '#15803d' : T.border), background: on ? '#15803d' : 'transparent', color: on ? '#fff' : T.soft } }, o[1]);
+          return el('button', { type: 'button', key: o[0], onClick: function () { upd('dtScale', o[0]); }, 'aria-pressed': on ? 'true' : 'false', style: { fontSize: 12.5, fontWeight: 700, padding: '6px 12px', borderRadius: 999, cursor: 'pointer', border: '1px solid ' + (on ? '#15803d' : T.border), background: on ? '#15803d' : 'transparent', color: on ? '#fff' : T.soft } }, o[1]);
         }));
 
         var bandL = posOf(DINO_HI) * 100, bandW = (posOf(DINO_LO) - posOf(DINO_HI)) * 100;
@@ -20341,7 +20347,7 @@ var CLASSIFY_CASES = [
         function heat(n) { return 'hsl(145, 58%, ' + Math.round(88 - (n / maxN) * 40) + '%)'; }
         var tileEls = TILES.map(function (tile) {
           var list = byCont[tile.c] || [], active = sel === tile.c;
-          return el('button', {
+          return el('button', { type: 'button',
             key: tile.c,
             onClick: function () { upd('mapSel', active ? null : tile.c); announceToSR(tile.c + ', ' + list.length + ' dinosaurs in this catalog'); },
             'aria-pressed': active ? 'true' : 'false',
@@ -20376,7 +20382,7 @@ var CLASSIFY_CASES = [
           detail = panel([
             el('div', { key: 'h', style: { fontWeight: 800, fontSize: 15, marginBottom: 5 } }, '📍 ' + sel + ' — ' + slist.length + ' catalog entries'),
             el('div', { key: 'mix', style: { marginBottom: 7 } }, periodMix),
-            el('div', { key: 'chips', style: { display: 'flex', flexWrap: 'wrap', gap: 5 } }, slist.map(function (dn) { return el('button', { key: dn.id, onClick: function () { upd({ tab: 'explore', selected: dn.id }); }, 'aria-label': 'Open ' + dn.common, style: { fontSize: 11, padding: '3px 9px', borderRadius: 999, cursor: 'pointer', border: '1px solid ' + T.border, background: T.deeper, color: T.text } }, dn.common); }))
+            el('div', { key: 'chips', style: { display: 'flex', flexWrap: 'wrap', gap: 5 } }, slist.map(function (dn) { return el('button', { type: 'button', key: dn.id, onClick: function () { upd({ tab: 'explore', selected: dn.id }); }, 'aria-label': 'Open ' + dn.common, style: { fontSize: 11, padding: '3px 9px', borderRadius: 999, cursor: 'pointer', border: '1px solid ' + T.border, background: T.deeper, color: T.text } }, dn.common); }))
           ], { marginTop: 4 });
         } else {
           detail = el('div', { style: { fontSize: 12.5, color: T.soft, lineHeight: 1.5, marginTop: 4 } }, 'Select a continent to inspect its catalog and period mix. Darker green means more entries here, not more dinosaurs in the ancient ecosystem. Uneven rock exposure, access, and research history strongly affect the pattern.');
@@ -20408,7 +20414,7 @@ var CLASSIFY_CASES = [
           return panel([
             el('div', { key: 'h', style: { fontSize: 15, fontWeight: 800, marginBottom: 4 } }, icon + ' ' + title),
             el('div', { key: 'b', style: { fontSize: 12.5, color: T.soft, lineHeight: 1.5, marginBottom: 10 } }, body),
-            el('button', { key: 'btn', disabled: !!disabled, onClick: disabled ? undefined : onClick, style: { fontSize: 13, fontWeight: 700, padding: '8px 14px', borderRadius: 10, border: '1px solid ' + T.border, background: disabled ? T.deeper : '#15803d', color: disabled ? T.soft : '#fff', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.65 : 1 } }, btnLabel)
+            el('button', { type: 'button', key: 'btn', disabled: !!disabled, onClick: disabled ? undefined : onClick, style: { fontSize: 13, fontWeight: 700, padding: '8px 14px', borderRadius: 10, border: '1px solid ' + T.border, background: disabled ? T.deeper : '#15803d', color: disabled ? T.soft : '#fff', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.65 : 1 } }, btnLabel)
           ], { marginBottom: 10 });
         }
         return el('div', null,
@@ -25931,7 +25937,7 @@ if (/Ceratops/i.test(cladeName)) {
             }
             function pointerUp(ev) { dragging = false; interactionPauseUntil = performance.now() + 2200; if (canvas.releasePointerCapture) { try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {} } }
             function keyDown(ev) {
-              if (ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+              if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
               notifyOrientationInteraction();
               var key = ev.key;
               if (key !== 'Home') setCameraPreset(null);
@@ -27534,7 +27540,7 @@ var evidenceRoute = [
           el('div', { key: 'chips', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(88px, 1fr))', gap: 6, marginBottom: 8 } }, scanTargets.map(function (target, idx) {
             var active = idx === scanTargetIdx;
             var logged = !!scanLogged[target.id];
-            return el('button', {
+            return el('button', { type: 'button',
               key: target.id,
               onClick: function () { setScanTarget(idx); },
               'aria-pressed': active ? 'true' : 'false',
@@ -27553,7 +27559,7 @@ var evidenceRoute = [
             }, (logged ? 'Logged ' : '') + target.label);
           })),
           el('div', { key: 'path', style: { fontSize: 11.5, color: T.soft, fontWeight: 800, lineHeight: 1.4, marginBottom: 8 } }, 'Evidence path ' + scanPathCount + '/' + scanPathLinks.length + ' linked: Skull -> Shoulder -> Hip'),
-          showEvidence ? null : el('div', { key: 'hidden', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, padding: 8, borderRadius: 8, border: '1px solid rgba(245,158,11,0.38)', background: 'rgba(15,23,42,0.26)', marginBottom: 8 } }, [ el('span', { key: 't', style: { fontSize: 11.5, color: T.soft, lineHeight: 1.35 } }, 'Scan markers hidden'), el('button', { key: 'b', onClick: showScanMarkers, style: { fontSize: 11.5, fontWeight: 900, padding: '5px 9px', borderRadius: 7, border: '1px solid rgba(245,158,11,0.55)', background: 'rgba(245,158,11,0.16)', color: T.text, cursor: 'pointer' } }, 'Show scan markers') ]),
+          showEvidence ? null : el('div', { key: 'hidden', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, padding: 8, borderRadius: 8, border: '1px solid rgba(245,158,11,0.38)', background: 'rgba(15,23,42,0.26)', marginBottom: 8 } }, [ el('span', { key: 't', style: { fontSize: 11.5, color: T.soft, lineHeight: 1.35 } }, 'Scan markers hidden'), el('button', { type: 'button', key: 'b', onClick: showScanMarkers, style: { fontSize: 11.5, fontWeight: 900, padding: '5px 9px', borderRadius: 7, border: '1px solid rgba(245,158,11,0.55)', background: 'rgba(245,158,11,0.16)', color: T.text, cursor: 'pointer' } }, 'Show scan markers') ]),
           el('div', { key: 'target', style: { fontSize: 12.5, color: T.text, lineHeight: 1.5, marginBottom: 6 } }, 'Target: ' + scanTarget.label + ' anchor'),
           el('div', { key: 'prompt', style: { fontSize: 12, color: T.soft, lineHeight: 1.48, marginBottom: 8 } }, scanTarget.prompt),
           workflowStarted ? el('details', { key: 'why', className: 'dinolab-evidence-why', style: { marginBottom: 8, padding: '7px 9px', borderRadius: 8, border: '1px solid rgba(94,234,212,0.28)', background: 'rgba(20,184,166,0.08)' } },
@@ -27561,8 +27567,8 @@ var evidenceRoute = [
             el('div', { style: { marginTop: 6, color: T.soft, fontSize: 11.5, lineHeight: 1.48 } }, scanTarget.why)
           ) : null,
           el('div', { key: 'actions', style: { display: 'flex', flexWrap: 'wrap', gap: 7 } }, [
-            el('button', { key: 'log', onClick: logScanTarget, disabled: !!scanLogged[scanTarget.id], style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(34,197,94,0.50)', background: scanLogged[scanTarget.id] ? 'rgba(34,197,94,0.10)' : 'rgba(34,197,94,0.18)', color: T.text, cursor: scanLogged[scanTarget.id] ? 'default' : 'pointer', opacity: scanLogged[scanTarget.id] ? 0.72 : 1 } }, scanLogged[scanTarget.id] ? 'Observation logged' : 'Log observation'),
-            el('button', { key: 'next', onClick: nextScanTarget, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.55)', background: 'rgba(245,158,11,0.16)', color: T.text, cursor: 'pointer' } }, 'Next scan target')
+            el('button', { type: 'button', key: 'log', onClick: logScanTarget, disabled: !!scanLogged[scanTarget.id], style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(34,197,94,0.50)', background: scanLogged[scanTarget.id] ? 'rgba(34,197,94,0.10)' : 'rgba(34,197,94,0.18)', color: T.text, cursor: scanLogged[scanTarget.id] ? 'default' : 'pointer', opacity: scanLogged[scanTarget.id] ? 0.72 : 1 } }, scanLogged[scanTarget.id] ? 'Observation logged' : 'Log observation'),
+            el('button', { type: 'button', key: 'next', onClick: nextScanTarget, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.55)', background: 'rgba(245,158,11,0.16)', color: T.text, cursor: 'pointer' } }, 'Next scan target')
           ]),
           scanComplete ? el('div', { key: 'done', style: { marginTop: 8, fontSize: 11.5, color: T.soft, lineHeight: 1.45 } }, 'Field scan complete: use the logged anchors to support a claim below.') : null
         ], { marginBottom: 12, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.28)' });
@@ -27579,7 +27585,7 @@ var evidenceRoute = [
           el('div', { key: 'pieces', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 6, marginBottom: 8 } }, assemblyPieces.map(function (piece, idx) {
             var active = idx === assemblyFocusIdx;
             var placed = !!assemblyPlaced[piece.id];
-            return el('button', {
+            return el('button', { type: 'button',
               key: piece.id,
               onClick: function () { setAssemblyFocus(idx); },
               'aria-pressed': active ? 'true' : 'false',
@@ -27609,10 +27615,10 @@ var evidenceRoute = [
           })) : el('div', { key: 'insightsEmpty', style: { fontSize: 11.5, color: T.soft, lineHeight: 1.45, marginBottom: 8 } }, assemblyInsightText),
           el('div', { key: 'claimCoach', style: { fontSize: 11.5, color: T.soft, lineHeight: 1.45, marginBottom: 8 } }, 'Claim coach: ' + assemblyFocus.label + ' supports ' + assemblyClaimLabel + ' claims. ' + assemblyClaimCoach),
           el('div', { key: 'actions', style: { display: 'flex', flexWrap: 'wrap', gap: 7 } }, [
-            el('button', { key: 'place', onClick: placeAssemblyPiece, disabled: !assemblyUnlocked || assemblyFocusPlaced, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(167,139,250,0.55)', background: (!assemblyUnlocked || assemblyFocusPlaced) ? 'rgba(167,139,250,0.09)' : 'rgba(167,139,250,0.20)', color: T.text, cursor: (!assemblyUnlocked || assemblyFocusPlaced) ? 'default' : 'pointer', opacity: (!assemblyUnlocked || assemblyFocusPlaced) ? 0.72 : 1 } }, assemblyFocusPlaced ? 'Fossil placed' : (assemblyUnlocked ? 'Place fossil' : 'Finish scan first')),
-            el('button', { key: 'claim', onClick: useAssemblyClaim, disabled: !assemblyFocusPlaced, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(20,184,166,0.55)', background: assemblyFocusPlaced ? 'rgba(20,184,166,0.17)' : 'rgba(20,184,166,0.08)', color: T.text, cursor: assemblyFocusPlaced ? 'pointer' : 'default', opacity: assemblyFocusPlaced ? 1 : 0.72 } }, assemblyFocusPlaced ? 'Use in claim' : 'Place before claim'),
-            el('button', { key: 'next', onClick: nextAssemblyFocus, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.55)', background: 'rgba(245,158,11,0.16)', color: T.text, cursor: 'pointer' } }, 'Next fossil'),
-            el('button', { key: 'reset', onClick: resetAssembly, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid ' + T.border, background: 'transparent', color: T.text, cursor: 'pointer' } }, 'Reset puzzle')
+            el('button', { type: 'button', key: 'place', onClick: placeAssemblyPiece, disabled: !assemblyUnlocked || assemblyFocusPlaced, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(167,139,250,0.55)', background: (!assemblyUnlocked || assemblyFocusPlaced) ? 'rgba(167,139,250,0.09)' : 'rgba(167,139,250,0.20)', color: T.text, cursor: (!assemblyUnlocked || assemblyFocusPlaced) ? 'default' : 'pointer', opacity: (!assemblyUnlocked || assemblyFocusPlaced) ? 0.72 : 1 } }, assemblyFocusPlaced ? 'Fossil placed' : (assemblyUnlocked ? 'Place fossil' : 'Finish scan first')),
+            el('button', { type: 'button', key: 'claim', onClick: useAssemblyClaim, disabled: !assemblyFocusPlaced, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(20,184,166,0.55)', background: assemblyFocusPlaced ? 'rgba(20,184,166,0.17)' : 'rgba(20,184,166,0.08)', color: T.text, cursor: assemblyFocusPlaced ? 'pointer' : 'default', opacity: assemblyFocusPlaced ? 1 : 0.72 } }, assemblyFocusPlaced ? 'Use in claim' : 'Place before claim'),
+            el('button', { type: 'button', key: 'next', onClick: nextAssemblyFocus, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.55)', background: 'rgba(245,158,11,0.16)', color: T.text, cursor: 'pointer' } }, 'Next fossil'),
+            el('button', { type: 'button', key: 'reset', onClick: resetAssembly, style: { fontSize: 12, fontWeight: 900, padding: '7px 12px', borderRadius: 8, border: '1px solid ' + T.border, background: 'transparent', color: T.text, cursor: 'pointer' } }, 'Reset puzzle')
           ]),
           assemblyComplete ? el('div', { key: 'done', style: { marginTop: 8, fontSize: 11.5, color: T.soft, lineHeight: 1.45 } }, 'Anatomy puzzle complete: skull, spine, ribs, pelvis, hindlimb, and tail now support a stronger reconstruction claim.') : null
         ], { marginBottom: 12, background: 'rgba(167,139,250,0.08)', border: '1px solid rgba(167,139,250,0.30)' });
@@ -27766,7 +27772,7 @@ var evidenceRoute = [
           claimEvidenceTrailText ? el('div', { key: 'evidenceTrail', style: { fontSize: 11.5, color: T.text, lineHeight: 1.45, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(94,234,212,0.32)', background: 'rgba(94,234,212,0.08)', marginBottom: 8 } }, 'Evidence trail: ' + claimEvidenceTrailText) : null,
           el('div', { key: 'modes', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(88px, 1fr))', gap: 6, marginBottom: 8 } }, claimOptions.map(function (option) {
             var active = option.id === claimFocus.id;
-            return el('button', {
+            return el('button', { type: 'button',
               key: option.id,
               onClick: function () { setClaimFocus(option.id); },
               'aria-pressed': active ? 'true' : 'false',
@@ -27939,7 +27945,7 @@ var evidenceRoute = [
             var picked = challengePicked === choice.id;
             var correct = challengePicked && choice.id === challengeStep.kind;
             var wrongPick = picked && choice.id !== challengeStep.kind;
-            return el('button', {
+            return el('button', { type: 'button',
               key: choice.id,
               onClick: function () { pickChallenge(choice.id); },
               disabled: !!challengePicked,
@@ -27959,7 +27965,7 @@ var evidenceRoute = [
           challengePicked ? el('div', { key: 'fb', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { marginTop: 8 } },
             el('div', { style: { fontSize: 12, color: T.soft, lineHeight: 1.45, marginBottom: 6 } }, (challengePicked === challengeStep.kind ? 'Correct. ' : 'Not quite. ') + challengeStep.feedback),
             challengeDiagnosis && challengeDiagnosis.whyNot ? el('div', { className: 'dinolab-whynot-note', style: { fontSize: 11.5, color: T.text, lineHeight: 1.45, marginBottom: 8, padding: '6px 9px', borderRadius: 7, borderLeft: '3px solid ' + (isContrastDino ? '#ffff00' : '#f59e0b'), background: isContrastDino ? '#000000' : T.deeper } }, el('strong', null, t('stem.dinolab.why_not_label', 'Why not that choice: ')), challengeDiagnosis.whyNot) : null,
-            el('button', { onClick: nextChallenge, style: { fontSize: 12, fontWeight: 800, padding: '7px 12px', borderRadius: 8, border: 'none', background: '#15803d', color: '#fff', cursor: 'pointer' } }, 'Next challenge')
+            el('button', { type: 'button', onClick: nextChallenge, style: { fontSize: 12, fontWeight: 800, padding: '7px 12px', borderRadius: 8, border: 'none', background: '#15803d', color: '#fff', cursor: 'pointer' } }, 'Next challenge')
           ) : el('div', { key: 'hint', style: { marginTop: 8, fontSize: 11.5, color: T.soft, lineHeight: 1.45 } }, 'Classify the statement before using it in a claim.')
         ], { marginBottom: 12, background: 'rgba(20,184,166,0.08)', border: '1px solid rgba(20,184,166,0.32)' });
         return el('div', null,
@@ -27969,7 +27975,7 @@ var evidenceRoute = [
               el('div', { className: 'dinolab-field-toolbar', style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10, alignItems: 'center' } },
                 focusMode ? el('div', { className: 'dinolab-field-focus-label', 'aria-label': t('stem.dinolab.focused_species_prefix', 'Focused species: ') + dn.common, style: { flex: '1 1 240px', minWidth: 0, display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8, rowGap: 2, color: T.text } }, el('span', { style: { fontSize: 11.5, fontWeight: 800, color: T.soft, letterSpacing: '0.04em', textTransform: 'uppercase' } }, '3D Field Station'), el('span', { style: { fontSize: 14, fontWeight: 900 } }, dn.common), el('span', { style: { fontSize: 11.5, color: T.soft, fontStyle: 'italic' } }, dn.name)) : el('select', { value: dn.id, 'aria-label': __alloT('stem.dinolab.a11y_choose_species_for_3d_field_station', 'Choose species for 3D field station'), onChange: function (e) { upd({ field3dShapeStudy: null, field3dWorkflowStarted: false, field3dChallengeIdx: 0, field3dChallengePicked: null, field3dChallengeScore: 0, field3dChallengeDone: 0, field3dSelected: e.target.value, selected: e.target.value, field3dScanTargetIdx: 0, field3dScanLogged: {}, field3dScanSpecies: e.target.value, field3dAssemblyPlaced: {}, field3dAssemblySpecies: e.target.value, field3dAssemblyFocusIdx: 0, field3dClaimBone: null, field3dClaimBoneSpecies: e.target.value }); announceToSR('3D field station showing ' + (byId(e.target.value) || {}).common); }, style: { flex: '1 1 240px', minWidth: 220, padding: '9px 10px', borderRadius: 9, border: '1px solid ' + T.border, background: T.deeper, color: T.text, fontSize: 13 } }, options),
                 el('div', { className: 'dinolab-field-toolbar-actions', role: 'group', 'aria-label': __alloT('stem.dinolab.a11y_3d_model_view_controls', '3D model view controls'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginLeft: 'auto' } },
-                  el('button', { disabled: !!shapeStudy, onClick: function () { upd('field3dAutoRotate', !autoRotate); announceToSR(autoRotate ? '3D auto spin paused' : '3D auto spin resumed'); }, 'aria-pressed': autoRotate ? 'true' : 'false', style: { padding: '9px 12px', borderRadius: 9, border: '1px solid ' + (autoRotate ? '#14b8a6' : T.border), background: autoRotate ? 'rgba(20,184,166,0.15)' : 'transparent', color: T.text, fontSize: 12.5, fontWeight: 800, cursor: 'pointer' } }, autoRotate ? 'Pause spin' : 'Auto spin'),
+                  el('button', { type: 'button', disabled: !!shapeStudy, onClick: function () { upd('field3dAutoRotate', !autoRotate); announceToSR(autoRotate ? '3D auto spin paused' : '3D auto spin resumed'); }, 'aria-pressed': autoRotate ? 'true' : 'false', style: { padding: '9px 12px', borderRadius: 9, border: '1px solid ' + (autoRotate ? '#14b8a6' : T.border), background: autoRotate ? 'rgba(20,184,166,0.15)' : 'transparent', color: T.text, fontSize: 12.5, fontWeight: 800, cursor: 'pointer' } }, autoRotate ? 'Pause spin' : 'Auto spin'),
                   focusMode ? null : el('button', { id: 'dinolab-field-tools-toggle', type: 'button', onClick: function () { exitShapeStudy(); if (drawerOpen) closeFieldDrawer(); else openCurrentWorkflowTools(); }, 'aria-expanded': drawerOpen ? 'true' : 'false', 'aria-controls': 'dinolab-field-drawer', style: { padding: '9px 12px', borderRadius: 9, border: '1px solid ' + (drawerOpen ? '#5eead4' : T.border), background: drawerOpen ? 'rgba(20,184,166,0.16)' : 'transparent', color: T.text, fontSize: 12.5, fontWeight: 800, cursor: 'pointer' } }, drawerOpen ? 'Close field tools' : 'Open field tools'),
                   el('button', { id: 'dinolab-field-focus-toggle', type: 'button', onClick: toggleFieldFocus, 'aria-pressed': focusMode ? 'true' : 'false', 'aria-keyshortcuts': focusMode ? 'Escape' : null, style: { padding: '9px 12px', borderRadius: 9, border: '1px solid ' + (focusMode ? '#5eead4' : '#15803d'), background: focusMode ? 'rgba(20,184,166,0.16)' : '#15803d', color: focusMode ? T.text : '#fff', fontSize: 12.5, fontWeight: 800, cursor: 'pointer' } }, focusMode ? 'Exit focus view' : 'Focus model')
                 )
@@ -28734,13 +28740,13 @@ var evidenceRoute = [
           el('div', { key: 'opts', style: { display: 'flex', flexDirection: 'column', gap: 6 } }, groups.map(function (g) {
             var isCorrect = sAnswered && g.id === target.group, isWrongPick = sAnswered && g.id === sPicked && g.id !== target.group;
             var groupState = isCorrect ? 'correct answer' : (isWrongPick ? 'selected incorrect answer' : (sAnswered ? 'not selected' : 'available answer'));
-            return el('button', { key: g.id, onClick: function () { pickGroup(g.id); }, 'aria-disabled': sAnswered ? 'true' : 'false', 'aria-pressed': sPicked === g.id ? 'true' : 'false', 'aria-label': g.label + ', ' + groupState, style: { textAlign: 'left', padding: '8px 12px', borderRadius: 8, cursor: sAnswered ? 'default' : 'pointer', border: '1px solid ' + (isCorrect ? '#22c55e' : (isWrongPick ? '#ef4444' : T.border)), background: isCorrect ? 'rgba(34,197,94,0.18)' : (isWrongPick ? 'rgba(239,68,68,0.15)' : T.deeper), color: T.text, fontSize: 12.5 } }, g.label);
+            return el('button', { type: 'button', key: g.id, onClick: function () { pickGroup(g.id); }, 'aria-disabled': sAnswered ? 'true' : 'false', 'aria-pressed': sPicked === g.id ? 'true' : 'false', 'aria-label': g.label + ', ' + groupState, style: { textAlign: 'left', padding: '8px 12px', borderRadius: 8, cursor: sAnswered ? 'default' : 'pointer', border: '1px solid ' + (isCorrect ? '#22c55e' : (isWrongPick ? '#ef4444' : T.border)), background: isCorrect ? 'rgba(34,197,94,0.18)' : (isWrongPick ? 'rgba(239,68,68,0.15)' : T.deeper), color: T.text, fontSize: 12.5 } }, g.label);
           })),
           sAnswered ? el('div', { key: 'fb', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { marginTop: 8 } },
             el('div', { style: { fontSize: 12.5, color: T.soft, marginBottom: 6 } }, (sPicked === target.group ? '✅ Correct. ' : '❌ Not quite. ') + target.common + ' is a ' + (GROUP_LABEL[target.group] || target.group) + '.'),
             classifyDiag && classifyDiag.whyNot ? el('div', { className: 'dinolab-whynot-note', style: { fontSize: 12, color: T.text, lineHeight: 1.5, marginBottom: 6, padding: '6px 9px', borderRadius: 7, borderLeft: '3px solid ' + (isContrastDino ? '#ffff00' : '#f59e0b'), background: isContrastDino ? '#000000' : T.deeper } }, el('strong', null, t('stem.dinolab.why_not_label', 'Why not that choice: ')), classifyDiag.whyNot) : null,
             classifyDiag && classifyDiag.traitCue ? el('div', { style: { fontSize: 11.5, color: T.soft, marginBottom: 8 } }, classifyDiag.traitCue) : null,
-            el('button', { onClick: nextSort, style: { fontSize: 12.5, fontWeight: 700, padding: '6px 14px', borderRadius: 8, border: 'none', background: '#15803d', color: '#fff', cursor: 'pointer' } }, 'Next →')
+            el('button', { type: 'button', onClick: nextSort, style: { fontSize: 12.5, fontWeight: 700, padding: '6px 14px', borderRadius: 8, border: 'none', background: '#15803d', color: '#fff', cursor: 'pointer' } }, 'Next →')
           ) : null
         ], { marginBottom: 14 });
 
@@ -28863,7 +28869,7 @@ var evidenceRoute = [
         var rows = EXTINCTIONS.map(function (ev) {
           var open = openId === ev.id;
           return el('div', { key: ev.id, style: { marginBottom: 10 } },
-            el('button', { onClick: function () { upd('extOpen', open ? null : ev.id); }, 'aria-expanded': open ? 'true' : 'false', style: { width: '100%', textAlign: 'left', cursor: 'pointer', borderRadius: 10, border: '1px solid ' + (ev.id === 'ext_kpg' ? 'rgba(239,68,68,0.45)' : T.border), background: T.panel, color: T.text, padding: 12 } },
+            el('button', { type: 'button', onClick: function () { upd('extOpen', open ? null : ev.id); }, 'aria-expanded': open ? 'true' : 'false', style: { width: '100%', textAlign: 'left', cursor: 'pointer', borderRadius: 10, border: '1px solid ' + (ev.id === 'ext_kpg' ? 'rgba(239,68,68,0.45)' : T.border), background: T.panel, color: T.text, padding: 12 } },
               el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' } }, el('span', { style: { fontWeight: 800, fontSize: 14 } }, (ev.id === 'ext_kpg' ? '☄️ ' : '') + ev.name), el('span', { style: { fontSize: 12, color: T.soft } }, ev.mya + ' million years ago')),
             ),
             open ? panel([el('div', { key: 'c', style: { fontSize: 12.5, lineHeight: 1.55, marginBottom: 6 } }, el('strong', { style: { color: T.text } }, 'Cause: '), ev.cause), el('div', { key: 'e', style: { fontSize: 12.5, lineHeight: 1.55, marginBottom: 6 } }, el('strong', { style: { color: T.text } }, 'Effect: '), ev.effect), el('div', { key: 'n', style: { fontSize: 12, color: T.soft, fontStyle: 'italic' } }, __alloT('stem.dinolab.' + (ev.id) + '_note', ev.note))], { marginTop: 6 }) : null
@@ -29344,7 +29350,7 @@ var evidenceRoute = [
         var options = q.options.map(function (opt, i) {
           var isCorrect = answered && i === q.answer, isWrongPick = answered && i === picked && i !== q.answer;
           var optionState = isCorrect ? 'correct answer' : (isWrongPick ? 'selected incorrect answer' : (picked === i ? 'selected answer' : (answered ? 'not selected' : 'available answer')));
-          return el('button', { key: i, onClick: function () { pick(i); }, 'aria-disabled': answered ? 'true' : 'false', 'aria-pressed': picked === i ? 'true' : 'false', 'aria-label': opt + ', ' + optionState, style: { display: 'block', width: '100%', textAlign: 'left', marginBottom: 8, padding: '10px 14px', borderRadius: 10, cursor: answered ? 'default' : 'pointer', fontSize: 13.5, border: '1px solid ' + (isCorrect ? '#22c55e' : (isWrongPick ? '#ef4444' : T.border)), background: isCorrect ? 'rgba(34,197,94,0.18)' : (isWrongPick ? 'rgba(239,68,68,0.15)' : T.deeper), color: T.text } }, (answered && isCorrect ? '\u2705 ' : (isWrongPick ? '\u274C ' : '')) + opt);
+          return el('button', { type: 'button', key: i, onClick: function () { pick(i); }, 'aria-disabled': answered ? 'true' : 'false', 'aria-pressed': picked === i ? 'true' : 'false', 'aria-label': opt + ', ' + optionState, style: { display: 'block', width: '100%', textAlign: 'left', marginBottom: 8, padding: '10px 14px', borderRadius: 10, cursor: answered ? 'default' : 'pointer', fontSize: 13.5, border: '1px solid ' + (isCorrect ? '#22c55e' : (isWrongPick ? '#ef4444' : T.border)), background: isCorrect ? 'rgba(34,197,94,0.18)' : (isWrongPick ? 'rgba(239,68,68,0.15)' : T.deeper), color: T.text } }, (answered && isCorrect ? '\u2705 ' : (isWrongPick ? '\u274C ' : '')) + opt);
         });
         var pct = doneCount > 0 ? Math.round((correctCount / doneCount) * 100) : 0;
         return el('div', null, sectionTitle('🧠', 'Dino quiz', 'One question at a time. Read the explanation after each, that is where the learning is.'),
@@ -29368,9 +29374,9 @@ var evidenceRoute = [
               ], { marginTop: 4, marginBottom: 10, background: 'rgba(56,189,248,0.08)', border: '1px solid rgba(56,189,248,0.30)' })
             ) : null,
             el('div', { key: 'nav', style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              answered ? el('button', { onClick: next, style: { flex: 1, fontSize: 13.5, fontWeight: 700, padding: '10px', borderRadius: 10, border: 'none', background: '#15803d', color: '#fff', cursor: 'pointer' } }, 'Next question →') : null,
+              answered ? el('button', { type: 'button', onClick: next, style: { flex: 1, fontSize: 13.5, fontWeight: 700, padding: '10px', borderRadius: 10, border: 'none', background: '#15803d', color: '#fff', cursor: 'pointer' } }, 'Next question →') : null,
               el('button', { type: 'button', 'aria-expanded': coachOpen ? 'true' : 'false', 'aria-controls': 'dinolab-paleo-coach', onClick: togglePaleoCoach, style: { fontSize: 12.5, fontWeight: 600, padding: '10px 14px', borderRadius: 10, border: '1px solid ' + T.border, background: T.deeper, color: T.text, cursor: 'pointer' } }, '🧭 ' + t('stem.dinolab.paleo_coach_btn', 'Paleontology Coach')),
-              el('button', { onClick: restart, style: { fontSize: 12.5, fontWeight: 600, padding: '10px 14px', borderRadius: 10, border: '1px solid ' + T.border, background: 'transparent', color: T.soft, cursor: 'pointer' } }, 'Restart')
+              el('button', { type: 'button', onClick: restart, style: { fontSize: 12.5, fontWeight: 600, padding: '10px 14px', borderRadius: 10, border: '1px solid ' + T.border, background: 'transparent', color: T.soft, cursor: 'pointer' } }, 'Restart')
             )
           ])
         );
@@ -29671,7 +29677,7 @@ var evidenceRoute = [
         var hunters = displayList.filter(function (dn) { return dn.diet === 'carnivore' || dn.diet === 'piscivore' || dn.diet === 'insectivore'; }).sort(bySize);
         var omnis = displayList.filter(function (dn) { return dn.diet === 'omnivore'; }).sort(bySize);
         var plants = displayList.filter(function (dn) { return dn.diet === 'herbivore'; }).sort(bySize);
-        function chip(dn) { return el('button', { key: dn.id, 'data-eco-species': dn.id, onClick: function () { upd({ tab: 'explore', selected: dn.id }); }, 'aria-label': 'Open ' + dn.common, style: Object.assign({}, actionStyle, { fontSize: 12, padding: '7px 10px', marginRight: 5, marginBottom: 5 }) }, dn.common + ' · ' + fmtLength(dn.lengthM)); }
+        function chip(dn) { return el('button', { type: 'button', key: dn.id, 'data-eco-species': dn.id, onClick: function () { upd({ tab: 'explore', selected: dn.id }); }, 'aria-label': 'Open ' + dn.common, style: Object.assign({}, actionStyle, { fontSize: 12, padding: '7px 10px', marginRight: 5, marginBottom: 5 }) }, dn.common + ' · ' + fmtLength(dn.lengthM)); }
         function tier(label, arr) { if (!arr.length) return null; return el('div', { key: label, style: { marginBottom: 10 } }, el('h3', { style: { fontSize: 13, margin: '0 0 7px', color: T.text } }, label + ' (' + arr.length + ')'), el('div', { style: { display: 'flex', flexWrap: 'wrap' } }, arr.map(chip))); }
         var card = panel([
           el('div', { key: 'h', style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } }, el('div', { style: { fontSize: 17, fontWeight: 800 } }, '🏞️ ' + openF + ' Formation'), el('div', { style: { fontSize: 12, color: T.soft } }, displayList.length + ect('entries', ' catalog entries'))),
@@ -29726,7 +29732,7 @@ var evidenceRoute = [
         content = el('div', { style: { padding: 20, color: T.text } },
           el('div', { key: 'h', style: { fontSize: 15, fontWeight: 800, marginBottom: 6 } }, '⚠️ This section could not open'),
           el('div', { key: 'b', style: { fontSize: 13, color: T.soft, lineHeight: 1.55, marginBottom: 14, maxWidth: 520 } }, 'The "' + tab + '" view ran into an error, but the rest of Dino Lab still works — pick another section from the tabs above. If Dino Lab keeps opening to this message, reset the saved view to clear it.'),
-          el('button', { key: 'r', onClick: function () { upd({ tab: 'explore', selected: null, field3dSelected: null, field3dReconstructionMode: 'evidence', field3dChallengeIdx: 0, field3dChallengePicked: null, field3dChallengeScore: 0, field3dChallengeDone: 0, field3dAutoRotate: true, field3dScanTargetIdx: 0, field3dScanLogged: {}, field3dScanSpecies: null, field3dAssemblyPlaced: {}, field3dAssemblySpecies: null, field3dAssemblyFocusIdx: 0, field3dClaimFocus: 'scale', field3dClaimBone: null, field3dClaimBoneSpecies: null, field3dProgress: null, field3dShapeStudy: null, field3dWorkflowStarted: false, field3dDrawerOpen: false, field3dFocusMode: false, field3dOrientationDismissed: false, compareA: null, compareB: null, compareShapeContext: null, query: '', filterPeriod: 'all', filterDiet: 'all', filterContinent: 'all', sortBy: 'name', quizIdx: 0, quizPicked: null, quizAnswered: false, sortIdx: 0, sortAnswered: false, sortPicked: null, ecoOpen: null, extOpen: null }); }, style: { fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 9, border: 'none', background: '#15803d', color: '#fff', cursor: 'pointer' } }, '↺ Reset Dino Lab view')
+          el('button', { type: 'button', key: 'r', onClick: function () { upd({ tab: 'explore', selected: null, field3dSelected: null, field3dReconstructionMode: 'evidence', field3dChallengeIdx: 0, field3dChallengePicked: null, field3dChallengeScore: 0, field3dChallengeDone: 0, field3dAutoRotate: true, field3dScanTargetIdx: 0, field3dScanLogged: {}, field3dScanSpecies: null, field3dAssemblyPlaced: {}, field3dAssemblySpecies: null, field3dAssemblyFocusIdx: 0, field3dClaimFocus: 'scale', field3dClaimBone: null, field3dClaimBoneSpecies: null, field3dProgress: null, field3dShapeStudy: null, field3dWorkflowStarted: false, field3dDrawerOpen: false, field3dFocusMode: false, field3dOrientationDismissed: false, compareA: null, compareB: null, compareShapeContext: null, query: '', filterPeriod: 'all', filterDiet: 'all', filterContinent: 'all', sortBy: 'name', quizIdx: 0, quizPicked: null, quizAnswered: false, sortIdx: 0, sortAnswered: false, sortPicked: null, ecoOpen: null, extOpen: null }); }, style: { fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 9, border: 'none', background: '#15803d', color: '#fff', cursor: 'pointer' } }, '↺ Reset Dino Lab view')
         );
       }
 

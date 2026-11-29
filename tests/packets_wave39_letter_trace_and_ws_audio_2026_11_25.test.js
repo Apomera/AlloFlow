@@ -212,7 +212,7 @@ describe('Wave 39A: Upgraded Letter Tracing coaching, Show how demo, and missed-
     expect(cNote.textContent).toMatch(/Curve around to the left/i);
   });
 
-  it('keeps standard non-tracing packets compact and strictly under the 176,000-byte size cap', () => {
+  it('keeps standard non-tracing packets compact and strictly under the 190,000-byte size cap (post-Wave A shared read-aloud helper)', () => {
     const { core, TH } = loadWordSoundsRuntime();
     const mathBuilder = read('packet_math_practice_builder.js');
     expect(mathBuilder).not.toContain('letter_tracing_demo');
@@ -220,7 +220,7 @@ describe('Wave 39A: Upgraded Letter Tracing coaching, Show how demo, and missed-
       { word: 'cat', targetWord: 'cat', term: 'cat', _ttsAssets: { cat: { mime: 'audio/wav', base64: wavB64('cat') } }, activityItems: { isolation: { position: 0, correctSound: 'k', options: ['k', 's'] } } },
     ], { core, banks: { instructions: { fb_great_job: wavUri('gj'), fb_try_again_listen: wavUri('ta') }, isolation: { '1st': wavUri('q1') }, phonemes: { k: wavUri('k'), s: wavUri('s') } }, activities: ['isolation'] });
     const nonTraceHtml = TH.buildHtml(lesson, { core });
-    expect(nonTraceHtml.length).toBeLessThan(176000);
+    expect(nonTraceHtml.length).toBeLessThan(190000);
   });
 });
 
@@ -265,7 +265,7 @@ describe('Wave 39B: CTOPP-2-style Word Sounds Worksheet Audio Companion', () => 
     expect(spellSec.items[0].answer.toLowerCase()).toContain(spellSec.items[0].word.toLowerCase());
   }, 30000);
 
-  it('generates a strict offline standalone Audio Companion HTML that mounts, plays clips at 0.8x, toggles answers, and navigates items', async () => {
+  it('generates a strict offline standalone Audio Companion HTML that mounts, plays clips at 0.75x, toggles answers, and navigates items', async () => {
     const { lesson } = await buildRealMultiActivityLesson();
     const hostDom = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'outside-only', url: 'https://packets.test/packets-make.html' });
     opened.push(hostDom.window);
@@ -299,7 +299,7 @@ describe('Wave 39B: CTOPP-2-style Word Sounds Worksheet Audio Companion', () => 
     const ansBox = pd.querySelector('.ans');
     expect(ansBox.hidden).toBe(true);
 
-    // Toggle Slow (0.8x) and "Show teacher answers".
+    // Toggle Slow (0.75x) and "Show teacher answers".
     const checkboxes = [...pd.querySelectorAll('input[type="checkbox"]')];
     expect(checkboxes).toHaveLength(2);
     checkboxes[0].checked = true;
@@ -308,13 +308,13 @@ describe('Wave 39B: CTOPP-2-style Word Sounds Worksheet Audio Companion', () => 
     checkboxes[1].dispatchEvent(new pw.Event('change', { bubbles: true }));
     expect(ansBox.hidden).toBe(false);
 
-    // Click Play item and await promise microtask chain to confirm slow 0.8x audio clip fires.
+    // Click Play item and await promise microtask chain to confirm slow 0.75x audio clip fires.
     const playBtn = pd.querySelector('button.primary');
     playBtn.click();
     await wait(25);
     expect(playedUris.length).toBeGreaterThan(0);
     expect(playedUris[0].src.startsWith('data:audio/wav;base64,')).toBe(true);
-    expect(playedUris[0].rate).toBe(0.8);
+    expect(playedUris[0].rate).toBe(0.75);
 
     // Advance with Next button.
     const nextBtn = [...pd.querySelectorAll('.stage button')].find((b) => b.textContent === 'Next');

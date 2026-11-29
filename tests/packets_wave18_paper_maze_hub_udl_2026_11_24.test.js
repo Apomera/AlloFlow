@@ -75,6 +75,54 @@ describe('Wave 18 Paper CBM-Maze, Hub Discovery, Group UDL Insights, and Meaning
     dom.window.close();
   });
 
+  it('preserves Forms E-DD and custom labels on paper Maze sheets and switches 60+ blank scoring keys to 4 columns', async () => {
+    const dom = new JSDOM(read('packets-maze.html'), {
+      runScripts: 'dangerously',
+      pretendToBeVisual: true,
+      url: 'https://packets.test/packets-maze.html',
+    });
+    const w = dom.window;
+    w.HTMLElement.prototype.scrollIntoView = () => {};
+    w.eval(read('word_sounds_take_home_loader.js'));
+    w.eval(read('packets_station_bilingual.js'));
+    w.eval(read('packet_maze_builder.js'));
+    w.eval(read('packets-maze.js'));
+    const d = w.document;
+    if (d.getElementById('step-1').hidden) d.dispatchEvent(new w.Event('DOMContentLoaded'));
+
+    // Pick a long 86-91 blank hi-lo passage with Form DD
+    const hiloBandBtn = d.querySelector('#passage-band-bar [data-band-filter="hilo-6-12"]');
+    expect(hiloBandBtn).toBeTruthy();
+    hiloBandBtn.click();
+    const ddCard = [...d.querySelectorAll('#passage-list .template-card')].find((b) => [...b.querySelectorAll('span')].some((s) => s.textContent.trim() === 'Form DD'));
+    expect(ddCard).toBeTruthy();
+    ddCard.click();
+    expect(d.getElementById('f-paper-form').value).toBe('Form DD');
+
+    d.getElementById('next-1').click();
+    d.getElementById('next-2').click();
+    await new Promise((r) => setTimeout(r, 40));
+
+    const sheet = d.getElementById('paper-maze-sheet');
+    expect(sheet.getAttribute('data-form')).toBe('Form DD');
+    expect(sheet.querySelector('.paper-maze-key h4').textContent).toContain('(Form DD)');
+    expect(sheet.querySelector('.paper-maze-key-list').classList.contains('paper-maze-key-list-dense')).toBe(true);
+
+    const html = w.AlloMazePrint.buildPrintableMazeHtml();
+    expect(html).toContain('data-form="Form DD"');
+    expect(html).toContain('(Form DD)');
+    expect(html).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
+
+    // Custom form label typed in Step 1 also flows into #f-paper-form and printed HTML
+    const formInput = d.getElementById('f-form');
+    formInput.value = 'Fall Benchmark';
+    formInput.dispatchEvent(new w.Event('input', { bubbles: true }));
+    expect(d.getElementById('f-paper-form').value).toBe('Fall Benchmark');
+    const customHtml = w.AlloMazePrint.buildPrintableMazeHtml();
+    expect(customHtml).toContain('data-form="Fall Benchmark"');
+    dom.window.close();
+  });
+
   it('keeps packets.html starter pack spotlight, IT verify builder list, and packets-about.html accurate and calm', () => {
     const html = read('packets.html');
     const dom = new JSDOM(html);
@@ -98,7 +146,8 @@ describe('Wave 18 Paper CBM-Maze, Hub Discovery, Group UDL Insights, and Meaning
     }
 
     expect(doc.getElementById('check').textContent).toContain('AAC communication boards');
-    expect(doc.getElementById('today').textContent).toContain('Maze reading probes');
+    // 2026-11-27 (Priority 1.1): "Maze reading probes" -> "Maze reading checks" per Packets wording rule.
+    expect(doc.getElementById('today').textContent).toContain('Maze reading checks');
     expect(doc.getElementById('today').textContent).toContain('ready-made starter packs');
     expect(doc.body.textContent).not.toMatch(/zero network|\bseal|encrypt|teacher key|100%|three steps|\bsecure\b/i);
     dom.window.close();

@@ -351,16 +351,15 @@ describe('1. Audio-chain Escape / Stop deadlock fixes & stuck outline clearing',
         if (played.includes(tc.stopAfterClip)) { resolve(); return; }
         reachedStop = resolve;
       });
-      // Give the microtask a tick so the gap timer for c2 is armed while c1's outline is still visible.
+      // Give the microtask a tick so the gap timer for c2 is armed while c1's highlight is still visible.
       await wait(10);
       const firstBox = m.root.querySelector('li.choice');
-      expect(firstBox.style.outline).toBe('4px solid var(--accent)');
+      expect(firstBox.getAttribute('data-hearing')).toBe('1');
 
       // Press Escape during the inter-clip gap!
       expect(m.sendKey('Escape')).toBe(true);
       expect(m.stops).toBe(1);
-      expect(firstBox.style.outline).toBe('');
-      expect(firstBox.style.outlineOffset).toBe('');
+      expect(firstBox.hasAttribute('data-hearing')).toBe(false);
 
       // Wait past the 350ms gap: c2 must NEVER play!
       await wait(420);
@@ -480,7 +479,7 @@ describe('2. 390px phone overflow fixes & compact single-row fit', () => {
     expect(smImg.getAttribute('style')).toContain('object-fit:contain');
     const smBadge = sm.root.querySelector('[data-key-number]');
     expect(smBadge.getAttribute('style')).toContain('border:1px solid var(--accent-ink)');
-    const smSlot = sm.root.querySelector('ul.slots button.slot');
+    const smSlot = sm.root.querySelector('ol.slots button.slot');
     expect(smSlot.getAttribute('style')).toContain('min-width:clamp(');
     expect(smSlot.getAttribute('style')).toContain('min-height:clamp(');
     expect(sm.root.querySelector('p[data-read]').getAttribute('style')).toContain('clamp(');
@@ -571,7 +570,7 @@ describe('3. Keyboard & screen-reader parity + lang="en" spans', () => {
     const tileBtns = () => [...m.root.querySelectorAll('ul.choices button')];
     const tileIndex = (w) => smItem.tiles.findIndex((t) => t.text === w);
     const tile = (w) => tileBtns()[tileIndex(w)];
-    const slots = () => [...m.root.querySelectorAll('ul.slots button')];
+    const slots = () => [...m.root.querySelectorAll('ol.slots button')];
 
     // Pre-answer: tiles use neutral numbered labels (never leaking target words).
     expect(tile('cat').getAttribute('aria-label')).toBe('Picture 1');
@@ -593,10 +592,17 @@ describe('3. Keyboard & screen-reader parity + lang="en" spans', () => {
     expect(slots()[0].getAttribute('aria-label')).toContain('empty');
     expect(m.announced[m.announced.length - 1]).toBe('Picture 1 taken out of slot 1.');
 
-    // Place 'cat', click slot 1 to remove -> announces removal neutrally.
+    // Place 'cat', click slot 1 to lift it (revealing ↩ Put back), then tap Put back -> announces removal neutrally.
     tile('cat').click();
     slots()[0].click();
+    expect(slots()[0].getAttribute('aria-pressed')).toBe('true');
+    const putBackBtn = m.root.querySelector('[data-sm-put-back]');
+    expect(putBackBtn).toBeTruthy();
+    expect(putBackBtn.hidden).toBe(false);
+    expect(m.announced[m.announced.length - 1]).toBe('Picture 1 selected. Choose another slot to move it, or tap Put back.');
+    putBackBtn.click();
     expect(slots()[0].getAttribute('aria-label')).toContain('empty');
+    expect(putBackBtn.hidden).toBe(true);
     expect(m.announced[m.announced.length - 1]).toBe('Picture 1 taken out of slot 1.');
 
     // Place 'cat' -> Escape clears all filled slots and announces clear.

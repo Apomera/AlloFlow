@@ -1,7 +1,8 @@
-// Mini-STEM Lab + Check Packets builder, 3 pure DOM/CSS interactive lab adapters, curated starter labs, and reopen reader:
+// Mini-STEM Lab + Check Packets builder, 4 pure DOM/CSS interactive lab adapters, curated starter labs, and reopen reader:
 //   - stem_circuit       : Simple Circuit Lab (series/parallel switches, bulbs, Ohm's-law readout + observation checks)
 //   - stem_data_explorer : Data & Graph Explorer (CSV dataset, group filter, Bar vs Dot/Range chart, live stats + questions)
 //   - stem_geometry_grid : Geometry Area, Perimeter & Angle Lab (unit tile grid, base/height builder, angle classifier)
+//   - stem_forces_lever  : Balanced Forces & Simple Machines Lab (seesaw lever torque balance + inclined plane IMA/effort)
 //
 // Plain UMD script for browser pages (window.AlloPacketStemLab) and Node (module.exports).
 // Zero network, zero storage, zero markup strings, zero literal URLs, zero outer-closure refs in serialized render/score fns.
@@ -9,7 +10,47 @@
   'use strict';
 
   var VERSION = 1;
-  var ACTIVITY_IDS = ['stem_circuit', 'stem_data_explorer', 'stem_geometry_grid'];
+  var ACTIVITY_IDS = ['stem_circuit', 'stem_data_explorer', 'stem_geometry_grid', 'stem_forces_lever'];
+  var GO_DEEPER_URL_RE = /^https:\/\/alloflow\.dev\/[a-z0-9\/-]+$/i;
+  var GO_DEEPER_BY_ACTIVITY = {
+    stem_circuit: {
+      url: 'https://alloflow.dev/circuit',
+      label: 'Go deeper in the full Circuit Lab on AlloFlow',
+      note: 'Ready for a deeper simulation? Open the full Circuit Lab in AlloFlow when you are online (no student data is sent).',
+    },
+    stem_data_explorer: {
+      url: 'https://alloflow.dev/data-lab',
+      label: 'Go deeper in the full Data Lab on AlloFlow',
+      note: 'Ready for a deeper simulation? Open the full Data Lab in AlloFlow when you are online (no student data is sent).',
+    },
+    stem_geometry_grid: {
+      url: 'https://alloflow.dev/geometry-world',
+      label: 'Go deeper in the full Geometry World lab on AlloFlow',
+      note: 'Ready for a deeper simulation? Open the full Geometry World lab in AlloFlow when you are online (no student data is sent).',
+    },
+    stem_forces_lever: {
+      url: 'https://alloflow.dev/machine-lab',
+      label: 'Go deeper in the full Simple Machines Lab on AlloFlow',
+      note: 'Ready for a deeper simulation? Open the full Simple Machines Lab in AlloFlow when you are online (no student data is sent).',
+    },
+  };
+
+  function goDeeperFor(activity) {
+    var entry = GO_DEEPER_BY_ACTIVITY[activity] || GO_DEEPER_BY_ACTIVITY.stem_circuit;
+    return { url: entry.url, label: entry.label, note: entry.note };
+  }
+
+  function resolveGoDeeper(activity, custom) {
+    var base = goDeeperFor(activity);
+    if (custom && typeof custom === 'object' && typeof custom.url === 'string' && GO_DEEPER_URL_RE.test(custom.url.trim())) {
+      return {
+        url: custom.url.trim(),
+        label: str(custom.label || base.label, 120) || base.label,
+        note: str(custom.note || base.note, 220) || base.note,
+      };
+    }
+    return base;
+  }
 
   function clone(v) {
     return JSON.parse(JSON.stringify(v));
@@ -62,34 +103,6 @@
     if (clean) manifest.learner = clean;
     else if (Object.prototype.hasOwnProperty.call(manifest, 'learner')) delete manifest.learner;
     else return html;
-    var json = JSON.stringify(manifest)
-      .replace(/</g, '\\u003c')
-      .replace(/>/g, '\\u003e')
-      .replace(/&/g, '\\u0026')
-      .replace(/\u2028/g, '\\u2028')
-      .replace(/\u2029/g, '\\u2029');
-    return html.slice(0, from) + json + html.slice(to);
-  }
-
-  function withSpeechManifest(html) {
-    var openTag = '<script type="application/json" id="packet-manifest">';
-    var at = typeof html === 'string' ? html.indexOf(openTag) : -1;
-    if (at < 0) return html;
-    var from = at + openTag.length;
-    var to = html.indexOf('</script>', from);
-    if (to < 0) return html;
-    var manifest;
-    try {
-      manifest = JSON.parse(html.slice(from, to), function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
-    } catch (_) { return html; }
-    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return html;
-    manifest.speech = {
-      engine: 'speechSynthesis',
-      localOnly: true,
-      when: 'only when the learner presses Read aloud',
-    };
     var json = JSON.stringify(manifest)
       .replace(/</g, '\\u003c')
       .replace(/>/g, '\\u003e')
@@ -221,10 +234,12 @@
   function evaluateTileGrid(rows, cols, shadedMap) {
     var area = 0;
     var perimeter = 0;
+    var firstKey = null;
     var on = function (r, c) { return r >= 0 && c >= 0 && r < rows && c < cols && !!shadedMap[r + ',' + c]; };
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         if (!on(r, c)) continue;
+        if (firstKey === null) firstKey = [r, c];
         area++;
         if (!on(r - 1, c)) perimeter++;
         if (!on(r + 1, c)) perimeter++;
@@ -232,14 +247,77 @@
         if (!on(r, c + 1)) perimeter++;
       }
     }
-    return { area: area, perimeter: perimeter };
+    var contiguous = true;
+    if (area > 1 && firstKey) {
+      var seen = Object.create(null);
+      var queue = [firstKey];
+      seen[firstKey[0] + ',' + firstKey[1]] = true;
+      var visited = 0;
+      while (queue.length) {
+        var cur = queue.shift();
+        visited++;
+        var dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (var di = 0; di < 4; di++) {
+          var nr = cur[0] + dirs[di][0];
+          var nc = cur[1] + dirs[di][1];
+          var nk = nr + ',' + nc;
+          if (on(nr, nc) && !seen[nk]) {
+            seen[nk] = true;
+            queue.push([nr, nc]);
+          }
+        }
+      }
+      contiguous = visited === area;
+    }
+    return { area: area, perimeter: perimeter, contiguous: contiguous };
   }
 
   function classifyAngleDeg(deg) {
     var d = Math.round(Number(deg) || 0);
+    if (d === 180) return 'straight';
     if (d === 90) return 'right';
     if (d > 0 && d < 90) return 'acute';
     return 'obtuse';
+  }
+
+  function evaluateLever(leftMass, leftDist, rightMass, rightDist) {
+    var lm = Math.max(1, Math.min(10, Math.round(Number(leftMass) || 1)));
+    var ld = Math.max(1, Math.min(4, Math.round(Number(leftDist) || 1)));
+    var rm = Math.max(1, Math.min(10, Math.round(Number(rightMass) || 1)));
+    var rd = Math.max(1, Math.min(4, Math.round(Number(rightDist) || 1)));
+    var leftTorque = lm * ld;
+    var rightTorque = rm * rd;
+    var netTorque = rightTorque - leftTorque;
+    var balanced = leftTorque === rightTorque;
+    var tiltDeg = balanced ? 0 : Math.max(-16, Math.min(16, Math.round(netTorque * 0.9)));
+    if (!balanced && tiltDeg === 0) tiltDeg = netTorque > 0 ? 2 : -2;
+    return {
+      leftMass: lm,
+      leftDist: ld,
+      rightMass: rm,
+      rightDist: rd,
+      leftTorque: leftTorque,
+      rightTorque: rightTorque,
+      netTorque: netTorque,
+      balanced: balanced,
+      tiltDeg: tiltDeg,
+      state: balanced ? 'balanced' : (leftTorque > rightTorque ? 'left_heavy' : 'right_heavy'),
+    };
+  }
+
+  function evaluateRamp(length, height, loadForce) {
+    var h = Math.max(1, Math.min(6, Math.round(Number(height) || 2)));
+    var l = Math.max(h, Math.min(12, Math.round(Number(length) || Math.max(4, h))));
+    var load = Math.max(4, Math.min(120, Math.round(Number(loadForce) || 24)));
+    var ima = Math.round((l / h) * 100) / 100;
+    var effortForce = Math.round((load / ima) * 100) / 100;
+    return {
+      length: l,
+      height: h,
+      loadForce: load,
+      ima: ima,
+      effortForce: effortForce,
+    };
   }
 
   // ---------------------------------------------------------------------------
@@ -618,6 +696,162 @@
         },
       ],
     },
+    {
+      id: 'forces_simple_machines',
+      activity: 'stem_forces_lever',
+      gradeBand: 'Grades 4-8',
+      subject: 'Physical Science',
+      name: 'Balanced Forces & Simple Machines Lab',
+      title: 'Forces and Simple Machines Lab',
+      summary: 'Balance a seesaw lever using torque (force x distance) and explore inclined plane mechanical advantage and effort force.',
+      items: [
+        {
+          id: 'frc-l1',
+          word: 'Balance a Seesaw Lever',
+          prompt: 'The left side holds a 6-unit weight at notch 2. Adjust the right weight and notch until the lever is balanced.',
+          hint: 'Left torque is 6 x 2 = 12. Match 12 on the right (such as weight 4 at notch 3, or weight 3 at notch 4).',
+          machineMode: 'lever',
+          leftMass: 6,
+          leftDist: 2,
+          leftLocked: true,
+          rightMass: 2,
+          rightDist: 2,
+          rightLocked: false,
+          targetType: 'balance',
+        },
+        {
+          id: 'frc-l2',
+          word: 'Long Lever Arm Balance',
+          prompt: 'An 8-unit load sits at left notch 1. With a fixed 2-unit effort weight on the right, move it to the notch that balances the beam.',
+          hint: 'Left torque is 8 x 1 = 8. With weight 2 on the right, 2 x notch = 8, so place it at notch 4.',
+          machineMode: 'lever',
+          leftMass: 8,
+          leftDist: 1,
+          leftLocked: true,
+          rightMass: 2,
+          rightDist: 1,
+          rightMassLocked: true,
+          rightLocked: false,
+          targetType: 'balance',
+        },
+        {
+          id: 'frc-r1',
+          word: 'Inclined Plane IMA',
+          prompt: 'Adjust the ramp to Length 8 m and Height 2 m to lift a 24 N box. What is the Ideal Mechanical Advantage (IMA = length / height)?',
+          hint: 'Divide ramp length (8 m) by ramp height (2 m) to find IMA.',
+          machineMode: 'ramp',
+          startLength: 4,
+          startHeight: 2,
+          loadForce: 24,
+          questionKind: 'numeric',
+          unit: 'IMA',
+          answer: '4',
+          tolerance: 0.05,
+        },
+        {
+          id: 'frc-r2',
+          word: 'Ramp Effort Force',
+          prompt: 'Set the ramp to Length 6 m and Height 2 m for a 30 N crate. Ignoring friction, how much effort force (in N) is needed?',
+          hint: 'First compute IMA = 6 / 2 = 3. Then divide the 30 N load by 3.',
+          machineMode: 'ramp',
+          startLength: 4,
+          startHeight: 2,
+          loadForce: 30,
+          questionKind: 'numeric',
+          unit: 'N',
+          answer: '10',
+          tolerance: 0.1,
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'frc-s-stretch',
+          activity: 'stem_forces_lever',
+          word: 'Stretch: Torque 18 Balance',
+          prompt: 'Bonus challenge: Balance a 9-unit weight at left notch 2 using any right weight (1-10) and notch (1-4).',
+          hint: 'Left torque is 9 x 2 = 18. Try weight 6 at notch 3.',
+          machineMode: 'lever',
+          leftMass: 9,
+          leftDist: 2,
+          leftLocked: true,
+          rightMass: 3,
+          rightDist: 2,
+          rightLocked: false,
+          targetType: 'balance',
+        },
+      ],
+    },
+    {
+      id: 'forces_torque_ramps',
+      activity: 'stem_forces_lever',
+      gradeBand: 'Grades 5-8',
+      subject: 'Motion & Forces',
+      name: 'Lever Torque & Ramp Trade-Offs',
+      title: 'Torque and Ramp Trade-Offs Lab',
+      summary: 'Compare distance-vs-force trade-offs on a lever and test how longer ramps reduce effort force.',
+      items: [
+        {
+          id: 'frc-t1',
+          word: 'Equal Distance Balance',
+          prompt: 'A 5-unit load sits at left notch 3. Place the right weight and notch to balance the lever.',
+          hint: 'Left torque is 5 x 3 = 15. You can match it with weight 5 at notch 3.',
+          machineMode: 'lever',
+          leftMass: 5,
+          leftDist: 3,
+          leftLocked: true,
+          rightMass: 2,
+          rightDist: 2,
+          rightLocked: false,
+          targetType: 'balance',
+        },
+        {
+          id: 'frc-t2',
+          word: 'Unbalanced Torque Prediction',
+          prompt: 'A 4-unit load sits at left notch 4. Keep the right weight at notch 2 and adjust its weight to balance the beam.',
+          hint: 'Left torque is 4 x 4 = 16. At right notch 2, 16 / 2 = 8 units of weight.',
+          machineMode: 'lever',
+          leftMass: 4,
+          leftDist: 4,
+          leftLocked: true,
+          rightMass: 3,
+          rightDist: 2,
+          rightDistLocked: true,
+          rightLocked: false,
+          targetType: 'balance',
+        },
+        {
+          id: 'frc-t3',
+          word: 'Steep vs Gentle Ramp',
+          prompt: 'Keep Height at 2 m and increase Ramp Length from 4 m to 8 m. How does that change the effort force needed?',
+          hint: 'A longer ramp for the same height increases IMA, so less effort force is needed over a longer distance.',
+          machineMode: 'ramp',
+          startLength: 4,
+          startHeight: 2,
+          loadForce: 40,
+          questionKind: 'mc',
+          choices: [
+            'Effort force decreases by half because IMA doubles',
+            'Effort force doubles because the ramp is longer',
+            'Effort force stays the same because the load weight did not change',
+          ],
+          answer: 'Effort force decreases by half because IMA doubles',
+        },
+        {
+          id: 'frc-t4',
+          word: 'Ramp IMA Calculation',
+          prompt: 'Set the ramp to Length 10 m and Height 2 m for a 40 N load. What is the effort force (in N) needed?',
+          hint: 'IMA = 10 / 2 = 5. Effort force = 40 N / 5 = 8 N.',
+          machineMode: 'ramp',
+          startLength: 6,
+          startHeight: 2,
+          loadForce: 40,
+          questionKind: 'numeric',
+          unit: 'N',
+          answer: '8',
+          tolerance: 0.1,
+        },
+      ],
+    },
   ];
 
   // ---------------------------------------------------------------------------
@@ -661,10 +895,23 @@
     geo_hint_show: 'Show hint',
     geo_hint_hide: 'Hide hint',
     geo_empty_grid: 'Shade at least 1 tile before checking.',
-    geo_empty_angle: 'Choose acute, right, or obtuse first.',
+    geo_empty_angle: 'Choose acute, right, obtuse, or straight first.',
     geo_right: 'That matches the geometric target.',
     geo_retry: 'Adjust your model and try again.',
     geo_missed: 'Target: {answer}.',
+  };
+
+  var FORCES_LABELS = {
+    stem_forces_lever_title: 'Forces & Simple Machines Lab',
+    stem_forces_lever_directions: 'Adjust lever weights and notches to balance torque (force x distance), or adjust ramp length and height to explore mechanical advantage.',
+    frc_check: 'Check work',
+    frc_submit: 'Submit work',
+    frc_hint_show: 'Show hint',
+    frc_hint_hide: 'Hide hint',
+    frc_empty: 'Enter or select an answer first.',
+    frc_right: 'Balanced forces and calculation confirmed.',
+    frc_retry: 'Check force times distance or ramp length divided by height, then try again.',
+    frc_missed: 'Expected result: {answer}.',
   };
 
   // ---------------------------------------------------------------------------
@@ -747,6 +994,34 @@
         el('span', { class: 'cir-loop-badge ' + (st.closed ? 'is-on' : 'is-off'), text: st.closed ? 'Circuit Closed' : 'Circuit Open' }),
       ]);
       board.appendChild(topRow);
+
+      var wireDiagram = el('div', {
+        class: 'cir-wires is-' + topology + (st.closed ? ' is-closed' : ' is-open'),
+        'data-cir-wires': topology,
+        'aria-hidden': 'true',
+      });
+      if (topology === 'parallel') {
+        var busLeft = el('span', { class: 'cir-bus cir-bus-left' });
+        var busRight = el('span', { class: 'cir-bus cir-bus-right' });
+        var branchList = el('div', { class: 'cir-branches' }, st.bulbs.map(function (b, bi) {
+          return el('div', {
+            class: 'cir-branch-trace ' + (b.lit ? 'is-branch-on' : 'is-branch-off'),
+            'data-cir-branch-trace': String(bi),
+          }, [
+            el('span', { class: 'cir-branch-line' }),
+            el('span', { class: 'cir-branch-tag', text: 'Branch ' + (bi + 1) + ': ' + (b.lit ? 'Flowing' : 'Open') }),
+            el('span', { class: 'cir-branch-line' }),
+          ]);
+        }));
+        wireDiagram.appendChild(busLeft);
+        wireDiagram.appendChild(branchList);
+        wireDiagram.appendChild(busRight);
+      } else {
+        wireDiagram.appendChild(el('div', { class: 'cir-series-loop ' + (st.closed ? 'is-flow' : 'is-open') }, [
+          el('span', { class: 'cir-loop-label', text: st.closed ? 'Single Series Loop: Current Flowing' : 'Single Series Loop: Path Open' }),
+        ]));
+      }
+      board.appendChild(wireDiagram);
 
       var swRow = el('div', { class: 'cir-switches', role: 'group', 'aria-label': 'Circuit switches' }, switches.map(function (sw) {
         var on = !!swState[sw.id];
@@ -1049,42 +1324,71 @@
       } else {
         var dotWrap = el('div', { class: 'dat-dot-plot', 'data-dat-dots': '' });
         var track = el('div', { class: 'dat-dot-track' });
-        var toTrackPct = function (v) { return Math.round((3 + ((v - axisMin) / span) * 94) * 100) / 100; };
+        var toTrackPct = function (v) { return Math.round((4 + ((v - axisMin) / span) * 92) * 100) / 100; };
         var minPct = toTrackPct(st.min);
         var maxPct = toTrackPct(st.max);
         var medPct = toTrackPct(st.median);
-        var rangeBand = el('span', { class: 'dat-range-band', 'aria-hidden': 'true' });
-        rangeBand.style.left = minPct + '%';
-        rangeBand.style.width = Math.max(2, maxPct - minPct) + '%';
-        track.appendChild(rangeBand);
-        var medMark = el('span', { class: 'dat-med-mark', 'aria-hidden': 'true' });
-        medMark.style.left = medPct + '%';
-        track.appendChild(medMark);
-        shown.forEach(function (r, idx) {
-          var pos = toTrackPct(Number(r.value));
-          var dot = el('span', { class: 'dat-dot', title: (r.group + ' ' + (r.label || '') + ': ' + r.value + unitTxt).trim(), 'aria-hidden': 'true' });
+        if (!isCheck) {
+          var rangeBand = el('span', { class: 'dat-range-band', 'aria-hidden': 'true' });
+          rangeBand.style.left = minPct + '%';
+          rangeBand.style.width = Math.max(2, maxPct - minPct) + '%';
+          track.appendChild(rangeBand);
+          var medMark = el('span', { class: 'dat-med-mark', 'aria-hidden': 'true' });
+          medMark.style.left = medPct + '%';
+          track.appendChild(medMark);
+        }
+        var stackCounts = Object.create(null);
+        var maxStack = 1;
+        var freqOrder = [];
+        shown.forEach(function (r) {
+          var valNum = Number(r.value);
+          var vKey = String(valNum);
+          if (!stackCounts[vKey]) {
+            stackCounts[vKey] = 0;
+            freqOrder.push({ val: valNum, key: vKey });
+          }
+          var level = stackCounts[vKey];
+          stackCounts[vKey] = level + 1;
+          if (stackCounts[vKey] > maxStack) maxStack = stackCounts[vKey];
+          var pos = toTrackPct(valNum);
+          var dot = el('span', {
+            class: 'dat-dot',
+            'data-dot-val': vKey,
+            'data-dot-stack': String(level),
+            title: (r.group + ' ' + (r.label || '') + ': ' + r.value + unitTxt).trim(),
+            'aria-hidden': 'true',
+          });
           dot.style.left = pos + '%';
-          dot.style.top = (12 + (idx % 3) * 14) + 'px';
+          dot.style.bottom = (10 + level * 15) + 'px';
           track.appendChild(dot);
         });
+        track.style.height = Math.max(66, 24 + maxStack * 15) + 'px';
+        freqOrder.sort(function (a, b) { return a.val - b.val; });
+        var freqText = freqOrder.length
+          ? ('Dot plot frequency summary for ' + (activeGroup === 'ALL' ? (L.dat_all || 'All groups') : activeGroup) + ': '
+            + freqOrder.map(function (f) { return f.val + unitTxt + ' (' + stackCounts[f.key] + ')'; }).join(', ') + '.')
+          : 'Dot plot has no data points for this filter.';
         dotWrap.appendChild(track);
-        dotWrap.appendChild(el('div', { class: 'dat-axis' }, [
-          el('span', { text: 'Scale: ' + axisMin + unitTxt }),
-          el('span', { text: 'Median: ' + st.median + unitTxt }),
-          el('span', { text: axisMax + unitTxt }),
-        ]));
+        var axisChildren = [el('span', { text: 'Scale: ' + axisMin + unitTxt })];
+        if (!isCheck) axisChildren.push(el('span', { text: 'Median: ' + st.median + unitTxt }));
+        axisChildren.push(el('span', { text: axisMax + unitTxt }));
+        dotWrap.appendChild(el('div', { class: 'dat-axis' }, axisChildren));
+        dotWrap.appendChild(el('p', { class: 'sr', 'data-dat-dot-summary': '', text: freqText }));
         chartStage.appendChild(dotWrap);
       }
 
       statsBox.textContent = '';
-      [
-        ['Count', String(st.count)],
-        ['Min', String(st.min) + unitTxt],
-        ['Max', String(st.max) + unitTxt],
-        ['Range', String(st.range) + unitTxt],
-        ['Median', String(st.median) + unitTxt],
-        ['Mean', String(st.mean) + unitTxt],
-      ].forEach(function (pair) {
+      var statPairs = isCheck
+        ? [['Count', String(st.count)]]
+        : [
+          ['Count', String(st.count)],
+          ['Min', String(st.min) + unitTxt],
+          ['Max', String(st.max) + unitTxt],
+          ['Range', String(st.range) + unitTxt],
+          ['Median', String(st.median) + unitTxt],
+          ['Mean', String(st.mean) + unitTxt],
+        ];
+      statPairs.forEach(function (pair) {
         statsBox.appendChild(el('div', { class: 'dat-stat-cell' }, [
           el('dt', { text: pair[0] }),
           el('dd', { 'data-dat-stat': pair[0].toLowerCase(), text: pair[1] }),
@@ -1342,10 +1646,12 @@
 
       var measure = function () {
         var area = 0, perim = 0;
+        var firstCell = null;
         var has = function (r, c) { return r >= 0 && c >= 0 && r < rows && c < cols && !!shaded[r + ',' + c]; };
         for (var r = 0; r < rows; r++) {
           for (var c = 0; c < cols; c++) {
             if (!has(r, c)) continue;
+            if (!firstCell) firstCell = [r, c];
             area++;
             if (!has(r - 1, c)) perim++;
             if (!has(r + 1, c)) perim++;
@@ -1353,15 +1659,41 @@
             if (!has(r, c + 1)) perim++;
           }
         }
-        return { area: area, perimeter: perim };
+        var contiguous = true;
+        if (area > 1 && firstCell) {
+          var seen = Object.create(null);
+          var q = [firstCell];
+          seen[firstCell[0] + ',' + firstCell[1]] = true;
+          var visited = 0;
+          while (q.length) {
+            var cur = q.shift();
+            visited++;
+            var dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+            for (var di = 0; di < 4; di++) {
+              var nr = cur[0] + dirs[di][0];
+              var nc = cur[1] + dirs[di][1];
+              var nk = nr + ',' + nc;
+              if (has(nr, nc) && !seen[nk]) {
+                seen[nk] = true;
+                q.push([nr, nc]);
+              }
+            }
+          }
+          contiguous = visited === area;
+        }
+        return { area: area, perimeter: perim, contiguous: contiguous };
       };
 
       var gridEl = el('div', { class: 'geo-grid', role: 'group', 'aria-label': rows + ' by ' + cols + ' unit tile grid', 'data-geo-grid': '' });
       gridEl.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+      var contigNote = el('p', { class: 'geo-contig-note', role: 'status', 'aria-live': 'polite', hidden: true, 'data-geo-contig-note': '' });
       var tileBtns = Object.create(null);
 
       var syncReadout = function (showComputed) {
         var m = measure();
+        var splitWarn = m.area > 1 && !m.contiguous;
+        contigNote.hidden = !splitWarn;
+        contigNote.textContent = splitWarn ? 'Note: Shaded tiles form separate pieces. Connect tiles edge-to-edge into one single shape.' : '';
         if (showComputed && !isCheck) {
           readout.textContent = 'Shaded Area: ' + m.area + ' sq units | Perimeter: ' + m.perimeter + ' units';
         } else {
@@ -1450,6 +1782,7 @@
             }
             var ok = false;
             var wantTxt = '';
+            var retryMsg = L.geo_retry || 'Count the tiles and outer edges, then adjust your grid.';
             if (item.targetType === 'area_and_perimeter') {
               ok = m.area === Number(item.targetArea) && m.perimeter === Number(item.targetPerimeter);
               wantTxt = 'Area ' + item.targetArea + ', Perimeter ' + item.targetPerimeter;
@@ -1460,9 +1793,13 @@
               ok = m.area === Number(item.targetArea);
               wantTxt = 'Area ' + item.targetArea;
             }
+            if (ok && m.area > 1 && !m.contiguous && item.requireContiguous !== false) {
+              ok = false;
+              retryMsg = 'Your shaded tiles form separate pieces. Connect all tiles edge-to-edge into one shape and try again.';
+            }
             var out = ctx.answer(resp, ok, {
               correctText: L.geo_right || 'That matches the target.',
-              retryText: L.geo_retry || 'Count the tiles and outer edges, then adjust your grid.',
+              retryText: retryMsg,
               missedText: fmt(L.geo_missed || 'Target: {answer}.', { answer: wantTxt }),
             });
             if (out === 'correct' || out === 'missed') {
@@ -1476,6 +1813,7 @@
       });
 
       stage.appendChild(gridEl);
+      stage.appendChild(contigNote);
       controlsBar.appendChild(submitBtn);
       controlsBar.appendChild(clearBtn);
       syncReadout();
@@ -1574,17 +1912,18 @@
       paintDims();
     } else {
       var isBuild = item.targetType === 'build_angle';
-      var deg = Math.max(5, Math.min(175, Number(isBuild ? item.startDeg : item.angleDeg) || 45));
+      var deg = Math.max(5, Math.min(180, Number(isBuild ? item.startDeg : item.angleDeg) || 45));
       var pickedClass = '';
-      var stageBox = el('div', { class: 'geo-angle-stage', 'data-geo-angle-stage': '' });
+      var stageBox = el('div', { class: 'geo-angle-stage', role: 'img', 'data-geo-angle-stage': '' });
       var ray = el('span', { class: 'geo-ray-top', 'aria-hidden': 'true' });
       var degLabel = el('span', { class: 'geo-deg-badge', 'data-geo-deg': '' });
+      stageBox.appendChild(el('span', { class: 'geo-ref-90', 'data-geo-ref-90': '', 'aria-hidden': 'true' }));
       stageBox.appendChild(el('span', { class: 'geo-ray-base', 'aria-hidden': 'true' }));
       stageBox.appendChild(ray);
       stageBox.appendChild(el('span', { class: 'geo-vertex', 'aria-hidden': 'true' }));
       stageBox.appendChild(degLabel);
 
-      var angleClassOf = function (d) { return d === 90 ? 'right' : d < 90 ? 'acute' : 'obtuse'; };
+      var angleClassOf = function (d) { return d === 180 ? 'straight' : d === 90 ? 'right' : d < 90 ? 'acute' : 'obtuse'; };
       var isEstimate = item.hideDeg === true || item.targetType === 'estimate_angle' || /\bestimat/i.test(String(item.prompt || ''));
       var decBtn = null, decFineBtn = null, incFineBtn = null, incBtn = null;
       var paintAngle = function (showRevealed) {
@@ -1594,25 +1933,29 @@
           if (hideBuildDeg) {
             degLabel.hidden = true;
             degLabel.textContent = '';
+            stageBox.setAttribute('aria-label', 'Angle diagram with a horizontal base ray, a movable top ray, and a dashed 90-degree reference corner.');
             readout.textContent = 'Rotate the ray to match the target angle.';
           } else {
             degLabel.hidden = false;
             degLabel.textContent = deg + ' deg';
+            stageBox.setAttribute('aria-label', 'Angle diagram showing ' + deg + ' degrees from the horizontal base ray, with a dashed 90-degree reference corner.');
             readout.textContent = 'Current angle: ' + deg + ' degrees';
           }
         } else if (showRevealed && !isCheck) {
           degLabel.hidden = false;
           degLabel.textContent = deg + ' deg';
+          stageBox.setAttribute('aria-label', 'Angle diagram showing ' + deg + ' degrees (' + angleClassOf(deg) + '), compared against a dashed 90-degree reference corner.');
           readout.textContent = 'Shown angle: ' + deg + ' degrees (' + angleClassOf(deg) + ').';
         } else {
           degLabel.hidden = true;
           degLabel.textContent = '';
-          readout.textContent = 'Observe the angle opening and choose acute, right, or obtuse.';
+          stageBox.setAttribute('aria-label', 'Angle diagram showing a horizontal base ray and a rotated ray from the vertex, with a dashed 90-degree reference corner.');
+          readout.textContent = 'Observe the angle opening and choose acute, right, obtuse, or straight.';
         }
         if (decBtn) decBtn.disabled = locked || deg <= 5;
         if (decFineBtn) decFineBtn.disabled = locked || deg <= 5;
-        if (incFineBtn) incFineBtn.disabled = locked || deg >= 175;
-        if (incBtn) incBtn.disabled = locked || deg >= 175;
+        if (incFineBtn) incFineBtn.disabled = locked || deg >= 180;
+        if (incBtn) incBtn.disabled = locked || deg >= 180;
       };
       revealReadout = function () { paintAngle(true); };
 
@@ -1621,7 +1964,7 @@
       if (isBuild) {
         var stepAngle = function (delta, btn, fallbackBtn) {
           if (locked) return;
-          deg = Math.max(5, Math.min(175, deg + delta));
+          deg = Math.max(5, Math.min(180, deg + delta));
           paintAngle();
           if (btn && btn.disabled && fallbackBtn && !fallbackBtn.disabled && typeof fallbackBtn.focus === 'function') fallbackBtn.focus();
         };
@@ -1664,6 +2007,7 @@
           ['acute', 'Acute'],
           ['right', 'Right'],
           ['obtuse', 'Obtuse'],
+          ['straight', 'Straight (180\u00b0)'],
         ];
         var clsBtns = [];
         var triedCls = Object.create(null);
@@ -1766,6 +2110,481 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Self-Contained Adapter 4: stem_forces_lever (ZERO outer closures!)
+  // ---------------------------------------------------------------------------
+  function renderStemForcesLever(item, ctx) {
+    var L = ctx.L || {};
+    var el = ctx.el;
+    var fmt = ctx.fmt;
+    var root = ctx.root;
+    var isCheck = !!ctx.check;
+    var machineMode = item.machineMode === 'ramp' ? 'ramp' : 'lever';
+    var locked = false;
+    var hintVisible = false;
+    var interacted = false;
+
+    var stage = el('section', { class: 'frc-stage', 'aria-label': 'Interactive forces and simple machines workbench', 'data-frc-stage': machineMode });
+    var readout = el('p', { class: 'stem-readout', role: 'status', 'aria-live': 'polite', 'data-frc-readout': '' });
+    var localNote = el('p', { class: 'status warn', hidden: true, 'data-frc-local-note': '' });
+    var showMsg = function (msg) {
+      if (typeof ctx.feedback === 'function') ctx.feedback(msg);
+      else { localNote.hidden = !msg; localNote.textContent = msg; }
+      if (msg) ctx.announce(msg);
+    };
+
+    var promptEl = el('p', { class: 'stem-prompt', text: item.prompt || '' });
+    var hintBox = item.hint && !isCheck ? el('p', { class: 'stem-hint', hidden: true, 'data-frc-hint': '', text: item.hint }) : null;
+    var hintBtn = hintBox ? el('button', {
+      type: 'button',
+      class: 'stem-btn-sm',
+      'data-frc-hint-btn': '',
+      'aria-expanded': 'false',
+      on: {
+        click: function () {
+          hintVisible = !hintVisible;
+          hintBox.hidden = !hintVisible;
+          hintBtn.setAttribute('aria-expanded', hintVisible ? 'true' : 'false');
+          hintBtn.textContent = hintVisible ? (L.frc_hint_hide || 'Hide hint') : (L.frc_hint_show || 'Show hint');
+          if (hintVisible && ctx.support) ctx.support('hint_shown');
+        },
+      },
+      text: L.frc_hint_show || 'Show hint',
+    }) : null;
+
+    var qWrap = el('div', { class: 'stem-question' });
+    var controlsBar = el('div', { class: 'row stem-actions' });
+    var submitBtn = null;
+    var numInput = null;
+    var mcButtons = [];
+    var repaint = function () {};
+
+    if (machineMode === 'lever') {
+      var leftMass = Math.max(1, Math.min(10, Math.round(Number(item.leftMass) || 6)));
+      var leftDist = Math.max(1, Math.min(4, Math.round(Number(item.leftDist) || 2)));
+      var rightMass = Math.max(1, Math.min(10, Math.round(Number(item.rightMass) || 2)));
+      var rightDist = Math.max(1, Math.min(4, Math.round(Number(item.rightDist) || 2)));
+      var leftLocked = item.leftLocked !== false;
+      var rightLocked = item.rightLocked === true;
+      var leftMassLocked = leftLocked || item.leftMassLocked === true;
+      var leftDistLocked = leftLocked || item.leftDistLocked === true;
+      var rightMassLocked = rightLocked || item.rightMassLocked === true;
+      var rightDistLocked = rightLocked || item.rightDistLocked === true;
+      var targetType = String(item.targetType || 'balance').toLowerCase();
+
+      var visual = el('div', { class: 'frc-lever-visual', role: 'img', 'data-frc-visual': 'lever' });
+      var controlsGrid = el('div', { class: 'frc-ctrl-grid' });
+      stage.appendChild(visual);
+      stage.appendChild(controlsGrid);
+
+      var paintLever = function (focusSelector) {
+        var lT = leftMass * leftDist;
+        var rT = rightMass * rightDist;
+        var net = rT - lT;
+        var bal = lT === rT;
+        var rawTilt = bal ? 0 : Math.max(-16, Math.min(16, Math.round(net * 0.9)));
+        if (!bal && rawTilt === 0) rawTilt = net > 0 ? 2 : -2;
+        var showTilt = !isCheck ? rawTilt : 0;
+
+        visual.textContent = '';
+        visual.setAttribute('aria-label', isCheck
+          ? ('Seesaw lever with weight ' + leftMass + ' at left notch ' + leftDist + ' and weight ' + rightMass + ' at right notch ' + rightDist + '.')
+          : ('Seesaw lever with weight ' + leftMass + ' at left notch ' + leftDist + ' and weight ' + rightMass + ' at right notch ' + rightDist + '. ' + (bal ? 'Beam is balanced.' : (lT > rT ? 'Beam tilts down on the left.' : 'Beam tilts down on the right.'))));
+
+        var beam = el('div', {
+          class: 'frc-beam' + (!isCheck && bal ? ' is-balanced' : ''),
+          'data-frc-beam': '',
+          'data-frc-tilt': isCheck ? 'hidden' : String(showTilt),
+        });
+        beam.style.transform = 'rotate(' + showTilt + 'deg)';
+
+        var leftSide = el('div', { class: 'frc-beam-half frc-beam-left' });
+        for (var ld = 4; ld >= 1; ld--) {
+          var lSlot = el('div', { class: 'frc-slot' + (ld === leftDist ? ' is-active' : ''), 'data-frc-slot': 'L-' + ld }, [
+            ld === leftDist ? el('span', { class: 'frc-weight is-left', 'data-frc-weight': 'L', text: String(leftMass) }) : el('span', { class: 'frc-slot-empty', 'aria-hidden': 'true' }),
+            el('span', { class: 'frc-slot-num', text: String(ld) }),
+          ]);
+          leftSide.appendChild(lSlot);
+        }
+        var pivotDot = el('span', { class: 'frc-pivot-dot', 'aria-hidden': 'true' });
+        var rightSide = el('div', { class: 'frc-beam-half frc-beam-right' });
+        for (var rd = 1; rd <= 4; rd++) {
+          var rSlot = el('div', { class: 'frc-slot' + (rd === rightDist ? ' is-active' : ''), 'data-frc-slot': 'R-' + rd }, [
+            rd === rightDist ? el('span', { class: 'frc-weight is-right', 'data-frc-weight': 'R', text: String(rightMass) }) : el('span', { class: 'frc-slot-empty', 'aria-hidden': 'true' }),
+            el('span', { class: 'frc-slot-num', text: String(rd) }),
+          ]);
+          rightSide.appendChild(rSlot);
+        }
+        beam.appendChild(leftSide);
+        beam.appendChild(pivotDot);
+        beam.appendChild(rightSide);
+
+        visual.appendChild(beam);
+        visual.appendChild(el('div', { class: 'frc-fulcrum', 'aria-hidden': 'true' }));
+        visual.appendChild(el('div', { class: 'frc-base', 'aria-hidden': 'true' }));
+
+        controlsGrid.textContent = '';
+        var buildSidePanel = function (sideKey, sideLabel, massVal, distVal, mLocked, dLocked, onMass, onDist) {
+          var panel = el('div', { class: 'frc-side-panel', 'data-frc-panel': sideKey });
+          panel.appendChild(el('h3', { class: 'stem-h3', text: sideLabel + (mLocked && dLocked ? ' (Fixed Load)' : '') }));
+
+          var massRow = el('div', { class: 'row frc-ctrl-row' });
+          massRow.appendChild(el('span', { class: 'frc-ctrl-lbl', text: 'Weight: ' + massVal }));
+          if (!mLocked) {
+            massRow.appendChild(el('button', {
+              type: 'button',
+              class: 'stem-btn-sm',
+              'data-frc-mass-dec': sideKey,
+              'aria-label': 'Decrease ' + sideLabel + ' weight',
+              disabled: locked || massVal <= 1,
+              on: { click: function () { onMass(-1); } },
+              text: '-',
+            }));
+            massRow.appendChild(el('button', {
+              type: 'button',
+              class: 'stem-btn-sm',
+              'data-frc-mass-inc': sideKey,
+              'aria-label': 'Increase ' + sideLabel + ' weight',
+              disabled: locked || massVal >= 10,
+              on: { click: function () { onMass(1); } },
+              text: '+',
+            }));
+          }
+          panel.appendChild(massRow);
+
+          var distRow = el('div', { class: 'row frc-ctrl-row', role: 'group', 'aria-label': sideLabel + ' distance notch from fulcrum' });
+          distRow.appendChild(el('span', { class: 'frc-ctrl-lbl', text: 'Notch:' }));
+          for (var n = 1; n <= 4; n++) {
+            (function (notch) {
+              distRow.appendChild(el('button', {
+                type: 'button',
+                class: 'stem-btn-sm frc-notch-btn',
+                'data-frc-notch': sideKey + '-' + notch,
+                'aria-label': sideLabel + ' notch ' + notch,
+                'aria-pressed': distVal === notch ? 'true' : 'false',
+                disabled: locked || dLocked,
+                on: { click: function () { onDist(notch); } },
+                text: String(notch),
+              }));
+            })(n);
+          }
+          panel.appendChild(distRow);
+          return panel;
+        };
+
+        controlsGrid.appendChild(buildSidePanel('L', 'Left side', leftMass, leftDist, leftMassLocked, leftDistLocked,
+          function (delta) {
+            if (locked || leftMassLocked) return;
+            leftMass = Math.max(1, Math.min(10, leftMass + delta));
+            if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_lever'); }
+            paintLever(delta < 0 ? '[data-frc-mass-dec="L"]' : '[data-frc-mass-inc="L"]');
+          },
+          function (notch) {
+            if (locked || leftDistLocked) return;
+            leftDist = notch;
+            if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_lever'); }
+            paintLever('[data-frc-notch="L-' + notch + '"]');
+          }));
+
+        controlsGrid.appendChild(buildSidePanel('R', 'Right side', rightMass, rightDist, rightMassLocked, rightDistLocked,
+          function (delta) {
+            if (locked || rightMassLocked) return;
+            rightMass = Math.max(1, Math.min(10, rightMass + delta));
+            if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_lever'); }
+            paintLever(delta < 0 ? '[data-frc-mass-dec="R"]' : '[data-frc-mass-inc="R"]');
+          },
+          function (notch) {
+            if (locked || rightDistLocked) return;
+            rightDist = notch;
+            if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_lever'); }
+            paintLever('[data-frc-notch="R-' + notch + '"]');
+          }));
+
+        if (isCheck) {
+          readout.textContent = 'Left: weight ' + leftMass + ' at notch ' + leftDist + ' | Right: weight ' + rightMass + ' at notch ' + rightDist;
+        } else {
+          var statusTxt = bal ? 'Balanced!' : (lT > rT ? 'Left side heavier' : 'Right side heavier');
+          readout.textContent = 'L = ' + lT + ', R = ' + rT + ' \u2014 ' + statusTxt + ' (Left: ' + leftMass + ' x ' + leftDist + ' | Right: ' + rightMass + ' x ' + rightDist + ')';
+        }
+
+        if (focusSelector) {
+          var fNode = controlsGrid.querySelector(focusSelector);
+          if (fNode && !fNode.disabled && typeof fNode.focus === 'function') fNode.focus();
+        }
+      };
+      repaint = function () { paintLever(); };
+
+      submitBtn = el('button', {
+        type: 'button',
+        class: 'primary',
+        'data-frc-submit': '',
+        on: {
+          click: function () {
+            if (locked) return;
+            showMsg('');
+            var lT = leftMass * leftDist;
+            var rT = rightMass * rightDist;
+            var resp = 'lever:L=' + leftMass + 'x' + leftDist + ';R=' + rightMass + 'x' + rightDist;
+            if (isCheck) {
+              var res = ctx.answer(resp);
+              if (res === 'recorded' || res === 'correct' || res === 'missed') {
+                locked = true;
+                submitBtn.disabled = true;
+                paintLever();
+              }
+              return;
+            }
+            var ok = targetType === 'left_heavy' ? (lT > rT) : targetType === 'right_heavy' ? (rT > lT) : (lT === rT);
+            var wantTxt = targetType === 'left_heavy' ? 'Left torque > Right torque' : targetType === 'right_heavy' ? 'Right torque > Left torque' : ('Equal torque (L = ' + lT + ', R = ' + lT + ')');
+            var out = ctx.answer(resp, ok, {
+              correctText: L.frc_right || 'Balanced forces confirmed.',
+              retryText: L.frc_retry || 'Adjust weight or notch so Left force x distance matches Right force x distance.',
+              missedText: fmt(L.frc_missed || 'Expected result: {answer}.', { answer: wantTxt }),
+            });
+            if (out === 'correct' || out === 'missed') {
+              locked = true;
+              submitBtn.disabled = true;
+              paintLever();
+            }
+          },
+        },
+        text: isCheck ? (L.frc_submit || 'Submit work') : (L.frc_check || 'Check work'),
+      });
+      controlsBar.appendChild(submitBtn);
+      paintLever();
+    } else {
+      var rampLen = Math.max(2, Math.min(12, Math.round(Number(item.startLength) || 4)));
+      var rampHt = Math.max(1, Math.min(Math.min(6, rampLen), Math.round(Number(item.startHeight) || 2)));
+      var loadForce = Math.max(4, Math.min(120, Math.round(Number(item.loadForce) || 24)));
+      var qKind = item.questionKind === 'mc' ? 'mc' : 'numeric';
+
+      var rampVisual = el('div', { class: 'frc-ramp-visual', role: 'img', 'data-frc-visual': 'ramp' });
+      var rampCtrls = el('div', { class: 'frc-ramp-ctrls' });
+      stage.appendChild(rampVisual);
+      stage.appendChild(rampCtrls);
+
+      var paintRamp = function (focusSelector) {
+        var ima = Math.round((rampLen / rampHt) * 100) / 100;
+        var eff = Math.round((loadForce / ima) * 100) / 100;
+        var hideComputed = (qKind === 'numeric' || isCheck) && (!locked || isCheck);
+
+        rampVisual.textContent = '';
+        rampVisual.setAttribute('aria-label', 'Inclined plane ramp with length ' + rampLen + ' meters, height ' + rampHt + ' meters, and load ' + loadForce + ' newtons.');
+        var triBox = el('div', { class: 'frc-ramp-canvas' });
+        var tri = el('div', { class: 'frc-ramp-tri', 'aria-hidden': 'true' });
+        tri.style.width = Math.round((rampLen / 12) * 100) + '%';
+        tri.style.height = Math.round((rampHt / 6) * 100) + '%';
+        var crate = el('span', { class: 'frc-crate', text: loadForce + ' N' });
+        triBox.appendChild(tri);
+        triBox.appendChild(crate);
+        rampVisual.appendChild(triBox);
+        rampVisual.appendChild(el('div', { class: 'frc-ramp-dims' }, [
+          el('span', { 'data-frc-ramp-len': '', text: 'Ramp Length: ' + rampLen + ' m' }),
+          el('span', { 'data-frc-ramp-ht': '', text: 'Height: ' + rampHt + ' m' }),
+          el('span', { 'data-frc-ramp-load': '', text: 'Load: ' + loadForce + ' N' }),
+        ]));
+
+        rampCtrls.textContent = '';
+        var addRampStepper = function (key, label, val, minV, maxV, onDelta) {
+          rampCtrls.appendChild(el('div', { class: 'row frc-ctrl-row' }, [
+            el('span', { class: 'frc-ctrl-lbl', text: label + ': ' + val + ' m' }),
+            el('button', {
+              type: 'button',
+              class: 'stem-btn-sm',
+              'data-frc-ramp-dec': key,
+              'aria-label': 'Decrease ' + label,
+              disabled: locked || val <= minV,
+              on: { click: function () { onDelta(-1); } },
+              text: '-',
+            }),
+            el('button', {
+              type: 'button',
+              class: 'stem-btn-sm',
+              'data-frc-ramp-inc': key,
+              'aria-label': 'Increase ' + label,
+              disabled: locked || val >= maxV,
+              on: { click: function () { onDelta(1); } },
+              text: '+',
+            }),
+          ]));
+        };
+        addRampStepper('length', 'Ramp Length', rampLen, Math.max(2, rampHt), 12, function (d) {
+          if (locked) return;
+          rampLen = Math.max(Math.max(2, rampHt), Math.min(12, rampLen + d));
+          if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_ramp'); }
+          paintRamp(d < 0 ? '[data-frc-ramp-dec="length"]' : '[data-frc-ramp-inc="length"]');
+        });
+        addRampStepper('height', 'Ramp Height', rampHt, 1, Math.min(6, rampLen), function (d) {
+          if (locked) return;
+          rampHt = Math.max(1, Math.min(Math.min(6, rampLen), rampHt + d));
+          if (!interacted && ctx.support) { interacted = true; ctx.support('lab_forces_ramp'); }
+          paintRamp(d < 0 ? '[data-frc-ramp-dec="height"]' : '[data-frc-ramp-inc="height"]');
+        });
+
+        if (hideComputed) {
+          readout.textContent = 'Ramp Length: ' + rampLen + ' m | Height: ' + rampHt + ' m | Load: ' + loadForce + ' N';
+        } else {
+          readout.textContent = 'Ramp Length: ' + rampLen + ' m | Height: ' + rampHt + ' m | IMA: ' + ima + ' | Effort Force: ' + eff + ' N';
+        }
+
+        if (focusSelector) {
+          var fNode = rampCtrls.querySelector(focusSelector);
+          if (fNode && !fNode.disabled && typeof fNode.focus === 'function') fNode.focus();
+        }
+      };
+      repaint = function () { paintRamp(); };
+
+      if (qKind === 'mc') {
+        var choices = Array.isArray(item.choices) ? item.choices : [];
+        var triedMc = Object.create(null);
+        var listEl = el('div', { class: 'stem-mc-list', role: 'group', 'aria-label': 'Answer choices' });
+        choices.forEach(function (ch, ci) {
+          var b = el('button', {
+            type: 'button',
+            class: 'stem-mc-btn',
+            'data-frc-choice': String(ci),
+            on: {
+              click: function () {
+                if (locked || (!isCheck && triedMc[ci])) return;
+                showMsg('');
+                if (isCheck) {
+                  var r = ctx.answer(ch);
+                  if (r === 'recorded' || r === 'correct' || r === 'missed') {
+                    locked = true;
+                    mcButtons.forEach(function (x) { x.disabled = true; });
+                    paintRamp();
+                  }
+                  return;
+                }
+                var ok = String(ch).trim().toLowerCase() === String(item.answer || '').trim().toLowerCase();
+                var out = ctx.answer(ch, ok, {
+                  correctText: L.frc_right || 'Correct mechanical advantage prediction.',
+                  retryText: L.frc_retry || 'Compare ramp length and height, then try again.',
+                  missedText: fmt(L.frc_missed || 'Expected result: {answer}.', { answer: item.answer || '' }),
+                });
+                if (out === 'correct' || out === 'missed') {
+                  locked = true;
+                  mcButtons.forEach(function (x, xi) {
+                    x.disabled = true;
+                    if (String(choices[xi]).trim().toLowerCase() === String(item.answer || '').trim().toLowerCase()) x.className = 'stem-mc-btn is-right';
+                  });
+                  paintRamp();
+                } else {
+                  triedMc[ci] = true;
+                  b.className = 'stem-mc-btn is-tried';
+                  b.setAttribute('aria-disabled', 'true');
+                }
+              },
+            },
+            text: (ci + 1) + '. ' + ch,
+          });
+          mcButtons.push(b);
+          listEl.appendChild(b);
+        });
+        qWrap.appendChild(listEl);
+        if (typeof ctx.keys === 'function') {
+          ctx.keys(function (k) {
+            var n = Number(k);
+            if (n >= 1 && n <= mcButtons.length && !mcButtons[n - 1].disabled) { mcButtons[n - 1].click(); return true; }
+            return false;
+          });
+        }
+      } else {
+        var inpId = 'frc-ans-' + String(item.id || 'q').replace(/[^a-z0-9_-]+/gi, '_');
+        numInput = el('input', {
+          id: inpId,
+          type: 'text',
+          inputmode: 'decimal',
+          class: 'stem-num-input',
+          autocomplete: 'off',
+          'data-frc-input': '',
+          on: { keydown: function (ev) { if (ev.key === 'Enter' && submitBtn && !submitBtn.disabled) { ev.preventDefault(); submitBtn.click(); } } },
+        });
+        submitBtn = el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-frc-submit': '',
+          on: {
+            click: function () {
+              if (locked) return;
+              var raw = String(numInput.value || '').trim();
+              if (!raw) { showMsg(L.frc_empty || 'Enter an answer first.'); numInput.focus(); return; }
+              showMsg('');
+              if (isCheck) {
+                var r = ctx.answer(raw);
+                if (r === 'recorded' || r === 'correct' || r === 'missed') {
+                  locked = true; submitBtn.disabled = true; numInput.readOnly = true; paintRamp();
+                }
+                return;
+              }
+              var g = Number(raw);
+              var w = Number(String(item.answer || '').trim());
+              var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.05;
+              var ok = isFinite(g) && isFinite(w) ? Math.abs(g - w) <= tol : raw.toLowerCase() === String(item.answer || '').trim().toLowerCase();
+              var out = ctx.answer(raw, ok, {
+                correctText: L.frc_right || 'Correct calculation.',
+                retryText: L.frc_retry || 'Check IMA = length / height and Effort = load / IMA.',
+                missedText: fmt(L.frc_missed || 'Expected result: {answer}.', { answer: item.answer + (item.unit ? ' ' + item.unit : '') }),
+              });
+              if (out === 'correct' || out === 'missed') {
+                locked = true; submitBtn.disabled = true; numInput.readOnly = true; paintRamp();
+              }
+            },
+          },
+          text: isCheck ? (L.frc_submit || 'Submit work') : (L.frc_check || 'Check work'),
+        });
+        qWrap.appendChild(el('div', { class: 'row stem-num-row' }, [
+          el('label', { for: inpId, class: 'stem-num-label', text: 'Your answer' + (item.unit ? ' (' + item.unit + ')' : '') }),
+          numInput,
+          submitBtn,
+        ]));
+      }
+      paintRamp();
+    }
+
+    root.appendChild(promptEl);
+    if (hintBtn) root.appendChild(el('div', { class: 'row stem-tools-row' }, [hintBtn]));
+    if (hintBox) root.appendChild(hintBox);
+    root.appendChild(stage);
+    root.appendChild(readout);
+    if (qWrap.childNodes.length) root.appendChild(qWrap);
+    if (controlsBar.childNodes.length) root.appendChild(controlsBar);
+    root.appendChild(localNote);
+
+    return {
+      reveal: function () {
+        locked = true;
+        if (submitBtn) submitBtn.disabled = true;
+        if (numInput) numInput.readOnly = true;
+        mcButtons.forEach(function (b) { b.disabled = true; });
+        repaint();
+      },
+    };
+  }
+
+  function scoreStemForcesLever(item, answer, response) {
+    var want = String(answer == null ? '' : answer).trim().toLowerCase();
+    var got = String(response == null ? '' : response).trim();
+    if (!want || !got) return { correct: false, digitsCorrect: null, digitsPossible: null };
+    if (want === 'balance' || want === 'left_heavy' || want === 'right_heavy') {
+      var m = /l\s*=\s*(\d+)\s*x\s*(\d+)\s*;\s*r\s*=\s*(\d+)\s*x\s*(\d+)/i.exec(got);
+      if (!m) return { correct: false, digitsCorrect: null, digitsPossible: null };
+      var lT = Number(m[1]) * Number(m[2]);
+      var rT = Number(m[3]) * Number(m[4]);
+      var ok = want === 'left_heavy' ? (lT > rT) : want === 'right_heavy' ? (rT > lT) : (lT > 0 && lT === rT);
+      return { correct: ok, digitsCorrect: null, digitsPossible: null };
+    }
+    if (item && item.questionKind !== 'mc') {
+      var g = Number(got);
+      var w = Number(want);
+      if (isFinite(g) && isFinite(w)) {
+        var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.05;
+        return { correct: Math.abs(g - w) <= tol, digitsCorrect: null, digitsPossible: null };
+      }
+    }
+    return { correct: got.toLowerCase() === want, digitsCorrect: null, digitsPossible: null };
+  }
+
+  // ---------------------------------------------------------------------------
   // Check-Mode Prepare Hooks (zero plain-text answer leakage!)
   // ---------------------------------------------------------------------------
   function prepareStemCircuitCheck(raw) {
@@ -1846,6 +2665,52 @@
     };
   }
 
+  function prepareStemForcesLeverCheck(raw) {
+    var r = raw && typeof raw === 'object' ? raw : {};
+    var machineMode = r.machineMode === 'ramp' ? 'ramp' : 'lever';
+    if (machineMode === 'lever') {
+      var target = str(r.targetType || 'balance', 20).toLowerCase();
+      if (target !== 'left_heavy' && target !== 'right_heavy') target = 'balance';
+      return {
+        item: {
+          id: str(r.id, 40) || 'frc-1',
+          word: str(r.word || 'Lever Balance Item', 60),
+          prompt: str(r.prompt, 240),
+          machineMode: 'lever',
+          leftMass: Math.max(1, Math.min(10, Math.round(Number(r.leftMass) || 6))),
+          leftDist: Math.max(1, Math.min(4, Math.round(Number(r.leftDist) || 2))),
+          leftLocked: r.leftLocked !== false,
+          leftMassLocked: r.leftMassLocked === true,
+          leftDistLocked: r.leftDistLocked === true,
+          rightMass: Math.max(1, Math.min(10, Math.round(Number(r.rightMass) || 2))),
+          rightDist: Math.max(1, Math.min(4, Math.round(Number(r.rightDist) || 2))),
+          rightLocked: r.rightLocked === true,
+          rightMassLocked: r.rightMassLocked === true,
+          rightDistLocked: r.rightDistLocked === true,
+          answer: target,
+        },
+      };
+    }
+    var ans = str(r.answer, 120);
+    if (!ans) return { item: null, missing: ['answer'] };
+    return {
+      item: {
+        id: str(r.id, 40) || 'frc-r1',
+        word: str(r.word || 'Inclined Plane Item', 60),
+        prompt: str(r.prompt, 240),
+        machineMode: 'ramp',
+        startLength: Math.max(2, Math.min(12, Math.round(Number(r.startLength) || 4))),
+        startHeight: Math.max(1, Math.min(6, Math.round(Number(r.startHeight) || 2))),
+        loadForce: Math.max(4, Math.min(120, Math.round(Number(r.loadForce) || 24))),
+        questionKind: r.questionKind === 'mc' ? 'mc' : 'numeric',
+        unit: str(r.unit, 20),
+        choices: Array.isArray(r.choices) ? r.choices.map(function (c) { return str(c, 120); }) : [],
+        tolerance: Number(r.tolerance) >= 0 ? Number(r.tolerance) : 0.05,
+        answer: ans,
+      },
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // Student Extra CSS (inherits all student themes cleanly; zero external URLs)
   // ---------------------------------------------------------------------------
@@ -1882,6 +2747,17 @@
     '.cir-sw.is-closed{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:none}',
     '.cir-sw:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '.cir-bulbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}',
+    '.cir-wires{display:flex;align-items:stretch;gap:0;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}',
+    '.cir-series-loop{flex:1;min-height:36px;border:3px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;padding:4px 10px;font-size:.82rem;font-weight:700;color:var(--muted)}',
+    '.cir-series-loop.is-flow{border-style:solid;border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}',
+    '.cir-bus{width:6px;border-radius:4px;background:var(--line);flex:0 0 auto}',
+    '.cir-wires.is-closed .cir-bus{background:var(--accent)}',
+    '.cir-branches{flex:1;display:flex;flex-direction:column;gap:8px;padding:4px 0}',
+    '.cir-branch-trace{display:flex;align-items:center;gap:6px}',
+    '.cir-branch-line{flex:1;height:3px;border-top:3px dashed var(--line)}',
+    '.cir-branch-trace.is-branch-on .cir-branch-line{border-top-style:solid;border-top-color:var(--ok)}',
+    '.cir-branch-tag{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--bg);white-space:nowrap}',
+    '.cir-branch-trace.is-branch-on .cir-branch-tag{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}',
     '.cir-bulb{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card)}',
     '.cir-bulb.is-lit,.cir-bulb.is-bright{border-color:var(--ok);background:var(--ok-bg)}',
     '.cir-bulb.is-dim{border-style:dashed;border-color:var(--accent);background:var(--soft)}',
@@ -1911,6 +2787,8 @@
     '@media (max-width:420px){.geo-grid{gap:4px}}',
     '.geo-tile{aspect-ratio:1/1;min-height:40px;min-width:0;width:100%;padding:0;border-radius:6px;border:1.5px solid var(--line);background:var(--card)}',
     '.geo-tile.is-shaded{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--card)}',
+    '.geo-contig-note{margin:10px 0 0;padding:8px 12px;border-radius:10px;border:1.5px dashed var(--warn);background:var(--warn-bg);color:var(--warn);font-size:.9rem;font-weight:700;text-align:center}',
+    '.geo-contig-note[hidden]{display:none}',
     '.geo-dims-visual{margin:8px 0 12px;display:flex;flex-direction:column;align-items:center;gap:8px}',
     '.geo-shape{border:2px solid var(--accent);background-color:var(--soft);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:22px 22px;max-width:100%}',
     '.geo-shape-triangle{clip-path:polygon(0 100%,100% 100%,0 0);background-color:var(--accent);background-image:linear-gradient(to right,rgba(255,255,255,.28) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.28) 1px,transparent 1px);background-size:22px 22px}',
@@ -1920,185 +2798,59 @@
     '.geo-angle-stage{position:relative;width:100%;max-width:320px;height:176px;margin:8px 0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);overflow:hidden}',
     '.geo-angle-stage::before{content:"";position:absolute;left:50%;bottom:30px;width:168px;height:84px;margin-left:-84px;border:1.5px dashed var(--line);border-bottom:0;border-radius:168px 168px 0 0;pointer-events:none}',
     '.geo-ray-base{position:absolute;left:50%;bottom:30px;width:108px;height:4px;background:var(--ink);border-radius:2px}',
+    '.geo-ref-90{position:absolute;left:50%;bottom:32px;width:22px;height:22px;border-top:2px dashed var(--muted);border-right:2px dashed var(--muted);opacity:.65;pointer-events:none}',
     '.geo-ray-top{position:absolute;left:50%;bottom:30px;width:108px;height:4px;background:var(--accent);border-radius:2px;transform-origin:0 50%}',
     '.geo-vertex{position:absolute;left:calc(50% - 7px);bottom:25px;width:14px;height:14px;border-radius:50%;background:var(--ink)}',
     '.geo-deg-badge{position:absolute;right:10px;top:10px;padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--accent);font-weight:700;font-size:.9rem}',
-    '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}',
-    '@media (forced-colors:active){.geo-tile.is-shaded,.dat-bar-fill,.cir-sw.is-closed,.stem-btn-sm[aria-pressed=true],[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}}',
+    // Balanced Forces & Simple Machines Lab
+    '.frc-stage{padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:12px}',
+    '.frc-lever-visual{position:relative;display:flex;flex-direction:column;align-items:center;padding:34px 8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);overflow:hidden}',
+    '.frc-beam{position:relative;display:flex;align-items:flex-end;justify-content:space-between;width:100%;max-width:440px;min-height:66px;border-bottom:6px solid var(--ink);border-radius:3px;transform-origin:50% 100%;transition:transform .2s ease}',
+    '.frc-beam.is-balanced{border-bottom-color:var(--ok)}',
+    '.frc-beam-half{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:end;padding:0 4px}',
+    '.frc-pivot-dot{width:12px;height:12px;border-radius:50%;background:var(--accent);margin-bottom:-9px;flex:none}',
+    '.frc-slot{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:4px}',
+    '.frc-slot-empty{height:30px}',
+    '.frc-weight{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:.9rem;border:2px solid var(--ink)}',
+    '.frc-slot-num{font-size:.76rem;font-weight:700;color:var(--muted)}',
+    '.frc-fulcrum{width:34px;height:24px;background:var(--accent);clip-path:polygon(50% 0,100% 100%,0 100%);margin-top:2px}',
+    '.frc-base{width:120px;height:6px;border-radius:3px;background:var(--ink)}',
+    '.frc-ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}',
+    '.frc-side-panel{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:8px}',
+    '.frc-ctrl-row{align-items:center;gap:6px;flex-wrap:wrap}',
+    '.frc-ctrl-lbl{font-weight:700;font-size:.9rem;min-width:4.8rem}',
+    '.frc-notch-btn{min-width:44px;min-height:44px;font-weight:700}',
+    '.frc-ramp-visual{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:10px}',
+    '.frc-ramp-canvas{position:relative;width:100%;max-width:380px;height:132px;margin:0 auto;border-bottom:3px solid var(--ink);display:flex;align-items:flex-end;justify-content:flex-start}',
+    '.frc-ramp-tri{background:var(--soft);border-right:3px solid var(--accent);border-bottom:0;clip-path:polygon(0 100%,100% 100%,100% 0);transition:width .18s ease,height .18s ease}',
+    '.frc-crate{position:absolute;left:12px;bottom:8px;padding:4px 10px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:.86rem;border:2px solid var(--ink)}',
+    '.frc-ramp-dims{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-weight:700;font-size:.9rem}',
+    '.frc-ramp-ctrls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}',
+    '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}.frc-beam,.frc-ramp-tri{transition:none}}',
+    '@media (forced-colors:active){.geo-tile.is-shaded,.dat-bar-fill,.cir-sw.is-closed,.stem-btn-sm[aria-pressed=true],[data-read-aloud-btn][aria-pressed=true],.frc-weight,.frc-crate,.frc-fulcrum{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}}',
     '@media print{.stem-tools-row,.stem-actions,[data-read-aloud-btn]{display:none!important}}',
   ].join('\n');
 
   function stemReadAloudWrapper(origRender, dirKey) {
     return function (item, ctx) {
       var handle = origRender(item, ctx) || {};
-      var root = ctx && ctx.root;
-      if (!root) return handle;
-      var L = (ctx && ctx.L) || {};
-      var doc = root.ownerDocument;
-      var view = doc && doc.defaultView;
-      var synth = view && view.speechSynthesis && typeof view.speechSynthesis.speak === 'function' ? view.speechSynthesis : null;
-      var speaking = false;
-      var gen = 0;
-      var obs = null;
-      var readBtn = null;
-
-      var disconnectObs = function () {
-        if (obs) { try { obs.disconnect(); } catch (_) {} obs = null; }
-      };
-
-      var setBtnState = function (active) {
-        speaking = !!active;
-        if (readBtn) {
-          readBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
-          readBtn.textContent = speaking ? 'Stop reading' : 'Read aloud';
-        }
-        if (!speaking) disconnectObs();
-      };
-
-      var stopSpeech = function () {
-        gen++;
-        var was = speaking;
-        setBtnState(false);
-        if (synth && (was || synth.speaking || synth.pending)) {
-          try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (_) {}
-        }
-      };
-
-      var readRate = function () {
-        var attr = doc && doc.documentElement ? String(doc.documentElement.getAttribute('data-audio-speed') || '').trim().toLowerCase() : '';
-        if (attr === 'slow') return 0.75;
-        var n = Number(attr);
-        if (attr && isFinite(n) && n >= 0.5 && n <= 2) return n;
-        if (typeof ctx.speedRate === 'function') {
-          var sr = Number(ctx.speedRate());
-          if (isFinite(sr) && sr > 0 && sr !== 1) return sr;
-        }
-        if (typeof ctx.slow === 'function' && ctx.slow()) return 0.75;
-        return 1.0;
-      };
-
-      var getVisiblePromptText = function () {
-        var parts = [];
-        var add = function (s) {
-          var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-          if (t && parts.indexOf(t) < 0) parts.push(t);
-        };
-        add(item && item.prompt);
-        add(dirKey && L[dirKey]);
-        return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
-      };
-
-      var cleanup = function () {
-        disconnectObs();
-        if (doc) {
-          doc.removeEventListener('keydown', onKeyDown);
-          doc.removeEventListener('click', onDocClick, true);
-        }
-        if (view) {
-          view.removeEventListener('pagehide', onUnload);
-          view.removeEventListener('beforeunload', onUnload);
-        }
-      };
-
-      var onKeyDown = function (ev) {
-        if (!root.isConnected) { cleanup(); return; }
-        var k = ev && ev.key;
-        if ((k === 'Escape' || k === 'Esc') && speaking) stopSpeech();
-      };
-
-      var onDocClick = function (ev) {
-        if (!root.isConnected) { cleanup(); return; }
-        if (!speaking || !ev || !ev.target) return;
-        var t = ev.target.closest ? ev.target.closest('button') : null;
-        if (!t || t === readBtn) return;
-        if (t.hasAttribute('data-stop-audio') || /stop audio/i.test(String(t.textContent || ''))) {
-          stopSpeech();
-        }
-      };
-
-      var onUnload = function () {
-        stopSpeech();
-        cleanup();
-      };
-
-      if (synth && doc) {
-        doc.addEventListener('keydown', onKeyDown);
-        doc.addEventListener('click', onDocClick, true);
-      }
-      if (synth && view) {
-        view.addEventListener('pagehide', onUnload);
-        view.addEventListener('beforeunload', onUnload);
-      }
-
-      var speakNow = function () {
-        if (!synth) return;
-        if (speaking) { stopSpeech(); return; }
-        var text = getVisiblePromptText();
-        if (!text) return;
-        if (typeof ctx.support === 'function') ctx.support('readAloud');
-        gen++;
-        var mine = gen;
-        try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (_) {}
-        var Utter = typeof view.SpeechSynthesisUtterance === 'function' ? view.SpeechSynthesisUtterance : null;
-        var u = Utter ? new Utter(text) : { text: text, rate: 1.0, lang: 'en-US' };
-        u.rate = readRate();
-        var lang = (doc && doc.documentElement && doc.documentElement.lang) || 'en-US';
-        u.lang = lang;
-        try {
-          if (typeof synth.getVoices === 'function') {
-            var voices = synth.getVoices() || [];
-            var want = String(lang).toLowerCase().split('-')[0];
-            var local = voices.filter(function (v) {
-              return v && v.localService === true && String(v.lang || '').toLowerCase().replace('_', '-').indexOf(want) === 0;
-            })[0];
-            if (local) { u.voice = local; u.lang = local.lang || lang; }
-          }
-        } catch (_) {}
-        u.onend = function () { if (mine === gen) setBtnState(false); };
-        u.onerror = function () { if (mine === gen) setBtnState(false); };
-        setBtnState(true);
-        if (view && typeof view.MutationObserver === 'function' && doc && doc.body) {
-          disconnectObs();
-          obs = new view.MutationObserver(function () {
-            if (!root.isConnected) { stopSpeech(); cleanup(); }
-          });
-          try { obs.observe(doc.getElementById('app') || doc.body, { childList: true, subtree: true }); } catch (_) {}
-        }
-        try {
-          synth.speak(u);
-        } catch (_) {
-          if (mine === gen) setBtnState(false);
-        }
-      };
-
-      readBtn = ctx.el('button', {
-        type: 'button',
-        class: 'stem-btn-sm',
-        'data-read-aloud-btn': '',
-        'aria-pressed': 'false',
-        hidden: !synth,
-        on: { click: speakNow },
-        text: 'Read aloud',
-      });
-
-      var toolsRow = root.querySelector('.stem-tools-row');
-      if (toolsRow) {
-        toolsRow.insertBefore(readBtn, toolsRow.firstChild);
-      } else {
-        var newRow = ctx.el('div', { class: 'row stem-tools-row' }, [readBtn]);
-        var anchor = root.querySelector('.stem-prompt');
-        if (anchor && anchor.parentNode === root) {
-          root.insertBefore(newRow, anchor.nextSibling);
-        } else {
-          root.insertBefore(newRow, root.firstChild);
-        }
-      }
-
-      var origReveal = handle && typeof handle.reveal === 'function' ? handle.reveal : null;
-      return Object.assign({}, handle, {
-        reveal: function () {
-          stopSpeech();
-          if (origReveal) return origReveal.apply(handle, arguments);
+      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
+      var L = ctx.L || {};
+      return ctx.readAloud({
+        handle: handle,
+        btnClass: 'stem-btn-sm',
+        toolsRow: '.stem-tools-row',
+        rowClass: 'row stem-tools-row',
+        anchorSelectors: ['.stem-prompt'],
+        getText: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          add(item && item.prompt);
+          add(dirKey && L[dirKey]);
+          return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
         },
       });
     };
@@ -2134,6 +2886,13 @@
       render: wrapStemRender(renderStemGeometry, 'stem_geometry_grid_directions'),
       prepare: prepareStemGeometryCheck,
       score: scoreStemGeometry,
+    },
+    stem_forces_lever: {
+      title: 'Forces & Simple Machines Lab',
+      labels: FORCES_LABELS,
+      render: wrapStemRender(renderStemForcesLever, 'stem_forces_lever_directions'),
+      prepare: prepareStemForcesLeverCheck,
+      score: scoreStemForcesLever,
     },
   };
 
@@ -2192,6 +2951,7 @@
       stem_circuit: 'Simple Circuit Lab',
       stem_data_explorer: 'Data & Graph Explorer',
       stem_geometry_grid: 'Geometry Lab',
+      stem_forces_lever: 'Forces and Simple Machines Lab',
     };
     var title = str(cfg.title || defaultTitles[activity], 80);
     var homeLanguages = Array.isArray(cfg.homeLanguages)
@@ -2232,6 +2992,7 @@
       audio: {},
       images: {},
       feedback: { correct: [], retry: null },
+      goDeeper: resolveGoDeeper(activity, cfg.goDeeper),
     };
     lesson.activityTitles[activity] = ADAPTERS[activity].title;
     if (mode === 'probe') {
@@ -2244,6 +3005,12 @@
         scoringVersion: 1,
         formVersion: 1,
       };
+      if (cfg.allowReadAloudInCheck === true) {
+        lesson.check.readAloudAccommodation = true;
+        lesson.readAloud = true;
+      } else if (cfg.allowReadAloudInCheck === false) {
+        lesson.readAloud = false;
+      }
     }
     if (adaptiveOn) {
       lesson.adaptiveScaffold = true;
@@ -2262,6 +3029,18 @@
     var loader = resolveLoader(opts.loader);
     var lesson = opts.lesson && Array.isArray(opts.lesson.blocks) ? clone(opts.lesson) : lessonFromStemLab(opts);
     var isProbe = lesson.mode === 'probe';
+    if (isProbe) {
+      if (opts.allowReadAloudInCheck === true) {
+        lesson.check = Object.assign({}, lesson.check || {}, { readAloudAccommodation: true });
+        lesson.readAloud = true;
+      } else if (opts.allowReadAloudInCheck === false) {
+        if (lesson.check) delete lesson.check.readAloudAccommodation;
+        lesson.readAloud = false;
+      }
+    }
+    var readAloudOn = !isProbe
+      ? true
+      : (opts.allowReadAloudInCheck === true || (opts.allowReadAloudInCheck !== false && lesson.readAloud !== false));
 
     var rawLangs = opts.homeLanguages != null ? opts.homeLanguages : lesson.homeLanguages;
     var hasLangs = Array.isArray(rawLangs) ? rawLangs.length > 0 : !!(typeof rawLangs === 'string' && rawLangs.trim());
@@ -2272,6 +3051,7 @@
       extraAdapters: isProbe ? undefined : ADAPTERS,
       adapters: isProbe ? ADAPTERS : undefined,
       core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
+      readAloud: readAloudOn,
       extraCss: EXTRA_CSS,
       title: opts.title || lesson.title,
       labels: opts.labels,
@@ -2285,7 +3065,7 @@
       stationBilingual: opts.stationBilingual || root.AlloPacketStationBilingual,
     };
 
-    var baseHtml = withSpeechManifest(loader.buildHtml(lesson, buildOpts));
+    var baseHtml = loader.buildHtml(lesson, buildOpts);
     var cleanLearner = codeName(opts.learner || '');
     var html = cleanLearner ? withCodeName(baseHtml, cleanLearner) : baseHtml;
     var plain = fileName(lesson.title, lesson.mode, '');
@@ -2306,6 +3086,7 @@
       mode: isProbe ? 'probe' : 'practice',
       itemCount: itemCount,
       revision: lesson.revision,
+      goDeeper: lesson.goDeeper ? clone(lesson.goDeeper) : null,
     };
   }
 
@@ -2387,12 +3168,15 @@
     EXTRA_CSS: EXTRA_CSS,
     starters: starters,
     starterById: starterById,
+    goDeeperFor: goDeeperFor,
     solveCircuit: solveCircuit,
     parseCsvDataset: parseCsvDataset,
     formatCsvDataset: formatCsvDataset,
     computeDatasetStats: computeDatasetStats,
     evaluateTileGrid: evaluateTileGrid,
     classifyAngleDeg: classifyAngleDeg,
+    evaluateLever: evaluateLever,
+    evaluateRamp: evaluateRamp,
     lessonFromStemLab: lessonFromStemLab,
     buildStemLabPacket: buildStemLabPacket,
     readStemLabPacket: readStemLabPacket,

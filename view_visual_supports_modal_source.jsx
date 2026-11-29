@@ -27,6 +27,19 @@ function vsTr(t, key, fallback, params) {
   return text;
 }
 
+function _ensureVisualSupportsA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-visual-supports-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-visual-supports-a11y-css';
+  style.textContent =
+    '[data-visual-supports-modal="true"] button,[data-visual-supports-modal="true"] a,[data-visual-supports-modal="true"] summary,[data-visual-supports-modal="true"] [role="tab"],[data-visual-supports-modal="true"] [role="button"],[data-visual-supports-modal="true"] input,[data-visual-supports-modal="true"] select,[data-visual-supports-modal="true"] textarea{touch-action:manipulation}' +
+    '[data-visual-supports-modal="true"] :focus-visible{outline:2px solid #7c3aed;outline-offset:2px}' +
+    '@media (forced-colors: active){[data-visual-supports-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){[data-visual-supports-modal="true"],[data-visual-supports-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 function PausableImage(props) {
   const { src, alt, style, globalPaused } = props;
   const tr = props.tr || function (key, fallback, params) { return vsTr(null, key, fallback, params); };
@@ -430,7 +443,7 @@ function VisualSupportScheduleCard(props) {
   React.useEffect(() => {
     if (!armReset) return undefined;
     const onKey = (e) => {
-      if (e.isComposing || e.keyCode === 229) return;
+      if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setArmReset(false); }
     };
     document.addEventListener('keydown', onKey, true);
@@ -665,6 +678,7 @@ function VisualSupportsModal(props) {
   React.useEffect(function () {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
+    _ensureVisualSupportsA11yCss();
     const previousFocus = document.activeElement;
     const backgroundState = [];
     const seenNodes = new Set();
@@ -709,7 +723,7 @@ function VisualSupportsModal(props) {
     const first = getFocusable()[0];
     (first || dialog).focus();
     const onKeyDown = function (event) {
-      if (!dialog.isConnected || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
+      if (!dialog.isConnected || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !isTopTrap()) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -986,7 +1000,7 @@ function VisualSupportsModal(props) {
               if (startedOnBackdrop && e.target === e.currentTarget) setShowVisualSupports(false);
             }}
           >
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="visual-supports-title" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl w-full max-w-3xl flex flex-col overflow-hidden shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-purple-600 focus:ring-offset-2" onClick={e => e.stopPropagation()}>
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="visual-supports-title" data-visual-supports-modal="true" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl w-full max-w-3xl flex flex-col overflow-hidden shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-purple-600 focus:ring-offset-2" onClick={e => e.stopPropagation()}>
               <div style={{background: 'linear-gradient(135deg, #7c3aed 0%, #4338ca 100%)'}} className="p-4 flex items-center justify-between flex-shrink-0">
                 <div>
                   <h2 id="visual-supports-title" className="text-white font-bold text-lg"><span aria-hidden="true">🖼️ </span>{tr('title', 'Visual Supports')}</h2>

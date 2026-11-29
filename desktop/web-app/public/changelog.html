@@ -246,8 +246,9 @@
       --card: #111827;
     }
   }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition: none !important; }
     html { scroll-behavior: auto; }
   }
   .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 999; background: #1e1b4b; color: #ffffff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
@@ -434,6 +435,7 @@
     searchEl.addEventListener("input", function () { applyFilter(false); });
     searchEl.addEventListener("keydown", function (event) {
       if (event.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape" && searchEl.value) {
         event.preventDefault();
         searchEl.value = "";

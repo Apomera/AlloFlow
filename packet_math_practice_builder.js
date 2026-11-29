@@ -445,6 +445,7 @@
     }
     var title = text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120);
     if (title) { lesson.title = title; lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks])); }
+    if (o.repeatMissed === true && lesson.mode !== 'probe') lesson.repeatMissed = true;
     var labels = {};
     if (o.labels && typeof o.labels === 'object' && !Array.isArray(o.labels)) {
       Object.keys(o.labels).forEach(function (k) {
@@ -458,7 +459,13 @@
         ? 'Type the answer to each math fact from memory. If an answer is wrong, look at the fact, type it, and try again from memory.'
         : (labels[activity + '_intro'] || adapterLabels[activity + '_intro']);
     }
-    var html = loader.buildHtml(lesson, { core: WHOLE_NUMBER_ANSWERS, labels: labels });
+    var buildOpts = { core: WHOLE_NUMBER_ANSWERS, labels: labels };
+    if (o.stationMode === true) buildOpts.stationMode = true;
+    if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
+    if (o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
+    var sb = o.stationBilingual || (typeof globalThis !== 'undefined' && globalThis.AlloPacketStationBilingual) || null;
+    if (sb && (buildOpts.stationMode || buildOpts.homeLanguages || buildOpts.bilingualGlossary)) buildOpts.stationBilingual = sb;
+    var html = loader.buildHtml(lesson, buildOpts);
     // learner (2026-11-13): a student's code name, put in last, exactly as withCodeName adds it to a finished file.
     if (o.learner) html = withCodeName(html, o.learner);
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);

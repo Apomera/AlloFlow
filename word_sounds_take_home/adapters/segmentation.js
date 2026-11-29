@@ -35,7 +35,11 @@ module.exports = {
     segmentation_picked: '{sound} picked up. Now choose a box.',
     segmentation_dropped: '{sound} put back.',
     segmentation_placed: '{sound} is in box {n}.',
+    segmentation_swapped: 'Swapped {sound} into box {n} and {other} into box {from}.',
     segmentation_removed: '{sound} taken out of box {n}.',
+    segmentation_put_back: '↩ Put back',
+    segmentation_put_back_label: 'Put back in sound pool',
+    segmentation_selected: '{sound} selected. Choose another box to move it, or tap Put back.',
     segmentation_cleared: 'All the boxes are empty again.',
     segmentation_clear: 'Empty the boxes',
     segmentation_play_boxes: 'Play my sounds',
@@ -79,12 +83,30 @@ module.exports = {
     });
     if (missing.length) return { missing: missing };
     return { item: {
-      target: sounds.join(' '), sounds: sounds,
+      target: sounds.join(' '), sounds: sounds, phonemes: sounds,
       chips: chips.map(function (label) { return { label: label, audio: clipOf[label] }; }),
       wordAudio: wordAudio, promptAudio: prompt,
       introAudio: [prompt, wordAudio],
       answerAudio: [wordAudio].concat(sounds.map(function (s) { return clipOf[s]; })),
     } };
+  },
+  helpSteps: function (item, ctx) {
+    var timings = (ctx && ctx.timings) || { slowRate: 0.7, slowFallbackGapMs: 250, modelBoxGapMs: 380 };
+    var sounds = Array.isArray(item.phonemes) && item.phonemes.length ? item.phonemes : (Array.isArray(item.sounds) ? item.sounds : []);
+    var soundClips = Array.isArray(item.answerAudio) && item.answerAudio.length > 1 ? item.answerAudio.slice(1) : [];
+    var wordClip = item.wordAudio || (Array.isArray(item.answerAudio) ? item.answerAudio[0] : null);
+    return [
+      { id: 'again', label: 'Listen again', announce: 'Listen again', audio: wordClip ? [wordClip] : [] },
+      { id: 'slower', label: 'Slower', announce: 'Slower', audio: wordClip ? [wordClip] : [],
+        rate: timings.slowRate || 0.7, fallbackAudio: soundClips.slice(), fallbackGapMs: timings.slowFallbackGapMs || 250 },
+      { id: 'cue', label: 'Here is the first sound', announce: 'Here is the first sound',
+        audio: soundClips.length ? [soundClips[0]] : [],
+        boxes: sounds.map(function (p, idx) { return { index: idx, lit: idx === 0, filled: idx === 0, label: idx === 0 ? p : '', clip: idx === 0 ? (soundClips[0] || null) : null }; }) },
+      { id: 'model', label: 'Watch and listen', announce: 'Watch and listen',
+        audio: soundClips.slice().concat(wordClip ? [wordClip] : []), gapMs: timings.modelBoxGapMs || 380,
+        boxes: sounds.map(function (p, idx) { return { index: idx, lit: true, filled: true, label: p, clip: soundClips[idx] || null }; }),
+        clearAfter: true },
+    ];
   },
   // 2026-11-18 (owner: a first-time player got stuck here): the app's look, with Packets' words. Each sound is a round
   // colored tile (its letters, or a speaker), side by side, so the tiles and the boxes fit one phone screen; a filled
@@ -105,6 +127,7 @@ module.exports = {
     var pickedFrom = -1;
     var errors = [];
     var token = 0;
+    var playTimer = null;
     var defaultOldHow = 'Tap a sound to pick it up, then tap a box to put it there. Tap a filled box to take its sound out.';
     var howText = (!L.segmentation_how || L.segmentation_how === defaultOldHow)
       ? 'Tap a sound to pick it up, then tap a box to put it there. Tap a filled box to hear and move it, or tap Put back to return it.'
@@ -113,7 +136,7 @@ module.exports = {
     var said = function (label) { return typeof ctx.sound === 'function' ? ctx.sound(label) : '/' + label + '/'; };
     var name = function (ci) { return ctx.showLetters ? said(item.chips[ci].label) : ctx.fmt(L.sound_n, { n: ci + 1 }); };
     var locked = function () { return ctx.isDone(); };
-    var halt = function () { token++; };
+    var halt = function () { token++; if (playTimer != null) { try { win.clearTimeout(playTimer); } catch (_) {} playTimer = null; } };
 
     // Theme-harmonized multicolored chips: 6 distinct per-theme color slots (--c0..--c5, --c0b..--c5b)
     // that automatically adapt to every Reading Tools theme (Usual, High Contrast, Soft, Dark, Ocean, Sunny,
@@ -146,9 +169,9 @@ module.exports = {
         + 'background:' + chipBg(ci) + ';border:3px solid ' + chipBd(ci) + ';box-shadow:0 3px 0 ' + chipBd(ci)
         + (still ? '' : ';transition:transform .12s ease,box-shadow .12s ease');
     };
-    // The line under the boxes: what the last move did (also said through ctx.announce).
-    var say = ctx.el('p', { class: 'muted', 'data-seg-say': '', style: 'min-height:1.5em;margin:4px 0 0;text-align:center;font-weight:600' });
-    var tell = function (text) { say.textContent = text; ctx.announce(text); };
+    // The line under the boxes: live status region announces each move once (no duplicate ctx.announce).
+    var say = ctx.el('p', { class: 'muted', 'data-seg-say': '', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: 'min-height:1.5em;margin:4px 0 0;text-align:center;font-weight:600' });
+    var tell = function (text) { say.textContent = text; };
     // A click the keyboard made (detail 0) moves the focus on, as before; a tap leaves it, so the page does not jump.
     var byKey = function (e) { return !e || e.detail === 0; };
     var tray = ctx.el('ul', { class: 'row', 'data-seg-tray': '', 'aria-label': L.segmentation_tray, style: 'list-style:none;padding:6px 0;margin:8px 0;gap:12px;justify-content:center' });
@@ -161,7 +184,7 @@ module.exports = {
       tray.appendChild(li);
       return { li: li, pick: pick };
     });
-    var putBackBtn = ctx.el('button', { type: 'button', 'data-seg-put-back': '', 'aria-label': 'Put back in sound pool',
+    var putBackBtn = ctx.el('button', { type: 'button', 'data-seg-put-back': '', 'aria-label': L.segmentation_put_back_label || 'Put back in sound pool',
       style: 'min-width:var(--seg-sz,64px);min-height:var(--seg-sz,64px);padding:0 16px;border-radius:16px;font-size:1.05rem;font-weight:800;border:3px dashed var(--accent);background:var(--soft);color:var(--accent);box-shadow:0 0 0 3px var(--accent)',
       on: { click: function (e) {
         if (locked() || picked == null || pickedFrom < 0) return;
@@ -171,7 +194,7 @@ module.exports = {
         draw();
         tell(ctx.fmt(L.segmentation_removed, { sound: name(out), n: fromBi + 1 }));
         if (byKey(e) && chipEls[out] && chipEls[out].pick) { try { chipEls[out].pick.focus(); } catch (_) {} }
-      } } }, ['↩ Put back']);
+      } } }, [L.segmentation_put_back || '↩ Put back']);
     var putBackLi = ctx.el('li', { 'data-seg-put-back-item': '', hidden: true }, [putBackBtn]);
     tray.appendChild(putBackLi);
     var boxList = ctx.el('ol', { class: 'slots', dir: 'ltr', 'aria-label': L.segmentation_boxes, style: 'justify-content:center;margin:12px 0 0' });
@@ -229,7 +252,7 @@ module.exports = {
       if (box && ctx.root.contains(box)) {
         var to = Number(box.getAttribute('data-seg-box'));
         if (d.from === 'tray') placeAt(d.ci, to);
-        else if (to !== d.bi) { var other = boxes[to]; boxes[to] = d.ci; boxes[d.bi] = other; picked = null; pickedFrom = -1; errors = []; draw(); ctx.play(item.chips[d.ci].audio); tell(ctx.fmt(L.segmentation_placed, { sound: name(d.ci), n: to + 1 })); }
+        else if (to !== d.bi) { var other = boxes[to]; boxes[to] = d.ci; boxes[d.bi] = other; picked = null; pickedFrom = -1; errors = []; draw(); ctx.play(item.chips[d.ci].audio); tell(other != null ? ctx.fmt(L.segmentation_swapped || 'Swapped {sound} into box {n} and {other} into box {from}.', { sound: name(d.ci), n: to + 1, other: name(other), from: d.bi + 1 }) : ctx.fmt(L.segmentation_placed, { sound: name(d.ci), n: to + 1 })); }
         else { picked = null; pickedFrom = -1; draw(); }
       } else if (back && d.from === 'box') {
         boxes[d.bi] = null; picked = null; pickedFrom = -1; errors = []; draw(); tell(ctx.fmt(L.segmentation_removed, { sound: name(d.ci), n: d.bi + 1 }));
@@ -241,18 +264,20 @@ module.exports = {
       halt(); picked = null; pickedFrom = -1; errors = [];
       for (var i = 0; i < n; i++) boxes[i] = null;
       draw(); tell(L.segmentation_cleared);
-      if (chipEls[0] && chipEls[0].pick) { try { chipEls[0].pick.focus(); } catch (_) {} }
+      if (chipEls[0] && chipEls[0].pick) { try { chipEls[0].pick.focus({ preventScroll: true }); } catch (_) { try { chipEls[0].pick.focus(); } catch (_) {} } }
     } }, text: L.segmentation_clear });
     // "Test Sequence" (:18795-18815): each box's sound spaced by ctx.soundGap() (500/800/250 ms); +100 ms for an empty box.
     var playBoxes = ctx.el('button', { type: 'button', on: { click: function () {
       ctx.support('sequenceReplays');
+      halt();
       var mine = ++token, i = 0;
       var step = function () {
+        playTimer = null;
         if (mine !== token || !ctx.root.isConnected || i >= n) return;
         var gap = typeof ctx.soundGap === 'function' ? ctx.soundGap() : 500;
         var ci = boxes[i++];
-        if (ci == null) { win.setTimeout(step, gap + 100); return; }
-        ctx.play(item.chips[ci].audio).then(function () { if (mine === token) win.setTimeout(step, gap); });
+        if (ci == null) { playTimer = win.setTimeout(step, gap + 100); return; }
+        ctx.play(item.chips[ci].audio).then(function (ok) { if (mine === token && ok !== false) playTimer = win.setTimeout(step, gap); });
       };
       step();
     } }, text: L.segmentation_play_boxes });
@@ -338,7 +363,7 @@ module.exports = {
         pickedFrom = bi;
         draw();
         ctx.play(item.chips[inBox].audio);
-        tell(name(inBox) + ' selected. Choose another box to move it, or tap Put back.');
+        tell(ctx.fmt(L.segmentation_selected || '{sound} selected. Choose another box to move it, or tap Put back.', { sound: name(inBox) }));
         return;
       }
       if (pickedFrom >= 0) {
@@ -355,7 +380,9 @@ module.exports = {
         picked = null; pickedFrom = -1;
         draw();
         ctx.play(item.chips[moved].audio);
-        tell(ctx.fmt(L.segmentation_placed, { sound: name(moved), n: bi + 1 }));
+        tell(other != null
+          ? ctx.fmt(L.segmentation_swapped || 'Swapped {sound} into box {n} and {other} into box {from}.', { sound: name(moved), n: bi + 1, other: name(other), from: fromBi + 1 })
+          : ctx.fmt(L.segmentation_placed, { sound: name(moved), n: bi + 1 }));
         if (byKey(e)) nextFocus().focus();
         return;
       }
@@ -391,10 +418,10 @@ module.exports = {
           draw();
           if (wasBox >= 0) {
             tell(ctx.fmt(L.segmentation_placed, { sound: name(drop), n: wasBox + 1 }));
-            if (boxEls[wasBox]) { try { boxEls[wasBox].focus(); } catch (_) {} }
+            if (boxEls[wasBox]) { try { boxEls[wasBox].focus({ preventScroll: true }); } catch (_) { try { boxEls[wasBox].focus(); } catch (_) {} } }
           } else {
             tell(ctx.fmt(L.segmentation_dropped, { sound: name(drop) }));
-            if (chipEls[drop] && chipEls[drop].pick) { try { chipEls[drop].pick.focus(); } catch (_) {} }
+            if (chipEls[drop] && chipEls[drop].pick) { try { chipEls[drop].pick.focus({ preventScroll: true }); } catch (_) { try { chipEls[drop].pick.focus(); } catch (_) {} } }
           }
           return true;
         }
@@ -461,6 +488,7 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [checkBtn, playBoxes, clearBtn]));
     draw();
     return {
+      stop: halt,
       reveal: function (correct) {
         halt();
         picked = null; pickedFrom = -1; errors = [];

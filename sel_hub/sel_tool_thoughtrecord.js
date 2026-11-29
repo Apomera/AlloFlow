@@ -653,7 +653,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
       else if (view === 'about') body = renderAbout();
       else body = renderNew();
 
-      return h('div', { style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'CBT Thought Record' },
+      return h('div', { 'data-sel-thoughtrecord': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'CBT Thought Record' },
+        h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-thoughtrecord], [data-sel-thoughtrecord] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

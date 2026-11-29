@@ -18439,6 +18439,35 @@ var i = 0;
           setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
           if (announceToSR) announceToSR(trialText('exported', 'Trial notebook downloaded as CSV.'));
         }
+        function buildTrialsText() {
+          var lines = ['Space Station Operations — Trial Notebook (' + trials.length + (trials.length === 1 ? ' trial' : ' trials') + ')'];
+          trials.forEach(function (trial) {
+            var s = trial.setup || {};
+            lines.push('Trial ' + trial.id + ': crew ' + (s.opsCrew != null ? s.opsCrew : '?') + ', eclipse ' + (s.opsEclipse != null ? s.opsEclipse + ' min' : '?') + (trial.prediction ? (' | Prediction: ' + trial.prediction) : ''));
+          });
+          return lines.join('\n');
+        }
+        function listenTrials() {
+          if (!trials.length) return;
+          var clean = buildTrialsText().replace(/\s+/g, ' ').trim();
+          try {
+            if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+              if (announceToSR) announceToSR('Audio is muted in the top bar.');
+              return;
+            }
+          } catch (_) {}
+          if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
+          if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+          try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        }
+        function copyTrials() {
+          if (!trials.length) return;
+          var body = buildTrialsText();
+          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(body))
+            .then(function () { if (announceToSR) announceToSR(trialText('copied', 'Trial notebook summary copied to clipboard.')); })
+            .catch(function () { if (announceToSR) announceToSR(trialText('copy_failed', 'Could not copy trial notebook. Use Download notebook CSV.')); });
+        }
         function openNotebook(event) {
           var panel = event.currentTarget.closest('[data-iss-operations]');
           upd({ opsMode: 'integrated' });
@@ -18692,7 +18721,9 @@ var i = 0;
             h('p', { className: 'iss-trial-scope' }, trialText('prediction_draft', 'This is your draft for the next recording. Loading a saved setup keeps this draft; saved predictions appear with their own trial details below.')),
             h('div', { className: 'iss-trial-actions' },
               h('button', { type: 'button', className: 'iss-trial-record', 'data-ops-record-trial': true, 'aria-describedby': 'iss-trials-help', onClick: recordTrial }, trialText('record', 'Record this 92-minute trial')),
-              h('button', { type: 'button', 'data-ops-trial-export': true, disabled: !trials.length, onClick: exportTrials }, trialText('export', 'Download notebook CSV'))),
+              h('button', { type: 'button', 'data-ops-trial-export': true, disabled: !trials.length, onClick: exportTrials }, trialText('export', 'Download notebook CSV')),
+              h('button', { type: 'button', disabled: !trials.length, onClick: listenTrials }, trialText('listen', '🔊 Listen')),
+              h('button', { type: 'button', disabled: !trials.length, onClick: copyTrials }, trialText('copy', '📋 Copy summary'))),
             h('p', { className: 'iss-trial-scope' }, trialText('scope_v2', 'Up to six trials are saved: your selected baseline and the five newest other trials. Each new record is compared with that baseline. Download the CSV to keep a longer history. Results cover power, cabin air, thermal control, attitude and water recovery; the separate water-reserve, airlock and debris experiments are not included.')),
             trialRecordNotice() ? h('p', { 'data-ops-trial-notice': true }, trialRecordNotice()) : null,
             loadedTrial && selectedTrial ? h('p', { id: 'iss-trial-load-notice', className: 'iss-trial-load-notice', tabIndex: -1, role: 'status', 'data-ops-loaded-trial': loadedTrial.id },

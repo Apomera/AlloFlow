@@ -62,11 +62,17 @@ export function behaviorLensInternals() {
   return internals;
 }
 
-export function componentSource(name, source = readFileSync('behavior_lens_module.js', 'utf8')) {
-  const start = source.indexOf('    const ' + name + ' =');
-  if (start < 0) throw new Error('component not found: ' + name);
-  const end = source.indexOf('\n    };', start) + '\n    };'.length;
-  return source.slice(start, end);
+export function componentSource(name, source) {
+  const candidates = source !== undefined
+    ? [source]
+    : [readFileSync('behavior_lens_module.js', 'utf8'), readFileSync('behavior_lens_learning_module.js', 'utf8')];
+  for (const text of candidates) {
+    const start = text.indexOf('    const ' + name + ' =');
+    if (start < 0) continue;
+    const end = text.indexOf('\n    };', start) + '\n    };'.length;
+    return text.slice(start, end);
+  }
+  throw new Error('component not found: ' + name);
 }
 
 export function componentHarness(name, props, extraEnv = {}) {
@@ -95,8 +101,29 @@ export function componentHarness(name, props, extraEnv = {}) {
   // extraEnv.__durableLog, an array, receives [key, value] for every persisted write.
   const durableLog = extraEnv.__durableLog || null;
   extraEnv = Object.assign({}, extraEnv); delete extraEnv.__durable; delete extraEnv.__durableLog;
+  const lookup = behaviorLensInternals();
+  const toolStateContext = lookup('BehaviorLensToolStateContext');
+  const useContext = ctx => {
+    if (ctx && ctx === toolStateContext) {
+      return {
+        state: durable,
+        setValue: (key, next) => {
+          const val = typeof next === 'function' ? next(durable[key]) : next;
+          durable[key] = val;
+          if (durableLog) durableLog.push([key, val]);
+        }
+      };
+    }
+    return ctx && typeof ctx === 'object' && '_currentValue' in ctx ? ctx._currentValue : null;
+  };
+  const harnessReact = Object.assign({}, React, {
+    useState, useMemo, useEffect, useContext,
+    useCallback: (callback, deps) => useMemo(() => callback, deps),
+    useRef: initial => useState(() => ({ current: initial }))[0],
+  });
   const env = Object.assign({
-    h, useState, useMemo, useEffect,
+    React: harnessReact,
+    h, useState, useMemo, useEffect, useContext,
     useCallback: (callback, deps) => useMemo(() => callback, deps),
     useRef: initial => useState(() => ({ current: initial }))[0],
     useDurableToolState: (key, initial) => {
@@ -118,10 +145,10 @@ export function componentHarness(name, props, extraEnv = {}) {
   }, extraEnv);
   const body = componentSource(name);
   // Fill every other module-scope name the component uses with the real one.
-  const lookup = behaviorLensInternals();
+  const learningExports = (window.AlloModules && window.AlloModules.BehaviorLensLearning) || {};
   for (const id of new Set(body.match(/\b[A-Za-z_$][\w$]*\b/g) || [])) {
     if (id === name || id in env || RESERVED.has(id)) continue;
-    const value = lookup(id);
+    const value = lookup(id) !== undefined ? lookup(id) : learningExports[id];
     if (value !== undefined && value !== globalThis[id]) env[id] = value;
   }
   const component = new Function(...Object.keys(env), body + '\nreturn ' + name)(...Object.values(env));

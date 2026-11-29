@@ -89,7 +89,7 @@ window.StemLab = window.StemLab || {
     if (!document.getElementById('allo-machinelab-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-machinelab-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"machineLab\"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary,a,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
       document.head.appendChild(a11ySt);
     }
   })();
@@ -8079,7 +8079,7 @@ window.StemLab = window.StemLab || {
             tabIndex: active ? 0 : -1, 'aria-controls': 'ml-shop-panel',
             title: __alloT('stem.machinelab.station_keys', 'Use Left and Right arrow keys to switch stations; Home and End select the first and last.'),
             onKeyDown: function (ev) {
-              if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+              if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
               var next = ev.key === 'ArrowRight' ? (stationIndex + 1) % BENCHES.length
                 : ev.key === 'ArrowLeft' ? (stationIndex + BENCHES.length - 1) % BENCHES.length
                 : ev.key === 'Home' ? 0 : ev.key === 'End' ? BENCHES.length - 1 : -1;
@@ -12309,7 +12309,7 @@ window.StemLab = window.StemLab || {
             tabIndex: on ? 0 : -1,
             onClick: function () { upd('view', v.id); },
             onKeyDown: function (e) {
-              if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowDown' && e.key !== 'ArrowLeft' && e.key !== 'ArrowUp')) return;
+              if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowDown' && e.key !== 'ArrowLeft' && e.key !== 'ArrowUp')) return;
               if (e.preventDefault) e.preventDefault();
               var step = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
               var next = views[(viewIndex + step + views.length) % views.length];

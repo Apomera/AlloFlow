@@ -3210,35 +3210,61 @@ window.StemLab = window.StemLab || {
             }
             return true;
           };
-          var _nlCrisisRe = /(?:\bkill(?:ing)?\s+my\s*self\b|\bhurt(?:ing)?\s+my\s*self\b|\bharm(?:ing)?\s+my\s*self\b|\bcut(?:ting)?\s+my\s*self\b|\bdon'?t\s+want\s+to\s+live\b|\bend(?:ing)?\s+(?:my|this)\s+life\b|\bend\s+it\s+all\b|\boverdos(?:e|ed|ing)\b|\bsuicid)/i;
+          var _nlCrisisRe = /\b(?:kill(?:s|ed|ing)?\s+my\s*self|hurt(?:s|ing)?\s+my\s*self|harm(?:s|ed|ing)?\s+my\s*self|cut(?:s|ting)?\s+my\s*self|self[-\s]?harm(?:ing)?|(?:don['\u2019]?t|do\s+not)\s+want\s+to\s+live|want(?:s|ed|ing)?\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|end(?:s|ed|ing)?\s+(?:my|this)\s+life|end\s+it\s+all|overdos(?:e|ed|es|ing)|suicid)/i;
           var _screenNlCrisis = function(text) {
-            var s = String(text || '');
+            var s = String(text || '').trim();
             if (!s) return false;
             if (typeof window !== 'undefined' && window.SelHub) {
               if (typeof window.SelHub.safeRehearseCheck === 'function') {
                 try {
                   var sr = window.SelHub.safeRehearseCheck(s);
-                  if (sr && (sr.safe === false || sr.flagged || sr.blocked || sr.action === 'block')) return true;
+                  if (sr === false || (sr && typeof sr === 'object' && (sr.safe === false || sr.flagged === true || sr.blocked === true || sr.crisis === true || sr.triggered === true || sr.action === 'block' || Number(sr.tier) >= 3))) return true;
                 } catch (e) {}
               }
               if (typeof window.SelHub.scanForCrisis === 'function') {
                 try {
                   var sc = window.SelHub.scanForCrisis(s);
-                  if (sc === true || (sc && (sc.isCrisis || sc.crisis || sc.flagged || sc.matched || sc.level === 'crisis' || sc.level === 'high'))) return true;
+                  var scSev = (sc && typeof sc === 'object') ? String(sc.severity || sc.level || sc.category || sc.type || '').toLowerCase() : '';
+                  if (sc === true || (sc && typeof sc === 'object' && (
+                    sc.triggered === true || sc.hasCrisis === true || sc.isCrisis === true || sc.crisis === true ||
+                    sc.flagged === true || sc.blocked === true || sc.matched === true || sc.detected === true ||
+                    sc.safe === false || sc.action === 'block' || Number(sc.tier) >= 3 ||
+                    /(critical|high|crisis|self_harm|self-harm|suicid)/.test(scSev)
+                  ))) return true;
                 } catch (e) {}
               }
             }
-            if (typeof window !== 'undefined' && window.SafetyContentChecker) {
+            var checker = (typeof window !== 'undefined' && window.__alloShared && window.__alloShared.SafetyContentChecker)
+              || (typeof window !== 'undefined' && window.SafetyContentChecker)
+              || null;
+            if (checker) {
               try {
-                var checker = window.SafetyContentChecker;
-                var cres = typeof checker.checkText === 'function' ? checker.checkText(s)
+                var cres = typeof checker === 'function' ? checker(s)
                   : typeof checker.check === 'function' ? checker.check(s)
+                  : typeof checker.checkText === 'function' ? checker.checkText(s)
                   : typeof checker.scan === 'function' ? checker.scan(s)
-                  : typeof checker === 'function' ? checker(s) : null;
-                if (cres === true || (cres && (cres.flagged || cres.blocked || cres.unsafe || cres.safe === false || cres.isCrisis || cres.crisis || cres.action === 'block'))) return true;
+                  : typeof checker.screen === 'function' ? checker.screen(s) : null;
+                var isNlSafetyHit = function(item) {
+                  if (!item) return false;
+                  if (item === true) return true;
+                  if (typeof item === 'string') return /(critical|high|crisis|self_harm|self-harm|suicid)/i.test(item);
+                  if (typeof item === 'object') {
+                    var sv = String(item.severity || item.level || item.category || item.type || '').toLowerCase();
+                    return !!(
+                      item.triggered === true || item.blocked === true || item.flagged === true ||
+                      item.unsafe === true || item.safe === false || item.crisis === true ||
+                      item.hasCrisis === true || item.isCrisis === true || item.action === 'block' ||
+                      Number(item.tier) >= 3 || /(critical|high|crisis|self_harm|self-harm|suicid)/.test(sv) ||
+                      (Array.isArray(item.flags) && item.flags.some(isNlSafetyHit))
+                    );
+                  }
+                  return false;
+                };
+                if (Array.isArray(cres) ? cres.some(isNlSafetyHit) : isNlSafetyHit(cres)) return true;
               } catch (e) {}
             }
-            return _nlCrisisRe.test(s);
+            var normS = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ');
+            return _nlCrisisRe.test(normS);
           };
           var getLatestMisCode = function() {
             if (pp && pp.fb && pp.fb.kind === 'wrong' && pp.fb.mis) return String(pp.fb.mis);

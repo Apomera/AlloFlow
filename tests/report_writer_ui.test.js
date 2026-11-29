@@ -72,9 +72,10 @@ describe('Report Writer workflow shell', () => {
     const stepButtons = Array.from(stepNav.querySelectorAll('button'));
     expect(stepButtons).toHaveLength(10);
     // A step that is not available yet adds why (report_writer_step_a11y.test.js).
+    // 2026-11-27 (Priority 4.2): Step 5 visible label changed from "Fact Chunk Review" to "Confirm the facts".
     expect(stepButtons.map(button => button.getAttribute('aria-label').replace(/\. Not available yet: .*$/, ''))).toEqual([
       'Step 1: Student Selection', 'Step 2: Background & History', 'Step 3: Clinical Observations',
-      'Step 4: Assessment Scores', 'Step 5: Fact Chunk Review', 'Step 6: Diagnostic Hypotheses',
+      'Step 4: Assessment Scores', 'Step 5: Confirm the facts', 'Step 6: Diagnostic Hypotheses',
       'Step 7: Report Blueprint', 'Step 8: Generate Report', 'Step 9: Accuracy Dashboard',
       'Step 10: Export & Save'
     ]);

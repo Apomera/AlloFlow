@@ -11,6 +11,17 @@ function _alloW2T(key, fallback, params) {
   }
   return out;
 }
+function _ensureViewRenderersA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-view-renderers-a11y-css')) return;
+  var style = document.createElement('style');
+  style.id = 'allo-view-renderers-a11y-css';
+  style.textContent = '[data-view-renderer="true"] :where(button,a,summary,[role="button"],input,select,textarea,label),#vo-cg3d-overlay :where(button,a,input,select,textarea){touch-action:manipulation}'
+    + '[data-view-renderer="true"] :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible,#vo-cg3d-overlay :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}'
+    + '@media (forced-colors:active){[data-view-renderer="true"] :focus-visible,#vo-cg3d-overlay :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}#vo-cg3d-overlay{border:1px solid CanvasText!important}}'
+    + '@media (prefers-reduced-motion:reduce){[data-view-renderer="true"],[data-view-renderer="true"] *,#vo-cg3d-overlay,#vo-cg3d-overlay *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+  document.head.appendChild(style);
+}
 // view_renderers_source.jsx — Phase G.2 of CDN modularization.
 // renderFormattedText + renderOutlineContent + renderInteractiveMap
 // extracted from AlloFlowANTI.txt 2026-04-25.
@@ -1090,6 +1101,7 @@ const OrganizerFeedbackEditor = ({ record, request, onSaved, t, draftStore, draf
   </section>;
 };
 const OrganizerReviewPanel = ({ request, sessionCode, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
+  React.useEffect(() => { _ensureViewRenderersA11yCss(); }, []);
   const tr = (key, fallback) => organizerReviewText(t, key, fallback);
   const inbox = useOrganizerInbox(request, sessionCode);
   const feedbackDrafts = React.useRef(new Map());
@@ -1106,7 +1118,7 @@ const OrganizerReviewPanel = ({ request, sessionCode, t }) => { if (typeof t ===
     const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: 'alloflow-organizer-review', version: 1, sessionCode, exportedAt: new Date().toISOString(), reflections: inbox.records }, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a'); link.href = url; link.download = 'organizer-reflections-' + String(sessionCode).replace(/[^a-z0-9_-]/gi, '_') + '.json'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <section aria-label={tr('review_title', 'Review organizer reflections')} className="my-4 rounded-2xl border border-indigo-300 bg-white p-4 text-slate-900" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+  return <section data-view-renderer="true" aria-label={tr('review_title', 'Review organizer reflections')} className="my-4 rounded-2xl border border-indigo-300 bg-white p-4 text-slate-900" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
     <h3 className="text-lg font-bold">{tr('review_title', 'Review organizer reflections')}</h3>
     <p className="mt-2 text-sm">{tr('review_intro', 'Read learner thinking beside the diagram, compare revisions, and send feedback. Reflections are not automatically scored.')}</p>
     <p className="mt-2 text-sm">{tr('export_reminder', 'Export before ending the class. This inbox is kept on the teacher’s device until the session expires, is deleted, or the desktop runtime closes.')}</p>
@@ -1133,11 +1145,12 @@ const OrganizerReviewPanel = ({ request, sessionCode, t }) => { if (typeof t ===
   </section>;
 };
 const OrganizerLearnerFeedback = ({ request, sessionCode, resourceId, activityId, refreshKey, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
+  React.useEffect(() => { _ensureViewRenderersA11yCss(); }, []);
   const tr = (key, fallback) => organizerReviewText(t, key, fallback);
   const inbox = useOrganizerInbox(request, sessionCode + '|' + resourceId + '|' + (activityId || '') + '|' + (refreshKey || ''));
   const records = inbox.records.filter(record => record.resourceId === resourceId && (!activityId || record.activityId === activityId));
   const feedback = records.filter(record => record.feedback?.text);
-  return <section aria-label={tr('your_feedback', 'Feedback on your reflections')} className="mt-5 rounded-xl border border-indigo-200 bg-indigo-50 p-4">
+  return <section data-view-renderer="true" aria-label={tr('your_feedback', 'Feedback on your reflections')} className="mt-5 rounded-xl border border-indigo-200 bg-indigo-50 p-4">
     <h4 className="font-bold">{tr('your_feedback', 'Feedback on your reflections')}</h4>
     <button type="button" onClick={inbox.refresh} className="mt-2 min-h-11 rounded-lg border border-indigo-600 px-3 font-bold">{tr('refresh_feedback', 'Refresh feedback')}</button>
     {inbox.error && <p role="alert" className="mt-2 text-sm text-red-800">{inbox.error}</p>}
@@ -1146,6 +1159,7 @@ const OrganizerLearnerFeedback = ({ request, sessionCode, resourceId, activityId
 };
 
 const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId, submissionMethod, reflectionRequest, isTeacherMode, onSubmit, onClose, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
+  React.useEffect(() => { _ensureViewRenderersA11yCss(); }, []);
   const tr = (key, fallback) => organizerReviewText(t, key, fallback);
   const type = resource?.data?.structureType || 'Structured Outline';
   const fieldPrefix = ORGANIZER_REFLECTION_FIELDS[type] ? type.toLowerCase().replace(/[^a-z0-9]+/g, '_') : 'generic';
@@ -1243,7 +1257,7 @@ const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId
     finally { if (owner.current === requestOwner) setBusy(false); }
   };
   const reflectionCrisis = !isTeacherMode && fields.some(([id]) => _vrCheckCrisisText(shown.values[id] || ''));
-  return <section data-organizer-activity-ready="true" aria-label={type + (" " + _alloW2T("renderers.ui.reflection", "reflection"))} className="mx-auto my-5 max-w-5xl rounded-2xl border-2 border-indigo-200 bg-white p-5 text-slate-900">
+  return <section data-view-renderer="true" data-organizer-activity-ready="true" aria-label={type + (" " + _alloW2T("renderers.ui.reflection", "reflection"))} className="mx-auto my-5 max-w-5xl rounded-2xl border-2 border-indigo-200 bg-white p-5 text-slate-900">
     {reflectionCrisis && <div role="alert" className="mb-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900">{_alloW2T("renderers.ui.you_matter_and_help_is_available", "You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please talk with a trusted adult.")}</div>}
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h3 className="text-xl font-bold">{type === 'KWL Chart' ? tr("kwl_title", "My KWL reflection") : type === 'Claim-Evidence-Reasoning' ? tr("cer_title", "Build an argument") : tr("explain_title", "Explain your thinking")}</h3>
@@ -1801,7 +1815,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                         type="text"
                                         value={vennInputs.setA}
                                         onChange={(e) => setVennInputs({...vennInputs, setA: e.target.value})}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleAddVennItem('setA')}
+                                        onKeyDown={(e) => e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem('setA')}
                                         placeholder={t('concept_map.venn.add_item_placeholder')}
                                         className="flex-grow text-xs p-2 rounded border border-rose-200 focus:ring-2 focus:ring-rose-400"
                                     />
@@ -1824,7 +1838,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                         type="text"
                                         value={vennInputs.shared}
                                         onChange={(e) => setVennInputs({...vennInputs, shared: e.target.value})}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleAddVennItem('shared')}
+                                        onKeyDown={(e) => e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem('shared')}
                                         placeholder={t('concept_map.venn.add_item_placeholder')}
                                         className="flex-grow text-xs p-2 rounded border border-purple-200 focus:ring-2 focus:ring-purple-400"
                                     />
@@ -1847,7 +1861,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                         type="text"
                                         value={vennInputs.setB}
                                         onChange={(e) => setVennInputs({...vennInputs, setB: e.target.value})}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleAddVennItem('setB')}
+                                        onKeyDown={(e) => e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem('setB')}
                                         placeholder={t('concept_map.venn.add_item_placeholder')}
                                         className="flex-grow text-xs p-2 rounded border border-blue-200 focus:ring-2 focus:ring-blue-400"
                                     />
@@ -3377,8 +3391,10 @@ function openConceptMap3D(opts) {
   var existingOverlay = document.getElementById('vo-cg3d-overlay');
   if (existingOverlay && typeof existingOverlay.__alloDestroy === 'function') existingOverlay.__alloDestroy(false);
   var previouslyFocused = document.activeElement;
+  _ensureViewRenderersA11yCss();
   var overlay = document.createElement('div');
   overlay.id = 'vo-cg3d-overlay';
+  overlay.setAttribute('data-view-renderer', 'true');
   overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-labelledby', 'vo-cg3d-title'); overlay.setAttribute('aria-describedby', 'vo-cg3d-hint'); overlay.tabIndex = -1;
   overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(2,6,23,0.94);display:flex;flex-direction:column;';
@@ -3432,8 +3448,9 @@ function openConceptMap3D(opts) {
   }
   overlay.__alloDestroy = destroy;
   function onKey(e) {
-    if (e.key === 'Escape') { if (e.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); destroy(); return; }
+    if (e.key === 'Escape') { if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); destroy(); return; }
     if (e.key !== 'Tab') return;
+    if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     var candidates = Array.from(overlay.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(function (el) {
       if (el.hidden || el.getAttribute('aria-hidden') === 'true' || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
       for (var cur = el; cur && cur !== overlay; cur = cur.parentElement) {
@@ -3503,6 +3520,7 @@ function openConceptMap3D(opts) {
     // on screen (portfolios, documents, family comms). Renders synchronously
     // inside handle.snapshot(), so no preserveDrawingBuffer cost.
     var snapBtn = document.createElement('button');
+    snapBtn.type = 'button';
     snapBtn.textContent = '📷 ' + (t('concept_map.view_3d_snapshot') || 'Snapshot');
     snapBtn.setAttribute('aria-label', t('concept_map.view_3d_snapshot_tip') || 'Save a picture of the 3D view');
     snapBtn.title = t('concept_map.view_3d_snapshot_tip') || 'Save a picture of the 3D view';
@@ -3524,6 +3542,7 @@ function openConceptMap3D(opts) {
       // Parity with the embedded view: clear the saved arrangement and glide back
       // to the deterministic default layout.
       var resetArrBtn = document.createElement('button');
+      resetArrBtn.type = 'button';
       resetArrBtn.textContent = '↺ ' + (t('concept_space.reset') || 'Reset arrangement');
       resetArrBtn.style.cssText = 'font-size:12px;font-weight:700;padding:6px 12px;min-height:44px;border-radius:8px;border:1px solid #334155;white-space:nowrap;background:transparent;color:#cbd5e1;cursor:pointer;';
       header.insertBefore(resetArrBtn, closeBtn);
@@ -3537,6 +3556,7 @@ function openConceptMap3D(opts) {
     }
     if (_alloRuntimeAiAvailable()) {
       aiBtn = document.createElement('button');
+      aiBtn.type = 'button';
       aiBtn.textContent = '✨ ' + (t('concept_map.view_3d_arrange') || 'Arrange by meaning');
       aiBtn.style.cssText = 'font-size:12px;font-weight:800;padding:6px 12px;min-height:44px;border-radius:8px;border:none;white-space:nowrap;background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;cursor:pointer;';
       header.insertBefore(aiBtn, closeBtn);
@@ -5414,6 +5434,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
             }
         };
         const onPresentationKey = (event) => {
+            if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key === 'Escape' && presenting && !getFullscreenElement()) setPresenting(false);
         };
         // Ref-counted shared body scroll lock — see window.__alloScrollLockState.
@@ -7029,7 +7050,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 </button>
                             )}
                             {hasContent && !failed && !noWalk && persist && (imageCount > 0 || objectCount > 0) && !artBusy && (
-                                <button
+                                <button type="button"
                                     onClick={() => {
                                         // Drop ONLY the generated art — keep the spaced-repetition mastery
                                         // (which also lives in this store), so clearing images doesn't wipe review progress.
@@ -8104,6 +8125,7 @@ const renderFlowShape = (node, isSelected, deps) => { if (deps && typeof deps.t 
     const onMouseDown = (e) => !isMapLocked && handleNodeMouseDown(e, id);
     const onClick = (e) => handleNodeClick(e, id);
     const onKeyDown = (e) => {
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             handleNodeClick(e, id);
@@ -8261,7 +8283,7 @@ const renderOutlineContent = (deps) => { if (deps && typeof deps.t === 'function
   const reflectionLive = deps.isTeacherMode && deps.activeSessionCode && deps.interactiveOrganizerSync?.type === 'reflection' && deps.interactiveOrganizerSync?.status === 'live';
   return <>
     {diagram}
-    <section aria-label={tr("reflection_controls_aria", "Reflection activity controls")} className="mx-auto my-4 max-w-5xl rounded-xl border border-indigo-200 bg-indigo-50 p-4">
+    <section data-view-renderer="true" aria-label={tr("reflection_controls_aria", "Reflection activity controls")} className="mx-auto my-4 max-w-5xl rounded-xl border border-indigo-200 bg-indigo-50 p-4">
       <p className="text-sm text-indigo-950">{_alloW2T("renderers.ui.use_the_diagram_to_explain_your", "Use the diagram to explain your thinking. Written reflections allow more than one supported answer.")}</p>
       <div className="mt-3 flex flex-wrap gap-3">
         {type !== 'KWL Chart' && <button type="button" disabled={!readiness.ok} onClick={() => deps.setIsReflectionPlaying?.(true)} className="min-h-11 rounded-lg border border-indigo-700 bg-white px-4 font-bold text-indigo-800 disabled:opacity-50">{tr("practice_reflection","Practice reflection")}</button>}
@@ -8306,6 +8328,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
       } catch (_) {}
   };
   const handleAccessibleNodeKeyDown = (e, node) => {
+      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           handleNodeClick(e, node.id);
@@ -8379,8 +8402,9 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
           }));
           addToast(t('concept_map.venn.toast_scramble'), "info");
       };
+      _ensureViewRenderersA11yCss();
       return (
-          <div className="flex flex-col gap-4">
+          <div data-view-renderer="true" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-lg border border-slate-400 justify-between min-h-[50px]">
                   {isVenn ? (
                       <div className="flex items-center justify-center w-full gap-4">
@@ -8439,7 +8463,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                                 type="text"
                                 value={nodeInputText}
                                 onChange={(e) => setNodeInputText(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && !isChallengeActive && !isMapLocked && handleAddManualNode()}
+                                onKeyDown={(e) => e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && !isChallengeActive && !isMapLocked && handleAddManualNode()}
                                 placeholder={t('concept_map.toolbar.add_placeholder')}
                                 className={`text-xs p-2 rounded border border-slate-400 focus:ring-2 focus:ring-indigo-500 w-32 sm:w-48 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-100 ${isMapLocked ? 'cursor-not-allowed' : ''}`}
                                 disabled={isChallengeActive || isMapLocked}
@@ -8607,7 +8631,9 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                   <style>{`
                       @keyframes vo-node-in { from { opacity: 0; } to { opacity: 1; } }
                       .vo-node-anim { animation: vo-node-in 0.35s ease-out both; }
-                      @media (prefers-reduced-motion: reduce) { .vo-node-anim { animation: none; } }
+                      [data-view-renderer="true"] :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation}
+                      @media (forced-colors: active) { [data-view-renderer="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }
+                      @media (prefers-reduced-motion: reduce) { .vo-node-anim { animation: none; } [data-view-renderer="true"], [data-view-renderer="true"] * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
                   `}</style>
                   {!isMapLocked && <div className="absolute inset-0 bg-dot-pattern pointer-events-none z-0"></div>}
                   {/* Cause & Effect zone backgrounds */}
@@ -8733,7 +8759,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                                     aria-label={!isMapLocked ? (t('concept_map.tooltips.delete_edge') || 'Delete connection') + ': ' + fromNode.text + (" " + _alloW2T("renderers.ui.to", "to") + " ") + toNode.text : undefined}
                                     className={!isMapLocked ? "pointer-events-auto cursor-pointer hover:opacity-70 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" : ""}
                                     onClick={() => !isMapLocked && handleDeleteEdge(edge.id)}
-                                    onKeyDown={(e) => { if (!isMapLocked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); handleDeleteEdge(edge.id); } }}
+                                    onKeyDown={(e) => { if (!isMapLocked && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); handleDeleteEdge(edge.id); } }}
                                   >
                                       <title>{t('concept_map.tooltips.delete_edge')}</title>
                                       {isFlowChart ? (
@@ -9006,6 +9032,7 @@ function TableChartTools(props) { if (props && typeof props.t === 'function') _a
     const caretEnd = el && typeof el.selectionEnd === 'number' ? Math.min(el.selectionEnd, text.length) : caret;
     return { text, caret, caretEnd, el };
   };
+  React.useEffect(() => { _ensureViewRenderersA11yCss(); }, []);
   React.useEffect(() => { if (panel && firstFieldRef.current) firstFieldRef.current.focus(); }, [panel]);
   if (typeof props.onChange !== 'function') return null;
   const set = patch => setForm(previous => ({ ...previous, ...patch }));
@@ -9073,13 +9100,13 @@ function TableChartTools(props) { if (props && typeof props.t === 'function') _a
   const smallLabel = 'block text-xs font-semibold text-slate-700';
   const primary = 'px-3 py-1.5 rounded bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold';
   const secondary = 'px-3 py-1.5 rounded bg-white border border-slate-300 text-slate-700 text-xs font-bold';
-  const onPanelKey = event => { if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; event.preventDefault(); event.stopPropagation(); close(); } };
+  const onPanelKey = event => { if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); close(); } };
   return <>
     <div className={'w-px h-4 mx-1 ' + (tone === 'indigo' ? 'bg-indigo-200' : 'bg-orange-200')} />
-    <button type="button" ref={tableButtonRef} data-tc-open="table" aria-expanded={panel === 'table'} aria-controls={id('panel')} onClick={() => open('table')} className={toolButton}>{tx('table_chart.table_button', 'Table')}</button>
-    <button type="button" ref={chartButtonRef} data-tc-open="chart" aria-expanded={panel === 'chart'} aria-controls={id('panel')} onClick={() => open('chart')} className={toolButton}>{tx('table_chart.chart_button', 'Chart')}</button>
+    <button type="button" data-view-renderer="true" ref={tableButtonRef} data-tc-open="table" aria-expanded={panel === 'table'} aria-controls={id('panel')} onClick={() => open('table')} className={toolButton}>{tx('table_chart.table_button', 'Table')}</button>
+    <button type="button" data-view-renderer="true" ref={chartButtonRef} data-tc-open="chart" aria-expanded={panel === 'chart'} aria-controls={id('panel')} onClick={() => open('chart')} className={toolButton}>{tx('table_chart.chart_button', 'Chart')}</button>
     <span role="status" aria-live="polite" className="sr-only" data-tc-status>{status}</span>
-    {panel && <div id={id('panel')} role="group" aria-labelledby={id('heading')} onKeyDown={onPanelKey} data-tc-panel={panel} className="basis-full w-full mt-2 rounded-lg border border-slate-300 bg-white p-3 space-y-2 text-slate-800">
+    {panel && <div id={id('panel')} data-view-renderer="true" role="group" aria-labelledby={id('heading')} onKeyDown={onPanelKey} data-tc-panel={panel} className="basis-full w-full mt-2 rounded-lg border border-slate-300 bg-white p-3 space-y-2 text-slate-800">
       <h5 id={id('heading')} className="text-sm font-bold">{panel === 'table' ? (form.mode === 'edit' ? tx('table_chart.edit_table_heading', 'Edit this table') : tx('table_chart.insert_table_heading', 'Insert a table')) : (form.mode === 'edit' ? tx('table_chart.edit_chart_heading', 'Edit this chart') : tx('table_chart.insert_chart_heading', 'Insert a chart'))}</h5>
       {panel === 'table' && form.mode === 'new' && <>
         <label className={smallLabel} htmlFor={id('caption')}>{tx('table_chart.caption', 'Caption')}<span id={id('caption-hint')} className="block font-normal text-slate-600">{tx('table_chart.caption_hint', 'Shown above the table and read by screen readers. Say what the table shows.')}</span></label>

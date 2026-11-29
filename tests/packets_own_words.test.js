@@ -68,8 +68,13 @@ describe('(a) the builder takes the teacher\'s own material, and trusts none of 
     expect(built.exceptions.filter((e) => e.word === 'zayden')).toEqual([]);
     const lesson = lessonOf(built.html);
     const item = (activity) => lesson.blocks.find((b) => b.activity === activity).items.find((i) => i.word === 'zayden');
+    const catItem = (activity) => lesson.blocks.find((b) => b.activity === activity).items.find((i) => i.word === 'cat');
     expect(item('mapping').graphemes).toEqual(['z', 'ay', 'd', 'e', 'n']);
     expect(item('segmentation')).toBeTruthy();
+    // 2026-11-27 (Help Ladder Section 1.4): built items carry soundSource ('teacher' vs 'dictionary') and teacher sounds unchanged.
+    expect(item('isolation').soundSource).toBe('teacher');
+    expect(item('isolation').phonemes).toEqual(ZAYDEN);
+    expect(catItem('isolation').soundSource).toBe('dictionary');
     // The word's own recording is the teacher's, byte for byte.
     expect(lesson.audio[item('mapping').wordAudio]).toBe(clip);
     expect(built.manifest.audio.list.filter((c) => c.source === 'teacher recording').map((c) => c.key)).toEqual(['zayden']);
@@ -345,7 +350,8 @@ const typeWords = async (page, text, n) => {
   await page.until(() => page.$('own-list').children.length === n, 'the checked words');
 };
 
-describe('(c) the maker: "Edit this word", the store, and the file', () => {
+// 2026-11-26 (Wave K): booting packets-make.html (19 deferred scripts) in JSDOM per test needs 20s timeout margin under parallel load.
+describe('(c) the maker: "Edit this word", the store, and the file', { timeout: 20000 }, () => {
   it('the panel is closed by default; the messages say what a word needs; sounds set in the panel make a name usable', async () => {
     const page = await openMaker();
     // 2026-11-14 (R1-23K): din is recorded-only (kokoro: false, shards: false), so it has no recording on the maker page.
@@ -369,15 +375,19 @@ describe('(c) the maker: "Edit this word", the store, and the file', () => {
     expect(panel.querySelector('.wp-part .wp-line').textContent).toBe('Not in the sound dictionary. Set its sounds to use it.');
     await page.until(() => !page.button(panel, 'change-sounds').disabled, 'the store to answer');
     page.button(panel, 'change-sounds').click();
-    const selects = () => [...page.panel('zayden').querySelectorAll('.wp-picks select')];
-    expect(selects().map((s) => s.value)).toEqual(['z', 'ay', 'd', 'e', 'n']);
-    // Every sound the dictionary knows is offered, and nothing else.
-    expect([...selects()[0].querySelectorAll('option')].map((o) => o.value).sort()).toEqual(dictionary.labels.slice().sort());
-    expect(selects()[0].querySelector('option[value="ay"]').textContent).toBe('ay, as in day');
+    // 2026-11-27 (Help Ladder Section 1.1 & 1.2): "Change the sounds" now uses the full phoneme bank + chips instead of <select> dropdowns.
+    const chips = () => [...page.panel('zayden').querySelectorAll('.wp-chip')];
+    expect(chips().map((c) => c.getAttribute('data-sound'))).toEqual(['z', 'ay', 'd', 'e', 'n']);
+    // Opening "+ Add Sound" offers every sound the dictionary knows across the 6 main-app categories.
+    page.button(page.panel('zayden'), 'add-sound-toggle').click();
+    const bankCoreLabels = [...new Set([...page.panel('zayden').querySelectorAll('[data-wp="bank-add"]')].map((b) => b.getAttribute('data-sound')))].sort();
+    expect(bankCoreLabels).toEqual(dictionary.labels.slice().sort());
     expect(page.panel('zayden').querySelector('input[type="text"]').value).toBe('z ay d e n');
-    // The 4th sound is a schwa. Letters that do not spell the word are refused in plain words.
-    selects()[3].value = 'schwa';
-    selects()[3].dispatchEvent(new page.w.Event('change', { bubbles: true }));
+    // Replace the 4th sound ('e') with 'schwa': add schwa from the bank, move it before 'n', and remove 'e'.
+    page.panel('zayden').querySelector('[data-wp="bank-add"][data-bank-key="schwa"]').click();
+    chips()[5].querySelector('[data-wp="move-earlier"]').click();
+    chips()[3].querySelector('[data-wp="remove-sound"]').click();
+    expect(chips().map((c) => c.getAttribute('data-sound'))).toEqual(ZAYDEN);
     const letters = page.panel('zayden').querySelector('input[type="text"]');
     letters.value = 'z ay d n';
     letters.dispatchEvent(new page.w.Event('input', { bubbles: true }));
@@ -388,7 +398,7 @@ describe('(c) the maker: "Edit this word", the store, and the file', () => {
     page.button(page.panel('zayden'), 'keep-sounds').click();
     await page.until(() => page.says('zayden') === 'No recording yet. Record it yourself, or choose another word.', 'the sounds to be kept');
     const kept = await page.store.get('zayden');
-    expect(kept.sounds).toEqual({ sounds: ZAYDEN, alternates: [], source: 'teacher', spelling: [
+    expect(kept.sounds).toEqual({ sounds: ZAYDEN, alternates: [], source: 'teacher', confirmedBy: 'teacher', confirmedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/), spelling: [
       { text: 'z', start: 0, size: 1, at: 0 }, { text: 'ay', start: 1, size: 1, at: 1 }, { text: 'd', start: 2, size: 1, at: 3 }, { text: 'e', start: 3, size: 1, at: 4 }, { text: 'n', start: 4, size: 1, at: 5 }] });
     // The panel stayed open through the redraw, and shows the split.
     expect([...page.panel('zayden').querySelectorAll('.wp-split .wp-letters')].map((n) => n.textContent)).toEqual(['z', 'ay', 'd', 'e', 'n']);

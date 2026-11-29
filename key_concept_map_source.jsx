@@ -224,6 +224,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
 
     return (
         <div
+            data-key-concept-map="true"
             role="group"
             aria-label={`${_kcmT(t, 'a11y.concept_map', 'Concept map')}: ${main || ''}`}
             className="max-w-7xl mx-auto my-8 px-4"
@@ -258,9 +259,26 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     0%, 100% { box-shadow: 0 0 50px rgba(99,102,241,0.45), 0 10px 30px rgba(67,56,202,0.25), inset 0 -10px 30px rgba(30,27,75,0.25); }
                     50%      { box-shadow: 0 0 70px rgba(99,102,241,0.6),  0 12px 34px rgba(67,56,202,0.32), inset 0 -10px 30px rgba(30,27,75,0.25); }
                 }
+                [data-key-concept-map="true"] :where(button, a, summary, input, select, textarea, label, [role="group"][tabindex]) {
+                    touch-action: manipulation;
+                }
+                [data-key-concept-map="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+                    outline: 2px solid #4f46e5;
+                    outline-offset: 2px;
+                }
+                @media (forced-colors: active) {
+                    [data-key-concept-map="true"] :focus-visible {
+                        outline: 2px solid Highlight !important;
+                        outline-offset: 2px !important;
+                    }
+                }
                 /* With the animation removed, the inline start state (dash offset 2000,
                     opacity 0) would stick and hide every line and dot — show the end state. */
                 @media (prefers-reduced-motion: reduce) {
+                    [data-key-concept-map="true"], [data-key-concept-map="true"] * {
+                        transition-duration: 0.01ms !important;
+                        scroll-behavior: auto !important;
+                    }
                     .alloflow-concept-line-primary, .alloflow-concept-endpoint, .alloflow-concept-bubble {
                         animation: none !important;
                         transition: none !important;

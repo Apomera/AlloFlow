@@ -1,6 +1,6 @@
 # AlloFlow data privacy posture
 
-Updated October 24, 2026. This describes the reviewed application paths for district evaluation. AlloFlow can use browser storage, downloaded files, peer connections, a teacher's local server, and optional remote services. Local-first operation does not mean that all content stays off servers or that every saved copy is encrypted.
+Updated November 27, 2026. **AlloFlow doesn't keep student work or records on its servers.** This describes the reviewed application paths for district evaluation. AlloFlow can use browser storage, downloaded files, peer connections, a teacher's local server, and optional remote services (including a private intake worker for choices-only problem reports, teacher feedback, and community catalog submissions). Local-first operation does not mean that all content stays off servers or that every saved copy is encrypted.
 
 For the proposed Portland Public Schools, Maine deployment, Gemini Canvas should use public or synthetic authoring material while its account, sharing, runtime API, storage, and deletion arrangements are approved. The three protected clinical tools block real records in Canvas by default and disable their external AI requests by default. A school sign-in, public app link, educator access code, or local configuration flag does not establish district approval or verified staff authorization.
 
@@ -38,7 +38,7 @@ The three protected clinical tools require deployment approval before their guar
 
 Adventure portrait refinement and consistent-character scene generation can send an uploaded portrait to the configured image provider; scene generation can send it again. Teacher consent in the UI does not establish school approval or provider terms. Browser speech voices may use a local or remote service; selecting a browser voice is not an offline-processing guarantee. Schools must review allowed voices and cloud speech routes separately. [Browser voice service distinction](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService).
 
-Support reporting sends only after review under the configured support policy. Its credential removal and editable review reduce accidental disclosure but cannot guarantee that user free text contains no personal information. The built-in service gives newly stored reports a 30-day expiry; legacy reports, custom endpoints, external forms, platform logs and downloaded copies have separate retention boundaries. See the [support security follow-up](audits/2026-10-24-school-district/support-security-followup.md).
+Support reporting is restricted to teacher/adult views (hidden in student, independent, and Launch Pad views) and sends only allowlisted problem choices and minimal technical facts — never free-text input, full console logs, or sender country, with no Google Form fallback. Written adult feedback is routed to the dedicated scrubbed feedback page (`packets-feedback.html`). The built-in intake worker gives newly stored problem reports, review events, and feedback a 14-day expiry and uses daily-rotated HMAC-SHA256 IP hashing for rate limiting; legacy reports, custom endpoints, platform logs, and downloaded copies have separate retention boundaries. See the [support security follow-up](audits/2026-10-24-school-district/support-security-followup.md).
 
 ## Retention deletion and recovery
 

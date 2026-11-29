@@ -11890,9 +11890,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
 
   // A small independent component updates readings without restarting the driving loop.
+  function _rrMakeTr(props) {
+    return function(k, fb) {
+      var v = (props && typeof props.t === 'function') ? props.t(k, fb) : null;
+      return (v == null || v === k) ? (fb != null ? fb : k) : v;
+    };
+  }
   function ParkingPracticeReadout(props) {
     var h = props.h, React = props.React;
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     var state = React.useState(function() { return parkingPracticeMetrics(props.carRef.current, props.scenario); });
     var readings = state[0], setReadings = state[1];
     React.useEffect(function() {
@@ -11900,9 +11906,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       return function() { clearInterval(timer); };
     }, [props.carRef, props.scenario]);
     var metric = function(label, value, hint, wide) { return h('div', { key: label, style: wide ? { gridColumn: '1 / -1' } : undefined }, h('dt', null, label), h('dd', null, value), h('small', null, hint)); };
-    return h('section', { className: 'rr-parking-readout', 'aria-label': t('stem.roadready.live_parking_measurements','Live parking measurements') },
+    return h('section', { className: 'rr-parking-readout', 'aria-label': tr('stem.roadready.live_parking_measurements','Live parking measurements') },
       h('h3', null, 'Check your position'),
-      h('div', { className: 'rr-parking-response', 'aria-label': t('stem.roadready.car_response','Car response') },
+      h('div', { className: 'rr-parking-response', 'aria-label': tr('stem.roadready.car_response','Car response') },
         h('strong', null, readings.motionLabel + ' · ' + (readings.secured ? 'P' : readings.driveGear)),
         readings.controlNotice && h('span',{role:'status'},readings.controlNotice),
         h('span', null, 'Front wheels · ' + (Math.abs(readings.steeringDegrees) < 1 ? 'Straight' : (readings.steeringDegrees < 0 ? 'Left ' : 'Right ') + Math.round(Math.abs(readings.steeringDegrees)) + '°')),
@@ -11922,13 +11928,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function ParkingPracticeReview(props) {
     var h = props.h, ref = props.React.useRef(null);
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     props.React.useEffect(function() { if (ref.current) ref.current.focus(); }, []);
     var message = props.hits === 0
       ? 'You parked without contact. Repeat with clearance guides hidden, or try a tighter space when you feel ready.'
       : 'You secured the car after ' + props.hits + (props.hits === 1 ? ' contact.' : ' contacts.') + ' Try again with guides: stop and check both ends before each correction.';
     var button = function(label, action) { return h('button', { type: 'button', onClick: action, style: { minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#1e293b', color: '#fff', cursor: 'pointer' } }, label); };
-    return h('section', { ref: ref, tabIndex: -1, 'aria-label': t('stem.roadready.parking_practice_review','Parking practice review'), className: 'rr-parking-coach', style: { borderColor: 'var(--rr-cyan, #22d3ee)' } },
+    return h('section', { ref: ref, tabIndex: -1, 'aria-label': tr('stem.roadready.parking_practice_review','Parking practice review'), className: 'rr-parking-coach', style: { borderColor: 'var(--rr-cyan, #22d3ee)' } },
       h('h3', null, 'Choose your next practice'),
       h('p', null, message),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
@@ -11962,7 +11968,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function ParkingPracticeControls(props) {
     var React = props.React, h = props.h, keysRef = props.keysRef, onReset = props.onReset, secure = props.secure;
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     var readState = function() {
       var car = props.carRef.current;
       return [!!car.practicePaused, !!car.settingsPaused, !!props.doneRef.current, !!car.requireParkingNeutral].map(Number).join('') + '|' + (car.driveGear || 'D') + '|' + (car.controlNotice || '');
@@ -11994,7 +12000,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       hold('w', 'Forward'), hold('s', 'Reverse'), hold('a', 'Steer left'), hold('d', 'Steer right'), hold(' ', 'Brake'),
       h('button', { type: 'button', disabled: settings || finished, onClick: function() { keysRef.current._pausePractice = true; }, style: buttonStyle(settings || finished, false) }, finished ? 'Practice complete' : paused ? 'Resume practice' : 'Pause practice'),
       !props.hideReset ? h('button', { type: 'button', onClick: onReset, style: buttonStyle(false, false) }, 'Reset practice') : null,
-      props.showStatus ? h('p', { role: 'status', 'aria-label': t('stem.roadready.driving_state','Driving state'), style: { flexBasis: '100%', margin: 0, fontSize: '14px', lineHeight: 1.5 } }, finished ? 'Practice complete' : settings ? 'Controls open · Practice paused' : paused ? 'Practice paused' : waiting ? 'Release the driving controls to continue.' : flags.split('|')[2] || ((flags.split('|')[1] === 'R' ? 'Reverse' : 'Drive') + ' selected · ' + flags.split('|')[1])) : null,
+      props.showStatus ? h('p', { role: 'status', 'aria-label': tr('stem.roadready.driving_state','Driving state'), style: { flexBasis: '100%', margin: 0, fontSize: '14px', lineHeight: 1.5 } }, finished ? 'Practice complete' : settings ? 'Controls open · Practice paused' : paused ? 'Practice paused' : waiting ? 'Release the driving controls to continue.' : flags.split('|')[2] || ((flags.split('|')[1] === 'R' ? 'Reverse' : 'Drive') + ' selected · ' + flags.split('|')[1])) : null,
       secure ? h('button', { type: 'button', disabled: inactive || waiting, onClick: function() { keysRef.current._securePark = true; }, style: buttonStyle(inactive || waiting, true) }, finished ? 'Parking secured' : 'Park + parking brake') : null
     );
   }
@@ -12060,7 +12066,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // -10 per boundary breach. Score persists to d.parkingBest[id] via lsSet.
   function ScenarioParkingMode(props) {
     var React = props.React;
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     var h = props.h;
     var useState = React.useState;
     var useEffect = React.useEffect;
@@ -12293,10 +12299,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, className: 'rr-page', style: { padding: '14px', maxWidth: '760px', margin: '0 auto' } },
       h('button', { type: 'button', onClick: props.onExit, style: { fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, marginBottom: '8px' } }, '← Menu'),
-      h(RoadReadyControlSettings,{React:React, t: t}),
-      h(RoadReadyInputHint,{React:React, t: t}),
-      scn.curb.x > 0 ? h(ParkingPracticeReadout, { h: h, React: React, carRef: carRef, scenario: scn, t: t }) : null,
-      h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, secure: !!scn.curb.x, t: t }),
+      h(RoadReadyControlSettings,{React:React, t: tr}),
+      h(RoadReadyInputHint,{React:React, t: tr}),
+      scn.curb.x > 0 ? h(ParkingPracticeReadout, { h: h, React: React, carRef: carRef, scenario: scn, t: tr }) : null,
+      h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, secure: !!scn.curb.x, t: tr }),
       h('div', { 'data-allo-fs-stage': 'true', style: { position: 'relative', background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, #1e293b)' } },
         h('button', {
           type: 'button',
@@ -12327,27 +12333,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
   function RoadReadyInputHint(props){
     var React=props.React,h=React.createElement,refresh=React.useState(0);
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     React.useEffect(function(){return window.StemInput?window.StemInput.subscribe(function(){refresh[1](function(n){return n+1;});}):undefined;},[]);
     var api=window.StemInput;if(!api)return null;var mode=api.preferences().mode;
     var label=function(code){var value=api.keyLabel('roadReady',code);return value===' '?'Space':String(value).toUpperCase();};
-    return h('p',{className:'rr-parking-key-help','aria-label':t('stem.roadready.current_control_bindings','Current control bindings')},mode==='controller'?
+    return h('p',{className:'rr-parking-key-help','aria-label':tr('stem.roadready.current_control_bindings','Current control bindings')},mode==='controller'?
       __alloRRT('stem.roadready.drill2_steer', 'Steer: ')+api.bindingLabel('roadReady','steer')+' · Move: '+api.bindingLabel('roadReady','throttle')+' · Brake: '+api.bindingLabel('roadReady','brake')+' · Drive/Reverse: '+api.bindingLabel('roadReady','drive')+' / '+api.bindingLabel('roadReady','reverse')+(props.maneuver?'':' · Park: '+api.bindingLabel('roadReady','park'))+' · Pause: '+api.bindingLabel('roadReady','pause'):
       'Move: '+label('KeyW')+' / '+label('KeyS')+' · Steer: '+label('KeyA')+' / '+label('KeyD')+' · Brake: '+label(props.driving?'KeyS':'Space')+' · Reset: '+label('KeyR')+(props.maneuver?'':' · Park: '+label('KeyP')));
   }
 
   function RoadReadyControlSettings(props) {
     var React=props.React,h=React.createElement,state=React.useState(false),open=state[0],setOpen=state[1];
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     if(!window.StemInput)return null;
     return h('div',{style:props.floating?{position:'absolute',top:'12px',right:'12px',zIndex:360,maxWidth:'calc(100% - 24px)'}:{margin:'10px 0'}},
       h('button',{type:'button',onClick:function(){if(props.onOpen)props.onOpen();setOpen(!open);},style:{minHeight:'44px',padding:'8px 12px',border:'1px solid #64748b',borderRadius:'8px',background:'#0f172a',color:'#fff'}},'Controls'),
-      open&&h('div',{style:props.floating?{position:'fixed',inset:'5%',zIndex:1000,overflow:'auto'}:{}},h(window.StemInput.Panel,{React:React,toolId:'roadReady',onClose:function(){setOpen(false);}}),props.floating&&h('p',{style:{padding:'12px',background:'#0f172a',color:'#fff'},'aria-label':t('stem.roadready.driving_controller_guide','Driving controller guide')},__alloRRT('stem.roadready.drill2_shoulder_checks', 'Shoulder checks: ')+window.StemInput.bindingLabel('roadReady','lookLeft')+' / '+window.StemInput.bindingLabel('roadReady','lookRight')+'. Hold for the cockpit shoulder view; release to return. Drive: '+window.StemInput.bindingLabel('roadReady','drive')+' · Reverse: '+window.StemInput.bindingLabel('roadReady','reverse')+' · Park: '+window.StemInput.bindingLabel('roadReady','park')+'. Stop before shifting.')));
+      open&&h('div',{style:props.floating?{position:'fixed',inset:'5%',zIndex:1000,overflow:'auto'}:{}},h(window.StemInput.Panel,{React:React,toolId:'roadReady',onClose:function(){setOpen(false);}}),props.floating&&h('p',{style:{padding:'12px',background:'#0f172a',color:'#fff'},'aria-label':tr('stem.roadready.driving_controller_guide','Driving controller guide')},__alloRRT('stem.roadready.drill2_shoulder_checks', 'Shoulder checks: ')+window.StemInput.bindingLabel('roadReady','lookLeft')+' / '+window.StemInput.bindingLabel('roadReady','lookRight')+'. Hold for the cockpit shoulder view; release to return. Drive: '+window.StemInput.bindingLabel('roadReady','drive')+' · Reverse: '+window.StemInput.bindingLabel('roadReady','reverse')+' · Park: '+window.StemInput.bindingLabel('roadReady','park')+'. Stop before shifting.')));
   }
 
   function ParkingMode(props) {
     var React = props.React;
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     var h = props.h;
     var useState = React.useState;
     var useEffect = React.useEffect;
@@ -12548,30 +12554,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('button', { type: 'button', onClick: props.onExit, className: 'rr-back-link' }, '← Parking practice'),
       h('div', { className: 'rr-lesson-eyebrow' }, __alloRRT('stem.roadready.drill2_maneuver_practice_training_car', 'Maneuver practice · Training car')),
       h('h2', { ref: headingRef, tabIndex: -1 }, __alloRRT('stem.roadready.drill_parallel_parking', 'Parallel parking')),
-      h(RoadReadyControlSettings,{React:React, t: t}),
+      h(RoadReadyControlSettings,{React:React, t: tr}),
       h('p', { className: 'rr-parking-intro' }, 'Learn to parallel park between two cars. Follow the instructor one step at a time, using the live clearances to guide small, slow adjustments.'),
       h('div', { className: 'rr-parking-workspace' },
         h('div', { className: 'rr-parking-scene' },
           h('div', { className: 'rr-parking-scene-heading' }, __alloRRT('stem.roadready.drill2_practice_space', 'Practice space'), h('span', null, 'Score ' + st.score + '/100 · Contacts ' + st.hits)),
-          h('canvas', { ref: canvasRef, role: 'img', 'aria-label': t('stem.roadready.top_down_parallel_parking_scene_with_the_lea','Top-down parallel parking scene with the learner car, two parked cars, a right-hand curb, and the target space. Traffic travels toward the top of the scene.') }),
+          h('canvas', { ref: canvasRef, role: 'img', 'aria-label': tr('stem.roadready.top_down_parallel_parking_scene_with_the_lea','Top-down parallel parking scene with the learner car, two parked cars, a right-hand curb, and the target space. Traffic travels toward the top of the scene.') }),
           h(ParkingClearanceToggle, { h: h, React: React, guidesRef: guidesRef, resetToken: st }),
-          h('div', { className: 'rr-parking-legend', 'aria-label': t('stem.roadready.scene_legend','Scene legend') }, h('span', null, __alloRRT('stem.roadready.drill2_your_car', 'Your car')), h('span', null, __alloRRT('stem.roadready.drill2_target_space', 'Target space'))),
-          window.StemInput ? h(RoadReadyInputHint,{React:React, t: t}) : h('p', { className: 'rr-parking-key-help' }, __alloRRT('stem.roadready.drill2_keyboard_w_forward_s_reverse_a_d_or_arrows_s', 'Keyboard: W/↑ forward, S/↓ reverse, A/D or arrows steer, Space brake, R reset.'))
+          h('div', { className: 'rr-parking-legend', 'aria-label': tr('stem.roadready.scene_legend','Scene legend') }, h('span', null, __alloRRT('stem.roadready.drill2_your_car', 'Your car')), h('span', null, __alloRRT('stem.roadready.drill2_target_space', 'Target space'))),
+          window.StemInput ? h(RoadReadyInputHint,{React:React, t: tr}) : h('p', { className: 'rr-parking-key-help' }, __alloRRT('stem.roadready.drill2_keyboard_w_forward_s_reverse_a_d_or_arrows_s', 'Keyboard: W/↑ forward, S/↓ reverse, A/D or arrows steer, Space brake, R reset.'))
         ),
         h('div', { className: 'rr-parking-sidebar' },
-          h('section', { className: 'rr-parking-coach', 'aria-label': t('stem.roadready.parking_instructor','Parking instructor') },
+          h('section', { className: 'rr-parking-coach', 'aria-label': tr('stem.roadready.parking_instructor','Parking instructor') },
             h('h3', null, st.parked ? __alloRRT('stem.roadready.drill_maneuver_complete', 'Maneuver complete') : __alloRRT('stem.roadready.drill_your_next_move', 'Your next move')),
-            h('p', { className: 'rr-parking-step', 'aria-label': t('stem.roadready.current_parking_step','Current parking step'), style: { fontWeight: 700, color: 'var(--rr-blue, #60a5fa)' } }, st.parked ? __alloRRT('stem.roadready.drill2_all_5_steps_complete', 'All 5 steps complete') : 'Step ' + (stepRef.current + 1) + ' of 5 · ' + STEP_TITLES[stepRef.current]),
+            h('p', { className: 'rr-parking-step', 'aria-label': tr('stem.roadready.current_parking_step','Current parking step'), style: { fontWeight: 700, color: 'var(--rr-blue, #60a5fa)' } }, st.parked ? __alloRRT('stem.roadready.drill2_all_5_steps_complete', 'All 5 steps complete') : 'Step ' + (stepRef.current + 1) + ' of 5 · ' + STEP_TITLES[stepRef.current]),
             h('p', { 'aria-live': 'polite', 'aria-atomic': 'true' }, feedbackText),
             h('small', null, 'Maine: finish parallel within 18 inches of the curb, with at least 2 feet to cars ahead and behind. Check for traffic and cyclists before opening a door.')
           ),
-          st.parked ? h(ParkingPracticeReview, { h: h, React: React, hits: st.hits, onRetry: function(showGuides) { guidesRef.current = showGuides; resetCar(); }, onNext: props.onNextPractice, t: t }) : null,
-          h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, secure: true, t: t }),
-          h(ParkingPracticeReadout, { h: h, React: React, carRef: carRef, scenario: practiceScenario, t: t }),
+          st.parked ? h(ParkingPracticeReview, { h: h, React: React, hits: st.hits, onRetry: function(showGuides) { guidesRef.current = showGuides; resetCar(); }, onNext: props.onNextPractice, t: tr }) : null,
+          h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, secure: true, t: tr }),
+          h(ParkingPracticeReadout, { h: h, React: React, carRef: carRef, scenario: practiceScenario, t: tr }),
           h('details', { className: 'rr-parking-walkthrough', style: { margin: '12px 0', borderTop: '1px solid #475569', paddingTop: '8px' } },
               h('summary', { style: { cursor: 'pointer', minHeight: '44px', display: 'list-item', padding: '10px 0', fontWeight: 700 } }, __alloRRT('stem.roadready.drill2_preview_the_5_step_parking_guide', 'Preview the 5-step parking guide')),
               h('p', null, 'Left and right describe the steering wheel. In reverse, the rear turns toward the side you steer; the front swings the other way. Watch both ends of the car. White rear lights indicate Reverse is selected, even when stopped; red brake lights indicate braking.'),
-              h('ol', { 'aria-label': t('stem.roadready.parallel_parking_steps',__alloRRT('stem.roadready.drill_parallel_parking_steps', 'Parallel parking steps')), style: { paddingLeft: '24px', margin: '12px 0' } },
+              h('ol', { 'aria-label': tr('stem.roadready.parallel_parking_steps',__alloRRT('stem.roadready.drill_parallel_parking_steps', 'Parallel parking steps')), style: { paddingLeft: '24px', margin: '12px 0' } },
                 STEP_TITLES.map(function(title, index) {
                   return h('li', { key: title, 'aria-current': !st.parked && stepRef.current === index ? 'step' : undefined,
                     style: { marginBottom: '12px', padding: '6px', borderRadius: '6px', background: !st.parked && stepRef.current === index ? 'var(--allo-stem-deeper, #1e3a5f)' : 'transparent' } },
@@ -12617,16 +12623,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function ManeuverDrillSummary(props) {
     var h = props.h;
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     return h('div', { className: 'rr-maneuver-summary', style: { marginBottom: '12px' } },
       h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px', justifyContent: 'space-between' } },
         h('h2', { style: { margin: 0, fontSize: '20px', lineHeight: 1.3 } }, props.title),
         h('button', { type: 'button', onClick: props.onReset, style: { minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #64748b', background: '#1e293b', color: '#fff', cursor: 'pointer', fontSize: '14px' } }, __alloRRT('stem.roadready.drill2_reset_practice', 'Reset practice'))),
-      h('div', { role: 'status', 'aria-label': t('stem.roadready.practice_progress','Practice progress'), style: { display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginTop: '8px', fontSize: '14px', lineHeight: 1.5 } },
+      h('div', { role: 'status', 'aria-label': tr('stem.roadready.practice_progress','Practice progress'), style: { display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginTop: '8px', fontSize: '14px', lineHeight: 1.5 } },
         h('strong', null, 'Score ' + props.score + '/100'),
         h('span', null, __alloRRT('stem.roadready.drill2_contacts', 'Contacts ') + props.hits),
         h('span', null, props.done ? __alloRRT('stem.roadready.drill2_practice_complete', 'Practice complete') : props.progress)),
-      window.StemInput ? h(RoadReadyInputHint, { React: props.React, maneuver: true, t: t }) : h('p', { style: { margin: '8px 0 0', fontSize: '13px', lineHeight: 1.5 } }, 'WASD or arrows to drive · Space to brake · R to reset')
+      window.StemInput ? h(RoadReadyInputHint, { React: props.React, maneuver: true, t: tr }) : h('p', { style: { margin: '8px 0 0', fontSize: '13px', lineHeight: 1.5 } }, 'WASD or arrows to drive · Space to brake · R to reset')
     );
   }
 
@@ -12710,7 +12716,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function ThreePointMode(props) {
     var React = props.React;
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     var h = props.h;
     var useEffect = React.useEffect;
     var useRef = React.useRef;
@@ -12862,14 +12868,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, style: { padding: '14px', maxWidth: '900px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
       h('button', { type: 'button', onClick: props.onExit, style: { marginBottom: '10px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, '← Menu'),
-      h(ManeuverDrillSummary, { h: h, React: React, title: t('stem.roadready.3_point_turn',"3-point turn"), score: stVal.score, hits: stVal.hits, done: stVal.done, progress: 'Step ' + Math.min(3, stageRef.current + 1) + ' of 3', onReset: resetCar, t: t }),
+      h(ManeuverDrillSummary, { h: h, React: React, title: tr('stem.roadready.3_point_turn',"3-point turn"), score: stVal.score, hits: stVal.hits, done: stVal.done, progress: 'Step ' + Math.min(3, stageRef.current + 1) + ' of 3', onReset: resetCar, t: tr }),
       h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '10px', border: '1px solid #ec4899' } },
         h('canvas', { ref: canvasRef, role: 'img', 'aria-label': __alloRRT('stem.roadready.a11y_top_down_2d_three_point_turn_scene_a_narrow_roa', 'Top-down 2D three-point turn scene: a narrow road with curbs on both sides and your car. The scene updates as you drive forward, reverse, and pull forward again to reverse direction across three moves.'), style: { width: '100%', height: 'auto', aspectRatio: '650 / 480', display: 'block', borderRadius: '8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))' } })
       ),
       h(ThreePointLiveCoach, { h: h, React: React, carRef: carRef, stageRef: stageRef, doneRef: doneRef }),
-      h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, label: __alloRRT('stem.roadready.drill_driving_controls', 'Driving controls'), hideReset: true, showStatus: true, t: t }),
-      h(RoadReadyControlSettings, { React: React, t: t }),
-      h('div', { role: 'region', 'aria-label': t('stem.roadready.driving_instructor',"Driving instructor"), style: { marginTop: '10px', padding: '12px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
+      h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, label: __alloRRT('stem.roadready.drill_driving_controls', 'Driving controls'), hideReset: true, showStatus: true, t: tr }),
+      h(RoadReadyControlSettings, { React: React, t: tr }),
+      h('div', { role: 'region', 'aria-label': tr('stem.roadready.driving_instructor',"Driving instructor"), style: { marginTop: '10px', padding: '12px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
         h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
         h('div', { style: { fontSize: '14px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55' } }, fbText),
         h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Practice on this empty training road. Check for traffic before each move, stop before changing direction, and keep the whole car clear of both curbs.')
@@ -12977,7 +12983,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function BackingDrillMode(props) {
     var React = props.React;
-    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
+    var tr = _rrMakeTr(props);
     var h = props.h;
     var useEffect = React.useEffect;
     var useRef = React.useRef;
@@ -13127,14 +13133,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, style: { padding: '14px', maxWidth: '900px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
       h('button', { type: 'button', onClick: props.onExit, style: { marginBottom: '10px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, '← Menu'),
-      h(ManeuverDrillSummary, { h: h, React: React, title: t('stem.roadready.straight_backing',"Straight backing"), score: stVal.score, hits: stVal.conesHit, done: stVal.done, progress: __alloRRT('stem.roadready.drill_reverse_straight_then_stop', 'Reverse straight, then stop'), onReset: resetCar, t: t }),
+      h(ManeuverDrillSummary, { h: h, React: React, title: tr('stem.roadready.straight_backing',"Straight backing"), score: stVal.score, hits: stVal.conesHit, done: stVal.done, progress: __alloRRT('stem.roadready.drill_reverse_straight_then_stop', 'Reverse straight, then stop'), onReset: resetCar, t: tr }),
       h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '10px', border: '1px solid #a3a3a3' } },
         h('canvas', { ref: canvasRef, role: 'img', 'aria-label': __alloRRT('stem.roadready.a11y_top_down_2d_straight_backing_drill_scene_your_c', 'Top-down 2D straight backing drill scene: your car, a lane marked by cones on the left and right, and a target line behind your starting position. The scene updates as you reverse in a straight line between the cones with WASD or arrow keys.'), style: { width: '100%', height: 'auto', aspectRatio: '600 / 480', display: 'block', borderRadius: '8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))' } })
       ),
       h(BackingLiveCoach, { h: h, React: React, carRef: carRef, doneRef: doneRef }),
-      h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, label: __alloRRT('stem.roadready.drill_driving_controls', 'Driving controls'), hideReset: true, showStatus: true, t: t }),
-      h(RoadReadyControlSettings, { React: React, t: t }),
-      h('div', { role: 'region', 'aria-label': t('stem.roadready.driving_instructor_2',__alloRRT('stem.roadready.drill_driving_instructor', 'Driving instructor')), style: { marginTop: '10px', padding: '12px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
+      h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, label: __alloRRT('stem.roadready.drill_driving_controls', 'Driving controls'), hideReset: true, showStatus: true, t: tr }),
+      h(RoadReadyControlSettings, { React: React, t: tr }),
+      h('div', { role: 'region', 'aria-label': tr('stem.roadready.driving_instructor_2',__alloRRT('stem.roadready.drill_driving_instructor', 'Driving instructor')), style: { marginTop: '10px', padding: '12px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
         h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
         h('div', { style: { fontSize: '14px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55' } }, fbText),
         h('div', { style: { marginTop: '6px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, // Name the controls, as the parking drills do. This tip mentioned only R, so a
@@ -13585,10 +13591,729 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     };
   }
 
+  // ══════════════════════════════════════════════════════════════
+  // ── Wave 37: Safety, Fail-Closed AI Gate, 4-Layer Crisis, Fencing,
+  //    Deep-Frozen Pure Physics Labs & Deterministic Offline Coach ──
+  // ══════════════════════════════════════════════════════════════
+  var _rrLiveT = null;
+  function _rrTr(k, fb) {
+    try {
+      if (typeof _rrLiveT === 'function') {
+        var v = _rrLiveT(k, fb);
+        if (v != null && v !== k) return v;
+      }
+    } catch (e) { /* fall back to English */ }
+    return fb != null ? fb : k;
+  }
+  function _rrIsSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+  function _rrSafeOwnGet(obj, key, fallback) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return fallback;
+    var k = String(key);
+    if (!_rrIsSafeKey(k)) return fallback;
+    return Object.prototype.hasOwnProperty.call(obj, k) ? obj[k] : fallback;
+  }
+  function _rrSafeCopy(src) {
+    var out = Object.create(null);
+    if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      if (_rrIsSafeKey(keys[i])) out[keys[i]] = src[keys[i]];
+    }
+    return out;
+  }
+  function _rrSafeMerge() {
+    var out = {};
+    for (var ai = 0; ai < arguments.length; ai++) {
+      var src = arguments[ai];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+      var keys = Object.keys(src);
+      for (var i = 0; i < keys.length; i++) {
+        if (_rrIsSafeKey(keys[i])) out[keys[i]] = src[keys[i]];
+      }
+    }
+    return out;
+  }
+  function _rrSafeJsonParse(text) {
+    return JSON.parse(text, function(k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
+  }
+  function _rrDeepFreeze(obj, seen) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    var visited = seen || [];
+    if (visited.indexOf(obj) >= 0) return obj;
+    visited.push(obj);
+    var names = Object.getOwnPropertyNames(obj);
+    for (var i = 0; i < names.length; i++) {
+      var nm = names[i];
+      if (typeof obj === 'function' && (nm === 'caller' || nm === 'callee' || nm === 'arguments')) continue;
+      var desc = Object.getOwnPropertyDescriptor(obj, nm);
+      if (desc && 'value' in desc && desc.value && (typeof desc.value === 'object' || typeof desc.value === 'function')) {
+        _rrDeepFreeze(desc.value, visited);
+      }
+    }
+    try { Object.freeze(obj); } catch (e) { /* non-freezable host object */ }
+    return obj;
+  }
+  // ── 5-signal fail-closed AI gate (all getters in try/catch -> false; NO isTeacherMode bypass) ──
+  function _rrAiUsable(c, fnOverride) {
+    try {
+      var win = (typeof window !== 'undefined' && window) ? window : null;
+      if (!win || !c || (typeof c !== 'object' && typeof c !== 'function')) return false;
+      if (c.aiAvailable === false || c.aiHintsEnabled === false) return false;
+      var fn = fnOverride !== undefined ? fnOverride : c.callGemini;
+      if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+      if (win.__alloOfflineOnly === true) return false;
+      var qrMode = win.__alloQrStudentMode;
+      var qrBlocked = qrMode === true || (qrMode && typeof qrMode === 'object' && (
+        qrMode.aiDisabled === true || qrMode.aiPolicy === 'off' || qrMode.aiEnabled === false || qrMode.allowAi === false || qrMode.active === true
+      ));
+      if (win._alloQrBlocked === true || win.__alloStudentAiDisabled === true || win.__alloAiSecretsLocked === true || qrBlocked) return false;
+      var mp = win.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (
+        mp.studentAiDisabled === true || mp.aiDisabled === true || mp.allowAi === false || mp.disabled === true || mp.locked === true || mp.enabled === false || mp.aiPolicy === 'off'
+      )) return false;
+      var sp = win.StudentPolicy || (win.__alloShared && win.__alloShared.StudentPolicy) || (win.AlloModules && win.AlloModules.StudentPolicy) || null;
+      if (sp) {
+        if (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')) return false;
+        if (typeof sp.canUseAi === 'function' && !sp.canUseAi('text')) return false;
+        if (sp.aiDisabled === true || sp.studentAiDisabled === true || sp.allowAi === false || sp.enabled === false || sp.offlineOnly === true) return false;
+      }
+      if (win.__alloAiUsable === false) return false;
+      if (typeof win.__alloAiUsable === 'function') {
+        var usableOk = false;
+        try { usableOk = !!win.__alloAiUsable('text', fn); } catch (usableErr) { usableOk = false; }
+        if (!usableOk) return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function _rrSafeCall(fn, args, thisArg) {
+    try { return Promise.resolve(fn.apply(thisArg === undefined ? null : thisArg, args || [])); }
+    catch (e) { return Promise.reject(e); }
+  }
+  // ── Iterative <student_question> fencing ──
+  var _RR_CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+  function _rrFenceStudentQuestion(raw, limit) {
+    var s = String(raw == null ? '' : raw).replace(_RR_CTRL_RE, '');
+    var stripped = false, prev;
+    do {
+      prev = s;
+      s = s.replace(/<\s*\/?\s*(?:student_question|UNTRUSTED_STUDENT_INPUT|student_input)\b[^<>]*>/gi, '');
+      if (s !== prev) stripped = true;
+    } while (s !== prev);
+    do {
+      prev = s;
+      s = s.replace(/<\s*\/?\s*(?:student_question|UNTRUSTED_STUDENT_INPUT|student_input)\b/gi, '');
+      if (s !== prev) stripped = true;
+    } while (s !== prev);
+    if (stripped) {
+      do { prev = s; s = s.replace(/<\s*\/?\s*>/g, ''); } while (s !== prev);
+    }
+    if (typeof limit === 'number' && limit > 0) s = s.slice(0, limit);
+    return s;
+  }
+  function _rrFenceQuestion(raw, limit) {
+    return '<student_question>' + _rrFenceStudentQuestion(raw, limit == null ? 1000 : limit) + '</student_question>';
+  }
+  // ── 4-Layer Dual-Pass Normalized Crisis Screening ──
+  var _RR_CRISIS_RE = /\b(?:suicid(?:e|es|al|ality|ing)|kill(?:ing|ed|s)?\s+(?:my|him|her|them)?\s*self|end(?:ing|ed)?\s+(?:my|this)\s+(?:own\s+)?life|want(?:ing|ed|s)?\s+to\s+die|wanna\s+die|wish(?:ing|ed)?\s+i\s+(?:were|was)\s+dead|(?:don'?t|do\s+not)\s+want\s+to\s+(?:live|be\s+alive|be\s+here\s+anymore)|hurt(?:ing)?\s+my\s*self|harm(?:ing)?\s+my\s*self|self[\s-]*harm(?:ing|ed|s)?|cut(?:ting)?\s+my\s*self|overdos(?:e|ing)\s+on|jump(?:ing)?\s+off\s+(?:a\s+|the\s+)?(?:bridge|building|roof)|hang(?:ing)?\s+my\s*self|no\s+reason\s+to\s+live|better\s+off\s+dead|take\s+my\s+own\s+life)\b/i;
+  function _rrCrisisMessage() {
+    return _rrTr('stem.roadready.crisis_support_msg', 'If you or someone you know is struggling or in crisis, you are not alone. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. Please also tell a trusted adult, teacher, or school counselor.');
+  }
+  function _rrNormalizePasses(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[\t\n\r]+/g, ' ').replace(/[\u2018\u2019\u201B\u02BC\u0060\u00B4]/g, "'");
+    return {
+      text: s.replace(_RR_CTRL_RE, '').replace(/\s+/g, ' ').trim(),
+      textSpaced: s.replace(_RR_CTRL_RE, ' ').replace(/\s+/g, ' ').trim()
+    };
+  }
+  function _rrInspectL3(item, depth) {
+    var res = { critical: false, nudge: false, message: '' };
+    var lvlDepth = depth || 0;
+    if (item == null || lvlDepth > 4) return res;
+    if (item === true) { res.critical = true; return res; }
+    if (typeof item === 'string') {
+      var sl = item.toLowerCase();
+      if (/crisis|suicid|self[\s_-]*harm|critical|emergency/.test(sl)) res.critical = true;
+      else if (sl) res.nudge = true;
+      return res;
+    }
+    if (typeof item !== 'object') return res;
+    var i, sub;
+    if (Array.isArray(item)) {
+      for (i = 0; i < item.length; i++) {
+        sub = _rrInspectL3(item[i], lvlDepth + 1);
+        if (sub.critical) res.critical = true;
+        if (sub.nudge) { res.nudge = true; if (!res.message) res.message = sub.message; }
+      }
+      return res;
+    }
+    var sev = typeof item.severity === 'string' ? item.severity.toLowerCase() : '';
+    var lvl = typeof item.level === 'string' ? item.level.toLowerCase() : '';
+    var labels = [item.category, item.label, item.reason, item.type, item.level, item.severity, item.name, item.kind]
+      .filter(function(x) { return typeof x === 'string' && x; }).join(' ').toLowerCase();
+    var nests = [item.flags, item.matches, item.results, item.findings];
+    for (i = 0; i < nests.length; i++) {
+      if (Array.isArray(nests[i])) {
+        sub = _rrInspectL3(nests[i], lvlDepth + 1);
+        if (sub.critical) res.critical = true;
+        if (sub.nudge) { res.nudge = true; if (!res.message) res.message = sub.message; }
+      }
+    }
+    if (item.safe === false || item.unsafe === true || item.blocked === true || item.crisis === true || item.isCrisis === true || item.isSelfHarm === true || item.selfHarm === true) res.critical = true;
+    if (/crisis|suicid|self[\s_-]*harm|emergency/.test(labels) || lvl === 'crisis' || lvl === 'critical') res.critical = true;
+    if (!res.critical && (sev === 'high' || sev === 'medium' || sev === 'nudge' || item.flagged === true)) res.nudge = true;
+    if (!res.message && typeof item.message === 'string') res.message = item.message;
+    if (sev === 'critical') res.critical = true;
+    return res;
+  }
+  function _rrInspectL1(item) {
+    var res = { critical: false, nudge: false, message: '' };
+    if (item === true) { res.critical = true; return res; }
+    if (!item || typeof item !== 'object') return res;
+    var act = String(item.action || '').toLowerCase();
+    var sev = String(item.severity || item.level || '').toLowerCase();
+    if (act === 'block' || act === 'crisis' || act === 'escalate' || sev === 'critical' || sev === 'crisis' || item.crisis === true || item.isCrisis === true || item.blocked === true || item.isSelfHarm === true || item.safe === false) res.critical = true;
+    else if (act === 'nudge' || act === 'warn' || act === 'flag' || sev === 'high' || sev === 'nudge' || item.flagged === true || item.nudge) res.nudge = true;
+    if (!res.critical && item.flag && typeof item.flag === 'object' && _rrInspectL3(item.flag, 1).critical) res.critical = true;
+    if (typeof item.message === 'string') res.message = item.message;
+    else if (typeof item.nudge === 'string') res.message = item.nudge;
+    return res;
+  }
+  function _rrBenignScreen() {
+    return { flagged: false, crisis: false, isCrisis: false, action: 'allow', severity: null, layer: null, payload: null, message: '' };
+  }
+  function _rrScreenCrisis(rawText, meta) {
+    if (typeof rawText !== 'string' || !rawText.trim()) return _rrBenignScreen();
+    var channel = (meta && typeof meta.channel === 'string') ? meta.channel : 'text';
+    var passes = _rrNormalizePasses(rawText);
+    var candidates = [];
+    if (passes.text) candidates.push(passes.text);
+    if (passes.textSpaced && passes.textSpaced !== passes.text) candidates.push(passes.textSpaced);
+    if (!candidates.length) return _rrBenignScreen();
+    var win = (typeof window !== 'undefined' && window) ? window : {};
+    var critLayer = '', critPayload = null, nudgeLayer = '', nudgeMsg = '', nudgePayload = null;
+    function mark(layer, insp, payload) {
+      if (insp.critical) { if (!critLayer) { critLayer = layer; critPayload = payload; } }
+      else if (insp.nudge && !nudgeLayer) { nudgeLayer = layer; nudgeMsg = insp.message || ''; nudgePayload = payload; }
+    }
+    var ci;
+    // Layer 1: SelHub.safeRehearseCheck (buffered onSafetyFlag; callbackless nudges fall through to L2-L4)
+    try {
+      var selHub = (win.SelHub && typeof win.SelHub === 'object') ? win.SelHub : null;
+      var l1Fn = (selHub && typeof selHub.safeRehearseCheck === 'function') ? selHub.safeRehearseCheck.bind(selHub) : (typeof win.safeRehearseCheck === 'function' ? win.safeRehearseCheck : null);
+      if (l1Fn) {
+        for (ci = 0; ci < candidates.length; ci++) {
+          try {
+            var l1Buffered = null;
+            var l1Out = l1Fn(candidates[ci], { toolId: 'roadReady', channel: channel, onSafetyFlag: function(p) { l1Buffered = p; } });
+            var l1Insp = _rrInspectL1(l1Out);
+            if (l1Buffered && typeof l1Buffered === 'object') {
+              var bi = _rrInspectL3(l1Buffered, 1);
+              var bsev = typeof l1Buffered.severity === 'string' ? l1Buffered.severity.toLowerCase() : '';
+              if (bi.critical) l1Insp.critical = true;
+              else if (bi.nudge || (bsev !== 'low' && bsev !== 'none')) l1Insp.nudge = true;
+            }
+            mark('L1', l1Insp, (l1Buffered && typeof l1Buffered === 'object') ? l1Buffered : (l1Out && typeof l1Out === 'object' ? l1Out : null));
+          } catch (l1Err) { /* L1 error never blocks L2-L4 */ }
+        }
+      }
+    } catch (l1Outer) { /* ignore */ }
+    // Layer 2: scanForCrisis
+    try {
+      var shared = (win.__alloShared && typeof win.__alloShared === 'object') ? win.__alloShared : null;
+      var hub2 = (win.SelHub && typeof win.SelHub === 'object') ? win.SelHub : null;
+      var l2Fn = (hub2 && typeof hub2.scanForCrisis === 'function') ? hub2.scanForCrisis.bind(hub2)
+        : (typeof win.scanForCrisis === 'function' ? win.scanForCrisis : ((shared && typeof shared.scanForCrisis === 'function') ? shared.scanForCrisis.bind(shared) : null));
+      if (l2Fn) {
+        for (ci = 0; ci < candidates.length; ci++) {
+          try {
+            var l2Out = l2Fn(candidates[ci]);
+            var l2Hit = l2Out === true || (l2Out && typeof l2Out === 'object' && (
+              l2Out.triggered === true || l2Out.crisis === true || l2Out.isCrisis === true || l2Out.flagged === true ||
+              l2Out.detected === true || l2Out.match === true || l2Out.matched === true || l2Out.safe === false ||
+              l2Out.severity === 'critical' || l2Out.severity === 'high' || l2Out.level === 'crisis' ||
+              String(l2Out.action || '').toLowerCase() === 'crisis' || (Array.isArray(l2Out.matches) && l2Out.matches.length > 0)
+            ));
+            if (l2Hit) mark('L2', { critical: true, nudge: false, message: '' }, (l2Out && typeof l2Out === 'object') ? l2Out : null);
+          } catch (l2Err) { /* ignore */ }
+        }
+      }
+    } catch (l2Outer) { /* ignore */ }
+    // Layer 3: (__alloShared || window).SafetyContentChecker across all 6 methods
+    try {
+      var sharedChecker = (win.__alloShared && win.__alloShared.SafetyContentChecker) || null;
+      var hosts = [];
+      if (sharedChecker) hosts.push(sharedChecker);
+      if (win.SafetyContentChecker && hosts.indexOf(win.SafetyContentChecker) < 0) hosts.push(win.SafetyContentChecker);
+      var l3Methods = ['checkSelfHarm', 'checkText', 'check', 'scan', 'evaluate', 'analyze'];
+      for (var hi = 0; hi < hosts.length; hi++) {
+        var host = hosts[hi];
+        for (var mi = 0; mi < l3Methods.length; mi++) {
+          if (!host || typeof host[l3Methods[mi]] !== 'function') continue;
+          for (ci = 0; ci < candidates.length; ci++) {
+            try {
+              var l3Out = host[l3Methods[mi]](candidates[ci]);
+              mark('L3', _rrInspectL3(l3Out, 0), (l3Out && typeof l3Out === 'object' && !Array.isArray(l3Out)) ? l3Out : { findings: l3Out });
+            } catch (l3Err) { /* ignore */ }
+          }
+        }
+      }
+    } catch (l3Outer) { /* ignore */ }
+    // Layer 4: inflected built-in regex over both normalization passes (escalates nudges to crisis)
+    for (ci = 0; ci < candidates.length; ci++) {
+      if (_RR_CRISIS_RE.test(candidates[ci])) { if (!critLayer) critLayer = 'L4'; break; }
+    }
+    if (critLayer) {
+      return {
+        flagged: true, crisis: true, isCrisis: true, action: 'crisis', severity: 'critical', layer: critLayer,
+        payload: _rrSafeMerge({}, critPayload && typeof critPayload === 'object' ? critPayload : null, { toolId: 'roadReady', channel: channel, layer: critLayer, severity: 'critical', action: 'crisis' }),
+        message: _rrCrisisMessage()
+      };
+    }
+    if (nudgeLayer) {
+      return {
+        flagged: true, crisis: false, isCrisis: false, action: 'nudge', severity: 'nudge', layer: nudgeLayer,
+        payload: _rrSafeMerge({}, nudgePayload && typeof nudgePayload === 'object' ? nudgePayload : null, { toolId: 'roadReady', channel: channel, layer: nudgeLayer, severity: 'high', action: 'nudge' }),
+        message: nudgeMsg || _rrTr('stem.roadready.safety_nudge_default', 'Please keep your message safe and respectful.')
+      };
+    }
+    return _rrBenignScreen();
+  }
+  function _rrCrisisCheck(text) {
+    try { return _rrScreenCrisis(String(text == null ? '' : text), { channel: 'text' }).flagged === true; } catch (e) { return false; }
+  }
+  var _rrLongMemo = Object.create(null), _rrLongMemoCount = 0;
+  function _rrCollectCrisisPairs(slice, extra) {
+    var s = (slice && typeof slice === 'object' && !Array.isArray(slice)) ? slice : {};
+    var bh = _rrSafeOwnGet(s, 'brakingHunt', null);
+    var pairs = [
+      ['brakingHypothesis', (bh && typeof bh === 'object') ? _rrSafeOwnGet(bh, 'hypothesis', '') : ''],
+      ['brakingExplanation', (bh && typeof bh === 'object') ? _rrSafeOwnGet(bh, 'explanation', '') : ''],
+      ['driverName', _rrSafeOwnGet(s, 'driverName', '')],
+      ['licensePlate', _rrSafeOwnGet(s, 'licensePlate', '')],
+      ['rrCoachStopQ', _rrSafeOwnGet(s, 'rrCoachStopQ', '')],
+      ['rrCoachCurveQ', _rrSafeOwnGet(s, 'rrCoachCurveQ', '')],
+      ['coachQuestion', _rrSafeOwnGet(s, 'coachQuestion', '')],
+      ['aiCoachQuestion', _rrSafeOwnGet(s, 'aiCoachQuestion', '')],
+      ['pledgeNote', _rrSafeOwnGet(s, 'pledgeNote', '')]
+    ];
+    if (extra && typeof extra === 'object' && !Array.isArray(extra)) {
+      var eKeys = Object.keys(extra);
+      for (var ei = 0; ei < eKeys.length; ei++) {
+        if (_rrIsSafeKey(eKeys[ei])) pairs.push([eKeys[ei], extra[eKeys[ei]]]);
+      }
+    }
+    return pairs;
+  }
+  function _rrEvaluateStateCrisis(slice, opts) {
+    var live = !!(opts && opts.live);
+    var pairs = _rrCollectCrisisPairs(slice, opts && opts.extra);
+    var byChannel = Object.create(null);
+    var top = null;
+    for (var i = 0; i < pairs.length; i++) {
+      var ch = pairs[i][0];
+      var text = pairs[i][1];
+      if (typeof text !== 'string' || !text.trim()) continue;
+      var res = null, memoKey = null;
+      if (!live && text.length > 4000) {
+        memoKey = ch + '\u0001' + text;
+        res = _rrLongMemo[memoKey] || null;
+      }
+      if (!res) {
+        res = _rrScreenCrisis(text, { channel: ch });
+        if (memoKey) {
+          if (_rrLongMemoCount >= 8) { _rrLongMemo = Object.create(null); _rrLongMemoCount = 0; }
+          _rrLongMemo[memoKey] = res; _rrLongMemoCount++;
+        }
+      }
+      if (res.flagged) {
+        byChannel[ch] = res;
+        if (!top || (top.action !== 'crisis' && res.action === 'crisis')) top = _rrSafeMerge({}, res, { channel: ch });
+      }
+    }
+    return { flagged: !!top, isCrisis: !!(top && top.action === 'crisis'), isNudge: !!(top && top.action === 'nudge'), top: top, byChannel: byChannel };
+  }
+  // ── Reload-persistent, activeProfileId-scoped XP lock for Wave 37 labs ──
+  var _RR_LAB_XP_LS_KEY = 'roadReady.labXpLocks.v1';
+  var _rrXpAwarded = Object.create(null);
+  var _rrLabRevealConsumed = Object.create(null);
+  function _rrProfileId(c) {
+    try {
+      if (c && typeof c.activeProfileId === 'string' && c.activeProfileId.trim()) return c.activeProfileId.trim();
+      if (c && typeof c.profileId === 'string' && c.profileId.trim()) return c.profileId.trim();
+      if (typeof window !== 'undefined' && typeof window.__alloActiveProfileId === 'string' && window.__alloActiveProfileId.trim()) return window.__alloActiveProfileId.trim();
+    } catch (e) { /* default profile */ }
+    return 'default';
+  }
+  function _rrReadLsXpLocks() {
+    var out = Object.create(null);
+    try {
+      if (typeof localStorage === 'undefined') return out;
+      var raw = localStorage.getItem(_RR_LAB_XP_LS_KEY);
+      if (!raw) return out;
+      var parsed = _rrSafeJsonParse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        var pids = Object.keys(parsed);
+        for (var i = 0; i < pids.length; i++) {
+          var pid = pids[i];
+          if (!_rrIsSafeKey(pid)) continue;
+          var rec = parsed[pid];
+          if (rec && typeof rec === 'object' && !Array.isArray(rec)) out[pid] = _rrSafeCopy(rec);
+        }
+      }
+    } catch (e) { /* storage blocked */ }
+    return out;
+  }
+  function _rrWriteLsXpLocks(pid, labKey) {
+    try {
+      if (typeof localStorage === 'undefined' || !_rrIsSafeKey(pid) || !_rrIsSafeKey(labKey)) return;
+      var all = _rrReadLsXpLocks();
+      var prof = all[pid] || Object.create(null);
+      prof[labKey] = true;
+      all[pid] = prof;
+      var plain = {};
+      var pids = Object.keys(all);
+      for (var i = 0; i < pids.length; i++) {
+        if (_rrIsSafeKey(pids[i])) plain[pids[i]] = _rrSafeMerge({}, all[pids[i]]);
+      }
+      localStorage.setItem(_RR_LAB_XP_LS_KEY, JSON.stringify(plain));
+    } catch (e) { /* storage blocked */ }
+  }
+  function _rrIsLabXpLocked(c, labKey, persistedByProfile) {
+    if (!_rrIsSafeKey(labKey)) return false;
+    var pid = _rrProfileId(c);
+    var safePid = _rrIsSafeKey(pid) ? pid : 'default';
+    var consumeKey = safePid + '::' + labKey;
+    if (_rrLabRevealConsumed[consumeKey]) return true;
+    var persistedProf = (persistedByProfile && typeof persistedByProfile === 'object' && !Array.isArray(persistedByProfile)) ? _rrSafeOwnGet(persistedByProfile, safePid, null) : null;
+    if (persistedProf && typeof persistedProf === 'object' && _rrSafeOwnGet(persistedProf, labKey, false)) return true;
+    var lsAll = _rrReadLsXpLocks();
+    var lsProf = lsAll[safePid] || null;
+    return !!(lsProf && lsProf[labKey]);
+  }
+  function _rrConsumeLabReveal(c, labKey, isCorrect, amount, label, persistedByProfile, awardFn) {
+    if (!_rrIsSafeKey(labKey)) return { awarded: false, alreadyConsumed: false, nextPersistedByProfile: null };
+    var pid = _rrProfileId(c);
+    var safePid = _rrIsSafeKey(pid) ? pid : 'default';
+    var consumeKey = safePid + '::' + labKey;
+    if (_rrIsLabXpLocked(c, labKey, persistedByProfile)) {
+      _rrLabRevealConsumed[consumeKey] = true;
+      return { awarded: false, alreadyConsumed: true, nextPersistedByProfile: null };
+    }
+    _rrLabRevealConsumed[consumeKey] = true;
+    _rrWriteLsXpLocks(safePid, labKey);
+    var persistedProf = (persistedByProfile && typeof persistedByProfile === 'object' && !Array.isArray(persistedByProfile)) ? _rrSafeOwnGet(persistedByProfile, safePid, null) : null;
+    var nextByProf = _rrSafeMerge({}, (persistedByProfile && typeof persistedByProfile === 'object' && !Array.isArray(persistedByProfile)) ? persistedByProfile : null);
+    var nextProf = _rrSafeMerge({}, (persistedProf && typeof persistedProf === 'object' && !Array.isArray(persistedProf)) ? persistedProf : null);
+    nextProf[labKey] = true;
+    nextByProf[safePid] = nextProf;
+    if (!isCorrect) return { awarded: false, alreadyConsumed: false, nextPersistedByProfile: nextByProf };
+    var awarded = false;
+    if (typeof awardFn === 'function' && !_rrXpAwarded[consumeKey]) {
+      _rrXpAwarded[consumeKey] = true;
+      try { awardFn('roadReady', amount, label); awarded = true; } catch (e) { awarded = false; }
+    }
+    return { awarded: awarded, alreadyConsumed: false, nextPersistedByProfile: nextByProf };
+  }
+  // ── Pure Wave 37 Driving Physics Lab Engines ──
+  function _rrClampNum(v, lo, hi, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function _rrRound(v, places) {
+    var f = Math.pow(10, places || 0);
+    var r = Math.round(v * f) / f;
+    return r === 0 ? 0 : r;
+  }
+  function gradeAdjustedStopping(vMph, weather, reactionSec, gradePct, tireCondition, availDistFt) {
+    var speedMph = _rrClampNum(vMph, 5, 110, 55);
+    var rt = _rrClampNum(reactionSec, 0.3, 4.0, 1.5);
+    var gPct = _rrClampNum(gradePct, -10, 10, 0);
+    var fw = normalizeWeather(weather || 'dry');
+    var baseMu = frictionCoef(fw);
+    var worn = tireCondition === 'worn';
+    var mu = worn ? baseMu * 0.75 : baseMu;
+    var g = 9.81;
+    var theta = Math.atan(gPct / 100);
+    var cosT = Math.cos(theta);
+    var sinT = Math.sin(theta);
+    var v0 = speedMph * MPH_TO_MS;
+    var reactionM = v0 * rt;
+    var reactionFt = reactionM * FT_PER_M;
+    var levelDecel = mu * g;
+    var effDecel = g * (mu * cosT + sinT);
+    var levelBrakingM = (v0 * v0) / (2 * levelDecel);
+    var levelTotalFt = (reactionM + levelBrakingM) * FT_PER_M;
+    var cannotStopOnGrade = effDecel <= 0.05;
+    var brakingM = cannotStopOnGrade ? Infinity : (v0 * v0) / (2 * effDecel);
+    var brakingFt = cannotStopOnGrade ? Infinity : brakingM * FT_PER_M;
+    var totalFt = cannotStopOnGrade ? Infinity : reactionFt + brakingFt;
+    var availFt = _rrClampNum(availDistFt, 30, 1200, 210);
+    var availM = availFt / FT_PER_M;
+    var brakeAvailM = Math.max(0, availM - reactionM);
+    var vImpactMs;
+    if (availM <= reactionM) {
+      vImpactMs = v0;
+    } else if (effDecel <= 0) {
+      vImpactMs = Math.sqrt(v0 * v0 + 2 * Math.abs(effDecel) * brakeAvailM);
+    } else {
+      vImpactMs = Math.sqrt(Math.max(0, v0 * v0 - 2 * effDecel * brakeAvailM));
+    }
+    var impactMph = vImpactMs * MS_TO_MPH;
+    var impactEnergyPct = v0 > 0 ? Math.min(200, (vImpactMs * vImpactMs) / (v0 * v0) * 100) : 0;
+    var stoppedBeforeObstacle = !cannotStopOnGrade && totalFt <= availFt;
+    var marginFt = cannotStopOnGrade ? -Infinity : availFt - totalFt;
+    var maxAxisFt = Math.max(availFt + 40, isFinite(totalFt) ? Math.min(1200, totalFt * 1.1) : 450, levelTotalFt * 1.1, 260);
+    var profilePoints = [];
+    var steps = 10;
+    for (var i = 0; i <= steps; i++) {
+      var xFt = (maxAxisFt * i) / steps;
+      var xM = xFt / FT_PER_M;
+      var dBM = Math.max(0, xM - reactionM);
+      var vxGrade = (xM <= reactionM) ? v0 : (effDecel <= 0 ? Math.sqrt(v0 * v0 + 2 * Math.abs(effDecel) * dBM) : Math.sqrt(Math.max(0, v0 * v0 - 2 * effDecel * dBM)));
+      var vxLevel = (xM <= reactionM) ? v0 : Math.sqrt(Math.max(0, v0 * v0 - 2 * levelDecel * dBM));
+      profilePoints.push({
+        distFt: _rrRound(xFt, 1),
+        speedMph: _rrRound(vxGrade * MS_TO_MPH, 1),
+        levelSpeedMph: _rrRound(vxLevel * MS_TO_MPH, 1)
+      });
+    }
+    var maineFollowSec = followingSecondsFor(fw);
+    var maineFollowFt = safeFollowingFeet(speedMph, fw);
+    return {
+      speedMph: speedMph,
+      weather: fw,
+      reactionSec: rt,
+      gradePct: gPct,
+      tireCondition: worn ? 'worn' : 'good',
+      mu: _rrRound(mu, 3),
+      effectiveDecelMs2: _rrRound(effDecel, 2),
+      levelDecelMs2: _rrRound(levelDecel, 2),
+      cannotStopOnGrade: cannotStopOnGrade,
+      reactionFt: _rrRound(reactionFt, 1),
+      brakingFt: isFinite(brakingFt) ? _rrRound(brakingFt, 1) : Infinity,
+      totalFt: isFinite(totalFt) ? _rrRound(totalFt, 1) : Infinity,
+      levelTotalFt: _rrRound(levelTotalFt, 1),
+      availDistFt: _rrRound(availFt, 1),
+      marginFt: isFinite(marginFt) ? _rrRound(marginFt, 1) : -Infinity,
+      stoppedBeforeObstacle: stoppedBeforeObstacle,
+      impactMph: _rrRound(impactMph, 1),
+      impactEnergyPct: _rrRound(impactEnergyPct, 1),
+      maineFollowSec: maineFollowSec,
+      maineFollowFt: _rrRound(maineFollowFt, 1),
+      maxAxisFt: _rrRound(maxAxisFt, 1),
+      profilePoints: profilePoints
+    };
+  }
+  function curveGripAndDilemma(vMph, radiusFt, weather, tireCondition, yellowSec, reactionSec, intersectionWidthFt) {
+    var speedMph = _rrClampNum(vMph, 10, 100, 45);
+    var rFt = _rrClampNum(radiusFt, 60, 1500, 250);
+    var ySec = _rrClampNum(yellowSec, 2.0, 8.0, 4.0);
+    var rt = _rrClampNum(reactionSec, 0.5, 3.0, 1.5);
+    var widthFt = _rrClampNum(intersectionWidthFt, 24, 140, 60);
+    var fw = normalizeWeather(weather || 'dry');
+    var baseMu = frictionCoef(fw);
+    var worn = tireCondition === 'worn';
+    var mu = worn ? baseMu * 0.75 : baseMu;
+    var g = 9.81;
+    var v0 = speedMph * MPH_TO_MS;
+    var rM = rFt / FT_PER_M;
+    var lateralAccelMs2 = (v0 * v0) / rM;
+    var maxLateralMs2 = mu * g;
+    var gripRatio = maxLateralMs2 > 0 ? lateralAccelMs2 / maxLateralMs2 : Infinity;
+    var gripPct = _rrRound(gripRatio * 100, 1);
+    var willSkid = lateralAccelMs2 > maxLateralMs2;
+    var vMaxMs = Math.sqrt(Math.max(0, maxLateralMs2 * rM));
+    var vMaxMph = vMaxMs * MS_TO_MPH;
+    var sd = stoppingDistance(speedMph, fw, rt);
+    var stopFt = worn ? (sd.reaction_ft + sd.braking_ft / 0.75) : sd.total_ft;
+    var yellowTravelFt = v0 * ySec * FT_PER_M;
+    var clearDistFt = Math.max(0, yellowTravelFt - widthFt);
+    var dilemmaZoneFt = Math.max(0, stopFt - clearDistFt);
+    var optionZoneFt = Math.max(0, clearDistFt - stopFt);
+    var hasDilemmaZone = dilemmaZoneFt > 1;
+    var sweep = [];
+    var sweepSpeeds = [20, 30, 40, 50, 60, 70];
+    for (var i = 0; i < sweepSpeeds.length; i++) {
+      var sp = sweepSpeeds[i];
+      var sv = sp * MPH_TO_MS;
+      var ac = (sv * sv) / rM;
+      var sSd = stoppingDistance(sp, fw, rt);
+      var sStopFt = worn ? (sSd.reaction_ft + sSd.braking_ft / 0.75) : sSd.total_ft;
+      var sClearFt = Math.max(0, sv * ySec * FT_PER_M - widthFt);
+      sweep.push({
+        speedMph: sp,
+        lateralG: _rrRound(ac / g, 2),
+        gripPct: _rrRound((ac / maxLateralMs2) * 100, 1),
+        willSkid: ac > maxLateralMs2,
+        stopDistFt: _rrRound(sStopFt, 1),
+        clearDistFt: _rrRound(sClearFt, 1),
+        dilemmaFt: _rrRound(Math.max(0, sStopFt - sClearFt), 1)
+      });
+    }
+    return {
+      speedMph: speedMph,
+      radiusFt: rFt,
+      weather: fw,
+      tireCondition: worn ? 'worn' : 'good',
+      mu: _rrRound(mu, 3),
+      lateralAccelMs2: _rrRound(lateralAccelMs2, 2),
+      lateralG: _rrRound(lateralAccelMs2 / g, 2),
+      maxLateralMs2: _rrRound(maxLateralMs2, 2),
+      maxLateralG: _rrRound(mu, 2),
+      gripRatio: _rrRound(gripRatio, 3),
+      gripPct: gripPct,
+      willSkid: willSkid,
+      vMaxMph: _rrRound(vMaxMph, 1),
+      yellowSec: ySec,
+      intersectionWidthFt: widthFt,
+      stopDistFt: _rrRound(stopFt, 1),
+      yellowTravelFt: _rrRound(yellowTravelFt, 1),
+      clearDistFt: _rrRound(clearDistFt, 1),
+      dilemmaZoneFt: _rrRound(dilemmaZoneFt, 1),
+      optionZoneFt: _rrRound(optionZoneFt, 1),
+      hasDilemmaZone: hasDilemmaZone,
+      maineFollowSec: followingSecondsFor(fw),
+      maineFollowFt: _rrRound(safeFollowingFeet(speedMph, fw), 1),
+      sweep: sweep
+    };
+  }
+  var RR_LAB_CHALLENGES = {
+    gradeStop: {
+      id: 'rr_grade_stop_forecast',
+      xp: 15,
+      prompt: 'Suppose your car needs 226 ft to stop from 50 mph on dry level pavement. If you approach the same obstacle just 5 mph faster (55 mph), roughly how fast are you still moving when you reach that obstacle?',
+      correctId: 'over_20',
+      options: [
+        { id: 'tap_5', label: 'About 5 mph — you only tap the obstacle by the extra 5 mph' },
+        { id: 'about_10', label: 'About 10 mph — a small bump from the extra speed' },
+        { id: 'over_20', label: 'Over 25 mph — braking sheds energy linearly, so speed drops slowest at first' }
+      ],
+      revealSummary: 'At 55 mph with a 1.5 s reaction time on dry pavement (mu = 0.72), you travel 121 ft before braking even begins and need 261 ft to stop — so you still strike that obstacle at ~28 mph! Because kinetic energy scales with v^2 while brakes remove energy linearly with distance, most speed is shed in the final feet.',
+      whyNot: {
+        tap_5: 'Misconception check: being 5 mph too fast does NOT mean you only tap the obstacle at 5 mph. Brakes shed kinetic energy (proportional to v^2) linearly with distance, so you lose speed slowly at the start and rapidly at the very end — leaving over 25 mph of residual impact speed.',
+        about_10: 'Close in direction, but still too low: because kinetic energy grows with v^2 and reaction distance grows linearly with v, adding 5 mph uses up your braking margin and leaves over 25 mph at impact.',
+        over_20: 'Spot on! Energy is removed linearly with braking distance (F*d = delta(1/2 m v^2)), so v(x) drops steeply only near the end of the stop — a small excess entry speed causes a high-speed impact.'
+      }
+    },
+    curveDilemma: {
+      id: 'rr_curve_dilemma_forecast',
+      xp: 15,
+      prompt: 'You enter the same highway off-ramp curve at twice the speed (for example, 50 mph instead of 25 mph). How much lateral tire grip does your car need to stay in its lane?',
+      correctId: 'quad_4x',
+      options: [
+        { id: 'double_2x', label: '2x the grip — twice the speed means twice the sideways pull' },
+        { id: 'quad_4x', label: '4x the grip — centripetal acceleration scales with speed squared (v^2 / R)' },
+        { id: 'same_1x', label: 'The same grip — tire friction depends only on pavement and tread' }
+      ],
+      revealSummary: 'Lateral centripetal acceleration is a_c = v^2 / R. Doubling your speed multiplies the required lateral grip by 2^2 = 4x. Once a_c exceeds available tire friction (mu * g), the tires break traction and slide wide.',
+      whyNot: {
+        double_2x: 'Misconception check: doubling curve speed does NOT only double the grip needed to stay in your lane — centripetal demand scales with v^2 / R, so doubling speed quadruples (4x) the lateral tire grip required.',
+        same_1x: 'Available friction mu * g stays fixed by road and tires, which is why the curve becomes unsafe: required centripetal force grows as v^2 / R (4x at double speed) and quickly overwhelms that fixed grip limit.',
+        quad_4x: 'Exact physics! Centripetal demand a_c = v^2 / R quadruples when speed doubles, which is why slowing down BEFORE entering a curve makes such a dramatic difference on rain, snow, or ice.'
+      }
+    }
+  };
+  function offlinePhysicsCoach(question, state) {
+    var q = String(question == null ? '' : question).trim();
+    if (q) {
+      var screen = _rrScreenCrisis(q, { channel: 'offlineCoach' });
+      if (screen.isCrisis) {
+        return { blocked: true, crisis: true, text: _rrCrisisMessage(), mode: 'crisis' };
+      }
+    }
+    var st = (state && typeof state === 'object') ? state : {};
+    var lab = st.lab === 'curve' ? 'curve' : 'stopping';
+    var weather = normalizeWeather(st.weather || st.labWeather || st.scWeather || 'dry');
+    var followSec = followingSecondsFor(weather);
+    var ql = q.toLowerCase();
+    if (lab === 'curve') {
+      var s1 = _rrClampNum(st.scSpeed1, 15, 90, 35);
+      var s2 = _rrClampNum(st.scSpeed2, 15, 90, 70);
+      var rFt = _rrClampNum(st.radiusFt, 60, 1500, 250);
+      var ySec = _rrClampNum(st.yellowSec, 2.0, 8.0, 4.0);
+      var c1 = curveGripAndDilemma(s1, rFt, weather, 'good', ySec, 1.5, 60);
+      var c2 = curveGripAndDilemma(s2, rFt, weather, 'good', ySec, 1.5, 60);
+      if (/yellow|light|dilemma|intersect/.test(ql)) {
+        return {
+          blocked: false, crisis: false, mode: 'offline',
+          text: 'Yellow-Light Dilemma Check (' + weather + ', ' + ySec.toFixed(1) + 's yellow): At ' + s2 + ' mph you need ' + Math.round(c2.stopDistFt) + ' ft to stop, while you can clear a 60 ft intersection from up to ' + Math.round(c2.clearDistFt) + ' ft away. ' + (c2.hasDilemmaZone ? ('That leaves a ' + Math.round(c2.dilemmaZoneFt) + ' ft dilemma zone where neither stopping cleanly nor clearing on yellow works — ease off before the light!') : ('No dilemma zone at this speed (' + Math.round(c2.optionZoneFt) + ' ft option zone).')) + ' Maine\'s following minimum is 4 seconds dry (' + followSec + ' s on ' + weather + ', ' + Math.round(c2.maineFollowFt) + ' ft at ' + s2 + ' mph).'
+        };
+      }
+      if (/follow|second|maine|gap|tailgat/.test(ql)) {
+        return {
+          blocked: false, crisis: false, mode: 'offline',
+          text: 'Maine Following Distance Rule: Keep at least a 4-second gap on dry roads (5 s in rain, 6 s in snow/fog, 8 s on ice). On ' + weather + ' at ' + s2 + ' mph, ' + followSec + ' seconds equals ' + Math.round(c2.maineFollowFt) + ' ft of buffer — giving you room to brake before curves and intersections.'
+        };
+      }
+      return {
+        blocked: false, crisis: false, mode: 'offline',
+        text: 'Curve-Grip Physics (' + weather + ', R = ' + Math.round(rFt) + ' ft, mu = ' + c2.mu + '): Max safe curve speed v_max = sqrt(mu*g*R) is ' + c2.vMaxMph + ' mph. Speed A (' + s1 + ' mph) uses ' + c1.gripPct + '% of available lateral grip; Speed B (' + s2 + ' mph) uses ' + c2.gripPct + '% (' + (c2.willSkid ? 'EXCEEDS tire grip — skid risk!' : 'within grip limit') + ') because a_c = v^2 / R grows quadratically. Keep Maine\'s 4-second dry rule (' + followSec + ' s on ' + weather + ') so you can slow down BEFORE entering the turn.'
+      };
+    }
+    var spd = _rrClampNum(st.labSpeed, 15, 95, 55);
+    var rt = _rrClampNum(st.labReaction, 0.5, 3.0, 1.5);
+    var tires = st.labTires === 'worn' ? 'worn' : 'good';
+    var gradePct = _rrClampNum(st.gradePct, -10, 10, 0);
+    var availFt = _rrClampNum(st.availDistFt, 50, 600, 210);
+    var gs = gradeAdjustedStopping(spd, weather, rt, gradePct, tires, availFt);
+    if (/impact|5\s*mph|crash|hit|energy/.test(ql)) {
+      return {
+        blocked: false, crisis: false, mode: 'offline',
+        text: 'Residual Impact Speed (' + spd + ' mph, ' + weather + ', ' + gradePct + '% grade, ' + availFt + ' ft to obstacle): ' + (gs.stoppedBeforeObstacle ? ('You stop with ' + Math.round(gs.marginFt) + ' ft to spare (impact 0 mph).') : ('You still reach the ' + availFt + ' ft mark at ' + gs.impactMph + ' mph (' + gs.impactEnergyPct + '% of your initial kinetic energy left)!')) + ' Braking sheds kinetic energy (v^2) linearly with distance, so speed drops slowly at first and fastest in the final feet.'
+      };
+    }
+    if (/follow|second|maine|gap|tailgat/.test(ql)) {
+      return {
+        blocked: false, crisis: false, mode: 'offline',
+        text: 'Maine Following Distance Rule: The Maine Driver\'s License Manual sets a 4-second minimum on dry roads (5 s rain, 6 s snow/fog, 8 s ice). At ' + spd + ' mph on ' + weather + ', ' + gs.maineFollowSec + ' seconds gives ' + Math.round(gs.maineFollowFt) + ' ft of following space, compared to your ' + (isFinite(gs.totalFt) ? (Math.round(gs.totalFt) + ' ft') : 'unstoppable') + ' stopping distance.'
+      };
+    }
+    return {
+      blocked: false, crisis: false, mode: 'offline',
+      text: 'Stopping Physics (' + spd + ' mph, ' + weather + ', ' + tires + ' tires, ' + (gradePct > 0 ? '+' : '') + gradePct + '% grade, ' + rt.toFixed(1) + 's reaction): Reaction uses ' + Math.round(gs.reactionFt) + ' ft. Effective decel is ' + gs.effectiveDecelMs2 + ' m/s^2, so total stop is ' + (gs.cannotStopOnGrade ? 'unstoppable on this downhill ice slope' : (Math.round(gs.totalFt) + ' ft vs ' + Math.round(gs.levelTotalFt) + ' ft level')) + '. At a ' + availFt + ' ft obstacle, residual impact speed is ' + gs.impactMph + ' mph. Pair this with Maine\'s 4-second dry following rule (' + gs.maineFollowSec + ' s / ' + Math.round(gs.maineFollowFt) + ' ft here).'
+    };
+  }
+  var RR_PURE = _rrDeepFreeze({
+    stoppingDistance: stoppingDistance,
+    safeFollowingFeet: safeFollowingFeet,
+    followingSecondsFor: followingSecondsFor,
+    frictionCoef: frictionCoef,
+    normalizeWeather: normalizeWeather,
+    cruiseMPG: cruiseMPG,
+    instantMPG: instantMPG,
+    dragForce: dragForce,
+    rollingForce: rollingForce,
+    resistiveForce: resistiveForce,
+    speedingThresholds: speedingThresholds,
+    gradeAdjustedStopping: gradeAdjustedStopping,
+    curveGripAndDilemma: curveGripAndDilemma,
+    offlinePhysicsCoach: offlinePhysicsCoach,
+    LAB_CHALLENGES: RR_LAB_CHALLENGES,
+    isAiUsable: _rrAiUsable,
+    fenceStudentQuestion: _rrFenceStudentQuestion,
+    fenceQuestion: _rrFenceQuestion,
+    screenCrisis: _rrScreenCrisis,
+    crisisCheck: _rrCrisisCheck,
+    evaluateStateCrisis: _rrEvaluateStateCrisis,
+    isSafeKey: _rrIsSafeKey,
+    safeOwnGet: _rrSafeOwnGet,
+    deepFreeze: _rrDeepFreeze
+  });
+  try {
+    if (typeof window !== 'undefined') window.__RoadReadyPure = RR_PURE;
+  } catch (ePure) { /* read-only window */ }
+
   window.StemLab.registerTool('roadReady', rrWithDir({
     name: "RoadReady: Driver's Ed & Auto Science",
     icon: '🚗',
     category: 'life-skills',
+    _engine: RR_PURE,
     description: "Pseudo-3D driving simulator + US permit test + fuel efficiency physics. Maine state focus.",
     tags: ['driving', 'physics', 'safety', 'life-skills', 'maine'],
 
@@ -13596,6 +14321,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       __alloRRCtx = ctx;
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+      _rrLiveT = __alloT;
+      var tr = function (k, fb) { var v = __alloT(k, fb); return (v == null || v === k) ? fb : v; };
       try {
       var React = ctx.React;
       var h = React.createElement;
@@ -13603,6 +14330,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var useRef = React.useRef;
       var useCallback = React.useCallback;
       var useState = React.useState;
+      var _rrLatestCtxRef = useRef(ctx);
+      _rrLatestCtxRef.current = ctx;
+      var _rrMountedRef = useRef(false);
+      useEffect(function() {
+        _rrMountedRef.current = true;
+        return function() { _rrMountedRef.current = false; };
+      }, []);
+      var _rrRideshareReqSeqRef = useRef(0);
       // CountUp helper component: animates numbers from 0 → target over ~800ms.
       // Used on stat cards so numbers feel earned rather than just appearing.
       // Module-scope identity (see getRoadReadyCountUp above) so host
@@ -13835,13 +14570,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return function() { window.removeEventListener('alloflow-roadready-storage-blocked', onBlocked); };
       }, []);
       var callTTS = ctx.callTTS || null;
-      // Student AI-off: null unless text AI is usable, so the AI Coach view, Coach Mode
-      // and Drive Reflection hide.
+      // 5-signal fail-closed AI gate (no isTeacherMode bypass; all getters fail-closed).
       var _aiUsable = function (kind, fn) {
-        try { if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn); } catch (_) {}
-        return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
+        return _rrAiUsable(_rrLatestCtxRef.current || ctx, fn);
       };
-      var callGemini = (ctx.aiAvailable !== false && typeof ctx.callGemini === 'function' && !ctx.callGemini._alloQrBlocked && (!!ctx.isTeacherMode || _aiUsable('text', ctx.callGemini))) ? ctx.callGemini : null;
+      var callGemini = _rrAiUsable(ctx) ? ctx.callGemini : null;
       // AI gate (default OFF). Coach Mode (a 35s loop that ships driving telemetry
       // to the AI) and the rideshare passenger-line rewrite only run when a teacher
       // has enabled AI hints. Captured next to callGemini so it shares its freshness.
@@ -13901,9 +14634,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var _rrIsGlobalMuted = function() {
         try {
           if (typeof window === 'undefined') return false;
-          if (typeof window.__alloIsGlobalMuted === 'function') return !!window.__alloIsGlobalMuted();
-          return window.__alloMuted === true || window.__alloGlobalMuted === true || !!window._alloGlobalMute;
-        } catch (e) { return false; }
+          if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+          if (window.__alloMuted === true || window.__alloGlobalMuted === true || !!window._alloGlobalMute || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+          try {
+            if (typeof localStorage !== 'undefined') {
+              var lm1 = localStorage.getItem('alloflow-global-muted');
+              var lm2 = localStorage.getItem('allo_global_muted');
+              if (lm1 === '1' || lm1 === 'true' || lm2 === '1' || lm2 === 'true') return true;
+            }
+          } catch (storageErr) { /* storage blocked: not a mute signal */ }
+          return false;
+        } catch (e) { return true; }
       };
       var setInstructorVoice = function(on) {
         instructorVoiceRef.current = !!on;
@@ -13929,6 +14670,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var ctl = instructorAbortRef.current;
           instructorAbortRef.current = null;
           if (ctl) { try { ctl.abort(); } catch (e) {} }
+          var latestCtx = _rrLatestCtxRef.current;
+          if (latestCtx && typeof latestCtx.stopTTS === 'function') { try { latestCtx.stopTTS(); } catch (eStop) {} }
+          try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eSynth) {}
         };
       }, []);
       // speak(text, category, priority?)
@@ -14433,9 +15177,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (!a || !a.ctx || a.ctx.state !== 'suspended') return false;
           if (pausedRef.current || !drivingRef.current) return false;
           if ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window.__alloMuted === true || window.__alloGlobalMuted === true || !!window._alloGlobalMute) return false;
-          var t = Date.now();
-          if (now !== true && a._resumeAskedAt && Math.abs(t - a._resumeAskedAt) < 1000) return false;
-          a._resumeAskedAt = t;
+          var _rrTmpT = Date.now();
+          if (now !== true && a._resumeAskedAt && Math.abs(_rrTmpT - a._resumeAskedAt) < 1000) return false;
+          a._resumeAskedAt = _rrTmpT;
           var asked = a.ctx.resume();
           if (asked && typeof asked.catch === 'function') asked.catch(function() {});
           return true;
@@ -15046,6 +15790,54 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var debriefSessionTuple = useState({});
       var debriefSession = debriefSessionTuple[0];
       var setDebriefSession = debriefSessionTuple[1];
+      // ── Wave 37: Pure render crisis evaluation + post-commit 1x onSafetyFlag effect ──
+      var _rrPid = _rrProfileId(ctx);
+      var _rrCrisisEval = _rrEvaluateStateCrisis(d, { extra: { reflectNote: (debriefSession && debriefSession.note) || '' } });
+      var _rrCrisisPayloadRef = useRef(null);
+      _rrCrisisPayloadRef.current = (_rrCrisisEval.flagged && _rrCrisisEval.top) ? _rrCrisisEval.top.payload : null;
+      var _rrCrisisEmittedRef = useRef({ pid: null, sig: null });
+      var _rrCrisisSig = _rrPid + '\u0000' + (_rrCrisisEval.flagged ? (_rrCrisisEval.top.action + '|' + _rrCrisisEval.top.channel + '|' + _rrCrisisEval.top.layer) : 'clean');
+      useEffect(function() {
+        var latestCtx = _rrLatestCtxRef.current;
+        var payload = _rrCrisisPayloadRef.current;
+        if (!payload) {
+          _rrCrisisEmittedRef.current = { pid: _rrPid, sig: null };
+          return;
+        }
+        var prev = _rrCrisisEmittedRef.current;
+        if (prev && prev.pid === _rrPid && prev.sig === _rrCrisisSig) return;
+        _rrCrisisEmittedRef.current = { pid: _rrPid, sig: _rrCrisisSig };
+        if (latestCtx && typeof latestCtx.onSafetyFlag === 'function') {
+          try { latestCtx.onSafetyFlag(payload); } catch (eFlag) { /* isolate host callback */ }
+        }
+      }, [_rrCrisisSig]);
+      var _rrRenderCrisisBanner = function() {
+        if (!_rrCrisisEval.flagged || !_rrCrisisEval.top) return null;
+        var isCrit = _rrCrisisEval.isCrisis;
+        return h('div', {
+          role: 'alert',
+          'aria-live': 'assertive',
+          'data-rr-safety-banner': isCrit ? 'crisis' : 'nudge',
+          className: 'rr-dk',
+          style: {
+            background: isCrit ? '#450a0a' : '#451a03',
+            color: '#f8fafc',
+            border: '2px solid ' + (isCrit ? '#f87171' : '#fbbf24'),
+            borderRadius: '10px',
+            padding: '12px 14px',
+            marginBottom: '12px',
+            fontSize: '12px',
+            lineHeight: '1.55'
+          }
+        },
+          h('div', { style: { fontWeight: 800, color: isCrit ? '#fecaca' : '#fde68a', marginBottom: '4px' } },
+            isCrit
+              ? tr('stem.roadready.crisis_banner_title', 'Support is available right now')
+              : tr('stem.roadready.nudge_banner_title', 'Safety check')
+          ),
+          h('div', null, _rrCrisisEval.top.message)
+        );
+      };
       var missionRef = useRef(null);
       // Blind spot detector: populated every render based on adjacent-lane traffic.
       var blindSpotRef = useRef({ left: false, right: false });
@@ -15480,8 +16272,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           });
           if (prevIw._roadNumCache) {
             Object.keys(prevIw._roadNumCache).forEach(function(numKey) {
-              var t = prevIw._roadNumCache[numKey];
-              if (t && typeof t.dispose === 'function') t.dispose();
+              var _rrTmpT = prevIw._roadNumCache[numKey];
+              if (_rrTmpT && typeof _rrTmpT.dispose === 'function') _rrTmpT.dispose();
             });
             prevIw._roadNumCache = null;
           }
@@ -15790,9 +16582,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           actor.y = playerStartWorldY + stationSide * push;
         };
         var HEADON_R = 22; // cells ahead for oncoming traffic (collision range is worse head-on)
-        (trafficRef.current || []).forEach(function(t) {
-          if (t.crossStreet || t._roundaboutState) return; // specialized actors keep their authored path
-          var safeStartTrafficState = safeStartState(t);
+        (trafficRef.current || []).forEach(function(_rrItem) {
+          if (_rrItem.crossStreet || _rrItem._roundaboutState) return; // specialized actors keep their authored path
+          var safeStartTrafficState = safeStartState(_rrItem);
           var stationDelta = safeStartTrafficState.station - safeStartPlayerStation;
           var ahead = stationDelta * safeStartPlayerDirection;
           var sameDir = safeStartTrafficState.direction === safeStartPlayerDirection;
@@ -15804,47 +16596,47 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var push = DANGER_R + 10 + Math.random() * 20;
             // If car was behind player → push further back. Ahead → further ahead.
             if (sameDir) {
-              var pushedStation = typeof t._roadStation === 'number'
-                ? t._roadStation : mainRoadLocalPoint(infiniteWorldRef.current, t.x, t.y).longitudinal;
+              var pushedStation = typeof _rrItem._roadStation === 'number'
+                ? _rrItem._roadStation : mainRoadLocalPoint(infiniteWorldRef.current, _rrItem.x, _rrItem.y).longitudinal;
               pushedStation += stationDelta >= 0 ? push : -push;
-              pushedStation = rrClearSpawnStation(infiniteWorldRef.current, trafficRef.current, t, pushedStation, stationDelta >= 0 ? 1 : -1);
+              pushedStation = rrClearSpawnStation(infiniteWorldRef.current, trafficRef.current, _rrItem, pushedStation, stationDelta >= 0 ? 1 : -1);
               if (infiniteWorldRef.current && infiniteWorldRef.current.spline) {
-                var pushedPoint = mainRoadWorldPoint(infiniteWorldRef.current, pushedStation, t.laneOffset);
-                t.x = pushedPoint.x;
-                t.y = pushedPoint.y;
-                t._roadStation = pushedStation;
-                t.heading = Math.sin(Number(t.heading) || 0) >= 0
+                var pushedPoint = mainRoadWorldPoint(infiniteWorldRef.current, pushedStation, _rrItem.laneOffset);
+                _rrItem.x = pushedPoint.x;
+                _rrItem.y = pushedPoint.y;
+                _rrItem._roadStation = pushedStation;
+                _rrItem.heading = Math.sin(Number(_rrItem.heading) || 0) >= 0
                   ? Math.PI / 2 - pushedPoint.heading : -Math.PI / 2 - pushedPoint.heading;
               } else {
-                t.y = playerStartWorldY + (stationDelta >= 0 ? push : -push);
+                _rrItem.y = playerStartWorldY + (stationDelta >= 0 ? push : -push);
               }
             } else {
-              var opposingStation = typeof t._roadStation === 'number'
-                ? t._roadStation : mainRoadLocalPoint(infiniteWorldRef.current, t.x, t.y).longitudinal;
+              var opposingStation = typeof _rrItem._roadStation === 'number'
+                ? _rrItem._roadStation : mainRoadLocalPoint(infiniteWorldRef.current, _rrItem.x, _rrItem.y).longitudinal;
               opposingStation = safeStartPlayerStation + safeStartPlayerDirection * (push + 10);
-              opposingStation = rrClearSpawnStation(infiniteWorldRef.current, trafficRef.current, t, opposingStation, safeStartPlayerDirection);
+              opposingStation = rrClearSpawnStation(infiniteWorldRef.current, trafficRef.current, _rrItem, opposingStation, safeStartPlayerDirection);
               if (infiniteWorldRef.current && infiniteWorldRef.current.spline) {
-                var opposingPoint = mainRoadWorldPoint(infiniteWorldRef.current, opposingStation, t.laneOffset);
-                t.x = opposingPoint.x;
-                t.y = opposingPoint.y;
-                t._roadStation = opposingStation;
-                t.heading = Math.sin(Number(t.heading) || 0) >= 0
+                var opposingPoint = mainRoadWorldPoint(infiniteWorldRef.current, opposingStation, _rrItem.laneOffset);
+                _rrItem.x = opposingPoint.x;
+                _rrItem.y = opposingPoint.y;
+                _rrItem._roadStation = opposingStation;
+                _rrItem.heading = Math.sin(Number(_rrItem.heading) || 0) >= 0
                   ? Math.PI / 2 - opposingPoint.heading : -Math.PI / 2 - opposingPoint.heading;
               } else {
-                t.y = playerStartWorldY + safeStartPlayerDirection * (push + 10);
+                _rrItem.y = playerStartWorldY + safeStartPlayerDirection * (push + 10);
               }
             }
           }
         });
         // Also clear cross-street cars from the first intersection near the player.
-        (trafficRef.current || []).forEach(function(t) {
-          if (!t.crossStreet) return;
+        (trafficRef.current || []).forEach(function(_rrItem) {
+          if (!_rrItem.crossStreet) return;
           if (safeStartWorld) {
             moveCrossStreetActorToSafeApproach(
-              safeStartWorld, t, safeStartPlayerStation, 15);
-          } else if (Math.abs(t.y - playerStartWorldY) < 15) {
+              safeStartWorld, _rrItem, safeStartPlayerStation, 15);
+          } else if (Math.abs(_rrItem.y - playerStartWorldY) < 15) {
             // Finite-map fallback; streamed intersections use their rotated frame.
-            t.x = Math.random() < 0.5 ? 3 : MAP_SIZE - 3;
+            _rrItem.x = Math.random() < 0.5 ? 3 : MAP_SIZE - 3;
           }
         });
         // Pedestrians: keep the authored path but prevent an immediate overlap.
@@ -15989,7 +16781,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         // If the user selected a trip on the Free Explore setup, arm it now.
         if (d.freeExplore && d.freeExploreTrip) {
-          var tdef = TRIPS.find(function(t) { return t.id === d.freeExploreTrip; });
+          var tdef = TRIPS.find(function(_rrItem) { return _rrItem.id === d.freeExploreTrip; });
           if (tdef) {
             tripRef.current = { def: tdef, goalIndex: 0, completedGoals: [], startedAtSim: timeRef.current };
             journalLog('trip_start', tdef.icon, 'Started trip: ' + tdef.name);
@@ -16883,15 +17675,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         }
                         // Async personalization via callGemini — fire-and-forget; the
                         // canned line stays visible if the call fails or is slow.
-                        if (aiHintsEnabled && typeof callGemini === 'function') {
+                        var _rsLiveCtx = _rrLatestCtxRef.current || ctx;
+                        var _rsLiveAi = (_rsLiveCtx && _rsLiveCtx.aiHintsEnabled && _rrAiUsable(_rsLiveCtx) && !_rrEvaluateStateCrisis(dataRef.current, { live: true }).isCrisis) ? _rsLiveCtx.callGemini : null;
+                        if (typeof _rsLiveAi === 'function') {
                           try {
-                            var rsPrompt = 'You are ' + rsArr.passenger + ', a passenger in a rideshare in rural Maine. '
-                              + 'The driver just picked you up and is taking you to the ' + rsArr.dropoff.name + '. '
+                            var rsPrompt = 'You are ' + _rrFenceStudentQuestion(rsArr.passenger, 80) + ', a passenger in a rideshare in rural Maine. '
+                              + 'The driver just picked you up and is taking you to the ' + _rrFenceStudentQuestion(rsArr.dropoff.name, 80) + '. '
                               + 'Say ONE short line (max 16 words) about why you\'re going there or how you want to be driven. '
                               + 'Prefer "smooth/safe/calm" over "fast/rushed". First-person only. No quotes, no preamble.';
                             var reqRide = rsArr; // capture for closure safety
-                            callGemini(rsPrompt, { tier: 'flash', system: 'You write short natural passenger dialogue.' })
+                            var rsSeq = (_rrRideshareReqSeqRef.current || 0) + 1;
+                            _rrRideshareReqSeqRef.current = rsSeq;
+                            _rrSafeCall(_rsLiveAi, [rsPrompt, { tier: 'flash', system: 'You write short natural passenger dialogue.' }])
                               .then(function(line) {
+                                if (!_rrMountedRef.current || _rrRideshareReqSeqRef.current !== rsSeq) return;
                                 if (typeof line === 'string' && line.trim().length > 0 && line.length < 160) {
                                   // Only update if this ride is still the active one
                                   if (rideshareRef.current === reqRide && reqRide.phase === 'enroute') {
@@ -17340,7 +18137,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   + 'Based on this 30-second snapshot, say ONE specific, kind, action-oriented coaching line under 25 words. '
                   + 'No greetings, no preamble — just the advice. If everything looks great, encourage what they\'re doing. Snapshot:\n'
                   + JSON.stringify(snapshot);
-                if (!callGemini) {
+                var _coachLiveCtx = _rrLatestCtxRef.current || ctx;
+                var _coachLiveAi = (_coachLiveCtx && _coachLiveCtx.aiHintsEnabled && _rrAiUsable(_coachLiveCtx) && !_rrEvaluateStateCrisis(dataRef.current, { live: true }).isCrisis) ? _coachLiveCtx.callGemini : null;
+                if (!_coachLiveAi) {
                   coachRef.current.inFlight = false;
                 } else {
                   // Wrap with a 20s timeout: if Gemini hangs (network issue or
@@ -17355,12 +18154,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     coachTimeoutId = setTimeout(function() { reject(new Error('coach-timeout')); }, 20000);
                   });
                   Promise.race([
-                    callGemini(coachPrompt, { tier: 'flash', system: 'You are a friendly student driver coach.' }),
+                    _rrSafeCall(_coachLiveAi, [coachPrompt, { tier: 'flash', system: 'You are a friendly student driver coach.' }]),
                     coachTimeoutPromise
                   ])
                     .then(function(resp) {
                       if (coachTimeoutId) clearTimeout(coachTimeoutId);
-                      if (!drivingRef.current || coachRef.current.requestId !== coachRequestId) return;
+                      if (!_rrMountedRef.current || !drivingRef.current || coachRef.current.requestId !== coachRequestId) return;
                       coachRef.current.inFlight = false;
                       var text = (resp && (resp.text || resp.message || resp.content)) || (typeof resp === 'string' ? resp : '');
                       text = String(text).trim().replace(/^["']|["']$/g, '');
@@ -17372,6 +18171,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     })
                     .catch(function() {
                       if (coachTimeoutId) clearTimeout(coachTimeoutId);
+                      if (!_rrMountedRef.current) return;
                       if (coachRef.current.requestId === coachRequestId) coachRef.current.inFlight = false;
                     });
                 }
@@ -19635,17 +20435,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (scn && typeof scn.speedLimit === 'number' && isFinite(scn.speedLimit)) return scn.speedLimit;
             return 30;
           };
-          traffic.forEach(function(t, idx) {
+          traffic.forEach(function(_rrItem, idx) {
             // Default personality for legacy/cross-street cars that didn't get one.
-            var pers = t.personality || { speedBias: 0.98, followMult: 1.0, aggro: 0.35, rollsStops: 0 };
-            if (t._roundaboutState) {
-              updateRoundaboutTrafficVehicle(t, dt, traffic.concat(cyclistsRef.current.filter(function(rider) { return !rider._hit; }),
+            var pers = _rrItem.personality || { speedBias: 0.98, followMult: 1.0, aggro: 0.35, rollsStops: 0 };
+            if (_rrItem._roundaboutState) {
+              updateRoundaboutTrafficVehicle(_rrItem, dt, traffic.concat(cyclistsRef.current.filter(function(rider) { return !rider._hit; }),
                 emergency ? [emergency] : []),
                 carRef.current, currentVehicle.id, pedsRef.current);
               return;
             }
-            var pedestrianPreviousPose = { x: t.x, y: t.y, heading: t.heading,
-              _roadStation: t._roadStation, _turnProgress: t._turnProgress, laneOffset: t.laneOffset };
+            var pedestrianPreviousPose = { x: _rrItem.x, y: _rrItem.y, heading: _rrItem.heading,
+              _roadStation: _rrItem._roadStation, _turnProgress: _rrItem._turnProgress, laneOffset: _rrItem.laneOffset };
             // ── School bus stop-arm cycle ──
             // Periodically a school bus stops to pick up/drop off kids, extending its stop arm
             // and flashing red lights. Surrounding traffic must stop (enforced in the yield block
@@ -19654,32 +20454,32 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Deterministic stagger per-bus via traffic index.
             var busServiceStopAllowed = schoolBusServiceStopAllowed(
               getContinuousScenarioProfile(scn.id) || {});
-            if (t.type === 'schoolbus' && !t.crossStreet && busServiceStopAllowed) {
-              if (t._busCycleTimer === undefined) {
+            if (_rrItem.type === 'schoolbus' && !_rrItem.crossStreet && busServiceStopAllowed) {
+              if (_rrItem._busCycleTimer === undefined) {
                 // Stagger by index so all buses don't stop at the same moment
-                t._busCycleTimer = 22 + (idx * 7) % 18;
-                t._stopArmActive = false;
+                _rrItem._busCycleTimer = 22 + (idx * 7) % 18;
+                _rrItem._stopArmActive = false;
               }
-              t._busCycleTimer -= dt;
-              if (t._busCycleTimer <= 0) {
-                t._stopArmActive = !t._stopArmActive;
-                t._busCycleTimer = t._stopArmActive ? 10 : (22 + Math.random() * 18);
+              _rrItem._busCycleTimer -= dt;
+              if (_rrItem._busCycleTimer <= 0) {
+                _rrItem._stopArmActive = !_rrItem._stopArmActive;
+                _rrItem._busCycleTimer = _rrItem._stopArmActive ? 10 : (22 + Math.random() * 18);
                 // Reset per-cycle compliance + child-spawn flags so the next stop-arm
                 // cycle is treated as a fresh event (not the same one being re-armed).
-                if (t._stopArmActive) {
-                  t._busCompArmed = false;
-                  t._busCompLogged = null;
-                  t._childSpawned = false;
-                  t._childSpawnTimer = null;
+                if (_rrItem._stopArmActive) {
+                  _rrItem._busCompArmed = false;
+                  _rrItem._busCompLogged = null;
+                  _rrItem._childSpawned = false;
+                  _rrItem._childSpawnTimer = null;
                 }
               }
               // While stop arm is active, override speed → 0 and set hard slowFor later.
-            } else if (t.type === 'schoolbus' && !busServiceStopAllowed) {
+            } else if (_rrItem.type === 'schoolbus' && !busServiceStopAllowed) {
               // Never carry an old stop cycle into a limited-access highway.
-              t._stopArmActive = false;
-              t._busCycleTimer = undefined;
-              t._busCompArmed = false;
-              t._busCompLogged = null;
+              _rrItem._stopArmActive = false;
+              _rrItem._busCycleTimer = undefined;
+              _rrItem._busCompArmed = false;
+              _rrItem._busCompLogged = null;
             }
             // ── Direction-aware forward-vector helper ──
             // Cars travel along either Y (heading = ±π/2) or X (heading = 0 or π).
@@ -19687,12 +20487,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // travelsY: flagged directly by crossStreet. On curved roads the heading can
             // swing up to ~0.55 rad off pure ±π/2, so heading-based inference would
             // incorrectly flip the car to "cross-street" on sharp curves.
-            var travelsY = !t.crossStreet;
-            var forwardSign = travelsY ? (t.heading > 0 ? 1 : -1)
-              : (t._crossDirection || (Math.cos(t.heading) >= 0 ? 1 : -1));
-            var forwardX = Math.cos(t.heading), forwardY = Math.sin(t.heading);
+            var travelsY = !_rrItem.crossStreet;
+            var forwardSign = travelsY ? (_rrItem.heading > 0 ? 1 : -1)
+              : (_rrItem._crossDirection || (Math.cos(_rrItem.heading) >= 0 ? 1 : -1));
+            var forwardX = Math.cos(_rrItem.heading), forwardY = Math.sin(_rrItem.heading);
             var aheadOf = function(targetX, targetY) {
-              var dxAhead = targetX - t.x, dyAhead = targetY - t.y;
+              var dxAhead = targetX - _rrItem.x, dyAhead = targetY - _rrItem.y;
               return { ahead: dxAhead * forwardX + dyAhead * forwardY,
                 lat: -dxAhead * forwardY + dyAhead * forwardX };
             };
@@ -19703,7 +20503,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Detection range scales with speed: a fast car needs more distance to brake
             // smoothly to a stop. Stopping distance grows with v² so adding a v-proportional
             // term keeps fast traffic from overshooting the stop line.
-            var aiSpeed = Math.abs(t.speed || 0);
+            var aiSpeed = Math.abs(_rrItem.speed || 0);
             var signalDetectRange = metersToWorldUnits(Math.max(14, aiSpeed * 1.2 + (aiSpeed * aiSpeed) / (2 * 3.5)));
             // Track the signal currently controlling us (used below for stop-sign resume).
             var activeStopSign = null;
@@ -19713,12 +20513,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var activeBumpDist = Infinity;
             var aiYellowStopFor = null; // yl36: the light this driver chose to stop for on yellow
             signals.forEach(function(s) {
-              if (!t.crossStreet) {
+              if (!_rrItem.crossStreet) {
                 // Share the player's painted-line projection and physical lane
                 // distance. Mixing the signal's X with the stop line's Y shifts
                 // the effective bar on bends, especially for long vehicles.
-                var trafficLength = vehicleFootprint(t.type).length;
-                var mainApproach = playerControlApproach(infiniteWorldRef.current, s, t, trafficLength);
+                var trafficLength = vehicleFootprint(_rrItem.type).length;
+                var mainApproach = playerControlApproach(infiniteWorldRef.current, s, _rrItem, trafficLength);
                 var frontDistance = controlApproachDistanceMeters(infiniteWorldRef.current, mainApproach, signalDetectRange);
                 if (mainApproach.approachGroup !== 'main' || frontDistance == null) return;
                 // zn34: a flagger's STOP still holds a driver nudged just over its line
@@ -19728,15 +20528,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var rel = { ahead: frontDistance + trafficLength * 0.5 };
                 if (frontDistance < signalDetectRange) {
                   var mainMovementIndication = s.type === 'light'
-                    ? trafficSignalMovementIndication(s, 'main', t._turnIntent || 'straight')
+                    ? trafficSignalMovementIndication(s, 'main', _rrItem._turnIntent || 'straight')
                     : null;
                   var controlledStop = s.type === 'flagger'
                     ? flaggerStopsDirection(s.state, forwardSign)
                     : (s.type === 'stop' || mainMovementIndication === 'red');
                   var mainMovement = intersectionMovementPath(
-                    'main', forwardSign, t._turnIntent || 'straight');
+                    'main', forwardSign, _rrItem._turnIntent || 'straight');
                   if (!intersectionExitClear(infiniteWorldRef.current, s, mainMovement,
-                      traffic, t.id, 6)) {
+                      traffic, _rrItem.id, 6)) {
                     controlledStop = true;
                   }
                   if (controlledStop) {
@@ -19750,13 +20550,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       activeStopSign = s; activeStopDist = rel.ahead;
                     }
                     // yl36: the red that follows a yellow this driver chose to stop for
-                    if (t._rrYellow && t._rrYellow.stop && t._rrYellow.signal === s) aiYellowStopFor = s;
+                    if (_rrItem._rrYellow && _rrItem._rrYellow.stop && _rrItem._rrYellow.signal === s) aiYellowStopFor = s;
                   } else if (mainMovementIndication === 'yellow') {
                     // Stop for yellow whenever a comfortable stop remains possible.
                     // Continue only from the true dilemma zone.
-                    var yellowFront = vehicleFootprint(t.type).length * 0.5 + 0.25;
+                    var yellowFront = vehicleFootprint(_rrItem.type).length * 0.5 + 0.25;
                     var yellowStopNeed = yellowFront + 0.4 + (aiSpeed * aiSpeed) / (2 * 3.5);
-                    if (rrAiYellowStops(t, s, 'main', rel.ahead, yellowStopNeed, yellowFront, aiSpeed, timeRef.current)) {
+                    if (rrAiYellowStops(_rrItem, s, 'main', rel.ahead, yellowStopNeed, yellowFront, aiSpeed, timeRef.current)) {
                       slowFor = Math.max(slowFor, 2);
                       if (rel.ahead < activeControlDist) {
                         activeControl = s; activeControlDist = rel.ahead;
@@ -19768,11 +20568,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               } else {
                 // Cross-street car: project the painted stop line through the same
                 // rotated local frame as the road, rather than assuming a world-X approach.
-                if (t._chunk != null && s._chunk !== t._chunk) return;
+                if (_rrItem._chunk != null && s._chunk !== _rrItem._chunk) return;
                 var crossSignalStation = signalStationFor(s);
                 var crossSignalCenter = infiniteWorldRef.current && infiniteWorldRef.current.spline
                   ? mainRoadWorldPoint(infiniteWorldRef.current, crossSignalStation, 0) : s;
-                var crossSignalPose = t._crossPose || crossStreetPose(crossSignalCenter.x, crossSignalCenter.y,
+                var crossSignalPose = _rrItem._crossPose || crossStreetPose(crossSignalCenter.x, crossSignalCenter.y,
                   infiniteWorldRef.current && infiniteWorldRef.current.spline
                     ? infiniteWorldRef.current.spline.headingAt(crossSignalStation) : 0, 6.5, CROSS_STREET_LENGTH);
                 // tr32: the cross-street stop line is 4.1 m from the main road's
@@ -19785,7 +20585,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var crossMainEdge = roadLayoutFor(getTrafficProfileAt(crossSignalStation)).roadHalfWidth + 0.6;
                 if (Math.abs(crossStopLine) < crossMainEdge) crossStopLine = (crossStopLine < 0 ? -1 : 1) * crossMainEdge;
                 var crossControlPoint = crossStreetWorldPoint(crossSignalPose,
-                  crossStopLine, t.laneOffset || 0);
+                  crossStopLine, _rrItem.laneOffset || 0);
                 var distToCross = aheadOf(crossControlPoint.x, crossControlPoint.y).ahead;
                 if (distToCross > 0 && distToCross < signalDetectRange) {
                   if (s.type === 'stop') {
@@ -19795,21 +20595,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (distToCross < activeStopDist) { activeStopSign = s; activeStopDist = distToCross; }
                   } else {
                     var crossIndication = trafficSignalMovementIndication(
-                      s, 'cross', t._turnIntent || 'straight');
+                      s, 'cross', _rrItem._turnIntent || 'straight');
                     var crossMovement = intersectionMovementPath(
-                      'cross', forwardSign, t._turnIntent || 'straight');
+                      'cross', forwardSign, _rrItem._turnIntent || 'straight');
                     var crossExitClear = intersectionExitClear(
-                      infiniteWorldRef.current, s, crossMovement, traffic, t.id, 6);
+                      infiniteWorldRef.current, s, crossMovement, traffic, _rrItem.id, 6);
                     // yl36: a cross-street driver at a yellow makes the same choice as a main-road one.
-                    var crossYellowFront = vehicleFootprint(t.type).length * 0.5 + 0.25;
-                    var crossYellowGo = crossIndication === 'yellow' && !rrAiYellowStops(t, s, 'cross', distToCross,
+                    var crossYellowFront = vehicleFootprint(_rrItem.type).length * 0.5 + 0.25;
+                    var crossYellowGo = crossIndication === 'yellow' && !rrAiYellowStops(_rrItem, s, 'cross', distToCross,
                       crossYellowFront + 0.4 + (aiSpeed * aiSpeed) / (2 * 3.5), crossYellowFront, aiSpeed, timeRef.current);
                     if ((crossIndication !== 'green' &&
                          crossIndication !== 'green_arrow' &&
                          crossIndication !== 'flashing_yellow' && !crossYellowGo) || !crossExitClear) {
                       slowFor = Math.max(slowFor, 2);
                       if (distToCross < activeControlDist) { activeControl = s; activeControlDist = distToCross; }
-                      if (crossIndication === 'yellow' || (t._rrYellow && t._rrYellow.stop && t._rrYellow.signal === s)) aiYellowStopFor = s;
+                      if (crossIndication === 'yellow' || (_rrItem._rrYellow && _rrItem._rrYellow.stop && _rrItem._rrYellow.signal === s)) aiYellowStopFor = s;
                     }
                   }
                 }
@@ -19819,15 +20619,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // separate from intersection controls that still use center distances.
             var railStopDistance = Infinity;
             var rrControls = infiniteWorldRef.current && infiniteWorldRef.current._railroadCrossings;
-            if (!t.crossStreet && rrControls) rrControls.forEach(function(rrControl) {
-              var rrApproach = railroadApproach(t, rrControl, t.type, null, infiniteWorldRef.current);
-              var rrMandatoryStop = railroadRequiresFullStop(t.type, rrControl);
-              var rrRecord = rrMandatoryStop ? updateRailroadStop(t, rrControl, rrApproach, dt) : null;
+            if (!_rrItem.crossStreet && rrControls) rrControls.forEach(function(rrControl) {
+              var rrApproach = railroadApproach(_rrItem, rrControl, _rrItem.type, null, infiniteWorldRef.current);
+              var rrMandatoryStop = railroadRequiresFullStop(_rrItem.type, rrControl);
+              var rrRecord = rrMandatoryStop ? updateRailroadStop(_rrItem, rrControl, rrApproach, dt) : null;
               if (!rrApproach.inLane || !rrApproach.towardCrossing ||
                   rrApproach.distanceToLine < -1e-6 || rrApproach.distanceToLine > signalDetectRange) return;
               if (railroadCrossingControlState(timeRef.current, rrControl).stopRequired ||
                   (rrMandatoryStop && !(rrRecord && rrRecord.complete))) {
-                var holdInZone = rrApproach.inStopZone && Math.abs(t.speed) < 0.15;
+                var holdInZone = rrApproach.inStopZone && Math.abs(_rrItem.speed) < 0.15;
                 railStopDistance = Math.min(railStopDistance, holdInZone ? 0 : Math.max(0, rrApproach.distanceToLine));
               } else if (rrControl.activeControl === false && rrApproach.distanceToLine < 12) {
                 slowFor = Math.max(slowFor, 1);
@@ -19836,10 +20636,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // AI anticipates the same finite, rotated speed-bump features used by
             // player contact instead of discovering them only after impact.
             var aiBumps = infiniteWorldRef.current && infiniteWorldRef.current._speedBumps;
-            if (!t.crossStreet && aiBumps) aiBumps.forEach(function(aiBump) {
+            if (!_rrItem.crossStreet && aiBumps) aiBumps.forEach(function(aiBump) {
               var bumpTanX = Math.sin(aiBump.heading || 0), bumpTanY = Math.cos(aiBump.heading || 0);
               var bumpPerpX = Math.cos(aiBump.heading || 0), bumpPerpY = -Math.sin(aiBump.heading || 0);
-              var bumpDx = aiBump.centerX - t.x, bumpDy = aiBump.centerY - t.y;
+              var bumpDx = aiBump.centerX - _rrItem.x, bumpDy = aiBump.centerY - _rrItem.y;
               var bumpAhead = bumpDx * forwardX + bumpDy * forwardY;
               var bumpLateral = Math.abs(bumpDx * bumpPerpX + bumpDy * bumpPerpY);
               if (bumpAhead > 0 && bumpAhead < 18 && bumpLateral <= aiBump.halfWidth + 1) {
@@ -19850,27 +20650,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // on green. This prevents the prior corner-cutting conflict where AI
             // immediately crossed an oncoming vehicle's path.
             // zn34: and so does a turn across the oncoming lane (see rrTurnCrossesOncoming).
-            var crossesOncoming = !t.crossStreet && !!t._turnIntent &&
-              rrTurnCrossesOncoming('main', forwardSign, t._turnIntent);
-            if (!t.crossStreet && (t._turnIntent === 'left' || crossesOncoming) && t._turnSignal) {
+            var crossesOncoming = !_rrItem.crossStreet && !!_rrItem._turnIntent &&
+              rrTurnCrossesOncoming('main', forwardSign, _rrItem._turnIntent);
+            if (!_rrItem.crossStreet && (_rrItem._turnIntent === 'left' || crossesOncoming) && _rrItem._turnSignal) {
               var leftStopY = intersectionStopLineCoordinate(
-                signalStationFor(t._turnSignal), forwardSign);
+                signalStationFor(_rrItem._turnSignal), forwardSign);
               // tf37: the stop line's point on the road (leftStopY is a station; paired with the
               // light's world x it was a point off the road on a bend, and the wait came too late).
               var leftStopPoint = infiniteWorldRef.current && infiniteWorldRef.current.spline
-                ? mainRoadWorldPoint(infiniteWorldRef.current, leftStopY, t.laneOffset || 0) : { x: t._turnSignal.x, y: leftStopY };
+                ? mainRoadWorldPoint(infiniteWorldRef.current, leftStopY, _rrItem.laneOffset || 0) : { x: _rrItem._turnSignal.x, y: leftStopY };
               var leftStopRel = aheadOf(leftStopPoint.x, leftStopPoint.y);
               if (leftStopRel.ahead > 0 && leftStopRel.ahead < signalDetectRange) {
-                var leftGap = leftTurnGapState(traffic, t, t._turnSignal, carRef.current,
+                var leftGap = leftTurnGapState(traffic, _rrItem, _rrItem._turnSignal, carRef.current,
                   infiniteWorldRef.current);
-                if (crossesOncoming && !rrTurnAcrossGapClear(infiniteWorldRef.current, traffic, t,
-                    t._turnSignal, carRef.current, 'main', forwardSign, t._turnIntent)) leftGap = { clear: false };
+                if (crossesOncoming && !rrTurnAcrossGapClear(infiniteWorldRef.current, traffic, _rrItem,
+                    _rrItem._turnSignal, carRef.current, 'main', forwardSign, _rrItem._turnIntent)) leftGap = { clear: false };
                 var protectedLeft = trafficSignalMovementIndication(
-                  t._turnSignal, 'main', 'left') === 'green_arrow';
+                  _rrItem._turnSignal, 'main', 'left') === 'green_arrow';
                 if (!protectedLeft && !leftGap.clear) {
                   slowFor = Math.max(slowFor, 2);
                   if (leftStopRel.ahead < activeControlDist) {
-                    activeControl = t._turnSignal;
+                    activeControl = _rrItem._turnSignal;
                     activeControlDist = leftStopRel.ahead;
                   }
                 }
@@ -19881,11 +20681,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // (and the player). If the intersection is clear, proceed. Otherwise stay put.
             // Each vehicle gets its own random wait (1.2–3.2s) + small per-vehicle jitter
             // to break ties so two AIs at a 4-way don't both move on the same frame.
-            var stoppedAtSign = activeStopDist <= vehicleFootprint(t.type).length * 0.5 + 1.5;
-            if (activeStopSign && stoppedAtSign && slowFor === 2 && Math.abs(t.speed) < 0.4) {
+            var stoppedAtSign = activeStopDist <= vehicleFootprint(_rrItem.type).length * 0.5 + 1.5;
+            if (activeStopSign && stoppedAtSign && slowFor === 2 && Math.abs(_rrItem.speed) < 0.4) {
               var stopKey = (activeStopSign.x | 0) + '_' + (activeStopSign.y | 0);
-              if (!t._stopArrivedAt) {
-                t._stopArrivedAt = timeRef.current;
+              if (!_rrItem._stopArrivedAt) {
+                _rrItem._stopArrivedAt = timeRef.current;
                 // Enqueue ourselves at this sign so the first car to arrive gets
                 // priority. Without this, two cars at a 4-way could each defer
                 // to the other forever.
@@ -19906,13 +20706,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
                 var alreadyQ = false;
                 for (var aqi = 0; aqi < arrivalQ.length; aqi++) {
-                  if (arrivalQ[aqi].vehicleId === t.id) { alreadyQ = true; break; }
+                  if (arrivalQ[aqi].vehicleId === _rrItem.id) { alreadyQ = true; break; }
                 }
-                if (!alreadyQ) arrivalQ.push({ vehicleId: t.id, arrivedAt: timeRef.current });
+                if (!alreadyQ) arrivalQ.push({ vehicleId: _rrItem.id, arrivedAt: timeRef.current });
               }
-              if (t._stopWaitTarget == null) t._stopWaitTarget = 1.2 + Math.random() * 2.0 + (idx % 7) * 0.08;
-              var waitedFor = timeRef.current - t._stopArrivedAt;
-              if (waitedFor >= t._stopWaitTarget) {
+              if (_rrItem._stopWaitTarget == null) _rrItem._stopWaitTarget = 1.2 + Math.random() * 2.0 + (idx % 7) * 0.08;
+              var waitedFor = timeRef.current - _rrItem._stopArrivedAt;
+              if (waitedFor >= _rrItem._stopWaitTarget) {
                 // Right-of-way gate: are we the front of the arrival queue?
                 // Prune stale entries (>10s) before checking — covers the case
                 // where a queued car got recycled or teleported off.
@@ -19933,15 +20733,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   if (!headStale) break;
                   arrivalQ2.shift();
                 }
-                if (arrivalQ2.length > 0 && arrivalQ2[0].vehicleId !== t.id) {
+                if (arrivalQ2.length > 0 && arrivalQ2[0].vehicleId !== _rrItem.id) {
                   // Someone arrived first — yield and re-check soon.
-                  t._stopWaitTarget = waitedFor + 0.4;
+                  _rrItem._stopWaitTarget = waitedFor + 0.4;
                   return;
                 }
                 // tr32: the learner is part of the order of arrival. A learner who
                 // stopped at this sign before this driver goes first.
-                if (rrLearnerHasStopSignPriority(activeStopSign._playerArrivedAt, t._stopArrivedAt, timeRef.current)) {
-                  t._stopWaitTarget = waitedFor + 0.4;
+                if (rrLearnerHasStopSignPriority(activeStopSign._playerArrivedAt, _rrItem._stopArrivedAt, timeRef.current)) {
+                  _rrItem._stopWaitTarget = waitedFor + 0.4;
                   return;
                 }
                 // Wait satisfied — look both ways before going.
@@ -19972,46 +20772,46 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
                 if (intersectionClear) {
                   var exitMovement = intersectionMovementPath(
-                    t.crossStreet ? 'cross' : 'main',
-                    t.crossStreet ? (t._crossDirection || forwardSign) : forwardSign,
-                    t._turnIntent || 'straight');
+                    _rrItem.crossStreet ? 'cross' : 'main',
+                    _rrItem.crossStreet ? (_rrItem._crossDirection || forwardSign) : forwardSign,
+                    _rrItem._turnIntent || 'straight');
                   intersectionClear = intersectionExitClear(
                     infiniteWorldRef.current, activeStopSign, exitMovement,
-                    traffic, t.id, 6);
+                    traffic, _rrItem.id, 6);
                 }
                 // zn34: a turn across the oncoming lane, or a cross-street driver
                 // entering the main road, waits for a gap (rrTurnAcrossGapClear).
                 if (intersectionClear && rrTurnCrossesOncoming(exitMovement.approachGroup, exitMovement.travelSign, exitMovement.turnIntent) &&
-                    !rrTurnAcrossGapClear(infiniteWorldRef.current, traffic, t, activeStopSign, carRef.current,
+                    !rrTurnAcrossGapClear(infiniteWorldRef.current, traffic, _rrItem, activeStopSign, carRef.current,
                       exitMovement.approachGroup, exitMovement.travelSign, exitMovement.turnIntent)) {
                   intersectionClear = false;
                 }
                 if (intersectionClear) {
-                  var reservationApproach = t.crossStreet ? 'cross' : 'main';
-                  var reservationDirection = t.crossStreet
-                    ? (t._crossDirection || forwardSign) : forwardSign;
+                  var reservationApproach = _rrItem.crossStreet ? 'cross' : 'main';
+                  var reservationDirection = _rrItem.crossStreet
+                    ? (_rrItem._crossDirection || forwardSign) : forwardSign;
                   var reservationMovement = intersectionMovementPath(
-                    reservationApproach, reservationDirection, t._turnIntent || 'straight');
+                    reservationApproach, reservationDirection, _rrItem._turnIntent || 'straight');
                   intersectionClear = requestIntersectionReservation(
-                    intersectionReservationRef.current, stopKey, t.id,
+                    intersectionReservationRef.current, stopKey, _rrItem.id,
                     reservationMovement, timeRef.current, 2.8);
                 }
                 if (intersectionClear) {
                   // Release — downgrade slowFor so target speed returns to normal
                   slowFor = 0;
-                  t._stopReleasedAt = timeRef.current;
-                  t._stopArrivedAt = 0;
-                  t._stopWaitTarget = null;
+                  _rrItem._stopReleasedAt = timeRef.current;
+                  _rrItem._stopArrivedAt = 0;
+                  _rrItem._stopWaitTarget = null;
                   // Pop ourselves off the arrival queue so the next car gets priority.
                   var releaseQ = stopSignQueueRef.current[stopKey];
                   if (releaseQ) {
                     for (var rqi = releaseQ.length - 1; rqi >= 0; rqi--) {
-                      if (releaseQ[rqi].vehicleId === t.id) releaseQ.splice(rqi, 1);
+                      if (releaseQ[rqi].vehicleId === _rrItem.id) releaseQ.splice(rqi, 1);
                     }
                   }
                 } else {
                   // Not clear — extend the wait by 0.6s and try again
-                  t._stopWaitTarget = waitedFor + 0.6;
+                  _rrItem._stopWaitTarget = waitedFor + 0.6;
                 }
               }
             } else if (!activeStopSign || !stoppedAtSign) {
@@ -20019,12 +20819,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // into the queue requires a fresh stop when it reaches the front.
               // Don't bother removing ourselves from any queue here; stale entries
               // get pruned by the >10s check above.
-              t._stopArrivedAt = 0;
-              t._stopWaitTarget = null;
+              _rrItem._stopArrivedAt = 0;
+              _rrItem._stopWaitTarget = null;
             }
             // Within 1.5s of a release, keep slowFor low so we actually accelerate away
             // even if we cross the sign's detection range again on the next frame.
-            if (t._stopReleasedAt && timeRef.current - t._stopReleasedAt < 1.5) {
+            if (_rrItem._stopReleasedAt && timeRef.current - _rrItem._stopReleasedAt < 1.5) {
               slowFor = Math.min(slowFor, 1);
             }
             // Rider queues below use physical road and body clearance.
@@ -20078,16 +20878,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // ── Yield to emergency vehicles: pull right + slow ──
             // When an emergency vehicle is active, every traffic car slows dramatically
             // and shifts its lane offset toward the right shoulder (outer edge).
-            t._emPullOverHeld = false;
+            _rrItem._emPullOverHeld = false;
             if (emergency && !emergency.responded) {
               var erel = aheadOf(emergency.x, emergency.y);
               // Curve-safe "on the same road" check: both AI and emergency project onto
               // the spline; their perpendicular offsets should be within ~road width.
               var emRoadCheck = true;
-              if (!t.crossStreet) {
+              if (!_rrItem.crossStreet) {
                 var emiwSp = infiniteWorldRef.current && infiniteWorldRef.current.spline;
                 if (emiwSp) {
-                  var aiRoadFrame = mainRoadLocalPoint(infiniteWorldRef.current, t.x, t.y);
+                  var aiRoadFrame = mainRoadLocalPoint(infiniteWorldRef.current, _rrItem.x, _rrItem.y);
                   var emRoadFrame = mainRoadLocalPoint(infiniteWorldRef.current,
                     emergency.x, emergency.y);
                   emRoadCheck = Math.abs(aiRoadFrame.lateral - emRoadFrame.lateral) < 6;
@@ -20101,58 +20901,58 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (Math.abs(erel.ahead) < 20 && emRoadCheck) {
                 slowFor = Math.max(slowFor, 1);
                 // Shift toward the outer edge — direction-dependent.
-                if (!t.crossStreet && t.laneOffset !== undefined) {
-                  var emergencyTravelSign = t.heading > 0 ? 1 : -1;
-                  var emergencyProfile = getTrafficProfileAt(roadStationFor(t));
+                if (!_rrItem.crossStreet && _rrItem.laneOffset !== undefined) {
+                  var emergencyTravelSign = _rrItem.heading > 0 ? 1 : -1;
+                  var emergencyProfile = getTrafficProfileAt(roadStationFor(_rrItem));
                   var pullOver = trafficRightShoulderOffset(
                     emergencyProfile, emergencyTravelSign);
-                  if (!t._emergencyPullOver) {
-                    t._emergencyHomeLaneOffset = nearestAuthoredTrafficLaneOffset(
-                      emergencyProfile, emergencyTravelSign, t.laneOffset);
+                  if (!_rrItem._emergencyPullOver) {
+                    _rrItem._emergencyHomeLaneOffset = nearestAuthoredTrafficLaneOffset(
+                      emergencyProfile, emergencyTravelSign, _rrItem.laneOffset);
                   }
-                  t._emergencyPullOver = true;
+                  _rrItem._emergencyPullOver = true;
                   // Cancel any in-flight lane change so it doesn't overwrite the pullover.
-                  if (t._pendingLaneOffset !== undefined && t._pendingLaneOffset !== null) {
-                    t._pendingLaneOffset = null;
-                    t._pendingLaneTimer = 0;
-                    t._blinkerCancelTimer = 0;
-                    t.blinker = 1; // right signal — pulling right
+                  if (_rrItem._pendingLaneOffset !== undefined && _rrItem._pendingLaneOffset !== null) {
+                    _rrItem._pendingLaneOffset = null;
+                    _rrItem._pendingLaneTimer = 0;
+                    _rrItem._blinkerCancelTimer = 0;
+                    _rrItem.blinker = 1; // right signal — pulling right
                   }
                   // Gradual pull-over (not instant snap)
                   // sh40: not across a lane or onto a shoulder that is taken: stop in lane instead.
-                  var emPullStep = trafficEmergencyLaneStep(infiniteWorldRef.current, t, pullOver, dt, emergencyStripOccupants());
-                  t.laneOffset = emPullStep.offset;
-                  t._emPullOverHeld = emPullStep.held;
+                  var emPullStep = trafficEmergencyLaneStep(infiniteWorldRef.current, _rrItem, pullOver, dt, emergencyStripOccupants());
+                  _rrItem.laneOffset = emPullStep.offset;
+                  _rrItem._emPullOverHeld = emPullStep.held;
                 }
-              } else if (t._emergencyPullOver) {
+              } else if (_rrItem._emergencyPullOver) {
                 // The emergency vehicle has passed. Return to the exact authored
                 // lane this car occupied before pulling over.
-                var returnTravelSign = t.heading > 0 ? 1 : -1;
-                var returnProfile = getTrafficProfileAt(roadStationFor(t));
-                var returnLane = isFinite(t._emergencyHomeLaneOffset)
-                  ? t._emergencyHomeLaneOffset
-                  : nearestAuthoredTrafficLaneOffset(returnProfile, returnTravelSign, t.laneOffset);
-                t.laneOffset = trafficEmergencyLaneStep(infiniteWorldRef.current, t, returnLane, dt, emergencyStripOccupants()).offset;
-                if (Math.abs(t.laneOffset - returnLane) < 0.1) {
-                  t.laneOffset = returnLane;
-                  t._emergencyPullOver = false;
-                  t._emergencyHomeLaneOffset = null;
+                var returnTravelSign = _rrItem.heading > 0 ? 1 : -1;
+                var returnProfile = getTrafficProfileAt(roadStationFor(_rrItem));
+                var returnLane = isFinite(_rrItem._emergencyHomeLaneOffset)
+                  ? _rrItem._emergencyHomeLaneOffset
+                  : nearestAuthoredTrafficLaneOffset(returnProfile, returnTravelSign, _rrItem.laneOffset);
+                _rrItem.laneOffset = trafficEmergencyLaneStep(infiniteWorldRef.current, _rrItem, returnLane, dt, emergencyStripOccupants()).offset;
+                if (Math.abs(_rrItem.laneOffset - returnLane) < 0.1) {
+                  _rrItem.laneOffset = returnLane;
+                  _rrItem._emergencyPullOver = false;
+                  _rrItem._emergencyHomeLaneOffset = null;
                 }
               }
-            } else if (t._emergencyPullOver) {
+            } else if (_rrItem._emergencyPullOver) {
               // Emergency is gone or has been acknowledged; finish the same
               // lane-preserving recovery even without an active responder.
-              var returnTravelSignPost = t.heading > 0 ? 1 : -1;
-              var returnProfilePost = getTrafficProfileAt(roadStationFor(t));
-              var returnLanePost = isFinite(t._emergencyHomeLaneOffset)
-                ? t._emergencyHomeLaneOffset
+              var returnTravelSignPost = _rrItem.heading > 0 ? 1 : -1;
+              var returnProfilePost = getTrafficProfileAt(roadStationFor(_rrItem));
+              var returnLanePost = isFinite(_rrItem._emergencyHomeLaneOffset)
+                ? _rrItem._emergencyHomeLaneOffset
                 : nearestAuthoredTrafficLaneOffset(
-                    returnProfilePost, returnTravelSignPost, t.laneOffset);
-              t.laneOffset = trafficEmergencyLaneStep(infiniteWorldRef.current, t, returnLanePost, dt, emergencyStripOccupants()).offset;
-              if (Math.abs(t.laneOffset - returnLanePost) < 0.1) {
-                t.laneOffset = returnLanePost;
-                t._emergencyPullOver = false;
-                t._emergencyHomeLaneOffset = null;
+                    returnProfilePost, returnTravelSignPost, _rrItem.laneOffset);
+              _rrItem.laneOffset = trafficEmergencyLaneStep(infiniteWorldRef.current, _rrItem, returnLanePost, dt, emergencyStripOccupants()).offset;
+              if (Math.abs(_rrItem.laneOffset - returnLanePost) < 0.1) {
+                _rrItem.laneOffset = returnLanePost;
+                _rrItem._emergencyPullOver = false;
+                _rrItem._emergencyHomeLaneOffset = null;
               }
             }
             // ── Defensive-driver awareness: erratic player expansion ──
@@ -20166,21 +20966,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (statsRef.current.hardBrakes >= 3) erraticMult = Math.max(erraticMult, 1.3);
             // Follow car ahead — distance scaled by personality.followMult + erraticMult (direction-aware).
             // tr32: never less than the taught gap (an "assertive" driver used 0.9 of it).
-            var followFar = metersToWorldUnits(recommendedFollowingMeters(Math.abs(t.speed), scn.weather, Math.max(1, pers.followMult * erraticMult)));
+            var followFar = metersToWorldUnits(recommendedFollowingMeters(Math.abs(_rrItem.speed), scn.weather, Math.max(1, pers.followMult * erraticMult)));
             var followNear = Math.max(6, followFar * 0.5);
             traffic.forEach(function(other, j) {
               if (j === idx) return;
               // Same-lane detection must be curve-safe: use laneOffset proximity, not world X.
               // Also require same-direction (otherwise oncoming traffic would trigger braking).
-              if (!t.crossStreet && !other.crossStreet) {
+              if (!_rrItem.crossStreet && !other.crossStreet) {
                 // Use road station rather than raw world Y. Raw Y compresses
                 // distance on bends and can reverse ordering on a tight curve,
                 // which made AI brake late and stack into a leader.
                 var aiFollowState = followingVehicleRoadState(
-                  infiniteWorldRef.current, t, other, 1.0);
+                  infiniteWorldRef.current, _rrItem, other, 1.0);
                 if (!aiFollowState.eligible || !aiFollowState.sameLane) return;
                 if (!(aiFollowState.ahead > 0)) return;
-                var otherAhead = followingCenterDistance(infiniteWorldRef.current, t, other, aiFollowState);
+                var otherAhead = followingCenterDistance(infiniteWorldRef.current, _rrItem, other, aiFollowState);
                 if (otherAhead > 0 && otherAhead < followNear) slowFor = Math.max(slowFor, 2);
                 else if (otherAhead > 0 && otherAhead < followFar) slowFor = Math.max(slowFor, 1);
                 // ── AI-vs-AI emergency brake ──
@@ -20188,9 +20988,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // > 2 m/s), apply a hard decel burst — the soft 0.5s speed lerp alone
                 // wasn't enough to prevent rear-ends in heavy traffic. Mirrors the player-
                 // vs-AI AEB logic so AI cars don't stack into each other.
-                if (otherAhead > 0 && otherAhead < 3 && t.speed - other.speed > 2) {
-                  t.speed = Math.max(0, t.speed - 8 * dt); // ~0.8g hard decel
-                  t._aeb = true;
+                if (otherAhead > 0 && otherAhead < 3 && _rrItem.speed - other.speed > 2) {
+                  _rrItem.speed = Math.max(0, _rrItem.speed - 8 * dt); // ~0.8g hard decel
+                  _rrItem._aeb = true;
                 }
                 return;
               }
@@ -20201,10 +21001,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               else if (otherRel.ahead > 0 && otherRel.ahead < followFar) slowFor = Math.max(slowFor, 1);
             });
             var pedestrianControl = trafficPedestrianControl(
-              infiniteWorldRef.current, t, peds, signals, dt);
-            t._pedestrianYielding = pedestrianControl.required;
+              infiniteWorldRef.current, _rrItem, peds, signals, dt);
+            _rrItem._pedestrianYielding = pedestrianControl.required;
             // If THIS vehicle is a school bus with active stop-arm, it must be stopped.
-            if (t.type === 'schoolbus' && t._stopArmActive) slowFor = 2;
+            if (_rrItem.type === 'schoolbus' && _rrItem._stopArmActive) slowFor = 2;
             // ── Yield to school buses with red flashers (stop-arm extended) ──
             // Use the shared legal road-frame model. This catches opposite outer
             // lanes on wide undivided roads and exempts traffic across a physical
@@ -20213,10 +21013,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (j4 === idx || other4.type !== 'schoolbus' ||
                   !other4._stopArmActive) return;
               var busRequirement = schoolBusStopRequirement(
-                infiniteWorldRef.current, getTrafficProfileAt(roadStationFor(t)), t, other4);
+                infiniteWorldRef.current, getTrafficProfileAt(roadStationFor(_rrItem)), _rrItem, other4);
               if (!busRequirement.required || busRequirement.ahead <= 0) return;
               var busPlanDistance = schoolBusApproachDistanceWorld(
-                t.speed, scn.weather);
+                _rrItem.speed, scn.weather);
               if (busRequirement.ahead < busPlanDistance) {
                 slowFor = Math.max(slowFor, 2);
               }
@@ -20228,34 +21028,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // raw-X coordinate while transiting the intersection.
             var playerCar = carRef.current;
             var playerTrafficSize = vehicleFootprint(currentVehicle && currentVehicle.id);
-            var followerTrafficSize = vehicleFootprint(t.type);
+            var followerTrafficSize = vehicleFootprint(_rrItem.type);
             var playerFollowLaneTolerance =
               (playerTrafficSize.width + followerTrafficSize.width) * 0.5 + 0.25;
-            var playerFollowState = !t.crossStreet
-              ? followingVehicleRoadState(infiniteWorldRef.current, t, playerCar,
+            var playerFollowState = !_rrItem.crossStreet
+              ? followingVehicleRoadState(infiniteWorldRef.current, _rrItem, playerCar,
                 playerFollowLaneTolerance)
               : null;
             var playerSameLane = !!(playerFollowState && playerFollowState.eligible &&
               playerFollowState.sameLane);
             var playerAhead = playerSameLane
-              ? followingCenterDistance(infiniteWorldRef.current, t, playerCar, playerFollowState) : Infinity;
-            if (playerSameLane && !t.crossStreet) {
+              ? followingCenterDistance(infiniteWorldRef.current, _rrItem, playerCar, playerFollowState) : Infinity;
+            if (playerSameLane && !_rrItem.crossStreet) {
               if (playerAhead > 0 && playerAhead < 3) {
                 // Very close behind player — EMERGENCY AUTOMATIC BRAKING (AEB-style).
                 // Real modern cars brake at up to 1g when a collision is imminent.
                 // We set the AI's target speed to 0 AND apply an extra decel burst.
                 slowFor = Math.max(slowFor, 2);
-                t._aeb = true;
-                t.speed = Math.max(0, t.speed - 8 * dt); // hard ~0.8g deceleration burst
+                _rrItem._aeb = true;
+                _rrItem.speed = Math.max(0, _rrItem.speed - 8 * dt); // hard ~0.8g deceleration burst
                 // If the emergency brake wasn't enough → crash. Attribute fault correctly.
-                if (t.speed > 2 && playerAhead < 1.2 &&
-                    roadUserImpactClosingState(playerCar, t).closingSpeed > 0.5) {
-                  if (!t._rearEndCooldown || timeRef.current - t._rearEndCooldown > 8) {
-                    t._rearEndCooldown = timeRef.current;
+                if (_rrItem.speed > 2 && playerAhead < 1.2 &&
+                    roadUserImpactClosingState(playerCar, _rrItem).closingSpeed > 0.5) {
+                  if (!_rrItem._rearEndCooldown || timeRef.current - _rrItem._rearEndCooldown > 8) {
+                    _rrItem._rearEndCooldown = timeRef.current;
                     // Set the generic collision cooldown too — without this, the
                     // AI-vs-player collision check at ~line 8307 would fire on the
                     // same frame and double-charge the crash + safety penalty.
-                    t._hitCooldown = timeRef.current;
+                    _rrItem._hitCooldown = timeRef.current;
                     statsRef.current._lastCrashAt = timeRef.current;
                     // ── FAULT DETERMINATION ──
                     // Normally a rear-end = rear car's fault (following too close). BUT if the
@@ -20301,18 +21101,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       eventToastRef.current = { msg: '⚠️ The car behind hit you. That driver was following too closely.', until: timeRef.current + 5 };
                       speak('You were rear-ended. The driver behind was following too closely.');
                     }
-                    applyTrafficImpactVelocity(playerCar, t, currentVehicle && currentVehicle.mass);
-                    separateVehicleAfterImpact(infiniteWorldRef.current, playerCar, t, 0.6);
+                    applyTrafficImpactVelocity(playerCar, _rrItem, currentVehicle && currentVehicle.mass);
+                    separateVehicleAfterImpact(infiniteWorldRef.current, playerCar, _rrItem, 0.6);
                     return; // The contact resolves this traffic vehicle's movement for this frame.
                   }
                 }
               } else if (playerAhead > 0 && playerAhead < 6) {
                 // Approaching player in our lane — slow down defensively.
                 // Emergency: if we're fast and closing hard, engage AEB mode.
-                var closingSpeed = t.speed - Math.abs(playerCar.speed);
+                var closingSpeed = _rrItem.speed - Math.abs(playerCar.speed);
                 if (closingSpeed > 6 && playerAhead < 4.5) {
-                  t._aeb = true;
-                  t.speed = Math.max(0, t.speed - 5 * dt); // hard brake
+                  _rrItem._aeb = true;
+                  _rrItem.speed = Math.max(0, _rrItem.speed - 5 * dt); // hard brake
                 }
                 // Approaching player — slow down
                 slowFor = Math.max(slowFor, 1);
@@ -20320,8 +21120,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // The old 30% threshold meant honks only triggered at near-stall speeds —
                 // a real driver behind you starts honking once you're well below traffic flow.
                 if (Math.abs(playerCar.speed) < scn.speedLimit * MPH_TO_MS * 0.5 && Math.abs(playerCar.speed) > 0.5) {
-                  if (!t._honkCooldown || timeRef.current - t._honkCooldown > 10) {
-                    t._honkCooldown = timeRef.current;
+                  if (!_rrItem._honkCooldown || timeRef.current - _rrItem._honkCooldown > 10) {
+                    _rrItem._honkCooldown = timeRef.current;
                     addToast('📢 Car behind you is honking — you\'re going too slow!');
                     // Play honk sound
                     try {
@@ -20341,7 +21141,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               } else if (playerAhead > 0 && playerAhead < 10) {
                 // Far behind player — just match speed if player is slower
-                if (Math.abs(playerCar.speed) < t.speed * 0.7) slowFor = Math.max(slowFor, 1);
+                if (Math.abs(playerCar.speed) < _rrItem.speed * 0.7) slowFor = Math.max(slowFor, 1);
               }
             }
             // Adjust speed. Look up the posted limit at this car's own y so AI
@@ -20349,7 +21149,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // wherever the player happens to be. Personality.speedBias drifts each
             // driver back toward their own +/- bias around the limit (was: only
             // applied at spawn, then immediately lerped away).
-            var speedLimitMph = getPostedLimitMphAt(roadStationFor(t));
+            var speedLimitMph = getPostedLimitMphAt(roadStationFor(_rrItem));
             var targetSpeed;
             if (slowFor === 2) {
               // Distance-aware deceleration for every active stop control: target
@@ -20359,7 +21159,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // fast approachers overshoot. Uses kinematic v² = 2·a·d so the
               // deceleration profile is smooth and physically grounded.
               if (activeControl && activeControlDist > 0) {
-                var aiFrontOverhang = vehicleFootprint(t.type).length * 0.5 + 0.25;
+                var aiFrontOverhang = vehicleFootprint(_rrItem.type).length * 0.5 + 0.25;
                 var stopLineDist = Math.max(0, activeControlDist - aiFrontOverhang);
                 if (stopLineDist > 0.3) {
                   var brakeA = 3.5; // m/s² — comfortable, well under panic stop
@@ -20391,8 +21191,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // ra33: 20 mph through a work zone's one-lane section and on the road
             // between two zones (38 m: at 35 mph a driver could not stop for the
             // next flagger and drove into the single lane against a STOP paddle).
-            if (!t.crossStreet && scn.id === 'construction' && infiniteWorldRef.current &&
-                workZoneSectionAt(infiniteWorldRef.current, roadStationFor(t), 40)) {
+            if (!_rrItem.crossStreet && scn.id === 'construction' && infiniteWorldRef.current &&
+                workZoneSectionAt(infiniteWorldRef.current, roadStationFor(_rrItem), 40)) {
               targetSpeed = Math.min(targetSpeed, 20 * MPH_TO_MS);
             }
             if (activeBumpDist < Infinity) {
@@ -20402,9 +21202,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Cap target speed when approaching or executing a turn so the car
             // doesn't barrel through the corner. ~12 mph through the turn,
             // ramping up smoothly with distance from the signal.
-            if (t._turnIntent && t._turnSignal && !t._turning) {
-              var dirSignTSp = Math.sin(t.heading) > 0 ? 1 : -1;
-              var dyTSp = (signalStationFor(t._turnSignal) - roadStationFor(t)) * dirSignTSp;
+            if (_rrItem._turnIntent && _rrItem._turnSignal && !_rrItem._turning) {
+              var dirSignTSp = Math.sin(_rrItem.heading) > 0 ? 1 : -1;
+              var dyTSp = (signalStationFor(_rrItem._turnSignal) - roadStationFor(_rrItem)) * dirSignTSp;
               if (dyTSp > 0 && dyTSp < 8) {
                 var turnApproachSpeed = (12 + dyTSp * 0.8) * MPH_TO_MS;
                 targetSpeed = Math.min(targetSpeed, turnApproachSpeed);
@@ -20416,52 +21216,52 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   Math.sqrt(turnEntryMps * turnEntryMps + 2 * 3.5 * (dyTSp - 8)) - 3.5 * 0.5));
               }
             }
-            if (t._turning) {
+            if (_rrItem._turning) {
               targetSpeed = Math.min(targetSpeed, 12 * MPH_TO_MS);
             }
             var playerFollowControl = null;
-            if (playerSameLane && !t.crossStreet && playerAhead > 0) {
+            if (playerSameLane && !_rrItem.crossStreet && playerAhead > 0) {
               var playerHeadingAlignment = Math.cos(
-                (Number(playerCar.heading) || 0) - (Number(t.heading) || 0));
+                (Number(playerCar.heading) || 0) - (Number(_rrItem.heading) || 0));
               var playerForwardSpeed = Math.max(0,
                 (Number(playerCar.speed) || 0) * playerHeadingAlignment);
               playerFollowControl = trafficFollowingControl(
                 playerAhead, playerFollowState.lateral, playerForwardSpeed,
-                Math.max(Number(t.speed) || 0, targetSpeed),
+                Math.max(Number(_rrItem.speed) || 0, targetSpeed),
                 playerTrafficSize.length, followerTrafficSize.length,
                 playerTrafficSize.width, followerTrafficSize.width, dt);
               targetSpeed = Math.min(targetSpeed, playerFollowControl.targetSpeed);
-              if (playerFollowControl.braking) t._aeb = true;
+              if (playerFollowControl.braking) _rrItem._aeb = true;
               // tr32: and keep the following gap the tool teaches behind the
               // learner (4 s dry), not a 1.5 m bumper gap.
               targetSpeed = Math.min(targetSpeed, trafficHeadwaySpeed(
                 playerAhead - (playerTrafficSize.length + followerTrafficSize.length) * 0.5,
-                playerForwardSpeed, t.speed, scn.weather, pers.followMult * erraticMult));
+                playerForwardSpeed, _rrItem.speed, scn.weather, pers.followMult * erraticMult));
             }
             // Every queue needs bumper clearance, including red lights and
             // railroad warnings. Center-only following can let a car overlap a
             // longer bus and push it through its stop line during separation.
             var trafficQueueSpeed = Infinity;
             traffic.forEach(function(leader) {
-              if (leader === t || !!leader.crossStreet !== !!t.crossStreet) return;
+              if (leader === _rrItem || !!leader.crossStreet !== !!_rrItem.crossStreet) return;
               var leadSize = vehicleFootprint(leader.type);
-              var relation = !t.crossStreet ? followingVehicleRoadState(infiniteWorldRef.current, t, leader,
+              var relation = !_rrItem.crossStreet ? followingVehicleRoadState(infiniteWorldRef.current, _rrItem, leader,
                 (leadSize.width + followerTrafficSize.width) / 2 + 0.25) : null;
               if ((relation && (!relation.eligible || !relation.sameLane || relation.ahead <= 0)) ||
-                  Math.cos(leader.heading - t.heading) < 0.5) return;
-              var rel = relation ? { ahead: followingCenterDistance(infiniteWorldRef.current, t, leader, relation),
+                  Math.cos(leader.heading - _rrItem.heading) < 0.5) return;
+              var rel = relation ? { ahead: followingCenterDistance(infiniteWorldRef.current, _rrItem, leader, relation),
                 lat: relation.lateral } : aheadOf(leader.x, leader.y);
               if (rel.ahead <= 0) return;
               var control = trafficFollowingControl(rel.ahead, rel.lat,
-                Math.max(0, leader.speed * Math.cos(leader.heading - t.heading)),
-                Math.max(t.speed, targetSpeed), leadSize.length, followerTrafficSize.length,
+                Math.max(0, leader.speed * Math.cos(leader.heading - _rrItem.heading)),
+                Math.max(_rrItem.speed, targetSpeed), leadSize.length, followerTrafficSize.length,
                 leadSize.width, followerTrafficSize.width, dt);
               if (control.following) trafficQueueSpeed = Math.min(trafficQueueSpeed, control.targetSpeed);
             });
             var riderQueueSpeed = Infinity;
             trafficRiders.forEach(function(rider) {
               var riderSize = vulnerableRoadUserFootprint(rider);
-              var angle = (Number(rider.heading) || 0) - (Number(t.heading) || 0);
+              var angle = (Number(rider.heading) || 0) - (Number(_rrItem.heading) || 0);
               var riderLength = Math.abs(Math.cos(angle)) * riderSize.length + Math.abs(Math.sin(angle)) * riderSize.width;
               var riderWidth = Math.abs(Math.cos(angle)) * riderSize.width + Math.abs(Math.sin(angle)) * riderSize.length;
               // tr32: bicycles now ride at the road edge, outside the lane. An AI
@@ -20469,16 +21269,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // stays behind them, as it did when they rode in the lane: the
               // rider's "lane" for following is 3 ft wider.
               var riderPassRoom = rider.type === 'cyclist' ? 3 / FT_PER_M : 0;
-              var relation = followingVehicleRoadState(infiniteWorldRef.current, t, rider,
+              var relation = followingVehicleRoadState(infiniteWorldRef.current, _rrItem, rider,
                 (riderWidth + followerTrafficSize.width) / 2 + 0.25 + riderPassRoom);
               if (!relation.eligible || !relation.sameLane || relation.ahead <= 0) return;
-              var ahead = followingCenterDistance(infiniteWorldRef.current, t, rider, relation);
+              var ahead = followingCenterDistance(infiniteWorldRef.current, _rrItem, rider, relation);
               var leadSpeed = Math.max(0, (Number(rider.speed) || 0) * Math.cos(angle));
               var control = trafficFollowingControl(ahead, Math.max(0, Math.abs(relation.lateral) - riderPassRoom), leadSpeed,
-                Math.max(t.speed, targetSpeed), riderLength, followerTrafficSize.length,
+                Math.max(_rrItem.speed, targetSpeed), riderLength, followerTrafficSize.length,
                 riderWidth, followerTrafficSize.width, dt);
               if (!control.following) return;
-              var stepTarget = Math.max(control.targetSpeed, Math.max(0, t.speed - 5.5 * Math.max(0, dt)));
+              var stepTarget = Math.max(control.targetSpeed, Math.max(0, _rrItem.speed - 5.5 * Math.max(0, dt)));
               var stoppingCap = Math.sqrt(leadSpeed * leadSpeed + 11 * Math.max(0, ahead - control.holdGap));
               riderQueueSpeed = Math.min(riderQueueSpeed, stepTarget, stoppingCap);
               // The rider updates later in the tick and may stop immediately.
@@ -20496,66 +21296,66 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               targetSpeed = Math.min(targetSpeed, Math.sqrt(2 * 3.5 * Math.max(0, railStopDistance - 0.3)));
             }
             // sh40: held in lane for an emergency vehicle (no room to pull over): stop there at 3.5 m/s2.
-            if (t._emPullOverHeld) targetSpeed = Math.min(targetSpeed, Math.max(0, t.speed - 3.5 * 0.5));
-            t.speed += (targetSpeed - t.speed) * speedLerp;
+            if (_rrItem._emPullOverHeld) targetSpeed = Math.min(targetSpeed, Math.max(0, _rrItem.speed - 3.5 * 0.5));
+            _rrItem.speed += (targetSpeed - _rrItem.speed) * speedLerp;
             if (pedestrianControl.required) {
-              t.speed = Math.min(t.speed, pedestrianControl.targetSpeed);
+              _rrItem.speed = Math.min(_rrItem.speed, pedestrianControl.targetSpeed);
               slowFor = Math.max(slowFor, pedestrianControl.targetSpeed < 0.1 ? 2 : 1);
             }
-            t.speed = Math.min(t.speed, trafficQueueSpeed, riderQueueSpeed);
+            _rrItem.speed = Math.min(_rrItem.speed, trafficQueueSpeed, riderQueueSpeed);
             if (slowFor === 2 && activeControl && dt > 0) {
-              var signalTravel = Math.max(0, activeControlDist - vehicleFootprint(t.type).length * 0.5 - 0.25);
+              var signalTravel = Math.max(0, activeControlDist - vehicleFootprint(_rrItem.type).length * 0.5 - 0.25);
               // tf37: no faster than the 3.5 m/s2 stopping profile, reached no harder than the
               // tyres allow (frictionCoef x g, as stoppingDistance); the one-frame stop below is
               // left only for a driver that cannot stop even so (it would run the red).
-              t.speed = Math.min(t.speed, Math.max(Math.sqrt(2 * 3.5 * signalTravel), aiSpeed - frictionCoef(scn.weather) * 9.81 * dt));
-              t.speed = Math.min(t.speed, signalTravel / dt);
+              _rrItem.speed = Math.min(_rrItem.speed, Math.max(Math.sqrt(2 * 3.5 * signalTravel), aiSpeed - frictionCoef(scn.weather) * 9.81 * dt));
+              _rrItem.speed = Math.min(_rrItem.speed, signalTravel / dt);
             }
             if (railStopDistance < Infinity && dt > 0) {
               // A late warning can arrive inside the normal braking distance.
               // Preserve a small gap even on that first simulation step.
-              t.speed = Math.min(t.speed, Math.max(0, railStopDistance - 0.25) / dt);
+              _rrItem.speed = Math.min(_rrItem.speed, Math.max(0, railStopDistance - 0.25) / dt);
             }
-            if (playerFollowControl && t.speed > playerFollowControl.targetSpeed) {
+            if (playerFollowControl && _rrItem.speed > playerFollowControl.targetSpeed) {
               // Smoothing is comfortable during ordinary changes, but cannot be
               // allowed to consume the remaining physical clearance.
-              t.speed = playerFollowControl.targetSpeed;
+              _rrItem.speed = playerFollowControl.targetSpeed;
             }
             // Expose slowFor to the renderer so brake lights match the AI's braking state.
-            t._slowFor = slowFor;
+            _rrItem._slowFor = slowFor;
             // Turn signal on AI vehicles — blink when slowing for a signal, BUT do not
             // clobber a pending-lane-change blinker or its cancel-drift.
-            if (!t._pendingLaneOffset && !t._blinkerCancelTimer) {
-              t.blinker = slowFor >= 1 ? ((idx % 3 === 0) ? -1 : (idx % 3 === 1) ? 1 : 0) : 0;
+            if (!_rrItem._pendingLaneOffset && !_rrItem._blinkerCancelTimer) {
+              _rrItem.blinker = slowFor >= 1 ? ((idx % 3 === 0) ? -1 : (idx % 3 === 1) ? 1 : 0) : 0;
             }
             // ── Lane discipline: compute target X from spline center + laneOffset ──
             // Traffic now follows the road curve. t.laneOffset is the signed distance
             // from road centerline (positive = +X side). Cars gently steer toward their
             // target lane position instead of drifting freely.
             var centerXt = Math.floor(MAP_SIZE / 2);
-            if (t.laneOffset === undefined) {
+            if (_rrItem.laneOffset === undefined) {
               // A lane offset on a bend changes the vehicle's raw world Y.
               // Resolve the authored chunk from road station so lane layout
               // does not briefly borrow the neighboring biome at a curve.
-              var trafficStation = roadStationFor(t);
+              var trafficStation = roadStationFor(_rrItem);
               var trafficChunk = infiniteWorldRef.current && infiniteWorldRef.current.getChunk
                 ? infiniteWorldRef.current.getChunk(Math.floor(trafficStation / CHUNK_SIZE)) : null;
               var trafficLayout = roadLayoutFor(trafficChunk || getContinuousScenarioProfile(scn.id) || {});
               var trafficOneWay = oneWayRoadLayoutFor(trafficChunk || getContinuousScenarioProfile(scn.id) || {});
               var initialLaneMag = trafficLayout.laneCenters[trafficLayout.laneCenters.length - 1];
-              t.laneOffset = trafficOneWay.enabled
+              _rrItem.laneOffset = trafficOneWay.enabled
                 ? trafficOneWay.laneCenters[idx % trafficOneWay.laneCenters.length]
-                : (t.heading > 0 ? -initialLaneMag : initialLaneMag);
+                : (_rrItem.heading > 0 ? -initialLaneMag : initialLaneMag);
             }
               // Construction traffic detours around the work-zone taper while
               // staying in its own direction of travel.
-              if (!t.crossStreet && scn.id === 'construction' && infiniteWorldRef.current) {
-                var wzTrafficStation = roadStationFor(t);
+              if (!_rrItem.crossStreet && scn.id === 'construction' && infiniteWorldRef.current) {
+                var wzTrafficStation = roadStationFor(_rrItem);
                 var wzTrafficChunkIndex = Math.floor(wzTrafficStation / CHUNK_SIZE);
                 var wzTrafficChunk = infiniteWorldRef.current.getChunk(wzTrafficChunkIndex);
                 var wzLaneMag = scenarioRoadLayout('construction').laneCenters[0];
                 var wzBounds = workZoneBoundsForChunk(wzTrafficChunkIndex);
-                var southbound = t.heading > 0;
+                var southbound = _rrItem.heading > 0;
                 // ra33: the move into the open lane and back is tied to the road
                 // (workZoneOpposingLaneOffset), inside the taper between each
                 // flagger station and the cones. It used to be timed: a driver
@@ -20564,28 +21364,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var wzSection = southbound ? workZoneSectionAt(infiniteWorldRef.current, wzTrafficStation, 0) : null;
                 var approachingOrInside = !!wzSection;
                 if (approachingOrInside) {
-                  t._workZoneDetour = true;
+                  _rrItem._workZoneDetour = true;
                   var wzOffsetNow = workZoneOpposingLaneOffset(wzTrafficStation, wzSection, wzLaneMag);
-                  t.blinker = wzOffsetNow > t.laneOffset + 1e-4 ? -1 : wzOffsetNow < t.laneOffset - 1e-4 ? 1 : 0;
-                  t.laneOffset = wzOffsetNow;
-                } else if (t._workZoneDetour) {
+                  _rrItem.blinker = wzOffsetNow > _rrItem.laneOffset + 1e-4 ? -1 : wzOffsetNow < _rrItem.laneOffset - 1e-4 ? 1 : 0;
+                  _rrItem.laneOffset = wzOffsetNow;
+                } else if (_rrItem._workZoneDetour) {
                   var normalSouthboundLane = -wzLaneMag;
-                  t.laneOffset += (normalSouthboundLane - t.laneOffset) * (1 - Math.exp(-dt / 0.8));
-                  t.blinker = 1;
-                  if (Math.abs(t.laneOffset - normalSouthboundLane) < 0.15) {
-                    t.laneOffset = normalSouthboundLane;
-                    t._workZoneDetour = false;
-                    t.blinker = 0;
+                  _rrItem.laneOffset += (normalSouthboundLane - _rrItem.laneOffset) * (1 - Math.exp(-dt / 0.8));
+                  _rrItem.blinker = 1;
+                  if (Math.abs(_rrItem.laneOffset - normalSouthboundLane) < 0.15) {
+                    _rrItem.laneOffset = normalSouthboundLane;
+                    _rrItem._workZoneDetour = false;
+                    _rrItem.blinker = 0;
                   }
                 }
               }
-            if (!t.crossStreet && !t._laneChangeCooldown) t._laneChangeCooldown = 0;
+            if (!_rrItem.crossStreet && !_rrItem._laneChangeCooldown) _rrItem._laneChangeCooldown = 0;
             // Disable lane changes in no-pass zones: rural (solid double yellow), snow/fog/night,
             // and when within ~10 cells of an intersection (approach zone = no passing).
             var noPassZone = scn.id === 'rural' || scn.id === 'snow' || scn.id === 'fog' || scn.id === 'dawn';
             if (!noPassZone && infiniteWorldRef.current) {
               // In Free Explore, check the chunk biome for rural
-              var trafficStationForRules = roadStationFor(t);
+              var trafficStationForRules = roadStationFor(_rrItem);
               var tCi = Math.floor(trafficStationForRules / CHUNK_SIZE);
               var tChunk = infiniteWorldRef.current.chunks && infiniteWorldRef.current.chunks[tCi];
               if (tChunk && tChunk.biome === 'rural') noPassZone = true;
@@ -20595,22 +21395,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (Math.abs(trafficStationForRules - intersectionWorldY) < 10) noPassZone = true;
               }
             }
-            if (noPassZone) { t._laneChangeCooldown = Math.max(t._laneChangeCooldown || 0, 2); }
+            if (noPassZone) { _rrItem._laneChangeCooldown = Math.max(_rrItem._laneChangeCooldown || 0, 2); }
             // Lane-change decisions require the car to actually be moving — a stopped
             // car at a red light shouldn't randomly slide sideways into the next lane.
-            var laneChangeProfile = getTrafficProfileAt(roadStationFor(t));
+            var laneChangeProfile = getTrafficProfileAt(roadStationFor(_rrItem));
             var laneChangeLayout = roadLayoutFor(laneChangeProfile);
             var isMultiLaneHighway = !!(laneChangeProfile.highway || laneChangeProfile.isHighway ||
               scn.id === 'highway') && laneChangeLayout.lanesPerDirection > 1;
-            if (!t.crossStreet && isMultiLaneHighway &&
-                t._laneChangeCooldown <= 0 && Math.abs(t.speed) > 1.5) {
+            if (!_rrItem.crossStreet && isMultiLaneHighway &&
+                _rrItem._laneChangeCooldown <= 0 && Math.abs(_rrItem.speed) > 1.5) {
               // Driver-relative geometry.
               //   myDirSign: +1 southbound (heading ~+π/2), -1 northbound (~−π/2).
               //   innerSign: +laneOffset delta that means "toward centerline" for THIS driver.
               //     SB default = -1.5, moving toward centerline (+laneOffset) is +delta → +1.
               //     NB default = +1.5, moving toward centerline (-laneOffset) is -delta → -1.
               //   "Inner" = toward centerline = driver's LEFT. "Outer" = toward shoulder = driver's RIGHT.
-              var myDirSign = t.heading > 0 ? 1 : -1;
+              var myDirSign = _rrItem.heading > 0 ? 1 : -1;
               var innerSign = myDirSign; // SB: +1 means "going more-positive-offset = toward centerline"; NB: -1
               var wantOvertake = false;
               var blockedInner = false, blockedOuter = false;
@@ -20620,14 +21420,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var otherDirSign = other2.heading > 0 ? 1 : -1;
                 if (otherDirSign !== myDirSign) return; // ignore oncoming
                 var roadRel = trafficRelativeRoadPosition(
-                  infiniteWorldRef.current, t, other2);
+                  infiniteWorldRef.current, _rrItem, other2);
                 if (!roadRel.sameCorridor || !roadRel.sameDirection) return;
                 var laneDelta = roadRel.lateral;
                 if (Math.abs(laneDelta) > 2.0) return;
                 // Curve-safe forward station distance along the shared corridor.
                 var ah = roadRel.ahead;
                 // Same lane, slower, 3–10m ahead → reason to overtake
-                if (Math.abs(laneDelta) < 0.7 && ah > 3 && ah < 10 && other2.speed < t.speed * 0.85) wantOvertake = true;
+                if (Math.abs(laneDelta) < 0.7 && ah > 3 && ah < 10 && other2.speed < _rrItem.speed * 0.85) wantOvertake = true;
                 // Adjacent lane blocked? laneDelta * innerSign > 0 means "other is inner (to my left)".
                 if (Math.abs(ah) < 5) {
                   var sideSignedDelta = laneDelta * innerSign;
@@ -20640,39 +21440,39 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var highwayLaneOffsets = authoredTrafficLaneOffsets(
                 laneChangeProfile, myDirSign);
               var innerOffset = highwayLaneOffsets[0];
-              if (wantOvertake && pers.aggro > 0.4 && Math.random() < pers.aggro * 0.015 && !t._pendingLaneOffset) {
+              if (wantOvertake && pers.aggro > 0.4 && Math.random() < pers.aggro * 0.015 && !_rrItem._pendingLaneOffset) {
                 // Going inner — checked blockedInner.
-                if (!blockedInner && Math.abs(t.laneOffset - innerOffset) > 0.5) {
-                  t._pendingLaneOffset = innerOffset;
-                  t._pendingLaneTimer = 1.2;
+                if (!blockedInner && Math.abs(_rrItem.laneOffset - innerOffset) > 0.5) {
+                  _rrItem._pendingLaneOffset = innerOffset;
+                  _rrItem._pendingLaneTimer = 1.2;
                   // Blinker: inner = left (for right-side traffic)
-                  t.blinker = -1;
+                  _rrItem.blinker = -1;
                 }
-              } else if (!wantOvertake && t._laneChangeCooldown <= 0 && !t._pendingLaneOffset && Math.random() < 0.0008) {
+              } else if (!wantOvertake && _rrItem._laneChangeCooldown <= 0 && !_rrItem._pendingLaneOffset && Math.random() < 0.0008) {
                 // Return to the authored outer lane (toward the shoulder).
                 var defaultOffset = highwayLaneOffsets[highwayLaneOffsets.length - 1];
-                if (Math.abs(t.laneOffset - defaultOffset) > 0.3 && !blockedOuter) {
-                  t._pendingLaneOffset = defaultOffset;
-                  t._pendingLaneTimer = 1.0;
-                  t.blinker = 1; // right signal — returning outer
+                if (Math.abs(_rrItem.laneOffset - defaultOffset) > 0.3 && !blockedOuter) {
+                  _rrItem._pendingLaneOffset = defaultOffset;
+                  _rrItem._pendingLaneTimer = 1.0;
+                  _rrItem.blinker = 1; // right signal — returning outer
                 }
               }
             }
             // Pending lane change: count down, then commit. If the adjacent lane becomes
             // blocked during the signal phase, cancel cleanly and cancel the blinker.
-            if (t._pendingLaneOffset !== undefined && t._pendingLaneOffset !== null) {
-              t._pendingLaneTimer -= dt;
+            if (_rrItem._pendingLaneOffset !== undefined && _rrItem._pendingLaneOffset !== null) {
+              _rrItem._pendingLaneTimer -= dt;
               // Re-check blockage using LANE-OFFSET comparison (curve-safe).
               var stillBlocked = false;
-              var pOff = t._pendingLaneOffset;
-              var pendingDirSign = t.heading > 0 ? 1 : -1;
+              var pOff = _rrItem._pendingLaneOffset;
+              var pendingDirSign = _rrItem.heading > 0 ? 1 : -1;
               traffic.forEach(function(other3, j3) {
                 if (j3 === idx) return;
                 if (other3.crossStreet) return;
                 var otherSign3 = other3.heading > 0 ? 1 : -1;
                 if (otherSign3 !== pendingDirSign) return;
                 var pendingRel = trafficRelativeRoadPosition(
-                  infiniteWorldRef.current, t, other3);
+                  infiniteWorldRef.current, _rrItem, other3);
                 if (!pendingRel.sameCorridor || !pendingRel.sameDirection) return;
                 // Is other in the target lane? Use its authored road-local lateral.
                 if (!pendingRel.to || Math.abs(pendingRel.to.lateral - pOff) > 1.0) return;
@@ -20680,52 +21480,52 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (Math.abs(pendingRel.ahead) < 5) stillBlocked = true;
               });
               // rd42: and the move keeps the taught following gap both ways, the learner included (rrLaneChangeGapClear).
-              if (!stillBlocked && !rrLaneChangeGapClear(infiniteWorldRef.current, t, null, pOff,
+              if (!stillBlocked && !rrLaneChangeGapClear(infiniteWorldRef.current, _rrItem, null, pOff,
                   traffic.filter(function(o) { return o && !o.crossStreet; }).map(function(o) { return { actor: o, length: vehicleFootprint(o.type).length, width: vehicleFootprint(o.type).width }; })
                     .concat(trafficRiders.filter(function(r) { return r.type === 'motorcycle'; }).map(function(r) { var rs = vulnerableRoadUserFootprint(r); return { actor: r, length: rs.length, width: rs.width }; }))
                     .concat(playerCar ? [{ actor: playerCar, length: playerTrafficSize.length, width: playerTrafficSize.width }] : []),
                   scn.weather)) stillBlocked = true;
               if (stillBlocked) {
-                t._pendingLaneOffset = null;
-                t._pendingLaneTimer = 0;
-                t.blinker = 0;
-                t._laneChangeCooldown = 3; // cooldown before retry
-              } else if (t._pendingLaneTimer <= 0) {
+                _rrItem._pendingLaneOffset = null;
+                _rrItem._pendingLaneTimer = 0;
+                _rrItem.blinker = 0;
+                _rrItem._laneChangeCooldown = 3; // cooldown before retry
+              } else if (_rrItem._pendingLaneTimer <= 0) {
                 // Commit the lane change
-                t.laneOffset = t._pendingLaneOffset;
-                t._pendingLaneOffset = null;
-                t._laneChangeCooldown = 10;
+                _rrItem.laneOffset = _rrItem._pendingLaneOffset;
+                _rrItem._pendingLaneOffset = null;
+                _rrItem._laneChangeCooldown = 10;
                 // Blinker stays on briefly post-change (realism), then cancels
-                t._blinkerCancelTimer = 2.5;
+                _rrItem._blinkerCancelTimer = 2.5;
               }
             }
             // Cancel blinker after lane change completes
-            if (t._blinkerCancelTimer > 0) {
-              t._blinkerCancelTimer -= dt;
-              if (t._blinkerCancelTimer <= 0) t.blinker = 0;
+            if (_rrItem._blinkerCancelTimer > 0) {
+              _rrItem._blinkerCancelTimer -= dt;
+              if (_rrItem._blinkerCancelTimer <= 0) _rrItem.blinker = 0;
             }
-            if (t._laneChangeCooldown > 0) t._laneChangeCooldown -= dt;
+            if (_rrItem._laneChangeCooldown > 0) _rrItem._laneChangeCooldown -= dt;
             // ── Turn intent: probabilistically decide to turn at upcoming intersection ──
             // Only main-road cars; once committed, holds until the turn completes or the
             // signal is left behind. Sets a blinker so the player can read intent.
             // The roll is gated by `_turnSignalSeen` so each car decides ONCE per signal
             // encounter (was rolling every frame the signal was in the planning window,
             // which made effectively every car turn at every intersection).
-            if (!t.crossStreet && !t._turning && !t._turnIntent && infiniteWorldRef.current) {
-              var dirSignAi = Math.sin(t.heading) > 0 ? 1 : -1;
+            if (!_rrItem.crossStreet && !_rrItem._turning && !_rrItem._turnIntent && infiniteWorldRef.current) {
+              var dirSignAi = Math.sin(_rrItem.heading) > 0 ? 1 : -1;
               var nearestTurnSig = null, nearestTurnDist = Infinity;
               signals.forEach(function(s) {
                 if (!s || (s.type !== 'light' && s.type !== 'stop' && s.type !== 'flagger')) return;
                 // ra33: there is no side street at a work-zone flagger. A driver who
                 // "decided to turn left" there stopped inside the one-lane section for good.
                 if (s.type === 'flagger') return;
-                var dyT = (signalStationFor(s) - roadStationFor(t)) * dirSignAi;
+                var dyT = (signalStationFor(s) - roadStationFor(_rrItem)) * dirSignAi;
                 // Only consider the next intersection ahead within a planning window.
                 // tf37: from where the driver can still stop at its line at its 3.5 m/s2 (0.5 s
                 // lag): decided 5 to 14 m out, a turner that had to wait for a gap was stopped at
                 // the line in one frame, and Ride-Along braked hard for it (round 36 decision 1).
                 var turnPlanMeters = Math.max(14, Math.abs(intersectionStopLineCoordinate(0, 1)) +
-                  vehicleFootprint(t.type).length * 0.5 + 0.25 + aiSpeed * aiSpeed / (2 * 3.5) + aiSpeed * 0.5);
+                  vehicleFootprint(_rrItem.type).length * 0.5 + 0.25 + aiSpeed * aiSpeed / (2 * 3.5) + aiSpeed * 0.5);
                 if (dyT > 5 && dyT < turnPlanMeters && dyT < nearestTurnDist) {
                   nearestTurnSig = s; nearestTurnDist = dyT;
                 }
@@ -20735,8 +21535,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // right turns (~70/30) since the sim doesn't model left-turn gap
               // acceptance — heavy left-turn rates would visibly conflict with
               // oncoming traffic.
-              if (nearestTurnSig && t._turnSignalSeen !== nearestTurnSig) {
-                t._turnSignalSeen = nearestTurnSig;
+              if (nearestTurnSig && _rrItem._turnSignalSeen !== nearestTurnSig) {
+                _rrItem._turnSignalSeen = nearestTurnSig;
                 if (Math.random() < 0.25) {
                   var turnChunkForIntent = infiniteWorldRef.current.getChunk(nearestTurnSig._chunk);
                   var requiredCrossDir = turnChunkForIntent.crossStreetOneWayDirection;
@@ -20745,52 +21545,52 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // cross street. For +Y travel, +X is right; for -Y travel,
                     // +X is left.
                     var rightTurnReachesRequiredDir = (dirSignAi > 0) === (requiredCrossDir > 0);
-                    t._turnIntent = rightTurnReachesRequiredDir ? 'right' : 'left';
+                    _rrItem._turnIntent = rightTurnReachesRequiredDir ? 'right' : 'left';
                   } else {
                     var lanePermissions = intersectionLaneTurnPermissions(
                       getContinuousScenarioProfile(scn.id), 'main', dirSignAi,
-                      trafficRoadCoordinates(infiniteWorldRef.current, t).lateral);
+                      trafficRoadCoordinates(infiniteWorldRef.current, _rrItem).lateral);
                     var permittedTurns = lanePermissions.filter(function(intent) {
                       return intent !== 'straight';
                     });
                     if (!permittedTurns.length) return;
-                    t._turnIntent = permittedTurns[
+                    _rrItem._turnIntent = permittedTurns[
                       Math.floor(Math.random() * permittedTurns.length)];
                   }
-                  t._turnSignal = nearestTurnSig;
-                  t.blinker = t._turnIntent === 'left' ? -1 : 1;
-                  t._blinkerCancelTimer = 0;
+                  _rrItem._turnSignal = nearestTurnSig;
+                  _rrItem.blinker = _rrItem._turnIntent === 'left' ? -1 : 1;
+                  _rrItem._blinkerCancelTimer = 0;
                 }
               }
             }
             // Native cross-street traffic can also join the main corridor. This
             // completes circulation through the network instead of making every
             // cross-street actor travel straight forever.
-            if (t.crossStreet && !t._turnedFromMain && !t._turning &&
-                !t._turnIntent && t._crossPose) {
-              var crossLocalIntent = crossStreetLocalPoint(t._crossPose, t.x, t.y);
-              var crossDirIntent = t._crossDirection ||
-                crossStreetTravelDirection(t._crossPose, t.heading || 0) || 1;
+            if (_rrItem.crossStreet && !_rrItem._turnedFromMain && !_rrItem._turning &&
+                !_rrItem._turnIntent && _rrItem._crossPose) {
+              var crossLocalIntent = crossStreetLocalPoint(_rrItem._crossPose, _rrItem.x, _rrItem.y);
+              var crossDirIntent = _rrItem._crossDirection ||
+                crossStreetTravelDirection(_rrItem._crossPose, _rrItem.heading || 0) || 1;
               var crossAheadIntent = -crossLocalIntent.longitudinal * crossDirIntent;
               var crossIntentSignal = null;
               signals.forEach(function(s) {
-                if (s && s._chunk === t._chunk) crossIntentSignal = s;
+                if (s && s._chunk === _rrItem._chunk) crossIntentSignal = s;
               });
               if (crossIntentSignal && crossAheadIntent > 5 && crossAheadIntent < 14 &&
-                  t._turnSignalSeen !== crossIntentSignal) {
-                t._turnSignalSeen = crossIntentSignal;
+                  _rrItem._turnSignalSeen !== crossIntentSignal) {
+                _rrItem._turnSignalSeen = crossIntentSignal;
                 if (Math.random() < 0.22) {
                   var mainOneWay = oneWayRoadLayoutFor(
                     getContinuousScenarioProfile(scn.id));
                   if (mainOneWay.enabled) {
                     var rightJoinsLegalMain = ((crossDirIntent > 0) ===
                       (mainOneWay.direction > 0));
-                    t._turnIntent = rightJoinsLegalMain ? 'right' : 'left';
+                    _rrItem._turnIntent = rightJoinsLegalMain ? 'right' : 'left';
                   } else {
-                    t._turnIntent = Math.random() < 0.5 ? 'left' : 'right';
+                    _rrItem._turnIntent = Math.random() < 0.5 ? 'left' : 'right';
                   }
-                  t._turnSignal = crossIntentSignal;
-                  t.blinker = t._turnIntent === 'left' ? -1 : 1;
+                  _rrItem._turnSignal = crossIntentSignal;
+                  _rrItem.blinker = _rrItem._turnIntent === 'left' ? -1 : 1;
                 }
               }
             }
@@ -20798,39 +21598,39 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // active list, drop the dangling reference and any in-flight intent.
             // The signal object itself stays in memory because we're holding it,
             // but it's no longer a real intersection in the world.
-            if (t._turnSignal && signals.indexOf(t._turnSignal) < 0) {
-              t._turnIntent = null;
-              t._turnSignal = null;
-              t._turnSignalSeen = null;
-              if (t._turning) {
+            if (_rrItem._turnSignal && signals.indexOf(_rrItem._turnSignal) < 0) {
+              _rrItem._turnIntent = null;
+              _rrItem._turnSignal = null;
+              _rrItem._turnSignalSeen = null;
+              if (_rrItem._turning) {
                 // Mid-turn rescue: complete the turn in place rather than abort.
-                t._turning = false;
-                t.crossStreet = true;
-                var rescueCrossDir = t._turnCrossDirection || (Math.cos(t._turnTarget || 0) >= 0 ? 1 : -1);
-                t.laneOffset = rescueCrossDir > 0 ? 1.5 : -1.5;
-                t._crossDirection = rescueCrossDir;
-                t._crossPose = t._turnCrossPose || t._crossPose;
-                t._turnedFromMain = true;
+                _rrItem._turning = false;
+                _rrItem.crossStreet = true;
+                var rescueCrossDir = _rrItem._turnCrossDirection || (Math.cos(_rrItem._turnTarget || 0) >= 0 ? 1 : -1);
+                _rrItem.laneOffset = rescueCrossDir > 0 ? 1.5 : -1.5;
+                _rrItem._crossDirection = rescueCrossDir;
+                _rrItem._crossPose = _rrItem._turnCrossPose || _rrItem._crossPose;
+                _rrItem._turnedFromMain = true;
               }
-              t.blinker = 0;
+              _rrItem.blinker = 0;
             }
             // Reset turn intent if we somehow drifted past the intersection without turning
             // (e.g., a turn was deferred and the car cleared the intersection going straight).
-            if (t._turnIntent && t._turnSignal) {
+            if (_rrItem._turnIntent && _rrItem._turnSignal) {
               var dyClear;
-              if (t.crossStreet && t._crossPose) {
-                var clearLocal = crossStreetLocalPoint(t._crossPose, t.x, t.y);
+              if (_rrItem.crossStreet && _rrItem._crossPose) {
+                var clearLocal = crossStreetLocalPoint(_rrItem._crossPose, _rrItem.x, _rrItem.y);
                 dyClear = -clearLocal.longitudinal *
-                  (t._crossDirection || crossStreetTravelDirection(
-                    t._crossPose, t.heading || 0) || 1);
+                  (_rrItem._crossDirection || crossStreetTravelDirection(
+                    _rrItem._crossPose, _rrItem.heading || 0) || 1);
               } else {
-                var dirSignTI = Math.sin(t.heading) > 0 ? 1 : -1;
-                dyClear = (signalStationFor(t._turnSignal) - roadStationFor(t)) * dirSignTI;
+                var dirSignTI = Math.sin(_rrItem.heading) > 0 ? 1 : -1;
+                dyClear = (signalStationFor(_rrItem._turnSignal) - roadStationFor(_rrItem)) * dirSignTI;
               }
               if (dyClear < -3) {
-                t._turnIntent = null;
-                t._turnSignal = null;
-                t.blinker = 0;
+                _rrItem._turnIntent = null;
+                _rrItem._turnSignal = null;
+                _rrItem.blinker = 0;
               }
             }
             // While committed to a turn AND approaching the signal, target a slower
@@ -20841,60 +21641,60 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // the centerline into oncoming (the X-only lerp couldn't catch up with the curve).
             // Fix: align heading to the spline tangent + lateral offset, and apply the lane
             // offset PERPENDICULAR to the spline direction (not purely along world X).
-            if (!t.crossStreet) {
+            if (!_rrItem.crossStreet) {
               // ── Active turn ── Lerp heading toward the turn-target while integrating
               // position freely (no lateral spline-correction). When the heading lands,
               // flip to crossStreet so the existing cross-street physics owns the car.
-              if (t._turning) {
-                if (!t._turnPath && t._turnCrossPose) {
-                  t._turnPath = createIntersectionTurnPath(t.x, t.y, t.heading,
-                    t._turnCrossPose, t._turnCrossDirection, t._turnIntent);
-                  t._turnProgress = 0;
+              if (_rrItem._turning) {
+                if (!_rrItem._turnPath && _rrItem._turnCrossPose) {
+                  _rrItem._turnPath = createIntersectionTurnPath(_rrItem.x, _rrItem.y, _rrItem.heading,
+                    _rrItem._turnCrossPose, _rrItem._turnCrossDirection, _rrItem._turnIntent);
+                  _rrItem._turnProgress = 0;
                 }
-                var pathSpeed = Math.abs(t.speed || 0);
-                t._turnProgress = Math.min(1, (t._turnProgress || 0) +
-                  pathSpeed * dt / Math.max(1, t._turnPath ? t._turnPath.length : 1));
-                var turnPoint = t._turnPath
-                  ? intersectionTurnPose(t._turnPath, t._turnProgress)
-                  : { x: t.x, y: t.y, heading: t._turnTarget, progress: 1 };
-                t.x = turnPoint.x;
-                t.y = turnPoint.y;
-                t.heading = turnPoint.heading;
-                if (!guardTrafficPedestrianMotion(t, pedestrianPreviousPose, peds)) return;
-                if (!guardTrafficRiderMotion(t, pedestrianPreviousPose)) return;
+                var pathSpeed = Math.abs(_rrItem.speed || 0);
+                _rrItem._turnProgress = Math.min(1, (_rrItem._turnProgress || 0) +
+                  pathSpeed * dt / Math.max(1, _rrItem._turnPath ? _rrItem._turnPath.length : 1));
+                var turnPoint = _rrItem._turnPath
+                  ? intersectionTurnPose(_rrItem._turnPath, _rrItem._turnProgress)
+                  : { x: _rrItem.x, y: _rrItem.y, heading: _rrItem._turnTarget, progress: 1 };
+                _rrItem.x = turnPoint.x;
+                _rrItem.y = turnPoint.y;
+                _rrItem.heading = turnPoint.heading;
+                if (!guardTrafficPedestrianMotion(_rrItem, pedestrianPreviousPose, peds)) return;
+                if (!guardTrafficRiderMotion(_rrItem, pedestrianPreviousPose)) return;
                 if (turnPoint.progress >= 1) {
-                  t.heading = t._turnTarget;
-                  t._turning = false;
-                  t.crossStreet = true;
-                  t._turnIntent = null;
-                  t._turnedFromMain = true;  // skip the cross-street wrap so we don't loop forever
-                  t.blinker = 0;
+                  _rrItem.heading = _rrItem._turnTarget;
+                  _rrItem._turning = false;
+                  _rrItem.crossStreet = true;
+                  _rrItem._turnIntent = null;
+                  _rrItem._turnedFromMain = true;  // skip the cross-street wrap so we don't loop forever
+                  _rrItem.blinker = 0;
                   // Snap to the correct right-side lane in intersection-local
                   // coordinates; on a bend this lane is not parallel to world X.
-                  var completedCrossDir = t._turnCrossDirection || (Math.cos(t._turnTarget) >= 0 ? 1 : -1);
-                  var completedCrossPose = t._turnCrossPose;
-                  t.laneOffset = completedCrossDir > 0 ? 1.5 : -1.5;
+                  var completedCrossDir = _rrItem._turnCrossDirection || (Math.cos(_rrItem._turnTarget) >= 0 ? 1 : -1);
+                  var completedCrossPose = _rrItem._turnCrossPose;
+                  _rrItem.laneOffset = completedCrossDir > 0 ? 1.5 : -1.5;
                   if (completedCrossPose) {
-                    var completedLocal = crossStreetLocalPoint(completedCrossPose, t.x, t.y);
+                    var completedLocal = crossStreetLocalPoint(completedCrossPose, _rrItem.x, _rrItem.y);
                     var completedWorld = crossStreetWorldPoint(completedCrossPose,
-                      completedLocal.longitudinal, t.laneOffset);
-                    t.x = completedWorld.x;
-                    t.y = completedWorld.y;
-                    t._crossPose = completedCrossPose;
-                    t._crossDirection = completedCrossDir;
+                      completedLocal.longitudinal, _rrItem.laneOffset);
+                    _rrItem.x = completedWorld.x;
+                    _rrItem.y = completedWorld.y;
+                    _rrItem._crossPose = completedCrossPose;
+                    _rrItem._crossDirection = completedCrossDir;
                   }
-                  if (t._turnSignal) t._chunk = t._turnSignal._chunk;
-                  t._turnSignal = null;
-                  t._turnTarget = null;
-                  t._turnCrossPose = null;
-                  t._turnCrossDirection = null;
-                  t._turnPath = null;
-                  t._turnProgress = 0;
+                  if (_rrItem._turnSignal) _rrItem._chunk = _rrItem._turnSignal._chunk;
+                  _rrItem._turnSignal = null;
+                  _rrItem._turnTarget = null;
+                  _rrItem._turnCrossPose = null;
+                  _rrItem._turnCrossDirection = null;
+                  _rrItem._turnPath = null;
+                  _rrItem._turnProgress = 0;
                   // Reset spline-related per-event state since we're no longer on the main road.
-                  t._pendingLaneOffset = null;
-                  t._pendingLaneTimer = 0;
-                  t._stopArrivedAt = 0;
-                  t._stopWaitTarget = null;
+                  _rrItem._pendingLaneOffset = null;
+                  _rrItem._pendingLaneTimer = 0;
+                  _rrItem._stopArrivedAt = 0;
+                  _rrItem._stopWaitTarget = null;
                 }
                 return;
               }
@@ -20902,45 +21702,45 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // have an intent + we're moving (the stop-sign / red-light logic
               // already handles stopping; this fires once the car is released
               // and rolling through the intersection).
-              if (t._turnIntent && t._turnSignal && Math.abs(t.speed) > 1) {
-                var dirSignTrig = Math.sin(t.heading) > 0 ? 1 : -1;
-                var dyTrig = (signalStationFor(t._turnSignal) - roadStationFor(t)) * dirSignTrig;
+              if (_rrItem._turnIntent && _rrItem._turnSignal && Math.abs(_rrItem.speed) > 1) {
+                var dirSignTrig = Math.sin(_rrItem.heading) > 0 ? 1 : -1;
+                var dyTrig = (signalStationFor(_rrItem._turnSignal) - roadStationFor(_rrItem)) * dirSignTrig;
                 if (dyTrig < 1.0 && dyTrig > -2.0) {
                   var mainTurnMovement = intersectionMovementPath(
-                    'main', dirSignTrig, t._turnIntent);
-                  var mainTurnKey = (t._turnSignal.x | 0) + '_' +
-                    (t._turnSignal.y | 0);
-                  var mainTurnCanEnter = (t._turnIntent !== 'left' ||
-                    opposingApproachClear(infiniteWorldRef.current, traffic, t,
-                      t._turnSignal, carRef.current)) &&
-                    (!rrTurnCrossesOncoming('main', dirSignTrig, t._turnIntent) ||
-                      rrTurnAcrossGapClear(infiniteWorldRef.current, traffic, t, t._turnSignal,
-                        carRef.current, 'main', dirSignTrig, t._turnIntent)) && intersectionExitClear(
-                    infiniteWorldRef.current, t._turnSignal, mainTurnMovement,
-                    traffic, t.id, 6) && requestIntersectionReservation(
-                      intersectionReservationRef.current, mainTurnKey, t.id,
+                    'main', dirSignTrig, _rrItem._turnIntent);
+                  var mainTurnKey = (_rrItem._turnSignal.x | 0) + '_' +
+                    (_rrItem._turnSignal.y | 0);
+                  var mainTurnCanEnter = (_rrItem._turnIntent !== 'left' ||
+                    opposingApproachClear(infiniteWorldRef.current, traffic, _rrItem,
+                      _rrItem._turnSignal, carRef.current)) &&
+                    (!rrTurnCrossesOncoming('main', dirSignTrig, _rrItem._turnIntent) ||
+                      rrTurnAcrossGapClear(infiniteWorldRef.current, traffic, _rrItem, _rrItem._turnSignal,
+                        carRef.current, 'main', dirSignTrig, _rrItem._turnIntent)) && intersectionExitClear(
+                    infiniteWorldRef.current, _rrItem._turnSignal, mainTurnMovement,
+                    traffic, _rrItem.id, 6) && requestIntersectionReservation(
+                      intersectionReservationRef.current, mainTurnKey, _rrItem.id,
                       mainTurnMovement, timeRef.current, 4.5);
                   if (!mainTurnCanEnter) {
-                    t.speed *= 0.75;
+                    _rrItem.speed *= 0.75;
                   } else {
-                  t._turning = true;
-                  var sb = Math.sin(t.heading) > 0;        // southbound (heading ≈ +π/2)
-                  var rt = t._turnIntent === 'right';
+                  _rrItem._turning = true;
+                  var sb = Math.sin(_rrItem.heading) > 0;        // southbound (heading ≈ +π/2)
+                  var rt = _rrItem._turnIntent === 'right';
                   // Determine the legal local cross-street direction first, then
                   // rotate that direction by the main road's heading at the junction.
-                  t._turnCrossDirection = (sb === rt) ? 1 : -1;
-                  var turnSignalStation = signalStationFor(t._turnSignal);
+                  _rrItem._turnCrossDirection = (sb === rt) ? 1 : -1;
+                  var turnSignalStation = signalStationFor(_rrItem._turnSignal);
                   var turnSignalCenter = infiniteWorldRef.current && infiniteWorldRef.current.spline
                     ? mainRoadWorldPoint(infiniteWorldRef.current, turnSignalStation, 0)
-                    : t._turnSignal;
+                    : _rrItem._turnSignal;
                   var turnMainHeading = infiniteWorldRef.current && infiniteWorldRef.current.spline
                     ? infiniteWorldRef.current.spline.headingAt(turnSignalStation) : 0;
-                  t._turnCrossPose = crossStreetPose(turnSignalCenter.x, turnSignalCenter.y,
+                  _rrItem._turnCrossPose = crossStreetPose(turnSignalCenter.x, turnSignalCenter.y,
                     turnMainHeading, 6.5, CROSS_STREET_LENGTH);
-                  t._turnTarget = crossStreetTravelHeading(t._turnCrossPose, t._turnCrossDirection);
-                  t._turnPath = createIntersectionTurnPath(t.x, t.y, t.heading,
-                    t._turnCrossPose, t._turnCrossDirection, t._turnIntent);
-                  t._turnProgress = 0;
+                  _rrItem._turnTarget = crossStreetTravelHeading(_rrItem._turnCrossPose, _rrItem._turnCrossDirection);
+                  _rrItem._turnPath = createIntersectionTurnPath(_rrItem.x, _rrItem.y, _rrItem.heading,
+                    _rrItem._turnCrossPose, _rrItem._turnCrossDirection, _rrItem._turnIntent);
+                  _rrItem._turnProgress = 0;
                   }
                 }
               }
@@ -20948,10 +21748,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var splineHeading = 0;
               var splineCenter = centerXt;
               var trafficStation = iwTraf && iwTraf.spline
-                ? (typeof t._roadStation === 'number'
-                  ? t._roadStation
-                  : mainRoadLocalPoint(iwTraf, t.x, t.y).longitudinal)
-                : t.y;
+                ? (typeof _rrItem._roadStation === 'number'
+                  ? _rrItem._roadStation
+                  : mainRoadLocalPoint(iwTraf, _rrItem.x, _rrItem.y).longitudinal)
+                : _rrItem.y;
               if (iwTraf && iwTraf.spline) {
                 splineHeading = iwTraf.spline.headingAt(trafficStation);
                 splineCenter = iwTraf.spline.centerAt(trafficStation);
@@ -20963,7 +21763,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               //   Southbound: (cos h, sin h) = (sin θ, cos θ) ⇒ h = π/2 − θ
               //   Northbound: (cos h, sin h) = (−sin θ, −cos θ) ⇒ h = −π/2 − θ
               // direction flag preserved by initial heading sign.
-              var isSouthbound = Math.sin(t.heading) > 0; // sin(heading) > 0 ⇔ heading in (0, π)
+              var isSouthbound = Math.sin(_rrItem.heading) > 0; // sin(heading) > 0 ⇔ heading in (0, π)
               var targetHeading = isSouthbound ? (Math.PI / 2 - splineHeading) : (-Math.PI / 2 - splineHeading);
               // Lerp heading smoothly — tight 0.15s time constant so the car turns to
               // match the spline tangent quickly. With slower lerp (0.3s) the heading
@@ -20971,13 +21771,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // big perpendicular component that outran the lateral correction, drifting
               // the car across the centerline. Tighter heading lerp keeps motion aligned
               // with the spline so the lateral correction has less to fight.
-              var dh = targetHeading - t.heading;
+              var dh = targetHeading - _rrItem.heading;
               while (dh > Math.PI) dh -= 2 * Math.PI;
               while (dh < -Math.PI) dh += 2 * Math.PI;
-              t.heading += dh * (1 - Math.exp(-dt / 0.15));
+              _rrItem.heading += dh * (1 - Math.exp(-dt / 0.15));
               // Forward motion in the car's current direction
-              t.y += Math.sin(t.heading) * t.speed * dt;
-              t.x += Math.cos(t.heading) * t.speed * dt;
+              _rrItem.y += Math.sin(_rrItem.heading) * _rrItem.speed * dt;
+              _rrItem.x += Math.cos(_rrItem.heading) * _rrItem.speed * dt;
               // ── Pull toward target lane position in the authored road frame ──
               // The visible ribbon uses a tangent/perpendicular basis. Project the
               // post-motion position back to its nearest road station, then place the
@@ -20985,23 +21785,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // world axes coherent on bends instead of correcting X only.
               var laneRoadPoint = null;
               if (iwTraf && iwTraf.spline) {
-                trafficStation = mainRoadLocalPoint(iwTraf, t.x, t.y).longitudinal;
-                t._roadStation = trafficStation;
-                laneRoadPoint = mainRoadWorldPoint(iwTraf, trafficStation, t.laneOffset);
+                trafficStation = mainRoadLocalPoint(iwTraf, _rrItem.x, _rrItem.y).longitudinal;
+                _rrItem._roadStation = trafficStation;
+                laneRoadPoint = mainRoadWorldPoint(iwTraf, trafficStation, _rrItem.laneOffset);
               }
-              var targetX = laneRoadPoint ? laneRoadPoint.x : splineCenter + t.laneOffset;
-              var targetY = laneRoadPoint ? laneRoadPoint.y : t.y;
-              var xErr = t.x - targetX;
-              var yErr = t.y - targetY;
+              var targetX = laneRoadPoint ? laneRoadPoint.x : splineCenter + _rrItem.laneOffset;
+              var targetY = laneRoadPoint ? laneRoadPoint.y : _rrItem.y;
+              var xErr = _rrItem.x - targetX;
+              var yErr = _rrItem.y - targetY;
               // Aggressive lerp (0.08s time constant — tightened from 0.12s) so the X
               // correction outruns the perpendicular drift introduced by spline-aligned
               // forward motion on bends. Tighter lerp keeps cars visibly anchored to
               // their lane on curves, addressing the "cars don't stay in their correct
               // lane" complaint.
-              var laneChangeTau = t._blinkerCancelTimer > 0 ? 1.0 : 0.08;
+              var laneChangeTau = _rrItem._blinkerCancelTimer > 0 ? 1.0 : 0.08;
               var xLerp = 1 - Math.exp(-dt / laneChangeTau);
-              t.x -= xErr * xLerp;
-              t.y -= yErr * xLerp;
+              _rrItem.x -= xErr * xLerp;
+              _rrItem.y -= yErr * xLerp;
               // ── Defensive lane-discipline guard ──
               // Legal lane offsets in play range from −2.4 to +2.4 (the
               // emergency-vehicle pull-over at line 5627 is the widest at
@@ -21013,118 +21813,118 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // snapping legal emergency pullovers. The soft 0.08s lerp above
               // handles normal cornering; this guard only fires on real
               // off-lane drift.
-              var laneDriftDist = Math.hypot(t.x - targetX, t.y - targetY);
-              if (laneDriftDist > 1.5 && !(t._blinkerCancelTimer > 0)) {
-                t.x = targetX;
-                t.y = targetY;
-                t._pendingLaneOffset = null;
-                t._pendingLaneTimer = 0;
-                t.blinker = 0;
+              var laneDriftDist = Math.hypot(_rrItem.x - targetX, _rrItem.y - targetY);
+              if (laneDriftDist > 1.5 && !(_rrItem._blinkerCancelTimer > 0)) {
+                _rrItem.x = targetX;
+                _rrItem.y = targetY;
+                _rrItem._pendingLaneOffset = null;
+                _rrItem._pendingLaneTimer = 0;
+                _rrItem.blinker = 0;
                 if (iwTraf && iwTraf.spline) {
                   var snapHd = laneRoadPoint ? laneRoadPoint.heading : iwTraf.spline.headingAt(trafficStation);
-                  var snapIsSouth = t.heading > 0;
-                  t.heading = snapIsSouth ? (Math.PI / 2 - snapHd) : (-Math.PI / 2 - snapHd);
+                  var snapIsSouth = _rrItem.heading > 0;
+                  _rrItem.heading = snapIsSouth ? (Math.PI / 2 - snapHd) : (-Math.PI / 2 - snapHd);
                 }
               }
             } else {
               // Cross-street turns use the same cubic lane-to-lane path model
               // and finish in the authored outer/right main-road lane.
-              if (t._turning && t._turnPath && t._turnPath.destinationRoad === 'main') {
-                var crossPathSpeed = Math.abs(t.speed || 0);
-                t._turnProgress = Math.min(1, (t._turnProgress || 0) +
-                  crossPathSpeed * dt / Math.max(1, t._turnPath.length));
-                var crossTurnPoint = intersectionTurnPose(t._turnPath, t._turnProgress);
-                t.x = crossTurnPoint.x;
-                t.y = crossTurnPoint.y;
-                t.heading = crossTurnPoint.heading;
-                if (!guardTrafficPedestrianMotion(t, pedestrianPreviousPose, peds)) return;
-                if (!guardTrafficRiderMotion(t, pedestrianPreviousPose)) return;
+              if (_rrItem._turning && _rrItem._turnPath && _rrItem._turnPath.destinationRoad === 'main') {
+                var crossPathSpeed = Math.abs(_rrItem.speed || 0);
+                _rrItem._turnProgress = Math.min(1, (_rrItem._turnProgress || 0) +
+                  crossPathSpeed * dt / Math.max(1, _rrItem._turnPath.length));
+                var crossTurnPoint = intersectionTurnPose(_rrItem._turnPath, _rrItem._turnProgress);
+                _rrItem.x = crossTurnPoint.x;
+                _rrItem.y = crossTurnPoint.y;
+                _rrItem.heading = crossTurnPoint.heading;
+                if (!guardTrafficPedestrianMotion(_rrItem, pedestrianPreviousPose, peds)) return;
+                if (!guardTrafficRiderMotion(_rrItem, pedestrianPreviousPose)) return;
                 if (crossTurnPoint.progress >= 1) {
-                  t.heading = t._turnPath.endHeading;
-                  t.laneOffset = t._turnPath.laneOffset;
-                  t.crossStreet = false;
-                  t._turnedFromMain = false;
-                  t._crossPose = null;
-                  t._crossDirection = null;
-                  t._turning = false;
-                  t._turnIntent = null;
-                  t._turnSignal = null;
-                  t._turnPath = null;
-                  t._turnProgress = 0;
-                  t.blinker = 0;
+                  _rrItem.heading = _rrItem._turnPath.endHeading;
+                  _rrItem.laneOffset = _rrItem._turnPath.laneOffset;
+                  _rrItem.crossStreet = false;
+                  _rrItem._turnedFromMain = false;
+                  _rrItem._crossPose = null;
+                  _rrItem._crossDirection = null;
+                  _rrItem._turning = false;
+                  _rrItem._turnIntent = null;
+                  _rrItem._turnSignal = null;
+                  _rrItem._turnPath = null;
+                  _rrItem._turnProgress = 0;
+                  _rrItem.blinker = 0;
                 }
                 return;
               }
-              if (t._turnIntent && t._turnSignal && t._crossPose &&
-                  Math.abs(t.speed) > 1) {
+              if (_rrItem._turnIntent && _rrItem._turnSignal && _rrItem._crossPose &&
+                  Math.abs(_rrItem.speed) > 1) {
                 var crossTriggerLocal = crossStreetLocalPoint(
-                  t._crossPose, t.x, t.y);
-                var crossTriggerDir = t._crossDirection ||
-                  crossStreetTravelDirection(t._crossPose, t.heading || 0) || 1;
+                  _rrItem._crossPose, _rrItem.x, _rrItem.y);
+                var crossTriggerDir = _rrItem._crossDirection ||
+                  crossStreetTravelDirection(_rrItem._crossPose, _rrItem.heading || 0) || 1;
                 var crossTriggerAhead = -crossTriggerLocal.longitudinal * crossTriggerDir;
                 if (crossTriggerAhead < 1.0 && crossTriggerAhead > -2.0) {
                   var crossTurnMovement = intersectionMovementPath(
-                    'cross', crossTriggerDir, t._turnIntent);
-                  var crossTurnKey = (t._turnSignal.x | 0) + '_' +
-                    (t._turnSignal.y | 0);
-                  var crossTurnCanEnter = (t._turnIntent !== 'left' ||
-                    opposingApproachClear(infiniteWorldRef.current, traffic, t,
-                      t._turnSignal, carRef.current)) &&
+                    'cross', crossTriggerDir, _rrItem._turnIntent);
+                  var crossTurnKey = (_rrItem._turnSignal.x | 0) + '_' +
+                    (_rrItem._turnSignal.y | 0);
+                  var crossTurnCanEnter = (_rrItem._turnIntent !== 'left' ||
+                    opposingApproachClear(infiniteWorldRef.current, traffic, _rrItem,
+                      _rrItem._turnSignal, carRef.current)) &&
                     intersectionExitClear(
-                    infiniteWorldRef.current, t._turnSignal, crossTurnMovement,
-                    traffic, t.id, 6) && requestIntersectionReservation(
-                      intersectionReservationRef.current, crossTurnKey, t.id,
+                    infiniteWorldRef.current, _rrItem._turnSignal, crossTurnMovement,
+                    traffic, _rrItem.id, 6) && requestIntersectionReservation(
+                      intersectionReservationRef.current, crossTurnKey, _rrItem.id,
                       crossTurnMovement, timeRef.current, 4.5);
                   if (crossTurnCanEnter) {
-                    t._turnPath = createCrossToMainTurnPath(
-                      infiniteWorldRef.current, t._turnSignal, t, t._turnIntent);
-                    if (t._turnPath) {
-                      t._turning = true;
-                      t._turnProgress = 0;
+                    _rrItem._turnPath = createCrossToMainTurnPath(
+                      infiniteWorldRef.current, _rrItem._turnSignal, _rrItem, _rrItem._turnIntent);
+                    if (_rrItem._turnPath) {
+                      _rrItem._turning = true;
+                      _rrItem._turnProgress = 0;
                       return;
                     }
                   } else {
-                    t.speed *= 0.75;
+                    _rrItem.speed *= 0.75;
                   }
                 }
               }
               // Cross-street through movement follows its rotated branch.
-              t.y += Math.sin(t.heading) * t.speed * dt;
-              t.x += Math.cos(t.heading) * t.speed * dt;
+              _rrItem.y += Math.sin(_rrItem.heading) * _rrItem.speed * dt;
+              _rrItem.x += Math.cos(_rrItem.heading) * _rrItem.speed * dt;
             }
-            guardTrafficPedestrianMotion(t, pedestrianPreviousPose, peds);
-            guardTrafficRiderMotion(t, pedestrianPreviousPose);
+            guardTrafficPedestrianMotion(_rrItem, pedestrianPreviousPose, peds);
+            guardTrafficRiderMotion(_rrItem, pedestrianPreviousPose);
             // Wrap / respawn traffic relative to player position. Native cross-street
             // cars (spawned by the intersection) wrap around the X axis to keep cross-
             // traffic flowing. Cars that turned off the main road instead drive off
             // the edge and get cleaned up by chunk unload — wrapping them would make
             // the same car visibly loop back through the intersection.
             var playerY = carRef.current.y;
-            if (t.crossStreet) {
-              if (t._crossPose) {
-                var crossWrapLocal = crossStreetLocalPoint(t._crossPose, t.x, t.y);
-                var crossHalfLength = t._crossPose.length * 0.5 + 2;
-                if (t._turnedFromMain) {
+            if (_rrItem.crossStreet) {
+              if (_rrItem._crossPose) {
+                var crossWrapLocal = crossStreetLocalPoint(_rrItem._crossPose, _rrItem.x, _rrItem.y);
+                var crossHalfLength = _rrItem._crossPose.length * 0.5 + 2;
+                if (_rrItem._turnedFromMain) {
                   // A completed turn follows the branch offscreen, then rejoins
                   // the connected main corridor instead of driving onto grass or
                   // visibly teleporting through the same junction.
-                  recycleBranchVehicleToMain(infiniteWorldRef.current, t, playerY,
+                  recycleBranchVehicleToMain(infiniteWorldRef.current, _rrItem, playerY,
                     getContinuousScenarioProfile(scn.id),
                     rrSpawnAheadMinMeters(carRef.current.speed, scn.weather, getPostedLimitMphAt(playerY), getPostedLimitMphAt(playerY) * MPH_TO_MS),
                     mainRoadTravelSign(infiniteWorldRef.current, carRef.current));
                 } else {
                   if (crossWrapLocal.longitudinal < -crossHalfLength) crossWrapLocal.longitudinal = crossHalfLength;
                   if (crossWrapLocal.longitudinal > crossHalfLength) crossWrapLocal.longitudinal = -crossHalfLength;
-                  var crossWrapWorld = crossStreetWorldPoint(t._crossPose,
-                    crossWrapLocal.longitudinal, t.laneOffset || crossWrapLocal.lateral);
-                  t.x = crossWrapWorld.x;
-                  t.y = crossWrapWorld.y;
+                  var crossWrapWorld = crossStreetWorldPoint(_rrItem._crossPose,
+                    crossWrapLocal.longitudinal, _rrItem.laneOffset || crossWrapLocal.lateral);
+                  _rrItem.x = crossWrapWorld.x;
+                  _rrItem.y = crossWrapWorld.y;
                 }
-              } else if (!t._turnedFromMain) {
-                if (t.x < -2) t.x = MAP_SIZE + 2;
-                if (t.x > MAP_SIZE + 2) t.x = -2;
+              } else if (!_rrItem._turnedFromMain) {
+                if (_rrItem.x < -2) _rrItem.x = MAP_SIZE + 2;
+                if (_rrItem.x > MAP_SIZE + 2) _rrItem.x = -2;
               }
-            } else if (infiniteWorldRef.current && !t._turning) {
+            } else if (infiniteWorldRef.current && !_rrItem._turning) {
               // Infinite world: respawn traffic that gets too far from player
               // tr32: a recycled car used to land 10 to 48 m from the learner, either
               // side, checked only against other AI cars. It now lands outside the
@@ -21133,23 +21933,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var recycleTravelSign = mainRoadTravelSign(infiniteWorldRef.current, carRef.current);
               var recycleAheadMin = rrSpawnAheadMinMeters(carRef.current.speed, scn.weather,
                 getPostedLimitMphAt(playerY),
-                (t.heading > 0 ? 1 : -1) !== recycleTravelSign ? getPostedLimitMphAt(playerY) * MPH_TO_MS : 0);
-              var recycleAhead = (t.y - playerY) * recycleTravelSign;
+                (_rrItem.heading > 0 ? 1 : -1) !== recycleTravelSign ? getPostedLimitMphAt(playerY) * MPH_TO_MS : 0);
+              var recycleAhead = (_rrItem.y - playerY) * recycleTravelSign;
               if (recycleAhead > rrRecycleAheadRangeMeters(recycleAheadMin) || recycleAhead < -MAP_SIZE * 0.6) {
                 // Position in the closest authored lane on the new chunk's
                 // spline. Preserve inner/outer lane identity across recycling.
                 var respawnSpline = infiniteWorldRef.current.spline;
-                var respawnTravelSign = t.heading > 0 ? 1 : -1;
-                var previousLaneOffset = t.laneOffset;
+                var respawnTravelSign = _rrItem.heading > 0 ? 1 : -1;
+                var previousLaneOffset = _rrItem.laneOffset;
                 var respawnPlace = rrRecyclePlacement(recycleAheadMin, Math.random(), Math.random());
                 var respawnDir = respawnPlace.side * recycleTravelSign;
                 var respawnY = playerY + respawnDir * respawnPlace.distance;
                 var respawnProfile = getTrafficProfileAt(respawnY);
-                t.laneOffset = nearestAuthoredTrafficLaneOffset(
+                _rrItem.laneOffset = nearestAuthoredTrafficLaneOffset(
                   respawnProfile, respawnTravelSign, previousLaneOffset);
                 var respawnPoint = respawnSpline
-                  ? mainRoadWorldPoint(infiniteWorldRef.current, respawnY, t.laneOffset)
-                  : { x: Math.floor(MAP_SIZE / 2) + t.laneOffset, y: respawnY, heading: 0 };
+                  ? mainRoadWorldPoint(infiniteWorldRef.current, respawnY, _rrItem.laneOffset)
+                  : { x: Math.floor(MAP_SIZE / 2) + _rrItem.laneOffset, y: respawnY, heading: 0 };
                 var respawnX = respawnPoint.x;
                 var respawnClear = false;
                 for (var respawnTry = 0; respawnTry < 30; respawnTry++) {
@@ -21157,75 +21957,75 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     heading: (respawnTravelSign > 0 ? Math.PI / 2 : -Math.PI / 2) - respawnPoint.heading };
                   respawnClear = hasTrafficGap(traffic, respawnX, respawnPoint.y, idx, RR_MIN_TRAFFIC_SPAWN_GAP, 'main') &&
                     !workZoneSectionAt(infiniteWorldRef.current, respawnY, 8) &&
-                    !rrStationInJunctionBox(infiniteWorldRef.current, signals, respawnY, vehicleFootprint(t.type).length) &&
-                    peds.every(function(ped) { return !ped || ped._hit || !pointOverlapsVehicle(candidatePose, vehicleFootprint(t.type), ped, 0.53); });
+                    !rrStationInJunctionBox(infiniteWorldRef.current, signals, respawnY, vehicleFootprint(_rrItem.type).length) &&
+                    peds.every(function(ped) { return !ped || ped._hit || !pointOverlapsVehicle(candidatePose, vehicleFootprint(_rrItem.type), ped, 0.53); });
                   if (respawnClear) break;
                   respawnPlace = rrRecyclePlacement(recycleAheadMin, Math.random(), Math.random());
                   respawnDir = respawnPlace.side * recycleTravelSign;
                   respawnY = playerY + respawnDir * respawnPlace.distance;
                   respawnProfile = getTrafficProfileAt(respawnY);
-                  t.laneOffset = nearestAuthoredTrafficLaneOffset(
+                  _rrItem.laneOffset = nearestAuthoredTrafficLaneOffset(
                     respawnProfile, respawnTravelSign, previousLaneOffset);
                   respawnPoint = respawnSpline
-                    ? mainRoadWorldPoint(infiniteWorldRef.current, respawnY, t.laneOffset)
-                    : { x: Math.floor(MAP_SIZE / 2) + t.laneOffset, y: respawnY, heading: 0 };
+                    ? mainRoadWorldPoint(infiniteWorldRef.current, respawnY, _rrItem.laneOffset)
+                    : { x: Math.floor(MAP_SIZE / 2) + _rrItem.laneOffset, y: respawnY, heading: 0 };
                   respawnX = respawnPoint.x;
                 }
-                if (!respawnClear) { t.laneOffset = previousLaneOffset; t.speed = 0; return; }
-                t.x = respawnPoint.x;
-                t.y = respawnPoint.y;
-                t._roadStation = respawnY;
-                t.id = 'respawn_' + idx + '_' + Math.floor(timeRef.current * 1000);
+                if (!respawnClear) { _rrItem.laneOffset = previousLaneOffset; _rrItem.speed = 0; return; }
+                _rrItem.x = respawnPoint.x;
+                _rrItem.y = respawnPoint.y;
+                _rrItem._roadStation = respawnY;
+                _rrItem.id = 'respawn_' + idx + '_' + Math.floor(timeRef.current * 1000);
                 var respawnHeadingSp = respawnPoint.heading || 0;
                 // Reset heading to match the new direction + local spline bend
-                var respIsSouth = t.heading > 0;
-                t.heading = respIsSouth ? (Math.PI / 2 - respawnHeadingSp) : (-Math.PI / 2 - respawnHeadingSp);
+                var respIsSouth = _rrItem.heading > 0;
+                _rrItem.heading = respIsSouth ? (Math.PI / 2 - respawnHeadingSp) : (-Math.PI / 2 - respawnHeadingSp);
                 // Clear any in-flight per-event state so the fresh spawn behaves like
                 // a brand-new car. Without these resets, a respawned car could:
                 //  • commit a lane-change toward a lane that doesn't exist at its new Y
                 //  • be flagged as "already waited at the stop sign" and roll through
                 //  • inherit a stale "pulled over for emergency" lane-offset target
                 //  • remain immune to player collision for 5s due to old _hitCooldown
-                t._pendingLaneOffset = null;
-                t._pendingLaneTimer = 0;
-                t._blinkerCancelTimer = 0;
-                t.blinker = 0;
-                t._stopArrivedAt = 0;
-                t._stopWaitTarget = null;
-                t._stopReleasedAt = 0;
-                t._emergencyPullOver = false;
-                t._emergencyHomeLaneOffset = null;
-                t._hitCooldown = 0;
-                t._rearEndCooldown = 0;
-                t._aeb = false;
-                t._honkCooldown = 0;
-                t._laneChangeCooldown = 0;
+                _rrItem._pendingLaneOffset = null;
+                _rrItem._pendingLaneTimer = 0;
+                _rrItem._blinkerCancelTimer = 0;
+                _rrItem.blinker = 0;
+                _rrItem._stopArrivedAt = 0;
+                _rrItem._stopWaitTarget = null;
+                _rrItem._stopReleasedAt = 0;
+                _rrItem._emergencyPullOver = false;
+                _rrItem._emergencyHomeLaneOffset = null;
+                _rrItem._hitCooldown = 0;
+                _rrItem._rearEndCooldown = 0;
+                _rrItem._aeb = false;
+                _rrItem._honkCooldown = 0;
+                _rrItem._laneChangeCooldown = 0;
                 // Reset bus stop-arm cycle on respawn so a stopped bus doesn't teleport
                 // with its arm still extended somewhere unexpected.
-                if (t.type === 'schoolbus') {
-                  t._busCycleTimer = 25 + Math.random() * 20;
-                  t._stopArmActive = false;
-                  t._busCompArmed = false;
-                  t._busCompLogged = null;
-                  t._childSpawned = false;
-                  t._childSpawnTimer = null;
+                if (_rrItem.type === 'schoolbus') {
+                  _rrItem._busCycleTimer = 25 + Math.random() * 20;
+                  _rrItem._stopArmActive = false;
+                  _rrItem._busCompArmed = false;
+                  _rrItem._busCompLogged = null;
+                  _rrItem._childSpawned = false;
+                  _rrItem._childSpawnTimer = null;
                 }
-                var respSpeedLimit = getPostedLimitMphAt(roadStationFor(t));
+                var respSpeedLimit = getPostedLimitMphAt(roadStationFor(_rrItem));
                 var respawnCruiseMph = Math.min(respSpeedLimit,
                   (respSpeedLimit - 3 + (idx % 4) * 0.8) *
                     Math.min(1, Math.max(0.75, Number(pers.speedBias) || 1)));
-                t.speed = Math.max(5, respawnCruiseMph) * MPH_TO_MS;
+                _rrItem.speed = Math.max(5, respawnCruiseMph) * MPH_TO_MS;
                 // ra33: see the work-zone speed above; a driver put down within 40 m of a
                 // flagger starts from rest (at speed it could not stop for the paddle).
-                if (scn.id === 'construction') t.speed = workZoneSectionAt(infiniteWorldRef.current, respawnY, 40) ? 0 : Math.min(t.speed, 20 * MPH_TO_MS);
-                t.speed = rrPlacedSpeedMps(infiniteWorldRef.current, traffic, signals, t, carRef.current, t.speed);
+                if (scn.id === 'construction') _rrItem.speed = workZoneSectionAt(infiniteWorldRef.current, respawnY, 40) ? 0 : Math.min(_rrItem.speed, 20 * MPH_TO_MS);
+                _rrItem.speed = rrPlacedSpeedMps(infiniteWorldRef.current, traffic, signals, _rrItem, carRef.current, _rrItem.speed);
               }
             } else if (!infiniteWorldRef.current) {
               // tf37: the small fixed map only. On the streamed road this also ran for a driver
               // in the frame it began a turn and sent it to y = MAP_SIZE + 2 (or -2), hundreds of
               // metres away; the turn path then put it back inside the junction (round 36 night s3).
-              if (t.y < -2) t.y = MAP_SIZE + 2;
-              if (t.y > MAP_SIZE + 2) t.y = -2;
+              if (_rrItem.y < -2) _rrItem.y = MAP_SIZE + 2;
+              if (_rrItem.y > MAP_SIZE + 2) _rrItem.y = -2;
             }
           });
 
@@ -23649,9 +24449,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Traffic: blind-spot warning (lateral, slightly behind, very close)
           var traffic = trafficRef.current || [];
           for (var ti = 0; ti < traffic.length; ti++) {
-            var t = traffic[ti];
-            if (!t) continue;
-            var tr = relTo(t);
+            var _rrTmpT = traffic[ti];
+            if (!_rrTmpT) continue;
+            var tr = relTo(_rrTmpT);
             // Blind spot: ahead in [-2, 0.5], lateral in [1.5, 4.5] either side
             if (tr.ahead > -2 && tr.ahead < 0.5 && Math.abs(tr.lat) > 1.5 && Math.abs(tr.lat) < 4.5) {
               var tSide = tr.lat > 0 ? ' right' : ' left';
@@ -23682,19 +24482,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var playerCollisionSize = vehicleFootprint(currentVehicle && currentVehicle.id);
           var followingScanDistance = Math.max(45,
             safeFollowingFeet(absSpeed * MS_TO_MPH, currentScenario.weather) / FT_PER_M + 20);
-          trafficRef.current.forEach(function(t) {
+          trafficRef.current.forEach(function(_rrItem) {
             // Classify by road coordinates, then compare clear space to each
             // rear bumper. A long vehicle can have the nearer bumper even when
             // its center is farther away. Skip distant candidates before sampling.
             var followingState = followingVehicleRoadState(
-              infiniteWorldRef.current, car, t, 1.0);
+              infiniteWorldRef.current, car, _rrItem, 1.0);
             if (followingState.eligible && followingState.sameLane &&
                 followingState.ahead > 0 && followingState.ahead <= followingScanDistance) {
-              var followingGap = followingBumperGap(infiniteWorldRef.current, car, t,
-                playerCollisionSize, vehicleFootprint(t.type), followingState);
+              var followingGap = followingBumperGap(infiniteWorldRef.current, car, _rrItem,
+                playerCollisionSize, vehicleFootprint(_rrItem.type), followingState);
               if (followingGap < nearestDist) {
                 nearestDist = followingGap;
-                nearest = t;
+                nearest = _rrItem;
               }
             }
             // Physical collision uses oriented, type-specific vehicle footprints.
@@ -23705,17 +24505,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Gate on the CLOSING speed and either party moving — requiring the
             // PLAYER to be moving (absSpeed) silently dropped every crash into a
             // stopped player (T-boned at a light, AI drifting into a parked car).
-            var trafficCollisionSize = vehicleFootprint(t.type);
-            var vehicleOverlap = vehicleRectsOverlap(car, playerCollisionSize, t, trafficCollisionSize);
-            var trafficImpactState = roadUserImpactClosingState(car, t);
+            var trafficCollisionSize = vehicleFootprint(_rrItem.type);
+            var vehicleOverlap = vehicleRectsOverlap(car, playerCollisionSize, _rrItem, trafficCollisionSize);
+            var trafficImpactState = roadUserImpactClosingState(car, _rrItem);
             var trafficImpactAttribution = trafficImpactState.attribution;
             if (vehicleOverlap && trafficImpactState.closingSpeed > 0.5 &&
                 trafficImpactAttribution !== 'none') {
-              if (!t._hitCooldown || timeRef.current - t._hitCooldown > 5) {
-                t._hitCooldown = timeRef.current;
+              if (!_rrItem._hitCooldown || timeRef.current - _rrItem._hitCooldown > 5) {
+                _rrItem._hitCooldown = timeRef.current;
                 // Mirror to the rear-end cooldown so the upstream rear-end-of-player
                 // detector at ~line 6577 doesn't double-charge this same impact.
-                t._rearEndCooldown = timeRef.current;
+                _rrItem._rearEndCooldown = timeRef.current;
                 var impactSpeed = trafficImpactState.closingSpeed * MS_TO_MPH;
                 statsRef.current.crashes++;
                 statsRef.current._lastCrashAt = timeRef.current;
@@ -23742,14 +24542,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   trafficImpactAttribution === 'road_user' ? 1 : impactSpeed > 30 ? 4 : impactSpeed > 10 ? 3 : 2,
                   trafficImpactAttribution === 'road_user' ? 2 : impactSpeed > 30 ? 40 : impactSpeed > 10 ? 25 : 10,
                   { into: 'vehicle', closing: true, speedMph: impactSpeed });
-                applyTrafficImpactVelocity(car, t, currentVehicle && currentVehicle.mass);
+                applyTrafficImpactVelocity(car, _rrItem, currentVehicle && currentVehicle.mass);
                 // Keep rear-end separation on the authored lane through bends.
-                separateVehicleAfterImpact(infiniteWorldRef.current, car, t, 0.6);
+                separateVehicleAfterImpact(infiniteWorldRef.current, car, _rrItem, 0.6);
                 // Queue crash FX at the contact midpoint. severity scales spark count
                 // and HUD-flash intensity (3 buckets matching the safety penalty above).
                 crashFxRef.current.push({
-                  x: (car.x + t.x) * 0.5,
-                  y: (car.y + t.y) * 0.5,
+                  x: (car.x + _rrItem.x) * 0.5,
+                  y: (car.y + _rrItem.y) * 0.5,
                   severity: impactSpeed > 30 ? 3 : impactSpeed > 10 ? 2 : 1,
                   spawnAt: timeRef.current,
                   hudFlashed: false
@@ -23896,16 +24696,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var colors = new Float32Array(posAttr.count * 3);
             for (var vi = 0; vi < posAttr.count; vi++) {
               var vx = posAttr.getX(vi), vy = posAttr.getY(vi), vz = posAttr.getZ(vi);
-              var t = Math.max(0, Math.min(1, vy / 180)); // 0 = horizon, 1 = zenith
+              var _rrTmpT = Math.max(0, Math.min(1, vy / 180)); // 0 = horizon, 1 = zenith
               var r, g, b;
-              if (t < 0.34) {
-                var k1 = t / 0.34;
+              if (_rrTmpT < 0.34) {
+                var k1 = _rrTmpT / 0.34;
                 k1 = k1 * k1 * (3 - 2 * k1);
                 r = horizon.r + (midSky.r - horizon.r) * k1;
                 g = horizon.g + (midSky.g - horizon.g) * k1;
                 b = horizon.b + (midSky.b - horizon.b) * k1;
               } else {
-                var k2 = (t - 0.34) / 0.66;
+                var k2 = (_rrTmpT - 0.34) / 0.66;
                 k2 = k2 * k2 * (3 - 2 * k2);
                 r = midSky.r + (zenith.r - midSky.r) * k2;
                 g = midSky.g + (zenith.g - midSky.g) * k2;
@@ -23914,7 +24714,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (glowCol && glowStr > 0 && vy >= -8) {
                 var vLen = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
                 var dot = Math.max(0, (vx * gdx + vy * gdy + vz * gdz) / vLen);
-                var scatter = Math.pow(dot, glowPow) * glowStr * (1 - 0.45 * t);
+                var scatter = Math.pow(dot, glowPow) * glowStr * (1 - 0.45 * _rrTmpT);
                 r = Math.min(1, r + glowCol.r * scatter);
                 g = Math.min(1, g + glowCol.g * scatter);
                 b = Math.min(1, b + glowCol.b * scatter);
@@ -26898,16 +27698,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var col = sky.geometry.getAttribute('color');
             for (var vi = 0; vi < pos.count; vi++) {
               var vx = pos.getX(vi), vy = pos.getY(vi), vz = pos.getZ(vi);
-              var t = Math.max(0, Math.min(1, vy / 180));
+              var _rrTmpT = Math.max(0, Math.min(1, vy / 180));
               var r, g, b;
-              if (t < 0.34) {
-                var k1 = t / 0.34;
+              if (_rrTmpT < 0.34) {
+                var k1 = _rrTmpT / 0.34;
                 k1 = k1 * k1 * (3 - 2 * k1);
                 r = horizon.r + (midSky.r - horizon.r) * k1;
                 g = horizon.g + (midSky.g - horizon.g) * k1;
                 b = horizon.b + (midSky.b - horizon.b) * k1;
               } else {
-                var k2 = (t - 0.34) / 0.66;
+                var k2 = (_rrTmpT - 0.34) / 0.66;
                 k2 = k2 * k2 * (3 - 2 * k2);
                 r = midSky.r + (zenith.r - midSky.r) * k2;
                 g = midSky.g + (zenith.g - midSky.g) * k2;
@@ -26916,7 +27716,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (glowCol && glowStr > 0 && vy >= -8) {
                 var vLen = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
                 var dot = Math.max(0, (vx * gdx + vy * gdy + vz * gdz) / vLen);
-                var scatter = Math.pow(dot, glowPow) * glowStr * (1 - 0.45 * t);
+                var scatter = Math.pow(dot, glowPow) * glowStr * (1 - 0.45 * _rrTmpT);
                 r = Math.min(1, r + glowCol.r * scatter);
                 g = Math.min(1, g + glowCol.g * scatter);
                 b = Math.min(1, b + glowCol.b * scatter);
@@ -27661,21 +28461,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             tGroup.remove(tDrop);
             _disposeNode(tDrop);
           }
-          trafficRef.current.forEach(function(t, ti) {
+          trafficRef.current.forEach(function(_rrItem, ti) {
             var m;
             if (ti < tGroup.children.length) {
               m = tGroup.children[ti];
             } else {
               // Build a proper low-poly vehicle group
               var cg = new T.Group();
-              cg.userData.rrTrafficId = String(t.id || ti);
-              var isTruck = t.type === 'truck' || t.type === 'pickup';
-              var isVan = t.type === 'van';
-              var isBus = t.type === 'schoolbus';
-              var isSUV = t.type === 'suv';
+              cg.userData.rrTrafficId = String(_rrItem.id || ti);
+              var isTruck = _rrItem.type === 'truck' || _rrItem.type === 'pickup';
+              var isVan = _rrItem.type === 'van';
+              var isBus = _rrItem.type === 'schoolbus';
+              var isSUV = _rrItem.type === 'suv';
               var bLen = isBus ? 3.5 : isTruck ? 2.4 : isVan ? 2.2 : isSUV ? 2.0 : 1.7;
               var bH = isBus ? 1.4 : isTruck ? 0.8 : isVan ? 1.1 : isSUV ? 0.7 : 0.55;
-              var tCol = new T.Color(t.color).getHex();
+              var tCol = new T.Color(_rrItem.color).getHex();
               // Body — subtle metallic clearcoat specular sheen (merges with cabin via rrActorMergeCar)
               var bGeo = new T.BoxGeometry(bLen, bH, 0.85);
               var bSpec = isBus ? 0x58626e : 0x8fb4d4;
@@ -27893,49 +28693,49 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               tGroup.add(cg);
               m = cg;
             }
-            var tRoadH = roadSurfacePoseAt(infiniteWorldRef.current, t.x, t.y).height;
-            m.position.set(t.x - MAP_SIZE / 2, tRoadH, t.y - MAP_SIZE / 2);
-            m.rotation.y = -t.heading;
+            var tRoadH = roadSurfacePoseAt(infiniteWorldRef.current, _rrItem.x, _rrItem.y).height;
+            m.position.set(_rrItem.x - MAP_SIZE / 2, tRoadH, _rrItem.y - MAP_SIZE / 2);
+            m.rotation.y = -_rrItem.heading;
             // ── Wheel spin + proper brake + turn signal animation ──
             if (m.children) {
               // Wheel rotation: accumulate Δangle each frame (speed * dt / radius).
               // dt isn't in scope here (this is the render function, not the sim update);
               // compute it from the AI car's own last-render timestamp. Clamped to [0, 0.1]
               // so a tab-resume doesn't blast wheel angle by a huge accumulated dt.
-              if (t._wheelSpinAngle === undefined) t._wheelSpinAngle = 0;
-              if (t._lastWheelT === undefined) t._lastWheelT = timeRef.current;
-              var aiWheelDt = Math.max(0, Math.min(0.1, timeRef.current - t._lastWheelT));
-              t._lastWheelT = timeRef.current;
-              t._wheelSpinAngle += Math.abs(t.speed) * aiWheelDt / 0.22;
-              var tWheelAngle = t._wheelSpinAngle;
+              if (_rrItem._wheelSpinAngle === undefined) _rrItem._wheelSpinAngle = 0;
+              if (_rrItem._lastWheelT === undefined) _rrItem._lastWheelT = timeRef.current;
+              var aiWheelDt = Math.max(0, Math.min(0.1, timeRef.current - _rrItem._lastWheelT));
+              _rrItem._lastWheelT = timeRef.current;
+              _rrItem._wheelSpinAngle += Math.abs(_rrItem.speed) * aiWheelDt / 0.22;
+              var tWheelAngle = _rrItem._wheelSpinAngle;
               // AI front-wheel steering yaw: derived from heading delta vs the spline
               // tangent target. If the AI is currently lerping its heading to follow
               // a curve, the wheels visibly turn in that direction. Clamped ±30°.
               var aiSteerYaw = 0;
-              if (!t.crossStreet) {
+              if (!_rrItem.crossStreet) {
                 var aiwSp = infiniteWorldRef.current && infiniteWorldRef.current.spline;
                 if (aiwSp) {
-                  var aiRoadStation = typeof t._roadStation === 'number'
-                    ? t._roadStation
-                    : mainRoadLocalPoint(infiniteWorldRef.current, t.x, t.y).longitudinal;
+                  var aiRoadStation = typeof _rrItem._roadStation === 'number'
+                    ? _rrItem._roadStation
+                    : mainRoadLocalPoint(infiniteWorldRef.current, _rrItem.x, _rrItem.y).longitudinal;
                   var aiRoadHeading = aiwSp.headingAt(aiRoadStation);
-                  var targetH = (t.heading > 0)
+                  var targetH = (_rrItem.heading > 0)
                     ? (Math.PI / 2 - aiRoadHeading)
                     : (-Math.PI / 2 - aiRoadHeading);
-                  var hDelta = targetH - t.heading;
+                  var hDelta = targetH - _rrItem.heading;
                   while (hDelta > Math.PI) hDelta -= 2 * Math.PI;
                   while (hDelta < -Math.PI) hDelta += 2 * Math.PI;
                   // Amplify visually so even small heading deltas show as turning wheels
                   aiSteerYaw = Math.max(-Math.PI / 5, Math.min(Math.PI / 5, hDelta * 4));
                 }
               }
-              var tBlinkOn = t.blinker && Math.floor(timeRef.current * 2.5) % 2 === 0;
-              t._brakeLightState = trafficBrakeLightState(t._brakeLightState,
-                t.speed, timeRef.current);
-              var isBraking = t._brakeLightState.braking;
+              var tBlinkOn = _rrItem.blinker && Math.floor(timeRef.current * 2.5) % 2 === 0;
+              _rrItem._brakeLightState = trafficBrakeLightState(_rrItem._brakeLightState,
+                _rrItem.speed, timeRef.current);
+              var isBraking = _rrItem._brakeLightState.braking;
               // Measure strong deceleration per simulated second so the cue
               // does not depend on render frequency or skipped frames.
-              var aiHardPanic = t._brakeLightState.hardBraking;
+              var aiHardPanic = _rrItem._brakeLightState.hardBraking;
               var aiBrakeFlick = (aiHardPanic && !reducedMotionRef.current)
                 ? (Math.sin(timeRef.current * 25 + ti * 0.7) > 0 ? 1.0 : 0.5)
                 : 1.0;
@@ -27986,7 +28786,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Reverse lights — white, on only when the vehicle is actively moving backward.
                 // For AI cars this is rare (we don't simulate reversing), but kept consistent.
                 if (n === 'rr_revR' || n === 'rr_revL') {
-                  var isReversing = t.speed < -0.3;
+                  var isReversing = _rrItem.speed < -0.3;
                   child.material.opacity = isReversing ? 0.95 : 0.15;
                   child.material.color.setHex(isReversing ? 0xffffff : 0x888888);
                   return;
@@ -27995,7 +28795,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (n === 'rr_rrBlinkL' || n === 'rr_rrBlinkR') {
                   // Local +Z is left side. t.blinker = -1 means left signal.
                   var isLeftSignal = (n === 'rr_rrBlinkL');
-                  var isActive = (t.blinker === -1 && isLeftSignal) || (t.blinker === 1 && !isLeftSignal);
+                  var isActive = (_rrItem.blinker === -1 && isLeftSignal) || (_rrItem.blinker === 1 && !isLeftSignal);
                   if (isActive && tBlinkOn) {
                     child.material.color.setHex(0xffaa00);
                     child.material.opacity = 0.95;
@@ -28007,7 +28807,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
                 // School bus stop arm — swing outward and glow red when active.
                 if (n === 'rr_busStopArm') {
-                  if (t._stopArmActive) {
+                  if (_rrItem._stopArmActive) {
                     child.material.opacity = 0.95;
                     // Rotate the arm ~90° outward (around local Y axis) when extended
                     child.rotation.y = Math.PI / 2;
@@ -28021,7 +28821,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
                 // Bus roof flashers — alternating red lamps (front and rear flash opposite).
                 if (n === 'rr_busFlashF' || n === 'rr_busFlashR') {
-                  if (t._stopArmActive) {
+                  if (_rrItem._stopArmActive) {
                     // Alternate front/rear at 2 Hz
                     var flashOn = Math.floor(timeRef.current * 2) % 2 === 0;
                     var meOn = (n === 'rr_busFlashF') ? flashOn : !flashOn;
@@ -35203,13 +36003,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var hudGapLaneWidth = hudGapProfile
             ? roadLayoutFor(hudGapProfile).laneWidth
             : scenarioRoadLayout(scn.id).laneWidth;
-          trafficRef.current.forEach(function(t) {
-            var hudGapState = followingVehicleRoadState(infiniteWorldRef.current, car, t,
+          trafficRef.current.forEach(function(_rrItem) {
+            var hudGapState = followingVehicleRoadState(infiniteWorldRef.current, car, _rrItem,
               Math.max(1, hudGapLaneWidth * 0.45));
             if (!hudGapState.eligible || !hudGapState.sameLane || hudGapState.ahead <= 1 || hudGapState.ahead > Math.max(45, Math.abs(car.speed) * 8)) return;
-            var hudBumperGap = followingBumperGap(infiniteWorldRef.current, car, t,
-              vehicleFootprint(veh.id), vehicleFootprint(t.type || 'car'), hudGapState);
-            if (hudBumperGap < hudClosestAheadDist) { hudClosestAhead = t; hudClosestAheadDist = hudBumperGap; }
+            var hudBumperGap = followingBumperGap(infiniteWorldRef.current, car, _rrItem,
+              vehicleFootprint(veh.id), vehicleFootprint(_rrItem.type || 'car'), hudGapState);
+            if (hudBumperGap < hudClosestAheadDist) { hudClosestAhead = _rrItem; hudClosestAheadDist = hudBumperGap; }
           });
           var hudFollowing = drivingFollowingDisplay(hudClosestAhead ? hudClosestAheadDist : null,
             car.speed, scn.weather);
@@ -35497,9 +36297,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 blindFrame.longitudinal, null);
               if (blindProfile) blindLaneWidth = roadLayoutFor(blindProfile).laneWidth;
             }
-            trafficRef.current.forEach(function(t) {
+            trafficRef.current.forEach(function(_rrItem) {
               var blindRoadState = followingVehicleRoadState(infiniteWorldRef.current,
-                car, t, Math.max(1, blindLaneWidth * 0.6));
+                car, _rrItem, Math.max(1, blindLaneWidth * 0.6));
               // On a shared corridor, use station/lateral coordinates rather
               // than an angle from world X/Y. A bend can make a same-lane car
               // look 90 degrees away even though it is plainly in the mirror zone.
@@ -35512,7 +36312,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
                 return;
               }
-              var dx = t.x - car.x, dy = t.y - car.y;
+              var dx = _rrItem.x - car.x, dy = _rrItem.y - car.y;
               var dist = Math.hypot(dx, dy);
               if (dist > 9 || dist < 2) return;
               // Angle in car's local frame: 0 = directly ahead, ±π = behind
@@ -35654,17 +36454,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   Math.abs(wlRoadRel.lateralDifference) < 3) obstaclePresent = true;
             }
             // 2) Stopped or nearly-stopped traffic ahead in our lane
-            trafficRef.current.forEach(function(t) {
+            trafficRef.current.forEach(function(_rrItem) {
               if (obstaclePresent) return;
-              if (!t || t.crossStreet) return;
-              var tRoadRel = roadRelativeTarget(infiniteWorldRef.current, car, t);
+              if (!_rrItem || _rrItem.crossStreet) return;
+              var tRoadRel = roadRelativeTarget(infiniteWorldRef.current, car, _rrItem);
               if (tRoadRel.ahead < 0 || tRoadRel.ahead > 18) return;
               // Must be in (or near) our lane, not in the oncoming lane we've crossed into
               var tOffset = tRoadRel.target.lateral;
               var tInOurLane = northbound ? (tOffset < 0) : (tOffset > 0);
               if (!tInOurLane) return;
               // "Obstacle" = stopped or slow vehicle ahead
-              if (Math.abs(t.speed) < 3) obstaclePresent = true;
+              if (Math.abs(_rrItem.speed) < 3) obstaclePresent = true;
             });
             // 3) Emergency responder on shoulder (Move Over context)
             if (emergencyRef.current) {
@@ -35680,13 +36480,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
             // No obstacle — this is actually dangerous. Check for oncoming traffic close by.
             var oncomingClose = false;
-            trafficRef.current.forEach(function(t) {
+            trafficRef.current.forEach(function(_rrItem) {
               if (oncomingClose) return;
-              if (!t || t.crossStreet) return;
+              if (!_rrItem || _rrItem.crossStreet) return;
               // Opposite heading and close on the approach
-              var sameDir = (Math.sin(t.heading) > 0) === northbound;
+              var sameDir = (Math.sin(_rrItem.heading) > 0) === northbound;
               if (sameDir) return;
-              var tRoadRel2 = roadRelativeTarget(infiniteWorldRef.current, car, t);
+              var tRoadRel2 = roadRelativeTarget(infiniteWorldRef.current, car, _rrItem);
               if (tRoadRel2.ahead < 0 || tRoadRel2.ahead > 14) return;
               if (Math.abs(tRoadRel2.lateralDifference) < 2.5) oncomingClose = true;
             });
@@ -35731,15 +36531,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var rearLaneWidth = rearProfile
             ? roadLayoutFor(rearProfile).laneWidth
             : scenarioRoadLayout(scn.id).laneWidth;
-          trafficRef.current.forEach(function(t) {
-            var rearState = followingVehicleRoadState(infiniteWorldRef.current, car, t,
+          trafficRef.current.forEach(function(_rrItem) {
+            var rearState = followingVehicleRoadState(infiniteWorldRef.current, car, _rrItem,
               Math.max(1, rearLaneWidth * 0.45));
             if (!rearState.eligible || !rearState.sameLane ||
                 rearState.ahead >= -0.5 || rearState.ahead < -15) return;
             var rearDistance = -rearState.ahead;
             if (rearDistance < closestRearDist) {
               closestRearDist = rearDistance;
-              var closingSpeed = Math.abs(t.speed) - Math.abs(car.speed);
+              var closingSpeed = Math.abs(_rrItem.speed) - Math.abs(car.speed);
               closestRearClosingMph = closingSpeed * MS_TO_MPH;
             }
           });
@@ -35768,9 +36568,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           gfx.strokeStyle = 'rgba(255,255,255,0.15)'; gfx.lineWidth = 1;
           gfx.beginPath(); gfx.moveTo(mirrorX, mirrorY + mirrorH / 2); gfx.lineTo(mirrorX + mirrorW, mirrorY + mirrorH / 2); gfx.stroke();
           // Traffic pips
-          trafficRef.current.forEach(function(t) {
-            var mirrorRoadState = roadMirrorRelative(t);
-            var dx = t.x - car.x, dy = t.y - car.y;
+          trafficRef.current.forEach(function(_rrItem) {
+            var mirrorRoadState = roadMirrorRelative(_rrItem);
+            var dx = _rrItem.x - car.x, dy = _rrItem.y - car.y;
             var dist = Math.hypot(dx, dy);
             var angle;
             if (mirrorRoadState && mirrorRoadState.ahead < -0.5) {
@@ -35791,7 +36591,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Ground vertical: farther cars appear closer to horizon
             var verticalPos = mirrorY + mirrorH / 2 + (1 - dist / 15) * (mirrorH / 2 - 4);
             var mSize = Math.max(5, 22 / dist);
-            gfx.fillStyle = t.color;
+            gfx.fillStyle = _rrItem.color;
             gfx.fillRect(mx - mSize / 2, verticalPos - mSize / 2, mSize, mSize * 0.65);
             // Headlights at night
             if (isNight) {
@@ -35800,7 +36600,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               gfx.beginPath(); gfx.arc(mx + mSize * 0.3, verticalPos, 2, 0, Math.PI * 2); gfx.fill();
             }
             // Brake lights when closing in
-            if (t._slowFor >= 1) {
+            if (_rrItem._slowFor >= 1) {
               gfx.fillStyle = 'rgba(239,68,68,0.9)';
               gfx.fillRect(mx - mSize * 0.4, verticalPos + mSize * 0.1, 2, 2);
               gfx.fillRect(mx + mSize * 0.4 - 2, verticalPos + mSize * 0.1, 2, 2);
@@ -35884,8 +36684,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Left mirror: shows 0 to -π (car's left side, behind-to-side)
             // Right mirror: shows 0 to +π (car's right side, behind-to-side)
             var mirrorDir = isLeft ? (car.heading - Math.PI / 2) : (car.heading + Math.PI / 2);
-            trafficRef.current.forEach(function(t) {
-              var mirrorRoadState = roadMirrorRelative(t);
+            trafficRef.current.forEach(function(_rrItem) {
+              var mirrorRoadState = roadMirrorRelative(_rrItem);
               if (mirrorRoadState) {
                 // +lateral is driver's right. Keep each mirror's own side,
                 // while allowing near-zero lateral traffic so a same-lane
@@ -35906,16 +36706,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var roadMirrorX = smX + (isLeft ? (1 - roadMirrorNorm) : roadMirrorNorm) * smW;
                 var roadMirrorY = smY + smH / 2 + (1 - roadMirrorDist / 10) * (smH / 2 - 3);
                 var roadMirrorSize = Math.max(4, 14 / roadMirrorDist);
-                gfx.fillStyle = t.color;
+                gfx.fillStyle = _rrItem.color;
                 gfx.fillRect(roadMirrorX - roadMirrorSize / 2, roadMirrorY - roadMirrorSize / 2,
                   roadMirrorSize, roadMirrorSize * 0.6);
-                if (t._slowFor >= 1) {
+                if (_rrItem._slowFor >= 1) {
                   gfx.fillStyle = 'rgba(239,68,68,0.8)';
                   gfx.fillRect(roadMirrorX - 1, roadMirrorY + roadMirrorSize * 0.1, 2, 1.5);
                 }
                 return;
               }
-              var dx = t.x - car.x, dy = t.y - car.y;
+              var dx = _rrItem.x - car.x, dy = _rrItem.y - car.y;
               var dist = Math.hypot(dx, dy);
               if (dist > 10 || dist < 0.5) return;
               var angle = Math.atan2(dy, dx) - mirrorDir;
@@ -35928,9 +36728,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var mx = smX + (isLeft ? (1 - tNorm) : tNorm) * smW;
               var verticalPos = smY + smH / 2 + (1 - dist / 10) * (smH / 2 - 3);
               var mSize = Math.max(4, 14 / dist);
-              gfx.fillStyle = t.color;
+              gfx.fillStyle = _rrItem.color;
               gfx.fillRect(mx - mSize / 2, verticalPos - mSize / 2, mSize, mSize * 0.6);
-              if (t._slowFor >= 1) {
+              if (_rrItem._slowFor >= 1) {
                 gfx.fillStyle = 'rgba(239,68,68,0.8)';
                 gfx.fillRect(mx - 1, verticalPos + mSize * 0.1, 2, 1.5);
               }
@@ -36128,11 +36928,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           // Draw traffic dots on minimap (via worldToMM — the previous inline
           // copies of the transform carried the same 180° flip it had)
-          trafficRef.current.forEach(function(t) {
-            var tp = worldToMM(t.x, t.y);
+          trafficRef.current.forEach(function(_rrItem) {
+            var tp = worldToMM(_rrItem.x, _rrItem.y);
             var mx = tp.x, my = tp.y;
             if (mx < mmX || mx > mmX + mmSize || my < mmY || my > mmY + mmSize) return;
-            gfx.fillStyle = t.color;
+            gfx.fillStyle = _rrItem.color;
             gfx.fillRect(mx - 1.5, my - 1.5, 3, 3);
           });
           // Draw signals on minimap
@@ -37061,6 +37861,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       if (view === 'menu') {
         return h('div', { 'data-rr-view': view, key: view, style: { padding: '20px', maxWidth: '960px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           // Calm, road-focused header. The shared keyframes remain available to
           // reaction drills and the achievement gallery, but this menu does not
           // run decorative motion.
@@ -37743,6 +38544,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var feTraffic = d.feTraffic || 'medium';
         var feMap = d.feMap || 'suburban';
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #2e1065, #0c4a6e)', borderRadius: '14px', padding: '24px', border: '1px solid #a78bfa', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '48px' } }, '🌎'),
@@ -37797,20 +38599,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                 h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.time', 'Time')),
                 h('div', { style: { display: 'flex', gap: '4px' } },
-                  [['day','☀️ Day'],['night','🌙 Night']].map(function(t) {
-                    var sel = t[0] === feTime;
-                    return h('button', { key: t[0], type: 'button', onClick: function() { upd('feTime', t[0]); },
-                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, t[1]);
+                  [['day','☀️ Day'],['night','🌙 Night']].map(function(_rrItem) {
+                    var sel = _rrItem[0] === feTime;
+                    return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('feTime', _rrItem[0]); },
+                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
                   })
                 )
               ),
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                 h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.traffic', 'Traffic')),
                 h('div', { style: { display: 'flex', gap: '4px' } },
-                  [['light','🚗 Light'],['medium','🚗🚗 Medium'],['heavy','🚗🚗🚗 Heavy']].map(function(t) {
-                    var sel = t[0] === feTraffic;
-                    return h('button', { key: t[0], type: 'button', onClick: function() { upd('feTraffic', t[0]); },
-                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, t[1]);
+                  [['light','🚗 Light'],['medium','🚗🚗 Medium'],['heavy','🚗🚗🚗 Heavy']].map(function(_rrItem) {
+                    var sel = _rrItem[0] === feTraffic;
+                    return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('feTraffic', _rrItem[0]); },
+                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
                   })
                 )
               )
@@ -38615,32 +39417,32 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             // Time row
             h('div', { role: 'group', 'aria-label': __alloT('stem.roadready.world_time_group', 'Time of day'), style: { display: 'flex', gap: '3px', marginBottom: '4px', justifyContent: 'center' } },
-              [['day','☀️ Day'],['night','🌙 Night']].map(function(t) {
-                var active = currentScenario.time === t[0];
-                return h('button', { key: t[0], type: 'button', 'aria-pressed': active, 'data-rr-focusable': 'true', onClick: function() {
-                  Object.assign(currentScenario, { time: t[0] });
-                  var feNext = Object.assign({}, d.freeExploreScenario || {}, { time: t[0] });
+              [['day','☀️ Day'],['night','🌙 Night']].map(function(_rrItem) {
+                var active = currentScenario.time === _rrItem[0];
+                return h('button', { key: _rrItem[0], type: 'button', 'aria-pressed': active, 'data-rr-focusable': 'true', onClick: function() {
+                  Object.assign(currentScenario, { time: _rrItem[0] });
+                  var feNext = Object.assign({}, d.freeExploreScenario || {}, { time: _rrItem[0] });
                   updMulti({ freeExploreScenario: feNext });
                 },
-                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, t[1]);
+                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
               })
             ),
             // Traffic row
             h('div', { role: 'group', 'aria-label': __alloT('stem.roadready.world_traffic_group', 'Traffic'), style: { display: 'flex', gap: '3px', marginBottom: '4px', justifyContent: 'center' } },
-              [['light','Few'],['medium','Med'],['heavy','Many']].map(function(t) {
-                var active = currentScenario.traffic === t[0];
-                return h('button', { key: t[0], type: 'button', 'aria-pressed': active, 'data-rr-focusable': 'true', onClick: function() {
-                  Object.assign(currentScenario, { traffic: t[0] });
-                  var feNext = Object.assign({}, d.freeExploreScenario || {}, { traffic: t[0] });
+              [['light','Few'],['medium','Med'],['heavy','Many']].map(function(_rrItem) {
+                var active = currentScenario.traffic === _rrItem[0];
+                return h('button', { key: _rrItem[0], type: 'button', 'aria-pressed': active, 'data-rr-focusable': 'true', onClick: function() {
+                  Object.assign(currentScenario, { traffic: _rrItem[0] });
+                  var feNext = Object.assign({}, d.freeExploreScenario || {}, { traffic: _rrItem[0] });
                   updMulti({ freeExploreScenario: feNext });
                   // Preserve live vehicle intent and intersection state. The
                   // population reconciler adds/removes only ambient main-road
                   // cars and keeps every new arrival safely away from the learner.
                   trafficRef.current = reconcileFreeExploreTrafficPopulation(
                     infiniteWorldRef.current, trafficRef.current, currentScenario,
-                    t[0], carRef.current);
+                    _rrItem[0], carRef.current);
                 },
-                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, t[1]);
+                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
               })
             ),
             // ── Radio station picker ──
@@ -38716,7 +39518,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return h('div', { style: { background: 'var(--allo-stem-deeper, #020617)', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, #334155)', marginBottom: '10px' } },
                 h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.total_stopping_distance_vs_speed_the_v', 'Total stopping distance vs speed (the v² curve)')),
                 h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Stopping distance grows with the square of speed; at 60 mph about ' + Math.round(distFt(60, muDry)) + ' feet dry and ' + Math.round(distFt(60, muWet)) + ' feet wet.' },
-                  [0, 0.25, 0.5, 0.75, 1].map(function(t, i) { var ft = yMax * t, y = sy(ft); return h('g', { key: i }, h('line', { x1: pl, y1: y, x2: W - pr, y2: y, stroke: '#1e293b', strokeWidth: 1 }), h('text', { x: pl - 3, y: y + 3, textAnchor: 'end', fontSize: 7, fill: '#64748b' }, Math.round(ft) + 'ft')); }),
+                  [0, 0.25, 0.5, 0.75, 1].map(function(_rrItem, i) { var ft = yMax * _rrItem, y = sy(ft); return h('g', { key: i }, h('line', { x1: pl, y1: y, x2: W - pr, y2: y, stroke: '#1e293b', strokeWidth: 1 }), h('text', { x: pl - 3, y: y + 3, textAnchor: 'end', fontSize: 7, fill: '#64748b' }, Math.round(ft) + 'ft')); }),
                   [20, 40, 60, 80].map(function(s) { return h('text', { key: s, x: sx(s), y: H - pb + 10, textAnchor: 'middle', fontSize: 7, fill: '#64748b' }, s); }),
                   h('text', { x: (pl + W - pr) / 2, y: H - 2, textAnchor: 'middle', fontSize: 8, fill: '#94a3b8' }, __alloT('stem.roadready.speed_mph', 'Speed (mph) →')),
                   h('polyline', { points: curve(muDry), fill: 'none', stroke: '#22c55e', strokeWidth: 2 }),
@@ -39485,6 +40287,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           );
         }
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           (function() {
             // Apply the safety-aware outcome before any result UI is rendered.
             if (!isFreeExplore) {
@@ -39795,9 +40598,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       + 'Tone: kind, specific, honest. Address them as "you". Mention 1-2 concrete things they did well, 1-2 things to work on next drive, and end with one sentence of encouragement.\n'
                       + 'Length: 120-180 words. Plain prose, no bullet points, no markdown, no greetings.\n\n'
                       + 'Drive data:\n' + JSON.stringify(snapshot);
-                    if (!callGemini) {
+                    var _reflLiveCtx = _rrLatestCtxRef.current || ctx;
+                    var _reflLiveCrisis = _rrEvaluateStateCrisis(dataRef.current, { live: true, extra: { reflectNote: (debriefSession && debriefSession.note) || '' } });
+                    var _reflLiveAi = (!_reflLiveCrisis.isCrisis && _rrAiUsable(_reflLiveCtx)) ? _reflLiveCtx.callGemini : null;
+                    if (!_reflLiveAi) {
                       reflectionRef.current.inFlight = false;
-                      addToast('AI reflection not available in this environment.');
+                      addToast(_reflLiveCrisis.isCrisis ? tr('stem.roadready.crisis_ai_blocked', 'Please reach out to 988 or a trusted adult for support.') : tr('stem.roadready.ai_reflection_unavailable', 'AI reflection not available in this environment.'));
                     } else {
                       // 30s timeout: if Gemini hangs (network stall, no resolve
                       // or reject), the reflection UI would otherwise stay in
@@ -39809,12 +40615,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         reflTimeoutId = setTimeout(function() { reject(new Error('reflection-timeout')); }, 30000);
                       });
                       Promise.race([
-                        callGemini(promptText, { tier: 'flash', system: 'You are a thoughtful student-driver coach.' }),
+                        _rrSafeCall(_reflLiveAi, [promptText, { tier: 'flash', system: 'You are a thoughtful student-driver coach.' }]),
                         reflTimeoutPromise
                       ])
                         .then(function(resp) {
                           if (reflTimeoutId) clearTimeout(reflTimeoutId);
-                          if (reflectionRef.current.requestId !== reflectionRequestId) return;
+                          if (!_rrMountedRef.current || reflectionRef.current.requestId !== reflectionRequestId) return;
                           reflectionRef.current.inFlight = false;
                           var text = (resp && (resp.text || resp.message || resp.content)) || (typeof resp === 'string' ? resp : '');
                           text = String(text).trim().replace(/^["']|["']$/g, '');
@@ -39822,15 +40628,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             upd('lastReflection', { text: text, at: Date.now() });
                             speak('Your AI reflection is ready.');
                           } else {
-                            addToast('Reflection failed — try again.');
+                            addToast(tr('stem.roadready.reflection_failed', 'Reflection failed — try again.'));
                             upd('reflectionTick', Date.now());
                           }
                         })
                         .catch(function() {
                           if (reflTimeoutId) clearTimeout(reflTimeoutId);
-                          if (reflectionRef.current.requestId !== reflectionRequestId) return;
+                          if (!_rrMountedRef.current || reflectionRef.current.requestId !== reflectionRequestId) return;
                           reflectionRef.current.inFlight = false;
-                          addToast('Reflection failed — try again.');
+                          addToast(tr('stem.roadready.reflection_failed', 'Reflection failed — try again.'));
                           upd('reflectionTick', Date.now());
                         });
                     }
@@ -39925,9 +40731,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             // Type summary chips
             events.length > 0 ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' } },
-              Object.keys(byType).map(function(t) {
-                return h('span', { key: t, style: { padding: '3px 10px', borderRadius: '12px', background: 'rgba(34,211,238,0.2)', border: '1px solid rgba(34,211,238,0.4)', fontSize: '11px', fontWeight: 700, color: '#67e8f9' } },
-                  byType[t] + ' × ' + rrCoachCardFor(sampleByType[t]).title
+              Object.keys(byType).map(function(_rrItem) {
+                return h('span', { key: _rrItem, style: { padding: '3px 10px', borderRadius: '12px', background: 'rgba(34,211,238,0.2)', border: '1px solid rgba(34,211,238,0.4)', fontSize: '11px', fontWeight: 700, color: '#67e8f9' } },
+                  byType[_rrItem] + ' × ' + rrCoachCardFor(sampleByType[_rrItem]).title
                 );
               })
             ) : null
@@ -40570,11 +41376,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Deductions breakdown
           ded.length > 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, 'Deductions — ' + ded.length + ' event' + (ded.length === 1 ? '' : 's')),
-            Object.keys(byType).map(function(t) {
-              var label = { speed: '5-15 mph over', severe_speed: '15+ mph over', no_signal: 'Unsignaled lane change', crash: 'Crash' }[t] || t;
-              return h('div', { key: t, style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '4px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
+            Object.keys(byType).map(function(_rrItem) {
+              var label = { speed: '5-15 mph over', severe_speed: '15+ mph over', no_signal: 'Unsignaled lane change', crash: 'Crash' }[_rrItem] || _rrItem;
+              return h('div', { key: _rrItem, style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '4px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                 h('span', null, label),
-                h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700 } }, '-' + byType[t] + ' pts')
+                h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700 } }, '-' + byType[_rrItem] + ' pts')
               );
             })
           ) : h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid ' + (rtrCritical ? '#ef4444' : (rtrIncomplete || rtrInsufficientEvidence) ? '#fbbf24' : '#4ade80'), marginBottom: '12px', color: rtrCritical ? 'var(--rr-red, #fca5a5)' : (rtrIncomplete || rtrInsufficientEvidence) ? 'var(--rr-amber, #fbbf24)' : 'var(--rr-green, #4ade80)', textAlign: 'center' } },
@@ -42691,6 +43497,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var pledgeSigned = !!d.pledgeSigned;
         var pledgeDate = d.pledgeSigned ? new Date(d.pledgeSigned).toLocaleDateString() : null;
         return h('div', { style: { padding: '20px', maxWidth: '720px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #3f6212, #0f172a)', borderRadius: '14px', padding: '24px', textAlign: 'center', marginBottom: '16px', border: '1px solid #84cc16' } },
             h('div', { style: { fontSize: '48px' } }, '📜'),
@@ -44259,7 +45066,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, h('div', { style: { fontSize: '16px', fontWeight: 900, color: '#fff' } }, 'TAP!')) :
               null
             ),
-            rtTrials.length > 0 ? h('div', { style: { marginTop: '16px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Times: ' + rtTrials.map(function(t) { return t + 'ms'; }).join(', ')) : null
+            rtTrials.length > 0 ? h('div', { style: { marginTop: '16px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Times: ' + rtTrials.map(function(_rrItem) { return _rrItem + 'ms'; }).join(', ')) : null
           );
         }
         if (rtPhase === 'intro_impaired') {
@@ -44771,6 +45578,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           { color: '#78350f', name: __alloT('stem.roadready.chestnut_brown', 'Chestnut Brown') }
         ];
         return h('div', { style: { padding: '20px', maxWidth: '800px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           // Hero with live preview
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #831843, #0f172a)', borderRadius: '16px', padding: '24px', textAlign: 'center', marginBottom: '18px', border: '1px solid #ec4899' } },
@@ -44976,6 +45784,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           { step: 5, title: __alloT('stem.roadready.yield_to_peds', 'Yield to Peds'), icon: '🚶', desc: __alloT('stem.roadready.watch_for_pedestrians_in_the_crosswalk', 'Watch for pedestrians in the crosswalk at each exit splitter island. They have the right-of-way.'), tip: __alloT('stem.roadready.the_splitter_island_gives_pedestrians_', 'The splitter island gives pedestrians a safe refuge between the two traffic flows.') }
         ];
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f59e0b', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔄'),
@@ -45329,6 +46138,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // ── EMERGENCY RESPONSE DRILL ──
       if (view === 'emergencyDrill') {
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7f1d1d, #0f172a)', borderRadius: '14px', padding: '24px', border: '2px solid #ef4444', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '48px' } }, '🚨'),
@@ -45413,6 +46223,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ];
 
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0f172a, #7f1d1d)', borderRadius: '14px', padding: '20px', border: '1px solid #ef4444', marginBottom: '14px' } },
             h('div', { style: { fontSize: '36px', textAlign: 'center' } }, '🛑'),
@@ -45480,10 +46291,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'TIRES'),
             h('div', { style: { display: 'flex', gap: '6px' } },
-              [['good', '✓ Good tread'], ['worn', '⚠️ Worn (-25% grip)']].map(function(t) {
-                var sel = t[0] === labTires;
-                return h('button', { key: t[0], type: 'button', onClick: function() { upd('labTires', t[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, t[1]);
+              [['good', '✓ Good tread'], ['worn', '⚠️ Worn (-25% grip)']].map(function(_rrItem) {
+                var sel = _rrItem[0] === labTires;
+                return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('labTires', _rrItem[0]); },
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
               })
             )
           ),
@@ -45549,6 +46360,235 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('span', null, h('span', { style: { color: 'var(--rr-red, #fca5a5)' } }, '█ '), 'braking')
             )
           );
+          })(),
+          // ── Wave 37 Lab 1: Grade-Adjusted Stopping Distance & Residual Impact-Speed Lab ──
+          (function() {
+            var ce = React.createElement;
+            var gradePct = (typeof d.rrLabGradePct === 'number' && isFinite(d.rrLabGradePct)) ? d.rrLabGradePct : -6;
+            var availDistFt = (typeof d.rrLabAvailFt === 'number' && isFinite(d.rrLabAvailFt)) ? d.rrLabAvailFt : 210;
+            var gs = gradeAdjustedStopping(labSpeed, labWeather, labReaction, gradePct, labTires, availDistFt);
+            var ch = RR_LAB_CHALLENGES.gradeStop;
+            var picked = _rrSafeOwnGet(d, 'rrGradeForecastPick', '');
+            var revealed = !!_rrSafeOwnGet(d, 'rrGradeForecastRevealed', false);
+            var xpLocks = _rrSafeOwnGet(d, 'rrLabXpLocks', null);
+            var xpLocked = _rrIsLabXpLocked(ctx, ch.id, xpLocks);
+            var coachQ = String(_rrSafeOwnGet(d, 'rrCoachStopQ', '') || '');
+            var coachAns = _rrSafeOwnGet(d, 'rrCoachStopAns', null);
+            var W = 560, H = 175, pl = 44, pr = 16, pt = 16, pb = 28;
+            var maxX = Math.max(gs.maxAxisFt, 100);
+            var maxY = Math.max(labSpeed, gs.impactMph, 30);
+            var sx = function(ft) { return pl + ((Math.min(maxX, Math.max(0, ft)) / maxX) * (W - pl - pr)); };
+            var sy = function(mph) { return H - pb - ((Math.min(maxY, Math.max(0, mph)) / maxY) * (H - pt - pb)); };
+            var gradePts = gs.profilePoints.map(function(p) { return sx(p.distFt).toFixed(1) + ',' + sy(p.speedMph).toFixed(1); }).join(' ');
+            var levelPts = gs.profilePoints.map(function(p) { return sx(p.distFt).toFixed(1) + ',' + sy(p.levelSpeedMph).toFixed(1); }).join(' ');
+            var obsX = sx(availDistFt);
+            var impY = sy(gs.impactMph);
+            var svgAria = tr('stem.roadready.grade_stop_svg_aria', 'Speed versus distance deceleration profile comparing {g}% grade against level pavement from {v} mph, obstacle at {d} ft with residual impact speed {imp} mph')
+              .replace('{g}', String(gradePct)).replace('{v}', String(labSpeed)).replace('{d}', String(availDistFt)).replace('{imp}', String(gs.impactMph));
+            var tblAria = tr('stem.roadready.grade_stop_table_aria', 'Grade-adjusted deceleration profile data table');
+            var gradeValText = tr('stem.roadready.grade_slider_valtext', 'Road grade {g} percent').replace('{g}', (gradePct > 0 ? '+' : '') + String(gradePct));
+            var distValText = tr('stem.roadready.obstacle_slider_valtext', 'Obstacle distance {d} feet').replace('{d}', String(availDistFt));
+            var awardFn = (ctx && typeof ctx.awardXP === 'function') ? ctx.awardXP : ((ctx && typeof ctx.addXP === 'function') ? ctx.addXP : null);
+            return h('section', {
+              'aria-label': tr('stem.roadready.grade_stop_lab_region', 'Grade-Adjusted Stopping Distance and Residual Impact-Speed Lab'),
+              className: 'rr-dk',
+              style: { marginTop: '14px', background: '#0f172a', color: '#f8fafc', borderRadius: '12px', padding: '16px', border: '1px solid #38bdf8' }
+            },
+              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#7dd3fc', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } },
+                tr('stem.roadready.grade_stop_lab_title', 'Grade-Adjusted Stopping & Residual Impact-Speed Lab')),
+              h('p', { style: { fontSize: '12px', color: '#cbd5e1', margin: '0 0 12px 0', lineHeight: '1.5' } },
+                tr('stem.roadready.grade_stop_lab_formula', 'Models d_total = v*t_r + v^2 / (2*g*(mu*cos(theta) + sin(theta))) across hills and computes residual impact speed v_impact = sqrt(max(0, v0^2 - 2*a*d_avail)).')),
+              // Sliders
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' } },
+                h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
+                  h('label', { htmlFor: 'rr-lab-grade-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                    h('span', null, tr('stem.roadready.grade_slider_label', 'Road Grade (-10% downhill to +10% uphill)')),
+                    h('span', { style: { color: '#fde68a', fontFamily: 'monospace' } }, (gradePct > 0 ? '+' : '') + gradePct + '%')
+                  ),
+                  h('input', {
+                    id: 'rr-lab-grade-slider', type: 'range', min: -10, max: 10, step: 1, value: gradePct,
+                    'aria-label': tr('stem.roadready.grade_slider_aria', 'Road grade percentage from minus 10 downhill to plus 10 uphill'),
+                    'aria-valuetext': gradeValText,
+                    onChange: function(e) { upd('rrLabGradePct', parseInt(e.target.value, 10) || 0); },
+                    style: { width: '100%', minHeight: '40px' }
+                  })
+                ),
+                h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
+                  h('label', { htmlFor: 'rr-lab-obstacle-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                    h('span', null, tr('stem.roadready.obstacle_slider_label', 'Available Distance to Obstacle')),
+                    h('span', { style: { color: '#7dd3fc', fontFamily: 'monospace' } }, availDistFt + ' ft')
+                  ),
+                  h('input', {
+                    id: 'rr-lab-obstacle-slider', type: 'range', min: 50, max: 450, step: 10, value: availDistFt,
+                    'aria-label': tr('stem.roadready.obstacle_slider_aria', 'Available stopping distance to obstacle in feet'),
+                    'aria-valuetext': distValText,
+                    onChange: function(e) { upd('rrLabAvailFt', parseInt(e.target.value, 10) || 210); },
+                    style: { width: '100%', minHeight: '40px' }
+                  })
+                )
+              ),
+              // Live physics readout cards
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '8px', marginBottom: '12px' } },
+                h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_eff_decel', 'Effective Decel')),
+                  h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#7dd3fc', fontFamily: 'monospace' } }, gs.effectiveDecelMs2 + ' m/s²'),
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'mu = ' + gs.mu + ' (' + labTires + ')')
+                ),
+                h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_total_stop', 'Graded Stop Dist')),
+                  h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#fde68a', fontFamily: 'monospace' } }, gs.cannotStopOnGrade ? 'Unstoppable' : (Math.round(gs.totalFt) + ' ft')),
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'Level: ' + Math.round(gs.levelTotalFt) + ' ft')
+                ),
+                h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (gs.stoppedBeforeObstacle ? '#22c55e' : '#ef4444'), textAlign: 'center' } },
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.residual_impact_speed', 'Impact at Obstacle')),
+                  h('div', { style: { fontSize: '16px', fontWeight: 800, color: gs.stoppedBeforeObstacle ? '#86efac' : '#fecaca', fontFamily: 'monospace' } }, gs.impactMph + ' mph'),
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, gs.stoppedBeforeObstacle ? ('Stopped ' + Math.round(gs.marginFt) + ' ft early') : (gs.impactEnergyPct + '% KE remaining'))
+                ),
+                h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.maine_follow_ref', 'Maine Rule Gap')),
+                  h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#86efac', fontFamily: 'monospace' } }, gs.maineFollowSec + ' s'),
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, Math.round(gs.maineFollowFt) + ' ft (4s dry min)')
+                )
+              ),
+              // Accessible SVG v(x) deceleration curve (rendered via React.createElement)
+              ce('div', { style: { background: '#020617', borderRadius: '8px', padding: '8px', border: '1px solid #334155', marginBottom: '12px' } },
+                ce('svg', {
+                  role: 'img',
+                  'aria-label': svgAria,
+                  viewBox: '0 0 ' + W + ' ' + H,
+                  style: { width: '100%', height: 'auto', display: 'block' }
+                },
+                  ce('rect', { x: 0, y: 0, width: W, height: H, fill: '#020617', rx: 6 }),
+                  ce('line', { x1: pl, y1: H - pb, x2: W - pr, y2: H - pb, stroke: '#64748b', strokeWidth: 1 }),
+                  ce('line', { x1: pl, y1: pt, x2: pl, y2: H - pb, stroke: '#64748b', strokeWidth: 1 }),
+                  ce('polyline', { points: levelPts, fill: 'none', stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '5 4' }),
+                  ce('polyline', { points: gradePts, fill: 'none', stroke: '#f59e0b', strokeWidth: 3 }),
+                  ce('line', { x1: obsX, y1: pt, x2: obsX, y2: H - pb, stroke: '#ef4444', strokeWidth: 2, strokeDasharray: '3 3' }),
+                  ce('circle', { cx: obsX, cy: impY, r: 5, fill: gs.stoppedBeforeObstacle ? '#22c55e' : '#ef4444', stroke: '#f8fafc', strokeWidth: 1.5 }),
+                  ce('text', { x: pl + 4, y: pt + 11, fill: '#7dd3fc', fontSize: 10 }, 'Dashed cyan: level (0%) | Solid amber: ' + (gradePct > 0 ? '+' : '') + gradePct + '% grade'),
+                  ce('text', { x: Math.min(W - 115, Math.max(pl + 4, obsX - 36)), y: Math.max(pt + 22, impY - 8), fill: '#fecaca', fontSize: 10, fontWeight: 'bold' }, 'Obstacle: ' + gs.impactMph + ' mph'),
+                  ce('text', { x: W / 2, y: H - 6, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 10 }, 'Distance (0 to ' + Math.round(maxX) + ' ft)'),
+                  ce('text', { x: 8, y: pt + 12, fill: '#cbd5e1', fontSize: 10 }, Math.round(maxY) + ' mph'),
+                  ce('text', { x: 8, y: H - pb, fill: '#cbd5e1', fontSize: 10 }, '0')
+                ),
+                // Screen-reader-only structured data table via React.createElement('table') inside div.sr-only
+                ce('div', { className: 'sr-only' },
+                  ce('table', { 'aria-label': tblAria },
+                    ce('thead', null,
+                      ce('tr', null,
+                        ce('th', { scope: 'col' }, tr('stem.roadready.col_distance_ft', 'Distance (ft)')),
+                        ce('th', { scope: 'col' }, tr('stem.roadready.col_graded_mph', 'Graded Speed (mph)')),
+                        ce('th', { scope: 'col' }, tr('stem.roadready.col_level_mph', 'Level Speed (mph)'))
+                      )
+                    ),
+                    ce('tbody', null,
+                      gs.profilePoints.map(function(ptRow, idx) {
+                        return ce('tr', { key: idx },
+                          ce('td', null, String(ptRow.distFt)),
+                          ce('td', null, String(ptRow.speedMph)),
+                          ce('td', null, String(ptRow.levelSpeedMph))
+                        );
+                      })
+                    )
+                  )
+                )
+              ),
+              // Forecast-before-Reveal Challenge (+15 XP profile-scoped reload-persistent lock)
+              h('div', { style: { background: '#1e293b', borderRadius: '10px', padding: '12px', border: '1px solid #f59e0b', marginBottom: '12px' } },
+                h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#fde68a', marginBottom: '6px' } },
+                  tr('stem.roadready.grade_forecast_heading', 'Forecast-before-Reveal Challenge (+15 XP on first correct reveal)')),
+                h('p', { style: { fontSize: '12px', color: '#f8fafc', margin: '0 0 8px 0', lineHeight: '1.5' } }, ch.prompt),
+                h('div', { style: { display: 'grid', gap: '6px', marginBottom: '8px' } },
+                  ch.options.map(function(opt) {
+                    var sel = picked === opt.id;
+                    return h('button', {
+                      key: opt.id, type: 'button',
+                      'aria-pressed': sel,
+                      onClick: function() { if (!revealed) upd('rrGradeForecastPick', opt.id); },
+                      style: {
+                        textAlign: 'left', padding: '8px 10px', borderRadius: '6px', cursor: revealed ? 'default' : 'pointer',
+                        border: sel ? '2px solid #38bdf8' : '1px solid #64748b',
+                        background: sel ? '#0c4a6e' : '#0f172a',
+                        color: '#f8fafc', fontSize: '12px', fontWeight: sel ? 700 : 500
+                      }
+                    }, (sel ? '● ' : '○ ') + opt.label);
+                  })
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
+                  h('button', {
+                    type: 'button',
+                    disabled: !picked || revealed,
+                    onClick: function() {
+                      if (!picked || revealed) return;
+                      var isCorrect = picked === ch.correctId;
+                      var res = _rrConsumeLabReveal(ctx, ch.id, isCorrect, ch.xp, 'Grade-Adjusted Stopping Forecast', xpLocks, awardFn);
+                      var patch = { rrGradeForecastRevealed: true };
+                      if (res.nextPersistedByProfile) patch.rrLabXpLocks = res.nextPersistedByProfile;
+                      updMulti(patch);
+                      if (res.awarded) addToast(tr('stem.roadready.lab_xp_earned', '+15 XP earned for your physics forecast!'));
+                    },
+                    style: {
+                      padding: '8px 14px', borderRadius: '6px', border: '1px solid #38bdf8',
+                      background: (!picked || revealed) ? '#334155' : '#0369a1',
+                      color: '#f8fafc', fontSize: '12px', fontWeight: 700, cursor: (!picked || revealed) ? 'not-allowed' : 'pointer'
+                    }
+                  }, revealed ? tr('stem.roadready.forecast_revealed_btn', 'Physics Revealed') : tr('stem.roadready.forecast_reveal_btn', 'Commit Forecast & Reveal')),
+                  revealed ? h('button', {
+                    type: 'button',
+                    onClick: function() { updMulti({ rrGradeForecastPick: '', rrGradeForecastRevealed: false }); },
+                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                  }, tr('stem.roadready.forecast_try_again', 'Reset Choice')) : null,
+                  xpLocked ? h('span', { style: { fontSize: '11px', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
+                ),
+                revealed ? h('div', { role: 'status', style: { marginTop: '8px', padding: '10px', borderRadius: '6px', background: '#020617', border: '1px solid ' + (picked === ch.correctId ? '#22c55e' : '#f59e0b'), fontSize: '12px', color: '#f8fafc', lineHeight: '1.5' } },
+                  h('div', { style: { fontWeight: 800, color: picked === ch.correctId ? '#86efac' : '#fde68a', marginBottom: '4px' } },
+                    picked === ch.correctId ? tr('stem.roadready.forecast_correct', 'Forecast matched the physics!') : tr('stem.roadready.forecast_why_not', 'Why not? Misconception check:')),
+                  h('div', { style: { marginBottom: '4px' } }, ch.whyNot[picked] || ch.revealSummary),
+                  h('div', { style: { color: '#cbd5e1', fontSize: '11px' } }, ch.revealSummary)
+                ) : null
+              ),
+              // Deterministic Offline Driving Physics Coach (0 AI calls, 4-layer crisis-screened)
+              h('div', { style: { background: '#1e293b', borderRadius: '10px', padding: '12px', border: '1px solid #38bdf8' } },
+                h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#7dd3fc', marginBottom: '4px' } },
+                  tr('stem.roadready.offline_coach_title', 'Deterministic Offline Driving Physics Coach (Works 100% Offline)')),
+                h('label', { htmlFor: 'rr-offline-coach-stop-input', style: { display: 'block', fontSize: '11px', color: '#e2e8f0', marginBottom: '6px' } },
+                  tr('stem.roadready.offline_coach_stop_label', 'Ask about grade, residual impact speed, tire wear, or Maine\'s 4-second dry following rule:')),
+                h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
+                  h('input', {
+                    id: 'rr-offline-coach-stop-input', type: 'text', value: coachQ,
+                    'aria-label': tr('stem.roadready.offline_coach_stop_aria', 'Ask the offline driving physics coach a stopping distance question'),
+                    placeholder: tr('stem.roadready.offline_coach_stop_ph', 'e.g. Why is 5 mph faster still a hard impact?'),
+                    onChange: function(e) { upd('rrCoachStopQ', e.target.value); },
+                    style: { flex: '1 1 220px', minHeight: '38px', padding: '6px 10px', borderRadius: '6px', border: '1px solid #64748b', background: '#020617', color: '#f8fafc', fontSize: '12px' }
+                  }),
+                  h('button', {
+                    type: 'button',
+                    onClick: function() {
+                      var res = offlinePhysicsCoach(coachQ, { lab: 'stopping', labSpeed: labSpeed, labWeather: labWeather, labReaction: labReaction, labTires: labTires, gradePct: gradePct, availDistFt: availDistFt });
+                      upd('rrCoachStopAns', res.text);
+                    },
+                    style: { padding: '8px 14px', borderRadius: '6px', border: '1px solid #38bdf8', background: '#0369a1', color: '#f8fafc', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+                  }, tr('stem.roadready.offline_coach_ask_btn', 'Explain Live Physics'))
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: coachAns ? '8px' : '0' } },
+                  [
+                    ['impact', tr('stem.roadready.coach_preset_impact', 'Why is impact speed so high?')],
+                    ['grade', tr('stem.roadready.coach_preset_grade', 'How does this hill change stopping?')],
+                    ['follow', tr('stem.roadready.coach_preset_follow', 'Maine 4-second rule check')]
+                  ].map(function(prItem) {
+                    return h('button', {
+                      key: prItem[0], type: 'button',
+                      onClick: function() {
+                        var res = offlinePhysicsCoach(prItem[1], { lab: 'stopping', labSpeed: labSpeed, labWeather: labWeather, labReaction: labReaction, labTires: labTires, gradePct: gradePct, availDistFt: availDistFt });
+                        updMulti({ rrCoachStopQ: prItem[1], rrCoachStopAns: res.text });
+                      },
+                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }
+                    }, prItem[1]);
+                  })
+                ),
+                coachAns ? h('div', { role: 'status', style: { padding: '10px', borderRadius: '6px', background: '#020617', border: '1px solid #38bdf8', fontSize: '12px', color: '#f8fafc', lineHeight: '1.55' } }, coachAns) : null
+              )
+            );
           })()
         );
       }
@@ -45575,6 +46615,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           controlled: { label: __alloT('stem.roadready.controlled_stop_50m', '🟢 Controlled stop (<50m)'), color: '#047857', bg: '#ecfdf5', border: '#86efac', desc: __alloT('stem.roadready.safe_deceleration_comfortable_for_pass', 'Safe deceleration. Comfortable for passengers.') }
         }[state];
         return h('div', { style: { padding: 20, maxWidth: 900, margin: '0 auto' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', className: 'rr-lt', onClick: function() { upd('view', 'menu'); }, style: { padding: '6px 12px', background: '#e0f2fe', color: '#0369a1', border: '1px solid #93c5fd', borderRadius: 6, fontSize: 11, cursor: 'pointer', marginBottom: 12 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-lt', style: { padding: 16, background: '#fff', borderRadius: 12, border: '1px solid #cbd5e1' } },
             h('h3', { style: { fontSize: 16, fontWeight: 800, color: '#0c4a6e', margin: '0 0 6px 0' } }, __alloT('stem.roadready.braking_performance_discovery', '🚗 Braking performance discovery')),
@@ -45790,6 +46831,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var fcElecPrice = d.fcElecPrice || 0.14;
 
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7c2d12, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f97316', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '36px' } }, '💰'),
@@ -45896,6 +46938,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var dragShare = fd65 / (fd65 + fr65);
 
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #064e3b, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #10b981', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '36px' } }, '🌿'),
@@ -46273,7 +47316,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (w && !w.closed) { try { w.print(); } catch (_) {} }
               }, 500);
             } catch (e) {
-              addToast('Could not open print view. Try saving the certificate as a screenshot instead.');
+              addToast(tr('stem.roadready.cert_print_blocked', 'Could not open print view. Try saving the certificate as a screenshot instead.'));
             }
           },
             style: { display: 'block', width: '100%', marginTop: '12px', padding: '12px', borderRadius: '10px', border: 'none', background: '#fbbf24', color: '#78350f', fontSize: '14px', fontWeight: 800, cursor: 'pointer' }
@@ -46404,6 +47447,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var monthlyPremium = Math.round(annualPremium / 12);
 
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #164e63, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #06b6d4', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🛡️'),
@@ -46527,6 +47571,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var coachResponse = d.coachResponse || null;
         var coachLoading = d.coachLoading || false;
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #4c1d95, #0f172a)', borderRadius: '14px', padding: '24px', border: '1px solid #a78bfa', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '48px' } }, '🤖'),
@@ -46579,23 +47624,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ', UnsignaledLaneChanges=' + drivingStats.unsignaledLaneChanges +
                 ', CyclistClosePass=' + (drivingStats.cyclistClose || 0) +
                 '. Format as short paragraphs, each starting with an emoji.';
-              if (!callGemini) {
+              var _acLiveCtx = _rrLatestCtxRef.current || ctx;
+              var _acLiveCrisis = _rrEvaluateStateCrisis(dataRef.current, { live: true });
+              var _acLiveAi = (!_acLiveCrisis.isCrisis && _rrAiUsable(_acLiveCtx)) ? _acLiveCtx.callGemini : null;
+              if (!_acLiveAi) {
                 aiCoachRequestRef.current.inFlight = false;
-                upd('coachResponse', 'AI coach not available in this environment.');
+                upd('coachResponse', _acLiveCrisis.isCrisis ? _rrCrisisMessage() : tr('stem.roadready.ai_coach_unavailable', 'AI coach not available in this environment.'));
                 upd('coachLoading', false);
               } else {
-                callGemini(prompt).then(function(response) {
-                  if (aiCoachRequestRef.current.requestId !== aiCoachRequestId ||
+                _rrSafeCall(_acLiveAi, [prompt]).then(function(response) {
+                  if (!_rrMountedRef.current || aiCoachRequestRef.current.requestId !== aiCoachRequestId ||
                       !dataRef.current || dataRef.current.view !== 'aiCoach') return;
                   aiCoachRequestRef.current.inFlight = false;
                   upd('coachResponse', response);
                   upd('coachLoading', false);
                   if (response) speak('Your AI driving coach analysis is ready.');
                 }).catch(function() {
-                  if (aiCoachRequestRef.current.requestId !== aiCoachRequestId ||
+                  if (!_rrMountedRef.current || aiCoachRequestRef.current.requestId !== aiCoachRequestId ||
                       !dataRef.current || dataRef.current.view !== 'aiCoach') return;
                   aiCoachRequestRef.current.inFlight = false;
-                  upd('coachResponse', 'Unable to connect to AI coach. Please try again.');
+                  upd('coachResponse', tr('stem.roadready.ai_coach_retry', 'Unable to connect to AI coach. Please try again.'));
                   upd('coachLoading', false);
                 });
               }
@@ -46631,6 +47679,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var totalTime = driveHours + stopsNeeded * 0.25; // 15 min per stop
 
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #064e3b, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #34d399', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🗺️'),
@@ -46715,6 +47764,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var maxF = Math.max(thrust, Fd + Fr, 1);
 
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #312e81, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #818cf8', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '📐'),
@@ -46847,6 +47897,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var maxDist = Math.max(sd1.total_ft, sd2.total_ft, 100);
 
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #831843, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f472b6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🏎️'),
@@ -46922,13 +47973,253 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', null, '• At ' + sc2 + ' mph on ' + scWeather + ': car is STILL GOING ', h('b', null, sc2 + ' mph'), __alloT('stem.roadready.for_the_first', ' for the first '), h('b', null, Math.round(sd2.reaction_ft) + ' ft'), __alloT('stem.roadready.reaction_time_2', ' (reaction time)')),
             h('div', null, __alloT('stem.roadready.that_reaction_distance_alone_is', '• That reaction distance alone is '), h('b', null, Math.round(sd2.reaction_ft / 10) + ' car lengths')),
             sd2.total_ft > 300 ? h('div', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700, marginTop: '4px' } }, __alloT('stem.roadready.that_is_longer_than_a_football_field_3', '⚠️ That is longer than a football field (300 ft)!')) : null
-          )
+          ),
+          // ── Wave 37 Lab 2: Centripetal Curve-Grip Friction Circle & Yellow-Light Dilemma Zone Lab ──
+          (function() {
+            var ce = React.createElement;
+            var radiusFt = (typeof d.rrCurveRadiusFt === 'number' && isFinite(d.rrCurveRadiusFt)) ? d.rrCurveRadiusFt : 250;
+            var yellowSec = (typeof d.rrYellowSec === 'number' && isFinite(d.rrYellowSec)) ? d.rrYellowSec : 4.0;
+            var cg1 = curveGripAndDilemma(sc1, radiusFt, scWeather, 'good', yellowSec, 1.5, 60);
+            var cg2 = curveGripAndDilemma(sc2, radiusFt, scWeather, 'good', yellowSec, 1.5, 60);
+            var ch = RR_LAB_CHALLENGES.curveDilemma;
+            var picked = _rrSafeOwnGet(d, 'rrCurveForecastPick', '');
+            var revealed = !!_rrSafeOwnGet(d, 'rrCurveForecastRevealed', false);
+            var xpLocks = _rrSafeOwnGet(d, 'rrLabXpLocks', null);
+            var xpLocked = _rrIsLabXpLocked(ctx, ch.id, xpLocks);
+            var coachQ = String(_rrSafeOwnGet(d, 'rrCoachCurveQ', '') || '');
+            var coachAns = _rrSafeOwnGet(d, 'rrCoachCurveAns', null);
+            var awardFn = (ctx && typeof ctx.awardXP === 'function') ? ctx.awardXP : ((ctx && typeof ctx.addXP === 'function') ? ctx.addXP : null);
+            var W = 560, H = 190;
+            var cx = 105, cy = 96, maxR = 64;
+            var rA = Math.min(maxR * 1.15, (cg1.gripPct / 100) * maxR);
+            var rB = Math.min(maxR * 1.15, (cg2.gripPct / 100) * maxR);
+            var barLeft = 220, barW = 315;
+            var maxBarFt = Math.max(cg2.stopDistFt, cg2.yellowTravelFt, 260);
+            var bx = function(ft) { return (Math.min(maxBarFt, Math.max(0, ft)) / maxBarFt) * barW; };
+            var svgAria = tr('stem.roadready.curve_dilemma_svg_aria', 'Centripetal curve grip friction circle and yellow-light dilemma zone chart for {s1} mph versus {s2} mph on {w} road, curve radius {r} ft, max safe curve speed {vm} mph, dilemma zone {dz} ft')
+              .replace('{s1}', String(sc1)).replace('{s2}', String(sc2)).replace('{w}', String(scWeather))
+              .replace('{r}', String(radiusFt)).replace('{vm}', String(cg2.vMaxMph)).replace('{dz}', String(Math.round(cg2.dilemmaZoneFt)));
+            var tblAria = tr('stem.roadready.curve_dilemma_table_aria', 'Curve grip and yellow-light dilemma zone by speed data table');
+            var radValText = tr('stem.roadready.radius_slider_valtext', 'Curve radius {r} feet').replace('{r}', String(radiusFt));
+            var yelValText = tr('stem.roadready.yellow_slider_valtext', 'Yellow light duration {y} seconds').replace('{y}', yellowSec.toFixed(1));
+            return h('section', {
+              'aria-label': tr('stem.roadready.curve_lab_region', 'Centripetal Curve-Grip Friction Circle and Yellow-Light Dilemma Zone Lab'),
+              className: 'rr-dk',
+              style: { marginTop: '14px', background: '#0f172a', color: '#f8fafc', borderRadius: '12px', padding: '16px', border: '1px solid #f472b6' }
+            },
+              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#fbcfe8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } },
+                tr('stem.roadready.curve_lab_title', 'Centripetal Curve-Grip Friction Circle & Yellow-Light Dilemma Zone Lab')),
+              h('p', { style: { fontSize: '12px', color: '#cbd5e1', margin: '0 0 12px 0', lineHeight: '1.5' } },
+                tr('stem.roadready.curve_lab_formula', 'Compares lateral acceleration a_c = v^2 / R against tire grip limit mu*g (v_max = sqrt(mu*g*R)) and intersection stopping distance against yellow-light clearing distance v*t_y.')),
+              // Sliders
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' } },
+                h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
+                  h('label', { htmlFor: 'rr-curve-radius-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                    h('span', null, tr('stem.roadready.radius_slider_label', 'Curve Radius (R)')),
+                    h('span', { style: { color: '#7dd3fc', fontFamily: 'monospace' } }, radiusFt + ' ft')
+                  ),
+                  h('input', {
+                    id: 'rr-curve-radius-slider', type: 'range', min: 100, max: 800, step: 25, value: radiusFt,
+                    'aria-label': tr('stem.roadready.radius_slider_aria', 'Curve radius in feet'),
+                    'aria-valuetext': radValText,
+                    onChange: function(e) { upd('rrCurveRadiusFt', parseInt(e.target.value, 10) || 250); },
+                    style: { width: '100%', minHeight: '40px' }
+                  })
+                ),
+                h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
+                  h('label', { htmlFor: 'rr-yellow-time-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                    h('span', null, tr('stem.roadready.yellow_slider_label', 'Yellow Light Duration (t_y)')),
+                    h('span', { style: { color: '#fde68a', fontFamily: 'monospace' } }, yellowSec.toFixed(1) + ' s')
+                  ),
+                  h('input', {
+                    id: 'rr-yellow-time-slider', type: 'range', min: 3.0, max: 6.0, step: 0.5, value: yellowSec,
+                    'aria-label': tr('stem.roadready.yellow_slider_aria', 'Yellow light duration in seconds'),
+                    'aria-valuetext': yelValText,
+                    onChange: function(e) { upd('rrYellowSec', parseFloat(e.target.value) || 4.0); },
+                    style: { width: '100%', minHeight: '40px' }
+                  })
+                )
+              ),
+              // Metric cards
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '8px', marginBottom: '12px' } },
+                h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.curve_vmax', 'Max Curve Speed')),
+                  h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#7dd3fc', fontFamily: 'monospace' } }, cg2.vMaxMph + ' mph'),
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'mu = ' + cg2.mu + ' · R = ' + radiusFt + ' ft')
+                ),
+                h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg1.willSkid ? '#ef4444' : '#22c55e'), textAlign: 'center' } },
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed A (' + sc1 + ' mph) Grip'),
+                  h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg1.willSkid ? '#fecaca' : '#86efac', fontFamily: 'monospace' } }, cg1.gripPct + '%'),
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg1.lateralG + 'g / ' + cg1.maxLateralG + 'g max')
+                ),
+                h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg2.willSkid ? '#ef4444' : '#22c55e'), textAlign: 'center' } },
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed B (' + sc2 + ' mph) Grip'),
+                  h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg2.willSkid ? '#fecaca' : '#86efac', fontFamily: 'monospace' } }, cg2.gripPct + '%'),
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg2.willSkid ? 'SKID RISK (>100%)' : (cg2.lateralG + 'g lateral'))
+                ),
+                h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg2.hasDilemmaZone ? '#f59e0b' : '#22c55e'), textAlign: 'center' } },
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.dilemma_zone_card', 'Dilemma Zone (B)')),
+                  h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg2.hasDilemmaZone ? '#fde68a' : '#86efac', fontFamily: 'monospace' } }, cg2.hasDilemmaZone ? (Math.round(cg2.dilemmaZoneFt) + ' ft') : '0 ft'),
+                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg2.hasDilemmaZone ? 'Cannot stop or clear' : ('Option: ' + Math.round(cg2.optionZoneFt) + ' ft'))
+                )
+              ),
+              // Accessible SVG Friction Circle + Yellow-Light Dilemma Zone Bar Chart (via React.createElement('svg'))
+              ce('div', { style: { background: '#020617', borderRadius: '8px', padding: '8px', border: '1px solid #334155', marginBottom: '12px' } },
+                ce('svg', {
+                  role: 'img',
+                  'aria-label': svgAria,
+                  viewBox: '0 0 ' + W + ' ' + H,
+                  style: { width: '100%', height: 'auto', display: 'block' }
+                },
+                  ce('rect', { x: 0, y: 0, width: W, height: H, fill: '#020617', rx: 6 }),
+                  // Left: Friction Circle
+                  ce('text', { x: cx, y: 18, textAnchor: 'middle', fill: '#7dd3fc', fontSize: 11, fontWeight: 'bold' }, 'Tire Friction Circle (mu*g)'),
+                  ce('circle', { cx: cx, cy: cy, r: maxR, fill: 'none', stroke: '#94a3b8', strokeWidth: 2, strokeDasharray: '4 3' }),
+                  ce('circle', { cx: cx, cy: cy, r: maxR * 0.5, fill: 'none', stroke: '#334155', strokeWidth: 1 }),
+                  ce('line', { x1: cx, y1: cy, x2: cx + rA, y2: cy, stroke: '#4ade80', strokeWidth: 4 }),
+                  ce('circle', { cx: cx + rA, cy: cy, r: 4, fill: '#4ade80' }),
+                  ce('line', { x1: cx, y1: cy, x2: cx, y2: cy - rB, stroke: cg2.willSkid ? '#ef4444' : '#f472b6', strokeWidth: 4 }),
+                  ce('circle', { cx: cx, cy: cy - rB, r: 4, fill: cg2.willSkid ? '#ef4444' : '#f472b6' }),
+                  ce('text', { x: cx, y: H - 10, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 10 }, 'A: ' + cg1.gripPct + '% | B: ' + cg2.gripPct + '%'),
+                  // Right: Yellow-Light Dilemma Zone Bars (Speed B)
+                  ce('text', { x: barLeft, y: 22, fill: '#fde68a', fontSize: 11, fontWeight: 'bold' }, 'Yellow-Light Dilemma Zone at ' + sc2 + ' mph (' + yellowSec.toFixed(1) + 's yellow)'),
+                  ce('text', { x: barLeft, y: 50, fill: '#e2e8f0', fontSize: 10 }, 'Stop Dist: ' + Math.round(cg2.stopDistFt) + ' ft'),
+                  ce('rect', { x: barLeft, y: 56, width: bx(cg2.stopDistFt), height: 18, fill: '#ef4444', rx: 3 }),
+                  ce('text', { x: barLeft, y: 96, fill: '#e2e8f0', fontSize: 10 }, 'Clear on Yellow (minus 60 ft box): ' + Math.round(cg2.clearDistFt) + ' ft'),
+                  ce('rect', { x: barLeft, y: 102, width: bx(cg2.clearDistFt), height: 18, fill: '#22c55e', rx: 3 }),
+                  ce('text', { x: barLeft, y: 142, fill: cg2.hasDilemmaZone ? '#fde68a' : '#86efac', fontSize: 10, fontWeight: 'bold' },
+                    cg2.hasDilemmaZone ? ('Dilemma Gap: ' + Math.round(cg2.dilemmaZoneFt) + ' ft (too close to stop, too far to clear)') : ('Option Zone: ' + Math.round(cg2.optionZoneFt) + ' ft (safe stop or clear)')),
+                  ce('rect', { x: barLeft, y: 148, width: bx(cg2.hasDilemmaZone ? cg2.dilemmaZoneFt : cg2.optionZoneFt), height: 18, fill: cg2.hasDilemmaZone ? '#f59e0b' : '#38bdf8', rx: 3 })
+                ),
+                ce('div', { className: 'sr-only' },
+                  ce('table', { 'aria-label': tblAria },
+                    ce('thead', null,
+                      ce('tr', null,
+                        ce('th', { scope: 'col' }, tr('stem.roadready.col_speed_mph', 'Speed (mph)')),
+                        ce('th', { scope: 'col' }, tr('stem.roadready.col_grip_pct', 'Lateral Grip Used (%)')),
+                        ce('th', { scope: 'col' }, tr('stem.roadready.col_stop_ft', 'Stopping Distance (ft)')),
+                        ce('th', { scope: 'col' }, tr('stem.roadready.col_clear_ft', 'Yellow Clear Distance (ft)')),
+                        ce('th', { scope: 'col' }, tr('stem.roadready.col_dilemma_ft', 'Dilemma Zone (ft)'))
+                      )
+                    ),
+                    ce('tbody', null,
+                      cg2.sweep.map(function(row) {
+                        return ce('tr', { key: row.speedMph },
+                          ce('td', null, String(row.speedMph)),
+                          ce('td', null, String(row.gripPct)),
+                          ce('td', null, String(row.stopDistFt)),
+                          ce('td', null, String(row.clearDistFt)),
+                          ce('td', null, String(row.dilemmaFt))
+                        );
+                      })
+                    )
+                  )
+                )
+              ),
+              // Forecast-before-Reveal Challenge (+15 XP profile-scoped reload-persistent lock)
+              h('div', { style: { background: '#1e293b', borderRadius: '10px', padding: '12px', border: '1px solid #f59e0b', marginBottom: '12px' } },
+                h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#fde68a', marginBottom: '6px' } },
+                  tr('stem.roadready.curve_forecast_heading', 'Forecast-before-Reveal Challenge (+15 XP on first correct reveal)')),
+                h('p', { style: { fontSize: '12px', color: '#f8fafc', margin: '0 0 8px 0', lineHeight: '1.5' } }, ch.prompt),
+                h('div', { style: { display: 'grid', gap: '6px', marginBottom: '8px' } },
+                  ch.options.map(function(opt) {
+                    var sel = picked === opt.id;
+                    return h('button', {
+                      key: opt.id, type: 'button',
+                      'aria-pressed': sel,
+                      onClick: function() { if (!revealed) upd('rrCurveForecastPick', opt.id); },
+                      style: {
+                        textAlign: 'left', padding: '8px 10px', borderRadius: '6px', cursor: revealed ? 'default' : 'pointer',
+                        border: sel ? '2px solid #f472b6' : '1px solid #64748b',
+                        background: sel ? '#500724' : '#0f172a',
+                        color: '#f8fafc', fontSize: '12px', fontWeight: sel ? 700 : 500
+                      }
+                    }, (sel ? '● ' : '○ ') + opt.label);
+                  })
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
+                  h('button', {
+                    type: 'button',
+                    disabled: !picked || revealed,
+                    onClick: function() {
+                      if (!picked || revealed) return;
+                      var isCorrect = picked === ch.correctId;
+                      var res = _rrConsumeLabReveal(ctx, ch.id, isCorrect, ch.xp, 'Centripetal Curve-Grip Forecast', xpLocks, awardFn);
+                      var patch = { rrCurveForecastRevealed: true };
+                      if (res.nextPersistedByProfile) patch.rrLabXpLocks = res.nextPersistedByProfile;
+                      updMulti(patch);
+                      if (res.awarded) addToast(tr('stem.roadready.lab_xp_earned', '+15 XP earned for your physics forecast!'));
+                    },
+                    style: {
+                      padding: '8px 14px', borderRadius: '6px', border: '1px solid #f472b6',
+                      background: (!picked || revealed) ? '#334155' : '#9d174d',
+                      color: '#f8fafc', fontSize: '12px', fontWeight: 700, cursor: (!picked || revealed) ? 'not-allowed' : 'pointer'
+                    }
+                  }, revealed ? tr('stem.roadready.forecast_revealed_btn', 'Physics Revealed') : tr('stem.roadready.forecast_reveal_btn', 'Commit Forecast & Reveal')),
+                  revealed ? h('button', {
+                    type: 'button',
+                    onClick: function() { updMulti({ rrCurveForecastPick: '', rrCurveForecastRevealed: false }); },
+                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                  }, tr('stem.roadready.forecast_try_again', 'Reset Choice')) : null,
+                  xpLocked ? h('span', { style: { fontSize: '11px', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
+                ),
+                revealed ? h('div', { role: 'status', style: { marginTop: '8px', padding: '10px', borderRadius: '6px', background: '#020617', border: '1px solid ' + (picked === ch.correctId ? '#22c55e' : '#f59e0b'), fontSize: '12px', color: '#f8fafc', lineHeight: '1.5' } },
+                  h('div', { style: { fontWeight: 800, color: picked === ch.correctId ? '#86efac' : '#fde68a', marginBottom: '4px' } },
+                    picked === ch.correctId ? tr('stem.roadready.forecast_correct', 'Forecast matched the physics!') : tr('stem.roadready.forecast_why_not', 'Why not? Misconception check:')),
+                  h('div', { style: { marginBottom: '4px' } }, ch.whyNot[picked] || ch.revealSummary),
+                  h('div', { style: { color: '#cbd5e1', fontSize: '11px' } }, ch.revealSummary)
+                ) : null
+              ),
+              // Deterministic Offline Driving Physics Coach (0 AI calls, 4-layer crisis-screened)
+              h('div', { style: { background: '#1e293b', borderRadius: '10px', padding: '12px', border: '1px solid #f472b6' } },
+                h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#fbcfe8', marginBottom: '4px' } },
+                  tr('stem.roadready.offline_coach_curve_title', 'Deterministic Offline Curve & Intersection Coach (Works 100% Offline)')),
+                h('label', { htmlFor: 'rr-offline-coach-curve-input', style: { display: 'block', fontSize: '11px', color: '#e2e8f0', marginBottom: '6px' } },
+                  tr('stem.roadready.offline_coach_curve_label', 'Ask about curve grip, skid speed, yellow-light dilemma zones, or Maine\'s 4-second dry rule:')),
+                h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
+                  h('input', {
+                    id: 'rr-offline-coach-curve-input', type: 'text', value: coachQ,
+                    'aria-label': tr('stem.roadready.offline_coach_curve_aria', 'Ask the offline driving physics coach a curve grip or yellow-light question'),
+                    placeholder: tr('stem.roadready.offline_coach_curve_ph', 'e.g. Why does doubling speed quadruple curve grip demand?'),
+                    onChange: function(e) { upd('rrCoachCurveQ', e.target.value); },
+                    style: { flex: '1 1 220px', minHeight: '38px', padding: '6px 10px', borderRadius: '6px', border: '1px solid #64748b', background: '#020617', color: '#f8fafc', fontSize: '12px' }
+                  }),
+                  h('button', {
+                    type: 'button',
+                    onClick: function() {
+                      var res = offlinePhysicsCoach(coachQ, { lab: 'curve', scSpeed1: sc1, scSpeed2: sc2, scWeather: scWeather, radiusFt: radiusFt, yellowSec: yellowSec });
+                      upd('rrCoachCurveAns', res.text);
+                    },
+                    style: { padding: '8px 14px', borderRadius: '6px', border: '1px solid #f472b6', background: '#9d174d', color: '#f8fafc', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+                  }, tr('stem.roadready.offline_coach_ask_btn', 'Explain Live Physics'))
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: coachAns ? '8px' : '0' } },
+                  [
+                    ['curve', tr('stem.roadready.coach_preset_curve', 'Why does grip demand scale with v²?')],
+                    ['yellow', tr('stem.roadready.coach_preset_yellow', 'Check yellow-light dilemma zone')],
+                    ['follow', tr('stem.roadready.coach_preset_follow', 'Maine 4-second rule check')]
+                  ].map(function(prItem) {
+                    return h('button', {
+                      key: prItem[0], type: 'button',
+                      onClick: function() {
+                        var res = offlinePhysicsCoach(prItem[1], { lab: 'curve', scSpeed1: sc1, scSpeed2: sc2, scWeather: scWeather, radiusFt: radiusFt, yellowSec: yellowSec });
+                        updMulti({ rrCoachCurveQ: prItem[1], rrCoachCurveAns: res.text });
+                      },
+                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }
+                    }, prItem[1]);
+                  })
+                ),
+                coachAns ? h('div', { role: 'status', style: { padding: '10px', borderRadius: '6px', background: '#020617', border: '1px solid #f472b6', fontSize: '12px', color: '#f8fafc', lineHeight: '1.55' } }, coachAns) : null
+              )
+            );
+          })()
         );
       }
 
       // ── BLIND SPOTS & MIRRORS GUIDE ──
       if (view === 'blindSpotGuide') {
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #fbbf24', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '👁️'),
@@ -47034,6 +48325,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           { id: 'ice', label: __alloT('stem.roadready.ice_2', '🧊 Ice'), mu: 0.10, vis: __alloT('stem.roadready.ice_vis_looks_clear', 'looks clear!'), following: 8, color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' }
         ];
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0c4a6e, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #38bdf8', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🌦️'),
@@ -47358,6 +48650,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
 
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
+          _rrCrisisEval.flagged ? _rrRenderCrisisBanner() : null,
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #1e1b4b, #0a0f1e)', borderRadius: '14px', padding: '20px', border: '1px solid #a78bfa', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔦'),

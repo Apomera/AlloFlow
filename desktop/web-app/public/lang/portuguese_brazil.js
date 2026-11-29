@@ -31875,7 +31875,7 @@
       "plate_tectonics": "Tectônica de Placas"
     },
     "playlab": {
-      "play_catalog": "Play Catalog"
+      "play_catalog": "Catálogo de Jogadas"
     },
     "raptorhunt": {
       "raptor_hunt_predator_physics_biology": "Caça de Aves de Rapina: Física + Biologia"
@@ -31890,7 +31890,7 @@
       "school_behavior_toolkit": "Kit de Comportamento Escolar"
     },
     "throwlab": {
-      "pitch_locker": "Pitch Locker"
+      "pitch_locker": "Armário de Arremessos"
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "Laboratório de Cálculo de Trajetórias"
@@ -31925,6 +31925,15 @@
       "finish": "Entendi!",
       "replay": "Dicas",
       "replay_aria": "Mostrar tutorial"
+    },
+    "listen": {
+      "button": "Ouvir",
+      "hint": "Ouvir: clique ou toque em um texto na ferramenta para ouvi-lo. Alt+R lê a seleção ou o item em foco. Pressione Alt+R novamente ou Esc para parar.",
+      "no_voice": "Nenhuma voz disponível para este idioma neste dispositivo",
+      "sr_note": "Usa leitor de tela? Deixe o recurso Ouvir desligado."
+    },
+    "narration": {
+      "tool_voice_title": "Esta ferramenta lê em voz alta por padrão — clique para desativar a narração"
     }
   },
   "behavior_lens": {

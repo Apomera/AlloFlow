@@ -2105,7 +2105,7 @@ window.SelHub = window.SelHub || {
                 h('input', { type: 'text', id: 'gr-input-' + sense,
                   'aria-label': current.label,
                   placeholder: __alloT('sel.crisiscompanion.steps.' + Math.min(gStep, STEPS.length - 1) + '.placeholder', ['Type one thing you see and press Enter', 'Type one thing you can touch and press Enter', 'Type one thing you hear and press Enter', 'Type one thing you smell and press Enter', 'Type one thing you taste and press Enter'][Math.min(gStep, STEPS.length - 1)] || ''),
-                  onKeyDown: function(e) { if (e.key === 'Enter') { addItem(e.target.value); e.target.value = ''; } },
+                  onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') { addItem(e.target.value); e.target.value = ''; } },
                   style: { flex: 1, padding: 10, borderRadius: 6, border: '1px solid ' + _ccC('#d1d5db'), background: _ccC('#fff'), color: SLATE_TEXT, fontSize: 13 } }),
                 h('button', {
                   type: 'button',
@@ -2893,9 +2893,48 @@ window.SelHub = window.SelHub || {
         );
       }
 
+      var _ccBuildSummary = function() {
+        var lines = [
+          'Crisis Companion — Support & Safety Reference',
+          'Immediate help: Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in immediate danger.',
+          'Current section: ' + section
+        ];
+        if (d.safetyPlan && typeof d.safetyPlan === 'object') {
+          Object.keys(d.safetyPlan).forEach(function(k) {
+            var v = d.safetyPlan[k];
+            if (typeof v === 'string' && v.trim()) lines.push('- ' + k + ': ' + v.trim());
+          });
+        }
+        return lines.join('\n');
+      };
+      var _ccToast = (ctx && typeof ctx.addToast === 'function') ? ctx.addToast : function() {};
+      var _ccAnn = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+      var _ccSpeak = function() {
+        var clean = _ccBuildSummary().replace(/\s+/g, ' ').trim();
+        try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloMuted || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _ccToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+        if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+      };
+      var _ccCopy = function() {
+        var body = _ccBuildSummary();
+        var okFn = function() { _ccToast('Support summary copied to clipboard', 'success'); _ccAnn('Support summary copied to clipboard.'); };
+        var errFn = function() { _ccToast('Copy failed — try Download .txt', 'warning'); };
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+      };
+      var _ccUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + TEAL_BORDER, background: _ccC('#ffffff'), color: SLATE_TEXT, fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       // ── Final view: wrap content with crisis bars + nav strip ──
       return h('div', { className: 'selh-crisiscompanion', style: { padding: '16px', maxWidth: '900px', margin: '0 auto', color: SLATE_TEXT, fontFamily: 'system-ui, -apple-system, sans-serif' } },
         navStrip(),
+        h('div', { role: 'group', 'aria-label': 'Read aloud and copy support summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '6px 0 10px' } },
+          h('button', { type: 'button', onClick: _ccSpeak, style: _ccUdlBtn }, '🔊 Listen'),
+          h('button', { type: 'button', onClick: _ccCopy, style: _ccUdlBtn }, '📋 Copy support summary')
+        ),
         renderCrisisConfirm(),
         withCrisisBars(h('div', { id: 'cc-panel-' + section, role: 'tabpanel', 'aria-labelledby': 'cc-tab-' + section },
           (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('crisiscompanion', h, ctx) : null),

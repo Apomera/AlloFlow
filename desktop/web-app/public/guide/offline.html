@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#124e78" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1723" media="(prefers-color-scheme: dark)">
@@ -91,6 +92,10 @@ a:hover {
   outline: 0.2rem solid var(--focus);
   outline-offset: 0.18rem;
   border-radius: 0.15rem;
+}
+
+:where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
 }
 
 .skip-link {
@@ -1087,6 +1092,21 @@ hr {
 
   .chapter-nav a[aria-current="page"] {
     border: 1px solid Highlight;
+  }
+
+  .listen-btn,
+  .rtools-toggle,
+  .rtools-panel button {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .listen-btn[aria-pressed="true"],
+  .rtools-panel button[aria-pressed="true"] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
   }
 }
 
@@ -6217,6 +6237,7 @@ Do not change firewall, proxy, certificate, device-management, or account settin
 
       input.addEventListener('keydown', function (event) {
         if (event.isComposing || event.keyCode === 229) return;
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === 'Escape' && input.value) {
           event.preventDefault();
           input.value = '';
@@ -6486,6 +6507,7 @@ Do not change firewall, proxy, certificate, device-management, or account settin
   });
   panel.addEventListener('keydown', function (e) {
     if (e.isComposing || e.keyCode === 229) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape' && !panel.hasAttribute('hidden')) {
       e.preventDefault();
       panel.setAttribute('hidden', '');
@@ -6512,6 +6534,7 @@ Do not change firewall, proxy, certificate, device-management, or account settin
     moveRuler(rect.top + rect.height / 2 - ruler.offsetHeight / 2);
   });
   on('rt-ruler', 'keydown', function (e) {
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     if (!prefs.ruler) { prefs.ruler = true; save(); apply(); }

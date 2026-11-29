@@ -28,8 +28,19 @@ function _alloW2T(key, fallback, params) {
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (live-session-dock).
+function _ensureLiveSessionDockA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-live-session-dock-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-live-session-dock-a11y-css';
+  style.textContent = '[data-live-session-dock="true"] button,[data-live-session-dock="true"] a,[data-live-session-dock="true"] summary,[data-live-session-dock="true"] [role="button"],[data-live-session-dock="true"] input,[data-live-session-dock="true"] select,[data-live-session-dock="true"] textarea,[data-live-session-dock="true"] label{touch-action:manipulation}' + '[data-live-session-dock="true"] :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}' + '@media (forced-colors: active){[data-live-session-dock="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-live-session-dock="true"],[data-live-session-dock="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function LiveSessionDockView(props) {
   if (props && typeof props.t === 'function') _alloW2PropT = props.t;
+  React.useEffect(() => {
+    _ensureLiveSessionDockA11yCss();
+  }, []);
   const {
     ALLOHAVEN_CLASSROOM_REWARD_REASONS,
     ALLOHAVEN_RECOGNITION_CAPS,
@@ -233,6 +244,7 @@ function LiveSessionDockView(props) {
         return;
       }
       if (event.key !== 'Tab') return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       const focusable = getFocusable();
       if (focusable.length === 0) {
         event.preventDefault();
@@ -316,6 +328,7 @@ function LiveSessionDockView(props) {
   };
   return /*#__PURE__*/React.createElement("div", {
     ref: resolvedDockRef,
+    "data-live-session-dock": "true",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -432,6 +445,8 @@ function LiveSessionDockView(props) {
         type: "button",
         onClick: () => {
           try {
+            var rep = window.AlloModules && window.AlloModules.ErrorReporter;
+            if (rep && typeof rep.canReport === 'function' && !rep.canReport()) return;
             if (window.__alloOpenDiagnosticsLog) window.__alloOpenDiagnosticsLog('session');
           } catch (e) {}
         },
@@ -471,7 +486,7 @@ function LiveSessionDockView(props) {
     type: "button",
     "aria-expanded": showOrganizerReview,
     onClick: () => setShowOrganizerReview(value => !value),
-    className: "min-h-11 rounded-lg border border-indigo-600 bg-white px-4 font-bold text-indigo-800"
+    className: `min-h-11 rounded-lg border px-4 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${showOrganizerReview ? 'border-indigo-700 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-indigo-600 bg-white text-indigo-800 hover:bg-indigo-50'}`
   }, reviewLabel), showOrganizerReview && (reviewApi?.OrganizerReviewPanel ? React.createElement(reviewApi.OrganizerReviewPanel, {
     key: activeSessionCode,
     request: props.organizerReflectionRequest,

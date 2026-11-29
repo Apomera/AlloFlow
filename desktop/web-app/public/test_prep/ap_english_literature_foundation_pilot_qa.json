@@ -1,0 +1,365 @@
+{
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "ap-english-literature-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "AP English Literature and Composition Course and Exam Description, Public Course Framework V.1",
+    "itemCount": 360,
+    "units": {
+      "declaredCount": 9,
+      "representedCount": 9,
+      "missing": [],
+      "itemsPerUnit": {
+        "short-fiction-i": 40,
+        "poetry-i": 40,
+        "longer-fiction-or-drama-i": 40,
+        "short-fiction-ii": 40,
+        "poetry-ii": 40,
+        "longer-fiction-or-drama-ii": 40,
+        "short-fiction-iii": 40,
+        "poetry-iii": 40,
+        "longer-fiction-or-drama-iii": 40
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 36,
+      "representedCount": 36,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 36,
+      "minItemsPerDeclaredTopic": 10,
+      "medianItemsPerDeclaredTopic": 10,
+      "itemsPerTopic": {
+        "1.1": 10,
+        "1.2": 10,
+        "1.3": 10,
+        "1.4": 10,
+        "2.1": 10,
+        "2.2": 10,
+        "2.3": 10,
+        "2.4": 10,
+        "3.1": 10,
+        "3.2": 10,
+        "3.3": 10,
+        "3.4": 10,
+        "4.1": 10,
+        "4.2": 10,
+        "4.3": 10,
+        "4.4": 10,
+        "5.1": 10,
+        "5.2": 10,
+        "5.3": 10,
+        "5.4": 10,
+        "6.1": 10,
+        "6.2": 10,
+        "6.3": 10,
+        "6.4": 10,
+        "7.1": 10,
+        "7.2": 10,
+        "7.3": 10,
+        "7.4": 10,
+        "8.1": 10,
+        "8.2": 10,
+        "8.3": 10,
+        "8.4": 10,
+        "9.1": 10,
+        "9.2": 10,
+        "9.3": 10,
+        "9.4": 10
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 360,
+      "counts": {
+        "0": 90,
+        "1": 90,
+        "2": 90,
+        "3": 90
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 360,
+      "keyCycleSharePercent": 20.1,
+      "keyLongestSharePercent": 66.9,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 1080,
+      "distinctDistractorRationaleCount": 1080,
+      "repeatedDistractorRationaleSharePercent": 0.1,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 9,
+      "sections": 27,
+      "knowledgeChecks": 27,
+      "flashcards": 27,
+      "memoryAids": 9,
+      "diagrams": 9,
+      "diagramPlacements": 9,
+      "glossaryTerms": 36,
+      "constructedResponseWorkshops": 9,
+      "topicDiagnosticRoutes": 27,
+      "remediationPlaybooks": 6,
+      "studySessionPlans": 11,
+      "spacedReviewPlans": 9,
+      "sourceCatalog": 7
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 9,
+      "sectionCount": 27,
+      "sectionsPerChapter": 3
+    },
+    "crossReferences": {
+      "checked": 2485,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "reportId": "ap-english-literature-foundation-qa",
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-26T00:00:00.000Z",
+  "packId": "ap-english-literature-foundation-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "automatedAssessment": "pass",
+  "structuralFindings": [],
+  "editorialAdvisories": [
+    {
+      "check": "independent-human-review",
+      "asset": "pack",
+      "recordId": "",
+      "message": "Before public release, obtain independent AP English Literature & Composition subject-expert, literary-assessment, rights, accessibility, production, field-testing, psychometric, and current-CED review.",
+      "requiresHumanJudgment": true
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent."
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All 9 AP English Literature units (120 Short Fiction / 120 Poetry / 120 Longer Fiction-Drama), 36 topics (>= 10 items/topic), 6 Big Ideas, and all 31 skills (1.A-7.E) are represented."
+    },
+    {
+      "id": "one-best-answer",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every pilot item and inline knowledge check has 4 distinct choices, valid key, balanced A-D distribution, and choice-length parity."
+    },
+    {
+      "id": "substantive-feedback",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item has a rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words."
+    },
+    {
+      "id": "learning-alignment",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and CED literary skill."
+    },
+    {
+      "id": "library-inventory",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "All native study layers are populated, unique, and match declared summary counts."
+    },
+    {
+      "id": "library-content-structure",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Native chapters, sections, diagrams, flashcards, memory aids, inline checks (zero warningCodes), and FRQ 1/2/3 workshops meet full depth invariants."
+    },
+    {
+      "id": "source-and-provenance",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Reputable public HTTPS references and native-original provenance markers are complete."
+    },
+    {
+      "id": "rights-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review."
+    },
+    {
+      "id": "accessibility-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared."
+    },
+    {
+      "id": "expert-review-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Independent AP English Literature subject-expert review remains pending and release-blocking."
+    },
+    {
+      "id": "psychometric-boundary",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official."
+    },
+    {
+      "id": "text-hygiene",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero ?/U+FFFD mojibake, zero broken punctuation, and zero glued-word defects across pack and library."
+    },
+    {
+      "id": "prompt-originality",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Zero exact or conservative high-similarity (Jaccard >= 0.82) duplicate prompt pairs exist."
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories."
+    },
+    {
+      "id": "deployment-parity",
+      "status": "pass",
+      "findingCount": 0,
+      "description": "Source and deployment mirrors are byte-identical when present."
+    }
+  ],
+  "metrics": {
+    "itemCount": 360,
+    "unitCount": 9,
+    "officialTopicCount": 36,
+    "topicCoveragePercent": 100,
+    "minItemsPerDeclaredTopic": 10,
+    "unitCounts": {
+      "short-fiction-i": 40,
+      "poetry-i": 40,
+      "longer-fiction-or-drama-i": 40,
+      "short-fiction-ii": 40,
+      "poetry-ii": 40,
+      "longer-fiction-or-drama-ii": 40,
+      "short-fiction-iii": 40,
+      "poetry-iii": 40,
+      "longer-fiction-or-drama-iii": 40
+    },
+    "genreCounts": {
+      "short-fiction": 120,
+      "poetry": 120,
+      "longer-fiction-drama": 120
+    },
+    "skillCounts": {
+      "1.A": 11,
+      "1.E": 16,
+      "1.C": 11,
+      "2.A": 7,
+      "2.B": 17,
+      "2.C": 16,
+      "3.A": 6,
+      "3.F": 9,
+      "3.B": 15,
+      "3.E": 11,
+      "3.D": 17,
+      "3.C": 32,
+      "4.A": 7,
+      "4.B": 11,
+      "4.C": 13,
+      "7.A": 7,
+      "7.D": 15,
+      "7.E": 12,
+      "5.D": 4,
+      "6.A": 4,
+      "6.B": 9,
+      "5.B": 10,
+      "5.A": 8,
+      "7.C": 20,
+      "7.B": 12,
+      "1.B": 14,
+      "1.D": 11,
+      "4.D": 12,
+      "6.D": 7,
+      "6.C": 6,
+      "5.C": 10
+    },
+    "skillCountCovered": 31,
+    "answerCounts": {
+      "A": 90,
+      "B": 90,
+      "C": 90,
+      "D": 90
+    },
+    "chapterCount": 9,
+    "sectionCount": 27,
+    "knowledgeCheckCount": 27,
+    "kcAnswerDist": [
+      7,
+      7,
+      7,
+      6
+    ],
+    "kcTiedOrLongerCount": 4,
+    "flashcardCount": 27,
+    "memoryAidCount": 9,
+    "diagramCount": 9,
+    "quickReferenceCount": 9,
+    "glossaryTermCount": 36,
+    "misconceptionPlaybookCount": 6,
+    "workshopCount": 9,
+    "workshopBreakdown": {
+      "frq1Poetry": 3,
+      "frq2Prose": 3,
+      "frq3Argument": 3
+    },
+    "topicDiagnosticRouteCount": 27,
+    "studySessionCount": 11,
+    "spacedReviewPlanCount": 9,
+    "richLessonPrototypeCount": 9,
+    "nearDuplicatePairCount": 0,
+    "crossPackOverlapCount": 0,
+    "mojibakeCount": 0,
+    "gluedWordCount": 0,
+    "brokenPunctCount": 0
+  },
+  "inputs": {
+    "packSha256": "072bb310e7061c8d10cfeb55d835809df858bfd3b9d88f04747b0c46802d4dbc",
+    "learningLibrarySha256": "7985b1bd62c5ed6d1baf368d198e6f157990e26d8729a9bb6cb48c676d8ea718",
+    "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-english-literature-and-composition-course-and-exam-description.pdf",
+    "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-english-literature-and-composition",
+    "officialExamUrl": "https://apcentral.collegeboard.org/courses/ap-english-literature-and-composition/exam"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "072bb310e7061c8d10cfeb55d835809df858bfd3b9d88f04747b0c46802d4dbc",
+      "deploySha256": "072bb310e7061c8d10cfeb55d835809df858bfd3b9d88f04747b0c46802d4dbc"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "7985b1bd62c5ed6d1baf368d198e6f157990e26d8729a9bb6cb48c676d8ea718",
+      "deploySha256": "7985b1bd62c5ed6d1baf368d198e6f157990e26d8729a9bb6cb48c676d8ea718"
+    }
+  ],
+  "releaseBlockers": [
+    "Independent AP English Literature & Composition subject-expert review",
+    "Independent accessibility and production validation",
+    "Rights review and current-CED/policy reverification",
+    "Field testing and psychometric calibration"
+  ]
+}

@@ -37,6 +37,62 @@
   var isObject = function (value) { return !!value && typeof value === 'object' && !Array.isArray(value); };
   // A check: a manifest from 2026-11-12 says mode "check", an older one "probe"; the data block's lesson says "probe".
   var isCheckMode = function (mode) { return mode === 'check' || mode === 'probe'; };
+  var HOME_LANG_NAMES = {
+    es: 'Spanish',
+    fr: 'French',
+    zh: 'Simplified Chinese',
+    ar: 'Arabic',
+    vi: 'Vietnamese',
+    pt: 'Portuguese',
+  };
+  function emptyAbout() {
+    return {
+      stationMode: false,
+      homeLanguages: [],
+      readAloudAccommodation: false,
+      discontinueAfter3Errors: false,
+      switchScanAvailable: false,
+    };
+  }
+  function normalizeHomeLanguages(lesson, manifest) {
+    var raw = [];
+    if (lesson && isObject(lesson.bilingual) && Array.isArray(lesson.bilingual.codes)) {
+      raw = raw.concat(lesson.bilingual.codes);
+    }
+    if (lesson && Array.isArray(lesson.homeLanguages)) {
+      raw = raw.concat(lesson.homeLanguages);
+    }
+    if (!raw.length && manifest && Array.isArray(manifest.homeLanguages)) {
+      raw = raw.concat(manifest.homeLanguages);
+    }
+    var out = [];
+    raw.forEach(function (code) {
+      var key = String(code || '').trim().toLowerCase();
+      if (has(HOME_LANG_NAMES, key) && out.indexOf(key) < 0) out.push(key);
+    });
+    return out;
+  }
+  function extractPacketAbout(lesson, manifest, codeOnly, fullText) {
+    var L = isObject(lesson) ? lesson : null;
+    var M = isObject(manifest) ? manifest : null;
+    var lCheck = L && isObject(L.check) ? L.check : null;
+    var mCheck = M && isObject(M.check) ? M.check : null;
+    var code = typeof codeOnly === 'string' ? codeOnly : '';
+    var html = typeof fullText === 'string' ? fullText : '';
+    return {
+      stationMode: Boolean((L && L.stationMode === true) || (M && M.stationMode === true)),
+      homeLanguages: normalizeHomeLanguages(L, M),
+      readAloudAccommodation: Boolean(L ? (lCheck && lCheck.readAloudAccommodation === true) : (mCheck && mCheck.readAloudAccommodation === true)),
+      discontinueAfter3Errors: Boolean(L
+        ? ((lCheck && lCheck.discontinueAfter3Errors === true) || L.discontinueAfter3Errors === true || (isObject(L.maze) && L.maze.discontinueAfter3Errors === true))
+        : (mCheck && mCheck.discontinueAfter3Errors === true)),
+      switchScanAvailable: Boolean(
+        /\bdata-tool-group\s*=\s*["']?scan\b/i.test(html)
+        || /\bswitchScan\b/.test(code)
+        || /\bgroup\s*\(\s*['"]scan['"]/.test(code)
+      ),
+    };
+  }
   // Anything from a file that is shown is first made a short plain string.
   function show(value, max) {
     var text = typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value) : '';
@@ -450,6 +506,9 @@
             : place === 'the manifest block' ? 'The file\'s own description repeats its policy, which names the class mailbox.'
               : place === 'the data block' ? 'The class mailbox this file declares: results go to this address when the student presses Send.'
                 : 'One of the two addresses a class mailbox uses.';
+        } else if (place === 'the data block' && a.closed && a.goDeeperUrl && f.text === a.goDeeperUrl && host === 'alloflow.dev') {
+          f.cls = EXPECTED;
+          f.why = 'A plain link to the matching full lab on alloflow.dev shown on the end screen. The policy stops code from connecting anywhere, and the link sends no student data.';
         } else if (host === 'www.w3.org') {
           f.cls = LOOK;
           f.why = 'This looks like the name of a file format, which is never fetched. Packet code does not normally hold one.';
@@ -553,7 +612,7 @@
     return { ok: false, refused: '', kind: 'not_packet', result: 'not_packet', headline: '', kindLine: '', why: '', bytes: bytes, sizeText: sizeText(bytes),
       fingerprint: { sha256: '', of: '' }, identity: null, manifest: { found: false, readable: false, error: '' }, policy: { found: false, count: 0, text: '', directives: [], facts: [] },
       script: { count: 0, sha256: '', base64: '', inPolicy: '', inManifest: '', verdict: CANNOT, note: '', codeSha256: '', lineEnds: 'LF' },
-      data: null, mailbox: { declared: false, host: '', address: '' }, check: null, claims: [], findings: [],
+      data: null, about: emptyAbout(), mailbox: { declared: false, host: '', address: '' }, check: null, claims: [], findings: [],
       counts: { sounds: 0, pictures: 0, bytes: bytes, expected: 0, notExpected: 0, look: 0, places: 0 },
       plain: { about: [], reach: [], keeps: [], saves: [], look: [] }, look: [], lookMore: '', limits: LIMITS, hashLimit: HASH_LIMIT };
   }
@@ -598,7 +657,7 @@
     return /^\s*[{[]/.test(head) && (text.indexOf('alloflow-take-home-result') >= 0 || text.indexOf('alloflow-packet-results-bundle') >= 0);
   }
   function readParts(input) {
-    var out = { ok: false, refused: '', kind: 'not_packet', manifest: null, manifestError: false, lesson: null, generator: '' };
+    var out = { ok: false, refused: '', kind: 'not_packet', manifest: null, manifestError: false, lesson: null, generator: '', about: emptyAbout() };
     if (!Encoder || !Decoder) { out.refused = 'no_decoder'; return out; }
     var bytes = null, text = null;
     if (typeof input === 'string') text = input;
@@ -627,11 +686,14 @@
       out.manifest = isObject(manifest) ? manifest : null;
       out.manifestError = !out.manifest;
     }
-    var block = inline ? dataBlockIn(text.slice(inline.textFrom, inline.textTo)) : null;
+    var inlineText = inline ? text.slice(inline.textFrom, inline.textTo) : '';
+    var block = inline ? dataBlockIn(inlineText) : null;
     out.lesson = block ? block.lesson : null;
     if (!manifestTag && !(out.lesson && /^alloflow-take-home-lesson\//.test(String(out.lesson.schema || '')))) return out;
     out.ok = true;
     out.kind = manifestTag ? 'packet' : 'older';
+    var codeOnly = block ? inlineText.slice(0, block.from) + inlineText.slice(block.to) : inlineText;
+    out.about = extractPacketAbout(out.lesson, out.manifest, codeOnly, text);
     return out;
   }
 
@@ -845,6 +907,7 @@
       ? oneLineEnd(text.slice(inline[0].textFrom, dataFrom)) + oneLineEnd(text.slice(dataTo, inline[0].textTo))
       : scriptText;
     if (lesson && inline.length) report.script.codeSha256 = sha256OfText(codeOnly).hex;
+    report.about = extractPacketAbout(lesson, manifest, codeOnly, text);
     var mailbox = policyMailbox && dataMailbox;
     report.mailbox = { declared: policyMailbox, host: policyMailbox ? MAILBOX_HOST : '', address: dataMailbox ? show(address, 300) : '' };
     if (policyMailbox && !dataMailbox) add('mailbox-data', 'A mailbox in the policy, none in the data', LOOK, 'The policy lets the file connect to ' + MAILBOX_HOST + ', but the file\'s data holds no class mailbox address there.', policyTag.at, policyTag.end - policyTag.at);
@@ -883,7 +946,9 @@
     var navListener = bridge
       && /\bvar\s+navGate\s*=\s*false\s*;\s*try\s*\{\s*readPlace\(\)\s*;\s*\}\s*catch\s*\(\s*_\s*\)\s*\{\s*navGate\s*=\s*true\s*;\s*\}\s*var\s+navToken\s*=\s*navGate\s*&&\s*linked\(\)\s*&&\s*link\.nav\s*\?\s*link\.nav\s*:\s*['"]['"]\s*;/.test(codeOnly)
       && (codeOnly.match(/\bnavToken\s*=(?!=)/g) || []).length === 1;
-    var scanned = scanSource(text, { where: where, mailbox: mailbox, closed: closed, older: older, pinned: pinned, builds: pinFact.builds, speech: speech, studentMic: studentMic, bridge: bridge, tabBus: tabBus, navListener: navListener });
+    var goDeeperRe = new RegExp('^https:' + '//alloflow\\.dev/[a-z0-9/-]+$', 'i');
+    var goDeeperUrl = isObject(L.goDeeper) && typeof L.goDeeper.url === 'string' && goDeeperRe.test(L.goDeeper.url) ? L.goDeeper.url : '';
+    var scanned = scanSource(text, { where: where, mailbox: mailbox, closed: closed, older: older, pinned: pinned, builds: pinFact.builds, speech: speech, studentMic: studentMic, bridge: bridge, tabBus: tabBus, navListener: navListener, goDeeperUrl: goDeeperUrl });
     var inCode = function (id) { return scanned.filter(function (f) { return f.id === id && f.where === 'the code'; }); };
     var any = function (ids) { return scanned.some(function (f) { return ids.indexOf(f.id) >= 0; }); };
 
@@ -1200,14 +1265,22 @@
       report.qr = { enabled: true, fingerprint: mQrFp, algorithm: mQrAlg };
       plain.about.push('Sealed QR results: enabled for teacher key ' + mQrFp + (mQrAlg ? ' (' + mQrAlg + ')' : '') + '. Encrypted on this device; no internet connection.' + (verdictOf('sealed-qr') === AGREE ? ' The data block agrees.' : ''));
     }
-    var biCodes = lesson && isObject(L.bilingual) && Array.isArray(L.bilingual.codes)
-      ? L.bilingual.codes.map(function (code) { return show(code, 12); }).filter(Boolean)
-      : [];
-    if (biCodes.length) {
-      plain.about.push('Home-language directions: ' + biCodes.join(', ') + ' (bundled inside the file; no internet translation).');
+    var packetAbout = report.about || emptyAbout();
+    if (packetAbout.homeLanguages.length) {
+      var langNames = packetAbout.homeLanguages.map(function (code) { return HOME_LANG_NAMES[code] || code; });
+      plain.about.push('Offline home-language directions: ' + langNames.join(', ') + ' (Home-language directions: ' + packetAbout.homeLanguages.join(', ') + '; bundled inside the file, no internet translation).');
     }
-    if (lesson && L.stationMode === true) {
-      plain.about.push('Station Mode: on for shared devices (clears student work between turns).');
+    if (packetAbout.stationMode) {
+      plain.about.push('Shared-device station mode: on (Station Mode: on for shared devices; clears student work between turns and holds up to 15 encrypted QR codes in tab memory only, never saved to browser storage).');
+    }
+    if (packetAbout.readAloudAccommodation) {
+      plain.about.push('Check accommodation: Read Aloud enabled (logged in Check results).');
+    }
+    if (packetAbout.discontinueAfter3Errors) {
+      plain.about.push('Ceiling rule: 3 consecutive errors flagged (non-blocking).');
+    }
+    if (packetAbout.switchScanAvailable) {
+      plain.about.push('Accessibility: Switch auto-scan available in Reading tools (Aa).');
     }
     var lessonBlocks = lesson && Array.isArray(L.blocks) ? L.blocks.filter(isObject) : [];
     if (lessonBlocks.length && lessonBlocks.every(function (b) { return /^(?:sel_|aac_board$)/.test(String(b.activity || '')); })) {

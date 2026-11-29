@@ -95,7 +95,8 @@ describe('the name screen', () => {
     expect(t.d.getElementById('learner-name')).toBeTruthy();
     t.button('Add my name').click();
     expect(prompt.hidden).toBe(true);
-    expect(t.d.activeElement.id).toBe('learner-name');
+    // 2026-11-27 (Item 2.5): codename picker dropdown (#learner-adj) replaces free-text #learner-name as primary focus target.
+    expect(['learner-adj', 'learner-name']).toContain(t.d.activeElement.id);
     t.button('Start').click();
     expect(t.heading()).toMatch(/Find Sounds: 1 of 2/);
     expect(t.stored().name).toBe('');

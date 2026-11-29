@@ -153,14 +153,15 @@ var SPEECH_SETUP_CSS = [
   '.allo-ss-button[data-quiet="true"]{background:transparent;color:var(--ss-text);border-color:var(--ss-line)}',
   '.allo-ss-button:disabled{cursor:not-allowed;opacity:.65}',
   '.allo-ss-close{min-width:44px;min-height:44px;border:1px solid var(--ss-line);border-radius:8px;background:transparent;color:var(--ss-text);font-size:20px;line-height:1;cursor:pointer}',
+  '.allo-ss button,.allo-ss a,.allo-ss input,.allo-ss select,.allo-ss label{touch-action:manipulation}',
   '.allo-ss button:focus-visible,.allo-ss input:focus-visible{outline:3px solid var(--ss-accent);outline-offset:2px}',
   '.allo-ss-track{height:10px;margin-top:6px;border:1px solid var(--ss-line);border-radius:999px;background:var(--ss-tint);overflow:hidden}',
   '.allo-ss-fill{height:100%;background:var(--ss-accent)}',
   '.allo-ss-quote{margin:8px 0;padding:8px 10px;border-left:3px solid var(--ss-line);font-style:italic}',
   '.allo-ss-heard{margin-top:8px;padding:8px 10px;border:1px solid var(--ss-line);border-radius:8px;background:var(--ss-tint)}',
   '.allo-ss-foot{display:flex;justify-content:flex-end;margin-top:16px}',
-  '@media (prefers-reduced-motion: reduce){.allo-ss,.allo-ss *{transition:none!important;animation:none!important}}',
-  '@media (forced-colors: active){.allo-ss-fill{background:Highlight}.allo-ss-button{border:1px solid ButtonText}}'
+  '@media (prefers-reduced-motion: reduce){.allo-ss,.allo-ss *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}',
+  '@media (forced-colors: active){.allo-ss :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}.allo-ss-fill{background:Highlight}.allo-ss-button{border:1px solid ButtonText}}'
 ].join('');
 
 var EMPTY_LANG_CONTEXT = typeof React !== 'undefined' && typeof React.createContext === 'function' ? React.createContext(null) : null;
@@ -292,7 +293,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
       } catch (_) {}
     }, 0);
     var onDocKeyDown = function(event) {
-      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
+      if (event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || !isTopTrap()) return;
       var d = dialogRef.current;
       if (!d) return;
       if (event.key === 'Escape') {
@@ -540,7 +541,14 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
         if (mountedRef.current) setCopiedTranscript(false);
       }, 2200);
     };
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(value)).then(function(ok) {
+        if (ok) { markCopied(); return; }
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(value).then(markCopied, function() {});
+        }
+      }, function() {});
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(value).then(markCopied, function() {
         try {
           var ta = document.createElement('textarea');

@@ -28,6 +28,8 @@
 
   var PAGES = {
     words: { href: 'packets-make.html', name: 'Make Word Sounds practice' },
+    sound_check: { href: 'packets-sound-check.html', name: 'Adaptive Sound Skills Check' },
+    word_reading_cat: { href: 'packets-cat.html', name: 'Adaptive Word Reading Check' },
     check: { href: 'packets-check.html', name: 'Make a math check' },
     math: { href: 'packets-math-practice.html', name: 'Make math fact practice' },
     vocab: { href: 'packets-vocab.html', name: 'Make vocabulary practice' },
@@ -52,6 +54,8 @@
     if (some(/^playlist_roadmap$/) || (isObject(manifest && manifest.builder) && /playlist/i.test(String(manifest.builder.name || '')))) return 'playlist';
     if ((isObject(manifest && manifest.compiled) && manifest.compiled.sourceKind) || some(/^(?:compiled_quiz|compiled_cloze|branching_adventure|anchor_study)$/)) return 'compile';
     if (every(/^maze_reading$/)) return 'maze';
+    if (every(/^sound_check$/)) return 'sound_check';
+    if (every(/^word_reading_cat$/)) return 'word_reading_cat';
     if (every(/^(?:choice_board|concept_sort|sequence_order|tiered_writing)$/)) return 'choice';
     if (every(/^manip_/)) return 'manipulatives';
     if (every(/^stem_/)) return 'stem';
@@ -297,6 +301,15 @@
       var keys = lesson.sequence.map(function (id) { return own(keyOf, String(id)) ? keyOf[String(id)] : ''; }).filter(Boolean);
       if (keys.length) out.order = keys;
     }
+    if (isObject(lesson.helpPlan) && ['practice', 'dynamic', 'check', 'custom'].indexOf(lesson.helpPlan.mode) >= 0) {
+      var hp = lesson.helpPlan;
+      var lad = hp.ladder === 'short' || hp.ladder === 'none' || hp.ladder === 'full' ? hp.ladder : (hp.mode === 'check' ? 'none' : 'full');
+      out.helpPlan = { mode: hp.mode, before: hp.before === true, afterMiss: hp.afterMiss === true, afterItem: hp.afterItem === true, ladder: lad };
+    }
+    if (typeof lesson.phase === 'string') {
+      var ph = lesson.phase.replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (ph) out.phase = ph;
+    }
     if (typeof m.learner === 'string') out.learner = typeof e.codeName === 'function' ? e.codeName(m.learner) : m.learner.slice(0, 40);
 
     // The teacher's own sounds, recordings and pictures, for the words the manifest names.
@@ -380,6 +393,8 @@
       check: 'This is a math check. Make a math check makes it, and can open it again.',
       math: 'This is math fact practice. Make math fact practice makes it, and can open it again.',
       words: 'This is Word Sounds practice. Make Word Sounds practice makes it, and can open it again.',
+      sound_check: 'This is an Adaptive Sound Skills Check file. Adaptive Sound Skills Check makes it, and can open it again.',
+      word_reading_cat: 'This is an Adaptive Word Reading Check (CAT) file. Adaptive Word Reading Check makes it, and can open it again.',
       read: READ_ALONG,
       choice: 'This is a Choice, Sort & Write file. Choice, Sort & Write makes it, and can open it again.',
       maze: 'This is a CBM-Maze reading file. CBM-Maze Reading makes it, and can open it again.',
@@ -625,7 +640,47 @@
     return out;
   }
 
-  var api = { read: read, readCheck: readCheck, readMath: readMath, readVocab: readVocab, readReadAlong: readReadAlong, identify: identify, wordOrder: wordOrder, creditOf: creditOf, PAGES: PAGES };
+  function readSoundCheck(input, env) {
+    var e = env || {};
+    var out = { ok: false, kind: 'other', why: '', page: null, teacherCode: false, title: '', learner: '', notes: [], soundCheck: null };
+    var got = partsFor(input, e, out);
+    if (!got) return out;
+    if (got.kind !== 'sound_check') return elsewhere(got.kind, out);
+    var sc = isObject(got.lesson.soundCheck) ? got.lesson.soundCheck : {};
+    var formRaw = String(sc.form || got.lesson.form || (isObject(got.manifest.packet) ? got.manifest.packet.form : '') || 'A').trim().toUpperCase();
+    var form = ['A', 'B', 'C'].indexOf(formRaw) >= 0 ? formRaw : 'A';
+    var startLevel = Math.max(1, Math.min(7, Math.round(Number(sc.startLevel) || 3)));
+    var mode = sc.mode === 'student' ? 'student' : 'adult';
+    var homeLang = String(sc.homeLang || '').trim().toLowerCase();
+    out.ok = true;
+    out.kind = 'sound_check';
+    out.title = String(got.manifest.title || got.lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    out.learner = learnerOf(got.manifest, e);
+    out.soundCheck = { form: form, startLevel: startLevel, mode: mode, homeLang: homeLang };
+    return out;
+  }
+
+  function readCat(input, env) {
+    var e = env || {};
+    var out = { ok: false, kind: 'other', why: '', page: null, teacherCode: false, title: '', learner: '', notes: [], cat: null };
+    var got = partsFor(input, e, out);
+    if (!got) return out;
+    if (got.kind !== 'word_reading_cat') return elsewhere(got.kind, out);
+    var c = isObject(got.lesson.cat) ? got.lesson.cat : {};
+    var poolId = String(c.poolId || got.lesson.form || (isObject(got.manifest.packet) ? got.manifest.packet.form : '') || 'pool-01').trim();
+    var startTier = Math.max(1, Math.min(8, Math.round(Number(c.startTier) || 3)));
+    var mode = c.mode === 'adult' ? 'adult' : 'student';
+    var maxItems = Math.max(12, Math.min(24, Math.round(Number(c.maxItems) || 18)));
+    var homeLang = String(c.homeLang || '').trim().toLowerCase();
+    out.ok = true;
+    out.kind = 'word_reading_cat';
+    out.title = String(got.manifest.title || got.lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    out.learner = learnerOf(got.manifest, e);
+    out.cat = { poolId: poolId, poolLabel: String(c.poolLabel || poolId), startTier: startTier, mode: mode, maxItems: maxItems, homeLang: homeLang };
+    return out;
+  }
+
+  var api = { read: read, readCheck: readCheck, readMath: readMath, readVocab: readVocab, readReadAlong: readReadAlong, readSoundCheck: readSoundCheck, readCat: readCat, identify: identify, wordOrder: wordOrder, creditOf: creditOf, PAGES: PAGES };
   root.AlloPacketReopen = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

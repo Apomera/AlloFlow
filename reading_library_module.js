@@ -3853,6 +3853,13 @@
     var copyRequests = function () {
       if (!requests.length) return;
       var notifySaved = function () { props.addToast && props.addToast(tr('readinglib_req_saved', 'Your request list is saved in this browser.'), 'info'); };
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        Promise.resolve(window.alloCopyText(buildRequestText())).then(function (ok) {
+          if (ok !== false) props.addToast && props.addToast(tr('readinglib_req_copied', 'Copied the request list — send it to your AlloFlow maintainer.'), 'success');
+          else notifySaved();
+        }, notifySaved);
+        return;
+      }
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         Promise.resolve(navigator.clipboard.writeText(buildRequestText())).then(function () {
           props.addToast && props.addToast(tr('readinglib_req_copied', 'Copied the request list — send it to your AlloFlow maintainer.'), 'success');

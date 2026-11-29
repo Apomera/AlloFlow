@@ -74,6 +74,159 @@
     return out;
   }
 
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_PRINT_FONTS = {
+    arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
+    lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
+    atkinson: { id: 'atkinson', label: 'Atkinson Hyperlegible', css: '"Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Atkinson Hyperlegible' },
+    opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
+    andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
+  };
+
+  function normalizePrintFont(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'lexend') return 'lexend';
+    if (s === 'atkinson' || s === 'atkinsonhyperlegible') return 'atkinson';
+    if (s === 'opendyslexic') return 'opendyslexic';
+    if (s === 'andika' || s === 'andikasil') return 'andika';
+    return 'arial';
+  }
+
+  function normalizePageSize(value) {
+    return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
+  }
+
+  function fontEntryFor(value) {
+    return WS_PRINT_FONTS[normalizePrintFont(value)] || WS_PRINT_FONTS.arial;
+  }
+
+  function htmlEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Symbol Studio Quick Board starter packs (offline, editable button by button)
+  var QUICK_BOARDS = [
+    {
+      id: 'qb_token_economy',
+      quickBoard: true,
+      tokenBoard: true,
+      tokenTotal: 5,
+      tokenPrompt: 'I am working for...',
+      name: 'Token Economy ("I am working for...")',
+      audience: 'Quick Board · 5-Star Reinforcement',
+      gridLayout: '4x4',
+      summary: '5-token star reinforcement strip paired with 8 customizable reward choice tiles for positive behavior support.',
+      title: 'Token Economy — I Am Working For...',
+      lang: 'en',
+      defaultHomeLanguages: [],
+      folders: [
+        {
+          id: 'token_choices',
+          name: 'I Am Working For...',
+          kind: 'fringe',
+          tiles: [
+            { id: 'tk1', label: 'Take a break', speak: 'I am working for take a break', category: 'verb', symbol: '\u23F8' },
+            { id: 'tk2', label: 'Draw', speak: 'I am working for draw', category: 'verb', symbol: '\u270F' },
+            { id: 'tk3', label: 'Read a book', speak: 'I am working for read a book', category: 'noun', symbol: '\uD83D\uDCD6' },
+            { id: 'tk4', label: 'Play a game', speak: 'I am working for play a game', category: 'verb', symbol: '\uD83C\uDFB2' },
+            { id: 'tk5', label: 'Music time', speak: 'I am working for music time', category: 'noun', symbol: '\u266B' },
+            { id: 'tk6', label: 'Choose a seat', speak: 'I am working for choose a seat', category: 'verb', symbol: '\uD83E\uDE91' },
+            { id: 'tk7', label: 'Helper job', speak: 'I am working for helper job', category: 'noun', symbol: '\u2B50' },
+            { id: 'tk8', label: 'Free time', speak: 'I am working for free time', category: 'descriptor', symbol: '\u23F1' },
+          ],
+        },
+        {
+          id: 'token_stars',
+          name: '5-Token Star Strip',
+          kind: 'core',
+          tiles: [
+            { id: 'ts1', label: 'Star 1', speak: 'One star earned', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts2', label: 'Star 2', speak: 'Two stars earned', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts3', label: 'Star 3', speak: 'Three stars earned', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts4', label: 'Star 4', speak: 'Four stars earned', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts5', label: 'Star 5', speak: 'Five stars earned. Time for my choice!', category: 'descriptor', symbol: '\u2605' },
+            { id: 'ts6', label: 'I am working for', speak: 'I am working for', category: 'pronoun', symbol: '\u27A1' },
+            { id: 'ts7', label: 'Almost done', speak: 'I am almost done', category: 'descriptor', symbol: '\u2713' },
+            { id: 'ts8', label: 'Ready', speak: 'I am ready to work', category: 'social', symbol: '\uD83D\uDC4D' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'qb_sensory_needs',
+      quickBoard: true,
+      name: 'Sensory Needs',
+      audience: 'Quick Board · Desk Reference',
+      gridLayout: '5x4',
+      summary: '10 concrete sensory communication buttons (noise, light, break, fidget, movement, and water) for quick non-verbal advocacy.',
+      title: 'Sensory Needs Quick Board',
+      lang: 'en',
+      defaultHomeLanguages: [],
+      folders: [
+        {
+          id: 'sensory_needs',
+          name: 'Sensory Needs',
+          kind: 'fringe',
+          tiles: [
+            { id: 'qsn1', label: 'Too loud', speak: 'It is too loud', category: 'descriptor', symbol: '\uD83D\uDD07' },
+            { id: 'qsn2', label: 'Need headphones', speak: 'I need headphones', category: 'noun', symbol: '\uD83C\uDFA7' },
+            { id: 'qsn3', label: 'Too bright', speak: 'It is too bright', category: 'descriptor', symbol: '\u2600' },
+            { id: 'qsn4', label: 'Need a break', speak: 'I need a break', category: 'verb', symbol: '\u23F8' },
+            { id: 'qsn5', label: 'Fidget tool', speak: 'I need a fidget tool', category: 'noun', symbol: '\u25CE' },
+            { id: 'qsn6', label: 'Deep breath', speak: 'I need a deep breath', category: 'verb', symbol: '\u2248' },
+            { id: 'qsn7', label: 'Quiet spot', speak: 'I need a quiet spot', category: 'noun', symbol: '\u2302' },
+            { id: 'qsn8', label: 'Stand up', speak: 'I need to stand up', category: 'verb', symbol: '\u2191' },
+            { id: 'qsn9', label: 'Heavy work', speak: 'I need heavy work', category: 'verb', symbol: '\u270B' },
+            { id: 'qsn10', label: 'Water', speak: 'I need water', category: 'noun', symbol: '\uD83D\uDCA7' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'qb_communication_repair',
+      quickBoard: true,
+      name: 'Communication Repair',
+      audience: 'Quick Board · Self-Advocacy',
+      gridLayout: '4x4',
+      summary: '8 self-advocacy buttons to pause, request repetition, ask for extra processing time, or clarify meaning.',
+      title: 'Communication Repair Quick Board',
+      lang: 'en',
+      defaultHomeLanguages: [],
+      folders: [
+        {
+          id: 'comm_repair',
+          name: 'Communication Repair',
+          kind: 'core',
+          tiles: [
+            { id: 'qcr1', label: 'Say that again', speak: 'Please say that again', category: 'social', symbol: '\u21BA' },
+            { id: 'qcr2', label: 'Wait please', speak: 'Wait please', category: 'social', symbol: '\u23F3' },
+            { id: 'qcr3', label: 'I need more time', speak: 'I need more time', category: 'verb', symbol: '\u23F1' },
+            { id: 'qcr4', label: 'Show me', speak: 'Please show me', category: 'verb', symbol: '\uD83D\uDC40' },
+            { id: 'qcr5', label: 'Help me', speak: 'Please help me', category: 'verb', symbol: '\uD83E\uDD1D' },
+            { id: 'qcr6', label: 'Different word', speak: 'Let me try a different word', category: 'noun', symbol: '\u21C4' },
+            { id: 'qcr7', label: "I don't understand", speak: "I don't understand", category: 'question', symbol: '?' },
+            { id: 'qcr8', label: "That's not what I meant", speak: "That's not what I meant", category: 'social', symbol: '\u2717' },
+          ],
+        },
+      ],
+    },
+  ];
+
+  function allStarters() {
+    var base = aac && typeof aac.starters === 'function' ? aac.starters() : [];
+    var qb = QUICK_BOARDS.map(function (s) {
+      return Object.assign({}, s, {
+        folders: aac && typeof aac.normalizeFolders === 'function' ? aac.normalizeFolders(s.folders) : s.folders,
+      });
+    });
+    return base.concat(qb);
+  }
+
   function defaultState() {
     var first = aac.starterById('core_16_first_words');
     return {
@@ -85,6 +238,12 @@
       defaultScanMode: 'auto',
       defaultScanMs: 1500,
       defaultRate: 1,
+      tokenBoard: false,
+      tokenTotal: 5,
+      tokenPrompt: 'I am working for...',
+      tokenReward: '',
+      wsFont: 'arial',
+      wsPageSize: 'letter',
       folders: first.folders,
       images: {},
       audio: {},
@@ -102,11 +261,42 @@
     } catch (_) {}
   }
 
+  var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  function readSharedUdlDefaults() {
+    var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      if (!ls || typeof ls.getItem !== 'function') return empty;
+      var raw = ls.getItem(SHARED_UDL_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
+      var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
+      var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
+      return {
+        fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
+        pageSize: (p === 'letter' || p === 'a4') ? p : '',
+        form: '',
+        bilingualLang: '',
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+  function applySharedUdlDefaults(base) {
+    var udl = readSharedUdlDefaults();
+    if (udl.fontFamily) base.wsFont = normalizePrintFont(udl.fontFamily);
+    if (udl.pageSize) base.wsPageSize = normalizePageSize(udl.pageSize);
+    return base;
+  }
+
   function recall() {
     var base = defaultState();
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return base;
+      if (!raw) return applySharedUdlDefaults(base);
       var parsed = JSON.parse(raw, function (k, v) {
         return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
       });
@@ -116,6 +306,12 @@
         folders: folders.length ? folders : base.folders,
         images: {},
         audio: {},
+        tokenBoard: !!parsed.tokenBoard,
+        tokenTotal: Number(parsed.tokenTotal) || 5,
+        tokenPrompt: typeof parsed.tokenPrompt === 'string' && parsed.tokenPrompt.trim() ? parsed.tokenPrompt.trim() : 'I am working for...',
+        tokenReward: typeof parsed.tokenReward === 'string' ? parsed.tokenReward.trim().slice(0, 60) : '',
+        wsFont: normalizePrintFont(parsed.wsFont),
+        wsPageSize: normalizePageSize(parsed.wsPageSize),
         homeLanguages: Array.isArray(parsed.homeLanguages) ? parsed.homeLanguages : [],
       });
     } catch (_) {
@@ -129,6 +325,10 @@
     state.title = starter.title;
     state.gridLayout = starter.gridLayout;
     state.lang = starter.lang || 'en';
+    state.tokenBoard = !!starter.tokenBoard;
+    state.tokenTotal = Number(starter.tokenTotal) || 5;
+    state.tokenPrompt = starter.tokenPrompt || 'I am working for...';
+    state.tokenReward = starter.tokenReward || '';
     state.folders = aac.normalizeFolders(starter.folders);
     state.images = {};
     state.audio = {};
@@ -157,12 +357,14 @@
     var host = $('starter-list');
     if (!host) return;
     host.textContent = '';
-    aac.starters().forEach(function (st) {
+    allStarters().forEach(function (st) {
       var btn = el('button', 'template-card');
       btn.type = 'button';
       btn.setAttribute('data-starter-id', st.id);
+      if (st.quickBoard) btn.setAttribute('data-quick-board', '1');
       btn.setAttribute('aria-pressed', state.starterId === st.id ? 'true' : 'false');
       var meta = el('span', 'template-meta');
+      if (st.quickBoard) meta.appendChild(el('span', 'template-tag', 'Quick Board'));
       meta.appendChild(el('span', 'template-tag', st.gridLayout));
       meta.appendChild(el('span', 'template-tag', st.audience));
       btn.appendChild(meta);
@@ -225,6 +427,17 @@
     if (state.stationMode) parts.push('Station Mode');
     if (String(state.qrPublicKey || '').trim()) parts.push('Sealed QR');
     if ($('supports-now')) $('supports-now').textContent = parts.length ? parts.join(' + ') : 'English only';
+  }
+
+  function updateTokenStripNow() {
+    var elNow = $('token-strip-now');
+    if (!elNow) return;
+    if (state.tokenBoard) {
+      var n = Math.max(2, Math.min(10, Math.floor(Number(state.tokenTotal) || 5)));
+      elNow.textContent = n + ' stars';
+    } else {
+      elNow.textContent = 'Off';
+    }
   }
 
   function drawFolderEditor() {
@@ -327,6 +540,11 @@
   function syncStep2() {
     drawFolderEditor();
     drawBilingualPills();
+    if ($('f-token-board')) $('f-token-board').checked = !!state.tokenBoard;
+    if ($('f-token-total')) $('f-token-total').value = String(Math.max(2, Math.min(10, Math.floor(Number(state.tokenTotal) || 5))));
+    if ($('f-token-prompt')) $('f-token-prompt').value = state.tokenPrompt || 'I am working for...';
+    if ($('f-token-reward')) $('f-token-reward').value = state.tokenReward || '';
+    updateTokenStripNow();
     if ($('f-glossary')) $('f-glossary').value = state.glossaryText || '';
     if ($('f-station-mode')) $('f-station-mode').checked = !!state.stationMode;
     if ($('f-qr-key')) $('f-qr-key').value = state.qrPublicKey || '';
@@ -345,14 +563,45 @@
     return '';
   }
 
+  function getPrintOpts(overrides) {
+    var o = overrides && typeof overrides === 'object' ? overrides : {};
+    var fontSel = $('f-ws-font');
+    var pageSel = $('f-ws-page-size');
+    var fontId = normalizePrintFont(o.fontFamily !== undefined ? o.fontFamily : (o.font !== undefined ? o.font : (fontSel ? fontSel.value : (state && state.wsFont))));
+    var pageSize = normalizePageSize(o.pageSize !== undefined ? o.pageSize : (pageSel ? pageSel.value : (state && state.wsPageSize)));
+    return {
+      fontId: fontId,
+      font: fontEntryFor(fontId),
+      pageSize: pageSize,
+    };
+  }
+
   function renderPrintableBackup() {
     var sheet = $('print-board-sheet');
     var host = $('print-board-preview');
     if (!sheet || !host) return;
+    var opts = getPrintOpts();
+    sheet.setAttribute('data-font', opts.fontId);
+    sheet.setAttribute('data-page-size', opts.pageSize);
     host.textContent = '';
     var cols = Number(String(state.gridLayout || '4x4').split('x')[0]) || 4;
     if (cols < 2 || cols > 6) cols = 4;
     var folders = aac.normalizeFolders(state.folders);
+    if (state.tokenBoard || state.starterId === 'qb_token_economy') {
+      var tokWrap = el('div', 'print-folder');
+      tokWrap.setAttribute('data-token-board', '1');
+      tokWrap.appendChild(el('h4', '', (state.tokenPrompt || 'I am working for...') + '   ____________________________'));
+      var tokGrid = el('div', 'print-grid print-cols-5');
+      var tokCount = Math.max(2, Math.min(10, Number(state.tokenTotal) || 5));
+      for (var ti = 1; ti <= tokCount; ti++) {
+        var tokCell = el('div', 'print-cell');
+        tokCell.appendChild(el('span', 'print-cell-sym', '\u2606'));
+        tokCell.appendChild(el('span', 'print-cell-lbl', 'Star ' + ti));
+        tokGrid.appendChild(tokCell);
+      }
+      tokWrap.appendChild(tokGrid);
+      host.appendChild(tokWrap);
+    }
     folders.forEach(function (f) {
       var wrap = el('div', 'print-folder');
       wrap.appendChild(el('h4', '', (state.title || 'AAC Board') + ' — ' + f.name));
@@ -380,6 +629,80 @@
       host.appendChild(wrap);
     });
     sheet.hidden = folders.length === 0;
+  }
+
+  function buildPrintableAacHtml(overrides) {
+    var opts = getPrintOpts(overrides);
+    var folders = aac.normalizeFolders(state ? state.folders : []);
+    if (!folders.length) return '';
+    var cols = Number(String((state && state.gridLayout) || '4x4').split('x')[0]) || 4;
+    if (cols < 2 || cols > 6) cols = 4;
+    var title = (state && state.title) || 'AAC Communication Board';
+    var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
+    var extraSpacing = opts.fontId === 'opendyslexic'
+      ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
+      : 'line-height: 1.4;';
+    var css = [
+      pageRule,
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }',
+      '.ws-title { margin: 0; font-size: 1.45em; font-weight: 700; color: #000000; }',
+      '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
+      '.ws-token-strip { border: 2px solid #000000; padding: 10px 12px; margin-bottom: 14px; background: #ffffff; break-inside: avoid; }',
+      '.ws-token-prompt { margin: 0 0 8px; font-weight: 700; font-size: 1.05em; color: #000000; }',
+      '.ws-token-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }',
+      '.ws-token-slot { border: 2px dashed #000000; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; color: #000000; background: #ffffff; }',
+      '.ws-token-star { font-size: 1.5em; line-height: 1; }',
+      '.ws-folder { margin-bottom: 16px; break-inside: avoid; }',
+      '.ws-folder h2 { margin: 0 0 8px; font-size: 1.08em; border-bottom: 1px solid #808080; padding-bottom: 3px; color: #000000; }',
+      '.ws-grid { display: grid; gap: 8px; grid-template-columns: repeat(' + cols + ', minmax(0, 1fr)); }',
+      '.ws-cell { border: 2px solid #000000; padding: 10px 6px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; background: #ffffff; color: #000000; break-inside: avoid; }',
+      '.ws-img { max-width: 44px; max-height: 44px; object-fit: contain; }',
+      '.ws-sym { font-size: 1.5em; line-height: 1.1; }',
+      '.ws-lbl { font-weight: 700; font-size: 1.02em; color: #000000; }',
+      '.ws-role { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.04em; color: #808080; }',
+      '@media print { body { padding: 0; } }'
+    ].join('\n');
+
+    var body = [];
+    body.push('<main class="ws-sheet" data-font="' + htmlEsc(opts.fontId) + '" data-page-size="' + htmlEsc(opts.pageSize) + '">');
+    body.push('<header class="ws-head"><h1 class="ws-title">' + htmlEsc(title) + '</h1><p class="ws-fields">Name / Code: ___________________ &nbsp; Date: ____________</p></header>');
+    if (state && (state.tokenBoard || state.starterId === 'qb_token_economy')) {
+      var tokCount = Math.max(2, Math.min(10, Number(state.tokenTotal) || 5));
+      body.push('<section class="ws-token-strip" data-token-board="1">');
+      body.push('<p class="ws-token-prompt">' + htmlEsc(state.tokenPrompt || 'I am working for...') + ' ________________________________</p>');
+      body.push('<div class="ws-token-row">');
+      for (var k = 1; k <= tokCount; k++) {
+        body.push('<div class="ws-token-slot"><span class="ws-token-star" aria-hidden="true">&#9734;</span><span>Star ' + k + '</span></div>');
+      }
+      body.push('</div></section>');
+    }
+    folders.forEach(function (f) {
+      body.push('<section class="ws-folder"><h2>' + htmlEsc(f.name) + '</h2><div class="ws-grid">');
+      f.tiles.forEach(function (t) {
+        body.push('<div class="ws-cell">');
+        var imgUri = t.imageId && state.images && state.images[t.imageId];
+        if (imgUri) {
+          body.push('<img class="ws-img" src="' + htmlEsc(imgUri) + '" alt="">');
+        } else if (t.symbol) {
+          body.push('<span class="ws-sym" aria-hidden="true">' + htmlEsc(t.symbol) + '</span>');
+        }
+        body.push('<span class="ws-lbl">' + htmlEsc(t.label) + '</span>');
+        body.push('<span class="ws-role">' + htmlEsc(t.category || 'noun') + '</span>');
+        body.push('</div>');
+      });
+      body.push('</div></section>');
+    });
+    body.push('</main>');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + htmlEsc(title) + ' — Printable Board</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
+      + body.join('\n')
+      + '\n</body>\n</html>\n';
   }
 
   var lazyScriptPromises = Object.create(null);
@@ -436,7 +759,7 @@
     });
   }
 
-  var SVG_XMLNS = 'http:' + '//www.w3.org/2000/svg';
+  var SVG_XMLNS = 'http:' + '/' + '/www.w3.org/2000/svg';
   var AAC_ACCENT_HEX = {
     pronoun: '#9e6c00',
     verb: '#1c743a',
@@ -482,39 +805,68 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
   }
 
-  function buildAacDocxModel() {
+  function buildAacDocxModel(overrides) {
     var folders = aac.normalizeFolders(state.folders);
     if (!folders.length) return null;
-    var folder = folders[Math.max(0, Math.min(folders.length - 1, activeFolderIdx))] || folders[0];
+    var opts = getPrintOpts(overrides);
     var gridParts = String(state.gridLayout || '4x4').split('x');
     var cols = Math.max(2, Math.min(6, Number(gridParts[0]) || 4));
     var rows = Math.max(2, Math.min(6, Number(gridParts[1]) || 4));
-    var cells = (Array.isArray(folder.tiles) ? folder.tiles : []).map(function (t) {
-      var uploaded = t.imageId && state.images[t.imageId] ? String(state.images[t.imageId]) : '';
-      var imgUri = uploaded || makeAacSymbolSvgUri(t);
-      return {
-        label: t.label || '',
-        category: t.category || 'noun',
-        core: folder.kind === 'core',
-        picture: imgUri,
-        imgUri: imgUri,
-      };
+    var multi = folders.length > 1;
+    var cells = [];
+    folders.forEach(function (folder) {
+      var tiles = Array.isArray(folder.tiles) ? folder.tiles : [];
+      if (!tiles.length) return;
+      if (multi) {
+        while (cells.length % cols !== 0) cells.push(null);
+        cells.push({
+          label: folder.name + (folder.kind === 'core' ? ' (Core)' : ' (Folder)'),
+          category: '_header',
+          folderHeader: true,
+        });
+        for (var pad = 1; pad < cols; pad++) cells.push(null);
+      }
+      tiles.forEach(function (t) {
+        var uploaded = t.imageId && state.images[t.imageId] ? String(state.images[t.imageId]) : '';
+        var imgUri = uploaded || makeAacSymbolSvgUri(t);
+        cells.push({
+          label: t.label || '',
+          category: t.category || 'noun',
+          core: folder.kind === 'core',
+          folderName: folder.name,
+          picture: imgUri,
+          imgUri: imgUri,
+        });
+      });
     });
     if (!cells.length) return null;
-    return {
+    var isToken = !!(state.tokenBoard || state.starterId === 'qb_token_economy');
+    var tokCount = Math.max(2, Math.min(10, Math.floor(Number(state.tokenTotal) || 5)));
+    var folderSummary = folders.map(function (f) { return f.name; }).join(' \u00b7 ');
+    var modelOut = {
       title: state.title || 'AAC Communication Board',
-      subtitle: folder.name + ' (' + (state.gridLayout || '4x4') + ' Fitzgerald-key layout)',
+      subtitle: folderSummary + ' (' + (state.gridLayout || '4x4') + ' Fitzgerald-key layout)',
       columns: cols,
       rows: Math.max(rows, Math.ceil(cells.length / cols)),
       colorMode: 'fitzgerald',
       includeSentenceStrip: true,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+      folders: folders.map(function (f) { return { id: f.id, name: f.name, kind: f.kind, tileCount: f.tiles.length }; }),
       cells: cells,
     };
+    if (isToken) {
+      var starSlots = [];
+      for (var si = 0; si < tokCount; si++) starSlots.push('[ \u2606 ]');
+      modelOut.sentenceStripText = (state.tokenPrompt || 'I am working for...') + '  ____________________   ' + starSlots.join('  ');
+    }
+    return modelOut;
   }
 
-  function downloadAacDocx() {
+  function downloadAacDocx(overrides) {
     if (!builtResult) buildPacket();
-    var boardModel = buildAacDocxModel();
+    var opts = getPrintOpts(overrides);
+    var boardModel = buildAacDocxModel(overrides);
     if (!boardModel) {
       announce('Build a communication board with at least one button first.');
       return Promise.resolve(false);
@@ -531,7 +883,11 @@
         ? docxLib.prepareImagesAsync(boardModel, window, document)
         : Promise.resolve(boardModel);
       return Promise.resolve(prep).then(function (readyModel) {
-        var res = docxLib.buildAacBoardDocx(readyModel || boardModel, { zip: window.AlloPacketZip });
+        var res = docxLib.buildAacBoardDocx(readyModel || boardModel, {
+          zip: window.AlloPacketZip,
+          fontFamily: opts.font.docx,
+          pageSize: opts.pageSize,
+        });
         if (docxLib.downloadDocx(res, window, document)) {
           announce('Downloaded ' + res.filename + '.');
           return true;
@@ -548,13 +904,73 @@
     });
   }
 
+  function downloadAacClassroomBundle(overrides) {
+    if (!builtResult) buildPacket();
+    var opts = getPrintOpts(overrides);
+    var boardModel = buildAacDocxModel(overrides);
+    var printableHtml = buildPrintableAacHtml(overrides);
+    if (!builtResult || !builtResult.html || !printableHtml || !boardModel) {
+      announce('Build a communication board with at least one button first.');
+      return Promise.resolve(false);
+    }
+    var zipMod = window.AlloPacketZip || zipLib;
+    if (!zipMod || typeof zipMod.create !== 'function') {
+      announce('The zip helper did not load. Load the page again.');
+      return Promise.resolve(false);
+    }
+    var btn = $('download-bundle');
+    if (btn) btn.disabled = true;
+    announce('Preparing classroom bundle (.zip)...');
+    var finishBundle = function (docxEntry) {
+      try {
+        var zip = zipMod.create();
+        var enc = new TextEncoder();
+        zip.add('01-Interactive-AAC-Board.html', enc.encode(builtResult.html));
+        zip.add('02-AAC-Board-Printable.html', enc.encode(printableHtml));
+        if (docxEntry && docxEntry.bytes) {
+          zip.add(docxEntry.name, docxEntry.bytes);
+        }
+        var parts = zip.finish();
+        var zname = fileStem(state.title, '') + '-classroom-bundle.zip';
+        triggerDownload(zname, new Blob(parts, { type: 'application/zip' }), 'application/zip');
+        announce('Downloaded ' + zname + '.');
+        return true;
+      } catch (_) {
+        announce('Could not create the classroom bundle.');
+        return false;
+      }
+    };
+    return ensureDocxTools().then(function (docxLib) {
+      if (!docxLib) return finishBundle(null);
+      var prep = typeof docxLib.prepareImagesAsync === 'function'
+        ? docxLib.prepareImagesAsync(boardModel, window, document)
+        : Promise.resolve(boardModel);
+      return Promise.resolve(prep).then(function (readyModel) {
+        var res = docxLib.buildAacBoardDocx(readyModel || boardModel, {
+          zip: zipMod,
+          filename: '03-AAC-Board-Editable.docx',
+          fontFamily: opts.font.docx,
+          pageSize: opts.pageSize,
+        });
+        return finishBundle(res && res.bytes ? { name: '03-AAC-Board-Editable.docx', bytes: res.bytes } : null);
+      });
+    }, function () {
+      return finishBundle(null);
+    }).then(function (ok) {
+      if (btn) btn.disabled = false;
+      return ok;
+    });
+  }
+
   function buildPacket() {
     var prob = $('build-problem');
     var sum = $('summary');
     var making = $('making');
     if (prob) prob.hidden = true;
     if (sum) sum.hidden = true;
+    if ($('download-print-html')) $('download-print-html').hidden = true;
     if ($('download-docx')) $('download-docx').hidden = true;
+    if ($('download-bundle')) $('download-bundle').hidden = true;
     if (making) {
       making.hidden = false;
       $('making-line').textContent = 'Assembling your offline communication board file...';
@@ -571,6 +987,10 @@
         defaultScanMode: state.defaultScanMode,
         defaultScanMs: state.defaultScanMs,
         defaultRate: state.defaultRate,
+        tokenBoard: !!(state.tokenBoard || state.starterId === 'qb_token_economy'),
+        tokenTotal: state.tokenTotal,
+        tokenPrompt: state.tokenPrompt,
+        tokenReward: state.tokenReward || undefined,
         folders: state.folders,
         images: state.images,
         audio: state.audio,
@@ -613,7 +1033,9 @@
       }
       if ($('save')) $('save').hidden = false;
       if ($('print-board')) $('print-board').hidden = false;
+      if ($('download-print-html')) $('download-print-html').hidden = false;
       if ($('download-docx')) $('download-docx').hidden = false;
+      if ($('download-bundle')) $('download-bundle').hidden = !((window.AlloPacketZip || zipLib) && typeof (window.AlloPacketZip || zipLib).create === 'function');
 
       renderSummaryRows();
       renderPrintableBackup();
@@ -638,6 +1060,10 @@
       ['Family directions', state.homeLanguages.length ? 'English + ' + state.homeLanguages.join(', ').toUpperCase() : 'English'],
       ['Carryover logging', 'Optional non-scored tap count summary (CSV, JSON' + (String(state.qrPublicKey || '').trim() ? ', Sealed QR' : '') + ')'],
     ];
+    if (state.tokenBoard || state.starterId === 'qb_token_economy') {
+      var tN = Math.max(2, Math.min(10, Math.floor(Number(state.tokenTotal) || 5)));
+      rows.splice(3, 0, ['Token strip', tN + ' interactive stars (' + (state.tokenPrompt || 'I am working for...') + ')']);
+    }
     rows.forEach(function (pair) {
       dl.appendChild(el('dt', '', pair[0]));
       dl.appendChild(el('dd', '', pair[1]));
@@ -716,6 +1142,8 @@
     if (step === 2) syncStep2();
     if (step === 3) {
       if ($('f-title')) $('f-title').value = state.title || 'AAC Communication Board';
+      if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
+      if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
       buildPacket();
     }
     if (focusHeading) {
@@ -779,6 +1207,8 @@
     }
     reopenPending = null;
     if (link) link.hidden = true;
+    var prevFont = state && state.wsFont ? state.wsFont : 'arial';
+    var prevPage = state && state.wsPageSize ? state.wsPageSize : 'letter';
     state = {
       starterId: res.starterId || '',
       title: res.title,
@@ -788,6 +1218,12 @@
       defaultScanMode: res.defaultScanMode,
       defaultScanMs: res.defaultScanMs,
       defaultRate: res.defaultRate,
+      tokenBoard: res.tokenBoard != null ? !!res.tokenBoard : (res.starterId === 'qb_token_economy'),
+      tokenTotal: res.tokenTotal != null ? Number(res.tokenTotal) : 5,
+      tokenPrompt: res.tokenPrompt || 'I am working for...',
+      tokenReward: res.tokenReward || '',
+      wsFont: normalizePrintFont(prevFont),
+      wsPageSize: normalizePageSize(prevPage),
       folders: res.folders,
       images: res.images || {},
       audio: res.audio || {},
@@ -981,6 +1417,78 @@
     if ($('t-img-pick') && $('t-img-file')) $('t-img-pick').addEventListener('click', function () { $('t-img-file').click(); });
     if ($('t-audio-pick') && $('t-audio-file')) $('t-audio-pick').addEventListener('click', function () { $('t-audio-file').click(); });
 
+    // 2026-11-27 (Item 2.7): Offline "Find a symbol" picker backed by AlloSymbolBank (Mulberry + OpenMoji CC BY-SA 4.0).
+    var runSymbolSearch = function () {
+      var bank = window.AlloSymbolBank || (window.AlloModules && window.AlloModules.SymbolBank);
+      var q = String(($('t-sym-query') && $('t-sym-query').value) || '').trim();
+      var statusEl = $('t-sym-status');
+      var grid = $('t-sym-results');
+      if (!grid) return;
+      grid.textContent = '';
+      if (!bank || typeof bank.searchAsync !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline symbol bank is not loaded on this page.';
+        return;
+      }
+      if (!q) {
+        if (statusEl) statusEl.textContent = 'Type a word above to search Mulberry and OpenMoji symbols.';
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Searching offline symbols...';
+      bank.searchAsync(q, { limit: 18 }).then(function (hits) {
+        grid.textContent = '';
+        if (!hits || !hits.length) {
+          if (statusEl) statusEl.textContent = 'No offline symbol matched "' + q + '". Try a simpler root word or choose a picture file.';
+          return;
+        }
+        if (statusEl) statusEl.textContent = hits.length + ' symbol' + (hits.length === 1 ? '' : 's') + ' found (Mulberry / OpenMoji, CC BY-SA 4.0). Select one to attach it to this button.';
+        hits.forEach(function (hit) {
+          var btn = el('button', 'aac-sym-btn');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', 'Use symbol ' + hit.label + ' (' + hit.set + ')');
+          var img = document.createElement('img');
+          img.src = hit.dataUri;
+          img.alt = '';
+          img.width = 48;
+          img.height = 48;
+          btn.appendChild(img);
+          btn.appendChild(el('span', 'aac-sym-lbl', hit.label));
+          btn.addEventListener('click', function () {
+            var t = currentTile();
+            if (!t) return;
+            var id = t.imageId || ('sym_' + (++nextIdSeq));
+            state.images[id] = hit.dataUri;
+            t.imageId = id;
+            if ($('t-sym-panel')) $('t-sym-panel').hidden = true;
+            if ($('t-sym-find')) $('t-sym-find').setAttribute('aria-expanded', 'false');
+            drawTileList();
+            drawSelectedTileEditor();
+            announce('Attached ' + hit.label + ' symbol (' + hit.set + ', CC BY-SA 4.0) to ' + (t.label || 'button') + '.');
+          });
+          grid.appendChild(btn);
+        });
+      }).catch(function () {
+        if (statusEl) statusEl.textContent = 'Could not load offline symbol files right now.';
+      });
+    };
+    if ($('t-sym-find') && $('t-sym-panel')) {
+      $('t-sym-find').addEventListener('click', function () {
+        var panel = $('t-sym-panel');
+        var nextOpen = panel.hidden;
+        panel.hidden = !nextOpen;
+        this.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        if (nextOpen && $('t-sym-query')) {
+          var t = currentTile();
+          if (!$('t-sym-query').value.trim() && t && t.label) $('t-sym-query').value = t.label;
+          $('t-sym-query').focus();
+          if ($('t-sym-query').value.trim()) runSymbolSearch();
+        }
+      });
+    }
+    if ($('t-sym-go')) $('t-sym-go').addEventListener('click', runSymbolSearch);
+    if ($('t-sym-query')) $('t-sym-query').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); runSymbolSearch(); }
+    });
+
     if ($('t-img-clear')) $('t-img-clear').addEventListener('click', function () {
       var t = currentTile();
       if (!t || !t.imageId) return;
@@ -1044,6 +1552,11 @@
       announce('Updated ' + f.name + ' with ' + parsed.length + ' buttons.');
     });
 
+    if ($('f-token-board')) $('f-token-board').addEventListener('change', function () { state.tokenBoard = $('f-token-board').checked; remember(); updateTokenStripNow(); });
+    if ($('f-token-total')) $('f-token-total').addEventListener('change', function () { state.tokenTotal = Math.max(2, Math.min(10, Math.floor(Number($('f-token-total').value) || 5))); remember(); updateTokenStripNow(); });
+    if ($('f-token-prompt')) $('f-token-prompt').addEventListener('input', function () { state.tokenPrompt = $('f-token-prompt').value.trim().slice(0, 120) || 'I am working for...'; remember(); });
+    if ($('f-token-reward')) $('f-token-reward').addEventListener('input', function () { state.tokenReward = $('f-token-reward').value.trim().slice(0, 60); remember(); });
+
     if ($('f-glossary')) $('f-glossary').addEventListener('input', function () { state.glossaryText = $('f-glossary').value; remember(); });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; remember(); updateSupportsNow(); });
     if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.trim(); remember(); updateSupportsNow(); });
@@ -1063,8 +1576,26 @@
     if ($('print-board')) $('print-board').addEventListener('click', function () {
       try { window.print(); } catch (_) {}
     });
+    if ($('download-print-html')) $('download-print-html').addEventListener('click', function () {
+      if (!builtResult) buildPacket();
+      var html = buildPrintableAacHtml();
+      if (!html) return;
+      triggerDownload(fileStem(state.title, '') + '-printable.html', html, 'text/html;charset=utf-8');
+      announce('Downloaded printable board sheet.');
+    });
+    var refreshPrintOpts = function () {
+      if ($('f-ws-font')) state.wsFont = normalizePrintFont($('f-ws-font').value);
+      if ($('f-ws-page-size')) state.wsPageSize = normalizePageSize($('f-ws-page-size').value);
+      remember();
+      renderPrintableBackup();
+    };
+    if ($('f-ws-font')) $('f-ws-font').addEventListener('change', refreshPrintOpts);
+    if ($('f-ws-page-size')) $('f-ws-page-size').addEventListener('change', refreshPrintOpts);
     if ($('download-docx')) $('download-docx').addEventListener('click', function () {
       downloadAacDocx();
+    });
+    if ($('download-bundle')) $('download-bundle').addEventListener('click', function () {
+      downloadAacClassroomBundle();
     });
     if ($('save')) $('save').addEventListener('click', function () {
       if (!builtResult) return;
@@ -1138,9 +1669,22 @@
     });
 
     window.addEventListener('pagehide', stopPreview);
+    if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
+    if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
     goStep(1, false);
     checkHandoff();
   }
+
+  window.AlloPacketAacMaker = {
+    QUICK_BOARDS: QUICK_BOARDS,
+    WS_PRINT_FONTS: WS_PRINT_FONTS,
+    getPrintOpts: getPrintOpts,
+    buildPrintableAacHtml: buildPrintableAacHtml,
+    buildAacDocxModel: buildAacDocxModel,
+    downloadAacDocx: downloadAacDocx,
+    downloadClassroomBundle: downloadAacClassroomBundle,
+    getState: function () { return state; },
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

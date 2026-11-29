@@ -1,0 +1,485 @@
+// AlloFlow Shared Offline Symbol Bank (window.AlloModules.SymbolBank / window.AlloSymbolBank / module.exports).
+// Unifies the vendored CC BY-SA 4.0 picture sets (Mulberry Symbols 3.6.1 + OpenMoji 17.0.0) from
+// word_sounds_symbols_en.js (kept untouched for Word Sounds phonics invariants) and reading_symbols_ext_en.js.
+// Optional free-build ARASAAC fallback (CC BY-NC-SA 4.0) runs ONLY when ALLOFLOW_ALLOW_NC_SYMBOLS is true
+// and the caller permits online miss lookup; commercial/offline packets never call it.
+(function (root) {
+  'use strict';
+
+  var ARASAAC_CREDIT = Object.freeze({
+    set: 'ARASAAC Pictograms',
+    author: 'Sergio Palao / Government of Aragon (ARASAAC)',
+    license: 'CC BY-NC-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+    url: 'https://arasaac.org',
+    nonCommercial: true,
+    notice: 'Not for sale: contains ARASAAC pictures licensed for non-commercial use',
+  });
+
+  var IRREGULAR_LEMMAS = Object.freeze({
+    men: 'man', women: 'woman', children: 'child', feet: 'foot', teeth: 'tooth',
+    mice: 'mouse', geese: 'goose', leaves: 'leaf', calves: 'calf', halves: 'half',
+    wolves: 'wolf', knives: 'knife', loaves: 'loaf', shelves: 'shelf',
+    ate: 'eat', ran: 'run', swam: 'swim', flew: 'fly', grew: 'grow', drew: 'draw',
+    blew: 'blow', threw: 'throw', knew: 'know', saw: 'see', sat: 'sit', stood: 'stand',
+    slept: 'sleep', swept: 'sweep', kept: 'keep', felt: 'feel', fell: 'fall',
+    built: 'build', caught: 'catch', taught: 'teach', bought: 'buy', brought: 'bring',
+    thought: 'think', wrote: 'write', rode: 'ride', drove: 'drive', broke: 'break',
+    woke: 'wake', spoke: 'speak', took: 'take', gave: 'give', came: 'come', went: 'go',
+    made: 'make', sang: 'sing', drank: 'drink', sank: 'sink', dug: 'dig', hung: 'hang',
+    held: 'hold', told: 'tell', sold: 'sell', met: 'meet', fed: 'feed', led: 'lead',
+    better: 'good', best: 'good', worse: 'bad', worst: 'bad',
+  });
+
+  function getBaseBank() {
+    if (root && root.AlloModules && root.AlloModules.WordSoundsSymbols) return root.AlloModules.WordSoundsSymbols;
+    if (typeof require === 'function') {
+      try { return require('./word_sounds_symbols_en.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function getExtBank() {
+    if (root && root.AlloReadingSymbolsExt) return root.AlloReadingSymbolsExt;
+    if (root && root.AlloModules && root.AlloModules.ReadingSymbolsExt) return root.AlloModules.ReadingSymbolsExt;
+    if (typeof require === 'function') {
+      try { return require('./reading_symbols_ext_en.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function normalizeWord(raw) {
+    return String(raw == null ? '' : raw)
+      .toLowerCase()
+      .replace(/^[^a-z]+|[^a-z]+$/g, '')
+      .trim();
+  }
+
+  function candidateForms(raw) {
+    var w = normalizeWord(raw);
+    if (!w || w.length < 2 || w.length > 32) return [];
+    var out = [w];
+    var add = function (s) { if (s && s.length >= 2 && out.indexOf(s) < 0) out.push(s); };
+    if (Object.prototype.hasOwnProperty.call(IRREGULAR_LEMMAS, w)) add(IRREGULAR_LEMMAS[w]);
+    if (w.endsWith('ies') && w.length > 4) add(w.slice(0, -3) + 'y');
+    if (w.endsWith('ves') && w.length > 4) { add(w.slice(0, -3) + 'f'); add(w.slice(0, -3) + 'fe'); }
+    if (w.endsWith('es') && w.length > 3) add(w.slice(0, -2));
+    if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) add(w.slice(0, -1));
+    if (w.endsWith('ing') && w.length > 5) {
+      var stem = w.slice(0, -3);
+      add(stem);
+      add(stem + 'e');
+      if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) add(stem.slice(0, -1));
+    }
+    if (w.endsWith('ied') && w.length > 4) add(w.slice(0, -3) + 'y');
+    if (w.endsWith('ed') && w.length > 4) {
+      var edStem = w.slice(0, -2);
+      add(edStem);
+      add(edStem + 'e');
+      if (edStem.length >= 3 && edStem[edStem.length - 1] === edStem[edStem.length - 2]) add(edStem.slice(0, -1));
+    }
+    if (w.endsWith('ier') && w.length > 4) add(w.slice(0, -3) + 'y');
+    if (w.endsWith('iest') && w.length > 5) add(w.slice(0, -4) + 'y');
+    if (w.endsWith('er') && w.length > 4) { add(w.slice(0, -2)); add(w.slice(0, -1)); }
+    if (w.endsWith('est') && w.length > 5) { add(w.slice(0, -3)); add(w.slice(0, -2)); }
+    return out;
+  }
+
+  function isSafeSvg(svg) {
+    if (typeof svg !== 'string') return false;
+    var s = svg.trim();
+    if (!s || s.length > 512 * 1024 || s.indexOf('<svg') < 0 || s.indexOf('</svg>') < 0) return false;
+    if (/<script\b|<foreignObject\b|<iframe\b|<object\b|<embed\b/i.test(s)) return false;
+    if (/\son[a-z]+\s*=/i.test(s)) return false;
+    if (/javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i.test(s)) return false;
+    if (/(?:href|src)\s*=\s*['"]?\s*(?:https?:|\/\/)/i.test(s)) return false;
+    if (/@import\b|url\(\s*['"]?\s*(?:https?:|\/\/)/i.test(s)) return false;
+    return true;
+  }
+
+  function toDataUri(svg) {
+    if (!isSafeSvg(svg)) return '';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+  }
+
+  function creditForSet(set, bank) {
+    if (set === 'arasaac') return ARASAAC_CREDIT;
+    var b = bank || getBaseBank() || getExtBank();
+    if (b && b.credits && b.credits[set]) return b.credits[set];
+    if (set === 'openmoji') {
+      return {
+        set: 'OpenMoji',
+        author: 'the OpenMoji project (HfG Schwaebisch Gmuend and contributors)',
+        license: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        url: 'https://openmoji.org',
+        version: '17.0.0',
+      };
+    }
+    return {
+      set: 'Mulberry Symbols',
+      author: 'Steve Lee',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      url: 'https://mulberrysymbols.org',
+      version: '3.6.1',
+    };
+  }
+
+  var shardPromises = Object.create(null);
+  var loadedShardUrls = Object.create(null);
+
+  function fetchShardInto(bank, shard, opts) {
+    if (!bank || !shard || !shard.url) return Promise.resolve(false);
+    var base = (opts && typeof opts.base === 'string') ? opts.base : '';
+    var fullUrl = base + shard.url;
+    if (loadedShardUrls[fullUrl]) return Promise.resolve(true);
+    if (shardPromises[fullUrl]) return shardPromises[fullUrl];
+    var fetchFn = (opts && opts.fetch) || (typeof fetch === 'function' ? fetch : null);
+    if (!fetchFn) return Promise.resolve(false);
+    shardPromises[fullUrl] = Promise.resolve(fetchFn(fullUrl, { credentials: 'omit' }))
+      .then(function (r) { return r && r.ok ? r.text() : null; })
+      .then(function (txt) {
+        if (!txt || txt.length > 4 * 1024 * 1024) return false;
+        var data = JSON.parse(txt, function (k, v) {
+          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+        });
+        if (data && typeof bank.add === 'function') {
+          bank.add(data);
+          loadedShardUrls[fullUrl] = true;
+          return true;
+        }
+        return false;
+      })
+      .catch(function () { return false; })
+      .then(function (ok) {
+        if (!ok) delete shardPromises[fullUrl];
+        return ok;
+      });
+    return shardPromises[fullUrl];
+  }
+
+  function findShardForWord(bank, word) {
+    if (!bank || !bank.has || !bank.has(word)) return null;
+    var shards = bank.shards || [];
+    if (!shards.length) return null;
+    // Try set-based narrowing first if bank has only 1 shard of that set.
+    var set = typeof bank.set === 'function' ? bank.set(word) : '';
+    var matchingSet = set ? shards.filter(function (s) { return s.set === set; }) : shards;
+    return matchingSet.length === 1 ? matchingSet[0] : null;
+  }
+
+  function loadBankShards(bank, opts) {
+    if (!bank || !Array.isArray(bank.shards)) return Promise.resolve(false);
+    if (typeof bank.ready === 'function' && bank.ready()) return Promise.resolve(true);
+    return Promise.all(bank.shards.map(function (sh) { return fetchShardInto(bank, sh, opts); }))
+      .then(function () { return typeof bank.ready === 'function' ? bank.ready() : true; });
+  }
+
+  function load(opts) {
+    var base = getBaseBank();
+    var ext = getExtBank();
+    var jobs = [];
+    if (base) jobs.push(loadBankShards(base, opts));
+    if (ext) jobs.push(typeof ext.load === 'function' && !(opts && opts.fetch) && !(opts && opts.base) ? ext.load(opts) : loadBankShards(ext, opts));
+    return Promise.all(jobs).then(function () { return ready(); });
+  }
+
+  function ready() {
+    var base = getBaseBank();
+    var ext = getExtBank();
+    var bOk = !base || (typeof base.ready === 'function' && base.ready());
+    var eOk = !ext || (typeof ext.ready === 'function' && ext.ready());
+    return !!(base || ext) && bOk && eOk;
+  }
+
+  function checkPrepared(word, opts) {
+    var map = opts && (opts.preparedImages || opts.teacherImages);
+    if (!map || typeof map !== 'object') return null;
+    var forms = candidateForms(word);
+    for (var i = 0; i < forms.length; i++) {
+      var w = forms[i];
+      if (!Object.prototype.hasOwnProperty.call(map, w)) continue;
+      var entry = map[w];
+      if (typeof entry === 'string' && /^data:image\//i.test(entry)) {
+        return {
+          word: w, label: w, id: 'teacher:' + w, file: '', set: 'teacher', source: 'teacher',
+          dataUri: entry, credit: { set: 'Teacher-approved picture', license: 'Teacher provided' },
+        };
+      }
+      if (entry && typeof entry === 'object' && typeof (entry.dataUri || entry.src || entry.url) === 'string') {
+        var uri = entry.dataUri || entry.src || entry.url;
+        if (/^data:image\//i.test(uri)) {
+          return {
+            word: w, label: entry.label || w, id: entry.id || ('teacher:' + w), file: entry.file || '',
+            set: entry.set || 'teacher', source: entry.source || 'teacher',
+            dataUri: uri, credit: entry.credit || { set: 'Teacher-approved picture', license: 'Teacher provided' },
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function formatHit(hit, matchedWord, bank) {
+    if (!hit || !hit.svg || !isSafeSvg(hit.svg)) return null;
+    var uri = toDataUri(hit.svg);
+    if (!uri) return null;
+    var set = hit.set || (String(hit.file || '').indexOf('openmoji/') === 0 ? 'openmoji' : 'mulberry');
+    return {
+      word: matchedWord,
+      label: hit.label || matchedWord,
+      id: set + ':' + hit.file,
+      file: hit.file,
+      set: set,
+      source: set,
+      svg: hit.svg,
+      dataUri: uri,
+      credit: creditForSet(set, bank),
+    };
+  }
+
+  function hasWord(word) {
+    var base = getBaseBank();
+    var ext = getExtBank();
+    var forms = candidateForms(word);
+    for (var i = 0; i < forms.length; i++) {
+      var w = forms[i];
+      if (base && typeof base.has === 'function' && base.has(w)) return { bank: base, word: w, kind: 'base' };
+      if (ext && typeof ext.has === 'function' && ext.has(w)) return { bank: ext, word: w, kind: 'ext' };
+    }
+    return null;
+  }
+
+  function pictureForWord(word, opts) {
+    var prepared = checkPrepared(word, opts);
+    if (prepared) return prepared;
+    var base = getBaseBank();
+    var ext = getExtBank();
+    var forms = candidateForms(word);
+    for (var i = 0; i < forms.length; i++) {
+      var w = forms[i];
+      if (base && typeof base.has === 'function' && base.has(w)) {
+        var bHit = base.get(w);
+        if (bHit) return formatHit(bHit, w, base);
+      }
+      if (ext && typeof ext.has === 'function' && ext.has(w)) {
+        var eHit = ext.get(w);
+        if (eHit) return formatHit(eHit, w, ext);
+      }
+    }
+    return null;
+  }
+
+  function arasaacAllowed(opts) {
+    if (opts && opts.offlineOnly === true) return false;
+    if (typeof root !== 'undefined' && root && root._isDesktopBundledApp === true) return false;
+    if (opts && typeof opts.allowNcSymbols === 'boolean') return opts.allowNcSymbols;
+    return !!(typeof root !== 'undefined' && root && root.ALLOFLOW_ALLOW_NC_SYMBOLS === true);
+  }
+
+  function fetchArasaacFallback(word, opts) {
+    var w = normalizeWord(word);
+    if (!w || !arasaacAllowed(opts)) return Promise.resolve(null);
+    var fetchFn = (opts && opts.fetch) || (typeof fetch === 'function' ? fetch : null);
+    if (!fetchFn) return Promise.resolve(null);
+    var lang = String((opts && opts.lang) || 'en').toLowerCase().slice(0, 2) || 'en';
+    var url = 'https://api.arasaac.org/v1/pictograms/' + encodeURIComponent(lang) + '/bestsearch/' + encodeURIComponent(w);
+    return Promise.resolve(fetchFn(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }))
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) return null;
+        var best = rows.find(function (row) { return row && row._id && !row.violence && !row.sex; });
+        if (!best) return null;
+        var imgUrl = 'https://static.arasaac.org/pictograms/' + encodeURIComponent(String(best._id)) + '/' + encodeURIComponent(String(best._id)) + '_300.png';
+        var kw = Array.isArray(best.keywords) && best.keywords[0] && best.keywords[0].keyword ? String(best.keywords[0].keyword) : w;
+        return {
+          word: w,
+          label: kw,
+          id: 'arasaac:' + best._id,
+          file: 'arasaac/' + best._id + '.png',
+          set: 'arasaac',
+          source: 'arasaac',
+          nonCommercial: true,
+          url: imgUrl,
+          dataUri: imgUrl,
+          credit: ARASAAC_CREDIT,
+        };
+      })
+      .catch(function () { return null; });
+  }
+
+  function pictureForWordAsync(word, opts) {
+    var immediate = pictureForWord(word, opts);
+    if (immediate) return Promise.resolve(immediate);
+    var match = hasWord(word);
+    if (match) {
+      var single = findShardForWord(match.bank, match.word);
+      var loader = single ? fetchShardInto(match.bank, single, opts) : loadBankShards(match.bank, opts);
+      return loader.then(function () {
+        var found = pictureForWord(word, opts);
+        if (found) return found;
+        return fetchArasaacFallback(word, opts);
+      });
+    }
+    return fetchArasaacFallback(word, opts);
+  }
+
+  function allEntriesMeta() {
+    var out = [];
+    var seenFile = Object.create(null);
+    [getBaseBank(), getExtBank()].forEach(function (bank) {
+      if (!bank || typeof bank.words !== 'function') return;
+      var words = bank.words();
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        var f = typeof bank.file === 'function' ? bank.file(w) : '';
+        if (!f) continue;
+        var set = typeof bank.set === 'function' ? bank.set(w) : (f.indexOf('openmoji/') === 0 ? 'openmoji' : 'mulberry');
+        if (!seenFile[f]) {
+          seenFile[f] = { word: w, words: [w], file: f, set: set, bank: bank };
+          out.push(seenFile[f]);
+        } else {
+          seenFile[f].words.push(w);
+        }
+      }
+    });
+    return out;
+  }
+
+  function search(query, opts) {
+    var q = normalizeWord(query);
+    if (!q) return [];
+    var limit = Math.min(60, Math.max(1, Number(opts && opts.limit) || 24));
+    var meta = allEntriesMeta();
+    var scored = [];
+    for (var i = 0; i < meta.length; i++) {
+      var m = meta[i];
+      var bestRank = 9;
+      var bestWord = m.word;
+      for (var j = 0; j < m.words.length; j++) {
+        var w = m.words[j];
+        var rank = w === q ? 0 : (w.indexOf(q) === 0 ? 1 : (w.indexOf(q) > 0 ? 2 : 9));
+        if (rank < bestRank || (rank === bestRank && rank < 9 && w.length < bestWord.length)) {
+          bestRank = rank;
+          bestWord = w;
+          if (rank === 0) break;
+        }
+      }
+      if (bestRank < 9) {
+        var hit = m.bank.get(bestWord);
+        var formatted = hit ? formatHit(hit, bestWord, m.bank) : null;
+        if (formatted) {
+          formatted._rank = bestRank;
+          scored.push(formatted);
+        } else if (opts && opts.includeUnloaded) {
+          scored.push({
+            word: bestWord, label: bestWord, id: m.set + ':' + m.file, file: m.file,
+            set: m.set, source: m.set, svg: null, dataUri: '', credit: creditForSet(m.set, m.bank), _rank: bestRank,
+          });
+        }
+      }
+    }
+    scored.sort(function (a, b) {
+      if (a._rank !== b._rank) return a._rank - b._rank;
+      return a.word.localeCompare(b.word);
+    });
+    return scored.slice(0, limit).map(function (r) { delete r._rank; return r; });
+  }
+
+  function searchAsync(query, opts) {
+    var q = normalizeWord(query);
+    if (!q) return Promise.resolve([]);
+    var needLoad = !ready();
+    var p = needLoad ? load(opts) : Promise.resolve(true);
+    return p.then(function () { return search(q, opts); });
+  }
+
+  function getById(id) {
+    var raw = String(id == null ? '' : id).trim();
+    if (!raw) return null;
+    var file = raw.replace(/^(?:mulberry|openmoji):/, '');
+    var banks = [getBaseBank(), getExtBank()];
+    for (var b = 0; b < banks.length; b++) {
+      var bank = banks[b];
+      if (!bank || typeof bank.words !== 'function') continue;
+      var words = bank.words();
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (bank.file(w) === file) {
+          var hit = bank.get(w);
+          return hit ? formatHit(hit, w, bank) : null;
+        }
+      }
+    }
+    return null;
+  }
+
+  function creditsFor(items) {
+    var list = Array.isArray(items) ? items : [items];
+    var seen = Object.create(null);
+    var out = [];
+    list.forEach(function (item) {
+      if (!item) return;
+      var set = typeof item === 'string' ? item : (item.set || item.source || (item.credit && item.credit.set) || '');
+      var key = String(set).toLowerCase();
+      if (!key || key === 'teacher' || seen[key]) return;
+      seen[key] = true;
+      var c = creditForSet(key === 'mulberry symbols' ? 'mulberry' : key === 'arasaac pictograms' ? 'arasaac' : key);
+      var line = c.set === 'ARASAAC Pictograms'
+        ? c.notice + ' (' + c.license + ', ' + c.url + ').'
+        : c.set + (c.version ? ' ' + c.version : '') + ' by ' + c.author + ' (' + c.license + ', ' + c.url + ').';
+      out.push({ set: c.set, license: c.license, url: c.url, nonCommercial: !!c.nonCommercial, line: line, credit: c });
+    });
+    return out;
+  }
+
+  function stats() {
+    var base = getBaseBank();
+    var ext = getExtBank();
+    var words = new Set();
+    var files = new Set();
+    var bytes = 0;
+    var shards = 0;
+    [base, ext].forEach(function (b) {
+      if (!b) return;
+      if (typeof b.words === 'function') b.words().forEach(function (w) { words.add(w); if (typeof b.file === 'function') files.add(b.file(w)); });
+      bytes += Number(b.bytes) || 0;
+      shards += Array.isArray(b.shards) ? b.shards.length : 0;
+    });
+    return {
+      words: words.size,
+      symbols: files.size,
+      shards: shards,
+      bytes: bytes,
+      megabytes: Number((bytes / (1024 * 1024)).toFixed(2)),
+      ready: ready(),
+    };
+  }
+
+  var api = Object.freeze({
+    version: 1,
+    ARASAAC_CREDIT: ARASAAC_CREDIT,
+    normalizeWord: normalizeWord,
+    candidateForms: candidateForms,
+    isSafeSvg: isSafeSvg,
+    toDataUri: toDataUri,
+    hasWord: hasWord,
+    pictureForWord: pictureForWord,
+    pictureForWordAsync: pictureForWordAsync,
+    search: search,
+    searchAsync: searchAsync,
+    getById: getById,
+    creditsFor: creditsFor,
+    load: load,
+    ready: ready,
+    stats: stats,
+  });
+
+  if (root) {
+    root.AlloSymbolBank = api;
+    root.AlloModules = root.AlloModules || {};
+    root.AlloModules.SymbolBank = api;
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

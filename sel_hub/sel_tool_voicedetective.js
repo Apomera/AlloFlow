@@ -416,18 +416,24 @@ window.SelHub = window.SelHub || {
           if (!aliveRef.current) { resolve(); return; }
           setSpeaking(true);
           var done = function() { if (aliveRef.current) setSpeaking(false); resolve(); };
+          var isGlobalMuted = function() {
+            return typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloGlobalMute || window.__alloMuted));
+          };
+          if (isGlobalMuted()) { done(); return; }
           var emotionalText = emotionalizeText(sentence, emotionId);
           var voice = voiceId || (emotions.find(function(em) { return em.id === emotionId; }) || {}).voice || 'Kore';
           if (callTTS) {
             callTTS(emotionalText, voice, emotionId === 'sad' || emotionId === 'bored' ? 0.85 : emotionId === 'angry' || emotionId === 'excited' ? 1.15 : 1.0)
               .then(function(url) {
-                if (!aliveRef.current) { resolve(); return; }
+                var revokeUrl = function() { try { if (url && /^blob:/i.test(String(url))) URL.revokeObjectURL(url); } catch (_) {} };
+                if (!aliveRef.current || isGlobalMuted()) { revokeUrl(); done(); return; }
                 if (url) {
                   var a = new Audio(url);
                   audioRef.current = a;
-                  a.onended = done;
-                  a.onerror = done;
-                  a.play().catch(done);
+                  var finishAudio = function() { revokeUrl(); done(); };
+                  a.onended = finishAudio;
+                  a.onerror = finishAudio;
+                  a.play().catch(finishAudio);
                 } else { done(); }
               }).catch(done);
           } else if (window.speechSynthesis) {
@@ -435,6 +441,7 @@ window.SelHub = window.SelHub || {
             var utt = new SpeechSynthesisUtterance(emotionalText);
             utt.rate = emotionId === 'sad' || emotionId === 'bored' ? 0.75 : emotionId === 'angry' || emotionId === 'excited' ? 1.2 : 1.0;
             utt.pitch = emotionId === 'happy' || emotionId === 'excited' || emotionId === 'surprised' ? 1.3 : emotionId === 'sad' ? 0.7 : 1.0;
+            if (isGlobalMuted()) { done(); return; }
             utt.onend = done;
             utt.onerror = done;
             window.speechSynthesis.speak(utt);

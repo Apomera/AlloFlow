@@ -5,6 +5,26 @@
  * aggregation, delivery, persistence, and teardown operations remain owned by
  * the host and are injected as callbacks.
  */
+const END_SESSION_PREVIEW_A11Y_CSS_ID = 'allo-end-session-preview-a11y-css';
+function _ensureEndSessionPreviewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(END_SESSION_PREVIEW_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = END_SESSION_PREVIEW_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-end-session-preview="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-end-session-preview="true"], [data-end-session-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function EndSessionPreview({
   preview,
   note = '',
@@ -43,6 +63,7 @@ function EndSessionPreview({
   React.useEffect(() => {
     const dialog = effectiveDialogRef && effectiveDialogRef.current;
     if (!dialog || typeof document === 'undefined') return undefined;
+    _ensureEndSessionPreviewA11yCss();
     let focusTimer = null;
     const prevFocus = document.activeElement;
     const trap = { root: dialog };
@@ -105,8 +126,8 @@ function EndSessionPreview({
     const onKeyDown = (event) => {
       if (event.defaultPrevented) return;
       if (!dialog.isConnected || !isTopTrap()) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
         event.preventDefault();
         event.stopPropagation();
         const latest = endPreviewStateRef.current;
@@ -236,7 +257,7 @@ function EndSessionPreview({
   const summary = endSessionPreview.summary && typeof endSessionPreview.summary === 'object' ? endSessionPreview.summary : {};
 
   return (
-    <div className="fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="presentation">
+    <div data-end-session-preview="true" className="fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="presentation">
       <div ref={endSessionPreviewRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="end-session-summary-title" aria-describedby="end-session-summary-description" className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 border-2 border-indigo-100">
         <h2 id="end-session-summary-title" className="text-xl font-black text-slate-800">{tx('end_session.title', 'End session')}</h2>
         <p id="end-session-summary-description" className="text-sm text-slate-600 mt-1">{tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.')}</p>

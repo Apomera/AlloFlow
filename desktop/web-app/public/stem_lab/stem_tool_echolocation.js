@@ -1086,7 +1086,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('span', null, label),
                     h('span', null, display == null ? Math.round(value) : display)),
                   h('div', { className: 'h-1.5 rounded-full overflow-hidden ' + (isDark ? 'bg-slate-700' : 'bg-slate-200') },
-                    h('div', { style: { width: pct + '%', background: barColor }, className: 'h-full rounded-full transition-all' }))
+                    h('div', { style: { width: pct + '%', background: barColor }, className: 'h-full rounded-full transition-all motion-reduce:transition-none' }))
                 );
               }
               return h('div', {
@@ -1097,10 +1097,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 tabIndex: 0,
                 onClick: function() { pickPlayableSpecies(sp.id); },
                 onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickPlayableSpecies(sp.id); } },
-                className: 'rounded-xl p-4 cursor-pointer transition-all border-2 ' +
+                className: 'rounded-xl p-4 cursor-pointer transition-all motion-reduce:transition-none border-2 ' +
                   (isSelected
                     ? (isDark ? 'bg-indigo-900/60 border-indigo-400 ring-2 ring-indigo-400/40 shadow-lg shadow-indigo-500/20' : 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-300 shadow-lg')
-                    : (isDark ? 'bg-slate-800/60 border-slate-700 hover:border-indigo-600 hover:bg-slate-800' : 'transition-colors bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'))
+                    : (isDark ? 'bg-slate-800/60 border-slate-700 hover:border-indigo-600 hover:bg-slate-800' : 'transition-colors motion-reduce:transition-none bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'))
               },
                 h('div', { className: 'text-center mb-3' },
                   h('div', { className: 'text-3xl mb-1' }, sp.emoji),
@@ -1129,7 +1129,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Select button
                 h('span', {
                   'aria-hidden': 'true',
-                  className: 'block text-center w-full mt-3 px-4 py-2 rounded-lg text-xs font-bold transition-all ' +
+                  className: 'block text-center w-full mt-3 px-4 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
                     (isSelected ? 'bg-indigo-600 text-white shadow-md' : (isDark ? 'bg-indigo-900/50 text-indigo-300 hover:bg-indigo-800' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'))
                 }, isSelected ? '\u2713 Selected' : 'Select ' + sp.name)
               );
@@ -2378,7 +2378,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: '32px' } }, '⚠️'),
                 h('div', { style: { fontWeight: 'bold', color: '#fca5a5' } }, t('stem.echolocation.3d_echolocation_cave_failed_to_initial', '3D Echolocation Cave failed to initialize')),
                 h('p', { style: { fontSize: '11px', color: '#94a3b8', maxWidth: '360px' } }, t('stem.echolocation.webgl_is_required_to_render_the_3d_cav', 'WebGL is required to render the 3D cave environment. Please check your browser settings or hardware acceleration and try again.')),
-                h('button', {
+                h('button', { type: 'button',
                   onClick: function() {
                     setWebglError(false);
                     cave3dEngineRef.current = null;
@@ -2393,7 +2393,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 style: { width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', border: '2px solid ' + (isDark ? '#1e3a3a' : '#a7f3d0'), position: 'relative', background: '#020208', cursor: 'crosshair' }
               },
             // Fullscreen toggle (top-right corner)
-            h('button', {
+            h('button', { type: 'button',
               'aria-label': t('stem.echolocation.toggle_fullscreen_for_the_3d_cave', 'Toggle fullscreen for the 3D cave'),
               title: t('stem.echolocation.fullscreen', 'Fullscreen'),
               onClick: function() {
@@ -2488,21 +2488,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           )),
           // Mobile action buttons (touch devices only)
           ('ontouchstart' in window) && h('div', { className: 'flex gap-2 justify-center' },
-            h('button', {
+            h('button', { type: 'button',
               onTouchStart: function(ev) { ev.preventDefault(); var e = cave3dEngineRef.current; if (e) e.keys['KeyE'] = true; setTimeout(function() { if (e) e.keys['KeyE'] = false; }, 100); },
               className: 'px-4 py-2 rounded-xl font-bold text-sm', style: { background: 'rgba(0,255,170,0.2)', border: '2px solid rgba(0,255,170,0.5)', color: '#4ade80' }
             }, t('stem.echolocation.sonar', '\uD83D\uDD26 Sonar')),
-            h('button', {
+            h('button', { type: 'button',
               onTouchStart: function(ev) { ev.preventDefault(); var e = cave3dEngineRef.current; if (e) e.keys['KeyP'] = true; },
               onTouchEnd: function() { var e = cave3dEngineRef.current; if (e) e.keys['KeyP'] = false; },
               className: 'px-4 py-2 rounded-xl font-bold text-sm', style: { background: '#dbeafe', border: '2px solid #60a5fa', color: '#1e40af' }
             }, t('stem.echolocation.perch', '\uD83E\uDD87 Perch')),
-            h('button', {
+            h('button', { type: 'button',
               onTouchStart: function(ev) { ev.preventDefault(); var e = cave3dEngineRef.current; if (e) e.keys['Space'] = true; },
               onTouchEnd: function() { var e = cave3dEngineRef.current; if (e) e.keys['Space'] = false; },
               className: 'px-4 py-2 rounded-xl font-bold text-sm', style: { background: '#ede9fe', border: '2px solid #a78bfa', color: '#5b21b6' }
             }, t('stem.echolocation.up', '\u2B06\uFE0F Up')),
-            cave3dEngineRef.current && cave3dEngineRef.current.gameOver && h('button', {
+            cave3dEngineRef.current && cave3dEngineRef.current.gameOver && h('button', { type: 'button',
               onTouchStart: function(ev) { ev.preventDefault(); var e = cave3dEngineRef.current; if (e) e.keys['KeyR'] = true; setTimeout(function() { if (e) e.keys['KeyR'] = false; }, 100); },
               className: 'px-4 py-2 rounded-xl font-bold text-sm', style: { background: '#fee2e2', border: '2px solid #ef4444', color: '#991b1b' }
             }, t('stem.echolocation.restart', '\uD83D\uDD04 Restart'))
@@ -2635,10 +2635,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               metric(isFrugivore ? t('stem.echolocation.fruit', 'Fruit') : t('stem.echolocation.prey', 'Prey'), caught + '/10', goalDone ? t('stem.echolocation.route_complete', 'Route complete') : t('stem.echolocation.goal_target', 'Goal target'), goalDone ? '#10b981' : '#38bdf8'),
               metric(t('stem.echolocation.nearest_echo', 'Nearest echo'), nearest, nearestDetail, isDark ? '#c4b5fd' : '#6d28d9')
             ),
-            h('button', {
+            h('button', { type: 'button',
               onClick: function() { emitSonarPulse(); },
               disabled: !pulseReady,
-              className: 'mt-2 w-full rounded-xl px-3 py-2 text-xs font-black transition-colors',
+              className: 'mt-2 w-full rounded-xl px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none',
               style: {
                 background: pulseReady ? 'linear-gradient(90deg,#4f46e5,#0891b2)' : (isDark ? 'rgba(71,85,105,0.72)' : '#cbd5e1'),
                 color: pulseReady ? '#fff' : (isDark ? '#cbd5e1' : '#475569'),
@@ -2693,9 +2693,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex items-center gap-2' },
               h('span', { className: 'text-xs font-bold ' + (isDark ? 'text-indigo-300' : 'text-indigo-700') },
                 speciesData.emoji + ' ' + speciesData.name + ' (' + speciesData.subtitle + ')'),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { upd('playableSpecies', null); },
-                className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold ' + (isDark ? 'transition-colors bg-slate-700 text-slate-300 hover:bg-slate-600' : 'transition-colors bg-slate-200 text-slate-600 hover:bg-slate-300')
+                className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold ' + (isDark ? 'transition-colors motion-reduce:transition-none bg-slate-700 text-slate-300 hover:bg-slate-600' : 'transition-colors motion-reduce:transition-none bg-slate-200 text-slate-600 hover:bg-slate-300')
               }, t('stem.echolocation.change_species', 'Change Species'))
             ),
             // Energy bar
@@ -2715,7 +2715,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             sceneNames.map(function(name, i) {
               var realIdx = sceneIndices[i];
               var active = sceneIdx === realIdx;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: i,
                 'aria-label': name + ' scene' + (active ? ', selected' : ''),
                 'aria-pressed': active ? 'true' : 'false',
@@ -2723,16 +2723,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   upd('sonarScene', realIdx);
                   resetSonarState(realIdx);
                 },
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' + (active
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (active
                   ? 'bg-indigo-600 text-white shadow-md'
                   : (isDark ? 'bg-indigo-900/40 text-indigo-300 hover:bg-indigo-800/50' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'))
               }, name);
             }),
             // Custom scene: add object button
-            sceneIdx === 4 ? h('button', {
+            sceneIdx === 4 ? h('button', { type: 'button',
               'aria-label': t('stem.echolocation.add_object_to_custom_scene', 'Add object to custom scene'),
               onClick: function() { addCustomObject(); },
-              className: 'transition-colors px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800'
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800'
             }, t('stem.echolocation.add_object', '+ Add Object')) : null
           ),
           renderSonarFocus(speciesData, isFrugivore, getActiveScene().name),
@@ -2788,7 +2788,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Fullscreen toggle (top-right; doesn't overlap the goal
               // banner which is top-center). Uses the standard
               // requestFullscreen API with vendor-prefix fallbacks.
-              h('button', {
+              h('button', { type: 'button',
                 'aria-label': t('stem.echolocation.toggle_fullscreen_for_the_sonar_canvas', 'Toggle fullscreen for the sonar scene and flight controls'),
                 title: t('stem.echolocation.fullscreen_2', 'Fullscreen'),
                 onClick: function() {
@@ -4017,7 +4017,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   key: pr.hz, type: 'button',
                   'aria-pressed': activeP ? 'true' : 'false',
                   onClick: function() { upd('waveFreq', pr.hz); },
-                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all ' +
+                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
                     (activeP
                       ? 'bg-indigo-600 text-white border-indigo-500'
                       : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
@@ -4073,14 +4073,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Play tone button
-            isAudible ? h('button', {
+            isAudible ? h('button', { type: 'button',
               'aria-label': __alloFill(__alloT('stem.echolocation.a11y_play_tone_at_hertz', 'Play tone at {value1} hertz'), { value1: waveFreq }),
               onClick: function() {
                 if (typeof beep === 'function') {
                   try { beep(Math.min(waveFreq, 18000), 0.5, waveAmp * 0.3); } catch(e) {}
                 }
               },
-              className: 'transition-colors mt-2 px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700'
+              className: 'transition-colors motion-reduce:transition-none mt-2 px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700'
             }, '\uD83D\uDD0A Play Tone (' + waveFreq + ' Hz)') : h('div', { className: 'mt-2 text-[0.6875rem] italic ' + (isDark ? 'text-slate-200' : 'text-slate-600') },
               waveFreq < 20 ? '\uD83D\uDC33 This frequency is infrasonic \u2014 too low for human hearing (below 20 Hz)' :
               '\uD83E\uDD87 This frequency is ultrasonic \u2014 above human hearing! Bats can hear this, but we cannot.'),
@@ -4134,7 +4134,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             waveFreq > 18000 && EchoModel.audibleHz(waveFreq) <= 18000 ? h('button', {
               type: 'button',
               onClick: function() { if (typeof beep === 'function') { try { beep(EchoModel.audibleHz(waveFreq), 0.5, waveAmp * 0.3); } catch(e) {} } },
-              className: 'transition-colors mt-2 px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700',
+              className: 'transition-colors motion-reduce:transition-none mt-2 px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700',
               style: { minHeight: 44 }
             }, __alloFill(t('stem.echolocation.hear_ten_times_lower', '🔊 Hear it 10 times lower ({value1} Hz)'), { value1: Math.round(EchoModel.audibleHz(waveFreq)).toLocaleString('en-US') })) : null
           ),
@@ -4205,7 +4205,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       updMulti(patch);
                       srAnnounce(o.id === 'right' ? t('stem.echolocation.correct', 'Correct!') : t('stem.echolocation.not_quite', 'Not quite.'));
                     },
-                    className: 'px-3 py-2 rounded-lg text-xs font-bold font-mono transition-all ' +
+                    className: 'px-3 py-2 rounded-lg text-xs font-bold font-mono transition-all motion-reduce:transition-none ' +
                       (answered
                         ? (o.id === 'right' ? 'bg-emerald-700 text-white ring-2 ring-emerald-400' : isPick ? 'bg-red-700 text-white' : (isDark ? 'bg-slate-700 text-slate-200' : 'bg-slate-200 text-slate-700'))
                         : 'bg-indigo-600 text-white hover:bg-indigo-700'),
@@ -4244,11 +4244,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'flex gap-2 mb-3 flex-wrap' },
               WALL_MATERIALS.map(function(mat) {
                 var active = wallMaterial === mat.id;
-                return h('button', {
+                return h('button', { type: 'button',
                   key: mat.id, 'aria-label': mat.label + ', ' + Math.round(mat.reflection * 100) + ' percent reflection' + (active ? ', selected' : ''),
                   'aria-pressed': active ? 'true' : 'false',
                   onClick: function() { upd('wallMaterial', mat.id); },
-                  className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all ' + (active
+                  className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (active
                     ? 'bg-indigo-600 text-white ring-2 ring-indigo-400'
                     : (isDark ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'))
                 }, mat.label + ' (' + Math.round(mat.reflection * 100) + '%)');
@@ -4800,7 +4800,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   key: dp.spd, type: 'button',
                   'aria-pressed': activeD ? 'true' : 'false',
                   onClick: function() { upd('mothSpeed', dp.spd); },
-                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all ' +
+                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
                     (activeD
                       ? 'bg-indigo-600 text-white border-indigo-500'
                       : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
@@ -4868,7 +4868,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   try { beep(EchoModel.audibleHz(dopplerFreq), 0.35, 0.2); } catch(e) {}
                   setTimeout(function() { try { beep(EchoModel.audibleHz(shiftedFreq), 0.35, 0.2); } catch(e) {} }, 500);
                 },
-                className: 'transition-colors px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700',
+                className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700',
                 style: { minHeight: 44 }
               }, t('stem.echolocation.hear_call_then_echo', '🔊 Hear call, then echo')),
               h('span', { className: 'text-[0.75rem] ' + (isDark ? 'text-slate-300' : 'text-slate-600') },
@@ -4892,7 +4892,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 type: 'button',
                 'aria-label': t('stem.echolocation.start_doppler_challenge_quiz', 'Start Doppler challenge quiz'),
                 onClick: function() { upd('dopplerQ', newDopplerQuestion()); },
-                className: 'transition-colors px-4 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800',
+                className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800',
                 style: { minHeight: 44 }
               }, t('stem.echolocation.new_challenge', '🦇 New Challenge'))
             ) : (function() {
@@ -4950,7 +4950,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         updMulti(patch);
                         srAnnounce(feedbackFor(o.id));
                       },
-                      className: 'px-3 py-2 rounded-lg text-xs font-bold transition-all ' +
+                      className: 'px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
                         (answered
                           ? (isRight ? 'bg-emerald-700 text-white ring-2 ring-emerald-400' : isPick ? 'bg-red-700 text-white' : (isDark ? 'bg-slate-700 text-slate-200' : 'bg-slate-200 text-slate-700'))
                           : 'bg-indigo-600 text-white hover:bg-indigo-700'),
@@ -4964,7 +4964,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   type: 'button',
                   'aria-label': t('stem.echolocation.try_another_doppler_challenge', 'Try another Doppler challenge'),
                   onClick: function() { upd('dopplerQ', newDopplerQuestion()); },
-                  className: 'transition-colors px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700',
+                  className: 'transition-colors motion-reduce:transition-none px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700',
                   style: { minHeight: 44 }
                 }, t('stem.echolocation.next_challenge', 'Next Challenge →')) : null
               );
@@ -5337,14 +5337,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               { id: 'conservation', label: t('stem.echolocation.conservation', 'Conservation'), icon: '\uD83C\uDF0D' }
             ].map(function(s, si) {
               var active = bioSection === s.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: s.id, id: 'echolocation-biology-tab-' + s.id, role: 'tab',
                 'aria-selected': active ? 'true' : 'false', 'aria-controls': 'echolocation-biology-panel-' + s.id,
                 tabIndex: active ? 0 : -1,
                 'aria-label': s.label + ' section',
                 onClick: function() { upd('bioSection', s.id); },
                 onKeyDown: function(e) { biologyTabKeyDown(e, si); },
-                className: 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' +
+                className: 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
                   (active ? 'bg-indigo-600 text-white shadow-md' : (isDark ? 'bg-indigo-900/40 text-indigo-300 hover:bg-indigo-800/50' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'))
               }, h('span', { 'aria-hidden': 'true' }, s.icon), ' ', s.label);
             })
@@ -5539,10 +5539,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var expanded = selectedSpecies === si;
                 return h('div', {
                   key: si,
-                  className: 'rounded-lg p-3 cursor-pointer transition-all ' +
+                  className: 'rounded-lg p-3 cursor-pointer transition-all motion-reduce:transition-none ' +
                     (expanded
                       ? (isDark ? 'bg-indigo-900/50 border-2 border-indigo-500 ring-2 ring-indigo-400/30' : 'bg-indigo-50 border-2 border-indigo-400')
-                      : (isDark ? 'bg-slate-800/60 border border-slate-700/50 hover:border-indigo-600' : 'transition-colors bg-white border border-slate-400 hover:border-indigo-300')),
+                      : (isDark ? 'bg-slate-800/60 border border-slate-700/50 hover:border-indigo-600' : 'transition-colors motion-reduce:transition-none bg-white border border-slate-400 hover:border-indigo-300')),
                   role: 'button',
                   tabIndex: 0,
                   'aria-label': sp.name + (expanded ? ', expanded' : ', click to expand'),
@@ -5860,14 +5860,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               { id: 'soundmap', label: t('stem.echolocation.sound_map', 'Sound Map'), icon: '\uD83D\uDDFA\uFE0F' }
             ].filter(function(s) { return s.id !== 'soundmap' || !!callGemini; }).map(function(s, si) {
               var active = ecoSection === s.id;
-              return h('button', {
+              return h('button', { type: 'button',
                 key: s.id, id: 'echolocation-ecology-tab-' + s.id, role: 'tab',
                 'aria-selected': active ? 'true' : 'false', 'aria-controls': 'echolocation-ecology-panel-' + s.id,
                 tabIndex: active ? 0 : -1,
                 'aria-label': s.label + ' section',
                 onClick: function() { upd('ecoSection', s.id); },
                 onKeyDown: function(e) { ecologyTabKeyDown(e, si); },
-                className: 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ' +
+                className: 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
                   (active ? 'bg-indigo-600 text-white shadow-md' : (isDark ? 'bg-indigo-900/40 text-indigo-300 hover:bg-indigo-800/50' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'))
               }, h('span', { 'aria-hidden': 'true' }, s.icon), ' ', s.label);
             })
@@ -5895,7 +5895,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'flex flex-wrap gap-2 mt-3' },
                 SOUNDSCAPE_ANIMALS.map(function(animal) {
                   var isActive = !!activeSounds[animal.id];
-                  return h('button', {
+                  return h('button', { type: 'button',
                     key: animal.id,
                     'aria-label': animal.name + (isActive ? ', active, click to mute' : ', muted, click to activate'),
                     'aria-pressed': isActive ? 'true' : 'false',
@@ -5907,7 +5907,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         try { beep(animal.beepFreq, animal.beepDur, 0.15); } catch(e) {}
                       }
                     },
-                    className: 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all ' +
+                    className: 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                       (isActive
                         ? 'text-white shadow-md'
                         : (isDark ? 'bg-slate-700/50 text-slate-200 hover:bg-slate-600' : 'bg-slate-200 text-slate-700 hover:bg-slate-300')),
@@ -6003,14 +6003,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', null,
                         h('div', { className: 'text-xs font-bold ' + (isDark ? 'text-indigo-200' : 'text-indigo-800') }, animal.name),
                         h('div', { className: 'text-[0.6875rem] ' + (isDark ? 'text-slate-200' : 'text-slate-600') }, animal.freq))),
-                    h('button', {
+                    h('button', { type: 'button',
                       'aria-label': __alloFill(__alloT('stem.echolocation.a11y_play_sound', 'Play {value1} sound'), { value1: animal.name }),
                       onClick: function() {
                         if (typeof beep === 'function') {
                           try { beep(animal.beepFreq, animal.beepDur, 0.2); } catch(e) {}
                         }
                       },
-                      className: 'transition-colors px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-indigo-600 text-white hover:bg-indigo-700'
+                      className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-indigo-600 text-white hover:bg-indigo-700'
                     }, t('stem.echolocation.play', '\uD83D\uDD0A Play'))
                   ),
                   h('p', { className: 'text-[0.6875rem] ' + (isDark ? 'text-slate-200' : 'text-slate-600') }, __alloT(animal.descKey || ('stem.echolocation.' + (animal.id) + '_desc'), animal.desc)),
@@ -6225,7 +6225,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('option', { value: 'midnight' }, t('stem.echolocation.midnight_12_2am', 'Midnight (12-2am)'))
                   ))
               ),
-              h('button', {
+              h('button', { type: 'button',
                 'aria-label': t('stem.echolocation.generate_soundscape_description', 'Generate soundscape description'),
                 disabled: soundmapLoading,
                 onClick: function() {
@@ -6246,7 +6246,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     updMulti({ soundmapResult: 'Error generating soundscape: ' + ((err && err.message) || 'unavailable'), soundmapLoading: false });
                   });
                 },
-                className: 'px-4 py-2 rounded-lg text-xs font-bold ' + (soundmapLoading ? 'bg-slate-700 text-slate-200 cursor-wait' : 'transition-colors bg-indigo-600 text-white hover:bg-indigo-700')
+                className: 'px-4 py-2 rounded-lg text-xs font-bold ' + (soundmapLoading ? 'bg-slate-700 text-slate-200 cursor-wait' : 'transition-colors motion-reduce:transition-none bg-indigo-600 text-white hover:bg-indigo-700')
               }, soundmapLoading ? '\u23F3 Generating...' : '\uD83E\uDD16 Generate Soundscape'),
               soundmapResult ? h('div', { className: 'mt-3 p-3 rounded-lg whitespace-pre-wrap text-[0.6875rem] leading-relaxed ' + (isDark ? 'bg-slate-700/50 text-slate-200' : 'bg-slate-50 text-slate-700') },
                 soundmapResult) : null
@@ -6551,7 +6551,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 type: 'button',
                 'aria-label': t('stem.echolocation.back_to_stem_lab_menu', 'Back to STEAM Lab menu'),
                 onClick: function() { if (setStemLabTool) setStemLabTool(null); },
-                className: 'shrink-0 p-2 rounded-xl border border-white/20 bg-white/10 text-white transition-all hover:bg-white/20',
+                className: 'shrink-0 p-2 rounded-xl border border-white/20 bg-white/10 text-white transition-all motion-reduce:transition-none hover:bg-white/20',
                 style: { minWidth: 40, minHeight: 40 }
               }, h(ArrowLeft, { size: 18 })),
               h('span', { className: 'shrink-0 inline-flex items-center justify-center rounded-2xl border border-cyan-300/35 bg-white/10 p-1.5', 'aria-hidden': 'true' },
@@ -6598,7 +6598,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('div', { className: 'echo-tabbar flex gap-1.5 flex-wrap p-1.5 rounded-xl border ' + (isContrast ? 'bg-black border-yellow-300' : (isDark ? 'bg-slate-900/80 border-slate-700' : 'bg-slate-100/90 border-slate-200')), role: 'tablist', 'aria-label': t('stem.echolocation.echolocation_lab_sections', 'Echolocation Lab sections') },
           TABS.map(function(tb, ti) {
             var active = tab === tb.id;
-            return h('button', {
+            return h('button', { type: 'button',
               key: tb.id, role: 'tab', id: 'echolocation-tab-' + tb.id,
               'aria-controls': 'echolocation-panel-' + tb.id,
               'aria-selected': active ? 'true' : 'false',
@@ -6615,7 +6615,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 else return;
                 upd('tab', TABS[nextIdx].id);
               },
-              className: 'flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all ' +
+              className: 'flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
                 (active
                   ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
                   : (isDark ? 'bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-slate-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-700'))
@@ -6735,7 +6735,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('button', {
                   key: cp.label, type: 'button',
                   onClick: function() { setIQ({ fmin: cp.fmin, fmax: cp.fmax, sweepMs: cp.sweepMs }); },
-                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all ' + (isDark ? 'bg-slate-900 text-purple-200 border-purple-600/60 hover:bg-purple-900/50' : 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100')
+                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' + (isDark ? 'bg-slate-900 text-purple-200 border-purple-600/60 hover:bg-purple-900/50' : 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100')
                 }, cp.label);
               })
             ),

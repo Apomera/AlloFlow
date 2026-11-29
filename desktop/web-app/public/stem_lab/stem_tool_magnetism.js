@@ -3806,6 +3806,43 @@
       var awardXP = typeof ctx.awardXP === 'function' ? ctx.awardXP : function () {};
       var callGemini = ctx.callGemini;
       var announceToSR = typeof ctx.announceToSR === 'function' ? ctx.announceToSR : function () {};
+      function speakMagText(text) {
+        var clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        try {
+          if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+            addToast(__alloT('stem.magnetism.audio_muted', 'Audio is muted in top bar'), 'info');
+            return;
+          }
+        } catch (e) {}
+        if (typeof ctx.handleSpeak === 'function') {
+          try { ctx.handleSpeak(clean); return; } catch (e) {}
+        }
+        try {
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+            window.AlloSpeechPlayer.speak(clean);
+            return;
+          }
+        } catch (e) {}
+        try {
+          if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) return;
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+          }
+        } catch (e) {}
+      }
+      function copyMagText(text) {
+        Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text))
+          .then(function () {
+            announceToSR(__alloT('stem.magnetism.sr_report_copied', 'Mission lab report copied to clipboard.'));
+            addToast(__alloT('stem.magnetism.report_copied', 'Mission lab report copied to clipboard'), 'success');
+          })
+          .catch(function () {
+            announceToSR(__alloT('stem.magnetism.sr_report_copy_failed', 'Could not copy report. Try Save JSON report or Save CSV data.'));
+            addToast(__alloT('stem.magnetism.copy_failed', 'Copy failed — try Save JSON or CSV'), 'warning');
+          });
+      }
       var aiOn = !!(ctx.aiHintsEnabled && typeof callGemini === 'function');
       var _magWin = (typeof window !== 'undefined') ? window : {};
       var _magPolicy = (_magWin.ALLOFLOW_MANAGED_AI_POLICY && typeof _magWin.ALLOFLOW_MANAGED_AI_POLICY === 'object') ? _magWin.ALLOFLOW_MANAGED_AI_POLICY : null;
@@ -13429,7 +13466,32 @@
           } catch (e) {
             announceToSR(__alloT('stem.magnetism.sr_the_csv_export_could_not_be_downloaded', 'The CSV export could not be downloaded.'));
           }
-        }        return h('details', { style: { marginTop: 10 } },
+        }
+        function buildPlainTextReport() {
+          var lines = [
+            report.title + ' — Magnetism Lab Report (' + report.status + ')',
+            'Goal: ' + report.goal,
+            '',
+            'CLAIM-EVIDENCE-REASONING',
+            '- Claim: ' + (report.claim || 'No claim recorded yet.'),
+            '- Reasoning: ' + (report.reasoning || 'No reasoning recorded yet.'),
+            '- Synthesis: ' + (report.synthesis || ''),
+            '',
+            'EVIDENCE CHAIN'
+          ];
+          report.steps.forEach(function (step) {
+            lines.push('- [' + (step.done ? 'Done' : 'Next') + '] ' + step.label + ': ' + step.evidence);
+          });
+          if (report.trialCount) {
+            lines.push('', 'TRIALS (' + report.trialCount + ')');
+            report.trials.forEach(function (trial) {
+              var metrics = trial.metrics && trial.metrics.length ? ' | ' + trial.metrics.map(function (m) { return m.label + ' ' + m.display; }).join(', ') : '';
+              lines.push('Trial ' + trial.ordinal + ' (' + trial.station + '): ' + trial.setup + ' -> ' + trial.result + metrics + ' | Prediction: ' + trial.prediction);
+            });
+          }
+          return lines.join('\n');
+        }
+        return h('details', { style: { marginTop: 10 } },
           h('summary', { style: { color: TEXT, fontSize: 12, fontWeight: 800, cursor: 'pointer' } }, 'Lab report · ' + report.trialCount + ' trials · ' + report.status),
           h('article', { 'aria-label': __alloT('stem.magnetism.a11y_mission_lab_report_preview', 'Mission lab report preview'), style: { marginTop: 8, color: SOFT, fontSize: 11.5, lineHeight: 1.5 } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 4 } },
@@ -13465,6 +13527,8 @@
               h('button', { type: 'button', onClick: saveReport, style: btn(true) }, 'Save JSON report'),
               h('button', { type: 'button', onClick: saveCsvReport, style: btn() }, 'Save CSV data'),
               report.rawMeasurementCount ? h('button', { type: 'button', onClick: saveRawFieldReport, style: btn() }, 'Save raw field data') : null,
+              h('button', { type: 'button', onClick: function () { speakMagText(report.title + '. ' + report.goal + ' Claim: ' + (report.claim || 'none yet') + '. Reasoning: ' + (report.reasoning || 'none yet') + '. ' + (report.synthesis || '')); }, style: btn() }, __alloT('stem.magnetism.listen_report', '🔊 Listen')),
+              h('button', { type: 'button', onClick: function () { copyMagText(buildPlainTextReport()); }, style: btn() }, __alloT('stem.magnetism.copy_report', '📋 Copy report')),
               h('span', { style: { color: SOFT } }, report.metricCount + ' structured measurement' + (report.metricCount === 1 ? '' : 's') + ' included')),
             report.rawMotionSampleCount ? h('p', { style: { margin: '8px 0 0' } }, report.rawMotionSampleCount + ' timed induction samples retained with their settings in the JSON report. Reopen a motion trial to export its CSV.') : null,
             report.rawMeasurementCount ? h('p', { style: { margin: '8px 0 0' } }, report.rawMeasurementCount + ' raw field readings retained in the JSON report and raw field CSV, including current/reference identity and each recorded setting.') : null

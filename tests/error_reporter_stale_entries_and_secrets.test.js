@@ -27,13 +27,26 @@ const HOUR = 60 * 60 * 1000;
 function boot({ url = LIVE_URL, seed = null, before = null } = {}) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { url, runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
   const w = dom.window;
+  // 2026-11-27 (Item 3.4): diagnostics badge & panel are educator-only.
+  w.__alloPendingCoachPosture = 'educator';
   if (seed) w.sessionStorage.setItem('alloflow_error_log', JSON.stringify(seed));
   w.console.log = () => {};
   w.__sent = [];
+  w.__copied = '';
+  Object.defineProperty(w.navigator, 'clipboard', {
+    value: { writeText: (t) => { w.__copied = t; return Promise.resolve(); } },
+    configurable: true,
+  });
   w.fetch = (u, opts) => { w.__sent.push(JSON.parse(opts.body)); return new Promise(() => {}); };
   if (before) before(w);
   w.eval(SRC);
   return w;
+}
+
+function copiedLogOf(w) {
+  if (!w.document.getElementById('allo-err-panel')) w.AlloModules.ErrorReporter.openPanel('errors');
+  w.document.getElementById('aer-copy').click();
+  return w.__copied;
 }
 
 const badgeText = (w) => {
@@ -88,9 +101,13 @@ describe('stale entries do not reach the badge', () => {
     expect(badgeText(w)).toBe('');
     w.AlloModules.ErrorReporter.openPanel('errors');
     expect(w.document.getElementById('allo-err-panel').textContent).toContain('earlier page load');
+    // 2026-11-27 (Item 3.4): outgoing payload is choices-only v2 (error_count: 0); local Copy log labels earlier load.
     const r = reportOf(w);
-    expect(r.what).toContain('This page load: 0 unresolved errors');
-    expect(r.what).toContain('[earlier page load]');
+    expect(r.schema).toBe('bug_report_v2');
+    expect(r.error_count).toBe(0);
+    const copied = copiedLogOf(w);
+    expect(copied).toContain('This page load: 0 unresolved errors');
+    expect(copied).toContain('[earlier page load]');
   });
 
   it('an error in THIS page load shows the badge', () => {
@@ -117,8 +134,11 @@ describe('module timeouts that recovered', () => {
     w.dispatchEvent(new w.CustomEvent('alloflow:module-registry-changed'));
     expect(badgeText(w)).toContain('1 error');
     const r = reportOf(w);
-    expect(r.what).toContain('recovered: SlowMod loaded later');
-    expect(r.what).toContain('This page load: 1 unresolved error.');
+    expect(r.schema).toBe('bug_report_v2');
+    expect(r.error_count).toBe(1);
+    const copied = copiedLogOf(w);
+    expect(copied).toContain('recovered: SlowMod loaded later');
+    expect(copied).toContain('This page load: 1 unresolved error.');
   });
 
   it('a registry status of loaded also counts as recovered', () => {
@@ -138,24 +158,27 @@ describe('module timeouts that recovered', () => {
     w.AlloModules.MiscComponents = {};
     w.dispatchEvent(new w.CustomEvent('alloflow:module-registry-changed'));
     expect(badgeText(w)).toContain('1 error');
-    expect(reportOf(w).what).toContain('recovered: MiscComponents loaded later');
+    expect(reportOf(w).error_count).toBe(1);
+    expect(copiedLogOf(w)).toContain('recovered: MiscComponents loaded later');
   });
 });
 
 describe('the live-session join secret never leaves the page', () => {
-  it('is scrubbed from new entries, the report, and the worker payload', () => {
+  it('is scrubbed from new entries, local Copy log, and the choices-only worker payload (2026-11-27 Item 3.4)', () => {
     const w = boot({ before: teacherView });
     w.console.error('fetch failed for https://x.example/api?key=AIzaSECRETKEY&v=1');
     const entry = w.AlloModules.ErrorReporter.getBuffer()[0];
     expect(entry.url).toContain('allo_mb=[redacted]');
     expect(entry.url).toContain('allo_ai=off');
     expect(entry.message).toContain('key=[redacted]');
-    const r = fullLogReportOf(w);
+    const r = reportOf(w);
     const all = JSON.stringify(r);
     expect(all).not.toContain(SECRET_HEAD);
     expect(all).not.toContain('AIzaSECRETKEY');
-    expect(r.steps).toContain('allo_mb=[redacted]');
-    expect(r.url).toContain('allo_mb=[redacted]');
+    expect(r.url_path).toBe('/app/');
+    const copied = copiedLogOf(w);
+    expect(copied).not.toContain(SECRET_HEAD);
+    expect(copied).not.toContain('AIzaSECRETKEY');
   });
 
   it('is scrubbed from entries already sitting in storage', () => {
@@ -163,31 +186,36 @@ describe('the live-session join secret never leaves the page', () => {
     expect(w.sessionStorage.getItem('alloflow_error_log')).not.toContain(SECRET_HEAD);
   });
 
-  it('is scrubbed from trace tails, which other modules write unscrubbed', () => {
+  it('is scrubbed from session trace copy, which other modules write unscrubbed', () => {
     const w = boot({ before: (win) => {
       teacherView(win);
       win.__alloSessionSyncTrace = [{ at: Date.now(), event: 'mailbox:entry', detail: { href: LIVE_URL } }];
     } });
     w.console.error('x');
-    const r = fullLogReportOf(w);
-    expect(r.what).toContain('mailbox:entry');
-    expect(r.what).not.toContain(SECRET_HEAD);
+    w.AlloModules.ErrorReporter.openPanel('session');
+    w.document.getElementById('aer-sess-copy').click();
+    expect(w.__copied).toContain('mailbox:entry');
+    expect(w.__copied).not.toContain(SECRET_HEAD);
   });
 
   it('also covers the homework link (?allo_mbp=)', () => {
     const w = boot({ url: 'https://alloflow.example/app/?allo_mbp=' + SECRET });
     w.console.error('x');
     expect(JSON.stringify(reportOf(w))).not.toContain(SECRET_HEAD);
+    expect(copiedLogOf(w)).not.toContain(SECRET_HEAD);
   });
 });
 
-describe('session trace lines in reports', () => {
-  it('prints the fields of entries that keep them at the top level', () => {
+describe('session trace lines in local diagnostics', () => {
+  it('prints the fields of entries that keep them at the top level in Session Copy diagnostics', () => {
     const w = boot({ before: (win) => {
       teacherView(win);
       win.__alloSessionSyncTrace = [{ at: new Date().toISOString(), event: 'mailbox:call-failed', a: 'poll', ms: 20013, code: 'allo/mailbox-timeout' }];
     } });
     w.console.error('x');
-    expect(fullLogReportOf(w).what).toMatch(/mailbox:call-failed \{.*"code":"allo\/mailbox-timeout"/);
+    w.AlloModules.ErrorReporter.openPanel('session');
+    w.document.getElementById('aer-sess-copy').click();
+    expect(w.__copied).toMatch(/mailbox:call-failed/);
+    expect(w.__copied).toContain('allo/mailbox-timeout');
   });
 });

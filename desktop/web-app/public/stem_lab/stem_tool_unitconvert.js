@@ -4253,7 +4253,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     trackCategory(k);
                     if (!guessOpen) checkBadges({ firstConvert: true });
                   },
-                  className: 'min-h-[2.75rem] px-2.5 py-2 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400 ' + (d.category === k ? 'bg-cyan-700 text-white shadow-md' : 'transition-colors bg-slate-100 text-slate-700 hover:bg-cyan-50 active:scale-[0.97]')
+                  className: 'min-h-[2.75rem] px-2.5 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-cyan-400 ' + (d.category === k ? 'bg-cyan-700 text-white shadow-md' : 'transition-colors motion-reduce:transition-none bg-slate-100 text-slate-700 hover:bg-cyan-50 active:scale-[0.97]')
                 }, v.label);
               })
             )
@@ -4312,7 +4312,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     if (!resultStaysHidden(d.toUnit, d.fromUnit)) say(resultAnnouncement(conversionValue, d.toUnit, d.fromUnit));
                   },
                   // cyan-700, matching the other cyan controls in this file.
-                  className: 'min-h-[2.75rem] min-w-[2.75rem] text-2xl text-cyan-700 font-bold hover:scale-125 transition-transform px-2 tracking-tight',
+                  className: 'min-h-[2.75rem] min-w-[2.75rem] text-2xl text-cyan-700 font-bold hover:scale-125 transition-transform motion-reduce:transition-none px-2 tracking-tight',
                   title: t('stem.unitconvert.swap_units_2', 'Swap units')
                 }, '⇄'),
 
@@ -4423,7 +4423,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     addToast(t('stem.unitconvert.toast_saved', '✅ Saved to history'), 'success');
                     if (newSaveCount >= 10) checkBadges({ historian: true });
                   },
-                  className: 'min-h-[2.75rem] px-4 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold hover:bg-indigo-100 transition-all active:scale-[0.97] disabled:opacity-50'
+                  className: 'min-h-[2.75rem] px-4 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold hover:bg-indigo-100 transition-all motion-reduce:transition-none active:scale-[0.97] disabled:opacity-50'
                 }, t('stem.unitconvert.save_2', '💾 Save')),
                 h('button', { 'aria-label': t('stem.unitconvert.pin_pair', 'Pin this unit pair'),
                   type: 'button',
@@ -4437,12 +4437,12 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     addToast(t('stem.unitconvert.toast_pinned', '📌 Pinned!'), 'success');
                     if (newPinned.length >= 5) checkBadges({ pinCollector: true });
                   },
-                  className: 'min-h-[2.75rem] px-4 py-1 bg-amber-50 text-amber-800 rounded-full text-xs font-bold hover:bg-amber-100 transition-all active:scale-[0.97]'
+                  className: 'min-h-[2.75rem] px-4 py-1 bg-amber-50 text-amber-800 rounded-full text-xs font-bold hover:bg-amber-100 transition-all motion-reduce:transition-none active:scale-[0.97]'
                 }, t('stem.unitconvert.pin', '📌 Pin')),
                 aiOK && h('button', { 'aria-label': t('stem.unitconvert.tutor', 'Tutor'),
                   type: 'button',
                   onClick: askTutor,
-                  className: 'min-h-[2.75rem] px-4 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-bold hover:bg-purple-100 transition-all active:scale-[0.97]'
+                  className: 'min-h-[2.75rem] px-4 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-bold hover:bg-purple-100 transition-all motion-reduce:transition-none active:scale-[0.97]'
                 }, t('stem.unitconvert.tutor_2', '🧠 Tutor'))
               ),
 
@@ -4507,7 +4507,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                       boxShadow: isContrast ? undefined : 'inset 2px 0 4px rgba(255,255,255,0.65), inset -2px 0 4px rgba(15,23,42,0.16), 0 4px 10px rgba(15,23,42,0.14)'
                     } },
                       // Glowing liquid thermal column with subtle thermal-convection glow
-                      h('div', { className: 'uc-thermal-col absolute bottom-0 left-1 right-1 rounded-t-full transition-all duration-700', style: {
+                      h('div', { className: 'uc-thermal-col absolute bottom-0 left-1 right-1 rounded-t-full transition-all motion-reduce:transition-none duration-700', style: {
                         backgroundColor: isContrast ? '#ffff00' : color,
                         backgroundImage: isContrast ? undefined : ('linear-gradient(90deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 38%, rgba(15,23,42,0.22) 100%)'),
                         boxShadow: isContrast ? undefined : ('0 0 12px ' + glowHex + ', inset 0 2px 3px rgba(255,255,255,0.65)'),
@@ -4555,7 +4555,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 h('p', { key: factIdx, className: 'text-sm text-violet-800', style: { animation: 'ucFactSlide 0.4s ease-out' } }, currentFact)
               ),
               h('button', { type: 'button', 'aria-label': t('stem.unitconvert.show_next_unit_fact', 'Show next unit fact'), title: t('stem.unitconvert.next_fact', 'Next fact'), onClick: function() { upd('factIdx', ((d.factIdx || 0) + 1) % facts.length); },
-                className: 'min-h-[2.75rem] min-w-[2.75rem] transition-colors text-violet-700 hover:text-violet-900 text-xs font-bold shrink-0 p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1'
+                className: 'min-h-[2.75rem] min-w-[2.75rem] transition-colors motion-reduce:transition-none text-violet-700 hover:text-violet-900 text-xs font-bold shrink-0 p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1'
               }, '➡️')
             ),
 
@@ -4597,7 +4597,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             !hideConversionResult && Array.isArray(d.history) && d.history.length > 0 && h('div', { className: 'mt-3 bg-slate-50 rounded-xl border p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider' }, t('stem.unitconvert.history', '📝 History')),
-                h('button', { type: 'button', 'aria-label': t('stem.unitconvert.clear_history', 'Clear history'), onClick: function() { upd('history', []); }, className: 'min-h-[2.75rem] px-2 transition-colors text-[0.6875rem] text-red-700 hover:text-red-800 font-bold' }, t('stem.unitconvert.clear_2', 'Clear'))
+                h('button', { type: 'button', 'aria-label': t('stem.unitconvert.clear_history', 'Clear history'), onClick: function() { upd('history', []); }, className: 'min-h-[2.75rem] px-2 transition-colors motion-reduce:transition-none text-[0.6875rem] text-red-700 hover:text-red-800 font-bold' }, t('stem.unitconvert.clear_2', 'Clear'))
               ),
               h('ul', { className: 'space-y-1' },
                 d.history.map(function(item, i) {
@@ -4621,7 +4621,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 });
                 addToast(t('stem.unitconvert.toast_snapshot', '📸 Snapshot saved!'), 'success');
               },
-              className: 'mt-3 ml-auto block min-h-[2.75rem] px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md transition-all'
+              className: 'mt-3 ml-auto block min-h-[2.75rem] px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md transition-all motion-reduce:transition-none'
             }, t('stem.unitconvert.snapshot_2', '📸 Snapshot'))
           );
         }
@@ -4881,7 +4881,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 h('button', { type: 'button', disabled: needsPrediction, onClick: function() { gradeSlotAnswer(slot, timeAnswer ? readTimeInputs() : d[cfg.draft]); }, className: 'min-h-[2.75rem] px-3 py-2 rounded-lg bg-cyan-700 text-white text-xs font-black hover:bg-cyan-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-1 disabled:opacity-50' }, t('stem.unitconvert.check_answer', 'Check answer')),
                 aiOK && !needsPrediction && slot === 'quiz' && h('button', { type: 'button', 'aria-label': t('stem.unitconvert.ask_tutor_2', 'Ask Tutor'),
                   onClick: askTutor,
-                  className: 'min-h-[2.75rem] px-2 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg hover:bg-purple-200 transition-all text-sm active:scale-[0.97]',
+                  className: 'min-h-[2.75rem] px-2 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg hover:bg-purple-200 transition-all motion-reduce:transition-none text-sm active:scale-[0.97]',
                   title: t('stem.unitconvert.get_a_hint_from_ai', 'Get a hint from AI')
                 }, '🧠'),
                 d[cfg.err] && h('p', { role: 'alert', className: 'w-full text-xs font-bold text-red-700 mt-1' }, d[cfg.err])
@@ -4917,7 +4917,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
             item.answered && h('div', { className: 'mt-3 flex flex-wrap gap-2' },
               h('button', { type: 'button', id: idp + '-next', 'aria-label': t('stem.unitconvert.next_question', 'Next Question'), onClick: function() { startSlotItem(slot); }, className: btnBase + 'bg-cyan-700 text-white hover:bg-cyan-800' }, t('stem.unitconvert.next_question_2', '🔄 Next Question')),
-              aiOK && !item.correct && slot === 'quiz' && h('button', { type: 'button', 'aria-label': t('stem.unitconvert.explain', 'Explain'), onClick: askTutor, className: 'min-h-[2.75rem] px-4 py-2 bg-purple-100 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-200 transition-all active:scale-[0.97]' }, t('stem.unitconvert.explain_2', '🧠 Explain'))
+              aiOK && !item.correct && slot === 'quiz' && h('button', { type: 'button', 'aria-label': t('stem.unitconvert.explain', 'Explain'), onClick: askTutor, className: 'min-h-[2.75rem] px-4 py-2 bg-purple-100 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-200 transition-all motion-reduce:transition-none active:scale-[0.97]' }, t('stem.unitconvert.explain_2', '🧠 Explain'))
             ),
             crossLinkKinds[item.kind] && ratioLabLink(t('stem.unitconvert.ratiolab_reason', 'A rate or a conversion factor is a ratio. Ratios Lab shows the same idea with ratio tables and double number lines.'))
           );
@@ -4970,7 +4970,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 disabled: !!d.loadingWP,
                 onClick: generateWordProblem,
                 'aria-label': wordProblem ? t('stem.unitconvert.new_problem', 'New Problem') : t('stem.unitconvert.generate_problem', 'Generate practice problem'),
-                className: 'shrink-0 min-h-[2.75rem] px-4 py-2 rounded-lg text-xs font-bold transition-all ' + (d.loadingWP ? 'bg-slate-200 text-slate-600 cursor-not-allowed' : 'bg-cyan-700 text-white hover:bg-cyan-800 active:scale-[0.97]')
+                className: 'shrink-0 min-h-[2.75rem] px-4 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (d.loadingWP ? 'bg-slate-200 text-slate-600 cursor-not-allowed' : 'bg-cyan-700 text-white hover:bg-cyan-800 active:scale-[0.97]')
               }, d.loadingWP
                 ? t('stem.unitconvert.generating_problem', '⏳ Generating...')
                 : wordProblem
@@ -6027,7 +6027,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           showBadges && h('section', { className: 'bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl p-3 border-2 border-amber-200 mb-3', 'aria-labelledby': 'uc-badges-title' },
             h('div', { className: 'flex items-center justify-between mb-2' },
               h('h3', { id: 'uc-badges-title', className: 'text-sm font-bold text-amber-800' }, fill(t('stem.unitconvert.badges_heading', '🏅 Badges ({n}/{total})'), { n: earnedCount, total: BADGES.length })),
-              h('button', { type: 'button', 'aria-label': t('stem.unitconvert.close_badges', 'Close badges'), onClick: function() { upd('showBadges', false); }, className: 'min-h-[2.75rem] min-w-[2.75rem] transition-colors text-sm text-slate-700 hover:text-slate-900' }, h('span', { 'aria-hidden': 'true' }, '✕'))
+              h('button', { type: 'button', 'aria-label': t('stem.unitconvert.close_badges', 'Close badges'), onClick: function() { upd('showBadges', false); }, className: 'min-h-[2.75rem] min-w-[2.75rem] transition-colors motion-reduce:transition-none text-sm text-slate-700 hover:text-slate-900' }, h('span', { 'aria-hidden': 'true' }, '✕'))
             ),
             h('ul', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' },
               BADGES.map(function(badge) {

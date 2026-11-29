@@ -185,6 +185,15 @@ function _imageViewFnUsable(kind, fn) {
   } catch (_) {}
   return true;
 }
+const IMAGE_VIEW_A11Y_CSS_ID = 'allo-image-view-a11y-css';
+function _ensureImageViewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(IMAGE_VIEW_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = IMAGE_VIEW_A11Y_CSS_ID;
+  style.textContent = ['[data-image-view="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-image-view="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-image-view="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-image-view="true"], [data-image-view="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}'].join('\n');
+  document.head.appendChild(style);
+}
 function ImageView(props) {
   var t = typeof props.t === 'function' ? props.t : () => '';
   var imageEditDoor = _imageViewAiDoor('imageEdit', t);
@@ -278,6 +287,7 @@ function ImageView(props) {
   latestResourceIdRef.current = generatedContent && generatedContent.id;
   const imageViewMountedRef = React.useRef(true);
   React.useEffect(() => {
+    _ensureImageViewA11yCss();
     imageViewMountedRef.current = true;
     return () => {
       imageViewMountedRef.current = false;
@@ -458,6 +468,7 @@ function ImageView(props) {
     }
   };
   return /*#__PURE__*/React.createElement("div", {
+    "data-image-view": "true",
     className: "space-y-3"
   }, isTeacherMode && /*#__PURE__*/React.createElement("input", {
     type: "file",
@@ -731,7 +742,7 @@ function ImageView(props) {
     className: "w-full max-w-2xl mb-4",
     "aria-label": t('visuals.find_picture') || 'Find a symbol or photo',
     onKeyDown: e => {
-      if (e.key === 'Escape' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && e.nativeEvent?.keyCode !== 229) {
+      if (e.key === 'Escape' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && e.nativeEvent?.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.stopPropagation();
         closeFind();
       }

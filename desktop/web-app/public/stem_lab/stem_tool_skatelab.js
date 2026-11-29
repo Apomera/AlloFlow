@@ -83,6 +83,353 @@ window.StemLab = window.StemLab || {
     }
     return (value == null || value === '' || value === key) ? fallback : value;
   };
+  function tr(k, fb) { return __alloT(k, fb); }
+
+  // ── Prototype-Key Safety & Recursive Deep Freeze ──
+  var _SK_UNSAFE_KEYS = Object.create(null);
+  _SK_UNSAFE_KEYS['__proto__'] = true;
+  _SK_UNSAFE_KEYS['constructor'] = true;
+  _SK_UNSAFE_KEYS['prototype'] = true;
+
+  function _isSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && !_SK_UNSAFE_KEYS[k];
+  }
+  function _safeOwnGet(obj, key, fallback) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return fallback;
+    if (key == null) return fallback;
+    var k = String(key);
+    if (!_isSafeKey(k)) return fallback;
+    return Object.prototype.hasOwnProperty.call(obj, k) ? obj[k] : fallback;
+  }
+  function _safeCopy(src) {
+    var out = Object.create(null);
+    if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (_isSafeKey(k)) out[k] = src[k];
+    }
+    return out;
+  }
+  function _safePlainCopy(src) {
+    var out = {};
+    if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (_isSafeKey(k)) out[k] = src[k];
+    }
+    return out;
+  }
+  function _safeMerge() {
+    var out = {};
+    for (var ai = 0; ai < arguments.length; ai++) {
+      var src = arguments[ai];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+      var keys = Object.keys(src);
+      for (var ki = 0; ki < keys.length; ki++) {
+        var k = keys[ki];
+        if (_isSafeKey(k)) out[k] = src[k];
+      }
+    }
+    return out;
+  }
+  function _deepFreeze(obj, seen) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    if (!seen) seen = [];
+    if (seen.indexOf(obj) >= 0) return obj;
+    seen.push(obj);
+    var isFn = typeof obj === 'function';
+    var names = Object.getOwnPropertyNames(obj);
+    for (var i = 0; i < names.length; i++) {
+      var prop = names[i];
+      if (isFn && (prop === 'arguments' || prop === 'caller' || prop === 'callee')) continue;
+      var desc = null;
+      try { desc = Object.getOwnPropertyDescriptor(obj, prop); } catch (_) { desc = null; }
+      if (desc && 'value' in desc && desc.value && desc.value !== seen && (typeof desc.value === 'object' || typeof desc.value === 'function')) {
+        _deepFreeze(desc.value, seen);
+      }
+    }
+    try { if (!Object.isFrozen(obj)) Object.freeze(obj); } catch (_) {}
+    return obj;
+  }
+
+  // ── 4-Layer Normalized Crisis Screening & Hardened <student_question> Fencing ──
+  var _SK_CRISIS_MSG = 'I want to pause Skate Lab for a moment. What you typed sounds heavy, and you matter more than any activity here. Please reach out to a trusted adult, teacher, or counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. You are not alone.';
+  var _SK_NUDGE_MSG = 'Take a breath and check in with a trusted adult, teacher, or counselor if anything you typed connects to something real for you.';
+  var _SK_CRISIS_RE = /\b(?:kill(?:ing|s|ed)?\s+(?:myself|my\s*self)|end(?:ing|s|ed)?\s+my\s+(?:own\s+)?life|commit(?:ting|s|ted)?\s+suicid(?:e|al)|suicid(?:e|al|ality)|want(?:ing|s|ed)?\s+to\s+die|wanna\s+die|wish(?:ing|es|ed)?\s+i\s+(?:were|was)\s+dead|don['\u2019]?t\s+want\s+to\s+(?:live|be\s+alive|exist)|no\s+reason\s+to\s+live|better\s+off\s+dead|hurt(?:ing|s)?\s+(?:myself|my\s*self)|harm(?:ing|s|ed)?\s+(?:myself|my\s*self)|self[\s-]?harm(?:ing|s|ed)?|cut(?:ting|s)?\s+(?:myself|my\s*self)|overdos(?:e|ing|ed)\s+on|tak(?:e|ing|es)\s+my\s+(?:own\s+)?life|hang(?:ing)?\s+(?:myself|my\s*self))\b/i;
+
+  function _skStripControlChars(raw) {
+    // Strip ONLY non-whitespace control chars and invisible bidi/zero-width marks;
+    // preserve \t, \n, \r so word boundaries survive whitespace normalization.
+    return String(raw == null ? '' : raw).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+  }
+  function _skNormalizeCrisisText(raw) {
+    return _skStripControlChars(raw)
+      .replace(/[\u2018\u2019\u2032]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2010-\u2015\u2212]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function _skStripFenceTags(raw) {
+    var s = _skStripControlChars(raw);
+    var outerPrev, outerGuard = 0;
+    var strippedTag = false;
+    do {
+      outerPrev = s;
+      var prev, guard = 0;
+      do {
+        prev = s;
+        s = s
+          .replace(/<\s*\/?\s*UNTRUSTED_STUDENT_QUESTION\b[^<>]*>/gi, '')
+          .replace(/<\s*\/?\s*student_question\b[^<>]*>/gi, '');
+        if (s !== prev) strippedTag = true;
+        guard++;
+      } while (s !== prev && guard < 16);
+      var beforeBare = s;
+      s = s
+        .replace(/<\s*\/?\s*(?:UNTRUSTED_STUDENT_QUESTION|student_question)\b/gi, '')
+        .replace(/UNTRUSTED_STUDENT_QUESTION/gi, '')
+        .replace(/student_question/gi, '');
+      if (s !== beforeBare) strippedTag = true;
+      if (strippedTag) {
+        var emptyPrev, emptyGuard = 0;
+        do {
+          emptyPrev = s;
+          s = s.replace(/<\s*\/?\s*>/g, '');
+          emptyGuard++;
+        } while (s !== emptyPrev && emptyGuard < 16);
+      }
+      outerGuard++;
+    } while (s !== outerPrev && outerGuard < 16);
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function _skFenceStudentText(raw) {
+    return '<student_question>\n' + _skStripFenceTags(raw) + '\n</student_question>';
+  }
+  function _skIsCrisisObjHit(item) {
+    if (!item) return false;
+    if (item === true) return true;
+    if (typeof item === 'string') return /(critical|crisis|self_harm|self-harm|suicid|block)/i.test(item);
+    if (typeof item === 'object') {
+      var sv = String(item.severity || item.level || '').toLowerCase();
+      var allLabels = [item.category, item.type, item.severity, item.level]
+        .filter(function(v) { return v != null && v !== ''; })
+        .join(' ')
+        .toLowerCase();
+      var hasNestedCrisis = Array.isArray(item.flags) && item.flags.some(_skIsCrisisObjHit);
+      var hasExplicitCrisis = !!(
+        item.triggered === true || item.hasCrisis === true || item.crisis === true || item.isCrisis === true ||
+        item.blocked === true || item.isSelfHarm === true || item.unsafe === true || item.safe === false ||
+        item.action === 'block' || Number(item.tier) >= 3 ||
+        /(critical|crisis|self_harm|self-harm|suicid)/.test(allLabels) ||
+        hasNestedCrisis
+      );
+      if (hasExplicitCrisis) return true;
+      if (sv === 'high' || item.action === 'nudge') return false;
+      return !!(item.matched === true || item.detected === true || item.flagged === true);
+    }
+    return false;
+  }
+  function _skIsHighNudgeHit(item) {
+    if (!item) return false;
+    if (typeof item === 'string') return /^(high|nudge)$/i.test(item.trim());
+    if (typeof item === 'object') {
+      var sv = String(item.severity || item.level || '').toLowerCase();
+      if (item.action === 'nudge' || sv === 'high') return true;
+      if (Array.isArray(item.flags) && item.flags.some(_skIsHighNudgeHit)) return true;
+    }
+    return false;
+  }
+  function _skScreenCrisisDetail(text, onFlag, sourceTag) {
+    var norm = _skNormalizeCrisisText(text);
+    if (!norm) return { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '' };
+    var src = typeof sourceTag === 'string' && sourceTag ? sourceTag : 'stem_skatelab';
+    var fired = false;
+    var l1NudgeRes = null;
+    var l1BufferedPayload = null;
+    var l3NudgeRes = null;
+    var l3BufferedPayload = null;
+    var fireFlag = function(payload) {
+      if (fired || typeof onFlag !== 'function') return;
+      fired = true;
+      try { onFlag(payload); } catch (_) {}
+    };
+    var l1FlagCapture = function(payload) {
+      if (!l1BufferedPayload) l1BufferedPayload = payload || { severity: 'high', source: src, context: norm.slice(0, 100), aiGenerated: false };
+    };
+    // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck
+    var l1Fn = null;
+    try {
+      l1Fn = (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function')
+        ? window.SelHub.safeRehearseCheck
+        : ((typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function') ? window.safeRehearseCheck : null);
+    } catch (_) { l1Fn = null; }
+    if (l1Fn) {
+      try {
+        var r1 = l1Fn(norm, { toolId: 'skatelab', onSafetyFlag: l1FlagCapture });
+        if (r1 === false || _skIsCrisisObjHit(r1) || (l1BufferedPayload && _skIsCrisisObjHit(l1BufferedPayload))) {
+          var l1Crit = l1BufferedPayload && typeof l1BufferedPayload === 'object'
+            ? _safeMerge({ category: 'self_harm_or_crisis' }, _safePlainCopy(l1BufferedPayload), { severity: 'critical', source: src, context: norm.slice(0, 100), aiGenerated: false })
+            : { severity: 'critical', category: 'self_harm_or_crisis', source: src, context: norm.slice(0, 100), aiGenerated: false };
+          fireFlag(l1Crit);
+          return { action: 'block', crisis: true, nudge: false, severity: 'critical', layer: 'L1', message: _SK_CRISIS_MSG };
+        }
+        // Buffer L1 nudge and fall through to L2/L3/L4 so obfuscated crisis can escalate
+        if (_skIsHighNudgeHit(r1)) {
+          l1NudgeRes = {
+            action: 'nudge',
+            crisis: false,
+            nudge: true,
+            severity: 'high',
+            layer: 'L1',
+            message: (r1 && typeof r1 === 'object' && typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _SK_NUDGE_MSG
+          };
+        }
+      } catch (_) {}
+    }
+    // Layer 2: SelHub.scanForCrisis
+    try {
+      if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+        var r2 = window.SelHub.scanForCrisis(norm);
+        if (_skIsCrisisObjHit(r2)) {
+          fireFlag({ severity: 'critical', category: 'self_harm_or_crisis', source: src, context: norm.slice(0, 100), aiGenerated: false });
+          return { action: 'block', crisis: true, nudge: false, severity: 'critical', layer: 'L2', message: _SK_CRISIS_MSG };
+        }
+      }
+    } catch (_) {}
+    // Layer 3: (__alloShared || window).SafetyContentChecker
+    var checker = null;
+    try {
+      checker = (typeof window !== 'undefined' && window.__alloShared && window.__alloShared.SafetyContentChecker)
+        || (typeof window !== 'undefined' && window.SafetyContentChecker)
+        || null;
+    } catch (_) { checker = null; }
+    if (checker) {
+      try {
+        var r3 = typeof checker === 'function' ? checker(norm)
+          : (typeof checker.check === 'function' ? checker.check(norm)
+          : (typeof checker.checkText === 'function' ? checker.checkText(norm)
+          : (typeof checker.checkSelfHarm === 'function' ? checker.checkSelfHarm(norm)
+          : (typeof checker.scan === 'function' ? checker.scan(norm)
+          : (typeof checker.screen === 'function' ? checker.screen(norm) : null)))));
+        if (Array.isArray(r3)) {
+          var crisisItem = null;
+          for (var ci = 0; ci < r3.length; ci++) {
+            if (_skIsCrisisObjHit(r3[ci])) { crisisItem = r3[ci]; break; }
+          }
+          if (crisisItem) {
+            fireFlag(_safeMerge({ category: 'self_harm_or_crisis' }, _safePlainCopy(crisisItem), { severity: 'critical', source: src, context: norm.slice(0, 100), aiGenerated: false }));
+            return { action: 'block', crisis: true, nudge: false, severity: 'critical', layer: 'L3', message: _SK_CRISIS_MSG };
+          }
+          var nudgeItem = null;
+          for (var ni = 0; ni < r3.length; ni++) {
+            if (_skIsHighNudgeHit(r3[ni])) { nudgeItem = r3[ni]; break; }
+          }
+          if (nudgeItem) {
+            l3BufferedPayload = _safeMerge({ severity: 'high' }, _safePlainCopy(nudgeItem), { source: src, context: norm.slice(0, 100), aiGenerated: false });
+            l3NudgeRes = {
+              action: 'nudge',
+              crisis: false,
+              nudge: true,
+              severity: 'high',
+              layer: 'L3',
+              message: (nudgeItem && typeof nudgeItem === 'object' && typeof nudgeItem.message === 'string' && nudgeItem.message.trim()) ? nudgeItem.message.trim() : _SK_NUDGE_MSG
+            };
+          }
+        } else if (_skIsCrisisObjHit(r3)) {
+          fireFlag(_safeMerge({ category: 'self_harm_or_crisis' }, _safePlainCopy(r3), { severity: 'critical', source: src, context: norm.slice(0, 100), aiGenerated: false }));
+          return { action: 'block', crisis: true, nudge: false, severity: 'critical', layer: 'L3', message: _SK_CRISIS_MSG };
+        } else if (_skIsHighNudgeHit(r3)) {
+          l3BufferedPayload = _safeMerge({ severity: 'high' }, _safePlainCopy(r3), { source: src, context: norm.slice(0, 100), aiGenerated: false });
+          l3NudgeRes = {
+            action: 'nudge',
+            crisis: false,
+            nudge: true,
+            severity: 'high',
+            layer: 'L3',
+            message: (r3 && typeof r3 === 'object' && typeof r3.message === 'string' && r3.message.trim()) ? r3.message.trim() : _SK_NUDGE_MSG
+          };
+        }
+      } catch (_) {}
+    }
+    // Layer 4: Normalized local crisis regex (checks both intra-word ZWSP removal and inter-word ZWSP spacing)
+    var normZwspSpace = String(text == null ? '' : text)
+      .replace(/[\u200B-\u200D\uFEFF]/g, ' ')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200E\u200F\u202A-\u202E\u2060-\u206F]/g, '')
+      .replace(/[\u2018\u2019\u2032]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2010-\u2015\u2212]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (_SK_CRISIS_RE.test(norm) || (normZwspSpace && _SK_CRISIS_RE.test(normZwspSpace))) {
+      fireFlag({ severity: 'critical', category: 'self_harm_or_crisis', source: src, context: norm.slice(0, 100), aiGenerated: false });
+      return { action: 'block', crisis: true, nudge: false, severity: 'critical', layer: 'L4', message: _SK_CRISIS_MSG };
+    }
+    if (l1BufferedPayload || l1NudgeRes) {
+      if (l1BufferedPayload) fireFlag(l1BufferedPayload);
+      return l1NudgeRes || { action: 'nudge', crisis: false, nudge: true, severity: 'high', layer: 'L1', message: _SK_NUDGE_MSG };
+    }
+    if (l3BufferedPayload || l3NudgeRes) {
+      if (l3BufferedPayload) fireFlag(l3BufferedPayload);
+      return l3NudgeRes || { action: 'nudge', crisis: false, nudge: true, severity: 'high', layer: 'L3', message: _SK_NUDGE_MSG };
+    }
+    return { action: 'continue', crisis: false, nudge: false, layer: 'none', message: '' };
+  }
+
+  // ── 5-Signal Fail-Closed Host Hint Gate (no teacher bypass) ──
+  function _skHintUsable(liveCtx) {
+    var hintFn = null;
+    try {
+      if (!liveCtx || typeof liveCtx !== 'object') return false;
+      if (liveCtx.aiAvailable === false) return false;
+      if (_safeOwnGet(liveCtx, 'aiHintsEnabled', true) === false) return false;
+      hintFn = _safeOwnGet(liveCtx, 'getHint', null);
+      if (typeof hintFn !== 'function') return false;
+      if (hintFn._alloQrBlocked === true) return false;
+    } catch (_) {
+      return false;
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        if (window._alloQrBlocked === true ||
+            window.__alloStudentAiDisabled === true ||
+            window.__alloAiSecretsLocked === true ||
+            window.__alloQrStudentMode === true ||
+            window.__alloOfflineOnly === true) {
+          return false;
+        }
+        var mPol = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mPol && typeof mPol === 'object') {
+          if (mPol.enabled === false || mPol.disabled === true || mPol.allowAi === false ||
+              mPol.allowStudentAi === false || mPol.allowHints === false || mPol.offlineOnly === true ||
+              mPol.mode === 'off' || mPol.mode === 'disabled' || mPol.mode === 'offline') {
+            return false;
+          }
+        }
+        var sPol = window.StudentPolicy;
+        if (sPol && typeof sPol === 'object') {
+          if (sPol.aiEnabled === false || sPol.allowAi === false || sPol.allowHints === false ||
+              sPol.aiDisabled === true || sPol.studentAiDisabled === true || sPol.offlineOnly === true) {
+            return false;
+          }
+          if (typeof sPol.isAiAllowed === 'function' && !sPol.isAiAllowed('text')) return false;
+          if (typeof sPol.canUseAi === 'function' && !sPol.canUseAi('text')) return false;
+        }
+      } catch (_) {
+        return false;
+      }
+      try {
+        if (typeof window.__alloAiUsable === 'function') {
+          if (!window.__alloAiUsable('text', hintFn)) return false;
+        }
+      } catch (_) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   function fillTemplate(template, values) {
     return __alloOneWord(String(template).replace(/\{(\w+)\}/g, function(match, name) {
@@ -221,8 +568,8 @@ window.StemLab = window.StemLab || {
     return Math.min.apply(Math, candidates);
   }
 
-  function getSurface(id) { return SURFACES[id] || SURFACES.standard; }
-  function getPumpTiming(id) { return PUMP_TIMINGS[id] || PUMP_TIMINGS.bottom; }
+  function getSurface(id) { return _safeOwnGet(SURFACES, id, SURFACES.standard); }
+  function getPumpTiming(id) { return _safeOwnGet(PUMP_TIMINGS, id, PUMP_TIMINGS.bottom); }
   function pumpTimingLabel(id) {
     if (id === 'wall') return __alloT('stem.skatelab.pump_timing_wall', 'High on the wall');
     if (id === 'lip') return __alloT('stem.skatelab.pump_timing_lip', 'Near the lip');
@@ -284,10 +631,10 @@ window.StemLab = window.StemLab || {
       ? __alloT('stem.skatelab.stance_forward', 'lands riding forward (nose first)')
       : __alloT('stem.skatelab.stance_fakie', 'lands fakie (riding backwards, tail first)');
   }
-  function getWind(id) { return WINDS[id] || WINDS.calm; }
-  function getVehicle(id) { return VEHICLES[id] || VEHICLES.skate; }
-  function getBodyPosition(id) { return BODY_POSITIONS[id] || BODY_POSITIONS.neutral; }
-  function getLegacyTrick(id) { return LEGACY_TRICKS[id] || LEGACY_TRICKS.spin360; }
+  function getWind(id) { return _safeOwnGet(WINDS, id, WINDS.calm); }
+  function getVehicle(id) { return _safeOwnGet(VEHICLES, id, VEHICLES.skate); }
+  function getBodyPosition(id) { return _safeOwnGet(BODY_POSITIONS, id, BODY_POSITIONS.neutral); }
+  function getLegacyTrick(id) { return _safeOwnGet(LEGACY_TRICKS, id, LEGACY_TRICKS.spin360); }
 
   function halfpipeY(x, depth) {
     var normalized = clamp(Math.abs(x) / 4, 0, 1);
@@ -769,7 +1116,7 @@ window.StemLab = window.StemLab || {
     // identity of the integrator.
     var numericalCheck = null;
     if (!opts._skipNumericalCheck) {
-      var halfRun = integrateHalfpipeRun(Object.assign({}, runConfig, {
+      var halfRun = integrateHalfpipeRun(_safeMerge(runConfig, {
         stepScale: stepScale * 0.5,
         summaryOnly: true
       }));
@@ -1244,7 +1591,7 @@ window.StemLab = window.StemLab || {
     // below is an identity of the integrator, so it cannot show step error.
     var numericalCheck = null;
     if (!opts._skipNumericalCheck) {
-      var halfStep = simGapJump(Object.assign({}, opts, {
+      var halfStep = simGapJump(_safeMerge(opts, {
         solverStepScale: clamp(finite(opts.solverStepScale, 1), 0.05, 1) * 0.5,
         _skipNumericalCheck: true
       }));
@@ -2406,9 +2753,9 @@ window.StemLab = window.StemLab || {
   // and the "safe gap landing" quest need a setup the learner changed. lockedState
   // (optional) is the starting setup with a teacher's locks applied: running that
   // unchanged is not the learner's own setup either.
-  var GAP_BASELINE_SIGNATURES = {};
+  var GAP_BASELINE_SIGNATURES = Object.create(null);
   function gapBaselineSignature(state) {
-    var inputs = simInputsFromState('gap', Object.assign({}, DEFAULTS, state || {}));
+    var inputs = simInputsFromState('gap', _safeMerge(DEFAULTS, state));
     var key = simInputsKey('gap', inputs);
     if (!GAP_BASELINE_SIGNATURES[key]) GAP_BASELINE_SIGNATURES[key] = simulationSignature(runSimulation('gap', inputs));
     return GAP_BASELINE_SIGNATURES[key];
@@ -2542,7 +2889,7 @@ window.StemLab = window.StemLab || {
   // worked. This order depends on the setup and the question, and stays the
   // same for as long as both do (so the choices never jump while reading).
   function predictionOptionOrder(promptId, signature) {
-    var prompt = PREDICTION_PROMPTS[promptId];
+    var prompt = _safeOwnGet(PREDICTION_PROMPTS, promptId, null);
     if (!prompt) return [];
     var options = prompt.options.slice();
     // The salt was chosen so the untouched default setups do not share one answer position.
@@ -2559,7 +2906,7 @@ window.StemLab = window.StemLab || {
 
   function predictionPromptsFor(mode, airDrag) {
     return PREDICTION_ORDER.filter(function(id) {
-      var prompt = PREDICTION_PROMPTS[id];
+      var prompt = _safeOwnGet(PREDICTION_PROMPTS, id, null);
       return prompt.mode === mode && (!prompt.needsDrag || airDrag !== false);
     });
   }
@@ -2571,14 +2918,14 @@ window.StemLab = window.StemLab || {
   }
 
   function quickSim(mode, inputs, patch) {
-    var options = Object.assign({}, inputs, patch || {}, { _skipNumericalCheck: true });
+    var options = _safeMerge(inputs, patch, { _skipNumericalCheck: true });
     if (mode === 'halfpipe') return simHalfpipe(options);
     if (mode === 'flat') return simFlatGround(options);
     return simGapJump(options);
   }
 
   function bestGapAngle(sim) {
-    var inputs = Object.assign({}, sim.inputs, { gapFt: 80 });
+    var inputs = _safeMerge(sim.inputs, { gapFt: 80 });
     function rangeAt(angle) { return quickSim('gap', inputs, { angleDeg: angle }).rangeM; }
     var best = 45;
     var bestRange = -Infinity;
@@ -2616,7 +2963,7 @@ window.StemLab = window.StemLab || {
   function ghostSimFor(sim, promptId) {
     var patch = halfpipePromptPatch(promptId, sim);
     if (!patch) return null;
-    var ghost = runSimulation('halfpipe', Object.assign({}, sim.inputs || {}, patch));
+    var ghost = runSimulation('halfpipe', _safeMerge(sim.inputs, patch));
     if (!ghost || simulationSignature(ghost) === simulationSignature(sim)) return null;
     return { sim: ghost, promptId: promptId, patch: patch };
   }
@@ -2659,7 +3006,7 @@ window.StemLab = window.StemLab || {
   // Works out the model's answer to a prediction prompt for this setup.
   // Returns { promptId, correct, facts, tryPatch, tryProgress }.
   function evaluatePrediction(promptId, sim) {
-    var prompt = PREDICTION_PROMPTS[promptId];
+    var prompt = _safeOwnGet(PREDICTION_PROMPTS, promptId, null);
     if (!prompt || !sim || prompt.mode !== sim.mode) return null;
     var inputs = sim.inputs || {};
     var facts = {};
@@ -2760,7 +3107,7 @@ window.StemLab = window.StemLab || {
   }
 
   function judgePrediction(promptId, choice, evaluation) {
-    var prompt = PREDICTION_PROMPTS[promptId];
+    var prompt = _safeOwnGet(PREDICTION_PROMPTS, promptId, null);
     if (!prompt || !evaluation) return null;
     var matched = choice === evaluation.correct;
     return {
@@ -2778,7 +3125,7 @@ window.StemLab = window.StemLab || {
 
   function planSteps(base, vary, values, extra) {
     return values.map(function(value) {
-      var patch = Object.assign({}, base, extra || {});
+      var patch = _safeMerge(base, extra);
       patch[vary] = value;
       return { patch: patch, vary: vary, value: value };
     });
@@ -2942,7 +3289,7 @@ window.StemLab = window.StemLab || {
 
   // ---- Stage D: teacher locks that rule a mission or a plan step out. ----
   function hasTeacherLock(locks, key) {
-    return !!locks && typeof locks === 'object' && TEACHER_LOCK_KEYS.indexOf(key) !== -1 &&
+    return !!locks && typeof locks === 'object' && _isSafeKey(key) && TEACHER_LOCK_KEYS.indexOf(key) !== -1 &&
       Object.prototype.hasOwnProperty.call(locks, key) && locks[key] != null;
   }
   function lockValueMatches(key, locked, wanted) {
@@ -2960,7 +3307,7 @@ window.StemLab = window.StemLab || {
     gap_drag: { airDrag: [true] },
     crosswind_lane: { airDrag: [true], windId: ['cross_left', 'cross_right'] }
   };
-  var FLAT_FEASIBLE_CACHE = {};
+  var FLAT_FEASIBLE_CACHE = Object.create(null);
   function flatMissionPossible(id, locks) {
     var keys = ['gravity', 'riderMassKg', 'vehicle', 'surfaceId'];
     var cacheKey = id + '|' + keys.map(function(key) { return hasTeacherLock(locks, key) ? String(locks[key]) : '*'; }).join('|');
@@ -2986,7 +3333,7 @@ window.StemLab = window.StemLab || {
   function missionLockConflicts(id, locks) {
     var mission = getMission(id);
     if (!mission || !locks || typeof locks !== 'object') return [];
-    var needs = Object.assign({ mode: [mission.mode] }, MISSION_LOCK_NEEDS[id] || {});
+    var needs = _safeMerge({ mode: [mission.mode] }, _safeOwnGet(MISSION_LOCK_NEEDS, id, null));
     var conflicts = Object.keys(needs).filter(function(key) {
       return hasTeacherLock(locks, key) && !needs[key].some(function(wanted) { return lockValueMatches(key, locks[key], wanted); });
     });
@@ -3258,6 +3605,318 @@ window.StemLab = window.StemLab || {
     if (container.parentElement) container.parentElement.classList.toggle('sk-ticks-two-rows', twoRows);
   }
 
+  // ---- Wave 34 Pure Physics Engines (Drag Projectile RK2, Work-Energy Braking, Offline Coach) ----
+  var W34_BRAKE_SURFACES = {
+    wood: { id: 'wood', label: 'Wood', mu: 0.012 },
+    concrete: { id: 'concrete', label: 'Concrete', mu: 0.025 },
+    wet: { id: 'wet', label: 'Wet', mu: 0.045 }
+  };
+
+  function _w34IntegrateDragFlight(speedMps, angleDeg, totalMassKg, dropHeightM, dragCoeffArea, gravity, collectPath) {
+    var rad = clamp(finite(angleDeg, 45), 5, 85) * Math.PI / 180;
+    var vx = speedMps * Math.cos(rad);
+    var vy = speedMps * Math.sin(rad);
+    var x = 0;
+    var y = 0;
+    var t = 0;
+    var floorY = -Math.max(0, dropHeightM);
+    var kOverM = (0.5 * AIR_DENSITY * Math.max(0, dragCoeffArea)) / Math.max(1, totalMassKg);
+    var gSafe = Math.max(0.2, gravity);
+    var vacFlightTimeS = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * gSafe * Math.max(0, dropHeightM)))) / gSafe;
+    var dt = 0.005;
+    var maxSteps = Math.max(2400, Math.min(12000, Math.ceil((vacFlightTimeS * 1.5) / dt)));
+    var peakY = 0;
+    var path = collectPath ? [{ t: 0, x: 0, y: 0 }] : null;
+    for (var step = 0; step < maxSteps; step++) {
+      var v1 = Math.sqrt(vx * vx + vy * vy);
+      var ax1 = -kOverM * v1 * vx;
+      var ay1 = -gravity - kOverM * v1 * vy;
+      var vxMid = vx + 0.5 * dt * ax1;
+      var vyMid = vy + 0.5 * dt * ay1;
+      var vMid = Math.sqrt(vxMid * vxMid + vyMid * vyMid);
+      var axMid = -kOverM * vMid * vxMid;
+      var ayMid = -gravity - kOverM * vMid * vyMid;
+      var nx = x + dt * vxMid;
+      var ny = y + dt * vyMid;
+      var nvx = vx + dt * axMid;
+      var nvy = vy + dt * ayMid;
+      var nt = t + dt;
+      if (ny > peakY) peakY = ny;
+      if (step > 0 && ny <= floorY && y >= floorY) {
+        var frac = (y - floorY) / Math.max(1e-9, y - ny);
+        frac = clamp(frac, 0, 1);
+        x = x + (nx - x) * frac;
+        y = floorY;
+        vx = vx + (nvx - vx) * frac;
+        vy = vy + (nvy - vy) * frac;
+        t = t + dt * frac;
+        if (path) path.push({ t: t, x: x, y: y });
+        break;
+      }
+      x = nx; y = ny; vx = nvx; vy = nvy; t = nt;
+      if (path && (step % 4 === 0)) path.push({ t: t, x: x, y: y });
+    }
+    var vEndSq = vx * vx + vy * vy;
+    var eStart = 0.5 * totalMassKg * speedMps * speedMps;
+    var eEnd = 0.5 * totalMassKg * vEndSq + totalMassKg * gravity * y;
+    var dragEnergyLostJ = Math.max(0, eStart - eEnd);
+    return {
+      rangeM: x,
+      flightTimeS: t,
+      apexM: peakY,
+      impactSpeedMps: Math.sqrt(vEndSq),
+      dragEnergyLostJ: dragEnergyLostJ,
+      path: path || []
+    };
+  }
+
+  function analyzeDragProjectile(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var speedMps = clamp(finite(opts.speedMps, 10), 4, 24);
+    var angleDeg = clamp(finite(opts.angleDeg, 38), 10, 75);
+    var riderMassKg = clamp(finite(opts.riderMassKg, RIDER_KG), 30, 120);
+    var totalMassKg = riderMassKg + VEHICLES.skate.mass;
+    var dropHeightM = clamp(finite(opts.dropHeightM, 0.8), 0, 4);
+    var dragCoeffArea = clamp(finite(opts.dragCoeffArea, 0.38), 0.1, 0.9);
+    var gravity = clamp(finite(opts.gravity, G), 1, 25);
+    var rad = angleDeg * Math.PI / 180;
+    var vx0 = speedMps * Math.cos(rad);
+    var vy0 = speedMps * Math.sin(rad);
+    var vacuumFlightTimeS = (vy0 + Math.sqrt(vy0 * vy0 + 2 * gravity * dropHeightM)) / gravity;
+    var vacuumRangeM = vx0 * vacuumFlightTimeS;
+    var levelVacuumRangeM = (speedMps * speedMps * Math.sin(2 * rad)) / gravity;
+    var vacuumApexM = (vy0 * vy0) / (2 * gravity);
+    var cosOpt = Math.sqrt((speedMps * speedMps + 2 * gravity * dropHeightM) / (2 * (speedMps * speedMps + gravity * dropHeightM)));
+    var vacuumOptimalAngleDeg = Math.acos(clamp(cosOpt, 0, 1)) * 180 / Math.PI;
+    var vacuumPath = [];
+    for (var vi = 0; vi <= 32; vi++) {
+      var vt = vacuumFlightTimeS * (vi / 32);
+      vacuumPath.push({ t: vt, x: vx0 * vt, y: vy0 * vt - 0.5 * gravity * vt * vt });
+    }
+    var dragRun = _w34IntegrateDragFlight(speedMps, angleDeg, totalMassKg, dropHeightM, dragCoeffArea, gravity, true);
+    var drag45 = _w34IntegrateDragFlight(speedMps, 45, totalMassKg, dropHeightM, dragCoeffArea, gravity, false);
+    var bestAngle = 45;
+    var bestRange = -Infinity;
+    for (var ang = 15; ang <= 65; ang += 1) {
+      var probe = _w34IntegrateDragFlight(speedMps, ang, totalMassKg, dropHeightM, dragCoeffArea, gravity, false);
+      if (probe.rangeM > bestRange) {
+        bestRange = probe.rangeM;
+        bestAngle = ang;
+      }
+    }
+    var coarseBest = bestAngle;
+    for (var fineAng = Math.max(10, coarseBest - 1); fineAng <= Math.min(70, coarseBest + 1) + 1e-9; fineAng += 0.1) {
+      var candidateAng = Math.round(fineAng * 10) / 10;
+      var fineProbe = _w34IntegrateDragFlight(speedMps, candidateAng, totalMassKg, dropHeightM, dragCoeffArea, gravity, false);
+      if (fineProbe.rangeM > bestRange) {
+        bestRange = fineProbe.rangeM;
+        bestAngle = candidateAng;
+      }
+    }
+    var sweepAngles = [25, 35, 40, 45, 55];
+    var sweepRows = sweepAngles.map(function(a) {
+      var ar = a * Math.PI / 180;
+      var tv = (speedMps * Math.sin(ar) + Math.sqrt(Math.pow(speedMps * Math.sin(ar), 2) + 2 * gravity * dropHeightM)) / gravity;
+      var rv = speedMps * Math.cos(ar) * tv;
+      var rd = _w34IntegrateDragFlight(speedMps, a, totalMassKg, dropHeightM, dragCoeffArea, gravity, false).rangeM;
+      return { angleDeg: a, vacuumRangeM: rv, dragRangeM: rd, lossPct: rv > 1e-6 ? ((rv - rd) / rv) * 100 : 0 };
+    });
+    var lightMass = totalMassKg;
+    var heavyMass = totalMassKg * 2;
+    var lightDragRangeM = dragRun.rangeM;
+    var heavyDragRangeM = _w34IntegrateDragFlight(speedMps, angleDeg, heavyMass, dropHeightM, dragCoeffArea, gravity, false).rangeM;
+    return {
+      inputs: {
+        speedMps: speedMps,
+        angleDeg: angleDeg,
+        riderMassKg: riderMassKg,
+        totalMassKg: totalMassKg,
+        dropHeightM: dropHeightM,
+        dragCoeffArea: dragCoeffArea,
+        gravity: gravity
+      },
+      vacuumRangeM: vacuumRangeM,
+      levelVacuumRangeM: levelVacuumRangeM,
+      vacuumFlightTimeS: vacuumFlightTimeS,
+      vacuumApexM: vacuumApexM,
+      vacuumOptimalAngleDeg: vacuumOptimalAngleDeg,
+      dragRangeM: dragRun.rangeM,
+      dragFlightTimeS: dragRun.flightTimeS,
+      dragApexM: dragRun.apexM,
+      dragImpactSpeedMps: dragRun.impactSpeedMps,
+      dragEnergyLostJ: dragRun.dragEnergyLostJ,
+      rangeLossPct: vacuumRangeM > 1e-6 ? Math.max(0, ((vacuumRangeM - dragRun.rangeM) / vacuumRangeM) * 100) : 0,
+      optimalDragAngleDeg: bestAngle,
+      maxDragRangeM: bestRange,
+      dragRangeAt45M: drag45.rangeM,
+      lightMassKg: lightMass,
+      heavyMassKg: heavyMass,
+      lightVacuumRangeM: vacuumRangeM,
+      heavyVacuumRangeM: vacuumRangeM,
+      lightDragRangeM: lightDragRangeM,
+      heavyDragRangeM: heavyDragRangeM,
+      vacuumPath: vacuumPath,
+      dragPath: dragRun.path,
+      sweepRows: sweepRows
+    };
+  }
+
+  function analyzeBrakingWorkEnergy(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var v0 = clamp(finite(opts.initialSpeedMps, 8), 1, 20);
+    var riderMassKg = clamp(finite(opts.riderMassKg, RIDER_KG), 30, 120);
+    var totalMassKg = riderMassKg + VEHICLES.skate.mass;
+    var surface = _safeOwnGet(W34_BRAKE_SURFACES, opts.surfaceId, W34_BRAKE_SURFACES.concrete);
+    var gravity = clamp(finite(opts.gravity, G), 1, 25);
+    var mu = surface.mu;
+    var initialKeJ = 0.5 * totalMassKg * v0 * v0;
+    var normalForceN = totalMassKg * gravity;
+    var frictionForceN = mu * normalForceN;
+    var decelMps2 = mu * gravity;
+    var stoppingDistanceM = (v0 * v0) / Math.max(1e-9, 2 * decelMps2);
+    var stoppingTimeS = v0 / Math.max(1e-9, decelMps2);
+    var thermalDissipatedJ = frictionForceN * stoppingDistanceM;
+    var doubleMassKg = totalMassKg * 2;
+    var doubleMassKeJ = 0.5 * doubleMassKg * v0 * v0;
+    var doubleMassFrictionN = mu * doubleMassKg * gravity;
+    var doubleMassDistanceM = doubleMassKeJ / Math.max(1e-9, doubleMassFrictionN);
+    var doubleSpeedDistanceM = (4 * v0 * v0) / Math.max(1e-9, 2 * decelMps2);
+    var curvePoints = [];
+    for (var ci = 0; ci <= 10; ci++) {
+      var frac = ci / 10;
+      var xM = stoppingDistanceM * frac;
+      var speedMps = v0 * Math.sqrt(Math.max(0, 1 - frac));
+      var keJ = initialKeJ * (1 - frac);
+      var thermalJ = initialKeJ * frac;
+      curvePoints.push({ frac: frac, xM: xM, speedMps: speedMps, keJ: keJ, thermalJ: thermalJ, totalJ: keJ + thermalJ });
+    }
+    var surfaceComparison = ['wood', 'concrete', 'wet'].map(function(sid) {
+      var surf = W34_BRAKE_SURFACES[sid];
+      var dec = surf.mu * gravity;
+      var dist = (v0 * v0) / Math.max(1e-9, 2 * dec);
+      return {
+        id: surf.id,
+        label: surf.label,
+        mu: surf.mu,
+        frictionN: surf.mu * normalForceN,
+        decelMps2: dec,
+        stoppingDistanceM: dist,
+        stoppingTimeS: v0 / Math.max(1e-9, dec)
+      };
+    });
+    return {
+      inputs: {
+        initialSpeedMps: v0,
+        riderMassKg: riderMassKg,
+        totalMassKg: totalMassKg,
+        surfaceId: surface.id,
+        surfaceLabel: surface.label,
+        mu: mu,
+        gravity: gravity
+      },
+      initialKeJ: initialKeJ,
+      normalForceN: normalForceN,
+      frictionForceN: frictionForceN,
+      decelMps2: decelMps2,
+      signedAccelMps2: -decelMps2,
+      stoppingDistanceM: stoppingDistanceM,
+      stoppingTimeS: stoppingTimeS,
+      thermalDissipatedJ: thermalDissipatedJ,
+      doubleMassKg: doubleMassKg,
+      doubleMassKeJ: doubleMassKeJ,
+      doubleMassFrictionN: doubleMassFrictionN,
+      doubleMassDistanceM: doubleMassDistanceM,
+      doubleMassDistanceRatio: stoppingDistanceM > 1e-9 ? doubleMassDistanceM / stoppingDistanceM : 1,
+      doubleSpeedDistanceM: doubleSpeedDistanceM,
+      doubleSpeedDistanceRatio: stoppingDistanceM > 1e-9 ? doubleSpeedDistanceM / stoppingDistanceM : 4,
+      curvePoints: curvePoints,
+      surfaceComparison: surfaceComparison
+    };
+  }
+
+  function offlinePhysicsCoach(input) {
+    input = input && typeof input === 'object' ? input : {};
+    var question = String(input.question || '');
+    var safety = _skScreenCrisisDetail(question, null, 'stem_skatelab_offline_coach');
+    if (safety.crisis) {
+      return {
+        blocked: true,
+        crisis: true,
+        nudge: false,
+        text: tr('stem.skatelab.w34_coach_paused_safety', 'Offline coach feedback is paused while support resources are shown above.')
+      };
+    }
+    var mode = input.mode === 'flat' ? 'flat' : (input.mode === 'gap' ? 'gap' : 'halfpipe');
+    var sim = input.sim && typeof input.sim === 'object' ? input.sim : null;
+    var qLower = _skNormalizeCrisisText(question).toLowerCase();
+    var keJ = sim ? (mode === 'gap' ? finite(sim.flightKineticEnergyJ, 0) : (mode === 'flat' ? finite(sim.topKineticJ, 0) : finite(sim.finalKineticJ, 0))) : 0;
+    var peJ = sim ? (mode === 'gap' ? finite(sim.flightPotentialEnergyJ, 0) : (mode === 'flat' ? 0 : finite(sim.finalPotentialJ, 0))) : 0;
+    var thermalJ = sim ? (mode === 'gap' ? finite(sim.aerodynamicDissipationJ, 0) : finite(sim.thermalJ, 0)) : 0;
+    var riderWorkJ = sim ? finite(sim.riderWorkJ, 0) : 0;
+    var peakG = sim ? (mode === 'gap' ? (sim.hasLandingContact ? finite(getLandingPeakG(sim), 0) : 0) : finite(sim.peakNormalG, 1)) : 1;
+    var contactText = !sim ? 'no run loaded'
+      : (mode === 'gap'
+        ? (sim.runSuccessful ? 'landed safely inside the target zone' : (sim.hasLandingContact ? 'deck contact outside target zone' : 'missed supported landing deck'))
+        : (mode === 'flat'
+          ? (sim.moves ? ('coasted to a stop in ' + rounded(sim.stopDistanceM, 2) + ' m') : 'static balance — push did not exceed rolling friction')
+          : (sim.runSuccessful ? 'safe halfpipe re-entry on target' : (sim.contactSafe ? 'safe re-entry, spin off target' : 'unsafe contact angle'))));
+    var baseSummary = fillTemplate(tr('stem.skatelab.w34_coach_ledger_line',
+      'Live ledger: KE = {ke} J, PE = {pe} J, thermal/drag dissipation = {heat} J, rider work = {work} J, peak load = {load} g, contact verdict: {verdict}.'), {
+      ke: Math.round(keJ),
+      pe: Math.round(peJ),
+      heat: Math.round(thermalJ),
+      work: Math.round(riderWorkJ),
+      load: rounded(peakG, 1),
+      verdict: contactText
+    });
+    if (/45|angle|optimal|drag|air|wind/.test(qLower)) {
+      var dragInfo = input.dragAnalysis || analyzeDragProjectile({});
+      return {
+        blocked: false,
+        crisis: false,
+        nudge: !!safety.nudge,
+        text: baseSummary + ' ' + fillTemplate(tr('stem.skatelab.w34_coach_drag_tip',
+          'In vacuum on level ground R = v²sin(2θ)/g peaks at 45°, independent of mass. Quadratic drag F_d = ½ρC_dAv² removes speed continuously and takeoff drop Δy extends flight time, so the optimal angle shifts down to {opt}° ({bestR} m vs {r45} m at 45°).'), {
+          opt: rounded(dragInfo.optimalDragAngleDeg, 1),
+          bestR: rounded(dragInfo.maxDragRangeM, 2),
+          r45: rounded(dragInfo.dragRangeAt45M, 2)
+        })
+      };
+    }
+    if (/mass|heavy|weight|double|stop|brak|friction|heat|thermal|mu|μ/.test(qLower)) {
+      var brkInfo = input.brakingAnalysis || analyzeBrakingWorkEnergy({});
+      return {
+        blocked: false,
+        crisis: false,
+        nudge: !!safety.nudge,
+        text: baseSummary + ' ' + fillTemplate(tr('stem.skatelab.w34_coach_brake_tip',
+          'Work-energy balance gives ½mv₀² = μmgd, so mass cancels on flat ground: a = −μg = {a} m/s² and d = v₀²/(2μg) = {d} m. Doubling mass doubles both initial KE ({k2} J) and friction ({f2} N), leaving stopping distance unchanged, while doubling speed quadruples d.'), {
+          a: rounded(brkInfo.signedAccelMps2, 3),
+          d: rounded(brkInfo.stoppingDistanceM, 2),
+          k2: Math.round(brkInfo.doubleMassKeJ),
+          f2: rounded(brkInfo.doubleMassFrictionN, 1)
+        })
+      };
+    }
+    if (/land|knee|load|impulse|g-load|force/.test(qLower)) {
+      return {
+        blocked: false,
+        crisis: false,
+        nudge: !!safety.nudge,
+        text: baseSummary + ' ' + tr('stem.skatelab.w34_coach_load_tip',
+          'Landing impulse Δp_y = m|v_y| is fixed by impact speed. Increasing knee absorption distance spreads that momentum change over a longer Δt, cutting peak g-load directly.')
+      };
+    }
+    return {
+      blocked: false,
+      crisis: false,
+      nudge: !!safety.nudge,
+      text: baseSummary + ' ' + (mode === 'gap'
+        ? tr('stem.skatelab.w34_coach_default_gap', 'Try comparing 45° against lower launch angles with drag on, and verify how takeoff drop Δy shifts the peak below 45°.')
+        : tr('stem.skatelab.w34_coach_default_flat', 'Try doubling rider mass at the same coast speed: both K = ½mv² and Q = μmgd double together, keeping stopping distance d = v²/(2μg) constant.'))
+    };
+  }
+
   window.__alloSkatePhysicsPure = {
     phaseTickRows: phaseTickRows,
     phaseTickSpans: phaseTickSpans,
@@ -3281,7 +3940,7 @@ window.StemLab = window.StemLab || {
     skipToAirProgress: skipToAirProgress,
     sceneLook: sceneLook,
     sceneTone: sceneTone,
-    sceneDayColors: function() { return { sky: SK_DAY_SKY.slice(), ground: SK_DAY_GROUND.slice(), tones: Object.assign({}, SK_DAY_TONES) }; },
+    sceneDayColors: function() { return { sky: SK_DAY_SKY.slice(), ground: SK_DAY_GROUND.slice(), tones: _safePlainCopy(SK_DAY_TONES) }; },
     riderFigure3D: riderFigure3D,
     stageLabel: function(id, level) { return stageLabel(id, level); },
     ghostSimFor: ghostSimFor,
@@ -3348,6 +4007,13 @@ window.StemLab = window.StemLab || {
     missionLockConflicts: missionLockConflicts,
     planStepLockConflicts: planStepLockConflicts,
     investigationLockConflicts: investigationLockConflicts,
+    analyzeDragProjectile: analyzeDragProjectile,
+    analyzeBrakingWorkEnergy: analyzeBrakingWorkEnergy,
+    offlinePhysicsCoach: offlinePhysicsCoach,
+    w34BrakeSurfaces: W34_BRAKE_SURFACES,
+    screenCrisisText: _skScreenCrisisDetail,
+    fenceStudentText: _skFenceStudentText,
+    hintUsable: _skHintUsable,
     constants: {
       halfpipeHalfWidthM: HALFPIPE_HALF_WIDTH_M,
       halfpipeStepS: HALFPIPE_DT_S,
@@ -3366,6 +4032,14 @@ window.StemLab = window.StemLab || {
       airDensity: AIR_DENSITY
     }
   };
+  _deepFreeze(SURFACES);
+  _deepFreeze(PUMP_TIMINGS);
+  _deepFreeze(WINDS);
+  _deepFreeze(VEHICLES);
+  _deepFreeze(BODY_POSITIONS);
+  _deepFreeze(LEGACY_TRICKS);
+  _deepFreeze(W34_BRAKE_SURFACES);
+  _deepFreeze(window.__alloSkatePhysicsPure);
 
   function installStyles() {
     if (typeof document === 'undefined' || document.getElementById('skatelab-physics-v2-css')) return;
@@ -3429,7 +4103,14 @@ window.StemLab = window.StemLab || {
       '.skatelab-shell[data-skatelab-look=day] .sk-header{background:linear-gradient(135deg,#ffffff 0%,#eef6fb 56%,#e2f1f7 100%);border-color:rgba(21,94,117,.42);box-shadow:0 8px 22px rgba(15,23,42,.10)}.skatelab-shell[data-skatelab-look=day] .sk-hero-badge{background:rgba(21,94,117,.09);border-color:rgba(21,94,117,.5)}.skatelab-shell[data-skatelab-look=day] .sk-hero-pill{background:#f1f5f9;border-color:#94a3b8}.skatelab-shell[data-skatelab-look=day] .sk-preset-chip{background:#fff7e6;border-color:#b45309}.skatelab-shell[data-skatelab-look=day] .sk-preset-chip:hover:not(:disabled){background:#fde9c0}.skatelab-shell[data-skatelab-look=day] .sk-back{background:#ffffff}.skatelab-shell[data-skatelab-look=day] .sk-view-switch button[aria-pressed=true]{background:#f6b83f;color:#251600}.skatelab-shell[data-skatelab-look=day] .sk-canvas-frame{background:#dff0fc;box-shadow:inset 0 0 0 1px rgba(71,85,105,.4),0 10px 26px rgba(15,23,42,.12)}.skatelab-shell[data-skatelab-look=day] .sk-start-handle{border-color:#92400e;color:#92400e;background:rgba(255,255,255,.62)}.skatelab-shell[data-skatelab-look=day] .sk-start-handle:hover{background:rgba(255,255,255,.85)}.skatelab-shell[data-skatelab-look=day] .sk-ebar-fill.is-negative{background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.65) 3px 6px)}.skatelab-shell[data-skatelab-look=day] .sk-ledger-potential{background:var(--sk-pe)}.skatelab-shell[data-skatelab-look=day] .sk-run[aria-disabled=true],.skatelab-shell[data-skatelab-look=day] .sk-run:disabled{opacity:1;background:#e7dcc6;color:#3f2a05;box-shadow:none}',
       '@media(forced-colors:active){.sk-start-handle{forced-color-adjust:none;border-color:CanvasText;color:CanvasText;background:Canvas}.sk-ghost-note,.sk-quickstart{border-color:CanvasText!important}}',
       '@media(forced-colors:active){.sk-mission,.sk-mission-banner,.sk-assignment,.sk-vocab-term,.sk-vocab-def,.sk-access{border-color:CanvasText!important}.sk-mission-meter span{forced-color-adjust:none;background:CanvasText!important}}',
-      '@media(prefers-reduced-motion:reduce){.skatelab-shell *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}@media(forced-colors:active){.skatelab-shell button,.skatelab-shell input,.skatelab-shell select,.skatelab-shell textarea,.sk-stage,.sk-controls,.sk-panel,.sk-metric,.sk-switch,.sk-timeline{forced-color-adjust:auto;border-color:CanvasText!important}.skatelab-shell button:focus-visible,.skatelab-shell input:focus-visible,.skatelab-shell select:focus-visible,.skatelab-shell textarea:focus-visible,.skatelab-shell summary:focus-visible{outline:3px solid Highlight!important}.sk-canvas-frame{border:2px solid CanvasText}.sk-canvas-summary,.sk-model-note{border-color:CanvasText!important}}'
+      '@media(prefers-reduced-motion:reduce){.skatelab-shell *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}@media(forced-colors:active){.skatelab-shell button,.skatelab-shell input,.skatelab-shell select,.skatelab-shell textarea,.sk-stage,.sk-controls,.sk-panel,.sk-metric,.sk-switch,.sk-timeline{forced-color-adjust:auto;border-color:CanvasText!important}.skatelab-shell button:focus-visible,.skatelab-shell input:focus-visible,.skatelab-shell select:focus-visible,.skatelab-shell textarea:focus-visible,.skatelab-shell summary:focus-visible{outline:3px solid Highlight!important}.sk-canvas-frame{border:2px solid CanvasText}.sk-canvas-summary,.sk-model-note{border-color:CanvasText!important}}',
+      // Wave 34: accessible sr-only tables, 3-theme safety hotline banner, and non-default Gap/Flat deep labs + offline coach.
+      '.skatelab-shell .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}',
+      '.sk-safety-banner{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:2px solid #f87171;background:#450a0a;color:#fef2f2;display:grid;gap:6px;font-size:.84rem;line-height:1.45}.sk-safety-banner.is-nudge{border-color:#f6b83f;background:#422006;color:#fefce8}.sk-safety-banner strong{color:inherit}.skatelab-shell[data-skatelab-look=day] .sk-safety-banner{background:#fef2f2;border-color:#b91c1c;color:#7f1d1d}.skatelab-shell[data-skatelab-look=day] .sk-safety-banner.is-nudge{background:#fffbeb;border-color:#92400e;color:#78350f}.theme-contrast .skatelab-shell .sk-safety-banner,.theme-contrast .skatelab-shell .sk-safety-banner.is-nudge{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
+      '.sk-w34-wrap{display:grid;gap:12px;margin-top:12px}.sk-w34-lab{display:grid;gap:10px}.sk-w34-lab h3{margin:0;font-size:.96rem;color:var(--sk-text)}.sk-w34-lab h4{margin:0;font-size:.84rem;color:var(--sk-text)}.sk-w34-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.sk-w34-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.sk-w34-kpi{border:1px solid var(--sk-border);border-radius:10px;padding:8px 10px;background:var(--sk-bg)}.sk-w34-kpi strong{display:block;font-size:.96rem;color:var(--sk-text);font-variant-numeric:tabular-nums}.sk-w34-kpi span{display:block;font-size:.7rem;color:var(--sk-muted);margin-top:2px}',
+      '.sk-w34-svg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;border:1px solid var(--sk-border);border-radius:10px;background:var(--sk-bg)}.sk-w34-forecast{border:1px solid var(--sk-border);border-radius:12px;padding:10px 12px;background:var(--sk-bg);display:grid;gap:8px}.sk-w34-choices{display:grid;gap:6px}.sk-w34-choice{text-align:left;border:1px solid var(--sk-border);border-radius:9px;padding:8px 10px;background:var(--sk-panel);color:var(--sk-text);font-size:.78rem;font-weight:700;cursor:pointer}.sk-w34-choice[aria-pressed=true]{border:2px solid var(--sk-cyan);background:var(--sk-bg);color:var(--sk-text)}.sk-w34-primary{border:0;border-radius:10px;background:#f6b83f;color:#1c1000;font-weight:850;padding:8px 14px;cursor:pointer}.sk-w34-primary:disabled{opacity:.55;cursor:not-allowed}.sk-w34-verdict{margin:0;padding:9px 11px;border-radius:10px;border-left:3px solid var(--sk-cyan);background:var(--sk-panel);color:var(--sk-text);font-size:.78rem;line-height:1.45}.sk-w34-verdict.is-good{border-left-color:var(--sk-green)}.sk-w34-verdict.is-why{border-left-color:var(--sk-accent)}.sk-w34-chips{display:flex;flex-wrap:wrap;gap:6px}.sk-w34-chip{border:1px solid var(--sk-border);border-radius:999px;padding:5px 10px;background:var(--sk-bg);color:var(--sk-text);font-size:.74rem;font-weight:700;cursor:pointer}.sk-w34-chip[aria-pressed=true]{border:2px solid var(--sk-cyan)}.sk-w34-coach-out{margin:0;padding:9px 11px;border-radius:10px;border:1px solid var(--sk-border);background:var(--sk-bg);color:var(--sk-text);font-size:.8rem;line-height:1.48}',
+      '.theme-contrast .skatelab-shell .sk-w34-primary{background:#ffff00!important;color:#000000!important;border:2px solid #ffff00!important}.theme-contrast .skatelab-shell .sk-w34-primary:disabled{background:#000000!important;color:#ffff00!important;border:2px dashed #ffff00!important;opacity:1!important}.theme-contrast .skatelab-shell .sk-w34-choice[aria-pressed=true],.theme-contrast .skatelab-shell .sk-w34-chip[aria-pressed=true]{border:2px solid #00ff00!important;background:#000000!important;color:#ffff00!important}',
+      '@media(forced-colors:active){.sk-safety-banner,.sk-w34-kpi,.sk-w34-svg,.sk-w34-forecast,.sk-w34-choice,.sk-w34-chip,.sk-w34-verdict,.sk-w34-coach-out{border-color:CanvasText!important}}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -6335,7 +7016,7 @@ window.StemLab = window.StemLab || {
           : fillTemplate(__alloT('stem.skatelab.canvas_footer_load_ideal', 'load {load} g | peak {peak} g | ideal air'), {
             load: sample.normalG.toFixed(1), peak: getLandingPeakG(sim).toFixed(1) })),
       config.predictionLocked, config.guessSaved, gapLanded3D
-        ? Object.assign({}, outcomeMarkerStyle(sim), laneInFooter3D && sim.hasLandingContact ? { extra: laneText } : {})
+        ? _safeMerge(outcomeMarkerStyle(sim), laneInFooter3D && sim.hasLandingContact ? { extra: laneText } : null)
         : null);
   }
 
@@ -8402,6 +9083,7 @@ window.StemLab = window.StemLab || {
     color: 'amber',
     category: 'science',
     gradeRange: '6-12',
+    _engine: window.__alloSkatePhysicsPure,
     questHooks: [
       {
         id: 'sk_run_model',
@@ -8486,39 +9168,56 @@ window.StemLab = window.StemLab || {
       var setStemLabTool = ctx.setStemLabTool;
       skatelabTranslate = typeof ctx.t === 'function' ? ctx.t : null;
 
-      var rawSeeded = toolData && toolData.skatelab;
-      var seeded = (rawSeeded && typeof rawSeeded === 'object' && !Array.isArray(rawSeeded)) ? rawSeeded : {};
-      var d = Object.assign({}, DEFAULTS, seeded);
-      d.stats = Object.assign({}, DEFAULTS.stats, (seeded.stats && typeof seeded.stats === 'object' && !Array.isArray(seeded.stats)) ? seeded.stats : {});
-      d.runViews = Object.assign({}, (seeded.runViews && typeof seeded.runViews === 'object' && !Array.isArray(seeded.runViews)) ? seeded.runViews : {});
-      d.runSurfaces = Object.assign({}, (seeded.runSurfaces && typeof seeded.runSurfaces === 'object' && !Array.isArray(seeded.runSurfaces)) ? seeded.runSurfaces : {});
+      var _ctxRef = React.useRef(ctx);
+      _ctxRef.current = ctx;
+      var _stopTTSRef = React.useRef(ctx.stopTTS);
+      _stopTTSRef.current = ctx.stopTTS;
+      var _setToolDataRef = React.useRef(setToolData);
+      _setToolDataRef.current = setToolData;
+      var _awardXPRef = React.useRef(ctx.awardXP);
+      _awardXPRef.current = ctx.awardXP;
+      var _onSafetyFlagRef = React.useRef(ctx.onSafetyFlag);
+      _onSafetyFlagRef.current = ctx.onSafetyFlag;
+      var _mountedRef = React.useRef(false);
+      var hintReqSeqRef = React.useRef(0);
+
+      var rawSeeded = _safeOwnGet(toolData, 'skatelab', null);
+      var seeded = (rawSeeded && typeof rawSeeded === 'object' && !Array.isArray(rawSeeded)) ? _safePlainCopy(rawSeeded) : {};
+      var d = _safeMerge(DEFAULTS, seeded);
+      d.stats = _safeMerge(DEFAULTS.stats, (seeded.stats && typeof seeded.stats === 'object' && !Array.isArray(seeded.stats)) ? seeded.stats : null);
+      d.runViews = _safePlainCopy((seeded.runViews && typeof seeded.runViews === 'object' && !Array.isArray(seeded.runViews)) ? seeded.runViews : null);
+      d.runSurfaces = _safePlainCopy((seeded.runSurfaces && typeof seeded.runSurfaces === 'object' && !Array.isArray(seeded.runSurfaces)) ? seeded.runSurfaces : null);
       d.experiments = logEntriesOf(seeded.experiments);
       d.estimateCredits = Array.isArray(seeded.estimateCredits) ? seeded.estimateCredits : [];
       d.xpCredits = Array.isArray(seeded.xpCredits) ? seeded.xpCredits : [];
-      d.predictionStats = Object.assign({}, DEFAULTS.predictionStats, seeded.predictionStats || {});
-      d.misconceptionTally = Object.assign({}, seeded.misconceptionTally || {});
-      d.logView = Object.assign({}, DEFAULTS.logView, seeded.logView || {});
-      d.cer = seeded.cer && typeof seeded.cer === 'object' ? seeded.cer : {};
-      d.missions = seeded.missions && typeof seeded.missions === 'object' ? seeded.missions : {};
+      d.xpCreditsByProfile = (seeded.xpCreditsByProfile && typeof seeded.xpCreditsByProfile === 'object' && !Array.isArray(seeded.xpCreditsByProfile))
+        ? _safePlainCopy(seeded.xpCreditsByProfile)
+        : {};
+      d.predictionStats = _safeMerge(DEFAULTS.predictionStats, seeded.predictionStats);
+      d.misconceptionTally = _safePlainCopy(seeded.misconceptionTally);
+      d.logView = _safeMerge(DEFAULTS.logView, seeded.logView);
+      d.cer = (seeded.cer && typeof seeded.cer === 'object' && !Array.isArray(seeded.cer)) ? _safePlainCopy(seeded.cer) : {};
+      d.missions = (seeded.missions && typeof seeded.missions === 'object' && !Array.isArray(seeded.missions)) ? _safePlainCopy(seeded.missions) : {};
       d.moonSeen = Array.isArray(seeded.moonSeen) ? seeded.moonSeen : [];
+      d.offlineCoachQ = typeof seeded.offlineCoachQ === 'string' ? seeded.offlineCoachQ : '';
 
       // Stage C (b): saves from before predict-first stored estimateChallenge:
       // false. Turn it on once (flag _predictDefaultV = 2), then respect the
       // learner's own choice.
-      var predictMigrate = !!toolData.skatelab && !seeded._predictDefaultV;
+      var predictMigrate = !!rawSeeded && !seeded._predictDefaultV;
       if (predictMigrate && seeded.estimateChallenge === false) d.estimateChallenge = true;
 
       // Stage C P4-3: teacher settings. Students get the locked values; the
       // teacher (ctx.isTeacherMode) keeps every control free to explore.
       var teacherView = ctx.isTeacherMode === true;
-      var teacherSettings = seeded.teacher && typeof seeded.teacher === 'object' ? seeded.teacher : {};
-      var teacherLocks = teacherSettings.locks && typeof teacherSettings.locks === 'object' ? teacherSettings.locks : {};
+      var teacherSettings = (seeded.teacher && typeof seeded.teacher === 'object' && !Array.isArray(seeded.teacher)) ? _safePlainCopy(seeded.teacher) : {};
+      var teacherLocks = (teacherSettings.locks && typeof teacherSettings.locks === 'object' && !Array.isArray(teacherSettings.locks)) ? _safePlainCopy(teacherSettings.locks) : {};
       function isLocked(key) {
         return !teacherView && hasTeacherLock(teacherLocks, key);
       }
       function withLocks(state) {
-        var effective = Object.assign({}, state || {});
-        TEACHER_LOCK_KEYS.forEach(function(key) { if (isLocked(key)) effective[key] = teacherLocks[key]; });
+        var effective = _safePlainCopy(state);
+        TEACHER_LOCK_KEYS.forEach(function(key) { if (isLocked(key) && _isSafeKey(key)) effective[key] = _safeOwnGet(teacherLocks, key, effective[key]); });
         return effective;
       }
       d = withLocks(d);
@@ -8526,30 +9225,39 @@ window.StemLab = window.StemLab || {
       var scaffoldLevel = scaffoldLevelFor(ctx.gradeBand, ctx.gradeLevel, d.scaffoldLevel);
       var autoScaffoldLevel = scaffoldLevelFor(ctx.gradeBand, ctx.gradeLevel, null);
 
-      if (!toolData.skatelab && typeof setToolData === 'function') {
+      if (!rawSeeded && typeof setToolData === 'function') {
         setToolData(function(previous) {
-          previous = previous || {};
-          return Object.assign({}, previous, { skatelab: Object.assign({}, DEFAULTS, { _predictDefaultV: 2 }) });
+          return _safeMerge(previous, { skatelab: _safeMerge(DEFAULTS, { _predictDefaultV: 2 }) });
         });
       }
 
       function upd(patch) {
-        if (typeof setToolData !== 'function') return;
-        setToolData(function(previous) {
-          previous = previous || {};
-          var rawCur = previous && previous.skatelab;
-          var safeCur = (rawCur && typeof rawCur === 'object' && !Array.isArray(rawCur)) ? rawCur : {};
-          var current = Object.assign({}, DEFAULTS, safeCur);
-          current.stats = Object.assign({}, DEFAULTS.stats, current.stats || {});
-          current.runViews = Object.assign({}, current.runViews || {});
-          current.runSurfaces = Object.assign({}, current.runSurfaces || {});
+        var setter = _setToolDataRef.current;
+        if (typeof setter !== 'function') return;
+        setter(function(previous) {
+          var prevAll = _safePlainCopy(previous);
+          var rawCur = _safeOwnGet(prevAll, 'skatelab', null);
+          var safeCur = (rawCur && typeof rawCur === 'object' && !Array.isArray(rawCur)) ? _safePlainCopy(rawCur) : {};
+          var current = _safeMerge(DEFAULTS, safeCur);
+          current.stats = _safeMerge(DEFAULTS.stats, current.stats);
+          current.runViews = _safePlainCopy(current.runViews);
+          current.runSurfaces = _safePlainCopy(current.runSurfaces);
           current.experiments = logEntriesOf(current.experiments);
           current.estimateCredits = Array.isArray(current.estimateCredits) ? current.estimateCredits : [];
           current.xpCredits = Array.isArray(current.xpCredits) ? current.xpCredits : [];
+          current.xpCreditsByProfile = (current.xpCreditsByProfile && typeof current.xpCreditsByProfile === 'object' && !Array.isArray(current.xpCreditsByProfile))
+            ? _safePlainCopy(current.xpCreditsByProfile)
+            : {};
           var values = typeof patch === 'function' ? patch(current) : patch;
-          return Object.assign({}, previous, { skatelab: Object.assign({}, current, values || {}) });
+          return _safeMerge(prevAll, { skatelab: _safeMerge(current, values) });
         });
       }
+
+      // ── Profile-Scoped XP Deduplication & First-Reveal Lock ──
+      var _rawProfileId = ctx && (ctx.activeProfileId || (ctx.activeProfile && ctx.activeProfile.id));
+      var _activeProfileKey = (_rawProfileId != null && String(_rawProfileId).trim() !== '' && _isSafeKey(String(_rawProfileId).trim()))
+        ? String(_rawProfileId).trim()
+        : 'default';
 
       var mode = d.mode === 'gap' ? 'gap' : (d.mode === 'flat' ? 'flat' : 'halfpipe');
       var viewMode = d.viewMode === '3d' ? '3d' : '2d';
@@ -8638,7 +9346,216 @@ window.StemLab = window.StemLab || {
       var lastTelemetryPaintRef = React.useRef(0);
       var announceTimerRef = React.useRef(null);
       var announcedPhaseRef = React.useRef(null);
-      var xpAwardedRef = React.useRef({});
+      var xpAwardedRef = React.useRef(Object.create(null));
+
+      // Wave 34 interactive lab states (unconditional hooks; UI renders strictly in mode === 'gap' | 'flat').
+      var w34DragSpeedState = React.useState(10);
+      var w34DragSpeed = w34DragSpeedState[0], setW34DragSpeed = w34DragSpeedState[1];
+      var w34DragAngleState = React.useState(38);
+      var w34DragAngle = w34DragAngleState[0], setW34DragAngle = w34DragAngleState[1];
+      var w34DragDropState = React.useState(0.8);
+      var w34DragDrop = w34DragDropState[0], setW34DragDrop = w34DragDropState[1];
+      var w34DragMassState = React.useState(62);
+      var w34DragMass = w34DragMassState[0], setW34DragMass = w34DragMassState[1];
+      var w34DragPickState = React.useState('');
+      var w34DragPick = w34DragPickState[0], setW34DragPick = w34DragPickState[1];
+      var w34DragRevealState = React.useState(null);
+      var w34DragReveal = w34DragRevealState[0], setW34DragReveal = w34DragRevealState[1];
+
+      var w34BrakeSurfState = React.useState('concrete');
+      var w34BrakeSurf = w34BrakeSurfState[0], setW34BrakeSurf = w34BrakeSurfState[1];
+      var w34BrakeSpeedState = React.useState(8);
+      var w34BrakeSpeed = w34BrakeSpeedState[0], setW34BrakeSpeed = w34BrakeSpeedState[1];
+      var w34BrakeMassState = React.useState(62);
+      var w34BrakeMass = w34BrakeMassState[0], setW34BrakeMass = w34BrakeMassState[1];
+      var w34BrakePickState = React.useState('');
+      var w34BrakePick = w34BrakePickState[0], setW34BrakePick = w34BrakePickState[1];
+      var w34BrakeRevealState = React.useState(null);
+      var w34BrakeReveal = w34BrakeRevealState[0], setW34BrakeReveal = w34BrakeRevealState[1];
+
+      var w34CoachAnsState = React.useState('');
+      var w34CoachAns = w34CoachAnsState[0], setW34CoachAns = w34CoachAnsState[1];
+
+      function _hasProfileXp(stateObj, xpId) {
+        if (!_isSafeKey(xpId)) return true;
+        var comp = _activeProfileKey + '::' + xpId;
+        if (xpAwardedRef.current[comp]) return true;
+        var byProf = stateObj && stateObj.xpCreditsByProfile && typeof stateObj.xpCreditsByProfile === 'object'
+          ? stateObj.xpCreditsByProfile
+          : null;
+        var profMap = byProf ? _safeOwnGet(byProf, _activeProfileKey, null) : null;
+        if (profMap && typeof profMap === 'object' && _safeOwnGet(profMap, xpId, false)) return true;
+        if (_activeProfileKey === 'default' && stateObj && Array.isArray(stateObj.xpCredits) && stateObj.xpCredits.indexOf(xpId) !== -1) {
+          return true;
+        }
+        return false;
+      }
+      function _profileXpCountWithPrefix(stateObj, prefix) {
+        var seen = Object.create(null);
+        var byProf = stateObj && stateObj.xpCreditsByProfile && typeof stateObj.xpCreditsByProfile === 'object'
+          ? stateObj.xpCreditsByProfile
+          : null;
+        var profMap = byProf ? _safeOwnGet(byProf, _activeProfileKey, null) : null;
+        if (profMap && typeof profMap === 'object') {
+          Object.keys(profMap).forEach(function(k) {
+            if (_isSafeKey(k) && profMap[k] && String(k).indexOf(prefix) === 0) seen[k] = true;
+          });
+        }
+        if (_activeProfileKey === 'default' && stateObj && Array.isArray(stateObj.xpCredits)) {
+          stateObj.xpCredits.forEach(function(k) {
+            if (_isSafeKey(String(k)) && String(k).indexOf(prefix) === 0) seen[String(k)] = true;
+          });
+        }
+        return Object.keys(seen).length;
+      }
+      function _markProfileXpInMap(currentByProf, idList) {
+        var nextByProf = _safePlainCopy(currentByProf);
+        var profMap = _safePlainCopy(_safeOwnGet(nextByProf, _activeProfileKey, null));
+        for (var xi = 0; xi < idList.length; xi++) {
+          var xid = idList[xi];
+          if (_isSafeKey(xid)) profMap[xid] = true;
+        }
+        nextByProf[_activeProfileKey] = profMap;
+        return nextByProf;
+      }
+      function commitLabForecastXP(dedupKey, isCorrect, awardId, points, reason) {
+        if (!_isSafeKey(dedupKey) || !_isSafeKey(awardId)) return { awarded: false, wasLocked: true };
+        var wasLocked = _hasProfileXp(d, dedupKey);
+        xpAwardedRef.current[_activeProfileKey + '::' + dedupKey] = true;
+        upd(function(current) {
+          var nextByProf = _markProfileXpInMap(current.xpCreditsByProfile, [dedupKey]);
+          if (_activeProfileKey === 'default' && isCorrect && !wasLocked) {
+            var nextCredits = (current.xpCredits || []).slice();
+            if (nextCredits.indexOf(awardId) === -1) nextCredits.push(awardId);
+            return { xpCreditsByProfile: nextByProf, xpCredits: nextCredits };
+          }
+          return { xpCreditsByProfile: nextByProf };
+        });
+        var awarded = !wasLocked && !!isCorrect;
+        if (awarded && typeof _awardXPRef.current === 'function' && points > 0) {
+          try { _awardXPRef.current(awardId, points, reason); } catch (err) {}
+        }
+        return { awarded: awarded, wasLocked: wasLocked };
+      }
+
+      // ── 4-Layer Normalized Crisis Screening (Pure Render + Post-Commit useEffect + Clear Reset) ──
+      function _collectSkateTextChannels(toolObj) {
+        var srcObj = (toolObj && typeof toolObj === 'object' && !Array.isArray(toolObj)) ? toolObj : {};
+        var list = [];
+        var hyp = _safeOwnGet(srcObj, 'hypothesis', '');
+        if (typeof hyp === 'string' && hyp.trim()) list.push({ id: 'hypothesis', text: hyp });
+        var cerObj = _safeOwnGet(srcObj, 'cer', null);
+        if (cerObj && typeof cerObj === 'object' && !Array.isArray(cerObj)) {
+          var cerKeys = Object.keys(cerObj);
+          for (var ci = 0; ci < cerKeys.length; ci++) {
+            var invKey = cerKeys[ci];
+            if (!_isSafeKey(invKey)) continue;
+            var rec = _safeOwnGet(cerObj, invKey, null);
+            if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+            var fields = ['claim', 'evidence', 'reasoning'];
+            for (var fi = 0; fi < fields.length; fi++) {
+              var fld = fields[fi];
+              var fval = _safeOwnGet(rec, fld, '');
+              if (typeof fval === 'string' && fval.trim()) {
+                list.push({ id: 'cer_' + invKey + '_' + fld, text: fval });
+              }
+            }
+          }
+        }
+        var coachQ = _safeOwnGet(srcObj, 'offlineCoachQ', '');
+        if (typeof coachQ === 'string' && coachQ.trim()) list.push({ id: 'offline_coach', text: coachQ });
+        return list;
+      }
+      function _evalSkateCrisis(toolObj) {
+        var channels = _collectSkateTextChannels(toolObj);
+        var crisisHits = [];
+        var nudgeHits = [];
+        for (var ci = 0; ci < channels.length; ci++) {
+          var ch = channels[ci];
+          var res = _skScreenCrisisDetail(ch.text, null, 'stem_skatelab_' + ch.id);
+          var norm = _skNormalizeCrisisText(ch.text);
+          if (res && res.crisis) {
+            crisisHits.push({ channelId: ch.id, rawText: ch.text, norm: norm, detail: res, sig: ch.id + '::block::' + norm });
+          } else if (res && res.nudge) {
+            nudgeHits.push({ channelId: ch.id, rawText: ch.text, norm: norm, detail: res, sig: ch.id + '::nudge::' + norm });
+          }
+        }
+        return {
+          channels: channels,
+          crisisHits: crisisHits,
+          nudgeHits: nudgeHits,
+          crisis: crisisHits.length > 0 ? crisisHits[0].detail : null,
+          nudge: crisisHits.length === 0 && nudgeHits.length > 0 ? nudgeHits[0].detail : null
+        };
+      }
+      var _crisisEval = _evalSkateCrisis(d);
+      var _activeCrisisDetail = _crisisEval.crisis;
+      var _activeNudgeDetail = _crisisEval.nudge;
+      var _reportedCrisisRef = React.useRef({ profile: _activeProfileKey, keys: Object.create(null) });
+      var _crisisChannelsSig = _crisisEval.channels.map(function(c) { return c.id + ':' + _skNormalizeCrisisText(c.text); }).join('\u001F');
+      var _activeCrisisAction = _activeCrisisDetail ? ('block:' + _activeCrisisDetail.layer) : (_activeNudgeDetail ? ('nudge:' + _activeNudgeDetail.layer) : 'none');
+
+      React.useEffect(function() {
+        if (_reportedCrisisRef.current.profile !== _activeProfileKey) {
+          _reportedCrisisRef.current = { profile: _activeProfileKey, keys: Object.create(null) };
+        }
+        var activeHits = _crisisEval.crisisHits.length > 0 ? _crisisEval.crisisHits : _crisisEval.nudgeHits;
+        var currentSet = Object.create(null);
+        for (var ai = 0; ai < activeHits.length; ai++) {
+          currentSet[activeHits[ai].sig] = true;
+        }
+        var tracked = _reportedCrisisRef.current.keys;
+        var trackedKeys = Object.keys(tracked);
+        for (var ti = 0; ti < trackedKeys.length; ti++) {
+          if (!currentSet[trackedKeys[ti]]) delete tracked[trackedKeys[ti]];
+        }
+        for (var fi = 0; fi < activeHits.length; fi++) {
+          var hit = activeHits[fi];
+          if (!tracked[hit.sig]) {
+            tracked[hit.sig] = true;
+            _skScreenCrisisDetail(hit.rawText, _onSafetyFlagRef.current, 'stem_skatelab_' + hit.channelId);
+          }
+        }
+      }, [_activeProfileKey, _crisisChannelsSig, _activeCrisisAction]);
+
+      function _hasLivePersistedCrisis(fireOnDetect) {
+        var curCtx = _ctxRef.current || ctx;
+        var liveTD = _safeOwnGet(curCtx && curCtx.toolData, 'skatelab', null);
+        var evalSource = (liveTD && typeof liveTD === 'object' && !Array.isArray(liveTD)) ? _safePlainCopy(liveTD) : d;
+        var ev = _evalSkateCrisis(evalSource);
+        if (ev.crisis) {
+          if (fireOnDetect) {
+            if (_reportedCrisisRef.current.profile !== _activeProfileKey) {
+              _reportedCrisisRef.current = { profile: _activeProfileKey, keys: Object.create(null) };
+            }
+            var topHit = ev.crisisHits[0];
+            if (topHit && !_reportedCrisisRef.current.keys[topHit.sig]) {
+              _reportedCrisisRef.current.keys[topHit.sig] = true;
+              _skScreenCrisisDetail(topHit.rawText, _onSafetyFlagRef.current, 'stem_skatelab_' + topHit.channelId);
+            }
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function _renderSafetyBanner() {
+        var banner = _activeCrisisDetail || _activeNudgeDetail;
+        if (!banner) return null;
+        var isCrit = !!banner.crisis;
+        return h('div', {
+          role: 'alert',
+          'aria-live': 'assertive',
+          'aria-atomic': 'true',
+          'data-skatelab-safety-banner': isCrit ? 'crisis' : 'nudge',
+          className: 'sk-safety-banner' + (isCrit ? '' : ' is-nudge')
+        },
+          h('strong', null, isCrit
+            ? tr('stem.skatelab.w34_safety_title', 'Support is available right now')
+            : tr('stem.skatelab.w34_nudge_title', 'Check in with a trusted adult')),
+          h('span', null, banner.message)
+        );
+      }
       // Inline confirm for deleting log rows (window.confirm does not work in
       // Gemini Canvas): { kind: 'row', id } or { kind: 'all' }.
       var confirmState = React.useState(null);
@@ -8946,13 +9863,13 @@ window.StemLab = window.StemLab || {
       function awardRunXp(finishedSim, finishedSignature, estimateCredited, predictionOutcome) {
         var awards = [];
         if (predictionOutcome) {
-          var predictAwards = d.xpCredits.filter(function(id) { return String(id).indexOf('skatelab_predict_') === 0; }).length;
+          var predictAwards = _profileXpCountWithPrefix(d, 'skatelab_predict_');
           if (predictAwards < 25) {
             awards.push({ id: 'skatelab_predict_' + signatureHash(finishedSignature + '|' + predictionOutcome.promptId), points: 2,
               reason: __alloT('stem.skatelab.xp_prediction', 'Skate Lab: made a prediction and checked it against the model') });
           }
         }
-        var setupCredits = d.xpCredits.filter(function(id) { return String(id).indexOf('skatelab_setup_') === 0; }).length;
+        var setupCredits = _profileXpCountWithPrefix(d, 'skatelab_setup_');
         if (setupCredits < 30) {
           awards.push({ id: 'skatelab_setup_' + signatureHash(finishedSignature), points: 2,
             reason: __alloT('stem.skatelab.xp_new_setup', 'Skate Lab: tested a new physics setup') });
@@ -8978,19 +9895,19 @@ window.StemLab = window.StemLab || {
             reason: __alloT('stem.skatelab.xp_flat_stop', 'Skate Lab: measured a friction stop') });
         }
         if (estimateCredited) {
-          var estimateAwards = d.xpCredits.filter(function(id) { return String(id).indexOf('skatelab_estimate_') === 0; }).length;
+          var estimateAwards = _profileXpCountWithPrefix(d, 'skatelab_estimate_');
           if (estimateAwards < 20) {
             awards.push({ id: 'skatelab_estimate_' + signatureHash(finishedSignature), points: 5,
               reason: __alloT('stem.skatelab.xp_estimate', 'Skate Lab: estimate within 10%') });
           }
         }
         var fresh = awards.filter(function(award) {
-          return d.xpCredits.indexOf(award.id) === -1 && !xpAwardedRef.current[award.id];
+          return !_hasProfileXp(d, award.id);
         });
         fresh.forEach(function(award) {
-          xpAwardedRef.current[award.id] = true;
-          if (typeof ctx.awardXP === 'function') {
-            try { ctx.awardXP(award.id, award.points, award.reason); } catch (err) {}
+          xpAwardedRef.current[_activeProfileKey + '::' + award.id] = true;
+          if (typeof _awardXPRef.current === 'function') {
+            try { _awardXPRef.current(award.id, award.points, award.reason); } catch (err) {}
           }
         });
         return fresh.map(function(award) { return award.id; });
@@ -9067,13 +9984,14 @@ window.StemLab = window.StemLab || {
         missionResults.forEach(function(missionResult) {
           if (!missionResult.done) return;
           var xpId = 'skatelab_mission_' + missionResult.id;
-          if (!(d.missions[missionResult.id] && d.missions[missionResult.id].done)) newlyDone.push(missionResult.id);
-          if (d.xpCredits.indexOf(xpId) !== -1 || xpAwardedRef.current[xpId]) return;
-          xpAwardedRef.current[xpId] = true;
+          var curMRec = _safeOwnGet(d.missions, missionResult.id, null);
+          if (!(curMRec && curMRec.done)) newlyDone.push(missionResult.id);
+          if (_hasProfileXp(d, xpId)) return;
+          xpAwardedRef.current[_activeProfileKey + '::' + xpId] = true;
           missionXpIds.push(xpId);
-          if (typeof ctx.awardXP === 'function') {
+          if (typeof _awardXPRef.current === 'function') {
             try {
-              ctx.awardXP(xpId, getMission(missionResult.id).xp, fillTemplate(__alloT('stem.skatelab.xp_mission', 'Skate Lab mission complete: {title}'), {
+              _awardXPRef.current(xpId, getMission(missionResult.id).xp, fillTemplate(__alloT('stem.skatelab.xp_mission', 'Skate Lab mission complete: {title}'), {
                 title: missionText(missionResult.id).title
               }));
             } catch (err) {}
@@ -9104,18 +10022,21 @@ window.StemLab = window.StemLab || {
         var runNumbers = runValues(finishedSim);
 
         upd(function(current) {
-          var stats = Object.assign({}, current.stats || DEFAULTS.stats);
+          var stats = _safeMerge(DEFAULTS.stats, current.stats);
           var alreadyCredited = (current.estimateCredits || []).indexOf(estimateKey) !== -1;
           var credit = estimateCredited && !alreadyCredited;
           stats.runs = (stats.runs || 0) + 1;
           stats.successful = (stats.successful || 0) + (simulationSuccessful(finishedSim) ? 1 : 0);
           stats.withinTen = (stats.withinTen || 0) + (credit ? 1 : 0);
-          var runViews = Object.assign({}, current.runViews || {});
-          runViews[runView] = true;
-          var runSurfaces = Object.assign({}, current.runSurfaces || {});
-          if (runSurface) runSurfaces[runSurface] = true;
+          var runViews = _safePlainCopy(current.runViews);
+          if (_isSafeKey(runView)) runViews[runView] = true;
+          var runSurfaces = _safePlainCopy(current.runSurfaces);
+          if (runSurface && _isSafeKey(runSurface)) runSurfaces[runSurface] = true;
           var xpCredits = (current.xpCredits || []).slice();
-          newXpIds.forEach(function(id) { if (xpCredits.indexOf(id) === -1) xpCredits.push(id); });
+          if (_activeProfileKey === 'default') {
+            newXpIds.forEach(function(id) { if (xpCredits.indexOf(id) === -1) xpCredits.push(id); });
+          }
+          var xpCreditsByProfile = _markProfileXpInMap(current.xpCreditsByProfile, newXpIds);
           var entryId = Date.now();
           while ((current.experiments || []).some(function(existing) { return existing.id === entryId; })) entryId += 1;
           var entry = {
@@ -9147,11 +10068,12 @@ window.StemLab = window.StemLab || {
             entry.inv = activeInvestigation.id;
             entry.step = planStep;
           }
-          var missions = Object.assign({}, current.missions || {});
+          var missions = _safePlainCopy(current.missions);
           missionResults.forEach(function(missionResult) {
+            if (!_isSafeKey(missionResult.id)) return;
             var isActive = current.activeMission === missionResult.id;
             if (!isActive && !missionResult.done) return;
-            var next = Object.assign({ done: false, tries: 0 }, missions[missionResult.id] || {});
+            var next = _safeMerge({ done: false, tries: 0 }, _safeOwnGet(missions, missionResult.id, null));
             if (isActive) {
               next.tries = finite(next.tries, 0) + 1;
               next.last = missionResult.value != null && Number.isFinite(Number(missionResult.value))
@@ -9165,13 +10087,13 @@ window.StemLab = window.StemLab || {
           });
           var moonSeen = (current.moonSeen || []).slice();
           if (isMoonHalfpipe && moonSeen.indexOf(finishedHash) === -1) moonSeen = moonSeen.concat([finishedHash]).slice(-40);
-          var predictionStats = Object.assign({}, DEFAULTS.predictionStats, current.predictionStats || {});
-          var tally = Object.assign({}, current.misconceptionTally || {});
+          var predictionStats = _safeMerge(DEFAULTS.predictionStats, current.predictionStats);
+          var tally = _safePlainCopy(current.misconceptionTally);
           if (predictionOutcome) {
             predictionStats.made += 1;
             predictionStats.matched += predictionOutcome.matched ? 1 : 0;
-            if (predictionOutcome.misconception) {
-              tally[predictionOutcome.misconception] = (tally[predictionOutcome.misconception] || 0) + 1;
+            if (predictionOutcome.misconception && _isSafeKey(predictionOutcome.misconception)) {
+              tally[predictionOutcome.misconception] = (finite(_safeOwnGet(tally, predictionOutcome.misconception, 0), 0)) + 1;
             }
           }
           return {
@@ -9192,7 +10114,8 @@ window.StemLab = window.StemLab || {
               : (current.estimateCredits || []),
             // Never trimmed: a dropped id would pay again. Every id family is
             // capped (predict 25, setup 30, estimate 20) or one-time.
-            xpCredits: xpCredits
+            xpCredits: xpCredits,
+            xpCreditsByProfile: xpCreditsByProfile
           };
         });
       }
@@ -9204,10 +10127,25 @@ window.StemLab = window.StemLab || {
       }
 
       // ---- Stage C P5-1 speech and sound ----
-      // The app's mute is __alloIsGlobalMuted(); _alloGlobalMute is the legacy flag.
+      // Fail-silent mute check covering __alloIsGlobalMuted() and all host mute flags.
       function globalMuted() {
-        try { if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true; } catch (err) {}
-        try { return !!(typeof window !== 'undefined' && window._alloGlobalMute); } catch (err) { return false; }
+        if (typeof window === 'undefined') return true;
+        try {
+          if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+        } catch (err) {
+          return true;
+        }
+        try {
+          if (window._alloGlobalMute || window.__alloGlobalMuted === true ||
+              window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+        } catch (err) {
+          return true;
+        }
+        try {
+          if (window.localStorage && (window.localStorage.getItem('alloflow-global-muted') === 'true' ||
+              window.localStorage.getItem('allo_global_muted') === '1')) return true;
+        } catch (err) {}
+        return false;
       }
       // STEAM Lab header narration switch: 'off' silences the Narrate phases
       // ("Read the result aloud" still speaks); unset or unreadable = not off.
@@ -9237,7 +10175,7 @@ window.StemLab = window.StemLab || {
       // (ctx.stopTTS; older hosts lack it) and this tool's own browser voice.
       function stopNarration() {
         speechGenRef.current++;
-        if (typeof ctx.stopTTS === 'function') { try { ctx.stopTTS(); } catch (err) {} }
+        if (typeof _stopTTSRef.current === 'function') { try { _stopTTSRef.current(); } catch (err) {} }
         stopOwnSpeech(false);
       }
       // Speaks through the host voice (ctx.callTTS) or the browser voice.
@@ -9324,7 +10262,27 @@ window.StemLab = window.StemLab || {
       React.useEffect(function() { if (headerNarrationOff()) stopOwnSpeech(true); });
 
       React.useEffect(function() {
+        _mountedRef.current = true;
+        function onGlobalMuteChanged() {
+          if (!globalMuted()) return;
+          speechGenRef.current++;
+          var activeHandle = sonifyHandleRef.current;
+          sonifyHandleRef.current = null;
+          if (activeHandle) { try { activeHandle.stop(); } catch (err) {} }
+          if (_mountedRef.current) setSonifyPlaying(false);
+          if (typeof _stopTTSRef.current === 'function') { try { _stopTTSRef.current(); } catch (err) {} }
+          ownUtterRef.current = null;
+          try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (err) {}
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('alloflow-mute-changed', onGlobalMuteChanged);
+        }
         return function() {
+          _mountedRef.current = false;
+          hintReqSeqRef.current++;
+          if (typeof window !== 'undefined' && window.removeEventListener) {
+            window.removeEventListener('alloflow-mute-changed', onGlobalMuteChanged);
+          }
           speechGenRef.current++;
           var handle = sonifyHandleRef.current;
           sonifyHandleRef.current = null;
@@ -9333,6 +10291,7 @@ window.StemLab = window.StemLab || {
             try { audioRef.current.close(); } catch (err) {}
           }
           audioRef.current = null;
+          if (typeof _stopTTSRef.current === 'function') { try { _stopTTSRef.current(); } catch (err) {} }
           stopOwnSpeech(false);
         };
       }, []);
@@ -9644,7 +10603,7 @@ window.StemLab = window.StemLab || {
         ? storedPrediction.promptId
         : (availablePrompts.length ? availablePrompts[(finite(d.predictionStats.made, 0)) % availablePrompts.length] : null);
       var predictionChoice = storedPrediction && storedPrediction.promptId === activePromptId &&
-        PREDICTION_PROMPTS[activePromptId] && PREDICTION_PROMPTS[activePromptId].options.indexOf(storedPrediction.choice) !== -1
+        _safeOwnGet(PREDICTION_PROMPTS, activePromptId, null) && _safeOwnGet(PREDICTION_PROMPTS, activePromptId, null).options.indexOf(storedPrediction.choice) !== -1
         ? storedPrediction.choice
         : null;
       var choiceMade = !!predictionChoice;
@@ -10757,7 +11716,7 @@ window.StemLab = window.StemLab || {
           var own = cachedRange(item.points);
           range = index === 0 ? { min: own.min, max: own.max } : { min: Math.min(range.min, own.min), max: Math.max(range.max, own.max) };
         });
-        function xOf(t) { return CHART_L + clamp(t / Math.max(0.000001, tMax), 0, 1) * (CHART_R - CHART_L); }
+        function xOf(timeVal) { return CHART_L + clamp(timeVal / Math.max(0.000001, tMax), 0, 1) * (CHART_R - CHART_L); }
         function yOf(v) { return CHART_B - (v - range.min) / (range.max - range.min) * (CHART_B - CHART_T); }
         var xTicks = tickValues(0, tMax, 5);
         var yTicks = tickValues(range.min, range.max, 3);
@@ -10817,8 +11776,8 @@ window.StemLab = window.StemLab || {
         var box = svg && svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
         if (!box || !(box.width > 0)) return;
         var units = (event.clientX - box.left) / box.width * CHART_W;
-        var t = (units - CHART_L) / (CHART_R - CHART_L) * tMax;
-        inspectPlayhead(clamp(t / Math.max(0.000001, sim.motionDuration), 0, 1), true);
+        var clickTime = (units - CHART_L) / (CHART_R - CHART_L) * tMax;
+        inspectPlayhead(clamp(clickTime / Math.max(0.000001, sim.motionDuration), 0, 1), true);
       }
 
       function scrubProps(label, valueText, tMax) {
@@ -10930,7 +11889,7 @@ window.StemLab = window.StemLab || {
                   h('strong', { className: 'sk-ebar-value' }, formatNumber(item.value, 0) + ' J'));
               })
             ),
-            h('div', Object.assign({ key: 'chart' }, scrubProps(__alloT('stem.skatelab.energy_chart_label', 'Energy-time graph: time cursor'), energyValueText, chartTMax)),
+            h('div', _safeMerge({ key: 'chart' }, scrubProps(__alloT('stem.skatelab.energy_chart_label', 'Energy-time graph: time cursor'), energyValueText, chartTMax)),
               timeChart('energy-chart', energyDefs.map(function(def) {
                 return {
                   id: def.id,
@@ -11063,7 +12022,7 @@ window.StemLab = window.StemLab || {
               }),
               h('li', { key: 'net', className: 'sk-fbd-net-item' }, h('span', { className: 'sk-legend-swatch sk-fbd-swatch sk-fbd-net', 'aria-hidden': 'true' }), fbdNetText)
             ),
-            h('div', Object.assign({ key: 'check' }, scrollRegionProps(__alloT('stem.skatelab.fbd_check_caption', 'Check: ΣF = m·a'))),
+            h('div', _safeMerge({ key: 'check' }, scrollRegionProps(__alloT('stem.skatelab.fbd_check_caption', 'Check: ΣF = m·a'))),
               h('table', { className: 'sk-num-table sk-fbd-check' },
                 h('caption', null, __alloT('stem.skatelab.fbd_check_caption', 'Check: ΣF = m·a')),
                 h('thead', null, h('tr', null,
@@ -11104,7 +12063,7 @@ window.StemLab = window.StemLab || {
         predictionLocked
           ? h('p', { className: 'sk-help' }, lockedPanelText)
           : [
-            h('div', Object.assign({ key: 'charts' }, scrubProps(__alloT('stem.skatelab.motion_chart_label', 'Motion graphs: time cursor'), motionValueText, chartTMax)),
+            h('div', _safeMerge({ key: 'charts' }, scrubProps(__alloT('stem.skatelab.motion_chart_label', 'Motion graphs: time cursor'), motionValueText, chartTMax)),
               h('div', { className: 'sk-motion-grid' },
                 motionDefs.map(function(def) {
                   var series = [{ id: 'now', cls: def.cls, points: fieldPoints(modelSeries, def.field) }];
@@ -11159,7 +12118,7 @@ window.StemLab = window.StemLab || {
         commitPlayhead(0);
         setLocalStatus(null);
         announcedPhaseRef.current = null;
-        upd(Object.assign({}, patch, extra || {}));
+        upd(_safeMerge(patch, extra));
       }
       var predictionFeedback = d.predictionResult && result &&
         d.predictionResult.signature === currentSimulationSignature
@@ -11330,7 +12289,7 @@ window.StemLab = window.StemLab || {
         if (order === 0) order = runNumbers[a.id] - runNumbers[b.id];
         return sortDir === 'asc' ? order : -order;
       });
-      function setLogView(patch) { upd(function(current) { return { logView: Object.assign({}, DEFAULTS.logView, current.logView || {}, patch) }; }); }
+      function setLogView(patch) { upd(function(current) { return { logView: _safeMerge(DEFAULTS.logView, current.logView, patch) }; }); }
       function groupValueLabel(groupId, value) {
         if (groupId === 'dragOn') return value === 1 ? __alloT('stem.skatelab.group_drag_on', 'drag on') : __alloT('stem.skatelab.group_drag_off', 'no drag');
         return logColumnLabel(groupId) + ' = ' + formatNumber(value, 3).replace(/\.?0+$/, '');
@@ -11522,8 +12481,8 @@ window.StemLab = window.StemLab || {
           SL._dataPlotInbox = payload;
           if (typeof setToolData === 'function') {
             setToolData(function(prev) {
-              var ds = Object.assign({}, prev && prev._dataStudio && typeof prev._dataStudio === 'object' ? prev._dataStudio : {}, { studioMode: 'regression' });
-              return Object.assign({}, prev, { _dataStudio: ds });
+              var ds = _safeMerge(prev && prev._dataStudio, { studioMode: 'regression' });
+              return _safeMerge(prev, { _dataStudio: ds });
             });
           }
           openOtherTool('dataStudio');
@@ -11714,12 +12673,13 @@ window.StemLab = window.StemLab || {
       // ---- P3-3 guided investigations with claim, evidence, reasoning ----
       var activeInvestigation = getInvestigation(d.activeInvestigation);
       var activeInvestigationText = activeInvestigation ? investigationText(activeInvestigation.id) : null;
-      var activeCer = activeInvestigation ? Object.assign({ claim: '', evidence: '', reasoning: '', checks: [], checkCount: 0 }, d.cer[activeInvestigation.id] || {}) : null;
+      var activeCer = activeInvestigation ? _safeMerge({ claim: '', evidence: '', reasoning: '', checks: [], checkCount: 0 }, _safeOwnGet(d.cer, activeInvestigation.id, null)) : null;
       var currentPlanStep = matchPlanStep(activeInvestigation, d);
       function updateCer(investigationId, patch) {
+        if (!_isSafeKey(investigationId)) return;
         upd(function(current) {
-          var all = Object.assign({}, current.cer || {});
-          all[investigationId] = Object.assign({}, all[investigationId] || {}, patch);
+          var all = _safePlainCopy(current.cer);
+          all[investigationId] = _safeMerge(_safeOwnGet(all, investigationId, null), patch);
           return { cer: all };
         });
       }
@@ -11765,15 +12725,15 @@ window.StemLab = window.StemLab || {
           : fillTemplate(__alloT('stem.skatelab.cer_check_some', 'Self-check: {n} thing(s) to improve.'), { n: lines.length }));
       }
       function awardOnce(id, points, reason) {
-        if (d.xpCredits.indexOf(id) !== -1 || xpAwardedRef.current[id]) return false;
-        xpAwardedRef.current[id] = true;
-        if (typeof ctx.awardXP === 'function') {
-          try { ctx.awardXP(id, points, reason); } catch (err) {}
+        if (_hasProfileXp(d, id)) return false;
+        xpAwardedRef.current[_activeProfileKey + '::' + id] = true;
+        if (typeof _awardXPRef.current === 'function') {
+          try { _awardXPRef.current(id, points, reason); } catch (err) {}
         }
         upd(function(current) {
           var credits = (current.xpCredits || []).slice();
-          if (credits.indexOf(id) === -1) credits.push(id);
-          return { xpCredits: credits };
+          if (_activeProfileKey === 'default' && credits.indexOf(id) === -1) credits.push(id);
+          return { xpCredits: credits, xpCreditsByProfile: _markProfileXpInMap(current.xpCreditsByProfile, [id]) };
         });
         return true;
       }
@@ -11781,16 +12741,47 @@ window.StemLab = window.StemLab || {
         return logEntries.filter(function(entry) { return entry.inv === id; });
       }
       function investigationDone(id) {
-        var seen = {};
+        var seen = Object.create(null);
         investigationEntries(id).forEach(function(entry) { if (Number.isFinite(entry.step)) seen[entry.step] = true; });
         return Object.keys(seen).length;
       }
       function askHint() {
-        if (!activeInvestigation || typeof ctx.getHint !== 'function') return;
-        try {
-          ctx.getHint('skatelab', activeInvestigationText.question, String(activeCer.claim || ''), activeInvestigationText.idea,
-            finite(activeCer.checkCount, 0), function(text) { setHintText({ id: activeInvestigation.id, text: String(text || '') }); });
-        } catch (err) {}
+        if (!activeInvestigation || !activeInvestigationText) return;
+        var curCtx = _ctxRef.current || ctx;
+        if (!_skHintUsable(curCtx)) return;
+        var invId = activeInvestigation.id;
+        if (_hasLivePersistedCrisis(true)) {
+          setHintText({ id: invId, text: tr('stem.skatelab.w34_hint_paused_safety', 'Hints are paused while support resources are displayed above.') });
+          return;
+        }
+        var claimRaw = String((activeCer && activeCer.claim) || '');
+        var evRaw = String((activeCer && activeCer.evidence) || '');
+        var rsnRaw = String((activeCer && activeCer.reasoning) || '');
+        var cerSafety = _skScreenCrisisDetail([claimRaw, evRaw, rsnRaw].join(' '), null, 'stem_skatelab_cer_hint');
+        if (cerSafety && cerSafety.crisis) {
+          setHintText({ id: invId, text: tr('stem.skatelab.w34_hint_paused_safety', 'Hints are paused while support resources are displayed above.') });
+          return;
+        }
+        var hintFn = _safeOwnGet(curCtx, 'getHint', null);
+        if (typeof hintFn !== 'function') return;
+        var fencedClaim = claimRaw.trim() ? _skFenceStudentText(claimRaw) : '';
+        var invQuestion = activeInvestigationText.question;
+        var invIdea = activeInvestigationText.idea;
+        var checkCount = finite(activeCer && activeCer.checkCount, 0);
+        var reqId = ++hintReqSeqRef.current;
+        var delivered = false;
+        var deliver = function(rawText) {
+          if (delivered || !_mountedRef.current || hintReqSeqRef.current !== reqId) return;
+          delivered = true;
+          var out = rawText == null ? '' : String(rawText);
+          if (out) setHintText({ id: invId, text: out });
+        };
+        Promise.resolve().then(function() {
+          if (!_mountedRef.current || hintReqSeqRef.current !== reqId) return null;
+          return hintFn('skatelab', invQuestion, fencedClaim, invIdea, checkCount, deliver);
+        }).then(function(maybeVal) {
+          if (typeof maybeVal === 'string' && maybeVal) deliver(maybeVal);
+        }, function() {});
       }
       var investigationsPanel = h('details', { className: 'sk-panel sk-details sk-inv', 'data-skatelab-investigations': 'true', open: activeInvestigation ? true : undefined },
         h('summary', null, __alloT('stem.skatelab.inv_summary', 'Guided investigations (NGSS)')),
@@ -11926,7 +12917,7 @@ window.StemLab = window.StemLab || {
             ),
             h('div', { className: 'sk-log-actions' },
               h('button', { type: 'button', className: 'sk-secondary', onClick: runCerCheck }, __alloT('stem.skatelab.cer_check', 'Check my writing')),
-              typeof ctx.getHint === 'function' && ctx.aiHintsEnabled !== false && h('button', {
+              _skHintUsable(ctx) && h('button', {
                 type: 'button',
                 className: 'sk-secondary',
                 onClick: askHint
@@ -12266,8 +13257,8 @@ window.StemLab = window.StemLab || {
                   className: 'sk-secondary sk-small',
                   'aria-label': fillTemplate(__alloT('stem.skatelab.mission_hint_label', 'Show hint {n} of {total} for {title}'), { n: shown + 1, total: text.hints.length, title: text.title }),
                   onClick: function() {
-                    var next = Object.assign({}, missionHints);
-                    next[mission.id] = shown + 1;
+                    var next = _safePlainCopy(missionHints);
+                    if (_isSafeKey(mission.id)) next[mission.id] = shown + 1;
                     setMissionHints(next);
                   }
                 }, fillTemplate(__alloT('stem.skatelab.mission_hint', 'Hint {n} of {total}'), { n: shown + 1, total: text.hints.length })),
@@ -12407,11 +13398,12 @@ window.StemLab = window.StemLab || {
       // ---------- Stage C P4-3 teacher controls and the class-style report ----------
       function updateTeacher(patch) {
         upd(function(current) {
-          return { teacher: Object.assign({ locks: {}, assign: null, hideAnswers: false }, current.teacher || {}, patch) };
+          return { teacher: _safeMerge({ locks: {}, assign: null, hideAnswers: false }, current.teacher, patch) };
         });
       }
       function toggleLock(key, on) {
-        var locks = Object.assign({}, teacherLocks);
+        if (!_isSafeKey(key)) return;
+        var locks = _safePlainCopy(teacherLocks);
         if (on) locks[key] = d[key];
         else delete locks[key];
         updateTeacher({ locks: locks });
@@ -12802,6 +13794,7 @@ window.StemLab = window.StemLab || {
           )
         ),
 
+        _renderSafetyBanner(),
         assignmentBanner,
         teacherPanel,
 
@@ -13208,6 +14201,507 @@ window.StemLab = window.StemLab || {
 
         investigationsPanel,
         missionBoard,
+
+        (mode === 'gap' || mode === 'flat') && (function() {
+          var dragAnalysis = mode === 'gap'
+            ? analyzeDragProjectile({
+              speedMps: w34DragSpeed,
+              angleDeg: w34DragAngle,
+              riderMassKg: w34DragMass,
+              dropHeightM: w34DragDrop,
+              dragCoeffArea: 0.38,
+              gravity: d.gravity
+            })
+            : null;
+          var brakeAnalysis = mode === 'flat'
+            ? analyzeBrakingWorkEnergy({
+              initialSpeedMps: w34BrakeSpeed,
+              riderMassKg: w34BrakeMass,
+              surfaceId: w34BrakeSurf,
+              gravity: d.gravity
+            })
+            : null;
+
+          // ── Gap Mode Lab: Drag-Modified Projectile Range & Optimal Launch Angle ──
+          var dragLabSection = null;
+          if (mode === 'gap' && dragAnalysis) {
+            var maxX = Math.max(2, dragAnalysis.vacuumRangeM, dragAnalysis.dragRangeM) * 1.08;
+            var maxY = Math.max(1, dragAnalysis.vacuumApexM, dragAnalysis.dragApexM) * 1.15;
+            var minY = -Math.max(0.2, dragAnalysis.inputs.dropHeightM);
+            var spanY = Math.max(1, maxY - minY);
+            var svgW = 420, svgH = 200, padL = 36, padR = 16, padT = 30, padB = 26;
+            var sx = function(xv) { return padL + clamp(xv / maxX, 0, 1) * (svgW - padL - padR); };
+            var sy = function(yv) { return padT + (1 - clamp((yv - minY) / spanY, 0, 1)) * (svgH - padT - padB); };
+            var vacD = dragAnalysis.vacuumPath.map(function(pt, idx) { return (idx === 0 ? 'M' : 'L') + rounded(sx(pt.x), 1) + ' ' + rounded(sy(pt.y), 1); }).join(' ');
+            var drgD = dragAnalysis.dragPath.map(function(pt, idx) { return (idx === 0 ? 'M' : 'L') + rounded(sx(pt.x), 1) + ' ' + rounded(sy(pt.y), 1); }).join(' ');
+            var deckY = sy(0);
+            var floorY = sy(-dragAnalysis.inputs.dropHeightM);
+            var dragChoices = [
+              { id: 'farther', label: tr('stem.skatelab.w34_drag_opt_farther', 'A heavier skater always flies farther in vacuum.') },
+              { id: 'same', label: tr('stem.skatelab.w34_drag_opt_same', 'Exact same vacuum range — mass cancels out under gravity.') },
+              { id: 'shorter', label: tr('stem.skatelab.w34_drag_opt_shorter', 'A heavier skater drops faster and lands shorter in vacuum.') }
+            ];
+            var dragWhyText = '';
+            if (w34DragReveal) {
+              if (w34DragReveal.choice === 'same') {
+                dragWhyText = fillTemplate(tr('stem.skatelab.w34_drag_why_same',
+                  'Correct: in vacuum, gravity accelerates every mass equally (a_y = −g), so both {m1} kg and {m2} kg skaters travel exactly {rv} m. Turn air drag on and the story changes: quadratic drag deceleration a_d = −(½ρC_dA/m)v² is smaller for larger mass ({rd2} m vs {rd1} m), and drag plus drop Δy shifts the best angle down to {opt}° (below 45°).'), {
+                  m1: Math.round(dragAnalysis.lightMassKg),
+                  m2: Math.round(dragAnalysis.heavyMassKg),
+                  rv: rounded(dragAnalysis.lightVacuumRangeM, 2),
+                  rd1: rounded(dragAnalysis.lightDragRangeM, 2),
+                  rd2: rounded(dragAnalysis.heavyDragRangeM, 2),
+                  opt: rounded(dragAnalysis.optimalDragAngleDeg, 1)
+                });
+              } else if (w34DragReveal.choice === 'farther') {
+                dragWhyText = fillTemplate(tr('stem.skatelab.w34_drag_why_farther',
+                  'Why not: a heavier skater only carries farther when air drag is present (lower drag-to-mass ratio). In vacuum (no drag), mass cancels in F = mg = ma, so {m1} kg and {m2} kg give the exact same vacuum range ({rv} m). Under real drag and drop Δy = {dy} m, optimal launch angle drops below 45° to {opt}°.'), {
+                  m1: Math.round(dragAnalysis.lightMassKg),
+                  m2: Math.round(dragAnalysis.heavyMassKg),
+                  rv: rounded(dragAnalysis.lightVacuumRangeM, 2),
+                  dy: rounded(dragAnalysis.inputs.dropHeightM, 1),
+                  opt: rounded(dragAnalysis.optimalDragAngleDeg, 1)
+                });
+              } else {
+                dragWhyText = fillTemplate(tr('stem.skatelab.w34_drag_why_shorter',
+                  'Why not: gravitational force mg is larger on a heavier skater, but inertia m is proportionally larger too, so a_y = −g is unchanged. Both {m1} kg and {m2} kg share the exact vacuum range {rv} m; with quadratic drag on, optimal launch angle shifts below 45° to {opt}°.'), {
+                  m1: Math.round(dragAnalysis.lightMassKg),
+                  m2: Math.round(dragAnalysis.heavyMassKg),
+                  rv: rounded(dragAnalysis.lightVacuumRangeM, 2),
+                  opt: rounded(dragAnalysis.optimalDragAngleDeg, 1)
+                });
+              }
+            }
+            dragLabSection = h('section', {
+              className: 'sk-panel sk-w34-lab',
+              'data-skatelab-drag-lab': 'true',
+              'aria-labelledby': 'sk-w34-drag-title'
+            },
+              h('h3', { id: 'sk-w34-drag-title' }, tr('stem.skatelab.w34_drag_title', 'Drag-Modified Projectile Range & Optimal Launch Angle Lab')),
+              h('p', { className: 'sk-help' }, tr('stem.skatelab.w34_drag_intro', 'Compare ideal vacuum range R₀ = v₀²sin(2θ)/g (peaking at 45°) against RK2-integrated quadratic air drag F_d = ½ρC_dAv² and takeoff elevation drop Δy.')),
+              h('div', { className: 'sk-w34-grid' },
+                h('div', { className: 'sk-control' },
+                  h('div', { className: 'sk-control-head' },
+                    h('label', { htmlFor: 'sk-w34-drag-speed' }, tr('stem.skatelab.w34_drag_speed_lbl', 'Launch speed v₀')),
+                    h('output', { htmlFor: 'sk-w34-drag-speed' }, rounded(w34DragSpeed, 1) + ' m/s')),
+                  h('input', {
+                    id: 'sk-w34-drag-speed',
+                    type: 'range',
+                    min: 6,
+                    max: 18,
+                    step: 0.5,
+                    value: w34DragSpeed,
+                    'aria-valuetext': fillTemplate(tr('stem.skatelab.w34_drag_speed_vt', '{v} meters per second'), { v: rounded(w34DragSpeed, 1) }),
+                    onChange: function(ev) { setW34DragSpeed(Number(ev.target.value)); }
+                  })
+                ),
+                h('div', { className: 'sk-control' },
+                  h('div', { className: 'sk-control-head' },
+                    h('label', { htmlFor: 'sk-w34-drag-angle' }, tr('stem.skatelab.w34_drag_angle_lbl', 'Launch angle θ')),
+                    h('output', { htmlFor: 'sk-w34-drag-angle' }, Math.round(w34DragAngle) + '°')),
+                  h('input', {
+                    id: 'sk-w34-drag-angle',
+                    type: 'range',
+                    min: 15,
+                    max: 65,
+                    step: 1,
+                    value: w34DragAngle,
+                    'aria-valuetext': fillTemplate(tr('stem.skatelab.w34_drag_angle_vt', '{deg} degrees'), { deg: Math.round(w34DragAngle) }),
+                    onChange: function(ev) { setW34DragAngle(Number(ev.target.value)); }
+                  })
+                ),
+                h('div', { className: 'sk-control' },
+                  h('div', { className: 'sk-control-head' },
+                    h('label', { htmlFor: 'sk-w34-drag-drop' }, tr('stem.skatelab.w34_drag_drop_lbl', 'Takeoff drop Δy')),
+                    h('output', { htmlFor: 'sk-w34-drag-drop' }, rounded(w34DragDrop, 1) + ' m')),
+                  h('input', {
+                    id: 'sk-w34-drag-drop',
+                    type: 'range',
+                    min: 0,
+                    max: 3,
+                    step: 0.2,
+                    value: w34DragDrop,
+                    'aria-valuetext': fillTemplate(tr('stem.skatelab.w34_drag_drop_vt', '{m} meters drop height'), { m: rounded(w34DragDrop, 1) }),
+                    onChange: function(ev) { setW34DragDrop(Number(ev.target.value)); }
+                  })
+                ),
+                h('div', { className: 'sk-control' },
+                  h('div', { className: 'sk-control-head' },
+                    h('label', { htmlFor: 'sk-w34-drag-mass' }, tr('stem.skatelab.w34_drag_mass_lbl', 'Rider mass')),
+                    h('output', { htmlFor: 'sk-w34-drag-mass' }, Math.round(w34DragMass) + ' kg')),
+                  h('input', {
+                    id: 'sk-w34-drag-mass',
+                    type: 'range',
+                    min: 35,
+                    max: 110,
+                    step: 5,
+                    value: w34DragMass,
+                    'aria-valuetext': fillTemplate(tr('stem.skatelab.w34_drag_mass_vt', '{kg} kilograms'), { kg: Math.round(w34DragMass) }),
+                    onChange: function(ev) { setW34DragMass(Number(ev.target.value)); }
+                  })
+                )
+              ),
+              h('div', { className: 'sk-w34-kpis' },
+                h('div', { className: 'sk-w34-kpi' }, h('strong', null, rounded(dragAnalysis.vacuumRangeM, 2) + ' m'), h('span', null, tr('stem.skatelab.w34_kpi_vac_range', 'Vacuum range'))),
+                h('div', { className: 'sk-w34-kpi' }, h('strong', null, rounded(dragAnalysis.dragRangeM, 2) + ' m'), h('span', null, tr('stem.skatelab.w34_kpi_drag_range', 'Quadratic-drag range'))),
+                h('div', { className: 'sk-w34-kpi' }, h('strong', null, rounded(dragAnalysis.optimalDragAngleDeg, 1) + '°'), h('span', null, tr('stem.skatelab.w34_kpi_opt_angle', 'Optimal angle (drag + Δy)'))),
+                h('div', { className: 'sk-w34-kpi' }, h('strong', null, rounded(dragAnalysis.rangeLossPct, 1) + '% · ' + Math.round(dragAnalysis.dragEnergyLostJ) + ' J'), h('span', null, tr('stem.skatelab.w34_kpi_drag_loss', 'Drag loss & wake energy')))
+              ),
+              h('svg', {
+                className: 'sk-w34-svg',
+                viewBox: '0 0 ' + svgW + ' ' + svgH,
+                role: 'img',
+                focusable: 'false',
+                'aria-label': fillTemplate(tr('stem.skatelab.w34_drag_svg_aria', 'Vacuum versus quadratic air-drag trajectory overlay: vacuum range {vr} meters, drag range {dr} meters, optimal launch angle with drag {opt} degrees.'), {
+                  vr: rounded(dragAnalysis.vacuumRangeM, 2),
+                  dr: rounded(dragAnalysis.dragRangeM, 2),
+                  opt: rounded(dragAnalysis.optimalDragAngleDeg, 1)
+                })
+              },
+                h('line', { x1: padL, x2: svgW - padR, y1: rounded(floorY, 1), y2: rounded(floorY, 1), stroke: 'var(--sk-border)', strokeWidth: 1.5 }),
+                h('line', { x1: padL, x2: padL, y1: padT, y2: rounded(floorY, 1), stroke: 'var(--sk-border)', strokeWidth: 1.5 }),
+                dragAnalysis.inputs.dropHeightM > 0 && h('line', { x1: padL, x2: sx(0.8), y1: rounded(deckY, 1), y2: rounded(deckY, 1), stroke: 'var(--sk-muted)', strokeDasharray: '3 3', strokeWidth: 1.2 }),
+                h('path', { d: vacD, fill: 'none', stroke: 'var(--sk-compare)', strokeWidth: 2, strokeDasharray: '6 4' }),
+                h('path', { d: drgD, fill: 'none', stroke: 'var(--sk-cyan)', strokeWidth: 2.8 }),
+                h('circle', { cx: rounded(sx(dragAnalysis.vacuumRangeM), 1), cy: rounded(floorY, 1), r: 4, fill: 'var(--sk-compare)' }),
+                h('circle', { cx: rounded(sx(dragAnalysis.dragRangeM), 1), cy: rounded(floorY, 1), r: 4.5, fill: 'var(--sk-cyan)' }),
+                h('text', { x: padL, y: 17, fill: 'var(--sk-text)', fontSize: 10.5, fontWeight: 700 },
+                  fillTemplate(tr('stem.skatelab.w34_drag_svg_legend', 'Dashed: Vacuum ({vr} m) · Solid: Air drag ({dr} m) · Peak θ* = {opt}°'), {
+                    vr: rounded(dragAnalysis.vacuumRangeM, 1),
+                    dr: rounded(dragAnalysis.dragRangeM, 1),
+                    opt: rounded(dragAnalysis.optimalDragAngleDeg, 1)
+                  })),
+                h('text', { x: svgW - padR, y: svgH - 6, textAnchor: 'end', fill: 'var(--sk-muted)', fontSize: 10 },
+                  tr('stem.skatelab.w34_drag_xaxis', 'Horizontal distance (m)'))
+              ),
+              h('div', { className: 'sr-only' },
+                h('table', null,
+                  h('caption', null, tr('stem.skatelab.w34_drag_tbl_cap', 'Launch angle sweep comparing vacuum range against quadratic air-drag range')),
+                  h('thead', null, h('tr', null,
+                    h('th', { scope: 'col' }, tr('stem.skatelab.w34_drag_col_angle', 'Angle (°)')),
+                    h('th', { scope: 'col' }, tr('stem.skatelab.w34_drag_col_vac', 'Vacuum range (m)')),
+                    h('th', { scope: 'col' }, tr('stem.skatelab.w34_drag_col_drag', 'Drag range (m)')),
+                    h('th', { scope: 'col' }, tr('stem.skatelab.w34_drag_col_loss', 'Drag loss (%)'))
+                  )),
+                  h('tbody', null, dragAnalysis.sweepRows.map(function(row) {
+                    return h('tr', { key: row.angleDeg },
+                      h('td', null, row.angleDeg + '°'),
+                      h('td', null, rounded(row.vacuumRangeM, 2)),
+                      h('td', null, rounded(row.dragRangeM, 2)),
+                      h('td', null, rounded(row.lossPct, 1) + '%'));
+                  }))
+                )
+              ),
+              h('div', { className: 'sk-w34-forecast', 'data-skatelab-drag-forecast': 'true' },
+                h('h4', null, tr('stem.skatelab.w34_drag_fc_title', 'Forecast-before-Reveal Concept Check (+15 XP on correct first reveal)')),
+                h('p', { className: 'sk-help' }, tr('stem.skatelab.w34_drag_fc_q', 'In vacuum (no air drag), if you double the skater’s mass at the same launch speed and angle, what happens to the horizontal range?')),
+                h('div', { className: 'sk-w34-choices', role: 'group', 'aria-label': tr('stem.skatelab.w34_drag_fc_choices_aria', 'Vacuum mass-range forecast options') },
+                  dragChoices.map(function(opt) {
+                    return h('button', {
+                      key: opt.id,
+                      type: 'button',
+                      className: 'sk-w34-choice',
+                      'data-skatelab-drag-choice': opt.id,
+                      'aria-pressed': w34DragPick === opt.id ? 'true' : 'false',
+                      disabled: !!w34DragReveal,
+                      onClick: function() { setW34DragPick(opt.id); }
+                    }, opt.label);
+                  })
+                ),
+                h('div', { className: 'sk-log-actions' },
+                  h('button', {
+                    type: 'button',
+                    className: 'sk-w34-primary',
+                    'data-skatelab-drag-reveal': 'true',
+                    disabled: !w34DragPick || !!w34DragReveal,
+                    onClick: function() {
+                      if (!w34DragPick || w34DragReveal) return;
+                      var ok = w34DragPick === 'same';
+                      var xpRes = commitLabForecastXP('skatelab_w34_drag_forecast', ok, 'skatelab_w34_drag_forecast', 15,
+                        tr('stem.skatelab.w34_drag_xp_reason', 'Skate Lab: mastered vacuum vs drag projectile range forecast'));
+                      setW34DragReveal({ choice: w34DragPick, correct: ok, awarded: xpRes.awarded, wasLocked: xpRes.wasLocked });
+                    }
+                  }, tr('stem.skatelab.w34_btn_reveal', 'Reveal model check')),
+                  w34DragReveal && h('button', {
+                    type: 'button',
+                    className: 'sk-secondary sk-small',
+                    'data-skatelab-drag-reset': 'true',
+                    onClick: function() { setW34DragPick(''); setW34DragReveal(null); }
+                  }, tr('stem.skatelab.w34_btn_reset_fc', 'Reset forecast'))
+                ),
+                w34DragReveal && h('p', {
+                  className: 'sk-w34-verdict ' + (w34DragReveal.correct ? 'is-good' : 'is-why')
+                }, dragWhyText + (w34DragReveal.awarded
+                  ? ' ' + tr('stem.skatelab.w34_xp_earned', '(+15 XP earned!)')
+                  : (w34DragReveal.wasLocked ? ' ' + tr('stem.skatelab.w34_xp_locked', '(First-reveal XP already resolved for this profile.)') : '')))
+              )
+            );
+          }
+
+          // ── Flat Mode Lab: Work-Energy Braking & Rolling-Resistance Stopping ──
+          var brakeLabSection = null;
+          if (mode === 'flat' && brakeAnalysis) {
+            var bSvgW = 420, bSvgH = 200, bPadL = 36, bPadR = 16, bPadT = 30, bPadB = 26;
+            var bx = function(frac) { return bPadL + clamp(frac, 0, 1) * (bSvgW - bPadL - bPadR); };
+            var by = function(frac) { return bPadT + (1 - clamp(frac, 0, 1)) * (bSvgH - bPadT - bPadB); };
+            var vPath = brakeAnalysis.curvePoints.map(function(pt, idx) {
+              return (idx === 0 ? 'M' : 'L') + rounded(bx(pt.frac), 1) + ' ' + rounded(by(pt.speedMps / Math.max(0.1, brakeAnalysis.inputs.initialSpeedMps)), 1);
+            }).join(' ');
+            var kePath = brakeAnalysis.curvePoints.map(function(pt, idx) {
+              return (idx === 0 ? 'M' : 'L') + rounded(bx(pt.frac), 1) + ' ' + rounded(by(pt.keJ / Math.max(1, brakeAnalysis.initialKeJ)), 1);
+            }).join(' ');
+            var qPath = brakeAnalysis.curvePoints.map(function(pt, idx) {
+              return (idx === 0 ? 'M' : 'L') + rounded(bx(pt.frac), 1) + ' ' + rounded(by(pt.thermalJ / Math.max(1, brakeAnalysis.initialKeJ)), 1);
+            }).join(' ');
+            var brakeChoices = [
+              { id: 'double', label: tr('stem.skatelab.w34_brake_opt_double', 'Doubling skater mass doubles stopping distance on flat ground.') },
+              { id: 'same', label: tr('stem.skatelab.w34_brake_opt_same', 'Exact same stopping distance — both KE and friction force double, so mass cancels.') },
+              { id: 'half', label: tr('stem.skatelab.w34_brake_opt_half', 'Stopping distance drops by half because friction doubles.') }
+            ];
+            var brakeWhyText = '';
+            if (w34BrakeReveal) {
+              if (w34BrakeReveal.choice === 'same') {
+                brakeWhyText = fillTemplate(tr('stem.skatelab.w34_brake_why_same',
+                  'Correct: K₀ = ½mv₀² = {k1} J becomes thermal heat Q = μmgd, so d = v₀²/(2μg) = {d1} m. Doubling total mass to {m2} kg doubles both K₀ ({k2} J) and friction ({f2} N), keeping stopping distance identical ({d2} m, ratio {rat}×).'), {
+                  k1: Math.round(brakeAnalysis.initialKeJ),
+                  d1: rounded(brakeAnalysis.stoppingDistanceM, 2),
+                  m2: Math.round(brakeAnalysis.doubleMassKg),
+                  k2: Math.round(brakeAnalysis.doubleMassKeJ),
+                  f2: rounded(brakeAnalysis.doubleMassFrictionN, 1),
+                  d2: rounded(brakeAnalysis.doubleMassDistanceM, 2),
+                  rat: rounded(brakeAnalysis.doubleMassDistanceRatio, 2)
+                });
+              } else if (w34BrakeReveal.choice === 'double') {
+                brakeWhyText = fillTemplate(tr('stem.skatelab.w34_brake_why_double',
+                  'Why not: doubling mass to {m2} kg does double kinetic energy ({k1} J → {k2} J), which feels harder to stop — but rolling friction f = μmg also doubles ({f1} N → {f2} N). Because deceleration a = −f/m = −μg = {a} m/s² is independent of mass, stopping distance stays {d1} m (not 2×).'), {
+                  m2: Math.round(brakeAnalysis.doubleMassKg),
+                  k1: Math.round(brakeAnalysis.initialKeJ),
+                  k2: Math.round(brakeAnalysis.doubleMassKeJ),
+                  f1: rounded(brakeAnalysis.frictionForceN, 1),
+                  f2: rounded(brakeAnalysis.doubleMassFrictionN, 1),
+                  a: rounded(brakeAnalysis.signedAccelMps2, 3),
+                  d1: rounded(brakeAnalysis.stoppingDistanceM, 2)
+                });
+              } else {
+                brakeWhyText = fillTemplate(tr('stem.skatelab.w34_brake_why_half',
+                  'Why not: friction f = μmg doubles when mass doubles, yet the kinetic energy ½mv₀² that friction must remove doubles by the exact same factor. Therefore d = K₀/f = v₀²/(2μg) remains {d1} m regardless of mass.'), {
+                  d1: rounded(brakeAnalysis.stoppingDistanceM, 2)
+                });
+              }
+            }
+            brakeLabSection = h('section', {
+              className: 'sk-panel sk-w34-lab',
+              'data-skatelab-braking-lab': 'true',
+              'aria-labelledby': 'sk-w34-brake-title'
+            },
+              h('h3', { id: 'sk-w34-brake-title' }, tr('stem.skatelab.w34_brake_title', 'Work-Energy Braking & Rolling-Resistance Stopping Lab')),
+              h('p', { className: 'sk-help' }, tr('stem.skatelab.w34_brake_intro', 'Track K = ½mv², deceleration a = −μg, thermal dissipation Q = μmgd, and stopping distance d = v₀²/(2μg) across wood, concrete, and wet surfaces.')),
+              h('div', { className: 'sk-w34-chips', role: 'group', 'aria-label': tr('stem.skatelab.w34_brake_surface_aria', 'Braking surface selection') },
+                brakeAnalysis.surfaceComparison.map(function(sRow) {
+                  return h('button', {
+                    key: sRow.id,
+                    type: 'button',
+                    className: 'sk-w34-chip',
+                    'aria-pressed': w34BrakeSurf === sRow.id ? 'true' : 'false',
+                    onClick: function() { setW34BrakeSurf(sRow.id); }
+                  }, fillTemplate(tr('stem.skatelab.w34_brake_surf_chip', '{name} (μ = {mu})'), { name: sRow.label, mu: rounded(sRow.mu, 3) }));
+                })
+              ),
+              h('div', { className: 'sk-w34-grid' },
+                h('div', { className: 'sk-control' },
+                  h('div', { className: 'sk-control-head' },
+                    h('label', { htmlFor: 'sk-w34-brake-speed' }, tr('stem.skatelab.w34_brake_speed_lbl', 'Coast entry speed v₀')),
+                    h('output', { htmlFor: 'sk-w34-brake-speed' }, rounded(w34BrakeSpeed, 1) + ' m/s')),
+                  h('input', {
+                    id: 'sk-w34-brake-speed',
+                    type: 'range',
+                    min: 2,
+                    max: 16,
+                    step: 0.5,
+                    value: w34BrakeSpeed,
+                    'aria-valuetext': fillTemplate(tr('stem.skatelab.w34_brake_speed_vt', '{v} meters per second'), { v: rounded(w34BrakeSpeed, 1) }),
+                    onChange: function(ev) { setW34BrakeSpeed(Number(ev.target.value)); }
+                  })
+                ),
+                h('div', { className: 'sk-control' },
+                  h('div', { className: 'sk-control-head' },
+                    h('label', { htmlFor: 'sk-w34-brake-mass' }, tr('stem.skatelab.w34_brake_mass_lbl', 'Rider mass')),
+                    h('output', { htmlFor: 'sk-w34-brake-mass' }, Math.round(w34BrakeMass) + ' kg')),
+                  h('input', {
+                    id: 'sk-w34-brake-mass',
+                    type: 'range',
+                    min: 35,
+                    max: 110,
+                    step: 5,
+                    value: w34BrakeMass,
+                    'aria-valuetext': fillTemplate(tr('stem.skatelab.w34_brake_mass_vt', '{kg} kilograms'), { kg: Math.round(w34BrakeMass) }),
+                    onChange: function(ev) { setW34BrakeMass(Number(ev.target.value)); }
+                  })
+                )
+              ),
+              h('div', { className: 'sk-w34-kpis' },
+                h('div', { className: 'sk-w34-kpi' }, h('strong', null, Math.round(brakeAnalysis.initialKeJ) + ' J'), h('span', null, tr('stem.skatelab.w34_kpi_ke', 'Initial kinetic energy K₀'))),
+                h('div', { className: 'sk-w34-kpi' }, h('strong', null, rounded(brakeAnalysis.signedAccelMps2, 3) + ' m/s²'), h('span', null, tr('stem.skatelab.w34_kpi_decel', 'Deceleration a = −μg'))),
+                h('div', { className: 'sk-w34-kpi' }, h('strong', null, rounded(brakeAnalysis.stoppingDistanceM, 2) + ' m'), h('span', null, tr('stem.skatelab.w34_kpi_stop_d', 'Stopping distance d'))),
+                h('div', { className: 'sk-w34-kpi' }, h('strong', null, Math.round(brakeAnalysis.thermalDissipatedJ) + ' J'), h('span', null, tr('stem.skatelab.w34_kpi_heat_q', 'Thermal heat Q = μmgd')))
+              ),
+              h('svg', {
+                className: 'sk-w34-svg',
+                viewBox: '0 0 ' + bSvgW + ' ' + bSvgH,
+                role: 'img',
+                focusable: 'false',
+                'aria-label': fillTemplate(tr('stem.skatelab.w34_brake_svg_aria', 'Velocity-distance and energy-partition curve on {surface}: stopping distance {d} meters, initial kinetic energy {ke} joules fully converted to thermal heat.'), {
+                  surface: brakeAnalysis.inputs.surfaceLabel,
+                  d: rounded(brakeAnalysis.stoppingDistanceM, 2),
+                  ke: Math.round(brakeAnalysis.initialKeJ)
+                })
+              },
+                h('line', { x1: bPadL, x2: bSvgW - bPadR, y1: bSvgH - bPadB, y2: bSvgH - bPadB, stroke: 'var(--sk-border)', strokeWidth: 1.5 }),
+                h('line', { x1: bPadL, x2: bPadL, y1: bPadT, y2: bSvgH - bPadB, stroke: 'var(--sk-border)', strokeWidth: 1.5 }),
+                h('path', { d: kePath, fill: 'none', stroke: 'var(--sk-cyan)', strokeWidth: 2.2 }),
+                h('path', { d: qPath, fill: 'none', stroke: 'var(--sk-accent)', strokeWidth: 2.2, strokeDasharray: '5 3' }),
+                h('path', { d: vPath, fill: 'none', stroke: 'var(--sk-green)', strokeWidth: 2.6 }),
+                h('text', { x: bPadL, y: 17, fill: 'var(--sk-text)', fontSize: 10.5, fontWeight: 700 },
+                  fillTemplate(tr('stem.skatelab.w34_brake_svg_legend', 'Green: v(x) · Cyan: KE(x) · Amber dashed: Heat Q(x) · Stop d = {d} m'), { d: rounded(brakeAnalysis.stoppingDistanceM, 1) })),
+                h('text', { x: bSvgW - bPadR, y: bSvgH - 6, textAnchor: 'end', fill: 'var(--sk-muted)', fontSize: 10 },
+                  tr('stem.skatelab.w34_brake_xaxis', 'Stopping distance fraction (0 to d)'))
+              ),
+              h('div', { className: 'sr-only' },
+                h('table', null,
+                  h('caption', null, tr('stem.skatelab.w34_brake_tbl_cap', 'Surface rolling-resistance comparison for stopping distance and deceleration')),
+                  h('thead', null, h('tr', null,
+                    h('th', { scope: 'col' }, tr('stem.skatelab.w34_brake_col_surf', 'Surface')),
+                    h('th', { scope: 'col' }, tr('stem.skatelab.w34_brake_col_mu', 'Friction μ')),
+                    h('th', { scope: 'col' }, tr('stem.skatelab.w34_brake_col_decel', 'Deceleration (m/s²)')),
+                    h('th', { scope: 'col' }, tr('stem.skatelab.w34_brake_col_dist', 'Stopping distance (m)'))
+                  )),
+                  h('tbody', null, brakeAnalysis.surfaceComparison.map(function(sRow) {
+                    return h('tr', { key: sRow.id },
+                      h('td', null, sRow.label),
+                      h('td', null, rounded(sRow.mu, 3)),
+                      h('td', null, rounded(sRow.decelMps2, 3)),
+                      h('td', null, rounded(sRow.stoppingDistanceM, 2)));
+                  }))
+                )
+              ),
+              h('div', { className: 'sk-w34-forecast', 'data-skatelab-braking-forecast': 'true' },
+                h('h4', null, tr('stem.skatelab.w34_brake_fc_title', 'Forecast-before-Reveal Concept Check (+15 XP on correct first reveal)')),
+                h('p', { className: 'sk-help' }, tr('stem.skatelab.w34_brake_fc_q', 'Coasting at the same entry speed on flat ground, if you double the skater’s mass, what happens to the stopping distance d = v₀²/(2μg)?')),
+                h('div', { className: 'sk-w34-choices', role: 'group', 'aria-label': tr('stem.skatelab.w34_brake_fc_choices_aria', 'Flat braking mass-distance forecast options') },
+                  brakeChoices.map(function(opt) {
+                    return h('button', {
+                      key: opt.id,
+                      type: 'button',
+                      className: 'sk-w34-choice',
+                      'data-skatelab-brake-choice': opt.id,
+                      'aria-pressed': w34BrakePick === opt.id ? 'true' : 'false',
+                      disabled: !!w34BrakeReveal,
+                      onClick: function() { setW34BrakePick(opt.id); }
+                    }, opt.label);
+                  })
+                ),
+                h('div', { className: 'sk-log-actions' },
+                  h('button', {
+                    type: 'button',
+                    className: 'sk-w34-primary',
+                    'data-skatelab-brake-reveal': 'true',
+                    disabled: !w34BrakePick || !!w34BrakeReveal,
+                    onClick: function() {
+                      if (!w34BrakePick || w34BrakeReveal) return;
+                      var ok = w34BrakePick === 'same';
+                      var xpRes = commitLabForecastXP('skatelab_w34_braking_forecast', ok, 'skatelab_w34_braking_forecast', 15,
+                        tr('stem.skatelab.w34_brake_xp_reason', 'Skate Lab: mastered work-energy braking mass-invariance forecast'));
+                      setW34BrakeReveal({ choice: w34BrakePick, correct: ok, awarded: xpRes.awarded, wasLocked: xpRes.wasLocked });
+                    }
+                  }, tr('stem.skatelab.w34_btn_reveal', 'Reveal model check')),
+                  w34BrakeReveal && h('button', {
+                    type: 'button',
+                    className: 'sk-secondary sk-small',
+                    'data-skatelab-brake-reset': 'true',
+                    onClick: function() { setW34BrakePick(''); setW34BrakeReveal(null); }
+                  }, tr('stem.skatelab.w34_btn_reset_fc', 'Reset forecast'))
+                ),
+                w34BrakeReveal && h('p', {
+                  className: 'sk-w34-verdict ' + (w34BrakeReveal.correct ? 'is-good' : 'is-why')
+                }, brakeWhyText + (w34BrakeReveal.awarded
+                  ? ' ' + tr('stem.skatelab.w34_xp_earned', '(+15 XP earned!)')
+                  : (w34BrakeReveal.wasLocked ? ' ' + tr('stem.skatelab.w34_xp_locked', '(First-reveal XP already resolved for this profile.)') : '')))
+              )
+            );
+          }
+
+          // ── Deterministic Offline Skate Physics Coach (shared in gap & flat) ──
+          var liveCoachPreview = offlinePhysicsCoach({
+            mode: mode,
+            sim: sim,
+            question: d.offlineCoachQ || '',
+            dragAnalysis: dragAnalysis,
+            brakingAnalysis: brakeAnalysis
+          });
+          var coachDisplay = _activeCrisisDetail
+            ? tr('stem.skatelab.w34_coach_paused_safety', 'Offline coach feedback is paused while support resources are shown above.')
+            : (w34CoachAns || liveCoachPreview.text);
+
+          function askOfflineCoach(customQ) {
+            var qVal = typeof customQ === 'string' ? customQ : String(d.offlineCoachQ || '');
+            if (typeof customQ === 'string') upd({ offlineCoachQ: qVal });
+            if (_hasLivePersistedCrisis(true)) {
+              setW34CoachAns(tr('stem.skatelab.w34_coach_paused_safety', 'Offline coach feedback is paused while support resources are shown above.'));
+              return;
+            }
+            var res = offlinePhysicsCoach({
+              mode: mode,
+              sim: sim,
+              question: qVal,
+              dragAnalysis: dragAnalysis,
+              brakingAnalysis: brakeAnalysis
+            });
+            setW34CoachAns(res.text);
+          }
+
+          var coachSection = h('section', {
+            className: 'sk-panel sk-w34-lab',
+            'data-skatelab-offline-coach': 'true',
+            'aria-labelledby': 'sk-w34-coach-title'
+          },
+            h('h3', { id: 'sk-w34-coach-title' }, tr('stem.skatelab.w34_coach_title', 'Deterministic Offline Skate Physics Coach')),
+            h('p', { className: 'sk-help' }, tr('stem.skatelab.w34_coach_intro', 'Reads your live simulation energy ledger, peak load, and landing verdict completely offline.')),
+            h('div', { className: 'sk-w34-chips' },
+              h('button', {
+                type: 'button',
+                className: 'sk-w34-chip',
+                onClick: function() { askOfflineCoach(mode === 'gap' ? 'Why is the optimal angle below 45 degrees with drag?' : 'Why does doubling mass not change stopping distance?'); }
+              }, mode === 'gap'
+                ? tr('stem.skatelab.w34_coach_chip_angle', 'Why optimal angle < 45°?')
+                : tr('stem.skatelab.w34_coach_chip_mass', 'Why does mass cancel?')),
+              h('button', {
+                type: 'button',
+                className: 'sk-w34-chip',
+                onClick: function() { askOfflineCoach('Explain my energy ledger and landing load.'); }
+              }, tr('stem.skatelab.w34_coach_chip_ledger', 'Explain energy ledger & load'))
+            ),
+            h('label', { htmlFor: 'sk-w34-coach-q', className: 'sk-help' }, tr('stem.skatelab.w34_coach_q_lbl', 'Ask a physics question about your current run')),
+            h('textarea', {
+              id: 'sk-w34-coach-q',
+              rows: 2,
+              value: d.offlineCoachQ || '',
+              placeholder: tr('stem.skatelab.w34_coach_placeholder', 'Ask about energy, drag, optimal angle, rolling friction, or landing force…'),
+              onChange: function(ev) { upd({ offlineCoachQ: String(ev.target.value).slice(0, 1000) }); }
+            }),
+            h('div', { className: 'sk-log-actions' },
+              h('button', { type: 'button', className: 'sk-secondary', onClick: function() { askOfflineCoach(); } },
+                tr('stem.skatelab.w34_coach_btn_ask', 'Ask offline coach')),
+              d.offlineCoachQ && h('button', {
+                type: 'button',
+                className: 'sk-secondary sk-small',
+                onClick: function() { upd({ offlineCoachQ: '' }); setW34CoachAns(''); }
+              }, tr('stem.skatelab.w34_coach_btn_clear', 'Clear coach note'))
+            ),
+            h('p', { className: 'sk-w34-coach-out', 'data-skatelab-coach-output': 'true' }, coachDisplay)
+          );
+
+          return h('div', { className: 'sk-w34-wrap' }, dragLabSection, brakeLabSection, coachSection);
+        })(),
 
         h('p', { className: 'sk-footer-note' },
           fillTemplate(__alloT('stem.skatelab.footer_model', 'This is a simplified educational model: rigid surfaces, constant gravity, a point-mass rider, optional quadratic drag without aerodynamic lift, and an impulse-matched half-sine landing-force pulse estimated from the selected absorption distance (currently {absorption} m in gap mode). '), {

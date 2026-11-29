@@ -3160,7 +3160,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           );
         })
       ),
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd('reflShowMath', !state.reflShowMath); },
         'data-op-focusable': 'true',
         'aria-expanded': !!state.reflShowMath,
@@ -4348,7 +4348,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           ? ', the two indices are equal, so light never bends and no angle gives total internal reflection. '
           : ', light is entering the higher-index medium, so no angle gives total internal reflection. ')
         + 'The window is what you see looking OUT from the higher-index medium.',
-        h('button', {
+        h('button', { type: 'button',
           // One atomic patch: two sequential upd() calls would each merge against
           // the same prev and the second would clobber the first.
           onClick: function () { upd({ refrN1: n2, refrN2: n1 }); },
@@ -4980,7 +4980,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           );
         })
       ),
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd('refrShowMath', !state.refrShowMath); },
         'data-op-focusable': 'true',
         'aria-expanded': !!state.refrShowMath,
@@ -6558,7 +6558,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           );
         })
       ),
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd('lensShowMath', !state.lensShowMath); },
         'data-op-focusable': 'true',
         'aria-expanded': !!state.lensShowMath,
@@ -8347,7 +8347,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           );
         })
       ),
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd('intShowMath', !state.intShowMath); },
         'data-op-focusable': 'true',
         'aria-expanded': !!state.intShowMath,
@@ -8580,7 +8580,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('div', { role: 'tablist', 'aria-label': __alloT('stem.optics.a11y_diffraction_mode', 'Diffraction mode'), style: { display: 'flex', gap: 4 } },
           ['single', 'grating'].map(function(m) {
             var sel = mode === m;
-            return h('button', {
+            return h('button', { type: 'button',
               key: m, role: 'tab', 'aria-selected': sel, tabIndex: sel ? 0 : -1,
               'data-op-focusable': 'true', 'data-op-tab-value': m, 'data-op-variable': 'diffMode',
               onClick: function() { upd('diffMode', m); },
@@ -8957,7 +8957,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           );
         })
       ),
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd('diffShowMath', !state.diffShowMath); },
         'data-op-focusable': 'true',
         'aria-expanded': !!state.diffShowMath,
@@ -10234,7 +10234,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           );
         })
       ),
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd('polShowMath', !state.polShowMath); },
         'data-op-focusable': 'true',
         'aria-expanded': !!state.polShowMath,
@@ -12442,7 +12442,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             return matchesQuery && matchesGroup;
           }).map(function(tab) {
             var sel = d.mode === tab.id;
-            return h('button', {
+            return h('button', { type: 'button',
               key: tab.id,
               id: 'op-tab-' + tab.id,
               role: 'tab',
@@ -12746,23 +12746,23 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             ),
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               [['air', 1.00], ['water', 1.33], ['glass', 1.50], ['acrylic', 1.49], ['diamond', 2.42]].map(function(p) {
-                return h('button', { key: p[0], className: 'opticslab-dark-control', onClick: function() { setIQ({ n2: p[1] }); }, style: { padding: '3px 8px', fontSize: 12, borderRadius: 4, border: '1px solid #64748b', background: '#0a0a1a', color: '#cbd5e1', cursor: 'pointer' } }, p[0] + ' (' + p[1] + ')');
+                return h('button', { type: 'button', key: p[0], className: 'opticslab-dark-control', onClick: function() { setIQ({ n2: p[1] }); }, style: { padding: '3px 8px', fontSize: 12, borderRadius: 4, border: '1px solid #64748b', background: '#0a0a1a', color: '#cbd5e1', cursor: 'pointer' } }, p[0] + ' (' + p[1] + ')');
               })
             ),
             h('div', { style: { display: 'flex', gap: 8, marginBottom: 10 } },
-              h('button', { disabled: !iqPredicted, title: iqPredicted ? undefined : t('stem.optics.iq_log_after_call', 'Call it first, then log the result'), onClick: function() {
+              h('button', { type: 'button', disabled: !iqPredicted, title: iqPredicted ? undefined : t('stem.optics.iq_log_after_call', 'Call it first, then log the result'), onClick: function() {
                 if (!iqPredicted) return;
                 var t = new Date().toISOString().slice(11, 19);
                 setIQ({ log: iq.log.concat([{ t: t, n1: iq.n1.toFixed(2), n2: iq.n2.toFixed(2), a: iq.angle, l: iq.wavelength, tir: isTIR, state: sm.label }]) });
               }, style: { flex: 1, padding: 6, fontSize: 12, fontWeight: 700, borderRadius: 6, border: '1px solid ' + smView.border, background: smView.bg, color: smView.color, cursor: 'pointer' } }, t('stem.optics.log_this_configuration', '📋 Log this configuration')),
-              h('button', { className: 'opticslab-dark-control', onClick: function() { setIQ({ n1: 1.0, n2: 1.5, angle: 30, wavelength: 550, hypothesis: '', stuckRevealed: false, understood: false, explanation: '', log: [] }); }, 'data-op-focusable': 'true', style: { padding: '6px 10px', fontSize: 12, borderRadius: 6, border: '1px solid #64748b', background: '#0a0a1a', color: '#cbd5e1', cursor: 'pointer' } }, t('stem.optics.reset', 'Reset'))
+              h('button', { type: 'button', className: 'opticslab-dark-control', onClick: function() { setIQ({ n1: 1.0, n2: 1.5, angle: 30, wavelength: 550, hypothesis: '', stuckRevealed: false, understood: false, explanation: '', log: [] }); }, 'data-op-focusable': 'true', style: { padding: '6px 10px', fontSize: 12, borderRadius: 6, border: '1px solid #64748b', background: '#0a0a1a', color: '#cbd5e1', cursor: 'pointer' } }, t('stem.optics.reset', 'Reset'))
             ),
             iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 12, fontFamily: 'monospace', lineHeight: 1.4 } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · n₁=' + e.n1 + ' n₂=' + e.n2 + ' θ=' + e.a + ' λ=' + e.l + (e.tir ? ' · TIR' : '')); })
             ),
             h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, t('stem.optics.your_hypothesis_where_exactly_does_tir', 'Your hypothesis (where exactly does TIR start, and why does diamond TIR more aggressively than glass?)')),
             h('textarea', { value: iq.hypothesis, onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, rows: 2, 'aria-label': t('stem.optics.hypothesis_input', 'TIR hypothesis'), placeholder: t('stem.optics.e_g_tir_where_sin_theta2_reaches_1', 'e.g., TIR should start at the angle where sin θ₂ would reach 1, so for this pair I expect it at about ___° because ...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + smView.border, background: '#0a0a1a', color: '#e8f0f5', fontSize: 12, marginBottom: 10, resize: 'vertical' } }),
-            !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '6px 10px', fontSize: 12, fontWeight: 700, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: smView.color, cursor: 'pointer', marginBottom: 10 } }, t('stem.optics.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
+            !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '6px 10px', fontSize: 12, fontWeight: 700, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: smView.color, cursor: 'pointer', marginBottom: 10 } }, t('stem.optics.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
             iq.stuckRevealed && h('div', { style: { padding: 10, borderRadius: 6, background: '#0a0a1a', border: '1px dashed ' + smView.border, fontSize: 12, marginBottom: 10, lineHeight: 1.5 } },
               h('div', { style: { fontWeight: 700, color: smView.color, marginBottom: 4 } }, t('stem.optics.open_questions_no_answer_key', 'Open questions (no answer key)')),
               h('ul', { style: { margin: 0, paddingLeft: 16 } },
@@ -12843,7 +12843,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // Surfaces cumulative quiz progress on the home dashboard. Click jumps
       // to the dedicated Mastery tab. Suppresses on-students who have not
       // yet attempted a quiz with a "start here" CTA instead.
-      h('button', {
+      h('button', { type: 'button',
         onClick: function () { upd('mode', 'mastery'); },
         'aria-label': 'Open AP concept mastery — ' + _hMasteredCount + ' of ' + _hTotal + ' questions mastered',
         style: {
@@ -12877,7 +12877,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--op-accent-text, #7dd3fc)', marginBottom: 8 } }, '📚 AP Physics 2 sample problems'),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: 10 } },
           SAMPLE_PROBLEMS.map(function(s) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: s.id,
               className: 'opticslab-sample-card',
               onClick: function() { loadSampleProblem(s.id, upd); _opFocusPanelSoon(s.tab); },
@@ -12911,7 +12911,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             { mode: 'polarization', icon: '↕', label: 'Polarization', sub: "Malus's law" },
             { mode: 'quiz', icon: '📝', label: 'AP Quiz', sub: 'Practice questions' }
           ].map(function(card) {
-            return h('button', {
+            return h('button', { type: 'button',
               key: card.mode,
               className: 'opticslab-topic-shortcut',
               onClick: function() { upd('mode', card.mode); _opFocusPanelSoon(card.mode); },
@@ -12946,7 +12946,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         borderRadius: 10, padding: 12, marginTop: 12
       }
     },
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd('showGlossary', !d.showGlossary); },
         'data-op-focusable': 'true',
         'aria-expanded': !!d.showGlossary,
@@ -13143,7 +13143,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         placeholder: 'e.g., Because n_water > n_air, light refracted into the water bends toward the normal. The refraction angle is smaller than the incident angle, satisfying Snell\'s law n₁sinθ₁ = n₂sinθ₂.',
         style: { width: '100%', padding: 8, background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 12, resize: 'vertical', boxSizing: 'border-box', marginBottom: 8 }
       }),
-      h('button', {
+      h('button', { type: 'button',
         onClick: grade,
         'data-op-focusable': 'true',
         disabled: isLoading,
@@ -13305,7 +13305,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             );
           })
         ),
-        h('button', {
+        h('button', { type: 'button',
           onClick: startSs,
           'data-op-focusable': 'true',
           style: { padding: '10px 18px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer' }
@@ -13351,7 +13351,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           } else {
             bg = t.color + '15'; border = t.color + '60'; color = '#e2e8f0';
           }
-          return h('button', {
+          return h('button', { type: 'button',
             key: t.id, role: 'radio',
             'aria-checked': picked ? 'true' : 'false',
             'aria-label': t.label,
@@ -13397,12 +13397,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 ssScore >= Math.ceil(V.length * 0.6) ? ' — solid baseline. Reflexes to build: diverging lens + convex mirror = ALWAYS virtual upright reduced. Object inside f for converging = magnifying glass.' :
                 ' — these distinctions take practice. Re-read the four type cards above + the rationales on misses, then retake. The lens equation sign convention is the foundation.'
               ),
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { upd({ ssIdx: -1, ssShown: [], ssScore: 0, ssRounds: 0, ssStreak: 0, ssBest: 0, ssAns: false, ssPick: null }); },
                 style: { marginTop: 8, padding: '6px 12px', borderRadius: 8, border: 'none', background: '#7c3aed', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
               }, '🔄 Restart')
             )
-          : h('button', {
+          : h('button', { type: 'button',
               onClick: startSs,
               style: { padding: '8px 14px', borderRadius: 8, border: 'none', background: '#7c3aed', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
             }, '➡️ Next vignette')
@@ -13567,7 +13567,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       ),
       // CTA
       h('div', { style: { marginTop: 14, padding: 12, borderRadius: 10, background: 'rgba(168,85,247,0.10)', border: '1px dashed rgba(168,85,247,0.50)' } },
-        h('button', {
+        h('button', { type: 'button',
           // A quiz in progress is resumed, not thrown away.
           onClick: function () {
             var live = Array.isArray(d.quizQuestions) && d.quizQuestions.length > 0 && !d.quizSubmitted;
@@ -13603,7 +13603,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('b', { style: { color: 'var(--op-amber-text, #fbbf24)' } }, (typeof d.lastTopicTab === 'string' && d.lastTopicTab) || 'pick a topic above'),
             '), two are universal anchors on core concepts, and one is random. Per-question rationales appear after submit.'
           ),
-          h('button', {
+          h('button', { type: 'button',
             onClick: function() {
               upd({
                 quizQuestions: _pickOpticsQuizQuestions(d.lastTopicTab),
@@ -13648,7 +13648,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               } else if (isPicked) {
                 bg = 'rgba(168,85,247,0.18)'; borderColor = 'rgba(168,85,247,0.55)'; textColor = '#d8b4fe';
               }
-              return h('button', {
+              return h('button', { type: 'button',
                 key: ci,
                 onClick: function() {
                   if (d.quizSubmitted) return;
@@ -13681,7 +13681,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             )
           );
         }),
-        !d.quizSubmitted && h('button', {
+        !d.quizSubmitted && h('button', { type: 'button',
           onClick: function() {
             var ans = _opArray(d.quizAnswers);
             if (ans.filter(function(a) { return a != null; }).length < d.quizQuestions.length) {
@@ -13788,7 +13788,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               )
             ),
             h('div', { style: { padding: '10px 14px', borderTop: '1px solid rgba(148,163,184,0.25)' } },
-              h('button', {
+              h('button', { type: 'button',
                 onClick: function() { upd({ quizQuestions: null, quizAnswers: [], quizSubmitted: false }); },
                 'data-op-focusable': 'true',
                 style: { padding: '6px 14px', background: 'rgba(168,85,247,0.18)', color: '#d8b4fe', border: '1px solid rgba(168,85,247,0.45)', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 700 }
@@ -14206,7 +14206,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // The worked answer states what the prediction gate holds back, so it waits for one.
         researchQuestion.answer && h('div', { 'data-op-sample-answer': _opticsPredictionRevealed(tab, d) ? 'shown' : 'held', style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 4 } },
           _opticsPredictionRevealed(tab, d) ? '✓ Check: ' + researchQuestion.answer : 'The worked answer appears after you save a prediction.'),
-        h('button', {
+        h('button', { type: 'button',
           onClick: function() { upd({ activeSampleId: null }); },
           'data-op-focusable': 'true',
           style: { marginTop: 6, padding: '3px 10px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer', fontSize: 12 }
@@ -14354,7 +14354,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         style: { display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' } },
         subModes.map(function(m) {
           var sel = sub === m.id;
-          return h('button', {
+          return h('button', { type: 'button',
             key: m.id, role: 'tab', 'aria-selected': sel, tabIndex: sel ? 0 : -1,
             'data-op-focusable': 'true', 'data-op-tab-value': m.id,
             onClick: function() { upd('phenoSub', m.id); },
@@ -14829,7 +14829,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (phase === 'idle') {
       stage = h('div', { style: { width: '100%', height: 240, background: '#1f2937', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 10 } },
         h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 13, textAlign: 'center', maxWidth: 280 } }, 'Pick a color, then press Start. Stare at the + in the middle for 12 seconds without looking away.'),
-        h('button', {
+        h('button', { type: 'button',
           onClick: function() { upd({ phenoAfterPhase: 'staring', phenoAfterStartedAt: Date.now() }); },
           'data-op-focusable': 'true',
           style: { padding: '8px 18px', background: '#7e22ce', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: 'pointer' }
@@ -14854,7 +14854,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_pick_stare_color', 'Pick stare color'),
           style: { width: 40, height: 28, marginLeft: 6, verticalAlign: 'middle' } })
       ),
-      phase !== 'idle' && h('button', {
+      phase !== 'idle' && h('button', { type: 'button',
         onClick: function() { upd({ phenoAfterPhase: 'idle', phenoAfterStartedAt: 0 }); },
         'data-op-focusable': 'true',
         style: { padding: '5px 10px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 12, cursor: 'pointer' }
@@ -15382,7 +15382,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
           Object.keys(conditionLabels).map(function(k) {
             var sel = condition === k;
-            return h('button', { key: k, 'aria-pressed': sel,
+            return h('button', { type: 'button', key: k, 'aria-pressed': sel,
               onClick: function() { upd('phenoEyeCondition', k); },
               'data-op-focusable': 'true',
               title: conditionLabels[k].desc,
@@ -15436,7 +15436,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         )
       ),
       // Quick-fix button
-      condition !== 'normal' && h('button', {
+      condition !== 'normal' && h('button', { type: 'button',
         onClick: function() {
           // Auto-prescribe: the lens that cancels the eye's refractive error, so
           // the RELAXED eye focuses at infinity: P = −(pMin − 1/d_i). Myopia gives
@@ -15921,7 +15921,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
           Object.keys(materials).map(function(k) {
             var sel = k === matKey;
-            return h('button', { key: k, 'aria-pressed': sel,
+            return h('button', { type: 'button', key: k, 'aria-pressed': sel,
               onClick: function() { upd('phenoPrismMat', k); },
               'data-op-focusable': 'true',
               style: {
@@ -16178,7 +16178,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       count === 0 && run.stale && h('text', { x: panelX + panelW / 2, y: H / 2 + 15, fill: '#94a3b8', fontSize: 12, textAnchor: 'middle' }, 'The setup above changed, so a new run starts.')
     );
     var controls = h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() {
           var combined = dots.concat([_opticsQuantumPhoton(d)]);
           if (combined.length > 1500) combined = combined.slice(-1500);
@@ -16188,24 +16188,24 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         'data-op-focusable': 'true',
         style: { padding: '6px 14px', background: playing ? '#475569' : '#7e22ce', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: playing ? 'default' : 'pointer' }
       }, '⚛ Fire one photon'),
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd({ phenoQuantumPlaying: !playing }); },
         'data-op-focusable': 'true',
         style: { padding: '6px 14px', background: playing ? '#b91c1c' : '#0369a1', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer' }
       }, playing ? '⏸ Pause' : '▶ Auto-fire'),
       playing && h('div', { style: { display: 'flex', gap: 4 } },
-        h('button', {
+        h('button', { type: 'button',
           onClick: function() { upd('phenoQuantumRate', 'slow'); }, 'aria-pressed': rate === 'slow',
           'data-op-focusable': 'true',
           style: { padding: '4px 8px', background: rate === 'slow' ? '#7e22ce' : 'rgba(168,85,247,0.20)', color: '#fff', border: 'none', borderRadius: 4, fontSize: 12, fontWeight: 700, cursor: 'pointer' }
         }, 'slow'),
-        h('button', {
+        h('button', { type: 'button',
           onClick: function() { upd('phenoQuantumRate', 'fast'); }, 'aria-pressed': rate === 'fast',
           'data-op-focusable': 'true',
           style: { padding: '4px 8px', background: rate === 'fast' ? '#7e22ce' : 'rgba(168,85,247,0.20)', color: '#fff', border: 'none', borderRadius: 4, fontSize: 12, fontWeight: 700, cursor: 'pointer' }
         }, 'fast')
       ),
-      h('button', {
+      h('button', { type: 'button',
         onClick: function() { upd({ phenoQuantumDots: [], phenoQuantumCount: 0, phenoQuantumPlaying: false, phenoQuantumSetup: run.key }); },
         'data-op-focusable': 'true',
         style: { padding: '6px 14px', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 12, cursor: 'pointer', marginLeft: 'auto' }
@@ -17404,7 +17404,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' } },
         eras.map(function(e) {
           var active = eraFilter === e.id;
-          return h('button', { key: e.id, 'aria-pressed': active, onClick: function() { upd('scientistEra', e.id); },
+          return h('button', { type: 'button', key: e.id, 'aria-pressed': active, onClick: function() { upd('scientistEra', e.id); },
             style: {
               padding: '6px 11px', fontSize: 12, fontWeight: 700,
               background: active ? 'rgba(99,102,241,0.25)' : 'rgba(15,23,42,0.5)',
@@ -17907,7 +17907,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' } },
         cats.map(function(c) {
           var active = catFilter === c.id;
-          return h('button', { key: c.id, 'aria-pressed': active, onClick: function() { upd('instCategory', c.id); },
+          return h('button', { type: 'button', key: c.id, 'aria-pressed': active, onClick: function() { upd('instCategory', c.id); },
             style: {
               padding: '6px 11px', fontSize: 12, fontWeight: 700,
               background: active ? 'rgba(34,197,94,0.25)' : 'rgba(15,23,42,0.5)',
@@ -18494,7 +18494,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' } },
         cats.map(function(c) {
           var active = catFilter === c.id;
-          return h('button', { key: c.id, 'aria-pressed': active, onClick: function() { upd('careerCategory', c.id); },
+          return h('button', { type: 'button', key: c.id, 'aria-pressed': active, onClick: function() { upd('careerCategory', c.id); },
             style: {
               padding: '6px 11px', fontSize: 12, fontWeight: 700,
               background: active ? 'rgba(168,85,247,0.25)' : 'rgba(15,23,42,0.5)',
@@ -18862,7 +18862,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' } },
         topics.map(function(t) {
           var active = topicFilter === t.id;
-          return h('button', { key: t.id, 'aria-pressed': active, onClick: function() { upd('wpTopic', t.id); },
+          return h('button', { type: 'button', key: t.id, 'aria-pressed': active, onClick: function() { upd('wpTopic', t.id); },
             style: {
               padding: '6px 11px', fontSize: 12, fontWeight: 700,
               background: active ? 'rgba(59,130,246,0.25)' : 'rgba(15,23,42,0.5)',
@@ -19247,7 +19247,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' } },
         subs.map(function(s) {
           var active = subView === s.id;
-          return h('button', { key: s.id, 'aria-pressed': active, onClick: function() { upd('refSubView', s.id); },
+          return h('button', { type: 'button', key: s.id, 'aria-pressed': active, onClick: function() { upd('refSubView', s.id); },
             style: {
               padding: '8px 12px', fontSize: 12, fontWeight: 700,
               background: active ? 'rgba(20,184,166,0.20)' : 'rgba(15,23,42,0.5)',
@@ -22181,7 +22181,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('input', { 'aria-label': __alloT('stem.optics.a11y_incidence_angle', 'Incidence angle θ'), type: 'range', min: 0, max: 89, step: 0.5, value: theta,
               onChange: function(e) { upd('brewsterTheta', parseFloat(e.target.value)); },
               style: { width: '100%' } })),
-          h('button', {
+          h('button', { type: 'button',
             onClick: function() { upd('brewsterTheta', Math.round(thetaB * 10) / 10); },
             style: { padding: '8px 14px', background: 'rgba(168,85,247,0.20)', color: '#d8b4fe', border: '1px solid #a855f7', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 700, width: '100%' }
           }, "↪ Jump to Brewster's angle (" + thetaB.toFixed(1) + '°)')
@@ -22384,11 +22384,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('input', { 'aria-label': __alloT('stem.optics.a11y_incidence_angle', 'Incidence angle θ'), type: 'range', min: 0, max: 89, step: 0.5, value: theta,
               onChange: function(e) { upd('tirTheta', parseFloat(e.target.value)); },
               style: { width: '100%' } })),
-          theta_c && h('button', {
+          theta_c && h('button', { type: 'button',
             onClick: function() { upd('tirTheta', Math.round(theta_c * 10) / 10); },
             style: { padding: '8px 14px', background: 'rgba(251,146,60,0.20)', color: '#fdba74', border: '1px solid #fb923c', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 700, width: '100%', marginBottom: 6 }
           }, "↪ Jump to critical angle (" + theta_c.toFixed(1) + '°)'),
-          h('button', {
+          h('button', { type: 'button',
             onClick: function() {
               var pairs = [['Glass-air (1.50→1.00)', 1.5, 1.0],
                            ['Water-air (1.33→1.00)', 1.33, 1.0],
@@ -22568,7 +22568,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             onChange: function(e) { upd('dopV', parseFloat(e.target.value)); }, style: { width: '100%' } })),
         h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
           [{ label: 'Stop', v: 0 }, { label: 'Earth orbital (~30)', v: 30 }, { label: 'Andromeda (−300, approaching)', v: -300 }, { label: 'Distant galaxy (10⁵)', v: 100000 }, { label: 'Quasar (0.5c)', v: 150000 }].map(function(p) {
-            return h('button', { key: p.label, onClick: function() { upd('dopV', p.v); },
+            return h('button', { type: 'button', key: p.label, onClick: function() { upd('dopV', p.v); },
               style: { padding: '4px 8px', background: 'rgba(244,63,94,0.15)', color: '#fb7185', border: '1px solid rgba(244,63,94,0.30)', borderRadius: 4, cursor: 'pointer', fontSize: 12 } }, p.label);
           }))
       ),
@@ -22614,7 +22614,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             onChange: function(e) { upd('telAperture', parseFloat(e.target.value)); }, style: { width: '100%' } }),
           h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 } },
             [{ l: 'Naked eye (~7mm)', v: 7 }, { l: 'Binos (50mm)', v: 50 }, { l: '4" backyard', v: 100 }, { l: '8" Dob (200mm)', v: 200 }, { l: '12.5" pro (320mm)', v: 320 }, { l: '40" Yerkes (1016mm)', v: 1016 }, { l: 'Hubble (2400mm)', v: 2400 }, { l: 'JWST (6500mm)', v: 6500 }].map(function(p) {
-              return h('button', { key: p.l, onClick: function() { upd('telAperture', p.v); },
+              return h('button', { type: 'button', key: p.l, onClick: function() { upd('telAperture', p.v); },
                 style: { padding: '3px 8px', background: 'rgba(34,197,94,0.10)', color: '#86efac', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 4, cursor: 'pointer', fontSize: 12 } }, p.l);
             }))),
         h('div', { style: { marginBottom: 6 } },
@@ -22693,7 +22693,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               onChange: function(e) { upd('mixB', parseFloat(e.target.value)); }, style: { width: '100%', accentColor: '#3b82f6' } })),
           h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
             [{ l: 'Black', c: [0, 0, 0] }, { l: 'White', c: [255, 255, 255] }, { l: 'Red', c: [255, 0, 0] }, { l: 'Green', c: [0, 255, 0] }, { l: 'Blue', c: [0, 0, 255] }, { l: 'Cyan', c: [0, 255, 255] }, { l: 'Magenta', c: [255, 0, 255] }, { l: 'Yellow', c: [255, 255, 0] }, { l: 'Sunset', c: [255, 100, 30] }, { l: 'Sky', c: [135, 206, 235] }].map(function(p) {
-              return h('button', { key: p.l, onClick: function() { upd('mixR', p.c[0]); upd('mixG', p.c[1]); upd('mixB', p.c[2]); },
+              return h('button', { type: 'button', key: p.l, onClick: function() { upd('mixR', p.c[0]); upd('mixG', p.c[1]); upd('mixB', p.c[2]); },
                 style: { padding: '4px 8px', background: '#' + p.c.map(function(v) { var s = v.toString(16); return s.length < 2 ? '0' + s : s; }).join(''), color: (function() { var L = p.c.reduce(function(s, v, i) { v /= 255; return s + [0.2126, 0.7152, 0.0722][i] * (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0); return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#000' : '#fff'; })(), border: '1px solid rgba(100,116,139,0.30)', borderRadius: 4, cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, p.l);
             }))
         ),
@@ -22819,7 +22819,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               onChange: function(e) { upd('fiberNExt', parseFloat(e.target.value)); }, style: { width: '100%' } })),
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
             [{ l: 'Single-mode telecom (like SMF-28)', c: 1.450, cl: 1.444 }, { l: 'Multimode glass (large NA)', c: 1.500, cl: 1.470 }, { l: 'Plastic fiber (PMMA)', c: 1.490, cl: 1.402 }].map(function(p) {
-              return h('button', { key: p.l, onClick: function() { upd('fiberNCore', p.c); upd('fiberNClad', p.cl); },
+              return h('button', { type: 'button', key: p.l, onClick: function() { upd('fiberNCore', p.c); upd('fiberNClad', p.cl); },
                 style: { padding: '3px 8px', background: 'rgba(56,189,248,0.10)', color: '#7dd3fc', border: '1px solid rgba(56,189,248,0.25)', borderRadius: 4, cursor: 'pointer', fontSize: 12 } }, p.l);
             }))),
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(56,189,248,0.30)', borderRadius: 10, padding: 14 } },
@@ -22937,9 +22937,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
             // Thickness for the NEW index: it used λ/(4n) of the old one, leaving 4.2%
             // reflectance after "optimizing" at 400 nm on n = 2.2 glass.
-            h('button', { onClick: function() { var nOpt = Math.round(idealN * 100) / 100; upd('arNCoat', nOpt); upd('arT', Math.round(lambdaNm / (4 * nOpt))); },
+            h('button', { type: 'button', onClick: function() { var nOpt = Math.round(idealN * 100) / 100; upd('arNCoat', nOpt); upd('arT', Math.round(lambdaNm / (4 * nOpt))); },
               style: { padding: '6px 10px', background: 'rgba(34,197,94,0.20)', color: '#86efac', border: '1px solid #22c55e', borderRadius: 4, cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, '↪ Optimize design'),
-            h('button', { onClick: function() { upd('arNCoat', 1.38); upd('arT', Math.round(lambdaNm / (4 * 1.38))); },
+            h('button', { type: 'button', onClick: function() { upd('arNCoat', 1.38); upd('arT', Math.round(lambdaNm / (4 * 1.38))); },
               style: { padding: '6px 10px', background: 'rgba(56,189,248,0.20)', color: '#7dd3fc', border: '1px solid rgba(56,189,248,0.30)', borderRadius: 4, cursor: 'pointer', fontSize: 12 } }, 'MgF₂ (1.38)'))),
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(34,197,94,0.30)', borderRadius: 10, padding: 14 } },
           h('div', { style: { fontSize: 12, fontWeight: 800, color: '#86efac', marginBottom: 8 } }, 'Reflectance'),
@@ -23006,7 +23006,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             onChange: function(e) { upd('dofCoc', parseFloat(e.target.value)); }, style: { width: '100%' } })),
         h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 } },
           [{ l: 'Phone main camera (6 mm f/1.8)', v: 0.005, f: 6, n: 1.8 }, { l: 'APS-C', v: 0.019 }, { l: 'Full-frame', v: 0.03 }, { l: 'Medium format', v: 0.05 }].map(function(p) {
-            return h('button', { key: p.l, onClick: function() { upd('dofCoc', p.v); if (p.f) { upd('dofF', p.f); upd('dofFstop', p.n); } },
+            return h('button', { type: 'button', key: p.l, onClick: function() { upd('dofCoc', p.v); if (p.f) { upd('dofF', p.f); upd('dofFstop', p.n); } },
               style: { padding: '3px 8px', background: 'rgba(251,146,60,0.10)', color: '#fdba74', border: '1px solid rgba(251,146,60,0.25)', borderRadius: 4, cursor: 'pointer', fontSize: 12 } }, p.l);
           }))),
       dofImpossible && h('div', { role: 'status', 'data-op-dof-impossible': 'true', style: { padding: 12, borderRadius: 10, background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.45)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 12, marginBottom: 10 } },
@@ -23060,7 +23060,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             onChange: function(e) { upd('gratLines', parseFloat(e.target.value)); }, style: { width: '100%' } }),
           h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 } },
             [{ l: '300 (low res)', v: 300 }, { l: '600 (general)', v: 600 }, { l: '1200 (high res)', v: 1200 }, { l: '1800 (UV)', v: 1800 }].map(function(p) {
-              return h('button', { key: p.l, onClick: function() { upd('gratLines', p.v); },
+              return h('button', { type: 'button', key: p.l, onClick: function() { upd('gratLines', p.v); },
                 style: { padding: '3px 8px', background: 'rgba(168,85,247,0.10)', color: '#d8b4fe', border: '1px solid rgba(168,85,247,0.25)', borderRadius: 4, cursor: 'pointer', fontSize: 12 } }, p.l);
             }))),
         h('div', { style: { marginBottom: 6 } },
@@ -23115,7 +23115,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               onChange: function(e) { upd('eyeFar', parseFloat(e.target.value)); }, style: { width: '100%' } })),
           h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 } },
             [{ l: 'Normal young', n: 10, f: 0 }, { l: 'Presbyopia (50yr)', n: 50, f: 0 }, { l: 'Myopia mild (−0.5 D)', n: 10, f: 200 }, { l: 'Myopia high (−6.7 D)', n: 10, f: 15 }].map(function(p) {
-              return h('button', { key: p.l, onClick: function() { upd('eyeNear', p.n); upd('eyeFar', p.f); },
+              return h('button', { type: 'button', key: p.l, onClick: function() { upd('eyeNear', p.n); upd('eyeFar', p.f); },
                 style: { padding: '3px 8px', background: 'rgba(56,189,248,0.10)', color: '#7dd3fc', border: '1px solid rgba(56,189,248,0.25)', borderRadius: 4, cursor: 'pointer', fontSize: 12 } }, p.l);
             }))),
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(56,189,248,0.30)', borderRadius: 10, padding: 14 } },
@@ -23225,7 +23225,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' } },
         tools.map(function(t) {
           var active = subTool === t.id;
-          return h('button', { key: t.id, 'aria-pressed': active, onClick: function() { upd('calcSubTool', t.id); },
+          return h('button', { type: 'button', key: t.id, 'aria-pressed': active, onClick: function() { upd('calcSubTool', t.id); },
             title: t.desc,
             style: {
               padding: '8px 12px', fontSize: 12, fontWeight: 700,
@@ -23312,7 +23312,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowSnell', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌊 Snell's Law Refraction Visualizer"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowSnell', 'aria-labelledby': 'opviz-b-vizShowSnell opviz-t-vizShowSnell', 'aria-expanded': !!d.vizShowSnell,
             onClick: function() { upd("vizShowSnell", !d.vizShowSnell); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowSnell ? '#0ea5e9' : 'rgba(20,184,166,0.15)', color: d.vizShowSnell ? '#0f172a' : '#5eead4' }
@@ -23365,7 +23365,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         ),
                         h('div', { style: { display: 'flex', gap: 4, marginTop: 6, flexWrap: 'wrap' } },
                           [['Air→water', 1.00, 1.33], ['Air→glass', 1.00, 1.52], ['Water→air', 1.33, 1.00], ['Glass→diamond', 1.52, 2.42]].map(function(p) {
-                            return h('button', { key: p[0], onClick: function() { upd('vizSnellN1', p[1]); upd('vizSnellN2', p[2]); }, style: { padding: '4px 8px', fontSize: 12, background: 'rgba(15,23,42,0.7)', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer' } }, p[0]);
+                            return h('button', { type: 'button', key: p[0], onClick: function() { upd('vizSnellN1', p[1]); upd('vizSnellN2', p[2]); }, style: { padding: '4px 8px', fontSize: 12, background: 'rgba(15,23,42,0.7)', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer' } }, p[0]);
                           })
                         )
                       );
@@ -23377,7 +23377,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowLens', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔍 Lens Ray Tracer (Convex + Concave)"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowLens', 'aria-labelledby': 'opviz-b-vizShowLens opviz-t-vizShowLens', 'aria-expanded': !!d.vizShowLens,
             onClick: function() { upd("vizShowLens", !d.vizShowLens); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowLens ? '#0ea5e9' : 'rgba(20,184,166,0.15)', color: d.vizShowLens ? '#0f172a' : '#5eead4' }
@@ -23429,7 +23429,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
                           ['converging', 'diverging'].map(function(t) {
                             var active = (d.vizLensType || 'converging') === t;
-                            return h('button', { key: t, 'aria-pressed': active, onClick: function() { upd('vizLensType', t); }, style: { padding: '4px 10px', fontSize: 12, background: active ? '#0ea5e9' : 'rgba(15,23,42,0.7)', color: active ? '#0f172a' : '#94a3b8', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer' } }, t);
+                            return h('button', { type: 'button', key: t, 'aria-pressed': active, onClick: function() { upd('vizLensType', t); }, style: { padding: '4px 10px', fontSize: 12, background: active ? '#0ea5e9' : 'rgba(15,23,42,0.7)', color: active ? '#0f172a' : '#94a3b8', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer' } }, t);
                           })
                         ),
                         h('div', { style: { display: 'flex', gap: 6, marginTop: 8, fontSize: 12, flexWrap: 'wrap' } },
@@ -23449,7 +23449,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowPrism', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔺 Prism Dispersion"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowPrism', 'aria-labelledby': 'opviz-b-vizShowPrism opviz-t-vizShowPrism', 'aria-expanded': !!d.vizShowPrism,
             onClick: function() { upd("vizShowPrism", !d.vizShowPrism); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowPrism ? '#7e22ce' : 'rgba(20,184,166,0.15)', color: d.vizShowPrism ? '#fff' : '#5eead4' }
@@ -23556,7 +23556,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowMirror', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🪞 Mirror Reflection Lab"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowMirror', 'aria-labelledby': 'opviz-b-vizShowMirror opviz-t-vizShowMirror', 'aria-expanded': !!d.vizShowMirror,
             onClick: function() { upd("vizShowMirror", !d.vizShowMirror); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowMirror ? '#0ea5e9' : 'rgba(20,184,166,0.15)', color: d.vizShowMirror ? '#0f172a' : '#5eead4' }
@@ -23604,7 +23604,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
                           ['concave', 'convex'].map(function(t) {
                             var active = type === t;
-                            return h('button', { key: t, 'aria-pressed': active, onClick: function() { upd('vizMirrType', t); }, style: { padding: '4px 10px', fontSize: 12, background: active ? '#0ea5e9' : 'rgba(15,23,42,0.7)', color: active ? '#0f172a' : '#94a3b8', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer' } }, t);
+                            return h('button', { type: 'button', key: t, 'aria-pressed': active, onClick: function() { upd('vizMirrType', t); }, style: { padding: '4px 10px', fontSize: 12, background: active ? '#0ea5e9' : 'rgba(15,23,42,0.7)', color: active ? '#0f172a' : '#94a3b8', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer' } }, t);
                           })
                         ),
                         h('div', { style: { display: 'flex', gap: 6, marginTop: 8, fontSize: 12, flexWrap: 'wrap' } },
@@ -23624,7 +23624,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowDS', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌊 Young's Double-Slit"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowDS', 'aria-labelledby': 'opviz-b-vizShowDS opviz-t-vizShowDS', 'aria-expanded': !!d.vizShowDS,
             onClick: function() { upd("vizShowDS", !d.vizShowDS); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowDS ? '#7c3aed' : 'rgba(20,184,166,0.15)', color: d.vizShowDS ? '#fff' : '#5eead4' }
@@ -23684,7 +23684,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowPol', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "↕ Polarization Filter (Malus's Law)"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowPol', 'aria-labelledby': 'opviz-b-vizShowPol opviz-t-vizShowPol', 'aria-expanded': !!d.vizShowPol,
             onClick: function() { upd("vizShowPol", !d.vizShowPol); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowPol ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowPol ? '#0f172a' : '#5eead4' }
@@ -23732,7 +23732,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowSS', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "〰 Single-Slit Diffraction"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowSS', 'aria-labelledby': 'opviz-b-vizShowSS opviz-t-vizShowSS', 'aria-expanded': !!d.vizShowSS,
             onClick: function() { upd("vizShowSS", !d.vizShowSS); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowSS ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowSS ? '#0f172a' : '#5eead4' }
@@ -23778,7 +23778,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowTF', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🫧 Thin Film Interference"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowTF', 'aria-labelledby': 'opviz-b-vizShowTF opviz-t-vizShowTF', 'aria-expanded': !!d.vizShowTF,
             onClick: function() { upd("vizShowTF", !d.vizShowTF); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowTF ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowTF ? '#0f172a' : '#5eead4' }
@@ -23845,7 +23845,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowRb', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌈 Rainbow Formation"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowRb', 'aria-labelledby': 'opviz-b-vizShowRb opviz-t-vizShowRb', 'aria-expanded': !!d.vizShowRb,
             onClick: function() { upd("vizShowRb", !d.vizShowRb); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowRb ? '#7c3aed' : 'rgba(20,184,166,0.15)', color: d.vizShowRb ? '#fff' : '#5eead4' }
@@ -23889,7 +23889,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowMir', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌅 Mirage Formation"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowMir', 'aria-labelledby': 'opviz-b-vizShowMir opviz-t-vizShowMir', 'aria-expanded': !!d.vizShowMir,
             onClick: function() { upd("vizShowMir", !d.vizShowMir); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowMir ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowMir ? '#fff' : '#5eead4' }
@@ -23942,7 +23942,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowSky', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌌 Why is the Sky Blue?"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowSky', 'aria-labelledby': 'opviz-b-vizShowSky opviz-t-vizShowSky', 'aria-expanded': !!d.vizShowSky,
             onClick: function() { upd("vizShowSky", !d.vizShowSky); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowSky ? '#3b82f6' : 'rgba(20,184,166,0.15)', color: d.vizShowSky ? '#0f172a' : '#5eead4' }
@@ -23988,7 +23988,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowWp', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚛ Wave-Particle Duality"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowWp', 'aria-labelledby': 'opviz-b-vizShowWp opviz-t-vizShowWp', 'aria-expanded': !!d.vizShowWp,
             onClick: function() { upd("vizShowWp", !d.vizShowWp); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowWp ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowWp ? '#0f172a' : '#5eead4' }
@@ -24030,7 +24030,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowPh', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "📷 Pinhole Camera"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowPh', 'aria-labelledby': 'opviz-b-vizShowPh opviz-t-vizShowPh', 'aria-expanded': !!d.vizShowPh,
             onClick: function() { upd("vizShowPh", !d.vizShowPh); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowPh ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowPh ? '#0f172a' : '#5eead4' }
@@ -24087,7 +24087,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowCm', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎨 Additive Color Mixing"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowCm', 'aria-labelledby': 'opviz-b-vizShowCm opviz-t-vizShowCm', 'aria-expanded': !!d.vizShowCm,
             onClick: function() { upd("vizShowCm", !d.vizShowCm); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowCm ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowCm ? '#fff' : '#5eead4' }
@@ -24130,7 +24130,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowAr', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌅 Atmospheric Refraction"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowAr', 'aria-labelledby': 'opviz-b-vizShowAr opviz-t-vizShowAr', 'aria-expanded': !!d.vizShowAr,
             onClick: function() { upd("vizShowAr", !d.vizShowAr); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowAr ? '#f97316' : 'rgba(20,184,166,0.15)', color: d.vizShowAr ? '#0f172a' : '#5eead4' }
@@ -24184,7 +24184,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowFl', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "💡 Fresnel Lens"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowFl', 'aria-labelledby': 'opviz-b-vizShowFl opviz-t-vizShowFl', 'aria-expanded': !!d.vizShowFl,
             onClick: function() { upd("vizShowFl", !d.vizShowFl); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowFl ? '#0ea5e9' : 'rgba(20,184,166,0.15)', color: d.vizShowFl ? '#0f172a' : '#5eead4' }
@@ -24242,7 +24242,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowTel', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔭 Telescope Designs"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowTel', 'aria-labelledby': 'opviz-b-vizShowTel opviz-t-vizShowTel', 'aria-expanded': !!d.vizShowTel,
             onClick: function() { upd("vizShowTel", !d.vizShowTel); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowTel ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowTel ? '#0f172a' : '#5eead4' }
@@ -24256,7 +24256,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         h('div', { style: { display: 'flex', gap: 6, marginBottom: 8 } },
                           ['refractor', 'newtonian', 'cassegrain'].map(function(t) {
                             var active = type === t;
-                            return h('button', { key: t, 'aria-pressed': active, onClick: function() { upd('vizTelType', t); }, style: { padding: '4px 10px', fontSize: 12, background: active ? '#0ea5e9' : 'rgba(15,23,42,0.7)', color: active ? '#0f172a' : '#94a3b8', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer' } }, t);
+                            return h('button', { type: 'button', key: t, 'aria-pressed': active, onClick: function() { upd('vizTelType', t); }, style: { padding: '4px 10px', fontSize: 12, background: active ? '#0ea5e9' : 'rgba(15,23,42,0.7)', color: active ? '#0f172a' : '#94a3b8', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer' } }, t);
                           })
                         ),
                         h('div', { style: { borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(100,116,139,0.30)' } },
@@ -24315,7 +24315,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowNr', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⭕ Newton's Rings"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowNr', 'aria-labelledby': 'opviz-b-vizShowNr opviz-t-vizShowNr', 'aria-expanded': !!d.vizShowNr,
             onClick: function() { upd("vizShowNr", !d.vizShowNr); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowNr ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowNr ? '#0f172a' : '#5eead4' }
@@ -24365,7 +24365,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowBr', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "↔ Brewster's Angle"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowBr', 'aria-labelledby': 'opviz-b-vizShowBr opviz-t-vizShowBr', 'aria-expanded': !!d.vizShowBr,
             onClick: function() { upd("vizShowBr", !d.vizShowBr); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowBr ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowBr ? '#0f172a' : '#5eead4' }
@@ -24410,7 +24410,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                             );
                           })
                         ),
-                        h('button', { onClick: function() { upd('vizBrTh', brAng); }, style: { marginTop: 6, padding: '4px 10px', fontSize: 12, background: '#22c55e', color: '#052e16', border: 'none', borderRadius: 6, cursor: 'pointer' } }, 'Set to Brewster angle')
+                        h('button', { type: 'button', onClick: function() { upd('vizBrTh', brAng); }, style: { marginTop: 6, padding: '4px 10px', fontSize: 12, background: '#22c55e', color: '#052e16', border: 'none', borderRadius: 6, cursor: 'pointer' } }, 'Set to Brewster angle')
                       );
                     })()
         )
@@ -24420,7 +24420,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowDg', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "┃ Diffraction Grating"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowDg', 'aria-labelledby': 'opviz-b-vizShowDg opviz-t-vizShowDg', 'aria-expanded': !!d.vizShowDg,
             onClick: function() { upd("vizShowDg", !d.vizShowDg); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowDg ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowDg ? '#0f172a' : '#5eead4' }
@@ -24480,7 +24480,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowEye', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "👁 Eye Accommodation"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowEye', 'aria-labelledby': 'opviz-b-vizShowEye opviz-t-vizShowEye', 'aria-expanded': !!d.vizShowEye,
             onClick: function() { upd("vizShowEye", !d.vizShowEye); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowEye ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowEye ? '#0f172a' : '#5eead4' }
@@ -24531,7 +24531,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowCam', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "📸 Camera Aperture + DoF"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowCam', 'aria-labelledby': 'opviz-b-vizShowCam opviz-t-vizShowCam', 'aria-expanded': !!d.vizShowCam,
             onClick: function() { upd("vizShowCam", !d.vizShowCam); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowCam ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowCam ? '#0f172a' : '#5eead4' }
@@ -24579,7 +24579,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowEm', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌐 EM Spectrum Explorer"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowEm', 'aria-labelledby': 'opviz-b-vizShowEm opviz-t-vizShowEm', 'aria-expanded': !!d.vizShowEm,
             onClick: function() { upd("vizShowEm", !d.vizShowEm); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowEm ? '#a78bfa' : 'rgba(20,184,166,0.15)', color: d.vizShowEm ? '#0f172a' : '#5eead4' }
@@ -24635,7 +24635,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowIll', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔵 Hermann Grid Illusion"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowIll', 'aria-labelledby': 'opviz-b-vizShowIll opviz-t-vizShowIll', 'aria-expanded': !!d.vizShowIll,
             onClick: function() { upd("vizShowIll", !d.vizShowIll); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowIll ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowIll ? '#fff' : '#5eead4' }
@@ -24667,7 +24667,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowRi', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "💎 Refractive Index Comparison"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowRi', 'aria-labelledby': 'opviz-b-vizShowRi opviz-t-vizShowRi', 'aria-expanded': !!d.vizShowRi,
             onClick: function() { upd("vizShowRi", !d.vizShowRi); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowRi ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowRi ? '#0f172a' : '#5eead4' }
@@ -24701,7 +24701,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowLs', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚡ Light Speed Calculator"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowLs', 'aria-labelledby': 'opviz-b-vizShowLs opviz-t-vizShowLs', 'aria-expanded': !!d.vizShowLs,
             onClick: function() { upd("vizShowLs", !d.vizShowLs); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowLs ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowLs ? '#0f172a' : '#5eead4' }
@@ -24730,7 +24730,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowPe', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚡ Photon Energy Calculator"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowPe', 'aria-labelledby': 'opviz-b-vizShowPe opviz-t-vizShowPe', 'aria-expanded': !!d.vizShowPe,
             onClick: function() { upd("vizShowPe", !d.vizShowPe); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowPe ? '#a78bfa' : 'rgba(20,184,166,0.15)', color: d.vizShowPe ? '#0f172a' : '#5eead4' }
@@ -24762,7 +24762,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowSa', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "◯ Spherical Aberration"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowSa', 'aria-labelledby': 'opviz-b-vizShowSa opviz-t-vizShowSa', 'aria-expanded': !!d.vizShowSa,
             onClick: function() { upd("vizShowSa", !d.vizShowSa); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowSa ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowSa ? '#fff' : '#5eead4' }
@@ -24801,7 +24801,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowCa', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌈 Chromatic Aberration"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowCa', 'aria-labelledby': 'opviz-b-vizShowCa opviz-t-vizShowCa', 'aria-expanded': !!d.vizShowCa,
             onClick: function() { upd("vizShowCa", !d.vizShowCa); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowCa ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowCa ? '#fff' : '#5eead4' }
@@ -24839,7 +24839,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowLsh', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⏱ Speed of Light History"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowLsh', 'aria-labelledby': 'opviz-b-vizShowLsh opviz-t-vizShowLsh', 'aria-expanded': !!d.vizShowLsh,
             onClick: function() { upd("vizShowLsh", !d.vizShowLsh); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowLsh ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowLsh ? '#0f172a' : '#5eead4' }
@@ -24865,7 +24865,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowWf', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧮 Wave Frequency vs Wavelength"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowWf', 'aria-labelledby': 'opviz-b-vizShowWf opviz-t-vizShowWf', 'aria-expanded': !!d.vizShowWf,
             onClick: function() { upd("vizShowWf", !d.vizShowWf); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowWf ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowWf ? '#0f172a' : '#5eead4' }
@@ -24899,7 +24899,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowPs', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🕶 Polarized Sunglasses"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowPs', 'aria-labelledby': 'opviz-b-vizShowPs opviz-t-vizShowPs', 'aria-expanded': !!d.vizShowPs,
             onClick: function() { upd("vizShowPs", !d.vizShowPs); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowPs ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowPs ? '#0f172a' : '#5eead4' }
@@ -24919,7 +24919,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                           )
                         ),
                         h('div', { style: { marginTop: 8, fontSize: 12, textAlign: 'center' } },
-                          h('button', { onClick: function() { upd('vizPsOn', !on); }, style: { padding: '6px 16px', fontSize: 12, fontWeight: 700, background: on ? '#15803d' : '#dc2626', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer' } }, on ? 'Take off glasses' : 'Put on polarized glasses')
+                          h('button', { type: 'button', onClick: function() { upd('vizPsOn', !on); }, style: { padding: '6px 16px', fontSize: 12, fontWeight: 700, background: on ? '#15803d' : '#dc2626', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer' } }, on ? 'Take off glasses' : 'Put on polarized glasses')
                         ),
                         h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } },
                           'Reflected glare from water + windshields is horizontally polarized (Brewster effect). Polarized glasses have vertical filters → block glare.'
@@ -24931,7 +24931,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowMs', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔬 Microscope Magnification"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowMs', 'aria-labelledby': 'opviz-b-vizShowMs opviz-t-vizShowMs', 'aria-expanded': !!d.vizShowMs,
             onClick: function() { upd("vizShowMs", !d.vizShowMs); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowMs ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowMs ? '#0f172a' : '#5eead4' }
@@ -24974,7 +24974,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowBl', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "✨ Bioluminescence Spectra"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowBl', 'aria-labelledby': 'opviz-b-vizShowBl opviz-t-vizShowBl', 'aria-expanded': !!d.vizShowBl,
             onClick: function() { upd("vizShowBl", !d.vizShowBl); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowBl ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowBl ? '#0f172a' : '#5eead4' }
@@ -25004,7 +25004,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowLi', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "💡 Light Source Comparison"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowLi', 'aria-labelledby': 'opviz-b-vizShowLi opviz-t-vizShowLi', 'aria-expanded': !!d.vizShowLi,
             onClick: function() { upd("vizShowLi", !d.vizShowLi); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowLi ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowLi ? '#0f172a' : '#5eead4' }
@@ -25019,7 +25019,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         h('div', { style: { display: 'flex', gap: 6, marginBottom: 8 } },
                           ['incandescent', 'led', 'laser', 'sun'].map(function(t) {
                             var active = type === t;
-                            return h('button', { key: t, 'aria-pressed': active, onClick: function() { upd('vizLiType', t); }, style: { padding: '4px 10px', fontSize: 12, background: active ? '#0ea5e9' : 'rgba(15,23,42,0.7)', color: active ? '#0f172a' : '#94a3b8', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer', textTransform: 'capitalize' } }, t);
+                            return h('button', { type: 'button', key: t, 'aria-pressed': active, onClick: function() { upd('vizLiType', t); }, style: { padding: '4px 10px', fontSize: 12, background: active ? '#0ea5e9' : 'rgba(15,23,42,0.7)', color: active ? '#0f172a' : '#94a3b8', border: '1px solid rgba(100,116,139,0.30)', borderRadius: 6, cursor: 'pointer', textTransform: 'capitalize' } }, t);
                           })
                         ),
                         h('div', { style: { padding: 16, borderRadius: 8, background: '#0a0a18', textAlign: 'center' } },
@@ -25035,7 +25035,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowCi', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔄 Coherent vs Incoherent Light"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowCi', 'aria-labelledby': 'opviz-b-vizShowCi opviz-t-vizShowCi', 'aria-expanded': !!d.vizShowCi,
             onClick: function() { upd("vizShowCi", !d.vizShowCi); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowCi ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowCi ? '#0f172a' : '#5eead4' }
@@ -25059,7 +25059,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                           )
                         ),
                         h('div', { style: { marginTop: 8, textAlign: 'center' } },
-                          h('button', { onClick: function() { upd('vizCiCoh', !coh); }, style: { padding: '6px 16px', fontSize: 12, fontWeight: 700, background: coh ? '#dc2626' : '#15803d', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer' } }, 'Toggle ' + (coh ? 'incoherent' : 'coherent'))
+                          h('button', { type: 'button', onClick: function() { upd('vizCiCoh', !coh); }, style: { padding: '6px 16px', fontSize: 12, fontWeight: 700, background: coh ? '#dc2626' : '#15803d', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer' } }, 'Toggle ' + (coh ? 'incoherent' : 'coherent'))
                         )
                       );
                     })()
@@ -25068,7 +25068,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowOps1', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "👨‍🔬 Famous Optics Pioneers"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowOps1', 'aria-labelledby': 'opviz-b-vizShowOps1 opviz-t-vizShowOps1', 'aria-expanded': !!d.vizShowOps1,
             onClick: function() { upd("vizShowOps1", !d.vizShowOps1); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowOps1 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowOps1 ? '#0f172a' : '#5eead4' }
@@ -25123,7 +25123,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowOps2', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌈 Natural Optical Phenomena"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowOps2', 'aria-labelledby': 'opviz-b-vizShowOps2 opviz-t-vizShowOps2', 'aria-expanded': !!d.vizShowOps2,
             onClick: function() { upd("vizShowOps2", !d.vizShowOps2); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowOps2 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowOps2 ? '#0f172a' : '#5eead4' }
@@ -25178,7 +25178,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowOps3', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "👁 Eye + Vision Phenomena"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowOps3', 'aria-labelledby': 'opviz-b-vizShowOps3 opviz-t-vizShowOps3', 'aria-expanded': !!d.vizShowOps3,
             onClick: function() { upd("vizShowOps3", !d.vizShowOps3); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowOps3 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowOps3 ? '#0f172a' : '#5eead4' }
@@ -25233,7 +25233,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowOps4', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "💻 Optical Technologies"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowOps4', 'aria-labelledby': 'opviz-b-vizShowOps4 opviz-t-vizShowOps4', 'aria-expanded': !!d.vizShowOps4,
             onClick: function() { upd("vizShowOps4", !d.vizShowOps4); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowOps4 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowOps4 ? '#0f172a' : '#5eead4' }
@@ -25288,7 +25288,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowOps5', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚡ Photon Energy Reference"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowOps5', 'aria-labelledby': 'opviz-b-vizShowOps5 opviz-t-vizShowOps5', 'aria-expanded': !!d.vizShowOps5,
             onClick: function() { upd("vizShowOps5", !d.vizShowOps5); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowOps5 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowOps5 ? '#0f172a' : '#5eead4' }
@@ -25343,7 +25343,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowOps6', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧪 Iconic Optics Experiments"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowOps6', 'aria-labelledby': 'opviz-b-vizShowOps6 opviz-t-vizShowOps6', 'aria-expanded': !!d.vizShowOps6,
             onClick: function() { upd("vizShowOps6", !d.vizShowOps6); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowOps6 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowOps6 ? '#fff' : '#5eead4' }
@@ -25398,7 +25398,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowOps7', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎓 Optics Career Paths"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowOps7', 'aria-labelledby': 'opviz-b-vizShowOps7 opviz-t-vizShowOps7', 'aria-expanded': !!d.vizShowOps7,
             onClick: function() { upd("vizShowOps7", !d.vizShowOps7); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowOps7 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowOps7 ? '#0f172a' : '#5eead4' }
@@ -25453,7 +25453,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowOps8', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎯 Optics Quick Facts"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowOps8', 'aria-labelledby': 'opviz-b-vizShowOps8 opviz-t-vizShowOps8', 'aria-expanded': !!d.vizShowOps8,
             onClick: function() { upd("vizShowOps8", !d.vizShowOps8); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowOps8 ? '#7c3aed' : 'rgba(20,184,166,0.15)', color: d.vizShowOps8 ? '#fff' : '#5eead4' }
@@ -25508,7 +25508,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL01', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "📏 Common Wavelengths Reference"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL01', 'aria-labelledby': 'opviz-b-vizShowL01 opviz-t-vizShowL01', 'aria-expanded': !!d.vizShowL01,
             onClick: function() { upd("vizShowL01", !d.vizShowL01); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL01 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL01 ? '#0f172a' : '#5eead4' }
@@ -25563,7 +25563,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL02', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎨 Color + Perception"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL02', 'aria-labelledby': 'opviz-b-vizShowL02 opviz-t-vizShowL02', 'aria-expanded': !!d.vizShowL02,
             onClick: function() { upd("vizShowL02", !d.vizShowL02); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL02 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL02 ? '#0f172a' : '#5eead4' }
@@ -25618,7 +25618,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL03', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌌 Astronomical Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL03', 'aria-labelledby': 'opviz-b-vizShowL03 opviz-t-vizShowL03', 'aria-expanded': !!d.vizShowL03,
             onClick: function() { upd("vizShowL03", !d.vizShowL03); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL03 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL03 ? '#0f172a' : '#5eead4' }
@@ -25673,7 +25673,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL04', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔬 Laboratory Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL04', 'aria-labelledby': 'opviz-b-vizShowL04 opviz-t-vizShowL04', 'aria-expanded': !!d.vizShowL04,
             onClick: function() { upd("vizShowL04", !d.vizShowL04); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL04 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL04 ? '#0f172a' : '#5eead4' }
@@ -25728,7 +25728,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL05', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Optics in Daily Life"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL05', 'aria-labelledby': 'opviz-b-vizShowL05 opviz-t-vizShowL05', 'aria-expanded': !!d.vizShowL05,
             onClick: function() { upd("vizShowL05", !d.vizShowL05); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL05 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL05 ? '#fff' : '#5eead4' }
@@ -25783,7 +25783,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL06', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚖ Conservation Laws in Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL06', 'aria-labelledby': 'opviz-b-vizShowL06 opviz-t-vizShowL06', 'aria-expanded': !!d.vizShowL06,
             onClick: function() { upd("vizShowL06", !d.vizShowL06); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL06 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL06 ? '#0f172a' : '#5eead4' }
@@ -25838,7 +25838,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL07', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⏰ Time-Scales of Light"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL07', 'aria-labelledby': 'opviz-b-vizShowL07 opviz-t-vizShowL07', 'aria-expanded': !!d.vizShowL07,
             onClick: function() { upd("vizShowL07", !d.vizShowL07); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL07 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL07 ? '#0f172a' : '#5eead4' }
@@ -25893,7 +25893,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL08', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🏛 Optics in Architecture"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL08', 'aria-labelledby': 'opviz-b-vizShowL08 opviz-t-vizShowL08', 'aria-expanded': !!d.vizShowL08,
             onClick: function() { upd("vizShowL08", !d.vizShowL08); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL08 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL08 ? '#0f172a' : '#5eead4' }
@@ -25948,7 +25948,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL09', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎼 Light + Sound Analogies"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL09', 'aria-labelledby': 'opviz-b-vizShowL09 opviz-t-vizShowL09', 'aria-expanded': !!d.vizShowL09,
             onClick: function() { upd("vizShowL09", !d.vizShowL09); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL09 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL09 ? '#fff' : '#5eead4' }
@@ -26003,7 +26003,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL10', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌊 Physical Optics Concepts"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL10', 'aria-labelledby': 'opviz-b-vizShowL10 opviz-t-vizShowL10', 'aria-expanded': !!d.vizShowL10,
             onClick: function() { upd("vizShowL10", !d.vizShowL10); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL10 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL10 ? '#0f172a' : '#5eead4' }
@@ -26058,7 +26058,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL11', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎯 Geometric Optics Quick Reference"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL11', 'aria-labelledby': 'opviz-b-vizShowL11 opviz-t-vizShowL11', 'aria-expanded': !!d.vizShowL11,
             onClick: function() { upd("vizShowL11", !d.vizShowL11); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL11 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL11 ? '#0f172a' : '#5eead4' }
@@ -26113,7 +26113,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL12', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔬 AP Physics 2 Optics Topics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL12', 'aria-labelledby': 'opviz-b-vizShowL12 opviz-t-vizShowL12', 'aria-expanded': !!d.vizShowL12,
             onClick: function() { upd("vizShowL12", !d.vizShowL12); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL12 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL12 ? '#0f172a' : '#5eead4' }
@@ -26168,7 +26168,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL13', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "📡 Wave Properties of Light"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL13', 'aria-labelledby': 'opviz-b-vizShowL13 opviz-t-vizShowL13', 'aria-expanded': !!d.vizShowL13,
             onClick: function() { upd("vizShowL13", !d.vizShowL13); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL13 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL13 ? '#0f172a' : '#5eead4' }
@@ -26223,7 +26223,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL14', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "👁 Visual Disorders"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL14', 'aria-labelledby': 'opviz-b-vizShowL14 opviz-t-vizShowL14', 'aria-expanded': !!d.vizShowL14,
             onClick: function() { upd("vizShowL14", !d.vizShowL14); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL14 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL14 ? '#fff' : '#5eead4' }
@@ -26278,7 +26278,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL15', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧮 Optics Math Reference"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL15', 'aria-labelledby': 'opviz-b-vizShowL15 opviz-t-vizShowL15', 'aria-expanded': !!d.vizShowL15,
             onClick: function() { upd("vizShowL15", !d.vizShowL15); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL15 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL15 ? '#0f172a' : '#5eead4' }
@@ -26333,7 +26333,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL16', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Optics in Film + Photography"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL16', 'aria-labelledby': 'opviz-b-vizShowL16 opviz-t-vizShowL16', 'aria-expanded': !!d.vizShowL16,
             onClick: function() { upd("vizShowL16", !d.vizShowL16); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL16 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL16 ? '#0f172a' : '#5eead4' }
@@ -26388,7 +26388,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL17', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🛰 Optics in Space Exploration"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL17', 'aria-labelledby': 'opviz-b-vizShowL17 opviz-t-vizShowL17', 'aria-expanded': !!d.vizShowL17,
             onClick: function() { upd("vizShowL17", !d.vizShowL17); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL17 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL17 ? '#0f172a' : '#5eead4' }
@@ -26443,7 +26443,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL18', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🏥 Medical Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL18', 'aria-labelledby': 'opviz-b-vizShowL18 opviz-t-vizShowL18', 'aria-expanded': !!d.vizShowL18,
             onClick: function() { upd("vizShowL18", !d.vizShowL18); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL18 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL18 ? '#0f172a' : '#5eead4' }
@@ -26498,7 +26498,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL19', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌱 Plants + Light"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL19', 'aria-labelledby': 'opviz-b-vizShowL19 opviz-t-vizShowL19', 'aria-expanded': !!d.vizShowL19,
             onClick: function() { upd("vizShowL19", !d.vizShowL19); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL19 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL19 ? '#0f172a' : '#5eead4' }
@@ -26553,7 +26553,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL20', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎨 Art + Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL20', 'aria-labelledby': 'opviz-b-vizShowL20 opviz-t-vizShowL20', 'aria-expanded': !!d.vizShowL20,
             onClick: function() { upd("vizShowL20", !d.vizShowL20); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL20 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL20 ? '#0f172a' : '#5eead4' }
@@ -26608,7 +26608,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL21', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌅 Twilight Phenomena"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL21', 'aria-labelledby': 'opviz-b-vizShowL21 opviz-t-vizShowL21', 'aria-expanded': !!d.vizShowL21,
             onClick: function() { upd("vizShowL21", !d.vizShowL21); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL21 ? '#f97316' : 'rgba(20,184,166,0.15)', color: d.vizShowL21 ? '#0f172a' : '#5eead4' }
@@ -26663,7 +26663,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL22', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌃 Light Pollution"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL22', 'aria-labelledby': 'opviz-b-vizShowL22 opviz-t-vizShowL22', 'aria-expanded': !!d.vizShowL22,
             onClick: function() { upd("vizShowL22", !d.vizShowL22); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL22 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL22 ? '#0f172a' : '#5eead4' }
@@ -26718,7 +26718,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL23', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌌 Cosmic Light Sources"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL23', 'aria-labelledby': 'opviz-b-vizShowL23 opviz-t-vizShowL23', 'aria-expanded': !!d.vizShowL23,
             onClick: function() { upd("vizShowL23", !d.vizShowL23); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL23 ? '#7c3aed' : 'rgba(20,184,166,0.15)', color: d.vizShowL23 ? '#fff' : '#5eead4' }
@@ -26773,7 +26773,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL24', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔮 Lasers Around You"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL24', 'aria-labelledby': 'opviz-b-vizShowL24 opviz-t-vizShowL24', 'aria-expanded': !!d.vizShowL24,
             onClick: function() { upd("vizShowL24", !d.vizShowL24); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL24 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL24 ? '#fff' : '#5eead4' }
@@ -26828,7 +26828,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL25', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌈 Color Across Cultures"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL25', 'aria-labelledby': 'opviz-b-vizShowL25 opviz-t-vizShowL25', 'aria-expanded': !!d.vizShowL25,
             onClick: function() { upd("vizShowL25", !d.vizShowL25); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL25 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL25 ? '#0f172a' : '#5eead4' }
@@ -26883,7 +26883,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL26', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🪞 Mirrors Through History"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL26', 'aria-labelledby': 'opviz-b-vizShowL26 opviz-t-vizShowL26', 'aria-expanded': !!d.vizShowL26,
             onClick: function() { upd("vizShowL26", !d.vizShowL26); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL26 ? '#94a3b8' : 'rgba(20,184,166,0.15)', color: d.vizShowL26 ? '#0f172a' : '#5eead4' }
@@ -26938,7 +26938,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL27', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧬 Optics in Biology"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL27', 'aria-labelledby': 'opviz-b-vizShowL27 opviz-t-vizShowL27', 'aria-expanded': !!d.vizShowL27,
             onClick: function() { upd("vizShowL27", !d.vizShowL27); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL27 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL27 ? '#0f172a' : '#5eead4' }
@@ -26993,7 +26993,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL28', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌀 Quantum Optics Phenomena"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL28', 'aria-labelledby': 'opviz-b-vizShowL28 opviz-t-vizShowL28', 'aria-expanded': !!d.vizShowL28,
             onClick: function() { upd("vizShowL28", !d.vizShowL28); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL28 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL28 ? '#0f172a' : '#5eead4' }
@@ -27048,7 +27048,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL29', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌋 Nonlinear Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL29', 'aria-labelledby': 'opviz-b-vizShowL29 opviz-t-vizShowL29', 'aria-expanded': !!d.vizShowL29,
             onClick: function() { upd("vizShowL29", !d.vizShowL29); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL29 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL29 ? '#fff' : '#5eead4' }
@@ -27103,7 +27103,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL30', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⏰ Ultrafast Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL30', 'aria-labelledby': 'opviz-b-vizShowL30 opviz-t-vizShowL30', 'aria-expanded': !!d.vizShowL30,
             onClick: function() { upd("vizShowL30", !d.vizShowL30); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL30 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL30 ? '#0f172a' : '#5eead4' }
@@ -27158,7 +27158,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL31', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌊 Wave Equation Reference"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL31', 'aria-labelledby': 'opviz-b-vizShowL31 opviz-t-vizShowL31', 'aria-expanded': !!d.vizShowL31,
             onClick: function() { upd("vizShowL31", !d.vizShowL31); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL31 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL31 ? '#0f172a' : '#5eead4' }
@@ -27213,7 +27213,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL32', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "📐 Lens Design Basics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL32', 'aria-labelledby': 'opviz-b-vizShowL32 opviz-t-vizShowL32', 'aria-expanded': !!d.vizShowL32,
             onClick: function() { upd("vizShowL32", !d.vizShowL32); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL32 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL32 ? '#0f172a' : '#5eead4' }
@@ -27268,7 +27268,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL33', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔭 Telescope Types"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL33', 'aria-labelledby': 'opviz-b-vizShowL33 opviz-t-vizShowL33', 'aria-expanded': !!d.vizShowL33,
             onClick: function() { upd("vizShowL33", !d.vizShowL33); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL33 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL33 ? '#0f172a' : '#5eead4' }
@@ -27323,7 +27323,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL34', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎯 Optical Standards"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL34', 'aria-labelledby': 'opviz-b-vizShowL34 opviz-t-vizShowL34', 'aria-expanded': !!d.vizShowL34,
             onClick: function() { upd("vizShowL34", !d.vizShowL34); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL34 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL34 ? '#0f172a' : '#5eead4' }
@@ -27378,7 +27378,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL35', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔅 Solar Energy Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL35', 'aria-labelledby': 'opviz-b-vizShowL35 opviz-t-vizShowL35', 'aria-expanded': !!d.vizShowL35,
             onClick: function() { upd("vizShowL35", !d.vizShowL35); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL35 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL35 ? '#0f172a' : '#5eead4' }
@@ -27433,7 +27433,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL36', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌌 Spectra Types"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL36', 'aria-labelledby': 'opviz-b-vizShowL36 opviz-t-vizShowL36', 'aria-expanded': !!d.vizShowL36,
             onClick: function() { upd("vizShowL36", !d.vizShowL36); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL36 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL36 ? '#0f172a' : '#5eead4' }
@@ -27488,7 +27488,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL37', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⏰ Time Standards Using Light"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL37', 'aria-labelledby': 'opviz-b-vizShowL37 opviz-t-vizShowL37', 'aria-expanded': !!d.vizShowL37,
             onClick: function() { upd("vizShowL37", !d.vizShowL37); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL37 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL37 ? '#0f172a' : '#5eead4' }
@@ -27543,7 +27543,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL38', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌡 Color Temperature Reference"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL38', 'aria-labelledby': 'opviz-b-vizShowL38 opviz-t-vizShowL38', 'aria-expanded': !!d.vizShowL38,
             onClick: function() { upd("vizShowL38", !d.vizShowL38); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL38 ? '#f97316' : 'rgba(20,184,166,0.15)', color: d.vizShowL38 ? '#0f172a' : '#5eead4' }
@@ -27598,7 +27598,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL39', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌐 Internet Optical Fiber"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL39', 'aria-labelledby': 'opviz-b-vizShowL39 opviz-t-vizShowL39', 'aria-expanded': !!d.vizShowL39,
             onClick: function() { upd("vizShowL39", !d.vizShowL39); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL39 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL39 ? '#0f172a' : '#5eead4' }
@@ -27653,7 +27653,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL40', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔥 Radiative Heat Transfer"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL40', 'aria-labelledby': 'opviz-b-vizShowL40 opviz-t-vizShowL40', 'aria-expanded': !!d.vizShowL40,
             onClick: function() { upd("vizShowL40", !d.vizShowL40); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL40 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL40 ? '#fff' : '#5eead4' }
@@ -27708,7 +27708,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL41', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Animation + Persistence"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL41', 'aria-labelledby': 'opviz-b-vizShowL41 opviz-t-vizShowL41', 'aria-expanded': !!d.vizShowL41,
             onClick: function() { upd("vizShowL41", !d.vizShowL41); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL41 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL41 ? '#0f172a' : '#5eead4' }
@@ -27763,7 +27763,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL42', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎨 Color Models"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL42', 'aria-labelledby': 'opviz-b-vizShowL42 opviz-t-vizShowL42', 'aria-expanded': !!d.vizShowL42,
             onClick: function() { upd("vizShowL42", !d.vizShowL42); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL42 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL42 ? '#0f172a' : '#5eead4' }
@@ -27818,7 +27818,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL43', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🛰 Satellite Imaging Bands"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL43', 'aria-labelledby': 'opviz-b-vizShowL43 opviz-t-vizShowL43', 'aria-expanded': !!d.vizShowL43,
             onClick: function() { upd("vizShowL43", !d.vizShowL43); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL43 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL43 ? '#0f172a' : '#5eead4' }
@@ -27873,7 +27873,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL44', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌟 Famous Light Sources in Sci-Fi"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL44', 'aria-labelledby': 'opviz-b-vizShowL44 opviz-t-vizShowL44', 'aria-expanded': !!d.vizShowL44,
             onClick: function() { upd("vizShowL44", !d.vizShowL44); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL44 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL44 ? '#0f172a' : '#5eead4' }
@@ -27928,7 +27928,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL45', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚗ Spectroscopy Techniques"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL45', 'aria-labelledby': 'opviz-b-vizShowL45 opviz-t-vizShowL45', 'aria-expanded': !!d.vizShowL45,
             onClick: function() { upd("vizShowL45", !d.vizShowL45); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL45 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL45 ? '#0f172a' : '#5eead4' }
@@ -27983,7 +27983,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL46', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌎 Climate + Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL46', 'aria-labelledby': 'opviz-b-vizShowL46 opviz-t-vizShowL46', 'aria-expanded': !!d.vizShowL46,
             onClick: function() { upd("vizShowL46", !d.vizShowL46); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL46 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL46 ? '#0f172a' : '#5eead4' }
@@ -28038,7 +28038,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL47', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🏫 Optics in Maine Schools"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL47', 'aria-labelledby': 'opviz-b-vizShowL47 opviz-t-vizShowL47', 'aria-expanded': !!d.vizShowL47,
             onClick: function() { upd("vizShowL47", !d.vizShowL47); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL47 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL47 ? '#0f172a' : '#5eead4' }
@@ -28093,7 +28093,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL48', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧠 Common Optics Misconceptions"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL48', 'aria-labelledby': 'opviz-b-vizShowL48 opviz-t-vizShowL48', 'aria-expanded': !!d.vizShowL48,
             onClick: function() { upd("vizShowL48", !d.vizShowL48); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL48 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL48 ? '#fff' : '#5eead4' }
@@ -28148,7 +28148,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL49', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚡ Light + Energy Conversion"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL49', 'aria-labelledby': 'opviz-b-vizShowL49 opviz-t-vizShowL49', 'aria-expanded': !!d.vizShowL49,
             onClick: function() { upd("vizShowL49", !d.vizShowL49); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL49 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL49 ? '#0f172a' : '#5eead4' }
@@ -28203,7 +28203,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL50', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎓 Optics Resources for Students"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL50', 'aria-labelledby': 'opviz-b-vizShowL50 opviz-t-vizShowL50', 'aria-expanded': !!d.vizShowL50,
             onClick: function() { upd("vizShowL50", !d.vizShowL50); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL50 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL50 ? '#0f172a' : '#5eead4' }
@@ -28258,7 +28258,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL51', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🏆 Nobel Prizes in Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL51', 'aria-labelledby': 'opviz-b-vizShowL51 opviz-t-vizShowL51', 'aria-expanded': !!d.vizShowL51,
             onClick: function() { upd("vizShowL51", !d.vizShowL51); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL51 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL51 ? '#0f172a' : '#5eead4' }
@@ -28313,7 +28313,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL52', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔬 Quantum Information + Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL52', 'aria-labelledby': 'opviz-b-vizShowL52 opviz-t-vizShowL52', 'aria-expanded': !!d.vizShowL52,
             onClick: function() { upd("vizShowL52", !d.vizShowL52); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL52 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL52 ? '#0f172a' : '#5eead4' }
@@ -28368,7 +28368,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL53', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌎 Atmospheric Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL53', 'aria-labelledby': 'opviz-b-vizShowL53 opviz-t-vizShowL53', 'aria-expanded': !!d.vizShowL53,
             onClick: function() { upd("vizShowL53", !d.vizShowL53); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL53 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL53 ? '#0f172a' : '#5eead4' }
@@ -28423,7 +28423,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL54', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Hollywood Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL54', 'aria-labelledby': 'opviz-b-vizShowL54 opviz-t-vizShowL54', 'aria-expanded': !!d.vizShowL54,
             onClick: function() { upd("vizShowL54", !d.vizShowL54); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL54 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL54 ? '#fff' : '#5eead4' }
@@ -28478,7 +28478,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL55', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚛ Atoms + Light"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL55', 'aria-labelledby': 'opviz-b-vizShowL55 opviz-t-vizShowL55', 'aria-expanded': !!d.vizShowL55,
             onClick: function() { upd("vizShowL55", !d.vizShowL55); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL55 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL55 ? '#0f172a' : '#5eead4' }
@@ -28533,7 +28533,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL56', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔆 Optical Manufacturing"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL56', 'aria-labelledby': 'opviz-b-vizShowL56 opviz-t-vizShowL56', 'aria-expanded': !!d.vizShowL56,
             onClick: function() { upd("vizShowL56", !d.vizShowL56); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL56 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL56 ? '#0f172a' : '#5eead4' }
@@ -28588,7 +28588,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL57', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌌 JWST + Modern Astronomy"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL57', 'aria-labelledby': 'opviz-b-vizShowL57 opviz-t-vizShowL57', 'aria-expanded': !!d.vizShowL57,
             onClick: function() { upd("vizShowL57", !d.vizShowL57); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL57 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL57 ? '#0f172a' : '#5eead4' }
@@ -28643,7 +28643,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL58', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌍 Light Travel Times"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL58', 'aria-labelledby': 'opviz-b-vizShowL58 opviz-t-vizShowL58', 'aria-expanded': !!d.vizShowL58,
             onClick: function() { upd("vizShowL58", !d.vizShowL58); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL58 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL58 ? '#0f172a' : '#5eead4' }
@@ -28698,7 +28698,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL59', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔦 Beam Divergence"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL59', 'aria-labelledby': 'opviz-b-vizShowL59 opviz-t-vizShowL59', 'aria-expanded': !!d.vizShowL59,
             onClick: function() { upd("vizShowL59", !d.vizShowL59); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL59 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL59 ? '#0f172a' : '#5eead4' }
@@ -28753,7 +28753,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL60', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌐 Optics Industries"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL60', 'aria-labelledby': 'opviz-b-vizShowL60 opviz-t-vizShowL60', 'aria-expanded': !!d.vizShowL60,
             onClick: function() { upd("vizShowL60", !d.vizShowL60); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL60 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL60 ? '#0f172a' : '#5eead4' }
@@ -28808,7 +28808,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL61', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧮 Common Refractive Indices"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL61', 'aria-labelledby': 'opviz-b-vizShowL61 opviz-t-vizShowL61', 'aria-expanded': !!d.vizShowL61,
             onClick: function() { upd("vizShowL61", !d.vizShowL61); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL61 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL61 ? '#0f172a' : '#5eead4' }
@@ -28871,7 +28871,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL62', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Cinema Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL62', 'aria-labelledby': 'opviz-b-vizShowL62 opviz-t-vizShowL62', 'aria-expanded': !!d.vizShowL62,
             onClick: function() { upd("vizShowL62", !d.vizShowL62); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL62 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL62 ? '#fff' : '#5eead4' }
@@ -28926,7 +28926,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL63', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌋 Optics in Earth Science"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL63', 'aria-labelledby': 'opviz-b-vizShowL63 opviz-t-vizShowL63', 'aria-expanded': !!d.vizShowL63,
             onClick: function() { upd("vizShowL63", !d.vizShowL63); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL63 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL63 ? '#0f172a' : '#5eead4' }
@@ -28981,7 +28981,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL64', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧬 Optics in Genetics + Biology"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL64', 'aria-labelledby': 'opviz-b-vizShowL64 opviz-t-vizShowL64', 'aria-expanded': !!d.vizShowL64,
             onClick: function() { upd("vizShowL64", !d.vizShowL64); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL64 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL64 ? '#0f172a' : '#5eead4' }
@@ -29036,7 +29036,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL65', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚡ Photoelectric Effect Details"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL65', 'aria-labelledby': 'opviz-b-vizShowL65 opviz-t-vizShowL65', 'aria-expanded': !!d.vizShowL65,
             onClick: function() { upd("vizShowL65", !d.vizShowL65); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL65 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL65 ? '#0f172a' : '#5eead4' }
@@ -29091,7 +29091,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL66', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌅 Sky Color FAQ"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL66', 'aria-labelledby': 'opviz-b-vizShowL66 opviz-t-vizShowL66', 'aria-expanded': !!d.vizShowL66,
             onClick: function() { upd("vizShowL66", !d.vizShowL66); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL66 ? '#3b82f6' : 'rgba(20,184,166,0.15)', color: d.vizShowL66 ? '#0f172a' : '#5eead4' }
@@ -29146,7 +29146,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL67', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌡 Black Body Color Temp"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL67', 'aria-labelledby': 'opviz-b-vizShowL67 opviz-t-vizShowL67', 'aria-expanded': !!d.vizShowL67,
             onClick: function() { upd("vizShowL67", !d.vizShowL67); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL67 ? '#f97316' : 'rgba(20,184,166,0.15)', color: d.vizShowL67 ? '#0f172a' : '#5eead4' }
@@ -29201,7 +29201,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL68', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚙ Optical Components Catalog"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL68', 'aria-labelledby': 'opviz-b-vizShowL68 opviz-t-vizShowL68', 'aria-expanded': !!d.vizShowL68,
             onClick: function() { upd("vizShowL68", !d.vizShowL68); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL68 ? '#cbd5e1' : 'rgba(20,184,166,0.15)', color: d.vizShowL68 ? '#0f172a' : '#5eead4' }
@@ -29256,7 +29256,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL69', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🚦 Traffic Light Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL69', 'aria-labelledby': 'opviz-b-vizShowL69 opviz-t-vizShowL69', 'aria-expanded': !!d.vizShowL69,
             onClick: function() { upd("vizShowL69", !d.vizShowL69); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL69 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL69 ? '#fff' : '#5eead4' }
@@ -29311,7 +29311,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL70', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎨 Painting + Light"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL70', 'aria-labelledby': 'opviz-b-vizShowL70 opviz-t-vizShowL70', 'aria-expanded': !!d.vizShowL70,
             onClick: function() { upd("vizShowL70", !d.vizShowL70); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL70 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL70 ? '#0f172a' : '#5eead4' }
@@ -29366,7 +29366,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL71', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎮 Optics in Video Games"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL71', 'aria-labelledby': 'opviz-b-vizShowL71 opviz-t-vizShowL71', 'aria-expanded': !!d.vizShowL71,
             onClick: function() { upd("vizShowL71", !d.vizShowL71); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL71 ? '#0ea5e9' : 'rgba(20,184,166,0.15)', color: d.vizShowL71 ? '#0f172a' : '#5eead4' }
@@ -29421,7 +29421,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL72', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎯 Aim + Sights"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL72', 'aria-labelledby': 'opviz-b-vizShowL72 opviz-t-vizShowL72', 'aria-expanded': !!d.vizShowL72,
             onClick: function() { upd("vizShowL72", !d.vizShowL72); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL72 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL72 ? '#0f172a' : '#5eead4' }
@@ -29476,7 +29476,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL73', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌌 Optical Phenomena Near Black Holes"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL73', 'aria-labelledby': 'opviz-b-vizShowL73 opviz-t-vizShowL73', 'aria-expanded': !!d.vizShowL73,
             onClick: function() { upd("vizShowL73", !d.vizShowL73); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL73 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL73 ? '#0f172a' : '#5eead4' }
@@ -29531,7 +29531,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL74', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚖ Polarization Types"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL74', 'aria-labelledby': 'opviz-b-vizShowL74 opviz-t-vizShowL74', 'aria-expanded': !!d.vizShowL74,
             onClick: function() { upd("vizShowL74", !d.vizShowL74); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL74 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL74 ? '#0f172a' : '#5eead4' }
@@ -29586,7 +29586,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL75', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚛ Photons + Probability"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL75', 'aria-labelledby': 'opviz-b-vizShowL75 opviz-t-vizShowL75', 'aria-expanded': !!d.vizShowL75,
             onClick: function() { upd("vizShowL75", !d.vizShowL75); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL75 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL75 ? '#0f172a' : '#5eead4' }
@@ -29641,7 +29641,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL76', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🏔 Optics in Nature"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL76', 'aria-labelledby': 'opviz-b-vizShowL76 opviz-t-vizShowL76', 'aria-expanded': !!d.vizShowL76,
             onClick: function() { upd("vizShowL76", !d.vizShowL76); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL76 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL76 ? '#0f172a' : '#5eead4' }
@@ -29696,7 +29696,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL77', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧪 Holography Details"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL77', 'aria-labelledby': 'opviz-b-vizShowL77 opviz-t-vizShowL77', 'aria-expanded': !!d.vizShowL77,
             onClick: function() { upd("vizShowL77", !d.vizShowL77); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL77 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL77 ? '#0f172a' : '#5eead4' }
@@ -29751,7 +29751,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL78', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎯 Optical Tools for Inspection"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL78', 'aria-labelledby': 'opviz-b-vizShowL78 opviz-t-vizShowL78', 'aria-expanded': !!d.vizShowL78,
             onClick: function() { upd("vizShowL78", !d.vizShowL78); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL78 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL78 ? '#0f172a' : '#5eead4' }
@@ -29806,7 +29806,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL79', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚡ Light + Electricity"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL79', 'aria-labelledby': 'opviz-b-vizShowL79 opviz-t-vizShowL79', 'aria-expanded': !!d.vizShowL79,
             onClick: function() { upd("vizShowL79", !d.vizShowL79); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL79 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL79 ? '#0f172a' : '#5eead4' }
@@ -29861,7 +29861,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL80', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔬 High-Resolution Microscopy"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL80', 'aria-labelledby': 'opviz-b-vizShowL80 opviz-t-vizShowL80', 'aria-expanded': !!d.vizShowL80,
             onClick: function() { upd("vizShowL80", !d.vizShowL80); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL80 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL80 ? '#0f172a' : '#5eead4' }
@@ -29916,7 +29916,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL81', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎈 Atmospheric Optics Field Guide"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL81', 'aria-labelledby': 'opviz-b-vizShowL81 opviz-t-vizShowL81', 'aria-expanded': !!d.vizShowL81,
             onClick: function() { upd("vizShowL81", !d.vizShowL81); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL81 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL81 ? '#0f172a' : '#5eead4' }
@@ -29971,7 +29971,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL82', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌊 Optics + Quantum"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL82', 'aria-labelledby': 'opviz-b-vizShowL82 opviz-t-vizShowL82', 'aria-expanded': !!d.vizShowL82,
             onClick: function() { upd("vizShowL82", !d.vizShowL82); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL82 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL82 ? '#0f172a' : '#5eead4' }
@@ -30026,7 +30026,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL83', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Famous Optics Movies/Shows"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL83', 'aria-labelledby': 'opviz-b-vizShowL83 opviz-t-vizShowL83', 'aria-expanded': !!d.vizShowL83,
             onClick: function() { upd("vizShowL83", !d.vizShowL83); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL83 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL83 ? '#0f172a' : '#5eead4' }
@@ -30081,7 +30081,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL84', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌍 Sustainability + Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL84', 'aria-labelledby': 'opviz-b-vizShowL84 opviz-t-vizShowL84', 'aria-expanded': !!d.vizShowL84,
             onClick: function() { upd("vizShowL84", !d.vizShowL84); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL84 ? '#22c55e' : 'rgba(20,184,166,0.15)', color: d.vizShowL84 ? '#0f172a' : '#5eead4' }
@@ -30136,7 +30136,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL85', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧵 Optics in Fabric + Fashion"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL85', 'aria-labelledby': 'opviz-b-vizShowL85 opviz-t-vizShowL85', 'aria-expanded': !!d.vizShowL85,
             onClick: function() { upd("vizShowL85", !d.vizShowL85); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL85 ? '#ec4899' : 'rgba(20,184,166,0.15)', color: d.vizShowL85 ? '#0f172a' : '#5eead4' }
@@ -30191,7 +30191,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL86', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🍽 Optics + Food"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL86', 'aria-labelledby': 'opviz-b-vizShowL86 opviz-t-vizShowL86', 'aria-expanded': !!d.vizShowL86,
             onClick: function() { upd("vizShowL86", !d.vizShowL86); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL86 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL86 ? '#0f172a' : '#5eead4' }
@@ -30246,7 +30246,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL87', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🏈 Sports + Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL87', 'aria-labelledby': 'opviz-b-vizShowL87 opviz-t-vizShowL87', 'aria-expanded': !!d.vizShowL87,
             onClick: function() { upd("vizShowL87", !d.vizShowL87); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL87 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL87 ? '#fff' : '#5eead4' }
@@ -30301,7 +30301,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL88', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚛ Famous Optics Experiments"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL88', 'aria-labelledby': 'opviz-b-vizShowL88 opviz-t-vizShowL88', 'aria-expanded': !!d.vizShowL88,
             onClick: function() { upd("vizShowL88", !d.vizShowL88); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL88 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL88 ? '#0f172a' : '#5eead4' }
@@ -30356,7 +30356,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL89', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌌 Telescopes by Wavelength"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL89', 'aria-labelledby': 'opviz-b-vizShowL89 opviz-t-vizShowL89', 'aria-expanded': !!d.vizShowL89,
             onClick: function() { upd("vizShowL89", !d.vizShowL89); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL89 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL89 ? '#0f172a' : '#5eead4' }
@@ -30411,7 +30411,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL90', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎨 Color Theory Reference"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL90', 'aria-labelledby': 'opviz-b-vizShowL90 opviz-t-vizShowL90', 'aria-expanded': !!d.vizShowL90,
             onClick: function() { upd("vizShowL90", !d.vizShowL90); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL90 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL90 ? '#0f172a' : '#5eead4' }
@@ -30466,7 +30466,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL91', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎯 Modern Optics Trends 2024+"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL91', 'aria-labelledby': 'opviz-b-vizShowL91 opviz-t-vizShowL91', 'aria-expanded': !!d.vizShowL91,
             onClick: function() { upd("vizShowL91", !d.vizShowL91); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL91 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL91 ? '#0f172a' : '#5eead4' }
@@ -30521,7 +30521,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL92', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎁 Optical Gadgets"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL92', 'aria-labelledby': 'opviz-b-vizShowL92 opviz-t-vizShowL92', 'aria-expanded': !!d.vizShowL92,
             onClick: function() { upd("vizShowL92", !d.vizShowL92); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL92 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL92 ? '#0f172a' : '#5eead4' }
@@ -30576,7 +30576,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL93', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌍 Global Optics Industry Hubs"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL93', 'aria-labelledby': 'opviz-b-vizShowL93 opviz-t-vizShowL93', 'aria-expanded': !!d.vizShowL93,
             onClick: function() { upd("vizShowL93", !d.vizShowL93); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL93 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL93 ? '#0f172a' : '#5eead4' }
@@ -30631,7 +30631,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL94', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Optics in Sci-Fi (Realistic)"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL94', 'aria-labelledby': 'opviz-b-vizShowL94 opviz-t-vizShowL94', 'aria-expanded': !!d.vizShowL94,
             onClick: function() { upd("vizShowL94", !d.vizShowL94); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL94 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL94 ? '#0f172a' : '#5eead4' }
@@ -30686,7 +30686,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL95', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌟 Famous Astronomical Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL95', 'aria-labelledby': 'opviz-b-vizShowL95 opviz-t-vizShowL95', 'aria-expanded': !!d.vizShowL95,
             onClick: function() { upd("vizShowL95", !d.vizShowL95); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL95 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL95 ? '#0f172a' : '#5eead4' }
@@ -30741,7 +30741,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL96', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌈 Optical Illusions Gallery"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL96', 'aria-labelledby': 'opviz-b-vizShowL96 opviz-t-vizShowL96', 'aria-expanded': !!d.vizShowL96,
             onClick: function() { upd("vizShowL96", !d.vizShowL96); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL96 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL96 ? '#fff' : '#5eead4' }
@@ -30800,7 +30800,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL97', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎓 Optics Tools Vocabulary"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL97', 'aria-labelledby': 'opviz-b-vizShowL97 opviz-t-vizShowL97', 'aria-expanded': !!d.vizShowL97,
             onClick: function() { upd("vizShowL97", !d.vizShowL97); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL97 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL97 ? '#0f172a' : '#5eead4' }
@@ -30855,7 +30855,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL98', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔭 Beginner Observing Targets"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL98', 'aria-labelledby': 'opviz-b-vizShowL98 opviz-t-vizShowL98', 'aria-expanded': !!d.vizShowL98,
             onClick: function() { upd("vizShowL98", !d.vizShowL98); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL98 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL98 ? '#0f172a' : '#5eead4' }
@@ -30910,7 +30910,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL99', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🧊 Ice Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL99', 'aria-labelledby': 'opviz-b-vizShowL99 opviz-t-vizShowL99', 'aria-expanded': !!d.vizShowL99,
             onClick: function() { upd("vizShowL99", !d.vizShowL99); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL99 ? '#7dd3fc' : 'rgba(20,184,166,0.15)', color: d.vizShowL99 ? '#0f172a' : '#5eead4' }
@@ -30965,7 +30965,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL100', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Final Reflection"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL100', 'aria-labelledby': 'opviz-b-vizShowL100 opviz-t-vizShowL100', 'aria-expanded': !!d.vizShowL100,
             onClick: function() { upd("vizShowL100", !d.vizShowL100); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL100 ? '#fbbf24' : 'rgba(20,184,166,0.15)', color: d.vizShowL100 ? '#0f172a' : '#5eead4' }
@@ -31020,7 +31020,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL101', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎬 Lighting in Cinema"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL101', 'aria-labelledby': 'opviz-b-vizShowL101 opviz-t-vizShowL101', 'aria-expanded': !!d.vizShowL101,
             onClick: function() { upd("vizShowL101", !d.vizShowL101); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL101 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL101 ? '#fff' : '#5eead4' }
@@ -31075,7 +31075,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL102', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎓 Famous Optical Discoveries"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL102', 'aria-labelledby': 'opviz-b-vizShowL102 opviz-t-vizShowL102', 'aria-expanded': !!d.vizShowL102,
             onClick: function() { upd("vizShowL102", !d.vizShowL102); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL102 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL102 ? '#0f172a' : '#5eead4' }
@@ -31130,7 +31130,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL103', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "⚡ Light + Energy Forms"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL103', 'aria-labelledby': 'opviz-b-vizShowL103 opviz-t-vizShowL103', 'aria-expanded': !!d.vizShowL103,
             onClick: function() { upd("vizShowL103", !d.vizShowL103); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL103 ? '#fde047' : 'rgba(20,184,166,0.15)', color: d.vizShowL103 ? '#0f172a' : '#5eead4' }
@@ -31185,7 +31185,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL104', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌐 Cloud Computing + Optics"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL104', 'aria-labelledby': 'opviz-b-vizShowL104 opviz-t-vizShowL104', 'aria-expanded': !!d.vizShowL104,
             onClick: function() { upd("vizShowL104", !d.vizShowL104); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL104 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL104 ? '#0f172a' : '#5eead4' }
@@ -31240,7 +31240,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL105', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🎓 Optics + Engineering"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL105', 'aria-labelledby': 'opviz-b-vizShowL105 opviz-t-vizShowL105', 'aria-expanded': !!d.vizShowL105,
             onClick: function() { upd("vizShowL105", !d.vizShowL105); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL105 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL105 ? '#0f172a' : '#5eead4' }
@@ -31295,7 +31295,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL106', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🌍 Maine Light Pollution"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL106', 'aria-labelledby': 'opviz-b-vizShowL106 opviz-t-vizShowL106', 'aria-expanded': !!d.vizShowL106,
             onClick: function() { upd("vizShowL106", !d.vizShowL106); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL106 ? '#a855f7' : 'rgba(20,184,166,0.15)', color: d.vizShowL106 ? '#0f172a' : '#5eead4' }
@@ -31350,7 +31350,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL107', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🛡 Eye Safety + Light"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL107', 'aria-labelledby': 'opviz-b-vizShowL107 opviz-t-vizShowL107', 'aria-expanded': !!d.vizShowL107,
             onClick: function() { upd("vizShowL107", !d.vizShowL107); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL107 ? '#dc2626' : 'rgba(20,184,166,0.15)', color: d.vizShowL107 ? '#fff' : '#5eead4' }
@@ -31405,7 +31405,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid rgba(20,184,166,0.30)', background: 'rgba(15,23,42,0.5)' } },
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('span', { id: 'opviz-t-vizShowL108', style: { fontWeight: 800, fontSize: 13, color: '#5eead4' } }, "🔬 Spectrograph Types"),
-          h('button', {
+          h('button', { type: 'button',
             id: 'opviz-b-vizShowL108', 'aria-labelledby': 'opviz-b-vizShowL108 opviz-t-vizShowL108', 'aria-expanded': !!d.vizShowL108,
             onClick: function() { upd("vizShowL108", !d.vizShowL108); },
             style: { padding: '4px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, border: 'none', cursor: 'pointer', background: d.vizShowL108 ? '#06b6d4' : 'rgba(20,184,166,0.15)', color: d.vizShowL108 ? '#0f172a' : '#5eead4' }

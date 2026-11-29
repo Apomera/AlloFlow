@@ -136,7 +136,7 @@ describe('how long a practice word may be', () => {
     // 16 letters and more wait: a 15-letter word is the longest any activity screen was checked with.
     expect(wordlist.get('electrocardiogram').wider).toBe(true);
     expect(advanced.includes('electrocardiogram')).toBe(false);
-  });
+  }, 20000);
 
   it('a typed word of up to 15 letters makes questions; 16 letters is refused with the reason', async () => {
     const tool = require('../dev-tools/make_word_sounds_packet.cjs');

@@ -6,7 +6,8 @@ const root = process.cwd();
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 
 describe('BehaviorLens remaining native control accessibility', () => {
-  const source = read('behavior_lens_module.js');
+  // 2026-11-27: PracticeSandbox scenario complexity controls moved to behavior_lens_learning_module.js.
+  const source = read('behavior_lens_module.js') + '\n' + read('behavior_lens_learning_module.js');
 
   it('uses native named controls for hotspot counts and scenario complexity', () => {
     expect(source).toContain('Increment ');
@@ -33,6 +34,7 @@ describe('BehaviorLens remaining native control accessibility', () => {
   });
 
   it('keeps the deploy mirror identical', () => {
-    expect(source).toBe(read('desktop/web-app/public/behavior_lens_module.js'));
+    expect(read('behavior_lens_module.js')).toBe(read('desktop/web-app/public/behavior_lens_module.js'));
+    expect(read('behavior_lens_learning_module.js')).toBe(read('desktop/web-app/public/behavior_lens_learning_module.js'));
   });
 });

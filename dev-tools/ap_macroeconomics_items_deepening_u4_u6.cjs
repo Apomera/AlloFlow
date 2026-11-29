@@ -1,0 +1,1168 @@
+#!/usr/bin/env node
+'use strict';
+
+// Additive deepening module for AP Macroeconomics — Units 4-6 (+72 original items).
+// Unit 4: +26 (4.1-4.7), Unit 5: +24 (5.1-5.7), Unit 6: +22 (6.1-6.6).
+// Includes 9 programmatically verified quantitative Macro routines registered in ap_macroeconomics_blueprint.cjs.
+
+const MACRO_DEEPENING_U4_U6 = [
+  // ================= UNIT 4: FINANCIAL SECTOR (+26 items, 4.1-4.7) =================
+  {
+    unit: 4, topicId: '4.1', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'moderate',
+    prompt: 'An investor holds a fixed-coupon perpetuity bond paying $60 per year, originally bought at $1,000 when market interest rates were 6%. If market interest rates on newly issued comparable bonds jump to 8%, what happens to the existing bond’s market price?',
+    answer: 'Its market price falls to $750 because bond prices and interest rates move inversely.',
+    distractors: [
+      'Its market price rises to $1,333 because higher market rates boost old coupon values.',
+      'Its market price stays frozen at $1,000 regardless of competing interest yields.',
+      'Its market price drops to $600 because investors divide $60 by 10 percent.',
+    ],
+    rationale: 'Existing fixed-payment bonds compete with higher-yielding new issues: to offer a competitive 8% yield on a fixed $60 annual coupon, price must drop to $60 / 0.08 = $750—illustrating the fundamental inverse bond price–interest rate rule.',
+    wrongReasons: [
+      'higher market yields make older lower-coupon bonds less attractive, pushing their resale price downward rather than upward.',
+      'secondary bond prices adjust continuously so existing fixed coupons deliver yields matching current market rates.',
+      'dividing $60 by the new 8% market rate yields $750 rather than $600 (which corresponds to a 10% yield).',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'SK1', cognitiveProcess: 'compare', difficulty: 'foundational',
+    prompt: 'Rank cash in a checking account, a 10-year Treasury bond, and a residential rental house from MOST liquid to LEAST liquid.',
+    answer: 'Checking account balance -> 10-year Treasury bond -> residential rental house.',
+    distractors: [
+      'Residential rental house -> 10-year Treasury bond -> checking account balance.',
+      '10-year Treasury bond -> residential rental house -> checking account balance.',
+      'All three assets possess identical liquidity because all carry positive dollar values.',
+    ],
+    rationale: 'Liquidity measures how rapidly and cheaply an asset converts into a spendable medium of exchange without price loss: checkable deposits spend immediately, Treasuries trade swiftly on bond markets, and real estate requires slow costly closing.',
+    wrongReasons: [
+      'this reverses the ranking completely, placing slow-to-sell real estate ahead of immediately spendable checking balances.',
+      'checking accounts serve directly as a medium of exchange and are more liquid than both bonds and real estate.',
+      'positive market value measures wealth rather than liquidity—illiquid assets can be valuable yet slow to sell.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'SK2', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'How does corporate equity (common stock) differ from corporate debt (corporate bonds) in both risk and investor claim?',
+    answer: 'Stock conveys partial ownership with variable dividends; bonds are debt loans paying scheduled fixed interest.',
+    distractors: [
+      'Bonds convey voting ownership while stocks guarantee legally binding fixed coupon payouts.',
+      'Both stocks and bonds are risk-free FDIC-insured checking deposits issued by central banks.',
+      'Bondholders lose all legal priority behind common stockholders during corporate bankruptcy.',
+    ],
+    rationale: 'Stockholders own residual equity sharing upside profits and higher price volatility, whereas bondholders are creditors entitled to contractual interest and principal repayment ahead of shareholders.',
+    wrongReasons: [
+      'this reverses equity and debt: common shareholders hold voting equity, whereas bondholders hold contractual debt claims.',
+      'private stocks and corporate bonds are market securities carrying default or market risk—not FDIC-insured deposits.',
+      'creditors (bondholders) hold legal priority over common shareholders if a corporation liquidates in bankruptcy.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'foundational',
+    prompt: 'A commercial bank quotes a 6.8% nominal interest rate on a one-year business loan when both lender and borrower expect 2.3% inflation over the year. What is the expected real interest rate?',
+    answer: '4.5 percent expected real interest rate.',
+    distractors: [
+      '9.1 percent expected real interest rate.',
+      '2.3 percent expected real interest rate.',
+      '3.0 percent expected real interest rate.',
+    ],
+    rationale: 'By the Fisher equation (r_expected = i - π_expected): 6.8% - 2.3% = 4.5% expected real borrowing cost—the true inflation-adjusted return guiding business investment and household saving.',
+    wrongReasons: [
+      '9.1 percent adds expected inflation to the nominal rate instead of subtracting inflation erosion.',
+      '2.3 percent restates expected inflation rather than computing the inflation-adjusted real interest rate.',
+      '3.0 percent divides 6.8 by 2.3 instead of taking the difference defined by the Fisher equation.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'SK2', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Suppose lenders require a 3% real return on one-year loans, and expected inflation rises from 2% to 5%. According to the Fisher effect, how will nominal interest rates adjust?',
+    answer: 'Nominal interest rates rise by 3 percentage points (from 5% to 8%) to preserve real return.',
+    distractors: [
+      'Nominal interest rates fall from 5% to 2% so borrowers pay zero inflation premium.',
+      'Nominal interest rates remain fixed at 5% while lenders willingly accept 0% real return.',
+      'Real interest rates triple to 9% while nominal interest rates stay strictly constant.',
+    ],
+    rationale: 'Under the Fisher equation (i = r + πe), when expected inflation jumps by 3 percentage points, lenders build that higher inflation premium into new loan contracts, pushing nominal rates up one-for-one.',
+    wrongReasons: [
+      'higher expected inflation reduces dollar purchasing power, prompting lenders to raise—not cut—nominal rates.',
+      'rational lenders adjust newly issued nominal yields upward to protect their required real return.',
+      'the Fisher effect adjusts nominal interest rates to match expected inflation rather than tripling real returns.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'SK2', cognitiveProcess: 'distinguish', difficulty: 'moderate',
+    prompt: 'Why do firms evaluate capital-equipment projects primarily against the REAL interest rate rather than the nominal interest rate?',
+    answer: 'Real rates measure true inflation-adjusted borrowing costs relative to real physical capital returns.',
+    distractors: [
+      'Nominal interest rates never include expected inflation in any modern commercial loan.',
+      'Firms repay business loans exclusively in physical grain rather than currency.',
+      'Higher expected inflation always doubles the real cost of borrowing at a fixed nominal rate.',
+    ],
+    rationale: 'Because inflation raises both future sales prices and repayment dollars proportionally, the inflation-adjusted real interest rate captures the true opportunity cost of investing in machinery.',
+    wrongReasons: [
+      'nominal rates explicitly bundle the real rate plus an expected-inflation premium.',
+      'modern commercial debts are settled in currency, making purchasing-power adjustment essential.',
+      'at a fixed nominal rate, higher inflation actually lowers—not doubles—the realized real borrowing cost.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'SK2', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'If a saver buys a one-year 4% nominal certificate of deposit expecting 2% inflation, yet actual inflation turns out to be 5%, what is the saver’s realized (ex-post) real interest rate?',
+    answer: '-1.0 percent realized real interest rate (loss of purchasing power).',
+    distractors: [
+      '+2.0 percent realized real interest rate (matching initial expectation).',
+      '+9.0 percent realized real interest rate (combining yield and inflation).',
+      '+1.0 percent realized real interest rate (positive inflation bonus).',
+    ],
+    rationale: 'Realized real return equals nominal yield minus actual inflation: 4% - 5% = -1.0%, illustrating how upside inflation surprises erode fixed-rate savers’ real purchasing power.',
+    wrongReasons: [
+      '+2.0 percent reflects the ex-ante expected real rate (4% - 2%) before actual 5% inflation materialized.',
+      '+9.0 percent adds inflation to nominal yield instead of subtracting purchasing-power erosion.',
+      '+1.0 percent flips the sign—since 5% inflation outpaced the 4% nominal return, real purchasing power fell.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'SK1', cognitiveProcess: 'classify', difficulty: 'foundational',
+    prompt: 'A bakery prices sourdough loaves at $8 each, accepts $8 in cash from a customer, and deposits proceeds into a savings account for next month’s oven purchase. Which three functions of money appear in order?',
+    answer: 'Unit of account, medium of exchange, and store of value.',
+    distractors: [
+      'Store of value, commodity backing, and fiscal multiplier.',
+      'Medium of exchange, store of value, and automatic stabilizer.',
+      'Unit of account, reserve requirement, and comparative advantage.',
+    ],
+    rationale: 'Posting a $8 price tag uses money as a unit of account, paying $8 cash uses it as a medium of exchange, and holding purchasing power until next month uses it as a store of value.',
+    wrongReasons: [
+      'commodity backing and fiscal multipliers are monetary-regime and fiscal concepts rather than the three classic functions of money.',
+      'this scrambles the order (price posting is unit of account first) and substitutes automatic stabilizer for unit of account.',
+      'reserve requirements and comparative advantage are banking and trade terms rather than functions of money.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'SK1', cognitiveProcess: 'distinguish', difficulty: 'foundational',
+    prompt: 'Under current Federal Reserve monetary aggregates, which item is included in M2 but NOT in M1, and why are credit cards excluded from BOTH M1 and M2?',
+    answer: 'Small-denomination time deposits (CDs) sit in M2 only; credit cards are short-term loans, not money.',
+    distractors: [
+      'Currency in circulation sits strictly in M2; credit cards equal double-counted M1 cash.',
+      'Checking deposits sit outside M1; credit cards represent physical gold bullion reserves.',
+      'Both savings deposits and credit card limits are excluded from M1 and M2 altogether.',
+    ],
+    rationale: 'M1 includes currency, checkable deposits, and (since May 2020) savings deposits; M2 adds small time deposits (CDs) and retail money-market funds—while credit cards are revolving debt lines settled later using money.',
+    wrongReasons: [
+      'currency in circulation is the core liquid component of M1 (and therefore also part of M2), and credit cards are loans.',
+      'checkable deposits sit squarely inside M1, and credit cards are unsecured credit lines rather than gold reserves.',
+      'under the updated Fed definition, savings deposits are included directly inside both M1 and M2.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'SK1', cognitiveProcess: 'distinguish', difficulty: 'foundational',
+    prompt: 'Why is the modern U.S. dollar classified as fiat money rather than commodity money?',
+    answer: 'It has value by government legal tender decree and public trust rather than intrinsic metal value.',
+    distractors: [
+      'Every paper dollar bill can be redeemed on demand at Fort Knox for pure gold coin.',
+      'Paper dollars are forged from high-value silver worth exactly one dollar in scrap metal.',
+      'Fiat money cannot serve as a medium of exchange or unit of account in international trade.',
+    ],
+    rationale: 'Commodity money (like gold coins) carries intrinsic non-monetary value, whereas fiat money relies on institutional stability, legal-tender acceptance, and central-bank credibility to sustain purchasing power.',
+    wrongReasons: [
+      'the United States ended domestic gold convertibility in 1933 and international dollar-gold convertibility in 1971.',
+      'cotton-linen Federal Reserve notes have negligible intrinsic material value compared to their face denomination.',
+      'fiat currencies like the U.S. dollar, euro, and yen anchor virtually all modern domestic and global commerce.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'foundational',
+    prompt: 'A customer deposits $20,000 in cash into a commercial bank facing a 15% required reserve ratio. How much must the bank hold as required reserves, and how much becomes new excess reserves?',
+    answer: '$3,000 in required reserves and $17,000 in new excess reserves.',
+    distractors: [
+      '$17,000 in required reserves and $3,000 in new excess reserves.',
+      '$3,000 in required reserves and $20,000 in new excess reserves.',
+      '$1,500 in required reserves and $18,500 in new excess reserves.',
+    ],
+    rationale: 'Required reserves = 0.15 × $20,000 = $3,000; excess reserves available to lend = total new reserves minus required reserves = $20,000 - $3,000 = $17,000.',
+    wrongReasons: [
+      'this reverses required and excess reserves—banks need hold only 15% ($3,000), leaving 85% ($17,000) lendable.',
+      'lending the entire $20,000 would leave zero required reserves, violating the 15% legal reserve mandate.',
+      '$1,500 represents 7.5% rather than the stated 15% required reserve ratio on $20,000.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'challenge',
+    prompt: 'In a limited-reserves banking system with a 25% reserve requirement, a saver deposits $10,000 of cash previously held in a home safe into a checking account. Assuming zero cash leakage and banks lend all excess reserves, what is the maximum increase in the M1 money supply?',
+    answer: '+$30,000 maximum expansion in the M1 money supply.',
+    distractors: [
+      '+$40,000 maximum expansion in the M1 money supply.',
+      '+$7,500 maximum expansion in the M1 money supply.',
+      '+$10,000 maximum expansion in the M1 money supply.',
+    ],
+    rationale: 'Depositing $10,000 cash swaps currency for a $10,000 demand deposit (initial ΔM1 = $0!). Required reserves = $2,500, excess reserves = $7,500, money multiplier = 1 / 0.25 = 4 -> max new loans & M1 expansion = $7,500 × 4 = +$30,000.',
+    wrongReasons: [
+      '+$40,000 counts total demand-deposit growth without subtracting the $10,000 cash that left circulation when deposited.',
+      '+$7,500 measures only the first bank’s initial excess reserves rather than the full multi-bank deposit expansion.',
+      '+$10,000 forgets that shifting cash into checking creates zero initial M1 change while subsequent loans multiply by 4.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'SK2', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'Why is actual money creation in a fractional-reserve banking system usually smaller than the theoretical maximum implied by the simple money multiplier (1 / rr)?',
+    answer: 'Banks often hold voluntary excess reserves and borrowers keep part of loan proceeds as cash.',
+    distractors: [
+      'Banks are legally forbidden from making more than one loan per calendar year.',
+      'Depositing cash destroys checking balances automatically inside commercial T-accounts.',
+      'Higher currency holdings by the public double the simple money multiplier.',
+    ],
+    rationale: 'The textbook formula assumes banks lend out 100% of excess reserves and borrowers redeposit 100% of proceeds; holding extra precautionary reserves or cash drains reduces each successive lending round.',
+    wrongReasons: [
+      'commercial banks make continuous loans whenever creditworthy borrowers and reserves exist.',
+      'depositing cash converts currency into checking balances dollar-for-dollar rather than destroying balances.',
+      'public cash withdrawals ("currency drain") pull reserves out of banks, shrinking—not doubling—the multiplier.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'SK1', cognitiveProcess: 'classify', difficulty: 'foundational',
+    prompt: 'On a commercial bank’s T-account balance sheet, how are customer checking deposits and commercial business loans classified?',
+    answer: 'Checking deposits are liabilities; commercial business loans are assets.',
+    distractors: [
+      'Checking deposits are assets; commercial business loans are liabilities.',
+      'Both checking deposits and business loans are strictly bank liabilities.',
+      'Both checking deposits and vault cash reserves are strictly bank liabilities.',
+    ],
+    rationale: 'Customers can withdraw checking balances on demand (so deposits are what the bank owes—liabilities), whereas reserves, Treasury securities, and customer loans are claims owned by the bank (assets).',
+    wrongReasons: [
+      'this reverses assets and liabilities: loans generate bank income (assets), while deposits are owed to customers (liabilities).',
+      'loans owed to the bank by borrowers represent bank assets rather than bank liabilities.',
+      'vault cash and reserve balances at the Federal Reserve are bank assets rather than liabilities.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'In the Money Market graph (nominal interest rate on the vertical axis, quantity of money on the horizontal axis), how does an increase in real GDP or the aggregate price level shift the curves?',
+    answer: 'Money demand shifts rightward, raising the equilibrium nominal interest rate.',
+    distractors: [
+      'Money demand shifts leftward, lowering the equilibrium nominal interest rate.',
+      'Money supply shifts rightward automatically without any central bank intervention.',
+      'Nominal interest rates stay unchanged because money demand is vertical.',
+    ],
+    rationale: 'Higher real income or a higher price level increases transaction demand for money at every interest rate, shifting MD rightward against fixed vertical MS and bidding nominal interest rates upward (and bond prices down).',
+    wrongReasons: [
+      'higher dollar volume of transactions raises—not lowers—household and firm demand for liquid money.',
+      'the central bank controls vertical money supply in this model; spending growth shifts money demand.',
+      'money supply is drawn vertical, whereas money demand slopes downward inversely with the nominal interest rate.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'SK4', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'When instant mobile payment apps and widespread credit-card terminals allow households to complete daily purchases while holding smaller idle cash balances, how does the Money Market respond?',
+    answer: 'Money demand shifts leftward, lowering the equilibrium nominal interest rate.',
+    distractors: [
+      'Money demand shifts rightward, pushing the equilibrium nominal interest rate up.',
+      'Vertical money supply shifts leftward automatically without any central bank action.',
+      'Nominal interest rates freeze permanently because payment apps eliminate bonds.',
+    ],
+    rationale: 'Financial innovations that lower transaction cash needs reduce money demand at every nominal interest rate (MD shifts left), creating a temporary money surplus that drives bond prices up and nominal interest rates down.',
+    wrongReasons: [
+      'needing less idle cash for transactions decreases—rather than increases—aggregate money demand.',
+      'payment technology alters public money demand rather than directly altering central-bank money supply.',
+      'lower money demand moves portfolio funds into bonds, adjusting nominal yields rather than freezing them.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'SK4', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'When the central bank expands the money supply in a limited-reserves money market, how does the lower nominal interest rate transmit into the AD-AS model?',
+    answer: 'Cheaper borrowing lifts interest-sensitive investment (I) and consumption (C), shifting AD rightward.',
+    distractors: [
+      'Lower interest rates halt corporate equipment loans, shifting Aggregate Demand leftward.',
+      'Lower interest rates immediately shift Long-Run Aggregate Supply leftward.',
+      'Money-market interest rates never influence residential housing or auto purchases.',
+    ],
+    rationale: 'Lower borrowing costs make business capital projects, mortgages, and auto loans more attractive, expanding C and I to shift AD rightward—raising short-run real GDP and the price level.',
+    wrongReasons: [
+      'cheaper financing encourages—not halts—investment borrowing and shifts AD rightward.',
+      'lower interest rates stimulate short-run demand and capital investment rather than destroying long-run LRAS capacity.',
+      'housing construction, auto sales, and corporate capital outlays are highly interest-sensitive components of AD.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'If the current nominal interest rate in the Money Market sits temporarily ABOVE equilibrium, what portfolio adjustment restores money-market clearing?',
+    answer: 'An excess money surplus prompts households to buy bonds, lifting bond prices and lowering interest rates.',
+    distractors: [
+      'A money shortage forces households to sell bonds, pushing bond prices down and rates higher.',
+      'Commercial banks destroy checking accounts until the vertical money supply disappears.',
+      'Bond prices and nominal interest rates rise together permanently above equilibrium.',
+    ],
+    rationale: 'Above equilibrium, quantity of money supplied exceeds quantity demanded; holding excess idle cash motivates investors to purchase interest-bearing bonds, bidding bond prices upward and pulling nominal yields down to equilibrium.',
+    wrongReasons: [
+      'a money shortage occurs below—not above—equilibrium and pushes interest rates upward rather than downward.',
+      'market clearing occurs through bond trading and interest-rate adjustment rather than destroying checking accounts.',
+      'bond prices and nominal interest yields always move inversely rather than rising together.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'moderate',
+    prompt: 'In a limited-reserves system with a 20% required reserve ratio, the central bank conducts an open-market purchase of $80 million in government bonds from commercial banks. What is the maximum total expansion of the M1 money supply?',
+    answer: '+$400 million maximum expansion in M1.',
+    distractors: [
+      '+$320 million maximum expansion in M1.',
+      '+$80 million maximum expansion in M1.',
+      '-$400 million contraction in M1.',
+    ],
+    rationale: 'When the central bank buys $80M of bonds directly from banks, banks receive $80M of brand-new excess reserves (no new checkable deposit yet, so $0 required reserves initially!). Money multiplier = 1 / 0.20 = 5 -> max M1 expansion = $80M × 5 = +$400 million.',
+    wrongReasons: [
+      '+$320 million wrongly deducts 20% required reserves as though a private customer deposited existing cash.',
+      '+$80 million stops at the initial reserve injection without applying the 5x fractional-reserve multiplier.',
+      '-$400 million reverses open-market purchases (expansionary) and open-market sales (contractionary).',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'SK4', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'In the Federal Reserve’s current AMPLE-RESERVES monetary policy framework (updated AP Macro CED), what is the primary policy tool used to raise the federal funds policy rate to fight inflation?',
+    answer: 'Raising administered rates—chiefly Interest on Reserve Balances (IORB) and ON RRP.',
+    distractors: [
+      'Small open-market sales shifting vertical reserve supply leftward along the flat floor.',
+      'Raising the statutory reserve requirement from 0% up to 50% overnight.',
+      'Asking Congress to pass a federal sales tax on commercial checking accounts.',
+    ],
+    rationale: 'When bank reserves sit on the flat lower portion of the reserve demand curve (ample reserves), minor open-market operations barely move the policy rate; instead the Fed adjusts its administered floor rates—principally IORB (and discount rate ceiling)—to shift the policy rate directly.',
+    wrongReasons: [
+      'on the flat ample-reserves segment, modest shifts in reserve supply leave the federal funds rate anchored at IORB.',
+      'the Fed eliminated reserve requirements (0%) in 2020 and relies on administered rates rather than abrupt 50% mandates.',
+      'taxation belongs to Congressional fiscal policy rather than central bank monetary implementation.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'On a Reserve Market graph (policy rate vs. quantity of reserves) operating in the ample-reserves regime, why is the lower segment of the Reserve Demand curve horizontal at the IORB rate?',
+    answer: 'Banks will not lend overnight reserves to peers for less than the risk-free IORB paid by the Fed.',
+    distractors: [
+      'Commercial banks are legally prohibited from earning interest on reserves held at the Fed.',
+      'The discount rate sits strictly below IORB to act as the market floor.',
+      'Banks hold zero excess reserves in an ample-reserves monetary regime.',
+    ],
+    rationale: 'Because banks can earn risk-free Interest on Reserve Balances directly at the Federal Reserve, IORB sets an effective reservation floor (reinforced by ON RRP for nonbanks) below which overnight interbank lending rates will not fall.',
+    wrongReasons: [
+      'the Federal Reserve has actively paid IORB since 2008—it is the centerpiece of modern ample-reserves policy.',
+      'the discount rate acts as the upper ceiling—not the lower floor—of the reserve demand curve.',
+      'abundant excess reserves held throughout the banking system are the defining characteristic of an ample-reserves regime.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'SK2', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'Compare how expansionary monetary policy is executed in a LIMITED-reserves system versus an AMPLE-reserves system to close a recessionary gap.',
+    answer: 'Limited reserves buys bonds (MS right); ample reserves cuts administered rates (IORB).',
+    distractors: [
+      'Limited reserves raises IORB; ample reserves sells bonds to shrink bank reserves sharply.',
+      'Both regimes raise the discount rate sharply to discourage commercial bank borrowing.',
+      'Ample-reserves central banks cannot lower interest rates during recessions.',
+    ],
+    rationale: 'Both regimes aim to lower short-run interest rates and shift AD rightward—limited reserves operates by expanding reserve supply along the downward-sloping demand curve, while ample reserves directly lowers the administered IORB floor and discount ceiling.',
+    wrongReasons: [
+      'raising IORB and selling bonds are contractionary tightening actions suited for inflation, not recessions.',
+      'raising the discount rate tightens credit rather than providing expansionary recessionary relief.',
+      'cutting administered IORB and ON RRP allows ample-reserves central banks to lower policy rates swiftly in recessions.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'In the Loanable Funds Market (real interest rate vs. quantity of loanable funds), how does an increase in household thrift (higher private saving at every interest rate) affect equilibrium?',
+    answer: 'Supply of loanable funds shifts right: real interest rate falls and equilibrium investment rises.',
+    distractors: [
+      'Demand for loanable funds shifts right: real interest rate rises and investment falls.',
+      'Supply of loanable funds shifts left: real interest rate rises and investment falls.',
+      'Neither curve shifts because private household saving does not enter loanable funds.',
+    ],
+    rationale: 'Greater domestic saving expands the pool of funds available to borrowers (shifting SLF rightward), lowering the equilibrium real interest rate and stimulating greater private capital formation (long-run growth).',
+    wrongReasons: [
+      'higher household saving shifts the supply—not demand—of loanable funds, lowering the real interest rate.',
+      'a leftward SLF shift reflects reduced saving or capital outflow rather than rising household thrift.',
+      'private household saving plus public saving and net foreign capital inflows constitute the supply of loanable funds.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'SK4', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Suppose foreign investors suddenly view domestic government and corporate bonds as a much safer haven, triggering large net financial capital inflows. How does the domestic Loanable Funds Market respond?',
+    answer: 'Supply of loanable funds shifts rightward, lowering the domestic real interest rate.',
+    distractors: [
+      'Supply of loanable funds shifts leftward, pushing the domestic real interest rate sharply higher.',
+      'Demand for loanable funds shifts leftward as domestic factories close immediately.',
+      'Real interest rates double because extra foreign savings shrink domestic credit.',
+    ],
+    rationale: 'Net foreign capital inflows supplement domestic saving inside the loanable funds market, shifting SLF rightward, reducing the real interest rate, and expanding equilibrium investment borrowing.',
+    wrongReasons: [
+      'capital inflows add credit supply (rightward shift), whereas capital flight removes funds (leftward shift).',
+      'foreign bond purchases expand credit supply rather than forcing domestic factories to close.',
+      'greater supply of lendable savings pushes real borrowing costs down rather than doubling them.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'SK4', cognitiveProcess: 'distinguish', difficulty: 'moderate',
+    prompt: 'What key vertical-axis distinction separates the Money Market diagram (Topic 4.5) from the Loanable Funds Market diagram (Topic 4.7)?',
+    answer: 'The Money Market plots the nominal interest rate; the Loanable Funds Market plots the real interest rate.',
+    distractors: [
+      'The Money Market plots the real interest rate; Loanable Funds plots the nominal CPI.',
+      'Both markets plot strictly the federal corporate income tax rate on the vertical axis.',
+      'The Loanable Funds Market plots the aggregate price level while Money Market plots GDP.',
+    ],
+    rationale: 'Short-run liquidity choices between cash and bonds depend on the nominal interest rate (Money Market), whereas long-run saving and real capital-investment coordination depends on the inflation-adjusted real interest rate (Loanable Funds).',
+    wrongReasons: [
+      'this reverses the two vertical axes: nominal rates govern money demand, while real rates coordinate saving and investment.',
+      'neither financial market diagram uses corporate tax rates as its equilibrium price axis.',
+      'aggregate price level versus real GDP belongs to the AD-AS diagram rather than financial asset markets.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'SK2', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'When Congress enacts a generous investment tax credit encouraging firms to borrow for new automated warehouses, how does the Loanable Funds Market respond?',
+    answer: 'Demand for loanable funds shifts rightward, raising both the real interest rate and equilibrium investment.',
+    distractors: [
+      'Demand for loanable funds shifts leftward, lowering both real interest rates and investment.',
+      'Supply of loanable funds shifts leftward while equilibrium investment drops to zero.',
+      'Both equilibrium real interest rate and borrowing volume fall sharply together.',
+    ],
+    rationale: 'Tax incentives boost the after-tax expected return on new capital projects, increasing firms’ borrowing demand (DLF right) and lifting both the real interest rate and equilibrium quantity of loanable funds.',
+    wrongReasons: [
+      'investment tax credits stimulate—not reduce—corporate borrowing demand for new machinery and facilities.',
+      'the tax credit targets business investors directly (shifting DLF right) rather than shrinking household saving.',
+      'higher borrowing demand against upward-sloping saving raises both equilibrium price (real rate) and quantity.',
+    ],
+  },
+
+  // ================= UNIT 5: LONG-RUN CONSEQUENCES OF STABILIZATION POLICIES (+24 items, 5.1-5.7) =================
+  {
+    unit: 5, topicId: '5.1', practiceId: 'SK2', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Suppose fiscal authorities cut taxes and raise spending (expansionary fiscal policy) while the central bank simultaneously raises policy interest rates (contractionary monetary policy). What is the unambiguous impact on interest rates and real GDP?',
+    answer: 'Interest rates unambiguously rise; the net change in real GDP and AD is indeterminate.',
+    distractors: [
+      'Real GDP unambiguously surges while interest rates unambiguously drop to zero.',
+      'Interest rates unambiguously fall while aggregate price level collapses sharply.',
+      'Both interest rates and real GDP unambiguously fall together.',
+    ],
+    rationale: 'Deficit-financed expansionary fiscal policy drives interest rates up (higher loanable-funds demand) and contractionary monetary policy also drives rates up—so rates definitely rise, while opposing AD shifts make net GDP indeterminate.',
+    wrongReasons: [
+      'contractionary monetary policy directly offsets expansionary fiscal stimulus on AD and reinforces higher—not zero—interest rates.',
+      'both policy legs exert upward pressure on interest rates rather than pulling rates downward.',
+      'expansionary fiscal spending pushes AD rightward against tight money, preventing an unambiguous GDP drop.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.1', practiceId: 'SK2', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'During a severe recession, how do coordinated expansionary fiscal policy (higher G or lower T) and expansionary monetary policy (lower policy rate) reinforce each other on real GDP and interest rates?',
+    answer: 'Real GDP unambiguously rises sharply; the net change in interest rates is indeterminate.',
+    distractors: [
+      'Interest rates unambiguously jump higher while real GDP stays trapped in recession.',
+      'Both policies shift AD leftward, curing recession strictly through rapid deflation.',
+      'Real GDP stays unchanged while the central bank eliminates all commercial loans.',
+    ],
+    rationale: 'Both policies shift AD rightward (reinforcing strong output and job recovery), whereas fiscal deficit borrowing pushes interest rates up while monetary easing pushes rates down—making the net interest-rate effect indeterminate (helping prevent crowding out).',
+    wrongReasons: [
+      'expansionary monetary policy actively offsets upward fiscal interest-rate pressure while both boost real GDP strongly.',
+      'expansionary fiscal and monetary policies shift AD rightward—not leftward—to close recessionary gaps.',
+      'coordinated easing lowers credit friction and expands output rather than freezing real GDP.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.1', practiceId: 'SK2', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'If policymakers pair contractionary fiscal policy (higher taxes / lower G) with expansionary monetary policy (lower policy interest rate), what is the definite interest-rate outcome and likely long-run growth effect?',
+    answer: 'Interest rates unambiguously fall, encouraging higher private investment and faster long-run growth.',
+    distractors: [
+      'Interest rates unambiguously surge, crowding out private capital formation completely.',
+      'Real GDP unambiguously doubles while nominal interest rates climb to 20 percent.',
+      'Both fiscal and monetary actions reduce private investment spending to zero.',
+    ],
+    rationale: 'Lower government deficits cut public borrowing (lowering real rates) while easy money further depresses rates—creating a low-interest-rate environment favorable to private physical capital accumulation (shifting LRAS right over time).',
+    wrongReasons: [
+      'both smaller deficits and monetary easing push interest rates down—crowding IN rather than crowding out private investment.',
+      'contractionary fiscal policy offsets monetary stimulus on short-run AD while both pull rates down, not up to 20%.',
+      'lower borrowing rates actively stimulate—rather than eliminate—private residential and business capital investment.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Starting in long-run equilibrium on a Phillips Curve diagram (inflation rate vs. unemployment rate), an expansionary surge shifts AD rightward. How does this appear on the Phillips Curve?',
+    answer: 'A movement up and to the left along the stationary Short-Run Phillips Curve (SRPC).',
+    distractors: [
+      'A rightward shift of the entire Short-Run Phillips Curve toward higher stagflation.',
+      'A movement down and to the right along the SRPC (lower inflation, higher unemployment).',
+      'A leftward shift of the vertical Long-Run Phillips Curve (LRPC) to zero unemployment.',
+    ],
+    rationale: 'AD shocks mirror movements ALONG a fixed SRPC: rightward AD raises inflation and lowers unemployment (up-left along SRPC), whereas leftward AD lowers inflation and raises unemployment (down-right along SRPC).',
+    wrongReasons: [
+      'shifts of the entire SRPC result from SRAS supply shocks or changing inflation expectations—not AD demand shifts.',
+      'moving down-right along SRPC corresponds to a contractionary leftward AD shock rather than a rightward surge.',
+      'the vertical LRPC sits fixed at the natural rate of unemployment and does not shift from short-run AD surges.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'When an oil embargo shifts SRAS leftward (cost-push stagflation), how does the Phillips Curve diagram respond?',
+    answer: 'The Short-Run Phillips Curve shifts rightward, pairing higher inflation with higher unemployment.',
+    distractors: [
+      'The economy moves smoothly down-left along a fixed SRPC toward zero inflation.',
+      'The Short-Run Phillips Curve shifts leftward, reducing both inflation and unemployment.',
+      'The Long-Run Phillips Curve becomes horizontal at zero percent inflation.',
+    ],
+    rationale: 'Any leftward SRAS supply shock—or upward jump in expected inflation—worsens the short-run inflation–unemployment trade-off at every point, shifting SRPC rightward.',
+    wrongReasons: [
+      'movements along a fixed SRPC come from AD shifts, and stagflation worsens—not improves—both inflation and joblessness.',
+      'a leftward SRPC shift reflects a favorable rightward SRAS shock (falling energy costs or lower expected inflation).',
+      'the Long-Run Phillips Curve remains vertical at the Natural Rate of Unemployment (NRU).',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'SK4', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'Why is the Long-Run Phillips Curve (LRPC) vertical at the Natural Rate of Unemployment (NRU)?',
+    answer: 'Once expectations adjust fully, no permanent trade-off exists between inflation and joblessness.',
+    distractors: [
+      'Policymakers can hold unemployment permanently at 1% simply by keeping inflation at 10%.',
+      'Inflation rates can never rise above the Natural Rate of Unemployment in modern economies.',
+      'Long-run unemployment falls to zero whenever central banks stop tracking CPI.',
+    ],
+    rationale: 'Attempting to keep unemployment below NRU via repeated AD stimulus raises expected inflation, shifting SRPC rightward until unemployment returns to NRU on vertical LRPC—merely at permanently higher inflation.',
+    wrongReasons: [
+      'accelerating expectations destroy any permanent trade-off, returning unemployment to the NRU at higher inflation.',
+      'inflation can sit well above or below the numerical NRU percentage along the vertical LRPC line.',
+      'frictional and structural unemployment keep long-run unemployment at the positive NRU regardless of CPI reporting.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'SK2', cognitiveProcess: 'apply', difficulty: 'challenge',
+    prompt: 'If enhanced nationwide job-matching platforms and vocational retraining permanently reduce structural unemployment, how does the Phillips Curve diagram shift?',
+    answer: 'Both the vertical LRPC and the SRPC shift leftward to a lower Natural Rate of Unemployment.',
+    distractors: [
+      'Only a temporary movement down-right along a fixed SRPC occurs with no shift.',
+      'The LRPC shifts rightward to a higher Natural Rate of Unemployment.',
+      'LRPC disappears completely while inflation spikes into permanent hyperinflation.',
+    ],
+    rationale: 'Lowering structural or frictional unemployment reduces the economy’s Natural Rate of Unemployment (NRU), shifting vertical LRPC (and the intersecting SRPC) leftward—matching a rightward shift of LRAS.',
+    wrongReasons: [
+      'permanent structural labor-market gains shift the long-run natural rate itself rather than moving along a fixed curve.',
+      'better job matching and retraining reduce—not increase—the Natural Rate of Unemployment.',
+      'lower structural unemployment improves long-run supply capacity without causing hyperinflation.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'foundational',
+    prompt: 'An economy’s money supply (M) equals $800 billion while Nominal GDP (P × Y) equals $3,600 billion. According to the Equation of Exchange (M × V = P × Y), what is the velocity of money (V)?',
+    answer: '4.5 times per year that the average dollar is spent on final output.',
+    distractors: [
+      '0.22 times per year that the average dollar is spent on final output.',
+      '2.8 times per year that the average dollar is spent on final output.',
+      '45.0 times per year that the average dollar is spent on final output.',
+    ],
+    rationale: 'Solving M × V = P × Y for velocity yields V = (P × Y) / M = $3,600B / $800B = 4.5—meaning each dollar in the money stock turns over 4.5 times annually purchasing final goods and services.',
+    wrongReasons: [
+      '0.22 inverts the ratio (M / Nominal GDP), reporting the money-to-GDP ratio rather than velocity of circulation.',
+      '2.8 subtracts $800B from $3,600B and scales wrongly rather than dividing Nominal GDP by M.',
+      '45.0 misplaces a decimal point tenfold upward during the division of 3,600 by 800.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'SK1', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'According to the Quantity Theory of Money (assuming stable velocity V and full-employment real output Y), what is the long-run effect of doubling the money supply?',
+    answer: 'The price level doubles while real GDP and unemployment stay unchanged (neutrality).',
+    distractors: [
+      'Real GDP doubles permanently while the aggregate price level stays frozen.',
+      'Velocity doubles automatically while both real GDP and nominal prices drop in half.',
+      'Long-run unemployment falls permanently to zero while prices decline 50%.',
+    ],
+    rationale: 'Under long-run monetary neutrality, sustained money growth above real output growth feeds proportionally into nominal GDP and the price level without altering real physical output or the NRU.',
+    wrongReasons: [
+      'printing currency cannot double physical factories or worker productivity in the long run—it bids up nominal prices.',
+      'the Quantity Theory treats velocity as relatively stable and predicts higher—not halved—nominal prices.',
+      'monetary expansion cannot permanently push unemployment below the NRU or generate long-run deflation.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'SK2', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'If a central bank monetizes chronic government deficits by printing money at 35% per year while real GDP grows only 2% per year and velocity stays constant, what inflation rate does the Quantity Theory predict?',
+    answer: 'Approximately 33 percent annual inflation (%ΔP ≈ %ΔM + %ΔV - %ΔY).',
+    distractors: [
+      'Approximately 37 percent annual inflation by adding real GDP growth to money growth.',
+      'Approximately 2 percent annual inflation anchored strictly to real output growth.',
+      'Approximately -33 percent annual deflation as excess cash lowers prices.',
+    ],
+    rationale: 'In growth-rate form, %ΔM + %ΔV = %ΔP + %ΔY; plugging in 35% + 0% - 2% = 33% annual inflation—explaining why fiscal deficit monetization historically triggers severe inflation and hyperinflation.',
+    wrongReasons: [
+      'faster real output growth absorbs part of new money demand (subtracted, not added), easing inflation slightly.',
+      '2% real growth cannot absorb 35% annual money expansion without triggering steep price inflation.',
+      'rapid money creation drives strong positive inflation rather than deflation.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'SK2', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'How does the classical dichotomy separate nominal variables from real variables in the long run?',
+    answer: 'Money growth scales nominal prices/wages while real factors govern real GDP and real wages.',
+    distractors: [
+      'Central banks control real agricultural yields while weather governs nominal CPI inflation.',
+      'Nominal GDP and real GDP are strictly identical whenever inflation exceeds 5%.',
+      'Money growth permanently boosts real wages without ever raising consumer prices.',
+    ],
+    rationale: 'The classical dichotomy posits that real economic quantities (real GDP, real interest rate, real wage, NRU) depend on real resources and technology, while nominal monetary units (price level, nominal wages, nominal GDP) scale with money supply.',
+    wrongReasons: [
+      'this reverses real and nominal domains: physical factors govern real output, while money growth governs nominal prices.',
+      'nominal GDP diverges sharply above real GDP whenever positive inflation raises the price level.',
+      'long-run money growth lifts both nominal wages and prices together, leaving the real wage unchanged.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'SK1', cognitiveProcess: 'distinguish', difficulty: 'foundational',
+    prompt: 'How does a government’s annual budget deficit (a flow) differ from its national debt (a stock)?',
+    answer: 'A deficit is one year’s spending minus revenue; debt is the cumulative total of past shortfalls.',
+    distractors: [
+      'National debt is one single quarter’s tax shortfall; budget deficit is the sum of all past surpluses.',
+      'Reducing an annual budget deficit from $1.5T to $1.0T automatically lowers the national debt by $500B.',
+      'Budget deficits and national debt measure identical foreign trade imbalances rather than fiscal balances.',
+    ],
+    rationale: 'Just as water pouring into a bathtub (flow) differs from total water in the tub (stock), a smaller annual deficit still adds positively to the cumulative national debt—only a budget surplus shrinks total debt.',
+    wrongReasons: [
+      'this swaps stock and flow definitions: annual shortfalls are deficits, while accumulated unpaid borrowing is national debt.',
+      'a $1.0 trillion annual deficit is still positive borrowing, so cumulative national debt rises by $1.0T (simply slower).',
+      'trade imbalances appear in the Balance of Payments Current Account rather than the domestic fiscal budget.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'SK2', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Why do macroeconomists typically evaluate a country’s fiscal sustainability using the debt-to-GDP ratio rather than raw nominal national debt dollars alone?',
+    answer: 'A larger economy expands taxable income, letting nations service higher nominal debt.',
+    distractors: [
+      'Debt-to-GDP ignores nominal GDP completely and tracks strictly gold vault tonnage.',
+      'Higher nominal GDP always forces governments to default on domestic Treasury bonds.',
+      'Raw nominal dollars automatically adjust for both population growth and inflation.',
+    ],
+    rationale: 'Comparing national debt against annual GDP measures debt relative to the nation’s productive tax base; if nominal GDP grows faster than the debt, the debt-to-GDP ratio actually declines over time.',
+    wrongReasons: [
+      'debt-to-GDP explicitly divides nominal public debt by nominal GDP rather than tracking gold tonnage.',
+      'higher GDP strengthens—not weakens—a nation’s tax base and debt-servicing capacity.',
+      'raw nominal dollar figures grow with inflation and economic scale without normalizing for repayment capacity.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'SK2', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'How can rising interest payments on a large national debt constrain future public budgets even when no recession is underway?',
+    answer: 'Debt-service interest absorbs tax revenue, shrinking room for schools, roads, or tax cuts.',
+    distractors: [
+      'Interest payments on Treasury bonds are legally forbidden from appearing in federal budgets.',
+      'Rising debt service automatically shifts the Long-Run Aggregate Supply curve rightward.',
+      'Higher interest obligations immediately lower market interest rates to zero percent.',
+    ],
+    rationale: 'As debt-service interest consumes a larger share of federal revenues—especially when interest rates climb—lawmakers face tougher trade-offs among productive public investment, higher distortionary taxes, or deeper borrowing.',
+    wrongReasons: [
+      'net interest on the public debt is a mandatory federal budget outlay that must be paid on schedule.',
+      'diverting funds from productive infrastructure/education into interest payments tends to hinder rather than expand LRAS.',
+      'heavy federal refinancing needs tend to put upward—not downward—pressure on market interest rates.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.5', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Trace the classic Loanable Funds mechanism of "crowding out" when Congress funds a large expansionary spending package strictly by issuing new Treasury bonds.',
+    answer: 'Government borrowing shifts DLF right (or SLF left), raising real interest rates and reducing private investment (I).',
+    distractors: [
+      'Government borrowing shifts SLF rightward, slashing real interest rates and doubling private housing starts.',
+      'Deficit spending lowers corporate borrowing costs so firms borrow twice as much at zero interest.',
+      'Crowding out occurs strictly when the government runs large consecutive budget surpluses.',
+    ],
+    rationale: 'Competing with private firms for finite savings drives the equilibrium real interest rate upward, discouraging interest-sensitive private capital investment (I)—partially offsetting short-run AD stimulus and slowing long-run capital formation.',
+    wrongReasons: [
+      'public deficit borrowing absorbs—rather than supplies—national savings, pushing real interest rates upward.',
+      'higher real rates raise corporate borrowing costs and shrink private capital outlays rather than doubling them.',
+      'budget surpluses add public saving to loanable funds and lower real rates ("crowding in"), opposite crowding out.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.5', practiceId: 'SK2', cognitiveProcess: 'evaluate', difficulty: 'challenge',
+    prompt: 'Under which macroeconomic condition is deficit-financed fiscal stimulus LEAST likely to cause severe private-investment crowding out?',
+    answer: 'During a deep recession when private loan demand is depressed and the central bank holds policy rates steady.',
+    distractors: [
+      'When the economy is already operating well above potential Yf with tight credit markets.',
+      'When the central bank raises policy rates aggressively to offset every dollar of fiscal spending.',
+      'When private households reduce saving to zero while factories run at 100% capacity.',
+    ],
+    rationale: 'When factories sit idle and an accommodating central bank prevents interest rates from spiking, deficit spending can mobilize unemployed resources with minimal upward rate pressure—whereas full-employment deficits trigger strong crowding out.',
+    wrongReasons: [
+      'at full employment or an inflationary gap, public borrowing competes directly for scarce savings, maximizing crowding out.',
+      'aggressive monetary tightening amplifies interest-rate increases and worsens private-investment crowding out.',
+      'zero private saving at 100% capacity leaves no slack, making interest-rate crowding out severe.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.5', practiceId: 'SK2', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Beyond dampening short-run Aggregate Demand expansion, what long-run supply-side risk does persistent crowding out pose for future living standards?',
+    answer: 'Lower private investment in factories and R&D slows capital accumulation and future LRAS rightward growth.',
+    distractors: [
+      'Crowding out speeds physical capital accumulation by forcing firms to build twice as many plants.',
+      'Lower private business investment has zero effect on long-run labor productivity or PPC growth.',
+      'Persistent crowding out permanently lowers real interest rates below zero percent.',
+    ],
+    rationale: 'Because business equipment, software, and research drive output per worker, chronic deficits that crowd out private capital formation reduce the future capital-to-labor ratio and slow long-run per-capita growth.',
+    wrongReasons: [
+      'crowding out reduces—not doubles—private capital construction by elevating real borrowing costs.',
+      'capital investment per worker is one of the primary engines of long-run labor productivity and LRAS growth.',
+      'crowding out operates specifically by pushing real interest rates upward, not below zero.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.5', practiceId: 'SK2', cognitiveProcess: 'compare', difficulty: 'moderate',
+    prompt: 'How can "crowding in" occur when government budget deficits finance high-return public infrastructure—such as modernized electric grids, freight ports, and basic scientific research?',
+    answer: 'Productive public grids and ports lift private returns, encouraging complementary investment.',
+    distractors: [
+      'Public highways prohibit private delivery firms from buying new trucks or warehouses.',
+      'Crowding in guarantees zero government borrowing whenever public bridges are built.',
+      'Crowding in works exclusively by shifting Long-Run Aggregate Supply leftward.',
+    ],
+    rationale: 'If public investment in broadband, ports, or R&D boosts the marginal productivity of private businesses more than higher interest rates deter borrowing, private investment and long-run LRAS can both expand.',
+    wrongReasons: [
+      'reliable transport and power grids complement—rather than prohibit—private logistics and warehouse expansion.',
+      'public infrastructure can still involve deficit borrowing; crowding in refers to induced complementary private investment.',
+      'productive infrastructure shifts LRAS rightward by raising economy-wide efficiency rather than leftward.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.6', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'moderate',
+    prompt: 'A developing economy’s Real GDP grows at 3.8% per year while its population grows at 1.0% per year. Using the Rule of 70, approximately how many years will it take Real GDP per capita to double?',
+    answer: '25 years to double Real GDP per capita.',
+    distractors: [
+      '18.4 years to double Real GDP per capita.',
+      '14.6 years to double Real GDP per capita.',
+      '70 years to double Real GDP per capita.',
+    ],
+    rationale: 'Real GDP per capita growth rate ≈ %Δ Real GDP - %Δ Population = 3.8% - 1.0% = 2.8%/yr; applying the Rule of 70 yields 70 / 2.8 = 25 years to double average living standards.',
+    wrongReasons: [
+      '18.4 years divides 70 by total Real GDP growth (3.8%) without subtracting 1.0% population growth.',
+      '14.6 years adds population growth (3.8% + 1.0% = 4.8%) instead of subtracting it from total GDP growth.',
+      '70 years divides 70 strictly by the 1.0% population growth rate rather than per-capita output growth.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.6', practiceId: 'SK1', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'According to aggregate production function analysis, what single metric most fundamentally determines long-run growth in a country’s Real GDP per capita?',
+    answer: 'Labor productivity—real output produced per worker-hour driven by capital and technology.',
+    distractors: [
+      'Annual central-bank printing of higher-denomination paper banknotes.',
+      'Short-run swings in consumer holiday retail sentiment across quarters.',
+      'Keeping physical machinery identical for a century to avoid training workers.',
+    ],
+    rationale: 'Sustained improvements in material living standards come from rising output per worker—powered by physical capital per worker, human capital (education/health), natural resources, and technological innovation.',
+    wrongReasons: [
+      'printing banknotes expands nominal prices rather than real per-worker output of goods and services.',
+      'quarterly sentiment swings drive short-run business cycles rather than secular long-run living-standard growth.',
+      'upgrading machinery, training, and technology—not freezing old tools—generates sustained productivity gains.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.6', practiceId: 'SK2', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'Why do lower-income countries with secure institutions often experience faster percentage growth from new factory investment ("catch-up effect") than already capital-rich nations?',
+    answer: 'Diminishing returns to capital mean extra machines add larger percentage gains where scarce.',
+    distractors: [
+      'Wealthy nations are legally forbidden from adopting new software or industrial robotics.',
+      'Capital-rich nations experience increasing marginal returns that double GDP every year.',
+      'Poor countries have zero access to proven foreign technologies or global trade.',
+    ],
+    rationale: 'Because physical capital exhibits diminishing marginal returns, equipping an under-capitalized workforce with modern tools—and adopting proven frontier technology—yields dramatic initial percentage gains in output per worker.',
+    wrongReasons: [
+      'wealthy countries continually adopt robotics and R&D, though percentage growth from adding basic capital slows.',
+      'diminishing—not increasing—marginal returns to physical capital per worker explain why frontier growth moderates.',
+      'adopting existing global technology without reinventing it from scratch actually accelerates developing-country catch-up.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.7', practiceId: 'SK2', cognitiveProcess: 'apply', difficulty: 'foundational',
+    prompt: 'Which set of public policies most directly shifts BOTH a nation’s LRAS curve rightward AND its PPC outward over the long run?',
+    answer: 'Funding STEM education/job training, protecting property rights/patents, and subsidizing basic R&D.',
+    distractors: [
+      'Imposing unpredictable expropriation of private factories alongside 90% tariffs on tools.',
+      'Repeatedly cutting the central bank’s policy rate during an overheated inflationary boom.',
+      'Halting all highway maintenance and university research grants to cut budgets.',
+    ],
+    rationale: 'Supply-side growth policies strengthen human capital, institutional rule of law, innovation incentives (intellectual property/R&D), and public infrastructure—expanding sustainable real output capacity.',
+    wrongReasons: [
+      'insecure property rights and steep tariffs on capital equipment deter investment and shift LRAS leftward.',
+      'stimulating demand during a boom breeds inflation rather than creating new real productive capacity.',
+      'neglecting core infrastructure and research erodes long-run productivity and slows LRAS expansion.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.7', practiceId: 'SK2', cognitiveProcess: 'evaluate', difficulty: 'moderate',
+    prompt: 'How do pro-saving tax incentives (such as tax-advantaged retirement accounts or lower capital-gains taxes) aim to accelerate long-run economic growth?',
+    answer: 'Higher private saving shifts SLF right, lowering real interest rates and boosting physical capital formation.',
+    distractors: [
+      'Higher saving eliminates all commercial banks and forces households to hoard cash under floors.',
+      'Lower real interest rates discourage firms from purchasing new manufacturing equipment.',
+      'Pro-saving incentives operate strictly by raising inflation above 15% per year.',
+    ],
+    rationale: 'Encouraging domestic saving expands the supply of loanable funds (lowering real borrowing rates), enabling firms to finance more factories, equipment, and R&D—growing the future capital stock and shifting LRAS right.',
+    wrongReasons: [
+      'tax-advantaged retirement accounts channel savings directly through financial markets into productive corporate investment.',
+      'lower real interest rates stimulate—not discourage—corporate capital equipment investment.',
+      'supply-side saving incentives seek non-inflationary capital growth rather than high inflation.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.7', practiceId: 'SK2', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'Why do development economists emphasize secure property rights, independent courts, and low corruption as prerequisites for sustained macroeconomic growth?',
+    answer: 'Predictable rule of law assures entrepreneurs and investors they can keep returns on long-term capital.',
+    distractors: [
+      'Weak courts eliminate all economic scarcity so citizens never need contracts or loans.',
+      'High corruption increases foreign direct investment by doubling contract uncertainty.',
+      'Property rights affect strictly short-run inflation while playing zero role in LRAS.',
+    ],
+    rationale: 'Without credible legal enforcement of contracts and property titles, domestic savers and foreign investors avoid risky multi-year investments in plants, machinery, and innovation—stalling long-run productivity growth.',
+    wrongReasons: [
+      'weak legal institutions worsen transaction friction and capital flight rather than eliminating scarcity.',
+      'bribery and arbitrary seizure act like an unpredictable tax that deters productive domestic and foreign investment.',
+      'institutional quality is one of the deepest structural determinants of long-run real GDP per capita (LRAS).',
+    ],
+  },
+
+  // ================= UNIT 6: OPEN ECONOMY—INTERNATIONAL TRADE AND FINANCE (+22 items, 6.1-6.6) =================
+  {
+    unit: 6, topicId: '6.1', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'moderate',
+    prompt: 'A nation’s Balance of Payments reports merchandise/service exports of $310B, imports of $400B, net primary investment income of +$20B, and net unilateral transfers of -$10B. What are its Current Account (CA) and Financial Account (CFA) balances (ignoring statistical discrepancy)?',
+    answer: 'Current Account = -$80 billion (deficit); Financial Account = +$80 billion (surplus).',
+    distractors: [
+      'Current Account = -$90 billion (deficit); Financial Account = -$90 billion (deficit).',
+      'Current Account = +$80 billion (surplus); Financial Account = -$80 billion (deficit).',
+      'Current Account = -$80 billion (deficit); Financial Account = $0 (balanced).',
+    ],
+    rationale: 'CA = (310 - 400) + 20 + (-10) = -90 + 10 = -$80B; by accounting identity CA + CFA = 0, a -$80B Current Account deficit must be matched by a +$80B Financial Account surplus (net foreign financial inflows).',
+    wrongReasons: [
+      '-$90B omits net income (+$20B) and transfers (-$10B), and CA and CFA must sum to zero with opposite signs.',
+      'imports ($400B) exceed exports ($310B), creating a Current Account deficit (-$80B) rather than a surplus.',
+      'a Current Account deficit cannot pair with a zero Financial Account—foreign net investment must finance the -$80B gap.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'SK1', cognitiveProcess: 'classify', difficulty: 'foundational',
+    prompt: 'How are (1) a U.S. tourist paying for a Paris hotel room and (2) a Japanese automaker building a new assembly plant in Tennessee recorded in the U.S. Balance of Payments?',
+    answer: '(1) Current Account debit (service import); (2) Financial Account credit (inward foreign direct investment).',
+    distractors: [
+      '(1) Financial Account credit; (2) Current Account debit (merchandise import).',
+      'Both transactions are recorded as Current Account credits (U.S. merchandise exports).',
+      'Both transactions are excluded from Balance of Payments because hotels and factories are fixed assets.',
+    ],
+    rationale: 'Tourism abroad imports foreign hospitality services (money flows out -> CA debit), whereas a foreign firm investing capital to build a U.S. factory brings financial capital into the U.S. (CFA credit).',
+    wrongReasons: [
+      'hotel stays are current travel services (CA), whereas constructing a factory is long-term direct capital investment (CFA).',
+      'U.S. spending on a French hotel is an outflow (debit), and building a factory belongs in the Financial Account.',
+      'both international travel services and foreign direct investment are core entries in Balance of Payments accounting.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'SK1', cognitiveProcess: 'classify', difficulty: 'moderate',
+    prompt: 'When a German investor receives $5 million in annual dividend payments from shares she owns in an American software corporation, how is that dividend payout recorded in the U.S. Balance of Payments?',
+    answer: 'As a debit (outflow) in the U.S. Current Account (net investment income).',
+    distractors: [
+      'As a credit (inflow) in the U.S. Financial Account (stock purchase).',
+      'As a credit (inflow) in the U.S. Current Account (U.S. service export).',
+      'As a debit in the U.S. Financial Account (capital asset sale).',
+    ],
+    rationale: 'Buying the shares originally was a Financial Account credit, whereas ongoing interest and dividend payments earned on financial assets are recorded as primary investment income inside the Current Account (debit when flowing abroad).',
+    wrongReasons: [
+      'ongoing dividend payouts count in Current Account investment income—not as new Financial Account share purchases.',
+      'dividends paid to a foreign resident represent money flowing out of the U.S. (a debit, not a credit).',
+      'dividends represent current income earned on existing equity rather than buying or selling the underlying capital asset.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'SK2', cognitiveProcess: 'explain', difficulty: 'moderate',
+    prompt: 'If a country runs a persistent Current Account surplus (net exporter of goods and services), what must simultaneously be true of its Capital and Financial Account?',
+    answer: 'It runs an offsetting Financial Account deficit (net financial capital outflow buying foreign assets).',
+    distractors: [
+      'It runs an identical Financial Account surplus attracting massive net foreign borrowing.',
+      'Its exchange rate must collapse permanently to zero value.',
+      'Its citizens are legally barred from purchasing foreign stocks, bonds, or real estate.',
+    ],
+    rationale: 'Under CA + CFA = 0, earning more foreign currency from net exports than spent on imports means domestic residents accumulate net foreign financial claims (bonds, equities, factories)—a Financial Account deficit (net capital outflow).',
+    wrongReasons: [
+      'CA and CFA cannot both show surpluses simultaneously under flexible exchange-rate accounting (CA + CFA = 0).',
+      'strong export surpluses generally support currency strength rather than collapsing an exchange rate to zero.',
+      'buying foreign financial assets is precisely how a Current Account surplus country balances its Financial Account.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'SK3', cognitiveProcess: 'calculate', difficulty: 'foundational',
+    prompt: 'The foreign exchange rate moves from $1 USD = 120 Japanese yen to $1 USD = 150 Japanese yen. Which currency appreciated, and by what percentage?',
+    answer: 'The U.S. dollar appreciated by 25 percent (and the yen depreciated).',
+    distractors: [
+      'The Japanese yen appreciated by 25 percent (and the dollar depreciated).',
+      'The U.S. dollar depreciated by 20 percent (and the yen appreciated).',
+      'The U.S. dollar appreciated by 30 percent (subtracting 120 from 150 directly).',
+    ],
+    rationale: 'Each dollar now buys 150 yen instead of 120 yen—a gain of (150 - 120) / 120 = 30 / 120 = 25% appreciation of the USD (meaning it takes more yen per dollar, so the yen depreciated).',
+    wrongReasons: [
+      'requiring more yen (150 vs. 120) to buy one dollar means the yen weakened (depreciated) while the dollar strengthened.',
+      'the dollar buys 25% MORE yen than before, representing appreciation rather than depreciation.',
+      '30 is the raw yen difference rather than the percentage change relative to the initial 120-yen rate.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'SK2', cognitiveProcess: 'apply', difficulty: 'foundational',
+    prompt: 'A European tourist plans a $2,000 vacation in Florida when €1 = $1.00. Before departure, the euro appreciates to €1 = $1.25. How does the euro cost of the Florida trip change?',
+    answer: 'The trip drops from €2,000 to €1,600, encouraging more European travel to the U.S.',
+    distractors: [
+      'The trip rises from €2,000 to €2,500, discouraging European travel to the U.S.',
+      'The trip remains fixed at €2,000 because exchange rates never change travel prices.',
+      'The trip drops to €1,250 because euros divide by $2,000 directly.',
+    ],
+    rationale: 'Converting $2,000 at €1 = $1.25 costs $2,000 / 1.25 = €1,600—confirming that currency appreciation makes foreign goods and vacations cheaper for domestic residents (boosting imports).',
+    wrongReasons: [
+      '€2,500 multiplies by 1.25 instead of dividing, treating euro appreciation as though U.S. trips became costlier.',
+      'currency shifts directly alter the domestic-currency price of foreign-denominated goods and services.',
+      'dividing $2,000 by $1.25/€ yields €1,600 rather than €1,250.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'SK1', cognitiveProcess: 'distinguish', difficulty: 'foundational',
+    prompt: 'In floating exchange markets, why is it mathematically impossible for the U.S. dollar and the British pound to appreciate against each other at the same time?',
+    answer: 'Exchange rates are reciprocal prices—if one currency buys more, the other buys less.',
+    distractors: [
+      'Central banks forbid bilateral exchange rates from ever moving more than one cent.',
+      'Both currencies can appreciate simultaneously whenever global gold prices rise.',
+      'Exchange rates measure domestic CPI inflation rather than relative currency values.',
+    ],
+    rationale: 'Because the USD/GBP rate and GBP/USD rate are exact mathematical reciprocals, any appreciation of the dollar relative to the pound is identically a depreciation of the pound relative to the dollar.',
+    wrongReasons: [
+      'floating currencies fluctuate continuously with supply and demand—the impossibility is purely reciprocal arithmetic.',
+      'even if both currencies rose against gold, one currency still must rise or fall relative to the other.',
+      'nominal exchange rates quote the price of one currency strictly in terms of another currency.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'SK2', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Suppose a U.S. exporter sells industrial tractors priced in U.S. dollars to buyers in Mexico. If the Mexican peso depreciates sharply against the U.S. dollar, how are U.S. tractor exports affected?',
+    answer: 'U.S. tractors become more expensive in pesos, reducing U.S. export volume to Mexico.',
+    distractors: [
+      'U.S. tractors become much cheaper in pesos, doubling Mexican tractor orders immediately.',
+      'Mexican buyers pay zero pesos because depreciation cancels international contracts.',
+      'Peso depreciation has zero effect on cross-border merchandise trade flows.',
+    ],
+    rationale: 'Peso depreciation (equivalently USD appreciation) requires Mexican buyers to spend more pesos per dollar, raising the peso price of U.S. tractors and reducing U.S. exports while making Mexican imports cheaper in the U.S.',
+    wrongReasons: [
+      'a weaker peso buys fewer dollars, making dollar-priced U.S. equipment pricier—not cheaper—in Mexico.',
+      'international trade continues adjusting through higher local-currency prices rather than canceling payment.',
+      'exchange-rate shifts are a major price channel governing bilateral export and import volumes.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'SK4', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'In the Foreign Exchange (FX) Market for the euro (priced in U.S. dollars per euro on the vertical axis), who supplies euros and why does the euro supply curve slope upward?',
+    answer: 'Europeans buying U.S. goods/assets supply euros; a higher dollar price per euro makes U.S. goods cheaper in euros.',
+    distractors: [
+      'American tourists visiting Rome supply euros; higher euro prices make Rome trips cheaper.',
+      'The European Central Bank fixes euro supply horizontally regardless of trade volume.',
+      'Supply of euros slopes downward because Europeans buy fewer U.S. goods when euros strengthen.',
+    ],
+    rationale: 'To acquire dollars for U.S. imports or U.S. bonds, euro holders supply euros to the FX market; as $/€ rises (stronger euro), U.S. products cost fewer euros, prompting Europeans to buy more U.S. goods and supply a greater quantity of euros.',
+    wrongReasons: [
+      'American tourists visiting Europe DEMAND euros (and supply dollars) rather than supplying euros.',
+      'private exporters, importers, and investors generate an upward-sloping market supply of euros in floating FX markets.',
+      'a stronger euro makes U.S. goods cheaper for Europeans, increasing—not decreasing—quantity of euros supplied.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'SK4', cognitiveProcess: 'explain', difficulty: 'foundational',
+    prompt: 'In the same FX market for euros (vertical axis: $/€), why does the Demand curve for euros slope downward?',
+    answer: 'A cheaper euro lowers dollar prices of European goods, lifting U.S. quantity demanded of euros.',
+    distractors: [
+      'As the euro grows more expensive in dollars, Americans rush to buy twice as many European cars.',
+      'European tourists demand euros specifically to pay U.S. hotel bills in New York.',
+      'Demand for euros is vertical because international trade ignores exchange rates completely.',
+    ],
+    rationale: 'When a euro becomes cheaper in dollars (euro depreciation), French wine, German machinery, and European vacations require fewer U.S. dollars, expanding U.S. purchases and increasing quantity of euros demanded.',
+    wrongReasons: [
+      'a costlier euro raises the dollar price of European cars, reducing—not doubling—U.S. quantity demanded.',
+      'European visitors to New York supply euros in exchange for U.S. dollars to pay dollar-priced bills.',
+      'buyers respond sensitively to exchange-rate price shifts, giving currency demand its downward slope.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'If the current exchange rate in the market for Canadian dollars ($/CAD) sits temporarily ABOVE equilibrium, what disequilibrium exists and how does a floating FX market clear?',
+    answer: 'A surplus of CAD pushes the dollar price of CAD downward (CAD depreciates) until equilibrium restores.',
+    distractors: [
+      'A shortage of CAD pushes the dollar price of CAD sharply upward indefinitely.',
+      'The market remains permanently above equilibrium because floating rates cannot decline.',
+      'Canadian importers stop accepting U.S. dollars until equilibrium vanishes.',
+    ],
+    rationale: 'Above equilibrium, quantity of CAD supplied exceeds quantity demanded (surplus); competition among sellers bids the exchange rate down (CAD depreciates) until quantity supplied equals quantity demanded.',
+    wrongReasons: [
+      'excess supply (surplus)—not a shortage—prevails above equilibrium price, pulling the rate downward.',
+      'floating exchange rates adjust continuously in seconds to clear excess supply or excess demand.',
+      'price adjustment in currency markets restores clearing automatically without halting bilateral commerce.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'SK4', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Suppose consumer incomes surge during a rapid economic expansion in the United States while Europe remains flat. How does the FX market for euros ($/€) respond?',
+    answer: 'Higher U.S. import demand shifts euro demand right, appreciating the euro and weakening USD.',
+    distractors: [
+      'Demand for euros shifts leftward, causing the U.S. dollar to appreciate sharply.',
+      'Supply of euros shifts rightward because stagnant Europeans double U.S. luxury imports.',
+      'Neither FX curve moves because national income never affects import spending.',
+    ],
+    rationale: 'Higher U.S. disposable income boosts American spending on both domestic goods and European imports; buying more European goods requires demanding more euros (D€ shifts right -> euro appreciates, USD depreciates).',
+    wrongReasons: [
+      'rising U.S. incomes lift—not cut—American demand for European imports and euros.',
+      'stagnant European incomes do not surge European demand for U.S. goods or euro supply.',
+      'relative national income growth is one of the primary shifters of import demand in FX markets.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'SK4', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Suppose annual inflation spikes to 10% in Country A while inflation remains at 2% in Country B. How do buyers in both nations respond in the Foreign Exchange market for Country A’s currency?',
+    answer: 'Demand for Currency A falls and supply of Currency A rises, causing Currency A to depreciate.',
+    distractors: [
+      'Demand for Currency A surges because foreign buyers love paying 10% higher prices.',
+      'Supply of Currency A falls to zero so Currency A appreciates rapidly.',
+      'High domestic inflation leaves Currency A’s floating exchange rate permanently unchanged.',
+    ],
+    rationale: 'Relatively higher inflation makes Country A’s goods less price-competitive—foreigners buy less from A (demand for Currency A shifts left) while residents of A buy cheaper imports from B (supply of Currency A shifts right), depreciating Currency A.',
+    wrongReasons: [
+      'higher relative prices deter foreign buyers, shrinking—not surging—demand for Country A’s currency.',
+      'residents of high-inflation Country A switch toward cheaper Country B imports, increasing—not zeroing—Currency A supply.',
+      'relative inflation differentials directly drive currency depreciation under purchasing-power parity forces.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'SK4', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Global consumer tastes suddenly surge for South Korean skincare products and electric vehicles. How do the FX market for the South Korean won and the U.S. dollar react?',
+    answer: 'Demand for the Korean won shifts rightward, appreciating the won and depreciating the U.S. dollar.',
+    distractors: [
+      'Demand for the Korean won shifts leftward, depreciating the won against the dollar.',
+      'Supply of the Korean won shifts rightward, depreciating the won sharply.',
+      'The Korean won appreciates while the U.S. dollar also appreciates simultaneously.',
+    ],
+    rationale: 'Stronger international preference for Korean exports prompts foreign buyers to demand more won in FX markets (shifting D_won rightward), bidding up the value of the won relative to the dollar.',
+    wrongReasons: [
+      'rising foreign demand for Korean exports boosts—not lowers—international demand for won.',
+      'export popularity shifts currency demand rightward rather than flooding the market with won supply.',
+      'bilateral exchange rates move reciprocally—if the won appreciates against the dollar, the dollar must depreciate.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'SK2', cognitiveProcess: 'analyze', difficulty: 'challenge',
+    prompt: 'If Country Z maintains a FIXED (pegged) exchange rate and market demand for Country Z’s currency drops below its peg, what must Country Z’s central bank do to defend the peg?',
+    answer: 'Sell foreign-currency reserves to buy its own currency (or raise domestic interest rates) to prop up demand.',
+    distractors: [
+      'Print extra domestic currency and sell it onto global FX markets to push its value down further.',
+      'Cut domestic interest rates to zero to encourage capital flight out of Country Z.',
+      'Do nothing because fixed exchange rates stay pegged automatically without intervention.',
+    ],
+    rationale: 'To defend an overvalued peg against downward depreciation pressure, a central bank uses foreign reserves (like USD) to buy excess domestic currency or raises interest rates to attract capital inflows—sacrificing domestic monetary independence.',
+    wrongReasons: [
+      'printing and selling domestic currency increases supply and accelerates—rather than prevents—depreciation.',
+      'cutting interest rates triggers capital outflows, intensifying downward pressure against the peg.',
+      'maintaining a fixed peg during market imbalances requires active central-bank FX or interest-rate intervention.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.5', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'When a country’s currency DEPRECIATES significantly in foreign exchange markets, how do Net Exports (X - M) and Aggregate Demand (AD) respond in the short run?',
+    answer: 'Exports get cheaper abroad and imports pricier at home, lifting Net Exports and AD.',
+    distractors: [
+      'Exports collapse and imports surge, slashing Net Exports and shifting AD leftward.',
+      'Net Exports rise while Aggregate Demand shifts sharply leftward into recession.',
+      'Depreciation changes strictly the Money Supply without touching exports or AD.',
+    ],
+    rationale: 'A weaker domestic currency lowers the foreign-currency price of domestic exports (X rises) while raising the domestic-currency cost of imports (M falls)—lifting net exports (X - M) and shifting AD rightward.',
+    wrongReasons: [
+      'collapsing exports and surging imports follow currency APPRECIATION—the exact opposite of depreciation.',
+      'net exports are a positive component of AD (C + I + G + X - M), so higher net exports shift AD rightward, not leftward.',
+      'depreciation transmits directly into real net exports and Aggregate Demand via relative international prices.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.5', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'moderate',
+    prompt: 'Conversely, when the U.S. dollar APPRECIATES strongly against major trading-partner currencies, how are U.S. Net Exports, Aggregate Demand, and domestic inflation affected?',
+    answer: 'U.S. Net Exports fall, shifting AD leftward and putting downward pressure on real GDP and the price level.',
+    distractors: [
+      'U.S. Net Exports soar, shifting AD rightward and intensifying demand-pull inflation.',
+      'Imported consumer goods become dramatically more expensive in U.S. dollars.',
+      'Domestic real GDP surges above potential Yf because foreign tourists double U.S. visits.',
+    ],
+    rationale: 'A stronger dollar makes U.S. goods pricier abroad (X falls) and foreign goods cheaper at home (M rises), shrinking (X - M) and shifting AD leftward—cooling output and moderating inflation (also lowering imported input costs).',
+    wrongReasons: [
+      'dollar appreciation hampers—not boosts—U.S. export price competitiveness, reducing net exports and AD.',
+      'a stronger dollar buys more foreign currency, making imported consumer goods cheaper—not costlier—in dollars.',
+      'a stronger dollar makes U.S. vacations pricier for foreign tourists, reducing inbound tourism spending.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.5', practiceId: 'SK2', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Suppose a nation’s currency depreciates sharply while domestic factories rely heavily on imported petroleum and industrial components. Beyond shifting AD rightward via higher exports, what secondary effect can occur on SRAS?',
+    answer: 'Higher domestic-currency prices for imported inputs can shift SRAS leftward, adding cost-push price pressure.',
+    distractors: [
+      'Imported oil becomes much cheaper in domestic currency, shifting SRAS sharply rightward.',
+      'LRAS doubles immediately because pricier imported parts expand domestic factories.',
+      'SRAS is completely immune to the cost of imported energy and intermediate components.',
+    ],
+    rationale: 'Depreciation lowers export prices yet raises the domestic cost of imported raw materials and energy—for import-dependent economies, pricier imported inputs can raise per-unit production costs and shift SRAS leftward.',
+    wrongReasons: [
+      'currency depreciation makes foreign-priced oil cost MORE—not less—in domestic currency.',
+      'costlier imported capital inputs squeeze margins rather than doubling long-run physical capacity.',
+      'imported energy and intermediate components directly affect firms’ per-unit production expenses along SRAS.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.6', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'challenge',
+    prompt: 'Trace the open-economy channel when the Federal Reserve conducts CONTRACTIONARY monetary policy (raising U.S. real interest rates relative to Europe): what happens to capital flows, the USD, and U.S. Net Exports?',
+    answer: 'Foreign financial capital flows into the U.S., appreciating the USD and reducing U.S. Net Exports.',
+    distractors: [
+      'Financial capital flees the U.S., depreciating the USD and expanding U.S. Net Exports.',
+      'Higher U.S. real interest rates reduce demand for dollars and double U.S. exports.',
+      'Open-economy exchange rates completely reverse contractionary monetary policy into a boom.',
+    ],
+    rationale: 'Higher relative U.S. real yields attract international bond investors demanding dollars -> Financial Account moves toward surplus, USD appreciates, and falling Net Exports reinforce the contractionary leftward AD shift.',
+    wrongReasons: [
+      'higher relative U.S. real returns attract—not repel—global financial capital, appreciating the dollar.',
+      'inward capital flows raise international demand for dollars, shrinking—not doubling—U.S. export competitiveness.',
+      'in an open economy, currency appreciation amplifies (reinforces) monetary tightening by reducing Net Exports alongside C and I.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.6', practiceId: 'SK4', cognitiveProcess: 'analyze', difficulty: 'challenge',
+    prompt: 'Now trace the open-economy crowding-out channel when Congress enacts deficit-financed EXPANSIONARY fiscal policy: higher domestic real interest rates attract foreign investors. What happens to the domestic currency and Net Exports?',
+    answer: 'Capital inflows appreciate the domestic currency, reducing Net Exports and partially offsetting fiscal AD stimulus.',
+    distractors: [
+      'Capital outflows depreciate the domestic currency, amplifying fiscal AD stimulus twofold.',
+      'Higher real interest rates cut demand for domestic bonds and push exports to record highs.',
+      'Open-economy trade channels leave Net Exports completely unchanged when currencies appreciate.',
+    ],
+    rationale: 'Deficit borrowing lifts real interest rates -> foreign savers demand domestic currency to buy high-yield bonds -> currency appreciates -> Net Exports (X - M) fall ("net-export crowding out"), partially offsetting fiscal expansion.',
+    wrongReasons: [
+      'higher relative real yields attract inward capital inflows and appreciate—not depreciate—the domestic currency.',
+      'higher real yields boost foreign demand for domestic bonds, appreciating the currency and hurting exports.',
+      'currency appreciation makes domestic exports pricier abroad and imports cheaper, directly lowering Net Exports.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.6', practiceId: 'SK4', cognitiveProcess: 'apply', difficulty: 'moderate',
+    prompt: 'Suppose the European Central Bank lowers Eurozone real interest rates sharply relative to Japan. How do financial capital flows and the euro–yen exchange rate respond?',
+    answer: 'Financial capital flows from Europe toward Japan, depreciating the euro and appreciating the yen.',
+    distractors: [
+      'Financial capital floods into Europe, appreciating the euro and depreciating the yen.',
+      'Both European and Japanese real interest rates immediately rise to 15 percent.',
+      'Capital flows ignore real interest-rate differentials between major bond markets.',
+    ],
+    rationale: 'Investors seek higher risk-adjusted real returns: lower Eurozone yields encourage selling euro assets (supplying euros) to buy higher-yielding yen assets (demanding yen), depreciating the euro and appreciating the yen.',
+    wrongReasons: [
+      'lower relative European yields reduce the attractiveness of euro bonds, triggering outflows rather than inflows.',
+      'central bank easing lowers—not spikes—Eurozone interest rates and pulls capital toward Japan.',
+      'cross-border real interest differentials are one of the strongest drivers of short- and medium-run FX movements.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.6', practiceId: 'SK2', cognitiveProcess: 'compare', difficulty: 'challenge',
+    prompt: 'Compare how floating exchange rates interact with EXPANSIONARY monetary policy versus EXPANSIONARY fiscal policy in an open economy.',
+    answer: 'Easy money depreciates currency (lifting Net Exports); fiscal deficits appreciate currency (cutting Net Exports).',
+    distractors: [
+      'Monetary easing appreciates the currency and cuts exports; fiscal deficits depreciate the currency and double exports.',
+      'Both monetary easing and fiscal deficits always cause identical currency appreciation and identical export drops.',
+      'Floating exchange rates prevent both monetary policy and fiscal policy from ever shifting AD.',
+    ],
+    rationale: 'Because easy money lowers domestic real rates (causing capital outflow -> currency depreciation -> higher X - M), floating rates amplify monetary policy; conversely, deficit-driven higher rates trigger inflows, appreciation, and lower X - M, dampening fiscal policy.',
+    wrongReasons: [
+      'this reverses the interest-rate direction of the two policies: easy money lowers rates (depreciation), whereas deficits raise rates (appreciation).',
+      'opposite interest-rate movements mean easy money depreciates the currency while deficit fiscal spending appreciates it.',
+      'monetary policy actually becomes MORE potent—not ineffective—under flexible floating exchange rates.',
+    ],
+  },
+];
+
+module.exports = { MACRO_DEEPENING_U4_U6 };

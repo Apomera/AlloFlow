@@ -1,0 +1,1266 @@
+#!/usr/bin/env node
+'use strict';
+
+// AP European History Foundation Pilot Items: Units 4-6 (78 items)
+// Unit 4: Scientific, Philosophical, and Political Developments (24 items across 4.1-4.7)
+// Unit 5: Conflict, Crisis, and Reaction in the Late 18th Century (27 items across 5.1-5.9)
+// Unit 6: Industrialization and Its Effects (27 items across 6.1-6.10)
+// 100% original historical prompts & synthetic source scenarios aligned to public AP Euro CED.
+
+const APEURO_ITEMS_U4_U6 = [
+  // ===================== UNIT 4: SCIENTIFIC REV & ENLIGHTENMENT (24 items) =====================
+  {
+    unit: 4, topicId: '4.1', practiceId: 'HTS4', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Which earlier intellectual developments provided the immediate foundation for the 16th- and 17th-century Scientific Revolution?',
+    answer: 'Renaissance classical recovery, printing, overseas navigation needs, and patronage',
+    distractors: [
+      'Complete rejection of mathematics by European astronomers after 1500',
+      'A papal decree forbidding telescopes and printed star charts across Italy',
+      'Industrial steam factories financing university physics laboratories by 1540',
+    ],
+    rationale: 'Recovering ancient mathematical texts, circulating precise diagrams via print, solving navigational challenges, and receiving royal or princely patronage encouraged systematic empirical inquiry.',
+    wrongReasons: [
+      'mathematics became the central language of astronomy and physics for Kepler, Galileo, and Newton.',
+      'telescopes and star charts circulated widely across Europe even amid controversies over heliocentrism.',
+      'industrial steam factories emerged over two centuries later during the late eighteenth century.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'HTS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the devastation of Europe\'s Wars of Religion shape the rise of Enlightenment philosophy in the late 17th and 18th centuries?',
+    answer: 'Exhaustion with sectarian violence spurred thinkers to champion reason and toleration',
+    distractors: [
+      'Religious wars persuaded philosophes to restore medieval Inquisition courts everywhere',
+      'Thinkers abandoned political writing to focus strictly on compiling Latin hymnals',
+      'European monarchs unanimously dismantled state censorship across every capital by 1700',
+    ],
+    rationale: 'Witnessing decades of confessional bloodshed led writers like Pierre Bayle, John Locke, and Voltaire to question dogmatic certainty and advocate civil toleration and rational inquiry.',
+    wrongReasons: [
+      'Enlightenment critics fiercely attacked torture, censorship, and Inquisition persecution.',
+      'philosophes expanded public political, legal, and economic commentary dramatically.',
+      'state and church censorship persisted in France and elsewhere, forcing clandestine or foreign printing.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.1', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'What persistent continuity qualified the rapid advance of natural philosophy during the Scientific Revolution?',
+    answer: 'Alchemy, astrology, and devout religious belief coexisted with empirical experimentation',
+    distractors: [
+      'Every leading natural philosopher openly declared atheism by 1650',
+      'Universities immediately replaced all classical theology departments with chemistry labs',
+      'Royal societies granted full voting membership equally to working-class women',
+    ],
+    rationale: 'Figures such as Johannes Kepler and Isaac Newton viewed uncovering mathematical cosmic laws as revealing divine order and pursued alchemy or biblical chronology alongside physics.',
+    wrongReasons: [
+      'almost all seventeenth-century natural philosophers remained devout Christians rather than atheists.',
+      'traditional universities adapted slowly, prompting new academies like the Royal Society of London.',
+      'elite scientific academies overwhelmingly excluded women from formal membership.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'How did the work of Nicolaus Copernicus, Johannes Kepler, Galileo Galilei, and Isaac Newton overturn the Aristotelian-Ptolemaic cosmos?',
+    answer: 'They established a heliocentric universe governed by elliptical orbits and universal gravity',
+    distractors: [
+      'They proved Earth sat motionless at the center surrounded by solid crystal spheres',
+      'They showed celestial bodies obeyed completely different laws from falling objects on Earth',
+      'They rejected mathematical equations in favor of pure qualitative syllogisms',
+    ],
+    rationale: 'Copernicus proposed heliocentrism, Kepler calculated elliptical planetary laws, Galileo observed Jupiter\'s moons by telescope, and Newton\'s Principia (1687) unified terrestrial and celestial mechanics.',
+    wrongReasons: [
+      'motionless Earth and crystalline spheres belonged to the older Ptolemaic model they replaced.',
+      'Newton\'s universal law of gravitation unified earthly motion and planetary orbits under one law.',
+      'quantifying motion mathematically was the defining triumph of early modern physics.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did Francis Bacon\'s inductive empiricism and Rene Descartes\'s deductive rationalism together shape the modern scientific method?',
+    answer: 'Bacon stressed systematic observation and experiments; Descartes stressed doubt and math deduction',
+    distractors: [
+      'Bacon urged relying solely on ancient Aristotle while Descartes rejected geometry completely',
+      'Both philosophers opposed collecting experimental data in favor of astrological prophecy',
+      'Descartes invented the steam locomotive while Bacon drafted the French Encyclopedia',
+    ],
+    rationale: 'Combining Bacon\'s empirical data-gathering from specific observations with Descartes\'s rigorous mathematical reasoning and systematic doubt formed the twin pillars of modern science.',
+    wrongReasons: [
+      'Bacon explicitly challenged blind deference to Aristotle, and Descartes invented analytic geometry.',
+      'both championed disciplined rational or empirical inquiry over unverified authority.',
+      'neither built locomotives nor edited Diderot\'s eighteenth-century Encyclopedie.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did Andreas Vesalius and William Harvey transform early modern medicine and challenge Galenic tradition?',
+    answer: 'Vesalius mapped human anatomy via dissection and Harvey proved blood circulates continuously',
+    distractors: [
+      'They confirmed Galen\'s theory that four bodily humors explained every fever accurately',
+      'They discovered penicillin antibiotics and mapped human DNA strands in Padua',
+      'They banned surgical dissection in European medical schools as unscientific',
+    ],
+    rationale: 'Vesalius\'s De Humani Corporis Fabrica (1543) corrected anatomical errors through direct human dissection, and Harvey (1628) demonstrated the heart pumps blood in a closed loop.',
+    wrongReasons: [
+      'their empirical anatomical work directly undermined longstanding Galenic errors about organs and blood.',
+      'antibiotics and DNA structure were twentieth-century biomedical breakthroughs.',
+      'Vesalius pioneered hands-on human dissection as the essential basis of anatomical knowledge.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.2', practiceId: 'HTS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did the Roman Catholic Church place Galileo Galilei under house arrest in 1633 after his Dialogue Concerning the Two Chief World Systems?',
+    answer: 'Publicly defending heliocentrism challenged church scripture authority',
+    distractors: [
+      'Galileo refused to pay municipal taxes levied by the Republic of Venice',
+      'Galileo converted openly to Calvinism and attacked the sacrament of baptism',
+      'Galileo urged Italian cities to rebel militarily against the Papal States',
+    ],
+    rationale: 'Amid post-Trent sensitivity over scriptural authority, presenting Copernicanism as physical fact—and appearing to mock papal caution through the character Simplicio—provoked the Inquisition trial.',
+    wrongReasons: [
+      'the Inquisition trial centered on cosmology and biblical interpretation, not Venetian taxation.',
+      'Galileo remained a practicing Catholic throughout his life and never converted to Calvinism.',
+      'Galileo sought scholarly approval for astronomy rather than inciting military revolt.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'Which political contribution is most directly associated with Baron de Montesquieu\'s The Spirit of the Laws (1748)?',
+    answer: 'Separating legislative, executive, and judicial powers to prevent royal despotism',
+    distractors: [
+      'Concentrating all lawmaking and judging strictly in one hereditary monarch',
+      'Abolishing private ownership of factories through proletarian revolution',
+      'Establishing a Catholic theocracy governed directly by papal legates',
+    ],
+    rationale: 'Admiring Britain\'s balanced institutions, Montesquieu argued that dividing governmental authority among mutually checking branches safeguarded political liberty against tyranny.',
+    wrongReasons: [
+      'Montesquieu specifically warned that uniting all powers in one ruler destroys liberty.',
+      'abolishing industrial private property was later articulated by Karl Marx in the 1840s.',
+      'Enlightenment political theory advocated secular legal checks rather than papal theocracy.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'HTS3', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did Jean-Jacques Rousseau\'s The Social Contract (1762) differ from Voltaire\'s preferred vision of reform?',
+    answer: 'Rousseau grounded legitimacy in the collective general will rather than enlightened kings',
+    distractors: [
+      'Rousseau defended aristocratic feudal privilege while Voltaire demanded peasant communes',
+      'Voltaire rejected religious toleration while Rousseau praised absolute church censorship',
+      'Both writers insisted ordinary citizens should never participate in civic life',
+    ],
+    rationale: 'Whereas Voltaire often hoped enlightened monarchs would curb clerical fanaticism from above, Rousseau contended true sovereignty belonged to citizens expressing the collective general will.',
+    wrongReasons: [
+      'Rousseau famously critiqued aristocratic luxury and inequality, not defending feudal privilege.',
+      'Voltaire was Europe\'s premier crusader for religious toleration ("Ecrasez l\'infame").',
+      'Rousseau explicitly championed active civic participation in shaping communal laws.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did Adam Smith\'s The Wealth of Nations (1776) challenge prevailing mercantilist orthodoxy?',
+    answer: 'He argued free competition and self-interest—not tariffs or bullion hoarding—expand wealth',
+    distractors: [
+      'He urged governments to nationalize all merchant vessels and fix grain prices permanently',
+      'He claimed gold bullion alone constituted a nation\'s true economic strength',
+      'He defended urban craft guilds as the most efficient engine of labor division',
+    ],
+    rationale: 'Smith contended that division of labor, free markets guided by the "invisible hand," and limited state interference generated greater prosperity than mercantilist monopolies and tariffs.',
+    wrongReasons: [
+      'Smith opposed rigid state price-fixing and monopolies in favor of market competition.',
+      'Smith explicitly attacked mercantilists for confusing gold stockpiles with productive output.',
+      'Smith criticized restrictive guilds for blocking free movement of labor and innovation.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.3', practiceId: 'HTS3', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'What central argument did Mary Wollstonecraft advance in A Vindication of the Rights of Woman (1792) against male Enlightenment thinkers like Rousseau?',
+    answer: 'Women possess equal reason and deserve equal education to act as full rational citizens',
+    distractors: [
+      'Women should remain confined strictly to decorative parlor needlework for social harmony',
+      'Natural rights belong exclusively to titled aristocratic women rather than commoners',
+      'Enlightenment reason is flawed and women should restore medieval feudal estates',
+    ],
+    rationale: 'Turning Enlightenment rationality against male inconsistency, Wollstonecraft argued that apparent female frailty resulted from denied education—not natural inferiority—and demanded equal schooling.',
+    wrongReasons: [
+      'she fiercely attacked Rousseau\'s separate domestic curriculum that trained women merely to please men.',
+      'Wollstonecraft argued from universal human rationality rather than aristocratic bloodline.',
+      'she extended Enlightenment natural-rights logic rather than rejecting reason for feudalism.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'HTS5', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Which combination of factors drove Europe\'s sustained population growth during the 18th century?',
+    answer: 'Higher agricultural yields, New World potatoes, waning plague, and better transport',
+    distractors: [
+      'Universal hospital antibiotics and mandatory indoor sewage systems in every village',
+      'Complete elimination of European warfare between 1700 and 1789',
+      'A dramatic rise in average age at marriage reducing births across western Europe',
+    ],
+    rationale: 'Improved crop rotations, reliable potato harvests, the disappearance of bubonic plague after 1720, and better grain transport lowered famine mortality even before modern medicine arrived.',
+    wrongReasons: [
+      'antibiotics and comprehensive urban sanitation arrived in the late nineteenth and twentieth centuries.',
+      'major conflicts such as the Seven Years\' War persisted throughout the eighteenth century.',
+      'rising cottage-industry incomes actually allowed some younger couples to marry earlier, boosting births.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the "European Marriage Pattern" and changing views of childhood shape 18th-century western European family life?',
+    answer: 'Nuclear families married relatively late, while elites increasingly valued child nurture',
+    distractors: [
+      'Western European couples typically married at age fourteen in vast extended clan halls',
+      'Infant mortality vanished completely across European cities by 1750',
+      'Enlightenment writers urged parents to abandon foundling homes and harsh child discipline',
+    ],
+    rationale: 'Young couples often delayed marriage into their mid-to-late twenties to save capital for independent households, while thinkers like Rousseau promoted gentler child-rearing among literate classes.',
+    wrongReasons: [
+      'late marriage in small nuclear households—not teen marriage in vast clans—characterized western Europe.',
+      'infant mortality remained tragically high and illegitimate births actually strained foundling hospitals.',
+      'foundling hospitals expanded to cope with urban poverty even as thinkers criticized wet-nursing and beatings.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.4', practiceId: 'HTS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did rising literacy and the 18th-century "Consumer Revolution" reshape everyday urban society in western Europe?',
+    answer: 'Middling households bought printed books, tea, coffee, cottons, and decorative goods',
+    distractors: [
+      'Sumptuary laws successfully prevented anyone below dukes from buying printed cloth',
+      'Urban coffeehouses banned political newspapers to protect royal monopolies',
+      'Peasant subsistence farming eliminated demand for colonial sugar and tobacco',
+    ],
+    rationale: 'Expanding Atlantic imports and cottage manufactures put printed cottons, sugar, tea, pocket watches, and periodicals within reach of artisans and bourgeoisie, blurring older status markers.',
+    wrongReasons: [
+      'traditional sumptuary restrictions broke down rapidly as commercial goods spread to middling buyers.',
+      'coffeehouses thrived precisely as lively centers for reading newspapers and debating public affairs.',
+      'colonial sugar, tea, coffee, and tobacco surged rapidly into everyday European consumption.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'How did Parisian salons hosted by women such as Madame Geoffrin and Julie de Lespinasse advance Enlightenment culture?',
+    answer: 'They created polite social venues linking nobles, bourgeois thinkers, and visiting writers',
+    distractors: [
+      'They served as armed revolutionary tribunals sentencing royal officials to exile',
+      'They barred male philosophes completely to focus solely on religious liturgy',
+      'They were state-funded military academies training infantry officers in Versailles',
+    ],
+    rationale: 'Salonnières curated conversation, mediated rivalries, and bridged aristocratic patrons with bourgeois philosophes like Diderot and d\'Alembert, fostering an independent "public sphere."',
+    wrongReasons: [
+      'salons were refined intellectual gatherings decades before revolutionary tribunals of the 1790s.',
+      'salons welcomed male philosophes, scientists, and diplomats alongside literate women.',
+      'salons met in private urban drawing rooms rather than royal military barracks.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the stylistic shift from Rococo to Neoclassicism in late 18th-century art reflect changing cultural values?',
+    answer: 'Playful aristocratic elegance gave way to austere classical symmetry and civic virtue',
+    distractors: [
+      'Somber medieval monastic icons replaced all secular portraits across Paris and Rome',
+      'Abstract geometric splatter canvases replaced realistic human figures by 1785',
+      'Neoclassical painters rejected Greek and Roman history in favor of pastel court picnics',
+    ],
+    rationale: 'Critics linked pastel, ornate Rococo canvases (Boucher, Fragonard) to noble frivolity, whereas Neoclassicism (Jacques-Louis David) drew on Pompeii and Rome to celebrate stoic civic duty.',
+    wrongReasons: [
+      'Neoclassicism drew on pagan Greco-Roman antiquity rather than medieval monastic iconography.',
+      'non-representational abstraction emerged in the early twentieth century, not the 1780s.',
+      'pastel court picnics characterized Rococo, whereas Neoclassicism exalted austere Roman virtue.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.5', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did Denis Diderot and Jean le Rond d\'Alembert\'s 28-volume Encyclopedie (1751-1772) provoke censorship from both French royal and church officials?',
+    answer: 'It systematized secular knowledge, praised artisanal skill, and questioned intolerance',
+    distractors: [
+      'It called explicitly for immediate violent execution of King Louis XV in Volume 1',
+      'It omitted all mechanical crafts to focus exclusively on papal theological decrees',
+      'It was written solely in ancient Greek so French censors could not read it',
+    ],
+    rationale: 'By treating religion and monarchy through rational cross-references while elevating empirical science and craft trades, the Encyclopedie undermined traditional deference to church and crown.',
+    wrongReasons: [
+      'its authors used subtle irony and cross-references rather than overt calls for regicide.',
+      'celebrating trades, workshops, and mechanical plates was one of its most revolutionary features.',
+      'it was published in vernacular French specifically to reach an international educated public.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Which policies best define "Enlightened Absolutism" as practiced by Frederick II of Prussia, Catherine II of Russia, and Joseph II of Austria?',
+    answer: 'Codifying laws, curbing torture, widening religious toleration, yet guarding autocracy',
+    distractors: [
+      'Surrendering royal crowns voluntarily to establish universal democratic republics',
+      'Dismantling standing armies and granting serfs immediate political suffrage everywhere',
+      'Inviting papal inquisitors to direct state ministries in Berlin and St. Petersburg',
+    ],
+    rationale: 'Enlightened despots adopted rational administrative, legal, and educational reforms to strengthen state efficiency and military power while refusing to share sovereign authority with parliaments.',
+    wrongReasons: [
+      'none of these monarchs surrendered autocratic power to elected democratic parliaments.',
+      'all three expanded central military-bureaucratic power, and only Joseph II briefly abolished serfdom.',
+      'they subordinated church institutions to state oversight rather than empowering papal inquisitors.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did Pugachev\'s Rebellion (1773-1775) expose the limits of Catherine the Great\'s commitment to Enlightenment reform in Russia?',
+    answer: 'Fearing peasant unrest, she expanded noble control over serfs in the 1785 Charter',
+    distractors: [
+      'She immediately emancipated all Russian serfs and distributed crown farmland equally',
+      'She convened a national parliament representing Cossacks and urban guilds in Moscow',
+      'She ceded western Russian provinces peacefully to the Polish-Lithuanian Commonwealth',
+    ],
+    rationale: 'After Emelian Pugachev\'s massive Cossack-serf uprising shook the countryside, Catherine abandoned earlier thoughts of easing serfdom and cemented aristocratic dominance over rural estates.',
+    wrongReasons: [
+      'serfdom actually deepened under Catherine and persisted in Russia until Alexander II\'s 1861 edict.',
+      'her brief Legislative Commission produced no permanent representative parliament.',
+      'Catherine actually orchestrated the three Partitions of Poland with Prussia and Austria (1772-1795).',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why were many of Austrian Emperor Joseph II\'s sweeping reforms—including abolishing serfdom and taxing noble lands—reversed soon after his death in 1790?',
+    answer: 'Rapid top-down decrees alienated landed nobles, Catholic clergy, and non-German elites',
+    distractors: [
+      'Joseph II voluntarily repealed every decree after converting to French Jacobinism',
+      'British naval blockades cut Austria off from all Danubian grain harvests in 1789',
+      'Austrian peasants rioted to demand the permanent restoration of feudal labor dues',
+    ],
+    rationale: 'Pushing radical centralization, Germanization, and serf emancipation without building political coalitions provoked noble and provincial rebellions across Hungary and Belgium, forcing Leopold II to roll back key edicts.',
+    wrongReasons: [
+      'Joseph II remained a committed dynastic reformer until his death rather than joining Jacobins.',
+      'Austria was a landlocked central European power whose crisis came from internal estate resistance.',
+      'nobles and provincial estates—not peasants—led the backlash against taxing land and freeing serfs.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.6', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'What did the three Partitions of Poland (1772, 1793, 1795) by Russia, Prussia, and Austria demonstrate about 18th-century diplomacy?',
+    answer: 'Power-politics realism overrode Enlightenment ideals as strong absolutists erased a weak state',
+    distractors: [
+      'Enlightened monarchs consistently respected the territorial sovereignty of smaller neighbors',
+      'Poland\'s powerful standing army conquered Vienna and Berlin before accepting mediation',
+      'Britain and France declared war on Russia immediately to restore Polish independence',
+    ],
+    rationale: 'Exploiting Polish noble divisions and weak military defenses, Catherine II, Frederick II, and Maria Theresa calmly carved up Poland to preserve their mutual balance of power.',
+    wrongReasons: [
+      'erasing an entire sovereign kingdom directly contradicted Enlightenment talk of natural law.',
+      'Poland\'s decentralized political system left it militarily unable to repel three giant neighbors.',
+      'Britain and France protested little, preoccupied with colonial wars and later the French Revolution.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'HTS6', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'How did the Scientific Revolution directly inspire the methodology of 18th-century Enlightenment social and political thinkers?',
+    answer: 'Newton\'s natural laws encouraged philosophes to seek rational laws governing society and politics',
+    distractors: [
+      'Galileo\'s telescope proved that hereditary monarchy was the sole mathematically valid state',
+      'Scientific academies outlawed political essays so thinkers turned secretly to novels',
+      'Newtonian physics persuaded thinkers that human societies could never be improved by reform',
+    ],
+    rationale: 'Convinced that just as reason uncovered universal physical laws in nature, applying critical reason to law, economics, and justice could eliminate superstition and build fairer institutions.',
+    wrongReasons: [
+      'astronomy offered no defense of hereditary monarchy; philosophes actually questioned divine right.',
+      'salons, academies, and print houses actively spread political essays alongside scientific works.',
+      'Enlightenment thinkers drew deep optimism in human progress from Newtonian scientific success.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'HTS6', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'Which thesis best evaluates the tensions within 18th-century Enlightenment thought regarding universal human rights?',
+    answer: 'Philosophes articulated universal natural rights yet frequently excluded women and colonized peoples',
+    distractors: [
+      'Every major Enlightenment writer demanded immediate voting equality for women and enslaved Africans',
+      'Enlightenment writers had zero influence on later abolitionist or feminist reform arguments',
+      'Enlightenment skepticism eliminated all Christian religious devotion across Europe by 1780',
+    ],
+    rationale: 'While thinkers challenged torture and arbitrary rule, figures like Rousseau limited women\'s civic roles and many tolerated colonial slavery—even as their own universal vocabulary empowered Wollstonecraft and abolitionists.',
+    wrongReasons: [
+      'major male philosophes held glaring blind spots regarding gender equality and colonial race hierarchy.',
+      'both feminist writers and abolitionists explicitly mobilized Enlightenment natural-rights language.',
+      'popular piety and revival movements like Pietism and Methodism flourished alongside Deism.',
+    ],
+  },
+  {
+    unit: 4, topicId: '4.7', practiceId: 'HTS5', difficulty: 'challenging', cognitiveProcess: 'evaluate',
+    prompt: 'How did Cesare Beccaria\'s On Crimes and Punishments (1764) translate Enlightenment rationalism into concrete legal reform across Europe?',
+    answer: 'He argued punishment should prevent crime proportionately, inspiring bans on judicial torture',
+    distractors: [
+      'He urged judges to expand public executions to deter urban theft more forcefully',
+      'He recommended transferring all felony trials back to medieval manorial lords',
+      'He claimed written legal codes restricted royal mercy and should be burned',
+    ],
+    rationale: 'Applying utilitarian reason to justice, Beccaria condemned judicial torture and capital punishment as cruel and ineffective, influencing legal reforms under Catherine II, Joseph II, and Tuscany.',
+    wrongReasons: [
+      'Beccaria famously argued against capital punishment and brutal public spectacles.',
+      'Enlightenment jurists promoted uniform state law codes rather than fragmented manorial justice.',
+      'Beccaria insisted on clear, publicly known statutory laws so citizens knew penalties beforehand.',
+    ],
+  },
+
+  // ===================== UNIT 5: FRENCH REV & NAPOLEON (27 items) =====================
+  {
+    unit: 5, topicId: '5.1', practiceId: 'HTS4', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Which overarching structural tension destabilized European Old Regime monarchies during the late 18th century?',
+    answer: 'Soaring global war debts clashed with rigid noble tax exemptions and rising bourgeois aspirations',
+    distractors: [
+      'Rapid industrial automation eliminated all French peasant farming before 1780',
+      'Complete peace across Atlantic empires reduced royal military spending to minimal levels',
+      'Universal European constitutional parliaments satisfied middle-class demands cleanly',
+    ],
+    rationale: 'Repeated dynastic and colonial wars bankrupted treasuries like France\'s, where privileged First and Second Estates resisted taxation while an educated bourgeoisie and hungry peasants demanded reform.',
+    wrongReasons: [
+      'France remained overwhelmingly agrarian in the 1780s prior to continental industrialization.',
+      'the Seven Years\' War and American Revolution drove French and British military spending sky-high.',
+      'absolutist states like France lacked representative parliaments until the 1789 fiscal crisis.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.1', practiceId: 'HTS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the American Revolution (1775-1783) directly accelerate political and fiscal crisis in Bourbon France?',
+    answer: 'French military subsidies deepened bankruptcy while constitutional ideals inspired reformists',
+    distractors: [
+      'American armies invaded Brittany and forced Louis XVI to cede French ports',
+      'Victory over Britain paid off all French royal debt through American silver tribute',
+      'Louis XVI adopted the U.S. Constitution voluntarily for France in 1784',
+    ],
+    rationale: 'Financing the American war against Britain pushed France to the brink of default while returning officers like Lafayette and printed constitutions energized calls for representative liberty.',
+    wrongReasons: [
+      'France intervened as an ally of the United States against Britain rather than suffering invasion.',
+      'the war brought zero fiscal tribute and compounded France\'s crushing interest obligations.',
+      'Louis XVI resisted constitutional limits until the 1789 Estates-General crisis forced his hand.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.1', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did the French parlements (noble law courts) play an ironic role in triggering the 1789 French Revolution?',
+    answer: 'Defending aristocratic tax immunity forced Louis XVI to summon the Estates-General',
+    distractors: [
+      'They championed universal peasant land redistribution across royal domains in 1787',
+      'They voted unanimously to surrender noble privileges without consulting the king',
+      'They arrested all Third Estate deputies before the meeting at Versailles began',
+    ],
+    rationale: 'By blocking royal land taxes on the grounds that only the Estates-General could approve new levies, self-interested noble judges inadvertently opened the door to Third Estate revolution.',
+    wrongReasons: [
+      'parlement magistrates guarded hereditary noble exemptions rather than championing peasant redistribution.',
+      'they opposed royal tax reforms aimed at taxing noble property equally.',
+      'the parlements actually insisted that the Estates-General be convened, triggering the 1789 elections.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did the 18th-century Atlantic triangular trade network reshape European port economies and labor systems?',
+    answer: 'European manufactures bought enslaved Africans whose plantation sugar and cotton enriched ports',
+    distractors: [
+      'European ports exported raw cane sugar eastward to supply West African refineries',
+      'Atlantic merchants relied strictly on free wage labor across Jamaica and Saint-Domingue',
+      'Triangular shipping bypassed Britain and France completely in favor of landlocked Austria',
+    ],
+    rationale: 'Cities such as Bristol, Liverpool, Nantes, and Bordeaux boomed on ships carrying textiles and guns to Africa, enslaved people across the Middle Passage, and plantation commodities back to Europe.',
+    wrongReasons: [
+      'sugar cane was cultivated in the Caribbean and Brazil and shipped to European refineries.',
+      'chattel slavery—not free wage labor—underpinned Jamaican and Saint-Domingue plantation profits.',
+      'Britain and France were the leading Atlantic commercial rivals of the eighteenth century.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did expanding Asian and Atlantic trade networks transform commercial rivalry between Britain and France in the 18th century?',
+    answer: 'Competition shifted from European borders alone to global wars across North America and India',
+    distractors: [
+      'Britain and France peacefully merged their East India companies into one cooperative firm',
+      'Global trade declined sharply after 1713 as both powers focused strictly on domestic grain',
+      'French naval fleets permanently drove British merchants out of Bengal in 1757',
+    ],
+    rationale: 'Mercantilist competition for Caribbean sugar islands, North American furs, and South Asian textiles turned conflicts like the Seven Years\' War into truly global imperial struggles.',
+    wrongReasons: [
+      'the British and French East India companies fought fiercely through local allies and naval raids.',
+      'overseas trade expanded dramatically throughout the eighteenth century, reshaping European wealth.',
+      'Robert Clive\'s 1757 victory at Plassey cemented British—not French—dominance in Bengal.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.2', practiceId: 'HTS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'What role did the Haitian Revolution (1791-1804) in France\'s richest sugar colony, Saint-Domingue, play in the Atlantic world?',
+    answer: 'Enslaved people won abolition and independence, shaking European plantation empires',
+    distractors: [
+      'French royalists quickly crushed the revolt and expanded slavery across Paris',
+      'Toussaint Louverture petitioned Napoleon to restore permanent colonial plantation servitude',
+      'The uprising had zero impact on French abolition debates or Napoleon\'s Atlantic ambitions',
+    ],
+    rationale: 'Inspired in part by revolutionary rights language, enslaved Saint-Domingue rebels forced France\'s 1794 abolition decree, defeated Napoleon\'s expedition, and founded Haiti—hastening the Louisiana Purchase.',
+    wrongReasons: [
+      'revolutionary forces led by Toussaint Louverture and Jean-Jacques Dessalines defeated French expeditions.',
+      'Louverture fought to secure emancipation and autonomy rather than restoring plantation bondage.',
+      'losing Saint-Domingue directly wrecked Napoleon\'s American empire plans and led him to sell Louisiana.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'What geopolitical outcome of the Seven Years\' War (1756-1763) confirmed Britain\'s global commercial ascendency?',
+    answer: 'The Treaty of Paris stripped France of Canada and dominant influence in India',
+    distractors: [
+      'France annexed Ireland and forced Britain to dismantle the Royal Navy',
+      'Prussia surrendered Silesia back to Austria in exchange for Caribbean islands',
+      'Spain acquired all of British India and North America north of the Ohio River',
+    ],
+    rationale: 'Victorious across North America, the Caribbean, and Bengal, Britain emerged from the 1763 Treaty of Paris as the world\'s foremost maritime and colonial power.',
+    wrongReasons: [
+      'Britain\'s Royal Navy dominated Atlantic sea lanes and defeated French invasion plans cleanly.',
+      'Frederick the Great successfully retained Silesia, cementing Prussia as a great European power.',
+      'Britain—not Spain—gained Canada, Florida, and clear ascendancy in eastern India.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Which domestic institutional advantages enabled Britain to outlast France financially across the 18th-century Anglo-French rivalry?',
+    answer: 'Parliamentary tax consent, Bank credit, and broad customs revenue',
+    distractors: [
+      'Absolute royal decrees confiscating church monasteries every decade',
+      'Higher population than France combined with universal peasant serfdom',
+      'Complete refusal to borrow money from domestic or Dutch bondholders',
+    ],
+    rationale: 'Although smaller in population than France, Britain taxed landed elites through Parliament and tapped deep, low-interest credit markets to sustain superior naval power.',
+    wrongReasons: [
+      'constitutional parliamentary taxation—not arbitrary confiscations—anchored British state finance.',
+      'France actually had roughly triple Britain\'s population, and Britain had no serfdom.',
+      'Britain systematically harnessed disciplined public debt to fund global naval campaigns.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.3', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the 1707 Act of Union and Hanoverian cabinet government under Prime Minister Robert Walpole strengthen British political stability?',
+    answer: 'Uniting England and Scotland created a single market while cabinet governance eased faction strife',
+    distractors: [
+      'Dissolving Parliament permanently restored Tudor absolutism under George I',
+      'Separating Scotland from English trade tariffs protected Scottish clans from taxation',
+      'Walpole abolished the House of Commons to vest legislative control in bishops',
+    ],
+    rationale: 'Creating Great Britain enlarged Europe\'s biggest tariff-free market, while Walpole\'s parliamentary cabinet system bridged crown and Commons to sustain steady commercial expansion.',
+    wrongReasons: [
+      'the Hanoverian era actually expanded parliamentary cabinet authority as kings stepped back from daily rule.',
+      'the 1707 Act of Union merged English and Scottish markets and parliaments into one realm.',
+      'Walpole relied specifically on managing majorities inside the House of Commons.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Why did the Third Estate break from the Estates-General in June 1789 to proclaim the National Assembly and swear the Tennis Court Oath?',
+    answer: 'Voting by order let the privileged First and Second Estates consistently outvote the majority',
+    distractors: [
+      'Louis XVI had already abolished all taxes on commoners and dissolved the nobility',
+      'The Third Estate sought to restore medieval serfdom across royal provinces',
+      'Clerical deputies demanded immediate war against Britain before drafting a constitution',
+    ],
+    rationale: 'Representing roughly 97% of France yet holding only one collective vote against two privileged orders, Third Estate delegates demanded voting by head and pledged not to disband without a constitution.',
+    wrongReasons: [
+      'tax privilege for clergy and nobles was the exact injustice provoking the deadlock.',
+      'the National Assembly famously abolished feudal dues on August 4, 1789 rather than restoring serfdom.',
+      'the June 1789 dispute centered strictly on representation and constitutional reform, not war with Britain.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'HTS3', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did Olympe de Gouges\'s Declaration of the Rights of Woman and of the Female Citizen (1791) expose the limits of the French Revolution\'s liberal phase?',
+    answer: 'By mirroring the 1789 Declaration to demand full legal, property, and civic equality for women',
+    distractors: [
+      'By praising the National Assembly for granting women universal voting rights in 1789',
+      'By urging French women to restore absolute monarchy under Marie Antoinette',
+      'By calling for the immediate closure of all girls\' primary schools across Paris',
+    ],
+    rationale: 'Pointing out that the 1789 Declaration confined active citizenship to men, de Gouges demanded equal legal and political rights—only to face execution during the Jacobin Terror.',
+    wrongReasons: [
+      'the 1789 Declaration and 1791 Constitution excluded women from voting and active citizenship.',
+      'de Gouges demanded constitutional civic rights for women rather than absolute royal despotism.',
+      'she advocated expanded civic participation and education for women, not closing schools.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.4', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'What combination of emergencies pushed the French Revolution from constitutional monarchy (1789-1791) into the radical Reign of Terror (1793-1794)?',
+    answer: 'Foreign invasion, counterrevolutionary revolts, bread shortages, and sans-culottes pressure',
+    distractors: [
+      'Peaceful acceptance of the 1791 Constitution by Austria, Prussia, and Louis XVI',
+      'Abundant grain harvests that cut Parisian bread prices in half during 1793',
+      'A unanimous vote by the Committee of Public Safety to restore noble tax exemptions',
+    ],
+    rationale: 'Facing invading Austro-Prussian armies, the Vendee uprising, runaway inflation, and militant Parisian sans-culottes, Maximilien Robespierre\'s Committee of Public Safety imposed mass conscription, price caps, and revolutionary tribunals.',
+    wrongReasons: [
+      'Louis XVI\'s attempted flight to Varennes and foreign war declarations shattered trust in constitutional monarchy.',
+      'severe inflation and food scarcity—not falling prices—drove the Law of the Maximum.',
+      'the radical National Convention abolished feudal privileges completely and executed the king.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.5', practiceId: 'HTS5', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Which enduring social and institutional transformation did the French Revolution achieve despite the conservative Thermidorian Reaction (1794)?',
+    answer: 'Abolishing feudal dues, ending legal estates, and asserting civic equality under law',
+    distractors: [
+      'Establishing permanent universal suffrage for women across all French departments',
+      'Restoring tithes and vast monastic estates permanently to the Catholic Church',
+      'Replacing private property with state-owned communal farms throughout France',
+    ],
+    rationale: 'Even after the Directory curtailed radical democracy, the Revolution permanently dismantled noble tax privilege, guild monopolies, and feudal obligations in favor of legal equality for men and meritocratic administration.',
+    wrongReasons: [
+      'French women did not obtain national voting rights until 1944.',
+      'confiscated church lands (biens nationaux) remained largely in bourgeois and peasant hands.',
+      'peasant smallholdings and bourgeois private property were actually strengthened by revolutionary land sales.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.5', practiceId: 'HTS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Reflections on the Revolution in France (1790), British statesman Edmund Burke condemned the Revolution early on. What core conservative principle anchored his critique?',
+    answer: 'Abstract rational blueprints shatter organic traditions and invite tyranny and chaos',
+    distractors: [
+      'Rapid violent destruction of historic institutions is the safest route to liberty',
+      'Absolute kings should immediately adopt Rousseau\'s general will without parliaments',
+      'Britain\'s Parliament ought to copy the French National Assembly\'s unicameral structure',
+    ],
+    rationale: 'Founding modern political conservatism, Burke argued society is a delicate partnership across generations that should evolve gradually through inherited customs rather than abrupt rationalist demolition.',
+    wrongReasons: [
+      'Burke explicitly warned that sudden demolition of inherited norms would end in bloodshed and military dictatorship.',
+      'Burke distrusted abstract popular-sovereignty formulas like Rousseau\'s general will.',
+      'Burke praised Britain\'s gradual evolutionary constitution specifically in contrast to France\'s rupture.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.5', practiceId: 'HTS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did the Civil Constitution of the Clergy (1790) create one of the deepest domestic rifts inside revolutionary France?',
+    answer: 'Requiring priests to swear state oaths alienated devout rural peasants from Paris',
+    distractors: [
+      'It immediately gave the pope veto power over every French parliamentary statute',
+      'It raised parish tithes sharply to double Catholic bishops\' aristocratic incomes',
+      'It made Calvinism the sole legally recognized church across rural France',
+    ],
+    rationale: 'Confiscating church lands and turning clergy into salaried elected state officials split "juring" from "refractory" priests, driving many pious peasants into counterrevolutionary resistance.',
+    wrongReasons: [
+      'the law subordinated church governance to the French state rather than strengthening papal vetoes.',
+      'the Assembly actually abolished mandatory church tithes and seized clerical estates.',
+      'France remained overwhelmingly Catholic; the law reorganized the Catholic Church under state control.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.6', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did Napoleon Bonaparte\'s Napoleonic Code (Civil Code of 1804) combine revolutionary ideals with authoritarian limits?',
+    answer: 'It guaranteed male legal equality and meritocracy while curbing women\'s and press rights',
+    distractors: [
+      'It restored feudal serfdom and noble tax exemptions across conquered German states',
+      'It granted wives independent property rights equal to husbands under French law',
+      'It established full freedom of political newspapers and parliamentary sovereignty',
+    ],
+    rationale: 'Napoleon preserved core 1789 gains—equality before the law, religious toleration, property rights, and careers open to talent—while reasserting patriarchal male authority in families and censoring dissent.',
+    wrongReasons: [
+      'Napoleon actually abolished feudal dues and serfdom across conquered European territories.',
+      'the Civil Code rolled back revolutionary divorce and property gains, placing wives under husbands\' legal guardianship.',
+      'Napoleon operated a police state under Joseph Fouche that heavily censored political opposition.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.6', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'What unintended political consequence did Napoleon\'s conquest and reorganization of Spain and German territories produce?',
+    answer: 'French occupation and requisitions ignited anti-French nationalism across conquered lands',
+    distractors: [
+      'Conquered German and Spanish populations unanimously welcomed permanent French annexation',
+      'Napoleon\'s Continental System swiftly bankrupted Britain and ended British maritime trade',
+      'Spanish guerrillas allied with Napoleon to invade Portugal and Austria jointly',
+    ],
+    rationale: 'While French armies exported legal equality, heavy conscription, taxes, and foreign rule sparked fierce Spanish guerrilla resistance and German nationalist awakening (e.g., Fichte and Prussian reforms).',
+    wrongReasons: [
+      'resentment against French occupation fueled intense patriotic backlash from Madrid to Berlin.',
+      'smuggling and Britain\'s naval dominance defeated the Continental System while hurting continental ports.',
+      'Spanish guerrillas fought relentlessly against Napoleon\'s brother Joseph Bonaparte, draining French armies.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.6', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Which decisive military campaign shattered Napoleon\'s Grande Armee in 1812 and opened the path to his 1814-1815 defeat?',
+    answer: 'The disastrous invasion of Russia amid scorched-earth retreat and brutal winter',
+    distractors: [
+      'A failed French amphibious landing across the English Channel in 1813',
+      'A naval defeat by Austrian ironclads on the Danube River outside Vienna',
+      'A peaceful diplomatic treaty ceding Belgium to Britain in exchange for Egypt',
+    ],
+    rationale: 'Attempting to enforce the Continental System on Tsar Alexander I, Napoleon marched over 500,000 troops into Russia and lost the vast majority to supply collapse, disease, and winter, rallying the Sixth Coalition.',
+    wrongReasons: [
+      'the 1805 Battle of Trafalgar had already ended Napoleon\'s plans to invade Britain years earlier.',
+      'Austria lacked ironclads and was defeated repeatedly by Napoleon before joining the 1813 coalition.',
+      'Napoleon was forced to abdicate militarily after Leipzig (1813) and finally Waterloo (1815).',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.7', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'Which guiding principles did Austrian Foreign Minister Klemens von Metternich and the Great Powers pursue at the Congress of Vienna (1814-1815)?',
+    answer: 'Legitimacy of monarchies, balance of power, and conservative encirclement of France',
+    distractors: [
+      'Immediate national self-determination granting independent states to Poles and Italians',
+      'Punitive dismemberment of France into twelve tiny powerless duchies',
+      'Universal adoption of democratic republics modeled on the 1793 French Constitution',
+    ],
+    rationale: 'Aiming to prevent another continental war or revolutionary wave, Vienna restored Bourbon kings, strengthened buffer states around France (Netherlands, Prussia on the Rhine, Piedmont), and avoided crushing France.',
+    wrongReasons: [
+      'Metternich viewed liberal nationalism as a grave threat to multiethnic empires like Austria.',
+      'diplomats wisely treated France moderately so a restored Bourbon regime could join the European balance.',
+      'the Congress explicitly opposed republicanism in favor of conservative hereditary monarchy.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.7', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the Congress of Vienna settlement succeed over the following decades, and what long-term tensions did it leave unresolved?',
+    answer: 'It prevented general Great Power war for a century while frustrating liberals and nationalists',
+    distractors: [
+      'It triggered immediate continent-wide war between Britain and Austria in 1818',
+      'It permanently extinguished all nationalist movements in Germany, Italy, and Poland',
+      'It granted constitutional independence to Hungary and Ireland by 1820',
+    ],
+    rationale: 'Vienna\'s Concert of Europe preserved general Great Power peace until 1914 (aside from limited regional wars), yet redrawing borders without popular consent fueled the 1830 and 1848 revolutions.',
+    wrongReasons: [
+      'the settlement successfully ushered in one of Europe\'s longest stretches without continent-wide war.',
+      'nationalist and liberal movements grew underground and erupted repeatedly across 1820, 1830, and 1848.',
+      'both Hungary and Ireland remained subordinated inside larger imperial structures well after 1820.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.7', practiceId: 'HTS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did Britain quickly distance itself from the conservative interventionism of Austria, Prussia, and Russia in the early 1820s?',
+    answer: 'Britain favored constitutional moderation and open Latin American trade over intervention',
+    distractors: [
+      'Britain had adopted absolute monarchy and allied exclusively with Tsar Alexander I',
+      'Britain lacked naval power to participate in European diplomatic congresses',
+      'British leaders supported sending Russian troops to crush Spanish colonies in America',
+    ],
+    rationale: 'While Metternich\'s Congress System sent armies to suppress liberal revolts in Naples and Spain, Britain opposed policing continental politics and preferred trading freely with newly independent Latin American republics.',
+    wrongReasons: [
+      'Britain remained a constitutional monarchy increasingly suspicious of Russian and Austrian autocracy.',
+      'Britain commanded the world\'s unrivaled Royal Navy after Waterloo.',
+      'Britain explicitly opposed continental intervention in Latin America, aligning informally with the U.S. Monroe Doctrine.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.8', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'How did the Romantic movement (c. 1790-1850) in literature, music, and visual art react against Enlightenment rationalism and early industrialization?',
+    answer: 'It exalted raw emotion, untamed nature, medieval folklore, and individual imagination',
+    distractors: [
+      'It insisted art must follow strict geometric rules and cold clinical detachment',
+      'It celebrated smoking coal factories as the highest expression of human harmony',
+      'It banned historical novels and national folk songs as irrational superstition',
+    ],
+    rationale: 'Poets, composers, and painters such as William Wordsworth, Ludwig van Beethoven, Caspar David Friedrich, and Eugene Delacroix prized subjective passion, sublime landscapes, and national heritage over mechanistic reason.',
+    wrongReasons: [
+      'cool geometric order and restraint characterized Neoclassicism, against which Romantics rebelled.',
+      'Romantics like William Blake ("dark Satanic mills") mourned industrial disfigurement of nature.',
+      'Romantics enthusiastically collected folk tales (Grimm brothers) and medieval legends fueling nationalism.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.8', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did Romanticism intersect with early 19th-century religious revival and emerging European nationalism?',
+    answer: 'Emphasis on heartfelt faith revived Pietism/Methodism while folk heritage inspired national unity',
+    distractors: [
+      'Romantics unanimously embraced cold Deist mechanics and abolished rural parishes',
+      'Romantic writers argued all local dialects should be erased in favor of Latin',
+      'Romantic painters avoided political events such as Greek independence or the 1830 Paris revolt',
+    ],
+    rationale: 'Valuing deep spiritual feeling revitalized Catholic and Protestant emotional piety, while celebrating distinct vernacular languages and folk history (Herder\'s Volksgeist) energized German, Italian, and Greek nationalism.',
+    wrongReasons: [
+      'Romantics rejected cold clockwork Deism in favor of passionate faith and spiritual awe in nature.',
+      'Romantics cherished regional vernacular tongues and folk songs rather than replacing them with Latin.',
+      'Delacroix\'s Liberty Leading the People and Byron\'s Greek commitment linked Romantic art directly to political struggles.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.8', practiceId: 'HTS3', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In Mary Shelley\'s Frankenstein (1818), how does the novel embody classic Romantic anxieties about the Enlightenment and early industrial age?',
+    answer: 'It warns that unchecked scientific hubris severed from empathy brings monstrous ruin',
+    distractors: [
+      'It celebrates unregulated laboratory experiments as guaranteed sources of human happiness',
+      'It argues that absolute monarchs should replace all university naturalists with guilds',
+      'It dismisses nature as dull machinery devoid of emotional or moral beauty',
+    ],
+    rationale: 'By depicting Victor Frankenstein\'s reckless pursuit of mastery over life and his abandonment of his creature, Shelley fused Gothic terror with Romantic critique of hubristic rationalism.',
+    wrongReasons: [
+      'the novel dramatizes tragic catastrophe resulting from irresponsible ambition, not guaranteed bliss.',
+      'Shelley addressed scientific ethics and parental responsibility rather than promoting royal guild control.',
+      'sublime Alpine glaciers and storms saturate the novel with classic Romantic reverence for nature.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.9', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'Which statement best captures BOTH continuity and change in European politics between 1789 and 1815?',
+    answer: 'Monarchs returned in 1815, yet legal equality, nationalism, and constitutional demands endured',
+    distractors: [
+      'Feudal serfdom and medieval guilds returned completely unchanged across western France',
+      'All European kings were permanently abolished and replaced by federal republics by 1815',
+      'Ordinary citizens played zero role in warfare or political ideology after Waterloo',
+    ],
+    rationale: 'Although the Congress of Vienna restored conservative dynasties, neither the Napoleonic Code\'s civic equality nor the genie of popular sovereignty and national identity could be stuffed back into the Old Regime bottle.',
+    wrongReasons: [
+      'even restored Bourbon King Louis XVIII retained the Napoleonic Code and a constitutional Charter in France.',
+      'conservative monarchies remained dominant across Europe in 1815 following Napoleon\'s defeat.',
+      'mass conscription (levee en masse) and ideological politics permanently broadened popular political engagement.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.9', practiceId: 'HTS6', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'How did the French Revolution\'s levee en masse (1793) fundamentally alter European warfare compared with earlier 18th-century dynastic wars?',
+    answer: 'It mobilized entire citizen populations ideologically rather than small professional mercenary armies',
+    distractors: [
+      'It banned infantry weapons in favor of aristocratic cavalry duels between noble officers',
+      'It shrank European armies to tiny royal bodyguards numbering fewer than five thousand',
+      'It required soldiers to fight strictly for private foreign banking syndicates',
+    ],
+    rationale: 'Mobilizing the whole nation—men to battle, women and artisans to supply—created vast citizen armies inspired by patriotism, compelling rivals like Prussia to reform society to compete.',
+    wrongReasons: [
+      'mass citizen infantry and artillery replaced limited aristocratic cabinet warfare.',
+      'revolutionary and Napoleonic armies swelled to hundreds of thousands—unprecedented in European history.',
+      'soldiers fought as national citizens rather than hired mercenaries serving dynastic purses.',
+    ],
+  },
+  {
+    unit: 5, topicId: '5.9', practiceId: 'HTS6', difficulty: 'challenging', cognitiveProcess: 'evaluate',
+    prompt: 'Which thesis best evaluates whether Napoleon Bonaparte was "the heir of the French Revolution" or "its destroyer"?',
+    answer: 'He preserved civic equality and meritocracy while extinguishing political liberty and republican self-rule',
+    distractors: [
+      'He restored every Old Regime noble tax exemption and dismantled merit-based promotion',
+      'He protected uncensored newspapers, independent legislatures, and women\'s voting rights',
+      'He had no meaningful legal or administrative impact outside southern Corsica',
+    ],
+    rationale: 'A balanced historical argument recognizes Napoleon\'s paradox: he cemented meritocracy, secular law codes, and anti-feudal reforms across Europe even as he crowned himself emperor and crushed political freedom.',
+    wrongReasons: [
+      'Napoleon permanently ended legal estates and opened state and military offices to talent.',
+      'he strictly censored the press, manipulated plebiscites, and curtailed women\'s civil status.',
+      'his Civil Code and administrative prefects reshaped French and European law for two centuries.',
+    ],
+  },
+
+  // ===================== UNIT 6: INDUSTRIALIZATION & REFORM (27 items) =====================
+  {
+    unit: 6, topicId: '6.1', practiceId: 'HTS4', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Which combination of geographic and institutional factors explains why the Industrial Revolution began in Great Britain in the late 18th century?',
+    answer: 'Abundant coal and iron, navigable rivers, capital markets, and secure property laws',
+    distractors: [
+      'Complete absence of overseas trade forcing Britain to remain isolated from global cotton',
+      'Strict royal guilds forbidding inventors from patenting new spinning or steam devices',
+      'Vast supplies of cheap serf labor tethered legally to northern English feudal estates',
+    ],
+    rationale: 'Accessible coal seams near iron ore, canals, colonial raw cotton, the Bank of England, patent protections, and agricultural surpluses converged uniquely in Britain.',
+    wrongReasons: [
+      'Britain\'s global maritime empire supplied raw cotton and massive export markets for textiles.',
+      'Britain had weaker guild restrictions and robust patent laws rewarding inventors like James Watt.',
+      'Britain relied on free wage labor displaced by enclosures, not legal serfdom.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'How did key First Industrial Revolution inventions—such as the spinning jenny, water frame, and James Watt\'s steam engine—transform production?',
+    answer: 'They shifted textile work from rural cottages into mechanized urban coal-powered factories',
+    distractors: [
+      'They returned textile spinning exclusively to hand-powered monastic workshops',
+      'They eliminated demand for coal mining by relying solely on wind turbines',
+      'They reduced cotton cloth output so prices rose above aristocratic silk',
+    ],
+    rationale: 'Heavy spinning and weaving machines required central power—first water wheels, then Watt\'s rotary steam engines—concentrating workers in factory towns like Manchester and slashing textile prices.',
+    wrongReasons: [
+      'mechanized factories displaced domestic putting-out weaving rather than reviving monasteries.',
+      'Watt\'s steam engine actually caused British coal extraction to skyrocket dramatically.',
+      'mass mechanized production multiplied cotton output and made fabric far cheaper globally.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.1', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the rapid expansion of steam railways after George Stephenson\'s Rocket (1829) accelerate British and European industrialization?',
+    answer: 'Railroads cut overland freight costs, linked coal to cities, and spurred heavy iron demand',
+    distractors: [
+      'Railways carried strictly royal mail and refused bulk shipments of coal or grain',
+      'Railroad construction collapsed iron and steel industries by reducing wagon building',
+      'Rail networks prevented rural villagers from ever traveling to industrial cities',
+    ],
+    rationale: 'Cheaper, faster year-round land transport created unified national markets, stimulated massive orders for iron, coal, and engineering, and sped urban migration and standardized clock time.',
+    wrongReasons: [
+      'hauling heavy bulk coal, ore, and agricultural produce was the railroad\'s greatest economic breakthrough.',
+      'rail laying created unprecedented demand for British and continental ironworks and foundries.',
+      'affordable rail fares dramatically increased labor mobility and migration into growing cities.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'HTS5', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Why did industrialization spread unevenly across continental Europe during the first half of the 19th century?',
+    answer: 'Napoleonic war disruption, internal tariffs, and weaker credit slowed continental catch-up',
+    distractors: [
+      'Continental Europe lacked any coal deposits or iron ore anywhere outside Britain',
+      'British ships physically blockaded Belgium and Germany from buying steam blueprints until 1900',
+      'Eastern European serfs owned Europe\'s largest industrial investment banks by 1830',
+    ],
+    rationale: 'While Belgium, northern France, and western Germany industrialized early with state rail subsidies and the German Zollverein customs union (1834), southern and eastern Europe remained largely agrarian much longer.',
+    wrongReasons: [
+      'Belgium, the Ruhr Valley, and Silesia held rich coal and iron beds once transport and capital developed.',
+      'British artisans and blueprints crossed to Belgium and France rapidly despite early export bans.',
+      'eastern Europe suffered capital scarcity and entrenched serfdom well into the mid-1800s.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the Prussian-led Zollverein (1834) and state-backed investment banks help Germany overtake Britain in key industries later in the century?',
+    answer: 'A tariff-free German customs union and coordinated rail-bank financing scaled big industry',
+    distractors: [
+      'The Zollverein erected steep new toll gates between every individual German town',
+      'Prussia banned joint-stock banks so craft guilds funded steelworks by hand',
+      'German rulers refused to build railroads until after World War I ended',
+    ],
+    rationale: 'Eliminating internal customs barriers across most German states (excluding Austria) created a huge domestic market backed by state railways, technical universities, and universal corporate banks.',
+    wrongReasons: [
+      'the Zollverein dismantled—rather than raised—internal German trade tolls.',
+      'large German credit banks actively partnered with heavy industrial firms to finance huge plants.',
+      'Prussia invested heavily in strategic railways starting in the 1830s and 1840s.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.2', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'What catastrophic 1840s event illustrated the extreme vulnerability of unindustrialized agrarian regions within Europe\'s industrializing economy?',
+    answer: 'The Irish Potato Famine killed about a million people and triggered massive emigration',
+    distractors: [
+      'Overproduction of steel in Dublin collapsed British factory employment in 1846',
+      'The Dutch Republic abandoned maritime commerce after a tulip blight in 1848',
+      'Russian serf emancipation instantly turned Ukraine into Europe\'s top steel hub in 1845',
+    ],
+    rationale: 'Reliance on a single monoculture potato crop by impoverished Irish tenant farmers, compounded by rigid British laissez-faire relief policies, caused devastating famine and depopulation.',
+    wrongReasons: [
+      'Ireland remained overwhelmingly agrarian outside Belfast, with no steel-overproduction crisis.',
+      'the Dutch Tulip Mania occurred in 1637, two centuries before the 1840s subsistence crisis.',
+      'Russian serf emancipation occurred later in 1861, and heavy industry developed decades afterward.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'Which hallmark industries and technologies distinguished the Second Industrial Revolution (c. 1870-1914) from the First Industrial Revolution?',
+    answer: 'Bessemer steel, chemical dyes, electrical grids, internal combustion, and telegraphs',
+    distractors: [
+      'Wooden waterwheels, hand-thrown shuttles, and coastal sailing caravels',
+      'Nuclear fission reactors, commercial jetliners, and silicon microchips',
+      'Horse-drawn canals, stone windmills, and medieval guild iron smithies',
+    ],
+    rationale: 'Science-driven breakthroughs in cheap steel, synthetic chemicals, electrical power, petroleum engines, and rapid communications propelled Germany and the United States alongside Britain.',
+    wrongReasons: [
+      'waterwheels and hand shuttles belonged to early First Industrial Revolution or pre-industrial craft.',
+      'nuclear reactors, jets, and microchips were mid-to-late twentieth-century technologies.',
+      'windmills and canals belonged to earlier pre-rail eras superseded by electrical and steel networks.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the Second Industrial Revolution reshape corporate organization, global trade, and everyday urban consumer culture by 1900?',
+    answer: 'Giant joint-stock trusts, department stores, mass advertising, and global refrigerated food grew',
+    distractors: [
+      'Small family blacksmith shops replaced corporate factories across Berlin and London',
+      'European countries abolished all protective tariffs permanently after the 1873 depression',
+      'Urban residents stopped purchasing ready-made clothing and returned to spinning flax at home',
+    ],
+    rationale: 'Economies of scale fostered cartels and vertical trusts, while refrigerated steamships lowered food costs, department stores pioneered fixed-price shopping, and white-collar clerical jobs expanded.',
+    wrongReasons: [
+      'industrial scale actually consolidated production inside massive integrated corporate enterprises.',
+      'following the Long Depression of 1873, most continental powers (except Britain) raised protective tariffs.',
+      'mass-produced garments and retail department stores vastly expanded urban consumer buying.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.3', practiceId: 'HTS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did Germany excel particularly in Second Industrial Revolution chemical and electrical sectors compared with older pioneer Britain?',
+    answer: 'State-funded technical institutes linked laboratory research directly to industrial firms',
+    distractors: [
+      'Britain possessed no universities or scientific journals during the nineteenth century',
+      'Germany outlawed factory steam power in favor of purely manual craft chemistry',
+      'British engineers were legally barred from studying electricity after 1870',
+    ],
+    rationale: 'Unburdened by older legacy machinery, Germany invested heavily in technical universities (Technische Hochschulen) and corporate research labs pioneering synthetic dyes, pharmaceuticals, and electrical machinery.',
+    wrongReasons: [
+      'Britain boasted distinguished universities, though German polytechnics tied lab science more tightly to industry.',
+      'Germany combined massive coal-fired steelworks with cutting-edge chemical and electrical plants.',
+      'British physicists like Faraday and Maxwell pioneered electromagnetism, though German firms scaled application rapidly.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did rapid early industrialization transform class structure and urban living conditions in 19th-century cities like Manchester?',
+    answer: 'It expanded an assertive middle class and an urban proletariat facing overcrowded, unsanitary slums',
+    distractors: [
+      'It immediately erased income inequality and gave factory workers spacious suburban villas',
+      'It eliminated middle-class professions like lawyers, managers, and bankers permanently',
+      'It kept ninety percent of Britain\'s population living on quiet rural farms through 1890',
+    ],
+    rationale: 'Factory capitalism sharpened class consciousness between capital-owning bourgeoisie and wage-dependent workers crowded into tenement slums plagued by cholera, soot, and 14-hour workdays.',
+    wrongReasons: [
+      'early industrial towns suffered stark wealth gaps, soot pollution, and severe tenement overcrowding.',
+      'industrialization greatly enlarged bourgeois professionals, managers, and white-collar clerks.',
+      'Britain became the first majority-urban nation in history by the 1851 census.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the "cult of domesticity" (separate spheres) shape middle-class gender norms during the 19th century?',
+    answer: 'Men worked in competitive public markets while middle-class wives managed moral domestic homes',
+    distractors: [
+      'Middle-class women were encouraged to lead parliamentary parties and direct steel corporations',
+      'Working-class women stopped working for wages entirely by 1830 across all of Europe',
+      'Industrial families continued working together inside a single home-based farmstead',
+    ],
+    rationale: 'Separating home from workplace turned the bourgeois parlor into a sheltered feminine moral sphere, though working-class women still had to labor in textile mills, domestic service, and sweated trades to survive.',
+    wrongReasons: [
+      'Victorian middle-class norms restricted respectable wives largely to private domestic management.',
+      'economic necessity forced millions of working-class women into factories, laundries, and domestic service.',
+      'industrialization specifically separated paid workplace labor from the family dwelling.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.4', practiceId: 'HTS2', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did the British Parliament\'s Sadler Report (1832) influence public opinion and early factory legislation?',
+    answer: 'Testimony exposing child labor abuses prompted the Factory Act of 1833 limiting children\'s hours',
+    distractors: [
+      'Its findings proved factory life improved children\'s health and abolished all age limits',
+      'It persuaded Parliament to ban textile machinery across northern England permanently',
+      'It granted British factory workers immediate universal suffrage and eight-hour workdays',
+    ],
+    rationale: 'Shocking firsthand witness accounts of exhausted, injured child millworkers broke strict laissez-faire resistance, producing Britain\'s 1833 Factory Act with paid government inspectors and mandatory schooling hours.',
+    wrongReasons: [
+      'the inquiry documented grim exhaustion and physical injury, triggering protective labor regulation.',
+      'Parliament regulated hours and ages rather than outlawing mechanized textile production.',
+      'universal suffrage and eight-hour workdays took many more decades of labor and political struggle.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.5', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'What measures did Metternich\'s Carlsbad Decrees (1819) impose across the German Confederation to defend conservative order?',
+    answer: 'Censorship of the press, university surveillance, and dissolution of nationalist student clubs',
+    distractors: [
+      'Free elections for a unified German parliament meeting annually in Frankfurt',
+      'Legalization of socialist labor unions and uncensored radical pamphlets in Vienna',
+      'Abolition of hereditary princes in favor of constitutional citizen militias',
+    ],
+    rationale: 'Alarmed by liberal Burschenschaften student fraternities, Metternich used the Carlsbad Decrees to monitor professors, censor publications, and suppress nationalist agitation across German states.',
+    wrongReasons: [
+      'Metternich staunchly resisted any unified German representative parliament.',
+      'the decrees specifically outlawed radical associations and imposed strict press censorship.',
+      'preserving hereditary monarchs and aristocratic hierarchy was the cornerstone of Metternich\'s system.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.5', practiceId: 'HTS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did the conservative Great Powers—normally hostile to nationalist revolts—intervene militarily to support the Greek War of Independence (1821-1829)?',
+    answer: 'Philhellenic Romantic sympathy and strategic rivalry against the weakening Ottoman Empire',
+    distractors: [
+      'The Ottoman sultan invited Britain and Russia to dismantle his own Balkan provinces',
+      'Greece promised to restore the medieval Holy Roman Empire under Vienna\'s crown',
+      'Metternich eagerly championed democratic self-determination for every European ethnic group',
+    ],
+    rationale: 'Admiration for classical Greek heritage, shared Christian sympathy, and geopolitical interest in Ottoman decline drew Britain, France, and Russia to defeat Ottoman naval forces at Navarino (1827).',
+    wrongReasons: [
+      'the Ottoman Empire fought fiercely to retain Greece before European naval intervention forced concessions.',
+      'Greek nationalists sought sovereign Hellenic independence, not revival of the Holy Roman Empire.',
+      'Metternich personally remained wary of nationalist uprisings; Britain, France, and Russia led intervention.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.6', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did the French July Revolution of 1830 alter French politics without satisfying radical urban workers?',
+    answer: 'It replaced reactionary Charles X with bourgeois "Citizen King" Louis-Philippe under limited suffrage',
+    distractors: [
+      'It immediately established a socialist workers\' republic abolishing private factories',
+      'It restored Napoleon Bonaparte to the imperial throne for a third reign',
+      'It eliminated the French Chamber of Deputies and revived divine-right absolutism',
+    ],
+    rationale: 'After Charles X restricted the press and electorate, Parisian uprisings toppled him—yet moderate liberals installed Louis-Philippe, expanding voting mainly to wealthier bourgeoisie while excluding artisans.',
+    wrongReasons: [
+      'the July Monarchy favored upper-middle-class bankers and property owners rather than socialists.',
+      'Napoleon had died in exile on St. Helena in 1821, nine years before 1830.',
+      'Louis-Philippe accepted the Constitutional Charter and parliamentary chambers, ending divine-right claims.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.6', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did almost all the widespread Revolutions of 1848 across France, Germany, Austria, and Italy fail to achieve their initial liberal-nationalist goals?',
+    answer: 'Divisions between middle-class liberals, radical workers, and rival nationalities let armies rebound',
+    distractors: [
+      'Conservative monarchs possessed no regular troops and voluntarily abdicated permanently',
+      'All European revolutionaries agreed on identical socialist constitutions from Paris to Prague',
+      'Britain sent armies across Europe to crush every constitutional parliament by force',
+    ],
+    rationale: 'When radical artisans pushed social demands (like France\'s June Days) and ethnic groups clashed inside Austria (Magyars vs. Slavs), frightened bourgeois liberals backed away, allowing loyal royal armies to crush revolts.',
+    wrongReasons: [
+      'Habsburg, Prussian, and Russian conservative armies remained loyal and crushed uprisings in 1848-1849.',
+      'sharp class and ethnic divisions split bourgeois constitutionalists, workers, and minority nationalities.',
+      'Britain avoided continental military intervention and peacefully weathered Chartist petitions at home.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.6', practiceId: 'HTS4', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did Britain largely avoid violent revolution in 1830 and 1848 even amid intense Chartist agitation?',
+    answer: 'Gradual parliamentary reforms like the 1832 Reform Act and Corn Law repeal eased bourgeois pressure',
+    distractors: [
+      'Britain had no industrial factories or urban working-class protests during the 1840s',
+      'British kings banned Parliament and ruled through secret martial-law decrees',
+      'Parliament granted universal male and female suffrage immediately in 1832',
+    ],
+    rationale: 'By enfranchising industrial middle-class men in 1832, repealing high grain tariffs (Corn Laws, 1846) to lower bread prices, and passing factory laws, Britain peeled away middle-class support for revolution.',
+    wrongReasons: [
+      'Britain was Europe\'s most industrialized society and saw massive Chartist petitions in the 1830s-1840s.',
+      'Britain governed through constitutional parliamentary statutes rather than royal martial law.',
+      'the Great Reform Act of 1832 broadened property-based male suffrage but excluded most workers and all women.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.7', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'identify',
+    prompt: 'What core demands unified 19th-century classical liberals such as John Stuart Mill and continental constitutionalists?',
+    answer: 'Written constitutions, civil liberties, representative parliaments, and free-market enterprise',
+    distractors: [
+      'Violent seizure of all private farms and factories by a revolutionary proletariat',
+      'Preservation of hereditary estate privileges, press censorship, and state church monopolies',
+      'Immediate abolition of all state courts and laws in favor of stateless communes',
+    ],
+    rationale: 'Rooted in Enlightenment individual liberty, classical liberals championed rule of law, free speech, parliamentary checks, and laissez-faire markets (with Mill later supporting women\'s suffrage and social reform).',
+    wrongReasons: [
+      'collective seizure of private property belonged to revolutionary Marxism, not classical liberalism.',
+      'hereditary privilege, censorship, and established church authority were core conservative tenets.',
+      'abolishing all formal state institutions defined anarchism (e.g., Bakunin), not constitutional liberalism.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.7', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did Karl Marx and Friedrich Engels\'s "scientific socialism" (Communist Manifesto, 1848) break from earlier "utopian socialists" like Robert Owen and Charles Fourier?',
+    answer: 'Marx predicted inevitable class struggle and proletarian revolution rather than peaceful model communities',
+    distractors: [
+      'Marx praised industrial factory owners for voluntarily sharing profits with peaceful cooperatives',
+      'Utopian socialists urged violent armed insurrection while Marx advocated conservative monarchy',
+      'Marx claimed religious charity alone would erase industrial class conflict smoothly',
+    ],
+    rationale: 'Dismissing voluntary cooperative communities like New Lanark as naive, Marx argued economic forces drove history through dialectical class conflict culminating in proletarian overthrow of capitalism.',
+    wrongReasons: [
+      'Owen—not Marx—tried building harmonious paternalistic model mills like New Lanark.',
+      'this reverses the peaceful reformist approach of utopians and Marx\'s revolutionary theory.',
+      'Marx viewed established religion critically as an ideological cushion rather than a remedy for exploitation.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.7', practiceId: 'HTS3', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'In the late 19th century, how did "revisionist" socialists like Eduard Bernstein challenge orthodox Marxist predictions?',
+    answer: 'Rising real wages and legal unions suggested socialism could advance via parliamentary reform',
+    distractors: [
+      'Bernstein urged workers to boycott all democratic elections and abandon labor unions',
+      'Bernstein insisted capitalism had collapsed completely across Germany by 1895',
+      'Bernstein demanded restoring aristocratic landed estates to curb industrial factories',
+    ],
+    rationale: 'Observing broader male suffrage, legalized unions, and growing Social Democratic vote totals in Germany, Bernstein argued incremental evolutionary democracy—not violent revolution—could achieve workers\' gains.',
+    wrongReasons: [
+      'Bernstein championed parliamentary participation and trade unionism rather than boycotting elections.',
+      'his revisionism responded precisely to the fact that capitalism had adapted and raised wages rather than collapsing.',
+      'revisionist socialists sought democratic industrial social justice, not aristocratic restoration.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.8', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'How did Britain\'s Chartist movement (1838-1848) seek to improve working-class conditions?',
+    answer: 'By petitioning Parliament for universal male suffrage, secret ballots, and paid MPs',
+    distractors: [
+      'By demanding restoration of absolute royal decrees bypassing the House of Commons',
+      'By smashing every cotton loom in Lancashire while refusing all political petitions',
+      'By lobbying for higher grain tariffs to protect aristocratic landed estates',
+    ],
+    rationale: 'Viewing political power as the key to economic justice, millions signed the People\'s Charter—and although Parliament rejected it in 1848, five of its six democratic points eventually became law.',
+    wrongReasons: [
+      'Chartists sought democratic parliamentary representation, not royal absolutism.',
+      'machine-breaking characterized earlier Luddites (1811-1816), whereas Chartists organized mass political petitions.',
+      'working-class activists opposed high Corn Law bread tariffs rather than defending landlord rents.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.8', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'How did early 20th-century British "suffragettes" led by Emmeline Pankhurst\'s WSPU differ from earlier moderate suffragists like Millicent Fawcett?',
+    answer: 'Suffragettes used militant civil disobedience—marches, window-breaking, and hunger strikes',
+    distractors: [
+      'Suffragettes opposed women\'s voting rights in favor of purely domestic charitable societies',
+      'Moderate suffragists bombed government offices while Pankhurst refused public rallies',
+      'Both groups won full equal voting rights for all British women immediately in 1867',
+    ],
+    rationale: 'Frustrated by decades of stalled polite parliamentary bills, the Women\'s Social and Political Union adopted disruptive direct action ("Deeds, not words") to force women\'s suffrage onto the national agenda.',
+    wrongReasons: [
+      'securing the parliamentary vote for women was the central, non-negotiable goal of the WSPU.',
+      'this reverses Fawcett\'s constitutional lobbying and Pankhurst\'s militant protest tactics.',
+      'British women over 30 won partial suffrage only in 1918 and full equality at 21 in 1928.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.9', practiceId: 'HTS1', difficulty: 'foundational', cognitiveProcess: 'analyze',
+    prompt: 'Why did mid-to-late 19th-century European cities invest heavily in public sewers, clean water mains, and urban redesigns like Baron Haussmann\'s rebuilding of Paris?',
+    answer: 'To combat deadly cholera epidemics, improve sanitation, and ease traffic and policing',
+    distractors: [
+      'To preserve narrow medieval alleyways ideal for erecting revolutionary street barricades',
+      'To eliminate all municipal parks and public lighting across industrial capitals',
+      'To force wealthy middle-class families back into unsewered rural cottages',
+    ],
+    rationale: 'Edwin Chadwick\'s sanitation reports, John Snow\'s cholera mapping, and Haussmann\'s wide boulevards and underground sewers cut urban mortality dramatically while deterring barricade rebellions.',
+    wrongReasons: [
+      'Haussmann\'s wide boulevards specifically cleared cramped lanes to prevent revolutionary barricades.',
+      'urban planners added public parks, gas lighting, and streetcars to modernize civic life.',
+      'cleaner water and grand avenues actually made rebuilt urban districts far more attractive to bourgeois residents.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.9', practiceId: 'HTS5', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did conservative German Chancellor Otto von Bismarck introduce Europe\'s first national sickness, accident, and old-age pension insurance in the 1880s?',
+    answer: 'To win workers\' loyalty to the Kaiser\'s state and undercut the rising Socialist Party',
+    distractors: [
+      'Because Bismarck converted to orthodox Marxism after reading Das Kapital',
+      'Because German factory owners demanded immediate abolition of the German monarchy',
+      'Because international treaties forced Prussia to copy Russian welfare laws',
+    ],
+    rationale: 'Pairing anti-socialist repression with pioneering social insurance ("state socialism"), Bismarck aimed to steal the Social Democrats\' appeal while cementing conservative state authority.',
+    wrongReasons: [
+      'Bismarck remained a staunch conservative Junker fiercely hostile to Marxist socialism.',
+      'industrialists supported imperial stability rather than seeking to topple the Hohenzollern crown.',
+      'Bismarck\'s German welfare statutes were Europe\'s first, not copies of tsarist Russia.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.9', practiceId: 'HTS1', difficulty: 'moderate', cognitiveProcess: 'analyze',
+    prompt: 'Why did 19th-century European governments expand compulsory public primary schooling across Britain, France, and Germany?',
+    answer: 'To train literate industrial workers, inform new voters, and instill national loyalty',
+    distractors: [
+      'To abolish standardized national languages in favor of unwritten local village dialects',
+      'To replace secular civic education entirely with medieval guild apprenticeships',
+      'To prevent working-class children from ever learning arithmetic or reading',
+    ],
+    rationale: 'Mass industry needed literate, punctual workers, broader male franchises required informed citizens, and states like France\'s Third Republic (Ferry Laws) used schools to forge national unity.',
+    wrongReasons: [
+      'national public schools standardized official national languages rather than preserving unwritten local isolation.',
+      'compulsory secular state schools gradually reduced church and guild monopolies over youth training.',
+      'universal literacy and basic numeracy were the central goals of nineteenth-century public schooling.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.10', practiceId: 'HTS6', difficulty: 'moderate', cognitiveProcess: 'evaluate',
+    prompt: 'Which thesis best captures the paradoxical social impact of 19th-century European industrialization between 1815 and 1914?',
+    answer: 'Early factory hardship provoked reform movements that gradually raised wages, health, and rights',
+    distractors: [
+      'Industrialization permanently lowered European life expectancy and living standards through 1914',
+      'Factory capitalism benefited every worker immediately in 1815 without union or state reform',
+      'Industrial technology had no effect on political ideologies, urbanization, or gender roles',
+    ],
+    rationale: 'While early industrial slums inflicted grueling exploitation, sustained union pressure, socialist competition, sanitation breakthroughs, and state regulation produced rising real wages and public services by 1900.',
+    wrongReasons: [
+      'after painful early decades, real wages, nutrition, and urban life expectancy rose substantially after 1850.',
+      'gains required decades of labor organization, factory acts, and municipal sanitary reform.',
+      'industrialization reshaped virtually every sphere of modern European politics, cities, and family life.',
+    ],
+  },
+  {
+    unit: 6, topicId: '6.10', practiceId: 'HTS6', difficulty: 'challenging', cognitiveProcess: 'evaluate',
+    prompt: 'How did the geographic unevenness of European industrialization between northwest Europe and southern/eastern Europe shape 19th-century migration and politics?',
+    answer: 'Industrialized regions grew dominant economically while agrarian zones saw mass emigration and unrest',
+    distractors: [
+      'Southern Italy and rural Russia industrialized far faster than Britain and Belgium before 1860',
+      'Industrialization erased economic gaps across all European regions completely by 1875',
+      'Millions of British factory engineers migrated permanently to farm estates in Sicily and Galicia',
+    ],
+    rationale: 'While Britain, Belgium, and Germany led global manufacturing and capital exports, slower-industrializing agrarian zones in Ireland, southern Italy, and eastern Europe sent millions of emigrants to the Americas and faced sharp social strain.',
+    wrongReasons: [
+      'Britain, Belgium, and northern France industrialized decades ahead of southern Italy and Russia.',
+      'regional development disparities actually widened markedly across Europe during the 1800s.',
+      'migration flowed overwhelmingly from rural agrarian zones toward industrial cities and the Americas.',
+    ],
+  },
+];
+
+module.exports = { APEURO_ITEMS_U4_U6 };

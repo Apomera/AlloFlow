@@ -506,8 +506,48 @@
   }
 
   var STRICT_SKIP_IRREGULAR = nullMap({
-    better: 1, best: 1, worse: 1, worst: 1
+    better: 1, best: 1, worse: 1, worst: 1, left: 1
   });
+
+  // Curated homographs mirrored from data/word_picture_semantic_overrides_en.json
+  // so UIs can flag ambiguous symbols or opt out via options.skipHomographs === true.
+  var HOMOGRAPHS = nullMap({
+    bat: 'animal vs sports bat',
+    bark: 'tree bark vs dog bark',
+    bank: 'riverbank vs financial bank',
+    crane: 'bird vs machine',
+    date: 'fruit vs calendar date',
+    fan: 'cooling fan vs admirer',
+    jam: 'food vs traffic jam',
+    match: 'fire match vs sports match',
+    mint: 'herb vs coin mint',
+    mole: 'animal vs chemistry mole',
+    nail: 'fingernail vs hardware nail',
+    palm: 'hand palm vs palm tree',
+    pitch: 'tar vs throw vs musical pitch',
+    seal: 'animal vs stamp seal',
+    spring: 'season vs coil vs water spring',
+    trunk: 'elephant vs tree vs car trunk',
+    ash: 'fire ash vs ash tree',
+    needle: 'sewing needle vs pine needle',
+    frank: 'honest adjective vs frankfurter',
+    swift: 'fast adjective vs swift bird'
+  });
+
+  function isHomograph(word) {
+    var raw = (word && typeof word === 'object') ? (word.word || '') : word;
+    var clean = normalizeWord(raw);
+    return !!(clean && HOMOGRAPHS[clean]);
+  }
+
+  function finalizeMatch(hit, clean, phrase, skipHomographs) {
+    if (!hit) return null;
+    if (isHomograph(clean) || isHomograph(phrase) || isHomograph(hit.word)) {
+      if (skipHomographs) return null;
+      hit.homograph = true;
+    }
+    return hit;
+  }
 
   function generateLemmaCandidates(w, strictInflectionOnly) {
     var cands = [];
@@ -551,7 +591,7 @@
       push(w.slice(0, -1));
     }
     if (w.length >= 5 && w.slice(-3) === 'ied') push(w.slice(0, -3) + 'y');
-    if (w.length >= 5 && w.slice(-3) === 'ier') push(w.slice(0, -3) + 'y');
+    if (!strictInflectionOnly && w.length >= 5 && w.slice(-3) === 'ier') push(w.slice(0, -3) + 'y');
     if (w.length >= 6 && w.slice(-4) === 'iest') push(w.slice(0, -4) + 'y');
     if (w.length >= 6 && w.slice(-3) === 'ing') {
       pushSuffixStem(w.slice(0, -3));
@@ -559,7 +599,7 @@
     if (w.length >= 5 && w.slice(-2) === 'ed') {
       pushSuffixStem(w.slice(0, -2));
     }
-    if (w.length >= 5 && w.slice(-2) === 'er') {
+    if (!strictInflectionOnly && w.length >= 5 && w.slice(-2) === 'er') {
       pushSuffixStem(w.slice(0, -2));
     }
     if (w.length >= 6 && w.slice(-3) === 'est') {
@@ -744,6 +784,7 @@
     var bank = combineSymbolBanks(primaryBank, extBank);
     var preferDiagrams = Boolean(options && options.preferDiagrams);
     var strictConcrete = Boolean(options && options.strictConcrete);
+    var skipHomographs = Boolean(options && options.skipHomographs);
     var isObj = entryOrWord && typeof entryOrWord === 'object';
     var rawWord = isObj ? (entryOrWord.word || '') : String(entryOrWord || '');
     var lemma = isObj ? normalizeWord(entryOrWord.lemma || '') : '';
@@ -751,15 +792,17 @@
     var clean = normalizeWord(rawWord);
     var phrase = normalizePhrase(rawWord);
     if (!clean && !phrase) return null;
+    if (skipHomographs && (isHomograph(clean) || isHomograph(phrase))) return null;
+    var done = function (hit) { return finalizeMatch(hit, clean, phrase, skipHomographs); };
 
     if (strictConcrete) {
       if (bank) {
         // Tier 1: Exact match in WordSoundsSymbols or ReadingSymbolsExt
         if (clean && hasSymbol(bank, clean)) {
-          return buildMatch(bank, rawWord, clean, 'exact', options);
+          return done(buildMatch(bank, rawWord, clean, 'exact', options));
         }
         if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-          return buildMatch(bank, rawWord, phrase, 'exact', options);
+          return done(buildMatch(bank, rawWord, phrase, 'exact', options));
         }
       }
       // Optional exact CURRICULUM_DIAGRAMS key match ONLY when preferDiagrams === true (never DIAGRAM_ALIASES)
@@ -770,18 +813,18 @@
           : '';
         if (exactKey) {
           var strictDiag = getDiagram(exactKey, '', rawWord);
-          if (strictDiag) return strictDiag;
+          if (strictDiag) return done(strictDiag);
         }
       }
       if (bank) {
         // Tier 2: Safe inflectional lemma match only (skip CONCEPT_CUES, DIAGRAM_ALIASES, semantic bridge, compound)
         if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-          return buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+          return done(buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma)));
         }
         var strictMorph = generateLemmaCandidates(clean || phrase, true);
         for (var sm = 0; sm < strictMorph.length; sm++) {
           if (hasSymbol(bank, strictMorph[sm])) {
-            return buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm]));
+            return done(buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm])));
           }
         }
       }
@@ -791,10 +834,10 @@
     if (bank) {
       // Tier 1: Exact match (single token or exact phrase in symbol bank)
       if (clean && hasSymbol(bank, clean)) {
-        return buildMatch(bank, rawWord, clean, 'exact', options);
+        return done(buildMatch(bank, rawWord, clean, 'exact', options));
       }
       if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-        return buildMatch(bank, rawWord, phrase, 'exact', options);
+        return done(buildMatch(bank, rawWord, phrase, 'exact', options));
       }
 
       // Exact curriculum diagram or diagram alias (when preferDiagrams) or curated concept cue
@@ -806,26 +849,26 @@
           : '';
         if (directDiagKey) {
           var exactDiag = getDiagram(directDiagKey, lemma, rawWord);
-          if (exactDiag) return exactDiag;
+          if (exactDiag) return done(exactDiag);
         }
       }
       if (clean && Object.prototype.hasOwnProperty.call(CONCEPT_CUES, clean)) {
         if (preferDiagrams) {
           var cueDiag = getDiagram(phrase || clean, lemma, rawWord);
-          if (cueDiag) return cueDiag;
+          if (cueDiag) return done(cueDiag);
         }
         var exactCue = matchConceptCue(bank, rawWord, clean, '', options);
-        if (exactCue) return exactCue;
+        if (exactCue) return done(exactCue);
       }
 
       // Tier 2: Explicit lemma + morphological inflections
       if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-        return buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+        return done(buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma)));
       }
       var morphCands = generateLemmaCandidates(clean || phrase);
       for (var i = 0; i < morphCands.length; i++) {
         if (hasSymbol(bank, morphCands[i])) {
-          return buildMatch(bank, rawWord, morphCands[i], 'lemma', options, String(rawWord || morphCands[i]));
+          return done(buildMatch(bank, rawWord, morphCands[i], 'lemma', options, String(rawWord || morphCands[i])));
         }
       }
     }
@@ -834,33 +877,33 @@
     // take priority over generic tail-noun compound splitting so "food web" does not become a spiderweb.
     if (phrase && phrase.indexOf(' ') >= 0) {
       var phraseDiag = getDiagram(phrase, lemma, rawWord);
-      if (phraseDiag) return phraseDiag;
+      if (phraseDiag) return done(phraseDiag);
     }
 
     if (bank) {
       // Tier 3: Compound / head-noun split
       var comp = matchCompound(bank, rawWord, clean || phrase, options);
-      if (comp) return comp;
+      if (comp) return done(comp);
     }
 
     // Tier 4a (when preferDiagrams): Built-in curriculum vector diagram
     if (preferDiagrams) {
       var prefDiag = getDiagram(phrase || clean, lemma, rawWord);
-      if (prefDiag) return prefDiag;
+      if (prefDiag) return done(prefDiag);
     }
 
     // Tier 4b: Offline WordNet semantic bridge (synonym, pertainym, concrete hypernym, diagram synset)
     var semHit = matchSemanticBridge(bank, rawWord, clean || phrase, lemma, options);
-    if (semHit) return semHit;
+    if (semHit) return done(semHit);
 
     // Tier 4c: Curated curriculum/academic concept cues & concrete definition nouns
     if (bank) {
       var cueHit = matchConceptCue(bank, rawWord, clean || phrase, definition, options);
-      if (cueHit) return cueHit;
+      if (cueHit) return done(cueHit);
     }
 
     // Tier 5 (fallback or bank unavailable): Built-in curriculum vector diagram
-    return getDiagram(phrase || clean, lemma, rawWord);
+    return done(getDiagram(phrase || clean, lemma, rawWord));
   }
 
   async function searchSymbols(query, options) {
@@ -2288,7 +2331,30 @@
     ["subtrahend","Subtrahend (Number Subtracted)","math","subtrahend subtract difference take away math","<rect x=\"20\" y=\"40\" width=\"24\" height=\"26\" rx=\"4\" fill=\"#e2e8f0\"/><rect x=\"50\" y=\"40\" width=\"24\" height=\"26\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2.5\"/><text x=\"62\" y=\"58\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"#b91c1c\">-3</text><rect x=\"80\" y=\"40\" width=\"22\" height=\"26\" rx=\"4\" fill=\"#dcfce7\"/>"],
     ["denouement","Denouement (Story Ending Unravel)","ela","denouement ending plot resolution story conclusion","<path d=\"M22,74 L48,36 L68,58 L98,74\" fill=\"none\" stroke=\"#4f46e5\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"94\" cy=\"74\" r=\"7\" fill=\"#10b981\" stroke=\"#047857\" stroke-width=\"2\"/>"],
     ["asymptote","Asymptote (Line Never Touched)","math","asymptote curve graph approach limit function","<line x1=\"24\" y1=\"76\" x2=\"96\" y2=\"76\" stroke=\"#dc2626\" stroke-width=\"2.5\" stroke-dasharray=\"5 4\"/><path d=\"M28,26 Q42,68 96,72\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"3.5\"/>"],
-    ["pythagorean","Pythagorean Theorem (a^2 + b^2 = c^2)","math","pythagorean theorem right triangle hypotenuse legs","<polygon points=\"32,76 32,36 80,76\" fill=\"#bfdbfe\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/><text x=\"60\" y=\"96\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1e40af\">a^2+b^2=c^2</text>"]
+    ["pythagorean","Pythagorean Theorem (a^2 + b^2 = c^2)","math","pythagorean theorem right triangle hypotenuse legs","<polygon points=\"32,76 32,36 80,76\" fill=\"#bfdbfe\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/><text x=\"60\" y=\"96\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1e40af\">a^2+b^2=c^2</text>"],
+    ["cup","Cup (Drinking Cup with Handle)","everyday","cup mug drink water glass container","<path d=\"M30,36 L80,36 L74,84 Q73,90 66,90 L44,90 Q37,90 36,84 Z\" fill=\"#38bdf8\" stroke=\"#0369a1\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"55\" cy=\"36\" rx=\"25\" ry=\"6\" fill=\"#bae6fd\" stroke=\"#0369a1\" stroke-width=\"2.5\"/><path d=\"M79,46 C96,46 96,74 75,74\" fill=\"none\" stroke=\"#0369a1\" stroke-width=\"5\" stroke-linecap=\"round\"/>"],
+    ["brush","Brush (Handle with Bristles)","everyday","brush paintbrush hairbrush scrub bristles clean paint","<rect x=\"22\" y=\"52\" width=\"42\" height=\"16\" rx=\"8\" fill=\"#f59e0b\" stroke=\"#92400e\" stroke-width=\"2.5\"/><rect x=\"62\" y=\"48\" width=\"12\" height=\"24\" rx=\"2\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"2\"/><path d=\"M74,46 L98,42 L98,78 L74,74 Z\" fill=\"#fde68a\" stroke=\"#92400e\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><line x1=\"78\" y1=\"54\" x2=\"96\" y2=\"52\" stroke=\"#b45309\" stroke-width=\"2\"/><line x1=\"78\" y1=\"60\" x2=\"96\" y2=\"60\" stroke=\"#b45309\" stroke-width=\"2\"/><line x1=\"78\" y1=\"66\" x2=\"96\" y2=\"68\" stroke=\"#b45309\" stroke-width=\"2\"/>"],
+    ["shell","Shell (Scalloped Seashell)","nature","shell seashell beach ocean clam snail","<path d=\"M60,88 L26,56 C24,36 42,26 60,26 C78,26 96,36 94,56 Z\" fill=\"#fed7aa\" stroke=\"#c2410c\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M60,86 L42,32 M60,86 L60,27 M60,86 L78,32\" stroke=\"#ea580c\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><rect x=\"50\" y=\"84\" width=\"20\" height=\"8\" rx=\"3\" fill=\"#fb923c\" stroke=\"#c2410c\" stroke-width=\"2\"/>"],
+    ["stamp","Stamp (Postage Stamp)","everyday","stamp postage mail letter envelope sticker","<rect x=\"26\" y=\"22\" width=\"68\" height=\"76\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"3\" stroke-dasharray=\"5 4\"/><rect x=\"34\" y=\"30\" width=\"52\" height=\"60\" rx=\"2\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"38,82 54,54 68,72 76,60 84,82\" fill=\"#22c55e\" stroke=\"#15803d\" stroke-width=\"1.5\"/><circle cx=\"72\" cy=\"44\" r=\"7\" fill=\"#facc15\" stroke=\"#ca8a04\" stroke-width=\"1.5\"/>"],
+    ["cube","Cube (3D Six-Sided Solid)","math","cube solid 3d six faces square block geometry","<polygon points=\"60,22 92,38 60,54 28,38\" fill=\"#bae6fd\" stroke=\"#0369a1\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><polygon points=\"28,38 60,54 60,92 28,76\" fill=\"#38bdf8\" stroke=\"#0369a1\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><polygon points=\"92,38 60,54 60,92 92,76\" fill=\"#0284c7\" stroke=\"#0369a1\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>"],
+    ["cat","Cat (Whiskered House Cat)","everyday","cat kitten pet animal whiskers meow","<polygon points=\"32,52 38,24 54,42\" fill=\"#fed7aa\" stroke=\"#9a3412\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><polygon points=\"88,52 82,24 66,42\" fill=\"#fed7aa\" stroke=\"#9a3412\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><circle cx=\"60\" cy=\"64\" r=\"30\" fill=\"#ffedd5\" stroke=\"#9a3412\" stroke-width=\"2.8\"/><circle cx=\"49\" cy=\"60\" r=\"3.5\" fill=\"#1e293b\"/><circle cx=\"71\" cy=\"60\" r=\"3.5\" fill=\"#1e293b\"/><polygon points=\"56,69 64,69 60,74\" fill=\"#f43f5e\"/><path d=\"M52,78 Q60,84 68,78\" fill=\"none\" stroke=\"#9a3412\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M24,66 L44,68 M24,74 L44,72 M96,66 L76,68 M96,74 L76,72\" stroke=\"#9a3412\" stroke-width=\"2\" stroke-linecap=\"round\"/>"],
+    ["dog","Dog (Friendly Pet Dog)","everyday","dog puppy pet animal ears bark","<ellipse cx=\"30\" cy=\"62\" rx=\"11\" ry=\"22\" fill=\"#b45309\" stroke=\"#78350f\" stroke-width=\"2.5\"/><ellipse cx=\"90\" cy=\"62\" rx=\"11\" ry=\"22\" fill=\"#b45309\" stroke=\"#78350f\" stroke-width=\"2.5\"/><circle cx=\"60\" cy=\"62\" r=\"28\" fill=\"#fde68a\" stroke=\"#78350f\" stroke-width=\"2.8\"/><circle cx=\"50\" cy=\"56\" r=\"3.5\" fill=\"#1e293b\"/><circle cx=\"70\" cy=\"56\" r=\"3.5\" fill=\"#1e293b\"/><ellipse cx=\"60\" cy=\"68\" rx=\"7\" ry=\"5\" fill=\"#1e293b\"/><path d=\"M52,78 Q60,84 68,78\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"],
+    ["sun","Sun (Bright Shining Sun)","nature","sun sunlight daytime star sky warm bright","<circle cx=\"60\" cy=\"60\" r=\"24\" fill=\"#fde047\" stroke=\"#ca8a04\" stroke-width=\"3\"/><path d=\"M60,16 L60,28 M60,92 L60,104 M16,60 L28,60 M92,60 L104,60 M29,29 L38,38 M82,82 L91,91 M91,29 L82,38 M38,82 L29,91\" stroke=\"#eab308\" stroke-width=\"4\" stroke-linecap=\"round\"/>"],
+    ["bed","Bed (Bed with Pillow and Blanket)","everyday","bed sleep pillow blanket bedroom rest","<rect x=\"18\" y=\"36\" width=\"10\" height=\"58\" rx=\"3\" fill=\"#92400e\" stroke=\"#78350f\" stroke-width=\"2\"/><rect x=\"92\" y=\"56\" width=\"10\" height=\"38\" rx=\"3\" fill=\"#92400e\" stroke=\"#78350f\" stroke-width=\"2\"/><rect x=\"28\" y=\"52\" width=\"24\" height=\"14\" rx=\"6\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"28\" y=\"64\" width=\"64\" height=\"18\" rx=\"4\" fill=\"#60a5fa\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/><line x1=\"18\" y1=\"82\" x2=\"102\" y2=\"82\" stroke=\"#78350f\" stroke-width=\"4\"/>"],
+    ["fish","Fish (Swimming Fish)","nature","fish water swim ocean pond fin animal","<polygon points=\"86,60 106,42 106,78\" fill=\"#38bdf8\" stroke=\"#0369a1\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><ellipse cx=\"56\" cy=\"60\" rx=\"34\" ry=\"22\" fill=\"#7dd3fc\" stroke=\"#0369a1\" stroke-width=\"2.8\"/><circle cx=\"38\" cy=\"54\" r=\"3.8\" fill=\"#0f172a\"/><path d=\"M52,48 Q62,60 52,72\" fill=\"none\" stroke=\"#0284c7\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>"],
+    ["bus","Bus (Yellow School Bus)","everyday","bus school bus ride vehicle transit road","<rect x=\"18\" y=\"34\" width=\"84\" height=\"46\" rx=\"8\" fill=\"#facc15\" stroke=\"#a16207\" stroke-width=\"2.8\"/><rect x=\"26\" y=\"42\" width=\"18\" height=\"16\" rx=\"2\" fill=\"#e0f2fe\" stroke=\"#0369a1\" stroke-width=\"2\"/><rect x=\"50\" y=\"42\" width=\"18\" height=\"16\" rx=\"2\" fill=\"#e0f2fe\" stroke=\"#0369a1\" stroke-width=\"2\"/><rect x=\"74\" y=\"42\" width=\"20\" height=\"16\" rx=\"2\" fill=\"#e0f2fe\" stroke=\"#0369a1\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"84\" r=\"10\" fill=\"#334155\" stroke=\"#0f172a\" stroke-width=\"2\"/><circle cx=\"84\" cy=\"84\" r=\"10\" fill=\"#334155\" stroke=\"#0f172a\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"84\" r=\"4\" fill=\"#cbd5e1\"/><circle cx=\"84\" cy=\"84\" r=\"4\" fill=\"#cbd5e1\"/>"],
+    ["train","Train (Locomotive Engine)","everyday","train railway engine track travel transit","<rect x=\"24\" y=\"42\" width=\"64\" height=\"38\" rx=\"5\" fill=\"#ef4444\" stroke=\"#991b1b\" stroke-width=\"2.6\"/><rect x=\"64\" y=\"28\" width=\"24\" height=\"22\" rx=\"3\" fill=\"#fca5a5\" stroke=\"#991b1b\" stroke-width=\"2.2\"/><rect x=\"32\" y=\"26\" width=\"12\" height=\"16\" rx=\"2\" fill=\"#475569\" stroke=\"#1e293b\" stroke-width=\"2\"/><polygon points=\"24,80 12,80 24,66\" fill=\"#64748b\" stroke=\"#1e293b\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"84\" r=\"9\" fill=\"#1e293b\"/><circle cx=\"58\" cy=\"84\" r=\"9\" fill=\"#1e293b\"/><circle cx=\"80\" cy=\"84\" r=\"9\" fill=\"#1e293b\"/>"],
+    ["cloud","Cloud (Fluffy Sky Cloud)","nature","cloud sky weather white air fluffy","<path d=\"M32,82 L88,82 C98,82 104,74 104,65 C104,57 98,50 90,49 C88,36 77,28 64,28 C52,28 42,35 39,46 C27,47 18,56 18,67 C18,75 24,82 32,82 Z\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"3\" stroke-linejoin=\"round\"/>"],
+    ["star","Star (Five-Pointed Golden Star)","everyday","star sky bright gold shape night","<polygon points=\"60,16 72,44 102,46 79,66 86,96 60,80 34,96 41,66 18,46 48,44\" fill=\"#fde047\" stroke=\"#ca8a04\" stroke-width=\"3\" stroke-linejoin=\"round\"/>"],
+    ["cake","Cake (Frosted Cake with Candle)","everyday","cake birthday dessert bake frosting candle sweet","<rect x=\"24\" y=\"52\" width=\"72\" height=\"42\" rx=\"6\" fill=\"#fed7aa\" stroke=\"#c2410c\" stroke-width=\"2.6\"/><path d=\"M24,62 Q36,72 48,62 Q60,72 72,62 Q84,72 96,62 L96,52 L24,52 Z\" fill=\"#f472b6\" stroke=\"#be185d\" stroke-width=\"2.2\"/><rect x=\"56\" y=\"30\" width=\"8\" height=\"22\" rx=\"2\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"2\"/><path d=\"M60,16 C65,22 65,28 60,30 C55,28 55,22 60,16 Z\" fill=\"#f97316\"/>"],
+    ["kite","Kite (Flying Diamond Kite)","everyday","kite fly wind sky tail string toy","<polygon points=\"60,16 90,48 60,80 30,48\" fill=\"#38bdf8\" stroke=\"#0369a1\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/><polygon points=\"60,16 90,48 60,48\" fill=\"#facc15\"/><polygon points=\"60,48 30,48 60,80\" fill=\"#f472b6\"/><line x1=\"60\" y1=\"16\" x2=\"60\" y2=\"80\" stroke=\"#0369a1\" stroke-width=\"2\"/><line x1=\"30\" y1=\"48\" x2=\"90\" y2=\"48\" stroke=\"#0369a1\" stroke-width=\"2\"/><path d=\"M60,80 Q72,92 56,104\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>"],
+    ["tree","Tree (Green Leafy Tree)","nature","tree leaves trunk forest wood shade plant","<rect x=\"51\" y=\"64\" width=\"18\" height=\"38\" rx=\"3\" fill=\"#92400e\" stroke=\"#78350f\" stroke-width=\"2.4\"/><circle cx=\"60\" cy=\"44\" r=\"26\" fill=\"#22c55e\" stroke=\"#15803d\" stroke-width=\"2.6\"/><circle cx=\"42\" cy=\"56\" r=\"18\" fill=\"#4ade80\" stroke=\"#15803d\" stroke-width=\"2.4\"/><circle cx=\"78\" cy=\"56\" r=\"18\" fill=\"#4ade80\" stroke=\"#15803d\" stroke-width=\"2.4\"/>"],
+    ["cafeteria","Cafeteria (School Lunch Tray)","school","cafeteria lunch food tray eat dining school","<rect x=\"16\" y=\"28\" width=\"88\" height=\"64\" rx=\"8\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2.8\"/><rect x=\"24\" y=\"36\" width=\"38\" height=\"48\" rx=\"5\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><circle cx=\"43\" cy=\"60\" r=\"14\" fill=\"#ef4444\" stroke=\"#991b1b\" stroke-width=\"2\"/><path d=\"M43,46 Q46,38 51,40\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><rect x=\"68\" y=\"36\" width=\"28\" height=\"22\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/><rect x=\"68\" y=\"64\" width=\"28\" height=\"20\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>"],
+    ["gym","Gym (Basketball and Hoop)","school","gym sports exercise basketball physical education court","<circle cx=\"60\" cy=\"60\" r=\"34\" fill=\"#fb923c\" stroke=\"#9a3412\" stroke-width=\"3\"/><line x1=\"26\" y1=\"60\" x2=\"94\" y2=\"60\" stroke=\"#9a3412\" stroke-width=\"2.4\"/><line x1=\"60\" y1=\"26\" x2=\"60\" y2=\"94\" stroke=\"#9a3412\" stroke-width=\"2.4\"/><path d=\"M38,34 Q54,60 38,86 M82,34 Q66,60 82,86\" fill=\"none\" stroke=\"#9a3412\" stroke-width=\"2.4\"/>"],
+    ["nurse","Nurse (Medical First-Aid Cross)","school","nurse health clinic medicine pharmacy first aid sick hurt","<rect x=\"22\" y=\"24\" width=\"76\" height=\"72\" rx=\"12\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"3\"/><rect x=\"50\" y=\"36\" width=\"20\" height=\"48\" rx=\"3\" fill=\"#ef4444\"/><rect x=\"36\" y=\"50\" width=\"48\" height=\"20\" rx=\"3\" fill=\"#ef4444\"/>"],
+    ["diploma","Diploma (Graduation Scroll with Ribbon)","school","diploma graduate graduation school degree certificate","<rect x=\"22\" y=\"42\" width=\"76\" height=\"34\" rx=\"12\" fill=\"#fef9c3\" stroke=\"#a16207\" stroke-width=\"2.8\"/><ellipse cx=\"28\" cy=\"59\" rx=\"6\" ry=\"16\" fill=\"#fde047\" stroke=\"#a16207\" stroke-width=\"2.2\"/><rect x=\"54\" y=\"40\" width=\"12\" height=\"38\" fill=\"#dc2626\"/><polygon points=\"54,78 48,100 60,92 72,100 66,78\" fill=\"#ef4444\" stroke=\"#991b1b\" stroke-width=\"1.8\"/>"],
+    ["resume","Resume (Job Application & Skills Page)","work","resume cv job application career skills work document","<rect x=\"26\" y=\"18\" width=\"68\" height=\"84\" rx=\"6\" fill=\"#ffffff\" stroke=\"#334155\" stroke-width=\"2.8\"/><circle cx=\"46\" cy=\"38\" r=\"9\" fill=\"#93c5fd\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><line x1=\"62\" y1=\"34\" x2=\"84\" y2=\"34\" stroke=\"#1e293b\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><line x1=\"62\" y1=\"44\" x2=\"80\" y2=\"44\" stroke=\"#64748b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><line x1=\"36\" y1=\"60\" x2=\"84\" y2=\"60\" stroke=\"#475569\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><line x1=\"36\" y1=\"72\" x2=\"84\" y2=\"72\" stroke=\"#475569\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><line x1=\"36\" y1=\"84\" x2=\"70\" y2=\"84\" stroke=\"#475569\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"],
+    ["paycheck","Paycheck (Work Pay Slip)","work","paycheck wage salary income money check bank receipt","<rect x=\"14\" y=\"32\" width=\"92\" height=\"56\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2.8\"/><circle cx=\"36\" cy=\"60\" r=\"14\" fill=\"#86efac\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"36\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#14532d\">$</text><line x1=\"58\" y1=\"48\" x2=\"94\" y2=\"48\" stroke=\"#166534\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"58\" y1=\"60\" x2=\"90\" y2=\"60\" stroke=\"#166534\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><line x1=\"58\" y1=\"74\" x2=\"84\" y2=\"74\" stroke=\"#15803d\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>"]
   ];
 
   var CURRICULUM_DIAGRAMS = {};
@@ -3610,7 +3676,7 @@
     "acting": "technique_gears", "act": "technique_gears", "execute": "technique_gears", "execution": "technique_gears", "facilitate": "technique_gears", "mechanism": "technique_gears",
     "rope": "rope_knot", "cord": "rope_knot", "tie": "rope_knot", "chain": "rope_knot", "wire": "rope_knot", "trail": "rope_knot",
     "sword": "sword_blade", "warrior": "sword_blade", "blade": "sword_blade", "fierce": "sword_blade", "lab": "lab_flasks", "oil": "lab_flasks",
-    "goo": "lab_flasks", "cup": "lab_flasks", "bottle": "lab_flasks", "juice": "lab_flasks", "tube": "lab_flasks", "box": "box_crate",
+    "goo": "lab_flasks", "cups": "cup", "brushes": "brush", "paintbrush": "brush", "shells": "shell", "seashell": "shell", "seashells": "shell", "stamps": "stamp", "cubes": "cube", "bottle": "lab_flasks", "juice": "lab_flasks", "tube": "lab_flasks", "box": "box_crate",
     "chest": "box_crate", "pile": "box_crate", "heap": "box_crate", "pack": "box_crate", "trunk": "box_crate", "tank": "box_crate",
     "kitchen": "kitchen_pot", "supper": "kitchen_pot", "meal": "kitchen_pot", "sugar": "kitchen_pot", "biscuit": "kitchen_pot", "cream": "kitchen_pot",
     "jelly": "kitchen_pot", "sweet": "kitchen_pot", "delicious": "kitchen_pot", "cinema": "cinema_reel", "film": "cinema_reel", "video": "cinema_reel",
@@ -3715,7 +3781,16 @@
     "entrant": "introduce_greeting", "phenomenal": "amaze_burst", "substrate": "layer", "transparency": "transparent", "circa": "estimate", "splice": "combine",
     "descriptor": "glossary_entry", "mid": "median", "breakdown": "damage_crack", "lifetime": "life_cycle", "pole": "north", "chamber": "campus_hall",
     "circus": "comedy_masks", "dome": "campus_hall", "dart": "arrow_target", "net": "cobweb_spider", "rod": "measure_tool", "cane": "support_helping",
-    "pirate": "boat_sail", "miss": "emotion_sorrow", "kind": "courtesy_gift", "course": "adventure_compass"
+    "pirate": "boat_sail", "miss": "emotion_sorrow", "kind": "courtesy_gift", "course": "adventure_compass",
+    "cats": "cat", "dogs": "dog", "beds": "bed", "buses": "bus", "trains": "train", "clouds": "cloud", "stars": "star",
+    "cakes": "cake", "kites": "kite", "trees": "tree", "clock": "clock_time", "rain": "precipitation", "plant": "seedling",
+    "boat": "boat_sail", "ship": "boat_sail", "music": "music_harmony", "office": "campus_hall", "attendance": "schedule_plan",
+    "appointment": "schedule_plan", "tardy": "clock_time", "dismissal": "clock_time", "shift": "clock_time", "counselor": "support_helping",
+    "homework": "story_book", "binder": "story_book", "elective": "choice_decision", "absent": "prefix_non", "graduate": "diploma",
+    "diplomas": "diploma", "nurses": "nurse", "pharmacy": "nurse", "resumes": "resume", "paychecks": "paycheck", "wage": "paycheck",
+    "income": "paycheck", "receipt": "paycheck", "coworker": "agreement_handshake", "employee": "person_figure", "supervisor": "person_figure",
+    "landlord": "family_home", "contract": "version_draft", "lease": "version_draft", "license": "skill_badge", "insurance": "shield_guard",
+    "rent": "currency", "expense": "currency", "refund": "currency", "discount": "currency", "account": "currency"
   };
 
   function resolveDiagramKey(clean, lemma) {
@@ -3817,6 +3892,8 @@
   return {
     CONCEPT_CUES: CONCEPT_CUES,
     CURRICULUM_DIAGRAMS: CURRICULUM_DIAGRAMS,
+    HOMOGRAPHS: HOMOGRAPHS,
+    isHomograph: isHomograph,
     ensureSymbols: ensureSymbols,
     getDiagram: getDiagram,
     matchWord: matchWord,

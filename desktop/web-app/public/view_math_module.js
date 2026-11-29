@@ -896,11 +896,21 @@ function MathView(props) {
   var playSpokenMath = async formats => {
     const spoken = formats?.spoken || formats?.plainText || formats?.latex || '';
     if (!spoken) return;
-    if (typeof window !== 'undefined' && window.__alloMuted === true) return;
+    const isMuted = () => typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted() || window.__alloGlobalMute === true || window._alloGlobalMute === true || window.__alloMuted === true);
+    if (isMuted()) return;
     stopSpokenMathAudio();
     if (typeof callTTS === 'function') {
       try {
         const url = await callTTS(spoken, selectedVoice);
+        const revokeUrl = () => {
+          try {
+            if (url && /^blob:/i.test(String(url))) URL.revokeObjectURL(url);
+          } catch (_) {}
+        };
+        if (url && isMuted()) {
+          revokeUrl();
+          return;
+        }
         if (url) {
           const audio = new Audio(url);
           if (typeof window !== 'undefined') {
@@ -908,12 +918,12 @@ function MathView(props) {
             if (Number.isFinite(window.__alloVoiceVolume)) audio.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
           }
           spokenMathAudioRef.current = audio;
-          audio.onended = () => {
+          const finishAudio = () => {
+            revokeUrl();
             if (spokenMathAudioRef.current === audio) spokenMathAudioRef.current = null;
           };
-          audio.onerror = () => {
-            if (spokenMathAudioRef.current === audio) spokenMathAudioRef.current = null;
-          };
+          audio.onended = finishAudio;
+          audio.onerror = finishAudio;
           await audio.play();
           return;
         }

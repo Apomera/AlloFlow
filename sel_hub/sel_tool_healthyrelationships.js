@@ -50,7 +50,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('healthyRelations
     st.textContent =
       '.selh-relationships button:focus-visible, .selh-relationships a:focus-visible, .selh-relationships input:focus-visible, .selh-relationships textarea:focus-visible, .selh-relationships [tabindex]:focus-visible { outline: 3px solid #ec4899; outline-offset: 2px; }' +
       '.selh-relationships button, .selh-relationships a { touch-action: manipulation; }' +
-      '@media (forced-colors: active) { .selh-relationships button { border: 1px solid ButtonText !important; } .selh-relationships [aria-selected="true"], .selh-relationships [aria-pressed="true"] { border: 3px solid Highlight !important; } .selh-relationships :focus-visible { outline: 3px solid Highlight !important; } }';
+      '@media (forced-colors: active) { .selh-relationships button { border: 1px solid ButtonText !important; } .selh-relationships [aria-selected="true"], .selh-relationships [aria-pressed="true"] { border: 3px solid Highlight !important; } .selh-relationships :focus-visible { outline: 3px solid Highlight !important; } }' +
+      '@media (prefers-reduced-motion: reduce) { .selh-relationships, .selh-relationships * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }';
     document.head.appendChild(st);
   })();
 

@@ -2869,37 +2869,96 @@ window.SelHub = window.SelHub || {
             ) : null
           ),
 
-          // \u2500\u2500 Print my action plan (take-home artifact) \u2500\u2500
-          (goals && goals.length > 0) ? h('div', { style: { padding: '10px 16px', textAlign: 'center', borderTop: '1px solid rgba(99,102,241,0.15)' } },
-            h('button', {
-              type: 'button',
-              onClick: function() {
-                if (!window.SelHub || !window.SelHub.printDoc) return;
-                var sections = goals.map(function(g) {
-                  var cat = (GOAL_CATEGORIES.find(function(c) { return c.id === g.category; }) || { label: '' }).label;
-                  var lines = [];
-                  lines.push('Goal: ' + (g.text || '(unnamed)'));
-                  if (cat) lines.push('Category: ' + cat);
-                  if (typeof g.progress === 'number') lines.push('Progress: ' + g.progress + '%');
-                  if (g.completed) lines.push('Status: Completed');
-                  if (g.smart) {
-                    if (g.smart.S) lines.push('Specific: ' + g.smart.S);
-                    if (g.smart.M) lines.push('Measurable: ' + g.smart.M);
-                    if (g.smart.A) lines.push('Achievable: ' + g.smart.A);
-                    if (g.smart.R) lines.push('Relevant: ' + g.smart.R);
-                    if (g.smart.T) lines.push('Time-bound: ' + g.smart.T);
-                  }
-                  return { heading: g.text || '(unnamed goal)', items: lines };
-                });
-                window.SelHub.printDoc({
-                  title: 'My Action Plan',
-                  subtitle: 'Bring this to a mentor, advisor, or family member to talk through your next steps.',
-                  sections: sections
-                });
-              },
-              style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: '1px solid rgba(99,102,241,0.4)', background: 'rgba(99,102,241,0.08)', color: _goaFg('#c7d2fe'), fontSize: 12, fontWeight: 600, cursor: 'pointer' }
-            }, '\ud83d\udda8 Print my action plan')
-          ) : null
+          // \u2500\u2500 Print / Listen / Copy / Download action plan (take-home artifact) \u2500\u2500
+          (goals && goals.length > 0) ? (function() {
+            var buildPlanText = function() {
+              var out = ['Goal Setter — My Action Plan', ''];
+              goals.forEach(function(g, idx) {
+                var cat = (GOAL_CATEGORIES.find(function(c) { return c.id === g.category; }) || { label: '' }).label;
+                out.push((idx + 1) + '. ' + (g.text || '(unnamed goal)') + (cat ? (' [' + cat + ']') : '') + (typeof g.progress === 'number' ? (' — ' + g.progress + '%') : '') + (g.completed ? ' (Completed)' : ''));
+                if (g.smart) {
+                  if (g.smart.S) out.push('   Specific: ' + g.smart.S);
+                  if (g.smart.M) out.push('   Measurable: ' + g.smart.M);
+                  if (g.smart.A) out.push('   Achievable: ' + g.smart.A);
+                  if (g.smart.R) out.push('   Relevant: ' + g.smart.R);
+                  if (g.smart.T) out.push('   Time-bound: ' + g.smart.T);
+                }
+              });
+              return out.join('\n');
+            };
+            var planBtnStyle = { minHeight: 44, padding: '10px 14px', borderRadius: 10, border: '1px solid rgba(99,102,241,0.4)', background: 'rgba(99,102,241,0.08)', color: _goaFg('#c7d2fe'), fontSize: 12, fontWeight: 600, cursor: 'pointer' };
+            return h('div', { style: { padding: '10px 16px', display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', borderTop: '1px solid rgba(99,102,241,0.15)' } },
+              h('button', {
+                type: 'button',
+                onClick: function() {
+                  if (!window.SelHub || !window.SelHub.printDoc) return;
+                  var sections = goals.map(function(g) {
+                    var cat = (GOAL_CATEGORIES.find(function(c) { return c.id === g.category; }) || { label: '' }).label;
+                    var lines = [];
+                    lines.push('Goal: ' + (g.text || '(unnamed)'));
+                    if (cat) lines.push('Category: ' + cat);
+                    if (typeof g.progress === 'number') lines.push('Progress: ' + g.progress + '%');
+                    if (g.completed) lines.push('Status: Completed');
+                    if (g.smart) {
+                      if (g.smart.S) lines.push('Specific: ' + g.smart.S);
+                      if (g.smart.M) lines.push('Measurable: ' + g.smart.M);
+                      if (g.smart.A) lines.push('Achievable: ' + g.smart.A);
+                      if (g.smart.R) lines.push('Relevant: ' + g.smart.R);
+                      if (g.smart.T) lines.push('Time-bound: ' + g.smart.T);
+                    }
+                    return { heading: g.text || '(unnamed goal)', items: lines };
+                  });
+                  window.SelHub.printDoc({
+                    title: 'My Action Plan',
+                    subtitle: 'Bring this to a mentor, advisor, or family member to talk through your next steps.',
+                    sections: sections
+                  });
+                },
+                style: planBtnStyle
+              }, '\ud83d\udda8 Print my action plan'),
+              h('button', {
+                type: 'button',
+                onClick: function() {
+                  var clean = buildPlanText().replace(/\s+/g, ' ').trim();
+                  try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { if (typeof addToast === 'function') addToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+                  if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+                  try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+                  try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+                },
+                style: planBtnStyle
+              }, '🔊 Listen'),
+              h('button', {
+                type: 'button',
+                onClick: function() {
+                  var body = buildPlanText();
+                  var okFn = function() { if (typeof addToast === 'function') addToast('Action plan copied to clipboard', 'success'); };
+                  var errFn = function() { if (typeof addToast === 'function') addToast('Copy failed — try Download .txt', 'warning'); };
+                  if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+                },
+                style: planBtnStyle
+              }, '📋 Copy plan'),
+              h('button', {
+                type: 'button',
+                onClick: function() {
+                  try {
+                    var blob = new Blob([buildPlanText()], { type: 'text/plain;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var link = document.createElement('a');
+                    link.href = url; link.download = 'sel-goals-action-plan.txt';
+                    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+                    setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                    if (typeof addToast === 'function') addToast('Downloaded sel-goals-action-plan.txt', 'success');
+                  } catch (_) { if (typeof addToast === 'function') addToast('Could not download file', 'warning'); }
+                },
+                style: planBtnStyle
+              }, '⬇ Download .txt')
+            );
+          })() : null
         );
       })();
     }

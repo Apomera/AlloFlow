@@ -46,6 +46,7 @@
     colorsForest: 'forest colors',
     colorsRose: 'rose colors',
     spacingWide: 'wider spacing',
+    spacingExtraWide: 'Extra-wide spacing',
     lettersLexend: 'Lexend letters',
     lettersAtkinson: 'Atkinson letters',
     lettersBook: 'book letters',
@@ -53,8 +54,13 @@
     lettersMono: 'monospace letters',
     lettersOpenDyslexic: 'OpenDyslexic letters',
     readingFocus: 'reading focus line',
+    readingRuler: 'Reading ruler',
+    boldStart: 'Bold word starts',
     magnifier: 'magnifier',
     readChoices: 'read choices aloud',
+    readAloud: 'Read aloud',
+    slowAudio: 'Slower audio (0.75x)',
+    switchScan: 'Switch auto-scan',
   };
 
   var ITEM_SUPPORT_LABELS = {
@@ -350,6 +356,274 @@
     return own(WORD_SOUNDS_ACTIVITIES, act);
   }
 
+  var MAZE_FORMS = [
+    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+    'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+    'AA', 'BB', 'CC', 'DD',
+  ];
+  var ORF_TARGET_WCPM = { '1': 50, '2': 80, '3': 95, '4': 110, '5': 125 };
+  var NWF_TARGET_CLS = 50;
+  var LNF_TARGET_LPM = 50;
+  var RAN_TARGET_SEC = 40;
+  var MAZE_TARGET_ITEMS = 20;
+
+  function normalizeMazeForm(rawForm, title, packetId) {
+    var rf = String(rawForm || '').trim();
+    var m = /^(?:form\s*)?(AA|BB|CC|DD|[A-Z])$/i.exec(rf) || /\bform\s*(AA|BB|CC|DD|[A-Z])\b/i.exec(rf) || /^\d+(AA|BB|CC|DD|[A-Z])$/i.exec(rf);
+    if (m) return m[1].toUpperCase();
+    var t = String(title || '').trim();
+    var mt = /\bform\s*(AA|BB|CC|DD|[A-Z])\b/i.exec(t) || /\(\s*\d+(AA|BB|CC|DD|[A-Z])\s*\)/i.exec(t);
+    if (mt) return mt[1].toUpperCase();
+    var pid = String(packetId || '').trim();
+    var mp = /(?:^|[-_])(?:form[-_]?)(aa|bb|cc|dd|[a-z])$/i.exec(pid) || /(?:^|[-_])(aa|bb|cc|dd|[a-d])$/i.exec(pid);
+    if (mp) return mp[1].toUpperCase();
+    return '';
+  }
+
+  function extractMazeBandKey(rawGrade, packetId, title) {
+    var hay = [rawGrade, packetId, title].map(function (v) { return String(v || '').trim().toLowerCase(); }).join(' ');
+    if (/\bhilo[-_ ]?6[-_ ]?12\b|grades?\s*6[-–]12,\s*easier/.test(hay)) return 'hilo-6-12';
+    var m = /\b(2-3|4-5|6-8|9-12)\b/.exec(hay);
+    return m ? m[1] : '';
+  }
+
+  function nextMazeParallelForm(lastForm) {
+    var cleanForm = normalizeMazeForm(lastForm);
+    var idx = MAZE_FORMS.indexOf(cleanForm);
+    if (idx < 0) return 'B';
+    return MAZE_FORMS[(idx + 1) % MAZE_FORMS.length];
+  }
+
+  function cbmKindOfSession(s) {
+    if (!s) return '';
+    var m = String(s.measure || '').toLowerCase();
+    if (m === 'cbm_nwf_cls' || m === 'nwf' || m === 'nwf_cls') return 'nwf';
+    if (m === 'cbm_lnf_lpm' || m === 'lnf') return 'lnf';
+    if (m === 'cbm_ran_sec' || m === 'ran') return 'ran';
+    if (m === 'cbm_orf_wcpm' || m === 'orf') return 'orf';
+    if (m === 'maze_correct_3m' || m === 'maze') return 'maze';
+    var items = Array.isArray(s.items) ? s.items : [];
+    for (var i = 0; i < items.length; i++) {
+      var act = String((items[i] && items[i].activity) || '').toLowerCase();
+      if (act === 'cbm_nwf' || act === 'nwf') return 'nwf';
+      if (act === 'cbm_lnf' || act === 'lnf') return 'lnf';
+      if (act === 'cbm_ran' || act === 'ran') return 'ran';
+      if (act === 'cbm_orf' || act === 'orf') return 'orf';
+      if (act === 'maze_reading') return 'maze';
+    }
+    return '';
+  }
+
+  function isAudioCompanionSession(s) {
+    if (!s) return false;
+    var m = String(s.measure || '').toLowerCase();
+    var pid = String(s.packetId || '');
+    var items = Array.isArray(s.items) ? s.items : [];
+    var firstAct = String((items[0] && items[0].activity) || '').toLowerCase();
+    if (/^vocab_/i.test(firstAct) || firstAct === 'read_along' || /^worksheet-audio-(?:vocab|read-along)-/i.test(pid)) {
+      return false;
+    }
+    if (m === 'audio_companion') return true;
+    if (/^worksheet-audio-/i.test(pid)) return true;
+    if (String(s.form || '').toLowerCase() === 'paper+audio') return true;
+    return items.some(function (it) {
+      if (!it) return false;
+      if (String(it.activity || '').toLowerCase() === 'audio_companion') return true;
+      if (/^ws-audio-/i.test(String(it.itemId || ''))) return true;
+      return typeof it.supports === 'string' && /source:paper_audio/i.test(it.supports);
+    });
+  }
+
+  function normalizeAudioCompanionActivity(act, it, s, reader) {
+    var cleanAct = String(act || '').trim().toLowerCase();
+    if (isWordSoundsActivity(cleanAct, reader)) return cleanAct;
+    var hintText = [cleanAct, it && it.activityTitle, s && s.title].filter(Boolean).join(' ').toLowerCase();
+    if (/elision|delet|swap|manip/.test(hintText)) return 'manipulation';
+    if (/blend/.test(hintText)) return 'blending';
+    if (/segment|break/.test(hintText)) return 'segmentation';
+    if (/isolat|first|last|initial|final|sound/.test(hintText)) return 'isolation';
+    if (/rhyme/.test(hintText)) return 'rhyming';
+    if (/syllable/.test(hintText)) return 'syllable_counting';
+    if (/map|letter/.test(hintText)) return 'mapping';
+    return 'blending';
+  }
+
+  function extractAudioCompanionWord(it) {
+    if (!it) return '';
+    var candidates = [it.word, it.target];
+    for (var i = 0; i < candidates.length; i++) {
+      var raw = String(candidates[i] || '').trim().replace(/^[^a-z]+|[^a-z]+$/gi, '');
+      if (/^[a-z]{2,16}$/i.test(raw)) return raw.toLowerCase();
+    }
+    return '';
+  }
+
+  function parseRawSupportsMap(raw) {
+    var out = Object.create(null);
+    if (!raw) return out;
+    if (typeof raw === 'string') {
+      raw.split(/[;,]+/).forEach(function (part) {
+        var trimmed = part.trim();
+        if (!trimmed) return;
+        var at = trimmed.indexOf(':');
+        if (at < 0) at = trimmed.indexOf('=');
+        if (at < 1) return;
+        var k = trimmed.slice(0, at).trim().toLowerCase();
+        var v = trimmed.slice(at + 1).trim();
+        if (!k || isUnsafeKey(k)) return;
+        var num = Number(v);
+        out[k] = v !== '' && isFinite(num) ? num : v;
+      });
+    } else if (typeof raw === 'object' && !Array.isArray(raw)) {
+      Object.keys(raw).forEach(function (k) {
+        var kl = String(k || '').trim().toLowerCase();
+        if (!kl || isUnsafeKey(kl)) return;
+        var v = raw[k];
+        var num = Number(v);
+        out[kl] = v !== '' && v !== null && v !== undefined && typeof v !== 'boolean' && isFinite(num) ? num : v;
+      });
+    }
+    return out;
+  }
+
+  function extractGradeCode(s) {
+    var sources = [s && s.grade, s && s.packetId, s && s.title];
+    for (var i = 0; i < sources.length; i++) {
+      var raw = String(sources[i] || '').trim().toLowerCase();
+      if (!raw) continue;
+      if (/^(?:k|kinder|kindergarten|g?k)$/.test(raw)) return 'K';
+      var m = /(?:^|[\s_-]g?|(?:grade\s*))([1-8])(?:st|nd|rd|th)?(?:$|[\s_-])/i.exec(raw);
+      if (m) return m[1];
+      if (/^[1-8]$/.test(raw)) return raw;
+    }
+    return '';
+  }
+
+  function extractCbmMetrics(s) {
+    var items = Array.isArray(s && s.items) ? s.items : [];
+    var sup = Object.create(null);
+    var missedItemCount = 0;
+    var attemptedItemCount = 0;
+    var correctItemCount = 0;
+
+    items.forEach(function (it) {
+      if (!it || it.practice) return;
+      if (it.attempted) {
+        attemptedItemCount += 1;
+        if (it.correct) correctItemCount += 1;
+        else missedItemCount += 1;
+      }
+      var parsed = parseRawSupportsMap(it.supports);
+      Object.keys(parsed).forEach(function (k) {
+        if (typeof parsed[k] === 'number' && isFinite(parsed[k])) {
+          if (k === 'accuracy_pct') sup[k] = parsed[k];
+          else sup[k] = (typeof sup[k] === 'number' ? sup[k] : 0) + parsed[k];
+        }
+      });
+    });
+
+    var sub = Number(sup.substitutions) || 0;
+    var om = Number(sup.omissions) || 0;
+    var ins = Number(sup.insertions) || 0;
+    var sc = Number(sup.self_corrections != null ? sup.self_corrections : sup.selfcorrections) || 0;
+    var told = Number(sup.told_3s != null ? sup.told_3s : (sup.told3s != null ? sup.told3s : sup.told)) || 0;
+    var miscueErrors = sub + om + ins + told;
+
+    var attempted = typeof sup.attempted === 'number' && sup.attempted > 0
+      ? Math.round(sup.attempted)
+      : (s && s.score && Number(s.score.itemsAttempted) > 0 ? Math.round(Number(s.score.itemsAttempted)) : attemptedItemCount);
+
+    var errors = 0;
+    if (typeof sup.errors === 'number') {
+      errors = Math.max(0, Math.round(sup.errors));
+    } else if (miscueErrors > 0) {
+      errors = miscueErrors;
+    } else if (s && s.score && Number(s.score.itemsAttempted) > 0 && s.score.itemsCorrect != null && Number(s.score.itemsAttempted) >= Number(s.score.itemsCorrect)) {
+      errors = Math.max(0, Math.round(Number(s.score.itemsAttempted) - Number(s.score.itemsCorrect)));
+    } else {
+      errors = missedItemCount;
+    }
+
+    var accuracyPct = null;
+    if (typeof sup.accuracy_pct === 'number' && isFinite(sup.accuracy_pct)) {
+      accuracyPct = Math.max(0, Math.min(100, Math.round(sup.accuracy_pct)));
+    } else if (attempted > 0 && (typeof sup.attempted === 'number' || typeof sup.errors === 'number' || miscueErrors > 0 || attemptedItemCount > 1 || (s && s.score && Number(s.score.itemsAttempted) > 1))) {
+      accuracyPct = Math.max(0, Math.min(100, Math.round(((Math.max(0, attempted - errors)) / attempted) * 100)));
+    } else if (attemptedItemCount > 0 && missedItemCount > 0) {
+      accuracyPct = Math.round((correctItemCount / attemptedItemCount) * 100);
+    }
+
+    var value = (s && s.value !== null && s.value !== undefined && isFinite(Number(s.value))) ? Number(s.value) : null;
+    return {
+      value: value,
+      attempted: attempted,
+      errors: errors,
+      accuracyPct: accuracyPct,
+      miscues: {
+        substitutions: sub,
+        omissions: om,
+        insertions: ins,
+        selfCorrections: sc,
+        told3s: told,
+      },
+      miscueErrorTotal: miscueErrors,
+      grade: extractGradeCode(s),
+    };
+  }
+
+  function topOrfMiscue(miscues) {
+    if (!miscues) return null;
+    var errorKinds = [
+      ['substitutions', 'Substitutions', Number(miscues.substitutions) || 0],
+      ['omissions', 'Omissions', Number(miscues.omissions) || 0],
+      ['insertions', 'Insertions', Number(miscues.insertions) || 0],
+      ['told3s', 'Told (3s hesitation)', Number(miscues.told3s) || 0],
+    ];
+    errorKinds.sort(function (a, b) { return (b[2] - a[2]) || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); });
+    if (errorKinds[0][2] > 0) {
+      return {
+        key: errorKinds[0][0],
+        label: errorKinds[0][1],
+        count: errorKinds[0][2],
+        text: errorKinds[0][1] + ' (' + errorKinds[0][2] + ')',
+      };
+    }
+    var sc = Number(miscues.selfCorrections) || 0;
+    if (sc > 0) {
+      return {
+        key: 'selfCorrections',
+        label: 'Self-corrections',
+        count: sc,
+        text: 'Self-corrections (' + sc + ')',
+      };
+    }
+    return null;
+  }
+
+  function sessionChronKey(s, orderIdx) {
+    return {
+      date: String((s && s.date) || ''),
+      start: Number(s && s.start) || 0,
+      sid: String((s && s.sessionId) || ''),
+      order: orderIdx,
+    };
+  }
+
+  function isLaterChron(a, b) {
+    if (!b) return true;
+    if (a.date !== b.date) return a.date > b.date;
+    if (a.start !== b.start) return a.start > b.start;
+    if (a.sid !== b.sid) return a.sid > b.sid;
+    return a.order > b.order;
+  }
+
+  function seriesGoalForSession(opts, learnerKey, s) {
+    if (!opts || !opts.goals || !learnerKey || !s || !s.measure) return null;
+    var sk = mtssSeriesKeyOf(s);
+    var gv = mapLookup(opts.goals, learnerKey, sk, opts.canonKey);
+    return gv !== undefined && gv !== null && isFinite(Number(gv)) && Number(gv) > 0 ? Number(gv) : null;
+  }
+
   // ---------------------------------------------------------------------------
   // 1. Closed-loop follow-up analysis and draft builders
   // ---------------------------------------------------------------------------
@@ -365,12 +639,17 @@
       : learners.length;
     var query = scope === 'group' ? String((input && input.query) || '').trim() : '';
     var maxMissed = Math.max(1, Math.min(20, Number(opts.maxMissed) || 10));
+    var includeAllCbm = !!opts.includeAllCbm;
 
     var wsMissedMap = Object.create(null);
     var wsMissedList = [];
     var wsMasteredMap = Object.create(null);
     var wsMasteredList = [];
     var wsActivityMisses = Object.create(null);
+    var wsDirectMisses = 0;
+    var audioCompanionMisses = 0;
+    var audioCompanionWordSeen = Object.create(null);
+    var audioCompanionWords = [];
 
     var vocabMissedMap = Object.create(null);
     var vocabMissedList = [];
@@ -385,6 +664,35 @@
     var mathMasteredList = [];
     var mathBlocked = Object.create(null);
 
+    var nwfAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestCls: null, latestAcc: null, latestChron: null };
+    var lnfAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestLpm: null, latestAcc: null, latestChron: null };
+    var ranAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestSec: null, latestAcc: null, latestChron: null };
+    var orfAcc = {
+      students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [],
+      latestWcpm: null, latestAcc: null, latestChron: null,
+      miscues: { substitutions: 0, omissions: 0, insertions: 0, selfCorrections: 0, told3s: 0 },
+    };
+    var mazeAcc = {
+      students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [],
+      ceilingCount: 0, latestForm: '', latestChron: null, missedWords: [], seenWord: Object.create(null),
+      anySessionForm: '', anySessionChron: null,
+    };
+    var catAcc = {
+      students: [], seenStu: Object.create(null), sessions: 0, errors: 0, tiers: [],
+      latestPool: '', latestChron: null, latestTier: 3, missedWords: [], seenWord: Object.create(null),
+    };
+    var soundCheckAcc = {
+      students: [], seenStu: Object.create(null), sessions: 0, errors: 0,
+      latestForm: '', latestChron: null, latestLevel: 3,
+    };
+
+    function addStudentCode(bucket, label) {
+      var code = String(label || '').trim();
+      if (!code || bucket.seenStu[code]) return;
+      bucket.seenStu[code] = true;
+      bucket.students.push(code);
+    }
+
     function bumpEntry(map, list, key, display, learnerSeen, studentKey) {
       var entry = map[key];
       if (!entry) {
@@ -398,9 +706,12 @@
       return entry;
     }
 
+    var sessionOrder = 0;
+
     learners.forEach(function (learner, idx) {
       if (!learner) return;
       var studentKey = String(learner.key || learner.label || ('s-' + idx));
+      var studentLabel = String(learner.label || 'Student').trim();
       var wsMissSeen = Object.create(null);
       var wsOkSeen = Object.create(null);
       var vocabMissSeen = Object.create(null);
@@ -409,10 +720,167 @@
       var mathOkSeen = Object.create(null);
 
       (learner.sessions || []).forEach(function (s) {
+        if (!s) return;
+        sessionOrder += 1;
+        var chron = sessionChronKey(s, sessionOrder);
+        var cbmKind = cbmKindOfSession(s);
+        var isAudio = isAudioCompanionSession(s);
+
+        if (cbmKind === 'nwf' || cbmKind === 'lnf' || cbmKind === 'ran' || cbmKind === 'orf' || cbmKind === 'maze') {
+          var metrics = extractCbmMetrics(s);
+          var customGoal = seriesGoalForSession(opts, learner.key, s);
+          if (cbmKind === 'nwf') {
+            var nwfTarget = customGoal !== null ? customGoal : NWF_TARGET_CLS;
+            var nwfNeeds = includeAllCbm
+              || metrics.errors > 0
+              || (metrics.accuracyPct !== null && metrics.accuracyPct < 90)
+              || (metrics.value !== null && metrics.value < nwfTarget);
+            if (nwfNeeds) {
+              addStudentCode(nwfAcc, studentLabel);
+              nwfAcc.sessions += 1;
+              nwfAcc.errors += metrics.errors;
+              if (metrics.value !== null) nwfAcc.values.push(metrics.value);
+              if (metrics.accuracyPct !== null) nwfAcc.accs.push(metrics.accuracyPct);
+              if (isLaterChron(chron, nwfAcc.latestChron)) {
+                nwfAcc.latestChron = chron;
+                nwfAcc.latestCls = metrics.value;
+                nwfAcc.latestAcc = metrics.accuracyPct;
+              }
+            }
+          } else if (cbmKind === 'lnf') {
+            var lnfTarget = customGoal !== null ? customGoal : LNF_TARGET_LPM;
+            var lnfNeeds = includeAllCbm
+              || metrics.errors > 0
+              || (metrics.accuracyPct !== null && metrics.accuracyPct < 90)
+              || (metrics.value !== null && metrics.value < lnfTarget);
+            if (lnfNeeds) {
+              addStudentCode(lnfAcc, studentLabel);
+              lnfAcc.sessions += 1;
+              lnfAcc.errors += metrics.errors;
+              if (metrics.value !== null) lnfAcc.values.push(metrics.value);
+              if (metrics.accuracyPct !== null) lnfAcc.accs.push(metrics.accuracyPct);
+              if (isLaterChron(chron, lnfAcc.latestChron)) {
+                lnfAcc.latestChron = chron;
+                lnfAcc.latestLpm = metrics.value;
+                lnfAcc.latestAcc = metrics.accuracyPct;
+              }
+            }
+          } else if (cbmKind === 'ran') {
+            var ranTarget = customGoal !== null ? customGoal : RAN_TARGET_SEC;
+            var ranNeeds = includeAllCbm
+              || metrics.errors > 0
+              || (metrics.accuracyPct !== null && metrics.accuracyPct < 90)
+              || (metrics.value !== null && metrics.value > ranTarget);
+            if (ranNeeds) {
+              addStudentCode(ranAcc, studentLabel);
+              ranAcc.sessions += 1;
+              ranAcc.errors += metrics.errors;
+              if (metrics.value !== null) ranAcc.values.push(metrics.value);
+              if (metrics.accuracyPct !== null) ranAcc.accs.push(metrics.accuracyPct);
+              if (isLaterChron(chron, ranAcc.latestChron)) {
+                ranAcc.latestChron = chron;
+                ranAcc.latestSec = metrics.value;
+                ranAcc.latestAcc = metrics.accuracyPct;
+              }
+            }
+          } else if (cbmKind === 'orf') {
+            var orfTarget = customGoal !== null ? customGoal : (own(ORF_TARGET_WCPM, metrics.grade) ? ORF_TARGET_WCPM[metrics.grade] : 90);
+            var orfNeeds = includeAllCbm
+              || metrics.errors > 0
+              || metrics.miscueErrorTotal > 0
+              || (metrics.accuracyPct !== null && metrics.accuracyPct < 95)
+              || (metrics.value !== null && metrics.value < orfTarget);
+            if (orfNeeds) {
+              addStudentCode(orfAcc, studentLabel);
+              orfAcc.sessions += 1;
+              orfAcc.errors += metrics.errors;
+              if (metrics.value !== null) orfAcc.values.push(metrics.value);
+              if (metrics.accuracyPct !== null) orfAcc.accs.push(metrics.accuracyPct);
+              orfAcc.miscues.substitutions += metrics.miscues.substitutions;
+              orfAcc.miscues.omissions += metrics.miscues.omissions;
+              orfAcc.miscues.insertions += metrics.miscues.insertions;
+              orfAcc.miscues.selfCorrections += metrics.miscues.selfCorrections;
+              orfAcc.miscues.told3s += metrics.miscues.told3s;
+              if (isLaterChron(chron, orfAcc.latestChron)) {
+                orfAcc.latestChron = chron;
+                orfAcc.latestWcpm = metrics.value;
+                orfAcc.latestAcc = metrics.accuracyPct;
+              }
+            }
+          } else if (cbmKind === 'maze') {
+            var mForm = normalizeMazeForm(s.form, s.title, s.packetId);
+            var mBand = extractMazeBandKey(s.grade, s.packetId, s.title);
+            if (isLaterChron(chron, mazeAcc.anySessionChron)) {
+              mazeAcc.anySessionChron = chron;
+              mazeAcc.anySessionForm = mForm;
+              if (mBand) mazeAcc.anySessionBand = mBand;
+            }
+            var hasCeiling = !!(s.mazeCeiling || (Array.isArray(s.flags) && s.flags.indexOf('three_consecutive_errors') >= 0));
+            var mazeTarget = customGoal !== null ? customGoal : MAZE_TARGET_ITEMS;
+            var mazeNeeds = includeAllCbm
+              || metrics.errors > 0
+              || hasCeiling
+              || (metrics.accuracyPct !== null && metrics.accuracyPct < 90)
+              || (metrics.value !== null && metrics.value < mazeTarget);
+            if (mazeNeeds) {
+              addStudentCode(mazeAcc, studentLabel);
+              mazeAcc.sessions += 1;
+              mazeAcc.errors += metrics.errors;
+              if (hasCeiling) mazeAcc.ceilingCount += 1;
+              if (metrics.value !== null) mazeAcc.values.push(metrics.value);
+              if (metrics.accuracyPct !== null) mazeAcc.accs.push(metrics.accuracyPct);
+              if (isLaterChron(chron, mazeAcc.latestChron)) {
+                mazeAcc.latestChron = chron;
+                mazeAcc.latestForm = mForm;
+                if (mBand) mazeAcc.latestBand = mBand;
+              }
+            }
+          }
+        }
+        if (s.measure === 'word_reading_cat' || (s.items && s.items.some(function (x) { return x && x.activity === 'word_reading_cat'; }))) {
+          var cPool = String(s.form || '').trim().toLowerCase();
+          var cTier = Number(s.value);
+          addStudentCode(catAcc, studentLabel);
+          catAcc.sessions += 1;
+          if (isFinite(cTier) && cTier >= 1 && cTier <= 8) catAcc.tiers.push(Math.round(cTier));
+          if (isLaterChron(chron, catAcc.latestChron)) {
+            catAcc.latestChron = chron;
+            if (/^pool-\d{2}$/.test(cPool)) catAcc.latestPool = cPool;
+            if (isFinite(cTier) && cTier >= 1 && cTier <= 8) catAcc.latestTier = Math.round(cTier);
+          }
+        }
+        if (s.measure === 'sound_skills_check' || s.measure === 'sound_check' || (s.items && s.items.some(function (x) { return x && x.activity === 'sound_check'; }))) {
+          var scForm = String(s.form || '').trim().toUpperCase();
+          var scNext = s.score && isFinite(Number(s.score.teachNextLevel)) ? Math.round(Number(s.score.teachNextLevel)) : 0;
+          addStudentCode(soundCheckAcc, studentLabel);
+          soundCheckAcc.sessions += 1;
+          if (isLaterChron(chron, soundCheckAcc.latestChron)) {
+            soundCheckAcc.latestChron = chron;
+            if (/^[ABC]$/.test(scForm)) soundCheckAcc.latestForm = scForm;
+            if (scNext >= 1 && scNext <= 7) soundCheckAcc.latestLevel = scNext;
+          }
+        }
+
         (s.items || []).forEach(function (it) {
           if (!it || it.practice || !it.attempted) return;
           var act = String(it.activity || '');
           var masteredOnItem = !!(it.firstTry && it.correct);
+
+          if (act === 'word_reading_cat') {
+            var cw = String(it.word || it.target || '').trim().toLowerCase();
+            if (!cw) return;
+            if (!masteredOnItem) {
+              catAcc.errors += 1;
+              if (!catAcc.seenWord[cw] && catAcc.missedWords.length < 12) {
+                catAcc.seenWord[cw] = true;
+                catAcc.missedWords.push(cw);
+              }
+              var wce = bumpEntry(wsMissedMap, wsMissedList, cw, cw, wsMissSeen, studentKey);
+              wce.misses += 1;
+              if (!it.correct) wce.unresolved += 1;
+            }
+            return;
+          }
 
           if (/^math_(?:computation|ccc|rehearsal)$/i.test(act)) {
             var mf = parseMathFact(it.word);
@@ -457,9 +925,35 @@
               if (!it.correct) mve.unresolved += 1;
               if (Number(it.tries) > 1) mve.retries += 1;
               mazeVocabMisses += 1;
+              if (!mazeAcc.seenWord[mw] && mazeAcc.missedWords.length < 12) {
+                mazeAcc.seenWord[mw] = true;
+                mazeAcc.missedWords.push(mw);
+              }
             } else {
               var mvok = bumpEntry(vocabMasteredMap, vocabMasteredList, mw, mw, vocabOkSeen, studentKey);
               mvok.successes += 1;
+            }
+            return;
+          }
+
+          if (isAudio) {
+            var aw = extractAudioCompanionWord(it);
+            if (!aw) return;
+            var mappedAct = normalizeAudioCompanionActivity(act, it, s, reader);
+            if (!masteredOnItem) {
+              var ae = bumpEntry(wsMissedMap, wsMissedList, aw, aw, wsMissSeen, studentKey);
+              ae.misses += 1;
+              if (!it.correct) ae.unresolved += 1;
+              if (Number(it.tries) > 1) ae.retries += 1;
+              wsActivityMisses[mappedAct] = (wsActivityMisses[mappedAct] || 0) + 1;
+              audioCompanionMisses += 1;
+              if (!audioCompanionWordSeen[aw]) {
+                audioCompanionWordSeen[aw] = true;
+                audioCompanionWords.push(aw);
+              }
+            } else {
+              var aok = bumpEntry(wsMasteredMap, wsMasteredList, aw, aw, wsOkSeen, studentKey);
+              aok.successes += 1;
             }
             return;
           }
@@ -474,6 +968,7 @@
               if (!it.correct) we.unresolved += 1;
               if (Number(it.tries) > 1) we.retries += 1;
               wsActivityMisses[act] = (wsActivityMisses[act] || 0) + 1;
+              wsDirectMisses += 1;
             } else {
               var wok = bumpEntry(wsMasteredMap, wsMasteredList, wk, wk, wsOkSeen, studentKey);
               wok.successes += 1;
@@ -513,7 +1008,22 @@
       return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     }
 
-    var targets = { word_sounds: null, vocab: null, math_practice: null };
+    function avgInt(arr) {
+      if (!arr || !arr.length) return null;
+      var sum = 0;
+      for (var i = 0; i < arr.length; i++) sum += arr[i];
+      return Math.round(sum / arr.length);
+    }
+
+    var targets = {
+      word_sounds: null,
+      vocab: null,
+      math_practice: null,
+      cbm_nwf: null,
+      cbm_lnf_ran: null,
+      cbm_orf: null,
+      cbm_maze: null,
+    };
 
     if (wsMissedList.length) {
       var wsMissedWords = wsMissedList.slice(0, maxMissed).map(function (r) { return r.display; });
@@ -524,8 +1034,11 @@
         .sort(function (a, b) { return (wsActivityMisses[b] - wsActivityMisses[a]) || (a < b ? -1 : a > b ? 1 : 0); })
         .slice(0, 4);
       var wsPattern = detectWordSoundsPattern(wsMissedWords);
+      if (!wsPattern && audioCompanionMisses > 0 && wsDirectMisses === 0) {
+        wsPattern = 'Audio Companion phonological words';
+      }
       var wsTitle = clipTitle((scope === 'group' ? 'Follow-up Word Sounds: ' : 'Follow-up Word Sounds - ') + who);
-      targets.word_sounds = {
+      var wsSpec = {
         target: 'word_sounds',
         name: 'Word Sounds',
         href: 'packets-make.html',
@@ -536,7 +1049,9 @@
         missedCount: wsMissedWords.length,
         reviewCount: wsReviewWords.length,
         activities: wsActs,
+        activityHint: wsActs[0] || '',
         pattern: wsPattern,
+        fromAudioCompanion: audioCompanionMisses > 0,
         draft: {
           kind: 'word_sounds',
           title: wsTitle,
@@ -547,6 +1062,10 @@
           pictures: {},
         },
       };
+      if (audioCompanionMisses > 0) {
+        wsSpec.audioCompanionWords = audioCompanionWords.slice(0, maxMissed);
+      }
+      targets.word_sounds = wsSpec;
     }
 
     if (vocabMissedList.length) {
@@ -611,7 +1130,312 @@
       };
     }
 
-    var list = [targets.word_sounds, targets.vocab, targets.math_practice].filter(Boolean);
+    if (nwfAcc.sessions > 0) {
+      var nwfAvgCls = avgInt(nwfAcc.values);
+      var nwfAvgAcc = avgInt(nwfAcc.accs);
+      var nwfHint = (nwfAvgAcc !== null && nwfAvgAcc < 80) || nwfAcc.errors >= 6 ? 'mapping' : 'blending';
+      var nwfActivities = nwfHint === 'mapping' ? ['mapping', 'blending'] : ['blending', 'mapping'];
+      var nwfMetricBits = [];
+      if (nwfAcc.latestCls !== null) nwfMetricBits.push((scope === 'group' && nwfAvgCls !== null ? 'avg ' + nwfAvgCls : nwfAcc.latestCls) + ' CLS/min');
+      if (nwfAvgAcc !== null) nwfMetricBits.push(nwfAvgAcc + '% accuracy');
+      if (nwfAcc.errors > 0) nwfMetricBits.push(countWord(nwfAcc.errors, 'error'));
+      var nwfFocus = 'CVC Blending / Sound Mapping practice' + (nwfMetricBits.length ? ' (' + nwfMetricBits.join(', ') + ')' : '');
+      var nwfTitle = clipTitle((scope === 'group' ? 'Follow-up NWF CVC Blending & Mapping: ' : 'Follow-up NWF CVC Blending & Mapping - ') + who);
+      var nwfSummaryItems = nwfMetricBits.length ? nwfMetricBits : ['CVC blending', 'Sound mapping'];
+      targets.cbm_nwf = {
+        target: 'cbm_nwf',
+        name: 'Nonsense Word Fluency (NWF)',
+        href: 'packets-make.html',
+        buttonLabel: scope === 'group' ? 'Make group NWF CVC Blending & Mapping practice' : 'Make NWF CVC Blending & Mapping practice',
+        missedItems: nwfSummaryItems,
+        reviewItems: [],
+        items: nwfSummaryItems,
+        missedCount: Math.max(nwfAcc.errors, nwfAcc.sessions),
+        reviewCount: 0,
+        activityHint: nwfHint,
+        activities: nwfActivities,
+        pattern: 'CVC blending and sound mapping',
+        studentCodes: nwfAcc.students.slice(),
+        focusSummary: nwfFocus,
+        summaryLine: 'Nonsense Word Fluency (NWF): ' + nwfFocus + ' \u2014 ' + countWord(nwfAcc.students.length, 'student') + '.',
+        launchDetail: 'CVC ' + (nwfHint === 'mapping' ? 'Sound Mapping & Blending' : 'Blending & Sound Mapping'),
+        draft: {
+          kind: 'cbm_nwf',
+          title: nwfTitle,
+          lang: 'en',
+          activityHint: nwfHint,
+          activities: nwfActivities,
+          studentCodes: nwfAcc.students.slice(),
+          focusSummary: nwfFocus,
+          metrics: {
+            latestCls: nwfAcc.latestCls,
+            avgCls: nwfAvgCls,
+            accuracyPct: nwfAvgAcc,
+            errors: nwfAcc.errors,
+            sessions: nwfAcc.sessions,
+          },
+        },
+      };
+    }
+
+    if (lnfAcc.sessions > 0 || ranAcc.sessions > 0) {
+      var hasLnf = lnfAcc.sessions > 0;
+      var hasRan = ranAcc.sessions > 0;
+      var lnfRanStudents = [];
+      var lnfRanSeen = Object.create(null);
+      lnfAcc.students.concat(ranAcc.students).forEach(function (code) {
+        if (!lnfRanSeen[code]) { lnfRanSeen[code] = true; lnfRanStudents.push(code); }
+      });
+      var lnfAvg = avgInt(lnfAcc.values);
+      var lnfAvgAcc = avgInt(lnfAcc.accs);
+      var ranAvg = avgInt(ranAcc.values);
+      var ranAvgAcc = avgInt(ranAcc.accs);
+      var paceParts = [];
+      if (hasLnf) {
+        var lBits = [];
+        if (lnfAcc.latestLpm !== null) lBits.push((scope === 'group' && lnfAvg !== null ? 'avg ' + lnfAvg : lnfAcc.latestLpm) + ' LPM');
+        if (lnfAvgAcc !== null) lBits.push(lnfAvgAcc + '% accuracy');
+        if (lnfAcc.errors > 0) lBits.push(countWord(lnfAcc.errors, 'error'));
+        paceParts.push('LNF ' + (lBits.length ? lBits.join(', ') : countWord(lnfAcc.sessions, 'session')));
+      }
+      if (hasRan) {
+        var rBits = [];
+        if (ranAcc.latestSec !== null) rBits.push((scope === 'group' && ranAvg !== null ? 'avg ' + ranAvg : ranAcc.latestSec) + ' s');
+        if (ranAvgAcc !== null) rBits.push(ranAvgAcc + '% accuracy');
+        if (ranAcc.errors > 0) rBits.push(countWord(ranAcc.errors, 'error'));
+        paceParts.push('RAN ' + (rBits.length ? rBits.join(', ') : countWord(ranAcc.sessions, 'session')));
+      }
+      var lnfRanName = hasLnf && hasRan
+        ? 'Letter & Rapid Naming (LNF / RAN)'
+        : hasLnf ? 'Letter Naming Fluency (LNF)' : 'Rapid Naming (RAN)';
+      var lnfRanMeasures = (hasLnf ? ['lnf'] : []).concat(hasRan ? ['ran'] : []);
+      var lnfRanPaceSummary = paceParts.join('; ');
+      var lnfRanFocus = 'Letter Naming / Rapid Naming fluency practice (' + lnfRanPaceSummary + ')';
+      var lnfRanTitle = clipTitle((scope === 'group' ? 'Follow-up ' + lnfRanName + ': ' : 'Follow-up ' + lnfRanName + ' - ') + who);
+      targets.cbm_lnf_ran = {
+        target: 'cbm_lnf_ran',
+        name: lnfRanName,
+        href: 'packets-symbol-runner.html',
+        buttonLabel: scope === 'group' ? ('Open group ' + lnfRanName + ' in Symbol Runner') : ('Open ' + lnfRanName + ' in Symbol Runner'),
+        missedItems: paceParts,
+        reviewItems: [],
+        items: paceParts,
+        missedCount: Math.max(lnfAcc.errors + ranAcc.errors, lnfAcc.sessions + ranAcc.sessions),
+        reviewCount: 0,
+        measures: lnfRanMeasures,
+        pattern: 'Letter and rapid naming fluency',
+        studentCodes: lnfRanStudents,
+        paceSummary: lnfRanPaceSummary,
+        focusSummary: lnfRanFocus,
+        summaryLine: lnfRanName + ': ' + lnfRanPaceSummary + ' \u2014 ' + countWord(lnfRanStudents.length, 'student') + '.',
+        launchDetail: lnfRanPaceSummary,
+        draft: {
+          kind: 'cbm_lnf_ran',
+          title: lnfRanTitle,
+          measures: lnfRanMeasures,
+          mode: hasLnf ? 'letters' : 'ran',
+          studentCodes: lnfRanStudents,
+          paceSummary: lnfRanPaceSummary,
+          focusSummary: lnfRanFocus,
+          metrics: {
+            lnf: hasLnf ? { latestLpm: lnfAcc.latestLpm, avgLpm: lnfAvg, accuracyPct: lnfAvgAcc, errors: lnfAcc.errors, sessions: lnfAcc.sessions } : null,
+            ran: hasRan ? { latestSec: ranAcc.latestSec, avgSec: ranAvg, accuracyPct: ranAvgAcc, errors: ranAcc.errors, sessions: ranAcc.sessions } : null,
+          },
+        },
+      };
+    }
+
+    if (orfAcc.sessions > 0) {
+      var orfAvgWcpm = avgInt(orfAcc.values);
+      var orfAvgAcc = avgInt(orfAcc.accs);
+      var orfTopMiscue = topOrfMiscue(orfAcc.miscues);
+      var orfMetricBits = [];
+      if (orfAcc.latestWcpm !== null) orfMetricBits.push((scope === 'group' && orfAvgWcpm !== null ? 'avg ' + orfAvgWcpm : orfAcc.latestWcpm) + ' WCPM');
+      if (orfAvgAcc !== null) orfMetricBits.push(orfAvgAcc + '% accuracy');
+      if (orfAcc.errors > 0 && !orfTopMiscue) orfMetricBits.push(countWord(orfAcc.errors, 'error'));
+      var orfWcpmSummary = orfMetricBits.join(', ') || countWord(orfAcc.sessions, 'session');
+      var orfMiscueText = orfTopMiscue ? orfTopMiscue.text : '';
+      var orfFocus = 'Repeated Reading / Read-Along fluency practice (' + orfWcpmSummary
+        + (orfMiscueText ? '; top miscue: ' + orfMiscueText : '') + ')';
+      var orfTitle = clipTitle((scope === 'group' ? 'Follow-up ORF Read-Along: ' : 'Follow-up ORF Read-Along - ') + who);
+      var orfItems = orfMetricBits.concat(orfMiscueText ? ['Top miscue: ' + orfMiscueText] : []);
+      targets.cbm_orf = {
+        target: 'cbm_orf',
+        name: 'Oral Reading Fluency (ORF)',
+        href: 'packets-read-along.html',
+        buttonLabel: scope === 'group' ? 'Open group ORF Read-Along practice' : 'Open ORF Read-Along fluency practice',
+        missedItems: orfItems,
+        reviewItems: [],
+        items: orfItems,
+        missedCount: Math.max(orfAcc.errors, orfAcc.sessions),
+        reviewCount: 0,
+        pattern: orfMiscueText ? ('Repeated reading \u2014 ' + orfMiscueText) : 'Repeated reading fluency',
+        studentCodes: orfAcc.students.slice(),
+        wcpmSummary: orfWcpmSummary,
+        topMiscuePattern: orfMiscueText,
+        miscues: Object.assign({}, orfAcc.miscues),
+        focusSummary: orfFocus,
+        summaryLine: 'Oral Reading Fluency (ORF): ' + orfWcpmSummary
+          + (orfMiscueText ? ' \u2014 top miscue: ' + orfMiscueText : '')
+          + ' (' + countWord(orfAcc.students.length, 'student') + ').',
+        launchDetail: orfWcpmSummary + (orfMiscueText ? ', ' + orfMiscueText : ''),
+        draft: {
+          kind: 'cbm_orf',
+          title: orfTitle,
+          lang: 'en',
+          activityHint: 'repeated_reading',
+          studentCodes: orfAcc.students.slice(),
+          wcpmSummary: orfWcpmSummary,
+          topMiscuePattern: orfMiscueText,
+          miscues: Object.assign({}, orfAcc.miscues),
+          focusSummary: orfFocus,
+          metrics: {
+            latestWcpm: orfAcc.latestWcpm,
+            avgWcpm: orfAvgWcpm,
+            accuracyPct: orfAvgAcc,
+            errors: orfAcc.errors,
+            sessions: orfAcc.sessions,
+          },
+        },
+      };
+    }
+
+    if (mazeAcc.sessions > 0) {
+      var latestMazeForm = mazeAcc.latestForm || mazeAcc.anySessionForm || '';
+      var latestMazeBand = mazeAcc.latestBand || mazeAcc.anySessionBand || '';
+      var nextMazeForm = nextMazeParallelForm(latestMazeForm);
+      var mazeLastDisplay = latestMazeForm ? ('Form ' + latestMazeForm) : 'unknown form';
+      var mazeAvgScore = avgInt(mazeAcc.values);
+      var mazeAvgAcc = avgInt(mazeAcc.accs);
+      var mazeDetailBits = ['Practice mode: Form ' + nextMazeForm + ' (next parallel form after ' + mazeLastDisplay + ')'];
+      if (mazeAcc.ceilingCount > 0) mazeDetailBits.push('3-consecutive-error caution noted');
+      var mazeFocus = 'CBM-Maze Practice on Form ' + nextMazeForm + ' (last administered: ' + mazeLastDisplay
+        + (mazeAcc.ceilingCount > 0 ? '; 3-consecutive-error caution noted' : '') + ')';
+      var mazeTitle = clipTitle((scope === 'group' ? 'Follow-up CBM-Maze Practice (Form ' + nextMazeForm + '): ' : 'Follow-up CBM-Maze Practice (Form ' + nextMazeForm + ') - ') + who);
+      targets.cbm_maze = {
+        target: 'cbm_maze',
+        name: 'CBM-Maze Reading',
+        href: 'packets-maze.html',
+        buttonLabel: scope === 'group'
+          ? ('Open group CBM-Maze Practice (Form ' + nextMazeForm + ')')
+          : ('Open CBM-Maze Practice (Form ' + nextMazeForm + ')'),
+        missedItems: mazeAcc.missedWords.length ? mazeAcc.missedWords.slice(0, maxMissed) : ['Form ' + nextMazeForm],
+        reviewItems: [],
+        items: mazeDetailBits,
+        missedCount: Math.max(mazeAcc.errors, mazeAcc.sessions),
+        reviewCount: 0,
+        mode: 'practice',
+        lastForm: latestMazeForm || 'unknown',
+        recommendedForm: nextMazeForm,
+        pattern: 'Parallel Form ' + nextMazeForm + ' practice',
+        studentCodes: mazeAcc.students.slice(),
+        ceilingFlagged: mazeAcc.ceilingCount > 0,
+        focusSummary: mazeFocus,
+        summaryLine: 'CBM-Maze Reading: recommend Practice mode on parallel Form ' + nextMazeForm
+          + ' (last administered: ' + mazeLastDisplay + '; ' + countWord(mazeAcc.students.length, 'student') + ').',
+        launchDetail: 'Practice Form ' + nextMazeForm,
+        draft: {
+          kind: 'cbm_maze',
+          title: mazeTitle,
+          mode: 'practice',
+          lastForm: latestMazeForm || 'unknown',
+          recommendedForm: nextMazeForm,
+          form: 'Form ' + nextMazeForm,
+          bandKey: latestMazeBand || undefined,
+          studentCodes: mazeAcc.students.slice(),
+          missedWords: mazeAcc.missedWords.slice(0, maxMissed),
+          ceilingFlagged: mazeAcc.ceilingCount > 0,
+          focusSummary: mazeFocus,
+          metrics: {
+            avgScore: mazeAvgScore,
+            accuracyPct: mazeAvgAcc,
+            errors: mazeAcc.errors,
+            sessions: mazeAcc.sessions,
+          },
+        },
+      };
+    }
+
+    if (catAcc.sessions > 0) {
+      var lastPoolNum = /^pool-(\d{2})$/.test(catAcc.latestPool) ? Number(catAcc.latestPool.slice(5)) : 0;
+      var nextPoolNum = lastPoolNum >= 1 && lastPoolNum <= 10 ? ((lastPoolNum % 10) + 1) : 1;
+      var nextPoolId = 'pool-' + (nextPoolNum < 10 ? '0' : '') + nextPoolNum;
+      var nextPoolLabel = 'Pool ' + nextPoolNum;
+      var recStartTier = Math.max(1, Math.min(8, catAcc.latestTier || 3));
+      targets.word_reading_cat = {
+        target: 'word_reading_cat',
+        name: 'Adaptive Word Reading Check (CAT)',
+        href: 'packets-cat.html',
+        buttonLabel: 'Open Adaptive Word Reading Check (' + nextPoolLabel + ')',
+        missedItems: catAcc.missedWords.length ? catAcc.missedWords.slice(0, maxMissed) : [nextPoolLabel],
+        reviewItems: [],
+        items: ['Next fresh pool: ' + nextPoolLabel + ' (starting at Tier ' + recStartTier + ')'],
+        missedCount: Math.max(catAcc.errors, catAcc.sessions),
+        reviewCount: 0,
+        mode: 'student',
+        lastPool: catAcc.latestPool || 'unknown',
+        recommendedPool: nextPoolId,
+        recommendedPoolLabel: nextPoolLabel,
+        recommendedStartTier: recStartTier,
+        studentCodes: catAcc.students.slice(),
+        focusSummary: 'Adaptive Word Reading Check on ' + nextPoolLabel + ' starting at Tier ' + recStartTier,
+        summaryLine: 'Adaptive Word Reading Check: recommend ' + nextPoolLabel + ' starting at Tier ' + recStartTier + ' (' + countWord(catAcc.students.length, 'student') + ').',
+        launchDetail: nextPoolLabel + ', Tier ' + recStartTier,
+        draft: {
+          kind: 'word_reading_cat',
+          poolId: nextPoolId,
+          startTier: recStartTier,
+          mode: 'student',
+          studentCodes: catAcc.students.slice(),
+          missedWords: catAcc.missedWords.slice(0, maxMissed),
+        },
+      };
+    }
+
+    if (soundCheckAcc.sessions > 0) {
+      var scForms = ['A', 'B', 'C'];
+      var scIdx = scForms.indexOf(soundCheckAcc.latestForm);
+      var nextScForm = scIdx >= 0 ? scForms[(scIdx + 1) % scForms.length] : 'A';
+      var recScLevel = Math.max(1, Math.min(7, soundCheckAcc.latestLevel || 3));
+      targets.sound_check = {
+        target: 'sound_check',
+        name: 'Adaptive Sound Skills Check',
+        href: 'packets-sound-check.html',
+        buttonLabel: 'Open Adaptive Sound Skills Check (Form ' + nextScForm + ')',
+        missedItems: ['Form ' + nextScForm],
+        reviewItems: [],
+        items: ['Next matched version: Form ' + nextScForm + ' (starting at Level ' + recScLevel + ')'],
+        missedCount: Math.max(soundCheckAcc.errors, soundCheckAcc.sessions),
+        reviewCount: 0,
+        mode: 'adult',
+        lastForm: soundCheckAcc.latestForm || 'unknown',
+        recommendedForm: nextScForm,
+        recommendedStartLevel: recScLevel,
+        studentCodes: soundCheckAcc.students.slice(),
+        focusSummary: 'Adaptive Sound Skills Check on Form ' + nextScForm + ' starting at Level ' + recScLevel,
+        summaryLine: 'Adaptive Sound Skills Check: recommend Form ' + nextScForm + ' starting at Level ' + recScLevel + ' (' + countWord(soundCheckAcc.students.length, 'student') + ').',
+        launchDetail: 'Form ' + nextScForm + ', Level ' + recScLevel,
+        draft: {
+          kind: 'sound_check',
+          form: nextScForm,
+          startLevel: recScLevel,
+          mode: 'adult',
+          studentCodes: soundCheckAcc.students.slice(),
+        },
+      };
+    }
+
+    var list = [
+      targets.word_sounds,
+      targets.vocab,
+      targets.math_practice,
+      targets.cbm_nwf,
+      targets.cbm_lnf_ran,
+      targets.cbm_orf,
+      targets.cbm_maze,
+      targets.word_reading_cat,
+      targets.sound_check,
+    ].filter(Boolean);
     var scopeLabel = scope === 'student'
       ? (learners[0] ? learners[0].label : 'Selected student')
       : (query
@@ -943,7 +1767,7 @@
       var patternNote = t.pattern ? ' (' + t.pattern + ')' : '';
       nextFocus.push({
         area: t.name + patternNote,
-        detail: 'Practice missed items: ' + sampleList + extra + '.',
+        detail: t.focusSummary ? (t.focusSummary + '.') : ('Practice missed items: ' + sampleList + extra + '.'),
       });
     });
 
@@ -1030,23 +1854,40 @@
     })).join('\n');
   }
 
-  function computeLocalCutpoints(rows, goalValues) {
+  function computeLocalCutpoints(rows, goalValues, higherBetter) {
+    var hb = higherBetter !== false;
     var goalMed = medianOf(goalValues);
     var t2, t3, source;
-    if (goalMed !== null && goalMed > 0) {
-      t2 = round1(goalMed * 0.8);
-      t3 = round1(goalMed * 0.6);
-      source = 'teacher_goals';
+    if (hb) {
+      if (goalMed !== null && goalMed > 0) {
+        t2 = round1(goalMed * 0.8);
+        t3 = round1(goalMed * 0.6);
+        source = 'teacher_goals';
+      } else {
+        var scores = rows.map(function (r) { return r.score; });
+        var med = medianOf(scores);
+        var base = med !== null && med > 0 ? med : 10;
+        t2 = round1(Math.max(1, base * 0.8));
+        t3 = round1(Math.max(0, base * 0.55));
+        source = rows.length >= 2 ? 'local_group_median' : 'single_student_local_reference';
+      }
+      if (!(t3 < t2)) t3 = round1(t2 - 1);
     } else {
-      var scores = rows.map(function (r) { return r.score; });
-      var med = medianOf(scores);
-      var base = med !== null && med > 0 ? med : 10;
-      t2 = round1(Math.max(1, base * 0.8));
-      t3 = round1(Math.max(0, base * 0.55));
-      source = rows.length >= 2 ? 'local_group_median' : 'single_student_local_reference';
+      if (goalMed !== null && goalMed > 0) {
+        t2 = round1(goalMed * 1.2);
+        t3 = round1(goalMed * 1.45);
+        source = 'teacher_goals';
+      } else {
+        var lowScores = rows.map(function (r) { return r.score; });
+        var lowMed = medianOf(lowScores);
+        var lowBase = lowMed !== null && lowMed > 0 ? lowMed : 45;
+        t2 = round1(Math.max(1, lowBase * 1.15));
+        t3 = round1(Math.max(2, lowBase * 1.4));
+        source = rows.length >= 2 ? 'local_group_median' : 'single_student_local_reference';
+      }
+      if (!(t3 > t2)) t3 = round1(t2 + 1);
     }
-    if (!(t3 < t2)) t3 = round1(t2 - 1);
-    return { cutpoints: { higherBetter: true, tier2Cut: t2, tier3Cut: t3 }, source: source };
+    return { cutpoints: { higherBetter: hb, tier2Cut: t2, tier3Cut: t3 }, source: source };
   }
 
   var TIER_LABELS = {
@@ -1054,6 +1895,96 @@
     2: 'Tier 2 - flagged for team review (targeted range)',
     3: 'Tier 3 - flagged for team review (intensive range)',
   };
+
+  var MOVEMENT_LABELS = {
+    less_intensive: 'improved (less intensive)',
+    same: 'steady',
+    more_intensive: 'intensified (more intensive)',
+    single_window: 'single window',
+  };
+
+  function mtssSeriesKeyOf(s) {
+    return 'check\t' + s.measure + '\t' + s.packetId + (s.untimed ? '\tuntimed' : '');
+  }
+
+  function computeStudentWindowMovement(learner, seriesCuts, practiceCuts) {
+    var sessions = Array.isArray(learner && learner.sessions) ? learner.sessions : [];
+    var checkBySeries = Object.create(null);
+    var practiceByDate = Object.create(null);
+
+    sessions.forEach(function (s) {
+      if (!s || !s.date) return;
+      if (s.mode === 'probe') {
+        if (s.value === null || s.value === undefined) return;
+        var sk = mtssSeriesKeyOf(s);
+        if (!seriesCuts[sk]) return;
+        if (!checkBySeries[sk]) checkBySeries[sk] = Object.create(null);
+        checkBySeries[sk][s.date] = Number(s.value);
+      } else if (Array.isArray(s.byStrand) && s.byStrand.length) {
+        var graded = 0, firstTry = 0;
+        s.byStrand.forEach(function (row) {
+          if (!row || !row.graded) return;
+          graded += row.graded;
+          firstTry += row.firstTry;
+        });
+        if (!graded) return;
+        if (!practiceByDate[s.date]) practiceByDate[s.date] = { graded: 0, firstTry: 0 };
+        practiceByDate[s.date].graded += graded;
+        practiceByDate[s.date].firstTry += firstTry;
+      }
+    });
+
+    var fromTiers = [];
+    var toTiers = [];
+    var firstDate = '';
+    var lastDate = '';
+
+    function recordWindowPair(dFirst, tFirst, dLast, tLast) {
+      if (tFirst === null || tLast === null) return;
+      fromTiers.push(tFirst);
+      toTiers.push(tLast);
+      if (!firstDate || dFirst < firstDate) firstDate = dFirst;
+      if (!lastDate || dLast > lastDate) lastDate = dLast;
+    }
+
+    Object.keys(checkBySeries).forEach(function (sk) {
+      var byDate = checkBySeries[sk];
+      var dates = Object.keys(byDate).sort();
+      if (dates.length < 2) return;
+      var cuts = seriesCuts[sk];
+      var d0 = dates[0], d1 = dates[dates.length - 1];
+      recordWindowPair(d0, mtssTierOf(byDate[d0], cuts), d1, mtssTierOf(byDate[d1], cuts));
+    });
+
+    var pDates = Object.keys(practiceByDate).sort();
+    if (pDates.length >= 2) {
+      var pd0 = pDates[0], pd1 = pDates[pDates.length - 1];
+      var p0 = Math.round((practiceByDate[pd0].firstTry / practiceByDate[pd0].graded) * 100);
+      var p1 = Math.round((practiceByDate[pd1].firstTry / practiceByDate[pd1].graded) * 100);
+      recordWindowPair(pd0, mtssTierOf(p0, practiceCuts), pd1, mtssTierOf(p1, practiceCuts));
+    }
+
+    if (!fromTiers.length || !toTiers.length) {
+      return {
+        movement: 'single_window',
+        firstWindowTier: null,
+        latestWindowTier: null,
+        firstWindowDate: '',
+        latestWindowDate: '',
+      };
+    }
+
+    var fromTier = Math.max.apply(null, fromTiers);
+    var toTier = Math.max.apply(null, toTiers);
+    var movement = toTier < fromTier ? 'less_intensive' : toTier > fromTier ? 'more_intensive' : 'same';
+    return {
+      movement: movement,
+      firstWindowTier: fromTier,
+      latestWindowTier: toTier,
+      firstWindowDate: firstDate,
+      latestWindowDate: lastDate,
+    };
+  }
 
   function buildMtssTriageExport(model, options) {
     var opts = options || {};
@@ -1075,6 +2006,7 @@
 
     var datasets = [];
     var studentTiersByKey = Object.create(null);
+    var seriesCuts = Object.create(null);
 
     function recordStudentBand(learnerKey, tier, reason) {
       if (!studentTiersByKey[learnerKey]) studentTiersByKey[learnerKey] = { tiers: [], reasons: [] };
@@ -1097,7 +2029,9 @@
         if (gv !== undefined && isFinite(Number(gv)) && Number(gv) > 0) goalValues.push(Number(gv));
       });
       if (!rows.length) return;
-      var cutInfo = computeLocalCutpoints(rows, goalValues);
+      var higherBetter = !(series.measure === 'cbm_ran_sec' || series.measure === 'ran' || series.unit === 'seconds');
+      var cutInfo = computeLocalCutpoints(rows, goalValues, higherBetter);
+      seriesCuts[series.key] = cutInfo.cutpoints;
       var cleanRows = rows.map(function (r) { return { code: r.code, score: r.score }; });
       datasets.push({
         id: 'md_packets_' + slugOf(series.label) + '_' + today.replace(/-/g, ''),
@@ -1168,7 +2102,17 @@
 
       var checkAccs = [];
       (learner.sessions || []).forEach(function (s) {
-        if (s.mode === 'probe' && s.summary && s.summary.attempted > 0) {
+        if (s.mode !== 'probe') return;
+        var kind = cbmKindOfSession(s);
+        if (kind === 'nwf' || kind === 'lnf' || kind === 'ran' || kind === 'orf') {
+          var cm = extractCbmMetrics(s);
+          if (cm.accuracyPct !== null) {
+            checkAccs.push(cm.accuracyPct);
+            return;
+          }
+          if (s.items && s.items.length === 1 && s.summary && s.summary.attempted === 1 && cm.errors === 0) return;
+        }
+        if (s.summary && s.summary.attempted > 0) {
           checkAccs.push(Math.round((s.summary.correct / s.summary.attempted) * 100));
         }
       });
@@ -1199,6 +2143,8 @@
         .concat(summary.udlSupports.itemSupports.map(function (it) { return it.label; }));
       if (summary.udlSupports.untimedChecks > 0) supportsUsed.push('untimed check accommodation');
 
+      var winMove = computeStudentWindowMovement(learner, seriesCuts, practiceCuts);
+
       return {
         studentCode: learner.label,
         sessionCount: learner.count,
@@ -1206,6 +2152,11 @@
         suggestedTier: suggestedTier,
         tierLabel: suggestedTier ? TIER_LABELS[suggestedTier] : 'Unscored practice only (no tier band)',
         trendDirection: trendDirection,
+        movement: winMove.movement,
+        firstWindowTier: winMove.firstWindowTier,
+        latestWindowTier: winMove.latestWindowTier,
+        firstWindowDate: winMove.firstWindowDate,
+        latestWindowDate: winMove.latestWindowDate,
         reasons: reasons,
         measures: summary.trends.map(function (tr) {
           var row = {
@@ -1244,6 +2195,7 @@
     });
 
     var counts = { totalStudents: students.length, tier1: 0, tier2: 0, tier3: 0, unscored: 0 };
+    var movementSummary = { improved: 0, steady: 0, intensified: 0, singleWindow: 0, multiWindow: 0 };
     var tier2Members = [];
     var tier3Members = [];
     var groupPathways = Object.create(null);
@@ -1255,6 +2207,11 @@
       else if (st.suggestedTier === 2) { counts.tier2 += 1; tier2Members.push(st.studentCode); }
       else if (st.suggestedTier === 3) { counts.tier3 += 1; tier3Members.push(st.studentCode); }
       else counts.unscored += 1;
+
+      if (st.movement === 'less_intensive') { movementSummary.improved += 1; movementSummary.multiWindow += 1; }
+      else if (st.movement === 'same') { movementSummary.steady += 1; movementSummary.multiWindow += 1; }
+      else if (st.movement === 'more_intensive') { movementSummary.intensified += 1; movementSummary.multiWindow += 1; }
+      else movementSummary.singleWindow += 1;
 
       if (st.choicePathways && st.choicePathways.length) {
         studentsWithChoicePathways += 1;
@@ -1286,7 +2243,7 @@
 
     var suggestedGroups = [];
     var primaryMeasure = datasets.length ? datasets[0].label : 'Packets results';
-    var groupFollowup = analyzeFollowup({ scope: 'group', learners: learners }, { reader: reader });
+    var groupFollowup = analyzeFollowup({ scope: 'group', learners: learners }, { reader: reader, goals: opts.goals, canonKey: canonKey });
     var sharedFocus = groupFollowup.list.map(function (t) { return t.name; }).join(', ') || 'targeted skill review';
     var learnerByCode = Object.create(null);
     learners.forEach(function (l) {
@@ -1295,7 +2252,7 @@
     function focusForMembers(memberCodes) {
       var subset = (memberCodes || []).map(function (c) { return learnerByCode[c]; }).filter(Boolean);
       if (!subset.length) return sharedFocus;
-      var sub = analyzeFollowup({ scope: 'group', learners: subset, totalLearners: subset.length }, { reader: reader });
+      var sub = analyzeFollowup({ scope: 'group', learners: subset, totalLearners: subset.length }, { reader: reader, goals: opts.goals, canonKey: canonKey, includeAllCbm: true });
       return sub.list.map(function (t) { return t.name; }).join(', ') || sharedFocus;
     }
 
@@ -1332,6 +2289,7 @@
       teamReviewNotice: 'Suggested tiers are screening bands computed locally from loaded results files for MTSS team review, never placement decisions.',
       honestNote: HONEST,
       summary: counts,
+      movementSummary: movementSummary,
       udlSummary: udlSummary,
       datasets: datasets,
       suggestedGroups: suggestedGroups,
@@ -1378,22 +2336,28 @@
     status.setAttribute('role', 'status');
 
     analysis.list.forEach(function (spec) {
-      var liText = spec.name + ': ' + countWord(spec.missedCount, 'missed item')
-        + (spec.reviewCount ? ' + ' + countWord(spec.reviewCount, 'mastered review item') : '')
-        + (spec.pattern ? ' (focus: ' + spec.pattern + ')' : '')
-        + ' \u2014 ' + spec.items.slice(0, 6).join(', ') + (spec.items.length > 6 ? ', ...' : '') + '.';
+      var liText = spec.summaryLine
+        ? spec.summaryLine
+        : (spec.name + ': ' + countWord(spec.missedCount, 'missed item')
+          + (spec.reviewCount ? ' + ' + countWord(spec.reviewCount, 'mastered review item') : '')
+          + (spec.pattern ? ' (focus: ' + spec.pattern + ')' : '')
+          + ' \u2014 ' + spec.items.slice(0, 6).join(', ') + (spec.items.length > 6 ? ', ...' : '') + '.');
       breakdown.appendChild(domEl(doc, 'li', '', liText));
 
       var btn = domEl(doc, 'button', 'btn btn-small followup-launch', spec.buttonLabel);
       btn.type = 'button';
       btn.setAttribute('data-followup-target', spec.target);
+      if (spec.href) btn.setAttribute('data-followup-href', spec.href);
       btn.addEventListener('click', function () {
         status.textContent = 'Preparing ' + spec.name + ' follow-up draft...';
         var promise = typeof cb.onLaunch === 'function'
           ? Promise.resolve(cb.onLaunch(spec))
           : launchFollowupDraft(spec, null, { openNewTab: true });
         promise.then(function () {
-          var okMsg = 'Opened ' + spec.name + ' follow-up draft (' + countWord(spec.missedCount, 'missed') + (spec.reviewCount ? ', ' + countWord(spec.reviewCount, 'review') : '') + ') in a new tab.';
+          var detailStr = spec.launchDetail
+            ? spec.launchDetail
+            : (countWord(spec.missedCount, 'missed') + (spec.reviewCount ? ', ' + countWord(spec.reviewCount, 'review') : ''));
+          var okMsg = 'Opened ' + spec.name + ' follow-up draft (' + detailStr + ') in a new tab.';
           status.textContent = okMsg;
           if (typeof cb.say === 'function') cb.say(okMsg);
         }, function (err) {
@@ -1590,6 +2554,10 @@
       + ' | Tier 1 (on-track): ' + s.tier1;
     if (s.unscored > 0) countsLine += ' | Unscored support/practice only: ' + s.unscored;
     lines.push(countsLine);
+    if (payload.movementSummary && payload.movementSummary.multiWindow > 0) {
+      var mv = payload.movementSummary;
+      lines.push('Window-over-window movement: ' + mv.improved + ' improved | ' + mv.steady + ' steady | ' + mv.intensified + ' intensified');
+    }
 
     var groups = [
       { key: 3, title: 'Tier 3 — intensive review' },
@@ -1608,6 +2576,9 @@
         bits.push(countWord(st.sessionCount, 'session'));
         if (st.trendDirection === 'improving' || st.trendDirection === 'declining') {
           bits.push('trend ' + st.trendDirection);
+        }
+        if (st.movement && st.movement !== 'single_window' && st.firstWindowTier != null && st.latestWindowTier != null) {
+          bits.push('Tier ' + st.firstWindowTier + '->' + st.latestWindowTier + ' ' + (MOVEMENT_LABELS[st.movement] || st.movement));
         }
         var detail = [];
         if (Array.isArray(st.reasons) && st.reasons.length) detail.push(st.reasons[0]);
@@ -1667,6 +2638,12 @@
     var body = domEl(doc, 'div', 'mtss-huddle-body');
     body.appendChild(domEl(doc, 'p', 'hint mtss-huddle-notice',
       payload.teamReviewNotice || 'Suggested tiers are screening bands computed locally from loaded results files for MTSS team review, never placement decisions.'));
+    if (payload.movementSummary && payload.movementSummary.multiWindow > 0) {
+      var mSum = payload.movementSummary;
+      body.appendChild(domEl(doc, 'p', 'hint mtss-movement-summary',
+        'Window-over-window movement (' + countWord(mSum.multiWindow, 'student') + ' across dates): '
+        + mSum.improved + ' improved \u00b7 ' + mSum.steady + ' steady \u00b7 ' + mSum.intensified + ' intensified.'));
+    }
 
     var grid = domEl(doc, 'div', 'mtss-tier-grid');
     var bandDefs = [
@@ -1710,6 +2687,10 @@
         });
         li.appendChild(btn);
         var detailBits = [];
+        if (st.movement && st.movement !== 'single_window' && st.firstWindowTier != null && st.latestWindowTier != null) {
+          var moveWord = st.movement === 'less_intensive' ? 'improved' : st.movement === 'more_intensive' ? 'intensified' : 'steady';
+          detailBits.push('Tier ' + st.firstWindowTier + '\u2192' + st.latestWindowTier + ' (' + moveWord + ')');
+        }
         if (st.trendDirection === 'improving' || st.trendDirection === 'declining') detailBits.push(st.trendDirection);
         if (Array.isArray(st.nextFocus) && st.nextFocus.length) detailBits.push('focus: ' + st.nextFocus.slice(0, 2).join(', '));
         else if (Array.isArray(st.reasons) && st.reasons.length) detailBits.push(st.reasons[0]);
@@ -1750,8 +2731,11 @@
                 followupStatus.hidden = false;
                 followupStatus.textContent = 'Preparing ' + spec.name + ' follow-up draft for ' + grp.name + '...';
                 Promise.resolve(cb.onLaunchFollowup(spec)).then(function () {
+                  var detailStr = spec.launchDetail
+                    ? spec.launchDetail
+                    : (countWord(spec.missedCount, 'missed') + (spec.reviewCount ? ', ' + countWord(spec.reviewCount, 'review') : ''));
                   var okMsg = 'Opened ' + spec.name + ' follow-up draft for ' + grp.name
-                    + ' (' + countWord(spec.missedCount, 'missed') + (spec.reviewCount ? ', ' + countWord(spec.reviewCount, 'review') : '') + ') in a new tab.';
+                    + ' (' + detailStr + ') in a new tab.';
                   followupStatus.textContent = okMsg;
                   if (typeof cb.say === 'function') cb.say(okMsg);
                 }, function (err) {
@@ -1776,18 +2760,30 @@
                 if (typeof cb.say === 'function') cb.say(followupStatus.textContent);
               };
               var win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+              var onCodesCopied = function () {
+                var msg = 'Copied ' + countWord(grp.members.length, 'code name') + ' for ' + grp.name + ' (ready to paste into any maker).';
+                followupStatus.hidden = false;
+                followupStatus.textContent = msg;
+                if (typeof cb.say === 'function') cb.say(msg);
+              };
+              var execFallback = function () {
+                try {
+                  if (doc && doc.body && typeof doc.execCommand === 'function') {
+                    var ta = doc.createElement('textarea'); ta.value = codeText; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    doc.body.appendChild(ta); ta.focus(); ta.select();
+                    var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
+                    if (ok) { onCodesCopied(); return; }
+                  }
+                } catch (_) {}
+                fallback();
+              };
               try {
                 if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-                  win.navigator.clipboard.writeText(codeText).then(function () {
-                    var msg = 'Copied ' + countWord(grp.members.length, 'code name') + ' for ' + grp.name + ' (ready to paste into any maker).';
-                    followupStatus.hidden = false;
-                    followupStatus.textContent = msg;
-                    if (typeof cb.say === 'function') cb.say(msg);
-                  }, fallback);
+                  win.navigator.clipboard.writeText(codeText).then(onCodesCopied, execFallback);
                 } else {
-                  fallback();
+                  execFallback();
                 }
-              } catch (_) { fallback(); }
+              } catch (_) { execFallback(); }
             });
             row.appendChild(copyCodesBtn);
 
@@ -1873,18 +2869,30 @@
         if (typeof cb.say === 'function') cb.say(copySaid.textContent);
       };
       var win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+      var onHuddleCopied = function () {
+        copyBox.hidden = true;
+        copySaid.textContent = 'Copied MTSS huddle notes for ' + countWord(s.totalStudents, 'student') + '.';
+        copySaid.hidden = false;
+        if (typeof cb.say === 'function') cb.say(copySaid.textContent);
+      };
+      var execFallback = function () {
+        try {
+          if (doc && doc.body && typeof doc.execCommand === 'function') {
+            var ta = doc.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            doc.body.appendChild(ta); ta.focus(); ta.select();
+            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
+            if (ok) { onHuddleCopied(); return; }
+          }
+        } catch (_) {}
+        manual();
+      };
       try {
         if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(text).then(function () {
-            copyBox.hidden = true;
-            copySaid.textContent = 'Copied MTSS huddle notes for ' + countWord(s.totalStudents, 'student') + '.';
-            copySaid.hidden = false;
-            if (typeof cb.say === 'function') cb.say(copySaid.textContent);
-          }, manual);
+          win.navigator.clipboard.writeText(text).then(onHuddleCopied, execFallback);
         } else {
-          manual();
+          execFallback();
         }
-      } catch (_) { manual(); }
+      } catch (_) { execFallback(); }
     });
     actions.appendChild(copyBtn);
 
@@ -1922,6 +2930,9 @@
       'next_focus',
       'choice_pathways',
       'udl_supports',
+      'window_movement',
+      'first_window_tier',
+      'latest_window_tier',
     ];
     var rows = [header];
     payload.students.forEach(function (st) {
@@ -1932,6 +2943,8 @@
         ? st.choicePathways.map(function (cp) { return cp.label + ' (' + cp.sessions + ')'; }).join('; ')
         : '';
       var supportsStr = Array.isArray(st.udlSupportsUsed) ? st.udlSupportsUsed.join('; ') : '';
+      var firstTierVal = st.firstWindowTier === null || st.firstWindowTier === undefined ? '' : ('Tier ' + st.firstWindowTier);
+      var latestTierVal = st.latestWindowTier === null || st.latestWindowTier === undefined ? '' : ('Tier ' + st.latestWindowTier);
       rows.push([
         st.studentCode || '',
         tierVal,
@@ -1943,6 +2956,9 @@
         focusStr,
         pathwaysStr,
         supportsStr,
+        st.movement || 'single_window',
+        firstTierVal,
+        latestTierVal,
       ]);
     });
     return String.fromCharCode(0xFEFF)
@@ -1957,21 +2973,28 @@
     learners.forEach(function (l) {
       if (l && l.label && !byCode[l.label]) byCode[l.label] = l;
     });
+    var analysisOpts = Object.assign({}, options || {}, { includeAllCbm: true });
     payload.suggestedGroups.forEach(function (grp) {
       if (!grp || !grp.id || !Array.isArray(grp.members) || !grp.members.length) return;
       var subset = grp.members.map(function (code) { return byCode[code]; }).filter(Boolean);
       if (!subset.length) return;
-      var analysis = analyzeFollowup({ scope: 'group', learners: subset, totalLearners: subset.length }, options || {});
+      var analysis = analyzeFollowup({ scope: 'group', learners: subset, totalLearners: subset.length }, analysisOpts);
       if (!analysis || !analysis.list || !analysis.list.length) return;
       out[grp.id] = analysis.list.map(function (spec) {
         var draftCopy = Object.assign({}, spec.draft);
         var baseTitle = String(draftCopy.title || (spec.name + ' follow-up')).trim();
         draftCopy.title = (grp.name + ': ' + baseTitle).slice(0, 120);
+        if (Array.isArray(draftCopy.studentCodes)) {
+          draftCopy.studentCodes = grp.members.slice();
+        }
+        var btnLabel = spec.target === 'cbm_maze' && spec.recommendedForm
+          ? ('Make CBM-Maze Practice (Form ' + spec.recommendedForm + ') for ' + grp.name)
+          : ('Make ' + spec.name + ' packet for ' + grp.name);
         return Object.assign({}, spec, {
           groupId: grp.id,
           groupName: grp.name,
           groupMembers: grp.members.slice(),
-          buttonLabel: 'Make ' + spec.name + ' packet for ' + grp.name,
+          buttonLabel: btnLabel,
           draft: draftCopy,
         });
       });
@@ -1983,9 +3006,12 @@
     VERSION: VERSION,
     MTSS_EXPORT_KIND: MTSS_EXPORT_KIND,
     MTSS_EXPORT_VERSION: MTSS_EXPORT_VERSION,
+    TOOL_LABELS: Object.assign({}, TOOL_LABELS),
     parseMathFact: parseMathFact,
     parseItemSupports: parseItemSupports,
     detectWordSoundsPattern: detectWordSoundsPattern,
+    normalizeMazeForm: normalizeMazeForm,
+    nextMazeParallelForm: nextMazeParallelForm,
     interleaveItems: interleaveItems,
     analyzeFollowup: analyzeFollowup,
     launchFollowupDraft: launchFollowupDraft,

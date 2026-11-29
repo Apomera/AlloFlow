@@ -38,8 +38,10 @@
   .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 9999; min-height: 44px; display: inline-flex; align-items: center; background: #1e3a8a; color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
   .skip-link:focus { inset-inline-start: 12px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; }
   :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
   @media (forced-colors: active) {
+    button { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
     .skip-link:focus { background: Canvas; color: CanvasText; border: 2px solid Highlight; outline: 3px solid Highlight; outline-offset: 2px; }
     :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
     .ro-active { outline: 2px solid Highlight; }

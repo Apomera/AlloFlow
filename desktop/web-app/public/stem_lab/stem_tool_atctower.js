@@ -1755,6 +1755,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       // ── ATC Sound Effects ──
       var atcAudioRef = useRef({ ctx: null });
+      var stopAtcSpeech = function() {
+        try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
+      };
+      var speakAtcText = function(text) {
+        if (!text) return;
+        stopAtcSpeech();
+        if (_atcIsGlobalMuted()) { announce(text); return; }
+        try {
+          if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+          if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+            return;
+          }
+        } catch (_) {}
+        announce(text);
+      };
       var playATCSound = function(type) {
         if (latestDataRef.current.soundEnabled === false || _atcIsGlobalMuted()) return;
         if (typeof window === 'undefined') return;
@@ -2081,7 +2099,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           (summary || progress.complete || progress.failed) && h('p', { className: progress.failed ? 'atc-notice' : 'atc-muted' }, progress.complete ? (summary ? t('stem.atctower.completed_debrief_feedback', 'All objectives met. Review your decisions, then choose what to practice next.') : t('stem.atctower.completed_live_feedback', 'Objectives achieved. Save your debrief to keep this attempt and review your decisions.')) : progress.feedback),
           h('details', { 'data-atctower-objective-details': 'true', className: 'atc-mission-details' },
             h('summary', null, summary || progress.complete ? t('stem.atctower.safety_evidence', 'Safety evidence') : t('stem.atctower.briefing_safety', 'Briefing & safety rules')),
-            !summary && !progress.complete && h('p', null, scenario.briefing), h('ul', { className: 'atc-checks' }, guards.map(function(check) { return checkRow(check, true); })),
+            !summary && !progress.complete && h('p', null, scenario.briefing),
+            !summary && !progress.complete && h('div', { style: { marginBottom: 8 } },
+              h('button', { type: 'button', onClick: function() { speakAtcText(scenario.title + '. ' + scenario.briefing); } }, '🔊 ' + t('stem.atctower.listen_briefing', 'Listen to briefing'))),
+            h('ul', { className: 'atc-checks' }, guards.map(function(check) { return checkRow(check, true); })),
             !summary && !progress.complete && h('details', { className: 'atc-mission-details' }, h('summary', null, t('stem.atctower.exercise_hint', 'Show exercise hint')), h('p', null, scenario.hint))),
           !summary && progress.complete && h('button', { type: 'button', className: 'atc-primary', 'data-atctower-save-debrief': 'true', onClick: finishShift }, t('stem.atctower.save_debrief', 'Save debrief') + ' →'),
           !summary && progress.failed && h('button', { type: 'button', 'data-atctower-practice-retry': scenario.id, onClick: function() { finishShift(); startPractice(scenario.id); } }, t('stem.atctower.record_retry_exercise', 'Record attempt and retry')));
@@ -3260,6 +3281,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Close the AudioContext on view-change/unmount — otherwise each game session leaks one
           // and browsers cap concurrent contexts (~6), after which ATC audio silently dies.
           try { var _a = atcAudioRef.current; if (_a && _a.ctx && _a.ctx.state !== 'closed') { _a.ctx.close(); _a.ctx = null; } } catch (e) {}
+          stopAtcSpeech();
         };
       }, [view]);
 
@@ -3904,7 +3926,11 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
                 h('p', null, __alloT('stem.atctower.' + d.selectedLesson + '_content_v2', les.content)),
                 h('div', { className: 'atc-lesson-formula' }, h('span', null, t('stem.atctower.key_formula', 'Key Formula')), h('strong', null, __alloT('stem.atctower.' + d.selectedLesson + '_formula_v2', les.formula))),
                 les.source && h('a', { className: 'atc-lesson-source', href: les.source, target: '_blank', rel: 'noopener noreferrer' }, les.sourceLabel),
-                h('button', { type: 'button', className: 'atc-primary atc-lesson-practice', 'data-atctower-lesson-practice': d.selectedLesson, disabled: !!d.activeShift && !!lessonPracticeId, onClick: function() { if (lessonPracticeId) startPractice(lessonPracticeId); else updMulti({ view: 'menu', atcMenuPanel: 'practice' }); } }, lessonPracticeId ? t('stem.atctower.practice_this_concept', 'Practice this concept') : t('stem.atctower.browse_exercises', 'Browse practice exercises'))),
+                h('div', { className: 'atc-toolbar', style: { marginTop: 10, marginBottom: 0 } },
+                  h('button', { type: 'button', onClick: function() {
+                    speakAtcText(les.title + '. ' + __alloT('stem.atctower.' + d.selectedLesson + '_content_v2', les.content) + ' ' + t('stem.atctower.key_formula', 'Key Formula') + ': ' + __alloT('stem.atctower.' + d.selectedLesson + '_formula_v2', les.formula));
+                  } }, '🔊 ' + t('stem.atctower.listen_lesson', 'Listen')),
+                  h('button', { type: 'button', className: 'atc-primary atc-lesson-practice', 'data-atctower-lesson-practice': d.selectedLesson, disabled: !!d.activeShift && !!lessonPracticeId, onClick: function() { if (lessonPracticeId) startPractice(lessonPracticeId); else updMulti({ view: 'menu', atcMenuPanel: 'practice' }); } }, lessonPracticeId ? t('stem.atctower.practice_this_concept', 'Practice this concept') : t('stem.atctower.browse_exercises', 'Browse practice exercises')))),
               typeof callGemini === 'function' && !_atcIsAiBlocked(ctx) && h('section', { className: 'atc-card atc-lesson-tutor', role: 'region', 'aria-label': t('stem.atctower.ai_tutor', 'AI tutor') },
                 h('div', { className: 'atc-lesson-tutor-head' }, h('h3', null, t('stem.atctower.lesson_tutor_title', 'Explain at my level'))),
                 h('div', { className: 'atc-lesson-levels', role: 'group', 'aria-label': t('stem.atctower.reading_level', 'Reading level') }, LEVELS.map(function(L) { var active = aiLevel === L.id; return h('button', { key: L.id, type: 'button', onClick: function() { if (active) return; lessonRequestRef.current.generation += 1; lessonRequestRef.current.pending = null; var nextLevel = {}; nextLevel[aiLevelKey] = L.id; nextLevel[aiKey] = ''; nextLevel[aiLoadingKey] = false; nextLevel[aiErrorKey] = ''; nextLevel[aiTextLevelKey] = L.id; updMulti(nextLevel); }, 'aria-label': 'Reading level: ' + L.label + (active ? ' (selected)' : ''), 'aria-pressed': active }, L.label); })),
@@ -3933,6 +3959,59 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
           kept[reflectionKey] = value.slice(0, 2000);
           upd('shiftReflections', kept);
         };
+        var buildDebriefText = function() {
+          var lines = [
+            'ATC Tower Shift Debrief',
+            'Airport: ' + (result.airportName || 'ATC Tower') + ' (' + (result.trainingMode === 'guided' ? 'Guided practice' : 'Standard shift') + ')',
+            ''
+          ];
+          if (debriefProgress && debriefProgress.scenario) {
+            lines.push('Exercise: ' + debriefProgress.scenario.title + ' — ' + (debriefProgress.complete ? 'Objectives met' : debriefProgress.failed ? 'Review needed' : 'Recorded'));
+            lines.push('');
+          }
+          lines.push('Shift metrics:');
+          debriefStats.forEach(function(stat) { lines.push('- ' + stat[0] + ': ' + stat[1]); });
+          if (reflection && reflection.trim()) {
+            lines.push('', 'Reflection:', reflection.trim());
+          }
+          if (decisionEvents.length) {
+            lines.push('', 'Decision evidence (' + decisionEvents.length + ' events):');
+            decisionEvents.forEach(function(ev) { lines.push('- ' + momentLabel(ev)); });
+          }
+          return lines.join('\n') + '\n';
+        };
+        var copyDebrief = function() {
+          var text = buildDebriefText();
+          var done = function(ok) {
+            var msg = ok ? t('stem.atctower.debrief_copied', 'Shift debrief copied to clipboard.') : t('stem.atctower.debrief_copy_failed', 'Copy unavailable; use Download .txt instead.');
+            if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+            announce(msg);
+          };
+          try {
+            Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text)).then(function(r) { done(r !== false); }, function() { done(false); });
+          } catch (_) { done(false); }
+        };
+        var downloadDebrief = function() {
+          var ok = false;
+          try {
+            if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+              var blob = new Blob([buildDebriefText()], { type: 'text/plain;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'atc-shift-debrief.txt';
+              a.rel = 'noopener';
+              if (document.body) document.body.appendChild(a);
+              a.click();
+              if (a.parentNode) a.parentNode.removeChild(a);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+              ok = true;
+            }
+          } catch (_) {}
+          var msg = ok ? t('stem.atctower.debrief_downloaded', 'Shift debrief downloaded.') : t('stem.atctower.debrief_download_failed', 'Download unavailable in this browser.');
+          if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
+          announce(msg);
+        };
         return h('section', { className: 'atc-tower', 'data-atctower-debrief': 'true', 'aria-labelledby': 'atc-debrief-title' },
 h('style', null, towerCss),
 h('header', { className: 'atc-debrief-header', 'data-outcome': debriefProgress && debriefProgress.complete ? 'complete' : debriefProgress && debriefProgress.failed ? 'review' : 'recorded' },
@@ -3947,7 +4026,9 @@ h('div', { className: 'atc-toolbar atc-debrief-actions' }, debriefProgress && de
           h('button', { type: 'button', className: !debriefProgress || (debriefProgress.complete && !pathway.recommendedId) ? 'atc-primary' : undefined, disabled: !!d.activeShift, onClick: function() { startGame(result.airportId || 'simple'); } }, t('stem.atctower.try_another_shift', 'Try another shift')),
           h('button', { type: 'button', onClick: function() { updMulti({ view: 'menu', atcMenuPanel: 'airports' }); } }, t('stem.atctower.choose_airport', 'Choose airport')),
           h('button', { type: 'button', onClick: function() { updMulti({ view: 'menu', atcMenuPanel: 'lessons' }); } }, t('stem.atctower.review_lessons', 'Review lessons')),
-          debriefProgress && h('button', { type: 'button', onClick: function() { updMulti({ view: 'menu', atcMenuPanel: 'practice' }); } }, t('stem.atctower.return_practice', 'Practice pathway'))),
+          debriefProgress && h('button', { type: 'button', onClick: function() { updMulti({ view: 'menu', atcMenuPanel: 'practice' }); } }, t('stem.atctower.return_practice', 'Practice pathway')),
+          h('button', { type: 'button', onClick: copyDebrief }, '📋 ' + t('stem.atctower.copy_debrief', 'Copy debrief')),
+          h('button', { type: 'button', onClick: downloadDebrief }, '⬇ ' + t('stem.atctower.download_debrief', 'Download .txt'))),
 h('div', { className: 'atc-debrief-grid' }, h('div', { className: 'atc-debrief-learning' },
 h('section', { className: 'atc-card atc-review-card', 'data-atctower-reflection-card': 'true', 'aria-labelledby': 'atc-reflection-title' },
             h('h3', { id: 'atc-reflection-title' }, t('stem.atctower.review_one_decision', 'Review one decision')),

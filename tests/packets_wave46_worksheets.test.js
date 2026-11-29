@@ -302,18 +302,22 @@ describe('Wave 46 Goal 2: Pedagogical Worksheet Alignment & Giveaway Fixes (HTML
     }, { zip: zipLib });
 
     const xml = new TextDecoder().decode(parseStoreZip(res.bytes)['word/document.xml']);
+    const [studentXml, readAloudXml] = xml.split('<w:br w:type="page"/>');
     // None of the hidden listening words or phoneme/syllable sequences should appear in student sheet XML (including image alt text!)
-    expect(xml).not.toContain('shark');
-    expect(xml).not.toContain('sun');
-    expect(xml).not.toContain('frog');
-    expect(xml).not.toContain('rabbit');
-    expect(xml).not.toContain('mapword');
-    expect(xml).not.toContain('/k/');
-    expect(xml).not.toContain('secrettext');
-    expect(xml).toContain('Picture clue 1');
-    expect(xml).toContain('Listen to your teacher:');
-    expect(xml).toContain('Read aloud');
-    expect(xml).toContain('Read smoothly');
+    expect(studentXml).not.toContain('shark');
+    expect(studentXml).not.toContain('sun');
+    expect(studentXml).not.toContain('frog');
+    expect(studentXml).not.toContain('rabbit');
+    expect(studentXml).not.toContain('mapword');
+    expect(studentXml).not.toContain('/k/');
+    expect(studentXml).not.toContain('secrettext');
+    expect(studentXml).toContain('Picture clue 1');
+    expect(studentXml).toContain('Listen to your teacher:');
+    expect(studentXml).toContain('Read aloud');
+    expect(studentXml).toContain('Read smoothly');
+    // Separate Teacher Read-Aloud Script page appears by default on listening sheets when answerKeyOn: false
+    expect(readAloudXml).toContain('Teacher Read-Aloud Script');
+    expect(readAloudXml).toContain('shark');
 
     // With showListeningWords: true, printed words appear as before
     const resShown = docx.buildWordSoundsDocx({

@@ -162,6 +162,7 @@ async function prepareGlossaryMulberry(result, signal) {
     img.src = source;
   });
   const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 640;
   canvas.height = 688;
   const ctx = canvas.getContext('2d');
@@ -254,6 +255,7 @@ async function prepareOfflineGlossarySymbol(hit, signal) {
     img.src = source;
   });
   const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 640;
   canvas.height = 688;
   const ctx = canvas.getContext('2d');
@@ -347,6 +349,7 @@ async function prepareGlossaryPhoto(choice, signal) {
   const width = Math.min(960, image.naturalWidth);
   const height = Math.round(image.naturalHeight * (width / image.naturalWidth));
   const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('The photo could not be opened.');
   ctx.font = '13px sans-serif';
@@ -2246,10 +2249,10 @@ var GLOSSARY_HOVER_CSS = ['.allo-vghov-row:hover,.allo-vghov-row:focus-within{ba
 '[data-glossary-context-sentence]{min-width:0;max-width:100%;overflow-wrap:anywhere;}', '[data-glossary-context-sentence] q{white-space:pre-wrap;}', '[data-flashcard-meaning]{min-width:0;overflow-wrap:anywhere;}',
 // Keep one set of editing/audio controls. Screen-only rules preserve the
 // printable table; explicit table roles preserve its accessible structure.
-'@media screen and (max-width:639px){', '[data-glossary-word-list] table,[data-glossary-word-list] thead,[data-glossary-word-list] tbody,[data-glossary-word-list] tr{display:block;width:100%;min-width:0;}', '[data-glossary-word-list] thead th:not([data-glossary-selection]){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}', '[data-glossary-word-list] thead th[data-glossary-selection]{display:block;width:100%;padding:12px;}', '[data-glossary-word-list] thead th[data-glossary-selection]>div{flex-direction:row;justify-content:center;gap:8px;}', '[data-glossary-word-list] tbody>tr{border-bottom:6px solid #e2e8f0;}', '[data-glossary-word-list] tbody>tr:last-child{border-bottom:0;}', '[data-glossary-word-list] td{display:block;width:100%;min-width:0;max-width:100%;padding:12px;border:0;overflow-wrap:anywhere;}', '[data-glossary-word-list] td+td:not([data-glossary-term]){border-top:1px solid #e2e8f0;}', '[data-glossary-word-list] td div{min-width:0;max-width:100%;}', '[data-glossary-word-list] td img{max-width:100%;height:auto !important;}', '[data-glossary-word-list] td textarea,[data-glossary-word-list] td select{min-width:0;max-width:100%;}', '[data-glossary-word-list] [data-glossary-mobile-label]{display:block;margin-bottom:8px;font-size:0.75rem;font-weight:700;font-style:normal;}', '[data-glossary-word-list] [data-glossary-selection] [data-glossary-mobile-label]{display:inline;margin-inline-start:8px;}', '}'].join('\n');
+'@media screen and (max-width:639px){', '[data-glossary-word-list] table,[data-glossary-word-list] thead,[data-glossary-word-list] tbody,[data-glossary-word-list] tr{display:block;width:100%;min-width:0;}', '[data-glossary-word-list] thead th:not([data-glossary-selection]){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}', '[data-glossary-word-list] thead th[data-glossary-selection]{display:block;width:100%;padding:12px;}', '[data-glossary-word-list] thead th[data-glossary-selection]>div{flex-direction:row;justify-content:center;gap:8px;}', '[data-glossary-word-list] tbody>tr{border-bottom:6px solid #e2e8f0;}', '[data-glossary-word-list] tbody>tr:last-child{border-bottom:0;}', '[data-glossary-word-list] td{display:block;width:100%;min-width:0;max-width:100%;padding:12px;border:0;overflow-wrap:anywhere;}', '[data-glossary-word-list] td+td:not([data-glossary-term]){border-top:1px solid #e2e8f0;}', '[data-glossary-word-list] td div{min-width:0;max-width:100%;}', '[data-glossary-word-list] td img{max-width:100%;height:auto !important;}', '[data-glossary-word-list] td textarea,[data-glossary-word-list] td select{min-width:0;max-width:100%;}', '[data-glossary-word-list] [data-glossary-mobile-label]{display:block;margin-bottom:8px;font-size:0.75rem;font-weight:700;font-style:normal;}', '[data-glossary-word-list] [data-glossary-selection] [data-glossary-mobile-label]{display:inline;margin-inline-start:8px;}', '}', '[data-glossary-view="true"] button,[data-glossary-view="true"] a,[data-glossary-view="true"] summary,[data-glossary-view="true"] [role="button"],[data-glossary-view="true"] input,[data-glossary-view="true"] select,[data-glossary-view="true"] textarea{touch-action:manipulation;}', '[data-glossary-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}', '@media (forced-colors: active){[data-glossary-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}', '@media (prefers-reduced-motion: reduce){[data-glossary-view="true"],[data-glossary-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important;}}'].join('\n');
 function ensureGlossaryHoverStyles() {
   try {
-    if (typeof document === 'undefined' || !document.head) return;
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
     if (document.getElementById(GLOSSARY_HOVER_STYLE_ID)) return;
     var el = document.createElement('style');
     el.id = GLOSSARY_HOVER_STYLE_ID;
@@ -2484,6 +2487,9 @@ function buildFallbackVocabWorksheetHtml(title, entries) {
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'self\' data:; script-src \'none\'">' + '<meta name="viewport" content="width=device-width,initial-scale=1">' + '<title>' + glossaryWsEscapeHtml(safeTitle) + ' — Vocabulary Worksheet</title>' + '<style>' + '@page{margin:0.6in;}*{box-sizing:border-box;}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;line-height:1.45;}' + 'main{max-width:8.2in;margin:0 auto;}header{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}' + 'h1{font-size:20px;margin:0 0 8px;}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;}' + '.meta{display:flex;gap:24px;font-size:13px;}.meta span{flex:1;border-bottom:1px solid #111;padding-bottom:2px;}' + '.bank{border:1.5px solid #111;padding:10px 12px;margin:12px 0;font-size:13px;}.chip{display:inline-block;border:1px solid #333;padding:2px 8px;margin:2px 4px 2px 0;font-weight:600;}' + '.dir{margin:0 0 10px;font-size:13px;font-style:italic;}.sec{margin-bottom:18px;}' + '.match-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;}.col{margin:0;padding-left:20px;}.defs{list-style:none;padding-left:0;}.def-letter{font-weight:700;margin-right:4px;}' + '.col li,.list li{margin-bottom:8px;font-size:13.5px;}.blank-letter{display:inline-block;width:28px;border-bottom:1.5px solid #111;margin-right:6px;}' + '.blank-word{display:inline-block;width:130px;border-bottom:1.5px solid #111;margin:0 4px;}.write-line{border-bottom:1.5px solid #111;height:24px;margin-top:4px;}' + '.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.pic-card{margin:0;border:1px solid #333;padding:10px;text-align:center;break-inside:avoid;}' + '.pic-num{text-align:left;font-weight:700;font-size:12px;}.pic-card img{max-width:100%;max-height:110px;object-fit:contain;filter:grayscale(100%);}' + '.answer-key{page-break-before:always;break-before:page;border-top:2px dashed #111;padding-top:16px;margin-top:28px;}' + '@media print{body{padding:0;}.answer-key{border-top:none;margin-top:0;padding-top:0;}}' + '</style></head><body><main>' + '<header><h1>' + glossaryWsEscapeHtml(safeTitle) + '</h1>' + '<div class="meta"><span>Name:</span><span>Date:</span></div></header>' + wordBankHtml + part1Html + clozeHtml + picHtml + keySection + '</main></body></html>';
 }
 function GlossaryView(props) {
+  React.useEffect(function () {
+    ensureGlossaryHoverStyles();
+  }, []);
   // Pure data + state reads
   var t = props.t;
   var bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
@@ -3008,9 +3014,13 @@ function GlossaryView(props) {
       copyNotice: ''
     }));
     var copied = false;
+    var diagText = JSON.stringify(diagnostic, null, 2);
     try {
-      if (typeof navigator.clipboard?.writeText === 'function') {
-        await navigator.clipboard.writeText(JSON.stringify(diagnostic, null, 2));
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        copied = !!(await window.alloCopyText(diagText));
+      }
+      if (!copied && typeof navigator.clipboard?.writeText === 'function') {
+        await navigator.clipboard.writeText(diagText);
         copied = true;
       }
     } catch (_error) {/* Embedded browsers may deny clipboard permission. */}
@@ -3404,6 +3414,7 @@ function GlossaryView(props) {
   }
   function playGlossaryDictionaryAudio(url, key) {
     if (glossaryDictionaryAudioRef.current) glossaryDictionaryAudioRef.current.pause();
+    if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted)) return;
     var owner = glossaryAudioOwnerRef.current;
     try {
       var player = new Audio(url);
@@ -4442,6 +4453,7 @@ function GlossaryView(props) {
       value: glossaryNewLanguage,
       onChange: e => setGlossaryNewLanguage(e.target.value),
       onKeyDown: e => {
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'Enter') {
           e.preventDefault();
           addGlossaryLanguage();
@@ -4904,11 +4916,11 @@ function GlossaryView(props) {
     if (!e) return;
     if (typeof e.stopPropagation === 'function') e.stopPropagation();
     if (e.key === 'Escape') {
-      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       handleCloseFlashcardEditDrawer(e);
       return;
     }
-    if (e.key !== 'Tab') return;
+    if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
     var drawer = flashcardEditDrawerRef.current;
     if (!drawer || typeof drawer.querySelectorAll !== 'function') return;
     var focusable = Array.prototype.slice.call(drawer.querySelectorAll('button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter(isGlossaryFocusableVisible);
@@ -5361,6 +5373,7 @@ function GlossaryView(props) {
     finishWordSearchPath(wordSearchStart, next);
   }
   function handleWordSearchGridKeyDown(event) {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     if (!gameData || !Array.isArray(gameData.grid) || !gameData.grid.length) return;
     var maxRow = gameData.grid.length - 1;
     var maxCol = gameData.grid[0].length - 1;
@@ -5717,6 +5730,10 @@ function GlossaryView(props) {
       var url = typeof resolved === 'string' ? resolved : resolved && (resolved.audioUrl || resolved.url || resolved.src);
       if (!url) {
         fallbackToLiveSpeech();
+        return;
+      }
+      if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted)) {
+        resetResolvedPlayback();
         return;
       }
       var audio = new Audio(url);
@@ -6704,6 +6721,9 @@ function GlossaryView(props) {
       "aria-hidden": "true"
     }), /*#__PURE__*/React.createElement("span", null, t('glossary.image_size_tooltip')), /*#__PURE__*/React.createElement("input", {
       "aria-label": t('glossary.image_size_tooltip'),
+      "aria-valuetext": glossaryText('glossary.image_size_px', '{px} pixels', {
+        px: glossaryImageSize
+      }),
       type: "range",
       min: "64",
       max: "300",
@@ -6809,6 +6829,7 @@ function GlossaryView(props) {
   // the main content. The popup state (phonicsData) lives at the host level
   // and is set by handlePhonicsClick — same one the simplified view uses.
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    "data-glossary-view": "true",
     className: "space-y-6"
   }, renderGlossaryToolbar(), isInteractiveFlashcards && Array.isArray(generatedContent?.data) && generatedContent.data.length > 0 && /*#__PURE__*/React.createElement("div", {
     ref: flashcardDialogRef,
@@ -9137,7 +9158,7 @@ function GlossaryView(props) {
       type: "button",
       "aria-label": t('glossary.popups.replay') || t('common.volume'),
       onClick: function () {
-        if (phonicsData.audioUrl) {
+        if (phonicsData.audioUrl && !(typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted))) {
           var audio = new Audio(phonicsData.audioUrl);
           audio.playbackRate = voiceSpeed || 1;
           audio.play().catch(function () {});

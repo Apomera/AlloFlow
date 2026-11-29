@@ -51,8 +51,22 @@ var _pSay = function(t, key, fallback, opts) {
     }
 };
 
+var _ensurePersonaUiA11yCss = function() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-persona-ui-a11y-css')) return;
+    var style = document.createElement('style');
+    style.id = 'allo-persona-ui-a11y-css';
+    style.textContent =
+        '[data-persona-ui="true"] button,[data-persona-ui="true"] a,[data-persona-ui="true"] summary,[data-persona-ui="true"] [role="button"],[data-persona-ui="true"] input,[data-persona-ui="true"] select,[data-persona-ui="true"] textarea{touch-action:manipulation}' +
+        '[data-persona-ui="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+        '@media (forced-colors: active){[data-persona-ui="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+        '@media (prefers-reduced-motion: reduce){[data-persona-ui="true"],[data-persona-ui="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    document.head.appendChild(style);
+};
+
 const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
     const { t } = useContext(LanguageContext);
+    useEffect(() => { _ensurePersonaUiA11yCss(); }, []);
     const [newConcept, setNewConcept] = useState('');
     const [newTerm, setNewTerm] = useState('');
     const [focusDetailsOpen, setFocusDetailsOpen] = useState(Boolean(isEditing));
@@ -105,7 +119,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
     };
     const totalFocusItems = concepts.length + terms.length;
     return (
-        <div className="mb-4 p-3 rounded-lg bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200">
+        <div data-persona-ui="true" className="mb-4 p-3 rounded-lg bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200">
             <div data-golden-thread-status="true" role="status" aria-live="polite" aria-atomic="true" className="sr-only">{threadStatus}</div>
             <div className="flex items-center gap-2 mb-2">
                 <Sparkles size={14} aria-hidden="true" className="text-amber-600 fill-current" />
@@ -162,7 +176,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                                 value={newConcept}
                                 maxLength={200}
                                 onChange={(e) => setNewConcept(e.target.value)}
-                                onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) { e.preventDefault(); addConcept(); } }}
+                                onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); addConcept(); } }}
                                 placeholder={_pSay(t, 'persona.add_concept_placeholder', '+ add concept')}
                                 className="min-h-11 text-xs px-3 py-1 bg-white border border-amber-300 rounded-full focus:border-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 w-36"
                             />
@@ -208,7 +222,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                                 value={newTerm}
                                 maxLength={200}
                                 onChange={(e) => setNewTerm(e.target.value)}
-                                onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) { e.preventDefault(); addTerm(); } }}
+                                onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); addTerm(); } }}
                                 placeholder={_pSay(t, 'persona.add_term_placeholder', '+ add term')}
                                 className="min-h-11 text-xs px-3 py-1 bg-white border border-indigo-300 rounded-full focus:border-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 w-36"
                             />
@@ -235,6 +249,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
 
 const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun, onRebuildStep, onOpenErrorLog, onCopyDiagnostics, onDownloadDiagnostics, summarizeFailureReason, onPreviewStep, onSaveTemplate, onUpdate, onConfirm, onCancel }) => {
   const { t } = useContext(LanguageContext);
+  useEffect(() => { _ensurePersonaUiA11yCss(); }, []);
   _usePersonaAiConfigTick();
   const aiTextUsable = _personaUiAiUsable('text');
   const [items, setItems] = useState([]);
@@ -603,7 +618,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
     ? _settingNameMap[field]
     : String(field || '').replace(/([A-Z])/g, ' $1').trim());
   return (
-    <div data-help-key="blueprint_card_panel" className="bg-white border-2 border-indigo-100 rounded-xl p-4 my-2 shadow-sm w-full min-w-0 max-w-2xl">
+    <div data-persona-ui="true" data-help-key="blueprint_card_panel" className="bg-white border-2 border-indigo-100 rounded-xl p-4 my-2 shadow-sm w-full min-w-0 max-w-2xl">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-3 pb-3 border-b border-indigo-50">
         <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
             <div className="bg-indigo-100 p-2 rounded-lg text-indigo-600">
@@ -1295,7 +1310,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                 maxLength={80}
                 onChange={(e) => setTemplateName(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
+                  if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                   if (e.key === 'Escape') {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1408,6 +1423,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
 
 const HarmonyMeter = ({ score }) => {
     const { t } = useContext(LanguageContext);
+    useEffect(() => { _ensurePersonaUiA11yCss(); }, []);
     const numericScore = Number(score);
     const safeScore = Number.isFinite(numericScore) ? Math.max(0, Math.min(100, Math.round(numericScore))) : 0;
     const harmonyLabel = _pSay(t, 'persona.harmony_label', 'Harmony');
@@ -1415,7 +1431,7 @@ const HarmonyMeter = ({ score }) => {
     const commonGroundText = _pSay(t, 'persona.common_ground', 'Common Ground Found!');
     const harmonyDescriptor = safeScore >= 80 ? commonGroundText : (safeScore >= 50 ? 'Building consensus' : 'Diverging perspectives');
     return (
-    <div className="w-full max-w-md mx-auto bg-white/80 backdrop-blur-sm p-2.5 rounded-xl border border-indigo-200 shadow-sm animate-in motion-reduce:animate-none slide-in-from-top-2">
+    <div data-persona-ui="true" className="w-full max-w-md mx-auto bg-white/80 backdrop-blur-sm p-2.5 rounded-xl border border-indigo-200 shadow-sm animate-in motion-reduce:animate-none slide-in-from-top-2">
         <div className="flex justify-between items-end mb-1 px-1">
             <span className="text-xs font-black uppercase tracking-widest text-indigo-800">{harmonyLabel}</span>
             <span className="text-xs font-bold text-indigo-900">{harmonyScoreText}</span>
@@ -1438,6 +1454,7 @@ const HarmonyMeter = ({ score }) => {
 
 const CharacterColumn = React.memo(({ character, side, onRetryPortrait }) => {
     const { t } = useContext(LanguageContext);
+    useEffect(() => { _ensurePersonaUiA11yCss(); }, []);
     _usePersonaAiConfigTick();
     if (!character) return <div className="flex-1 bg-slate-50/50"></div>;
     const safeNumber = (value, min, max, fallback) => {
@@ -1484,7 +1501,7 @@ const CharacterColumn = React.memo(({ character, side, onRetryPortrait }) => {
     });
     const completedQuestCount = sortedQuests.filter((q) => q.isCompleted).length;
     return (
-    <div className="flex flex-col items-center text-center h-full p-2">
+    <div data-persona-ui="true" className="flex flex-col items-center text-center h-full p-2">
         <div className={`
             w-full max-w-[280px] aspect-[3/4] rounded-2xl border-4 shadow-lg mb-4 overflow-hidden relative bg-white group
             ${side === 'left' ? 'border-indigo-200' : 'border-rose-200'}

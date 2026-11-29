@@ -27,6 +27,15 @@ function _alloS2T(key, fallback, params) {
 }
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
+function _ensureShareSessionA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-share-session-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-share-session-a11y-css';
+  style.textContent = '[data-share-session-surface="true"] button,[data-share-session-surface="true"] a,[data-share-session-surface="true"] summary,[data-share-session-surface="true"] [role="button"],[data-share-session-surface="true"] input,[data-share-session-surface="true"] select,[data-share-session-surface="true"] textarea{touch-action:manipulation}' + '[data-share-session-surface="true"] :focus-visible{outline:2px solid #7c3aed;outline-offset:2px}' + '@media (forced-colors: active){[data-share-session-surface="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-share-session-surface="true"],[data-share-session-surface="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
+
 // Extracted from AlloFlowANTI.txt (homework-qr).
 function HomeworkQrDialogView(props) {
   if (props && typeof props.t === 'function') _alloS2PropT = props.t;
@@ -77,6 +86,7 @@ function HomeworkQrDialogView(props) {
   React.useEffect(() => {
     const dialog = activeQrDialogRef && activeQrDialogRef.current;
     if (!dialog || typeof document === 'undefined') return undefined;
+    _ensureShareSessionA11yCss();
     const trap = {
       root: dialog
     };
@@ -137,12 +147,12 @@ function HomeworkQrDialogView(props) {
       if (event.defaultPrevented) return;
       if (!isTopTrap()) return;
       if (event.key === 'Escape') {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         if (typeof setQrShareModal === 'function') setQrShareModal(null);
         return;
       }
-      if (event.key !== 'Tab') return;
+      if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       const items = getFocusable();
       if (!items.length) {
         event.preventDefault();
@@ -221,6 +231,7 @@ function HomeworkQrDialogView(props) {
   return /*#__PURE__*/React.createElement("div", {
     ref: activeQrDialogRef,
     tabIndex: -1,
+    "data-share-session-surface": "true",
     className: "bg-gradient-to-b from-violet-50 to-white rounded-3xl shadow-2xl border border-violet-200 p-6 text-center max-w-md w-full relative max-h-[90vh] overflow-y-auto",
     onClick: e => e.stopPropagation()
   }, /*#__PURE__*/React.createElement("button", {
@@ -556,6 +567,9 @@ function ClassMailboxSetupView(props) {
     }), 2200);
   };
   React.useEffect(() => {
+    _ensureShareSessionA11yCss();
+  }, []);
+  React.useEffect(() => {
     if (restoreFocusAfterCancelRef.current && !pendingMailboxShare) {
       restoreFocusAfterCancelRef.current = false;
       const button = connectionButtonRef.current;
@@ -568,11 +582,12 @@ function ClassMailboxSetupView(props) {
   };
   const connectLabel = mbBusy ? pendingMailboxShare ? tx('mailbox.connecting_pending', 'Connecting…') : tx('mailbox.testing_connection', 'Testing…') : pendingMailboxShare ? tx('mailbox.connect_and_share', 'Connect and share') : tx('mailbox.connect_self_test', 'Connect & self-test');
   return /*#__PURE__*/React.createElement("div", {
+    "data-share-session-surface": "true",
     className: "bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full relative text-left max-h-[90vh] overflow-y-auto",
     onClick: e => e.stopPropagation(),
     onKeyDown: event => {
       if (event.key === 'Escape' && (confirmRotateToken || confirmForgetMailbox)) {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
         setConfirmRotateToken(false);

@@ -155,7 +155,7 @@ window.StemLab = window.StemLab || {
     }
 
     var LL_CRISIS_MSG = 'If you are feeling overwhelmed or thinking about hurting yourself, please reach out for support right away: call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an immediate emergency.';
-    var LL_CRISIS_RE = /\b(?:kill(?:ing)?\s+my\s*self|hurt(?:ing)?\s+my\s*self|harm(?:ing)?\s+my\s*self|cut(?:ting)?\s+my\s*self|don'?t\s+want\s+to\s+live|end(?:ing)?\s+(?:my|this)\s+life|end\s+it\s+all|overdos(?:e|ed|ing)|suicid)/i;
+    var LL_CRISIS_RE = /\b(?:kill(?:s|ed|ing)?\s+my\s*self|hurt(?:s|ing)?\s+my\s*self|harm(?:s|ed|ing)?\s+my\s*self|cut(?:s|ting)?\s+my\s*self|self[-\s]?harm(?:ing)?|(?:don['\u2019]?t|do\s+not)\s+want\s+to\s+live|want(?:s|ed|ing)?\s+to\s+die|wanna\s+die|wish\s+i\s+(?:were|was)\s+dead|end(?:s|ed|ing)?\s+(?:my|this)\s+life|end\s+it\s+all|overdos(?:e|ed|es|ing)|suicid)/i;
 
     function screenSafetyInput(text, onSafetyFlag) {
       var msg = String(text == null ? '' : text).trim();
@@ -170,7 +170,7 @@ window.StemLab = window.StemLab || {
       if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
         try {
           var r1 = window.SelHub.safeRehearseCheck(msg, { toolId: 'logicLab', onSafetyFlag: fireFlagOnce });
-          if (r1 && (r1.safe === false || r1.flagged === true || r1.blocked === true || r1.action === 'block')) {
+          if (r1 === false || (r1 && typeof r1 === 'object' && (r1.safe === false || r1.flagged === true || r1.blocked === true || r1.crisis === true || r1.triggered === true || r1.action === 'block' || Number(r1.tier) >= 3))) {
             fireFlagOnce({ toolId: 'logicLab', severity: 'crisis', source: 'safeRehearseCheck', text: msg.slice(0, 200) });
             return { blocked: true, crisis: true, action: 'block', layer: 'safeRehearseCheck', message: LL_CRISIS_MSG };
           }
@@ -180,22 +180,44 @@ window.StemLab = window.StemLab || {
       if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
         try {
           var r2 = window.SelHub.scanForCrisis(msg);
-          if (r2 === true || (r2 && typeof r2 === 'object' && (r2.crisis || r2.flagged || r2.blocked || r2.detected || r2.matched || r2.safe === false || r2.action === 'block' || r2.severity === 'critical' || r2.severity === 'crisis' || r2.category === 'self_harm'))) {
+          var r2Sev = (r2 && typeof r2 === 'object') ? String(r2.severity || r2.level || r2.category || r2.type || '').toLowerCase() : '';
+          if (r2 === true || (r2 && typeof r2 === 'object' && (
+            r2.triggered === true || r2.hasCrisis === true || r2.isCrisis === true || r2.crisis === true ||
+            r2.flagged === true || r2.blocked === true || r2.detected === true || r2.matched === true ||
+            r2.safe === false || r2.action === 'block' || Number(r2.tier) >= 3 ||
+            /(critical|high|crisis|self_harm|self-harm|suicid)/.test(r2Sev)
+          ))) {
             fireFlagOnce({ toolId: 'logicLab', severity: 'critical', source: 'scanForCrisis', text: msg.slice(0, 200) });
             return { blocked: true, crisis: true, action: 'block', layer: 'scanForCrisis', message: LL_CRISIS_MSG };
           }
         } catch (e) {}
       }
-      // Layer 3: SafetyContentChecker (supports both window.__alloShared.SafetyContentChecker and window.SafetyContentChecker, array or object results)
+      // Layer 3: SafetyContentChecker (supports both window.__alloShared.SafetyContentChecker and window.SafetyContentChecker, boolean/array/object/function)
       if (typeof window !== 'undefined') {
         var sc = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
         if (sc) {
           try {
-            var r3 = typeof sc.check === 'function' ? sc.check(msg)
+            var r3 = typeof sc === 'function' ? sc(msg)
+              : (typeof sc.check === 'function' ? sc.check(msg)
+              : (typeof sc.checkText === 'function' ? sc.checkText(msg)
               : (typeof sc.scan === 'function' ? sc.scan(msg)
-              : (typeof sc.containsCrisis === 'function' ? sc.containsCrisis(msg) : null));
+              : (typeof sc.screen === 'function' ? sc.screen(msg)
+              : (typeof sc.containsCrisis === 'function' ? sc.containsCrisis(msg) : null)))));
             var isScHit = function(item) {
-              return !!(item && typeof item === 'object' && (item.blocked || item.flagged || item.crisis || item.unsafe || item.safe === false || item.action === 'block' || item.severity === 'critical' || item.severity === 'crisis' || item.severity === 'high' || item.category === 'self_harm'));
+              if (!item) return false;
+              if (item === true) return true;
+              if (typeof item === 'string') return /(critical|high|crisis|self_harm|self-harm|suicid)/i.test(item);
+              if (typeof item === 'object') {
+                var sv = String(item.severity || item.level || item.category || item.type || '').toLowerCase();
+                return !!(
+                  item.triggered === true || item.blocked === true || item.flagged === true ||
+                  item.crisis === true || item.hasCrisis === true || item.isCrisis === true ||
+                  item.unsafe === true || item.safe === false || item.action === 'block' ||
+                  Number(item.tier) >= 3 || /(critical|high|crisis|self_harm|self-harm|suicid)/.test(sv) ||
+                  (Array.isArray(item.flags) && item.flags.some(isScHit))
+                );
+              }
+              return false;
             };
             var r3Blocked = r3 === true || (Array.isArray(r3) ? r3.some(isScHit) : isScHit(r3));
             if (r3Blocked) {
@@ -205,8 +227,9 @@ window.StemLab = window.StemLab || {
           } catch (e) {}
         }
       }
-      // Layer 4: Always-on inflected 988/741741/911 crisis regex
-      if (LL_CRISIS_RE.test(msg)) {
+      // Layer 4: Always-on normalized inflected 988/741741/911 crisis regex
+      var normMsg = msg.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ');
+      if (LL_CRISIS_RE.test(normMsg)) {
         fireFlagOnce({ toolId: 'logicLab', severity: 'crisis', source: 'regex', text: msg.slice(0, 200) });
         return { blocked: true, crisis: true, action: 'block', layer: 'regex', message: LL_CRISIS_MSG };
       }
@@ -1807,7 +1830,6 @@ window.StemLab = window.StemLab || {
       var _aiOn = _llAiUsable();
       var callTTS = ctx.callTTS;
       var callImagen = ctx.callImagen;
-      var callGeminiVision = ctx.callGeminiVision;
       var gradeLevel = ctx.gradeLevel;
       var srOnly = ctx.srOnly;
       var a11yClick = ctx.a11yClick;

@@ -492,8 +492,9 @@ describe('Wave 9 P0-4: IT & Privacy disclosure sync across packets-it.html, pack
     expect(body).toContain('Standard practice files and checks never use the microphone.');
     expect(body).toContain('Device Voice');
     expect(body).toContain('Start camera');
-    // 2026-11-23: the sentence now names its one exception (the hand-over to Add up results passes through this site's storage).
-    expect(body).toContain('Collect by sealed QR keeps nothing in browser storage after the tab closes, with one exception');
+    // 2026-11-28: names both exceptions accurately (reusable browser Class Key in IndexedDB + hand-over to Add up results).
+    expect(body).toContain('Collect by sealed QR keeps scanned student results in tab memory only, never in browser storage after the tab closes, with two exceptions');
+    expect(body).toContain('Forget browser class key');
     expect(body).toContain('are removed when Add up results reads them');
     expect(body).toContain('AlloFlow Curriculum Diagrams (AGPL-3.0)');
     expect(body).toContain('exact text size');

@@ -9,6 +9,20 @@
  *
  * Icons (from window globals): Globe, RefreshCw, X
  */
+function _ensureClozeInteractionPanelA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-cloze-panel-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-cloze-panel-a11y-css';
+  style.textContent = [
+    '[data-cloze-interaction-panel="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }',
+    '[data-cloze-interaction-panel="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }',
+    '@media (forced-colors: active) { [data-cloze-interaction-panel="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+    '@media (prefers-reduced-motion: reduce) { [data-cloze-interaction-panel="true"], [data-cloze-interaction-panel="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function ClozeInteractionPanel(props) {
   const noop = () => null;
   const _w = typeof window !== 'undefined' ? window : {};
@@ -161,6 +175,7 @@ function ClozeInteractionPanel(props) {
       if (target && target.isConnected && !target.disabled) target.focus();
   });
   React.useEffect(() => {
+      _ensureClozeInteractionPanelA11yCss();
       if (typeof window === 'undefined') return undefined;
       const onPick = (e) => { if (!e.detail) setPicked(null); };
       window.addEventListener('allo-cloze-bank-pick', onPick);
@@ -190,6 +205,7 @@ function ClozeInteractionPanel(props) {
   return (
               <div
                   ref={wordBankRef}
+                  data-cloze-interaction-panel="true"
                   role="region"
                   aria-label={tx('simplified.word_bank', 'Word Bank')}
                   style={dockTop ? {
@@ -266,7 +282,7 @@ function ClozeInteractionPanel(props) {
                   {resetOpen && <div id={panelId + '-reset'} role="group" aria-labelledby={panelId + '-reset-heading'} aria-describedby={panelId + '-reset-description'}
                     className="mb-3 rounded-lg border border-blue-300 bg-white p-3" data-cloze-reset-confirmation
                     onKeyDown={(event) => {
-                      if (event.key === 'Escape' && !event.isComposing && !event.nativeEvent?.isComposing && event.keyCode !== 229 && event.nativeEvent?.keyCode !== 229) {
+                      if (event.key === 'Escape' && !event.isComposing && !event.nativeEvent?.isComposing && event.keyCode !== 229 && event.nativeEvent?.keyCode !== 229 && !event.ctrlKey && !event.metaKey && !event.altKey) {
                         event.preventDefault(); event.stopPropagation(); closeReset(event, false);
                       }
                     }}>

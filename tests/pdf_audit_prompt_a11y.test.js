@@ -32,4 +32,32 @@ describe('PDF audit text-entry dialogs', () => {
     expect(built).toContain('promptForPdfText');
     expect(built).not.toMatch(nativePromptPattern);
   });
+
+  it('hardens PDF Audit link validation against control-char smuggling, async code copy fallback, popup-blocked report downloads, print/contrast a11y, and Screen Reader Simulator teardown', () => {
+    // 1. Control-character stripping on promptForPdfLink + toolbar + Ctrl+K
+    expect((source.match(/replace\(\/\[\\u0000-\\u001F\\u007F\]\+\/g,\s*''\)/g) || []).length).toBeGreaterThanOrEqual(3);
+    expect(source).toContain('if (/^\\/\\//.test(candidate))');
+
+    // 2. Async code copy button falls back to execCommand on rejection instead of falsely setting copied=true synchronously
+    expect(source).toContain('const _finishCopy = (ok) => {');
+    expect(source).toContain('const finalOk = ok || _fallbackCopy();');
+    expect(source).not.toContain('Promise.resolve(win.navigator.clipboard.writeText(txt)).catch(() => {});\n                              copied = true;');
+
+    // 3. Pop-up blocked Audit Report, Before/After Report, and Plain Language Summary fall back to HTML download instead of silently failing or lying
+    expect(source).toContain('toasts.report_popup_blocked_downloaded');
+    expect(source).toContain('toasts.summary_popup_blocked_downloaded');
+
+    // 4. Plain Language Summary has type="button", @media print .no-print hide, <main> landmark, and AA footer contrast (#475569)
+    expect(source).toContain('.no-print{display:none!important}');
+    expect(source).toContain('<button type="button" class="no-print" onclick="window.print()"');
+    expect(source).toContain('color:#475569');
+
+    // 5. Image review dialog exposes aria-modal="false" and closes on Escape
+    expect(source).toContain('role="dialog" aria-modal="false" aria-label={__t(\'pdf_audit.imgreview.aria\'');
+
+    // 6. Screen Reader Simulator stops audio on close/Escape and resets button state in finally
+    expect(source).toContain('const closeSimulation = () => {');
+    expect(source).toContain('id="sr-read-all" aria-pressed="false"');
+    expect(source).toContain('if (closeSrBtn) closeSrBtn.onclick = closeSimulation;');
+  });
 });

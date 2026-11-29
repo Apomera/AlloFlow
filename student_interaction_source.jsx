@@ -39,6 +39,26 @@ function _siScreenCrisis(text) {
 
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
+const STUDENT_INTERACTION_A11Y_CSS_ID = 'allo-student-interaction-a11y-css';
+function _ensureStudentInteractionA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(STUDENT_INTERACTION_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = STUDENT_INTERACTION_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-student-interaction="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-student-interaction="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-student-interaction="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-student-interaction="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-student-interaction="true"], [data-student-interaction="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function getStudentInteractionThemeStyles(themeContext = {}) {
   const theme = themeContext.theme || 'light';
   const colorOverlay = themeContext.colorOverlay || 'none';
@@ -324,6 +344,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
   const focusTrapRef = useRef(null);
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return undefined;
+    _ensureStudentInteractionA11yCss();
     const previousFocus = document.activeElement;
     const dialog = dialogRef.current;
     const stack = typeof window !== 'undefined'
@@ -370,7 +391,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       else currentDialog.focus();
     }, 0);
     const onDocKeyDown = (e) => {
-      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || !isTopTrap()) return;
+      if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || !isTopTrap()) return;
       const currentDialog = dialogRef.current;
       if (!currentDialog) return;
       if (e.key === 'Escape') {
@@ -585,7 +606,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
     };
   }, [isOpen]);
   const handleDialogKeyDown = (e) => {
-    if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229) return;
+    if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
     const dialog = dialogRef.current;
     const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null;
     const trap = focusTrapRef.current;
@@ -632,7 +653,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
   };
   if (!isOpen) return null;
   return (
-    <div role="presentation" className={cx('fixed inset-0 z-[300] backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300', styles.overlay)}>
+    <div data-student-interaction="true" role="presentation" className={cx('fixed inset-0 z-[300] backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300', styles.overlay)}>
       <div
         ref={dialogRef}
         className={cx('rounded-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative transform transition-all motion-reduce:transition-none animate-in motion-reduce:animate-none zoom-in-95 duration-300', styles.dialog)}
@@ -809,6 +830,7 @@ const DraftFeedbackInterface = React.memo(({
   const themeContext = useContext((typeof window !== 'undefined' && window.AlloThemeContext) || StudentInteractionThemeFallbackContext);
   const styles = getStudentInteractionThemeStyles(themeContext);
   const [crisisBanner, setCrisisBanner] = useState('');
+  useEffect(() => { _ensureStudentInteractionA11yCss(); }, []);
   const safeDraftCount = Math.max(1, Math.trunc(Number(draftCount) || 1));
   const safeCancel = () => { if (typeof onCancel === 'function') onCancel(); };
   const handleScreenedSubmit = () => {
@@ -900,7 +922,7 @@ const DraftFeedbackInterface = React.memo(({
   if (status === 'writing') {
     const draftTitle = say('mastery.draft_label', `Draft ${safeDraftCount}`, { count: safeDraftCount });
     return (
-      <div className="max-w-4xl mx-auto p-2">
+      <div data-student-interaction="true" className="max-w-4xl mx-auto p-2">
         <div className={cx('rounded-2xl shadow-xl overflow-hidden', styles.panel)}>
             <div className={cx('p-4 flex items-center justify-between gap-3', styles.header)}>
                 <div className="flex items-center gap-3">
@@ -973,7 +995,7 @@ const DraftFeedbackInterface = React.memo(({
   }
   if (status === 'grading') {
     return (
-      <div className={cx('flex flex-col items-center justify-center h-96 p-8', styles.panel)} role="status" aria-live="polite" aria-atomic="true" aria-busy="true">
+      <div data-student-interaction="true" className={cx('flex flex-col items-center justify-center h-96 p-8', styles.panel)} role="status" aria-live="polite" aria-atomic="true" aria-busy="true">
         <div className="relative" aria-hidden="true">
             <div className="w-20 h-20 border-4 border-indigo-100 rounded-full"></div>
             <div className="w-20 h-20 border-4 border-t-indigo-600 border-r-indigo-600 border-b-transparent border-l-transparent rounded-full animate-spin motion-reduce:animate-none absolute top-0 left-0"></div>
@@ -989,7 +1011,7 @@ const DraftFeedbackInterface = React.memo(({
   if (status === 'revision') {
     const newDraftLabel = say('mastery.new_draft', `Draft ${safeDraftCount + 1}`, { count: safeDraftCount + 1 });
     return (
-      <div className="max-w-6xl mx-auto p-4 md:p-6 space-y-8 animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-4 duration-500">
+      <div data-student-interaction="true" className="max-w-6xl mx-auto p-4 md:p-6 space-y-8 animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-4 duration-500">
         {crisisBanner && (
           <div role="alert" className="rounded-xl border-2 border-rose-500 bg-rose-50 p-4 text-sm font-semibold text-rose-950">
             {crisisBanner}
@@ -1079,7 +1101,7 @@ const DraftFeedbackInterface = React.memo(({
     const hasFiniteRawScore = typeof gradingDetails?.rawScore === 'number' && Number.isFinite(gradingDetails.rawScore);
     const hasFiniteXp = typeof xpEarned === 'number' && Number.isFinite(xpEarned);
     return (
-      <div className="max-w-4xl mx-auto p-8 text-center animate-in motion-reduce:animate-none zoom-in duration-500">
+      <div data-student-interaction="true" className="max-w-4xl mx-auto p-8 text-center animate-in motion-reduce:animate-none zoom-in duration-500">
         <div className="mb-8 relative inline-block">
             <div className="absolute inset-0 bg-yellow-400 blur-3xl opacity-20 rounded-full animate-pulse motion-reduce:animate-none" aria-hidden="true"></div>
             <Trophy size={120} className="text-yellow-500 fill-yellow-200 relative z-10 drop-shadow-lg mx-auto" aria-hidden="true" />

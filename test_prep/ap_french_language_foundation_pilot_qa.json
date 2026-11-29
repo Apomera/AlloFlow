@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "packId": "ap-french-language-foundation-pilot",
+  "libraryId": "ap-french-language-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "summary": {
+    "itemCount": 220,
+    "unitCount": 6,
+    "officialTopicCount": 36,
+    "coveredTopicCount": 36,
+    "minItemsPerTopic": 6,
+    "frenchDiacriticItemCount": 220,
+    "bankCount": 44,
+    "chapterCount": 6,
+    "sectionCount": 24,
+    "knowledgeCheckCount": 24,
+    "kcTiedOrLongerCount": 0,
+    "kcTiedOrLongerRate": 0,
+    "flashcardCount": 24,
+    "workshopCount": 4,
+    "verifiedFrameworkCheckCount": 5,
+    "answerDistribution": [
+      55,
+      55,
+      55,
+      55
+    ],
+    "hardFindingCount": 0,
+    "totalFindingCount": 0
+  },
+  "assets": {
+    "packSha256": "399a7f1b72fb9ed0e014180933cd6aa95626870a1f54fb4c3bb6db0884bf0cd8",
+    "librarySha256": "90a96491a9e0a295a6fd6d2621cce0ef2f3f063977251ef963c23e0bb77f323d"
+  },
+  "deploymentParity": [
+    {
+      "asset": "pack",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "399a7f1b72fb9ed0e014180933cd6aa95626870a1f54fb4c3bb6db0884bf0cd8",
+      "deploySha256": "399a7f1b72fb9ed0e014180933cd6aa95626870a1f54fb4c3bb6db0884bf0cd8"
+    },
+    {
+      "asset": "learning-library",
+      "status": "pass",
+      "blocking": false,
+      "sourceSha256": "90a96491a9e0a295a6fd6d2621cce0ef2f3f063977251ef963c23e0bb77f323d",
+      "deploySha256": "90a96491a9e0a295a6fd6d2621cce0ef2f3f063977251ef963c23e0bb77f323d"
+    }
+  ],
+  "signals": [
+    {
+      "id": "asset-identity",
+      "description": "Pack/library identity, version, internal-preview state, and companion cross-links are consistent.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-and-unit-coverage",
+      "description": "All 6 official AP French Language & Culture units, 36 CED topics (1.1-6.6, min >= 6/topic), and 4 skills are covered.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "one-best-answer",
+      "description": "Every pilot item and chapter check has 4 distinct choices, valid key, exact 55/55/55/55 A-D distribution, zero KC lexical leakage, 0% KC tied-or-longer rate, and < 1.25x choice-length parity.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "substantive-feedback",
+      "description": "Every item has unique rationale >= 115 chars and 4 distinct option-specific explanations >= 10 words; every KC has rationale >= 90 chars; every flashcard back >= 80 chars.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "learning-alignment",
+      "description": "Every item resolves to an internal objective, topic, chapter, section route, and Course Skill.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-inventory",
+      "description": "All native study layers (6 chapters, 24 sections, 24 checks, 24 cards, 6 aids, 6 diagrams, 6 quick ref, 30 glossary, 6 playbooks, 4 FRQ workshops, 10 sessions, routes) match declared counts.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "library-content-structure",
+      "description": "Native chapters, sections, diagrams, and FRQ workshops meet structural, accessibility, uniqueness, and depth invariants.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "source-and-provenance",
+      "description": "Reputable public HTTPS references (College Board, TV5MONDE, Académie française, BnF Gallica) and native-original provenance markers are complete.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "rights-boundary",
+      "description": "Restricted College Board content, copied-question, and release flags remain closed pending independent review.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "accessibility-boundary",
+      "description": "Text-first, linear-reading-order, hands-free, and non-essential-visual accessibility gates are declared on pack and every item.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "expert-review-boundary",
+      "description": "Independent AP French Language & Culture subject-expert review remains pending and release-blocking.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "psychometric-boundary",
+      "description": "Pilot remains uncalibrated, unreleased, non-predictive, and non-official.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "text-hygiene",
+      "description": "Clean UTF-8 French diacritics, zero ? mojibake, zero replacement characters, zero broken punctuation, and zero doubled-word defects.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "framework-verification",
+      "description": "Programmatic verification of AP French exam weights, units, and 36 topics passes 100%.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "prompt-originality",
+      "description": "Zero exact or high-similarity duplicate prompts (>= 0.80 Jaccard) across all 220 items.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "blueprint-core-integrity",
+      "description": "ap_blueprint_coverage_core reports zero structural gaps, zero empty library layers, zero unresolved cross-references, and zero test-wiseness advisories.",
+      "status": "pass",
+      "findingCount": 0
+    },
+    {
+      "id": "deployment-parity",
+      "description": "Source and deployment mirrors are byte-identical when present.",
+      "status": "pass",
+      "findingCount": 0
+    }
+  ],
+  "findings": []
+}

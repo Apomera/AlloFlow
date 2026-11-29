@@ -46,10 +46,13 @@ const RUNTIME = [
   { from: 'packets_audio_kit.js', how: 'adds a script (MP3 encoder)', files: ['lame.min.js'] },
   { from: 'word_sounds_core.js', how: 'adds a script', files: ['word_sounds_pronunciations.js', 'word_sounds_phonemes_en.js'] },
   { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js'] },
+  { from: 'packets_handoff.js', how: 'adds a script (one-toggle sealed QR)', files: ['packets_qr_crypto.js'] },
+  { from: 'packets-cat.js', how: 'fetch (pre-session mixed-tier CAT audio pool index)', files: ['packets_cat_pools/index.json'] },
 ];
 // Lists the pages read, and the files they name.
 const INDEXES = [
   { from: 'packets-make.js', list: 'word_audio_shards/index.json', how: 'the word store: fetches only the files its index names', kind: 'word-audio-index' },
+  { from: 'packets-cat.js', list: 'packets_cat_pools/index.json', how: 'pre-session mixed-level CAT audio pools (one loaded before Start)', kind: 'cat-pool-index' },
   { from: 'word_sounds_symbols_en.js', how: 'picture shards ("url" in its shard list), fetched by packets-make.js, packets-read-along.js, packets_vocab_media.js', kind: 'url-list' },
   { from: 'packets_vocab_bank_en.js', how: 'vocabulary bank shards ("url"), fetched by its load()/loadLetter()', kind: 'url-list' },
   { from: 'reading_symbols_ext_en.js', how: 'more picture shards ("url"), fetched through its fetchFn', kind: 'url-list' },
@@ -158,6 +161,14 @@ function plan(options) {
       if (index.format !== 'alloflow-word-audio-index/1' || !index.shards) fail(idx.list + ' is not a word store index.');
       const dir = path.posix.dirname(idx.list);
       const names = Object.values(index.shards).map((s) => s.file);
+      names.forEach((n) => { if (!/^[a-z0-9_][a-z0-9_-]*\.json$/.test(n)) fail(idx.list + ' names an odd file: ' + n); want(dir + '/' + n, idx.list + ' (' + idx.how + ')'); });
+      runtime.push({ file: dir + '/<' + names.length + ' files named by index.json>', from: idx.from + ':' + lineOf(text, idx.list), how: idx.how });
+    } else if (idx.kind === 'cat-pool-index') {
+      if (!files.has(idx.list)) continue;
+      const index = JSON.parse(read(idx.list));
+      if (index.format !== 'alloflow-cat-pool-index/1' || !Array.isArray(index.pools)) fail(idx.list + ' is not a CAT pool index.');
+      const dir = path.posix.dirname(idx.list);
+      const names = index.pools.map((p) => p.file);
       names.forEach((n) => { if (!/^[a-z0-9_][a-z0-9_-]*\.json$/.test(n)) fail(idx.list + ' names an odd file: ' + n); want(dir + '/' + n, idx.list + ' (' + idx.how + ')'); });
       runtime.push({ file: dir + '/<' + names.length + ' files named by index.json>', from: idx.from + ':' + lineOf(text, idx.list), how: idx.how });
     } else if (idx.kind === 'url-list') {

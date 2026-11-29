@@ -254,7 +254,7 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
               type="text"
               value={val}
               onChange={handleChange}
-              onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && placeBankPick()) e.preventDefault(); }}
+              onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && placeBankPick()) e.preventDefault(); }}
               readOnly={status === 'success'}
               className={`
                   min-h-11 text-center border-b-2 px-1 py-0.5 text-sm font-bold transition-all motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus:ring-2 focus-visible:ring-2 focus:ring-indigo-400 rounded-t
@@ -448,9 +448,12 @@ const WordSoundsReviewPanel = ({
     // inside an async loop is the value from the render that created the
     // closure, so it cannot serialise anything. The ref can.
     const gapBusyRef = React.useRef(false);
-    React.useEffect(() => () => {
-        unmountedRef.current = true;
-        if (typeof window !== 'undefined') window._currentPhonemeSeqId = null;
+    React.useEffect(() => {
+        _ensureMiscComponentsA11yCss();
+        return () => {
+            unmountedRef.current = true;
+            if (typeof window !== 'undefined') window._currentPhonemeSeqId = null;
+        };
     }, []);
     // Runs one gap and RETURNS its tally. It does not write the outcome line,
     // so the same function serves a single fix and a combined run without the
@@ -591,7 +594,7 @@ const WordSoundsReviewPanel = ({
             const topEl = top && (top.container || top.element || top);
             if (topEl && topEl !== container) return;
         }
-        if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
+        if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === 'Escape') { event.preventDefault(); if (onEscape) onEscape(); return; }
         if (event.key !== 'Tab') return;
         const hasLayout = typeof container.getClientRects === 'function' && container.getClientRects().length > 0;
@@ -689,9 +692,10 @@ const WordSoundsReviewPanel = ({
             if (pollTimer) clearTimeout(pollTimer);
         };
     }, [preloadedWords, isTeacherSpoken]);
-    const PHONEME_BANK = {
+    const _sharedBank = (typeof window !== 'undefined' && (window.AlloPhonemeBankData || (window.AlloModules && window.AlloModules.PhonemeBankData))) || null;
+    const PHONEME_BANK = (_sharedBank && _sharedBank.PHONEME_BANK) || {
         'Consonants': ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'y', 'z'],
-        'Digraphs': ['sh', 'zh', 'ch', 'th', 'wh', 'ph', 'ck', 'ng', 'q'],
+        'Digraphs': ['sh', 'zh', 'ch', 'th', 'dh', 'wh', 'ph', 'ck', 'ng', 'q'],
         // 'schwa' sits with the short vowels because that is where a teacher
         // looks for it, though pedagogically it is its own thing: the reduced
         // vowel of any unstressed syllable, spellable with any vowel letter.
@@ -774,6 +778,9 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
     };
     const resolvePhonemeDisplay = (key) => {
         const anchors = (typeof window !== 'undefined' && window.__alloAnchor && window.__alloAnchor.GRAPHOPHONEME_ANCHORS) || {};
+        if (_sharedBank && typeof _sharedBank.resolveDisplay === 'function') {
+            return _sharedBank.resolveDisplay(key, anchors);
+        }
         const a = anchors[key];
         if (a) return {
             ipa: a.ipa || normalizePhoneme(key).ipa || key,
@@ -781,6 +788,11 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
             keyWord: a.keyWord || ''
         };
         return { ipa: _bankIpaFallback[key] || normalizePhoneme(key).ipa || key, graphemes: [key], keyWord: '' };
+    };
+    const _phonemeGuideLookup = (key) => {
+        if (typeof PHONEME_GUIDE !== 'undefined' && PHONEME_GUIDE && PHONEME_GUIDE[key]) return PHONEME_GUIDE[key];
+        if (_sharedBank && _sharedBank.PHONEME_GUIDE && _sharedBank.PHONEME_GUIDE[key]) return _sharedBank.PHONEME_GUIDE[key];
+        return null;
     };
     // Descriptive keys have no letter to show, so they get their conventional
     // written form. Schwa's is the IPA symbol itself — it is the one sound with
@@ -885,7 +897,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
     };
     return (
         <div role="presentation" className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300">
-            <div ref={reviewDialogRef} role="dialog" aria-modal="true" aria-labelledby="word-sounds-review-title" aria-describedby="word-sounds-review-description" tabIndex={-1} onKeyDown={(event) => { const nested = event.target?.closest?.('[role="alertdialog"]'); if (nested) return; trapReviewFocus(event, reviewDialogRef.current, requestBackToSetup); }} className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-4xl w-full max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-hidden flex flex-col">
+            <div ref={reviewDialogRef} role="dialog" aria-modal="true" data-ws-review-dialog="true" aria-labelledby="word-sounds-review-title" aria-describedby="word-sounds-review-description" tabIndex={-1} onKeyDown={(event) => { const nested = event.target?.closest?.('[role="alertdialog"]'); if (nested) return; trapReviewFocus(event, reviewDialogRef.current, requestBackToSetup); }} className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-4xl w-full max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-hidden flex flex-col">
                 <div className="p-4 sm:p-6 border-b bg-gradient-to-r from-pink-700 to-violet-700 text-white flex-shrink-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 id="word-sounds-review-title" className="text-xl sm:text-2xl font-black">{t('word_sounds.pre_activity_review') || '📋 Pre-Activity Review'}</h2>
@@ -897,7 +909,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                 aria-controls="word-sounds-counting-guide"
                                 onClick={() => setIsCountingGuideOpen((open) => !open)}
                                 onKeyDown={(event) => {
-                                    if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
+                                    if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                                     if (event.key === 'Escape' && isCountingGuideOpen) {
                                         event.preventDefault();
                                         event.stopPropagation();
@@ -1390,7 +1402,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                     value={wordFilterQuery}
                                     onChange={(e) => setWordFilterQuery(e.target.value)}
                                     onKeyDown={(e) => {
-                                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                         if (e.key === 'Escape' && wordFilterQuery) {
                                             e.preventDefault();
                                             e.stopPropagation();
@@ -2266,7 +2278,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                             placeholder={t('word_sounds.image_refine_placeholder') || 'e.g., make it cuter, add a banana'}
                                                                             className="flex-1 min-h-11 text-xs border border-yellow-300 rounded-lg px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus:ring-2 focus:ring-yellow-400"
                                                                             onKeyDown={(e) => {
-                                                                                if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                                                                if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                                                                 const promptText = String(imageRefinementInputs[idx] || '').trim();
                                                                                 if (e.key === 'Enter' && onRefineImage && promptText && !isGeneratingImage(idx)) {
                                                                                     if (!_wsAiUsable('images', onRefineImage)) {
@@ -2340,7 +2352,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
             </div>
             {showProbeEndConfirm && (
                 <div role="presentation" className="fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4">
-                    <div ref={probeConfirmRef} role="alertdialog" aria-modal="true" aria-labelledby="probe-end-title" aria-describedby="probe-end-message" tabIndex={-1} onKeyDown={(event) => { event.stopPropagation(); trapReviewFocus(event, probeConfirmRef.current, () => setShowProbeEndConfirm(false)); }} className="w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl">
+                    <div ref={probeConfirmRef} data-probe-confirm-dialog="true" role="alertdialog" aria-modal="true" aria-labelledby="probe-end-title" aria-describedby="probe-end-message" tabIndex={-1} onKeyDown={(event) => { event.stopPropagation(); trapReviewFocus(event, probeConfirmRef.current, () => setShowProbeEndConfirm(false)); }} className="w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl">
                         <h3 id="probe-end-title" className="text-lg font-black text-slate-900">End probe early?</h3>
                         <p id="probe-end-message" className="mt-2 text-sm text-slate-700">Current probe progress will be lost.</p>
                         <div className="mt-5 flex justify-end gap-2">
@@ -2353,6 +2365,19 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
         </div>
     );
 };
+
+function _ensureMiscComponentsA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-misc-components-a11y-css')) return;
+    const st = document.createElement('style');
+    st.id = 'allo-misc-components-a11y-css';
+    st.textContent =
+        '[data-ws-review-dialog="true"] button,[data-ws-review-dialog="true"] a,[data-ws-review-dialog="true"] input,[data-ws-review-dialog="true"] select,[data-ws-review-dialog="true"] textarea,[data-ws-review-dialog="true"] summary,[data-probe-confirm-dialog="true"] button{touch-action:manipulation;}' +
+        '[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
+        '@media (forced-colors: active){[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+        '@media (prefers-reduced-motion: reduce){[data-ws-review-dialog="true"],[data-ws-review-dialog="true"] *,[data-ws-review-dialog="true"] *::before,[data-ws-review-dialog="true"] *::after,[data-probe-confirm-dialog="true"],[data-probe-confirm-dialog="true"] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+    document.head.appendChild(st);
+}
 
 // ─── DictationButton (UDL Action & Expression — Speech-to-Text) ───────────────
 // Lightweight, browser-guarded speech-to-text button that appends dictated

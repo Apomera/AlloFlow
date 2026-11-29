@@ -14,6 +14,8 @@ function boot(record) {
     url: 'https://example.test/app/', runScripts: 'outside-only', virtualConsole: new VirtualConsole(),
   }).window;
   windows.push(w);
+  // 2026-11-27 (Item 3.4): diagnostics panel is educator-only.
+  w.__alloPendingCoachPosture = 'educator';
   w.setTimeout = globalThis.setTimeout;
   w.clearTimeout = globalThis.clearTimeout;
   w.fetch = vi.fn(() => new Promise(() => {}));
@@ -57,10 +59,10 @@ describe('diagnostics Send while log entries keep arriving', () => {
     expect(w.fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('confirms in one click when the 8,000-character cut lands inside a URL', () => {
+  it('confirms in one click even with 15 long-URL stack errors in the local buffer (2026-11-27 Item 3.4)', () => {
     const stack = Array.from({ length: 25 }, (_, i) => `    at fn${i} (https://alloflow.org/static/js/main.abc123.js:${i + 1}:${i * 7})`).join('\n');
     const { $ } = boot(a => { for (let i = 0; i < 15; i++) a.record('error', 'Uncaught TypeError #' + i, 'main.js', 10, 2, 'Error: boom\n' + stack); });
-    expect($('aer-report-what').value.length).toBeLessThanOrEqual(8000);
+    expect($('aer-choices-preview').textContent).toContain('"schema": "bug_report_v2"');
     $('aer-review-confirm').click();
     expect($('aer-review-confirm').checked).toBe(true);
     expect($('aer-review-notice').textContent).toBe('');

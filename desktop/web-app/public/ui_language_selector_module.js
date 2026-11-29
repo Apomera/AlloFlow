@@ -20,6 +20,38 @@ var RefreshCw = _lazyIcon('RefreshCw');
 var FolderOpen = _lazyIcon('FolderOpen');
 var Download = _lazyIcon('Download');
 var ArrowRight = _lazyIcon('ArrowRight');
+const _UI_LANGUAGE_SELECTOR_A11Y_CSS = `
+[data-ui-language-selector="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-ui-language-selector="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-ui-language-selector="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-language-selector="true"],
+  [data-ui-language-selector="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+const _ensureUiLanguageSelectorA11yCss = () => {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-ui-language-selector-a11y-css")) return;
+  const s = document.createElement("style");
+  s.id = "allo-ui-language-selector-a11y-css";
+  s.textContent = _UI_LANGUAGE_SELECTOR_A11Y_CSS;
+  document.head.appendChild(s);
+};
 const UiLanguageSelector = (props = {}) => {
   const _langCtx = typeof window !== "undefined" && window.AlloLanguageContext || LanguageContext;
   const { t, currentUiLanguage, setUiLanguage, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack } = (_langCtx ? useContext(_langCtx) : null) || {};
@@ -102,6 +134,7 @@ const UiLanguageSelector = (props = {}) => {
   const fileInputRef = useRef(null);
   const manualInputRef = useRef(null);
   useEffect(() => {
+    _ensureUiLanguageSelectorA11yCss();
     let cancelled = false;
     let activeCtrl = null;
     const offlineOnly = typeof window !== "undefined" && window.__alloOfflineOnly === true;
@@ -220,7 +253,7 @@ const UiLanguageSelector = (props = {}) => {
   if (isTranslating) {
     const _rawProgress = Number(progress);
     const clampedProgress = Number.isFinite(_rawProgress) ? Math.max(0, Math.min(100, Math.round(_rawProgress))) : 0;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col justify-center min-w-[260px] px-4 py-3 select-none bg-white rounded-lg border border-indigo-100 shadow-md animate-in motion-reduce:animate-none fade-in zoom-in-95", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-black text-indigo-800 mb-3 uppercase tracking-wider items-center" }, /* @__PURE__ */ React.createElement("span", { className: "truncate max-w-[180px]" }, statusMessage || languageCopy("language_selector.translating", "Translating...")), /* @__PURE__ */ React.createElement("span", { className: "shrink-0 ml-2" }, clampedProgress, "%")), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { "data-ui-language-selector": "true", className: "flex flex-col justify-center min-w-[260px] px-4 py-3 select-none bg-white rounded-lg border border-indigo-100 shadow-md animate-in motion-reduce:animate-none fade-in zoom-in-95", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-black text-indigo-800 mb-3 uppercase tracking-wider items-center" }, /* @__PURE__ */ React.createElement("span", { className: "truncate max-w-[180px]" }, statusMessage || languageCopy("language_selector.translating", "Translating...")), /* @__PURE__ */ React.createElement("span", { className: "shrink-0 ml-2" }, clampedProgress, "%")), /* @__PURE__ */ React.createElement(
       "div",
       {
         role: "progressbar",
@@ -228,6 +261,7 @@ const UiLanguageSelector = (props = {}) => {
         "aria-valuemin": 0,
         "aria-valuemax": 100,
         "aria-valuenow": clampedProgress,
+        "aria-valuetext": `${clampedProgress}%`,
         className: "w-full bg-slate-100 rounded-full h-4 overflow-hidden border border-slate-400 inner-shadow mb-2",
         dir: "ltr"
       },
@@ -242,7 +276,7 @@ const UiLanguageSelector = (props = {}) => {
   }
   const activeLanguageEntry = commonLanguages.find((l) => l.value === currentUiLanguage) || null;
   const activeLanguageTitle = activeLanguageEntry ? optionLabel(activeLanguageEntry) : String(currentUiLanguage || "English");
-  return /* @__PURE__ */ React.createElement("div", { className: "relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-xl shadow-sm p-1 flex items-center gap-1 transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg text-indigo-700", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Globe, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-ui-language-selector": "true", className: "relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-xl shadow-sm p-1 flex items-center gap-1 transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg text-indigo-700", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Globe, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(
     "select",
     {
       value: commonLanguages.some((l) => l.value === currentUiLanguage) ? currentUiLanguage : "Custom",
@@ -314,7 +348,7 @@ const UiLanguageSelector = (props = {}) => {
       onKeyDown: (e) => {
         if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229) return;
         if (e.altKey || e.ctrlKey || e.metaKey) return;
-        if (e.key === "Enter") handleManualSubmit();
+        if (e.key === "Enter" && !e.shiftKey) handleManualSubmit();
         else if (e.key === "Escape" && manualInput) {
           e.preventDefault();
           e.stopPropagation();

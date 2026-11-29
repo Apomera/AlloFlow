@@ -12457,7 +12457,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // Header controls: 44px targets; a pressed toggle is filled. The host restyles
       // bg-white / text-indigo-700 for its dark and contrast themes.
       function mmHeadBtn(pressed) {
-        return 'inline-flex items-center min-h-[44px] px-2.5 rounded-lg border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors ' +
+        return 'inline-flex items-center min-h-[44px] px-2.5 rounded-lg border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none ' +
           (pressed ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-200 bg-white text-indigo-700 hover:border-indigo-400');
       }
       var React = ctx.React;
@@ -13350,7 +13350,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (evaCanvas && evaCanvas._evaCleanup) evaCanvas._evaCleanup();
                 if (typeof stopMissionAmbient === 'function') stopMissionAmbient();
                 setStemLabTool(null);
-              }, className: 'inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg border border-white/15 bg-white/10 hover:bg-slate-700 transition-colors shrink-0', 'aria-label': t('stem.moonmission.back_to_stem_lab', 'Back to STEAM Lab') },
+              }, className: 'inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg border border-white/15 bg-white/10 hover:bg-slate-700 transition-colors motion-reduce:transition-none shrink-0', 'aria-label': t('stem.moonmission.back_to_stem_lab', 'Back to STEAM Lab') },
               h(ArrowLeft, { size: 18 })
             ),
             h('svg', { width: 44, height: 44, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
@@ -13442,7 +13442,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var status = phase >= 10 || i < phase ? 'completed' : i === phase ? 'active' : 'pending';
                     return h('div', {
                       key: i, title: p.name,
-                      className: 'flex-1 h-1.5 rounded-full transition-all ' +
+                      className: 'flex-1 h-1.5 rounded-full transition-all motion-reduce:transition-none ' +
                         (status === 'completed' ? 'bg-emerald-400' : status === 'active' ? 'bg-cyan-300 animate-pulse motion-reduce:animate-none' : 'bg-white/15')
                     });
                   })
@@ -13574,7 +13574,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return h('button', { type: 'button',
                 key: oi,
                 onClick: function() { resolveEvent(d.activeEvent, opt); },
-                className: 'w-full text-left p-3 rounded-lg border transition-all hover:scale-[1.01] active:scale-[0.99] ' +
+                className: 'w-full text-left p-3 rounded-lg border transition-all motion-reduce:transition-none hover:scale-[1.01] active:scale-[0.99] ' +
                   (diffSettings.showOptimalHint && isOptimal ? 'bg-green-500/10 border-green-500/30 hover:border-green-400/50' : 'bg-white/5 border-white/10 hover:border-amber-400/40 hover:bg-amber-500/5')
               },
                 h('div', { className: 'flex items-center gap-2 mb-1' },
@@ -13593,7 +13593,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           h('details', { className: 'mt-3' },
-            h('summary', { className: 'text-[0.6875rem] text-slate-400 cursor-pointer hover:text-slate-200 transition-colors' }, t('stem.moonmission.what_really_happened', '\uD83D\uDCDA What really happened?')),
+            h('summary', { className: 'text-[0.6875rem] text-slate-400 cursor-pointer hover:text-slate-200 transition-colors motion-reduce:transition-none' }, t('stem.moonmission.what_really_happened', '\uD83D\uDCDA What really happened?')),
             h('p', { className: 'text-[0.6875rem] text-indigo-300 mt-1 pl-3 leading-relaxed' }, d.activeEvent.historical)
           )
         ),
@@ -13622,7 +13622,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               upd('eventPhaseTarget', null);
               if (typeof target === 'number' && target > phase) setPhase(target);
             },
-            className: 'w-full mt-3 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-md transition-all'
+            className: 'w-full mt-3 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-md transition-all motion-reduce:transition-none'
           }, t('stem.moonmission.continue_mission', '\uD83D\uDE80 Continue Mission'))
         ),
 
@@ -13666,7 +13666,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (typeof announceToSR === 'function') announceToSR('Incorrect. ' + whyLine + ' The correct answer is ' + QUIZ_BANK[quizIdx].opts[QUIZ_BANK[quizIdx].a] + '. ' + QUIZ_BANK[quizIdx].fact);
                   }
                 },
-                className: 'w-full text-left px-3 py-2 rounded-lg text-[0.6875rem] transition-all border ' +
+                className: 'w-full text-left px-3 py-2 rounded-lg text-[0.6875rem] transition-all motion-reduce:transition-none border ' +
                   (showResult && isCorrect ? 'bg-green-600/20 border-green-500 text-green-300' :
                    showResult && isSelected && !isCorrect ? 'bg-red-600/20 border-red-500 text-red-300' :
                    'bg-white/5 border-white/10 text-slate-300 hover:border-indigo-400/40 hover:bg-indigo-500/10')
@@ -13935,7 +13935,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     role: 'radio',
                     'aria-checked': isSelected ? 'true' : 'false',
                     onClick: function() { upd('difficulty', key); },
-                    className: 'rounded-lg p-2 border text-center transition-all ' +
+                    className: 'rounded-lg p-2 border text-center transition-all motion-reduce:transition-none ' +
                       (isSelected ? 'bg-indigo-600/30 border-indigo-500 ring-1 ring-indigo-400' : 'bg-white/5 border-white/10 hover:border-indigo-400/40')
                   },
                     h('div', { className: 'text-lg', 'aria-hidden': 'true' }, diff.icon),
@@ -14012,7 +14012,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (addToast) addToast('Couldn\'t reach AI \u2014 using default briefing.', 'error');
                   });
                 },
-                className: 'w-full py-2 rounded-lg text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all disabled:opacity-60'
+                className: 'w-full py-2 rounded-lg text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all motion-reduce:transition-none disabled:opacity-60'
               }, d.aiBriefingLoading
                 ? '\u231B Customizing mission\u2026'
                 : (d.aiBriefing ? '\uD83D\uDD04 Regenerate from source text' : '\u2728 Customize from my source text'))
@@ -14035,7 +14035,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               addXP(10);
               if (addToast) addToast('\uD83D\uDE80 Mission authorized! Difficulty: ' + DIFFICULTIES[difficulty].label, 'success');
             },
-            className: 'w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 shadow-lg transition-all hover:scale-[1.01]'
+            className: 'w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 shadow-lg transition-all motion-reduce:transition-none hover:scale-[1.01]'
           }, t('stem.moonmission.begin_mission_proceed_to_launch', '\uD83D\uDE80 Begin Mission \u2014 Proceed to Launch'))
         ),
 
@@ -14656,7 +14656,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (!d.launchAwarded) { upd('launchAwarded', true); addXP(20); }
                     if (addToast) addToast('\uD83C\uDF0D Orbit achieved! Preparing trans-lunar injection.', 'success');
                   },
-                  className: 'px-4 py-2 rounded-lg text-xs font-bold text-white bg-green-700 hover:bg-green-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                  className: 'px-4 py-2 rounded-lg text-xs font-bold text-white bg-green-700 hover:bg-green-800 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed'
                 }, t('stem.moonmission.proceed_to_orbit', '\u2705 Proceed to Orbit'))
               )
             )
@@ -14932,7 +14932,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
                   mmFocusWhenReady('[data-tli-plan]');
                   if (typeof announceToSR === 'function') announceToSR('S-IVB ignition commanded. Inspect the finite burn and review engine cutoff before continuing.');
                 },
-                className: 'w-full py-3 rounded-xl text-sm font-bold text-white shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed ' +
+                className: 'w-full py-3 rounded-xl text-sm font-bold text-white shadow-lg transition-all motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ' +
                   (go ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700'
                       : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700')
               }, go ? t('stem.moonmission.execute_tli_go', '\uD83D\uDE80 Execute TLI Burn \u2014 GO')
@@ -15245,7 +15245,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
               'data-descent-begin': true,
               title: t('stem.moonmission.begin_powered_descent_piloting', 'Begin powered descent piloting'),
               onClick: function() { var start = mmSelectedDescentStart(d); upd('descentStart', start); upd('descentMode', start.source === 'practice' ? 'practice' : 'approach'); upd('descentStarted', true); },
-              className: 'px-8 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-700 hover:to-orange-700 shadow-lg transition-all hover:scale-[1.02]'
+              className: 'px-8 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-700 hover:to-orange-700 shadow-lg transition-all motion-reduce:transition-none hover:scale-[1.02]'
             }, t('stem.moonmission.begin_descent_take_the_controls', '\uD83D\uDE80 Begin Descent \u2014 Take the Controls!'))
           ),
           // Game canvas (after onboarding)
@@ -16170,7 +16170,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
             h('button', { type: 'button',
               title: t('stem.moonmission.begin_eva_on_the_lunar_surface', 'Begin EVA on the lunar surface'),
               onClick: function() { upd('evaStarted', true); },
-              className: 'px-8 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-700 hover:to-orange-700 shadow-lg transition-all hover:scale-[1.02]'
+              className: 'px-8 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-700 hover:to-orange-700 shadow-lg transition-all motion-reduce:transition-none hover:scale-[1.02]'
             }, t('stem.moonmission.step_onto_the_moon_begin_eva', '👨‍🚀 Step Onto the Moon · Begin EVA'))
           ),
           d.evaStarted && h('div', { className: 'bg-gradient-to-b from-slate-900 to-slate-800 rounded-xl overflow-hidden border border-slate-700' },
@@ -16186,7 +16186,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
                   onClick: function() {
                     upd('webglError', false);
                   },
-                  className: 'px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white font-semibold rounded-lg shadow-md transition-colors'
+                  className: 'px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white font-semibold rounded-lg shadow-md transition-colors motion-reduce:transition-none'
                 }, t('stem.moonmission.retry_3d_mode', 'Retry 3D Mode'))
               ) : h('canvas', {
                 'data-eva-canvas': 'true',

@@ -145,6 +145,25 @@ function famannAnnounce(message) {
   } catch (_) {
   }
 }
+const FAMANN_A11Y_CSS_ID = "allo-famann-a11y-css";
+function _ensureFamannA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById(FAMANN_A11Y_CSS_ID)) return;
+  const style = document.createElement("style");
+  style.id = FAMANN_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-famann-root="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-famann-root="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    "@media (forced-colors: active) {",
+    '  [data-famann-root="true"] [role="dialog"] { border: 2px solid CanvasText !important; }',
+    '  [data-famann-root="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    "}",
+    "@media (prefers-reduced-motion: reduce) {",
+    '  [data-famann-root="true"], [data-famann-root="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    "}"
+  ].join("\n");
+  document.head.appendChild(style);
+}
 function FamilyAnnouncementsPanel(props) {
   const { onClose, t, addToast = (() => {
   }), callGemini = null } = props;
@@ -199,6 +218,7 @@ function FamilyAnnouncementsPanel(props) {
   React.useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || typeof document === "undefined") return void 0;
+    _ensureFamannA11yCss();
     const previousFocus = document.activeElement;
     const trapStack = window.__alloFocusTrapStack || (window.__alloFocusTrapStack = []);
     const trap = { root: dialog };
@@ -266,8 +286,8 @@ function FamilyAnnouncementsPanel(props) {
     if (!dialog.contains(document.activeElement)) (first || dialog).focus();
     const onKeyDown = (event) => {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
+      if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
-        if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
         event.preventDefault();
         event.stopPropagation();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
@@ -390,7 +410,19 @@ function FamilyAnnouncementsPanel(props) {
       }
       addToast(tt("famann.copy_failed", "Could not copy automatically — select the text and copy manually."), "warning");
     };
-    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      Promise.resolve(window.alloCopyText(payload)).then((ok) => {
+        if (ok) {
+          markCopied();
+          return;
+        }
+        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }, fallbackCopy);
+    } else if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
     } else {
       fallbackCopy();
@@ -510,6 +542,7 @@ function FamilyAnnouncementsPanel(props) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
+      "data-famann-root": "true",
       className: "fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4",
       style: { zIndex: 260 },
       role: "presentation",
@@ -538,6 +571,7 @@ function FamilyAnnouncementsPanel(props) {
           if (tb.id !== "saved") setViewId(null);
         },
         onKeyDown: (e) => {
+          if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           let next = null;
           if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
           else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;

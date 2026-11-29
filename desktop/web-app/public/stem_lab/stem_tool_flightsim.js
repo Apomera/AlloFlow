@@ -35109,6 +35109,24 @@ function getFlightCityLayout(city) {
             } });
           }, style: { minHeight: '44px', maxWidth: '100%', boxSizing: 'border-box', margin: '8px 0', padding: '10px 12px', color: '#fff', background: '#1e293b', border: '1px solid #94a3b8', borderRadius: '8px', cursor: 'pointer', font: 'inherit', overflowWrap: 'anywhere' } },
           __alloT('common.download', 'Download') + ' ' + __alloT('stem.flightsim.flight_practice_journal', 'Flight practice journal') + ' (JSON)'),
+          h('button', { type: 'button', onClick: function() {
+            var j = createFlightPracticeJournalExport(dataRef.current, null);
+            var n = Array.isArray(j.history) ? j.history.length : 0;
+            var cur = j.current || {};
+            var clean = ('Flight practice journal. ' + (n + (j.current ? 1 : 0)) + ' saved flight review' + ((n + (j.current ? 1 : 0)) === 1 ? '' : 's') +
+              (cur.airborneSeconds != null ? ('. Current flight airborne time ' + Math.round(cur.airborneSeconds) + ' seconds') : '') +
+              (cur.bestStableSeconds != null ? (', longest steady hold ' + Math.round(cur.bestStableSeconds) + ' seconds') : '') + '.').replace(/\s+/g, ' ').trim();
+            try {
+              if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) {
+                if (typeof addToast === 'function') addToast('Audio is muted in top bar', 'info');
+                return;
+              }
+            } catch (_) {}
+            if (typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+            try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+          }, style: { minHeight: '44px', maxWidth: '100%', boxSizing: 'border-box', margin: '8px 0 8px 8px', padding: '10px 12px', color: '#fff', background: '#1e293b', border: '1px solid #94a3b8', borderRadius: '8px', cursor: 'pointer', font: 'inherit' } },
+          __alloT('stem.flightsim.listen_journal', '🔊 Listen')),
           h('p', { 'data-flight-journal-export-status': true, role: 'status', 'aria-live': 'polite', 'aria-atomic': true, style: { margin: '8px 0', color: '#e2e8f0' } },
             journalExportFeedback && isCurrentJournalExport(journalExportFeedback.request) &&
               h('span', { key: journalExportFeedback.request.id }, journalExportFeedback.started ?

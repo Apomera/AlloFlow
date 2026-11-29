@@ -143,7 +143,8 @@ describe('educator evaluation user manual', () => {
   });
 
   it('keeps the manual reading controls labelled, keyboard-capable, and outside headings', () => {
-    expect(MANUAL).toContain('min-width:28px;min-height:28px');
+    // 2026-11-27: reading control buttons were upgraded from 28x28 to 44x44px touch targets.
+    expect(MANUAL).toContain('min-width:44px;min-height:44px');
     expect(MANUAL).toContain("'Read section aloud: ' + sectionLabel");
     expect(MANUAL).toContain("h2.insertAdjacentElement('afterend', btn)");
     expect(MANUAL).toContain("n.querySelectorAll('p, li, dt, dd, h3, h4, caption, th, td, figcaption')");

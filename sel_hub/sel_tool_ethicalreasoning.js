@@ -967,6 +967,56 @@ window.SelHub = window.SelHub || {
         ),
 
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('ethicalReasoning', h, ctx) : null),
+        (function() {
+          var buildTxt = function() {
+            var reflections = Array.isArray(d.reflections) ? d.reflections : [];
+            var lines = ['Ethical Reasoning Lab — Summary', 'Current tab: ' + tab + ' | Saved reflections: ' + reflections.length];
+            if (d.selectedDilemma) lines.push('Active dilemma: ' + d.selectedDilemma);
+            if (reflections.length) {
+              lines.push('', 'RECENT REFLECTIONS:');
+              reflections.slice(-5).reverse().forEach(function(r) {
+                var txt = typeof r === 'string' ? r : (r && (r.text || r.response || r.summary) || '');
+                if (txt) lines.push('- ' + String(txt).trim());
+              });
+            }
+            return lines.join('\n');
+          };
+          var toast = typeof addToast === 'function' ? addToast : function() {};
+          var ann = (ctx && typeof ctx.announceToSR === 'function') ? ctx.announceToSR : function() {};
+          var speak = function() {
+            var clean = buildTxt().replace(/\s+/g, ' ').trim();
+            try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { toast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
+            if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
+            try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+          };
+          var copy = function() {
+            var body = buildTxt();
+            var okFn = function() { toast('Ethical reasoning summary copied to clipboard', 'success'); ann('Ethical reasoning summary copied to clipboard.'); };
+            var errFn = function() { toast('Copy failed — try Download .txt', 'warning'); };
+            if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
+            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
+            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
+            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
+            fallbackFn();
+          };
+          var dl = function() {
+            try {
+              var blob = new Blob([buildTxt()], { type: 'text/plain;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var link = document.createElement('a'); link.href = url; link.download = 'sel-ethical-reasoning.txt';
+              document.body.appendChild(link); link.click(); document.body.removeChild(link);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+              toast('Downloaded sel-ethical-reasoning.txt', 'success'); ann('Ethical reasoning summary downloaded.');
+            } catch (_) { toast('Could not download file', 'warning'); }
+          };
+          return h('div', { className: 'no-print flex flex-wrap justify-end gap-2', role: 'group', 'aria-label': 'Read aloud and export Ethical Reasoning summary' },
+            h('button', { type: 'button', onClick: speak, className: 'px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold cursor-pointer' }, '🔊 Listen'),
+            h('button', { type: 'button', onClick: copy, className: 'px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold cursor-pointer' }, '📋 Copy summary'),
+            h('button', { type: 'button', onClick: dl, className: 'px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold cursor-pointer' }, '⬇ Download .txt')
+          );
+        })(),
         // Tabs
         h('div', { role: 'tablist', 'aria-label': 'Ethical Reasoning tabs', className: 'flex gap-1 bg-slate-100 rounded-xl p-1 border border-slate-400 flex-wrap' },
           _ethTabs.map(function(t, idx) {
@@ -1470,7 +1520,7 @@ window.SelHub = window.SelHub || {
             // Input
             h('div', { className: 'flex gap-2' },
               h('input', { 'aria-label': 'Your response to Socratic dialogue', type: 'text', value: d.dialogueInput || '', onChange: function(e) { upd('dialogueInput', e.target.value); },
-                onKeyDown: function(e) { if (e.key === 'Enter' && d.dialogueInput && d.dialogueInput.trim()) askSocratic(d.dialogueInput); },
+                onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && d.dialogueInput && d.dialogueInput.trim()) askSocratic(d.dialogueInput); },
                 placeholder: 'Share your reasoning...', disabled: aiLoading,
                 className: 'flex-1 text-sm p-3 border border-slate-400 rounded-xl outline-none focus:ring-2 focus:ring-indigo-300 disabled:opacity-40 bg-white text-slate-800'
               }),
@@ -1905,7 +1955,7 @@ window.SelHub = window.SelHub || {
                   };
                   return h('div', { className: 'flex gap-2' },
                     h('input', { 'aria-label': 'Socratic dialogue input for case study', type: 'text', value: d.caseStudySocraticInput || '', onChange: function(e) { upd('caseStudySocraticInput', e.target.value); },
-                      onKeyDown: function(e) { if (e.key === 'Enter') submitCaseStudySocratic(); },
+                      onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') submitCaseStudySocratic(); },
                       placeholder: 'Share your reasoning...', disabled: aiLoading,
                       className: 'flex-1 text-sm p-3 border border-slate-400 rounded-xl outline-none focus:ring-2 focus:ring-teal-300 disabled:opacity-40'
                     }),

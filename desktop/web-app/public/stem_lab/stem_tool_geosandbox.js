@@ -5602,7 +5602,7 @@ window.StemLab = window.StemLab || {
                     h('button', { type: 'button',
                       onClick: doGenerateSculpt,
                       disabled: sculptBusy,
-                      className: 'w-full px-3 py-2 rounded-lg text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all'
+                      className: 'w-full px-3 py-2 rounded-lg text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all motion-reduce:transition-none'
                     }, sculptBusy ? t('stem.geosandbox.sculpt_working', '… Creating') : ('✨ ' + (sculptRecipe ? t('stem.geosandbox.sculpt_regenerate', 'Regenerate') : t('stem.geosandbox.sculpt_create', 'Create sculpture')))),
                     voiceSupported && h('button', { type: 'button',
                       onClick: function() { toggleVoice(handleVoiceCommand, 'Listening. Say what to make or how to change it.'); },
@@ -5610,7 +5610,7 @@ window.StemLab = window.StemLab || {
                       'aria-pressed': voiceListening ? 'true' : 'false',
                       'aria-label': t('stem.geosandbox.voice_sculpt_title', 'Voice sculpt — speak to create and shape it, hands-free'),
                       title: t('stem.geosandbox.voice_sculpt_title', 'Voice sculpt — speak to create and shape it, hands-free'),
-                      className: 'w-full px-3 py-2 rounded-lg text-xs font-bold transition-all ' + (voiceListening ? 'bg-rose-600 text-white opacity-90' : 'bg-slate-900/50 text-fuchsia-200 border border-fuchsia-500/40 hover:bg-slate-900/80')
+                      className: 'w-full px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (voiceListening ? 'bg-rose-600 text-white opacity-90' : 'bg-slate-900/50 text-fuchsia-200 border border-fuchsia-500/40 hover:bg-slate-900/80')
                     }, voiceListening ? ('🔴 ' + t('stem.geosandbox.voice_listening', 'Listening… tap to stop')) : ('🎤 ' + t('stem.geosandbox.voice_sculpt', 'Voice sculpt'))),
                     voiceHeard && h('p', { className: 'text-[0.6875rem] text-fuchsia-200/70 italic', 'aria-live': 'polite' }, '“' + voiceHeard + '”'),
                     sculptRecipe && h('div', { className: 'pt-2 mt-1 border-t border-fuchsia-500/30 space-y-2' },
@@ -6188,10 +6188,10 @@ window.StemLab = window.StemLab || {
         ),h('div',null,h('span',{className:'geo-subject-badge'},t('stem.geosandbox.subject_badge','3D Solid Geometry & Spatial Modeling')),h('h2',null,t('stem.geosandbox.studio_title','Geometry Sandbox')),h('p',null,t('stem.geosandbox.studio_subtitle','A little space for big spatial ideas.')))),h('div',{className:'geo-header-actions'},h('button', { type: 'button', 'aria-label': t('stem.geosandbox.challenge', 'Challenge'),
               onClick: generateChallenge,
               title: t('stem.geosandbox.challenge_mode_c', 'Challenge Mode [C]'),
-              className: 'px-3 py-1.5 text-xs font-bold transition-all rounded-full flex items-center gap-1 ' + (gd.challengeMode ? 'text-white bg-gradient-to-r from-amber-700 to-orange-800 shadow-md shadow-amber-700/20 hover:from-amber-800 hover:to-orange-900' : 'text-amber-100 bg-amber-700/30 border border-amber-300/70 hover:bg-amber-700/40')
+              className: 'px-3 py-1.5 text-xs font-bold transition-all motion-reduce:transition-none rounded-full flex items-center gap-1 ' + (gd.challengeMode ? 'text-white bg-gradient-to-r from-amber-700 to-orange-800 shadow-md shadow-amber-700/20 hover:from-amber-800 hover:to-orange-900' : 'text-amber-100 bg-amber-700/30 border border-amber-300/70 hover:bg-amber-700/40')
             }, t('stem.geosandbox.challenge_2', '\uD83C\uDFAF Challenge')),gd.challengeMode && h('button', { type: 'button', 'aria-label': t('stem.geosandbox.exit', 'Exit'),
               onClick: function() { exitGeometryChallenge(); },
-              className: 'px-3 py-1.5 text-xs font-bold text-slate-200 bg-slate-700/60 rounded-full hover:bg-slate-600 transition-all'
+              className: 'px-3 py-1.5 text-xs font-bold text-slate-200 bg-slate-700/60 rounded-full hover:bg-slate-600 transition-all motion-reduce:transition-none'
             }, t('stem.geosandbox.exit_2', '\u2716 Exit')),h('details',{className:'geo-more-tools geo-immersive-tools',onKeyDown:function(e){if(e.isComposing||(e.nativeEvent&&e.nativeEvent.isComposing)||e.keyCode===229)return;if(e.key==='Escape'){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector('summary').focus();}}},h('summary',null,t('stem.geosandbox.studio_immersive_3d','Immersive 3D')),h('div',{className:'geo-more-menu geo-immersive-menu'},h('h3',null,t('stem.geosandbox.studio_choose_immersive','Choose your 3D experience')),xrSupported && h('button', { type: 'button',
               'aria-label': t('stem.geosandbox.enter_vr_title', 'Enter VR — stand next to your model (needs a headset)'),
               onClick: function() {
@@ -6201,7 +6201,7 @@ window.StemLab = window.StemLab || {
                 }
               },
               title: t('stem.geosandbox.enter_vr_title', 'Enter VR — stand next to your model (needs a headset)'),
-              className: 'px-3 py-1.5 text-xs font-bold transition-all rounded-full flex items-center gap-1 text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20'
+              className: 'px-3 py-1.5 text-xs font-bold transition-all motion-reduce:transition-none rounded-full flex items-center gap-1 text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20'
             }, t('stem.geosandbox.enter_vr', '🥽 VR')),!xrSupported&&h('p',{className:'geo-setting-note'},t('stem.geosandbox.studio_vr_available','Connect a compatible VR headset to step inside your current model.')),h('button', { type: 'button',
               'aria-label': t('stem.geosandbox.open_immersive_title', 'Open the Immersive Geometry Lab in a new window — stretch a point into a line, a line into a plane, a plane into a solid, on a desktop or in VR'),
               onClick: function() {
@@ -6234,23 +6234,23 @@ window.StemLab = window.StemLab || {
                 if (result.mode === 'popup' && announceToSR) announceToSR(t('stem.geosandbox.open_immersive_sr', 'Opened the Immersive Geometry Lab in a new window.'));
               },
               title: t('stem.geosandbox.open_immersive_title', 'Open the Immersive Geometry Lab in a new window — stretch a point into a line, a line into a plane, a plane into a solid, on a desktop or in VR'),
-              className: 'px-3 py-1.5 text-xs font-bold transition-all rounded-full flex items-center gap-1 text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-violet-600/20'
+              className: 'px-3 py-1.5 text-xs font-bold transition-all motion-reduce:transition-none rounded-full flex items-center gap-1 text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-violet-600/20'
             }, t('stem.geosandbox.open_immersive', '🌐 Stretch Lab ↗')),h('p',{className:'geo-setting-note'},t('stem.geosandbox.studio_immersive_explain','The Stretch Lab has its own desktop and VR workspace for exploring dimensions.')))),h('details',{className:'geo-more-tools',onKeyDown:function(e){if(e.isComposing||(e.nativeEvent&&e.nativeEvent.isComposing)||e.keyCode===229)return;if(e.key==='Escape'){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector('summary').focus();}}},h('summary',null,t('stem.geosandbox.studio_more','More tools')),h('div',{className:'geo-more-menu'},h('button', { type: 'button', 'aria-label': t('stem.geosandbox.badges_b', 'Badges [B]'),
               onClick: function() { updExt({ showBadges: !showBadges }); },
               title: t('stem.geosandbox.badges_b_2', 'Badges [B]'),
-              className: 'px-3 py-1.5 text-xs font-bold rounded-full flex items-center gap-1 transition-all ' + (showBadges ? 'text-white bg-gradient-to-r from-purple-700 to-fuchsia-800 shadow-md' : 'text-purple-200 bg-purple-700/30 border border-purple-300/70 hover:bg-purple-700/40')
+              className: 'px-3 py-1.5 text-xs font-bold rounded-full flex items-center gap-1 transition-all motion-reduce:transition-none ' + (showBadges ? 'text-white bg-gradient-to-r from-purple-700 to-fuchsia-800 shadow-md' : 'text-purple-200 bg-purple-700/30 border border-purple-300/70 hover:bg-purple-700/40')
             }, '\uD83C\uDFC5 ' + badgeCount + '/' + Object.keys(geoBadges).length),(typeof geoCallGemini === 'function') && h('button', { type: 'button', id: 'geo-ai-tutor-button', 'aria-label': t('stem.geosandbox.ai_tutor', 'AI Tutor'),
               'aria-controls': 'geo-ai-tutor-panel', 'aria-expanded': showAI, disabled: aiLoading,
               onClick: askAI,
               title: t('stem.geosandbox.ai_tutor', 'AI Tutor [/]'),
-              className: 'px-3 py-1.5 text-xs font-bold rounded-full flex items-center gap-1 transition-all ' + (aiLoading ? 'text-white bg-gradient-to-r from-cyan-700 to-blue-700 opacity-90' : showAI ? 'text-white bg-gradient-to-r from-cyan-700 to-blue-700 shadow-md' : 'text-cyan-300 bg-cyan-500/20 border border-cyan-500/30 hover:bg-cyan-500/30')
+              className: 'px-3 py-1.5 text-xs font-bold rounded-full flex items-center gap-1 transition-all motion-reduce:transition-none ' + (aiLoading ? 'text-white bg-gradient-to-r from-cyan-700 to-blue-700 opacity-90' : showAI ? 'text-white bg-gradient-to-r from-cyan-700 to-blue-700 shadow-md' : 'text-cyan-300 bg-cyan-500/20 border border-cyan-500/30 hover:bg-cyan-500/30')
             }, aiLoading ? '\u23F3 Thinking...' : '\uD83E\uDD16 AI Tutor'),mode === 'single' && h('button', { 'aria-label': t('stem.geosandbox.export_stl', 'Export current shape as STL'), type: 'button',
               onClick: doExportSTL,
               title: t('stem.geosandbox.export_stl_e', 'Export STL [E]'),
-              className: 'px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-700 to-green-700 rounded-full hover:from-emerald-800 hover:to-green-800 shadow-md hover:shadow-lg transition-all flex items-center gap-1'
+              className: 'px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-700 to-green-700 rounded-full hover:from-emerald-800 hover:to-green-800 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none flex items-center gap-1'
             }, t('stem.geosandbox.stl', '\uD83D\uDCE6 STL')))),h('button', { type: 'button', 'aria-label': t('stem.geosandbox.back', 'Back'),
               onClick: function() { cleanupScene(); setStemLabTool(null); },
-              className: 'px-3 py-1.5 text-xs font-bold text-slate-300 bg-slate-700/60 rounded-full hover:bg-slate-600 transition-all'
+              className: 'px-3 py-1.5 text-xs font-bold text-slate-300 bg-slate-700/60 rounded-full hover:bg-slate-600 transition-all motion-reduce:transition-none'
             }, t('stem.geosandbox.back_2', '\u2190 Back')))),
 
         // ── Spatial Workbench Telemetry & Dimensional Escalation Deck ──
@@ -6336,7 +6336,7 @@ window.StemLab = window.StemLab || {
             Object.keys(geoBadges).map(function(id) {
               var b = geoBadges[id];
               var earned = !!(ext.badges && ext.badges[id]);
-              return h('div', { key: id, className: 'flex flex-col items-center text-center p-2 rounded-lg transition-all ' + (earned ? 'bg-purple-500/20 border border-purple-400/40' : 'bg-slate-800/40 border border-slate-500/70 opacity-90') },
+              return h('div', { key: id, className: 'flex flex-col items-center text-center p-2 rounded-lg transition-all motion-reduce:transition-none ' + (earned ? 'bg-purple-500/20 border border-purple-400/40' : 'bg-slate-800/40 border border-slate-500/70 opacity-90') },
                 h('span', { className: 'text-xl mb-1' }, earned ? b.icon : '\uD83D\uDD12'),
                 h('span', { className: 'text-[0.6875rem] font-bold ' + (earned ? 'text-purple-200' : 'text-slate-200') }, b.name),
                 h('span', { className: 'text-[0.6875rem] ' + (earned ? 'text-purple-200' : 'text-slate-300') }, __alloT('stem.geosandbox.' + (id) + '_desc', b.desc))
@@ -6390,7 +6390,7 @@ window.StemLab = window.StemLab || {
                 setGeoMode('single');
                 if (announceToSR) announceToSR(__alloT('stem.geosandbox.sr_single_shape_mode', 'Single shape mode'));
               },
-              className: 'px-3 py-1 rounded-full text-[0.6875rem] font-bold transition-all ' +
+              className: 'px-3 py-1 rounded-full text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                 (mode === 'single' ? 'bg-sky-700 text-white shadow' : 'text-slate-300 hover:text-slate-100')
             }, t('stem.geosandbox.single_shape', '\uD83D\uDCE6 Single shape')),
             h('button', { type: 'button',
@@ -6404,7 +6404,7 @@ window.StemLab = window.StemLab || {
                 if (announceToSR) announceToSR(__alloT('stem.geosandbox.sr_dimensional_stretch_mode_place_a_point_and_stretc', 'Dimensional stretch mode. Place a point and stretch it into higher dimensions.'));
               },
               title: t('stem.geosandbox.handwaver_inspired_build_by_stretching', 'HandWaver-inspired: build by stretching point \u2192 line \u2192 plane \u2192 solid'),
-              className: 'px-3 py-1 rounded-full text-[0.6875rem] font-bold transition-all ' +
+              className: 'px-3 py-1 rounded-full text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                 (mode === 'stretch' ? 'bg-purple-700 text-white shadow' : 'text-slate-300 hover:text-slate-100')
             }, t('stem.geosandbox.stretch_mode', '\uD83D\uDCD0 Stretch mode')),
             h('button', { type: 'button',
@@ -6419,7 +6419,7 @@ window.StemLab = window.StemLab || {
                 if (announceToSR) announceToSR(__alloT('stem.geosandbox.sr_sculpt_mode_build_manually_from_primitive_shapes', 'Sculpt mode. Build manually from primitive shapes or use AI-assisted creation.'));
               },
               title: t('stem.geosandbox.sculpt_mode_title', 'Sculpt: build manually from primitives or create with AI'),
-              className: 'px-3 py-1 rounded-full text-[0.6875rem] font-bold transition-all ' +
+              className: 'px-3 py-1 rounded-full text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                 (mode === 'sculpt' ? 'bg-fuchsia-700 text-white shadow' : 'text-slate-300 hover:text-slate-100')
             }, t('stem.geosandbox.sculpt_mode', '\uD83E\uDDCA Sculpt'))
           )),
@@ -6434,7 +6434,7 @@ mode === 'single' && h('div', { className: 'bg-slate-800/60 backdrop-blur-md rou
                     key: s.id,
                     onClick: function() { selectShape(s.id); },
                     title: s.label + ' [' + s.key + ']',
-                    className: 'flex flex-col items-center gap-0.5 p-1.5 rounded-lg text-xs transition-all ' +
+                    className: 'flex flex-col items-center gap-0.5 p-1.5 rounded-lg text-xs transition-all motion-reduce:transition-none ' +
                       (shape === s.id ? 'bg-sky-500/30 border border-sky-400/50 text-sky-300 shadow-lg shadow-sky-500/10' : 'bg-slate-700/40 border border-slate-600/30 text-slate-200 hover:bg-slate-700/60 hover:text-slate-300')
                   },
                     renderShapeThumbnail(s.id),
@@ -6650,12 +6650,12 @@ mode === 'stretch' && h('div',{className:'geo-stretch-builder'},renderStretchJou
                   }),
                   h('button', { type: 'button',
                     onClick: revealPrediction,
-                    className: 'px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all'
+                    className: 'px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all motion-reduce:transition-none'
                   }, t('stem.geosandbox.reveal_build', 'Reveal & build')),
                   h('button', { type: 'button',
                     onClick: cancelPrediction,
                     'aria-label': t('stem.geosandbox.cancel_prediction', 'Cancel prediction'),
-                    className: 'px-2 py-1 rounded-lg text-[0.6875rem] text-indigo-200 hover:bg-indigo-800/50 transition-all'
+                    className: 'px-2 py-1 rounded-lg text-[0.6875rem] text-indigo-200 hover:bg-indigo-800/50 transition-all motion-reduce:transition-none'
                   }, '✕')
                 )
               ),(function() {
@@ -6691,7 +6691,7 @@ mode === 'stretch' && h('div',{className:'geo-stretch-builder'},renderStretchJou
                   onClick: performStretch,
                   disabled: !enabled || !!pendingPredict,
                   'aria-label': label,
-                  className: 'w-full px-3 py-2 rounded-lg text-xs font-bold transition-all ' +
+                  className: 'w-full px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' +
                     (enabled && !pendingPredict ? 'bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white hover:from-fuchsia-700 hover:to-purple-700 shadow-md' : 'bg-slate-700 text-slate-300 cursor-not-allowed')
                 }, (predictMode ? '🔮 ' : '⤴ ') + label);
               })()),renderStretchObjectInspector((function() {
@@ -6730,13 +6730,13 @@ mode === 'stretch' && h('div',{className:'geo-stretch-builder'},renderStretchJou
                   h('button', { type: 'button',
                     onClick: function() { addPoint([0, 0, 0]); },
                     'aria-label': t('stem.geosandbox.add_a_point_at_origin', 'Add a point at origin'),
-                    className: 'flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-purple-600 text-white hover:bg-purple-700 transition-all shadow-md'
+                    className: 'flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-purple-600 text-white hover:bg-purple-700 transition-all motion-reduce:transition-none shadow-md'
                   }, t('stem.geosandbox.place_point_at_origin', '⊙ Point at origin')),
                   h('button', { type: 'button',
                     onClick: function() { upd('placeArmed', !placeArmed); },
                     'aria-pressed': placeArmed,
                     'aria-label': t('stem.geosandbox.click_to_place_toggle', 'Click in the 3D view to place a point'),
-                    className: 'px-3 py-2 rounded-lg text-xs font-bold transition-all border-2 ' +
+                    className: 'px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border-2 ' +
                       (placeArmed ? 'bg-emerald-700 text-white border-emerald-300 shadow-md' : 'bg-slate-800/60 text-slate-300 border-slate-300/70 hover:bg-slate-700')
                   }, placeArmed ? t('stem.geosandbox.placing_active', '🎯 Placing…') : t('stem.geosandbox.click_place', '🎯 Click-place'))
                 ),placeArmed && h('p', { className: 'text-[0.625rem] text-emerald-300/80' },
@@ -6773,7 +6773,7 @@ mode === 'stretch' && h('div',{className:'geo-stretch-builder'},renderStretchJou
                   h('button', { type: 'button',
                     onClick: function() { placePoint(placeX, placeZ, placeY); },
                     'aria-label': t('stem.geosandbox.place_at_xyz', 'Place a point at the entered X, Z and height Y'),
-                    className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 transition-all'
+                    className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 transition-all motion-reduce:transition-none'
                   }, t('stem.geosandbox.place', 'Place'))
                 ),h('div', { className: 'flex items-center gap-1.5' },
                   h('span', { className: 'text-[0.625rem] font-bold text-purple-200' }, t('stem.geosandbox.snap', 'Snap:')),
@@ -6784,7 +6784,7 @@ mode === 'stretch' && h('div',{className:'geo-stretch-builder'},renderStretchJou
                       onClick: function() { upd('snap', s.v); },
                       'aria-pressed': on,
                       'aria-label': t('stem.geosandbox.snap_grid', 'Snap grid') + ' ' + s.l,
-                      className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold font-mono transition-all ' +
+                      className: 'px-2 py-0.5 rounded text-[0.6875rem] font-bold font-mono transition-all motion-reduce:transition-none ' +
                         (on ? 'bg-purple-600 text-white' : 'bg-slate-800/60 text-slate-300 hover:bg-slate-700')
                     }, s.l);
                   })
@@ -6792,13 +6792,13 @@ mode === 'stretch' && h('div',{className:'geo-stretch-builder'},renderStretchJou
                   onClick: doStretchUndo,
                   disabled: !history.length,
                   'aria-label': t('stem.geosandbox.undo_last_stretch', 'Undo last stretch'),
-                  className: 'flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all ' +
+                  className: 'flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                     (history.length ? 'bg-amber-700 text-white hover:bg-amber-800' : 'bg-slate-700 text-slate-300 cursor-not-allowed')
                 }, '↶ Undo (' + history.length + ')'),h('button',{type:'button',onClick:doStretchRedo,disabled:!redoHistory.length,'aria-label':t('stem.geosandbox.studio_redo_stretch','Redo last stretch')},'↷ '+t('stem.geosandbox.studio_redo','Redo')+' ('+redoHistory.length+')'),h('button', { type: 'button',
                   onClick: clearConstruction,
                   disabled: !construction.objects.length,
                   'aria-label': t('stem.geosandbox.clear_all_construction_objects', 'Clear all construction objects'),
-                  className: 'flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all ' +
+                  className: 'flex-1 px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                     (construction.objects.length ? 'bg-rose-700 text-white hover:bg-rose-800' : 'bg-slate-700 text-slate-300 cursor-not-allowed')
                 }, t('stem.geosandbox.clear_all', '× Clear all'))),h('details',{className:'geo-practice-options',open:!!buildChallenge||!!pendingPredict},h('summary',null,t('stem.geosandbox.studio_practice_options','Practice & voice tools')),h('label', { className: 'flex items-center gap-1.5 text-[0.6875rem] font-bold text-purple-200 cursor-pointer' },
                 h('input', {
@@ -6817,7 +6817,7 @@ mode === 'stretch' && h('div',{className:'geo-stretch-builder'},renderStretchJou
                         return h('button', { type: 'button',
                           key: 'lvl-' + lvl[0],
                           onClick: function() { startBuildChallenge(lvl[0]); },
-                          className: 'flex-1 px-2 py-1.5 rounded text-[0.6875rem] font-bold bg-emerald-700/70 text-white hover:bg-emerald-800 transition-all'
+                          className: 'flex-1 px-2 py-1.5 rounded text-[0.6875rem] font-bold bg-emerald-700/70 text-white hover:bg-emerald-800 transition-all motion-reduce:transition-none'
                         }, lvl[1]);
                       })
                     ),
@@ -6854,7 +6854,7 @@ mode === 'stretch' && h('div',{className:'geo-stretch-builder'},renderStretchJou
                   'aria-pressed': voiceListening ? 'true' : 'false',
                   'aria-label': t('stem.geosandbox.voice_build_title', 'Voice build — speak the stretches to build point to line to plane to solid, hands-free'),
                   title: t('stem.geosandbox.voice_build_title', 'Voice build — speak the stretches to build point to line to plane to solid, hands-free'),
-                  className: 'w-full px-3 py-2 rounded-lg text-xs font-bold transition-all ' + (voiceListening ? 'bg-rose-600 text-white opacity-90' : 'bg-slate-900/50 text-purple-200 border border-purple-500/40 hover:bg-slate-900/80')
+                  className: 'w-full px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (voiceListening ? 'bg-rose-600 text-white opacity-90' : 'bg-slate-900/50 text-purple-200 border border-purple-500/40 hover:bg-slate-900/80')
                 }, voiceListening ? ('🔴 ' + t('stem.geosandbox.voice_listening', 'Listening… tap to stop')) : ('🎤 ' + t('stem.geosandbox.voice_build', 'Voice build'))),
                 voiceHeard && h('p', { className: 'text-[0.6875rem] text-purple-200/70 italic', 'aria-live': 'polite' }, '“' + voiceHeard + '”')
               ),h('details',null,h('summary', { className: 'text-xs font-bold text-purple-200 uppercase tracking-wider' }, t('stem.geosandbox.dimensional_stretch_builder', '📐 Dimensional Stretch Builder')),h('p', { className: 'text-[0.6875rem] text-purple-200/80 leading-relaxed' },
@@ -6948,7 +6948,7 @@ mode === 'sculpt' && sculptRecipe && sculptRecipe.parts && sculptRecipe.parts.le
                 h('div', { className: 'space-y-1 max-h-52 overflow-y-auto' },
                   sm.parts.map(function(pt, i) {
                     var rep = geoSculptRepresentation(pt.shape);
-                    return h('button', { type: 'button', key: 'sm-' + i, onClick: function() { selectSculptPart(i); }, onMouseEnter: function() { previewSculptPart(i); }, onMouseLeave: function() { previewSculptPart(null); }, onFocus: function() { previewSculptPart(i); }, onBlur: function() { previewSculptPart(null); }, 'aria-pressed': selPart === i ? 'true' : 'false', className: 'w-full text-left text-[0.6875rem] rounded px-2 py-1.5 border transition-all ' + (selPart === i ? 'bg-emerald-700/35 border-emerald-300 text-white' : 'bg-slate-900/40 border-transparent hover:border-emerald-500/50') },
+                    return h('button', { type: 'button', key: 'sm-' + i, onClick: function() { selectSculptPart(i); }, onMouseEnter: function() { previewSculptPart(i); }, onMouseLeave: function() { previewSculptPart(null); }, onFocus: function() { previewSculptPart(i); }, onBlur: function() { previewSculptPart(null); }, 'aria-pressed': selPart === i ? 'true' : 'false', className: 'w-full text-left text-[0.6875rem] rounded px-2 py-1.5 border transition-all motion-reduce:transition-none ' + (selPart === i ? 'bg-emerald-700/35 border-emerald-300 text-white' : 'bg-slate-900/40 border-transparent hover:border-emerald-500/50') },
                       h('div', { className: 'flex justify-between font-bold text-emerald-100' },
                         h('span', null, (i + 1) + '. ' + pt.name + ' (' + pt.dims + ')'),
                         h('span', { className: 'font-mono text-emerald-300' }, 'V ' + pt.vol.toFixed(2))
@@ -7116,7 +7116,7 @@ mode==='stretch' && h('details',{className:'geo-learning-panel'},h('summary',nul
                     key: 'real-' + ro.id,
                     onClick: function() { upd('realChallenge', active ? null : ro.id); },
                     'aria-pressed': active,
-                    className: 'text-left px-2 py-1.5 rounded text-[0.6875rem] font-bold transition-all border ' +
+                    className: 'text-left px-2 py-1.5 rounded text-[0.6875rem] font-bold transition-all motion-reduce:transition-none border ' +
                       (active ? 'bg-teal-700 text-white border-teal-300' : 'bg-slate-800/60 text-slate-300 border-slate-300/70 hover:bg-slate-700')
                   }, ro.icon + ' ' + ro.name);
                 })
@@ -7184,7 +7184,7 @@ mode === 'stretch' && (function() {
                           var _netTitle = _escHtml(t('stem.geosandbox.net_title', 'Prism net'));
                           var _printLbl = _escHtml(t('common.print', 'Print'));
                           win.document.write('<!doctype html><title>' + _netTitle + '</title><style>body{margin:24px;font-family:sans-serif}svg{width:100%;max-width:640px;height:auto}button{margin-bottom:16px;padding:8px 16px;font-weight:bold}@media print{button{display:none}}</style>' +
-                            '<button onclick="window.print()">' + _printLbl + '</button><h3>' + _netTitle + '</h3>' + svg.replace('width="' + W.toFixed(0) + '" height="' + H.toFixed(0) + '"', 'width="640"'));
+                            '<button type="button" onclick="window.print()">' + _printLbl + '</button><h3>' + _netTitle + '</h3>' + svg.replace('width="' + W.toFixed(0) + '" height="' + H.toFixed(0) + '"', 'width="640"'));
                           win.document.close();
                         } catch (e) {}
                       },
@@ -7519,7 +7519,7 @@ mode==='stretch' && h('details',{className:'geo-learning-panel'},h('summary',nul
                 h('button', { type: 'button',
                   onClick: function() { upd('xsOn', !xsOn); },
                   'aria-pressed': xsOn,
-                  className: 'text-[0.625rem] font-bold px-2 py-0.5 rounded transition-all ' + (xsOn ? 'bg-yellow-700 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
+                  className: 'text-[0.625rem] font-bold px-2 py-0.5 rounded transition-all motion-reduce:transition-none ' + (xsOn ? 'bg-yellow-700 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
                 }, xsOn ? t('stem.geosandbox.hide', 'Hide') : t('stem.geosandbox.show', 'Show'))
               ),
               xsOn && h('div', { className: 'space-y-2 mt-2' },
@@ -7581,7 +7581,7 @@ mode==='stretch' && h('details',{className:'geo-learning-panel'},h('summary',nul
                   onClick: function() { upd('singleNetOpen', !netOpen); },
                   'aria-expanded': netOpen,
                   'aria-controls': 'geo-single-net-panel',
-                  className: 'text-[0.625rem] font-bold px-2 py-0.5 rounded transition-all ' + (netOpen ? 'bg-sky-700 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
+                  className: 'text-[0.625rem] font-bold px-2 py-0.5 rounded transition-all motion-reduce:transition-none ' + (netOpen ? 'bg-sky-700 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
                 }, netOpen ? t('stem.geosandbox.hide', 'Hide') : t('stem.geosandbox.show', 'Show'))
               ),
               !shapeNet.unfoldable && h('p', { className: 'text-[0.6875rem] text-sky-200/70 italic' }, shapeNet.note),
@@ -7628,7 +7628,7 @@ h('div', { className: 'mt-3' },
                       'aria-label': t('stem.geosandbox.choose_shape_color', 'Choose shape color') + ': ' + colorNames[c],
                       'aria-pressed': shapeColor === c,
                       style: { backgroundColor: c },
-                      className: 'w-7 h-7 rounded-full transition-all border-2 ' +
+                      className: 'w-7 h-7 rounded-full transition-all motion-reduce:transition-none border-2 ' +
                         (shapeColor === c ? 'border-white scale-110 shadow-lg' : 'border-slate-200/80 hover:scale-105 opacity-100')
                     });
                   })
@@ -7638,11 +7638,11 @@ h('div', { className: 'flex items-center gap-2 mt-3' },
                 h('button', { type: 'button', role: 'switch', 'aria-checked': wireframe, 'aria-label': t('stem.geosandbox.wireframe', 'Wireframe'),
                   onClick: toggleWireframe,
                   title: t('stem.geosandbox.toggle_wireframe_w', 'Toggle wireframe [W]'),
-                  className: 'w-10 h-6 rounded-full transition-all relative ' + (wireframe ? 'bg-sky-500' : 'bg-slate-600')
+                  className: 'w-10 h-6 rounded-full transition-all motion-reduce:transition-none relative ' + (wireframe ? 'bg-sky-500' : 'bg-slate-600')
                 },
                   h('div', {
                     'aria-hidden': 'true',
-                    className: 'w-5 h-5 rounded-full bg-white absolute top-0.5 transition-all',
+                    className: 'w-5 h-5 rounded-full bg-white absolute top-0.5 transition-all motion-reduce:transition-none',
                     style: { left: wireframe ? 18 : 2 }
                   })
                 ),
@@ -7711,7 +7711,7 @@ h('div',{ className: 'bg-slate-800/60 backdrop-blur-md rounded-xl p-3 border bor
                   h('span', { className: 'text-sm text-slate-400 max-w-md' }, t('stem.geosandbox.alloflow_requires_hardware_acceleratio', 'AlloFlow requires hardware acceleration to display 3D graphics. Please enable WebGL in your browser settings to interact with this lab.')),
                   h('button', { type: 'button',
                     onClick: function() { cleanupScene(); setWebglError(false); },
-                    className: 'px-4 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-all'
+                    className: 'px-4 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-all motion-reduce:transition-none'
                   }, t('stem.geosandbox.retry', 'Retry'))
                 )
               : h('canvas', {
@@ -7939,7 +7939,7 @@ h('button', { type: 'button',
             h('button', { type: 'button', 'aria-label': t('stem.geosandbox.check', 'Check'),
               onClick: checkChallengeAnswer,
               disabled: !challengeAnswer.trim(),
-              className: 'px-4 py-2 rounded-lg text-xs font-bold transition-all ' + (challengeAnswer.trim() ? 'bg-gradient-to-r from-amber-700 to-orange-800 text-white shadow-md hover:from-amber-800 hover:to-orange-900' : 'bg-slate-700 text-slate-300 cursor-not-allowed')
+              className: 'px-4 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (challengeAnswer.trim() ? 'bg-gradient-to-r from-amber-700 to-orange-800 text-white shadow-md hover:from-amber-800 hover:to-orange-900' : 'bg-slate-700 text-slate-300 cursor-not-allowed')
             }, t('stem.geosandbox.check_2', '\u2714 Check'))
           ),
           !challengeFinished && h('p',{id:'geo-challenge-feedback',role:'status','aria-live':'polite'},gd.challengeFeedback || (challenge.type==='identify'?'Name the shape.':'Decimals, fractions, and mixed numbers are welcome.')),
@@ -7961,7 +7961,7 @@ h('button', { type: 'button',
             h('p',{role:'status'},geoChallengeGuidance(challenge,true)),
             h('button', { type: 'button', 'aria-label': t('stem.geosandbox.next_challenge', 'Next Challenge'),
               onClick: generateChallenge,
-              className: 'w-full px-4 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-700 to-orange-800 text-white shadow-md hover:from-amber-800 hover:to-orange-900 transition-all'
+              className: 'w-full px-4 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-700 to-orange-800 text-white shadow-md hover:from-amber-800 hover:to-orange-900 transition-all motion-reduce:transition-none'
             }, t('stem.geosandbox.next_challenge_2', '\u27A1 Next Challenge'))
           ),
           // Hint for numeric challenges

@@ -4,8 +4,31 @@ const SPOTLIGHT_TOUR_ANIMATION_CSS = `
   0%, 100% { box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.6), 0 0 20px rgba(139, 92, 246, 0.3); }
   50% { box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.9), 0 0 40px rgba(139, 92, 246, 0.5), inset 0 0 20px rgba(139, 92, 246, 0.1); }
 }
+#spotlight-message-panel :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+#spotlight-message-panel :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  #spotlight-message-panel {
+    border: 2px solid CanvasText !important;
+  }
+  #spotlight-message-panel :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-spotlight-glow-ring="true"] { animation: none !important; }
+  #spotlight-message-panel,
+  #spotlight-message-panel * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 `;
 
@@ -75,7 +98,7 @@ function SpotlightTourView(props) {
     if (typeof document === 'undefined') return undefined;
     var onDocumentKeyDown = function (e) {
       if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return;
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         e.stopPropagation();
         dismissSpotlight();
@@ -182,6 +205,12 @@ function SpotlightTourView(props) {
   var playAloud = function () {
     if (ttsState !== 'idle') { _stopTts(); return; } // toggle: a second click stops
     if (typeof window === 'undefined') return;
+    var _spotIsMuted = function () {
+      try {
+        return typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted);
+      } catch (_) { return false; }
+    };
+    if (_spotIsMuted()) { _stopTts(); return; }
     var plain = String((_msgTitle ? _msgTitle + '. ' : '') + _msgText).replace(/[#*`_>]/g, '').replace(/\s+/g, ' ').trim();
     if (!plain) return;
     var myGen = ++_ttsGenRef.current;
@@ -203,7 +232,7 @@ function SpotlightTourView(props) {
     Promise.resolve(window.callTTS(plain, (window.__alloSelectedVoice || 'Puck'), (window.__alloPlaybackRate || 1), { maxRetries: 2 }))
       .catch(function () { return null; })
       .then(function (url) {
-        if (myGen !== _ttsGenRef.current) { if (url) { try { URL.revokeObjectURL(url); } catch (e) {} } return; } // superseded
+        if (myGen !== _ttsGenRef.current || _spotIsMuted()) { if (url) { try { URL.revokeObjectURL(url); } catch (e) {} } _stopTts(); return; } // superseded or muted
         if (!url) {
           tryDeviceVoice();
           return;
@@ -371,7 +400,7 @@ function SpotlightTourView(props) {
                     aria-modal="false"
                     aria-labelledby="spotlight-message-title"
                     aria-describedby="spotlight-message-body"
-                    onKeyDown={function (e) { if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismissSpotlight(); } }}
+                    onKeyDown={function (e) { if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return; if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); dismissSpotlight(); } }}
                     className={`p-6 rounded-2xl relative overflow-visible group transition-all duration-300 motion-reduce:transition-none ${
                       isContrast
                         ? 'bg-black border-4 border-yellow-400 text-yellow-300'
@@ -468,9 +497,9 @@ function SpotlightTourView(props) {
                                     if (cleanLine.startsWith('###')) {
                                         const headerText = cleanLine.replace(/^###\s*/, '').trim();
                                         return (
-                                            <h5 key={i} className={`font-bold uppercase text-xs mt-4 mb-2 tracking-widest flex items-center gap-2 border-b pb-1 rounded-lg px-2 py-1 -mx-2 transition-colors duration-300 motion-reduce:transition-none ${isContrast ? 'text-yellow-400 border-yellow-400/60' : isDark ? 'text-violet-200 border-white/10' : 'text-indigo-700 border-indigo-100'} ${readLineClass}`}>
+                                            <h4 key={i} className={`font-bold uppercase text-xs mt-4 mb-2 tracking-widest flex items-center gap-2 border-b pb-1 rounded-lg px-2 py-1 -mx-2 transition-colors duration-300 motion-reduce:transition-none ${isContrast ? 'text-yellow-400 border-yellow-400/60' : isDark ? 'text-violet-200 border-white/10' : 'text-indigo-700 border-indigo-100'} ${readLineClass}`}>
                                                 {formatText(headerText)}
-                                            </h5>
+                                            </h4>
                                         );
                                     }
                                     const isBullet = cleanLine.startsWith('•') || cleanLine.startsWith('-') || cleanLine.startsWith('* ');

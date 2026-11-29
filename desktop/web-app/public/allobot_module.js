@@ -2938,6 +2938,10 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
             }
             resetState();
           };
+          if (typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted))) {
+            resetState();
+            return true;
+          }
           browserSpeechOwnerRef.current = browserOwner;
           alloBotClaimBrowserSpeech(browserOwner);
           window.speechSynthesis.speak(utter);

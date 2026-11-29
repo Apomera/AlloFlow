@@ -110,6 +110,25 @@ function _imageViewFnUsable(kind, fn) {
   } catch (_) {}
   return true;
 }
+const IMAGE_VIEW_A11Y_CSS_ID = 'allo-image-view-a11y-css';
+function _ensureImageViewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById(IMAGE_VIEW_A11Y_CSS_ID)) return;
+  const style = document.createElement('style');
+  style.id = IMAGE_VIEW_A11Y_CSS_ID;
+  style.textContent = [
+    '[data-image-view="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
+    '[data-image-view="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    '@media (forced-colors: active) {',
+    '  [data-image-view="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }',
+    '}',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  [data-image-view="true"], [data-image-view="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+    '}',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 function ImageView(props) {
   var t = typeof props.t === 'function' ? props.t : () => '';
   var imageEditDoor = _imageViewAiDoor('imageEdit', t);
@@ -190,6 +209,7 @@ function ImageView(props) {
   latestResourceIdRef.current = generatedContent && generatedContent.id;
   const imageViewMountedRef = React.useRef(true);
   React.useEffect(() => {
+    _ensureImageViewA11yCss();
     imageViewMountedRef.current = true;
     return () => { imageViewMountedRef.current = false; };
   }, []);
@@ -333,7 +353,7 @@ function ImageView(props) {
     }
   };
   return (
-                  <div className="space-y-3">
+                  <div data-image-view="true" className="space-y-3">
                     {isTeacherMode && <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" ref={singleImageFileRef} className="hidden" aria-label={t('common.upload_replacement_image') || 'Upload replacement image'} onChange={uploadImage} />}
                     {isTeacherMode && <div data-image-udl-goal className="bg-purple-50 p-3 rounded-lg border border-purple-100 mb-3">
                         <p className="text-sm text-purple-800"><strong>{imageText('visuals.udl_goal_label', 'UDL Goal:')}</strong> {imageText('visuals.udl_goal_body', 'Providing options for perception. Images and diagrams clarify abstract concepts and vocabulary for visual learners.')}<span className="block mt-1 font-semibold">{imageText('visuals.language_target', 'Language Target:')} {leveledTextLanguage} {fillInTheBlank ? imageText('visuals.worksheet_mode', '(Worksheet Mode)') : ""}</span></p>
@@ -526,7 +546,7 @@ function ImageView(props) {
                             className="w-full max-w-2xl mb-4"
                             aria-label={t('visuals.find_picture') || 'Find a symbol or photo'}
                             onKeyDown={(e) => {
-                              if (e.key === 'Escape' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && e.nativeEvent?.keyCode !== 229) {
+                              if (e.key === 'Escape' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && e.nativeEvent?.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
                                 e.stopPropagation();
                                 closeFind();
                               }

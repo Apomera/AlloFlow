@@ -34,6 +34,108 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
 (function() {
   'use strict';
 
+  // ─────────────────────────────────────────────────────────
+  // Wave 23 Hardening Helpers — Proto-Key Safety, Deep Freeze,
+  // Isolated Global Mute Guard, Crisis Normalization & SR-Only
+  // ─────────────────────────────────────────────────────────
+  var _hasOwn = Object.prototype.hasOwnProperty;
+
+  function _isSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+
+  function _ownGet(obj, k) {
+    if (!obj || typeof obj !== 'object') return undefined;
+    if (typeof k === 'number') {
+      if (!Number.isInteger(k) || k < 0) return undefined;
+      return _hasOwn.call(obj, k) ? obj[k] : undefined;
+    }
+    if (!_isSafeKey(k)) return undefined;
+    return _hasOwn.call(obj, k) ? obj[k] : undefined;
+  }
+
+  function _safeDict(src) {
+    var out = Object.create(null);
+    if (src && typeof src === 'object' && !Array.isArray(src)) {
+      var ks = Object.keys(src);
+      for (var i = 0; i < ks.length; i++) {
+        if (_isSafeKey(ks[i])) out[ks[i]] = src[ks[i]];
+      }
+    }
+    return out;
+  }
+
+  function _safeMerge(baseObj, patchObj) {
+    var out = {};
+    if (baseObj && typeof baseObj === 'object' && !Array.isArray(baseObj)) {
+      var bKeys = Object.keys(baseObj);
+      for (var i = 0; i < bKeys.length; i++) {
+        if (_isSafeKey(bKeys[i])) out[bKeys[i]] = baseObj[bKeys[i]];
+      }
+    }
+    if (patchObj && typeof patchObj === 'object' && !Array.isArray(patchObj)) {
+      var pKeys = Object.keys(patchObj);
+      for (var j = 0; j < pKeys.length; j++) {
+        if (_isSafeKey(pKeys[j])) out[pKeys[j]] = patchObj[pKeys[j]];
+      }
+    }
+    return out;
+  }
+
+  function _deepFreeze(obj, seen) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    if (!seen) seen = [];
+    if (seen.indexOf(obj) !== -1) return obj;
+    seen.push(obj);
+    var keys = Object.getOwnPropertyNames(obj);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (typeof obj === 'function' && (k === 'caller' || k === 'callee' || k === 'arguments' || k === 'prototype')) continue;
+      var val;
+      try { val = obj[k]; } catch (_) { continue; }
+      if (val && (typeof val === 'object' || typeof val === 'function')) {
+        _deepFreeze(val, seen);
+      }
+    }
+    try { Object.freeze(obj); } catch (_) {}
+    return obj;
+  }
+
+  function _sbtIsGlobalMuted() {
+    var fnMuted = false;
+    try {
+      if (typeof window !== 'undefined' && typeof window.__alloIsGlobalMuted === 'function') {
+        fnMuted = !!window.__alloIsGlobalMuted();
+      }
+    } catch (_) {
+      fnMuted = false;
+    }
+    var flagMuted = !!(typeof window !== 'undefined' && (window._alloGlobalMute || window.__alloGlobalMuted === true));
+    return fnMuted || flagMuted;
+  }
+
+  function _normalizeCrisisText(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, '')
+      .replace(/[\u2018\u2019\u2032]/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  var _SBT_CRISIS_RE = /\b(?:(?:kill(?:s|ed|ing)?|hurt(?:s|ing)?|harm(?:s|ed|ing)?|cut(?:s|ting)?)\s+my\s*self|(?:don'?t|do\s+not)\s+want\s+to\s+live|want\s+to\s+die|end\s+(?:my\s+life|it\s+all)|overdos(?:e|ed|es|ing)|suicid)/i;
+
+  var _SBT_SR_ONLY_STYLE = Object.freeze({
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    padding: 0,
+    margin: -1,
+    overflow: 'hidden',
+    clip: 'rect(0, 0, 0, 0)',
+    whiteSpace: 'nowrap',
+    border: 0
+  });
+
   (function() {
     if (typeof document === 'undefined' || !document.body) return;
     if (document.getElementById('allo-live-sbt')) return;
@@ -1165,20 +1267,23 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     var sc = null;
     if (scenarioOrId && typeof scenarioOrId === 'object' && typeof scenarioOrId.answer === 'string') {
       sc = scenarioOrId;
-    } else {
+    } else if (typeof scenarioOrId === 'number' && Number.isInteger(scenarioOrId) && scenarioOrId >= 0 && scenarioOrId < MATCHER_SCENARIOS.length) {
+      sc = _ownGet(MATCHER_SCENARIOS, scenarioOrId) || null;
+    } else if (_isSafeKey(scenarioOrId)) {
       for (var i = 0; i < MATCHER_SCENARIOS.length; i++) {
-        if (MATCHER_SCENARIOS[i].id === scenarioOrId || i === scenarioOrId) {
+        if (MATCHER_SCENARIOS[i].id === scenarioOrId) {
           sc = MATCHER_SCENARIOS[i];
           break;
         }
       }
     }
     if (!sc) {
-      return { correct: false, answer: null, picked: pickedCode || null, why: '', whyNotPicked: '', replacementTip: '' };
+      return { correct: false, answer: null, picked: typeof pickedCode === 'string' ? pickedCode : null, why: '', whyNotPicked: '', replacementTip: '' };
     }
     var picked = typeof pickedCode === 'string' ? pickedCode.toUpperCase() : '';
     var correct = picked === sc.answer;
-    var whyNotPicked = (!correct && sc.whyNot && sc.whyNot[picked]) ? sc.whyNot[picked] : '';
+    var whyNotRaw = !correct ? _ownGet(sc.whyNot, picked) : '';
+    var whyNotPicked = typeof whyNotRaw === 'string' ? whyNotRaw : '';
     return {
       correct: correct,
       answer: sc.answer,
@@ -1191,10 +1296,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
 
   function getAbcCase(idOrIndex) {
     if (typeof idOrIndex === 'number' && Number.isInteger(idOrIndex) && idOrIndex >= 0 && idOrIndex < ABC_CODING_CASES.length) {
-      return ABC_CODING_CASES[idOrIndex];
+      return _ownGet(ABC_CODING_CASES, idOrIndex) || ABC_CODING_CASES[0];
     }
-    for (var i = 0; i < ABC_CODING_CASES.length; i++) {
-      if (ABC_CODING_CASES[i].id === idOrIndex) return ABC_CODING_CASES[i];
+    if (_isSafeKey(idOrIndex)) {
+      for (var i = 0; i < ABC_CODING_CASES.length; i++) {
+        if (ABC_CODING_CASES[i].id === idOrIndex) return ABC_CODING_CASES[i];
+      }
     }
     return ABC_CODING_CASES[0];
   }
@@ -1221,6 +1328,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
         break;
       }
     }
+    var whyNotFnRaw = !functionCorrect ? _ownGet(c.whyNotFunction, fnCode) : '';
+    var whyNotSeRaw = !settingEventCorrect ? _ownGet(c.whyNotSettingEvent, seId) : '';
     return {
       caseId: c.id,
       functionCorrect: functionCorrect,
@@ -1230,9 +1339,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       correctSettingEventId: c.correctSettingEventId,
       correctSettingEventLabel: correctSeObj ? correctSeObj.label : '',
       whyFunction: c.whyFunction,
-      whyNotFunction: (!functionCorrect && c.whyNotFunction && c.whyNotFunction[fnCode]) ? c.whyNotFunction[fnCode] : '',
+      whyNotFunction: typeof whyNotFnRaw === 'string' ? whyNotFnRaw : '',
       whySettingEvent: c.whySettingEvent,
-      whyNotSettingEvent: (!settingEventCorrect && c.whyNotSettingEvent && c.whyNotSettingEvent[seId]) ? c.whyNotSettingEvent[seId] : '',
+      whyNotSettingEvent: typeof whyNotSeRaw === 'string' ? whyNotSeRaw : '',
       functionStatement: c.functionStatement
     };
   }
@@ -1243,10 +1352,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
 
   function evaluatePbisTriage(caseId, pickedTier) {
     var c = null;
-    for (var i = 0; i < PBIS_TRIAGE_CASES.length; i++) {
-      if (PBIS_TRIAGE_CASES[i].id === caseId || i === caseId) {
-        c = PBIS_TRIAGE_CASES[i];
-        break;
+    if (typeof caseId === 'number' && Number.isInteger(caseId) && caseId >= 0 && caseId < PBIS_TRIAGE_CASES.length) {
+      c = _ownGet(PBIS_TRIAGE_CASES, caseId) || null;
+    } else if (_isSafeKey(caseId)) {
+      for (var i = 0; i < PBIS_TRIAGE_CASES.length; i++) {
+        if (PBIS_TRIAGE_CASES[i].id === caseId) {
+          c = PBIS_TRIAGE_CASES[i];
+          break;
+        }
       }
     }
     if (!c) {
@@ -1254,7 +1367,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     }
     var pt = Number(pickedTier);
     var correct = pt === c.correctTier;
-    var whyNotPicked = (!correct && c.whyNot && c.whyNot[pt]) ? c.whyNot[pt] : '';
+    var whyNotRaw = (!correct && Number.isInteger(pt)) ? _ownGet(c.whyNot, String(pt)) : '';
+    var whyNotPicked = typeof whyNotRaw === 'string' ? whyNotRaw : '';
     return {
       caseId: c.id,
       correct: correct,
@@ -1268,10 +1382,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
 
   function evaluateCyclePhaseCheck(checkId, pickedPhase) {
     var chk = null;
-    for (var i = 0; i < CYCLE_PHASE_CHECKS.length; i++) {
-      if (CYCLE_PHASE_CHECKS[i].id === checkId || i === checkId) {
-        chk = CYCLE_PHASE_CHECKS[i];
-        break;
+    if (typeof checkId === 'number' && Number.isInteger(checkId) && checkId >= 0 && checkId < CYCLE_PHASE_CHECKS.length) {
+      chk = _ownGet(CYCLE_PHASE_CHECKS, checkId) || null;
+    } else if (_isSafeKey(checkId)) {
+      for (var i = 0; i < CYCLE_PHASE_CHECKS.length; i++) {
+        if (CYCLE_PHASE_CHECKS[i].id === checkId) {
+          chk = CYCLE_PHASE_CHECKS[i];
+          break;
+        }
       }
     }
     if (!chk) {
@@ -1279,13 +1397,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     }
     var pp = Number(pickedPhase);
     var correct = pp === chk.correctPhase;
+    var whyNotRaw = (!correct && Number.isInteger(pp)) ? _ownGet(chk.whyNot, String(pp)) : '';
     return {
       checkId: chk.id,
       correct: correct,
       correctPhase: chk.correctPhase,
       pickedPhase: pp,
       why: chk.why,
-      whyNotPicked: (!correct && chk.whyNot && chk.whyNot[pp]) ? chk.whyNot[pp] : ''
+      whyNotPicked: typeof whyNotRaw === 'string' ? whyNotRaw : ''
     };
   }
 
@@ -1771,13 +1890,669 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     };
   }
 
+  // ─────────────────────────────────────────────────────────
+  // Wave 23 Pure Behavioral-Science Models (Zero React / DOM)
+  // 1. ABC Function Matrix & Conditional Probability P(C | B)
+  // 2. Function-Matched Tier-2 Intervention Matchmaker (FBA→BIP)
+  // 3. Deterministic Offline FBA / PBIS Practice Coach
+  // ─────────────────────────────────────────────────────────
+  var _FN_CODES = ['ESC', 'ATT', 'TAN', 'AUT'];
+
+  var ABC_MATRIX_CASES = [
+    {
+      id: 'mat-1',
+      title: 'Worksheet Shredding During 5th-Grade Writing',
+      gradeBand: '5th Grade ELA',
+      topographyNote: 'Topography check: Another student in the same building tears paper while grinning at peers and still finishes writing — identical topography does NOT mean identical function!',
+      incidents: [
+        { id: 'm1-1', time: 'Mon 9:08', antecedent: 'Assigned 2-paragraph silent essay', behavior: 'Rips worksheet into strips, puts hood up', consequence: 'Teacher moves student to hall bench; essay waived', consequenceCode: 'ESC', settingEvent: 'Slept 4 hrs; skipped breakfast' },
+        { id: 'm1-2', time: 'Mon 9:35', antecedent: 'Para places fresh writing organizer on desk', behavior: 'Crumples organizer and shoves it to floor', consequence: 'Para postpones writing until tomorrow', consequenceCode: 'ESC', settingEvent: 'Reported headache at arrival' },
+        { id: 'm1-3', time: 'Tue 9:10', antecedent: 'Independent journal prompt posted', behavior: 'Tears corner off page and drops pencil', consequence: 'Teacher gives 15-sec reminder to stay on task', consequenceCode: 'ATT', settingEvent: 'Normal arrival' },
+        { id: 'm1-4', time: 'Tue 9:22', antecedent: 'Teacher prompts student to write sentence 1', behavior: 'Shreds page in half and turns chair away', consequence: 'Sent to calm room for 15 min; misses writing block', consequenceCode: 'ESC', settingEvent: 'Normal arrival' },
+        { id: 'm1-5', time: 'Wed 9:14', antecedent: 'Assigned persuasive paragraph draft', behavior: 'Tears paper margin while tapping foot', consequence: 'Class transitions to art; draft shelved unfinished', consequenceCode: 'ESC', settingEvent: 'Missed morning CICO greeting' },
+        { id: 'm1-6', time: 'Thu 9:06', antecedent: 'Timed 10-minute quick-write begins', behavior: 'Rips worksheet and lays head on desk', consequence: 'Teacher lets student read comic instead of writing', consequenceCode: 'ESC', settingEvent: 'Poor sleep noted by family' },
+        { id: 'm1-7', time: 'Thu 9:30', antecedent: 'Free-draw cooldown after writing', behavior: 'Tears small scrap strip quietly while drawing', consequence: 'Continues drawing alone with no adult reaction', consequenceCode: 'AUT', settingEvent: 'Poor sleep noted by family' },
+        { id: 'm1-8', time: 'Fri 9:12', antecedent: 'Teacher hands back unfinished essay draft', behavior: 'Crumples draft and walks to back corner', consequence: 'Teacher excuses student to library pass', consequenceCode: 'ESC', settingEvent: 'Late bus arrival' }
+      ],
+      dominantFunction: 'ESC',
+      why: 'Conditional probability P(Escape | Behavior) = 75.0% (6 of 8 incidents), far above Attention (12.5%) and Sensory (12.5%). Even with two noisy rows, the systematic contingency is task removal or postponement following writing demands.',
+      whyNot: {
+        ATT: 'A brief 15-second redirect happened in only 1 of 8 rows (12.5%). Even when adults think reprimands stop behavior, here the dominant payoff (75%) is escaping the essay — not recruiting adult talk.',
+        TAN: '0 of 8 incidents (0.0%) resulted in gaining a preferred object, toy, or privilege contingent on tearing paper.',
+        AUT: 'Assuming "tearing paper = sensory" commits the identical-topography fallacy ("identical topography = identical function"). Only 1 of 8 rows (12.5%) occurred outside a writing demand; 75% terminated an aversive writing task.'
+      }
+    },
+    {
+      id: 'mat-2',
+      title: 'Sarcastic Call-Outs in 7th-Grade Math',
+      gradeBand: '7th Grade Math',
+      topographyNote: 'Misconception check: Watch what happens right after stern teacher reprimands — do reprimands extinguish the call-outs, or do they function as contingent social attention?',
+      incidents: [
+        { id: 'm2-1', time: 'Mon 10:12', antecedent: 'Substitute turns to whiteboard to solve example', behavior: 'Shouts sarcastic punchline across class', consequence: 'Substitute pauses lesson for 60-sec stern reprimand; peers laugh', consequenceCode: 'ATT', settingEvent: 'Substitute teacher; agenda not posted' },
+        { id: 'm2-2', time: 'Mon 10:19', antecedent: 'Substitute helps table across room', behavior: 'Drops binder loudly and makes siren noise', consequence: 'Substitute walks over and lectures student 1-on-1', consequenceCode: 'ATT', settingEvent: 'Substitute teacher; agenda not posted' },
+        { id: 'm2-3', time: 'Mon 10:28', antecedent: 'Class begins independent practice', behavior: 'Cracks loud joke about homework', consequence: 'Two classmates laugh and teacher calls student name', consequenceCode: 'ATT', settingEvent: 'Substitute teacher' },
+        { id: 'm2-4', time: 'Tue 10:14', antecedent: 'Teacher greets another table first', behavior: 'Calls out "This math is ancient!"', consequence: 'Teacher stops and debates student for 45 seconds', consequenceCode: 'ATT', settingEvent: 'Changed seating chart' },
+        { id: 'm2-5', time: 'Tue 10:25', antecedent: 'Teacher assigns word-problem exit ticket', behavior: 'Makes loud groan and pushes paper aside', consequence: 'Teacher excuses student from final 2 problems', consequenceCode: 'ESC', settingEvent: 'Changed seating chart' },
+        { id: 'm2-6', time: 'Wed 10:11', antecedent: 'Teacher explains warm-up silently on slides', behavior: 'Imitates announcer voice from back row', consequence: 'Whole class turns around; teacher reprimands sternly', consequenceCode: 'ATT', settingEvent: 'Normal morning' },
+        { id: 'm2-7', time: 'Thu 10:16', antecedent: 'Student working independently with earbuds', behavior: 'Mutters joke quietly under breath while solving', consequence: 'Nobody looks over; student keeps solving problems', consequenceCode: 'AUT', settingEvent: 'Normal morning' },
+        { id: 'm2-8', time: 'Fri 10:20', antecedent: 'Teacher praises nearby group', behavior: 'Stands up dramatically to sharpen pencil loudly', consequence: 'Teacher stops instruction and discusses expectations', consequenceCode: 'ATT', settingEvent: 'Assembly bell schedule' }
+      ],
+      dominantFunction: 'ATT',
+      why: 'Conditional probability P(Attention | Behavior) = 75.0% (6 of 8 incidents), with reprimands, debates, and peer laughter reliably following call-outs whenever adult focus shifts away.',
+      whyNot: {
+        ESC: 'Only 1 of 8 rows (12.5%) reduced the math assignment. In 6 of 8 rows the student stayed in math and repeatedly triggered stern adult lectures — busting the myth that reprimands always extinguish attention-maintained behavior!',
+        TAN: '0 of 8 rows (0.0%) produced access to a tangible item, snack, or preferred device.',
+        AUT: 'The student explicitly timed jokes to moments when adults turned away or praised peers, with only 1 solitary row (12.5%).'
+      }
+    },
+    {
+      id: 'mat-3',
+      title: 'Floor Drops & Tablet Grabbing in 2nd-Grade Centers',
+      gradeBand: '2nd Grade Inclusive',
+      topographyNote: 'Topography check: "Dropping to the floor" often signals Escape in other students — check P(Consequence | Behavior) before assuming topography tells you function!',
+      incidents: [
+        { id: 'm3-1', time: 'Mon 1:15', antecedent: 'Timer ends robotics tablet turn', behavior: 'Drops to floor screaming and clutches tablet', consequence: 'Aide adds 3 extra tablet minutes to quiet room', consequenceCode: 'TAN', settingEvent: 'Parent away on 1-week work trip' },
+        { id: 'm3-2', time: 'Mon 1:32', antecedent: 'Peer picks up coding robot for next turn', behavior: 'Lunges for robot tray and cries loudly', consequence: 'Teacher retrieves backup robot from cabinet', consequenceCode: 'TAN', settingEvent: 'Tearful morning drop-off' },
+        { id: 'm3-3', time: 'Tue 1:18', antecedent: 'Teacher announces tablet cleanup', behavior: 'Drops onto rug kicking heels', consequence: 'Staff hands student tablet to carry to charging cart', consequenceCode: 'TAN', settingEvent: 'Parent still away on trip' },
+        { id: 'm3-4', time: 'Wed 1:20', antecedent: 'Choice bin opens with 1 robotics kit left', behavior: 'Grabs kit from peer and shouts "MINE!"', consequence: 'Peer yields kit; aide lets student keep it 5 min', consequenceCode: 'TAN', settingEvent: 'Asked about parent at lunch' },
+        { id: 'm3-5', time: 'Thu 1:16', antecedent: 'Aide talks with visiting speech therapist', behavior: 'Sits on rug whimpering quietly', consequence: 'Aide kneels down and chats warmly for 2 minutes', consequenceCode: 'ATT', settingEvent: 'Normal afternoon' },
+        { id: 'm3-6', time: 'Fri 1:24', antecedent: 'Visual schedule shows tablet time ending', behavior: 'Drops to floor crying until handed robot figure', consequence: 'Teacher hands small robot figurine; crying stops in 8 sec', consequenceCode: 'TAN', settingEvent: 'Clinging to comfort item since arrival' }
+      ],
+      dominantFunction: 'TAN',
+      why: 'Conditional probability P(Tangible | Behavior) = 83.3% (5 of 6 incidents). Every acute burst starts when a preferred device/item is removed and ends within seconds once the item or substitute tangible is handed over.',
+      whyNot: {
+        ESC: 'Assuming "floor drop = escape" falls for the identical-topography fallacy ("identical topography = identical function"). Here P(Escape | Behavior) = 0.0% — incidents occur during favorite choice time, not hard demands.',
+        ATT: 'Only 1 of 6 incidents (16.7%) resolved with adult conversation alone; 5 of 6 required delivering the tablet or robot figurine.',
+        AUT: '0 of 6 incidents (0.0%) persisted independent of external item access — behavior turned off immediately upon tangible delivery.'
+      }
+    },
+    {
+      id: 'mat-4',
+      title: 'Rhythmic Desk Tapping & Humming in 6th-Grade Science',
+      gradeBand: '6th Grade Science',
+      topographyNote: 'Ethics & function check: Does one adult reprimand turn a condition-invariant sensory stim into an attention-maintained behavior? Check the full matrix!',
+      incidents: [
+        { id: 'm4-1', time: 'Mon 11:04', antecedent: 'Working alone on favorite volcano diagram', behavior: 'Rocks rhythmically and hums low notes', consequence: 'No adult speaks; student finishes diagram accurately', consequenceCode: 'AUT', settingEvent: 'Hallway tile saw cutting outside' },
+        { id: 'm4-2', time: 'Mon 11:18', antecedent: 'Teacher delivers whole-class praise', behavior: 'Taps pencil quietly and hums at same pace', consequence: 'Continues humming steadily; work stays on task', consequenceCode: 'AUT', settingEvent: 'Fluorescent ballast buzzing overhead' },
+        { id: 'm4-3', time: 'Tue 11:09', antecedent: 'Partner invites student to preferred circuit kit', behavior: 'Presses palms to ears and hums steadily', consequence: 'Completes circuit build with partner calmly', consequenceCode: 'AUT', settingEvent: 'Construction drill resumes in hall' },
+        { id: 'm4-4', time: 'Tue 11:24', antecedent: 'Quiet lab reading period', behavior: 'Taps desk softly with fingertips', consequence: 'Teacher says "Quiet hands please" from front', consequenceCode: 'ATT', settingEvent: 'Fluorescent ballast buzzing overhead' },
+        { id: 'm4-5', time: 'Wed 11:07', antecedent: 'Independent warm-up quiz', behavior: 'Rocks in chair and hums while answering', consequence: 'Completes full quiz; no change when ignored', consequenceCode: 'AUT', settingEvent: 'Loud gym period next door' },
+        { id: 'm4-6', time: 'Thu 11:15', antecedent: 'Long dense lab write-up begins', behavior: 'Stops humming and asks for hallway water pass', consequence: 'Leaves room for 5 min during write-up', consequenceCode: 'ESC', settingEvent: 'Loud gym period next door' },
+        { id: 'm4-7', time: 'Fri 11:05', antecedent: 'Choice time building model planets', behavior: 'Hums steadily with eyes focused on craft', consequence: 'No social reaction; student reports it blocks noise', consequenceCode: 'AUT', settingEvent: 'Overhead light buzz continues' },
+        { id: 'm4-8', time: 'Fri 11:22', antecedent: 'Solitary laptop simulation', behavior: 'Rhythmic finger tapping beside trackpad', consequence: 'Persists identically alone; finishes lab early', consequenceCode: 'AUT', settingEvent: 'Overhead light buzz continues' }
+      ],
+      dominantFunction: 'AUT',
+      why: 'Conditional probability P(Sensory/Automatic | Behavior) = 75.0% (6 of 8 incidents), persisting identically across solitary, preferred, and praise conditions during loud auditory setting events. Calls for sensory accommodations (headphones, lighting fix), NOT extinction.',
+      whyNot: {
+        ATT: 'Only 1 of 8 rows (12.5%) involved an adult reprimand ("Quiet hands"), and the tapping/humming occurred identically when completely alone.',
+        ESC: 'Only 1 of 8 rows (12.5%) paused a writing task; in 6 of 8 rows the student stayed fully engaged and finished preferred and academic work.',
+        TAN: '0 of 8 rows (0.0%) sought or obtained a preferred external object or privilege.'
+      }
+    },
+    {
+      id: 'mat-5',
+      title: 'Head-Down Refusal During 7th-Grade Cold-Call Reading',
+      gradeBand: '7th Grade ELA',
+      topographyNote: 'Topography contrast: Head-down posture looks passive (easily misread as sensory fatigue or laziness), yet conditional probability pinpoints public read-aloud escape!',
+      incidents: [
+        { id: 'm5-1', time: 'Mon 12:50', antecedent: 'Teacher calls table to read dialogue aloud', behavior: 'Drops head onto backpack and stays silent', consequence: 'Teacher skips student turn and calls next peer', consequenceCode: 'ESC', settingEvent: 'Excluded from lunch group chat' },
+        { id: 'm5-2', time: 'Tue 12:55', antecedent: 'Partner prompted for 2-line oral stanza', behavior: 'Pulls sweatshirt over face and refuses prompt', consequence: 'Partner reads both lines aloud instead', consequenceCode: 'ESC', settingEvent: 'Conflicted peer seated at same table' },
+        { id: 'm5-3', time: 'Wed 1:02', antecedent: 'Teacher invites volunteer for oral summary', behavior: 'Puts head on desk facing wall', consequence: 'Teacher checks in warmly for 30 sec beside desk', consequenceCode: 'ATT', settingEvent: 'Whispering at nearby table' },
+        { id: 'm5-4', time: 'Thu 12:48', antecedent: 'Cold-call popcorn reading starts', behavior: 'Slams book shut and requests nurse pass', consequence: 'Teacher writes nurse pass; misses read-aloud', consequenceCode: 'ESC', settingEvent: 'Tense lunch period' },
+        { id: 'm5-5', time: 'Thu 1:15', antecedent: 'Silent independent comprehension quiz', behavior: 'Rests chin briefly on hand while tired', consequence: 'Completes entire quiz accurately without stopping', consequenceCode: 'AUT', settingEvent: 'Tense lunch period' },
+        { id: 'm5-6', time: 'Fri 12:52', antecedent: 'Assigned dramatic reading role in circle', behavior: 'Puts head down and refuses to look up', consequence: 'Teacher reassigns role to classmate', consequenceCode: 'ESC', settingEvent: 'Excluded from lunch group chat' }
+      ],
+      dominantFunction: 'ESC',
+      why: 'Conditional probability P(Escape | Behavior) = 66.7% (4 of 6 incidents). Behavior spikes exclusively around peer-facing oral reading after lunchtime social exclusion and resolves once the oral demand is reassigned.',
+      whyNot: {
+        ATT: 'Only 1 of 6 rows (16.7%) led to brief adult check-in; the student actively avoided peer and adult gaze rather than recruiting social attention.',
+        TAN: '0 of 6 rows (0.0%) resulted in gaining any preferred item or privilege.',
+        AUT: 'Same topography ("head down") can be automatic fatigue in another student, but here silent independent work proceeded smoothly while 66.7% of episodes removed oral reading demands.'
+      }
+    },
+    {
+      id: 'mat-6',
+      title: 'Frequent Nurse & Hall Passes in 4th-Grade ELA',
+      gradeBand: '4th Grade ELA',
+      topographyNote: 'Advanced FBA contrast: Leaving class looks like Escape by topography, yet watch whether the student avoids the task OR happily returns to complete it right after adult reassurance!',
+      incidents: [
+        { id: 'm6-1', time: 'Mon 8:42', antecedent: 'Teacher walks to far side of room during reading', behavior: 'Calls out "I need the nurse, my chest feels tight"', consequence: 'Teacher kneels 2 min for calm reassurance; student finishes reading', consequenceCode: 'ATT', settingEvent: 'Unannounced lockdown drill last Tuesday' },
+        { id: 'm6-2', time: 'Mon 9:05', antecedent: 'Teacher meets with reading table across room', behavior: 'Tugs teacher sleeve asking "Is the door locked?"', consequence: 'Teacher pauses table to walk student to door and reassure', consequenceCode: 'ATT', settingEvent: 'Checked classroom lock 3 times at arrival' },
+        { id: 'm6-3', time: 'Tue 8:50', antecedent: 'Independent spelling practice begins', behavior: 'Asks to visit counselor office', consequence: 'Counselor chats 5 min; student returns and finishes spelling', consequenceCode: 'ATT', settingEvent: 'Elevated morning worry check-in' },
+        { id: 'm6-4', time: 'Tue 9:15', antecedent: 'Assigned challenging multi-step math sheet', behavior: 'Asks for nurse pass and stays 15 min', consequence: 'Misses entire math practice block', consequenceCode: 'ESC', settingEvent: 'Elevated morning worry check-in' },
+        { id: 'm6-5', time: 'Wed 8:48', antecedent: 'Teacher steps into hallway briefly to greet para', behavior: 'Fake-falls off carpet mat shouting "I bumped my knee!"', consequence: 'Teacher rushes back and stays beside student mat', consequenceCode: 'ATT', settingEvent: 'Clenched fists during morning meeting' },
+        { id: 'm6-6', time: 'Thu 8:55', antecedent: 'Teacher rotates to opposite table', behavior: 'Raises hand urgently saying "I feel dizzy"', consequence: 'Teacher sits beside student 3 min; student completes story', consequenceCode: 'ATT', settingEvent: 'Fire truck siren passed school at arrival' },
+        { id: 'm6-7', time: 'Thu 9:20', antecedent: 'Long silent grammar packet handed out', behavior: 'Asks for long water break and lingers in hall', consequence: 'Returns as grammar packet is collected', consequenceCode: 'ESC', settingEvent: 'Fire truck siren passed school' },
+        { id: 'm6-8', time: 'Fri 8:46', antecedent: 'Calm partner drawing activity', behavior: 'Squeezes stress ball quietly while glancing at door', consequence: 'Self-regulates independently without calling adult', consequenceCode: 'AUT', settingEvent: 'Counselor checked in at arrival' }
+      ],
+      dominantFunction: 'ATT',
+      why: 'Conditional probability P(Attention / Adult Reassurance | Behavior) = 62.5% (5 of 8) vs Escape = 25.0% (2 of 8). Even though nurse requests often look like Escape by topography, here the student completes work once warm adult proximity is restored during a post-drill anxiety flare.',
+      whyNot: {
+        ESC: 'Relying on surface topography ("asking for nurse pass = escape") misses the real contingency: in 5 of 8 rows (62.5%) the student completed the exact same task right after receiving brief adult proximity and reassurance.',
+        TAN: '0 of 8 rows (0.0%) gained a toy, snack, or preferred item.',
+        AUT: 'Only 1 of 8 rows (12.5%) involved solitary self-regulation; 62.5% were explicitly directed at recruiting adult closeness when the teacher moved away.'
+      }
+    }
+  ];
+
+  function getAbcMatrixCase(idOrIndex) {
+    if (typeof idOrIndex === 'number' && Number.isInteger(idOrIndex) && idOrIndex >= 0 && idOrIndex < ABC_MATRIX_CASES.length) {
+      return _ownGet(ABC_MATRIX_CASES, idOrIndex) || ABC_MATRIX_CASES[0];
+    }
+    if (_isSafeKey(idOrIndex)) {
+      for (var i = 0; i < ABC_MATRIX_CASES.length; i++) {
+        if (ABC_MATRIX_CASES[i].id === idOrIndex) return ABC_MATRIX_CASES[i];
+      }
+    }
+    return ABC_MATRIX_CASES[0];
+  }
+
+  function computeAbcConditionalMatrix(caseOrLogs, customIncidents) {
+    var rows = [];
+    if (Array.isArray(caseOrLogs)) {
+      rows = caseOrLogs.slice();
+    } else if (caseOrLogs && typeof caseOrLogs === 'object' && Array.isArray(caseOrLogs.incidents)) {
+      rows = caseOrLogs.incidents.slice();
+    } else if (typeof caseOrLogs === 'string' || typeof caseOrLogs === 'number') {
+      var found = getAbcMatrixCase(caseOrLogs);
+      rows = (found && Array.isArray(found.incidents)) ? found.incidents.slice() : [];
+    }
+    if (Array.isArray(customIncidents) && customIncidents.length) {
+      for (var ci = 0; ci < customIncidents.length; ci++) {
+        if (customIncidents[ci] && typeof customIncidents[ci] === 'object') {
+          rows.push(customIncidents[ci]);
+        }
+      }
+    }
+
+    var counts = Object.create(null);
+    counts.ESC = 0;
+    counts.ATT = 0;
+    counts.TAN = 0;
+    counts.AUT = 0;
+    var validTotal = 0;
+    var settingEventsLogged = 0;
+
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (!row || typeof row !== 'object') continue;
+      var rawCode = typeof row.consequenceCode === 'string' ? row.consequenceCode.toUpperCase().trim() : '';
+      if (_FN_CODES.indexOf(rawCode) === -1) continue;
+      counts[rawCode] += 1;
+      validTotal += 1;
+      var seText = typeof row.settingEvent === 'string' ? row.settingEvent.trim() : '';
+      if (seText && !/^(none|n\/a|-|normal arrival|normal morning|normal afternoon)$/i.test(seText)) {
+        settingEventsLogged += 1;
+      }
+    }
+
+    var breakdown = [];
+    var dominantFunction = null;
+    var dominantProb = -1;
+    var secondFunction = null;
+    var secondProb = -1;
+
+    for (var fi = 0; fi < _FN_CODES.length; fi++) {
+      var code = _FN_CODES[fi];
+      var cnt = counts[code];
+      var prob = validTotal > 0 ? Math.round((cnt / validTotal) * 10000) / 10000 : 0;
+      var pct = validTotal > 0 ? Math.round((cnt / validTotal) * 1000) / 10 : 0;
+      breakdown.push({
+        code: code,
+        count: cnt,
+        total: validTotal,
+        probability: prob,
+        percent: pct
+      });
+      if (validTotal > 0) {
+        if (prob > dominantProb) {
+          secondProb = dominantProb;
+          secondFunction = dominantFunction;
+          dominantProb = prob;
+          dominantFunction = code;
+        } else if (prob > secondProb) {
+          secondProb = prob;
+          secondFunction = code;
+        }
+      }
+    }
+
+    var margin = (validTotal > 0 && dominantProb >= 0 && secondProb >= 0)
+      ? Math.round((dominantProb - secondProb) * 10000) / 10000
+      : 0;
+    var settingEventRate = validTotal > 0 ? Math.round((settingEventsLogged / validTotal) * 1000) / 1000 : 0;
+    var confidenceLevel = validTotal < 3
+      ? 'insufficient_baseline'
+      : margin < 0.15
+        ? 'ambiguous'
+        : margin < 0.35
+          ? 'moderate'
+          : 'strong';
+
+    return {
+      totalIncidents: validTotal,
+      counts: {
+        ESC: counts.ESC,
+        ATT: counts.ATT,
+        TAN: counts.TAN,
+        AUT: counts.AUT
+      },
+      breakdown: breakdown,
+      dominantFunction: dominantFunction,
+      dominantProbability: validTotal > 0 ? dominantProb : 0,
+      secondFunction: secondFunction,
+      secondProbability: validTotal > 0 && secondProb >= 0 ? secondProb : 0,
+      margin: margin,
+      confidenceLevel: confidenceLevel,
+      settingEventsLogged: settingEventsLogged,
+      settingEventRate: settingEventRate
+    };
+  }
+
+  function evaluateAbcMatrixForecast(caseId, predictedFunc, customIncidents) {
+    var c = getAbcMatrixCase(caseId);
+    var matrix = computeAbcConditionalMatrix(c, customIncidents);
+    var picked = typeof predictedFunc === 'string' ? predictedFunc.toUpperCase().trim() : '';
+    var expected = matrix.dominantFunction || c.dominantFunction;
+    var correct = !!picked && picked === expected;
+    var whyNotRaw = !correct ? _ownGet(c.whyNot, picked) : '';
+    return {
+      caseId: c.id,
+      picked: picked,
+      dominantFunction: expected,
+      correct: correct,
+      why: c.why,
+      whyNotPicked: typeof whyNotRaw === 'string' ? whyNotRaw : '',
+      matrix: matrix
+    };
+  }
+
+  var TIER2_MATCHMAKER_CASES = [
+    {
+      id: 't2-1',
+      title: 'Maya — 6th-Grade Essay Avoidance',
+      functionCode: 'ESC',
+      settingEvent: 'Biological — poor sleep & missed breakfast on Monday/Thursday mornings',
+      vignette: 'FBA confirmed Escape/Avoidance (P(ESC|B) = 75%): when handed multi-paragraph independent writing, Maya rips the sheet and pushes her desk back, getting sent out or excused until the next day.',
+      antecedentOptions: [
+        { id: 'a1', label: 'Chunk writing into 5-minute sprints with 3 topic choices + morning arrival snack/sleep check-in', correct: true, why: 'Addresses both the biological setting event (sleep/hunger) and the immediate aversive demand (lengthy unbroken essay) before Colvin Phase 2.' },
+        { id: 'a2', label: 'Project a loud whole-class countdown clock so Maya sees how many minutes she is falling behind', correct: false, whyNot: 'Public time pressure raises task aversiveness and social shame, intensifying Escape-maintained avoidance rather than lowering the trigger threshold.' },
+        { id: 'a3', label: 'Skip morning check-ins and hand out the full 3-page essay silently to build stamina', correct: false, whyNot: 'Ignoring the known setting event and presenting an unmodified overwhelming demand virtually guarantees Phase 3–4 escalation.' }
+      ],
+      ferbOptions: [
+        { id: 'f1', label: 'Unconditional 2-minute Break Card on desk + "Help with Sentence 1" signal card', correct: true, why: 'Functionally equivalent! Delivers brief, predictable demand relief faster and with less effort than ripping the worksheet.' },
+        { id: 'f2', label: 'Require Maya to sit silently and finish all 3 paragraphs before earning a Friday sticker', correct: false, whyNot: 'Fails both functional equivalence and the dead-person test ("sit silently"): a delayed Friday sticker cannot compete with immediate escape from writing.' },
+        { id: 'f3', label: 'Teach Maya to raise her hand to share a joke with the class whenever writing starts', correct: false, whyNot: 'Recruits social Attention (ATT) instead of meeting Maya\'s confirmed Escape (ESC) function — a mismatched replacement will not hold.' }
+      ],
+      consequenceOptions: [
+        { id: 'c1', label: 'Honor every Break Card immediately for 3 weeks; if ripping occurs, stay neutral and redirect to the card without cancelling the task', correct: true, why: 'Makes the replacement behavior more efficient than ripping while removing accidental escape reinforcement for worksheet destruction.' },
+        { id: 'c2', label: 'Assign hallway time-out bench for 15 minutes whenever Maya rips a worksheet', correct: false, mismatchTrap: true, whyNot: 'Classic Escape Function Mismatch! Assigning hallway time-out for Escape-maintained work avoidance removes the exact writing task Maya wants to avoid — directly reinforcing ripping!' },
+        { id: 'c3', label: 'Deliver a 5-minute stern speech on responsibility in front of classmates after ripping', correct: false, whyNot: 'Public lecturing during Colvin Phase 4 accelerates escalation AND still delays the writing demand for 5 full minutes.' }
+      ]
+    },
+    {
+      id: 't2-2',
+      title: 'Devon — 4th-Grade Transition Call-Outs',
+      functionCode: 'ATT',
+      settingEvent: 'Schedule / setting — substitute teachers and unstructured afternoon transitions',
+      vignette: 'FBA confirmed Attention (P(ATT|B) = 75%): whenever the teacher shifts to another table, Devon shouts jokes and drops pencils, recruiting immediate eye contact, redirection, and peer laughs.',
+      antecedentOptions: [
+        { id: 'a1', label: 'Schedule a CICO morning + mid-day attention budget (3 guaranteed positive adult check-ins) and assign a transition helper role', correct: true, why: 'Satiates the motivating operation for adult connection proactively before transitions begin.' },
+        { id: 'a2', label: 'Seat Devon isolated facing a blank wall all afternoon with zero adult check-ins', correct: false, whyNot: 'Depriving an attention-seeking student of positive contact intensifies the motivating operation and spikes louder disruptive bids.' },
+        { id: 'a3', label: 'Remove all math problems so Devon has nothing to do during transitions', correct: false, whyNot: 'Targets Escape rather than Attention — idle unstructured time with no adult contact actually increases clowning.' }
+      ],
+      ferbOptions: [
+        { id: 'f1', label: 'Quiet "Check my work" desk flag / hand-raise honored by staff within 15 seconds', correct: true, why: 'Delivers fast, reliable adult attention through an easy, socially appropriate bid.' },
+        { id: 'f2', label: 'Break Card allowing Devon to leave class alone for 5 minutes', correct: false, whyNot: 'Function mismatch! Leaving alone delivers Escape (ESC), not Devon\'s confirmed Attention (ATT) function.' },
+        { id: 'f3', label: 'Quietly squeeze a foam ball without interacting with anyone all period', correct: false, whyNot: 'Provides Sensory/Automatic (AUT) input rather than the adult/peer social connection maintaining Devon\'s call-outs.' }
+      ],
+      consequenceOptions: [
+        { id: 'c1', label: 'Use brief, low-affect neutral cues for call-outs + immediate enthusiastic 1-on-1 praise and CICO points for using the desk flag', correct: true, why: 'Minimizes attention payoff for call-outs while shifting rich, immediate attention to the replacement bid.' },
+        { id: 'c2', label: 'Stop class for a 2-minute stern reprimand and hallway lecture every time Devon interrupts', correct: false, mismatchTrap: true, whyNot: 'Classic Attention Function Mismatch! Reprimands and 1-on-1 lectures deliver dense adult attention contingent on calling out — directly strengthening the problem behavior instead of extinguishing it!' },
+        { id: 'c3', label: 'Take away Devon\'s recess every day he makes a joke', correct: false, whyNot: 'Withholding basic movement/recess violates trauma-informed PBIS ethics and fails to teach or reinforce an appropriate attention skill.' }
+      ]
+    },
+    {
+      id: 't2-3',
+      title: 'Leo — 2nd-Grade Robotics Tablet Turns',
+      functionCode: 'TAN',
+      settingEvent: 'Home / family — parent away on work travel after tearful drop-off',
+      vignette: 'FBA confirmed Tangible (P(TAN|B) = 83%): when tablet turn timers chime, Leo drops to the floor screaming until adults grant extra minutes or hand over a backup device.',
+      antecedentOptions: [
+        { id: 'a1', label: 'Use a 2-minute visual sand timer + "My Next Turn" picture schedule + warm family check-in card at arrival', correct: true, why: 'Softens the sudden loss of preferred items with predictable visual warnings while honoring the home/family setting event.' },
+        { id: 'a2', label: 'Snatch the tablet abruptly with no warning so Leo gets used to surprises', correct: false, whyNot: 'Abrupt unannounced removal of high-value tangibles during a family-separation week maximizes Colvin Phase 2–4 triggers.' },
+        { id: 'a3', label: 'Ban all classmates from using robotics tablets whenever Leo is in the room', correct: false, whyNot: 'Removes learning tools for the whole class without teaching Leo waiting or requesting skills.' }
+      ],
+      ferbOptions: [
+        { id: 'f1', label: 'Simple FCT request ("My turn next?" vocal or 1-tap AAC card) paired with a short, buildable 10-second wait strip', correct: true, why: 'Meets the Tangible function directly using a low-effort communication skill that can gradually stretch wait tolerance.' },
+        { id: 'f2', label: 'Recite a 12-word formal apology paragraph before touching any classroom toy', correct: false, whyNot: 'Far too effortful compared to grabbing/screaming — a replacement behavior harder than the problem behavior is engineered to fail.' },
+        { id: 'f3', label: 'Offer noise-canceling headphones whenever the tablet timer chimes', correct: false, whyNot: 'Targets Sensory (AUT) noise rather than Leo\'s confirmed Tangible (TAN) motivation to keep/regain the device.' }
+      ],
+      consequenceOptions: [
+        { id: 'c1', label: 'Honor FCT turn requests fast on schedule; keep the tablet calmly out of reach during screaming and praise calm waiting immediately', correct: true, why: 'Ensures communication — not screaming — is the reliable route to preferred items.' },
+        { id: 'c2', label: 'Hand Leo the backup tablet right away whenever he screams so the classroom stays peaceful', correct: false, mismatchTrap: true, whyNot: 'Classic Tangible Function Mismatch! Delivering the preferred item contingent on screaming directly reinforces and escalates future tantrums.' },
+        { id: 'c3', label: 'Lock Leo in a separate quiet room until he stops crying for the tablet', correct: false, mismatchTrap: true, whyNot: 'Maine Chapter 33 Safety & Ethics Violation! Planned seclusion is NEVER an ethical or legal consequence for tangible tantrums.' }
+      ]
+    },
+    {
+      id: 't2-4',
+      title: 'Sam — 7th-Grade Noise Overload & Stimming',
+      functionCode: 'AUT',
+      settingEvent: 'Sensory / environmental — hallway construction drill and overhead fluorescent buzz',
+      vignette: 'FBA confirmed Sensory/Automatic (P(AUT|B) = 75%): Sam rocks, taps, and hums steadily across solitary and preferred work whenever hallway noise and light buzz spike — staying engaged and completing tasks.',
+      antecedentOptions: [
+        { id: 'a1', label: 'Offer noise-canceling headphones, swap out the buzzing light tube, and seat Sam away from the hallway door', correct: true, why: 'Directly lowers the continuous sensory/environmental setting event before auditory overload builds.' },
+        { id: 'a2', label: 'Seat Sam right beside the hallway door so staff can monitor humming closely', correct: false, whyNot: 'Increases exposure to the exact construction-noise trigger driving Sam\'s sensory distress.' },
+        { id: 'a3', label: 'Add extra adult praise every 2 minutes during quiet reading', correct: false, whyNot: 'Social praise targets Attention (ATT), not the automatic auditory/proprioceptive regulation Sam needs.' }
+      ],
+      ferbOptions: [
+        { id: 'f1', label: 'Allow harmless self-regulation AND match modality (discreet tactile fidget, headphones, or proprioceptive heavy-work pass when noise spikes)', correct: true, why: 'Respects autistic self-regulation while giving Sam student-chosen, modality-matched accommodations for intense noise.' },
+        { id: 'f2', label: 'Train Sam to sit completely motionless with "quiet hands" for 45-minute blocks', correct: false, mismatchTrap: true, whyNot: 'Masking Harm! Forcing suppression of harmless automatic stimming drives anxiety, cognitive drain, and autistic burnout without meeting the sensory need.' },
+        { id: 'f3', label: 'Teach Sam to ask for a candy snack every time the hallway drill starts', correct: false, whyNot: 'Introduces an unrelated Tangible (TAN) reinforcer instead of matching the auditory/proprioceptive sensory modality.' }
+      ],
+      consequenceOptions: [
+        { id: 'c1', label: 'Accommodate harmless regulation freely, validate Sam\'s sensory self-advocacy, and track comfort/task engagement', correct: true, why: 'Aligns with neurodiversity-affirming, BACB-ethical practice: accommodate automatic regulation rather than punishing it.' },
+        { id: 'c2', label: 'Deduct CICO points and mark "off-task" whenever Sam hums or rocks', correct: false, mismatchTrap: true, whyNot: 'Classic Sensory Ethics Mismatch! Penalizing harmless automatic self-regulation punishes coping while Sam is actually staying on task.' },
+        { id: 'c3', label: 'Send Sam to the office for defiance if tapping continues after one warning', correct: false, mismatchTrap: true, whyNot: 'Punishing involuntary/regulatory sensory behavior as "defiance" fuels disability discipline disproportionality and trauma.' }
+      ]
+    },
+    {
+      id: 't2-5',
+      title: 'Priya — 8th-Grade Public Read-Aloud Refusal',
+      functionCode: 'ESC',
+      settingEvent: 'Peer / social — lunchtime group-chat exclusion and peer tension at her table',
+      vignette: 'FBA confirmed Escape (P(ESC|B) = 67%): Priya drops her head or asks for the nurse specifically during public cold-call read-alouds, while completing silent written quizzes calmly.',
+      antecedentOptions: [
+        { id: 'a1', label: 'Adjust table grouping sensitively + offer choice of partner whisper-read or pre-selected 2-sentence turn before class starts', correct: true, why: 'Lowers peer-vulnerability aversiveness and restores agency at Colvin Phase 1–2.' },
+        { id: 'a2', label: 'Cold-call Priya first every day to force public-speaking confidence', correct: false, whyNot: 'Flooding a student experiencing acute peer exclusion intensifies flight/avoidance and erodes adult trust.' },
+        { id: 'a3', label: 'Promise Priya a prize-bin eraser if she reads an entire page aloud to the class', correct: false, whyNot: 'An irrelevant Tangible trinket does not reduce the acute social-escape aversiveness of cold-calling.' }
+      ],
+      ferbOptions: [
+        { id: 'f1', label: 'Discreet "Audio-Read / Pass Card" tapped on desk to switch to silent/partner reading without leaving class', correct: true, why: 'Provides rapid, dignified escape from public cold-calling while keeping Priya connected to literacy instruction.' },
+        { id: 'f2', label: 'Require Priya to announce loudly to the whole room "I am refusing to read aloud"', correct: false, whyNot: 'Demanding a public announcement is MORE socially aversive than simply dropping her head — violates the efficiency rule.' },
+        { id: 'f3', label: 'Teach Priya to recruit a 5-minute peer-group discussion about her weekend', correct: false, whyNot: 'Targets peer Attention (ATT) rather than relief from the specific oral-reading demand (ESC).' }
+      ],
+      consequenceOptions: [
+        { id: 'c1', label: 'Honor the discreet Pass Card seamlessly without drawing peer eyes, then affirm Priya\'s silent comprehension work privately', correct: true, why: 'Reinforces dignified self-advocacy with immediate relief while keeping academic engagement intact.' },
+        { id: 'c2', label: 'Write an office referral for "disrespect/defiance" and send Priya to the office whenever she puts her head down', correct: false, mismatchTrap: true, whyNot: 'Double Trap — Escape Mismatch + Equity Harm! Office removal reinforces escaping read-aloud AND feeds subjective "defiance" discipline disparities.' },
+        { id: 'c3', label: 'Pause the entire class staring at Priya until she reads the paragraph aloud', correct: false, whyNot: 'Trapping a dysregulated student in front of a peer audience escalates straight into Colvin Phases 4–5.' }
+      ]
+    },
+    {
+      id: 't2-6',
+      title: 'Toby — 3rd-Grade Post-Drill Reassurance Bids',
+      functionCode: 'ATT',
+      settingEvent: 'Mental health — lingering post-lockdown-drill anxiety spike',
+      vignette: 'FBA confirmed Attention / Adult Reassurance (P(ATT|B) = 63%): Toby tugs sleeves or asks for the nurse whenever the teacher steps away, then completes work happily right after warm adult proximity.',
+      antecedentOptions: [
+        { id: 'a1', label: 'Predictable morning safety greeting + visual teacher-location cue + scheduled counselor check-in card', correct: true, why: 'Directly lowers post-drill hypervigilance and supplies predictable adult safety cues before anxiety spikes.' },
+        { id: 'a2', label: 'Give no warning when stepping into the hallway so Toby learns independence cold turkey', correct: false, whyNot: 'Unpredictable adult departures during a trauma/anxiety flare amplify hypervigilance and panic bids.' },
+        { id: 'a3', label: 'Cancel Toby\'s ELA writing work permanently so he never feels academic pressure', correct: false, whyNot: 'Misdiagnoses anxiety reassurance (ATT) as academic Escape (ESC) — Toby actually completes his work once reassured!' }
+      ],
+      ferbOptions: [
+        { id: 'f1', label: 'Flip a calm "Check-In Star" card on desk corner to cue a brief, predictable teacher thumbs-up or 15-second check-in', correct: true, why: 'Delivers fast, predictable adult reassurance with far less distress than sleeve-tugging or fake falls.' },
+        { id: 'f2', label: 'Hand a break card to walk alone to an empty hallway corner', correct: false, whyNot: 'Sending an anxious 3rd grader alone into the hallway increases fear and misses the adult-reassurance Attention function.' },
+        { id: 'f3', label: 'Ask for extra computer game minutes whenever feeling nervous', correct: false, whyNot: 'Substitutes Tangible (TAN) screen time instead of the relational safety and reassurance Toby is seeking.' }
+      ],
+      consequenceOptions: [
+        { id: 'c1', label: 'Deliver calm, reliable thumbs-up/15-second check-ins immediately on Star flip, paired with gentle family-counselor collaboration', correct: true, why: 'Trauma-informed differential reinforcement: meets the safety/attention need predictably while building independent coping.' },
+        { id: 'c2', label: 'Apply strict total planned ignoring with zero eye contact or reassurance all morning', correct: false, mismatchTrap: true, whyNot: 'Trauma-Informed Mismatch! Cold total ignoring during an acute post-drill anxiety flare can escalate distress into Colvin Phases 4–5; pair scheduled proactive check-ins with an easy replacement bid instead.' },
+        { id: 'c3', label: 'Rush over dramatically only when Toby falls on the carpet, while ignoring quiet Star flips', correct: false, mismatchTrap: true, whyNot: 'Reinforces dramatic crisis bids while starving the calm replacement skill — backwards reinforcement schedule!' }
+      ]
+    }
+  ];
+
+  function getTier2Case(idOrIndex) {
+    if (typeof idOrIndex === 'number' && Number.isInteger(idOrIndex) && idOrIndex >= 0 && idOrIndex < TIER2_MATCHMAKER_CASES.length) {
+      return _ownGet(TIER2_MATCHMAKER_CASES, idOrIndex) || TIER2_MATCHMAKER_CASES[0];
+    }
+    if (_isSafeKey(idOrIndex)) {
+      for (var i = 0; i < TIER2_MATCHMAKER_CASES.length; i++) {
+        if (TIER2_MATCHMAKER_CASES[i].id === idOrIndex) return TIER2_MATCHMAKER_CASES[i];
+      }
+    }
+    return TIER2_MATCHMAKER_CASES[0];
+  }
+
+  function getTier2ShuffledChoices(caseOrId, seed) {
+    var c = (caseOrId && typeof caseOrId === 'object' && Array.isArray(caseOrId.antecedentOptions)) ? caseOrId : getTier2Case(caseOrId);
+    var base = String(c.id || 't2') + '::' + String(seed == null ? 0 : seed);
+    return {
+      antecedent: seededShuffle(c.antecedentOptions || [], base + ':ant'),
+      ferb: seededShuffle(c.ferbOptions || [], base + ':ferb'),
+      consequence: seededShuffle(c.consequenceOptions || [], base + ':con')
+    };
+  }
+
+  function _findChoiceById(list, id) {
+    if (!Array.isArray(list) || !_isSafeKey(id)) return null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function _findCorrectChoice(list) {
+    if (!Array.isArray(list)) return null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].correct) return list[i];
+    }
+    return null;
+  }
+
+  function evaluateTier2Plan(caseId, rawPicks) {
+    var c = getTier2Case(caseId);
+    var picks = (rawPicks && typeof rawPicks === 'object' && !Array.isArray(rawPicks)) ? rawPicks : {};
+    var antPick = _findChoiceById(c.antecedentOptions, picks.antecedentId);
+    var ferbPick = _findChoiceById(c.ferbOptions, picks.ferbId);
+    var conPick = _findChoiceById(c.consequenceOptions, picks.consequenceId);
+    var antRight = _findCorrectChoice(c.antecedentOptions);
+    var ferbRight = _findCorrectChoice(c.ferbOptions);
+    var conRight = _findCorrectChoice(c.consequenceOptions);
+
+    function gradeSlot(slotName, pickedObj, rightObj) {
+      var ok = !!(pickedObj && pickedObj.correct);
+      return {
+        slot: slotName,
+        pickedId: pickedObj ? pickedObj.id : null,
+        pickedLabel: pickedObj ? pickedObj.label : '',
+        correctId: rightObj ? rightObj.id : null,
+        correctLabel: rightObj ? rightObj.label : '',
+        correct: ok,
+        mismatchTrap: !!(pickedObj && pickedObj.mismatchTrap),
+        feedback: ok ? (pickedObj.why || '') : (rightObj ? rightObj.why : ''),
+        whyNot: (!ok && pickedObj && pickedObj.whyNot) ? pickedObj.whyNot : ''
+      };
+    }
+
+    var antRes = gradeSlot('antecedent', antPick, antRight);
+    var ferbRes = gradeSlot('ferb', ferbPick, ferbRight);
+    var conRes = gradeSlot('consequence', conPick, conRight);
+    var score = (antRes.correct ? 1 : 0) + (ferbRes.correct ? 1 : 0) + (conRes.correct ? 1 : 0);
+    var isFunctionMismatchTrap = antRes.mismatchTrap || ferbRes.mismatchTrap || conRes.mismatchTrap;
+    var allAligned = score === 3;
+
+    var summary = allAligned
+      ? 'All 3 components align with ' + c.functionCode + ' — proactive prevention, functionally equivalent replacement, and matched consequence shift!'
+      : isFunctionMismatchTrap
+        ? 'Function-mismatch or ethics trap caught (' + score + '/3). Review the highlighted trap below before implementing — counter-therapeutic consequences backfire fast.'
+        : 'Partial plan alignment (' + score + '/3). Tighten the unmatched component so every piece traces back to the ' + c.functionCode + ' hypothesis.';
+
+    return {
+      caseId: c.id,
+      functionCode: c.functionCode,
+      score: score,
+      maxScore: 3,
+      allAligned: allAligned,
+      isFunctionMismatchTrap: isFunctionMismatchTrap,
+      antecedent: antRes,
+      ferb: ferbRes,
+      consequence: conRes,
+      summary: summary
+    };
+  }
+
+  function screenBehaviorCrisisLocal(rawText) {
+    var norm = _normalizeCrisisText(rawText);
+    if (!norm) return { triggered: false, normalized: '' };
+    return {
+      triggered: _SBT_CRISIS_RE.test(norm),
+      normalized: norm
+    };
+  }
+
+  function buildOfflineBehaviorCoach(rawSnapshot) {
+    var snap = (rawSnapshot && typeof rawSnapshot === 'object' && !Array.isArray(rawSnapshot)) ? rawSnapshot : {};
+    var matrix = null;
+    if (snap.matrix && typeof snap.matrix === 'object') {
+      matrix = snap.matrix;
+    } else if (Array.isArray(snap.abcLogs)) {
+      matrix = computeAbcConditionalMatrix(snap.abcLogs);
+    }
+    var baselineCount = Number.isFinite(Number(snap.baselineCount))
+      ? Math.max(0, Math.round(Number(snap.baselineCount)))
+      : (matrix ? matrix.totalIncidents : 0);
+    var settingEventsLogged = Number.isFinite(Number(snap.settingEventsLogged))
+      ? Math.max(0, Math.round(Number(snap.settingEventsLogged)))
+      : (matrix ? matrix.settingEventsLogged : 0);
+    var settingRate = baselineCount > 0 ? (settingEventsLogged / baselineCount) : 0;
+    var dominantFn = (typeof snap.dominantFunction === 'string' && _FN_CODES.indexOf(snap.dominantFunction.toUpperCase()) !== -1)
+      ? snap.dominantFunction.toUpperCase()
+      : (matrix && matrix.dominantFunction ? matrix.dominantFunction : null);
+    var margin = Number.isFinite(Number(snap.margin)) ? Number(snap.margin) : (matrix ? matrix.margin : 0);
+    var noteText = typeof snap.noteText === 'string' ? snap.noteText.trim() : '';
+    var tier2Eval = (snap.tier2Evaluation && typeof snap.tier2Evaluation === 'object') ? snap.tier2Evaluation : null;
+    var bipAudit = (snap.bipAudit && typeof snap.bipAudit === 'object') ? snap.bipAudit : null;
+
+    var alerts = [];
+    var strengths = [];
+    var traumaSteps = [];
+
+    // 1. Insufficient baseline observations (n < 3)
+    if (baselineCount < 3) {
+      alerts.push({
+        id: 'insufficient_baseline',
+        severity: 'high',
+        title: 'Insufficient Baseline Observations (n = ' + baselineCount + ' < 3)',
+        detail: 'Standard FBA practice requires at least 3–5 direct ABC observations across distinct sessions/settings before locking a function hypothesis or writing a BIP. Collect more in-the-moment rows first.'
+      });
+    } else {
+      strengths.push('Baseline sample meets minimum observation floor (n = ' + baselineCount + ' ABC incidents).');
+    }
+
+    // 2. Setting-event blind spot check
+    var noteHasSettingEvent = /\b(sleep|tired|breakfast|hungry|pain|headache|medication|substitute|schedule|fire\s+drill|lockdown|home|family|trip|peer|recess|excluded|noise|fluorescent|buzz|sensory|anxiety|trauma)\b/i.test(noteText);
+    if ((baselineCount > 0 && settingRate < 0.35 && !noteHasSettingEvent) || (baselineCount === 0 && noteText && !noteHasSettingEvent)) {
+      alerts.push({
+        id: 'setting_event_blindspot',
+        severity: 'warn',
+        title: 'Setting-Event Blind Spot Detected',
+        detail: 'Fewer than a third of observations note slow setting events (sleep, hunger, illness, family stress, schedule shifts, peer conflict, sensory noise, or anxiety). Add a 30-second morning check-in column so slow triggers do not stay invisible.'
+      });
+    } else if (settingEventsLogged > 0 || noteHasSettingEvent) {
+      strengths.push('Setting-event context is tracked (' + settingEventsLogged + ' incident notes' + (noteHasSettingEvent ? ' + reflection note' : '') + '), enabling upstream prevention.');
+    }
+
+    // 3. Ambiguous conditional probability differentiation
+    if (baselineCount >= 3 && matrix && margin < 0.15) {
+      alerts.push({
+        id: 'ambiguous_function',
+        severity: 'warn',
+        title: 'Ambiguous Conditional Probabilities (Margin < 15%)',
+        detail: 'Two functions are nearly tied in P(Consequence | Behavior). Do NOT guess or write a dual-function BIP yet — run confirmatory ABC sessions or consult a BCBA for a Brief Functional Analysis.'
+      });
+    } else if (dominantFn && baselineCount >= 3) {
+      strengths.push('Clear functional signal toward ' + dominantFn + ' (margin ' + Math.round(margin * 100) + ' percentage points).');
+    }
+
+    // 4. Subjective / trait labeling or note-level function mismatch check
+    if (noteText) {
+      if (/\b(defiant|disrespectful|lazy|manipulative|bad\s+attitude|attention[\s-]?seeking\s+brat|naughty)\b/i.test(noteText)) {
+        alerts.push({
+          id: 'subjective_labels',
+          severity: 'warn',
+          title: 'Subjective Trait Language in Behavior Note',
+          detail: 'Replace judgment words ("defiant", "disrespectful", "manipulative") with observable, measurable camera-test actions. Subjective categories drive racial and disability discipline disparities.'
+        });
+      }
+      if (/\b(hallway\s+time[\s-]?out|send\s+to\s+(?:the\s+)?(?:hall|office)|suspend|quiet\s+hands|lock\s+in\s+room|seclud|restrain)/i.test(noteText)) {
+        alerts.push({
+          id: 'punitive_or_mismatch_note',
+          severity: 'high',
+          title: 'High-Risk Consequence or Maine Ch. 33 Red Flag in Note',
+          detail: 'Hallway/office removal reinforces Escape, "quiet hands" suppresses sensory regulation, and restraint/seclusion are emergency-only under Maine Chapter 33 — never planned BIP consequences.'
+        });
+      }
+    }
+
+    // 5. Tier-2 Matchmaker or BIP Audit mismatch alerts
+    if (tier2Eval && tier2Eval.isFunctionMismatchTrap) {
+      alerts.push({
+        id: 'tier2_mismatch_trap',
+        severity: 'high',
+        title: 'Function-Mismatch Trap Active in Tier-2 Plan',
+        detail: 'Your current Tier-2 plan includes a counter-therapeutic consequence or replacement trap for ' + tier2Eval.functionCode + '. Replace it with a function-matched skill and neutral response before piloting.'
+      });
+    } else if (tier2Eval && tier2Eval.allAligned) {
+      strengths.push('Tier-2 support plan achieved full 3/3 functional alignment for ' + tier2Eval.functionCode + '.');
+    }
+
+    if (bipAudit && bipAudit.ethicsFlagged) {
+      alerts.push({
+        id: 'bip_ch33_flag',
+        severity: 'high',
+        title: 'Maine Chapter 33 Ethics Blocker in BIP Draft',
+        detail: 'Remove restraint, seclusion, or basic-need deprivation language from the BIP draft immediately.'
+      });
+    }
+
+    // 6. Trauma-informed de-escalation steps (always provided offline)
+    traumaSteps.push('Colvin Phases 1–2 (Calm / Triggers): Lead with warm relational arrival check-ins, offer bounded choices, and adjust demands early before stress stacks.');
+    traumaSteps.push('Colvin Phases 3–4 (Agitation / Acceleration): Use the 5-second rule — lower your voice, give physical space, clear peer audiences, and use short validating phrases ("I see this is hard; your break option is ready") rather than lectures.');
+    traumaSteps.push('Colvin Phases 6–7 (De-escalation / Recovery): Offer water and quiet recovery without demanding apologies mid-distress; debrief collaboratively ONLY after baseline regulation returns, then update the BIP.');
+
+    if (dominantFn === 'ESC') {
+      traumaSteps.push('Escape-Matched Step: Honor unconditional break/help cards fast at first (100% rate) before adding work contingencies — never use hallway time-out as an Escape consequence.');
+    } else if (dominantFn === 'ATT') {
+      traumaSteps.push('Attention-Matched Step: Build a proactive daily positive attention budget (scheduled check-ins / CICO) so the student does not need to escalate or recruit reprimands for adult contact.');
+    } else if (dominantFn === 'TAN') {
+      traumaSteps.push('Tangible-Matched Step: Use visual turn timers and low-effort FCT request cards before preferred items end; honor calm requests immediately while keeping items neutral during outbursts.');
+    } else if (dominantFn === 'AUT') {
+      traumaSteps.push('Sensory-Matched Step: Prioritize environmental accommodations (headphones, lighting, movement breaks) and preserve harmless stims rather than enforcing compliance masking.');
+    }
+
+    var highCount = alerts.filter(function(a) { return a.severity === 'high'; }).length;
+    var readinessBadge = highCount > 0
+      ? 'Needs Upstream Repair'
+      : alerts.length > 0
+        ? 'Review Blind Spots'
+        : 'Ready for Team Review';
+
+    var nextAction = alerts.length > 0
+      ? alerts[0].title + ' — ' + alerts[0].detail
+      : 'Strong baseline and functional alignment. Share this hypothesis with the student, family, and IEP/PBIS team, and schedule weekly 5-minute fidelity checks.';
+
+    return {
+      readinessBadge: readinessBadge,
+      baselineCount: baselineCount,
+      settingEventsLogged: settingEventsLogged,
+      dominantFunction: dominantFn,
+      alerts: alerts,
+      strengths: strengths,
+      traumaInformedSteps: traumaSteps,
+      nextAction: nextAction
+    };
+  }
+
   var SCHOOL_BEHAVIOR_ENGINE = {
-    version: '2.0.0',
+    version: '2.3.0',
     hashSeed: hashSeed,
     seededShuffle: seededShuffle,
     FUNCTIONS_KEY: FUNCTIONS_KEY,
     MATCHER_SCENARIOS: MATCHER_SCENARIOS,
     ABC_CODING_CASES: ABC_CODING_CASES,
+    ABC_MATRIX_CASES: ABC_MATRIX_CASES,
+    TIER2_MATCHMAKER_CASES: TIER2_MATCHMAKER_CASES,
     PBIS_TIER_OPTIONS: PBIS_TIER_OPTIONS,
     PBIS_TRIAGE_CASES: PBIS_TRIAGE_CASES,
     CYCLE_PHASE_CHECKS: CYCLE_PHASE_CHECKS,
@@ -1787,6 +2562,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     getAbcCase: getAbcCase,
     getAbcShuffledOptions: getAbcShuffledOptions,
     evaluateAbcCoding: evaluateAbcCoding,
+    getAbcMatrixCase: getAbcMatrixCase,
+    computeAbcConditionalMatrix: computeAbcConditionalMatrix,
+    evaluateAbcMatrixForecast: evaluateAbcMatrixForecast,
+    getTier2Case: getTier2Case,
+    getTier2ShuffledChoices: getTier2ShuffledChoices,
+    evaluateTier2Plan: evaluateTier2Plan,
+    screenBehaviorCrisisLocal: screenBehaviorCrisisLocal,
+    buildOfflineBehaviorCoach: buildOfflineBehaviorCoach,
     getPbisShuffledTiers: getPbisShuffledTiers,
     evaluatePbisTriage: evaluatePbisTriage,
     evaluateCyclePhaseCheck: evaluateCyclePhaseCheck,
@@ -1794,8 +2577,23 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     auditBipDraft: auditBipDraft
   };
 
+  _deepFreeze(PBIS_TIERS);
+  _deepFreeze(REPLACEMENT_BEHAVIORS);
+  _deepFreeze(SETTING_EVENTS);
+  _deepFreeze(ACTING_OUT_CYCLE);
+  _deepFreeze(FBA_STEPS);
+  _deepFreeze(MAINE_RESOURCES);
+  _deepFreeze(BIP_COMPONENTS);
+  _deepFreeze(CICO_COMPONENTS);
+  _deepFreeze(EQUITY_DATA);
+  _deepFreeze(EQUITY_AUDIT_QUESTIONS);
+  _deepFreeze(RESTRAINT_PRINCIPLES);
+  _deepFreeze(DECISION_SCENARIOS);
+  _deepFreeze(SCHOOL_BEHAVIOR_ENGINE);
+
   if (typeof window !== 'undefined') {
     window.SchoolBehaviorToolkitPure = SCHOOL_BEHAVIOR_ENGINE;
+    window.BehaviorToolkitPure = SCHOOL_BEHAVIOR_ENGINE;
   }
 
   // Module-scope React handle for the interactive widgets below.
@@ -2513,7 +3311,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     var hs = CompR.useState([]);              var history = hs[0];    var setHistory = hs[1];
 
     var scenario = scenarios.filter(function(s) { return s.id === scenarioId; })[0] || scenarios[0];
-    var node = (scenario.nodes && scenario.nodes[nodeId]) || scenario.nodes.start;
+    var node = _ownGet(scenario.nodes, nodeId) || (scenario.nodes && scenario.nodes.start);
 
     function pickScenario(id) {
       setScenarioId(id); setNodeId('start'); setHistory([]);
@@ -2537,8 +3335,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     }, [nodeId, scenarioId, solvedIds.join(',')]);
 
     var lastChoice = history.length > 0 ? history[history.length - 1] : null;
-    var lastChoiceObj = (lastChoice && scenario.nodes[lastChoice.nodeId] && scenario.nodes[lastChoice.nodeId].choices)
-      ? scenario.nodes[lastChoice.nodeId].choices[lastChoice.choiceIdx]
+    var lastChoiceNode = lastChoice ? _ownGet(scenario.nodes, lastChoice.nodeId) : null;
+    var lastChoiceObj = (lastChoice && lastChoiceNode && Array.isArray(lastChoiceNode.choices))
+      ? lastChoiceNode.choices[lastChoice.choiceIdx]
       : null;
 
     var setupReadText = scenario.title + '. ' + scenario.stem + (node && node.prompt ? ' ' + node.prompt : '');
@@ -3261,6 +4060,940 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     );
   }
 
+  // ─────────────────────────────────────────────────────────
+  // AbcConditionalMatrixLab — Lab 1 (non-default 'fba' tab)
+  // Analyzes 6 realistic multi-incident ABC logs computing exact
+  // conditional probabilities P(Consequence | Behavior) across
+  // ESC / ATT / TAN / AUT with SVG bar chart + .sr-only table,
+  // Forecast-Before-Analyze misconception check, baseline n<3
+  // toggle, and deduped XP.
+  // ─────────────────────────────────────────────────────────
+  function AbcConditionalMatrixLab(props) {
+    var CompR = (props && props.React && typeof props.React.useState === 'function') ? props.React : R;
+    if (!CompR || typeof CompR.useState !== 'function') return null;
+    var h = CompR.createElement;
+    var t = props.t || function(k, fb) { return fb != null ? fb : k; };
+    var cases = Array.isArray(props.cases) && props.cases.length ? props.cases : ABC_MATRIX_CASES;
+    var solvedIds = Array.isArray(props.solvedIds) ? props.solvedIds : [];
+    var onSolveMatrixCase = props.onSolveMatrixCase;
+    var onMatrixChange = props.onMatrixChange;
+    var speakText = props.speakText;
+    var hc = (typeof props.isContrast === 'boolean') ? props.isContrast : _sbtIsHC();
+    var isDark = !hc && !!(props.isDark);
+    var rm = !!props.reduceMotion;
+
+    var cs = CompR.useState(cases[0].id); var caseId = cs[0];       var setCaseId = cs[1];
+    var fp = CompR.useState(null);        var forecast = fp[0];     var setForecast = fp[1];
+    var rv = CompR.useState(false);       var analyzed = rv[0];     var setAnalyzed = rv[1];
+    var bm = CompR.useState('full');      var baselineMode = bm[0]; var setBaselineMode = bm[1];
+    var ci = CompR.useState([]);          var customRows = ci[0];   var setCustomRows = ci[1];
+
+    var cur = getAbcMatrixCase(caseId);
+    var baseIncidents = baselineMode === 'short' ? cur.incidents.slice(0, 2) : cur.incidents;
+    var activeIncidents = baseIncidents.concat(customRows);
+    var matrix = computeAbcConditionalMatrix(activeIncidents);
+    var shuffledFns = getShuffledFunctionOptions('mat::' + cur.id, 1);
+    var evalRes = analyzed ? evaluateAbcMatrixForecast(cur.id, forecast, baselineMode === 'short' ? [] : customRows) : null;
+
+    var cardBg = hc ? '#000000' : (isDark ? '#0b1120' : 'rgba(15,23,42,0.78)');
+    var innerBg = hc ? '#000000' : (isDark ? '#0f172a' : 'rgba(2,6,23,0.68)');
+    var borderCol = hc ? '#fbbf24' : (isDark ? 'rgba(56,189,248,0.34)' : 'rgba(45,212,191,0.34)');
+    var accentCol = hc ? '#ffff00' : (isDark ? '#38bdf8' : '#5eead4');
+
+    function emitSummary(nextRows) {
+      if (typeof onMatrixChange === 'function') {
+        onMatrixChange(computeAbcConditionalMatrix(nextRows));
+      }
+    }
+
+    function selectCase(nextId) {
+      var nextCase = getAbcMatrixCase(nextId);
+      setCaseId(nextCase.id);
+      setForecast(null);
+      setAnalyzed(false);
+      setBaselineMode('full');
+      setCustomRows([]);
+      emitSummary(nextCase.incidents);
+    }
+
+    function toggleBaselineMode(nextMode) {
+      setBaselineMode(nextMode);
+      var nextBase = nextMode === 'short' ? cur.incidents.slice(0, 2) : cur.incidents;
+      emitSummary(nextBase.concat(customRows));
+    }
+
+    function appendSampleRow(fnCode, withSetting) {
+      if (_FN_CODES.indexOf(fnCode) === -1) return;
+      var labelMap = Object.create(null);
+      labelMap.ESC = { ant: 'Timed worksheet prompt', beh: 'Closes notebook and walks away', con: 'Task delayed until later' };
+      labelMap.ATT = { ant: 'Teacher turns to another group', beh: 'Calls out loudly across room', con: 'Teacher walks over to redirect' };
+      labelMap.TAN = { ant: 'Preferred station timer ends', beh: 'Reaches for device and shouts', con: 'Adult grants 2 extra minutes' };
+      labelMap.AUT = { ant: 'Independent quiet activity', beh: 'Hums and rocks steadily', con: 'Continues alone without change' };
+      var tpl = _ownGet(labelMap, fnCode) || labelMap.ESC;
+      var nextRow = {
+        id: 'custom-' + (customRows.length + 1),
+        time: 'Obs +' + (customRows.length + 1),
+        antecedent: tpl.ant,
+        behavior: tpl.beh,
+        consequence: tpl.con,
+        consequenceCode: fnCode,
+        settingEvent: withSetting ? 'Poor sleep / loud hallway noted' : ''
+      };
+      var nextCustom = customRows.concat([nextRow]);
+      setCustomRows(nextCustom);
+      emitSummary(baseIncidents.concat(nextCustom));
+    }
+
+    function runMatrixAnalysis() {
+      if (!forecast) return;
+      setAnalyzed(true);
+      var ev = evaluateAbcMatrixForecast(cur.id, forecast, baselineMode === 'short' ? [] : customRows);
+      emitSummary(activeIncidents);
+      if (ev.correct && baselineMode === 'full' && customRows.length === 0 && typeof onSolveMatrixCase === 'function') {
+        onSolveMatrixCase(cur.id);
+      }
+    }
+
+    var fnMeta = Object.create(null);
+    fnMeta.ESC = { label: t('stem.schoolbehaviortoolkit.fn_escape', 'Escape / Avoidance'), color: hc ? '#ffff00' : '#f87171', short: 'ESC' };
+    fnMeta.ATT = { label: t('stem.schoolbehaviortoolkit.fn_attention', 'Attention'), color: hc ? '#00ff00' : '#60a5fa', short: 'ATT' };
+    fnMeta.TAN = { label: t('stem.schoolbehaviortoolkit.fn_tangible', 'Tangible'), color: hc ? '#fbbf24' : '#f59e0b', short: 'TAN' };
+    fnMeta.AUT = { label: t('stem.schoolbehaviortoolkit.fn_sensory', 'Sensory / Automatic'), color: hc ? '#ffffff' : '#a78bfa', short: 'AUT' };
+
+    var chartSummaryText = matrix.breakdown.map(function(b) {
+      var m = _ownGet(fnMeta, b.code);
+      return (m ? m.label : b.code) + ' ' + b.percent.toFixed(1) + '% (' + b.count + ' of ' + b.total + ')';
+    }).join('; ');
+    var caseSpeech = cur.title + '. ' + cur.topographyNote + (analyzed && evalRes ? ' Dominant function: ' + evalRes.dominantFunction + '. ' + evalRes.why : '');
+
+    return h('div', {
+      'data-sbt-abc-matrix': 'true',
+      style: {
+        background: cardBg,
+        borderRadius: 12,
+        padding: 16,
+        marginBottom: 14,
+        borderTop: '1px solid ' + borderCol,
+        borderRight: '1px solid ' + borderCol,
+        borderBottom: '1px solid ' + borderCol,
+        borderLeft: '4px solid ' + accentCol
+      }
+    },
+      // Header
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' } },
+        h('div', {
+          'aria-hidden': 'true',
+          style: {
+            width: 36, height: 36, borderRadius: '50%',
+            background: hc ? '#000000' : 'rgba(56,189,248,0.16)',
+            border: '1.5px solid ' + accentCol,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18
+          }
+        }, '📊'),
+        h('div', { style: { flex: 1, minWidth: 200 } },
+          h('div', { style: { fontSize: 13.5, fontWeight: 900, color: accentCol } },
+            t('stem.schoolbehaviortoolkit.abc_matrix_h', 'ABC Function Matrix & Conditional Probability Lab')),
+          h('div', { style: { fontSize: 11, color: hc ? '#ffffff' : '#cbd5e1', marginTop: 2 } },
+            t('stem.schoolbehaviortoolkit.abc_matrix_sub', 'Forecast the maintaining function from the multi-incident ABC log first, then compute P(Consequence | Behavior) to separate true contingencies from surface topography.'))
+        ),
+        h('div', {
+          style: {
+            padding: '5px 11px', borderRadius: 999,
+            background: hc ? '#000000' : 'rgba(56,189,248,0.14)',
+            border: '1px solid ' + accentCol,
+            color: accentCol, fontSize: 11, fontWeight: 800,
+            fontFamily: 'ui-monospace, Menlo, monospace'
+          }
+        }, t('stem.schoolbehaviortoolkit.abc_matrix_mastered', 'Analyzed: ') + solvedIds.length + '/' + cases.length)
+      ),
+
+      // Case selector strip
+      h('div', {
+        role: 'group',
+        'aria-label': t('stem.schoolbehaviortoolkit.abc_matrix_cases_aria', 'Select multi-incident ABC log case'),
+        style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }
+      },
+        cases.map(function(mc, idx) {
+          var isCur = mc.id === cur.id;
+          var isSolved = solvedIds.indexOf(mc.id) !== -1;
+          return h('button', {
+            key: 'mat-case-' + mc.id,
+            type: 'button',
+            'aria-pressed': isCur ? 'true' : 'false',
+            onClick: function() { selectCase(mc.id); },
+            style: {
+              padding: '7px 10px', minHeight: 38, borderRadius: 8,
+              background: isCur ? (hc ? '#00ff00' : 'rgba(56,189,248,0.22)') : (hc ? '#000000' : 'rgba(15,23,42,0.72)'),
+              color: isCur ? (hc ? '#000000' : '#f0f9ff') : (hc ? '#ffff00' : '#cbd5e1'),
+              border: '1.5px solid ' + (isCur ? (hc ? '#ffff00' : '#38bdf8') : (hc ? '#fbbf24' : 'rgba(148,163,184,0.35)')),
+              fontSize: 11, fontWeight: isCur ? 800 : 600, cursor: 'pointer'
+            }
+          },
+            (idx + 1) + '. ' + mc.gradeBand + (isSolved ? ' ✓' : '')
+          );
+        })
+      ),
+
+      // Case header + Read Aloud + Baseline Window controls
+      h('div', {
+        style: {
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          gap: 8, flexWrap: 'wrap', marginBottom: 8
+        }
+      },
+        h('div', null,
+          h('div', { style: { fontSize: 12.5, fontWeight: 800, color: hc ? '#ffff00' : '#f1f5f9' } }, cur.title),
+          h('div', { style: { fontSize: 11, color: hc ? '#fbbf24' : '#94a3b8', marginTop: 2 } }, cur.topographyNote)
+        ),
+        sbtReadBtn(h, speakText, caseSpeech, t('stem.schoolbehaviortoolkit.read_aloud', 'Read aloud'), t('stem.schoolbehaviortoolkit.abc_matrix_read_aria', 'Read ABC matrix case summary aloud'), hc)
+      ),
+
+      // Baseline size & custom incident toolbar (lets learners test n < 3 baseline warning!)
+      h('div', {
+        role: 'group',
+        'aria-label': t('stem.schoolbehaviortoolkit.abc_matrix_baseline_tools_aria', 'Baseline sample size and custom observation controls'),
+        style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 10 }
+      },
+        h('span', { style: { fontSize: 10.5, fontWeight: 800, color: hc ? '#ffff00' : '#cbd5e1', fontFamily: 'ui-monospace, Menlo, monospace' } },
+          t('stem.schoolbehaviortoolkit.abc_matrix_n_label', 'Observations (n): ') + activeIncidents.length),
+        h('button', {
+          type: 'button',
+          'aria-pressed': baselineMode === 'full' ? 'true' : 'false',
+          onClick: function() { toggleBaselineMode('full'); },
+          style: {
+            padding: '5px 9px', minHeight: 34, borderRadius: 7,
+            background: baselineMode === 'full' ? (hc ? '#00ff00' : 'rgba(20,184,166,0.22)') : (hc ? '#000000' : 'rgba(15,23,42,0.72)'),
+            color: baselineMode === 'full' ? (hc ? '#000000' : '#5eead4') : (hc ? '#ffffff' : '#cbd5e1'),
+            border: '1px solid ' + (hc ? '#ffff00' : 'rgba(45,212,191,0.40)'),
+            fontSize: 10.5, fontWeight: 700, cursor: 'pointer'
+          }
+        }, t('stem.schoolbehaviortoolkit.abc_matrix_full_btn', 'Full log (n=') + cur.incidents.length + ')'),
+        h('button', {
+          type: 'button',
+          'aria-pressed': baselineMode === 'short' ? 'true' : 'false',
+          onClick: function() { toggleBaselineMode('short'); },
+          style: {
+            padding: '5px 9px', minHeight: 34, borderRadius: 7,
+            background: baselineMode === 'short' ? (hc ? '#ffff00' : 'rgba(251,191,36,0.22)') : (hc ? '#000000' : 'rgba(15,23,42,0.72)'),
+            color: baselineMode === 'short' ? (hc ? '#000000' : '#fde68a') : (hc ? '#ffffff' : '#cbd5e1'),
+            border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(251,191,36,0.40)'),
+            fontSize: 10.5, fontWeight: 700, cursor: 'pointer'
+          }
+        }, t('stem.schoolbehaviortoolkit.abc_matrix_short_btn', 'Test n=2 Early Baseline')),
+        h('button', {
+          type: 'button',
+          onClick: function() { appendSampleRow(cur.dominantFunction, false); },
+          style: {
+            padding: '5px 9px', minHeight: 34, borderRadius: 7,
+            background: hc ? '#000000' : 'rgba(15,23,42,0.72)',
+            color: hc ? '#ffff00' : '#e2e8f0',
+            border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.38)'),
+            fontSize: 10.5, fontWeight: 700, cursor: 'pointer'
+          }
+        }, t('stem.schoolbehaviortoolkit.abc_matrix_add_obs', '+ Log Observation (No Setting Note)')),
+        customRows.length > 0 && h('button', {
+          type: 'button',
+          onClick: function() { setCustomRows([]); emitSummary(baseIncidents); },
+          style: {
+            padding: '5px 9px', minHeight: 34, borderRadius: 7,
+            background: hc ? '#000000' : 'rgba(239,68,68,0.14)',
+            color: hc ? '#ffff00' : '#fca5a5',
+            border: '1px solid ' + (hc ? '#ffff00' : 'rgba(239,68,68,0.42)'),
+            fontSize: 10.5, fontWeight: 700, cursor: 'pointer'
+          }
+        }, t('stem.schoolbehaviortoolkit.abc_matrix_clear_obs', '↺ Clear Added'))
+      ),
+
+      // Scroll-safe raw ABC multi-incident table
+      h('div', {
+        style: {
+          overflowX: 'auto', maxWidth: '100%', marginBottom: 12, borderRadius: 8,
+          border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.28)'),
+          background: innerBg
+        }
+      },
+        h('table', { style: { width: '100%', minWidth: 500, borderCollapse: 'collapse', fontSize: 11, color: hc ? '#ffffff' : '#e2e8f0' } },
+          h('thead', null,
+            h('tr', { style: { background: hc ? '#000000' : '#1e293b', borderBottom: '1px solid ' + (hc ? '#ffff00' : 'rgba(148,163,184,0.32)') } },
+              h('th', { scope: 'col', style: { textAlign: 'left', padding: '6px 8px', color: hc ? '#ffff00' : '#cbd5e1', fontSize: 10, textTransform: 'uppercase' } }, t('stem.schoolbehaviortoolkit.abc_col_time', 'Time')),
+              h('th', { scope: 'col', style: { textAlign: 'left', padding: '6px 8px', color: hc ? '#ffff00' : '#fde68a', fontSize: 10, textTransform: 'uppercase' } }, t('stem.schoolbehaviortoolkit.abc_col_setting', 'Setting Note')),
+              h('th', { scope: 'col', style: { textAlign: 'left', padding: '6px 8px', color: hc ? '#ffff00' : '#93c5fd', fontSize: 10, textTransform: 'uppercase' } }, t('stem.schoolbehaviortoolkit.abc_col_a', 'Antecedent (A)')),
+              h('th', { scope: 'col', style: { textAlign: 'left', padding: '6px 8px', color: hc ? '#ffff00' : '#fca5a5', fontSize: 10, textTransform: 'uppercase' } }, t('stem.schoolbehaviortoolkit.abc_col_b', 'Behavior (B)')),
+              h('th', { scope: 'col', style: { textAlign: 'left', padding: '6px 8px', color: hc ? '#ffff00' : '#86efac', fontSize: 10, textTransform: 'uppercase' } }, t('stem.schoolbehaviortoolkit.abc_col_c', 'Consequence (C)'))
+            )
+          ),
+          h('tbody', null,
+            activeIncidents.map(function(row, ri) {
+              return h('tr', { key: row.id || ('r-' + ri), style: { borderBottom: ri < activeIncidents.length - 1 ? '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.16)') : 'none' } },
+                h('td', { style: { padding: '6px 8px', verticalAlign: 'top', fontFamily: 'ui-monospace, Menlo, monospace', whiteSpace: 'nowrap', color: hc ? '#fbbf24' : '#cbd5e1' } }, row.time),
+                h('td', { style: { padding: '6px 8px', verticalAlign: 'top', lineHeight: 1.4 } }, row.settingEvent || t('stem.schoolbehaviortoolkit.abc_matrix_unlogged', '(not logged)')),
+                h('td', { style: { padding: '6px 8px', verticalAlign: 'top', lineHeight: 1.4 } }, row.antecedent),
+                h('td', { style: { padding: '6px 8px', verticalAlign: 'top', lineHeight: 1.4, fontWeight: 700 } }, row.behavior),
+                h('td', { style: { padding: '6px 8px', verticalAlign: 'top', lineHeight: 1.4 } },
+                  row.consequence,
+                  analyzed && h('span', {
+                    style: {
+                      marginLeft: 6, padding: '1px 5px', borderRadius: 4, fontSize: 9.5, fontWeight: 800,
+                      fontFamily: 'ui-monospace, Menlo, monospace',
+                      background: hc ? '#000000' : 'rgba(56,189,248,0.16)',
+                      border: '1px solid ' + (hc ? '#ffff00' : 'rgba(56,189,248,0.45)'),
+                      color: hc ? '#ffff00' : '#bae6fd'
+                    }
+                  }, row.consequenceCode)
+                )
+              );
+            })
+          )
+        )
+      ),
+
+      // Forecast-Before-Analyze misconception gate
+      h('div', {
+        style: {
+          padding: '10px 12px', borderRadius: 9, marginBottom: analyzed ? 12 : 0,
+          background: innerBg, border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.28)')
+        }
+      },
+        h('div', { style: { fontSize: 11.5, fontWeight: 800, color: accentCol, marginBottom: 6 } },
+          t('stem.schoolbehaviortoolkit.abc_matrix_forecast_h', 'Forecast Before Computing P(C | B): Which function has the highest conditional probability across this log?')),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 6, marginBottom: 10 } },
+          shuffledFns.map(function(fn) {
+            var isPick = forecast === fn.code;
+            var isRight = analyzed && evalRes && evalRes.dominantFunction === fn.code;
+            var isWrong = analyzed && isPick && !isRight;
+            var bg = hc ? '#000000' : (isPick ? fn.color + '24' : '#0f172a');
+            var bd = hc ? (isPick ? '#00ff00' : '#fbbf24') : (isPick ? fn.color : 'rgba(148,163,184,0.38)');
+            var col = hc ? (isPick ? '#00ff00' : '#ffffff') : (isPick ? '#ffffff' : '#e2e8f0');
+            if (isRight) { bg = hc ? '#000000' : 'rgba(34,197,94,0.20)'; bd = hc ? '#00ff00' : '#22c55e'; col = hc ? '#00ff00' : '#86efac'; }
+            else if (isWrong) { bg = hc ? '#000000' : 'rgba(239,68,68,0.20)'; bd = hc ? '#ffff00' : '#ef4444'; col = hc ? '#ffff00' : '#fca5a5'; }
+            return h('button', {
+              key: 'mat-fn-' + cur.id + '-' + fn.code,
+              type: 'button',
+              disabled: analyzed,
+              'aria-pressed': isPick ? 'true' : 'false',
+              onClick: function() { if (!analyzed) setForecast(fn.code); },
+              style: {
+                padding: '9px 10px', minHeight: 42, borderRadius: 8,
+                background: bg, border: '1.5px solid ' + bd, color: col,
+                fontSize: 11.5, fontWeight: 800, cursor: analyzed ? 'default' : 'pointer',
+                transition: rm ? 'none' : 'all 140ms ease'
+              }
+            },
+              h('span', { 'aria-hidden': 'true', style: { marginRight: 5 } }, fn.icon),
+              fn.label + ' (' + fn.code + ')'
+            );
+          })
+        ),
+        !analyzed && h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
+          h('span', { style: { fontSize: 11, color: hc ? '#ffffff' : '#cbd5e1' } },
+            forecast
+              ? t('stem.schoolbehaviortoolkit.abc_matrix_ready_compute', 'Forecast selected — click Compute to reveal exact P(Consequence | Behavior) probabilities.')
+              : t('stem.schoolbehaviortoolkit.abc_matrix_pick_prompt', 'Select a hypothesized function above to unlock the conditional probability bar chart.')),
+          h('button', {
+            type: 'button',
+            disabled: !forecast,
+            onClick: runMatrixAnalysis,
+            style: {
+              padding: '8px 16px', minHeight: 40, borderRadius: 8,
+              background: forecast ? (hc ? '#00ff00' : '#38bdf8') : (hc ? '#000000' : '#1e293b'),
+              color: forecast ? '#000000' : (hc ? '#fbbf24' : '#94a3b8'),
+              border: hc ? '1.5px solid #ffff00' : '1px solid rgba(148,163,184,0.35)',
+              fontSize: 11.5, fontWeight: 800, cursor: forecast ? 'pointer' : 'not-allowed'
+            }
+          }, t('stem.schoolbehaviortoolkit.abc_matrix_compute_btn', '📊 Compute P(C | B) Matrix'))
+        )
+      ),
+
+      // Revealed SVG conditional probability chart + wrapped .sr-only table + misconception breakdown
+      analyzed && evalRes && h('div', null,
+        h('div', {
+          style: {
+            background: innerBg, borderRadius: 10, padding: '10px 12px', marginBottom: 10,
+            border: '1px solid ' + (hc ? '#ffff00' : 'rgba(56,189,248,0.35)')
+          }
+        },
+          h('svg', {
+            viewBox: '0 0 520 184',
+            role: 'img',
+            'aria-label': t('stem.schoolbehaviortoolkit.abc_matrix_chart_aria', 'Conditional probability bar chart P(Consequence given Behavior): ') + chartSummaryText,
+            style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', margin: '0 auto' }
+          },
+            h('rect', { x: 0, y: 0, width: 520, height: 184, rx: 8, fill: hc ? '#000000' : (isDark ? '#0b1120' : '#080e1d'), stroke: hc ? '#ffff00' : 'rgba(148,163,184,0.24)', strokeWidth: 1 }),
+            h('text', { x: 14, y: 22, fill: hc ? '#ffff00' : '#e2e8f0', fontSize: 12, fontWeight: 800 },
+              'P(Consequence | Behavior) · n = ' + matrix.totalIncidents),
+            h('line', { x1: 152 + 135, y1: 30, x2: 152 + 135, y2: 154, stroke: hc ? '#ffff00' : 'rgba(251,191,36,0.45)', strokeWidth: 1, strokeDasharray: '3 3' }),
+            h('text', { x: 152 + 135, y: 170, textAnchor: 'middle', fill: hc ? '#ffff00' : '#fde68a', fontSize: 10, fontFamily: 'ui-monospace, Menlo, monospace' }, '50% guide'),
+            matrix.breakdown.map(function(bar, bi) {
+              var y = 38 + bi * 29;
+              var barW = Math.max(4, Math.round((bar.percent / 100) * 270));
+              var meta = _ownGet(fnMeta, bar.code) || { label: bar.code, color: '#38bdf8' };
+              var isDom = bar.code === matrix.dominantFunction;
+              return h('g', { key: 'bar-' + bar.code },
+                h('text', { x: 144, y: y + 14, textAnchor: 'end', fill: hc ? (isDom ? '#00ff00' : '#ffffff') : '#e2e8f0', fontSize: 11, fontWeight: isDom ? 800 : 600 },
+                  bar.code + ' · ' + meta.label.split(' ')[0]),
+                h('rect', { x: 152, y: y + 2, width: 270, height: 16, rx: 4, fill: hc ? '#000000' : '#1e293b', stroke: hc ? '#fbbf24' : 'rgba(148,163,184,0.28)', strokeWidth: 0.9 }),
+                h('rect', { x: 152, y: y + 2, width: barW, height: 16, rx: 4, fill: hc ? (isDom ? '#00ff00' : '#ffff00') : meta.color }),
+                h('text', { x: 430, y: y + 14, fill: hc ? '#ffff00' : '#f1f5f9', fontSize: 11, fontWeight: 800, fontFamily: 'ui-monospace, Menlo, monospace' },
+                  bar.percent.toFixed(1) + '% (' + bar.count + '/' + bar.total + ')')
+              );
+            })
+          ),
+          // Accessible SR-only summary table wrapped in .sr-only div for 375px mobile reflow
+          h('div', { className: 'sr-only', style: _SBT_SR_ONLY_STYLE },
+            h('table', null,
+              h('caption', null, t('stem.schoolbehaviortoolkit.abc_matrix_table_caption', 'Conditional probability P(Consequence | Behavior) breakdown by maintaining function')),
+              h('thead', null,
+                h('tr', null,
+                  h('th', { scope: 'col' }, t('stem.schoolbehaviortoolkit.abc_tbl_fn', 'Function')),
+                  h('th', { scope: 'col' }, t('stem.schoolbehaviortoolkit.abc_tbl_count', 'Incidents')),
+                  h('th', { scope: 'col' }, t('stem.schoolbehaviortoolkit.abc_tbl_total', 'Total')),
+                  h('th', { scope: 'col' }, t('stem.schoolbehaviortoolkit.abc_tbl_prob', 'Conditional Probability'))
+                )
+              ),
+              h('tbody', null,
+                matrix.breakdown.map(function(bar) {
+                  var meta = _ownGet(fnMeta, bar.code) || { label: bar.code };
+                  return h('tr', { key: 'sr-' + bar.code },
+                    h('th', { scope: 'row' }, meta.label + ' (' + bar.code + ')'),
+                    h('td', null, String(bar.count)),
+                    h('td', null, String(bar.total)),
+                    h('td', null, bar.percent.toFixed(1) + '%')
+                  );
+                })
+              )
+            )
+          )
+        ),
+
+        // Misconception & differentiation status readout
+        h('div', {
+          role: 'status',
+          style: {
+            padding: '11px 13px', borderRadius: 9,
+            background: hc ? '#000000' : (evalRes.correct ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)'),
+            border: '1px solid ' + (hc ? (evalRes.correct ? '#00ff00' : '#ffff00') : (evalRes.correct ? 'rgba(34,197,94,0.42)' : 'rgba(239,68,68,0.42)'))
+          }
+        },
+          h('div', { style: { fontSize: 11.5, fontWeight: 800, color: evalRes.correct ? (hc ? '#00ff00' : '#86efac') : (hc ? '#ffff00' : '#fca5a5'), marginBottom: 6 } },
+            evalRes.correct
+              ? t('stem.schoolbehaviortoolkit.abc_matrix_right', '✓ Forecast Confirmed — Dominant Function: ') + evalRes.dominantFunction
+              : t('stem.schoolbehaviortoolkit.abc_matrix_wrong', '✗ Data Points to ') + evalRes.dominantFunction + ' (' + t('stem.schoolbehaviortoolkit.abc_matrix_not_prefix', 'not ') + evalRes.picked + ')'),
+          !evalRes.correct && evalRes.whyNotPicked && h('div', {
+            style: {
+              padding: '7px 10px', borderRadius: 6, marginBottom: 6,
+              background: hc ? '#000000' : 'rgba(251,191,36,0.12)',
+              borderLeft: '3px solid ' + (hc ? '#ffff00' : '#fbbf24'),
+              fontSize: 11, color: hc ? '#ffff00' : '#fde68a', lineHeight: 1.5
+            }
+          },
+            h('strong', null, t('stem.schoolbehaviortoolkit.why_not_prefix', 'Why not ') + evalRes.picked + ': '),
+            evalRes.whyNotPicked),
+          h('div', { style: { fontSize: 11.5, color: hc ? '#ffffff' : '#e2e8f0', lineHeight: 1.55, marginBottom: 8 } }, evalRes.why),
+          h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' } },
+            h('button', {
+              type: 'button',
+              onClick: function() { setForecast(null); setAnalyzed(false); },
+              style: {
+                padding: '6px 12px', minHeight: 36, borderRadius: 7,
+                background: hc ? '#000000' : '#1e293b',
+                color: hc ? '#ffffff' : '#e2e8f0',
+                border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.40)'),
+                fontSize: 11, fontWeight: 700, cursor: 'pointer'
+              }
+            }, t('stem.schoolbehaviortoolkit.abc_matrix_try_again', '↺ Re-forecast'))
+          )
+        )
+      )
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // Tier2InterventionMatchmakerLab — Lab 2 (non-default 'bip' tab)
+  // 6 classroom vignettes where learners build a 3-part support
+  // plan (Antecedent Prevention + FERB + Consequence Shift) with
+  // per-distractor whyNot catching classic function mismatches
+  // (e.g., hallway time-out for Escape work avoidance) + deduped XP.
+  // ─────────────────────────────────────────────────────────
+  function Tier2InterventionMatchmakerLab(props) {
+    var CompR = (props && props.React && typeof props.React.useState === 'function') ? props.React : R;
+    if (!CompR || typeof CompR.useState !== 'function') return null;
+    var h = CompR.createElement;
+    var t = props.t || function(k, fb) { return fb != null ? fb : k; };
+    var cases = Array.isArray(props.cases) && props.cases.length ? props.cases : TIER2_MATCHMAKER_CASES;
+    var solvedIds = Array.isArray(props.solvedIds) ? props.solvedIds : [];
+    var onSolveTier2Case = props.onSolveTier2Case;
+    var onTier2EvalChange = props.onTier2EvalChange;
+    var speakText = props.speakText;
+    var hc = (typeof props.isContrast === 'boolean') ? props.isContrast : _sbtIsHC();
+    var isDark = !hc && !!(props.isDark);
+    var rm = !!props.reduceMotion;
+
+    var cs = CompR.useState(cases[0].id); var caseId = cs[0];       var setCaseId = cs[1];
+    var ap = CompR.useState(null);        var antPick = ap[0];      var setAntPick = ap[1];
+    var fp = CompR.useState(null);        var ferbPick = fp[0];     var setFerbPick = fp[1];
+    var cp = CompR.useState(null);        var conPick = cp[0];      var setConPick = cp[1];
+    var rv = CompR.useState(false);       var submitted = rv[0];    var setSubmitted = rv[1];
+    var sd = CompR.useState(1);           var runSeed = sd[0];      var setRunSeed = sd[1];
+
+    var cur = getTier2Case(caseId);
+    var shuffled = getTier2ShuffledChoices(cur, runSeed);
+    var allPicked = !!(antPick && ferbPick && conPick);
+    var evalRes = submitted ? evaluateTier2Plan(cur.id, { antecedentId: antPick, ferbId: ferbPick, consequenceId: conPick }) : null;
+
+    var cardBg = hc ? '#000000' : (isDark ? '#0b1120' : 'rgba(15,23,42,0.78)');
+    var innerBg = hc ? '#000000' : (isDark ? '#0f172a' : 'rgba(2,6,23,0.68)');
+    var borderCol = hc ? '#fbbf24' : (isDark ? 'rgba(52,211,153,0.34)' : 'rgba(20,184,166,0.34)');
+    var accentCol = hc ? '#ffff00' : '#5eead4';
+
+    function switchCase(nextId) {
+      var nextCase = getTier2Case(nextId);
+      setCaseId(nextCase.id);
+      setAntPick(null);
+      setFerbPick(null);
+      setConPick(null);
+      setSubmitted(false);
+      if (typeof onTier2EvalChange === 'function') onTier2EvalChange(null);
+    }
+
+    function submitPlan() {
+      if (!allPicked) return;
+      var ev = evaluateTier2Plan(cur.id, { antecedentId: antPick, ferbId: ferbPick, consequenceId: conPick });
+      setSubmitted(true);
+      if (typeof onTier2EvalChange === 'function') onTier2EvalChange(ev);
+      if (ev.allAligned && typeof onSolveTier2Case === 'function') {
+        onSolveTier2Case(cur.id);
+      }
+    }
+
+    function revisePlan() {
+      setSubmitted(false);
+      setRunSeed(function(n) { return n + 1; });
+      if (typeof onTier2EvalChange === 'function') onTier2EvalChange(null);
+    }
+
+    function renderSlot(slotTitle, slotKey, options, selectedId, onPick, slotEval) {
+      return h('div', { style: { marginBottom: 10 } },
+        h('div', { style: { fontSize: 11.5, fontWeight: 800, color: hc ? '#ffff00' : '#99f6e4', marginBottom: 6 } }, slotTitle),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+          options.map(function(opt) {
+            var isPick = selectedId === opt.id;
+            var isRight = submitted && opt.correct;
+            var isWrong = submitted && isPick && !opt.correct;
+            var bg = hc ? '#000000' : (isPick ? 'rgba(20,184,166,0.18)' : '#0f172a');
+            var bd = hc ? (isPick ? '#00ff00' : '#fbbf24') : (isPick ? '#2dd4bf' : 'rgba(148,163,184,0.34)');
+            var col = hc ? (isPick ? '#00ff00' : '#ffffff') : '#e2e8f0';
+            if (isRight) { bg = hc ? '#000000' : 'rgba(34,197,94,0.18)'; bd = hc ? '#00ff00' : '#22c55e'; col = hc ? '#00ff00' : '#86efac'; }
+            else if (isWrong) { bg = hc ? '#000000' : 'rgba(239,68,68,0.18)'; bd = hc ? '#ffff00' : '#ef4444'; col = hc ? '#ffff00' : '#fca5a5'; }
+            return h('button', {
+              key: 't2-' + cur.id + '-' + slotKey + '-' + opt.id,
+              type: 'button',
+              disabled: submitted,
+              'aria-pressed': isPick ? 'true' : 'false',
+              onClick: function() { if (!submitted) onPick(opt.id); },
+              style: {
+                textAlign: 'left', padding: '9px 11px', minHeight: 42, borderRadius: 8,
+                background: bg, border: '1.5px solid ' + bd, color: col,
+                fontSize: 11.5, fontWeight: isPick ? 800 : 600, lineHeight: 1.45,
+                cursor: submitted ? 'default' : 'pointer',
+                transition: rm ? 'none' : 'all 140ms ease'
+              }
+            }, opt.label);
+          })
+        ),
+        submitted && slotEval && h('div', {
+          style: {
+            marginTop: 6, padding: '8px 10px', borderRadius: 7,
+            background: hc ? '#000000' : (slotEval.correct ? 'rgba(34,197,94,0.10)' : 'rgba(251,191,36,0.10)'),
+            borderLeft: '3px solid ' + (slotEval.correct ? (hc ? '#00ff00' : '#22c55e') : (hc ? '#ffff00' : '#f59e0b')),
+            fontSize: 11, color: hc ? '#ffffff' : '#e2e8f0', lineHeight: 1.5
+          }
+        },
+          !slotEval.correct && slotEval.whyNot && h('div', { style: { color: hc ? '#ffff00' : '#fde68a', marginBottom: 4 } },
+            h('strong', null, t('stem.schoolbehaviortoolkit.why_not_label', 'Why not that choice: ')),
+            slotEval.whyNot),
+          h('div', null,
+            h('strong', { style: { color: hc ? '#00ff00' : '#86efac' } },
+              slotEval.correct
+                ? t('stem.schoolbehaviortoolkit.t2_aligned_prefix', '✓ Functionally aligned: ')
+                : t('stem.schoolbehaviortoolkit.t2_better_prefix', 'Matched strategy: ')),
+            slotEval.feedback)
+        )
+      );
+    }
+
+    var caseSpeech = cur.title + '. Function: ' + cur.functionCode + '. ' + cur.vignette + (evalRes ? ' ' + evalRes.summary : '');
+
+    return h('div', {
+      'data-sbt-tier2-matchmaker': 'true',
+      style: {
+        background: cardBg, borderRadius: 12, padding: 16, marginBottom: 14,
+        borderTop: '1px solid ' + borderCol,
+        borderRight: '1px solid ' + borderCol,
+        borderBottom: '1px solid ' + borderCol,
+        borderLeft: '4px solid ' + (hc ? '#00ff00' : '#14b8a6')
+      }
+    },
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' } },
+        h('div', {
+          'aria-hidden': 'true',
+          style: {
+            width: 36, height: 36, borderRadius: '50%',
+            background: hc ? '#000000' : 'rgba(20,184,166,0.18)',
+            border: '1.5px solid ' + (hc ? '#00ff00' : '#14b8a6'),
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18
+          }
+        }, '🧩'),
+        h('div', { style: { flex: 1, minWidth: 200 } },
+          h('div', { style: { fontSize: 13.5, fontWeight: 900, color: accentCol } },
+            t('stem.schoolbehaviortoolkit.t2_lab_h', 'Function-Matched Tier-2 Intervention Matchmaker (FBA → BIP Lab)')),
+          h('div', { style: { fontSize: 11, color: hc ? '#ffffff' : '#cbd5e1', marginTop: 2 } },
+            t('stem.schoolbehaviortoolkit.t2_lab_sub', 'Build a 3-part support plan (Antecedent Prevention + Functionally Equivalent Replacement Behavior + Consequence Shift) that matches the confirmed FBA function and avoids counter-therapeutic traps.'))
+        ),
+        h('div', {
+          style: {
+            padding: '5px 11px', borderRadius: 999,
+            background: hc ? '#000000' : 'rgba(20,184,166,0.16)',
+            border: '1px solid ' + (hc ? '#00ff00' : '#2dd4bf'),
+            color: hc ? '#00ff00' : '#99f6e4', fontSize: 11, fontWeight: 800,
+            fontFamily: 'ui-monospace, Menlo, monospace'
+          }
+        }, t('stem.schoolbehaviortoolkit.t2_mastered', 'Plans Aligned: ') + solvedIds.length + '/' + cases.length)
+      ),
+
+      // Case selector
+      h('div', {
+        role: 'group',
+        'aria-label': t('stem.schoolbehaviortoolkit.t2_cases_aria', 'Select Tier-2 FBA to BIP vignette'),
+        style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }
+      },
+        cases.map(function(vc, idx) {
+          var isCur = vc.id === cur.id;
+          var isSolved = solvedIds.indexOf(vc.id) !== -1;
+          return h('button', {
+            key: 't2-case-' + vc.id,
+            type: 'button',
+            'aria-pressed': isCur ? 'true' : 'false',
+            onClick: function() { switchCase(vc.id); },
+            style: {
+              padding: '7px 10px', minHeight: 38, borderRadius: 8,
+              background: isCur ? (hc ? '#00ff00' : 'rgba(20,184,166,0.22)') : (hc ? '#000000' : 'rgba(15,23,42,0.72)'),
+              color: isCur ? (hc ? '#000000' : '#f0fdfa') : (hc ? '#ffff00' : '#cbd5e1'),
+              border: '1.5px solid ' + (isCur ? (hc ? '#ffff00' : '#2dd4bf') : (hc ? '#fbbf24' : 'rgba(148,163,184,0.35)')),
+              fontSize: 11, fontWeight: isCur ? 800 : 600, cursor: 'pointer'
+            }
+          }, (idx + 1) + '. ' + vc.title.split(' — ')[0] + ' (' + vc.functionCode + ')' + (isSolved ? ' ✓' : ''));
+        })
+      ),
+
+      // Case stem card
+      h('div', {
+        style: {
+          background: innerBg, borderRadius: 9, padding: '11px 13px', marginBottom: 12,
+          border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.28)'),
+          borderLeft: '3px solid ' + accentCol
+        }
+      },
+        h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 6 } },
+          h('div', { style: { fontSize: 12.5, fontWeight: 800, color: hc ? '#ffff00' : '#f1f5f9' } },
+            cur.title + ' · ' + cur.functionCode),
+          sbtReadBtn(h, speakText, caseSpeech, t('stem.schoolbehaviortoolkit.read_aloud', 'Read aloud'), t('stem.schoolbehaviortoolkit.t2_read_aria', 'Read Tier-2 intervention vignette aloud'), hc)
+        ),
+        h('div', { style: { fontSize: 11, color: hc ? '#fbbf24' : '#fde68a', marginBottom: 5, fontWeight: 700 } },
+          t('stem.schoolbehaviortoolkit.t2_setting_prefix', 'Setting event: ') + cur.settingEvent),
+        h('div', { style: { fontSize: 12, color: hc ? '#ffffff' : '#e2e8f0', lineHeight: 1.55 } }, cur.vignette)
+      ),
+
+      // 3-part plan builder
+      renderSlot(t('stem.schoolbehaviortoolkit.t2_slot1', '1. Antecedent Prevention (reduce trigger before Phase 2):'), 'ant', shuffled.antecedent, antPick, setAntPick, evalRes ? evalRes.antecedent : null),
+      renderSlot(t('stem.schoolbehaviortoolkit.t2_slot2', '2. Functionally Equivalent Replacement Behavior (FERB):'), 'ferb', shuffled.ferb, ferbPick, setFerbPick, evalRes ? evalRes.ferb : null),
+      renderSlot(t('stem.schoolbehaviortoolkit.t2_slot3', '3. Consequence Shift (reinforce FERB, stop maintaining problem behavior):'), 'con', shuffled.consequence, conPick, setConPick, evalRes ? evalRes.consequence : null),
+
+      // Mismatch trap alert banner
+      submitted && evalRes && evalRes.isFunctionMismatchTrap && h('div', {
+        role: 'alert',
+        style: {
+          padding: '10px 12px', borderRadius: 8, marginBottom: 10,
+          background: hc ? '#000000' : 'rgba(239,68,68,0.18)',
+          border: '1.5px solid ' + (hc ? '#ffff00' : '#ef4444'),
+          color: hc ? '#ffff00' : '#fecaca', fontSize: 11.5, lineHeight: 1.55
+        }
+      },
+        h('strong', null, t('stem.schoolbehaviortoolkit.t2_trap_alert_h', '⚠️ Classic Function-Mismatch or Ethics Trap Caught: ')),
+        evalRes.summary
+      ),
+
+      // Submit / result bar
+      !submitted
+        ? h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginTop: 8 } },
+            h('span', { style: { fontSize: 11, color: hc ? '#ffffff' : '#cbd5e1' } },
+              allPicked
+                ? t('stem.schoolbehaviortoolkit.t2_ready_submit', 'All 3 parts selected — evaluate alignment with the confirmed function.')
+                : t('stem.schoolbehaviortoolkit.t2_select_all_3', 'Select 1 option in each of the 3 parts to evaluate your support plan.')),
+            h('button', {
+              type: 'button',
+              disabled: !allPicked,
+              onClick: submitPlan,
+              style: {
+                padding: '9px 16px', minHeight: 40, borderRadius: 8,
+                background: allPicked ? (hc ? '#00ff00' : '#14b8a6') : (hc ? '#000000' : '#1e293b'),
+                color: allPicked ? '#000000' : (hc ? '#fbbf24' : '#94a3b8'),
+                border: hc ? '1.5px solid #ffff00' : '1px solid rgba(148,163,184,0.35)',
+                fontSize: 11.5, fontWeight: 800, cursor: allPicked ? 'pointer' : 'not-allowed'
+              }
+            }, t('stem.schoolbehaviortoolkit.t2_evaluate_btn', '🧩 Evaluate 3-Part FBA → BIP Plan'))
+          )
+        : evalRes && h('div', {
+            role: 'status',
+            style: {
+              padding: '10px 12px', borderRadius: 8, marginTop: 8,
+              background: hc ? '#000000' : (evalRes.allAligned ? 'rgba(34,197,94,0.12)' : 'rgba(251,191,36,0.10)'),
+              border: '1px solid ' + (evalRes.allAligned ? (hc ? '#00ff00' : '#22c55e') : (hc ? '#ffff00' : '#f59e0b')),
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap'
+            }
+          },
+            h('div', { style: { fontSize: 11.5, fontWeight: 700, color: evalRes.allAligned ? (hc ? '#00ff00' : '#86efac') : (hc ? '#ffff00' : '#fde68a'), flex: 1, minWidth: 200 } },
+              evalRes.score + '/' + evalRes.maxScore + ' · ' + evalRes.summary),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+              h('button', {
+                type: 'button',
+                onClick: revisePlan,
+                style: {
+                  padding: '7px 12px', minHeight: 36, borderRadius: 7,
+                  background: hc ? '#000000' : '#1e293b',
+                  color: hc ? '#ffffff' : '#e2e8f0',
+                  border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.40)'),
+                  fontSize: 11, fontWeight: 700, cursor: 'pointer'
+                }
+              }, t('stem.schoolbehaviortoolkit.t2_revise_btn', '↺ Revise Picks')),
+              h('button', {
+                type: 'button',
+                onClick: function() {
+                  var curIdx = 0;
+                  for (var ci = 0; ci < cases.length; ci++) { if (cases[ci].id === cur.id) { curIdx = ci; break; } }
+                  switchCase(cases[(curIdx + 1) % cases.length].id);
+                },
+                style: {
+                  padding: '7px 14px', minHeight: 36, borderRadius: 7,
+                  background: hc ? '#00ff00' : '#14b8a6', color: '#000000',
+                  border: 'none', fontSize: 11, fontWeight: 800, cursor: 'pointer'
+                }
+              }, t('stem.schoolbehaviortoolkit.t2_next_btn', 'Next Case →'))
+            )
+          )
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // OfflineBehaviorCoach — Lab 3 (non-default 'fba' & 'bip' tabs)
+  // Deterministic offline FBA / PBIS practice coach (zero live AI calls).
+  // Flags setting-event blind spots, insufficient baseline (n < 3),
+  // trauma-informed de-escalation steps, and screens free-text
+  // notes through the 4-layer crisis filter (988/741741/911).
+  // ─────────────────────────────────────────────────────────
+  function OfflineBehaviorCoach(props) {
+    var CompR = (props && props.React && typeof props.React.useState === 'function') ? props.React : R;
+    if (!CompR || typeof CompR.useState !== 'function') return null;
+    var h = CompR.createElement;
+    var t = props.t || function(k, fb) { return fb != null ? fb : k; };
+    var contextId = props.contextId || 'fba';
+    var matrixSummary = props.matrixSummary || null;
+    var tier2Evaluation = props.tier2Evaluation || null;
+    var bipAudit = props.bipAudit || null;
+    var screenSafety = props.screenSafety;
+    var speakText = props.speakText;
+    var hc = (typeof props.isContrast === 'boolean') ? props.isContrast : _sbtIsHC();
+    var isDark = !hc && !!(props.isDark);
+
+    var dn = CompR.useState('');   var draftNote = dn[0];     var setDraftNote = dn[1];
+    var sn = CompR.useState('');   var submittedNote = sn[0]; var setSubmittedNote = sn[1];
+    var ca = CompR.useState('');   var crisisAlert = ca[0];   var setCrisisAlert = ca[1];
+
+    var report = buildOfflineBehaviorCoach({
+      matrix: matrixSummary,
+      baselineCount: matrixSummary ? matrixSummary.totalIncidents : (bipAudit ? 3 : 2),
+      settingEventsLogged: matrixSummary ? matrixSummary.settingEventsLogged : 0,
+      tier2Evaluation: tier2Evaluation,
+      bipAudit: bipAudit,
+      noteText: submittedNote
+    });
+
+    var cardBg = hc ? '#000000' : (isDark ? '#0b1120' : 'rgba(15,23,42,0.78)');
+    var innerBg = hc ? '#000000' : (isDark ? '#0f172a' : 'rgba(2,6,23,0.68)');
+    var accentCol = hc ? '#ffff00' : '#fbbf24';
+    var textareaId = 'sbt-coach-note-' + contextId;
+
+    function handleAnalyzeNote() {
+      var trimmed = String(draftNote || '').trim();
+      if (!trimmed) {
+        if (typeof screenSafety === 'function') screenSafety('', 'sbt_offline_coach_' + contextId, { liveTyping: true });
+        setSubmittedNote('');
+        setCrisisAlert('');
+        return;
+      }
+      if (typeof screenSafety === 'function') {
+        var verdict = screenSafety(trimmed, 'sbt_offline_coach_' + contextId, { liveTyping: true });
+        if (verdict && verdict.blocked) {
+          setCrisisAlert(verdict.message);
+          setSubmittedNote('');
+          return;
+        }
+      }
+      setCrisisAlert('');
+      setSubmittedNote(trimmed);
+    }
+
+    var coachSpeech = 'Offline FBA and PBIS Practice Coach: ' + report.readinessBadge + '. ' + report.nextAction + ' Trauma-informed steps: ' + report.traumaInformedSteps.slice(0, 2).join(' ');
+
+    return h('div', {
+      'data-sbt-offline-coach': 'true',
+      style: {
+        background: cardBg, borderRadius: 12, padding: 16, marginBottom: 14,
+        borderTop: '1px solid ' + (hc ? '#fbbf24' : 'rgba(251,191,36,0.34)'),
+        borderRight: '1px solid ' + (hc ? '#fbbf24' : 'rgba(251,191,36,0.34)'),
+        borderBottom: '1px solid ' + (hc ? '#fbbf24' : 'rgba(251,191,36,0.34)'),
+        borderLeft: '4px solid ' + accentCol
+      }
+    },
+      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+        h('div', { style: { flex: 1, minWidth: 200 } },
+          h('div', { style: { fontSize: 13.5, fontWeight: 900, color: accentCol } },
+            t('stem.schoolbehaviortoolkit.coach_h', '🧭 Offline FBA / PBIS Practice Coach')),
+          h('div', { style: { fontSize: 11, color: hc ? '#ffffff' : '#cbd5e1', marginTop: 2 } },
+            t('stem.schoolbehaviortoolkit.coach_sub', '100% offline clinical check: flags baseline gaps (n < 3), setting-event blind spots, function mismatches, and trauma-informed de-escalation steps.'))
+        ),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+          h('span', {
+            style: {
+              padding: '4px 10px', borderRadius: 999, fontSize: 10.5, fontWeight: 800,
+              background: hc ? '#000000' : 'rgba(251,191,36,0.16)',
+              border: '1px solid ' + accentCol, color: accentCol
+            }
+          }, report.readinessBadge),
+          sbtReadBtn(h, speakText, coachSpeech, t('stem.schoolbehaviortoolkit.read_aloud', 'Read aloud'), t('stem.schoolbehaviortoolkit.coach_read_aria', 'Read offline FBA practice coach summary aloud'), hc)
+        )
+      ),
+
+      // Alerts (n < 3, setting-event blind spots, mismatch traps)
+      report.alerts.length > 0 && h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 } },
+        report.alerts.map(function(al) {
+          var isHigh = al.severity === 'high';
+          return h('div', {
+            key: 'al-' + al.id,
+            style: {
+              padding: '9px 11px', borderRadius: 8,
+              background: hc ? '#000000' : (isHigh ? 'rgba(239,68,68,0.14)' : 'rgba(251,191,36,0.10)'),
+              border: '1px solid ' + (isHigh ? (hc ? '#ffff00' : '#ef4444') : (hc ? '#fbbf24' : '#f59e0b')),
+              borderLeft: '3px solid ' + (isHigh ? (hc ? '#ffff00' : '#f87171') : (hc ? '#fbbf24' : '#fbbf24'))
+            }
+          },
+            h('div', { style: { fontSize: 11.5, fontWeight: 800, color: isHigh ? (hc ? '#ffff00' : '#fca5a5') : (hc ? '#fbbf24' : '#fde68a'), marginBottom: 3 } },
+              (isHigh ? '🚨 ' : '⚠ ') + al.title),
+            h('div', { style: { fontSize: 11, color: hc ? '#ffffff' : '#e2e8f0', lineHeight: 1.5 } }, al.detail)
+          );
+        })
+      ),
+
+      // Verified strengths
+      report.strengths.length > 0 && h('div', {
+        style: {
+          padding: '8px 11px', borderRadius: 8, marginBottom: 10,
+          background: hc ? '#000000' : 'rgba(34,197,94,0.10)',
+          border: '1px solid ' + (hc ? '#00ff00' : 'rgba(34,197,94,0.36)'),
+          fontSize: 11, color: hc ? '#00ff00' : '#86efac', lineHeight: 1.5
+        }
+      },
+        report.strengths.map(function(stItem, si) {
+          return h('div', { key: 'str-' + si }, '✓ ' + stItem);
+        })
+      ),
+
+      // Trauma-informed de-escalation steps
+      h('div', {
+        style: {
+          padding: '9px 11px', borderRadius: 8, marginBottom: 10,
+          background: innerBg, border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(45,212,191,0.32)')
+        }
+      },
+        h('div', { style: { fontSize: 11, fontWeight: 800, color: hc ? '#ffff00' : '#5eead4', marginBottom: 5 } },
+          t('stem.schoolbehaviortoolkit.coach_trauma_h', '💙 Trauma-Informed De-escalation Checklist')),
+        h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 11, color: hc ? '#ffffff' : '#e2e8f0', lineHeight: 1.55 } },
+          report.traumaInformedSteps.map(function(stepTxt, ti) {
+            return h('li', { key: 'ts-' + ti, style: { marginBottom: 4 } }, stepTxt);
+          })
+        )
+      ),
+
+      // Free-text behavior observation note / reflection with 4-layer crisis screening
+      h('div', {
+        style: {
+          padding: '10px 12px', borderRadius: 8,
+          background: innerBg, border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.30)')
+        }
+      },
+        h('label', {
+          htmlFor: textareaId,
+          style: { display: 'block', fontSize: 11.5, fontWeight: 800, color: hc ? '#ffff00' : '#e2e8f0', marginBottom: 5 }
+        }, t('stem.schoolbehaviortoolkit.coach_note_label', 'Test an observation note or behavior reflection (offline analysis):')),
+        h('textarea', {
+          id: textareaId,
+          rows: 2,
+          value: draftNote,
+          onChange: function(e) {
+            var nextVal = e.target.value;
+            if (!String(nextVal || '').trim() && typeof screenSafety === 'function') {
+              screenSafety('', 'sbt_offline_coach_' + contextId, { liveTyping: true });
+            }
+            setDraftNote(nextVal);
+          },
+          'aria-label': t('stem.schoolbehaviortoolkit.coach_note_aria', 'Behavior observation note or reflection for offline coaching'),
+          placeholder: t('stem.schoolbehaviortoolkit.coach_note_ph', 'e.g., After poor sleep, student tore essay sheet and teacher sent them to hallway time-out...'),
+          style: {
+            width: '100%', padding: '8px 10px', borderRadius: 7,
+            background: hc ? '#000000' : '#0f172a',
+            border: '1px solid ' + (hc ? '#ffff00' : 'rgba(148,163,184,0.45)'),
+            color: hc ? '#ffffff' : '#f1f5f9', fontSize: 11.5, lineHeight: 1.5,
+            marginBottom: 8, resize: 'vertical'
+          }
+        }),
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+          h('button', {
+            type: 'button',
+            onClick: handleAnalyzeNote,
+            style: {
+              padding: '7px 14px', minHeight: 38, borderRadius: 8,
+              background: hc ? '#00ff00' : '#fbbf24', color: '#000000',
+              border: 'none', fontSize: 11.5, fontWeight: 800, cursor: 'pointer'
+            }
+          }, t('stem.schoolbehaviortoolkit.coach_analyze_btn', '🧭 Check Note Offline')),
+          (draftNote || submittedNote || crisisAlert) && h('button', {
+            type: 'button',
+            onClick: function() {
+              if (typeof screenSafety === 'function') screenSafety('', 'sbt_offline_coach_' + contextId, { liveTyping: true });
+              setDraftNote(''); setSubmittedNote(''); setCrisisAlert('');
+            },
+            style: {
+              padding: '7px 12px', minHeight: 38, borderRadius: 8,
+              background: hc ? '#000000' : '#1e293b',
+              color: hc ? '#ffffff' : '#e2e8f0',
+              border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.40)'),
+              fontSize: 11, fontWeight: 700, cursor: 'pointer'
+            }
+          }, t('stem.schoolbehaviortoolkit.coach_clear_btn', 'Clear'))
+        ),
+        crisisAlert && h('div', {
+          role: 'alert',
+          'data-sbt-crisis-alert': 'true',
+          style: {
+            marginTop: 10, padding: '10px 12px', borderRadius: 8,
+            background: hc ? '#000000' : '#450a0a',
+            border: '2px solid ' + (hc ? '#ffff00' : '#f87171'),
+            color: hc ? '#ffff00' : '#fef2f2', fontSize: 12, fontWeight: 700, lineHeight: 1.55
+          }
+        }, crisisAlert)
+      )
+    );
+  }
+
   function defaultState() {
     return {
       activeSection: 'pbis',
@@ -3270,6 +5003,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       matcherBonusAwarded: false,
       decisionSolvedIds: [],
       abcSolvedIds: [],
+      abcMatrixSolvedIds: [],
+      tier2SolvedIds: [],
       pbisSolvedIds: [],
       bipAudited: false
     };
@@ -3329,12 +5064,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       '@media (prefers-reduced-motion: reduce) { .sbt-workbench * { animation: none !important; transition: none !important; } .sbt-workbench .sbt-sheen-bar { display: none !important; } }',
       '.sbt-workbench[data-sbt-rm="1"] * { animation: none !important; transition: none !important; }',
       '.sbt-workbench[data-sbt-rm="1"] .sbt-sheen-bar { display: none !important; }',
+      '.sbt-workbench[data-sbt-theme="light"] { background-color: #0f172a; }',
+      '.sbt-workbench[data-sbt-theme="dark"] { background-color: #0b1120; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; --allo-stem-canvas: #000000; --allo-stem-text: #ffff00; --allo-stem-text-soft: #ffff00; --allo-stem-border: #ffff00; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-hero { background: #000000 !important; border-bottom: 2px solid #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-telemetry-pill { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip[data-active="true"], .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip:hover:not(:disabled) { background: #00ff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip[data-active="true"] *, .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip:hover:not(:disabled) * { color: #000000 !important; }',
+      '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]), .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]) * { color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:focus-visible, .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench [tabindex]:focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench *, .sbt-workbench[data-sbt-hc="1"] * { animation: none !important; transition: none !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-svg-fx, .sbt-workbench[data-sbt-hc="1"] .sbt-svg-fx { display: none !important; }',
@@ -3350,6 +5088,93 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       return !!((r && r.classList && r.classList.contains('theme-contrast')) || (b && b.classList && b.classList.contains('theme-contrast')));
     } catch (e) { return false; }
   }
+
+  // Module-scope tablist renderer (hoisted outside render(ctx) so callback param `t`
+  // never shadows render-scope translator `var t = ...` in stem_tdecl_audit).
+  var _sbtTabsCtx = null;
+  function renderTabs() {
+    var ctxNow = _sbtTabsCtx;
+    if (!ctxNow || typeof ctxNow.h !== 'function') return null;
+    var h = ctxNow.h;
+    var __alloT = ctxNow.__alloT;
+    var section = ctxNow.section;
+    var setSection = ctxNow.setSection;
+    var hc = !!ctxNow.hcMode;
+    var tabs = [
+      { id: 'pbis', label: __alloT('stem.schoolbehaviortoolkit.pbis_tiers', 'PBIS Tiers'), icon: '🏫' },
+      { id: 'fba', label: __alloT('stem.schoolbehaviortoolkit.fba_process', 'FBA Process'), icon: '🔬' },
+      { id: 'functions', label: __alloT('stem.schoolbehaviortoolkit.four_functions_tab', 'Four Functions'), icon: '🔍' },
+      { id: 'bip', label: __alloT('stem.schoolbehaviortoolkit.bip_template', 'BIP Template'), icon: '📑' },
+      { id: 'replacement', label: __alloT('stem.schoolbehaviortoolkit.replacement_behaviors', 'Replacement Behaviors'), icon: '🔄' },
+      { id: 'setting', label: __alloT('stem.schoolbehaviortoolkit.setting_events', 'Setting Events'), icon: '🕰️' },
+      { id: 'cycle', label: __alloT('stem.schoolbehaviortoolkit.acting_out_cycle', 'Acting-Out Cycle'), icon: '🌀' },
+      { id: 'restraint', label: __alloT('stem.schoolbehaviortoolkit.restraint_seclusion', 'Restraint & Seclusion'), icon: '🛑' },
+      { id: 'tokens', label: __alloT('stem.schoolbehaviortoolkit.token_economy_tab', 'Token Economy'), icon: '🪙' },
+      { id: 'cico', label: __alloT('stem.schoolbehaviortoolkit.cico_template', 'CICO Template'), icon: '📋' },
+      { id: 'equity', label: __alloT('stem.schoolbehaviortoolkit.equity_disparities', 'Equity & Disparities'), icon: '⚖️' },
+      { id: 'maine', label: __alloT('stem.schoolbehaviortoolkit.maine_resources', 'Maine Resources'), icon: '🦞' },
+      { id: 'connect', label: __alloT('stem.schoolbehaviortoolkit.connect', 'Connect'), icon: '🔗' },
+      { id: 'inquiry', label: __alloT('stem.schoolbehaviortoolkit.behavior_inquiry', 'Behavior Inquiry'), icon: '🧪' }
+    ];
+    var schoolBehaviorTabKeyDown = function(e, index) {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      var nextIndex = -1;
+      // Derived from the array, not a literal. This was `% 12`, so adding a tab
+      // would have made Right-arrow skip the last one and Left-arrow land wrong.
+      var tabCount = tabs.length;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = (index + 1) % tabCount;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIndex = (index + tabCount - 1) % tabCount;
+      else if (e.key === 'Home') nextIndex = 0;
+      else if (e.key === 'End') nextIndex = tabCount - 1;
+      if (nextIndex < 0) return;
+      e.preventDefault();
+      var tabEls = e.currentTarget.parentNode.querySelectorAll('[role="tab"]');
+      var nextTab = tabEls[nextIndex];
+      if (nextTab) { nextTab.focus(); nextTab.click(); }
+    };
+    return h('div', { role: 'tablist', 'aria-label': __alloT('stem.schoolbehaviortoolkit.school_behavior_toolkit_sections', 'School Behavior Toolkit sections'),
+      style: { display: 'flex', gap: 4, padding: '14px 18px 0', overflowX: 'auto', borderBottom: hc ? '2px solid #ffff00' : '1px solid rgba(20,184,166,0.18)', alignItems: 'flex-end' } },
+      tabs.map(function(t, tabIndex) {
+        var active = section === t.id;
+        return h('button', {
+          type: 'button',
+          key: t.id, role: 'tab', id: 'school-behavior-tab-' + t.id,
+          'aria-controls': 'school-behavior-panel-' + t.id,
+          'aria-selected': active ? 'true' : 'false', tabIndex: active ? 0 : -1,
+          onKeyDown: function(e) { schoolBehaviorTabKeyDown(e, tabIndex); },
+          onClick: function() { setSection(t.id); },
+          style: {
+            position: 'relative',
+            minHeight: 44,
+            padding: '10px 14px 12px',
+            border: 'none',
+            background: hc ? (active ? '#00ff00' : '#000000') : (active ? 'rgba(20,184,166,0.14)' : 'transparent'),
+            color: hc ? (active ? '#000000' : '#ffff00') : (active ? '#5eead4' : '#94a3b8'),
+            fontSize: 12, fontWeight: active ? 800 : 600,
+            cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
+            borderRadius: '8px 8px 0 0',
+            borderTop: hc ? ('1.5px solid ' + (active ? '#ffff00' : '#fbbf24')) : ('1px solid ' + (active ? 'rgba(20,184,166,0.34)' : 'transparent')),
+            borderLeft: hc ? ('1.5px solid ' + (active ? '#ffff00' : '#fbbf24')) : ('1px solid ' + (active ? 'rgba(20,184,166,0.34)' : 'transparent')),
+            borderRight: hc ? ('1.5px solid ' + (active ? '#ffff00' : '#fbbf24')) : ('1px solid ' + (active ? 'rgba(20,184,166,0.34)' : 'transparent')),
+            marginBottom: -1,
+            transition: 'color 140ms ease, background 140ms ease'
+          }
+        },
+          h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, t.icon),
+          h('span', null, t.label),
+          // Active-tab bottom indicator — small accent line that
+          // visually 'connects' the tab to the panel below it.
+          active ? h('span', { 'aria-hidden': 'true',
+            style: {
+              position: 'absolute', left: 6, right: 6, bottom: 0,
+              height: 2, background: hc ? '#ffff00' : '#14b8a6', borderRadius: '2px 2px 0 0'
+            }
+          }) : null
+        );
+      })
+    );
+  }
+
   window.StemLab.registerTool('schoolBehaviorToolkit', {
     icon: '🏫',
     label: 'School Behavior Toolkit',
@@ -3371,21 +5196,185 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       var setStemLabTool = ctx.setStemLabTool;
       var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
       var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
-      var hcMode = isContrast || _sbtIsHC();
+      var hcMode = (ctx.isContrast === false || ctx.theme === 'light' || ctx.theme === 'dark') ? false : (isContrast || _sbtIsHC());
       var reduceMotion = !!ctx.reduceMotion;
+
+      // Unconditional React hooks (StrictMode-safe own-speech cleanup, activeProfileId XP dedup, non-default coach & safety states)
+      var ownSpeechActiveRef = React.useRef(false);
+      var _sbtProfileId = (ctx && typeof ctx.activeProfileId === 'string' && ctx.activeProfileId.trim()) ? ctx.activeProfileId.trim() : 'default';
+      var xpCreditedRef = React.useRef(null);
+      if (!xpCreditedRef.current || xpCreditedRef.current.profile !== _sbtProfileId) {
+        xpCreditedRef.current = { profile: _sbtProfileId, keys: Object.create(null) };
+      }
+      var lastLiveSafetyRef = React.useRef(null);
+      if (!lastLiveSafetyRef.current || lastLiveSafetyRef.current.profile !== _sbtProfileId) {
+        lastLiveSafetyRef.current = { profile: _sbtProfileId, keys: Object.create(null) };
+      }
+      var msState = React.useState(null); var liveMatrixSummary = msState[0]; var setLiveMatrixSummary = msState[1];
+      var t2State = React.useState(null); var liveTier2Eval = t2State[0];     var setLiveTier2Eval = t2State[1];
+      var bcState = React.useState('');   var bipCrisisMsg = bcState[0];      var setBipCrisisMsg = bcState[1];
+      var icState = React.useState('');   var iqCrisisMsg = icState[0];       var setIqCrisisMsg = icState[1];
+
+      // Own-speech-only unmount hygiene: never cancels another tool's or AlloBot's speech
+      React.useEffect(function() {
+        return function() {
+          if (ownSpeechActiveRef.current) {
+            ownSpeechActiveRef.current = false;
+            try {
+              if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+                window.speechSynthesis.cancel();
+              }
+            } catch (_) {}
+          }
+        };
+      }, []);
+
       var awardXP = function(pts, reason) {
         if (typeof ctx.awardXP === 'function' && Number.isFinite(pts) && pts > 0) {
           ctx.awardXP('schoolBehaviorToolkit', pts, typeof reason === 'string' && reason ? reason : 'School Behavior Toolkit practice');
         }
       };
+
+      function creditXpOnce(dedupKey, pts, reason, alreadyPersisted) {
+        if (alreadyPersisted) return false;
+        if (!_isSafeKey(dedupKey)) return false;
+        if (xpCreditedRef.current && _hasOwn.call(xpCreditedRef.current.keys, dedupKey) && xpCreditedRef.current.keys[dedupKey]) {
+          return false;
+        }
+        if (xpCreditedRef.current) xpCreditedRef.current.keys[dedupKey] = true;
+        awardXP(pts, reason);
+        return true;
+      }
+
+      // 4-Layer Crisis Screening (single-fire onSafetyFlag, control-char/zero-width/curly-apostrophe normalized, 988/741741/911)
+      function screenBehaviorSafety(rawText, sourceTag, options) {
+        var normText = _normalizeCrisisText(rawText);
+        var srcKey = _isSafeKey(sourceTag) ? sourceTag : 'sbt_free_text';
+        var opts = (options && typeof options === 'object') ? options : {};
+        if (!normText) {
+          if (opts.liveTyping && lastLiveSafetyRef.current) lastLiveSafetyRef.current.keys[srcKey] = '';
+          return { blocked: false, message: '' };
+        }
+        var fired = false;
+        var defaultMsg = t('stem.schoolbehaviortoolkit.crisis_support_msg', 'It sounds like you might be going through a really hard time. You are not alone — please talk with a trusted adult or school counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 if you are in immediate danger.');
+        var reportOnce = function(reason, detail) {
+          if (fired) return;
+          if (opts.liveTyping && lastLiveSafetyRef.current && lastLiveSafetyRef.current.keys[srcKey] === 'active') {
+            fired = true;
+            return;
+          }
+          fired = true;
+          if (opts.liveTyping && lastLiveSafetyRef.current) lastLiveSafetyRef.current.keys[srcKey] = 'active';
+          if (typeof ctx.onSafetyFlag === 'function') {
+            try {
+              ctx.onSafetyFlag({
+                tool: 'schoolBehaviorToolkit',
+                source: srcKey,
+                reason: reason || 'crisis_detected',
+                tier: 3,
+                text: normText.slice(0, 200),
+                detail: detail || null
+              });
+            } catch (_) {}
+          }
+        };
+
+        // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck / ctx.safeRehearseCheck / AlloSafeRehearse.check
+        var layer1Fns = [];
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+          layer1Fns.push(window.SelHub.safeRehearseCheck);
+        }
+        if (typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function' && layer1Fns.indexOf(window.safeRehearseCheck) === -1) {
+          layer1Fns.push(window.safeRehearseCheck);
+        }
+        if (typeof ctx.safeRehearseCheck === 'function' && layer1Fns.indexOf(ctx.safeRehearseCheck) === -1) {
+          layer1Fns.push(ctx.safeRehearseCheck);
+        }
+        if (typeof window !== 'undefined' && window.AlloSafeRehearse && typeof window.AlloSafeRehearse.check === 'function' && layer1Fns.indexOf(window.AlloSafeRehearse.check) === -1) {
+          layer1Fns.push(window.AlloSafeRehearse.check);
+        }
+        for (var l1 = 0; l1 < layer1Fns.length; l1++) {
+          try {
+            var v1 = layer1Fns[l1](normText, {
+              toolId: srcKey,
+              onSafetyFlag: function(p) { reportOnce('safe_rehearse_block', p); }
+            });
+            if (v1 === false || (v1 && typeof v1 === 'object' && (v1.safe === false || v1.flagged === true || v1.blocked === true || v1.action === 'block' || v1.triggered === true || Number(v1.tier) >= 3))) {
+              reportOnce('safe_rehearse_block', v1);
+              return { blocked: true, message: (v1 && typeof v1.message === 'string' && v1.message.trim()) ? v1.message : defaultMsg };
+            }
+          } catch (_) {}
+        }
+
+        // Layer 2: SelHub.scanForCrisis
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          try {
+            var v2 = window.SelHub.scanForCrisis(normText);
+            var sev2 = v2 && typeof v2 === 'object' ? String(v2.severity || v2.level || v2.category || v2.type || '').toLowerCase() : '';
+            var tier2 = v2 && typeof v2 === 'object' ? Number(v2.tier || 0) : 0;
+            var hit2 = v2 === true || (v2 && typeof v2 === 'object' && (
+              v2.triggered === true || v2.hasCrisis === true || v2.blocked === true || v2.flagged === true ||
+              tier2 >= 3 || /(crisis|self_harm|self-harm|critical|high)/.test(sev2)
+            ));
+            if (hit2) {
+              reportOnce('selhub_crisis_scan', v2);
+              return { blocked: true, message: (v2 && typeof v2.message === 'string' && v2.message.trim()) ? v2.message : defaultMsg };
+            }
+          } catch (_) {}
+        }
+
+        // Layer 3: (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker
+        var checker = (typeof window !== 'undefined' && window.__alloShared && window.__alloShared.SafetyContentChecker)
+          ? window.__alloShared.SafetyContentChecker
+          : (typeof window !== 'undefined' && window.SafetyContentChecker ? window.SafetyContentChecker : null);
+        var checkFn = typeof checker === 'function'
+          ? checker
+          : (checker && typeof checker.check === 'function'
+            ? function(s) { return checker.check(s); }
+            : (checker && typeof checker.scan === 'function'
+              ? function(s) { return checker.scan(s); }
+              : (checker && typeof checker.screen === 'function'
+                ? function(s) { return checker.screen(s); }
+                : (checker && typeof checker.checkText === 'function' ? function(s) { return checker.checkText(s); } : null))));
+        if (checkFn) {
+          try {
+            var v3 = checkFn(normText);
+            var matchSafetyItem = function(item) {
+              if (!item) return false;
+              if (item === true) return true;
+              if (typeof item === 'string') return /(critical|high|crisis|self_harm|self-harm|suicid)/i.test(item);
+              if (typeof item === 'object') {
+                var sv = String(item.severity || item.level || item.category || item.type || '').toLowerCase();
+                var tr = Number(item.tier || 0);
+                return item.triggered === true || item.blocked === true || item.flagged === true || item.safe === false ||
+                  item.hasCrisis === true || tr >= 3 || /(critical|high|crisis|self_harm|self-harm|suicid)/.test(sv);
+              }
+              return false;
+            };
+            var hit3 = Array.isArray(v3) ? v3.some(matchSafetyItem) : matchSafetyItem(v3);
+            if (hit3) {
+              reportOnce('safety_content_checker', v3);
+              return { blocked: true, message: (v3 && typeof v3.message === 'string' && v3.message.trim()) ? v3.message : defaultMsg };
+            }
+          } catch (_) {}
+        }
+
+        // Layer 4: Always-on inflected 988/741741/911 regex on normalized text
+        if (_SBT_CRISIS_RE.test(normText)) {
+          reportOnce('crisis_regex_layer4', { matched: true });
+          return { blocked: true, message: defaultMsg };
+        }
+
+        if (opts.liveTyping && lastLiveSafetyRef.current) lastLiveSafetyRef.current.keys[srcKey] = '';
+        return { blocked: false, message: '' };
+      }
+
       // For the Function Sleuth drill moved in from behaviorLab. A bare reference
       // to an undeclared identifier is a ReferenceError, not a falsy check.
       var addToast = ctx.addToast;
       var speakText = function(text) {
         if (!text) return;
-        var isMuted = (typeof window !== 'undefined' && typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) ||
-          (typeof window !== 'undefined' && !!window._alloGlobalMute);
-        if (isMuted) {
+        if (_sbtIsGlobalMuted()) {
           if (addToast) addToast(t('stem.schoolbehaviortoolkit.tts_muted', 'Audio is muted — unmute to listen.'), 'info');
           return;
         }
@@ -3395,9 +5384,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
         }
         if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
           try {
+            if (ownSpeechActiveRef.current && typeof window.speechSynthesis.cancel === 'function') {
+              window.speechSynthesis.cancel();
+            }
             var u = new window.SpeechSynthesisUtterance(String(text));
+            ownSpeechActiveRef.current = true;
+            u.onend = function() { ownSpeechActiveRef.current = false; };
+            u.onerror = function() { ownSpeechActiveRef.current = false; };
             window.speechSynthesis.speak(u);
-          } catch (e) {}
+          } catch (e) {
+            ownSpeechActiveRef.current = false;
+          }
         }
       };
 
@@ -3405,13 +5402,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       var d = (rawSbt && typeof rawSbt === 'object' && !Array.isArray(rawSbt)) ? rawSbt : defaultState();
       function setSBT(patch) {
         if (typeof setLabToolData !== 'function') return;
+        var safePatch = _safeMerge(null, patch);
         setLabToolData(function(prev) {
           var prevObj = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
-          var prevSbt = prevObj.schoolBehaviorToolkit;
+          var prevSbt = _ownGet(prevObj, 'schoolBehaviorToolkit');
           var prior = (prevSbt && typeof prevSbt === 'object' && !Array.isArray(prevSbt)) ? prevSbt : defaultState();
-          var next = Object.assign({}, prior, patch);
+          var next = _safeMerge(prior, safePatch);
           next.lastUpdated = todayISO();
-          return Object.assign({}, prevObj, { schoolBehaviorToolkit: next });
+          return _safeMerge(prevObj, { schoolBehaviorToolkit: next });
         });
       }
       function safeIdList(rawVal, allowedIds) {
@@ -3428,6 +5426,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       var MATCHER_IDS = MATCHER_SCENARIOS.map(function(s) { return s.id; });
       var DECISION_IDS = DECISION_SCENARIOS.map(function(s) { return s.id; });
       var ABC_IDS = ABC_CODING_CASES.map(function(s) { return s.id; });
+      var ABC_MATRIX_IDS = ABC_MATRIX_CASES.map(function(s) { return s.id; });
+      var TIER2_IDS = TIER2_MATCHMAKER_CASES.map(function(s) { return s.id; });
       var PBIS_IDS = PBIS_TRIAGE_CASES.map(function(s) { return s.id; });
 
       var cycleCompleted = d.cycleCompleted === true;
@@ -3435,49 +5435,64 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       var matcherBonusAwarded = d.matcherBonusAwarded === true;
       var decisionSolvedIds = safeIdList(d.decisionSolvedIds, DECISION_IDS);
       var abcSolvedIds = safeIdList(d.abcSolvedIds, ABC_IDS);
+      var abcMatrixSolvedIds = safeIdList(d.abcMatrixSolvedIds, ABC_MATRIX_IDS);
+      var tier2SolvedIds = safeIdList(d.tier2SolvedIds, TIER2_IDS);
       var pbisSolvedIds = safeIdList(d.pbisSolvedIds, PBIS_IDS);
       var bipAudited = d.bipAudited === true;
 
       function onVerifyCycle() {
-        if (cycleCompleted) return;
+        if (!creditXpOnce('cycle:verified', 5, 'Verified Acting-Out Cycle phase check', cycleCompleted)) return;
         setSBT({ cycleCompleted: true });
-        awardXP(5, 'Verified Acting-Out Cycle phase check');
         if (addToast) addToast(t('stem.schoolbehaviortoolkit.xp_cycle_verified', '✅ Acting-Out Cycle check verified (+5 XP)'), 'success');
       }
       function onSolveMatcherScenario(scId) {
-        if (typeof scId !== 'string' || MATCHER_IDS.indexOf(scId) === -1) return;
-        if (matcherSolvedIds.indexOf(scId) !== -1) return;
+        if (!_isSafeKey(scId) || MATCHER_IDS.indexOf(scId) === -1) return;
+        var already = matcherSolvedIds.indexOf(scId) !== -1;
+        if (!creditXpOnce('matcher:' + scId, 2, 'Function-spotter scenario: ' + scId, already)) return;
         var nextIds = matcherSolvedIds.concat([scId]);
         var patch = { matcherSolvedIds: nextIds };
-        awardXP(2, 'Function-spotter scenario: ' + scId);
         if (nextIds.length >= MATCHER_IDS.length && !matcherBonusAwarded) {
-          patch.matcherBonusAwarded = true;
-          awardXP(4, 'Function-spotter full mastery');
+          if (creditXpOnce('matcher:full_mastery', 4, 'Function-spotter full mastery', matcherBonusAwarded)) {
+            patch.matcherBonusAwarded = true;
+          }
         }
         setSBT(patch);
       }
       function onSolveDecisionScenario(scId) {
-        if (typeof scId !== 'string' || DECISION_IDS.indexOf(scId) === -1) return;
-        if (decisionSolvedIds.indexOf(scId) !== -1) return;
+        if (!_isSafeKey(scId) || DECISION_IDS.indexOf(scId) === -1) return;
+        var already = decisionSolvedIds.indexOf(scId) !== -1;
+        if (!creditXpOnce('decision:' + scId, 4, 'Restraint & Seclusion ethics scenario: ' + scId, already)) return;
         setSBT({ decisionSolvedIds: decisionSolvedIds.concat([scId]) });
-        awardXP(4, 'Restraint & Seclusion ethics scenario: ' + scId);
       }
       function onSolvePbisCase(caseId) {
-        if (typeof caseId !== 'string' || PBIS_IDS.indexOf(caseId) === -1) return;
-        if (pbisSolvedIds.indexOf(caseId) !== -1) return;
+        if (!_isSafeKey(caseId) || PBIS_IDS.indexOf(caseId) === -1) return;
+        var already = pbisSolvedIds.indexOf(caseId) !== -1;
+        if (!creditXpOnce('pbis:' + caseId, 2, 'PBIS Tier-Triage case: ' + caseId, already)) return;
         setSBT({ pbisSolvedIds: pbisSolvedIds.concat([caseId]) });
-        awardXP(2, 'PBIS Tier-Triage case: ' + caseId);
       }
       function onSolveAbcCase(caseId) {
-        if (typeof caseId !== 'string' || ABC_IDS.indexOf(caseId) === -1) return;
-        if (abcSolvedIds.indexOf(caseId) !== -1) return;
+        if (!_isSafeKey(caseId) || ABC_IDS.indexOf(caseId) === -1) return;
+        var already = abcSolvedIds.indexOf(caseId) !== -1;
+        if (!creditXpOnce('abc:' + caseId, 3, 'ABC-Data Function Coder case: ' + caseId, already)) return;
         setSBT({ abcSolvedIds: abcSolvedIds.concat([caseId]) });
-        awardXP(3, 'ABC-Data Function Coder case: ' + caseId);
+      }
+      function onSolveAbcMatrixCase(caseId) {
+        if (!_isSafeKey(caseId) || ABC_MATRIX_IDS.indexOf(caseId) === -1) return;
+        var already = abcMatrixSolvedIds.indexOf(caseId) !== -1;
+        if (!creditXpOnce('abcMatrix:' + caseId, 3, 'ABC Conditional Probability Matrix: ' + caseId, already)) return;
+        setSBT({ abcMatrixSolvedIds: abcMatrixSolvedIds.concat([caseId]) });
+        if (addToast) addToast(t('stem.schoolbehaviortoolkit.xp_abc_matrix', '✅ Conditional Probability forecast confirmed (+3 XP)'), 'success');
+      }
+      function onSolveTier2Case(caseId) {
+        if (!_isSafeKey(caseId) || TIER2_IDS.indexOf(caseId) === -1) return;
+        var already = tier2SolvedIds.indexOf(caseId) !== -1;
+        if (!creditXpOnce('tier2:' + caseId, 4, 'Tier-2 FBA-to-BIP Matchmaker: ' + caseId, already)) return;
+        setSBT({ tier2SolvedIds: tier2SolvedIds.concat([caseId]) });
+        if (addToast) addToast(t('stem.schoolbehaviortoolkit.xp_tier2_match', '✅ 3-Part Function-Matched Support Plan aligned (+4 XP)'), 'success');
       }
       function onPassBipAudit() {
-        if (bipAudited) return;
+        if (!creditXpOnce('bip:audited', 5, 'BIP Alignment & Ethics Audit passed', bipAudited)) return;
         setSBT({ bipAudited: true });
-        awardXP(5, 'BIP Alignment & Ethics Audit passed');
         if (addToast) addToast(t('stem.schoolbehaviortoolkit.xp_bip_audited', '✅ BIP Alignment & Ethics Audit passed (+5 XP)'), 'success');
       }
 
@@ -3486,12 +5501,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       var isAssessmentLocked = !!(ctx && (ctx.quizLock || ctx.teacherLock || (ctx.assessment && ctx.assessment.locked)));
       var exploredCount = VALID_SECTIONS.reduce(function(acc, id) {
         if (id === 'pbis' || id === section) return acc + 1;
-        return acc + (d['sbtViewed' + id.charAt(0).toUpperCase() + id.slice(1)] ? 1 : 0);
+        var viewKey = 'sbtViewed' + id.charAt(0).toUpperCase() + id.slice(1);
+        return acc + (_ownGet(d, viewKey) ? 1 : 0);
       }, 0);
       var safeTokenBalance = Number.isFinite(Number(d.tokenBalance)) ? Math.max(0, Math.round(Number(d.tokenBalance))) : 0;
       var safeBehIQ = (d.behIQ && typeof d.behIQ === 'object' && !Array.isArray(d.behIQ)) ? d.behIQ : null;
       var activeTierNum = (safeBehIQ && Number.isFinite(Number(safeBehIQ.tier))) ? Math.min(3, Math.max(1, Math.round(Number(safeBehIQ.tier)))) : 2;
-      var SECTION_LABELS = {
+      var SECTION_LABELS = _safeDict({
         pbis: __alloT('stem.schoolbehaviortoolkit.pbis_tiers', 'PBIS Tiers'),
         fba: __alloT('stem.schoolbehaviortoolkit.fba_process', 'FBA Process'),
         functions: __alloT('stem.schoolbehaviortoolkit.four_functions_tab', 'Four Functions'),
@@ -3506,7 +5522,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
         maine: __alloT('stem.schoolbehaviortoolkit.maine_resources', 'Maine Resources'),
         connect: __alloT('stem.schoolbehaviortoolkit.connect', 'Connect'),
         inquiry: __alloT('stem.schoolbehaviortoolkit.behavior_inquiry', 'Behavior Inquiry')
-      };
+      });
 
       function setSection(s) {
         if (VALID_SECTIONS.indexOf(s) < 0) return;
@@ -3639,7 +5655,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
           h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12, paddingTop: 10, borderTop: '1px solid rgba(45,212,191,0.16)' } },
             h('span', { className: 'sbt-telemetry-pill' },
               h('span', { 'aria-hidden': 'true', style: { color: hcMode ? '#00ff00' : '#5eead4' } }, '●'),
-              __alloT('stem.schoolbehaviortoolkit.telemetry_station', 'Station: ') + (SECTION_LABELS[section] || section)
+              __alloT('stem.schoolbehaviortoolkit.telemetry_station', 'Station: ') + (_ownGet(SECTION_LABELS, section) || section)
             ),
             h('span', { className: 'sbt-telemetry-pill' },
               __alloT('stem.schoolbehaviortoolkit.telemetry_explored', 'Explored: ') + exploredCount + ' / ' + VALID_SECTIONS.length
@@ -3674,80 +5690,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
         );
       }
 
-      function renderTabs() {
-        var tabs = [
-          { id: 'pbis', label: __alloT('stem.schoolbehaviortoolkit.pbis_tiers', 'PBIS Tiers'), icon: '🏫' },
-          { id: 'fba', label: __alloT('stem.schoolbehaviortoolkit.fba_process', 'FBA Process'), icon: '🔬' },
-          { id: 'functions', label: __alloT('stem.schoolbehaviortoolkit.four_functions_tab', 'Four Functions'), icon: '🔍' },
-          { id: 'bip', label: __alloT('stem.schoolbehaviortoolkit.bip_template', 'BIP Template'), icon: '📑' },
-          { id: 'replacement', label: __alloT('stem.schoolbehaviortoolkit.replacement_behaviors', 'Replacement Behaviors'), icon: '🔄' },
-          { id: 'setting', label: __alloT('stem.schoolbehaviortoolkit.setting_events', 'Setting Events'), icon: '🕰️' },
-          { id: 'cycle', label: __alloT('stem.schoolbehaviortoolkit.acting_out_cycle', 'Acting-Out Cycle'), icon: '🌀' },
-          { id: 'restraint', label: __alloT('stem.schoolbehaviortoolkit.restraint_seclusion', 'Restraint & Seclusion'), icon: '🛑' },
-          { id: 'tokens', label: __alloT('stem.schoolbehaviortoolkit.token_economy_tab', 'Token Economy'), icon: '🪙' },
-          { id: 'cico', label: __alloT('stem.schoolbehaviortoolkit.cico_template', 'CICO Template'), icon: '📋' },
-          { id: 'equity', label: __alloT('stem.schoolbehaviortoolkit.equity_disparities', 'Equity & Disparities'), icon: '⚖️' },
-          { id: 'maine', label: __alloT('stem.schoolbehaviortoolkit.maine_resources', 'Maine Resources'), icon: '🦞' },
-          { id: 'connect', label: __alloT('stem.schoolbehaviortoolkit.connect', 'Connect'), icon: '🔗' },
-          { id: 'inquiry', label: __alloT('stem.schoolbehaviortoolkit.behavior_inquiry', 'Behavior Inquiry'), icon: '🧪' }
-        ];
-        var schoolBehaviorTabKeyDown = function(e, index) {
-          if (e.ctrlKey || e.altKey || e.metaKey) return;
-          var nextIndex = -1;
-          // Derived from the array, not a literal. This was `% 12`, so adding a tab
-          // would have made Right-arrow skip the last one and Left-arrow land wrong.
-          var tabCount = tabs.length;
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = (index + 1) % tabCount;
-          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIndex = (index + tabCount - 1) % tabCount;
-          else if (e.key === 'Home') nextIndex = 0;
-          else if (e.key === 'End') nextIndex = tabCount - 1;
-          if (nextIndex < 0) return;
-          e.preventDefault();
-          var tabEls = e.currentTarget.parentNode.querySelectorAll('[role="tab"]');
-          var nextTab = tabEls[nextIndex];
-          if (nextTab) { nextTab.focus(); nextTab.click(); }
-        };
-        return h('div', { role: 'tablist', 'aria-label': __alloT('stem.schoolbehaviortoolkit.school_behavior_toolkit_sections', 'School Behavior Toolkit sections'),
-          style: { display: 'flex', gap: 4, padding: '14px 18px 0', overflowX: 'auto', borderBottom: '1px solid rgba(20,184,166,0.18)', alignItems: 'flex-end' } },
-          tabs.map(function(t, tabIndex) {
-            var active = section === t.id;
-            return h('button', {
-              type: 'button',
-              key: t.id, role: 'tab', id: 'school-behavior-tab-' + t.id,
-              'aria-controls': 'school-behavior-panel-' + t.id,
-              'aria-selected': active ? 'true' : 'false', tabIndex: active ? 0 : -1,
-              onKeyDown: function(e) { schoolBehaviorTabKeyDown(e, tabIndex); },
-              onClick: function() { setSection(t.id); },
-              style: {
-                position: 'relative',
-                minHeight: 44,
-                padding: '10px 14px 12px',
-                border: 'none',
-                background: active ? 'rgba(20,184,166,0.14)' : 'transparent',
-                color: active ? '#5eead4' : '#94a3b8',
-                fontSize: 12, fontWeight: active ? 800 : 600,
-                cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
-                borderRadius: '8px 8px 0 0',
-                borderTop: '1px solid ' + (active ? 'rgba(20,184,166,0.34)' : 'transparent'),
-                borderLeft: '1px solid ' + (active ? 'rgba(20,184,166,0.34)' : 'transparent'),
-                borderRight: '1px solid ' + (active ? 'rgba(20,184,166,0.34)' : 'transparent'),
-                marginBottom: -1,
-                transition: 'color 140ms ease, background 140ms ease'
-              }
-            },
-              h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, t.icon),
-              h('span', null, t.label),
-              // Active-tab bottom indicator — small accent line that
-              // visually 'connects' the tab to the panel below it.
-              active ? h('span', { 'aria-hidden': 'true',
-                style: {
-                  position: 'absolute', left: 6, right: 6, bottom: 0,
-                  height: 2, background: '#14b8a6', borderRadius: '2px 2px 0 0'
-                }
-              }) : null
-            );
-          })
-        );
+      function renderTabsBridge() {
+        var prevTabsCtx = _sbtTabsCtx;
+        _sbtTabsCtx = { h: h, __alloT: __alloT, section: section, setSection: setSection, hcMode: hcMode };
+        var tabsEl = null;
+        try { tabsEl = renderTabs(); } finally { _sbtTabsCtx = prevTabsCtx; }
+        return tabsEl;
       }
 
       function panelHeader(title, subtitle) {
@@ -4126,6 +6074,30 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
             reduceMotion: reduceMotion,
             t: t
           }),
+          h(AbcConditionalMatrixLab, {
+            React: React,
+            cases: ABC_MATRIX_CASES,
+            solvedIds: abcMatrixSolvedIds,
+            onSolveMatrixCase: onSolveAbcMatrixCase,
+            onMatrixChange: setLiveMatrixSummary,
+            speakText: speakText,
+            isContrast: hcMode,
+            isDark: isDark,
+            reduceMotion: reduceMotion,
+            t: t
+          }),
+          h(OfflineBehaviorCoach, {
+            React: React,
+            contextId: 'fba',
+            matrixSummary: liveMatrixSummary || computeAbcConditionalMatrix(ABC_MATRIX_CASES[0]),
+            tier2Evaluation: liveTier2Eval,
+            bipAudit: null,
+            screenSafety: screenBehaviorSafety,
+            speakText: speakText,
+            isContrast: hcMode,
+            isDark: isDark,
+            t: t
+          }),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
             FBA_STEPS.map(function(s) {
               return h('div', { key: 'fba-' + s.step,
@@ -4225,7 +6197,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       // abbrev ('ESC') and carries the fuller name ('Escape/Avoidance'). The two
       // vocabularies met for the first time when these blocks moved, so the map is
       // explicit rather than a prefix match that breaks on the next rewording.
-      var FN_ANSWER_TO_ABBREV = { Attention: 'ATT', Escape: 'ESC', Tangible: 'TAN', Sensory: 'AUT' };
+      var FN_ANSWER_TO_ABBREV = _safeDict({ Attention: 'ATT', Escape: 'ESC', Tangible: 'TAN', Sensory: 'AUT' });
 
       // ── Token economy tables ────────────────────────────────────────────
       // Moved from stem_tool_behaviorlab.js. In the render scope, not at module
@@ -4504,7 +6476,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
                 style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 } },
                 FOUR_FUNCTIONS.map(function(ff, ffIdx) {
                   var picked = fnAnswered && fnPick === ff.abbrev;
-                  var right = fnAnswered && ff.abbrev === FN_ANSWER_TO_ABBREV[v.correct];
+                  var right = fnAnswered && ff.abbrev === _ownGet(FN_ANSWER_TO_ABBREV, v.correct);
                   var bg = !fnAnswered ? 'rgba(15,23,42,0.7)' : right ? 'rgba(16,185,129,0.18)' : picked ? 'rgba(248,113,113,0.18)' : 'rgba(15,23,42,0.4)';
                   var bd = !fnAnswered ? 'rgba(100,116,139,0.4)' : right ? '#34d399' : picked ? '#f87171' : 'rgba(100,116,139,0.3)';
                   var focusableRadio = picked || (!fnAnswered && ffIdx === 0);
@@ -4528,7 +6500,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
                     },
                     onClick: function() {
                       if (fnAnswered) return;
-                      var correct = ff.abbrev === FN_ANSWER_TO_ABBREV[v.correct];
+                      var correct = ff.abbrev === _ownGet(FN_ANSWER_TO_ABBREV, v.correct);
                       setSBT({
                         fnAnswered: true, fnPick: ff.abbrev,
                         fnScore: fnScore + (correct ? 1 : 0),
@@ -4587,6 +6559,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
         return h('div', null,
           panelHeader('📑 BIP Template — the Tier 3 artifact',
             'The Behavior Intervention Plan is the document school psychs write most often at Tier 3. The FBA names the function; the BIP is the plan. Eight components in the order most commonly used in IDEA-compliant BIPs. Each component shows what to write + a sample entry + the most-common writing pitfall.'),
+          h(Tier2InterventionMatchmakerLab, {
+            React: React,
+            cases: TIER2_MATCHMAKER_CASES,
+            solvedIds: tier2SolvedIds,
+            onSolveTier2Case: onSolveTier2Case,
+            onTier2EvalChange: setLiveTier2Eval,
+            speakText: speakText,
+            isContrast: hcMode,
+            isDark: isDark,
+            reduceMotion: reduceMotion,
+            t: t
+          }),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
             BIP_COMPONENTS.map(function(c) {
               var bipCardSpeech = 'Part ' + c.part + ', ' + c.name + '. What to write: ' + c.what + ' Common pitfall: ' + c.pitfall;
@@ -4760,6 +6744,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
                     h('button', {
                       type: 'button',
                       onClick: function() {
+                        var joinedDraft = [data.behavior, data.antecedent, data.func, data.replacement, data.strategy].join(' ');
+                        var safetyRes = screenBehaviorSafety(joinedDraft, 'sbt_bip_verify', { liveTyping: true });
+                        if (safetyRes.blocked) {
+                          setBipCrisisMsg(safetyRes.message);
+                          return;
+                        }
+                        setBipCrisisMsg('');
                         if (audit.ethicsFlagged) {
                           if (addToast) addToast(t('stem.schoolbehaviortoolkit.bip_audit_blocked_toast', '🚨 Remove Maine Ch. 33 safety/ethics flags before verifying this draft.'), 'info');
                           return;
@@ -4791,12 +6782,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
               var sampleControls = !isAssessmentLocked && h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 } },
                 h('button', {
                   type: 'button',
-                  onClick: function() { setSBT({ bipData: Object.assign({}, BIP_AUDIT_SAMPLES.aligned), bipStep: steps.length, bipIsSample: true }); },
+                  onClick: function() { setBipCrisisMsg(''); setSBT({ bipData: _safeMerge(null, BIP_AUDIT_SAMPLES.aligned), bipStep: steps.length, bipIsSample: true }); },
                   style: { padding: '6px 11px', minHeight: 34, borderRadius: 7, border: '1px solid ' + (hcMode ? '#00ff00' : 'rgba(34,197,94,0.45)'), background: hcMode ? '#000000' : 'rgba(34,197,94,0.12)', color: hcMode ? '#00ff00' : '#86efac', fontSize: 11, fontWeight: 700, cursor: 'pointer' }
                 }, t('stem.schoolbehaviortoolkit.bip_load_aligned_sample', '📋 Inspect aligned sample')),
                 h('button', {
                   type: 'button',
-                  onClick: function() { setSBT({ bipData: Object.assign({}, BIP_AUDIT_SAMPLES.flawed), bipStep: steps.length, bipIsSample: true }); },
+                  onClick: function() { setBipCrisisMsg(''); setSBT({ bipData: _safeMerge(null, BIP_AUDIT_SAMPLES.flawed), bipStep: steps.length, bipIsSample: true }); },
                   style: { padding: '6px 11px', minHeight: 34, borderRadius: 7, border: '1px solid ' + (hcMode ? '#ffff00' : 'rgba(248,113,113,0.45)'), background: hcMode ? '#000000' : 'rgba(248,113,113,0.12)', color: hcMode ? '#ffff00' : '#fca5a5', fontSize: 11, fontWeight: 700, cursor: 'pointer' }
                 }, t('stem.schoolbehaviortoolkit.bip_load_flawed_sample', '⚠️ Inspect flawed / Ch. 33 violation sample'))
               );
@@ -4814,15 +6805,28 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
                   h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.55, marginBottom: 8 } }, st.prompt),
                   h('textarea', {
                     id: 'sbt-bip-step',
-                    value: data[st.key] || '',
+                    value: _ownGet(data, st.key) || '',
                     placeholder: st.ph,
                     onChange: function (e) {
-                      var next = Object.assign({}, data);
-                      next[st.key] = e.target.value;
+                      var val = e.target.value;
+                      var next = _safeMerge(data, null);
+                      if (_isSafeKey(st.key)) next[st.key] = val;
+                      var vSafety = screenBehaviorSafety(val, 'sbt_bip_step', { liveTyping: true });
+                      setBipCrisisMsg(vSafety.blocked ? vSafety.message : '');
                       setSBT({ bipData: next, bipIsSample: false });
                     },
                     style: { width: '100%', minHeight: 76, padding: 10, borderRadius: 8, background: hcMode ? '#000000' : 'rgba(15,23,42,0.85)', border: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(100,116,139,0.4)'), color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 12, lineHeight: 1.5, resize: 'vertical' }
                   }),
+                  bipCrisisMsg && h('div', {
+                    role: 'alert',
+                    'data-sbt-crisis-alert': 'true',
+                    style: {
+                      marginTop: 8, padding: '10px 12px', borderRadius: 8,
+                      background: hcMode ? '#000000' : '#450a0a',
+                      border: '2px solid ' + (hcMode ? '#ffff00' : '#f87171'),
+                      color: hcMode ? '#ffff00' : '#fef2f2', fontSize: 12, fontWeight: 700, lineHeight: 1.55
+                    }
+                  }, bipCrisisMsg),
                   h('div', { style: { display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' } },
                     step > 0 && h('button', {
                       type: 'button',
@@ -4833,7 +6837,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
                     h('button', {
                       type: 'button',
                       onClick: function () {
-                        if (!String(data[st.key] || '').trim()) {
+                        if (!String(_ownGet(data, st.key) || '').trim()) {
                           if (addToast) addToast(__alloT('stem.schoolbehaviortoolkit.bip_fill_first', '✏️ Fill in this step first.'), 'info');
                           return;
                         }
@@ -4851,6 +6855,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
               // ── Summary + Full Auditor ──
               return h('div', null,
                 sampleControls,
+                bipCrisisMsg && h('div', {
+                  role: 'alert',
+                  'data-sbt-crisis-alert': 'true',
+                  style: {
+                    marginBottom: 10, padding: '10px 12px', borderRadius: 8,
+                    background: hcMode ? '#000000' : '#450a0a',
+                    border: '2px solid ' + (hcMode ? '#ffff00' : '#f87171'),
+                    color: hcMode ? '#ffff00' : '#fef2f2', fontSize: 12, fontWeight: 700, lineHeight: 1.55
+                  }
+                }, bipCrisisMsg),
                 h('div', { style: { fontSize: 12.5, fontWeight: 800, color: hcMode ? '#ffff00' : '#5eead4', marginBottom: 4 } },
                   __alloT('stem.schoolbehaviortoolkit.bip_chain_h', '✅ Your reasoning chain — practice draft')),
                 h('div', { style: { fontSize: 10.5, lineHeight: 1.55, color: 'var(--allo-stem-text-soft, #94a3b8)', borderLeft: '3px solid #fb923c', paddingLeft: 9, marginBottom: 10 } },
@@ -4868,7 +6882,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
                         }, t('stem.schoolbehaviortoolkit.bip_edit_step', 'Edit'))
                       ),
                       h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.55 } },
-                        data[x.key] || '—'));
+                        _ownGet(data, x.key) || '—'));
                   })),
                 renderAuditorPanel(),
                 h('div', { style: { display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' } },
@@ -4879,12 +6893,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
                   }, __alloT('stem.schoolbehaviortoolkit.bip_edit', '✏️ Edit')),
                   h('button', {
                     type: 'button',
-                    onClick: function () { setSBT({ bipStep: 0, bipData: {}, bipIsSample: false }); },
+                    onClick: function () { setBipCrisisMsg(''); setSBT({ bipStep: 0, bipData: {}, bipIsSample: false }); },
                     style: { padding: '8px 14px', minHeight: 40, borderRadius: 8, border: '1px solid ' + (hcMode ? '#ffff00' : 'rgba(248,113,113,0.5)'), background: hcMode ? '#000000' : 'rgba(248,113,113,0.12)', color: hcMode ? '#ffff00' : '#fca5a5', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }
                   }, __alloT('stem.schoolbehaviortoolkit.bip_new', '↻ Start over'))
                 )
               );
             })()
+          ),
+          h('div', { style: { marginTop: 14 } },
+            h(OfflineBehaviorCoach, {
+              React: React,
+              contextId: 'bip',
+              matrixSummary: liveMatrixSummary,
+              tier2Evaluation: liveTier2Eval,
+              bipAudit: auditBipDraft((d.bipData && typeof d.bipData === 'object' && !Array.isArray(d.bipData)) ? d.bipData : {}),
+              screenSafety: screenBehaviorSafety,
+              speakText: speakText,
+              isContrast: hcMode,
+              isDark: isDark,
+              t: t
+            })
           ),
           sourceFooter('🎯 The BIP rule of thumb: every component must trace back to the function statement. If a strategy in the BIP cannot be defended by reference to the FBA hypothesis, it does not belong. The BIP is one document but it asks one question across all eight parts: how do we make the replacement behavior more efficient than the problem behavior? Sources: BACB ethical practice standards; PBIS.org BIP technical guide; OSEP BIP guidance; Iris Center BIP module.')
         );
@@ -5104,20 +7132,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
           explanation: typeof rawIq.explanation === 'string' ? rawIq.explanation : '',
           log: Array.isArray(rawIq.log) ? rawIq.log.filter(function(item) { return item && typeof item === 'object'; }) : []
         };
-        function setIQ(patch) { setSBT({ behIQ: Object.assign({}, iq, patch) }); }
-        function setKey(k, v) { var p = {}; p[k] = v; setIQ(p); }
+        function setIQ(patch) { setSBT({ behIQ: _safeMerge(iq, patch) }); }
+        function setKey(k, v) { if (!_isSafeKey(k)) return; var p = {}; p[k] = v; setIQ(p); }
         // intervention fit: tier appropriateness for intensity, function confidence required at higher tiers
         var tierMatch = (iq.tier === 1 && iq.intensity < 4) || (iq.tier === 2 && iq.intensity >= 3 && iq.intensity <= 7) || (iq.tier === 3 && iq.intensity >= 6);
         var fbaNeeded = iq.tier === 3;
         var ready = tierMatch && (!fbaNeeded || iq.functionConfidence >= 7) && iq.environmentStability >= 4;
         var state = !tierMatch ? 'tiermismatch' : fbaNeeded && iq.functionConfidence < 5 ? 'fbafirst' : ready ? 'implementable' : iq.environmentStability < 4 ? 'unstable' : 'partial';
-        var sm = ({
+        var stateMap = _safeDict({
           tiermismatch: { label: __alloT('stem.schoolbehaviortoolkit.tier_mismatch', 'Tier mismatch'), color: '#fb923c', bg: '#2a1a0a', border: '#ea580c', desc: __alloT('stem.schoolbehaviortoolkit.selected_tier_does_not_match_observed_', 'Selected tier does not match observed intensity. Move up (under-supporting) or down (over-pathologizing) accordingly.') },
           fbafirst: { label: __alloT('stem.schoolbehaviortoolkit.fba_needed_first', 'FBA needed first'), color: '#facc15', bg: '#2a2410', border: '#eab308', desc: __alloT('stem.schoolbehaviortoolkit.tier_3_bip_requires_function_knowledge', 'Tier 3 BIP requires function knowledge. Function confidence below 7 means you cannot ethically design a function-based plan yet.') },
           unstable: { label: __alloT('stem.schoolbehaviortoolkit.environment_too_unstable', 'Environment too unstable'), color: '#f87171', bg: '#2a0a0a', border: '#dc2626', desc: __alloT('stem.schoolbehaviortoolkit.any_plan_will_look_like_it_failed_if_t', 'Any plan will look like it failed if the setting events are constantly shifting. Stabilize the environment before measuring outcomes.') },
           partial: { label: __alloT('stem.schoolbehaviortoolkit.partially_ready', 'Partially ready'), color: '#22d3ee', bg: '#0a1f2e', border: '#0891b2', desc: __alloT('stem.schoolbehaviortoolkit.most_pieces_in_place_address_the_weake', 'Most pieces in place. Address the weakest dimension before going live.') },
           implementable: { label: __alloT('stem.schoolbehaviortoolkit.implementable_plan', 'Implementable plan'), color: '#4ade80', bg: '#0a2e1a', border: '#16a34a', desc: __alloT('stem.schoolbehaviortoolkit.tier_matched_to_intensity_function_con', 'Tier matched to intensity, function confidence adequate, environment stable enough. Pilot the plan with progress monitoring.') }
-        })[state];
+        });
+        var sm = _ownGet(stateMap, state) || stateMap.partial;
         return h('div', { style: { padding: 14, borderRadius: 12, background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
           h('h3', { style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: sm.color, textTransform: 'uppercase', letterSpacing: 1 } }, __alloT('stem.schoolbehaviortoolkit.behavior_plan_inquiry_is_this_plan_rea', '🧪 Behavior Plan Inquiry — Is This Plan Ready to Pilot?')),
           h('p', { style: { margin: '0 0 8px', fontSize: 12, opacity: 0.85, lineHeight: 1.4 } }, __alloT('stem.schoolbehaviortoolkit.set_tier_observed_intensity_function_c', 'Set tier, observed intensity, function confidence, and environment stability, then observe how modeled plan readiness changes. The result updates live; record a hypothesis or pattern you notice.')),
@@ -5233,7 +7262,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
             iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, String(e.t || '') + '  ' + String(e.state || '') + ' · T' + String(e.tr != null ? e.tr : '') + ' int' + String(e.i != null ? e.i : '') + ' fc' + String(e.fc != null ? e.fc : '') + ' env' + String(e.es != null ? e.es : '')); })
           ),
           h('label', { htmlFor: 'sbt-iq-hypothesis', style: { display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, __alloT('stem.schoolbehaviortoolkit.your_hypothesis_when_does_an_unstable_', 'Your hypothesis (when does an unstable environment matter MORE than function knowledge?)')),
-          h('textarea', { id: 'sbt-iq-hypothesis', value: iq.hypothesis, onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, 'aria-label': __alloT('stem.schoolbehaviortoolkit.hypothesis_input', 'Behavior plan readiness hypothesis'), rows: 2, placeholder: __alloT('stem.schoolbehaviortoolkit.e_g_if_setting_events_are_dominant_eve', 'e.g., if setting events are dominant, even a perfect function-based plan fails because the antecedent context keeps changing...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + sm.border, background: '#0a0a1a', color: '#e8f0f5', fontSize: 11, marginBottom: 10, resize: 'vertical' } }),
+          h('textarea', { id: 'sbt-iq-hypothesis', value: iq.hypothesis, onChange: function(e) { var val = e.target.value; var vSafe = screenBehaviorSafety(val, 'sbt_iq_hypothesis', { liveTyping: true }); setIqCrisisMsg(vSafe.blocked ? vSafe.message : ''); setIQ({ hypothesis: val }); }, 'aria-label': __alloT('stem.schoolbehaviortoolkit.hypothesis_input', 'Behavior plan readiness hypothesis'), rows: 2, placeholder: __alloT('stem.schoolbehaviortoolkit.e_g_if_setting_events_are_dominant_eve', 'e.g., if setting events are dominant, even a perfect function-based plan fails because the antecedent context keeps changing...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + sm.border, background: '#0a0a1a', color: '#e8f0f5', fontSize: 11, marginBottom: 10, resize: 'vertical' } }),
           !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '6px 10px', fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: sm.color, cursor: 'pointer', marginBottom: 10 } }, __alloT('stem.schoolbehaviortoolkit.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
           iq.stuckRevealed && h('div', { style: { padding: 10, borderRadius: 6, background: '#0a0a1a', border: '1px dashed ' + sm.border, fontSize: 11, marginBottom: 10, lineHeight: 1.5 } },
             h('div', { style: { fontWeight: 700, color: sm.color, marginBottom: 4 } }, __alloT('stem.schoolbehaviortoolkit.open_questions_no_answer_key', 'Open questions (no answer key)')),
@@ -5248,14 +7277,24 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
             h('input', { type: 'checkbox', checked: iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); } }),
             h('span', null, __alloT('stem.schoolbehaviortoolkit.i_can_explain_why_this_tier_intensity_', 'I can explain why this tier/intensity/function/environment combination yields this state.'))
           ),
-          iq.understood && h('textarea', { value: iq.explanation, onChange: function(e) { setIQ({ explanation: e.target.value }); }, 'aria-label': __alloT('stem.schoolbehaviortoolkit.explanation_input', 'Explain behavior plan readiness'), rows: 2, placeholder: __alloT('stem.schoolbehaviortoolkit.explain_in_your_own_words', 'Explain in your own words...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + sm.border, background: '#0a0a1a', color: '#e8f0f5', fontSize: 11, marginBottom: 6, resize: 'vertical' } }),
+          iq.understood && h('textarea', { value: iq.explanation, onChange: function(e) { var val = e.target.value; var vSafe = screenBehaviorSafety(val, 'sbt_iq_explanation', { liveTyping: true }); setIqCrisisMsg(vSafe.blocked ? vSafe.message : ''); setIQ({ explanation: val }); }, 'aria-label': __alloT('stem.schoolbehaviortoolkit.explanation_input', 'Explain behavior plan readiness'), rows: 2, placeholder: __alloT('stem.schoolbehaviortoolkit.explain_in_your_own_words', 'Explain in your own words...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + sm.border, background: '#0a0a1a', color: '#e8f0f5', fontSize: 11, marginBottom: 6, resize: 'vertical' } }),
+          iqCrisisMsg && h('div', {
+            role: 'alert',
+            'data-sbt-crisis-alert': 'true',
+            style: {
+              marginTop: 6, marginBottom: 8, padding: '10px 12px', borderRadius: 8,
+              background: hcMode ? '#000000' : '#450a0a',
+              border: '2px solid ' + (hcMode ? '#ffff00' : '#f87171'),
+              color: hcMode ? '#ffff00' : '#fef2f2', fontSize: 12, fontWeight: 700, lineHeight: 1.55
+            }
+          }, iqCrisisMsg),
           h('p', { style: { margin: 0, fontSize: 10, fontStyle: 'italic', opacity: 0.6 } }, __alloT('stem.schoolbehaviortoolkit.inquiry_widget_no_score_no_reveal_no_a', 'Inquiry widget — no score, no reveal, no answer dump. PBIS tier-matching heuristics from CASEL/PBIS Center; real plans should be team-developed and parent/family-centered. Equity audit (see Equity tab) is essential before assuming a tier-3 case is purely behavioral.'))
         );
       }
 
       return h('div', { className: 'sbt-workbench', 'data-sbt-theme': hcMode ? 'contrast' : isDark ? 'dark' : 'light', 'data-sbt-hc': hcMode ? '1' : '0', 'data-sbt-rm': reduceMotion ? '1' : '0', style: rootStyle, role: 'region', 'aria-label': __alloT('stem.schoolbehaviortoolkit.school_behavior_toolkit_2', 'School Behavior Toolkit') },
         renderHeader(),
-        renderTabs(),
+        renderTabsBridge(),
         h('div', { role: 'tabpanel', id: 'school-behavior-panel-' + section,
           'aria-labelledby': 'school-behavior-tab-' + section, tabIndex: 0, style: { padding: 20 } },
           content

@@ -281,6 +281,7 @@ function _useBridgeDialogFocus(open, onClose) {
     if (focusFrame === null && focusTarget && focusTarget.isConnected && typeof focusTarget.focus === 'function') focusTarget.focus();
     const trapTab = (event) => {
       if (event.key !== 'Tab') return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
       if (!focusable.length) {
         event.preventDefault();
@@ -316,6 +317,7 @@ function _useBridgeDialogFocus(open, onClose) {
         trapTab(event);
       }
     };
+    _ensureGeminiBridgeA11yCss();
     dialog.addEventListener('keydown', trapTab);
     document.addEventListener('keydown', handleDocumentKey);
     return () => {
@@ -335,6 +337,17 @@ function _useBridgeDialogFocus(open, onClose) {
 // onPick now STAGES a phrase into the editable input (edit-before-send) rather than
 // firing it instantly. gen = { phrases, onGenerate, loading } drives the AI custom
 // phrase generator. Collapsed by default (open:false) so the thread leads the panel.
+function _ensureGeminiBridgeA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-gemini-bridge-a11y-css')) return;
+  var style = document.createElement('style');
+  style.id = 'allo-gemini-bridge-a11y-css';
+  style.textContent = '[data-gemini-bridge="true"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,label){touch-action:manipulation}'
+    + '[data-gemini-bridge="true"] :where(button,a,summary,[role="tab"],[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #14b8a6;outline-offset:2px}'
+    + '@media (forced-colors:active){[data-gemini-bridge="true"] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}[data-gemini-bridge="true"] [data-help-key="bridge_send_modal_panel"],[data-gemini-bridge="true"] [data-help-key="bridge_message_modal_panel"]{border:1px solid CanvasText!important}}'
+    + '@media (prefers-reduced-motion:reduce){[data-gemini-bridge="true"],[data-gemini-bridge="true"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+  document.head.appendChild(style);
+}
 function _bridgePhrasesPanel(onPick, translating, t, _bt, gen) {
   _bt = _bt || {};
   gen = gen || {};
@@ -538,6 +551,7 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
         return (
         <div
           ref={bridgeSendDialogRef} tabIndex={-1}
+          data-gemini-bridge="true"
           role="dialog" aria-modal="true" aria-label={_bridgeCopy(t, 'common.bridge_mode_send_panel', 'Bridge Mode send panel')}
           style={{position:'fixed',inset:0,zIndex:99999,display:'flex',alignItems:'center',justifyContent:'center',background:_bt.overlay,backdropFilter:'blur(12px)',WebkitBackdropFilter:'blur(12px)'}}
           onClick={(e) => { if (e.target === e.currentTarget) closeBridgeSendModal(); }}
@@ -1923,6 +1937,7 @@ function BridgeMessageModal(props) { if (props && typeof props.t === 'function')
         return (
         <div
           ref={bridgeMessageDialogRef} tabIndex={-1}
+          data-gemini-bridge="true"
           role="dialog" aria-modal="true" aria-label={_bridgeCopy(t, 'common.bridge_message_display', 'Bridge message')}
           style={{position:'fixed',inset:0,zIndex:99999,display:'flex',alignItems:'center',justifyContent:'center',background: bridgeProjectionMode ? 'rgba(0,0,0,0.95)' : _dt.overlay,backdropFilter:'blur(12px)',WebkitBackdropFilter:'blur(12px)',transition:'background 0.3s'}}
           onClick={(e) => { if (e.target === e.currentTarget) closeBridgeMessageModal(); }}

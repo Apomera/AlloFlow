@@ -5,7 +5,8 @@ import worker from '../catalog/cloudflare-worker/src/index.js';
 // POST /packetsFeedback: the one Packets page that connects sends short teacher
 // feedback here. The route refuses anything that still looks personal and stores
 // only the contract fields. All data below is synthetic.
-const RETENTION_SECONDS = 30 * 24 * 60 * 60;
+// 2026-11-27 (Item 3.4): retention shortened from 30 days to 14 days.
+const RETENTION_SECONDS = 14 * 24 * 60 * 60;
 const token = 'synthetic-packets-inbox-token';
 const base = { v: 1, page: 'packets-make', kind: 'confusing', message: 'The second step was hard to find.', browser: 'chrome', device: 'computer' };
 

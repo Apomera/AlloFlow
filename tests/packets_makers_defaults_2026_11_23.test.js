@@ -255,10 +255,12 @@ describe('2. the fold of rare choices is called "More options" on every maker th
     now: box.querySelector(':scope > summary .more-now').id,
   }));
 
-  it('Word Sounds: three folds, as before', () => {
+  it('Word Sounds: three More options folds plus inline item editor fold', () => {
+    // 2026-11-26 (Wave K): Wave 43 added #ws-item-editor ("Review & customize items") fold in Step 2.
     expect(folds(pageDoc('packets-make.html'))).toEqual([
       { id: 'more-1', name: 'More options', now: 'more-1-now' },
       { id: 'more-2', name: 'More options', now: 'more-2-now' },
+      { id: 'ws-item-editor', name: 'Review & customize items', now: 'ws-item-editor-now' },
       { id: 'more-3', name: 'More options', now: 'more-3-now' },
     ]);
   });

@@ -30,6 +30,8 @@
       <nav aria-label="Other Packets tools">
         <span class="top-menu-label" aria-hidden="true">Core Practice &amp; Checks</span>
         <a href="packets-make.html">Word Sounds</a>
+        <a href="packets-sound-check.html">Sound Skills Check</a>
+        <a href="packets-cat.html">Word Reading CAT</a>
         <a href="packets-vocab.html">Vocabulary</a>
         <a href="packets-math-practice.html">Math Fact Practice</a>
         <a href="packets-check.html">Math Check</a>
@@ -37,9 +39,9 @@
         <a href="packets-symbol-runner.html">Symbol Runner</a>
         <span class="top-menu-label" aria-hidden="true">Choice, Reading &amp; STEM</span>
         <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-maze.html">CBM-Maze Reading</a>
+        <a href="packets-maze.html">Maze Reading</a>
         <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-stem-lab.html">STEM Labs</a>
+        <a href="packets-stem-lab.html">STEM quick checks</a>
         <span class="top-menu-label" aria-hidden="true">Access, Life Skills &amp; SEL</span>
         <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
         <a href="packets-aac.html">AAC Boards</a>
@@ -112,7 +114,7 @@
     <section id="device" class="source" aria-labelledby="device-title">
       <h2 id="device-title">From my device</h2>
       <p class="source-about" id="device-about">A picture you made, or one you have the right to use and pass on. It is read in this browser and is not uploaded.</p>
-      <p class="source-go"><button type="button" class="btn" id="choose" aria-describedby="device-about">Choose a picture file</button></p>
+      <p class="source-go"><button type="button" class="btn" id="choose" aria-describedby="device-about">Choose a picture file</button> <button type="button" class="btn" id="open-studio">Draw / Crop</button></p>
       <input type="file" id="file" accept="image/*" aria-label="A picture file from this device" hidden>
       <p id="device-said" class="source-said"></p>
     </section>
@@ -161,6 +163,22 @@
           <p id="mine-line" class="mine-line">No pictures yet.</p>
         </div>
         <p><button type="button" class="btn btn-small" id="remove-all" hidden>Remove all</button></p>
+      </div>
+      <div class="mine-wall-bar" id="word-wall-controls">
+        <label for="f-pic-font">Word Wall font</label>
+        <select id="f-pic-font">
+          <option value="arial">Default Arial</option>
+          <option value="lexend">Lexend</option>
+          <option value="atkinson">Atkinson Hyperlegible</option>
+          <option value="opendyslexic">OpenDyslexic</option>
+          <option value="andika">Andika</option>
+        </select>
+        <label for="f-pic-page-size">Page size</label>
+        <select id="f-pic-page-size">
+          <option value="letter">US Letter</option>
+          <option value="a4">A4</option>
+        </select>
+        <button type="button" class="btn btn-small" id="download-word-wall">Download Classroom Word Wall</button>
       </div>
       <p id="remove-all-ask" class="note" hidden>
         <span id="remove-all-line">Remove every picture from this device?</span>

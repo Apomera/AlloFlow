@@ -449,31 +449,48 @@ function _quizStopDirectAudio() {
 function _quizSpeakAloud(text, callTTSFn) {
   var clean = _quizPlain(text).replace(/\s+/g, ' ').trim();
   if (!clean) return;
+  var isMuted = function () {
+    return typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted() || !!window._alloGlobalMute || !!window.__alloGlobalMute || !!window.__alloMuted);
+  };
   _quizStopDirectAudio();
+  if (isMuted()) return;
   try {
     if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
       window.AlloSpeechPlayer.speak(clean);
     } else if (typeof callTTSFn === 'function' || typeof window !== 'undefined' && typeof window.callTTS === 'function') {
       var tts = typeof callTTSFn === 'function' ? callTTSFn : window.callTTS;
       Promise.resolve(tts(clean)).then(function (url) {
+        var revokeUrl = function () {
+          try {
+            if (url && /^blob:/i.test(String(url))) URL.revokeObjectURL(url);
+          } catch (_) {}
+        };
+        if (isMuted()) {
+          revokeUrl();
+          return;
+        }
         if (typeof url === 'string' && /^(?:blob:|data:audio\/|https?:)/i.test(url) && typeof Audio === 'function') {
           _quizStopDirectAudio();
           var audio = new Audio(url);
           _quizDirectAudio = audio;
-          audio.onended = function () {
+          var finishAudio = function () {
+            revokeUrl();
             if (_quizDirectAudio === audio) _quizDirectAudio = null;
           };
-          audio.onerror = function () {
-            if (_quizDirectAudio === audio) _quizDirectAudio = null;
-          };
+          audio.onended = finishAudio;
+          audio.onerror = finishAudio;
           try {
-            Promise.resolve(audio.play()).catch(function () {});
-          } catch (_) {}
+            Promise.resolve(audio.play()).catch(finishAudio);
+          } catch (_) {
+            finishAudio();
+          }
         }
       }).catch(function () {});
     } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(clean));
+      if (!isMuted()) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(clean));
+      }
     }
   } catch (_) {}
 }
@@ -1385,13 +1402,14 @@ function _quizFocusableElements(container) {
 function _quizHandleDialogKeyDown(event, dialogRef, closeDialog) {
   if (!event) return;
   if (event.key === 'Escape') {
-    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
     event.stopPropagation();
     closeDialog();
     return;
   }
   if (event.key !== 'Tab') return;
+  if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
   var dialog = dialogRef && dialogRef.current;
   var focusable = _quizFocusableElements(dialog);
   if (!dialog || focusable.length === 0) {
@@ -10949,7 +10967,7 @@ function FreeformItemCard(p) {
       setResponse(ev.target.value);
     },
     onKeyDown: function (ev) {
-      if (ev.key === 'Enter' && !_quizIsComposingText(ev)) {
+      if (ev.key === 'Enter' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !_quizIsComposingText(ev)) {
         ev.preventDefault();
         submitGrade();
       }
@@ -13195,7 +13213,18 @@ function _quizLegacyShortAnswerData(data) {
     })
   });
 }
+function _ensureQuizViewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-quiz-view-a11y-css')) return;
+  var style = document.createElement('style');
+  style.id = 'allo-quiz-view-a11y-css';
+  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-quiz-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-quiz-view="true"],[data-quiz-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function QuizView(props) {
+  React.useEffect(function () {
+    _ensureQuizViewA11yCss();
+  }, []);
   _quizPropT = typeof props.t === 'function' ? props.t : null;
   if (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') window.__alloUseBionic();
   var canonicalContent = React.useMemo(function () {
@@ -13312,6 +13341,7 @@ function QuizView(props) {
     value: _quizTranslationAttributes(props.generatedContent)
   }, /*#__PURE__*/React.createElement("div", {
     ref: previewRootRef,
+    "data-quiz-view": "true",
     className: "space-y-4"
   }, (preview || props.isParentMode) && /*#__PURE__*/React.createElement("section", {
     "data-assessment-preview-controls": true,
@@ -14661,7 +14691,7 @@ function QuizViewContent(props) {
         });
       },
       onKeyDown: function (e) {
-        if (e.key === 'Enter' && !e.shiftKey && !_quizIsComposingText(e)) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !_quizIsComposingText(e)) {
           e.preventDefault();
           refineQuizImage(qIdx, target, optIdx);
         }
@@ -14713,7 +14743,7 @@ function QuizViewContent(props) {
     if (!quizGamesOpen) return;
     function dismiss(event) {
       if (event.type === 'keydown') {
-        if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229)) {
+        if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) {
           event.preventDefault();
           closeQuizGames();
         }
@@ -15047,7 +15077,7 @@ function QuizViewContent(props) {
   React.useEffect(function () {
     if (!isPresentationMode) return undefined;
     function onPresentationKeyDown(event) {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       var target = event.target;
       var tag = target && target.tagName ? String(target.tagName).toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target && target.isContentEditable) return;
@@ -15329,7 +15359,7 @@ function QuizViewContent(props) {
       setExplainerInput(ev.target.value);
     },
     onKeyDown: function (ev) {
-      if (ev.key === 'Enter' && !_quizIsComposingText(ev)) {
+      if (ev.key === 'Enter' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !_quizIsComposingText(ev)) {
         ev.preventDefault();
         explainConcept(explainerInput);
       }

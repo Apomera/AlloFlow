@@ -42,6 +42,7 @@ function generate(group) {
     Object.keys(a.labels).forEach(k => { if (!k.startsWith(id + '_')) throw new Error(file + ': label ' + k + ' must start with ' + id + '_'); });
     // What is copied into the file must stand alone: compile it with nothing in scope.
     for (const key of group.copied) new Function('return (' + a[key].toString() + ');')();
+    if (typeof a.helpSteps === 'function') new Function('return (' + a.helpSteps.toString() + ');')();
     ids.push(id);
     return '  ' + group.target + '[' + JSON.stringify(id) + '] = (function () {\n    var module = { exports: {} };\n'
       + source.split('\n').map(line => (line ? '    ' + line : line)).join('\n')
@@ -63,6 +64,22 @@ for (const group of GROUPS) {
   next = next.replace(made.pattern, () => made.text);
   ids.push(...made.ids);
   counts.push(made.ids.length + ' ' + group.dir.replace(/_/g, ' '));
+}
+const helpLadderPath = path.join(ROOT, 'word_sounds_take_home', 'help_ladder.js');
+if (fs.existsSync(helpLadderPath)) {
+  const hlBegin = '  // BEGIN GENERATED HELP LADDER (dev-tools/build_word_sounds_take_home.cjs)';
+  const hlEnd = '  // END GENERATED HELP LADDER';
+  const hlPat = new RegExp('  // BEGIN GENERATED HELP LADDER[^\\n]*\\n[\\s\\S]*?  // END GENERATED HELP LADDER(?=\\n)');
+  if (hlPat.test(next)) {
+    const hlSrc = fs.readFileSync(helpLadderPath, 'utf8').replace(/\r\n/g, '\n').trim();
+    const hlMod = { exports: {} };
+    new Function('module', 'exports', hlSrc)(hlMod, hlMod.exports);
+    if (typeof hlMod.exports.nextStep !== 'function') throw new Error('help_ladder.js: missing nextStep');
+    const hlText = hlBegin + '\n  var HELP_LADDER_FACTORY = function () {\n    var module = { exports: {} };\n'
+      + hlSrc.split('\n').map(line => (line ? '    ' + line : line)).join('\n')
+      + '\n    return module.exports;\n  };\n  var HELP_LADDER = HELP_LADDER_FACTORY();\n' + hlEnd;
+    next = next.replace(hlPat, () => hlText);
+  }
 }
 if (process.argv.includes('--check')) {
   const stale = [next !== loader ? 'word_sounds_take_home_loader.js' : null]

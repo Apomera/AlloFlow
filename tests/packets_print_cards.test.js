@@ -17,8 +17,8 @@ for (const shard of SYMBOLS.shards) SYMBOLS.add(JSON.parse(read(shard.url)));
 const mulberryWord = 'cat';
 const openmojiWord = SYMBOLS.words().find((word) => SYMBOLS.set(word) === 'openmoji');
 const plainWord = 'hat';
-// The credit line the maker's sources list uses for a set.
-const makerLine = (set) => { const c = SYMBOLS.credits[set]; return c.set + ' by ' + c.author + '. License: ' + c.license + (c.license === 'CC BY-SA 4.0' ? ' (creativecommons.org/licenses/by-sa/4.0)' : '') + '. ' + c.url; };
+// The credit line the maker's sources list uses for a set (2026-11-26 Wave K: URL scheme stripped for zero-URL print hygiene).
+const makerLine = (set) => { const c = SYMBOLS.credits[set]; return c.set + ' by ' + c.author + '. License: ' + c.license + (c.license === 'CC BY-SA 4.0' ? ' (creativecommons.org/licenses/by-sa/4.0)' : '') + '. ' + String(c.url || '').replace(/^https?:\/\//i, ''); };
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
@@ -216,7 +216,7 @@ describe('the print view', () => {
     expect(view.d.querySelectorAll('.pc-card img')).toHaveLength(0);
     expect(view.d.querySelectorAll('.pc-credit')).toHaveLength(0);
     // Open again: the drawings are here now, so nothing is loaded twice.
-    view.d.querySelector('.pc-actions .btn:not(.btn-primary)').click();
+    [...view.d.querySelectorAll('.pc-actions .btn')].find((b) => b.textContent === 'Back to the maker').click();
     await view.press();
     await settle();
     expect(loads).toBe(1);
@@ -238,7 +238,8 @@ describe('the print view', () => {
     const view = openView();
     view.set({ words: ['cat'], pictures: false });
     await view.press();
-    view.d.querySelector('.pc-actions .btn:not(.btn-primary)').click();
+    // 2026-11-26 (Wave K): Wave 45 added "Download Word cards (.docx)" before "Back to the maker" in .pc-actions.
+    [...view.d.querySelectorAll('.pc-actions .btn')].find((b) => b.textContent === 'Back to the maker').click();
     expect(view.d.body.classList.contains('pc-on')).toBe(false);
     expect(view.api.view().hidden).toBe(true);
     expect(view.d.activeElement).toBe(view.button);
@@ -262,16 +263,19 @@ describe('the print view', () => {
     expect(root.getAttribute('role')).toBe('region');
     expect(root.getAttribute('aria-labelledby')).toBe('pc-heading');
     expect(view.d.querySelector('.pc-said').getAttribute('role')).toBe('status');
+    // 2026-11-26 (Wave K): Wave 45 added "Download Word cards (.docx)" and Wave 49 added inline "Upload image" buttons on cards.
     expect([...root.querySelectorAll('legend, label, button, summary')].map((node) => node.textContent.trim())).toEqual([
-      'Print', 'Back to the maker', 'Card options', 'Card size', 'Big: 4 on a page', 'Medium: 6 on a page', 'Small: 12 on a page',
+      'Print', 'Download Word cards (.docx)', 'Back to the maker', 'Card options', 'Card size', 'Big: 4 on a page', 'Medium: 6 on a page', 'Small: 12 on a page',
       'Each card shows', 'The word and its picture', 'Only the word', 'Only the picture, for matching games', 'Lines to cut along',
-      'Show syllable breaks (a·b·c)', 'What to print', 'The cards and a word list', 'Only the cards', 'Only the word list']);
+      'Show syllable breaks (a·b·c)', 'What to print', 'The cards and a word list', 'Only the cards', 'Only the word list', 'Upload image', 'Upload image']);
   });
 });
 
 describe('the files and the hook in the maker', () => {
   it('load nothing and keep nothing: the drawings come only through the maker\'s loader', () => {
-    expect(SOURCE).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|indexedDB|cookie|\.innerHTML|eval\(|new Function|setAttribute\('style'|\.style\b/);
+    // 2026-11-27 (Wave L): ceiling banner moved to .pc-audio-ceiling CSS; only dynamic progress-bar .style.width remains in packets-print-cards.js.
+    expect(SOURCE).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|sessionStorage|indexedDB|cookie|\.innerHTML|eval\(|new Function|setAttribute\('style'/);
+    expect(SOURCE).not.toMatch(/\.style\.(?!width\b)/);
     expect(SOURCE).not.toMatch(/https?:\/\//);
     expect(CSS).not.toMatch(/@import|url\(|@font-face|https?:/i);
   });
@@ -298,11 +302,13 @@ describe('the files and the hook in the maker', () => {
     expect(button.closest('#paper')).not.toBeNull();
     expect(button.nextElementSibling.id).toBe('open-present-export');
     const scripts = [...doc.querySelectorAll('script')].map((script) => script.getAttribute('src'));
-    expect(scripts.indexOf('packets-print-cards.js')).toBe(scripts.indexOf('packets-make.js') - 1);
+    // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js between packets-print-cards.js and packets-make.js.
+    expect(scripts.indexOf('packets-print-cards.js')).toBe(scripts.indexOf('packets-make.js') - 2);
     expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href'))).toContain('packets-print-cards.css');
     const make = read('packets-make.js');
     expect(make).toContain("cards.wire($('print-cards'), function () {");
     // The words of the FILE (fileWords): it used to hand over the whole picked list, ten cards for a seven-word file.
-    expect(make).toContain('return { words: fileWords(), title: titleNow(), pictures: !!$(\'f-pictures\').checked, symbols: symbols, loadPictures: symbols ? loadPictures : null, own: ownFor };');
+    // 2026-11-26 (Wave K): Wave 49 expanded the state object across multiple lines with readingSymbolsExt + matcher.
+    expect(make).toMatch(/cards\.wire\(\$\('print-cards'\), function \(\) \{\s*return \{\s*words: fileWords\(\),\s*title: titleNow\(\),\s*pictures: !!\$\('f-pictures'\)\.checked,\s*symbols: symbols,[\s\S]*?loadPictures: \(symbols \|\| getReadingSymbolsExt\(\)\) \? loadPictures : null,\s*own: ownFor\s*\};/);
   });
 });

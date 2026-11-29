@@ -16,6 +16,42 @@
  *   setSelectedVoice        — switches to Kokoro voice on download success
  *   addToast                — surface user-facing status messages
  */
+const _KOKORO_OFFER_MODAL_A11Y_CSS = `
+[data-kokoro-offer-modal="true"] :where(button, a, summary, input, select, textarea, label) {
+  touch-action: manipulation;
+}
+[data-kokoro-offer-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-kokoro-offer-modal="true"] .allo-docsuite {
+    border: 1px solid CanvasText !important;
+  }
+  [data-kokoro-offer-modal="true"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-kokoro-offer-modal="true"],
+  [data-kokoro-offer-modal="true"] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`;
+function _ensureKokoroOfferModalA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-kokoro-offer-modal-a11y-css')) return;
+  const s = document.createElement('style');
+  s.id = 'allo-kokoro-offer-modal-a11y-css';
+  s.textContent = _KOKORO_OFFER_MODAL_A11Y_CSS;
+  document.head.appendChild(s);
+}
+
 function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast }) {
   // Host translator when present, English otherwise (this modal receives no t prop).
   const tr = (k, fb) => { const v = typeof window.__alloT === 'function' ? window.__alloT(k) : null; return typeof v === 'string' && v && v !== k ? v : fb; };
@@ -25,6 +61,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
   React.useEffect(function () {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
+    _ensureKokoroOfferModalA11yCss();
     const previousFocus = document.activeElement;
     const isolatedSiblings = [];
     let node = dialog;
@@ -70,8 +107,9 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
     (first || dialog).focus();
     const onKeyDown = function (event) {
       if (!dialog.isConnected) return;
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Escape') { if (event.defaultPrevented) return; event.preventDefault(); event.stopPropagation(); if (typeof closeRef.current === 'function') closeRef.current(false); return; }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
@@ -104,7 +142,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
   const studentAiOff = typeof window !== 'undefined' && window.__alloStudentAiDisabled === true;
   const alreadyDownloading = typeof window !== 'undefined' && window.__kokoroTTSDownloading === true;
   return (
-    <div className="fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" role="presentation" onClick={() => setShowKokoroOfferModal(false)}>
+    <div data-kokoro-offer-modal="true" className="fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" role="presentation" onClick={() => setShowKokoroOfferModal(false)}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kokoro-offer-title" aria-describedby="kokoro-offer-reason kokoro-offer-description kokoro-offer-note" tabIndex={-1} className="allo-docsuite bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto animate-in zoom-in-95 duration-200 motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 mb-4">
           <div className="bg-amber-100 dark:bg-amber-900/40 p-3 rounded-full" aria-hidden="true"><span className="text-2xl">{'\uD83C\uDFA4'}</span></div>

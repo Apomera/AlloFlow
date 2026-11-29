@@ -37674,7 +37674,7 @@ window.__pdfCropImage = function(imgId) {
     try { if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus(); } catch (e) {}
   }
   function onKeyDown(e) {
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDialog(); return; }
     if (e.key !== 'Tab') return;
     var focusable = [xInput, yInput, widthInput, heightInput, cancelBtn, applyBtn];
@@ -47732,8 +47732,8 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     printBanner.innerHTML = `<div role="status" aria-live="polite" aria-atomic="true" aria-label="Accessible document ready. Use Control P or Command P, then Save as PDF, for a print-style copy. For the tagged PDF, use AlloFlow's Download Tagged PDF button, and check its report before sharing." style="background:#2563eb;color:white;padding:12px 20px;font-family:system-ui;display:flex;align-items:center;justify-content:between;gap:12px;position:sticky;top:0;z-index:9999">
       <span style="font-weight:bold"><span aria-hidden="true">♿ </span>Accessible Document Ready</span>
       <span style="font-size:13px;opacity:0.9">Use <strong>Ctrl+P</strong> (or ⌘+P on Mac) → <strong>Save as PDF</strong> for a print-style copy · tag preservation depends on your browser — AlloFlow's <strong>Download Tagged PDF</strong> gives you the tagged copy; check its report before sharing</span>
-      <button onclick="document.getElementById('print-banner').remove();window.print()" aria-label="Save as PDF" style="margin-left:auto;background:white;color:#2563eb;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px"><span aria-hidden="true">📥 </span>Save as PDF</button>
-      <button onclick="document.getElementById('print-banner').remove()" aria-label="Dismiss this banner" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.3);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px"><span aria-hidden="true">✕</span></button>
+      <button type="button" onclick="document.getElementById('print-banner').remove();window.print()" aria-label="Save as PDF" style="margin-left:auto;background:white;color:#2563eb;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px"><span aria-hidden="true">📥 </span>Save as PDF</button>
+      <button type="button" onclick="document.getElementById('print-banner').remove()" aria-label="Dismiss this banner" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.3);padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px"><span aria-hidden="true">✕</span></button>
     </div>`;
     printWindow.document.body.insertBefore(printBanner, printWindow.document.body.firstChild);
     // Add print CSS: hide the banner + LOGICAL TEXT DISTRIBUTION across pages
@@ -47994,7 +47994,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       if (!idoc || !idoc.body || !idoc.defaultView || idoc.getElementById('allo-img-resize-style')) return;
       const st = idoc.createElement('style');
       st.id = 'allo-img-resize-style';
-      st.textContent = '.allo-resize-handle{position:absolute;width:14px;height:14px;background:#4f46e5;border:2px solid #fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:nwse-resize;z-index:9999;touch-action:none}.allo-resize-handle:focus{outline:3px solid #fbbf24;outline-offset:1px}.allo-resize-badge{position:absolute;background:#1e293b;color:#fff;font:700 11px system-ui;padding:2px 8px;border-radius:6px;z-index:9999;pointer-events:none}';
+      st.textContent = '.allo-resize-handle{position:absolute;width:14px;height:14px;background:#4f46e5;border:2px solid #fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:nwse-resize;z-index:9999;touch-action:none}.allo-resize-handle:focus,.allo-resize-handle:focus-visible{outline:3px solid #fbbf24;outline-offset:1px}.allo-resize-badge{position:absolute;background:#1e293b;color:#fff;font:700 11px system-ui;padding:2px 8px;border-radius:6px;z-index:9999;pointer-events:none}@media (forced-colors:active){.allo-resize-handle:focus,.allo-resize-handle:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}';
       idoc.head.appendChild(st);
       let handle = null, badge = null, target = null, drag = null;
       const clear = () => { try { if (handle) handle.remove(); if (badge) badge.remove(); } catch (_) {} handle = badge = target = drag = null; };
@@ -48147,10 +48147,20 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
         const chips = [['Row 1 is the header', 'header_row'], ['First column is the header', 'header_col'], ['Merge the top row into one cell', 'merge_row'], ['Unmerge a merged cell', 'unmerge'], ['Add a caption…', 'caption'], ['This is layout, not data', 'layout']];
         chips.forEach((pair) => {
           const c = idoc.createElement('button'); c.type = 'button'; c.className = 'allo-tr-chip'; c.textContent = pair[0];
-          c.onclick = (e) => {
+          c.onclick = async (e) => {
             e.preventDefault(); e.stopPropagation();
             let arg = null;
-            if (pair[1] === 'caption') { try { arg = (w.prompt && w.prompt(_alloW2T("doc_pipeline.ui.caption_text_for_this_table", "Caption text for this table:"))) || ''; } catch (_) { arg = ''; } if (!arg) return; }
+            if (pair[1] === 'caption') {
+              const _capPrompt = _alloW2T("doc_pipeline.ui.caption_text_for_this_table", "Caption text for this table:");
+              try {
+                if (typeof window !== 'undefined' && window.AlloFlowUX && typeof window.AlloFlowUX.prompt === 'function') {
+                  arg = (await window.AlloFlowUX.prompt(_capPrompt, '', { title: _alloW2T("doc_pipeline.ui.add_table_caption", "Add table caption"), maxLength: 300 })) || '';
+                } else {
+                  arg = (w.prompt && w.prompt(_capPrompt)) || '';
+                }
+              } catch (_) { arg = ''; }
+              if (!arg || !pop || !pop.isConnected || !_cur || !_cur.isConnected) return;
+            }
             if (_snapshot == null) _snapshot = _cur.outerHTML; // snapshot the ORIGINAL once
             const res = applyOp(_cur, pair[1], arg, _snapshot);
             if (res.newTable) { _cur.replaceWith(res.newTable); _cur = res.newTable; }
@@ -58214,6 +58224,14 @@ function projectStudentGuideData(data, mode) {
           .alloflow-anno-confirm-cancel { background: #ffffff; color: #1e293b; border: 1px solid #64748b; }
           .alloflow-anno-confirm-delete { background: #b91c1c; color: #ffffff; border: 1px solid #991b1b; }
           .alloflow-anno-confirm-btn:focus-visible { outline: 3px solid #4338ca; outline-offset: 3px; }
+          button, a, summary, input, select, textarea, label, .alloflow-rt-btn, .alloflow-anno-pill, .alloflow-anno-item-body, .alloflow-anno-confirm-btn { touch-action: manipulation; }
+          @media (forced-colors: active) {
+            .alloflow-anno-sb, .alloflow-note-popover, .alloflow-anno-confirm { border: 2px solid CanvasText !important; }
+            :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+          }
           @media print { .alloflow-anno-sb, .alloflow-anno-confirm-backdrop, .alloflow-export-notice { display: none !important; } }
 
           /* ─── Sidebar dark/sepia/HC overrides ─── */
@@ -59205,7 +59223,7 @@ function projectStudentGuideData(data, mode) {
                   resolve(value);
                 }
                 function onKeyDown(event) {
-                  if (event.isComposing || event.keyCode === 229) return;
+                  if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                   if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(null); return; }
                   if (event.key !== 'Tab') return;
                   var focusable = Array.prototype.slice.call(dialog.querySelectorAll('button:not([disabled]), input:not([disabled])'));
@@ -60489,6 +60507,7 @@ function projectStudentGuideData(data, mode) {
               } catch (e) {}
             }
             document.addEventListener('keydown', function (e) {
+              if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
               if (e.key === 'Escape' && notePopoverEl) {
                 e.preventDefault();
                 closeNotePopover(true);
@@ -61388,7 +61407,7 @@ function projectStudentGuideData(data, mode) {
                 // scrollable host like the in-app version).
                 var hostRect = targetHost.getBoundingClientRect();
                 var targetY = hostRect.top + window.scrollY + fy - window.innerHeight * 0.30;
-                try { window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' }); }
+                try { window.scrollTo({ top: Math.max(0, targetY), behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); }
                 catch (e) { window.scrollTo(0, Math.max(0, targetY)); }
               }
               try {
@@ -61538,7 +61557,7 @@ function projectStudentGuideData(data, mode) {
                   resolve(accepted === true);
                 }
                 function onKeyDown(event) {
-                  if (event.isComposing || event.keyCode === 229) return;
+                  if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                   if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(false); return; }
                   if (event.key !== 'Tab') return;
                   if (!dialog.contains(document.activeElement)) { event.preventDefault(); (event.shiftKey ? confirm : cancel).focus(); return; }
@@ -62126,6 +62145,7 @@ function projectStudentGuideData(data, mode) {
                         }
                     });
                     document.addEventListener('keydown', function(e) {
+                        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                         if (e.key !== 'Enter' && e.key !== ' ') return;
                         var el = e.target;
                         var cornellCell = el && el.closest && el.closest('.alloflow-cornell-table.alloflow-cornell-folded td.alloflow-note-cell');
@@ -63064,6 +63084,7 @@ function projectStudentGuideData(data, mode) {
                             };
                             s.addEventListener('click', pick);
                             s.addEventListener('keydown', function(e) {
+                                if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
                             });
                         };
@@ -63317,6 +63338,7 @@ function projectStudentGuideData(data, mode) {
                         } else {
                             s.addEventListener('click', toggle);
                             s.addEventListener('keydown', function(e) {
+                                if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
                             });
                         }
@@ -63424,7 +63446,7 @@ function projectStudentGuideData(data, mode) {
                     if (saveJumpBtn && targetSave) {
                         saveJumpBtn.hidden = false;
                         saveJumpBtn.addEventListener('click', function () {
-                            try { targetSave.scrollIntoView({ behavior: 'smooth', block: 'center' }); targetSave.focus(); } catch (e) { targetSave.focus(); }
+                            try { targetSave.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); targetSave.focus(); } catch (e) { targetSave.focus(); }
                         });
                     }
                     var studentWraps = Array.prototype.slice.call(document.querySelectorAll('#main-export-content .alloflow-resource-wrap')).filter(function (w) { return !w.closest('.teacher-view'); });
@@ -63499,7 +63521,7 @@ function projectStudentGuideData(data, mode) {
                             var foundIdx = studentWraps.findIndex(function (w) { return w.getAttribute('data-alloflow-resource-id') === targetId; });
                             if (stepOn && foundIdx >= 0) applyStep(true, foundIdx);
                             var targetEl = document.getElementById(targetId) || (foundIdx >= 0 ? studentWraps[foundIdx] : null);
-                            if (targetEl) { try { targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { targetEl.scrollIntoView(); } }
+                            if (targetEl) { try { targetEl.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); } catch (e) { targetEl.scrollIntoView(); } }
                         });
                     }
                     var _printSavedHud = null;
@@ -63578,6 +63600,7 @@ function projectStudentGuideData(data, mode) {
                         if (termPopover && !termPopover.hidden && (!e.target || !termPopover.contains(e.target))) closePopover(false);
                     });
                     document.addEventListener('keydown', function (e) {
+                        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                         if (e.key === 'Escape' && termPopover && !termPopover.hidden) { e.preventDefault(); closePopover(true); }
                     });
                 })();
